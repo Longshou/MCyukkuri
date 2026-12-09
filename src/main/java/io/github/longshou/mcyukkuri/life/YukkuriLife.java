@@ -111,6 +111,7 @@ import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffects;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
+import io.github.longshou.mcyukkuri.entity.presentation.StateOverrides;
 
 /** Loaded-time physiology and interruptible, server-authoritative life activities. */
 public final class YukkuriLife {
@@ -1594,11 +1595,11 @@ public final class YukkuriLife {
     /** The holding face of the walk (ACTIVITY rank), "" when the body is not on a toilet trip. */
     public String urgeFace() {
         if (!walkingToToilet() || entity.isPassenger()) return "";
-        return switch (urgeStage()) {
-            case 0 -> "pursed";
-            case 1 -> personality.selfControl() < 50 ? "squeezed_frown" : "endure";
-            default -> "pressed_teary";
-        };
+        return StateOverrides.activity("toilet.urge", switch (urgeStage()) {
+            case 0 -> "mild";
+            case 1 -> personality.selfControl() < 50 ? "squirm" : "endure";
+            default -> "desperate";
+        });
     }
     private void tickUrge() {
         holdOrLeak();

@@ -20,6 +20,7 @@ public final class StateOverrides {
     private static final JsonObject ROOT = read();
     private static final JsonObject STATES = ROOT.getAsJsonObject("states");
     private static final JsonObject CLIP_FACES = ROOT.getAsJsonObject("clip_faces");
+    private static final JsonObject ACTIVITIES = ROOT.getAsJsonObject("activities");
 
     private StateOverrides() {}
 
@@ -31,6 +32,23 @@ public final class StateOverrides {
         if (aquatic && row.has("aquatic_face")) return row.get("aquatic_face").getAsString();
         return row.get("face").getAsString();
     }
+
+    /**
+     * The face of what the body is doing (an activity id such as {@code hunt.stare}), picked by the body's own stat band: the first row
+     * whose {@code when.band} is {@code band}, the last row (no {@code when}) otherwise. The activity table is the only place these faces are written.
+     */
+    public static String activity(String id, String band) {
+        var node = ACTIVITIES.getAsJsonObject(id);
+        if (node == null) throw new IllegalStateException("No presentation activity " + id);
+        var facts = Facts.of("").band(band);
+        for (var row : node.getAsJsonArray("rows")) {
+            var object = row.getAsJsonObject();
+            if (!object.has("when") || facts.matches(object.getAsJsonObject("when"))) return object.get("face").getAsString();
+        }
+        throw new IllegalStateException("Presentation activity " + id + " has no closing row");
+    }
+
+    public static String activity(String id) { return activity(id, ""); }
 
     /** The clip a state plays, or "" when the state keeps whatever clip the body is already in. */
     public static String clip(String state) {

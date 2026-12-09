@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "note": "The whole-block overrides a body state paints over its ordinary presentation (design presentation-atoms §3, C3). `states` maps a state to the face it shows, the clip it plays when it owns one, its precedence (strictly ascending in file order: the arbiter's chain top to bottom) and whether its face bypasses FaceGate. A face under `aquatic_face` is shown by aquatic bodies instead of `face`. `forms` names the coverage tier that can be in the state: all (the default), full, basic or aquatic; every face must be selectable and every clip playable there. `clip_faces` is the fallback face of a clip whose own data carries no span for a beat. Read by StateOverrides; the arbiter carries no face literal of these states.",
+  "note": "The whole-block overrides a body state paints over its ordinary presentation (design presentation-atoms §3, C3). `states` maps a state to the face it shows, the clip it plays when it owns one, its precedence (strictly ascending in file order: the arbiter's chain top to bottom) and whether its face bypasses FaceGate. A face under `aquatic_face` is shown by aquatic bodies instead of `face`. `forms` names the coverage tier that can be in the state: all (the default), full, basic, aquatic or predator (the forms outside the prey group); every face must be selectable and every clip playable there. `clip_faces` is the fallback face of a clip whose own data carries no span for a beat. `activities` maps what a body is doing (an activity id a provider declares, e.g. hunt.stare) to the face it holds meanwhile: `rows` are tried in order, the first whose `when.band` equals the stat band the provider names wins, the last row has no `when` (design C4). Read by StateOverrides; the arbiter carries no face literal of these states.",
   "states": {
     "stiff": {"priority": 10, "face": "frozen", "bypass": true},
     "seizure": {"priority": 20, "face": "non_yukkuri_rave", "bypass": true},
@@ -66,5 +66,22 @@
     "home_declare_timid": "smug",
     "proud": "smug",
     "boat_cargo_fetch": "pursed"
+  },
+  "activities": {
+    "hunt.tease": {"forms": "predator", "rows": [{"face": "open_smile"}]},
+    "hunt.bite": {"forms": "predator", "rows": [{"face": "biting"}]},
+    "hunt.feed": {"forms": "predator", "rows": [{"when": {"band": "fed"}, "face": "satisfied"}, {"face": "open_drool"}]},
+    "hunt.stare": {"forms": "predator", "rows": [{"when": {"band": "thwarted"}, "face": "hmph"}, {"when": {"band": "strained"}, "face": "down_angry"}, {"when": {"band": "timid"}, "face": "angry"}, {"face": "angry_stare"}]},
+    "sanction.stare": {"rows": [{"face": "angry_stare"}]},
+    "defense.puff_back": {"rows": [{"face": "cheek_puff"}]},
+    "defense.fight": {"rows": [{"when": {"band": "fierce"}, "face": "angry_stare"}, {"face": "angry"}]},
+    "play.wait_watch": {"rows": [{"when": {"band": "bored"}, "face": "sparkle"}, {"face": "dull"}]},
+    "keepsake.carry": {"rows": [{"when": {"band": "timid"}, "face": "flushed_smile"}, {"face": "closed_smile"}]},
+    "offer.ask": {"rows": [{"when": {"band": "resolved"}, "face": "teary_smile"}, {"face": "teary"}]},
+    "offer.insist_start": {"rows": [{"when": {"band": "resolved"}, "face": "teary_smile"}, {"face": "teary"}]},
+    "offer.insist_mid": {"rows": [{"when": {"band": "resolved"}, "face": "teary_smile"}, {"when": {"band": "steady"}, "face": "teary"}, {"face": "cry"}]},
+    "offer.give": {"rows": [{"when": {"band": "resolved"}, "face": "teary_smile"}, {"face": "cry"}]},
+    "carrion.stench": {"rows": [{"when": {"band": "craving"}, "face": "squeezed_frown"}, {"face": "distaste"}]},
+    "toilet.urge": {"rows": [{"when": {"band": "mild"}, "face": "pursed"}, {"when": {"band": "squirm"}, "face": "squeezed_frown"}, {"when": {"band": "endure"}, "face": "endure"}, {"face": "pressed_teary"}]}
   }
 }

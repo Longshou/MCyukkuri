@@ -4,6 +4,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Moments;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
+import io.github.longshou.mcyukkuri.entity.presentation.StateOverrides;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.body.BodyFood;
 import io.github.longshou.mcyukkuri.body.CorpseFood;
@@ -218,7 +219,7 @@ public final class Cannibalism extends Goal {
     /** Stench disgust face while pushing through corpse odor before chewing (yields to chewing's own reluctant moment). */
     public String activityFace() {
         if (!running || mode != Mode.CARRION || offeredBody || entity.life().mealTicks() > 0 || carrionStenchExcess <= 0) return "";
-        return RemainsRot.desire(carrionStenchExcess) >= .45 ? "squeezed_frown" : "distaste";
+        return StateOverrides.activity("carrion.stench", RemainsRot.desire(carrionStenchExcess) >= .45 ? "craving" : "");
     }
 
     /** Every tick from the entity. */
@@ -264,8 +265,6 @@ public final class Cannibalism extends Goal {
     public boolean guards(RemainsEntity remains) { return running && mode == Mode.GUARD && body == remains; }
     /** Whether it is defending this body against {@code eater} (a puff or a flinch at it does not end the watch; only flight does). */
     public boolean guardingAgainst(YukkuriEntity eater) { return running && mode == Mode.GUARD && prey == eater; }
-    /** The face of its guard: fierce for the one that drives the eater, frowning through tears for the one that only protests. */
-    public String guardFace() { return guardAttacks ? "angry_stare" : "teary_frown"; }
     /** Whether this guard drives the eater (the bold watch) rather than only protesting: the band its guard performances select. */
     public boolean guardAttacks() { return guardAttacks; }
     /** The guard gives way before this one's puffs (it fled): its watch ends, spoken by whoever answered the puff, and it keeps off for a while. */

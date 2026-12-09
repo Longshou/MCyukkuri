@@ -6,6 +6,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
+import io.github.longshou.mcyukkuri.entity.presentation.StateOverrides;
 import io.github.longshou.mcyukkuri.life.EcologyMovement;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
@@ -41,7 +42,10 @@ public final class PeerDefense extends Goal {
     /** The peer it answers, or null; a puff-back display faces the same opponent. */
     public UUID opponent() { return attacker == null ? null : attacker.getUUID(); }
     /** Face while actively fighting or puffing back: fierce for harsh/bold fighters, angry for ordinary defenders. */
-    public String activityFace() { return !active() ? "" : puffBack ? "cheek_puff" : fierceAttacker() ? "angry_stare" : "angry"; }
+    public String activityFace() {
+        if (!active()) return "";
+        return puffBack ? StateOverrides.activity("defense.puff_back") : StateOverrides.activity("defense.fight", fierceAttacker() ? "fierce" : "");
+    }
     private boolean fierceAttacker() {
         var t = entity.life().personality().temperament();
         return t.is(Gate.HARSH) || t.is(Gate.BOLD);

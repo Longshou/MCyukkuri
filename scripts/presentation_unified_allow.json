@@ -222,9 +222,6 @@
   "src/main/java/io/github/longshou/mcyukkuri/headwear/JunkHeadwear.java": {
    "face": 1
   },
-  "src/main/java/io/github/longshou/mcyukkuri/headwear/Sanction.java": {
-   "face-chain": 1
-  },
   "src/main/java/io/github/longshou/mcyukkuri/headwear/ScornLadder.java": {
    "face-chain": 12
   },
@@ -272,7 +269,7 @@
   },
   "src/main/java/io/github/longshou/mcyukkuri/life/YukkuriLife.java": {
    "face": 9,
-   "face-chain": 6,
+   "face-chain": 4,
    "tier": 6
   },
   "src/main/java/io/github/longshou/mcyukkuri/mind/CourseFaces.java": {
@@ -343,13 +340,10 @@
    "face-chain": 2
   },
   "src/main/java/io/github/longshou/mcyukkuri/play/PlayLife.java": {
-   "face-chain": 14
+   "face-chain": 12
   },
   "src/main/java/io/github/longshou/mcyukkuri/pose/LeashRing.java": {
    "face-chain": 1
-  },
-  "src/main/java/io/github/longshou/mcyukkuri/predator/PredatorLife.java": {
-   "face-chain": 5
   },
   "src/main/java/io/github/longshou/mcyukkuri/rare/RareForms.java": {
    "face": 1,
@@ -369,12 +363,9 @@
   "src/main/java/io/github/longshou/mcyukkuri/shop/ShopTrade.java": {
    "face-chain": 1
   },
-  "src/main/java/io/github/longshou/mcyukkuri/social/CannibalDrive.java": {
-   "face-chain": 4
-  },
   "src/main/java/io/github/longshou/mcyukkuri/social/Cannibalism.java": {
    "face": 2,
-   "face-chain": 6,
+   "face-chain": 4,
    "tier": 3
   },
   "src/main/java/io/github/longshou/mcyukkuri/social/Contest.java": {
@@ -408,11 +399,11 @@
   },
   "src/main/java/io/github/longshou/mcyukkuri/social/KeepsakeLife.java": {
    "face": 1,
-   "face-chain": 3,
+   "face-chain": 2,
    "tier": 2
   },
   "src/main/java/io/github/longshou/mcyukkuri/social/PeerDefense.java": {
-   "face-chain": 5,
+   "face-chain": 4,
    "tier": 2
   },
   "src/main/java/io/github/longshou/mcyukkuri/social/RumpShow.java": {

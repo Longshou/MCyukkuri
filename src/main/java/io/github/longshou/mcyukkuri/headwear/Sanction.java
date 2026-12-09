@@ -3,6 +3,7 @@ package io.github.longshou.mcyukkuri.headwear;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
+import io.github.longshou.mcyukkuri.entity.presentation.StateOverrides;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.social.Provocation;
@@ -190,7 +191,7 @@ public final class Sanction extends Goal {
     public YukkuriEntity target() { return target; }
     public String reason() { return reason; }
     public boolean active() { return target != null; }
-    public String activityFace() { return active() ? "angry_stare" : ""; }
+    public String activityFace() { return active() ? StateOverrides.activity("sanction.stare") : ""; }
     public String activity() { return target == null ? Behaviors.IDLE : !declared ? Behaviors.SANCTION_APPROACH : declareTicks > 0 ? Behaviors.SANCTION_DECLARE : Behaviors.SANCTION_BULLY; }
     public String describe() {
         var c = judged(entity);

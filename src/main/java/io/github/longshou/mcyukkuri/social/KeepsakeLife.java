@@ -6,6 +6,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.StateOverrides;
 import io.github.longshou.mcyukkuri.event.WildEvents;
 import io.github.longshou.mcyukkuri.family.FamilyLife;
 import io.github.longshou.mcyukkuri.interaction.ItemContact;
@@ -120,7 +121,7 @@ public final class KeepsakeLife implements MotorOwner {
     }
 
     private String carryFace() {
-        return entity.life().personality().temperament().timid() >= Temperament.TOP35 ? "flushed_smile" : "closed_smile";
+        return StateOverrides.activity("keepsake.carry", entity.life().personality().temperament().timid() >= Temperament.TOP35 ? "timid" : "");
     }
 
     private MouthOccupancy mouth() { return entity.component(YukkuriComponents.MOUTH); }

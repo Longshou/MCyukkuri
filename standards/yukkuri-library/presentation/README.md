@@ -16,7 +16,7 @@
 
 覆盖按形态分级（用户 12-07 裁决）：完整形态要能播放自己能请求的每一行；家油与缩减体型（稀毛、歪脸、豆形）只要求共享基础动作与情绪族默认行，其余走回退链、不算缺口；水生专属动作只要求水生形态，其他形态不请求（由行为层判定）。`scripts/check_presentation.py --check` 检查脸的 family／rung 与 Java 情绪表一致、无完全相同的脸、`requires`／`base`、各形态片段与标签一致、语义 ID 的选择器可达（每个 ID 都有字面量调用、每个调用都有数据、每个 ID 以无 `when` 的末行收尾）、这三级覆盖和身体状态覆盖表，`--report` 打印各级数字；Java 侧 `check_architecture.py --only presentation-literal` 阻止共享层以外新增脸、tick、档位字面量，基线都在 `scripts/presentation_unified_allow.json`，只减不增。
 
-身体状态覆盖表 `state_overrides.json` 是整段替换层（僵硬、发作、被按住、溺水、疼痛等）的唯一归属：每个状态写 `face`（水生形态可另写 `aquatic_face`）、可选的 `clip`、在仲裁器链条中的 `priority`（文件内严格上升）与 `bypass`（是否豁免 `FaceGate`），可选 `forms` 写能处于该状态的覆盖级别；`clip_faces` 是没有自带脸时间线的片段在回退帧使用的脸。运行副本是 `/assets/mcyukkuri/yukkuri_presentation/state_overrides.json`，由 `StateOverrides` 读取；`PresentationArbiter` 只写状态 ID，不写这些状态的脸或片段字面量。`scripts/check_presentation.py --check` 校验每个状态脸与回退脸在注册表内且是所处级别形态的可选表情，每个状态片段在能处于该状态的形态上存在。
+身体状态覆盖表 `state_overrides.json` 是整段替换层（僵硬、发作、被按住、溺水、疼痛等）的唯一归属：每个状态写 `face`（水生形态可另写 `aquatic_face`）、可选的 `clip`、在仲裁器链条中的 `priority`（文件内严格上升）与 `bypass`（是否豁免 `FaceGate`），可选 `forms` 写能处于该状态的覆盖级别；`clip_faces` 是没有自带脸时间线的片段在回退帧使用的脸。同一张表的 `activities` 是活动脸表：各系统声明“正在做什么”的活动 ID（`hunt.stare`、`toilet.urge`、`keepsake.carry`…）与自己的数值档 `band`（个体差异的档名），脸按 `rows` 顺序取第一条 `when.band` 相符的行，末行不带 `when`，`forms` 可写 `predator`（捕食种）；Java 经 `StateOverrides.activity(id, band)` 取脸，不写脸字面量。运行副本是 `/assets/mcyukkuri/yukkuri_presentation/state_overrides.json`，由 `StateOverrides` 读取；`PresentationArbiter` 只写状态 ID，不写这些状态的脸或片段字面量。`scripts/check_presentation.py --check` 校验每个状态脸与回退脸在注册表内且是所处级别形态的可选表情，每个状态片段在能处于该状态的形态上存在。
 
 ## 组装模型
 

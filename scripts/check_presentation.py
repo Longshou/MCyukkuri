@@ -290,7 +290,8 @@ def state_override_problems(doc=None):
     basic = [f for f in forms if any(fnmatch.fnmatch(f, p) for p in cfg['basic_forms'])]
     aquatic = set(cfg['aquatic_tags'])
     tiers = {'all': forms, 'full': [f for f in forms if f not in basic], 'basic': basic,
-             'aquatic': [f for f in forms if tags[f] & aquatic]}
+             'aquatic': [f for f in forms if tags[f] & aquatic],
+             'predator': [f for f in forms if 'prey' not in tags[f]]}
     found = []
 
     def selectable(face, where, tier_forms):
@@ -319,6 +320,18 @@ def state_override_problems(doc=None):
                 found.append(f'state {state}: clip {clip!r} is not a recipe clip')
             else:
                 found.extend(f'state {state}: {form} lacks the clip {clip}' for form in tiers[tier] if clip not in have[form])
+    for activity, entry in doc.get('activities', {}).items():
+        tier = entry.get('forms', 'all')
+        rows = entry.get('rows') or []
+        if tier not in tiers:
+            found.append(f'activity {activity}: unknown coverage tier {tier!r}')
+            continue
+        if not rows or 'when' in rows[-1]:
+            found.append(f'activity {activity}: the last row must have no when (and there must be rows)')
+        for row in rows:
+            if set(row.get('when', {})) - {'band'}:
+                found.append(f'activity {activity}: when may only name band')
+            selectable(row.get('face'), f'activity {activity}', tiers[tier])
     for clip, face in doc['clip_faces'].items():
         if clip not in clips:
             found.append(f'clip_faces {clip}: not a recipe clip')

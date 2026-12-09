@@ -5,6 +5,7 @@ import io.github.longshou.mcyukkuri.entity.WaitImpatience;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.StateOverrides;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
@@ -138,9 +139,11 @@ public final class PlayLife {
     }
 
     public String activityFace() {
-        if (waiting() && waitWatching) return entity.dailyLife().boredom() >= 75 ? "sparkle" : "dull";
-        return "";
+        return waiting() && waitWatching ? waitWatchFace() : "";
     }
+
+    /** The face of the watch at a facility's queue: a body this bored looks eager, the rest only stare. */
+    private String waitWatchFace() { return StateOverrides.activity("play.wait_watch", entity.dailyLife().boredom() >= 75 ? "bored" : ""); }
 
     /** Logs each play beat on the same tick with the actual face published by {@code PresentationArbiter}. */
     public void observeFace(String shown) {
@@ -437,7 +440,7 @@ public final class PlayLife {
         }
         if (!waitWatching) {
             waitWatching = true;
-            String face = entity.dailyLife().boredom() >= 75 ? "sparkle" : "dull";
+            String face = waitWatchFace();
             String line = entity.life().personality().temperament().patient() >= Temperament.TOP35 ? "wait_turn" : "none";
             emitBeat("wait_watch", face, line, FaceTier.Tier.SHORT, waitingFor.kind());
         }

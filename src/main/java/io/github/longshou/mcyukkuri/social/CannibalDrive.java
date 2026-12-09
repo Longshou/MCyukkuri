@@ -1,5 +1,7 @@
 package io.github.longshou.mcyukkuri.social;
 
+import io.github.longshou.mcyukkuri.entity.presentation.StateOverrides;
+
 record CannibalDrive(double score, double threshold) {
     /** Below this a kin who saw a body being eaten only looks on (the witness reaction); at or above it guards the body. */
     static final double GUARD_WILL = 55;
@@ -173,22 +175,23 @@ record CannibalDrive(double score, double threshold) {
 
     /** ASK face: calm, loving, resolved parents reassure with {@code teary_smile}; anxious/timid ones plead with {@code teary}. */
     static String offerAskFace(double composure) {
-        return composure >= OFFER_ASK_SMILE ? "teary_smile" : "teary";
+        return StateOverrides.activity("offer.ask", composure >= OFFER_ASK_SMILE ? "resolved" : "");
     }
 
     /** First half of INSIST: mirrors ASK composure before the child's refusal tests the parent's resolve. */
     static String offerInsistStartFace(double composure) {
-        return composure >= OFFER_ASK_SMILE ? "teary_smile" : "teary";
+        return StateOverrides.activity("offer.insist_start", composure >= OFFER_ASK_SMILE ? "resolved" : "");
     }
 
     /** Second half of INSIST (tick 32+): deeply resolved holds {@code teary_smile}; mid-composed softens to {@code teary}; timid/desperate cries. */
     static String offerInsistMidFace(double composure) {
-        return composure >= OFFER_INSIST_HOLD_SMILE ? "teary_smile" : composure >= OFFER_ASK_SMILE ? "teary" : "cry";
+        return StateOverrides.activity("offer.insist_mid",
+                composure >= OFFER_INSIST_HOLD_SMILE ? "resolved" : composure >= OFFER_ASK_SMILE ? "steady" : "");
     }
 
     /** GIVE pre-crack face (0..1.5 s): composed/loving parents offer a final {@code teary_smile}; desperate/timid ones keep crying ({@code cry}). */
     static String offerGiveFace(double composure) {
-        return composure >= OFFER_GIVE_SMILE ? "teary_smile" : "cry";
+        return StateOverrides.activity("offer.give", composure >= OFFER_GIVE_SMILE ? "resolved" : "");
     }
 
     /** Moment row for GIVE ({@code behavior_self_offer_give} or {@code behavior_self_offer_give_cry}). */

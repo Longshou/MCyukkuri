@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.predator;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
+import io.github.longshou.mcyukkuri.entity.presentation.StateOverrides;
 import io.github.longshou.mcyukkuri.predator.PredatorFlight.Task;
 import io.github.longshou.mcyukkuri.predator.PredatorFlight.Visit;
 import static io.github.longshou.mcyukkuri.predator.PredatorFlight.OTHER_TASK_LIMIT;
@@ -299,29 +300,31 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         // the first low pass, the dive, the swat, the pin, the lift, the nip and the watch after it. Never the hunting stare
         // or bite, so no angry low pins the face gate under the smile (design j7 tease-distinct, note 3).
         if (playful || liftTicks >= 0 || swatTicks >= 0 || activePin != null && activePin.contacted() || nipTicks >= 0 || nipWatchTicks > 0)
-            return "open_smile";
+            return StateOverrides.activity("hunt.tease");
         // A kill stoop holds one focused face from takeoff through the dive; only the contact bite changes it, once.
-        String bite = "biting", drool = "open_drool";
+        String bite = StateOverrides.activity("hunt.bite");
         if (biteTicks > 0 && (task == Task.CHASE || task == Task.DIVE)) return bite;
         // The finishing stoops after a play (its budget spent): the hunter is no hungrier and no less amused, only done with
         // the game, so it keeps the smile up to each kill bite instead of snapping to the hunting stare (design j7 note 3:
         // no angry stare anywhere in a playful pursuit). A real fight it is drawn into (retaliation) shows the stare.
         if (playNips > 0 && !retaliation && prey != null && (task == Task.TAKEOFF || task == Task.CHASE || task == Task.DIVE))
-            return "open_smile";
+            return StateOverrides.activity("hunt.tease");
         return switch (task) {
             case TAKEOFF, CHASE -> prey == null ? "" : huntStare();
             case DIVE -> huntStare();
             case THREAT_DIVE -> bite;
-            case SCAVENGE, EAT -> animal.life().nutrition() >= 75 ? "satisfied" : drool;
+            case SCAVENGE, EAT -> feedFace();
             // Landing to eat (a kill of its own hunt or a fight, carrion): the feeding face, whichever rest brought her down; a full
             // hunter lands content, as it chews (the eat pause does not feed a body past 75).
-            case LAND -> pendingRest > 0 ? animal.life().nutrition() >= 75 ? "satisfied" : drool : "";
+            case LAND -> pendingRest > 0 ? feedFace() : "";
             default -> biteTicks > 0 ? bite : "";
         };
     }
+    private String feedFace() { return StateOverrides.activity("hunt.feed", animal.life().nutrition() >= 75 ? "fed" : ""); }
     private String huntStare() {
-        return pass == Pass.WITHDRAW && thwarted ? "hmph"
-                : strained() ? "down_angry" : animal.life().personality().boldness() < 35 ? "angry" : "angry_stare";
+        String band = pass == Pass.WITHDRAW && thwarted ? "thwarted" : strained() ? "strained"
+                : animal.life().personality().boldness() < 35 ? "timid" : "";
+        return StateOverrides.activity("hunt.stare", band);
     }
     /** True while a hunt beat owns the face (takeoff to feed): a hunting body is not startled out of it by a puff. */
     public boolean hunting() { return !huntFace().isEmpty(); }
