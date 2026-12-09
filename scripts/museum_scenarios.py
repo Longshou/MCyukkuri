@@ -186,6 +186,7 @@ rule_song_hold rule_song_sneak rule_song_interrupt rule_ask_innocent rule_questi
 certify_bronze rump_dance rump_dance_shy rump_dance_loose rump_dance_aq
 pet_call_come pet_call_follow pet_call_stay pet_call_nest pet_answers pet_ask_repeat pet_wake_scold pet_sandbox_yard
 pet_ladder pet_ladder_innocent wheel_gripped wheel_carried wheel_verdict wheel_afar grip_kin grip_kin_wild waste_demo
+shared_body pred_noon_shade
 """.split())
 assert HANDS_ON <= {s.id for s in S}, HANDS_ON - {s.id for s in S}
 assert not any(s.give for s in S if s.id in HANDS_ON), 'an item already keeps the scene in the in-game playtest'
