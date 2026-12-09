@@ -12,6 +12,7 @@
 | 美术：脸部部件统一（眉按种族、嘴线、泪、腮红、口水、眼形与逐张修正） | `.worktrees/wp-face-parts-unify` | standards/yukkuri-library/expressions, tools/face_palette.py, scripts/check_face_parts.py, face exports |
 | 导出：重新生成主线落后的输出（新脸运行时模型、伤口、干脸预览）并查清既有导出失败 | `.worktrees/wp-export-drift` | generated exports only |
 | 演出统一 P3e：害羞族反应迁移 | `.worktrees/wp-pres-p3-shy` | standards/yukkuri-library/presentation/moments.json |
+| 演出统一 P4：活动脸提供者改声明演出 ID | `.worktrees/wp-pres-p4` | src/main/java/io/github/longshou/mcyukkuri/entity/YukkuriEntity.java |
 
 ## 计划与优先级（12-05）
 
