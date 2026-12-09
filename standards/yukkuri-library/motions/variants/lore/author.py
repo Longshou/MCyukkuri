@@ -100,8 +100,13 @@ def push_tracks(model, c, height):
     if 'push_keys' in c:
         a, b = c['push_keys'][0][0], c['push_keys'][-1][0]
         beats |= {key[0] for key in c['push_keys']} | {a+i*.04 for i in range(int((b-a)/.04)+1)}
-    times = sorted({round(min(d, t+delay), 6) for t in beats} | {0.})
-    p = [push_at(max(0., t-delay), c) for t in times]
+    if c.get('loop') and delay:
+        times = sorted({round((t+delay) % d, 6) for t in beats} | {0., d})
+        p = [push_at((t-delay) % d, c) for t in times]
+        p[-1] = p[0]
+    else:
+        times = sorted({round(min(d, t+delay), 6) for t in beats} | {0.})
+        p = [push_at(max(0., t-delay), c) for t in times]
     rows = {}
     def put(name, channel, f):
         if name in bones:
@@ -411,15 +416,16 @@ def state(action, t, c, height):
              keyed(t, [(0, 0), (.52, 0), (.76, -1.0), (1.08, .7), (1.26, 0), (d, 0)])]
         shift = [0., height*keyed(t, [(0, 0), (.36, -.035), (.76, -.125), (1.08, -.025), (d, 0)])]
     elif action == 'cold_shiver':
-        # Drawn in (flatter, tucked) and shivering in small fast tremors (9.5 Hz) with two crisp shudder bursts per cycle.
+        # Drawn in (flatter, tucked) and shivering in small fast tremors (23 cycles / 2.4 s = 9.58 Hz) with two crisp shudder bursts per cycle.
         b1 = bump((t-.25)/.80) if .25 <= t <= 1.05 else 0.
         b2 = .85*bump((t-1.35)/.75) if 1.35 <= t <= 2.10 else 0.
         env = b1+b2
-        trem = (.18 + .82*env)*math.sin(2*math.pi*9.5*t)
+        phase = 2*math.pi*23*t/d
+        trem = (.18 + .82*env)*math.sin(phase)
         h = .90 + .012*(1-math.cos(2*math.pi*t/d))/2 - .025*env
         w = 1 + (1-h)*.45
         s = [w, h, w]
-        r = [-5.5-1.5*env, 1.4*trem, 1.6*math.sin(2*math.pi*9.5*t+.7)*(.18+.82*env)]
+        r = [-5.5-1.5*env, 1.4*trem, 1.6*math.sin(phase+.7)*(.18+.82*env)]
         shift = [.008*height*trem, -.020*height*(1+.25*env)]
     elif action == 'cold_curl':
         # Curling into the freeze (R5): shivers hard while tucking low (0..1.0), tremors weaken as stiffness locks in (1.0..1.75),
@@ -561,8 +567,8 @@ def state(action, t, c, height):
         # used by SelfRescueHatGeometry stable while the real braid does the work.
         s=[1.,1.,1.];r=[0.,0.,0.]
     elif action=='water_hat_grip':
-        # Mouth hold on the rim (project original): the head rides a few degrees low, braids only touch.
-        q=min(1,max(0,t/d));s=[1,1,1];r=[-6*smooth(q),0,-3*math.sin(math.pi*q)**2]
+        # Mouth hold on the rim (project original): the head rides a few degrees low and eases back before the loop wraps, braids only touch.
+        q=min(1,max(0,t/d));s=[1,1,1];r=[keyed(q,[(0,0),(.72,-6),(1,0)]),0,-3*math.sin(math.pi*q)**2]
     elif action=='water_hat_pull':
         q=min(1,max(0,t/d))
         progress=.58*smooth((q-.15)/.23)+.42*smooth((q-.62)/.23)
