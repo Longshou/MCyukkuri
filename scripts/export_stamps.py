@@ -1306,6 +1306,17 @@ def _observe(trace, snap, exact, prefixes):
     return _collapse(reads, snap), listed
 
 
+def _producer_digest(snap, dep):
+    """What a consumer must see unchanged of a family it requires or follows: that family's recorded outputs.
+
+    The producer's code, reads and ledger inputs are its own business (it reports them as STALE itself); a consumer
+    goes stale when the outputs the producer stamped differ from the ones it stamped against."""
+    rec = snap.read_json(stamp_path(dep))
+    if not isinstance(rec, dict):
+        return None
+    return canonical_hash([rec.get('outputs'), (rec.get('ledger') or {}).get('outputs_digest'), rec.get('output_slices')])[:16]
+
+
 def _compute_stamp(root, row, snap, outputs_map=None, trace=None, recorded=None):
     ident = row['id']
     code = code_files(root, row, snap)
@@ -1381,7 +1392,7 @@ def _compute_stamp(root, row, snap, outputs_map=None, trace=None, recorded=None)
         'read_patterns': read_patterns,
         'reads': _pack_files(read_paths, snap),
         'listed': {d: _listing_digest(snap, d) for d in listed},
-        'producers': {dep: snap.blob(stamp_path(dep)) for dep in sorted({*row.get('deps', ()), *row.get('after', ())})
+        'producers': {dep: _producer_digest(snap, dep) for dep in sorted({*row.get('deps', ()), *row.get('after', ())})
                       if snap.blob(stamp_path(dep)) is not None},
     }
     if untraced:

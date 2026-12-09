@@ -642,6 +642,8 @@ def _stamp_after_pass(rows, row, snap, logs, stamped=None):
     """Refresh this row's stamp from the read trace of the run that just passed. motion-corrections compiled the
     pure-clip lore families in that same run, so it also restamps those whose stamp no longer holds (a family's own
     passing run, which traces only that family, wins when it already stamped it in this invocation)."""
+    if row['check'] is None:  # no read-only check to stamp against (legacy builders stay NO CHECK)
+        return
     snap = RepoSnapshot(ROOT) if snap is None else snap
     trace = load_trace(trace_folder(logs, row['id']), ROOT)
     if trace is None:

@@ -652,8 +652,8 @@ class ExportTests(unittest.TestCase):
     def _traced_exporter(self, name, script_rel, out_rel, language='py', reads='data/hidden.txt', listing='pool', after=()):
         """A tiny exporter that declares nothing: it reads `reads` (path built at run time, so no static scan sees it)
         and lists `listing`, then writes out_rel. Stamps must learn both from the trace."""
-        (self.root/'data').mkdir(parents=True, exist_ok=True)
-        (self.root/'data/hidden.txt').write_text('h0\n', encoding='utf-8', newline='\n')
+        (self.root/reads).parent.mkdir(parents=True, exist_ok=True)
+        (self.root/reads).write_text('h0\n', encoding='utf-8', newline='\n')
         (self.root/listing).mkdir(parents=True, exist_ok=True)
         (self.root/listing/'one.txt').write_text('1\n', encoding='utf-8', newline='\n')
         folder, leaf = reads.rsplit('/', 1)
@@ -732,7 +732,7 @@ class ExportTests(unittest.TestCase):
     def test_consumer_goes_stale_when_its_producer_is_re_exported(self):
         import export_stamps as stamps
         self.seed()
-        producer = self._traced_exporter('producer', 'scripts/producer.py', 'out/producer.txt')
+        producer = self._traced_exporter('producer', 'scripts/producer.py', 'out/producer.txt', reads='prod/hidden.txt', listing='prod_pool')
         consumer = self._traced_exporter('consumer', 'scripts/consumer.py', 'out/consumer.txt', after=['producer'])
         rows = {'producer': producer, 'consumer': consumer}
         self.assertEqual(self._export_main(rows, '--family', 'producer', '--family', 'consumer', '--write')[0], 0)
@@ -740,17 +740,32 @@ class ExportTests(unittest.TestCase):
         boom = AssertionError('must not invoke exporter')
         self.assertEqual(self._export_main(rows, '--check', runner=boom)[0], 0)
 
-        # The producer's code changes but its output bytes do not; only its stamp moves.
+        # The producer's code changes but its outputs do not: its own stamp moves, the consumer stays valid.
         script = self.root/'scripts/producer.py'
         script.write_text(script.read_text(encoding='utf-8') + '# touched\n', encoding='utf-8', newline='\n')
+        self.assertEqual(self._export_main(rows, '--family', 'producer', '--write')[0], 0)
+        code, by_id = self._export_main(rows, '--check', runner=boom)
+        self.assertEqual((code, by_id['producer']['status'], by_id['consumer']['status']), (0, 'PASS', 'PASS'))
+
+        # An input only the producer reads changes and it is re-exported: its outputs differ, so the consumer
+        # (which opens neither that input nor the producer's output) goes stale naming the producer.
+        (self.root/'prod/hidden.txt').write_text('h9\n', encoding='utf-8', newline='\n')
         self.assertEqual(self._export_main(rows, '--family', 'producer', '--write')[0], 0)
         code, by_id = self._export_main(rows, '--check', runner=boom)
         self.assertEqual(by_id['producer']['status'], 'PASS')
         self.assertEqual((code, by_id['consumer']['status']), (1, 'STALE'))
         self.assertIn('producer (re-exported)', by_id['consumer']['detail'])
-        # Re-exporting the consumer records the new producer stamp and clears it.
+        # Re-exporting the consumer records the new producer outputs and clears it.
         self.assertEqual(self._export_main(rows, '--family', 'consumer', '--write')[0], 0)
         self.assertEqual(self._export_main(rows, '--check', runner=boom)[0], 0)
+
+    def test_rows_without_a_check_are_not_stamped(self):
+        import export_stamps as stamps
+        self.seed()
+        row = self._traced_exporter('legacy', 'scripts/legacy.py', 'out/legacy.txt')
+        row['check'] = None
+        self.assertEqual(self._export_main({'legacy': row}, '--family', 'legacy', '--write')[0], 0)
+        self.assertFalse((self.root/stamps.stamp_path('legacy')).exists())
 
     def test_pose_check_java_sources_are_hashed_from_its_own_list(self):
         import export_stamps as stamps
