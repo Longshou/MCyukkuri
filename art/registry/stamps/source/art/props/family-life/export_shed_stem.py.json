@@ -1,5 +1,5 @@
 {
-  "format": 1,
+  "format": 2,
   "id": "source:art/props/family-life/export_shed_stem.py",
   "path": "art/props/family-life/export_shed_stem.py",
   "args": [],
@@ -66,6 +66,17 @@
   },
   "outputs": {
     "files": {}
+  },
+  "read_patterns": [],
+  "reads": {
+    "files": {}
+  },
+  "listed": {
+    "art/props/family-life": "06856883429f",
+    "scripts": "f9279fb729ba"
+  },
+  "producers": {
+    "source:standards/yukkuri-library/drafts/item-icons/draw.py": "eb100b393cf9ce00ba09552b4a1045acfc74c1d6"
   },
   "ledger": {
     "path": "art/props/family-life/shed-stem-provenance.json",

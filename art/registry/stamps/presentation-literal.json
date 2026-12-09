@@ -1,5 +1,5 @@
 {
-  "format": 1,
+  "format": 2,
   "id": "presentation-literal",
   "path": "scripts/check_architecture.py",
   "args": [
@@ -13,15 +13,94 @@
     "scripts/face_catalog_data.py": "54e141e05b7b9482652626d3df7284dc70f713e5",
     "scripts/presentation_literal.py": "0fedd443810b64f292ff3fa1a02f76f829aa713d",
     "src/main/java/io/github/longshou/mcyukkuri/entity/YukkuriAction.java": "fdf16173093a2b28e65e89c4a87cff8f009dc6c8",
-    "src/main/java/io/github/longshou/mcyukkuri/entity/presentation/PresentationArbiter.java": "c9a96eaf09da36d1c163d598ad54b260702ab86e"
+    "src/main/java/io/github/longshou/mcyukkuri/entity/presentation/PresentationArbiter.java": "beb3fc3d197a1bea8dd7537589fa7fe41930f59e"
   },
   "inputs": {
     "buckets": {
-      "scripts/": "d84e7de72043bbe6dc433ca7392198aad6bd29189fa968e35b01ec1bfcafb911",
-      "src/main/java/io/github/longshou/": "1ddca7cc717cbec7686bff8fed69e28e93b9467f8bd1ec851bf471326f5b00d3"
+      "scripts/": "fb11822eb5c79d89ee090b9ea0ea4cc671cbb4bdf2b3df788bc000c27d264c66",
+      "src/main/java/io/github/longshou/": "1ff11bcd10172a06c7fbd98a6362e4e69403f98c0695a00ade7025d678363f64"
     }
   },
   "outputs": {
     "files": {}
-  }
+  },
+  "read_patterns": [
+    "scripts/presentation_unified_allow.json",
+    "src/main/java/",
+    "standards/yukkuri-library/expressions/registry.json"
+  ],
+  "reads": {
+    "buckets": {
+      "scripts/": "fb11822eb5c79d89ee090b9ea0ea4cc671cbb4bdf2b3df788bc000c27d264c66",
+      "src/main/java/io/github/longshou/": "1ff11bcd10172a06c7fbd98a6362e4e69403f98c0695a00ade7025d678363f64",
+      "standards/yukkuri-library/expressions/": "5baa0db1bc156c95a7683c273c439ddfadd9bf3632d165eb79072da68dbb5219"
+    }
+  },
+  "listed": {
+    "scripts": "f9279fb729ba",
+    "src/main/java": "4021fadf187f",
+    "src/main/java/io": "c0b0109d9439",
+    "src/main/java/io/github": "46fa0e503524",
+    "src/main/java/io/github/longshou": "106e28f1bc28",
+    "src/main/java/io/github/longshou/mcyukkuri": "2d8baea9ddcd",
+    "src/main/java/io/github/longshou/mcyukkuri/aquatic": "c690ad9a3c45",
+    "src/main/java/io/github/longshou/mcyukkuri/badge": "6e21ba235c22",
+    "src/main/java/io/github/longshou/mcyukkuri/body": "9e07e7b49cd2",
+    "src/main/java/io/github/longshou/mcyukkuri/client": "19f8a71d5b39",
+    "src/main/java/io/github/longshou/mcyukkuri/client/aquatic": "8da488c4ce19",
+    "src/main/java/io/github/longshou/mcyukkuri/client/capture": "026de8d0336c",
+    "src/main/java/io/github/longshou/mcyukkuri/client/capture/mixin": "4dec92c31fe1",
+    "src/main/java/io/github/longshou/mcyukkuri/cognition": "27458878629f",
+    "src/main/java/io/github/longshou/mcyukkuri/command": "081a1d05999b",
+    "src/main/java/io/github/longshou/mcyukkuri/coordination": "34a4a36be078",
+    "src/main/java/io/github/longshou/mcyukkuri/dialogue": "ce17d7703026",
+    "src/main/java/io/github/longshou/mcyukkuri/entity": "05c316e94a4a",
+    "src/main/java/io/github/longshou/mcyukkuri/entity/component": "e58cc350dcd6",
+    "src/main/java/io/github/longshou/mcyukkuri/entity/presentation": "9bac32fe0e38",
+    "src/main/java/io/github/longshou/mcyukkuri/event": "c2dd7beee77b",
+    "src/main/java/io/github/longshou/mcyukkuri/family": "d96b207a8bb9",
+    "src/main/java/io/github/longshou/mcyukkuri/freezer": "ff2139186839",
+    "src/main/java/io/github/longshou/mcyukkuri/headwear": "0cf0f54d1751",
+    "src/main/java/io/github/longshou/mcyukkuri/house": "cf3a1aba6e53",
+    "src/main/java/io/github/longshou/mcyukkuri/human": "3eca8a450cc7",
+    "src/main/java/io/github/longshou/mcyukkuri/human/mixin": "7058885c19ab",
+    "src/main/java/io/github/longshou/mcyukkuri/intent": "7d159dcc4c63",
+    "src/main/java/io/github/longshou/mcyukkuri/interaction": "4a496403201f",
+    "src/main/java/io/github/longshou/mcyukkuri/item": "be4ebfdfdb1a",
+    "src/main/java/io/github/longshou/mcyukkuri/life": "7d8a4b9d57f5",
+    "src/main/java/io/github/longshou/mcyukkuri/mind": "8105a6653840",
+    "src/main/java/io/github/longshou/mcyukkuri/motor": "fffa35a5435f",
+    "src/main/java/io/github/longshou/mcyukkuri/motor/action": "3c046a1f2402",
+    "src/main/java/io/github/longshou/mcyukkuri/motor/geom": "70cd999ddaa4",
+    "src/main/java/io/github/longshou/mcyukkuri/motor/mixin": "d08963b0d140",
+    "src/main/java/io/github/longshou/mcyukkuri/motor/surface": "f755ea5aed3f",
+    "src/main/java/io/github/longshou/mcyukkuri/network": "45a849763442",
+    "src/main/java/io/github/longshou/mcyukkuri/notebook": "f54b3632e411",
+    "src/main/java/io/github/longshou/mcyukkuri/perception": "d895e527e874",
+    "src/main/java/io/github/longshou/mcyukkuri/pet": "ebecf353d79d",
+    "src/main/java/io/github/longshou/mcyukkuri/pet/exam": "11d295984ac0",
+    "src/main/java/io/github/longshou/mcyukkuri/pet/rules": "0bcd44782250",
+    "src/main/java/io/github/longshou/mcyukkuri/pet/social": "c77da7c064d3",
+    "src/main/java/io/github/longshou/mcyukkuri/pet/stage": "24fc552b633c",
+    "src/main/java/io/github/longshou/mcyukkuri/plant": "2d014bb2e7c3",
+    "src/main/java/io/github/longshou/mcyukkuri/play": "7e82bcaa56d0",
+    "src/main/java/io/github/longshou/mcyukkuri/pose": "8ad141c0494c",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/check": "549e32ae5161",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/cli": "0750f9b189c0",
+    "src/main/java/io/github/longshou/mcyukkuri/predator": "922a767beb67",
+    "src/main/java/io/github/longshou/mcyukkuri/random": "13b819428c18",
+    "src/main/java/io/github/longshou/mcyukkuri/rare": "353c8966d918",
+    "src/main/java/io/github/longshou/mcyukkuri/registry": "96dc0ef5aea8",
+    "src/main/java/io/github/longshou/mcyukkuri/season": "d2055aac20e0",
+    "src/main/java/io/github/longshou/mcyukkuri/settlement": "4b0fce7300f2",
+    "src/main/java/io/github/longshou/mcyukkuri/settlement/mixin": "37a8d2561e42",
+    "src/main/java/io/github/longshou/mcyukkuri/settlement/site": "10c779c7752a",
+    "src/main/java/io/github/longshou/mcyukkuri/shop": "cec1eebd3da6",
+    "src/main/java/io/github/longshou/mcyukkuri/social": "7c600ad50e14",
+    "src/main/java/io/github/longshou/mcyukkuri/status": "a47ba06c9715",
+    "src/main/java/io/github/longshou/mcyukkuri/status/mixin": "535641b8effd",
+    "src/main/java/io/github/longshou/mcyukkuri/subspecies": "c0426313ebf8",
+    "src/main/java/io/github/longshou/mcyukkuri/world": "8549bcf2ce6b"
+  },
+  "producers": {}
 }

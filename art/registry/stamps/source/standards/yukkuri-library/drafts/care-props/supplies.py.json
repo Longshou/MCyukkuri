@@ -1,5 +1,5 @@
 {
-  "format": 1,
+  "format": 2,
   "id": "source:standards/yukkuri-library/drafts/care-props/supplies.py",
   "path": "standards/yukkuri-library/drafts/care-props/supplies.py",
   "args": [],
@@ -47,5 +47,14 @@
       "art/props/supply-icons/oil_grain_regular.png": "194fcbe16a4b5d4cc287440f6564aa3a39f5c02e",
       "art/props/supply-icons/orange_juice.png": "6143da533e8a5b63829e7b45d78f9c40b2ddea2f"
     }
-  }
+  },
+  "read_patterns": [],
+  "reads": {
+    "files": {}
+  },
+  "listed": {
+    "scripts": "f9279fb729ba",
+    "standards/yukkuri-library/drafts/care-props": "622cabd6ed78"
+  },
+  "producers": {}
 }

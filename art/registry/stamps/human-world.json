@@ -1,5 +1,5 @@
 {
-  "format": 1,
+  "format": 2,
   "id": "human-world",
   "path": "scripts/export_human_world.py",
   "args": [],
@@ -44,6 +44,52 @@
   "outputs": {
     "files": {}
   },
+  "read_patterns": [
+    "art/props/palette.json",
+    "src/main/resources/assets/mcyukkuri/lang/en_us.json",
+    "src/main/resources/assets/mcyukkuri/lang/ja_jp.json",
+    "src/main/resources/assets/mcyukkuri/lang/zh_cn.json",
+    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/care_collision.json",
+    "src/main/resources/data/minecraft/worldgen/structure/village_desert.json",
+    "src/main/resources/data/minecraft/worldgen/structure/village_plains.json",
+    "src/main/resources/data/minecraft/worldgen/structure/village_savanna.json",
+    "src/main/resources/data/minecraft/worldgen/structure/village_snowy.json",
+    "src/main/resources/data/minecraft/worldgen/structure/village_taiga.json",
+    "standards/yukkuri-library/motions/variants/lore/recipe.json"
+  ],
+  "reads": {
+    "files": {
+      "art/props/palette.json": "14f5c90a553e6e049880502e1004b37d73254283",
+      "src/main/resources/assets/mcyukkuri/lang/en_us.json": "9cd93692351e9695f7395f38956263db32051e44",
+      "src/main/resources/assets/mcyukkuri/lang/ja_jp.json": "b4c952a04b826a169fa17f2a276a6b50167fe670",
+      "src/main/resources/assets/mcyukkuri/lang/zh_cn.json": "7916953a1dea92cb07a3b96ac13e41e6aef9c55a",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/care_collision.json": "0894ae5b163345fad012c92bd0e09e0b63f1bd17",
+      "src/main/resources/data/minecraft/worldgen/structure/village_desert.json": "4461b63143358ff597f139093b087ac2afea3b9b",
+      "src/main/resources/data/minecraft/worldgen/structure/village_plains.json": "1ac6b7f7a36bcc18cf481ac23be6b63964ee4caf",
+      "src/main/resources/data/minecraft/worldgen/structure/village_savanna.json": "0bc46a5df21fa93713a7775a8e97685f36755f01",
+      "src/main/resources/data/minecraft/worldgen/structure/village_snowy.json": "4105ec1a94e46d387e55383ac3971070e128360f",
+      "src/main/resources/data/minecraft/worldgen/structure/village_taiga.json": "793d0838736f7f58be7d38b3387823594d9e3028",
+      "standards/yukkuri-library/motions/variants/lore/recipe.json": "4172675758906cf8361b93004eb54565708470d0"
+    }
+  },
+  "listed": {
+    "art/props/badges": "b26e6512665b",
+    "art/structures/human-world": "a8a4cbaef6d5",
+    "scripts": "f9279fb729ba",
+    "src/main/resources/data/mcyukkuri/structure/village": "7fccd2191550",
+    "src/main/resources/data/mcyukkuri/structure/village/desert": "d0fd2e247ffc",
+    "src/main/resources/data/mcyukkuri/structure/village/plains": "d0fd2e247ffc",
+    "src/main/resources/data/mcyukkuri/structure/village/savanna": "d0fd2e247ffc",
+    "src/main/resources/data/mcyukkuri/structure/village/snowy": "d0fd2e247ffc",
+    "src/main/resources/data/mcyukkuri/structure/village/taiga": "d0fd2e247ffc",
+    "src/main/resources/data/mcyukkuri/worldgen/template_pool/village": "7fccd2191550",
+    "src/main/resources/data/mcyukkuri/worldgen/template_pool/village/desert": "9775783dcd90",
+    "src/main/resources/data/mcyukkuri/worldgen/template_pool/village/plains": "9775783dcd90",
+    "src/main/resources/data/mcyukkuri/worldgen/template_pool/village/savanna": "9775783dcd90",
+    "src/main/resources/data/mcyukkuri/worldgen/template_pool/village/snowy": "9775783dcd90",
+    "src/main/resources/data/mcyukkuri/worldgen/template_pool/village/taiga": "9775783dcd90"
+  },
+  "producers": {},
   "ledger": {
     "path": "art/structures/human-world/exports.json",
     "kind": "human_world",

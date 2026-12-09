@@ -1,5 +1,5 @@
 {
-  "format": 1,
+  "format": 2,
   "id": "hat-damage",
   "path": "scripts/export_hat_damage.py",
   "args": [],
@@ -47,5 +47,22 @@
       "src/main/resources/assets/mcyukkuri/yukkuri_props/accessory_shard.json": "2f7b1520e756b07e2b455192e8ff3c8042582420",
       "src/main/resources/assets/mcyukkuri/yukkuri_props/hat-damage-index.json": "2dfdc2b2c3b1dcd3fb22ad3b217e140be82c9e7f"
     }
+  },
+  "read_patterns": [
+    "art/props/hat-damage/recipe.json"
+  ],
+  "reads": {
+    "files": {
+      "art/props/hat-damage/recipe.json": "25778fa9dc4401e496cffb76d30fb4b84c40fa57"
+    }
+  },
+  "listed": {
+    "scripts": "f9279fb729ba"
+  },
+  "producers": {
+    "alice-appearance": "9f612e9b9582a27926c1567c3edae278410d8daa",
+    "predator-assets": "d02a1ba2d995da2bc02b3ff1d30ae3b772a047bf",
+    "rare-forms": "427a11e7f5f438372ab229e395041284df5882c2",
+    "subspecies": "e390dbbfc0a2ac3d4c6e2e01cca5dfe3fcb67a5d"
   }
 }

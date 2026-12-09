@@ -1,5 +1,5 @@
 {
-  "format": 1,
+  "format": 2,
   "id": "house-assets",
   "path": "scripts/export_house_assets.py",
   "args": [],
@@ -23,6 +23,20 @@
   "outputs": {
     "files": {}
   },
+  "read_patterns": [
+    "art/props/house-care/recipe.json",
+    "art/props/runtime-peripheral/recipe.json"
+  ],
+  "reads": {
+    "files": {
+      "art/props/house-care/recipe.json": "0724c75b78e399605b9121d6271e777c7bda289b",
+      "art/props/runtime-peripheral/recipe.json": "76a2c1f0e9d4232cb85f051cf1e211a34b1d9c63"
+    }
+  },
+  "listed": {
+    "scripts": "f9279fb729ba"
+  },
+  "producers": {},
   "ledger": {
     "path": "art/props/house-care/provenance.json",
     "kind": "house_care",

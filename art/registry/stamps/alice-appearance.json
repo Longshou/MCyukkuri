@@ -1,5 +1,5 @@
 {
-  "format": 1,
+  "format": 2,
   "id": "alice-appearance",
   "path": "scripts/export_alice_appearance.py",
   "args": [],
@@ -27,5 +27,48 @@
       "standards/yukkuri-library/assembled/alice/textures/": "f0e12e7befffabf08e107749ca3f90b09d61612a1b5b4c941c4235cd4c806f2a",
       "standards/yukkuri-library/drafts/rapem-alice/variant/": "a5ef68638373a221793a8e29b4a0f9b17453e7ff74d1e812d1ffe390890353b7"
     }
-  }
+  },
+  "read_patterns": [
+    "art/props/care-facilities/provenance.json",
+    "art/source/adult-states/alice_open_drool.png",
+    "art/source/adult-states/alice_squeezed_cry_tears.png",
+    "art/source/adult-states/state_recover.png",
+    "art/source/motion-corrections/manifest.json",
+    "art/source/rounded-runtime/manifest.json",
+    "src/main/resources/assets/mcyukkuri/textures/entity/alice/cheek_puff.png",
+    "src/main/resources/assets/mcyukkuri/textures/entity/alice/state_recover.png",
+    "standards/yukkuri-library/bindings/alice.json",
+    "standards/yukkuri-library/body-standard/features/alice-hakkei/author.py",
+    "standards/yukkuri-library/body-standard/features/alice-hakkei/sync_inputs.py",
+    "standards/yukkuri-library/characters/alice.json",
+    "standards/yukkuri-library/expressions/runtime.json",
+    "standards/yukkuri-library/provenance/standard-expressions.json"
+  ],
+  "reads": {
+    "files": {
+      "art/props/care-facilities/provenance.json": "38196029aac8240baa07298f53478fdff7df69d1",
+      "art/source/adult-states/alice_open_drool.png": "97bb53e0d3e801edecb61c00845a7158c5a7c496",
+      "art/source/adult-states/alice_squeezed_cry_tears.png": "82f1963edf5a6d427ec65f69b419f7fd77f076e2",
+      "art/source/adult-states/state_recover.png": "d2a1d8b336ec3b57923339d9435678a0295e1f23",
+      "art/source/motion-corrections/manifest.json": "f4c17d0bff0c747465b9594b8a95d8412d4fa241",
+      "art/source/rounded-runtime/manifest.json": "2aee06383ad976c2b337d3a24e8fafda0a70f40f",
+      "src/main/resources/assets/mcyukkuri/textures/entity/alice/cheek_puff.png": "80815210fa152eba57b07560d55b781bc78bcf63",
+      "src/main/resources/assets/mcyukkuri/textures/entity/alice/state_recover.png": "d2a1d8b336ec3b57923339d9435678a0295e1f23",
+      "standards/yukkuri-library/bindings/alice.json": "128e26559effba9c364bebb0790a6a1931392c0f",
+      "standards/yukkuri-library/body-standard/features/alice-hakkei/author.py": "3303731167ba174c7395008e922a87f33f922f9e",
+      "standards/yukkuri-library/body-standard/features/alice-hakkei/sync_inputs.py": "ea6d11dce18f64c4bb4c719ec9ed7d797e2b6489",
+      "standards/yukkuri-library/characters/alice.json": "0230c4ed5ec25007013c294890592439a5c19c18",
+      "standards/yukkuri-library/expressions/runtime.json": "4cdd44c0c38e26ef3d8cfc55a8de2ffd4694959f",
+      "standards/yukkuri-library/provenance/standard-expressions.json": "32ee3892104c00cd01cb63a6516d552408710980"
+    }
+  },
+  "listed": {
+    "scripts": "f9279fb729ba",
+    "src/main/resources/assets/mcyukkuri/textures/entity/alice": "d9ddfbd31ecc",
+    "standards/yukkuri-library": "ec8625e0346f",
+    "standards/yukkuri-library/assembled/alice/textures": "f3970adebd06",
+    "standards/yukkuri-library/drafts/rapem-alice/variant": "f0b536d137d8",
+    "standards/yukkuri-library/tools": "28ea13d86f1e"
+  },
+  "producers": {}
 }

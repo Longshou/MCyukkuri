@@ -1,5 +1,5 @@
 {
-  "format": 1,
+  "format": 2,
   "id": "source:standards/yukkuri-library/drafts/operation-tools/build.py",
   "path": "standards/yukkuri-library/drafts/operation-tools/build.py",
   "args": [],
@@ -23,6 +23,23 @@
   "outputs": {
     "files": {}
   },
+  "read_patterns": [
+    "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json",
+    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/living.json",
+    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/subspecies.json"
+  ],
+  "reads": {
+    "files": {
+      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "5861b4b40154ea42e9afce5a7e968f800766cf02",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/living.json": "60a8b738140ff5d4ec3b5cfffb237ee0304840fe",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/subspecies.json": "d12891a057aabaedf15a052b37cbec617afe09d0"
+    }
+  },
+  "listed": {
+    "src/main/resources/assets/mcyukkuri/yukkuri": "22bd7990c18f",
+    "standards/yukkuri-library/drafts/operation-tools": "6bb5bf4a3e6f"
+  },
+  "producers": {},
   "ledger": {
     "path": "art/props/operation-tools/manifest.json",
     "kind": "manifest_files",

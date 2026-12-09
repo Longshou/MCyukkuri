@@ -1,5 +1,5 @@
 {
-  "format": 1,
+  "format": 2,
   "id": "source:standards/yukkuri-library/drafts/care-props/build.py",
   "path": "standards/yukkuri-library/drafts/care-props/build.py",
   "args": [],
@@ -90,5 +90,39 @@
       "art/props/runtime-peripheral/selected/": "a323430eb7f12d3146149064884f59b1553c76960297b8485a5d9f14e40e0e92",
       "src/main/resources/assets/": "f9c69ba13bc16a439d541b6f8a954d81f3e6c5953c6e043590ec70e37467f1c0"
     }
+  },
+  "read_patterns": [
+    "art/props/palette.json",
+    "art/props/pet-goods/custard_pudding.png",
+    "art/props/pet-goods/swaddle_cloth_fleece.png",
+    "art/props/pet-goods/swaddle_cloth_floral.png",
+    "art/props/pet-goods/swaddle_cloth_frill.png",
+    "art/props/pet-goods/swaddle_cloth_gingham.png",
+    "art/props/pet-goods/swaddle_cloth_letter.png",
+    "art/props/pet-goods/swaddle_cloth_outing.png",
+    "art/props/pet-goods/swaddle_cloth_tiger.png",
+    "art/props/pet-goods/sweet_candy.png"
+  ],
+  "reads": {
+    "files": {
+      "art/props/palette.json": "14f5c90a553e6e049880502e1004b37d73254283",
+      "art/props/pet-goods/custard_pudding.png": "8c1a4d9462c524a81a97c58ab080933ac57f87ef",
+      "art/props/pet-goods/swaddle_cloth_fleece.png": "972a3a7a5bad0dedb33eea25e3c6b1daabc835e9",
+      "art/props/pet-goods/swaddle_cloth_floral.png": "7ed138643577c0d09e7bb2cc4356441ce910d915",
+      "art/props/pet-goods/swaddle_cloth_frill.png": "ae7aa03085552ef6162dbb1963c4a5631b4168d3",
+      "art/props/pet-goods/swaddle_cloth_gingham.png": "d6dd29ab391c3f491ac7329bcab8dc79a4ff6b28",
+      "art/props/pet-goods/swaddle_cloth_letter.png": "57a06c88b363b0338e90139c354754798881f43c",
+      "art/props/pet-goods/swaddle_cloth_outing.png": "665853780ad37d2eb06f317e525c7c668082422d",
+      "art/props/pet-goods/swaddle_cloth_tiger.png": "a07ddde256c2394fd92531e0b18089f99cff3eb9",
+      "art/props/pet-goods/sweet_candy.png": "b47a1beece093821d797f91a19dbdca995420a91"
+    }
+  },
+  "listed": {
+    "scripts": "f9279fb729ba",
+    "standards/yukkuri-library/drafts/block-props": "5a56673e1430",
+    "standards/yukkuri-library/drafts/care-props": "622cabd6ed78"
+  },
+  "producers": {
+    "source:standards/yukkuri-library/drafts/item-icons/draw.py": "eb100b393cf9ce00ba09552b4a1045acfc74c1d6"
   }
 }

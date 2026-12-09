@@ -1,5 +1,5 @@
 {
-  "format": 1,
+  "format": 2,
   "id": "source:standards/yukkuri-library/drafts/care-props/wear.py",
   "path": "standards/yukkuri-library/drafts/care-props/wear.py",
   "args": [],
@@ -52,5 +52,14 @@
       "art/props/pet-goods/swaddle_leaf_wear.png": "58b99bbd63d125390d2dbd436b69af0b134bcfc3",
       "art/props/pet-goods/swaddle_trim.png": "c340ee7e9e1d3b8300b1e87ee99bae46a0674c77"
     }
-  }
+  },
+  "read_patterns": [],
+  "reads": {
+    "files": {}
+  },
+  "listed": {
+    "scripts": "f9279fb729ba",
+    "standards/yukkuri-library/drafts/care-props": "622cabd6ed78"
+  },
+  "producers": {}
 }

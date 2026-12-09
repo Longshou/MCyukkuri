@@ -1,5 +1,5 @@
 {
-  "format": 1,
+  "format": 2,
   "id": "family-assets",
   "path": "scripts/export_family_assets.py",
   "args": [],
@@ -27,6 +27,14 @@
   "outputs": {
     "files": {}
   },
+  "read_patterns": [],
+  "reads": {
+    "files": {}
+  },
+  "listed": {
+    "scripts": "f9279fb729ba"
+  },
+  "producers": {},
   "ledger": {
     "path": "art/props/family-life/provenance.json",
     "kind": "provenance",

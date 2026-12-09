@@ -649,6 +649,119 @@ class ExportTests(unittest.TestCase):
         self.assertTrue(pipeline.declared(lore_stamp, ['motion-corrections']))
         self.assertFalse(pipeline.declared(main_stamp, ['badges']))
 
+    def _traced_exporter(self, name, script_rel, out_rel, language='py', reads='data/hidden.txt', listing='pool', after=()):
+        """A tiny exporter that declares nothing: it reads `reads` (path built at run time, so no static scan sees it)
+        and lists `listing`, then writes out_rel. Stamps must learn both from the trace."""
+        (self.root/'data').mkdir(parents=True, exist_ok=True)
+        (self.root/'data/hidden.txt').write_text('h0\n', encoding='utf-8', newline='\n')
+        (self.root/listing).mkdir(parents=True, exist_ok=True)
+        (self.root/listing/'one.txt').write_text('1\n', encoding='utf-8', newline='\n')
+        folder, leaf = reads.rsplit('/', 1)
+        script = self.root/script_rel
+        script.parent.mkdir(parents=True, exist_ok=True)
+        if language == 'py':
+            script.write_text(
+                'import sys\nfrom pathlib import Path\n'
+                f'hidden = (Path({folder!r})/({leaf[:3]!r}+{leaf[3:]!r})).read_text(encoding="utf-8")\n'
+                f'names = ",".join(sorted(p.name for p in Path({listing!r}).iterdir()))\n'
+                'want = (hidden + "|" + names).encode("utf-8")\n'
+                f'out = Path({out_rel!r})\n'
+                'if "--check" in sys.argv:\n    raise SystemExit(0 if out.is_file() and out.read_bytes() == want else "stale")\n'
+                'out.parent.mkdir(parents=True, exist_ok=True)\nout.write_bytes(want)\n',
+                encoding='utf-8', newline='\n')
+        else:
+            script.write_text(
+                "'use strict';\nconst fs = require('fs'), path = require('path');\n"
+                f"const hidden = fs.readFileSync(path.join({folder!r}, {leaf[:3]!r} + {leaf[3:]!r}), 'utf8');\n"
+                f"const names = fs.readdirSync({listing!r}).sort().join(',');\n"
+                f"const want = hidden + '|' + names;\nconst out = {out_rel!r};\n"
+                "if (process.argv.includes('--check')) process.exit(fs.existsSync(out) && fs.readFileSync(out, 'utf8') === want ? 0 : 1);\n"
+                "fs.mkdirSync(path.dirname(out), {recursive: true});\nfs.writeFileSync(out, want);\n",
+                encoding='utf-8', newline='\n')
+        row = pipeline.exporter(name, script_rel, [])
+        row['outputs'] = (out_rel,)
+        row['after'] = list(after)
+        return row
+
+    def _export_main(self, rows, *argv, runner=None):
+        report = self.root/'report.json'
+        with patch.object(pipeline, 'ROOT', self.root), patch.object(pipeline, 'table', return_value=rows), \
+             patch('sys.argv', ['export.py', *argv, '--report', str(report)]):
+            if runner is None:
+                code = pipeline.main()
+            else:
+                with patch.object(pipeline, 'run', side_effect=runner):
+                    code = pipeline.main()
+        return code, {r['id']: r for r in registry.load(report)}
+
+    def _assert_trace_stamps(self, language, script_rel):
+        import export_stamps as stamps
+        self.seed()
+        row = self._traced_exporter('traced', script_rel, 'out/traced.txt', language=language)
+        rows = {'traced': row}
+        self.assertEqual(self._export_main(rows, '--family', 'traced', '--write')[0], 0)
+        recorded = registry.load(self.root/stamps.stamp_path('traced'))
+        self.assertIn('data/hidden.txt', recorded['read_patterns'])
+        self.assertIn('pool', recorded['listed'])
+        boom = AssertionError('must not invoke exporter')
+        self.assertEqual(self._export_main(rows, '--check', runner=boom)[0], 0)
+
+        # An undeclared read changes: STALE naming it, without running the exporter.
+        (self.root/'data/hidden.txt').write_text('h1\n', encoding='utf-8', newline='\n')
+        code, by_id = self._export_main(rows, '--check', runner=boom)
+        self.assertEqual((code, by_id['traced']['status']), (1, 'STALE'))
+        self.assertIn('data/hidden.txt', by_id['traced']['detail'])
+        (self.root/'data/hidden.txt').write_text('h0\n', encoding='utf-8', newline='\n')
+        self.assertEqual(self._export_main(rows, '--check', runner=boom)[0], 0)
+
+        # A file appears in a directory the exporter listed: STALE naming the listing.
+        (self.root/'pool/two.txt').write_text('2\n', encoding='utf-8', newline='\n')
+        code, by_id = self._export_main(rows, '--check', runner=boom)
+        self.assertEqual((code, by_id['traced']['status']), (1, 'STALE'))
+        self.assertIn('pool/ (listing)', by_id['traced']['detail'])
+
+    def test_python_trace_records_undeclared_reads_and_listings(self):
+        self._assert_trace_stamps('py', 'scripts/traced.py')
+
+    def test_node_trace_records_undeclared_reads_and_listings(self):
+        import shutil
+        if shutil.which('node') is None:
+            self.skipTest('node is not installed')
+        self._assert_trace_stamps('node', 'scripts/traced.cjs')
+
+    def test_consumer_goes_stale_when_its_producer_is_re_exported(self):
+        import export_stamps as stamps
+        self.seed()
+        producer = self._traced_exporter('producer', 'scripts/producer.py', 'out/producer.txt')
+        consumer = self._traced_exporter('consumer', 'scripts/consumer.py', 'out/consumer.txt', after=['producer'])
+        rows = {'producer': producer, 'consumer': consumer}
+        self.assertEqual(self._export_main(rows, '--family', 'producer', '--family', 'consumer', '--write')[0], 0)
+        self.assertEqual(registry.load(self.root/stamps.stamp_path('consumer'))['producers'].keys(), {'producer'})
+        boom = AssertionError('must not invoke exporter')
+        self.assertEqual(self._export_main(rows, '--check', runner=boom)[0], 0)
+
+        # The producer's code changes but its output bytes do not; only its stamp moves.
+        script = self.root/'scripts/producer.py'
+        script.write_text(script.read_text(encoding='utf-8') + '# touched\n', encoding='utf-8', newline='\n')
+        self.assertEqual(self._export_main(rows, '--family', 'producer', '--write')[0], 0)
+        code, by_id = self._export_main(rows, '--check', runner=boom)
+        self.assertEqual(by_id['producer']['status'], 'PASS')
+        self.assertEqual((code, by_id['consumer']['status']), (1, 'STALE'))
+        self.assertIn('producer (re-exported)', by_id['consumer']['detail'])
+        # Re-exporting the consumer records the new producer stamp and clears it.
+        self.assertEqual(self._export_main(rows, '--family', 'consumer', '--write')[0], 0)
+        self.assertEqual(self._export_main(rows, '--check', runner=boom)[0], 0)
+
+    def test_pose_check_java_sources_are_hashed_from_its_own_list(self):
+        import export_stamps as stamps
+        base = 'src/main/java/io/github/longshou/mcyukkuri/'
+        for rel in ('pose/Rig.java', 'pose/cli/PoseCli.java', 'body/BodyWound.java', 'mind/Other.java'):
+            (self.root/(base+rel)).parent.mkdir(parents=True, exist_ok=True)
+            (self.root/(base+rel)).write_text('class X {}\n', encoding='utf-8', newline='\n')
+        text = "base/'pose'; names = ('body/BodyWound.java', 'body/Missing.java')\n"
+        found = stamps._java_sources(text, stamps.RepoSnapshot(self.root))
+        self.assertEqual(found, [base+'body/BodyWound.java', base+'pose/Rig.java', base+'pose/cli/PoseCli.java'])
+
     def test_hair_wounds_declares_java_and_pose_js_inputs(self):
         rows = pipeline.table()
         for path in (

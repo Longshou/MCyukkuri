@@ -1,5 +1,5 @@
 {
-  "format": 1,
+  "format": 2,
   "id": "source:art/props/family-life/stem_growth.py",
   "path": "art/props/family-life/stem_growth.py",
   "args": [],
@@ -52,5 +52,40 @@
   },
   "outputs": {
     "files": {}
-  }
+  },
+  "read_patterns": [
+    "art/props/family-life/recipe.json",
+    "src/main/resources/assets/mcyukkuri/yukkuri/alice.json",
+    "src/main/resources/assets/mcyukkuri/yukkuri/chen.json",
+    "src/main/resources/assets/mcyukkuri/yukkuri/flandre.json",
+    "src/main/resources/assets/mcyukkuri/yukkuri/marisa.json",
+    "src/main/resources/assets/mcyukkuri/yukkuri/patchouli.json",
+    "src/main/resources/assets/mcyukkuri/yukkuri/reimu.json",
+    "src/main/resources/assets/mcyukkuri/yukkuri/remilia.json",
+    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json",
+    "standards/yukkuri-library/drafts/remains/recipe.json",
+    "standards/yukkuri-library/interactions/marisa-hat-vessel/geometry.json",
+    "standards/yukkuri-v1/components/common/stem.json"
+  ],
+  "reads": {
+    "files": {
+      "art/props/family-life/recipe.json": "ccb94bfffb68c0b44260fa168d4c217eac078d68",
+      "src/main/resources/assets/mcyukkuri/yukkuri/alice.json": "318bc89d5dddd532a3e3e37abc2401a114b084ed",
+      "src/main/resources/assets/mcyukkuri/yukkuri/chen.json": "59f69fbda9d7478c60d5d799bdf508d041433270",
+      "src/main/resources/assets/mcyukkuri/yukkuri/flandre.json": "607f2be20a09944e2618a30769a97c2b722162f8",
+      "src/main/resources/assets/mcyukkuri/yukkuri/marisa.json": "5746a610621b5c3c73f21d660c3100fc6f0c1306",
+      "src/main/resources/assets/mcyukkuri/yukkuri/patchouli.json": "12f27d4976d9a6238152f8e87a703df2f8c7372c",
+      "src/main/resources/assets/mcyukkuri/yukkuri/reimu.json": "1a93584d30d3896a0fb4cb41c4783ccf21f00ddd",
+      "src/main/resources/assets/mcyukkuri/yukkuri/remilia.json": "166867e40ef4b92f7b5b8e2e6e8cfd09ebeaae58",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "13f007667f797c628ab74a58f00f2affbba8b07a",
+      "standards/yukkuri-library/drafts/remains/recipe.json": "9420c9f6fc87bac502e92823a034a2979c08917b",
+      "standards/yukkuri-library/interactions/marisa-hat-vessel/geometry.json": "1f4b7b475cb252df57c785a7716e15849cdd3526",
+      "standards/yukkuri-v1/components/common/stem.json": "4e3efa4dc2f237de864da9c0834fdb0a823d86a1"
+    }
+  },
+  "listed": {
+    "art/props/family-life": "06856883429f",
+    "standards/yukkuri-library/motions/variants/lore": "7cbb9eae4339"
+  },
+  "producers": {}
 }

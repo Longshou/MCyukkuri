@@ -1,5 +1,5 @@
 {
-  "format": 1,
+  "format": 2,
   "id": "peripheral-assets",
   "path": "scripts/export_peripheral_assets.py",
   "args": [],
@@ -24,6 +24,17 @@
   },
   "outputs": {
     "files": {}
+  },
+  "read_patterns": [],
+  "reads": {
+    "files": {}
+  },
+  "listed": {
+    "scripts": "f9279fb729ba"
+  },
+  "producers": {
+    "source:standards/yukkuri-library/drafts/care-props/build.py": "dd823ded11022c6748da0af902b0cc7ba8a205e0",
+    "source:standards/yukkuri-library/drafts/item-icons/draw.py": "eb100b393cf9ce00ba09552b4a1045acfc74c1d6"
   },
   "ledger": {
     "path": "art/props/runtime-peripheral/provenance.json",

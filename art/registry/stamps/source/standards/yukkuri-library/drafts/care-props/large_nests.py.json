@@ -1,5 +1,5 @@
 {
-  "format": 1,
+  "format": 2,
   "id": "source:standards/yukkuri-library/drafts/care-props/large_nests.py",
   "path": "standards/yukkuri-library/drafts/care-props/large_nests.py",
   "args": [],
@@ -85,6 +85,28 @@
   },
   "outputs": {
     "files": {}
+  },
+  "read_patterns": [
+    "art/props/palette.json",
+    "src/main/resources/assets/mcyukkuri/lang/en_us.json",
+    "src/main/resources/assets/mcyukkuri/lang/zh_cn.json",
+    "src/main/resources/assets/mcyukkuri/yukkuri_props/index.json"
+  ],
+  "reads": {
+    "files": {
+      "art/props/palette.json": "14f5c90a553e6e049880502e1004b37d73254283",
+      "src/main/resources/assets/mcyukkuri/lang/en_us.json": "9cd93692351e9695f7395f38956263db32051e44",
+      "src/main/resources/assets/mcyukkuri/lang/zh_cn.json": "7916953a1dea92cb07a3b96ac13e41e6aef9c55a",
+      "src/main/resources/assets/mcyukkuri/yukkuri_props/index.json": "875241cb8facf53c71dbea878b442154be7b5e82"
+    }
+  },
+  "listed": {
+    "scripts": "f9279fb729ba",
+    "standards/yukkuri-library/drafts/block-props": "5a56673e1430",
+    "standards/yukkuri-library/drafts/care-props": "622cabd6ed78"
+  },
+  "producers": {
+    "source:standards/yukkuri-library/drafts/item-icons/draw.py": "eb100b393cf9ce00ba09552b4a1045acfc74c1d6"
   },
   "ledger": {
     "path": "art/props/large-nests/manifest.json",

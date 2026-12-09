@@ -1,5 +1,5 @@
 {
-  "format": 1,
+  "format": 2,
   "id": "face-layer-lint",
   "path": "scripts/check_face_layers.py",
   "args": [
@@ -18,5 +18,52 @@
   },
   "outputs": {
     "files": {}
+  },
+  "read_patterns": [
+    "src/main/resources/assets/mcyukkuri/textures/",
+    "src/main/resources/assets/mcyukkuri/yukkuri/",
+    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/face_library.json"
+  ],
+  "reads": {
+    "buckets": {
+      "src/main/resources/assets/mcyukkuri/textures/": "e596929610b082f1c08ab2dc95d365d00655f1da99c03978eade2cbda3a1b8f1",
+      "src/main/resources/assets/mcyukkuri/yukkuri/": "258843ffb6c0619297dfc5f52e5cc9ebdac4adc84e3243c98c4d3821f3e88f38",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "91095986310fb8280f5396fb557ebae94b8236f6f833cb6143e6999e6f5c0808"
+    }
+  },
+  "listed": {
+    "scripts": "f9279fb729ba",
+    "src/main/resources/assets/mcyukkuri/textures/entity/alice": "d9ddfbd31ecc",
+    "src/main/resources/assets/mcyukkuri/textures/entity/chen": "e8890a53bc2d",
+    "src/main/resources/assets/mcyukkuri/textures/entity/chen_longtail": "90294909ccfd",
+    "src/main/resources/assets/mcyukkuri/textures/entity/chen_roundtail": "90294909ccfd",
+    "src/main/resources/assets/mcyukkuri/textures/entity/flandre": "110a73ddb0b2",
+    "src/main/resources/assets/mcyukkuri/textures/entity/house_marisa": "90294909ccfd",
+    "src/main/resources/assets/mcyukkuri/textures/entity/house_reimu": "90294909ccfd",
+    "src/main/resources/assets/mcyukkuri/textures/entity/marisa": "e8890a53bc2d",
+    "src/main/resources/assets/mcyukkuri/textures/entity/marisa_bean": "90294909ccfd",
+    "src/main/resources/assets/mcyukkuri/textures/entity/marisa_face": "90294909ccfd",
+    "src/main/resources/assets/mcyukkuri/textures/entity/marisa_kotatsu": "90294909ccfd",
+    "src/main/resources/assets/mcyukkuri/textures/entity/marisa_sparse": "90294909ccfd",
+    "src/main/resources/assets/mcyukkuri/textures/entity/marisa_tsumuri": "e8890a53bc2d",
+    "src/main/resources/assets/mcyukkuri/textures/entity/myon": "b238549635db",
+    "src/main/resources/assets/mcyukkuri/textures/entity/myon_redeye": "b238549635db",
+    "src/main/resources/assets/mcyukkuri/textures/entity/patchouli": "e8890a53bc2d",
+    "src/main/resources/assets/mcyukkuri/textures/entity/reimu": "e8890a53bc2d",
+    "src/main/resources/assets/mcyukkuri/textures/entity/reimu_bean": "90294909ccfd",
+    "src/main/resources/assets/mcyukkuri/textures/entity/reimu_deibu": "e8890a53bc2d",
+    "src/main/resources/assets/mcyukkuri/textures/entity/reimu_face": "90294909ccfd",
+    "src/main/resources/assets/mcyukkuri/textures/entity/reimu_sparse": "90294909ccfd",
+    "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa": "e8890a53bc2d",
+    "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa_deibu": "e8890a53bc2d",
+    "src/main/resources/assets/mcyukkuri/textures/entity/remilia": "110a73ddb0b2",
+    "src/main/resources/assets/mcyukkuri/yukkuri": "22bd7990c18f"
+  },
+  "producers": {
+    "alice-appearance": "9f612e9b9582a27926c1567c3edae278410d8daa",
+    "ecology-expressions": "da81608c666d9441530566c2d4b6a2f5f341bde9",
+    "predator-assets": "d02a1ba2d995da2bc02b3ff1d30ae3b772a047bf",
+    "rare-forms": "427a11e7f5f438372ab229e395041284df5882c2",
+    "subspecies": "e390dbbfc0a2ac3d4c6e2e01cca5dfe3fcb67a5d"
   }
 }

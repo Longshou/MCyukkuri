@@ -1,5 +1,5 @@
 {
-  "format": 1,
+  "format": 2,
   "id": "source:standards/yukkuri-library/emotes/emotes.py",
   "path": "standards/yukkuri-library/emotes/emotes.py",
   "args": [],
@@ -27,5 +27,13 @@
       "standards/yukkuri-library/emotes/assembled/sweat.png": "5faccea7bb858fb58671eae55a070677cca85495",
       "standards/yukkuri-library/emotes/assembled/zzz.png": "008a5918bcbbe6f6f06151c0b1fbcd87e7d41f59"
     }
-  }
+  },
+  "read_patterns": [],
+  "reads": {
+    "files": {}
+  },
+  "listed": {
+    "standards/yukkuri-library/emotes": "03eee5190365"
+  },
+  "producers": {}
 }

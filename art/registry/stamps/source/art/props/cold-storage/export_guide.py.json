@@ -1,5 +1,5 @@
 {
-  "format": 1,
+  "format": 2,
   "id": "source:art/props/cold-storage/export_guide.py",
   "path": "art/props/cold-storage/export_guide.py",
   "args": [],
@@ -41,6 +41,14 @@
       "src/main/resources/data/mcyukkuri/advancement/survival/unauthorized_found.json": "68304a92045615985c23dbbb0181e296c0dfb7c2"
     }
   },
+  "read_patterns": [],
+  "reads": {
+    "files": {}
+  },
+  "listed": {
+    "art/props/cold-storage": "e949116d2bdd"
+  },
+  "producers": {},
   "output_slices": {
     "src/main/resources/assets/mcyukkuri/lang/zh_cn.json": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
     "src/main/resources/assets/mcyukkuri/lang/en_us.json": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",

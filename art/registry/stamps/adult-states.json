@@ -1,5 +1,5 @@
 {
-  "format": 1,
+  "format": 2,
   "id": "adult-states",
   "path": "scripts/export_adult_states.py",
   "args": [],
@@ -68,5 +68,43 @@
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu/squeezed_cry_tears.png": "e405603bdb1a28275208f656a309c330df0684a1",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/adult_states.json": "131f027e778f472a65f8f8a185467bdc702cbe7b"
     }
-  }
+  },
+  "read_patterns": [
+    "standards/yukkuri-library/assembled/alice/textures/open_drool.png",
+    "standards/yukkuri-library/assembled/alice/textures/squeezed_cry_tears.png",
+    "standards/yukkuri-library/assembled/chen/textures/squeezed_cry_tears.png",
+    "standards/yukkuri-library/assembled/marisa/textures/squeezed_cry_tears.png",
+    "standards/yukkuri-library/assembled/marisa_tsumuri/textures/squeezed_cry_tears.png",
+    "standards/yukkuri-library/assembled/patchouli/textures/squeezed_cry_tears.png",
+    "standards/yukkuri-library/assembled/reimu/textures/squeezed_cry_tears.png",
+    "standards/yukkuri-library/drafts/rapem-alice/overlays/hatujyou_rot.png",
+    "standards/yukkuri-library/drafts/rapem-alice/pose-cues.json",
+    "standards/yukkuri-library/drafts/rapem-alice/variant/breeding_period.png",
+    "standards/yukkuri-library/drafts/rapem-alice/variant/state_recover.png",
+    "standards/yukkuri-library/expressions/presets/open_drool.json",
+    "standards/yukkuri-library/expressions/presets/squeezed_cry_tears.json",
+    "standards/yukkuri-library/provenance/standard-expressions.json"
+  ],
+  "reads": {
+    "files": {
+      "standards/yukkuri-library/assembled/alice/textures/open_drool.png": "97bb53e0d3e801edecb61c00845a7158c5a7c496",
+      "standards/yukkuri-library/assembled/alice/textures/squeezed_cry_tears.png": "82f1963edf5a6d427ec65f69b419f7fd77f076e2",
+      "standards/yukkuri-library/assembled/chen/textures/squeezed_cry_tears.png": "d52723b594516cee70d48f202a9393ba570596c6",
+      "standards/yukkuri-library/assembled/marisa/textures/squeezed_cry_tears.png": "07fbc3280aee2f82c3c7b3f8c3c3736d8c6ab53f",
+      "standards/yukkuri-library/assembled/marisa_tsumuri/textures/squeezed_cry_tears.png": "bf159c2cca3224f870990fb9d989134792818429",
+      "standards/yukkuri-library/assembled/patchouli/textures/squeezed_cry_tears.png": "a73d3fc79e5b36d56f77b6cc29463168ab402cfe",
+      "standards/yukkuri-library/assembled/reimu/textures/squeezed_cry_tears.png": "e405603bdb1a28275208f656a309c330df0684a1",
+      "standards/yukkuri-library/drafts/rapem-alice/overlays/hatujyou_rot.png": "40454a33a286971da0b448928d77634d9999b0aa",
+      "standards/yukkuri-library/drafts/rapem-alice/pose-cues.json": "131f027e778f472a65f8f8a185467bdc702cbe7b",
+      "standards/yukkuri-library/drafts/rapem-alice/variant/breeding_period.png": "d85a217e14a27d44bebd1c83e444d3114fb680bb",
+      "standards/yukkuri-library/drafts/rapem-alice/variant/state_recover.png": "d2a1d8b336ec3b57923339d9435678a0295e1f23",
+      "standards/yukkuri-library/expressions/presets/open_drool.json": "d576dcffdccaf6fa02422a1db0e6a303ed8d8f24",
+      "standards/yukkuri-library/expressions/presets/squeezed_cry_tears.json": "85ff3e28d9b9744420281b794a3fa614a2e89b3d",
+      "standards/yukkuri-library/provenance/standard-expressions.json": "32ee3892104c00cd01cb63a6516d552408710980"
+    }
+  },
+  "listed": {
+    "scripts": "f9279fb729ba"
+  },
+  "producers": {}
 }

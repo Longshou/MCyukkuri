@@ -1,5 +1,5 @@
 {
-  "format": 1,
+  "format": 2,
   "id": "prop-mesh-lint",
   "path": "scripts/check_prop_meshes.py",
   "args": [
@@ -17,5 +17,63 @@
   },
   "outputs": {
     "files": {}
+  },
+  "read_patterns": [
+    "scripts/prop_mesh_allow.json",
+    "src/main/resources/assets/mcyukkuri/textures/entity/alice/neutral.png",
+    "src/main/resources/assets/mcyukkuri/textures/entity/chen/neutral.png",
+    "src/main/resources/assets/mcyukkuri/textures/entity/chen_longtail/neutral.png",
+    "src/main/resources/assets/mcyukkuri/textures/entity/chen_roundtail/neutral.png",
+    "src/main/resources/assets/mcyukkuri/textures/entity/flandre/neutral.png",
+    "src/main/resources/assets/mcyukkuri/textures/entity/marisa/neutral.png",
+    "src/main/resources/assets/mcyukkuri/textures/entity/marisa_bean/neutral.png",
+    "src/main/resources/assets/mcyukkuri/textures/entity/marisa_face/neutral.png",
+    "src/main/resources/assets/mcyukkuri/textures/entity/marisa_kotatsu/neutral.png",
+    "src/main/resources/assets/mcyukkuri/textures/entity/marisa_sparse/neutral.png",
+    "src/main/resources/assets/mcyukkuri/textures/entity/marisa_tsumuri/neutral.png",
+    "src/main/resources/assets/mcyukkuri/textures/entity/myon/neutral.png",
+    "src/main/resources/assets/mcyukkuri/textures/entity/myon_redeye/neutral.png",
+    "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/neutral.png",
+    "src/main/resources/assets/mcyukkuri/textures/entity/reimu/neutral.png",
+    "src/main/resources/assets/mcyukkuri/textures/entity/reimu_bean/neutral.png",
+    "src/main/resources/assets/mcyukkuri/textures/entity/reimu_deibu/neutral.png",
+    "src/main/resources/assets/mcyukkuri/textures/entity/reimu_face/neutral.png",
+    "src/main/resources/assets/mcyukkuri/textures/entity/reimu_sparse/neutral.png",
+    "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa/neutral.png",
+    "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa_deibu/neutral.png",
+    "src/main/resources/assets/mcyukkuri/textures/entity/remilia/neutral.png",
+    "src/main/resources/assets/mcyukkuri/textures/item/care_vibrator_model.png",
+    "src/main/resources/assets/mcyukkuri/textures/item/hanging_hook_model.png",
+    "src/main/resources/assets/mcyukkuri/textures/item/iron_enclosure_model.png",
+    "src/main/resources/assets/mcyukkuri/textures/item/pin_tool_model.png",
+    "src/main/resources/assets/mcyukkuri/textures/item/wrap_sling_model.png",
+    "src/main/resources/assets/mcyukkuri/textures/props/",
+    "src/main/resources/assets/mcyukkuri/yukkuri_props/"
+  ],
+  "reads": {
+    "buckets": {
+      "scripts/": "09cb7e52bcf7c8b0293b31659473ff7e95c5ecb50156010f140ab0b4431049ea",
+      "src/main/resources/assets/mcyukkuri/textures/": "7caa715c7138913eacd3235ed7f4a70178cda43bd385e1fa462fcfc0295a757d",
+      "src/main/resources/assets/mcyukkuri/yukkuri_props/": "a5795c067090dfb9402722ac1a773d22b3f87ac14be28cce2d4171992717eea1"
+    }
+  },
+  "listed": {
+    "scripts": "f9279fb729ba",
+    "src/main/resources/assets/mcyukkuri/blockstates": "c4f3cd71e7ec",
+    "src/main/resources/assets/mcyukkuri/models/block": "dc6ef1f869ec",
+    "src/main/resources/assets/mcyukkuri/yukkuri_props": "4ba4b5ba513b"
+  },
+  "producers": {
+    "family-assets": "c543c65acc85ab756304a87491f2a8528e17c42a",
+    "house-assets": "cb8aacfc72935bfbe82373d49d7718ea9ee21f3a",
+    "living-assets": "31f948ad1dd9fa5ac91137732ab5fd47510c6eea",
+    "peripheral-assets": "4fc4f70adcbdbb5f7cec9d748caacd9986e7500b",
+    "source:art/props/junk-headwear/build.py": "6add5952d747d8cc6add3da3ecd60750c3ce504e",
+    "source:art/props/predators/build.py": "e7e40b12090a93f6a18858389c8d54d99dc255a0",
+    "source:standards/yukkuri-library/drafts/care-expansion/build.py": "d2e8077a40290b269b232e1db0244d5998f9be19",
+    "source:standards/yukkuri-library/drafts/care-props/build.py": "dd823ded11022c6748da0af902b0cc7ba8a205e0",
+    "source:standards/yukkuri-library/drafts/care-props/large_nests.py": "1e0bff8084a65db0e0ed834f62a1d044858037f2",
+    "source:standards/yukkuri-library/drafts/consumables/build.py": "93119d0c0054b034b312eb09024d22a6ab012218",
+    "source:standards/yukkuri-library/drafts/playgrounds/build.py": "b2553695c2a44a9607d3125ebb98f608454ed075"
   }
 }

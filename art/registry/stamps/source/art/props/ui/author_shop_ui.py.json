@@ -1,5 +1,5 @@
 {
-  "format": 1,
+  "format": 2,
   "id": "source:art/props/ui/author_shop_ui.py",
   "path": "art/props/ui/author_shop_ui.py",
   "args": [],
@@ -17,6 +17,19 @@
   "outputs": {
     "files": {}
   },
+  "read_patterns": [
+    "art/props/badges/badge_handbook.png"
+  ],
+  "reads": {
+    "files": {
+      "art/props/badges/badge_handbook.png": "71476e9d89431412af5eca820a7c4899290acac6"
+    }
+  },
+  "listed": {
+    "art/props/badges": "b26e6512665b",
+    "art/props/ui": "bb874530f3c3"
+  },
+  "producers": {},
   "ledger": {
     "path": "art/props/ui/manifest.json",
     "kind": "provenance",

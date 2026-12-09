@@ -1,5 +1,5 @@
 {
-  "format": 1,
+  "format": 2,
   "id": "placement-fit",
   "path": "scripts/export_placement_fit.cjs",
   "args": [],
@@ -17,6 +17,33 @@
   },
   "outputs": {
     "files": {}
+  },
+  "read_patterns": [
+    "standards/yukkuri-library/presentation/placement-fit/recipe.json",
+    "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_longtail/derived.json",
+    "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_roundtail/derived.json",
+    "standards/yukkuri-library/subspecies/rare-forms/assembled/marisa_kotatsu/derived.json",
+    "standards/yukkuri-library/subspecies/rare-forms/assembled/myon/derived.json",
+    "standards/yukkuri-library/subspecies/rare-forms/assembled/myon_redeye/derived.json",
+    "standards/yukkuri-library/subspecies/rare-forms/recipe.json"
+  ],
+  "reads": {
+    "files": {
+      "standards/yukkuri-library/presentation/placement-fit/recipe.json": "f03de3ebefb9e89a5e1ca5b3fcff535f94f6b6e3",
+      "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_longtail/derived.json": "614eedbbcb433061a8c08ed4764076d8f4b88e9e",
+      "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_roundtail/derived.json": "8547eb4896b566899162056d0d3282169f33edd7",
+      "standards/yukkuri-library/subspecies/rare-forms/assembled/marisa_kotatsu/derived.json": "81b724e6f56cc222fba750542e61e30bbf3166b2",
+      "standards/yukkuri-library/subspecies/rare-forms/assembled/myon/derived.json": "25d582009b4bd5df066b31203df86d2af1291d5c",
+      "standards/yukkuri-library/subspecies/rare-forms/assembled/myon_redeye/derived.json": "7a8bc5d54920c180d13583e6953a1ca0195c00e1",
+      "standards/yukkuri-library/subspecies/rare-forms/recipe.json": "f079c4da7ff8bd6465a7f3c2ebbd0880a2379a0c"
+    }
+  },
+  "listed": {},
+  "producers": {
+    "alice-appearance": "9f612e9b9582a27926c1567c3edae278410d8daa",
+    "predator-assets": "d02a1ba2d995da2bc02b3ff1d30ae3b772a047bf",
+    "rare-forms": "427a11e7f5f438372ab229e395041284df5882c2",
+    "subspecies": "e390dbbfc0a2ac3d4c6e2e01cca5dfe3fcb67a5d"
   },
   "ledger": {
     "path": "art/source/placement-fit/manifest.json",

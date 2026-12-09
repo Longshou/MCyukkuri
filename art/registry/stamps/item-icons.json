@@ -1,5 +1,5 @@
 {
-  "format": 1,
+  "format": 2,
   "id": "item-icons",
   "path": "scripts/export_item_icons.py",
   "args": [],
@@ -18,6 +18,18 @@
   },
   "outputs": {
     "files": {}
+  },
+  "read_patterns": [],
+  "reads": {
+    "files": {}
+  },
+  "listed": {
+    "art/props/item-icons": "15a80cd6eeb1",
+    "scripts": "f9279fb729ba",
+    "src/main/resources/assets/mcyukkuri/models/item/icon": "663549ce1c1d"
+  },
+  "producers": {
+    "source:standards/yukkuri-library/drafts/item-icons/draw.py": "eb100b393cf9ce00ba09552b4a1045acfc74c1d6"
   },
   "ledger": {
     "path": "art/props/item-icons/provenance.json",

@@ -10,8 +10,8 @@ import subprocess
 import sys
 import time
 from export_registry import load as read, save as write, shared_checkout
-from export_stamps import (READONLY_ROWS, RepoSnapshot, STAMP_DIR, check_stamp,
-                           stamp_path, write_stamp)
+from export_stamps import (READONLY_ROWS, RepoSnapshot, STAMP_DIR, check_stamp, load_trace,
+                           stamp_path, trace_environment, trace_folder, write_stamp)
 import headless_server as server
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -619,6 +619,7 @@ def run(row, check, logs):
                 environment = {**os.environ, 'PYTHONUTF8': '1', 'PYTHONDONTWRITEBYTECODE': '1'}
                 if 'pythonpath' in row:
                     environment['PYTHONPATH'] = str(shared_checkout(ROOT)/row['pythonpath'])+os.pathsep+environment.get('PYTHONPATH', '')
+                environment = trace_environment(environment, trace_folder(logs, row['id']))
                 process = subprocess.run(command, cwd=ROOT, stdout=stream, stderr=subprocess.STDOUT,
                                          env=environment)
                 failed = process.returncode != 0
@@ -637,15 +638,23 @@ def run(row, check, logs):
     return result
 
 
-def _stamp_after_pass(rows, row, snap=None):
-    """Refresh this row's stamp (and pure-clip lore stamps after motion-corrections)."""
-    if snap is None:
-        snap = RepoSnapshot(ROOT)
-    write_stamp(ROOT, row, snap, OUTPUTS)
+def _stamp_after_pass(rows, row, snap, logs, stamped=None):
+    """Refresh this row's stamp from the read trace of the run that just passed. motion-corrections compiled the
+    pure-clip lore families in that same run, so it also restamps those whose stamp no longer holds (a family's own
+    passing run, which traces only that family, wins when it already stamped it in this invocation)."""
+    snap = RepoSnapshot(ROOT) if snap is None else snap
+    trace = load_trace(trace_folder(logs, row['id']), ROOT)
+    if trace is None:
+        print(f"{row['id']}: no read trace; stamp not written", flush=True)
+        return
+    write_stamp(ROOT, row, snap, OUTPUTS, trace=trace)
+    stamped = set() if stamped is None else stamped
+    stamped.add(row['id'])
     if row['id'] == 'motion-corrections':
         for fam in _pure_lore_families():
-            if fam in rows:
-                write_stamp(ROOT, rows[fam], snap, OUTPUTS)
+            held = check_stamp(ROOT, rows[fam], snap, OUTPUTS) if fam in rows else None
+            if fam in rows and fam not in stamped and (held is None or held[0] != 'PASS'):
+                write_stamp(ROOT, rows[fam], snap, OUTPUTS, trace=trace)
 
 
 def _check_or_fallback(row, snap, logs):
@@ -753,19 +762,21 @@ def main():
     checks = ordered(rows, selected)
     logs = args.report.parent/(args.report.stem+'-logs')
     snap = RepoSnapshot(ROOT)
+    stamped = set()
     if args.jobs > 1:
         from concurrent.futures import ThreadPoolExecutor
         # Checkers/verifiers never publish producer outputs, so dependencies do not impose
         # execution order. Keep the report in declared order despite completion order.
         def worker(row):
-            if args.check:
-                return _check_or_fallback(row, snap, logs)
-            res = run(row, True, logs)
-            if res['status'] == 'PASS':
-                _stamp_after_pass(rows, row, snap)
-            return res
+            return _check_or_fallback(row, snap, logs) if args.check else run(row, True, logs)
         with ThreadPoolExecutor(max_workers=args.jobs) as pool:
             results = list(pool.map(worker, checks))
+        if args.verify:
+            # Stamp afterwards and in dependency order: a consumer records the stamp of the producer it follows.
+            stamped = set()
+            for row, res in zip(checks, results):
+                if res['status'] == 'PASS':
+                    _stamp_after_pass(rows, row, snap, logs, stamped)
         failed = {r['id'] for r in results if r['status'] in fail_statuses}
         checks = []
     for row in checks:
@@ -778,7 +789,7 @@ def main():
         elif args.verify:
             result = run(row, True, logs)
             if result['status'] == 'PASS':
-                _stamp_after_pass(rows, row, snap)
+                _stamp_after_pass(rows, row, snap, logs, stamped)
         else:
             is_readonly_row = row['id'] in READONLY_ROWS
             before = None if is_readonly_row else prepare_export(ROOT)
@@ -787,7 +798,7 @@ def main():
                 finish_export(ROOT, before)
             if result['status'] == 'PASS':
                 snap.refresh()
-                _stamp_after_pass(rows, row, snap)
+                _stamp_after_pass(rows, row, snap, logs, stamped)
         results.append(result)
         if result['status'] in fail_statuses:
             failed.add(row['id'])
@@ -831,11 +842,12 @@ def motion(args, rows):
             if args.check and rows[step]['check'] is None:
                 continue
             before = prepare_export(ROOT) if not args.check else None
-            result = run(rows[step], args.check, args.report.parent/(args.report.stem+'-logs'))
+            logs = args.report.parent/(args.report.stem+'-logs')
+            result = run(rows[step], args.check, logs)
             if not args.check:
                 finish_export(ROOT, before)
                 if result['status'] == 'PASS':
-                    _stamp_after_pass(rows, rows[step])
+                    _stamp_after_pass(rows, rows[step], None, logs)
             if result['status'] != 'PASS':
                 return 1
     failed = 0

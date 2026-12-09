@@ -1,5 +1,5 @@
 {
-  "format": 1,
+  "format": 2,
   "id": "house-ecology",
   "path": "art/source/house-ecology-presentation/build.mjs",
   "args": [],
@@ -41,5 +41,24 @@
     "files": {
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/house_ecology.json": "2e51c12e7759e0ae53c6623e1c2438cdc980bb56"
     }
+  },
+  "read_patterns": [
+    "art/source/house-ecology-presentation/recipe.json",
+    "src/main/resources/assets/mcyukkuri/yukkuri/house_marisa.json",
+    "src/main/resources/assets/mcyukkuri/yukkuri/house_reimu.json"
+  ],
+  "reads": {
+    "files": {
+      "art/source/house-ecology-presentation/recipe.json": "a3da8f86aec0a68dd2676cd95b5995a1ed2a7019",
+      "src/main/resources/assets/mcyukkuri/yukkuri/house_marisa.json": "68a937d15b1e0ee834671152ab82cf2af6f97305",
+      "src/main/resources/assets/mcyukkuri/yukkuri/house_reimu.json": "f7a0b4a42014990e801fc352b559254abb9f2cc7"
+    }
+  },
+  "listed": {},
+  "producers": {
+    "alice-appearance": "9f612e9b9582a27926c1567c3edae278410d8daa",
+    "predator-assets": "d02a1ba2d995da2bc02b3ff1d30ae3b772a047bf",
+    "rare-forms": "427a11e7f5f438372ab229e395041284df5882c2",
+    "subspecies": "e390dbbfc0a2ac3d4c6e2e01cca5dfe3fcb67a5d"
   }
 }

@@ -1,5 +1,5 @@
 {
-  "format": 1,
+  "format": 2,
   "id": "source:standards/yukkuri-library/drafts/playgrounds/build.py",
   "path": "standards/yukkuri-library/drafts/playgrounds/build.py",
   "args": [],
@@ -62,6 +62,23 @@
   },
   "outputs": {
     "files": {}
+  },
+  "read_patterns": [
+    "src/main/resources/assets/mcyukkuri/lang/en_us.json",
+    "src/main/resources/assets/mcyukkuri/lang/zh_cn.json"
+  ],
+  "reads": {
+    "files": {
+      "src/main/resources/assets/mcyukkuri/lang/en_us.json": "9cd93692351e9695f7395f38956263db32051e44",
+      "src/main/resources/assets/mcyukkuri/lang/zh_cn.json": "7916953a1dea92cb07a3b96ac13e41e6aef9c55a"
+    }
+  },
+  "listed": {
+    "scripts": "f9279fb729ba",
+    "standards/yukkuri-library/drafts/playgrounds": "fe01ba124553"
+  },
+  "producers": {
+    "source:standards/yukkuri-library/drafts/item-icons/draw.py": "eb100b393cf9ce00ba09552b4a1045acfc74c1d6"
   },
   "ledger": {
     "path": "art/props/playgrounds/manifest.json",

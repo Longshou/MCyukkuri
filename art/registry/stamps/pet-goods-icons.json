@@ -1,5 +1,5 @@
 {
-  "format": 1,
+  "format": 2,
   "id": "pet-goods-icons",
   "path": "scripts/export_pet_goods_icons.py",
   "args": [],
@@ -29,6 +29,14 @@
   "outputs": {
     "files": {}
   },
+  "read_patterns": [],
+  "reads": {
+    "files": {}
+  },
+  "listed": {
+    "scripts": "f9279fb729ba"
+  },
+  "producers": {},
   "ledger": {
     "path": "art/props/pet-goods/provenance.json",
     "kind": "provenance",

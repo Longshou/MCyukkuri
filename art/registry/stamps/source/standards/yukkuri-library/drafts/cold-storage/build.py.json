@@ -1,5 +1,5 @@
 {
-  "format": 1,
+  "format": 2,
   "id": "source:standards/yukkuri-library/drafts/cold-storage/build.py",
   "path": "standards/yukkuri-library/drafts/cold-storage/build.py",
   "args": [],
@@ -15,6 +15,18 @@
   "outputs": {
     "files": {}
   },
+  "read_patterns": [
+    "standards/yukkuri-library/drafts/cold-storage/recipe.json"
+  ],
+  "reads": {
+    "files": {
+      "standards/yukkuri-library/drafts/cold-storage/recipe.json": "e7c068369d4041fc92d987a55ef45f33549ede70"
+    }
+  },
+  "listed": {
+    "standards/yukkuri-library/drafts/cold-storage": "25e6fa417405"
+  },
+  "producers": {},
   "ledger": {
     "path": "art/props/cold-storage/manifest.json",
     "kind": "provenance",

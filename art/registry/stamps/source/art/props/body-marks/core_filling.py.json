@@ -1,5 +1,5 @@
 {
-  "format": 1,
+  "format": 2,
   "id": "source:art/props/body-marks/core_filling.py",
   "path": "art/props/body-marks/core_filling.py",
   "args": [],
@@ -32,5 +32,18 @@
       "src/main/resources/assets/mcyukkuri/yukkuri_props/body-index.json": "58a4ba1fed76278dc456a2627489c721689657f1",
       "src/main/resources/assets/mcyukkuri/yukkuri_props/core_filling.json": "e87fab825b269d59a8c930eba8ee8b076b66d0c9"
     }
-  }
+  },
+  "read_patterns": [
+    "standards/yukkuri-library/drafts/body-marks/hair-wounds/recipe.json"
+  ],
+  "reads": {
+    "files": {
+      "standards/yukkuri-library/drafts/body-marks/hair-wounds/recipe.json": "b37e56ee9c3bc9fade3593a308e91c78e880263f"
+    }
+  },
+  "listed": {
+    "art/props/body-marks": "a1712680a76d",
+    "standards/yukkuri-library/tools": "28ea13d86f1e"
+  },
+  "producers": {}
 }

@@ -1,5 +1,5 @@
 {
-  "format": 1,
+  "format": 2,
   "id": "motion-corrections",
   "path": "scripts/export_motion_corrections.py",
   "args": [],
@@ -12,6 +12,29 @@
     "scripts/pose_client.py": "8d299431b59265a469c0e144cbb9c19b42159950",
     "scripts/pose_worker.cjs": "9273366a3bce4f621bf3b5c9c732a8f5fc9691ea",
     "scripts/runtime_model_fingerprint.py": "320cfae24a39848a22bbfc64704da4e00d2c772a",
+    "src/main/java/io/github/longshou/mcyukkuri/body/BodyConstants.java": "a427da588d1cd2c6b85d785fb71ec730ab4c6951",
+    "src/main/java/io/github/longshou/mcyukkuri/body/BodyWound.java": "1c40f2e3344b2eeacf7fc1d7b763afa939fcb933",
+    "src/main/java/io/github/longshou/mcyukkuri/body/HairParts.java": "bc53245443d1b1b89c4d8f2179b3dfd17dc85d74",
+    "src/main/java/io/github/longshou/mcyukkuri/body/ModelFingerprint.java": "5b94fb665e7a4a043c01b018fbe2274d31ad3e8a",
+    "src/main/java/io/github/longshou/mcyukkuri/body/SkinDecal.java": "cd8c60db493dfb8e94e3a146f8b8f1443a5e884d",
+    "src/main/java/io/github/longshou/mcyukkuri/body/SurfaceMark.java": "06c8d95ed1b9e2896ca9fbf96d03f9cc7347dd89",
+    "src/main/java/io/github/longshou/mcyukkuri/body/WoundInk.java": "bf8e4ec003f71b3e0d68f412608f9e0221ccbfa6",
+    "src/main/java/io/github/longshou/mcyukkuri/body/WoundKind.java": "46f3df5b07eb543722287e47ed5e0e45ec7e4e35",
+    "src/main/java/io/github/longshou/mcyukkuri/body/WoundMotion.java": "d43b6871cfe6e0aa4ce966024fc1ef27bd8426e8",
+    "src/main/java/io/github/longshou/mcyukkuri/body/WoundProfiles.java": "79e914df40ba0892552540ffa03e1232193b1af1",
+    "src/main/java/io/github/longshou/mcyukkuri/body/WoundShape.java": "863ff83b4fbe0333f9b7fbfa027a0ca40f164150",
+    "src/main/java/io/github/longshou/mcyukkuri/body/WoundSurface.java": "9bb6b21af43e0b4dafc09c1c1ac53ee754577159",
+    "src/main/java/io/github/longshou/mcyukkuri/dialogue/VoicePitch.java": "2492caf8d3922a60945fb3fe8cc27b1315928e7f",
+    "src/main/java/io/github/longshou/mcyukkuri/entity/YukkuriVariant.java": "70e5aa7f1ae5a2c6abd8d9ba824cdb5bd6a95701",
+    "src/main/java/io/github/longshou/mcyukkuri/family/PregnancyAttachments.java": "4e588ca4d9e56a9bbbbebb46f0a15381316d4e2a",
+    "src/main/java/io/github/longshou/mcyukkuri/headwear/HatDamageGeometry.java": "f981c899327fed75c5a5db82ec366c18d8469012",
+    "src/main/java/io/github/longshou/mcyukkuri/headwear/WornHatGeometry.java": "871ac14b9b6e3e57eb9e9739612b0d2d2df7de7f",
+    "src/main/java/io/github/longshou/mcyukkuri/mind/ExcitedLeak.java": "92722d8ff3ff673007c2c1aa8b3d35c446cf6c90",
+    "src/main/java/io/github/longshou/mcyukkuri/mind/LeakProfile.java": "2975e27000d7722fa40d48607144a3488ce17824",
+    "src/main/java/io/github/longshou/mcyukkuri/motor/geom/BraidChain.java": "46c58a6db70b331ebf30a6c782b5bb4b8c530569",
+    "src/main/java/io/github/longshou/mcyukkuri/motor/geom/ContactStand.java": "df1b07d7eac86057cd31c4031d40c2f5f08198cf",
+    "src/main/java/io/github/longshou/mcyukkuri/motor/geom/GeometryJson.java": "787db87b7d5539c3d26177ca4659cdd0448ef116",
+    "src/main/java/io/github/longshou/mcyukkuri/motor/geom/Vec.java": "932ed4681385a850d27d4ce522b594546ef16d19",
     "src/main/java/io/github/longshou/mcyukkuri/pose/BodyEffectLook.java": "55f26d46758119cbf5c78a0744c0669161ccd942",
     "src/main/java/io/github/longshou/mcyukkuri/pose/BraidClearance.java": "72d6cfc3520ac75c7ea61787266d0fdbc58120be",
     "src/main/java/io/github/longshou/mcyukkuri/pose/ClipBlend.java": "4653acba11a7246b7ae24d64e895f4ccc6617ba5",
@@ -86,11 +109,43 @@
   "outputs": {
     "files": {}
   },
+  "read_patterns": [
+    "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json",
+    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/hat_vessel.json",
+    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/live_birth_pose.json",
+    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/living.json",
+    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/side_profile.json",
+    "src/main/resources/assets/mcyukkuri/yukkuri_props/aquatic_basin_hat.json",
+    "standards/yukkuri-library/interactions/toilet-contact/recipe.json"
+  ],
+  "reads": {
+    "files": {
+      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "5861b4b40154ea42e9afce5a7e968f800766cf02",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/hat_vessel.json": "79cd86563971d12084fe05928934ab823684e1b2",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/live_birth_pose.json": "e0955871de300d726f1fe7d15de5996c0098f367",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/living.json": "60a8b738140ff5d4ec3b5cfffb237ee0304840fe",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/side_profile.json": "6a29e07c801875213eb7f0e087ec9f32371ce719",
+      "src/main/resources/assets/mcyukkuri/yukkuri_props/aquatic_basin_hat.json": "865589648913dfa4e13ec421ab0028074fa2b78e",
+      "standards/yukkuri-library/interactions/toilet-contact/recipe.json": "6459c50228b1065d0cb2473ab14b145b128af06e"
+    }
+  },
+  "listed": {
+    "scripts": "f9279fb729ba",
+    "src/main/resources/assets/mcyukkuri/yukkuri": "22bd7990c18f",
+    "standards/yukkuri-library/motions/variants/contact-safe": "7c9a11daa408",
+    "standards/yukkuri-library/motions/variants/lore": "7cbb9eae4339"
+  },
+  "producers": {
+    "braid-water-rescue": "f8cee46296f2a32d9916ba9e0ab9f0d05f07f7d8",
+    "placement-fit": "7d4a6bd8080688b6fc7cf7fda5728367ea553182",
+    "source:standards/yukkuri-library/interactions/aquatic-marisa-hat/export.py": "dc8d16a94228fab1957b68b2da4a7abb2aa4fea4",
+    "source:standards/yukkuri-library/interactions/marisa-hat-vessel/build.py": "deb07e9f97dce2b86eb9f7f0b6fff8c03a55f21b"
+  },
   "ledger": {
     "path": "art/source/motion-corrections/manifest.json",
     "kind": "motion_corrections",
-    "blob": "2154b2f711b3b9f850f1653909b542c8fafc08f8",
-    "inputs_digest": "5e132a919945f8c7a6bfaf5a2a3c5e498fc7f9a515fcf394b180481d6b9ad64a",
+    "blob": "f4c17d0bff0c747465b9594b8a95d8412d4fa241",
+    "inputs_digest": "102a77a18b72c3c9d1a93c160da1c3cd9fee9b39f3ea131c87ba4742e904b6d0",
     "outputs_digest": "a1406d31934cf6911ed8ead8b5d9dd8ce83b5baed944bd68208f280a364c9032"
   },
   "input_slices": {

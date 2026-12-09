@@ -6,11 +6,13 @@ references that ledger (its blob OID plus Merkle digests over its input/output
 paths) rather than duplicating per-file hashes in a second ledger.
 """
 import ast
-from bisect import bisect_left
+from bisect import bisect_left, insort
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 
 from export_registry import save as write_json
@@ -293,6 +295,58 @@ INPUT_EXCLUDES = {
 }
 
 
+TRACE_TOOLS = Path(__file__).resolve().parent / 'export_trace'
+TRACE_SKIP = ('.git/', '.local/', '.worktrees/')
+
+
+def trace_environment(env, folder):
+    """Environment that makes every Python and Node process of one exporter run log its reads into folder."""
+    folder = Path(folder)
+    shutil.rmtree(folder, ignore_errors=True)
+    folder.mkdir(parents=True, exist_ok=True)
+    env = dict(env)
+    env['EXPORT_TRACE_DIR'] = str(folder)
+    env['PYTHONPATH'] = os.pathsep.join(p for p in (env.get('PYTHONPATH', ''), str(TRACE_TOOLS)) if p)
+    preload = '--require=' + (TRACE_TOOLS / 'preload.cjs').as_posix()
+    env['NODE_OPTIONS'] = ' '.join(p for p in (env.get('NODE_OPTIONS', ''), preload) if p)
+    return env
+
+
+def trace_folder(logs, ident):
+    return Path(logs) / (re.sub(r'[^a-zA-Z0-9_-]', '_', ident) + '.trace')
+
+
+def load_trace(folder, root):
+    """Repo-relative view of one traced run: {'reads', 'writes', 'listed', 'untraced'} sets, or None when absent.
+
+    A path outside the repository, under .git/.local/.worktrees or a bytecode cache is not an input."""
+    folder = Path(folder)
+    files = sorted(folder.glob('*.txt')) if folder.is_dir() else []
+    if not files:
+        return None
+    base = Path(root).resolve().as_posix().rstrip('/') + '/'
+    fold = (lambda s: s.lower()) if os.name == 'nt' else (lambda s: s)
+    out = {'reads': set(), 'writes': set(), 'listed': set(), 'untraced': set()}
+    kinds = {'R': 'reads', 'W': 'writes', 'L': 'listed', 'P': 'untraced'}
+    for file in files:
+        for line in file.read_text(encoding='utf-8', errors='replace').splitlines():
+            kind, _, text = line.partition('\t')
+            if kind not in kinds or not text:
+                continue
+            if kind == 'P':
+                name = text.lower().removesuffix('.exe')
+                if re.fullmatch(r'[a-z0-9_+-]+', name) and name not in ('python', 'python3', 'node', 'git', 'cmd', 'conhost'):
+                    out['untraced'].add(name)
+                continue
+            if not fold(text).startswith(fold(base)):
+                continue
+            rel = text[len(base):].rstrip('/')
+            if not rel or rel.startswith(TRACE_SKIP) or '__pycache__' in rel or rel.endswith('.pyc'):
+                continue
+            out[kinds[kind]].add(rel)
+    return out
+
+
 def stamp_path(ident):
     """Repository-relative POSIX path of one family's stamp file."""
     if ident.startswith('source:'):
@@ -334,6 +388,7 @@ class RepoSnapshot:
         self._json_cache = {}
         self._code_cache = {}
         self._lore_clips_cache = {}
+        self._listing_cache = {}
         self._is_git = False
         self.refresh()
 
@@ -343,6 +398,7 @@ class RepoSnapshot:
         self._json_cache = {}
         self._code_cache = {}
         self._lore_clips_cache = {}
+        self._listing_cache = {}
         top = subprocess.run(
             ['git', 'rev-parse', '--show-toplevel'], cwd=self.root,
             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True,
@@ -424,6 +480,24 @@ class RepoSnapshot:
 
     def blob(self, rel):
         return self.blobs.get(rel)
+
+    def note_written(self, rel):
+        """Re-read one file this process just wrote (a stamp) so later records see its current blob."""
+        path = self.root / rel
+        if not path.is_file():
+            return
+        oid = None
+        if self._is_git:  # same filters as the snapshot's own hashing
+            done = subprocess.run(['git', 'hash-object', '--', rel], cwd=self.root,
+                                  stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+            if done.returncode == 0:
+                oid = done.stdout.decode('ascii').strip()
+        if rel not in self.blobs:
+            insort(self._sorted_paths, rel)
+        self.blobs[rel] = oid or blob_hash(path.read_bytes())
+        self.dirty.add(rel)
+        self._json_cache.pop(rel, None)
+        self._listing_cache.clear()
 
     def files_under(self, prefix):
         idx = bisect_left(self._sorted_paths, prefix)
@@ -610,6 +684,15 @@ def _scan_js_refs(rel_path, raw_text, snap, extra_dirs=()):
     return refs
 
 
+JAVA_PACKAGE = 'src/main/java/io/github/longshou/mcyukkuri/'
+
+
+def _java_sources(pose_check_text, snap):
+    named = {JAVA_PACKAGE + m for m in re.findall(r"""['"]([\w/]+\.java)['"]""", pose_check_text)}
+    tree = [p for p in snap.files_under(JAVA_PACKAGE + 'pose/') if p.endswith('.java')]
+    return sorted({p for p in named if snap.blob(p) is not None} | set(tree))
+
+
 def code_files(root, row, snap):
     """Return sorted {rel_path: blob} for the exporter script and repo-local code it runs."""
     ident = row['id']
@@ -655,9 +738,10 @@ def code_files(root, row, snap):
             if ref not in visited:
                 queue.append(ref)
         if cur == 'scripts/pose_check.py':
-            # pose_check.py compiles/runs the pure-Java pose engine.
-            for p in snap.files_under('src/main/java/io/github/longshou/mcyukkuri/pose/'):
-                if p.endswith('.java') and p not in visited:
+            # pose_check.py compiles and runs the Java pose engine; javac cannot be traced, so hash the exact sources
+            # its java_sources() names (every .java path string in it, relative to the mod package) plus the pose/ tree.
+            for p in _java_sources(text, snap):
+                if p not in visited:
                     queue.append(p)
     result = dict(sorted(visited.items()))
     snap._code_cache[cache_key] = result
@@ -1152,7 +1236,77 @@ def _pinpoint_ledger_diff(snap, ledger_map, exclude=()):
     return changed
 
 
-def _compute_stamp(root, row, snap, outputs_map=None):
+# ------------------------------------------------------------ traced reads and listings
+
+# Runner plumbing every traced run touches; it never decides an exporter's output bytes.
+PLUMBING = ('scripts/export.py', 'scripts/export_stamps.py', 'scripts/headless_server.py', 'scripts/export_trace/')
+COLLAPSE_MIN = 8
+FORMAT = 2
+ASSET_REGISTRIES = ('art/runtime-sources.json', 'art/catalog.json')
+
+
+def _count_under(snap, prefix):
+    paths = snap._sorted_paths
+    return bisect_left(paths, prefix + '\U0010ffff') - bisect_left(paths, prefix)
+
+
+def _collapse(paths, snap):
+    """Patterns for a set of read files: a directory when at least half of its tracked files were read (and it is
+    big enough to be worth naming), otherwise the exact files. The directory form may cover files the run never opened,
+    which only makes the stamp stricter; it bounds the stamp size without losing a file."""
+    counts = {}
+    for p in paths:
+        parts = p.split('/')
+        for i in range(1, len(parts)):
+            d = '/'.join(parts[:i]) + '/'
+            counts[d] = counts.get(d, 0) + 1
+    chosen = []
+    for d in sorted(counts, key=lambda s: s.count('/')):
+        if counts[d] >= COLLAPSE_MIN and not any(d.startswith(c) for c in chosen) and 2 * counts[d] >= _count_under(snap, d):
+            chosen.append(d)
+    rest = [p for p in paths if not any(p.startswith(c) for c in chosen)]
+    return sorted(chosen + rest)
+
+
+def _expand(patterns, snap):
+    out = []
+    for pat in patterns:
+        out.extend(snap.files_under(pat) if pat.endswith('/') else [pat])
+    return sorted(set(out))
+
+
+def _listing_digest(snap, directory):
+    cached = snap._listing_cache.get(directory)
+    if cached is None:
+        prefix = directory + '/'
+        names = {p[len(prefix):].split('/', 1)[0] for p in snap.files_under(prefix)}
+        cached = snap._listing_cache[directory] = hashlib.sha256('\n'.join(sorted(names)).encode('utf-8')).hexdigest()[:12]
+    return cached
+
+
+def _is_excluded(rel, exact, prefixes):
+    return rel in exact or rel.startswith(PLUMBING) or any(rel.startswith(p) for p in prefixes)
+
+
+def _observe(trace, snap, exact, prefixes):
+    """(read patterns, listed directories) of a traced run, minus what the row owns or never reads as an input.
+
+    A file the run also wrote is its output. A path the run opened that does not exist is kept when its folder is
+    tracked: the file appearing later changes the run."""
+    reads = set()
+    for p in trace['reads'] - trace['writes']:
+        if _is_excluded(p, exact, prefixes):
+            continue
+        if snap.blob(p) is not None:
+            reads.add(p)
+        elif '/' in p and not (snap.root / p).exists() and snap.files_under(p.rsplit('/', 1)[0] + '/'):
+            reads.add(p)
+    listed = sorted(d for d in trace['listed']
+                    if not _is_excluded(d + '/', exact, prefixes) and snap.files_under(d + '/'))
+    return _collapse(reads, snap), listed
+
+
+def _compute_stamp(root, row, snap, outputs_map=None, trace=None, recorded=None):
     ident = row['id']
     code = code_files(root, row, snap)
     ledger_spec = _ledger_for_row(row, snap)
@@ -1200,29 +1354,57 @@ def _compute_stamp(root, row, snap, outputs_map=None):
 
     in_slices, out_slices = _row_slices(root, row, snap)
 
+    # Traced reads: what the exporter really opened (fresh trace when stamping, the recorded pattern list when checking).
+    read_exact = excluded_exact | set(ASSET_REGISTRIES) | {p.split('#')[0] for p in out_slices}
+    # A file several exporters merge into (lang, sounds, motion corrections) is read by each to keep the others' keys;
+    # what it owns there is hashed by its slice, so another exporter's edit must not stale it.
+    for pat in (outputs_map or {}).get(ident, ()):
+        if not pat.endswith('/') and any(pat in other for key, other in (outputs_map or {}).items() if key != ident):
+            read_exact.add(pat)
+    if trace is not None:
+        read_patterns, listed = _observe(trace, snap, read_exact, excluded_prefixes)
+        untraced = sorted(trace['untraced'])
+    else:
+        read_patterns = list((recorded or {}).get('read_patterns', ()))
+        listed = sorted((recorded or {}).get('listed', {}))
+        untraced = list((recorded or {}).get('untraced', ()))
+    read_paths = [p for p in _expand(read_patterns, snap) if not _is_excluded(p, read_exact, excluded_prefixes)]
+
     stamp = {
-        'format': 1,
+        'format': FORMAT,
         'id': ident,
         'path': row['path'],
         'args': list(row.get('args', ())),
         'code': code,
         'inputs': _pack_files(input_paths, snap),
         'outputs': _pack_files(extra_outputs, snap),
+        'read_patterns': read_patterns,
+        'reads': _pack_files(read_paths, snap),
+        'listed': {d: _listing_digest(snap, d) for d in listed},
+        'producers': {dep: snap.blob(stamp_path(dep)) for dep in sorted({*row.get('deps', ()), *row.get('after', ())})
+                      if snap.blob(stamp_path(dep)) is not None},
     }
+    if untraced:
+        stamp['untraced'] = untraced
     if ledger_rec is not None:
         stamp['ledger'] = ledger_rec
     if in_slices:
         stamp['input_slices'] = in_slices
     if out_slices:
         stamp['output_slices'] = out_slices
-    return stamp, ledger_inputs, ledger_outputs, input_paths, extra_outputs
+    return stamp, ledger_inputs, ledger_outputs, input_paths, extra_outputs, read_paths
 
 
-def write_stamp(root, row, snap, outputs_map=None):
-    """Compute and atomically write this row's stamp file."""
-    stamp, _, _, _, _ = _compute_stamp(root, row, snap, outputs_map)
-    target = Path(root) / stamp_path(row['id'])
+def write_stamp(root, row, snap, outputs_map=None, trace=None):
+    """Compute and atomically write this row's stamp file.
+
+    trace is the load_trace() view of the run that just produced or verified the outputs: the stamp records exactly
+    the repository files that run read. The snapshot learns the new stamp so a consumer stamped next records it."""
+    stamp = _compute_stamp(root, row, snap, outputs_map, trace=trace)[0]
+    rel = stamp_path(row['id'])
+    target = Path(root) / rel
     write_json(target, stamp)
+    snap.note_written(rel)
     return target
 
 
@@ -1242,10 +1424,11 @@ def check_stamp(root, row, snap, outputs_map=None):
     if not target.is_file():
         return None
     recorded = json.loads(target.read_text(encoding='utf-8'))
-    if recorded.get('format') != 1 or recorded.get('id') != row['id']:
+    if recorded.get('format') != FORMAT or recorded.get('id') != row['id']:
         return None
 
-    current, ledger_inputs, ledger_outputs, input_paths, extra_outputs = _compute_stamp(root, row, snap, outputs_map)
+    current, ledger_inputs, ledger_outputs, input_paths, extra_outputs, read_paths = _compute_stamp(
+        root, row, snap, outputs_map, recorded=recorded)
 
     stale = []
     if recorded.get('path') != current['path'] or recorded.get('args') != current['args']:
@@ -1253,6 +1436,11 @@ def check_stamp(root, row, snap, outputs_map=None):
     rc, cc = recorded.get('code', {}), current['code']
     stale.extend(sorted(k for k in set(rc) | set(cc) if rc.get(k) != cc.get(k)))
     stale.extend(_diff_packed(recorded.get('inputs', {'files': {}}), current['inputs'], snap, input_paths))
+    stale.extend(_diff_packed(recorded.get('reads', {'files': {}}), current['reads'], snap, read_paths))
+    r_list, c_list = recorded.get('listed', {}), current['listed']
+    stale.extend(d + '/ (listing)' for d in sorted(set(r_list) | set(c_list)) if r_list.get(d) != c_list.get(d))
+    r_prod, c_prod = recorded.get('producers', {}), current['producers']
+    stale.extend(f'{d} (re-exported)' for d in sorted(set(r_prod) | set(c_prod)) if r_prod.get(d) != c_prod.get(d))
 
     r_in_s, c_in_s = recorded.get('input_slices', {}), current.get('input_slices', {})
     for k in sorted(set(r_in_s) | set(c_in_s)):

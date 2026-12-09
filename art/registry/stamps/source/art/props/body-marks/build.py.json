@@ -1,5 +1,5 @@
 {
-  "format": 1,
+  "format": 2,
   "id": "source:art/props/body-marks/build.py",
   "path": "art/props/body-marks/build.py",
   "args": [],
@@ -16,6 +16,14 @@
   "outputs": {
     "files": {}
   },
+  "read_patterns": [],
+  "reads": {
+    "files": {}
+  },
+  "listed": {
+    "art/props/body-marks": "a1712680a76d"
+  },
+  "producers": {},
   "ledger": {
     "path": "art/props/body-marks/provenance.json",
     "kind": "single_output",
