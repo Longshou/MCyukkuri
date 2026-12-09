@@ -14,6 +14,18 @@ add('rain_shelter', 'weather', '下雨跑去远处石顶下躲雨', '下雨跑�
                forbid=[r'\[body\][^\n]* invariant\b']))
 
 
+def _face_trace(trace, actor, tick):
+    """The dense trace sample of one actor at the tick a weather beat was logged, so a face mismatch reports what
+    the arbiter published (behavior, clip, face) instead of only the declared/shown pair."""
+    for line in trace:
+        row = json.loads(line.split('[trace] ', 1)[1])
+        if row['k'] == 'st' and row['u'] == actor and row['t'] == tick:
+            state = row['st']
+            return (f"trace t={tick} face={state.get('face')} behavior={state.get('behavior')} "
+                    f"animation={state.get('animation')}")
+    return f'trace t={tick}: no sample'
+
+
 def _rain_motion_faults(trace, actors, idle_streak):
     """Trace ticks where a run body shows its standing clip while its own legs move it, and where it shows a walk clip
     standing still.
@@ -68,12 +80,13 @@ def _verify_rain_shelter(window, trace):
         end_cells[name] = (int(m_end.group(2)), int(m_end.group(4)))
         if not (-326 <= end_cells[name][0] <= -318 and 296 <= end_cells[name][1] <= 304):
             return f'{name} ended outside the stone roof at {end_cells[name]}'
-        beats = re.findall(rf'\[weather\][^\n]* uuid={u} [^\n]*beat=(\S+) declared=(\S+) shown=(\S+) line=(\S+)', window)
+        beats = re.findall(rf'\[weather\][^\n]* uuid={u} t=(\d+)[^\n]*beat=(\S+) declared=(\S+) shown=(\S+) line=(\S+)', window)
         if not beats:
             return f'{name} logged no weather beat'
-        for beat, declared, shown, _line in beats:
+        for tick, beat, declared, shown, _line in beats:
             if shown != declared:
-                return f'{name} beat={beat} face mismatch declared={declared} shown={shown}'
+                return (f'{name} beat={beat} face mismatch declared={declared} shown={shown} '
+                        f'({_face_trace(trace, u, int(tick))})')
     if not (preferreds['a'] > preferreds['b'] > preferreds['c']):
         return f'preferred depth not ordered by boldness: {preferreds}'
     if not (depths['a'] > depths['b'] > depths['c']):
@@ -137,10 +150,10 @@ add('rain_shelter_full', 'weather', '满顶躲雨：先到者往里让位，无�
         yk('chen', 2, 0, 'front', yaw=90, boldness=90, lead=True, uuid=uid('rain_shelter_full', 'front')),
         yk('reimu', 5, 0, 'second', yaw=90, boldness=85, uuid=uid('rain_shelter_full', 'second')),
         yk('marisa', 9, 0, 'third', yaw=90, boldness=50, uuid=uid('rain_shelter_full', 'third')),
-        # Damp when the scene opens (below the shaking threshold), so the front and the second both turn for cover at once:
-        # the front is three blocks nearer and settles in the entrance before the second reaches it. The third, still dry,
-        # turns later.
-        set_status('front', 'needs.wetness', 8), set_status('second', 'needs.wetness', 8)],
+        # Damp when the scene opens, between the bold bodies' rain tolerance (~4.6) and SHAKE_WETNESS (10) with margin on
+        # both sides, so both turn for cover at once instead of shaking first: the front is three blocks nearer and settles
+        # in the entrance before the second reaches it. The third, still dry, turns later.
+        set_status('front', 'needs.wetness', 6), set_status('second', 'needs.wetness', 6)],
     env={'time': 'noon', 'weather': 'rain'}, spot='open', vantage=(4, 7, 180, 14),
     reads=[('读让位与避雨状态', 'yukkuri status @e[tag=scn,distance=..32] raw')],
     smoke=dict(ticks=700,
@@ -166,12 +179,13 @@ def _verify_rain_shelter_full(window, trace):
         if not m_end:
             return f'{name} ({u}) never ended its shelter response under cover'
         ends[name] = (int(m_end.group(1)), int(m_end.group(3)))
-        beats = re.findall(rf'\[weather\][^\n]* uuid={u} [^\n]*beat=(\S+) declared=(\S+) shown=(\S+) line=(\S+)', window)
+        beats = re.findall(rf'\[weather\][^\n]* uuid={u} t=(\d+)[^\n]*beat=(\S+) declared=(\S+) shown=(\S+) line=(\S+)', window)
         if not beats:
             return f'{name} logged no weather beat'
-        for beat, declared, shown, _line in beats:
+        for tick, beat, declared, shown, _line in beats:
             if shown != declared:
-                return f'{name} weather beat={beat} face mismatch declared={declared} shown={shown}'
+                return (f'{name} weather beat={beat} face mismatch declared={declared} shown={shown} '
+                        f'({_face_trace(trace, u, int(tick))})')
     if ends['front'] != (-275, 294) or ends['second'] != (-274, 294):
         return f'make_room did not give the arrival the freed cell: ends={ends} (want front=(-275, 294) second=(-274, 294))'
     if not (-277 <= ends['third'][0] <= -271 and ends['third'][1] <= 285):
