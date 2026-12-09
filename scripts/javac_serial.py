@@ -1,9 +1,10 @@
 """Run scripts/javac_check.sh for one worktree through a machine-wide FIFO queue.
 
 Usage: <py> scripts/javac_serial.py <worktree-dir> [--full] [maxlines]
-Two compiles at a time.
+Two compiles at a time, and one per worktree: checks of the same worktree take turns because they share its class cache, and
+two of them writing it at once can drop classes that tests then fail to load.
 Waiters take a ticket (`.local/tmp/javac-queue/<start-ns>-<pid>`) and are served oldest first, so nobody starves; a ticket not
-refreshed for 90 s (its process died) is dropped, and a slot lock older than 15 minutes is treated as stale.
+refreshed for 90 s (its process died) is dropped, and a slot or worktree lock older than 15 minutes, or whose owner process is gone, is treated as stale.
 Slot 0 keeps the old lock name so a waiter started by the previous version still excludes correctly.
 `javac_check.sh` re-runs itself through this queue unless it already runs inside it (MCY_JAVAC_QUEUED), so every worker
 self-check and `pkg.py land` share the same slots.
@@ -22,6 +23,8 @@ BASH = r"C:\Program Files\Git\bin\bash.exe"
 # The checkout that asked for the check supplies its own script; pkg.py lends this one the main checkout's copy.
 CHECK = os.environ.get("MCY_JAVAC_SCRIPT") or os.path.join(ROOT, "scripts", "javac_check.sh")
 TICKET = os.path.join(QUEUE, f"{time.time_ns()}-{os.getpid()}")
+WORKTREE = sys.argv[1] if len(sys.argv) > 1 else ROOT
+WT_LOCK = os.path.join(TMP, f"javac-wt-{os.path.basename(os.path.abspath(WORKTREE))}.lock")
 
 
 def my_turn(n):
@@ -41,12 +44,34 @@ def my_turn(n):
     return os.path.basename(TICKET) in live[:n]
 
 
+def pid_alive(pid):
+    """Windows process liveness (os.kill(pid, 0) would terminate the process there)."""
+    import ctypes
+    handle = ctypes.windll.kernel32.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
+    if not handle:
+        return ctypes.windll.kernel32.GetLastError() == 5  # access denied: alive; invalid parameter: gone
+    code = ctypes.c_ulong()
+    ok = ctypes.windll.kernel32.GetExitCodeProcess(handle, ctypes.byref(code))
+    ctypes.windll.kernel32.CloseHandle(handle)
+    return not ok or code.value == 259  # STILL_ACTIVE
+
+
+def owner_dead(lock):
+    """True when the lock's owner process is gone: a waiter holds the worktree lock before it holds a slot, and a killed
+    waiter must not block that worktree's checks for the 15 minutes the age rule takes."""
+    try:
+        with open(os.path.join(lock, "owner")) as f:
+            return not pid_alive(int(f.read().split()[0]))
+    except (OSError, ValueError, IndexError):
+        return False
+
+
 def take(lock):
     try:
         os.mkdir(lock)
     except FileExistsError:
         try:
-            if time.time() - os.path.getmtime(lock) > 900:
+            if time.time() - os.path.getmtime(lock) > 900 or owner_dead(lock):
                 for n in os.listdir(lock):
                     os.remove(os.path.join(lock, n))
                 os.rmdir(lock)
@@ -62,9 +87,12 @@ def acquire():
     os.makedirs(QUEUE, exist_ok=True)
     open(TICKET, "w").close()
     waited = 0
+    worktree = None
     while True:
         os.utime(TICKET)
-        if my_turn(SLOTS):
+        if worktree is None and take(WT_LOCK):
+            worktree = WT_LOCK
+        if worktree and my_turn(SLOTS):
             for lock in LOCKS[:SLOTS]:
                 if take(lock):
                     try:
@@ -79,15 +107,15 @@ def acquire():
 
 
 def release(lock):
-    for path in (os.path.join(lock, "owner"),):
+    for held in (lock, WT_LOCK):
         try:
-            os.remove(path)
+            os.remove(os.path.join(held, "owner"))
         except OSError:
             pass
-    try:
-        os.rmdir(lock)
-    except OSError:
-        pass
+        try:
+            os.rmdir(held)
+        except OSError:
+            pass
 
 
 if __name__ == "__main__":

@@ -2,10 +2,12 @@
 import json
 import os
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import types
 import unittest
+from unittest import mock
 
 from PIL import Image
 
@@ -350,6 +352,100 @@ class DemoRecordTimelineTests(unittest.TestCase):
                 preview.OUT, dr.demo_digest.available = old_out, old_available
             self.assertTrue((out_dir / 'subtitles.json').is_file())
             self.assertFalse((out_dir / 'digest.json').exists())
+
+
+class DemoSourceWorktreeTests(unittest.TestCase):
+    """Detached worktree selection when checkout HEAD differs from the installed runtime commit."""
+
+    def _make_repo(self, base):
+        repo = base / 'repo'
+        repo.mkdir()
+        git = lambda *a: subprocess.check_output(['git', '-C', str(repo), *a], text=True, encoding='utf-8').strip()
+        git('init', '-q')
+        git('config', 'user.email', 'test@example.com')
+        git('config', 'user.name', 'Test')
+        (repo / 'note.txt').write_text('v1\n', encoding='utf-8')
+        git('add', 'note.txt')
+        git('commit', '-q', '-m', 'c1')
+        c1 = git('rev-parse', 'HEAD')
+        (repo / 'note.txt').write_text('v2\n', encoding='utf-8')
+        git('add', 'note.txt')
+        git('commit', '-q', '-m', 'c2')
+        c2 = git('rev-parse', 'HEAD')
+        return repo, c1, c2
+
+    def _write_runtime(self, repo, commit):
+        cfg = repo / '.local/experimental-map/museum-runtime.json'
+        cfg.parent.mkdir(parents=True, exist_ok=True)
+        cfg.write_text(json.dumps({'commit': commit}), encoding='utf-8')
+
+    def _args(self, **kw):
+        defaults = dict(worktree=None, reuse=None, list_cameras=False)
+        defaults.update(kw)
+        return types.SimpleNamespace(**defaults)
+
+    def test_head_matches_runtime_uses_checkout_without_worktree(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo, _c1, c2 = self._make_repo(Path(td))
+            self._write_runtime(repo, c2)
+            source, note = dr.resolve_demo_source(self._args(), root=repo, common=repo)
+            self.assertEqual(source, repo.resolve())
+            self.assertIn('HEAD matches runtime', note)
+            self.assertFalse((repo / '.worktrees').exists())
+
+    def test_head_differs_creates_and_reuses_detached_worktree_at_runtime_commit(self):
+        import smoke_museum as smoke
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+            repo, c1, c2 = self._make_repo(base)
+            self._write_runtime(repo, c1)
+
+            # First call creates detached worktree .worktrees/demo-<sha9> at c1.
+            source1, note1 = dr.resolve_demo_source(self._args(), root=repo, common=repo)
+            expected = (repo / '.worktrees' / f'demo-{c1[:9]}').resolve()
+            self.assertEqual(source1.resolve(), expected)
+            self.assertIn('created detached worktree', note1)
+            self.assertIn('leave cleanup to lead', note1)
+            self.assertEqual((source1 / 'note.txt').read_text(encoding='utf-8'), 'v1\n')
+            head1 = subprocess.check_output(['git', '-C', str(source1), 'rev-parse', 'HEAD'], text=True).strip()
+            self.assertEqual(head1, c1)
+            # Detached HEAD has no branch name.
+            branch = subprocess.check_output(['git', '-C', str(source1), 'branch', '--show-current'], text=True).strip()
+            self.assertEqual(branch, '')
+
+            # Smoke's runtime commit guard now passes against the selected tree.
+            rt_dir = base / 'runtime'
+            rt_dir.mkdir()
+            (rt_dir / 'mcyukkuri-runtime.json').write_text(json.dumps({'commit': c1}), encoding='utf-8')
+            with mock.patch.object(smoke.server, 'ROOT', source1):
+                smoke.require_runtime_commit(rt_dir)
+
+            # Second call reuses the existing worktree (preserves marker file, no recreate).
+            marker = source1 / '.reuse-marker'
+            marker.write_text('keep', encoding='utf-8')
+            source2, note2 = dr.resolve_demo_source(self._args(), root=repo, common=repo)
+            self.assertEqual(source2.resolve(), expected)
+            self.assertIn('reused detached worktree', note2)
+            self.assertTrue(marker.is_file())
+
+            # Corrupt/wrong-commit existing worktree refuses loudly instead of recording the wrong commit.
+            subprocess.run(['git', '-C', str(source2), 'checkout', '-q', '--detach', c2], check=True)
+            with self.assertRaises(RuntimeError) as caught:
+                dr.resolve_demo_source(self._args(), root=repo, common=repo)
+            self.assertIn(c1[:9], str(caught.exception))
+            self.assertIn(c2[:9], str(caught.exception))
+
+            # Clean up worktree before TemporaryDirectory removes repo.
+            subprocess.run(['git', '-C', str(repo), 'worktree', 'remove', '--force', str(expected)], check=True)
+
+    def test_explicit_worktree_and_missing_runtime_manifest(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo, _c1, _c2 = self._make_repo(Path(td))
+            explicit, note = dr.resolve_demo_source(self._args(worktree=repo), root=repo, common=repo)
+            self.assertEqual(explicit, repo.resolve())
+            self.assertEqual(note, 'explicit --worktree')
+            with self.assertRaises(FileNotFoundError):
+                dr.resolve_demo_source(self._args(), root=repo, common=repo)
 
 
 if __name__ == '__main__':

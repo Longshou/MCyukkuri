@@ -125,6 +125,8 @@ else
   fi
 fi
 if [ -d "$W/src/test/java" ] && [ "$RC" = 0 ]; then
+  # A run killed by a reused PID can leave test classes of an older commit here; a stale class breaks test discovery.
+  rm -rf "$OUT-test"
   winlist "$W/src/test/java" > "$OUT.tsrc"
   "$JAVAC" -J-Xmx2g -proc:none -nowarn -encoding UTF-8 -cp "$(mp "$CLASSES");$(mp "$JUNIT");$(mp "$GSON");$(mp "$JOML")" -d "$(mp "$OUT-test")" @"$(mp "$OUT.tsrc")" 2>&1 | grep -av "^Note:" | head -40
   TRC=${PIPESTATUS[0]}

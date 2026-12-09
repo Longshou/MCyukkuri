@@ -2,7 +2,8 @@
 """Package lifecycle for the lead (docs/roles/lead.md): start, land, runtime, status.
 
 Run with PYTHONUTF8=1: python scripts/pkg.py <start|land|runtime|status> ...
-Every step fails loudly with a message; nothing is retried silently.
+The active packages are registered locally in `.local/pkg/active.json` (not in git); the worktree tree is what exists,
+the entry adds the title, owner files and start time. Every step fails loudly with a message.
 """
 import argparse
 import json
@@ -22,8 +23,6 @@ import smoke_prune  # noqa: E402
 import update_museum_runtime as installer  # noqa: E402  (Build run matching shared with the installer)
 
 MAIN = server.COMMON
-TODO = 'docs/TODO.md'
-SECTION = '## 进行中'
 PUSH_ATTEMPTS = 5
 DOC_REFS = 'scripts/check_doc_refs.py'
 DOC_TRIGGERS = ('scripts/museum_scene_numbers.json', 'scripts/playtest_watch.json')
@@ -32,6 +31,10 @@ DOC_TRIGGERS = ('scripts/museum_scene_numbers.json', 'scripts/playtest_watch.jso
 # Java change and reads them; together they are a few MB.
 SPARSE = ('/*', '!/standards/yukkuri-library/*', '/standards/yukkuri-library/presentation/**', '/standards/yukkuri-library/expressions/**',
           '/standards/yukkuri-library/motions/**', '!/art/source/')
+# `start --docs` is the lead's TODO and doc lane: the docs, the markdown they link to, and the inputs the doc checker reads
+# (scripts/check_doc_refs.py itself, the scene registries, and the Java sources whose identifiers the docs name).
+DOCS_SPARSE = ('*.md', 'docs/', 'wiki/', 'scripts/*.py', 'scripts/museum_scene_numbers.json', 'scripts/playtest_watch.json',
+               'src/main/java/', 'src/test/java/')
 # Sources of face timelines and of the face geometry the checker reads; a change runs scripts/check_face_fit.py before landing.
 FACE_FIT_SOURCES = ('standards/yukkuri-library/motions/', 'standards/yukkuri-library/presentation/', 'standards/yukkuri-library/expressions/',
                     'standards/yukkuri-library/interactions/toilet-contact/', 'standards/yukkuri-library/components/common/face.json',
@@ -85,66 +88,96 @@ def require_main_branch():
         raise Fail(f'main checkout is on {branch!r}, expected main')
 
 
-def todo_bounds(lines):
-    """Index range [first table line, one past the last table line) of the 进行中 table."""
-    start = next((i for i, line in enumerate(lines) if line.strip() == SECTION), None)
-    if start is None:
-        raise Fail(f'{TODO} has no "{SECTION}" section')
-    table = []
-    for i in range(start + 1, len(lines)):
-        if lines[i].startswith('## '):
-            break
-        if lines[i].startswith('|'):
-            table.append(i)
-    if not table:
-        raise Fail(f'{TODO} 进行中 section has no table')
-    return table[0], table[-1] + 1
+def registry_path():
+    return MAIN / '.local/pkg/active.json'
 
 
-def row_names(text):
-    lines = text.splitlines()
-    first, end = todo_bounds(lines)
-    names = {}
-    for line in lines[first:end]:
-        cells = [c.strip() for c in line.strip().strip('|').split('|')]
-        found = re.search(r'\.worktrees/([\w.-]+)', cells[1]) if len(cells) > 1 else None
-        if found:
-            names[found[1]] = line
-    return names
+def load_registry():
+    path = registry_path()
+    return json.loads(path.read_text(encoding='utf-8')) if path.is_file() else {}
 
 
-def write_lines(path, lines):
-    path.write_text('\n'.join(lines) + '\n', encoding='utf-8', newline='\n')
+def save_registry(entries):
+    path = registry_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + '.tmp')
+    tmp.write_text(json.dumps(entries, indent=2, sort_keys=True, ensure_ascii=False) + '\n', encoding='utf-8', newline='\n')
+    tmp.replace(path)
+
+
+def owner_files(files):
+    return [part.strip().strip('`') for part in files.split(',') if part.strip().strip('`')]
+
+
+def glob_regex(pattern):
+    """A path glob as a regex: `**` crosses directories, `*` and `?` stay inside one."""
+    out, i = '', 0
+    while i < len(pattern):
+        if pattern.startswith('**/', i):
+            out, i = out + '(?:.*/)?', i + 3
+        elif pattern.startswith('**', i):
+            out, i = out + '.*', i + 2
+        elif pattern[i] == '*':
+            out, i = out + '[^/]*', i + 1
+        elif pattern[i] == '?':
+            out, i = out + '[^/]', i + 1
+        else:
+            out, i = out + re.escape(pattern[i]), i + 1
+    return out
+
+
+def path_overlap(a, b):
+    """True when two owner paths can touch one file: equal, one a directory prefix of the other, or a glob matching the other
+    (a glob without a slash matches the file name at any depth, like .gitignore)."""
+    a, b = a.rstrip('/'), b.rstrip('/')
+    if a == b:
+        return True
+    for pattern, path in ((a, b), (b, a)):
+        if any(ch in pattern for ch in '*?['):
+            if re.fullmatch(glob_regex(pattern), path):
+                return True
+            if '/' not in pattern and re.fullmatch(glob_regex(pattern), path.rsplit('/', 1)[-1]):
+                return True
+        elif path.startswith(pattern + '/'):
+            return True
+    return False
+
+
+def check_overlap(name, files, entries):
+    """Refuse a package whose owner files another active package claims; the files must be coordinated first."""
+    clashes = [f'{mine} / {theirs} ({other})'
+               for other, entry in sorted(entries.items()) if other != name
+               for mine in owner_files(files) for theirs in owner_files(entry.get('files', ''))
+               if path_overlap(mine, theirs)]
+    if clashes:
+        raise Fail(f'{name}: owner files overlap active package(s): ' + '; '.join(clashes)
+                   + '; coordinate with the other owner, or rerun with --overlap-ok')
 
 
 def cmd_start(args):
     name = args.name
-    if any(sep in args.title or sep in args.files for sep in ('|', '\n')):
-        raise Fail('--title/--files must not contain "|" or newlines (table cell separator)')
+    if args.docs and (args.code or args.art):
+        raise Fail('--docs makes a docs-only sparse worktree and no brief skeleton; drop --code/--art')
     require_main_branch()
     require_clean(MAIN, 'main checkout')
     git(MAIN, 'pull', '--ff-only')
     wt = worktree_path(name)
     if wt.exists() or git(MAIN, 'branch', '--list', name):
         raise Fail(f'worktree or branch {name} already exists')
-    todo = MAIN / TODO
-    lines = todo.read_text(encoding='utf-8').splitlines()
-    if name in row_names('\n'.join(lines)):
-        raise Fail(f'{TODO} already has a row for {name}')
-    _, end = todo_bounds(lines)
-    lines.insert(end, f'| {args.title} | `.worktrees/{name}` | {args.files} |')
-    write_lines(todo, lines)
-    git(MAIN, 'add', TODO)
-    git(MAIN, 'commit', '-q', '-m', f'TODO: register {name}')
-    git(MAIN, 'push', 'origin', 'HEAD:main')
-    if args.code:
+    entries = load_registry()
+    if name in entries:
+        raise Fail(f'{registry_path()} already registers {name}')
+    if not args.overlap_ok:
+        check_overlap(name, args.files, entries)
+    patterns = DOCS_SPARSE if args.docs else SPARSE if args.code else ()
+    if patterns:
         git(MAIN, 'worktree', 'add', '--no-checkout', '-b', name, str(wt), 'origin/main')
-        git(wt, 'sparse-checkout', 'set', '--no-cone', *SPARSE)
+        git(wt, 'sparse-checkout', 'set', '--no-cone', *patterns)
         git(wt, 'checkout')
     else:
         git(MAIN, 'worktree', 'add', '-b', name, str(wt), 'origin/main')
     brief = MAIN / '.local/refactor/briefs' / f'{name}.md'
-    if not brief.exists():
+    if not args.docs and not brief.exists():
         art = ('Art / motion: role file `docs/roles/art.md` (storyboard or concept from the image liaison first, visual review by '
                'another agent, previews under `.local/previews/`).\n') if args.art else ''
         brief.parent.mkdir(parents=True, exist_ok=True)
@@ -159,7 +192,11 @@ def cmd_start(args):
             '## Reported only\n\n- (TODO)\n\n'
             '## Scenes\n\n- (TODO: scene IDs and where to find them)\n', encoding='utf-8', newline='\n')
         print(f'brief skeleton: {brief}')
-    print(f'registered {name}: commit {git(MAIN, "rev-parse", "--short", "HEAD")} pushed; worktree {wt}')
+    entries[name] = {'title': args.title, 'files': args.files, 'started': time.strftime('%Y-%m-%dT%H:%M'),
+                     'kind': 'docs' if args.docs else 'code' if args.code else 'art' if args.art else 'full'}
+    save_registry(entries)
+    print(f'registered {name}: worktree {wt} on branch {name} from origin/main '
+          f'{git(MAIN, "rev-parse", "--short", "origin/main")}; local registry {registry_path()}')
 
 
 def dry_copy(name, wt):
@@ -227,6 +264,19 @@ def run_land_smoke(tree, scenes, local_smoke=False):
         raise SystemExit(code)
 
 
+def run_javac(serial, tree):
+    """Run the full compile-and-test check through the machine queue, streaming its output, and return (code, text)."""
+    proc = subprocess.Popen([sys.executable, str(serial), str(tree), '--full'], cwd=tree,
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                            text=True, encoding='utf-8', errors='replace')
+    lines = []
+    for line in proc.stdout:
+        sys.stdout.write(line)
+        sys.stdout.flush()
+        lines.append(line)
+    return proc.wait(), ''.join(lines)
+
+
 def check_tree(tree, scenes, local_smoke=False):
     """Compile check when Java changed, then the requested smoke scenes (never the whole battery)."""
     changed = git(tree, 'diff', '--name-only', 'origin/main...HEAD').splitlines()
@@ -234,7 +284,15 @@ def check_tree(tree, scenes, local_smoke=False):
         print('java changed: javac_check.sh --full', flush=True)
         # The queue is machine-wide; land always compiles everything, never the worktree's incremental cache.
         serial = HERE / 'javac_serial.py'
-        if subprocess.run([sys.executable, str(serial), str(tree), '--full'], cwd=tree).returncode:
+        code, output = run_javac(serial, tree)
+        if code and ('ClassNotFound' in output or 'NoClassDefFound' in output):
+            # A missing class out of nowhere is a stale class cache, not the package: retry once and print the first failure.
+            print('javac: first run failed with a missing class (stale class cache?); retrying once. First failure:',
+                  flush=True)
+            print('\n'.join(line for line in output.splitlines()
+                            if 'ClassNotFound' in line or 'NoClassDefFound' in line)[:2000], flush=True)
+            code, output = run_javac(serial, tree)
+        if code:
             raise Fail('javac_check.sh failed')
     if any(path.startswith('scripts/museum_') for path in changed):
         # The launcher builds the playground from museum_scenarios.py; an import-time assertion there stops world generation.
@@ -286,13 +344,30 @@ def check_tree(tree, scenes, local_smoke=False):
         run_land_smoke(tree, scenes, local_smoke=local_smoke)
 
 
-def row_removed_in_head(tree, name):
-    """True when HEAD already carries this package's row removal; a rerun continues instead of refusing."""
-    subject = f'TODO: {name} landed'
-    if subject not in git(tree, 'log', '--format=%s', 'origin/main..HEAD').splitlines():
-        return False
-    print(f'{name}: row already removed by {subject}; continuing that landing', flush=True)
-    return True
+def rescue(name, wt):
+    """Copy the worktree-local notes and reports into the main checkout's monthly archive. Workers write them relative to
+    the worktree, and land deletes the worktree; never overwrite an archived copy."""
+    root = MAIN / '.local/archive/refactor' / time.strftime('%Y-%m') / f'{name}-worktree-local'
+    copied = []
+    for source, folder in ((wt / '.local/refactor', 'refactor'), (wt / '.local/reports', 'reports')):
+        if not source.is_dir():
+            continue
+        paths = source.rglob('*') if folder == 'refactor' else source.glob('*.md')
+        for path in sorted(paths):
+            if not path.is_file():
+                continue
+            dest, serial = root / folder / path.relative_to(source), 2
+            while dest.exists():
+                dest = dest.with_name(f'{dest.stem}-{serial}{dest.suffix}')
+                serial += 1
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(path, dest)
+            copied.append(dest)
+    if copied:
+        print(f'rescued {len(copied)} worktree-local file(s) to {root.relative_to(MAIN).as_posix()}:', flush=True)
+        for dest in copied:
+            print(f'  {dest.relative_to(root).as_posix()}', flush=True)
+    return copied
 
 
 def archive_notes(name):
@@ -385,15 +460,39 @@ def resolve_generated(tree, conflict, main_side):
     git(tree, 'add', '-A', '--', *conflict, *written)
 
 
+def stale_skip_worktree(tree, message):
+    """Clear the skip-worktree bit of files the refused checkout named. A stale bit hides a worktree file that differs from
+    the index, so `git status` calls the tree clean while checkout will not overwrite it. Returns the cleared paths."""
+    named = [line.strip() for line in message.splitlines() if line.startswith('\t') and line.strip()]
+    if not named:
+        return []
+    flagged = [line[2:] for line in git(tree, 'ls-files', '-v', '--', *named).splitlines()
+               if line.startswith('S')]
+    if flagged:
+        git(tree, 'update-index', '--no-skip-worktree', '--', *flagged)
+    return flagged
+
+
 def sync_rebase(tree):
     """Rebase onto origin/main, resolving exporter-written conflicts commit by commit; `--ours` is main's side. A
-    conflict that needs a person aborts the rebase, so the branch is left as it was and a rerun starts clean."""
+    conflict that needs a person aborts the rebase, so the branch is left as it was and a rerun starts clean. A rebase that
+    refuses to overwrite files `git status` calls clean hit a stale skip-worktree bit: clear it and retry once."""
     done = subprocess.run(['git', 'rebase', '--empty=drop', 'origin/main'], cwd=tree, env=GIT_ENV, text=True, encoding='utf-8', capture_output=True)
+    retried = False
     while done.returncode:
+        message = done.stderr or done.stdout
+        if not retried and 'would be overwritten' in message and not git(tree, 'status', '--porcelain'):
+            cleared = stale_skip_worktree(tree, message)
+            if cleared:
+                print('rebase refused to overwrite files git status calls clean (stale skip-worktree bits on '
+                      + ', '.join(cleared) + '); cleared them and retry once', flush=True)
+                retried = True
+                done = subprocess.run(['git', 'rebase', '--empty=drop', 'origin/main'], cwd=tree, env=GIT_ENV, text=True, encoding='utf-8', capture_output=True)
+                continue
         conflict = unmerged(tree)
         if not conflict:
             subprocess.run(['git', 'rebase', '--abort'], cwd=tree, env=GIT_ENV, text=True, encoding='utf-8', capture_output=True)
-            raise Fail(f'git rebase origin/main failed: {(done.stderr or done.stdout).strip()}')
+            raise Fail(f'git rebase origin/main failed: {message.strip()}')
         try:
             resolve_generated(tree, conflict, '--ours')
         except Fail:
@@ -457,33 +556,30 @@ def cmd_land(args):
     wt = worktree_path(name)
     if not wt.is_dir():
         raise Fail(f'no worktree {wt}')
+    if Path.cwd().resolve().is_relative_to(wt.resolve()):
+        # Windows keeps the directory busy when the shell that runs land sits inside it, and the worktree is left behind.
+        raise Fail(f'run land from {MAIN} (the main checkout), not from inside the package worktree {wt}')
     require_clean(wt, 'worktree')
     require_main_branch()
     git(wt, 'fetch', '-q', 'origin')
     tree = dry_copy(name, wt) if args.dry_run else wt
+    head = None
     try:
         sync_main(tree)
         check_tree(tree, args.scene, local_smoke=args.local_smoke)
-        landed = row_removed_in_head(tree, name)
-        text = (tree / TODO).read_text(encoding='utf-8')
-        row = row_names(text).get(name)
-        if not landed and row is None:
-            raise Fail(f'{TODO} has no row for {name} (worktree .worktrees/{name})')
         head = git(tree, 'rev-parse', 'HEAD')
-        if not landed and not args.dry_run:
-            lines = text.splitlines()
-            lines.remove(row)
-            write_lines(tree / TODO, lines)
-            git(tree, 'add', TODO)
-            git(tree, 'commit', '-q', '-m', f'TODO: {name} landed')
     finally:
         if tree is not wt:
             drop_worktree(tree)
     if args.dry_run:
-        print(f'dry run: {name} would land at {head} (rebased, checks passed); no push/row/worktree changes')
+        print(f'dry run: {name} would land at {head} (rebased, checks passed); no push/worktree/registry changes')
         return
     pushed = push_landing(tree, name)
+    entries = load_registry()
+    if entries.pop(name, None) is not None:
+        save_registry(entries)
     git(MAIN, 'pull', '--ff-only')
+    rescue(name, wt)
     removed = False
     for attempt in range(2):
         done = subprocess.run(['git', 'worktree', 'remove', '--force', str(wt)], cwd=MAIN, text=True, capture_output=True)
@@ -614,11 +710,12 @@ def worktrees():
 
 def cmd_status(args):
     git(MAIN, 'fetch', '-q', 'origin')
-    rows = row_names(git(MAIN, 'show', f'origin/main:{TODO}'))
+    entries = load_registry()
     trees = worktrees()
     problems = []
-    for name in sorted(set(rows) | set(trees)):
+    for name in sorted(set(entries) | set(trees)):
         info = []
+        entry = entries.get(name)
         if name in trees:
             wt = worktree_path(name)
             ahead = git(wt, 'rev-list', '--count', 'origin/main..HEAD')
@@ -629,13 +726,16 @@ def cmd_status(args):
             ahead = '0'
         report = report_status(name)
         info.append(f'report={report or "none"}')
-        info.append(f'todo-row={"yes" if name in rows else "no"}')
+        if entry:
+            info.append(f'kind={entry["kind"]} started={entry["started"]} title={entry["title"]!r} files={entry["files"]}')
+        else:
+            info.append('no registry entry')
         print(f'{name}: ' + ' '.join(info))
-        if name in rows and name not in trees:
-            problems.append(f'{name}: TODO row without worktree')
-        if name in trees and name not in rows:
-            problems.append(f'{name}: worktree without TODO row')
-        if report == 'STATUS: DONE' and (name in trees or name in rows):
+        if entry and name not in trees:
+            problems.append(f'{name}: registry entry without worktree')
+        if name in trees and not entry:
+            problems.append(f'{name}: worktree without registry entry (a package registered before the local registry)')
+        if report == 'STATUS: DONE' and (name in trees or entry):
             problems.append(f'{name}: report DONE but not landed (ahead={ahead})')
     print('inconsistencies:' if problems else 'inconsistencies: none')
     for problem in problems:
@@ -645,18 +745,20 @@ def cmd_status(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest='command', required=True)
-    p = sub.add_parser('start', help='register the TODO row, push, create the worktree and a brief skeleton')
+    p = sub.add_parser('start', help='register the package locally, create the worktree and a brief skeleton')
     p.add_argument('name')
     p.add_argument('--title', required=True)
     p.add_argument('--files', required=True)
     p.add_argument('--art', action='store_true', help='art/motion package: brief points at docs/roles/art.md')
     p.add_argument('--code', action='store_true', help='sparse worktree without standards/yukkuri-library/ and art/source/')
+    p.add_argument('--docs', action='store_true', help='sparse docs-only worktree (docs, wiki, markdown, the doc checker and its inputs); no brief')
+    p.add_argument('--overlap-ok', action='store_true', help='register even though the owner files overlap another active package')
     p.set_defaults(run=cmd_start)
-    p = sub.add_parser('land', help='rebase, check, smoke, drop the TODO row, push, fast-forward main, remove worktree')
+    p = sub.add_parser('land', help='rebase, check, smoke, push, fast-forward main, remove worktree, drop the local entry')
     p.add_argument('name')
     p.add_argument('--scene', action='append', default=[], metavar='ID', nargs='+')
     p.add_argument('--local-smoke', action='store_true', help='run smoke locally via smoke_museum.py instead of Colab')
-    p.add_argument('--dry-run', action='store_true', help='run every check on a temporary detached copy; no push/row/worktree changes')
+    p.add_argument('--dry-run', action='store_true', help='run every check on a temporary detached copy; no push/worktree/registry changes')
     p.set_defaults(run=cmd_land)
     p = sub.add_parser('runtime', help='wait for CI on a commit, then fast-forward main and install the runtime')
     p.add_argument('--commit')

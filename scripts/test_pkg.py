@@ -1,10 +1,13 @@
-"""pkg.py landing: a lost push race rebases and retries, and a rerun continues the landing. Local repos only."""
+"""pkg.py local package registry and landing guards. Local repositories only: every test builds its own bare remote and
+clones under the worktree's `.local/tmp`, never touching the real main checkout or origin."""
 import argparse
 import contextlib
 import io
+import os
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -12,9 +15,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pkg
 
-TABLE = '## 进行中\n\n| 条目 | 工作树 | 文件 |\n| --- | --- | --- |\n| base | `.worktrees/base` | a.py |\n'
-ROW = '| test | `.worktrees/wp-test` | scripts/pkg.py |\n'
-LANDED = '## 进行中\n\n| 条目 | 工作树 | 文件 |\n| --- | --- | --- |\n| base | `.worktrees/base` | a.py |\n'
+IGNORE = '/.local/\n/.worktrees/\n'
 
 
 def run(cwd, *args):
@@ -32,7 +33,7 @@ def commit(path, message, name, text):
     run(path, 'commit', '-q', '-m', message)
 
 
-class LandingTests(unittest.TestCase):
+class RepoTest(unittest.TestCase):
     def setUp(self):
         directory = tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parents[1]/'.local/tmp')
         self.addCleanup(directory.cleanup)
@@ -40,7 +41,8 @@ class LandingTests(unittest.TestCase):
         self.remote = self.root/'remote.git'
         run(self.root, 'init', '--bare', '-b', 'main', 'remote.git')
         self.main = self.clone('main')
-        commit(self.main, 'base', 'docs/TODO.md', TABLE+ROW)
+        commit(self.main, 'base', '.gitignore', IGNORE)
+        commit(self.main, 'base docs', 'docs/TODO.md', '# 待办\n')
         run(self.main, 'push', '-q', 'origin', 'HEAD:main')
 
     def clone(self, name):
@@ -50,10 +52,104 @@ class LandingTests(unittest.TestCase):
         run(path, 'config', 'user.email', 'pkg@example.invalid')
         return path
 
+    def start(self, name, files, **flags):
+        namespace = argparse.Namespace(name=name, title=f'{name} title', files=files,
+                                       art=flags.get('art', False), code=flags.get('code', False),
+                                       docs=flags.get('docs', False), overlap_ok=flags.get('overlap_ok', False))
+        with patch.object(pkg, 'MAIN', self.main), contextlib.redirect_stdout(io.StringIO()) as out:
+            pkg.cmd_start(namespace)
+        return out.getvalue()
+
+
+class RegistryTests(RepoTest):
+    def test_start_refuses_files_another_active_package_owns(self):
+        write(self.main/'.local/pkg/active.json', '{"wp-other": {"title": "other", "files": "scripts/pkg.py, docs/TODO.md",'
+                                                 ' "started": "2026-12-10T09:00", "kind": "code"}}\n')
+        with self.assertRaises(SystemExit) as caught:
+            self.start('wp-new', 'scripts/pkg.py, scripts/new.py')
+        self.assertIn('overlap', str(caught.exception))
+        self.assertIn('scripts/pkg.py', str(caught.exception))
+        self.assertIn('wp-other', str(caught.exception))
+        self.assertFalse((self.main/'.worktrees/wp-new').exists())
+        self.assertNotIn('wp-new', (self.main/'.local/pkg/active.json').read_text(encoding='utf-8'))
+
+    def test_overlap_ok_registers_the_package_despite_the_clash(self):
+        write(self.main/'.local/pkg/active.json', '{"wp-other": {"title": "other", "files": "scripts/pkg.py",'
+                                                 ' "started": "2026-12-10T09:00", "kind": "code"}}\n')
+        output = self.start('wp-new', 'scripts/pkg.py', overlap_ok=True)
+        self.assertIn('registered wp-new', output)
+        with patch.object(pkg, 'MAIN', self.main):
+            entries = pkg.load_registry()
+        self.assertEqual(entries['wp-new']['files'], 'scripts/pkg.py')
+        self.assertEqual(entries['wp-new']['kind'], 'full')
+        self.assertIn('wp-other', entries)
+        self.assertTrue((self.main/'.worktrees/wp-new').is_dir())
+        self.assertIn('wp-new', run(self.main, 'worktree', 'list'))
+
+    def test_owner_path_overlap(self):
+        self.assertTrue(pkg.path_overlap('scripts/pkg.py', 'scripts/pkg.py'))
+        self.assertTrue(pkg.path_overlap('scripts', 'scripts/pkg.py'))
+        self.assertTrue(pkg.path_overlap('scripts/', 'scripts/sub/new.py'))
+        self.assertTrue(pkg.path_overlap('standards/yukkuri-library/**', 'standards/yukkuri-library/motions/tiers.json'))
+        self.assertTrue(pkg.path_overlap('*.md', 'docs/TODO.md'))
+        self.assertFalse(pkg.path_overlap('scripts/pkg.py', 'scripts/export.py'))
+        self.assertFalse(pkg.path_overlap('docs/*.md', 'docs/roles/lead.md'))
+
+
+class StatusTests(RepoTest):
+    def test_status_reports_a_worktree_without_an_entry(self):
+        run(self.main, 'worktree', 'add', '-q', '-b', 'wp-legacy', str(self.main/'.worktrees/wp-legacy'), 'origin/main')
+        write(self.main/'.local/pkg/active.json', '{"wp-gone": {"title": "gone", "files": "a.py",'
+                                                 ' "started": "2026-12-09T10:00", "kind": "full"}}\n')
+        with patch.object(pkg, 'MAIN', self.main), contextlib.redirect_stdout(io.StringIO()) as out:
+            pkg.cmd_status(argparse.Namespace())
+        text = out.getvalue()
+        self.assertIn('wp-legacy: worktree=yes branch=wp-legacy', text)
+        self.assertIn('no registry entry', text)
+        self.assertIn('wp-gone: worktree=no', text)
+        self.assertIn('wp-gone: registry entry without worktree', text)
+        self.assertIn('wp-legacy: worktree without registry entry', text)
+
+
+class LandTests(RepoTest):
+    def branch(self, name='wp-test'):
+        run(self.main, 'worktree', 'add', '-q', '-b', name, str(self.main/'.worktrees'/name), 'origin/main')
+        return self.main/'.worktrees'/name
+
+    def test_land_refuses_when_run_from_inside_the_worktree(self):
+        wt = self.branch('wp-inside')
+        previous = Path.cwd()
+        self.addCleanup(os.chdir, previous)
+        os.chdir(wt)
+        with patch.object(pkg, 'MAIN', self.main), self.assertRaises(SystemExit) as caught:
+            pkg.cmd_land(argparse.Namespace(name='wp-inside', scene=[], local_smoke=False, dry_run=True))
+        self.assertIn('run land from', str(caught.exception))
+        self.assertIn(str(self.main), str(caught.exception))
+        self.assertIn('not from inside the package worktree', str(caught.exception))
+
+    def test_land_rescues_worktree_local_notes_before_removing_it(self):
+        wt = self.branch('wp-rescue')
+        write(wt/'.local/refactor/notes.md', 'note\n')
+        write(wt/'.local/refactor/designs/plan.md', 'plan\n')
+        write(wt/'.local/reports/wp-rescue.md', 'report\n')
+        write(wt/'.local/reports/scratch.txt', 'not a report\n')
+        with patch.object(pkg, 'MAIN', self.main), contextlib.redirect_stdout(io.StringIO()) as out:
+            copied = pkg.rescue('wp-rescue', wt)
+        root = self.main/'.local/archive/refactor'/time.strftime('%Y-%m')/'wp-rescue-worktree-local'
+        self.assertEqual([p.relative_to(root).as_posix() for p in copied],
+                         ['refactor/designs/plan.md', 'refactor/notes.md', 'reports/wp-rescue.md'])
+        self.assertEqual((root/'refactor/notes.md').read_text(encoding='utf-8'), 'note\n')
+        self.assertEqual((root/'refactor/designs/plan.md').read_text(encoding='utf-8'), 'plan\n')
+        self.assertEqual((root/'reports/wp-rescue.md').read_text(encoding='utf-8'), 'report\n')
+        self.assertFalse((root/'reports/scratch.txt').exists())
+        self.assertIn('rescued 3 worktree-local file(s)', out.getvalue())
+        self.assertIn('refactor/designs/plan.md', out.getvalue())
+
+
+class SyncTests(RepoTest):
     def test_lost_push_race_rebases_the_landing_commits_and_retries(self):
         tree = self.clone('wt')
         commit(tree, 'package work', 'work.txt', 'work')
-        commit(tree, 'TODO: wp-test landed', 'docs/TODO.md', LANDED)
         other = self.clone('other')
         commit(other, 'other package landed', 'other.txt', 'other')
         run(other, 'push', '-q', 'origin', 'HEAD:main')  # lands while our push is in flight
@@ -61,22 +157,45 @@ class LandingTests(unittest.TestCase):
         self.assertEqual(pushed, run(tree, 'rev-parse', 'HEAD'))
         self.assertEqual(run(self.remote, 'rev-parse', 'main'), pushed)
         self.assertEqual(run(self.remote, 'log', '--format=%s', 'main').splitlines(),
-                         ['TODO: wp-test landed', 'package work', 'other package landed', 'base'])
-        self.assertNotIn('wp-test', run(self.remote, 'show', 'main:docs/TODO.md'))
+                         ['package work', 'other package landed', 'base docs', 'base'])
         self.assertEqual(run(self.remote, 'show', 'main:other.txt'), 'other')
+        self.assertEqual(run(self.remote, 'show', 'main:work.txt'), 'work')
 
-    def test_rerun_continues_from_the_existing_landing_commit(self):
-        run(self.main, 'fetch', '-q', 'origin')
-        run(self.main, 'worktree', 'add', '-b', 'wp-test', str(self.main/'.worktrees/wp-test'), 'origin/main')
-        tree = self.main/'.worktrees/wp-test'
-        commit(tree, 'package work', 'work.txt', 'work')
-        commit(tree, 'TODO: wp-test landed', 'docs/TODO.md', LANDED)
-        self.assertTrue(pkg.row_removed_in_head(tree, 'wp-test'))
-        self.assertFalse(pkg.row_removed_in_head(tree, 'wp-other'))
-        with patch.object(pkg, 'MAIN', self.main), contextlib.redirect_stdout(io.StringIO()) as output:
-            pkg.cmd_land(argparse.Namespace(name='wp-test', scene=[], dry_run=True))
-        self.assertIn('row already removed', output.getvalue())
-        self.assertIn('dry run: wp-test would land at', output.getvalue())
+    def test_rebase_refused_by_a_stale_skip_worktree_bit_is_cleared_and_retried(self):
+        commit(self.main, 'base file', 'f.txt', 'base')
+        run(self.main, 'push', '-q', 'origin', 'HEAD:main')
+        tree = self.clone('wt')
+        commit(tree, 'package work', 'g.txt', 'branch')
+        run(tree, 'update-index', '--skip-worktree', 'f.txt')
+        write(tree/'f.txt', 'base')  # content matches the index; only the stat info goes stale
+        later = time.time() + 10**7
+        os.utime(tree/'f.txt', (later, later))
+        other = self.clone('other')
+        commit(other, 'main moved', 'f.txt', 'moved')
+        run(other, 'push', '-q', 'origin', 'HEAD:main')
+        run(tree, 'fetch', '-q', 'origin')
+        self.assertEqual(run(tree, 'status', '--porcelain'), '')
+        self.assertIn('S f.txt', run(tree, 'ls-files', '-v'))
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            pkg.sync_rebase(tree)
+        self.assertIn('stale skip-worktree', out.getvalue())
+        self.assertEqual(run(tree, 'log', '--format=%s', 'origin/main..HEAD').splitlines(), ['package work'])
+        self.assertEqual((tree/'f.txt').read_text(encoding='utf-8'), 'moved')
+        self.assertNotIn('S f.txt', run(tree, 'ls-files', '-v'))
+        self.assertEqual(run(tree, 'status', '--porcelain'), '')
+
+
+class JavacLockTests(unittest.TestCase):
+    def test_lock_of_a_killed_owner_is_taken_over_but_a_live_owner_keeps_it(self):
+        import javac_serial
+        with tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parents[1]/'.local/tmp') as directory:
+            lock = os.path.join(directory, 'javac-wt-x.lock')
+            with patch.object(sys, 'argv', ['javac_serial.py', 'x']):
+                self.assertTrue(javac_serial.take(lock))
+                self.assertFalse(javac_serial.take(lock))  # owner is this live process
+                Path(lock, 'owner').write_text('2147483000 x\n', encoding='utf-8')  # no such process
+                self.assertFalse(javac_serial.take(lock))  # clears the dead owner's lock ...
+                self.assertTrue(javac_serial.take(lock))  # ... and the next try gets it
 
 
 if __name__ == '__main__':

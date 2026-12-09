@@ -5,8 +5,8 @@ Ships the committed revision of a worktree via a small git bundle (refusing dirt
 reuses a warm Colab VM via scripts/colab_pool.py (highmem CPU by default, or an already-warm L4
 when a slot is free; never starting an L4 just for smoke), runs scripts/smoke_museum.py in an
 isolated git worktree on the VM, downloads the summary and failing scene logs into the main
-checkout's .local/smoke/colab-<timestamp>/, prints the pass/fail table, and leaves the VM warm
-for follow-up jobs until the pool's idle auto-stop fires.
+checkout's .local/smoke/colab-<timestamp>/, prints the pass/fail table with its KNOWN/NEW failure labels,
+and leaves the VM warm for follow-up jobs until the pool's idle auto-stop fires.
 """
 import argparse
 import json
@@ -19,6 +19,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 import colab_pool as pool
 import headless_server as server
+import smoke_known
 
 MACHINE_CHOICES = ('auto', *sorted(pool.MACHINES))
 DEFAULT_MACHINE = 'auto'
@@ -50,7 +51,11 @@ def print_table(table, title):
     print(title, flush=True)
     width = max([len(sid) for sid in table] + [5])
     for sid, row in table.items():
-        print(f'  {sid:<{width}}  {row["passed"]}/{row["runs"]} passed  {reasons_text(row["reasons"])}'.rstrip(), flush=True)
+        print(f'  {sid:<{width}}  {row["passed"]}/{row["runs"]} passed  {row.get("label", ""):<11}  {reasons_text(row["reasons"])}'.rstrip(),
+              flush=True)
+    if any('label' in row for row in table.values()):
+        known, new = smoke_known.counts(table)
+        print(f'  Known failures: {known} scene(s); NEW failures: {new} scene(s)', flush=True)
 
 
 def main():

@@ -15,4 +15,4 @@
 
 ## 合入
 
-通过后由审查者或总负责人合入，统一用 `<py> scripts/pkg.py land <名> [--scene ID ...]`：rebase 最新 `origin/main`、`javac_check.sh` 与冒烟、同一提交删除待办“进行中”行、`git push origin HEAD:main`、快进主检出，再删除工作树和本地分支，不留远端分支。提交信息具体说明改动。
+通过后由审查者或总负责人合入，统一用 `<py> scripts/pkg.py land <名> [--scene ID ...]`，在主检出 `F:/yukkuri` 运行、不在包的工作树里：rebase 最新 `origin/main`、`javac_check.sh` 与冒烟、`git push origin HEAD:main`、快进主检出，再删除工作树和本地分支、把包从本机登记 `.local/pkg/active.json` 移除，不留远端分支。提交信息具体说明改动。

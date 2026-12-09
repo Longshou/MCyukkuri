@@ -1,0 +1,189 @@
+{
+  "issues": [
+    {
+      "id": "1",
+      "scene": "factory_line",
+      "signature": "\\bLAG=fail\\b",
+      "check": "LAG",
+      "todo": "加工所 factory_line：预热之后约 7 tick 还有一次约 1 秒的卡顿（LAG 失败，原因未查）。",
+      "since": null,
+      "unverified": true
+    },
+    {
+      "id": "2",
+      "scene": "factory_back_half",
+      "signature": "\\bLOOP=fail\\b",
+      "check": "LOOP",
+      "todo": "加工所后半段 factory_back_half：魔理沙的惊惧情绪进程每 100 tick 重启、持续 1200 tick 以上（重复 chamber_look，疑似循环，原因未查）。",
+      "since": null,
+      "unverified": true
+    },
+    {
+      "id": "3",
+      "scene": "pred_perch_hunt",
+      "signature": "Missing next event in branch hunt: .*perch begin",
+      "todo": "pred_perch_hunt 偶发缺少猎杀进食后的收尾 perch begin（修法 5d5b6574b、46ffe8e4d 已接入，待合入后删除本条）。",
+      "since": null,
+      "unverified": true
+    },
+    {
+      "id": "4",
+      "scene": "hat_sever_tearful",
+      "signature": "a beat showed another face than the declared one: \\[(?:'(?:rebuff_turn_back|give_way_notice) shown=\\w+ declared=\\w+'(?:, )?)+\\]",
+      "todo": "hat_sever_tearful：主线 1823c8133 上 0/3，rebuff_turn_back 期望 declared=cry 被 sad.rebuff_child 压成 teary_tongue；另偶发 give_way_notice shown=pursed declared=surprise（结果 colab-20261207-063129-56ea）；修法为验证器按实际显示的脸核对或重分类该 entry。",
+      "since": null,
+      "unverified": false
+    },
+    {
+      "id": "5",
+      "scene": "pred_nest_feeding",
+      "signature": "missing /.*(?:feed portion from prey|feed mash prepared|feed handed to meal)",
+      "todo": "pred_nest_feeding：主线冒烟失败，育雏喂食链没走完；母亲站在 2×2 巢里 801 tick 不放下猎物，父油把幼猎物杀了（deliver() 的放下点按 1×1 巢写的；12-07 登记的原因是戏弄把小猎物弄死，两者是否同一问题未核；与捕食种巢包相邻）。",
+      "since": null,
+      "unverified": true
+    },
+    {
+      "id": "6",
+      "scene": "birth_hat_own",
+      "signature": "\\bLOOP=fail\\b",
+      "check": "LOOP",
+      "todo": "birth_hat_own：出生前母亲反复 hop 到船舱同一休息位约 21 次、位置不变（LOOP 失败，t=7931-8031，原因未查；结果 colab-20261207-234944-c686、colab-20261207-140814-e9c1）。",
+      "since": null,
+      "unverified": false
+    },
+    {
+      "id": "7",
+      "scene": "custody_death",
+      "signature": "\\bLAG=fail\\b",
+      "check": "LAG",
+      "todo": "custody_death：击杀后紧跟一次 629 ms 卡顿 tick（LAG 失败，t=7133，未与主线对照；结果 colab-20261207-234944-c686）。",
+      "since": null,
+      "unverified": false
+    },
+    {
+      "id": "8",
+      "scene": "night_sleep",
+      "signature": "[1-9]\\d* sleeper\\(s\\) never woke from the night sleep",
+      "todo": "night_sleep：一只幼崽挤不进共享地面窝（nest claim refused no_supported_body_space，occupants=3），半在窝上睡、天亮被母亲叼走（结果 colab-20261208-040641-9c45）。",
+      "since": null,
+      "unverified": false
+    },
+    {
+      "id": "9",
+      "scene": "toy_contest",
+      "signature": "beat=contest_won showed pursed, declared smug",
+      "todo": "toy_contest：COMPLAIN_YIELD 胜者从对峙的 angry 直接接 claim(smug)，被 FaceGate 压成 pursed（beat=contest_won showed pursed, declared smug）。",
+      "since": "4d608bbd4",
+      "unverified": false
+    },
+    {
+      "id": "10",
+      "scene": "lead_walk",
+      "signature": "the owner's pet never spoke lead_(?:hurry|relief)",
+      "todo": "lead_walk：主线各基线 0 通过，主人的宠物 lead_hurry／lead_relief 被说话下限拒绝（t=7281）；受惊流浪灵的回头看路径在 12-09 那轮没有跑。",
+      "since": null,
+      "unverified": true
+    },
+    {
+      "id": "11",
+      "scene": "rule_song_sneak",
+      "signature": "Bystander beat bystander_gulp was never spoken",
+      "todo": "rule_song_sneak：主线也失败，旁观者抓包时的 bystander_gulp 在被抓宠物 rule_gasp 播放时被丢弃。",
+      "since": null,
+      "unverified": true
+    },
+    {
+      "id": "12",
+      "scene": "kid_boat_play",
+      "signature": "(?:missing a wet rider's rain reaction|did not return to brim play)",
+      "todo": "kid_boat_play：两种时序偶发（船长先转向岸边、头顶孩子尚未淋湿就没有 rain reaction；雷雨过后帽檐孩子在观察窗内没再开始帽檐玩耍），检查器可放宽（以 hat_cradle … fear=rain 收尾算作反应；接受平静后任一玩耍开始）。",
+      "since": null,
+      "unverified": false
+    },
+    {
+      "id": "13",
+      "scene": "doll_comfort_sleep",
+      "signature": "face mismatch on \\w+:",
+      "todo": "doll_comfort_sleep：玩偶陪睡的脸被 FaceGate 压住，自 11-29 起的既有问题（原因未查）。",
+      "since": null,
+      "unverified": true
+    },
+    {
+      "id": "14",
+      "scene": "den_lead_away",
+      "signature": "missing /.*lead away taunt",
+      "todo": "den_lead_away：主线偶发失败（12-08 约 2/3 通过，失败局缺 lead away taunt 台词行，原因未查）。",
+      "since": null,
+      "unverified": true
+    },
+    {
+      "id": "15",
+      "scene": "nest_grades",
+      "signature": "missing /.*bed settle verdict=(?:refuse|give_in)",
+      "todo": "nest_grades：主线失败，缺 bed settle verdict=refuse／give_in 记录（原因未查）。",
+      "since": null,
+      "unverified": true
+    },
+    {
+      "id": "16",
+      "scene": null,
+      "signature": null,
+      "todo": "合入的 javac_check.sh 没拦住 MomentTest 读新导出演出数据的失败（wp-clip-faces 合入后 CI 才失败）：查单元测试读的是哪份 moments.json。",
+      "since": null
+    },
+    {
+      "id": "17",
+      "scene": "hatless_scorn",
+      "signature": "beat face mismatch actor=\\S+ beat=scorn_jeer shown=closed_smile declared=smug",
+      "todo": "hatless_scorn：偶发 scorn_jeer 显示 closed_smile、登记 smug（12-09 辫子分支 1/5，主线 0/3，原因未查）。",
+      "since": null,
+      "unverified": true
+    },
+    {
+      "id": "18",
+      "scene": "greet_close",
+      "signature": "missing /.*greet",
+      "todo": "greet_close：初见打招呼台词随种子偶发缺失（12-09 辫子分支冒烟，原因未查）。",
+      "since": null,
+      "unverified": true
+    },
+    {
+      "id": "19",
+      "scene": null,
+      "signature": null,
+      "todo": "辫子间隙证书：主线上 lobe_2／lobe_4 超出 0.01–0.03，多数待机与奔跑混合姿态因此回退为快照（BraidClearance；修法待定：放宽容差或换更好的分隔平面组）。",
+      "since": null
+    },
+    {
+      "id": "20",
+      "scene": "sacrifice",
+      "signature": "missing /.*protection diverted.*response=protect_child_worry",
+      "todo": "sacrifice：约 5% 的局护崽判定没过（一次合入冒烟失败、重跑通过），属数值区间内的真实分支还是缺陷未查。",
+      "since": null,
+      "unverified": true
+    },
+    {
+      "id": "21",
+      "scene": "park_wait_switch",
+      "signature": "wait_impatient beat wait_watch showed face=happy instead of declared=sparkle",
+      "todo": "park_wait_switch：wait_watch 显示 happy 而不是 sparkle（主线同样）。",
+      "since": null,
+      "unverified": true
+    },
+    {
+      "id": "22",
+      "scene": "carrion",
+      "signature": "missing /.*started mode=AVOID",
+      "todo": "carrion：冷淡同胞的尸臭 AVOID 没触发、route=none（主线 1/2）。",
+      "since": null,
+      "unverified": true
+    },
+    {
+      "id": "23",
+      "scene": null,
+      "signature": null,
+      "todo": "art/runtime-sources.json：house-face-motion／house-carry-motion 的 runtime_sha256 自 bbef4b896 起漂移。",
+      "since": "bbef4b896"
+    }
+  ]
+}

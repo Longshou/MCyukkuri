@@ -1046,7 +1046,7 @@ def demo_page(timeline, labels):
 
 
 def render_demo_page(scene, view_dir, log_path, topic, labels, decision=None,
-                     max_seconds=40.0, fps=20, add_inbox=True, step=1, camera=None):
+                     max_seconds=40.0, fps=20, add_inbox=True, step=1, camera=None, source_root=None):
     """Build burned-in MP4(s), subtitles.json, video-first HTML page and optional inbox entry."""
     view_dir = Path(view_dir).resolve()
     frames = json.loads((view_dir / 'frames.json').read_text(encoding='utf-8'))
@@ -1154,9 +1154,10 @@ def render_demo_page(scene, view_dir, log_path, topic, labels, decision=None,
         (stage / 'index.html').write_text(demo_page(timeline_out, labels), encoding='utf-8')
         # The machine digest the fixing AI reads (positions, locators, flags); the user only watches the videos. A checkout without
         # the presentation library (the Colab job tree) leaves it to colab_capture, which builds it after download.
-        if demo_digest.available():
+        digest_root = Path(source_root) if source_root is not None else ROOT
+        if demo_digest.available(digest_root):
             recorded = time.strftime('%Y-%m-%dT%H:%M:%S+00:00', time.gmtime())
-            demo_digest.write(stage, demo_digest.Digest(timeline_out, demo_digest.Repo(ROOT), topic, recorded=recorded).build())
+            demo_digest.write(stage, demo_digest.Digest(timeline_out, demo_digest.Repo(digest_root), topic, recorded=recorded).build())
         inputs = dict(scene=scene.id, view_dir=str(view_dir), log_file=str(log_path))
         if camera is not None:
             inputs['camera'] = camera
@@ -1181,6 +1182,48 @@ def render_demo_page(scene, view_dir, log_path, topic, labels, decision=None,
         counts=dict(actions=len(timeline['player_actions']), speeches=len(timeline['speeches']),
                     beats=len(timeline['beats']), videos=len(video_entries)),
     )
+
+
+def resolve_demo_source(args, root=ROOT, common=None):
+    """Select the checkout to record from: explicit --worktree, checkout when HEAD matches installed runtime,
+    or a detached worktree at .worktrees/demo-<sha9> created/reused at the runtime commit."""
+    if args.worktree is not None:
+        return args.worktree.resolve(strict=True), 'explicit --worktree'
+    root = Path(root).resolve()
+    if args.reuse or args.list_cameras:
+        return root, 'checkout'
+    common = Path(common).resolve() if common is not None else server.COMMON
+    cfg_path = common / '.local/experimental-map/museum-runtime.json'
+    if not cfg_path.is_file():
+        raise FileNotFoundError(f'Installed CI runtime required: {cfg_path}')
+    runtime_commit = json.loads(cfg_path.read_text(encoding='utf-8-sig'))['commit'].strip()
+    current_head = subprocess.check_output(
+        ['git', '-C', str(root), 'rev-parse', 'HEAD'], text=True, encoding='utf-8',
+    ).strip()
+    if current_head == runtime_commit:
+        return root, f'checkout (HEAD matches runtime {runtime_commit[:9]})'
+    wt = common / '.worktrees' / f'demo-{runtime_commit[:9]}'
+    if wt.exists():
+        probe = subprocess.run(
+            ['git', '-C', str(wt), 'rev-parse', 'HEAD'],
+            capture_output=True, text=True, encoding='utf-8',
+        )
+        if probe.returncode != 0 or probe.stdout.strip() != runtime_commit:
+            got = probe.stdout.strip()[:9] if probe.returncode == 0 else 'not a git worktree'
+            raise RuntimeError(
+                f'Existing demo worktree {wt} is at {got}, expected runtime commit {runtime_commit[:9]}; '
+                f'remove it (git worktree remove --force {wt}) and retry'
+            )
+        return wt, f'reused detached worktree at runtime {runtime_commit[:9]} (leave cleanup to lead)'
+    wt.parent.mkdir(parents=True, exist_ok=True)
+    done = subprocess.run(
+        ['git', '-C', str(common), 'worktree', 'add', '--detach', str(wt), runtime_commit],
+        capture_output=True, text=True, encoding='utf-8',
+    )
+    if done.returncode != 0:
+        detail = (done.stderr or done.stdout).strip()
+        raise RuntimeError(f'Failed to create detached worktree {wt} at runtime {runtime_commit[:9]}: {detail}')
+    return wt, f'created detached worktree at runtime {runtime_commit[:9]} (leave cleanup to lead)'
 
 
 def run_capture(source, scene_id, first, last, step, args, follow_schedule=(), follow_extra=None, follow_offset=None):
@@ -1273,9 +1316,13 @@ def main(argv=None):
     if args.topic:
         preview.valid_topic(args.topic)
 
-    source = ROOT if args.worktree is None else args.worktree.resolve(strict=True)
-    if str(source / 'scripts') not in sys.path:
-        sys.path.insert(0, str(source / 'scripts'))
+    source, source_note = resolve_demo_source(args)
+    if not args.list_cameras:
+        print(f'Demo source tree: {source} [{source_note}]', flush=True)
+    scripts_path = str(source / 'scripts')
+    if scripts_path in sys.path:
+        sys.path.remove(scripts_path)
+    sys.path.insert(0, scripts_path)
     builder = importlib.import_module('build_museum_full')
     scenes = {s.id: s for s in builder.museum_scenarios.S}
     unknown = [sid for sid in args.scenes if sid not in scenes]
@@ -1321,6 +1368,7 @@ def main(argv=None):
             scene, candidates[0], log_path, topic, labels,
             decision=args.decision, max_seconds=args.max_seconds,
             fps=args.fps, add_inbox=not args.no_inbox, step=args.step, camera=camera,
+            source_root=source,
         )
         results.append(result)
         print(json.dumps(result, ensure_ascii=False, indent=2), flush=True)
