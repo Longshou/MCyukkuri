@@ -35,8 +35,9 @@ class FaceFitTests(unittest.TestCase):
         self.assertAlmostEqual(sizes[0], 0.5)
 
     def test_eye_jump_flagged(self):
-        self.assertIn('eye-jump', kinds(4.0, False, [[0, 2, 'smug'], [2, 4, 'puff_open']]))
-        self.assertIn('eye-jump', kinds(4.0, False, [[0, 2, 'angry'], [2, 4, 'puff']]))
+        # Two open faces whose eye anchors sit 0.54 and 0.57 apart (the unified face parts moved the old pupils).
+        self.assertIn('eye-jump', kinds(4.0, False, [[0, 2, 'sukkiri_dazed'], [2, 4, 'hollow_smile']]))
+        self.assertIn('eye-jump', kinds(4.0, False, [[0, 2, 'waking'], [2, 4, 'hollow_smile']]))
 
     def test_closed_eye_bridge_passes(self):
         self.assertEqual(kinds(6.0, False, [[0, 2, 'smug'], [2, 3, 'closed_smile'], [3, 6, 'puff_open']]), [])
@@ -45,7 +46,8 @@ class FaceFitTests(unittest.TestCase):
         self.assertEqual(kinds(4.0, False, [[0, 2, 'smug'], [2, 4, 'endure']]), [])
 
     def test_eye_size_flagged(self):
-        self.assertIn('eye-size', kinds(4.0, False, [[0, 2, 'surprise'], [2, 4, 'cry']]))
+        # Open eyes of 1.86 and 3.03 units high; the anchors stay within the jump threshold, so the size is the finding.
+        self.assertIn('eye-size', kinds(4.0, False, [[0, 2, 'dying'], [2, 4, 'hollow_smile']]))
 
     def test_mouth_change_is_a_change(self):
         # smug and angry share eyes and brows and differ in the mouth: a viewer still reads a new expression

@@ -16,6 +16,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pkg
 
 IGNORE = '/.local/\n/.worktrees/\n'
+TMP = Path(__file__).resolve().parents[1]/'.local/tmp'
+
+
+def scratch():
+    """The worktree's scratch directory; `.local/` is not in git, so a fresh clone does not have it."""
+    TMP.mkdir(parents=True, exist_ok=True)
+    return TMP
 
 
 def run(cwd, *args):
@@ -35,7 +42,7 @@ def commit(path, message, name, text):
 
 class RepoTest(unittest.TestCase):
     def setUp(self):
-        directory = tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parents[1]/'.local/tmp')
+        directory = tempfile.TemporaryDirectory(dir=scratch())
         self.addCleanup(directory.cleanup)
         self.root = Path(directory.name)
         self.remote = self.root/'remote.git'
@@ -188,7 +195,7 @@ class SyncTests(RepoTest):
 class JavacLockTests(unittest.TestCase):
     def test_lock_of_a_killed_owner_is_taken_over_but_a_live_owner_keeps_it(self):
         import javac_serial
-        with tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parents[1]/'.local/tmp') as directory:
+        with tempfile.TemporaryDirectory(dir=scratch()) as directory:
             lock = os.path.join(directory, 'javac-wt-x.lock')
             with patch.object(sys, 'argv', ['javac_serial.py', 'x']):
                 self.assertTrue(javac_serial.take(lock))

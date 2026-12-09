@@ -38,7 +38,7 @@ LANG = 'src/main/resources/assets/mcyukkuri/lang/zh_cn.json'
 ACTIONS = JAVA + 'entity/YukkuriAction.java'
 ARBITER = JAVA + 'entity/presentation/PresentationArbiter.java'
 STATE_JAVA = JAVA + 'entity/presentation/StateOverrides.java'
-COURSES = JAVA + 'mind/CourseFaces.java'
+TRANSITIONS = 'standards/yukkuri-library/presentation/transitions.json'
 MIND = JAVA + 'mind/MindLife.java'
 ECOLOGY = JAVA + 'social/EcologyPresentation.java'
 CLIP_SOURCES = (LIB + 'motions/variants/lore/recipe.json', LIB + 'interactions/toilet-contact/recipe.json',
@@ -198,8 +198,9 @@ class Repo:
         return self.key_line(STATES, state, 'states')
 
     def course_loc(self, kind, stage):
+        """The `course_rows` entry of transitions.json that holds this stage's faces (CourseFaces reads it as data)."""
         stage = 'PEAK' if stage == 'onset' else stage.upper()
-        return self.text_line(COURSES, f'Kind.{kind.upper()}, Stage.{stage}')
+        return self.text_line(TRANSITIONS, f'["{kind.upper()}", "{stage}"')
 
     def key_loc(self, key):
         return self.key_line(LANG, key)

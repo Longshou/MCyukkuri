@@ -18,14 +18,13 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import export  # noqa: E402  (generated-output map and re-run, next to the exporter table)
+import gates  # noqa: E402  (the landing gate table)
 import headless_server as server  # noqa: E402  (git common root, user-client detection)
 import smoke_prune  # noqa: E402
 import update_museum_runtime as installer  # noqa: E402  (Build run matching shared with the installer)
 
 MAIN = server.COMMON
 PUSH_ATTEMPTS = 5
-DOC_REFS = 'scripts/check_doc_refs.py'
-DOC_TRIGGERS = ('scripts/museum_scene_numbers.json', 'scripts/playtest_watch.json')
 # `start --code` leaves the multi-GB art sources out of the checkout; `git sparse-checkout disable` brings them back.
 # The presentation data, face registry and motion tiers stay in: the classification gate (check_presentation.py) runs on every
 # Java change and reads them; together they are a few MB.
@@ -35,23 +34,6 @@ SPARSE = ('/*', '!/standards/yukkuri-library/*', '/standards/yukkuri-library/pre
 # (scripts/check_doc_refs.py itself, the scene registries, and the Java sources whose identifiers the docs name).
 DOCS_SPARSE = ('*.md', 'docs/', 'wiki/', 'scripts/*.py', 'scripts/museum_scene_numbers.json', 'scripts/playtest_watch.json',
                'src/main/java/', 'src/test/java/')
-# Sources of face timelines and of the face geometry the checker reads; a change runs scripts/check_face_fit.py before landing.
-FACE_FIT_SOURCES = ('standards/yukkuri-library/motions/', 'standards/yukkuri-library/presentation/', 'standards/yukkuri-library/expressions/',
-                    'standards/yukkuri-library/interactions/toilet-contact/', 'standards/yukkuri-library/components/common/face.json',
-                    'scripts/check_face_fit.py', 'scripts/face_fit_allow.json')
-# Presentation atoms (face family/rung, clip requires/base, hold bands, coverage by tier) and the classification gate (every face,
-# clip and entry classified, no misfit or exclusive use above the baseline, Java ladders equal to transitions.json, no new Java
-# literal of a forms-scoped face, every ladder of transitions.json naming registry faces); a change runs scripts/check_presentation.py before landing. Any Java change is in: new code may
-# not name an exclusive face.
-PRESENTATION_SOURCES = ('standards/yukkuri-library/presentation/', 'standards/yukkuri-library/expressions/registry.json',
-                        'standards/yukkuri-library/motions/variants/lore/recipe.json', 'standards/yukkuri-library/motions/tiers.json',
-                        'src/main/java/', 'scripts/check_presentation.py', 'scripts/presentation_fit.py',
-                        'scripts/presentation_literal.py', 'scripts/presentation_unified_allow.json')
-# Runtime face cards, expression textures and the renderer's layer table; a change runs scripts/check_face_layers.py before landing.
-FACE_LAYER_SOURCES = ('src/main/resources/assets/mcyukkuri/yukkuri/', 'src/main/resources/assets/mcyukkuri/textures/entity/',
-                      'src/main/resources/assets/mcyukkuri/yukkuri_presentation/face_library.json',
-                      'src/main/java/io/github/longshou/mcyukkuri/pose/Skin.java',
-                      'scripts/check_face_layers.py')
 
 
 class Fail(SystemExit):
@@ -109,23 +91,6 @@ def owner_files(files):
     return [part.strip().strip('`') for part in files.split(',') if part.strip().strip('`')]
 
 
-def glob_regex(pattern):
-    """A path glob as a regex: `**` crosses directories, `*` and `?` stay inside one."""
-    out, i = '', 0
-    while i < len(pattern):
-        if pattern.startswith('**/', i):
-            out, i = out + '(?:.*/)?', i + 3
-        elif pattern.startswith('**', i):
-            out, i = out + '.*', i + 2
-        elif pattern[i] == '*':
-            out, i = out + '[^/]*', i + 1
-        elif pattern[i] == '?':
-            out, i = out + '[^/]', i + 1
-        else:
-            out, i = out + re.escape(pattern[i]), i + 1
-    return out
-
-
 def path_overlap(a, b):
     """True when two owner paths can touch one file: equal, one a directory prefix of the other, or a glob matching the other
     (a glob without a slash matches the file name at any depth, like .gitignore)."""
@@ -134,9 +99,9 @@ def path_overlap(a, b):
         return True
     for pattern, path in ((a, b), (b, a)):
         if any(ch in pattern for ch in '*?['):
-            if re.fullmatch(glob_regex(pattern), path):
+            if re.fullmatch(gates.glob_regex(pattern), path):
                 return True
-            if '/' not in pattern and re.fullmatch(glob_regex(pattern), path.rsplit('/', 1)[-1]):
+            if '/' not in pattern and re.fullmatch(gates.glob_regex(pattern), path.rsplit('/', 1)[-1]):
                 return True
         elif path.startswith(pattern + '/'):
             return True
@@ -264,82 +229,12 @@ def run_land_smoke(tree, scenes, local_smoke=False):
         raise SystemExit(code)
 
 
-def run_javac(serial, tree):
-    """Run the full compile-and-test check through the machine queue, streaming its output, and return (code, text)."""
-    proc = subprocess.Popen([sys.executable, str(serial), str(tree), '--full'], cwd=tree,
-                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                            text=True, encoding='utf-8', errors='replace')
-    lines = []
-    for line in proc.stdout:
-        sys.stdout.write(line)
-        sys.stdout.flush()
-        lines.append(line)
-    return proc.wait(), ''.join(lines)
-
-
 def check_tree(tree, scenes, local_smoke=False):
-    """Compile check when Java changed, then the requested smoke scenes (never the whole battery)."""
-    changed = git(tree, 'diff', '--name-only', 'origin/main...HEAD').splitlines()
-    if any(path.endswith('.java') for path in changed):
-        print('java changed: javac_check.sh --full', flush=True)
-        # The queue is machine-wide; land always compiles everything, never the worktree's incremental cache.
-        serial = HERE / 'javac_serial.py'
-        code, output = run_javac(serial, tree)
-        if code and ('ClassNotFound' in output or 'NoClassDefFound' in output):
-            # A missing class out of nowhere is a stale class cache, not the package: retry once and print the first failure.
-            print('javac: first run failed with a missing class (stale class cache?); retrying once. First failure:',
-                  flush=True)
-            print('\n'.join(line for line in output.splitlines()
-                            if 'ClassNotFound' in line or 'NoClassDefFound' in line)[:2000], flush=True)
-            code, output = run_javac(serial, tree)
-        if code:
-            raise Fail('javac_check.sh failed')
-    if any(path.startswith('scripts/museum_') for path in changed):
-        # The launcher builds the playground from museum_scenarios.py; an import-time assertion there stops world generation.
-        print('museum scenes changed: import check and pack check', flush=True)
-        for check in (['-c', 'import museum_scenarios'], [str(tree / 'scripts/check_museum_pack.py')]):
-            if subprocess.run([sys.executable, *check], cwd=tree / 'scripts').returncode:
-                raise Fail('museum scene check failed: ' + ' '.join(check))
-    if any(path.endswith('.java') or path.startswith('art/dialogue/') or path.endswith('dialogue/catalog.json') for path in changed):
-        # A removed cue leaves its lines and voices behind; a new pool without a cue is never heard.
-        print('java or dialogue changed: check_dialogue_live.py', flush=True)
-        if subprocess.run([sys.executable, str(tree / 'scripts/check_dialogue_live.py'), '--check'], cwd=tree).returncode:
-            raise Fail('check_dialogue_live.py found dialogue events no code can cue')
-    docs = [path for path in changed if path.endswith('.md') or path in DOC_TRIGGERS]
-    if docs:
-        # Only the package's own documents: dead links elsewhere are someone else's package (--all checks the whole repo).
-        print(f'docs changed: check_doc_refs.py on {len(docs)} file(s)', flush=True)
-        if subprocess.run([sys.executable, str(tree / DOC_REFS), '--check', *docs], cwd=tree).returncode:
-            raise Fail('check_doc_refs.py found dead references')
-    if any(path.startswith(('src/main/resources/assets/mcyukkuri/yukkuri_props/', 'src/main/resources/assets/mcyukkuri/textures/props/',
-                            'art/props/', 'standards/yukkuri-library/drafts/', 'standards/yukkuri-library/ecology/'))
-           or path in ('scripts/check_prop_meshes.py', 'scripts/prop_mesh_allow.json') for path in changed):
-        full_lint = any(path in ('scripts/check_prop_meshes.py', 'scripts/prop_mesh_allow.json') for path in changed)
-        lint_args = ['--check', '--all'] if full_lint else ['--check', '--changed', 'origin/main']
-        print(f'art/models changed: check_prop_meshes.py {" ".join(lint_args)}', flush=True)
-        if subprocess.run([sys.executable, str(tree / 'scripts/check_prop_meshes.py'), *lint_args], cwd=tree).returncode:
-            raise Fail('check_prop_meshes.py found prop mesh defects')
-    if any(path.startswith(FACE_FIT_SOURCES) for path in changed):
-        # Face timelines in clips and presentation rows: hold, switch rate and eye anchor (FACE-MOTION.md); the baseline holds old offenders.
-        print('face or motion sources changed: check_face_fit.py --check', flush=True)
-        if subprocess.run([sys.executable, str(tree / 'scripts/check_face_fit.py'), '--check'], cwd=tree).returncode:
-            raise Fail('check_face_fit.py found face timelines above the baseline')
-    if any(path.startswith(PRESENTATION_SOURCES) for path in changed):
-        print('presentation data changed: check_presentation.py --check', flush=True)
-        if subprocess.run([sys.executable, str(tree / 'scripts/check_presentation.py'), '--check'], cwd=tree).returncode:
-            raise Fail('check_presentation.py found presentation atoms above the baseline')
-    if any(path.startswith('src/main/java/') or path in ('scripts/presentation_literal.py', 'scripts/presentation_unified_allow.json')
-           for path in changed):
-        # Java writes no new face, tick count or tier into a reaction call or face provider (scripts/presentation_literal.py).
-        print('java changed: check_architecture.py --only presentation-literal', flush=True)
-        if subprocess.run([sys.executable, str(tree / 'scripts/check_architecture.py'), '--only', 'presentation-literal', '--check'],
-                          cwd=tree).returncode:
-            raise Fail('check_architecture.py found presentation literals above the baseline')
-    if any(path.startswith(FACE_LAYER_SOURCES) for path in changed):
-        # Expression textures, face geometry and the layer table: two face slots never draw ink on one depth.
-        print('face textures or geometry changed: check_face_layers.py --check', flush=True)
-        if subprocess.run([sys.executable, str(tree / 'scripts/check_face_layers.py'), '--check'], cwd=tree).returncode:
-            raise Fail('check_face_layers.py found face slots drawing ink on one depth')
+    """The landing gates of scripts/gates.py for this tree's changes, then the requested smoke scenes (never the whole
+    battery). The gates run from the table in this checkout against `tree`; a failure stops the landing."""
+    changed = gates.changed_paths(tree, 'origin/main')
+    if gates.run_gates(changed, 'land', tree=tree, rev='origin/main'):
+        raise Fail('gates.py failed')
     if scenes:
         run_land_smoke(tree, scenes, local_smoke=local_smoke)
 

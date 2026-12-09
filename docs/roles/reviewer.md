@@ -5,7 +5,7 @@
 ## 审查
 
 - 审查者与作者不是同一个模型。先 `git fetch -q origin && git rebase origin/main`（冲突简单就解决，否则报告），再按 AGENTS.md、[coder.md](coder.md#1-代码架构与红线) 红线、任务说明与用户原话审净差异 `git diff origin/main...HEAD`，对照作者报告。
-- 自己复跑任务说明点名的检查，关键场景至少两次，引用确切结果行；PASS 行不是结论，读日志确认被测个体全程的命运。可见动作看截图联系表；动作类包合入前录像交美术裁定代理。
+- 自己复跑 `<py> scripts/gates.py --changed origin/main`（任务说明另点名的检查也跑），关键场景至少两次，引用确切结果行；PASS 行不是结论，读日志确认被测个体全程的命运。可见动作看截图联系表；动作类包合入前录像交美术裁定代理。
 - 差异碰到的每个导出家族都跑 `scripts/export.py --family <家族> --check`：部分手写源文件（如 `client/HumanRenderer.java`）登记在导出账本里，改了却没重新导出会让主线检查失败。
 - 逐项核对差异引用的模型、动作片段、贴图与音频：须是任务说明指定的或当前在用的素材，引用被替代的旧素材或拿相近素材顶替都算缺陷。
 - 差异碰 `expressions/presets/`、`expressions/parts/` 或某张脸的 `tags`／`intensity` 时，把 `catalog.json` 的每处改动对照部件的 `desc` 与作者附上的影响口径／改前改后页审；加宽 `fits`／`intensity` 或删去 `forbid` 须在报告写明理由。

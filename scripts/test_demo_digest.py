@@ -73,11 +73,11 @@ def sourced_log():
         st(261, A, 'neutral', 'idle'),
         st(262, A, 'happy', 'idle'),
         st(300, A, 'cry', 'idle'),
-        # 340: neutral -> puff moves the eyes 1.3 (eye-jump); then down_angry held 12 s across two own lines (stiff-face).
+        # 340: neutral -> sukkiri_dazed resizes the eyes 1.06 (eye-jump); then down_angry held 12 s across two own lines (stiff-face).
         st(340, A, 'neutral', 'idle'),
         # 360: a reaction shown by its dialogue event (not a row): its own line's stack names the code that showed it.
-        trace(START + 360, A, 'fs', **{'from': 'reaction', 'id': 'rule_sulk', 'face': 'puff'}),
-        st(360, A, 'puff', 'puff'),
+        trace(START + 360, A, 'fs', **{'from': 'reaction', 'id': 'rule_sulk', 'face': 'sukkiri_dazed'}),
+        st(360, A, 'sukkiri_dazed', 'puff'),
         speech(A, START + 360, 'rule_sulk', START + 390),
         trace(START + 360, A, 'ev', cat='speech', msg='line event=rule_sulk line=reimu.adult.rule_sulk key=dialogue.mcyukkuri.'
               'original.reimu.adult.w1_rule_sulk until=1390 voiceTier=adult shown=台词rule_sulk', pos=[0, 64, 0],
@@ -169,7 +169,7 @@ class DigestTests(unittest.TestCase):
     def test_course_moment_points_at_course_row_and_trigger(self):
         m = next(m for m in self.digest['moments'] if m['kind'] == 'face' and m['tick'] == 700)
         self.assertEqual((m['from'], m['id'], m['course']), ('course', 'grief.peak', 'grief.peak'))
-        self.assertIn('mind/CourseFaces.java:', m['loc']['course'])
+        self.assertIn('presentation/transitions.json:', m['loc']['course'])
         self.assertEqual(m['loc']['call'], ['src/main/java/io/github/longshou/mcyukkuri/social/DollSnatch.java:88'])
 
     def test_each_flag_catches_its_broken_input(self):
@@ -178,7 +178,7 @@ class DigestTests(unittest.TestCase):
         short = self.flags('short-face')
         self.assertEqual([(f['face'], f['ticks']) for f in short], [('neutral', [261])])
         self.assertIn(('happy>cry', [300]), [(f['pair'], f['ticks']) for f in self.flags('family-jump')])
-        self.assertIn(('neutral>puff', [360]), [(f['pair'], f['ticks']) for f in self.flags('eye-jump')])
+        self.assertIn(('neutral>sukkiri_dazed', [360]), [(f['pair'], f['ticks']) for f in self.flags('eye-jump')])
         stiff = self.flags('stiff-face')
         self.assertEqual([(f['face'], f['changes']) for f in stiff], [('down_angry', 4)])
         mismatch = self.flags('course-mismatch')

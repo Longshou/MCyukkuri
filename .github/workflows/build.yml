@@ -42,8 +42,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          # The mod build only reads src/ and the Gradle wrapper; skip the large art trees. The presentation gate also reads the
-          # small face, motion-catalogue and presentation sources (a few MB).
+          # The mod build only reads src/ and the Gradle wrapper; skip the large art trees. The gates also read the small face,
+          # motion-catalogue, presentation and face-part palette sources (a few MB).
           sparse-checkout: |
             src
             gradle
@@ -52,9 +52,26 @@ jobs:
             standards/yukkuri-library/presentation
             standards/yukkuri-library/motions
             standards/yukkuri-library/components/common
-      - name: Presentation classification gate
-        # Every face, clip and entry classified, no misfit or exclusive use above the baseline (presentation/README.md).
-        run: python3 scripts/check_presentation.py --check
+            standards/yukkuri-library/tools
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Python check dependencies
+        run: python3 -m pip install --quiet --disable-pip-version-check pillow numpy
+      - name: Python gates
+        # scripts/gates.py --list is the table: the ci gates selected by the paths this push or PR changed, every ci gate when
+        # the base commit is unknown.
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ -n "$BASE" ] && [ "$BASE" != "0000000000000000000000000000000000000000" ]; then
+            git fetch --quiet --no-tags --filter=blob:none --depth=1 origin "$BASE" || true
+          fi
+          if [ -n "$BASE" ] && git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            python3 scripts/gates.py --where ci --changed "$BASE"
+          else
+            python3 scripts/gates.py --where ci
+          fi
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
