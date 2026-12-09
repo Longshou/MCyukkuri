@@ -12,6 +12,7 @@
 | 基建：工具已知坑修复与一条命令总览 | `.worktrees/wp-tool-guards` | scripts/serve_review.py, scripts/demo_record.py, .local/tools/cc_task.py, .local/tools/lead_status.py |
 | 基建：标准改前改后对比页与待你查看页防过期 | `.worktrees/wp-compare-page` | scripts/preview.py, scripts/test_preview.py, preview/review, docs/roles/art.md |
 | 基建：导出过期检查改为指纹比对 | `.worktrees/wp-export-stamps` | scripts/export.py, scripts/export_registry.py, scripts/test_export.py, scripts/pose_client.py, exporter modules |
+| 基建：冒烟自动区分已知与新失败 | `.worktrees/wp-smoke-known` | scripts/smoke_known.json, scripts/smoke_museum.py, scripts/smoke_checks.py, scripts/smoke_fate.py, scripts/colab_smoke.py, scripts/smoke_baseline.py, docs/TODO.md 冒烟既有问题, docs/roles/coder.md |
 
 ## 计划与优先级（12-05）
 
