@@ -215,7 +215,7 @@ class ExportTests(unittest.TestCase):
         from motion_gate import check_body
         data = dict(bones=[dict(name='root')])
         idle = dict(tracks=[])
-        clip = dict(duration=1, tracks=[dict(bone=0, channel='rotation',
+        clip = dict(duration=1, loop=False, tracks=[dict(bone=0, channel='rotation',
                     keys=[[0, 0, 0, 0], [.37, 30, 0, 0], [1, 0, 0, 0]])])
         self.assertTrue(check_body(pipeline.ROOT, 'reimu', 'broken', data, clip, idle))
         clip['tracks'][0]['keys'][1] = [.37, 6, 180, -6]
@@ -242,7 +242,7 @@ class ExportTests(unittest.TestCase):
         from motion_gate import check_body
         data = dict(bones=[dict(name='root'), dict(name='body_motion')])
         idle = dict(tracks=[])
-        clip = dict(duration=1, tracks=[dict(bone=1, channel='rotation', keys=[[0, -18, 0, 0]])])
+        clip = dict(duration=1, loop=False, tracks=[dict(bone=1, channel='rotation', keys=[[0, -18, 0, 0]])])
         self.assertTrue(check_body(pipeline.ROOT, 'remilia', 'dive', data, clip, idle))
         # Each bone is under the budget alone; the visible body lean is their composition.
         clip['tracks'] = [dict(bone=0, channel='rotation', keys=[[0, 10, 0, 0]]),
@@ -287,7 +287,7 @@ class ExportTests(unittest.TestCase):
         from motion_gate import check_body
         data = dict(bones=[dict(name=n) for n in
                           ('root', 'hand_right', 'hand_right_braid_1', 'hand_right_tip')], id='marisa')
-        clip = dict(duration=1, tracks=[dict(bone=3, channel='rotation',
+        clip = dict(duration=1, loop=False, tracks=[dict(bone=3, channel='rotation',
                     keys=[[0, 0, 0, 0], [.04, 89, 0, 0], [1, 0, 0, 0]])])
         idle = dict(tracks=[])
         self.assertTrue(check_body(pipeline.ROOT, 'marisa', 'braid_broken', data, clip, idle))
