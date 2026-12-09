@@ -8,10 +8,10 @@
     "standards/yukkuri-library/interactions/aquatic-marisa-hat/scene.py": "36aed3e7fac9781deee2de3e7cdeea65a873d88ea114fcd8929c2ca717888061",
     "standards/yukkuri-library/interactions/aquatic-marisa-hat/layout.py": "6278f2b87e5706c656836434f93cbb334e08a8b63c1f152a239a2f06ab7668f7",
     "standards/yukkuri-library/interactions/aquatic-marisa-hat/export.py": "e994c2cfca8f53c147e8f3d8169e8666d82dd3faf1b01eda2979a20cab4616be",
-    "src/main/resources/assets/mcyukkuri/yukkuri/marisa.json": "d8732103efe1a2b814d63eb4e7fc9fe1f1cd88754543fef221a214c8d03fbceb",
-    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "1cb023a2ffa733b060b84ec75e683a59a2400b129f79b43d04b87b364ca56c9a",
-    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json": "adf2e9d69dfca67cca96703dfe579cf4334530d9b012607d85f1752fdb37e238",
-    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/braid_rescue.json": "ef4d3e92d9fc1bb447c6791a6db7a8cdedf0ffb7f131018bf098d89079b3e341"
+    "src/main/resources/assets/mcyukkuri/yukkuri/marisa.json": "032f02fc58be96be615e36830f82251de0a85f1673600b95b9f0b620c3f22680",
+    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "cc1dcdabdae1fbdd4180588979a0adb6162c3023923dc958ef4b238dabbf844b",
+    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json": "1e4a8922a7e0cb393b0b793780a19f5f83cc841495906b8cad43e99e2f7c76d9",
+    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/braid_rescue.json": "26df5675942cdfd05e27d8ce771cb31e3d887a3ba6d7b4cbe3fb8843bf088ec4"
   },
   "outputs": {
     "src/main/resources/assets/mcyukkuri/yukkuri_props/aquatic_basin_hat.json": "91116fb25877026359d86d18331f8ca306cb56e25679db46c0ceba8023419b71",

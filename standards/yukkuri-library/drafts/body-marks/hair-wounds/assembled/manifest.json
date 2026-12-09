@@ -89,16 +89,16 @@
     "standards/yukkuri-library/drafts/body-marks/export_wounds.py": "80b968e04977ebbb156e927e64b4ef0acba564f69c3aca401faeb049acc7b246",
     "standards/yukkuri-library/drafts/body-marks/surface.cjs": "aa385b98e05f19c77e5c5d885e3d8b96ad1fdd486190ea11bc767622aed8736b",
     "standards/yukkuri-library/runtime/render.js": "5c9dc4d8e7dd219c8774eaa7de6ffafbb17629706db406c243bb1838d8bc5286",
-    "src/main/java/io/github/longshou/mcyukkuri/body/InjuryModel.java": "ba33c6bdc37a1ba41f5e663610c70a1dfa184b7eb1a5f3a595cf7cd8aa388a33",
+    "src/main/java/io/github/longshou/mcyukkuri/body/InjuryModel.java": "07062d84b5fd2fae450daacfbe434e807072d1d9a9f94866b8f8f7f105a4ebd7",
     "src/main/java/io/github/longshou/mcyukkuri/body/BodySigns.java": "17523487a05309bbe6efc1af61a5229afd3ac37751e7074a2efacf25e725ab87",
     "src/main/java/io/github/longshou/mcyukkuri/interaction/OperationLife.java": "2cac4317b9df61237501670eb8cb86a6f81877aef0c40fef75e66b94a208ac2f",
-    "src/main/java/io/github/longshou/mcyukkuri/body/BodyLife.java": "b575e1ba4c41ae81f158776990e3a5de8a086c461c6e19de8a37d3c799dbaed0",
+    "src/main/java/io/github/longshou/mcyukkuri/body/BodyLife.java": "6636f24f923af1a19ceddfd626e9a9aa8375b83caf23c77ffff2c6bf3b91614d",
     "src/main/java/io/github/longshou/mcyukkuri/body/BodyCavity.java": "dd3d683e29fe8a539d0e8bc7124942734e4374b17b2b61028d5b1e63dbde7364",
     "standards/yukkuri-library/body-standard/features/deibu-mature/author.py": "786a413ba32563c712c7b9a6bed1b7545b7ba20c79222d2afa97fae4ff38954f",
     "preview/review/pose.js": "c7b7ec248daebe023abef3f9e0fcced398ee8562bd1a2c929d6f5b8a4bd015ef",
-    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json": "adf2e9d69dfca67cca96703dfe579cf4334530d9b012607d85f1752fdb37e238",
-    "src/main/resources/assets/mcyukkuri/yukkuri/reimu.json": "2ed9a6b1c080b68e85a1c43584995ff7581d755af4ed4d641b3e8483739664d8",
-    "src/main/resources/assets/mcyukkuri/yukkuri/marisa.json": "d8732103efe1a2b814d63eb4e7fc9fe1f1cd88754543fef221a214c8d03fbceb"
+    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json": "1e4a8922a7e0cb393b0b793780a19f5f83cc841495906b8cad43e99e2f7c76d9",
+    "src/main/resources/assets/mcyukkuri/yukkuri/reimu.json": "9591010780d955406eb311dd470fbc9a09165fc2ef4963689647a1bc4b059ccf",
+    "src/main/resources/assets/mcyukkuri/yukkuri/marisa.json": "032f02fc58be96be615e36830f82251de0a85f1673600b95b9f0b620c3f22680"
   },
   "texture_input_sha256": {
     "src/main/resources/assets/mcyukkuri/textures/entity/reimu/afraid.png": "b380a3f26b82286a376af859af670ae26d73641dae32189142afa8e9076695a4",

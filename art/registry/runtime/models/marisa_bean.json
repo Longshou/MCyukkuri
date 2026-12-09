@@ -160,7 +160,7 @@
     }
   },
   "motion_source": "src/main/resources/assets/mcyukkuri/yukkuri/marisa.json",
-  "motion_source_sha256": "d8732103efe1a2b814d63eb4e7fc9fe1f1cd88754543fef221a214c8d03fbceb",
+  "motion_source_sha256": "032f02fc58be96be615e36830f82251de0a85f1673600b95b9f0b620c3f22680",
   "shape_status": "pending_user_confirmation",
   "approval_note": "",
   "runtime_acceptance": "not_executed",

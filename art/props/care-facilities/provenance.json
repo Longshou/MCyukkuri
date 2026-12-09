@@ -4,12 +4,12 @@
     "art/props/care-facilities/recipe.json": "824254984a93a09c8c22110a052cae6b55a09d5fd7cafdea7773a89e70a8661a",
     "art/props/food-bowl/food_bowl.geo.json": "65ee92fa0020d8e6c8039ef6884612e58e030b2c3a6bd62fb2abe30b799e00c3",
     "art/props/food-bowl/feeding.png": "ecae350c80f0eca14c4a3b18b56f0c5971fbcdfa261a6a19a306ab057d17fc9c",
-    "art/source/rounded-runtime/manifest.json": "456f6d36e27f5ffb18327ee0b3022fe597b154885869c1081fff240e714d493a",
-    "art/source/rounded-runtime/reimu/runtime.model.json": "2ed9a6b1c080b68e85a1c43584995ff7581d755af4ed4d641b3e8483739664d8",
-    "art/source/rounded-runtime/marisa/runtime.model.json": "d8732103efe1a2b814d63eb4e7fc9fe1f1cd88754543fef221a214c8d03fbceb",
-    "art/source/rounded-runtime/chen/runtime.model.json": "989e3802ae69cce4684eb1b7522365b6f2af12295119829580414d9d2deec12c",
-    "art/source/rounded-runtime/alice/runtime.model.json": "44ace2e0676afd2bbe2dc714fe9de39539bdad689e932d0da8dfefe541db86bf",
-    "art/source/rounded-runtime/patchouli/runtime.model.json": "56afdc0c7d2767d2d60fac305f4613e32e7700a5b5b1e0087d97822b0ef649b5",
+    "art/source/rounded-runtime/manifest.json": "9919577563d64263f5c87de0c4fa7f91338e29f290c96487f7f12dd67cb18823",
+    "art/source/rounded-runtime/reimu/runtime.model.json": "9591010780d955406eb311dd470fbc9a09165fc2ef4963689647a1bc4b059ccf",
+    "art/source/rounded-runtime/marisa/runtime.model.json": "032f02fc58be96be615e36830f82251de0a85f1673600b95b9f0b620c3f22680",
+    "art/source/rounded-runtime/chen/runtime.model.json": "34d40e7bc35cc382cde288edd5caade50684852676cbb6e32970812b016251e5",
+    "art/source/rounded-runtime/alice/runtime.model.json": "860b6ef64c662dbf622dc5ad6a2de241f1d4525a158a18b7abb0dfd78d432642",
+    "art/source/rounded-runtime/patchouli/runtime.model.json": "a1e995797204e876a51220bb438838e3667ab93ce9a4d39c8dff10518db9d0e4",
     "art/source/rounded-runtime/presentation.json": "bbb2f7243caa91fd103b38f3b275970a6fd8f00a45fd16fc3eb5f9979fa8160b"
   },
   "outputs": {

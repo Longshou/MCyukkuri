@@ -12,7 +12,7 @@
       "selected_model_sha256": "9ab8435b543227a99b5283234edfccaa87b37f1570fc64d445af59895903e366",
       "selected_rig": "standards/yukkuri-library/assembled/reimu/animation-rig.json",
       "selected_rig_sha256": "24abad91f3c7777fb9b0e217a1d52d0fead97eaaca8ea8799658745a6f30c9ab",
-      "selected_runtime_sha256": "b1191402e51b8e625937ea4f294f0e3220b5ba49304c77d98ee410e1bb94e60c",
+      "selected_runtime_sha256": "2328ea39c9792b156e3ec19a242f3be750b402caf2d628677e6179fa81c1e559",
       "snapshot": "art/source/rounded-runtime/reimu/selected/reimu.bbmodel",
       "retargeting": {
         "source_weights_preserved": true,
@@ -23,7 +23,7 @@
       "runtime_acceptance": "pending_current_verification",
       "appearance_note": "Confirmed rounded-body baseline; selected hair-contact revision and Deibu face/bow remain pending visual confirmation",
       "runtime": "src/main/resources/assets/mcyukkuri/yukkuri/reimu.json",
-      "runtime_sha256": "2ed9a6b1c080b68e85a1c43584995ff7581d755af4ed4d641b3e8483739664d8",
+      "runtime_sha256": "9591010780d955406eb311dd470fbc9a09165fc2ef4963689647a1bc4b059ccf",
       "rig": "art/source/rounded-runtime/reimu/animation-rig.json",
       "bone_count": 273,
       "clips": [
@@ -200,7 +200,7 @@
       "selected_model_sha256": "067ce994074ded7e2538479903534691a18fbf873edda336e55bcce0a028ed8a",
       "selected_rig": "standards/yukkuri-library/assembled/marisa/animation-rig.json",
       "selected_rig_sha256": "0797aeb99a8d7d37eb11c8e7e827a639bdec7e04f9d1a4db086f81e822c77650",
-      "selected_runtime_sha256": "217d8485083ec1e290eac021dc05418d21645e3af1244b71e03b884e2a17903d",
+      "selected_runtime_sha256": "acb67b086cd9cf7661f3f8110da5f1b8adcba45832046a74c49f5a0c7c6f3d81",
       "snapshot": "art/source/rounded-runtime/marisa/selected/marisa.bbmodel",
       "retargeting": {
         "source_weights_preserved": true,
@@ -211,7 +211,7 @@
       "runtime_acceptance": "pending_current_verification",
       "appearance_note": "Confirmed rounded-body baseline; selected hair-contact revision and Deibu face/bow remain pending visual confirmation",
       "runtime": "src/main/resources/assets/mcyukkuri/yukkuri/marisa.json",
-      "runtime_sha256": "d8732103efe1a2b814d63eb4e7fc9fe1f1cd88754543fef221a214c8d03fbceb",
+      "runtime_sha256": "032f02fc58be96be615e36830f82251de0a85f1673600b95b9f0b620c3f22680",
       "rig": "art/source/rounded-runtime/marisa/animation-rig.json",
       "bone_count": 268,
       "clips": [
@@ -388,7 +388,7 @@
       "selected_model_sha256": "59d5442ef54300fbf1c059416722af0c75c10d4e1d4afd78e6e3408f30d8f982",
       "selected_rig": "standards/yukkuri-library/assembled/chen/animation-rig.json",
       "selected_rig_sha256": "222d9a947c33ee6eacc74d7ad3a4c5878f07a75a39f85181649e3abe2bac0f5a",
-      "selected_runtime_sha256": "03e5b6d9a8df7a2f581d60816b783fa92119cfd4fdddaa192a2762fcc78b3ac0",
+      "selected_runtime_sha256": "b9649244e1cc90f7b9e66a84920b0a13c94f149db8bc8bde1fe87eccc1cadf68",
       "snapshot": "art/source/rounded-runtime/chen/selected/chen.bbmodel",
       "retargeting": {
         "source_weights_preserved": true,
@@ -399,7 +399,7 @@
       "runtime_acceptance": "pending_current_verification",
       "appearance_note": "Confirmed rounded-body baseline; selected hair-contact revision and Deibu face/bow remain pending visual confirmation",
       "runtime": "src/main/resources/assets/mcyukkuri/yukkuri/chen.json",
-      "runtime_sha256": "989e3802ae69cce4684eb1b7522365b6f2af12295119829580414d9d2deec12c",
+      "runtime_sha256": "34d40e7bc35cc382cde288edd5caade50684852676cbb6e32970812b016251e5",
       "rig": "art/source/rounded-runtime/chen/animation-rig.json",
       "bone_count": 278,
       "clips": [
@@ -587,7 +587,7 @@
       "runtime_acceptance": "pending_current_verification",
       "appearance_note": "Confirmed rounded-body baseline; selected hair-contact revision and Deibu face/bow remain pending visual confirmation",
       "runtime": "src/main/resources/assets/mcyukkuri/yukkuri/alice.json",
-      "runtime_sha256": "44ace2e0676afd2bbe2dc714fe9de39539bdad689e932d0da8dfefe541db86bf",
+      "runtime_sha256": "860b6ef64c662dbf622dc5ad6a2de241f1d4525a158a18b7abb0dfd78d432642",
       "rig": "art/source/rounded-runtime/alice/animation-rig.json",
       "bone_count": 262,
       "clips": [
@@ -764,7 +764,7 @@
       "selected_model_sha256": "e47e4db689e7b569e1f57c3c944051c0abe3ca4120bcbcfe5a3bc610e4752f04",
       "selected_rig": "standards/yukkuri-library/assembled/patchouli/animation-rig.json",
       "selected_rig_sha256": "ef8abbeb26d238baabcbc7f83a2cb2a22a243e285a99b7a9b7f90d38c5fdaf14",
-      "selected_runtime_sha256": "bb6296cb7bae7ab4d9825740e35420cd5a41666e6c7c9c670d568cf64edf70ac",
+      "selected_runtime_sha256": "20080f3366d649f517a756eced460ff151103be9214e05020de6a121f88c5694",
       "snapshot": "art/source/rounded-runtime/patchouli/selected/patchouli.bbmodel",
       "retargeting": {
         "source_weights_preserved": true,
@@ -776,7 +776,7 @@
       "runtime_acceptance": "pending_current_verification",
       "appearance_note": "Confirmed rounded-body baseline; selected hair-contact revision and Deibu face/bow remain pending visual confirmation",
       "runtime": "src/main/resources/assets/mcyukkuri/yukkuri/patchouli.json",
-      "runtime_sha256": "56afdc0c7d2767d2d60fac305f4613e32e7700a5b5b1e0087d97822b0ef649b5",
+      "runtime_sha256": "a1e995797204e876a51220bb438838e3667ab93ce9a4d39c8dff10518db9d0e4",
       "rig": "art/source/rounded-runtime/patchouli/animation-rig.json",
       "bone_count": 277,
       "clips": [
@@ -953,7 +953,7 @@
       "selected_model_sha256": "99f9cd1f4051fc0ded7c43e33cf20b77a954cb3e96a8de53517016bf685a3931",
       "selected_rig": "standards/yukkuri-library/assembled/marisa_tsumuri/animation-rig.json",
       "selected_rig_sha256": "1bea0d8806f207f9843d2f3a36065ecc2076789f0495f27efe60c0ec156465ec",
-      "selected_runtime_sha256": "3c243c69b5bc9ecda4d6a7a7dae4ab70a50378f60d655de942bd6244dd180159",
+      "selected_runtime_sha256": "5c387e0c27a25439b133d4c45f6351b38115c42c31e1e54e5f60add099bf8be3",
       "snapshot": "art/source/rounded-runtime/marisa_tsumuri/selected/marisa_tsumuri.bbmodel",
       "retargeting": {
         "source_weights_preserved": true,
@@ -965,7 +965,7 @@
       "runtime_acceptance": "pending_current_verification",
       "appearance_note": "Confirmed rounded-body baseline; selected hair-contact revision and Deibu face/bow remain pending visual confirmation",
       "runtime": "src/main/resources/assets/mcyukkuri/yukkuri/marisa_tsumuri.json",
-      "runtime_sha256": "e2173a3f1e5f2ba821fce5d52f39e018e2ef03117117bcf6d50546904c5ab21b",
+      "runtime_sha256": "bc5e0edce62e59144eadd3d1422c7042ac4b946a2322bbfde80de95dccd552d5",
       "rig": "art/source/rounded-runtime/marisa_tsumuri/animation-rig.json",
       "bone_count": 269,
       "clips": [
