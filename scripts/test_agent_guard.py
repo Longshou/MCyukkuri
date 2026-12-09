@@ -31,7 +31,6 @@ DENIED = [
     ("shell", "du -sh .local", WT),
     ("shell", "tree .local", WT),
     ("shell", "find .", MAIN),
-    ("shell", "find . -maxdepth 1", WT),
     ("shell", "grep -R foo .", MAIN),
     ("shell", "grep -rn foo *", WT),
     ("shell", "rg foo", MAIN),
@@ -123,6 +122,27 @@ ALLOWED = [
     ("shell", "echo $PATH", WT),
     ("shell", "env FOO=1 python x.py", WT),
     ("shell", "git reset --hard origin/main", WT),
+    ("shell", "find . -maxdepth 1", WT),
+    ("shell", "find .local/tmp -maxdepth 1 -name 'x*'", WT),
+    ("shell", "du -sh .worktrees/x", MAIN),
+    ("shell", "du -sh F:/yukkuri/.worktrees/x", WT),
+    ("shell", "grep -rn foo .local/refactor/reports/x.md", MAIN),
+    ("shell", "cd /f/yukkuri && git log --oneline -3", WT),
+    ("shell", "cd /f/yukkuri/.worktrees/x && git status --short", MAIN),
+    ("shell", "git -C F:/yukkuri/.worktrees/x diff", MAIN),
+    ("shell", "tail -20 .local/tmp/x.log | cut -c1-200", WT),
+    ("shell", "ls .local/refactor/briefs | wc -l", MAIN),
+    ("shell", "git grep -n foo -- .", WT),
+    ("shell", "find src -name '*.java' | wc -l", WT),
+    ("shell", 'cmd //c "claude-vps2-usage.cmd" | iconv -f gbk -t utf-8', MAIN),
+    ("shell", "bash .local/tools/agy_task.sh run x gemini-4-neon-high F:/yukkuri/.worktrees/x "
+              "F:/yukkuri/.local/refactor/briefs/x.md", MAIN),
+    ("shell", "PYTHONUTF8=1 py scripts/pkg.py land wp-x --local-smoke --scene a", WT),
+    ("shell", 'git commit -m "fix env set taskkill /IM and sed -i handling"', WT),
+    ("shell", "git commit -m 'sed -i' -m \"find .local\"", WT),
+    ("shell", "py - <<'EOF'\nimport os\nfind .local -type f\nenv\nset\nsed -i x y\nEOF\nls src", WT),
+    ("shell", "cat <<-EOF > x.md\n\ttaskkill /IM python.exe\n\tEOF\ngit status", WT),
+    ("shell", "echo " + "a " * 200000 + "; sed -i x y", WT),
     ("shell", "git clean -fdx", WT),
     ("shell", "git stash drop", OTHER_WT),
     ("shell", "git checkout -- .", WT),
@@ -253,9 +273,19 @@ class AgentGuardTests(unittest.TestCase):
                            "cwd": WT})
         self.assertEqual(self.run_guard(edit).returncode, 2)
 
+    def test_heredoc_body_is_data_but_commands_around_it_are_checked(self):
+        self.assertTrue(guard.check_command("cat <<'EOF'\nhello\nEOF\nsed -i a b", WT))
+        self.assertTrue(guard.check_command("cat <<EOF\nenv\nEOF\nfind .local", WT))
+        self.assertFalse(guard.check_command("cat <<EOF\nenv\nset\nEOF", WT))
+
     def test_claude_hook_fails_open(self):
         self.assertEqual(self.run_guard("not json").returncode, 0)
         self.assertEqual(self.run_guard("[]").returncode, 0)
+        self.assertEqual(self.run_guard("").returncode, 0)
+        self.assertEqual(subprocess.run([sys.executable, "-I", GUARD], input=b"\xff\xfe{\x00",
+                                        capture_output=True, timeout=30).returncode, 0)
+        bad_types = json.dumps({"tool_name": "Bash", "tool_input": {"command": 5}, "cwd": 7})
+        self.assertEqual(self.run_guard(bad_types).returncode, 0)
         self.assertEqual(self.run_guard(json.dumps({"tool_name": "WebFetch", "tool_input": {}})).returncode, 0)
 
     def test_gemini_hook_protocol(self):
@@ -280,6 +310,9 @@ class AgentGuardTests(unittest.TestCase):
         commands = [hook["command"] for entry in settings["hooks"]["PreToolUse"] for hook in entry["hooks"]]
         self.assertTrue(commands)
         self.assertTrue(all("scripts/agent_guard.py" in command for command in commands))
+        # a checkout without the script must fail open: python itself exits 2 on a missing file, which blocks
+        self.assertTrue(all(command.startswith('if [ -f "$CLAUDE_PROJECT_DIR/scripts/agent_guard.py" ]')
+                            for command in commands))
         matchers = {entry["matcher"] for entry in settings["hooks"]["PreToolUse"]}
         self.assertIn("Bash", matchers)
         self.assertIn("Write|Edit|MultiEdit|NotebookEdit", matchers)

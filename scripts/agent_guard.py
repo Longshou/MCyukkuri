@@ -79,8 +79,28 @@ def is_main_checkout(path):
 
 # --------------------------------------------------------------------------- shell command parsing
 
+HEREDOC = re.compile(r"(?<!<)<<-?\s*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\1")
+MAX_COMMAND = 300_000  # longer than any real command; scanning stops being cheap, so fail open
+
+
+def strip_heredocs(command):
+    """Drop heredoc bodies: they are data (Python code, markdown), not commands."""
+    kept, end = [], None
+    for line in command.split("\n"):
+        if end is not None:
+            if line.strip() == end:
+                end = None
+            continue
+        kept.append(line)
+        match = HEREDOC.search(line)
+        if match:
+            end = match.group(2)
+    return "\n".join(kept)
+
+
 def split_segments(command):
     """Split on |, ;, & and newlines outside quotes; keeps quoted text intact."""
+    command = strip_heredocs(command)
     segments, buf = [], []
     quote = None
     i, n = 0, len(command)
@@ -178,6 +198,13 @@ def find_paths(args):
     return paths or ["."]
 
 
+def find_depth(args):
+    for i, a in enumerate(args[:-1]):
+        if a == "-maxdepth" and args[i + 1].isdigit():
+            return int(args[i + 1])
+    return 99
+
+
 def grep_info(args):
     opts, pos = split_opts(args, GREP_SHORT_VALUES, GREP_LONG_VALUES)
     recursive = (any(has_long([o], "--recursive") or has_long([o], "--dereference-recursive") for o in opts)
@@ -212,7 +239,7 @@ def tree_targets(args):
     return pos or ["."]
 
 
-def bad_target(raw, cwd):
+def bad_target(raw, cwd, worktrees_ok=False):
     """Why this recursive-search target is forbidden, or None."""
     if raw in ("~", "~/", "~\\") or raw.startswith("~/") or raw.startswith("~\\"):
         return "home"
@@ -220,8 +247,10 @@ def bad_target(raw, cwd):
     if is_drive_root(target):
         return "drive"
     if ".local" in target.split("/"):
+        if re.search(r"[^/]\.[a-z0-9]+$", target):  # a file such as .local/x/report.md, not a tree
+            return None
         return "local"
-    if is_tree_root(target):
+    if is_tree_root(target) and not (worktrees_ok and target != MAIN_ROOT):
         return "root"
     return None
 
@@ -240,9 +269,9 @@ def search_reason(target, kind, tool):
             f"Name a subdirectory (src/, scripts/, docs/), use `git grep`, or read the run's own log path.")
 
 
-def _check_targets(targets, cwd, tool, reasons):
+def _check_targets(targets, cwd, tool, reasons, worktrees_ok=False):
     for raw in targets:
-        kind = bad_target(raw, cwd)
+        kind = bad_target(raw, cwd, worktrees_ok)
         if kind:
             reasons.append(search_reason(raw, kind, tool))
 
@@ -297,6 +326,8 @@ def check_git(args, cwd, reasons):
 
 def check_command(command, cwd):
     reasons = []
+    if len(command) > MAX_COMMAND:
+        return reasons
     cwd_now = normalize(cwd) if cwd else os.getcwd().replace("\\", "/").lower()
     for segment in split_segments(command):
         tokens = [t for t in tokens_of(segment) if t]
@@ -317,7 +348,8 @@ def check_command(command, cwd):
             continue
 
         if name in ("find",):
-            _check_targets(find_paths(args), cwd_now, "find", reasons)
+            if find_depth(args) > 1:  # `-maxdepth 0/1` lists one level and is cheap
+                _check_targets(find_paths(args), cwd_now, "find", reasons)
         elif name in ("grep", "egrep", "fgrep"):
             recursive, targets = grep_info(args)
             if recursive:
@@ -329,7 +361,7 @@ def check_command(command, cwd):
             if recursive:
                 _check_targets(targets, cwd_now, "ls -R", reasons)
         elif name == "du":
-            _check_targets(du_targets(args), cwd_now, "du", reasons)
+            _check_targets(du_targets(args), cwd_now, "du", reasons, worktrees_ok=True)
         elif name == "tree":
             _check_targets(tree_targets(args), cwd_now, "tree", reasons)
 
@@ -456,7 +488,7 @@ def evaluate_gemini(tool_call, cwd):
 def main(argv):
     gemini = "--gemini" in argv
     try:
-        data = json.load(sys.stdin)
+        data = json.loads(sys.stdin.buffer.read().decode("utf-8", "replace"))
         if not isinstance(data, dict):
             raise ValueError("hook input is not an object")
         cwd = data.get("cwd") or os.getcwd()

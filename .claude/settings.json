@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"C:/Users/Administrator/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe\" -I \"$CLAUDE_PROJECT_DIR/scripts/agent_guard.py\"",
+            "command": "if [ -f \"$CLAUDE_PROJECT_DIR/scripts/agent_guard.py\" ]; then \"C:/Users/Administrator/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe\" -I \"$CLAUDE_PROJECT_DIR/scripts/agent_guard.py\"; fi",
             "timeout": 10
           }
         ]
@@ -16,7 +16,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"C:/Users/Administrator/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe\" -I \"$CLAUDE_PROJECT_DIR/scripts/agent_guard.py\"",
+            "command": "if [ -f \"$CLAUDE_PROJECT_DIR/scripts/agent_guard.py\" ]; then \"C:/Users/Administrator/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe\" -I \"$CLAUDE_PROJECT_DIR/scripts/agent_guard.py\"; fi",
             "timeout": 10
           }
         ]
