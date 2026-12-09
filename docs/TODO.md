@@ -8,7 +8,6 @@
 
 | 条目 | 工作树 | 主要改动文件 |
 | --- | --- | --- |
-| 美术：脸部部件统一（眉按种族、嘴线、泪、腮红、口水、眼形与逐张修正） | `.worktrees/wp-face-parts-unify` | standards/yukkuri-library/expressions, tools/face_palette.py, scripts/check_face_parts.py, face exports |
 
 ## 计划与优先级（12-05）
 
