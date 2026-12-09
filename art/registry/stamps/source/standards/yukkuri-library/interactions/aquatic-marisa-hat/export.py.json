@@ -109,10 +109,7 @@
       "standards/yukkuri-library/presentation/placement-fit/recipe.json": "f03de3ebefb9e89a5e1ca5b3fcff535f94f6b6e3"
     }
   },
-  "listed": {
-    "scripts": "f9279fb729ba",
-    "standards/yukkuri-library/interactions/aquatic-marisa-hat": "9cb9bc8d21c0"
-  },
+  "listed": {},
   "producers": {},
   "ledger": {
     "path": "art/source/aquatic-basin-hat/manifest.json",

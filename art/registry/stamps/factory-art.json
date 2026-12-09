@@ -53,8 +53,6 @@
     }
   },
   "listed": {
-    "art/structures/human-world": "a8a4cbaef6d5",
-    "scripts": "f9279fb729ba",
     "src/main/resources/assets/mcyukkuri": "1ff301c987b6",
     "src/main/resources/assets/mcyukkuri/blockstates": "c4f3cd71e7ec",
     "src/main/resources/assets/mcyukkuri/dialogue": "efb40728f97c",

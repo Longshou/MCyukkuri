@@ -21,9 +21,7 @@
   "reads": {
     "files": {}
   },
-  "listed": {
-    "scripts": "f9279fb729ba"
-  },
+  "listed": {},
   "producers": {},
   "ledger": {
     "path": "art/audio/ecology/manifest.json",

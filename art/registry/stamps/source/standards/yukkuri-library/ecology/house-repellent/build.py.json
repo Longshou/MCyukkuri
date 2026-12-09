@@ -27,9 +27,7 @@
       "standards/yukkuri-library/ecology/house-repellent/recipe.json": "30c4fe24145d6d6b6809a42ce2683d1e522025a6"
     }
   },
-  "listed": {
-    "standards/yukkuri-library/ecology/house-repellent": "5dde0f4b7899"
-  },
+  "listed": {},
   "producers": {},
   "ledger": {
     "path": "art/source/house-repellent/manifest.json",

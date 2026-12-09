@@ -27,9 +27,7 @@
   "reads": {
     "files": {}
   },
-  "listed": {
-    "standards/yukkuri-library/ecology/house-nest": "b3febfb64b44"
-  },
+  "listed": {},
   "producers": {},
   "ledger": {
     "path": "art/source/house-ecology/manifest.json",

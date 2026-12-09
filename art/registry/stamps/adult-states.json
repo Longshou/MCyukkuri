@@ -103,8 +103,6 @@
       "standards/yukkuri-library/provenance/standard-expressions.json": "32ee3892104c00cd01cb63a6516d552408710980"
     }
   },
-  "listed": {
-    "scripts": "f9279fb729ba"
-  },
+  "listed": {},
   "producers": {}
 }

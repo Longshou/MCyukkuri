@@ -25,10 +25,7 @@
       "art/props/badges/badge_handbook.png": "71476e9d89431412af5eca820a7c4899290acac6"
     }
   },
-  "listed": {
-    "art/props/badges": "b26e6512665b",
-    "art/props/ui": "bb874530f3c3"
-  },
+  "listed": {},
   "producers": {},
   "ledger": {
     "path": "art/props/ui/manifest.json",

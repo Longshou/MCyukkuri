@@ -8,7 +8,7 @@
     "scripts/asset_export_checks.py": "1f1ad82688b1eab135af612622ad35d9c6e4234a",
     "scripts/build_review_catalog.py": "a78aa9ef49d9328bd75914cd0c0c79431737ac44",
     "scripts/check_face_fit.py": "9d0f888d303068c9cb7194d6736d7a5b70826d30",
-    "scripts/check_face_parts.py": "9113d31820560a45c94204888506018566166475",
+    "scripts/check_face_parts.py": "9e881ce9b9cfcfb758e849fa0683c815040a5c79",
     "scripts/check_face_registry.py": "26a27a35eb51b4e4584df665642d55a1cf397d08",
     "scripts/export_ecology_expressions.py": "42a465322ae5dd46586231ab829e95f740947ca3",
     "scripts/export_living_assets.py": "b70be46266b5b3dca4ba585ab5541c9fa28a4436",
@@ -108,9 +108,7 @@
       "art/props/runtime-peripheral/recipe.json": "76a2c1f0e9d4232cb85f051cf1e211a34b1d9c63"
     }
   },
-  "listed": {
-    "scripts": "f9279fb729ba"
-  },
+  "listed": {},
   "producers": {},
   "ledger": {
     "path": "art/props/care-facilities/provenance.json",

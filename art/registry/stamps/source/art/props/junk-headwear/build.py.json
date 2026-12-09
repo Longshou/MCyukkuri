@@ -25,10 +25,7 @@
     "files": {}
   },
   "listed": {
-    "art/props/junk-headwear": "969acbcd222f",
-    "scripts": "f9279fb729ba",
-    "src/main/resources/assets/mcyukkuri/yukkuri": "22bd7990c18f",
-    "standards/yukkuri-library/drafts/care-props": "622cabd6ed78"
+    "src/main/resources/assets/mcyukkuri/yukkuri": "22bd7990c18f"
   },
   "producers": {
     "alice-appearance": "3775ebfa9c3880dd",

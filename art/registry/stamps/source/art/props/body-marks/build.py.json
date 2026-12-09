@@ -20,9 +20,7 @@
   "reads": {
     "files": {}
   },
-  "listed": {
-    "art/props/body-marks": "a1712680a76d"
-  },
+  "listed": {},
   "producers": {},
   "ledger": {
     "path": "art/props/body-marks/provenance.json",

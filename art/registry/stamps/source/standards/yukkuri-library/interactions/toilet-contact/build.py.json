@@ -91,10 +91,7 @@
       "standards/yukkuri-library/interactions/toilet-contact/recipe.json": "6459c50228b1065d0cb2473ab14b145b128af06e"
     }
   },
-  "listed": {
-    "scripts": "f9279fb729ba",
-    "standards/yukkuri-library/interactions/toilet-contact": "880d5c1e806d"
-  },
+  "listed": {},
   "producers": {
     "alice-appearance": "3775ebfa9c3880dd",
     "motion-corrections": "9de6184cfdff8142",

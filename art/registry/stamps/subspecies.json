@@ -9,7 +9,7 @@
     "scripts/FaceUsage.java": "bf5615efd57da84ad7af59c95d229aeadc394702",
     "scripts/build_review_catalog.py": "a78aa9ef49d9328bd75914cd0c0c79431737ac44",
     "scripts/check_face_fit.py": "9d0f888d303068c9cb7194d6736d7a5b70826d30",
-    "scripts/check_face_parts.py": "9113d31820560a45c94204888506018566166475",
+    "scripts/check_face_parts.py": "9e881ce9b9cfcfb758e849fa0683c815040a5c79",
     "scripts/check_face_registry.py": "26a27a35eb51b4e4584df665642d55a1cf397d08",
     "scripts/export_ecology_expressions.py": "42a465322ae5dd46586231ab829e95f740947ca3",
     "scripts/export_subspecies.py": "dcae56c0f4e122090ba808556c16c5949cd1139f",
@@ -151,11 +151,7 @@
       "standards/yukkuri-library/provenance/": "6f34ead2e9a651f56c82348b1e3586b985c68c4a62b611a848084a3c752c48c1"
     }
   },
-  "listed": {
-    "scripts": "f9279fb729ba",
-    "standards/yukkuri-library": "ec8625e0346f",
-    "standards/yukkuri-library/ecology/house-yukkuri": "22e081fc1e57"
-  },
+  "listed": {},
   "producers": {},
   "ledger": {
     "path": "art/source/subspecies-runtime/manifest.json",

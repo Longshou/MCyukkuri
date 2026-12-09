@@ -73,9 +73,7 @@
     }
   },
   "listed": {
-    "art/props/badges": "b26e6512665b",
     "art/structures/human-world": "a8a4cbaef6d5",
-    "scripts": "f9279fb729ba",
     "src/main/resources/data/mcyukkuri/structure/village": "7fccd2191550",
     "src/main/resources/data/mcyukkuri/structure/village/desert": "d0fd2e247ffc",
     "src/main/resources/data/mcyukkuri/structure/village/plains": "d0fd2e247ffc",

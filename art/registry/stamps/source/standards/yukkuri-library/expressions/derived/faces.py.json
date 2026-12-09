@@ -76,10 +76,7 @@
       "src/main/resources/assets/mcyukkuri/yukkuri/remilia.json": "166867e40ef4b92f7b5b8e2e6e8cfd09ebeaae58"
     }
   },
-  "listed": {
-    "standards/yukkuri-library/expressions/derived": "5cc29d47270c",
-    "standards/yukkuri-library/tools": "28ea13d86f1e"
-  },
+  "listed": {},
   "producers": {},
   "ledger": {
     "path": "standards/yukkuri-library/expressions/derived/manifest.json",

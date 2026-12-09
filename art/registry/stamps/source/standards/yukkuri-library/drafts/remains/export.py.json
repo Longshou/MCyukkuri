@@ -61,9 +61,7 @@
       "standards/yukkuri-library/drafts/remains/assembled/shared/": "154ddb44b6d0faeaeda0d23f4350ad4d2d3adc9b799acf9548d861a4634842ae"
     }
   },
-  "listed": {
-    "standards/yukkuri-library/drafts/remains": "72599d40899b"
-  },
+  "listed": {},
   "producers": {
     "source:standards/yukkuri-library/drafts/remains/build.py": "28dd82c2d8a16476"
   },

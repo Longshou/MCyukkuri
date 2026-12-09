@@ -33,9 +33,7 @@
       "art/props/runtime-peripheral/recipe.json": "76a2c1f0e9d4232cb85f051cf1e211a34b1d9c63"
     }
   },
-  "listed": {
-    "scripts": "f9279fb729ba"
-  },
+  "listed": {},
   "producers": {},
   "ledger": {
     "path": "art/props/house-care/provenance.json",

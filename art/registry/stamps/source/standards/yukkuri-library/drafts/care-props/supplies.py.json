@@ -52,9 +52,6 @@
   "reads": {
     "files": {}
   },
-  "listed": {
-    "scripts": "f9279fb729ba",
-    "standards/yukkuri-library/drafts/care-props": "622cabd6ed78"
-  },
+  "listed": {},
   "producers": {}
 }

@@ -57,9 +57,6 @@
   "reads": {
     "files": {}
   },
-  "listed": {
-    "scripts": "f9279fb729ba",
-    "standards/yukkuri-library/drafts/item-icons": "19a41a6410ed"
-  },
+  "listed": {},
   "producers": {}
 }

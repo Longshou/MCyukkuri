@@ -62,7 +62,8 @@
     "src/main/resources/assets/mcyukkuri/yukkuri_wounds/alice.json.gz",
     "src/main/resources/assets/mcyukkuri/yukkuri_wounds/chen.json.gz",
     "src/main/resources/assets/mcyukkuri/yukkuri_wounds/marisa.json.gz",
-    "standards/yukkuri-library/subspecies/"
+    "standards/yukkuri-library/subspecies/",
+    "standards/yukkuri-library/tools/face_palette.py"
   ],
   "reads": {
     "buckets": {
@@ -94,18 +95,16 @@
       "standards/yukkuri-library/subspecies/reimu-dos/": "a551a642d67b9c7c4d710534b584d6f6eca2de327fb3bf3a3fcc0df9a450a116",
       "standards/yukkuri-library/subspecies/reimu-dos/assembled/marisa_dos/": "74da64078f3413450cc6a6ddd3786fceb8e259ce96508b409038b64900351000",
       "standards/yukkuri-library/subspecies/reimu-dos/assembled/reimu_deibu/": "383d0d4cd52c609429a360a1ff352e96d7f4e1418c2f7f4dc6a75fc272951e19",
-      "standards/yukkuri-library/subspecies/reimu-dos/assembled/reimu_wasa/": "80d6e22ef07929249cdbaa69935095e7df92fd8c327f0881a59644137340a053"
+      "standards/yukkuri-library/subspecies/reimu-dos/assembled/reimu_wasa/": "80d6e22ef07929249cdbaa69935095e7df92fd8c327f0881a59644137340a053",
+      "standards/yukkuri-library/tools/": "84e76ee012f6558d0e5cc13a5353b0aa6e9bc37d0d826673526ebdd7d43a951b"
     }
   },
   "listed": {
-    "scripts": "f9279fb729ba",
-    "standards/yukkuri-library/subspecies/rare-forms": "25e6fa417405",
     "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_longtail/textures": "90294909ccfd",
     "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_roundtail/textures": "90294909ccfd",
     "standards/yukkuri-library/subspecies/rare-forms/assembled/marisa_kotatsu/textures": "90294909ccfd",
     "standards/yukkuri-library/subspecies/rare-forms/assembled/myon/textures": "b238549635db",
-    "standards/yukkuri-library/subspecies/rare-forms/assembled/myon_redeye/textures": "b238549635db",
-    "standards/yukkuri-library/tools": "28ea13d86f1e"
+    "standards/yukkuri-library/subspecies/rare-forms/assembled/myon_redeye/textures": "b238549635db"
   },
   "producers": {
     "source:standards/yukkuri-library/subspecies/rare-forms/build.py": "fe2fb4c72d948d07"

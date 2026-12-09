@@ -130,10 +130,7 @@
     }
   },
   "listed": {
-    "scripts": "f9279fb729ba",
-    "src/main/resources/assets/mcyukkuri/yukkuri": "22bd7990c18f",
-    "standards/yukkuri-library/motions/variants/contact-safe": "7c9a11daa408",
-    "standards/yukkuri-library/motions/variants/lore": "7cbb9eae4339"
+    "src/main/resources/assets/mcyukkuri/yukkuri": "22bd7990c18f"
   },
   "producers": {
     "placement-fit": "107c74b3244c1a37",

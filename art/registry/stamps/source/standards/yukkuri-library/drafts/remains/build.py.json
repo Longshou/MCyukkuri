@@ -178,11 +178,7 @@
       "standards/yukkuri-library/subspecies/reimu-dos/assembled/reimu_wasa/": "9357e59333af19d2b3b13ae3aeecf7117517004f2aacbf84534ed9bca690999a"
     }
   },
-  "listed": {
-    "standards/yukkuri-library/drafts/body-marks/hair-wounds": "33b6065c0f14",
-    "standards/yukkuri-library/drafts/remains": "72599d40899b",
-    "standards/yukkuri-library/tools": "28ea13d86f1e"
-  },
+  "listed": {},
   "producers": {
     "alice-appearance": "3775ebfa9c3880dd",
     "predator-assets": "680e1142eb7f15ae",

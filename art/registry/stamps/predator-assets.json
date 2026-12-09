@@ -31,7 +31,8 @@
     "standards/yukkuri-library/body-standard/anatomy.json",
     "standards/yukkuri-library/ecology/house-yukkuri/config.json",
     "standards/yukkuri-library/ecology/house-yukkuri/mesh_geometry.py",
-    "standards/yukkuri-library/geometry.py"
+    "standards/yukkuri-library/geometry.py",
+    "standards/yukkuri-library/tools/face_palette.py"
   ],
   "reads": {
     "files": {
@@ -64,16 +65,11 @@
       "standards/yukkuri-library/body-standard/anatomy.json": "3057b9159db218b39f52860eafaeb2a756c5dc65",
       "standards/yukkuri-library/ecology/house-yukkuri/config.json": "ac59ed426a17b3dbdce9bb1c09be0a453662e27b",
       "standards/yukkuri-library/ecology/house-yukkuri/mesh_geometry.py": "a3b2b286f4c6a4326b5f28c278b126e7b4973edf",
-      "standards/yukkuri-library/geometry.py": "3003d74495ddd26a33f6f51d3313c02d2626f85e"
+      "standards/yukkuri-library/geometry.py": "3003d74495ddd26a33f6f51d3313c02d2626f85e",
+      "standards/yukkuri-library/tools/face_palette.py": "478172865dc7238fd0cf6c10002a12787c1b50b7"
     }
   },
-  "listed": {
-    "scripts": "f9279fb729ba",
-    "standards/yukkuri-library": "ec8625e0346f",
-    "standards/yukkuri-library/ecology/house-yukkuri": "22e081fc1e57",
-    "standards/yukkuri-library/subspecies/predator": "14ddef051e96",
-    "standards/yukkuri-library/tools": "28ea13d86f1e"
-  },
+  "listed": {},
   "producers": {},
   "ledger": {
     "path": "art/source/predator-runtime/provenance.json",

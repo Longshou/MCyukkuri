@@ -76,10 +76,7 @@
       "standards/yukkuri-v1/profiles/growth.json": "11eea7dd56c8f69dc2a949ab35df7f780da42a12"
     }
   },
-  "listed": {
-    "art/props/family-life": "06856883429f",
-    "standards/yukkuri-library/motions/variants/lore": "7cbb9eae4339"
-  },
+  "listed": {},
   "producers": {},
   "input_slices": {
     "art/props/family-life/recipe.json#inputs": "c3b9b4675764192d268df3b4cf179d7bc3b69b63a6320a9e7ae4f2f634fce93a",

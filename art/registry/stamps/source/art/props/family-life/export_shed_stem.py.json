@@ -71,10 +71,7 @@
   "reads": {
     "files": {}
   },
-  "listed": {
-    "art/props/family-life": "06856883429f",
-    "scripts": "f9279fb729ba"
-  },
+  "listed": {},
   "producers": {
     "source:standards/yukkuri-library/drafts/item-icons/draw.py": "5e123d2074af5512"
   },

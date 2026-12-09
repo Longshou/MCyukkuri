@@ -80,9 +80,7 @@
   "listed": {
     "src/main/resources/assets/mcyukkuri/textures/entity/alice": "d9ddfbd31ecc",
     "src/main/resources/assets/mcyukkuri/textures/entity/chen": "e8890a53bc2d",
-    "src/main/resources/assets/mcyukkuri/textures/entity/marisa": "e8890a53bc2d",
-    "standards/yukkuri-library/subspecies/rare-forms": "25e6fa417405",
-    "standards/yukkuri-library/tools": "28ea13d86f1e"
+    "src/main/resources/assets/mcyukkuri/textures/entity/marisa": "e8890a53bc2d"
   },
   "producers": {}
 }

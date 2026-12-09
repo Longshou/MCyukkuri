@@ -56,6 +56,7 @@
   },
   "read_patterns": [
     "art/props/palette.json",
+    "src/main/resources/assets/mcyukkuri/textures/block/predator_nest_frame.png",
     "standards/yukkuri-library/geometry.py",
     "standards/yukkuri-library/subspecies/predator/assembled/flandre/flandre.bbmodel",
     "standards/yukkuri-library/subspecies/predator/assembled/flandre/textures/neutral.png",
@@ -65,6 +66,7 @@
   "reads": {
     "files": {
       "art/props/palette.json": "14f5c90a553e6e049880502e1004b37d73254283",
+      "src/main/resources/assets/mcyukkuri/textures/block/predator_nest_frame.png": null,
       "standards/yukkuri-library/geometry.py": "3003d74495ddd26a33f6f51d3313c02d2626f85e",
       "standards/yukkuri-library/subspecies/predator/assembled/flandre/flandre.bbmodel": "a7557f699d5b19abd51a49750e6a9b7122e50e6c",
       "standards/yukkuri-library/subspecies/predator/assembled/flandre/textures/neutral.png": "0f03fe0774a7473a61e6ae83ffeb05f944c9a4b4",
@@ -72,14 +74,7 @@
       "standards/yukkuri-library/subspecies/predator/assembled/remilia/textures/neutral.png": "e80476b7daadecad35ecbf43da4f8ee6cd67deb6"
     }
   },
-  "listed": {
-    "art/props/predators": "a632fd830415",
-    "scripts": "f9279fb729ba",
-    "standards/yukkuri-library": "ec8625e0346f",
-    "standards/yukkuri-library/drafts/care-props": "622cabd6ed78",
-    "standards/yukkuri-library/ecology/house-yukkuri": "22e081fc1e57",
-    "standards/yukkuri-library/subspecies/predator": "14ddef051e96"
-  },
+  "listed": {},
   "producers": {},
   "ledger": {
     "path": "art/props/predators/provenance.json",

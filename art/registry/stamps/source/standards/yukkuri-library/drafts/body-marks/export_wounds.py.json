@@ -38,9 +38,7 @@
       "standards/yukkuri-library/drafts/body-marks/recipe.json": "1495ad32eedb95b5e1d97f326bf31936d1e576f5"
     }
   },
-  "listed": {
-    "standards/yukkuri-library/drafts/body-marks": "7438bd8aef09"
-  },
+  "listed": {},
   "producers": {},
   "ledger": {
     "path": "art/source/body-wound-materials/manifest.json",

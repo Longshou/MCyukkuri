@@ -58,7 +58,6 @@
     }
   },
   "listed": {
-    "scripts": "f9279fb729ba",
     "src/main/resources/assets/mcyukkuri/blockstates": "c4f3cd71e7ec",
     "src/main/resources/assets/mcyukkuri/models/block": "dc6ef1f869ec",
     "src/main/resources/assets/mcyukkuri/yukkuri_props": "4ba4b5ba513b"

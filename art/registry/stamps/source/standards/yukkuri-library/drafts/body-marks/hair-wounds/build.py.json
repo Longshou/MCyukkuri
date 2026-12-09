@@ -147,14 +147,11 @@
     }
   },
   "listed": {
-    "scripts": "f9279fb729ba",
     "src/main/java/io/github/longshou/mcyukkuri/pose": "8ad141c0494c",
     "src/main/java/io/github/longshou/mcyukkuri/pose/check": "549e32ae5161",
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli": "0750f9b189c0",
     "src/main/resources/assets/mcyukkuri/textures/entity/marisa": "e8890a53bc2d",
-    "src/main/resources/assets/mcyukkuri/textures/entity/reimu": "e8890a53bc2d",
-    "standards/yukkuri-library/drafts/body-marks": "7438bd8aef09",
-    "standards/yukkuri-library/drafts/body-marks/hair-wounds": "33b6065c0f14"
+    "src/main/resources/assets/mcyukkuri/textures/entity/reimu": "e8890a53bc2d"
   },
   "producers": {
     "alice-appearance": "3775ebfa9c3880dd",

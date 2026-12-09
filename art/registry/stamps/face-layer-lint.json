@@ -32,7 +32,6 @@
     }
   },
   "listed": {
-    "scripts": "f9279fb729ba",
     "src/main/resources/assets/mcyukkuri/textures/entity/alice": "d9ddfbd31ecc",
     "src/main/resources/assets/mcyukkuri/textures/entity/chen": "e8890a53bc2d",
     "src/main/resources/assets/mcyukkuri/textures/entity/chen_longtail": "90294909ccfd",

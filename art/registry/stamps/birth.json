@@ -154,12 +154,9 @@
     }
   },
   "listed": {
-    "scripts": "f9279fb729ba",
     "src/main/java/io/github/longshou/mcyukkuri/pose": "8ad141c0494c",
     "src/main/java/io/github/longshou/mcyukkuri/pose/check": "549e32ae5161",
-    "src/main/java/io/github/longshou/mcyukkuri/pose/cli": "0750f9b189c0",
-    "standards/yukkuri-library/motions/variants/contact-safe": "7c9a11daa408",
-    "standards/yukkuri-library/motions/variants/lore": "7cbb9eae4339"
+    "src/main/java/io/github/longshou/mcyukkuri/pose/cli": "0750f9b189c0"
   },
   "producers": {
     "placement-fit": "107c74b3244c1a37"

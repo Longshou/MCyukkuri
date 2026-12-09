@@ -68,9 +68,7 @@
       "art/dialogue/training-interface.json": "1306fb61811de3e8a356e5d5a54f5470af89ca2d"
     }
   },
-  "listed": {
-    "scripts": "f9279fb729ba"
-  },
+  "listed": {},
   "producers": {},
   "output_slices": {
     "src/main/resources/assets/mcyukkuri/lang/zh_cn.json": "7b71ff0ab91f459b3eea8286bc95d0e6d055209a27c3205bf65309dd1f17ca55",

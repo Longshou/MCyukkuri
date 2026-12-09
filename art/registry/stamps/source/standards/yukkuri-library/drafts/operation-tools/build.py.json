@@ -36,8 +36,7 @@
     }
   },
   "listed": {
-    "src/main/resources/assets/mcyukkuri/yukkuri": "22bd7990c18f",
-    "standards/yukkuri-library/drafts/operation-tools": "6bb5bf4a3e6f"
+    "src/main/resources/assets/mcyukkuri/yukkuri": "22bd7990c18f"
   },
   "producers": {},
   "ledger": {

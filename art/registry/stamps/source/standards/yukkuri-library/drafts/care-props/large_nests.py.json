@@ -100,11 +100,7 @@
       "src/main/resources/assets/mcyukkuri/yukkuri_props/index.json": "875241cb8facf53c71dbea878b442154be7b5e82"
     }
   },
-  "listed": {
-    "scripts": "f9279fb729ba",
-    "standards/yukkuri-library/drafts/block-props": "5a56673e1430",
-    "standards/yukkuri-library/drafts/care-props": "622cabd6ed78"
-  },
+  "listed": {},
   "producers": {
     "source:standards/yukkuri-library/drafts/item-icons/draw.py": "5e123d2074af5512"
   },

@@ -23,9 +23,7 @@
       "standards/yukkuri-library/drafts/cold-storage/recipe.json": "e7c068369d4041fc92d987a55ef45f33549ede70"
     }
   },
-  "listed": {
-    "standards/yukkuri-library/drafts/cold-storage": "25e6fa417405"
-  },
+  "listed": {},
   "producers": {},
   "ledger": {
     "path": "art/props/cold-storage/manifest.json",

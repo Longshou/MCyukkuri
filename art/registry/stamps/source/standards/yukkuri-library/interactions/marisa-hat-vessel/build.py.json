@@ -52,6 +52,8 @@
     "src/main/resources/assets/mcyukkuri/yukkuri/marisa.json",
     "src/main/resources/assets/mcyukkuri/yukkuri_presentation/body_geometry.json",
     "src/main/resources/assets/mcyukkuri/yukkuri_presentation/family.json",
+    "src/main/resources/assets/mcyukkuri/yukkuri_props/marisa_hat_nest.json",
+    "src/main/resources/assets/mcyukkuri/yukkuri_props/marisa_hat_vessel.json",
     "standards/yukkuri-library/interactions/aquatic-marisa-hat/recipe.json",
     "standards/yukkuri-library/interactions/marisa-hat-vessel/recipe.json",
     "standards/yukkuri-library/presentation/placement-fit/recipe.json"
@@ -61,15 +63,15 @@
       "src/main/resources/assets/mcyukkuri/yukkuri/marisa.json": "5746a610621b5c3c73f21d660c3100fc6f0c1306",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/body_geometry.json": "860a81265219c9eaed4e11056f9def99cb2e1bfe",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/family.json": "e5bee6cddc51c557db2c7647911a9d122a6eea8e",
+      "src/main/resources/assets/mcyukkuri/yukkuri_props/marisa_hat_nest.json": null,
+      "src/main/resources/assets/mcyukkuri/yukkuri_props/marisa_hat_vessel.json": null,
       "standards/yukkuri-library/interactions/aquatic-marisa-hat/recipe.json": "8abad30b23b1c12a916809c050311fea4762fcdc",
       "standards/yukkuri-library/interactions/marisa-hat-vessel/recipe.json": "f78eba9d1de94d188e9171bc45fb18b6b4043dac",
       "standards/yukkuri-library/presentation/placement-fit/recipe.json": "f03de3ebefb9e89a5e1ca5b3fcff535f94f6b6e3"
     }
   },
   "listed": {
-    "scripts": "f9279fb729ba",
-    "src/main/resources/assets/mcyukkuri/yukkuri": "22bd7990c18f",
-    "standards/yukkuri-library/interactions/marisa-hat-vessel": "27a9dd63e6cf"
+    "src/main/resources/assets/mcyukkuri/yukkuri": "22bd7990c18f"
   },
   "producers": {},
   "ledger": {

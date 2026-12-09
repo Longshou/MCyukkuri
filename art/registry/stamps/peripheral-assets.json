@@ -29,9 +29,7 @@
   "reads": {
     "files": {}
   },
-  "listed": {
-    "scripts": "f9279fb729ba"
-  },
+  "listed": {},
   "producers": {
     "source:standards/yukkuri-library/drafts/care-props/build.py": "96571e8252123be6",
     "source:standards/yukkuri-library/drafts/item-icons/draw.py": "5e123d2074af5512"

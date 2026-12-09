@@ -56,9 +56,7 @@
       "art/props/hat-damage/recipe.json": "25778fa9dc4401e496cffb76d30fb4b84c40fa57"
     }
   },
-  "listed": {
-    "scripts": "f9279fb729ba"
-  },
+  "listed": {},
   "producers": {
     "alice-appearance": "3775ebfa9c3880dd",
     "predator-assets": "680e1142eb7f15ae",

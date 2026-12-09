@@ -144,10 +144,7 @@
       "standards/yukkuri-library/subspecies/rare-forms/recipe.json": "f079c4da7ff8bd6465a7f3c2ebbd0880a2379a0c"
     }
   },
-  "listed": {
-    "art/props/badges": "b26e6512665b",
-    "scripts": "f9279fb729ba"
-  },
+  "listed": {},
   "producers": {
     "alice-appearance": "3775ebfa9c3880dd",
     "predator-assets": "680e1142eb7f15ae",
