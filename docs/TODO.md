@@ -149,7 +149,7 @@
 
 ## 冒烟发现的既有问题
 
-已知的既有冒烟失败按场景、失败签名与所属待办条目登记在 [scripts/smoke_known.json](../scripts/smoke_known.json)；冒烟据此把失败标为 `KNOWN(<条目号>)` 或 `NEW`，修好即删条目。
+已知的既有冒烟失败按场景、失败签名与条目号登记在 [scripts/smoke_known.json](../scripts/smoke_known.json)；冒烟据此把失败标为 `KNOWN(<条目号>)` 或 `NEW`，修好即删条目。
 
 ## 流程与工具
 
