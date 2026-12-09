@@ -40,5 +40,16 @@ if (dir) {
       for (const name of ['copyFileSync', 'copyFile']) wrap(target, name, args => { log('R', args[0]); log('W', args[1]); });
       for (const name of ['renameSync', 'rename']) wrap(target, name, args => log('W', args[1]));
     }
+    // Existence probes: a probed path that is absent is an input (the file appearing changes the run).
+    for (const name of ['existsSync', 'statSync', 'lstatSync', 'accessSync']) {
+      const original = fs[name];
+      if (typeof original !== 'function') continue;
+      fs[name] = function (...args) {
+        let result;
+        try { result = original.apply(this, args); } catch (error) { if (error && error.code === 'ENOENT') log('R', args[0]); throw error; }
+        if (name === 'existsSync' ? result === false : name !== 'accessSync' && result === undefined) log('R', args[0]);
+        return result;
+      };
+    }
   }
 }

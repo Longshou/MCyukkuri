@@ -656,6 +656,12 @@ class ExportTests(unittest.TestCase):
         (self.root/reads).write_text('h0\n', encoding='utf-8', newline='\n')
         (self.root/listing).mkdir(parents=True, exist_ok=True)
         (self.root/listing/'one.txt').write_text('1\n', encoding='utf-8', newline='\n')
+        (self.root/'libmods').mkdir(exist_ok=True)
+        (self.root/'libmods/helper.cjs').write_text("module.exports = {X: 'x0'};\n", encoding='utf-8', newline='\n')
+        if not (self.root/'libmods/helper.py').exists():
+            import py_compile
+            (self.root/'libmods/helper.py').write_text("X = 'x0'\n", encoding='utf-8', newline='\n')
+            py_compile.compile(str(self.root/'libmods/helper.py'), doraise=True)  # the run imports from this cache
         folder, leaf = reads.rsplit('/', 1)
         script = self.root/script_rel
         script.parent.mkdir(parents=True, exist_ok=True)
@@ -664,7 +670,11 @@ class ExportTests(unittest.TestCase):
                 'import sys\nfrom pathlib import Path\n'
                 f'hidden = (Path({folder!r})/({leaf[:3]!r}+{leaf[3:]!r})).read_text(encoding="utf-8")\n'
                 f'names = ",".join(sorted(p.name for p in Path({listing!r}).iterdir()))\n'
-                'want = (hidden + "|" + names).encode("utf-8")\n'
+                # A helper on a computed sys.path entry (no static scan resolves it) loaded from a warm bytecode
+                # cache, and a probe of an absent file.
+                'sys.path.insert(0, str(Path("lib" + "mods").resolve()))\nimport helper\n'
+                'extra = Path("data/opt" + "ional.txt").exists()\n'
+                'want = (hidden + "|" + names + "|" + helper.X + "|" + str(extra)).encode("utf-8")\n'
                 f'out = Path({out_rel!r})\n'
                 'if "--check" in sys.argv:\n    raise SystemExit(0 if out.is_file() and out.read_bytes() == want else "stale")\n'
                 'out.parent.mkdir(parents=True, exist_ok=True)\nout.write_bytes(want)\n',
@@ -674,7 +684,9 @@ class ExportTests(unittest.TestCase):
                 "'use strict';\nconst fs = require('fs'), path = require('path');\n"
                 f"const hidden = fs.readFileSync(path.join({folder!r}, {leaf[:3]!r} + {leaf[3:]!r}), 'utf8');\n"
                 f"const names = fs.readdirSync({listing!r}).sort().join(',');\n"
-                f"const want = hidden + '|' + names;\nconst out = {out_rel!r};\n"
+                "const helper = require(path.resolve(path.join('lib' + 'mods', 'helper.cjs')));\n"
+                "const extra = fs.existsSync(path.join('data', 'opt' + 'ional.txt'));\n"
+                f"const want = hidden + '|' + names + '|' + helper.X + '|' + extra;\nconst out = {out_rel!r};\n"
                 "if (process.argv.includes('--check')) process.exit(fs.existsSync(out) && fs.readFileSync(out, 'utf8') === want ? 0 : 1);\n"
                 "fs.mkdirSync(path.dirname(out), {recursive: true});\nfs.writeFileSync(out, want);\n",
                 encoding='utf-8', newline='\n')
@@ -719,6 +731,28 @@ class ExportTests(unittest.TestCase):
         code, by_id = self._export_main(rows, '--check', runner=boom)
         self.assertEqual((code, by_id['traced']['status']), (1, 'STALE'))
         self.assertIn('pool/ (listing)', by_id['traced']['detail'])
+        (self.root/'pool/two.txt').unlink()
+        self.assertEqual(self._export_main(rows, '--check', runner=boom)[0], 0)
+
+        # A file appears next to the script: the import system's listing of that folder is not an input.
+        (self.root/'scripts/unrelated.py').write_text('', encoding='utf-8', newline='\n')
+        self.assertEqual(self._export_main(rows, '--check', runner=boom)[0], 0)
+
+        # A helper loaded through a computed path (Python: from its bytecode cache) and an absent probed file.
+        helper = 'libmods/helper.py' if language == 'py' else 'libmods/helper.cjs'
+        self.assertIn(helper, recorded['read_patterns'])
+        self.assertIn('data/optional.txt', recorded['read_patterns'])
+        for rel in (helper, 'data/optional.txt'):
+            target = self.root/rel
+            before = target.read_bytes() if target.exists() else None
+            target.write_text("X = 'x1'\n" if rel.endswith('.py') else "module.exports = {X: 'x1'};\n", encoding='utf-8', newline='\n')
+            code, by_id = self._export_main(rows, '--check', runner=boom)
+            self.assertEqual((code, by_id['traced']['status']), (1, 'STALE'), rel)
+            self.assertIn(rel, by_id['traced']['detail'])
+            if before is None:
+                target.unlink()
+            else:
+                target.write_bytes(before)
 
     def test_python_trace_records_undeclared_reads_and_listings(self):
         self._assert_trace_stamps('py', 'scripts/traced.py')

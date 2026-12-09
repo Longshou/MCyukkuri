@@ -38,7 +38,10 @@ if _DIR:
                     writing = bool(isinstance(flags, int) and flags & _WRITE)
                 _log('W' if writing else 'R', args[0])
             elif event in ('os.listdir', 'os.scandir'):
-                _log('L', args[0] if args[0] is not None else '.')
+                # The import system lists every sys.path folder it searches; the module it then loads is traced as a
+                # read, so its listing is not an input (a new file in scripts/ must not stale every family).
+                if not sys._getframe(1).f_code.co_filename.startswith('<frozen importlib'):
+                    _log('L', args[0] if args[0] is not None else '.')
             elif event == 'os.rename':
                 _log('W', args[1])
             elif event in ('os.remove', 'os.rmdir'):
@@ -58,3 +61,24 @@ if _DIR:
                     pass
 
         sys.addaudithook(_hook)
+
+        def _probe(original):
+            """Existence probes raise no audit event: record a probed path that is absent (the file appearing changes
+            the run). os.path.exists/isfile/isdir are native on Windows and bypass os.stat, so they are wrapped too."""
+            def probe(path, *args, **kwargs):
+                try:
+                    found = original(path, *args, **kwargs)
+                except FileNotFoundError:
+                    _log('R', path)
+                    raise
+                if found is False:
+                    _log('R', path)
+                return found
+            for group in (os.supports_dir_fd, os.supports_fd, os.supports_follow_symlinks):
+                if original in group:
+                    group.add(probe)
+            return probe
+
+        os.stat = _probe(os.stat)
+        for _name in ('exists', 'lexists', 'isfile', 'isdir'):
+            setattr(os.path, _name, _probe(getattr(os.path, _name)))

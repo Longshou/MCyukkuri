@@ -341,6 +341,10 @@ def load_trace(folder, root):
             if not fold(text).startswith(fold(base)):
                 continue
             rel = text[len(base):].rstrip('/')
+            if kind == 'R' and rel.endswith('.pyc') and '__pycache__/' in rel:
+                # A valid bytecode cache means the import never opens the .py: the module read is its source.
+                folder, _, name = rel.rpartition('__pycache__/')
+                rel = folder + name.split('.', 1)[0] + '.py'
             if not rel or rel.startswith(TRACE_SKIP) or '__pycache__' in rel or rel.endswith('.pyc'):
                 continue
             out[kinds[kind]].add(rel)
