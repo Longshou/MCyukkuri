@@ -94,6 +94,11 @@ public final class Encounter {
     private String pendingBeatRole, pendingBeatName, pendingBeatDeclared, pendingBeatLine;
     private YukkuriEntity pendingBeatBody;
     private int noticeSpeechSeq = -1;
+    /** A notice this encounter showed: released when the exchange is over so the body's own state shows next. */
+    private record Notice(YukkuriEntity body, String event, String face, long shownAt) {}
+    private final List<Notice> notices = new ArrayList<>(2);
+    /** The shortest a notice reads before the encounter's end may release it (FACE-MOTION rule 1: half a second). */
+    private static final int NOTICE_READ = 10;
     /** One side's forced-wait clock and its single impatience beat; {@code waited} counts only ticks the body really stands waiting. */
     private static final class Impatience {
         final YukkuriEntity body;
@@ -406,6 +411,7 @@ public final class Encounter {
         int before = body.speechSequence();
         boolean speak = !line.isEmpty() && body.quiet();
         boolean shown = body.showReaction(face, speak ? line : "", tier, null, style);
+        if (shown) notices.add(new Notice(body, speak ? line : "", face, body.level().getGameTime()));
         GameplayLog.event(body, "move", "encounter beat role={} beat={} face={} line={} keeper=#{} yielder=#{}",
                 role, name, shown ? face : "none", shown && speak ? line : "none", keeper.getId(), yielder.getId());
         if (shown && role.equals("yielder")) {
@@ -421,6 +427,14 @@ public final class Encounter {
     /** The face the queued encounter beat declared for {@code body}: a new beat is a new event, so the arbiter does not hold
      *  it behind the face before it. Empty for the other party and when no beat waits. */
     String pendingDeclared(YukkuriEntity body) { return body == pendingBeatBody ? pendingBeatDeclared : ""; }
+
+    /** Drops the notices that have had time to read and still show, so the body's own face is what this tick publishes. */
+    private void releaseNotices(long now) {
+        for (var notice : notices)
+            if (now - notice.shownAt() >= NOTICE_READ && notice.body().reactingTo(notice.event())
+                    && notice.body().presentedFace().equals(notice.face())) notice.body().cancelReaction();
+        notices.clear();
+    }
 
     /** Logs the actual face published by {@code PresentationArbiter} on the queued encounter beat. */
     void observeFace(YukkuriEntity body, String shown) {
@@ -550,6 +564,9 @@ public final class Encounter {
         if (yielderNav.encounter == this) yielderNav.encounter = null;
         if (keeperNav.encounter == this) keeperNav.encounter = null;
         keeperNav.stopWaiting(yielder);
+        // The exchange is over: a notice that has been read yields now, before any new beat (a sulk, a hand-over) or the body's
+        // own state is published this tick (a weather beat queued on this very tick must not be logged with the notice's face).
+        releaseNotices(now);
         if (!minor && !lock && !makesRoom()) { logDropped(yielderWait); logDropped(keeperWait); }
         // A woken keeper that gave way settles the lane itself; one that keeps its place is a blocker still, so the walk is given up as for any sleeper.
         if (lock && (!woken || wakeSession.keepsPlace()) && canYield(yielder)) {
