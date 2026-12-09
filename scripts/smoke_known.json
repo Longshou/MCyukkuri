@@ -27,14 +27,6 @@
       "unverified": true
     },
     {
-      "id": "4",
-      "scene": "hat_sever_tearful",
-      "signature": "a beat showed another face than the declared one: \\[(?:'(?:rebuff_turn_back|give_way_notice) shown=\\w+ declared=\\w+'(?:, )?)+\\]",
-      "todo": "hat_sever_tearful：主线 1823c8133 上 0/3，rebuff_turn_back 期望 declared=cry 被 sad.rebuff_child 压成 teary_tongue；另偶发 give_way_notice shown=pursed declared=surprise（结果 colab-20261207-063129-56ea）；修法为验证器按实际显示的脸核对或重分类该 entry。",
-      "since": null,
-      "unverified": false
-    },
-    {
       "id": "5",
       "scene": "pred_nest_feeding",
       "signature": "missing /.*(?:feed portion from prey|feed mash prepared|feed handed to meal)",
@@ -71,16 +63,16 @@
     {
       "id": "9",
       "scene": "toy_contest",
-      "signature": "beat=contest_won showed pursed, declared smug",
-      "todo": "toy_contest：COMPLAIN_YIELD 胜者从对峙的 angry 直接接 claim(smug)，被 FaceGate 压成 pursed（beat=contest_won showed pursed, declared smug）。",
+      "signature": "(?:the (?:trampoline|slide)(?: contest)? (?:winner|loser) did not .*after the (?:verdict|winner)|missing /uuid=9ccd45c5-d4fb-b5ab-db95-192e0c9c8c7b \\[)",
+      "todo": "toy_contest：contest_won/contest_faceoff 的 shown≠declared 已由 4b087fda5 的按条目压缩声明的修法修好（1bd35a22b 冒烟 3/3 无此签名），本条的签名改为现有的设施空位偶发：赢家/输家有时没在判决后开始或轮到自己的游具（缺 `facility session started` 或 `did not take its own turn`），12-10 首轮 1/2，wp-rain-fixes 也见过同一 stray-walk 路径（`stray playground walk skipped reason=no_seen`），原因未查，属既有场景问题。",
       "since": "4d608bbd4",
-      "unverified": false
+      "unverified": true
     },
     {
       "id": "10",
       "scene": "lead_walk",
       "signature": "the owner's pet never spoke lead_(?:hurry|relief)",
-      "todo": "lead_walk：主线各基线 0 通过，主人的宠物 lead_hurry／lead_relief 被说话下限拒绝（t=7281）；受惊流浪灵的回头看路径在 12-09 那轮没有跑。",
+      "todo": "lead_walk：主人的宠物 lead_hurry／lead_relief 被说话下限拒绝（说话下限见 SpeechTiming/SpeechTurn：这两条是 rank 2、且 LeadFollow 用 showReaction 直接说，不排队也不让出，拥挤的流浪灵一占住说话位就丢失；出现于 t=17338、17865、17870，12-10 3/3）。受惊流浪灵的回头看路径已跑，验期望改为 sad.stranger_look 压缩后的 blank_frown（989c10db3）。另 3 次中 1 次出现 `hop ended reason=stuck distance=6.81`（本场景 forbid，既有的追不上主人挂住，未查）。",
       "since": null,
       "unverified": true
     },
@@ -99,14 +91,6 @@
       "todo": "kid_boat_play：两种时序偶发（船长先转向岸边、头顶孩子尚未淋湿就没有 rain reaction；雷雨过后帽檐孩子在观察窗内没再开始帽檐玩耍），检查器可放宽（以 hat_cradle … fear=rain 收尾算作反应；接受平静后任一玩耍开始）。",
       "since": null,
       "unverified": false
-    },
-    {
-      "id": "13",
-      "scene": "doll_comfort_sleep",
-      "signature": "face mismatch on \\w+:",
-      "todo": "doll_comfort_sleep：玩偶陪睡的脸被 FaceGate 压住，自 11-29 起的既有问题（原因未查）。",
-      "since": null,
-      "unverified": true
     },
     {
       "id": "14",
@@ -130,14 +114,6 @@
       "signature": null,
       "todo": "合入的 javac_check.sh 没拦住 MomentTest 读新导出演出数据的失败（wp-clip-faces 合入后 CI 才失败）：查单元测试读的是哪份 moments.json。",
       "since": null
-    },
-    {
-      "id": "17",
-      "scene": "hatless_scorn",
-      "signature": "beat face mismatch actor=\\S+ beat=scorn_jeer shown=closed_smile declared=smug",
-      "todo": "hatless_scorn：偶发 scorn_jeer 显示 closed_smile、登记 smug（12-09 辫子分支 1/5，主线 0/3，原因未查）。",
-      "since": null,
-      "unverified": true
     },
     {
       "id": "18",
@@ -165,8 +141,8 @@
     {
       "id": "21",
       "scene": "park_wait_switch",
-      "signature": "wait_impatient beat wait_watch showed face=happy instead of declared=sparkle",
-      "todo": "park_wait_switch：wait_watch 显示 happy 而不是 sparkle（主线同样）。",
+      "signature": "(?:wait_impatient did not switch to and complete another free facility after wait_give_up|missing /uuid=3b4f4afd-d8d8-6bbe-7e35-1e7e10fa1f8a \\[)",
+      "todo": "park_wait_switch：wait_watch 显示 happy 而不是 sparkle 已修：sparkle 的 rise 台阶（T2，`fit enforced reason=rise enforced=happy face=sparkle`）现在在拍子日志里记为 held_by=rise，验期望改为核对拍子自己声明的脸；989c10db3 3/3。本条的签名改为剩下的既有偶发：等不及后有时去玩了空出来的蹦床而不是另一个空游具（缺 `facility session ended kind=SLIDE|CERAMIC`、`did not switch to and complete another free facility`），12-10 末轮 2/3，原因未查。",
       "since": null,
       "unverified": true
     },

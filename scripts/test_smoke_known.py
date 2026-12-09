@@ -148,14 +148,24 @@ class ShippedSignatures(unittest.TestCase):
 
     def test_the_documented_failures_are_known(self):
         for scene, text in (
-                ('hat_sever_tearful', "normal: a beat showed another face than the declared one: ['give_way_notice shown=pursed declared=surprise']"),
-                ('hat_sever_tearful', "x: a beat showed another face than the declared one: ['rebuff_turn_back shown=teary_tongue declared=cry', 'give_way_notice shown=a declared=b']"),
-                ('toy_contest', 'toy beat=contest_won showed pursed, declared smug'),
-                ('hatless_scorn', 'beat face mismatch actor=ab-12 beat=scorn_jeer shown=closed_smile declared=smug'),
-                ('park_wait_switch', 'wait_impatient beat wait_watch showed face=happy instead of declared=sparkle with no holder'),
+                ('toy_contest', r'missing /uuid=9ccd45c5-d4fb-b5ab-db95-192e0c9c8c7b [^\n]*facility session started/'),
+                ('toy_contest', 'the trampoline loser did not take its own turn after the winner'),
+                ('toy_contest', 'the slide contest winner did not start playing after the verdict'),
+                ('park_wait_switch', r'missing /uuid=3b4f4afd-d8d8-6bbe-7e35-1e7e10fa1f8a [^\n]*facility session ended kind=(?:SLIDE|CERAMIC)[^\n]*completed=true\b/'),
+                ('park_wait_switch', 'wait_impatient did not switch to and complete another free facility after wait_give_up'),
                 ('lead_walk', "the owner's pet never spoke lead_hurry"),
                 ('rule_song_sneak', 'Bystander beat bystander_gulp was never spoken')):
             self.assertEqual(self.kind(scene, text), 'KNOWN', text)
+
+    def test_the_fixed_face_signatures_are_now_new(self):
+        # These were ledger entries removed when the shared face-rule fix landed; a recurrence is a regression, not known.
+        for scene, text in (
+                ("hat_sever_tearful", "normal: a beat showed another face than the declared one: ['give_way_notice shown=pursed declared=surprise']"),
+                ("hat_sever_tearful", "x: a beat showed another face than the declared one: ['rebuff_turn_back shown=teary_tongue declared=cry']"),
+                ('toy_contest', 'toy beat=contest_won showed pursed, declared smug'),
+                ('hatless_scorn', 'beat face mismatch actor=ab-12 beat=scorn_jeer shown=closed_smile declared=smug'),
+                ('park_wait_switch', 'wait_impatient beat wait_watch showed face=happy instead of declared=sparkle with no holder')):
+            self.assertEqual(self.kind(scene, text), 'NEW', text)
 
     def test_a_different_failure_of_the_same_scene_is_new(self):
         for scene, text in (
