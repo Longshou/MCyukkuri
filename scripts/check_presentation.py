@@ -402,8 +402,34 @@ def shrunk_classes(allow, soft, java, opened=False):
     return out, scope_java, refused
 
 
+def runtime_problems():
+    """Every semantic id Java requests and every row it can select exists in the exported runtime moments: the game reads that
+    file, so a source-only entry or row (or a stale export) would leave `Performances.play` without a row."""
+    path = D.ASSETS/'yukkuri_presentation/moments.json'
+    if not path.is_file():
+        return [f'{path}: the exported runtime moments are missing']
+    runtime = read(path)
+    data, requested = D.moments(), requested_ids()
+    found = []
+    for semantic in sorted(set(requested)):
+        entry = data['performances'].get(semantic)
+        if entry is None:
+            continue  # selector_problems reports the missing source entry
+        if semantic not in runtime.get('performances', {}):
+            found.append(f'{semantic}: requested by Java but not in the exported runtime performances')
+            continue
+        for spec in entry['rows']:
+            if spec['row'] not in runtime.get('moments', {}):
+                found.append(f'{semantic}: row {spec["row"]} is not in the exported runtime moments')
+    for semantic, entry in sorted(runtime.get('performances', {}).items()):
+        for spec in entry['rows']:
+            if spec['row'] not in runtime.get('moments', {}):
+                found.append(f'{semantic}: exported row {spec["row"]} is not in the exported runtime moments')
+    return found
+
+
 def problems(allow):
-    found = face_problems() + hold_problems() + state_override_problems() + selector_problems()
+    found = face_problems() + hold_problems() + state_override_problems() + selector_problems() + runtime_problems()
     hard, soft, java = classification()
     found += hard + class_gate(allow, soft, java)
     pairs = identical_pairs()

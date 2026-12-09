@@ -71,6 +71,11 @@ public final class Performances {
                 PresentationFit.feeling(PresentationFit.RULES, feeling(semantic, row)));
     }
 
+    /** The clip the same facts select, for a beat or a log that names the action the performance declares before it may be refused. */
+    public static String clip(String semantic, Facts facts) {
+        return Moments.clip(Moments.performanceRow(semantic, facts));
+    }
+
     /**
      * The feeling key of a selected row ({@link PresentationFit#feeling}): the entry's classification describes its default row; a row a
      * fact chose ({@code when}: a scared, a bold, a fled individual) is that individual's own feeling, so only its tears are checked.
