@@ -670,10 +670,11 @@ public final class HabitatLife {
             if(entity.level() instanceof ServerLevel level)SearchBudget.cancel(level,entity,Purpose.GRANARY,0);Rations.fetchAbort(rationFetch);rationFetch=null;
             stealing=rationLoad=false;homes.stop(task);plants.stop();contact.reset();seasonal.resetLoad();task=Task.NONE;targetItem=null;targetBlock=null;
             seasonal.clearShareTarget();granary=null;wait=(int)(80/entity.species().traits().chore());ticks=buildTicks=0;entity.getNavigation().stop(); }
-    /** Cheek pouches (Reimu only): after the first portion, take more of the same food lying within reach, up to the species' capacity. */
+    /** Cheek pouches (Reimu only): after the first portion, take more of the same food lying within reach, up to the species' capacity (never past the mouth's). */
     private void cheekFill() {
         if(!carrying().is(YukkuriEntity.FOOD))return;
-        while(carrying().getCount()<entity.species().cheekCapacity()) {
+        int cap=Math.min(entity.species().cheekCapacity(),MouthOccupancy.capacity(entity));
+        while(carrying().getCount()<cap) {
             var source=!targetItem.getItem().isEmpty()&&ItemStack.isSameItemSameComponents(targetItem.getItem(),carrying())?targetItem
                     :level().getEntitiesOfClass(ItemEntity.class,entity.getBoundingBox().inflate(2.5),it->it!=targetItem&&it.isAlive()&&!it.hasPickUpDelay()
                             &&ItemStack.isSameItemSameComponents(it.getItem(),carrying())).stream().findFirst().orElse(null);

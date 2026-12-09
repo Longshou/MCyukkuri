@@ -13,6 +13,7 @@ import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.family.FamilyLife;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.life.YukkuriConfig;
+import io.github.longshou.mcyukkuri.motor.MouthOccupancy;
 import io.github.longshou.mcyukkuri.season.Season;
 import io.github.longshou.mcyukkuri.season.Seasons;
 import java.util.UUID;
@@ -471,7 +472,7 @@ public final class SettlementLife {
             // Close enough to put the mouth to the store (inside the burrow or at its feeding side).
             if (entity.distanceToSqr(Vec3.atCenterOf(pile.getBlockPos())) <= 3.5 * 3.5 || home.contains(entity.blockPosition()) && entity.distanceToSqr(Vec3.atCenterOf(pile.getBlockPos())) <= 6 * 6) {
                 packedFor = group.migrateSince;
-                int packed = entity.habitat().packForMove(pile, Rations.FETCH_MAX);
+                int packed = entity.habitat().packForMove(pile, Math.min(Rations.FETCH_MAX, MouthOccupancy.capacity(entity)));
                 if (packed > 0) {
                     Performances.play(entity, "sad.migrate_pack", Facts.of("migrate_pack"));
                     StatusEvents.note(entity, "migrate packed " + packed);
