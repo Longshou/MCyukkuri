@@ -55,25 +55,20 @@ ART = {
     'mouth_soft': ['..............', '..............', '..............', '..............', '..............',
                    '....W....W....', '.....WWWW.....', '..............', '..............', '..............',
                    '..............', '..............'],
-    # Ecstatic rounded open shout mouth with visible pink tongue (sukkiri_squeeze, open_mouth=True).
-    'mouth_sukkiri_shout': ['..............', '..............', '....AAAAAA....', '...AMMMMMMA...',
-                            '..AMMMMMMMMA..', '..AMMMMMMMMA..', '..AMTTTTTTMA..', '...ATTLTTTA...',
-                            '....AAAAAA....', '..............', '..............', '..............'],
 }
 STD = dict(
     flush_l='cef8e0a1eb', flush_r='088dd556db',
     blank='fd1165af5d',
     blush_l='4f872d58d2', blush_r='1890bec72e',
     soft_calm_l='9130e65ac1', soft_calm_r='7b11ed6965',
-    worry_calm_l='e77797ddf6', worry_calm_r='2209438ee6',
+    cry_mouth='d021832ded',
     sleep_eye='5977a2811d',
 )
 # id: (base preset, label, slots, note). Eye names get a mirrored right part.
 FACES = {
-    'sukkiri_squeeze': ('impact', '潮红挤眼喊', {'face_brow_left': 'worry_calm_l', 'face_brow_right': 'worry_calm_r',
-                                               'face_blush_left': 'flush_l', 'face_blush_right': 'flush_r',
-                                               'face_mouth': 'mouth_sukkiri_shout', 'face_effect_mouth': 'blank'},
-                        'release peak: lifted ecstatic brows, even-weight squeezed eyes, joyful open shout mouth with tongue on deep flushed cheeks'),
+    'sukkiri_squeeze': ('impact', '潮红挤眼喊', {'face_blush_left': 'flush_l', 'face_blush_right': 'flush_r',
+                                               'face_mouth': 'cry_mouth', 'face_effect_mouth': 'blank'},
+                        'release peak: strong brows, even-weight squeezed eyes, intense open shout on deep flushed cheeks'),
     'sukkiri_dazed': ('open_smile', '失神', {'eye': 'eye_dazed', 'face_blush_left': 'flush_l', 'face_blush_right': 'flush_r',
                                            'face_mouth': 'mouth_slack', 'face_effect_mouth': 'blank'},
                       'after release: heavy lids, the pupil drifted up, slack small mouth, flushed; no drool'),

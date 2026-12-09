@@ -5,14 +5,14 @@
   "recipe": {
     "source": "tools/author_feeling_faces.py",
     "base": "neutral",
-    "note": "looking down on someone: slanted half-lidded side-glancing eyes, smug brows, a one-sided lopsided smirk"
+    "note": "looking down on someone: lidded eyes on the pupil, smug brows, a lopsided smirk"
   },
   "parts": {
-    "face_eye_left": "expressions/parts/fb682148155548e470fd.png",
-    "face_eye_right": "expressions/parts/ea9a2920d1b141d0ee5f.png",
+    "face_eye_left": "expressions/parts/4e7eae754fe20e93e2a8.png",
+    "face_eye_right": "expressions/parts/8ea6755ac79ae95560df.png",
     "face_brow_left": "expressions/parts/4a98859cf98b258429a1.png",
     "face_brow_right": "expressions/parts/b264b54ca9cb1c185a10.png",
-    "face_mouth": "expressions/parts/ba00d7379fa17f012dcf.png",
+    "face_mouth": "expressions/parts/d4c45f871ca26e816482.png",
     "face_blush_left": "expressions/parts/83cd598f7e2b72f72b9b.png",
     "face_blush_right": "expressions/parts/bd95916065ebe3bd678c.png",
     "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",

@@ -10,7 +10,7 @@
   "status": "pending_confirmation",
   "basis": "wiki species/myon L05《赤い眼のみょん》：红眼个体遭群落迷信；DEVELOPMENT_PLAN 4.2 红眼作为稀有外观",
   "operations": {
-    "recoloured_eye_pixels": 7026
+    "recoloured_eye_pixels": 7050
   },
   "textures": {
     "afraid": "454f4c983c6af33708d726d5a49ba66646eca6ee794ea0ba7cb31820cb6f333b",
@@ -49,7 +49,7 @@
     "dying_blank": "f10b5346adc93fd80f72e1db18e97c2086ad6f3621e1df3a19661aaa155d7dd4",
     "dying_closed": "f506a4d99721bbabfa235e20488b1720b766f4ad37d2e2677e66cfa053ce4010",
     "dying_closed_b": "6168485a6f5299730eaf4b2eb11fae93c1e8b6c1851be2f923a6d7705a97c04d",
-    "endure": "ee38c2a78b4273a5bae5f81ce2d947cc8036c27547853c45edcc7b2e69a88718",
+    "endure": "66504cf82d40f021c1b513cf78ccd47d8106ad6861f8bb141821a4ec943e170f",
     "envy": "533c0b8632b246a95540302220dd6ace0b55c5ef5fbbfad0356ef9157e35837d",
     "flick_dull": "89913495edec1992a7c4f163417afae33ab7ea320feecb0601b8fd13d056e4d3",
     "flushed_smile": "d6bede60222b08229f6bb14d110c69a3227650edc5eb58d955b1e2063d61f555",
@@ -63,7 +63,7 @@
     "horrified": "7573927ac27e3c6a5051a0ff0b5410466e2d1828b3d1a7a3927ad5e7d853837c",
     "horrified_b": "80f2262a64f3b06e004f05716b99139b16e17a0db4f8b7637aed740a68e08227",
     "impact": "bee946d0f6b7a6951c8c4c6d5490cc04797b7315d4f87cec126a964d86949924",
-    "impact_teary": "76a2e4b181f6533f85a3d261418c074137904110c33be7eead08a2637026a16a",
+    "impact_teary": "d9abdc91671769e6d6ae141188d1f2d0424ef79f5e657844ed5ec319c5c187d6",
     "landing": "f5758958687e5a38385ad4055346b6a0f32fb49271c2b9968465bfc748459785",
     "leak_flow": "92ecd95ee7e0d66823183f05e93a285f0be0c3e3e814f23bc09d74032cd809b8",
     "leak_startle": "dfc5dfbc8e678f26b1cb481a9ee99eeaae7734270ee59b33bc8031e1966bc5b9",
@@ -96,7 +96,7 @@
     "sleep_b": "88356c634b3f87c409f9ed77e6cd581921f5eb27827f1cfd7735a4c58d08c6b5",
     "sleepy": "a780764fdb0e6d7e7784ab907f350e0c03a52337fd382b60c31fd0e3fd736d9c",
     "smug": "94a43b3e3f5edecfd449e3ced6ffcba384821f017ac2f222ee093e37abe8d1f7",
-    "sneer": "77aab26fb3124cebb31831d676bbbfdd027e0b21b223b69d76c845026ba4f94a",
+    "sneer": "ba5ae22f32fbacdfc0172cd0a7b704c39644f3d75e97a47eea12ee7cfc29a091",
     "sparkle": "88c30d8322d28df7e33c69c8944196ec7ce55fa9ad17b0bee96100f64c36ee18",
     "squashed": "4e30749931818d0671164c854ac8c5d04e35a79a2b5593c040f9dc972416eac1",
     "squeezed_cry_tears": "9c014a8d51dd01246071cb957f0878a43f6168ceb4f56180e84e728763a0164b",
@@ -107,9 +107,9 @@
     "sukkiri_grin": "6e3f9c21c056f33f992989655d0933890aa6ef74d65aaad57b5a26b35b638002",
     "sukkiri_manic": "6d0662325d862d59fd4db3bdf059bc532bb302f14847f7f061a35b8713ae8694",
     "sukkiri_smug": "e6c7edc0f10461d361002fb35cb5bfb11a1d522a5919e54f49fa01f3d5c6e925",
-    "sukkiri_squeeze": "48f0caa091890fe7c849a82fc50b4ef004215b1bf0f4df4a29614ff96c0b5f38",
+    "sukkiri_squeeze": "de2c61ba90dea4a76818b71a72ab8afffda04a7f32dedf1a1a650cadcc11e6af",
     "sukkiri_tender": "f2d15f0469e43e9c6a5d4f93ce236c2b6c79929a7ecc3dc730a6b22634efb0be",
-    "surprise": "636fcc0ca42816682e0c8dc8a3176780b70495fd219d76d4ca64751e29d12543",
+    "surprise": "8c83cf7b2daaba7ff56f920754c61aae864d982abbed09d07fdb4ab1370acb1d",
     "teary": "89172747221f6d4ad6f7d079c4b147483c50ac4a05ff7b0c6ceefc548b4479c8",
     "teary_b": "4e40814c4be0fbfade341ba89dd124a69735bf976b9c435e85ddb16b4c2a9c14",
     "teary_frown": "8143be8bf15c623ca79874f2ae17e41de4fcf2684ec3e062974264f048ad5d77",

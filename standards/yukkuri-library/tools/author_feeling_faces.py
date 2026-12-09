@@ -41,17 +41,9 @@ ART = {
     'eye_shut': ['...............', '...............', '...............', '...............', '...............',
                  '...............', '..A.........A..', '..AA.......AA..', '...AAAAAAAAA...', '...............',
                  '...............', '...............'],
-    # Slanted half-lidded side-glancing contempt eyes for sneer (unmirrored: both irises glance right;
-    # outer upper lids flicked up symmetrically; distinct from smug, sukkiri_smug, and envy).
-    'eye_sneer_left': ['...............', '...............', '...............', '...............', '..AAA..........',
-                       '...AAAAAAAAAA..', '...ABBBCCCCA...', '...ABBBCCBCA...', '....ABBCCCA....', '.....AEEEA.....',
-                       '......AAA......', '...............'],
-    'eye_sneer_right': ['...............', '...............', '...............', '...............', '..........AAA..',
-                        '..AAAAAAAAAA...', '...ABBBCCCCA...', '...ABBBCCBCA...', '....ABBCCCA....', '.....AEEEA.....',
-                        '......AAA......', '...............'],
-    # One-sided lopsided 1 px warm-brown smirk (flat/dipped left to sharp high right corner).
-    'mouth_smirk': ['..............', '..............', '..............', '...........W..', '..........W...',
-                    '........WW....', '...WWWWW......', '..W...........', '..............', '..............',
+    # Lopsided slightly rounded 1 px warm-brown V smirk (r3, chosen by user in Round 5).
+    'mouth_smirk': ['..............', '..............', '..............', '..........W...', '...W.....W....',
+                    '....W...W.....', '.....WWW......', '..............', '..............', '..............',
                     '..............', '..............'],
     # Smooth 1 px warm-brown arc frown with both corners turned down.
     'mouth_frown': ['..............', '..............', '..............', '..............', '.....WWWW.....',
@@ -93,8 +85,8 @@ GLAZED = {'face_eye_left': 'dull_eye', 'face_eye_right': 'dull_eye',
 # id: (base preset, label, group, slots, note)
 FACES = {
     'sneer': ('neutral', '嘲讽', '生气 / 鼓脸',
-              {'face_eye_left': 'eye_sneer_left', 'face_eye_right': 'eye_sneer_right', **SMUG_BROWS, 'face_mouth': 'mouth_smirk'},
-              'looking down on someone: slanted half-lidded side-glancing eyes, smug brows, a one-sided lopsided smirk'),
+              {'face_eye_left': 'smug_eye_l', 'face_eye_right': 'smug_eye_r', **SMUG_BROWS, 'face_mouth': 'mouth_smirk'},
+              'looking down on someone: lidded eyes on the pupil, smug brows, a lopsided smirk'),
     'envy': ('neutral', '眼红', '生气 / 鼓脸',
              {'face_eye_left': 'eye_side', 'face_eye_right': 'eye_side', **SMUG_BROWS, 'face_mouth': 'mouth_sulk'},
              'coveting what another has: a side glance under a flat lid, knit brows, a small sulking frown'),

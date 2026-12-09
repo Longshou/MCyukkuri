@@ -5,18 +5,18 @@
   "recipe": {
     "source": "tools/author_sukkiri_faces.py",
     "base": "impact",
-    "note": "release peak: lifted ecstatic brows, even-weight squeezed eyes, joyful open shout mouth with tongue on deep flushed cheeks"
+    "note": "release peak: strong brows, even-weight squeezed eyes, intense open shout on deep flushed cheeks"
   },
   "parts": {
     "face_eye_left": "expressions/parts/f0a73afebc16f9a314ae.png",
-    "face_brow_left": "expressions/parts/e77797ddf6d06dfc532d.png",
+    "face_brow_left": "expressions/parts/4a98859cf98b258429a1.png",
     "face_blush_left": "expressions/parts/cef8e0a1ebaf2b15b078.png",
     "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
     "face_eye_right": "expressions/parts/2fe4bd43ffea53b76344.png",
-    "face_brow_right": "expressions/parts/2209438ee68cdc39944a.png",
+    "face_brow_right": "expressions/parts/b264b54ca9cb1c185a10.png",
     "face_blush_right": "expressions/parts/088dd556db919dec1f3b.png",
     "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
-    "face_mouth": "expressions/parts/a7476ffdef887c649f6a.png",
+    "face_mouth": "expressions/parts/d021832ded05b143e673.png",
     "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
   },
   "sources": [],
