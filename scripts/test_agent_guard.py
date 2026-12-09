@@ -15,6 +15,7 @@ WT = "F:/yukkuri/.worktrees/wp-agent-hooks"
 OTHER_WT = "F:/yukkuri/.worktrees/x"
 SRC = "F:/yukkuri/src"
 GUARD = str(Path(__file__).resolve().parent / "agent_guard.py")
+DERIVED_MAIN = guard.MAIN_ROOT_TEXT  # what the subprocess derives from its own path
 
 # (kind, payload) -- kind "shell" is a Bash command, "path" a Write/Edit file path; cwd follows.
 DENIED = [
@@ -83,6 +84,7 @@ DENIED = [
     ("shell", "git -C F:/yukkuri reset --hard", WT),
     ("shell", "git -C \"/f/yukkuri\" reset --hard", WT),
     ("shell", "cd . && git clean -fd", MAIN),
+    ("shell", "git status && sed -i 's/a/b/' x", WT),
     ("shell", "cd .. && git reset --hard", SRC),
     ("shell", "cd ../.. && git reset --hard", WT),
     ("shell", "FOO=1 git reset --hard", MAIN),
@@ -97,7 +99,9 @@ DENIED = [
     ("path", "F:/yukkuri/.worktrees/x/.local/refactor/reports/p.md", WT),
     ("path", "F:/yukkuri/.worktrees/x/.local/refactor/briefs/b.md", WT),
     ("path", "F:/yukkuri/.worktrees/x/.local/reports/p.md", WT),
+    ("path", ".local/refactor/reports/x.md", WT),
     ("path", "docs/TODO.md", MAIN),
+    ("path", "../../AGENTS.md", WT),
 ]
 
 ALLOWED = [
@@ -245,7 +249,7 @@ class AgentGuardTests(unittest.TestCase):
         result = self.run_guard(allowed)
         self.assertEqual(result.returncode, 0)
         self.assertEqual(result.stderr, "")
-        edit = json.dumps({"tool_name": "Edit", "tool_input": {"file_path": guard.MAIN_ROOT_TEXT + "/docs/TODO.md"},
+        edit = json.dumps({"tool_name": "Edit", "tool_input": {"file_path": DERIVED_MAIN + "/docs/TODO.md"},
                            "cwd": WT})
         self.assertEqual(self.run_guard(edit).returncode, 2)
 
@@ -265,7 +269,7 @@ class AgentGuardTests(unittest.TestCase):
         allowed = json.dumps({"toolCall": {"name": "run_shell_command", "args": {"command": "printenv PATH"}}})
         self.assertEqual(json.loads(self.run_guard(allowed, gemini=True).stdout)["decision"], "allow")
         write = json.dumps({"toolCall": {"name": "write_file",
-                                         "args": {"file_path": guard.MAIN_ROOT_TEXT + "/AGENTS.md"}}})
+                                         "args": {"file_path": DERIVED_MAIN + "/AGENTS.md"}}})
         self.assertEqual(json.loads(self.run_guard(write, gemini=True).stdout)["decision"], "deny")
         broken = self.run_guard("not json", gemini=True)
         self.assertEqual(json.loads(broken.stdout)["decision"], "allow")
