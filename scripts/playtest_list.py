@@ -1,9 +1,11 @@
 """Map current TODO items to museum scenes by ID or number.
 
 Markdown on stdout lists open items changed between the last played and installed runtime. Menu JSON lists all
-failed retests and items ready for playtest, marking the items from that diff as fresh.
+failed retests and items ready for playtest, marking the items from that diff as fresh; scenes the player only watches
+stay out of it and are accepted from their demo on the review inbox instead (lead.md).
 
     python scripts/playtest_list.py [--since <commit>] [--until <commit>] [--menu-json PATH] [--scenes-json PATH]
+                                    [--demo-needed]
 """
 import argparse
 import difflib
@@ -187,6 +189,23 @@ def load_museum():
     return scenes, numbers, [(f.title, [s.id for s in f.scenarios]) for f in FIELDS]
 
 
+def watch_only(scene_id):
+    """Whether the player is handed nothing and asked to do nothing in this scene, so its demo is the whole show
+    (museum_scenarios.HANDS_ON lists the scenes whose point needs the player's hand anyway). A scene number (`WT-13`) names
+    the scene too. Read through the module each time: the review server swaps it when a scene source changes."""
+    import museum_scenarios
+
+    scene = (next((s for s in museum_scenarios.S if s.id == scene_id), None)
+             or next((s for s in museum_scenarios.S if s.number == scene_id), None))
+    return scene is not None and museum_scenarios.watch_only(scene)
+
+
+def playtest_verdict(sid, until=None):
+    """The verdict a scene's 通过／不通过 writes: the scene and the installed runtime's first nine digits (lead.md).
+    The in-game rows (playtest.js) and a watch-only scene's demo card both use this id."""
+    return f'playtest.{sid}.{(until or installed_commit())[:9]}'
+
+
 def scene_refs(text, scenes, numbers):
     """Scene ids named by a backticked id or a scene number, dashed (TN-29) or compact (TN29)."""
     ids = [i for i in re.findall(r'`([a-z][a-z0-9_]*)`', text) if i in scenes]
@@ -267,7 +286,7 @@ def build(since, until):
             unnamed.append((name, status, ''))
             continue
         for i in ids:
-            r = rows.setdefault(i, dict(watches=[watch[i]] if i in watch else [], status=status))
+            r = rows.setdefault(i, dict(watches=[watch[i]] if i in watch else [], status=status, watch_only=watch_only(i)))
             if RANK[status] < RANK[r['status']]:
                 r['status'] = status
     fields = []
@@ -278,9 +297,9 @@ def build(since, until):
     return dict(scenes=scenes, fields=fields, rows=rows, unnamed=unnamed, gone=gone, skipped=skipped, items=items)
 
 
-def menu(current, fresh_texts, scenes, numbers, field_order):
+def scene_rows(current, fresh_texts, scenes, numbers, field_order):
     """One row per scene: a performance several items point at shows once, with the worst status of its items,
-    its one hand-written watch text and fresh if any item is fresh."""
+    its one hand-written watch text and fresh if any item is fresh. `watch_only` marks a scene the player only watches."""
     order = {sid: i for i, sid in enumerate(sid for _, ids in field_order for sid in ids)}
     rows = []
     by_scene = {}
@@ -300,6 +319,7 @@ def menu(current, fresh_texts, scenes, numbers, field_order):
             continue
         for sid in ids:
             r = by_scene.setdefault(sid, dict(status=status, title=scenes[sid][1], watch=watch.get(sid, ''), fresh=False,
+                                              watch_only=watch_only(sid),
                                               scenes=[dict(id=sid, label=scenes[sid][1], field=scenes[sid][0])]))
             if RANK[status] < RANK[r['status']]:
                 r['status'] = status
@@ -308,10 +328,51 @@ def menu(current, fresh_texts, scenes, numbers, field_order):
     for sid, title in inbox_scenes(scenes, numbers):
         r = by_scene.setdefault(sid, dict(status='已接入待试玩', title=scenes[sid][1],
                                           watch=watch.get(sid, '') or title[:WATCH_MAX], fresh=False,
+                                          watch_only=watch_only(sid),
                                           scenes=[dict(id=sid, label=scenes[sid][1], field=scenes[sid][0])]))
         r['fresh'] = True
     rows += list(by_scene.values())
     return sorted(rows, key=lambda row: (RANK[row['status']], not row['fresh'], order[row['scenes'][0]['id']]))
+
+
+def menu(current, fresh_texts, scenes, numbers, field_order):
+    """The in-game 待看 rows and the M menu: the scenes that need the player's own hand. A scene the player only watches
+    is accepted from its demo on the review inbox instead (lead.md)."""
+    return [row for row in scene_rows(current, fresh_texts, scenes, numbers, field_order) if not row['watch_only']]
+
+
+def demo_commit(directory):
+    """The source commit a recorded demo under .local/previews/demo-<scene> was made from: the Colab job's meta, else the
+    digest's recording. None when the recording kept none (a local run)."""
+    meta = directory/'colab_meta.json'
+    if meta.is_file():
+        return json.loads(meta.read_text(encoding='utf-8-sig')).get('commit')
+    digest = directory/'digest.json'
+    if digest.is_file():
+        return (json.loads(digest.read_text(encoding='utf-8-sig')).get('recording') or {}).get('commit')
+    return None
+
+
+def demo_current(commit, until):
+    """Whether a demo's source commit carries the installed runtime's code: the runtime commit itself or a later one
+    (demos are recorded from the branch's HEAD, which is usually ahead of the runtime)."""
+    return bool(commit) and subprocess.run(
+        ['git', '-C', str(HERE), 'merge-base', '--is-ancestor', until, commit], **NO_WINDOW).returncode == 0
+
+
+def demo_needed(until=None, previews=None):
+    """The watch-only playtest scenes whose demo was not recorded on the installed runtime's code, in menu order."""
+    until = until or installed_commit()
+    previews = previews or ROOT/'.local/previews'
+    current = todo_items((ROOT/'docs/TODO.md').read_text(encoding='utf-8'))
+    rows = [row for row in scene_rows(current, set(), *load_museum()) if row['watch_only']]
+    needed = []
+    for row in rows:
+        sid = row['scenes'][0]['id']
+        directory = previews/f'demo-{sid}'
+        if not directory.is_dir() or not demo_current(demo_commit(directory), until):
+            needed.append(sid)
+    return needed
 
 
 def menu_payload(since=None, until=None):
@@ -347,7 +408,8 @@ def markdown(d, since, until, played_from):
         out.append('')
         for i in sorted(sids, key=lambda i: RANK[d['rows'][i]['status']]):
             r = d['rows'][i]
-            out.append(f"- {d['scenes'][i][1]}｜{r['status']}｜{'；'.join(r['watches'])}")
+            # A watch-only scene is accepted from its demo on the review inbox, not in game (lead.md).
+            out.append(f"- {d['scenes'][i][1]}｜{r['status']}{'｜录像验收' if r['watch_only'] else ''}｜{'；'.join(r['watches'])}")
         out.append('')
     if d['gone']:
         out += ['## 其他', '']
@@ -362,7 +424,12 @@ def main():
     ap.add_argument('--until', help='override the installed runtime commit')
     ap.add_argument('--menu-json', type=Path, help='write the in-game playtest list')
     ap.add_argument('--scenes-json', type=Path, help='write the in-game scene catalog')
+    ap.add_argument('--demo-needed', action='store_true',
+                    help='print the watch-only playtest scenes whose demo is not recorded at the installed runtime')
     a = ap.parse_args()
+    if a.demo_needed:
+        print('\n'.join(demo_needed(a.until)))
+        return
     if a.scenes_json:
         import museum_scenarios  # registers the scenes on each field
         from museum_fields import FIELDS, GROUPS

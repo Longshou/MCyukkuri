@@ -55,6 +55,8 @@ class Scenario:
         self.id, self.field, self.title, self.hint = sid, field, title, hint
         # self.number is set once every scenario exists (``_number_scenes``), so that the pond tour order is known.
         self.watch, self.wait, self.retry, self.asks, self.note = watch, wait, retry, asks, note
+        # Set from HANDS_ON once every scenario exists (below): the player must act to see the scene even without an item.
+        self.hands_on = False
         self.lines, self.give, self.env = surface_demo_lines(sid,lines), list(give), env or {}
         # settings that need the individuals to stand on the ground (a conception, a boat, a landing-dependent survey) run two seconds after the start hold is released;
         # `at_spawn` is only for commands that need no grounded body (a home works on a just-summoned one)
@@ -174,3 +176,24 @@ for _part_name in _PARTS:
     _part_path = _PARTS_DIR / _part_name
     exec(compile(_part_path.read_text(encoding='utf-8'), str(_part_path), 'exec'), globals())
 del _part_name, _part_path
+
+# Scenes whose point needs the player's own hand even though the scene hands them no item: an option picked in the interaction
+# wheel, a right-click, a rule toggled there, a prop broken or a doll picked up. A demo recorded without a player cannot show
+# these, so they stay in the in-game playtest instead of being accepted from the inbox demo collection (lead.md).
+HANDS_ON = frozenset("""
+home_greedy pile_guard pet_food_empty toilet attack_witness doll_take return_jealousy kin_comfort house_health sweet_sleep
+rule_song_hold rule_song_sneak rule_song_interrupt rule_ask_innocent rule_question_lie rule_yard rule_dance_sneak
+certify_bronze rump_dance rump_dance_shy rump_dance_loose rump_dance_aq
+pet_call_come pet_call_follow pet_call_stay pet_call_nest pet_answers pet_ask_repeat pet_wake_scold pet_sandbox_yard
+pet_ladder pet_ladder_innocent wheel_gripped wheel_carried wheel_verdict wheel_afar grip_kin grip_kin_wild waste_demo
+""".split())
+assert HANDS_ON <= {s.id for s in S}, HANDS_ON - {s.id for s in S}
+assert not any(s.give for s in S if s.id in HANDS_ON), 'an item already keeps the scene in the in-game playtest'
+for _scene in S:
+    _scene.hands_on = _scene.id in HANDS_ON
+del _scene
+
+
+def watch_only(scene):
+    """The player is handed nothing and asked to do nothing: a demo recorded without a player shows the whole scene."""
+    return not scene.give and not scene.hands_on

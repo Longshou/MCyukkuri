@@ -1302,7 +1302,9 @@ def verify_inbox_card(target, card_id, expect_present, items):
     markup = index_path.read_text(encoding='utf-8')
     marker = f'data-card-id="{E(card_id, quote=True)}"'
     if is_demo({'id': card_id}):
-        in_index = card_id in _collection_ids(markup)
+        # A demo card rides in the collection as its verdict id (the playtest id when the player only watches the scene).
+        token = demo_verdict(target.parent, card_id)[0]
+        in_index = token in _collection_ids(markup)
         demos_path = target.parent / COLLECTION / 'index.html'
         in_demos = demos_path.is_file() and marker in demos_path.read_text(encoding='utf-8')
         if expect_present and not (in_index and in_demos):
@@ -1318,8 +1320,8 @@ def verify_inbox_card(target, card_id, expect_present, items):
     collection_tokens = _collection_ids(markup)
     missing = [
         item['id'] for item in items
-        if (item['id'] not in collection_tokens if is_demo(item)
-            else f'data-card-id="{E(item["id"], quote=True)}"' not in markup)
+        if shown(item) and (demo_verdict(target.parent, item['id'])[0] not in collection_tokens if is_demo(item)
+                            else f'data-card-id="{E(item["id"], quote=True)}"' not in markup)
     ]
     if missing:
         raise RuntimeError(f'Inbox index verification failed: items.json cards missing from {index_path}: {", ".join(missing)}')
@@ -1508,6 +1510,33 @@ def is_demo(item):
     return item['id'].startswith('demo-')
 
 
+def watch_only_scene(scene_id):
+    """A scene the player only watches: its verdict is the playtest accept of its demo, not a listed playtest row (lead.md)."""
+    import playtest_list
+
+    return playtest_list.watch_only(scene_id)
+
+
+def shown(item):
+    """Whether the inbox page shows this item's card: a manually listed playtest scene the player only watches does not
+    (its demo in the collection carries the accept)."""
+    return not ((item.get('kind') or infer_kind(item)) == 'playtest' and item.get('scene')
+                and watch_only_scene(item['scene']))
+
+
+def demo_verdict(out, card_id):
+    """(verdict id, kind) of a demo card. A watch-only scene's demo writes the same `playtest.<scene>.<runtime>` record as the
+    in-game 待看 row, so passing it frees the scene; a hands-on scene's demo keeps its own `demo-<scene>` record."""
+    import playtest_list
+
+    path = Path(out)/card_id/'digest.json'
+    digest = read(path) if path.is_file() else {}
+    scene = (digest.get('scene') or {}).get('id') or card_id[len('demo-'):]
+    if not playtest_list.watch_only(scene):
+        return card_id, 'motion'
+    return playtest_list.playtest_verdict(scene), 'playtest'
+
+
 def verdict_records(out=None):
     from review_verdicts import latest
 
@@ -1525,16 +1554,18 @@ def collection_card(item):
             f'<div class="meta"><a class="open" target="_blank" rel="noopener" href="{E(item["url"], quote=True)}">打开合集</a></div></article>')
 
 
-def demo_card(item, digest, records):
-    """One demo in the collection: its videos, the scene line, and its own pass/fail verdict (id `demo-<scene>`)."""
+def demo_card(item, digest, records, out):
+    """One demo in the collection: its videos, the scene line, and its pass/fail verdict (its own `demo-<scene>` id, or the
+    scene's playtest id when the player only watches it)."""
     ident = item['id']
+    verdict, kind = demo_verdict(out, ident)
     base = f'../{ident}/'
     videos = [segment['file'] for segment in digest.get('segments', ())] or sorted(
-        path.name for path in (OUT/ident).glob('demo*.mp4'))
+        path.name for path in (Path(out)/ident).glob('demo*.mp4'))
     clips = ''.join(
         f'<figure><video controls preload="none" poster="{E(base, quote=True)}thumb.jpg" src="{E(base + name, quote=True)}"></video>'
         f'<figcaption>第 {number}/{len(videos)} 段</figcaption></figure>' for number, name in enumerate(videos, 1))
-    record = records.get(ident)
+    record = records.get(verdict)
     recorded = digest.get('recording', {}).get('recorded') or ''
     chips = f'<span class="badge">待审</span><span class="chip-status">录像 {E(recorded[5:16].replace("T", " "))}</span>'
     if record and recorded and record['ts'] < recorded:
@@ -1542,11 +1573,13 @@ def demo_card(item, digest, records):
     if digest.get('flags'):
         chips += f'<span class="chip-status">自动标记 {len(digest["flags"])}</span>'
     title = item['title']
+    if kind == 'playtest':
+        title = (digest.get('scene') or {}).get('label') or title
     return (f'<article class="card demo" data-card-id="{E(ident, quote=True)}" data-reviewable data-status="pending">'
             f'<h3><a target="_blank" rel="noopener" href="{E(item["url"], quote=True)}">{E(title)}</a></h3>'
             f'<p class="decision">{E(item.get("decision", ""))}</p><div class="clips">{clips}</div>'
             f'<div class="meta">{chips}</div>'
-            f'<div data-verdict-id="{E(ident, quote=True)}" data-kind="motion" data-title="{E(title[:80], quote=True)}"></div></article>')
+            f'<div data-verdict-id="{E(verdict, quote=True)}" data-kind="{kind}" data-title="{E(title[:80], quote=True)}"></div></article>')
 
 
 def write_demo_collection(out, demos, records):
@@ -1561,13 +1594,14 @@ def write_demo_collection(out, demos, records):
     groups = {}
     for card in sorted(cards, key=lambda c: c[0], reverse=True):
         groups.setdefault(card[1], []).append(card)
-    pending = sum(1 for item in demos if item['id'] not in records)
+    verdicts = {item['id']: demo_verdict(out, item['id'])[0] for item in demos}
+    pending = sum(1 for ident in verdicts.values() if ident not in records)
     sections = []
     for field, rows in groups.items():
-        waiting = sum(1 for _, _, item, _ in rows if item['id'] not in records)
+        waiting = sum(1 for _, _, item, _ in rows if verdicts[item['id']] not in records)
         sections.append(f'<section class="kind" data-kind="motion"><h2>{E(field)}<small>待审 <span class="pending-count">{waiting}</span>'
                         f' / 共 {len(rows)}</small></h2><div class="cards demos">'
-                        + ''.join(demo_card(item, digest, records) for _, _, item, digest in rows) + '</div></section>')
+                        + ''.join(demo_card(item, digest, records, out) for _, _, item, digest in rows) + '</div></section>')
     head = (f'<header><h1>动作待审合集</h1><span>待审 <b id="pending-total">{pending}</b> / 共 {len(demos)} 段</span>'
             '<label class="filter"><input type="checkbox" id="only-pending"> 只看待审</label>'
             '<a href="../inbox/index.html">待你查看</a></header>')
@@ -1595,8 +1629,9 @@ def write_inbox_page(target, items, entries=()):
     items = [item for item in items if not is_demo(item)]
     if demos:
         pending, thumb = write_demo_collection(out, demos, verdict_records(out))
-        items.append(dict(id=COLLECTION, kind='motion', collection=True, ids=[item['id'] for item in demos], pending=pending,
-                          thumb=thumb, url=f'../{COLLECTION}/index.html', title='动作待审合集',
+        items.append(dict(id=COLLECTION, kind='motion', collection=True, pending=pending, thumb=thumb,
+                          ids=[demo_verdict(out, item['id'])[0] for item in demos],
+                          url=f'../{COLLECTION}/index.html', title='动作待审合集',
                           decision='逐段看录像，每段点通过或不通过（不通过时写哪里不对）'))
     else:
         (out / COLLECTION / 'index.html').unlink(missing_ok=True)
@@ -1617,9 +1652,11 @@ def write_inbox_page(target, items, entries=()):
         sections.append(f'<section class="kind" data-kind="{kind}"><h2>{name}<small>{count}</small></h2>'
                         f'<div class="cards">{cards}</div></section>')
     pending = sum(1 for item in items if (item.get('kind') or infer_kind(item)) in REVIEWABLE)
-    # The in-game 待看 rows and the manually listed scenes are filled in by playtest.js from the server's /playtest.
+    # The in-game 待看 rows and the manually listed scenes are filled in by playtest.js from the server's /playtest. A scene the
+    # player only watches is accepted from its demo in the collection, so its manual playtest card stays out (lead.md).
     manuals = ''.join(playtest_card(item) for item in items
-                      if (item.get('kind') or infer_kind(item)) == 'playtest' and item.get('scene'))
+                      if (item.get('kind') or infer_kind(item)) == 'playtest' and item.get('scene')
+                      and shown(item))
     sections.insert(0, '<section class="kind" id="playtest-live" data-kind="playtest"><h2>试玩（游戏内待看）<small>读取中…</small></h2>'
                        f'<div class="cards">{manuals}</div></section>')
     body = ''.join(sections)

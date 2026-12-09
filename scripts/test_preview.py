@@ -481,6 +481,46 @@ assert.deepEqual(viewerRoute(''),{model:null,action:'idle',expression:'auto',aut
         self.assertNotEqual(both.returncode, 0)
         self.assertIn('Use either --before or --before-rev', both.stderr)
 
+    def test_demo_card_writes_the_playtest_verdict_of_a_watch_only_scene(self):
+        import playtest_list
+        import preview
+
+        for scene in ('greet_close', 'pile_guard'):
+            demo = self.out / f'demo-{scene}'
+            demo.mkdir()
+            (demo / 'index.html').write_text('x', encoding='utf-8')
+            (demo / 'demo.mp4').write_bytes(b'x')
+            (demo / 'digest.json').write_text(json.dumps(
+                dict(scene=dict(id=scene, label=f'{scene} 场景')), ensure_ascii=False), encoding='utf-8')
+        items = [dict(id='demo-greet_close', title='演示', decision='看录像', kind='motion', url='../demo-greet_close/index.html'),
+                 dict(id='demo-pile_guard', title='演示', decision='看录像', kind='motion', url='../demo-pile_guard/index.html')]
+        target = self.out / 'inbox'
+        target.mkdir()
+        with mock.patch.object(playtest_list, 'installed_commit', return_value='abcdef012' + '0' * 31):
+            preview.write_inbox_page(target, items)
+        demos = (self.out / 'demos/index.html').read_text(encoding='utf-8')
+        # greet_close asks nothing of the player: its demo writes the in-game row's playtest record.
+        self.assertIn('data-verdict-id="playtest.greet_close.abcdef012"', demos)
+        self.assertNotIn('data-verdict-id="demo-greet_close"', demos)
+        # pile_guard needs a right-click: its demo keeps the demo's own record.
+        self.assertIn('data-verdict-id="demo-pile_guard"', demos)
+        index = (target / 'index.html').read_text(encoding='utf-8')
+        self.assertIn('data-collection="playtest.greet_close.abcdef012 demo-pile_guard"', index)
+        self.assertIn('待审 <span class="collection-pending">2</span>', index)
+
+    def test_manual_playtest_card_stays_out_for_a_watch_only_scene(self):
+        import preview
+
+        target = self.out / 'inbox'
+        target.mkdir()
+        items = [dict(id='pt-watch', title='只看', kind='playtest', scene='greet_close', decision='看'),
+                 dict(id='pt-hands', title='动手', kind='playtest', scene='pile_guard', decision='看')]
+        preview.write_inbox_page(target, items)
+        index = (target / 'index.html').read_text(encoding='utf-8')
+        self.assertNotIn('data-manual-scene="greet_close"', index)
+        self.assertNotIn('data-card-id="pt-watch"', index)
+        self.assertIn('data-manual-scene="pile_guard"', index)
+
     def test_inbox_verifies_add_remove_and_catches_stale_index(self):
         import argparse
         import preview
@@ -488,14 +528,15 @@ assert.deepEqual(viewerRoute(''),{model:null,action:'idle',expression:'auto',aut
         # Normal add + remove for regular card, playtest card (with --scene), and demo-* card.
         for args, cid in [
             (['add', 'plain-card', '--title', '普通卡', '--decision', '确认', '--url', '../boundary/index.html'], 'plain-card'),
-            (['add', 'scene-card', '--kind', 'playtest', '--scene', 'greet_close', '--title', '试玩卡', '--decision', '看打招呼'], 'scene-card'),
+            (['add', 'scene-card', '--kind', 'playtest', '--scene', 'pile_guard', '--title', '试玩卡', '--decision', '看打招呼'], 'scene-card'),
             (['add', 'demo-greet_close', '--title', '演示卡', '--decision', '看录像', '--url', '../demo-greet_close/index.html', '--kind', 'motion'], 'demo-greet_close'),
         ]:
             res = self.run_cli('inbox', *args)
             self.assertEqual(res.returncode, 0, res.stderr)
             index_html = (self.out / 'inbox/index.html').read_text(encoding='utf-8')
             if cid.startswith('demo-'):
-                self.assertIn(cid, index_html)
+                token = preview.demo_verdict(self.out, cid)[0]
+                self.assertIn(token, index_html)
                 self.assertIn(f'data-card-id="{cid}"', (self.out / 'demos/index.html').read_text(encoding='utf-8'))
             else:
                 self.assertIn(f'data-card-id="{cid}"', index_html)
@@ -504,7 +545,7 @@ assert.deepEqual(viewerRoute(''),{model:null,action:'idle',expression:'auto',aut
             index_html = (self.out / 'inbox/index.html').read_text(encoding='utf-8')
             self.assertNotIn(f'data-card-id="{cid}"', index_html)
             if cid.startswith('demo-'):
-                self.assertNotIn(cid, index_html)
+                self.assertNotIn(token, index_html)
                 self.assertFalse((self.out / 'demos/index.html').exists())
 
         # Deliberately broken writer: write_inbox_page fails to update index.html on add -> raises and rolls back items.json.
@@ -602,7 +643,7 @@ assert.deepEqual(viewerRoute(''),{model:null,action:'idle',expression:'auto',aut
         ok_dec = self.run_cli('inbox', 'add', 'dec-ok', '--kind', 'decision', '--title', '决定',
                               '--url', '../face-handbuilt/index.html', '--questions-json', str(q_file))
         self.assertEqual(ok_dec.returncode, 0, ok_dec.stderr)
-        ok_pt = self.run_cli('inbox', 'add', 'pt-ok', '--kind', 'playtest', '--scene', 'greet_close',
+        ok_pt = self.run_cli('inbox', 'add', 'pt-ok', '--kind', 'playtest', '--scene', 'pile_guard',
                              '--title', '试玩', '--decision', '看效果', '--url', '../face-handbuilt/index.html')
         self.assertEqual(ok_pt.returncode, 0, ok_pt.stderr)
         (self.out / 'entries.json').write_text(json.dumps(dict(entries=[

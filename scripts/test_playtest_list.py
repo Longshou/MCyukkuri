@@ -1,4 +1,6 @@
-"""The playtest list: appearance items stay out, only the last two feedback rounds are listed, hints are hand-written."""
+"""The playtest list: appearance items stay out, only the last two feedback rounds are listed, hints are hand-written,
+and only scenes that need the player's hand are listed (watch-only scenes are accepted from their demo)."""
+import json
 import sys
 import unittest
 from unittest import mock
@@ -29,6 +31,17 @@ CURRENT = playtest_list.todo_items(TODO)
 ROWS = playtest_list.menu(CURRENT, set(), SCENES, NUMBERS, FIELD_ORDER)
 BY_SCENE = {r['scenes'][0]['id']: r for r in ROWS if r['scenes']}
 WATCH = playtest_list.load_watch()
+
+
+def synthetic_menu(text):
+    """The rows a TODO text alone makes: the real review inbox's manual cards stay out."""
+    with mock.patch.object(playtest_list, 'inbox_scenes', return_value=[]):
+        return playtest_list.menu(playtest_list.todo_items(text), set(), SCENES, NUMBERS, FIELD_ORDER)
+
+
+def synthetic_rows(text):
+    with mock.patch.object(playtest_list, 'inbox_scenes', return_value=[]):
+        return playtest_list.scene_rows(playtest_list.todo_items(text), set(), SCENES, NUMBERS, FIELD_ORDER)
 SYNTHETIC = """- **2026-11-22 反馈**（x）：
   - 甲演出：已接入待试玩。DN-11 看孩子顶嘴。
 - **2026-11-20 反馈**（x）：
@@ -51,16 +64,16 @@ class RecentRoundsTests(unittest.TestCase):
         self.assertEqual({'den_mold_child_exile', 'pred_range'}, ids)
         self.assertNotIn('dig', ids)
 
-    def test_real_list_holds_only_recent_scenes(self):
-        ids, _ = self.recent(TODO)
+    def test_real_list_holds_only_hands_on_scenes(self):
         self.assertTrue(BY_SCENE)
-        self.assertLessEqual(set(BY_SCENE), ids)
+        for sid, row in BY_SCENE.items():
+            self.assertFalse(row['watch_only'], sid)
         for sid in ('dig', 'forage', 'excited_leak', 'shop_build'):
             self.assertNotIn(sid, BY_SCENE)
 
     def test_unnamed_item_outside_recent_rounds_drops(self):
-        rows = playtest_list.menu(playtest_list.todo_items(SYNTHETIC), set(), SCENES, NUMBERS, FIELD_ORDER)
-        self.assertEqual({'den_mold_child_exile', 'pred_range'}, {r['scenes'][0]['id'] for r in rows})
+        rows = synthetic_menu(SYNTHETIC)
+        self.assertEqual({'den_mold_child_exile'}, {r['scenes'][0]['id'] for r in rows})
 
 
 class WatchTextTests(unittest.TestCase):
@@ -92,14 +105,83 @@ class WatchTextTests(unittest.TestCase):
 
     def test_scene_without_a_hint_shows_title_only(self):
         with mock.patch.object(playtest_list, 'load_watch', return_value={}):
-            rows = playtest_list.menu(playtest_list.todo_items(SYNTHETIC), set(), SCENES, NUMBERS, FIELD_ORDER)
-        self.assertEqual(['', ''], [r['watch'] for r in rows])
+            rows = synthetic_menu(SYNTHETIC)
+        self.assertEqual([''], [r['watch'] for r in rows])
+
+
+class SplitTests(unittest.TestCase):
+    def test_menu_keeps_only_scenes_that_need_the_players_hand(self):
+        rows = synthetic_rows(SYNTHETIC)
+        self.assertEqual({'den_mold_child_exile'}, {r['scenes'][0]['id'] for r in rows if not r['watch_only']})
+        self.assertEqual({'pred_range'}, {r['scenes'][0]['id'] for r in rows if r['watch_only']})
+
+    def test_classification_uses_the_items_the_scene_hands_over_and_the_hand_step_list(self):
+        # den_mold_child_exile hands over the mold remover; pred_range hands over nothing and asks nothing.
+        self.assertFalse(playtest_list.watch_only('den_mold_child_exile'))
+        self.assertTrue(playtest_list.watch_only('pred_range'))
+        # Both hand over nothing, but their point is a click in the interaction wheel or a right-click.
+        self.assertFalse(playtest_list.watch_only('pile_guard'))
+        self.assertFalse(playtest_list.watch_only('pet_answers'))
+        # A scene number names the scene too (manual inbox cards may carry one).
+        self.assertTrue(playtest_list.watch_only('WT-06'))
+        self.assertFalse(playtest_list.watch_only('MD-38'))
+        # A demo of a scene that no longer exists cannot claim the scene's playtest id.
+        self.assertFalse(playtest_list.watch_only('no_such_scene'))
+
+    def test_verdict_id_carries_the_scene_and_the_runtime(self):
+        self.assertEqual('playtest.pred_range.aaaaaaaaa', playtest_list.playtest_verdict('pred_range', 'a' * 40))
+
+    def test_demo_needed_lists_watch_only_scenes_without_a_demo_at_the_installed_runtime(self):
+        import subprocess
+        import tempfile
+
+        def rev(name):
+            return subprocess.run(['git', '-C', str(Path(__file__).resolve().parent), 'rev-parse', name],
+                                  capture_output=True, text=True, check=True).stdout.strip()
+
+        head, older = rev('HEAD'), rev('4be8c3ae9')
+        with tempfile.TemporaryDirectory() as tmp:
+            previews = Path(tmp)
+            (previews/'demo-pred_range').mkdir()
+            (previews/'demo-pred_range/colab_meta.json').write_text(json.dumps({'commit': head}), encoding='utf-8')
+            (previews/'demo-sacrifice_carry').mkdir()
+            (previews/'demo-sacrifice_carry/colab_meta.json').write_text(json.dumps({'commit': older}), encoding='utf-8')
+            (previews/'demo-shore_family').mkdir()
+            (previews/'demo-shore_family/digest.json').write_text(json.dumps({'recording': {'commit': head}}), encoding='utf-8')
+            needed = playtest_list.demo_needed(head, previews)
+        self.assertNotIn('shore_family', needed)          # recorded on the installed runtime's code
+        self.assertNotIn('pred_range', needed)
+        self.assertIn('sacrifice_carry', needed)          # recorded before the installed runtime
+        self.assertIn('den_raid', needed)                 # no demo at all
+        self.assertLessEqual(set(needed), {r['scenes'][0]['id'] for r in playtest_list.scene_rows(
+            CURRENT, set(), SCENES, NUMBERS, FIELD_ORDER) if r['watch_only']})
+
+    def test_markdown_marks_watch_only_rows_as_demo_accepts(self):
+        d = dict(scenes={'a': ('场地', 'AA-01 甲'), 'b': ('场地', 'AA-02 乙')}, fields=[('场地', ['a', 'b'])],
+                 rows={'a': dict(watches=['看'], status='已接入待试玩', watch_only=True),
+                       'b': dict(watches=['看'], status='已接入待试玩', watch_only=False)},
+                 unnamed=[], gone={}, items=[])
+        text = playtest_list.markdown(d, 'a' * 40, 'b' * 40, '--since')
+        self.assertIn('AA-01 甲｜已接入待试玩｜录像验收｜看', text)
+        self.assertIn('AA-02 乙｜已接入待试玩｜看', text)
+
+    def test_demo_without_a_recorded_commit_counts_as_needed(self):
+        import subprocess
+        import tempfile
+
+        head = subprocess.run(['git', '-C', str(Path(__file__).resolve().parent), 'rev-parse', 'HEAD'],
+                              capture_output=True, text=True, check=True).stdout.strip()
+        with tempfile.TemporaryDirectory() as tmp:
+            previews = Path(tmp)
+            (previews/'demo-den_raid').mkdir()
+            (previews/'demo-den_raid/digest.json').write_text('{}', encoding='utf-8')
+            needed = playtest_list.demo_needed(head, previews)
+        self.assertIn('den_raid', needed)
 
 
 class UnlinkedRowTests(unittest.TestCase):
     def test_unlinked_items_are_not_menu_rows(self):
-        rows = playtest_list.menu(playtest_list.todo_items(UNLINKED), set(), SCENES, NUMBERS, FIELD_ORDER)
-        self.assertEqual([], rows)
+        self.assertEqual([], synthetic_menu(UNLINKED))
 
     def test_real_menu_has_only_scene_rows(self):
         self.assertTrue(ROWS)

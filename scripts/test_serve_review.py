@@ -128,9 +128,9 @@ class LivePlaytestTests(ServerCase):
         first = self.get('/playtest')
         self.assertEqual([row['scenes'][0]['label'][:5] for row in first['items']], ['DN-11'])
         self.assertEqual(first['until'], PAYLOAD['until'])
-        self.write_todo('- **2026-11-22 反馈**（x）：\n  - 乙演出：复测失败。WT-06 看追猎。\n')
+        self.write_todo('- **2026-11-22 反馈**（x）：\n  - 乙演出：复测失败。DN-12 看睡位。\n')
         second = self.get('/playtest')
-        self.assertEqual([(row['status'], row['scenes'][0]['label'][:5]) for row in second['items']], [('复测失败', 'WT-06')])
+        self.assertEqual([(row['status'], row['scenes'][0]['label'][:5]) for row in second['items']], [('复测失败', 'DN-12')])
 
 
 class CatalogReloadTests(ServerCase):
@@ -156,9 +156,12 @@ class CatalogReloadTests(ServerCase):
             'class Scenario:\n'
             '    def __init__(self, sid, field, title):\n'
             '        self.id, self.field, self.title = sid, field, title\n'
+            '        self.give, self.hands_on = (), True\n'
             '        self.number = NUMBERS["numbers"][sid]\n'
             '        self.label = f"{self.number} {self.title}"\n'
             'S = []\n'
+            'def watch_only(scene):\n'
+            '    return not scene.give and not scene.hands_on\n'
             'def add(sid, field, title):\n'
             '    s = Scenario(sid, field, title)\n'
             '    S.append(s)\n'
