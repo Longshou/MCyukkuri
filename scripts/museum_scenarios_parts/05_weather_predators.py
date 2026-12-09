@@ -271,9 +271,9 @@ def _verify_mouth_full_alarm(window, trace):
     drop = re.search(rf'\[body\][^\n]* uuid={full} [^\n]*mouth drop item=minecraft:apple count=3 purpose=STASH ', window)
     if not drop:
         return 'The three-portion body never spat its stash'
-    alarm = re.search(rf'\[threat\][^\n]* uuid={full} [^\n]*(?:alarm threat|response started)', window)
-    if not alarm or alarm.start() < drop.start():
-        return 'The stash was not on the ground before the first alarm line'
+    voiced = re.search(rf'\[speech\][^\n]* uuid={full} [^\n]*line event=(?!mouth_muffle)', window)
+    if not voiced or voiced.start() < drop.start():
+        return 'The stash was not on the ground before the first spoken line'
     rows = {}
     for line in trace:
         row = json.loads(line.split('[trace] ', 1)[1])
