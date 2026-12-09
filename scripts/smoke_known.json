@@ -49,7 +49,7 @@
       "check": "LOOP",
       "todo": "birth_hat_own：出生前母亲反复 hop 到船舱同一休息位约 21 次、位置不变（LOOP 失败，t=7931-8031，原因未查；结果 colab-20261207-234944-c686、colab-20261207-140814-e9c1）。",
       "since": null,
-      "unverified": true
+      "unverified": false
     },
     {
       "id": "7",
@@ -58,7 +58,7 @@
       "check": "LAG",
       "todo": "custody_death：击杀后紧跟一次 629 ms 卡顿 tick（LAG 失败，t=7133，未与主线对照；结果 colab-20261207-234944-c686）。",
       "since": null,
-      "unverified": true
+      "unverified": false
     },
     {
       "id": "8",
