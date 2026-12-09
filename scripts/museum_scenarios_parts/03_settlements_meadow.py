@@ -571,6 +571,7 @@ add('pile_guard', 'meadow', '粮堆的主人只在有人取走粮时护堆，走
                    (699, 'say MCYPILE_TAKE_WEST'),
                    (700, 'yukkuri scenario shop_block_click ~-6 ~ ~0'),
                    (1000, 'say MCYPILE_TAKE_EAST'),
+                   (999, 'yukkuri scenario tool_operator drop'),
                    (1000, 'execute positioned ~6 ~ ~2 run yukkuri scenario tool_operator move'),
                    (1001, 'yukkuri scenario shop_block_click ~6 ~ ~0'),
                    (1300, 'yukkuri scenario tool_operator leave'),
