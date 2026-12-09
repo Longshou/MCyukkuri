@@ -10,6 +10,7 @@
 | --- | --- | --- |
 | 美术：魔理沙辫根加粗（方案与预览） | `.worktrees/wp-marisa-braid-root` | standards/yukkuri-library/characters/marisa*, braid sources |
 | 美术：脸部部件统一（眉按种族、嘴线、泪、腮红、口水、眼形与逐张修正） | `.worktrees/wp-face-parts-unify` | standards/yukkuri-library/expressions, tools/face_palette.py, scripts/check_face_parts.py, face exports |
+| 演出统一 P5：梯子改读注册表（近似脸只出清单） | `.worktrees/wp-pres-p5` | standards/yukkuri-library/expressions/registry.json |
 
 ## 计划与优先级（12-05）
 
