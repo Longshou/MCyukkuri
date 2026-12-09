@@ -1,7 +1,6 @@
 package io.github.longshou.mcyukkuri.settlement;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.life.YukkuriConfig;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.season.Season;
@@ -115,7 +114,7 @@ final class HabitatSeasonal {
         if(o.task()==Task.STAY&&value!=null&&o.entity().life().canEat()&&value.food()>0){o.task(Task.FOOD);o.targetBlock(value.bed(o.entity().getUUID()));o.resetTicks();return;}
         if(o.approach(o.targetBlock())) {
             o.entity().getNavigation().stop();
-            if(!arrived){arrived=true;if(o.task()==Task.SIESTA)o.entity().showReaction("sleepy","puff",FaceTier.Tier.MEDIUM);}
+            if(!arrived){arrived=true;if(o.task()==Task.SIESTA)Performances.play(o.entity(),"body.siesta",Facts.of("puff"));}
         }
         return;
     }

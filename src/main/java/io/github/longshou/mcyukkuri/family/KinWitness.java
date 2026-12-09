@@ -140,7 +140,7 @@ public final class KinWitness extends Goal implements MotorOwner {
         boolean calm = owned && ramp(p.attachment(), 40, 85) * (1 - dread) > .45;
         body.getLookControl().setLookAt(young, 30, 30);
         if (calm) Performances.play(body, "joy.kin_lift_calm", Facts.of("kin_lift_calm"));
-        else body.forceReaction("pursed", "kin_lift_tense", FaceTier.Tier.MEDIUM);
+        else Performances.play(body, "task.child_lift_tense", Facts.of("kin_lift_tense"));
         GameplayLog.event(body, "kin", "witness parent={} child={} act=lift reaction={} owned={} attachment={} dread={} by={}", body.getId(),
                 young.getUUID(), calm ? "calm_smile" : "tense_watch", owned, p.attachment(), round(dread), person.getUUID());
     }

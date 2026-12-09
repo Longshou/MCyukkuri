@@ -76,7 +76,7 @@ public final class RumpShow {
             if (watcher != companion && !known) continue;
             if (known) watchers.add(watcher.getUUID());
             if (known) Performances.play(watcher, "joy.known_rump", Facts.of("known_peer"));
-            else watcher.showReaction("neutral", "known_peer", FaceTier.Tier.SHORT);
+            else Performances.play(watcher, "neutral.peer_answer", Facts.of("known_peer"));
             level.sendParticles(ParticleTypes.NOTE, watcher.getX(), watcher.getEyeY() + .1, watcher.getZ(), 1, .05, .05, .05, 0);
         }
         return false;

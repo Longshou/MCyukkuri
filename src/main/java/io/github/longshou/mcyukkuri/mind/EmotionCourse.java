@@ -905,7 +905,7 @@ public final class EmotionCourse {
 
     private boolean vow(String event, Lost lost, String style) {
         if (style.equals("proud")) Performances.play(entity, "joy.heart_content", Facts.of(""));
-        else entity.showReaction("teary_smile", "", FaceTier.Tier.MEDIUM);
+        else Performances.play(entity, "bittersweet.grief_vow", Facts.of(""));
         boolean spoken = entity.speakCue(event, style);
         GameplayLog.event(entity, "emotion", "grief vow event={} style={} lost={} spoken={}", event, style, lost, spoken);
         return spoken;
@@ -939,7 +939,7 @@ public final class EmotionCourse {
         // instead of snapping from it.
         if (tail && calm()) {
             if (closing != null && kind == Kind.GRIEF)
-                entity.showReaction("teary_smile", closing, FaceTier.Tier.MEDIUM);
+                Performances.play(entity, "bittersweet.grief_closing", Facts.of(closing));
             else if (aching) Performances.play(entity, "sad.wound_ache", Facts.of(""));
             else Performances.play(entity, "joy.mood_turn", Facts.of(closing == null ? "" : closing).band(closing == null ? "" : "closing"));
         }

@@ -399,7 +399,7 @@ public final class Reactions {
             }
             // Relief comes once the fright has passed its peak (T1/T5): a body still at peak terror cowers on and says it later.
             if (!y.quiet() || y.mind().feeling().untilEased() > 0) return;
-            if (!y.showReaction("teary_smile", "family_alarm_calm", FaceTier.Tier.SHORT)) return;
+            if (!Performances.play(y, "bittersweet.alarm_relief", Facts.of("family_alarm_calm"))) return;
             GameplayLog.event(y, "threat", "family alarm settled role={}", familyAlarmRole());
             familyAlarmActive = false;
             familyFleeSpoken = false;
@@ -1363,7 +1363,7 @@ public final class Reactions {
                         queueBeat("rain_settle", settleFace(), "none");
                     } else {
                         end();
-                        if (relievedAfterWater) y.showReaction("teary_smile", null, FaceTier.Tier.SHORT);
+                        if (relievedAfterWater) Performances.play(y, "bittersweet.water_relief", Facts.of(""));
                     }
                 }
                 case HUDDLE -> huddle(level);

@@ -1,7 +1,6 @@
 package io.github.longshou.mcyukkuri.social;
 
 import io.github.longshou.mcyukkuri.entity.presentation.FaceMood;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.pet.PetScenes;
 import io.github.longshou.mcyukkuri.pet.rules.HouseRule;
 import io.github.longshou.mcyukkuri.pet.rules.RulesMath.Choice;
@@ -812,7 +811,7 @@ public final class DailyLife {
         if (current.kind == Kind.SING && current.contact % 40 == 1 && current.companion instanceof YukkuriEntity listener) {
             boolean known = YukkuriWorldData.get(level()).affinity(listener.getUUID(), entity.getUUID()) >= BondLevels.AFFINITY_ACQUAINTED;
             if(known)Performances.play(listener,"joy.meet_peer",Facts.of("known_peer"));
-            else listener.showReaction("neutral","known_peer",FaceTier.Tier.SHORT);
+            else Performances.play(listener,"neutral.peer_answer",Facts.of("known_peer"));
             level().sendParticles(ParticleTypes.NOTE, listener.getX(), listener.getEyeY() + .1, listener.getZ(), 1, .05, .05, .05, 0);
         }
         if (current.kind == Kind.DANCE) {

@@ -246,7 +246,8 @@ final class LifeMeal {
         if (inspecting != kind) {
             inspecting = kind;
             inspectTicks = 0;
-            o.entity().showReaction("neutral", "", FaceTier.Tier.ofTicks(pause));
+            Performances.play(o.entity(), "neutral.food_inspect", Facts.of("").band(
+                    FaceTier.Tier.ofTicks(pause) == FaceTier.Tier.MEDIUM ? "long" : ""));
             GameplayLog.event(o.entity(), "meal", "strange_food_pause item={} ticks={} nutrition={} timid={} clever={}",
                     kind, pause, o.nutrition(), traits.timid(), traits.clever());
         }
@@ -397,7 +398,7 @@ final class LifeMeal {
         // the swallow's own line (fed, or the relish of a sweet bite), which is the beat the player must hear.
         if (predator) Performances.play(o.entity(), "joy.meal_joy", Facts.of(""));
         else if (!repulsive && bite.source() == null) Performances.play(o.entity(), "joy.food_notice", Facts.of("take_food"));
-        else if (repulsive) o.entity().showAmbient("bad_taste_small", "", TAKE_TICKS);
+        else if (repulsive) Performances.play(o.entity(), "disgust.meal_repulsive", Facts.of(""));
         return true;
     }
 
@@ -535,7 +536,7 @@ final class LifeMeal {
         if (preparedMeal) Performances.play(o.entity(), "joy.receive_mash", Facts.of("receive_mash"));
         else switch (mealVerdict) {
             case SAVOUR, PLAIN -> Performances.play(o.entity(), "joy.food_received", Facts.of("take_food"));
-            case REFUSE, GRUMBLE -> o.entity().showReaction("pursed", "", FaceTier.Tier.ofTicks(TAKE_TICKS));
+            case REFUSE, GRUMBLE -> Performances.play(o.entity(), "task.meal_grudging", Facts.of(""));
             case RELUCTANT -> Performances.play(o.entity(), "sad.food_reluctant", Facts.of(""));
         }
         GameplayLog.event(o.entity(), "meal", "received item={} count={} holder=mouth feeder={} prepared={} shared={}",
@@ -914,7 +915,7 @@ final class LifeMeal {
             return false;
         }
         rememberComplaint(item.getItem());
-        o.entity().showReactionCue(YukkuriAction.foodRefusal(feeder != null), "distaste_grimace", "food_spit");
+        Performances.play(o.entity(), "disgust.food_spit", Facts.of("food_spit").band(feeder != null ? "offered" : "alone"));
         GameplayLog.event(o.entity(), "meal", "spat item={} grade={} pickiness={} taste={} nutrition={} verdict=REFUSE feeder={} tick={} drop={}",
                 item.getItem(), FoodTaste.grade(item).id(), o.pickiness(), tasteFor(feeder), o.nutrition(), feeder, mealTicks, dropped.getUUID());
         return true;

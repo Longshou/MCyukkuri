@@ -1,6 +1,5 @@
 package io.github.longshou.mcyukkuri.family;
 
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.pet.PetPrivileges;
 
 import io.github.longshou.mcyukkuri.entity.Behaviors;
@@ -499,7 +498,7 @@ final class Courtship {
         o.entity().getNavigation().stop();
         var him=leader.entity();var me=o.entity();
         if(declineTicks++==0) {
-            me.showReaction("dull","",FaceTier.Tier.MEDIUM);
+            Performances.play(me, "vacant.pairing_decline", Facts.of(""));
             GameplayLog.limited(me,"family","court.refused.partner_alive",200,
                     "court refused reason=partner_alive partner={} distance={}", () -> new Object[]{
                         him.getUUID(),Math.round(me.distanceTo(him)*10)/10.0});

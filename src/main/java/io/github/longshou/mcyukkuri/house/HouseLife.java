@@ -1,6 +1,5 @@
 package io.github.longshou.mcyukkuri.house;
 
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.life.EcologyRoutine;
 import io.github.longshou.mcyukkuri.life.EcologyRoutines;
 import io.github.longshou.mcyukkuri.life.FoodTaste;
@@ -682,7 +681,7 @@ public final class HouseLife implements EcologyRoutine {
                     if (!carrying().isEmpty() || !mouth().canHold(Purpose.HOUSE)) { stop(); return; }
                     var egg = value.liftRelocationForward(entity);
                     if (egg.isEmpty()) { lifting = false; careWait = 200; phase(Phase.LEAVE); return; }
-                    store(egg); entity.showReaction("neutral", "house_pickup", FaceTier.Tier.SHORT);
+                    store(egg); Performances.play(entity, "neutral.egg_pickup", Facts.of("house_pickup"));
                     GameplayLog.event(entity,"house","egg lifted source={} destination={} count={}",value.getBlockPos(),
                             value.relocation()==null?null:value.relocation().target(),egg.getCount());
                 }
@@ -699,7 +698,7 @@ public final class HouseLife implements EcologyRoutine {
                 }
                 if (entity.distanceToSqr(outside) < .04) {
                     if (!carrying().isEmpty() || value.relocation() != null) phase(Phase.NONE);
-                    else { phase(Phase.PEEK); entity.showReaction("neutral", "house_peek", FaceTier.Tier.SHORT); }
+                    else { phase(Phase.PEEK); Performances.play(entity, "neutral.nest_peek", Facts.of("house_peek")); }
                 } else route(outside, .65);
             }
             case PEEK -> {
@@ -940,7 +939,7 @@ public final class HouseLife implements EcologyRoutine {
         if (!carrying().isEmpty() || !mouth().canHold(Purpose.HOUSE)) { stop(); return; }
         var egg = source.liftRelocationRollback(entity,target);
         if (egg.isEmpty()) { wait = Math.max(wait,100); stop(); return; }
-        store(egg); entity.showReaction("neutral","house_pickup",FaceTier.Tier.SHORT); phase(Phase.RETURN_EXIT);
+        store(egg); Performances.play(entity, "neutral.egg_pickup", Facts.of("house_pickup")); phase(Phase.RETURN_EXIT);
     }
     /** A recovered egg walks back out of the target before returning to its original source nest. */
     private void tickRollbackExit(HouseNestBlockEntity source) {

@@ -3,7 +3,6 @@ package io.github.longshou.mcyukkuri.shop;
 import io.github.longshou.mcyukkuri.MCYukkuri;
 import io.github.longshou.mcyukkuri.coordination.LeaseTable;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
@@ -208,7 +207,7 @@ public final class ShopDate implements IntPredicate {
             b.playAction("greet"); Performances.play(b, "joy.date_fond", Facts.of("date_fond"));
         } else {
             a.playAction("droop"); Performances.play(a, "sad.date_refused", Facts.of(""));
-            b.showReaction("neutral", "", FaceTier.Tier.SHORT);
+            Performances.play(b, "neutral.date_declined", Facts.of(""));
         }
         a.getLookControl().setLookAt(b, 30, 30); b.getLookControl().setLookAt(a, 30, 30);
     }

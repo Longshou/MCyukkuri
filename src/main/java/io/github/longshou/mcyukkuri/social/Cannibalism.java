@@ -597,7 +597,7 @@ public final class Cannibalism extends Goal {
         running = true;
         entity.life().interrupt(); entity.social().stop();
         if (mode == Mode.AVOID) { if (glance == 0) retreat(); }
-        else if (mode == Mode.HUNT) entity.showReaction("neutral", "hunt_sweet", FaceTier.Tier.MEDIUM);
+        else if (mode == Mode.HUNT) Performances.play(entity, "neutral.hunt_open", Facts.of("hunt_sweet"));
         else if (mode == Mode.GUARD) {
             // What it saw, said at once: the face is forced over a mourning face (the tie to the dead is why it steps in).
             var seen = Facts.of("corpse_eater_seen").band(guardAttacks ? "harsh" : "plain");
@@ -684,7 +684,7 @@ public final class Cannibalism extends Goal {
             if (CannibalDrive.emitsAttemptCue(false, arrived, probeElapsed, false)) {
                 probeCueSent = true;
                 biteClock = Math.max(biteClock, 20);
-                entity.showReaction(YukkuriAction.MOUTH_ITEM_PICK, "bad_taste_small", "corpse_eater_tempt", biteClock, FaceTier.Tier.MEDIUM);
+                Performances.play(entity, "disgust.carrion_tempt", Facts.of("corpse_eater_tempt"));
                 entity.beat("carrion_probe_attempt", "bad_taste_small", "corpse_eater_tempt");
                 GameplayLog.event(entity, "cannibal", "probe_attempt body={} distance={} excess={} probeElapsed={} biteIn={}",
                         body.getUUID(), entity.position().distanceTo(body.position()), excess, probeElapsed, biteClock);

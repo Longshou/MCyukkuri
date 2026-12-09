@@ -845,7 +845,7 @@ public final class KeepsakeLife implements MotorOwner {
                 Motor.face(entity, yaw);
                 if (sleepTicks == 1) {
                     // Replace any lingering awake reaction (e.g. nuzzle_done) so the sleeping face is honestly "sleep".
-                    entity.showReaction("sleep", "", FaceTier.Tier.SHORT);
+                    Performances.play(entity, "body.doll_sleep", Facts.of(""));
                 }
             }
             return;

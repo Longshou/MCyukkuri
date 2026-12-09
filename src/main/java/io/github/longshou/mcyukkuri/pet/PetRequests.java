@@ -1,6 +1,5 @@
 package io.github.longshou.mcyukkuri.pet;
 
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
@@ -292,10 +291,12 @@ public final class PetRequests {
         var life = animal.life();
         boolean food = kind == Kind.FOOD;
         boolean pressing = (food ? Belief.foodUrgency(life.nutrition()) : Belief.waterUrgency(life.dryness())) >= .5;
-        String face = food ? pressing ? "open_drool" : "happy" : pressing ? "closed_smile" : "happy";
+        boolean drool = food && pressing;
         String line = food ? "food_found" : pressing ? "" : "mood_good";
-        if (food && pressing) animal.showReaction(face, line, FaceTier.Tier.SHORT);
-        else Performances.play(animal, "joy.supply_found", Facts.of(line).band(pressing ? "pressing" : ""));
+        var facts = Facts.of(line).band(pressing ? "pressing" : "");
+        String face = Performances.face(drool ? "body.supply_found_drool" : "joy.supply_found", facts);
+        if (drool) Performances.play(animal, "body.supply_found_drool", facts);
+        else Performances.play(animal, "joy.supply_found", facts);
         GameplayLog.event(animal,"request","beat=discovered face={} line={} kind={} via={}",face,line.isEmpty() ? "-" : line,kind,via);
     }
     private void expire() {

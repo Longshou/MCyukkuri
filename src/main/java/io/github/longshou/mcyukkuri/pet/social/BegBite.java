@@ -90,7 +90,7 @@ public final class BegBite {
         stray.pet().badgeLedger().arc(pet.getUUID(), BadgeArcPolicy.Arc.BEG_BITE.id, now);
         petFood = mouth(pet);
         GameplayLog.event(stray, "badge", "beg approach pet={} stand={} spacing={} item={}", this.pet, stand, distance, petFood.getItem());
-        stray.showReaction("open_drool", "", FaceTier.Tier.ofTicks(ClipMarkers.of(LOOK_AROUND.id()).length()));
+        Performances.play(stray, "body.beg_drool", Facts.of(""));
     }
 
     private static ItemStack mouth(YukkuriEntity e) { return e.component(YukkuriComponents.MOUTH).stack(Purpose.KINDNESS); }
@@ -409,7 +409,7 @@ public final class BegBite {
         pose(scene, Beat.LOOK, stray, snatch || result.equals("shared") ? JOY_HOP : DROOP, departureFace(), "", 1);
         if (!result.equals("asked_help") && pet.life().mealTicks() == 0) {
             if (result.equals("shared")) Performances.play(pet, "joy.beg_shared", Facts.of(""));
-            else pet.showReaction(TURN, "pursed", "");
+            else Performances.play(pet, "task.food_withhold", Facts.of(""));
         }
     }
 

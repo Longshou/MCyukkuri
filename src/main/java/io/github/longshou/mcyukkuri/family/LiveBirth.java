@@ -346,7 +346,7 @@ final class LiveBirth extends Choreography {
                 ClipMarkers.of(cabin.clip()).markers().get("land"),nominal.ticks(),at,nominal.aim(),nominal.velocity());
         deliveryReadout("release","spawned",hat);
         BirthStaging.emerge(m,child.position());
-        if(pushing>0)m.showReaction("sleepy","",FaceTier.Tier.ofTicks(LiveBirthGeometry.REST)); // later children come easier but tire her more
+        if(pushing>0)Performances.play(m,"body.birth_tired",Facts.of("")); // later children come easier but tire her more
         else Performances.play(m,"joy.birth_rest",Facts.of(""));
         if(b.complete())o.delivered(b);
         return "";

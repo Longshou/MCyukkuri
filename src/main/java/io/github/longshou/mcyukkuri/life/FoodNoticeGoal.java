@@ -1,7 +1,8 @@
 package io.github.longshou.mcyukkuri.life;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.social.BondLevels;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.LearnedFear;
@@ -104,7 +105,7 @@ public final class FoodNoticeGoal extends Goal {
             return;
         }
         owner.getNavigation().stop();
-        if (waited++ % 60 == 0) owner.showReaction("open_drool", "", FaceTier.Tier.MEDIUM);
+        if (waited++ % 60 == 0) Performances.play(owner, "body.food_wait_drool", Facts.of(""));
     }
 
     /** Two or more other bodies, nearer to the holder than this one, already stand at the holder's feet. */

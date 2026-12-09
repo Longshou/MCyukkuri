@@ -4,7 +4,6 @@ import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.family.FamilyLife;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.headwear.HatProp;
@@ -352,9 +351,11 @@ final class Ashore implements Intent {
             callUntil = now + owner.family().beckonPatience();
             owner.family().beginBeckon(child);
             // A call over to the bank is an encouragement, not a parting: a warm ordinary face when she is attached, a plain one otherwise.
-            String face = owner.life().personality().attachment() >= 50 ? "closed_smile" : "neutral";
-            if (owner.life().personality().attachment() >= 50) Performances.play(owner, "joy.call_aboard", Facts.of("call_aboard"));
-            else owner.showReaction(face, "call_aboard", FaceTier.Tier.SHORT);
+            boolean attached = owner.life().personality().attachment() >= 50;
+            var facts = Facts.of("call_aboard");
+            String face = Performances.face(attached ? "joy.call_aboard" : "neutral.call_aboard", facts);
+            if (attached) Performances.play(owner, "joy.call_aboard", facts);
+            else Performances.play(owner, "neutral.call_aboard", facts);
             owner.beat("fetch_call", face, "call_aboard");
             GameplayLog.event(owner, "aquatic", "fetch call child={} at={} distance={} patience={} face={}", child.getUUID(),
                     GameplayLog.at(Vec3.atCenterOf(child.blockPosition())), Math.round(owner.distanceTo(child)), callUntil - now, face);

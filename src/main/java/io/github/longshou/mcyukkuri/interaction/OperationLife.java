@@ -390,7 +390,7 @@ public final class OperationLife {
                     Motor.velocity(entity, away.scale(action==CareAction.FLICK?.25:.4).add(0,.16,0), "care_knockback");
                     if(entity.isAlive())begin(player,Pose.SLIDE,30,null);
                 }
-                if(entity.isAlive()&&action==CareAction.FLICK)entity.showReaction("flick_dull","",FaceTier.Tier.SHORT);
+                if(entity.isAlive()&&action==CareAction.FLICK)Performances.play(entity,"vacant.flick_stunned",Facts.of(""));
                 yield true;
             }
             case ROLL -> {
@@ -655,7 +655,8 @@ public final class OperationLife {
         if (pose == Pose.BOX && elapsed % BOX_BEAT == 0) {
             boolean calm = calmInBox();
             if (!calm) entity.mind().felt(EmotionEvent.FRIGHTENED);
-            if (calm) entity.forceReaction("sleepy", "", FaceTier.Tier.ofTicks(Math.min(remaining, BOX_BEAT)), actor);
+            if (calm) Performances.play(entity, "body.box_calm", Facts.of("").band(
+                    FaceTier.Tier.ofTicks(Math.min(remaining, BOX_BEAT)) == FaceTier.Tier.MEDIUM ? "medium" : "short").to(actor));
             else Performances.play(entity, elapsed / BOX_BEAT % 2 == 0 ? "fear.boxed_shock" : "fear.boxed_cry", Facts.of("afraid").to(actor));
         }
         if(pose==Pose.ASSIST){

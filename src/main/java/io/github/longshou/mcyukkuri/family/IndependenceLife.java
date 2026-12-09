@@ -1,6 +1,5 @@
 package io.github.longshou.mcyukkuri.family;
 
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
@@ -318,7 +317,7 @@ public final class IndependenceLife extends Goal {
             }
             releaseNuzzle();
         }
-        if (contact == closeEnd() && (teary ? entity.showReaction("teary_smile", "", FaceTier.Tier.ofTicks(GO_LINE))
+        if (contact == closeEnd() && (teary ? Performances.play(entity, "bittersweet.farewell_go", Facts.of(""))
                 : Performances.play(entity, "joy.farewell_go", Facts.of("")))) {
             entity.speakCue("farewell_go");
             // The attached leaver carries the parting past the door: it rises here and fades by its own course.
@@ -342,7 +341,7 @@ public final class IndependenceLife extends Goal {
         entity.getLookControl().setLookAt(parent, 25, 25);
         contact++;
         if (contact == 1) {
-            if (teary) entity.showReaction("teary_smile", "farewell_say_teary", FaceTier.Tier.ofTicks(ANSWER));
+            if (teary) Performances.play(entity, "bittersweet.farewell_say", Facts.of("farewell_say_teary"));
             else Performances.play(entity, "joy.farewell_say", Facts.of("farewell_say"));
         }
         if (contact == ANSWER && parent.independence().attached() && !parent.independence().seeingOff(entity)) {
@@ -353,7 +352,7 @@ public final class IndependenceLife extends Goal {
             if (canNuzzle(parent, touch)) {
                 pair = new PairContact(entity, parent, Pose.FAREWELL, closeTicks);
                 pair.publish(0);
-                if (teary) entity.showReaction("teary_smile", "", FaceTier.Tier.ofTicks(closeTicks));
+                if (teary) Performances.play(entity, "bittersweet.farewell_close", Facts.of("").band(closeTicks > 60 ? "long" : ""));
                 else Performances.play(entity, "joy.farewell_close", Facts.of("").band(closeTicks > 60 ? "long" : ""));
                 GameplayLog.event(entity, "independence", "farewell rub started parent={} ticks={} distance={}",
                         parent.getUUID(), closeTicks, entity.distanceTo(parent));
@@ -439,8 +438,8 @@ public final class IndependenceLife extends Goal {
             SurfaceApproach.halt(entity);
             SurfaceApproach.face(entity, SurfaceApproach.yaw(entity.position(), parent.position()));
             if (entity.life().personality().temperament().is(Gate.DEVOTED_KIN) && looked == lookBacks)
-                entity.showReaction("teary_smile", "farewell_look_back", FaceTier.Tier.ofTicks(lookBackTicks));
-            else if (teary) entity.showReaction("teary_smile", "", FaceTier.Tier.ofTicks(lookBackTicks));
+                Performances.play(entity, "bittersweet.farewell_look_back", Facts.of("farewell_look_back").band(lookBackTicks > 60 ? "long" : ""));
+            else if (teary) Performances.play(entity, "bittersweet.farewell_look_back", Facts.of("").band(lookBackTicks > 60 ? "long" : ""));
             else Performances.play(entity, "joy.farewell_look_back", Facts.of("").band(lookBackTicks > 60 ? "long" : ""));
             return;
         }

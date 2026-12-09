@@ -1,6 +1,5 @@
 package io.github.longshou.mcyukkuri.life;
 
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.play.JuiceTub;
 import io.github.longshou.mcyukkuri.pet.rules.HouseRule;
 import io.github.longshou.mcyukkuri.pet.rules.RulesMath;
@@ -385,7 +384,7 @@ public final class YukkuriLife {
         else if (carried) restWait = Math.max(restWait, CARRIER_REST_RETRY);
         if (carried) {
             // a rested wake greets the morning (the face and the line the bed sleep gives); a need, a danger or the rain that cut it short says nothing of it
-            boolean greeted = "rested".equals(cause) && !grew && entity.showReaction("neutral", "awake", FaceTier.Tier.SHORT);
+            boolean greeted = "rested".equals(cause) && !grew && Performances.play(entity, "neutral.wake", Facts.of("awake"));
             GameplayLog.event(entity,"sleep","beat=wake face={} line={} carrier=true cause={}",greeted ? "neutral" : "none", greeted ? "awake" : "none",
                     cause == null ? "interrupted" : cause);
         }
@@ -778,7 +777,7 @@ public final class YukkuriLife {
         noticedPlayer = player.getUUID();
         noticedAt = now;
         noticeBeatUntil = now + beat;
-        entity.showReaction("open_drool", "", FaceTier.Tier.ofTicks(beat));
+        Performances.play(entity, "body.food_notice_drool", Facts.of(""));
         GameplayLog.limited(entity, "meal", "food_noticed", NOTICE_COOLDOWN, "noticed a held serving player={} distance={} beat={} nutrition={} boldness={}",
                 player.getUUID(), entity.distanceTo(player), beat, nutrition, personality.boldness());
         return true;
@@ -852,7 +851,7 @@ public final class YukkuriLife {
         boolean rested = sleepTicks >= 220;
         if(sleepTicks>=20)GameplayLog.event(entity,"sleep","end source=hat ticks={} energy={} nutrition={} rested={}",sleepTicks,energy,nutrition,rested);
         task = Task.NONE; resetSleep(); restWait = restInterval();
-        if (rested && !entity.family().woke()) entity.showReaction("neutral", "awake", FaceTier.Tier.SHORT);
+        if (rested && !entity.family().woke()) Performances.play(entity, "neutral.wake", Facts.of("awake"));
     }
     public boolean wantsCrawl() {
         return task == Task.FOOD && mealTicks() == 0 && targetFood != null && targetFood.isAlive()
@@ -1934,7 +1933,7 @@ public final class YukkuriLife {
                     if (!leaving) foundCover.stop();
                     task = leaving ? Task.FOUND_COVER : Task.NONE; restWait = restInterval(); resetSleep();
                     // "Good morning" greets a rested wake only; a hunger, thirst, toilet or child's call that broke the sleep says nothing of it.
-                    if(!entity.family().woke())entity.showReaction("neutral", cause.startsWith("rested") ? "awake" : "", FaceTier.Tier.SHORT);
+                    if(!entity.family().woke())Performances.play(entity, "neutral.wake", Facts.of(cause.startsWith("rested") ? "awake" : ""));
                 }
             }
             default -> { }
@@ -2111,7 +2110,7 @@ public final class YukkuriLife {
     /** The guard finishes at the dish: a short release beat when it warned someone still waiting there, then the session's guard state clears. */
     void releaseDishGuard() {
         if (dishPeerWaiting()) {
-            boolean shown = entity.showReaction("neutral", "dish_guard_release", FaceTier.Tier.SHORT);
+            boolean shown = Performances.play(entity, "neutral.dish_guard_release", Facts.of("dish_guard_release"));
             GameplayLog.event(entity, "meal", "dish released supply={} waiting={} shown={}", targetBlock, dishWarnedAt.size(), shown);
         }
         resetDishGuardState();
@@ -2344,7 +2343,7 @@ public final class YukkuriLife {
             // The look-beg: it sits at the stand facing the window and drools; nothing moves it but the end of the beg.
             SurfaceApproach.halt(entity);
             entity.getLookControl().setLookAt(foodGlassTarget, 30, 30);
-            if (level().getGameTime() % 40 == 0) entity.showReaction("open_drool", "", FaceTier.Tier.SHORT);
+            if (level().getGameTime() % 40 == 0) Performances.play(entity, "body.look_beg", Facts.of(""));
             return;
         }
         if (entity.motor().owner() == foodGlass) return;
@@ -2379,7 +2378,7 @@ public final class YukkuriLife {
         int ticks = 120 + (int) Math.round(280 * drive);
         foodGlassBegUntil = level().getGameTime() + ticks;
         pursuitTicks = 0;
-        entity.showReaction("open_drool", "", FaceTier.Tier.SHORT);
+        Performances.play(entity, "body.look_beg", Facts.of(""));
         GameplayLog.limited(entity, "meal", "glass_look_beg", 400, "begging at a pane too high to press pane={} ticks={} fear={} nutrition={} boldness={}",
                 foodGlassPane.toShortString(), ticks, fear, nutrition, personality.boldness());
     }
@@ -2656,7 +2655,7 @@ public final class YukkuriLife {
             foodChoice = conscience.tempted(HouseRule.NO_EATING_UNASKED, 1 - nutrition / 100, RulesMath.starvingGuard(nutrition));
             if (foodChoice == Choice.HOLD) {
                 permissionWait = RulesMath.servingWait(queueBudget, entity.skills().grade(Ability.WAIT));
-                entity.showReaction("open_drool", "rule_hold_eat", FaceTier.Tier.ofTicks(permissionWait));
+                Performances.play(entity, "body.serving_wait_drool", Facts.of("rule_hold_eat"));
                 GameplayLog.event(entity, "rules", "waiting rule=no_eating_unasked ticks={} source={}", permissionWait, GameplayLog.at(point));
             }
         }
@@ -2731,7 +2730,7 @@ public final class YukkuriLife {
                 if (behindRival && queueTicks++ < wait) {
                     pursuitTicks--; entity.getNavigation().stop();
                     if (queueTicks == 1) {
-                        personality.decided("wait_food"); entity.showReaction("neutral", "wait_turn", FaceTier.Tier.ofTicks(wait));
+                        personality.decided("wait_food"); Performances.play(entity, "neutral.wait_turn", Facts.of("wait_turn"));
                         GameplayLog.event(entity, "meal", "food_order wait_behind rivals={} stack={} nutrition={} budget={}",
                                 rivals.size(), targetFood.getItem().getCount(), nutrition, wait);
                     }

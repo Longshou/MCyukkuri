@@ -7841,6 +7841,325 @@
           "faces": [[0, "ashamed"]]
         }
       ]
+    },
+    "neutral_default": {
+      "loop": true,
+      "hold": "SHORT",
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "neutral"]]
+        }
+      ]
+    },
+    "neutral_idle_neutral_long": {
+      "loop": true,
+      "hold": "LONG",
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "neutral"]]
+        }
+      ]
+    },
+    "body_default": {
+      "loop": true,
+      "hold": "SHORT",
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "sleepy"]]
+        }
+      ]
+    },
+    "body_idle_sleepy_short": {
+      "loop": true,
+      "hold": "SHORT",
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "sleepy"]]
+        }
+      ]
+    },
+    "body_idle_sleepy_medium": {
+      "loop": true,
+      "hold": "MEDIUM",
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "sleepy"]]
+        }
+      ]
+    },
+    "body_idle_sleepy_short_force": {
+      "loop": true,
+      "hold": "SHORT",
+      "force": true,
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "sleepy"]]
+        }
+      ]
+    },
+    "body_idle_sleepy_medium_force": {
+      "loop": true,
+      "hold": "MEDIUM",
+      "force": true,
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "sleepy"]]
+        }
+      ]
+    },
+    "body_idle_sleep_short": {
+      "loop": true,
+      "hold": "SHORT",
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "sleep"]]
+        }
+      ]
+    },
+    "body_idle_open_drool_short": {
+      "loop": true,
+      "hold": "SHORT",
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "open_drool"]]
+        }
+      ]
+    },
+    "body_idle_open_drool_medium": {
+      "loop": true,
+      "hold": "MEDIUM",
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "open_drool"]]
+        }
+      ]
+    },
+    "body_idle_drool_short": {
+      "loop": true,
+      "hold": "SHORT",
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "drool"]]
+        }
+      ]
+    },
+    "body_idle_drool_medium": {
+      "loop": true,
+      "hold": "MEDIUM",
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "drool"]]
+        }
+      ]
+    },
+    "task_default": {
+      "loop": true,
+      "hold": "SHORT",
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "pursed"]]
+        }
+      ]
+    },
+    "task_idle_pursed_medium_force": {
+      "loop": true,
+      "hold": "MEDIUM",
+      "force": true,
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "pursed"]]
+        }
+      ]
+    },
+    "task_turn_pursed_short": {
+      "loop": false,
+      "hold": "SHORT",
+      "steps": [
+        {
+          "clip": "turn",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "pursed"]]
+        }
+      ]
+    },
+    "vacant_default": {
+      "loop": true,
+      "hold": "SHORT",
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "dull"]]
+        }
+      ]
+    },
+    "vacant_idle_dull_medium": {
+      "loop": true,
+      "hold": "MEDIUM",
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "dull"]]
+        }
+      ]
+    },
+    "disgust_default": {
+      "loop": true,
+      "hold": "SHORT",
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "bad_taste_small"]]
+        }
+      ]
+    },
+    "disgust_idle_bad_taste_small_short_t10_amb": {
+      "loop": false,
+      "hold": "SHORT",
+      "ticks": 10,
+      "decorative": true,
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "bad_taste_small"]]
+        }
+      ]
+    },
+    "disgust_mouth_item_pick_bad_taste_small_medium": {
+      "loop": false,
+      "hold": "MEDIUM",
+      "steps": [
+        {
+          "clip": "mouth_item_pick",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "bad_taste_small"]]
+        }
+      ]
+    },
+    "disgust_reject_or_spit_distaste_grimace_short_cue": {
+      "loop": false,
+      "hold": "SHORT",
+      "cue": true,
+      "steps": [
+        {
+          "clip": "reject_or_spit",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "distaste_grimace"]]
+        }
+      ]
+    },
+    "disgust_spit_alone_distaste_grimace_short_cue": {
+      "loop": false,
+      "hold": "SHORT",
+      "cue": true,
+      "steps": [
+        {
+          "clip": "spit_alone",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "distaste_grimace"]]
+        }
+      ]
+    },
+    "bittersweet_default": {
+      "loop": true,
+      "hold": "SHORT",
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "teary_smile"]]
+        }
+      ]
+    },
+    "bittersweet_idle_teary_smile_short": {
+      "loop": true,
+      "hold": "SHORT",
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "teary_smile"]]
+        }
+      ]
+    },
+    "bittersweet_idle_teary_smile_medium": {
+      "loop": true,
+      "hold": "MEDIUM",
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "teary_smile"]]
+        }
+      ]
+    },
+    "bittersweet_beg_teary_smile_short": {
+      "loop": false,
+      "hold": "SHORT",
+      "steps": [
+        {
+          "clip": "beg",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "teary_smile"]]
+        }
+      ]
     }
   },
   "behaviors": {
@@ -8147,6 +8466,30 @@
     "shy": {
       "face": "ashamed",
       "default": "shy_default"
+    },
+    "neutral": {
+      "face": "neutral",
+      "default": "neutral_default"
+    },
+    "bittersweet": {
+      "face": "teary_smile",
+      "default": "bittersweet_default"
+    },
+    "disgust": {
+      "face": "bad_taste_small",
+      "default": "disgust_default"
+    },
+    "body": {
+      "face": "sleepy",
+      "default": "body_default"
+    },
+    "task": {
+      "face": "pursed",
+      "default": "task_default"
+    },
+    "vacant": {
+      "face": "dull",
+      "default": "vacant_default"
     }
   },
   "performances": {
@@ -8639,6 +8982,51 @@
     "fear.give_way_notice": {"family": "fear", "cause": "danger", "tag": "startle", "intensity": 3, "rows": [{"when": {"band": "plain"}, "row": "fear_idle_pursed_short_t12_amb"}, {"row": "fear_idle_surprise_short_t12_amb"}]},
     "shy.junk_removed_lower_eyes": {"family": "shy", "cause": "shame", "tag": "ashamed", "intensity": 2, "rows": [{"row": "shy_droop_ashamed_short"}]},
     "shy.junk_mocked_lower_eyes": {"family": "shy", "cause": "shame", "tag": "ashamed", "intensity": 2, "rows": [{"row": "shy_droop_ashamed_short"}]},
-    "shy.nest_walk_ashamed": {"family": "shy", "cause": "scolded", "tag": "ashamed", "intensity": 2, "rows": [{"row": "shy_idle_ashamed_short"}]}
+    "shy.nest_walk_ashamed": {"family": "shy", "cause": "scolded", "tag": "ashamed", "intensity": 2, "rows": [{"row": "shy_idle_ashamed_short"}]},
+    "neutral.snack_refuse": {"family": "neutral", "cause": "meal", "tag": "plain", "intensity": 0, "rows": [{"row": "sad_idle_neutral_short"}]},
+    "neutral.quarrel_bystander": {"family": "neutral", "cause": "wait", "tag": "plain", "intensity": 0, "rows": [{"row": "sad_idle_neutral_short"}]},
+    "neutral.egg_pickup": {"family": "neutral", "cause": "work", "tag": "plain", "intensity": 0, "rows": [{"row": "sad_idle_neutral_short"}]},
+    "neutral.nest_peek": {"family": "neutral", "cause": "work", "tag": "plain", "intensity": 0, "rows": [{"row": "sad_idle_neutral_short"}]},
+    "neutral.food_inspect": {"family": "neutral", "cause": "meal", "tag": "plain", "intensity": 0, "rows": [{"when": {"band": "long"}, "row": "sad_idle_neutral_medium"}, {"row": "sad_idle_neutral_short"}]},
+    "neutral.wake": {"family": "neutral", "cause": "rest", "tag": "plain", "intensity": 0, "rows": [{"row": "sad_idle_neutral_short"}]},
+    "neutral.dish_guard_release": {"family": "neutral", "cause": "yield", "tag": "plain", "intensity": 0, "rows": [{"row": "sad_idle_neutral_short"}]},
+    "neutral.wait_turn": {"family": "neutral", "cause": "wait", "tag": "plain", "intensity": 0, "rows": [{"row": "sad_idle_neutral_short"}]},
+    "neutral.date_declined": {"family": "neutral", "cause": "greeting", "tag": "plain", "intensity": 0, "rows": [{"row": "sad_idle_neutral_short"}]},
+    "neutral.hunt_open": {"family": "neutral", "cause": "meal", "tag": "plain", "intensity": 0, "rows": [{"row": "sad_idle_neutral_medium"}]},
+    "neutral.peer_answer": {"family": "neutral", "cause": "greeting", "tag": "plain", "intensity": 0, "rows": [{"row": "sad_idle_neutral_short"}]},
+    "neutral.junk_greeting": {"family": "neutral", "cause": "greeting", "tag": "plain", "intensity": 0, "rows": [{"row": "sad_idle_neutral_short"}]},
+    "neutral.reconcile_unmade": {"family": "neutral", "cause": "greeting", "tag": "plain", "intensity": 0, "rows": [{"row": "sad_idle_neutral_short"}]},
+    "neutral.call_aboard": {"family": "neutral", "cause": "wait", "tag": "plain", "intensity": 0, "rows": [{"row": "sad_idle_neutral_short"}]},
+    "body.food_wait_drool": {"family": "body", "cause": "hunger", "tag": "craving", "intensity": 2, "rows": [{"row": "body_idle_open_drool_medium"}]},
+    "body.flour_craving": {"family": "body", "cause": "hunger", "tag": "craving", "intensity": 2, "rows": [{"row": "body_idle_drool_medium"}]},
+    "body.spray_drowsy": {"family": "body", "cause": "tired", "tag": "sleepy", "intensity": 1, "rows": [{"row": "body_idle_sleepy_medium"}]},
+    "body.food_notice_drool": {"family": "body", "cause": "hunger", "tag": "craving", "intensity": 2, "rows": [{"row": "body_idle_open_drool_short"}]},
+    "body.look_beg": {"family": "body", "cause": "hunger", "tag": "craving", "intensity": 2, "rows": [{"row": "body_idle_open_drool_short"}]},
+    "body.serving_wait_drool": {"family": "body", "cause": "hunger", "tag": "craving", "intensity": 2, "rows": [{"row": "body_idle_open_drool_short"}]},
+    "body.lesson_drool": {"family": "body", "cause": "treat", "tag": "craving", "intensity": 2, "rows": [{"row": "body_idle_drool_short"}]},
+    "body.birth_tired": {"family": "body", "cause": "tired", "tag": "sleepy", "intensity": 1, "rows": [{"row": "body_idle_sleepy_short"}]},
+    "body.box_calm": {"family": "body", "cause": "tired", "tag": "sleepy", "intensity": 1, "rows": [{"when": {"band": "medium"}, "row": "body_idle_sleepy_medium_force"}, {"row": "body_idle_sleepy_short_force"}]},
+    "body.kotatsu_hot": {"family": "body", "cause": "tired", "tag": "sleepy", "intensity": 1, "rows": [{"row": "body_idle_sleepy_short"}]},
+    "body.siesta": {"family": "body", "cause": "tired", "tag": "sleepy", "intensity": 1, "rows": [{"row": "body_idle_sleepy_medium"}]},
+    "body.doll_sleep": {"family": "body", "cause": "tired", "tag": "asleep", "intensity": 2, "rows": [{"row": "body_idle_sleep_short"}]},
+    "body.beg_drool": {"family": "body", "cause": "hunger", "tag": "craving", "intensity": 2, "rows": [{"row": "body_idle_open_drool_medium"}]},
+    "body.supply_found_drool": {"family": "body", "cause": "treat", "tag": "craving", "intensity": 2, "rows": [{"row": "body_idle_open_drool_short"}]},
+    "task.child_lift_tense": {"family": "task", "cause": "danger", "tag": "effort", "intensity": 1, "rows": [{"row": "task_idle_pursed_medium_force"}]},
+    "task.dirt_snub": {"family": "task", "cause": "obstacle", "tag": "effort", "intensity": 1, "rows": [{"row": "fear_idle_pursed_short"}]},
+    "task.meal_grudging": {"family": "task", "cause": "meal", "tag": "hold", "intensity": 1, "rows": [{"row": "fear_idle_pursed_short"}]},
+    "task.food_withhold": {"family": "task", "cause": "meal", "tag": "hold", "intensity": 1, "rows": [{"row": "task_turn_pursed_short"}]},
+    "vacant.pairing_decline": {"family": "vacant", "cause": "pairing", "tag": "dazed", "intensity": 2, "rows": [{"row": "vacant_idle_dull_medium"}]},
+    "vacant.flick_stunned": {"family": "vacant", "cause": "hurt", "tag": "dazed", "intensity": 2, "rows": [{"row": "sad_idle_flick_dull_short"}]},
+    "disgust.meal_repulsive": {"family": "disgust", "cause": "bad_food", "tag": "distaste", "intensity": 2, "rows": [{"row": "disgust_idle_bad_taste_small_short_t10_amb"}]},
+    "disgust.carrion_tempt": {"family": "disgust", "cause": "bad_food", "tag": "distaste", "intensity": 2, "rows": [{"row": "disgust_mouth_item_pick_bad_taste_small_medium"}]},
+    "disgust.food_spit": {"family": "disgust", "cause": "bad_food", "tag": "distaste", "intensity": 2, "rows": [{"when": {"band": "offered"}, "row": "disgust_reject_or_spit_distaste_grimace_short_cue"}, {"row": "disgust_spit_alone_distaste_grimace_short_cue"}]},
+    "bittersweet.farewell_go": {"family": "bittersweet", "cause": "separation", "tag": "tearful_smile", "intensity": 2, "rows": [{"row": "bittersweet_idle_teary_smile_short"}]},
+    "bittersweet.farewell_say": {"family": "bittersweet", "cause": "separation", "tag": "tearful_smile", "intensity": 2, "rows": [{"row": "bittersweet_idle_teary_smile_short"}]},
+    "bittersweet.farewell_close": {"family": "bittersweet", "cause": "separation", "tag": "tearful_smile", "intensity": 2, "rows": [{"when": {"band": "long"}, "row": "bittersweet_idle_teary_smile_medium"}, {"row": "bittersweet_idle_teary_smile_short"}]},
+    "bittersweet.farewell_look_back": {"family": "bittersweet", "cause": "separation", "tag": "tearful_smile", "intensity": 2, "rows": [{"when": {"band": "long"}, "row": "bittersweet_idle_teary_smile_medium"}, {"row": "bittersweet_idle_teary_smile_short"}]},
+    "bittersweet.grief_vow": {"family": "bittersweet", "cause": "loss", "tag": "tearful_smile", "intensity": 2, "rows": [{"row": "bittersweet_idle_teary_smile_medium"}]},
+    "bittersweet.grief_closing": {"family": "bittersweet", "cause": "loss", "tag": "tearful_smile", "intensity": 2, "rows": [{"row": "bittersweet_idle_teary_smile_medium"}]},
+    "bittersweet.alarm_relief": {"family": "bittersweet", "cause": "danger", "tag": "tearful_smile", "intensity": 2, "rows": [{"row": "bittersweet_idle_teary_smile_short"}]},
+    "bittersweet.water_relief": {"family": "bittersweet", "cause": "danger", "tag": "tearful_smile", "intensity": 2, "rows": [{"row": "bittersweet_idle_teary_smile_short"}]}
   }
 }

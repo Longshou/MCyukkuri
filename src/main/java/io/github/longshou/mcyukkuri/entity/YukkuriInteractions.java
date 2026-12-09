@@ -1,6 +1,5 @@
 package io.github.longshou.mcyukkuri.entity;
 
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.interaction.CareAction;
@@ -84,7 +83,7 @@ final class YukkuriInteractions {
             if (sweet && owner.pet().owned(player) && owner.life().acceptsFood(stack) && owner.life().nutrition() > Sweets.FULL) { // too full even for a treat
                 GameplayLog.limited(owner,"interaction","food_full",20,"food refused; player={} item={} reason=full nutrition={}",
                         player.getUUID(),stack.getItem(),owner.life().nutrition());
-                owner.showReaction("neutral", "snack_refuse", FaceTier.Tier.SHORT);
+                Performances.play(owner, "neutral.snack_refuse", Facts.of("snack_refuse"));
                 return InteractionResult.CONSUME;
             }
             GameplayLog.limited(owner,"interaction","food_unaccepted",20,"food refused; player={} item={} reason=cannot_eat nutrition={}",

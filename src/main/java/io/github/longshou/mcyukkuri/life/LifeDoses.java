@@ -1,6 +1,5 @@
 package io.github.longshou.mcyukkuri.life;
 
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import java.util.UUID;
@@ -66,7 +65,7 @@ final class LifeDoses {
     boolean takeFlour(){
         o.addNutrition(8);o.increaseDryness(20);
         flourDoses++;flourWindow=2400;sinceFlour=0;
-        if(!addicted&&flourDoses>=3){addicted=true;o.entity().showReaction("drool","hungry",FaceTier.Tier.MEDIUM);}
+        if(!addicted&&flourDoses>=3){addicted=true;Performances.play(o.entity(),"body.flour_craving",Facts.of("hungry"));}
         return true;
     }
 
@@ -85,7 +84,7 @@ final class LifeDoses {
     boolean spray(){
         if(!canSpray())return false;
         o.entity().playAction("doze_off");// playing an action resets the life state, so the delay is set after it
-        o.interrupt();sprayDelay=90;o.entity().setPersistenceRequired();o.entity().showReaction("sleepy","spray_drowsy",FaceTier.Tier.MEDIUM);
+        o.interrupt();sprayDelay=90;o.entity().setPersistenceRequired();Performances.play(o.entity(),"body.spray_drowsy",Facts.of("spray_drowsy"));
         o.level().sendParticles(ParticleTypes.CLOUD,o.entity().getX(),o.entity().getEyeY(),o.entity().getZ(),8,.15,.08,.15,.015);return true;
     }
     void tickSpice() { if(spicyTicks>0&&--spicyTicks%80==0)o.entity().body().irritated(); }

@@ -132,10 +132,6 @@
   "src/main/java/io/github/longshou/mcyukkuri/aquatic/AquaticGoal.java": {
    "tier": 1
   },
-  "src/main/java/io/github/longshou/mcyukkuri/aquatic/Ashore.java": {
-   "face-chain": 1,
-   "tier": 1
-  },
   "src/main/java/io/github/longshou/mcyukkuri/aquatic/HullAfloat.java": {
    "face-chain": 1
   },
@@ -170,26 +166,14 @@
    "tick": 1,
    "tier": 1
   },
-  "src/main/java/io/github/longshou/mcyukkuri/entity/YukkuriInteractions.java": {
-   "face": 1,
-   "tier": 1
-  },
   "src/main/java/io/github/longshou/mcyukkuri/entity/presentation/ExpressionClips.java": {
    "face-chain": 2
-  },
-  "src/main/java/io/github/longshou/mcyukkuri/event/GroupCards.java": {
-   "face": 1,
-   "tier": 1
   },
   "src/main/java/io/github/longshou/mcyukkuri/event/WildEvents.java": {
    "tier": 2
   },
   "src/main/java/io/github/longshou/mcyukkuri/family/ChildCall.java": {
    "face-chain": 1
-  },
-  "src/main/java/io/github/longshou/mcyukkuri/family/Courtship.java": {
-   "face": 1,
-   "tier": 1
   },
   "src/main/java/io/github/longshou/mcyukkuri/family/DrivenOut.java": {
    "tier": 10
@@ -201,38 +185,30 @@
   "src/main/java/io/github/longshou/mcyukkuri/family/FamilyTether.java": {
    "face-chain": 1
   },
-  "src/main/java/io/github/longshou/mcyukkuri/family/IndependenceLife.java": {
-   "face": 5
-  },
   "src/main/java/io/github/longshou/mcyukkuri/family/KinProtection.java": {
    "face-chain": 2
   },
   "src/main/java/io/github/longshou/mcyukkuri/family/KinWitness.java": {
-   "face": 1,
-   "tier": 3
+   "tier": 2
   },
   "src/main/java/io/github/longshou/mcyukkuri/family/LiveBirth.java": {
-   "face": 2,
+   "face": 1,
    "tier": 1
   },
   "src/main/java/io/github/longshou/mcyukkuri/headwear/Contempt.java": {
-   "face": 1,
-   "tier": 5
+   "tier": 4
   },
   "src/main/java/io/github/longshou/mcyukkuri/headwear/ScornLadder.java": {
    "face-chain": 12
   },
   "src/main/java/io/github/longshou/mcyukkuri/house/HouseLife.java": {
-   "face": 3,
-   "face-chain": 1,
-   "tier": 3
+   "face-chain": 1
   },
   "src/main/java/io/github/longshou/mcyukkuri/interaction/AnswerBeat.java": {
    "face-chain": 25
   },
   "src/main/java/io/github/longshou/mcyukkuri/interaction/OperationLife.java": {
-   "face": 2,
-   "tier": 7
+   "tier": 6
   },
   "src/main/java/io/github/longshou/mcyukkuri/interaction/PinBehavior.java": {
    "face-chain": 4
@@ -247,16 +223,8 @@
   "src/main/java/io/github/longshou/mcyukkuri/life/AgitationLife.java": {
    "face-chain": 7
   },
-  "src/main/java/io/github/longshou/mcyukkuri/life/FoodNoticeGoal.java": {
-   "face": 1,
-   "tier": 1
-  },
-  "src/main/java/io/github/longshou/mcyukkuri/life/LifeDoses.java": {
-   "face": 2,
-   "tier": 2
-  },
   "src/main/java/io/github/longshou/mcyukkuri/life/LifeMeal.java": {
-   "face": 5,
+   "face": 1,
    "face-chain": 3,
    "tick": 1,
    "tier": 1
@@ -265,14 +233,12 @@
    "face-chain": 1
   },
   "src/main/java/io/github/longshou/mcyukkuri/life/YukkuriLife.java": {
-   "face": 9,
-   "face-chain": 4,
-   "tier": 6
+   "face-chain": 4
   },
   "src/main/java/io/github/longshou/mcyukkuri/mind/EmotionCourse.java": {
-   "face": 3,
+   "face": 1,
    "face-chain": 2,
-   "tier": 8
+   "tier": 6
   },
   "src/main/java/io/github/longshou/mcyukkuri/mind/ExcitedLeak.java": {
    "face-chain": 1
@@ -300,12 +266,10 @@
    "tier": 1
   },
   "src/main/java/io/github/longshou/mcyukkuri/pet/PetLessons.java": {
-   "face": 1,
    "face-chain": 3
   },
   "src/main/java/io/github/longshou/mcyukkuri/pet/PetRequests.java": {
-   "face-chain": 2,
-   "tier": 1
+   "face-chain": 1
   },
   "src/main/java/io/github/longshou/mcyukkuri/pet/PetScenes.java": {
    "face-chain": 2
@@ -329,7 +293,7 @@
    "face-chain": 2
   },
   "src/main/java/io/github/longshou/mcyukkuri/pet/social/BegBite.java": {
-   "face": 3,
+   "face": 1,
    "face-chain": 2
   },
   "src/main/java/io/github/longshou/mcyukkuri/play/PlayLife.java": {
@@ -338,28 +302,15 @@
   "src/main/java/io/github/longshou/mcyukkuri/pose/LeashRing.java": {
    "face-chain": 1
   },
-  "src/main/java/io/github/longshou/mcyukkuri/rare/RareForms.java": {
-   "face": 1,
-   "tier": 1
-  },
   "src/main/java/io/github/longshou/mcyukkuri/settlement/ForageGoal.java": {
    "face-chain": 1
-  },
-  "src/main/java/io/github/longshou/mcyukkuri/settlement/HabitatSeasonal.java": {
-   "face": 1,
-   "tier": 1
-  },
-  "src/main/java/io/github/longshou/mcyukkuri/shop/ShopDate.java": {
-   "face": 1,
-   "tier": 1
   },
   "src/main/java/io/github/longshou/mcyukkuri/shop/ShopTrade.java": {
    "face-chain": 1
   },
   "src/main/java/io/github/longshou/mcyukkuri/social/Cannibalism.java": {
-   "face": 2,
    "face-chain": 4,
-   "tier": 3
+   "tier": 1
   },
   "src/main/java/io/github/longshou/mcyukkuri/social/Contest.java": {
    "face-chain": 1,
@@ -367,10 +318,6 @@
   },
   "src/main/java/io/github/longshou/mcyukkuri/social/ContestOdds.java": {
    "face-chain": 2
-  },
-  "src/main/java/io/github/longshou/mcyukkuri/social/DailyLife.java": {
-   "face": 1,
-   "tier": 1
   },
   "src/main/java/io/github/longshou/mcyukkuri/social/Departure.java": {
    "face": 1,
@@ -388,17 +335,12 @@
    "tier": 2
   },
   "src/main/java/io/github/longshou/mcyukkuri/social/KeepsakeLife.java": {
-   "face": 1,
    "face-chain": 2,
-   "tier": 2
+   "tier": 1
   },
   "src/main/java/io/github/longshou/mcyukkuri/social/PeerDefense.java": {
    "face-chain": 4,
    "tier": 2
-  },
-  "src/main/java/io/github/longshou/mcyukkuri/social/RumpShow.java": {
-   "face": 1,
-   "tier": 1
   },
   "src/main/java/io/github/longshou/mcyukkuri/social/SelfOffering.java": {
    "tier": 3
@@ -410,17 +352,16 @@
    "tier": 2
   },
   "src/main/java/io/github/longshou/mcyukkuri/social/YukkuriSocial.java": {
-   "face": 3,
+   "face": 1,
    "face-chain": 3,
-   "tier": 5
+   "tier": 3
   },
   "src/main/java/io/github/longshou/mcyukkuri/status/RainShelter.java": {
    "face-chain": 1
   },
   "src/main/java/io/github/longshou/mcyukkuri/status/Reactions.java": {
-   "face": 2,
    "face-chain": 3,
-   "tier": 3
+   "tier": 1
   },
   "src/main/java/io/github/longshou/mcyukkuri/status/Sneeze.java": {
    "face": 1

@@ -1,6 +1,5 @@
 package io.github.longshou.mcyukkuri.event;
 
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
@@ -107,7 +106,7 @@ public final class GroupCards {
             Performances.play(owner, "anger.nest_mine", Facts.of("mine"));
             owner.mind().feeling().begin(EmotionCourse.Kind.RAGE, .3f, all.getFirst().getUUID(), owner.blockPosition());
             Performances.play(all.getFirst(), "sad.quarrel_wait", Facts.of("wait_turn"));
-            for (int i = 1; i < all.size(); i++) all.get(i).showReaction("neutral", "shy", FaceTier.Tier.SHORT);
+            for (int i = 1; i < all.size(); i++) Performances.play(all.get(i), "neutral.quarrel_bystander", Facts.of("shy"));
         }
         if (s.phaseTicks % 100 == 50) for (var kin : all) relations.relate(kin.getUUID(), owner.getUUID(), -2);
         if (s.phaseTicks < s.sourceCount && (sleeping || s.responses == 0)) return;

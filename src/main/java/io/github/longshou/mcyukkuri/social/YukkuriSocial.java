@@ -883,7 +883,7 @@ public final class YukkuriSocial implements MotorOwner {
                             if (entity.getUUID().equals(peer.social().quarrelPeer)) peer.social().quarrelPeer = null;
                         } else {
                             peer.getLookControl().setLookAt(entity, 30, 30);
-                            peer.showReaction("neutral", "", FaceTier.Tier.SHORT);
+                            Performances.play(peer, "neutral.reconcile_unmade", Facts.of(""));
                         }
                     }
                     else if (why != null) {
@@ -902,7 +902,7 @@ public final class YukkuriSocial implements MotorOwner {
                     }
 
                 } else if (Recognition.junkCovered(peer)) {
-                    entity.showReaction("neutral", "peer", FaceTier.Tier.SHORT);
+                    Performances.play(entity, "neutral.junk_greeting", Facts.of("peer"));
                 } else if (Recognition.unrecognizedHatless(entity, peer)) {
                     // Walked up to greet and found no accessory: not taken for a yukkuri, and despised for it (headwear.Contempt).
                     Contempt.react((ServerLevel) entity.level(), entity, peer);
