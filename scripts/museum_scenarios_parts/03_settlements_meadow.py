@@ -565,6 +565,8 @@ add('pile_guard', 'meadow', '粮堆的主人只在有人取走粮时护堆，走
     '约 1 分钟', [
         box(-10, 0, -4, -2, 0, 4, 'minecraft:oak_fence'), box(-9, 0, -3, -3, 0, 3, 'minecraft:air'),
         box(2, 0, -4, 10, 0, 4, 'minecraft:oak_fence'), box(3, 0, -3, 9, 0, 3, 'minecraft:air'),
+        # A gap opposite the operator's approach side, so a fleeing keeper has real open ground to run to.
+        block(6, 0, -4, 'minecraft:air'),
         _pile_cell(-6, 'bold'), _pile_cell(6, 'timid'),
         yk('reimu', -4, 0, 'bold', uuid=_PILE['bold'], label='堆主·胆大', nutrition=100, energy=95, boldness=90, friendliness=40,
            social_wait=0, yaw=90, lead=True),
