@@ -1808,7 +1808,8 @@ add('lead_walk', 'town', '牵引绳：自家的宠物与无主的个体', '牵�
                 r'\[lead\][^\n]*beat=stranger_released face=teary_smile line=lead_stranger_off',
                 r'\[lead\][^\n]*beat=stranger_released face=hmph line=lead_stranger_off',
                 r'\[lead\][^\n]*beat=stranger_released face=horrified line=lead_stranger_off',
-                r'\[lead\][^\n]*beat=stranger_release_look face=teary line=lead_stranger_look',
+                # sad.stranger_look is cause danger / tag pleading: its teary opening face is capped to the pleading blank_frown.
+                r'\[lead\][^\n]*beat=stranger_release_look face=blank_frown line=lead_stranger_look',
                 # TN-08: the struck brave stray tries to run, is pulled up short, remembers it, then strains instead of running again.
                 r'\[threat\][^\n]*struck stance=FLEE [^\n]*exit=true blocked=null held=false',
                 r'\[threat\][^\n]*flight held back by lead ',

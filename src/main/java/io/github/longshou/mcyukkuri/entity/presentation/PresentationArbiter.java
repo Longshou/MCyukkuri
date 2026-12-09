@@ -63,6 +63,10 @@ public final class PresentationArbiter {
     /** What picked the face {@link #face} returned: the kind of source and its id (observation only; the trace records it on change). */
     private String whyKind = "", whyId = "";
     private String tracedWhy = "";
+    /** The face the gate or the transition rules substituted for this tick's requested face (null: none). */
+    private Substitution substituted;
+    /** The rule of the last substitution {@link #enforced} made ("" when it left the face alone). */
+    private String enforcedRule = "";
     // Observation only, never loaded or used by gameplay. Serialization shares the D4 view gate.
     private String lastSource;
     private int lastEntityTick;
@@ -76,6 +80,8 @@ public final class PresentationArbiter {
 
     /** A performed beat awaiting the next published face, so its log line can carry the face that was really shown. */
     private record Beat(String name, String face, String line, long at) {}
+    /** The requested face this tick and the face a rule showed instead (the gate, a hold, a rise's step, a bridge). */
+    private record Substitution(String requested, String shown, String rule) {}
     private final java.util.ArrayDeque<Beat> noted = new java.util.ArrayDeque<>();
 
     public PresentationArbiter(PresentationAccess state) { this.state = state; }
@@ -141,7 +147,10 @@ public final class PresentationArbiter {
         publishMoment(id);
         var e = state.owner();
         String want = face(id);
-        String shown = e.level().isClientSide ? want : enforced(e, gated(id, want));
+        String gatedWant = e.level().isClientSide ? want : gated(id, want);
+        String shown = e.level().isClientSide ? want : enforced(e, gatedWant);
+        substituted = shown.equals(want) ? null
+                : new Substitution(want, shown, !gatedWant.equals(want) ? "gate" : enforcedRule);
         state.expression(shown);
         if (e.level().isClientSide) return;
         fit(e, shown);
@@ -158,7 +167,10 @@ public final class PresentationArbiter {
         long now = e.level().getGameTime();
         for (var beat = noted.peek(); beat != null && (!bridging || now - beat.at() >= BEAT_WAIT); beat = noted.peek()) {
             noted.poll();
-            GameplayLog.event(e, "choreo", "beat={} face={} line={} declared={}", beat.name(), shown, beat.line(), declared(e, beat.face()));
+            String declared = declared(e, beat.face());
+            YukkuriEntity.FaceHold holder = shown.equals(declared) ? null : substitutedFor(shown, declared);
+            GameplayLog.event(e, "choreo", "beat={} face={} line={} declared={}{}", beat.name(), shown, beat.line(), declared,
+                    holder == null ? "" : " held_by=" + holder.source() + " held_face=" + holder.face());
         }
         e.family().carry().observeFace(shown, bridging);
         e.pet().observeFace(shown);
@@ -224,6 +236,16 @@ public final class PresentationArbiter {
         return resolved(e, want, now, temper) ? want : gate.peek(want, now, temper);
     }
 
+    /**
+     * The rule that showed {@code shown} in place of the {@code declared} face this tick (the gate, a hold, a rise's step
+     * or a bridge); null when the requested face was the one published, or when the substitution was of another face.
+     */
+    public YukkuriEntity.FaceHold substitutedFor(String shown, String declared) {
+        var sub = substituted;
+        return sub != null && sub.shown().equals(shown) && sub.requested().equals(declared)
+                ? new YukkuriEntity.FaceHold(sub.rule(), null, shown) : null;
+    }
+
     // ==== fit and moments ====
     /**
      * The published face and clip after the fit rules (PresentationFit): a face exclusive to other forms shows as this form's look of
@@ -247,6 +269,8 @@ public final class PresentationArbiter {
                 || (!noted.isEmpty() && noted.stream().anyMatch(b -> declared(e, b.face()).equals(shownFace)));
         String held = fitWatch.enforce(rules, face, physicalNow, fresh, now, out);
         bridging = !held.equals(face);
+        var last = out.isEmpty() ? null : out.get(out.size() - 1);
+        enforcedRule = !bridging ? "" : last == null ? "bridge" : last.key().substring(0, last.key().indexOf(':'));
         String clip = e.getAnimationId();
         long start = e.getAnimationStartTick();
         long shownStart = fitWatch.repeatStart(rules, clip, start, now,

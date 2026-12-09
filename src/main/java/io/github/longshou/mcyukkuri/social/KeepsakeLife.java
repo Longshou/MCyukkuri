@@ -147,7 +147,7 @@ public final class KeepsakeLife implements MotorOwner {
 
     /** One beat line: the face really shown against the face it declared, and the hold that owns it when the two differ. */
     private void logBeat(Beat beat, String shown) {
-        var hold = shown.equals(beat.declared()) ? null : entity.faceHold(shown);
+        var hold = shown.equals(beat.declared()) ? null : entity.faceHold(shown, beat.declared());
         String held = hold == null ? "" : " held_by=" + hold.source()
                 + (hold.tier() == null ? "" : " tier=" + hold.tier()) + " held_face=" + hold.face();
         int dolls = Keepsakes.countNearbyDolls(level(), entity.position(), 32);

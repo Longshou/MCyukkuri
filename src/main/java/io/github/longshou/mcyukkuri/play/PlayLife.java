@@ -150,7 +150,7 @@ public final class PlayLife {
         if (pendingBeat == null) return;
         var beat = pendingBeat;
         pendingBeat = null;
-        var holder = shown.equals(beat.declared()) ? null : entity.faceHold(shown);
+        var holder = shown.equals(beat.declared()) ? null : entity.faceHold(shown, beat.declared());
         if (holder != null) {
             GameplayLog.event(entity, "play",
                     "play beat={} face={} declared={} held_by={} held_tier={} held_face={} line={} kind={} clip={} rounds={} bounces={} energy={} boredom={} unease={}",

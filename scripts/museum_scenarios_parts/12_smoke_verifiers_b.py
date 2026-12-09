@@ -23,15 +23,16 @@ def _hatless_scorn_verify(window):
     if not snub_by_round5:
         return 'expected at least one quiet snub or boredom beat by round 5'
     beats = list(re.finditer(
-        r'\[choreo\] \w+ #\d+ uuid=(\S+) [^\n]* beat=(scorn_\w+|scorned_\w+|sanction_\w+|defense_counter) face=(\S+) line=(\S+) declared=(\S+)',
+        r'\[choreo\] \w+ #\d+ uuid=(\S+) [^\n]* beat=(scorn_\w+|scorned_\w+|sanction_\w+|defense_counter) face=(\S+) line=(\S+) declared=(\S+)'
+        r'(?: held_by=(\S+) held_face=(\w+))?',
         window))
     if not beats:
         return 'no scorn/scorned/sanction choreo beats logged'
     saw_stare = False
     for b in beats:
-        actor, beat, face, _, declared = b.groups()
-        if face != declared:
-            return f'beat face mismatch actor={actor} beat={beat} shown={face} declared={declared}'
+        actor, beat, face, _, declared, held_by, held_face = b.groups()
+        if face != declared and not (held_by and held_face == face):
+            return f'beat face mismatch actor={actor} beat={beat} shown={face} declared={declared} held_by={held_by}'
         if face == 'angry_stare':
             saw_stare = True
     if not saw_stare:

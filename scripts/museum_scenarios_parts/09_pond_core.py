@@ -269,11 +269,12 @@ def _driven_out_order(window, after, scene, parent, verdict, branch, owner, chil
         if reached is None:
             gave_up = re.search(r'\[family\][^\n]*uuid=' + child + r' t=\d+[^\n]* driven out pleader gave up short of parent[^\n]*', later)
             return f'{parent}: the pleader never reached her ({gave_up[0][-60:] if gave_up else "no pleader at parent line"})'
-        rebuff_beat = 'rebuff_shove face=angry line=none declared=angry' if verdict == 'DRIVE_COLD' else 'rebuff_turn_back face=cry line=none declared=cry'
+        # A tearful verdict's performance entry is sorrow 3: its cry opening face is capped to the strongest sorrow-3 face (含泪伸舌).
+        rebuff_beat = 'rebuff_shove face=angry line=none declared=angry' if verdict == 'DRIVE_COLD' else 'rebuff_turn_back face=teary_tongue line=none declared=teary_tongue'
         if not re.search(r'\[choreo\][^\n]*uuid=' + owner + r'[^\n]* beat=' + rebuff_beat, later[reached.end():]):
             return f'{parent}: parent did not rebuff the pleader standing at her ({rebuff_beat}, reached at distance {reached[1]})'
         turn_beat = ('turn_away face=angry line=child_curse_parent declared=angry' if verdict == 'DRIVE_COLD'
-                     else 'turn_away face=cry line=sever_farewell declared=cry')
+                     else 'turn_away face=teary_tongue line=sever_farewell declared=teary_tongue')
         if not re.search(r'\[choreo\][^\n]*uuid=' + child + r'[^\n]* beat=' + turn_beat, later):
             return f'{parent}: pleader child did not play beat={turn_beat}'
     if branch == 'stare':
@@ -281,8 +282,8 @@ def _driven_out_order(window, after, scene, parent, verdict, branch, owner, chil
             return f'{parent}: freeze child did not play beat=shock face=surprise line=sever_shock'
         if not re.search(r'\[choreo\][^\n]*uuid=' + child + r'[^\n]* beat=stare face=(?:teary|teary_frown) line=sever_grievance declared=(?:teary|teary_frown)', later):
             return f'{parent}: freeze child did not play beat=stare with line=sever_grievance'
-        if not re.search(r'\[choreo\][^\n]*uuid=' + child + r'[^\n]* beat=turn_away face=cry line=sever_farewell declared=cry', later):
-            return f'{parent}: freeze child did not play beat=turn_away face=cry line=sever_farewell'
+        if not re.search(r'\[choreo\][^\n]*uuid=' + child + r'[^\n]* beat=turn_away face=teary_tongue line=sever_farewell declared=teary_tongue', later):
+            return f'{parent}: freeze child did not play beat=turn_away face=teary_tongue line=sever_farewell'
     if branch == 'sulk':
         if not re.search(r'\[choreo\][^\n]*uuid=' + child + r'[^\n]* beat=scoff face=down_angry line=sever_cold_scoff declared=down_angry', later):
             return f'{parent}: sulk child did not play beat=scoff face=down_angry line=sever_cold_scoff'

@@ -453,7 +453,7 @@ public final class Encounter {
         side.beat = null;
         // The clip is read from the body: what really started, not what was asked for.
         String clip = body.getAnimationId();
-        var holder = shown.equals(beat.declared()) ? null : body.faceHold(shown);
+        var holder = shown.equals(beat.declared()) ? null : body.faceHold(shown, beat.declared());
         if (holder != null) {
             GameplayLog.event(body, "move",
                     "encounter beat role={} beat=wait_impatient face={} declared={} held_by={} held_tier={} held_face={} line={} clip={} keeper=#{} yielder=#{} reason={} waited={}/{}",

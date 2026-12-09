@@ -493,7 +493,8 @@ def _verify_doll_comfort_sleep(window):
 
 
 _smoke(_doll_comfort, 1600, [
-    rf'\[keepsake\][^\n]*uuid={_comfort_reimu} [^\n]*beat=ask shown=open_smile declared=open_smile line=want_nuzzle where=ground dolls=2\b',
+    # The lonely condition face (teary) pins the gate low, so the ask's eager open_smile is published as the plain pursed first step (T1).
+    rf'\[keepsake\][^\n]*uuid={_comfort_reimu} [^\n]*beat=ask shown=pursed declared=open_smile(?: held_by=\S+ held_face=\w+)? line=want_nuzzle where=ground dolls=2\b',
     rf'\[keepsake\][^\n]*uuid={_comfort_reimu} [^\n]*beat=rub shown=closed_smile declared=closed_smile line=nuzzle where=ground dolls=2\b',
     rf'\[keepsake\][^\n]*uuid={_comfort_reimu} [^\n]*beat=done shown=satisfied declared=satisfied line=nuzzle_done where=ground dolls=2 comfort=\d+->\d+\b',
     rf'\[keepsake\][^\n]*uuid={_comfort_reimu} [^\n]*beat=sleep shown=sleep declared=sleep line=sleep where=(?:ground|bed) dolls=2\b',

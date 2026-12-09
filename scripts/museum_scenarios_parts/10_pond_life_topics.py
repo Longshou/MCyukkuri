@@ -1667,7 +1667,8 @@ add('oversized_nest', 'family', '灵胖进大草窝过夜', '灵胖进大草窝�
 
 _bold_bed = _uuid_text('single_bed_contest', 'bold')
 _shy_bed = _uuid_text('single_bed_contest', 'shy')
-_CONTEST_BEATS = r'\[choreo\][^\n]*uuid=([\w-]+) [^\n]*beat=((?:contest|sumo)_\w+) face=(\w+) line=(\w+) declared=(\w+)'
+_CONTEST_BEATS = (r'\[choreo\][^\n]*uuid=([\w-]+) [^\n]*beat=((?:contest|sumo)_\w+) face=(\w+) line=(\w+) declared=(\w+)'
+                  r'(?: held_by=(\S+) held_face=(\w+))?')
 
 
 def _contest_core(log, prize, level, winner=None, pair=None):
@@ -1690,9 +1691,10 @@ def _contest_core(log, prize, level, winner=None, pair=None):
     if winner and won != winner:
         return f'{won} won the {prize}, expected {winner}', None
     beats = [b for b in re.findall(_CONTEST_BEATS, log) if pair is None or b[0] in pair]
-    for who, beat, shown, line, declared in beats:
-        # The sumo ready and win clips sample their own face; every other beat must show the face it declared.
-        if beat not in ('sumo_start', 'sumo_win') and shown != declared:
+    for who, beat, shown, line, declared, held_by, held_face in beats:
+        # The sumo ready and win clips sample their own face; every other beat must show the face it declared,
+        # unless a logged presentation rule (the gate, a hold, a rise's step) owns the shown face.
+        if beat not in ('sumo_start', 'sumo_win') and shown != declared and not (held_by and held_face == shown):
             return f'{who} beat={beat} showed {shown}, declared {declared}', None
         if beat == 'contest_lost' and (shown == 'cheek_puff' or declared == 'cheek_puff' or line in ('puff', 'contest_puff')):
             return f'{who} beat=contest_lost regressed to cheek_puff/puff ({shown}/{line})', None
@@ -1706,7 +1708,7 @@ def _contest_core(log, prize, level, winner=None, pair=None):
         return any(u == who and b == beat for u, b, *_ in beats)
 
     def line_of(who, beat):
-        return next((line for u, b, _, line, _ in beats if u == who and b == beat), None)
+        return next((line for u, b, _, line, *_ in beats if u == who and b == beat), None)
 
     def spoke(who, event):
         role = 'winner' if who == won else 'loser'
