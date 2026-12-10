@@ -26,7 +26,7 @@
   ],
   "reads": {
     "buckets": {
-      "src/main/resources/assets/mcyukkuri/textures/": "e596929610b082f1c08ab2dc95d365d00655f1da99c03978eade2cbda3a1b8f1",
+      "src/main/resources/assets/mcyukkuri/textures/": "a743c34cd50fca0587dd15911ce5075aeee3fb12cfe64d03c33f4aeed2f87776",
       "src/main/resources/assets/mcyukkuri/yukkuri/": "258843ffb6c0619297dfc5f52e5cc9ebdac4adc84e3243c98c4d3821f3e88f38",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "91095986310fb8280f5396fb557ebae94b8236f6f833cb6143e6999e6f5c0808"
     }

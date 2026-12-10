@@ -8,9 +8,9 @@
     "scripts/runtime_model_fingerprint.py": "320cfae24a39848a22bbfc64704da4e00d2c772a",
     "standards/yukkuri-library/drafts/block-props/kit.py": "f930ce1a25aca48a3019fac9924a0033e93f3319",
     "standards/yukkuri-library/drafts/care-props/kit.py": "d52e5119c4b60325f81d40186a7eb4f362eeb978",
-    "standards/yukkuri-library/drafts/care-props/small.py": "d06800d0ef37b6bfba18403dae98f4663983643c",
+    "standards/yukkuri-library/drafts/care-props/small.py": "396e4b0a2ca44b6ef95ef0a28f8f630a8968c8d2",
     "standards/yukkuri-library/drafts/care-props/supplies.py": "16abc2cf188562df5ca503cf26078c2a83898e4e",
-    "standards/yukkuri-library/drafts/consumables/build.py": "c4961ada7eb67864e82d6bddbb3780a8eface6cc",
+    "standards/yukkuri-library/drafts/consumables/build.py": "c80b166dbbbd081356d09e2f74b1fd2565b12ec0",
     "standards/yukkuri-library/drafts/item-icons/draw.py": "b7925def509a65461b1a801b96ed16197f320e6e",
     "standards/yukkuri-library/drafts/operation-tools/icons.py": "6646266b25c9d5adc4b4f69f36cbc89047888484"
   },
@@ -45,8 +45,8 @@
   "ledger": {
     "path": "art/props/consumables/manifest.json",
     "kind": "manifest_files",
-    "blob": "f3dc7dfb60b15227872d49e88985470f8c8f674b",
-    "inputs_digest": "339afed27a175bbd6c371a88cb481a5e4fe20a5790e205c4632b1a0d585b0f6d",
-    "outputs_digest": "c472d7ed04d7f5b471fc9d247040940364dacf2eefac1525bc595761cbbbf7a7"
+    "blob": "da6efefbd48929272c65a65605955169584e5b12",
+    "inputs_digest": "361bfd89f486f491be5c72f09eb79cda3321af0b17821ad0e88eb364fc51c221",
+    "outputs_digest": "b1ac351b29c33e51b61f94f40d5c30d23397f181e8900102c226ddefb29e54bd"
   }
 }

@@ -34,8 +34,8 @@ public final class DishFit {
         this.progress = target.y <= 0 ? 1 : progress;
         chin = outer = target.z + rimWidth;
         rearFloor = target.y;
-        // A perched body dips its lower lip; a grounded body presents the lip at the rim's height.
-        probe.set(0, target.y, mouth.z);
+        // A perched body dips its lower lip; a grounded body presents its mouth (not the upper card between the eyes) at the rim.
+        probe.set(0, Math.min(target.y, mouth.y), mouth.z);
         best = Float.POSITIVE_INFINITY;
     }
 
@@ -50,16 +50,32 @@ public final class DishFit {
         high = Math.max(a.y, Math.max(b.y, c.y));
     }
 
-    /** The contacted triangle moves as a piece. The surrounding cheek follows it down to the planted sole. */
+    /**
+     * When perched on a rim corner, only the lower lip dips so the crown stays clear of the jar.
+     * When grounded beside the dish, the sole stays planted and the body above the lip bends forward
+     * as one piece so eyes, brows and cheeks remain flush on the head instead of shearing off.
+     */
     private void reach(Vector3f p) {
-        float depth = Math.clamp(p.z / front, 0, 1);
-        float height = p.y >= low ? 1 : Math.clamp(p.y / low, 0, 1);
-        float cheek = Math.clamp(1 - Math.max(0, p.y - high) / -front, 0, 1);
-        float weight = depth * height * cheek * progress;
-        // The patch rests flat on the wetted inner edge. Its neighbouring skin folds over the ceramic.
-        p.y += weight * (target.y - Math.clamp(p.y, low, high));
-        p.x += weight * delta.x;
-        p.z += weight * delta.z;
+        if (target.y <= 0) {
+            float depth = Math.clamp(p.z / front, 0, 1);
+            float height = p.y >= low ? 1 : Math.clamp(p.y / low, 0, 1);
+            float cheek = Math.clamp(1 - Math.max(0, p.y - high) / -front, 0, 1);
+            float weight = depth * height * cheek * progress;
+            p.y += weight * (target.y - Math.clamp(p.y, low, high));
+            p.x += weight * delta.x;
+            p.z += weight * delta.z;
+            p.y = Math.max(0, p.y);
+            return;
+        }
+        float knee = Math.min(low, 1f);
+        float height = p.y >= knee || knee <= 1e-4f ? 1 : Math.clamp(p.y / knee, 0, 1);
+        // Lift the chin to rim height before leaning forward over the rim, so small bodies clear the wall
+        // instead of flattening their face against it mid-approach.
+        float lift = height * (delta.y > 0 ? Math.min(1f, progress * 2f) : progress);
+        float reach = height * (delta.y > 0 ? progress * progress : progress);
+        p.x += reach * delta.x;
+        p.y += lift * (target.y - Math.clamp(p.y, low, high));
+        p.z += reach * delta.z;
         p.y = Math.max(0, p.y);
     }
 

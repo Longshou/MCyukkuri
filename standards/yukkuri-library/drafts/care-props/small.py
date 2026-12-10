@@ -53,6 +53,29 @@ def food_mash_serving():
     return p
 
 
+def oil_grain_serving():
+    """Mouth-sized cluster of loose oil-grain kibble pellets in the shared pellet ramp."""
+    p = Prop('oil_grain_serving')
+    rng = deterministic(317)
+    pellets = [
+        (-.36, .22, -.16, .27, .22, .25),
+        (.35, .24, -.12, .26, .22, .24),
+        (.02, .24, .28, .28, .22, .25),
+        (-.16, .44, .06, .24, .20, .22),
+        (.20, .42, .16, .23, .19, .21),
+    ]
+    for k, (x, y, z, rx, ry, rz) in enumerate(pellets):
+        part = p.part(f'pellet_{k}')
+        hi = 3 if k % 2 == 0 else 2
+        mid = 2 if k % 2 == 0 else 1
+        def spec(n, hi=hi, mid=mid):
+            if n[1] > .55:
+                return C('pellet', hi)
+            return C('pellet', 0 if n[1] < -.35 else mid)
+        p.blob(part, [x, y, z], [rx, ry, rz], spec, rng, .10, grid=.05)
+    return p
+
+
 def yukkuri_carrier():
     """Oval wicker carrier: checker-woven body, rolled rim, cream liner, arched handle."""
     p = Prop('yukkuri_carrier')

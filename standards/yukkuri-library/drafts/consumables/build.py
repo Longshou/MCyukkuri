@@ -10,8 +10,8 @@ HERE=Path(__file__).resolve().parent;ROOT=HERE.parents[3]
 sys.path.insert(0,str(ROOT/'scripts'))
 from asset_export_checks import check_output,fingerprints,preserve_equivalent_png,preserve_negative_zero_mesh_json,provenance
 sys.path.insert(0,str(HERE.parent/'care-props'))
-import small as care_small   # shared-palette kit design: the food mash dollop
-KIT={'food_mash_serving':care_small.food_mash_serving}
+import small as care_small   # shared-palette kit design: food mash dollop and oil-grain pellets
+KIT={'food_mash_serving':care_small.food_mash_serving,'oil_grain_serving':care_small.oil_grain_serving}
 if 'block_props_kit' not in sys.modules:   # loaded under its own name: care-props also has a `kit`
  _spec=importlib.util.spec_from_file_location('block_props_kit',HERE.parent/'block-props/kit.py')
  sys.modules['block_props_kit']=_module=importlib.util.module_from_spec(_spec);_spec.loader.exec_module(_module)

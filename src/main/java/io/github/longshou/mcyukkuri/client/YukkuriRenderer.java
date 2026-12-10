@@ -37,6 +37,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix3f;
@@ -403,6 +404,10 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
                     float portionScale=entity.profile().portionScale();pose.scale(portionScale,portionScale,portionScale);
                     PropModels.render(serving,1,pose,buffers,packedLight,overlay);pose.popPose();continue;
                 }
+                if(grip==null&&oilGrain(held)){
+                    float portionScale=entity.profile().portionScale();pose.scale(portionScale,portionScale,portionScale);
+                    PropModels.render("oil_grain_serving",1,pose,buffers,packedLight,overlay);pose.popPose();continue;
+                }
                 float itemScale=grip!=null&&held.is(ModItems.FOOD_SCRAP.get())?HouseScrapRenderer.HELD_SCALE:presentation.foodScale();
                 pose.scale(itemScale,itemScale,itemScale);
                 Minecraft.getInstance().getItemRenderer().renderStatic(held,ItemDisplayContext.FIXED,packedLight,overlay,
@@ -516,6 +521,11 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
         } else if(!operated&&(behavior.equals(Behaviors.SING)||behavior.equals(Behaviors.EXERCISE_WATCH))) {
             pose.mulPose(Axis.YP.rotationDegrees(wave*4));
         }
+    }
+
+    private static boolean oilGrain(ItemStack held) {
+        return held.is(ModItems.GRAIN_BUDGET.get()) || held.is(ModItems.GRAIN_REGULAR.get())
+                || held.is(ModItems.GRAIN_PREMIUM.get()) || Consumables.kind(held) == Consumables.Kind.SPICY;
     }
 
 }
