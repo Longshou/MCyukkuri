@@ -8,7 +8,7 @@
     "stage_2": "twigs 4..6 (lower twig ring & cross-braced hollow)",
     "stage_3": "twigs 7..9 (raised woven bowl walls & slanted overhang sticks)",
     "stage_4": "twigs 10..11 (nearly complete rim & initial bedding pad)",
-    "finished": "twig 12 (complete lined eagle aerie with green sprigs & feathers)"
+    "finished": "twig 12 (complete lined eagle aerie with green sprigs)"
   },
   "models": {
     "predator_nest_large_stage_1": {
@@ -84,7 +84,7 @@
       "sha256": "af9a684da5ba656282b7643b1e748a010a413b2d485dad445df6c88919c5ce7a"
     },
     "predator_nest_large": {
-      "triangles": 2300,
+      "triangles": 2282,
       "bounds": [
         [
           -19.336,
@@ -99,7 +99,7 @@
           19.173
         ]
       ],
-      "sha256": "e8ede4b735d4387d643957a8b6fde87f6cba23cbf7c77b1fe0cd17fc1a3ecc02"
+      "sha256": "3cc766cbeb08502b01a1db2062305f616f98babb77073a5383d4800a939e0f4c"
     }
   }
 }

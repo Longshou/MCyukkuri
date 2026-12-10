@@ -6,7 +6,7 @@ interwoven oak and spruce twigs, slanted eagle-nest overhang sticks, tapered und
 a 2x2 nest wedged into a tree fork looks grounded even when outer corners overhang,
 and a broad circular cushioned interior (floor y = 3.0 u, inner clear radius >= 16.0 u)
 lined with podzol, moss, natural straw (hay_block_top, no red bale strap), dry/birch
-leaves, fresh green eagle sprigs and pale feathers.
+leaves, fresh green eagle sprigs.
 
 Coordinate convention matches LargeNestBlock / CareRenderer:
   - 16 units = 1 block; footprint = 2x2 blocks ([-16, +16] in X and Z), origin at the
@@ -51,7 +51,6 @@ PODZOL = wild.PODZOL
 LEAF_FRESH = wild.LEAF
 LEAF_DRY = wild.LEAF_DRY
 LEAF_BIRCH = wild.LEAF_BIRCH
-FEATHER = wild.FEATHER
 DEAD_BUSH = wild.DEAD_BUSH
 
 
@@ -207,7 +206,7 @@ def _add_floor_bedding(b, full=True):
 
 
 def _add_lining_details(b, full=True):
-    """Dry leaves (Stage 4 partial -> Finished full), fresh green sprigs, pale feathers, outer tufts."""
+    """Dry leaves (Stage 4 partial -> Finished full), fresh green sprigs, outer tufts."""
     rng_dry = deterministic(60601)
     n_dry = 40 if full else 24
     for i in range(40):
@@ -237,18 +236,6 @@ def _add_lining_details(b, full=True):
         pitch = rng_green.uniform(-0.26, -0.09)
         _emit_box(b, 607, i, LEAF_FRESH, 0, (math.cos(a) * r, y, math.sin(a) * r),
                   (hx, 0.14, hz), yaw=yaw, pitch=pitch)
-
-    # Pale feathers scattered naturally across all 4 quadrants (golden-angle spacing avoids linear clumps)
-    rng_fea = deterministic(60811)
-    golden = 2.399963229728653
-    for i in range(9):
-        a = i * golden + 0.65 + rng_fea.uniform(-0.28, 0.28)
-        r = 2.2 + 8.8 * math.sqrt((i + 0.5) / 9.0) + rng_fea.uniform(-0.8, 0.8)
-        y = FLOOR + 0.56 + i * 0.036
-        sz = rng_fea.uniform(2.5, 3.6)
-        yaw = rng_fea.uniform(0, math.tau)
-        tilt = rng_fea.uniform(-0.16, 0.16)
-        b.sprite(FEATHER, 0, (math.cos(a) * r, y, math.sin(a) * r), sz, yaw, tilt=tilt)
 
     # Sparse dry dead-bush tufts tucked into the outer rim weave (clear of +Z front view)
     rng_tuft = deterministic(60917)
@@ -355,7 +342,7 @@ def outputs():
             'stage_2': 'twigs 4..6 (lower twig ring & cross-braced hollow)',
             'stage_3': 'twigs 7..9 (raised woven bowl walls & slanted overhang sticks)',
             'stage_4': 'twigs 10..11 (nearly complete rim & initial bedding pad)',
-            'finished': 'twig 12 (complete lined eagle aerie with green sprigs & feathers)',
+            'finished': 'twig 12 (complete lined eagle aerie with green sprigs)',
         },
         'models': summary,
     }

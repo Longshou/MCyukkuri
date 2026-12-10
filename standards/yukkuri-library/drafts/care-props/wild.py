@@ -36,7 +36,6 @@ HAY = (V + 'block/hay_block_top.png', (214, 204, 168))   # softened straw
 HAY_SIDE = (V + 'block/hay_block_side.png', None)
 DEAD_BUSH = (V + 'block/dead_bush.png', None)
 WHEAT = (V + 'item/wheat.png', None)
-FEATHER = (V + 'item/feather.png', None)
 WOOL = (V + 'block/white_wool.png', None)
 FULL = [(0, 1), (1, 1), (1, 0), (0, 0)]
 
@@ -403,7 +402,7 @@ def large_wild_nest():
 
 def predator_nest(twigs=None):
     """Woven twig bowl of the flying (Remilia / Flandre) species on a ledge: four courses of oak and spruce twigs, a floor of
-    straw, moss and dry leaves at the block's standing height (2.4) with pale feathers, a few sticks poking out.
+    straw, moss and dry leaves at the block's standing height (2.4), a few sticks poking out.
     Interior 15.4 across so a 12.8 body fits with its wings folded. `twigs` collects the course twigs for the frame."""
     p = Prop('predator_nest')
     b = Builder(p, 7302)
@@ -421,10 +420,6 @@ def predator_nest(twigs=None):
         a = rng.uniform(0, math.tau)
         r = math.sqrt(rng.uniform(0, 1)) * 6.6
         b.box(LEAF_DRY if i % 3 else LEAF_BIRCH, 0, (math.cos(a) * r, FLOOR + .02 + i * .022, math.sin(a) * r), (rng.uniform(1.0, 1.6), .1, rng.uniform(.9, 1.3)), yaw=rng.uniform(0, math.pi))
-    for i in range(5):
-        a = rng.uniform(0, math.tau)
-        r = rng.uniform(1.0, 5.5)
-        b.sprite(FEATHER, 0, (math.cos(a) * r, FLOOR + .3 + i * .02, math.sin(a) * r), rng.uniform(2.6, 3.6), rng.uniform(0, 6.28), tilt=rng.uniform(-.2, .2))
     count = 15
     for course in range(4):
         R = 8.3 + course * .3
@@ -562,7 +557,7 @@ def predator_nest_large():
             emit_box(505, idx, mat, 0, (cx, top - hy, cz), (hx, hy, hz), yaw=yaw, pitch=pitch)
             idx += 1
 
-    # 6. Dry leaves, fresh green sprigs, pale feathers, outer dead-bush tufts.
+    # 6. Dry leaves, fresh green sprigs, outer dead-bush tufts.
     dry_rng = deterministic(60601)
     for i in range(40):
         a = dry_rng.uniform(0, math.tau)
@@ -585,17 +580,6 @@ def predator_nest_large():
         yaw = -a + green_rng.uniform(-0.40, 0.40)
         pitch = green_rng.uniform(-0.26, -0.09)
         emit_box(607, i, LEAF, 0, (math.cos(a) * r, y, math.sin(a) * r), (hx, 0.14, hz), yaw=yaw, pitch=pitch)
-
-    feather_rng = deterministic(60811)
-    golden = 2.399963229728653
-    for i in range(9):
-        a = i * golden + 0.65 + feather_rng.uniform(-0.28, 0.28)
-        r = 2.2 + 8.8 * math.sqrt((i + 0.5) / 9.0) + feather_rng.uniform(-0.8, 0.8)
-        y = FLOOR + 0.56 + i * 0.036
-        sz = feather_rng.uniform(2.5, 3.6)
-        yaw = feather_rng.uniform(0, math.tau)
-        tilt = feather_rng.uniform(-0.16, 0.16)
-        b.sprite(FEATHER, 0, (math.cos(a) * r, y, math.sin(a) * r), sz, yaw, tilt=tilt)
 
     tuft_rng = deterministic(60917)
     for i, base_a in enumerate((0.22, 0.78, 2.38, 3.02, 4.08, 5.22)):
