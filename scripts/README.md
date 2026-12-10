@@ -87,7 +87,7 @@ SPAWN 保留 0.0625 格地面支撑容差、碰撞与初始卡墙检查。悬挂
 
 ## 静态检查与包生命周期
 
-`<py> scripts/gates.py --changed origin/main` 是工人与审查者的统一自查命令：按改动路径（相对 `origin/main` 的合并基点、工作区与未跟踪文件）从闸门表里选出适用的检查，逐个运行并打印一行 `PASS`／`FAIL`，第一个失败即停。`--list` 打印整张表（名称、触发路径、命令、运行位置与原因），`--dry-run` 只打印将运行的命令，`--where ci` 只选 CI 的闸门；不带 `--changed` 时运行该位置的全部闸门（CI 拿不到基点提交时这样回退）。闸门分 `land`（`pkg.py land` 跑）、`ci`（`.github/workflows/build.yml` 跑，只读稀疏检出里的文件，需 Pillow 与 numpy）与 `both`；除下面各检查器外还包括 Java 编译与纯函数测试（Java 或它们读的运行数据改动时）、试玩场导入与数据包，以及 `scripts/test_*.py`：测试在自身、主体脚本（`test_<名>.py` 对 `<名>.py`）或表内附加源改动时运行，读不到 CI 稀疏检出的大目录或需要本机工具的测试只在合入时跑（原因由 `--list` 打印）。导出脚本自己的检查仍由 `export.py` 调用。
+`<py> scripts/gates.py --changed origin/main` 是工人与审查者的统一自查命令：按改动路径（相对 `origin/main` 的合并基点、工作区与未跟踪文件）从闸门表里选出适用的检查，逐个运行并打印一行 `PASS`／`FAIL`，第一个失败即停。`--list` 打印整张表（名称、触发路径、命令、运行位置与原因），`--dry-run` 只打印将运行的命令，`--where ci` 只选 CI 的闸门；不带 `--changed` 时运行该位置的全部闸门（CI 拿不到基点提交时这样回退）。闸门分 `land`（`pkg.py land` 跑）、`ci`（`.github/workflows/build.yml` 跑，只读稀疏检出里的文件，需 Pillow 与 numpy）与 `both`；除下面各检查器外还包括 Java 编译与纯函数测试（Java 或它们读的运行数据改动时）、试玩场导入与数据包，以及 `scripts/test_*.py`：测试在自身、主体脚本（`test_<名>.py` 对 `<名>.py`）或表内附加源改动时运行，只有在 CI 稀疏检出里逐个跑通过的测试（`gates.py` 的 `PY_TEST_CI` 白名单）进 CI，新测试默认只在合入时跑；`export-check`（`export.py --check`）在导出输入改动时合入前跑，稀疏工作树缺素材时给出 `git sparse-checkout disable` 提示而不是堆栈。导出脚本自己的检查仍由 `export.py` 调用。
 
 `python scripts/check_architecture.py --check` 是 Python 3.10+ 标准库的只读架构建议工具；默认不带 `--check` 也只读。它只扫描本仓库 `src/main/java/**/*.java`，不扫描 `.worktrees`、`.local`、资源或文档，不调用 Git、Java、Gradle、游戏、网络，也不修改文件。不接入 CI、pre-commit 或合并门槛，不替代远端编译或用户试玩。
 
