@@ -18,7 +18,7 @@
   "inputs": {
     "buckets": {
       "scripts/": "fb11822eb5c79d89ee090b9ea0ea4cc671cbb4bdf2b3df788bc000c27d264c66",
-      "src/main/java/io/github/longshou/": "6f9a4fdb15a37d7530bac6d0c299910b774924fd57aeff0b79b3ce6f58184f45"
+      "src/main/java/io/github/longshou/": "40521066edda4a276000a9066d8a08e6527535569b3d8f0b8377a8b413825812"
     }
   },
   "outputs": {
@@ -32,7 +32,7 @@
   "reads": {
     "buckets": {
       "scripts/": "fb11822eb5c79d89ee090b9ea0ea4cc671cbb4bdf2b3df788bc000c27d264c66",
-      "src/main/java/io/github/longshou/": "6f9a4fdb15a37d7530bac6d0c299910b774924fd57aeff0b79b3ce6f58184f45",
+      "src/main/java/io/github/longshou/": "40521066edda4a276000a9066d8a08e6527535569b3d8f0b8377a8b413825812",
       "standards/yukkuri-library/expressions/": "5e62596d415850e3e78bc406e1d6211a2f0a0c75f769cb6d631f896b48f0c121"
     }
   },
@@ -96,7 +96,7 @@
     "src/main/java/io/github/longshou/mcyukkuri/settlement/site": "10c779c7752a",
     "src/main/java/io/github/longshou/mcyukkuri/shop": "cec1eebd3da6",
     "src/main/java/io/github/longshou/mcyukkuri/social": "7c600ad50e14",
-    "src/main/java/io/github/longshou/mcyukkuri/status": "a47ba06c9715",
+    "src/main/java/io/github/longshou/mcyukkuri/status": "917f2de53343",
     "src/main/java/io/github/longshou/mcyukkuri/status/mixin": "535641b8effd",
     "src/main/java/io/github/longshou/mcyukkuri/subspecies": "c0426313ebf8",
     "src/main/java/io/github/longshou/mcyukkuri/world": "8549bcf2ce6b"

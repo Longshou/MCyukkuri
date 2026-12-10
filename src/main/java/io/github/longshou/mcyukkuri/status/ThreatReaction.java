@@ -52,6 +52,9 @@ public final class ThreatReaction {
     private LivingEntity remembered;
     private long rememberedUntil;
     private long heardUntil, alarmUntil, noticeUntil, cooldownUntil, lostSince, calmLostSince;
+    /** Who last hurt this body and when: a peer is still coming only while it keeps striking or targeting it. */
+    private UUID lastHitBy;
+    private long lastHitAt = Long.MIN_VALUE / 2;
     /** The danger a watching body just spotted and stands startled before, and until when: the flight starts when this ends (see {@link #startle}). */
     private LivingEntity startleFrom;
     private long startleUntil;
@@ -97,6 +100,10 @@ public final class ThreatReaction {
     public LivingEntity source() {
         if(y.life().isSleeping())return null;
         long now = y.level().getGameTime();
+        // The one that hurt this body stays a danger only while it is still coming: a fresh blow, its own fight, a sanction or a
+        // contest. A peer that delivered one blow and walked back to its business is not kept alive for the alarm-dedup window.
+        if (heard instanceof YukkuriEntity pursuer && now >= heardUntil && pursuing(pursuer, now))
+            heardUntil = now + ThreatHide.attackedMemory(isPredatorThreat(pursuer));
         boolean nearby = heard != null && heard.isAlive() && now < heardUntil && heard.level() == y.level() && heard.distanceToSqr(y) < 576;
         if (nearby && heard == y.getLastHurtByMob()) return heard;
         if (seesThreat()) return seen;
@@ -315,13 +322,23 @@ public final class ThreatReaction {
         cooldownUntil = now;
         heard(guard, now);
     }
-    /** The one that just hurt this body is remembered for the whole danger window: a bitten animal does not forget it. */
+    /** The one that just hurt this body: a bitten animal does not forget it at once, but a peer's blow is not a three-minute peril. */
     private void attackedBy(LivingEntity danger) {
         long now = y.level().getGameTime();
         heard = danger;
-        heardUntil = now + SAME_DANGER;
+        heardUntil = now + ThreatHide.attackedMemory(isPredatorThreat(danger));
+        lastHitBy = danger.getUUID();
+        lastHitAt = now;
         know(danger, now);
         cooldownUntil = now;
+    }
+
+    /** A peer is still coming at this body: bullying it, fighting it back, contesting it, or striking it within the last beat. */
+    private boolean pursuing(YukkuriEntity peer, long now) {
+        return peer.sanction().target() == y
+                || y.getUUID().equals(peer.groupInteraction().defense().opponent())
+                || y.getUUID().equals(peer.groupInteraction().contestRival())
+                || peer.getUUID().equals(lastHitBy) && now - lastHitAt < ThreatHide.FRESH_HIT;
     }
 
     public void struck(DamageSource source, float loss, BodyHit.Kind kind, String incident) {
@@ -507,7 +524,16 @@ public final class ThreatReaction {
             case HIDE -> {
                 if (s != null && seal.drive(s)) return;
                 if (lostSince != 0 && now - lostSince > GONE_AFTER) { settleFamilyAlarm(); flight.threatLost(); end(100); return; }
-                if (s != null && flight.fleeBlocked(s) && !safeAt(s)) return;
+                boolean peerScuffle = s instanceof YukkuriEntity peer && !isPredatorThreat(peer) && !pursuing(peer, now);
+                boolean cornered = s != null && flight.fleeBlocked(s) && !safeAt(s);
+                // A body that cannot flee must not cower for the full danger window: an ended peer scuffle is a wary beat, and a
+                // cornered body gets up on its own once the hits stop (or at once when a need turns urgent).
+                switch (ThreatHide.release(ticks, peerScuffle, cornered, y.life().hasUrgentNeed(), now - lastHitAt)) {
+                    case PEER_SCUFFLE -> { settleFamilyAlarm(); flight.threatLost(); end(ThreatHide.PEER_COOLDOWN); return; }
+                    case URGENT, CORNERED_CAP -> { settleFamilyAlarm(); end(ThreatHide.CORNERED_COOLDOWN); return; }
+                    case NONE -> { }
+                }
+                if (cornered) { y.getNavigation().stop(); return; }
                 if (s != null && s.distanceToSqr(y) <= alarmRangeSq() && !safeAt(s)) {
                     if (flight.flee(s)) { stage = Stage.RETREAT; ticks = 0; }
                     return;
