@@ -179,52 +179,118 @@ class SplitTests(unittest.TestCase):
         self.assertIn('den_raid', needed)
 
 
-class DemoRequeueTests(unittest.TestCase):
-    """A failed demo is recorded again once its fix landed; one with no fix since, a pass, or a hands-on scene is not."""
+FIXTURE_SCENES = {'alpha': ('场地', 'AA-01 甲'), 'beta': ('场地', 'AA-02 乙')}
+FIXTURE_NUMBERS = {'AA-01': 'alpha', 'AA-02': 'beta'}
 
-    def needed(self, scene, verdict, ts='2026-12-07T18:01:33.830+00:00', recorded='2026-12-06T20:26:32+00:00'):
+
+class DemoRequeueTests(unittest.TestCase):
+    """A failed demo is recorded again once its own clause records a landed fix; no fix, another scene's 未做 or
+    修法 in the same grouped bullet, a commit outside 修法, a stale verdict, a pass or a hands-on scene never does."""
+
+    OLD = '4be8c3ae9'  # a real commit made before HEAD
+
+    @classmethod
+    def setUpClass(cls):
+        from datetime import datetime
+        import subprocess
+
+        cls.head = subprocess.run(['git', '-C', str(Path(__file__).resolve().parent), 'rev-parse', 'HEAD'],
+                                  capture_output=True, text=True, check=True).stdout.strip()
+        cls.head_short = subprocess.run(['git', '-C', str(Path(__file__).resolve().parent), 'rev-parse', '--short=9', 'HEAD'],
+                                        capture_output=True, text=True, check=True).stdout.strip()
+        old = datetime.fromisoformat(playtest_list.commit_time(cls.OLD))
+        new = datetime.fromisoformat(playtest_list.commit_time(cls.head))
+        cls.verdict = (old + (new - old)/2).isoformat()
+
+    def evidence(self, text):
+        return playtest_list.fix_landed('alpha', self.verdict, [('某条', text)], FIXTURE_SCENES, FIXTURE_NUMBERS)
+
+    def state(self, text):
+        return playtest_list.fix_state('alpha', self.verdict, [('某条', text)], FIXTURE_SCENES, FIXTURE_NUMBERS)
+
+    def needed(self, scene, verdict, ts, recorded, todo):
         import subprocess
         import tempfile
 
-        head = subprocess.run(['git', '-C', str(Path(__file__).resolve().parent), 'rev-parse', 'HEAD'],
-                              capture_output=True, text=True, check=True).stdout.strip()
         with tempfile.TemporaryDirectory() as tmp:
             previews = Path(tmp)/'previews'
             (previews/f'demo-{scene}').mkdir(parents=True)
             (previews/f'demo-{scene}'/'digest.json').write_text(
-                json.dumps({'recording': {'commit': head, 'recorded': recorded}}), encoding='utf-8')
+                json.dumps({'recording': {'commit': self.head, 'recorded': recorded}}), encoding='utf-8')
+            (previews/'inbox').mkdir()
+            (previews/'inbox/items.json').write_text(
+                json.dumps([{'id': f'demo-{scene}', 'kind': 'motion'}]), encoding='utf-8')
             (previews.parent/'reports').mkdir()
             (previews.parent/'reports/verdicts.jsonl').write_text(
                 json.dumps({'id': f'demo-{scene}', 'verdict': verdict, 'ts': ts}) + '\n', encoding='utf-8')
-            with mock.patch.object(playtest_list, 'demo_scenes', return_value=[]):
-                return playtest_list.demo_needed(head, previews)
+            with mock.patch.object(playtest_list, 'demo_scenes', return_value=[]), \
+                    mock.patch.object(playtest_list, 'todo_items', return_value=todo):
+                notes = []
+                return playtest_list.demo_needed(self.head, previews, notes), notes
 
-    def test_failed_demo_is_relisted_once_its_fix_landed(self):
-        # pred_fall_tend failed on 12-07; the TODO's J1 fix commits (daca6d16a, 2bf401f33) are from 12-08.
-        self.assertIn('pred_fall_tend', self.needed('pred_fall_tend', 'fail'))
+    def test_own_item_with_a_later_fix_is_a_fix(self):
+        self.assertTrue(self.evidence(f'AA-01 甲：已接入待试玩。修法（{self.head_short}）：改法。'))
 
-    def test_failed_demo_without_a_fix_since_is_not_relisted(self):
-        # pred_fledging's TODO entries still say 未做：雏鸟不飞 (J5) and 未合入 (PT-02/PT-05).
-        self.assertNotIn('pred_fledging', self.needed('pred_fledging', 'fail', ts='2026-12-07T18:12:20.216+00:00'))
+    def test_fix_older_than_the_verdict_is_not_a_fix(self):
+        self.assertFalse(self.evidence(f'AA-01 甲：已接入待试玩。修法（{self.OLD}）：改法。'))
 
-    def test_passed_demo_is_not_relisted(self):
-        self.assertNotIn('pred_fall_tend', self.needed('pred_fall_tend', 'pass'))
+    def test_commit_outside_the_fix_segment_is_ignored(self):
+        self.assertFalse(self.evidence(f'AA-01 甲：已接入待试玩。12-08 复现于 {self.head_short}。修法（{self.OLD}）：改法。'))
 
-    def test_hands_on_scene_is_never_relisted(self):
+    def test_commit_not_in_head_is_ignored(self):
+        self.assertFalse(self.evidence('AA-01 甲：已接入待试玩。修法（012345678）：改法。'))
+
+    def test_undone_scene_is_not_a_fix(self):
+        self.assertFalse(self.evidence(f'AA-01 甲：已接入待试玩。未做：某事。修法（{self.head_short}）：改法。'))
+
+    def test_another_scenes_undone_note_does_not_block_this_scene(self):
+        self.assertTrue(self.evidence(
+            f'已接入待试玩（`alpha`、`beta`）。beta 未做：某事；alpha「原话」修法（{self.head_short}）：改法。'))
+
+    def test_another_scenes_fix_does_not_trigger_this_scene(self):
+        text = f'已接入待试玩（`alpha`、`beta`）。alpha「原话」。beta 修法（{self.head_short}）：改法。'
+        self.assertFalse(self.evidence(text))
+        self.assertEqual('ambiguous', self.state(text))
+
+    def test_a_scene_named_only_in_a_group_has_no_isolatable_fix(self):
+        text = f'已接入待试玩（`alpha`、`beta`）。未做：某事；修法（{self.head_short}）：改法。'
+        self.assertEqual('ambiguous', self.state(text))
+
+    def test_needed_lists_a_failed_demo_fixed_since_its_verdict(self):
+        todo = [('某条', f'PT-11 pred_fall_tend：已接入待试玩。修法（{self.head_short}）：改法。')]
+        needed, notes = self.needed('pred_fall_tend', 'fail', self.verdict, '2020-01-01T00:00:00+00:00', todo)
+        self.assertIn('pred_fall_tend', needed)
+        self.assertEqual([], notes)
+
+    def test_needed_ignores_a_verdict_older_than_its_video(self):
+        todo = [('某条', f'PT-11 pred_fall_tend：已接入待试玩。修法（{self.head_short}）：改法。')]
+        needed, notes = self.needed('pred_fall_tend', 'fail', self.verdict, '2999-01-01T00:00:00+00:00', todo)
+        self.assertNotIn('pred_fall_tend', needed)
+        self.assertEqual([], notes)
+
+    def test_needed_ignores_a_pass(self):
+        todo = [('某条', f'PT-11 pred_fall_tend：已接入待试玩。修法（{self.head_short}）：改法。')]
+        needed, _ = self.needed('pred_fall_tend', 'pass', self.verdict, '2020-01-01T00:00:00+00:00', todo)
+        self.assertNotIn('pred_fall_tend', needed)
+
+    def test_needed_never_lists_a_hands_on_scene(self):
+        todo = [('某条', f'TN-73 rule_eat_struck：已接入待试玩。修法（{self.head_short}）：改法。')]
         self.assertFalse(playtest_list.watch_only('rule_eat_struck'))
-        self.assertNotIn('rule_eat_struck',
-                         self.needed('rule_eat_struck', 'fail', ts='2026-12-07T18:18:07.214+00:00'))
+        needed, _ = self.needed('rule_eat_struck', 'fail', self.verdict, '2020-01-01T00:00:00+00:00', todo)
+        self.assertNotIn('rule_eat_struck', needed)
 
-    def test_todo_fix_evidence_for_the_failed_watch_only_demos(self):
-        cases = {
-            'kid_sails_independent': ('2026-12-07T03:41:37.481+00:00', False),
-            'pred_fledging': ('2026-12-07T18:12:20.216+00:00', False),
-            'kid_boat_play': ('2026-12-07T18:09:18.406+00:00', False),
-            'pred_fall_tend': ('2026-12-07T18:01:33.830+00:00', True),
-            'rain_ashore': ('2026-12-07T17:59:07.582+00:00', False),
-        }
-        for scene, (ts, landed) in cases.items():
-            self.assertEqual(landed, playtest_list.fix_landed(scene, ts, CURRENT, SCENES, NUMBERS), scene)
+    def test_needed_reports_a_scene_only_a_grouped_item_names(self):
+        todo = [('某条', f'已接入待试玩（`pred_fall_tend`、`pred_range`）。修法（{self.head_short}）：改法。')]
+        needed, notes = self.needed('pred_fall_tend', 'fail', self.verdict, '2020-01-01T00:00:00+00:00', todo)
+        self.assertNotIn('pred_fall_tend', needed)
+        self.assertEqual(['pred_fall_tend'], notes)
+
+    def test_verdict_stale_compares_parsed_times(self):
+        # 12-07T18:01Z is newer than 12-08T01:00+08 (12-07T17:00Z): not stale, though the strings sort the other way.
+        self.assertFalse(playtest_list.verdict_stale(
+            {'ts': '2026-12-07T18:01:33+00:00'}, '2026-12-08T01:00:00+08:00'))
+        self.assertTrue(playtest_list.verdict_stale(
+            {'ts': '2026-12-07T18:01:33+00:00'}, '2026-12-08T02:00:00+00:00'))
 
 
 class UnlinkedRowTests(unittest.TestCase):

@@ -11,7 +11,8 @@ Only hands-on scenes (player given an item or listed in `museum_scenarios.HANDS_
 the latest two feedback rounds in `docs/TODO.md` plus manual inbox `playtest` cards. Watch hints come from
 `scripts/playtest_watch.json` (<= 30 Chinese chars, no quoted raw dialogue). `--demo-needed` prints watch-only
 ready scenes lacking a demo recorded at or after the installed runtime commit (checked via `git merge-base`), plus
-scenes whose current demo fails and whose TODO fix is committed after that verdict.
+scenes whose current demo fails and whose own TODO clause records a landed fix newer than that verdict; a grouped
+clause whose fix cannot be isolated to the scene is reported on stderr but not listed.
 """
 import argparse
 import difflib
@@ -32,7 +33,8 @@ sys.path.insert(0, str(HERE))
 
 STATUSES = ('已接入待试玩', '部分接入', '复测失败', '数值通过·演出待补')
 RANK = {'复测失败': 0, '已接入待试玩': 1, '部分接入': 2, '数值通过·演出待补': 3}
-FIX_COMMIT = re.compile(r'\b[0-9a-f]{9}\b')
+FIX_COMMIT = re.compile(r'\b[0-9a-f]{7,12}\b')
+CLAUSE = re.compile(r'[。；\n]')
 MENU = ('复测失败', '已接入待试玩')
 # Dashed or compact, with Chinese text allowed alongside the number but no enclosing identifier or path.
 SCENE_NUMBER = re.compile(r'(?<![A-Za-z0-9_/-])(?<![A-Za-z0-9_]\.)([A-Z]{1,2})-?([0-9]{2})'
@@ -385,19 +387,59 @@ def commit_time(commit):
     return r.stdout.strip() if not r.returncode else None
 
 
+def commit_after(commit, verdict_ts):
+    """The commit is an ancestor of HEAD and was made after the verdict; both times are parsed, so offsets compare."""
+    if subprocess.run(['git', '-C', str(HERE), 'merge-base', '--is-ancestor', commit, 'HEAD'],
+                      capture_output=True, **NO_WINDOW).returncode:
+        return False
+    made = commit_time(commit)
+    try:
+        return datetime.fromisoformat(made) > datetime.fromisoformat(verdict_ts)
+    except (TypeError, ValueError):
+        return False
+
+
+def clause_scenes(clause, scenes, numbers):
+    """Museum scene ids a clause names: a backticked id, a scene number, or a plain lowercase id."""
+    return set(scene_refs(clause, scenes, numbers)) | (set(re.findall(r'[a-z][a-z0-9_]*', clause)) & scenes.keys())
+
+
+def scene_fix(scene, verdict_ts, text, scenes, numbers):
+    """fixed / unfixed / ambiguous for one TODO item and one scene. An item about no other scene is the scene's own
+    segment (未做 anywhere or no post-verdict 修法 commit leaves it unfixed). In a grouped item only its one clause
+    naming this scene alone may decide, and a 修法 there must carry the commit; the rest of the bullet never counts."""
+    clauses = [c for c in CLAUSE.split(text) if c.strip()]
+    refs = [clause_scenes(c, scenes, numbers) for c in clauses]
+    if not any(scene in named for named in refs):
+        return None
+    if set().union(*refs) == {scene}:
+        if '未做' in text:
+            return 'unfixed'
+        segment = [c for c in clauses if '修法' in c]
+        return 'fixed' if any(commit_after(h, verdict_ts) for c in segment for h in FIX_COMMIT.findall(c)) else 'unfixed'
+    single = [c for c, named in zip(clauses, refs) if named == {scene}]
+    if not single:
+        return 'ambiguous'
+    if any('未做' in c for c in single):
+        return 'unfixed'
+    if len(single) > 1:
+        return 'ambiguous'
+    clause = single[0]
+    if '修法' not in clause:
+        return 'ambiguous'
+    return 'fixed' if any(commit_after(h, verdict_ts) for h in FIX_COMMIT.findall(clause)) else 'unfixed'
+
+
+def fix_state(scene, verdict_ts, items, scenes, numbers):
+    """fixed if any item records a landed fix, else unfixed if one says the scene is 未做, else ambiguous: a grouped
+    item names the scene but its fix cannot be isolated to it."""
+    states = {s for _, text in items if (s := scene_fix(scene, verdict_ts, text, scenes, numbers))}
+    return 'fixed' if 'fixed' in states else 'unfixed' if 'unfixed' in states else 'ambiguous' if states else 'none'
+
+
 def fix_landed(scene, verdict_ts, items, scenes, numbers):
-    """Whether the TODO records a fix for the scene made after its demo's fail verdict: an item that names the scene,
-    whose status is 已接入待试玩 and which leaves nothing 未做 or 未合入, carries a commit newer than the verdict."""
-    plain = re.compile(rf'(?<![a-z0-9_]){re.escape(scene)}(?![a-z0-9_])')
-    for _, text in items:
-        if status_of(text) != '已接入待试玩' or '未做' in text or '未合入' in text:
-            continue
-        if scene not in scene_refs(text, scenes, numbers) and not plain.search(text):
-            continue
-        if any((made := commit_time(c)) and datetime.fromisoformat(made) > datetime.fromisoformat(verdict_ts)
-               for c in FIX_COMMIT.findall(text)):
-            return True
-    return False
+    """Whether the TODO records a fix for the scene after its demo's fail verdict (see fix_state)."""
+    return fix_state(scene, verdict_ts, items, scenes, numbers) == 'fixed'
 
 
 def demo_scenes():
@@ -406,28 +448,51 @@ def demo_scenes():
     return [row['scenes'][0]['id'] for row in scene_rows(current, set(), *load_museum()) if row['watch_only']]
 
 
-def demo_needed(until=None, previews=None):
-    """The watch-only scenes to record, in menu order: those waiting for acceptance whose demo was not recorded on the
-    installed runtime's code, then those whose current demo fails and whose TODO fix was committed after that verdict."""
+def inbox_demos(previews):
+    """Card ids of the demo collection on the review inbox, in card order."""
+    try:
+        items = json.loads((previews/'inbox/items.json').read_text(encoding='utf-8-sig'))
+    except (OSError, ValueError):
+        return []
+    return [i['id'] for i in items if isinstance(i, dict) and str(i.get('id', '')).startswith('demo-')]
+
+
+def verdict_stale(record, recorded):
+    """The verdict is older than the card's video, so it reviewed a replaced recording (preview.demo_card)."""
+    try:
+        return bool(recorded) and datetime.fromisoformat(record['ts']) < datetime.fromisoformat(recorded)
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
+def demo_needed(until=None, previews=None, notes=None):
+    """The watch-only scenes to record: those waiting for acceptance whose demo was not recorded on the installed
+    runtime's code, then cards whose current demo fails and whose TODO fix is isolated to the scene and newer than the
+    verdict. When `notes` is a list, the scenes left out because their TODO clause cannot be isolated are appended."""
     import review_verdicts
 
     until = until or installed_commit()
     previews = previews or ROOT/'.local/previews'
     current = todo_items((ROOT/'docs/TODO.md').read_text(encoding='utf-8'))
-    scenes, numbers, field_order = load_museum()
+    scenes, numbers, _ = load_museum()
     accepting = demo_scenes()
     needed = [sid for sid in accepting
               if not (previews/f'demo-{sid}').is_dir() or not demo_current(demo_commit(previews/f'demo-{sid}'), until)]
     records = review_verdicts.latest(previews.parent/'reports/verdicts.jsonl')
-    for sid in (i for _, ids in field_order for i in ids):
-        directory = previews/f'demo-{sid}'
+    for ident in inbox_demos(previews):
+        sid = ident[len('demo-'):]
+        directory = previews/ident
         if sid in needed or not directory.is_dir() or not watch_only(sid):
             continue
-        record = records.get(playtest_verdict(sid, until) if sid in accepting else f'demo-{sid}')
+        record = records.get(playtest_verdict(sid, until) if sid in accepting else ident)
         recorded = (demo_digest(directory).get('recording') or {}).get('recorded') or ''
-        if (record and record['verdict'] == 'fail' and not (recorded and record['ts'] < recorded)
-                and fix_landed(sid, record['ts'], current, scenes, numbers)):
+        if not record or record['verdict'] != 'fail' or verdict_stale(record, recorded):
+            continue
+        state = fix_state(sid, record['ts'], current, scenes, numbers)
+        if state == 'fixed':
             needed.append(sid)
+        elif state == 'ambiguous' and notes is not None:
+            notes.append(sid)
     return needed
 
 
@@ -481,11 +546,14 @@ def main():
     ap.add_argument('--menu-json', type=Path, help='write the in-game playtest list')
     ap.add_argument('--scenes-json', type=Path, help='write the in-game scene catalog')
     ap.add_argument('--demo-needed', action='store_true',
-                    help='print the watch-only scenes to record: no demo at the installed runtime, or a failed demo fixed since')
+                    help='print the watch-only scenes to record: no demo at the installed runtime, or a failed demo whose own TODO clause has a landed fix since')
     a = ap.parse_args()
     if a.demo_needed:
-        if needed := demo_needed(a.until):
+        notes = []
+        if needed := demo_needed(a.until, notes=notes):
             print('\n'.join(needed))
+        if notes:
+            print(f'分组待办条目无法单独判断修法，暂不补录：{"、".join(notes)}', file=sys.stderr)
         return
     if a.scenes_json:
         import museum_scenarios  # registers the scenes on each field
