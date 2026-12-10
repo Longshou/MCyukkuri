@@ -389,6 +389,8 @@ public final class Headwear extends Goal implements MotorOwner {
         shardsTotal = burned ? 0 : 2 + entity.getRandom().nextInt(2);
         int emitted=0;
         for (int piece = 0; piece < shardsTotal; piece++) if(dropShard(item, piece))emitted++;
+        // The pieces become pickable after 40 ticks; scan just after that so the first one is targeted as soon as it settles.
+        scanWait = 41;
         UUID lossId = shardToken != null ? shardToken : ModRandom.identity(entity.getRandom());
         if (entity.isAlive()) entity.mind().felt(EmotionEvent.ACCESSORY_LOST, burned ? 20 : 15, "accessory_loss:" + lossId);
         GameplayLog.event(entity, "headwear", "accessory destroyed burned={} cause={} pieces={} emitted={} token={}", burned, why, shardsTotal, emitted, shardToken);
@@ -561,6 +563,9 @@ public final class Headwear extends Goal implements MotorOwner {
     public void clock() {
         if (entity.level().isClientSide) return;
         if (scanWait > 0) scanWait--;
+        if (target != null && (!target.isAlive() || !canReceiveTransferredShard(target.getItem()))) target = null;
+        // Find a dropped piece even while a stronger course holds the body, so it can give way the moment one is reachable.
+        if (target == null && scanWait == 0 && shardReceiptRefusalReason() == null && able()) scanForShard();
         if (--contemptWait <= 0) contemptWait = Contempt.observe(entity);
         if (entity.life().custody().junk() == null) junkMocked = false;
         else if (junkBeatWait > 0) junkBeatWait--;
@@ -608,13 +613,21 @@ public final class Headwear extends Goal implements MotorOwner {
     }
 
     @Override public boolean canUse() {
-        if (target != null) return true;
+        if (target != null) {
+            if (gatheringShard()) return true;
+            target = null;
+        }
         if (entity.motor().current() instanceof JunkContact) return false;
         if (junkReady()) return true;
         if (scanWait > 0) return false;
         String blocked=shardReceiptRefusalReason();
         if(blocked==null)blocked=inabilityReason();
         if(blocked!=null){gatherCheck=blocked;return false;}
+        scanForShard();
+        return target != null;
+    }
+    /** Look for a dropped piece this body can reach; the goal licks it up, and the grief peak yields the body to it. */
+    private void scanForShard() {
         scanWait = 60;
         var candidates = entity.level().getEntitiesOfClass(ItemEntity.class, entity.getBoundingBox().inflate(12, 4, 12),
                 item -> item.isAlive() && !item.hasPickUpDelay() && canReceiveTransferredShard(item.getItem()));
@@ -629,7 +642,10 @@ public final class Headwear extends Goal implements MotorOwner {
                 "shard scan blocked reason=no_reachable_fragments candidates={} sampleDrop={} samplePosition={} held={} total={}", () -> new Object[]{
                     gatherCandidates,candidates.getFirst().getUUID(),candidates.getFirst().blockPosition(),shardsHeld,shardsTotal});
         elapsed = lickTicks = 0;
-        return target != null;
+    }
+    /** A dropped piece this body can still walk to and lick up right now. */
+    public boolean gatheringShard() {
+        return target != null && target.isAlive() && canReceiveTransferredShard(target.getItem()) && able();
     }
     @Override public boolean canContinueToUse() {
         return entity.motor().current() instanceof JunkContact && JunkHeadwear.available(entity) && JunkHeadwear.onDryGround(entity)
@@ -673,6 +689,8 @@ public final class Headwear extends Goal implements MotorOwner {
                     if (stack.isEmpty()) target.discard(); else target.setItem(stack);
                 }
                 target = null;
+                // Move on to the next piece at once instead of drooping with nothing to do between them.
+                if (state() == State.SHATTERED) scanWait = 5;
             }
         } else {
             lickTicks = 0;

@@ -1152,7 +1152,7 @@ public final class EmotionCourse {
                             : y.life().hasUrgentNeed())
                     && !y.life().isSleeping() && y.life().mealTicks() == 0 && !y.body().dying()
                     && !y.family().laboring() && !y.family().carry().carrying() && !y.mind().nonYukkuri() && !HomeClaim.retreating(y)
-                    && !y.social().recallingOwnHat()
+                    && !y.social().recallingOwnHat() && !y.headwear().gatheringShard()
                     && (priority != PARTING_PRIORITY || !y.duty().claimed());
         }
         @Override public boolean canUse() { return wanted(); }

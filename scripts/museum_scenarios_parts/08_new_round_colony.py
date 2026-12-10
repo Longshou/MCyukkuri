@@ -963,10 +963,12 @@ add('hat_shatter', 'headwear', '头饰碎成几块，自己舔回拼好', '头�
         yk('reimu', 0, 0, 'owner', yaw=180, lead=True, **pair_ready())],
     env=DAY, late=[set_status('owner', 'accessory.state', 'shatter')], note=NEW, vantage=(0, 8),
     reads=[('读头饰', f'yukkuri status {sel("owner")} raw')],
-    # The pieces are knit by status at the grief's peak (the natural knit takes 10 minutes): the course of the loss must end with the loss
-    # and the relief begin at once, instead of the owner crying on for a hat it wears again.
-    smoke=dict(ticks=1900, commands=[(1400, set_status('owner', 'accessory.state', 'gather')), (1460, set_status('owner', 'accessory.state', 'knit'))],
-               expect=[r'\[emotion\][^\n]* course begun kind=grief [^\n]*about=null',
+    # The owner gathers the shards naturally (started, then each piece licked up); only the 10-minute natural knit is accelerated at the
+    # grief's peak, so the loss's course can end with the loss and the relief begin at once instead of the owner crying on for a hat it wears again.
+    smoke=dict(ticks=1300, commands=[(900, set_status('owner', 'accessory.state', 'knit'))],
+               expect=[r'\[headwear\][^\n]* shard gathering started ',
+                       r'\[headwear\][^\n]* piece gathered held=0 -> 1 total=[23]\b[\s\S]*\[headwear\][^\n]* piece gathered held=1 -> 2 total=[23]\b',
+                       r'\[emotion\][^\n]* course begun kind=grief [^\n]*about=null',
                        r'\[emotion\][^\n]* course resolved kind=grief cause=accessory_lost stage=peak\b[\s\S]*\[emotion\][^\n]* course begun kind=joy\b'],
                forbid=[r'\[emotion\][^\n]* course resolved [\s\S]*\[emotion\][^\n]* course goal behavior kind=grief stage=(?:peak|easing)']))
 
