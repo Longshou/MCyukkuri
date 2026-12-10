@@ -97,6 +97,10 @@ class CacheTests(unittest.TestCase):
         self.assertEqual(compilers('bow', dict(prints, hat='0'*64)), compilers('bow', prints))
         self.assertIn('braid_keys', compilers('greet', prints))
         self.assertEqual(compilers('bow', dict(prints, braid_keys='0'*64)), compilers('bow', prints))
+        # aquatic_tools imports braid_keys, so every aquatic clip keys it even when the recipe names no braid keys.
+        for name in author.TOOLS['EXPORT_CLIPS']:
+            if name in cfg['clips']:
+                self.assertNotEqual(compilers(name, dict(prints, braid_keys='0'*64), 'marisa'), compilers(name, prints, 'marisa'), name)
         # The helper section is the module without the clip functions.
         helpers_text, _ = author._without(ROOT/AUTHOR, [*set(author.CLIP_STATES.values()), author.height_keys])
         self.assertIn('def keyed', helpers_text)

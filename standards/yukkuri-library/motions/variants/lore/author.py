@@ -1950,9 +1950,11 @@ def clip_compilers(c, name, cfg):
     used = {'function': prints['clips'].get(motion, prints['clips']['height_keys']), 'helpers': prints['helpers']}
     if 'hat' in c or motion == 'aquatic_hat_care':
         used['hat'] = prints['hat']
-    if _braid_keys_used(c, motion, cfg):
+    aquatic = motion in TOOLS['EXPORT_CLIPS']
+    # aquatic_tools imports braid_keys itself (path_tracks turns, the beckon audit), beyond the predicate's reach.
+    if aquatic or _braid_keys_used(c, motion, cfg):
         used['braid_keys'] = prints['braid_keys']
-    if motion in TOOLS['EXPORT_CLIPS']:
+    if aquatic:
         used['aquatic'] = prints['aquatic_clip']
     return used
 
