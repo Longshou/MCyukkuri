@@ -6,6 +6,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
 import io.github.longshou.mcyukkuri.family.FamilyLife;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
+import io.github.longshou.mcyukkuri.family.ShoreCare;
 import io.github.longshou.mcyukkuri.headwear.HatProp;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.intent.Commitment;
@@ -34,6 +35,7 @@ import io.github.longshou.mcyukkuri.motor.action.TakeProp;
 import io.github.longshou.mcyukkuri.motor.action.Walk;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -61,6 +63,10 @@ final class Ashore implements Intent {
     private static final int COME = 2400, RECLAIM = 1600, CALL = 1200, WAIT = 300, CLEAR_WAIT = 60, REEVALUATE = 40;
     /** Route-leg arrival distance. */
     private static final double ARRIVE = .6;
+    /** The landing's care beat (PD-08): the nearest young she landed with within this reach (blocks), held at least this long and
+     *  waiting at most this long for it to come close, at this gap. */
+    private static final double CARE_RANGE = 8, CARE_NEAR = 4;
+    private static final int CARE_MIN = 30, CARE_MAX = 140;
     /** Within this of its dock (blocks) the hull lies against the bank, its rim or its first rider's body touching it; the
      *  paddle's own no-contact limit is 0.05, and a rider's body stops the hull up to a tenth of its width short of the rim. */
     private static final double DOCKED = .1;
@@ -111,6 +117,10 @@ final class Ashore implements Intent {
     private boolean outOfReachNoticed;
     /** She has already poled off and re-seated once in this run: a second wedge is left to the intent's own fallbacks. */
     private boolean reseated;
+    /** The landing's care beat (PD-08): the disposition has been read even when no young was landed beside her. */
+    private boolean careDecided, careDone;
+    private UUID careChild;
+    private long careMin, careMax;
 
     private Ashore(YukkuriEntity owner, Purpose purpose) {
         this(owner, purpose, null);
@@ -181,9 +191,12 @@ final class Ashore implements Intent {
         // takes it up with her (once a hungry young has had the stores the take-up would spill). A hat she wears, or one off the water,
         // is taken up by the last step.
         return AquaticLife.ashore(owner) && AquaticLife.carried(owner) == null
+                && owner.motor().current() == null && owner.getPassengers().isEmpty()
                 && (owner.life().custody().worn() || hat != null && AquaticLife.afloat(hat)
                 && (!AquaticLife.weatherAshore(owner) || AquaticGoal.feedDue(owner, hat))
-                && !youngAboard(hat) && owner.motor().current() == null && owner.getPassengers().isEmpty());
+                && !youngAboard(hat))
+                // the young she landed with get their care beat before the errand (PD-08)
+                && careDone;
     }
 
     /** The young a call is for, while it is alive; null once it is gone (or for any other errand). */
@@ -318,9 +331,81 @@ final class Ashore implements Intent {
                     () -> new Step.Do(new Grab(dependent)));
         }
         if (youngAboard(hat)) return List.of(() -> new Step.Wait(() -> !youngAboard(hat), WAIT, Behaviors.BOAT_CALL));
+        // The young she landed with get their care beat once all are off the hull: warm parents call them along, cold or
+        // starving ones only glance and hurry to the food (PD-08).
+        if (!reclaim() && !careDone) {
+            var landed = landedYoung();
+            if (landed != null) return careBeat(landed);
+            if (careChild != null) {
+                owner.family().endBeckon();
+                GameplayLog.event(owner, "aquatic", "land care done child={} distance=-1", careChild);
+            }
+            careDecided = true;
+            careDone = true;
+            if (satisfied()) return List.of(() -> new Step.Wait(() -> true, 1, null));
+        }
         // She takes the hat up when the water is done with her (the weather, or a reclaim); a hull still afloat after a plain errand
         // ashore is left moored and the landing ends there (satisfied).
         return fromBank(hat, () -> new TakeProp(new HatProp(owner, true, AquaticLife.afloat(hat))));
+    }
+
+    /** The nearest of her young she landed with still on dry ground beside her, or null. */
+    private YukkuriEntity landedYoung() {
+        return AquaticLife.young(owner).stream()
+                .filter(y -> y.isAlive() && !y.isPassenger() && !y.isInWaterOrBubble() && owner.family().caresFor(y)
+                        && y.childhood().shouldStayWithParents() && owner.distanceTo(y) <= CARE_RANGE)
+                .min(Comparator.comparingDouble(owner::distanceToSqr)).orElse(null);
+    }
+
+    /** The landing's care beat (PD-08): the numbers she holds decide whether she turns to the young she landed, greets it and calls
+     *  it along, or only glances and hurries to her food. The call is the shared family call; the beat is bounded. */
+    private List<Supplier<Step>> careBeat(YukkuriEntity child) {
+        long now = owner.level().getGameTime();
+        if (!careDecided) {
+            careDecided = true;
+            var personality = owner.life().personality();
+            var decision = ShoreCare.decide(personality.attachment(), personality.friendliness(), owner.life().nutrition());
+            GameplayLog.event(owner, "aquatic",
+                    "land care child={} disposition={} reason={} attachment={} friendliness={} nutrition={} distance={}",
+                    child.getUUID(), decision.disposition(), decision.reason(), personality.attachment(),
+                    personality.friendliness(), Math.round(owner.life().nutrition()),
+                    Math.round(owner.distanceTo(child) * 10) / 10.0);
+            if (decision.disposition() == ShoreCare.Disposition.HURRY) {
+                careDone = true;
+                return List.of(() -> new Step.Do(new Face(SurfaceApproach.yaw(owner.position(), child.position()))));
+            }
+            careChild = child.getUUID();
+            careMin = now + CARE_MIN;
+            careMax = now + CARE_MAX;
+            owner.family().beginBeckon(child);
+            var facts = Facts.of("care_ashore");
+            Performances.play(owner, "joy.call_aboard", facts);
+            owner.beat("land_care", Performances.face("joy.call_aboard", facts), "caregiver");
+        }
+        if (caredEnough()) {
+            if (!careDone) {
+                careDone = true;
+                owner.family().endBeckon();
+                GameplayLog.event(owner, "aquatic", "land care done child={} distance={}", careChild,
+                        Math.round(owner.distanceTo(child) * 10) / 10.0);
+            }
+            return List.of(() -> new Step.Wait(() -> true, 1, null));
+        }
+        owner.family().beckon(child);
+        float yaw = SurfaceApproach.yaw(owner.position(), child.position());
+        if (Math.abs(Mth.wrapDegrees(yaw - owner.yBodyRot)) > Face.FACE_ARRIVED)
+            return List.of(() -> new Step.Do(new Face(yaw)));
+        return List.of(() -> new Step.Wait(this::caredEnough, CARE_MAX + 20, Behaviors.BECKON_CHILD));
+    }
+
+    /** The call has had its time, the young is gone, or it has come close: the care beat is done. */
+    private boolean caredEnough() {
+        if (careChild == null) return true;
+        long now = owner.level().getGameTime();
+        if (now >= careMax) return true;
+        if (!(owner.level() instanceof ServerLevel level) || !(level.getEntity(careChild) instanceof YukkuriEntity child)
+                || !child.isAlive()) return true;
+        return now >= careMin && owner.distanceTo(child) <= CARE_NEAR;
     }
 
     /** Aboard, paddled in against the bank her young is on: she turns to it and calls through the shared family call until it boards,
@@ -616,6 +701,7 @@ final class Ashore implements Intent {
     }
 
     @Override public void ended(IntentRunner.Result result) {
+        if (careChild != null && !careDone) owner.family().endBeckon();
         if (purpose == Purpose.CALL) {
             owner.family().endBeckon();
             var child = callChild();

@@ -31,6 +31,12 @@ public final class Gait {
         return Math.sqrt(ease(pace, HUMAN_WALK * .58, HUMAN_WALK * .86) / GROUND_TRAVEL);
     }
 
+    /** The dry ground one tick covers at a control value {@code control} (= attribute * request) with {@code paceFactor}, blocks. */
+    public static double travel(double control, double paceFactor) {
+        double value = groundControl(control, paceFactor);
+        return value * value * GROUND_TRAVEL;
+    }
+
     /** Within the body's radius, turn in place until the next forward step can face the stand. */
     public static boolean needsStandingTurn(double distance, double width, double headingError, double turnRate) {
         return distance <= width / 2 && Math.abs(Math.IEEEremainder(headingError, 360)) > turnRate;

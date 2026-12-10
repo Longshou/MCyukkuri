@@ -128,10 +128,15 @@ public final class Headcount {
         active = true;
         if (e.life().isSleeping()) return;
         var present = new ArrayList<UUID>();
-        for (var child : dependents()) {
+        var children = dependents();
+        boolean allExpectedAboard = e.isPassenger() && children.stream().allMatch(c -> {
+            var a = account(c.getUUID());
+            return a == Account.HOME || a == Account.LEFT_FINAL || contact(e, c);
+        });
+        for (var child : children) {
             present.add(child.getUUID());
             boolean contact = contact(e, child);
-            if (contact || Senses.sees(e, child) || paddlingAlong(e, child)) perceive(e, child, contact, now);
+            if (contact || Senses.sees(e, child) || paddlingAlong(e, child)) perceive(e, child, contact, allExpectedAboard, now);
         }
         // a child she left out of her sight: she has gone away from it once she is afloat or well away from where she left it
         for (var kid : kids.values())
@@ -153,7 +158,7 @@ public final class Headcount {
         }
     }
 
-    private void perceive(YukkuriEntity e, YukkuriEntity child, boolean contact, long now) {
+    private void perceive(YukkuriEntity e, YukkuriEntity child, boolean contact, boolean allExpectedAboard, long now) {
         var kid = kid(child.getUUID());
         // at her side: on her, or a few blocks from her (twice the distance this child ordinarily keeps to its parent, at least 3.5): she knows
         // by sound and by the corner of her eye that it is there, though she is not looking at it
@@ -177,10 +182,10 @@ public final class Headcount {
             // a glimpse only updates where and when she saw it; being together again is the reunion, and a new place is fresh evidence
             case NONE -> { if (together && (kid.tried != 0 || kid.seek)) reunited(child.getUUID(), kid); else if (kid.region != region) kid.tried = 0; }
         }
-        // it rides her hull (or her): the hull carries it after all, so no refusal is counted against it any more; ridden while a sibling
-        // waits where she left it (the trip she fetched it on), the hull has not carried it with all of hers, so the refusal stands
+        // it rides her hull (or her): only when every expected dependent is aboard with it has the hull carried it with the whole
+        // family (ridden while a sibling waits elsewhere, or while another has not boarded yet, the hull-full refusal still stands)
         if (contact && e.isPassenger()) {
-            if (kids.values().stream().noneMatch(other -> other != kid && other.account == Account.LEFT_RETURN)) kid.fullSize = 0;
+            if (allExpectedAboard) kid.fullSize = 0;
             kid.lefts = 0;
         }
         kid.seen = child.blockPosition();

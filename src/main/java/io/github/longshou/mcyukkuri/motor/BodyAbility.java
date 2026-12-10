@@ -77,7 +77,24 @@ public record BodyAbility(boolean canJump, double hopHeight, double hopReach, do
         double attribute = body.getAttributeValue(Attributes.MOVEMENT_SPEED);
         if (attribute == 0) return request; // A dying body has no drive.
         if (frail(body)) request = Math.min(request, 1);
-        return Gait.groundControl(attribute * request, temperament(body) * carrying(body)) / attribute;
+        return groundModifier(attribute, request, groundPaceFactor(body));
+    }
+
+    /** A body at {@code attribute} walking {@code request} under {@code paceFactor}: the control value vanilla consumes. */
+    public static double groundModifier(double attribute, double request, double paceFactor) {
+        if (attribute == 0) return request;
+        return Gait.groundControl(attribute * request, paceFactor) / attribute;
+    }
+
+    /** The pace factor of a body's ground: its temperament, what it carries and its species' walk factor (a slow species covers less ground). */
+    public static double groundPaceFactor(YukkuriEntity body) {
+        return temperament(body) * carrying(body) * AbilityModifier.of(body).factor("walk_speed");
+    }
+
+    /** The dry ground this body covers in one tick at {@code request} (blocks), for a walk's own time budget. */
+    public static double groundTravel(YukkuriEntity body, double request) {
+        double attribute = body.getAttributeValue(Attributes.MOVEMENT_SPEED);
+        return attribute == 0 ? 0 : Gait.travel(attribute * request, groundPaceFactor(body));
     }
 
     public static double flightPace(YukkuriEntity body, double request) {

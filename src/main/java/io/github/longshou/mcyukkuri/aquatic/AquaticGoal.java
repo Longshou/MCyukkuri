@@ -73,7 +73,7 @@ final class AquaticGoal extends Goal {
     private static final Set<String> SHOWN = Set.of(Behaviors.BOAT_CALL, Behaviors.BOAT_DRIFT,
             Behaviors.BOAT_EAT, Behaviors.BOAT_FEED_YOUNG, Behaviors.BOAT_NUZZLE, Behaviors.BOAT_REASSURE, Behaviors.FAMILY_CHEW,
             Behaviors.KID_BRIM_SPLASH, Behaviors.KID_MIMIC_PADDLE, Behaviors.BOAT_RIM_PEEK, Behaviors.KID_HIDE_BEHIND, Behaviors.BOAT_TOILET, Behaviors.BOAT_RUMP_DANCE,
-            Behaviors.CALL_LISTEN, Behaviors.CALL_UNANSWERED);
+            Behaviors.CALL_LISTEN, Behaviors.CALL_UNANSWERED, Behaviors.BECKON_CHILD);
     /** How many comforted young she remembers. */
     private static final int COMFORT_MAX = 16;
 

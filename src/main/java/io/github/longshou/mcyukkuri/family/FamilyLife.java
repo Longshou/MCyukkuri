@@ -1227,7 +1227,9 @@ public final class FamilyLife {
         scale=desired;
         entity.syncFamily();
         if(entity.getRootVehicle() instanceof SurfaceHost host)host.loadChanged(entity,"growth");
-        if((slept||stage!=Stage.BABY)&&entity.drivenOut().phase()!=DrivenOut.Phase.GOING&&!entity.moldExile().active()&&!entity.mind().feeling().mourning())Performances.play(entity, "joy.child_grown", Facts.of("grown"));return true;
+        // Only a real waking shows a growth the body notices; the passive increments of a loaded tick are silent (stage changes under
+        // advanceStage have their own line). A child cheering every few minutes read as a repeated gag, not as growing (PD-08).
+        if(slept&&entity.drivenOut().phase()!=DrivenOut.Phase.GOING&&!entity.moldExile().active()&&!entity.mind().feeling().mourning())Performances.play(entity, "joy.child_grown", Facts.of("grown"));return true;
     }
     /** Scenario hook: the loaded time this body needs to reach {@code reached} nourishment has passed, and the ordinary growth step
      *  (the same {@link #grow}, with its own size curve and collision refusal) runs now instead of at the next interval. */

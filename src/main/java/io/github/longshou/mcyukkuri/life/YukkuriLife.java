@@ -29,6 +29,7 @@ import io.github.longshou.mcyukkuri.settlement.ShelterBlock;
 import io.github.longshou.mcyukkuri.settlement.ShelterBlockEntity;
 import io.github.longshou.mcyukkuri.human.GarbageBinBlockEntity;
 import io.github.longshou.mcyukkuri.family.FamilyNest;
+import io.github.longshou.mcyukkuri.family.ShoreCare;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import io.github.longshou.mcyukkuri.pose.DishFit;
@@ -1415,7 +1416,7 @@ public final class YukkuriLife {
                 permissionWait = 0;
                 foodRoute = targetFood == null ? null : groundFoodRoute(targetFood);
                 task = Task.FOOD; pursuitTicks = queueTicks = 0; queueBudget = personality.waitingTicks();
-                budgetPursuit(targetFood != null ? targetFood.position() : Vec3.atCenterOf(targetBlock)); return true;
+                budgetPursuit(targetFood != null ? targetFood.position() : Vec3.atCenterOf(targetBlock), foodPace()); return true;
             }
             if (mayPress && glassFood == null) {
                 double range = foodNoticeRange();
@@ -2017,14 +2018,21 @@ public final class YukkuriLife {
         return refused == null || refused.distanceToSqr(source) >= .16;
     }
 
-    private void budgetPursuit(Vec3 target) { pursuitLimit = 240 + (int) Math.ceil(15 * Math.sqrt(entity.distanceToSqr(target))); }
+    /** The approach budget: a base plus the ticks this walk really takes at {@code request}, so a walk paced to a young child is not cut off. */
+    private void budgetPursuit(Vec3 target, double request) {
+        pursuitLimit = 240 + walkTicks(Math.sqrt(entity.distanceToSqr(target)), request);
+    }
+
+    private int walkTicks(double distance, double request) {
+        return (int) Math.ceil(distance / Math.max(.005, BodyAbility.groundTravel(entity, request)));
+    }
 
     // ==== drink and dish guard ====
     private void beginDrinkAt(BlockPos water) {
         targetBlock = water;
         task = Task.DRINK;
         drinkTicks = pursuitTicks = queueTicks = 0;
-        budgetPursuit(Vec3.atCenterOf(water));
+        budgetPursuit(Vec3.atCenterOf(water), 1);
         resetDishGuardState();
         queueBudget = personality.waitingTicks();
         bowlStand = null;
@@ -2237,7 +2245,7 @@ public final class YukkuriLife {
         bowlStand = ItemContact.bowlStand(entity, targetBlock);
         if (bowlStand == null || !first) return;
         double length = SurfaceApproach.routeLength(entity, bowlStand.feet(), null);
-        if (Double.isFinite(length)) pursuitLimit = Math.max(pursuitLimit, pursuitTicks + 240 + (int) Math.ceil(15 * length));
+        if (Double.isFinite(length)) pursuitLimit = Math.max(pursuitLimit, pursuitTicks + 240 + walkTicks(length, foodPace()));
     }
 
     private boolean meetDish() {
@@ -2296,12 +2304,31 @@ public final class YukkuriLife {
     }
 
     private void approachFood(Vec3 source, Vec3 stand, Vec3 face) {
-        SurfaceApproach.walk(entity, stand, 1.15);
+        SurfaceApproach.walk(entity, stand, foodPace());
         if (SurfaceApproach.lastResult(entity, stand) == SurfaceApproach.Result.BLOCKED) {
             refuseServingRoute(source, stand, SurfaceApproach.why(entity, stand));
             return;
         }
         SurfaceApproach.face(entity, SurfaceApproach.yaw(entity.position(), face));
+    }
+
+    /** Walking to food paces with the dependent young it leads (PD-08): a tending parent matches the slowest child beside it,
+     *  easing while one trails; a cold or starving one keeps the errand's own hurry. */
+    private double foodPace() {
+        if (!entity.family().adult()) return ShoreCare.HURRY_REQUEST;
+        var personality = entity.life().personality();
+        var decision = ShoreCare.decide(personality.attachment(), personality.friendliness(), entity.life().nutrition());
+        if (decision.disposition() != ShoreCare.Disposition.TEND) return ShoreCare.HURRY_REQUEST;
+        double slowest = Double.POSITIVE_INFINITY;
+        boolean lagging = false;
+        for (var child : level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(ShoreCare.LAG + 5),
+                child -> child != entity && child.isAlive() && !child.isPassenger() && !child.isInWaterOrBubble()
+                        && !child.life().isSleeping() && entity.family().caresFor(child)
+                        && child.childhood().shouldStayWithParents() && entity.life().canRecognize(child))) {
+            slowest = Math.min(slowest, child.crawler() ? child.crawlSpeed() : BodyAbility.of(child).walkSpeed());
+            lagging |= entity.distanceTo(child) > ShoreCare.LAG;
+        }
+        return Double.isFinite(slowest) ? ShoreCare.request(decision, slowest, lagging) : ShoreCare.HURRY_REQUEST;
     }
 
     private void refuseDishRoute(String reason) {
