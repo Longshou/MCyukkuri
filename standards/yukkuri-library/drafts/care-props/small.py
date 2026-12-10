@@ -1,4 +1,4 @@
-"""Small props: crumbs, waste, filling, mash, carrier basket."""
+"""Small props: crumbs, waste, filling, mash, oil-grain pellets, carrier basket."""
 import math
 from kit import Prop, Band, Planar, colour, fill, paint, deterministic
 

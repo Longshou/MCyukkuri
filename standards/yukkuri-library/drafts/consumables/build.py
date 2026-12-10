@@ -3,7 +3,7 @@
 Medicine and the bottles need no world model: they are vanilla item/generated models of their inventory icons. The
 reproductive filling is its 16x16 inventory icon extruded into a one-pixel-thick plate (block-props/kit.py extrude),
 and the oral *_serving doses are stepped voxel shapes built with block-props/kit.py and icon ramps from item-icons/draw.py.
-food_mash_serving remains authored by care-props/small.py."""
+food_mash_serving and oil_grain_serving remain authored by care-props/small.py."""
 import argparse,importlib.util,io,json,sys
 from pathlib import Path
 HERE=Path(__file__).resolve().parent;ROOT=HERE.parents[3]
