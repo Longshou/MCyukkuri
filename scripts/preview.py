@@ -1,8 +1,8 @@
 """Offline preview generator and review inbox CLI; run `<subcommand> --help` for options.
 
 Outputs go to main `.local/previews/<topic>/` (override via `MCYUKKURI_PREVIEWS`; requires Pillow + Node.js,
-plus local ffmpeg under `.local/tools/video-decode/` for video/capture). Run `scripts/serve_review.py --port 8766`
-to view locally. Subcommands:
+plus local ffmpeg under `.local/tools/video-decode/` for video/capture). Run `scripts/serve_review.py` (default port
+8767) to view locally. Subcommands:
     strip <topic> --model M --clip C --times 0s,5t,... [--beats FILE] [--view AZ EL] [--wall X Z DIST]
         [--yaw DEG...] [--hat-prop ID --hat-form F] [--hull ID [--hull-rock]] [--partner M] [--face/--face-preset/
         --texture/--draft-clip] [--before REF]   # self-check only; refuses --decision
@@ -42,6 +42,7 @@ from urllib.parse import urlencode
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 import headless_server as server
+from serve_review import REVIEW_BASE
 
 ROOT = Path(__file__).resolve().parents[1]
 SHARED = Path(subprocess.check_output(
@@ -1961,7 +1962,7 @@ def main():
             relative = f'{args.topic}/viewer.html?' + viewer_query(args)
         elif args.command == 'moment':
             relative = moment_url(args).removeprefix('../')
-        print('http://127.0.0.1:8766/.local/previews/'+relative)
+        print(f'{REVIEW_BASE}/.local/previews/'+relative)
     except (ValueError, OSError, RuntimeError, subprocess.CalledProcessError) as error:
         print(f'preview: {error}', file=sys.stderr)
         return 1

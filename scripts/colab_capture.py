@@ -202,7 +202,7 @@ def publish_finished_demos(extract_dir, source, error):
         (dst_topic / 'colab_meta.json').write_text(json.dumps(meta, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
         videos = sum(1 for p in dst_topic.iterdir() if p.suffix.lower() == '.mp4')
         print(f'Demo output (finished before the job failed): {dst_topic} '
-              f'(url=http://127.0.0.1:8766/.local/previews/{src_topic.name}/index.html, videos={videos})', flush=True)
+              f'(url={preview.REVIEW_BASE}/.local/previews/{src_topic.name}/index.html, videos={videos})', flush=True)
 
 
 def add_common_flags(subparser):
@@ -375,7 +375,7 @@ def main():
                             url=f'../{topic}/index.html', decision=final_decision,
                             entry=None, look_only=False, kind='motion', scene=None, questions_json=None,
                         ))
-                    print(f'Demo output: {dst_topic} (url=http://127.0.0.1:8766/.local/previews/{topic}/index.html, '
+                    print(f'Demo output: {dst_topic} (url={preview.REVIEW_BASE}/.local/previews/{topic}/index.html, '
                           f'videos={demo["videos"]}, inbox={"skipped" if args.no_inbox or tool_rc != 0 else topic})', flush=True)
             else:
                 fail_dir = server.COMMON / '.local/captures' / f'colab-demo-failed-{time.strftime("%Y%m%d-%H%M%S")}-{secrets.token_hex(2)}'

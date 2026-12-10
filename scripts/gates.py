@@ -5,14 +5,16 @@ ci gates here instead of a hand-copied command.
     <py> scripts/gates.py --changed origin/main            # every gate the branch's changes trigger
     <py> scripts/gates.py --changed origin/main --where ci # what CI runs
     <py> scripts/gates.py --changed origin/main --dry-run  # print the commands, run none
+    <py> scripts/gates.py --where land --keep-going        # whole-tree health run: every land gate, all failures listed
     <py> scripts/gates.py --list                           # the whole table, nothing run
 
-A gate is a name, the path globs or directory prefixes that select it, the command, where it runs (`land`, `ci`, both, or
-`none` to keep an unrunnable test in the table with its reason) and why it exists. A gate runs when any changed path
-matches one of its triggers; `--changed` compares the merge base with HEAD plus the working tree and untracked files.
-Without `--changed` every gate of the requested place runs (CI falls back to this when its base commit is unknown). The first failing gate stops the run: one PASS/FAIL line per gate, the failed
-command's output above it. `full_triggers`/`full_cmd` let one gate widen to a whole-tree run (an incremental check would
-otherwise only look at the changed files).
+A gate is a name, the path globs or directory prefixes that select it (a bare `**` selects every change), the command,
+where it runs (`land`, `ci`, both, or `none` to keep an unrunnable test in the table with its reason) and why it exists.
+A gate runs when any changed path matches one of its triggers; `--changed` compares the merge base with HEAD plus the
+working tree and untracked files. Without `--changed` every gate of the requested place runs (CI falls back to this when
+its base commit is unknown). The first failing gate stops the run: one PASS/FAIL line per gate, the failed command's
+output above it; `--keep-going` runs every selected gate anyway and ends with the failed gate names. `full_triggers`/
+`full_cmd` let one gate widen to a whole-tree run (an incremental check would otherwise only look at the changed files).
 """
 import argparse
 import json
@@ -79,7 +81,6 @@ EXPORT_SOURCES = ('standards/', 'art/', 'wiki/hakkei-reference/', 'wiki/art-refe
                   'src/main/resources/assets/mcyukkuri/textures/entity/', 'src/main/resources/assets/mcyukkuri/textures/props/',
                   'src/main/resources/assets/mcyukkuri/yukkuri/', 'src/main/resources/assets/mcyukkuri/yukkuri_presentation/',
                   'src/main/resources/assets/mcyukkuri/yukkuri_props/')
-DOC_TRIGGERS = ('scripts/museum_scene_numbers.json', 'scripts/playtest_watch.json')
 
 
 @dataclass(frozen=True)
@@ -110,8 +111,10 @@ GATES = (
          'read-only check of the generated museum datapack'),
     Gate('dialogue-live', ('**/*.java', 'art/dialogue/', '**/dialogue/catalog.json'), ('{py}', 'scripts/check_dialogue_live.py', '--check'), 'both',
          'no dialogue event is cued by code no more and no pool without a cue is left unheard'),
-    Gate('doc-refs', ('**/*.md',) + DOC_TRIGGERS, ('{py}', 'scripts/check_doc_refs.py', '--check', '{files}'), 'land',
-         'the changed documents have no dead link, anchor, Java name or scene id'),
+    Gate('doc-refs', ('**',), ('{py}', 'scripts/check_doc_refs.py', '--check'), 'land',
+         'the whole tracked doc set has no dead link, anchor, Java name or scene id; it runs on every land (about 1.5 s), so '
+         'a Java rename or a target that became generated is caught by the package that causes it. Land only: the CI sparse '
+         'checkout does not fetch docs/, wiki/ or art/CATALOG.md'),
     Gate('todo-format', ('docs/TODO.md', 'scripts/check_todo.py'), ('{py}', 'scripts/check_todo.py', '--check'), 'land',
          'docs/TODO.md stays within the entry length cap, uses only the six statuses, names a real scene on every ready entry and has no 进行中 section'),
     Gate('script-index', ('scripts/**',), ('{py}', 'scripts/build_script_index.py', '--check'), 'both',
@@ -309,13 +312,16 @@ def run_command(argv, cwd):
     return proc.wait(), ''.join(lines)
 
 
-def run_gates(changed, where, tree=ROOT, rev=None, dry_run=False, gates=GATES, runner=run_command, skip=()):
-    """Run the selected gates in table order; the first failure stops the run. `skip` leaves out gates the caller has
-    already run itself (pkg.py land runs export-check to refresh the stamps it verifies). Returns a process exit code."""
+def run_gates(changed, where, tree=ROOT, rev=None, dry_run=False, gates=GATES, runner=run_command, skip=(),
+              keep_going=False):
+    """Run the selected gates in table order; the first failure stops the run unless `keep_going`, which runs every gate
+    and ends with the failed gate names. `skip` leaves out gates the caller has already run itself (pkg.py land runs
+    export-check to refresh the stamps it verifies). Returns a process exit code."""
     selected = [gate for gate in select(changed, where, gates, tree) if gate.name not in skip]
     if not selected:
         print('gates: no gate applies to these changes')
         return 0
+    failed = []
     for gate in selected:
         argv, cwd = command_for(gate, changed, tree, rev, where)
         label = ' '.join(argv)
@@ -323,7 +329,10 @@ def run_gates(changed, where, tree=ROOT, rev=None, dry_run=False, gates=GATES, r
         if absent and not dry_run:
             print(f'FAIL {gate.name}: {", ".join(absent)} missing from this checkout (sparse worktree?); '
                   'run `git sparse-checkout disable` and rerun')
-            return 1
+            if not keep_going:
+                return 1
+            failed.append(gate.name)
+            continue
         if dry_run:
             print(f'DRY-RUN {gate.name} [{gate.where}]: {label}')
             continue
@@ -338,8 +347,14 @@ def run_gates(changed, where, tree=ROOT, rev=None, dry_run=False, gates=GATES, r
         seconds = time.monotonic() - start
         if code:
             print(f'FAIL {gate.name} (exit {code}, {seconds:.1f}s): {label}')
-            return 1
+            if not keep_going:
+                return 1
+            failed.append(gate.name)
+            continue
         print(f'PASS {gate.name} ({seconds:.1f}s)')
+    if failed:
+        print(f'gates: {len(failed)} of {len(selected)} failed: {", ".join(failed)}')
+        return 1
     return 0
 
 
@@ -363,12 +378,14 @@ def main(argv=None):
     parser.add_argument('--where', choices=('land', 'ci'), help='the place to run for (default: every gate)')
     parser.add_argument('--list', action='store_true', help='print the table and run nothing')
     parser.add_argument('--dry-run', action='store_true', help='print the commands of the selected gates, run none')
+    parser.add_argument('--keep-going', action='store_true',
+                        help='run every selected gate even after a failure and end with the failed gate names')
     args = parser.parse_args(argv)
     if args.list:
         list_gates()
         return 0
     changed = changed_paths(ROOT, args.changed) if args.changed else None
-    return run_gates(changed, args.where, rev=args.changed, dry_run=args.dry_run)
+    return run_gates(changed, args.where, rev=args.changed, dry_run=args.dry_run, keep_going=args.keep_going)
 
 
 if __name__ == '__main__':

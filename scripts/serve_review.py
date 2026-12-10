@@ -1,7 +1,7 @@
 """Serve review media, live poses and verdicts locally (or LAN/Tailscale via --host).
 
 Usage:
-    <py> scripts/serve_review.py [--port 8766] [--host 127.0.0.1]
+    <py> scripts/serve_review.py [--port 8767] [--host 127.0.0.1]
 
 Endpoints: `/review-health`, `/pose` (shared Java pose core via `pose_client`), `/verdicts` (read/write
 `.local/reports/verdicts.jsonl`, polled every 5s by inbox tabs), and `GET /playtest` (`playtest_list.menu_payload`,
@@ -33,6 +33,10 @@ CATALOG_MODULES=('museum_dsl', 'museum_fields', 'museum_scenarios')
 _CATALOG_STAMP=None
 
 ROOT=Path(__file__).resolve().parents[1]
+# The one base URL of the live review server: preview.py, demo_record.py and colab_capture.py print links to it and
+# start_review.ps1 starts it on the same port.
+REVIEW_PORT=8767
+REVIEW_BASE=f'http://127.0.0.1:{REVIEW_PORT}'
 
 
 def catalog_sources(scripts_dir=None):
@@ -258,7 +262,7 @@ def warm_playtest():
         pass
 
 def main():
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--port',type=int,default=8766)
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--port',type=int,default=REVIEW_PORT)
     parser.add_argument('--host',default='127.0.0.1',help='bind address; 0.0.0.0 lets phones on LAN/Tailscale connect')
     args=parser.parse_args()
     server=ThreadingHTTPServer((args.host,args.port),partial(Handler,directory=str(ROOT)))

@@ -106,6 +106,17 @@ class LandRowTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn('git sparse-checkout disable', out.getvalue())
 
+    def test_doc_refs_checks_the_whole_tree_on_every_land(self):
+        # A Java rename must re-check the documents that name it, so no changed path is outside the gate's triggers.
+        self.assertIn('doc-refs', self.names(['src/main/java/io/github/longshou/mcyukkuri/entity/Encounter.java']))
+        self.assertIn('doc-refs', self.names(['scripts/playtest_watch.json'], 'land'))
+        self.assertNotIn('doc-refs', self.names(['scripts/playtest_watch.json'], 'ci'))
+
+    def test_doc_refs_command_has_no_incremental_file_list(self):
+        gate_row = next(g for g in gates.GATES if g.name == 'doc-refs')
+        argv, _ = gates.command_for(gate_row, ['docs/TODO.md'], TREE, 'origin/main', 'land')
+        self.assertEqual(argv, [sys.executable, 'scripts/check_doc_refs.py', '--check'])
+
     def test_face_part_sources_include_the_emotion_vocabulary(self):
         self.assertIn('face-parts', self.names(['standards/yukkuri-library/presentation/emotions.json']))
         self.assertNotIn('face-parts', self.names(['src/main/java/io/github/longshou/mcyukkuri/entity/Encounter.java']))
@@ -218,6 +229,24 @@ class RunTests(unittest.TestCase):
         self.assertIn('FAIL one', out.getvalue())
         self.assertNotIn('FAIL two', out.getvalue())
         self.assertNotIn('PASS two', out.getvalue())
+
+    def test_keep_going_runs_past_a_failure_and_still_exits_nonzero(self):
+        calls = []
+
+        def runner(argv, cwd):
+            calls.append(argv[-1])
+            return (1, 'boom\n') if len(calls) == 1 else (0, '')
+
+        table = (gate('one', ['a.py']), gate('two', ['b.py']))
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = gates.run_gates(['a.py', 'b.py'], 'land', tree=TREE, gates=table, runner=runner, keep_going=True)
+        self.assertEqual(code, 1)
+        self.assertEqual(calls, ['scripts/one.py', 'scripts/two.py'])
+        text = out.getvalue()
+        self.assertIn('FAIL one', text)
+        self.assertIn('PASS two', text)
+        self.assertIn('1 of 2 failed: one', text)
 
     def test_a_clean_run_prints_one_pass_line_per_gate(self):
         table = (gate('one', ['a.py']), gate('two', ['b.py']))

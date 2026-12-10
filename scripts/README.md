@@ -7,7 +7,7 @@
 | 命令 | 用途 |
 | --- | --- |
 | `<py> scripts/pkg.py start\|land\|runtime\|status` | 包生命周期：建树、合入、等运行包 |
-| `<py> scripts/gates.py --changed origin/main` | 跑统一门禁（`--list`／`--dry-run`） |
+| `<py> scripts/gates.py --changed origin/main` | 跑统一门禁（`--list`／`--dry-run`／`--keep-going`） |
 | `bash scripts/javac_check.sh [树] [--full]` | 纯 javac 编译与单测（经 `javac_serial.py`） |
 | `<py> scripts/export.py --check` / `--verify --jobs 3` | 全量导出印记秒检 / 重渲刷新 |
 | `<py> scripts/export.py --changed [REV] --write` | 按依赖序导出受影响家族并刷印记 |
@@ -32,7 +32,7 @@
 ## 包生命周期与门禁
 
 - `pkg.py` 维护本机 `.local/pkg/active.json` 防止并行包文件重叠；`land` 须在主检出执行，合入 `origin/main` 时仅对 `export.OUTPUTS` 冲突自动重导解冲突，其余冲突中止交人处理；印记（`art/registry/stamps/`）冲突取 `origin/main` 一侧，不手合；跑闸门前 `land` 自己运行一次 `export.py --check`（选中 `export-check` 时，稀疏工作树先 `git sparse-checkout disable`），`STALE` 家族 `--verify --family … --jobs 3` 全量重渲，全通过就提交刷新后的印记（`Exports: refresh stamps after rebase (verify PASS)`）并再 `--check` 一次确认全清，重渲失败（真实漂移，该包须 `export.py --changed origin/main --write`）或 `MODIFIED` 则停下并点名家族。
-- `gates.py` 统一管理 `land`、`ci` 与 `both` 门禁；`export-check` 的触发除手列路径外还取各印记记录的输入文件（导出器代码闭包、打包的文件输入与读取、非目录读取模式），每树每次运行读一次；`test_*.py` 按主体触发，仅在 CI 稀疏检出验证过的测试入 `PY_TEST_CI`。
+- `gates.py` 统一管理 `land`、`ci` 与 `both` 门禁；`export-check` 的触发除手列路径外还取各印记记录的输入文件（导出器代码闭包、打包的文件输入与读取、非目录读取模式），每树每次运行读一次；`doc-refs` 每次 land 都按整棵树跑（约 1.5 秒），改名或目标转为生成物由造成它的包当场发现；`test_*.py` 按主体触发，仅在 CI 稀疏检出验证过的测试入 `PY_TEST_CI`。默认第一个失败即停，`--keep-going` 跑完所有选中门禁并在末行汇总失败的门名。
 - `javac_check.sh` 经 `javac_serial.py` 全机排队（最多 2 并发、同树串行）；`agent_guard.py` 拦违规工具调用；`safe_edit.py` 替 `sed` 避免坏换行/编码；运行包经 `pkg.py runtime`／`update_museum_runtime.py` 安装；卡顿录 `启动动作博物馆-录制卡顿.cmd` 后用 `jfr_summary.py` 汇总。
 
 ## 导出与指纹
@@ -57,7 +57,7 @@
 
 ## 预览与待你查看
 
-- `preview.py` 生成专项页到主检出 `.local/previews/<主题>/`，`build_preview_hub.py` 与 `asset_index.py` 生成百科工作台，`serve_review.py --port 8766`（或 `打开待你查看.cmd` -> `start_review.ps1`／`stop_review.ps1`）提供本机服务（见[预览说明](../preview/README.md)）。
+- `preview.py` 生成专项页到主检出 `.local/previews/<主题>/`，`build_preview_hub.py` 与 `asset_index.py` 生成百科工作台，`serve_review.py --port 8767`（或 `打开待你查看.cmd` -> `start_review.ps1`／`stop_review.ps1`）提供本机服务（见[预览说明](../preview/README.md)）。
 - 表情/动作对比页须由 `preview.py faces|video` 生成，`inbox add` 拒收缺生成器 `<meta>` 的手写页；`demo-*` 录像折叠为「动作待审合集」卡，纯观看场景通过即按试玩通过处置。
 - 实时 3D 与几何检查经 `pose_check.py`／`pose_client.*`／`pose_worker.cjs` 调共享 Java 核心（[姿态检查接口](../src/main/java/io/github/longshou/mcyukkuri/pose/check/README.md)）；`capture_museum.py` 与 `capture_review.py` 仅作自查不进收件箱。
 
