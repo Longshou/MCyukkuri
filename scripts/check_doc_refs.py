@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Read-only dead-reference checks for the docs. Python 3.10+, standard library only.
 
-Scans the markdown files listed below (all tracked by Git, never `.local/`): relative
-links and their heading anchors, backticked Java identifiers, repo paths, scene numbers
-and the playtest watch list. Findings print as `path:line: reason`; `--check` exits 1.
+Usage: `<py> scripts/check_doc_refs.py --check [FILE ...]` (`--all` checks the whole set even when files are given).
+Scans the tracked markdown of `docs/`, `AGENTS.md`, `scripts/README.md`, `art/CATALOG.md` and `wiki/` (never `.local/`
+or generated reference pages): relative links and their heading anchors, backticked Java identifiers, repo paths,
+scene numbers and the keys of `playtest_watch.json`. Findings print as `path:line: reason`; `--check` exits 1.
+Not checked: external links and HTML links.
 
 Java identifiers resolve by file name or occurrence under `src/main/java` or
 `src/test/java` (nested types and fields). Only the shapes `Class`, `Class.member` and

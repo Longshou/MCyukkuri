@@ -6,7 +6,9 @@
 
 The old text must match exactly once (else nothing is written), so a stale or ambiguous pattern fails loudly instead of
 rewriting the wrong place. Windows ``sed`` and ad-hoc scripts drop carriage returns, rewrite UTF-8 as the ANSI code page
-and strip the final newline; this does none of that. The Edit tool is the other safe way to change a file by hand."""
+and strip the final newline; this does none of that.
+Mixed line endings and a lone CR are refused; a BOM is written only if the file had one. The Edit tool is the other
+safe way to change a file by hand."""
 import argparse
 import codecs
 import sys

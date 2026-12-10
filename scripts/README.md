@@ -40,6 +40,7 @@
 - `export.py` 按依赖序导出；独立包只改 `art/registry/{runtime,catalog}/` 分片，`--registries` 重建总表，`--register` 原子写认可指纹到 `standards/yukkuri-library/provenance/selections/`。
 - `export.py --check` 按 `art/registry/stamps/` 比对代码、输入、运行时追踪读取集（`scripts/export_trace/`）、上游输出与产物哈希；落地须跑全量 `--check`（`--changed` 漏纯改代码提交），漂移用 `--verify` 刷新。
 - `runtime_model_fingerprint.py` 与 `asset_export_checks.py` 容忍 LF/CRLF 而不忽略内容变化；受跟踪文本均写 UTF-8 + LF。标准库制作脚本留 `standards/yukkuri-library/`（[制作约定](../standards/yukkuri-library/AGENTS.md)）。
+- 动作编译缓存在工作树 `.local/cache/motion-compile/`，可随时删除；键含配方及依赖、共享参数、模型与位置适配、表情文件名和编译代码指纹，不符即重编，`--check` 仍核对完整输出哈希。
 
 ## 冒烟与已知问题台账
 
@@ -51,7 +52,8 @@
 
 - `colab_smoke.py` 与 `colab_capture.py` 共用 `colab_pool.py` 热池（主检出 `.local/colab-pool/`），仅传已提交 `git bundle`、不传凭据。
 - 纯冒烟用 `auto`（复用空槽热 L4 或 `highmem` 约 0.26 CU/hr，不为冒烟开 L4）；截图/录像用 `l4`（约 2.73 CU/hr，每机限 1 路并探远端 `capture.lock`，拒退回 `llvmpipe`）。
-- 独立看门狗在空闲超时后自动停机；录像每完一场即回传并在本机刷新 `digest`，异常前先取走已完成场。
+- 独立看门狗在空闲超时后自动停机（highmem 15 分钟、L4 12 分钟）；录像每完一场即回传并在本机刷新 `digest`，异常前先取走已完成场。
+- 账号同时最多 5 个 Colab 会话（每机型上限 highmem 2、L4 3）；实测冷启 highmem 约 8–9 分钟，热复用单次冒烟约 3–4 分钟（约 0.02 CU），L4 初始化约 10–16 分钟。
 
 ## 预览与待你查看
 
