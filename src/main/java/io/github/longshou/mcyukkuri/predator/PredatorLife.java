@@ -129,6 +129,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
      *  after a bite plus a wounded young's flight meanwhile (project design). Beyond it the exhaustion end applies. */
     private static final double FINISH_REACH = 12;
     private static final double SWOOP_HEIGHT = 4.5;
+    /** A first-flight ring point is flown once the body comes within this distance (1.2 blocks). */
+    private static final double FIRST_FLIGHT_REACH_SQR = 1.44;
 
     private final YukkuriEntity animal;
     private final NestBuild nestBuild;
@@ -179,6 +181,10 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     /** The current direct flight command, consumed by travel after the engine has updated its controls. */
     private Vec3 flightGoal;
     private Vec3 takeoffExit;
+    /** The first flight's circuit of the aerie and the leg it is on; empty outside {@code FIRST_FLIGHT}. */
+    private List<Vec3> firstFlightCircuit;
+    private int firstFlightLeg;
+    private int firstFlightLegTicks;
     private double flightSpeed;
     private int flightGoalTick = -1;
     private RemainsEntity eatRemains;
@@ -1591,6 +1597,44 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if (task != Task.FOUND && task != Task.EAT && task != Task.PROWL && (task != Task.SCAVENGE || CanopySite.tree(level().getBlockState(animal.blockPosition().below()))
                 || (corpse != null ? corpse.getY() : food.getY()) > animal.getY() + 1))
             beginFlight();
+        if (task == Task.FIRST_FLIGHT) planFirstFlightCircuit();
+    }
+
+    /** A first flight is one circuit of the aerie: its ring grows with the fledgling's flight capability, and every leg is
+     *  checked against the real air before it is flown, so a branch or crown of leaves simply drops that ring point. */
+    private void planFirstFlightCircuit() {
+        var pad = familyPad();
+        Vec3 centre = pad == null ? animal.position() : padFeet(pad);
+        Vec3 heading = takeoffExit != null ? takeoffExit : destination != null ? destination : centre.add(0, 0, 1);
+        double capability = BodyAbility.flightCapability(animal);
+        firstFlightCircuit = PredatorFlight.firstFlightCircuit(Floor.vec(centre), Floor.vec(heading), capability)
+                .stream().map(Floor::point).toList();
+        firstFlightLeg = 0;
+        firstFlightLegTicks = 0;
+        GameplayLog.event(animal, "childhood", "first flight circuit waypoints={} radius={} capability={}",
+                firstFlightCircuit.size(), PredatorFlight.firstFlightRadius(capability), capability);
+    }
+
+    /** The next ring point this wing can actually fly to; null once the circuit is done and only the landing call remains. */
+    private Vec3 nextFirstFlightWaypoint() {
+        while (firstFlightCircuit != null && firstFlightLeg < firstFlightCircuit.size()) {
+            Vec3 waypoint = firstFlightCircuit.get(firstFlightLeg);
+            if (animal.position().distanceToSqr(waypoint) <= FIRST_FLIGHT_REACH_SQR) {
+                GameplayLog.event(animal, "childhood", "first flight leg={}/{} feet={}",
+                        firstFlightLeg + 1, firstFlightCircuit.size(), animal.position());
+                firstFlightLeg++;
+                firstFlightLegTicks = 0;
+                continue;
+            }
+            if (!blockSweepClear(waypoint, waypoint) || firstFlightLegTicks > 140) {
+                firstFlightLeg++;
+                firstFlightLegTicks = 0;
+                continue;
+            }
+            firstFlightLegTicks++;
+            return waypoint;
+        }
+        return null;
     }
 
     private void beginFlight() {
@@ -1721,7 +1765,12 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     }
     private void flightBlocked() {
         if (task == Task.FOUND) nestBuild.failed("no_flight_route", Reason.NO_PATH);
-        else if (task == Task.FIRST_FLIGHT) stop();
+        else if (task == Task.FIRST_FLIGHT) {
+            if (firstFlightCircuit != null && firstFlightLeg < firstFlightCircuit.size()) {
+                firstFlightLeg++;
+                firstFlightLegTicks = 0;
+            } else stop();
+        }
         // A pursuit keeps its pass: a leg the flight cannot route (a climb point inside the canopy, a pull-away behind
         // leaves) changes the stoop, and only the pass limits, the lost-prey clock or its rest line end the hunt.
         else if (!task.pursuit()) {
@@ -2148,13 +2197,20 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             if (!canSustainFlight() || !freeStand(destination) || !animal.onGround() && firstFlightLift() <= Ballistic.GRAVITY) {
                 stop(); return;
             }
+            Vec3 waypoint = nextFirstFlightWaypoint();
+            if (waypoint != null) {
+                fly(waypoint, .9);
+                return;
+            }
             var admission = landingState(true, SurfaceApproach.at(animal, destination));
             if (admission == ShelfApproach.Landing.TOUCHDOWN) {
                 animal.childhood().fledged();
                 GameplayLog.event(animal, "childhood", "first flight outcome=landed feet={}", animal.position());
                 animal.setPredatorFlying(false);
                 stop();
-            } else flyToFeet(destination, true);
+                return;
+            }
+            flyToFeet(destination, true);
             return;
         }
         if (task == Task.NONE) return;
@@ -2594,6 +2650,9 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         }
         watchTicks = 0;
         takeoffExit = null;
+        firstFlightCircuit = null;
+        firstFlightLeg = 0;
+        firstFlightLegTicks = 0;
         if (task == Task.FOUND) nestBuild.stop();
         if (animal.predatorFlying() && !dryLanded() && canSustainFlight()) {
             cancelNestSearch();

@@ -22,6 +22,12 @@
     "aquatic_marisa": {
       "swim_speed": 1.5,
       "hat_boat": 1
+    },
+    "remilia": {
+      "flight": 1
+    },
+    "flandre": {
+      "flight": 1
     }
   }
 }

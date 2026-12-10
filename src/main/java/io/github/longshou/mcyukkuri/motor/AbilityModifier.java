@@ -11,8 +11,10 @@ import java.util.Set;
 public final class AbilityModifier {
     /** It can set its own worn hat down on the water and use it as a boat. */
     public static final String HAT_BOAT = "hat_boat";
+    /** It has wings that can carry it: only these species learn to fly (predator fledging, first flight). */
+    public static final String FLIGHT = "flight";
     /** The capability keys a species modifier may carry next to the coefficient factors. */
-    public static final Set<String> FLAGS = Set.of(HAT_BOAT);
+    public static final Set<String> FLAGS = Set.of(HAT_BOAT, FLIGHT);
     private static final String[] KIND_KEYS = Arrays.stream(Kind.values())
             .map(kind -> kind.name().toLowerCase(Locale.ROOT)).toArray(String[]::new);
 

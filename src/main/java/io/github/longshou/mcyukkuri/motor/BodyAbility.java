@@ -94,6 +94,13 @@ public record BodyAbility(boolean canJump, double hopHeight, double hopReach, do
     /** The highest flight displacement per tick the body can reach: the common flier's ceiling, lifted for a predator. */
     public static double flightCeiling(YukkuriEntity body) { return Gait.HUMAN_WALK * wingLift(body); }
 
+    /** The share of a full flier this body has (0..1): only a species the data gives the {@code flight} capability flies,
+     *  an adult at full fitness is 1, and a fledgling earns its wings with wing practice and fitness. */
+    public static double flightCapability(YukkuriEntity body) {
+        return AbilityMath.flightCapability(AbilityModifier.flag(body, AbilityModifier.FLIGHT),
+                body.family().adult(), body.childhood().wingPractice(), fitness(body));
+    }
+
     /** The pace it presses or swims with (blocks a tick): its swim speed in water, its walk speed out of it. */
     public double pace(boolean inWater) { return inWater ? swimSpeed : walkSpeed; }
 

@@ -990,7 +990,7 @@ def _tree_family(sid, height, feeding):
               box(-1, height - 1, -1, 2, height - 1, 2, 'minecraft:oak_log[axis=x]')])
     actors = [*shelf, *large_nest(0, 0, 'mcyukkuri:predator_nest', dy=height),
               yk('remilia', 4 if feeding else -1, 4 if feeding else 0, 'mother', dy=0 if feeding else height,
-                 nutrition=98, energy=98, yaw=-90, uuid=mother, lead=True,
+                 nutrition=98, energy=98, yaw=-90, uuid=mother, lead=feeding,
                  friendliness=90, attachment=90, kin=kin_of(Partner=father), also=('canopy_parent',))]
     if feeding:
         actors.append(yk('flandre', -2, 0, 'father', dy=height, uuid=father, kin=kin_of(Partner=mother), also=('canopy_parent',)))
@@ -1006,7 +1006,9 @@ def _tree_family(sid, height, feeding):
         child = yk('remilia', .5 + offset, .5 + (-.22 if feeding else .12), name, dy=height + 3.0 / 16,
                    stage='baby' if feeding else 'child', share=0 if feeding else .44,
                    uuid=uid(sid, name), kin=young_kin, boldness=boldness, nutrition=24 if feeding else 92,
-                   childhood=None if feeding else 'WingPractice:0.45d')
+                   childhood=None if feeding else 'WingPractice:0.45d',
+                   # The fledging scene is about the children taking off: the bold one leads, never the mother.
+                   lead=not feeding and name == 'bold')
         young.append(Retry(child, resident, first=5, tries=16 if feeding else 1))
     return actors, young
 
@@ -1038,10 +1040,12 @@ add('pred_nest_feeding', 'grove', '育雏：叼小猎物回巢', '亲油叼小�
 
 add('pred_fledging', 'grove', '雏鸟学飞：扑翅、跳枝、首飞', '枝巢里的两只子油试着起飞',
     '七格高的巢垫上，两只子油已有同样的练习进度。看大胆的一只何时离枝、胆小的一只还练多久；失足后观察亲油是否落到树下守护',
-    '约一至两分钟', _fledge_parent, late=_fledge_young,
+    '约一至两分钟', _fledge_parent, late=_fledge_young, protagonists=['bold', 'timid'],
     spot='spawn', vantage=(7, 8, 145, 2), env={'time': 'dawn'},
     reads=[('读大胆子油', f'yukkuri status {sel("bold")} raw'), ('读胆小子油', f'yukkuri status {sel("timid")} raw')],
     smoke=dict(ticks=2000, forbid=[], expect=[r'fledge flap progress=', r'fledge hop progress=',
+               r'first flight circuit waypoints=', r'first flight leg=',
+               r'first flight outcome=landed',
                rf'uuid={_uuid_text("pred_fledging","bold")} [^\n]*first flight outcome=(?:landed|falling)',
                rf'uuid={_uuid_text("pred_fledging","timid")} [^\n]*first flight outcome=(?:landed|falling)'],
                allow_fate=[dict(kind='death', who=f'uuid={_uuid_text("pred_fledging", slot)} ', match=r'cause=fall\b',

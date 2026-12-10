@@ -13,6 +13,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.intent.AskLedger;
 import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.subspecies.SubspeciesLife;
+import io.github.longshou.mcyukkuri.motor.AbilityModifier;
 import io.github.longshou.mcyukkuri.motor.Action;
 import io.github.longshou.mcyukkuri.motor.MotorOwner;
 import io.github.longshou.mcyukkuri.motor.MouthGates;
@@ -79,7 +80,7 @@ public final class ChildhoodLife {
     };
 
     public boolean nestling() {
-        return entity.getVariant().isPredator()
+        return AbilityModifier.flag(entity, AbilityModifier.FLIGHT)
                 && FledgeMath.learning(!entity.family().adult() && !entity.family().subadult(),wingPractice,fledged);
     }
     public boolean readyToFly() {

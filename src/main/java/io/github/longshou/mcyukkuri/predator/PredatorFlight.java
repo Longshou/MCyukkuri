@@ -1,11 +1,16 @@
 package io.github.longshou.mcyukkuri.predator;
 
 import io.github.longshou.mcyukkuri.motor.geom.Vec;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
 
 final class PredatorFlight {
     static final int OTHER_TASK_LIMIT = 800;
+    /** A first flight flies the whole ring and then the landing approach: the widest ring is under 50 blocks, a fledgling
+     *  covers about a tenth of a block a tick, so the ordinary limit would cut the circle short. */
+    static final int FIRST_FLIGHT_LIMIT = 1200;
     /** Share of the withdraw's distance spent continuing the body's own heading, and banking to one side, so a
      *  pull-out reads as one wide loop rather than a reversal (user 12-07: "立马一百八十度回头转身...不像生物"). */
     private static final double WITHDRAW_FORWARD_SHARE = .7, WITHDRAW_SIDE_SHARE = .55;
@@ -27,7 +32,8 @@ final class PredatorFlight {
         }
         boolean pursuit() { return this==TAKEOFF || this==CHASE || this==DIVE; }
         boolean timedOut(int ticks) {
-            return this!=NONE && this!=LAND && this!=FOUND && this!=PERCH && this!=PROWL && ticks>(pursuit()?1200:OTHER_TASK_LIMIT);
+            if (this==NONE || this==LAND || this==FOUND || this==PERCH || this==PROWL) return false;
+            return ticks>(this==FIRST_FLIGHT?FIRST_FLIGHT_LIMIT:pursuit()?1200:OTHER_TASK_LIMIT);
         }
     }
     enum NestSurvey {
@@ -92,6 +98,27 @@ final class PredatorFlight {
         Vec lateral = new Vec(-unit.z() * side, 0, unit.x() * side);
         return unit.scale(distance * WITHDRAW_FORWARD_SHARE).add(lateral.scale(distance * WITHDRAW_SIDE_SHARE));
     }
+
+    /** A first flight is a real circuit of the aerie, not a hop to the next branch: a barely ready fledgling rings the
+     *  nest 3 blocks out and 1 block up, a practised one 7 blocks out and 2.2 up, so a stronger flier visibly flies
+     *  farther. Ring points run from the takeoff heading all the way round; the caller checks the real air and lands the
+     *  bird after the last one. */
+    static List<Vec> firstFlightCircuit(Vec centre, Vec heading, double capability) {
+        double cap = Math.clamp(capability, 0, 1);
+        double radius = firstFlightRadius(cap), lift = firstFlightLift(cap);
+        int legs = 4 + (int) Math.round(2 * cap);
+        double start = Math.atan2(heading.z() - centre.z(), heading.x() - centre.x());
+        var circuit = new ArrayList<Vec>(legs);
+        for (int leg = 1; leg <= legs; leg++) {
+            double angle = start + 2 * Math.PI * leg / legs;
+            circuit.add(new Vec(centre.x() + Math.cos(angle) * radius, centre.y() + lift,
+                    centre.z() + Math.sin(angle) * radius));
+        }
+        return circuit;
+    }
+
+    static double firstFlightRadius(double capability) { return 3 + 4 * Math.clamp(capability, 0, 1); }
+    static double firstFlightLift(double capability) { return 1 + 1.2 * Math.clamp(capability, 0, 1); }
 
     private PredatorFlight() {}
 }

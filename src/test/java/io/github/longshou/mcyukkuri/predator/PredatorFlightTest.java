@@ -4,6 +4,7 @@ import io.github.longshou.mcyukkuri.coordination.DeadlineMap;
 import io.github.longshou.mcyukkuri.motor.geom.Vec;
 import io.github.longshou.mcyukkuri.predator.PredatorFlight.NestSurvey;
 import io.github.longshou.mcyukkuri.predator.PredatorFlight.Task;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
@@ -111,6 +112,63 @@ class PredatorFlightTest {
         refused.put(secondStand, PredatorFlight.visitRetryAt(1122, 61));
         assertTrue(refused.active(firstStand, 1123));
         assertTrue(refused.active(secondStand, 1123));
+    }
+
+    /** A first flight must be a visible circuit, not a hop to the next branch (user 12-11: "这个试飞太短了，根据飞行能力绕一圈"). */
+    @Test void aStrongerFledglingFliesAWiderHigherLongerCircle() {
+        Vec centre = new Vec(0, 70, 0), heading = new Vec(3, 70, 0);
+        List<Vec> weak = PredatorFlight.firstFlightCircuit(centre, heading, .2);
+        List<Vec> strong = PredatorFlight.firstFlightCircuit(centre, heading, .9);
+        assertTrue(strong.size() >= 4 && strong.size() <= 6, "a circuit is 4-6 ring points");
+        assertTrue(weak.size() >= 4 && weak.size() <= 6);
+        assertTrue(strong.size() > weak.size(), "more practised wings take the ring in more legs");
+        double weakRadius = PredatorFlight.firstFlightRadius(.2), strongRadius = PredatorFlight.firstFlightRadius(.9);
+        assertTrue(strongRadius > weakRadius);
+        assertEquals(3, PredatorFlight.firstFlightRadius(0), 1e-9);
+        assertEquals(7, PredatorFlight.firstFlightRadius(1), 1e-9);
+        assertEquals(1, PredatorFlight.firstFlightLift(0), 1e-9);
+        assertEquals(2.2, PredatorFlight.firstFlightLift(1), 1e-9);
+        for (var point : strong) {
+            assertEquals(strongRadius, Math.hypot(point.x() - centre.x(), point.z() - centre.z()), 1e-9,
+                    "every ring point keeps the capability's radius");
+            assertEquals(centre.y() + PredatorFlight.firstFlightLift(.9), point.y(), 1e-9,
+                    "the whole circuit is flown at one clearance height");
+        }
+    }
+
+    /** The ring must be flyable by the engine's own sweep: its legs stay inside the eight-block direct-sweep limit. */
+    @Test void everyCircuitLegIsAShortFlyableSweep() {
+        Vec centre = new Vec(0, 70, 0), heading = new Vec(1, 70, 0);
+        for (double capability : new double[]{0, .35, .65, 1}) {
+            List<Vec> circuit = PredatorFlight.firstFlightCircuit(centre, heading, capability);
+            for (int i = 0; i < circuit.size(); i++) {
+                Vec from = circuit.get(i), to = circuit.get((i + 1) % circuit.size());
+                double leg = Math.hypot(from.x() - to.x(), from.z() - to.z());
+                assertTrue(leg <= 8, "leg " + i + " of a capability-" + capability + " circuit is " + leg + " blocks");
+            }
+        }
+    }
+
+    /** The ring starts one leg past the launch bearing and comes back round to that side, where the landing branch is. */
+    @Test void theCircuitStartsOnTheTakeoffSideAndReturnsToIt() {
+        Vec centre = new Vec(0, 70, 0);
+        double radius = PredatorFlight.firstFlightRadius(1);
+        List<Vec> east = PredatorFlight.firstFlightCircuit(centre, new Vec(5, 70, 0), 1);
+        List<Vec> north = PredatorFlight.firstFlightCircuit(centre, new Vec(0, 70, -5), 1);
+        assertEquals(Math.PI / 3, Math.atan2(east.getFirst().z(), east.getFirst().x()), 1e-9);
+        assertEquals(-Math.PI / 2 + Math.PI / 3, Math.atan2(north.getFirst().z(), north.getFirst().x()), 1e-9);
+        assertEquals(radius, east.getLast().x(), 1e-9);
+        assertEquals(0, east.getLast().z(), 1e-9);
+        assertEquals(0, north.getLast().x(), 1e-9);
+        assertEquals(-radius, north.getLast().z(), 1e-9);
+    }
+
+    @Test void aFirstFlightCircuitKeepsItsOwnTimeBudgetForTheWholeRing() {
+        assertFalse(PredatorFlight.Task.FIRST_FLIGHT.timedOut(PredatorFlight.FIRST_FLIGHT_LIMIT));
+        assertTrue(PredatorFlight.Task.FIRST_FLIGHT.timedOut(PredatorFlight.FIRST_FLIGHT_LIMIT + 1));
+        assertTrue(PredatorFlight.FIRST_FLIGHT_LIMIT > PredatorFlight.OTHER_TASK_LIMIT);
+        // Low energy never forces a first flight down mid-circle: only the rest line lands a flying task.
+        assertFalse(PredatorFlight.Task.FIRST_FLIGHT.needsLanding(0));
     }
 
     @Test void aTimedOutGroundVisitPausesOnlyItsOwnCondition() {

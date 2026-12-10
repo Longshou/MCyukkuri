@@ -121,6 +121,18 @@ public final class AbilityMath {
         return plainWay ? climbRise : scrambleRise(hopHeight, climbRise);
     }
 
+    /** A fledgling's wings before any practice: just over a third of an adult's. */
+    public static final double FLEDGLING_WINGS = .35;
+
+    /** Share of a full flier a body has (0..1). A species without the flight capability never flies at all; a fledgling
+     *  earns the rest of its wings with practice, so a well-drilled bold child flies nearly as well as an adult; fitness
+     *  (energy, health, pain) scales whatever wings it has. */
+    public static double flightCapability(boolean canFly, boolean adult, double wingPractice, double fitness) {
+        if (!canFly) return 0;
+        double wings = adult ? 1 : FLEDGLING_WINGS + (1 - FLEDGLING_WINGS) * Math.clamp(wingPractice, 0, 1);
+        return wings * Math.clamp(fitness, 0, 1);
+    }
+
     public static double fitness(double energy, double health, double maxHealth, double pain, boolean burned,
                                  Coefficients c, Multipliers m) {
         double stamina = Math.clamp(energy / (c.energyRef() * m.factor("energy_ref")), 0, 1);
