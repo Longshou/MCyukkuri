@@ -11,11 +11,12 @@ Uses `scripts/colab_pool.py` (capture default `l4`, demo default `auto` which pr
 per VM; runs up to 2 concurrent demos per L4 VM on separate Xvfb displays `:99`/`:100` with isolated capture/preview
 dirs, and 1 capture per VM checking remote `capture.lock`). `capture` downloads contact sheets, `frames.json`,
 `selected-frames.json`, `geometry.json` and view PNGs into main `.local/captures/<run>/`; `demo` shards multi-scene
-runs automatically across pool workers, skips unused readout, stops scenes early on completion, burns subtitles and
-pipes directly to ffmpeg, publishes each completed scene incrementally into main `.local/previews/demo-<scene>/`
-with `colab_meta.json`, local `digest.json`/`digest.md` and inbox entry (unless `--no-inbox`), and retries any failed
-or crashed scene once before reporting remaining failures by name. Results are comparable in framing/visibility/no-black-frames,
-not frame-for-frame identical to local.
+runs automatically across pool workers, skips unused readout, stops early only on authored `demo_stop` or the existing
+predator kill/cap rule (every other scene records its full demo window), burns subtitles and pipes directly to ffmpeg,
+publishes each completed scene incrementally into main `.local/previews/demo-<scene>/` with `colab_meta.json`, local
+`digest.json`/`digest.md` and inbox entry (unless `--no-inbox`), and retries any failed or crashed scene once before
+reporting remaining failures by name. Results are comparable in framing/visibility/no-black-frames, not frame-for-frame
+identical to local.
 """
 import argparse
 import collections
@@ -48,19 +49,13 @@ CAPTURE_SCREENS = (
 )
 
 
-# Calibrated after eliminating unused capture_readout/contact_sheet, amortizing client+museum boot across short scenes,
-# replacing disk PNG round-trip with piped rawvideo ffmpeg (~6-8x faster encode), and enabling early stop. The job
-# clock starts at the first recording, so base is margin for first boot + encode drain; dual-camera scenes run at 2 tps.
+# Calibrated after eliminating unused capture_readout/contact_sheet, amortizing client+museum boot across batches,
+# and replacing disk PNG round-trip with piped rawvideo ffmpeg (~4-6x faster encode). The job clock starts at the
+# first recording, so base is margin for first boot + encode drain; dual-camera scenes run at 2 tps.
 DEMO_BASE_S = 600
 DEMO_SCENE_S = 240
 DEMO_TICK_S = 0.65
 DEMO_DUAL_TICK_S = 1.30
-MAX_CHUNK_TICKS = 2400
-MAX_CHUNK_SCENES = 4
-LONG_SCENE_TICKS = 1000
-LONG_SCENE_COST = 2200
-GIANT_SCENE_TICKS = 4000
-MAX_PREFIX_COST = 1200
 
 
 def demo_timeout(ticks, *, dual_flags=None, machine=None):
@@ -80,23 +75,16 @@ def demo_timeout(ticks, *, dual_flags=None, machine=None):
 
 def validate_scenes_locally(source, scene_ids, require_smoke_demo=False):
     """Validate scene IDs (and optionally demo smoke metadata) locally before touching any billable VM.
-    Returns {scene: {"has_smoke", "ticks", "dual"}} where ticks is the demo window length."""
+    Delegates window, dual-camera and demo_stop detection to `demo_record.scene_demo_metadata`."""
     if not scene_ids:
         return {}
     probe = (
         'import json, sys\n'
         'sys.dont_write_bytecode = True\n'
         'sys.path.insert(0, sys.argv[1])\n'
-        'import museum_scenarios\n'
-        'try:\n'
-        '    import demo_record as dr\n'
-        'except Exception:\n'
-        '    dr = None\n'
-        'w = lambda m, cap: min(m["ticks"], cap or m["ticks"]) if "ticks" in m else max(int(t) for t, _ in m["commands"]) + 120 if m.get("commands") else None\n'
-        'is_dual = lambda s: bool(dr and dr.demo_camera(s, 80)[1].get("extra"))\n'
-        'out = {s.id: {"has_smoke": bool(s.smoke and ("ticks" in s.smoke or s.smoke.get("commands"))), '
-        '"ticks": w(s.smoke or {}, s.demo_ticks), "dual": is_dual(s)} '
-        'for s in museum_scenarios.S}\n'
+        'import build_museum_full as bmf, demo_record as dr\n'
+        'hold = getattr(bmf, "HOLD_TICKS", 80)\n'
+        'out = {s.id: dr.scene_demo_metadata(s, hold) for s in bmf.museum_scenarios.S}\n'
         'print(json.dumps(out))\n'
     )
     out = subprocess.check_output([sys.executable, '-c', probe, str(source / 'scripts')],
@@ -113,66 +101,19 @@ def validate_scenes_locally(source, scene_ids, require_smoke_demo=False):
 
 
 def plan_demo_chunks(scene_ids, scenes_meta, *, window=None,
-                     max_chunk_ticks=MAX_CHUNK_TICKS, max_chunk_scenes=MAX_CHUNK_SCENES):
-    """Split scenes into balanced Colab demo jobs (LPT order).
-
-    Giant scenes (>=4000t) run solo so critical-path scenes start immediately. Medium/long scenes (>1000t or high
-    dual-cam cost) sit at the tail of their own client batch so early stop works cleanly; short scenes (<=1000t)
-    attach as prefixes to lighter tail chunks (sharing their client+museum boot) or pack together up to
-    ``max_chunk_scenes`` / ``max_chunk_ticks``.
-    """
+                     max_chunk_cost=demo_record.BATCH_MAX_COST, max_chunk_scenes=demo_record.BATCH_MAX_SCENES):
+    """Split scenes into balanced Colab demo jobs (LPT order) using `demo_record.pack_demo_batches`."""
     unique = list(dict.fromkeys(scene_ids))
-    if len(unique) <= 1:
-        return [unique] if unique else []
-    giant_chunks = []
-    tail_chunks = []  # [[prefix_cost, tail_cost, [prefix...], tail_sid], ...]
-    short_items = []
+    items = []
     for sid in unique:
         info = scenes_meta.get(sid) or {}
         ticks = (window[1] - window[0]) if window else int(info.get('ticks') or 1200)
         dual = bool(info.get('dual', False))
-        cost = ticks * (2.5 if dual else 1.0)
-        if ticks >= GIANT_SCENE_TICKS:
-            giant_chunks.append((cost, [sid]))
-        elif ticks > LONG_SCENE_TICKS or cost > LONG_SCENE_COST:
-            tail_chunks.append([0.0, cost, [], sid])
-        else:
-            short_items.append((cost, sid))
-
-    # Attach short scenes as prefixes to the lightest tail chunks first (keeping prefix <= MAX_PREFIX_COST).
-    short_items.sort(key=lambda item: (-item[0], item[1]))
-    tail_chunks.sort(key=lambda item: item[1])
-    leftover_short = []
-    for cost, sid in short_items:
-        placed = False
-        for tc in tail_chunks:
-            if len(tc[2]) + 1 < max_chunk_scenes and tc[0] + cost <= MAX_PREFIX_COST:
-                tc[0] += cost
-                tc[2].append(sid)
-                placed = True
-                break
-        if not placed:
-            leftover_short.append((cost, sid))
-
-    bins = []  # [[cost_sum, [sid, ...]], ...]
-    for cost, sid in leftover_short:
-        placed = False
-        for b in bins:
-            if len(b[1]) < max_chunk_scenes and b[0] + cost <= max_chunk_ticks:
-                b[0] += cost
-                b[1].append(sid)
-                placed = True
-                break
-        if not placed:
-            bins.append([cost, [sid]])
-
-    all_chunks = (
-        giant_chunks
-        + [(tc[0] + tc[1], [*tc[2], tc[3]]) for tc in tail_chunks]
-        + [(b[0], b[1]) for b in bins]
+        has_stop = bool(info.get('has_demo_stop', False)) and window is None
+        items.append((sid, ticks, dual, has_stop))
+    return demo_record.pack_demo_batches(
+        items, max_batch_cost=max_chunk_cost, max_batch_scenes=max_chunk_scenes, sort_lpt=True,
     )
-    all_chunks.sort(key=lambda item: -item[0])
-    return [chunk for _, chunk in all_chunks]
 
 
 def build_capture_args(args, parser):
@@ -290,6 +231,23 @@ def copy_tree_files(src, dst):
             os.replace(tmp, target_dir / name)
 
 
+_TOPIC_LOCAL_META_FILES = frozenset({'colab_meta.json', 'demo_stdout.txt', 'digest.json', 'digest.md'})
+
+
+def sync_topic_files(src, dst):
+    """Atomically copy every file from ``src`` into ``dst`` and remove stale artifacts from older recordings."""
+    src = Path(src)
+    dst = Path(dst)
+    copy_tree_files(src, dst)
+    keep = {p.relative_to(src).as_posix() for p in src.rglob('*') if p.is_file()}
+    for existing in list(dst.rglob('*')):
+        if not existing.is_file():
+            continue
+        rel = existing.relative_to(dst).as_posix()
+        if rel not in keep and rel not in _TOPIC_LOCAL_META_FILES:
+            existing.unlink(missing_ok=True)
+
+
 def _topic_display_meta(topic_dir, topic):
     topic_meta = json.loads((topic_dir / 'topic.json').read_text(encoding='utf-8')) if (topic_dir / 'topic.json').is_file() else {}
     sub_meta = json.loads((topic_dir / 'subtitles.json').read_text(encoding='utf-8')) if (topic_dir / 'subtitles.json').is_file() else {}
@@ -307,7 +265,7 @@ def publish_demo_topic(src_topic, topic, meta, *, no_inbox=False, decision=None,
         return None
     dst_topic = preview.OUT / topic
     with pool.file_lock(preview.OUT / '.publish.lock'):
-        copy_tree_files(src_topic, dst_topic)
+        sync_topic_files(src_topic, dst_topic)
         if stdout_file is not None and Path(stdout_file).is_file():
             shutil.copy2(stdout_file, dst_topic / 'demo_stdout.txt')
         (dst_topic / 'colab_meta.json').write_text(
@@ -353,7 +311,7 @@ def publish_finished_demos(extract_dir, source, error, *, commit=None, no_inbox=
             continue
         dst_topic = preview.OUT / src_topic.name
         with pool.file_lock(preview.OUT / '.publish.lock'):
-            copy_tree_files(src_topic, dst_topic)
+            sync_topic_files(src_topic, dst_topic)
             meta = {'mode': 'demo', 'partial': True, 'source': str(source), 'error': str(error)}
             if commit:
                 meta['commit'] = commit
@@ -415,7 +373,7 @@ def main():
     p_demo.add_argument('--workers', type=int, default=None,
                         help=f'Max parallel pool jobs for multi-scene demos (default: auto, up to {DEFAULT_DEMO_WORKERS})')
     p_demo.add_argument('--no-early-stop', action='store_true',
-                        help='Disable scene-completion early stop and record full smoke tick windows')
+                        help='Disable live early stop on authored demo_stop / predator rules and record full windows')
     p_demo.add_argument('--camera', choices=('auto', 'vantage'), default='auto')
     p_demo.add_argument('--follow-offset', type=float, nargs=3, default=None,
                         metavar=('LEFT', 'UP', 'FRONT'))
@@ -667,20 +625,24 @@ def run_demo_orchestrator(scene_ids, source, args, parser, scenes_meta, seed_pat
                     topic = demo['topic']
                     src_topic = extract_dir / 'previews' / topic
                     dst_topic = preview.OUT / topic
-                    if src_topic.is_dir():
-                        publish_demo_topic(
-                            src_topic, topic, meta,
-                            no_inbox=args.no_inbox, decision=args.decision,
-                            stdout_file=stdout_file if stdout_file.is_file() else None,
-                            published_topics=published_topics, pub_lock=pub_lock, announce_incremental=False,
-                        )
-                    else:
-                        with pool.file_lock(preview.OUT / '.publish.lock'):
-                            dst_topic.mkdir(parents=True, exist_ok=True)
-                            if stdout_file.is_file():
-                                shutil.copy2(stdout_file, dst_topic / 'demo_stdout.txt')
-                            (dst_topic / 'colab_meta.json').write_text(
-                                json.dumps(meta, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
+                    try:
+                        if src_topic.is_dir():
+                            publish_demo_topic(
+                                src_topic, topic, meta,
+                                no_inbox=args.no_inbox, decision=args.decision,
+                                stdout_file=stdout_file if stdout_file.is_file() else None,
+                                published_topics=published_topics, pub_lock=pub_lock, announce_incremental=False,
+                            )
+                        else:
+                            with pool.file_lock(preview.OUT / '.publish.lock'):
+                                dst_topic.mkdir(parents=True, exist_ok=True)
+                                if stdout_file.is_file():
+                                    shutil.copy2(stdout_file, dst_topic / 'demo_stdout.txt')
+                                (dst_topic / 'colab_meta.json').write_text(
+                                    json.dumps(meta, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
+                    except OSError as exc:
+                        print(f'Failed to finalize published demo {topic}: {exc}', file=sys.stderr, flush=True)
+                        continue
                     print(f'Demo output: {dst_topic} (url=http://127.0.0.1:8766/.local/previews/{topic}/index.html, '
                           f'videos={demo["videos"]}, inbox={"skipped" if args.no_inbox or not demo["videos"] else topic})', flush=True)
             else:

@@ -195,43 +195,20 @@ def main():
         return capture(parser, args)
 
 
-def capture(parser, args):
-    server.wait_closed(not args.no_wait)
-    runtime, java = server.installed_runtime()
-    source = server.ROOT if args.worktree is None else args.worktree.resolve(strict=True)
-    if args.worktree is None:
-        smoke.require_runtime_commit(runtime)
-    sys.path[0] = str(source / 'scripts')
-    builder = importlib.import_module('build_museum_full')
-    scenes = {scene.id: scene for scene in builder.museum_scenarios.S}
-    scene_ids = [scene for scene, _, _ in args.screen] if args.screen else args.scenes
-    unknown = set(scene_ids) - scenes.keys()
-    if unknown:
-        parser.error('Unknown scenes: ' + ', '.join(sorted(unknown)))
-    selected = [scenes[sid] for sid in dict.fromkeys(scene_ids)]
-    views = [(scene, f'{scene.id}_{name}' if name else scene.id, view)
-             for scene in selected
-             for name, view in ({'': {}} if args.vantage or (args.follow_schedule and not args.view)
-                                else scene.capture.get('views', {'': dict(follow=scene.capture.get('follow'))})).items()]
-    if args.screen:
-        screens = [(scene, kind, selector, distance)
-                   for scene, kind, selector in args.screen
-                   for distance in ((args.magnifier_distances or (None,)) if kind == 'magnifier' else (None,))]
-        views = [(scenes[scene], f'{scene}_{kind}_{i}', dict(screen=kind, target=selector, magnifier_distance=distance))
-                 for i, (scene, kind, selector, distance) in enumerate(screens)]
-    if args.view:
-        unknown_views=set(args.view)-{view_id for _,view_id,_ in views}
-        if unknown_views:
-            parser.error('Unknown views: '+', '.join(sorted(unknown_views)))
-        views=[entry for entry in views if entry[1] in args.view]
-    output = server.COMMON / '.local/captures' / (time.strftime('%Y%m%d-%H%M%S') + '-' + secrets.token_hex(3))
+def prepare_capture_run(builder, output, entries, *, lang='zh_cn', gui_scale=2,
+                        hide_names=False, smoke_commands=False, vantage=False, is_screen=False):
+    """Build the museum datapack, client options, per-view capture mcfunctions and plan.json under ``output``.
+
+    Each item in ``entries`` is ``(scene, view_id, settings, ticks)`` with camera/timing settings already resolved.
+    Returns ``(instance, plan)``.
+    """
     instance = output / 'instance'
     pack = smoke.build_pack(builder, instance)
     # Read only the saved metadata seed, never the user's live world or its options.
     seed = server.COMMON / '.local/experimental-map/museum-seed/level.dat'
     builder.level_metadata(seed).save(pack.parent.parent / 'level.dat')
     (instance / 'options.txt').write_text(
-        f'lang:{args.lang}\nguiScale:{args.gui_scale}\nrenderDistance:10\nsimulationDistance:8\nmaxFps:60\nenableVsync:false\n'
+        f'lang:{lang}\nguiScale:{gui_scale}\nrenderDistance:10\nsimulationDistance:8\nmaxFps:60\nenableVsync:false\n'
         'onboardAccessibility:false\nautoJump:false\npauseOnLostFocus:false\ntutorialStep:none\n'
         'narrator:0\nsoundCategory_master:0.0\nchatVisibility:2\n', encoding='utf-8')
     (instance / 'config').mkdir()
@@ -239,29 +216,15 @@ def capture(parser, args):
     plan = []
     functions = pack / 'data/mcylab/function'
     (functions / 'capture').mkdir()
-    for scene, view_id, settings in views:
-        settings = {key: value for key, value in settings.items() if value is not None}
-        if args.follow_schedule:
-            settings.pop('look_at', None)
-            settings.pop('position', None)
-            settings['follow'] = args.follow_schedule[0][1]
-            settings['follow_schedule'] = [[tick, selector] for tick, selector in args.follow_schedule]
-            if args.follow_extra:
-                settings['follow_extra'] = args.follow_extra
-        if args.follow_offset is not None:
-            if not settings.get('follow'):
-                parser.error(f'--follow-offset requires a follow camera on view {view_id}')
-            settings['offset'] = list(args.follow_offset)
-        settings['tick_rate'] = args.tick_rate
-        if args.sample_window is not None:
-            settings['sample_window'] = True
+    for scene, view_id, raw_settings, ticks in entries:
+        settings = {key: value for key, value in raw_settings.items() if value is not None}
         for point in ('look_at', 'position'):
             if point in settings:
                 x, y, z = settings[point]
-                settings = dict(settings, **{point:(scene.anchor[0]+x, builder.FEET+y, scene.anchor[1]+z)})
+                settings = dict(settings, **{point: (scene.anchor[0] + x, builder.FEET + y, scene.anchor[1] + z)})
         view = f'function mcylab:view/{scene.id}'
         names = ''
-        if args.hide_names:
+        if hide_names:
             (functions / f'capture/{view_id}_names.mcfunction').write_text(
                 'execute as @e[type=!minecraft:player,nbt={CustomNameVisible:1b}] run data modify entity @s CustomNameVisible set value 0b\n'
                 f'schedule function mcylab:capture/{view_id}_names 10t replace\n', encoding='utf-8')
@@ -269,7 +232,7 @@ def capture(parser, args):
                 output_file.write(f'\nschedule clear mcylab:capture/{view_id}_names\n')
             names = f'function mcylab:capture/{view_id}_names\n'
         interactions = (f'function mcylab:smoke/{scene.id}/start\n'
-                        if args.smoke_commands and scene.smoke and scene.smoke.get('commands') else '')
+                        if smoke_commands and scene.smoke and scene.smoke.get('commands') else '')
         if 'prepare' in settings:
             tick, commands = settings.pop('prepare')
             x, z = scene.anchor
@@ -279,7 +242,7 @@ def capture(parser, args):
             interactions += f'schedule function mcylab:capture/{view_id}_prepare {tick}t\n'
         camera = ''
         geometry = ''
-        if args.vantage:
+        if vantage:
             geometry = f'tag @a add mcyv\nfunction mcylab:capture/{view_id}_geometry\n'
             (functions / f'capture/{view_id}_geometry.mcfunction').write_text(
                 f'yukkuri scenario geometry record\nschedule function mcylab:capture/{view_id}_geometry 20t replace\n', encoding='utf-8')
@@ -323,8 +286,64 @@ def capture(parser, args):
                     output_file.write(f'\nschedule clear mcylab:capture/{view_id}_camera\n')
         (functions / f'capture/{view_id}.mcfunction').write_text(
             f'yukkuri status trace dense\nexecute as @a at @s run function mcylab:start/{scene.id}\n{camera}' + names + interactions
-            + ('execute as @a run yukkuri observe off\n' if args.screen or args.vantage or scene.capture.get('observe') is False else '')
+            + ('execute as @a run yukkuri observe off\n' if is_screen or vantage or scene.capture.get('observe') is False else '')
             + geometry, encoding='utf-8')
+        plan.append(dict(id=view_id, field=scene.field, ticks=ticks, settings=settings,
+                         milestones=scene.smoke.get('milestones', []) if scene.smoke else [],
+                         chunks=sorted(builder.BY_ID[scene.field].chunks()), view=view,
+                         reads=[f'execute positioned {scene.anchor[0]}.0 {builder.FEET} {scene.anchor[1]}.0 run {command}'
+                                for _, command in scene.reads]))
+    (output / 'plan.json').write_text(json.dumps(plan), encoding='utf-8')
+    return instance, plan
+
+
+def capture(parser, args):
+    server.wait_closed(not args.no_wait)
+    runtime, java = server.installed_runtime()
+    source = server.ROOT if args.worktree is None else args.worktree.resolve(strict=True)
+    if args.worktree is None:
+        smoke.require_runtime_commit(runtime)
+    sys.path[0] = str(source / 'scripts')
+    builder = importlib.import_module('build_museum_full')
+    scenes = {scene.id: scene for scene in builder.museum_scenarios.S}
+    scene_ids = [scene for scene, _, _ in args.screen] if args.screen else args.scenes
+    unknown = set(scene_ids) - scenes.keys()
+    if unknown:
+        parser.error('Unknown scenes: ' + ', '.join(sorted(unknown)))
+    selected = [scenes[sid] for sid in dict.fromkeys(scene_ids)]
+    views = [(scene, f'{scene.id}_{name}' if name else scene.id, view)
+             for scene in selected
+             for name, view in ({'': {}} if args.vantage or (args.follow_schedule and not args.view)
+                                else scene.capture.get('views', {'': dict(follow=scene.capture.get('follow'))})).items()]
+    if args.screen:
+        screens = [(scene, kind, selector, distance)
+                   for scene, kind, selector in args.screen
+                   for distance in ((args.magnifier_distances or (None,)) if kind == 'magnifier' else (None,))]
+        views = [(scenes[scene], f'{scene}_{kind}_{i}', dict(screen=kind, target=selector, magnifier_distance=distance))
+                 for i, (scene, kind, selector, distance) in enumerate(screens)]
+    if args.view:
+        unknown_views=set(args.view)-{view_id for _,view_id,_ in views}
+        if unknown_views:
+            parser.error('Unknown views: '+', '.join(sorted(unknown_views)))
+        views=[entry for entry in views if entry[1] in args.view]
+    output = server.COMMON / '.local/captures' / (time.strftime('%Y%m%d-%H%M%S') + '-' + secrets.token_hex(3))
+    entries = []
+    for scene, view_id, raw_settings in views:
+        settings = {key: value for key, value in raw_settings.items() if value is not None}
+        if args.follow_schedule:
+            settings.pop('look_at', None)
+            settings.pop('position', None)
+            settings['follow'] = args.follow_schedule[0][1]
+            settings['follow_schedule'] = [[tick, selector] for tick, selector in args.follow_schedule]
+            if args.follow_extra:
+                settings['follow_extra'] = args.follow_extra
+        if args.follow_offset is not None:
+            if not settings.get('follow'):
+                parser.error(f'--follow-offset requires a follow camera on view {view_id}')
+            settings['offset'] = list(args.follow_offset)
+        settings['tick_rate'] = args.tick_rate
+        if args.sample_window is not None:
+            settings['sample_window'] = True
         ticks = capture_ticks(scene.capture) if args.sample_window is None else list(range(
             args.sample_window[0], args.sample_window[1] + 1, args.sample_window[2]))
         if args.screen:
@@ -334,12 +353,12 @@ def capture(parser, args):
             if 'magnifier_distance' in settings:
                 # Press at tick 70, release at 92. Sample both ends of the zoom transition.
                 ticks = [64, 71, 74, 78, 85, 91, 95, 99, 105]
-        plan.append(dict(id=view_id, field=scene.field, ticks=ticks, settings=settings,
-                         milestones=scene.smoke.get('milestones', []) if scene.smoke else [],
-                         chunks=sorted(builder.BY_ID[scene.field].chunks()), view=view,
-                         reads=[f'execute positioned {scene.anchor[0]}.0 {builder.FEET} {scene.anchor[1]}.0 run {command}'
-                                for _, command in scene.reads]))
-    (output / 'plan.json').write_text(json.dumps(plan), encoding='utf-8')
+        entries.append((scene, view_id, settings, ticks))
+    instance, plan = prepare_capture_run(
+        builder, output, entries, lang=args.lang, gui_scale=args.gui_scale,
+        hide_names=args.hide_names, smoke_commands=args.smoke_commands,
+        vantage=args.vantage, is_screen=bool(args.screen),
+    )
     mod = runtime / 'mod' if args.worktree is None else smoke.assemble_mod(source, runtime, java, instance)
     revision = subprocess.check_output(['git', '-C', str(source), 'rev-parse', 'HEAD'], text=True).strip()
     (output / 'run.json').write_text(json.dumps(dict(source=str(source), commit=revision, runtime=str(runtime),

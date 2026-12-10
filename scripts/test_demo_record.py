@@ -463,74 +463,137 @@ class EarlyStopAndBatchTests(unittest.TestCase):
             smoke['commands'] = list(commands)
         return types.SimpleNamespace(
             id=sid, number='T-01', title='测试', label='T-01 测试', field='house',
-            watch='测试提前停录', smoke=smoke, capture={}, demo_ticks=None, demo_stop=demo_stop,
+            watch='测试录像控制', smoke=smoke, capture={}, demo_ticks=None, demo_stop=demo_stop,
             body=lambda: ['summon mcyukkuri:yukkuri ~ ~ ~ {Tags:["scn_a"]}'],
         )
 
-    def test_watcher_demo_stop_triggers_with_tail(self):
-        stop = (r'\[predator\] \S+ #\d+ uuid=\S+ t=(\d+) [^\n]* swat impact ', 80)
-        sc = self._scene(ticks=2400, demo_stop=stop)
-        w = dr.SceneCompletionWatcher(sc, 80, 2400, 80, max_seconds=40.0)
-        w.set_start_gt(1000)
-        w.feed_lines([
-            _trace(1080, UUID_SOFT, face='neutral'),
-            '[predator] flandre #2 uuid=f t=1200 dim=minecraft:overworld pos=1, 2, 3 swat impact prey=#1',
-            _trace(1210, UUID_SOFT, face='afraid'),
-        ])
-        self.assertEqual(w.target_stop_tick(), (280, 'demo_stop'))
+    def _run_watcher_chunkings(self, scene, first, last, start_gt, lines, max_seconds=40.0):
+        # 1. Single chunk (all lines at once).
+        w_one = dr.StoryStopWatcher(scene, first, last, max_seconds=max_seconds)
+        w_one.set_start_gt(start_gt)
+        w_one.feed_lines(lines)
+        res_one = w_one.target_stop_tick()
 
-    def test_watcher_predator_kill_and_cap(self):
+        # 2. One line per poll, stopping at the first trigger (live poll simulation).
+        w_line = dr.StoryStopWatcher(scene, first, last, max_seconds=max_seconds)
+        w_line.set_start_gt(start_gt)
+        res_line = (None, None)
+        for ln in lines:
+            w_line.feed_lines([ln])
+            cand = w_line.target_stop_tick()
+            if cand != (None, None):
+                res_line = cand
+                break
+
+        # 3. Late start_gt resolution (lines arrive before first PNGs resolve start_gt).
+        w_late = dr.StoryStopWatcher(scene, first, last, max_seconds=max_seconds)
+        for i in range(0, len(lines), 2):
+            w_late.feed_lines(lines[i:i + 2])
+            if i == 2:
+                w_late.set_start_gt(start_gt)
+        w_late.set_start_gt(start_gt)
+        res_late = w_late.target_stop_tick()
+        return res_one, res_line, res_late
+
+    def test_scenes_without_demo_stop_never_cut_early_even_when_smoke_criteria_match(self):
+        # Trace the four real scenes from rv-wp-demo-throughput (hat_ferry, den_raid, bed_contest_even, toy_contest):
+        # even when every smoke expect and milestone matches early, StoryStopWatcher must return (None, None).
+        import build_museum_full as bmf
+        scenes = {s.id: s for s in bmf.museum_scenarios.S}
+        start_gt = 1000
+        traces = {
+            'hat_ferry': [
+                '[aquatic] marisa #1 uuid=fca0665d-c4c3-d6da-c31b-58dc5e473248 t=1200 set_out left_ashore={kid2=hull_full}',
+                '[intent] marisa #1 uuid=fca0665d-c4c3-d6da-c31b-58dc5e473248 t=1500 start id=come_ashore land_food=true',
+                '[intent] marisa #1 uuid=fca0665d-c4c3-d6da-c31b-58dc5e473248 t=1700 end id=come_ashore result=DONE',
+                '[aquatic] marisa #1 uuid=fca0665d-c4c3-d6da-c31b-58dc5e473248 t=1900 set_out left_ashore={kid1=ferry_stay}',
+                '[family] marisa #1 uuid=fca0665d-c4c3-d6da-c31b-58dc5e473248 t=2400 headcount settled how=reunited',
+                _trace(2500, UUID_SOFT, face='happy'),
+                _trace(16000, UUID_SOFT, face='happy'),
+            ],
+            'den_raid': [
+                '[settlement] reimu #1 uuid=123eb92d-3d05-9e55-652e-d5a3c83ce67c t=1400 den raid approach den=1',
+                '[settlement] reimu #1 uuid=123eb92d-3d05-9e55-652e-d5a3c83ce67c t=1627 den raid bite den=1',
+                _trace(1800, UUID_SOFT, face='happy'),
+                _trace(3400, UUID_SOFT, face='neutral'),
+            ],
+            'bed_contest_even': [
+                '[bed] reimu #1 uuid=577a13b6-7577-7752-9a9d-af4c3315497f t=1200 approaching unclaimed bed',
+                '[bed] reimu #2 uuid=11111111-1111-1111-1111-111111111111 t=1340 approaching unclaimed bed',
+                _trace(1500, UUID_SOFT, face='angry'),
+                _trace(3000, UUID_SOFT, face='happy'),
+            ],
+            'toy_contest': [
+                '[facility] reimu #1 uuid=8fbcb9bb-01fd-b107-ea28-b1d947bfd824 t=1250 facility session started',
+                '[facility] reimu #2 uuid=22222222-2222-2222-2222-222222222222 t=1460 facility session started',
+                _trace(1600, UUID_SOFT, face='happy'),
+                _trace(3400, UUID_SOFT, face='neutral'),
+            ],
+        }
+        for sid, lines in traces.items():
+            sc = scenes[sid]
+            first, last = dr.scene_capture_window(sc, bmf.HOLD_TICKS)
+            self.assertIsNone(getattr(sc, 'demo_stop', None), sid)
+            res_one, res_line, res_late = self._run_watcher_chunkings(sc, first, last, start_gt, lines)
+            self.assertEqual(res_one, (None, None), sid)
+            self.assertEqual(res_line, (None, None), sid)
+            self.assertEqual(res_late, (None, None), sid)
+            # trim_to_story also preserves every frame of the full window.
+            frames = [dict(tick=t, gameTime=start_gt + t, requested=t) for t in range(first, last + 1, 20)]
+            self.assertEqual(dr.trim_to_story(frames, lines, 40.0, stop=getattr(sc, 'demo_stop', None)), frames, sid)
+
+    def test_demo_stop_trims_as_on_main_and_is_chunk_invariant(self):
+        import build_museum_full as bmf
+        scenes = {s.id: s for s in bmf.museum_scenarios.S}
+        sc = scenes['pred_hunt_kill']
+        first, last = dr.scene_capture_window(sc, bmf.HOLD_TICKS)
+        start_gt = 1000
+        lines = [
+            _trace(1080, UUID_SOFT, face='neutral'),
+            '[predator] flandre #2 uuid=f t=1220 dim=minecraft:overworld pos=1, 2, 3 prey bite target=#1',
+            _trace(1240, UUID_SOFT, face='afraid'),
+            '[predator] flandre #2 uuid=f t=1270 dim=minecraft:overworld pos=1, 2, 3 prey bite target=#1',
+            _trace(1360, UUID_SOFT, face='dead'),
+        ]
+        res_one, res_line, res_late = self._run_watcher_chunkings(sc, first, last, start_gt, lines)
+        expected_tick = 220 + sc.demo_stop[1]  # 256
+        self.assertEqual(res_one, (expected_tick, 'demo_stop'))
+        self.assertEqual(res_line, res_one)
+        self.assertEqual(res_late, res_one)
+
+        frames = [dict(tick=t, gameTime=start_gt + t, requested=t) for t in range(first, last + 1)]
+        trimmed = dr.trim_to_story(frames, lines, 40.0, stop=sc.demo_stop)
+        self.assertEqual(trimmed[-1]['tick'], expected_tick)
+
+    def test_predator_kill_and_cap_match_main_and_are_chunk_invariant(self):
         sc = self._scene(ticks=2400)
-        w = dr.SceneCompletionWatcher(sc, 80, 2400, 80, max_seconds=40.0)
-        w.set_start_gt(1000)
-        w.feed_lines([
+        start_gt = 1000
+        kill_lines = [
+            _trace(1080, UUID_SOFT, face='neutral'),
             '[predator] flandre #2 uuid=f t=1090 dim=minecraft:overworld pos=1, 2, 3 prey bite target=#1',
             '[body] reimu #1 uuid=a t=1300 dim=minecraft:overworld pos=1, 2, 3 death settled into remains; cause=mob',
-        ])
-        self.assertEqual(w.target_stop_tick(), (300 + dr.STORY_TAIL_TICKS, 'predator_kill'))
+            _trace(1450, UUID_SOFT, face='dead'),
+        ]
+        res_one, res_line, res_late = self._run_watcher_chunkings(sc, 80, 2480, start_gt, kill_lines)
+        self.assertEqual(res_one, (300 + dr.STORY_TAIL_TICKS, 'predator_kill'))
+        self.assertEqual(res_line, res_one)
+        self.assertEqual(res_late, res_one)
+        frames = [dict(tick=t, gameTime=start_gt + t, requested=t) for t in range(80, 2481, 4)]
+        self.assertEqual(dr.trim_to_story(frames, kill_lines, 40.0)[-1]['tick'], res_one[0])
 
-        # Without a kill, predator scenes cap at max_seconds (40s = 800t after first_tick=80 -> 880).
-        w2 = dr.SceneCompletionWatcher(sc, 80, 2400, 80, max_seconds=40.0)
-        w2.set_start_gt(1000)
-        w2.feed_lines([
+        # Without a kill before max_seconds (40s = 800t after first=80 -> tick 880), caps reproducibly at 880.
+        cap_lines = [
+            _trace(1080, UUID_SOFT, face='neutral'),
             '[predator] flandre #2 uuid=f t=1090 dim=minecraft:overworld pos=1, 2, 3 prey bite target=#1',
             _trace(1500, UUID_SOFT, face='afraid'),
-        ])
-        self.assertEqual(w2.target_stop_tick(), (None, None))
-        w2.feed_lines([_trace(1880, UUID_SOFT, face='afraid')])
-        self.assertEqual(w2.target_stop_tick(), (880, 'predator_cap'))
-
-    def test_watcher_expect_milestones_commands_and_speech_grace(self):
-        sc = self._scene(
-            ticks=2500,
-            expect=['lane_giveup'],
-            milestones=[{'steps': [('a', 'seen:move:lane_blocked'), ('a', 'seen:move:lane_giveup')]}],
-            commands=[(200, 'say nudge')],
-        )
-        w = dr.SceneCompletionWatcher(sc, 80, 2500, 80, max_seconds=40.0)
-        w.set_start_gt(1000)
-        # Out-of-order milestone step 2 before step 1 does NOT advance step 2.
-        w.feed_lines(['[move] lane_giveup t=1120', _trace(1120, UUID_SOFT, face='neutral')])
-        self.assertEqual(w.target_stop_tick(), (None, None))
-        # Step 1 matches at t=1150, step 2 still pending.
-        w.feed_lines(['[move] lane_blocked t=1150', _trace(1150, UUID_SOFT, face='neutral')])
-        self.assertEqual(w.target_stop_tick(), (None, None))
-        # Step 2 matches at t=1250, BEFORE last command (hold 80 + 200 = 280 -> gt 1280) -> still wait!
-        w.feed_lines(['[move] lane_giveup t=1250', _trace(1250, UUID_SOFT, face='sad')])
-        self.assertEqual(w.target_stop_tick(), (None, None))
-        # Once past last command (gt=1300) with active speech extending to gt=1460 -> extend up to speech+20 (capped at +200t).
-        w.feed_lines([
-            _ev('speech', 'reimu', 1, UUID_SOFT, 1300, 'line event=giveup line=r1 key=k1 until=1460 voiceTier=adult shown=算了油'),
-            _trace(1300, UUID_SOFT, face='sad'),
-        ])
-        self.assertEqual(w.target_stop_tick(), (480, 'scene_complete'))
-
-    def test_watcher_no_criteria_never_stops_early(self):
-        sc = self._scene(ticks=1800)
-        w = dr.SceneCompletionWatcher(sc, 80, 1800, 80, max_seconds=40.0)
-        w.set_start_gt(1000)
-        w.feed_lines([_trace(1500, UUID_SOFT, face='neutral')])
-        self.assertEqual(w.target_stop_tick(), (None, None))
+            _trace(1880, UUID_SOFT, face='afraid'),
+            '[body] reimu #1 uuid=a t=2000 dim=minecraft:overworld pos=1, 2, 3 death settled into remains; cause=mob',
+        ]
+        c_one, c_line, c_late = self._run_watcher_chunkings(sc, 80, 2480, start_gt, cap_lines)
+        self.assertEqual(c_one, (880, 'predator_cap'))
+        self.assertEqual(c_line, c_one)
+        self.assertEqual(c_late, c_one)
+        self.assertEqual(dr.trim_to_story(frames, cap_lines, 40.0)[-1]['tick'], 880)
 
     def test_trim_to_story_isolates_multi_scene_logs(self):
         frames = [dict(tick=t, gameTime=2000 + t, requested=t) for t in range(0, 1200, 4)]
@@ -542,7 +605,7 @@ class EarlyStopAndBatchTests(unittest.TestCase):
         ]
         self.assertEqual(dr.trim_to_story(frames, logs, 40.0), frames)
 
-    def test_synthesize_frames_json_drops_corrupt_tail_and_handles_dual(self):
+    def test_synthesize_frames_json_leaves_visibility_unverified_and_drops_corrupt_tail(self):
         with tempfile.TemporaryDirectory() as tmp:
             view = Path(tmp) / 'scene_a'
             (view / 'b').mkdir(parents=True)
@@ -560,22 +623,98 @@ class EarlyStopAndBatchTests(unittest.TestCase):
             frames = dr.synthesize_frames_json(view, max_tick=85)
             self.assertEqual([f['tick'] for f in frames], [80, 81, 82, 83, 84])
             self.assertEqual(frames[0]['gameTime'], 4080)
+            # S1: never fabricate visible=False/focused=False on synthesized early-stop frames.
+            self.assertTrue(all(f['visible'] is None and f['focused'] is None for f in frames))
             self.assertTrue((view / 'frames.json').is_file())
             b_frames = json.loads((view / 'b/frames.json').read_text(encoding='utf-8'))
             self.assertEqual([f['tick'] for f in b_frames], [80, 81, 82, 83, 84])
+            self.assertTrue(all(f['visible'] is None and f['focused'] is None for f in b_frames))
 
-    def test_group_client_batches_packs_short_and_isolates_long_tails(self):
-        mk = lambda sid, last, dual=False: dict(
-            sid=sid, first=80, last=last, follow_extra=('@e[tag=b]' if dual else None), allow_early_stop=True,
+    def test_pack_demo_batches_shares_client_and_places_demo_stop_at_tail(self):
+        sc_plain = self._scene('plain')
+        sc_stop = self._scene('stop', demo_stop=(r't=(\d+)', 40))
+        mk = lambda sid, last, scene=sc_plain, dual=False: dict(
+            sid=sid, scene=scene, first=80, last=last,
+            follow_extra=('@e[tag=b]' if dual else None), allow_early_stop=True,
         )
+        # Non-demo_stop medium scenes share a client up to BATCH_MAX_COST; short demo_stop attaches at tail and closes
+        # the batch; giant runs solo.
         batches = dr.group_client_batches([
-            mk('s1', 480), mk('s2', 580), mk('long1', 2400), mk('long2', 2000), mk('s3', 400),
+            mk('m1', 2080), mk('m2', 1880), mk('stop1', 480, scene=sc_stop),
+            mk('m3', 1880), mk('giant', 16080),
         ])
         self.assertEqual([[s['sid'] for s in b] for b in batches], [
-            ['s1', 's2', 'long1'],
-            ['long2'],
-            ['s3'],
+            ['m1', 'm2', 'stop1'],
+            ['m3'],
+            ['giant'],
         ])
+        # A second demo_stop does not share a batch with the first; a long demo_stop after a heavy prefix splits.
+        split_batches = dr.group_client_batches([
+            mk('m1', 2080), mk('long_stop', 1680, scene=sc_stop), mk('stop2', 480, scene=sc_stop),
+        ])
+        self.assertEqual([[s['sid'] for s in b] for b in split_batches], [['m1'], ['long_stop'], ['stop2']])
+
+    def test_record_client_batch_harvest_error_is_per_scene_not_fatal(self):
+        # S3: a visible window or broken harvest on scene 2 must not abort scene 1 or raise out of record_client_batch.
+        import capture_museum as cap
+        import smoke_museum as smoke
+        import smoke_slots as slots
+
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            sc1 = self._scene('good_scene', ticks=200)
+            sc2 = self._scene('visible_scene', ticks=200)
+            spec1 = dict(sid='good_scene', scene=sc1, view_id='good_scene', view_settings={}, first=80, last=280,
+                         step=1, schedule=[], camera={'mode': 'vantage'}, follow_extra=None, offset=(0, 0, 0),
+                         tick_rate=5.0, allow_early_stop=False)
+            spec2 = dict(sid='visible_scene', scene=sc2, view_id='visible_scene', view_settings={}, first=80, last=280,
+                         step=1, schedule=[], camera={'mode': 'vantage'}, follow_extra=None, offset=(0, 0, 0),
+                         tick_rate=5.0, allow_early_stop=False)
+            args = types.SimpleNamespace(
+                no_capture_lock=True, slots=None, no_wait=True, worktree=ROOT, camera='vantage',
+                follow_offset=None, size=[640, 360], max_seconds=40.0,
+            )
+
+            def fake_prepare(builder, output, entries, **kw):
+                inst = output / 'instance'
+                (inst / 'logs').mkdir(parents=True)
+                (inst / 'crash-reports').mkdir(parents=True)
+                (inst / 'logs/latest.log').write_text('log\n', encoding='utf-8')
+                return inst, []
+
+            class FakeProc:
+                returncode = 0
+                pid = 99999
+
+                def __init__(self, output):
+                    # Write good frames.json for scene 1 and visible=True frames.json for scene 2 before exiting.
+                    for sid, vis in (('good_scene', False), ('visible_scene', True)):
+                        vd = output / sid
+                        vd.mkdir(parents=True, exist_ok=True)
+                        (vd / 'frames.json').write_text(json.dumps([
+                            dict(requested=80, tick=80, gameTime=1080, poseFrame=0, seconds=0.0,
+                                 file='f0.png', visible=vis, focused=False, cameraReady=True),
+                        ]), encoding='utf-8')
+                    (output / 'complete.json').write_text('{}', encoding='utf-8')
+
+                def poll(self):
+                    return 0
+
+            ready_sids = []
+            with mock.patch.object(slots, 'slot', lambda *a, **k: dr.nullcontext()), \
+                    mock.patch.object(dr.server, 'installed_runtime', lambda: (base, base / 'java')), \
+                    mock.patch.object(smoke, 'assemble_mod', lambda *a, **k: base / 'mod'), \
+                    mock.patch.object(cap, 'prepare_capture_run', fake_prepare), \
+                    mock.patch.object(cap, 'client_command', lambda *a, **k: ['echo']), \
+                    mock.patch.object(dr.subprocess, 'Popen', lambda cmd, cwd, **kw: FakeProc(Path(cwd).parent)):
+                _, done, errs, _ = dr.record_client_batch(
+                    ROOT, None, [spec1, spec2], args, 80, capture_root=base / 'caps',
+                    on_scene_ready=lambda spec, vd, lp: ready_sids.append(spec['sid']),
+                )
+            self.assertEqual(done, {'good_scene'})
+            self.assertEqual(ready_sids, ['good_scene'])
+            self.assertIn('visible_scene', errs)
+            self.assertIn('visible or focused', errs['visible_scene'])
 
     def test_burn_subtitles_cache_matches_uncached(self):
         fonts = (preview.font(14), preview.font(18), preview.font(20), preview.font(15))
@@ -639,6 +778,46 @@ class EarlyStopAndBatchTests(unittest.TestCase):
             self.assertEqual(summary['retried'], ['flaky_one'])
             self.assertEqual(list(summary['failed']), ['bad_one'])
             self.assertIn('DEMO_SCENE_FAILED bad_one', ''.join(err_buf))
+
+    def test_prepare_capture_run_shared_plan_writer(self):
+        # S4: verify capture_museum.prepare_capture_run writes plan.json, options.txt and mcfunctions cleanly.
+        import capture_museum as cap
+        import smoke_museum as smoke
+
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            output = base / 'cap_run'
+            field = types.SimpleNamespace(chunks=lambda: [(0, 0), (16, 0)])
+            scene = types.SimpleNamespace(
+                id='sample_scn', field='house', anchor=(10, 20), reads=[('r1', 'say hi')],
+                smoke={'commands': [(5, 'say go')], 'milestones': []}, capture={},
+            )
+            fake_builder = types.SimpleNamespace(
+                FEET=64, BY_ID={'house': field},
+                level_metadata=lambda seed: types.SimpleNamespace(save=lambda dst: Path(dst).write_bytes(b'lvl')),
+            )
+
+            def fake_build_pack(builder, instance):
+                pack = instance / 'saves/MCyukkuri-Museum/datapacks/mcylab'
+                (pack / 'data/mcylab/function/field/house').mkdir(parents=True)
+                (pack / 'data/mcylab/function/field/house/clear.mcfunction').write_text('# clear\n', encoding='utf-8')
+                return pack
+
+            with mock.patch.object(smoke, 'build_pack', fake_build_pack):
+                instance, plan = cap.prepare_capture_run(
+                    fake_builder, output,
+                    [(scene, 'sample_scn', {'follow': '@e[tag=scn_a]', 'tick_rate': 5, 'sample_window': True}, [80, 81])],
+                    hide_names=True, smoke_commands=True, vantage=False,
+                )
+            self.assertEqual(len(plan), 1)
+            self.assertEqual(plan[0]['id'], 'sample_scn')
+            self.assertEqual(plan[0]['ticks'], [80, 81])
+            self.assertTrue((output / 'plan.json').is_file())
+            self.assertTrue((instance / 'options.txt').is_file())
+            fn_dir = instance / 'saves/MCyukkuri-Museum/datapacks/mcylab/data/mcylab/function'
+            self.assertTrue((fn_dir / 'capture/sample_scn_names.mcfunction').is_file())
+            self.assertIn('schedule clear mcylab:capture/sample_scn_names',
+                          (fn_dir / 'field/house/clear.mcfunction').read_text(encoding='utf-8'))
 
     def test_from_demo_needed_empty_exits_zero(self):
         import playtest_list

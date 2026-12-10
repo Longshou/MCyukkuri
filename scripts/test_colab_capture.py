@@ -72,6 +72,24 @@ class PublishFinishedDemosTests(unittest.TestCase):
         meta_after = json.loads((self.out / 'demo-live/colab_meta.json').read_text(encoding='utf-8'))
         self.assertNotIn('partial', meta_after)
 
+    def test_publish_demo_topic_removes_stale_segments_from_previous_recording(self):
+        # Seed a previous 2-segment recording in preview.OUT, then re-publish a 1-segment recording.
+        stale_dst = self.out / 'demo-re'
+        stale_dst.mkdir(parents=True)
+        (stale_dst / 'demo-01.mp4').write_bytes(b'old1')
+        (stale_dst / 'demo-02.mp4').write_bytes(b'old2')
+        src = self.extract / 'previews/demo-re'
+        src.mkdir(parents=True)
+        (src / 'index.html').write_text('<html>new</html>', encoding='utf-8')
+        (src / 'topic.json').write_text(json.dumps({'title': 'new'}), encoding='utf-8')
+        (src / 'demo.mp4').write_bytes(b'new-single')
+
+        colab_capture.publish_demo_topic(src, 'demo-re', {'mode': 'demo', 'commit': 'def456'}, no_inbox=True)
+        self.assertTrue((stale_dst / 'demo.mp4').is_file())
+        self.assertFalse((stale_dst / 'demo-01.mp4').exists())
+        self.assertFalse((stale_dst / 'demo-02.mp4').exists())
+        self.assertTrue((stale_dst / 'colab_meta.json').is_file())
+
 
 class PlanAndOrchestratorTests(unittest.TestCase):
     def setUp(self):
@@ -85,37 +103,34 @@ class PlanAndOrchestratorTests(unittest.TestCase):
         self.p_out.start()
         self.addCleanup(self.p_out.stop)
 
-    def test_plan_demo_chunks_packs_short_prefixes_and_sorts_lpt(self):
+    def test_plan_demo_chunks_packs_regular_and_places_demo_stop_at_tail(self):
         meta = {
-            'giant': {'ticks': 16000, 'dual': False},
-            'long_a': {'ticks': 2400, 'dual': False},
-            'long_b': {'ticks': 1800, 'dual': False},
-            'short_1': {'ticks': 400, 'dual': False},
-            'short_2': {'ticks': 500, 'dual': False},
+            'giant': {'ticks': 16000, 'dual': False, 'has_demo_stop': False},
+            'med_a': {'ticks': 2400, 'dual': False, 'has_demo_stop': False},
+            'med_b': {'ticks': 1800, 'dual': False, 'has_demo_stop': False},
+            'stop_short': {'ticks': 400, 'dual': False, 'has_demo_stop': True},
+            'short_1': {'ticks': 500, 'dual': False, 'has_demo_stop': False},
         }
-        chunks = colab_capture.plan_demo_chunks(['short_1', 'long_b', 'giant', 'short_2', 'long_a'], meta)
-        # Giant runs solo and first (LPT); short scenes attach as prefixes to lighter tail chunk(s).
+        chunks = colab_capture.plan_demo_chunks(['short_1', 'med_b', 'giant', 'stop_short', 'med_a'], meta)
+        # Giant runs solo and first (LPT); regular scenes pack together up to BATCH_MAX_COST; demo_stop sits at tail.
         self.assertEqual(chunks[0], ['giant'])
         flat = [sid for ch in chunks for sid in ch]
         self.assertEqual(set(flat), set(meta))
         self.assertLess(len(chunks), len(meta))
-        # Every long scene sits at the tail of its chunk so early stop works on it.
         for ch in chunks:
-            if 'long_a' in ch:
-                self.assertEqual(ch[-1], 'long_a')
-            if 'long_b' in ch:
-                self.assertEqual(ch[-1], 'long_b')
+            if 'stop_short' in ch:
+                self.assertEqual(ch[-1], 'stop_short')
 
         # Short-only selection packs into a single chunk.
-        short_only = colab_capture.plan_demo_chunks(['short_1', 'short_2'], meta)
+        short_only = colab_capture.plan_demo_chunks(['short_1', 'stop_short'], meta)
         self.assertEqual(len(short_only), 1)
-        self.assertEqual(set(short_only[0]), {'short_1', 'short_2'})
+        self.assertEqual(short_only[0], ['short_1', 'stop_short'])
 
     def test_orchestrator_publishes_live_retries_crashed_once_and_reports_named_failures(self):
         meta = {
-            'ok_scene': {'ticks': 2400, 'dual': False},
-            'flaky_scene': {'ticks': 2200, 'dual': False},
-            'dead_scene': {'ticks': 2000, 'dual': False},
+            'ok_scene': {'ticks': 4500, 'dual': False, 'has_demo_stop': False},
+            'flaky_scene': {'ticks': 4400, 'dual': False, 'has_demo_stop': False},
+            'dead_scene': {'ticks': 4300, 'dual': False, 'has_demo_stop': False},
         }
         calls = {'ok_scene': 0, 'flaky_scene': 0, 'dead_scene': 0}
 

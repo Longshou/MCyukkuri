@@ -3226,8 +3226,7 @@ def run_pooled_job(source, job_kind, requested_machine, job_payload, stage_dir, 
                         f'j = Path("/content/jobs/{job_id}")\n'
                         'p = j / "partial"\n'
                         'partial = sorted(x.name for x in p.glob("*.tar.gz")) if p.is_dir() else []\n'
-                        'has_tar = (j / "download.tar.gz").is_file()\n'
-                        f'print({JSON_SENTINEL!r} + json.dumps({{"partial": partial, "has_tar": has_tar}}))\n'
+                        f'print({JSON_SENTINEL!r} + json.dumps({{"partial": partial}}))\n'
                     )
                     rescued = None
                     for probe_try in range(1, RESCUE_DOWNLOAD_ATTEMPTS + 1):
