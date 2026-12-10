@@ -73,6 +73,56 @@ class SelectionTests(unittest.TestCase):
             self.assertTrue(test_gate.triggers[0] in listed, f'{test_gate.name}: subject {test_gate.triggers[0]} is gone')
 
 
+class LandRowTests(unittest.TestCase):
+    def names(self, paths, where='land'):
+        return {g.name for g in gates.select(paths, where)}
+
+    def test_export_check_follows_export_inputs_and_not_documents(self):
+        self.assertIn('export-check', self.names(['standards/yukkuri-library/presentation/names.json']))
+        self.assertIn('export-check', self.names(['src/main/java/io/github/longshou/mcyukkuri/pose/Skin.java']))
+        self.assertNotIn('export-check', self.names(['standards/yukkuri-library/FACE-MOTION.md', 'docs/TODO.md']))
+        self.assertNotIn('export-check', self.names(['src/main/java/io/github/longshou/mcyukkuri/entity/Encounter.java']))
+        self.assertNotIn('export-check', self.names(['standards/yukkuri-library/presentation/names.json'], 'ci'))
+
+    def test_export_sources_cover_every_export_input(self):
+        import export
+        try:
+            sources = {source for row in export.table().values() for source in row['sources']}
+        except OSError:
+            self.skipTest('the export table needs the art trees, absent from this checkout')
+        gate_row = next(g for g in gates.GATES if g.name == 'export-check')
+        # The broad `src/main/java/` directory is left out on purpose (see EXPORT_SOURCES).
+        uncovered = sorted(s for s in sources if s != 'src/main/java/'
+                           and not any(gates.matches(s, t) for t in gate_row.triggers)
+                           and not any(gates.matches(s + 'x', t) for t in gate_row.triggers))
+        self.assertEqual(uncovered, [])
+
+    def test_a_gate_with_missing_needs_fails_with_the_sparse_hint(self):
+        table = (gate('needy', ['a.py'], needs=('no/such/dir',)),)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = gates.run_gates(['a.py'], 'land', tree=TREE, gates=table, runner=lambda argv, cwd: (0, ''))
+        self.assertEqual(code, 1)
+        self.assertIn('git sparse-checkout disable', out.getvalue())
+
+    def test_face_part_sources_include_the_emotion_vocabulary(self):
+        self.assertIn('face-parts', self.names(['standards/yukkuri-library/presentation/emotions.json']))
+        self.assertNotIn('face-parts', self.names(['src/main/java/io/github/longshou/mcyukkuri/entity/Encounter.java']))
+
+    def test_python_test_gates_for_the_helper_tests(self):
+        by_name = {g.name: g for g in gates.GATES}
+        self.assertEqual(by_name['py-test-face_part_impact'].where, 'land')
+        self.assertEqual(by_name['py-test-motion_diff'].where, 'both')
+        self.assertIn('py-test-motion_diff', self.names(['scripts/motion_gate.py']))
+        self.assertIn('py-test-smoke_known', self.names(['scripts/smoke_known.py']))
+
+    def test_ci_python_tests_are_the_verified_allowlist(self):
+        ci = {g.name for g in gates.GATES if g.name.startswith('py-test-') and g.where == 'both'}
+        self.assertEqual(ci, {'py-test-' + name.removeprefix('test_').removesuffix('.py') for name in gates.PY_TEST_CI})
+        for name in gates.PY_TEST_CI:
+            self.assertTrue((TREE / 'scripts' / name).is_file(), name)
+
+
 class CommandTests(unittest.TestCase):
     def test_a_full_trigger_switches_to_the_wide_command(self):
         g = gate('prop-mesh', ['art/props/'], cmd=('{py}', 'check.py', '--changed', '{rev}'),
@@ -168,7 +218,7 @@ class ListTests(unittest.TestCase):
         lines = out.getvalue().splitlines()
         self.assertEqual(len(lines), len(gates.GATES))
         self.assertTrue(any(line.startswith('javac [land]') for line in lines))
-        self.assertTrue(any(line.startswith('py-test-pkg [both]') for line in lines))
+        self.assertTrue(any(line.startswith('py-test-gates [both]') for line in lines))
 
 
 class ChangedPathsTests(unittest.TestCase):

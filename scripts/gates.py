@@ -42,6 +42,7 @@ FACE_LAYER_SOURCES = ('src/main/resources/assets/mcyukkuri/yukkuri/', 'src/main/
                       'scripts/check_face_layers.py')
 # The face-part standard reads the preset sources, the palette they are checked against and the runtime atlases.
 FACE_PARTS_SOURCES = ('standards/yukkuri-library/expressions/', 'standards/yukkuri-library/tools/face_palette.py',
+                      'standards/yukkuri-library/presentation/emotions.json',
                       'src/main/resources/assets/mcyukkuri/textures/entity/', 'src/main/resources/assets/mcyukkuri/yukkuri/',
                       'scripts/check_face_parts.py', 'scripts/face_parts_allow.json')
 # Exported runtime data the pure Java unit tests load from their classpath; a change must rerun them (the MomentTest
@@ -53,13 +54,36 @@ JAVA_TEST_DATA = ('src/main/resources/assets/mcyukkuri/yukkuri/', 'src/main/reso
 PROP_MESH_SOURCES = ('src/main/resources/assets/mcyukkuri/yukkuri_props/', 'src/main/resources/assets/mcyukkuri/textures/props/',
                      'art/props/', 'standards/yukkuri-library/drafts/', 'standards/yukkuri-library/ecology/',
                      'scripts/check_prop_meshes.py', 'scripts/prop_mesh_allow.json')
+# Everything export.py's table reads (`export.table()` sources): the library and art trees, the exported runtime data that is
+# also an input, the exporters and checkers it stamps, and the few hand-written Java files in the ledger. test_gates checks
+# the list still covers every source. The broad `src/main/java/` entry is left out on purpose: a Java change outside the
+# listed files does not reach an export, and a code-only sparse worktree cannot run the check.
+EXPORT_SOURCES = ('standards/', 'art/', 'wiki/hakkei-reference/', 'wiki/art-references/', 'preview/review/pose.js', 'scripts/export*',
+                  'scripts/asset_index.py', 'scripts/build_ecology_audio.py', 'scripts/build_player_entries.py',
+                  'scripts/check_architecture.py', 'scripts/check_face_fit.py', 'scripts/check_face_layers.py',
+                  'scripts/check_face_parts.py', 'scripts/check_presentation.py', 'scripts/check_prop_meshes.py',
+                  'scripts/face_fit_allow.json', 'scripts/face_parts_allow.json', 'scripts/motion_compile_cache.py',
+                  'scripts/placement_fit.py', 'scripts/presentation_fit.py', 'scripts/presentation_unified_allow.json',
+                  'scripts/prop_mesh_allow.json', 'scripts/rounded_wound_surface.cjs',
+                  'src/main/java/io/github/longshou/mcyukkuri/body/BodyCavity.java',
+                  'src/main/java/io/github/longshou/mcyukkuri/body/BodyLife.java',
+                  'src/main/java/io/github/longshou/mcyukkuri/body/BodySigns.java',
+                  'src/main/java/io/github/longshou/mcyukkuri/body/BodyWound.java',
+                  'src/main/java/io/github/longshou/mcyukkuri/body/InjuryModel.java',
+                  'src/main/java/io/github/longshou/mcyukkuri/client/ShelterRenderer.java',
+                  'src/main/java/io/github/longshou/mcyukkuri/interaction/OperationLife.java',
+                  'src/main/java/io/github/longshou/mcyukkuri/pose/Skin.java',
+                  'src/main/resources/assets/mcyukkuri/sounds/voice/', 'src/main/resources/assets/mcyukkuri/textures/emote/',
+                  'src/main/resources/assets/mcyukkuri/textures/entity/', 'src/main/resources/assets/mcyukkuri/textures/props/',
+                  'src/main/resources/assets/mcyukkuri/yukkuri/', 'src/main/resources/assets/mcyukkuri/yukkuri_presentation/',
+                  'src/main/resources/assets/mcyukkuri/yukkuri_props/')
 DOC_TRIGGERS = ('scripts/museum_scene_numbers.json', 'scripts/playtest_watch.json')
 
 
 @dataclass(frozen=True)
 class Gate:
     """One check. `cmd` tokens: {py} this interpreter, {tree} the checkout under test, {here} this script's directory,
-    {rev} the --changed revision, {files} the changed files that trigger this gate."""
+    {rev} the --changed revision, {files} the changed files that trigger this gate, {full} `--full` when landing."""
     name: str
     triggers: tuple
     cmd: tuple
@@ -69,6 +93,8 @@ class Gate:
     full_cmd: tuple = ()
     cwd: str = ''
     retry_missing_class: bool = False
+    ignore: tuple = ()  # changed paths matching these globs never select the gate (documents)
+    needs: tuple = ()  # paths a sparse worktree may lack: the gate fails with a clear message instead of a traceback
 
 
 GATES = (
@@ -98,6 +124,9 @@ GATES = (
          'no two face slots draw ink on one depth (z-fighting)'),
     Gate('face-parts', FACE_PARTS_SOURCES, ('{py}', 'scripts/check_face_parts.py', '--check'), 'both',
          'the face-part palette, stroke, size, mirroring and alpha standard'),
+    Gate('export-check', EXPORT_SOURCES, ('{py}', 'scripts/export.py', '--check'), 'land',
+         'every exported output still matches the stamp of its exporter, inputs and arguments (about 8 s)',
+         ignore=('**/*.md',), needs=('art/source', 'standards/yukkuri-library/body-standard')),
 )
 
 # A test gate runs when its subject `scripts/<name>.py` changes. `subject` replaces the derived subject (a checker whose
@@ -125,17 +154,17 @@ PY_TEST_EXTRA = {
     'test_presentation.py': ('scripts/presentation_atoms_data.py', 'scripts/presentation_fit.py', 'scripts/presentation_literal.py'),
     'test_smoke_end_post.py': ('scripts/museum_scenarios.py',),
     'test_museum_scenarios.py': ('scripts/museum_dsl.py', 'scripts/museum_fields.py'),
+    'test_face_part_impact.py': ('scripts/asset_index.py', 'scripts/check_face_parts.py', 'scripts/face_catalog_data.py',
+                                 'scripts/presentation_fit.py'),
+    'test_motion_diff.py': ('scripts/motion_gate.py',),
+    'test_smoke_known.py': ('scripts/smoke_checks.py',),
 }
-# CI runs only tests that work on a plain Linux checkout: no Windows paths, Blender, game runtime or built workbench.
-PY_TEST_NOT_CI = {
-    'test_demo_record.py': 'reads standards/yukkuri-library/body-standard, left out of the CI checkout',
-    'test_export.py': 'reads standards sources and art trees, left out of the CI checkout',
-    'test_expression_geometry.py': 'reads art/source and standards/yukkuri-library/body-standard, left out of the CI checkout',
-    'test_face_fit.py': 'reads standards/yukkuri-library/body-standard, left out of the CI checkout',
-    'test_library_validation.py': 'reads standards/yukkuri-library/body-standard, left out of the CI checkout',
-    'test_playtest_list.py': 'reads docs/TODO.md and the main checkout .local, left out of the CI checkout',
-    'test_preview.py': 'needs the machine-local ffmpeg under .local/tools/video-decode and node',
-}
+# CI runs only the tests listed here: each passed on a sparse checkout (src, scripts and the small standards dirs build.yml
+# fetches) and has no Windows path, Blender, game runtime, built workbench or machine-local tool. A new test defaults to
+# land only; add it here after running it in such a checkout.
+PY_TEST_CI = ('test_capture_readout.py', 'test_face_layers.py', 'test_face_parts.py', 'test_gates.py', 'test_moments.py',
+              'test_motion_diff.py', 'test_museum_scenarios.py', 'test_presentation.py', 'test_prop_mesh_lint.py',
+              'test_smoke_end_post.py', 'test_smoke_known.py', 'test_wiki_fandom.py')
 PY_TEST_OFF = {
     'test_player.py': 'needs the preview workbench built by scripts/build_preview_hub.py',
     'test_preview_hub.py': 'needs the preview workbench built by scripts/build_preview_hub.py',
@@ -149,10 +178,10 @@ def python_test_gates():
         name = path.name
         subject = PY_TEST_SUBJECT.get(name, f'scripts/{name.removeprefix("test_")}')
         triggers = (subject, f'scripts/{name}', *PY_TEST_EXTRA.get(name, ()))
-        where = 'none' if name in PY_TEST_OFF else 'land' if name in PY_TEST_NOT_CI else 'both'
+        where = 'none' if name in PY_TEST_OFF else 'both' if name in PY_TEST_CI else 'land'
         why = PY_TEST_OFF.get(name, 'python unittest')
-        if name in PY_TEST_NOT_CI:
-            why += '; land only: ' + PY_TEST_NOT_CI[name]
+        if where == 'land':
+            why += '; land only: not run in the CI sparse checkout (reads trees it lacks, or Windows tooling)'
         gates.append(Gate(f'py-test-{path.stem.removeprefix("test_")}', triggers, ('{py}', f'scripts/{name}'), where, why))
     return tuple(gates)
 
@@ -195,7 +224,9 @@ def select(changed, where, gates=GATES):
     """The gates a place runs; `changed` None means every gate of that place."""
     if changed is None:
         return [gate for gate in gates if runs(gate, where)]
-    return [gate for gate in gates if runs(gate, where) and any(matches(path, trigger) for path in changed for trigger in gate.triggers)]
+    return [gate for gate in gates if runs(gate, where) and any(
+        matches(path, trigger) for path in changed for trigger in gate.triggers
+        if not any(matches(path, skip) for skip in gate.ignore))]
 
 
 def changed_paths(tree, rev):
@@ -256,6 +287,11 @@ def run_gates(changed, where, tree=ROOT, rev=None, dry_run=False, gates=GATES, r
     for gate in selected:
         argv, cwd = command_for(gate, changed, tree, rev, where)
         label = ' '.join(argv)
+        absent = [need for need in gate.needs if not (tree / need).exists()]
+        if absent and not dry_run:
+            print(f'FAIL {gate.name}: {", ".join(absent)} missing from this checkout (sparse worktree?); '
+                  'run `git sparse-checkout disable` and rerun')
+            return 1
         if dry_run:
             print(f'DRY-RUN {gate.name} [{gate.where}]: {label}')
             continue
