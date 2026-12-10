@@ -148,7 +148,9 @@ class SplitTests(unittest.TestCase):
             (previews/'demo-sacrifice_carry/colab_meta.json').write_text(json.dumps({'commit': older}), encoding='utf-8')
             (previews/'demo-shore_family').mkdir()
             (previews/'demo-shore_family/digest.json').write_text(json.dumps({'recording': {'commit': head}}), encoding='utf-8')
-            needed = playtest_list.demo_needed(head, previews)
+            # Read this checkout's TODO, not the main checkout's: the two differ while a worktree edits it.
+            with mock.patch.object(playtest_list, 'ROOT', Path(__file__).resolve().parent.parent):
+                needed = playtest_list.demo_needed(head, previews)
         self.assertNotIn('shore_family', needed)          # recorded on the installed runtime's code
         self.assertNotIn('pred_range', needed)
         self.assertIn('sacrifice_carry', needed)          # recorded before the installed runtime
@@ -209,7 +211,6 @@ class DemoRequeueTests(unittest.TestCase):
         return playtest_list.fix_state('alpha', self.verdict, [('某条', text)], FIXTURE_SCENES, FIXTURE_NUMBERS)
 
     def needed(self, scene, verdict, ts, recorded, todo):
-        import subprocess
         import tempfile
 
         with tempfile.TemporaryDirectory() as tmp:
@@ -237,6 +238,10 @@ class DemoRequeueTests(unittest.TestCase):
     def test_commit_outside_the_fix_segment_is_ignored(self):
         self.assertFalse(self.evidence(f'AA-01 甲：已接入待试玩。12-08 复现于 {self.head_short}。修法（{self.OLD}）：改法。'))
 
+    def test_commit_before_修法_in_the_same_clause_is_ignored(self):
+        # The repro commit sits before 修法 in one sentence; only commits after 修法 belong to the fix.
+        self.assertFalse(self.evidence(f'AA-01 甲：已接入待试玩。12-08 复现于 {self.head_short} 修法（{self.OLD}）：改法。'))
+
     def test_commit_not_in_head_is_ignored(self):
         self.assertFalse(self.evidence('AA-01 甲：已接入待试玩。修法（012345678）：改法。'))
 
@@ -251,6 +256,12 @@ class DemoRequeueTests(unittest.TestCase):
         text = f'已接入待试玩（`alpha`、`beta`）。alpha「原话」。beta 修法（{self.head_short}）：改法。'
         self.assertFalse(self.evidence(text))
         self.assertEqual('ambiguous', self.state(text))
+
+    def test_scene_alone_in_a_description_and_a_fix_clause_resolves(self):
+        # The scene gets its own description clause and its own 修法 clause; the fix clause decides.
+        text = f'已接入待试玩（`alpha`、`beta`）。看 alpha。alpha 修法（{self.head_short}）：改法。'
+        self.assertEqual('fixed', self.state(text))
+        self.assertEqual('unfixed', self.state(text.replace(self.head_short, self.OLD)))
 
     def test_a_scene_named_only_in_a_group_has_no_isolatable_fix(self):
         text = f'已接入待试玩（`alpha`、`beta`）。未做：某事；修法（{self.head_short}）：改法。'

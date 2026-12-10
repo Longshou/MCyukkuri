@@ -707,11 +707,10 @@ class EarlyStopAndBatchTests(unittest.TestCase):
                     mock.patch.object(cap, 'prepare_capture_run', fake_prepare), \
                     mock.patch.object(cap, 'client_command', lambda *a, **k: ['echo']), \
                     mock.patch.object(dr.subprocess, 'Popen', lambda cmd, cwd, **kw: FakeProc(Path(cwd).parent)):
-                _, done, errs, _ = dr.record_client_batch(
-                    ROOT, None, [spec1, spec2], args, 80, capture_root=base / 'caps',
+                _, errs, _ = dr.record_client_batch(
+                    ROOT, None, [spec1, spec2], args, capture_root=base / 'caps',
                     on_scene_ready=lambda spec, vd, lp: ready_sids.append(spec['sid']),
                 )
-            self.assertEqual(done, {'good_scene'})
             self.assertEqual(ready_sids, ['good_scene'])
             self.assertIn('visible_scene', errs)
             self.assertIn('visible or focused', errs['visible_scene'])
@@ -739,10 +738,10 @@ class EarlyStopAndBatchTests(unittest.TestCase):
             )
             attempts = {'flaky_one': 0, 'bad_one': 0}
 
-            def fake_record(source, builder, batch_specs, args, hold_ticks, capture_root=None, on_scene_ready=None):
+            def fake_record(source, builder, batch_specs, args, capture_root=None, on_scene_ready=None):
                 out_dir = base / f'cap-{sum(attempts.values())}'
                 out_dir.mkdir(parents=True, exist_ok=True)
-                done, errs = set(), {}
+                errs = {}
                 for spec in batch_specs:
                     sid = spec['sid']
                     attempts[sid] += 1
@@ -751,12 +750,11 @@ class EarlyStopAndBatchTests(unittest.TestCase):
                         vd.mkdir()
                         lp = out_dir / f'{sid}.scene.log'
                         lp.write_text('', encoding='utf-8')
-                        done.add(sid)
                         if on_scene_ready:
                             on_scene_ready(spec, vd, lp)
                     else:
                         errs[sid] = f'crash-{attempts[sid]}'
-                return out_dir, done, errs, {'pack_s': 0.1, 'compile_s': 0.1, 'client_s': 0.5}
+                return out_dir, errs, {'pack_s': 0.1, 'compile_s': 0.1, 'client_s': 0.5}
 
             def fake_render(scene, view_dir, log_path, topic, labels, **kw):
                 return {'scene': scene.id, 'topic': topic, 'videos': ['demo.mp4']}

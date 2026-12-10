@@ -1595,7 +1595,7 @@ def pack_demo_batches(items, *, max_batch_cost=BATCH_MAX_COST, max_batch_scenes=
         return batches
 
     solo_chunks = []
-    long_tails = []   # [[prefix_cost, tail_cost, [prefix...], obj], ...]
+    long_stops = []   # [(cost, obj), ...]: long demo_stop scenes run solo, after the giant scenes
     short_stops = []  # [(cost, obj), ...]
     regular = []      # [(cost, obj), ...]
     for obj, ticks, dual, wants_early_stop in items:
@@ -1604,7 +1604,7 @@ def pack_demo_batches(items, *, max_batch_cost=BATCH_MAX_COST, max_batch_scenes=
         if span >= solo_ticks or cost >= max_batch_cost:
             solo_chunks.append((cost, [obj]))
         elif wants_early_stop and span > 1000:
-            long_tails.append([0.0, cost, [], obj])
+            long_stops.append((cost, obj))
         elif wants_early_stop:
             short_stops.append((cost, obj))
         else:
@@ -1640,7 +1640,7 @@ def pack_demo_batches(items, *, max_batch_cost=BATCH_MAX_COST, max_batch_scenes=
 
     all_chunks = (
         solo_chunks
-        + [(tc[0] + tc[1], [*tc[2], tc[3]]) for tc in long_tails]
+        + [(cost, [obj]) for cost, obj in long_stops]
         + [(b[0], b[1]) for b in bins]
     )
     all_chunks.sort(key=lambda item: -item[0])
@@ -1696,13 +1696,13 @@ def _snapshot_log_slice(log_path, start_offset, dst_path):
     return end_offset
 
 
-def record_client_batch(source, builder, batch_specs, args, hold_ticks,
+def record_client_batch(source, builder, batch_specs, args,
                         capture_root=None, on_scene_ready=None):
     """Launch ONE hidden Minecraft client for ``batch_specs`` without running capture_museum's unused pose
     readout/contact sheet. Calls ``on_scene_ready(spec, view_dir, scene_log_path)`` as each scene finishes
     and supports early stop on the final scene's completion signal.
 
-    Returns ``(output_dir, completed_ids, errors_by_scene, batch_timings)``.
+    Returns ``(output_dir, errors_by_scene, batch_timings)``.
     """
     import capture_museum as cap
     import smoke_museum as smoke
@@ -1868,8 +1868,8 @@ def record_client_batch(source, builder, batch_specs, args, hold_ticks,
                     errors[batch_specs[active_idx]['sid']] = str(exc)
                 for rem in batch_specs[active_idx + 1:]:
                     errors.setdefault(rem['sid'], f'aborted after {batch_specs[active_idx]["sid"]} failed: {exc}')
-                return output, completed, errors, dict(pack_s=pack_s, compile_s=compile_s,
-                                                       client_s=round(time.monotonic() - t_client, 2))
+                return output, errors, dict(pack_s=pack_s, compile_s=compile_s,
+                                            client_s=round(time.monotonic() - t_client, 2))
             finally:
                 if proc.poll() is None:
                     _terminate_client(proc, wait_s=3.0)
@@ -1924,7 +1924,7 @@ def record_client_batch(source, builder, batch_specs, args, hold_ticks,
                 else:
                     errors.setdefault(spec['sid'], f'Missing frames.json in {view_dir}')
 
-        return output, completed, errors, dict(pack_s=pack_s, compile_s=compile_s, client_s=client_s)
+        return output, errors, dict(pack_s=pack_s, compile_s=compile_s, client_s=client_s)
 
 
 def _resolve_scene_spec(scene, args, hold_ticks):
@@ -2117,8 +2117,8 @@ def main(argv=None):
             def _on_ready(spec, view_dir, log_path):
                 encode_futures.append(enc_pool.submit(_encode_one, spec, view_dir, log_path, True))
 
-            out_dir, batch_done, batch_errs, timings = record_client_batch(
-                source, builder, batch, args, hold_ticks,
+            out_dir, batch_errs, timings = record_client_batch(
+                source, builder, batch, args,
                 capture_root=args.capture_dir, on_scene_ready=_on_ready,
             )
             cleanup_dirs.append(out_dir)
@@ -2126,13 +2126,13 @@ def main(argv=None):
                 fut.result()
         for spec in batch:
             scene_timings.setdefault(spec['sid'], {}).update(timings)
-        return batch_done, batch_errs
+        return batch_errs
 
     # Pass 1: run grouped batches, collecting any scenes that failed capture or encoding.
     retry_specs = []
     spec_by_id = {s['sid']: s for s in specs}
     for batch in group_client_batches(specs):
-        _, batch_errs = _run_batch_and_encode(batch)
+        batch_errs = _run_batch_and_encode(batch)
         for spec in batch:
             sid = spec['sid']
             if sid in succeeded:
@@ -2146,7 +2146,7 @@ def main(argv=None):
     for spec, first_reason in retry_specs:
         sid = spec['sid']
         print(f'Retrying {sid} (attempt 2/2)...', flush=True)
-        _, batch_errs = _run_batch_and_encode([spec])
+        batch_errs = _run_batch_and_encode([spec])
         if sid in succeeded:
             retried.append(sid)
         else:

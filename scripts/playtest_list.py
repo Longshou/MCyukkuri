@@ -415,19 +415,18 @@ def scene_fix(scene, verdict_ts, text, scenes, numbers):
     if set().union(*refs) == {scene}:
         if '未做' in text:
             return 'unfixed'
-        segment = [c for c in clauses if '修法' in c]
-        return 'fixed' if any(commit_after(h, verdict_ts) for c in segment for h in FIX_COMMIT.findall(c)) else 'unfixed'
+        fixes = [c.split('修法', 1)[1] for c in clauses if '修法' in c]
+        return 'fixed' if any(commit_after(h, verdict_ts) for s in fixes for h in FIX_COMMIT.findall(s)) else 'unfixed'
     single = [c for c, named in zip(clauses, refs) if named == {scene}]
     if not single:
         return 'ambiguous'
     if any('未做' in c for c in single):
         return 'unfixed'
-    if len(single) > 1:
+    fix_clauses = [c for c in single if '修法' in c]
+    if len(fix_clauses) != 1:
         return 'ambiguous'
-    clause = single[0]
-    if '修法' not in clause:
-        return 'ambiguous'
-    return 'fixed' if any(commit_after(h, verdict_ts) for h in FIX_COMMIT.findall(clause)) else 'unfixed'
+    return 'fixed' if any(commit_after(h, verdict_ts)
+                          for h in FIX_COMMIT.findall(fix_clauses[0].split('修法', 1)[1])) else 'unfixed'
 
 
 def fix_state(scene, verdict_ts, items, scenes, numbers):
