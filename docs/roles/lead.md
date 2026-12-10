@@ -62,7 +62,7 @@
 - 分工补充：
   - 台词全交 Gemini hydrogen（读 Wiki 后设计，重大的先登记给用户，简单自定，给足发挥空间与多样性；DeepSeek 不碰台词）。
   - DeepSeek 只做代码／文档／脚本且仅用 4.1 Flash（官方 `deepseek-flash`，余额不足经 pi 用 `opencode-go/deepseek-v4.1-flash`；周一至周五 9:00–12:00、14:00–18:00 价格翻倍少派，不急的放到时段外；不做规划、设计、生图、看图）。Fable、Codex、GPT、carbon、argon、kimi 不用；GLM 5.3 仅前两者皆不可用时备用。
-  - Gemini 力求一轮交付、不做反复迭代与截图迭代（看帧交 Haiku 或 `capture_review.py`），不设并发上限、由周／5 小时额度控制，派活前不必查额度；orchestrator neon 带队的大包在 Herdr 开交互会话。复杂实现先由 Sonnet（特别难时 Opus）出规划，任务说明列清要用的资产 ID；外部接口故障改派其他模型不原地重试；每次审查后按证据更新 `.local/refactor/model-notes/<模型>.md`。
+  - Gemini 力求一轮交付、不做反复迭代与截图迭代（看帧交 Haiku 或 `capture_review.py`），不设并发上限、由周／5 小时额度控制，派活前不必查额度；除台词、设计、美术与上述首版代码外不做规划、审查与审计（交 Claude）；orchestrator neon 带队的大包在 Herdr 开交互会话。复杂实现先由 Sonnet（特别难时 Opus）出规划，任务说明列清要用的资产 ID；外部接口故障改派其他模型不原地重试；每次审查后按证据更新 `.local/refactor/model-notes/<模型>.md`。
 - 额度：`bash .local/tools/claude_quota.sh` 看用量，快满暂停、临近重置有余量就用掉；Claude 紧张时优先让 Gemini 出设计与美术、DeepSeek 做机械活，代码等恢复再交 Sonnet。
 - 本机负载与禁止操作：禁止项（全盘／`.local/` 递归搜索、原地流编辑、`Set-Content`/`Out-File`、按映像名杀进程、环境转储、主检出破坏性 git 与直接改文件、工作树相对 `.local/refactor` 写报告等）由 `scripts/agent_guard.py` 钩子自动拦截，被拦即用其给出的替代命令。冒烟、截图与录像默认走 Colab 热池（`scripts/colab_pool.py`），本机编译经 `scripts/javac_serial.py`、回退本机冒烟经 `smoke_slots.py` 排队，冒烟守[冒烟预算](smoke-approver.md)（超额指派第三方代理审）；检查器校准优先重放已有日志；用户说停即停全部工人并关会话／页签，限流后开新代理“从提交继续”。
 - 失败处理：同一链路失败两轮就换思路、改由总负责人写设计（交 Opus 实现则由 Opus 设计），不再调参；卡住的工人加人组队；偶发回归找隐藏起始分叉，主线与分支各跑 20+ 次对比，修在共享归属处。
