@@ -42,7 +42,7 @@
    - 若改动 Java，再跑 `bash scripts/javac_check.sh <工作树>` 与对应场景冒烟。
 7. **试听与预览**：
    - 语音试听：不加 `--no-index` 运行 `build_aquestalk_dialogue.py` 后，打开 `art/audio/aquestalk/` 目录下的生成试听页 `index.html` 按事件、种族、档位搜索试听。
-   - 演出与节奏预览：见 [演出放映室](../preview/README.md)，运行 `<py> scripts/build_preview_hub.py` 与 `<py> scripts/serve_review.py --port 8766` 后访问 `http://127.0.0.1:8766/.local/previews/`（单项演出用 `preview.py moment <id>`，其中含对白节奏演示）。
+   - 演出与节奏预览：见 [演出放映室](../preview/README.md)，运行 `<py> scripts/build_preview_hub.py` 与 `<py> scripts/serve_review.py --port 8767` 后访问 `http://127.0.0.1:8767/.local/previews/`（单项演出用 `preview.py moment <id>`，其中含对白节奏演示）。
 
 ## 4. 常见错误
 

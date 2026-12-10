@@ -14,7 +14,7 @@ from functools import lru_cache
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 sys.path.insert(0, str(ROOT/'scripts'))
-from preview import SHARED, sheet, read as read_json  # noqa: E402
+from preview import REVIEW_BASE, SHARED, sheet, read as read_json  # noqa: E402
 from PIL import Image  # noqa: E402
 
 OUT = SHARED/'.local/previews/sukkiri-plan'
@@ -151,7 +151,7 @@ def main():
     for name, source in REFS.items():
         shutil.copy2(ROOT/'wiki/art-references'/source, OUT/'refs'/name)
     (OUT/'index.html').write_text((HERE/'page.html').read_text(encoding='utf-8'), encoding='utf-8')
-    print('http://127.0.0.1:8766/.local/previews/sukkiri-plan/index.html')
+    print(f'{REVIEW_BASE}/.local/previews/sukkiri-plan/index.html')
 
 
 if __name__ == '__main__':

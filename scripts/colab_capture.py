@@ -331,7 +331,7 @@ def publish_finished_demos(extract_dir, source, error, *, commit=None, no_inbox=
                 already_published.add(src_topic.name)
         videos = len(mp4s)
         print(f'Demo output (finished before the job failed): {dst_topic} '
-              f'(url=http://127.0.0.1:8766/.local/previews/{src_topic.name}/index.html, videos={videos})', flush=True)
+              f'(url={preview.REVIEW_BASE}/.local/previews/{src_topic.name}/index.html, videos={videos})', flush=True)
 
 
 def add_common_flags(subparser):
@@ -643,7 +643,7 @@ def run_demo_orchestrator(scene_ids, source, args, parser, scenes_meta, seed_pat
                     except OSError as exc:
                         print(f'Failed to finalize published demo {topic}: {exc}', file=sys.stderr, flush=True)
                         continue
-                    print(f'Demo output: {dst_topic} (url=http://127.0.0.1:8766/.local/previews/{topic}/index.html, '
+                    print(f'Demo output: {dst_topic} (url={preview.REVIEW_BASE}/.local/previews/{topic}/index.html, '
                           f'videos={demo["videos"]}, inbox={"skipped" if args.no_inbox or not demo["videos"] else topic})', flush=True)
             else:
                 fail_dir = server.COMMON / '.local/captures' / f'colab-demo-failed-{time.strftime("%Y%m%d-%H%M%S")}-{secrets.token_hex(2)}'

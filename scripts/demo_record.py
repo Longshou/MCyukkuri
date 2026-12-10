@@ -1288,7 +1288,7 @@ def render_demo_page(scene, view_dir, log_path, topic, labels, decision=None,
     return dict(
         scene=scene.id, topic=topic, title=page_title,
         preview_dir=str(out_dir),
-        url=f'http://127.0.0.1:8766/.local/previews/{topic}/index.html',
+        url=f'{preview.REVIEW_BASE}/.local/previews/{topic}/index.html',
         videos=[str(out_dir / v['file']) for v in video_entries],
         subtitles=str(out_dir / 'subtitles.json'),
         inbox_id=topic if add_inbox else None,

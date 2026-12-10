@@ -1,8 +1,8 @@
 """Offline preview generator and review inbox CLI; run `<subcommand> --help` for options.
 
 Outputs go to main `.local/previews/<topic>/` (override via `MCYUKKURI_PREVIEWS`; requires Pillow + Node.js,
-plus local ffmpeg under `.local/tools/video-decode/` for video/capture). Run `scripts/serve_review.py --port 8766`
-to view locally. Subcommands:
+plus local ffmpeg under `.local/tools/video-decode/` for video/capture). Run `scripts/serve_review.py` (default port
+8767) to view locally. Subcommands:
     strip <topic> --model M --clip C --times 0s,5t,... [--beats FILE] [--view AZ EL] [--wall X Z DIST]
         [--yaw DEG...] [--hat-prop ID --hat-form F] [--hull ID [--hull-rock]] [--partner M] [--face/--face-preset/
         --texture/--draft-clip] [--before REF]   # self-check only; refuses --decision
@@ -20,7 +20,9 @@ to view locally. Subcommands:
     inbox add <ID> --title T --decision Q [--entry E | --url U] [--kind review|motion|art|decision|playtest]
         [--look-only] [--questions-json FILE] [--scene ID]   # enforces preview.py faces|video generator meta on
         # comparison pages, rolls `demo-*` into the demos rollup card, atomically updates & verifies index.html
-    inbox remove <ID> | verdicts   # remove inbox entry or dump decision choices & latest review verdicts JSON
+    inbox remove <ID> | inbox prune [--dry-run] | verdicts
+        # remove an entry, remove every demo/playtest card whose current verdict is a pass, or dump decision choices &
+        # latest review verdicts JSON
 """
 import argparse
 import base64
@@ -42,6 +44,7 @@ from urllib.parse import urlencode
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 import headless_server as server
+from serve_review import REVIEW_BASE
 
 ROOT = Path(__file__).resolve().parents[1]
 SHARED = Path(subprocess.check_output(
@@ -1402,8 +1405,24 @@ def inbox(args):
             item['tag'] = 'look-only'
         item['kind'] = kind
         items = [old for old in items if old['id'] != args.id] + [item]
+        verify = [(args.id, True)]
+    elif args.action == 'prune':
+        import playtest_list
+
+        records = verdict_records(OUT)
+        accepting = playtest_list.demo_scenes()
+        removed = [item for item in items if passed_card(OUT, item, records, accepting)]
+        for item in removed:
+            print(f'{"would remove" if args.dry_run else "remove"} {item["id"]}')
+        print(f'prune: {len(removed)} card(s) {"would be " if args.dry_run else ""}removed')
+        if args.dry_run or not removed:
+            return
+        gone = {item['id'] for item in removed}
+        items = [item for item in items if item['id'] not in gone]
+        verify = [(ident, False) for ident in gone]
     else:
         items = [item for item in items if item['id'] != args.id]
+        verify = [(args.id, False)]
     for item in items:
         if item.get('kind') not in KINDS:
             item['kind'] = infer_kind(item)
@@ -1411,7 +1430,8 @@ def inbox(args):
     catalog = OUT/'entries.json'
     try:
         refresh_inbox(OUT, read(catalog)['entries'] if catalog.is_file() else [], force=True)
-        verify_inbox_card(target, args.id, expect_present=(args.action == 'add'), items=items)
+        for ident, present in verify:
+            verify_inbox_card(target, ident, expect_present=present, items=items)
     except Exception:
         if previous_items is None:
             items_path.unlink(missing_ok=True)
@@ -1566,6 +1586,34 @@ def demo_verdict(out, card_id, accepting=None):
     return playtest_list.playtest_verdict(scene), 'playtest'
 
 
+def demo_stale(out, card_id, record, digest=None):
+    """demo_card's 录像比结论新: the record is older than the card's video, so it reviewed a replaced recording. `digest`
+    saves the second read when the caller already loaded it; a card without a video has no capture time and is never stale."""
+    if digest is None:
+        path = Path(out)/card_id/'digest.json'
+        digest = read(path) if path.is_file() else {}
+    recorded = digest.get('recording', {}).get('recorded') or ''
+    return bool(record and recorded and record['ts'] < recorded)
+
+
+def passed_card(out, item, records, accepting=None):
+    """Whether a demo or playtest inbox card carries a current pass, so `inbox prune` removes it. The verdict id is
+    demo_verdict's (a watch-only scene keeps its playtest id; every other demo its own). A manual playtest card uses its
+    resolved scene's id (a number like `WT-13` names the same scene as the live row) and its pass is judged against that
+    scene's demo video: pruning it while the video is newer would drop it from demo_scenes() and flip the paired
+    `demo-<scene>` card back to its retired id. `demo_stale` keeps every verdict older than its video."""
+    import playtest_list
+
+    if is_demo(item):
+        record = records.get(demo_verdict(out, item['id'], accepting)[0])
+        return bool(record and record['verdict'] == 'pass' and not demo_stale(out, item['id'], record))
+    scene = playtest_list.scene_named(item.get('scene') or '')
+    if scene is None:
+        return False
+    record = records.get(playtest_list.playtest_verdict(scene.id))
+    return bool(record and record['verdict'] == 'pass' and not demo_stale(out, f'demo-{scene.id}', record))
+
+
 def verdict_records(out=None):
     from review_verdicts import latest
 
@@ -1597,7 +1645,7 @@ def demo_card(item, digest, records, out, accepting=None):
     record = records.get(verdict)
     recorded = digest.get('recording', {}).get('recorded') or ''
     chips = f'<span class="badge">待审</span><span class="chip-status">录像 {E(recorded[5:16].replace("T", " "))}</span>'
-    if record and recorded and record['ts'] < recorded:
+    if demo_stale(out, ident, record, digest):
         chips += '<span class="chip-status retest">录像比结论新</span>'
     if digest.get('flags'):
         chips += f'<span class="chip-status">自动标记 {len(digest["flags"])}</span>'
@@ -1808,6 +1856,8 @@ def parser():
             p.add_argument('--kind', choices=sorted([*KINDS, 'review']), help='review requires a preview.py faces|video page; motion/art get pass/fail buttons; decision asks numbered questions; default inferred from url and entry')
             p.add_argument('--scene', help='with --kind playtest, list this museum scene beside the live rows')
             p.add_argument('--questions-json', help='with --kind decision, JSON file [{"q": "...", "options": [...], "recommended": 0}]')
+    ib.add_parser('prune').add_argument('--dry-run', action='store_true',
+                                        help='print the cards whose current verdict is a pass, change nothing')
     commands.add_parser('verdicts', help='print the latest verdict per id as JSON')
     fp = commands.add_parser('faces', help='before/after runtime faces in the standard review layout (Reimu + Marisa)')
     fp.add_argument('topic', type=valid_topic)
@@ -1883,6 +1933,12 @@ def parser():
 
 
 def main():
+    # The inbox, verdict and error lines carry Chinese notes: write UTF-8 whatever the console code page or capture layer
+    # would otherwise choose, and never die on a record that already holds a lone surrogate (same guarantee as
+    # check_doc_refs.py and check_todo.py).
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, 'reconfigure'):
+            stream.reconfigure(encoding='utf-8', errors='replace')
     server.below_normal_priority()
     args = parser().parse_args()
     try:
@@ -1961,7 +2017,7 @@ def main():
             relative = f'{args.topic}/viewer.html?' + viewer_query(args)
         elif args.command == 'moment':
             relative = moment_url(args).removeprefix('../')
-        print('http://127.0.0.1:8766/.local/previews/'+relative)
+        print(f'{REVIEW_BASE}/.local/previews/'+relative)
     except (ValueError, OSError, RuntimeError, subprocess.CalledProcessError) as error:
         print(f'preview: {error}', file=sys.stderr)
         return 1

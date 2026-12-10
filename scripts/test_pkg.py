@@ -110,6 +110,9 @@ class RepoTest(unittest.TestCase):
         run(self.root, 'init', '--bare', '-b', 'main', 'remote.git')
         self.main = self.clone('main')
         commit(self.main, 'base', '.gitignore', IGNORE)
+        # doc-refs runs on every land, so even a fake tree whose changes select no document gate must have its script.
+        write(self.main/'scripts/check_doc_refs.py', '"""Fake doc-refs check: the fixture repos have no docs."""\n')
+        run(self.main, 'add', 'scripts/check_doc_refs.py')
         commit(self.main, 'base docs', 'docs/TODO.md', '# 待办\n')
         run(self.main, 'push', '-q', 'origin', 'HEAD:main')
 

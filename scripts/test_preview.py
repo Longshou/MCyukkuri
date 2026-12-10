@@ -658,5 +658,173 @@ assert.deepEqual(viewerRoute(''),{model:null,action:'idle',expression:'auto',aut
         self.assertEqual(ok_entry.returncode, 0, ok_entry.stderr)
 
 
+class InboxPruneTests(unittest.TestCase):
+    """`inbox prune` reads the same verdict ids the pages write and keeps anything that is not a current pass."""
+
+    CLI = """
+from pathlib import Path
+import sys
+import preview
+import review_verdicts
+review_verdicts.LOG = Path(sys.argv.pop(1))
+sys.exit(preview.main())
+"""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.base = Path(self.tmp.name)
+        self.out = self.base/'previews'
+        self.inbox = self.out/'inbox'
+        self.inbox.mkdir(parents=True)
+        self.log = self.base/'reports/verdicts.jsonl'
+        self.items = [
+            dict(id='demo-current', title='现在通过', decision='看录像', kind='motion', url='../demo-current/index.html'),
+            dict(id='demo-stale', title='旧结论', decision='看录像', kind='motion', url='../demo-stale/index.html'),
+            dict(id='demo-fail', title='不通过', decision='看录像', kind='motion', url='../demo-fail/index.html'),
+            dict(id='demo-waiting', title='待审', decision='看录像', kind='motion', url='../demo-waiting/index.html'),
+        ]
+        (self.inbox/'items.json').write_text(json.dumps(self.items, ensure_ascii=False), encoding='utf-8')
+        recorded = {'demo-current': '2026-12-01T00:00:00+00:00', 'demo-stale': '2026-12-05T00:00:00+00:00',
+                    'demo-fail': '2026-12-01T00:00:00+00:00', 'demo-waiting': '2026-12-01T00:00:00+00:00'}
+        for ident, stamp in recorded.items():
+            demo = self.out/ident
+            demo.mkdir()
+            (demo/'digest.json').write_text(json.dumps(
+                dict(scene=dict(id=ident[len('demo-'):]), recording=dict(recorded=stamp))), encoding='utf-8')
+        self.write_records([
+            dict(id='demo-current', verdict='pass', ts='2026-12-08T00:00:00+00:00'),   # newer than its video
+            dict(id='demo-stale', verdict='pass', ts='2026-12-01T00:00:00+00:00'),     # older than the re-recorded video
+            dict(id='demo-fail', verdict='fail', ts='2026-12-08T00:00:00+00:00'),
+        ])
+
+    def write_records(self, records):
+        self.log.parent.mkdir(parents=True, exist_ok=True)
+        self.log.write_text(''.join(json.dumps(dict(record, reasons=record.get('reasons', []),
+                                                    note=record.get('note', '')), ensure_ascii=False) + '\n'
+                                    for record in records), encoding='utf-8')
+
+    def run_cli(self, *args, env=None):
+        return subprocess.run([sys.executable, '-c', self.CLI, str(self.log), *args], cwd=ROOT/'scripts',
+                              env={**os.environ, 'MCYUKKURI_PREVIEWS': str(self.out), 'PYTHONUTF8': '1', **(env or {})},
+                              capture_output=True)
+
+    def test_prune_removes_a_current_pass_and_keeps_stale_fail_and_waiting(self):
+        before = (self.inbox/'items.json').read_bytes()
+        dry = self.run_cli('inbox', 'prune', '--dry-run')
+        self.assertEqual(dry.returncode, 0, dry.stderr.decode('utf-8', 'replace'))
+        self.assertIn('would remove demo-current', dry.stdout.decode('utf-8'))
+        self.assertIn('prune: 1 card(s) would be removed', dry.stdout.decode('utf-8'))
+        self.assertEqual((self.inbox/'items.json').read_bytes(), before)
+
+        result = self.run_cli('inbox', 'prune')
+        self.assertEqual(result.returncode, 0, result.stderr.decode('utf-8', 'replace'))
+        stdout = result.stdout.decode('utf-8')
+        self.assertIn('remove demo-current', stdout)
+        self.assertIn('prune: 1 card(s) removed', stdout)
+        for kept in ('demo-stale', 'demo-fail', 'demo-waiting'):
+            self.assertNotIn(f'remove {kept}', stdout)
+        remaining = [item['id'] for item in json.loads((self.inbox/'items.json').read_text(encoding='utf-8'))]
+        self.assertEqual(remaining, ['demo-stale', 'demo-fail', 'demo-waiting'])
+        index = (self.inbox/'index.html').read_text(encoding='utf-8')
+        self.assertNotIn('demo-current', index)
+        demos = (self.out/'demos/index.html').read_text(encoding='utf-8')
+        self.assertNotIn('demo-current', demos)
+        for kept in ('demo-stale', 'demo-fail', 'demo-waiting'):
+            self.assertIn(f'data-card-id="{kept}"', demos)
+
+    def test_a_manual_playtest_card_uses_the_runtime_verdict_id(self):
+        import playtest_list
+        import preview
+
+        item = dict(id='pt-pile', title='试玩', decision='看', kind='playtest', scene='pile_guard')
+        with mock.patch.object(playtest_list, 'playtest_verdict', return_value='playtest.pile_guard.abcdef012'):
+            self.assertTrue(preview.passed_card(self.out, item, {
+                'playtest.pile_guard.abcdef012': dict(verdict='pass', ts='2026-12-08T00:00:00+00:00')}))
+            self.assertFalse(preview.passed_card(self.out, item, {
+                'playtest.pile_guard.abcdef012': dict(verdict='fail', ts='2026-12-08T00:00:00+00:00')}))
+            self.assertFalse(preview.passed_card(self.out, item, {}))
+
+    def prune(self, accepting, items, records):
+        """Run `inbox prune` in process with a fixed watch-only set and runtime, so the demo/playtest pairing is deterministic."""
+        import argparse
+        import playtest_list
+        import preview
+
+        (self.inbox/'items.json').write_text(json.dumps(items, ensure_ascii=False), encoding='utf-8')
+        self.write_records(records)
+        stdout = io.StringIO()
+        with mock.patch.object(preview, 'OUT', self.out), \
+                mock.patch.object(playtest_list, 'demo_scenes', return_value=accepting), \
+                mock.patch.object(playtest_list, 'installed_commit', return_value='abcdef012' + '0' * 31), \
+                contextlib.redirect_stdout(stdout):
+            preview.inbox(argparse.Namespace(action='prune', dry_run=False))
+        return stdout.getvalue()
+
+    def write_demo(self, ident, scene, recorded):
+        (self.out/ident).mkdir()
+        (self.out/ident/'digest.json').write_text(json.dumps(
+            dict(scene=dict(id=scene), recording=dict(recorded=recorded))), encoding='utf-8')
+
+    def test_prune_handles_a_watch_only_demo_under_its_playtest_id(self):
+        items = [dict(id='demo-greet_close', title='打招呼', decision='看录像', kind='motion',
+                      url='../demo-greet_close/index.html'),
+                 dict(id='demo-rest_aboard', title='歇息', decision='看录像', kind='motion',
+                      url='../demo-rest_aboard/index.html')]
+        self.write_demo('demo-greet_close', 'greet_close', '2026-12-01T00:00:00+00:00')
+        self.write_demo('demo-rest_aboard', 'rest_aboard', '2026-12-05T00:00:00+00:00')
+        stdout = self.prune(['greet_close', 'rest_aboard'], items, [
+            dict(id='playtest.greet_close.abcdef012', verdict='pass', ts='2026-12-08T00:00:00+00:00'),   # current
+            dict(id='playtest.rest_aboard.abcdef012', verdict='pass', ts='2026-12-01T00:00:00+00:00'),  # older than its video
+        ])
+        self.assertIn('remove demo-greet_close', stdout)
+        self.assertNotIn('remove demo-rest_aboard', stdout)
+        self.assertEqual([item['id'] for item in json.loads((self.inbox/'items.json').read_text(encoding='utf-8'))],
+                         ['demo-rest_aboard'])
+        demos = (self.out/'demos/index.html').read_text(encoding='utf-8')
+        self.assertIn('data-verdict-id="playtest.rest_aboard.abcdef012"', demos)
+
+    def test_prune_keeps_a_watch_only_manual_card_while_its_demo_video_is_newer(self):
+        import playtest_list
+        import preview
+
+        items = [dict(id='playtest-rest', title='歇息', decision='看', kind='playtest', scene='rest_aboard'),
+                 dict(id='demo-rest_aboard', title='歇息', decision='看录像', kind='motion',
+                      url='../demo-rest_aboard/index.html')]
+        self.write_demo('demo-rest_aboard', 'rest_aboard', '2026-12-05T00:00:00+00:00')
+        stale = [dict(id='playtest.rest_aboard.abcdef012', verdict='pass', ts='2026-12-01T00:00:00+00:00')]
+        stdout = self.prune(['rest_aboard'], items, stale)
+        self.assertNotIn('remove playtest-rest', stdout)
+        self.assertNotIn('remove demo-rest_aboard', stdout)
+        self.assertEqual([item['id'] for item in json.loads((self.inbox/'items.json').read_text(encoding='utf-8'))],
+                         ['playtest-rest', 'demo-rest_aboard'])
+        # The kept manual card still keeps the scene in demo_scenes(), so the paired demo keeps its playtest id.
+        self.assertEqual(preview.demo_verdict(self.out, 'demo-rest_aboard', ['rest_aboard'])[0],
+                         playtest_list.playtest_verdict('rest_aboard'))
+
+        current = [dict(id='playtest.rest_aboard.abcdef012', verdict='pass', ts='2026-12-08T00:00:00+00:00')]
+        stdout = self.prune(['rest_aboard'], items, current)
+        self.assertIn('remove playtest-rest', stdout)
+        self.assertIn('remove demo-rest_aboard', stdout)
+        self.assertEqual(json.loads((self.inbox/'items.json').read_text(encoding='utf-8')), [])
+
+    def test_prune_resolves_a_scene_number_to_its_scene_id(self):
+        items = [dict(id='playtest-wt13', title='WT-13 亲油护崽引开', decision='看', kind='playtest', scene='WT-13')]
+        stdout = self.prune(['sacrifice'], items, [
+            dict(id='playtest.sacrifice.abcdef012', verdict='pass', ts='2026-12-08T00:00:00+00:00')])
+        self.assertIn('remove playtest-wt13', stdout)
+        self.assertEqual(json.loads((self.inbox/'items.json').read_text(encoding='utf-8')), [])
+
+    def test_verdicts_prints_a_multi_byte_note_as_utf8_with_a_non_utf8_stdout(self):
+        # The note ends in 。 (e3 80 82): the printer must emit UTF-8 whatever code page the console or capture layer
+        # announces, so a UTF-8 reader never sees replacement bytes at the last character.
+        self.write_records([dict(id='demo-multi', verdict='pass', note='完全和表现内容不符。',
+                                 ts='2026-12-08T00:00:00+00:00')])
+        result = self.run_cli('verdicts', env={'PYTHONIOENCODING': 'cp1252'})
+        self.assertEqual(result.returncode, 0, result.stderr.decode('utf-8', 'replace'))
+        text = result.stdout.decode('utf-8')
+        self.assertEqual(json.loads(text[text.index('{'):])['demo-multi']['note'], '完全和表现内容不符。')
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)
