@@ -43,7 +43,7 @@
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa.json": "92993ded5ad55f5e029ca674e6fb15295fe02a99",
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa_deibu.json": "703c46500c06183d7fc5fec9183762d62477646d",
       "src/main/resources/assets/mcyukkuri/yukkuri/remilia.json": "b167f9f55622eb74897256bbe8a7b3e3dd74841c",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "172a7a84f0c97ccdb392ffc90120688e6b4738e0",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "a7e24596b5dccd30a604ce1f5b58743d0eadaf2f",
       "standards/yukkuri-library/drafts/remains/recipe.json": "9420c9f6fc87bac502e92823a034a2979c08917b",
       "standards/yukkuri-library/interactions/marisa-hat-vessel/geometry.json": "1f4b7b475cb252df57c785a7716e15849cdd3526",
       "standards/yukkuri-v1/components/common/stem.json": "4e3efa4dc2f237de864da9c0834fdb0a823d86a1",
@@ -77,7 +77,7 @@
       "src/main/resources/assets/mcyukkuri/yukkuri/patchouli.json": "12f27d4976d9a6238152f8e87a703df2f8c7372c",
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu.json": "1a93584d30d3896a0fb4cb41c4783ccf21f00ddd",
       "src/main/resources/assets/mcyukkuri/yukkuri/remilia.json": "b167f9f55622eb74897256bbe8a7b3e3dd74841c",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "172a7a84f0c97ccdb392ffc90120688e6b4738e0",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "a7e24596b5dccd30a604ce1f5b58743d0eadaf2f",
       "standards/yukkuri-library/drafts/remains/recipe.json": "9420c9f6fc87bac502e92823a034a2979c08917b",
       "standards/yukkuri-library/interactions/marisa-hat-vessel/geometry.json": "1f4b7b475cb252df57c785a7716e15849cdd3526",
       "standards/yukkuri-v1/components/common/stem.json": "4e3efa4dc2f237de864da9c0834fdb0a823d86a1"

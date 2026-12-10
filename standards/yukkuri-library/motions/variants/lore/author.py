@@ -1502,10 +1502,15 @@ def clip_think(action, t, c, height):
 @clip('nervous')
 def clip_nervous(action, t, c, height):
     s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
-    ph = 2*math.pi*t/c['hop_seconds']; k = c['shrink']
-    s = [1-.5*k, 1-k, 1-.5*k]; shift[0] = c['tremble_units']*math.sin(2*math.pi*c['tremble_hz']*t)
-    q = bump((t % c['hop_seconds'])/c['hop_seconds']); lift = c['hop_ratio']*height*q
-    s = [s[0]*(1-.015*q), s[1]*(1+.03*q), s[2]*(1-.015*q)]; r = [-2, c['glance']*math.sin(2*math.pi*t/c['glance_seconds']), c['shudder']*math.sin(ph*2)]
+    d = c['duration']
+    # Grounded uneasy fidget (PD-31, HD-04): no high-frequency tremble or hopping; slow cautious left-pause-right glance
+    # with subtle uneasy breathing and slight hesitant weight shift, keeping combined pitch+roll well under 6 degrees.
+    glance_u = keyed(t, [(0, 0), (.38, 1), (.86, 1), (1.2, 0), (1.58, -1), (2.06, -1), (d, 0)])
+    breath = math.sin(2 * math.pi * c['breath_cycles'] * t / d)
+    k = c['shrink'] + c['breath_amp'] * (1 - breath) * .5
+    s = [1 + .35 * k, 1 - k, 1 + .35 * k]
+    shift[0] = c['sway_units'] * glance_u
+    r = [c['tuck_pitch'] + .5 * breath, c['glance'] * glance_u, c['tilt'] * glance_u]
     return s, r, lift, shift
 
 

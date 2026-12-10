@@ -561,7 +561,7 @@ MOUTH_ART = {
     # Canonical deep-brown (#48352e) versions of existing wide-open mouths
     'mouth_cry': [
         '..............',
-        '.....A....A...',
+        '...A......A...',
         '...AAAAAAAA...',
         '...AAMMMMMA...',
         '...AAMMMMMA...',
@@ -941,6 +941,7 @@ for _kind, _fids in (
         'squeezed_frown', 'squeezed_frown_b', 'teary', 'teary_b',
         'teary_frown', 'teary_frown_b', 'teary_pant', 'teary_pant_b',
         'teary_sleep', 'teary_sleep_b', 'teary_tongue', 'teary_tongue_b',
+        'mouth_full_worried',
     )),
     ('brow_worry_strong', (
         'cry', 'cry_b', 'open_cry', 'open_cry_b',

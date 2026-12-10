@@ -9,18 +9,18 @@
   "inputs": {
     "buckets": {
       "standards/yukkuri-library/drafts/remains/": "3b008402570e4f55416e6463e1b8ec72de86df50484268f1d1b48bd7f161a98d",
-      "standards/yukkuri-library/drafts/remains/assembled/": "9accaba5e03e86dc1c3326189942ee2aa2e64c7d56a219e288d27957229f4b23",
-      "standards/yukkuri-library/drafts/remains/assembled/alice/": "7eca6ce9211a0afc758ae3f05f3965327280a884c72f92471ac03ba27d4f1cdd",
-      "standards/yukkuri-library/drafts/remains/assembled/chen/": "4b8b71e31fede8fbea14f107209b611a914d152d6b5a65d48556cd872461d0dc",
-      "standards/yukkuri-library/drafts/remains/assembled/flandre/": "2c739aa845f885ab5a24b16752950aa193e0bec227cf6e6360fd4d0f4b8d378a",
-      "standards/yukkuri-library/drafts/remains/assembled/marisa/": "f4c2e3caae5b5179be04abef5d1f7ced85d3688bc5292dd8c24e875d1754a33d",
-      "standards/yukkuri-library/drafts/remains/assembled/marisa_tsumuri/": "36a7f51da11f989252dfbba292839aeaef0874427b28d1eaa834aa934b6b3e31",
-      "standards/yukkuri-library/drafts/remains/assembled/patchouli/": "d4af5b92d201e697ebd995a98ea409aed0897eb3a89cda0e5fba663bf3ff95bc",
-      "standards/yukkuri-library/drafts/remains/assembled/reimu/": "d4fe4dde93c23b039bc5ff436e34f4693c6de7298eb2b3b305af3ddd74a7c39d",
-      "standards/yukkuri-library/drafts/remains/assembled/reimu_deibu/": "c4d91a8b62bff3c05f110a9def39d387e05c458ac0365d21f314d87269257809",
-      "standards/yukkuri-library/drafts/remains/assembled/reimu_wasa/": "83b5d0bce350af786c6454b6f43b92a6969bfbc6265de3c81024fe494dc72c48",
-      "standards/yukkuri-library/drafts/remains/assembled/reimu_wasa_deibu/": "80112f295165ed5ff30388740b4ce0a1d6a35b6baf3dc3b04e7019719337221f",
-      "standards/yukkuri-library/drafts/remains/assembled/remilia/": "313f736ffa73d2a1131359e43fe613b2b764af70446304c32534b2bf98b34d64",
+      "standards/yukkuri-library/drafts/remains/assembled/": "4ee66ad326e09dd515799e222536ef10c4344c26170056792545d2ed9e1dbd2a",
+      "standards/yukkuri-library/drafts/remains/assembled/alice/": "2d6902b99a8e29eb71913c8162e76094991d98341d5821cda604799a02f91b95",
+      "standards/yukkuri-library/drafts/remains/assembled/chen/": "ebbb61140e30e90fe4a4e3a89b65aa17cd91455028c20273fc8dfcd45f273274",
+      "standards/yukkuri-library/drafts/remains/assembled/flandre/": "67575530a549191d6718e3d2a087be20cb496518dbfedec0875324b6a318c1bb",
+      "standards/yukkuri-library/drafts/remains/assembled/marisa/": "e95bc8f1530ea33f645a29c107cb553876d898e4b0f7978cc29b1611fb3bfb25",
+      "standards/yukkuri-library/drafts/remains/assembled/marisa_tsumuri/": "39b97099e388fb9fb0626688ada6082ed78caea62a50fea5b6150d698de52128",
+      "standards/yukkuri-library/drafts/remains/assembled/patchouli/": "aeb5681f33db94f5b5bd2ed8e17d7399c6d91ae76360220aa58e4a7986f14b89",
+      "standards/yukkuri-library/drafts/remains/assembled/reimu/": "23ed7429fdf70adc6a5b9db1ac8c4180925ffad489e0d218b8931aa2e460ba19",
+      "standards/yukkuri-library/drafts/remains/assembled/reimu_deibu/": "8ff6ca87f9dff9081d8dd7922ba118098be747a76fd1027d6722d6633018f490",
+      "standards/yukkuri-library/drafts/remains/assembled/reimu_wasa/": "5dfc7db390ac05666885bb0722a470839c23807c92f1e713ebadd22176b630f9",
+      "standards/yukkuri-library/drafts/remains/assembled/reimu_wasa_deibu/": "4810df0ecd562f641dcd1281d63cc90bfcc31e81081f577ec37fc718e0823abe",
+      "standards/yukkuri-library/drafts/remains/assembled/remilia/": "780fbcfd38a214b92a071cd4aff02064e4e8feee7813771c0adcff7d9e898739",
       "standards/yukkuri-library/drafts/remains/assembled/shared/": "154ddb44b6d0faeaeda0d23f4350ad4d2d3adc9b799acf9548d861a4634842ae"
     }
   },
@@ -33,30 +33,30 @@
   "reads": {
     "buckets": {
       "standards/yukkuri-library/drafts/remains/": "3b008402570e4f55416e6463e1b8ec72de86df50484268f1d1b48bd7f161a98d",
-      "standards/yukkuri-library/drafts/remains/assembled/": "9accaba5e03e86dc1c3326189942ee2aa2e64c7d56a219e288d27957229f4b23",
-      "standards/yukkuri-library/drafts/remains/assembled/alice/": "7eca6ce9211a0afc758ae3f05f3965327280a884c72f92471ac03ba27d4f1cdd",
-      "standards/yukkuri-library/drafts/remains/assembled/chen/": "4b8b71e31fede8fbea14f107209b611a914d152d6b5a65d48556cd872461d0dc",
-      "standards/yukkuri-library/drafts/remains/assembled/flandre/": "2c739aa845f885ab5a24b16752950aa193e0bec227cf6e6360fd4d0f4b8d378a",
-      "standards/yukkuri-library/drafts/remains/assembled/marisa/": "f4c2e3caae5b5179be04abef5d1f7ced85d3688bc5292dd8c24e875d1754a33d",
-      "standards/yukkuri-library/drafts/remains/assembled/marisa_tsumuri/": "36a7f51da11f989252dfbba292839aeaef0874427b28d1eaa834aa934b6b3e31",
-      "standards/yukkuri-library/drafts/remains/assembled/patchouli/": "d4af5b92d201e697ebd995a98ea409aed0897eb3a89cda0e5fba663bf3ff95bc",
-      "standards/yukkuri-library/drafts/remains/assembled/reimu/": "d4fe4dde93c23b039bc5ff436e34f4693c6de7298eb2b3b305af3ddd74a7c39d",
-      "standards/yukkuri-library/drafts/remains/assembled/reimu_deibu/": "c4d91a8b62bff3c05f110a9def39d387e05c458ac0365d21f314d87269257809",
-      "standards/yukkuri-library/drafts/remains/assembled/reimu_wasa/": "83b5d0bce350af786c6454b6f43b92a6969bfbc6265de3c81024fe494dc72c48",
-      "standards/yukkuri-library/drafts/remains/assembled/reimu_wasa_deibu/": "80112f295165ed5ff30388740b4ce0a1d6a35b6baf3dc3b04e7019719337221f",
-      "standards/yukkuri-library/drafts/remains/assembled/remilia/": "313f736ffa73d2a1131359e43fe613b2b764af70446304c32534b2bf98b34d64",
+      "standards/yukkuri-library/drafts/remains/assembled/": "4ee66ad326e09dd515799e222536ef10c4344c26170056792545d2ed9e1dbd2a",
+      "standards/yukkuri-library/drafts/remains/assembled/alice/": "2d6902b99a8e29eb71913c8162e76094991d98341d5821cda604799a02f91b95",
+      "standards/yukkuri-library/drafts/remains/assembled/chen/": "ebbb61140e30e90fe4a4e3a89b65aa17cd91455028c20273fc8dfcd45f273274",
+      "standards/yukkuri-library/drafts/remains/assembled/flandre/": "67575530a549191d6718e3d2a087be20cb496518dbfedec0875324b6a318c1bb",
+      "standards/yukkuri-library/drafts/remains/assembled/marisa/": "e95bc8f1530ea33f645a29c107cb553876d898e4b0f7978cc29b1611fb3bfb25",
+      "standards/yukkuri-library/drafts/remains/assembled/marisa_tsumuri/": "39b97099e388fb9fb0626688ada6082ed78caea62a50fea5b6150d698de52128",
+      "standards/yukkuri-library/drafts/remains/assembled/patchouli/": "aeb5681f33db94f5b5bd2ed8e17d7399c6d91ae76360220aa58e4a7986f14b89",
+      "standards/yukkuri-library/drafts/remains/assembled/reimu/": "23ed7429fdf70adc6a5b9db1ac8c4180925ffad489e0d218b8931aa2e460ba19",
+      "standards/yukkuri-library/drafts/remains/assembled/reimu_deibu/": "8ff6ca87f9dff9081d8dd7922ba118098be747a76fd1027d6722d6633018f490",
+      "standards/yukkuri-library/drafts/remains/assembled/reimu_wasa/": "5dfc7db390ac05666885bb0722a470839c23807c92f1e713ebadd22176b630f9",
+      "standards/yukkuri-library/drafts/remains/assembled/reimu_wasa_deibu/": "4810df0ecd562f641dcd1281d63cc90bfcc31e81081f577ec37fc718e0823abe",
+      "standards/yukkuri-library/drafts/remains/assembled/remilia/": "780fbcfd38a214b92a071cd4aff02064e4e8feee7813771c0adcff7d9e898739",
       "standards/yukkuri-library/drafts/remains/assembled/shared/": "154ddb44b6d0faeaeda0d23f4350ad4d2d3adc9b799acf9548d861a4634842ae"
     }
   },
   "listed": {},
   "producers": {
-    "source:standards/yukkuri-library/drafts/remains/build.py": "98a80f60dda41300"
+    "source:standards/yukkuri-library/drafts/remains/build.py": "12e4db5e28ad85e5"
   },
   "ledger": {
     "path": "art/source/remains/manifest.json",
     "kind": "remains_export",
-    "blob": "2ecf9430ea3b1d62f63c269c7499d14c82d56560",
+    "blob": "8fd86f2a3c2442a50eb5e6d9134ed1788bc1446c",
     "inputs_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "outputs_digest": "73fb9e8f02e3a33c0df20c4377c6b498c59638720566adf233af2ce7aeb7e64d"
+    "outputs_digest": "e56fcee9e6f34642306a0469dbc163b4fae8563cdce0b8c8f8ca743272743f5a"
   }
 }

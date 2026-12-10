@@ -58,10 +58,10 @@
     },
     "cry": {
       "source": "standards/yukkuri-library/assembled/alice/textures/cry.png",
-      "source_sha256": "fabb2b86344a89a88b11fa2ae4d3b0aa4ccfa95d243e79d7d93d7c31b2acdff2",
+      "source_sha256": "4a42481b93f289f677546caa3cba5d357c8898c48e2a957a4e4fd6516777af6c",
       "snapshot": "art/source/rounded-runtime/alice/textures/cry.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/alice/cry.png",
-      "sha256": "fabb2b86344a89a88b11fa2ae4d3b0aa4ccfa95d243e79d7d93d7c31b2acdff2",
+      "sha256": "4a42481b93f289f677546caa3cba5d357c8898c48e2a957a4e4fd6516777af6c",
       "mature_face": false
     },
     "teary": {
@@ -114,10 +114,10 @@
     },
     "surprise": {
       "source": "standards/yukkuri-library/assembled/alice/textures/surprise.png",
-      "source_sha256": "5c91aa013f217fd03a344e2ff6ed02df050308bbdc9eadcad75ce714b76023ad",
+      "source_sha256": "dac44f2a1ec0d70cb1407c546636b8ec3cf47466730987ef2ed6f68a1ad42d59",
       "snapshot": "art/source/rounded-runtime/alice/textures/surprise.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/alice/surprise.png",
-      "sha256": "5c91aa013f217fd03a344e2ff6ed02df050308bbdc9eadcad75ce714b76023ad",
+      "sha256": "dac44f2a1ec0d70cb1407c546636b8ec3cf47466730987ef2ed6f68a1ad42d59",
       "mature_face": false
     },
     "sleepy": {

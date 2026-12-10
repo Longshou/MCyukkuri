@@ -4478,27 +4478,27 @@
     },
     "nervous": {
       "label": "紧张",
-      "duration": 1.5,
+      "duration": 2.4,
       "loop": true,
       "requires": ["all"],
-      "shrink": 0.05,
-      "tremble_units": 1.1,
-      "tremble_hz": 6,
-      "glance": 28,
-      "glance_seconds": 0.75,
-      "hop_ratio": 0.06,
-      "hop_seconds": 0.375,
-      "shudder": 3,
+      "shrink": 0.03,
+      "breath_amp": 0.014,
+      "breath_cycles": 2,
+      "sway_units": 0.16,
+      "glance": 9,
+      "tuck_pitch": -2.0,
+      "tilt": 2.4,
       "faces": [
         [
           0,
-          1.5,
+          2.4,
           "confused_small"
         ]
       ],
-      "lore": "Project design for pre-exam jitters: small quick left-right shuffles and tiny hops, body slightly shrunk (cf. tremble, special-events fear).",
+      "lore": "Project design for grounded uneasy fidget (PD-31, HD-04): slight hesitant tuck, slow cautious left-pause-right glance (~9 deg), subtle weight shift and uneasy breathing, zero hopping or high-frequency tremble.",
       "triggers": [
-        "pet exam: waiting before answering"
+        "pet exam: waiting before answering",
+        "uneasy wait / hesitant nervousness"
       ]
     },
     "proud": {

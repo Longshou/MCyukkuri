@@ -80,7 +80,7 @@
     "standards/yukkuri-library/motions/variants/contact-safe/author.py": "bfc0a8e17e180bf1d4e9242cbae9077bd7e3bd45",
     "standards/yukkuri-library/motions/variants/contact-safe/braid_chain.py": "cc4afdcad5f7e8c52363047d43d9507609b7b4e1",
     "standards/yukkuri-library/motions/variants/lore/aquatic_tools.py": "9b126652a0c48b5f9e57c715d97569dfc7ccfc41",
-    "standards/yukkuri-library/motions/variants/lore/author.py": "4c50350b71d268ed28601d6da69b8dcf2b57b0b1",
+    "standards/yukkuri-library/motions/variants/lore/author.py": "80b7e92e69b7bdcdc9ba7f83e9ab0abb516a7d97",
     "standards/yukkuri-library/motions/variants/lore/braid_keys.py": "e0ed040203b9906177838e1e7d89234a02b3b4c2",
     "standards/yukkuri-library/motions/variants/lore/carry_hold_preview.py": "ad5c78bdf1d40cbe93cc18783c525e529d78315e",
     "standards/yukkuri-library/motions/variants/lore/hat.py": "8743db01ac57aeac076d35fc79b491912e964f48",
@@ -144,7 +144,7 @@
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/braid_rescue.json": "247dc00e381b512ea7ed3db42f75b7d636307c16",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/hull_bounds/aquatic_basin_hat_turned.json": "aec24e39e00500f94eb310d72ffc8aa552c05c07",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json": "811d930212ddd14621533d292b754c0c799646b9",
-      "standards/yukkuri-library/expressions/registry.json": "006ea335001077c960ed0bc46dba5a09cebb9737",
+      "standards/yukkuri-library/expressions/registry.json": "68ac0369e6745ec0d6e08512cc4fe771fb521c70",
       "standards/yukkuri-library/interactions/braid-water-rescue/recipe.json": "2fa9118e2b0dc29029b972e4abecc53d215c9420",
       "standards/yukkuri-library/motions/variants/contact-safe/recipe.json": "59ffdb413356a527b5d6adfb505fb456c77f2a7d"
     }
@@ -155,7 +155,7 @@
   },
   "input_slices": {
     "lore_recipe_slice": "eb0724af006207587e00ac841c6b376d9a0c23544366409529fc157a67c3deb2",
-    "texture_names": "ad80628bfd27a4eff4daab89edf0840a0ffa46b6536f0bec84a6a9cdc52491c0"
+    "texture_names": "bf7509a89eae15844f47cfa513c41211d9f760f5fbe7402558a5fe934ac5c5c1"
   },
   "output_slices": {
     "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "e2f8d7aef544d060953b279a10fe21bcaa47abdbca6163d0ee16fad5ff36d455"

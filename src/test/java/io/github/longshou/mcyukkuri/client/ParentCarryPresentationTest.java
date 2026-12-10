@@ -29,7 +29,8 @@ class ParentCarryPresentationTest {
         for (String distressed : new String[] {"surprise", "horrified", "afraid", "teary", "open_cry", "glazed_teary"}) {
             assertEquals("horrified", MouthFace.resolve(distressed, .31f, 0f), distressed);
             assertEquals("horrified", MouthFace.resolve(distressed, .9f, .5f), distressed);
-            assertEquals(StateOverrides.face("mouth.full"), MouthFace.resolve(distressed, .3f, .2f), distressed);
+            assertEquals(StateOverrides.face("mouth.full_worried"), MouthFace.resolve(distressed, .3f, .2f), distressed);
+            assertEquals(StateOverrides.face("mouth.full_worried"), MouthFace.resolve(distressed, 0f, 1f), distressed);
             assertEquals(distressed, MouthFace.resolve(distressed, 0f, 0f), distressed);
         }
     }

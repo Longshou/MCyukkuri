@@ -17,7 +17,7 @@
       "burned": {
         "face": "blank_cry",
         "face_source": "standards/yukkuri-library/assembled/reimu/textures/blank_cry.png",
-        "sha256": "56bc226eb63c0e4d8b774319ccb7264658d7b4fcbf24932b3cdb95976bb10184"
+        "sha256": "1c4a3744b7bcba045ba0641bf079fcdac71992225dc3466ddcfae10af713b989"
       },
       "crushed": {
         "face": "squashed",
@@ -79,7 +79,7 @@
       "burned": {
         "face": "blank_cry",
         "face_source": "standards/yukkuri-library/assembled/marisa/textures/blank_cry.png",
-        "sha256": "49f75251d29758088251c371701f081124cfa1fe077ff3de9c0e55ad7dd9de0e"
+        "sha256": "1c0e12375bff162d3530c2cc7fb51a541dd6a965432da474c6e265ce0c1bb892"
       },
       "crushed": {
         "face": "squashed",
@@ -141,7 +141,7 @@
       "burned": {
         "face": "blank_cry",
         "face_source": "standards/yukkuri-library/assembled/chen/textures/blank_cry.png",
-        "sha256": "4e1499e82da434de77818710c5570ecacd6def90ac5f5e8d6e48eb7602a09538"
+        "sha256": "0c49126e58201db5e408eddf1d937a74d8d73f971a8c57fe5820b80d3e683da5"
       },
       "crushed": {
         "face": "squashed",
@@ -203,7 +203,7 @@
       "burned": {
         "face": "blank_cry",
         "face_source": "standards/yukkuri-library/assembled/alice/textures/blank_cry.png",
-        "sha256": "80218933520ba05bedb2ed7e95a75f36aba835b218f5103d78e0496c11d94371"
+        "sha256": "0e8252bd63122c510ea5a79c1b481ab1574a8aba3205132180abd8253dc1f44a"
       },
       "crushed": {
         "face": "squashed",
@@ -265,7 +265,7 @@
       "burned": {
         "face": "blank_cry",
         "face_source": "standards/yukkuri-library/assembled/patchouli/textures/blank_cry.png",
-        "sha256": "5b7b16a4893c0d1310c5f1163dba93a0daa8fb937a616399d4bfec47e0b5db23"
+        "sha256": "5641de3c676c1233699a5e0b5f33673b192586843932d71c973a1e59a155d754"
       },
       "crushed": {
         "face": "squashed",
@@ -327,7 +327,7 @@
       "burned": {
         "face": "blank_cry",
         "face_source": "standards/yukkuri-library/assembled/marisa_tsumuri/textures/blank_cry.png",
-        "sha256": "c3670b2cb01a51281bf1a0c22ad55174c9e9882faa594f2003432de55d49ebca"
+        "sha256": "552b5d726514bffdfa0099ca6fd16f26bc93aa3e4356b4eb481e6cb7c21245cc"
       },
       "crushed": {
         "face": "squashed",
@@ -389,7 +389,7 @@
       "burned": {
         "face": "blank_cry",
         "face_source": "standards/yukkuri-library/assembled/reimu/textures/blank_cry.png",
-        "sha256": "cfdaa7c3bfb97072d3238a5a8075167c08d274ab2b91be02e8dceb24f6b76adb"
+        "sha256": "ae184d36e5c98122a202d03cc53954f34fff09896abbc82c91faed0ecb3092f2"
       },
       "crushed": {
         "face": "squashed",
@@ -451,7 +451,7 @@
       "burned": {
         "face": "blank_cry",
         "face_source": "standards/yukkuri-library/assembled/reimu/textures/blank_cry.png",
-        "sha256": "949fe0665c362fa513705bc11ffb45e224e901a2643cada040d1273bb933a953"
+        "sha256": "626d50c9ac14f6b15f7db13bfbb37e1666d9a0c18ef2f27b8fc26302a45f99e5"
       },
       "crushed": {
         "face": "squashed",
@@ -513,7 +513,7 @@
       "burned": {
         "face": "blank_cry",
         "face_source": "standards/yukkuri-library/assembled/reimu/textures/blank_cry.png",
-        "sha256": "1aeef05459c73f70d5a9df077bc5defc640f74586597df7ff79e9d6f55410a48"
+        "sha256": "a53323f81ef0a55507405c52057f51a15628bd76355aa02e83279e673f455820"
       },
       "crushed": {
         "face": "squashed",
@@ -575,7 +575,7 @@
       "burned": {
         "face": "blank_cry",
         "face_source": "standards/yukkuri-library/expressions/presets/blank_cry.json",
-        "sha256": "ef2dee109a8b9e626c43ddaa1cea63bd433cc64beece2acb32f5cc09b8997d07"
+        "sha256": "f844658521ad0abd002b13b53029172d436118f4f57696c447d9da1cc420bd13"
       },
       "crushed": {
         "face": "squashed",
@@ -637,7 +637,7 @@
       "burned": {
         "face": "blank_cry",
         "face_source": "standards/yukkuri-library/expressions/presets/blank_cry.json",
-        "sha256": "492ffe6358af3b10e4f975097d89deda2042bfdd2f5a991add9e6e6985288600"
+        "sha256": "c449e85f27f68818c2b2a5827ba0a296fdcc1416b1304c8e773c973dc3facde5"
       },
       "crushed": {
         "face": "squashed",

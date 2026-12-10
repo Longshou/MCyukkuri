@@ -35,7 +35,7 @@
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa.json": "92993ded5ad55f5e029ca674e6fb15295fe02a99",
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa_deibu.json": "703c46500c06183d7fc5fec9183762d62477646d",
       "src/main/resources/assets/mcyukkuri/yukkuri/remilia.json": "b167f9f55622eb74897256bbe8a7b3e3dd74841c",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "172a7a84f0c97ccdb392ffc90120688e6b4738e0",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "a7e24596b5dccd30a604ce1f5b58743d0eadaf2f",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json": "811d930212ddd14621533d292b754c0c799646b9",
       "standards/yukkuri-library/interactions/toilet-contact/README.md": "b65e59c6edbdad9233857f9c992f399bef854df0",
       "standards/yukkuri-library/interactions/toilet-contact/check_reach.cjs": "0745843baaa260a4b956ac100cfb426cf765fa88",
@@ -86,18 +86,18 @@
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa.json": "92993ded5ad55f5e029ca674e6fb15295fe02a99",
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa_deibu.json": "703c46500c06183d7fc5fec9183762d62477646d",
       "src/main/resources/assets/mcyukkuri/yukkuri/remilia.json": "b167f9f55622eb74897256bbe8a7b3e3dd74841c",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "172a7a84f0c97ccdb392ffc90120688e6b4738e0",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "a7e24596b5dccd30a604ce1f5b58743d0eadaf2f",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json": "811d930212ddd14621533d292b754c0c799646b9",
       "standards/yukkuri-library/interactions/toilet-contact/recipe.json": "6459c50228b1065d0cb2473ab14b145b128af06e"
     }
   },
   "listed": {},
   "producers": {
-    "alice-appearance": "3775ebfa9c3880dd",
-    "motion-corrections": "a86534d4acd1e37a",
+    "alice-appearance": "bb19a8ebfa37e7b3",
+    "motion-corrections": "3e207dc2a870f1ee",
     "placement-fit": "107c74b3244c1a37",
-    "predator-assets": "baf9ac1fdee76081",
-    "rare-forms": "2a0d16cbdbe59162",
-    "subspecies": "62481183fb7f753c"
+    "predator-assets": "42119a78a328b576",
+    "rare-forms": "f8da226a7c105c6c",
+    "subspecies": "2e1f335410abdb17"
   }
 }

@@ -11,9 +11,9 @@
   },
   "inputs": {
     "buckets": {
-      "src/main/resources/assets/mcyukkuri/textures/": "fad4aa41e9d5f7330e7e2a532a727e07b342616bd429a557eec0ea7588cc7504",
+      "src/main/resources/assets/mcyukkuri/textures/": "747e8843e9502f03b4026727da0acc25e2100792f93116439ff22bce03debb4a",
       "src/main/resources/assets/mcyukkuri/yukkuri/": "95570bf27bc4fd10c1c868c76fcad2024d83f7b74e922234b5936fca9a249754",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "91095986310fb8280f5396fb557ebae94b8236f6f833cb6143e6999e6f5c0808"
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "b3f6a2f8be5e7d58d1f3056befb6517832ca2812ef3691caa6686261bda6f0b0"
     }
   },
   "outputs": {
@@ -26,43 +26,43 @@
   ],
   "reads": {
     "buckets": {
-      "src/main/resources/assets/mcyukkuri/textures/": "ebe6ed6250c75ff70f0922088fb69776a12b30200165b3a8dd970bac0334f0d2",
+      "src/main/resources/assets/mcyukkuri/textures/": "1a4f1dd2e7b468bc6313c801f1a8740665335034e3d622b9738557b45f3ffadf",
       "src/main/resources/assets/mcyukkuri/yukkuri/": "95570bf27bc4fd10c1c868c76fcad2024d83f7b74e922234b5936fca9a249754",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "91095986310fb8280f5396fb557ebae94b8236f6f833cb6143e6999e6f5c0808"
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "b3f6a2f8be5e7d58d1f3056befb6517832ca2812ef3691caa6686261bda6f0b0"
     }
   },
   "listed": {
-    "src/main/resources/assets/mcyukkuri/textures/entity/alice": "d9ddfbd31ecc",
-    "src/main/resources/assets/mcyukkuri/textures/entity/chen": "e8890a53bc2d",
-    "src/main/resources/assets/mcyukkuri/textures/entity/chen_longtail": "90294909ccfd",
-    "src/main/resources/assets/mcyukkuri/textures/entity/chen_roundtail": "90294909ccfd",
-    "src/main/resources/assets/mcyukkuri/textures/entity/flandre": "110a73ddb0b2",
-    "src/main/resources/assets/mcyukkuri/textures/entity/house_marisa": "90294909ccfd",
-    "src/main/resources/assets/mcyukkuri/textures/entity/house_reimu": "90294909ccfd",
-    "src/main/resources/assets/mcyukkuri/textures/entity/marisa": "e8890a53bc2d",
-    "src/main/resources/assets/mcyukkuri/textures/entity/marisa_bean": "90294909ccfd",
-    "src/main/resources/assets/mcyukkuri/textures/entity/marisa_face": "90294909ccfd",
-    "src/main/resources/assets/mcyukkuri/textures/entity/marisa_kotatsu": "90294909ccfd",
-    "src/main/resources/assets/mcyukkuri/textures/entity/marisa_sparse": "90294909ccfd",
-    "src/main/resources/assets/mcyukkuri/textures/entity/marisa_tsumuri": "e8890a53bc2d",
-    "src/main/resources/assets/mcyukkuri/textures/entity/myon": "b238549635db",
-    "src/main/resources/assets/mcyukkuri/textures/entity/myon_redeye": "b238549635db",
-    "src/main/resources/assets/mcyukkuri/textures/entity/patchouli": "e8890a53bc2d",
-    "src/main/resources/assets/mcyukkuri/textures/entity/reimu": "e8890a53bc2d",
-    "src/main/resources/assets/mcyukkuri/textures/entity/reimu_bean": "90294909ccfd",
-    "src/main/resources/assets/mcyukkuri/textures/entity/reimu_deibu": "e8890a53bc2d",
-    "src/main/resources/assets/mcyukkuri/textures/entity/reimu_face": "90294909ccfd",
-    "src/main/resources/assets/mcyukkuri/textures/entity/reimu_sparse": "90294909ccfd",
-    "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa": "e8890a53bc2d",
-    "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa_deibu": "e8890a53bc2d",
-    "src/main/resources/assets/mcyukkuri/textures/entity/remilia": "110a73ddb0b2",
+    "src/main/resources/assets/mcyukkuri/textures/entity/alice": "7c65791839f8",
+    "src/main/resources/assets/mcyukkuri/textures/entity/chen": "10a476885183",
+    "src/main/resources/assets/mcyukkuri/textures/entity/chen_longtail": "9e356ab7476f",
+    "src/main/resources/assets/mcyukkuri/textures/entity/chen_roundtail": "9e356ab7476f",
+    "src/main/resources/assets/mcyukkuri/textures/entity/flandre": "b97a4d423264",
+    "src/main/resources/assets/mcyukkuri/textures/entity/house_marisa": "9e356ab7476f",
+    "src/main/resources/assets/mcyukkuri/textures/entity/house_reimu": "9e356ab7476f",
+    "src/main/resources/assets/mcyukkuri/textures/entity/marisa": "10a476885183",
+    "src/main/resources/assets/mcyukkuri/textures/entity/marisa_bean": "9e356ab7476f",
+    "src/main/resources/assets/mcyukkuri/textures/entity/marisa_face": "9e356ab7476f",
+    "src/main/resources/assets/mcyukkuri/textures/entity/marisa_kotatsu": "9e356ab7476f",
+    "src/main/resources/assets/mcyukkuri/textures/entity/marisa_sparse": "9e356ab7476f",
+    "src/main/resources/assets/mcyukkuri/textures/entity/marisa_tsumuri": "10a476885183",
+    "src/main/resources/assets/mcyukkuri/textures/entity/myon": "f7671a29d2e6",
+    "src/main/resources/assets/mcyukkuri/textures/entity/myon_redeye": "f7671a29d2e6",
+    "src/main/resources/assets/mcyukkuri/textures/entity/patchouli": "10a476885183",
+    "src/main/resources/assets/mcyukkuri/textures/entity/reimu": "10a476885183",
+    "src/main/resources/assets/mcyukkuri/textures/entity/reimu_bean": "9e356ab7476f",
+    "src/main/resources/assets/mcyukkuri/textures/entity/reimu_deibu": "10a476885183",
+    "src/main/resources/assets/mcyukkuri/textures/entity/reimu_face": "9e356ab7476f",
+    "src/main/resources/assets/mcyukkuri/textures/entity/reimu_sparse": "9e356ab7476f",
+    "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa": "10a476885183",
+    "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa_deibu": "10a476885183",
+    "src/main/resources/assets/mcyukkuri/textures/entity/remilia": "b97a4d423264",
     "src/main/resources/assets/mcyukkuri/yukkuri": "22bd7990c18f"
   },
   "producers": {
-    "alice-appearance": "3775ebfa9c3880dd",
-    "ecology-expressions": "be9296e85756a453",
-    "predator-assets": "baf9ac1fdee76081",
-    "rare-forms": "2a0d16cbdbe59162",
-    "subspecies": "62481183fb7f753c"
+    "alice-appearance": "bb19a8ebfa37e7b3",
+    "ecology-expressions": "74eaf55408d97170",
+    "predator-assets": "42119a78a328b576",
+    "rare-forms": "f8da226a7c105c6c",
+    "subspecies": "2e1f335410abdb17"
   }
 }

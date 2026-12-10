@@ -155,16 +155,18 @@ final class ParentCarryPresentation {
     static final class MouthFace {
         /** The face a broken mind holds (the state table's seizure face): it wins in every mouth-carry state. */
         private static final String HELD = StateOverrides.face("seizure");
-        /** Cheeks full of babies show the same neutral full-mouth face as cheeks full of food. */
+        /** Cheeks full of babies show the neutral full-mouth face in calm care and the worried-brow variant under threat/distress. */
         private static final String FULL = StateOverrides.face("mouth.full");
+        private static final String FULL_WORRIED = StateOverrides.face("mouth.full_worried");
         /** Open mouth while taking in a baby under threat/distress vs calm care. */
         private static final String OPEN_TROUBLED = StateOverrides.face("mouth.open_troubled");
         private static final String OPEN_CALM = StateOverrides.face("mouth.open_calm");
 
         static String resolve(String own, float open, float load) {
             if (HELD.equals(own)) return own;
-            if (open > .3f) return PresentationFit.troubled(PresentationFit.RULES, own) ? OPEN_TROUBLED : OPEN_CALM;
-            return load > 0 ? FULL : own;
+            boolean troubled = PresentationFit.troubled(PresentationFit.RULES, own);
+            if (open > .3f) return troubled ? OPEN_TROUBLED : OPEN_CALM;
+            return load > 0 ? (troubled ? FULL_WORRIED : FULL) : own;
         }
 
         private MouthFace() {}

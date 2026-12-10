@@ -1418,6 +1418,16 @@
       ],
       "intensity": 0
     },
+    "mouth_full_worried": {
+      "kind": "standard",
+      "family": "task",
+      "rung": 0,
+      "reserved": "WT-26 worried-brow mouth-full face for urgent/distressed baby or stashed-food carry via state_overrides mouth.full_worried",
+      "tags": [
+        "hold"
+      ],
+      "intensity": 0
+    },
     "afraid": {
       "kind": "derived",
       "family": "fear",

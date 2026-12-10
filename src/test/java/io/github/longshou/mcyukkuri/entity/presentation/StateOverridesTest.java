@@ -130,14 +130,20 @@ class StateOverridesTest {
     @Test void theChainHeadsAreTheOldOnes() {
         var order = StateOverrides.order();
         assertEquals(List.of("stiff", "seizure"), order.subList(0, 2), "the cold and the broken mind still come before every hold");
-        assertEquals(46, order.size());
+        assertEquals(47, order.size());
         var full = order.indexOf("mouth.full");
+        var fullWorried = order.indexOf("mouth.full_worried");
         for (var above : List.of("pain", "spicy", "chilled", "water.flight", "water.other")) assertTrue(order.indexOf(above) < full, above + " outranks the full mouth");
-        for (var below : List.of("aftermath.teary", "weak", "tired.sleepy", "rest")) assertTrue(full < order.indexOf(below), "the full mouth outranks " + below);
+        for (var below : List.of("aftermath.teary", "weak", "tired.sleepy", "rest")) {
+            assertTrue(full < order.indexOf(below), "the full mouth outranks " + below);
+            assertTrue(fullWorried < order.indexOf(below), "the worried full mouth outranks " + below);
+        }
         assertEquals("mouth_full", StateOverrides.face("mouth.full"));
+        assertEquals("mouth_full_worried", StateOverrides.face("mouth.full_worried"));
         assertEquals("horrified", StateOverrides.face("mouth.open_troubled"));
         assertEquals("open_smile", StateOverrides.face("mouth.open_calm"));
         assertFalse(StateOverrides.bypass("mouth.full"));
+        assertFalse(StateOverrides.bypass("mouth.full_worried"));
         assertFalse(StateOverrides.bypass("mouth.open_troubled"));
         assertFalse(StateOverrides.bypass("mouth.open_calm"));
         assertEquals("pursed", StateOverrides.face("breathless"), "out of breath is effort, never a squeezed-eye pain wince");

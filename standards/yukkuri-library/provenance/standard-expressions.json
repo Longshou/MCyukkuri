@@ -2,7 +2,7 @@
   "status": "approved",
   "date": "2026-09-12",
   "user_confirmation": "作为标准表情保存吧",
-  "count": 109,
+  "count": 110,
   "entries": [
     {
       "id": "neutral",
@@ -662,6 +662,13 @@
       "label": "含食鼓腮",
       "preset": "expressions/presets/mouth_full.json",
       "note": "user-approved C with warm-brown soft small mouth (75895f2043, #805044, y=2..6); 1px #48352e soft arch brows y=3..4, mirrored standard blush 83cd598f7e/bd95916065 (2026-12-09)"
+    },
+    {
+      "id": "mouth_full_worried",
+      "code": "F18",
+      "label": "焦急含食",
+      "preset": "expressions/presets/mouth_full_worried.json",
+      "note": "WT-26 worried-brow variant of mouth_full (brow.worry_calm e77797ddf6/2209438ee6 + mouth.cheek_stuffed 75895f2043, 2026-12-10)"
     }
   ],
   "deferred_ids": [],
@@ -1536,5 +1543,9 @@
     "expressions/component-review/batch-63-74-decisions.json",
     "expressions/component-review/final-batch-decisions.json"
   ],
-  "baseline": "archive/expression-standard-2026-09-12/before.json"
+  "baseline": "archive/expression-standard-2026-09-12/before.json",
+  "file_sha256": {
+    "expressions/presets/mouth_full_worried.json": "941943ab75c25dcbe7f2b7c2cd99ae49e7a9be0d72d65d1acfafeafc3f20fa09",
+    "expressions/thumbnails/mouth_full_worried.png": "17c457a9ee516b117e8f4776eb19f189dcc40e528c8798b933830758eacfedd0"
+  }
 }

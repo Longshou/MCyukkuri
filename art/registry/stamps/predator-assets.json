@@ -11,10 +11,10 @@
   },
   "inputs": {
     "buckets": {
-      "standards/yukkuri-library/subspecies/predator/": "b09c99fd7e991771dc6143d890ad1d7611a527e7672348608a90747d01a14fab",
-      "standards/yukkuri-library/subspecies/predator/assembled/flandre/": "8c95a3998582d1cd870c7defbfadc35563688b83918a35881ab917fcb09569de",
-      "standards/yukkuri-library/subspecies/predator/assembled/predator_remilia/": "4212082be474fce2c2d0cd0ddb10db516a961afd7140842328d0722628a81344",
-      "standards/yukkuri-library/subspecies/predator/assembled/remilia/": "c89d02e0014b37a9fff8b7a1231edfe47b0f0dbfe13f6c9105beb6160273d4b4"
+      "standards/yukkuri-library/subspecies/predator/": "433a27477567010b9ea315b8afc8069f0615bede8b4f6f1dd65120027ff90ac6",
+      "standards/yukkuri-library/subspecies/predator/assembled/flandre/": "ab2f9826a9d71add01597ee8ec2812a99134bbef744c75281ac059378fba7f61",
+      "standards/yukkuri-library/subspecies/predator/assembled/predator_remilia/": "8cbf5f0c895a10d1f7956ad7ea352160b8804a437e1cafdea115464dabd38405",
+      "standards/yukkuri-library/subspecies/predator/assembled/remilia/": "26facb1542f0d85ac40784e3195a5b8c1f4ee1c7e820621eeab16dab3639832d"
     }
   },
   "outputs": {
@@ -46,8 +46,8 @@
   "ledger": {
     "path": "art/source/predator-runtime/provenance.json",
     "kind": "predator",
-    "blob": "34a15b3df07cae30614a165209018be980988264",
-    "inputs_digest": "b9ace96ac8e5d1ebdc89b86338218596602416eb6afebed62c9fdbc9c68f77e4",
-    "outputs_digest": "9ebef125e8d0131578a6dd54bd0839cb7bf140e245e34d3b1424a46e7a079e18"
+    "blob": "5b377a9dab3ed76746bd5cbff56d2dccd6cbf886",
+    "inputs_digest": "fed35be417aed4e32588b28aa756130a4481df60ab3ff3f00a3bacfcd5b0d73b",
+    "outputs_digest": "45bb763582ff1c9760e32a72f795f262f92ae082a050dcfd5cd8052b88b3dcb1"
   }
 }

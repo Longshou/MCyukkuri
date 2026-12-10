@@ -443,7 +443,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         if (face.isEmpty()) face = keepsake().activityFace();
         if (face.isEmpty()) face = offering.activityFace();
         if (face.isEmpty()) face = cannibalism.activityFace();
-        if (face.isEmpty() && component(YukkuriComponents.MOUTH).isStashedFull()) face = StateOverrides.face("mouth.full");
+        if (face.isEmpty() && component(YukkuriComponents.MOUTH).isStashedFull())
+            face = StateOverrides.face(isPanicking() || status().reactions().threat().responding() ? "mouth.full_worried" : "mouth.full");
         if (face.isEmpty()) face = life.urgeFace();
         return face.isEmpty() ? EcologyPresentation.hungerActivityFace(this) : face;
     }

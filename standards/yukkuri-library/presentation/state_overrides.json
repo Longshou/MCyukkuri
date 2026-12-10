@@ -37,6 +37,7 @@
     "mouth.full": {"priority": 116, "face": "mouth_full", "bypass": false},
     "mouth.open_troubled": {"priority": 117, "face": "horrified", "bypass": false},
     "mouth.open_calm": {"priority": 118, "face": "open_smile", "bypass": false},
+    "mouth.full_worried": {"priority": 119, "face": "mouth_full_worried", "bypass": false},
     "aftermath.teary": {"priority": 120, "face": "teary", "bypass": false},
     "aftermath.blank": {"priority": 121, "face": "blank_frown", "bypass": false},
     "weak": {"priority": 130, "face": "teary", "bypass": false},

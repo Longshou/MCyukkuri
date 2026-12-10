@@ -58,7 +58,7 @@
         "cry": {
           "source": "standards/yukkuri-library/assembled/reimu/textures/cry.png",
           "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/reimu/cry.png",
-          "sha256": "b7d7551c53229272bb9380654a4883d9e15f1e9780db45cb980736b59e72e36e"
+          "sha256": "8a3e7c2573dd90161dac060414b0a12ce8a2c04a55d3fb354c077c8dadad3bd9"
         },
         "teary": {
           "source": "standards/yukkuri-library/assembled/reimu/textures/teary.png",
@@ -93,7 +93,7 @@
         "surprise": {
           "source": "standards/yukkuri-library/assembled/reimu/textures/surprise.png",
           "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/reimu/surprise.png",
-          "sha256": "acd88aec7d7ba28a95141d2252eab37809e523a882c413399b37e40b343e305e"
+          "sha256": "e9f74fae1a647adf985e8d78141279c6a1499bdabe49a4ee1b80fc3c5cafd133"
         },
         "sleepy": {
           "source": "standards/yukkuri-library/assembled/reimu/textures/sleepy.png",
@@ -159,7 +159,7 @@
         "cry": {
           "source": "standards/yukkuri-library/assembled/marisa/textures/cry.png",
           "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/marisa/cry.png",
-          "sha256": "10b8e2b5bedf7a97d03679bd416f362093c28936d6786c92d6d51cd208925690"
+          "sha256": "803dfc6d193e461eb58a88022ace85137b77c428f44ad7161bcccb525cbd1d98"
         },
         "teary": {
           "source": "standards/yukkuri-library/assembled/marisa/textures/teary.png",
@@ -194,7 +194,7 @@
         "surprise": {
           "source": "standards/yukkuri-library/assembled/marisa/textures/surprise.png",
           "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/marisa/surprise.png",
-          "sha256": "5c50fce8b0aa046947c5205ee1a7e68e3fed3dd8bb1180e8cd0c079084bf2639"
+          "sha256": "3a94c1cc915a90328ff58a46fa40b62e20dd403a0d6c82c0f96005cf3b43337d"
         },
         "sleepy": {
           "source": "standards/yukkuri-library/assembled/marisa/textures/sleepy.png",
@@ -573,7 +573,7 @@
         "cry": {
           "source": "standards/yukkuri-library/ecology/house-yukkuri/assembled/house_reimu_cry.png",
           "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/house_reimu/cry.png",
-          "sha256": "b7d7551c53229272bb9380654a4883d9e15f1e9780db45cb980736b59e72e36e"
+          "sha256": "8a3e7c2573dd90161dac060414b0a12ce8a2c04a55d3fb354c077c8dadad3bd9"
         },
         "teary": {
           "source": "standards/yukkuri-library/ecology/house-yukkuri/assembled/house_reimu_teary.png",
@@ -608,7 +608,7 @@
         "surprise": {
           "source": "standards/yukkuri-library/ecology/house-yukkuri/assembled/house_reimu_surprise.png",
           "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/house_reimu/surprise.png",
-          "sha256": "acd88aec7d7ba28a95141d2252eab37809e523a882c413399b37e40b343e305e"
+          "sha256": "e9f74fae1a647adf985e8d78141279c6a1499bdabe49a4ee1b80fc3c5cafd133"
         },
         "sleepy": {
           "source": "standards/yukkuri-library/ecology/house-yukkuri/assembled/house_reimu_sleepy.png",
@@ -794,7 +794,7 @@
         "cry": {
           "source": "standards/yukkuri-library/ecology/house-yukkuri/assembled/house_marisa_cry.png",
           "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/house_marisa/cry.png",
-          "sha256": "10b8e2b5bedf7a97d03679bd416f362093c28936d6786c92d6d51cd208925690"
+          "sha256": "803dfc6d193e461eb58a88022ace85137b77c428f44ad7161bcccb525cbd1d98"
         },
         "teary": {
           "source": "standards/yukkuri-library/ecology/house-yukkuri/assembled/house_marisa_teary.png",
@@ -829,7 +829,7 @@
         "surprise": {
           "source": "standards/yukkuri-library/ecology/house-yukkuri/assembled/house_marisa_surprise.png",
           "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/house_marisa/surprise.png",
-          "sha256": "5c50fce8b0aa046947c5205ee1a7e68e3fed3dd8bb1180e8cd0c079084bf2639"
+          "sha256": "3a94c1cc915a90328ff58a46fa40b62e20dd403a0d6c82c0f96005cf3b43337d"
         },
         "sleepy": {
           "source": "standards/yukkuri-library/ecology/house-yukkuri/assembled/house_marisa_sleepy.png",

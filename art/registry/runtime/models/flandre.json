@@ -60,7 +60,7 @@
     "cry": {
       "source": "standards/yukkuri-library/subspecies/predator/assembled/flandre/textures/cry.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/flandre/cry.png",
-      "sha256": "4c3701e04892b3775586daed9261227f01ba8912ed3dcdc445387088ac2f45e0"
+      "sha256": "4286e7bf29cbbb6954673a418ef2132571ba03b703de05d10122bb1599303e14"
     },
     "teary": {
       "source": "standards/yukkuri-library/subspecies/predator/assembled/flandre/textures/teary.png",
@@ -95,7 +95,7 @@
     "surprise": {
       "source": "standards/yukkuri-library/subspecies/predator/assembled/flandre/textures/surprise.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/flandre/surprise.png",
-      "sha256": "9c7ec21876ee3f6b0d9030cf1380abbc8c8bc35560a31ca3af4ec5f76e12f79e"
+      "sha256": "c49191a008fc66ab1dd75fb0ee97d2a408c2eed604a7159bd225966ed5a8c32a"
     },
     "sleepy": {
       "source": "standards/yukkuri-library/subspecies/predator/assembled/flandre/textures/sleepy.png",

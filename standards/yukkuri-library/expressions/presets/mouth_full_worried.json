@@ -1,0 +1,33 @@
+{
+  "id": "mouth_full_worried",
+  "label": "焦急含食",
+  "group": "动作表情",
+  "recipe": {
+    "source": "mouth_full + teary worried brows",
+    "base": "mouth_full",
+    "note": "WT-26 (2026-12-10): distressed/urgent mouth-full carry face pairing standard neutral eyes, worried brows (brow.worry_calm e77797ddf6/2209438ee6), mirrored standard blushes, and mouth.cheek_stuffed (75895f2043)"
+  },
+  "parts": {
+    "face_eye_left": "expressions/parts/d126c585f0291a16309c.png",
+    "face_eye_right": "expressions/parts/d126c585f0291a16309c.png",
+    "face_brow_left": "expressions/parts/e77797ddf6d06dfc532d.png",
+    "face_brow_right": "expressions/parts/2209438ee68cdc39944a.png",
+    "face_mouth": "expressions/parts/75895f20439994b493f3.png",
+    "face_blush_left": "expressions/parts/83cd598f7e2b72f72b9b.png",
+    "face_blush_right": "expressions/parts/bd95916065ebe3bd678c.png",
+    "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
+    "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
+    "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
+  },
+  "sources": [],
+  "status": "accepted",
+  "art": "Project design; worried-brow variant of mouth_full for urgent baby/food mouth carry (WT-26, 2026-12-10)",
+  "aliases": [],
+  "origin": "project design",
+  "review_pair": null,
+  "review_decision": {
+    "status": "accepted",
+    "date": "2026-12-10",
+    "note": "WT-26 用户明确要求危急含着孩子时换用焦急眉，复用 mouth_full 嘴与 teary 焦急眉"
+  }
+}

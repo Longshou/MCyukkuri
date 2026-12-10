@@ -64,7 +64,7 @@
         "cry": {
           "source": "standards/yukkuri-library/subspecies/predator/assembled/remilia/textures/cry.png",
           "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/remilia/cry.png",
-          "sha256": "6200058f05e13427a98dc53f32ab00d0353e87a8535743884a063eed77669400"
+          "sha256": "1759ef481bc75adf6f602fa8321676acee08138035a886ec9f8e5e6d24714eea"
         },
         "teary": {
           "source": "standards/yukkuri-library/subspecies/predator/assembled/remilia/textures/teary.png",
@@ -99,7 +99,7 @@
         "surprise": {
           "source": "standards/yukkuri-library/subspecies/predator/assembled/remilia/textures/surprise.png",
           "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/remilia/surprise.png",
-          "sha256": "98278d96e895efb316bf19fff8b8e809ae6aa6a428b5de36cea596bb06d6cda6"
+          "sha256": "dc72d327aa4eeb7db9fb79860ba082fc85ffe8976111a93a80701cddd43f868a"
         },
         "sleepy": {
           "source": "standards/yukkuri-library/subspecies/predator/assembled/remilia/textures/sleepy.png",
@@ -181,7 +181,7 @@
         "cry": {
           "source": "standards/yukkuri-library/subspecies/predator/assembled/flandre/textures/cry.png",
           "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/flandre/cry.png",
-          "sha256": "4c3701e04892b3775586daed9261227f01ba8912ed3dcdc445387088ac2f45e0"
+          "sha256": "4286e7bf29cbbb6954673a418ef2132571ba03b703de05d10122bb1599303e14"
         },
         "teary": {
           "source": "standards/yukkuri-library/subspecies/predator/assembled/flandre/textures/teary.png",
@@ -216,7 +216,7 @@
         "surprise": {
           "source": "standards/yukkuri-library/subspecies/predator/assembled/flandre/textures/surprise.png",
           "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/flandre/surprise.png",
-          "sha256": "9c7ec21876ee3f6b0d9030cf1380abbc8c8bc35560a31ca3af4ec5f76e12f79e"
+          "sha256": "c49191a008fc66ab1dd75fb0ee97d2a408c2eed604a7159bd225966ed5a8c32a"
         },
         "sleepy": {
           "source": "standards/yukkuri-library/subspecies/predator/assembled/flandre/textures/sleepy.png",

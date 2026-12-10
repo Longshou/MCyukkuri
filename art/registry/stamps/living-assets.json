@@ -113,8 +113,8 @@
   "ledger": {
     "path": "art/props/care-facilities/provenance.json",
     "kind": "provenance",
-    "blob": "38196029aac8240baa07298f53478fdff7df69d1",
-    "inputs_digest": "38f73655c3e2d4aa70f09c3140e2b6035ea442857ec182089cb6e8a908409276",
+    "blob": "0cd165645213b72f968a544af8d7d58694002f28",
+    "inputs_digest": "a8de7c7f4f58aa4a61190de7d2847ebf26ff378b449d0420afee55fedafe8d39",
     "outputs_digest": "b9149537396ba1b47e79e24423861f6862dc864847210581dc45e04a9cf596b4"
   }
 }
