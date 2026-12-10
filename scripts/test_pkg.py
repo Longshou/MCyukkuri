@@ -44,11 +44,20 @@ def recorded():
         return None
 
 
+def recorded_flag():
+    try:
+        return json.loads(STAMP.read_text(encoding='utf-8')).get('refreshed')
+    except (OSError, ValueError):
+        return None
+
+
 if '--check' in sys.argv:
     if MODE == 'split':  # the stamp records in.txt; a rebase that moved it makes the stamp STALE
         status = 'PASS' if recorded() == INPUT.read_text(encoding='utf-8') else 'STALE'
+    elif MODE == 'stale':  # STALE until a verify has rewritten the stamp
+        status = 'PASS' if recorded_flag() else 'STALE'
     else:
-        status = {'clean': 'PASS', 'stale': 'STALE', 'drift': 'STALE', 'modified': 'MODIFIED'}[MODE]
+        status = {'clean': 'PASS', 'nostamp': 'STALE', 'drift': 'STALE', 'modified': 'MODIFIED'}[MODE]
     print(f'fake-family: {status} 0.01s test')
     sys.exit(0 if status == 'PASS' else 1)
 if '--verify' in sys.argv:
@@ -56,6 +65,9 @@ if '--verify' in sys.argv:
     if MODE in ('drift', 'modified'):
         print('fake-family: FAIL 0.01s drift')
         sys.exit(1)
+    if MODE == 'nostamp':  # a PASS that writes no stamp (no read trace)
+        print('fake-family: PASS 0.01s test')
+        sys.exit(0)
     STAMP.parent.mkdir(parents=True, exist_ok=True)
     if MODE == 'split':
         STAMP.write_text(json.dumps({'format': 2, 'id': 'fake-family', 'source': INPUT.read_text(encoding='utf-8')}) + '\n',
@@ -292,6 +304,14 @@ class StampRefreshTests(RepoTest):
         self.assertEqual(run(tree, 'log', '-1', '--format=%s'), pkg.REFRESH_MESSAGE)
         self.assertEqual(run(tree, 'show', '--name-only', '--format=', 'HEAD'), 'art/registry/stamps/fake-family.json')
         self.assertEqual(run(tree, 'status', '--porcelain'), '')
+
+    def test_a_verify_pass_that_wrote_no_stamp_stops_instead_of_landing_stale(self):
+        tree = self.tree()
+        with patch.dict(os.environ, {'FAKE_EXPORT_MODE': 'nostamp', 'FAKE_EXPORT_MARKER': str(self.root/'verify-marker')}):
+            with contextlib.redirect_stdout(io.StringIO()):
+                with self.assertRaises(pkg.Fail) as caught:
+                    pkg.refresh_stamps(tree, self.gate())
+        self.assertIn('still fails after the stamp refresh for fake-family', str(caught.exception))
 
     def test_a_failing_verify_stops_with_the_family_list_and_no_commit(self):
         tree = self.tree()

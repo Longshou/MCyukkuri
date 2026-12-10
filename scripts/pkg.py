@@ -331,6 +331,13 @@ def refresh_stamps(tree, gate):
         git(tree, 'commit', '-q', '-m', REFRESH_MESSAGE, '--', export.STAMP_DIR)
     print(f'stamp refresh: {len(stale)} family(ies) verified in {time.monotonic()-verify_start:.1f}s '
           f'(check {check_seconds:.1f}s); committed {len(staged)} stamp file(s)', flush=True)
+    # A PASS that wrote no stamp (no read trace) or left a dependent family STALE must not slip through: the export-check
+    # gate is skipped after this, so confirm the whole check is clean now.
+    code, lines = run_export(tree, ['--check'])
+    left = sorted(name for name, status in export_status(lines).items() if status in EXPORT_FAIL)
+    if code or left:
+        raise Fail(f'export check still fails after the stamp refresh for {", ".join(left) or "the registries"} (exit {code}): '
+                   'the package must re-export with `export.py --changed origin/main --write`')
 
 
 def check_tree(tree, scenes, local_smoke=False):
