@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.life;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.social.Contest;
+import io.github.longshou.mcyukkuri.social.ContestOdds;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -40,13 +41,14 @@ public final class ContestPrizes {
             @Override public boolean present(YukkuriEntity probe) { return food.isAlive(); }
             @Override public int need(YukkuriEntity body) { return 100 - Math.round(body.life().nutrition()); }
             @Override public int importance(YukkuriEntity body) {
-                double pull = 22 + 58 * SocialDisposition.ramp(100 - body.life().nutrition(), 25, 85);
                 int taste = switch (FoodTaste.grade(food.getItem())) {
                     case COARSE -> 0; case ORDINARY -> 4; case FINE -> 8; case TREAT -> 12;
                 };
                 boolean only = body.level().getEntitiesOfClass(ItemEntity.class, food.getBoundingBox().inflate(8),
                         other -> other != food && other.isAlive() && !other.getItem().isEmpty()).isEmpty();
-                return (int) Math.round(Math.clamp(pull + taste + (only ? 3 : 0), 0, 100));
+                // A hungry body with no owner and no other food in sight fights for it fiercely, not like a play bout (E11).
+                boolean scarce = only && !body.pet().isPet() && body.life().nutrition() < 45;
+                return ContestOdds.foodImportance(100 - Math.round(body.life().nutrition()), taste, only, scarce);
             }
             @Override public String winLine() { return "contest_won_food"; }
             @Override public void settle(YukkuriEntity body, boolean won, UUID rival) { body.life().foodVerdict(food, won, rival); }

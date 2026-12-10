@@ -1077,7 +1077,31 @@
           "faces": [
             [
               0,
-              "pursed"
+              "chewing"
+            ],
+            [
+              0.1,
+              "chewing_closed"
+            ],
+            [
+              0.3,
+              "chewing"
+            ],
+            [
+              0.5,
+              "chewing_closed"
+            ],
+            [
+              0.7,
+              "chewing"
+            ],
+            [
+              0.9,
+              "chewing_closed"
+            ],
+            [
+              1.1,
+              "chewing"
             ]
           ]
         }
@@ -1205,7 +1229,31 @@
           "faces": [
             [
               0,
-              "pursed"
+              "chewing"
+            ],
+            [
+              0.1,
+              "chewing_closed"
+            ],
+            [
+              0.3,
+              "chewing"
+            ],
+            [
+              0.5,
+              "chewing_closed"
+            ],
+            [
+              0.7,
+              "chewing"
+            ],
+            [
+              0.9,
+              "chewing_closed"
+            ],
+            [
+              1.1,
+              "chewing"
             ]
           ]
         }
@@ -8922,6 +8970,7 @@
     "body.beg_drool": {"family": "body", "cause": "hunger", "tag": "craving", "intensity": 2, "rows": [{"row": "body_idle_open_drool_medium"}]},
     "body.supply_found_drool": {"family": "body", "cause": "treat", "tag": "craving", "intensity": 2, "rows": [{"row": "body_idle_open_drool_short"}]},
     "task.child_lift_tense": {"family": "task", "cause": "danger", "tag": "effort", "intensity": 1, "rows": [{"row": "task_idle_pursed_medium_force"}]},
+    "task.contest_shove": {"family": "task", "cause": "obstacle", "tag": "effort", "intensity": 1, "rows": [{"row": "task_idle_pursed_medium_force"}]},
     "task.dirt_snub": {"family": "task", "cause": "obstacle", "tag": "effort", "intensity": 1, "rows": [{"row": "fear_idle_pursed_short"}]},
     "task.meal_grudging": {"family": "task", "cause": "meal", "tag": "hold", "intensity": 1, "rows": [{"row": "fear_idle_pursed_short"}]},
     "task.food_withhold": {"family": "task", "cause": "meal", "tag": "hold", "intensity": 1, "rows": [{"row": "task_turn_pursed_short"}]},

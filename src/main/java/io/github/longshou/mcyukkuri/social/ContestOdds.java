@@ -61,6 +61,8 @@ public final class ContestOdds {
 
     /** Heat boundaries where the way of settling changes; kept as bands, not exact cuts, by the hash jitter. */
     static final double WARM = 25, PUFF_HEAT = 64, ATTACK_HEAT = 82;
+    /** The extra pull of the only food in sight to a hungry, unowned body: scarcity alone turns a bout fierce (E11). */
+    static final int SCARCE_FOOD = 40;
     /** A body's readiness for a real fight: its health body stays above the give-up line and it has breath left. */
     static final double FIGHT_HEALTH = .45, FIGHT_ENERGY = 20;
     /** A heat this high makes even a clearly weaker side less willing to give way at once. */
@@ -79,6 +81,15 @@ public final class ContestOdds {
     /** The prize's pull on the pair: both bodies' importance, the needier one weighing more. */
     public static int pairImportance(int first, int second) {
         return (int) Math.round(.60 * Math.max(first, second) + .40 * Math.min(first, second));
+    }
+
+    /**
+     * A food portion's pull on one body: hunger, the food's taste points and whether it is the only food in sight, plus the
+     * scarcity of the only portion to a hungry body with no owner (E11: a wild resource bout is fiercer than a friendly game).
+     */
+    public static int foodImportance(int need, int tastePoints, boolean only, boolean scarce) {
+        double pull = 22 + 58 * SocialDisposition.ramp(need, 25, 85);
+        return (int) Math.round(Math.clamp(pull + tastePoints + (only ? 3 : 0) + (scarce ? SCARCE_FOOD : 0), 0, 100));
     }
 
     /** Scene heat: prize pull and both tempers less the bond brake, plus the pair's own small hash jitter. */
@@ -134,6 +145,18 @@ public final class ContestOdds {
 
     /** The four varied faces a body pushed back in friendly sumo can show: embarrassed, startled, flustered, indignant. */
     static final String[] SUMO_PUSHED_FACES = { "ashamed", "surprise", "teary_pant", "angry" };
+    /** The standoff faces: a focused look for a friendly sumo, a glare for a fierce resource bout. Smug is earned by the win alone. */
+    static final String[] STANDOFF_FACES = { "pursed", "angry", "angry_stare", "down_angry" };
+
+    /**
+     * The face a contestant wears into the bout. A friendly sumo is a focused, grave effort; a fierce resource or keepsake bout
+     * is a glare, harsher on a bold, poorly controlled body. Never {@code smug}: that is only the winner's.
+     */
+    public static String standoffFace(Level level, int boldness, int selfControl) {
+        if (level == Level.SUMO_DECIDE) return STANDOFF_FACES[0];
+        if (!defiant(boldness)) return STANDOFF_FACES[3];
+        return selfControl < 50 ? STANDOFF_FACES[2] : STANDOFF_FACES[1];
+    }
 
     /**
      * Picks one of the four pushed-back faces for a sumo shove or push-out, weighted by boldness and self-control while keeping

@@ -235,18 +235,23 @@ public final class GroupInteractionGoal extends Goal {
         if(current.kind==Kind.CONTEST) {
             // Stand face-to-face for a stare or a puff; a sumo winner and both fighters step into contact (wide enough that body separation does not restart walking).
             double contestContact = Contest.reach(entity, peer);
+            boolean stepping = false;
             if (current.contest.approaching(entity) && entity.distanceToSqr(peer) > contestContact * contestContact) {
                 var stand = SurfaceApproach.beside(entity, peer, contestContact - .10, .25, contestContact);
                 if (stand == null || SurfaceApproach.walkResult(entity, stand, peer, .8) == SurfaceApproach.Result.BLOCKED) {
                     SurfaceApproach.stopWalking(entity);
-                }
+                } else stepping = true;
             } else {
                 SurfaceApproach.stopWalking(entity);
             }
+            // The pair keeps its bodies locked on each other all through the bout: a shove slides the loser straight back
+            // while it still faces the pusher, instead of the forced turn a shove's own travel would draw.
+            if (!stepping) SurfaceApproach.face(entity, SurfaceApproach.yaw(entity.position(), peer.position()));
             if(entity==current.first){current.ticks++;if(current.contest.tick(current.ticks))stop();}
             return;
         }
         double contact=(entity.getBbWidth()+peer.getBbWidth())*.5+.15;
+        boolean stepping = false;
         if(entity.distanceToSqr(peer)>contact*contact) {
             if(entity==current.first){
                 var stand=SurfaceApproach.beside(entity,peer,contact-.05,.25,contact);
@@ -254,8 +259,10 @@ public final class GroupInteractionGoal extends Goal {
                     stop();
                     return;
                 }
+                stepping = true;
             }else SurfaceApproach.stopWalking(entity);
         } else SurfaceApproach.stopWalking(entity);
+        if (!stepping) SurfaceApproach.face(entity, SurfaceApproach.yaw(entity.position(), peer.position()));
         if(entity!=current.first)return;
         current.ticks++;
         if(entity.distanceToSqr(peer)>contact*contact)return;

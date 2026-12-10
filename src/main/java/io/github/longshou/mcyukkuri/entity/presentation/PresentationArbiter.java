@@ -405,7 +405,10 @@ public final class PresentationArbiter {
         if(YukkuriAction.sukkiri(clip)&&!e.body().dying())
             return physicalFace(from("clip",clip,ExpressionClips.sukkiri(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f)));
         // Only ready and win lock the authored sumo face; shove and push-out let the pushed-back body show its varied reaction face (the pusher still gets smug from group_sumo_push).
-        if(YukkuriAction.sumoFixedFace(clip)&&!e.body().dying())
+        // A contest's sumo is its own bout: its declared standoff face (focused for a friendly sumo, a glare for a fierce one)
+        // outranks the ready clip's playful grin instead of being repainted by it.
+        if(YukkuriAction.sumoFixedFace(clip)&&!e.body().dying()
+                &&!(YukkuriAction.SUMO_READY.id().equals(clip)&&e.groupInteraction().contestRival()!=null))
             return from("clip",clip,ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,StateOverrides.clipFace(clip)));
         if(YukkuriAction.COUGH_MUKYU.id().equals(clip))
             return physicalFace(from("clip",clip,ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,StateOverrides.clipFace(clip))));
@@ -799,7 +802,10 @@ public final class PresentationArbiter {
         boolean showWalk = !e.coldStiff() && !e.life().isSleeping() && !e.playLife().inFacilityMovement()
                 && !behavior.equals(Behaviors.PROTECT_TAUNT)
                 && Pin.heldTicks(e) < 0 && ParentCarry.predatorHeldTicks(e) < 0 && (
+                // A shove's recoil is not the pushed body's walk: it keeps the sumo shove clip as it slides back, unless it
+                // is really steering somewhere itself.
                 m.distanceSquared() > 0.000001 && e.onGround()
+                        && !(behavior.equals(Behaviors.SUMO_PUSH) && !e.getNavigation().isInProgress())
                 || holdWalk && stationary == YukkuriAction.IDLE);
         YukkuriAction action = state.requestedAction() != null ? state.requestedAction()
                 : pose != null ? pose.action()

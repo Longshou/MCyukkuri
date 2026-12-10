@@ -888,13 +888,26 @@ public final class EmotionCourse {
         // Acute physical pain (wound/weak crawl) outranks the terror aftermath line so shaken_after never paints over a pain face (G1).
         if (kind == Kind.TERROR && entity.body().condition().needsPainExpression()) return false;
         // A line a running hold turned away was not said: it asks again when the body is calm, instead of spending its clock.
-        return entity.showReaction(event.equals("mourn_sob") || event.equals("mourn_sob_cold") ? "cry" : stageFace(), event, FaceTier.Tier.MEDIUM);
+        return entity.showReaction(event.equals("mourn_sob") || event.equals("mourn_sob_cold") ? "cry" : stageFace(), event,
+                FaceTier.Tier.MEDIUM, null, kind == Kind.TERROR ? terrorStyle() : null);
     }
 
     /** "Has it gone?" asks after a threat; fear of one's own mold, burn or wound has none, so only the shaking is spoken. */
     private String terrorWords(boolean peak) {
         if (peak) return "shaken_after";
         return about == null ? "" : "shaken_check";
+    }
+
+    /**
+     * The line style of a fright: a bold body huffs it off, a timid one hides. The shaken lines are written for a monster;
+     * a peer that beat it in a bout is not one, so that fright keeps the plain line even for a timid loser.
+     */
+    private String terrorStyle() {
+        var t = entity.life().personality().temperament();
+        if (!t.is(Gate.BOLD) && !t.is(Gate.TIMID)) return null;
+        if (about != null && entity.level() instanceof ServerLevel level
+                && level.getEntity(about) instanceof YukkuriEntity peer && !peer.profile().dangerToYukkuri()) return null;
+        return t.is(Gate.BOLD) ? "proud" : "timid";
     }
 
     private boolean aboutDead() {

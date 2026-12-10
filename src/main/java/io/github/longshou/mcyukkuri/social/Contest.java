@@ -4,6 +4,8 @@ import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceMood;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.social.ContestOdds.Level;
 import io.github.longshou.mcyukkuri.social.ContestOdds.Side;
@@ -27,8 +29,8 @@ public final class Contest {
     private static final int POLITE_BOW = 30, POLITE_THANKS = 64, POLITE_END = 96;
     /** The loser's complaint and the winner's claim. */
     private static final int COMPLAIN_LINE = 30, COMPLAIN_END = 86;
-    /** Three shoves at contact, then the decisive push-out that hands over the prize. */
-    private static final int SUMO_START = 6, SUMO_FIRST_SHOVE = 48, SUMO_SHOVE_EVERY = 20, SUMO_SHOVES = 3, SUMO_END = 108;
+    /** Three shoves at contact, then the decisive push-out that hands over the prize; a steady 1.4 s beat reads as a push, not a jolt. */
+    private static final int SUMO_START = 6, SUMO_FIRST_SHOVE = 48, SUMO_SHOVE_EVERY = 28, SUMO_SHOVES = 3, SUMO_END = 120;
     /** Both bodies puff in place until the loser gives way; the last puff gets its full action before the verdict. */
     private static final int PUFF_FIRST = 40, PUFF_EVERY = 40, PUFF_ACTION = 56;
     /** The warning, then two or three short charges; a wounded or winded loser breaks off at once. */
@@ -189,8 +191,8 @@ public final class Contest {
         switch (level) {
             case POLITE_YIELD -> { winnerFace = "happy"; loserFace = "closed_smile"; }
             case COMPLAIN_YIELD -> { winnerFace = "angry"; loserFace = "pursed"; }
-            case SUMO_DECIDE -> { winnerFace = "smug"; loserFace = "smug"; }
-            case PUFF_DECIDE -> { winnerFace = "angry"; loserFace = "angry"; }
+            case SUMO_DECIDE -> { winnerFace = standoff(winner); loserFace = standoff(loser); }
+            case PUFF_DECIDE -> { winnerFace = standoff(winner); loserFace = standoff(loser); }
             default -> { winnerFace = "angry_stare"; loserFace = "surprise"; }
         }
         // The face-off is silent and forced: a greeting or a yield of the approach must not hide the first look of the bout.
@@ -227,11 +229,17 @@ public final class Contest {
                 "contest_lost", face, "contest_yield_complain", FaceTier.Tier.LONG, FaceMood.lineStyle(face));
     }
 
+    /** A body's focused or fierce standoff face for this bout, from its own boldness and self-control. */
+    private String standoff(YukkuriEntity body) {
+        var p = body.life().personality();
+        return ContestOdds.standoffFace(level, p.boldness(), p.selfControl());
+    }
+
     private void sumo(int t) {
         if (t == SUMO_START) {
-            beat(winner, null, "sumo_start", "smug", "contest_faceoff", FaceTier.Tier.SHORT);
+            beat(winner, null, "sumo_start", standoff(winner), "contest_faceoff", FaceTier.Tier.SHORT);
             // The challenged body answers the declaration with its own straining cry.
-            beat(loser, null, "sumo_start", "smug", "contest_tussle", FaceTier.Tier.SHORT);
+            beat(loser, null, "sumo_start", standoff(loser), "contest_tussle", FaceTier.Tier.SHORT);
         }
         if (rounds < SUMO_SHOVES && t == SUMO_FIRST_SHOVE + SUMO_SHOVE_EVERY * rounds) shove(t);
     }
@@ -243,7 +251,8 @@ public final class Contest {
             return;
         }
         rounds++;
-        GroupInteractionGoal.shove(loser, winner, rounds == SUMO_SHOVES ? .13 : .07);
+        GroupInteractionGoal.shove(loser, winner, rounds == SUMO_SHOVES ? .11 : .06);
+        Performances.play(winner, "task.contest_shove", Facts.of(""));
         var pp = loser.life().personality();
         String face = ContestOdds.sumoPushedFace(pp.boldness(), pp.selfControl(), lastPushedFace, loser.getRandom().nextDouble());
         lastPushedFace = face;
@@ -339,6 +348,10 @@ public final class Contest {
                 var lp = loser.life().personality();
                 String loserFace = ContestOdds.contestLoserFace(lp.boldness(), lp.selfControl(), lp.friendliness());
                 loser.fleeFrom(winner);
+                // A bold body runs with a grudge at a peer, not the terror a monster leaves: the fright it just raised gives
+                // way to its anger at the one that beat it (fightBack clears that onset terror and starts the rage).
+                if (ContestOdds.defiant(lp.boldness()) && !winner.profile().dangerToYukkuri())
+                    loser.mind().feeling().fightBack(winner.getUUID());
                 deferredBeat(loser, YukkuriAction.FLEE, "contest_lost", loserFace, "contest_lost", FaceTier.Tier.LONG,
                         loserFace.equals("teary") ? "timid" : "proud");
                 claim("smug");

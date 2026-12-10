@@ -1825,7 +1825,7 @@ add('bed_contest_even', 'family', '两个同样胆大的成油争一个窝', '�
         # Two homeless pets of two different hands: owned, so the habitat does not take the loser, and not one hand's, so they may tussle.
         *own('a'), f'data modify entity {sel("b")} {OWNED} set value {{Use:"companion",Owner:[I;2,2,2,2]}}'],
     late=[Retry(block(2, 0, 0, 'mcyukkuri:yukkuri_nest'), sel('b'), tries=1, first=1250)],
-    env=DAY, spot='pet_birth', vantage=(0, -5, 0),
+    env=DAY, spot='pet_birth', vantage=(0, -5, 0), protagonists=['a', 'b'],
     smoke=dict(ticks=2000, expect=[rf'uuid={who} [^\n]*approaching unclaimed bed' for who in (_even_a, _even_b)],
                forbid=[r'contest beat=\w+ [^\n]*accepted=false'],
                verify=lambda log: _verify_bed_contest(log, 'SUMO_DECIDE')))
@@ -1833,7 +1833,7 @@ add('bed_contest_even', 'family', '两个同样胆大的成油争一个窝', '�
 
 def _verify_food_contest(log):
     """One contest over the one apple; the winner takes and eats it, the loser never touches that portion and walks off alive."""
-    error, facts = _contest_core(log, 'food', 'SUMO_DECIDE')
+    error, facts = _contest_core(log, 'food', 'PUFF_DECIDE')
     if error:
         return error
     _, verdict_at, won, lost = facts
@@ -1850,8 +1850,8 @@ def _verify_food_contest(log):
 
 
 add('food_contest', 'forage', '两个同样饿的成油争一个苹果', '两个同样饿的成油争一个苹果',
-    '街中间地上只有一个苹果，两个同样饿的流浪成油（营养 38 与 44）从两侧走来。看它们先看一眼苹果，再在苹果旁面对面对峙，数值相当便贴身相扑三轮：'
-    '互相推挤，最后一推推出胜负；赢的得意认下苹果吃掉，输的被推出、按性格垂眼赌气、哼声或垂泪让开，不碰这个苹果，转身走远。',
+    '街中间地上只有一个苹果，两个同样饿的流浪成油（营养 38 与 44）从两侧走来。看它们先看一眼苹果，再在苹果旁面对面对峙：谁也不让，'
+    '鼓起脸颊互相噗咕几轮，先泄气的一只抱怨着让开；赢的得意认下苹果吃掉，输的按性格垂眼赌气、哼声或垂泪让开，不碰这个苹果，转身走远。',
     '约 40 秒', [
         item('minecraft:apple', 1, 0, 0, name='contest_apple'),
         street_stray('food_contest', 'reimu', -3, 0, 'a', nutrition=38, boldness=85, yaw=-90, label='甲', lead=True),
@@ -1915,7 +1915,7 @@ add('toy_contest', 'park', '两个无聊的成油争一个游具', '两个无聊
                      nutrition=90, energy=90, yaw=0, label='丁',
                      extra='YukkuriDailyLife:{Boredom:70}'),
         home('a', -6, -7), home('b', 6, -7), home('c', 5, -13), home('d', 11, -13),
-    ], env=DAY, spot='trampoline', vantage=(6, 6, 180, 18),
+    ], env=DAY, spot='trampoline', vantage=(6, 6, 180, 18), protagonists=['a', 'b'],
     reads=[('读甲', f'yukkuri status {sel("a")} raw'), ('读乙', f'yukkuri status {sel("b")} raw'),
            ('读丙', f'yukkuri status {sel("c")} raw'), ('读丁', f'yukkuri status {sel("d")} raw')],
     smoke=dict(ticks=2400, expect=[rf'uuid={who} [^\n]*facility session started' for who in (_toy_a, _toy_b, _toy_c)],
@@ -1965,7 +1965,7 @@ add('doll_contest', 'park', '两对成油争两只无主布偶', '两对成油�
         *shed(11, 12, half=1),
         *shed(15, 12, half=1),
     ], at_spawn=[home('calm_a', 1, 12), home('calm_b', 5, 12), home('fierce_a', 11, 12), home('fierce_b', 15, 12)],
-    env=DAY, spot='pavilion', vantage=(6, 17, 180, 13), protagonists=['calm_a', 'fierce_a'], demo_ticks=800,
+    env=DAY, spot='pavilion', vantage=(6, 17, 180, 13), protagonists=['calm_a', 'calm_b'], demo_ticks=800,
     reads=[('读西边一对', f'yukkuri status {sel("calm_a")} raw'), ('读东边一对', f'yukkuri status {sel("fierce_a")} raw')],
     smoke=dict(ticks=1600,
                expect=[r'contest begin prize=doll [^\n]* level=PUFF_DECIDE ', r'contest begin prize=doll [^\n]* level=ATTACK_DECIDE ',

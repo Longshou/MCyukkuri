@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.social;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.longshou.mcyukkuri.social.ContestOdds.Level;
@@ -122,6 +123,44 @@ class ContestOddsTest {
         assertEquals(60, ContestOdds.pairImportance(100, 0));
         assertEquals(50, ContestOdds.pairImportance(50, 50));
         assertEquals(ContestOdds.pairImportance(20, 90), ContestOdds.pairImportance(90, 20));
+    }
+
+    @Test
+    void aScarceWildFoodBoutRunsHotterThanAFriendlyToyBout() {
+        // The food_contest pair: two unowned hungry strays over the only apple, need 62/56, an ordinary apple, temper 52.
+        int foodA = ContestOdds.foodImportance(62, 4, true, true);
+        int foodB = ContestOdds.foodImportance(56, 4, true, true);
+        double foodHeat = ContestOdds.heat(ContestOdds.pairImportance(foodA, foodB), 52, 0, -4);
+        // The toy_contest pair: two bored Marisa, importance 45 each (15 + 30 over the last 80 boredom), temper 52.
+        double toyHeat = ContestOdds.heat(ContestOdds.pairImportance(45, 45), 52, 0, -2);
+        assertTrue(foodHeat > toyHeat);
+        assertEquals(Level.PUFF_DECIDE, ContestOdds.level(3, foodHeat, true, true, false));
+        assertEquals(Level.SUMO_DECIDE, ContestOdds.level(3, toyHeat, true, true, false));
+        // Scarcity is what turns it fierce: the same hungry pair over food that is not the only portion still sumo.
+        int plainA = ContestOdds.foodImportance(62, 4, false, false);
+        int plainB = ContestOdds.foodImportance(56, 4, false, false);
+        assertEquals(Level.SUMO_DECIDE,
+                ContestOdds.level(3, ContestOdds.heat(ContestOdds.pairImportance(plainA, plainB), 52, 0, -4), true, true, false));
+    }
+
+    @Test
+    void aSumoStandoffIsFocusedAndNeverSmug() {
+        assertEquals("pursed", ContestOdds.standoffFace(Level.SUMO_DECIDE, 95, 10));
+        assertEquals("pursed", ContestOdds.standoffFace(Level.SUMO_DECIDE, 10, 90));
+    }
+
+    @Test
+    void aFierceStandoffIsAGlareShapedByBoldnessAndControl() {
+        for (int boldness : new int[]{10, 55, 95}) {
+            for (int selfControl : new int[]{15, 85}) {
+                String face = ContestOdds.standoffFace(Level.PUFF_DECIDE, boldness, selfControl);
+                assertNotEquals("smug", face);
+                assertTrue(Set.of("angry", "angry_stare", "down_angry").contains(face), "unexpected standoff face " + face);
+            }
+        }
+        assertEquals("down_angry", ContestOdds.standoffFace(Level.PUFF_DECIDE, 10, 90));
+        assertEquals("angry_stare", ContestOdds.standoffFace(Level.PUFF_DECIDE, 95, 20));
+        assertEquals("angry", ContestOdds.standoffFace(Level.PUFF_DECIDE, 95, 80));
     }
 
     @Test

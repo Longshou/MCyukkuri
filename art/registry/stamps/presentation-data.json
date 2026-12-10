@@ -37,7 +37,7 @@
     "src/main/java/io/github/longshou/mcyukkuri/dialogue/VoicePitch.java": "2492caf8d3922a60945fb3fe8cc27b1315928e7f",
     "src/main/java/io/github/longshou/mcyukkuri/entity/YukkuriAction.java": "fdf16173093a2b28e65e89c4a87cff8f009dc6c8",
     "src/main/java/io/github/longshou/mcyukkuri/entity/YukkuriVariant.java": "70e5aa7f1ae5a2c6abd8d9ba824cdb5bd6a95701",
-    "src/main/java/io/github/longshou/mcyukkuri/entity/presentation/PresentationArbiter.java": "a2508a7c1835171bce43bee61f746cbcb02f99ff",
+    "src/main/java/io/github/longshou/mcyukkuri/entity/presentation/PresentationArbiter.java": "1a37a13278cdcab415cafae7b669aea1bbf3438f",
     "src/main/java/io/github/longshou/mcyukkuri/family/PregnancyAttachments.java": "4e588ca4d9e56a9bbbbebb46f0a15381316d4e2a",
     "src/main/java/io/github/longshou/mcyukkuri/headwear/HatDamageGeometry.java": "f981c899327fed75c5a5db82ec366c18d8469012",
     "src/main/java/io/github/longshou/mcyukkuri/headwear/WornHatGeometry.java": "871ac14b9b6e3e57eb9e9739612b0d2d2df7de7f",
@@ -89,12 +89,12 @@
   "inputs": {
     "buckets": {
       "scripts/": "fb11822eb5c79d89ee090b9ea0ea4cc671cbb4bdf2b3df788bc000c27d264c66",
-      "src/main/java/io/github/longshou/": "0c94afe6a1bc0ed3a97884d42aaa6c92f439a9ccd5d3000e804c7979353b096d",
+      "src/main/java/io/github/longshou/": "e285076be0f495dcba7c0684296199ecd744a628a28759d07e59571dcafcee02",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "f55bb770e33b87987eed5aab9ac6b196ae528d6cd5ee3c531cc01b94ae59f40d",
       "standards/yukkuri-library/expressions/": "5e62596d415850e3e78bc406e1d6211a2f0a0c75f769cb6d631f896b48f0c121",
       "standards/yukkuri-library/motions/": "036cbe26763c43c260f301a29cb227a57b62ae71f879bab6fd0a395a7f530f42",
       "standards/yukkuri-library/motions/variants/lore/": "0f201b94454e55c4ff5c90b5ad65b7d0086cf0f09b557d3e3378ce2679815234",
-      "standards/yukkuri-library/presentation/": "deafd2984a21c454fdd4694251481ddf54784bf449fe4a19612f1e04c8398aa3",
+      "standards/yukkuri-library/presentation/": "17914893c9be6c69c3699db4ab153db43902fd20e35204f53992589956d8791c",
       "standards/yukkuri-library/presentation/placement-fit/": "370a83d1d4bd06a7e0dd5d3b935904700b4d1f43a17d5d1d74178d7d54d3a153"
     }
   },
@@ -123,14 +123,14 @@
   "reads": {
     "buckets": {
       "scripts/": "fb11822eb5c79d89ee090b9ea0ea4cc671cbb4bdf2b3df788bc000c27d264c66",
-      "src/main/java/io/github/longshou/": "0c94afe6a1bc0ed3a97884d42aaa6c92f439a9ccd5d3000e804c7979353b096d",
+      "src/main/java/io/github/longshou/": "e285076be0f495dcba7c0684296199ecd744a628a28759d07e59571dcafcee02",
       "src/main/resources/assets/mcyukkuri/yukkuri/": "95570bf27bc4fd10c1c868c76fcad2024d83f7b74e922234b5936fca9a249754",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "5b83c31c0534933b48516cf5f6ec6922b5634cd210f0138158c7cb0f5480fce6",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "a95b8c0667e19a6c42ca2bd292d34fa39de3bf8c7abbd3908b4bfa164c28c859",
       "standards/yukkuri-library/expressions/": "5e62596d415850e3e78bc406e1d6211a2f0a0c75f769cb6d631f896b48f0c121",
       "standards/yukkuri-library/expressions/presets/": "1a40ffea7be5cdb2b4c72df1633dd6044fd45e48a66058ea196793c600e1cf13",
       "standards/yukkuri-library/motions/": "036cbe26763c43c260f301a29cb227a57b62ae71f879bab6fd0a395a7f530f42",
       "standards/yukkuri-library/motions/variants/lore/": "0f201b94454e55c4ff5c90b5ad65b7d0086cf0f09b557d3e3378ce2679815234",
-      "standards/yukkuri-library/presentation/": "8df16be15d096d2314a452cba0dcfeb440f3eb41c44e436f8c11405374a113ed"
+      "standards/yukkuri-library/presentation/": "e6154f7712f6eaff2ac9df3dc88a5bf7b94e82538dfe5fb6063aaac277fafecc"
     }
   },
   "listed": {
