@@ -51,8 +51,18 @@ class CheckTodoTests(unittest.TestCase):
         self.assertIn('cap 1500', problems[0][2])
 
     def test_long_ok_marker_with_reason_exempts_entry(self):
-        doc = '- 超长项：未做。 <!-- long-ok: grouped multi-item round -->\n  - 子项：未做。' + '字' * 1600 + '\n'
+        doc = ('- 超长项：未做。 <!-- long-ok: grouped multi-item round -->\n'
+               '  - 子项甲：未做。' + '字' * 700 + '\n'
+               '  - 子项乙：未做。' + '字' * 700 + '\n'
+               '  - 子项丙：未做。' + '字' * 700 + '\n')
         self.assertEqual(self.check(doc), [])
+
+    def test_nested_entry_over_cap_fails_even_under_a_long_ok_round(self):
+        doc = '- 轮次：未做。 <!-- long-ok: grouped round -->\n  - 超长子项：未做。' + '字' * 1600 + '\n'
+        problems = self.check(doc)
+        self.assertEqual(len(problems), 1)
+        self.assertEqual(problems[0][1], 2)
+        self.assertIn('nested entry', problems[0][2])
 
     def test_long_ok_marker_without_reason_still_fails(self):
         doc = '- 超长项：未做。 <!-- long-ok:   -->' + '字' * 1500 + '\n'

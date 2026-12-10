@@ -4,7 +4,8 @@
 Checks:
 - No heading containing `进行中` (active packages live in `.local/pkg/active.json` via `scripts/pkg.py`).
 - Every top-level bullet (including its nested sub-bullets) is <= 1500 characters unless it carries
-  a `<!-- long-ok: <reason> -->` marker with a non-empty reason.
+  a `<!-- long-ok: <reason> -->` marker with a non-empty reason; a nested bullet is capped on its own
+  (the marker on its parent round does not exempt it).
 - Every entry bullet uses only one of the six status words defined in `docs/roles/lead.md`.
 - Every `已接入待试玩` entry names at least one backticked scene id that exists in `scripts/museum_scenarios*`.
 
@@ -129,6 +130,27 @@ def check_text(text: str, valid_scenes: set[str], label: str = 'docs/TODO.md') -
                 label,
                 start,
                 f'top-level entry is {len(block_text)} chars (cap {MAX_ENTRY_CHARS}); '
+                f'slim it or add <!-- long-ok: reason -->',
+            ))
+
+    # 2b. A nested entry is capped on its own: a long-ok marker on a dated round does not exempt its children.
+    for idx, line in enumerate(lines, 1):
+        m = BULLET.match(line)
+        if not m or not m.group(1):
+            continue
+        indent = len(m.group(1))
+        block = [line]
+        for nxt in lines[idx:]:
+            if nxt.strip() and len(nxt) - len(nxt.lstrip(' ')) <= indent:
+                break
+            if nxt.strip():
+                block.append(nxt)
+        block_text = '\n'.join(block)
+        if len(block_text) > MAX_ENTRY_CHARS and not LONG_OK.search(line):
+            problems.append((
+                label,
+                idx,
+                f'nested entry is {len(block_text)} chars (cap {MAX_ENTRY_CHARS}); '
                 f'slim it or add <!-- long-ok: reason -->',
             ))
 
