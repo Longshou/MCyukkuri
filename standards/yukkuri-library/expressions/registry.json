@@ -381,7 +381,8 @@
     "tongue_cry": {
       "kind": "standard",
       "family": "sad",
-      "situation": "pinned",
+      "situation": "syndrome",
+      "reserved": "grey-pupil cry reserved for mental breakdown / non-yukkuri syndrome (E9)",
       "rung": -0.9,
       "frame_ticks": [
         20,

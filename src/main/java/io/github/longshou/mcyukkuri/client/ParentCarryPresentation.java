@@ -157,10 +157,13 @@ final class ParentCarryPresentation {
         private static final String HELD = StateOverrides.face("seizure");
         /** Cheeks full of babies show the same neutral full-mouth face as cheeks full of food. */
         private static final String FULL = StateOverrides.face("mouth.full");
+        /** Open mouth while taking in a baby under threat/distress vs calm care. */
+        private static final String OPEN_TROUBLED = StateOverrides.face("mouth.open_troubled");
+        private static final String OPEN_CALM = StateOverrides.face("mouth.open_calm");
 
         static String resolve(String own, float open, float load) {
             if (HELD.equals(own)) return own;
-            if (open > .3f) return PresentationFit.troubled(PresentationFit.RULES, own) ? "horrified" : "open_smile";
+            if (open > .3f) return PresentationFit.troubled(PresentationFit.RULES, own) ? OPEN_TROUBLED : OPEN_CALM;
             return load > 0 ? FULL : own;
         }
 

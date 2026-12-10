@@ -6401,7 +6401,7 @@
           "clip": "idle",
           "intensity": 1,
           "tempo": 1,
-          "faces": [[0, "tongue_cry"]]
+          "faces": [[0, "open_cry"]]
         }
       ]
     },
@@ -8650,7 +8650,7 @@
     "sad.heat_unmet": {"family": "sad", "cause": "wait", "tag": "lonely", "intensity": 1, "rows": [{"row": "sad_idle_endure_medium"}]},
     "sad.home_farewell": {"family": "sad", "cause": "separation", "tag": "sorrow", "intensity": 2, "rows": [{"row": "sad_idle_teary_medium"}]},
     "sad.house_hungry": {"family": "sad", "cause": "hunger", "tag": "downcast", "intensity": 1, "rows": [{"row": "sad_idle_teary_short"}]},
-    "sad.hull_overloaded": {"family": "sad", "cause": "danger", "tag": "uneasy", "intensity": 1, "rows": [{"row": "fear_idle_confused_small_short"}]},
+    "sad.hull_overloaded": {"family": "sad", "cause": "danger", "tag": "pleading", "intensity": 2, "rows": [{"row": "sad_idle_teary_short"}]},
     "sad.infant_starvation": {"family": "sad", "cause": "hunger", "tag": "pleading", "intensity": 3, "rows": [{"when": {"band": "desperate"}, "row": "sad_idle_teary_medium"}, {"row": "sad_idle_cry_medium"}]},
     "sad.jealous_gave_up": {"family": "sad", "cause": "rival_gain", "tag": "envy", "intensity": 1, "rows": [{"row": "sad_idle_side_teary_short"}]},
     "sad.junk_gift_slave": {"family": "sad", "cause": "dominate", "tag": "wronged", "intensity": 2, "rows": [{"row": "sad_tremble_teary_short"}]},

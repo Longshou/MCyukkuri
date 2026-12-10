@@ -35,6 +35,8 @@
     "water.recover": {"priority": 114, "face": "teary", "aquatic_face": "closed_smile", "bypass": false},
     "water.other": {"priority": 115, "face": "horrified", "aquatic_face": "neutral", "bypass": true},
     "mouth.full": {"priority": 116, "face": "mouth_full", "bypass": false},
+    "mouth.open_troubled": {"priority": 117, "face": "horrified", "bypass": false},
+    "mouth.open_calm": {"priority": 118, "face": "open_smile", "bypass": false},
     "aftermath.teary": {"priority": 120, "face": "teary", "bypass": false},
     "aftermath.blank": {"priority": 121, "face": "blank_frown", "bypass": false},
     "weak": {"priority": 130, "face": "teary", "bypass": false},
