@@ -398,10 +398,10 @@ public final class PresentationArbiter {
         long start=e.getAnimationStartTick();
         // A body out of breath mid-fight pants through its fighting face; only a body at rest from the fight gasps teary (HD-04).
         // Out of breath is a background state: a reaction the body is having (a fright, a blow, its hold after) shows over it and the pant comes back after.
-        if (e.species().catchingBreath() && !e.isInWaterOrBubble() && !e.fighting() && !reacting(e)
+        if (e.species().catchingBreath() && !e.isInWaterOrBubble() && !e.fighting() && !reacting(e) && !e.life().isSleeping()
                 && (YukkuriAction.WATER_GASP.id().equals(clip) || e.predatorFlying() && e.species().sprintRequested()
-                    || e.onGround() && (YukkuriAction.WADDLE.id().equals(clip) || YukkuriAction.RUN.id().equals(clip))))
-            return physical("breathless"); // Out of breath is effort, not tears (E1).
+                    || e.onGround() && YukkuriAction.RUN.id().equals(clip)))
+            return physical("breathless"); // Out of breath is focused effort during hard exertion, never a pain wince on calm walking or bedtime.
         if(YukkuriAction.sukkiri(clip)&&!e.body().dying())
             return physicalFace(from("clip",clip,ExpressionClips.sukkiri(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f)));
         // Only ready and win lock the authored sumo face; shove and push-out let the pushed-back body show its varied reaction face (the pusher still gets smug from group_sumo_push).

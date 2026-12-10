@@ -13,7 +13,7 @@
     "scripts/face_catalog_data.py": "54e141e05b7b9482652626d3df7284dc70f713e5",
     "scripts/presentation_literal.py": "0fedd443810b64f292ff3fa1a02f76f829aa713d",
     "src/main/java/io/github/longshou/mcyukkuri/entity/YukkuriAction.java": "fdf16173093a2b28e65e89c4a87cff8f009dc6c8",
-    "src/main/java/io/github/longshou/mcyukkuri/entity/presentation/PresentationArbiter.java": "fda38465a2f3237d3785d54caf79f2f0d22fb0a8"
+    "src/main/java/io/github/longshou/mcyukkuri/entity/presentation/PresentationArbiter.java": "a2508a7c1835171bce43bee61f746cbcb02f99ff"
   },
   "inputs": {
     "buckets": {

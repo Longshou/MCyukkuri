@@ -24,6 +24,7 @@
     "stiff": "frozen stiff",
     "cold": "shivering with cold",
     "sleep": "asleep",
+    "spicy": "mouth burning from spicy food",
     "syndrome": "non-yukkuri syndrome",
     "sukkiri": "the adult pair state (sukkiri)",
     "adult": "adult-state faces other than sukkiri"
@@ -520,14 +521,14 @@
     "teary_tongue": {
       "kind": "standard",
       "family": "sad",
+      "situation": "spicy",
       "rung": -0.6,
       "frame_ticks": [
         28,
         12
       ],
       "tags": [
-        "pain",
-        "sorrow"
+        "pain"
       ],
       "intensity": 3
     },
@@ -700,8 +701,8 @@
       ],
       "open_mouth": true,
       "tags": [
+        "sorrow",
         "grief",
-        "pain",
         "pleading"
       ],
       "intensity": 3
@@ -1371,6 +1372,7 @@
     "glazed_teary": {
       "kind": "standard",
       "family": "sad",
+      "situation": "syndrome",
       "rung": 0,
       "frame_ticks": [
         28,

@@ -274,7 +274,8 @@
    "fits": [
     "grief",
     "pain",
-    "pleading"
+    "pleading",
+    "sorrow"
    ],
    "intensity": [
     3,
@@ -1317,6 +1318,7 @@
     "grief",
     "pain",
     "pleading",
+    "sorrow",
     "startle",
     "strain",
     "wronged"

@@ -17,14 +17,20 @@ class ParentCarryPresentationTest {
         assertEquals(rave, MouthFace.resolve(rave, 1f, .8f));
     }
 
-    @Test void ordinaryCarriersKeepYawnAndFullMouth() {
-        for (String own : new String[] {"neutral", "glazed_teary", "teary", "closed_smile"}) {
-            assertEquals("yawn", MouthFace.resolve(own, .31f, 0f));
-            assertEquals("yawn", MouthFace.resolve(own, .9f, .5f));
-            assertEquals(StateOverrides.face("mouth.full"), MouthFace.resolve(own, .3f, .2f));
-            assertEquals(StateOverrides.face("mouth.full"), MouthFace.resolve(own, 0f, 1f));
-            assertEquals(own, MouthFace.resolve(own, .3f, 0f));
-            assertEquals(own, MouthFace.resolve(own, 0f, 0f));
+    @Test void ordinaryCarriersOpenMouthByMoodAndNeverYawn() {
+        for (String calm : new String[] {"neutral", "closed_smile"}) {
+            assertEquals("open_smile", MouthFace.resolve(calm, .31f, 0f), calm);
+            assertEquals("open_smile", MouthFace.resolve(calm, .9f, .5f), calm);
+            assertEquals(StateOverrides.face("mouth.full"), MouthFace.resolve(calm, .3f, .2f), calm);
+            assertEquals(StateOverrides.face("mouth.full"), MouthFace.resolve(calm, 0f, 1f), calm);
+            assertEquals(calm, MouthFace.resolve(calm, .3f, 0f), calm);
+            assertEquals(calm, MouthFace.resolve(calm, 0f, 0f), calm);
+        }
+        for (String distressed : new String[] {"surprise", "horrified", "afraid", "teary", "open_cry", "glazed_teary"}) {
+            assertEquals("horrified", MouthFace.resolve(distressed, .31f, 0f), distressed);
+            assertEquals("horrified", MouthFace.resolve(distressed, .9f, .5f), distressed);
+            assertEquals(StateOverrides.face("mouth.full"), MouthFace.resolve(distressed, .3f, .2f), distressed);
+            assertEquals(distressed, MouthFace.resolve(distressed, 0f, 0f), distressed);
         }
     }
 }

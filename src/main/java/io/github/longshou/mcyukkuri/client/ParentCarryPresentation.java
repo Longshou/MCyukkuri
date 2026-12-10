@@ -3,6 +3,8 @@ package io.github.longshou.mcyukkuri.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import io.github.longshou.mcyukkuri.body.MouthPlacement;
 import io.github.longshou.mcyukkuri.entity.YukkuriView;
+import io.github.longshou.mcyukkuri.entity.presentation.PresentationFit;
+import io.github.longshou.mcyukkuri.entity.presentation.StateOverrides;
 import io.github.longshou.mcyukkuri.family.BraidFetch;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.family.ParentCarry.Hold;
@@ -152,13 +154,14 @@ final class ParentCarryPresentation {
     /** Pure mouth-carry face rule for a multi-mouth carrier; a broken mind's held face wins in every carry state. */
     static final class MouthFace {
         /** The face a broken mind holds (the state table's seizure face): it wins in every mouth-carry state. */
-        private static final String HELD = io.github.longshou.mcyukkuri.entity.presentation.StateOverrides.face("seizure");
+        private static final String HELD = StateOverrides.face("seizure");
         /** Cheeks full of babies show the same neutral full-mouth face as cheeks full of food. */
-        private static final String FULL = io.github.longshou.mcyukkuri.entity.presentation.StateOverrides.face("mouth.full");
+        private static final String FULL = StateOverrides.face("mouth.full");
 
         static String resolve(String own, float open, float load) {
             if (HELD.equals(own)) return own;
-            return open > .3f ? "yawn" : load > 0 ? FULL : own;
+            if (open > .3f) return PresentationFit.troubled(PresentationFit.RULES, own) ? "horrified" : "open_smile";
+            return load > 0 ? FULL : own;
         }
 
         private MouthFace() {}

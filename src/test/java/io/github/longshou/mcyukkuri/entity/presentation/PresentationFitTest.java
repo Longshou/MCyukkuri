@@ -106,6 +106,8 @@ class PresentationFitTest {
                 "envy at a housemate's permission is envy, not tears");
         assertEquals("open_smile", PresentationFit.cap(R, "happy", new PresentationFit.Entry("greeting", "glad", 2)), "a glad hello does not beam");
         assertEquals("cry", PresentationFit.cap(R, "cry", new PresentationFit.Entry("loss", "grief", 4)), "a real loss keeps its wail");
+        assertEquals("open_cry", PresentationFit.cap(R, "cry", new PresentationFit.Entry("loss", "sorrow", 3)),
+                "intensity-3 sorrow cries openly, never the spicy teary_tongue or vacant glazed_teary");
         assertEquals("teary", PresentationFit.cap(R, "cry", new PresentationFit.Entry("loss", "sorrow", 2)), "a smaller loss cries less");
         assertEquals("closed_smile", PresentationFit.cap(R, "closed_smile", yield), "a face as mild as the entry stays");
         assertEquals("cold", PresentationFit.cap(R, "cry", new PresentationFit.Entry("cold", "chilled", 3)), "a cold complaint shivers, it does not wail");

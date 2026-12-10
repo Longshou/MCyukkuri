@@ -25,7 +25,7 @@ class StateOverridesTest {
             case "HAT_REMOVE" -> "teary";
             case "HAT_RETURN", "RUB" -> "closed_smile";
             case "FIXED" -> "pressed_hidden";
-            case "WRAPPED", "HOOK" -> "pin_cry";
+            case "WRAPPED", "HOOK" -> "open_cry";
             case "VIBRATE", "BOX" -> "surprise";
             case "GRIP" -> "pressed_cry";
             case "ASSIST" -> "cry";
@@ -37,13 +37,13 @@ class StateOverridesTest {
 
     private static String oldCarriedFace(boolean owned, double dread, float unease, double tie) {
         if (!owned) return "surprise";
-        if (dread >= .60) return "pin_cry";
+        if (dread >= .60) return "open_cry";
         if (dread >= .12 || unease >= 50) return "teary_frown";
         return tie >= .5 && unease < 30 ? "closed_smile" : "neutral";
     }
 
     private static String oldPinnedFace(float held) {
-        return held < 0 ? "" : held < 10 ? "impact_teary" : "pin_cry";
+        return held < 0 ? "" : held < 10 ? "impact_teary" : "open_cry";
     }
 
     private static String oldWaterFace(boolean aquatic, String phase) {
@@ -55,7 +55,7 @@ class StateOverridesTest {
         };
         return switch (phase) {
             case "IMPACT", "STRUGGLE" -> "horrified";
-            case "EXHAUSTED" -> "pin_cry";
+            case "EXHAUSTED" -> "open_cry";
             case "RECOVER" -> "teary";
             default -> "horrified";
         };
@@ -136,5 +136,6 @@ class StateOverridesTest {
         for (var below : List.of("aftermath.teary", "weak", "tired.sleepy", "rest")) assertTrue(full < order.indexOf(below), "the full mouth outranks " + below);
         assertEquals("mouth_full", StateOverrides.face("mouth.full"));
         assertFalse(StateOverrides.bypass("mouth.full"));
+        assertEquals("pursed", StateOverrides.face("breathless"), "out of breath is effort, never a squeezed-eye pain wince");
     }
 }
