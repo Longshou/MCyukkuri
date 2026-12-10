@@ -201,6 +201,17 @@ class RunTests(unittest.TestCase):
         self.assertIn('DRY-RUN one [land]', out.getvalue())
         self.assertIn('scripts/one.py', out.getvalue())
 
+    def test_a_skipped_gate_never_runs_but_the_rest_do(self):
+        calls = []
+        table = (gate('one', ['a.py']), gate('two', ['a.py']))
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = gates.run_gates(['a.py'], 'land', tree=TREE, gates=table, skip=('one',),
+                                   runner=lambda argv, cwd: calls.append(argv[-1]) or (0, ''))
+        self.assertEqual(code, 0)
+        self.assertEqual(calls, ['scripts/two.py'])
+        self.assertNotIn('one', [line.split()[1] for line in out.getvalue().splitlines() if line.startswith('PASS')])
+
     def test_stale_class_cache_retry_runs_the_gate_twice(self):
         calls = []
 

@@ -3,6 +3,7 @@ clones under the worktree's `.local/tmp`, never touching the real main checkout 
 import argparse
 import contextlib
 import io
+import json
 import os
 import subprocess
 import sys
@@ -17,6 +18,54 @@ import pkg
 
 IGNORE = '/.local/\n/.worktrees/\n'
 TMP = Path(__file__).resolve().parents[1]/'.local/tmp'
+# One fake exporter family for the land stamp tests: --check reports the mode's status, --verify refreshes the stamp.
+FAKE_EXPORT = r'''"""Fake exporter family for the land stamp tests."""
+import json
+import os
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+STAMP = ROOT/'art/registry/stamps/fake-family.json'
+INPUT = ROOT/'in.txt'
+MODE = os.environ['FAKE_EXPORT_MODE']
+
+
+def marker(name):
+    path = os.environ.get('FAKE_EXPORT_MARKER')
+    if path:
+        Path(path).write_text(name + '\n', encoding='utf-8')
+
+
+def recorded():
+    try:
+        return json.loads(STAMP.read_text(encoding='utf-8')).get('source')
+    except (OSError, ValueError):
+        return None
+
+
+if '--check' in sys.argv:
+    if MODE == 'split':  # the stamp records in.txt; a rebase that moved it makes the stamp STALE
+        status = 'PASS' if recorded() == INPUT.read_text(encoding='utf-8') else 'STALE'
+    else:
+        status = {'clean': 'PASS', 'stale': 'STALE', 'drift': 'STALE', 'modified': 'MODIFIED'}[MODE]
+    print(f'fake-family: {status} 0.01s test')
+    sys.exit(0 if status == 'PASS' else 1)
+if '--verify' in sys.argv:
+    marker('verify')
+    if MODE in ('drift', 'modified'):
+        print('fake-family: FAIL 0.01s drift')
+        sys.exit(1)
+    STAMP.parent.mkdir(parents=True, exist_ok=True)
+    if MODE == 'split':
+        STAMP.write_text(json.dumps({'format': 2, 'id': 'fake-family', 'source': INPUT.read_text(encoding='utf-8')}) + '\n',
+                         encoding='utf-8')
+    else:
+        STAMP.write_text(json.dumps({'format': 2, 'id': 'fake-family', 'refreshed': True}) + '\n', encoding='utf-8')
+    print('fake-family: PASS 0.01s test')
+    sys.exit(0)
+sys.exit(2)
+'''
 
 
 def scratch():
@@ -206,6 +255,184 @@ class CheckTreeTests(unittest.TestCase):
             pkg.check_tree(Path('tree'), ['scene'])
             pkg.check_tree(Path('tree'), [])
         smoke.assert_called_once()
+
+
+class StampRefreshTests(RepoTest):
+    """land re-verifies STALE export stamps after the rebase: PASS commits them, drift and MODIFIED stop."""
+    def tree(self):
+        commit(self.main, 'fake exporter', 'scripts/export.py', FAKE_EXPORT)
+        commit(self.main, 'fake stamp', 'art/registry/stamps/fake-family.json',
+               '{"format": 2, "id": "fake-family", "refreshed": false}\n')
+        return self.main
+
+    def gate(self):
+        return pkg.gates.Gate('export-check', (), (), 'land', 'why', needs=())
+
+    def refresh(self, tree, mode, marker):
+        with patch.dict(os.environ, {'FAKE_EXPORT_MODE': mode, 'FAKE_EXPORT_MARKER': str(marker)}):
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                pkg.refresh_stamps(tree, self.gate())
+        return out.getvalue()
+
+    def test_a_clean_check_commits_nothing_and_continues(self):
+        tree = self.tree()
+        marker = self.root/'verify-marker'
+        output = self.refresh(tree, 'clean', marker)
+        self.assertIn('export check: PASS', output)
+        self.assertFalse(marker.exists())
+        self.assertEqual(run(tree, 'log', '-1', '--format=%s'), 'fake stamp')
+
+    def test_stale_stamps_are_verified_committed_and_land_continues(self):
+        tree = self.tree()
+        marker = self.root/'verify-marker'
+        output = self.refresh(tree, 'stale', marker)
+        self.assertTrue(marker.is_file())
+        self.assertIn('committed 1 stamp file', output)
+        self.assertIn('"refreshed": true', (tree/'art/registry/stamps/fake-family.json').read_text(encoding='utf-8'))
+        self.assertEqual(run(tree, 'log', '-1', '--format=%s'), pkg.REFRESH_MESSAGE)
+        self.assertEqual(run(tree, 'show', '--name-only', '--format=', 'HEAD'), 'art/registry/stamps/fake-family.json')
+        self.assertEqual(run(tree, 'status', '--porcelain'), '')
+
+    def test_a_failing_verify_stops_with_the_family_list_and_no_commit(self):
+        tree = self.tree()
+        marker = self.root/'verify-marker'
+        with patch.dict(os.environ, {'FAKE_EXPORT_MODE': 'drift', 'FAKE_EXPORT_MARKER': str(marker)}):
+            with contextlib.redirect_stdout(io.StringIO()):
+                with self.assertRaises(pkg.Fail) as caught:
+                    pkg.refresh_stamps(tree, self.gate())
+        self.assertIn('fake-family', str(caught.exception))
+        self.assertIn('--changed origin/main --write', str(caught.exception))
+        self.assertTrue(marker.is_file())
+        self.assertEqual(run(tree, 'log', '-1', '--format=%s'), 'fake stamp')
+
+    def test_a_hand_edited_output_stops_before_any_verify(self):
+        tree = self.tree()
+        marker = self.root/'verify-marker'
+        with patch.dict(os.environ, {'FAKE_EXPORT_MODE': 'modified', 'FAKE_EXPORT_MARKER': str(marker)}):
+            with contextlib.redirect_stdout(io.StringIO()):
+                with self.assertRaises(pkg.Fail) as caught:
+                    pkg.refresh_stamps(tree, self.gate())
+        self.assertIn('hand-edited export output', str(caught.exception))
+        self.assertIn('fake-family', str(caught.exception))
+        self.assertFalse(marker.exists())
+        self.assertEqual(run(tree, 'log', '-1', '--format=%s'), 'fake stamp')
+
+
+class StampConflictTests(RepoTest):
+    def test_a_stamp_conflict_takes_main_side_without_running_an_exporter(self):
+        commit(self.main, 'base stamp', 'art/registry/stamps/fake-family.json', '{"base": true}\n')
+        run(self.main, 'push', '-q', 'origin', 'HEAD:main')
+        tree = self.clone('branch')
+        commit(tree, 'branch stamp', 'art/registry/stamps/fake-family.json', '{"from": "branch"}\n')
+        commit(self.main, 'main stamp', 'art/registry/stamps/fake-family.json', '{"from": "main"}\n')
+        run(self.main, 'push', '-q', 'origin', 'HEAD:main')
+        run(tree, 'fetch', '-q', 'origin')
+        subprocess.run(['git', 'merge', '--no-edit', 'origin/main'], cwd=tree, capture_output=True)
+        conflict = ['art/registry/stamps/fake-family.json']
+        self.assertEqual(run(tree, 'diff', '--name-only', '--diff-filter=U'), conflict[0])
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            pkg.resolve_generated(tree, conflict, '--theirs')
+        self.assertIn('stamp conflict', out.getvalue())
+        self.assertEqual((tree/conflict[0]).read_text(encoding='utf-8'), '{"from": "main"}\n')
+        self.assertEqual(run(tree, 'diff', '--name-only', '--diff-filter=U'), '')
+        self.assertEqual(run(tree, 'diff', '--cached', '--name-only'), conflict[0])
+        self.assertFalse((tree/'scripts/export.py').exists())
+
+    def test_a_stamp_main_deleted_is_resolved_as_a_deletion(self):
+        path = 'art/registry/stamps/fake-family.json'
+        commit(self.main, 'base stamp', path, '{"base": true}\n')
+        run(self.main, 'push', '-q', 'origin', 'HEAD:main')
+        tree = self.clone('branch')
+        commit(tree, 'branch stamp', path, '{"from": "branch"}\n')
+        subprocess.run(['git', 'rm', '-q', path], cwd=self.main, check=True)
+        run(self.main, 'commit', '-q', '-m', 'main drops stamp')
+        run(self.main, 'push', '-q', 'origin', 'HEAD:main')
+        run(tree, 'fetch', '-q', 'origin')
+        subprocess.run(['git', 'merge', '--no-edit', 'origin/main'], cwd=tree, capture_output=True)
+        self.assertEqual(run(tree, 'diff', '--name-only', '--diff-filter=U'), path)
+        with contextlib.redirect_stdout(io.StringIO()):
+            pkg.resolve_generated(tree, [path], '--theirs')
+        self.assertFalse((tree/path).exists())
+        self.assertEqual(run(tree, 'diff', '--name-only', '--diff-filter=U'), '')
+        self.assertEqual(run(tree, 'diff', '--cached', '--name-only', '--diff-filter=D'), path)
+
+
+class LandStampEndToEndTests(RepoTest):
+    def setup_land(self):
+        """A package whose rebase onto a moved main leaves the fake family's stamp STALE."""
+        commit(self.main, 'fake exporter', 'scripts/export.py', FAKE_EXPORT)
+        commit(self.main, 'fake input', 'in.txt', 'one\n')
+        commit(self.main, 'fake stamp', 'art/registry/stamps/fake-family.json',
+               json.dumps({'format': 2, 'id': 'fake-family', 'source': 'one\n'}) + '\n')
+        # The export-check gate's `needs` guard: a full checkout has both trees.
+        commit(self.main, 'fake art tree', 'art/source/.keep', '')
+        commit(self.main, 'fake standards tree', 'standards/yukkuri-library/body-standard/.keep', '')
+        run(self.main, 'push', '-q', 'origin', 'HEAD:main')
+        wt = self.main/'.worktrees'/'wp-e2e'
+        run(self.main, 'worktree', 'add', '-q', '-b', 'wp-e2e', str(wt), 'origin/main')
+        # An export input that selects export-check and no other gate of the real table.
+        commit(wt, 'package work', 'art/registry/package-note.txt', 'note\n')
+        commit(self.main, 'main input moved', 'in.txt', 'two\n')
+        run(self.main, 'push', '-q', 'origin', 'HEAD:main')
+        return wt
+
+    def land(self, mode):
+        args = argparse.Namespace(name='wp-e2e', scene=[], local_smoke=False, dry_run=False)
+        with patch.object(pkg, 'MAIN', self.main), patch.dict(os.environ, {'FAKE_EXPORT_MODE': mode}), \
+                patch.object(pkg.smoke_prune, 'prune', return_value=0), contextlib.redirect_stdout(io.StringIO()) as out:
+            pkg.cmd_land(args)
+        return out.getvalue()
+
+    def test_a_rebase_stale_stamp_is_verified_committed_and_land_continues(self):
+        wt = self.setup_land()
+        output = self.land('split')
+        self.assertIn('landed wp-e2e', output)
+        stamp = run(self.remote, 'show', 'main:art/registry/stamps/fake-family.json')
+        self.assertEqual(json.loads(stamp)['source'], 'two\n')
+        subjects = run(self.remote, 'log', '--format=%s', 'main').splitlines()
+        self.assertIn(pkg.REFRESH_MESSAGE, subjects)
+        self.assertIn('package work', subjects)
+        self.assertEqual(subjects[0], pkg.REFRESH_MESSAGE)  # the refresh commit is pushed on top of the rebased package
+        self.assertFalse(wt.exists())
+
+    def test_a_failing_verify_stops_the_landing_and_names_the_family(self):
+        wt = self.setup_land()
+        before = run(self.remote, 'rev-parse', 'main')
+        with self.assertRaises(pkg.Fail) as caught:
+            self.land('drift')
+        self.assertIn('fake-family', str(caught.exception))
+        self.assertIn('--changed origin/main --write', str(caught.exception))
+        self.assertEqual(run(self.remote, 'rev-parse', 'main'), before)
+        self.assertTrue(wt.exists())
+
+    def test_a_hand_edited_output_stops_the_landing(self):
+        wt = self.setup_land()
+        before = run(self.remote, 'rev-parse', 'main')
+        with self.assertRaises(pkg.Fail) as caught:
+            self.land('modified')
+        self.assertIn('hand-edited export output', str(caught.exception))
+        self.assertIn('fake-family', str(caught.exception))
+        self.assertEqual(run(self.remote, 'rev-parse', 'main'), before)
+        self.assertTrue(wt.exists())
+
+
+class CheckTreeStampTests(unittest.TestCase):
+    def test_an_export_change_refreshes_stamps_before_the_gates_and_skips_the_gate(self):
+        order = []
+        with patch.object(pkg.gates, 'changed_paths', return_value=['scripts/export.py']), \
+                patch.object(pkg, 'refresh_stamps', side_effect=lambda tree, gate: order.append(('refresh', gate.name))), \
+                patch.object(pkg.gates, 'run_gates',
+                             side_effect=lambda *a, **k: order.append(('gates', k.get('skip'))) or 0):
+            pkg.check_tree(Path('tree'), [])
+        self.assertEqual(order, [('refresh', 'export-check'), ('gates', ('export-check',))])
+
+    def test_an_unrelated_change_does_not_run_the_refresh(self):
+        with patch.object(pkg.gates, 'changed_paths', return_value=['docs/a.md']), \
+                patch.object(pkg, 'refresh_stamps') as refresh, \
+                patch.object(pkg.gates, 'run_gates', return_value=0) as run_gates:
+            pkg.check_tree(Path('tree'), [])
+        refresh.assert_not_called()
+        self.assertEqual(run_gates.call_args.kwargs['skip'], ())
 
 
 class JavacLockTests(unittest.TestCase):

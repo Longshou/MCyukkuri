@@ -31,7 +31,7 @@
 
 ## 包生命周期与门禁
 
-- `pkg.py` 维护本机 `.local/pkg/active.json` 防止并行包文件重叠；`land` 须在主检出执行，合入 `origin/main` 时仅对 `export.OUTPUTS` 冲突自动重导解冲突，其余冲突中止交人处理。
+- `pkg.py` 维护本机 `.local/pkg/active.json` 防止并行包文件重叠；`land` 须在主检出执行，合入 `origin/main` 时仅对 `export.OUTPUTS` 冲突自动重导解冲突，其余冲突中止交人处理；印记（`art/registry/stamps/`）冲突取 `origin/main` 一侧，不手合；跑闸门前 `land` 自己运行一次 `export.py --check`（选中 `export-check` 时），`STALE` 家族 `--verify --family … --jobs 3` 全量重渲，全通过就提交刷新后的印记（`Exports: refresh stamps after rebase (verify PASS)`），重渲失败（真实漂移，该包须 `export.py --changed origin/main --write`）或 `MODIFIED` 则停下并点名家族。
 - `gates.py` 统一管理 `land`、`ci` 与 `both` 门禁；`test_*.py` 按主体触发，仅在 CI 稀疏检出验证过的测试入 `PY_TEST_CI`。
 - `javac_check.sh` 经 `javac_serial.py` 全机排队（最多 2 并发、同树串行）；`agent_guard.py` 拦违规工具调用；`safe_edit.py` 替 `sed` 避免坏换行/编码；运行包经 `pkg.py runtime`／`update_museum_runtime.py` 安装；卡顿录 `启动动作博物馆-录制卡顿.cmd` 后用 `jfr_summary.py` 汇总。
 

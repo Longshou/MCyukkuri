@@ -129,7 +129,7 @@ GATES = (
     Gate('face-parts', FACE_PARTS_SOURCES, ('{py}', 'scripts/check_face_parts.py', '--check'), 'both',
          'the face-part palette, stroke, size, mirroring and alpha standard'),
     Gate('export-check', EXPORT_SOURCES, ('{py}', 'scripts/export.py', '--check'), 'land',
-         'every exported output still matches the stamp of its exporter, inputs and arguments (about 8 s)',
+         'every exported output still matches the stamp of its exporter, inputs and arguments (about 8 s); land runs it itself and re-verifies STALE stamps',
          ignore=('**/*.md',), needs=('art/source', 'standards/yukkuri-library/body-standard')),
 )
 
@@ -283,9 +283,10 @@ def run_command(argv, cwd):
     return proc.wait(), ''.join(lines)
 
 
-def run_gates(changed, where, tree=ROOT, rev=None, dry_run=False, gates=GATES, runner=run_command):
-    """Run the selected gates in table order; the first failure stops the run. Returns a process exit code."""
-    selected = select(changed, where, gates)
+def run_gates(changed, where, tree=ROOT, rev=None, dry_run=False, gates=GATES, runner=run_command, skip=()):
+    """Run the selected gates in table order; the first failure stops the run. `skip` leaves out gates the caller has
+    already run itself (pkg.py land runs export-check to refresh the stamps it verifies). Returns a process exit code."""
+    selected = [gate for gate in select(changed, where, gates) if gate.name not in skip]
     if not selected:
         print('gates: no gate applies to these changes')
         return 0

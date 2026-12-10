@@ -46,6 +46,11 @@ import update_museum_runtime as installer  # noqa: E402  (Build run matching sha
 
 MAIN = server.COMMON
 PUSH_ATTEMPTS = 5
+# A rebase can leave export stamps STALE while every output is still correct (the inputs' or an exporter's code hash
+# moved); land re-verifies those families and commits the refreshed stamps with this message.
+REFRESH_MESSAGE = 'Exports: refresh stamps after rebase (verify PASS)'
+EXPORT_FAIL = ('FAIL', 'MISSING', 'BLOCKED', 'STALE', 'MODIFIED')
+STATUS_LINE = re.compile(r'^(\S+): (PASS|STALE|MODIFIED|FAIL|MISSING|BLOCKED|NO CHECK) ')
 # `start --code` leaves the multi-GB art sources out of the checkout; `git sparse-checkout disable` brings them back.
 # The presentation data, face registry and motion tiers stay in: the classification gate (check_presentation.py) runs on every
 # Java change and reads them; together they are a few MB.
@@ -250,11 +255,94 @@ def run_land_smoke(tree, scenes, local_smoke=False):
         raise SystemExit(code)
 
 
+def is_stamp(path):
+    """True for one family's export stamp (`art/registry/stamps/**.json`), which only the export pipeline writes."""
+    return path.startswith(export.STAMP_DIR + '/') and path.endswith('.json')
+
+
+def status_path(line):
+    """Path of one `git status --porcelain` line; git() strips the leading space of the first line."""
+    return line[3:] if len(line) > 2 and line[2] == ' ' else line[2:]
+
+
+def export_status(lines):
+    """{family: status} from export.py's one result line per family."""
+    found = {}
+    for line in lines:
+        hit = STATUS_LINE.match(line)
+        if hit:
+            found[hit.group(1)] = hit.group(2)
+    return found
+
+
+def run_export(tree, args):
+    """Run export.py against `tree`, showing its output as it arrives; returns (exit code, output lines)."""
+    print(f'export: {" ".join(args)}', flush=True)
+    proc = subprocess.Popen([sys.executable, '-u', str(tree/'scripts/export.py'), *args], cwd=tree,
+                            env={**os.environ, 'PYTHONUTF8': '1'},
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding='utf-8', errors='replace')
+    lines = []
+    with proc.stdout:
+        for line in proc.stdout:
+            sys.stdout.write(line)
+            sys.stdout.flush()
+            lines.append(line)
+    return proc.wait(), lines
+
+
+def refresh_stamps(tree, gate):
+    """After the rebase: re-verify the families whose stamps went STALE and commit the refreshed stamps, so the landing
+    stops only on real drift. MODIFIED output is hand-edited and a failing verify means the package must re-export."""
+    start = time.monotonic()
+    absent = [need for need in gate.needs if not (tree/need).exists()]
+    if absent:
+        raise Fail(f'export-check: {", ".join(absent)} missing from this checkout (sparse worktree?); '
+                   'run `git sparse-checkout disable` and rerun')
+    code, lines = run_export(tree, ['--check'])
+    found = export_status(lines)
+    if code and not found:
+        raise Fail(f'export.py --check exited {code} without a family status')
+    modified = sorted(name for name, status in found.items() if status == 'MODIFIED')
+    broken = sorted(name for name, status in found.items() if status in ('FAIL', 'MISSING', 'BLOCKED'))
+    if modified:
+        raise Fail('hand-edited export output: ' + ', '.join(modified) + '; re-export or revert it, then rerun land')
+    if broken:
+        raise Fail('export check failed: ' + ', '.join(broken) + '; re-export with `export.py --changed origin/main --write`')
+    stale = sorted(name for name, status in found.items() if status == 'STALE')
+    if code and not stale:
+        raise Fail(f'export.py --check exited {code}; see the lines above')
+    check_seconds = time.monotonic() - start
+    if not stale:
+        print(f'export check: PASS in {check_seconds:.1f}s', flush=True)
+        return
+    print(f'export check: {len(stale)} STALE family(ies) after the rebase ({", ".join(stale)}); verifying', flush=True)
+    verify_start = time.monotonic()
+    code, lines = run_export(tree, ['--verify', '--jobs', '3', *[f'--family={name}' for name in stale]])
+    failed = sorted(name for name, status in export_status(lines).items() if status in EXPORT_FAIL)
+    if code or failed:
+        raise Fail(f'export verify failed for {", ".join(failed or stale)} (exit {code}): the package must re-export '
+                   'with `export.py --changed origin/main --write`')
+    dirty = [path for path in map(status_path, git(tree, 'status', '--porcelain').splitlines()) if not is_stamp(path)]
+    if dirty:
+        raise Fail('the stamp verify changed files outside ' + export.STAMP_DIR + ': ' + ', '.join(dirty))
+    git(tree, 'add', '--', export.STAMP_DIR)
+    staged = git(tree, 'diff', '--cached', '--name-only').splitlines()
+    if staged:
+        git(tree, 'commit', '-q', '-m', REFRESH_MESSAGE, '--', export.STAMP_DIR)
+    print(f'stamp refresh: {len(stale)} family(ies) verified in {time.monotonic()-verify_start:.1f}s '
+          f'(check {check_seconds:.1f}s); committed {len(staged)} stamp file(s)', flush=True)
+
+
 def check_tree(tree, scenes, local_smoke=False):
     """The landing gates of scripts/gates.py for this tree's changes, then the requested smoke scenes (never the whole
-    battery). The gates run from the table in this checkout against `tree`; a failure stops the landing."""
+    battery). The gates run from the table in this checkout against `tree`; a failure stops the landing. A selected
+    export-check gate is run here instead, because its check is also what re-verifies the stamps a rebase left STALE."""
     changed = gates.changed_paths(tree, 'origin/main')
-    if gates.run_gates(changed, 'land', tree=tree, rev='origin/main'):
+    export_gate = next((gate for gate in gates.select(changed, 'land') if gate.name == 'export-check'), None)
+    if export_gate is not None:
+        refresh_stamps(tree, export_gate)
+    if gates.run_gates(changed, 'land', tree=tree, rev='origin/main',
+                       skip=('export-check',) if export_gate is not None else ()):
         raise Fail('gates.py failed')
     if scenes:
         run_land_smoke(tree, scenes, local_smoke=local_smoke)
@@ -332,7 +420,25 @@ def json_keys(tree, stage, path):
 
 def resolve_generated(tree, conflict, main_side):
     """Resolve a conflict whose files are all exporter-written: keep main's version, re-run the exporters that write
-    them and stage the fresh output. A file the re-run does not rewrite, or one no exporter declares, stops instead."""
+    them and stage the fresh output. A file the re-run does not rewrite, or one no exporter declares, stops instead.
+    A stamp is never merged or re-run here: take either side, and the export check after the rebase re-verifies it."""
+    stamps = [path for path in conflict if is_stamp(path)]
+    if stamps:
+        # A stamp main's side deleted (its family is gone) is resolved as a deletion; any other keeps main's bytes.
+        stage = '2' if main_side == '--ours' else '3'
+        deleted = [path for path in stamps if not any(
+            line.split('\t', 1)[0].split()[2] == stage for line in git(tree, 'ls-files', '-u', '--', path).splitlines())]
+        kept = [path for path in stamps if path not in deleted]
+        if kept:
+            git(tree, 'checkout', main_side, '--', *kept)
+            git(tree, 'add', '--', *kept)
+        if deleted:
+            git(tree, 'rm', '-q', '-f', '--', *deleted)
+        print(f'stamp conflict: {len(stamps)} stamp file(s); kept {main_side.lstrip("-")} side, '
+              'the export check after the rebase re-verifies them', flush=True)
+        conflict = [path for path in conflict if path not in stamps]
+        if not conflict:
+            return
     if sparse_patterns(tree):
         # The exporters read the standards sources a `start --code` checkout leaves out; nothing else in land needs them.
         print('generated conflict: disabling the sparse checkout so the exporters can read standards/ and art/source/', flush=True)
@@ -370,7 +476,8 @@ def resolve_generated(tree, conflict, main_side):
     status = subprocess.run(['git', 'status', '--porcelain=v1', '-z'], cwd=tree, text=True, encoding='utf-8',
                             capture_output=True, check=True).stdout.split('\0')
     written = [line[3:] for line in status if line and (line[0] == '?' or line[1] != ' ')]
-    undeclared = [path for path in written if not export.declared(path, idents)]
+    # A re-run restamps the families it pulled in as dependencies too; the export check after the rebase owns stamps.
+    undeclared = [path for path in written if not is_stamp(path) and not export.declared(path, idents)]
     if undeclared:
         raise Fail('the re-export wrote files OUTPUTS does not declare: ' + ', '.join(undeclared) + '; resolve by hand')
     git(tree, 'add', '-A', '--', *conflict, *written)
