@@ -114,8 +114,8 @@
   "ledger": {
     "path": "art/source/aquatic-basin-hat/manifest.json",
     "kind": "provenance",
-    "blob": "dcd8f536267560da867f87dd62e3a86adbd030c8",
-    "inputs_digest": "e7d79447044ae625721832436546c431898f9a93f05b6ef41982b98c9a77b695",
+    "blob": "45f8f0c56c695b7dd8a98c72778cdb54441f580c",
+    "inputs_digest": "91d9fa67d0691cfdb8342ead5b06485af3a3c648d0f1ec1d174d2d7b029ec6ab",
     "outputs_digest": "e59203e8db2d5169614a147d5fd18fede6df6adac5ead2b7b32ee7dbfd6b9991"
   }
 }

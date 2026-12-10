@@ -13,7 +13,7 @@
     "src/main/resources/assets/mcyukkuri/yukkuri/chen.json": "6551a28236b6f49b2d6f2f808b2d28625883f568638b9d4bf3ff4abcc5f7c97c",
     "src/main/resources/assets/mcyukkuri/yukkuri/chen_longtail.json": "7aec2c4e7df3125d1e24ff604b9114ffa3afd540b7493ed90a192c5147291b56",
     "src/main/resources/assets/mcyukkuri/yukkuri/chen_roundtail.json": "4636fe9e0e48c831f4d4c919c1b2cb97d475cd13ad7e4ce8b7a436a04bbd6307",
-    "src/main/resources/assets/mcyukkuri/yukkuri/flandre.json": "3f1803767bf650dccfd3225ca472cdb66fbd740fbc3c78f2b56a6b26b37da3f1",
+    "src/main/resources/assets/mcyukkuri/yukkuri/flandre.json": "78d852b4c6788d32247f7dbc3da5968620a8a5bf39f2b6aed598b4c122a8b165",
     "src/main/resources/assets/mcyukkuri/yukkuri/house_marisa.json": "9d90ee97fae0405b8dd46b3ce5d0bde76d9dd1e543e66f410495ccdafb28bd56",
     "src/main/resources/assets/mcyukkuri/yukkuri/house_reimu.json": "b9f48e6e9515a20df6d0add6be743808d58e525feb976f56ac49f69eaa07a20b",
     "src/main/resources/assets/mcyukkuri/yukkuri/marisa.json": "1b8f63ce2d969681b78dd720f3460d4080a1ac25e2814184e4409783293b8a6a",
@@ -32,7 +32,7 @@
     "src/main/resources/assets/mcyukkuri/yukkuri/reimu_sparse.json": "24da8c9a7f3b6ac3f94a41c57a5bbf3460c18a6744c68716e7f7b4e9eba1c7a2",
     "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa.json": "d3c6170d883c410348f6f81bdcb0bfcfefea02e49c11ab59c6944ba359d17b2b",
     "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa_deibu.json": "3e2b5981b263337ac5d457261ed21c52ffe2e2572b46b5682bd4b4fb132ce6fa",
-    "src/main/resources/assets/mcyukkuri/yukkuri/remilia.json": "db2311ed3dfa9b26ca573bf44e565b378cd321aab30fea7b2b93d5705bae06de"
+    "src/main/resources/assets/mcyukkuri/yukkuri/remilia.json": "0e42017f8df7d4875637dd06d2345d30ae4652f071bc3a416d75a081c6264588"
   },
   "outputs": {
     "src/main/resources/assets/mcyukkuri/yukkuri_props/junk_paper_box.json": "8f256bcb677a76a655bcf6c3578185e002d95c6d0239db64ffda4017ab3b9715",

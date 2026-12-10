@@ -17,9 +17,9 @@
       "art/props/": "3ce4a5e72a68ded7adab96d5e541e6ddb201033acfbc0d1c92b3651a44215788",
       "art/props/predators/": "5bf03136df6ca543b72d2146f769779d49cc9e4dc5adc478a0476531bce5de2f",
       "standards/yukkuri-library/drafts/care-props/": "b7cd1edff648c745e7e1e3d603d6436f1d3c5498f50cac255e93cc92ffbb6535",
-      "standards/yukkuri-library/subspecies/predator/assembled/flandre/": "bedefd426c9c8847ed348ed393dc76e210b23bca1b4d59f3cafc06f2c627d1b8",
+      "standards/yukkuri-library/subspecies/predator/assembled/flandre/": "acab3e387e70c90338d4d75ee2cbcb97c1f1c99bce5e643a9459c646351a8d3b",
       "standards/yukkuri-library/subspecies/predator/assembled/predator_remilia/": "4212082be474fce2c2d0cd0ddb10db516a961afd7140842328d0722628a81344",
-      "standards/yukkuri-library/subspecies/predator/assembled/remilia/": "30e7f18df770e977eb074d97f174b78b78524adb52cfb6ede56595c772d5a512"
+      "standards/yukkuri-library/subspecies/predator/assembled/remilia/": "6d0033c07bfa652dfee3fe121957bc372980c812c1501432c6c2024348baed8a"
     }
   },
   "outputs": {
@@ -40,10 +40,10 @@
       "src/main/resources/assets/mcyukkuri/models/item/patchouli_bonnet.json": "0c76005c72e4b2e94d6bfc9a464d32e678a3dd19",
       "src/main/resources/assets/mcyukkuri/models/item/predator_nest.json": "e385b24cdb212b44e47723bc0f02ff03c2bb07d1",
       "src/main/resources/assets/mcyukkuri/models/item/remilia_bonnet.json": "6151fac45df3105c8c5a78128ad7ded5e280d9ca",
-      "src/main/resources/assets/mcyukkuri/textures/props/flandre_bonnet.png": "0f03fe0774a7473a61e6ae83ffeb05f944c9a4b4",
+      "src/main/resources/assets/mcyukkuri/textures/props/flandre_bonnet.png": "4a1b1e5f6d31f90b5680e3e77c3d6f53d3cec103",
       "src/main/resources/assets/mcyukkuri/textures/props/patchouli_bonnet.png": "6671dbbb9d6e0c048f1457a1723d1d01d6855c57",
       "src/main/resources/assets/mcyukkuri/textures/props/predator_nest.png": "09be5032da0690504a6c04422163ad4292ddb66e",
-      "src/main/resources/assets/mcyukkuri/textures/props/remilia_bonnet.png": "e80476b7daadecad35ecbf43da4f8ee6cd67deb6",
+      "src/main/resources/assets/mcyukkuri/textures/props/remilia_bonnet.png": "57b6126e0373654c193f52ebfb4992f873efaca3",
       "src/main/resources/assets/mcyukkuri/yukkuri_props/flandre_bonnet.json": "36e3681e153aa0f8776d64d3a84fcd048f1fd69e",
       "src/main/resources/assets/mcyukkuri/yukkuri_props/patchouli_bonnet.json": "675c3463a6bca5ea842f889bb6b567ebea541551",
       "src/main/resources/assets/mcyukkuri/yukkuri_props/predator_nest.json": "e5b54824a48d19697c66dcdb8d9f11871a6f129c",
@@ -68,10 +68,10 @@
       "art/props/palette.json": "14f5c90a553e6e049880502e1004b37d73254283",
       "src/main/resources/assets/mcyukkuri/textures/block/predator_nest_frame.png": null,
       "standards/yukkuri-library/geometry.py": "3003d74495ddd26a33f6f51d3313c02d2626f85e",
-      "standards/yukkuri-library/subspecies/predator/assembled/flandre/flandre.bbmodel": "a7557f699d5b19abd51a49750e6a9b7122e50e6c",
-      "standards/yukkuri-library/subspecies/predator/assembled/flandre/textures/neutral.png": "0f03fe0774a7473a61e6ae83ffeb05f944c9a4b4",
-      "standards/yukkuri-library/subspecies/predator/assembled/remilia/remilia.bbmodel": "54bde81956d955e5b637c48dcac29386db76a6e1",
-      "standards/yukkuri-library/subspecies/predator/assembled/remilia/textures/neutral.png": "e80476b7daadecad35ecbf43da4f8ee6cd67deb6"
+      "standards/yukkuri-library/subspecies/predator/assembled/flandre/flandre.bbmodel": "cdc58dd82c3f940b601457b7e1cedccd90bb4cee",
+      "standards/yukkuri-library/subspecies/predator/assembled/flandre/textures/neutral.png": "4a1b1e5f6d31f90b5680e3e77c3d6f53d3cec103",
+      "standards/yukkuri-library/subspecies/predator/assembled/remilia/remilia.bbmodel": "b246cd7fdfd1dc7193131fc2154383e3b200422e",
+      "standards/yukkuri-library/subspecies/predator/assembled/remilia/textures/neutral.png": "57b6126e0373654c193f52ebfb4992f873efaca3"
     }
   },
   "listed": {},

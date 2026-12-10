@@ -32,7 +32,7 @@
   "placement_fit": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json",
   "placement_fit_sha256": "f50547aa06f3682c6dc60ee903785951f4bf97e544485e5d4ab2c74109c006ea",
   "runtime": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json",
-  "runtime_sha256": "7e8dc95458094cf62ad6de93b152986f215ebf4b5819b5df693761ab315562e0",
+  "runtime_sha256": "19077c85ddd325d18c50349b3f35d204e185ff898be7c797f2b6df7971ab1f34",
   "models": {
     "alice": {
       "model": "src/main/resources/assets/mcyukkuri/yukkuri/alice.json",
@@ -100,19 +100,19 @@
     },
     "flandre": {
       "model": "src/main/resources/assets/mcyukkuri/yukkuri/flandre.json",
-      "sha256": "3f1803767bf650dccfd3225ca472cdb66fbd740fbc3c78f2b56a6b26b37da3f1",
+      "sha256": "78d852b4c6788d32247f7dbc3da5968620a8a5bf39f2b6aed598b4c122a8b165",
       "placement_fit": false,
       "expression_sources": {
         "eyes_brows_blush": "src/main/resources/assets/mcyukkuri/textures/entity/flandre/angry.png",
         "mouth": "src/main/resources/assets/mcyukkuri/textures/entity/flandre/puff.png"
       },
       "expression_source_sha256": {
-        "angry": "af75ccaadde9da7856daeb74fadd5ef83e8e9fcaef5f9a5912cb8839d94917d8",
-        "puff": "00922029b3ef4fd2cece29835dbe45c533ef6c1d827e79c782aaec334d8e7be2"
+        "angry": "243690c2a9e5a8a93ebdcec935914135171dfc33bd7cee391ffa708214d7c08e",
+        "puff": "a70a429396248625849b2dd2771bf4b827e8f84b4862187d12f42cf6d49497b4"
       },
       "mouth_geometry": "derived_from_standard_puff",
       "texture": "src/main/resources/assets/mcyukkuri/textures/entity/flandre/cheek_puff.png",
-      "texture_sha256": "fb80e44cfaff222d094f7a5f5d7d0d624d70cac054dcafa0390fc31baf7e0282"
+      "texture_sha256": "02feda352aef0bcb3c1b2168390fc6a5ede9c42309bf009d73a55c7dba74268d"
     },
     "house_marisa": {
       "model": "src/main/resources/assets/mcyukkuri/yukkuri/house_marisa.json",
@@ -404,23 +404,23 @@
     },
     "remilia": {
       "model": "src/main/resources/assets/mcyukkuri/yukkuri/remilia.json",
-      "sha256": "db2311ed3dfa9b26ca573bf44e565b378cd321aab30fea7b2b93d5705bae06de",
+      "sha256": "0e42017f8df7d4875637dd06d2345d30ae4652f071bc3a416d75a081c6264588",
       "placement_fit": false,
       "expression_sources": {
         "eyes_brows_blush": "src/main/resources/assets/mcyukkuri/textures/entity/remilia/angry.png",
         "mouth": "src/main/resources/assets/mcyukkuri/textures/entity/remilia/puff.png"
       },
       "expression_source_sha256": {
-        "angry": "7508f69815076026930604bea2fadc708fc3277e9ba1f0b434dc8d2de2424d23",
-        "puff": "8bcdc2385d59a8a2088c2d1c8fdd92de30a9e8f4e97b2a57b21071c46ca99cd2"
+        "angry": "5c67fa2d3b6035c783d3d38a952653640ec51a6f20ccf1babe55810d76b61844",
+        "puff": "35c22d9993747eaf0e22e3bac65f6764db3ee09285cc1259cbe56a4fe7628cd5"
       },
       "mouth_geometry": "derived_from_standard_puff",
       "texture": "src/main/resources/assets/mcyukkuri/textures/entity/remilia/cheek_puff.png",
-      "texture_sha256": "3a01d0714124fb009a7f4e66dcb13e58a8b2a0236a6185a917706c0c06e2e742"
+      "texture_sha256": "0d7e6dd89c6cb530632325a9c1c511639f70a8b1dd9c570559b64110e5ee9930"
     }
   },
   "birth_pose": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/live_birth_pose.json",
   "birth_pose_sha256": "f3b1744abaa050ff050961bd50231aec92167e3b1427970b5dccaf427c55c9a6",
   "side_profile": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/side_profile.json",
-  "side_profile_sha256": "029fa6302bef30e9440b89c3bab73bd66f5fc9e9a5f8e4d96f539c4c4b963faf"
+  "side_profile_sha256": "3efca30667bc4465d239db1ef321ab8bdae3cdc19165ff2bb1bb8191ca3d6f04"
 }

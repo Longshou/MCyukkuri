@@ -32,7 +32,7 @@ leak_puddle (textures/effects, 32x32 top-down): the small ground puddle the stre
     python standards/yukkuri-library/expressions/derived/faces.py [--check]
 """
 from pathlib import Path
-import argparse, hashlib, io, json, math, sys
+import argparse, hashlib, io, json, math, runpy, sys
 from PIL import Image, ImageDraw
 
 HERE = Path(__file__).resolve().parent
@@ -43,6 +43,7 @@ from face_palette import (  # noqa: E402
     MOUTH_CAVITY, MOUTH_SOFT_FILL, MOUTH_SOFT_INK, MOUTH_TEETH,
 )
 ASSETS = ROOT/'src/main/resources/assets/mcyukkuri'
+_PREDATOR_FANGS = runpy.run_path(str(HERE.parents[1] / 'subspecies/predator/author_species.py'))['apply_fangs']
 CLEARED = ('face_tear_left', 'face_tear_right', 'face_effect_mouth')
 EYES = ('face_eye_left', 'face_eye_right')
 MOUTH = 'face_mouth'
@@ -270,7 +271,7 @@ def outputs():
         for name in CLEARED: afraid.paste(neutral.crop(found[name]), found[name][:2])
         for name in EYES: afraid.paste(surprise.crop(found[name]), found[name][:2]); pupil(afraid, found[name], teary.width/256)
         tremble_mouth(afraid, found[MOUTH], teary.width/256)
-        faces['afraid'] = afraid
+        faces['afraid'] = _PREDATOR_FANGS(afraid, folder.name)
         atlases = {n: Image.open(folder/f'{n}.png').convert('RGBA') for n in ('neutral', 'teary', 'surprise', 'flushed_smile')
                    if (folder/f'{n}.png').is_file()}
         cells = boxes(model, teary.width, True)

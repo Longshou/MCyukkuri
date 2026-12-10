@@ -15,7 +15,7 @@
   },
   "inputs": {
     "buckets": {
-      "src/main/resources/assets/mcyukkuri/yukkuri/": "258843ffb6c0619297dfc5f52e5cc9ebdac4adc84e3243c98c4d3821f3e88f38",
+      "src/main/resources/assets/mcyukkuri/yukkuri/": "95570bf27bc4fd10c1c868c76fcad2024d83f7b74e922234b5936fca9a249754",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "5d92362f92f0d52200c56f7742b7f5b656824f5e0256085f5a7671511e845216",
       "standards/yukkuri-library/drafts/body-marks/hair-wounds/": "8669ae2f6a41b3ffd6b2703dde26cdc0eb1cff832240e6f12f9bc8cfa5f81ccf",
       "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/": "c2d0193ea0ba6e927f8b01749e1e0dcd3cea608b0657c979dba76cd2573230fd"
@@ -60,7 +60,7 @@
   ],
   "reads": {
     "buckets": {
-      "src/main/resources/assets/mcyukkuri/yukkuri/": "258843ffb6c0619297dfc5f52e5cc9ebdac4adc84e3243c98c4d3821f3e88f38",
+      "src/main/resources/assets/mcyukkuri/yukkuri/": "95570bf27bc4fd10c1c868c76fcad2024d83f7b74e922234b5936fca9a249754",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "5d92362f92f0d52200c56f7742b7f5b656824f5e0256085f5a7671511e845216",
       "standards/yukkuri-library/drafts/body-marks/hair-wounds/": "a9c9209941f4d6b6a15ae89a59a6ecba5c1d15eeccc9b4651ebcf1789c51b65e",
       "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/": "631a7a3c63733cb64dbc78a0b58f63a1ab38c0ac8de5c35f94399ea1c6e63de4"
@@ -95,7 +95,7 @@
   "producers": {
     "alice-appearance": "3775ebfa9c3880dd",
     "placement-fit": "107c74b3244c1a37",
-    "predator-assets": "680e1142eb7f15ae",
+    "predator-assets": "baf9ac1fdee76081",
     "rare-forms": "2a0d16cbdbe59162",
     "source:standards/yukkuri-library/drafts/body-marks/hair-wounds/build.py": "8a08b48f02c7ac2a",
     "subspecies": "62481183fb7f753c"
@@ -103,8 +103,8 @@
   "ledger": {
     "path": "art/source/hair-wounds/manifest.json",
     "kind": "manifest_files",
-    "blob": "82c343e9713a8c1de54a94eb8d0217474239d9eb",
+    "blob": "2968482aa553b377cc8e0ba81b8ebb9f8bb6da9d",
     "inputs_digest": "621558e06d563514794f6566a8d9c66f97c7c2092a00555a72b0adec11b60a7a",
-    "outputs_digest": "cd4dad9b3398d1feba3447e8bbb10c0b4a00b406c90e06f602c3b835d0d60d2d"
+    "outputs_digest": "5205ee5682bf3084ce4205d83581327a9350ac4676b315756ac4006b0f2eec12"
   }
 }

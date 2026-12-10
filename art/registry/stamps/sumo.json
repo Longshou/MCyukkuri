@@ -117,11 +117,11 @@
   "reads": {
     "files": {
       "src/main/resources/assets/mcyukkuri/yukkuri/alice.json": "318bc89d5dddd532a3e3e37abc2401a114b084ed",
-      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "5861b4b40154ea42e9afce5a7e968f800766cf02",
+      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "1a4e59e336af6a85c2a76f8b36d8381157bc48c4",
       "src/main/resources/assets/mcyukkuri/yukkuri/chen.json": "59f69fbda9d7478c60d5d799bdf508d041433270",
       "src/main/resources/assets/mcyukkuri/yukkuri/chen_longtail.json": "67a41ff02577c002171e29464cc75bde341f8e07",
       "src/main/resources/assets/mcyukkuri/yukkuri/chen_roundtail.json": "e5ddcb275516f2099cb7728943fab896de33872f",
-      "src/main/resources/assets/mcyukkuri/yukkuri/flandre.json": "607f2be20a09944e2618a30769a97c2b722162f8",
+      "src/main/resources/assets/mcyukkuri/yukkuri/flandre.json": "2693a0d4eef1b3e9e1f66be6149af304095d76d2",
       "src/main/resources/assets/mcyukkuri/yukkuri/house_marisa.json": "68a937d15b1e0ee834671152ab82cf2af6f97305",
       "src/main/resources/assets/mcyukkuri/yukkuri/house_reimu.json": "f7a0b4a42014990e801fc352b559254abb9f2cc7",
       "src/main/resources/assets/mcyukkuri/yukkuri/marisa.json": "5746a610621b5c3c73f21d660c3100fc6f0c1306",
@@ -140,7 +140,7 @@
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_sparse.json": "11f9c0b0293a24cc172192503ec80c48ea4f5ac2",
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa.json": "92993ded5ad55f5e029ca674e6fb15295fe02a99",
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa_deibu.json": "703c46500c06183d7fc5fec9183762d62477646d",
-      "src/main/resources/assets/mcyukkuri/yukkuri/remilia.json": "166867e40ef4b92f7b5b8e2e6e8cfd09ebeaae58",
+      "src/main/resources/assets/mcyukkuri/yukkuri/remilia.json": "b167f9f55622eb74897256bbe8a7b3e3dd74841c",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/braid_rescue.json": "247dc00e381b512ea7ed3db42f75b7d636307c16",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/hull_bounds/aquatic_basin_hat_turned.json": "aec24e39e00500f94eb310d72ffc8aa552c05c07",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json": "811d930212ddd14621533d292b754c0c799646b9",
@@ -158,6 +158,6 @@
     "texture_names": "ad80628bfd27a4eff4daab89edf0840a0ffa46b6536f0bec84a6a9cdc52491c0"
   },
   "output_slices": {
-    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "631ed64afed8b63f85c4c5eaba36cf724d0ca02f91cefe0cde68719214732134"
+    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "edbc9039cee1bf19622cd94025cda7add8c332cab48e790181330296f104f390"
   }
 }

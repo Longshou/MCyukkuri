@@ -18,8 +18,8 @@
       "art/source/standard-runtime/chen/": "2669ec75b0de37dcbe36c34a0cad938b6a05c2f395a09faa66effd325942ed78",
       "art/source/standard-runtime/chen/textures/": "051eedd68081004c6643a654da210a2230e6cf29423af09b470cd6bb35ffc453",
       "art/source/standard-runtime/face-motion/": "4c77d990fad86a73893b5bfe7007cbb711a193191afbe0f8e22ca9d2f56f8f3e",
-      "art/source/standard-runtime/flandre/": "43854ff78fa9a81e1aa93bb941eb79335c5051df778761312f114de7cb5339df",
-      "art/source/standard-runtime/flandre/textures/": "edb1f93aadd4ff5ba28cb57b3e5aed1073308616545939ac3f85ae43cdaf2ef2",
+      "art/source/standard-runtime/flandre/": "c9ac75bcc57b2d7ce8be0301705fecca329e68faadac1e2eefdc7fc195022ad8",
+      "art/source/standard-runtime/flandre/textures/": "ea42652dc3b418599e4c0855cd25ee46c2a2ed6cad62c8d032d6a5d287027917",
       "art/source/standard-runtime/house_marisa/": "73a73b69a69f6cb0365976bd0cd48b736b06d75c4ccb21c1a621c0c9f62d90ab",
       "art/source/standard-runtime/house_marisa/textures/": "61c6e5bd09b3b502e98fc0931cc8c88ffcc2f0d4c2d6458d8905e5cb5f8a83e4",
       "art/source/standard-runtime/house_reimu/": "71ea3884be5d72b95e7fc8ab4cc6ec576c3853461cc1d4c4aeeb4d893d8978a8",
@@ -30,10 +30,10 @@
       "art/source/standard-runtime/patchouli/textures/": "249a0564ab059d8e352629e5c0ad1e98bd2c8a3f58878bf138a3179bd4d0e58b",
       "art/source/standard-runtime/reimu/": "67940a799caeb315e03a9fa11c536b02dd615e453965a606b0da7c9f097fe96a",
       "art/source/standard-runtime/reimu/textures/": "5fc7d032404ac5dcdcada2d1f5877c471819ae25d5c99162b97b7e3c97079608",
-      "art/source/standard-runtime/remilia/": "a4e895035a75ace42a07c5993e79414965e4c7a9c771380eb970159d593ef0a9",
-      "art/source/standard-runtime/remilia/textures/": "9b31ddf939b72e97a24b7f9b1b7bc9c7349804b2473856f8385e720e6b0967d8",
-      "src/main/resources/assets/mcyukkuri/yukkuri/": "73203962e4b85bbec841be6e6af5390286e72636257759a538551b2b13948bfa",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "2a5b83c14248cfdc3082e022c824b10657e4dd7a0d687a411fec86e5bb4abbb0",
+      "art/source/standard-runtime/remilia/": "320235a9244fddc6c9697aa6070313b19863d14cce079fb17bd4a19f5b7cb2e3",
+      "art/source/standard-runtime/remilia/textures/": "4b7ff2dfb9a3940f49a2e114587e59ce073764f465a71045788c01e178597ee9",
+      "src/main/resources/assets/mcyukkuri/yukkuri/": "88d23d80aafab2b19fe6c6106407d4f0e37d16a5a2fae40a5e9497f3466e1a1c",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "84985faa94bff37243bb40539aa5826865c8a480ac09c12847de914b17fbf4b5",
       "standards/yukkuri-library/ecology/body-wounds/": "f09b4d45568c0e160386f773c6a220554588e238ba505cb583b6c8534eead421"
     }
   },
@@ -68,7 +68,7 @@
   "reads": {
     "files": {
       "src/main/resources/assets/mcyukkuri/yukkuri/alice.json": "318bc89d5dddd532a3e3e37abc2401a114b084ed",
-      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "5861b4b40154ea42e9afce5a7e968f800766cf02",
+      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "1a4e59e336af6a85c2a76f8b36d8381157bc48c4",
       "src/main/resources/assets/mcyukkuri/yukkuri/chen.json": "59f69fbda9d7478c60d5d799bdf508d041433270",
       "src/main/resources/assets/mcyukkuri/yukkuri/chen_longtail.json": "67a41ff02577c002171e29464cc75bde341f8e07",
       "src/main/resources/assets/mcyukkuri/yukkuri/chen_roundtail.json": "e5ddcb275516f2099cb7728943fab896de33872f",
@@ -89,7 +89,7 @@
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa.json": "92993ded5ad55f5e029ca674e6fb15295fe02a99",
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa_deibu.json": "703c46500c06183d7fc5fec9183762d62477646d",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/face_library.json": "1c4798f8e1a10bc8c9eabaf7bf457fac694c6a86",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "55ce300a1d9afaa73d940bc98c4e571458638186",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "172a7a84f0c97ccdb392ffc90120688e6b4738e0",
       "src/main/resources/assets/mcyukkuri/yukkuri_wounds/alice.json.gz": "d72828bb95ae6460e76692315aeb4b7ba42a8950",
       "src/main/resources/assets/mcyukkuri/yukkuri_wounds/chen.json.gz": "de250344d193d295b70b48b4d42f4bc2fd20352c",
       "src/main/resources/assets/mcyukkuri/yukkuri_wounds/chen_longtail.json.gz": "1caa92f04868d6c6c3bbc5c78e48982a44db5524",
@@ -117,15 +117,15 @@
   },
   "producers": {
     "alice-appearance": "3775ebfa9c3880dd",
-    "predator-assets": "680e1142eb7f15ae",
+    "predator-assets": "baf9ac1fdee76081",
     "rare-forms": "2a0d16cbdbe59162",
     "subspecies": "62481183fb7f753c"
   },
   "ledger": {
     "path": "art/props/body-wounds/provenance.json",
     "kind": "body_wounds",
-    "blob": "18f2c0b02062bdd33222433bbfa9870a6ea2de6a",
-    "inputs_digest": "ecfa3cbf70fce26f340ee92a1e99a19c1cea7e902496a64e22bb0b695cc6eaf1",
-    "outputs_digest": "e280b47e0f0c33cd51c789ae8721a80cbac4978b68fb0b327734d8c37c5ada58"
+    "blob": "e952a650c193cdb5161da3dcd00ebe89c4a87207",
+    "inputs_digest": "886c2a90fc183afcd921b06c1385fc3fb7aee372f3dcfe4ba31e46933b130405",
+    "outputs_digest": "dd350a7a7c0d35110f9b416ae4a02f95f6d91a01204bd3110bc5137742dd21ee"
   }
 }

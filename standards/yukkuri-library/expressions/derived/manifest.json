@@ -10,7 +10,7 @@
     "leak_puddle": "textures/effects, 32x32 top-down: a small outlined pale ground puddle left where the stream ends"
   },
   "builder": "standards/yukkuri-library/expressions/derived/faces.py",
-  "builder_sha256": "f05e770be5a22f11f9db783ec74477089afdb90ad91007ad1cf59409f22ad471",
+  "builder_sha256": "0212d725135bd80115a7750aebac471b257dac31f60634755135e77e6d615cb0",
   "models": {
     "alice": {
       "sad": {
@@ -111,11 +111,11 @@
     "flandre": {
       "sad": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/flandre/sad.png",
-        "sha256": "a145e33cb23f77ba62503a88dde0ae8da52e69c962cd20a8dac57290db59cbce"
+        "sha256": "940aa7ead1a89145268b6a6f7d0ff89e9e887975840ac415db668eec028022c5"
       },
       "afraid": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/flandre/afraid.png",
-        "sha256": "1d5134287972e764b4babea70c69c6b75636d070f396a5dcad710a4331902cf7"
+        "sha256": "420dd35545de0e51be86b5f7b900e3ef03aed59195de0312e66cd56635b2cd12"
       },
       "leak_startle": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/flandre/leak_startle.png",
@@ -126,9 +126,9 @@
         "sha256": "43148a0912db227d2b9222fbcf2c18f932605e862fdd6d6335a2309f4407df36"
       },
       "from": {
-        "teary": "00f939d6be4788dcdc59c9829f882e7cf30777b4790fd54d8ab3be19251cb46c",
-        "neutral": "edefac2b17e7ee2c2eff2b9d994a52ef9aadf7605a8e6fa928c8818a4f50a05b",
-        "surprise": "9b1c92a80b551d763b7b339cfaa1fa3bfedbd00b4e983aadb6c5058aeb371371",
+        "teary": "be583dc5b0693f5a378dbaf34a762d672e58894e70e3c66e6a2a434c520893c9",
+        "neutral": "137e947e8bf9d8fd7239ac4cd000090ea288cb3adcc00171fffe64056c08a0ff",
+        "surprise": "9c7ec21876ee3f6b0d9030cf1380abbc8c8bc35560a31ca3af4ec5f76e12f79e",
         "flushed_smile": "89559f5a4c9bb74fcc9a7a94978b8dcc6361192950634994cccac697df0567ce"
       }
     },
@@ -567,11 +567,11 @@
     "remilia": {
       "sad": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/remilia/sad.png",
-        "sha256": "ef405bc3d3801aba300c8496937f98d6ea82c7c36c0ec55779197c761729e0e0"
+        "sha256": "262a096c3bd3a9bfd5e37ffeaf0b5fa20f4d1e326da031c5b5f255ccb4dcf019"
       },
       "afraid": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/remilia/afraid.png",
-        "sha256": "691e36b64fb4d62c14e2c48fc414aa9ccc5ae1e8ee07d176a845c83eed8bfba9"
+        "sha256": "4109e557a462c75eab4f8fe5dfba00b32cef7583d7adb12e42182981aef519f2"
       },
       "leak_startle": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/remilia/leak_startle.png",
@@ -582,9 +582,9 @@
         "sha256": "b3303bfc5ff48713178f65c6ecfbb5902bf39fa1b9c6e075046f5261a8298e5f"
       },
       "from": {
-        "teary": "14d7a9fa9323f764927e2847af17a931daadbcffbba03dc8c174bc7c98f485d0",
-        "neutral": "7aa3ee0708ccce638a1d1f101dff3f8b0da467b7d970678489724428ad44d6bf",
-        "surprise": "3d9a1f96270d8ea235268177994f23ca0cac0d4f453b14689beda56db9fff39b",
+        "teary": "ad7ef786213b3ffa280d6b721ed5536ec7800233d86fe2c0558e059bff69a4f8",
+        "neutral": "220955928f333233fa2000c11af2510f1b1d9de071a80957ef4b3eaac663a496",
+        "surprise": "98278d96e895efb316bf19fff8b8e809ae6aa6a428b5de36cea596bb06d6cda6",
         "flushed_smile": "dc069cd8bb8b28d8686b5eee79fda679d56f5a23acd559ad7f837463000b4533"
       }
     }

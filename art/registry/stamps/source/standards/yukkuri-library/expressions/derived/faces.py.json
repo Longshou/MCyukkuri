@@ -4,17 +4,17 @@
   "path": "standards/yukkuri-library/expressions/derived/faces.py",
   "args": [],
   "code": {
-    "standards/yukkuri-library/expressions/derived/faces.py": "5e144fde14dd167543afa016747064f882d2c1a4",
+    "standards/yukkuri-library/expressions/derived/faces.py": "2db2440c30d56c6ad98201abacde8ee42ef91d30",
     "standards/yukkuri-library/tools/face_palette.py": "478172865dc7238fd0cf6c10002a12787c1b50b7"
   },
   "inputs": {
     "files": {
       "src/main/resources/assets/mcyukkuri/yukkuri/alice.json": "318bc89d5dddd532a3e3e37abc2401a114b084ed",
-      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "5861b4b40154ea42e9afce5a7e968f800766cf02",
+      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "1a4e59e336af6a85c2a76f8b36d8381157bc48c4",
       "src/main/resources/assets/mcyukkuri/yukkuri/chen.json": "59f69fbda9d7478c60d5d799bdf508d041433270",
       "src/main/resources/assets/mcyukkuri/yukkuri/chen_longtail.json": "67a41ff02577c002171e29464cc75bde341f8e07",
       "src/main/resources/assets/mcyukkuri/yukkuri/chen_roundtail.json": "e5ddcb275516f2099cb7728943fab896de33872f",
-      "src/main/resources/assets/mcyukkuri/yukkuri/flandre.json": "607f2be20a09944e2618a30769a97c2b722162f8",
+      "src/main/resources/assets/mcyukkuri/yukkuri/flandre.json": "2693a0d4eef1b3e9e1f66be6149af304095d76d2",
       "src/main/resources/assets/mcyukkuri/yukkuri/house_marisa.json": "68a937d15b1e0ee834671152ab82cf2af6f97305",
       "src/main/resources/assets/mcyukkuri/yukkuri/house_reimu.json": "f7a0b4a42014990e801fc352b559254abb9f2cc7",
       "src/main/resources/assets/mcyukkuri/yukkuri/marisa.json": "5746a610621b5c3c73f21d660c3100fc6f0c1306",
@@ -33,7 +33,7 @@
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_sparse.json": "11f9c0b0293a24cc172192503ec80c48ea4f5ac2",
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa.json": "92993ded5ad55f5e029ca674e6fb15295fe02a99",
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa_deibu.json": "703c46500c06183d7fc5fec9183762d62477646d",
-      "src/main/resources/assets/mcyukkuri/yukkuri/remilia.json": "166867e40ef4b92f7b5b8e2e6e8cfd09ebeaae58",
+      "src/main/resources/assets/mcyukkuri/yukkuri/remilia.json": "b167f9f55622eb74897256bbe8a7b3e3dd74841c",
       "standards/yukkuri-library/expressions/derived/leak_preview.py": "318f8d94c338f7e374cacb160d3328d5d3de2f06"
     }
   },
@@ -43,18 +43,23 @@
   "read_patterns": [
     "src/main/resources/assets/mcyukkuri/textures/effects/leak_puddle.png",
     "src/main/resources/assets/mcyukkuri/textures/props/body_wounds/leak_wet.png",
-    "src/main/resources/assets/mcyukkuri/yukkuri/"
+    "src/main/resources/assets/mcyukkuri/yukkuri/",
+    "standards/yukkuri-library/ecology/house-yukkuri/mesh_geometry.py",
+    "standards/yukkuri-library/geometry.py",
+    "standards/yukkuri-library/subspecies/predator/author_species.py",
+    "standards/yukkuri-library/subspecies/predator/species.json",
+    "standards/yukkuri-library/subspecies/predator/species_geometry.py"
   ],
   "reads": {
     "files": {
       "src/main/resources/assets/mcyukkuri/textures/effects/leak_puddle.png": "c1d48c333ff6df08f3c725f1c713a76c5ce9c3cc",
       "src/main/resources/assets/mcyukkuri/textures/props/body_wounds/leak_wet.png": "571fb3bdf458a7f3f9fd421eb4fc33fc999108e9",
       "src/main/resources/assets/mcyukkuri/yukkuri/alice.json": "318bc89d5dddd532a3e3e37abc2401a114b084ed",
-      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "5861b4b40154ea42e9afce5a7e968f800766cf02",
+      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "1a4e59e336af6a85c2a76f8b36d8381157bc48c4",
       "src/main/resources/assets/mcyukkuri/yukkuri/chen.json": "59f69fbda9d7478c60d5d799bdf508d041433270",
       "src/main/resources/assets/mcyukkuri/yukkuri/chen_longtail.json": "67a41ff02577c002171e29464cc75bde341f8e07",
       "src/main/resources/assets/mcyukkuri/yukkuri/chen_roundtail.json": "e5ddcb275516f2099cb7728943fab896de33872f",
-      "src/main/resources/assets/mcyukkuri/yukkuri/flandre.json": "607f2be20a09944e2618a30769a97c2b722162f8",
+      "src/main/resources/assets/mcyukkuri/yukkuri/flandre.json": "2693a0d4eef1b3e9e1f66be6149af304095d76d2",
       "src/main/resources/assets/mcyukkuri/yukkuri/house_marisa.json": "68a937d15b1e0ee834671152ab82cf2af6f97305",
       "src/main/resources/assets/mcyukkuri/yukkuri/house_reimu.json": "f7a0b4a42014990e801fc352b559254abb9f2cc7",
       "src/main/resources/assets/mcyukkuri/yukkuri/marisa.json": "5746a610621b5c3c73f21d660c3100fc6f0c1306",
@@ -73,7 +78,12 @@
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_sparse.json": "11f9c0b0293a24cc172192503ec80c48ea4f5ac2",
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa.json": "92993ded5ad55f5e029ca674e6fb15295fe02a99",
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa_deibu.json": "703c46500c06183d7fc5fec9183762d62477646d",
-      "src/main/resources/assets/mcyukkuri/yukkuri/remilia.json": "166867e40ef4b92f7b5b8e2e6e8cfd09ebeaae58"
+      "src/main/resources/assets/mcyukkuri/yukkuri/remilia.json": "b167f9f55622eb74897256bbe8a7b3e3dd74841c",
+      "standards/yukkuri-library/ecology/house-yukkuri/mesh_geometry.py": "a3b2b286f4c6a4326b5f28c278b126e7b4973edf",
+      "standards/yukkuri-library/geometry.py": "3003d74495ddd26a33f6f51d3313c02d2626f85e",
+      "standards/yukkuri-library/subspecies/predator/author_species.py": "2c0ff683cb95a8102e13861fc46e9d985a228c66",
+      "standards/yukkuri-library/subspecies/predator/species.json": "084aac47eeb0f1cb52f2b065319eb7b35b08a850",
+      "standards/yukkuri-library/subspecies/predator/species_geometry.py": "2f817bc5bb618370204717ccfa50ca21ffdcb935"
     }
   },
   "listed": {},
@@ -81,8 +91,8 @@
   "ledger": {
     "path": "standards/yukkuri-library/expressions/derived/manifest.json",
     "kind": "derived_faces",
-    "blob": "b1fb390ca671665eac1d81caa560dc1c6ec436f3",
+    "blob": "d8af61fed3cd8b1889b14a02f17d4160aec57d6a",
     "inputs_digest": "1c43700f8aaff6bf235e3b3fac41487afc31793af80be3c0581131bb3a1304e6",
-    "outputs_digest": "615e55a16796bf799f5887a93ba5ab1292e27f8499ac8caac33813f18bacf516"
+    "outputs_digest": "fd3a1a42e24c6928e63c510a2524289e5c43e987715fe87fa7747d55d062ab01"
   }
 }

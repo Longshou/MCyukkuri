@@ -620,7 +620,7 @@
       "stem_fruit": {
         "face": "sleep",
         "face_source": "standards/yukkuri-library/subspecies/predator/assembled/remilia/textures/sleep.png",
-        "sha256": "789ec23ef7556c9841dee1b1401a2381f415f18e97d13ae9bde2dc141e039439"
+        "sha256": "9395d710a99bbe55e385063a527e255057f5dd2ee9b85cc6873163da2f78b41c"
       }
     },
     "flandre": {
@@ -682,7 +682,7 @@
       "stem_fruit": {
         "face": "sleep",
         "face_source": "standards/yukkuri-library/subspecies/predator/assembled/flandre/textures/sleep.png",
-        "sha256": "aab72fece5e12eb35bcdae716190ffe1ee267e0350824f7c9d0f0b1a5663b146"
+        "sha256": "8bbd466bfae9a5b3c2a9ca2ca02161515fe389805a914bf60a3396dc5717cb08"
       }
     }
   },
