@@ -20,7 +20,9 @@ plus local ffmpeg under `.local/tools/video-decode/` for video/capture). Run `sc
     inbox add <ID> --title T --decision Q [--entry E | --url U] [--kind review|motion|art|decision|playtest]
         [--look-only] [--questions-json FILE] [--scene ID]   # enforces preview.py faces|video generator meta on
         # comparison pages, rolls `demo-*` into the demos rollup card, atomically updates & verifies index.html
-    inbox remove <ID> | verdicts   # remove inbox entry or dump decision choices & latest review verdicts JSON
+    inbox remove <ID> | inbox prune [--dry-run] | verdicts
+        # remove an entry, remove every demo/playtest card whose current verdict is a pass, or dump decision choices &
+        # latest review verdicts JSON
 """
 import argparse
 import base64
@@ -1403,8 +1405,24 @@ def inbox(args):
             item['tag'] = 'look-only'
         item['kind'] = kind
         items = [old for old in items if old['id'] != args.id] + [item]
+        verify = [(args.id, True)]
+    elif args.action == 'prune':
+        import playtest_list
+
+        records = verdict_records(OUT)
+        accepting = playtest_list.demo_scenes()
+        removed = [item for item in items if passed_card(OUT, item, records, accepting)]
+        for item in removed:
+            print(f'{"would remove" if args.dry_run else "remove"} {item["id"]}')
+        print(f'prune: {len(removed)} card(s) {"would be " if args.dry_run else ""}removed')
+        if args.dry_run or not removed:
+            return
+        gone = {item['id'] for item in removed}
+        items = [item for item in items if item['id'] not in gone]
+        verify = [(ident, False) for ident in gone]
     else:
         items = [item for item in items if item['id'] != args.id]
+        verify = [(args.id, False)]
     for item in items:
         if item.get('kind') not in KINDS:
             item['kind'] = infer_kind(item)
@@ -1412,7 +1430,8 @@ def inbox(args):
     catalog = OUT/'entries.json'
     try:
         refresh_inbox(OUT, read(catalog)['entries'] if catalog.is_file() else [], force=True)
-        verify_inbox_card(target, args.id, expect_present=(args.action == 'add'), items=items)
+        for ident, present in verify:
+            verify_inbox_card(target, ident, expect_present=present, items=items)
     except Exception:
         if previous_items is None:
             items_path.unlink(missing_ok=True)
@@ -1565,6 +1584,27 @@ def demo_verdict(out, card_id, accepting=None):
     if scene not in accepting:
         return card_id, 'motion'
     return playtest_list.playtest_verdict(scene), 'playtest'
+
+
+def passed_card(out, item, records, accepting=None):
+    """Whether a demo or playtest inbox card carries a current pass, so `inbox prune` removes it. The verdict id is
+    demo_verdict's (a watch-only scene keeps its playtest id; every other demo its own), and a demo verdict older than the
+    card's video is demo_card's 录像比结论新 case and stays; a manual playtest card has no video, so its pass is current."""
+    import playtest_list
+
+    if is_demo(item):
+        verdict, _ = demo_verdict(out, item['id'], accepting)
+        record = records.get(verdict)
+        if not record or record['verdict'] != 'pass':
+            return False
+        path = Path(out)/item['id']/'digest.json'
+        recorded = (read(path) if path.is_file() else {}).get('recording', {}).get('recorded') or ''
+        return not (recorded and record['ts'] < recorded)
+    scene = item.get('scene')
+    if not scene:
+        return False
+    record = records.get(playtest_list.playtest_verdict(scene))
+    return bool(record and record['verdict'] == 'pass')
 
 
 def verdict_records(out=None):
@@ -1809,6 +1849,8 @@ def parser():
             p.add_argument('--kind', choices=sorted([*KINDS, 'review']), help='review requires a preview.py faces|video page; motion/art get pass/fail buttons; decision asks numbered questions; default inferred from url and entry')
             p.add_argument('--scene', help='with --kind playtest, list this museum scene beside the live rows')
             p.add_argument('--questions-json', help='with --kind decision, JSON file [{"q": "...", "options": [...], "recommended": 0}]')
+    ib.add_parser('prune').add_argument('--dry-run', action='store_true',
+                                        help='print the cards whose current verdict is a pass, change nothing')
     commands.add_parser('verdicts', help='print the latest verdict per id as JSON')
     fp = commands.add_parser('faces', help='before/after runtime faces in the standard review layout (Reimu + Marisa)')
     fp.add_argument('topic', type=valid_topic)
@@ -1884,6 +1926,12 @@ def parser():
 
 
 def main():
+    # The inbox, verdict and error lines carry Chinese notes: write UTF-8 whatever the console code page or capture layer
+    # would otherwise choose, and never die on a record that already holds a lone surrogate (same guarantee as
+    # check_doc_refs.py and check_todo.py).
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, 'reconfigure'):
+            stream.reconfigure(encoding='utf-8', errors='replace')
     server.below_normal_priority()
     args = parser().parse_args()
     try:

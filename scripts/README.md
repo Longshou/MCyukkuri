@@ -21,7 +21,7 @@
 | `<py> scripts/smoke_museum.py [--worktree P] [场景...]` | 本机冒烟（`--repeat --compare`／`--layout`） |
 | `<py> scripts/smoke_baseline.py --lookup <场景>` | 只读查 `origin/main` 缓存冒烟基线 |
 | `<py> scripts/preview.py faces\|video <主题> --before-rev REV` | 生成标准改前/改后表情或动作对比页 |
-| `<py> scripts/preview.py inbox add\|remove` / `verdicts` | 管理「待你查看」与读用户裁决 |
+| `<py> scripts/preview.py inbox add\|remove\|prune` / `verdicts` | 管理「待你查看」（prune 移除当前结论为通过的演示／试玩卡片）与读用户裁决 |
 | `<py> scripts/demo_record.py` / `demo_digest.py <场景>` | 录交互演示或按 `段:秒` 出诊断摘要 |
 | `<py> scripts/playtest_list.py` / `feedback_intake.py` | 生成待试玩清单与归档试玩日志 |
 | `<py> scripts/safe_edit.py replace <文件> <旧> <新>` | 精确单处替换，保换行与 UTF-8 |

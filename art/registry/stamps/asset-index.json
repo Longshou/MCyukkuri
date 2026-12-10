@@ -49,7 +49,7 @@
     "scripts/presentation_atoms_data.py": "650fc070c0023ae32f991a6af69223afb95bfcc2",
     "scripts/presentation_fit.py": "ed604f0f5e708db54a9299d0b782b5f1c0c21450",
     "scripts/presentation_literal.py": "0fedd443810b64f292ff3fa1a02f76f829aa713d",
-    "scripts/preview.py": "74dc61f3cf46eac4ae02467cdd2c1af83092fdf1",
+    "scripts/preview.py": "dad635c120afeffd243de1e2c4682cd27feff02a",
     "scripts/preview_block_model.py": "ccb28b295cdb31f5ef28e738e49d01dfb90ddc09",
     "scripts/preview_inventory.py": "19837579ed7046667940a9caff0aaf084b8526f9",
     "scripts/render_preview_models.cjs": "dd62988b2ae068b10e2134ec906d9364d84856b8",

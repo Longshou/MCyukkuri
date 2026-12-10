@@ -12,7 +12,7 @@
 
 - 用户说“探索”只出方向与候选、不开工；说“做”才开工；给出时间点（如额度重置前）就按时收工；说“保存 xx”即直接写入制作源登记。工作来自用户需求、反馈与待办，不主动恢复已搁置的补缺计划。
 - 待用户查看的录像、预览与对比一完成即用 `scripts/preview.py inbox add|remove` 登记到 `.local/previews/inbox/index.html`（本机 `scripts/serve_review.py --port 8767` 常驻，回复只给卡片名或相对路径，不给 `127.0.0.1`；同主题只留最新、处理完即移；先图与录像、至多一句说明、长文折叠）。表情与动作对比页版式由 `scripts/preview.py faces|video` 统一生成；修录像反馈用 `scripts/demo_digest.py <场景> --at 段:秒` 对齐数据与代码。
-- 要用户决定的事登记为「要你决定」卡片（`preview.py inbox add <ID> --kind decision --questions-json <文件>`，每题 2–4 选项与推荐），并在回复里同号逐条列出；新接入且需玩家亲手操作、不在最近两轮反馈里的场景用 `preview.py inbox add --kind playtest --scene <场景ID>` 登记。接手与每次回复前运行 `preview.py verdicts` 读取 `playtest.` 与 `decision.` 新记录并照办，答完／通过即移除卡片与待办，不通过保留备注。
+- 要用户决定的事登记为「要你决定」卡片（`preview.py inbox add <ID> --kind decision --questions-json <文件>`，每题 2–4 选项与推荐），并在回复里同号逐条列出；新接入且需玩家亲手操作、不在最近两轮反馈里的场景用 `preview.py inbox add --kind playtest --scene <场景ID>` 登记。接手与每次回复前运行 `preview.py verdicts` 与 `preview.py inbox prune`：前者读取 `playtest.` 与 `decision.` 新记录并照办，后者按同一套判定移除当前结论为通过的演示与试玩卡片（不通过、录像比结论新和待审的保留），随后只移除通过所覆盖的待办；不通过保留备注。
 - 交付简述改动、提交号、实际跑过的检查、缺口与试玩入口（场地与按钮）。
 - 工人与审查顺手修好的既有问题告知用户；未修的既有冒烟失败登记到 [scripts/smoke_known.json](../../scripts/smoke_known.json)（冒烟据此自动标 `KNOWN`／`NEW`）并尽快开包修复，仅玩法取舍项列给用户评判，其他既有问题记入待办对应模块。
 
