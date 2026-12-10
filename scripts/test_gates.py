@@ -2,6 +2,7 @@
 No real gate command runs: every test hands the runner a fake."""
 import contextlib
 import io
+import json
 import subprocess
 import sys
 import tempfile
@@ -126,6 +127,44 @@ class LandRowTests(unittest.TestCase):
         self.assertIn('script-index', self.names(['scripts/foo.py'], 'land'))
         self.assertIn('script-index', self.names(['scripts/README.md'], 'ci'))
         self.assertNotIn('script-index', self.names(['docs/TODO.md'], 'both'))
+
+
+class StampTraceTests(unittest.TestCase):
+    """export-check is selected by the input paths its stamps record, not only by the hand-kept EXPORT_SOURCES."""
+    RIG = 'src/main/java/io/github/longshou/mcyukkuri/pose/Rig.java'
+    UNTRACED = 'src/main/java/io/github/longshou/mcyukkuri/entity/Encounter.java'
+
+    def setUp(self):
+        scratch = TREE/'.local/tmp'
+        scratch.mkdir(parents=True, exist_ok=True)
+        directory = tempfile.TemporaryDirectory(dir=scratch)
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name)
+        stamp = {
+            'format': 2, 'id': 'fake',
+            'code': {self.RIG: 'blob'},
+            'inputs': {'files': {'preview/hub/app.js': 'blob'}},
+            'reads': {'files': {'scripts/pose_client.py': 'blob'}, 'buckets': {'src/': 'digest'}},
+            'read_patterns': ['src/', 'scripts/pose_client.py'],
+        }
+        path = self.root/'art/registry/stamps/fake.json'
+        path.parent.mkdir(parents=True)
+        path.write_text(json.dumps(stamp), encoding='utf-8')
+
+    def selected(self, *paths):
+        return {gate.name for gate in gates.select(list(paths), 'land', tree=self.root)}
+
+    def test_a_stamp_traced_java_file_selects_the_gate(self):
+        self.assertIn('export-check', self.selected(self.RIG))
+
+    def test_an_untraced_java_file_does_not(self):
+        self.assertNotIn('export-check', self.selected(self.UNTRACED))
+
+    def test_a_traced_script_or_recorded_file_selects_the_gate(self):
+        self.assertIn('export-check', self.selected('scripts/pose_client.py'))
+        self.assertIn('export-check', self.selected('preview/hub/app.js'))
+        # A collapsed directory in read_patterns is not a file path the stamps record.
+        self.assertNotIn('export-check', self.selected('src/main/resources/assets/mcyukkuri/blockstates/x.json'))
 
 
 class CommandTests(unittest.TestCase):

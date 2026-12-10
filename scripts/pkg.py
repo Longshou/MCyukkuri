@@ -296,8 +296,13 @@ def refresh_stamps(tree, gate):
     start = time.monotonic()
     absent = [need for need in gate.needs if not (tree/need).exists()]
     if absent:
-        raise Fail(f'export-check: {", ".join(absent)} missing from this checkout (sparse worktree?); '
-                   'run `git sparse-checkout disable` and rerun')
+        # The same recovery a generated conflict uses: the exporters need the sources a sparse checkout leaves out.
+        if sparse_patterns(tree):
+            print('export check: disabling the sparse checkout so the exporters can read standards/ and art/source/', flush=True)
+            git(tree, 'sparse-checkout', 'disable')
+        absent = [need for need in gate.needs if not (tree/need).exists()]
+        if absent:
+            raise Fail(f'export-check: {", ".join(absent)} missing from this checkout')
     code, lines = run_export(tree, ['--check'])
     found = export_status(lines)
     if code and not found:
@@ -345,7 +350,7 @@ def check_tree(tree, scenes, local_smoke=False):
     battery). The gates run from the table in this checkout against `tree`; a failure stops the landing. A selected
     export-check gate is run here instead, because its check is also what re-verifies the stamps a rebase left STALE."""
     changed = gates.changed_paths(tree, 'origin/main')
-    export_gate = next((gate for gate in gates.select(changed, 'land') if gate.name == 'export-check'), None)
+    export_gate = next((gate for gate in gates.select(changed, 'land', tree=tree) if gate.name == 'export-check'), None)
     if export_gate is not None:
         refresh_stamps(tree, export_gate)
     if gates.run_gates(changed, 'land', tree=tree, rev='origin/main',

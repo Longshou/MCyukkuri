@@ -294,6 +294,24 @@ class StampRefreshTests(RepoTest):
         self.assertFalse(marker.exists())
         self.assertEqual(run(tree, 'log', '-1', '--format=%s'), 'fake stamp')
 
+    def test_a_sparse_checkout_is_disabled_before_the_export_check(self):
+        tree = self.tree()
+        commit(tree, 'fake art tree', 'art/source/.keep', '')
+        commit(tree, 'fake standards tree', 'standards/yukkuri-library/body-standard/.keep', '')
+        run(tree, 'sparse-checkout', 'set', '--no-cone', '/*', '!art/source/',
+            '!standards/yukkuri-library/body-standard/')
+        self.assertFalse((tree/'art/source').exists())
+        gate = pkg.gates.Gate('export-check', (), (), 'land', 'why',
+                              needs=('art/source', 'standards/yukkuri-library/body-standard'))
+        marker = self.root/'verify-marker'
+        with patch.dict(os.environ, {'FAKE_EXPORT_MODE': 'clean', 'FAKE_EXPORT_MARKER': str(marker)}):
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                pkg.refresh_stamps(tree, gate)
+        self.assertIn('disabling the sparse checkout', out.getvalue())
+        self.assertTrue((tree/'art/source/.keep').is_file())
+        self.assertTrue((tree/'standards/yukkuri-library/body-standard/.keep').is_file())
+        self.assertIn('export check: PASS', out.getvalue())
+
     def test_stale_stamps_are_verified_committed_and_land_continues(self):
         tree = self.tree()
         marker = self.root/'verify-marker'

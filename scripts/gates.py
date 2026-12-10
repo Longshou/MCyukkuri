@@ -15,11 +15,13 @@ command's output above it. `full_triggers`/`full_cmd` let one gate widen to a wh
 otherwise only look at the changed files).
 """
 import argparse
+import json
 import re
 import subprocess
 import sys
 import time
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -54,10 +56,10 @@ JAVA_TEST_DATA = ('src/main/resources/assets/mcyukkuri/yukkuri/', 'src/main/reso
 PROP_MESH_SOURCES = ('src/main/resources/assets/mcyukkuri/yukkuri_props/', 'src/main/resources/assets/mcyukkuri/textures/props/',
                      'art/props/', 'standards/yukkuri-library/drafts/', 'standards/yukkuri-library/ecology/',
                      'scripts/check_prop_meshes.py', 'scripts/prop_mesh_allow.json')
-# Everything export.py's table reads (`export.table()` sources): the library and art trees, the exported runtime data that is
-# also an input, the exporters and checkers it stamps, and the few hand-written Java files in the ledger. test_gates checks
-# the list still covers every source. The broad `src/main/java/` entry is left out on purpose: a Java change outside the
-# listed files does not reach an export, and a code-only sparse worktree cannot run the check.
+# The trees, exporters and hand-written Java of export.py's table (`export.table()` sources); test_gates checks the list
+# still covers every source. The gate is also selected by the exact input paths the stamps record (stamp_inputs), because
+# exporters hash Java and scripts the table does not name: pose_check compiles pose/ and motor/ sources, asset-index scans
+# src/main/java, and exporters import preview and script modules.
 EXPORT_SOURCES = ('standards/', 'art/', 'wiki/hakkei-reference/', 'wiki/art-references/', 'preview/review/pose.js', 'scripts/export*',
                   'scripts/asset_index.py', 'scripts/build_ecology_audio.py', 'scripts/build_player_entries.py',
                   'scripts/check_architecture.py', 'scripts/check_face_fit.py', 'scripts/check_face_layers.py',
@@ -95,6 +97,7 @@ class Gate:
     retry_missing_class: bool = False
     ignore: tuple = ()  # changed paths matching these globs never select the gate (documents)
     needs: tuple = ()  # paths a sparse worktree may lack: the gate fails with a clear message instead of a traceback
+    traces: bool = False  # also selected by the exact input paths the export stamps record (stamp_inputs)
 
 
 GATES = (
@@ -130,7 +133,7 @@ GATES = (
          'the face-part palette, stroke, size, mirroring and alpha standard'),
     Gate('export-check', EXPORT_SOURCES, ('{py}', 'scripts/export.py', '--check'), 'land',
          'every exported output still matches the stamp of its exporter, inputs and arguments (about 8 s); land runs it itself and re-verifies STALE stamps',
-         ignore=('**/*.md',), needs=('art/source', 'standards/yukkuri-library/body-standard')),
+         ignore=('**/*.md',), needs=('art/source', 'standards/yukkuri-library/body-standard'), traces=True),
 )
 
 # A test gate runs when its subject `scripts/<name>.py` changes. `subject` replaces the derived subject (a checker whose
@@ -225,13 +228,36 @@ def runs(gate, where):
     return gate.where != 'none' and (where is None or gate.where == 'both' or gate.where == where)
 
 
-def select(changed, where, gates=GATES):
-    """The gates a place runs; `changed` None means every gate of that place."""
+@lru_cache(maxsize=None)
+def stamp_inputs(tree):
+    """Every exact file path the export stamps in `tree` record as an input: each exporter's code closure (Python and
+    Node modules and the Java sources pose_check compiles), its packed file inputs and reads, and non-directory read
+    patterns. Read once per checkout per run; a sparse checkout without the stamps has none."""
+    root = Path(tree).resolve()
+    found = set()
+    for path in (root/'art/registry/stamps').rglob('*.json'):
+        stamp = json.loads(path.read_text(encoding='utf-8'))
+        found.update(stamp.get('code', {}))
+        for field in ('inputs', 'reads'):
+            found.update((stamp.get(field) or {}).get('files', {}))
+        found.update(name for name in stamp.get('read_patterns', ()) if not name.endswith('/'))
+    return frozenset(found)
+
+
+def select(changed, where, gates=GATES, tree=ROOT):
+    """The gates a place runs; `changed` None means every gate of that place. A gate with `traces` is also selected when
+    a changed path is one the export stamps in `tree` record."""
+    chosen = [gate for gate in gates if runs(gate, where)]
     if changed is None:
-        return [gate for gate in gates if runs(gate, where)]
-    return [gate for gate in gates if runs(gate, where) and any(
-        matches(path, trigger) for path in changed for trigger in gate.triggers
-        if not any(matches(path, skip) for skip in gate.ignore))]
+        return chosen
+    traced = stamp_inputs(tree) if any(gate.traces for gate in chosen) else frozenset()
+
+    def hits(path, gate):
+        if any(matches(path, skip) for skip in gate.ignore):
+            return False
+        return (any(matches(path, trigger) for trigger in gate.triggers)
+                or (gate.traces and path in traced))
+    return [gate for gate in chosen if any(hits(path, gate) for path in changed)]
 
 
 def changed_paths(tree, rev):
@@ -286,7 +312,7 @@ def run_command(argv, cwd):
 def run_gates(changed, where, tree=ROOT, rev=None, dry_run=False, gates=GATES, runner=run_command, skip=()):
     """Run the selected gates in table order; the first failure stops the run. `skip` leaves out gates the caller has
     already run itself (pkg.py land runs export-check to refresh the stamps it verifies). Returns a process exit code."""
-    selected = [gate for gate in select(changed, where, gates) if gate.name not in skip]
+    selected = [gate for gate in select(changed, where, gates, tree) if gate.name not in skip]
     if not selected:
         print('gates: no gate applies to these changes')
         return 0
