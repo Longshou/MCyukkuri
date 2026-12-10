@@ -80,7 +80,7 @@
     "standards/yukkuri-library/motions/variants/contact-safe/author.py": "bfc0a8e17e180bf1d4e9242cbae9077bd7e3bd45",
     "standards/yukkuri-library/motions/variants/contact-safe/braid_chain.py": "cc4afdcad5f7e8c52363047d43d9507609b7b4e1",
     "standards/yukkuri-library/motions/variants/lore/aquatic_tools.py": "9b126652a0c48b5f9e57c715d97569dfc7ccfc41",
-    "standards/yukkuri-library/motions/variants/lore/author.py": "91f92a9adaaf53269a1724eaa96b3b1b1ad5dcd3",
+    "standards/yukkuri-library/motions/variants/lore/author.py": "4c50350b71d268ed28601d6da69b8dcf2b57b0b1",
     "standards/yukkuri-library/motions/variants/lore/braid_keys.py": "e0ed040203b9906177838e1e7d89234a02b3b4c2",
     "standards/yukkuri-library/motions/variants/lore/carry_hold_preview.py": "ad5c78bdf1d40cbe93cc18783c525e529d78315e",
     "standards/yukkuri-library/motions/variants/lore/hat.py": "8743db01ac57aeac076d35fc79b491912e964f48",
@@ -186,6 +186,7 @@
     "src/main/resources/assets/mcyukkuri/yukkuri_presentation/living.json",
     "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json",
     "src/main/resources/assets/mcyukkuri/yukkuri_props/aquatic_basin_hat.json",
+    "standards/yukkuri-library/expressions/registry.json",
     "standards/yukkuri-library/interactions/braid-water-rescue/recipe.json",
     "standards/yukkuri-library/interactions/marisa-hat-vessel/geometry.json",
     "standards/yukkuri-library/interactions/toilet-contact/recipe.json",
@@ -198,6 +199,7 @@
       "src/main/resources/assets/mcyukkuri/yukkuri/": "258843ffb6c0619297dfc5f52e5cc9ebdac4adc84e3243c98c4d3821f3e88f38",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "b6ea1b0714af5d9ed9d3b376c48546679df2d71f7566302c76250032dc26d84c",
       "src/main/resources/assets/mcyukkuri/yukkuri_props/": "f1ad659d789b44fd0da5c940cc9be385b3e87ee5bff63c5eb468abc0f7e27dda",
+      "standards/yukkuri-library/expressions/": "5baa0db1bc156c95a7683c273c439ddfadd9bf3632d165eb79072da68dbb5219",
       "standards/yukkuri-library/interactions/braid-water-rescue/": "b43014377eed9aeab9d0f9eef01699d495a1284aa51268982263c0b94a79ef35",
       "standards/yukkuri-library/interactions/marisa-hat-vessel/": "5c54073b61746725a90491b60c648360589627cb04b8c0e15a8e2ba13b312039",
       "standards/yukkuri-library/interactions/toilet-contact/": "3bcd17372d71ab9742692fdd0920ae7b83960a3a2b3ca17b246fe7e90a11a3d4",
@@ -205,6 +207,9 @@
     }
   },
   "listed": {
+    "src/main/java/io/github/longshou/mcyukkuri/pose": "8ad141c0494c",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/check": "549e32ae5161",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/cli": "0750f9b189c0",
     "src/main/resources/assets/mcyukkuri/textures/entity/alice": "d9ddfbd31ecc",
     "src/main/resources/assets/mcyukkuri/textures/entity/chen": "e8890a53bc2d",
     "src/main/resources/assets/mcyukkuri/textures/entity/chen_longtail": "90294909ccfd",
@@ -234,6 +239,9 @@
   "producers": {
     "placement-fit": "107c74b3244c1a37"
   },
+  "untraced": [
+    "java"
+  ],
   "input_slices": {
     "lore_recipe_slice": "e849c938da223d6902397e79ef8f76291700b5a023056c6f671dcc161bb12fd0",
     "texture_names": "ad80628bfd27a4eff4daab89edf0840a0ffa46b6536f0bec84a6a9cdc52491c0"

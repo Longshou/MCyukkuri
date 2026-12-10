@@ -12,7 +12,7 @@
   "lore_recipe": "standards/yukkuri-library/motions/variants/lore/recipe.json",
   "lore_recipe_sha256": "ad8b417b01e37ba4c0e69b78fe6af6ee2945405431db402f452e83960bf45cf3",
   "lore_author": "standards/yukkuri-library/motions/variants/lore/author.py",
-  "lore_author_sha256": "cd62b78294e946c39d09edf6ecc3cc5801125fceaf673576f76754ebfa9f89b9",
+  "lore_author_sha256": "57500e5add563683216b2a4a31f825617b8810eabcb7ab8717dc9677639c5c95",
   "lore_hat": "standards/yukkuri-library/motions/variants/lore/hat.py",
   "lore_hat_sha256": "b5bd53e6b0a56f5feda159b1a0acfdfc2028030fe8bd6bda6c0123b4a658950b",
   "hat_vessel": "standards/yukkuri-library/interactions/marisa-hat-vessel/geometry.json",
