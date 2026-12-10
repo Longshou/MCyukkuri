@@ -109,6 +109,8 @@ GATES = (
          'no dialogue event is cued by code no more and no pool without a cue is left unheard'),
     Gate('doc-refs', ('**/*.md',) + DOC_TRIGGERS, ('{py}', 'scripts/check_doc_refs.py', '--check', '{files}'), 'land',
          'the changed documents have no dead link, anchor, Java name or scene id'),
+    Gate('todo-format', ('docs/TODO.md', 'scripts/check_todo.py'), ('{py}', 'scripts/check_todo.py', '--check'), 'land',
+         'docs/TODO.md stays within the entry length cap, uses only the six statuses, names a real scene on every ready entry and has no 进行中 section'),
     Gate('prop-mesh', PROP_MESH_SOURCES, ('{py}', 'scripts/check_prop_meshes.py', '--check', '--changed', '{rev}'), 'both',
          'prop meshes do not flicker (UV shrinkage, coplanar faces, ground planes)',
          full_triggers=('scripts/check_prop_meshes.py', 'scripts/prop_mesh_allow.json'),
