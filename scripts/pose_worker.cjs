@@ -1,3 +1,4 @@
+/* Worker thread bridging Node pose clients to pose_check.py --serve (restarts once on crash). */
 'use strict';
 const {workerData}=require('worker_threads'),{spawn}=require('child_process'),path=require('path'),readline=require('readline');
 const python=process.env.POSE_PYTHON||(process.platform==='win32'?'C:/Users/Administrator/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe':'python3');

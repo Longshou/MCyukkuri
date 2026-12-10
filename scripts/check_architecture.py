@@ -1,9 +1,16 @@
 #!/usr/bin/env python3
-"""Read-only, advisory Java architecture checks. Python 3.10+, standard library only.
+"""Read-only advisory Java architecture checker (Python 3.10+, stdlib only).
 
-This is a token checker, not a Java compiler or a whole-program type/dataflow
-analyser. Unknown candidate ownership is an explicit coverage error. Exceptions
-are reviewed permissions, never an automatically accepted snapshot of a tree.
+Usage:
+    <py> scripts/check_architecture.py [--check] [--only presentation-literal] [--write-baseline] [--root DIR] [--json]
+
+Scans `src/main/java/**/*.java` only (never `.worktrees`, `.local`, resources or docs; no Git/Java/Gradle/network).
+Checks `CLIENT_COMPONENT`, `PERSISTENT_DATA`, `SPECIES_FLAG`, `INLINE_FQN`, plus three refactor guards:
+`BODY_WRITE` (writes to entity position/velocity/rotation/riding outside `motor/`), `BASE_IMPORTS_DLC` (`aquatic`
+imports outside `aquatic/`/`client/aquatic/`/`registry/`), and `GEOM_PURE` (`net.minecraft` in `motor/geom/`).
+`--only presentation-literal` runs `presentation_literal.py` against `scripts/presentation_unified_allow.json` (used
+as a gate in `scripts/gates.py`). `scripts/architecture_exceptions.json` locks permitted sites by normalized token
+SHA-256 and count (no blanket directory/class waivers). Exit codes: 0 clean, 1 violation/drift, 2 coverage/parse error.
 """
 from __future__ import annotations
 

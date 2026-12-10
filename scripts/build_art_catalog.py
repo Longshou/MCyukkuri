@@ -1,4 +1,12 @@
-"""Build the art family index from tracked files and existing source registries."""
+"""Build art/CATALOG.md from tracked files, art/runtime-sources.json and art/catalog.json.
+
+Usage:
+    <py> scripts/build_art_catalog.py [--check]
+
+`--check` exits 1 if any tracked file or registered family is uncategorised or `art/CATALOG.md` is stale.
+Matching order: runtime ID patterns > longest path prefix > registered exporter outputs; wounds group by directory,
+Wiki is excluded. `git add` new files before generating; Java/JSON usage counts are static references only.
+"""
 import argparse
 from bisect import bisect_left
 from collections import defaultdict

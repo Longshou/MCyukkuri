@@ -1,9 +1,30 @@
 #!/usr/bin/env python
 """Package lifecycle for the lead (docs/roles/lead.md): start, land, runtime, status.
 
-Run with PYTHONUTF8=1: python scripts/pkg.py <start|land|runtime|status> ...
-The active packages are registered locally in `.local/pkg/active.json` (not in git); the worktree tree is what exists,
-the entry adds the title, owner files and start time. Every step fails loudly with a message.
+Run with PYTHONUTF8=1: <py> scripts/pkg.py <start|land|runtime|status> ...
+Active packages live locally in `.local/pkg/active.json` (not committed). Every step fails loudly.
+
+Subcommands:
+    start <name> --title TEXT --files PATHS [--art] [--code] [--docs] [--overlap-ok]
+        Requires a clean main checkout (`pull --ff-only`), rejects overlapping `--files` unless `--overlap-ok`,
+        creates `.worktrees/<name>` from `origin/main` (`--code` sparse checkout omitting large `art/source/` &
+        `standards/yukkuri-library/`; `--docs` sparse checkout of docs/wiki/scripts/Java, no brief skeleton), and
+        writes `.local/refactor/briefs/<name>.md` when absent.
+    land <name> [--scene ID ...] [--local-smoke] [--dry-run]
+        Run from the main checkout (refused inside a worktree). Integrates `origin/main` (merge if branch has merges,
+        else rebase), auto-re-exporting generated-output conflicts listed in `export.OUTPUTS` (aborting on hand-edited
+        conflicts or dropped top-level JSON keys), runs `gates.py` (`where='land'`, including `javac_check.sh --full`,
+        `check_doc_refs.py`, `export.py --check`), runs listed scenes via `colab_smoke.py --worktree` (falling back to
+        local `smoke_museum.py` on Colab failure or `--local-smoke`), pushes `HEAD:main` (rebasing + re-running javac
+        on push race), archives `.local/refactor/` briefs/reports + worktree `.local` notes to `.local/archive/refactor/`,
+        fast-forwards main, removes the worktree/branch/javac-cache, and prunes old smoke runs when disk is low.
+        `--dry-run` runs all checks on a temporary detached copy in `.local/tmp/pkg-dry-<name>` without pushing.
+    runtime [--commit SHA] [--poll SEC] [--appear-timeout SEC] [--dry-run]
+        Waits for the GitHub Build covering SHA (default `origin/main`, tracking newer pushes), waits for the user's
+        playground client to close, fast-forwards main and installs via `update_museum_runtime.py --run <id>`.
+    status
+        Prints the active package registry (worktree, branch, ahead/dirty counts, report STATUS, kind/title/files)
+        plus inconsistencies (missing worktree, unregistered worktree, DONE-not-landed).
 """
 import argparse
 import json

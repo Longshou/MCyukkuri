@@ -1,4 +1,24 @@
-"""Declared asset export pipeline. No game, browser, build or temporary authoring script."""
+"""Declared asset export pipeline. No game, browser, build or temporary authoring script.
+
+Usage:
+    <py> scripts/export.py --family <id> [--family ...] --write   # export selected families in dependency order
+    <py> scripts/export.py --changed [REV] --write                # export families affected since REV (default HEAD)
+    <py> scripts/export.py --check [--jobs 3]                     # fast stamp check (PASS/STALE/MODIFIED/MISSING)
+    <py> scripts/export.py --verify [--jobs 3]                    # full re-render compare and refresh stamps
+    <py> scripts/export.py --list                                 # list table, check flags, deps and notes
+    <py> scripts/export.py --rebuild-motion [--full]              # rebuild motion, weather and life families
+    <py> scripts/export.py motion <clip>... --beats FILE --model M [--metrics tilt,pass,wet,gap,held] [--context JSON]
+    <py> scripts/export.py --registries [--check]                 # rebuild or verify art/runtime-sources.json & catalog.json
+    <py> scripts/export.py --register entry.json [--dry-run]      # register runtime/catalog fragments & approval SHA-256
+
+Stamps live in art/registry/stamps/<family>.json and record exporter code, declared inputs, traced runtime reads
+(via scripts/export_trace/), listed directory names, upstream family output hashes and output digests. With no
+selection only --check or --verify is accepted; legacy `runtime-models` runs only when explicitly named.
+Outputs per run go to .local/reports/export/results.json (override with --report) and <report>-logs/.
+`--register` writes approvals to standards/yukkuri-library/provenance/selections/<id>.json atomically.
+`--import-registries` is a one-time migration rejected when split registry fragments already exist.
+`--family human-world [--check]` also runs town template checks (art/structures/human-world/check_town.py).
+"""
 import argparse
 from importlib import import_module
 import json

@@ -1,12 +1,15 @@
 #!/usr/bin/env python
-"""Run the headless museum smoke on the shared warm Google Colab pool (no local server or Gradle load).
+"""Run headless museum smoke on the shared warm Google Colab pool.
 
-Ships the committed revision of a worktree via a small git bundle (refusing dirty worktrees),
-reuses a warm Colab VM via scripts/colab_pool.py (highmem CPU by default, or an already-warm L4
-when a slot is free; never starting an L4 just for smoke), runs scripts/smoke_museum.py in an
-isolated git worktree on the VM, downloads the summary and failing scene logs into the main
-checkout's .local/smoke/colab-<timestamp>/, prints the pass/fail table with its KNOWN/NEW failure labels,
-and leaves the VM warm for follow-up jobs until the pool's idle auto-stop fires.
+Usage:
+    <py> scripts/colab_smoke.py [--worktree PATH] [--machine auto|highmem|l4] [--repeat N] [--layout] [--seed N] [--jfr] [SCENE...]
+
+Ships the committed revision of a worktree via a small git bundle (refusing dirty worktrees), reuses a warm Colab VM
+via `scripts/colab_pool.py` (`auto` reuses an already-warm L4 with a free slot, otherwise `highmem` ~0.26 CU/hr; never
+starts an L4 just for smoke), runs `scripts/smoke_museum.py` in an isolated git worktree on the VM (reusing VM-side
+javac cache, no credentials uploaded), downloads `results.json`, `colab_meta.json`, `checks/*.checks.json`,
+`smoke_stdout.txt` and stripped failing scene logs into main `.local/smoke/colab-<timestamp>-<rand>/`, prints the
+same pass/fail table with KNOWN/NEW labels, and forwards the exit code. Inspect/stop VMs with `colab_pool.py status|stop`.
 """
 import argparse
 import json

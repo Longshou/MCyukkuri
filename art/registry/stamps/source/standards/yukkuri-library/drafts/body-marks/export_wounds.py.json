@@ -6,7 +6,7 @@
   "code": {
     "preview/review/pose.js": "0a0a4d73fba93403d01fa6935fa127767fc1c7cc",
     "scripts/pose_client.cjs": "d652229fc017a7b51354d07c66d652adf54e1d9f",
-    "scripts/pose_worker.cjs": "9273366a3bce4f621bf3b5c9c732a8f5fc9691ea",
+    "scripts/pose_worker.cjs": "d7cd9dfe6a28b51376198f9533ef10c74dd9280d",
     "standards/yukkuri-library/drafts/body-marks/cavity.cjs": "a7c34199e860a4ab6ce539dd43b739a6188483eb",
     "standards/yukkuri-library/drafts/body-marks/export_wounds.py": "a599d13ebbca17a18d067c07f0f004cfbe58c37f",
     "standards/yukkuri-library/drafts/body-marks/hair-wounds/author.cjs": "a8ab024156f7c69595b08c9def7332e78afa74f4",

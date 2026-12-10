@@ -1,4 +1,14 @@
-"""Compare authoring consumers against a Git baseline on identical real inputs (no game)."""
+"""Compare authoring pose consumers against a Git baseline on identical inputs.
+
+Usage:
+    <py> scripts/check_pose_consumers.py <before-ref> [--lore] [--stow] [--inject-arc]
+    node scripts/check_pose_consumers.cjs <before-ref> [--inject-vertex]
+
+Compares Python authoring gates, matrices, braid chains and software renders against `<before-ref>`. `--lore` runs
+all lore export families' real gates; `--stow` exercises hat/held-stick gates directly; `--inject-arc` /
+`--inject-vertex` are negative controls that must exit non-zero. Reports go to `.local/reports/pose-consumers*`
+(never the review inbox).
+"""
 import argparse
 import contextlib
 import io

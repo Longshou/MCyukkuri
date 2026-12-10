@@ -9,10 +9,10 @@
   "code": {
     "scripts/motion_compile_cache.py": "a5588410f5b58374f912ea70e760294d74b33d96",
     "scripts/placement_fit.py": "4c481f1df7285f6dcf14caa40ed5f632b0b14ce2",
-    "scripts/pose_check.py": "857dffc670138c456ae2877431dc7a8443bec642",
+    "scripts/pose_check.py": "1ea68fe29f44c0b1c820c3cc896195d3ff7d7204",
     "scripts/pose_client.cjs": "d652229fc017a7b51354d07c66d652adf54e1d9f",
     "scripts/pose_client.py": "8d299431b59265a469c0e144cbb9c19b42159950",
-    "scripts/pose_worker.cjs": "9273366a3bce4f621bf3b5c9c732a8f5fc9691ea",
+    "scripts/pose_worker.cjs": "d7cd9dfe6a28b51376198f9533ef10c74dd9280d",
     "scripts/runtime_model_fingerprint.py": "320cfae24a39848a22bbfc64704da4e00d2c772a",
     "src/main/java/io/github/longshou/mcyukkuri/body/BodyConstants.java": "a427da588d1cd2c6b85d785fb71ec730ab4c6951",
     "src/main/java/io/github/longshou/mcyukkuri/body/BodyWound.java": "1c40f2e3344b2eeacf7fc1d7b763afa939fcb933",
@@ -164,8 +164,7 @@
     "placement-fit": "107c74b3244c1a37"
   },
   "untraced": [
-    "java",
-    "javac"
+    "java"
   ],
   "input_slices": {
     "lore_recipe_slice": "702ed608c82336d880d8edc8852028875dc7dccd050f2e0d810fd8e8bb9e91da",

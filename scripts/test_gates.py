@@ -122,6 +122,11 @@ class LandRowTests(unittest.TestCase):
         for name in gates.PY_TEST_CI:
             self.assertTrue((TREE / 'scripts' / name).is_file(), name)
 
+    def test_script_index_gate_triggers_on_scripts_for_land_and_ci(self):
+        self.assertIn('script-index', self.names(['scripts/foo.py'], 'land'))
+        self.assertIn('script-index', self.names(['scripts/README.md'], 'ci'))
+        self.assertNotIn('script-index', self.names(['docs/TODO.md'], 'both'))
+
 
 class CommandTests(unittest.TestCase):
     def test_a_full_trigger_switches_to_the_wide_command(self):

@@ -1,5 +1,21 @@
 #!/usr/bin/env python
-"""Capture museum scenes in an invisible client; visual self-check, never playtest acceptance."""
+"""Capture museum scenes in a hidden client; visual self-check, never acceptance.
+
+Usage:
+    <py> scripts/capture_museum.py [--worktree PATH] [--smoke-commands] [--vantage]
+        [--follow-at TICK SELECTOR ...] [--follow-offset L U F] [--view VIEW_ID ...]
+        [--sample-window FIRST LAST STEP] [--tick-rate RATE] [--hide-names]
+        [--screen SCENE KIND SELECTOR ...] [--magnifier-distances D ...] [--gui-scale 2|3|4]
+        [--size W H] [--lang zh_cn|en_us|ja_jp] [--no-wait] [--slots N] [SCENE ...]
+
+Windows locally (Linux runs via `scripts/colab_capture.py`). Reuses the installed CI runtime (`--worktree` compiles
+Java only) in main `.local/captures/<run>/`, holding `.local/captures/capture.lock` and one machine-wide smoke slot.
+Writes per-view PNGs, tick-labelled contact sheets, `frames.json` (`gameTime`, `poseFrame`; read in recorded order
+since client clocks can step back), `pose.jsonl` + `.json.gz` mesh evidence, and `capture_readout` summaries.
+Screen kinds include `care`, `care_observe`, `care_lineage`, `care_inspect`, `magnifier` (run `--help` for full list).
+Scene `vantage=(dx,dz,yaw[,pitch])` or 5-tuple `(dx,dz,dy,yaw,pitch)` (default pitch 20°); `capture.views` supports
+`follow`, `offset`, `look_at`, `position` and `criteria`. In-client `/museumcapture shot|sequence` works when enabled.
+"""
 import argparse
 from contextlib import contextmanager
 import importlib

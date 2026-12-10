@@ -1,4 +1,13 @@
-"""Serve review media, live poses and verdicts locally (or on LAN/Tailscale with --host)."""
+"""Serve review media, live poses and verdicts locally (or LAN/Tailscale via --host).
+
+Usage:
+    <py> scripts/serve_review.py [--port 8766] [--host 127.0.0.1]
+
+Endpoints: `/review-health`, `/pose` (shared Java pose core via `pose_client`), `/verdicts` (read/write
+`.local/reports/verdicts.jsonl`, polled every 5s by inbox tabs), and `GET /playtest` (`playtest_list.menu_payload`,
+auto-reloading `museum_*.py`, `museum_scene_numbers.json` and `museum_scenarios_parts/*.py` when mtimes change).
+Started/stopped on Windows via `scripts/start_review.ps1` / `stop_review.ps1` (and root `打开待你查看.cmd`).
+"""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path

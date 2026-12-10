@@ -26,8 +26,8 @@ python scripts/serve_review.py --port 8766
 
 生成目录为 `.local/previews/`（可通过 `--out` 或 `MCYUKKURI_PREVIEWS` 指定）。表情与动作片段的统一图由 `python scripts/asset_index.py --render` 另画（只补缺失或输入已变的图），工作台生成时直接引用。手机查看时加 `--host 0.0.0.0`，通过局域网或 Tailscale 地址加端口打开。`build_wiki_pages.py --check`（与 `build_preview_hub.py --check` 等价）只读校验全部生成 HTML 的标签闭合、ID 唯一性、面包屑单当前项、手机抽屉控件、全部相对链接与页内锚点目标、分页／搜索 JSON 路径、JS 语法，以及输出中不含 `127.0.0.1` 或绝对路径。
 
-实时 3D 放映室条目地址为 `player.html?entry=<编号>`（可带 `model`、`paper=1`、`autoplay=1`、`embed=1`）。可用 `python scripts/preview.py moment <ID>` 生成直达链接。模型姿态、受惊漏尿水洼、受击擦伤、持物与双演员演出均由本机 `/pose` 实时采样；详细字段见[脚本说明](../scripts/README.md#预览与导出)。
+实时 3D 放映室条目地址为 `player.html?entry=<编号>`（可带 `model`、`paper=1`、`autoplay=1`、`embed=1`）。可用 `python scripts/preview.py moment <ID>` 生成直达链接。模型姿态、受惊漏尿水洼、受击擦伤、持物与双演员演出均由本机 `/pose` 实时采样；详细字段见[脚本说明](../scripts/README.md#预览与待你查看)。
 
 ## 外观审阅
 
-「待你查看」（`.local/previews/inbox/index.html`）列出游戏内待试玩场景、「要你决定」问题卡以及待审动作与美术条目，支持「通过／不通过」与备注，审阅记录写入当前服务检出目录的 `.local/reports/verdicts.jsonl`，各标签页每 5 秒自动同步。工作台顶栏与侧栏同步显示当前待审数量。读取结果运行 `python scripts/preview.py verdicts`，登记命令见[脚本说明](../scripts/README.md#预览与导出)，验收边界见[总负责人](../docs/roles/lead.md#待办维护)。
+「待你查看」（`.local/previews/inbox/index.html`）列出游戏内待试玩场景、「要你决定」问题卡以及待审动作与美术条目，支持「通过／不通过」与备注，审阅记录写入当前服务检出目录的 `.local/reports/verdicts.jsonl`，各标签页每 5 秒自动同步。工作台顶栏与侧栏同步显示当前待审数量。读取结果运行 `python scripts/preview.py verdicts`，登记命令见[脚本说明](../scripts/README.md#预览与待你查看)，验收边界见[总负责人](../docs/roles/lead.md#待办维护)。

@@ -1,3 +1,6 @@
+﻿# Start the local review server (serve_review.py) and open the preview workbench or inbox page.
+# Rebuilds the hub catalog via build_preview_hub.py, records PID in .local/previews/_server/server.json,
+# and opens http://127.0.0.1:<Port>/<Page> unless -NoOpen is passed (used by 打开待你查看.cmd).
 param([int]$Port=8766,[switch]$NoOpen,[string]$Page=".local/previews/index.html")
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent

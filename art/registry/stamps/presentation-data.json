@@ -13,10 +13,10 @@
     "scripts/export_moments.py": "4345ac70545d966a6461b11669f09e738efdf9d1",
     "scripts/face_catalog_data.py": "54e141e05b7b9482652626d3df7284dc70f713e5",
     "scripts/face_usage.py": "9de5201e8bf26eeb3d739afcaca7313241db84e2",
-    "scripts/pose_check.py": "857dffc670138c456ae2877431dc7a8443bec642",
+    "scripts/pose_check.py": "1ea68fe29f44c0b1c820c3cc896195d3ff7d7204",
     "scripts/pose_client.cjs": "d652229fc017a7b51354d07c66d652adf54e1d9f",
     "scripts/pose_client.py": "8d299431b59265a469c0e144cbb9c19b42159950",
-    "scripts/pose_worker.cjs": "9273366a3bce4f621bf3b5c9c732a8f5fc9691ea",
+    "scripts/pose_worker.cjs": "d7cd9dfe6a28b51376198f9533ef10c74dd9280d",
     "scripts/presentation_atoms_data.py": "650fc070c0023ae32f991a6af69223afb95bfcc2",
     "scripts/presentation_fit.py": "ed604f0f5e708db54a9299d0b782b5f1c0c21450",
     "scripts/presentation_literal.py": "0fedd443810b64f292ff3fa1a02f76f829aa713d",
@@ -94,7 +94,7 @@
       "standards/yukkuri-library/expressions/": "5baa0db1bc156c95a7683c273c439ddfadd9bf3632d165eb79072da68dbb5219",
       "standards/yukkuri-library/motions/": "036cbe26763c43c260f301a29cb227a57b62ae71f879bab6fd0a395a7f530f42",
       "standards/yukkuri-library/motions/variants/lore/": "0f201b94454e55c4ff5c90b5ad65b7d0086cf0f09b557d3e3378ce2679815234",
-      "standards/yukkuri-library/presentation/": "f370eacdd570bf624a3b40ccd75bb5fcccaaeebc5879cf5e642387fa2c8dd176",
+      "standards/yukkuri-library/presentation/": "1de01e389df296818c49d2e3ee0b9ad9f2ab530be702d6ef07c644d6f4d04f82",
       "standards/yukkuri-library/presentation/placement-fit/": "370a83d1d4bd06a7e0dd5d3b935904700b4d1f43a17d5d1d74178d7d54d3a153"
     }
   },

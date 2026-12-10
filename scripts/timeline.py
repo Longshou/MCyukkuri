@@ -1,5 +1,14 @@
 #!/usr/bin/env python
-"""Parse existing [trace] logs / pose JSONL; export per-window actor timelines. No runtime logging."""
+"""Parse [trace] logs and pose JSONL into per-window actor timelines. No runtime logging.
+
+Usage:
+    <py> scripts/timeline.py <log-or-.log.gz> [pose.jsonl ...] --output <dir>
+
+Reads `/yukkuri status trace light|dense` structured `[trace]` records (`st` omits unchanged keys, `null` means
+unknown; `light` compares continuous fields every 40t and `ch` every 200t vs `dense` 1t/20t). Deduplicates copies,
+separates repeated runs of the same scene, assigns pre-marker seed/clear lines to the window, and writes per-window
+actor JSONL, world streams and `index.json` (recording gaps, conflicts and malformed lines).
+"""
 import argparse
 import gzip
 import hashlib

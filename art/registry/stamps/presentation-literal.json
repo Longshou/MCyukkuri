@@ -8,7 +8,7 @@
     "--check"
   ],
   "code": {
-    "scripts/check_architecture.py": "ec6aec49ebb1dc69d5c053a395569e54158ff617",
+    "scripts/check_architecture.py": "adff8f2d2c094bb28f40f94fd033f3c263d3cc26",
     "scripts/check_face_fit.py": "9d0f888d303068c9cb7194d6736d7a5b70826d30",
     "scripts/face_catalog_data.py": "54e141e05b7b9482652626d3df7284dc70f713e5",
     "scripts/presentation_literal.py": "0fedd443810b64f292ff3fa1a02f76f829aa713d",

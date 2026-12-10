@@ -1,12 +1,18 @@
 #!/usr/bin/env python
-"""Run hidden-client museum captures and auto-recorded interaction demos on the shared warm Google Colab pool (default L4 GPU).
+"""Run hidden-client museum captures and demos on the shared warm Colab pool.
 
-Ships the committed revision of a worktree via a small git bundle (refusing dirty worktrees) plus
-the untracked museum seed level.dat (uploaded once per VM), reuses a warm L4 session via
-scripts/colab_pool.py (Xvfb + VirtualGL NVIDIA EGL + Linux client runtime already built), runs
-scripts/capture_museum.py or scripts/demo_record.py in an isolated git worktree, downloads results
-directly into the main checkout (.local/captures/<run>/ or .local/previews/demo-<scene>/),
-registers review inbox entries locally (unless --no-inbox), and leaves the VM warm until idle auto-stop.
+Usage:
+    <py> scripts/colab_capture.py capture [--worktree PATH] [--machine l4|highmem] [capture_museum args...] [SCENE...]
+    <py> scripts/colab_capture.py demo [--worktree PATH] [--machine l4|highmem] [demo_record args...] <SCENE...>
+
+Uses `scripts/colab_pool.py` (default `l4` ~2.73 CU/hr, Xvfb + VirtualGL NVIDIA EGL; refuses silent `llvmpipe` fallback
+when a GPU is present, uploads `.local/experimental-map/museum-seed/level.dat` once per VM, max 1 capture/demo per VM
+taking 2 pool slots and checking remote `capture.lock`). `capture` downloads contact sheets, `frames.json`,
+`selected-frames.json`, `geometry.json` and view PNGs into main `.local/captures/<run>/`; `demo` burns subtitles and
+encodes MP4 on the VM, streams completed scenes back as each finishes (collecting finished scenes before stop on timeout
+or error) into main `.local/previews/demo-<scene>/`, refreshes `digest.json`/`digest.md` locally, and registers inbox
+entries unless `--no-inbox`. Timeout counts from capture-lock acquisition (`600s + 600s/scene + 1.2s/tick`, plus 1800s
+for setup/compile). Results are comparable in framing/visibility/no-black-frames, not frame-for-frame identical to local.
 """
 import argparse
 import json

@@ -1,4 +1,15 @@
-"""Compile/cache the pure Java pose checker, then run its JSON protocol (no Gradle or game)."""
+"""Compile/cache the pure Java pose checker and run its JSON protocol (no Gradle).
+
+Usage:
+    <py> scripts/pose_check.py --model marisa --clip bank_beckon --t 0:1.6:0.05 --metric tilt,wet,pass [--water 0.5] [--partner child=marisa:baby@0,8,-2] [--care x,y,z]
+    <py> scripts/pose_check.py --frames <capture>/pose.jsonl [--metric plane --context <json>] [--actor UUID] [--from-tick T] [--until-tick T] [--report out.json]
+    <py> scripts/pose_check.py --serve                 # line-delimited JSON server (used by pose_client / pose_worker)
+
+Requires local JDK 21 and cached Gson/JOML jars. Exits 0 on valid reports (including fail verdicts) and 2 on input or
+missing-evidence errors. JSON protocol ops include `render` (supports `leakStream`, `outlet`, `vertexFormat: "float32le"`,
+`emote` with `X-Pose-Emote` header on HTTP binary responses, `leakAge`, `scratch`), `leak`, and `floorEffect`.
+Protocol spec and check bands live in `src/main/java/io/github/longshou/mcyukkuri/pose/check/README.md`.
+"""
 import argparse
 import hashlib
 import json

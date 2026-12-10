@@ -1,3 +1,4 @@
+# Stop the local review server recorded in .local/previews/_server/server.json (by PID and start time).
 $root=Split-Path $PSScriptRoot -Parent
 $record=Join-Path $root '.local/previews/_server/server.json'
 if(Test-Path $record){

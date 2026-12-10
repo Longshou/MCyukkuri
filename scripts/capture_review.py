@@ -1,4 +1,16 @@
-"""One-command capture geometry report plus AI readability review. No desktop automation."""
+"""One-command capture geometry report plus AI readability review. No desktop automation.
+
+Usage:
+    <py> scripts/capture_review.py [--worktree PATH] <scene> [--criteria TEXT_OR_FILE]
+        [--beats FILE] [--beat-clip CLIP] [--reuse CAPTURE_DIR] [--view VIEW_ID ...]
+        [--sample-window FIRST LAST STEP] [--tick-rate RATE] [--compare-old SCRIPT] [--out DIR]
+
+Relays capture queue/startup output live, selects frames via `capture_readout` (with `--beat-clip`, aligns beats to
+each actor's actual `ct` seconds per clip occurrence and marks missing clips `no-evidence`), runs AI readability review
+per view (geometry verdicts come only from shared `PoseChecks`), and writes to main
+`.local/reports/capture-review/<scene>-<time>-<worktree>/` without adding to the user inbox. Exits 2 on any
+`no-evidence` view or review service error. Offline tests: `<py> scripts/test_capture_review.py`.
+"""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import importlib.util

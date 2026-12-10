@@ -6,7 +6,7 @@
   "code": {
     "preview/review/pose.js": "0a0a4d73fba93403d01fa6935fa127767fc1c7cc",
     "scripts/pose_client.cjs": "d652229fc017a7b51354d07c66d652adf54e1d9f",
-    "scripts/pose_worker.cjs": "9273366a3bce4f621bf3b5c9c732a8f5fc9691ea",
+    "scripts/pose_worker.cjs": "d7cd9dfe6a28b51376198f9533ef10c74dd9280d",
     "src/main/java/io/github/longshou/mcyukkuri/body/BodyCavity.java": "41c4e956fb9137b8ef6da189d0c71c5173fb86b7",
     "src/main/java/io/github/longshou/mcyukkuri/body/BodyLife.java": "bcda8ab54637b43e377ce1dfdb26b76e3a0ee381",
     "src/main/java/io/github/longshou/mcyukkuri/body/BodySigns.java": "3656c223adb622ca9b22869fa700f919646c4346",
@@ -80,7 +80,7 @@
   ],
   "reads": {
     "files": {
-      "scripts/pose_check.py": "857dffc670138c456ae2877431dc7a8443bec642",
+      "scripts/pose_check.py": "1ea68fe29f44c0b1c820c3cc896195d3ff7d7204",
       "src/main/java/io/github/longshou/mcyukkuri/body/BodyConstants.java": "a427da588d1cd2c6b85d785fb71ec730ab4c6951",
       "src/main/java/io/github/longshou/mcyukkuri/body/BodyWound.java": "1c40f2e3344b2eeacf7fc1d7b763afa939fcb933",
       "src/main/java/io/github/longshou/mcyukkuri/body/HairParts.java": "bc53245443d1b1b89c4d8f2179b3dfd17dc85d74",

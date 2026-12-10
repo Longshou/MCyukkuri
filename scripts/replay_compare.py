@@ -1,5 +1,13 @@
 #!/usr/bin/env python
-"""Compare ordered INFO gameplay lines from two logs or smoke result JSON files; observation only."""
+"""Compare ordered INFO gameplay lines from two logs or smoke result JSONs.
+
+Usage:
+    <py> scripts/replay_compare.py <left.log|results.json> <right.log|results.json>
+
+Observation only. Strips ticks, coordinates, vanilla numeric entity IDs (`#N`) and `elapsedMs=` while keeping UUIDs
+and gameplay values; reports matching prefix length and first divergence. For smoke result JSON pairs, also verifies
+matching scene order and per-run seeds and compares pass/fail outcomes. Empty logs report `evidence="no-evidence"`.
+"""
 import argparse
 import gzip
 import json

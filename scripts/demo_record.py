@@ -1,5 +1,22 @@
 #!/usr/bin/env python
-"""Auto-record interaction demos with burned-in log subtitles and publish to the review inbox."""
+"""Auto-record scripted museum demos with burned-in subtitles and inbox publishing.
+
+Usage:
+    <py> scripts/demo_record.py [--worktree PATH] [--reuse DIR] [--camera auto|vantage]
+        [--follow-offset L U F] [--step 1] [--tick-rate 5] [--max-seconds 40]
+        [--list-cameras] [--no-inbox] [--view VIEW_ID ...] <scene> [...]
+
+When `--worktree` is omitted and HEAD differs from `.local/experimental-map/museum-runtime.json`, reuses or creates
+a detached worktree `.worktrees/demo-<sha9>`. Runs `capture_museum.py --smoke-commands --sample-window` with
+`--hide-names` (default `--step 1 --tick-rate 5` so every game tick is captured at 1x 20 fps without `minterpolate`;
+dual-protagonist scenes drop to 2 tps and composite side-by-side). `--camera auto` derives close-up follow targets
+from `protagonists` / `smoke.commands` / `scn_lead` / first tagged yukkuri, honors `demo_ticks` and `demo_offset`,
+and shifts camera within a ±65° front arc when occluded or within 1.5 blocks of a wall for >4 ticks. Maps all faces,
+clips and beats to Chinese labels (never raw IDs), splits long runs at action boundaries (`--max-seconds`, predator
+scenes stop ~4s after first death), encodes MP4 via `preview.py`, writes `.local/previews/demo-<scene>/` (including
+`subtitles.json`, `frame_coverage`, `digest.json`/`digest.md`), and registers `--kind motion` in the review inbox
+(rolled into the `demos` rollup card) unless `--no-inbox`. Offline tests: `<py> scripts/test_demo_record.py`.
+"""
 import argparse
 import html
 import importlib

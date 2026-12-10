@@ -1,4 +1,27 @@
-"""One offline preview command; run a subcommand with --help for its inputs."""
+"""Offline preview generator and review inbox CLI; run `<subcommand> --help` for options.
+
+Outputs go to main `.local/previews/<topic>/` (override via `MCYUKKURI_PREVIEWS`; requires Pillow + Node.js,
+plus local ffmpeg under `.local/tools/video-decode/` for video/capture). Run `scripts/serve_review.py --port 8766`
+to view locally. Subcommands:
+    strip <topic> --model M --clip C --times 0s,5t,... [--beats FILE] [--view AZ EL] [--wall X Z DIST]
+        [--yaw DEG...] [--hat-prop ID --hat-form F] [--hull ID [--hull-rock]] [--partner M] [--face/--face-preset/
+        --texture/--draft-clip] [--before REF]   # self-check only; refuses --decision
+    video <topic> [--model reimu marisa] --clip C [--sequence A,B,... [--transition-ticks N --compare-snap]]
+        [--before REF | --before-rev REV] [--camera X Y Z R] [--append] [--decision Q] [--no-inbox]
+        # supports world-motion suffixes `clip~turn|hop|walk` (pose/cli/PreviewMotion.java); writes generator meta
+    faces <topic> --pair "label|clip|old_face|new_face[|time]" [--model reimu marisa] [--before-rev REV]
+        [--decision Q] [--no-inbox]   # standard before/after expression comparison page with generator meta
+    capture <topic> --source <view-dir> [--ticks A B --crop X Y W H --zoom Z] [--compare <dir>] [--decision Q]
+    motion <topic> [--storyboard/--animatic/--strip/--capture/--review] [--decision Q]
+    collection <topic> --source <dir> [--decision Q]
+    viewer <topic> --model M --clip C [--expression E] [--decision Q]   # live 3D snapshot link
+    moment <ID> [--model M] [--paper-cover]   # direct live player.html?entry=<ID> link
+    kit | hub   # expression/symbol usage kit or refresh live player catalog
+    inbox add <ID> --title T --decision Q [--entry E | --url U] [--kind review|motion|art|decision|playtest]
+        [--look-only] [--questions-json FILE] [--scene ID]   # enforces preview.py faces|video generator meta on
+        # comparison pages, rolls `demo-*` into the demos rollup card, atomically updates & verifies index.html
+    inbox remove <ID> | verdicts   # remove inbox entry or dump decision choices & latest review verdicts JSON
+"""
 import argparse
 import base64
 from contextlib import contextmanager, nullcontext

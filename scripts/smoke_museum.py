@@ -1,6 +1,19 @@
 #!/usr/bin/env python
-"""Run scene-owned log expectations and the actor fate check (smoke_fate.py) on a throwaway dedicated server;
-a self-check, never playtest acceptance."""
+"""Run museum scene smoke expectations and fate checks on a headless server.
+
+Usage:
+    <py> scripts/smoke_museum.py [--worktree PATH] [--repeat N] [--compare] [--layout] [--seed N] [--jfr] [--strict] [--no-wait] [--slots N] [SCENE...]
+
+Self-check only, never playtest acceptance. Reuses the installed CI runtime (no Gradle); `--worktree` compiles Java
+into an isolated mod with hardlinked resources and a 2-hour class cache (`.local/smoke/mod-cache/`). Queues behind
+the user's museum client and machine-wide slot limit (`.local/smoke/slots/`, default 4 or `MCY_SMOKE_SLOTS`), pruning
+unreferenced >24h runs when F: free space drops below 50 GB. Uses `build_museum_full.FLAT_LAYERS`, `tick sprint`,
+and `scripts/smoke-log4j2.xml`. Compares each scene's `expect`/`forbid`/`verify`/ticks against `origin/main` (prints
+WARNING on drift), checks fate (`smoke_fate.py`) plus `GATING_CHECKS` (`ORPHAN`, `SPAWN`), labels failures `KNOWN(<id>)`
+or `NEW` from `scripts/smoke_known.json` (KNOWN passes exit code unless `--strict`), and writes `--repeat` /
+`--baseline` / `--compare` summaries under main `.local/smoke/{results,baseline}/`. `--layout` checks spawn support,
+collision and field bounds on the generated world (`*.layout.json`).
+"""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager

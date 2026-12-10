@@ -1,4 +1,13 @@
-"""Select capture evidence by game time; geometry verdicts come only from PoseChecks."""
+"""Select capture evidence by game time; geometry verdicts come only from PoseChecks.
+
+Picks ~10 key frames per view from markers, metrics and server milestones (plus mandatory nearest frames for declared
+time beats like `0.5s touch` or `20t land`; panel indices are rejected), writing `selected-frames.json`, `geometry.json`
+and contact sheets. Aligns `body_yaw` (before clip root rotation) with dense server traces by actor/dimension/tick;
+computes bone angular velocity in `pose_basis` across adjacent frames, excluding body turns and clip/phase switches.
+Missing inputs stay `error` in raw checks and surface as `no-evidence` per actor/frame/metric without forcing
+`complete=false` (which marks processing/numeric errors). Views without pose logs or with `cameraReady=false` still
+finish and record `no-evidence`. Uses `PoseChecks` `held` two-endpoint interpolation for handoffs and Youmu's sword.
+"""
 import json
 from pathlib import Path
 

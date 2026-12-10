@@ -1,4 +1,11 @@
-"""Hard authored-body checks on exported runtime tracks (no re-authoring)."""
+"""Hard authored-body checks on exported runtime tracks (no re-authoring).
+
+Composes `root` and `body_motion` in game ZYX order and checks whole-body tilt against the 12-degree default
+from standards/yukkuri-library/AGENTS.md (overridable only per clip via `parameters.tilt_max` with `tilt_why`).
+Samples every exported keyframe and inter-key Euler midpoint (including loop tails). Runs Marisa `braid_*`
+continuity checks via `braid_keys.py` (printing SKIPPED on models without braid bones) and reports loop-seam
+mismatches via `loop_seam` (report-only for known offenders until fixed).
+"""
 import importlib.util
 import math
 

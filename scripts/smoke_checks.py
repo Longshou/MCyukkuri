@@ -1,7 +1,20 @@
 #!/usr/bin/env python
-"""Actor fate check of a smoke window: no yukkuri may die, drown, suffocate in a block, starve or loop on one refusal
-unless its scene declares that outcome (``smoke['allow_fate']``). Every pattern is a line the mod prints through
-``status/GameplayLog``; ``python scripts/smoke_fate.py [--scene ID] LOG ...`` re-checks saved scene logs."""
+"""Smoke fate gate and ten-check timeline observation analyzer (FATE/LOOP/PROGRESS/JUMP/LEDGER/ORPHAN/END/LAG/SPAWN/VANTAGE).
+
+Usage:
+    <py> scripts/smoke_checks.py <log>... [--scene ID] [--dense] [--seed N] [--evidence H|C|F|R] [--rerun CMD] [--output checks.json]
+    <py> scripts/smoke_fate.py [--scene ID] <log>...   # compatibility entry point for the fate gate only
+
+Actor fate gate: no yukkuri may die, drown, suffocate (`inWall`), starve or loop on one refusal (>400 incl.
+`suppressed=N`) unless declared in `smoke['allow_fate']` (`kind`, `who`, `match`, `why`).
+Observation checks report status (`pass`/`suspect`/`fail`/`no-evidence`) with ±100t context without changing exit
+code; `smoke_museum.py`'s `GATING_CHECKS` promotes calibrated `ORPHAN` and `SPAWN` `fail` verdicts to smoke failures
+(FATE is already gated; LAG/VANTAGE/LOOP/PROGRESS/JUMP/LEDGER/END/PRESENTATION remain report-only).
+`--dense` enables disappearance checks on per-tick traces. Scene `smoke.end` contracts (`final`, `paths`/`steps`,
+`each`, `$var`/`$subject` captures, `post`, `forbid`, subjects `actors`/`world`/`child_of:`/`newborn_of:`/
+`caught_child_of:`/`hat_of:`, predicates `carry_empty`/`near.`/`aboard.`/`home_of.`/`nest_of.`) are verified here.
+Offline regression suite: `<py> -m unittest discover -s scripts/fixtures/timeline -p 'test_*.py'`.
+"""
 import argparse
 import hashlib
 import re

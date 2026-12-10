@@ -1,3 +1,4 @@
+"""Offline unit tests for capture_readout.py: beat selection, game-time resets and geometry reports."""
 import unittest
 import json
 import tempfile

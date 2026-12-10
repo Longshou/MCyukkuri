@@ -1,4 +1,14 @@
-"""Export approved runtime faces without rebuilding bodies; --check is read-only."""
+"""Export approved runtime faces without rebuilding bodies; --check is read-only.
+
+Usage:
+    <py> scripts/export_ecology_expressions.py [--bases] [--check]
+
+Reads `standards/yukkuri-library/expressions/runtime.json` and `registry.json` (`frame_ticks`, `frame_of`,
+`open_mouth`) via `runtime_face_library.py`. When adding a new standard face, run `--bases` first, rebuild
+rare forms (`export.py --family source:standards/yukkuri-library/subspecies/rare-forms/build.py --family rare-forms`),
+then run full export. `--check` also runs `face_usage.py` (`FaceUsage.java` AST scan + runtime `expression_spans`),
+`check_face_registry.py` and `check_face_parts.py`.
+"""
 import argparse
 
 # Existing body selectors import this stable five-face subset.

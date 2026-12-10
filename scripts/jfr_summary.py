@@ -1,4 +1,13 @@
-"""Summarize a client profile from the playground launcher with the JDK's jfr tool."""
+"""Summarize a client JFR profile from the playground launcher via JDK jfr.
+
+Usage:
+    <py> scripts/jfr_summary.py <recording.jfr> [--window 0.5] [--slow-ms 20] [--top 12] [--jfr PATH]
+
+Paired with `启动动作博物馆-录制卡顿.cmd` (`scripts/launch_museum.ps1 -Profile`, 30m/256 MB ring buffer written on
+clean exit to `.local/reports/jfr/<stamp>.jfr` and recorded in `session.json`; repo path must be pure ASCII for JDK
+`filename=`). Summarizes client and server mod CPU hotspots, allocation sites, samples within `--window` of
+`mcyukkuri.ClientWound` / `mcyukkuri.ClientFrames` markers, slow server tick averages, GC pauses and class loads.
+"""
 import argparse
 from collections import Counter
 from datetime import datetime

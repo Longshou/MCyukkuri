@@ -4,8 +4,13 @@ Markdown on stdout lists open items changed between the last played and installe
 failed retests and items ready for playtest, marking the items from that diff as fresh; scenes the player only watches
 stay out of it and are accepted from their demo on the review inbox instead (lead.md).
 
-    python scripts/playtest_list.py [--since <commit>] [--until <commit>] [--menu-json PATH] [--scenes-json PATH]
-                                    [--demo-needed]
+    <py> scripts/playtest_list.py [--since <commit>] [--until <commit>] [--menu-json PATH] [--scenes-json PATH]
+                                  [--demo-needed]
+
+Only hands-on scenes (player given an item or listed in `museum_scenarios.HANDS_ON`) enter `--menu-json`, filtered to
+the latest two feedback rounds in `docs/TODO.md` plus manual inbox `playtest` cards. Watch hints come from
+`scripts/playtest_watch.json` (<= 30 Chinese chars, no quoted raw dialogue). `--demo-needed` prints watch-only
+ready scenes lacking a demo recorded at or after the installed runtime commit (checked via `git merge-base`).
 """
 import argparse
 import difflib

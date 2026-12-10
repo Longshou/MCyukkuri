@@ -1,6 +1,6 @@
 #!/bin/bash
+# Compile src/main/java with javac (no Gradle) and run pure-Java unit tests.
 # Usage: bash scripts/javac_check.sh [worktree-dir] [--full] [maxlines]   (default: the checkout this script is in)
-# Compiles src/main/java with javac -proc:none (no Gradle), then compiles src/test/java and runs the pure-Java unit tests.
 # Every run that is not already inside the machine-wide queue (scripts/javac_serial.py) re-runs itself through it.
 # Default is incremental against the per-worktree class cache in .local/javac-cache/<worktree>/: it compiles the sources whose
 # content changed since the last successful compile plus every source that names a changed, added or deleted top-level class,

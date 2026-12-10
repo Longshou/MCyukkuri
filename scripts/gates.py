@@ -111,6 +111,8 @@ GATES = (
          'the changed documents have no dead link, anchor, Java name or scene id'),
     Gate('todo-format', ('docs/TODO.md', 'scripts/check_todo.py'), ('{py}', 'scripts/check_todo.py', '--check'), 'land',
          'docs/TODO.md stays within the entry length cap, uses only the six statuses, names a real scene on every ready entry and has no 进行中 section'),
+    Gate('script-index', ('scripts/**',), ('{py}', 'scripts/build_script_index.py', '--check'), 'both',
+         'scripts/README.md script index matches scripts/ and every script has a one-sentence docstring/header'),
     Gate('prop-mesh', PROP_MESH_SOURCES, ('{py}', 'scripts/check_prop_meshes.py', '--check', '--changed', '{rev}'), 'both',
          'prop meshes do not flicker (UV shrinkage, coplanar faces, ground planes)',
          full_triggers=('scripts/check_prop_meshes.py', 'scripts/prop_mesh_allow.json'),
@@ -164,9 +166,10 @@ PY_TEST_EXTRA = {
 # CI runs only the tests listed here: each passed on a sparse checkout (src, scripts and the small standards dirs build.yml
 # fetches) and has no Windows path, Blender, game runtime, built workbench or machine-local tool. A new test defaults to
 # land only; add it here after running it in such a checkout.
-PY_TEST_CI = ('test_capture_readout.py', 'test_face_layers.py', 'test_face_parts.py', 'test_gates.py', 'test_moments.py',
-              'test_motion_diff.py', 'test_museum_scenarios.py', 'test_presentation.py', 'test_prop_mesh_lint.py',
-              'test_smoke_end_post.py', 'test_smoke_known.py', 'test_wiki_fandom.py')
+PY_TEST_CI = ('test_build_script_index.py', 'test_capture_readout.py', 'test_face_layers.py', 'test_face_parts.py',
+              'test_gates.py', 'test_moments.py', 'test_motion_diff.py', 'test_museum_scenarios.py',
+              'test_presentation.py', 'test_prop_mesh_lint.py', 'test_smoke_end_post.py', 'test_smoke_known.py',
+              'test_wiki_fandom.py')
 PY_TEST_OFF = {
     'test_player.py': 'needs the preview workbench built by scripts/build_preview_hub.py',
     'test_preview_hub.py': 'needs the preview workbench built by scripts/build_preview_hub.py',

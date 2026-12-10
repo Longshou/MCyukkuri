@@ -1,4 +1,9 @@
-"""Build the live player's list from packaged models, moments, props and sound assets."""
+"""Build live player entries from packaged models, moments, props and sounds.
+
+Titles come from `standards/yukkuri-library/presentation/names.json`. Entries support `held` (`mesh`, `joint`:
+`mouth` or `item`), `hat` (`mesh`, `form` from `hat_vessel.json`, `damage` 0..3), and `partner` (`model`, `clip`,
+`scale`, or synchronized two-actor `steps` with `stance` rules solved by the shared Java pose core).
+"""
 import json
 from math import ceil
 
