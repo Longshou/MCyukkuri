@@ -448,5 +448,203 @@ class DemoSourceWorktreeTests(unittest.TestCase):
                 dr.resolve_demo_source(self._args(), root=repo, common=repo)
 
 
+class EarlyStopAndBatchTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.labels = dr.Labels.load(ROOT)
+
+    def _scene(self, sid='demo_test', *, ticks=2400, expect=(), milestones=(), commands=(), demo_stop=None):
+        smoke = {'ticks': ticks}
+        if expect:
+            smoke['expect'] = list(expect)
+        if milestones:
+            smoke['milestones'] = list(milestones)
+        if commands:
+            smoke['commands'] = list(commands)
+        return types.SimpleNamespace(
+            id=sid, number='T-01', title='测试', label='T-01 测试', field='house',
+            watch='测试提前停录', smoke=smoke, capture={}, demo_ticks=None, demo_stop=demo_stop,
+            body=lambda: ['summon mcyukkuri:yukkuri ~ ~ ~ {Tags:["scn_a"]}'],
+        )
+
+    def test_watcher_demo_stop_triggers_with_tail(self):
+        stop = (r'\[predator\] \S+ #\d+ uuid=\S+ t=(\d+) [^\n]* swat impact ', 80)
+        sc = self._scene(ticks=2400, demo_stop=stop)
+        w = dr.SceneCompletionWatcher(sc, 80, 2400, 80, max_seconds=40.0)
+        w.set_start_gt(1000)
+        w.feed_lines([
+            _trace(1080, UUID_SOFT, face='neutral'),
+            '[predator] flandre #2 uuid=f t=1200 dim=minecraft:overworld pos=1, 2, 3 swat impact prey=#1',
+            _trace(1210, UUID_SOFT, face='afraid'),
+        ])
+        self.assertEqual(w.target_stop_tick(), (280, 'demo_stop'))
+
+    def test_watcher_predator_kill_and_cap(self):
+        sc = self._scene(ticks=2400)
+        w = dr.SceneCompletionWatcher(sc, 80, 2400, 80, max_seconds=40.0)
+        w.set_start_gt(1000)
+        w.feed_lines([
+            '[predator] flandre #2 uuid=f t=1090 dim=minecraft:overworld pos=1, 2, 3 prey bite target=#1',
+            '[body] reimu #1 uuid=a t=1300 dim=minecraft:overworld pos=1, 2, 3 death settled into remains; cause=mob',
+        ])
+        self.assertEqual(w.target_stop_tick(), (300 + dr.STORY_TAIL_TICKS, 'predator_kill'))
+
+        # Without a kill, predator scenes cap at max_seconds (40s = 800t after first_tick=80 -> 880).
+        w2 = dr.SceneCompletionWatcher(sc, 80, 2400, 80, max_seconds=40.0)
+        w2.set_start_gt(1000)
+        w2.feed_lines([
+            '[predator] flandre #2 uuid=f t=1090 dim=minecraft:overworld pos=1, 2, 3 prey bite target=#1',
+            _trace(1500, UUID_SOFT, face='afraid'),
+        ])
+        self.assertEqual(w2.target_stop_tick(), (None, None))
+        w2.feed_lines([_trace(1880, UUID_SOFT, face='afraid')])
+        self.assertEqual(w2.target_stop_tick(), (880, 'predator_cap'))
+
+    def test_watcher_expect_milestones_commands_and_speech_grace(self):
+        sc = self._scene(
+            ticks=2500,
+            expect=['lane_giveup'],
+            milestones=[{'steps': [('a', 'seen:move:lane_blocked'), ('a', 'seen:move:lane_giveup')]}],
+            commands=[(200, 'say nudge')],
+        )
+        w = dr.SceneCompletionWatcher(sc, 80, 2500, 80, max_seconds=40.0)
+        w.set_start_gt(1000)
+        # Out-of-order milestone step 2 before step 1 does NOT advance step 2.
+        w.feed_lines(['[move] lane_giveup t=1120', _trace(1120, UUID_SOFT, face='neutral')])
+        self.assertEqual(w.target_stop_tick(), (None, None))
+        # Step 1 matches at t=1150, step 2 still pending.
+        w.feed_lines(['[move] lane_blocked t=1150', _trace(1150, UUID_SOFT, face='neutral')])
+        self.assertEqual(w.target_stop_tick(), (None, None))
+        # Step 2 matches at t=1250, BEFORE last command (hold 80 + 200 = 280 -> gt 1280) -> still wait!
+        w.feed_lines(['[move] lane_giveup t=1250', _trace(1250, UUID_SOFT, face='sad')])
+        self.assertEqual(w.target_stop_tick(), (None, None))
+        # Once past last command (gt=1300) with active speech extending to gt=1460 -> extend up to speech+20 (capped at +200t).
+        w.feed_lines([
+            _ev('speech', 'reimu', 1, UUID_SOFT, 1300, 'line event=giveup line=r1 key=k1 until=1460 voiceTier=adult shown=算了油'),
+            _trace(1300, UUID_SOFT, face='sad'),
+        ])
+        self.assertEqual(w.target_stop_tick(), (480, 'scene_complete'))
+
+    def test_watcher_no_criteria_never_stops_early(self):
+        sc = self._scene(ticks=1800)
+        w = dr.SceneCompletionWatcher(sc, 80, 1800, 80, max_seconds=40.0)
+        w.set_start_gt(1000)
+        w.feed_lines([_trace(1500, UUID_SOFT, face='neutral')])
+        self.assertEqual(w.target_stop_tick(), (None, None))
+
+    def test_trim_to_story_isolates_multi_scene_logs(self):
+        frames = [dict(tick=t, gameTime=2000 + t, requested=t) for t in range(0, 1200, 4)]
+        # Earlier scene (t=500..700) had a predator kill; current scene (t=2000..3200) is peaceful.
+        logs = [
+            '[predator] flandre #2 uuid=f t=510 dim=minecraft:overworld pos=1, 2, 3 prey bite target=#1',
+            '[body] reimu #1 uuid=a t=600 dim=minecraft:overworld pos=1, 2, 3 death settled into remains; cause=mob',
+            '[meal] reimu #3 uuid=c t=2200 dim=minecraft:overworld pos=1, 2, 3 swallowed apple',
+        ]
+        self.assertEqual(dr.trim_to_story(frames, logs, 40.0), frames)
+
+    def test_synthesize_frames_json_drops_corrupt_tail_and_handles_dual(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            view = Path(tmp) / 'scene_a'
+            (view / 'b').mkdir(parents=True)
+            start_gt = 4000
+            pose_lines = []
+            for idx, tick in enumerate((80, 81, 82, 83, 84)):
+                fname = f'tick-{tick:06d}-at-{tick:06d}-frame-{idx:06d}.png'
+                Image.new('RGB', (16, 12), (idx * 20, 40, 80)).save(view / fname)
+                Image.new('RGB', (16, 12), (80, 40, idx * 20)).save(view / 'b' / fname)
+                pose_lines.append(json.dumps({'k': 'pose', 'f': idx, 't': start_gt + tick}))
+            # Truncated trailing PNG written while client was terminated.
+            (view / 'tick-000085-at-000085-frame-000005.png').write_bytes(b'\x89PNG\r\n\x1a\ncorrupt')
+            (view / 'pose.jsonl').write_text('\n'.join(pose_lines) + '\n', encoding='utf-8')
+
+            frames = dr.synthesize_frames_json(view, max_tick=85)
+            self.assertEqual([f['tick'] for f in frames], [80, 81, 82, 83, 84])
+            self.assertEqual(frames[0]['gameTime'], 4080)
+            self.assertTrue((view / 'frames.json').is_file())
+            b_frames = json.loads((view / 'b/frames.json').read_text(encoding='utf-8'))
+            self.assertEqual([f['tick'] for f in b_frames], [80, 81, 82, 83, 84])
+
+    def test_group_client_batches_packs_short_and_isolates_long_tails(self):
+        mk = lambda sid, last, dual=False: dict(
+            sid=sid, first=80, last=last, follow_extra=('@e[tag=b]' if dual else None), allow_early_stop=True,
+        )
+        batches = dr.group_client_batches([
+            mk('s1', 480), mk('s2', 580), mk('long1', 2400), mk('long2', 2000), mk('s3', 400),
+        ])
+        self.assertEqual([[s['sid'] for s in b] for b in batches], [
+            ['s1', 's2', 'long1'],
+            ['long2'],
+            ['s3'],
+        ])
+
+    def test_burn_subtitles_cache_matches_uncached(self):
+        fonts = (preview.font(14), preview.font(18), preview.font(20), preview.font(15))
+        base = Image.new('RGB', (640, 360), (45, 85, 110))
+        sub1 = dict(action='玩家：摸摸头（灵梦）', speeches=['灵梦：「好油库里哦！」'], beat='灵梦：表情：微笑｜动作：待机')
+        sub2 = dict(action='', speeches=['魔理沙：「太好了ze！」'], beat='魔理沙：表情：开心｜动作：跳跃')
+        cache = {}
+        for header, sub in (('00:01.0 (t=100)', sub1), ('00:01.1 (t=102)', sub1), ('00:05.0 (t=180)', sub2)):
+            uncached = dr.burn_subtitles(base, header, sub, fonts)
+            cached = dr.burn_subtitles(base, header, sub, fonts, _cache=cache)
+            self.assertEqual(cached.tobytes(), uncached.tobytes())
+
+    def test_main_retries_failed_scene_once_and_reports_by_name(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            complete_dir = base / 'complete'
+            sc_flaky = self._scene('flaky_one', ticks=400)
+            sc_bad = self._scene('bad_one', ticks=400)
+            fake_builder = types.SimpleNamespace(
+                HOLD_TICKS=80,
+                museum_scenarios=types.SimpleNamespace(S=[sc_flaky, sc_bad]),
+            )
+            attempts = {'flaky_one': 0, 'bad_one': 0}
+
+            def fake_record(source, builder, batch_specs, args, hold_ticks, capture_root=None, on_scene_ready=None):
+                out_dir = base / f'cap-{sum(attempts.values())}'
+                out_dir.mkdir(parents=True, exist_ok=True)
+                done, errs = set(), {}
+                for spec in batch_specs:
+                    sid = spec['sid']
+                    attempts[sid] += 1
+                    if sid == 'flaky_one' and attempts[sid] == 2:
+                        vd = out_dir / sid
+                        vd.mkdir()
+                        lp = out_dir / f'{sid}.scene.log'
+                        lp.write_text('', encoding='utf-8')
+                        done.add(sid)
+                        if on_scene_ready:
+                            on_scene_ready(spec, vd, lp)
+                    else:
+                        errs[sid] = f'crash-{attempts[sid]}'
+                return out_dir, done, errs, {'pack_s': 0.1, 'compile_s': 0.1, 'client_s': 0.5}
+
+            def fake_render(scene, view_dir, log_path, topic, labels, **kw):
+                return {'scene': scene.id, 'topic': topic, 'videos': ['demo.mp4']}
+
+            err_buf = []
+            real_import = dr.importlib.import_module
+            with mock.patch.object(dr, 'resolve_demo_source', lambda args: (ROOT, 'test')), \
+                    mock.patch.object(dr.importlib, 'import_module',
+                                      lambda name, *a, **k: fake_builder if name == 'build_museum_full' else real_import(name, *a, **k)), \
+                    mock.patch.object(dr, 'record_client_batch', fake_record), \
+                    mock.patch.object(dr, 'render_demo_page', fake_render), \
+                    mock.patch.object(sys, 'stderr', types.SimpleNamespace(write=err_buf.append, flush=lambda: None)):
+                rc = dr.main(['--no-inbox', '--complete-dir', str(complete_dir), 'flaky_one', 'bad_one'])
+
+            self.assertEqual(rc, 1)
+            self.assertEqual(attempts, {'flaky_one': 2, 'bad_one': 2})
+            summary = json.loads((complete_dir / 'summary.json').read_text(encoding='utf-8'))
+            self.assertEqual(summary['succeeded'], ['flaky_one'])
+            self.assertEqual(summary['retried'], ['flaky_one'])
+            self.assertEqual(list(summary['failed']), ['bad_one'])
+            self.assertIn('DEMO_SCENE_FAILED bad_one', ''.join(err_buf))
+
+    def test_from_demo_needed_empty_exits_zero(self):
+        import playtest_list
+        with mock.patch.object(playtest_list, 'demo_needed', lambda: []):
+            self.assertEqual(dr.main(['--from-demo-needed']), 0)
+
+
 if __name__ == '__main__':
     unittest.main()

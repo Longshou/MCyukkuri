@@ -1,7 +1,10 @@
-"""colab_capture.py publishing: scenes a demo finished before a timeout/failure still land in the previews dir."""
+"""colab_capture.py unit tests: incremental & partial publishing, LPT chunk planning,
+--from-demo-needed resolution, and coordinator retry-once with named failure reporting."""
+import argparse
 import json
 import sys
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -23,10 +26,11 @@ class PublishFinishedDemosTests(unittest.TestCase):
         self.stack.start()
         self.addCleanup(self.stack.stop)
 
-    def make_scene(self, topic, video):
+    def make_scene(self, topic, video, title='测试场景（交互录像）', label='T-01 测试场景'):
         scene = self.extract / 'previews' / topic
-        scene.mkdir(parents=True)
+        scene.mkdir(parents=True, exist_ok=True)
         (scene / 'index.html').write_text('<html></html>', encoding='utf-8')
+        (scene / 'topic.json').write_text(json.dumps({'title': title}), encoding='utf-8')
         (scene / 'demo-01.mp4').write_bytes(video)
 
     def test_finished_scenes_are_published_after_a_failure(self):
@@ -41,6 +45,138 @@ class PublishFinishedDemosTests(unittest.TestCase):
     def test_nothing_downloaded_is_not_an_error(self):
         colab_capture.publish_finished_demos(self.extract, Path('F:/yukkuri/.worktrees/x'), RuntimeError('lost'))
         self.assertFalse(self.out.exists())
+
+    def test_publish_demo_topic_writes_commit_and_registers_inbox(self):
+        self.make_scene('demo-live', b'mp4bytes')
+        published = set()
+        inbox_calls = []
+        with patch.object(colab_capture.preview, 'inbox', lambda ns: inbox_calls.append(ns)):
+            info = colab_capture.publish_demo_topic(
+                self.extract / 'previews/demo-live', 'demo-live',
+                {'mode': 'demo', 'commit': 'abc123456', 'incremental': True},
+                no_inbox=False, published_topics=published, pub_lock=threading.Lock(),
+            )
+        self.assertIsNotNone(info)
+        self.assertIn('demo-live', published)
+        meta = json.loads((self.out / 'demo-live/colab_meta.json').read_text(encoding='utf-8'))
+        self.assertEqual(meta['commit'], 'abc123456')
+        self.assertEqual(len(inbox_calls), 1)
+        self.assertEqual(inbox_calls[0].id, 'demo-live')
+        self.assertEqual(inbox_calls[0].kind, 'motion')
+
+        # Partial publisher skips topics already published live.
+        colab_capture.publish_finished_demos(
+            self.extract, Path('F:/yukkuri/.worktrees/x'), TimeoutError('late'),
+            commit='abc123456', already_published=published,
+        )
+        meta_after = json.loads((self.out / 'demo-live/colab_meta.json').read_text(encoding='utf-8'))
+        self.assertNotIn('partial', meta_after)
+
+
+class PlanAndOrchestratorTests(unittest.TestCase):
+    def setUp(self):
+        scratch = Path(__file__).resolve().parents[1] / '.local/tmp'
+        scratch.mkdir(parents=True, exist_ok=True)
+        directory = tempfile.TemporaryDirectory(dir=scratch)
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name)
+        self.out = self.root / 'previews'
+        self.p_out = patch.object(colab_capture.preview, 'OUT', self.out)
+        self.p_out.start()
+        self.addCleanup(self.p_out.stop)
+
+    def test_plan_demo_chunks_packs_short_prefixes_and_sorts_lpt(self):
+        meta = {
+            'giant': {'ticks': 16000, 'dual': False},
+            'long_a': {'ticks': 2400, 'dual': False},
+            'long_b': {'ticks': 1800, 'dual': False},
+            'short_1': {'ticks': 400, 'dual': False},
+            'short_2': {'ticks': 500, 'dual': False},
+        }
+        chunks = colab_capture.plan_demo_chunks(['short_1', 'long_b', 'giant', 'short_2', 'long_a'], meta)
+        # Giant runs solo and first (LPT); short scenes attach as prefixes to lighter tail chunk(s).
+        self.assertEqual(chunks[0], ['giant'])
+        flat = [sid for ch in chunks for sid in ch]
+        self.assertEqual(set(flat), set(meta))
+        self.assertLess(len(chunks), len(meta))
+        # Every long scene sits at the tail of its chunk so early stop works on it.
+        for ch in chunks:
+            if 'long_a' in ch:
+                self.assertEqual(ch[-1], 'long_a')
+            if 'long_b' in ch:
+                self.assertEqual(ch[-1], 'long_b')
+
+        # Short-only selection packs into a single chunk.
+        short_only = colab_capture.plan_demo_chunks(['short_1', 'short_2'], meta)
+        self.assertEqual(len(short_only), 1)
+        self.assertEqual(set(short_only[0]), {'short_1', 'short_2'})
+
+    def test_orchestrator_publishes_live_retries_crashed_once_and_reports_named_failures(self):
+        meta = {
+            'ok_scene': {'ticks': 2400, 'dual': False},
+            'flaky_scene': {'ticks': 2200, 'dual': False},
+            'dead_scene': {'ticks': 2000, 'dual': False},
+        }
+        calls = {'ok_scene': 0, 'flaky_scene': 0, 'dead_scene': 0}
+
+        def fake_run_pooled_job(source, job_kind, requested_machine, job_payload, stage_dir, *,
+                                extract_to=None, seed_path=None, timeout=1800, label='',
+                                on_demo_downloaded=None):
+            topic = job_payload['topics'][0]
+            sid = topic.removeprefix('demo-')
+            calls[sid] += 1
+            if sid == 'flaky_scene' and calls[sid] == 1:
+                raise RuntimeError('transient VM disconnect')
+            if sid == 'dead_scene':
+                raise TimeoutError('hung client')
+            # Simulate incremental download + completion.
+            tdir = Path(extract_to) / 'previews' / topic
+            tdir.mkdir(parents=True, exist_ok=True)
+            (tdir / 'index.html').write_text('<html></html>', encoding='utf-8')
+            (tdir / 'topic.json').write_text(json.dumps({'title': sid}), encoding='utf-8')
+            (tdir / 'demo.mp4').write_bytes(b'video-' + sid.encode())
+            if on_demo_downloaded:
+                on_demo_downloaded(topic, Path(extract_to))
+            (Path(extract_to) / 'colab_result.json').write_text(json.dumps({
+                'exit_code': 0,
+                'demos': [{'topic': topic, 'scene': sid, 'title': sid, 'scene_label': sid, 'videos': ['demo.mp4']}],
+                'demo_summary': {'succeeded': [sid], 'retried': [], 'failed': {}},
+            }), encoding='utf-8')
+            return {
+                'commit': '1234567890abcdef', 'source': str(source), 'machine': 'l4',
+                'session': 'mcy-tpool-l4-a', 'job_id': 'job-1', 'was_cold': False,
+                'kept_warm': True, 'idle_stop_min': 12, 'local_timings': {'total_wall_s': 10.0},
+                'usage_before': None, 'usage_during': None, 'usage_after': None,
+                'cu_spent_delta': None, 'cu_spent_est': None,
+            }
+
+        args = argparse.Namespace(
+            machine='auto', workers=2, window=None, camera='auto', follow_offset=None,
+            step=1, fps=20, max_seconds=40.0, tick_rate=5.0, size=[1280, 720],
+            topic=None, decision=None, view=None, no_inbox=True, no_early_stop=False,
+            scenes=['ok_scene', 'flaky_scene', 'dead_scene'],
+        )
+        parser = argparse.ArgumentParser()
+        seed = self.root / 'level.dat'
+        seed.write_bytes(b'seed')
+        with patch.object(colab_capture.pool, 'git', lambda src, *a: '1234567890abcdef'), \
+                patch.object(colab_capture.pool, 'run_pooled_job', fake_run_pooled_job):
+            rc = colab_capture.run_demo_orchestrator(
+                ['ok_scene', 'flaky_scene', 'dead_scene'], self.root, args, parser, meta, seed,
+            )
+
+        self.assertEqual(rc, 1)
+        self.assertEqual(calls, {'ok_scene': 1, 'flaky_scene': 2, 'dead_scene': 2})
+        self.assertTrue((self.out / 'demo-ok_scene/demo.mp4').is_file())
+        self.assertTrue((self.out / 'demo-flaky_scene/demo.mp4').is_file())
+        self.assertFalse((self.out / 'demo-dead_scene').exists())
+
+    def test_from_demo_needed_empty_exits_zero_without_colab(self):
+        import playtest_list
+        with patch.object(playtest_list, 'demo_needed', lambda until=None: []), \
+                patch.object(colab_capture.pool, 'run_pooled_job', side_effect=AssertionError('must not touch Colab')), \
+                patch.object(sys, 'argv', ['colab_capture.py', 'demo', '--from-demo-needed']):
+            self.assertEqual(colab_capture.main(), 0)
 
 
 if __name__ == '__main__':

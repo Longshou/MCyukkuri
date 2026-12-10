@@ -1,6 +1,8 @@
 """colab_pool.py queueing: waiting jobs claim ready VMs from state.json, a local CLI that cannot start is
-retried with backoff and never read as a dead VM or a Colab refusal, a demo never starts behind a held capture
-lock, and a timed-out demo keeps the scenes it already finished. Uses a fake CLI and an isolated pool dir."""
+retried with backoff and never read as a dead VM or a Colab refusal, up to 2 isolated demos share one L4 VM
+on separate Xvfb displays while captures still check capture.lock, allocation refusals fail fast with exponential
+backoff and fall back l4 -> t4 -> highmem, update notices are stripped, and timed-out/hiccupping demos keep and
+stream finished scenes. Uses a fake CLI and an isolated pool dir."""
 import base64
 import contextlib
 import io
@@ -85,11 +87,11 @@ def ready_vm(name, verified_ago=400):
             'idle_limit_s': 720, 'last_verified_at': now - verified_ago}
 
 
-def demo_job(job_id, session, finishing=False):
+def demo_job(job_id, session, finishing=False, display_index=0, job_kind='demo'):
     pid = os.getpid()
-    return {'job_id': job_id, 'kind': 'l4', 'job_kind': 'demo', 'weight': 2, 'session': session, 'pid': pid,
+    return {'job_id': job_id, 'kind': 'l4', 'job_kind': job_kind, 'weight': 2, 'session': session, 'pid': pid,
             'started': pool.server.process_started(pid), 'remote_pid': 1, 'label': job_id, 'since': time.time(),
-            'finishing': finishing}
+            'finishing': finishing, 'display_index': display_index}
 
 
 class LocalCliTests(PoolCase):
@@ -120,22 +122,72 @@ class LocalCliTests(PoolCase):
         self.assertEqual((res.returncode, len(self.calls())), (1, 1))
         self.assertIn('precondition failed', res.stdout)
 
+    def test_strip_colab_update_notice(self):
+        raw = (
+            "[colab] A new version of colab-cli is available (0.3.2 -> 0.4.0)\n"
+            "[colab] Run 'colab update' to install it.\n"
+            "mcy-tpool-l4-a\tRUNNING\n"
+        )
+        self.assertEqual(pool.strip_colab_update_notice(raw), "mcy-tpool-l4-a\tRUNNING\n")
+
+    def test_remote_gl_probe_accepts_tesla_t4_and_rejects_llvmpipe(self):
+        # Execute REMOTE_COMMON_LIB in an isolated namespace to verify Tesla T4 vendor/renderer acceptance.
+        import types
+        fake_fcntl = types.SimpleNamespace(LOCK_EX=1, LOCK_UN=2, flock=lambda *a: None)
+        ns = {}
+        with patch.dict(sys.modules, {'fcntl': fake_fcntl}):
+            exec(pool.REMOTE_COMMON_LIB, ns)
+        ns['GL_INFO_FILE'] = self.root / 'gl_info.json'
+        ns['GL_LOCK'] = self.root / 'gl.lock'
+        t4_out = (
+            "OpenGL vendor string: NVIDIA Corporation\n"
+            "OpenGL renderer string: Tesla T4/PCIe/SSE2\n"
+            "OpenGL version string: 4.6.0 NVIDIA 580.82.07\n"
+        )
+        with patch.object(ns['subprocess'], 'run',
+                          lambda *a, **k: subprocess.CompletedProcess(a[0], 0, t4_out, '')):
+            info = ns['probe_gl_backend'](':99', {}, {'has_nvidia_egl': True})
+        self.assertEqual(info['backend'], 'virtualgl-egl')
+        self.assertEqual(info['renderer'], 'Tesla T4/PCIe/SSE2')
+
+        # Must still reject silent llvmpipe fallback when an NVIDIA GPU is present.
+        ns['GL_INFO_FILE'].unlink(missing_ok=True)
+        sw_out = "OpenGL vendor string: Mesa\nOpenGL renderer string: llvmpipe (LLVM 15)\n"
+        with patch.object(ns['subprocess'], 'run',
+                          lambda *a, **k: subprocess.CompletedProcess(a[0], 0, sw_out, '')):
+            with self.assertRaises(RuntimeError):
+                ns['probe_gl_backend'](':99', {}, {'has_nvidia_egl': True})
+
 
 @NT_ONLY
 class ClaimTests(PoolCase):
-    def test_trusted_idle_vm_is_claimed_with_only_its_capture_lock_check(self):
-        # a trusted record needs no listing or probe; a demo still checks the VM's capture lock, and a check the
+    def test_trusted_idle_vm_capture_checks_only_its_capture_lock(self):
+        # a trusted record needs no listing or probe; a capture still checks the VM's capture lock, and a check the
         # local CLI cannot answer counts as free (it proves nothing about the VM)
         self.set_mode('local_fail')
         self.seed([ready_vm('mcy-tpool-l4-a')])
-        sess = pool.acquire_job_slot('l4', 'demo', 'job-1', 'one')
+        sess = pool.acquire_job_slot('l4', 'capture', 'job-1', 'one')
         self.assertEqual(sess['name'], 'mcy-tpool-l4-a')
         self.assertTrue(self.calls())
         self.assertTrue(all(call.startswith('exec ') for call in self.calls()), self.calls())
         self.assertIn('job-1', self.state()['active_jobs'])
         self.assertEqual(self.state()['waiters'], {})
 
-    def test_busy_capture_lock_keeps_a_demo_off_that_vm(self):
+    def test_trusted_idle_l4_takes_two_isolated_demos_without_cli_calls(self):
+        # Demos use isolated Xvfb displays (:99 / :100) and job-private capture/preview dirs (no capture.lock RPC).
+        self.set_mode('local_fail')
+        self.seed([ready_vm('mcy-tpool-l4-a')])
+        s1 = pool.acquire_job_slot('l4', 'demo', 'job-1', 'one')
+        s2 = pool.acquire_job_slot('l4', 'demo', 'job-2', 'two')
+        self.assertEqual(s1['name'], 'mcy-tpool-l4-a')
+        self.assertEqual(s2['name'], 'mcy-tpool-l4-a')
+        self.assertEqual(sorted([s1['display_index'], s2['display_index']]), [0, 1])
+        self.assertEqual(self.calls(), [])
+        # A 3rd demo does not fit on the full 2-demo L4.
+        st = self.state()
+        self.assertFalse(pool.can_take(st, st['sessions']['mcy-tpool-l4-a'], 'demo'))
+
+    def test_busy_capture_lock_keeps_a_capture_off_that_vm(self):
         self.seed([ready_vm('mcy-tpool-l4-a')])
         stops = []
 
@@ -148,7 +200,7 @@ class ClaimTests(PoolCase):
                 patch.dict(os.environ, {'MCY_COLAB_MAX_VMS_L4': '1'}), \
                 patch.object(pool.time, 'sleep', stop_after_few):
             with self.assertRaises(KeyboardInterrupt):
-                pool.acquire_job_slot('l4', 'demo', 'job-1', 'one')
+                pool.acquire_job_slot('l4', 'capture', 'job-1', 'one')
         self.assertEqual(self.state()['active_jobs'], {})
         self.assertGreater(self.state()['sessions']['mcy-tpool-l4-a']['capture_busy_until'], time.time())
 
@@ -179,9 +231,12 @@ class ClaimTests(PoolCase):
         self.assertTrue(pool.trusted(self.state()['sessions']['mcy-tpool-l4-a']))
 
     def test_waiter_loop_launches_one_listing_per_interval(self):
-        # both VMs are full and the maximum is reached: the waiter polls state.json and nothing else
+        # both L4 VMs are full (2 demos each) and the maximum is reached: the waiter polls state.json and nothing else
         self.seed([ready_vm('mcy-tpool-l4-a'), ready_vm('mcy-tpool-l4-b')],
-                  jobs=[demo_job('job-a', 'mcy-tpool-l4-a'), demo_job('job-b', 'mcy-tpool-l4-b')])
+                  jobs=[demo_job('job-a1', 'mcy-tpool-l4-a', display_index=0),
+                        demo_job('job-a2', 'mcy-tpool-l4-a', display_index=1),
+                        demo_job('job-b1', 'mcy-tpool-l4-b', display_index=0),
+                        demo_job('job-b2', 'mcy-tpool-l4-b', display_index=1)])
         sleeps = []
 
         def stop_after_many(seconds):
@@ -191,7 +246,7 @@ class ClaimTests(PoolCase):
 
         with patch.dict(os.environ, {'MCY_COLAB_MAX_VMS_L4': '2'}), patch.object(pool.time, 'sleep', stop_after_many):
             with self.assertRaises(KeyboardInterrupt):
-                pool.acquire_job_slot('l4', 'demo', 'job-3', 'three')
+                pool.acquire_job_slot('l4', 'demo', 'job-5', 'five')
         self.assertEqual(len(sleeps), 40)
         self.assertEqual(self.calls(), ['sessions'])
         self.assertEqual(self.state()['waiters'], {})
@@ -236,11 +291,11 @@ class DemoRecoveryTests(PoolCase):
         def fake_git(tree, *command):
             return '0' if command[:1] == ('rev-list',) else 'a' * 40
 
-        released, killed = [], []
+        released, killed, live_topics = [], [], []
         real_sleep = time.sleep
         with patch.object(pool, 'git', fake_git), \
                 patch.object(pool, 'choose_machine', lambda kind, machine: 'l4'), \
-                patch.object(pool, 'acquire_job_slot', lambda *a, **k: {'name': 'mcy-tpool-l4-a', 'ready': True}), \
+                patch.object(pool, 'acquire_job_slot', lambda *a, **k: {'name': 'mcy-tpool-l4-a', 'ready': True, 'runner_version': pool.RUNNER_VERSION}), \
                 patch.object(pool, 'get_usage', lambda env=None: {'balance': None, 'rate_per_hr': None, 'raw': ''}), \
                 patch.object(pool, 'update_job', lambda *a, **k: None), \
                 patch.object(pool, 'mark_verified', lambda *a, **k: None), \
@@ -252,12 +307,99 @@ class DemoRecoveryTests(PoolCase):
             with self.assertRaises(TimeoutError):
                 pool.run_pooled_job(self.root / 'source', 'demo', 'l4',
                                     {'mode': 'demo', 'tool_args': [], 'topics': [], 'size': [1280, 720]},
-                                    self.root / 'stage', extract_to=extract, timeout=0.4, label='test')
+                                    self.root / 'stage', extract_to=extract, timeout=0.4, label='test',
+                                    on_demo_downloaded=lambda topic, target: live_topics.append(topic))
         self.assertEqual((extract / 'previews/demo-one/index.html').read_bytes(), b'one')
         self.assertEqual((extract / 'previews/demo-two/demo-01.mp4').read_bytes(), b'v2')
+        self.assertEqual(live_topics, ['demo-one', 'demo-two'])
         self.assertFalse((extract / 'previews/demo-three').exists())
         self.assertEqual(released, [False])  # the slot is released unverified so the next claim probes the VM
         self.assertTrue(killed)
+
+    def test_poll_hiccups_recover_when_session_is_alive_and_fail_fast_when_gone(self):
+        extract = self.root / 'extract2'
+        served = {'demo-one.tar.gz': {'previews/demo-one/index.html': b'one'}}
+        polls = {'n': 0}
+
+        def fake_exec(session_name, code, timeout=60, env=None, stream=False):
+            if 'pid_file' in code:
+                return 0, '', {'pid': 5151}
+            if 'b64' in code:
+                polls['n'] += 1
+                if polls['n'] in (2, 3, 4, 5):  # 4 transient poll hiccups (triggers live check on #4)
+                    return 124, 'timeout', None
+                if polls['n'] == 1:
+                    return 0, '', {'offset': 0, 'b64': base64.b64encode(b'[colab-pool] Recording started\n').decode(),
+                                   'done': None, 'alive': True, 'partial': ['demo-one.tar.gz']}
+                return 0, '', {'offset': 0, 'b64': '', 'done': {'exit_code': 0}, 'alive': False, 'partial': ['demo-one.tar.gz']}
+            return 0, '', None
+
+        def fake_run_colab(*args, capture=False, check=True, env=None, timeout=None):
+            if args[0] == 'download':
+                remote, local = Path(args[3]), Path(args[4])
+                with tarfile.open(local, 'w:gz') as tar:
+                    for rel, data in served.get(remote.name, {'colab_result.json': b'{"exit_code": 0}'}).items():
+                        info = tarfile.TarInfo(rel)
+                        info.size = len(data)
+                        tar.addfile(info, io.BytesIO(data))
+            return subprocess.CompletedProcess(args, 0, '', '')
+
+        def fake_git(tree, *command):
+            return '0' if command[:1] == ('rev-list',) else 'b' * 40
+
+        live_topics = []
+        with patch.object(pool, 'git', fake_git), \
+                patch.object(pool, 'choose_machine', lambda kind, machine: 'l4'), \
+                patch.object(pool, 'acquire_job_slot', lambda *a, **k: {'name': 'mcy-tpool-l4-a', 'ready': True, 'runner_version': pool.RUNNER_VERSION}), \
+                patch.object(pool, 'list_sessions', lambda env=None: (True, 'mcy-tpool-l4-a\tRUNNING', {'l4': ['mcy-tpool-l4-a']})), \
+                patch.object(pool, 'get_usage', lambda env=None: {'balance': None, 'rate_per_hr': None, 'raw': ''}), \
+                patch.object(pool, 'update_job', lambda *a, **k: None), \
+                patch.object(pool, 'mark_verified', lambda *a, **k: None), \
+                patch.object(pool, 'release_job_slot', lambda *a, **k: None), \
+                patch.object(pool, 'exec_snippet', fake_exec), \
+                patch.object(pool, 'run_colab', fake_run_colab), \
+                patch.object(pool, 'POLL_FAIL_BACKOFF_S', (0, 0, 0, 0, 0, 0, 0, 0)):
+            info = pool.run_pooled_job(
+                self.root / 'source', 'demo', 'l4',
+                {'mode': 'demo', 'tool_args': [], 'topics': ['demo-one'], 'size': [1280, 720]},
+                self.root / 'stage2', extract_to=extract, timeout=30.0, label='hiccup',
+                on_demo_downloaded=lambda topic, target: live_topics.append(topic),
+            )
+        self.assertEqual(info['exec_rc'], 0)
+        self.assertEqual(live_topics, ['demo-one'])
+        self.assertGreaterEqual(polls['n'], 6)
+
+        # If the session disappears from `colab sessions` during poll failures, fail fast on failure #4.
+        gone_polls = {'n': 0}
+
+        def fake_exec_gone(session_name, code, timeout=60, env=None, stream=False):
+            if 'pid_file' in code:
+                return 0, '', {'pid': 5152}
+            if 'b64' in code:
+                gone_polls['n'] += 1
+                return 124, 'timeout', None
+            return 0, '', None
+
+        with patch.object(pool, 'git', fake_git), \
+                patch.object(pool, 'choose_machine', lambda kind, machine: 'l4'), \
+                patch.object(pool, 'acquire_job_slot', lambda *a, **k: {'name': 'mcy-tpool-l4-gone', 'ready': True, 'runner_version': pool.RUNNER_VERSION}), \
+                patch.object(pool, 'list_sessions', lambda env=None: (True, '', {})), \
+                patch.object(pool, 'get_usage', lambda env=None: {'balance': None, 'rate_per_hr': None, 'raw': ''}), \
+                patch.object(pool, 'update_job', lambda *a, **k: None), \
+                patch.object(pool, 'mark_verified', lambda *a, **k: None), \
+                patch.object(pool, 'release_job_slot', lambda *a, **k: None), \
+                patch.object(pool, 'kill_remote_job', lambda *a, **k: None), \
+                patch.object(pool, 'exec_snippet', fake_exec_gone), \
+                patch.object(pool, 'run_colab', fake_run_colab), \
+                patch.object(pool, 'POLL_FAIL_BACKOFF_S', (0, 0, 0, 0, 0, 0, 0, 0)):
+            with self.assertRaises(RuntimeError) as ctx:
+                pool.run_pooled_job(
+                    self.root / 'source', 'demo', 'l4',
+                    {'mode': 'demo', 'tool_args': [], 'topics': ['demo-one'], 'size': [1280, 720]},
+                    self.root / 'stage3', extract_to=self.root / 'extract3', timeout=30.0, label='gone',
+                )
+        self.assertIn('disappeared', str(ctx.exception))
+        self.assertEqual(gone_polls['n'], 4)
 
 
 @NT_ONLY
@@ -270,23 +412,31 @@ class AllocationTests(PoolCase):
         self.assertIsNone(pool.reserve_session('l4', 'demo', 'w1'))
 
     def test_no_new_vm_while_a_job_is_finishing(self):
-        self.seed([ready_vm('mcy-tpool-l4-a')], jobs=[demo_job('job-a', 'mcy-tpool-l4-a', finishing=True)],
+        self.seed([ready_vm('mcy-tpool-l4-a')],
+                  jobs=[demo_job('job-a1', 'mcy-tpool-l4-a', finishing=True, display_index=0),
+                        demo_job('job-a2', 'mcy-tpool-l4-a', finishing=False, display_index=1)],
                   waiters=[self.wait('w1', 1)])
         self.assertIsNone(pool.reserve_session('l4', 'demo', 'w1'))
 
     def test_shortage_reserves_once_per_waiter_beyond_the_builds(self):
-        self.seed([ready_vm('mcy-tpool-l4-a')], jobs=[demo_job('job-a', 'mcy-tpool-l4-a')],
-                  waiters=[self.wait('w1', 1), self.wait('w2', 2), self.wait('w3', 3)])
+        # 1 full L4 (2 demo jobs) and 4 waiters: w1's building L4 covers w1+w2 (2 demo slots/L4), so w2 waits and w3 reserves!
+        self.seed([ready_vm('mcy-tpool-l4-a')],
+                  jobs=[demo_job('job-a1', 'mcy-tpool-l4-a', display_index=0),
+                        demo_job('job-a2', 'mcy-tpool-l4-a', display_index=1)],
+                  waiters=[self.wait('w1', 1), self.wait('w2', 2), self.wait('w3', 3), self.wait('w4', 4)])
         first = pool.reserve_session('l4', 'demo', 'w1')
         self.assertTrue(first)
         self.assertTrue(self.state()['waiters']['w1']['allocating'])
-        # w1 now builds a VM that will take w2, so w2 waits for it and w3 is the next real shortage
+        # w1 now builds an L4 that will take w1 and w2, so w2 waits for it and w3 is the next real shortage
         self.assertIsNone(pool.reserve_session('l4', 'demo', 'w2'))
         self.assertTrue(pool.reserve_session('l4', 'demo', 'w3'))
         self.assertEqual(pool.waiter_rank(self.state(), 'l4', 'w2'), 0)
 
     def test_allocation_pause_blocks_reserving(self):
-        self.seed([ready_vm('mcy-tpool-l4-a')], jobs=[demo_job('job-a', 'mcy-tpool-l4-a')], waiters=[self.wait('w1', 1)])
+        self.seed([ready_vm('mcy-tpool-l4-a')],
+                  jobs=[demo_job('job-a1', 'mcy-tpool-l4-a', display_index=0),
+                        demo_job('job-a2', 'mcy-tpool-l4-a', display_index=1)],
+                  waiters=[self.wait('w1', 1)])
         pool.block_allocation('l4', local=False)
         self.assertIsNone(pool.reserve_session('l4', 'demo', 'w1'))
 
@@ -339,14 +489,87 @@ class AllocationTests(PoolCase):
             with self.assertRaises(pool.ColabUnavailableError):
                 pool.create_vm_if_needed('l4', 'demo', 'w1')
 
-    def test_colab_refusal_pauses_allocation_and_queues_on_the_ready_vms(self):
+    def test_colab_refusal_fails_fast_with_exponential_backoff_and_no_bogus_stop(self):
         self.set_mode('refuse_new')
-        self.seed([ready_vm('mcy-tpool-l4-a')], jobs=[demo_job('job-a', 'mcy-tpool-l4-a')], waiters=[self.wait('w1', 1)])
+        self.seed([ready_vm('mcy-tpool-l4-a')],
+                  jobs=[demo_job('job-a1', 'mcy-tpool-l4-a', display_index=0),
+                        demo_job('job-a2', 'mcy-tpool-l4-a', display_index=1)],
+                  waiters=[self.wait('w1', 1)])
         self.assertIsNone(pool.create_vm_if_needed('l4', 'demo', 'w1'))
         block = self.state()['alloc']['l4']
         self.assertEqual(block['fails'], 0)
-        self.assertGreater(block['until'] - time.time(), pool.ALLOC_FAIL_COOLDOWN_S - 5)
-        self.assertEqual(len([c for c in self.calls() if c.startswith('new')]), pool.ALLOC_ATTEMPTS)
+        self.assertEqual(block['refusals'], 1)
+        self.assertGreater(block['until'] - time.time(), pool.ALLOC_REFUSAL_BACKOFF_S[0] - 5)
+        # Fails fast after 1 `colab new` attempt (not 3), and never calls `colab stop` when no session was created.
+        self.assertEqual(len([c for c in self.calls() if c.startswith('new')]), 1)
+        self.assertEqual([c for c in self.calls() if c.startswith('stop')], [])
+
+        # Second refusal advances exponentially to ALLOC_REFUSAL_BACKOFF_S[1] (300s).
+        st = self.state()
+        st['alloc']['l4']['until'] = 0
+        pool.save_state(st)
+        self.assertIsNone(pool.create_vm_if_needed('l4', 'demo', 'w1'))
+        block2 = self.state()['alloc']['l4']
+        self.assertEqual(block2['refusals'], 2)
+        self.assertGreater(block2['until'] - time.time(), pool.ALLOC_REFUSAL_BACKOFF_S[1] - 5)
+
+    def test_auto_fallback_l4_to_t4_and_highmem_only_when_zero_gpu_vms(self):
+        # 1. When L4 is refused and T4 succeeds, acquire_job_slot_auto picks T4.
+        t4_vm = dict(ready_vm('mcy-tpool-t4-a'), kind='t4')
+        tried = []
+
+        def fake_create(kind, job_kind, wait_id, **kw):
+            tried.append(kind)
+            if kind == 'l4':
+                pool.block_allocation('l4', local=False)
+                return None
+            if kind == 't4':
+                st = self.state()
+                st['sessions'][t4_vm['name']] = t4_vm
+                pool.save_state(st)
+                return t4_vm['name']
+            return None
+
+        with patch.object(pool, 'create_vm_if_needed', fake_create):
+            sess = pool.acquire_job_slot_auto('demo', 'job-auto-1', 'auto-t4')
+        self.assertEqual(sess['kind'], 't4')
+        self.assertEqual(tried, ['l4', 't4'])
+
+        # 2. When BOTH L4 and T4 are refused and zero GPU VMs exist, falls back to highmem.
+        pool.save_state(pool.empty_state())
+        highmem_calls = []
+
+        def refuse_all_gpus(kind, job_kind, wait_id, **kw):
+            pool.block_allocation(kind, local=False)
+            return None
+
+        def fake_highmem(kind, job_kind, job_id, label, **kw):
+            highmem_calls.append(kind)
+            return {'name': 'mcy-tpool-highmem-a', 'kind': 'highmem', 'ready': True, 'display_index': 0}
+
+        with patch.object(pool, 'create_vm_if_needed', refuse_all_gpus), \
+                patch.object(pool, 'acquire_job_slot', fake_highmem):
+            sess2 = pool.acquire_job_slot_auto('demo', 'job-auto-2', 'auto-hm')
+        self.assertEqual(sess2['kind'], 'highmem')
+        self.assertEqual(highmem_calls, ['highmem'])
+
+        # 3. When an L4 VM IS active (busy) and both L4+T4 are refused, it queues on GPU (does NOT drop to highmem).
+        self.seed([ready_vm('mcy-tpool-l4-a')],
+                  jobs=[demo_job('job-a1', 'mcy-tpool-l4-a', display_index=0),
+                        demo_job('job-a2', 'mcy-tpool-l4-a', display_index=1)])
+        sleeps = []
+
+        def stop_soon(s):
+            sleeps.append(s)
+            if len(sleeps) >= 2:
+                raise KeyboardInterrupt
+
+        with patch.object(pool, 'create_vm_if_needed', refuse_all_gpus), \
+                patch.object(pool, 'acquire_job_slot', side_effect=AssertionError('must not fall back to highmem')), \
+                patch.object(pool.time, 'sleep', stop_soon):
+            with self.assertRaises(KeyboardInterrupt):
+                pool.acquire_job_slot_auto('demo', 'job-auto-3', 'auto-queue')
+        self.assertGreaterEqual(len(sleeps), 2)
 
 
 if __name__ == '__main__':

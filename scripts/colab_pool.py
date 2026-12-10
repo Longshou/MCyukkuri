@@ -1,21 +1,22 @@
 #!/usr/bin/env python
 """Warm shared Google Colab VM pool for MCyukkuri smoke, capture, and demo runs.
 
-Keeps up to a per-kind maximum of warm sessions (``highmem`` CPU and ``l4`` GPU) across all
+Keeps up to a per-kind maximum of warm sessions (``highmem`` CPU, ``t4`` GPU, and ``l4`` GPU) across all
 worktrees on this PC, coordinated by file locks under ``<main>/.local/colab-pool/``:
 
 - A job claims a free slot on any warm VM of its kind from state.json alone (a VM verified within its
   idle limit needs no CLI probe); with none free and a real shortage it starts another VM
-  (one-time setup: sparse clone, Gradle cold artifacts, Linux runtime assembly, and for L4:
-  Xvfb + VirtualGL NVIDIA EGL + fonts) until the per-kind maximum, then queues FIFO. CLI calls of
-  the wait loop (list, probe, allocate) are rate-limited across all local callers through state.json,
-  and a local CLI that cannot start (NT status exit codes) is retried and reported as such, never read
-  as a dead VM or a Colab refusal.
-- Parallel jobs on one VM run as detached processes in isolated git worktrees and instance dirs,
-  capped per VM by measured CPU/RAM budget (smoke 1 slot, capture/demo 2 slots). Captures and
-  demos take the machine-global capture lock, so one runs per VM and parallel ones need a VM each.
-- Machine choice: smoke defaults to reusing a warm L4 when a slot is free, otherwise ``highmem``
-  (never starting an L4 just for smoke); capture/demo default to ``l4``.
+  (one-time setup: sparse clone, Gradle cold artifacts, Linux runtime assembly, and for GPUs:
+  Xvfb + VirtualGL NVIDIA EGL + fonts) until the per-kind maximum, then queues FIFO. Allocation
+  refusals fail fast with exponential backoff and a single summary line, and ``auto`` demo jobs fall
+  back across ``l4 -> t4 -> highmem`` when an accelerator is refused.
+- Parallel jobs on one VM run as detached processes in isolated git worktrees, capture/preview dirs,
+  and per-slot Xvfb displays (``:99``, ``:100``, ...), capped per VM by measured CPU/RAM/VRAM budget
+  (smoke 1 slot, capture/demo 2 slots; L4 allows 2 concurrent demos or 1 capture + 1 demo; captures
+  still check ``capture.lock``).
+- Machine choice: smoke defaults to reusing a warm GPU (L4/T4) when a slot is free, otherwise
+  ``highmem`` (never starting a GPU just for smoke); demos default to ``auto`` (``l4`` -> ``t4`` ->
+  ``highmem``), captures default to ``l4``.
 - A detached local watchdog stops each session once it has been idle for N minutes, even after
   all callers exit.
 - ``MCY_COLAB_POOL_DIR`` points the whole pool at another state directory and switches session
@@ -23,8 +24,8 @@ worktrees on this PC, coordinated by file locks under ``<main>/.local/colab-pool
 
 CLI:
   python scripts/colab_pool.py status
-  python scripts/colab_pool.py stop [--all | highmem | l4]
-  python scripts/colab_pool.py ensure {highmem,l4}
+  python scripts/colab_pool.py stop [--all | highmem | t4 | l4]
+  python scripts/colab_pool.py ensure {highmem,t4,l4}
 """
 import argparse
 import base64
@@ -38,6 +39,7 @@ import signal
 import subprocess
 import sys
 import tarfile
+import threading
 import time
 from pathlib import Path
 
@@ -52,17 +54,22 @@ import headless_server as server
 REPO_URL = 'https://github.com/Longshou/MCyukkuri.git'
 DEFAULT_CLI = r'D:\uv\colab-yk.cmd'
 CLI_ENV = 'MCY_COLAB_CLI'
-POOL_VERSION = 3  # 3: the remote runner packs each finished demo scene for an incremental download
+POOL_VERSION = 3  # 3: on-VM /content/pool + /content/repo layout (unchanged so warm VMs stay valid)
+RUNNER_VERSION = 4  # 4: isolated per-job display/captures/previews for parallel demos + demo summary
 STATE_VERSION = 2
 
 MACHINES = {
     'highmem': ['--high-mem'],
+    't4': ['--gpu', 'T4', '--high-mem'],
     'l4': ['--gpu', 'L4'],
 }
+GPU_MACHINES = ('l4', 't4')
+DEMO_FALLBACK_ORDER = ('l4', 't4')
 # Capacity in slot units per VM: smoke uses 1 slot, capture/demo uses 2 slots.
-# Measured: highmem = 8 vCPU / 51 GB (~2-3 GB + 2-3 cores per smoke server); l4 = 12 vCPU / 53 GB + L4.
+# Measured: highmem = 8 vCPU / 51 GB; t4 highmem = ~51 GB + 15 GB T4; l4 = 12 vCPU / 53 GB + 23 GB L4.
 DEFAULT_CAPS = {
     'highmem': 3,
+    't4': 3,
     'l4': 4,
 }
 JOB_WEIGHTS = {
@@ -71,22 +78,30 @@ JOB_WEIGHTS = {
     'demo': 2,
 }
 # Warm VMs kept alive per machine kind; a job with no free slot starts one until this maximum.
-# The sums match the account's Colab limit of 5 concurrent sessions (measured 2026-12-06); a sixth
-# allocation is refused and the job waits for a slot on the existing VMs instead.
+# The sums match the account's Colab limit of 5 concurrent sessions (measured 2026-12-06); Colab Pro+
+# typically caps concurrent L4s at 2, so a refused 3rd L4 backs off and falls back to T4 on `auto`.
 DEFAULT_MAX_VMS = {
     'highmem': 2,
+    't4': 2,
     'l4': 3,
 }
-# Capture/demo jobs allowed on one VM at once. capture_museum.py serializes every capture on the
-# machine-global `capture.lock`, so a second demo on the same VM only waits: keep one per VM and
-# run parallel demos on separate VMs.
+# Concurrent `capture` jobs (capture_museum.py takes capture.lock -> 1 per VM).
 DEFAULT_CAPTURE_CAP = {
     'highmem': 1,
+    't4': 1,
     'l4': 1,
+}
+# Concurrent `demo` jobs (demo_record.py --no-capture-lock uses isolated Xvfb displays & job dirs;
+# L4 has 12 vCPU / 53 GB RAM / 23 GB VRAM, comfortably running 2 demo clients in parallel).
+DEFAULT_DEMO_CAP = {
+    'highmem': 1,
+    't4': 1,
+    'l4': 2,
 }
 # Idle auto-stop window (minutes) derived from cold-setup CU break-even (~5 min highmem, ~7 min L4).
 DEFAULT_IDLE_MINUTES = {
     'highmem': 15.0,
+    't4': 12.0,
     'l4': 12.0,
 }
 
@@ -104,19 +119,26 @@ def configure_pool_dir(raw):
     POOL_LOCK_PATH = POOL_DIR / 'pool.lock'
     WATCHDOG_LOCK_PATH = POOL_DIR / 'watchdog.lock'
     WATCHDOG_LOG_PATH = POOL_DIR / 'watchdog.log'
-    SESSION_NAME_RE = re.compile(rf'\b{SESSION_PREFIX}-(highmem|l4)-\d{{4}}-\d{{6}}-[0-9a-f]{{4}}\b')
+    SESSION_NAME_RE = re.compile(rf'\b{SESSION_PREFIX}-(highmem|l4|t4)-\d{{4}}-\d{{6}}-[0-9a-f]{{4}}\b')
 
 
 configure_pool_dir(os.environ.get(POOL_DIR_ENV))
 
 ALLOC_ATTEMPTS = 3
 ALLOC_BACKOFF_S = (10, 20)
-ALLOC_FAIL_COOLDOWN_S = 120.0  # after a refused allocation, queue on the existing VMs before trying again
+ALLOC_FAIL_COOLDOWN_S = 120.0  # pause after an ambiguous allocation failure
+# Exponential backoff on explicit Colab capacity/session-limit refusals (precondition failed).
+ALLOC_REFUSAL_BACKOFF_S = (120.0, 300.0, 600.0, 1200.0, 1800.0)
 JSON_SENTINEL = 'MCY_POOL_JSON:'
 CONNECTION_LOST_RC = 75  # streamed exec lost its websocket to the VM (the remote cell may keep running)
 # `colab exec --timeout` counts seconds without output: a VM recording Minecraft at 5 ticks/s can take tens of
 # seconds to service a cell, so 20 s produced hundreds of rc=124 hiccups on 12-10. A hiccup is not job time.
 POLL_TIMEOUT_S = 60.0
+POLL_SLEEP_IDLE_S = 10.0
+POLL_SLEEP_ACTIVE_S = 3.0
+POLL_MAX_FAILURES = 8
+POLL_FAIL_BACKOFF_S = (5, 10, 20, 30, 30, 60, 60, 60)
+RESCUE_DOWNLOAD_ATTEMPTS = 3
 HICCUP_CREDIT_S = 1800.0  # most time failed polls may add back to one job's deadline; beyond it they count as job time
 # A demo must reach its first capture (Recording started) within this; its own clock starts there.
 RECORDING_WAIT_S = 1800.0
@@ -130,9 +152,31 @@ CLI_REFRESH_S = 60.0
 LOCAL_ALLOC_BACKOFF_S = (30, 60, 120, 240, 300)
 LOCAL_ALLOC_GIVE_UP = 6  # consecutive local failures with no ready VM to wait for end the wait with an error
 
+_UPDATE_NOTICE_PATTERNS = (
+    'a new version of colab',
+    "run 'colab update'",
+    'enable_update_check',
+)
+_REFUSAL_MARKERS = (
+    'allocation refused',
+    'precondition failed',
+    'too many active sessions',
+    'cannot connect to gpu backend',
+)
+_LOCAL_LOCKS = {}
+_LOCAL_LOCKS_GUARD = threading.Lock()
+
 
 class ColabUnavailableError(RuntimeError):
     """Raised when Colab CLI is missing or VM allocation fails after retries (eligible for local fallback)."""
+
+
+class AllocationRefusedError(ColabUnavailableError):
+    """Colab explicitly refused a new session due to active-session or accelerator capacity limits."""
+
+
+class AllocationNotCreated(AllocationRefusedError):
+    """Refusal confirmed before any session was created, so no ``colab stop`` cleanup is needed."""
 
 
 class LocalCliError(ColabUnavailableError):
@@ -146,6 +190,48 @@ class AllocationNotStarted(LocalCliError):
 def is_local_launch_failure(rc):
     """True for a Windows NT status exit code (0xC0000142 and the like): the process died before it ran."""
     return os.name == 'nt' and rc is not None and (rc & 0xFFFFFFFF) >= 0xC0000000
+
+
+def is_allocation_refusal(text):
+    """True when Colab returned an explicit capacity or session-limit refusal (retrying immediately is futile)."""
+    low = (text or '').lower()
+    return any(marker in low for marker in _REFUSAL_MARKERS)
+
+
+def is_colab_update_line(line):
+    low = line.lower()
+    return any(pat in low for pat in _UPDATE_NOTICE_PATTERNS)
+
+
+def strip_colab_update_notice(text):
+    """Remove the repetitive 3-line Colab CLI update notice banner from captured output."""
+    if not text:
+        return ''
+    out = []
+    skip_blank = False
+    for line in text.splitlines(keepends=True):
+        if is_colab_update_line(line):
+            skip_blank = True
+            continue
+        if skip_blank and not line.strip():
+            skip_blank = False
+            continue
+        skip_blank = False
+        out.append(line)
+    return ''.join(out)
+
+
+@contextmanager
+def _ignore_sigint():
+    """Ignore SIGINT during critical cleanup only on the main thread (worker threads cannot call signal.signal)."""
+    if threading.current_thread() is not threading.main_thread():
+        yield
+        return
+    prev = signal.signal(signal.SIGINT, signal.SIG_IGN)
+    try:
+        yield
+    finally:
+        signal.signal(signal.SIGINT, prev)
 
 
 # ---------------------------------------------------------------------------
@@ -529,7 +615,12 @@ def probe_gl_backend(display, run_env, gl_info):
             probe = subprocess.run([VGLRUN, '-d', 'egl', 'glxinfo', '-B'], env=run_env, capture_output=True, text=True)
             parsed = parse_glxinfo(probe.stdout)
             print(f'[colab-pool] VirtualGL EGL glxinfo on {display} (rc={probe.returncode}): {json.dumps(parsed)}', flush=True)
-            if probe.returncode != 0 or 'NVIDIA' not in parsed.get('renderer', ''):
+            renderer = parsed.get('renderer', '')
+            vendor = parsed.get('vendor', '')
+            version = parsed.get('version', '')
+            is_nvidia = (any('nvidia' in s.lower() for s in (vendor, renderer, version))
+                         and 'llvmpipe' not in renderer.lower())
+            if probe.returncode != 0 or not is_nvidia:
                 raise RuntimeError(f'NVIDIA GPU present but VirtualGL EGL probe failed:\n{probe.stdout}\n{probe.stderr}')
             gl_info.update(parsed)
             gl_info['backend'] = 'virtualgl-egl'
@@ -612,9 +703,10 @@ def main():
     prefetch_main_drift_blobs(str(REPO))
     timing['clone_s'] = round(time.monotonic() - t0, 2)
 
-    # 2. Python deps (+ GL/Xvfb/VirtualGL/fonts on L4)
+    # 2. Python deps (+ GL/Xvfb/VirtualGL/fonts on GPU machines)
     gl_info = None
-    if kind == 'l4':
+    is_gpu = kind in ('l4', 't4')
+    if is_gpu:
         gl_info, timing['gl_deps_s'] = ensure_gl_deps(need_fonts=True)
     else:
         ensure_py_pkg('nbtlib')
@@ -623,7 +715,7 @@ def main():
     t1 = time.monotonic()
     gradlew = REPO / 'gradlew'
     os.chmod(gradlew, 0o755)
-    mode = 'client' if kind == 'l4' else 'server'
+    mode = 'client' if is_gpu else 'server'
     if mode == 'client':
         tasks = ['prepareClientRun', 'createClientLaunchScript', 'classes']
     else:
@@ -787,7 +879,7 @@ def watch_nvidia_java(stop_event, result_holder):
                 return
 
 
-def pack_completed_demos(job_dir, complete_dir, packed):
+def pack_completed_demos(job_dir, complete_dir, packed, previews_root=None):
     """Pack each topic demo_record marked complete into job_dir/partial/ for an incremental download.
 
     demo_record writes <topic>.json only after its whole preview directory is written, and the tar is renamed
@@ -795,11 +887,12 @@ def pack_completed_demos(job_dir, complete_dir, packed):
     """
     if not complete_dir.is_dir():
         return
+    base = Path(previews_root) if previews_root is not None else (REPO / '.local/previews')
     for marker in sorted(complete_dir.glob('*.json')):
         topic = marker.stem
-        if topic in packed:
+        if topic == 'summary' or topic in packed:
             continue
-        src = REPO / '.local/previews' / topic
+        src = base / topic
         if not src.is_dir():
             continue
         partial = job_dir / 'partial'
@@ -1063,18 +1156,26 @@ def run_capture_or_demo_job(job, job_dir, tree, actual, timing):
 
     vm_cap = str(job.get('vm_cap', 4))
     complete_dir = job_dir / 'complete'
+    previews_root = (job_dir / 'previews') if mode == 'demo' else (REPO / '.local/previews')
+    captures_root = job_dir / 'captures'
     if mode == 'capture':
         cmd = [sys.executable, '-u', str(tree / 'scripts/capture_museum.py'),
                '--worktree', str(tree), '--slots', vm_cap, *job['tool_args']]
     else:
-        # Each finished demo topic is marked under complete/ so the scene can be downloaded while later ones record.
+        # Each concurrent demo job on a VM uses its own Xvfb display, capture dir and previews dir (no capture.lock).
         complete_dir.mkdir(parents=True, exist_ok=True)
+        previews_root.mkdir(parents=True, exist_ok=True)
+        captures_root.mkdir(parents=True, exist_ok=True)
         cmd = [sys.executable, '-u', str(tree / 'scripts/demo_record.py'),
                '--worktree', str(tree), '--slots', vm_cap, '--no-inbox',
+               '--no-capture-lock', '--capture-dir', str(captures_root),
                '--complete-dir', str(complete_dir), *job['tool_args']]
 
-    display = ensure_xvfb(0, min_size=job.get('size', [1280, 720]))
+    display_index = int(job.get('display_index', 0))
+    display = ensure_xvfb(display_index, min_size=job.get('size', [1280, 720]))
     run_env = render_env(display, gl_info)
+    if mode == 'demo':
+        run_env['MCYUKKURI_PREVIEWS'] = str(previews_root)
     gl_info = probe_gl_backend(display, run_env, gl_info)
     timing['display'] = display
 
@@ -1098,16 +1199,15 @@ def run_capture_or_demo_job(job, job_dir, tree, actual, timing):
         if m:
             cap_dirs.append(Path(m.group(1).strip()))
             if mode == 'demo' and 'recording_started' not in timing:
-                # Printed after the capture lock is held, right before the client starts recording.
                 timing['recording_started'] = True
                 print('[colab-pool] Recording started', flush=True)
         if mode == 'demo' and line.startswith('Wall time: ') and t_capture_done is None:
             t_capture_done = time.monotonic()
         if mode == 'demo':
-            pack_completed_demos(job_dir, complete_dir, packed)
+            pack_completed_demos(job_dir, complete_dir, packed, previews_root=previews_root)
     tool_rc = proc.wait()
     if mode == 'demo':
-        pack_completed_demos(job_dir, complete_dir, packed)
+        pack_completed_demos(job_dir, complete_dir, packed, previews_root=previews_root)
     stop_watch.set()
     watch_thread.join(timeout=2.0)
     t_end = time.monotonic()
@@ -1170,8 +1270,13 @@ def run_capture_or_demo_job(job, job_dir, tree, actual, timing):
         if tool_rc != 0 or cap_dir is None or not (cap_dir / 'complete.json').is_file():
             stage_capture_failure_logs(cap_dir, stage, failed_files)
     else:
-        previews_root = REPO / '.local/previews'
         demos_staged = []
+        summary_file = complete_dir / 'summary.json'
+        if summary_file.is_file():
+            try:
+                summary['demo_summary'] = json.loads(summary_file.read_text(encoding='utf-8'))
+            except ValueError:
+                pass
         for topic in job.get('topics', []):
             src_dir = previews_root / topic
             if not src_dir.is_dir():
@@ -1212,8 +1317,8 @@ def run_capture_or_demo_job(job, job_dir, tree, actual, timing):
         if cap_dir.is_dir():
             shutil.rmtree(cap_dir, ignore_errors=True)
     if mode == 'demo':
-        for topic in job.get('topics', []):
-            shutil.rmtree(REPO / '.local/previews' / topic, ignore_errors=True)
+        shutil.rmtree(captures_root, ignore_errors=True)
+        shutil.rmtree(previews_root, ignore_errors=True)
     shutil.rmtree(stage, ignore_errors=True)
     return tool_rc, tar_size
 
@@ -1320,22 +1425,24 @@ def run_colab(*args, capture=False, check=True, env=None, timeout=None):
     spawn = {} if os.name == 'nt' else {'start_new_session': True}
 
     def run_once():
-        if capture:
-            proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                                    text=True, encoding='utf-8', errors='replace', env=env, **spawn)
-            try:
-                out, err = proc.communicate(timeout=timeout)
-            except subprocess.TimeoutExpired:
-                _kill_proc_tree(proc)
-                raise
-            return proc.returncode, subprocess.CompletedProcess(cmd, proc.returncode, out, err)
-        proc = subprocess.Popen(cmd, env=env, **spawn)
+        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                text=True, encoding='utf-8', errors='replace', env=env, **spawn)
         try:
-            rc = proc.wait(timeout=timeout)
+            out, err = proc.communicate(timeout=timeout)
         except subprocess.TimeoutExpired:
             _kill_proc_tree(proc)
             raise
-        return rc, subprocess.CompletedProcess(cmd, rc)
+        out = strip_colab_update_notice(out)
+        err = strip_colab_update_notice(err)
+        if not capture:
+            if out.strip():
+                sys.stdout.write(out if out.endswith('\n') else out + '\n')
+                sys.stdout.flush()
+            if err.strip():
+                sys.stderr.write(err if err.endswith('\n') else err + '\n')
+                sys.stderr.flush()
+            return proc.returncode, subprocess.CompletedProcess(cmd, proc.returncode)
+        return proc.returncode, subprocess.CompletedProcess(cmd, proc.returncode, out, err)
 
     res = cli_attempts(args[0] if args else 'colab', run_once)
     if check and res.returncode != 0:
@@ -1415,7 +1522,15 @@ def exec_snippet(session_name, code, *, timeout=60, env=None, stream=False):
                                         text=True, encoding='utf-8', errors='replace', env=env)
                 lines = []
                 parsed = None
+                skip_blank = False
                 for line in proc.stdout:
+                    if is_colab_update_line(line):
+                        skip_blank = True
+                        continue
+                    if skip_blank and not line.strip():
+                        skip_blank = False
+                        continue
+                    skip_blank = False
                     if line.startswith(JSON_SENTINEL):
                         try:
                             parsed = json.loads(line[len(JSON_SENTINEL):])
@@ -1494,6 +1609,26 @@ def capture_cap(kind):
     return val
 
 
+def demo_cap(kind):
+    env_key = f'MCY_COLAB_DEMO_CAP_{kind.upper()}'
+    raw = os.environ.get(env_key)
+    val = int(raw) if raw is not None else DEFAULT_DEMO_CAP[kind]
+    if val < 1:
+        raise ValueError(f'{env_key} must be >= 1')
+    return val
+
+
+def slots_per_vm(kind, job_kind):
+    """Maximum concurrent jobs of ``job_kind`` one VM of ``kind`` can run."""
+    weight = min(JOB_WEIGHTS[job_kind], vm_cap(kind))
+    by_weight = vm_cap(kind) // weight
+    if job_kind == 'capture':
+        return max(1, min(by_weight, capture_cap(kind)))
+    if job_kind == 'demo':
+        return max(1, min(by_weight, demo_cap(kind)))
+    return max(1, by_weight)
+
+
 def idle_seconds(kind):
     specific = os.environ.get(f'MCY_COLAB_IDLE_{kind.upper()}_MIN')
     generic = os.environ.get('MCY_COLAB_IDLE_MINUTES')
@@ -1504,35 +1639,52 @@ def idle_seconds(kind):
     return mins * 60.0
 
 
+def _thread_lock_for(path):
+    key = str(Path(path).resolve())
+    with _LOCAL_LOCKS_GUARD:
+        lock = _LOCAL_LOCKS.get(key)
+        if lock is None:
+            lock = threading.RLock()
+            _LOCAL_LOCKS[key] = lock
+        return lock
+
+
 @contextmanager
 def file_lock(path, blocking=True, poll=0.2):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open('a+b') as fh:
-        while True:
+    tlock = _thread_lock_for(path)
+    if not tlock.acquire(blocking=blocking):
+        yield False
+        return
+    try:
+        with path.open('a+b') as fh:
+            while True:
+                try:
+                    if os.name == 'nt':
+                        fh.seek(0)
+                        msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+                    else:
+                        fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    break
+                except (PermissionError, BlockingIOError, OSError):
+                    if not blocking:
+                        yield False
+                        return
+                    time.sleep(poll)
             try:
+                yield True
+            finally:
                 if os.name == 'nt':
                     fh.seek(0)
-                    msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+                    try:
+                        msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
+                    except OSError:
+                        pass
                 else:
-                    fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
-                break
-            except (PermissionError, BlockingIOError, OSError):
-                if not blocking:
-                    yield False
-                    return
-                time.sleep(poll)
-        try:
-            yield True
-        finally:
-            if os.name == 'nt':
-                fh.seek(0)
-                try:
-                    msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
-                except OSError:
-                    pass
-            else:
-                fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+                    fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+    finally:
+        tlock.release()
 
 
 def empty_state():
@@ -1558,9 +1710,16 @@ def load_state():
 def save_state(state):
     POOL_DIR.mkdir(parents=True, exist_ok=True)
     state['version'] = STATE_VERSION
-    tmp = STATE_PATH.with_name(f'state.{os.getpid()}.tmp')
+    tmp = STATE_PATH.with_name(f'state.{os.getpid()}.{secrets.token_hex(4)}.tmp')
     tmp.write_text(json.dumps(state, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
-    os.replace(tmp, STATE_PATH)
+    for attempt in range(6):
+        try:
+            os.replace(tmp, STATE_PATH)
+            return
+        except PermissionError:
+            if attempt == 5:
+                raise
+            time.sleep(0.02 * (attempt + 1))
 
 
 def reap_dead_entries(state):
@@ -1628,28 +1787,54 @@ def session_weight(state, name):
 
 def session_captures(state, name):
     return sum(1 for j in state['active_jobs'].values()
-               if j.get('session') == name and j['job_kind'] in ('capture', 'demo'))
+               if j.get('session') == name and j['job_kind'] == 'capture')
+
+
+def session_demos(state, name):
+    return sum(1 for j in state['active_jobs'].values()
+               if j.get('session') == name and j['job_kind'] == 'demo')
+
+
+def next_display_index(state, name):
+    """Lowest unused Xvfb display index (0 -> :99, 1 -> :100, ...) among active visual jobs on ``name``."""
+    used = {
+        int(j.get('display_index', 0))
+        for j in state['active_jobs'].values()
+        if j.get('session') == name and j['job_kind'] in ('capture', 'demo')
+    }
+    idx = 0
+    while idx in used:
+        idx += 1
+    return idx
+
+
+def vm_free_slots(state, sess, job_kind):
+    """How many more jobs of ``job_kind`` ``sess`` can accept right now."""
+    if not sess.get('ready'):
+        return 0
+    kind = sess['kind']
+    weight = min(JOB_WEIGHTS[job_kind], vm_cap(kind))
+    rem_weight = vm_cap(kind) - session_weight(state, sess['name'])
+    if rem_weight < weight:
+        return 0
+    by_weight = rem_weight // weight
+    if job_kind == 'capture':
+        if sess.get('capture_busy_until', 0) > time.time():
+            return 0
+        return max(0, min(by_weight, capture_cap(kind) - session_captures(state, sess['name'])))
+    if job_kind == 'demo':
+        return max(0, min(by_weight, demo_cap(kind) - session_demos(state, sess['name'])))
+    return max(0, by_weight)
 
 
 def can_take(state, sess, job_kind):
     """True if ``sess`` has room for one more job of ``job_kind``."""
-    if not sess.get('ready'):
-        return False
-    kind = sess['kind']
-    weight = min(JOB_WEIGHTS[job_kind], vm_cap(kind))
-    if session_weight(state, sess['name']) + weight > vm_cap(kind):
-        return False
-    if job_kind in ('capture', 'demo'):
-        if session_captures(state, sess['name']) >= capture_cap(kind):
-            return False
-        if sess.get('capture_busy_until', 0) > time.time():
-            return False
-    return True
+    return vm_free_slots(state, sess, job_kind) > 0
 
 
 def free_slots(state, kind, job_kind):
-    """Number of ready VMs of ``kind`` that can take one more job of ``job_kind`` right now."""
-    return sum(1 for sess in sessions_of(state, kind).values() if can_take(state, sess, job_kind))
+    """Total free ``job_kind`` slots across all ready VMs of ``kind`` right now."""
+    return sum(vm_free_slots(state, sess, job_kind) for sess in sessions_of(state, kind).values())
 
 
 def waiter_rank(state, kind, wait_id):
@@ -1929,8 +2114,13 @@ def probe_session(session_name, kind, env=None):
     return ('unready' if answered else 'unreachable'), None
 
 
+def _short_error_line(text, fallback=''):
+    lines = [ln.strip() for ln in (text or '').splitlines() if ln.strip()]
+    return lines[-1] if lines else fallback
+
+
 def allocate_vm(kind, session_name, env=None):
-    """Call `colab new` for the reserved ``session_name`` with retries on HTTP 503 / capacity / transient errors."""
+    """Call `colab new` for the reserved ``session_name``; fail fast on explicit capacity/session refusals."""
     last_err = ''
     for attempt in range(1, ALLOC_ATTEMPTS + 1):
         print(f'[colab-pool] Allocating {kind} VM ({session_name}, attempt {attempt}/{ALLOC_ATTEMPTS})...', flush=True)
@@ -1949,23 +2139,31 @@ def allocate_vm(kind, session_name, env=None):
                     print(f'  {line}', flush=True)
             return session_name
         last_err = combined or f'exit {rc}'
-        print(f'[colab-pool] Allocation attempt {attempt}/{ALLOC_ATTEMPTS} failed: {last_err.splitlines()[-1] if last_err else rc}',
-              file=sys.stderr, flush=True)
-        # Clean up any partial assignment before retrying (skip noisy stop when Colab rejected with 503 before creating).
+        short = _short_error_line(last_err, f'exit {rc}')
+        refused = is_allocation_refusal(last_err)
+        # Clean up any partial assignment only if Colab actually listed it (skip noisy stop on clean refusals).
         ok_s, raw_s, _ = list_sessions(env=env)
-        if not ok_s or session_name in raw_s:
+        existed = (not ok_s) or (session_name in raw_s)
+        if existed:
             stop_session(session_name, env=env)
+        if refused:
+            # Explicit capacity / active-session refusal: retrying immediately in 10s/20s only spams Colab.
+            if not existed:
+                raise AllocationNotCreated(short)
+            raise AllocationRefusedError(short)
+        print(f'[colab-pool] Allocation attempt {attempt}/{ALLOC_ATTEMPTS} failed: {short}',
+              file=sys.stderr, flush=True)
         if attempt < ALLOC_ATTEMPTS:
             wait_s = ALLOC_BACKOFF_S[min(attempt - 1, len(ALLOC_BACKOFF_S) - 1)]
             print(f'[colab-pool] Retrying {kind} allocation in {wait_s}s...', flush=True)
             time.sleep(wait_s)
-    raise ColabUnavailableError(f'Failed to allocate Colab {kind} VM after {ALLOC_ATTEMPTS} attempts: {last_err}')
+    raise ColabUnavailableError(f'Failed to allocate Colab {kind} VM after {ALLOC_ATTEMPTS} attempts: {_short_error_line(last_err)}')
 
 
 def upload_pool_scripts(session_name, env=None):
     """Upload run_job.py to /content/pool/run_job.py on the VM."""
     POOL_DIR.mkdir(parents=True, exist_ok=True)
-    tmp_runner = POOL_DIR / f'_run_job_{os.getpid()}.py'
+    tmp_runner = POOL_DIR / f'_run_job_{os.getpid()}_{secrets.token_hex(4)}.py'
     tmp_runner.write_text(REMOTE_JOB_RUNNER, encoding='utf-8')
     try:
         with file_lock(POOL_DIR / f'rpc-{session_name}.lock'):
@@ -2137,7 +2335,10 @@ def reserve_session(kind, job_kind=None, wait_id=None):
             building = sum(1 for s in sessions.values() if not s.get('ready') and s.get('builder')
                            and server.process_started(s['builder']['pid']) == s['builder']['started'])
             finishing = any(j.get('finishing') for j in state['active_jobs'].values() if j['kind'] == kind)
-            if finishing or waiter_rank(state, kind, wait_id) < free_slots(state, kind, job_kind) + building:
+            per_vm = slots_per_vm(kind, job_kind) if job_kind else 1
+            # Each building VM covers its builder (excluded from waiter_rank) plus max(1, per_vm - 1) queued waiters.
+            building_cover = building * max(1, per_vm - 1)
+            if finishing or waiter_rank(state, kind, wait_id) < free_slots(state, kind, job_kind) + building_cover:
                 return None
             state['waiters'][wait_id]['allocating'] = True
         name = f'{SESSION_PREFIX}-{kind}-{time.strftime("%m%d-%H%M%S")}-{secrets.token_hex(2)}'
@@ -2155,7 +2356,7 @@ def reserve_session(kind, job_kind=None, wait_id=None):
 def create_session(kind, session_name, *, seed_path=None, env=None):
     """Allocate the reserved ``session_name`` and run its one-time setup; returns (session record, timings)."""
     t_vm = time.monotonic()
-    tmp_cfg = POOL_DIR / f'_setup_cfg_{os.getpid()}.json'
+    tmp_cfg = POOL_DIR / f'_setup_cfg_{os.getpid()}_{secrets.token_hex(4)}.json'
     # Start the watchdog before any VM exists: if this caller is killed without cleanup, the unready
     # state record lets the watchdog stop the half-built VM. While this call runs, the per-session
     # setup lock keeps the watchdog from mistaking the half-built VM for an abandoned one.
@@ -2230,6 +2431,7 @@ def _build_session(kind, session_name, t_vm, tmp_cfg, *, seed_path=None, env=Non
             'name': session_name,
             'kind': kind,
             'ready': True,
+            'runner_version': RUNNER_VERSION,
             'created_at': now,
             'setup_s': setup_s,
             'vm_up_s': vm_up_s,
@@ -2250,36 +2452,47 @@ def _build_session(kind, session_name, t_vm, tmp_cfg, *, seed_path=None, env=Non
         return sess, {'vm_up_s': vm_up_s, 'setup_s': setup_s, 'setup_timing': ready_info.get('timing')}
     except BaseException as error:
         # Never leave a broken half-set-up VM running.
-        prev = signal.signal(signal.SIGINT, signal.SIG_IGN)
-        try:
-            # `colab new` never started: there is no VM to stop, only the reserved record to drop.
-            stopped = True if isinstance(error, AllocationNotStarted) else stop_session(session_name, env=env)[0]
+        with _ignore_sigint():
+            # `colab new` never started or was cleanly refused before creation: drop only the reserved record.
+            no_vm = isinstance(error, (AllocationNotStarted, AllocationNotCreated))
+            stopped = True if no_vm else stop_session(session_name, env=env)[0]
             if stopped:  # else keep the unready record so the watchdog retries the stop
                 with file_lock(POOL_LOCK_PATH):
                     state = load_state()
                     state['sessions'].pop(session_name, None)
                     save_state(state)
-        finally:
-            signal.signal(signal.SIGINT, prev)
         raise
     finally:
         tmp_cfg.unlink(missing_ok=True)
 
 
-def block_allocation(kind, *, local):
-    """Pause new allocations of ``kind`` for every local caller; returns the consecutive local failure count.
+def block_allocation(kind, *, local, refused=False):
+    """Pause new allocations of ``kind`` for every local caller; returns the consecutive count for this failure class.
 
-    A Colab refusal pauses for ``ALLOC_FAIL_COOLDOWN_S``. A CLI that could not start is no refusal: it pauses
-    by the growing ``LOCAL_ALLOC_BACKOFF_S`` and counts toward ``LOCAL_ALLOC_GIVE_UP``.
+    Explicit Colab refusals back off exponentially (``ALLOC_REFUSAL_BACKOFF_S``) instead of retrying every 2 min.
+    A CLI that could not start is no refusal: it pauses by ``LOCAL_ALLOC_BACKOFF_S`` toward ``LOCAL_ALLOC_GIVE_UP``.
     """
     with file_lock(POOL_LOCK_PATH):
         state = load_state()
-        block = state['alloc'].setdefault(kind, {'until': 0, 'fails': 0})
-        block['fails'] = block['fails'] + 1 if local else 0
-        pause = LOCAL_ALLOC_BACKOFF_S[min(block['fails'] - 1, len(LOCAL_ALLOC_BACKOFF_S) - 1)] if local else ALLOC_FAIL_COOLDOWN_S
+        block = state['alloc'].setdefault(kind, {'until': 0, 'fails': 0, 'refusals': 0})
+        if local:
+            block['fails'] = block.get('fails', 0) + 1
+            pause = LOCAL_ALLOC_BACKOFF_S[min(block['fails'] - 1, len(LOCAL_ALLOC_BACKOFF_S) - 1)]
+            count = block['fails']
+        elif refused:
+            block['fails'] = 0
+            block['refusals'] = block.get('refusals', 0) + 1
+            pause = ALLOC_REFUSAL_BACKOFF_S[min(block['refusals'] - 1, len(ALLOC_REFUSAL_BACKOFF_S) - 1)]
+            count = block['refusals']
+        else:
+            block['fails'] = 0
+            block['refusals'] = block.get('refusals', 0)
+            pause = ALLOC_FAIL_COOLDOWN_S
+            count = 0
         block['until'] = time.time() + pause
+        block['pause_s'] = pause
         save_state(state)
-        return block['fails']
+        return count
 
 
 def ready_vm_exists(kind):
@@ -2287,11 +2500,25 @@ def ready_vm_exists(kind):
         return any(s.get('ready') for s in sessions_of(load_state(), kind).values())
 
 
-def create_vm_if_needed(kind, job_kind, wait_id, *, seed_path=None, env=None):
+def any_vm_active(kinds):
+    """True when at least one session in ``kinds`` is ready or actively being built."""
+    with file_lock(POOL_LOCK_PATH):
+        state = load_state()
+        for kind in kinds:
+            for s in sessions_of(state, kind).values():
+                if s.get('ready'):
+                    return True
+                b = s.get('builder')
+                if b and server.process_started(b['pid']) == b['started']:
+                    return True
+    return False
+
+
+def create_vm_if_needed(kind, job_kind, wait_id, *, seed_path=None, env=None, allow_no_ready_refusal=False):
     """Create one more warm VM of ``kind`` for a real shortage (see ``reserve_session``); returns its name or None.
 
-    When Colab refuses a new session while a ready VM of this kind exists, the job falls back to
-    queueing on the existing VMs instead of failing, and no new allocation is tried for a while.
+    When Colab refuses a new session while a ready VM of this kind exists (or ``allow_no_ready_refusal`` is set
+    for multi-accelerator fallback), the pool records exponential backoff with ONE summary line and returns None.
     A local CLI failure is reported as such and retried after a backoff, never as a refusal.
     """
     adopt_live_sessions(kind, env=env)
@@ -2308,12 +2535,23 @@ def create_vm_if_needed(kind, job_kind, wait_id, *, seed_path=None, env=None):
         if not have_ready and fails >= LOCAL_ALLOC_GIVE_UP:
             raise
         return None
+    except AllocationRefusedError as error:
+        refusals = block_allocation(kind, local=False, refused=True)
+        pause = ALLOC_REFUSAL_BACKOFF_S[min(refusals - 1, len(ALLOC_REFUSAL_BACKOFF_S) - 1)]
+        have_ready = ready_vm_exists(kind)
+        short = _short_error_line(str(error), 'precondition failed')
+        if not have_ready and not allow_no_ready_refusal:
+            raise
+        tail = 'queueing on existing VMs' if have_ready else 'trying fallback accelerator'
+        print(f'[colab-pool] {kind} allocation refused (refusal #{refusals}, backoff {pause:.0f}s): {short}; {tail}',
+              file=sys.stderr, flush=True)
+        return None
     except ColabUnavailableError as error:
-        block_allocation(kind, local=False)
+        block_allocation(kind, local=False, refused=False)
         if not ready_vm_exists(kind):  # judged now: another caller's VM may have come up during the attempts
             raise
-        print(f'[colab-pool] Could not start another {kind} VM ({error}); queueing on the existing VMs',
-              file=sys.stderr, flush=True)
+        print(f'[colab-pool] Could not start another {kind} VM ({_short_error_line(str(error))}); '
+              f'queueing on existing VMs', file=sys.stderr, flush=True)
         return None
     finally:
         with file_lock(POOL_LOCK_PATH):
@@ -2323,7 +2561,7 @@ def create_vm_if_needed(kind, job_kind, wait_id, *, seed_path=None, env=None):
                 save_state(state)
     with file_lock(POOL_LOCK_PATH):
         state = load_state()
-        state['alloc'][kind] = {'until': 0, 'fails': 0}
+        state['alloc'][kind] = {'until': 0, 'fails': 0, 'refusals': 0}
         save_state(state)
     return name
 
@@ -2364,24 +2602,25 @@ def ensure(kind, *, seed_path=None, env=None, create=True):
 # ---------------------------------------------------------------------------
 
 def choose_machine(job_kind, requested_machine):
-    """Apply the machine rule: smoke reuses a warm L4 if a slot is free, else highmem; capture/demo use L4."""
+    """Apply the machine rule: smoke reuses a warm GPU (L4/T4) if free, else highmem; capture/demo prefer L4."""
     if requested_machine and requested_machine != 'auto':
         if requested_machine not in MACHINES:
             raise ValueError(f'Unknown machine kind: {requested_machine}')
         return requested_machine
     if job_kind in ('capture', 'demo'):
         return 'l4'
-    # Smoke with 'auto': reuse an already-up L4 only if ready AND has a free slot; never start L4 for smoke.
+    # Smoke with 'auto': reuse an already-up GPU only if ready AND has a free slot; never start a GPU for smoke.
     with file_lock(POOL_LOCK_PATH):
         state = load_state()
         reap_dead_entries(state)
-        if any(can_take(state, sess, 'smoke') for sess in sessions_of(state, 'l4').values()):
-            return 'l4'
+        for gpu_kind in GPU_MACHINES:
+            if any(can_take(state, sess, 'smoke') for sess in sessions_of(state, gpu_kind).values()):
+                return gpu_kind
     return 'highmem'
 
 
 def capture_lock_held(session_name, env=None):
-    """True when the VM's shared capture lock is held: a capture/demo is recording there right now.
+    """True when the VM's shared capture lock is held: a capture_museum job is recording there right now.
 
     The pool's own job records enforce one capture per VM, but a job that outlived its record (a failed kill
     after a timeout) still holds the lock. An unanswerable probe proves nothing and keeps the claim.
@@ -2413,8 +2652,8 @@ def claim_session(kind, job_kind, job_id, label, env=None):
     sess = select_session(kind, job_kind, env)
     if sess is None:
         return None
-    if job_kind in ('capture', 'demo') and capture_lock_held(sess['name'], env=env):
-        # Never start a recording behind another one: queue, and let the caller start another VM if it may.
+    if job_kind == 'capture' and capture_lock_held(sess['name'], env=env):
+        # Never start capture_museum behind another capture holding capture.lock.
         with file_lock(POOL_LOCK_PATH):
             state = load_state()
             record = state['sessions'].get(sess['name'])
@@ -2430,11 +2669,13 @@ def claim_session(kind, job_kind, job_id, label, env=None):
         record = state['sessions'].get(sess['name'])
         if record is None or not can_take(state, record, job_kind):
             return None
+        display_index = next_display_index(state, record['name']) if job_kind in ('capture', 'demo') else 0
         state['active_jobs'][job_id] = {
             'job_id': job_id,
             'kind': kind,
             'job_kind': job_kind,
             'weight': min(JOB_WEIGHTS[job_kind], vm_cap(kind)),
+            'display_index': display_index,
             'session': record['name'],
             'pid': pid,
             'started': server.process_started(pid),
@@ -2444,19 +2685,21 @@ def claim_session(kind, job_kind, job_id, label, env=None):
         }
         record['idle_since'] = None
         save_state(state)
-    return dict(record)
+    claimed = dict(record)
+    claimed['display_index'] = display_index
+    return claimed
 
 
 def acquire_job_slot(kind, job_kind, job_id, label, *, seed_path=None, create=True, env=None):
     """Wait until a VM of ``kind`` has room for this job, then claim it in state.json.
 
     The wait loop reads state.json only: a waiter whose turn has come (as many earlier waiters as free ready
-    VMs) claims a ready VM at once, and the CLI runs only on the rate-limited paths (adopt, probe of a stale
+    slots) claims a ready VM at once, and the CLI runs only on the rate-limited paths (adopt, probe of a stale
     record, allocation). A new warm VM is started only for a real shortage and while fewer than
     ``max_vms(kind)`` are tracked; with the maximum reached the job waits FIFO for a slot.
     """
     pid = os.getpid()
-    wait_id = f'wait-{pid}-{secrets.token_hex(2)}'
+    wait_id = f'wait-{pid}-{secrets.token_hex(4)}'
     since = time.time()
     announced = False
     new_sessions = set()
@@ -2513,6 +2756,100 @@ def acquire_job_slot(kind, job_kind, job_id, label, *, seed_path=None, create=Tr
         raise
 
 
+def acquire_job_slot_auto(job_kind, job_id, label, *, seed_path=None, env=None):
+    """Acquire a visual job slot with automatic accelerator fallback: ``l4 -> t4``, queueing on any warm GPU
+    when both are capped/refused, and falling back to ``highmem`` (CPU llvmpipe) only if zero GPU VMs exist."""
+    pid = os.getpid()
+    wait_id = f'wait-{pid}-{secrets.token_hex(4)}'
+    since = time.time()
+    announced = False
+    new_sessions = set()
+    try:
+        while True:
+            orphans = []
+            with file_lock(POOL_LOCK_PATH):
+                state = load_state()
+                orphans, changed = reap_dead_entries(state)
+                if wait_id not in state['waiters']:
+                    state['waiters'][wait_id] = {
+                        'kind': DEMO_FALLBACK_ORDER[0],
+                        'job_kind': job_kind,
+                        'pid': pid,
+                        'started': server.process_started(pid),
+                        'label': label,
+                        'since': since,
+                    }
+                    changed = True
+                if changed:
+                    save_state(state)
+                free_by_kind = {k: free_slots(state, k, job_kind) for k in DEMO_FALLBACK_ORDER}
+                now = time.time()
+                alloc_paused = {k: state['alloc'].get(k, {}).get('until', 0) > now for k in DEMO_FALLBACK_ORDER}
+                counts = {k: len(sessions_of(state, k)) for k in DEMO_FALLBACK_ORDER}
+                busy = ', '.join(
+                    f'{name}:{session_weight(state, name)}/{vm_cap(k)}'
+                    for k in DEMO_FALLBACK_ORDER for name in sessions_of(state, k)
+                ) or 'none'
+            if orphans:
+                cleanup_orphans(orphans)
+
+            # 1. Prefer any ready GPU with a free slot right now (l4 before t4).
+            for cand in DEMO_FALLBACK_ORDER:
+                if free_by_kind[cand] > 0:
+                    sess = claim_session(cand, job_kind, job_id, label, env=env)
+                    if sess is not None:
+                        with file_lock(POOL_LOCK_PATH):
+                            state = load_state()
+                            if state['waiters'].pop(wait_id, None) is not None:
+                                save_state(state)
+                        sess['was_cold'] = sess['name'] in new_sessions
+                        return sess
+
+            # 2. Try allocating a new GPU VM across fallback order (l4 -> t4).
+            created = None
+            for cand in DEMO_FALLBACK_ORDER:
+                with file_lock(POOL_LOCK_PATH):
+                    state = load_state()
+                    if wait_id in state['waiters']:
+                        state['waiters'][wait_id]['kind'] = cand
+                        save_state(state)
+                new_name = create_vm_if_needed(
+                    cand, job_kind, wait_id, seed_path=seed_path, env=env, allow_no_ready_refusal=True,
+                )
+                if new_name:
+                    new_sessions.add(new_name)
+                    created = new_name
+                    break
+            if created:
+                continue
+
+            # 3. If zero GPU VMs are ready/building AND every GPU accelerator is in refusal backoff, fall back to highmem.
+            with file_lock(POOL_LOCK_PATH):
+                state = load_state()
+                now = time.time()
+                all_refused = all(state['alloc'].get(k, {}).get('until', 0) > now for k in DEMO_FALLBACK_ORDER)
+            if all_refused and not any_vm_active(DEMO_FALLBACK_ORDER):
+                print(f'[colab-pool] All GPU accelerators ({", ".join(DEMO_FALLBACK_ORDER)}) refused with no active '
+                      f'GPU VM; falling back to highmem (CPU llvmpipe)', file=sys.stderr, flush=True)
+                with file_lock(POOL_LOCK_PATH):
+                    state = load_state()
+                    state['waiters'].pop(wait_id, None)
+                    save_state(state)
+                return acquire_job_slot('highmem', job_kind, job_id, label, seed_path=seed_path, create=True, env=env)
+
+            if not announced:
+                print(f'[colab-pool] Waiting for a GPU slot (VMs {busy}; '
+                      f'counts={counts}, paused={alloc_paused})...', flush=True)
+                announced = True
+            time.sleep(3)
+    except BaseException:
+        with file_lock(POOL_LOCK_PATH):
+            state = load_state()
+            state['waiters'].pop(wait_id, None)
+            save_state(state)
+        raise
+
+
 def update_job(job_id, **fields):
     with file_lock(POOL_LOCK_PATH):
         state = load_state()
@@ -2550,8 +2887,10 @@ def release_job_slot(job_id, verified):
 # Main pooled job execution
 # ---------------------------------------------------------------------------
 
-def download_finished_demos(session_name, job_id, names, scratch_dir, extract_to, downloaded, env=None):
-    """Download every topic the VM packed as finished; each tar extracts to ``previews/<topic>/``."""
+def download_finished_demos(session_name, job_id, names, scratch_dir, extract_to, downloaded,
+                            env=None, on_downloaded=None):
+    """Download every topic the VM packed as finished; each tar extracts to ``previews/<topic>/``.
+    Invokes ``on_downloaded(topic, target_dir)`` immediately after each scene lands."""
     target = Path(extract_to) if extract_to is not None else Path(scratch_dir)
     for name in names:
         if name in downloaded:
@@ -2571,15 +2910,23 @@ def download_finished_demos(session_name, job_id, names, scratch_dir, extract_to
         local_tar.unlink(missing_ok=True)
         downloaded.add(name)
         print(f'[colab-pool] Downloaded finished demo {name} -> {target}', flush=True)
+        if on_downloaded is not None:
+            topic = name[:-7] if name.endswith('.tar.gz') else Path(name).stem
+            try:
+                on_downloaded(topic, target)
+            except Exception as exc:
+                print(f'[colab-pool] Incremental demo callback failed for {topic}: {exc!r}',
+                      file=sys.stderr, flush=True)
 
 
 def run_pooled_job(source, job_kind, requested_machine, job_payload, stage_dir, *,
-                   extract_to=None, seed_path=None, timeout=1800, label='Colab job'):
+                   extract_to=None, seed_path=None, timeout=1800, label='Colab job',
+                   on_demo_downloaded=None):
     """Run a smoke, capture, or demo job on the warm Colab pool.
 
-    Handles machine selection, one-time VM setup (or warm reuse), FIFO slot queueing,
-    git bundle upload, detached parallel execution with live log streaming, artifact download,
-    remote cleanup, and idle-watchdog handoff.
+    Handles machine selection (with GPU fallback when requested_machine == 'auto'), one-time VM setup
+    (or warm reuse), FIFO slot queueing, git bundle upload, detached parallel execution with live log
+    streaming, incremental demo download + callback, artifact download, remote cleanup, and watchdog handoff.
     """
     commit = git(source, 'rev-parse', 'HEAD')
     origin_main = git(source, 'rev-parse', 'origin/main')
@@ -2605,20 +2952,26 @@ def run_pooled_job(source, job_kind, requested_machine, job_payload, stage_dir, 
     usage_after = None
     timings = {}
 
-    kind = choose_machine(job_kind, requested_machine)
+    visual_auto = job_kind in ('capture', 'demo') and (not requested_machine or requested_machine == 'auto')
     smoke_auto = job_kind == 'smoke' and (not requested_machine or requested_machine == 'auto')
     t_ensure = time.monotonic()
     sess = None
-    if smoke_auto and kind == 'l4':
-        # Never allocate or queue for an L4 just for smoke: reuse a warm L4 with a free slot, else go highmem.
-        sess = claim_session('l4', job_kind, job_id, label, env=env)
+    if visual_auto:
+        sess = acquire_job_slot_auto(job_kind, job_id, label, seed_path=seed_path, env=env)
+        kind = sess['kind']
+    else:
+        kind = choose_machine(job_kind, requested_machine)
+        if smoke_auto and kind in GPU_MACHINES:
+            # Never allocate or queue for a GPU just for smoke: reuse a warm GPU with a free slot, else go highmem.
+            sess = claim_session(kind, job_kind, job_id, label, env=env)
+            if sess is None:
+                kind = 'highmem'
         if sess is None:
-            kind = 'highmem'
-    if sess is None:
-        sess = acquire_job_slot(kind, job_kind, job_id, label, seed_path=seed_path,
-                                create=not (smoke_auto and kind == 'l4'), env=env)
+            sess = acquire_job_slot(kind, job_kind, job_id, label, seed_path=seed_path,
+                                    create=not (smoke_auto and kind in GPU_MACHINES), env=env)
     timings['ensure_s'] = round(time.monotonic() - t_ensure, 2)
     session_name = sess['name']
+    display_index = int(sess.pop('display_index', 0))
     was_cold = bool(sess.pop('was_cold', False))
     if was_cold:
         timings.update({key: sess.get(key) for key in ('vm_up_s', 'setup_s', 'setup_timing') if sess.get(key) is not None})
@@ -2632,12 +2985,14 @@ def run_pooled_job(source, job_kind, requested_machine, job_payload, stage_dir, 
         'merge_base': merge_base,
         'has_bundle': has_bundle,
         'vm_cap': vm_cap(kind),
+        'display_index': display_index,
         **job_payload,
     }
     job_path.write_text(json.dumps(full_job, indent=2) + '\n', encoding='utf-8')
 
     print(f'{label}: commit={commit[:9]} (ahead={ahead_count}) machine={kind} '
-          f'session={session_name} ({("COLD" if was_cold else "WARM")}) job={job_id}', flush=True)
+          f'session={session_name} ({("COLD" if was_cold else "WARM")}, disp=:{99 + display_index}) job={job_id}',
+          flush=True)
     timings['queue_wait_s'] = round(timings['ensure_s'], 2)
 
     remote_pid = None
@@ -2647,6 +3002,15 @@ def run_pooled_job(source, job_kind, requested_machine, job_payload, stage_dir, 
     t_job_start = time.monotonic()
 
     try:
+        # 0. Upgrade /content/pool/run_job.py in place on warm VMs created with an older runner version.
+        if sess.get('runner_version', 0) < RUNNER_VERSION and not was_cold:
+            upload_pool_scripts(session_name, env=env)
+            with file_lock(POOL_LOCK_PATH):
+                st = load_state()
+                if session_name in st['sessions']:
+                    st['sessions'][session_name]['runner_version'] = RUNNER_VERSION
+                    save_state(st)
+
         # 1. Upload job files + launch detached remote runner under brief per-session RPC lock
         t_up = time.monotonic()
         need_seed = bool(seed_path and Path(seed_path).is_file() and not sess.get('seed_ok'))
@@ -2706,8 +3070,8 @@ def run_pooled_job(source, job_kind, requested_machine, job_payload, stage_dir, 
         usage_during = get_usage(env=env)
 
         # 2. Poll detached remote job: stream driver.log incrementally until done.json appears. A demo's clock
-        # starts at its first recording (after the VM capture lock), not at launch: checkout, runtime upgrade,
-        # GL setup and compile must not eat its budget. Finished scenes are downloaded as they appear.
+        # starts at its first recording, not at launch: checkout, runtime upgrade, GL setup and compile must not
+        # eat its budget. Finished scenes are downloaded and published incrementally as they appear.
         t_exec = time.monotonic()
         offset = 0
         recording_started = None
@@ -2759,16 +3123,25 @@ def run_pooled_job(source, job_kind, requested_machine, job_payload, stage_dir, 
                 rc, out, parsed = 125, str(exc), None
             if rc != 0 or not isinstance(parsed, dict):
                 poll_failures += 1
+                # On persistent hiccups (4+), verify the VM is still listed before continuing or failing fast.
                 if poll_failures >= 4:
+                    try:
+                        ok_s, raw_s, _ = list_sessions(env=env)
+                    except LocalCliError:
+                        ok_s, raw_s = False, ''
+                    if ok_s and session_name not in raw_s:
+                        raise RuntimeError(f'Session {session_name} disappeared while running {job_id} (poll {poll_failures}, rc={rc})')
+                if poll_failures >= POLL_MAX_FAILURES:
                     raise RuntimeError(f'Lost connection polling {job_id} on {session_name} after {poll_failures} tries (rc={rc}): {out[:400]}')
-                print(f'[colab-pool] Poll hiccup ({poll_failures}/4, rc={rc}); retrying in 5s (not counted as job time)...',
+                backoff_s = POLL_FAIL_BACKOFF_S[min(poll_failures - 1, len(POLL_FAIL_BACKOFF_S) - 1)]
+                print(f'[colab-pool] Poll hiccup ({poll_failures}/{POLL_MAX_FAILURES}, rc={rc}); retrying in {backoff_s}s (not counted as job time)...',
                       file=sys.stderr, flush=True)
                 # Credit the hiccup back, but only up to HICCUP_CREDIT_S in total: a VM whose polls keep failing
-                # (3 of every 4) must still run into the job's hard upper bound instead of billing for ever.
-                credit = min(time.monotonic() - attempt_started + 5.0, HICCUP_CREDIT_S - hiccup_credit)
+                # must still run into the job's hard upper bound instead of billing for ever.
+                credit = min(time.monotonic() - attempt_started + backoff_s, HICCUP_CREDIT_S - hiccup_credit)
                 hiccup_credit += credit
                 deadline += max(credit, 0.0)
-                time.sleep(5)
+                time.sleep(backoff_s)
                 continue
             poll_failures = 0
             if time.monotonic() - verified_at > CLI_REFRESH_S:
@@ -2787,9 +3160,12 @@ def run_pooled_job(source, job_kind, requested_machine, job_payload, stage_dir, 
                         timings['recording_wait_s'] = round(recording_started - t_exec, 2)
                     recording_probe = probe[-64:]
             offset = int(parsed.get('offset', offset))
+            got_partial = False
             if job_kind == 'demo' and parsed.get('partial'):
+                before_n = len(downloaded_partials)
                 download_finished_demos(session_name, job_id, parsed['partial'], stage_dir, extract_to,
-                                        downloaded_partials, env=env)
+                                        downloaded_partials, env=env, on_downloaded=on_demo_downloaded)
+                got_partial = len(downloaded_partials) > before_n
             if parsed.get('done') is not None:
                 # Drain any trailing bytes written right before done.json.
                 if len(raw_chunk) == 131072:
@@ -2800,7 +3176,7 @@ def run_pooled_job(source, job_kind, requested_machine, job_payload, stage_dir, 
                 break
             if not parsed.get('alive'):
                 raise RuntimeError(f'Remote job {job_id} (pid={remote_pid}) exited unexpectedly without writing done.json')
-            time.sleep(6.0)
+            time.sleep(POLL_SLEEP_ACTIVE_S if (raw_chunk or got_partial) else POLL_SLEEP_IDLE_S)
 
         timings['exec_s'] = round(time.monotonic() - t_exec, 2)
         exec_rc = int(done_info.get('exit_code', 1))
@@ -2842,26 +3218,34 @@ def run_pooled_job(source, job_kind, requested_machine, job_payload, stage_dir, 
     finally:
         if not job_finished and remote_pid is not None:
             if job_kind == 'demo':
-                # Timeout/failure/interrupt: take every scene packed before the kill, then stop the job.
+                # Timeout/failure/poll-loss/interrupt: rescue every scene packed on the VM (and check if done.json landed).
                 try:
                     rescue_code = (
                         'import json\n'
                         'from pathlib import Path\n'
-                        f'p = Path("/content/jobs/{job_id}") / "partial"\n'
+                        f'j = Path("/content/jobs/{job_id}")\n'
+                        'p = j / "partial"\n'
                         'partial = sorted(x.name for x in p.glob("*.tar.gz")) if p.is_dir() else []\n'
-                        f'print({JSON_SENTINEL!r} + json.dumps({{"partial": partial}}))\n'
+                        'has_tar = (j / "download.tar.gz").is_file()\n'
+                        f'print({JSON_SENTINEL!r} + json.dumps({{"partial": partial, "has_tar": has_tar}}))\n'
                     )
-                    with file_lock(POOL_DIR / f'rpc-{session_name}.lock'):
-                        rc, _, rescued = exec_snippet(session_name, rescue_code, timeout=POLL_TIMEOUT_S, env=env)
-                    if rc == 0 and isinstance(rescued, dict):
+                    rescued = None
+                    for probe_try in range(1, RESCUE_DOWNLOAD_ATTEMPTS + 1):
+                        with file_lock(POOL_DIR / f'rpc-{session_name}.lock'):
+                            rc, _, rescued = exec_snippet(session_name, rescue_code, timeout=POLL_TIMEOUT_S, env=env)
+                        if rc == 0 and isinstance(rescued, dict):
+                            break
+                        if probe_try < RESCUE_DOWNLOAD_ATTEMPTS:
+                            time.sleep(5)
+                    if isinstance(rescued, dict):
                         names = rescued.get('partial') or ()
-                        for attempt in (1, 2):  # the kill below removes the job dir: retry a failed download once
+                        for attempt in range(1, RESCUE_DOWNLOAD_ATTEMPTS + 1):
                             download_finished_demos(session_name, job_id, names, stage_dir, extract_to,
-                                                    downloaded_partials, env=env)
+                                                    downloaded_partials, env=env, on_downloaded=on_demo_downloaded)
                             if all(name in downloaded_partials for name in names):
                                 break
-                            if attempt == 1:
-                                time.sleep(3)
+                            if attempt < RESCUE_DOWNLOAD_ATTEMPTS:
+                                time.sleep(5)
                         missing = [name for name in names if name not in downloaded_partials]
                         if missing:
                             print(f'[colab-pool] Finished scenes {missing} could not be downloaded from {job_id}; '
@@ -2869,11 +3253,8 @@ def run_pooled_job(source, job_kind, requested_machine, job_payload, stage_dir, 
                 except Exception as exc:  # the VM may be unreachable; the incremental downloads already landed
                     print(f'[colab-pool] Could not fetch finished scenes from {job_id} before stopping it: {exc!r}',
                           file=sys.stderr, flush=True)
-            prev = signal.signal(signal.SIGINT, signal.SIG_IGN)
-            try:
+            with _ignore_sigint():
                 kill_remote_job(session_name, kind, remote_pid, job_id, env=env)
-            finally:
-                signal.signal(signal.SIGINT, prev)
         release_job_slot(job_id, job_finished)
         for temp in (bundle_path, job_path, tar_path):
             temp.unlink(missing_ok=True)
@@ -2921,10 +3302,12 @@ def cmd_status(_args):
 
     now = time.time()
     print(f'Colab pool state ({STATE_PATH}):')
-    print(f'  slots per VM: highmem={vm_cap("highmem")} l4={vm_cap("l4")} (weights: smoke=1, capture/demo=2)')
-    print(f'  max warm VMs: highmem={max_vms("highmem")} l4={max_vms("l4")}; '
-          f'capture/demo per VM: highmem={capture_cap("highmem")} l4={capture_cap("l4")}')
-    print(f'  idle auto-stop: highmem={idle_seconds("highmem") / 60:.1f} min, l4={idle_seconds("l4") / 60:.1f} min')
+    print('  slots per VM: ' + ' '.join(f'{k}={vm_cap(k)}' for k in sorted(MACHINES))
+          + ' (weights: smoke=1, capture/demo=2)')
+    print('  max warm VMs: ' + ' '.join(f'{k}={max_vms(k)}' for k in sorted(MACHINES))
+          + '; demo per VM: ' + ' '.join(f'{k}={demo_cap(k)}' for k in sorted(MACHINES))
+          + '; capture per VM: ' + ' '.join(f'{k}={capture_cap(k)}' for k in sorted(MACHINES)))
+    print('  idle auto-stop: ' + ', '.join(f'{k}={idle_seconds(k) / 60:.1f} min' for k in sorted(MACHINES)))
     wd = state.get('watchdog')
     wd_str = f'running pid={wd["pid"]}' if watchdog_alive(state) else 'not running'
     print(f'  watchdog: {wd_str}')
@@ -2940,10 +3323,12 @@ def cmd_status(_args):
                         if sess.get('idle_since') is not None else 'busy')
                 print(f'    {kind:<8} {name}  ready={sess.get("ready")}  '
                       f'slots={session_weight(state, name)}/{vm_cap(kind)}  '
+                      f'demo={session_demos(state, name)}/{demo_cap(kind)}  '
                       f'capture={session_captures(state, name)}/{capture_cap(kind)}  {idle}'
                       + (f'  verified {now - sess["last_verified_at"]:.0f}s ago' if sess.get('ready') else ''))
                 for j in (j for j in state['active_jobs'].values() if j['session'] == name):
-                    print(f'      {j["job_id"]}  {j["job_kind"]}  local_pid={j["pid"]} remote_pid={j.get("remote_pid")}  '
+                    disp = f' disp=:{99 + int(j["display_index"])}' if 'display_index' in j and j['job_kind'] in ('capture', 'demo') else ''
+                    print(f'      {j["job_id"]}  {j["job_kind"]}{disp}  local_pid={j["pid"]} remote_pid={j.get("remote_pid")}  '
                           f'age={now - j["since"]:.0f}s  {j["label"]}')
     if state['waiters']:
         print('  waiting queue:')
@@ -2953,7 +3338,7 @@ def cmd_status(_args):
     for kind, block in sorted(state['alloc'].items()):
         if block['until'] > now:
             print(f'  allocation of {kind} paused for {block["until"] - now:.0f}s more '
-                  f'(consecutive local CLI failures: {block["fails"]})')
+                  f'(refusals={block.get("refusals", 0)}, local_fails={block.get("fails", 0)})')
 
     try:
         ok, raw, _ = list_sessions()

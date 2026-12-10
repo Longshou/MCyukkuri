@@ -4,20 +4,27 @@
 Usage:
     <py> scripts/demo_record.py [--worktree PATH] [--reuse DIR] [--camera auto|vantage]
         [--follow-offset L U F] [--step 1] [--tick-rate 5] [--max-seconds 40]
-        [--list-cameras] [--no-inbox] [--view VIEW_ID ...] <scene> [...]
+        [--from-demo-needed] [--no-early-stop] [--list-cameras] [--no-inbox]
+        [--view VIEW_ID ...] [scene ...]
 
 When `--worktree` is omitted and HEAD differs from `.local/experimental-map/museum-runtime.json`, reuses or creates
-a detached worktree `.worktrees/demo-<sha9>`. Runs `capture_museum.py --smoke-commands --sample-window` with
-`--hide-names` (default `--step 1 --tick-rate 5` so every game tick is captured at 1x 20 fps without `minterpolate`;
-dual-protagonist scenes drop to 2 tps and composite side-by-side). `--camera auto` derives close-up follow targets
-from `protagonists` / `smoke.commands` / `scn_lead` / first tagged yukkuri, honors `demo_ticks` and `demo_offset`,
-and shifts camera within a ±65° front arc when occluded or within 1.5 blocks of a wall for >4 ticks. Maps all faces,
-clips and beats to Chinese labels (never raw IDs), splits long runs at action boundaries (`--max-seconds`, predator
-scenes stop ~4s after first death), encodes MP4 via `preview.py`, writes `.local/previews/demo-<scene>/` (including
-`subtitles.json`, `frame_coverage`, `digest.json`/`digest.md`), and registers `--kind motion` in the review inbox
-(rolled into the `demos` rollup card) unless `--no-inbox`. Offline tests: `<py> scripts/test_demo_record.py`.
+a detached worktree `.worktrees/demo-<sha9>`. Launches the hidden capture client directly (skipping the unused
+`capture_museum.py` pose readout/contact sheet), packs short scenes into one client session to amortize startup
+and museum build, stops a scene early once its own completion signal (`demo_stop`, predator story end, or all
+`smoke.expect` + `smoke.milestones` + `smoke.commands`) plus a short tail has been recorded (opt out with
+`--no-early-stop` or `--window`), and retries any failed/crashed scene once before reporting it by name.
+Default `--step 1 --tick-rate 5` records every game tick at 1x 20 fps (dual-protagonist scenes use 2 tps and
+composite side-by-side). `--camera auto` derives close-up follow targets from `protagonists` / `smoke.commands` /
+`scn_lead` / first tagged yukkuri, honors `demo_ticks` and `demo_offset`, and shifts within a ±65° front arc when
+occluded. Burns Chinese-only subtitles with cached bands and pipes raw RGB frames directly into `ffmpeg` (no temp
+PNG round-trip), writes `.local/previews/demo-<scene>/` (`subtitles.json`, `frame_coverage`, `digest.json`/`.md`),
+and registers `--kind motion` in the review inbox unless `--no-inbox`. `--from-demo-needed` records every
+watch-only scene currently listed by `playtest_list.py --demo-needed`. Offline tests: `<py> scripts/test_demo_record.py`.
 """
 import argparse
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import nullcontext
 import html
 import importlib
 import json
@@ -25,9 +32,14 @@ import math
 import os
 from pathlib import Path
 import re
+import secrets
+import shlex
+import shutil
+import signal
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 
 from PIL import Image, ImageDraw
@@ -851,37 +863,51 @@ def subtitle_at(timeline, game_time, labels):
     )
 
 
-PREDATOR_LOG_RE = re.compile(r'\[predator\]\s+\S+\s+#\d+\s+uuid=')
+PREDATOR_LOG_RE = re.compile(r'\[predator\]\s+\S+\s+#\d+\s+uuid=\S+\s+t=(\d+)\b')
 DEATH_LOG_RE = re.compile(r'\[body\]\s+\S+\s+#\d+\s+uuid=\S+\s+t=(\d+)\s+.*death settled')
 STORY_TAIL_TICKS = 80
+EARLY_STOP_TAIL_TICKS = 120
+EARLY_STOP_SPEECH_MAX_TICKS = 200
+EARLY_STOP_FLUSH_TICKS = 4
+PNG_FRAME_RE = re.compile(r'^tick-(\d+)-at-(\d+)-frame-(\d+)\.png$')
+TRACE_T_RE = re.compile(r'"t":\s*(\d+)')
+LOG_T_RE = re.compile(r'\bt=(\d+)\b')
+CAPTURE_DONE_RE = re.compile(r'\[capture\]\s+scene=(\S+)\s+frames=(\d+)\s+seconds=([0-9.]+)')
+_INBOX_LOCK = threading.Lock()
 
 
 def trim_to_story(frames, log_lines, max_seconds, stop=None):
     """A predator's attack is filmed only up to its first kill (or the scene's own first-attack stop beat) plus a short
     tail, and never past the first video segment: nobody wants to watch the bodies afterwards."""
+    if not frames:
+        return frames
+    start_gt = int(frames[0]['gameTime']) - int(frames[0]['tick'])
+    first_gt = int(frames[0]['gameTime'])
+    end_bound_gt = int(frames[-1]['gameTime'])
     predator = False
     deaths = []
     stops = []
     stop_re, stop_tail = (re.compile(stop[0]), int(stop[1])) if stop else (None, 0)
     for line in log_lines:
-        if not predator and '[predator]' in line and PREDATOR_LOG_RE.search(line):
-            predator = True
+        if not predator and '[predator]' in line and (pm := PREDATOR_LOG_RE.search(line)):
+            if start_gt <= int(pm[1]) <= end_bound_gt:
+                predator = True
         if 'death settled' in line and (m := DEATH_LOG_RE.search(line)):
-            deaths.append(int(m[1]))
+            dt = int(m[1])
+            if first_gt <= dt <= end_bound_gt:
+                deaths.append(dt)
         if stop_re is not None and (m := stop_re.search(line)):
-            stops.append(int(m[1]))
+            st = int(m[1])
+            if first_gt <= st <= end_bound_gt:
+                stops.append(st)
     if not predator and not stops:
         return frames
-    first_gt = int(frames[0]['gameTime'])
     limit_tick = frames[0]['tick'] + max(20, int(round(max_seconds * 20)))
     end_gt = None
     if stops:
-        hits = [t for t in stops if t >= first_gt]
-        if hits:
-            end_gt = min(hits) + stop_tail
-    kills = [t for t in deaths if t >= first_gt]
-    if kills:
-        kill_end = min(kills) + STORY_TAIL_TICKS
+        end_gt = min(stops) + stop_tail
+    if deaths:
+        kill_end = min(deaths) + STORY_TAIL_TICKS
         end_gt = kill_end if end_gt is None else min(end_gt, kill_end)
     kept = [row for row in frames if row['tick'] <= limit_tick and (end_gt is None or int(row['gameTime']) <= end_gt)]
     return kept or frames[:1]
@@ -971,59 +997,93 @@ def wrap_text(draw, text, fnt, max_width):
     return lines
 
 
-def burn_subtitles(image, header_text, sub, fonts):
-    """Overlay top-left timestamp header and bottom cinema-style subtitle band onto a PIL image."""
-    rgba = image.convert('RGBA')
-    overlay = Image.new('RGBA', rgba.size, (0, 0, 0, 0))
-    draw = ImageDraw.Draw(overlay)
-    w, h = rgba.size
-    header_font, action_font, speech_font, beat_font = fonts
+def _composite_region(rgb, box, overlay):
+    x0, y0, x1, y1 = box
+    if x1 <= x0 or y1 <= y0:
+        return
+    patch = rgb.crop(box).convert('RGBA')
+    merged = Image.alpha_composite(patch, overlay).convert('RGB')
+    rgb.paste(merged, (x0, y0))
 
-    # Top-left scene & time pill.
-    if header_text:
-        hb = draw.textbbox((0, 0), header_text, font=header_font)
-        tw, th = hb[2] - hb[0], hb[3] - hb[1]
-        pad_x, pad_y = 12, 6
-        x0, y0 = 14, 12
-        draw.rounded_rectangle((x0, y0, x0 + tw + 2 * pad_x, y0 + th + 2 * pad_y), radius=8, fill=(14, 16, 22, 185))
-        draw.text((x0 + pad_x, y0 + pad_y - hb[1]), header_text, font=header_font, fill=(235, 240, 248, 255))
 
-    # Bottom subtitle band: action (amber), speeches (white), face/clip beat (sky blue).
+def _render_subtitle_band(w, h, sub, fonts):
+    """Render the bottom subtitle band into a tightly bounded RGBA patch (cacheable across identical subtitle ticks)."""
+    _, action_font, speech_font, beat_font = fonts
+    probe = ImageDraw.Draw(Image.new('RGBA', (1, 1)))
     margin_x = max(20, w // 32)
     max_text_w = w - 2 * margin_x - 32
     rows = []
     if sub['action']:
-        for ln in wrap_text(draw, sub['action'], action_font, max_text_w):
+        for ln in wrap_text(probe, sub['action'], action_font, max_text_w):
             rows.append((ln, action_font, (255, 214, 102, 255)))
     for sp in sub['speeches']:
-        for ln in wrap_text(draw, sp, speech_font, max_text_w):
+        for ln in wrap_text(probe, sp, speech_font, max_text_w):
             rows.append((ln, speech_font, (255, 255, 255, 255)))
     if sub['beat']:
-        for ln in wrap_text(draw, sub['beat'], beat_font, max_text_w):
+        for ln in wrap_text(probe, sub['beat'], beat_font, max_text_w):
             rows.append((ln, beat_font, (158, 214, 255, 255)))
+    if not rows:
+        return None
+    gap = max(4, h // 120)
+    pad_y = max(10, h // 64)
+    metrics = []
+    total_h = 2 * pad_y - gap
+    for text, fnt, color in rows:
+        bb = probe.textbbox((0, 0), text, font=fnt)
+        lh = max(bb[3] - bb[1], fnt.size)
+        lw = bb[2] - bb[0]
+        metrics.append((text, fnt, color, lw, lh, bb[1]))
+        total_h += lh + gap
+    box_y1 = h - max(14, h // 48)
+    box_y0 = max(60, box_y1 - total_h)
+    rx0, ry0 = max(0, margin_x - 2), max(0, box_y0 - 2)
+    rx1, ry1 = min(w, w - margin_x + 2), min(h, box_y1 + 2)
+    overlay = Image.new('RGBA', (rx1 - rx0, ry1 - ry0), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(overlay)
+    draw.rounded_rectangle((margin_x - rx0, box_y0 - ry0, w - margin_x - rx0, box_y1 - ry0),
+                           radius=10, fill=(12, 14, 20, 205))
+    y = box_y0 + pad_y - ry0
+    for text, fnt, color, lw, lh, top_off in metrics:
+        tx = (w - lw) // 2 - rx0
+        draw.text((tx, y - top_off), text, font=fnt, fill=color, stroke_width=2, stroke_fill=(8, 10, 14, 230))
+        y += lh + gap
+    return (rx0, ry0, rx1, ry1), overlay
 
-    if rows:
-        gap = max(4, h // 120)
-        pad_y = max(10, h // 64)
-        pad_x = 18
-        metrics = []
-        total_h = 2 * pad_y - gap
-        for text, fnt, color in rows:
-            bb = draw.textbbox((0, 0), text, font=fnt)
-            lh = max(bb[3] - bb[1], fnt.size)
-            lw = bb[2] - bb[0]
-            metrics.append((text, fnt, color, lw, lh, bb[1]))
-            total_h += lh + gap
-        box_y1 = h - max(14, h // 48)
-        box_y0 = max(60, box_y1 - total_h)
-        draw.rounded_rectangle((margin_x, box_y0, w - margin_x, box_y1), radius=10, fill=(12, 14, 20, 205))
-        y = box_y0 + pad_y
-        for text, fnt, color, lw, lh, top_off in metrics:
-            tx = (w - lw) // 2
-            draw.text((tx, y - top_off), text, font=fnt, fill=color, stroke_width=2, stroke_fill=(8, 10, 14, 230))
-            y += lh + gap
 
-    return Image.alpha_composite(rgba, overlay).convert('RGB')
+def burn_subtitles(image, header_text, sub, fonts, _cache=None):
+    """Overlay top-left timestamp header and bottom cinema-style subtitle band onto a PIL image."""
+    rgb = image.copy() if image.mode == 'RGB' else image.convert('RGB')
+    w, h = rgb.size
+    header_font = fonts[0]
+
+    # Top-left scene & time pill: composite only its small bounding box instead of the whole frame.
+    if header_text:
+        probe = ImageDraw.Draw(Image.new('RGBA', (1, 1)))
+        hb = probe.textbbox((0, 0), header_text, font=header_font)
+        tw, th = hb[2] - hb[0], hb[3] - hb[1]
+        pad_x, pad_y = 12, 6
+        x0, y0 = 14, 12
+        x1, y1 = min(w, x0 + tw + 2 * pad_x + 2), min(h, y0 + th + 2 * pad_y + 2)
+        if x1 > x0 and y1 > y0:
+            pill = Image.new('RGBA', (x1 - x0, y1 - y0), (0, 0, 0, 0))
+            pdraw = ImageDraw.Draw(pill)
+            pdraw.rounded_rectangle((0, 0, tw + 2 * pad_x, th + 2 * pad_y), radius=8, fill=(14, 16, 22, 185))
+            pdraw.text((pad_x, pad_y - hb[1]), header_text, font=header_font, fill=(235, 240, 248, 255))
+            _composite_region(rgb, (x0, y0, x1, y1), pill)
+
+    # Bottom subtitle band: reuse the rendered RGBA patch whenever the subtitle text did not change.
+    key = (w, h, sub['action'], tuple(sub['speeches']), sub['beat'])
+    if _cache is not None and key in _cache:
+        band = _cache[key]
+    else:
+        band = _render_subtitle_band(w, h, sub, fonts)
+        if _cache is not None:
+            if len(_cache) >= 64:
+                _cache.clear()
+            _cache[key] = band
+    if band is not None:
+        _composite_region(rgb, band[0], band[1])
+    return rgb
 
 
 def demo_page(timeline, labels):
@@ -1103,13 +1163,17 @@ def render_demo_page(scene, view_dir, log_path, topic, labels, decision=None,
     thumb_saved = False
 
     with preview.staging(topic) as stage:
-        with tempfile.TemporaryDirectory(dir=stage) as work_dir:
-            work = Path(work_dir)
-            for seg_idx, seg_frames in enumerate(segments, 1):
-                video_name = 'demo.mp4' if len(segments) == 1 else f'demo-{seg_idx:02d}.mp4'
-                rendered_paths = []
-                durations = []
-                seg_t0 = seg_frames[0]['tick']
+        sub_cache = {}
+        ffmpeg_exe = str(preview.ffmpeg_path())
+        for seg_idx, seg_frames in enumerate(segments, 1):
+            video_name = 'demo.mp4' if len(segments) == 1 else f'demo-{seg_idx:02d}.mp4'
+            durations = []
+            seg_t0 = seg_frames[0]['tick']
+            proc = None
+            first_burned = None
+            cum_dur = 0.0
+            frames_written = 0
+            try:
                 for i, row in enumerate(seg_frames):
                     src_img = view_dir / row['file']
                     if not src_img.is_file():
@@ -1129,35 +1193,67 @@ def render_demo_page(scene, view_dir, log_path, topic, labels, decision=None,
                             last_second = second_view.get(row['requested'], last_second)
                             if last_second is not None:
                                 img = side_by_side(img, last_second)
-                        burned = burn_subtitles(img, header, sub, fonts)
-                    out_png = work / f'seg{seg_idx:02d}_{i:05d}.png'
-                    burned.save(out_png)
-                    rendered_paths.append(out_png)
+                        burned = burn_subtitles(img, header, sub, fonts, _cache=sub_cache)
+                    if first_burned is None:
+                        first_burned = burned.copy()
                     if not thumb_saved and (sub['speeches'] or sub['action'] or i == len(seg_frames) // 2):
                         thumb = burned.copy()
                         thumb.thumbnail((640, 360))
                         thumb.save(stage / 'thumb.jpg', quality=88)
                         thumb_saved = True
+                    if proc is None:
+                        fw, fh = burned.size
+                        proc = subprocess.Popen(
+                            [ffmpeg_exe, '-hide_banner', '-loglevel', 'error', '-y',
+                             '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{fw}x{fh}', '-r', str(fps), '-i', '-',
+                             '-vf', 'pad=ceil(iw/2)*2:ceil(ih/2)*2',
+                             '-c:v', 'libx264', '-preset', 'fast', '-crf', '23',
+                             '-pix_fmt', 'yuv420p', '-movflags', '+faststart', str(stage / video_name)],
+                            stdin=subprocess.PIPE, stderr=subprocess.PIPE,
+                        )
                     dur = max(seg_frames[i + 1]['tick'] - row['tick'], 1) / 20.0 if i + 1 < len(seg_frames) else 1 / 20.0
                     durations.append(dur)
-                if not thumb_saved and rendered_paths:
-                    with Image.open(rendered_paths[0]) as fallback:
-                        thumb = fallback.copy()
-                        thumb.thumbnail((640, 360))
-                        thumb.save(stage / 'thumb.jpg', quality=88)
-                        thumb_saved = True
-                preview.encode_timed_video(rendered_paths, durations, stage / video_name, fps=fps)
-                seg_dur = round(sum(durations), 2)
-                seg_actions = [a['text'] for a in timeline['player_actions']
-                               if seg_frames[0]['gameTime'] <= a['tick'] <= seg_frames[-1]['gameTime']]
-                caption = (f'第 {seg_idx}/{len(segments)} 段 · {seg_dur:.1f}s（tick {seg_t0}–{seg_frames[-1]["tick"]}）'
-                           if len(segments) > 1 else f'1 倍速 · {seg_dur:.1f}s（tick {seg_t0}–{seg_frames[-1]["tick"]}）')
-                video_entries.append(dict(
-                    file=video_name, duration_seconds=seg_dur, frames=len(seg_frames),
-                    first_tick=seg_t0, last_tick=seg_frames[-1]['tick'],
-                    first_game_time=seg_frames[0]['gameTime'], last_game_time=seg_frames[-1]['gameTime'],
-                    actions=seg_actions, caption=caption,
-                ))
+                    cum_dur += dur
+                    target_out = max(frames_written + 1, round(cum_dur * fps))
+                    raw_rgb = burned.tobytes()
+                    for _ in range(target_out - frames_written):
+                        proc.stdin.write(raw_rgb)
+                    frames_written = target_out
+                if not thumb_saved and first_burned is not None:
+                    thumb = first_burned
+                    thumb.thumbnail((640, 360))
+                    thumb.save(stage / 'thumb.jpg', quality=88)
+                    thumb_saved = True
+                if proc is not None:
+                    proc.stdin.close()
+                    err = proc.stderr.read().decode('utf-8', errors='replace')
+                    proc.stderr.close()
+                    rc = proc.wait()
+                    if rc != 0:
+                        raise RuntimeError(f'ffmpeg failed for {video_name} (exit {rc}): {err.strip()}')
+            except BaseException:
+                if proc is not None:
+                    for pipe in (proc.stdin, proc.stderr):
+                        try:
+                            if pipe is not None:
+                                pipe.close()
+                        except OSError:
+                            pass
+                    if proc.poll() is None:
+                        proc.kill()
+                        proc.wait()
+                raise
+            seg_dur = round(sum(durations), 2)
+            seg_actions = [a['text'] for a in timeline['player_actions']
+                           if seg_frames[0]['gameTime'] <= a['tick'] <= seg_frames[-1]['gameTime']]
+            caption = (f'第 {seg_idx}/{len(segments)} 段 · {seg_dur:.1f}s（tick {seg_t0}–{seg_frames[-1]["tick"]}）'
+                       if len(segments) > 1 else f'1 倍速 · {seg_dur:.1f}s（tick {seg_t0}–{seg_frames[-1]["tick"]}）')
+            video_entries.append(dict(
+                file=video_name, duration_seconds=seg_dur, frames=len(seg_frames),
+                first_tick=seg_t0, last_tick=seg_frames[-1]['tick'],
+                first_game_time=seg_frames[0]['gameTime'], last_game_time=seg_frames[-1]['gameTime'],
+                actions=seg_actions, caption=caption,
+            ))
 
         timeline_out = dict(
             **timeline,
@@ -1181,11 +1277,12 @@ def render_demo_page(scene, view_dir, log_path, topic, labels, decision=None,
         preview.write_json(stage / 'topic.json', dict(title=page_title, command='demo_record', inputs=inputs))
 
     if add_inbox:
-        preview.inbox(argparse.Namespace(
-            action='add', id=topic, title=page_title,
-            url=f'../{topic}/index.html', decision=final_decision,
-            entry=None, look_only=False, kind='motion', scene=None, questions_json=None,
-        ))
+        with _INBOX_LOCK:
+            preview.inbox(argparse.Namespace(
+                action='add', id=topic, title=page_title,
+                url=f'../{topic}/index.html', decision=final_decision,
+                entry=None, look_only=False, kind='motion', scene=None, questions_json=None,
+            ))
 
     out_dir = preview.OUT / topic
     return dict(
@@ -1243,57 +1340,666 @@ def resolve_demo_source(args, root=ROOT, common=None):
     return wt, f'created detached worktree at runtime {runtime_commit[:9]} (leave cleanup to lead)'
 
 
-def run_capture(source, scene_id, first, last, step, args, follow_schedule=(), follow_extra=None, follow_offset=None):
-    """Run capture_museum.py --smoke-commands --sample-window and return its output directory."""
-    cmd = [
-        sys.executable, str(source / 'scripts/capture_museum.py'),
-        '--smoke-commands',
-        '--sample-window', str(first), str(last), str(step),
-        # Two cameras per tick (the second protagonist is saved in the same tick) need the client a little longer per tick.
-        '--tick-rate', str(min(args.tick_rate, DUAL_TICK_RATE) if follow_extra else args.tick_rate),
-        '--hide-names',
-        '--size', str(args.size[0]), str(args.size[1]),
-    ]
-    if args.worktree is not None:
-        cmd += ['--worktree', str(source)]
-    if args.no_wait:
-        cmd.append('--no-wait')
-    if args.slots is not None:
-        cmd += ['--slots', str(args.slots)]
-    for view in args.view or ():
-        cmd += ['--view', view]
-    if args.camera == 'vantage':
-        cmd.append('--vantage')
-    elif follow_schedule:
-        for sched_tick, selector in follow_schedule:
-            cmd += ['--follow-at', str(sched_tick), selector]
-        offset = follow_offset if follow_offset is not None else DEFAULT_FOLLOW_OFFSET
-        cmd += ['--follow-offset', *(str(v) for v in offset)]
-        if follow_extra:
-            cmd += ['--follow-extra', follow_extra]
-    cmd.append(scene_id)
+class SceneCompletionWatcher:
+    """Detect when a recording scene's own performance has completed so we stop after a short tail instead of
+    waiting out the worst-case smoke tick cap. Never fires before all smoke commands, expect regexes and
+    milestone steps (or demo_stop / predator story end) have appeared in the live server log."""
 
-    lines = []
-    with subprocess.Popen(cmd, text=True, encoding='utf-8', errors='replace',
-                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                          env={**os.environ, 'PYTHONUTF8': '1'}) as proc:
-        for line in proc.stdout:
-            print(line, end='', flush=True)
-            lines.append(line)
-        code = proc.wait()
-    output_text = ''.join(lines)
-    if code != 0:
-        raise RuntimeError(f'capture_museum.py failed for {scene_id} (exit {code})')
-    match = re.search(r'^Capture output:\s*(.+)$', output_text, re.M)
-    if not match:
-        raise RuntimeError('capture_museum.py did not report Capture output directory')
-    return Path(match[1].strip())
+    def __init__(self, scene, first_tick, last_tick, hold_ticks, max_seconds=40.0,
+                 tail_ticks=EARLY_STOP_TAIL_TICKS, speech_grace_max=EARLY_STOP_SPEECH_MAX_TICKS):
+        self.scene_id = scene.id
+        self.first_tick = int(first_tick)
+        self.last_tick = int(last_tick)
+        self.max_seconds = float(max_seconds)
+        self.tail_ticks = int(tail_ticks)
+        self.speech_grace_max = int(speech_grace_max)
+
+        smoke = getattr(scene, 'smoke', None) or {}
+        stop = getattr(scene, 'demo_stop', None)
+        self.demo_stop_re = re.compile(stop[0]) if stop else None
+        self.demo_stop_tail = int(stop[1]) if stop else 0
+        self.expect_patterns = [re.compile(pat) for pat in smoke.get('expect', ())]
+        self.milestone_paths = []
+        for path in smoke.get('milestones', ()):
+            steps = []
+            for _, pred in path.get('steps', ()):
+                if isinstance(pred, str) and pred.startswith('seen:'):
+                    _, cat, pat = pred.split(':', 2)
+                    steps.append((cat, re.compile(pat), re.compile(rf'\[{re.escape(cat)}\][^\n]*{pat}')))
+            if steps:
+                self.milestone_paths.append(steps)
+        commands = smoke.get('commands', ())
+        self.last_cmd_tick = hold_ticks + max((int(t) for t, _ in commands), default=0) if commands else 0
+
+        self.start_gt = None
+        self.latest_gt = None
+        self.predator_seen = False
+        self.first_kill_gt = None
+        self.demo_stop_gt = None
+        self.max_speech_until = None
+        self._legacy = []
+        self._unmatched_expects = list(self.expect_patterns)
+        self._milestone_cursors = [0] * len(self.milestone_paths)
+        self._criteria_done_gt = None
+
+    @property
+    def has_criteria(self):
+        return bool(self.demo_stop_re or self.expect_patterns or self.milestone_paths)
+
+    def _milestones_done(self):
+        return all(cur >= len(steps) for cur, steps in zip(self._milestone_cursors, self.milestone_paths))
+
+    def set_start_gt(self, start_gt):
+        if self.start_gt is None and start_gt is not None:
+            self.start_gt = int(start_gt)
+
+    def feed_lines(self, lines):
+        legacy_dirty = False
+        first_gt = (self.start_gt + self.first_tick) if self.start_gt is not None else None
+        for line in lines:
+            if '[trace] ' in line:
+                if tm := TRACE_T_RE.search(line):
+                    t = int(tm[1])
+                    if self.latest_gt is None or t > self.latest_gt:
+                        self.latest_gt = t
+                if not self._milestones_done() and ('"k":"ev"' in line or '"k": "ev"' in line):
+                    try:
+                        row = json.loads(line.split('[trace] ', 1)[1])
+                    except ValueError:
+                        continue
+                    if row.get('k') == 'ev':
+                        cat = row.get('cat')
+                        msg = row.get('msg', '')
+                        for idx, steps in enumerate(self.milestone_paths):
+                            cur = self._milestone_cursors[idx]
+                            if cur < len(steps) and steps[cur][0] == cat and steps[cur][1].search(msg):
+                                self._milestone_cursors[idx] = cur + 1
+                continue
+
+            self._legacy.append(line)
+            legacy_dirty = True
+            if lm := LOG_T_RE.search(line):
+                t = int(lm[1])
+                if self.latest_gt is None or t > self.latest_gt:
+                    self.latest_gt = t
+            if not self.predator_seen and '[predator]' in line and PREDATOR_LOG_RE.search(line):
+                self.predator_seen = True
+            if 'death settled' in line and (dm := DEATH_LOG_RE.search(line)):
+                gt = int(dm[1])
+                if first_gt is None or gt >= first_gt:
+                    if self.first_kill_gt is None or gt < self.first_kill_gt:
+                        self.first_kill_gt = gt
+            if self.demo_stop_re is not None and (sm := self.demo_stop_re.search(line)):
+                gt = int(sm[1])
+                if first_gt is None or gt >= first_gt:
+                    if self.demo_stop_gt is None or gt < self.demo_stop_gt:
+                        self.demo_stop_gt = gt
+            if '[speech]' in line and (sp := SPEECH_RE.search(line)):
+                until = int(sp.group(4))
+                if self.max_speech_until is None or until > self.max_speech_until:
+                    self.max_speech_until = until
+            if not self._milestones_done():
+                for idx, steps in enumerate(self.milestone_paths):
+                    cur = self._milestone_cursors[idx]
+                    if cur < len(steps) and steps[cur][2].search(line):
+                        self._milestone_cursors[idx] = cur + 1
+
+        if legacy_dirty and self._unmatched_expects:
+            text = ''.join(self._legacy)
+            self._unmatched_expects = [pat for pat in self._unmatched_expects if not pat.search(text)]
+
+    def target_stop_tick(self):
+        """Return (target_scene_tick, reason) once completion is reached, else (None, None)."""
+        if self.start_gt is None or self.latest_gt is None:
+            return None, None
+        first_gt = self.start_gt + self.first_tick
+        last_gt = self.start_gt + self.last_tick
+        if self.latest_gt < first_gt:
+            return None, None
+        max_story_gt = first_gt + max(20, int(round(self.max_seconds * 20)))
+
+        if self.demo_stop_gt is not None and self.demo_stop_gt >= first_gt:
+            end_gt = min(last_gt, max_story_gt, self.demo_stop_gt + self.demo_stop_tail)
+            return end_gt - self.start_gt, 'demo_stop'
+
+        if self.predator_seen and self.demo_stop_re is None:
+            if self.first_kill_gt is not None and self.first_kill_gt >= first_gt:
+                end_gt = min(last_gt, max_story_gt, self.first_kill_gt + STORY_TAIL_TICKS)
+                return end_gt - self.start_gt, 'predator_kill'
+            if self.latest_gt >= max_story_gt:
+                return min(last_gt, max_story_gt) - self.start_gt, 'predator_cap'
+
+        if (self.expect_patterns or self.milestone_paths) and not self._unmatched_expects and self._milestones_done():
+            if (self.latest_gt - self.start_gt) >= self.last_cmd_tick:
+                if self._criteria_done_gt is None:
+                    self._criteria_done_gt = self.latest_gt
+                end_gt = self._criteria_done_gt + self.tail_ticks
+                if self.max_speech_until is not None and self.max_speech_until >= self._criteria_done_gt:
+                    end_gt = max(end_gt, min(self.max_speech_until + 20, self._criteria_done_gt + self.speech_grace_max))
+                end_gt = min(end_gt, last_gt)
+                return end_gt - self.start_gt, 'scene_complete'
+
+        return None, None
+
+
+def _scan_png_frames(directory):
+    """Return sorted [(pose_frame, tick, requested, filename)] for screenshot PNGs in ``directory``."""
+    if not Path(directory).is_dir():
+        return []
+    found = []
+    for entry in os.scandir(directory):
+        if entry.is_file() and (m := PNG_FRAME_RE.match(entry.name)):
+            req, tick, pf = int(m[1]), int(m[2]), int(m[3])
+            found.append((pf, tick, req, entry.name))
+    found.sort()
+    return found
+
+
+def resolve_start_gt(view_dir, png_rows=None, log_path=None):
+    """Determine the exact gameTime of scene tick 0 from pose.jsonl + saved PNGs (fallback: first trace in log)."""
+    view_dir = Path(view_dir)
+    if png_rows is None:
+        png_rows = _scan_png_frames(view_dir)
+    pose_path = view_dir / 'pose.jsonl'
+    if png_rows and pose_path.is_file():
+        wanted = {pf: tick for pf, tick, _, _ in png_rows}
+        votes = Counter()
+        with pose_path.open(encoding='utf-8', errors='replace') as fh:
+            for line in fh:
+                if not line.strip():
+                    continue
+                try:
+                    row = json.loads(line)
+                except ValueError:
+                    continue
+                if row.get('k') != 'pose':
+                    continue
+                pf = row.get('f')
+                gt = row.get('t')
+                if isinstance(pf, int) and isinstance(gt, int) and pf in wanted:
+                    votes[gt - wanted[pf]] += 1
+                    if len(votes) == 1 and votes[gt - wanted[pf]] >= 10:
+                        return gt - wanted[pf]
+        if votes:
+            return votes.most_common(1)[0][0]
+    if log_path is not None and Path(log_path).is_file():
+        with Path(log_path).open(encoding='utf-8', errors='replace') as fh:
+            for line in fh:
+                if '[trace] ' in line and (tm := TRACE_T_RE.search(line)):
+                    return int(tm[1])
+    return None
+
+
+def _drop_corrupt_tail_pngs(directory, rows):
+    """Verify trailing PNGs open cleanly after an early stop; drop any partial async tail write."""
+    kept = list(rows)
+    verified = 0
+    while kept and verified < 3:
+        path = Path(directory) / kept[-1][3]
+        try:
+            with Image.open(path) as img:
+                img.load()
+            verified += 1
+        except Exception:
+            kept.pop()
+            verified = 0
+    return kept
+
+
+def synthesize_frames_json(view_dir, log_path=None, max_tick=None):
+    """Build frames.json (and b/frames.json for dual cameras) from saved PNGs after an early client stop."""
+    view_dir = Path(view_dir)
+    rows = _scan_png_frames(view_dir)
+    if max_tick is not None:
+        rows = [r for r in rows if r[1] <= max_tick]
+    rows = _drop_corrupt_tail_pngs(view_dir, rows)
+    if len(rows) < 2:
+        raise RuntimeError(f'Early-stopped capture in {view_dir} has fewer than 2 complete PNG frames ({len(rows)})')
+    start_gt = resolve_start_gt(view_dir, rows, log_path=log_path)
+    if start_gt is None:
+        raise RuntimeError(f'Could not determine start gameTime for early-stopped capture in {view_dir}')
+    first_tick = rows[0][1]
+    frames = [
+        dict(
+            requested=req, tick=tick, gameTime=start_gt + tick, poseFrame=pf,
+            seconds=round((tick - first_tick) / 20.0, 3), file=fname,
+            visible=False, focused=False, cameraReady=True,
+        )
+        for pf, tick, req, fname in rows
+    ]
+    preview.write_json(view_dir / 'frames.json', frames)
+
+    second_dir = view_dir / 'b'
+    if second_dir.is_dir() and not (second_dir / 'frames.json').is_file():
+        b_rows = _scan_png_frames(second_dir)
+        if max_tick is not None:
+            b_rows = [r for r in b_rows if r[1] <= max_tick]
+        b_rows = _drop_corrupt_tail_pngs(second_dir, b_rows)
+        if b_rows:
+            b_frames = [
+                dict(
+                    requested=req, tick=tick, gameTime=start_gt + tick, poseFrame=pf,
+                    seconds=round((tick - first_tick) / 20.0, 3), file=fname,
+                    visible=False, focused=False, cameraReady=True,
+                )
+                for pf, tick, req, fname in b_rows
+            ]
+            preview.write_json(second_dir / 'frames.json', b_frames)
+    return frames
+
+
+def group_client_batches(specs, max_batch_ticks=2400, max_batch_scenes=4):
+    """Pack short scenes into shared client sessions to amortize startup + museum build; place at most one
+    long early-stoppable scene at the tail of a batch (or solo) so early stop never aborts later scenes."""
+    batches = []
+    cur = []
+    cur_cost = 0.0
+    for spec in specs:
+        span = max(1, spec['last'] - spec['first'])
+        cost = span * (2.5 if spec.get('follow_extra') else 1.0)
+        is_long = (span > 1000 or cost > 2200) and spec.get('allow_early_stop', False)
+        if is_long:
+            if cur and len(cur) < max_batch_scenes and cur_cost <= max_batch_ticks // 2:
+                cur.append(spec)
+                batches.append(cur)
+                cur, cur_cost = [], 0.0
+            else:
+                if cur:
+                    batches.append(cur)
+                    cur, cur_cost = [], 0.0
+                batches.append([spec])
+            continue
+        if cur and (len(cur) >= max_batch_scenes or cur_cost + cost > max_batch_ticks):
+            batches.append(cur)
+            cur, cur_cost = [], 0.0
+        cur.append(spec)
+        cur_cost += cost
+    if cur:
+        batches.append(cur)
+    return batches
+
+
+def _terminate_client(proc, wait_s=10.0):
+    """Gracefully terminate the hidden client process (process group on POSIX) with a hard-kill fallback."""
+    if proc.poll() is not None:
+        return
+    try:
+        if os.name != 'nt':
+            os.killpg(proc.pid, signal.SIGTERM)
+        else:
+            proc.terminate()
+    except OSError:
+        pass
+    try:
+        proc.wait(timeout=wait_s)
+    except subprocess.TimeoutExpired:
+        try:
+            if os.name != 'nt':
+                os.killpg(proc.pid, signal.SIGKILL)
+            else:
+                proc.kill()
+        except OSError:
+            pass
+        proc.wait()
+
+
+def _snapshot_log_slice(log_path, start_offset, dst_path):
+    """Copy log_path[start_offset:end] into dst_path so background encoding reads a static per-scene slice."""
+    dst_path = Path(dst_path)
+    dst_path.parent.mkdir(parents=True, exist_ok=True)
+    with Path(log_path).open('rb') as src, dst_path.open('wb') as dst:
+        src.seek(start_offset)
+        shutil.copyfileobj(src, dst)
+        end_offset = src.tell()
+    return end_offset
+
+
+def record_client_batch(source, builder, batch_specs, args, hold_ticks,
+                        capture_root=None, on_scene_ready=None):
+    """Launch ONE hidden Minecraft client for ``batch_specs`` without running capture_museum's unused pose
+    readout/contact sheet. Calls ``on_scene_ready(spec, view_dir, scene_log_path)`` as each scene finishes
+    and supports early stop on the final scene's completion signal.
+
+    Returns ``(output_dir, completed_ids, errors_by_scene, batch_timings)``.
+    """
+    import capture_museum as cap
+    import smoke_museum as smoke
+    import smoke_slots as slots
+
+    scene_names = ' '.join(spec['sid'] for spec in batch_specs)
+    lock_ctx = nullcontext() if args.no_capture_lock else cap.capture_lock()
+    with lock_ctx, slots.slot('capture', scene_names, args.slots):
+        if not args.no_capture_lock:
+            server.wait_closed(not args.no_wait)
+        runtime, java = server.installed_runtime()
+        if args.worktree is None:
+            smoke.require_runtime_commit(runtime)
+
+        base_dir = Path(capture_root) if capture_root is not None else (server.COMMON / '.local/captures')
+        output = base_dir / (time.strftime('%Y%m%d-%H%M%S') + '-' + secrets.token_hex(3))
+        instance = output / 'instance'
+        t_pack = time.monotonic()
+        pack = smoke.build_pack(builder, instance)
+        seed = server.COMMON / '.local/experimental-map/museum-seed/level.dat'
+        builder.level_metadata(seed).save(pack.parent.parent / 'level.dat')
+        (instance / 'options.txt').write_text(
+            'lang:zh_cn\nguiScale:2\nrenderDistance:10\nsimulationDistance:8\nmaxFps:60\nenableVsync:false\n'
+            'onboardAccessibility:false\nautoJump:false\npauseOnLostFocus:false\ntutorialStep:none\n'
+            'narrator:0\nsoundCategory_master:0.0\nchatVisibility:2\n', encoding='utf-8')
+        (instance / 'config').mkdir()
+        (instance / 'config/fml.toml').write_text('earlyWindowControl=false\n', encoding='utf-8')
+
+        plan = []
+        functions = pack / 'data/mcylab/function'
+        (functions / 'capture').mkdir()
+        for spec in batch_specs:
+            scene = spec['scene']
+            view_id = spec['view_id']
+            settings = {k: v for k, v in spec['view_settings'].items() if v is not None}
+            if spec['schedule']:
+                settings.pop('look_at', None)
+                settings.pop('position', None)
+                settings['follow'] = spec['schedule'][0][1]
+                settings['follow_schedule'] = [[tick, sel] for tick, sel in spec['schedule']]
+                if spec['follow_extra']:
+                    settings['follow_extra'] = spec['follow_extra']
+                settings['offset'] = list(spec['offset'])
+            elif settings.get('follow') and args.follow_offset is not None:
+                settings['offset'] = list(spec['offset'])
+            settings['tick_rate'] = spec['tick_rate']
+            settings['sample_window'] = True
+            for point in ('look_at', 'position'):
+                if point in settings:
+                    x, y, z = settings[point]
+                    settings = dict(settings, **{point: (scene.anchor[0] + x, builder.FEET + y, scene.anchor[1] + z)})
+            view_fn = f'function mcylab:view/{scene.id}'
+            (functions / f'capture/{view_id}_names.mcfunction').write_text(
+                'execute as @e[type=!minecraft:player,nbt={CustomNameVisible:1b}] run data modify entity @s CustomNameVisible set value 0b\n'
+                f'schedule function mcylab:capture/{view_id}_names 10t replace\n', encoding='utf-8')
+            with (functions / f'field/{scene.field}/clear.mcfunction').open('a', encoding='utf-8') as out_fh:
+                out_fh.write(f'\nschedule clear mcylab:capture/{view_id}_names\n')
+            names = f'function mcylab:capture/{view_id}_names\n'
+            interactions = (f'function mcylab:smoke/{scene.id}/start\n'
+                            if scene.smoke and scene.smoke.get('commands') else '')
+            if 'prepare' in settings:
+                tick, commands = settings.pop('prepare')
+                x, z = scene.anchor
+                (functions / f'capture/{view_id}_prepare.mcfunction').write_text(
+                    ''.join(f'execute positioned {x}.0 {builder.FEET} {z}.0 run {c}\n' for c in commands),
+                    encoding='utf-8')
+                interactions += f'schedule function mcylab:capture/{view_id}_prepare {tick}t\n'
+            camera_fn = ''
+            geometry = ''
+            if args.camera == 'vantage':
+                geometry = f'tag @a add mcyv\nfunction mcylab:capture/{view_id}_geometry\n'
+                (functions / f'capture/{view_id}_geometry.mcfunction').write_text(
+                    f'yukkuri scenario geometry record\nschedule function mcylab:capture/{view_id}_geometry 20t replace\n',
+                    encoding='utf-8')
+                with (functions / f'field/{scene.field}/clear.mcfunction').open('a', encoding='utf-8') as out_fh:
+                    out_fh.write(f'\nschedule clear mcylab:capture/{view_id}_geometry\n')
+            follow = settings.get('follow')
+            if follow:
+                settings = dict(settings, offset=settings.get('offset', (-1.4, .65, .8)))
+                cam = settings.get('camera', (4, 2, 4))
+                ax, az = scene.anchor
+                anchor_pos = f'positioned {ax}.0 {builder.FEET} {az}.0 '
+                clear = functions / f'field/{scene.field}/clear.mcfunction'
+                schedule = settings.get('follow_schedule')
+                if schedule and len(schedule) > 1:
+                    camera_lines = ['execute as @a run yukkuri observe off', f'function mcylab:capture/{view_id}_camera_0']
+                    clear_lines = []
+                    for idx, (sched_tick, target_sel) in enumerate(schedule):
+                        (functions / f'capture/{view_id}_camera_{idx}.mcfunction').write_text(
+                            'gamemode spectator @a\n'
+                            f'execute {anchor_pos}at {target_sel} run tp @a ~{cam[0]} ~{cam[1]} ~{cam[2]} facing entity {target_sel} eyes\n'
+                            f'schedule function mcylab:capture/{view_id}_camera_{idx} 1t replace\n', encoding='utf-8')
+                        clear_lines.append(f'schedule clear mcylab:capture/{view_id}_camera_{idx}')
+                        if idx > 0:
+                            (functions / f'capture/{view_id}_camera_{idx}_switch.mcfunction').write_text(
+                                f'schedule clear mcylab:capture/{view_id}_camera_{idx - 1}\n'
+                                f'function mcylab:capture/{view_id}_camera_{idx}\n', encoding='utf-8')
+                            camera_lines.append(
+                                f'schedule function mcylab:capture/{view_id}_camera_{idx}_switch {sched_tick}t replace')
+                            clear_lines.append(f'schedule clear mcylab:capture/{view_id}_camera_{idx}_switch')
+                    camera_fn = '\n'.join(camera_lines) + '\n'
+                    with clear.open('a', encoding='utf-8') as out_fh:
+                        out_fh.write('\n' + '\n'.join(clear_lines) + '\n')
+                else:
+                    camera_fn = f'execute as @a run yukkuri observe off\nfunction mcylab:capture/{view_id}_camera\n'
+                    (functions / f'capture/{view_id}_camera.mcfunction').write_text(
+                        'gamemode spectator @a\n'
+                        + ''.join(f'execute {anchor_pos}at {one} run tp @a ~{cam[0]} ~{cam[1]} ~{cam[2]} facing entity {one} eyes\n'
+                                  for one in [*settings.get('follow_first', ()), follow])
+                        + f'schedule function mcylab:capture/{view_id}_camera 1t replace\n', encoding='utf-8')
+                    with clear.open('a', encoding='utf-8') as out_fh:
+                        out_fh.write(f'\nschedule clear mcylab:capture/{view_id}_camera\n')
+            (functions / f'capture/{view_id}.mcfunction').write_text(
+                f'yukkuri status trace dense\nexecute as @a at @s run function mcylab:start/{scene.id}\n{camera_fn}'
+                + names + interactions
+                + ('execute as @a run yukkuri observe off\n'
+                   if args.camera == 'vantage' or scene.capture.get('observe') is False else '')
+                + geometry, encoding='utf-8')
+            ticks = list(range(spec['first'], spec['last'] + 1, spec['step']))
+            plan.append(dict(
+                id=view_id, field=scene.field, ticks=ticks, settings=settings,
+                milestones=scene.smoke.get('milestones', []) if scene.smoke else [],
+                chunks=sorted(builder.BY_ID[scene.field].chunks()), view=view_fn,
+                reads=[f'execute positioned {scene.anchor[0]}.0 {builder.FEET} {scene.anchor[1]}.0 run {c}'
+                       for _, c in scene.reads],
+            ))
+        (output / 'plan.json').write_text(json.dumps(plan), encoding='utf-8')
+        pack_s = round(time.monotonic() - t_pack, 2)
+
+        t_compile = time.monotonic()
+        mod = runtime / 'mod' if args.worktree is None else smoke.assemble_mod(source, runtime, java, instance)
+        compile_s = round(time.monotonic() - t_compile, 2)
+
+        command = cap.client_command(runtime, java, instance, mod, output, args.size)
+        if os.name != 'nt' and os.environ.get('MCY_CLIENT_WRAPPER'):
+            command = shlex.split(os.environ['MCY_CLIENT_WRAPPER']) + command
+        if not args.no_capture_lock:
+            server.wait_closed(not args.no_wait)
+        spawn = {}
+        if os.name == 'nt':
+            startup = subprocess.STARTUPINFO()
+            startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+            startup.wShowWindow = 0
+            spawn = dict(startupinfo=startup, creationflags=subprocess.CREATE_NO_WINDOW)
+        else:
+            spawn = dict(start_new_session=True)
+
+        print(f'Capture output: {output}', flush=True)
+        t_client = time.monotonic()
+        completed = set()
+        errors = {}
+        early_stopped = None
+        live_log = instance / 'logs/latest.log'
+        scene_log_offset = 0
+        tail_offset = 0
+        active_idx = 0
+        watcher = None
+        last_spec = batch_specs[-1]
+        if last_spec.get('allow_early_stop'):
+            watcher = SceneCompletionWatcher(
+                last_spec['scene'], last_spec['first'], last_spec['last'],
+                hold_ticks, max_seconds=args.max_seconds,
+            )
+
+        def _check_frames_hidden(view_dir, view_id):
+            frames = json.loads((view_dir / 'frames.json').read_text(encoding='utf-8'))
+            if any(f.get('visible') or f.get('focused') for f in frames):
+                raise RuntimeError(f'{view_id}: capture window was visible or focused')
+            return frames
+
+        def _notify_scene(spec, view_dir, log_slice_path):
+            sid = spec['sid']
+            if sid in completed:
+                return
+            frames = _check_frames_hidden(view_dir, spec['view_id'])
+            print(f'{spec["view_id"]}: {len(frames)} frames, {frames[-1]["seconds"]:.2f}s; hidden/unfocused (no readout)',
+                  flush=True)
+            completed.add(sid)
+            if on_scene_ready is not None:
+                on_scene_ready(spec, view_dir, log_slice_path)
+
+        with (output / 'stdout.log').open('wb') as log_fh:
+            proc = subprocess.Popen(command, cwd=instance, stdin=subprocess.DEVNULL,
+                                    stdout=log_fh, stderr=subprocess.STDOUT, **spawn)
+            try:
+                timeout = 600 + sum(spec['last'] / spec['tick_rate'] * 3 for spec in batch_specs)
+                deadline = time.monotonic() + timeout
+                while proc.poll() is None:
+                    if list((instance / 'crash-reports').glob('*.txt')):
+                        raise RuntimeError(f'Client crash report: {instance / "crash-reports"}')
+                    if time.monotonic() > deadline:
+                        raise TimeoutError(f'Capture timed out after {timeout:.0f}s; see {output / "stdout.log"}')
+
+                    # Drain new log bytes to detect completed scenes and drive early stop on the tail scene.
+                    new_lines = []
+                    if live_log.is_file():
+                        with live_log.open('rb') as lfh:
+                            lfh.seek(tail_offset)
+                            chunk = lfh.read()
+                            tail_offset = lfh.tell()
+                        if chunk:
+                            new_lines = chunk.decode('utf-8', errors='replace').splitlines(keepends=True)
+
+                    # Advance through any scenes whose frames.json and [capture] completion line are on disk.
+                    while active_idx < len(batch_specs):
+                        spec = batch_specs[active_idx]
+                        view_dir = output / spec['view_id']
+                        frames_file = view_dir / 'frames.json'
+                        marker = f'[capture] scene={spec["view_id"]} '
+                        marker_idx = next((i for i, ln in enumerate(new_lines) if marker in ln), None)
+                        if frames_file.is_file() and (
+                            marker_idx is not None
+                            or (active_idx + 1 < len(batch_specs) and (output / batch_specs[active_idx + 1]['view_id']).is_dir())
+                        ):
+                            slice_path = output / f'{spec["view_id"]}.scene.log'
+                            scene_log_offset = _snapshot_log_slice(live_log, scene_log_offset, slice_path) if live_log.is_file() else 0
+                            _notify_scene(spec, view_dir, slice_path if slice_path.is_file() else find_capture_log(output))
+                            if marker_idx is not None:
+                                new_lines = new_lines[marker_idx + 1:]
+                            else:
+                                new_lines = []
+                            active_idx += 1
+                            continue
+                        break
+
+                    # Live early-stop watch on the last scene of the batch.
+                    if watcher is not None and active_idx == len(batch_specs) - 1:
+                        view_dir = output / last_spec['view_id']
+                        if new_lines:
+                            watcher.feed_lines(new_lines)
+                        if watcher.start_gt is None and view_dir.is_dir():
+                            pngs = _scan_png_frames(view_dir)
+                            if pngs:
+                                watcher.set_start_gt(resolve_start_gt(view_dir, pngs[:10]))
+                        target_tick, reason = watcher.target_stop_tick()
+                        if target_tick is not None and target_tick + EARLY_STOP_FLUSH_TICKS < last_spec['last']:
+                            pngs = _scan_png_frames(view_dir)
+                            if pngs and pngs[-1][1] >= target_tick + EARLY_STOP_FLUSH_TICKS:
+                                saved = last_spec['last'] - target_tick
+                                print(f'Early stop {last_spec["sid"]}: {reason} at scene tick {target_tick} '
+                                      f'(budget {last_spec["last"]}, saved {saved} ticks)', flush=True)
+                                _terminate_client(proc)
+                                early_stopped = (last_spec, target_tick, reason)
+                                break
+                    time.sleep(1.0)
+            except BaseException as exc:
+                _terminate_client(proc, wait_s=3.0)
+                if active_idx < len(batch_specs):
+                    errors[batch_specs[active_idx]['sid']] = str(exc)
+                for rem in batch_specs[active_idx + 1:]:
+                    errors.setdefault(rem['sid'], f'aborted after {batch_specs[active_idx]["sid"]} failed: {exc}')
+                return output, completed, errors, dict(pack_s=pack_s, compile_s=compile_s,
+                                                       client_s=round(time.monotonic() - t_client, 2))
+            finally:
+                if proc.poll() is None:
+                    _terminate_client(proc, wait_s=3.0)
+
+        client_s = round(time.monotonic() - t_client, 2)
+        crashes = list((instance / 'crash-reports').glob('*.txt'))
+        log_source = find_capture_log(output)
+
+        if early_stopped is not None:
+            spec, target_tick, _ = early_stopped
+            view_dir = output / spec['view_id']
+            slice_path = output / f'{spec["view_id"]}.scene.log'
+            if live_log.is_file():
+                scene_log_offset = _snapshot_log_slice(live_log, scene_log_offset, slice_path)
+            else:
+                slice_path = log_source
+            if not (view_dir / 'frames.json').is_file():
+                synthesize_frames_json(view_dir, log_path=slice_path, max_tick=target_tick)
+            _notify_scene(spec, view_dir, slice_path)
+        else:
+            # Harvest every view that wrote frames.json (even if a later scene failed or VirtualGL exited -6/-11 on shutdown).
+            all_views_ready = all((output / s['view_id'] / 'frames.json').is_file() for s in batch_specs)
+            if proc.returncode and not (os.name != 'nt' and proc.returncode in (-6, -11)
+                                        and (output / 'complete.json').is_file() and not crashes and all_views_ready):
+                if all_views_ready and not crashes:
+                    print(f'Note: client exited with code {proc.returncode} after completing all views; continuing.',
+                          flush=True)
+                else:
+                    fail_msg = f'Client exited with code {proc.returncode}' + (f' (crash reports: {len(crashes)})' if crashes else '')
+                    for spec in batch_specs:
+                        if spec['sid'] not in completed and not (output / spec['view_id'] / 'frames.json').is_file():
+                            errors[spec['sid']] = fail_msg
+            elif proc.returncode in (-6, -11) and os.name != 'nt':
+                print(f'Note: client exited with signal {proc.returncode} during shutdown after completing all views; continuing.',
+                      flush=True)
+            for spec in batch_specs:
+                if spec['sid'] in completed:
+                    continue
+                view_dir = output / spec['view_id']
+                if (view_dir / 'frames.json').is_file():
+                    slice_path = output / f'{spec["view_id"]}.scene.log'
+                    if live_log.is_file():
+                        _snapshot_log_slice(live_log, scene_log_offset, slice_path)
+                    else:
+                        slice_path = log_source
+                    _notify_scene(spec, view_dir, slice_path)
+                else:
+                    errors.setdefault(spec['sid'], f'Missing frames.json in {view_dir}')
+
+        return output, completed, errors, dict(pack_s=pack_s, compile_s=compile_s, client_s=client_s)
+
+
+def _resolve_scene_spec(scene, args, hold_ticks):
+    """Build capture settings and camera plan for one scene."""
+    first, last = tuple(args.window) if args.window else scene_capture_window(scene, hold_ticks)
+    schedule, camera = demo_camera(scene, hold_ticks, forced_vantage=args.camera == 'vantage')
+    offset = (getattr(scene, 'demo_offset', None) if args.follow_offset is None else args.follow_offset) \
+        or (getattr(scene, 'capture', None) or {}).get('offset', DEFAULT_FOLLOW_OFFSET)
+    follow_extra = camera.get('extra')
+    tick_rate = min(args.tick_rate, DUAL_TICK_RATE) if follow_extra else args.tick_rate
+
+    views = ({'': {}} if args.camera == 'vantage' or (schedule and not args.view)
+             else scene.capture.get('views', {'': dict(follow=scene.capture.get('follow'))}))
+    view_entries = [(f'{scene.id}_{name}' if name else scene.id, dict(settings)) for name, settings in views.items()]
+    if args.view:
+        matched = [entry for entry in view_entries if entry[0] in args.view]
+        if not matched:
+            raise ValueError(f'Unknown --view for {scene.id}: {", ".join(args.view)}')
+        view_id, view_settings = matched[0]
+    else:
+        view_id, view_settings = view_entries[0]
+    return dict(
+        scene=scene, sid=scene.id, view_id=view_id, view_settings=view_settings,
+        first=first, last=last, step=args.step,
+        schedule=schedule, camera=camera, follow_extra=follow_extra,
+        offset=offset, tick_rate=tick_rate,
+        allow_early_stop=not args.no_early_stop and not args.window,
+    )
 
 
 def main(argv=None):
     server.below_normal_priority()
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('scenes', nargs='+', help='Museum scene IDs with scripted smoke.commands')
+    ap.add_argument('scenes', nargs='*', help='Museum scene IDs (or pass --from-demo-needed)')
+    ap.add_argument('--from-demo-needed', action='store_true',
+                    help='Record every watch-only scene listed by scripts/playtest_list.py --demo-needed')
     ap.add_argument('--worktree', type=Path, help='Assemble and read scene metadata from this worktree')
     ap.add_argument('--reuse', type=Path, help='Reuse an existing capture run directory (single scene)')
     ap.add_argument('--topic', help='Override preview topic ID (single scene; default demo-<scene>)')
@@ -1301,18 +2007,23 @@ def main(argv=None):
                     help='Capture tick step (default 1 = every game tick, 20 distinct fps at real speed)')
     ap.add_argument('--fps', type=int, default=20, help='Output MP4 frame rate (default 20)')
     ap.add_argument('--window', type=int, nargs=2, metavar=('FIRST', 'LAST'),
-                    help='Override capture scene-tick window (default: HOLD_TICKS .. HOLD_TICKS + smoke.ticks)')
+                    help='Override capture scene-tick window (disables early stop)')
+    ap.add_argument('--no-early-stop', action='store_true',
+                    help='Disable early stop on scene completion signals and record the full smoke window')
     ap.add_argument('--max-seconds', type=float, default=40.0,
                     help='Maximum duration per video clip in seconds (default 40)')
     ap.add_argument('--decision', help='Override inbox decision prompt')
     ap.add_argument('--no-inbox', action='store_true', help='Do not register in the review inbox')
     ap.add_argument('--complete-dir', type=Path,
                     help='Write <topic>.json here once a topic is fully written (colab uploads finished scenes early)')
-    ap.add_argument('--no-wait', action='store_true', help='Pass --no-wait to capture_museum.py')
-    ap.add_argument('--slots', type=int, help='Pass --slots to capture_museum.py')
+    ap.add_argument('--capture-dir', type=Path,
+                    help='Root directory for temporary capture outputs (default: main .local/captures)')
+    ap.add_argument('--no-capture-lock', action='store_true',
+                    help='Skip the machine-wide capture.lock (used by colab_pool when isolating parallel demos per VM)')
+    ap.add_argument('--no-wait', action='store_true', help='Refuse instead of waiting while the user client runs')
+    ap.add_argument('--slots', type=int, help='Machine-wide slot limit for smoke_slots')
     ap.add_argument('--tick-rate', type=float, default=CAPTURE_TICK_RATE,
-                    help='Capture server ticks per second (default 5: the client then has ~200 ms to render and save each tick; '
-                         'at 20 the screenshots miss ticks and the video stutters). Video time is game ticks / 20 either way')
+                    help='Capture server ticks per second (default 5; dual-protagonist scenes drop to 2)')
     ap.add_argument('--size', type=int, nargs=2, default=[1280, 720], metavar=('WIDTH', 'HEIGHT'))
     ap.add_argument('--view', action='append', help='Specific declared capture view ID; repeatable')
     ap.add_argument('--camera', choices=('auto', 'vantage'), default='auto',
@@ -1324,6 +2035,17 @@ def main(argv=None):
                     help='Entity-local close-up follow camera offset in blocks (default scene capture.offset or -0.45 0.56 1.60)')
     args = ap.parse_args(argv)
 
+    if args.from_demo_needed:
+        if args.reuse or args.topic:
+            ap.error('--from-demo-needed cannot be combined with --reuse or --topic')
+        import playtest_list
+        needed = playtest_list.demo_needed()
+        if not needed and not args.scenes:
+            print('All watch-only scenes already have a current demo.', flush=True)
+            return 0
+        args.scenes = list(dict.fromkeys([*needed, *args.scenes]))
+    if not args.scenes:
+        ap.error('Specify at least one scene or pass --from-demo-needed')
     if args.step < 1 or args.fps < 1 or not math.isfinite(args.max_seconds) or args.max_seconds <= 0:
         ap.error('--step, --fps and --max-seconds must be positive')
     if args.follow_offset is not None and any(not math.isfinite(v) for v in args.follow_offset):
@@ -1344,39 +2066,27 @@ def main(argv=None):
     sys.path.insert(0, scripts_path)
     builder = importlib.import_module('build_museum_full')
     scenes = {s.id: s for s in builder.museum_scenarios.S}
-    unknown = [sid for sid in args.scenes if sid not in scenes]
+    ordered_ids = list(dict.fromkeys(args.scenes))
+    unknown = [sid for sid in ordered_ids if sid not in scenes]
     if unknown:
         ap.error('Unknown scenes: ' + ', '.join(unknown))
 
     hold_ticks = getattr(builder, 'HOLD_TICKS', 80)
     if args.list_cameras:
-        for sid in dict.fromkeys(args.scenes):
+        for sid in ordered_ids:
             _, camera = demo_camera(scenes[sid], hold_ticks, forced_vantage=args.camera == 'vantage')
             print(f'{sid}: camera: {camera["line"]}', flush=True)
         return 0
 
     labels = Labels.load(source)
-    results = []
     if args.complete_dir:
         args.complete_dir.mkdir(parents=True, exist_ok=True)
 
-    for sid in dict.fromkeys(args.scenes):
+    # --reuse: single existing capture directory (no client launch).
+    if args.reuse:
+        sid = ordered_ids[0]
         scene = scenes[sid]
-        camera = None
-        if args.reuse:
-            cap_dir = args.reuse.resolve(strict=True)
-        else:
-            first, last = tuple(args.window) if args.window else scene_capture_window(scene, hold_ticks)
-            schedule, camera = demo_camera(scene, hold_ticks, forced_vantage=args.camera == 'vantage')
-            print(f'{sid}: camera: {camera["line"]}', flush=True)
-            if camera['mode'] == 'vantage' and args.camera != 'vantage':
-                print(f'WARNING: {sid} has no followable subject; the static vantage camera may miss the action', flush=True)
-            # A scene's own demo camera (a predator's second body would fill the default close-up) beats the scene capture offset.
-            offset = (getattr(scene, 'demo_offset', None) if args.follow_offset is None else args.follow_offset)                 or (getattr(scene, 'capture', None) or {}).get('offset', DEFAULT_FOLLOW_OFFSET)
-            cap_dir = run_capture(source, sid, first, last, args.step, args, follow_schedule=schedule,
-                                 follow_extra=camera.get('extra'), follow_offset=offset)
-
-        # Locate view directory inside capture run (exact scene ID, or first matching view subdir).
+        cap_dir = args.reuse.resolve(strict=True)
         candidates = [cap_dir / sid] if (cap_dir / sid / 'frames.json').is_file() else sorted(
             p for p in cap_dir.iterdir() if p.is_dir() and (p / 'frames.json').is_file()
             and (p.name == sid or p.name.startswith(sid + '_'))
@@ -1388,14 +2098,120 @@ def main(argv=None):
         result = render_demo_page(
             scene, candidates[0], log_path, topic, labels,
             decision=args.decision, max_seconds=args.max_seconds,
-            fps=args.fps, add_inbox=not args.no_inbox, step=args.step, camera=camera,
+            fps=args.fps, add_inbox=not args.no_inbox, step=args.step, camera=None,
             source_root=source,
         )
-        results.append(result)
         if args.complete_dir:
             preview.write_json(args.complete_dir / f'{topic}.json', result)
         print(json.dumps(result, ensure_ascii=False, indent=2), flush=True)
-    return 0
+        return 0
+
+    specs = []
+    for sid in ordered_ids:
+        spec = _resolve_scene_spec(scenes[sid], args, hold_ticks)
+        print(f'{sid}: camera: {spec["camera"]["line"]}', flush=True)
+        if spec['camera']['mode'] == 'vantage' and args.camera != 'vantage':
+            print(f'WARNING: {sid} has no followable subject; the static vantage camera may miss the action', flush=True)
+        specs.append(spec)
+
+    succeeded = []
+    retried = []
+    failed = {}
+    scene_timings = {}
+    encode_errors = {}
+    encode_lock = threading.Lock()
+    cleanup_dirs = []
+
+    def _encode_one(spec, view_dir, log_path, cleanup_view=True):
+        sid = spec['sid']
+        topic = args.topic or f'demo-{sid}'
+        t_enc = time.monotonic()
+        try:
+            result = render_demo_page(
+                spec['scene'], view_dir, log_path, topic, labels,
+                decision=args.decision, max_seconds=args.max_seconds,
+                fps=args.fps, add_inbox=not args.no_inbox, step=args.step, camera=spec['camera'],
+                source_root=source,
+            )
+            enc_s = round(time.monotonic() - t_enc, 2)
+            with encode_lock:
+                succeeded.append(sid)
+                scene_timings.setdefault(sid, {})['encode_s'] = enc_s
+            if args.complete_dir:
+                preview.write_json(args.complete_dir / f'{topic}.json', result)
+            print(json.dumps(result, ensure_ascii=False, indent=2), flush=True)
+        except Exception as exc:
+            with encode_lock:
+                encode_errors[sid] = str(exc)
+            print(f'DEMO_ENCODE_FAILED {sid}: {exc}', file=sys.stderr, flush=True)
+        finally:
+            if cleanup_view and view_dir.is_dir():
+                shutil.rmtree(view_dir, ignore_errors=True)
+            if cleanup_view and Path(log_path).name.endswith('.scene.log'):
+                Path(log_path).unlink(missing_ok=True)
+
+    def _run_batch_and_encode(batch):
+        encode_futures = []
+        with ThreadPoolExecutor(max_workers=2) as enc_pool:
+            def _on_ready(spec, view_dir, log_path):
+                encode_futures.append(enc_pool.submit(_encode_one, spec, view_dir, log_path, True))
+
+            out_dir, batch_done, batch_errs, timings = record_client_batch(
+                source, builder, batch, args, hold_ticks,
+                capture_root=args.capture_dir, on_scene_ready=_on_ready,
+            )
+            cleanup_dirs.append(out_dir)
+            for fut in encode_futures:
+                fut.result()
+        for spec in batch:
+            scene_timings.setdefault(spec['sid'], {}).update(timings)
+        return batch_done, batch_errs
+
+    # Pass 1: run grouped batches, collecting any scenes that failed capture or encoding.
+    retry_specs = []
+    spec_by_id = {s['sid']: s for s in specs}
+    for batch in group_client_batches(specs):
+        _, batch_errs = _run_batch_and_encode(batch)
+        for spec in batch:
+            sid = spec['sid']
+            if sid in succeeded:
+                continue
+            reason = batch_errs.get(sid) or encode_errors.pop(sid, None) or 'scene did not complete'
+            print(f'Scene {sid} failed on first attempt ({reason}); queuing single-scene retry...',
+                  file=sys.stderr, flush=True)
+            retry_specs.append((spec_by_id[sid], reason))
+
+    # Pass 2: retry each failed scene ONCE in an isolated single-scene client session.
+    for spec, first_reason in retry_specs:
+        sid = spec['sid']
+        print(f'Retrying {sid} (attempt 2/2)...', flush=True)
+        _, batch_errs = _run_batch_and_encode([spec])
+        if sid in succeeded:
+            retried.append(sid)
+        else:
+            final_reason = batch_errs.get(sid) or encode_errors.pop(sid, None) or first_reason
+            failed[sid] = final_reason
+            print(f'DEMO_SCENE_FAILED {sid}: {final_reason}', file=sys.stderr, flush=True)
+
+    # Clean up temporary capture instance dirs on success (keep failed ones for diagnostics if any failed).
+    if not failed:
+        for d in cleanup_dirs:
+            if d.is_dir():
+                shutil.rmtree(d, ignore_errors=True)
+
+    summary = dict(
+        requested=ordered_ids,
+        succeeded=succeeded,
+        retried=retried,
+        failed=failed,
+        timings=scene_timings,
+    )
+    if args.complete_dir:
+        preview.write_json(args.complete_dir / 'summary.json', summary)
+    print(f'Demo batch summary: succeeded={len(succeeded)}/{len(ordered_ids)} '
+          f'retried={len(retried)} failed={len(failed)}'
+          + (f' ({", ".join(sorted(failed))})' if failed else ''), flush=True)
+    return 1 if failed else 0
 
 
 if __name__ == '__main__':

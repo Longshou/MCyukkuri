@@ -50,10 +50,10 @@
 
 ## Colab 热池
 
-- `colab_smoke.py` 与 `colab_capture.py` 共用 `colab_pool.py` 热池（主检出 `.local/colab-pool/`），仅传已提交 `git bundle`、不传凭据。
-- 纯冒烟用 `auto`（复用空槽热 L4 或 `highmem` 约 0.26 CU/hr，不为冒烟开 L4）；截图/录像用 `l4`（约 2.73 CU/hr，每机限 1 路并探远端 `capture.lock`，拒退回 `llvmpipe`）。
-- 独立看门狗在空闲超时后自动停机（highmem 15 分钟、L4 12 分钟）；录像每完一场即回传并在本机刷新 `digest`，异常前先取走已完成场。
-- 账号同时最多 5 个 Colab 会话（每机型上限 highmem 2、L4 3）；实测冷启 highmem 约 8–9 分钟，热复用单次冒烟约 3–4 分钟（约 0.02 CU），L4 初始化约 10–16 分钟。
+- `colab_smoke.py` 与 `colab_capture.py` 共用 `colab_pool.py` 热池（主检出 `.local/colab-pool/`），仅传已提交 `git bundle`、不传凭据，自动屏蔽 CLI 更新提示刷屏。
+- 纯冒烟用 `auto`（复用空槽热 GPU 或 `highmem` 约 0.26 CU/hr，不为冒烟开 GPU）；截图默认 `l4`（每机限 1 路并探远端 `capture.lock`，拒退回 `llvmpipe`）；录像默认 `auto`（优先复用热 `l4`/`t4`，被拒按 `l4 -> t4 -> highmem` 指数退避降级；单台 L4 支持 2 路独立 Xvfb `:99`/`:100` 隔离录像）。
+- 补录缺失纯演出录像用一条命令 `<py> scripts/colab_capture.py demo --from-demo-needed` 自动分片并发（默认最多 4 路）；录像跳过无用 readout、复用单客户端批次、按完成信号提前停录、管道直编码并逐场实时发布（含 `colab_meta.json`、`digest` 与待看页登记），失败场次自动重试一次并按名汇总报错。
+- 独立看门狗在空闲超时后自动停机（highmem 15 分钟、T4/L4 12 分钟）；热池按机器类型设并发上限（highmem 2、T4 2、L4 3），池内旧 runner 由 `colab_pool.py` 原地热更新，不误杀在跑会话。
 
 ## 预览与待你查看
 
@@ -272,7 +272,7 @@
 |`test_capture_readout.py`|Offline unit tests for capture_readout.py…|
 |`test_capture_review.py`|Capture review CLI time alignment and…|
 |`test_check_todo.py`|Fixture tests for scripts/check_todo.py.|
-|`test_colab_capture.py`|colab_capture.py publishing…|
+|`test_colab_capture.py`|colab_capture.py unit tests…|
 |`test_colab_pool.py`|colab_pool.py queueing: waiting jobs…|
 |`test_demo_digest.py`|Offline unit tests for demo_digest.py…|
 |`test_demo_record.py`|Offline unit tests for demo_record.py…|
