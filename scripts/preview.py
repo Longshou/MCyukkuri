@@ -1586,25 +1586,32 @@ def demo_verdict(out, card_id, accepting=None):
     return playtest_list.playtest_verdict(scene), 'playtest'
 
 
+def demo_stale(out, card_id, record, digest=None):
+    """demo_card's 录像比结论新: the record is older than the card's video, so it reviewed a replaced recording. `digest`
+    saves the second read when the caller already loaded it; a card without a video has no capture time and is never stale."""
+    if digest is None:
+        path = Path(out)/card_id/'digest.json'
+        digest = read(path) if path.is_file() else {}
+    recorded = digest.get('recording', {}).get('recorded') or ''
+    return bool(record and recorded and record['ts'] < recorded)
+
+
 def passed_card(out, item, records, accepting=None):
     """Whether a demo or playtest inbox card carries a current pass, so `inbox prune` removes it. The verdict id is
-    demo_verdict's (a watch-only scene keeps its playtest id; every other demo its own), and a demo verdict older than the
-    card's video is demo_card's 录像比结论新 case and stays; a manual playtest card has no video, so its pass is current."""
+    demo_verdict's (a watch-only scene keeps its playtest id; every other demo its own). A manual playtest card uses its
+    resolved scene's id (a number like `WT-13` names the same scene as the live row) and its pass is judged against that
+    scene's demo video: pruning it while the video is newer would drop it from demo_scenes() and flip the paired
+    `demo-<scene>` card back to its retired id. `demo_stale` keeps every verdict older than its video."""
     import playtest_list
 
     if is_demo(item):
-        verdict, _ = demo_verdict(out, item['id'], accepting)
-        record = records.get(verdict)
-        if not record or record['verdict'] != 'pass':
-            return False
-        path = Path(out)/item['id']/'digest.json'
-        recorded = (read(path) if path.is_file() else {}).get('recording', {}).get('recorded') or ''
-        return not (recorded and record['ts'] < recorded)
-    scene = item.get('scene')
-    if not scene:
+        record = records.get(demo_verdict(out, item['id'], accepting)[0])
+        return bool(record and record['verdict'] == 'pass' and not demo_stale(out, item['id'], record))
+    scene = playtest_list.scene_named(item.get('scene') or '')
+    if scene is None:
         return False
-    record = records.get(playtest_list.playtest_verdict(scene))
-    return bool(record and record['verdict'] == 'pass')
+    record = records.get(playtest_list.playtest_verdict(scene.id))
+    return bool(record and record['verdict'] == 'pass' and not demo_stale(out, f'demo-{scene.id}', record))
 
 
 def verdict_records(out=None):
@@ -1638,7 +1645,7 @@ def demo_card(item, digest, records, out, accepting=None):
     record = records.get(verdict)
     recorded = digest.get('recording', {}).get('recorded') or ''
     chips = f'<span class="badge">待审</span><span class="chip-status">录像 {E(recorded[5:16].replace("T", " "))}</span>'
-    if record and recorded and record['ts'] < recorded:
+    if demo_stale(out, ident, record, digest):
         chips += '<span class="chip-status retest">录像比结论新</span>'
     if digest.get('flags'):
         chips += f'<span class="chip-status">自动标记 {len(digest["flags"])}</span>'

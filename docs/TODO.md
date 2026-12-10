@@ -26,7 +26,7 @@
 
 - 水生船长累到上不了岸：已接入待试玩（PD-49 `rest_aboard`）。完成标准：累到上不了岸时在停稳帽船睡醒再上岸吃，不饿死不空跳。修法：`RestAboard` 歇息、搁浅饿不打断、`Ashore` 停稳可跳到位（888ac0d6c）→ 2/2。
 
-- PT-02／PT-05 捕食种树冠住处：已接入待试玩（`pred_birth`、`pred_fledging`、`pred_fall_tend`、PT-13 `pred_family_night`；8a855eb19）。11-29 定：接手巢可有可无，只胎生（1–2 只）；12-07「b 做大吧」（2×2 巢 `LargeNestBlock`，母＋父＋2 赤油任意顺序放得下，孕母居中挤父记 `NO_SPACE_TONIGHT`）；12-08「捕食种筑巢现在脸完全对着睡觉的太死板。我的意思是两个亲油的脸形成一个钝角夹角，然后中间睡着孩子，这样温馨的场面」（`NestLayout.sleepFacing` ~135°）。边界：`pred_spawn_nest` 仍 1 格选址（待 P2 `CanopySite`）。修法（9416f3aef，未合入）：按巢面判落点/到达/四格保温、被占旁枝等、清巢改推挤、`refusalLifted`/`seatWalkRefused` 修循环 → 第 5 轮 7 场 1/1，待第 6 轮 ×5。
+- PT-02／PT-05 捕食种树冠住处：已接入待试玩（`pred_birth`、`pred_fledging`、`pred_fall_tend`、PT-13 `pred_family_night`；8a855eb19）。11-29 定：接手巢可有可无，只胎生（1–2 只）；12-07「b 做大吧」（2×2 巢 `LargeNestBlock`，母＋父＋2 赤油任意顺序放得下，孕母居中挤父记 `NO_SPACE_TONIGHT`）；12-08「捕食种筑巢现在脸完全对着睡觉的太死板。我的意思是两个亲油的脸形成一个钝角夹角，然后中间睡着孩子，这样温馨的场面」（`NestLayout.sleepFacing` ~135°）。边界：`pred_spawn_nest` 仍 1 格选址（待 P2 `CanopySite`）；`pred_build_nest` 偶发 1/4。修法（9416f3aef，未合入）：按巢面判落点/到达/四格保温、被占旁枝等、清巢改推挤、`refusalLifted`/`seatWalkRefused` 修循环 → 第 5 轮 7 场 1/1，待第 6 轮 ×5。
 
 - 捕食种戏弄猎物：复测失败（见 H1、H3；WT-21 `pred_tease_drop`、WT-22 `pred_tease_nip`、WT-23 `pred_tease_swat`、WT-24 `pred_tease_pin`、WT-25 `pred_hunt_kill`、PT-12 `pred_relish_contrast`）。「捕食种在不是很饿的时候会玩耍戏弄猎物 增加甜度 提高营养摄入」修正：「不是为了摄取更多营养 而是甜的更喜欢吃 这是正常需求」「也要加新动作的戏弄方式」「猎物时可以弄死的 刚好吃掉」「捕食者戏弄不要一边嘴翘起那个表情predator_tease_swat，太丑了。并且你的表情绘制没有虎牙。需要突出天真的残忍。predator_tease_pin的动态表现上头发 帽子和身体穿模不能接受。」「不该用星星眼 过犹不及」（三招 `open_smile`＋红瞳虎牙）。边界：#137「同类观测不到甜度」。修法（4b0b52778）：拆 WT-21～25 五场，轻咬短咬笑脸悬停，俯冲弧线退开，叼摔 3.2–4.2 格真摔伤，四招分四象限。
 

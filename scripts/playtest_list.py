@@ -194,14 +194,22 @@ def load_museum():
     return scenes, numbers, [(f.title, [s.id for s in f.scenarios]) for f in FIELDS]
 
 
+def scene_named(name):
+    """The museum scene an inbox card or a document names: its id itself or its number (`WT-13`). Read through the module
+    each time: the review server swaps it when a scene source changes."""
+    import museum_scenarios
+
+    return (next((s for s in museum_scenarios.S if s.id == name), None)
+            or next((s for s in museum_scenarios.S if s.number == name), None))
+
+
 def watch_only(scene_id):
     """Whether the player is handed nothing and asked to do nothing in this scene, so its demo is the whole show
     (museum_scenarios.HANDS_ON lists the scenes whose point needs the player's hand anyway). A scene number (`WT-13`) names
     the scene too. Read through the module each time: the review server swaps it when a scene source changes."""
     import museum_scenarios
 
-    scene = (next((s for s in museum_scenarios.S if s.id == scene_id), None)
-             or next((s for s in museum_scenarios.S if s.number == scene_id), None))
+    scene = scene_named(scene_id)
     return scene is not None and museum_scenarios.watch_only(scene)
 
 
