@@ -21,6 +21,8 @@ AUTHOR = Path('standards/yukkuri-library/motions/variants/lore/author.py')
 COMPILERS = ['scripts/export_motion_corrections.py', 'scripts/placement_fit.py',
              'standards/yukkuri-library/motions/variants/contact-safe/author.py',
              'standards/yukkuri-library/motions/variants/lore/author.py']
+# Modules the exporter imports; the isolated origin/main tree needs them to run at all.
+RUNTIME = ['scripts/motion_compile_cache.py', 'scripts/headless_server.py', 'scripts/runtime_model_fingerprint.py']
 
 
 class CacheTests(unittest.TestCase):
@@ -127,23 +129,26 @@ def integration():
     selected = ['src/main/resources/assets/mcyukkuri/yukkuri',
                 'src/main/resources/assets/mcyukkuri/textures/entity',
                 'src/main/resources/assets/mcyukkuri/yukkuri_presentation',
+                'src/main/resources/assets/mcyukkuri/yukkuri_props',
                 'standards/yukkuri-library/motions/variants/contact-safe',
                 'standards/yukkuri-library/motions/variants/lore',
                 'standards/yukkuri-library/interactions/marisa-hat-vessel',
                 'standards/yukkuri-library/interactions/braid-water-rescue',
+                'standards/yukkuri-library/interactions/toilet-contact',
                 'standards/yukkuri-library/body-standard/features/marisa-single-braid',
+                'standards/yukkuri-library/expressions',
                 'art/source/motion-corrections']
     for name in selected:
         shutil.copytree(ROOT/name, baseline/name)
     (baseline/'scripts').mkdir()
-    for name in COMPILERS:
+    for name in COMPILERS + RUNTIME:
         data = subprocess.check_output(['git', 'show', 'origin/main:'+name], cwd=ROOT)
         (baseline/name).write_bytes(data)
     # Ensure this really is a baseline of origin/main, including runtime inputs.
     changed = subprocess.check_output(['git', 'diff', '--name-only', 'origin/main', '--', *selected], cwd=ROOT)
     assert set(changed.decode().splitlines()) <= set(COMPILERS), changed.decode()
     shutil.copytree(baseline, current)
-    for name in [*COMPILERS, 'scripts/motion_compile_cache.py']:
+    for name in COMPILERS + RUNTIME:
         shutil.copyfile(ROOT/name, current/name)
     results = []
     def run(root, label, *args, expected=0):

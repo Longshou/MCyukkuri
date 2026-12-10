@@ -4,7 +4,7 @@
   "path": "scripts/export_motion_corrections.py",
   "args": [],
   "code": {
-    "scripts/export_motion_corrections.py": "5a42b5066eb8a4b26d308bc5751d336f808ca475",
+    "scripts/export_motion_corrections.py": "d1551a862a66eb1030dbc94a3846c6e3e3dba8c4",
     "scripts/motion_compile_cache.py": "a5588410f5b58374f912ea70e760294d74b33d96",
     "scripts/placement_fit.py": "4c481f1df7285f6dcf14caa40ed5f632b0b14ce2",
     "scripts/pose_check.py": "857dffc670138c456ae2877431dc7a8443bec642",
@@ -75,10 +75,10 @@
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli/ReviewProps.java": "1c4725fef30960498465f4ca4826db00504cae4d",
     "standards/yukkuri-library/body-standard/features/marisa-single-braid/check_runtime_clearance.py": "f82c85418875a03bb3692ba45d5138bdfe52212e",
     "standards/yukkuri-library/interactions/braid-water-rescue/author.py": "8c75d72815692d574414af8bfe7bad8ff6735268",
-    "standards/yukkuri-library/motions/variants/contact-safe/author.py": "2b2edce5ce3e7733654dc58e81005d5c92bdd127",
+    "standards/yukkuri-library/motions/variants/contact-safe/author.py": "bfc0a8e17e180bf1d4e9242cbae9077bd7e3bd45",
     "standards/yukkuri-library/motions/variants/contact-safe/braid_chain.py": "cc4afdcad5f7e8c52363047d43d9507609b7b4e1",
     "standards/yukkuri-library/motions/variants/lore/aquatic_tools.py": "9b126652a0c48b5f9e57c715d97569dfc7ccfc41",
-    "standards/yukkuri-library/motions/variants/lore/author.py": "138dbadd4d884cdd5e88b68a01b79b9db5c01283",
+    "standards/yukkuri-library/motions/variants/lore/author.py": "91f92a9adaaf53269a1724eaa96b3b1b1ad5dcd3",
     "standards/yukkuri-library/motions/variants/lore/braid_keys.py": "e0ed040203b9906177838e1e7d89234a02b3b4c2",
     "standards/yukkuri-library/motions/variants/lore/carry_hold_preview.py": "ad5c78bdf1d40cbe93cc18783c525e529d78315e",
     "standards/yukkuri-library/motions/variants/lore/hat.py": "8743db01ac57aeac076d35fc79b491912e964f48",
@@ -116,7 +116,6 @@
     "src/main/resources/assets/mcyukkuri/yukkuri_presentation/living.json",
     "src/main/resources/assets/mcyukkuri/yukkuri_presentation/side_profile.json",
     "src/main/resources/assets/mcyukkuri/yukkuri_props/aquatic_basin_hat.json",
-    "standards/yukkuri-library/expressions/registry.json",
     "standards/yukkuri-library/interactions/toilet-contact/recipe.json"
   ],
   "reads": {
@@ -127,14 +126,10 @@
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/living.json": "60a8b738140ff5d4ec3b5cfffb237ee0304840fe",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/side_profile.json": "6a29e07c801875213eb7f0e087ec9f32371ce719",
       "src/main/resources/assets/mcyukkuri/yukkuri_props/aquatic_basin_hat.json": "865589648913dfa4e13ec421ab0028074fa2b78e",
-      "standards/yukkuri-library/expressions/registry.json": "2a7291cf86eeb53f6077505edec8902021ff3dd6",
       "standards/yukkuri-library/interactions/toilet-contact/recipe.json": "6459c50228b1065d0cb2473ab14b145b128af06e"
     }
   },
   "listed": {
-    "src/main/java/io/github/longshou/mcyukkuri/pose": "8ad141c0494c",
-    "src/main/java/io/github/longshou/mcyukkuri/pose/check": "549e32ae5161",
-    "src/main/java/io/github/longshou/mcyukkuri/pose/cli": "0750f9b189c0",
     "src/main/resources/assets/mcyukkuri/yukkuri": "22bd7990c18f"
   },
   "producers": {
@@ -142,14 +137,11 @@
     "source:standards/yukkuri-library/interactions/aquatic-marisa-hat/export.py": "875d8cb9594fe07e",
     "source:standards/yukkuri-library/interactions/marisa-hat-vessel/build.py": "de5a23499b1ed8f9"
   },
-  "untraced": [
-    "java"
-  ],
   "ledger": {
     "path": "art/source/motion-corrections/manifest.json",
     "kind": "motion_corrections",
-    "blob": "ea479fb29ed22f4f69520f0c8f84f021a85fd195",
-    "inputs_digest": "74eb1b7ce3e41f71035c4c1b00da38b526f81fd633ddfce52c0a50dccd6ac765",
+    "blob": "c06bdb996126f42ca3f7c2016c22cd9e6a1e8c58",
+    "inputs_digest": "ad7ed0b2e8b95767552d84b7d2b84e6bb378cc26664887637c89f8d28d145fa7",
     "outputs_digest": "2f1636562995c5c17a3fe92a8db92b2065079fbab5699b3a47f14f6c96a41212"
   },
   "input_slices": {
