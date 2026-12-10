@@ -192,6 +192,22 @@ class SyncTests(RepoTest):
         self.assertEqual(run(tree, 'status', '--porcelain'), '')
 
 
+class CheckTreeTests(unittest.TestCase):
+    """check_tree is the gate table plus smoke: a failing gate stops the landing before any smoke scene."""
+    def test_a_failing_gate_stops_the_landing_before_smoke(self):
+        with patch.object(pkg.gates, 'changed_paths', return_value=['a.py']),                 patch.object(pkg.gates, 'run_gates', return_value=1) as run_gates,                 patch.object(pkg, 'run_land_smoke') as smoke:
+            with self.assertRaises(pkg.Fail):
+                pkg.check_tree(Path('tree'), ['scene'])
+        self.assertEqual(run_gates.call_args.args[:2], (['a.py'], 'land'))
+        smoke.assert_not_called()
+
+    def test_passing_gates_go_on_to_the_requested_smoke(self):
+        with patch.object(pkg.gates, 'changed_paths', return_value=[]),                 patch.object(pkg.gates, 'run_gates', return_value=0),                 patch.object(pkg, 'run_land_smoke') as smoke:
+            pkg.check_tree(Path('tree'), ['scene'])
+            pkg.check_tree(Path('tree'), [])
+        smoke.assert_called_once()
+
+
 class JavacLockTests(unittest.TestCase):
     def test_lock_of_a_killed_owner_is_taken_over_but_a_live_owner_keeps_it(self):
         import javac_serial
