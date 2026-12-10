@@ -41,7 +41,7 @@
     "scripts/museum_plant_slice.py": "7b4cb130a9db36e0e9616e86f05fb7aaba0edf2a",
     "scripts/museum_scenarios.py": "d7a5dfde62268ba1646ca08443c73c5fd948d841",
     "scripts/placement_fit.py": "4c481f1df7285f6dcf14caa40ed5f632b0b14ce2",
-    "scripts/playtest_list.py": "66de72a679b347dd389c4043dd0d726186b7152d",
+    "scripts/playtest_list.py": "91f030b4b58a1aef214b99db9cea5bf664599520",
     "scripts/pose_check.py": "1ea68fe29f44c0b1c820c3cc896195d3ff7d7204",
     "scripts/pose_client.cjs": "d652229fc017a7b51354d07c66d652adf54e1d9f",
     "scripts/pose_client.py": "8d299431b59265a469c0e144cbb9c19b42159950",

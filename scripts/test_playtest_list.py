@@ -179,6 +179,54 @@ class SplitTests(unittest.TestCase):
         self.assertIn('den_raid', needed)
 
 
+class DemoRequeueTests(unittest.TestCase):
+    """A failed demo is recorded again once its fix landed; one with no fix since, a pass, or a hands-on scene is not."""
+
+    def needed(self, scene, verdict, ts='2026-12-07T18:01:33.830+00:00', recorded='2026-12-06T20:26:32+00:00'):
+        import subprocess
+        import tempfile
+
+        head = subprocess.run(['git', '-C', str(Path(__file__).resolve().parent), 'rev-parse', 'HEAD'],
+                              capture_output=True, text=True, check=True).stdout.strip()
+        with tempfile.TemporaryDirectory() as tmp:
+            previews = Path(tmp)/'previews'
+            (previews/f'demo-{scene}').mkdir(parents=True)
+            (previews/f'demo-{scene}'/'digest.json').write_text(
+                json.dumps({'recording': {'commit': head, 'recorded': recorded}}), encoding='utf-8')
+            (previews.parent/'reports').mkdir()
+            (previews.parent/'reports/verdicts.jsonl').write_text(
+                json.dumps({'id': f'demo-{scene}', 'verdict': verdict, 'ts': ts}) + '\n', encoding='utf-8')
+            with mock.patch.object(playtest_list, 'demo_scenes', return_value=[]):
+                return playtest_list.demo_needed(head, previews)
+
+    def test_failed_demo_is_relisted_once_its_fix_landed(self):
+        # pred_fall_tend failed on 12-07; the TODO's J1 fix commits (daca6d16a, 2bf401f33) are from 12-08.
+        self.assertIn('pred_fall_tend', self.needed('pred_fall_tend', 'fail'))
+
+    def test_failed_demo_without_a_fix_since_is_not_relisted(self):
+        # pred_fledging's TODO entries still say 未做：雏鸟不飞 (J5) and 未合入 (PT-02/PT-05).
+        self.assertNotIn('pred_fledging', self.needed('pred_fledging', 'fail', ts='2026-12-07T18:12:20.216+00:00'))
+
+    def test_passed_demo_is_not_relisted(self):
+        self.assertNotIn('pred_fall_tend', self.needed('pred_fall_tend', 'pass'))
+
+    def test_hands_on_scene_is_never_relisted(self):
+        self.assertFalse(playtest_list.watch_only('rule_eat_struck'))
+        self.assertNotIn('rule_eat_struck',
+                         self.needed('rule_eat_struck', 'fail', ts='2026-12-07T18:18:07.214+00:00'))
+
+    def test_todo_fix_evidence_for_the_failed_watch_only_demos(self):
+        cases = {
+            'kid_sails_independent': ('2026-12-07T03:41:37.481+00:00', False),
+            'pred_fledging': ('2026-12-07T18:12:20.216+00:00', False),
+            'kid_boat_play': ('2026-12-07T18:09:18.406+00:00', False),
+            'pred_fall_tend': ('2026-12-07T18:01:33.830+00:00', True),
+            'rain_ashore': ('2026-12-07T17:59:07.582+00:00', False),
+        }
+        for scene, (ts, landed) in cases.items():
+            self.assertEqual(landed, playtest_list.fix_landed(scene, ts, CURRENT, SCENES, NUMBERS), scene)
+
+
 class UnlinkedRowTests(unittest.TestCase):
     def test_unlinked_items_are_not_menu_rows(self):
         self.assertEqual([], synthetic_menu(UNLINKED))

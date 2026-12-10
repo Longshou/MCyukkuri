@@ -10,7 +10,8 @@ stay out of it and are accepted from their demo on the review inbox instead (lea
 Only hands-on scenes (player given an item or listed in `museum_scenarios.HANDS_ON`) enter `--menu-json`, filtered to
 the latest two feedback rounds in `docs/TODO.md` plus manual inbox `playtest` cards. Watch hints come from
 `scripts/playtest_watch.json` (<= 30 Chinese chars, no quoted raw dialogue). `--demo-needed` prints watch-only
-ready scenes lacking a demo recorded at or after the installed runtime commit (checked via `git merge-base`).
+ready scenes lacking a demo recorded at or after the installed runtime commit (checked via `git merge-base`), plus
+scenes whose current demo fails and whose TODO fix is committed after that verdict.
 """
 import argparse
 import difflib
@@ -19,6 +20,7 @@ import json
 import re
 import subprocess
 import sys
+from datetime import datetime
 from pathlib import Path
 
 # The review server runs windowless (pythonw); without this every git call flashes a console window on the desktop.
@@ -30,6 +32,7 @@ sys.path.insert(0, str(HERE))
 
 STATUSES = ('已接入待试玩', '部分接入', '复测失败', '数值通过·演出待补')
 RANK = {'复测失败': 0, '已接入待试玩': 1, '部分接入': 2, '数值通过·演出待补': 3}
+FIX_COMMIT = re.compile(r'\b[0-9a-f]{9}\b')
 MENU = ('复测失败', '已接入待试玩')
 # Dashed or compact, with Chinese text allowed alongside the number but no enclosing identifier or path.
 SCENE_NUMBER = re.compile(r'(?<![A-Za-z0-9_/-])(?<![A-Za-z0-9_]\.)([A-Z]{1,2})-?([0-9]{2})'
@@ -354,16 +357,18 @@ def menu(current, fresh_texts, scenes, numbers, field_order):
     return [row for row in scene_rows(current, fresh_texts, scenes, numbers, field_order) if not row['watch_only']]
 
 
+def demo_digest(directory):
+    path = directory/'digest.json'
+    return json.loads(path.read_text(encoding='utf-8-sig')) if path.is_file() else {}
+
+
 def demo_commit(directory):
     """The source commit a recorded demo under .local/previews/demo-<scene> was made from: the Colab job's meta, else the
     digest's recording. None when the recording kept none (a local run)."""
     meta = directory/'colab_meta.json'
     if meta.is_file():
         return json.loads(meta.read_text(encoding='utf-8-sig')).get('commit')
-    digest = directory/'digest.json'
-    if digest.is_file():
-        return (json.loads(digest.read_text(encoding='utf-8-sig')).get('recording') or {}).get('commit')
-    return None
+    return (demo_digest(directory).get('recording') or {}).get('commit')
 
 
 def demo_current(commit, until):
@@ -373,6 +378,28 @@ def demo_current(commit, until):
         ['git', '-C', str(HERE), 'merge-base', '--is-ancestor', until, commit], **NO_WINDOW).returncode == 0
 
 
+@functools.cache  # a commit's time never changes
+def commit_time(commit):
+    r = subprocess.run(['git', '-C', str(HERE), 'log', '-1', '--format=%cI', commit],
+                       capture_output=True, text=True, **NO_WINDOW)
+    return r.stdout.strip() if not r.returncode else None
+
+
+def fix_landed(scene, verdict_ts, items, scenes, numbers):
+    """Whether the TODO records a fix for the scene made after its demo's fail verdict: an item that names the scene,
+    whose status is 已接入待试玩 and which leaves nothing 未做 or 未合入, carries a commit newer than the verdict."""
+    plain = re.compile(rf'(?<![a-z0-9_]){re.escape(scene)}(?![a-z0-9_])')
+    for _, text in items:
+        if status_of(text) != '已接入待试玩' or '未做' in text or '未合入' in text:
+            continue
+        if scene not in scene_refs(text, scenes, numbers) and not plain.search(text):
+            continue
+        if any((made := commit_time(c)) and datetime.fromisoformat(made) > datetime.fromisoformat(verdict_ts)
+               for c in FIX_COMMIT.findall(text)):
+            return True
+    return False
+
+
 def demo_scenes():
     """The watch-only scenes waiting for playtest acceptance, in menu order: their demo is where the player accepts them."""
     current = todo_items((ROOT/'docs/TODO.md').read_text(encoding='utf-8'))
@@ -380,13 +407,26 @@ def demo_scenes():
 
 
 def demo_needed(until=None, previews=None):
-    """The watch-only playtest scenes whose demo was not recorded on the installed runtime's code, in menu order."""
+    """The watch-only scenes to record, in menu order: those waiting for acceptance whose demo was not recorded on the
+    installed runtime's code, then those whose current demo fails and whose TODO fix was committed after that verdict."""
+    import review_verdicts
+
     until = until or installed_commit()
     previews = previews or ROOT/'.local/previews'
-    needed = []
-    for sid in demo_scenes():
+    current = todo_items((ROOT/'docs/TODO.md').read_text(encoding='utf-8'))
+    scenes, numbers, field_order = load_museum()
+    accepting = demo_scenes()
+    needed = [sid for sid in accepting
+              if not (previews/f'demo-{sid}').is_dir() or not demo_current(demo_commit(previews/f'demo-{sid}'), until)]
+    records = review_verdicts.latest(previews.parent/'reports/verdicts.jsonl')
+    for sid in (i for _, ids in field_order for i in ids):
         directory = previews/f'demo-{sid}'
-        if not directory.is_dir() or not demo_current(demo_commit(directory), until):
+        if sid in needed or not directory.is_dir() or not watch_only(sid):
+            continue
+        record = records.get(playtest_verdict(sid, until) if sid in accepting else f'demo-{sid}')
+        recorded = (demo_digest(directory).get('recording') or {}).get('recorded') or ''
+        if (record and record['verdict'] == 'fail' and not (recorded and record['ts'] < recorded)
+                and fix_landed(sid, record['ts'], current, scenes, numbers)):
             needed.append(sid)
     return needed
 
@@ -441,7 +481,7 @@ def main():
     ap.add_argument('--menu-json', type=Path, help='write the in-game playtest list')
     ap.add_argument('--scenes-json', type=Path, help='write the in-game scene catalog')
     ap.add_argument('--demo-needed', action='store_true',
-                    help='print the watch-only playtest scenes whose demo is not recorded at the installed runtime')
+                    help='print the watch-only scenes to record: no demo at the installed runtime, or a failed demo fixed since')
     a = ap.parse_args()
     if a.demo_needed:
         if needed := demo_needed(a.until):
