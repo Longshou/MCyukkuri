@@ -653,6 +653,11 @@ def run(row, check, logs):
                 stream.write(str(error)+'\n')
                 status = 'FAIL'
         detail = str(log)
+        if row['id'] == 'motion-corrections':
+            # Surface the per-clip cache split so a package sees when it recompiled every form-clip.
+            for line in log.read_text(encoding='utf-8', errors='replace').splitlines():
+                if line.startswith('motion cache:'):
+                    print(f"  {line}", flush=True)
     result = dict(id=row['id'], status=status, seconds=round(time.monotonic()-start, 3), detail=detail)
     print(f"{row['id']}: {status} {result['seconds']:.3f}s {detail}", flush=True)
     return result

@@ -15,7 +15,7 @@ only into the models that have every capability tag its `requires` names (recipe
 """
 from fnmatch import fnmatch
 from pathlib import Path
-import json, math, runpy
+import hashlib, inspect, json, math, runpy
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[5]
@@ -359,471 +359,841 @@ def keyed(t, keys):
     return keys[-1][1]
 
 
-def state(action, t, c, height):
+# Per-clip root poses: each clip id maps to the function that poses its body. The dispatcher below looks
+# a clip up instead of walking the old if/elif chain, so a clip edit touches that clip's function alone.
+CLIP_STATES = {}
+PREFIX_STATES = []
+
+
+def clip(*names):
+    def register(function):
+        for name in names:
+            CLIP_STATES[name] = function
+        return function
+    return register
+
+
+def clip_prefix(prefix):
+    def register(function):
+        PREFIX_STATES.append((prefix, function))
+        return function
+    return register
+
+
+@clip('shelter_dig')
+def clip_shelter_dig(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    # One scrape a loop (recipe lore): lean and push in, drag back with the effort and a twist, upright again. The body is
+    # the same with or without a braid; Marisa's braid keys (braid_keys.py) ride on it.
+    lean = keyed(t, c['lean_keys']); drag = bump((t-.4)/.45)
+    r = [c['pitch']*lean, c['twist']*drag, c['roll']*lean]
+    s = squash(.5*drag, .05, .08, .03)
+    shift[1] = -c['reach']*height*(lean-drag)
+    return s, r, lift, shift
+
+
+@clip('braid_eat')
+def clip_braid_eat(action, t, c, height):
     s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
     d = c['duration']
-    owned = TOOLS['state'](action, t, c, height) if action in TOOLS['EXPORT_CLIPS'] else None
-    if owned is not None:
-        s, r, lift, shift = owned
-    elif action == 'shelter_dig':
-        # One scrape a loop (recipe lore): lean and push in, drag back with the effort and a twist, upright again. The body is
-        # the same with or without a braid; Marisa's braid keys (braid_keys.py) ride on it.
-        lean = keyed(t, c['lean_keys']); drag = bump((t-.4)/.45)
-        r = [c['pitch']*lean, c['twist']*drag, c['roll']*lean]
-        s = squash(.5*drag, .05, .08, .03)
-        shift[1] = -c['reach']*height*(lean-drag)
-    elif action == 'braid_eat':
-        # Braid to mouth (recipe lore): turn the braid side toward the food and lean in while the tuft curls onto it (pick), turn
-        # back as it swings the food up before the face (lift) to the lips (mouth), a small chomp, then settle on eat's first pose.
-        m = c['markers']; P, L, M = m['pick'], m['lift'], m['mouth']
-        turn = keyed(t, [(0, 0), (P-.1, 1), (L, 1), (M-.1, .12), (d, 0)])
-        lean = keyed(t, [(0, 0), (P-.1, 1), (L, 1), (M-.15, 0)])
-        r = [keyed(t, [(0, 0), (P-.1, c['reach_pitch']), (L, c['reach_pitch']), (M-.15, -2), (M, c['bite_pitch']), (d, c['end_lean'])]),
-             c['yaw']*turn, c['roll']*lean]
-        effort = bump((t-(P-.2))/.45) if P-.2 <= t <= P+.25 else 0.
-        chomp = bump((t-(M-.05))/.3) if M-.05 <= t <= M+.25 else 0.
-        s = squash(effort, .02, .04, .02); s = times(s, squash(chomp, .015, .03, .015))
-    elif action == 'paper_pull':
-        # Bow to bite a folded sheet corner, brace with small loosening yaw twists, yank back on `tug` and settle upright.
-        # Marisa's braid keys (braid_keys.py) press the bundle steady during the tug and return to rest.
-        reach = keyed(t, [(0, 0), (.34, 1), (.72, .85), (.84, 0), (d, 0)])
-        recoil = bump((t-.72)/.34) if .72 <= t <= 1.06 else 0.
-        h = 1-.04*reach-.045*recoil
-        sz = (h**-.5)*(1+.035*reach-.015*recoil)
-        s = [1/(h*sz), h, sz]
-        r = [keyed(t, [(0, 0), (.34, -7.2), (.68, -4.8), (.84, 3.8), (1.08, -1.0), (d, 0)]),
-             keyed(t, [(0, 0), (.34, 0), (.48, -4.0), (.62, 4.2), (.78, -5.5), (.92, 3.2), (1.12, 0), (d, 0)]),
-             keyed(t, [(0, 0), (.48, -1.2), (.62, 1.2), (.82, -2.0), (1.04, 0), (d, 0)])]
-        shift[1] = height*keyed(t, [(0, 0), (.34, -.055), (.70, -.035), (.84, .055), (1.08, .012), (d, 0)])
-    elif action == 'paper_cover_under':
-        # Dip nose to catch the sheet edge, flip chin up to lift it, push forward under it on `drape` with a quick nestle.
-        h = keyed(t, [(0, 1), (.36, .94), (.58, 1.04), (.78, .925), (1.06, .96), (d, 1)])
-        w = h**-.5; s = [w, h, w]
-        r = [keyed(t, [(0, 0), (.36, -7.2), (.58, 5.5), (.78, -5.8), (1.08, -2.5), (d, 0)]),
-             keyed(t, [(0, 0), (.68, 0), (.82, 5.2), (.98, -4.5), (1.14, 2.0), (1.28, 0), (d, 0)]),
-             keyed(t, [(0, 0), (.68, 0), (.82, 2.2), (.98, -2.0), (1.16, 0), (d, 0)])]
-        shift = [height*keyed(t, [(0, 0), (.68, 0), (.82, .015), (.98, -.014), (1.16, 0), (d, 0)]),
-                 height*keyed(t, [(0, 0), (.36, -.045), (.58, .018), (.78, -.055), (1.08, -.02), (d, 0)])]
-    elif action == 'paper_cover_child':
-        # Stretch slightly upward to lift the mouth-held sheet clear, bow gently forward onto the baby's back at `drape`,
-        # then withdraw upright with a warm reassuring nod; Marisa's free braid steadies the corner via braid_keys.
-        reach = keyed(t, [(0, 0), (.36, .45), (.76, 1.0), (1.08, .22), (d, 0)])
-        h = keyed(t, [(0, 1), (.36, 1.04), (.76, .93), (1.08, 1.00), (d, 1)])
-        sz = (h**-.5)*(1+.04*reach)
-        s = [1/(h*sz), h, sz]
-        r = [keyed(t, [(0, 0), (.36, 2.2), (.76, -9.2), (1.08, -3.2), (1.28, -.8), (d, 0)]),
-             keyed(t, [(0, 0), (.52, 0), (.76, -1.6), (1.04, 1.4), (1.26, 0), (d, 0)]),
-             keyed(t, [(0, 0), (.52, 0), (.76, -1.0), (1.08, .7), (1.26, 0), (d, 0)])]
-        shift = [0., height*keyed(t, [(0, 0), (.36, -.035), (.76, -.125), (1.08, -.025), (d, 0)])]
-    elif action == 'cold_shiver':
-        # Drawn in (flatter, tucked) and shivering in small fast tremors (23 cycles / 2.4 s = 9.58 Hz) with two crisp shudder bursts per cycle.
-        b1 = bump((t-.25)/.80) if .25 <= t <= 1.05 else 0.
-        b2 = .85*bump((t-1.35)/.75) if 1.35 <= t <= 2.10 else 0.
-        env = b1+b2
-        phase = 2*math.pi*23*t/d
-        trem = (.18 + .82*env)*math.sin(phase)
-        h = .90 + .012*(1-math.cos(2*math.pi*t/d))/2 - .025*env
-        w = 1 + (1-h)*.45
-        s = [w, h, w]
-        r = [-5.5-1.5*env, 1.4*trem, 1.6*math.sin(phase+.7)*(.18+.82*env)]
-        shift = [.008*height*trem, -.020*height*(1+.25*env)]
-    elif action == 'cold_curl':
-        # Curling into the freeze (R5): shivers hard while tucking low (0..1.0), tremors weaken as stiffness locks in (1.0..1.75),
-        # then freezes rigid (1.75..2.4) at the exact cold_stiff hold pose. Composed tilt <= 9.0 deg.
-        tuck = keyed(t, [(0, 0), (.45, .45), (1.10, .82), (1.75, 1.0), (d, 1.0)])
-        trem_env = keyed(t, [(0, .15), (.25, 1.0), (.95, .85), (1.45, .30), (1.75, 0.0), (d, 0.0)])
-        freq = 9.0 - 3.0*tuck
-        trem = trem_env*math.sin(2*math.pi*freq*t)
-        h = 1.0 - .12*tuck
-        w = 1 + (1-h)*.45
-        s = [w, h, w]
-        r = [-7.0*tuck - 1.2*trem_env, 1.8*trem, 1.6*trem_env*math.sin(2*math.pi*freq*t+.7)]
-        shift = [.008*height*trem, -.024*height*tuck]
-    elif action == 'cold_stiff':
-        # Frozen single-frame hold (R5): completely motionless at the exact end pose of cold_curl; zero breathing or wag.
-        h = .88
-        w = 1 + (1-h)*.45
-        s = [w, h, w]
-        r = [-7.0, 0.0, 0.0]
-        shift = [0.0, -.024*height]
-    elif action == 'seize_rigid':
-        # Non-yukkuri locked spasm (F8): motionless taut tall posture frozen askew mid-spasm, zero breathing or squash. Composed tilt 9.69 deg.
-        s = [.94, 1.07, .94]
-        r = [6.5, 11.5, 7.2]
-        shift = [0.0, 0.0]
-    elif action == 'seize_tremble':
-        # Non-yukkuri convulsive seizure tremor (F8): taut strained posture with two uneven spasm bursts per 1.2 s loop,
-        # non-aliased jagged roll/yaw jerks and in-place jitter (never cowering or shrinking). Composed tilt <= 8.5 deg.
-        tau = 2*math.pi*t/d
-        b1 = bump((t-.08)/.52) if .08 <= t <= .60 else 0.
-        b2 = .85*bump((t-.66)/.46) if .66 <= t <= 1.12 else 0.
-        env = .30 + .70*(b1 + b2)
-        spasm = (.50*math.sin(5*tau) + .35*math.sin(7*tau + .6) + .15*math.sin(9*tau + 1.4))*env
-        roll_w = (.50*math.sin(5*tau + .5) + .35*math.sin(7*tau + 1.4) + .15*math.sin(9*tau + 2.3))*env
-        yaw_w = (.45*math.sin(3*tau) + .40*math.sin(5*tau + .9) + .15*math.sin(7*tau + 1.8))*env
-        h = 1.028 + .026*(b1 + b2) + .008*spasm
-        w = h**-.5
-        s = [w, h, w]
-        r = [4.2 + 1.6*(b1 + b2) + 1.2*math.sin(5*tau + .2)*env, 15.5*yaw_w, .8 + 7.0*roll_w]
-        shift = [.032*height*spasm, .010*height*(b1 - b2)]
-    elif action == 'cold_thaw':
-        # Thawing out (R5): cracking tremor from the stiff pose (0..0.75), crisp lateral yaw shake-off (0.75..1.55),
-        # bewildered dazed look (1.55..2.55), then a small relieved stretch with a lingering shiver back to neutral (2.55..3.6).
-        crack_env = bump((t-.08)/.68) if .08 <= t <= .76 else 0.
-        shake_env = bump((t-.72)/.82) if .72 <= t <= 1.54 else 0.
-        shiver_env = bump((t-2.65)/.80) if 2.65 <= t <= 3.45 else 0.
-        crack_trem = crack_env*math.sin(2*math.pi*8.5*t)
-        shake_yaw = 18.0*shake_env*math.sin(2*math.pi*3.5*(t-.72))
-        shake_roll = 3.2*shake_env*math.sin(2*math.pi*3.5*(t-.72)+.4)
-        shiver_trem = shiver_env*math.sin(2*math.pi*7.5*t)
-        h = keyed(t, [(0, .88), (.55, .91), (.85, .96), (1.15, 1.03), (1.55, .97), (2.25, .97), (2.85, 1.02), (3.25, .99), (d, 1.0)])
-        w = 1 + (1-h)*.45
-        s = [w, h, w]
-        pitch = keyed(t, [(0, -7.0), (.55, -5.2), (.95, -1.5), (1.25, 2.0), (1.65, -1.2), (2.25, .8), (2.85, 1.6), (3.30, -.8), (d, 0.0)])
-        daze_yaw = keyed(t, [(0, 0), (1.55, 0), (1.85, 9.5), (2.25, -8.5), (2.60, 0), (d, 0)])
-        r = [pitch, daze_yaw + shake_yaw + 1.4*crack_trem + 1.2*shiver_trem,
-             shake_roll + 1.4*crack_env*math.sin(2*math.pi*8.5*t+.6) + 1.1*shiver_env*math.sin(2*math.pi*7.5*t+.6)]
-        shift = [.010*height*(crack_trem + .8*shiver_trem) + .018*height*shake_env*math.sin(2*math.pi*3.5*(t-.72)),
-                 height*keyed(t, [(0, -.024), (.75, -.016), (1.15, .005), (1.65, -.006), (2.55, -.004), (d, 0.0)])]
-    elif action == 'sumo_ready':
-        # Ritual sumo ready stance: low wide squat leaning forward in a locked stare with two shiko-style stomp-sways per 1.6 s loop.
-        w = 2*math.pi*t/d
-        stomp_l = bump((t-.10)/.24) if .10 <= t <= .34 else 0.
-        stomp_r = bump((t-.90)/.24) if .90 <= t <= 1.14 else 0.
-        plant_l = bump((t-.32)/.26) if .32 <= t <= .58 else 0.
-        plant_r = bump((t-1.12)/.26) if 1.12 <= t <= 1.38 else 0.
-        plant = plant_l + plant_r
-        sway = math.sin(w)
-        h = .88 - .04*plant + .02*(stomp_l + stomp_r)
-        wide = 1.07 + .03*plant - .015*(stomp_l + stomp_r)
-        s = [wide, h, wide]
-        r = [-6.8 - 1.5*plant, -6.5*sway, 4.4*sway]
-        lift = .038*height*(stomp_l + stomp_r)
-        shift = [-.055*height*sway, -.035*height*(1 + .3*plant)]
-    elif action == 'sumo_shove':
-        # Ritual sumo charge & body-to-body shove synced to the 1.0 s (20-tick) shove cadence:
-        # coil low (0..0.24), surge & clash with impact squash (0.24..0.42), braced lateral heave (0.42..0.78), reset (0.78..1.0).
-        coil = keyed(t, [(0, .4), (.22, 1), (.38, 0), (.80, 0), (1.0, .4)])
-        clash = bump((t-.32)/.22) if .32 <= t <= .54 else 0.
-        heave = keyed(t, [(0, 0), (.36, 0), (.44, 1), (.76, 1), (.90, 0), (1.0, 0)])
-        grind = math.sin(2*math.pi*(t-.42)/.36)*heave if .42 <= t <= .78 else 0.
-        sy = 1 - .12*coil - .10*clash - .09*heave
-        sx = 1 + .08*coil + .11*clash + .09*heave
-        sz = 1 + .05*coil - .10*clash - .04*heave
-        s = [sx, sy, sz]
-        r = [keyed(t, [(0, -4.5), (.22, -4.0), (.40, -9.5), (.60, -8.5), (.78, -8.0), (1.0, -4.5)]),
-             keyed(t, [(0, -2.5), (.22, -5.0), (.40, 2.0), (.56, 7.5), (.72, -7.5), (1.0, -2.5)]),
-             5.0*grind]
-        shift = [.022*height*grind,
-                 height*keyed(t, [(0, .02), (.22, .065), (.40, -.145), (.74, -.12), (1.0, .02)])]
-    elif action == 'sumo_push_out':
-        # Loser driven back and tips off balance: knocked back (0..0.28), side-back tip & yaw skid (0.28..0.72),
-        # counter-wobble (0.72..1.15), righting settle (1.15..1.60). Composed tilt <= 11 deg.
-        hit = bump((t-.02)/.30) if .02 <= t <= .32 else 0.
-        land = bump((t-.46)/.28) if .46 <= t <= .74 else 0.
-        sq = hit + .9*land
-        s = [1 + .085*sq, 1 - .13*sq, 1 - .05*hit + .04*land]
-        r = [keyed(t, [(0, 0), (.22, 8.5), (.50, 7.0), (.85, 3.2), (1.20, .8), (d, 0)]),
-             keyed(t, [(0, 0), (.24, 12.0), (.52, 26.0), (.92, -10.0), (1.30, 3.0), (d, 0)]),
-             keyed(t, [(0, 0), (.20, 2.5), (.50, 8.0), (.88, -5.5), (1.25, 1.5), (d, 0)])]
-        lift = .042*height*(bump((t-.24)/.26) if .24 <= t <= .50 else 0.)
-        shift = [height*keyed(t, [(0, 0), (.50, .075), (.90, -.035), (1.30, .01), (d, 0)]),
-                 height*keyed(t, [(0, 0), (.24, .16), (.56, .21), (1.05, .10), (d, 0)])]
-    elif action == 'sumo_win':
-        # Winner's proud pose: rise tall & puffed (0..0.28), victory hop (0.25..0.78), chin-up swagger hold (0.78..1.58), settle (1.58..2.0).
-        tall = keyed(t, [(0, 0), (.26, 1), (1.55, 1), (d, 0)])
-        hs, hlift, hair = hop(t, .22, .36, .66, .80, height*.16, .7)
-        s = times([1 + .045*tall, 1 + .095*tall, 1 + .045*tall], hs)
-        r = [keyed(t, [(0, 0), (.26, 7.0), (.50, 8.5), (.85, 6.5), (1.55, 6.5), (d, 0)]),
-             keyed(t, [(0, 0), (.45, -8.0), (.85, -13.0), (1.25, 13.0), (1.58, -5.0), (d, 0)]),
-             keyed(t, [(0, 0), (.75, 0), (.95, 4.0), (1.30, -4.0), (1.60, 1.5), (d, 0)])]
-        lift = hlift
-        shift = [height*keyed(t, [(0, 0), (.95, -.025), (1.30, .025), (1.65, 0), (d, 0)]),
-                 height*keyed(t, [(0, 0), (.26, -.03), (1.55, -.02), (d, 0)])]
-    elif action in ('braid_brim_lift', 'braid_brim_lower'):
-        s, r, lift, shift = BRAID_KEYS['state'](action, t, c)
-    elif action.startswith('braid_rescue_'):
-        global _BRAID_RESCUE
-        if _BRAID_RESCUE is None:_BRAID_RESCUE=json.loads((ROOT/'src/main/resources/assets/mcyukkuri/yukkuri_presentation/braid_rescue.json').read_text(encoding='utf-8'))
-        r=list(_BRAID_RESCUE['root_rotation']);lift=_BRAID_RESCUE['root_lift']  # v4: root_pitch_degrees is 0, no whole-body tilt
-    elif action=='braid_reach_low':
-        # Project original (2026-10-18): the parent sinks her braid side toward an infant floating low beside the hull.
-        # The pose is braid_rescue.json reach_lean (also the server's braid root), eased in over its ease_ticks and then held.
-        if _BRAID_RESCUE is None:_BRAID_RESCUE=json.loads((ROOT/'src/main/resources/assets/mcyukkuri/yukkuri_presentation/braid_rescue.json').read_text(encoding='utf-8'))
-        lean=_BRAID_RESCUE['reach_lean'];q=smooth(t/(lean['ease_ticks']/20))
-        s=[1+(v-1)*q for v in lean['scale']];r=[lean['pitch']*q,lean['yaw']*q,lean['roll']*q]
-        lift=(lean['shift'][1]+_BRAID_RESCUE['reach_lean_lift'])*q;shift=[lean['shift'][0]*q,lean['shift'][2]*q]
-    elif action in ('boat_alarm_call','boat_answer_call'):
-        q=keyed(t,[(0,.1),(.16,1),(.4,.55),(.75,.3),(d,.2)])
-        s=[1+.03*q,1-.065*q,1+.025*q];r=[-3*q,keyed(t,[(0,0),(.25,-9),(.65,5),(d,0)]),0]
-    elif action in ('boat_alarm_wait',):
-        q=keyed(t,[(0,.3),(.4,.6),(.8,.25),(1.2,.5),(2,.3)])
-        s=[1.02,.95+.015*q,1.02];r=[-3,keyed(t,[(0,-10),(.55,-16),(1.05,8),(1.5,10),(2,-10)]),0]
-    elif action=='boat_calm':
-        q=1-smooth(t/d);s=[1+.025*q,1-.055*q,1+.02*q]
-        r=[-3*q,keyed(t,[(0,-13),(.6,8),(1.4,-5),(2.3,3),(4,0)]),0]
-    elif action in ('water_hat_flip','water_held_breath'):
-        # The held hat pivots at a world-space rim contact. Keep the body frame
-        # used by SelfRescueHatGeometry stable while the real braid does the work.
-        s=[1.,1.,1.];r=[0.,0.,0.]
-    elif action=='water_hat_grip':
-        # Mouth hold on the rim (project original): the head rides a few degrees low and eases back before the loop wraps, braids only touch.
-        q=min(1,max(0,t/d));s=[1,1,1];r=[keyed(q,[(0,0),(.72,-6),(1,0)]),0,-3*math.sin(math.pi*q)**2]
-    elif action=='water_hat_pull':
-        q=min(1,max(0,t/d))
-        progress=.58*smooth((q-.15)/.23)+.42*smooth((q-.62)/.23)
-        pulse=lambda v:math.sin(math.pi*v)**2 if 0<v<1 else 0
-        s=[1,1,1];r=[-7-3*progress,0,3*(pulse((q-.15)/.23)-pulse((q-.62)/.23))]
-    elif action=='water_hat_over':
-        q=min(1,max(0,t/d))
-        pulse=lambda v:math.sin(math.pi*v)**2 if 0<v<1 else 0
-        s=[1,1,1];r=[-10+10*smooth((q-.42)/.58),0,-3*pulse((q-.08)/.34)]
-    elif action=='hat_brim_offer':
-        # Project original: the captain settles her weight toward the near rim (the hull dip itself is the boat's).
-        w=2*math.pi*t/d;lean=.72+.28*math.sin(w)
-        s=[1+.04*lean,1-.06*lean,1+.03*lean];r=[-4.5*lean,3*math.sin(w+1),3*math.sin(w+.6)];shift[1]=-.3*lean
-    elif action=='hat_hop_up':
-        # Crouch, spring, land compressed; HatBoarding supplies the arc so there is no lift here.
-        a=keyed(t,[(0,0),(.3,1),(.4,-.5),(.55,-.2),(.62,.7),(.8,0)])
-        s=squash(a,.065,.12,.045)
-        r=[keyed(t,[(0,0),(.3,-4),(.42,-6),(.55,3),(.68,1),(.8,0)]),keyed(t,[(0,0),(.3,2),(.55,-2),(.8,0)]),0]
-    elif action=='hop_leg':
-        # The Hop action's one leg (every species): hat_hop_up's crouch and spring at a readable pace. Crouch to takeoff, the
-        # stretched air pose up to land (held by the presentation for the physical airtime; the server owns the arc, no lift),
-        # landing squash and recovery to settled. Pitch -5..+2, roll 0.
-        m=c['markers'];tk,ld,st=m['takeoff'],m['land'],m['settled']
-        a=keyed(t,[(0,0),(tk,1),(tk+.08,-.5),(ld,-.2),(ld+.08,.7),(st,0)])
-        s=squash(a,.065,.12,.045)
-        r=[keyed(t,[(0,0),(tk,-4),(tk+.1,-5),(ld,2),(ld+.12,1),(st,0)]),0,0]
-    elif action=='water_bob_lunge':
-        # One darting surge up the dipped rim: squash, stretch, release; both ends match so it can repeat.
-        a=keyed(t,[(0,.35),(.22,1),(.36,-.8),(.5,-.35),(.7,.35)])
-        s=squash(a,.07,.14,.05)
-        r=[keyed(t,[(0,1),(.22,-2),(.36,-8),(.52,-4),(.7,1)]),keyed(t,[(0,0),(.22,-3),(.4,4),(.7,0)]),keyed(t,[(0,0),(.22,-3),(.38,3),(.7,0)])]
-    elif action=='hat_slide_over':
-        # zuri-zuri: the belly presses on the rim and the body wriggles over it; HatBoarding keeps the lowest point supported.
-        w=2*math.pi*t/.7;press=keyed(t,[(0,.3),(.2,1),(.9,1),(1.4,.1)])
-        s=squash(press,.08,.15,.05)
-        r=[-8*(1-smooth((t-.15)/1.2)),8*math.sin(w)*(1-smooth((t-.9)/.5)),3*math.sin(w+.8)*(1-smooth((t-1)/.4))]
-    elif action=='water_mouth_grip':
-        # Project original: the mouth holds the brim, so the head rides back a little; breathing and a small tremble only.
-        w=2*math.pi*t/d
-        s=[1.03,.95+.012*math.sin(w),1.03];r=[5+1*math.sin(2*w),2*math.sin(w+.5),2*math.sin(w)]
-    elif action=='water_hat_shake':
-        env=smooth(t/.15)*(1-smooth((t-1.0)/.2));sw=math.sin(2*math.pi*2.5*t);q=abs(sw)*env
-        s=[1+.04*q,1-.05*q,1+.03*q];r=[keyed(t,[(0,0),(.15,2),(.6,-2),(1.2,0)]),14*env*sw,3*env*math.sin(2*math.pi*2.5*t+1.2)]
-    elif action=='water_hat_push':
-        a=keyed(t,[(0,.2),(.2,1),(.38,-.9),(.55,-.3),(.8,.2)])
-        s=squash(a,.07,.13,.05)
-        r=[keyed(t,[(0,0),(.2,2),(.38,-8),(.6,-3),(.8,0)]),keyed(t,[(0,0),(.2,-4),(.4,4),(.8,0)]),keyed(t,[(0,0),(.2,-3),(.4,4),(.8,0)])]
-    elif action=='boat_nudge_young':
-        # Project original: a short chest-first nudge at the child's back, never a lift.
-        a=keyed(t,[(0,.2),(.18,.8),(.34,-.7),(.5,-.3),(.8,.2)])
-        s=squash(a,.05,.1,.04)
-        r=[keyed(t,[(0,0),(.18,1),(.34,-8),(.55,-3),(.8,-1)]),0,0]  # a small wind-up: at the stern seat her rear hair is at the lip
-        shift[1]=keyed(t,[(0,0),(.18,0),(.34,-.9),(.6,-.3),(.8,0)])
-    elif action == 'hat_stumble':
-        press=keyed(t,[(0,.15),(.10,1),(.25,.45),(.40,.85),(.65,.35),(.83,.65),(1.2,.15)])
-        s=[1+.065*press,1-.16*press,1+.07*press]
-        r=[-6*press,keyed(t,[(0,0),(.25,-5),(.6,4),(1.2,0)]),keyed(t,[(0,0),(.12,-4),(.36,3),(.65,-2),(1.2,0)])]
-    elif action == 'hat_jostle':
-        press=keyed(t,[(0,.4),(.16,1),(.32,.65),(.52,.95),(.76,.45),(1,.4)])
-        s=[1+.075*press,1-.15*press,1+.06*press]
-        r=[-9*press,keyed(t,[(0,-3),(.32,5),(.62,-4),(1,-3)]),keyed(t,[(0,-2),(.18,4),(.5,-3),(1,-2)])]
-    elif action == 'water_plunge':
-        impact=keyed(t,[(0,.1),(.12,1),(.28,.55),(.45,.2),(.6,.12)])
-        s=[1+.10*impact,1-.22*impact,1+.08*impact]
-        r=[keyed(t,[(0,-7),(.12,-9.5),(.28,4),(.44,9.5),(.6,6.5)]),
-           keyed(t,[(0,0),(.14,-6),(.30,11),(.46,-9),(.6,3)]),
-           keyed(t,[(0,-3.5),(.16,5.5),(.34,-4.5),(.50,3.5),(.6,-1.5)])]
-        lift = keyed(t,[(0,.02),(.12,-.07),(.32,.04),(.50,-.02),(.6,.01)])*height
-    elif action == 'water_struggle':
-        # Panicked in-place flail crying for help: uneven bobbing, head-up tilting and sputtering water-spit head-shakes
-        # across the full loop (no dead pause), while braided/appendage forms slap via braid_keys/appendage_keys. Tilt <= 10.5 deg.
-        bob = keyed(t, [(0, .35), (.22, -.5), (.44, .45), (.72, -.45), (.90, .48), (1.04, .5), (1.28, -.55), (1.6, .35)])
-        effort = keyed(t, [(0, .2), (.22, .95), (.44, .3), (.72, .85), (.94, -.3), (1.06, .25), (1.28, 1.), (1.6, .2)])
-        s = [1+.035*effort, .97-.04*effort, 1+.035*effort]
-        r = [keyed(t, [(0, 6.5), (.22, 2.0), (.44, 8.0), (.72, 2.5), (.90, 7.8), (1.04, 7.5), (1.28, 1.5), (1.6, 6.5)]),
-             keyed(t, [(0, -6), (.26, 12), (.54, -11), (.80, 10), (.92, -16), (1.04, 14), (1.18, -12), (1.42, 7), (1.6, -6)]),
-             keyed(t, [(0, 3.0), (.22, -5.5), (.44, 4.0), (.72, -5.0), (.90, 3.8), (1.04, 3.5), (1.28, -6.0), (1.6, 3.0)])]
-        lift = .06*height*bob
-    elif action == 'water_flail':
-        # Panicked water flail (Swim, replacing the non-existent orderly swimming stroke): body bobs and tilts unevenly on the
-        # water line in three frantic bursts (0.24 s, 0.68 s, 1.28 s) with a sputtering water-spit head-shake at 0.84-1.08 s;
-        # Marisa's braid and non-Marisa appendages slap the surface via braid_keys/appendage_keys. Composed tilt <= 10.5 deg.
-        bob = keyed(t, [(0, .3), (.24, -.55), (.44, .45), (.68, -.45), (.88, .52), (1.02, .55), (1.28, -.65), (1.6, .3)])
-        slap = keyed(t, [(0, .15), (.24, 1.0), (.44, .2), (.68, .85), (.94, -.35), (1.06, .1), (1.28, 1.0), (1.6, .15)])
-        s = [1+.035*slap, .975-.045*slap, 1+.035*slap]
-        r = [keyed(t, [(0, 5.5), (.24, -1.5), (.44, 6.5), (.68, -.5), (.88, 7.5), (1.02, 7.0), (1.28, -2.0), (1.6, 5.5)]),
-             keyed(t, [(0, -8), (.24, 11), (.48, -12), (.72, 10), (.86, -16), (.96, 15), (1.08, -14), (1.28, 13), (1.6, -8)]),
-             keyed(t, [(0, 3.5), (.24, -6.0), (.44, 4.0), (.68, -5.0), (.88, 4.2), (1.00, 4.5), (1.28, -6.5), (1.6, 3.5)])]
-        lift = .065*height*bob
-    elif action == 'water_gasp':
-        breath=keyed(t,[(0,.1),(.26,0),(.50,1),(.78,.15),(1.02,.05),(1.24,.65),(1.46,.1),(1.6,.1)])
-        s=[1.025-.01*breath,.94+.05*breath,1.025-.01*breath]
-        r=[keyed(t,[(0,2.5),(.28,1.5),(.50,9.0),(.80,2.0),(1.04,1.5),(1.24,6.5),(1.6,2.5)]),
-           keyed(t,[(0,-3),(.42,4.5),(.86,-5.0),(1.26,3.5),(1.6,-3)]),
-           keyed(t,[(0,-3.5),(.50,-1.5),(.92,-4.5),(1.24,-2.0),(1.6,-3.5)])]
-    elif action == 'water_recover':
-        regain=smooth((t-1.5)/1.3)
-        breath=keyed(t,[(0,0),(.22,.7),(.5,0),(.85,1),(1.2,0),(2.8,0)])
-        s=[lerp(1.07,1,regain),lerp(.80,1,regain)+.035*breath,lerp(1.06,1,regain)]
-        r=[lerp(-8,0,regain)-2*breath,keyed(t,[(0,0),(1.3,0),(1.7,-17),(2.1,10),(2.8,0)]),0]
-    elif action == 'boat_reassure':
-        offer=keyed(t,[(0,0),(.4,.7),(.7,1),(1.25,.65),(1.7,.15),(2,0)])
-        s=[1.025,.95-.025*offer,1.025];r=[-6*offer,3*offer,1.5*offer]
-    elif action in ('boat_paddle', 'boat_gather', 'boat_eat', 'boat_drink', 'boat_board', 'boat_toilet',
-                  'boat_feed_young', 'boat_nuzzle', 'boat_first_balance'):
-        s = curled(c)
-        phase = 2*math.pi*t/d
-        if action == 'boat_first_balance':
-            settle = 1-smooth(t/d)
-            r = [-2, 12*bump((t-.7)/1.3), 7*settle*math.sin(phase*2)]
-            s[1] -= .04*settle
-        elif action == 'boat_feed_young':
-            reach = smooth(t/.6)*(1-smooth((t-1.2)/1.2))
-            r = [-6*reach, -2*reach, -1*reach]; s[1] -= .01*reach
-        elif action == 'boat_toilet':
-            # The boat has already selected the water-facing rear yaw.  This clip only lowers
-            # the seated body there, keeping the face out of the child-care interaction.
-            brace = .75+.25*math.sin(phase)
-            r = [9*brace, 0, 0]; s = [1.02, c['height']-.035*brace, 1.05]
-        elif action == 'boat_nuzzle':
-            lean = smooth(t/.5)*(1-smooth((t-1.9)/.5))
-            r = [-9*lean, 0, 3*math.sin(phase*2)*lean]; s[1] -= .025*lean
-        elif action == 'boat_gather':
-            reach = bump(t/d); r = [-7*reach, -9*reach, -3*reach]
-            s[1] -= .025*reach
-        elif action == 'boat_eat':
-            chew = bump((t % .4)/.4); r[0] = -5-2*chew; s[1] -= .025*chew
-        elif action == 'boat_drink':
-            sip = bump(t/d); r[0] = -9*sip; r[2] = -2*sip; s[1] -= .02*sip
-        else:
-            s = [1.03, .94, 1.03]  # physical flight supplies lift; never double the arc
-    elif action == 'eat':
-        q = bump((t % c['chew_seconds'])/c['chew_seconds'])
-        r[0] = c['lean']+c['chew_nod']*q
-        k = c['chew_squash']; s = [1+.6*k*q, 1-k*q, 1+.6*k*q]
-    elif action == 'joy_hop':
-        s, lift, e = hop(t, 0, .3, .75, .95, height*c['hop_ratio'])
-        r[0] = c['look_up']*e
-        if t >= .95:
-            fade = (1-(t-.95)/(d-.95))**2
-            r[2] = c['wiggle']*math.sin(2*math.pi*(t-.95)/.52)*fade
-    elif action == 'drink':
-        # Two gentle tongue laps at the water on the original 0.8s sip rhythm.
-        q = bump((t % c['sip_seconds'])/c['sip_seconds'])
-        r[0] = c['lean'] + c['sip']*q
-        s = [1+.012*q, 1-.022*q, 1+.012*q]
-        shift = [0., -.02*height*q]
-    elif action == 'sleep':
-        b = (1-math.cos(2*math.pi*t/d))/2
-        wide = 1+(1-c['height'])*.6-c['breath']*.3*b
-        s = [wide, c['height']+c['breath']*b, wide]; r = [c['slump'], 0., c['tilt']]
-    elif 'height_keys' in c:
-        # Storyboarded life beats (wake stretch, call_child, meal_content): eased height keys with a volume-keeping width,
-        # an optional quiver while held at the top, forward reach (share of the body height, toward the face) and angle keys.
-        h = keyed(t, c['height_keys'])
-        if 'quiver' in c:
-            a, b, amount, hz = c['quiver']
-            if a <= t <= b: h += amount*math.sin(2*math.pi*hz*(t-a))*bump((t-a)/(b-a))
-        # swell_keys: a uniform enlargement on top (puku).
-        g = keyed(t, c['swell_keys']) if 'swell_keys' in c else 1.
-        w = h**-.5; s = [w*g, h*g, w*g]
-        # hops: [start, take-off, land, end, height ratio[, crouch]] crouch-spring-land hops on top (a bounding run or reflex pop).
-        for a, takeoff, land, end, ratio, *crouch in c.get('hops', []):
-            hs, hl, _ = hop(t, a, takeoff, land, end, height*ratio, *crouch)
-            s = times(s, hs); lift += hl
-        if 'snap' in c:
-            a, b, depth = c['snap']
-            if a <= t <= b:
-                q = bump((t-a)/(b-a)); s = times(s, [1-.4*depth*q, 1-.2*depth*q, 1+depth*q])
-        r = [keyed(t, c[k]) if k in c else 0. for k in ('pitch_keys', 'yaw_keys', 'roll_keys')]
-        if 'reach_keys' in c: shift[1] = -keyed(t, c['reach_keys'])*height
-        if 'sway_keys' in c: shift[0] = keyed(t, c['sway_keys'])*height
-    elif action == 'aquatic_hat_care':
-        shake = (1-smooth(t/.9))*math.sin(2*math.pi*t/.22)
-        tidy = smooth((t-.6)/.5)*(1-smooth((t-1.8)/.6))
-        r = [-2*tidy, 10*shake, -2*tidy]; s[1] = 1-.02*abs(shake)
-    elif action in ('nuzzle', 'comfort_lick'):
-        w = math.sin(2*math.pi*c.get('rub_cycles', 1)*t/d)
-        r = [c['lean'], c.get('rub_yaw', 0.)*w, c['rub']*w]; shift[0] = c['rub_shift']*height*w; s = [1., 1-.015*abs(w), 1.]
-    elif action in ('feed_child', 'first_toilet_assist'):
-        # Both are deliberate care approaches, but they stay separate clips: mouth-to-mouth
-        # feeding faces the child, while first-toilet care is positioned by the server at its rear.
-        # The brief crouch is neutral support, never a nuzzle, wash, or toilet exercise.
-        settle = smooth(t/c['settle'])
-        leave = 1-smooth((t-c['withdraw'])/(d-c['withdraw'])) if t >= c['withdraw'] else 1.
-        reach = settle*leave
-        r[0] = c['lean']*reach
-        if 'crouch' in c:
-            k = c['crouch']*reach; s = [1+.45*k, 1-k, 1+.45*k]
-    elif action == 'boat_carry_young':
-        r[0] = -6; s = [1.015, .97, c['depth']]
-    elif action in ('boat_be_carried','boat_prepare_carry','boat_release_carry'):
-        q = smooth(t/d) if action == 'boat_prepare_carry' else 1-smooth(t/d) if action == 'boat_release_carry' else 1
-        # The tuck is a flatten with the hat leaning a little forward, away from a carrier biting the scruff behind it. The lean
-        # stays small so the hold's own hang keeps the 12 degree budget; no yaw, which would swing the held scruff out of the bite.
-        r[0] = c['tilt']*q
-        k = c['tuck']*q; s = [1+.45*k, 1-k, 1+.45*k]
-    elif action in ('newborn_crawl', 'hat_walk'):
-        phase = 2*math.pi*t/d
-        s = [1.04, c['height'], 1.07]
-        r = [c['lean'], 0., c['wobble']*math.sin(phase)]
-        shift[1] = -c['push']*height*(.5+.5*math.sin(phase))
-    elif action == 'care_finish':
-        r[0] = -3; s[1] = .985+.006*math.sin(math.tau*t/d)
-    elif action == 'nest_harvest':
-        reach = smooth(t/.55)*(1-smooth((t-1.25)/.55))
-        r[0] = c['bend']*reach; s = [1+.025*reach, 1-.06*reach, 1+.025*reach]
-        shift[1] = -.018*height*reach
-    elif action == 'nest_place':
-        bend = bump(t/d)
-        r[0] = c['bend']*bend; s[1] = 1-.08*bend
-    elif action == 'nest_spread':
-        sweep = math.sin(math.tau*t/d)
-        r = [c['bend'], 8*sweep, 3*sweep]; s[1] = .94
-        shift[0] = .025*height*sweep
-    elif action == 'nest_press':
-        press = .5-.5*math.cos(4*math.pi*t/d)
-        s = [1+.055*press, 1-.11*press, 1+.055*press]
-        r[0] = -5*press
-    elif action == 'sing':
-        q = bump((2*t/d) % 1)
-        r = [c['chin_up'], 0., c['sway']*math.sin(2*math.pi*t/d)]
-        lift = c['bounce_ratio']*height*q; s = [1-.01*q, 1+.02*q, 1-.01*q]
-    elif action == 'sway':
-        r = [c['chin_up'], 0., c['sway']*math.sin(2*math.pi*t/d)]
-    elif action == 'boat_rump_dance':
-        # The rump dance seated in the hat boat (user 12-01: 水生摇臀夸张些把脸埋进帽子里，屁股更翘朝外; 如果动作相似可以考虑合并): she
-        # tips onto her front into the toilet's lean (toilet_pose, the shared source), face down in the hollow and rear up over the
-        # brim, shakes it left-left right-right there (the rump tracks, dance_sway) with a little extra dip and body rock, and sits
-        # back up. One shot: tip-in 0..shake[0], shakes, sit-back shake[1]..duration.
-        base = toilet_pose(c['base_pose'], c['base_tick'])
-        q = dance_in(t, c); p = dance_sway(t, c)
-        r = [q * (base[0] + c.get('pitch_add', 0.0)), c.get('yaw', 4.0) * p, q * base[2] + c.get('roll', 2.0) * p]
-        s = [1 + q * (x - 1) for x in base[3:6]]
-        shift = [c.get('shift_x', 0.0) * height * p, q * base[7]]
-    elif action == 'rump_dance':
-        # Rump-shake dance shown with the back to the audience (八景 ケツ振り; the game turns the body round first, user 11-30
-        # 「转身…稍微前倾突出左甩甩右甩甩」): a steady small forward lean so the rear sticks out, then the rear swings left with a
-        # second flick there and right with a second flick (dance_sway), feet planted (no bounce, no squash), the whole body rocking
-        # a little with the rear (yaw and roll in step with it); the rump tracks carry the big sideways swing.
-        p = dance_sway(t, c)
-        amp = c.get('amp', 1.0)
-        r = [c.get('pitch', -9.0), c.get('yaw', 4.0) * amp * p, c.get('roll', 3.0) * amp * p]
-        shift = [c.get('shift_x', 0.0) * amp * height * p, 0.0]
-    elif action == 'push':
-        back, out = c['windup_shift']*height, -c['lunge_shift']*height
-        if t < .45:
-            a = smooth(t/.45); shift[1] = back*a; r[0] = c['windup_lean']*a; s = [1+.03*a, 1-.06*a, 1+.02*a]
-        elif t < .62:
-            b = smooth((t-.45)/.17); shift[1] = lerp(back, out, b); r[0] = lerp(c['windup_lean'], c['lunge_lean'], b)
-            s = [lerp(1.03, .98, b), lerp(.94, 1.02, b), lerp(1.02, 1.06, b)]
-        else:
-            q = smooth((t-.62)/(d-.62)); shift[1] = lerp(out, 0, q); r[0] = lerp(c['lunge_lean'], 0, q)
-            s = [lerp(.98, 1, q), lerp(1.02, 1, q), lerp(1.06, 1, q)]
-    elif action == 'greet' and c.get('style') == 'genki':
+    # Braid to mouth (recipe lore): turn the braid side toward the food and lean in while the tuft curls onto it (pick), turn
+    # back as it swings the food up before the face (lift) to the lips (mouth), a small chomp, then settle on eat's first pose.
+    m = c['markers']; P, L, M = m['pick'], m['lift'], m['mouth']
+    turn = keyed(t, [(0, 0), (P-.1, 1), (L, 1), (M-.1, .12), (d, 0)])
+    lean = keyed(t, [(0, 0), (P-.1, 1), (L, 1), (M-.15, 0)])
+    r = [keyed(t, [(0, 0), (P-.1, c['reach_pitch']), (L, c['reach_pitch']), (M-.15, -2), (M, c['bite_pitch']), (d, c['end_lean'])]),
+         c['yaw']*turn, c['roll']*lean]
+    effort = bump((t-(P-.2))/.45) if P-.2 <= t <= P+.25 else 0.
+    chomp = bump((t-(M-.05))/.3) if M-.05 <= t <= M+.25 else 0.
+    s = squash(effort, .02, .04, .02); s = times(s, squash(chomp, .015, .03, .015))
+    return s, r, lift, shift
+
+
+@clip('paper_pull')
+def clip_paper_pull(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    # Bow to bite a folded sheet corner, brace with small loosening yaw twists, yank back on `tug` and settle upright.
+    # Marisa's braid keys (braid_keys.py) press the bundle steady during the tug and return to rest.
+    reach = keyed(t, [(0, 0), (.34, 1), (.72, .85), (.84, 0), (d, 0)])
+    recoil = bump((t-.72)/.34) if .72 <= t <= 1.06 else 0.
+    h = 1-.04*reach-.045*recoil
+    sz = (h**-.5)*(1+.035*reach-.015*recoil)
+    s = [1/(h*sz), h, sz]
+    r = [keyed(t, [(0, 0), (.34, -7.2), (.68, -4.8), (.84, 3.8), (1.08, -1.0), (d, 0)]),
+         keyed(t, [(0, 0), (.34, 0), (.48, -4.0), (.62, 4.2), (.78, -5.5), (.92, 3.2), (1.12, 0), (d, 0)]),
+         keyed(t, [(0, 0), (.48, -1.2), (.62, 1.2), (.82, -2.0), (1.04, 0), (d, 0)])]
+    shift[1] = height*keyed(t, [(0, 0), (.34, -.055), (.70, -.035), (.84, .055), (1.08, .012), (d, 0)])
+    return s, r, lift, shift
+
+
+@clip('paper_cover_under')
+def clip_paper_cover_under(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    # Dip nose to catch the sheet edge, flip chin up to lift it, push forward under it on `drape` with a quick nestle.
+    h = keyed(t, [(0, 1), (.36, .94), (.58, 1.04), (.78, .925), (1.06, .96), (d, 1)])
+    w = h**-.5; s = [w, h, w]
+    r = [keyed(t, [(0, 0), (.36, -7.2), (.58, 5.5), (.78, -5.8), (1.08, -2.5), (d, 0)]),
+         keyed(t, [(0, 0), (.68, 0), (.82, 5.2), (.98, -4.5), (1.14, 2.0), (1.28, 0), (d, 0)]),
+         keyed(t, [(0, 0), (.68, 0), (.82, 2.2), (.98, -2.0), (1.16, 0), (d, 0)])]
+    shift = [height*keyed(t, [(0, 0), (.68, 0), (.82, .015), (.98, -.014), (1.16, 0), (d, 0)]),
+             height*keyed(t, [(0, 0), (.36, -.045), (.58, .018), (.78, -.055), (1.08, -.02), (d, 0)])]
+    return s, r, lift, shift
+
+
+@clip('paper_cover_child')
+def clip_paper_cover_child(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    # Stretch slightly upward to lift the mouth-held sheet clear, bow gently forward onto the baby's back at `drape`,
+    # then withdraw upright with a warm reassuring nod; Marisa's free braid steadies the corner via braid_keys.
+    reach = keyed(t, [(0, 0), (.36, .45), (.76, 1.0), (1.08, .22), (d, 0)])
+    h = keyed(t, [(0, 1), (.36, 1.04), (.76, .93), (1.08, 1.00), (d, 1)])
+    sz = (h**-.5)*(1+.04*reach)
+    s = [1/(h*sz), h, sz]
+    r = [keyed(t, [(0, 0), (.36, 2.2), (.76, -9.2), (1.08, -3.2), (1.28, -.8), (d, 0)]),
+         keyed(t, [(0, 0), (.52, 0), (.76, -1.6), (1.04, 1.4), (1.26, 0), (d, 0)]),
+         keyed(t, [(0, 0), (.52, 0), (.76, -1.0), (1.08, .7), (1.26, 0), (d, 0)])]
+    shift = [0., height*keyed(t, [(0, 0), (.36, -.035), (.76, -.125), (1.08, -.025), (d, 0)])]
+    return s, r, lift, shift
+
+
+@clip('cold_shiver')
+def clip_cold_shiver(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    # Drawn in (flatter, tucked) and shivering in small fast tremors (23 cycles / 2.4 s = 9.58 Hz) with two crisp shudder bursts per cycle.
+    b1 = bump((t-.25)/.80) if .25 <= t <= 1.05 else 0.
+    b2 = .85*bump((t-1.35)/.75) if 1.35 <= t <= 2.10 else 0.
+    env = b1+b2
+    phase = 2*math.pi*23*t/d
+    trem = (.18 + .82*env)*math.sin(phase)
+    h = .90 + .012*(1-math.cos(2*math.pi*t/d))/2 - .025*env
+    w = 1 + (1-h)*.45
+    s = [w, h, w]
+    r = [-5.5-1.5*env, 1.4*trem, 1.6*math.sin(phase+.7)*(.18+.82*env)]
+    shift = [.008*height*trem, -.020*height*(1+.25*env)]
+    return s, r, lift, shift
+
+
+@clip('cold_curl')
+def clip_cold_curl(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    # Curling into the freeze (R5): shivers hard while tucking low (0..1.0), tremors weaken as stiffness locks in (1.0..1.75),
+    # then freezes rigid (1.75..2.4) at the exact cold_stiff hold pose. Composed tilt <= 9.0 deg.
+    tuck = keyed(t, [(0, 0), (.45, .45), (1.10, .82), (1.75, 1.0), (d, 1.0)])
+    trem_env = keyed(t, [(0, .15), (.25, 1.0), (.95, .85), (1.45, .30), (1.75, 0.0), (d, 0.0)])
+    freq = 9.0 - 3.0*tuck
+    trem = trem_env*math.sin(2*math.pi*freq*t)
+    h = 1.0 - .12*tuck
+    w = 1 + (1-h)*.45
+    s = [w, h, w]
+    r = [-7.0*tuck - 1.2*trem_env, 1.8*trem, 1.6*trem_env*math.sin(2*math.pi*freq*t+.7)]
+    shift = [.008*height*trem, -.024*height*tuck]
+    return s, r, lift, shift
+
+
+@clip('cold_stiff')
+def clip_cold_stiff(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    # Frozen single-frame hold (R5): completely motionless at the exact end pose of cold_curl; zero breathing or wag.
+    h = .88
+    w = 1 + (1-h)*.45
+    s = [w, h, w]
+    r = [-7.0, 0.0, 0.0]
+    shift = [0.0, -.024*height]
+    return s, r, lift, shift
+
+
+@clip('seize_rigid')
+def clip_seize_rigid(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    # Non-yukkuri locked spasm (F8): motionless taut tall posture frozen askew mid-spasm, zero breathing or squash. Composed tilt 9.69 deg.
+    s = [.94, 1.07, .94]
+    r = [6.5, 11.5, 7.2]
+    shift = [0.0, 0.0]
+    return s, r, lift, shift
+
+
+@clip('seize_tremble')
+def clip_seize_tremble(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    # Non-yukkuri convulsive seizure tremor (F8): taut strained posture with two uneven spasm bursts per 1.2 s loop,
+    # non-aliased jagged roll/yaw jerks and in-place jitter (never cowering or shrinking). Composed tilt <= 8.5 deg.
+    tau = 2*math.pi*t/d
+    b1 = bump((t-.08)/.52) if .08 <= t <= .60 else 0.
+    b2 = .85*bump((t-.66)/.46) if .66 <= t <= 1.12 else 0.
+    env = .30 + .70*(b1 + b2)
+    spasm = (.50*math.sin(5*tau) + .35*math.sin(7*tau + .6) + .15*math.sin(9*tau + 1.4))*env
+    roll_w = (.50*math.sin(5*tau + .5) + .35*math.sin(7*tau + 1.4) + .15*math.sin(9*tau + 2.3))*env
+    yaw_w = (.45*math.sin(3*tau) + .40*math.sin(5*tau + .9) + .15*math.sin(7*tau + 1.8))*env
+    h = 1.028 + .026*(b1 + b2) + .008*spasm
+    w = h**-.5
+    s = [w, h, w]
+    r = [4.2 + 1.6*(b1 + b2) + 1.2*math.sin(5*tau + .2)*env, 15.5*yaw_w, .8 + 7.0*roll_w]
+    shift = [.032*height*spasm, .010*height*(b1 - b2)]
+    return s, r, lift, shift
+
+
+@clip('cold_thaw')
+def clip_cold_thaw(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    # Thawing out (R5): cracking tremor from the stiff pose (0..0.75), crisp lateral yaw shake-off (0.75..1.55),
+    # bewildered dazed look (1.55..2.55), then a small relieved stretch with a lingering shiver back to neutral (2.55..3.6).
+    crack_env = bump((t-.08)/.68) if .08 <= t <= .76 else 0.
+    shake_env = bump((t-.72)/.82) if .72 <= t <= 1.54 else 0.
+    shiver_env = bump((t-2.65)/.80) if 2.65 <= t <= 3.45 else 0.
+    crack_trem = crack_env*math.sin(2*math.pi*8.5*t)
+    shake_yaw = 18.0*shake_env*math.sin(2*math.pi*3.5*(t-.72))
+    shake_roll = 3.2*shake_env*math.sin(2*math.pi*3.5*(t-.72)+.4)
+    shiver_trem = shiver_env*math.sin(2*math.pi*7.5*t)
+    h = keyed(t, [(0, .88), (.55, .91), (.85, .96), (1.15, 1.03), (1.55, .97), (2.25, .97), (2.85, 1.02), (3.25, .99), (d, 1.0)])
+    w = 1 + (1-h)*.45
+    s = [w, h, w]
+    pitch = keyed(t, [(0, -7.0), (.55, -5.2), (.95, -1.5), (1.25, 2.0), (1.65, -1.2), (2.25, .8), (2.85, 1.6), (3.30, -.8), (d, 0.0)])
+    daze_yaw = keyed(t, [(0, 0), (1.55, 0), (1.85, 9.5), (2.25, -8.5), (2.60, 0), (d, 0)])
+    r = [pitch, daze_yaw + shake_yaw + 1.4*crack_trem + 1.2*shiver_trem,
+         shake_roll + 1.4*crack_env*math.sin(2*math.pi*8.5*t+.6) + 1.1*shiver_env*math.sin(2*math.pi*7.5*t+.6)]
+    shift = [.010*height*(crack_trem + .8*shiver_trem) + .018*height*shake_env*math.sin(2*math.pi*3.5*(t-.72)),
+             height*keyed(t, [(0, -.024), (.75, -.016), (1.15, .005), (1.65, -.006), (2.55, -.004), (d, 0.0)])]
+    return s, r, lift, shift
+
+
+@clip('sumo_ready')
+def clip_sumo_ready(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    # Ritual sumo ready stance: low wide squat leaning forward in a locked stare with two shiko-style stomp-sways per 1.6 s loop.
+    w = 2*math.pi*t/d
+    stomp_l = bump((t-.10)/.24) if .10 <= t <= .34 else 0.
+    stomp_r = bump((t-.90)/.24) if .90 <= t <= 1.14 else 0.
+    plant_l = bump((t-.32)/.26) if .32 <= t <= .58 else 0.
+    plant_r = bump((t-1.12)/.26) if 1.12 <= t <= 1.38 else 0.
+    plant = plant_l + plant_r
+    sway = math.sin(w)
+    h = .88 - .04*plant + .02*(stomp_l + stomp_r)
+    wide = 1.07 + .03*plant - .015*(stomp_l + stomp_r)
+    s = [wide, h, wide]
+    r = [-6.8 - 1.5*plant, -6.5*sway, 4.4*sway]
+    lift = .038*height*(stomp_l + stomp_r)
+    shift = [-.055*height*sway, -.035*height*(1 + .3*plant)]
+    return s, r, lift, shift
+
+
+@clip('sumo_shove')
+def clip_sumo_shove(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    # Ritual sumo charge & body-to-body shove synced to the 1.0 s (20-tick) shove cadence:
+    # coil low (0..0.24), surge & clash with impact squash (0.24..0.42), braced lateral heave (0.42..0.78), reset (0.78..1.0).
+    coil = keyed(t, [(0, .4), (.22, 1), (.38, 0), (.80, 0), (1.0, .4)])
+    clash = bump((t-.32)/.22) if .32 <= t <= .54 else 0.
+    heave = keyed(t, [(0, 0), (.36, 0), (.44, 1), (.76, 1), (.90, 0), (1.0, 0)])
+    grind = math.sin(2*math.pi*(t-.42)/.36)*heave if .42 <= t <= .78 else 0.
+    sy = 1 - .12*coil - .10*clash - .09*heave
+    sx = 1 + .08*coil + .11*clash + .09*heave
+    sz = 1 + .05*coil - .10*clash - .04*heave
+    s = [sx, sy, sz]
+    r = [keyed(t, [(0, -4.5), (.22, -4.0), (.40, -9.5), (.60, -8.5), (.78, -8.0), (1.0, -4.5)]),
+         keyed(t, [(0, -2.5), (.22, -5.0), (.40, 2.0), (.56, 7.5), (.72, -7.5), (1.0, -2.5)]),
+         5.0*grind]
+    shift = [.022*height*grind,
+             height*keyed(t, [(0, .02), (.22, .065), (.40, -.145), (.74, -.12), (1.0, .02)])]
+    return s, r, lift, shift
+
+
+@clip('sumo_push_out')
+def clip_sumo_push_out(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    # Loser driven back and tips off balance: knocked back (0..0.28), side-back tip & yaw skid (0.28..0.72),
+    # counter-wobble (0.72..1.15), righting settle (1.15..1.60). Composed tilt <= 11 deg.
+    hit = bump((t-.02)/.30) if .02 <= t <= .32 else 0.
+    land = bump((t-.46)/.28) if .46 <= t <= .74 else 0.
+    sq = hit + .9*land
+    s = [1 + .085*sq, 1 - .13*sq, 1 - .05*hit + .04*land]
+    r = [keyed(t, [(0, 0), (.22, 8.5), (.50, 7.0), (.85, 3.2), (1.20, .8), (d, 0)]),
+         keyed(t, [(0, 0), (.24, 12.0), (.52, 26.0), (.92, -10.0), (1.30, 3.0), (d, 0)]),
+         keyed(t, [(0, 0), (.20, 2.5), (.50, 8.0), (.88, -5.5), (1.25, 1.5), (d, 0)])]
+    lift = .042*height*(bump((t-.24)/.26) if .24 <= t <= .50 else 0.)
+    shift = [height*keyed(t, [(0, 0), (.50, .075), (.90, -.035), (1.30, .01), (d, 0)]),
+             height*keyed(t, [(0, 0), (.24, .16), (.56, .21), (1.05, .10), (d, 0)])]
+    return s, r, lift, shift
+
+
+@clip('sumo_win')
+def clip_sumo_win(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    # Winner's proud pose: rise tall & puffed (0..0.28), victory hop (0.25..0.78), chin-up swagger hold (0.78..1.58), settle (1.58..2.0).
+    tall = keyed(t, [(0, 0), (.26, 1), (1.55, 1), (d, 0)])
+    hs, hlift, hair = hop(t, .22, .36, .66, .80, height*.16, .7)
+    s = times([1 + .045*tall, 1 + .095*tall, 1 + .045*tall], hs)
+    r = [keyed(t, [(0, 0), (.26, 7.0), (.50, 8.5), (.85, 6.5), (1.55, 6.5), (d, 0)]),
+         keyed(t, [(0, 0), (.45, -8.0), (.85, -13.0), (1.25, 13.0), (1.58, -5.0), (d, 0)]),
+         keyed(t, [(0, 0), (.75, 0), (.95, 4.0), (1.30, -4.0), (1.60, 1.5), (d, 0)])]
+    lift = hlift
+    shift = [height*keyed(t, [(0, 0), (.95, -.025), (1.30, .025), (1.65, 0), (d, 0)]),
+             height*keyed(t, [(0, 0), (.26, -.03), (1.55, -.02), (d, 0)])]
+    return s, r, lift, shift
+
+
+@clip('braid_brim_lift', 'braid_brim_lower')
+def clip_braid_brim_lift(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    s, r, lift, shift = BRAID_KEYS['state'](action, t, c)
+    return s, r, lift, shift
+
+
+@clip_prefix('braid_rescue_')
+def clip_braid_rescue(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    global _BRAID_RESCUE
+    if _BRAID_RESCUE is None:_BRAID_RESCUE=json.loads((ROOT/'src/main/resources/assets/mcyukkuri/yukkuri_presentation/braid_rescue.json').read_text(encoding='utf-8'))
+    r=list(_BRAID_RESCUE['root_rotation']);lift=_BRAID_RESCUE['root_lift']  # v4: root_pitch_degrees is 0, no whole-body tilt
+    return s, r, lift, shift
+
+
+@clip('braid_reach_low')
+def clip_braid_reach_low(action, t, c, height):
+    global _BRAID_RESCUE
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    # Project original (2026-10-18): the parent sinks her braid side toward an infant floating low beside the hull.
+    # The pose is braid_rescue.json reach_lean (also the server's braid root), eased in over its ease_ticks and then held.
+    if _BRAID_RESCUE is None:_BRAID_RESCUE=json.loads((ROOT/'src/main/resources/assets/mcyukkuri/yukkuri_presentation/braid_rescue.json').read_text(encoding='utf-8'))
+    lean=_BRAID_RESCUE['reach_lean'];q=smooth(t/(lean['ease_ticks']/20))
+    s=[1+(v-1)*q for v in lean['scale']];r=[lean['pitch']*q,lean['yaw']*q,lean['roll']*q]
+    lift=(lean['shift'][1]+_BRAID_RESCUE['reach_lean_lift'])*q;shift=[lean['shift'][0]*q,lean['shift'][2]*q]
+    return s, r, lift, shift
+
+
+@clip('boat_alarm_call', 'boat_answer_call')
+def clip_boat_alarm_call(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    q=keyed(t,[(0,.1),(.16,1),(.4,.55),(.75,.3),(d,.2)])
+    s=[1+.03*q,1-.065*q,1+.025*q];r=[-3*q,keyed(t,[(0,0),(.25,-9),(.65,5),(d,0)]),0]
+    return s, r, lift, shift
+
+
+@clip('boat_alarm_wait')
+def clip_boat_alarm_wait(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    q=keyed(t,[(0,.3),(.4,.6),(.8,.25),(1.2,.5),(2,.3)])
+    s=[1.02,.95+.015*q,1.02];r=[-3,keyed(t,[(0,-10),(.55,-16),(1.05,8),(1.5,10),(2,-10)]),0]
+    return s, r, lift, shift
+
+
+@clip('boat_calm')
+def clip_boat_calm(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    q=1-smooth(t/d);s=[1+.025*q,1-.055*q,1+.02*q]
+    r=[-3*q,keyed(t,[(0,-13),(.6,8),(1.4,-5),(2.3,3),(4,0)]),0]
+    return s, r, lift, shift
+
+
+@clip('water_hat_flip', 'water_held_breath')
+def clip_water_hat_flip(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    # The held hat pivots at a world-space rim contact. Keep the body frame
+    # used by SelfRescueHatGeometry stable while the real braid does the work.
+    s=[1.,1.,1.];r=[0.,0.,0.]
+    return s, r, lift, shift
+
+
+@clip('water_hat_grip')
+def clip_water_hat_grip(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    # Mouth hold on the rim (project original): the head rides a few degrees low and eases back before the loop wraps, braids only touch.
+    q=min(1,max(0,t/d));s=[1,1,1];r=[keyed(q,[(0,0),(.72,-6),(1,0)]),0,-3*math.sin(math.pi*q)**2]
+    return s, r, lift, shift
+
+
+@clip('water_hat_pull')
+def clip_water_hat_pull(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    q=min(1,max(0,t/d))
+    progress=.58*smooth((q-.15)/.23)+.42*smooth((q-.62)/.23)
+    pulse=lambda v:math.sin(math.pi*v)**2 if 0<v<1 else 0
+    s=[1,1,1];r=[-7-3*progress,0,3*(pulse((q-.15)/.23)-pulse((q-.62)/.23))]
+    return s, r, lift, shift
+
+
+@clip('water_hat_over')
+def clip_water_hat_over(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    q=min(1,max(0,t/d))
+    pulse=lambda v:math.sin(math.pi*v)**2 if 0<v<1 else 0
+    s=[1,1,1];r=[-10+10*smooth((q-.42)/.58),0,-3*pulse((q-.08)/.34)]
+    return s, r, lift, shift
+
+
+@clip('hat_brim_offer')
+def clip_hat_brim_offer(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    # Project original: the captain settles her weight toward the near rim (the hull dip itself is the boat's).
+    w=2*math.pi*t/d;lean=.72+.28*math.sin(w)
+    s=[1+.04*lean,1-.06*lean,1+.03*lean];r=[-4.5*lean,3*math.sin(w+1),3*math.sin(w+.6)];shift[1]=-.3*lean
+    return s, r, lift, shift
+
+
+@clip('hat_hop_up')
+def clip_hat_hop_up(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    # Crouch, spring, land compressed; HatBoarding supplies the arc so there is no lift here.
+    a=keyed(t,[(0,0),(.3,1),(.4,-.5),(.55,-.2),(.62,.7),(.8,0)])
+    s=squash(a,.065,.12,.045)
+    r=[keyed(t,[(0,0),(.3,-4),(.42,-6),(.55,3),(.68,1),(.8,0)]),keyed(t,[(0,0),(.3,2),(.55,-2),(.8,0)]),0]
+    return s, r, lift, shift
+
+
+@clip('hop_leg')
+def clip_hop_leg(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    # The Hop action's one leg (every species): hat_hop_up's crouch and spring at a readable pace. Crouch to takeoff, the
+    # stretched air pose up to land (held by the presentation for the physical airtime; the server owns the arc, no lift),
+    # landing squash and recovery to settled. Pitch -5..+2, roll 0.
+    m=c['markers'];tk,ld,st=m['takeoff'],m['land'],m['settled']
+    a=keyed(t,[(0,0),(tk,1),(tk+.08,-.5),(ld,-.2),(ld+.08,.7),(st,0)])
+    s=squash(a,.065,.12,.045)
+    r=[keyed(t,[(0,0),(tk,-4),(tk+.1,-5),(ld,2),(ld+.12,1),(st,0)]),0,0]
+    return s, r, lift, shift
+
+
+@clip('water_bob_lunge')
+def clip_water_bob_lunge(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    # One darting surge up the dipped rim: squash, stretch, release; both ends match so it can repeat.
+    a=keyed(t,[(0,.35),(.22,1),(.36,-.8),(.5,-.35),(.7,.35)])
+    s=squash(a,.07,.14,.05)
+    r=[keyed(t,[(0,1),(.22,-2),(.36,-8),(.52,-4),(.7,1)]),keyed(t,[(0,0),(.22,-3),(.4,4),(.7,0)]),keyed(t,[(0,0),(.22,-3),(.38,3),(.7,0)])]
+    return s, r, lift, shift
+
+
+@clip('hat_slide_over')
+def clip_hat_slide_over(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    # zuri-zuri: the belly presses on the rim and the body wriggles over it; HatBoarding keeps the lowest point supported.
+    w=2*math.pi*t/.7;press=keyed(t,[(0,.3),(.2,1),(.9,1),(1.4,.1)])
+    s=squash(press,.08,.15,.05)
+    r=[-8*(1-smooth((t-.15)/1.2)),8*math.sin(w)*(1-smooth((t-.9)/.5)),3*math.sin(w+.8)*(1-smooth((t-1)/.4))]
+    return s, r, lift, shift
+
+
+@clip('water_mouth_grip')
+def clip_water_mouth_grip(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    # Project original: the mouth holds the brim, so the head rides back a little; breathing and a small tremble only.
+    w=2*math.pi*t/d
+    s=[1.03,.95+.012*math.sin(w),1.03];r=[5+1*math.sin(2*w),2*math.sin(w+.5),2*math.sin(w)]
+    return s, r, lift, shift
+
+
+@clip('water_hat_shake')
+def clip_water_hat_shake(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    env=smooth(t/.15)*(1-smooth((t-1.0)/.2));sw=math.sin(2*math.pi*2.5*t);q=abs(sw)*env
+    s=[1+.04*q,1-.05*q,1+.03*q];r=[keyed(t,[(0,0),(.15,2),(.6,-2),(1.2,0)]),14*env*sw,3*env*math.sin(2*math.pi*2.5*t+1.2)]
+    return s, r, lift, shift
+
+
+@clip('water_hat_push')
+def clip_water_hat_push(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    a=keyed(t,[(0,.2),(.2,1),(.38,-.9),(.55,-.3),(.8,.2)])
+    s=squash(a,.07,.13,.05)
+    r=[keyed(t,[(0,0),(.2,2),(.38,-8),(.6,-3),(.8,0)]),keyed(t,[(0,0),(.2,-4),(.4,4),(.8,0)]),keyed(t,[(0,0),(.2,-3),(.4,4),(.8,0)])]
+    return s, r, lift, shift
+
+
+@clip('boat_nudge_young')
+def clip_boat_nudge_young(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    # Project original: a short chest-first nudge at the child's back, never a lift.
+    a=keyed(t,[(0,.2),(.18,.8),(.34,-.7),(.5,-.3),(.8,.2)])
+    s=squash(a,.05,.1,.04)
+    r=[keyed(t,[(0,0),(.18,1),(.34,-8),(.55,-3),(.8,-1)]),0,0]  # a small wind-up: at the stern seat her rear hair is at the lip
+    shift[1]=keyed(t,[(0,0),(.18,0),(.34,-.9),(.6,-.3),(.8,0)])
+    return s, r, lift, shift
+
+
+@clip('hat_stumble')
+def clip_hat_stumble(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    press=keyed(t,[(0,.15),(.10,1),(.25,.45),(.40,.85),(.65,.35),(.83,.65),(1.2,.15)])
+    s=[1+.065*press,1-.16*press,1+.07*press]
+    r=[-6*press,keyed(t,[(0,0),(.25,-5),(.6,4),(1.2,0)]),keyed(t,[(0,0),(.12,-4),(.36,3),(.65,-2),(1.2,0)])]
+    return s, r, lift, shift
+
+
+@clip('hat_jostle')
+def clip_hat_jostle(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    press=keyed(t,[(0,.4),(.16,1),(.32,.65),(.52,.95),(.76,.45),(1,.4)])
+    s=[1+.075*press,1-.15*press,1+.06*press]
+    r=[-9*press,keyed(t,[(0,-3),(.32,5),(.62,-4),(1,-3)]),keyed(t,[(0,-2),(.18,4),(.5,-3),(1,-2)])]
+    return s, r, lift, shift
+
+
+@clip('water_plunge')
+def clip_water_plunge(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    impact=keyed(t,[(0,.1),(.12,1),(.28,.55),(.45,.2),(.6,.12)])
+    s=[1+.10*impact,1-.22*impact,1+.08*impact]
+    r=[keyed(t,[(0,-7),(.12,-9.5),(.28,4),(.44,9.5),(.6,6.5)]),
+       keyed(t,[(0,0),(.14,-6),(.30,11),(.46,-9),(.6,3)]),
+       keyed(t,[(0,-3.5),(.16,5.5),(.34,-4.5),(.50,3.5),(.6,-1.5)])]
+    lift = keyed(t,[(0,.02),(.12,-.07),(.32,.04),(.50,-.02),(.6,.01)])*height
+    return s, r, lift, shift
+
+
+@clip('water_struggle')
+def clip_water_struggle(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    # Panicked in-place flail crying for help: uneven bobbing, head-up tilting and sputtering water-spit head-shakes
+    # across the full loop (no dead pause), while braided/appendage forms slap via braid_keys/appendage_keys. Tilt <= 10.5 deg.
+    bob = keyed(t, [(0, .35), (.22, -.5), (.44, .45), (.72, -.45), (.90, .48), (1.04, .5), (1.28, -.55), (1.6, .35)])
+    effort = keyed(t, [(0, .2), (.22, .95), (.44, .3), (.72, .85), (.94, -.3), (1.06, .25), (1.28, 1.), (1.6, .2)])
+    s = [1+.035*effort, .97-.04*effort, 1+.035*effort]
+    r = [keyed(t, [(0, 6.5), (.22, 2.0), (.44, 8.0), (.72, 2.5), (.90, 7.8), (1.04, 7.5), (1.28, 1.5), (1.6, 6.5)]),
+         keyed(t, [(0, -6), (.26, 12), (.54, -11), (.80, 10), (.92, -16), (1.04, 14), (1.18, -12), (1.42, 7), (1.6, -6)]),
+         keyed(t, [(0, 3.0), (.22, -5.5), (.44, 4.0), (.72, -5.0), (.90, 3.8), (1.04, 3.5), (1.28, -6.0), (1.6, 3.0)])]
+    lift = .06*height*bob
+    return s, r, lift, shift
+
+
+@clip('water_flail')
+def clip_water_flail(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    # Panicked water flail (Swim, replacing the non-existent orderly swimming stroke): body bobs and tilts unevenly on the
+    # water line in three frantic bursts (0.24 s, 0.68 s, 1.28 s) with a sputtering water-spit head-shake at 0.84-1.08 s;
+    # Marisa's braid and non-Marisa appendages slap the surface via braid_keys/appendage_keys. Composed tilt <= 10.5 deg.
+    bob = keyed(t, [(0, .3), (.24, -.55), (.44, .45), (.68, -.45), (.88, .52), (1.02, .55), (1.28, -.65), (1.6, .3)])
+    slap = keyed(t, [(0, .15), (.24, 1.0), (.44, .2), (.68, .85), (.94, -.35), (1.06, .1), (1.28, 1.0), (1.6, .15)])
+    s = [1+.035*slap, .975-.045*slap, 1+.035*slap]
+    r = [keyed(t, [(0, 5.5), (.24, -1.5), (.44, 6.5), (.68, -.5), (.88, 7.5), (1.02, 7.0), (1.28, -2.0), (1.6, 5.5)]),
+         keyed(t, [(0, -8), (.24, 11), (.48, -12), (.72, 10), (.86, -16), (.96, 15), (1.08, -14), (1.28, 13), (1.6, -8)]),
+         keyed(t, [(0, 3.5), (.24, -6.0), (.44, 4.0), (.68, -5.0), (.88, 4.2), (1.00, 4.5), (1.28, -6.5), (1.6, 3.5)])]
+    lift = .065*height*bob
+    return s, r, lift, shift
+
+
+@clip('water_gasp')
+def clip_water_gasp(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    breath=keyed(t,[(0,.1),(.26,0),(.50,1),(.78,.15),(1.02,.05),(1.24,.65),(1.46,.1),(1.6,.1)])
+    s=[1.025-.01*breath,.94+.05*breath,1.025-.01*breath]
+    r=[keyed(t,[(0,2.5),(.28,1.5),(.50,9.0),(.80,2.0),(1.04,1.5),(1.24,6.5),(1.6,2.5)]),
+       keyed(t,[(0,-3),(.42,4.5),(.86,-5.0),(1.26,3.5),(1.6,-3)]),
+       keyed(t,[(0,-3.5),(.50,-1.5),(.92,-4.5),(1.24,-2.0),(1.6,-3.5)])]
+    return s, r, lift, shift
+
+
+@clip('water_recover')
+def clip_water_recover(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    regain=smooth((t-1.5)/1.3)
+    breath=keyed(t,[(0,0),(.22,.7),(.5,0),(.85,1),(1.2,0),(2.8,0)])
+    s=[lerp(1.07,1,regain),lerp(.80,1,regain)+.035*breath,lerp(1.06,1,regain)]
+    r=[lerp(-8,0,regain)-2*breath,keyed(t,[(0,0),(1.3,0),(1.7,-17),(2.1,10),(2.8,0)]),0]
+    return s, r, lift, shift
+
+
+@clip('boat_reassure')
+def clip_boat_reassure(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    offer=keyed(t,[(0,0),(.4,.7),(.7,1),(1.25,.65),(1.7,.15),(2,0)])
+    s=[1.025,.95-.025*offer,1.025];r=[-6*offer,3*offer,1.5*offer]
+    return s, r, lift, shift
+
+
+@clip('boat_paddle', 'boat_gather', 'boat_eat', 'boat_drink', 'boat_board', 'boat_toilet', 'boat_feed_young', 'boat_nuzzle', 'boat_first_balance')
+def clip_boat_paddle(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    s = curled(c)
+    phase = 2*math.pi*t/d
+    if action == 'boat_first_balance':
+        settle = 1-smooth(t/d)
+        r = [-2, 12*bump((t-.7)/1.3), 7*settle*math.sin(phase*2)]
+        s[1] -= .04*settle
+    elif action == 'boat_feed_young':
+        reach = smooth(t/.6)*(1-smooth((t-1.2)/1.2))
+        r = [-6*reach, -2*reach, -1*reach]; s[1] -= .01*reach
+    elif action == 'boat_toilet':
+        # The boat has already selected the water-facing rear yaw.  This clip only lowers
+        # the seated body there, keeping the face out of the child-care interaction.
+        brace = .75+.25*math.sin(phase)
+        r = [9*brace, 0, 0]; s = [1.02, c['height']-.035*brace, 1.05]
+    elif action == 'boat_nuzzle':
+        lean = smooth(t/.5)*(1-smooth((t-1.9)/.5))
+        r = [-9*lean, 0, 3*math.sin(phase*2)*lean]; s[1] -= .025*lean
+    elif action == 'boat_gather':
+        reach = bump(t/d); r = [-7*reach, -9*reach, -3*reach]
+        s[1] -= .025*reach
+    elif action == 'boat_eat':
+        chew = bump((t % .4)/.4); r[0] = -5-2*chew; s[1] -= .025*chew
+    elif action == 'boat_drink':
+        sip = bump(t/d); r[0] = -9*sip; r[2] = -2*sip; s[1] -= .02*sip
+    else:
+        s = [1.03, .94, 1.03]  # physical flight supplies lift; never double the arc
+    return s, r, lift, shift
+
+
+@clip('eat')
+def clip_eat(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    q = bump((t % c['chew_seconds'])/c['chew_seconds'])
+    r[0] = c['lean']+c['chew_nod']*q
+    k = c['chew_squash']; s = [1+.6*k*q, 1-k*q, 1+.6*k*q]
+    return s, r, lift, shift
+
+
+@clip('joy_hop')
+def clip_joy_hop(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    s, lift, e = hop(t, 0, .3, .75, .95, height*c['hop_ratio'])
+    r[0] = c['look_up']*e
+    if t >= .95:
+        fade = (1-(t-.95)/(d-.95))**2
+        r[2] = c['wiggle']*math.sin(2*math.pi*(t-.95)/.52)*fade
+    return s, r, lift, shift
+
+
+@clip('drink')
+def clip_drink(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    # Two gentle tongue laps at the water on the original 0.8s sip rhythm.
+    q = bump((t % c['sip_seconds'])/c['sip_seconds'])
+    r[0] = c['lean'] + c['sip']*q
+    s = [1+.012*q, 1-.022*q, 1+.012*q]
+    shift = [0., -.02*height*q]
+    return s, r, lift, shift
+
+
+@clip('sleep')
+def clip_sleep(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    b = (1-math.cos(2*math.pi*t/d))/2
+    wide = 1+(1-c['height'])*.6-c['breath']*.3*b
+    s = [wide, c['height']+c['breath']*b, wide]; r = [c['slump'], 0., c['tilt']]
+    return s, r, lift, shift
+
+
+def height_keys(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    # Storyboarded life beats (wake stretch, call_child, meal_content): eased height keys with a volume-keeping width,
+    # an optional quiver while held at the top, forward reach (share of the body height, toward the face) and angle keys.
+    h = keyed(t, c['height_keys'])
+    if 'quiver' in c:
+        a, b, amount, hz = c['quiver']
+        if a <= t <= b: h += amount*math.sin(2*math.pi*hz*(t-a))*bump((t-a)/(b-a))
+    # swell_keys: a uniform enlargement on top (puku).
+    g = keyed(t, c['swell_keys']) if 'swell_keys' in c else 1.
+    w = h**-.5; s = [w*g, h*g, w*g]
+    # hops: [start, take-off, land, end, height ratio[, crouch]] crouch-spring-land hops on top (a bounding run or reflex pop).
+    for a, takeoff, land, end, ratio, *crouch in c.get('hops', []):
+        hs, hl, _ = hop(t, a, takeoff, land, end, height*ratio, *crouch)
+        s = times(s, hs); lift += hl
+    if 'snap' in c:
+        a, b, depth = c['snap']
+        if a <= t <= b:
+            q = bump((t-a)/(b-a)); s = times(s, [1-.4*depth*q, 1-.2*depth*q, 1+depth*q])
+    r = [keyed(t, c[k]) if k in c else 0. for k in ('pitch_keys', 'yaw_keys', 'roll_keys')]
+    if 'reach_keys' in c: shift[1] = -keyed(t, c['reach_keys'])*height
+    if 'sway_keys' in c: shift[0] = keyed(t, c['sway_keys'])*height
+    return s, r, lift, shift
+
+
+@clip('aquatic_hat_care')
+def clip_aquatic_hat_care(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    shake = (1-smooth(t/.9))*math.sin(2*math.pi*t/.22)
+    tidy = smooth((t-.6)/.5)*(1-smooth((t-1.8)/.6))
+    r = [-2*tidy, 10*shake, -2*tidy]; s[1] = 1-.02*abs(shake)
+    return s, r, lift, shift
+
+
+@clip('nuzzle', 'comfort_lick')
+def clip_nuzzle(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    w = math.sin(2*math.pi*c.get('rub_cycles', 1)*t/d)
+    r = [c['lean'], c.get('rub_yaw', 0.)*w, c['rub']*w]; shift[0] = c['rub_shift']*height*w; s = [1., 1-.015*abs(w), 1.]
+    return s, r, lift, shift
+
+
+@clip('feed_child', 'first_toilet_assist')
+def clip_feed_child(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    # Both are deliberate care approaches, but they stay separate clips: mouth-to-mouth
+    # feeding faces the child, while first-toilet care is positioned by the server at its rear.
+    # The brief crouch is neutral support, never a nuzzle, wash, or toilet exercise.
+    settle = smooth(t/c['settle'])
+    leave = 1-smooth((t-c['withdraw'])/(d-c['withdraw'])) if t >= c['withdraw'] else 1.
+    reach = settle*leave
+    r[0] = c['lean']*reach
+    if 'crouch' in c:
+        k = c['crouch']*reach; s = [1+.45*k, 1-k, 1+.45*k]
+    return s, r, lift, shift
+
+
+@clip('boat_carry_young')
+def clip_boat_carry_young(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    r[0] = -6; s = [1.015, .97, c['depth']]
+    return s, r, lift, shift
+
+
+@clip('boat_be_carried', 'boat_prepare_carry', 'boat_release_carry')
+def clip_boat_be_carried(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    q = smooth(t/d) if action == 'boat_prepare_carry' else 1-smooth(t/d) if action == 'boat_release_carry' else 1
+    # The tuck is a flatten with the hat leaning a little forward, away from a carrier biting the scruff behind it. The lean
+    # stays small so the hold's own hang keeps the 12 degree budget; no yaw, which would swing the held scruff out of the bite.
+    r[0] = c['tilt']*q
+    k = c['tuck']*q; s = [1+.45*k, 1-k, 1+.45*k]
+    return s, r, lift, shift
+
+
+@clip('newborn_crawl', 'hat_walk')
+def clip_newborn_crawl(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    phase = 2*math.pi*t/d
+    s = [1.04, c['height'], 1.07]
+    r = [c['lean'], 0., c['wobble']*math.sin(phase)]
+    shift[1] = -c['push']*height*(.5+.5*math.sin(phase))
+    return s, r, lift, shift
+
+
+@clip('care_finish')
+def clip_care_finish(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    r[0] = -3; s[1] = .985+.006*math.sin(math.tau*t/d)
+    return s, r, lift, shift
+
+
+@clip('nest_harvest')
+def clip_nest_harvest(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    reach = smooth(t/.55)*(1-smooth((t-1.25)/.55))
+    r[0] = c['bend']*reach; s = [1+.025*reach, 1-.06*reach, 1+.025*reach]
+    shift[1] = -.018*height*reach
+    return s, r, lift, shift
+
+
+@clip('nest_place')
+def clip_nest_place(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    bend = bump(t/d)
+    r[0] = c['bend']*bend; s[1] = 1-.08*bend
+    return s, r, lift, shift
+
+
+@clip('nest_spread')
+def clip_nest_spread(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    sweep = math.sin(math.tau*t/d)
+    r = [c['bend'], 8*sweep, 3*sweep]; s[1] = .94
+    shift[0] = .025*height*sweep
+    return s, r, lift, shift
+
+
+@clip('nest_press')
+def clip_nest_press(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    press = .5-.5*math.cos(4*math.pi*t/d)
+    s = [1+.055*press, 1-.11*press, 1+.055*press]
+    r[0] = -5*press
+    return s, r, lift, shift
+
+
+@clip('sing')
+def clip_sing(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    q = bump((2*t/d) % 1)
+    r = [c['chin_up'], 0., c['sway']*math.sin(2*math.pi*t/d)]
+    lift = c['bounce_ratio']*height*q; s = [1-.01*q, 1+.02*q, 1-.01*q]
+    return s, r, lift, shift
+
+
+@clip('sway')
+def clip_sway(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    r = [c['chin_up'], 0., c['sway']*math.sin(2*math.pi*t/d)]
+    return s, r, lift, shift
+
+
+@clip('boat_rump_dance')
+def clip_boat_rump_dance(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    # The rump dance seated in the hat boat (user 12-01: 水生摇臀夸张些把脸埋进帽子里，屁股更翘朝外; 如果动作相似可以考虑合并): she
+    # tips onto her front into the toilet's lean (toilet_pose, the shared source), face down in the hollow and rear up over the
+    # brim, shakes it left-left right-right there (the rump tracks, dance_sway) with a little extra dip and body rock, and sits
+    # back up. One shot: tip-in 0..shake[0], shakes, sit-back shake[1]..duration.
+    base = toilet_pose(c['base_pose'], c['base_tick'])
+    q = dance_in(t, c); p = dance_sway(t, c)
+    r = [q * (base[0] + c.get('pitch_add', 0.0)), c.get('yaw', 4.0) * p, q * base[2] + c.get('roll', 2.0) * p]
+    s = [1 + q * (x - 1) for x in base[3:6]]
+    shift = [c.get('shift_x', 0.0) * height * p, q * base[7]]
+    return s, r, lift, shift
+
+
+@clip('rump_dance')
+def clip_rump_dance(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    # Rump-shake dance shown with the back to the audience (八景 ケツ振り; the game turns the body round first, user 11-30
+    # 「转身…稍微前倾突出左甩甩右甩甩」): a steady small forward lean so the rear sticks out, then the rear swings left with a
+    # second flick there and right with a second flick (dance_sway), feet planted (no bounce, no squash), the whole body rocking
+    # a little with the rear (yaw and roll in step with it); the rump tracks carry the big sideways swing.
+    p = dance_sway(t, c)
+    amp = c.get('amp', 1.0)
+    r = [c.get('pitch', -9.0), c.get('yaw', 4.0) * amp * p, c.get('roll', 3.0) * amp * p]
+    shift = [c.get('shift_x', 0.0) * amp * height * p, 0.0]
+    return s, r, lift, shift
+
+
+@clip('push')
+def clip_push(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    back, out = c['windup_shift']*height, -c['lunge_shift']*height
+    if t < .45:
+        a = smooth(t/.45); shift[1] = back*a; r[0] = c['windup_lean']*a; s = [1+.03*a, 1-.06*a, 1+.02*a]
+    elif t < .62:
+        b = smooth((t-.45)/.17); shift[1] = lerp(back, out, b); r[0] = lerp(c['windup_lean'], c['lunge_lean'], b)
+        s = [lerp(1.03, .98, b), lerp(.94, 1.02, b), lerp(1.02, 1.06, b)]
+    else:
+        q = smooth((t-.62)/(d-.62)); shift[1] = lerp(out, 0, q); r[0] = lerp(c['lunge_lean'], 0, q)
+        s = [lerp(.98, 1, q), lerp(1.02, 1, q), lerp(1.06, 1, q)]
+    return s, r, lift, shift
+
+
+@clip('greet')
+def clip_greet(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    if c.get('style') == 'genki':
         # Marisa: a big hop, a second skip and a proud chin-up; the braid waves above the head.
         if t < .6:
             s, lift, e = hop(t, 0, .12, .5, .6, height*c['hop_ratio']); r[0] = c['look_up']*.6*e
@@ -831,412 +1201,675 @@ def state(action, t, c, height):
             s, lift, e = hop(t, .6, .62, .85, .95, height*c['second_hop_ratio'])
         else:
             r[0] = c['look_up']*bump((t-.95)/(d-.95))
-    elif action == 'greet':
+    else:
         # A readable anticipation: a deeper, slightly longer crouch springs into the hop, then the bow after landing.
         s, lift, _ = hop(t, 0, .28, .68, .83, height*c['hop_ratio'], c['crouch'])
         r[0] = c['bow']*bump((t-.86)/.5) if .86 <= t <= 1.36 else 0.
-    elif action == 'tremble':
-        w = math.sin(2*math.pi*c['shiver_hz']*t); k = c['shrink']
-        r = [c['lean_back'], 0., c['shiver_roll']*w]; s = [1-.6*k, 1-k, 1-.6*k]; shift[0] = c['shiver_ratio']*height*w
-    elif action == 'droop':
-        b = (1-math.cos(2*math.pi*t/d))/2; wide = 1+(1-c['height'])*.5
-        s = [wide, c['height']-c['sigh']*b, wide]; r = [c['head_down'], 0., c['sway']*math.sin(2*math.pi*t/d)]
-    elif action == 'look_around':
-        T = c['turn']; keys = [(0, 0), (.6, -T), (1.6, -T), (2.4, T), (3.4, T), (d, 0)]
-        for (t0, a0), (t1, a1) in zip(keys, keys[1:]):
-            if t0 <= t <= t1:
-                r[1] = lerp(a0, a1, smooth((t-t0)/(t1-t0))); break
-        # At each side it cranes: a slow extra stretch with the chin slightly up while it holds the look.
-        q = bump((t-.6)/1.0)+bump((t-2.4)/1.0); h = c['stand']+c['crane']*q
-        s = [h**-.5, h, h**-.5]; r[0] = c['peer']*q
-    elif action == 'shake':
-        fade = (1-t/d)**2; w = math.sin(2*math.pi*t/c['shake_seconds'])
-        r[1] = c['turn']*w*fade; s = [1+.03*abs(w)*fade, 1-.03*abs(w)*fade, 1+.03*abs(w)*fade]
-    elif action in ('rain_huddle_left', 'rain_huddle_right'):
-        # Project design (TODO 陆 14): pressed against a partner on its `side` (+1: toward +X, the body's right). A nestle opens each cycle (squash
-        # low and wide, slide and lean into the partner), then the pressed hold with a shiver and a breath. The shiver is not
-        # mirrored: two partners on one clip clock shiver in step. Pitch |lean| + roll + shiver roll stay under 12 degrees.
-        # `shiver` scales the shiver (1 in the rain; the cling preset is the same side-press held calm with 0).
-        side, nest = c['side'], c['nestle']
-        press = c['hold']+(1-c['hold'])*bump(t/nest)
-        hold = min(1., max(0., (t-nest)/(d-nest)))
-        calm = 1-.5*smooth(hold)
-        w = c.get('shiver', 1)*math.sin(2*math.pi*c['shiver_hz']*t)
-        k, wide = c['squash']*press, c['widen']*press
-        s = [1+wide, 1-k+c['breath']*math.sin(math.pi*hold)**2, 1+.4*wide]
-        r = [c['lean'], 0., -side*c['roll']*press+c['shiver_roll']*w*calm]
-        shift[0] = side*c['slide']*height*press+c['shiver_ratio']*height*w*calm
-        if 'rub' in c:
-            # Snuggle: a cheek rub while pressed. The slide along the partner is mirrored by side (two partners on one
-            # clock slide against each other); each stroke presses and rolls in a little more.
-            b = c['rub']; q = (t-b['start'])/(b['end']-b['start'])
-            if 0 < q < 1:
-                e = smooth(q/.15)*smooth((1-q)/.15); u = math.sin(2*math.pi*b['strokes']*q)*e
-                shift[1] = side*b['slide']*height*u
-                r[2] -= side*b['roll']*abs(u); shift[0] += side*c['slide']*height*b['press']*abs(u)
-        if 'sway' in c:
-            # One slow sway, not mirrored: the pressed pair rocks together as one.
-            b = c['sway']; q = (t-b['start'])/(b['end']-b['start'])
-            if 0 < q < 1:
-                u = math.sin(2*math.pi*q)*bump(q)
-                r[2] += b['degrees']*u; shift[0] -= b['shift']*height*u
-    elif action == 'cower':
-        # Project design (TODO 陆 14 thunderstorm): flattened, leaning back from the open side and trembling; it rises a little to
-        # peek out with a small look aside (yaw only), then a rumble flattens it again. Pitch back <= lean_back, roll <= 1.5.
-        p0, p1 = c['peek_start'], c['peek_end']
-        rise = keyed(t, [(0, 0), (p0, 0), (p0+.35, 1), (p1-.2, 1), (p1, 0), (d, 0)])
-        flinch = bump((t-p1)/.35) if p1 <= t < p1+.35 else 0.
-        k = c['flat']*(1-.6*rise)+.03*flinch
-        trem = 1-.7*rise
-        w = math.sin(2*math.pi*c['shiver_hz']*t)
-        s = [1+.5*k, 1-k, 1+.4*k]
-        glance = keyed(t, [(0, 0), (p0+.35, 0), (p0+.6, 1), (p1-.3, 1), (p1, 0), (d, 0)])
-        r = [c['lean_back']*(1-.5*rise), c['glance']*glance, 1.5*w*trem]
-        shift[0] = c['shiver_ratio']*height*w*trem
-    elif action == 'sunbathe':
-        # Project design (art-dir-life 晒太阳): settles flat in the winter sun, face a little up and eyes closed, slow breaths and a
-        # soft sway, then rounds back up warm. Pitch up <= chin_up, roll <= sway.
-        settle = keyed(t, [(0, 0), (c['settle'], 1), (d-c['rise'], 1), (d, 0)])
-        k = c['flat']*settle
-        b = math.sin(2*math.pi*t/c['breath_seconds'])
-        s = [1+.55*k, 1-k+c['breath']*settle*b, 1+.45*k]
-        r = [c['chin_up']*settle, 0., c['sway']*settle*math.sin(2*math.pi*t/c['sway_seconds'])]
-    elif action == 'brood':
-        b = (1-math.cos(2*math.pi*t/d))/2
-        s = [1-c['breath']*.3*b, 1+c['breath']*b, 1-c['breath']*.3*b]
-        r = [c['look_down'], 0., c['rock']*math.sin(2*math.pi*t/d)]
-    elif action == 'labor':
-        # The shared 140-tick cycle: brace, first push, a held half-emerged child while
-        # catching breath, final push, then 48 ticks of relief. Retain the recoil at birth.
-        # v26: pitch stays at or under 8 degrees; effort is squash, a small forward shift (-Z), shiver and the face.
-        # Frames 0..7 s are one child's cycle, 7..12 s the lead-in of labour signs (restless shuffle, three pains).
-        a = keyed(t, c['effort_keys']); k = c['brace']; cycle = c['cycle_seconds']
-        s = [1+.5*k*a, 1-k*a, 1+.5*k*a]
-        r[0] = keyed(t, c['pitch_keys'])
-        shiver = a*math.sin(2*math.pi*9*t)
-        shift[0] = c['shiver_ratio']*height*shiver; r[2] = 1.2*shiver
-        shift[1] = -c['push_shift']*height*a
-        if t >= c['omen_start']:
-            fade = smooth((t-c['omen_start'])/.5)*(1-smooth((t-d+.6)/.6)); w = 2*math.pi*c['restless_hz']*(t-c['omen_start'])
-            r[1] = c['restless_yaw']*math.sin(w)*fade; shift[0] += c['restless_shift']*height*math.sin(2*w)*fade
-        elif t >= c['birth_seconds']:
-            breath = bump(((t-c['birth_seconds'])/.8) % 1)*bump((t-c['birth_seconds'])/(cycle-c['birth_seconds']))
-            s = [1-.012*breath, 1+.024*breath, 1-.012*breath]
-    elif action == 'midwife':
-        k = c['crouch']
-        s = [1+.5*k, 1-k, 1+.5*k]; r[0] = c['lean']
-        if .3 <= t < 4.6: r[0] += c['nod']*bump(((t-.3)/.8) % 1)
-        if 4.3 <= t < 5.3:  # meet the actual newborn, with no invented entity movement
-            e = bump((t-4.3)/1.0); lift = .02*height*e; r[0] -= 3*e
-        if 5.3 <= t < 6.5:
-            e=bump((t-5.3)/1.2);w = math.sin(2*math.pi*(t-5.3)/.8)*e
-            r[2] = c['rub']*w; shift[0] = .015*height*w
-    elif action == 'postpartum':
-        a = keyed(t, [(0,0),(.8,1),(3.2,1),(5.8,.4),(d,0)])
-        h = lerp(1, c['slump'], a); s = [lerp(1, 1+(1-c['slump'])*.5, a), h, lerp(1, 1+(1-c['slump'])*.5, a)]
-        r[0] = c['start_pitch']*(1-smooth(t/.8))+c['head_down']*a
-        if t >= 3.2:
-            r[0] += c['look_up']*bump((t-3.2)/(d-3.2))
-            r[1] = c['look_young']*bump((t-3.2)/(d-3.2))
-        breath = bump((t/1.2) % 1)*a
-        s[1] += .025*breath;s[0] -= .01*breath;s[2] -= .01*breath
-        # Project original: she nuzzles the newborn (すーりすーり, wiki E06), then licks it once (extending EH08's lick-to-stimulate care).
-        n = c['nuzzle']
-        if n['start'] <= t < n['end']:
-            q = (t-n['start'])/(n['end']-n['start']); e = bump(q); w = math.sin(2*math.pi*n['hz']*(t-n['start']))
-            shift[0] = n['shift']*height*w*e; r[1] += n['yaw']*w*e; r[2] = n['roll']*w*e; s[1] += .01*e
-        l = c['lick']
-        if l['start'] <= t < l['end']:
-            q = (t-l['start'])/(l['end']-l['start']); pulse = bump((q*l['licks']) % 1)*bump(q)
-            shift[1] = -l['forward']*height*pulse; r[0] += l['pitch']*pulse
-    elif action == 'first_wake':
-        cu, st = c['curl'], c['stretch']
-        if t < .5:
-            s = [1+(1-cu)*.5, cu, 1+(1-cu)*.5]; r[2] = 6
-            if t < c['land_seconds']:  # landed wet: a quick squash before curling up (project original)
-                q = 1-smooth(t/c['land_seconds']); s = [s[0]*(1+.09*q), s[1]*(1-(1-c['land'])*q), s[2]*(1+.09*q)]
-        elif t < .9:
-            a = smooth((t-.5)/.4); s = [lerp(1+(1-cu)*.5, .97, a), lerp(cu, st, a), lerp(1+(1-cu)*.5, .97, a)]; r[2] = lerp(6, 0, a)
-        elif t < 1.5:
-            a = smooth((t-.9)/.25); s = [lerp(.97, 1, a), lerp(st, 1, a), lerp(.97, 1, a)]
-            r[2] = c['wobble']*math.sin(2*math.pi*(t-.9)/.3)*(1-(t-.9)/.6)
-        else:
-            r[2] = 0.
-    elif action == 'boat_drift':
-        s = curled(c); lift = c['bob']*(1+math.sin(2*math.pi*t/d))/2  # bob up from the seat, never into it
-        r = [c['pitch']*math.sin(4*math.pi*t/d+1), c['glance']*bump((t-2.2)/1.0) if 2.2 <= t <= 3.2 else 0., c['roll']*math.sin(2*math.pi*t/d)]
-    elif action == 'boat_steady':
-        s = curled(c); r = [c['pitch']*math.sin(2*math.pi*t/.75), 0., c['roll']*math.sin(2*math.pi*t/.5)]
-    elif action == 'boat_call':
-        q = bump((2*t/d) % 1)
-        s = [1., c['rise']+.02*q, 1.]; r = [c['chin_up'], 0., c['sway']*math.sin(2*math.pi*t/d)]; lift = c['bounce_ratio']*height*q
-    elif action == 'boat_brood':
-        s = curled(c); lift = c['bob']*(1+math.sin(2*math.pi*t/d))/2; r[2] = c['rock']*math.sin(2*math.pi*t/d)
-    elif action == 'boat_labor':
-        base = curled(c); k = c['brace']; cycle = c['cycle_seconds']
-        r[0] = keyed(t, c['pitch_keys'])
-        if t < c['birth_seconds'] or t >= c['omen_start']:
-            a = keyed(t,c['effort_keys'])
-            s = [base[0]+.5*k*a, base[1]-k*a, base[2]+.5*k*a]
-            shiver = a*math.sin(2*math.pi*9*t); shift[0] = c['shiver_ratio']*height*shiver
-            shift[1] = -c['push_shift']*height*a
-            if t >= c['omen_start']:  # lead-in afloat: a restless sway in the hat
-                fade = smooth((t-c['omen_start'])/.5)*(1-smooth((t-d+.6)/.6)); w = 2*math.pi*c['restless_hz']*(t-c['omen_start'])
-                r[1] = c['restless_yaw']*math.sin(w)*fade; r[2] = 2*math.sin(w+.5)*fade
-        else:
-            # Lean over the newborn that dropped into the basin straight before her, and come back (no turn).
-            e = bump((t-c['birth_seconds'])/(cycle-c['birth_seconds'])); s = base
-            s[1]+=.015*bump(((t-c['birth_seconds'])/.8)%1)*e
-            r = [keyed(t, c['pitch_keys'])+c['tuck_lean']*e, 0., 0.]
-    elif action == 'bereaved':
-        if t < 1.6:  # frozen, sinking a little: the blank stare
-            a = smooth(t/.4); s = [1+c['sink']*.5*a, 1-c['sink']*a, 1+c['sink']*.5*a]
-        elif t < 2.4:  # the wail rises
-            a = smooth((t-1.6)/.4); s = [lerp(1+c['sink']*.5, 1-.01, a), lerp(1-c['sink'], 1+c['wail_rise'], a), lerp(1+c['sink']*.5, 1-.01, a)]
-            r[0] = c['wail_chin']*a
-        else:  # sobbing, head down, settling back to rest at the end
-            fade = 1-smooth((t-4.3)/.7); u = smooth((t-2.4)/.5)
-            w = math.sin(2*math.pi*c['sob_hz']*(t-2.4))
-            s = [1-.01*fade, 1+(c['wail_rise']*(1-u)-c['sob']*abs(w)*u)*fade, 1-.01*fade]
-            r[0] = (c['wail_chin']*(1-u)+c['head_down']*u)*fade; r[2] = 1.5*w*u*fade
-    elif action == 'hat_cradle':
-        lift = c['bob']*(1+math.sin(2*math.pi*t/d))/2; r[2] = c['sway']*math.sin(2*math.pi*t/d)
-    elif action == 'think':
-        # No-hands body thinking: slow tilt to one side, paused pondering hold with a gentle look up and breath sway,
-        # small contemplative sway to the other side, then settle upright for a seamless loop; no emotional squash.
-        roll = keyed(t, [(0, 0), (.45, c['tilt']), (1.15, c['tilt']), (1.55, c['sway_tilt']), (1.75, c['sway_tilt']), (d, 0)])
-        roll += .6*math.sin(2*math.pi*(t-.45)/.7)*bump((t-.45)/.7) if .45 <= t <= 1.15 else 0.
-        yaw = keyed(t, [(0, 0), (.45, c['turn']), (1.15, c['turn']), (1.55, c['sway_turn']), (1.75, c['sway_turn']), (d, 0)])
-        pitch = keyed(t, [(0, 0), (.45, c['look_up']*.75), (.85, c['look_up']), (1.15, c['look_up']*.75), (1.55, c['look_up']*.5), (1.75, c['look_up']*.4), (d, 0)])
-        h = 1 + c['stretch']*keyed(t, [(0, 0), (.45, 1), (1.15, 1), (1.55, .6), (1.75, .5), (d, 0)])
-        w = h**-.5; s = [w, h, w]; r = [pitch, yaw, roll]
-        shift[0] = c['sway']*height*keyed(t, [(0, 0), (.45, 1), (1.15, 1), (1.55, -.65), (1.75, -.65), (d, 0)])
-    elif action == 'nervous':
-        ph = 2*math.pi*t/c['hop_seconds']; k = c['shrink']
-        s = [1-.5*k, 1-k, 1-.5*k]; shift[0] = c['tremble_units']*math.sin(2*math.pi*c['tremble_hz']*t)
-        q = bump((t % c['hop_seconds'])/c['hop_seconds']); lift = c['hop_ratio']*height*q
-        s = [s[0]*(1-.015*q), s[1]*(1+.03*q), s[2]*(1-.015*q)]; r = [-2, c['glance']*math.sin(2*math.pi*t/c['glance_seconds']), c['shudder']*math.sin(ph*2)]
-    elif action == 'proud':
-        # Chest puffed by a vertical stretch with only a slight lean back, hold, then settle with a small overshoot.
-        if t < .5:
-            a = smooth(t/.5)
-        elif t < 1.5:
-            a = 1.
-        else:
-            a = 1-smooth((t-1.5)/.5)
-        k = c['stretch']*a; r = [c['lean_back']*a+c['chin_up']*bump((t-.5)/1.0), 0., 0.]
-        s = [1-.3*k, 1+k, 1-.3*k]
-        if t >= 1.5: e = bump((t-1.5)/.5); s = [s[0]*(1+.03*e), s[1]*(1-.04*e), s[2]*(1+.03*e)]
-    elif action == 'joy_jump':
-        def leap(t0, tk, tl, te, h):
-            if t < t0 or t >= te: return None
-            if t < tk:
-                a = smooth((t-t0)/(tk-t0)); return squash(a, .09, .17, .06), 0., 0.
-            if t < tl:
-                air = (t-tk)/(tl-tk); e = math.sin(math.pi*air); release = 1-smooth(air/.2)
-                return times(squash(release, .09, .17, .06), [1-.06*e, 1+.14*e, 1-.05*e]), h*4*air*(1-air), e
-            return squash(bump((t-tl)/(te-tl)), .08, .14, .05), 0., 0.
-        got = leap(0, .22, .62, .8, height*c['hop_ratio']) or leap(.8, 1.0, 1.4, 1.6, height*c['second_hop_ratio'])
-        if got: s, lift, e = got; r[0] = c['look_up']*e
-    elif action == 'sulk':
-        # Turned away and a little sunk; one slow sob per cycle heaves the body up, dips it and turns it further away (no shudder).
-        a, b = c['sob']; q = bump((t-a)/(b-a)) if a <= t <= b else 0.
-        s = [c['width'], c['height'], c['width']]
-        r = [c['head_down']+c['sob_dip']*q, c['turn']+c['sob_turn']*q, c['tilt']]
-        lift = c['sob_lift']*height*q
-    elif action == 'hide_face':
-        # Crouched with the front pushed into the box: shorter in depth, wider, a gentle nose-down pitch
-        # (the rear reads as raised from the squash), and a wiggle made of yaw, a touch of roll and a
-        # small push-in pulse rather than a big pitch swing.
-        w = 2*math.pi*c['wiggle_hz']*t; sw = math.sin(w)
-        r = [c['lean']+c['wiggle']*sw, c['yaw']*sw, c['roll']*math.sin(w+1)]
-        s = [c['width']*(1+.012*sw), c['height']*(1-.01*sw), c['depth']]
-        shift = [c['sway']*height*sw, -c['push']*height*(1+.2*math.sin(w+.6))]
-    elif action == 'beg':
-        # Low eager crouch, body wide and flat: each bounce is a small forward hop with a slight rise
-        # and a total pitch of only a few degrees; the pleading look comes from the face.
-        q = bump((t % c['bounce_seconds'])/c['bounce_seconds']); k = c['crouch']*(1-.55*q)
-        r = [c['lean']+c['lean_bounce']*q, 0., c['sway']*math.sin(2*math.pi*t/d)]
-        s = [1+.5*k, 1-k, 1+.5*k]; lift = c['bounce_ratio']*height*q
-        shift = [0., -c['hop_shift']*height*q]
-    elif action == 'bow':
-        # `repeat` dips share the clip evenly, each one the 1.2 s bow's down / hold / up beats scaled to its share (the nod preset).
-        n = c.get('repeat', 1); p = d/n; u = (t-p*min(int(t/p), n-1))*(1.2/p)
-        if u < .45: a = smooth(u/.45)
-        elif u < .65: a = 1.
-        else: a = 1-smooth((u-.65)/.55)
-        r[0] = c['bow']*a; k = c['squash']*a; s = [1+.5*k, 1-k, 1+.5*k]; shift[1] = -c['push']*height*a
-    elif action == 'lunge_ram':
-        # Base ram (project design; wiki home invasion / defence pushes N1, F15, F07): crouch and draw back (wind-up), dart forward
-        # stretched with a small hop (launch..impact), flatten on the near contact face (impact..hold: the front stays where the dart
-        # left it, the body behind it squeezes forward, so nothing passes the surface), spring back with a small recoil hop, settle.
-        # Travel is the motor's; the clip's forward shift stays within the body. Pitch -8..+4, roll 0.
-        m = c['markers']; L, I, S = m['launch'], m['impact'], m['settled']; R = I+c['hold']; B = (R+S)/2
-        cr, st, fl, F = c['crouch'], c['stretch'], c['flatten'], c['front_ratio']
-        front = -c['lunge']-st*F  # the dart's farthest front, held through the flatten (fractions of the height, -Z forward)
-        s = [keyed(t, [(0, 1), (L, 1+.5*cr), (I-.04, 1-.3*st), (I, 1+.6*fl), (R, 1+.6*fl), (B, .99), (S, 1)]),
-             keyed(t, [(0, 1), (L, 1-cr), (I-.04, 1-.3*st), (I, 1+.4*fl), (R, 1+.4*fl), (B, 1.02), (S, 1)]),
-             keyed(t, [(0, 1), (L, 1+.4*cr), (I-.04, 1+st), (I, 1-fl), (R, 1-fl), (B, 1+.3*st), (S, 1)])]
-        r[0] = keyed(t, [(0, 0), (L, c['windup_lean']), (I-.04, c['dart_lean']), (I, c['impact_lean']), (R, c['impact_lean']), (B, c['recoil_lean']), (S, 0)])
-        shift[1] = height*keyed(t, [(0, 0), (L, c['draw_back']), (I-.04, front+st*F), (I, front-fl*F), (R, front-fl*F), (B, c['recoil']), (S, 0)])
-        lift = height*(c['dart_hop']*bump((t-L)/(I-.04-L)) + c['recoil_hop']*bump((t-R)/(S-R)))
-    elif action == 'glass_press':
-        # Face squashed on a pane (project design): an eager rise and small draw-back, lean in until the face meets the glass
-        # (launch..contact), squash flat against it with one slow extra push (contact..impact: the front stays on the pane, the body
-        # behind it squeezes in, a physical squash), then peel back with a small sticky stretch and settle (impact..settled).
-        # Travel is the motor's (GlassPress, from the same RamContact front sweep); the clip's forward shift stays within the body.
-        m = c['markers']; L, C, I, S = m['launch'], m['contact'], m['impact'], m['settled']
-        fl, F, st = c['flatten'], c['front_ratio'], c['stretch']
-        p0, p1 = c['push_window']
-        q = keyed(t, [(0, 0), (C, 0), (C+.2, 1), (I, 1), (I+.3, 0), (S, 0)])*fl + c['push']*(bump((t-p0)/(p1-p0)) if p0 <= t <= p1 else 0.)
-        up = keyed(t, [(0, 1), (L, 1+st), (C, 1), (I, 1), (I+.3, 1+.5*st), (S, 1)])
-        s = [1+.6*q, (1+.25*q)*up, 1-q]
-        r[0] = keyed(t, [(0, 0), (L, c['rise_lean']), (C, c['lean']), (I, c['lean']), (I+.3, c['peel_lean']), (S, 0)])
-        a = keyed(t, [(0, 0), (L, -c['draw_back']), (C, c['reach']), (I, c['reach']), (S, 0)])
-        shift[1] = -height*(a + q*F)
-    elif action == 'bin_nose_in':
-        if c.get('braid_rummage'):
-            # Appendage trash-bin rummage (Marisa braid, Chen tail, or two-lock rim brush/pat): stops at the bin rim without
-            # diving in or flattening the face, turns by `yaw` (unlimited), leans within the 12 deg tilt cap while the species'
-            # appendage reaches/sweeps (contact..pull), then bobs back upright on `pull` and settles at rest.
-            m = c['markers']; L, C, I = m['launch'], m['contact'], m['impact']
-            turn = keyed(t, [(0, 0), (L, .78), (C, 1), (I, 1), (I+.35, .22), (d, 0)])
-            lean = keyed(t, [(0, 0), (L, .65), (C, 1), (I, 1), (I+.35, 0), (d, 0)])
-            env = keyed(t, [(0, 0), (C, 0), (C+.15, 1), (I-.15, 1), (I, 0), (d, 0)])
-            sweep = math.sin(2*math.pi*1.45*(t-C))*env
-            pull_bob = bump((t-I)/.38) if I <= t <= I+.38 else 0.
-            s = [1+.02*lean+.015*pull_bob, 1-.035*lean-.025*pull_bob, 1+.02*lean]
-            r = [c['reach_pitch']*lean + c.get('sweep_pitch', .8)*sweep + 2.4*pull_bob,
-                 c['yaw']*turn + c.get('sweep_yaw', 5.0)*sweep,
-                 c['roll']*lean + c.get('sweep_roll', .9)*sweep]
-            shift[1] = -height*(c.get('reach_shift', .025)*lean - .015*pull_bob)
-            lift = .018*height*pull_bob
-        else:
-            # Nose into a fallen bin's mouth (recipe lore): a small eager rise and draw-back, lean in until the face meets the mouth
-            # (launch..contact), face pressed flat into it while the body wriggles and digs (contact..impact: yaw and roll wiggle,
-            # short forward pumps; the front stays on the mouth plane), yank back out with the find on `pull` (= impact) with the
-            # chin up, then settle into eat's first pose. Travel is the motor's (RamContact front sweep of this clip).
-            m = c['markers']; L, C, I = m['launch'], m['contact'], m['impact']
-            fl, F, hz = c['flatten'], c['front_ratio'], c['wiggle_hz']
-            q = fl*keyed(t, [(0, 0), (C, 0), (C+.12, 1), (I, 1), (I+.1, 0), (d, 0)])
-            env = keyed(t, [(0, 0), (C+.05, 0), (C+.2, 1), (I-.2, 1), (I-.05, 0), (d, 0)])
-            ph = 2*math.pi*hz*(t-C)
-            a = keyed(t, [(0, 0), (L, -c['draw_back']), (C, c['reach']), (I, c['reach']), (I+.14, -c['recoil']), (I+.4, 0), (d, 0)])
-            a += c['dig']*env*math.sin(2*ph)
-            yank = bump((t-I)/.3) if I <= t <= I+.3 else 0.
-            s = [1+.6*q, 1+.25*q+.03*yank, 1-q+.02*yank]
-            r = [keyed(t, [(0, 0), (L, c['rise_lean']), (C, c['lean']), (I, c['lean']), (I+.14, c['yank_lean']), (I+.4, -4), (d, c['end_lean'])]),
-                 c['wiggle_yaw']*env*math.sin(ph), c['wiggle_roll']*env*math.sin(ph+1.3)]
-            shift[1] = -height*(a + q*F)
-            lift = c['yank_hop']*height*yank
-    elif action == 'shy':
-        # Bashful turn-away and gentle downward tuck with a small fidget, one quick bashful peek toward viewer, then flustered look-away.
-        yaw = keyed(t, [(0, c['turn']*.55), (.35, c['turn']), (.90, c['turn']),
-                        (1.12, c['peek_yaw']), (1.34, c['peek_yaw']), (1.65, c['turn']*1.05), (d, c['turn']*.55)])
-        pitch = keyed(t, [(0, -2.0), (.35, -4.2), (.90, -4.5), (1.12, -0.8), (1.34, -1.0), (1.65, -4.0), (d, -2.0)])
-        fidget = math.sin(2*math.pi*t/d)
-        roll = c['sway']*keyed(t, [(0, .4), (.4, 1.0), (.75, .5), (.95, .85), (1.20, -.4), (1.50, .75), (d, .4)])
-        tuck = c['tuck']*keyed(t, [(0, .5), (.35, 1.0), (.90, 1.0), (1.12, 0.0), (1.38, .35), (1.65, .95), (d, .5)])
-        s = [1+.5*tuck, 1-tuck, 1+.5*tuck]
-        r = [pitch, yaw, roll]
-        shift[0] = c['shift']*height*fidget
-        shift[1] = .018*height*keyed(t, [(0, .4), (.35, 1.0), (.90, .9), (1.15, .05), (1.65, .85), (d, .4)])
-    elif action == 'doze_off':
-        # Starts upright and ends in the exact sleep pose (height, slump, tilt) so the sleep clip takes over unseen.
-        p = smooth(t/d); h = lerp(1., c['height'], p)
-        nod = keyed(t, [(0, 0), (.6, 0), (1., -5), (1.25, -1.5), (1.9, -1.5), (2.3, -6), (2.55, -2.5), (3.2, -2.5), (3.7, c['slump']-.5), (d, c['slump'])])
-        dip = bump((t-.75)/.7)+bump((t-2.05)/.7)
-        wide = 1+(1-h)*.6
-        s = [wide, h-.012*dip, wide]; r = [nod, 0., c['tilt']*p+1.2*math.sin(2*math.pi*t/1.5)*(1-p)]
-        shift[0] = .004*height*math.sin(2*math.pi*t/1.5)*(1-p)
-    elif action == 'struggle':
-        ph = 2*math.pi*c['wiggle_hz']*t
-        r = [-1., c['yaw']*math.sin(ph), c['roll']*math.sin(ph+1.2)]
-        sq = math.sin(2*ph+.5); s = [1+.04*sq, 1-.06*sq, 1+.04*sq]
-        q = bump((t % (d/2))/(d/2)); lift = c['hop_ratio']*height*q; shift[0] = c['shift']*height*math.sin(ph+.4)
-    elif action == 'pinned_struggle':
-        # Held flat under a predator's weight (predator_mantle 2.4 s cycle): sustained heavy downward squash (sy 0.640..0.683,
-        # zero hop/lift, vertical heave tightly matched to predator_mantle's 0.00..0.46 lift), frantic asymmetric yaw/roll
-        # straining during guarding glances (0.72..1.24, 1.84..2.28), and crushed flattest on re-press clamps (0.36, 1.48).
-        press = pinned_press(t, d)
-        s = [1.150+.045*press, .685-.045*press, 1.130+.035*press]
-        pitch = -3.6*press - .4*(1.-press)
-        yaw = keyed(t, [(0., -4.), (.18, 11.), (.36, 14.), (.52, 9.), (.72, -16.), (.90, 15.),
-                        (1.08, -17.), (1.24, 12.), (1.48, -13.), (1.66, -8.), (1.86, 16.), (2.04, -15.), (2.22, 11.), (d, -4.)])
-        roll = keyed(t, [(0., .6), (.18, -1.6), (.36, -2.2), (.54, -1.2), (.76, 2.2), (.96, -2.1),
-                         (1.14, 2.2), (1.30, -1.4), (1.48, 2.2), (1.66, 1.2), (1.88, -2.2), (2.06, 2.1), (2.24, -1.4), (d, .6)])
-        r = [pitch, yaw, roll]
-        shift[0] = height*keyed(t, [(0., -.006), (.20, .020), (.36, .012), (.54, .006), (.74, -.026), (.94, .024),
-                                    (1.10, -.026), (1.26, .018), (1.48, -.012), (1.66, -.006), (1.88, .026), (2.06, -.024), (2.24, .016), (d, -.006)])
-        shift[1] = height*keyed(t, [(0., -.004), (.18, -.016), (.36, .010), (.54, .006), (.84, -.024), (1.06, -.028),
-                                    (1.24, -.018), (1.48, .010), (1.66, .006), (1.94, -.024), (2.14, -.026), (d, -.004)])
-    elif action == 'basket_in':
-        s, lift, e = hop(t, 0, .3, .6, .8, height*c['hop_ratio'])
-        shift[1] = -c['reach']*height*smooth((t-.3)/.3); r[0] = c['lean']*e
-    elif action == 'basket_out':
-        s, lift, e = hop(t, 0, .12, .45, .75, height*c['hop_ratio'])
-        shift[1] = -c['reach']*height*bump(t/.6); r[0] = c['lean']*e
-        r[1] = keyed(t, [(0, 0), (.75, 0), (1.0, -c['look']), (1.3, c['look']), (1.55, 0), (d, 0)])
-    elif action == 'ignore':
-        r = [c['chin_up']*smooth((t-.2)/.4)*(1-smooth((t-1.2)/.4)), keyed(t, [(0, 0), (.45, c['turn']), (1.1, c['turn']), (d, c['turn']*c['return'])]), 0.]
-        up = smooth((t-.2)/.4)*(1-smooth((t-1.2)/.4)); k = c['rise']*up; s = [1-.4*k, 1+k, 1-.4*k]
-    elif action == 'restrain':
-        # Holding back: compressed and tense, a fine shiver, a small lean back and a glance away.
-        shiver = math.sin(2*math.pi*c['shiver_hz']*t); glance = .5-.5*math.cos(2*math.pi*t/d)
-        s = [1+.5*c['squash'], 1-c['squash'], 1+.5*c['squash']]; r = [c['lean_back'], -c['glance']*glance, 1.0*shiver]
-        shift[0] = c['shiver_ratio']*height*shiver
-    elif action == 'snatch_pull':
-        # Bite and yank (B8): draw back, dart forward-up with a small hop, then tug back hard with a squash and a quick
-        # side-to-side shake of the yaw; pitch never passes 8 degrees, the force is squash, stretch and shift.
-        k = keyed(t, [(0, 0), (.2, -.8), (.34, 1), (.48, .3), (.6, -1), (.72, .15), (.9, -.3), (d, 0)])  # + stretch, - squash
-        s = [1-.4*c['stretch']*k, 1+c['stretch']*k, 1-.4*c['stretch']*k]
-        if k < 0: s = [1-.5*c['squash']*k, 1+c['squash']*k, 1-.5*c['squash']*k]
-        r = [keyed(t, [(0, 0), (.2, 3), (.34, c['lunge_pitch']), (.48, -2), (.6, c['tug_pitch']), (.8, 1), (d, 0)]),
-             keyed(t, [(0, 0), (.2, 3), (.34, -4), (.52, 0), (.6, 7), (.7, -6), (.8, 3), (.95, 0), (d, 0)]),
-             keyed(t, [(0, 0), (.6, 0), (.66, 3.5), (.74, -3.5), (.84, 1.5), (.95, 0), (d, 0)])]
-        shift[1] = height*keyed(t, [(0, 0), (.2, c['draw_back']), (.34, -c['lunge']), (.48, -c['lunge']*.55), (.6, c['draw_back']*.8), (.8, 0), (d, 0)])
-        lift = c['hop_ratio']*height*bump((t-.24)/.3)
-    elif action == 'stand_ground':
-        # Planted wide and low with the chest swollen a little (B5/B9): a firm little stomp-hop twice per cycle, a tiny
-        # forward lean and a slow glare to either side; every term repeats each cycle so the loop has no seam.
-        cyc = c['stomp_seconds']; p = (t % cyc)/cyc; w = 2*math.pi*t/d
-        rise = bump(p/.3) if p < .3 else 0.; hit = bump((p-.3)/.28) if .3 <= p < .58 else 0.
-        swell = c['swell']*(.7+.3*math.sin(2*w))
-        base = c['crouch']
-        s = [1+.5*base+swell-.012*hit+.03*hit, 1-base+.4*swell-.05*hit-.01*rise, 1+.5*base+swell-.012*hit+.03*hit]
-        r = [c['lean']-1.5*hit, c['glare']*math.sin(w), c['rock']*math.sin(2*w+.6)*(1-.5*hit)]
-        lift = c['stomp_ratio']*height*rise; shift[1] = -c['push']*height*(.4+.6*hit); shift[0] = c['sway']*height*math.sin(w)
-    elif action == 'offer_bite':
-        # Giving a mouthful (B4): lean in, push the mouth area forward with a squash, hold it out, then settle back.
-        lean = keyed(t, [(0, 0), (.38, 1), (1.0, 1), (d, 0)]); push = bump((t-.3)/.62) if .3 <= t < .92 else 0.
-        s = [1+c['squash']*.5*(lean+push), 1-c['squash']*(.5*lean+push), 1+c['squash']*.5*(lean+push)]
-        r = [c['lean']*lean+c['push_lean']*push, c['yaw']*keyed(t, [(0, 0), (.4, 1), (.9, 1), (d, 0)]), 0.]
-        shift[1] = -height*(c['lean_shift']*lean+c['push']*push)
-        lift = c['hop_ratio']*height*bump((t-.88)/.3)
-    elif action == 'hat_brim':
-        r = [2, c['turn']*math.sin(2*math.pi*t/d), c['sway']*math.sin(4*math.pi*t/d)]
-        s[1] = 1.025  # upright, but no idle floating above the supporting brim
-    elif action in ('mouth_item_pick', 'mouth_item_place'):
-        # A held item taken from or set on the ground by mouth (project design): bow and sink until the lips are at the
-        # item (bite / release), then straighten. Pitch <= 8; the reach is squash and a forward shift.
-        beat = c['markers'].get('bite', c['markers'].get('release'))
-        lean = keyed(t, [(0, 0), (beat-.1, 1), (beat+.2, 1), (d, 0)])
-        s = [1+.04*lean, 1-.08*lean, 1+.04*lean]
-        r = [-8*lean, 0., 0.]
-        shift[1] = -.06*height*lean
-    elif action == 'mouth_release':
-        # Reimu lets a young out of her mouth (rule 灵梦口含多只, project design): bow low and gape (open), the young slides out
-        # over her lower lip (open..release), a small push as it drops free (release), then she rises and her mouth closes (closed).
-        m = c['markers']
-        bow = keyed(t, [(0, 0), (m['open'], 1), (m['release'], 1), (m['closed'], .3), (d, 0)])
-        gape = keyed(t, [(0, 0), (m['open'], 1), (m['release']-.1, 1), (m['closed'], 0), (d, 0)])
-        push = bump((t-(m['release']-.18))/.3)
-        s = [1+.03*gape+.03*push, 1-.05*gape-.06*push, 1+.03*gape+.02*push]
-        r = [-7*bow-1*push, 0., 0.]
-        shift[1] = -.04*height*bow
-        lift = .02*height*bump((t-m['closed'])/(d-m['closed']))
+    return s, r, lift, shift
+
+
+@clip('tremble')
+def clip_tremble(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    w = math.sin(2*math.pi*c['shiver_hz']*t); k = c['shrink']
+    r = [c['lean_back'], 0., c['shiver_roll']*w]; s = [1-.6*k, 1-k, 1-.6*k]; shift[0] = c['shiver_ratio']*height*w
+    return s, r, lift, shift
+
+
+@clip('droop')
+def clip_droop(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    b = (1-math.cos(2*math.pi*t/d))/2; wide = 1+(1-c['height'])*.5
+    s = [wide, c['height']-c['sigh']*b, wide]; r = [c['head_down'], 0., c['sway']*math.sin(2*math.pi*t/d)]
+    return s, r, lift, shift
+
+
+@clip('look_around')
+def clip_look_around(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    T = c['turn']; keys = [(0, 0), (.6, -T), (1.6, -T), (2.4, T), (3.4, T), (d, 0)]
+    for (t0, a0), (t1, a1) in zip(keys, keys[1:]):
+        if t0 <= t <= t1:
+            r[1] = lerp(a0, a1, smooth((t-t0)/(t1-t0))); break
+    # At each side it cranes: a slow extra stretch with the chin slightly up while it holds the look.
+    q = bump((t-.6)/1.0)+bump((t-2.4)/1.0); h = c['stand']+c['crane']*q
+    s = [h**-.5, h, h**-.5]; r[0] = c['peer']*q
+    return s, r, lift, shift
+
+
+@clip('shake')
+def clip_shake(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    fade = (1-t/d)**2; w = math.sin(2*math.pi*t/c['shake_seconds'])
+    r[1] = c['turn']*w*fade; s = [1+.03*abs(w)*fade, 1-.03*abs(w)*fade, 1+.03*abs(w)*fade]
+    return s, r, lift, shift
+
+
+@clip('rain_huddle_left', 'rain_huddle_right')
+def clip_rain_huddle_left(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    # Project design (TODO 陆 14): pressed against a partner on its `side` (+1: toward +X, the body's right). A nestle opens each cycle (squash
+    # low and wide, slide and lean into the partner), then the pressed hold with a shiver and a breath. The shiver is not
+    # mirrored: two partners on one clip clock shiver in step. Pitch |lean| + roll + shiver roll stay under 12 degrees.
+    # `shiver` scales the shiver (1 in the rain; the cling preset is the same side-press held calm with 0).
+    side, nest = c['side'], c['nestle']
+    press = c['hold']+(1-c['hold'])*bump(t/nest)
+    hold = min(1., max(0., (t-nest)/(d-nest)))
+    calm = 1-.5*smooth(hold)
+    w = c.get('shiver', 1)*math.sin(2*math.pi*c['shiver_hz']*t)
+    k, wide = c['squash']*press, c['widen']*press
+    s = [1+wide, 1-k+c['breath']*math.sin(math.pi*hold)**2, 1+.4*wide]
+    r = [c['lean'], 0., -side*c['roll']*press+c['shiver_roll']*w*calm]
+    shift[0] = side*c['slide']*height*press+c['shiver_ratio']*height*w*calm
+    if 'rub' in c:
+        # Snuggle: a cheek rub while pressed. The slide along the partner is mirrored by side (two partners on one
+        # clock slide against each other); each stroke presses and rolls in a little more.
+        b = c['rub']; q = (t-b['start'])/(b['end']-b['start'])
+        if 0 < q < 1:
+            e = smooth(q/.15)*smooth((1-q)/.15); u = math.sin(2*math.pi*b['strokes']*q)*e
+            shift[1] = side*b['slide']*height*u
+            r[2] -= side*b['roll']*abs(u); shift[0] += side*c['slide']*height*b['press']*abs(u)
+    if 'sway' in c:
+        # One slow sway, not mirrored: the pressed pair rocks together as one.
+        b = c['sway']; q = (t-b['start'])/(b['end']-b['start'])
+        if 0 < q < 1:
+            u = math.sin(2*math.pi*q)*bump(q)
+            r[2] += b['degrees']*u; shift[0] -= b['shift']*height*u
+    return s, r, lift, shift
+
+
+@clip('cower')
+def clip_cower(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    # Project design (TODO 陆 14 thunderstorm): flattened, leaning back from the open side and trembling; it rises a little to
+    # peek out with a small look aside (yaw only), then a rumble flattens it again. Pitch back <= lean_back, roll <= 1.5.
+    p0, p1 = c['peek_start'], c['peek_end']
+    rise = keyed(t, [(0, 0), (p0, 0), (p0+.35, 1), (p1-.2, 1), (p1, 0), (d, 0)])
+    flinch = bump((t-p1)/.35) if p1 <= t < p1+.35 else 0.
+    k = c['flat']*(1-.6*rise)+.03*flinch
+    trem = 1-.7*rise
+    w = math.sin(2*math.pi*c['shiver_hz']*t)
+    s = [1+.5*k, 1-k, 1+.4*k]
+    glance = keyed(t, [(0, 0), (p0+.35, 0), (p0+.6, 1), (p1-.3, 1), (p1, 0), (d, 0)])
+    r = [c['lean_back']*(1-.5*rise), c['glance']*glance, 1.5*w*trem]
+    shift[0] = c['shiver_ratio']*height*w*trem
+    return s, r, lift, shift
+
+
+@clip('sunbathe')
+def clip_sunbathe(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    # Project design (art-dir-life 晒太阳): settles flat in the winter sun, face a little up and eyes closed, slow breaths and a
+    # soft sway, then rounds back up warm. Pitch up <= chin_up, roll <= sway.
+    settle = keyed(t, [(0, 0), (c['settle'], 1), (d-c['rise'], 1), (d, 0)])
+    k = c['flat']*settle
+    b = math.sin(2*math.pi*t/c['breath_seconds'])
+    s = [1+.55*k, 1-k+c['breath']*settle*b, 1+.45*k]
+    r = [c['chin_up']*settle, 0., c['sway']*settle*math.sin(2*math.pi*t/c['sway_seconds'])]
+    return s, r, lift, shift
+
+
+@clip('brood')
+def clip_brood(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    b = (1-math.cos(2*math.pi*t/d))/2
+    s = [1-c['breath']*.3*b, 1+c['breath']*b, 1-c['breath']*.3*b]
+    r = [c['look_down'], 0., c['rock']*math.sin(2*math.pi*t/d)]
+    return s, r, lift, shift
+
+
+@clip('labor')
+def clip_labor(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    # The shared 140-tick cycle: brace, first push, a held half-emerged child while
+    # catching breath, final push, then 48 ticks of relief. Retain the recoil at birth.
+    # v26: pitch stays at or under 8 degrees; effort is squash, a small forward shift (-Z), shiver and the face.
+    # Frames 0..7 s are one child's cycle, 7..12 s the lead-in of labour signs (restless shuffle, three pains).
+    a = keyed(t, c['effort_keys']); k = c['brace']; cycle = c['cycle_seconds']
+    s = [1+.5*k*a, 1-k*a, 1+.5*k*a]
+    r[0] = keyed(t, c['pitch_keys'])
+    shiver = a*math.sin(2*math.pi*9*t)
+    shift[0] = c['shiver_ratio']*height*shiver; r[2] = 1.2*shiver
+    shift[1] = -c['push_shift']*height*a
+    if t >= c['omen_start']:
+        fade = smooth((t-c['omen_start'])/.5)*(1-smooth((t-d+.6)/.6)); w = 2*math.pi*c['restless_hz']*(t-c['omen_start'])
+        r[1] = c['restless_yaw']*math.sin(w)*fade; shift[0] += c['restless_shift']*height*math.sin(2*w)*fade
+    elif t >= c['birth_seconds']:
+        breath = bump(((t-c['birth_seconds'])/.8) % 1)*bump((t-c['birth_seconds'])/(cycle-c['birth_seconds']))
+        s = [1-.012*breath, 1+.024*breath, 1-.012*breath]
+    return s, r, lift, shift
+
+
+@clip('midwife')
+def clip_midwife(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    k = c['crouch']
+    s = [1+.5*k, 1-k, 1+.5*k]; r[0] = c['lean']
+    if .3 <= t < 4.6: r[0] += c['nod']*bump(((t-.3)/.8) % 1)
+    if 4.3 <= t < 5.3:  # meet the actual newborn, with no invented entity movement
+        e = bump((t-4.3)/1.0); lift = .02*height*e; r[0] -= 3*e
+    if 5.3 <= t < 6.5:
+        e=bump((t-5.3)/1.2);w = math.sin(2*math.pi*(t-5.3)/.8)*e
+        r[2] = c['rub']*w; shift[0] = .015*height*w
+    return s, r, lift, shift
+
+
+@clip('postpartum')
+def clip_postpartum(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    a = keyed(t, [(0,0),(.8,1),(3.2,1),(5.8,.4),(d,0)])
+    h = lerp(1, c['slump'], a); s = [lerp(1, 1+(1-c['slump'])*.5, a), h, lerp(1, 1+(1-c['slump'])*.5, a)]
+    r[0] = c['start_pitch']*(1-smooth(t/.8))+c['head_down']*a
+    if t >= 3.2:
+        r[0] += c['look_up']*bump((t-3.2)/(d-3.2))
+        r[1] = c['look_young']*bump((t-3.2)/(d-3.2))
+    breath = bump((t/1.2) % 1)*a
+    s[1] += .025*breath;s[0] -= .01*breath;s[2] -= .01*breath
+    # Project original: she nuzzles the newborn (すーりすーり, wiki E06), then licks it once (extending EH08's lick-to-stimulate care).
+    n = c['nuzzle']
+    if n['start'] <= t < n['end']:
+        q = (t-n['start'])/(n['end']-n['start']); e = bump(q); w = math.sin(2*math.pi*n['hz']*(t-n['start']))
+        shift[0] = n['shift']*height*w*e; r[1] += n['yaw']*w*e; r[2] = n['roll']*w*e; s[1] += .01*e
+    l = c['lick']
+    if l['start'] <= t < l['end']:
+        q = (t-l['start'])/(l['end']-l['start']); pulse = bump((q*l['licks']) % 1)*bump(q)
+        shift[1] = -l['forward']*height*pulse; r[0] += l['pitch']*pulse
+    return s, r, lift, shift
+
+
+@clip('first_wake')
+def clip_first_wake(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    cu, st = c['curl'], c['stretch']
+    if t < .5:
+        s = [1+(1-cu)*.5, cu, 1+(1-cu)*.5]; r[2] = 6
+        if t < c['land_seconds']:  # landed wet: a quick squash before curling up (project original)
+            q = 1-smooth(t/c['land_seconds']); s = [s[0]*(1+.09*q), s[1]*(1-(1-c['land'])*q), s[2]*(1+.09*q)]
+    elif t < .9:
+        a = smooth((t-.5)/.4); s = [lerp(1+(1-cu)*.5, .97, a), lerp(cu, st, a), lerp(1+(1-cu)*.5, .97, a)]; r[2] = lerp(6, 0, a)
+    elif t < 1.5:
+        a = smooth((t-.9)/.25); s = [lerp(.97, 1, a), lerp(st, 1, a), lerp(.97, 1, a)]
+        r[2] = c['wobble']*math.sin(2*math.pi*(t-.9)/.3)*(1-(t-.9)/.6)
     else:
-        raise KeyError(action)
+        r[2] = 0.
+    return s, r, lift, shift
+
+
+@clip('boat_drift')
+def clip_boat_drift(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    s = curled(c); lift = c['bob']*(1+math.sin(2*math.pi*t/d))/2  # bob up from the seat, never into it
+    r = [c['pitch']*math.sin(4*math.pi*t/d+1), c['glance']*bump((t-2.2)/1.0) if 2.2 <= t <= 3.2 else 0., c['roll']*math.sin(2*math.pi*t/d)]
+    return s, r, lift, shift
+
+
+@clip('boat_steady')
+def clip_boat_steady(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    s = curled(c); r = [c['pitch']*math.sin(2*math.pi*t/.75), 0., c['roll']*math.sin(2*math.pi*t/.5)]
+    return s, r, lift, shift
+
+
+@clip('boat_call')
+def clip_boat_call(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    q = bump((2*t/d) % 1)
+    s = [1., c['rise']+.02*q, 1.]; r = [c['chin_up'], 0., c['sway']*math.sin(2*math.pi*t/d)]; lift = c['bounce_ratio']*height*q
+    return s, r, lift, shift
+
+
+@clip('boat_brood')
+def clip_boat_brood(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    s = curled(c); lift = c['bob']*(1+math.sin(2*math.pi*t/d))/2; r[2] = c['rock']*math.sin(2*math.pi*t/d)
+    return s, r, lift, shift
+
+
+@clip('boat_labor')
+def clip_boat_labor(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    base = curled(c); k = c['brace']; cycle = c['cycle_seconds']
+    r[0] = keyed(t, c['pitch_keys'])
+    if t < c['birth_seconds'] or t >= c['omen_start']:
+        a = keyed(t,c['effort_keys'])
+        s = [base[0]+.5*k*a, base[1]-k*a, base[2]+.5*k*a]
+        shiver = a*math.sin(2*math.pi*9*t); shift[0] = c['shiver_ratio']*height*shiver
+        shift[1] = -c['push_shift']*height*a
+        if t >= c['omen_start']:  # lead-in afloat: a restless sway in the hat
+            fade = smooth((t-c['omen_start'])/.5)*(1-smooth((t-d+.6)/.6)); w = 2*math.pi*c['restless_hz']*(t-c['omen_start'])
+            r[1] = c['restless_yaw']*math.sin(w)*fade; r[2] = 2*math.sin(w+.5)*fade
+    else:
+        # Lean over the newborn that dropped into the basin straight before her, and come back (no turn).
+        e = bump((t-c['birth_seconds'])/(cycle-c['birth_seconds'])); s = base
+        s[1]+=.015*bump(((t-c['birth_seconds'])/.8)%1)*e
+        r = [keyed(t, c['pitch_keys'])+c['tuck_lean']*e, 0., 0.]
+    return s, r, lift, shift
+
+
+@clip('bereaved')
+def clip_bereaved(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    if t < 1.6:  # frozen, sinking a little: the blank stare
+        a = smooth(t/.4); s = [1+c['sink']*.5*a, 1-c['sink']*a, 1+c['sink']*.5*a]
+    elif t < 2.4:  # the wail rises
+        a = smooth((t-1.6)/.4); s = [lerp(1+c['sink']*.5, 1-.01, a), lerp(1-c['sink'], 1+c['wail_rise'], a), lerp(1+c['sink']*.5, 1-.01, a)]
+        r[0] = c['wail_chin']*a
+    else:  # sobbing, head down, settling back to rest at the end
+        fade = 1-smooth((t-4.3)/.7); u = smooth((t-2.4)/.5)
+        w = math.sin(2*math.pi*c['sob_hz']*(t-2.4))
+        s = [1-.01*fade, 1+(c['wail_rise']*(1-u)-c['sob']*abs(w)*u)*fade, 1-.01*fade]
+        r[0] = (c['wail_chin']*(1-u)+c['head_down']*u)*fade; r[2] = 1.5*w*u*fade
+    return s, r, lift, shift
+
+
+@clip('hat_cradle')
+def clip_hat_cradle(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    lift = c['bob']*(1+math.sin(2*math.pi*t/d))/2; r[2] = c['sway']*math.sin(2*math.pi*t/d)
+    return s, r, lift, shift
+
+
+@clip('think')
+def clip_think(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    # No-hands body thinking: slow tilt to one side, paused pondering hold with a gentle look up and breath sway,
+    # small contemplative sway to the other side, then settle upright for a seamless loop; no emotional squash.
+    roll = keyed(t, [(0, 0), (.45, c['tilt']), (1.15, c['tilt']), (1.55, c['sway_tilt']), (1.75, c['sway_tilt']), (d, 0)])
+    roll += .6*math.sin(2*math.pi*(t-.45)/.7)*bump((t-.45)/.7) if .45 <= t <= 1.15 else 0.
+    yaw = keyed(t, [(0, 0), (.45, c['turn']), (1.15, c['turn']), (1.55, c['sway_turn']), (1.75, c['sway_turn']), (d, 0)])
+    pitch = keyed(t, [(0, 0), (.45, c['look_up']*.75), (.85, c['look_up']), (1.15, c['look_up']*.75), (1.55, c['look_up']*.5), (1.75, c['look_up']*.4), (d, 0)])
+    h = 1 + c['stretch']*keyed(t, [(0, 0), (.45, 1), (1.15, 1), (1.55, .6), (1.75, .5), (d, 0)])
+    w = h**-.5; s = [w, h, w]; r = [pitch, yaw, roll]
+    shift[0] = c['sway']*height*keyed(t, [(0, 0), (.45, 1), (1.15, 1), (1.55, -.65), (1.75, -.65), (d, 0)])
+    return s, r, lift, shift
+
+
+@clip('nervous')
+def clip_nervous(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    ph = 2*math.pi*t/c['hop_seconds']; k = c['shrink']
+    s = [1-.5*k, 1-k, 1-.5*k]; shift[0] = c['tremble_units']*math.sin(2*math.pi*c['tremble_hz']*t)
+    q = bump((t % c['hop_seconds'])/c['hop_seconds']); lift = c['hop_ratio']*height*q
+    s = [s[0]*(1-.015*q), s[1]*(1+.03*q), s[2]*(1-.015*q)]; r = [-2, c['glance']*math.sin(2*math.pi*t/c['glance_seconds']), c['shudder']*math.sin(ph*2)]
+    return s, r, lift, shift
+
+
+@clip('proud')
+def clip_proud(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    # Chest puffed by a vertical stretch with only a slight lean back, hold, then settle with a small overshoot.
+    if t < .5:
+        a = smooth(t/.5)
+    elif t < 1.5:
+        a = 1.
+    else:
+        a = 1-smooth((t-1.5)/.5)
+    k = c['stretch']*a; r = [c['lean_back']*a+c['chin_up']*bump((t-.5)/1.0), 0., 0.]
+    s = [1-.3*k, 1+k, 1-.3*k]
+    if t >= 1.5: e = bump((t-1.5)/.5); s = [s[0]*(1+.03*e), s[1]*(1-.04*e), s[2]*(1+.03*e)]
+    return s, r, lift, shift
+
+
+@clip('joy_jump')
+def clip_joy_jump(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    def leap(t0, tk, tl, te, h):
+        if t < t0 or t >= te: return None
+        if t < tk:
+            a = smooth((t-t0)/(tk-t0)); return squash(a, .09, .17, .06), 0., 0.
+        if t < tl:
+            air = (t-tk)/(tl-tk); e = math.sin(math.pi*air); release = 1-smooth(air/.2)
+            return times(squash(release, .09, .17, .06), [1-.06*e, 1+.14*e, 1-.05*e]), h*4*air*(1-air), e
+        return squash(bump((t-tl)/(te-tl)), .08, .14, .05), 0., 0.
+    got = leap(0, .22, .62, .8, height*c['hop_ratio']) or leap(.8, 1.0, 1.4, 1.6, height*c['second_hop_ratio'])
+    if got: s, lift, e = got; r[0] = c['look_up']*e
+    return s, r, lift, shift
+
+
+@clip('sulk')
+def clip_sulk(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    # Turned away and a little sunk; one slow sob per cycle heaves the body up, dips it and turns it further away (no shudder).
+    a, b = c['sob']; q = bump((t-a)/(b-a)) if a <= t <= b else 0.
+    s = [c['width'], c['height'], c['width']]
+    r = [c['head_down']+c['sob_dip']*q, c['turn']+c['sob_turn']*q, c['tilt']]
+    lift = c['sob_lift']*height*q
+    return s, r, lift, shift
+
+
+@clip('hide_face')
+def clip_hide_face(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    # Crouched with the front pushed into the box: shorter in depth, wider, a gentle nose-down pitch
+    # (the rear reads as raised from the squash), and a wiggle made of yaw, a touch of roll and a
+    # small push-in pulse rather than a big pitch swing.
+    w = 2*math.pi*c['wiggle_hz']*t; sw = math.sin(w)
+    r = [c['lean']+c['wiggle']*sw, c['yaw']*sw, c['roll']*math.sin(w+1)]
+    s = [c['width']*(1+.012*sw), c['height']*(1-.01*sw), c['depth']]
+    shift = [c['sway']*height*sw, -c['push']*height*(1+.2*math.sin(w+.6))]
+    return s, r, lift, shift
+
+
+@clip('beg')
+def clip_beg(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    # Low eager crouch, body wide and flat: each bounce is a small forward hop with a slight rise
+    # and a total pitch of only a few degrees; the pleading look comes from the face.
+    q = bump((t % c['bounce_seconds'])/c['bounce_seconds']); k = c['crouch']*(1-.55*q)
+    r = [c['lean']+c['lean_bounce']*q, 0., c['sway']*math.sin(2*math.pi*t/d)]
+    s = [1+.5*k, 1-k, 1+.5*k]; lift = c['bounce_ratio']*height*q
+    shift = [0., -c['hop_shift']*height*q]
+    return s, r, lift, shift
+
+
+@clip('bow')
+def clip_bow(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    # `repeat` dips share the clip evenly, each one the 1.2 s bow's down / hold / up beats scaled to its share (the nod preset).
+    n = c.get('repeat', 1); p = d/n; u = (t-p*min(int(t/p), n-1))*(1.2/p)
+    if u < .45: a = smooth(u/.45)
+    elif u < .65: a = 1.
+    else: a = 1-smooth((u-.65)/.55)
+    r[0] = c['bow']*a; k = c['squash']*a; s = [1+.5*k, 1-k, 1+.5*k]; shift[1] = -c['push']*height*a
+    return s, r, lift, shift
+
+
+@clip('lunge_ram')
+def clip_lunge_ram(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    # Base ram (project design; wiki home invasion / defence pushes N1, F15, F07): crouch and draw back (wind-up), dart forward
+    # stretched with a small hop (launch..impact), flatten on the near contact face (impact..hold: the front stays where the dart
+    # left it, the body behind it squeezes forward, so nothing passes the surface), spring back with a small recoil hop, settle.
+    # Travel is the motor's; the clip's forward shift stays within the body. Pitch -8..+4, roll 0.
+    m = c['markers']; L, I, S = m['launch'], m['impact'], m['settled']; R = I+c['hold']; B = (R+S)/2
+    cr, st, fl, F = c['crouch'], c['stretch'], c['flatten'], c['front_ratio']
+    front = -c['lunge']-st*F  # the dart's farthest front, held through the flatten (fractions of the height, -Z forward)
+    s = [keyed(t, [(0, 1), (L, 1+.5*cr), (I-.04, 1-.3*st), (I, 1+.6*fl), (R, 1+.6*fl), (B, .99), (S, 1)]),
+         keyed(t, [(0, 1), (L, 1-cr), (I-.04, 1-.3*st), (I, 1+.4*fl), (R, 1+.4*fl), (B, 1.02), (S, 1)]),
+         keyed(t, [(0, 1), (L, 1+.4*cr), (I-.04, 1+st), (I, 1-fl), (R, 1-fl), (B, 1+.3*st), (S, 1)])]
+    r[0] = keyed(t, [(0, 0), (L, c['windup_lean']), (I-.04, c['dart_lean']), (I, c['impact_lean']), (R, c['impact_lean']), (B, c['recoil_lean']), (S, 0)])
+    shift[1] = height*keyed(t, [(0, 0), (L, c['draw_back']), (I-.04, front+st*F), (I, front-fl*F), (R, front-fl*F), (B, c['recoil']), (S, 0)])
+    lift = height*(c['dart_hop']*bump((t-L)/(I-.04-L)) + c['recoil_hop']*bump((t-R)/(S-R)))
+    return s, r, lift, shift
+
+
+@clip('glass_press')
+def clip_glass_press(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    # Face squashed on a pane (project design): an eager rise and small draw-back, lean in until the face meets the glass
+    # (launch..contact), squash flat against it with one slow extra push (contact..impact: the front stays on the pane, the body
+    # behind it squeezes in, a physical squash), then peel back with a small sticky stretch and settle (impact..settled).
+    # Travel is the motor's (GlassPress, from the same RamContact front sweep); the clip's forward shift stays within the body.
+    m = c['markers']; L, C, I, S = m['launch'], m['contact'], m['impact'], m['settled']
+    fl, F, st = c['flatten'], c['front_ratio'], c['stretch']
+    p0, p1 = c['push_window']
+    q = keyed(t, [(0, 0), (C, 0), (C+.2, 1), (I, 1), (I+.3, 0), (S, 0)])*fl + c['push']*(bump((t-p0)/(p1-p0)) if p0 <= t <= p1 else 0.)
+    up = keyed(t, [(0, 1), (L, 1+st), (C, 1), (I, 1), (I+.3, 1+.5*st), (S, 1)])
+    s = [1+.6*q, (1+.25*q)*up, 1-q]
+    r[0] = keyed(t, [(0, 0), (L, c['rise_lean']), (C, c['lean']), (I, c['lean']), (I+.3, c['peel_lean']), (S, 0)])
+    a = keyed(t, [(0, 0), (L, -c['draw_back']), (C, c['reach']), (I, c['reach']), (S, 0)])
+    shift[1] = -height*(a + q*F)
+    return s, r, lift, shift
+
+
+@clip('bin_nose_in')
+def clip_bin_nose_in(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    if c.get('braid_rummage'):
+        # Appendage trash-bin rummage (Marisa braid, Chen tail, or two-lock rim brush/pat): stops at the bin rim without
+        # diving in or flattening the face, turns by `yaw` (unlimited), leans within the 12 deg tilt cap while the species'
+        # appendage reaches/sweeps (contact..pull), then bobs back upright on `pull` and settles at rest.
+        m = c['markers']; L, C, I = m['launch'], m['contact'], m['impact']
+        turn = keyed(t, [(0, 0), (L, .78), (C, 1), (I, 1), (I+.35, .22), (d, 0)])
+        lean = keyed(t, [(0, 0), (L, .65), (C, 1), (I, 1), (I+.35, 0), (d, 0)])
+        env = keyed(t, [(0, 0), (C, 0), (C+.15, 1), (I-.15, 1), (I, 0), (d, 0)])
+        sweep = math.sin(2*math.pi*1.45*(t-C))*env
+        pull_bob = bump((t-I)/.38) if I <= t <= I+.38 else 0.
+        s = [1+.02*lean+.015*pull_bob, 1-.035*lean-.025*pull_bob, 1+.02*lean]
+        r = [c['reach_pitch']*lean + c.get('sweep_pitch', .8)*sweep + 2.4*pull_bob,
+             c['yaw']*turn + c.get('sweep_yaw', 5.0)*sweep,
+             c['roll']*lean + c.get('sweep_roll', .9)*sweep]
+        shift[1] = -height*(c.get('reach_shift', .025)*lean - .015*pull_bob)
+        lift = .018*height*pull_bob
+    else:
+        # Nose into a fallen bin's mouth (recipe lore): a small eager rise and draw-back, lean in until the face meets the mouth
+        # (launch..contact), face pressed flat into it while the body wriggles and digs (contact..impact: yaw and roll wiggle,
+        # short forward pumps; the front stays on the mouth plane), yank back out with the find on `pull` (= impact) with the
+        # chin up, then settle into eat's first pose. Travel is the motor's (RamContact front sweep of this clip).
+        m = c['markers']; L, C, I = m['launch'], m['contact'], m['impact']
+        fl, F, hz = c['flatten'], c['front_ratio'], c['wiggle_hz']
+        q = fl*keyed(t, [(0, 0), (C, 0), (C+.12, 1), (I, 1), (I+.1, 0), (d, 0)])
+        env = keyed(t, [(0, 0), (C+.05, 0), (C+.2, 1), (I-.2, 1), (I-.05, 0), (d, 0)])
+        ph = 2*math.pi*hz*(t-C)
+        a = keyed(t, [(0, 0), (L, -c['draw_back']), (C, c['reach']), (I, c['reach']), (I+.14, -c['recoil']), (I+.4, 0), (d, 0)])
+        a += c['dig']*env*math.sin(2*ph)
+        yank = bump((t-I)/.3) if I <= t <= I+.3 else 0.
+        s = [1+.6*q, 1+.25*q+.03*yank, 1-q+.02*yank]
+        r = [keyed(t, [(0, 0), (L, c['rise_lean']), (C, c['lean']), (I, c['lean']), (I+.14, c['yank_lean']), (I+.4, -4), (d, c['end_lean'])]),
+             c['wiggle_yaw']*env*math.sin(ph), c['wiggle_roll']*env*math.sin(ph+1.3)]
+        shift[1] = -height*(a + q*F)
+        lift = c['yank_hop']*height*yank
+    return s, r, lift, shift
+
+
+@clip('shy')
+def clip_shy(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    # Bashful turn-away and gentle downward tuck with a small fidget, one quick bashful peek toward viewer, then flustered look-away.
+    yaw = keyed(t, [(0, c['turn']*.55), (.35, c['turn']), (.90, c['turn']),
+                    (1.12, c['peek_yaw']), (1.34, c['peek_yaw']), (1.65, c['turn']*1.05), (d, c['turn']*.55)])
+    pitch = keyed(t, [(0, -2.0), (.35, -4.2), (.90, -4.5), (1.12, -0.8), (1.34, -1.0), (1.65, -4.0), (d, -2.0)])
+    fidget = math.sin(2*math.pi*t/d)
+    roll = c['sway']*keyed(t, [(0, .4), (.4, 1.0), (.75, .5), (.95, .85), (1.20, -.4), (1.50, .75), (d, .4)])
+    tuck = c['tuck']*keyed(t, [(0, .5), (.35, 1.0), (.90, 1.0), (1.12, 0.0), (1.38, .35), (1.65, .95), (d, .5)])
+    s = [1+.5*tuck, 1-tuck, 1+.5*tuck]
+    r = [pitch, yaw, roll]
+    shift[0] = c['shift']*height*fidget
+    shift[1] = .018*height*keyed(t, [(0, .4), (.35, 1.0), (.90, .9), (1.15, .05), (1.65, .85), (d, .4)])
+    return s, r, lift, shift
+
+
+@clip('doze_off')
+def clip_doze_off(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    # Starts upright and ends in the exact sleep pose (height, slump, tilt) so the sleep clip takes over unseen.
+    p = smooth(t/d); h = lerp(1., c['height'], p)
+    nod = keyed(t, [(0, 0), (.6, 0), (1., -5), (1.25, -1.5), (1.9, -1.5), (2.3, -6), (2.55, -2.5), (3.2, -2.5), (3.7, c['slump']-.5), (d, c['slump'])])
+    dip = bump((t-.75)/.7)+bump((t-2.05)/.7)
+    wide = 1+(1-h)*.6
+    s = [wide, h-.012*dip, wide]; r = [nod, 0., c['tilt']*p+1.2*math.sin(2*math.pi*t/1.5)*(1-p)]
+    shift[0] = .004*height*math.sin(2*math.pi*t/1.5)*(1-p)
+    return s, r, lift, shift
+
+
+@clip('struggle')
+def clip_struggle(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    ph = 2*math.pi*c['wiggle_hz']*t
+    r = [-1., c['yaw']*math.sin(ph), c['roll']*math.sin(ph+1.2)]
+    sq = math.sin(2*ph+.5); s = [1+.04*sq, 1-.06*sq, 1+.04*sq]
+    q = bump((t % (d/2))/(d/2)); lift = c['hop_ratio']*height*q; shift[0] = c['shift']*height*math.sin(ph+.4)
+    return s, r, lift, shift
+
+
+@clip('pinned_struggle')
+def clip_pinned_struggle(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    # Held flat under a predator's weight (predator_mantle 2.4 s cycle): sustained heavy downward squash (sy 0.640..0.683,
+    # zero hop/lift, vertical heave tightly matched to predator_mantle's 0.00..0.46 lift), frantic asymmetric yaw/roll
+    # straining during guarding glances (0.72..1.24, 1.84..2.28), and crushed flattest on re-press clamps (0.36, 1.48).
+    press = pinned_press(t, d)
+    s = [1.150+.045*press, .685-.045*press, 1.130+.035*press]
+    pitch = -3.6*press - .4*(1.-press)
+    yaw = keyed(t, [(0., -4.), (.18, 11.), (.36, 14.), (.52, 9.), (.72, -16.), (.90, 15.),
+                    (1.08, -17.), (1.24, 12.), (1.48, -13.), (1.66, -8.), (1.86, 16.), (2.04, -15.), (2.22, 11.), (d, -4.)])
+    roll = keyed(t, [(0., .6), (.18, -1.6), (.36, -2.2), (.54, -1.2), (.76, 2.2), (.96, -2.1),
+                     (1.14, 2.2), (1.30, -1.4), (1.48, 2.2), (1.66, 1.2), (1.88, -2.2), (2.06, 2.1), (2.24, -1.4), (d, .6)])
+    r = [pitch, yaw, roll]
+    shift[0] = height*keyed(t, [(0., -.006), (.20, .020), (.36, .012), (.54, .006), (.74, -.026), (.94, .024),
+                                (1.10, -.026), (1.26, .018), (1.48, -.012), (1.66, -.006), (1.88, .026), (2.06, -.024), (2.24, .016), (d, -.006)])
+    shift[1] = height*keyed(t, [(0., -.004), (.18, -.016), (.36, .010), (.54, .006), (.84, -.024), (1.06, -.028),
+                                (1.24, -.018), (1.48, .010), (1.66, .006), (1.94, -.024), (2.14, -.026), (d, -.004)])
+    return s, r, lift, shift
+
+
+@clip('basket_in')
+def clip_basket_in(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    s, lift, e = hop(t, 0, .3, .6, .8, height*c['hop_ratio'])
+    shift[1] = -c['reach']*height*smooth((t-.3)/.3); r[0] = c['lean']*e
+    return s, r, lift, shift
+
+
+@clip('basket_out')
+def clip_basket_out(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    s, lift, e = hop(t, 0, .12, .45, .75, height*c['hop_ratio'])
+    shift[1] = -c['reach']*height*bump(t/.6); r[0] = c['lean']*e
+    r[1] = keyed(t, [(0, 0), (.75, 0), (1.0, -c['look']), (1.3, c['look']), (1.55, 0), (d, 0)])
+    return s, r, lift, shift
+
+
+@clip('ignore')
+def clip_ignore(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    r = [c['chin_up']*smooth((t-.2)/.4)*(1-smooth((t-1.2)/.4)), keyed(t, [(0, 0), (.45, c['turn']), (1.1, c['turn']), (d, c['turn']*c['return'])]), 0.]
+    up = smooth((t-.2)/.4)*(1-smooth((t-1.2)/.4)); k = c['rise']*up; s = [1-.4*k, 1+k, 1-.4*k]
+    return s, r, lift, shift
+
+
+@clip('restrain')
+def clip_restrain(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    # Holding back: compressed and tense, a fine shiver, a small lean back and a glance away.
+    shiver = math.sin(2*math.pi*c['shiver_hz']*t); glance = .5-.5*math.cos(2*math.pi*t/d)
+    s = [1+.5*c['squash'], 1-c['squash'], 1+.5*c['squash']]; r = [c['lean_back'], -c['glance']*glance, 1.0*shiver]
+    shift[0] = c['shiver_ratio']*height*shiver
+    return s, r, lift, shift
+
+
+@clip('snatch_pull')
+def clip_snatch_pull(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    # Bite and yank (B8): draw back, dart forward-up with a small hop, then tug back hard with a squash and a quick
+    # side-to-side shake of the yaw; pitch never passes 8 degrees, the force is squash, stretch and shift.
+    k = keyed(t, [(0, 0), (.2, -.8), (.34, 1), (.48, .3), (.6, -1), (.72, .15), (.9, -.3), (d, 0)])  # + stretch, - squash
+    s = [1-.4*c['stretch']*k, 1+c['stretch']*k, 1-.4*c['stretch']*k]
+    if k < 0: s = [1-.5*c['squash']*k, 1+c['squash']*k, 1-.5*c['squash']*k]
+    r = [keyed(t, [(0, 0), (.2, 3), (.34, c['lunge_pitch']), (.48, -2), (.6, c['tug_pitch']), (.8, 1), (d, 0)]),
+         keyed(t, [(0, 0), (.2, 3), (.34, -4), (.52, 0), (.6, 7), (.7, -6), (.8, 3), (.95, 0), (d, 0)]),
+         keyed(t, [(0, 0), (.6, 0), (.66, 3.5), (.74, -3.5), (.84, 1.5), (.95, 0), (d, 0)])]
+    shift[1] = height*keyed(t, [(0, 0), (.2, c['draw_back']), (.34, -c['lunge']), (.48, -c['lunge']*.55), (.6, c['draw_back']*.8), (.8, 0), (d, 0)])
+    lift = c['hop_ratio']*height*bump((t-.24)/.3)
+    return s, r, lift, shift
+
+
+@clip('stand_ground')
+def clip_stand_ground(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    # Planted wide and low with the chest swollen a little (B5/B9): a firm little stomp-hop twice per cycle, a tiny
+    # forward lean and a slow glare to either side; every term repeats each cycle so the loop has no seam.
+    cyc = c['stomp_seconds']; p = (t % cyc)/cyc; w = 2*math.pi*t/d
+    rise = bump(p/.3) if p < .3 else 0.; hit = bump((p-.3)/.28) if .3 <= p < .58 else 0.
+    swell = c['swell']*(.7+.3*math.sin(2*w))
+    base = c['crouch']
+    s = [1+.5*base+swell-.012*hit+.03*hit, 1-base+.4*swell-.05*hit-.01*rise, 1+.5*base+swell-.012*hit+.03*hit]
+    r = [c['lean']-1.5*hit, c['glare']*math.sin(w), c['rock']*math.sin(2*w+.6)*(1-.5*hit)]
+    lift = c['stomp_ratio']*height*rise; shift[1] = -c['push']*height*(.4+.6*hit); shift[0] = c['sway']*height*math.sin(w)
+    return s, r, lift, shift
+
+
+@clip('offer_bite')
+def clip_offer_bite(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    # Giving a mouthful (B4): lean in, push the mouth area forward with a squash, hold it out, then settle back.
+    lean = keyed(t, [(0, 0), (.38, 1), (1.0, 1), (d, 0)]); push = bump((t-.3)/.62) if .3 <= t < .92 else 0.
+    s = [1+c['squash']*.5*(lean+push), 1-c['squash']*(.5*lean+push), 1+c['squash']*.5*(lean+push)]
+    r = [c['lean']*lean+c['push_lean']*push, c['yaw']*keyed(t, [(0, 0), (.4, 1), (.9, 1), (d, 0)]), 0.]
+    shift[1] = -height*(c['lean_shift']*lean+c['push']*push)
+    lift = c['hop_ratio']*height*bump((t-.88)/.3)
+    return s, r, lift, shift
+
+
+@clip('hat_brim')
+def clip_hat_brim(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    r = [2, c['turn']*math.sin(2*math.pi*t/d), c['sway']*math.sin(4*math.pi*t/d)]
+    s[1] = 1.025  # upright, but no idle floating above the supporting brim
+    return s, r, lift, shift
+
+
+@clip('mouth_item_pick', 'mouth_item_place')
+def clip_mouth_item_pick(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    # A held item taken from or set on the ground by mouth (project design): bow and sink until the lips are at the
+    # item (bite / release), then straighten. Pitch <= 8; the reach is squash and a forward shift.
+    beat = c['markers'].get('bite', c['markers'].get('release'))
+    lean = keyed(t, [(0, 0), (beat-.1, 1), (beat+.2, 1), (d, 0)])
+    s = [1+.04*lean, 1-.08*lean, 1+.04*lean]
+    r = [-8*lean, 0., 0.]
+    shift[1] = -.06*height*lean
+    return s, r, lift, shift
+
+
+@clip('mouth_release')
+def clip_mouth_release(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    # Reimu lets a young out of her mouth (rule 灵梦口含多只, project design): bow low and gape (open), the young slides out
+    # over her lower lip (open..release), a small push as it drops free (release), then she rises and her mouth closes (closed).
+    m = c['markers']
+    bow = keyed(t, [(0, 0), (m['open'], 1), (m['release'], 1), (m['closed'], .3), (d, 0)])
+    gape = keyed(t, [(0, 0), (m['open'], 1), (m['release']-.1, 1), (m['closed'], 0), (d, 0)])
+    push = bump((t-(m['release']-.18))/.3)
+    s = [1+.03*gape+.03*push, 1-.05*gape-.06*push, 1+.03*gape+.02*push]
+    r = [-7*bow-1*push, 0., 0.]
+    shift[1] = -.04*height*bow
+    lift = .02*height*bump((t-m['closed'])/(d-m['closed']))
+    return s, r, lift, shift
+
+
+def state(action, t, c, height):
+    owned = TOOLS['state'](action, t, c, height) if action in TOOLS['EXPORT_CLIPS'] else None
+    if owned is not None:
+        s, r, lift, shift = owned
+    else:
+        function = CLIP_STATES.get(action) or next((f for prefix, f in PREFIX_STATES if action.startswith(prefix)), None)
+        if function is None and 'height_keys' in c:
+            function = height_keys
+        if function is None:
+            raise KeyError(action)
+        s, r, lift, shift = function(action, t, c, height)
     comp = c.get('mouth_comp')
     if comp:
         # A shallower lean must still bring the mouth to its target: trade the lost pitch for a forward
@@ -1245,6 +1878,85 @@ def state(action, t, c, height):
         shift[1] -= comp['forward']*height*env
         s = [s[0]*(1+.5*comp['sink']*env), s[1]*(1-comp['sink']*env), s[2]*(1+.5*comp['sink']*env)]
     return s, r, lift, shift
+
+
+# ---- compile fingerprints (motion compile cache keys) --------------------------------------------------
+# aquatic_tools functions that pose and lay only the aquatic clips' own bodies. Everything else in that
+# module (palette, hull, stow, skin helpers) is reached by other clips' tracks and stays in the shared hash.
+AQUATIC_CLIP_FUNCTIONS = (
+    'state', 'paddle_spec', 'paddle_phase', 'lean_share', 'braid_rotation', 'tip_rotation', 'stroke',
+    'path_target', 'looped', 'path_tracks', 'braid_stroke_tracks', 'held_window', 'held_tracks',
+    'held_gate', 'paddle_targets', 'paddle_tracks', 'extras', 'braid_tracks',
+)
+_FINGERPRINTS = None
+
+
+def _sha(text):
+    return hashlib.sha256(text.encode('utf-8')).hexdigest()
+
+
+def _without(path, functions):
+    """The module source with these functions' lines removed, and the functions' own source concatenated."""
+    text = Path(path).read_text(encoding='utf-8')
+    lines = text.splitlines(keepends=True)
+    removed, kept = set(), []
+    for function in functions:
+        source, start = inspect.getsourcelines(function)
+        removed.update(range(start - 1, start - 1 + len(source)))
+        kept.append(''.join(source))
+    return ''.join(line for number, line in enumerate(lines) if number not in removed), ''.join(kept)
+
+
+def fingerprints():
+    """This compiler's source sections, hashed once per process: each clip function, this module's helpers,
+    and the other compiler modules a clip may use."""
+    global _FINGERPRINTS
+    if _FINGERPRINTS is None:
+        here = Path(__file__).resolve().parent
+        helpers, _ = _without(Path(__file__), [*set(CLIP_STATES.values()), height_keys])
+        aquatic_shared, aquatic_clip = _without(here/'aquatic_tools.py', [TOOLS[name] for name in AQUATIC_CLIP_FUNCTIONS])
+        clips = {name: _sha(''.join(inspect.getsourcelines(function)[0])) for name, function in CLIP_STATES.items()}
+        clips['height_keys'] = _sha(''.join(inspect.getsourcelines(height_keys)[0]))
+        _FINGERPRINTS = {
+            'clips': clips,
+            'helpers': _sha(helpers),
+            'braid_keys': _sha((here/'braid_keys.py').read_text(encoding='utf-8')),
+            'hat': _sha((here/'hat.py').read_text(encoding='utf-8')),
+            'aquatic_clip': _sha(aquatic_clip),
+            'aquatic_shared': _sha(aquatic_shared),
+        }
+    return _FINGERPRINTS
+
+
+def shared_fingerprint():
+    """The compiler sections no single clip owns (the puff stage reads these too)."""
+    prints = fingerprints()
+    return {name: prints[name] for name in ('helpers', 'braid_keys', 'aquatic_shared')}
+
+
+def _braid_keys_used(c, name, cfg):
+    """The compiled payload reads braid_keys.py: its authored keys, a hair chain, a mood display, a lock
+    flourish, or (for a front-lock model) a hand-rooted gesture the lock arc gate measures."""
+    flourish = cfg['flourishes']
+    return (BRAID_KEYS['authored'](c) or 'hair_chain_keys' in c or 'appendage_keys' in c or 'display' in c
+            or any(name in flourish[k]['clips'] for k in ('braid_wave', 'sideburn_piko', 'lock_arc', 'lock_tremble'))
+            or name in ('boat_gather', 'boat_drink'))
+
+
+def clip_compilers(c, name, cfg):
+    """The compiler sections this clip's compiled payload depends on, for its compile-cache key."""
+    prints = fingerprints()
+    motion = c.get('motion', name)
+    used = {'function': prints['clips'].get(motion, prints['clips']['height_keys']), 'helpers': prints['helpers']}
+    if 'hat' in c or motion == 'aquatic_hat_care':
+        used['hat'] = prints['hat']
+    aquatic = motion in TOOLS['EXPORT_CLIPS']
+    # aquatic_tools imports braid_keys itself (path_tracks turns, the beckon audit), beyond the predicate's reach.
+    if aquatic or _braid_keys_used(c, motion, cfg):
+        used['braid_keys'] = prints['braid_keys']
+    if aquatic:
+        used['aquatic'] = prints['aquatic_clip']
+    return used
 
 
 def carried(model, bone):
@@ -2066,7 +2778,7 @@ def compile_clips(model, cfg, root, ground, height, cache=None):
         if c.get('motion', name) == 'rump_dance': c = dance_pose_keys(c)
         if cache:
             from motion_compile_cache import lore_inputs
-            key = cache.key('lore', name, lore_inputs(cfg, name))
+            key = cache.key('lore', name, [lore_inputs(cfg, name), clip_compilers(c, name, cfg)])
             saved = cache.get(key)
             if saved is not None:
                 out[name] = saved

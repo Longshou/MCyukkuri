@@ -152,7 +152,8 @@ def main():
     source_hashes.update({p: sha(p) for p in [ASSETS/'yukkuri'/(cfg['derived_mouth_from']+'.json'),
                           ASSETS/'textures/entity'/cfg['derived_mouth_from']/'puff.png']})
     compile_revision = runpy.run_path(str(SOURCE/'author.py'))['compile_revision']
-    resource_revision = runpy.run_path(str(LORE/'author.py'))['RUNTIME_REVISION']
+    lore_author = runpy.run_path(str(LORE/'author.py'))
+    resource_revision = lore_author['RUNTIME_REVISION']
     reference = json.loads((ASSETS/'yukkuri'/(cfg['derived_mouth_from']+'.json')).read_text(encoding='utf-8'))
     transform = mouth_transform(reference)
     ref_patch, _ = mouth_patch(reference, transform)
@@ -167,13 +168,16 @@ def main():
     source_hashes[fit_path] = sha(fit_path)
     fits = placement_fit.load(fit_path)
     # Hash compiler modules and external geometry, not the monolithic lore recipe:
-    # lore_inputs records each clip and its actual recipe dependencies separately.
-    compiler_inputs = [SOURCE/'author.py', SOURCE/'braid_chain.py',
-                       *(LORE/name for name in ('author.py', 'hat.py', 'aquatic_tools.py', 'braid_keys.py')),
+    # lore_inputs records each clip and its actual recipe dependencies separately. The lore clip modules
+    # are hashed per clip in lore_author.fingerprints (author.py clip functions, hat.py, braid_keys.py and
+    # the aquatic clip poses); only the aquatic_tools helpers every track pass reaches stay in this scope.
+    per_clip = {LORE/name for name in ('author.py', 'hat.py', 'aquatic_tools.py', 'braid_keys.py')}
+    compiler_inputs = [SOURCE/'author.py', SOURCE/'braid_chain.py', *per_clip,
                        Path(__file__), ROOT/'scripts/motion_compile_cache.py', Path(placement_fit.__file__),
                        ROOT/'standards/yukkuri-library/body-standard/features/marisa-single-braid/check_runtime_clearance.py',
                        VESSEL, *AQUATIC_INPUTS, PRESENTATION/'hat_vessel.json', PRESENTATION/'living.json']
-    compiler_hashes = {rel(path): sha(path) for path in compiler_inputs}
+    compiler_hashes = {rel(path): sha(path) for path in compiler_inputs if path not in per_clip}
+    compiler_hashes['lore-aquatic-shared'] = lore_author['fingerprints']()['aquatic_shared']
     source_hashes.update({path: sha(path) for path in compiler_inputs})
     caches = []
     for path in sorted((ASSETS/'yukkuri').glob('*.json')):
@@ -208,7 +212,7 @@ def main():
                          'texture': rel(tex/'cheek_puff.png'), 'texture_sha256': hashlib.sha256(png).hexdigest()}
         print(ident, 'puff', models[ident]['clips']['puff']['expression_spans'], flush=True)
     skipped = sum(c.write_failures for c in caches)
-    print(f'motion cache: {sum(c.hits for c in caches)} reused, {sum(c.misses for c in caches)} compiled'
+    print(f'motion cache: {sum(c.misses for c in caches)} recompiled, {sum(c.hits for c in caches)} reused'
           + (f', {skipped} skipped (write refused)' if skipped else ''), flush=True)
     assert all(sha(path) == fingerprint for path, fingerprint in source_hashes.items()), 'Motion source changed during export; rerun from the current source'
     payload = json.dumps({'format': 2, 'revision': resource_revision, 'models': models}, separators=(',', ':'), ensure_ascii=False)+'\n'

@@ -40,7 +40,7 @@
 - `export.py` 按依赖序导出；独立包只改 `art/registry/{runtime,catalog}/` 分片，`--registries` 重建总表，`--register` 原子写认可指纹到 `standards/yukkuri-library/provenance/selections/`。
 - `export.py --check` 按 `art/registry/stamps/` 比对代码、输入、运行时追踪读取集（`scripts/export_trace/`）、上游输出与产物哈希；落地须跑全量 `--check`（`--changed` 漏纯改代码提交），漂移用 `--verify` 刷新。
 - `runtime_model_fingerprint.py` 与 `asset_export_checks.py` 容忍 LF/CRLF 而不忽略内容变化；受跟踪文本均写 UTF-8 + LF。标准库制作脚本留 `standards/yukkuri-library/`（[制作约定](../standards/yukkuri-library/AGENTS.md)）。
-- 动作编译缓存在工作树 `.local/cache/motion-compile/`，可随时删除；键含配方及依赖、共享参数、模型与位置适配、表情文件名和编译代码指纹，不符即重编，`--check` 仍核对完整输出哈希。
+- 动作编译缓存在工作树 `.local/cache/motion-compile/`，可随时删除；按片段失效：每个片段的键含配方项及其依赖、模型与位置适配、表情文件名，以及它实际用到的编译代码（该片段的姿态函数源码、共享辅助函数，戴帽片段含 `hat.py`、辫子片段含 `braid_keys.py`、水生片段含 `aquatic_tools.py` 与 `braid_keys.py`），改一个片段只重编它，不符即重编，`--check` 仍核对完整输出哈希。
 
 ## 冒烟与已知问题台账
 

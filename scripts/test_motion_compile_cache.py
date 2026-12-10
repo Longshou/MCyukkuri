@@ -17,9 +17,12 @@ from motion_compile_cache import MotionCache, fingerprint, lore_inputs
 
 ROOT = Path(__file__).resolve().parents[1]
 LORE = Path('standards/yukkuri-library/motions/variants/lore/recipe.json')
+AUTHOR = Path('standards/yukkuri-library/motions/variants/lore/author.py')
 COMPILERS = ['scripts/export_motion_corrections.py', 'scripts/placement_fit.py',
              'standards/yukkuri-library/motions/variants/contact-safe/author.py',
              'standards/yukkuri-library/motions/variants/lore/author.py']
+# Modules the exporter imports; the isolated origin/main tree needs them to run at all.
+RUNTIME = ['scripts/motion_compile_cache.py', 'scripts/headless_server.py', 'scripts/runtime_model_fingerprint.py']
 
 
 class CacheTests(unittest.TestCase):
@@ -53,6 +56,61 @@ class CacheTests(unittest.TestCase):
                 MotionCache(folder, ['different-model']).key('clip', 'wake', {'duration': 1})))
             self.assertIsNone(MotionCache(folder, ['model', 'compiler'], full=True).get(key))
 
+    def test_clip_scope(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location('lore_author_scope', ROOT/AUTHOR)
+        author = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(author)
+        cfg = json.loads((ROOT/LORE).read_text(encoding='utf-8'))
+
+        def compilers(name, prints=None, form='reimu'):
+            saved = author._FINGERPRINTS
+            if prints is not None:
+                author._FINGERPRINTS = prints
+            try:
+                clip = author.variant(author.resolve(cfg['clips'], name), form)
+                return author.clip_compilers(clip, name, cfg)
+            finally:
+                author._FINGERPRINTS = saved
+
+        prints = author.fingerprints()
+        for name in ('bow', 'shelter_dig', 'greet', 'boat_paddle', 'wake'):
+            self.assertIn('function', compilers(name, prints))
+        # A clip function edit moves that clip's key alone.
+        edited = dict(prints, clips={**prints['clips'], 'bow': '0'*64})
+        self.assertNotEqual(compilers('bow', edited), compilers('bow', prints))
+        for other in ('shelter_dig', 'greet', 'boat_paddle', 'wake'):
+            self.assertEqual(compilers(other, edited), compilers(other, prints))
+        # A helper edit moves every clip using the module helpers.
+        helpers = dict(prints, helpers='0'*64)
+        for name in ('bow', 'shelter_dig', 'greet', 'boat_paddle', 'wake'):
+            self.assertNotEqual(compilers(name, helpers)['helpers'], prints['helpers'])
+        # The aquatic pose section is keyed into the aquatic clips only; its shared helpers are cache scope.
+        aquatic = dict(prints, aquatic_clip='0'*64)
+        self.assertIn('aquatic', compilers('boat_paddle', prints))
+        self.assertNotEqual(compilers('boat_paddle', aquatic), compilers('boat_paddle', prints))
+        self.assertNotIn('aquatic', compilers('bow', prints))
+        self.assertEqual(compilers('bow', aquatic), compilers('bow', prints))
+        self.assertEqual(compilers('boat_paddle', dict(prints, aquatic_shared='0'*64)), compilers('boat_paddle', prints))
+        # hat.py and braid_keys.py reach only the clips that use them.
+        self.assertIn('hat', compilers('hat_off', prints, 'marisa'))
+        self.assertEqual(compilers('bow', dict(prints, hat='0'*64)), compilers('bow', prints))
+        self.assertIn('braid_keys', compilers('greet', prints))
+        self.assertEqual(compilers('bow', dict(prints, braid_keys='0'*64)), compilers('bow', prints))
+        # aquatic_tools imports braid_keys, so every aquatic clip keys it even when the recipe names no braid keys.
+        for name in author.TOOLS['EXPORT_CLIPS']:
+            if name in cfg['clips']:
+                self.assertNotEqual(compilers(name, dict(prints, braid_keys='0'*64), 'marisa'), compilers(name, prints, 'marisa'), name)
+        # The helper section is the module without the clip functions.
+        helpers_text, _ = author._without(ROOT/AUTHOR, [*set(author.CLIP_STATES.values()), author.height_keys])
+        self.assertIn('def keyed', helpers_text)
+        self.assertNotIn('c[\'bow\']*a', helpers_text)
+        shared, clip_text = author._without(ROOT/'standards/yukkuri-library/motions/variants/lore/aquatic_tools.py',
+                                            [author.TOOLS[name] for name in author.AQUATIC_CLIP_FUNCTIONS])
+        self.assertNotIn('def state(', shared)
+        self.assertIn('def state(', clip_text)
+        self.assertIn('def palette', shared)
+
     def test_transitive_recipe_dependencies(self):
         cfg = dict(clips=dict(a={'base': 'b'}, b={'base': 'c'}, c={'mirror': {'of': 'd'}},
                               d={'duration': 1}, unrelated={'duration': 3}), sample_seconds=.04)
@@ -75,23 +133,26 @@ def integration():
     selected = ['src/main/resources/assets/mcyukkuri/yukkuri',
                 'src/main/resources/assets/mcyukkuri/textures/entity',
                 'src/main/resources/assets/mcyukkuri/yukkuri_presentation',
+                'src/main/resources/assets/mcyukkuri/yukkuri_props',
                 'standards/yukkuri-library/motions/variants/contact-safe',
                 'standards/yukkuri-library/motions/variants/lore',
                 'standards/yukkuri-library/interactions/marisa-hat-vessel',
                 'standards/yukkuri-library/interactions/braid-water-rescue',
+                'standards/yukkuri-library/interactions/toilet-contact',
                 'standards/yukkuri-library/body-standard/features/marisa-single-braid',
+                'standards/yukkuri-library/expressions',
                 'art/source/motion-corrections']
     for name in selected:
         shutil.copytree(ROOT/name, baseline/name)
     (baseline/'scripts').mkdir()
-    for name in COMPILERS:
+    for name in COMPILERS + RUNTIME:
         data = subprocess.check_output(['git', 'show', 'origin/main:'+name], cwd=ROOT)
         (baseline/name).write_bytes(data)
     # Ensure this really is a baseline of origin/main, including runtime inputs.
     changed = subprocess.check_output(['git', 'diff', '--name-only', 'origin/main', '--', *selected], cwd=ROOT)
     assert set(changed.decode().splitlines()) <= set(COMPILERS), changed.decode()
     shutil.copytree(baseline, current)
-    for name in [*COMPILERS, 'scripts/motion_compile_cache.py']:
+    for name in COMPILERS + RUNTIME:
         shutil.copyfile(ROOT/name, current/name)
     results = []
     def run(root, label, *args, expected=0):

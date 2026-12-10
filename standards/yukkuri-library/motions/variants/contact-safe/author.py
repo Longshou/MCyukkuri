@@ -148,7 +148,9 @@ def compile_revision(model, cfg, face, cache=None):
     result = {}
     for action in cfg['actions']:
         if cache:
-            key = cache.key('contact', action, cfg)
+            # The puff stage also adds the lore hair-chain/display tracks and gates below; key it on the
+            # lore compiler sections those helpers live in, kept out of the shared cache scope per clip.
+            key = cache.key('contact', action, [cfg, lore['shared_fingerprint']() if lore and action == 'puff' else None])
             saved = cache.get(key)
             if saved is not None:
                 result[action] = saved
