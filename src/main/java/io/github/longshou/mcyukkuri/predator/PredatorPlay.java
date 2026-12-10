@@ -502,6 +502,7 @@ final class PredatorPlay {
         Vec3 toss = Vec3.ZERO;
         if (goesOn) {
             toss = Motor.toss(animal, target, line.add(life.flatUnit(apart).scale(.8)), "predator_swat");
+            target.component(YukkuriComponents.BODY_ROLL).startKnockTumble(toss, "predator_swat");
             // When accepted, hurtBlow -> ThreatReaction.struck -> StruckResponse owns the single sad.struck_plea/hurt_plea
             // reaction (audit #8a); only an unaccepted hit needs a fallback startle.
             if (!accepted) Performances.play(target, "fear.struck", Facts.of("afraid"));

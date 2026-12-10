@@ -14,6 +14,7 @@ import io.github.longshou.mcyukkuri.pose.HairSim;
 import io.github.longshou.mcyukkuri.pose.IceShell;
 import io.github.longshou.mcyukkuri.pose.LeashRing;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
+import io.github.longshou.mcyukkuri.motor.geom.BodyRollMath;
 import io.github.longshou.mcyukkuri.pose.Intensity;
 import io.github.longshou.mcyukkuri.pose.ClipBlend;
 import io.github.longshou.mcyukkuri.pose.BraidClearance;
@@ -2094,6 +2095,20 @@ public final class YukkuriModel {
             for(int v=part.start;v<part.start+part.count;v++)minimum=Math.min(minimum,(vertices[v*8+1]*c-vertices[v*8+2]*s)/16);
         }
         return minimum==Float.MAX_VALUE?0:.006f-minimum;
+    }
+    /**
+     * Exact lowest-vertex ground clearance (blocks) under an arbitrary axis-aligned forward roll
+     * {@code Y(-relYaw) * X(-forwardAngle) * Y(+relYaw)}. Smoothly reaches zero at upright 360° multiples.
+     */
+    public float rollLift(float forwardAngle,float relYaw,boolean accessory,int loss){
+        float minimum=Float.MAX_VALUE;
+        for(var part:parts){
+            if(!part.anatomy.isEmpty()||part.name.contains("puff")||hairHidden(part,loss))continue;
+            if(!accessory&&accessoryPart(part))continue;
+            for(int v=part.start;v<part.start+part.count;v++)
+                minimum=Math.min(minimum,BodyRollMath.rotatedY(vertices[v*8],vertices[v*8+1],vertices[v*8+2],forwardAngle,relYaw));
+        }
+        return minimum==Float.MAX_VALUE?0:BodyRollMath.rollLift(minimum,forwardAngle);
     }
     /** The item follows the midpoint of the two actual transformed lock tips. */
     public Vector3f gripPoint(){

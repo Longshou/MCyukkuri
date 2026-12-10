@@ -34,6 +34,7 @@ import io.github.longshou.mcyukkuri.mind.MindLife;
 import io.github.longshou.mcyukkuri.mind.Sweetness;
 import io.github.longshou.mcyukkuri.mind.ExcitedLeak;
 import io.github.longshou.mcyukkuri.motor.Motor;
+import io.github.longshou.mcyukkuri.motor.geom.BodyRollMath;
 import io.github.longshou.mcyukkuri.motor.ContactGeometry;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.registry.ModItems;
@@ -577,6 +578,7 @@ public final class OperationLife {
         if(!entity.isAlive()||pose!=Pose.NONE)return false;
         if((next==Pose.WRAPPED||next==Pose.HOOK)&&support==null&&table==null)return false;
         stopForContact();
+        if (next != Pose.ROLL) entity.component(YukkuriComponents.BODY_ROLL).stop("operation");
         pose=next;operator=actor.getUUID();remaining=duration;elapsed=0;turn=abrasion=0;anchor=last=entity.position();
         ceiling=support;
         attachedWound=wound==null?null:wound.id();
@@ -701,7 +703,9 @@ public final class OperationLife {
             if (pose == Pose.VIBRATE && elapsed == ROTOR_PLEA)
                 Performances.play(entity, "sad.rotor_plea", Facts.of("").band(entity.life().personality().temperament().is(Gate.SHARP) ? "sharp" : "calm"));
         }else if(pose==Pose.ROLL){
-            var forward=entity.position().subtract(actor.position()).multiply(1,0,1).normalize();
+            var forward=entity.position().subtract(actor.position()).multiply(1,0,1);
+            if(forward.lengthSqr()<1e-6)forward=actor.getLookAngle().multiply(1,0,1);
+            if(forward.lengthSqr()>1e-6)forward=forward.normalize();
             Motor.move(entity,forward.scale(.045).add(0,-.04,0),"operation_roll");
         }else if(pose==Pose.RUMP){
             Motor.face(entity, actor.getYRot());
@@ -709,7 +713,17 @@ public final class OperationLife {
         double moved=entity.position().subtract(last).horizontalDistance();
         // Neither still restraint nor suspension causes ground abrasion. Large loads/teleports are excluded.
         if((pose==Pose.ROLL||pose==Pose.SLIDE)&&entity.onGround()&&moved<.5){
-            turn+=moved*360/(Math.PI*Math.max(.1,entity.getBbWidth()));
+            float delta=BodyRollMath.groundRollDelta(moved,entity.getBbWidth());
+            if(pose==Pose.ROLL){
+                var dir=entity.position().subtract(last).multiply(1,0,1);
+                if(dir.lengthSqr()<1e-6)dir=entity.position().subtract(actor.position()).multiply(1,0,1);
+                float heading=dir.lengthSqr()>1e-6?BodyRollMath.headingYaw(dir.x,dir.z):actor.getYRot();
+                var bodyRoll=entity.component(YukkuriComponents.BODY_ROLL);
+                bodyRoll.driveOperationRoll(heading,delta,true);
+                turn=bodyRoll.angle();
+            }else{
+                turn+=delta;
+            }
             var floor = Facilities.floorPosition(entity);
             if (Custody.harmRefusal(actor, entity, floor) != null || InteractionDispatch.contactRefusal(entity) != null) {
                 abrasion = 0;
@@ -809,9 +823,17 @@ public final class OperationLife {
         boolean recover = switch (pose) { case WRAPPED, HOOK, BOX, VIBRATE -> true; case PIN -> !"released".equals(reason); default -> false; };
         // A grip let go (by the hand, by time or by the hand moving off): the young is set down where its parent can come to it.
         var holder = pose == Pose.GRIP && entity.isAlive() ? loadedOperator() : null;
+        boolean wasRolling = pose == Pose.ROLL;
         if(pose!=Pose.NONE)GameplayLog.event(entity,"interaction","operation ended; actor={} pose={} elapsed={} remaining={} reason={}",
                 operator,pose,elapsed,remaining,reason);
         pose=Pose.NONE;operator=null;ceiling=null;attachedWound=null;remaining=elapsed=0;rubFollow=null;liftWarmed=false;
+        if (wasRolling) {
+            var bodyRoll = entity.component(YukkuriComponents.BODY_ROLL);
+            if (entity.isAlive() && !entity.body().dying() && !entity.isInWaterOrBubble() && !entity.isOnFire())
+                bodyRoll.beginSettle();
+            else
+                bodyRoll.stop(reason);
+        }
         entity.syncOperation(pose().name(),0);
         entity.syncTableTool(Pose.NONE.name());
         entity.syncOperationWound(null);

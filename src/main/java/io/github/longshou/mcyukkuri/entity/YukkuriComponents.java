@@ -48,6 +48,7 @@ import io.github.longshou.mcyukkuri.rare.MyonLife;
 import io.github.longshou.mcyukkuri.life.AgitationLife;
 import io.github.longshou.mcyukkuri.mind.MindLife;
 import io.github.longshou.mcyukkuri.motor.BodyDriver;
+import io.github.longshou.mcyukkuri.motor.BodyRoll;
 import io.github.longshou.mcyukkuri.motor.MouthOccupancy;
 import io.github.longshou.mcyukkuri.family.IndependenceLife;
 import io.github.longshou.mcyukkuri.body.BodyLife;
@@ -118,6 +119,8 @@ public final class YukkuriComponents {
     public static final ComponentKey<WinteringLife> WINTERING = new ComponentKey<>("wintering", WinteringLife.class);
     /** The one action driver of a body; never saved, interrupts stop the running action. */
     public static final ComponentKey<BodyDriver> MOTOR = new ComponentKey<>("motor", BodyDriver.class);
+    /** Shared axis-aligned body roll and knock-tumble dynamics (player rolling and predator swat tumbles). */
+    public static final ComponentKey<BodyRoll> BODY_ROLL = new ComponentKey<>("bodyRoll", BodyRoll.class);
     public static final ComponentKey<ShellRetraction> SHELL_RETRACTION = new ComponentKey<>("shellRetraction", ShellRetraction.class);
     public static final ComponentKey<LeafSwaddle> LEAF_SWADDLE = new ComponentKey<>("leafSwaddle", LeafSwaddle.class);
     public static final ComponentKey<ShopWindow> SHOP_WINDOW = new ComponentKey<>("shopWindow", ShopWindow.class);
@@ -371,6 +374,12 @@ public final class YukkuriComponents {
                 .interrupt(Interrupt.BURNING, InterruptPhase.MAIN, 5, (c, ctx) -> c.interrupt("burning"))
                 .interrupt(Interrupt.HURT, InterruptPhase.AFTER_ATTACK_NOTIFICATIONS, 5, (c, ctx) -> c.hurt(ctx.source()))
                 .interrupt(Interrupt.DEATH, InterruptPhase.DEATH_PREPARE, 5, (c, ctx) -> c.interrupt("death"))
+                .build(),
+        ComponentSpec.ready(BODY_ROLL, BodyRoll::new)
+                .sync(BodyRoll.STATE)
+                .tick(12, BodyRoll::tick)
+                .interrupt(Interrupt.DEATH, InterruptPhase.DEATH_ONCE, 20, (c, ctx) -> c.stop("death"))
+                .interrupt(Interrupt.REMOVED, InterruptPhase.MAIN, 20, (c, ctx) -> c.stop("removed"))
                 .build(),
         // Leaf swaddle and swaddled-child bowel care (docs/FEATURES.md): the parent's Goal sits with the other priority-3 care goals.
         ComponentSpec.ready(LEAF_SWADDLE, LeafSwaddle::new)

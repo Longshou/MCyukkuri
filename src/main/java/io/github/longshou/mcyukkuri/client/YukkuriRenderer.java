@@ -15,8 +15,12 @@ import io.github.longshou.mcyukkuri.entity.YukkuriView;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.family.ParentCarry.Hold;
 import io.github.longshou.mcyukkuri.headwear.Headwear;
+import io.github.longshou.mcyukkuri.motor.BodyRoll;
 import io.github.longshou.mcyukkuri.motor.TimelineClock;
+import io.github.longshou.mcyukkuri.motor.geom.BodyRollMath;
 import io.github.longshou.mcyukkuri.motor.geom.Gait;
+import java.util.WeakHashMap;
+import net.minecraft.nbt.CompoundTag;
 import io.github.longshou.mcyukkuri.motor.action.Hop;
 import io.github.longshou.mcyukkuri.life.Consumables;
 import io.github.longshou.mcyukkuri.life.InfantFood;
@@ -47,7 +51,45 @@ import org.joml.Vector3f;
 import io.github.longshou.mcyukkuri.body.WoundPlacement;
 
 public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
+    private static final class ClientRoll {
+        int tick = Integer.MIN_VALUE;
+        float prevAngle, angle, prevSquash = 1f, squash = 1f, heading;
+        boolean active;
+    }
+    private record RollSample(float angle, float heading, float squash) {}
+
     private final WallClearance clearance = new WallClearance();
+    private final WeakHashMap<YukkuriEntity, ClientRoll> rollTracks = new WeakHashMap<>();
+
+    private RollSample sampleRoll(YukkuriEntity source, boolean preview, float partialTick) {
+        if (preview) return null;
+        CompoundTag tag = source.componentData(BodyRoll.STATE);
+        if (tag == null || !tag.getBoolean("On")) {
+            rollTracks.remove(source);
+            return null;
+        }
+        ClientRoll track = rollTracks.computeIfAbsent(source, k -> new ClientRoll());
+        if (!track.active) {
+            track.prevAngle = tag.getFloat("P");
+            track.angle = tag.getFloat("A");
+            track.prevSquash = 1f;
+            track.squash = tag.getFloat("S");
+            track.heading = tag.getFloat("H");
+            track.tick = source.tickCount;
+            track.active = true;
+        } else if (source.tickCount != track.tick) {
+            track.prevAngle = track.angle;
+            track.angle = tag.getFloat("A");
+            track.prevSquash = track.squash;
+            track.squash = tag.getFloat("S");
+            track.heading = tag.getFloat("H");
+            track.tick = source.tickCount;
+        }
+        return new RollSample(
+                Mth.lerp(partialTick, track.prevAngle, track.angle),
+                track.heading,
+                Mth.lerp(partialTick, track.prevSquash, track.squash));
+    }
 
     public YukkuriRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -191,11 +233,25 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
                 PropModels.render("wrap_sling_"+entity.assetId()+(entity.hasVisibleAccessory()?"":
                         "_bare"),1,pose,buffers,packedLight,OverlayTexture.NO_OVERLAY);
             }
+            boolean rigidContact = contact.equals("SUPINE") || contact.equals("FIXED") || contact.equals("HOOK")
+                    || contact.equals("RUMP") || contact.equals("ASSIST");
+            var roll = rigidContact ? null : sampleRoll(source, preview, partialTick);
             float contactAngle=switch(contact){case "SUPINE","FIXED","HOOK"->90;case "ROLL"->entity.contactTurn();case "RUMP","ASSIST"->-12;default->0;};
-            float lift=contactAngle==0?0:model.contactLift(contactAngle,entity.hasVisibleAccessory(),entity.visibleHairLoss());
+            float rollRelYaw = roll == null ? 0f : BodyRollMath.relativeYaw(roll.heading(), renderedBodyYaw);
+            float lift = roll != null
+                    ? model.rollLift(roll.angle(), rollRelYaw, entity.hasVisibleAccessory(), entity.visibleHairLoss())
+                    : contactAngle == 0 ? 0 : model.contactLift(contactAngle, entity.hasVisibleAccessory(), entity.visibleHairLoss());
             pose.pushPose();
-            if(contactAngle!=0){
-                pose.translate(0,lift,fixed?WoundPlacement.tableDepth(entity.assetId()):0);
+            if (roll != null) {
+                float sy = roll.squash();
+                float sxz = BodyRollMath.volumePreservingWidth(sy);
+                pose.scale(sxz, sy, sxz);
+                pose.translate(0, lift, 0);
+                pose.mulPose(Axis.YP.rotationDegrees(-rollRelYaw));
+                pose.mulPose(Axis.XP.rotationDegrees(-roll.angle()));
+                pose.mulPose(Axis.YP.rotationDegrees(rollRelYaw));
+            } else if (contactAngle != 0) {
+                pose.translate(0, lift, fixed ? WoundPlacement.tableDepth(entity.assetId()) : 0);
                 pose.mulPose(Axis.XP.rotationDegrees(contactAngle));
             }
             if(fixed&&tool.equals("BOX"))PropModels.render("iron_enclosure_"+entity.assetId(),1,pose,buffers,packedLight,OverlayTexture.NO_OVERLAY);

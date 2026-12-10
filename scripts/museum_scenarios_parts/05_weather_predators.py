@@ -831,6 +831,15 @@ def _verify_tease_swat(window):
                 return f'A swat hit for {damage}, not the blunt 1.5 blow: {pred}'
             if alive == 'true' and float(up) <= 0:
                 return f'A swat that left the prey alive did not throw it up off its feet: {pred}'
+        if landed:
+            first = int(landed[0])
+            if not re.search(_line('motor', prey, r'body tumble started cause=predator_swat\b'), window):
+                return f'The prey survived the blunt swat at t={first} without starting a knock-tumble: {prey}'
+            settled = re.findall(_line('motor', prey, r'body tumble settled cause=predator_swat reason=(\S+) ticks=\d+ turns=([\d.]+)\b'), window)
+            if not settled:
+                return f'The prey never settled out of its swat knock-tumble: {prey}'
+            if not any(r == 'upright' and 0.5 <= float(turns) <= 3.0 for r, turns in settled):
+                return f'The swat knock-tumble did not settle upright within a realistic 0.5..3.0 turns: {prey} {settled}'
     return _each_lane_resolved_and_fed(window, pairs)
 
 

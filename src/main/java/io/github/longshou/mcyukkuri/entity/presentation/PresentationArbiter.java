@@ -800,6 +800,7 @@ public final class PresentationArbiter {
         // a body that has stopped shows its standing clip at once. A facility movement is not the body's walk: the facility's declared
         // behaviour keeps its own clip for the whole movement.
         boolean showWalk = !e.coldStiff() && !e.life().isSleeping() && !e.playLife().inFacilityMovement()
+                && !e.component(YukkuriComponents.BODY_ROLL).tumbling()
                 && !behavior.equals(Behaviors.PROTECT_TAUNT)
                 && Pin.heldTicks(e) < 0 && ParentCarry.predatorHeldTicks(e) < 0 && (
                 // A shove's recoil is not the pushed body's walk: it keeps the sumo shove clip as it slides back, unless it

@@ -13,12 +13,12 @@
     "scripts/face_catalog_data.py": "54e141e05b7b9482652626d3df7284dc70f713e5",
     "scripts/presentation_literal.py": "0fedd443810b64f292ff3fa1a02f76f829aa713d",
     "src/main/java/io/github/longshou/mcyukkuri/entity/YukkuriAction.java": "fdf16173093a2b28e65e89c4a87cff8f009dc6c8",
-    "src/main/java/io/github/longshou/mcyukkuri/entity/presentation/PresentationArbiter.java": "1a37a13278cdcab415cafae7b669aea1bbf3438f"
+    "src/main/java/io/github/longshou/mcyukkuri/entity/presentation/PresentationArbiter.java": "6c0e7acf5b88598ef8e9fb36657e997da217191d"
   },
   "inputs": {
     "buckets": {
       "scripts/": "fb11822eb5c79d89ee090b9ea0ea4cc671cbb4bdf2b3df788bc000c27d264c66",
-      "src/main/java/io/github/longshou/": "6e09ef82a1199f3a95922d8dbffd470cecca380c3ef7efa39a1b45943687ab7f"
+      "src/main/java/io/github/longshou/": "bc400036131234f4aa3c8e046adacc2a26c888fc7e60ae3b83bfae046021c01f"
     }
   },
   "outputs": {
@@ -32,7 +32,7 @@
   "reads": {
     "buckets": {
       "scripts/": "fb11822eb5c79d89ee090b9ea0ea4cc671cbb4bdf2b3df788bc000c27d264c66",
-      "src/main/java/io/github/longshou/": "6e09ef82a1199f3a95922d8dbffd470cecca380c3ef7efa39a1b45943687ab7f",
+      "src/main/java/io/github/longshou/": "bc400036131234f4aa3c8e046adacc2a26c888fc7e60ae3b83bfae046021c01f",
       "standards/yukkuri-library/expressions/": "5e62596d415850e3e78bc406e1d6211a2f0a0c75f769cb6d631f896b48f0c121"
     }
   },
@@ -68,9 +68,9 @@
     "src/main/java/io/github/longshou/mcyukkuri/item": "be4ebfdfdb1a",
     "src/main/java/io/github/longshou/mcyukkuri/life": "7d8a4b9d57f5",
     "src/main/java/io/github/longshou/mcyukkuri/mind": "8105a6653840",
-    "src/main/java/io/github/longshou/mcyukkuri/motor": "fffa35a5435f",
+    "src/main/java/io/github/longshou/mcyukkuri/motor": "85e9e4e72aa4",
     "src/main/java/io/github/longshou/mcyukkuri/motor/action": "3c046a1f2402",
-    "src/main/java/io/github/longshou/mcyukkuri/motor/geom": "70cd999ddaa4",
+    "src/main/java/io/github/longshou/mcyukkuri/motor/geom": "7d5a22c3ec1b",
     "src/main/java/io/github/longshou/mcyukkuri/motor/mixin": "d08963b0d140",
     "src/main/java/io/github/longshou/mcyukkuri/motor/surface": "f755ea5aed3f",
     "src/main/java/io/github/longshou/mcyukkuri/network": "45a849763442",

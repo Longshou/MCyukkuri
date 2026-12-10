@@ -502,6 +502,8 @@ public final class ThreatReaction {
         else if (seal.active()) seal.abort("danger_lost");
         // The startle beat of a watching body: it stands (looking at what it spotted) until the scan starts the flight.
         if (startleFrom != null && now < startleUntil) { y.getNavigation().stop(); return; }
+        // Let a knocked-tumbling body finish its airborne flip, ground roll and righting settle before steering its flight.
+        if (y.component(YukkuriComponents.BODY_ROLL).tumbling()) { y.getNavigation().stop(); return; }
         if (s == null || s.distanceToSqr(y) > 576) { if (lostSince == 0) lostSince = now; } else lostSince = 0;
         switch (stage) {
             case WATCH -> {

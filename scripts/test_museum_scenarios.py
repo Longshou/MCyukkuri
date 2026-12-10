@@ -480,7 +480,7 @@ class TeaseMovesStandApart(unittest.TestCase):
                 + f'{line}120 play nip n=2 prey_health=7.5 damage={damage} accepted=true alive=true\n')
 
     @staticmethod
-    def _swat(pred, prey, damage='1.5', body_wound='dent/dent:1', up='0.29', plea=True, plea_tick=130):
+    def _swat(pred, prey, damage='1.5', body_wound='dent/dent:1', up='0.29', plea=True, plea_tick=130, tumble=True):
         line = f'[predator] remilia #1 uuid={pred} t='
         return (f'{line}80 play move chosen move=SWAT swat=true pin=true lift=true last=null flavour=HAUGHTY\n'
                 + (f'[speech] reimu #2 uuid={prey} t={plea_tick} dim=minecraft:overworld pos=0, 64, 0 line event=hurt_plea line=reimu.juvenile.g2_hurt_plea '
@@ -488,7 +488,10 @@ class TeaseMovesStandApart(unittest.TestCase):
                 + f'[body] reimu #2 uuid={prey} t=130 wound placed {body_wound} on side (points 0.0->{damage}, '
                   f'hit loss {damage}, health 8.5/10.0); wound=00000000-0000-0000-0000-000000000001 source=mob attacker={pred}\n'
                 + f'{line}130 swat impact prey=#2 uuid={prey} accepted=true damage={damage} wound=blunt health=10.0 -> 8.5 '
-                  f'alive=true toss=0.62 toss_up={up} distance=0.8\n')
+                  f'alive=true toss=0.62 toss_up={up} distance=0.8\n'
+                + (f'[motor] reimu #2 uuid={prey} t=130 body tumble started cause=predator_swat heading=90 speed=0.400 airSpin=28.0\n'
+                   f'[motor] reimu #2 uuid={prey} t=160 body tumble settled cause=predator_swat reason=upright ticks=30 turns=1.00 bounces=1\n'
+                   if tumble else ''))
 
     def test_the_light_low_nip_passes(self):
         self.assertIsNone(_verify_tease_nip(self._lanes('pred_tease_nip', lambda p, q: self._nip(p, q))))
@@ -538,6 +541,9 @@ class TeaseMovesStandApart(unittest.TestCase):
 
     def test_deliberate_flat_shove_swat_is_rejected(self):
         self.assertIn('throw it up', _verify_tease_swat(self._lanes('pred_tease_swat', lambda p, q: self._swat(p, q, up='0.0'))))
+
+    def test_deliberate_swat_without_knock_tumble_is_rejected(self):
+        self.assertIn('knock-tumble', _verify_tease_swat(self._lanes('pred_tease_swat', lambda p, q: self._swat(p, q, tumble=False))))
 
 
 if __name__ == '__main__':
