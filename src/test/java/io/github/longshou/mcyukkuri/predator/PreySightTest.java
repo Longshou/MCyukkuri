@@ -47,4 +47,77 @@ class PreySightTest {
         assertFalse(PreySight.seen(9, true, false, 2, 3));
         assertTrue(PreySight.seen(9, true, true, 2, 3));
     }
+
+    @Test
+    void concealmentDeepensFromHalfToThreeHalvesOfBodyHeight() {
+        assertEquals(0, PreySight.concealment(0, .5), 1e-9);
+        assertEquals(0, PreySight.concealment(.4, 0), 1e-9);
+        assertEquals(0, PreySight.concealment(.25, .5), 1e-9);      // exactly half the body: barely exposed
+        assertEquals(.25, PreySight.concealment(.375, .5), 1e-9);   // three quarters
+        assertEquals(.5, PreySight.concealment(.5, .5), 1e-9);      // as tall as the body
+        assertEquals(1, PreySight.concealment(.75, .5), 1e-9);      // one and a half times
+        assertEquals(1, PreySight.concealment(2, .5), 1e-9);
+    }
+
+    @Test
+    void theSameGrassHidesSmallerBodiesMore() {
+        double baby = .10, child = .30, adult = .53, deibu = .80;
+        // Short grass swallows a baby and a child whole, leaves an adult's upper body out and barely covers a deibu.
+        assertEquals(1, PreySight.concealment(.60, baby), 1e-9);
+        assertEquals(1, PreySight.concealment(.60, child), 1e-9);
+        assertTrue(PreySight.concealment(.60, adult) > .5 && PreySight.concealment(.60, adult) < 1);
+        assertEquals(.25, PreySight.concealment(.60, deibu), 1e-9);
+        // A fern hides the adult fully but leaves the deibu's head out; tall grass hides every body.
+        assertEquals(1, PreySight.concealment(.85, adult), 1e-9);
+        assertEquals(.5625, PreySight.concealment(.85, deibu), 1e-9);
+        for (double height : new double[]{baby, child, adult, deibu})
+            assertEquals(1, PreySight.concealment(1.6, height), 1e-9);
+        assertTrue(PreySight.concealment(.60, child) > PreySight.concealment(.60, adult));
+        assertTrue(PreySight.concealment(.60, adult) > PreySight.concealment(.60, deibu));
+    }
+
+    @Test
+    void partialCoverLengthensDetectRangeAndFullCoverKeepsThePlainFormula() {
+        assertEquals(Double.POSITIVE_INFINITY, PreySight.detectRange(1, 1, false, 0));
+        assertEquals(PreySight.detectRange(1, 1, false), PreySight.detectRange(1, 1, false, 1), 1e-9);
+        assertEquals(2.5 * PreySight.detectRange(1, 1, false), PreySight.detectRange(1, 1, false, .4), 1e-9);
+        double last = Double.POSITIVE_INFINITY;
+        for (double cover = .05; cover <= 1.0001; cover += .05) {
+            double range = PreySight.detectRange(1, 1, false, cover);
+            assertTrue(range <= last, "detect range grew at concealment " + cover);
+            last = range;
+        }
+    }
+
+    @Test
+    void lighterCoverIsSeenFromFarther() {
+        assertTrue(PreySight.seen(59, 0, false, 0, 3));      // open prey: the caller bounds it by the hunt range
+        assertTrue(PreySight.seen(8, .5, false, 0, 0));      // base 4 / half cover = 8
+        assertFalse(PreySight.seen(8.1, .5, false, 0, 0));
+        assertFalse(PreySight.seen(9, 1, false, 2, 3));
+        assertTrue(PreySight.seen(9, 1, true, 2, 3));
+    }
+
+    @Test
+    void coverLetsAStruckPreySlipTheBlow() {
+        assertEquals(0, PreySight.coverAvoidChance(0, false, 3, 3), 1e-9);
+        assertEquals(.22, PreySight.coverAvoidChance(.4, false, 1, 1), 1e-9);
+        assertEquals(.10, PreySight.coverAvoidChance(.4, true, 1, 1), 1e-9);
+        assertEquals(.01, PreySight.coverAvoidChance(.2, true, 3, 0), 1e-9);   // floor: a sliver of the cover remains
+        assertEquals(.75, PreySight.coverAvoidChance(1, false, 0, 3), 1e-9);   // ceiling
+    }
+
+    @Test
+    void coverAvoidanceDeepensWithCoverAndCraftAndFallsWithTheHuntersSkill() {
+        double last = 0;
+        for (double cover = .05; cover <= 1.0001; cover += .05) {
+            double chance = PreySight.coverAvoidChance(cover, false, 1, 1);
+            assertTrue(chance >= last, "avoidance shrank at concealment " + cover);
+            last = chance;
+        }
+        assertTrue(PreySight.coverAvoidChance(.5, false, 1, 1) > PreySight.coverAvoidChance(.5, true, 1, 1));
+        assertTrue(PreySight.coverAvoidChance(.5, false, 1, 3) > PreySight.coverAvoidChance(.5, false, 1, 0));
+        assertTrue(PreySight.coverAvoidChance(.5, false, 3, 0) < PreySight.coverAvoidChance(.5, false, 0, 0));
+        assertTrue(PreySight.coverAvoidChance(.5, false, 0, 0) <= .75);
+    }
 }

@@ -2129,7 +2129,7 @@ public final class ParentCarry {
             hidePlayed = false;
             // She stops bolting to lie low: the panic the run carried ends here (its run clip would play on a still body).
             carrier.setPanicTicks(0);
-            long covered = youngWithin(HIDE_REACH).stream().filter(kid -> PreyEyes.hides(carrier.level().getBlockState(kid.blockPosition()))).count();
+            long covered = youngWithin(HIDE_REACH).stream().filter(kid -> PreyEyes.hides(carrier.level().getBlockState(kid.blockPosition()), kid)).count();
             GameplayLog.event(carrier, "family", "carry flight hide begun kind={} at={} danger={} reason={} young={} young_covered={}",
                     refugeCover ? "cover" : "open", GameplayLog.at(carrier.position()), threat.getUUID(), how, youngWithin(HIDE_REACH).size(), covered);
             return;

@@ -157,7 +157,11 @@ final class PredatorPlay {
     double withdrawDistance() { return playful ? PLAY_WITHDRAW_DISTANCE : 6; }
     int withdrawLimit() { return playful ? PLAY_WITHDRAW_LIMIT : WITHDRAW_LIMIT; }
     /** A stoop that ended without its contact: the pass is over, and a playful hunter picks its next move afresh. */
-    void forgetMove() { playMove = null; skimHeading = null; nipTicks = -1; }
+    void forgetMove() {
+        playMove = null; skimHeading = null;
+        swatTicks = -1; swatHit = false;
+        nipTicks = -1; nipDealt = false; nipHoverTicks = -1;
+    }
 
     // ---- moves ----
     /** A nip's pass: low over the prey's ground, it overtakes the running prey and cuts in beside and slightly ahead of
@@ -487,6 +491,8 @@ final class PredatorPlay {
             return false;
         }
         swatHit = true;
+        // The cover that hid the prey from the run-in can also carry the sweep past it: coverMissed already withdrew the pass.
+        if (life.coverMissed(target)) return true;
         life.hits++; life.lastHit = life.ticks; life.missedStoops = 0;
         beginPlayClock(PredatorPlayMove.Move.SWAT);
         playNips++;
@@ -608,6 +614,7 @@ final class PredatorPlay {
             return;
         }
         if (!life.mouthTouches(target) || !animal.hasLineOfSight(target)) { life.directFlight(contact, 1.6); return; }
+        if (life.coverMissed(target)) return;
         // The grab bite is the ordinary bite's damage, paid before the prey leaves the ground.
         life.hits++; life.lastHit = life.ticks; life.missedStoops = 0;
         beginPlayClock(PredatorPlayMove.Move.LIFT_DROP);
@@ -741,6 +748,7 @@ final class PredatorPlay {
      *  after wind-back and dab, the clip continues through recoil and head-cock sway while {@link #watchNipped} hangs
      *  back facing the prey. A nip can still fell a worn prey (user 12-06): a kill ends play and moves to the eat pause. */
     boolean nip(YukkuriEntity target) {
+        if (life.coverMissed(target)) return true;
         life.biteTicks = 0;
         if (nipTicks < 0) nipTicks = 0;
         life.hits++; life.lastHit = life.ticks; life.missedStoops = 0;

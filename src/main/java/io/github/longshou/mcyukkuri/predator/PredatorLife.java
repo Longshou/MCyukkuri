@@ -2468,6 +2468,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 if (horizontal > .25) stoopHeading = flatUnit(target.position().subtract(animal.position()));
                 else if (stoopHeading == null) stoopHeading = flatUnit(animal.getDeltaMovement());
                 if (mouthTouches(target) && biteTicks == 0 && animal.hasLineOfSight(target)) {
+                    // The playful nip rolls its own cover miss; the hunting bite rolls here so the pass ends without a hold.
+                    if (!play.playing() && coverMissed(target)) return;
                     if (hit(target)) return;
                     // A play nip releases and watches instead of pressing for an immediate second bite.
                     contactHold = !play.playing(); withdrawGoal = null; setPass(Pass.WITHDRAW);
@@ -2518,6 +2520,23 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 }
             }
         }
+    }
+
+    /** A strike at prey in cover can miss it: deeper cover and a craftier prey raise the chance, and a miss spends the
+     *  swoop's cooldown and pulls away instead of giving the hunter another roll on the next tick. Combat with a body that
+     *  fights back is not a hunt and does not read the grass. Returns true when the strike was slipped. */
+    boolean coverMissed(YukkuriEntity target) {
+        if (retaliation) return false;
+        double chance = PreyEyes.attackAvoidChance(animal, target);
+        if (chance <= 0) return false;
+        double roll = animal.getRandom().nextDouble();
+        if (roll >= chance) return false;
+        lastHit = ticks;
+        withdraw("cover_missed", target, target.position());
+        directFlight(animal.position().add(0, .8, 0), .85);
+        GameplayLog.event(animal, "predator", "stoop cover_missed prey={} cover_concealment={} chance={} roll={}",
+                target.getUUID(), PreyEyes.concealment(target), chance, roll);
+        return true;
     }
 
     /** One bite or combat strike at the end of a stoop; returns true when a kill moved on to its eat pause. */

@@ -116,7 +116,7 @@ public final class FlightPlanner {
         return fan(danger, reach, away(danger), null, null);
     }
 
-    /** Cells of cover (tall grass, fern: {@link PreyEyes#hides}) the body tries for a hiding place, nearest first. */
+    /** Cells of cover (vegetation high enough to hide the body's own size: {@link PreyEyes#hides}) the body tries for a hiding place. */
     private static final int COVER_TRIES = 8;
     /** The depth beyond which more cover is no better: a hunter at the edge of the clump is then about at the range it still makes out a still body in cover from. */
     private static final int COVER_DEPTH = 6;
@@ -128,8 +128,8 @@ public final class FlightPlanner {
 
     /**
      * The nearest cell of hiding cover within {@code reach} blocks that lies at least {@link #COVER_GAIN} farther from {@code danger} than the body stands and that
-     * the body can walk to without passing the danger; the deeper into a clump a cell lies (up to {@link #PREFERRED_DEPTH} cells from the bare
-     * ground on every side) the better, so a child set down beside her is hidden too and a hunter at the clump's edge is far from them. Null when there is none (the caller runs away in the open instead). A berry bush is cover
+     * the body can walk to without passing the danger; the more fully the cell hides this body's height the better, then the deeper into a clump
+     * it lies (up to {@link #PREFERRED_DEPTH} cells from the bare ground on every side), so a child set down beside her is hidden too and a hunter at the clump's edge is far from them. Null when there is none (the caller runs away in the open instead). A berry bush is cover
      * but stings whoever walks into it, so it is never chosen.
      */
     public Vec3 coverStand(Vec3 danger, double reach) {
@@ -146,8 +146,10 @@ public final class FlightPlanner {
                     found.add(pos);
                 }
             }
-        // Depth counts only up to a few cells: a deep clump far off must not beat good cover near by while she carries the young.
-        found.sort(Comparator.<BlockPos>comparingInt(pos -> -Math.min(depth(pos), PREFERRED_DEPTH)).thenComparingDouble(pos -> pos.distSqr(origin)));
+        // The deepest cover the body's own height allows comes first, then depth up to a few cells: a deep clump far off must
+        // not beat good cover near by while she carries the young.
+        found.sort(Comparator.<BlockPos>comparingDouble(pos -> -PreyEyes.concealment(body.level().getBlockState(pos), body.getBbHeight()))
+                .thenComparingInt(pos -> -Math.min(depth(pos), PREFERRED_DEPTH)).thenComparingDouble(pos -> pos.distSqr(origin)));
         for (var pos : found.stream().limit(COVER_TRIES).toList()) {
             var stand = Vec3.atBottomCenterOf(pos);
             if (routeTo(stand, danger) != null) return stand;
@@ -158,7 +160,7 @@ public final class FlightPlanner {
     private boolean hidesCell(BlockPos pos) {
         var level = body.level();
         var state = level.getBlockState(pos);
-        if (!PreyEyes.hides(state) || state.is(Blocks.SWEET_BERRY_BUSH)) return false;
+        if (!PreyEyes.hides(state, body) || state.is(Blocks.SWEET_BERRY_BUSH)) return false;
         if (state.hasProperty(DoublePlantBlock.HALF) && state.getValue(DoublePlantBlock.HALF) != DoubleBlockHalf.LOWER) return false;
         return !level.getBlockState(pos.below()).getCollisionShape(level, pos.below()).isEmpty();
     }
