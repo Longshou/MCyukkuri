@@ -332,17 +332,24 @@ final class Ashore implements Intent {
         }
         if (youngAboard(hat)) return List.of(() -> new Step.Wait(() -> !youngAboard(hat), WAIT, Behaviors.BOAT_CALL));
         // The young she landed with get their care beat once all are off the hull: warm parents call them along, cold or
-        // starving ones only glance and hurry to the food (PD-08).
+        // starving ones only glance and hurry to the food (PD-08). Skip warm land-care when she landed for a capsize
+        // severance verdict or while subdued/panicking (T1/E6/E7: never smile right before severing a child).
         if (!reclaim() && !careDone) {
-            var landed = landedYoung();
-            if (landed != null) return careBeat(landed);
-            if (careChild != null) {
-                owner.family().endBeckon();
-                GameplayLog.event(owner, "aquatic", "land care done child={} distance=-1", careChild);
+            if (LeaveBehind.wantsAshore(owner) || owner.isPanicking() || owner.mind().feeling().subdued()) {
+                careDecided = true;
+                careDone = true;
+                if (satisfied()) return List.of(() -> new Step.Wait(() -> true, 1, null));
+            } else {
+                var landed = landedYoung();
+                if (landed != null) return careBeat(landed);
+                if (careChild != null) {
+                    owner.family().endBeckon();
+                    GameplayLog.event(owner, "aquatic", "land care done child={} distance=-1", careChild);
+                }
+                careDecided = true;
+                careDone = true;
+                if (satisfied()) return List.of(() -> new Step.Wait(() -> true, 1, null));
             }
-            careDecided = true;
-            careDone = true;
-            if (satisfied()) return List.of(() -> new Step.Wait(() -> true, 1, null));
         }
         // She takes the hat up when the water is done with her (the weather, or a reclaim); a hull still afloat after a plain errand
         // ashore is left moored and the landing ends there (satisfied).
