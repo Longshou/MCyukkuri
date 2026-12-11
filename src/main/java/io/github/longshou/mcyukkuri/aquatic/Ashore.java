@@ -17,6 +17,7 @@ import io.github.longshou.mcyukkuri.intent.Method;
 import io.github.longshou.mcyukkuri.intent.Step;
 import io.github.longshou.mcyukkuri.life.EscapeWater;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
+import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.motor.Action;
 import io.github.longshou.mcyukkuri.motor.ContactGeometry;
 import io.github.longshou.mcyukkuri.motor.Feasibility;
@@ -335,7 +336,9 @@ final class Ashore implements Intent {
         // starving ones only glance and hurry to the food (PD-08). Skip warm land-care when she landed for a capsize
         // severance verdict or while subdued/panicking (T1/E6/E7: never smile right before severing a child).
         if (!reclaim() && !careDone) {
-            if (LeaveBehind.wantsAshore(owner) || owner.isPanicking() || owner.mind().feeling().subdued()) {
+            var courseKind = owner.mind().feeling().kind();
+            if (LeaveBehind.wantsAshore(owner) || owner.isPanicking()
+                    || (courseKind != null && courseKind != EmotionCourse.Kind.JOY)) {
                 careDecided = true;
                 careDone = true;
                 if (satisfied()) return List.of(() -> new Step.Wait(() -> true, 1, null));
