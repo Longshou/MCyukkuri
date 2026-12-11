@@ -23,6 +23,7 @@ import java.util.WeakHashMap;
 import net.minecraft.nbt.CompoundTag;
 import io.github.longshou.mcyukkuri.motor.action.Hop;
 import io.github.longshou.mcyukkuri.life.Consumables;
+import io.github.longshou.mcyukkuri.life.Facilities;
 import io.github.longshou.mcyukkuri.life.InfantFood;
 import io.github.longshou.mcyukkuri.play.PlayBlock;
 import io.github.longshou.mcyukkuri.pose.Overlays;
@@ -37,6 +38,7 @@ import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
@@ -463,6 +465,24 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
                 if(grip==null&&oilGrain(held)){
                     float portionScale=entity.profile().portionScale();pose.scale(portionScale,portionScale,portionScale);
                     PropModels.render("oil_grain_serving",1,pose,buffers,packedLight,overlay);pose.popPose();continue;
+                }
+                if(grip==null&&Facilities.doll(held)){
+                    String dollProp=BuiltInRegistries.ITEM.getKey(held.getItem()).getPath();
+                    if(PropModels.has(dollProp)){
+                        float bodyScale=Math.max(.01f,entity.growthScale()*entity.getScale());
+                        float inverseBody=1/bodyScale;pose.scale(inverseBody,inverseBody,inverseBody);
+                        var bounds=PropModels.bounds(dollProp,Integer.MAX_VALUE);
+                        float lipWorldY=model.mouthAttachmentPose().m31()*bodyScale;
+                        float halfDepth=(float)(bounds.maxZ-bounds.minZ)*.5f;
+                        float dollHeight=(float)(bounds.maxY-bounds.minY);
+                        // Keep a mouth-carried doll at full placed prop size (not shrunk to foodScale), held just
+                        // in front of the lips with its base kept clear of the floor regardless of carrier scale.
+                        float dropY=Math.max(-lipWorldY+.02f,-dollHeight*.25f);
+                        pose.translate(0,dropY,-halfDepth*.9f);
+                        PropModels.center(dollProp,pose,true);
+                        PropModels.render(dollProp,Integer.MAX_VALUE,pose,buffers,packedLight,overlay);
+                        pose.popPose();continue;
+                    }
                 }
                 float itemScale=grip!=null&&held.is(ModItems.FOOD_SCRAP.get())?HouseScrapRenderer.HELD_SCALE:presentation.foodScale();
                 pose.scale(itemScale,itemScale,itemScale);
