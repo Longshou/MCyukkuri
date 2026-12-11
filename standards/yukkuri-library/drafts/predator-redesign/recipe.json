@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "status": "draft_pending_user_approval",
+  "id": "remilia",
+  "label": "蕾米莉亚 · 代表形态重设计草稿",
+  "units_per_block": 16,
+  "body_standard": "../../body-standard/profile.json",
+  "palette": {
+    "skin": [244, 219, 174],
+    "hair": [158, 186, 228],
+    "hair_light": [196, 216, 244],
+    "hair_dark": [122, 149, 198],
+    "hair_deep": [94, 118, 168],
+    "cap": [248, 196, 214],
+    "cap_light": [255, 224, 235],
+    "cap_shade": [224, 158, 184],
+    "cap_deep": [196, 126, 156],
+    "ribbon": [182, 34, 58],
+    "ribbon_light": [222, 68, 92],
+    "ribbon_dark": [132, 20, 42],
+    "wing_membrane": [68, 44, 84],
+    "wing_membrane_light": [98, 66, 118],
+    "wing_membrane_dark": [44, 26, 56],
+    "wing_bone": [116, 84, 134],
+    "wing_bone_light": [154, 118, 174],
+    "wing_bone_dark": [74, 48, 90],
+    "eye_outline": [58, 28, 32],
+    "eye_iris": [168, 30, 48],
+    "eye_glow": [228, 76, 94],
+    "eye_mid": [202, 54, 72]
+  },
+  "hair": {
+    "max_strip_height": 0.36,
+    "rear_surface_reference": 5.66,
+    "rear_blend_start": 2.5,
+    "rear_blend_end": 4.5,
+    "body_clearance": 0.22,
+    "taper": {
+      "center": [0.0, 1.5],
+      "knots": [[6.5, 0.0, 1.0, 1.0], [9.4, 0.0, 0.89, 1.0]]
+    },
+    "dome": {
+      "box_x": [-7.0, 7.0],
+      "radii": {"x": 5.5, "y": 3.1, "front": 1.35, "back": 2.9}
+    }
+  },
+  "cap": {
+    "center_z": 0.55,
+    "base_y": 9.02,
+    "ruffle_rx": 7.45,
+    "ruffle_rz": 6.12,
+    "band_rx": 6.45,
+    "band_rz": 5.38,
+    "dome_rx": 6.92,
+    "dome_rz": 5.75
+  },
+  "wing": {
+    "root": [4.50, 6.95, 5.90],
+    "fold_pitch": -4.0,
+    "fold_yaw": -24.0,
+    "fold_roll": -10.0
+  },
+  "fang_mouths": {
+    "note": "Native 14x12 mouth tiles authored strictly in face_palette.py colours (MOUTH_SOFT_INK W=#805044, MOUTH_OPEN_INK A=#48352e, MOUTH_CAVITY M=#a65448, MOUTH_TONGUE T=#dc8974, MOUTH_SOFT_FILL S=#d97a72, MOUTH_TEETH B=#fff8e9) and mapped to canonical 28x24 UV (0,0..28,24) matching eye/brow pixel density.",
+    "neutral": [
+      "..............",
+      "..............",
+      "...W......W...",
+      "...WBMMMMBW...",
+      "....WSSSSW....",
+      ".....WWWW.....",
+      "..............",
+      "..............",
+      "..............",
+      "..............",
+      "..............",
+      ".............."
+    ],
+    "open_smile": [
+      "..............",
+      "..............",
+      "..AAAAAAAAAA..",
+      "..AMBMMMMBMA..",
+      "..AMBMMMMBMA..",
+      "..AMTTTTTTMA..",
+      "...ATTTTTTA...",
+      "....ATTTTA....",
+      ".....AAAA.....",
+      "..............",
+      "..............",
+      ".............."
+    ],
+    "angry": [
+      "..............",
+      "..............",
+      "..............",
+      "....AAAAAA....",
+      "...ABMMMMBA...",
+      "..AMMMMMMMMA..",
+      "..AMAAAAAAMA..",
+      "..A........A..",
+      "..............",
+      "..............",
+      "..............",
+      ".............."
+    ],
+    "biting": [
+      "..............",
+      "..AAAAAAAAAA..",
+      ".AMMBMMMMBMMA.",
+      ".AMMBMMMMBMMA.",
+      ".AMMBMMMMBMMA.",
+      ".AMMMMMMMMMMA.",
+      ".AMTTTTTTTTMA.",
+      "..ATTTTTTTTA..",
+      "...AAAAAAAA...",
+      "..............",
+      "..............",
+      ".............."
+    ]
+  }
+}

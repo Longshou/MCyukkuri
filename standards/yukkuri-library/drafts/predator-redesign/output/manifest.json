@@ -1,0 +1,92 @@
+{
+  "status": "draft_pending_user_approval",
+  "scope": "adult remilia representative draft only (no assembled or runtime changes)",
+  "audit": {
+    "part_count": 172,
+    "triangle_count": 18380,
+    "bone_count": 265,
+    "hair_top_y": 9.98,
+    "cap_height_span": [
+      9.02,
+      12.6
+    ],
+    "cap_volume_height": 3.58,
+    "bang_z_range_below_y8": [
+      -5.28,
+      -4.667
+    ],
+    "body_front_z": -4.83,
+    "hair_above_band_max_norm_r": 0.949,
+    "back_hair_z_at_wing_root": 5.9,
+    "wing_root_z": 5.9,
+    "wing_root_embed": 0.0
+  },
+  "textures": {
+    "neutral": "b7161ade833012126379d935ee0f207aeb557911d39125e8a2e66e83057a0935",
+    "open_smile": "cffb1ab67fde0767c934fc6f667741ed10f8f4c0c122d35a0dc1eef9287d065a",
+    "angry": "218ce2fa94951e47e0fc8719f0ad3257a4543c256036350c77730391daf4de00",
+    "biting": "cd1758e309d1e43c540968aced02cc62eb4ca2ce2d9de60bd6f648a8e344d6ad"
+  },
+  "face_boxes": {
+    "face_eye_left": [
+      58,
+      0,
+      73,
+      12
+    ],
+    "face_eye_right": [
+      73,
+      0,
+      88,
+      12
+    ],
+    "face_brow_left": [
+      102,
+      0,
+      119,
+      6
+    ],
+    "face_brow_right": [
+      102,
+      6,
+      119,
+      12
+    ],
+    "face_mouth": [
+      0,
+      0,
+      28,
+      24
+    ],
+    "face_blush_left": [
+      88,
+      11,
+      98,
+      17
+    ],
+    "face_blush_right": [
+      58,
+      12,
+      68,
+      18
+    ],
+    "face_tear_left": [
+      28,
+      0,
+      43,
+      16
+    ],
+    "face_tear_right": [
+      43,
+      0,
+      58,
+      16
+    ],
+    "face_effect_mouth": [
+      88,
+      0,
+      102,
+      11
+    ]
+  }
+}
