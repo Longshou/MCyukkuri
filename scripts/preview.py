@@ -21,8 +21,9 @@ plus local ffmpeg under `.local/tools/video-decode/` for video/capture). Run `sc
         [--look-only] [--questions-json FILE] [--scene ID]   # enforces preview.py faces|video generator meta on
         # comparison pages, rolls `demo-*` into the demos rollup card, atomically updates & verifies index.html
     inbox remove <ID> | inbox prune [--dry-run] | verdicts
-        # remove an entry, remove every demo/playtest card whose current verdict is a pass, or dump decision choices &
-        # latest review verdicts JSON
+        # remove an entry, remove every demo/playtest card whose current verdict is a pass (a demo's verdict stays with its
+        # video; a hands-on card's carries over between identical-content runtimes), or dump decision choices, the current
+        # playtest verdicts & the latest records JSON
 """
 import argparse
 import base64
@@ -1327,9 +1328,13 @@ def verify_inbox_card(target, card_id, expect_present, items):
         raise RuntimeError(f'Inbox index verification failed: {index_path} was not written.')
     markup = index_path.read_text(encoding='utf-8')
     marker = f'data-card-id="{E(card_id, quote=True)}"'
+    import playtest_list
+
+    accepting = playtest_list.demo_scenes()
+    records = verdict_records(target.parent)
     if is_demo({'id': card_id}):
-        # A demo card rides in the collection as its verdict id (the playtest id when the player only watches the scene).
-        token = demo_verdict(target.parent, card_id)[0]
+        # A demo card rides in the collection as the verdict id that judges its video.
+        token = demo_token(target.parent, card_id, records, accepting)
         in_index = token in _collection_ids(markup)
         demos_path = target.parent / COLLECTION / 'index.html'
         in_demos = demos_path.is_file() and marker in demos_path.read_text(encoding='utf-8')
@@ -1344,12 +1349,9 @@ def verify_inbox_card(target, card_id, expect_present, items):
         if not expect_present and present:
             raise RuntimeError(f'Inbox index verification failed: removed card {card_id!r} still present in {index_path}.')
     collection_tokens = _collection_ids(markup)
-    import playtest_list
-
-    accepting = playtest_list.demo_scenes()
     missing = [
         item['id'] for item in items
-        if shown(item) and (demo_verdict(target.parent, item['id'], accepting)[0] not in collection_tokens if is_demo(item)
+        if shown(item) and (demo_token(target.parent, item['id'], records, accepting) not in collection_tokens if is_demo(item)
                             else f'data-card-id="{E(item["id"], quote=True)}"' not in markup)
     ]
     if missing:
@@ -1407,11 +1409,8 @@ def inbox(args):
         items = [old for old in items if old['id'] != args.id] + [item]
         verify = [(args.id, True)]
     elif args.action == 'prune':
-        import playtest_list
-
         records = verdict_records(OUT)
-        accepting = playtest_list.demo_scenes()
-        removed = [item for item in items if passed_card(OUT, item, records, accepting)]
+        removed = [item for item in items if passed_card(OUT, item, records)]
         for item in removed:
             print(f'{"would remove" if args.dry_run else "remove"} {item["id"]}')
         print(f'prune: {len(removed)} card(s) {"would be " if args.dry_run else ""}removed')
@@ -1570,7 +1569,15 @@ def shown(item):
                 and watch_only_scene(item['scene']))
 
 
-def demo_verdict(out, card_id, accepting=None):
+def demo_scene(out, card_id, digest=None):
+    """The museum scene a demo card shows: its digest's scene, else its own `demo-<scene>` id."""
+    if digest is None:
+        path = Path(out)/card_id/'digest.json'
+        digest = read(path) if path.is_file() else {}
+    return (digest.get('scene') or {}).get('id') or card_id[len('demo-'):]
+
+
+def demo_verdict(out, card_id, accepting=None, digest=None):
     """(verdict id, kind) of a demo card. The demo of a watch-only scene still waiting for playtest acceptance (`accepting`,
     default playtest_list.demo_scenes()) writes the same `playtest.<scene>.<runtime>` record as the in-game 待看 row, so
     passing it frees the scene; every other demo keeps its own `demo-<scene>` record, so earlier verdicts stay."""
@@ -1578,40 +1585,55 @@ def demo_verdict(out, card_id, accepting=None):
 
     if accepting is None:
         accepting = playtest_list.demo_scenes()
-    path = Path(out)/card_id/'digest.json'
-    digest = read(path) if path.is_file() else {}
-    scene = (digest.get('scene') or {}).get('id') or card_id[len('demo-'):]
+    scene = demo_scene(out, card_id, digest)
     if scene not in accepting:
         return card_id, 'motion'
     return playtest_list.playtest_verdict(scene), 'playtest'
 
 
-def demo_stale(out, card_id, record, digest=None):
-    """demo_card's 录像比结论新: the record is older than the card's video, so it reviewed a replaced recording. `digest`
-    saves the second read when the caller already loaded it; a card without a video has no capture time and is never stale."""
+def demo_recorded(out, scene):
+    """When the scene's current demo video was recorded, else '' (no video or no capture time)."""
+    path = Path(out)/f'demo-{scene}'/'digest.json'
+    digest = read(path) if path.is_file() else {}
+    return (digest.get('recording') or {}).get('recorded') or ''
+
+
+def demo_record(out, card_id, records, digest=None):
+    """The record that judges the demo's current video, else None while it waits (playtest_list.resolve_verdict)."""
+    import playtest_list
+
     if digest is None:
         path = Path(out)/card_id/'digest.json'
         digest = read(path) if path.is_file() else {}
-    recorded = digest.get('recording', {}).get('recorded') or ''
-    return bool(record and recorded and record['ts'] < recorded)
+    return playtest_list.resolve_verdict(demo_scene(out, card_id, digest), records,
+                                         recorded=(digest.get('recording') or {}).get('recorded') or '')
 
 
-def passed_card(out, item, records, accepting=None):
-    """Whether a demo or playtest inbox card carries a current pass, so `inbox prune` removes it. The verdict id is
-    demo_verdict's (a watch-only scene keeps its playtest id; every other demo its own). A manual playtest card uses its
-    resolved scene's id (a number like `WT-13` names the same scene as the live row) and its pass is judged against that
-    scene's demo video: pruning it while the video is newer would drop it from demo_scenes() and flip the paired
-    `demo-<scene>` card back to its retired id. `demo_stale` keeps every verdict older than its video."""
+def demo_token(out, card_id, records, accepting=None):
+    """The verdict id the inbox's collection card counts a demo under: the record that judges its current video, else its
+    canonical id (where its next verdict is written)."""
+    path = Path(out)/card_id/'digest.json'
+    digest = read(path) if path.is_file() else {}
+    record = demo_record(out, card_id, records, digest)
+    return record['id'] if record else demo_verdict(out, card_id, accepting, digest)[0]
+
+
+def passed_card(out, item, records):
+    """Whether a demo or playtest inbox card carries a current pass, so `inbox prune` removes it. Every card reads the one
+    record playtest_list.resolve_verdict gives it: a demo card's is the verdict on its current video, a manual playtest
+    card's the runtime's (a number like `WT-13` names the same scene as the live row). A watch-only scene's manual card is
+    the demo's accept, so its video time decides."""
     import playtest_list
 
     if is_demo(item):
-        record = records.get(demo_verdict(out, item['id'], accepting)[0])
-        return bool(record and record['verdict'] == 'pass' and not demo_stale(out, item['id'], record))
-    scene = playtest_list.scene_named(item.get('scene') or '')
-    if scene is None:
-        return False
-    record = records.get(playtest_list.playtest_verdict(scene.id))
-    return bool(record and record['verdict'] == 'pass' and not demo_stale(out, f'demo-{scene.id}', record))
+        record = demo_record(out, item['id'], records)
+    else:
+        scene = playtest_list.scene_named(item.get('scene') or '')
+        if scene is None:
+            return False
+        recorded = demo_recorded(out, scene.id) if playtest_list.watch_only(scene.id) else None
+        record = playtest_list.resolve_verdict(scene.id, records, recorded=recorded)
+    return bool(record and record['verdict'] == 'pass')
 
 
 def verdict_records(out=None):
@@ -1632,21 +1654,19 @@ def collection_card(item):
 
 
 def demo_card(item, digest, records, out, accepting=None):
-    """One demo in the collection: its videos, the scene line, and its pass/fail verdict (its own `demo-<scene>` id, or the
-    scene's playtest id when the player only watches it)."""
+    """One demo in the collection: its videos, the scene line, and the verdict on its current video, shown under the row's
+    own `demo-<scene>` id or the scene's playtest id (the page follows `data-verdict-lookup-id`, empty while it waits)."""
     ident = item['id']
-    verdict, kind = demo_verdict(out, ident, accepting)
+    verdict, kind = demo_verdict(out, ident, accepting, digest)
+    record = demo_record(out, ident, records, digest)
     base = f'../{ident}/'
     videos = [segment['file'] for segment in digest.get('segments', ())] or sorted(
         path.name for path in (Path(out)/ident).glob('demo*.mp4'))
     clips = ''.join(
         f'<figure><video controls preload="none" poster="{E(base, quote=True)}thumb.jpg" src="{E(base + name, quote=True)}"></video>'
         f'<figcaption>第 {number}/{len(videos)} 段</figcaption></figure>' for number, name in enumerate(videos, 1))
-    record = records.get(verdict)
     recorded = digest.get('recording', {}).get('recorded') or ''
     chips = f'<span class="badge">待审</span><span class="chip-status">录像 {E(recorded[5:16].replace("T", " "))}</span>'
-    if demo_stale(out, ident, record, digest):
-        chips += '<span class="chip-status retest">录像比结论新</span>'
     if digest.get('flags'):
         chips += f'<span class="chip-status">自动标记 {len(digest["flags"])}</span>'
     title = item['title']
@@ -1656,7 +1676,8 @@ def demo_card(item, digest, records, out, accepting=None):
             f'<h3><a target="_blank" rel="noopener" href="{E(item["url"], quote=True)}">{E(title)}</a></h3>'
             f'<p class="decision">{E(item.get("decision", ""))}</p><div class="clips">{clips}</div>'
             f'<div class="meta">{chips}</div>'
-            f'<div data-verdict-id="{E(verdict, quote=True)}" data-kind="{kind}" data-title="{E(title[:80], quote=True)}"></div></article>')
+            f'<div data-verdict-id="{E(verdict, quote=True)}" data-verdict-lookup-id="{E(record["id"] if record else "", quote=True)}" '
+            f'data-kind="{kind}" data-title="{E(title[:80], quote=True)}"></div></article>')
 
 
 def write_demo_collection(out, demos, records, accepting=None):
@@ -1671,11 +1692,11 @@ def write_demo_collection(out, demos, records, accepting=None):
     groups = {}
     for card in sorted(cards, key=lambda c: c[0], reverse=True):
         groups.setdefault(card[1], []).append(card)
-    verdicts = {item['id']: demo_verdict(out, item['id'], accepting)[0] for item in demos}
-    pending = sum(1 for ident in verdicts.values() if ident not in records)
+    waits = {item['id']: demo_record(out, item['id'], records) is None for item in demos}
+    pending = sum(waits.values())
     sections = []
     for field, rows in groups.items():
-        waiting = sum(1 for _, _, item, _ in rows if verdicts[item['id']] not in records)
+        waiting = sum(1 for _, _, item, _ in rows if waits[item['id']])
         sections.append(f'<section class="kind" data-kind="motion"><h2>{E(field)}<small>待审 <span class="pending-count">{waiting}</span>'
                         f' / 共 {len(rows)}</small></h2><div class="cards demos">'
                         + ''.join(demo_card(item, digest, records, out, accepting) for _, _, item, digest in rows) + '</div></section>')
@@ -1708,9 +1729,10 @@ def write_inbox_page(target, items, entries=()):
         import playtest_list
 
         accepting = playtest_list.demo_scenes()
-        pending, thumb = write_demo_collection(out, demos, verdict_records(out), accepting)
+        records = verdict_records(out)
+        pending, thumb = write_demo_collection(out, demos, records, accepting)
         items.append(dict(id=COLLECTION, kind='motion', collection=True, pending=pending, thumb=thumb,
-                          ids=[demo_verdict(out, item['id'], accepting)[0] for item in demos],
+                          ids=[demo_token(out, item['id'], records, accepting) for item in demos],
                           url=f'../{COLLECTION}/index.html', title='动作待审合集',
                           decision='逐段看录像，每段点通过或不通过（不通过时写哪里不对）'))
     else:
@@ -1944,6 +1966,7 @@ def main():
     try:
         if args.command == 'verdicts':
             from review_verdicts import latest, LOG
+            import playtest_list
 
             records = latest(LOG)
             for ident, record in sorted(records.items()):
@@ -1952,6 +1975,18 @@ def main():
                 item, _, number = ident[len('decision.'):].rpartition('.')
                 note = f'（备注：{record["note"]}）' if record['note'] else ''
                 print(f'{item} 第 {number} 问：{record["choice"]}{note}')
+            # Only the verdict that still judges its card counts: a video's own verdict, or a hands-on card's runtime
+            # verdict carried over between identical-content runtimes (playtest_list.resolve_verdict).
+            scenes = sorted({ident[len('playtest.'):].rsplit('.', 1)[0]
+                             for ident in records if ident.startswith('playtest.')})
+            for scene in scenes:
+                recorded = demo_recorded(OUT, scene) if playtest_list.watch_only(scene) else None
+                record = playtest_list.resolve_verdict(scene, records, recorded=recorded)
+                if not record:
+                    continue
+                named = playtest_list.scene_named(scene)
+                note = f'（备注：{record["note"]}）' if record['note'] else ''
+                print(f'试玩 {named.label if named else scene}：{"通过" if record["verdict"] == "pass" else "不通过"}{note}')
             print(json.dumps(records, ensure_ascii=False, sort_keys=True, indent=2))
             return 0
         if args.command not in ('inbox', 'hub'):

@@ -1,14 +1,17 @@
 """Map current TODO items to museum scenes by ID or number.
 
 Markdown on stdout lists open items changed between the last played and installed runtime. Menu JSON lists all
-failed retests and items ready for playtest, marking the items from that diff as fresh; scenes the player only watches
-stay out of it and are accepted from their demo on the review inbox instead (lead.md).
+failed retests and items ready for playtest, marking the items from that diff as fresh, and the verdict record that
+judges each row now; scenes the player only watches stay out of it and are accepted from their demo on the review inbox
+instead (lead.md).
 
     <py> scripts/playtest_list.py [--since <commit>] [--until <commit>] [--menu-json PATH] [--scenes-json PATH]
                                   [--demo-needed]
 
 Only hands-on scenes (player given an item or listed in `museum_scenarios.HANDS_ON`) enter `--menu-json`, filtered to
-the latest two feedback rounds in `docs/TODO.md` plus manual inbox `playtest` cards. Watch hints come from
+the latest two feedback rounds in `docs/TODO.md` plus manual inbox `playtest` cards. A verdict belongs to what it judged
+(`resolve_verdict`): a demo's recorded video stays judged until a newer video replaces it, and a hands-on card's runtime
+verdict carries over to another runtime with identical game content. Watch hints come from
 `scripts/playtest_watch.json` (<= 30 Chinese chars, no quoted raw dialogue). `--demo-needed` prints watch-only
 ready scenes lacking a demo recorded at or after the installed runtime commit (checked via `git merge-base`), plus
 scenes whose current demo fails and whose own TODO clause records a landed fix newer than that verdict; a grouped
@@ -464,6 +467,47 @@ def verdict_stale(record, recorded):
         return False
 
 
+@functools.cache  # commit-addressed, so immutable
+def content_paths(commit):
+    """The paths the runtime package is built from: the CI Build trigger paths of build.yml, as update_museum_runtime reads
+    them to judge whether a built runtime matches a checkout."""
+    import update_museum_runtime
+
+    return tuple(update_museum_runtime.build_paths(HERE, commit))
+
+
+@functools.cache  # commit-addressed, so immutable
+def same_content(a, b):
+    """Whether two runtimes carry identical game content: no Build path differs between them. A commit this repository
+    does not hold is never identical (a stale verdict then simply waits again)."""
+    # Run at the repository root: the Build paths are root-relative.
+    return subprocess.run(['git', '-C', str(ROOT), 'diff', '--quiet', a, b, '--', *content_paths(b)],
+                          capture_output=True, **NO_WINDOW).returncode == 0
+
+
+def runtime_matches(ident, until):
+    """The record's runtime is the installed one, or was built from identical game content."""
+    sha = ident.rsplit('.', 1)[1]
+    return until.startswith(sha) or same_content(sha, until)
+
+
+def resolve_verdict(scene, records, until=None, recorded=None):
+    """The verdict record that judges this card's current content, else None while it waits. A demo card (`recorded`: when
+    its video was recorded) shows the newest verdict made after that recording, whatever runtime judged it, and a replaced
+    video waits again; a watch-only scene's demo carries the playtest id too, so both id families count. A hands-on card
+    (`recorded` None) keeps the installed runtime's verdict and carries over one from a runtime with identical game content,
+    so a runtime update alone never reopens it."""
+    if recorded is None:
+        until = until or installed_commit()
+        found = [record for ident, record in records.items()
+                 if ident.startswith(f'playtest.{scene}.') and runtime_matches(ident, until)]
+    else:
+        ids = [f'demo-{scene}'] + ([ident for ident in records if ident.startswith(f'playtest.{scene}.')]
+                                   if watch_only(scene) else [])
+        found = [records[ident] for ident in ids if ident in records and not verdict_stale(records[ident], recorded)]
+    return max(found, key=lambda record: datetime.fromisoformat(record['ts']), default=None)
+
+
 def demo_needed(until=None, previews=None, notes=None):
     """The watch-only scenes to record: those waiting for acceptance whose demo was not recorded on the installed
     runtime's code, then cards whose current demo fails and whose TODO fix is isolated to the scene and newer than the
@@ -483,9 +527,9 @@ def demo_needed(until=None, previews=None, notes=None):
         directory = previews/ident
         if sid in needed or not directory.is_dir() or not watch_only(sid):
             continue
-        record = records.get(playtest_verdict(sid, until) if sid in accepting else ident)
         recorded = (demo_digest(directory).get('recording') or {}).get('recorded') or ''
-        if not record or record['verdict'] != 'fail' or verdict_stale(record, recorded):
+        record = resolve_verdict(sid, records, until, recorded)
+        if not record or record['verdict'] != 'fail':
             continue
         state = fix_state(sid, record['ts'], current, scenes, numbers)
         if state == 'fixed':
@@ -497,13 +541,20 @@ def demo_needed(until=None, previews=None, notes=None):
 
 def menu_payload(since=None, until=None):
     """The in-game playtest list read from the current TODO: since defaults to the newest played session of another runtime
-    (none: nothing is fresh), until to the installed runtime commit."""
+    (none: nothing is fresh), until to the installed runtime commit. `verdicts` maps each listed scene to the record that
+    judges its card now (resolve_verdict); the inbox page shows that record under the row's own runtime verdict id."""
+    import review_verdicts
+
     until = until or installed_commit()
     if since is None and (played := last_played(until)):
         since = played[1]
     current = todo_items((ROOT / 'docs/TODO.md').read_text(encoding='utf-8'))
     fresh_texts = {text for _, text in build(since, until)['items']} if since else set()
-    return dict(format=1, since=since, until=until, items=menu(current, fresh_texts, *load_museum()))
+    items = menu(current, fresh_texts, *load_museum())
+    records = review_verdicts.latest(ROOT/'.local/reports/verdicts.jsonl')
+    verdicts = {row['scenes'][0]['id']: record for row in items
+                if (record := resolve_verdict(row['scenes'][0]['id'], records, until))}
+    return dict(format=1, since=since, until=until, items=items, verdicts=verdicts)
 
 
 def summary(d):

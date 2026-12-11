@@ -140,23 +140,24 @@ class SplitTests(unittest.TestCase):
                                   capture_output=True, text=True, check=True).stdout.strip()
 
         head, older = rev('HEAD'), rev('4be8c3ae9')
+        accepting = ['pred_range_watch', 'sacrifice_carry', 'shore_family', 'den_raid']
         with tempfile.TemporaryDirectory() as tmp:
             previews = Path(tmp)
-            (previews/'demo-pred_range').mkdir()
-            (previews/'demo-pred_range/colab_meta.json').write_text(json.dumps({'commit': head}), encoding='utf-8')
+            (previews/'demo-pred_range_watch').mkdir()
+            (previews/'demo-pred_range_watch/colab_meta.json').write_text(json.dumps({'commit': head}), encoding='utf-8')
             (previews/'demo-sacrifice_carry').mkdir()
             (previews/'demo-sacrifice_carry/colab_meta.json').write_text(json.dumps({'commit': older}), encoding='utf-8')
             (previews/'demo-shore_family').mkdir()
             (previews/'demo-shore_family/digest.json').write_text(json.dumps({'recording': {'commit': head}}), encoding='utf-8')
             # Read this checkout's TODO, not the main checkout's: the two differ while a worktree edits it.
-            with mock.patch.object(playtest_list, 'ROOT', Path(__file__).resolve().parent.parent):
+            with mock.patch.object(playtest_list, 'ROOT', Path(__file__).resolve().parent.parent), \
+                    mock.patch.object(playtest_list, 'demo_scenes', return_value=accepting):
                 needed = playtest_list.demo_needed(head, previews)
         self.assertNotIn('shore_family', needed)          # recorded on the installed runtime's code
-        self.assertNotIn('pred_range', needed)
+        self.assertNotIn('pred_range_watch', needed)
         self.assertIn('sacrifice_carry', needed)          # recorded before the installed runtime
         self.assertIn('den_raid', needed)                 # no demo at all
-        self.assertLessEqual(set(needed), {r['scenes'][0]['id'] for r in playtest_list.scene_rows(
-            CURRENT, set(), SCENES, NUMBERS, FIELD_ORDER) if r['watch_only']})
+        self.assertLessEqual(set(needed), set(accepting))
 
     def test_markdown_marks_watch_only_rows_as_demo_accepts(self):
         d = dict(scenes={'a': ('场地', 'AA-01 甲'), 'b': ('场地', 'AA-02 乙')}, fields=[('场地', ['a', 'b'])],
@@ -302,6 +303,75 @@ class DemoRequeueTests(unittest.TestCase):
             {'ts': '2026-12-07T18:01:33+00:00'}, '2026-12-08T01:00:00+08:00'))
         self.assertTrue(playtest_list.verdict_stale(
             {'ts': '2026-12-07T18:01:33+00:00'}, '2026-12-08T02:00:00+00:00'))
+
+
+def commit(rev):
+    import subprocess
+
+    return subprocess.run(['git', '-C', str(Path(__file__).resolve().parent), 'rev-parse', rev],
+                          capture_output=True, text=True, check=True).stdout.strip()
+
+
+JUDGED = 'e32ffe263'   # the runtime a hands-on verdict was made on
+SAME = 'b325c9d54'     # a docs-only commit after it: identical game content
+CHANGED = 'b81a0af07'  # edits src/: different game content
+
+
+class ResolveVerdictTests(unittest.TestCase):
+    """A verdict belongs to what it judged: a demo's recorded video, or a hands-on card's runtime content."""
+
+    def record(self, ident, ts, verdict='fail'):
+        return dict(id=ident, verdict=verdict, ts=ts, reasons=[], note='')
+
+    def test_a_demo_keeps_the_verdict_made_after_it_was_recorded_on_any_runtime(self):
+        # Judged on b81a0af07 after its 04:44 recording; the runtime then moved to e32ffe263 and no new video was recorded.
+        ident = 'playtest.pred_range_watch.b81a0af07'
+        records = {ident: self.record(ident, '2026-12-11T12:45:57+00:00')}
+        self.assertTrue(playtest_list.watch_only('pred_range_watch'))
+        self.assertEqual(records[ident], playtest_list.resolve_verdict(
+            'pred_range_watch', records, commit(JUDGED), '2026-12-11T04:44:31+00:00'))
+
+    def test_a_newer_video_waits_again(self):
+        ident = 'playtest.pred_range_watch.b81a0af07'
+        records = {ident: self.record(ident, '2026-12-11T12:45:57+00:00')}
+        self.assertIsNone(playtest_list.resolve_verdict(
+            'pred_range_watch', records, commit(JUDGED), '2026-12-11T13:00:00+00:00'))
+
+    def test_a_watch_only_demo_reads_both_id_families_and_keeps_the_newest(self):
+        old = self.record('demo-pred_range_watch', '2026-12-11T06:00:00+00:00', 'pass')
+        new = self.record('playtest.pred_range_watch.95cc9e1e8', '2026-12-11T12:00:00+00:00')
+        records = {old['id']: old, new['id']: new}
+        self.assertEqual(new, playtest_list.resolve_verdict(
+            'pred_range_watch', records, recorded='2026-12-11T04:44:31+00:00'))
+
+    def test_a_hands_on_card_carries_its_verdict_between_identical_content_runtimes(self):
+        ident = f'playtest.pile_guard.{JUDGED}'
+        records = {ident: self.record(ident, '2026-12-11T12:00:00+00:00', 'pass')}
+        self.assertFalse(playtest_list.watch_only('pile_guard'))
+        self.assertEqual(records[ident], playtest_list.resolve_verdict('pile_guard', records, commit(SAME)))
+        self.assertIsNone(playtest_list.resolve_verdict('pile_guard', records, commit(CHANGED)))
+
+    def test_a_hands_on_card_ignores_a_demo_record(self):
+        ident = 'demo-pile_guard'
+        records = {ident: self.record(ident, '2026-12-11T12:00:00+00:00', 'pass')}
+        self.assertIsNone(playtest_list.resolve_verdict('pile_guard', records, commit(SAME)))
+
+    def test_a_runtime_the_repository_lacks_matches_nothing(self):
+        ident = 'playtest.pile_guard.012345678'
+        records = {ident: self.record(ident, '2026-12-11T12:00:00+00:00', 'pass')}
+        self.assertIsNone(playtest_list.resolve_verdict('pile_guard', records, commit(SAME)))
+
+
+class MenuPayloadVerdictTests(unittest.TestCase):
+    def test_the_page_gets_the_record_that_still_judges_a_hands_on_row(self):
+        ident = f'playtest.pile_guard.{JUDGED}'
+        records = {ident: dict(id=ident, verdict='pass', ts='2026-12-11T12:00:00+00:00', reasons=[], note='')}
+        with mock.patch('review_verdicts.latest', return_value=records), \
+                mock.patch.object(playtest_list, 'last_played', return_value=None):
+            same = playtest_list.menu_payload(until=commit(SAME))
+            changed = playtest_list.menu_payload(until=commit(CHANGED))
+        self.assertEqual(same['verdicts']['pile_guard']['id'], ident)
+        self.assertEqual(changed['verdicts'], {})
 
 
 class UnlinkedRowTests(unittest.TestCase):

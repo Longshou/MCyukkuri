@@ -271,7 +271,7 @@ class CollectionTests(unittest.TestCase):
             inbox = (out / 'inbox/index.html').read_text(encoding='utf-8')
             page = (out / 'demos/index.html').read_text(encoding='utf-8')
         self.assertEqual(inbox.count('data-collection='), 1)
-        self.assertIn('动作待审合集（3 段，待审 <span class="collection-pending">2</span>）', inbox)
+        self.assertIn('动作待审合集（3 段，待审 <span class="collection-pending">3</span>）', inbox)
         self.assertIn('href="../demos/index.html"', inbox)
         self.assertNotIn('data-verdict-id="demo-', inbox)
         self.assertIn('data-verdict-id="boundary"', inbox)
@@ -281,8 +281,10 @@ class CollectionTests(unittest.TestCase):
         self.assertLess(page.index('城镇'), page.index('池塘'))
         self.assertIn('src="../demo-a/demo-02.mp4"', page)
         self.assertIn('id="only-pending"', page)
-        self.assertIn('待审 <b id="pending-total">2</b> / 共 3 段', page)
-        self.assertIn('录像比结论新', page)  # demo-b was re-recorded after its verdict
+        self.assertIn('待审 <b id="pending-total">3</b> / 共 3 段', page)
+        # demo-b's verdict predates its re-recorded video, so that card waits again (playtest_list.resolve_verdict).
+        self.assertIn('data-card-id="demo-b"', page)
+        self.assertEqual(page.count('data-verdict-lookup-id=""'), 3)
         self.assertIn('自动标记 2', page)
 
 

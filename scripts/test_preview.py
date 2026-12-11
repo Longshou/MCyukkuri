@@ -15,6 +15,15 @@ from preview import ffmpeg_path
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def commit(rev):
+    return subprocess.run(['git', '-C', str(ROOT), 'rev-parse', rev], capture_output=True, text=True, check=True).stdout.strip()
+
+
+JUDGED = commit('e32ffe263')   # the runtime a hands-on verdict was made on
+SAME = commit('b325c9d54')     # a docs-only commit after it: identical game content
+CHANGED = commit('b81a0af07')  # edits src/: different game content
+
+
 class PreviewBoundaryTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -733,17 +742,21 @@ sys.exit(preview.main())
         for kept in ('demo-stale', 'demo-fail', 'demo-waiting'):
             self.assertIn(f'data-card-id="{kept}"', demos)
 
-    def test_a_manual_playtest_card_uses_the_runtime_verdict_id(self):
+    def test_a_hands_on_card_carries_a_pass_between_identical_content_runtimes(self):
         import playtest_list
         import preview
 
         item = dict(id='pt-pile', title='试玩', decision='看', kind='playtest', scene='pile_guard')
-        with mock.patch.object(playtest_list, 'playtest_verdict', return_value='playtest.pile_guard.abcdef012'):
-            self.assertTrue(preview.passed_card(self.out, item, {
-                'playtest.pile_guard.abcdef012': dict(verdict='pass', ts='2026-12-08T00:00:00+00:00')}))
+        ident = f'playtest.pile_guard.{JUDGED[:9]}'
+        records = {ident: dict(verdict='pass', ts='2026-12-11T12:00:00+00:00')}
+        self.assertFalse(playtest_list.watch_only('pile_guard'))
+        with mock.patch.object(playtest_list, 'installed_commit', return_value=SAME):
+            self.assertTrue(preview.passed_card(self.out, item, records))
             self.assertFalse(preview.passed_card(self.out, item, {
-                'playtest.pile_guard.abcdef012': dict(verdict='fail', ts='2026-12-08T00:00:00+00:00')}))
+                ident: dict(verdict='fail', ts='2026-12-11T12:00:00+00:00')}))
             self.assertFalse(preview.passed_card(self.out, item, {}))
+        with mock.patch.object(playtest_list, 'installed_commit', return_value=CHANGED):
+            self.assertFalse(preview.passed_card(self.out, item, records))
 
     def prune(self, accepting, items, records):
         """Run `inbox prune` in process with a fixed watch-only set and runtime, so the demo/playtest pairing is deterministic."""
@@ -765,6 +778,49 @@ sys.exit(preview.main())
         (self.out/ident).mkdir()
         (self.out/ident/'digest.json').write_text(json.dumps(
             dict(scene=dict(id=scene), recording=dict(recorded=recorded))), encoding='utf-8')
+
+    def write_demo_card(self, scene, recorded, accepting):
+        """The demo card of a watch-only scene, written under the scene's playtest id, with `accepting` as its list."""
+        import playtest_list
+        import preview
+
+        self.write_demo(f'demo-{scene}', scene, recorded)
+        item = dict(id=f'demo-{scene}', title='录像', decision='看录像', kind='motion', url=f'../demo-{scene}/index.html')
+        with mock.patch.object(playtest_list, 'demo_scenes', return_value=accepting), \
+                mock.patch.object(playtest_list, 'installed_commit', return_value=JUDGED):
+            preview.write_inbox_page(self.inbox, [item])
+        return item, (self.out/'demos/index.html').read_text(encoding='utf-8')
+
+    def test_a_demo_card_shows_the_verdict_on_its_video_after_a_runtime_update(self):
+        import preview
+
+        ident = 'playtest.pred_range_watch.b81a0af07'
+        self.write_records([dict(id=ident, verdict='fail', note='受击要换脸', ts='2026-12-11T12:45:57+00:00')])
+        item, page = self.write_demo_card('pred_range_watch', '2026-12-11T04:44:31+00:00', ['pred_range_watch'])
+        # The card writes new verdicts under the installed runtime, and shows the one that judged its video.
+        self.assertIn(f'data-verdict-id="playtest.pred_range_watch.{JUDGED[:9]}"', page)
+        self.assertIn(f'data-verdict-lookup-id="{ident}"', page)
+        self.assertFalse(preview.passed_card(self.out, item, preview.verdict_records(self.out)))
+        self.assertTrue(preview.passed_card(self.out, item, {ident: dict(verdict='pass', ts='2026-12-11T12:45:57+00:00')}))
+
+    def test_a_replayed_video_waits_for_a_new_verdict(self):
+        import preview
+
+        self.write_records([dict(id='playtest.pred_range_watch.b81a0af07', verdict='pass',
+                                 ts='2026-12-11T03:00:00+00:00')])
+        item, page = self.write_demo_card('pred_range_watch', '2026-12-11T04:44:31+00:00', ['pred_range_watch'])
+        self.assertIn('data-verdict-lookup-id=""', page)
+        self.assertFalse(preview.passed_card(self.out, item, preview.verdict_records(self.out)))
+        self.assertIn('待审 <b id="pending-total">1</b> / 共 1 段', page)
+
+    def test_prune_removes_a_demo_whose_video_verdict_is_a_pass(self):
+        scene = 'pred_range_watch'
+        self.write_demo(f'demo-{scene}', scene, '2026-12-11T04:44:31+00:00')
+        item = dict(id=f'demo-{scene}', title='录像', decision='看录像', kind='motion', url=f'../demo-{scene}/index.html')
+        stdout = self.prune([scene], [item], [
+            dict(id=f'playtest.{scene}.b81a0af07', verdict='pass', ts='2026-12-11T12:45:57+00:00')])
+        self.assertIn(f'remove demo-{scene}', stdout)
+        self.assertEqual(json.loads((self.inbox/'items.json').read_text(encoding='utf-8')), [])
 
     def test_prune_handles_a_watch_only_demo_under_its_playtest_id(self):
         items = [dict(id='demo-greet_close', title='打招呼', decision='看录像', kind='motion',

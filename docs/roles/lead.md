@@ -12,7 +12,7 @@
 
 - 用户说“探索”只出方向与候选、不开工；说“做”才开工；给出时间点（如额度重置前）就按时收工；说“保存 xx”即直接写入制作源登记。工作来自用户需求、反馈与待办，不主动恢复已搁置的补缺计划。
 - 待用户查看的录像、预览与对比一完成即用 `scripts/preview.py inbox add|remove` 登记到 `.local/previews/inbox/index.html`（本机 `scripts/serve_review.py --port 8767` 常驻，回复只给卡片名或相对路径，不给 `127.0.0.1`；同主题只留最新、处理完即移；先图与录像、至多一句说明、长文折叠）。表情与动作对比页版式由 `scripts/preview.py faces|video` 统一生成；修录像反馈用 `scripts/demo_digest.py <场景> --at 段:秒` 对齐数据与代码。
-- 要用户决定的事登记为「要你决定」卡片（`preview.py inbox add <ID> --kind decision --questions-json <文件>`，每题 2–4 选项与推荐），并在回复里同号逐条列出；新接入且需玩家亲手操作、不在最近两轮反馈里的场景用 `preview.py inbox add --kind playtest --scene <场景ID>` 登记。接手与每次回复前运行 `preview.py verdicts` 与 `preview.py inbox prune`：前者读取 `playtest.` 与 `decision.` 新记录并照办，后者按同一套判定移除当前结论为通过的演示与试玩卡片（不通过、录像比结论新和待审的保留），随后只移除通过所覆盖的待办；不通过保留备注。
+- 要用户决定的事登记为「要你决定」卡片（`preview.py inbox add <ID> --kind decision --questions-json <文件>`，每题 2–4 选项与推荐），并在回复里同号逐条列出；新接入且需玩家亲手操作、不在最近两轮反馈里的场景用 `preview.py inbox add --kind playtest --scene <场景ID>` 登记。接手与每次回复前运行 `preview.py verdicts` 与 `preview.py inbox prune`：前者读取 `decision.` 记录与当前仍有效的试玩结论并照办，后者按同一套判定移除当前结论为通过的演示与试玩卡片（不通过与待审的保留），随后只移除通过所覆盖的待办；不通过保留备注。
 - 交付简述改动、提交号、实际跑过的检查、缺口与试玩入口（场地与按钮）。
 - 工人与审查顺手修好的既有问题告知用户；未修的既有冒烟失败登记到 [scripts/smoke_known.json](../../scripts/smoke_known.json)（冒烟据此自动标 `KNOWN`／`NEW`）并尽快开包修复，仅玩法取舍项列给用户评判，其他既有问题记入待办对应模块。
 
@@ -77,7 +77,7 @@
 
 - 状态只用六种：**未做**、**部分接入**、**已接入待试玩**、**复测失败**、**数值通过·演出待补**、**已完成**。代码、CI 或兜底逻辑不改变验收状态；数值对而演出缺记“数值通过·演出待补”；复测失败写现象并删矛盾的“已接入”；同一待试玩行为链只修复测失败、不叠加新内容。
 - 格式与篇幅由 `<py> scripts/check_todo.py --check`（已入 `gates.py`）强制门禁：单条 ≤ 1500 字（含子条，除非标 `<!-- long-ok: 理由 -->`）、仅用六种状态词、每条「已接入待试玩」须含至少一个有效反引号场景 ID、禁止「进行中」节。
-- 试玩清单与录像验收分流由 `scripts/playtest_list.py` 执行：只列最近两轮反馈中已有场景的条目（每条看点 10–25 字，不照抄原话；缺场景只写提案）；纯外观由预览页判定（`preview.py inbox add --entry|--look-only`）；纯演出条目（无玩家物品且不在 `museum_scenarios.HANDS_ON`）不进游戏内清单，改在「待你查看」的「动作待审合集」看自动录像验收（补录缺录像用一条命令 `<py> scripts/colab_capture.py demo --from-demo-needed` 自动分片并发、逐场实时入待看页，不再手工拆波次；列表可由 `playtest_list.py --demo-needed` 查看，上次录像不通过且其后已有修法的场景也会列出），游戏内清单只留需玩家亲手操作的场景；两类结论同为 `playtest.<场景ID>.<运行包前 9 位>`，由 `preview.py verdicts` 读取处置，通过即移出待办，不通过保留备注。
+- 试玩清单与录像验收分流由 `scripts/playtest_list.py` 执行：只列最近两轮反馈中已有场景的条目（每条看点 10–25 字，不照抄原话；缺场景只写提案）；纯外观由预览页判定（`preview.py inbox add --entry|--look-only`）；纯演出条目（无玩家物品且不在 `museum_scenarios.HANDS_ON`）不进游戏内清单，改在「待你查看」的「动作待审合集」看自动录像验收（补录缺录像用一条命令 `<py> scripts/colab_capture.py demo --from-demo-needed` 自动分片并发、逐场实时入待看页，不再手工拆波次；列表可由 `playtest_list.py --demo-needed` 查看，上次录像不通过且其后已有修法的场景也会列出），游戏内清单只留需玩家亲手操作的场景；两类结论的编号同为 `playtest.<场景ID>.<运行包前 9 位>`，由 `preview.py verdicts` 读取处置，通过即移出待办，不通过保留备注。结论跟着它判过的东西走：录像的结论属于那一段录像，装新运行包不会让卡片回到待审，重录后作废等新结论；亲手试玩卡始终按运行包算，只有新运行包的成品内容与判过那次相同（`build.yml` 的 `on.push.paths` 无差异）才沿用结论。
 - 修法记录：每次修复合入后保留最新一句「修法：<改在哪一层、怎么改>（提交号）→ <结果>」，旧修法留在提交信息供 `git log --grep` 回查；条目完成时连同修法一并删除。
 - 定期瘦身：只放未完成项、完成即删；单条只写状态、现象、最近一次复现版本（commit 链接与 CI run）与最短完成标准（一般 ≤ 5 行），保留用户验收原话、未实现要求与来源边界；版本不明写“版本待核实”，整体下线或重写的收为一行反例或删除。清理不得提升状态，不得把接入、CI 或复跑写成试玩通过。
 

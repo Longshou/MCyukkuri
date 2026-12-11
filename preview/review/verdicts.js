@@ -147,6 +147,9 @@ const mounted = new Map();
 const POLL_MS = 5000;
 
 const recordIn = (records, id) => (Object.hasOwn(records, id) ? records[id] : undefined);
+// A card the server resolved carries the id of the record that judges it now (empty while it waits); every other card
+// looks up its own verdict id.
+const lookupId = target => target.dataset.verdictLookupId ?? target.dataset.verdictId;
 const collections = () => document.querySelectorAll('[data-collection]');
 
 // A collection card (the demo collection on the inbox) has no verdict of its own: it counts the ids it folds in that have none.
@@ -164,7 +167,7 @@ export async function mountVerdicts(targets) {
     try {
         const records = await api('/verdicts');
         for (const target of targets) {
-            mounted.set(target, showControls(target, recordIn(records, target.dataset.verdictId),
+            mounted.set(target, showControls(target, recordIn(records, lookupId(target)),
                 record => updateCard(target, record)));
         }
         updateCollections(records);
@@ -183,7 +186,7 @@ async function refreshVerdicts() {
         return; // The server is briefly unreachable; the next poll retries.
     }
     for (const [target, setRecord] of mounted) {
-        setRecord(recordIn(records, target.dataset.verdictId));
+        setRecord(recordIn(records, lookupId(target)));
     }
     updateCollections(records);
 }
