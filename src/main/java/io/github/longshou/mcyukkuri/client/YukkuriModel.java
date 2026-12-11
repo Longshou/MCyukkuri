@@ -2117,12 +2117,22 @@ public final class YukkuriModel {
         for(int i=0;i<2;i++)result.add(world[gripBones[i]].transformPosition(new Vector3f(gripPoints[i])));
         return result.div(32);
     }
+    /** Per vertex: a hair part, which hangs freely at the dish instead of being pressed onto the rim (lazy). */
+    private boolean[] hairVertices;
     void skin(int index, Vector3f target) {
         skinBase(index,target);
         Skin.pregnancy(target,pregnancyBelly,pregnancyContraction,rigidGroups==null?0:rigidGroups[index],crownLift,braidLift);
         if(wearClear&&overWearVertex(index)&&(retention<=0||rigidGroups()[index]!=1))CareWearRenderer.clearHair(target);
         if(wallTurns!=null)wallTurns.apply(index,target);
-        if(pressingDish)dishFit.press(target);
+        if(pressingDish)dishFit.press(target, hairVertex(index));
+    }
+    private boolean hairVertex(int index) {
+        if (hairVertices == null) {
+            hairVertices = new boolean[bindings.length];
+            for (var part : parts) if (!accessoryPart(part) && LeashRing.hair(part.name, !part.anatomy.isEmpty()))
+                Arrays.fill(hairVertices, part.start, part.start + part.count, true);
+        }
+        return hairVertices[index];
     }
     private int featuresBone=-1;
     /** The face and crown features' frame, present on every form (the worn hat bone's parent on hatted forms). */
@@ -2183,7 +2193,7 @@ public final class YukkuriModel {
         if(hatDamageDraw.fit()<.999f&&woundAccessoryVertex(triangle))target.sub(hatDamageDraw.seat()).mul(hatDamageDraw.fit()).add(hatDamageDraw.seat());
         if(wearClear&&overWearVertex(triangle)&&(retention<=0||rigidGroups()[triangle]!=1))CareWearRenderer.clearHair(target);
         if(wallTurns!=null)wallTurns.apply(triangle,target);
-        if(pressingDish)dishFit.press(target);
+        if(pressingDish)dishFit.press(target, hairVertex(triangle));
     }
     private boolean woundAccessoryVertex(int vertex){
         if(woundAccessoryVertices==null){woundAccessoryVertices=new boolean[bindings.length];

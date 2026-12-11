@@ -875,11 +875,13 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         if (now - sampleTick < WINDOW) return;
         double moved = Math.hypot(animal.getX() - sample.x, animal.getZ() - sample.z);
         sample = animal.position(); sampleTick = now;
-        if (moved >= (animal.isCrawling() ? .02 : .12) || aimed == null || animal.position().distanceTo(aimed) < ARRIVING) {
+        // A route can be held before move control issues its next steer. Do not sample a stale aim from the previous route.
+        Vec3 target = now - steerTick <= 2 ? aimed : path.getNextEntityPos(animal);
+        if (moved >= (animal.isCrawling() ? .02 : .12) || animal.position().distanceTo(target) < ARRIVING) {
             blockedWindows = 0;
             return;
         }
-        Vec3 heading = new Vec3(aimed.x - animal.getX(), 0, aimed.z - animal.getZ()).normalize();
+        Vec3 heading = new Vec3(target.x - animal.getX(), 0, target.z - animal.getZ()).normalize();
         var blocker = blocker(animal, heading, now);
         if (blocker == null) { blockedWindows = 0; return; }
         int stage = ++blockedWindows;
@@ -899,13 +901,14 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         }
         int suppressed = GameplayLog.admit(animal, "move", "body_block_" + action, 100);
         if (suppressed >= 0) GameplayLog.limitedEvent(animal, "move", suppressed,
-                "blocked by {} {} #{} action={} window={} to={}", kind(other), other.getUUID(), other.getId(), action, stage, GameplayLog.at(aimed));
+                "blocked by {} {} #{} action={} window={} to={}", kind(other), other.getUUID(), other.getId(), action, stage, GameplayLog.at(target));
     }
 
     /** What holds the walker up: the footprint it was turning round, if still touching, else the nearest touching one ahead; never a body it is meeting. */
     private Obstacle blocker(YukkuriEntity animal, Vec3 heading, long now) {
         double clear = Occupancy.foot(animal.getBbWidth()), nearest = Double.MAX_VALUE;
-        Obstacle best = null;
+        Obstacle best = null, beside = null;
+        double besideGap = clear + .1;
         for (var e : near()) {
             if (!meets(animal, e, animal.getY()) || e instanceof YukkuriEntity other && animal.careApproach().cooperatingWith(other)) continue;
             var o = footprint(e);
@@ -914,8 +917,15 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
             boolean ahead = gap < 0 || b.id() == turnId && now - turnTick <= WINDOW
                     || (b.x() - animal.getX()) * heading.x + (b.z() - animal.getZ()) * heading.z > 0;
             if (gap <= clear + .1 && ahead && gap < nearest) { best = o; nearest = gap; }
+            // The first node of a detour may turn away without clearing the same touching peer.
+            // Continue that round only if no new obstacle ahead explains the stall.
+            if (!ahead && gap <= besideGap && e instanceof YukkuriEntity peer && !walksTo(peer)
+                    && path != null && !path.isDone() && path.getNextNodeIndex() == 0) {
+                var mark = blockers.get(b.id());
+                if (mark != null && mark.until() > now) { beside = o; besideGap = gap; }
+            }
         }
-        return best;
+        return best != null ? best : beside;
     }
 
     /** Marks the blocker solid for a while and plans round it: false when no other route reaches. A direct steer leaves the route to the surface approach. */

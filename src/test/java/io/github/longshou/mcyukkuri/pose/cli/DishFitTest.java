@@ -17,6 +17,20 @@ class DishFitTest {
         assertFalse(DishFit.stand(2, 1.51, 2).perched());
     }
 
+    @Test void hairHangsWhereTheBodyIsPressedOntoTheRim() {
+        var target = new Vector3f(0, 6, -4);
+        var fit = new DishFit();
+        fit.begin(target, new Vector3f(0, 6, -2), 3, 1);
+        fit.lipTriangle(new Vector3f(0, 5, -4), new Vector3f(1, 5, -4), new Vector3f(-1, 5, -4));
+        var body = new Vector3f(0, 1, -6);
+        var hair = new Vector3f(0, 1, -6);
+        fit.press(body, false);
+        fit.press(hair, true);
+        assertEquals(target.y, body.y, 1e-4);
+        assertEquals(body.z, hair.z, 1e-4);
+        assertTrue(hair.y < target.y - 1, "a lock tip in front of the chin must hang, not rise to the rim: " + hair.y);
+    }
+
     @Test void actualLipMeetsBothRimsThroughTheClipAtEachSize() throws Exception {
         var model = new OfflineModel(ASSETS, "alice");
         var part = model.data.getAsJsonArray("parts").asList().stream().map(p -> p.getAsJsonObject())
@@ -53,7 +67,7 @@ class DishFitTest {
                         fit.rimTriangle(model.skin(model.floor.get(i)),model.skin(model.floor.get(i+1)),model.skin(model.floor.get(i+2)));
                     for (int i = start; i < end; i += 3) fit.rimTriangle(model.skin(i),model.skin(i+1),model.skin(i+2));
                     for (int i : model.floor) fit.sole(model.skin(i));
-                    for (var p : lip) fit.press(p);
+                    for (var p : lip) fit.press(p, false);
                     var p = new Vector3f();
                     float gap = Float.POSITIVE_INFINITY;
                     for (int i = 0; i < lip.length; i += 3) {
@@ -67,7 +81,7 @@ class DishFitTest {
                     float ceramicGap = Float.POSITIVE_INFINITY;
                     for (int i = 0; i < model.floor.size(); i += 3) {
                         var corners = new Vector3f[]{model.skin(model.floor.get(i)), model.skin(model.floor.get(i+1)), model.skin(model.floor.get(i+2))};
-                        for (var corner : corners) fit.press(corner);
+                        for (var corner : corners) fit.press(corner, false);
                         if (stand.perched()) {
                             for (var foot : ceramic) {
                                 Intersectionf.findClosestPointOnTriangle(corners[0], corners[1], corners[2], foot, p);
@@ -135,7 +149,7 @@ class DishFitTest {
                         for (int i = 0; i < bodyVerts; i++) {
                             rawBody[i] = model.skin(model.floor.get(i));
                             fitBody[i] = new Vector3f(rawBody[i]);
-                            fit.press(fitBody[i]);
+                            fit.press(fitBody[i], false);
                             rawMinZ = Math.min(rawMinZ, rawBody[i].z); rawMaxZ = Math.max(rawMaxZ, rawBody[i].z);
                             fitMinZ = Math.min(fitMinZ, fitBody[i].z); fitMaxZ = Math.max(fitMaxZ, fitBody[i].z);
                         }
@@ -149,7 +163,7 @@ class DishFitTest {
                                 if (model.vertices[i * 8 + 7] >= -.15f) continue;
                                 var raw = model.skin(i);
                                 var pressed = new Vector3f(raw);
-                                fit.press(pressed);
+                                fit.press(pressed, false);
                                 rawMinY = Math.min(rawMinY, raw.y); rawMaxY = Math.max(rawMaxY, raw.y);
                                 fitMinY = Math.min(fitMinY, pressed.y); fitMaxY = Math.max(fitMaxY, pressed.y);
                                 float rawZ = frontBodyZ(rawBody, raw.x, raw.y);

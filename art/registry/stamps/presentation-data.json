@@ -53,7 +53,7 @@
     "src/main/java/io/github/longshou/mcyukkuri/pose/Clips.java": "79aa6f1b08592b9de423d71595a3730c82fadbea",
     "src/main/java/io/github/longshou/mcyukkuri/pose/Compose.java": "3388238621f50eb35dcd21f69a9d6fb03fbf2a93",
     "src/main/java/io/github/longshou/mcyukkuri/pose/ContactBounds.java": "a71c97cf76a787e3eca3cc637e6b56abe73a554d",
-    "src/main/java/io/github/longshou/mcyukkuri/pose/DishFit.java": "a10e0138578df380f9fde4de89ca6dfefb123fef",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/DishFit.java": "4a63e7ca73890c8260e838b352115ef0a43dbfe3",
     "src/main/java/io/github/longshou/mcyukkuri/pose/EmoteCue.java": "3aaa741e8443d1d6b468187f09786804cea56422",
     "src/main/java/io/github/longshou/mcyukkuri/pose/HairLod.java": "7bdafdab5d717003beb078f9ae36418ff4b1880c",
     "src/main/java/io/github/longshou/mcyukkuri/pose/HairSim.java": "fbb882691baeaf3d2686c605289ae181b64d39f0",
@@ -89,7 +89,7 @@
   "inputs": {
     "buckets": {
       "scripts/": "895b9891daa1f664203897055e2bc5f1edb8decac186a9e5b58701543239c5ef",
-      "src/main/java/io/github/longshou/": "bdc49eb334711db6deec4be8782768e8784c85a361c44c918a5dab92d2d10aad",
+      "src/main/java/io/github/longshou/": "24965536629769abc13f7450c059e43b8c3af8b6bcf1d525dec3c07c144803cf",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "26062d064123cc1f242c7d05b8c5f135b0f64f60c87d228e1fbf42439763f5da",
       "standards/yukkuri-library/expressions/": "f0afe4aa4164447a5c45630496b6e68164c62f1f85d3a88d59ab405f40427e87",
       "standards/yukkuri-library/motions/": "2a487f9b6b10769ca59a9ec394fa1bf5352a8b47c74472b54db59806e4f7dc69",
@@ -119,7 +119,7 @@
   "reads": {
     "buckets": {
       "scripts/": "895b9891daa1f664203897055e2bc5f1edb8decac186a9e5b58701543239c5ef",
-      "src/main/java/io/github/longshou/": "bdc49eb334711db6deec4be8782768e8784c85a361c44c918a5dab92d2d10aad",
+      "src/main/java/io/github/longshou/": "24965536629769abc13f7450c059e43b8c3af8b6bcf1d525dec3c07c144803cf",
       "src/main/resources/assets/mcyukkuri/yukkuri/": "95570bf27bc4fd10c1c868c76fcad2024d83f7b74e922234b5936fca9a249754",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "b91431c9ae79850b6f0479dbdd2d2ded0e28d30560a1dd98e6c50ae142818724",
       "standards/yukkuri-library/expressions/": "f0afe4aa4164447a5c45630496b6e68164c62f1f85d3a88d59ab405f40427e87",

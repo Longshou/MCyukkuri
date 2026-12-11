@@ -92,8 +92,11 @@ public final class DishFit {
         if (p.z > chin) rearFloor = Math.min(rearFloor, p.y);
     }
 
-    public void press(Vector3f p) {
+    /** Press the body onto the dish. Hair chains ({@code hair}) take the same forward reach but hang freely instead: pressing
+     *  them lifts every lock tip in front of the chin to the rim and shears it off at rim height. */
+    public void press(Vector3f p, boolean hair) {
         reach(p);
+        if (hair) return;
         if (p.z <= chin) p.y = Math.max(p.y, target.y);
         else if (p.y < target.y && rearFloor < target.y)
             p.y = Math.max(0, target.y * (p.y - rearFloor) / (target.y - rearFloor));

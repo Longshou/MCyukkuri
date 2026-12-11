@@ -52,7 +52,11 @@ public class CareBlock extends Block implements EntityBlock {
     public enum Kind { BOWL, NEST, TOILET, WATERER }
     private static final VoxelShape WATERER_DISH = box(1, 0, 1, 15, 2, 15);
     private static final VoxelShape FOOD_DISH = box(1, 0, 1, 15, 3, 15);
-    private static final VoxelShape WATERER_SHAPE = Shapes.or(WATERER_DISH, box(5, 1, 5, 11, 12, 11));
+    private static final VoxelShape WATERER_JAR = box(5, 1, 5, 11, 12, 11);
+    private static final VoxelShape WATERER_SHAPE = Shapes.or(WATERER_DISH, WATERER_JAR);
+    /** The jar's collision rises to fence height over the same footprint: every stage steps 1.0, so its 0.75 top was walkable
+     *  from the dish's 0.125 surface. The short jar stays the outline; nothing can stand on the bottle. */
+    private static final VoxelShape WATERER_COLLISION = Shapes.or(WATERER_DISH, box(5, 0, 5, 11, 24, 11));
     private final Kind kind;
     private final String style;
     private final int capacity;
@@ -117,8 +121,8 @@ public class CareBlock extends Block implements EntityBlock {
     /** The cell holding this facility's block entity (a 2x2 nest's helper cells answer for their owner). */
     protected BlockPos owner(BlockState state, BlockPos pos) { return pos; }
     @Override protected boolean isPathfindable(BlockState state, PathComputationType type) {
-        // A toilet is a low step with a standing surface, not an open cell at ground height.
-        return kind != Kind.TOILET && super.isPathfindable(state, type);
+        // Neither the raised toilet nor the waterer's bottle leaves an open ground-level path node.
+        return kind != Kind.TOILET && kind != Kind.WATERER && super.isPathfindable(state, type);
     }
     public VoxelShape dish() {
         return switch (kind) {
@@ -139,7 +143,7 @@ public class CareBlock extends Block implements EntityBlock {
         };
     }
     @Override protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return getShape(state,level,pos,context);
+        return kind == Kind.WATERER ? WATERER_COLLISION : getShape(state,level,pos,context);
     }
     @Override protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
             Player player, InteractionHand hand, BlockHitResult hit) {
