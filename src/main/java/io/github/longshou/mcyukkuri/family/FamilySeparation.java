@@ -96,10 +96,10 @@ final class FamilySeparation {
         searching.remove(id);glassDismissals.add(id);childSightings.remove(id);
         GameplayLog.event(o.entity(),"family","parent dismissed child={} reason={} child_recognition=retained",id,reason);
     }
-    /** In its nest, inside its own home, or a shop stock animal inside its pet shop pen. */
+    /** In its nest, on its canopy predator nest tree, inside its own home, or a shop stock animal inside its pet shop pen. */
     static boolean atHome(YukkuriEntity e){
         var home=e.habitat().shelter();
-        if (FamilyNest.atAssignedNest(e)||home!=null&&home.contains(e.blockPosition())) return true;
+        if (FamilyNest.atAssignedNest(e)||e.predator().atNestTree()||home!=null&&home.contains(e.blockPosition())) return true;
         return e.status().identity()==Identity.STOCK && e.level() instanceof ServerLevel level
                 && ShopRegistry.get(level).shopAt(level, e.position())!=null;
     }

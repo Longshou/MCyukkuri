@@ -879,6 +879,17 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     public boolean practisingHop() { return task == Task.BRANCH_HOP; }
     public boolean practisingFirstFlight() { return task == Task.FIRST_FLIGHT; }
 
+    /** On this family's canopy predator nest or an adjacent nest-height branch (never when fallen to the ground below). */
+    public boolean atNestTree() {
+        if (!EcologyRoutines.predator(animal) || !(animal.level() instanceof ServerLevel)
+                || animal.isInWaterOrBubble() || animal.isOnFire()) return false;
+        var pad = familyPad();
+        if (pad == null && animal.life().homeStand() != null
+                && level().getBlockState(animal.life().homeStand()).is(ModBlocks.PREDATOR_NEST.get()))
+            pad = animal.life().homeStand();
+        return pad != null && Math.abs(animal.getY() - pad.getY()) <= 2.5 && animal.blockPosition().distSqr(pad) <= 16;
+    }
+
     private BlockPos familyPad() {
         var pad = animal.childhood().padUnderfoot();
         if (pad != null) return pad;
