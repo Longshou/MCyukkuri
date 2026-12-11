@@ -877,6 +877,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 && target.getAttributeValue(Attributes.MOVEMENT_SPEED) < Gait.GROUND_ATTRIBUTE;
     }
     public boolean practisingHop() { return task == Task.BRANCH_HOP; }
+    public boolean practisingFirstFlight() { return task == Task.FIRST_FLIGHT; }
 
     private BlockPos familyPad() {
         var pad = animal.childhood().padUnderfoot();

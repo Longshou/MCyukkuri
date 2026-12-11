@@ -146,7 +146,7 @@ final class FamilySeparation {
                     nearby|=near(e,parent);sameNest|=FamilyNest.sameNest(e,parent);
                 }
             }
-            lost=expectsParent&&!nearby&&!atHome(e)&&!o.tether().waiting();
+            lost=expectsParent&&!nearby&&!atHome(e)&&!o.tether().waiting()&&!e.predator().practisingFirstFlight();
             if(lost)pressure(.2f,Math.max(60,100-.4f*p.boldness()),"lost_parent");
             else if(o.stage()==FamilyLife.Stage.BABY&&!sameNest)pressure(.07f,70-.5f*p.selfControl(),"separate_nest");
             // A child driven out of the family neither cries for her nor greets her: the turn from lost to not expecting her is no reunion.
@@ -169,7 +169,7 @@ final class FamilySeparation {
                     ||!searchingAllowed(child))continue;
             if(o.caresFor(child)&&child.childhood().shouldStayWithParents())observeChild(child);
             if(!e.getUUID().equals(record.mother))continue;
-            if(child.family().awaitingLanding()||child.isPassenger()||near(e,child)||atHome(child)){
+            if(child.family().awaitingLanding()||child.isPassenger()||child.predator().practisingFirstFlight()||near(e,child)||atHome(child)){
                 searching.remove(id);
                 // Sharing a home can settle the absence clock through a wall. It cannot reset an unanswered call.
                 if(e.hasLineOfSight(child))o.call().found(id);
