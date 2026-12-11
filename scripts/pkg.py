@@ -57,9 +57,11 @@ STATUS_LINE = re.compile(r'^(\S+): (PASS|STALE|MODIFIED|FAIL|MISSING|BLOCKED|NO 
 SPARSE = ('/*', '!/standards/yukkuri-library/*', '/standards/yukkuri-library/presentation/**', '/standards/yukkuri-library/expressions/**',
           '/standards/yukkuri-library/motions/**', '!/art/source/')
 # `start --docs` is the lead's TODO and doc lane: the docs, the markdown they link to, and the inputs the doc checker reads
-# (scripts/check_doc_refs.py itself, the scene registries, and the Java sources whose identifiers the docs name).
-DOCS_SPARSE = ('*.md', 'docs/', 'wiki/', 'scripts/*.py', 'scripts/museum_scene_numbers.json', 'scripts/playtest_watch.json',
-               'src/main/java/', 'src/test/java/')
+# (scripts/check_doc_refs.py itself, the scene registries, and the Java sources whose identifiers the docs name), plus what
+# check_todo.py's scene list loads (all of scripts/, the village structures museum_fields reads, the presentation data);
+# all of scripts/ also keeps the script-index gate honest (it lists .sh and .cjs scripts too).
+DOCS_SPARSE = ('*.md', 'docs/', 'wiki/', 'scripts/', 'src/main/resources/data/minecraft/worldgen/structure/',
+               'src/main/resources/assets/mcyukkuri/yukkuri_presentation/', 'src/main/java/', 'src/test/java/')
 
 
 class Fail(SystemExit):
