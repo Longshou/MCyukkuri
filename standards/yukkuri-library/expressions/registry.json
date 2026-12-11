@@ -1606,10 +1606,10 @@
         "remilia"
       ],
       "tags": [
-        "indignant",
-        "sulk"
+        "threat",
+        "indignant"
       ],
-      "intensity": 2
+      "intensity": 3
     },
     "alice_agitated": {
       "kind": "adult",

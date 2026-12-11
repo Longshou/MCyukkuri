@@ -376,5 +376,71 @@ class Classification(unittest.TestCase):
         self.assertEqual(refused, [])
 
 
+class ClipGate(unittest.TestCase):
+    """The runtime clip gate (PresentationFit.clipFor): an authored clip may not be swapped silently."""
+
+    def tables(self):
+        vocab = F.vocabulary()
+        registry_faces = F.classified_faces(registry()['faces'], vocab)
+        return (F.clip_classes({'clips': D.tiers()}, vocab)[0], registry_faces, F.tag_table(vocab),
+                F.pole_of(F.transitions()))
+
+    def test_a_negative_face_the_clip_does_not_carry_swaps_to_its_else(self):
+        fits, faces, tags, poles = self.tables()
+        self.assertEqual(C.clip_swaps(fits, faces, tags, poles, 'puff', 'cheek_puff'), 'puff')
+        self.assertEqual(C.clip_swaps(fits, faces, tags, poles, 'puff', 'hmph'), 'sulk')
+        self.assertEqual(C.clip_swaps(fits, faces, tags, poles, 'sing', 'cry'), 'idle')
+        # A plain or glad face never changes the clip; an unclassified face keeps it.
+        self.assertEqual(C.clip_swaps(fits, faces, tags, poles, 'sing', 'happy'), 'sing')
+        self.assertEqual(C.clip_swaps(fits, faces, tags, poles, 'sing', 'no_such_face'), 'sing')
+
+    def test_a_moment_row_face_the_clip_replaces_is_flagged(self):
+        moments = copy.deepcopy(D.moments())
+        moments['moments']['behavior_fume']['steps'][0]['faces'] = [[0, 'hmph']]
+        self.assertIn('row behavior_fume: the authored clip puff would be replaced by sulk for face hmph',
+                      C.clip_swap_problems(moments=moments, java=False))
+
+    def test_a_java_call_that_names_a_clip_and_a_face_is_flagged(self):
+        files = {'entity/YukkuriAction.java': 'enum YukkuriAction {\n  IDLE("idle"),\n  SING("sing");\n}',
+                 'x/A.java': 'class A { void f(YukkuriEntity y){ PetScenes.act(y, YukkuriAction.SING, "cry", "", 40, null); } }'}
+        found = self.scan(files)
+        self.assertIn('src/main/java/io/github/longshou/mcyukkuri/x/A.java:1 act: the authored clip sing would be replaced '
+                      'by idle for face cry', found)
+
+    def test_the_current_tree_authors_no_replaced_clip(self):
+        self.assertEqual(C.clip_swap_problems(), [])
+
+    @staticmethod
+    def scan(files):
+        """The Java scan reads D.JAVA; point it at a fixture tree and put the real one back (as JavaLiterals.scan)."""
+        saved = (D.ROOT, D.JAVA, D.PKG)
+        for name in ('java_files', 'java_text', 'java_lines', 'blank_lines', 'blank_comments', 'constants', 'reaction_sites',
+                     'java_literals'):
+            if hasattr(getattr(D, name), 'cache_clear'):
+                getattr(D, name).cache_clear()
+        C.action_ids.cache_clear()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pkg = root/'src/main/java/io/github/longshou/mcyukkuri'
+            for name, text in files.items():
+                (pkg/name).parent.mkdir(parents=True, exist_ok=True)
+                (pkg/name).write_text(text, encoding='utf-8')
+            D.ROOT, D.JAVA, D.PKG = root, root/'src/main/java', pkg
+            for name in ('java_files', 'java_text', 'java_lines', 'blank_lines', 'blank_comments', 'constants', 'reaction_sites',
+                         'java_literals'):
+                if hasattr(getattr(D, name), 'cache_clear'):
+                    getattr(D, name).cache_clear()
+            C.action_ids.cache_clear()
+            try:
+                return C.clip_swap_problems(java=True, moments={'moments': {}, 'performances': {}, 'families': {}})
+            finally:
+                D.ROOT, D.JAVA, D.PKG = saved
+                for name in ('java_files', 'java_text', 'java_lines', 'blank_lines', 'blank_comments', 'constants',
+                             'reaction_sites', 'java_literals'):
+                    if hasattr(getattr(D, name), 'cache_clear'):
+                        getattr(D, name).cache_clear()
+                C.action_ids.cache_clear()
+
+
 if __name__ == '__main__':
     unittest.main()

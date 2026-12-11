@@ -20,6 +20,10 @@ Checks:
            ends with an unconditional row, so the selector finds a row for every combination of facts.
   states   presentation/state_overrides.json: every state face and clip fallback is a registry face the forms of its coverage tier
            can select, every state clip is a recipe clip those forms can play, and the priorities ascend in file order.
+  clip     every authored clip and face pair (moment steps, the clip_faces table, clip face spans, and the Java calls that name
+           one clip and one face) is one the runtime clip gate keeps: PresentationFit.clipFor plays a clip's `else` when the
+           face is of the negative pole and only the `else` fit class carries it (a sulk is not a puff). A face chosen at runtime
+           by the face gate, a behavior or the arbiter, and a pair built from parameters, is not checked.
 ladders  presentation/transitions.json `ladders` (calming, gate, course, hunger) name registry faces and keep the transition rules
          (scripts/presentation_fit.py); check_face_fit.py --calming checks their eye rule. Java holds no ladder.
 """
@@ -211,6 +215,159 @@ def unshared_bases(recipe, form_tags):
     clips = recipe['clips']
     return {name: row['base'] for name, row in clips.items() if row.get('base') in clips
             and any(tags_of(clips, name) <= tags and not tags_of(clips, row['base']) <= tags for tags in form_tags.values())}
+
+
+# ---- the runtime clip gate (PresentationFit.clipFor) ----------------------------------------------------------------------------
+
+# A call is matched outside string literals only (see masked_strings): a format string is no call.
+CALL = re.compile(r'(?<![\w$])(?:new\s+)?([A-Za-z_]\w*)\s*\(')
+NO_CALL = frozenset({'if', 'for', 'while', 'switch', 'catch', 'return', 'new', 'throw', 'assert', 'synchronized', 'do', 'else',
+                     # a gameplay log line, a renderer call and a dialogue line picker are not an authored face on a clip
+                     'event', 'world', 'limited', 'worldLimited', 'render', 'addProperty', 'texture', 'line', 'title'})
+
+
+def clip_swaps(fits, faces, tags, poles, clip, face):
+    """The Python twin of PresentationFit.clipFor: the clip the runtime plays for a shown clip and face. A clip with an `else` and a
+    face of the negative pole its fit class does not carry gives way to the `else` when that one carries it (a sulk is not a puff, a
+    worried body does not sing); a plain or glad face never changes the clip, and an unclassified face keeps it."""
+    row, spec = fits.get(clip), faces.get(face)
+    if row is None or not row['other'] or spec is None or poles.get(spec['family']) != 'negative':
+        return clip
+    if F.face_fits_clip(spec, row, tags):
+        return clip
+    other = fits.get(row['other'])
+    return row['other'] if other is not None and F.face_fits_clip(spec, other, tags) else clip
+
+
+def authored_clip_faces(moments=None):
+    """[(where, clip, face)] of every clip and face the presentation data authors together: a moment step's face spans, the body
+    state overrides' clip_faces, and the clip faces of the lore recipe, the toilet contact and the predator clips."""
+    moments = moments or D.moments()
+    pairs = [(f'row {row}', step['clip'], face) for row, spec in moments['moments'].items()
+             for step in spec['steps'] for _, face in step['faces']]
+    pairs += [(f'clip_faces {clip}', clip, face) for clip, face in read(PRESENTATION/'state_overrides.json')['clip_faces'].items()]
+    pairs += [(f'{source} {clip}', clip, face) for source, clip, _, _, spans, _ in D.clip_faces() for _, _, face in spans]
+    return pairs
+
+
+def masked_strings(text):
+    """The source with the contents of its string literals blanked, so a call is never matched inside one; offsets stay valid."""
+    out, i = list(text), 0
+    while i < len(text):
+        if text[i] == '"':
+            j = i + 1
+            while j < len(text) and text[j] != '"':
+                j += 2 if text[j] == '\\' else 1
+            for k in range(i, min(j + 1, len(text))):
+                if out[k] != '\n':
+                    out[k] = '"'
+            i = j + 1
+        else:
+            i += 1
+    return ''.join(out)
+
+
+def call_body(text, start):
+    """The arguments of the call whose opening parenthesis ends at `start` (string literals kept whole)."""
+    depth, i = 1, start
+    while i < len(text) and depth:
+        if text[i] == '"':
+            i += 1
+            while i < len(text) and text[i] != '"':
+                i += 2 if text[i] == '\\' else 1
+        elif text[i] == '(':
+            depth += 1
+        elif text[i] == ')':
+            depth -= 1
+        i += 1
+    return text[start:i-1]
+
+
+@lru_cache(None)
+def action_ids():
+    """The clip id of every `YukkuriAction` constant (the enum is the one place a constant and its clip meet)."""
+    return dict(re.findall(r'\n\s+([A-Z][A-Z0-9_]*)\(\s*"([\w.]+)"\s*[,)]', D.java_text(D.PKG/'entity/YukkuriAction.java')))
+
+
+def argument_ids(path, line, arg, clips, faces):
+    """(clip ids, face ids) an argument names: literal branches and assignments to a plain name in the same method, kept only when
+    they are a clip or a face id. A `YukkuriAction` constant names its clip and never a face; an expression with several candidates
+    resolves to all of them, never to a guessed one."""
+    constant = re.fullmatch(r'(?:YukkuriAction\.)?([A-Z][A-Z0-9_]*)', arg.strip())
+    if constant and action_ids().get(constant.group(1)) in clips:
+        return {action_ids()[constant.group(1)]}, set()
+    values = set()
+    for branch in D.branches(arg):
+        try:
+            values |= D.strings(branch)
+        except ValueError:
+            continue
+    try:
+        values |= D.local_values(path, line, arg)
+    except ValueError:
+        pass
+    return {value for value in values if value in clips}, {value for value in values if value in faces}
+
+
+def java_clip_faces():
+    """[(where, clip, face)] of the Java calls, constructors and enum entries that name a clip and a face together, each side resolving
+    to exactly one value. A pair built from parameters or correlated branches the scan cannot resolve is not listed (the report names
+    those sites); a call that resolves one clip and one face in different arguments is a pair wherever it appears."""
+    clips = set(F.clip_classes({'clips': D.tiers()}, F.vocabulary())[0])
+    faces = set(F.classified_faces(D.registry(), F.vocabulary()))
+    out, seen = [], set()
+    for path in D.java_files():
+        text = D.blank_comments(D.java_text(path))
+        mask = masked_strings(text)
+        for match in CALL.finditer(mask):
+            if match.group(1) in NO_CALL:
+                continue
+            line = mask.count('\n', 0, match.start()) + 1
+            named = {}
+            for index, arg in enumerate(D.split_args(call_body(text, match.end()))):
+                clip_ids, face_ids = argument_ids(path, line, arg, clips, faces)
+                for kind, values in (('clip', clip_ids), ('face', face_ids)):
+                    if len(values) == 1:
+                        named.setdefault(index, {})[kind] = next(iter(values))
+            # A value that is both a clip and a face id (the clip puff, the face puff) is the clip when the call has another face
+            # and the face when it has another clip: the one free side decides its role.
+            clip_only = [i for i, kinds in named.items() if set(kinds) == {'clip'}]
+            face_only = [i for i, kinds in named.items() if set(kinds) == {'face'}]
+            either = [i for i, kinds in named.items() if len(kinds) == 2]
+            if len(clip_only) == 1 and len(face_only) == 1:
+                clip_at, face_at = clip_only[0], face_only[0]
+            elif len(either) == 1 and not clip_only and len(face_only) == 1:
+                clip_at, face_at = either[0], face_only[0]
+            elif len(either) == 1 and not face_only and len(clip_only) == 1:
+                clip_at, face_at = clip_only[0], either[0]
+            else:
+                continue
+            key = (D.rel(path), line, match.group(1), named[clip_at]['clip'], named[face_at]['face'])
+            if key in seen:
+                continue
+            seen.add(key)
+            out.append((f'{key[0]}:{line} {key[2]}', key[3], key[4]))
+    return out
+
+
+def clip_swap_problems(moments=None, java=True):
+    """Authored clip and face pairs the runtime clip gate would replace (PresentationFit.clipFor): the face is of the negative pole,
+    the clip's fit class does not carry it and the clip's `else` does, so the player sees the other clip with no warning. Runtime-only
+    cases: a face the face gate caps or substitutes before the clip is written (a joy clamped to a plain face, a row's decaying hold),
+    a face a behavior, a state override or the arbiter's own chain chooses at runtime, and pairs built from parameters or correlated
+    branches a static scan cannot resolve."""
+    vocab = F.vocabulary()
+    faces = F.classified_faces(D.registry(), vocab)
+    tags = F.tag_table(vocab)
+    fits, _ = F.clip_classes({'clips': D.tiers()}, vocab)
+    poles = F.pole_of(F.transitions())
+    pairs = authored_clip_faces(moments) + (java_clip_faces() if java else [])
+    found = []
+    for where, clip, face in pairs:
+        replaced = clip_swaps(fits, faces, tags, poles, clip, face)
+        if replaced != clip:
+            found.append(f'{where}: the authored clip {clip} would be replaced by {replaced} for face {face}')
+    return sorted(set(found))
 
 
 @lru_cache(None)
@@ -430,7 +587,7 @@ def runtime_problems():
 
 
 def problems(allow):
-    found = face_problems() + hold_problems() + state_override_problems() + selector_problems() + runtime_problems()
+    found = face_problems() + hold_problems() + state_override_problems() + selector_problems() + runtime_problems() + clip_swap_problems()
     hard, soft, java = classification()
     found += hard + class_gate(allow, soft, java)
     pairs = identical_pairs()

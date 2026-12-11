@@ -965,7 +965,7 @@
         [
           0,
           1.4,
-          "chewing_closed"
+          "puff"
         ]
       ],
       "lore": "Project rule: an afloat hat owner holds position, turns the body to the water-facing rear side selected by the boat, and braces low while actual waste falls outside the hat. This is ordinary toileting, never a child-care or feeding posture.",
@@ -1044,7 +1044,7 @@
         [
           0,
           1.6,
-          "pursed"
+          "neutral"
         ]
       ],
       "lore": "EH22-005 braid-held stick (the real vanilla stick she picked up; yukkuri make no tools); N09 mouth-held stick is a documented alternative. Project design: the braid tuft wraps the stick's top; the power half (markers power_start..power_end) draws the lower end aft through the water, the blade in from the catch to the finish (aquatic_tools.stroke) with a small root swing (braid_sweep) and the lower braid turning after the stick, the recovery curls the tail further out (braid_raise, a share of paddle_shared.curl), lifting the stick out and swinging it forward. Body pitch -5..+1.5, roll <= 1, a shoulder yaw twist and a drive squash leading the braid by body_lead_seconds. Braid bend and the hull gate: contact-safe/README.md.",
@@ -1111,7 +1111,7 @@
         [
           0,
           1.6,
-          "pursed"
+          "neutral"
         ]
       ],
       "lore": "Project design (user 2026-11-05 feedback 8: rowing without a stick the braid must really touch the water): boat_paddle's stroke with the bare braid. Seated low in the basin her braid only reaches the water beyond the brim when she leans out to her braid side (`lean` degrees of roll, her pitch scaled by `pitch_share` so the two stay within 12; `lean_out` an [x, z] shift that way and a little forward, so her rear hair stays off the basin wall) and draws the braid taut over the brim (`lean_stretch`, up to that share longer along it, as hat.py stretches it), from the catch through the pull. The tuft end follows `braid_path` as one closed curve (`braid_curve` loop): from the shared boat rest tuck out and down into the water at the catch (power_start), drawn aft under the hull's waterline (`stroke.water` hull: hull_forms, the waterline boat_paddle's blade aims under; at least half `stroke.depth` under through the whole power half) to the finish (power_end), lifted out and swung back to the rest tuck. The loop's seam (t=0) is the rest tuck with her upright, so a drift turn hands over without a jump. Markers `contact` and `stroke` are where the tuft really enters and leaves the water (aquatic_tools.stroke_gate); hull_gate keeps the braid out of the hull.",

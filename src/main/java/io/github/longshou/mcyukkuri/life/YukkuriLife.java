@@ -2129,7 +2129,7 @@ public final class YukkuriLife {
         if (!supply.guards(personality.temperament(), entity.skills().grade(Ability.FOOD_GUARD), peer.family().careParentOf(entity), need))
             return false;
         entity.getLookControl().setLookAt(peer, 30, 30);
-        dishPuffing = Performances.play(entity, "joy.guard_dish", Facts.of("dish_guard_claim"));
+        dishPuffing = Performances.play(entity, "anger.dish_guard", Facts.of("dish_guard_claim"));
         GameplayLog.event(entity, "meal", "dish claimed supply={} kind={} peer={} accepted={}", targetBlock,
                 supply == SupplyGuard.WATER ? "water" : "bowl", peer.getUUID(), dishPuffing);
         return dishPuffing;

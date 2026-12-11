@@ -168,6 +168,14 @@
       "check": null,
       "todo": "den_raid：窝袭者偶发不出发（缺 den raid approach／bite 记录；主线 c6193cdd6 本机 2/4、rain-fixes 分支 1/4，同一签名，原因未查）。",
       "since": "c6193cdd6"
+    },
+    {
+      "id": "25",
+      "scene": "food_contest",
+      "signature": "the winner did not pick up the apple after the verdict",
+      "check": null,
+      "todo": "food_contest：胜者判定后偶发不捡苹果（f6aee379d 1/3）。判定后 planWait=30 期间先起闲逛，苹果转出 ±40° 视锥，食物扫描再看不到奖品；归争斗收尾包（胜者取走奖品）修。",
+      "since": "f6aee379d"
     }
   ]
 }

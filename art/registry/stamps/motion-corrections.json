@@ -91,12 +91,12 @@
       "src/main/resources/assets/mcyukkuri/yukkuri/": "0418047a4221b1d373435bc5552331f34cec81a46538bfee7c46affebef7b033",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "776731089ae2346bbfa548f7ae5b6f608fab81ded9bf88c570c9ddd60cf47ab3",
       "src/main/resources/assets/mcyukkuri/yukkuri_props/": "f1ad659d789b44fd0da5c940cc9be385b3e87ee5bff63c5eb468abc0f7e27dda",
-      "standards/yukkuri-library/expressions/": "e48f786ccfeee00e20832dd95fff6b219592df0c427642493d2671ec803c6cf3",
+      "standards/yukkuri-library/expressions/": "f0afe4aa4164447a5c45630496b6e68164c62f1f85d3a88d59ab405f40427e87",
       "standards/yukkuri-library/interactions/aquatic-marisa-hat/": "ff7f15f182969d2c6d2d982488a5cbea6c5d8d1b63cbbbe9900101fd75955623",
       "standards/yukkuri-library/interactions/braid-water-rescue/": "3696582b28bc1f120e62d94a906eea8d5155645182f9d5e9348b6f53b9e9658d",
       "standards/yukkuri-library/interactions/marisa-hat-vessel/": "e8c7bea7b308cec1da6ca77b1078882550016ce53529d833b5df047d1a657ac7",
       "standards/yukkuri-library/interactions/toilet-contact/": "3bcd17372d71ab9742692fdd0920ae7b83960a3a2b3ca17b246fe7e90a11a3d4",
-      "standards/yukkuri-library/motions/": "dc4e9e64081711ee8da3434d9b8dc052f97893000a345179c6b9500ab76b3423",
+      "standards/yukkuri-library/motions/": "ee39062f69143dbceefa3a11cd06583e5ffb293ee6229643a4f30ccad0e6b8d5",
       "standards/yukkuri-library/motions/base/": "e3ee6279ea66c48ebd52e660e6c61b2d97ab250a6d7e9ba452740dea392eaea6",
       "standards/yukkuri-library/motions/composite/": "d805a603bcb7863152084130e29270859ce499e0ce1e48e43a738f5a9164cd33",
       "standards/yukkuri-library/motions/procedural/": "fe051948d67e0e46a79d39bcdb980ffa14d29d099681bb2886416f3c228e740d",
@@ -140,9 +140,9 @@
   "ledger": {
     "path": "art/source/motion-corrections/manifest.json",
     "kind": "motion_corrections",
-    "blob": "56821b430c90396e7b4bd8eaa6707e8221f24fba",
-    "inputs_digest": "c365593542d8045eed97b6f191fc628c2d64e93aab61cf1eac33a9e3ad96fbb9",
-    "outputs_digest": "88e4a8a495363732519eda6bea641aaebdcd67ab748e586a81e4bbb5c029d22f"
+    "blob": "408b85ecdf825a42d0651fce09ea4e3d99a8457f",
+    "inputs_digest": "a8f0a6e80a5165a00adaa6a2daa9f0a5271440c4257e6b74b2e16e805af6ea63",
+    "outputs_digest": "5f1c3a4edbc733bed63925b494dd0dca55c81342c426d0296cf828fd381594a2"
   },
   "input_slices": {
     "texture_names": "bf7509a89eae15844f47cfa513c41211d9f760f5fbe7402558a5fe934ac5c5c1"

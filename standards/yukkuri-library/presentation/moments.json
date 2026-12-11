@@ -4109,19 +4109,7 @@
           "faces": [
             [
               0,
-              "envy"
-            ],
-            [
-              0.5,
-              "hmph"
-            ],
-            [
-              1.0,
               "puff_open"
-            ],
-            [
-              2.3,
-              "hmph"
             ]
           ],
           "emote": "anger"
@@ -5716,20 +5704,6 @@
           "intensity": 1,
           "tempo": 1,
           "faces": [[0, "satisfied"]]
-        }
-      ]
-    },
-    "joy_puff_smug_short_t60": {
-      "loop": false,
-      "hold": "SHORT",
-      "lean": {"friendliness": 0},
-      "ticks": 60,
-      "steps": [
-        {
-          "clip": "puff",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "smug"]]
         }
       ]
     },
@@ -8627,7 +8601,6 @@
     "joy.wild_kin": {"family": "joy", "cause": "affection", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_happy_medium"}]},
     "joy.wild_greeting": {"family": "joy", "cause": "greeting", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_happy_medium"}]},
     "joy.lick_wound": {"family": "joy", "cause": "affection", "tag": "content", "intensity": 1, "rows": [{"row": "joy_idle_closed_smile_short"}]},
-    "joy.guard_dish": {"family": "joy", "cause": "confront", "tag": "threat", "intensity": 3, "rows": [{"row": "joy_puff_smug_short_t60"}]},
     "joy.thank_help": {"family": "joy", "cause": "affection", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_bow_closed_smile_short"}]},
     "joy.thaw_warm": {"family": "joy", "cause": "rest", "tag": "content", "intensity": 1, "rows": [{"row": "joy_idle_satisfied_medium"}]},
     "joy.toilet_relief": {"family": "joy", "cause": "toilet", "tag": "relief", "intensity": 2, "rows": [{"row": "joy_idle_happy_short"}]},
