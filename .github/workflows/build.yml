@@ -43,7 +43,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           # The mod build only reads src/ and the Gradle wrapper; skip the large art trees. The gates also read the small face,
-          # motion-catalogue, presentation and face-part palette sources (a few MB).
+          # motion-catalogue, presentation and face-part palette sources (a few MB), and the presentation gate reads the
+          # toilet-contact clip faces (face_catalog_data.clip_faces).
           sparse-checkout: |
             src
             gradle
@@ -53,6 +54,7 @@ jobs:
             standards/yukkuri-library/motions
             standards/yukkuri-library/components/common
             standards/yukkuri-library/tools
+            standards/yukkuri-library/interactions/toilet-contact
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
