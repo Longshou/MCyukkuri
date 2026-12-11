@@ -178,6 +178,7 @@ public enum YukkuriAction {
     REJECT_OR_SPIT("reject_or_spit"),
     SPIT_ALONE("spit_alone"),
     FAREWELL("farewell"),
+    TURN_AWAY_TEARFUL("turn_away_tearful"),
     // Motion library gaps (lore recipe base-motions): the watch kept at a pane and its weary form, the hair and tail mood displays
     // shown with a face-only reaction (braid, sideburns, Chen tails; other forms move only the body), and Patchouli's cough.
     CROUCH_WATCH("crouch_watch"),

@@ -11,7 +11,7 @@
     "birth": {"clips": ["labor", "boat_labor", "midwife", "postpartum", "first_wake", "hat_hold", "hat_hold_aq", "hat_off_self", "hat_on_self", "hat_off_self_aq", "hat_on_self_aq"], "braid_follow": true, "birth_pose": true},
     "badge": {"clips": ["snatch_pull", "stand_ground", "offer_bite", "eat", "drink", "first_toilet_assist", "newborn_crawl", "nest_harvest", "nest_place", "nest_spread", "greet", "hat_off_aq", "hat_on_aq", "water_plunge", "water_recover"], "braid_follow": true},
     "distress": {"clips": ["hat_stumble", "hat_jostle", "water_plunge", "water_struggle", "water_struggle_tail", "water_flail", "water_flail_tail", "water_gasp", "water_recover", "boat_reassure", "boat_alarm_call", "boat_alarm_wait", "boat_answer_call", "boat_calm", "braid_rescue_reach", "braid_rescue_hold", "braid_rescue_settle", "water_hat_flip", "water_hat_grip", "water_hat_climb", "hat_brim_offer", "hat_hop_up", "water_bob_lunge", "hat_slide_over", "water_mouth_grip", "water_hat_shake", "water_hat_push", "boat_nudge_young", "braid_reach_low"]},
-    "base-motions": {"clips": ["lunge_ram", "glass_press", "nod", "stamp", "walk_look_back", "run", "frail_walk", "weak_crawl", "reject_or_spit", "spit_alone", "farewell", "snuggle_right", "snuggle_left", "crouch_watch", "crouch_watch_weary", "mood_flutter", "mood_flick", "mood_droop", "cough_mukyu", "rump_dance", "rump_dance_aq", "boat_rump_dance"], "braid_follow": true, "side_profile": true},
+    "base-motions": {"clips": ["lunge_ram", "glass_press", "nod", "stamp", "walk_look_back", "run", "frail_walk", "weak_crawl", "reject_or_spit", "spit_alone", "farewell", "turn_away_tearful", "snuggle_right", "snuggle_left", "crouch_watch", "crouch_watch_weary", "mood_flutter", "mood_flick", "mood_droop", "cough_mukyu", "rump_dance", "rump_dance_aq", "boat_rump_dance"], "braid_follow": true, "side_profile": true},
     "pet": {"clips": ["think", "nervous", "proud", "joy_jump", "sulk", "hide_face", "beg", "bow", "shy", "doze_off", "struggle", "basket_in", "basket_out", "ignore", "restrain"], "braid_follow": true},
     "territory": {"clips": ["home_declare", "home_declare_timid"], "braid_follow": true},
     "sukkiri": {"clips": ["sukkiri_after_dazed", "sukkiri_after_tender", "sukkiri_after_proud", "sukkiri_after_manic", "sukkiri_pair_loop", "sukkiri_mamu_loop", "sukkiri_pair_climax", "sukkiri_mamu_climax", "sukkiri_alice_loop", "sukkiri_held_loop", "sukkiri_held_climax", "sukkiri_alice_chase"], "braid_follow": true},
@@ -8729,6 +8729,158 @@
       "triggers": [
         "pinned under a mantling predator (future wiring package)"
       ]
+    },
+    "turn_away_tearful": {
+      "label": "背身回望",
+      "duration": 6.0,
+      "loop": false,
+      "requires": [
+        "all"
+      ],
+      "height_keys": [
+        [0.0, 1.0],
+        [0.25, 0.97],
+        [0.52, 0.94],
+        [0.85, 0.93],
+        [1.3, 0.94],
+        [1.7, 0.9],
+        [2.1, 0.94],
+        [2.9, 1.05],
+        [3.9, 1.02],
+        [4.3, 0.96],
+        [4.65, 0.92],
+        [4.95, 0.91],
+        [5.45, 0.885],
+        [6.0, 0.91]
+      ],
+      "reach_keys": [
+        [0.0, 0.0],
+        [0.25, 0.06],
+        [0.52, 0.14],
+        [0.85, 0.02],
+        [1.2, 0.0],
+        [6.0, 0.0]
+      ],
+      "pitch_keys": [
+        [0.0, 0.0],
+        [0.25, -5.0],
+        [0.52, -10.5],
+        [0.85, -8.5],
+        [1.3, -9.0],
+        [1.7, -10.0],
+        [2.1, -8.5],
+        [2.9, 2.5],
+        [3.9, 0.5],
+        [4.3, -5.0],
+        [4.65, -8.0],
+        [4.95, -9.0],
+        [5.45, -9.5],
+        [6.0, -9.0]
+      ],
+      "yaw_keys": [
+        [0.0, 0.0],
+        [1.3, 0.0],
+        [1.7, 12.0],
+        [2.1, 0.0],
+        [2.9, 148.0],
+        [3.9, 142.0],
+        [4.3, 70.0],
+        [4.65, 18.0],
+        [4.95, 0.0],
+        [6.0, 0.0]
+      ],
+      "roll_keys": [
+        [0.0, 0.0],
+        [0.52, 0.0],
+        [0.85, 2.4],
+        [1.15, -2.2],
+        [1.35, 0.0],
+        [1.7, 1.5],
+        [2.1, 0.0],
+        [2.9, 1.5],
+        [3.9, 0.0],
+        [4.3, 2.5],
+        [4.65, -2.0],
+        [4.95, 0.0],
+        [6.0, 0.0]
+      ],
+      "display": {
+        "braid": {
+          "forward_keys": [
+            [0.0, 0],
+            [0.52, 28],
+            [1.3, 34],
+            [1.7, 36],
+            [2.1, 32],
+            [2.9, 10],
+            [3.9, 14],
+            [4.95, 34],
+            [5.5, 22],
+            [6.0, 0]
+          ],
+          "out_keys": [
+            [0.0, 0],
+            [1.3, 6],
+            [2.1, 6],
+            [2.9, 3],
+            [4.95, 6],
+            [6.0, 0]
+          ],
+          "lag": 0.18
+        },
+        "sideburn": {
+          "forward_keys": [
+            [0.0, 0],
+            [0.55, 18],
+            [1.3, 24],
+            [2.1, 24],
+            [2.9, 8],
+            [3.9, 12],
+            [4.95, 25],
+            [5.5, 14],
+            [6.0, 0]
+          ],
+          "out_keys": [
+            [0.0, 0],
+            [1.3, 4],
+            [4.95, 4],
+            [6.0, 0]
+          ]
+        },
+        "cheek_lock": {
+          "forward_keys": [
+            [0.0, 0],
+            [1.3, 10],
+            [2.1, 10],
+            [2.9, 4],
+            [4.95, 10],
+            [6.0, 0]
+          ],
+          "out_keys": [
+            [0.0, 0],
+            [1.3, 1],
+            [4.95, 1],
+            [6.0, 0]
+          ]
+        },
+        "tail": {
+          "out_keys": [
+            [0.0, 0],
+            [1.3, -15],
+            [2.1, -16],
+            [2.9, -8],
+            [4.95, -16],
+            [5.5, -8],
+            [6.0, 0]
+          ],
+          "lag": 0.2
+        }
+      },
+      "faces": [],
+      "lore": "Project design (general tearful turn-away refusal, PD-31, M4/M7): a clear forward bow-nudge while facing the other (0..0.7s, reach 0.14, pitch -10.5), settling into a bowed turned-away droop with sigh slump and limp hair/braid/tail as the body turns away (0.7..2.1s), a slow hesitant look back over the clear non-braid shoulder (+148..+142 deg, held 1.0 s, 2.1..3.9s), then turning back away with two heavy rocking steps into a quiet bowed aftermath matching droop's start pose (pitch -9, height 0.91) for a seamless handoff. Combined pitch + roll stays <= 11.5 degrees with zero high-frequency tremor; the face is the caller's.",
+      "triggers": [
+        "sad.rebuff_child (tearful refusal / turning away from a pleading child)"
+      ]
     }
   },
   "flourishes": {
@@ -8760,7 +8912,7 @@
       "applies": "reimu forms whose hand bones carry hair"
     },
     "lock_arc": {
-      "clips": ["home_declare", "home_declare_timid", "mood_flutter", "mood_flick", "mood_droop", "sneeze_c"],
+      "clips": ["home_declare", "home_declare_timid", "mood_flutter", "mood_flick", "mood_droop", "sneeze_c", "turn_away_tearful"],
       "sideburn": {"weights": [0.01, 0.10, 0.22, 0.28, 0.24, 0.15], "sag": 0.35, "droop": 0.42},
       "cheek_lock": {"weights": [0.02, 0.08, 0.16, 0.24, 0.28, 0.22], "sag": 0.52, "droop": 0.52},
       "lore": "Reimu's thin sideburn and Patchouli's thick cheek lock each bend into one drape arc plus a hanging tip (braid_keys.lock_tracks; the posed target, the game simulation pose/HairSim.java adds the follow-through), with species-distinct shape and direction: a clip's display `out_keys`/`forward_keys`/`wags`/`forward_wags` (and a hair_chain_keys `guide`) are the degrees the lock's tip chord takes away from the head and forward, never the root's turn. Reimu's thinner sideburn puts stronger curvature across the exposed hair above the cuff (`lock_1..3`) with a smooth transition into the rigid paper tube (`lock_4`) and a softly hanging hair tip (`droop`) across both dry and water clips. Patchouli's thick cheek lock keeps its ground-resting forward curl (`forward_keys` + `forward_wags`, `out` near zero, heavier `sag`/`droop` so the tuft stays low toward the ground, smaller amplitude than Reimu). Clips outside the list keep the root-only display (cold_*: amplitude <= 6 degrees, first and last frames equal)",

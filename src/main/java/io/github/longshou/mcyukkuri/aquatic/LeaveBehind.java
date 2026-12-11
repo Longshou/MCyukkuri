@@ -61,6 +61,10 @@ final class LeaveBehind implements Intent {
     private static final int WATCH = 2400, SHOVE = 3, PLEA_WAIT = 1500;
     /** Holds (ticks) when answering an interceding sibling: soothing beat, cold ignore/blocked-nudge flick, and speech-turn wait. */
     private static final int SOOTHE_HOLD = 50, IGNORE_HOLD = 36, ANSWER_QUIET_WAIT = 180;
+    /** Tearful drive-off choreography: tick within verdict beat to turn aside (matches mood_droop 2.4 s), reluctant bow-nudge hold before turning back (0.7 s),
+     *  and aside yaw offset (degrees) held until the child pleads. */
+    private static final int VERDICT_TURN_AT = 48, NUDGE_BEAT_TICKS = 14;
+    private static final float ASIDE_YAW = -65f;
 
     private enum Stage { FIRST, AGAIN, LAST }
 
@@ -215,11 +219,13 @@ final class LeaveBehind implements Intent {
                 }
                 line = memo.ferry ? ReactionSpeech.leftAshore(memo.coldParent, memo.stage != Stage.FIRST, memo.stage == Stage.LAST) : "keep_child";
             }
-            case DRIVE_TEARFUL -> { face = "puff_teary"; line = memo.leftTooOften ? "drive_child_tearful_left" : "drive_child_tearful"; }
+            case DRIVE_TEARFUL -> { face = "teary_frown"; line = memo.leftTooOften ? "drive_child_tearful_left" : "drive_child_tearful"; clip = YukkuriAction.MOOD_DROOP; }
             default -> { face = "angry"; line = memo.leftTooOften ? "drive_child_cold_left" : "drive_child_cold"; clip = YukkuriAction.MOOD_FLICK; }
         }
         // Her verdict look holds now; the rescue chatter still running as she turns would otherwise swallow the line (Encounter.sulk).
-        parent.showWithDeferredLine(clip, beat, face, line, FaceTier.Tier.LONG, SAY_PRIORITY, said ->
+        // The clock consumes the first tick immediately. Keep the bow through the last tick before the order.
+        int clipTicks = memo.verdict == Verdict.DRIVE_TEARFUL ? beat + 1 : beat;
+        parent.showWithDeferredLine(clip, clipTicks, face, line, FaceTier.Tier.LONG, SAY_PRIORITY, said ->
                 GameplayLog.event(parent, "family", "overload verdict speech tick={} beat=verdict event={} face={} holdEnd={} spoken={}",
                         said.tick() < 0 ? "none" : said.tick(), line, face, said.holdEnd(), said.spoken()));
         parent.beat("verdict", face, line);
@@ -244,9 +250,15 @@ final class LeaveBehind implements Intent {
 
     private float yaw() { return SurfaceApproach.yaw(parent.position(), child.position()); }
 
-    /** She turns to the child and holds the look; a child the hull left ashore answers at the end of her words and she keeps looking a
+    /** She turns to the child and holds the look; a tearful driver bows with her words and turns partway aside; a child the hull left ashore answers at the end of her words and she keeps looking a
      *  moment, and only then does the intent end. */
     private List<Supplier<Step>> derive() {
+        if (memo.verdict == Verdict.DRIVE_TEARFUL) {
+            return List.of(() -> new Step.Do(new Face(yaw())),
+                    () -> new Step.Wait(() -> parent.level().getGameTime() - started >= VERDICT_TURN_AT, VERDICT_TURN_AT + 16, null),
+                    () -> new Step.Do(new Face(yaw() + ASIDE_YAW)),
+                    () -> new Step.Wait(() -> parent.level().getGameTime() - started >= beat, beat + GRACE, null));
+        }
         return List.of(() -> new Step.Do(new Face(yaw())),
                 () -> new Step.Wait(() -> parent.level().getGameTime() - started >= beat, beat + GRACE, null),
                 () -> {
@@ -277,7 +289,10 @@ final class LeaveBehind implements Intent {
         memo.ordered = true;
         memo.tries = 0;
         child.drivenOut().order(parent, memo.verdict, "boat_overload");
-        if (memo.verdict == Verdict.DRIVE_TEARFUL) Departure.partingCourse(parent, child);
+        if (memo.verdict == Verdict.DRIVE_TEARFUL) {
+            Departure.partingCourse(parent, child);
+            sustainGrief(parent);
+        }
         GameplayLog.event(parent, "family", "overload orders child out child={} verdict={} in_water={}",
                 child.getUUID(), memo.verdict, child.isInWaterOrBubble());
     }
@@ -303,6 +318,14 @@ final class LeaveBehind implements Intent {
         child.beat("left_ashore_answer", answer.face(), shown ? line : "");
         child.family().toldToWait(parent, memo.coldParent);
         GameplayLog.event(child, "family", "overload left ashore child answers parent={} answer={}", parent.getUUID(), answer);
+    }
+
+    /** Hand off on the outgoing beat's last tick so a background course cannot flash between two sad poses. */
+    private static void sustainGrief(YukkuriEntity parent) {
+        if (parent.isPanicking() || parent.life().isSleeping()) return;
+        if (!parent.hasReaction() || parent.finishingReaction(YukkuriAction.MOOD_DROOP)
+                || parent.finishingReaction(YukkuriAction.TURN_AWAY_TEARFUL) || parent.finishingReaction(YukkuriAction.DROOP))
+            Performances.play(parent, "sad.rebuff_child", Facts.of("").band("wait"));
     }
 
     /**
@@ -348,19 +371,33 @@ final class LeaveBehind implements Intent {
             }
             if (readyToRebuffChild()) {
                 rebuffedChild = true;
-                return List.of(this::rebuff);
+                return rebuffSteps();
             }
-            if (child.drivenOut().phase() == DrivenOut.Phase.WAITING || child.drivenOut().holding()) {
-                return List.of(() -> new Step.Do(new Face(SurfaceApproach.yaw(parent.position(), child.position()))),
-                        () -> new Step.Wait(() -> !answeredSibling && DrivenOut.pleadingSibling(parent, child) != null
-                                || readyToRebuffChild()
-                                || child.drivenOut().phase() == DrivenOut.Phase.GOING && !child.drivenOut().holding()
-                                || satisfied(), PLEA_WAIT, null));
+            // A child can still be holding after the rebuff. Do not turn back toward it mid-clip.
+            if (!turnedBack && (child.drivenOut().phase() == DrivenOut.Phase.WAITING || child.drivenOut().holding())) {
+                sustainGrief();
+                float lookYaw = SurfaceApproach.yaw(parent.position(), child.position())
+                        + (memo.verdict == Verdict.DRIVE_TEARFUL ? ASIDE_YAW : 0);
+                return List.of(() -> new Step.Do(new Face(lookYaw)),
+                        () -> new Step.Wait(() -> {
+                            if (satisfied() || !answeredSibling && DrivenOut.pleadingSibling(parent, child) != null
+                                    || readyToRebuffChild()
+                                    || child.drivenOut().phase() == DrivenOut.Phase.GOING && !child.drivenOut().holding()) return true;
+                            sustainGrief();
+                            return false;
+                        }, PLEA_WAIT, null));
             }
             return List.of(() -> new Step.Wait(() -> {
+                if (satisfied()) return true;
+                sustainGrief();
                 if (!turnedBack) parent.getLookControl().setLookAt(child, 30, 30);
-                return satisfied();
+                return false;
             }, WATCH, null));
+        }
+
+        /** A wait can outlast several face holds. */
+        private void sustainGrief() {
+            if (memo.verdict == Verdict.DRIVE_TEARFUL) LeaveBehind.sustainGrief(parent);
         }
 
         /** Answers a bold attached sibling who stepped between her and the driven child: soothes, nudges back (shared Push with
@@ -423,23 +460,43 @@ final class LeaveBehind implements Intent {
         }
 
         /** A pleader at her feet is turned away (the child's plea then ends); a child that did not plead needs nothing. */
-        private Step rebuff() {
-            if (!child.drivenOut().pleaderAtParent()) return new Step.Wait(() -> true, 1, null);
-            child.drivenOut().rebuffed(memo.verdict == Verdict.DRIVE_COLD);
-            DrivenOut.witnessRebuff(parent, child);
+        private List<Supplier<Step>> rebuffSteps() {
             if (memo.verdict == Verdict.DRIVE_COLD) {
-                // The shove is a beat of her verdict state: LONG, so it replaces the verdict's hold and renews it.
-                var rebuff = Facts.of("");
-                if (Performances.play(parent, "anger.rebuff_shove", rebuff))
-                    parent.beat("rebuff_shove", Performances.face("anger.rebuff_shove", rebuff), "");
-                GameplayLog.event(parent, "family", "overload rebuffs pleader child={} how=shove", child.getUUID());
-                var centre = parent.position();
-                return new Step.Do(new Push(child, () -> SHOVE - child.position().subtract(centre).horizontalDistance()));
+                return List.of(() -> {
+                    if (!child.drivenOut().pleaderAtParent()) return new Step.Wait(() -> true, 1, null);
+                    child.drivenOut().rebuffed(true);
+                    DrivenOut.witnessRebuff(parent, child);
+                    // The shove is a beat of her verdict state: LONG, so it replaces the verdict's hold and renews it.
+                    var rebuff = Facts.of("");
+                    if (Performances.play(parent, "anger.rebuff_shove", rebuff))
+                        parent.beat("rebuff_shove", Performances.face("anger.rebuff_shove", rebuff), "");
+                    GameplayLog.event(parent, "family", "overload rebuffs pleader child={} how=shove", child.getUUID());
+                    var centre = parent.position();
+                    return new Step.Do(new Push(child, () -> SHOVE - child.position().subtract(centre).horizontalDistance()));
+                });
             }
-            turnedBack = true;
-            if (Performances.play(parent, "sad.rebuff_child", Facts.of(""))) parent.beat("rebuff_turn_back", "cry", "");
-            GameplayLog.event(parent, "family", "overload rebuffs pleader child={} how=turn_back", child.getUUID());
-            return new Step.Do(new Face(SurfaceApproach.yaw(parent.position(), child.position()) + 180));
+            float[] toward = {0};
+            long[] nudgeUntil = {0};
+            boolean[] fired = {false};
+            // Face the pleader briefly for turn_away_tearful's reluctant forward bow-nudge, then turn 180 deg away so the clip's
+            // shoulder look-back and drooping aftermath play cleanly on top of the turned-away body yaw.
+            return List.of(
+                    () -> {
+                        if (!child.drivenOut().pleaderAtParent()) return new Step.Wait(() -> true, 1, null);
+                        fired[0] = true;
+                        child.drivenOut().rebuffed(false);
+                        DrivenOut.witnessRebuff(parent, child);
+                        turnedBack = true;
+                        var rebuff = Facts.of("");
+                        if (Performances.play(parent, "sad.rebuff_child", rebuff))
+                            parent.beat("rebuff_turn_back", Performances.face("sad.rebuff_child", rebuff), "");
+                        GameplayLog.event(parent, "family", "overload rebuffs pleader child={} how=turn_back", child.getUUID());
+                        toward[0] = SurfaceApproach.yaw(parent.position(), child.position());
+                        nudgeUntil[0] = parent.level().getGameTime() + NUDGE_BEAT_TICKS;
+                        return new Step.Do(new Face(toward[0]));
+                    },
+                    () -> fired[0] ? new Step.Wait(() -> parent.level().getGameTime() >= nudgeUntil[0] || satisfied(), NUDGE_BEAT_TICKS + 6, null) : null,
+                    () -> fired[0] ? new Step.Do(new Face(toward[0] + 180)) : null);
         }
 
         @Override public void ended(IntentRunner.Result result) {

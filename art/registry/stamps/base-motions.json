@@ -167,10 +167,10 @@
     "java"
   ],
   "input_slices": {
-    "lore_recipe_slice": "702ed608c82336d880d8edc8852028875dc7dccd050f2e0d810fd8e8bb9e91da",
+    "lore_recipe_slice": "6c8e85e576f7c67d2494844c1fad2a01dd84b53546264a3dfd461409cef89526",
     "texture_names": "bf7509a89eae15844f47cfa513c41211d9f760f5fbe7402558a5fe934ac5c5c1"
   },
   "output_slices": {
-    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "759f7ca132399bdb5d2abf6bb0020c19229594948a101bd18be8974c3f7fcac1"
+    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "36a1a1156a50dc5f557a2f4003eb7221baf161e576a2198db00024a727f24c02"
   }
 }

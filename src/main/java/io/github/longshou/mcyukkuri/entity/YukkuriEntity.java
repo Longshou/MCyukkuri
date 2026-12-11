@@ -1271,6 +1271,12 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     }
 
     public boolean hasReaction() { return reactionTicks > 0 && !reactionEvent.equals("need_tell"); }
+    /** Called from a goal before aiStep decrements the timer and publishes this tick's pose.
+     *  Only the owner of the outgoing clip may hand off early, never across an authored follow-up. */
+    public boolean finishingReaction(YukkuriAction clip) {
+        return reactionTicks == 1 && reactionAction == clip && reactionAfter == null
+                && reactionStartedAt != level().getGameTime();
+    }
     /** A reaction face is still being held or calming down (not an ambient need tell): an ambient cue must wait for it to finish. */
     public boolean faceHeld() { return !reactionDecorative && level().getGameTime() < fadeEnd; }
     /** Logs one beat of a performance with the face that is really shown next (declared face and line event; {@code ""} for none). */
