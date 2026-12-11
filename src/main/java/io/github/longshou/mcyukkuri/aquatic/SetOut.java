@@ -81,11 +81,8 @@ final class SetOut implements Intent, FamilyRendezvous {
     private final Set<UUID> sticks = new HashSet<>();
     /** The young she already hesitated before this setting out. */
     private final Set<UUID> paused = new HashSet<>();
-    /** The young she told to wait at the food this setting out. */
+    /** The young she told to stay on this safe bank while she fetches the sibling left across the water. */
     private final Set<UUID> toldStay = new HashSet<>();
-    /** The tick food on her bank was last asked about, and the answer. */
-    private long foodAsked = -1;
-    private boolean foodHere;
     /** The far shores she already walked to this setting out (the berth was still none there): not chosen again. */
     private final Set<BlockPos> shores = new HashSet<>();
     private int calls;
@@ -177,11 +174,9 @@ final class SetOut implements Intent, FamilyRendezvous {
         // a bounded time before she casts off, and then it is one that did not come
         if (hat != null && expecting(y, hat)) return "convoy";
         var headcount = owner.family().headcount();
-        // The children with her stand where food of hers lies while the one she left on the far bank waits for her, and her hull cannot
-        // take them all: she goes back for that one first, empty, and the others stay and eat (it is the one she left, and the hull's
-        // load is why she went in two trips)
-        // (decided on the bank, kept once she sits in the hat: the food is read from where she stands)
-        if (toldStay.contains(y.getUUID()) || stayAtTheFood(y, headcount)) {
+        // The children with her stand on safe dry ground while the one she left on the far bank waits for her, and her hull cannot
+        // take them all: she goes back for that one first, empty, and the others stay here (no leftover food on this bank required).
+        if (toldStay.contains(y.getUUID()) || stayForFerry(y, headcount)) {
             // told once, where it stands (she is coming back): it does not hop after her hull
             if (toldStay.add(y.getUUID())) y.family().toldToWait(owner, false);
             return "ferry_stay";
@@ -192,25 +187,15 @@ final class SetOut implements Intent, FamilyRendezvous {
         return account == Headcount.Account.LEFT_RETURN || account == Headcount.Account.LEFT_FINAL ? "left" : null;
     }
 
-    /** She stands on a bank with food of hers, a child she left meaning to return for is away across the water, and her hull cannot take
-     *  that child with the children who are with her: those with her stay. */
-    private boolean stayAtTheFood(YukkuriEntity y, Headcount headcount) {
-        if (!AquaticLife.ashore(owner) || !AquaticLife.ashore(y)) return false;
+    /** She stands on safe dry ground in fair weather while a child she left meaning to return for is away across the water, and her
+     *  hull cannot take that child with the children who are with her: those already brought to this bank stay here. */
+    private boolean stayForFerry(YukkuriEntity y, Headcount headcount) {
+        if (!AquaticLife.ashore(owner) || !AquaticLife.ashore(y) || owner.isPanicking() || AquaticLife.rain(owner)) return false;
         var away = headcount.away();
         if (away.isEmpty()) return false;
         var all = new ArrayList<>(headcount.withHer());
         for (var child : away) if (!all.contains(child)) all.add(child);
-        return all.contains(y) && !away.contains(y) && !AquaticGoal.hullTakes(owner, all) && foodHere();
-    }
-
-    /** Food of hers lies on this bank where she can walk to it (asked once a tick). */
-    private boolean foodHere() {
-        long now = owner.level().getGameTime();
-        if (foodAsked != now) {
-            foodAsked = now;
-            foodHere = AquaticGoal.foodAshore(owner, true) != null;
-        }
-        return foodHere;
+        return all.contains(y) && !away.contains(y) && !AquaticGoal.hullTakes(owner, all);
     }
 
     /** A young she sees getting ready to convoy, within the bounded wait that starts when she first sees one (her count comes from what

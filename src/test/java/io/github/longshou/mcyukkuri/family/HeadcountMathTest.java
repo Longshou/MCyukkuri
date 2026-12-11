@@ -68,10 +68,10 @@ class HeadcountMathTest {
 
     @Test void theReturnPullOnlyRisesAndTopsOut() {
         int lo = returnLo(65), hi = returnHi(65);
-        assertEquals(400 + 3 * 35, lo);
+        assertEquals(160 + 2 * 35, lo);
         assertEquals(0, ramp(0, lo, hi));
         assertEquals(0, ramp(lo, lo, hi));
-        assertEquals(.5, ramp(lo + 700, lo, hi), .001);
+        assertEquals(.5, ramp(lo + 300, lo, hi), .001);
         assertEquals(1, ramp(hi, lo, hi));
         assertEquals(1, ramp(hi + 100000, lo, hi));
         assertTrue(returnLo(90) < returnLo(15), "the attached turn back sooner");

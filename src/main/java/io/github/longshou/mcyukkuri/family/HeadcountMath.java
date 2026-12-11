@@ -59,10 +59,10 @@ public final class HeadcountMath {
         return elapsed >= hi ? 1 : (double) (elapsed - lo) / (hi - lo);
     }
 
-    /** The ramp starts after 400..700 ticks and tops out 1400 ticks later: the attached turn back sooner. */
-    public static int returnLo(int attachment) { return 400 + 3 * (100 - clamp(attachment)); }
+    /** The ramp starts after 160..360 ticks and tops out 600 ticks later: the attached turn back sooner, without stalling minutes on a ferry. */
+    public static int returnLo(int attachment) { return 160 + 2 * (100 - clamp(attachment)); }
 
-    public static int returnHi(int attachment) { return returnLo(attachment) + 1400; }
+    public static int returnHi(int attachment) { return returnLo(attachment) + 600; }
 
     /** The 4x4 block region a position lies in, as one key: a sound from another region is new evidence, the same one is not. */
     public static long region(int x, int z) { return ((long) (x >> 2) << 32) ^ (z >> 2 & 0xffffffffL); }

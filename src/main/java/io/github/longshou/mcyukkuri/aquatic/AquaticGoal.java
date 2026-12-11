@@ -214,12 +214,21 @@ final class AquaticGoal extends Goal {
         var life = body.life();
         boolean dusk = AquaticLife.dusk(body.level()), rain = AquaticLife.rain(body), stick = AquaticLife.stick(body);
         double hunger = Math.max(0, num("hunger_from", 55) - life.nutrition()) * num("hunger_slope", 3);
-        // Hunger draws her to the bank, or keeps her there, only while food of hers lies there: a bank without it feeds her nothing,
-        // and she looks for food on the water instead (her stores, food afloat). Starvation stays real.
+        var young = AquaticLife.young(body);
+        boolean hasLarderFood = hat != null && HullLarder.of(hat) != null && HullLarder.of(hat).has(life::seeksFood);
+        // Fair-weather hungry young with no hat stores also pull her across water for food (never in rain: open hulls take rain damage).
+        double youngHunger = !rain && !dusk && !hasLarderFood
+                ? young.stream().filter(y -> aboard ? AquaticLife.aboard(y, hat) || y.getVehicle() == body : AquaticLife.ashore(y) && !y.isPassenger())
+                        .mapToDouble(y -> Math.max(0, num("hunger_from", 55) - y.life().nutrition()) * num("hunger_slope", 3))
+                        .max().orElse(0)
+                : 0;
+        double foodNeed = Math.max(hunger, youngHunger);
+        // Hunger (hers, or a hungry dependent's in fair weather) draws her to the bank, or keeps her there, only while food of hers
+        // lies there: a bank without it feeds nobody, and she looks across the water instead. Starvation stays real.
         // Ashore it is food she can walk to; afloat, food lying on a bank she could land beside.
-        var foodItem = hunger > 0 ? foodAshore(body, !aboard) : null;
+        var foodItem = foodNeed > 0 ? foodAshore(body, !aboard) : null;
         boolean landFood = foodItem != null;
-        double landHunger = landFood ? hunger : 0;
+        double landHunger = landFood ? foodNeed : 0;
         // Rain she has taken past her own tolerance (the interval her young hide by: timid and clever turn for the bank at the first
         // drops, bold ones once soaked) draws her ashore; thunder draws by her boldness.
         var personality = life.personality();
@@ -248,7 +257,6 @@ final class AquaticGoal extends Goal {
         pressure = Math.min(100, Math.max(Math.max(landHunger, weather), Math.max(nightAshore ? num("night_pull", 60) : 0, rain ? num("rain_pull", 60) : 0)));
         if (saving) LeaveBehind.keep(body);
         LeaveBehind.offer(out, body, steadyFooting() && !saving);
-        var young = AquaticLife.young(body);
         // Finish the first meal/toilet care ashore; a crawling child can gather for a braid lift without learning to jump.
         var unloadedNewborns = young.stream().filter(y -> !y.isPassenger() && y.family().stage() == FamilyLife.Stage.BABY && y.childhood().isNewborn()
                 && y.childhood().shouldStayWithParents()).toList();
@@ -284,9 +292,9 @@ final class AquaticGoal extends Goal {
             boolean overladen = overladen(body, hat);
             // a hungry young set down on the bank is fed there first (the ground feed takes a portion from the hull's stores beside the bank)
             boolean feedDue = feedDue(body, hat);
-            // Hungry with nothing on this bank to eat, the water is where she looks for food (from afloat she sees the banks across it):
-            // that is an errand, so a child her hull refused does not keep her ashore starving (the refused one waits as she left it).
-            double hungerSeek = landFood ? 0 : hunger;
+            // Hungry (herself or a dependent in fair weather) with nothing on this bank to eat, the water is where she looks for food
+            // (from afloat she sees the banks across it): that is an errand, so a child her hull refused does not keep them ashore starving.
+            double hungerSeek = landFood ? 0 : foodNeed;
             double setOut = asleep || noRoom && hungerSeek == 0 || searching || birth || nursery || overladen || feedDue ? 0
                     : num("water_life", 60) + hungerSeek - 2 * pull - (nightAshore ? num("night_pull", 60) : 0) - (rain ? num("rain_pull", 60) : 0);
             var world = List.of(body.blockPosition(), stick, nearStick, young.size(), noRoom, searching, birth, nursery, overladen, landFood, feedDue, headcount.summary());
