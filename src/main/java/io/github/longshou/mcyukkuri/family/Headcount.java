@@ -148,13 +148,14 @@ public final class Headcount {
             var person = data.person(id);
             return person == null || person.status != FamilyData.Status.ALIVE || !present.contains(id) && family.level().getEntity(id) != null;
         });
-        // She went back for a child she left and did not find it near: it is missing now, and she decides about it like any other
-        // (the pull to go back never outlasts one landing).
+        // She went back to the bank where she left a child and did not find it near: it is missing now, and she decides about it
+        // like any other (never while she is still across the water from where she left it, e.g. landed on a far food island).
         var p = e.life().personality();
         if (!e.isPassenger()) for (var entry : kids.entrySet()) {
             var kid = entry.getValue();
-            if (kid.account == Account.LEFT_RETURN && HeadcountMath.ramp(now - kid.leftAt, HeadcountMath.returnLo(p.attachment()),
-                    HeadcountMath.returnHi(p.attachment())) >= 1 && !counted(entry.getKey(), now)) reopen(entry.getKey(), kid, "return");
+            if (kid.account == Account.LEFT_RETURN && !away(entry.getKey(), kid)
+                    && HeadcountMath.ramp(now - kid.leftAt, HeadcountMath.returnLo(p.attachment()),
+                            HeadcountMath.returnHi(p.attachment())) >= 1 && !counted(entry.getKey(), now)) reopen(entry.getKey(), kid, "return");
         }
     }
 
