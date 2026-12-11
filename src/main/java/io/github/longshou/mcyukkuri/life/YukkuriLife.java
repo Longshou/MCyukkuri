@@ -2108,8 +2108,9 @@ public final class YukkuriLife {
 
     private boolean usingSupply(SupplyGuard supply, BlockPos dish) {
         if (!dish.equals(targetBlock)) return false;
-        return supply == SupplyGuard.WATER ? task == Task.DRINK && drinkTicks > 0
-                : takingFromDish() && bowlBiteTicks > 0 || meal.fromBowl() && mealTicks() > 0;
+        boolean claimed = claimedDish && bowlStand != null && bowlStand.at(entity);
+        return supply == SupplyGuard.WATER ? task == Task.DRINK && (drinkTicks > 0 || guardingDish() || claimed)
+                : takingFromDish() && (bowlBiteTicks > 0 || guardingDish() || claimed) || meal.fromBowl() && mealTicks() > 0;
     }
 
     boolean guardingDish() {
@@ -2199,9 +2200,10 @@ public final class YukkuriLife {
                 if (lastWarn == null || now - lastWarn >= occupant.personality.waitingTicks()) {
                     SurfaceApproach.face(other, SurfaceApproach.yaw(other.position(), entity.position()));
                     other.getLookControl().setLookAt(entity, 30, 30);
-                    occupant.dishPuffing = Performances.play(other, "anger.dish_guard", Facts.of("mine"));
+                    // A guard already puffing its claim beat is already warning the approacher; keep that puff intact.
+                    boolean warned = occupant.guardingDish() || Performances.play(other, "anger.dish_guard", Facts.of("mine"));
                     // The warning is a directed puff: the approacher answers it by its own stats (it may back off, puff back or run).
-                    if (occupant.dishPuffing) { occupant.dishWarnedAt.put(entity.getUUID(), now); answered = Provocation.puffAt(other, entity); }
+                    if (warned) { occupant.dishPuffing = true; occupant.dishWarnedAt.put(entity.getUUID(), now); answered = Provocation.puffAt(other, entity); }
                 }
                 if (answered.equals("flee") || answered.equals("puff_back") || answered.equals("attack")) { stopGoal(); return true; }
                 var waiting = personality.temperament();

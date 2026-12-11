@@ -3,8 +3,10 @@ package io.github.longshou.mcyukkuri.family;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.life.GlassSight;
 import io.github.longshou.mcyukkuri.mind.MindLife;
+import io.github.longshou.mcyukkuri.shop.ShopRegistry;
 import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
+import io.github.longshou.mcyukkuri.status.Identity;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -15,6 +17,7 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.Vec3;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
@@ -93,10 +96,12 @@ final class FamilySeparation {
         searching.remove(id);glassDismissals.add(id);childSightings.remove(id);
         GameplayLog.event(o.entity(),"family","parent dismissed child={} reason={} child_recognition=retained",id,reason);
     }
-    /** In its nest, or anywhere inside its own home. */
+    /** In its nest, inside its own home, or a shop stock animal inside its pet shop pen. */
     static boolean atHome(YukkuriEntity e){
         var home=e.habitat().shelter();
-        return FamilyNest.atAssignedNest(e)||home!=null&&home.contains(e.blockPosition());
+        if (FamilyNest.atAssignedNest(e)||home!=null&&home.contains(e.blockPosition())) return true;
+        return e.status().identity()==Identity.STOCK && e.level() instanceof ServerLevel level
+                && ShopRegistry.get(level).shopAt(level, e.position())!=null;
     }
     private void pressure(float perSecond,float ceiling,String cause){
         o.entity().mind().add(Math.max(0,Math.min(perSecond,ceiling-o.entity().mind().unease())),cause);
