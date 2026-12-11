@@ -30,6 +30,7 @@ CLI:
 import argparse
 import base64
 from contextlib import contextmanager
+import hashlib
 import json
 import os
 import re
@@ -139,6 +140,19 @@ POLL_SLEEP_ACTIVE_S = 3.0
 POLL_MAX_FAILURES = 8
 POLL_FAIL_BACKOFF_S = (5, 10, 20, 30, 30, 60, 60, 60)
 RESCUE_DOWNLOAD_ATTEMPTS = 3
+# `colab download` runs one stream through the local proxy (measured on 12-12: under 0.77 MB/s), so a fixed 300 s
+# timeout always lost a 230 MB capture archive. Download in resumable chunks instead: a stalled or slow chunk costs
+# one retry, and each attempt's timeout is sized from the throughput this job has actually measured.
+DOWNLOAD_CHUNK_BYTES = 8 * 1024 * 1024
+DOWNLOAD_START_BPS = 512 * 1024  # conservative first-chunk estimate until one chunk has been measured
+DOWNLOAD_MIN_TIMEOUT_S = 180.0
+DOWNLOAD_SLOWDOWN = 4.0  # a chunk may take this many times the measured average before the attempt counts as stuck
+DOWNLOAD_ATTEMPTS = 3
+DOWNLOAD_RETRY_BACKOFF_S = (5, 15)
+# `colab download` transfers through the file API without running a cell, and Colab culled a session 23 min after
+# the last cell execution while its transfer was still going (12-12). A trivial exec during a long transfer keeps
+# the runtime active; its result does not matter to the transfer.
+DOWNLOAD_HEARTBEAT_S = 240.0
 HICCUP_CREDIT_S = 1800.0  # most time failed polls may add back to one job's deadline; beyond it they count as job time
 # A demo must reach its first capture (Recording started) within this; its own clock starts there.
 RECORDING_WAIT_S = 1800.0
@@ -1844,8 +1858,13 @@ def waiter_rank(state, kind, wait_id):
                if w['kind'] == kind and not w.get('allocating') and (w['since'], wid) < key)
 
 
-def kill_remote_job(session_name, kind, remote_pid, job_id, env=None):
-    """Best-effort kill of an orphaned/interrupted job on the VM and cleanup of its job dir."""
+def kill_remote_job(session_name, kind, remote_pid, job_id, env=None, keep_job_dir=False):
+    """Best-effort kill of an orphaned/interrupted job on the VM and cleanup of its job dir.
+
+    ``keep_job_dir`` leaves a finished job's archive on the VM after a failed download so it can still be fetched
+    by hand while that VM stays warm.
+    """
+    cleanup = '' if keep_job_dir else 'shutil.rmtree(job_dir, ignore_errors=True)\n'
     code = (
         'import json, os, shutil, signal, subprocess\n'
         f'pid = {remote_pid!r}\n'
@@ -1861,7 +1880,7 @@ def kill_remote_job(session_name, kind, remote_pid, job_id, env=None):
         'tree = job_dir + "/tree"\n'
         'if os.path.exists(tree):\n'
         '    subprocess.run(["git", "-C", "/content/repo", "worktree", "remove", "--force", tree], capture_output=True)\n'
-        'shutil.rmtree(job_dir, ignore_errors=True)\n'
+        + cleanup +
         f'print({JSON_SENTINEL!r} + json.dumps({{"killed": pid, "job_id": {job_id!r}}}))\n'
     )
     for attempt in (1, 2):
@@ -2887,6 +2906,163 @@ def release_job_slot(job_id, verified):
 # Main pooled job execution
 # ---------------------------------------------------------------------------
 
+# Remote side of the chunked download: hash the file and split everything above one chunk into parts beside it.
+# Tests execute the same source against a local file.
+DOWNLOAD_SPLIT_SOURCE = r'''
+import glob, hashlib, json, os
+
+
+def split_for_download(src, chunk_bytes):
+    base = os.path.basename(src)
+    for stale in glob.glob(glob.escape(src) + '.part*'):
+        os.remove(stale)
+    whole = hashlib.sha256()
+    parts = []
+    size = 0
+    with open(src, 'rb') as fh:
+        while True:
+            data = fh.read(chunk_bytes)
+            if not data:
+                break
+            whole.update(data)
+            size += len(data)
+            name = '%s.part%03d' % (base, len(parts))
+            with open(os.path.join(os.path.dirname(src), name), 'wb') as out:
+                out.write(data)
+            parts.append({'name': name, 'size': len(data), 'sha256': hashlib.sha256(data).hexdigest()})
+    if len(parts) == 1:
+        os.remove(os.path.join(os.path.dirname(src), parts[0]['name']))
+        parts[0]['name'] = base
+    return {'path': src, 'size': size, 'sha256': whole.hexdigest(), 'parts': parts}
+'''
+
+_READ_BLOCK = 1 << 20
+
+
+def _sha256_file(path):
+    digest = hashlib.sha256()
+    with Path(path).open('rb') as fh:
+        for block in iter(lambda: fh.read(_READ_BLOCK), b''):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def download_chunk_timeout(part_bytes, measured_bps):
+    """Per-chunk ``colab download`` timeout from the chunk size and this job's measured throughput."""
+    rate = measured_bps or DOWNLOAD_START_BPS
+    return max(DOWNLOAD_MIN_TIMEOUT_S, DOWNLOAD_SLOWDOWN * part_bytes / rate)
+
+
+def download_heartbeat(session_name, env=None):
+    """Run one trivial cell so a long file-only transfer does not look idle to Colab."""
+    try:
+        with file_lock(POOL_DIR / f'rpc-{session_name}.lock'):
+            exec_snippet(session_name, f'print({JSON_SENTINEL!r} + "{{\\"alive\\": true}}")\n',
+                         timeout=POLL_TIMEOUT_S, env=env)
+    except (subprocess.SubprocessError, LocalCliError):
+        pass  # the next chunk still proves the VM; a failed heartbeat must not end a working transfer
+
+
+def _remove_remote_parts(session_name, remote_path, names, env=None):
+    if not names:
+        return
+    code = (
+        'import json, os\n'
+        f'for name in {names!r}:\n'
+        f'    try:\n'
+        f'        os.remove(os.path.join(os.path.dirname({str(remote_path)!r}), name))\n'
+        '    except OSError:\n'
+        '        pass\n'
+        f'print({JSON_SENTINEL!r} + "{{\\"cleaned\\": true}}")\n'
+    )
+    try:
+        with file_lock(POOL_DIR / f'rpc-{session_name}.lock'):
+            exec_snippet(session_name, code, timeout=30, env=env)
+    except (subprocess.SubprocessError, LocalCliError):
+        pass  # the job dir is removed after a successful download anyway
+
+
+def download_remote_file(session_name, remote_path, local_path, env=None):
+    """Download ``remote_path`` chunk by chunk, verifying each chunk and the joined file.
+
+    Returns transfer stats ``{'bytes', 'parts', 'seconds', 'bps'}``, or None after DOWNLOAD_ATTEMPTS per chunk.
+    The remote is left untouched apart from the temporary parts, which are removed after the join verifies.
+    """
+    with file_lock(POOL_DIR / f'rpc-{session_name}.lock'):
+        rc, out, manifest = exec_snippet(
+            session_name,
+            DOWNLOAD_SPLIT_SOURCE
+            + f'\nprint({JSON_SENTINEL!r} + json.dumps(split_for_download({str(remote_path)!r}, {DOWNLOAD_CHUNK_BYTES})))\n',
+            timeout=300, env=env)
+    if rc != 0 or not isinstance(manifest, dict):
+        print(f'[colab-pool] Could not prepare {remote_path} for download (rc={rc}): {out.strip()[-300:]}',
+              file=sys.stderr, flush=True)
+        return None
+    local_path = Path(local_path)
+    local_path.parent.mkdir(parents=True, exist_ok=True)
+    parts = manifest['parts']
+    remote_dir = Path(remote_path).parent.as_posix()
+    started = time.monotonic()
+    last_exec = started
+    transferred = 0
+    measured_bps = None
+    held = []
+    for index, part in enumerate(parts):
+        part_path = local_path.with_name(f'{local_path.name}.part{index:03d}')
+        timeout = download_chunk_timeout(part['size'], measured_bps)
+        for attempt in range(1, DOWNLOAD_ATTEMPTS + 1):
+            part_path.unlink(missing_ok=True)
+            try:
+                with file_lock(POOL_DIR / f'rpc-{session_name}.lock'):
+                    res = run_colab('download', '-s', session_name, f'{remote_dir}/{part["name"]}',
+                                    str(part_path), capture=True, check=False, env=env, timeout=timeout)
+                rc, cli_out = res.returncode, (res.stdout or '') + (res.stderr or '')
+            except subprocess.TimeoutExpired:
+                rc, cli_out = 124, 'timed out'
+            if rc == 0 and part_path.is_file() and _sha256_file(part_path) == part['sha256']:
+                transferred += part['size']
+                measured_bps = max(transferred / max(time.monotonic() - started, 1e-6), 1.0)
+                held.append(part_path)
+                if time.monotonic() - last_exec >= DOWNLOAD_HEARTBEAT_S:
+                    download_heartbeat(session_name, env=env)
+                    last_exec = time.monotonic()
+                break
+            part_path.unlink(missing_ok=True)
+            if attempt < DOWNLOAD_ATTEMPTS:
+                wait_s = DOWNLOAD_RETRY_BACKOFF_S[min(attempt - 1, len(DOWNLOAD_RETRY_BACKOFF_S) - 1)]
+                print(f'[colab-pool] Chunk {index + 1}/{len(parts)} of {Path(remote_path).name} failed '
+                      f'(rc={rc}); retrying in {wait_s}s (timeout was {timeout:.0f}s): {cli_out.strip()[-200:]}',
+                      file=sys.stderr, flush=True)
+                time.sleep(wait_s)
+        else:
+            print(f'[colab-pool] Could not download chunk {index + 1}/{len(parts)} of {remote_path} '
+                  f'after {DOWNLOAD_ATTEMPTS} attempts: {cli_out.strip()[-300:]}', file=sys.stderr, flush=True)
+            for held_path in held:
+                held_path.unlink(missing_ok=True)
+            return None
+    digest = hashlib.sha256()
+    with local_path.open('wb') as out:
+        for held_path in held:
+            with held_path.open('rb') as fh:
+                for block in iter(lambda: fh.read(_READ_BLOCK), b''):
+                    digest.update(block)
+                    out.write(block)
+    for held_path in held:
+        held_path.unlink(missing_ok=True)
+    if local_path.stat().st_size != manifest['size'] or digest.hexdigest() != manifest['sha256']:
+        local_path.unlink(missing_ok=True)
+        print(f'[colab-pool] Downloaded {remote_path} failed its size/sha256 check', file=sys.stderr, flush=True)
+        return None
+    _remove_remote_parts(session_name, remote_path, [p['name'] for p in parts if p['name'] != Path(remote_path).name],
+                         env=env)
+    seconds = max(round(time.monotonic() - started, 2), 0.01)
+    stats = {'bytes': manifest['size'], 'parts': len(parts), 'seconds': seconds,
+             'bps': round(manifest['size'] / seconds)}
+    print(f'[colab-pool] Downloaded {manifest["size"] / 1e6:.1f} MB in {seconds:.1f}s '
+          f'({stats["bps"] / 1e6:.2f} MB/s, {len(parts)} chunk(s))', flush=True)
+    return stats
+
+
 def download_finished_demos(session_name, job_id, names, scratch_dir, extract_to, downloaded,
                             env=None, on_downloaded=None):
     """Download every topic the VM packed as finished; each tar extracts to ``previews/<topic>/``.
@@ -2897,12 +3073,10 @@ def download_finished_demos(session_name, job_id, names, scratch_dir, extract_to
             continue
         local_tar = Path(scratch_dir) / f'_{name}'
         try:
-            with file_lock(POOL_DIR / f'rpc-{session_name}.lock'):
-                dl = run_colab('download', '-s', session_name, f'/content/jobs/{job_id}/partial/{name}',
-                               str(local_tar), check=False, env=env, timeout=300)
+            stats = download_remote_file(session_name, f'/content/jobs/{job_id}/partial/{name}', local_tar, env=env)
         except (subprocess.SubprocessError, LocalCliError):
             continue
-        if dl.returncode != 0 or not local_tar.is_file():
+        if stats is None:
             continue
         target.mkdir(parents=True, exist_ok=True)
         with tarfile.open(local_tar, 'r:gz') as tar:
@@ -2997,6 +3171,7 @@ def run_pooled_job(source, job_kind, requested_machine, job_payload, stage_dir, 
 
     remote_pid = None
     job_finished = False
+    keep_remote_job = False
     exec_rc = 1
     download_ok = False
     t_job_start = time.monotonic()
@@ -3185,13 +3360,14 @@ def run_pooled_job(source, job_kind, requested_machine, job_payload, stage_dir, 
 
         # 3. Download result tarball, then remove /content/jobs/<job_id> on VM. The job dir is kept until the
         # download succeeded, so a failed final download can still recover its finished scenes in the finally.
+        # The job stays in active_jobs while this runs, so the watchdog never idle-stops its VM mid-transfer.
         t_dl = time.monotonic()
-        with file_lock(POOL_DIR / f'rpc-{session_name}.lock'):
-            dl_res = run_colab('download', '-s', session_name, f'/content/jobs/{job_id}/download.tar.gz',
-                               str(tar_path), check=False, env=env, timeout=300)
+        dl_stats = download_remote_file(session_name, f'/content/jobs/{job_id}/download.tar.gz', tar_path, env=env)
         timings['download_s'] = round(time.monotonic() - t_dl, 2)
+        if dl_stats:
+            timings['download_bytes'] = dl_stats['bytes']
 
-        if dl_res.returncode == 0 and tar_path.is_file():
+        if dl_stats is not None and tar_path.is_file():
             download_ok = True
             target = Path(extract_to) if extract_to is not None else stage_dir
             target.mkdir(parents=True, exist_ok=True)
@@ -3208,8 +3384,10 @@ def run_pooled_job(source, job_kind, requested_machine, job_payload, stage_dir, 
                 except subprocess.TimeoutExpired:
                     pass
         else:
-            job_finished = False  # the finally fetches the packed scenes and removes the VM-side job dir
-            raise RuntimeError(f'Download failed for {job_id} with exit code {dl_res.returncode}')
+            job_finished = False  # the finally fetches the packed scenes and keeps the VM-side job dir
+            keep_remote_job = True
+            raise RuntimeError(f'Download failed for {job_id} after chunked retries; its archive is kept on '
+                               f'{session_name} until that VM idle-stops')
 
         usage_after = get_usage(env=env)
         if usage_after.get('rate_per_hr'):
@@ -3247,13 +3425,15 @@ def run_pooled_job(source, job_kind, requested_machine, job_payload, stage_dir, 
                                 time.sleep(5)
                         missing = [name for name in names if name not in downloaded_partials]
                         if missing:
+                            keep_remote_job = True
                             print(f'[colab-pool] Finished scenes {missing} could not be downloaded from {job_id}; '
-                                  f'they are lost when the job is stopped', file=sys.stderr, flush=True)
+                                  f'the job dir is kept on {session_name} until that VM idle-stops',
+                                  file=sys.stderr, flush=True)
                 except Exception as exc:  # the VM may be unreachable; the incremental downloads already landed
                     print(f'[colab-pool] Could not fetch finished scenes from {job_id} before stopping it: {exc!r}',
                           file=sys.stderr, flush=True)
             with _ignore_sigint():
-                kill_remote_job(session_name, kind, remote_pid, job_id, env=env)
+                kill_remote_job(session_name, kind, remote_pid, job_id, env=env, keep_job_dir=keep_remote_job)
         release_job_slot(job_id, job_finished)
         for temp in (bundle_path, job_path, tar_path):
             temp.unlink(missing_ok=True)

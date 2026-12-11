@@ -5,8 +5,10 @@ backoff and fall back l4 -> t4 -> highmem, update notices are stripped, and time
 stream finished scenes. Uses a fake CLI and an isolated pool dir."""
 import base64
 import contextlib
+import hashlib
 import io
 import os
+import re
 import subprocess
 import sys
 import tarfile
@@ -85,6 +87,30 @@ def ready_vm(name, verified_ago=400):
     now = time.time()
     return {'name': name, 'kind': 'l4', 'ready': True, 'created_at': now - 3000, 'idle_since': now - 400,
             'idle_limit_s': 720, 'last_verified_at': now - verified_ago}
+
+
+def remote_tars(root, served):
+    """Write the archives a fake VM serves, so fake downloads carry the bytes the manifest hashed."""
+    remote_dir = Path(root) / 'remote'
+    remote_dir.mkdir(exist_ok=True)
+    files = {}
+    for name, members in served.items():
+        path = remote_dir / name
+        with tarfile.open(path, 'w:gz') as tar:
+            for rel, data in members.items():
+                info = tarfile.TarInfo(rel)
+                info.size = len(data)
+                tar.addfile(info, io.BytesIO(data))
+        files[name] = path
+    return files
+
+
+def serve_manifest(code, remote_files):
+    """Answer the chunked-download manifest snippet for the remote path it names."""
+    src = re.search(r"split_for_download\('([^']+)'", code).group(1)
+    ns = {}
+    exec(pool.DOWNLOAD_SPLIT_SOURCE, ns)
+    return 0, '', ns['split_for_download'](str(remote_files[Path(src).name]), pool.DOWNLOAD_CHUNK_BYTES)
 
 
 def demo_job(job_id, session, finishing=False, display_index=0, job_kind='demo'):
@@ -261,9 +287,12 @@ class DemoRecoveryTests(PoolCase):
             'demo-two.tar.gz': {'previews/demo-two/index.html': b'two',
                                 'previews/demo-two/demo-01.mp4': b'v2'},
         }
+        remote_files = remote_tars(self.root, served)
         polls = {'n': 0}
 
         def fake_exec(session_name, code, timeout=60, env=None, stream=False):
+            if 'split_for_download' in code:
+                return serve_manifest(code, remote_files)
             if 'pid_file' in code:
                 return 0, '', {'pid': 4242}
             if 'b64' in code:  # poll: recording starts, then two scenes finish, then no progress until the clock runs out
@@ -280,12 +309,7 @@ class DemoRecoveryTests(PoolCase):
 
         def fake_run_colab(*args, capture=False, check=True, env=None, timeout=None):
             if args[0] == 'download':
-                remote, local = Path(args[3]), Path(args[4])
-                with tarfile.open(local, 'w:gz') as tar:
-                    for rel, data in served[remote.name].items():
-                        info = tarfile.TarInfo(rel)
-                        info.size = len(data)
-                        tar.addfile(info, io.BytesIO(data))
+                Path(args[4]).write_bytes(remote_files[Path(args[3]).name].read_bytes())
             return subprocess.CompletedProcess(args, 0, '', '')
 
         def fake_git(tree, *command):
@@ -318,10 +342,14 @@ class DemoRecoveryTests(PoolCase):
 
     def test_poll_hiccups_recover_when_session_is_alive_and_fail_fast_when_gone(self):
         extract = self.root / 'extract2'
-        served = {'demo-one.tar.gz': {'previews/demo-one/index.html': b'one'}}
+        served = {'demo-one.tar.gz': {'previews/demo-one/index.html': b'one'},
+                  'download.tar.gz': {'colab_result.json': b'{"exit_code": 0}'}}
+        remote_files = remote_tars(self.root, served)
         polls = {'n': 0}
 
         def fake_exec(session_name, code, timeout=60, env=None, stream=False):
+            if 'split_for_download' in code:
+                return serve_manifest(code, remote_files)
             if 'pid_file' in code:
                 return 0, '', {'pid': 5151}
             if 'b64' in code:
@@ -336,12 +364,7 @@ class DemoRecoveryTests(PoolCase):
 
         def fake_run_colab(*args, capture=False, check=True, env=None, timeout=None):
             if args[0] == 'download':
-                remote, local = Path(args[3]), Path(args[4])
-                with tarfile.open(local, 'w:gz') as tar:
-                    for rel, data in served.get(remote.name, {'colab_result.json': b'{"exit_code": 0}'}).items():
-                        info = tarfile.TarInfo(rel)
-                        info.size = len(data)
-                        tar.addfile(info, io.BytesIO(data))
+                Path(args[4]).write_bytes(remote_files[Path(args[3]).name].read_bytes())
             return subprocess.CompletedProcess(args, 0, '', '')
 
         def fake_git(tree, *command):
@@ -400,6 +423,193 @@ class DemoRecoveryTests(PoolCase):
                 )
         self.assertIn('disappeared', str(ctx.exception))
         self.assertEqual(gone_polls['n'], 4)
+
+
+class ChunkedDownloadTests(PoolCase):
+    """Large archives come back in resumable chunks: a corrupt or stalled chunk is retried, and the per-chunk
+    timeout follows the chunk size and the throughput this job has measured (12-12 lost a 230 MB archive to a
+    fixed 300 s cap)."""
+
+    def setUp(self):
+        super().setUp()
+        self.remote_dir = self.root / 'remote'
+        self.remote_dir.mkdir()
+        self.payload = bytes(range(251)) * 13  # 3263 bytes: not a multiple of the 16-byte chunk used here
+        self.tar = self.remote_dir / 'download.tar.gz'
+        self.tar.write_bytes(self.payload)
+
+    def fake_exec(self, cleanup_calls, chunk_bytes):
+        def fake_exec(session_name, code, timeout=60, env=None, stream=False):
+            if 'split_for_download' in code:
+                ns = {}
+                exec(pool.DOWNLOAD_SPLIT_SOURCE, ns)
+                return 0, '', ns['split_for_download'](str(self.tar), chunk_bytes)
+            if 'os.remove' in code:
+                cleanup_calls.append(code)
+                return 0, '', {'cleaned': True}
+            raise AssertionError(code)
+        return fake_exec
+
+    def test_timeout_scales_with_chunk_size_and_measured_throughput(self):
+        chunk = 8 * 1024 * 1024
+        self.assertEqual(pool.download_chunk_timeout(chunk, 2 * 1024 * 1024), pool.DOWNLOAD_MIN_TIMEOUT_S)
+        slow = pool.download_chunk_timeout(chunk, 100 * 1024)
+        self.assertGreater(slow, pool.DOWNLOAD_MIN_TIMEOUT_S)
+        self.assertGreater(pool.download_chunk_timeout(chunk * 2, 100 * 1024), slow)
+        self.assertEqual(pool.download_chunk_timeout(chunk, None), pool.DOWNLOAD_MIN_TIMEOUT_S)
+
+    def test_corrupt_chunk_is_retried_and_the_join_verifies(self):
+        cleanup_calls, downloads = [], []
+        state = {'corrupt_first': True}
+
+        def fake_run_colab(*args, capture=False, check=True, env=None, timeout=None):
+            remote, local = Path(args[3]), Path(args[4])
+            downloads.append((remote, timeout))
+            data = remote.read_bytes()
+            if state['corrupt_first']:
+                state['corrupt_first'] = False
+                local.write_bytes(data[:-1])  # the CLI "succeeded" but the chunk is short
+            else:
+                local.write_bytes(data)
+            return subprocess.CompletedProcess(args, 0, '', '')
+
+        target = self.root / 'local/download.tar.gz'
+        with patch.object(pool, 'DOWNLOAD_CHUNK_BYTES', 16), \
+                patch.object(pool, 'exec_snippet', self.fake_exec(cleanup_calls, 16)), \
+                patch.object(pool, 'run_colab', fake_run_colab):
+            stats = pool.download_remote_file('mcy-tpool-l4-a', str(self.tar), target)
+
+        self.assertIsNotNone(stats)
+        self.assertEqual(target.read_bytes(), self.payload)
+        self.assertEqual(stats['parts'], (len(self.payload) + 15) // 16)
+        self.assertEqual(stats['bytes'], len(self.payload))
+        self.assertEqual(len(downloads), stats['parts'] + 1)  # the corrupt first chunk was fetched twice
+        self.assertEqual([p.name for p in target.parent.glob('*.part*')], [])
+        self.assertEqual(len(cleanup_calls), 1)
+        self.assertIn('download.tar.gz.part000', cleanup_calls[0])
+
+    def test_a_chunk_that_keeps_failing_gives_up_without_a_partial_file(self):
+        downloads = []
+
+        def fake_run_colab(*args, capture=False, check=True, env=None, timeout=None):
+            downloads.append(args[3])
+            Path(args[4]).write_bytes(b'corrupt')
+            return subprocess.CompletedProcess(args, 0, '', '')
+
+        target = self.root / 'local/download.tar.gz'
+        with patch.object(pool, 'DOWNLOAD_CHUNK_BYTES', 1024), \
+                patch.object(pool, 'exec_snippet', self.fake_exec([], 1024)), \
+                patch.object(pool, 'run_colab', fake_run_colab):
+            stats = pool.download_remote_file('mcy-tpool-l4-a', str(self.tar), target)
+
+        self.assertIsNone(stats)
+        self.assertEqual(len(downloads), pool.DOWNLOAD_ATTEMPTS)
+        self.assertFalse(target.exists())
+        self.assertEqual([p.name for p in target.parent.glob('*.part*')], [])
+
+    def test_a_long_transfer_heartbeats_the_vm(self):
+        # Colab culled a session 23 min after its last cell while a file-only transfer was still running (12-12).
+        beats, cleanup_calls = [], []
+
+        def fake_exec(session_name, code, timeout=60, env=None, stream=False):
+            if 'split_for_download' in code:
+                ns = {}
+                exec(pool.DOWNLOAD_SPLIT_SOURCE, ns)
+                return 0, '', ns['split_for_download'](str(self.tar), 1024)
+            if 'alive' in code:
+                beats.append(code)
+                return 124, 'timeout', None  # an unanswered heartbeat must not end a working transfer
+            if 'os.remove' in code:
+                cleanup_calls.append(code)
+                return 0, '', {'cleaned': True}
+            raise AssertionError(code)
+
+        def fake_run_colab(*args, capture=False, check=True, env=None, timeout=None):
+            Path(args[4]).write_bytes(Path(args[3]).read_bytes())
+            return subprocess.CompletedProcess(args, 0, '', '')
+
+        target = self.root / 'local/download.tar.gz'
+        with patch.object(pool, 'DOWNLOAD_CHUNK_BYTES', 1024), \
+                patch.object(pool, 'DOWNLOAD_HEARTBEAT_S', 0.0), \
+                patch.object(pool, 'exec_snippet', fake_exec), \
+                patch.object(pool, 'run_colab', fake_run_colab):
+            stats = pool.download_remote_file('mcy-tpool-l4-a', str(self.tar), target)
+        self.assertIsNotNone(stats)
+        self.assertEqual(target.read_bytes(), self.payload)
+        self.assertEqual(len(beats), stats['parts'])  # one beat after every chunk when the interval has passed
+        self.assertEqual(len(cleanup_calls), 1)
+
+    def test_a_small_file_downloads_whole_without_split_parts(self):
+        cleanup_calls, downloads = [], []
+
+        def fake_run_colab(*args, capture=False, check=True, env=None, timeout=None):
+            downloads.append(Path(args[3]))
+            Path(args[4]).write_bytes(Path(args[3]).read_bytes())
+            return subprocess.CompletedProcess(args, 0, '', '')
+
+        target = self.root / 'local/download.tar.gz'
+        with patch.object(pool, 'DOWNLOAD_CHUNK_BYTES', 10 * 1024), \
+                patch.object(pool, 'exec_snippet', self.fake_exec(cleanup_calls, 10 * 1024)), \
+                patch.object(pool, 'run_colab', fake_run_colab):
+            stats = pool.download_remote_file('mcy-tpool-l4-a', str(self.tar), target)
+
+        self.assertIsNotNone(stats)
+        self.assertEqual(target.read_bytes(), self.payload)
+        self.assertEqual(downloads, [Path(str(self.tar))])
+        self.assertEqual(cleanup_calls, [])
+
+
+class DownloadKeepsVmTests(PoolCase):
+    def test_final_download_runs_while_the_job_still_holds_the_vm(self):
+        # The watchdog only idle-stops sessions with no active job, so a long download must still be one.
+        self.seed([dict(ready_vm('mcy-tpool-l4-a'), runner_version=pool.RUNNER_VERSION)])
+        archive = io.BytesIO()
+        with tarfile.open(fileobj=archive, mode='w:gz') as tar:
+            data = b'{"exit_code": 0}'
+            info = tarfile.TarInfo('colab_result.json')
+            info.size = len(data)
+            tar.addfile(info, io.BytesIO(data))
+        tar_bytes = archive.getvalue()
+        digest = hashlib.sha256(tar_bytes).hexdigest()
+        busy_during_download = []
+
+        def fake_exec(session_name, code, timeout=60, env=None, stream=False):
+            if 'capture.lock' in code:
+                return 0, '', {'held': False}
+            if 'pid_file' in code:
+                return 0, '', {'pid': 4242}
+            if 'b64' in code:
+                return 0, '', {'offset': 0, 'b64': '', 'done': {'exit_code': 0}, 'alive': False, 'partial': []}
+            if 'split_for_download' in code:
+                return 0, '', {'path': '/content/jobs/j/download.tar.gz', 'size': len(tar_bytes),
+                               'sha256': digest, 'parts': [{'name': 'download.tar.gz', 'size': len(tar_bytes),
+                                                            'sha256': digest}]}
+            return 0, '', {'ok': True}
+
+        def fake_run_colab(*args, capture=False, check=True, env=None, timeout=None):
+            if args[0] == 'download':
+                busy_during_download.append(set(pool.load_state()['active_jobs']))
+                Path(args[4]).write_bytes(tar_bytes)
+            return subprocess.CompletedProcess(args, 0, '', '')
+
+        def fake_git(tree, *command):
+            return '0' if command[:1] == ('rev-list',) else 'c' * 40
+
+        extract = self.root / 'extract'
+        with patch.object(pool, 'git', fake_git), \
+                patch.object(pool, 'get_usage', lambda env=None: {'balance': None, 'rate_per_hr': None, 'raw': ''}), \
+                patch.object(pool, 'exec_snippet', fake_exec), \
+                patch.object(pool, 'run_colab', fake_run_colab):
+            info = pool.run_pooled_job(
+                self.root / 'source', 'capture', 'l4',
+                {'mode': 'capture', 'tool_args': [], 'topics': [], 'size': [1280, 720]},
+                self.root / 'stage', extract_to=extract, timeout=30.0, label='busy',
+            )
+        self.assertTrue(info['download_ok'])
+        self.assertEqual(len(busy_during_download), 1)
+        self.assertTrue(busy_during_download[0], 'the job must still hold the VM while downloading')
+        self.assertEqual(pool.load_state()['active_jobs'], {})  # released only after the download
+        self.assertTrue((extract / 'colab_result.json').is_file())
 
 
 @NT_ONLY
