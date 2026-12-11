@@ -6,7 +6,6 @@ import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
-import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.motor.Action;
 import io.github.longshou.mcyukkuri.motor.MotorOwner;
 import io.github.longshou.mcyukkuri.motor.action.Await;
@@ -35,16 +34,16 @@ final class DenRaid implements MotorOwner {
     private static final int SIGHT = 16, GANG = 8, SCAN_EVERY = 100, ROUTE_TICKS = 600, BITE_GAP = 60, MAX_BITES = 3;
     // The mouth reaches the heap from here; the old 2.5-block halt left the taking unseen from outside the door.
     private static final double CONTACT = 1.35;
-    // One snatch beat (the lunge's launch and impact) before each bite, started only once the body faces the food.
-    private static final int SNATCH_TICKS = 14;
+    // One puff threat beat before marching to the den, and one snatch beat (lunge launch and impact) before each bite.
+    private static final int PUFF_TICKS = 26, SNATCH_TICKS = 14;
     private static final double SNATCH_FACING = 20;
 
     private final YukkuriEntity body;
     private BlockPos den;
     private long nextScan, routeUntil, lastBite;
     private int bites;
-    private Action snatch;
-    private boolean snatchDone, standDecided, atPile;
+    private Action puff, snatch;
+    private boolean puffDone, snatchDone, standDecided, atPile;
 
     DenRaid(YukkuriEntity body) { this.body = body; }
 
@@ -69,10 +68,13 @@ final class DenRaid implements MotorOwner {
         routeUntil = now + ROUTE_TICKS;
         bites = 0;
         lastBite = 0;
-        snatch = null;
-        snatchDone = standDecided = atPile = false;
+        puff = snatch = null;
+        puffDone = snatchDone = standDecided = atPile = false;
+        SurfaceApproach.halt(body);
+        var aim = Vec3.atCenterOf(shelter.entrance());
+        SurfaceApproach.face(body, SurfaceApproach.yaw(body.position(), aim));
+        body.getLookControl().setLookAt(aim.x, aim.y, aim.z);
         Performances.play(body, "anger.den_raid_plan", Facts.of("mine"));
-        body.mind().feeling().begin(EmotionCourse.Kind.RAGE, .3f, null, body.blockPosition());
         GameplayLog.event(body, "settlement", "den raid approach den={} nutrition={} stock={} residents={}",
                 den.toShortString(), body.life().nutrition(), shelter.food(), shelter.occupants());
         return true;
@@ -117,6 +119,22 @@ final class DenRaid implements MotorOwner {
             return end("den_gone", true);
         if (body.life().avoidsField(den)) return end("driven_off", true);
         if (bites >= MAX_BITES || bites > 0 && shelter.food() == 0) return end("raided", true);
+        if (!puffDone) {
+            SurfaceApproach.halt(body);
+            var aim = Vec3.atCenterOf(shelter.entrance());
+            SurfaceApproach.face(body, SurfaceApproach.yaw(body.position(), aim));
+            body.getLookControl().setLookAt(aim.x, aim.y, aim.z);
+            if (puff != null) {
+                if (body.motor().current() == puff) return true;
+                puff = null;
+                puffDone = true;
+            } else {
+                long until = now + PUFF_TICKS;
+                var beat = new Await(() -> now() >= until, PUFF_TICKS + 2, YukkuriAction.PUFF.id());
+                if (body.motor().run(this, beat)) { puff = beat; return true; }
+                puffDone = true;
+            }
+        }
         var pile = shelter.pile();
         var stand = stand(shelter, pile);
         if (body.distanceToSqr(stand) > CONTACT * CONTACT) {
@@ -175,6 +193,13 @@ final class DenRaid implements MotorOwner {
         return atPile && pile != null ? pile.standPoint(body) : Vec3.atBottomCenterOf(shelter.entrance());
     }
 
+    private void cancelPuff(String why) {
+        puffDone = true;
+        if (puff == null) return;
+        body.motor().cancel(this, why);
+        puff = null;
+    }
+
     private void cancelSnatch(String why) {
         snatchDone = false;
         if (snatch == null) return;
@@ -186,14 +211,16 @@ final class DenRaid implements MotorOwner {
     private boolean end(String reason, boolean avoid) {
         GameplayLog.event(body, "settlement", "den raid ended den={} reason={} bites={} nutrition={}",
                 den.toShortString(), reason, bites, body.life().nutrition());
+        cancelPuff("den_raid_ended");
         cancelSnatch("den_raid_ended");
         if (avoid) body.life().avoidField(den);
         return false;
     }
 
     void stop() {
+        cancelPuff("den_raid_stopped");
         cancelSnatch("den_raid_stopped");
-        standDecided = atPile = false;
+        puffDone = standDecided = atPile = false;
         if (den == null) return;
         SurfaceApproach.stopWalking(body);
         den = null;
