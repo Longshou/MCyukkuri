@@ -168,8 +168,10 @@ final class SetOut implements Intent, FamilyRendezvous {
         if (AquaticLife.afloat(hat) && !AquaticLife.aboard(y, hat) && hat.loadRefusal(owner, y) != null) return "hull_full";
         if (hat != null && hat.settled(owner) && !AquaticLife.aboard(y, hat) && hat.restSpot(y) == null) return "no_room";
         // one already told to wait for her on this bank keeps the wait she gave it (a hull moored from the last landing sends her
-        // out without the gather that would have told it again)
-        if (y.family().withinFollowDistance(owner) && y.family().waitingForParent()) return "ferry_stay";
+        // out without the gather that would have told it again, and a boarding retry puts her on the water a few blocks from the child)
+        if (AquaticLife.ashore(y) && y.family().waitingForParent()
+                && owner.family().headcount().account(y.getUUID()) == Headcount.Account.NONE
+                && y.distanceToSqr(owner) <= 36) return "ferry_stay";
         // one she sees getting its own hat ready to paddle out with her (on the bank, placing it, boarding it) is on its way: she gives it
         // a bounded time before she casts off, and then it is one that did not come
         if (hat != null && expecting(y, hat)) return "convoy";
