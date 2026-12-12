@@ -1498,7 +1498,7 @@ def _explorers(scene):
     return [yk('marisa', -12, 1, 'captain', uuid=uid(scene, 'captain'), lead=True, label='队长', yaw=-90,
                boldness=85, intelligence=75, kin=kin_of(Mother=uid(scene, 'parent')) if scene == 'marisa_explore' else '',
                self_control=92, extra='YukkuriDailyLife:{Boredom:98,Affection:10}', **pair_ready()),
-            yk('marisa', -13, 2, 'scout', uuid=uid(scene, 'scout'), label='好奇的魔理沙', yaw=-90, stage='child',
+            yk('marisa', -13, 2 if scene == 'marisa_explore' else 0, 'scout', uuid=uid(scene, 'scout'), label='好奇的魔理沙', yaw=-90, stage='child',
                boldness=75, intelligence=80, self_control=92, **pair_ready())]
 
 
@@ -1676,8 +1676,8 @@ add(_danger, 'weather', '魔理沙探险遇蕾米，受惊逃回家', '遇险示
     '危险过去后仍然惊魂未定，收拢折返，不会马上笑起来。',
     '约两分钟', [
         *_explorers(_danger),
-        box(-5, 0, 0, -4, 2, 10, 'minecraft:dirt'), box(-5, 3, 0, -4, 3, 10, 'minecraft:grass_block'),
-        # Leave a full following band past the bend before the usual first sighting.
+        # Screen the glass room from the rally, leaving the eastbound path along the north face in view of the scout.
+        box(-5, 0, 2, -4, 2, 10, 'minecraft:dirt'), box(-5, 3, 2, -4, 3, 10, 'minecraft:grass_block'),
         box(13, 0, 3, 23, 4, 10, 'minecraft:glass'), box(14, 0, 4, 22, 3, 9, 'minecraft:air'),
         yk('remilia', 17, 5, 'hunter', label='饿着的蕾米', uuid=uid(_danger, 'hunter'), yaw=90, nutrition=25, energy=95)],
     at_spawn=[f'yukkuri scenario relate {sel("captain")} {sel("scout")} 15'],
