@@ -89,13 +89,10 @@ final class KinAbsence {
         return memory == null ? null : memory.seen;
     }
 
-    boolean givenUp(UUID id) {
-        var memory = kin.get(id);
-        return memory != null && (memory.confirmed || memory.phase == Phase.MOVED_ON);
-    }
-
     boolean gone(UUID id) {
-        return !present(id) && (givenUp(id) || FamilyData.get(family.level()).knownDead(id));
+        var memory = kin.get(id);
+        return !present(id) && (memory != null && (memory.confirmed || memory.phase == Phase.MOVED_ON)
+                || FamilyData.get(family.level()).knownDead(id));
     }
 
     boolean present(UUID id) {

@@ -1657,7 +1657,7 @@ _danger = 'marisa_explore_danger'
 add(_danger, 'weather', '魔理沙探险遇蕾米，受惊逃回家', '遇险示警、逃跑和惊后收拢',
     '两只魔理沙结伴向东走，绕过土坡才看见路旁玻璃房里饥饿的蕾米。看谁先惊叫，两只如何逃开，'
     '危险过去后仍然惊魂未定，收拢折返，不会马上笑起来。',
-    '约一分半钟', [
+    '约两分钟', [
         *_explorers(_danger),
         box(-5, 0, 0, -4, 2, 10, 'minecraft:dirt'), box(-5, 3, 0, -4, 3, 10, 'minecraft:grass_block'),
         box(5, 0, 3, 15, 4, 10, 'minecraft:glass'), box(6, 0, 4, 14, 3, 9, 'minecraft:air'),
@@ -1665,8 +1665,8 @@ add(_danger, 'weather', '魔理沙探险遇蕾米，受惊逃回家', '遇险示
     at_spawn=[f'yukkuri scenario relate {sel("captain")} {sel("scout")} 15'],
     env=DAY, spot='roaming', vantage=(-8, 7), protagonists=('captain', 'scout'),
     reads=[('读队长', f'yukkuri status {sel("captain")} raw'), ('读队友', f'yukkuri status {sel("scout")} raw')],
-    # Full predator terror can take 700 ticks to ease. Allow the regroup and the walk back from the flight.
-    smoke=dict(ticks=1800, verify=_explore_trace, verify_trace=True,
+    # A second sighting on the way back can add another 700-tick fright before the final walk home.
+    smoke=dict(ticks=2600, verify=_explore_trace, verify_trace=True,
                expect=[r'\[explore\] marisa [^\n]*decision=join', r'\[threat\] marisa [^\n]* flight away ',
                        r'\[explore\] marisa [^\n]*turn reason=shaken', r'\[explore\] marisa [^\n]*ended reason=home [^\n]*homeward=shaken'],
                forbid=_trip_forbid + [r'\[explore\] [^\n]*welcome captain=']))
