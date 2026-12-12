@@ -11,11 +11,13 @@ import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.life.CareBlock;
 import io.github.longshou.mcyukkuri.life.CareBlockEntity;
 import io.github.longshou.mcyukkuri.life.EcologyMovement;
+import io.github.longshou.mcyukkuri.life.Expulsion;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import io.github.longshou.mcyukkuri.motor.MotorOwner;
 import io.github.longshou.mcyukkuri.motor.action.RamPerson;
 import io.github.longshou.mcyukkuri.motor.geom.RamContact;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.settlement.DenBarrier;
 import io.github.longshou.mcyukkuri.social.BondLevels;
 import io.github.longshou.mcyukkuri.social.Bonds;
@@ -106,7 +108,12 @@ public final class HomeTerritoryGoal extends Goal implements MotorOwner {
 
     private boolean visit(Home at, LivingEntity visitor) {
         return visitor.isAlive() && !visitor.isRemoved() && visitor.level() == body.level()
-                && !visitor.isSpectator() && nearHome(at, visitor);
+                && !visitor.isSpectator() && nearHome(at, visitor) && !raiding(at, visitor);
+    }
+
+    private boolean raiding(Home at, LivingEntity visitor) {
+        return visitor instanceof YukkuriEntity peer
+                && (body.habitat().witnessedRaid(at.site, peer.getUUID()) || body.life().seesRaid(peer, at.site));
     }
 
     private boolean nestVisitor(Home at, LivingEntity visitor) {
@@ -119,8 +126,7 @@ public final class HomeTerritoryGoal extends Goal implements MotorOwner {
     private boolean stranger(Home at, LivingEntity visitor) {
         if (visitor == body || !visit(at, visitor) || !body.hasLineOfSight(visitor)) return false;
         if (visitor instanceof YukkuriEntity peer) {
-            // An intruder raiding this den meets its residents through the witnessed theft in PileTheft.
-            if (at.site.equals(peer.life().raidDen()) || body.habitat().respondingToRaid() && peer.habitat().roaming()) return false;
+            if (!Senses.sees(body, peer)) return false;
             if (peer.profile().dangerToYukkuri() || peer.isPassenger() || !Recognition.recognizes(body, peer)
                     || Bonds.careOrMate(body, peer) || Bonds.sameGroupId(body, peer)
                     || FamilyNest.sameNest(body, peer) || SocialDisposition.caringContact(body, peer)) return false;
@@ -282,6 +288,7 @@ public final class HomeTerritoryGoal extends Goal implements MotorOwner {
     }
 
     @Override public void tick() {
+        if (raiding(home, intruder)) return;
         if (approachThief()) return;
         elapsed++;
         body.getLookControl().setLookAt(intruder, 30, 30);
@@ -336,7 +343,9 @@ public final class HomeTerritoryGoal extends Goal implements MotorOwner {
         if (elapsed == LOOK) {
             // A keeper with food stashed in its cheeks spits it out before it opens its mouth to warn.
             if (pileMode) body.component(YukkuriComponents.MOUTH).spitForAlarm("pile_guard");
-            Performances.play(body, "anger.territory_warn", Facts.of("puff"));
+            boolean warned = Performances.play(body, "anger.territory_warn", Facts.of("puff"));
+            if (pileMode && warned && response != TerritoryResponse.Response.COMPLAIN && intruder instanceof YukkuriEntity thief
+                    && Senses.sees(body, thief) && Expulsion.perceived(thief, body)) Expulsion.driveOff(thief, body, home.site);
             GameplayLog.event(body, "home-claim", "territory warn target={} site={} esteem={} wariness={} resolve={}",
                     intruder.getUUID(), home.site, contact.esteem(), contact.wariness(), courage);
         }

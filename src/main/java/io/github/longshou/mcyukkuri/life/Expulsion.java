@@ -1,6 +1,8 @@
 package io.github.longshou.mcyukkuri.life;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.perception.Cue;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;
 
@@ -10,6 +12,10 @@ import net.minecraft.world.entity.LivingEntity;
  * the theft itself ends and the stolen item leaves with the thief in its mouth.
  */
 public final class Expulsion {
+    public static boolean perceived(YukkuriEntity thief, YukkuriEntity guard) {
+        return Senses.perceives(thief, guard.position(), guard.blockPosition(), Cue.REBUKE) != null;
+    }
+
     /** {@code site} is the food source or stand the guard defended. */
     public static void driveOff(YukkuriEntity thief, LivingEntity guard, BlockPos site) {
         // A carrier is already bolting out of the doorway. A second flight would interrupt that escape.

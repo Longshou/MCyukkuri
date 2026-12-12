@@ -22,6 +22,7 @@ import io.github.longshou.mcyukkuri.pet.social.BadgeSocial;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.motor.MouthOccupancy;
 import java.util.List;
+import java.util.UUID;
 import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.family.FamilyProvision;
 import io.github.longshou.mcyukkuri.registry.ModItems;
@@ -60,8 +61,14 @@ public final class HabitatLife {
     private Rations.Fetch rationFetch;
     private Task task=Task.NONE;
     private PileTheft.Loss loss;
-    void lostFood(PileTheft.Loss theft) { loss = theft; }
-    public boolean respondingToRaid() { return loss != null && level().getGameTime() - loss.at() <= 400; }
+    private boolean respondingToRaid() { return loss != null && level().getGameTime() - loss.at <= 400; }
+    void lostFood(ForagePileBlockEntity pile, int before, UUID thief) {
+        if (!respondingToRaid() || !loss.site.equals(pile.getBlockPos())) loss = new PileTheft.Loss(pile);
+        loss.notice(level().getGameTime(), before, thief);
+    }
+    public boolean witnessedRaid(BlockPos site, UUID visitor) {
+        return respondingToRaid() && loss.den.equals(site) && loss.thieves.contains(visitor);
+    }
     private int wait,ticks,buildTicks;
     private final PlantBedding plants;
     /** Mouth contact with the forage pile, for stocking it and for taking portions out. */
@@ -544,12 +551,7 @@ public final class HabitatLife {
     public void tickGoal() {
         if(!canContinue()){stop();return;}ticks++;
         if (task == Task.CHECK_PILE) {
-            var site = Vec3.atCenterOf(loss.site());
-            SurfaceApproach.halt(entity);
-            SurfaceApproach.face(entity, SurfaceApproach.yaw(entity.position(), site));
-            entity.getLookControl().setLookAt(site.x, site.y, site.z);
-            // The confrontation gets its medium beat before the keeper takes stock.
-            if (level().getGameTime() - loss.at() >= 100 && loss.inspect(entity, level())) { loss = null; stop(); }
+            if (loss.inspect(entity, level())) { loss = null; stop(); }
             return;
         }
         if(task==Task.RELOCATE){homes.tickRelocationTravel();return;}
@@ -571,10 +573,11 @@ public final class HabitatLife {
             var pile=granaryPile();
             if(pile==null||entity.life().avoidsField(pile.getBlockPos())){stop();return;}
             if(!mouth(pile))return;
+            int before = pile.food();
             var food=pile.take(entity.life()::seeksFood);
             if(!food.isEmpty()) {
                 if(!entity.life().beginMeal(food,null,false))pile.returnFood(food);
-                else if(stealing){Performances.play(entity, "joy.tell_steal", Facts.of("narrate_steal"));CommunityRules.granaryTheft(entity,pile.getBlockPos());PileTheft.report(level(),pile,entity);}
+                else if(stealing){Performances.play(entity, "joy.tell_steal", Facts.of("narrate_steal"));CommunityRules.granaryTheft(entity,pile.getBlockPos());PileTheft.report(level(),pile,entity,before);}
                 else if(Rations.governs(entity))Rations.ateAllowance(entity);
             }
             stealing=false;stop();return;

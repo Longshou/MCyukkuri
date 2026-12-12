@@ -597,72 +597,164 @@ def _two_bed_burrow(stock):
     return lines
 
 
-# Three adults set out west across the open weather field. Its four-pillar stone roof is 14 blocks away.
+# Three adults travel from open ground alongside the four-pillar roof.
 _BAND = ('front', 'left', 'right')
+_RAIN, _CLEAR = 260, 940
+
+
+def _band_trace(trace, actors):
+    names = {who: name for name, who in actors.items()}
+    frames = {name: {} for name in actors}
+    beats = {}
+    for line in trace:
+        rec = json.loads(line.split('[trace] ', 1)[1])
+        name = names.get(rec['u'])
+        if name is None:
+            continue
+        if rec['k'] == 'st':
+            frames[name][rec['t']] = rec['st']
+        elif rec['k'] == 'pf' and rec['shown']:
+            beats.setdefault((name, rec['sem']), []).append((rec['t'], rec['row']))
+    return frames, beats
+
+
+def _roam_beats(window, trace):
+    pack = {name: _uuid_text('bandit_roam', name) for name in _BAND}
+    frames, _ = _band_trace(trace, pack)
+    move = re.search(r't=(\d+)[^\n]*band camp moved from=(-?\d+), \d+, (-?\d+) to=(-?\d+), \d+, (-?\d+)', window)
+    if not move or not all(frames.values()):
+        return 'Missing camp move or pack positions'
+    moved, x, z, tx, tz = map(int, move.groups())
+    dx, dz = tx - x, tz - z
+    length = math.hypot(dx, dz)
+    if not 20 <= length <= 32:
+        return f'Camp moved {length} blocks'
+    start = min(frames['front'])
+    rain, clear = start + _RAIN, start + _CLEAR
+    rx, rz = BY_ID['weather'].spot('roof')
+    def roof(p):
+        return rx - 4 <= p[0] < rx + 5 and rz - 4 <= p[2] < rz + 5 and FEET <= p[1] < FEET + 2
+
+    travel, rest = [], []
+    for name, who in pack.items():
+        states = frames[name]
+        if any(st['home'] is not None for st in states.values()):
+            return f'{name} took a home'
+        follow = re.search(rf'uuid={who} t=(\d+)[^\n]*band follows camp to={tx}, \d+, {tz}\b', window)
+        settled = re.search(rf'uuid={who} t=(\d+)[^\n]*wind cover settled', window)
+        if not follow or not settled or not moved <= int(follow[1]) < rain <= int(settled[1]) < clear:
+            return f'{name} did not follow the new camp before rain and settle in rain ({moved}, {rain}, {clear})'
+        travel.append(int(follow[1]))
+        rest.append(int(settled[1]))
+        cover = [t for t, st in states.items() if int(settled[1]) <= t < clear and roof(st['p'])]
+        left = [t for t, st in states.items() if t > clear and not roof(st['p'])]
+        if not cover or cover[-1] < clear - 2 or not left or math.dist(states[cover[-1]]['p'], states[left[-1]]['p']) < 3:
+            return f'{name} did not rest under the roof through rain and leave after clear'
+        print(f'{name} follows={follow[1]} wet cover={cover[0]}..{cover[-1]} exits={left[0]}')
+    together = set.intersection(*(set(states) for states in frames.values()))
+    def positions(t):
+        return [states[t]['p'] for states in frames.values()]
+    def advancing(t):
+        a, b = positions(t - 60), positions(t)
+        return all(((q[0] - p[0]) * dx + (q[2] - p[2]) * dz) / length >= 2 for p, q in zip(a, b)) and all(
+            math.dist(p, q) <= 8 for p in b for q in b)
+    if not any(advancing(t) for t in together if max(travel) + 60 <= t < rain and t - 60 in together):
+        return 'No shared 60-tick walk toward camp before rain'
+    if not all(t in together and all(map(roof, positions(t))) for t in range(clear - 42, clear - 2)) or max(rest) > clear - 42:
+        return 'The band did not spend two seconds together under the roof in rain'
+
+
 _MISMATCH = r'\[choreo\][^\n]* beat=\S+ face=(\w+) line=\S+ declared=(?!\1\b)\w+'
 add('bandit_roam', 'weather', '匪帮结伴换营，雨中借石棚歇脚', '结伴走远的匪帮会在哪里躲雨？',
-    '右边的三只成年匪徒结伴向西走。约十秒后下雨，看它们拐进左边的石棚歇脚，雨停后又走出棚子，始终没有认窝。',
+    '右边的三只成年匪徒结伴向新营地走。约十秒后下雨，看它们拐进左边的石棚歇脚，雨停后又走出棚子，始终没有认窝。',
     '约一分钟', [
-        *(yk(kind, 14, z, name, uuid=uid('bandit_roam', name), label='匪帮', nutrition=98, energy=100, yaw=90,
-             lead=name == 'front', also=('band',)) for name, kind, z in zip(_BAND, ('marisa', 'reimu', 'chen'), (0, -2, 2))),
-        f'execute positioned ~14 ~ ~ run yukkuri scenario community {sel("front")} {sel_all("band")} bandits',
-        'schedule function mcylab:util/weather_rain 260t replace',
-        'schedule function mcylab:util/weather_clear 940t replace',
+        *(yk(kind, x, -4, name, uuid=uid('bandit_roam', name), label='匪帮', nutrition=98, energy=100, yaw=0,
+             lead=name == 'front', also=('band',)) for name, kind, x in zip(_BAND, ('marisa', 'reimu', 'chen'), (10, 8, 12))),
+        f'execute positioned ~10 ~ ~-4 run yukkuri scenario community {sel("front")} {sel_all("band")} bandits',
+        f'schedule function mcylab:util/weather_rain {_RAIN}t replace',
+        f'schedule function mcylab:util/weather_clear {_CLEAR}t replace',
     ], env=DAY, spot='roof', vantage=(6, 15, 165, 12), protagonists=('front',), demo_offset=(3, 1.3, 4),
     reads=[('读匪帮去向和住所', f'yukkuri status {sel("front")} raw')],
-    smoke=dict(ticks=1200, expect=[r'band camp moved [^\n]* distance=(?:2\d|3[012])\b',
-                                 *(rf'uuid={_uuid_text("bandit_roam", name)} [^\n]*band follows camp' for name in _BAND),
-                                 *(rf'uuid={_uuid_text("bandit_roam", name)} [^\n]*wind cover settled' for name in _BAND)],
+    smoke=dict(ticks=1400, verify_trace=True, verify=_roam_beats,
+               expect=[r'band camp moved [^\n]* distance=(?:2\d|3[012])\b'],
                forbid=[r'home chosen|assigned kind=roof|migration reached|found settled', r'\[body\][^\n]* invariant\b', _MISMATCH]))
 
 
 # Check the published frames, not just the request. Colab returns smoke stdout but strips the dense trace from logs.
 def _raid_beats(window, trace):
     import demo_digest
-    # The feeding side and the doorway are different distances away. Either thief may reach its portion first.
+    frames, beats = _band_trace(trace, _RAID_TXT)
+    rows = demo_digest.Repo().json('src/main/resources/assets/mcyukkuri/yukkuri_presentation/moments.json')['moments']
+    wanted = {
+        ('raider', 'neutral.bandit_scout'): 'neutral_crouch_watch_thinking_short',
+        ('raider', 'anger.bandit_rally'): 'anger_stand_ground_stare_short',
+        ('mate', 'joy.bandit_raid_win'): 'joy_proud_smug_medium',
+        ('host', 'anger.den_raid_defend'): 'anger_stand_ground_stare_medium',
+        ('guest', 'fear.den_raided'): 'fear_tremble_teary_medium',
+        ('host', 'sad.den_raided_after'): 'sad_sulk_down_angry_long',
+        ('guest', 'sad.den_raided_after'): 'sad_droop_teary_long',
+    }
+    shown = {}
+    for (name, sem), expected in wanted.items():
+        step = rows[expected]['steps'][0]
+        face, clip = step['faces'][0][1], step['clip']
+        for at, row in beats.get((name, sem), ()):
+            if row != expected:
+                return f'Wrong {name} row for {sem} at {at}: {row}'
+            # Allow a short transition into the published clip, then require twelve consecutive matching frames.
+            for t in range(at, at + 21):
+                if all(k in frames[name] and frames[name][k]['face'] == face and frames[name][k]['animation'] == clip
+                       for k in range(t, t + 12)):
+                    shown.setdefault(sem, t)
+                    print(demo_digest.moment_line(dict(kind='face', pos=f't={t}', actor=_RAID_TXT[name], sem=sem,
+                                                       face=face, clip=clip, id=row, **{'from': 'row'})))
+                    break
+    missing = {sem for _, sem in wanted} - shown.keys()
+    if missing:
+        return f'Missing readable raid beats {sorted(missing)} (shown {shown}, selected {[(k, beats[k]) for k in wanted if k in beats]})'
+
     changes = re.findall(r'den raid (?:bite|grab) den=[^\n]*stock=(\d+ -> \d+)', window)
     if changes != ['2 -> 1', '1 -> 0']:
         return f'Expected two single portions taken from the store, saw {changes}'
-    rows = demo_digest.Repo().json('src/main/resources/assets/mcyukkuri/yukkuri_presentation/moments.json')['moments']
-    wanted = {'neutral.bandit_scout': 'raider', 'anger.bandit_rally': 'raider', 'joy.bandit_raid_win': 'mate',
-              'anger.den_raid_defend': 'host', 'fear.den_raided': 'guest'}
-    shown, states, playing = {}, {}, {}
-    for line in trace:
-        rec = json.loads(line.split('[trace] ', 1)[1])
-        who = rec['u']
-        if who not in _RAID_TXT.values():
-            continue
-        if rec['k'] == 'pf' and rec['shown']:
-            playing[who] = rec
-        if rec['k'] != 'st':
-            continue
-        st = states.setdefault(who, {})
-        st.update(rec['st'])
-        if (who == _RAID_TXT['host'] and 'anger.den_raid_defend' in shown and 'sad.den_raided_after' not in shown
-                and ('cry' in st['face'] or 'teary' in st['face'])):
-            return f'Bold defender crying at {rec["t"]}: {st["face"]}'
-        if who not in playing:
-            continue
-        beat = playing[who]
-        sem = beat['sem']
-        if sem == 'sad.den_raided_after':
-            if who not in (_RAID_TXT['host'], _RAID_TXT['guest']):
-                continue
-        elif sem not in wanted or who != _RAID_TXT[wanted[sem]]:
-            continue
-        step = rows[beat['row']]['steps'][0]
-        if st['face'] == step['faces'][0][1] and st['animation'] == step['clip']:
-            shown.setdefault(sem, rec['t'])
-            print(demo_digest.moment_line(dict(kind='face', pos=f't={rec["t"]}', actor=who, sem=sem,
-                                               face=st['face'], clip=st['animation'], id=beat['row'], **{'from': 'row'})))
-            del playing[who]
-    missing = (set(wanted) | {'sad.den_raided_after'}) - shown.keys()
-    if missing:
-        return f'Raid face and clip missing: {sorted(missing)} (shown {shown})'
-    if not shown['neutral.bandit_scout'] < shown['anger.bandit_rally'] < shown['joy.bandit_raid_win']:
-        return f'Raid out of order: {shown}'
-    if shown['sad.den_raided_after'] <= max(shown['anger.den_raid_defend'], shown['fear.den_raided']):
-        return f'Loss before confrontation: {shown}'
+    def tick(name, event):
+        match = re.search(rf'uuid={_RAID_TXT[name]} t=(\d+)[^\n]* {event}', window)
+        return int(match[1]) if match else None
+
+    scout, rally = shown['neutral.bandit_scout'], shown['anger.bandit_rally']
+    escape = tick('mate', 'den raid escape reason=rally')
+    if escape is None or not scout + 12 <= rally:
+        return f'Missing escape or rally before scout: {shown}'
+    x, z = BY_ID['den'].spot('family')
+    takes = []
+    for name, action in (('raider', 'bite'), ('mate', 'grab')):
+        approach = tick(name, 'den raid approach')
+        take = tick(name, f'den raid {action}')
+        swallow = tick(name, 'swallowed item=minecraft:apple count=1')
+        if None in (approach, take, swallow) or not rally + 12 <= approach < take < swallow:
+            return f'{name} raid out of order: {rally}, {approach}, {take}, {swallow}'
+        takes.append(take)
+        states = frames[name]
+        for t in range(take - 1, swallow + 1):
+            mouth = [{'item': 'minecraft:apple', 'n': 1}] if take <= t < swallow else []
+            if t not in states or states[t]['hold']['mouth'] != mouth:
+                return f'{name} mouth mismatch at {t} (take={take}, swallow={swallow})'
+        pos = states[take]['p']
+        if approach not in states or math.dist(states[approach]['p'], pos) < 3 or math.dist(pos, (x + .5, FEET, z - 1.5)) > .6:
+            return f'{name} did not reach the feeding side at {take}: {pos}'
+        if name == 'raider':
+            if math.dist(states[swallow]['p'], pos) > 1:
+                return 'Starving thief did not swallow by the pile'
+        elif not take < escape < swallow < shown['joy.bandit_raid_win'] or math.dist(states[escape]['p'], pos) < 10 or (
+                math.dist(states[swallow]['p'], states[escape]['p']) > 1):
+            return f'Mate must carry the apple away, eat there and only then celebrate: {take}, {escape}, {swallow}, {shown}'
+
+    defend, fear, loss = (shown[key] for key in ('anger.den_raid_defend', 'fear.den_raided', 'sad.den_raided_after'))
+    if not all(any(t <= response <= t + 20 for t in takes) for response in (defend, fear)) or loss <= max(*takes, defend + 11, fear + 11):
+        return f'Defence or inspection out of order for takes {takes}: {shown}'
+    if not re.search(rf't={loss} [^\n]*den raid loss inspected [^\n]*stock=0 shown=true', window):
+        return f'No empty pile inspection at {loss}'
+    if any('cry' in st['face'] or 'teary' in st['face'] for t, st in frames['host'].items() if defend <= t < loss):
+        return 'Bold defender cried during the confrontation'
 
 
 # A linked two-portion store just inside the opening. Tired residents stay out of harvest work. The approach is bare.
@@ -695,9 +787,10 @@ add('den_raid', 'den', '匪帮踩点劫粮，叼走后得意吃掉', '匪帮抢�
                                    rf'\[settlement\][^\n]* uuid={_RAID_TXT["raider"]} [^\n]*den raid bite den=[^\n]*item=minecraft:apple count=1 ',
                                    rf'uuid={_RAID_TXT["mate"]} [^\n]*den raid grab [^\n]*item=minecraft:apple count=1 holder=STALL_FOOD ',
                                    rf'uuid={_RAID_TXT["mate"]} [^\n]*den raid escape reason=rally [^\n]*eating=true distance=1[0-6]\.',
-                                   rf'uuid={_RAID_TXT["mate"]} [^\n]*swallowed item=[^\n]*apple count=1',
+                                   *(rf'uuid={_RAID_TXT[name]} [^\n]*swallowed item=minecraft:apple count=1' for name in ('mate', 'raider')),
                                    r'den raid loss inspected [^\n]*stock=0 shown=true'],
                forbid=[rf'\[settlement\][^\n]* uuid={_RAID_TXT["fed"]} [^\n]*den raid', r'\[body\][^\n]* invariant\b',
+                       *(rf'territory (?:warn|puff|chase) target={_RAID_TXT[name]}' for name in ('raider', 'mate')),
                        r'territory offended [^\n]*pile=true', _MISMATCH],
                verify_trace=True, verify=_raid_beats))
 

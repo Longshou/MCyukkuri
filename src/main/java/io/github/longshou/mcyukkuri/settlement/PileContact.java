@@ -20,18 +20,28 @@ public final class PileContact {
     public boolean near(ForagePileBlockEntity pile) { return entity.distanceToSqr(pile.standPoint(entity)) < NEAR_SQR; }
     /** One tick of the final approach and contact; true when the mouth has stayed on the pile long enough. */
     public boolean tick(ForagePileBlockEntity pile) {
+        contact = approach(pile, .65) == SurfaceApproach.Result.ARRIVED ? contact + 1 : 0;
+        return contact >= TICKS;
+    }
+
+    /** A timed action must still hold the feeding side, on the ground and facing the heap, at impact. */
+    public SurfaceApproach.Result approach(ForagePileBlockEntity pile, double speed) {
         long now = entity.level().getGameTime();
         Vec3 stand = pile.standPoint(entity);
-        if (near(pile) && !pile.reserve(entity.getUUID(), now)) { SurfaceApproach.halt(entity); contact = 0; return false; }
-        // Once in contact range, stop steering towards the stand so that facing the heap owns the turn.
-        if (entity.onGround() && Math.abs(entity.getY() - stand.y) < .6
-                && entity.position().subtract(stand).horizontalDistanceSqr() < .09) SurfaceApproach.halt(entity);
-        else if (!SurfaceApproach.walk(entity, stand, .65)) { contact = 0; return false; }
+        if (near(pile) && !pile.reserve(entity.getUUID(), now)) {
+            SurfaceApproach.halt(entity);
+            return SurfaceApproach.Result.WAITING;
+        }
+        if (!entity.onGround() || Math.abs(entity.getY() - stand.y) >= .6
+                || entity.position().subtract(stand).horizontalDistanceSqr() >= .09) {
+            var route = SurfaceApproach.walkResult(entity, stand, null, speed);
+            return route == SurfaceApproach.Result.ARRIVED ? SurfaceApproach.Result.BLOCKED : route;
+        }
+        SurfaceApproach.halt(entity);
         Vec3 touch = pile.touchPoint();
         float yaw = SurfaceApproach.yaw(entity.position(), touch);
         SurfaceApproach.face(entity, yaw);
-        if (Math.abs(Mth.wrapDegrees(yaw - entity.getYRot())) > 15) { contact = 0; return false; }
-        pile.reserve(entity.getUUID(), now);
-        return ++contact >= TICKS;
+        return Math.abs(Mth.wrapDegrees(yaw - entity.getYRot())) <= 15
+                ? SurfaceApproach.Result.ARRIVED : SurfaceApproach.Result.WAITING;
     }
 }

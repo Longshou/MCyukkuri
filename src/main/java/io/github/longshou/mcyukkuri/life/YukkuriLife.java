@@ -193,8 +193,8 @@ public final class YukkuriLife {
         @Override public boolean active() { return task == Task.FOOD_GLASS; }
     };
     private BlockPos targetBlock;
-    private BlockPos avoidedField;
-    private long avoidFieldUntil, cropSearchAfter;
+    private final Map<BlockPos, Long> avoidedFields = new HashMap<>();
+    private long cropSearchAfter;
     private int cropLook;
     private ItemContact.BowlStand bowlStand;
     private int bowlBiteTicks;
@@ -755,8 +755,9 @@ public final class YukkuriLife {
     public BodyFood.Bite mouthBodyFood() { return meal.mouthBodyFood(); }
     public boolean hasMouthFood() { return meal.hasMouthFood(); }
     public int mealTicks(){ return meal.mealTicks(); }
-    /** The den this body is raiding right now, or null; hungry group mates within sight follow it. */
+    /** Own task state for meal, expulsion and camp coordination. */
     public BlockPos raidDen() { return task == Task.RAID ? denRaid.den() : null; }
+    public boolean seesRaid(YukkuriEntity peer, BlockPos site) { return peer.life().denRaid.visibleTo(entity, site); }
     void answerRaid(BlockPos site) {
         if (task == Task.NONE && denRaid.join(site)) task = Task.RAID;
     }
@@ -1144,17 +1145,20 @@ public final class YukkuriLife {
     public boolean beginCropMeal(ItemStack serving, BooleanSupplier harvest) { return meal.beginHarvestMeal(serving, harvest); }
     public void warnedAtCrop() { meal.warnedAtCrop(); }
     public boolean avoidsField(BlockPos at) {
-        return scolded() && avoidedField.distSqr(at) <= 64;
+        return scolded() && avoidedFields.keySet().stream().anyMatch(site -> site.distSqr(at) <= 64);
     }
     /** A scold or shooing is still fresh: the body keeps off the street spell and away from that field. */
-    public boolean scolded() { return avoidedField != null && level().getGameTime() < avoidFieldUntil; }
+    public boolean scolded() {
+        long now = entity.level().getGameTime();
+        avoidedFields.values().removeIf(until -> until <= now);
+        return !avoidedFields.isEmpty();
+    }
     public void avoidField(BlockPos at) {
         // The shortest existing street scold memory allows a hungry adult to lose only ten more nutrition at the default rate.
         avoidField(at, 1200);
     }
     void avoidField(BlockPos at, int ticks) {
-        avoidedField = at.immutable();
-        avoidFieldUntil = level().getGameTime() + ticks;
+        avoidedFields.merge(at.immutable(), level().getGameTime() + ticks, Math::max);
     }
     /** A body with a fixed duty can take a reachable portion through the ordinary meal owner without walking. */
     public void eatAtStand() {
@@ -3236,10 +3240,17 @@ public final class YukkuriLife {
         tag.putInt("HungerProgress", metabolismTicks); tag.putInt("EnergyProgress", energyTicks); tag.putInt("HygieneProgress", hygieneTicks);
         tag.putInt("StarvingTicks", starvingTicks);
         tag.putInt("RestWait", restWait); tag.putInt("SocialWait", socialWait);
-        if (avoidedField != null && level().getGameTime() < avoidFieldUntil) {
-            tag.putLong("AvoidedField", avoidedField.asLong());
-            tag.putLong("AvoidFieldUntil", avoidFieldUntil);
+        if (scolded()) {
+            var fields = new ListTag();
+            avoidedFields.forEach((site, until) -> {
+                var field = new CompoundTag();
+                field.putLong("Site", site.asLong());
+                field.putLong("Until", until);
+                fields.add(field);
+            });
+            tag.put("AvoidedFields", fields);
         }
+        denRaid.save(tag);
         meal.save(tag);
         home.save(tag);
         accessory.save(tag);
@@ -3270,8 +3281,11 @@ public final class YukkuriLife {
         fatigueTicks=0; napReady=false;
         hygieneTicks = Math.clamp(tag.getInt("HygieneProgress"),0,23999); restWait = Math.clamp(tag.getInt("RestWait"),0,1200);
         socialWait = Math.clamp(tag.getInt("SocialWait"),0,2400);
-        avoidedField = tag.contains("AvoidedField", Tag.TAG_LONG) ? BlockPos.of(tag.getLong("AvoidedField")) : null;
-        avoidFieldUntil = tag.getLong("AvoidFieldUntil");
+        avoidedFields.clear();
+        for (var entry : tag.getList("AvoidedFields", Tag.TAG_COMPOUND)) {
+            var field = (CompoundTag) entry;
+            avoidedFields.put(BlockPos.of(field.getLong("Site")), field.getLong("Until"));
+        }
         meal.load(tag);
         home.load(tag); accessory.load(tag);
         paperCover.clear();
@@ -3289,6 +3303,7 @@ public final class YukkuriLife {
         entity.syncWear();
         pickiness=bounded(tag,"Pickiness",Taste.innate(entity.getUUID()));
         personality.load(tag.getCompound("Personality"));
-        task=Task.NONE; targetFood=null; targetBlock=null; refusedServings.clear(); refusedServingFrom=null; resetSleep(); toiletTicks=0; homeWait=20; planWait=0;
+        task=denRaid.load(tag) ? Task.RAID : Task.NONE;
+        targetFood=null; targetBlock=null; refusedServings.clear(); refusedServingFrom=null; resetSleep(); toiletTicks=0; homeWait=20; planWait=0;
     }
 }

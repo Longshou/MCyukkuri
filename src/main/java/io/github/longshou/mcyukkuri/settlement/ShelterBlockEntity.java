@@ -612,8 +612,6 @@ public final class ShelterBlockEntity extends BlockEntity {
         if(pile==null||!owns(resident.getUUID()))return ItemStack.EMPTY;
         return pile.take(stack->eater.life().acceptsFood(stack));
     }
-    /** A raider takes one existing portion without being a resident. */
-    public ItemStack raid() { var pile=pile();return pile==null?ItemStack.EMPTY:pile.raid(); }
     /** Preview never reserves or transfers stock; the caller cannot mutate the stored stack. */
     public ItemStack foodFor(YukkuriEntity entity) {
         var pile=pile();

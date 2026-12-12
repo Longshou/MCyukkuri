@@ -248,7 +248,10 @@ public final class SettlementLife {
         if (group == null) return;
         SettlementTicker.submit(entity, group);
         if (group.kind == SettlementData.Kind.BANDITS) {
-            if (!settledAt(group.center)) origin = GlobalPos.of(level().dimension(), group.center);
+            if (!settledAt(group.center)) {
+                origin = GlobalPos.of(level().dimension(), group.center);
+                wait = 0;
+            }
         } else arrive(group);
         if (arrivalHomeSearch != null && entity.life().homeStand() != null) homeEstablished();
         if (entity.tickCount % 100 == 0) {

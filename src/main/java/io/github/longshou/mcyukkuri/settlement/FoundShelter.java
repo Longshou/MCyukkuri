@@ -1567,6 +1567,8 @@ public final class FoundShelter implements MotorOwner {
         if (phase == Phase.REST && restingInPlainGap() && body.life().temperature().cold()
                 && !(body.family().stage() == FamilyLife.Stage.BABY && body.life().hasPaperCover()))
             return Behaviors.COLD_SHIVER;
+        if (!body.life().temperature().cold())
+            return phase == Phase.REST || phase == Phase.WAIT ? Behaviors.IDLE : Behaviors.ROAM;
         return phase == Phase.REST || warnUntil > body.level().getGameTime() ? Behaviors.WARM_UP
                 : phase == Phase.WAIT ? Behaviors.IDLE : Behaviors.SEEK_WARMTH;
     }
