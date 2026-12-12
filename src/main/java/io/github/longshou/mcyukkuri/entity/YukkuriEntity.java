@@ -1495,12 +1495,12 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         }
         faceBound = Moments.bound(moment);
         int delay = Moments.delay(moment);
-        if (Moments.cue(moment)) said(onSpoken, speakCue(dialogue));
+        if (Moments.cue(moment)) speakCueResolved(dialogue, null, onSpoken);
         else if (delay > 0) {
             pendingSpeech = new DelayedCue(dialogue, reactionAction, null, onSpoken, ownerLine());
             pendingSpeechTicks = delay;
             pendingSpeechFloor = 0;
-        } else said(onSpoken, speakTo(reactionEvent, listener));
+        } else speakInternal(reactionEvent, speechTier(), null, 0, true, onSpoken, humanRelation(listener));
         if (decorative) decorate();
         return true;
     }
@@ -1786,8 +1786,9 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
 
     /** A queued line whose mouth another line takes is not said. */
     private void dropTurnSpeech() {
-        if (turnSpeech != null && turnSpeech.result() != null) turnSpeech.result().accept(false);
+        var queued = turnSpeech;
         turnSpeech = null;
+        if (queued != null) said(queued.result(), false);
     }
 
     private boolean speakInternal(String event, String tier, String style, int priorityFloor, boolean allowTurnDefer,
@@ -1840,6 +1841,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         if (allowTurnDefer && priority == 2 && !urgent && priorityFloor < 2 && !owner) {
             var decision = SpeechTurn.evaluate(now, nearbyTurnBusyUntil(now), now + SpeechTurn.MAX_WAIT);
             if (decision.defer()) {
+                dropTurnSpeech();
                 turnSpeech = new TurnSpeech(event, tier, style, decision.dueTick(), now + SpeechTurn.MAX_WAIT,
                         decision.dueTick() + duration, outcome, false, relation);
                 extendHoldForTurn(now, decision.dueTick());

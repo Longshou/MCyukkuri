@@ -36,7 +36,10 @@ public final class Performances {
      * row is still chosen by each body's own facts when it plays.
      */
     public static void playNoticed(YukkuriEntity body, String semantic, Facts facts) {
-        PetScenes.later(body, notice(body), () -> { if (body.isAlive()) play(body, semantic, facts); });
+        PetScenes.later(body, notice(body), () -> {
+            if (body.isAlive() && !play(body, semantic, facts) && facts.onSpoken() != null)
+                facts.onSpoken().accept(false);
+        });
     }
 
     /** The quickest and slowest noticing time (ticks) and the individual spread on top: one second at most, so the answer still reads as

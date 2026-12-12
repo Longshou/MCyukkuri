@@ -1586,7 +1586,7 @@ def _explore_trace(window, trace):
         return f'out of order call={call} join={join} reply={reply} departure={depart}'
 
     def walked(name, until):
-        path = [s['p'][0] for t, s in samples[name] if depart <= t < until]
+        path = [s['p'][0] for t, s in samples[name] if max(depart, reply) <= t < until]
         return path and max(path) - path[0] > 1
 
     if danger:
@@ -1596,29 +1596,38 @@ def _explore_trace(window, trace):
         if None in alarms:
             return f'missing captain or scout alarm {alarms}'
         first = min(*alarms, *alarm.values())
-        if first <= max(depart, reply) or not walked('captain', first):
-            return f'alarm {first} before outward walk after departure={depart} reply={reply}'
+        if first <= max(depart, reply) or not all(walked(name, first) for name in team):
+            return f'alarm {first} before both walked out after departure={depart} reply={reply}'
         for name, warned in zip(team, alarms):
+            visible = seen.get((name, 'fear.explore_danger'))
             flight = event(name, 'threat', 'flight away ')
             regroup = seen.get((name, 'fear.explore_regroup'))
             home = event(name, 'explore', r'ended reason=home [^\n]*homeward=shaken\b')
             if None in (flight, regroup, home) or not warned <= flight < regroup < home:
                 return f'{name} expected alarm, flight, visible regroup and shaken arrival, saw {warned}, {flight}, {regroup}, {home}'
+            if visible is not None and not warned <= visible < flight:
+                return f'{name} visible alarm {visible} outside alarm turn {warned} to flight {flight}'
             for t, state in samples[name]:
                 if warned <= t < regroup and state['behavior'] == 'shaken' and state['face'] == 'confused_small':
                     return f'{name} calmed during peak cowering at {t}'
                 if first <= t <= max(home, warned + 200) and state['face'] in ('open_smile', 'closed_smile', 'happy', 'smug', 'sparkle'):
                     return f"{name} smiled {state['face']} at {t} after alarm {first} through arrival {home}"
-            print(f'{name} departed={depart} replied={reply} warned={warned} flight={flight} regroup={regroup} home={home}')
+            print(f'{name} departed={depart} replied={reply} warned={warned} visible={visible} flight={flight} regroup={regroup} home={home}')
     else:
         pickup = event('captain', 'treasure', r'picked up [^\n]*item=minecraft:amethyst_shard remaining=0 holder=mouth')
         deposit = event('captain', 'treasure', 'stored item=minecraft:amethyst_shard count=1 held=1')
         if None in (pickup, found, deposit) or not max(depart, reply) < pickup < deposit <= found:
             return f'captain shard pickup={pickup}, find={found}, deposit={deposit}'
+        watch = seen['parent', 'fear.explore_family_watch']
+        if not call <= watch < pickup:
+            return f'parent see-off {watch} outside call {call} to pickup {pickup}'
         if not all(walked(name, pickup) for name in team):
             return 'both captain and scout must walk east before the find'
         shard = [{'item': 'minecraft:amethyst_shard', 'n': 1}]
         holds = [(t, s['hold']) for t, s in samples['captain']]
+        for t, h in holds:
+            if sum(stack['n'] for stack in h['mouth'] + h['treasure'] if stack['item'] == 'minecraft:amethyst_shard') > 1:
+                return f'duplicate captain shard at {t}: {h}'
         if not any(pickup <= t < deposit and h['mouth'] == shard and not h['treasure'] for t, h in holds):
             return 'no single shard in the captain mouth before deposit'
         if not any(t >= deposit and not h['mouth'] and h['treasure'] == shard for t, h in holds):

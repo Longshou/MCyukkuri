@@ -204,15 +204,16 @@ public final class ExpeditionDrive extends Goal {
         if (seeking()) turn("pickup");
     }
 
-    public void storedTreasure(boolean spoken) {
-        if (active() && "pickup".equals(homeward)) {
-            turn("treasure");
-            // The find is announced at the door. Kin can hear it while the captain is still showing it off.
-            welcome(spoken);
-        }
+    public void storedTreasure() {
+        if (active() && "pickup".equals(homeward)) turn("treasure");
     }
 
-    /** Called only by the existing alarm, on seeing a danger or hearing a nearby alarm. */
+    /** The announcement at the door can wait for a speaking turn after the shard has changed slots. */
+    public void announcedTreasure(boolean spoken) {
+        if (active() && "treasure".equals(homeward)) welcome(spoken);
+    }
+
+    /** A sighting, a heard warning or direct flight can each be the first sign of danger. */
     public boolean alarm() {
         if (!active() || mourning() || "loss".equals(homeward) || "alarm".equals(homeward)) return false;
         turn("alarm");
@@ -373,6 +374,7 @@ public final class ExpeditionDrive extends Goal {
             var trip = peer.expedition();
             if (together(peer)) {
                 if (leading() && trip.homeward == null) {
+                    welcomed.add(peer.getUUID());
                     Performances.playNoticed(peer, "joy.explore_return", Facts.of("").to(body));
                     trip.welcome(false);
                     trip.end("rejoined_home");
