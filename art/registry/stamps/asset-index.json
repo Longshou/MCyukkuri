@@ -149,7 +149,7 @@
   },
   "inputs": {
     "buckets": {
-      "src/main/java/io/github/longshou/": "dc0e25441de8b1562c9bed0d823e0e834e512107aa43fb4841cf876f36a6cb53",
+      "src/main/java/io/github/longshou/": "72c6c4d98b0e4f8739e2e41d19f26d55c82527938e9ed482c071a230d6da2caa",
       "src/main/resources/assets/mcyukkuri/textures/": "849ef9d9774837a113fcb10bfdf9579b1f53d18ca34685fd8ee24b4a11306d01",
       "src/main/resources/assets/mcyukkuri/yukkuri/": "95570bf27bc4fd10c1c868c76fcad2024d83f7b74e922234b5936fca9a249754",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "5d1ac16768f9b4f8f83779f933ccdbe3e44d193353cc982e0e3afcd1e3db1969",
@@ -213,7 +213,7 @@
       "art/audio/ecology/": "c10e37a831058d3c6afbd1e991cdac7fb4c8bddbedcc7ccd8ba210a2c70e4a62",
       "scripts/": "50c4174cb6ed9bed54f3701e4b769b9277a96238e8044550a52cdb401c29a33d",
       "scripts/museum_scenarios_parts/": "6f6ae89545fa7b829fcdb69bc40589ce2e1a57c4484fb6af532d4acc7275e3d3",
-      "src/main/java/io/github/longshou/": "dc0e25441de8b1562c9bed0d823e0e834e512107aa43fb4841cf876f36a6cb53",
+      "src/main/java/io/github/longshou/": "72c6c4d98b0e4f8739e2e41d19f26d55c82527938e9ed482c071a230d6da2caa",
       "src/main/resources/": "01f84f7d4b539abbba8d180635d3d7c51de6cbe8875f053f4b5b85bafafad27b",
       "src/main/resources/assets/mcyukkuri/": "8590626ade6537fc66fc9b0134a60fd5ac6982f7a762d5a4ae893c39c518187b",
       "src/main/resources/assets/mcyukkuri/blockstates/": "1888ed3f8bf0821baef34508195ad2379ceb0cd7b040bff8bd253d4f84f99006",

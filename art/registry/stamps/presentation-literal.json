@@ -18,7 +18,7 @@
   "inputs": {
     "buckets": {
       "scripts/": "895b9891daa1f664203897055e2bc5f1edb8decac186a9e5b58701543239c5ef",
-      "src/main/java/io/github/longshou/": "8069a7537329c1c7106bed0556cc28da5eda2d45264556c5b5ade455374182c3"
+      "src/main/java/io/github/longshou/": "b971af25d0b603599e6d1e63497ea478c648e380e18183d1b1ebbcea11902417"
     }
   },
   "outputs": {
@@ -32,7 +32,7 @@
   "reads": {
     "buckets": {
       "scripts/": "895b9891daa1f664203897055e2bc5f1edb8decac186a9e5b58701543239c5ef",
-      "src/main/java/io/github/longshou/": "8069a7537329c1c7106bed0556cc28da5eda2d45264556c5b5ade455374182c3",
+      "src/main/java/io/github/longshou/": "b971af25d0b603599e6d1e63497ea478c648e380e18183d1b1ebbcea11902417",
       "standards/yukkuri-library/expressions/": "f0afe4aa4164447a5c45630496b6e68164c62f1f85d3a88d59ab405f40427e87"
     }
   },

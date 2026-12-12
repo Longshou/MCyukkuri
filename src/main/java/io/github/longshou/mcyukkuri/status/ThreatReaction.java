@@ -195,17 +195,13 @@ public final class ThreatReaction {
             if (fresh) {
                 know(best, now);
                 boolean watching = y.component(YukkuriComponents.VIGILANCE).active();
-                int startle = startles(best, d, watching) ? VigilanceMath.startleTicks(y.life().personality().boldness()) : 0;
-                fright(best, false, startle > 0, y.expedition().alarm());
+                boolean startle = startles(best, d, watching);
+                fright(best, false, startle, y.expedition().alarm());
                 GameplayLog.event(y, "threat", "alarm threat #{} vigilant={} d={}",
                         best.getId(), watching, String.format(Locale.ROOT, "%.2f", d));
                 if (!response.homeTactic(best) && !y.grief().consider(best)) {
-                    if (startle > 0) {
-                        startleFrom = best;
-                        startleUntil = now + startle;
-                        GameplayLog.event(y, "threat", "startle before flight threat #{} hold={} d={}",
-                                best.getId(), startle, String.format(Locale.ROOT, "%.2f", d));
-                    } else fleeFromPredator(best);
+                    if (startle) startleBeforeFlight(best, d, now);
+                    else fleeFromPredator(best);
                 }
                 warnKin(best, false);
             } else if (d <= 4 || hunting) {
@@ -276,6 +272,15 @@ public final class ThreatReaction {
     private boolean startles(LivingEntity danger, double distance, boolean watching) {
         return (watching || y.expedition().active()) && isPredatorThreat(danger) && distance >= VigilanceMath.STARTLE_MIN_DISTANCE
                 && familyAlarmRole() == AlarmRole.NONE && !y.family().carry().carrying();
+    }
+
+    private void startleBeforeFlight(LivingEntity danger, double distance, long now) {
+        int hold = VigilanceMath.startleTicks(y.life().personality().boldness());
+        startleFrom = danger;
+        startleUntil = now + hold;
+        alarmUntil = Math.max(alarmUntil, startleUntil);
+        GameplayLog.event(y, "threat", "startle before flight threat #{} hold={} d={}",
+                danger.getId(), hold, String.format(Locale.ROOT, "%.2f", distance));
     }
 
     private void fright(LivingEntity danger, boolean notice, boolean startle, boolean expedition) {
@@ -486,6 +491,9 @@ public final class ThreatReaction {
         // Already cried out about (scan) or heard of (kin): no second start for the same danger.
         if (now >= noticeUntil && (s == null || fresh(s, now))) {
             noticeUntil = now + 400; fright(s, true, false, expedition);
+            // WATCH can notice a visible predator before the scan reaches its flight threshold.
+            if (expedition && stage == Stage.WATCH && s != null && s == seen && startles(s, y.distanceTo(s), false))
+                startleBeforeFlight(s, y.distanceTo(s), now);
             // The cry is heard by kin in earshot, as the sight scan's own alarm is.
             if (s != null) warnKin(s, false);
         }

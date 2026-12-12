@@ -209,8 +209,9 @@ public final class TreasureLife extends Goal {
             if (add(carried)) {
                 mouth.clear(Purpose.FIND);
                 cooldown = 1200;
-                entity.expedition().storedTreasure();
-                Performances.play(entity, "joy.treasure_found", Facts.of("thing_san"));
+                var trip = entity.expedition();
+                if (!Performances.play(entity, "joy.treasure_found", Facts.of("thing_san").whenSpoken(trip::storedTreasure)))
+                    trip.storedTreasure(false);
             }
             stop();
         } else if (elapsed % 10 == 1) {

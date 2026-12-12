@@ -204,8 +204,12 @@ public final class ExpeditionDrive extends Goal {
         if (seeking()) turn("pickup");
     }
 
-    public void storedTreasure() {
-        if (active() && "pickup".equals(homeward)) turn("treasure");
+    public void storedTreasure(boolean spoken) {
+        if (active() && "pickup".equals(homeward)) {
+            turn("treasure");
+            // The find is announced at the door. Kin can hear it while the captain is still showing it off.
+            welcome(spoken);
+        }
     }
 
     /** Called only by the existing alarm, on seeing a danger or hearing a nearby alarm. */
@@ -383,7 +387,8 @@ public final class ExpeditionDrive extends Goal {
     private void arrive() {
         SurfaceApproach.stopWalking(body);
         if (("waypoint".equals(homeward) || "treasure".equals(homeward) || "dispersed".equals(homeward)) && !body.grieving()) {
-            if (!leading() || !Performances.play(body, "joy.explore_return", Facts.of("hello").band("proud").whenSpoken(this::welcome)))
+            String line = "treasure".equals(homeward) ? "" : "hello";
+            if (!leading() || !Performances.play(body, "joy.explore_return", Facts.of(line).band("proud").whenSpoken(this::welcome)))
                 welcome(false);
             if ("waypoint".equals(homeward) && origin.distSqr(waypoint) >= 48 * 48
                     && !level().getBiome(waypoint).equals(level().getBiome(origin)))
