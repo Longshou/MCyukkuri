@@ -29,8 +29,9 @@ class ContestApple(unittest.TestCase):
 
 class ContestFacing(unittest.TestCase):
     def sample(self, tick, phase):
+        clip = 'puff' if phase.startswith('puff') else 'lunge_ram'
         return (f'[social] marisa #1 uuid={PARENT} t={tick} dim=world contest facing phase={phase} '
-                f'peer={OTHER_PARENT} errors=1.0/2.0 tolerance=3.0 distance=1.1 reach=1.2\n')
+                f'peer={OTHER_PARENT} errors=1.0/2.0 tolerance=3.0 distance=1.1 reach=1.2 clips={clip}/{clip} starts=40/40\n')
 
     def test_each_charge_requires_mutual_alignment_and_a_later_real_hit(self):
         actor = f'[social] marisa #1 uuid={PARENT}'
@@ -39,7 +40,12 @@ class ContestFacing(unittest.TestCase):
                + f'[social] marisa #2 uuid={OTHER_PARENT} t=40 dim=world contest beat=contest_attack prize=doll\n'
                + self.sample(strike, 'impact') + f'{actor} t={strike} dim=world contest attack round=1 hit=true loserHealth=9/10\n')
         self.assertIsNone(_contest_facing(log, PARENT, OTHER_PARENT, 1, 60, True))
+        old = log.replace(' clips=lunge_ram/lunge_ram starts=40/40', '')
+        self.assertIn('lacks published clip starts', _contest_facing(old, PARENT, OTHER_PARENT, 1, 60, True))
         for broken in (log.replace('1.0/2.0', '90.0/2.0', 1), log.replace('1.0/2.0', '1.0/45.0'),
+                       log.replace('starts=40/40', 'starts=41/40', 1),
+                       log.replace(self.sample(strike, 'impact'), self.sample(strike, 'impact').replace('40/40', '40/41')),
+                       log.replace('clips=lunge_ram/lunge_ram', 'clips=lunge_ram/waddle'),
                        log.replace('distance=1.1', 'distance=2.0'), log.replace('hit=true', 'hit=false'),
                        log.replace(self.sample(strike, 'impact'), ''), log.replace(f't={strike}', 't=40'),
                        log.replace(f't={strike}', 't=41'), log.replace(f't={strike}', f't={strike + 1}'),
@@ -52,6 +58,10 @@ class ContestFacing(unittest.TestCase):
                + f'[social] reimu #1 uuid={PARENT} t=40 dim=world contest beat=contest_puff prize=food\n'
                + f'[social] reimu #2 uuid={OTHER_PARENT} t=40 dim=world contest beat=contest_puff prize=food\n')
         self.assertIsNone(_contest_facing(log, PARENT, OTHER_PARENT, 1, 60, False))
+        follow = log.replace('t=40 ', 't=80 ')
+        self.assertIsNone(_contest_facing(log + follow, PARENT, OTHER_PARENT, 1, 90, False))
+        for drift in ('40/41', '80/80'):
+            self.assertIsNotNone(_contest_facing(log + follow.replace('40/40', drift), PARENT, OTHER_PARENT, 1, 90, False))
         skipped = self.sample(5, 'puff_skipped').replace('1.0/2.0', '90.0/90.0')
         self.assertIsNone(_contest_facing(skipped + log, PARENT, OTHER_PARENT, 1, 60, False))
         for broken in (skipped, log.replace('phase=puff', 'phase=puff_skipped'),

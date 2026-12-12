@@ -1685,16 +1685,32 @@ def _contest_impact_ticks():
 def _contest_facing(log, won, lost, start, end, attack):
     """Each actual pair of poses needs its own contact sample. Recoil must follow the windup, never lead it."""
     actor = rf'\[social\][^\n]*uuid={won} t=(\d+) [^\n]*contest '
-    samples = re.findall(actor + rf'facing phase=(\w+) peer={lost} errors=(\S+)/(\S+) tolerance=(\S+) distance=(\S+) reach=(\S+)', log)
+    samples = re.findall(actor + rf'facing phase=(\w+) peer={lost} errors=(\S+)/(\S+) tolerance=(\S+) distance=(\S+) reach=(\S+)'
+                         r'(?: clips=(\w+)/(\w+) starts=(\d+)/(\d+))?', log)
     observed = []
-    for tick, phase, a, b, tolerance, distance, reach in samples:
+    puff_start = None
+    for tick, phase, a, b, tolerance, distance, reach, clip_a, clip_b, start_a, start_b in samples:
         if start <= int(tick) < end:
             if not attack and phase == 'puff_skipped':
+                puff_start = None
                 continue  # no beat was played; a real puff still needs its own aligned sample below
             if not (0 <= float(a) <= float(tolerance) and 0 <= float(b) <= float(tolerance)):
                 return f'{phase} at {tick} was off axis: {a}/{b} degrees'
             if attack and not 0 < float(distance) <= float(reach):
                 return f'{phase} at {tick} was out of reach: {distance}/{reach}'
+            if not start_a:
+                return f'{phase} at {tick}: log lacks published clip starts, unable to verify synchronization'
+            if attack:
+                expected_clip = 'lunge_ram'
+                expected_start = int(tick) - (_contest_impact_ticks() if phase == 'impact' else 0)
+            else:
+                # Successive puffs overlap. Only a skipped beat allows the held clip to lapse.
+                expected_clip = 'puff'
+                if puff_start is None:
+                    puff_start = int(tick)
+                expected_start = puff_start
+            if clip_a != expected_clip or clip_b != expected_clip or int(start_a) != expected_start or int(start_b) != expected_start:
+                return f'{phase} at {tick}: expected paired {expected_clip} at {expected_start}, saw {clip_a}@{start_a}/{clip_b}@{start_b}'
             observed.append((int(tick), phase))
     beat = 'contest_attack' if attack else 'contest_puff'
     starts = [int(t) for t in re.findall(actor + rf'beat={beat} ', log) if start <= int(t) < end]
@@ -2003,7 +2019,7 @@ def _verify_doll_contest(log):
 
 add('doll_contest', 'park', '两对成油争两只无主布偶', '两对成油争两只无主布偶',
     '凉亭南面草坪上放着两只无主的魔理沙布偶。西边一对同样依恋布偶、脾气都冲但不至于动真格：都想要同一只，同时动身去叼，'
-    '面对面鼓起脸颊互相噗咕，较近的一只先泄气抱怨着让开，另一只叼走布偶。东边一对脾气更凶：同样争同一只，先低声警告，再短促冲撞三轮，'
+    '面对面鼓起脸颊互相噗咕，较近的一只先泄气抱怨着让开，另一只叼走布偶。东边一对脾气更凶：同样争同一只，先低声警告，再短促冲撞至多三轮，'
     '输的掉血后逃走，赢的叼走布偶。两只布偶各归一只。',
     '约 1 分钟', [
         doll('mcyukkuri:marisa_doll', 5, 9, 'puff_doll'),

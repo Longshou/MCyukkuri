@@ -290,12 +290,12 @@ public final class Contest {
         }
         var speaker = rounds % 2 == 0 ? winner : loser;
         rounds++;
-        logFacing("puff");
         // Both stand planted and puff; only the speaker spends its breath on a taunt, so neither ever puffs while backing off.
         for (var body : new YukkuriEntity[]{winner, loser}) {
             if (body == speaker) deferredBeat(body, YukkuriAction.PUFF, "contest_puff", "cheek_puff", "contest_puff", FaceTier.Tier.MEDIUM);
             else beat(body, YukkuriAction.PUFF, "contest_puff", "cheek_puff", "", FaceTier.Tier.MEDIUM);
         }
+        logFacing("puff");
     }
 
     private static float error(YukkuriEntity body, YukkuriEntity peer) {
@@ -308,9 +308,10 @@ public final class Contest {
 
     private void logFacing(String phase) {
         GameplayLog.event(winner, "social",
-                "contest facing phase={} peer={} errors={}/{} tolerance={} distance={} reach={}",
+                "contest facing phase={} peer={} errors={}/{} tolerance={} distance={} reach={} clips={}/{} starts={}/{}",
                 phase, loser.getUUID(), error(winner, loser), error(loser, winner), Face.FACE_ARRIVED,
-                Math.sqrt(first.distanceToSqr(second)), reach(first, second));
+                Math.sqrt(first.distanceToSqr(second)), reach(first, second), winner.getAnimationId(), loser.getAnimationId(),
+                winner.getAnimationStartTick(), loser.getAnimationStartTick());
     }
 
     private boolean ready() {
@@ -338,10 +339,10 @@ public final class Contest {
         chargeAt = t;
         // Even a late charge can finish its own recoil, but cannot start another outside the bout's deadline.
         endAt = Math.max(endAt, chargeAt + RAM.ticks("settled"));
-        logFacing("windup");
         // The lunge is the next beat of the threat's own performance: the same tier, so its face is not dropped by the warning still held.
         beat(winner, YukkuriAction.LUNGE_RAM, "contest_attack", "angry_stare", "", FaceTier.Tier.MEDIUM);
         beat(loser, YukkuriAction.LUNGE_RAM, "contest_attack", "surprise", "", FaceTier.Tier.MEDIUM);
+        logFacing("windup");
     }
 
     private void impact() {
@@ -453,6 +454,13 @@ public final class Contest {
         body.getLookControl().setLookAt(body == first ? second : first, 30, 30);
         body.beat(name, face, line);
         boolean shown = action == null ? body.showReaction(face, line, tier) : body.showReaction(action, face, line, action.durationTicks(), tier);
+        finishBeat(body, action, name, face, line, shown);
+    }
+
+    private void finishBeat(YukkuriEntity body, YukkuriAction action, String name, String face, String line, boolean shown) {
+        // Each charge has a fresh impact clock. An overlapping puff extends the hold without rewinding the clip.
+        if (shown && (action == YukkuriAction.LUNGE_RAM || action == YukkuriAction.PUFF))
+            body.publishReactionStart(action, action == YukkuriAction.LUNGE_RAM);
         GameplayLog.event(body, "social", "contest beat={} prize={} role={} face={} line={} accepted={}",
                 name, prize.kind(), body == winner ? "winner" : "loser", face, line.isEmpty() ? "none" : line, shown);
     }
@@ -469,7 +477,6 @@ public final class Contest {
         boolean shown = body.showWithDeferredLine(action, action.durationTicks(), face, line, tier, 2, style,
                 res -> GameplayLog.event(body, "social", "contest speech prize={} role={} event={} spoken={}",
                         prize.kind(), role, line, res.spoken()));
-        GameplayLog.event(body, "social", "contest beat={} prize={} role={} face={} line={} accepted={}",
-                name, prize.kind(), role, face, line.isEmpty() ? "none" : line, shown);
+        finishBeat(body, action, name, face, line, shown);
     }
 }

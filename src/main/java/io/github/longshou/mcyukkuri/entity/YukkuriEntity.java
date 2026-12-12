@@ -1356,6 +1356,14 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     }
 
     // ==== reaction api ====
+    /** Publish an admitted paired beat on its shared tick, even if this body already took its AI turn.
+     *  A deferred line can be accepted without its clip. Never displace the action that actually won. */
+    public void publishReactionStart(YukkuriAction clip, boolean restart) {
+        if (reactionAction() != clip) return;
+        reactionStartedAt = level().getGameTime();
+        setAnimation(clip, restart);
+    }
+
     /** An ordinary reaction pose. Movement, active contact and danger can still take priority. */
     public boolean showReaction(YukkuriAction action, String expression, String dialogue) {
         return showReaction(action, expression, dialogue, (Entity) null);
