@@ -96,6 +96,19 @@ public final class ThreatReaction {
     public Stage stage() { return stage; }
     public boolean responding() { return stage != Stage.NONE || wants(); }
     public DenSeal seal() { return seal; }
+
+    boolean seesPeerFlee(YukkuriEntity peer) {
+        return !isPredatorThreat(peer) && peer.fleeing() && Senses.sees(y, peer);
+    }
+
+    /** A defender seeing its opponent break off no longer needs to flee that same blow when defence ends.
+     * Keep the injury and learned fear. A fresh hit will register the attacker again. */
+    public boolean acknowledgeRetreat(YukkuriEntity opponent) {
+        if (!seesPeerFlee(opponent)) return false;
+        if (heard == opponent) heard = null;
+        return true;
+    }
+
     /** The predator (or attacker) that currently matters, or null. */
     public LivingEntity source() {
         if(y.life().isSleeping())return null;

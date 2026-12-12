@@ -97,6 +97,11 @@ public final class LearnedFear {
                     && !body.life().hotFloor().active() && !hungerOverrides(body);
         }
 
+        private boolean harmlessPeer(LivingEntity source) {
+            return source instanceof YukkuriEntity peer && !peer.profile().dangerToYukkuri()
+                    && (SocialDisposition.caringContact(body, peer) || body.status().reactions().threat().seesPeerFlee(peer));
+        }
+
         @Override public boolean canUse() {
             long now=body.level().getGameTime();
             if (!available()) return false;
@@ -109,8 +114,7 @@ public final class LearnedFear {
                 if(source==body || !source.isAlive() || source instanceof Player player && (player.isSpectator()||player.isInvisible())
                         || !body.hasLineOfSight(source)) continue;
                 double distance=body.distanceToSqr(source);
-                if(source instanceof YukkuriEntity peer && !peer.profile().dangerToYukkuri()
-                        && SocialDisposition.caringContact(body, peer)) continue;
+                if (harmlessPeer(source)) continue;
                 double radius=SocialDisposition.learnedRetreatRadius(body.life().personality().relation(source.getUUID()));
                 if(radius>0 && distance<=radius*radius && distance<best&&changed(source.blockPosition())){holder=source;best=distance;}
             }
@@ -161,7 +165,7 @@ public final class LearnedFear {
             return ticks<(toNest?NEST_BUDGET:RETREAT_BUDGET) && available()
                     && (toNest||struck ? holder.isAlive()&&holder.level()==body.level()
                     : holder!=null ? holder.isAlive()&&holder.level()==body.level()&&body.distanceToSqr(holder)<64&&waryOf(body,holder)
-                                       &&!(holder instanceof YukkuriEntity peer&&!peer.profile().dangerToYukkuri()&&SocialDisposition.caringContact(body,peer))
+                                       && !harmlessPeer(holder)
                                      : fire!=null&&body.body().remembersBurn()&&burning(fire));
         }
 

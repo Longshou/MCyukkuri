@@ -241,7 +241,18 @@ public final class PeerDefense extends Goal {
     /** Health can fall from wounds between hits, so the emergency handoff also runs from the component clock. */
     void clock() {
         if (strikeWait > 0) strikeWait--;
+        checkOpponent();
+    }
+
+    /** A visibly routed opponent ends the exchange even if this body's last effort just spent its fighting reserve. */
+    private void checkOpponent() {
         if (attacker == null) return;
+        if (!attacker.isAlive() || attacker.isRemoved() || attacker.level() != entity.level()) { stop(); return; }
+        if (!puffBack && entity.status().reactions().threat().acknowledgeRetreat(attacker)) {
+            decision = "opponent_fled";
+            stop();
+            return;
+        }
         String reason = puffBack ? null : refusal();
         if (reason != null) retreat(reason);
         else if (!valid()) stop();
@@ -257,17 +268,14 @@ public final class PeerDefense extends Goal {
     }
 
     private boolean valid() {
-        return attacker != null && attacker.isAlive() && !attacker.isRemoved() && attacker.level() == entity.level()
-                && entity.isAlive() && !entity.inert() && !entity.body().dying() && !entity.life().isSleeping()
+        return entity.isAlive() && !entity.inert() && !entity.body().dying() && !entity.life().isSleeping()
                 && !entity.isOnFire() && !entity.isInWaterOrBubble() && !entity.isPanicking()
                 && entity.distanceToSqr(attacker) <= 144 && entity.level().getGameTime() < until;
     }
 
     @Override public boolean canUse() {
-        if (attacker == null) return false;
-        String reason = puffBack ? null : refusal();
-        if (reason != null) { retreat(reason); return false; }
-        return valid();
+        checkOpponent();
+        return active();
     }
     @Override public boolean canContinueToUse() { return canUse(); }
     @Override public boolean requiresUpdateEveryTick() { return true; }
