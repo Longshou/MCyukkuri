@@ -299,8 +299,8 @@ public final class ExpeditionDrive extends Goal {
             }
             return;
         }
-        // A child may already be at its starting point. Give the once-per-second family check a chance to call.
-        if (now() <= answerAt || separated() && body.family().stage() == Stage.JUVENILE && now() - lastSeen <= SIGHT_MEMORY + 20
+        // Separation starts on the first tick past sight memory. The family check can precede it on that tick.
+        if (now() <= answerAt || separated() && body.family().stage() == Stage.JUVENILE && now() - lastSeen <= SIGHT_MEMORY + 1 + 20
                 || body.hasReaction() && (body.reactionEntry().startsWith("joy.explore_depart")
                 || body.reactionEntry().startsWith("fear.explore_regroup") || body.reactionEntry().startsWith("fear.explore_lost")
                 || body.reactionEntry().startsWith("sad.explore_member_dead"))) {
