@@ -2022,6 +2022,9 @@ add('doll_contest', 'park', '两对成油争两只无主布偶', '两对成油�
     '面对面鼓起脸颊互相噗咕，较近的一只先泄气抱怨着让开，另一只叼走布偶。东边一对脾气更凶：同样争同一只，先低声警告，再短促冲撞至多三轮，'
     '输的掉血后逃走，赢的叼走布偶。两只布偶各归一只。',
     '约 1 分钟', [
+        # Clear the two tufts in the side view of the east pair.
+        box(13, 0, 9, 13, 0, 9, 'minecraft:air', 'replace minecraft:short_grass'),
+        box(14, 0, 8, 14, 0, 8, 'minecraft:air', 'replace minecraft:short_grass'),
         doll('mcyukkuri:marisa_doll', 5, 9, 'puff_doll'),
         doll('mcyukkuri:marisa_doll', 15, 9, 'hot_doll'),
         yk('marisa', 3, 8, 'calm_a', uuid=uid('doll_contest', 'calm_a'), boldness=90, friendliness=20, self_control=20,
@@ -2042,6 +2045,7 @@ add('doll_contest', 'park', '两对成油争两只无主布偶', '两对成油�
         *shed(15, 12, half=1),
     ], at_spawn=[home('calm_a', 1, 12), home('calm_b', 5, 12), home('fierce_a', 11, 12), home('fierce_b', 15, 12)],
     env=DAY, spot='pavilion', vantage=(6, 17, 180, 13), protagonists=['calm_a', 'fierce_a'], demo_ticks=800,
+    demo_offset=(-1.90, 0.80, 0.52),
     reads=[('读西边一对', f'yukkuri status {sel("calm_a")} raw'), ('读东边一对', f'yukkuri status {sel("fierce_a")} raw')],
     smoke=dict(ticks=1600,
                expect=[r'contest begin prize=doll [^\n]* level=PUFF_DECIDE ', r'contest begin prize=doll [^\n]* level=ATTACK_DECIDE ',
