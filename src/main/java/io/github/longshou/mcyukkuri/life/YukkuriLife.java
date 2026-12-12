@@ -759,6 +759,15 @@ public final class YukkuriLife {
     public BlockPos braidMealBin() { return meal.braidMealBin(); }
     /** This body is heading for a meal now (a rival at the same portion may have to wait for it). */
     boolean contestsFood() { return task == Task.FOOD; }
+    /** The visible loose portion this walk stops at. A braid stand beyond the food still needs passage. */
+    public ItemEntity foodAhead(Vec3 heading) {
+        if (!contestsFood() || targetFood == null || !targetFood.isAlive() || targetFood.hasPickUpDelay()
+                || planWait > 0 || permissionWait > 0 || queueTicks > 0 || mealTicks() > 0) return null;
+        var at = targetFood.position();
+        if (at.subtract(entity.position()).dot(heading) <= 0
+                || foodRoute != null && at.subtract(foodRoute.stand()).dot(heading) < 0) return null;
+        return Senses.sees(entity, targetFood, Cue.Need.FOOD) ? targetFood : null;
+    }
     public boolean hasAccessory(){ return accessory.hasAccessory(); }
     /** The hat is simply not worn (a young who has none yet): no token, nothing to be returned. */
     public void removeAccessory(){ accessory.removeAccessory("removed"); }

@@ -8,6 +8,7 @@ import io.github.longshou.mcyukkuri.motor.BodyContact;
 import io.github.longshou.mcyukkuri.motor.Motor;
 import io.github.longshou.mcyukkuri.motor.Passage;
 import io.github.longshou.mcyukkuri.motor.geom.YieldRule;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.social.WakeMath;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
@@ -306,6 +307,11 @@ public final class Encounter {
             return true;
         }
         if (!bn.walking()) return false;
+        // Opposite approaches end at the single portion between them. Neither body is trying to pass the other.
+        var food = a.life().foodAhead(ha);
+        if (food != null && food.getItem().getCount() == 1 && Senses.sees(a, b) && Senses.sees(b, a)
+                && food == b.life().foodAhead(hb)
+                && food.position().subtract(a.position()).multiply(1, 0, 1).dot(food.position().subtract(b.position())) < 0) return false;
         boolean ay = canYield(a), by = canYield(b);
         if (!ay && !by) return false;
         Found fa = ay ? search(a, u.reverse(), b.position(), Passage.halfWidth(b, perp), REACH) : null;
