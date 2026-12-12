@@ -1589,6 +1589,13 @@ public final class FoundShelter implements MotorOwner {
 
     private SurfaceApproach.Result walk() {
         if (!body.onGround() && !body.isInWaterOrBubble()) return SurfaceApproach.Result.WAITING;
+        // If a companion took the chosen spot, a free dry stand already reached under that roof is enough.
+        if (approachingPlainGap() && body.habitat().roaming() && !availableStand(aim)
+                && availableStand(body.position()) && samePlainGap(gap, body.blockPosition())) {
+            gap = body.blockPosition();
+            aim = body.position();
+            return SurfaceApproach.Result.ARRIVED;
+        }
         if (shelter != null && phase == Phase.ENTER
                 && !shelter.contains(body.blockPosition())) {
             var lane = cartonLane(aim);

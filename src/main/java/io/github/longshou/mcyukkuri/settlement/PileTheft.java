@@ -25,6 +25,7 @@ import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -65,10 +66,11 @@ public final class PileTheft {
             SurfaceApproach.halt(keeper);
             SurfaceApproach.face(keeper, SurfaceApproach.yaw(keeper.position(), look));
             if (!ready) return false;
-            for (var id : thieves) {
-                var intruder = level.getEntity(id);
-                if (intruder != null && Senses.sees(keeper, intruder) && intruder.blockPosition().distSqr(site) <= 36) return false;
-            }
+            // The next raider may already be at the heap, before its first bite identifies it as a thief.
+            if (!level.getEntitiesOfClass(LivingEntity.class, new AABB(site).inflate(6),
+                    intruder -> intruder.blockPosition().distSqr(site) <= 36
+                            && (thieves.contains(intruder.getUUID()) && Senses.sees(keeper, intruder)
+                            || intruder instanceof YukkuriEntity peer && keeper.life().seesRaid(peer, den))).isEmpty()) return false;
             if (pile.food() >= stock) return true;
             String band = keeper.life().personality().temperament().is(Gate.BOLDISH) ? "bold" : pile.food() == 0 ? "low" : "";
             boolean shown = Performances.play(keeper, "sad.den_raided_after", Facts.of("").band(band));

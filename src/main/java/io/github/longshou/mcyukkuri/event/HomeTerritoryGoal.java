@@ -163,7 +163,7 @@ public final class HomeTerritoryGoal extends Goal implements MotorOwner {
     public void offended(BlockPos site, LivingEntity actor, boolean pile) {
         if (body.pet().ownedBy(actor.getUUID()) || actor instanceof YukkuriEntity peer && peer.profile().dangerToYukkuri()) return;
         GameplayLog.event(body, "home-claim", "territory offended target={} site={} pile={}", actor.getUUID(), site, pile);
-        if (pile && (backsAway(actor) || !Senses.sees(body, actor))) return;
+        if (pile && backsAway(actor)) return;
         offence = new Offence(site.immutable(), actor, pile);
         scanAt = body.level().getGameTime();
     }
@@ -289,6 +289,15 @@ public final class HomeTerritoryGoal extends Goal implements MotorOwner {
 
     @Override public void tick() {
         if (raiding(home, intruder)) return;
+        // A noise at the pile warrants looking that way. Approach and warn only once the thief is in sight.
+        if (pileMode && !Senses.sees(body, intruder)) {
+            if (elapsed > 0 || ++approachTicks > APPROACH_MAX) { elapsed = VISIT; return; }
+            var look = Vec3.atCenterOf(home.site);
+            EcologyMovement.halt(body);
+            body.getLookControl().setLookAt(look.x, look.y, look.z);
+            SurfaceApproach.face(body, SurfaceApproach.yaw(body.position(), look));
+            return;
+        }
         if (approachThief()) return;
         elapsed++;
         body.getLookControl().setLookAt(intruder, 30, 30);

@@ -259,9 +259,12 @@ public final class PresentationFit {
                 bridge = new Bridge(want, "confused_small", now + r.minHold[0]);
                 return bridge.face;
             }
-            if (physical || sudden || want.equals(face)) return want;
+            if (physical || want.equals(face)) return want;
             Shown last = recent.peekFirst();
             if (!fresh && last.face != null) {
+                // A new fright can interrupt. Easing the same fright still needs a readable span.
+                if (sudden && !(r.sudden(last.face) && last.face.family.equals(wanted.family)
+                        && wanted.intensity < last.face.intensity)) return want;
                 long held = now - last.since;
                 int min = last.hold(r, wanted);
                 if (held >= r.holdFrom && held < min) {
@@ -270,6 +273,7 @@ public final class PresentationFit {
                     return last.id;
                 }
             }
+            if (sudden) return want;
             String left = swing(r, wanted, now);
             if (left != null) {
                 bridge = new Bridge(want, r.bridge, now + r.bridgeHold);
