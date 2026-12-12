@@ -1887,16 +1887,26 @@ def _verify_food_contest(log):
     if error:
         return error
     _, verdict_at, won, lost = facts
+    return _contest_apple(log, verdict_at, won, lost)
+
+
+def _contest_apple(log, verdict_at, won, lost):
     taken = re.findall(rf'\[meal\][^\n]* uuid={won} t=(\d+) [^\n]*pickup item=minecraft:apple count=1 source=([\w-]+)', log)
     taken = [(int(t), source) for t, source in taken if int(t) > verdict_at]
     if not taken:
         return 'the winner did not pick up the apple after the verdict'
-    if not [1 for t in re.findall(rf'\[meal\][^\n]* uuid={won} t=(\d+) [^\n]*swallowed item=minecraft:apple', log) if int(t) > verdict_at]:
+    pickup_at, source = taken[0]
+    swallowed = [int(t) for t in re.findall(rf'\[meal\][^\n]* uuid={won} t=(\d+) [^\n]*swallowed item=minecraft:apple\b', log)
+                 if int(t) > pickup_at]
+    if not swallowed:
         return 'the winner did not eat the apple'
-    if re.search(rf'\[meal\][^\n]* uuid={lost} [^\n]*pickup item=minecraft:apple count=1 source={taken[0][1]}', log):
+    begs = re.findall(rf'\[badge\][^\n]* uuid={lost} t=(\d+) [^\n]*beg approach pet={won}\b[^\n]* item=minecraft:apple\b', log)
+    if any(pickup_at <= int(t) <= swallowed[0] for t in begs):
+        return 'the loser begged the winner for the contested apple'
+    if re.search(rf'\[meal\][^\n]* uuid={lost} [^\n]*pickup item=minecraft:apple count=1 source={source}', log):
         return 'the loser took the contested apple'
     if not re.search(rf'\[meal\][^\n]* uuid={lost} [^\n]*yielded contested food [^\n]*rival={won}\b', log):
-        return 'the loser did not give the portion way'
+        return 'the loser did not give the portion away'
 
 
 add('food_contest', 'forage', '两个同样饿的成油争一个苹果', '两个同样饿的成油争一个苹果',

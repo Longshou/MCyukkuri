@@ -4,7 +4,7 @@ import re
 import unittest
 
 from museum_scenarios import BY_ID, FEET, S, _bank_pickup_retries, _carried_boarding, _held_pressure, _rain_motion_faults, _reimu_release_verify, _repeat_heat, _reunion_once, _uuid_text, _verify_carrion, _verify_tease_nip, _verify_tease_swat, bank_dx, current_drift, elopement_result, sel, uid, uuid_nbt
-from museum_scenarios import _contest_facing, _contest_impact_ticks
+from museum_scenarios import _contest_apple, _contest_facing, _contest_impact_ticks
 from smoke_fate import fates
 
 
@@ -13,6 +13,18 @@ OTHER_PARENT = '22222222-2222-2222-2222-222222222222'
 CHILD = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'
 OTHER_CHILD = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb'
 PICKUP = f'[family] reimu #1 uuid={PARENT} t=1 carry pickup hold=mouth purpose=RETRIEVE child={CHILD}\n'
+
+
+class ContestApple(unittest.TestCase):
+    def test_loser_cannot_beg_for_the_apple_it_just_yielded(self):
+        claim = (f'[meal] reimu #1 uuid={PARENT} t=50 dim=world yielded contested food item=minecraft:apple rival={OTHER_PARENT}\n'
+                 f'[meal] reimu #2 uuid={OTHER_PARENT} t=80 dim=world pickup item=minecraft:apple count=1 source={CHILD}\n')
+        beg = f'[badge] reimu #1 uuid={PARENT} t=81 dim=world beg approach pet={OTHER_PARENT} spacing=1.9 item=minecraft:apple\n'
+        eaten = f'[meal] reimu #2 uuid={OTHER_PARENT} t=125 dim=world swallowed item=minecraft:apple count=1\n'
+        self.assertIn('begged', _contest_apple(claim + beg + eaten, 50, OTHER_PARENT, PARENT))
+        for unrelated in ('', beg.replace(PARENT, CHILD), beg.replace(OTHER_PARENT, CHILD),
+                          beg.replace('apple', 'bread'), beg.replace('t=81', 't=126')):
+            self.assertIsNone(_contest_apple(claim + unrelated + eaten, 50, OTHER_PARENT, PARENT))
 
 
 class ContestFacing(unittest.TestCase):

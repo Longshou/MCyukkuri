@@ -69,6 +69,7 @@ public final class BegBite {
         if (!BadgeArcPolicy.beggingHunger(stray.life().nutrition()) || !stray.life().canEat()) return "observer_not_hungry";
         if (!stray.component(YukkuriComponents.MOUTH).freeForExternalWork() || !stray.life().seeksFood(pet.life().mouth()))
             return "observer_cannot_take_serving";
+        if (stray.social().remembersQuarrelWith(pet)) return "recent_quarrel";
         var seen = stray.pet().badgeLedger().get(pet.getUUID(), level.getGameTime());
         return seen != null && seen.sinceArc(level.getGameTime()) < 24000 ? "pair_cooling" : null;
     }
