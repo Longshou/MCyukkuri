@@ -115,7 +115,9 @@ final class Count implements Intent {
         // Noticing a missing child need not interrupt a farewell to another child.
         var feeling = owner.mind().feeling();
         var facts = Facts.of("wait_family").band(attachment >= 50 ? "attached" : "detached");
-        if (feeling.kind() == EmotionCourse.Kind.PARTING && !feeling.fading()) {
+        // A stronger recent fright can keep the course slot while the silent farewell is still on her face.
+        boolean farewell = owner.reactingTo("") && EmotionCourse.onsetFace(EmotionCourse.Kind.PARTING).equals(owner.presentedFace());
+        if (farewell || feeling.kind() == EmotionCourse.Kind.PARTING && !feeling.fading()) {
             if (Performances.play(owner, "sad.child_search_start", facts))
                 owner.beat("notice_young", Performances.face("sad.child_search_start", facts), facts.line());
         } else if (Performances.play(owner, "fear.young_missing_notice", facts)) {
