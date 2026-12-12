@@ -163,7 +163,7 @@ public final class HomeTerritoryGoal extends Goal implements MotorOwner {
     public void offended(BlockPos site, LivingEntity actor, boolean pile) {
         if (body.pet().ownedBy(actor.getUUID()) || actor instanceof YukkuriEntity peer && peer.profile().dangerToYukkuri()) return;
         GameplayLog.event(body, "home-claim", "territory offended target={} site={} pile={}", actor.getUUID(), site, pile);
-        if (pile && backsAway(actor)) return;
+        if (pile && (backsAway(actor) || !Senses.sees(body, actor))) return;
         offence = new Offence(site.immutable(), actor, pile);
         scanAt = body.level().getGameTime();
     }

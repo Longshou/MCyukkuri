@@ -92,6 +92,9 @@ public final class PileTheft {
             double nerve = (1 - traits.timid()) * keeper.body().healthRatio();
             if (!seen) {
                 if (den && nerve <= traits.timid()) Performances.play(keeper, "fear.den_raided", Facts.of("afraid"));
+                // A standalone keeper can back away from the thief's own noise without seeing who took the food.
+                if (!den && Senses.perceives(keeper, actor.position(), actor.blockPosition(), Cue.DEN_RAID) != null)
+                    keeper.homeTerritory().offended(site, actor, true);
                 continue;
             }
             var contact = SocialDisposition.contact(keeper, actor);
