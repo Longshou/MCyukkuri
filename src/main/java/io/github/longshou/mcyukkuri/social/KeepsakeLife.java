@@ -437,6 +437,11 @@ public final class KeepsakeLife implements MotorOwner {
         return phase == Phase.CARRY_OFF && target == doll;
     }
 
+    /** The mouth is still free during the notice and approach. Only a live, continuing fetch needs that opening. */
+    boolean fetchingDoll() {
+        return phase == Phase.CARRY_OFF && target != null && target.isAlive() && canContinue();
+    }
+
     /** The other adult that came for the same ownerless doll and can still stage a contest with this body. */
     private YukkuriEntity dollRival(PlacedDollEntity doll) {
         return level().getEntitiesOfClass(YukkuriEntity.class, doll.getBoundingBox().inflate(5),

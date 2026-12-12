@@ -347,7 +347,8 @@ public final class DailyLife {
     private boolean canBegin(Kind kind, Entity companion) {
         if (!permitsPerformance(entity, companion, kind)) return false;
         if ((kind == Kind.SING || kind == Kind.DANCE || kind == Kind.EXERCISE && !entity.life().constipated())
-                && (entity.walkingToPlayground() || PlayWant.seesPlayable(entity, 24))) return false;
+                && (entity.keepsake().fetchingDoll() || companion instanceof YukkuriEntity peer && peer.keepsake().fetchingDoll()
+                    || entity.walkingToPlayground() || PlayWant.seesPlayable(entity, 24))) return false;
         if (entity.level().isClientSide || !available(entity, false, kind == Kind.EXERCISE) || active() || cooldown > 0) return false;
         if (kind == Kind.EXERCISE && (!entity.childhood().canExercise()
                 || companion instanceof YukkuriEntity peer && !peer.childhood().canExercise())) return false;
