@@ -155,7 +155,7 @@ class PresentationFitTest {
             assertEquals(pair[1], watch.enforce(R, pair[1], false, false, 110, out));
         }
         for (String[] pair : List.of(new String[]{"angry", "down_angry"}, new String[]{"happy", "satisfied"},
-                new String[]{"hmph", "angry"}, new String[]{"horrified", "afraid"})) {
+                new String[]{"hmph", "angry"}, new String[]{"horrified", "afraid"}, new String[]{"confused_small", "afraid"})) {
             var watch = new Watch();
             watch.observe(R, pair[0], "idle", 0, "reimu", true, null, "NONE", 0);
             assertEquals(pair[0], watch.enforce(R, pair[1], false, false, 3, out));

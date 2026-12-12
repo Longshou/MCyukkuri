@@ -262,9 +262,8 @@ public final class PresentationFit {
             if (physical || want.equals(face)) return want;
             Shown last = recent.peekFirst();
             if (!fresh && last.face != null) {
-                // A new fright can interrupt. Easing the same fright still needs a readable span.
-                if (sudden && !(r.sudden(last.face) && last.face.family.equals(wanted.family)
-                        && wanted.intensity < last.face.intensity)) return want;
+                // Returning to afraid within a continuing fear is not a new startle.
+                if (sudden && !(want.equals("afraid") && last.face.family.equals(wanted.family))) return want;
                 long held = now - last.since;
                 int min = last.hold(r, wanted);
                 if (held >= r.holdFrom && held < min) {
