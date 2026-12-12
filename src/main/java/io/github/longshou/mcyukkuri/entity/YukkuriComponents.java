@@ -233,6 +233,8 @@ public final class YukkuriComponents {
                 .interrupt(Interrupt.REMOVED, InterruptPhase.MAIN, 55, (c, ctx) -> c.interrupt()).build(),
         ComponentSpec.ready(EXPEDITION, ExpeditionDrive::new)
                 .tick(149, ExpeditionDrive::clock)
+                .save(75, ExpeditionDrive::save)
+                .load(65, (c, ctx) -> c.load(ctx.root()))
                 .goal(5, EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK), (drive, entity) -> drive, PresentationGoals.EXPEDITION)
                 .build(),
         ComponentSpec.ready(TREASURE, YukkuriEntity::treasure)

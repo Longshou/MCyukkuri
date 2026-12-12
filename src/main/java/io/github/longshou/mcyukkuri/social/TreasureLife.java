@@ -87,7 +87,7 @@ public final class TreasureLife extends Goal {
                 + " carrying=" + !carried().isEmpty() + " target=" + (target != null);
     }
     private boolean eligible() {
-        return entity.isAlive() && !entity.inert() && !entity.isPanicking() && !entity.isCommandPlaying() && (entity.family().adult() || entity.expedition().seeking())
+        return entity.isAlive() && !entity.inert() && !entity.isPanicking() && !entity.isCommandPlaying()
                 && !entity.profile().houseBody() && !entity.pet().isPet() && !entity.life().isSleeping() && !entity.life().hasUrgentNeed()
                 && !entity.operations().active() && !entity.groupInteraction().active() && !entity.dailyLife().active()
                 && !entity.playLife().active() && !entity.family().active() && !entity.isInWaterOrBubble()
@@ -116,6 +116,7 @@ public final class TreasureLife extends Goal {
     @Override public boolean canUse() {
         if (!carried().isEmpty()) return eligible() && !entity.blockPosition().equals(blockedDropAt);
         boolean looking = entity.expedition().seeking();
+        if (entity.expedition().active() ? !looking : !entity.family().adult()) return false;
         if (scanWait > 0 || !eligible() || !mouthFree()
                 || !EventHooks.canEntityGrief(level(), entity)) return false;
         boolean junk = wantsJunk();
@@ -204,7 +205,12 @@ public final class TreasureLife extends Goal {
         var home = homePos();
         if (home == null) { stop(); return; }
         if (entity.blockPosition().distSqr(home) <= 4) {
-            if (add(carried)) { Performances.play(entity, "joy.good_thing_found", Facts.of("thing_san")); mouth.clear(Purpose.FIND); cooldown = 1200; }
+            if (add(carried)) {
+                // Explorers announce the return itself. A second line here would silence that call.
+                if (!entity.expedition().active()) Performances.play(entity, "joy.good_thing_found", Facts.of("thing_san"));
+                mouth.clear(Purpose.FIND);
+                cooldown = 1200;
+            }
             stop();
         } else if (elapsed % 10 == 1 && !entity.life().navigate(home, 1, false)) stop();
     }

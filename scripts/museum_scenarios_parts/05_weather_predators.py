@@ -1520,7 +1520,14 @@ def _explore_trace(window, trace):
     if not danger:
         required.update({('parent', 'fear.explore_family_watch'), ('captain', 'joy.explore_return'),
                          ('scout', 'joy.explore_return'), ('parent', 'joy.kin_return')})
-    playing, seen, alarm, bad = {}, set(), {}, []
+    def event(actor, category, pattern):
+        match = re.search(rf'\[{category}\] \S+ #\d+ uuid={_uuid_text(scene, actor)} t=(\d+) [^\n]* {pattern}', window)
+        return int(match[1]) if match else None
+
+    team = ('captain', 'scout')
+    playing, seen, opening, alarm = {}, {}, {}, {}
+    samples = {name: [] for name in team}
+    found = None
     for line in trace:
         row = json.loads(line.split('[trace] ', 1)[1])
         actor = actors.get(row.get('u'))
@@ -1533,16 +1540,20 @@ def _explore_trace(window, trace):
                 return f'{actor} took part in {sem}'
             if row['shown']:
                 playing[actor] = row
+                if actor == 'captain' and sem == 'joy.treasure_found':
+                    found = tick
             if 'explore_' in sem or sem in ('joy.kin_return', 'joy.treasure_found'):
                 print(moment_line(dict(row, kind='perform', actor=actor, pos=f't={tick}')))
             if sem in ('fear.explore_danger', 'fear.alarm_notice'):
-                alarm[actor] = tick
+                alarm.setdefault(actor, tick)
         if row['k'] != 'st':
             continue
         state = row['st']
         face, clip = state['face'], state['animation']
+        if actor in samples:
+            samples[actor].append((tick, state))
         if actor in alarm and tick - alarm[actor] <= 200 and face in ('open_smile', 'closed_smile', 'happy', 'smug', 'sparkle'):
-            bad.append(f'{actor} smiled {face} at {tick} after alarm {alarm[actor]}')
+            return f'{actor} smiled {face} at {tick} after alarm {alarm[actor]}'
         beat = playing.get(actor)
         if not beat or 'explore_' not in beat['sem'] and beat['sem'] != 'joy.kin_return':
             continue
@@ -1551,16 +1562,63 @@ def _explore_trace(window, trace):
         if beat['sem'] == 'joy.kin_return':
             expected = cap(expected, fit['entries'][beat['sem']], fit['faces'], tags, fit)
         if face == expected and (step['clip'] == 'idle' or clip == step['clip']):
-            seen.add((actor, beat['sem']))
+            seen.setdefault((actor, beat['sem']), tick)
+            if actor == 'captain':
+                opening.setdefault(beat['row'], tick)
             print(moment_line(dict(kind='face', pos=f't={tick}', actor=actor, face=face, clip=clip,
                                    sem=beat['sem'], id=beat['row'], **{'from': 'row'})))
             del playing[actor]
-    if bad:
-        return bad[0]
-    if required - seen:
-        return f'missing face and clip for {sorted(required - seen)}'
-    if danger and not {'fear.explore_danger', 'fear.explore_regroup'} <= {sem for actor, sem in seen}:
-        return f'no visible alarm and regroup, saw {sorted(seen)}'
+    if required - seen.keys():
+        return f'missing face and clip for {sorted(required - seen.keys())}'
+    poses = ('joy_explore_spark', 'joy_explore_spark_high', 'joy_explore_rally_proud', 'joy_explore_rally')
+    if not all(row in opening for row in poses) or any(opening[a] >= opening[b] for a, b in zip(poses, poses[1:])):
+        return f'expected look, hop, proud and call in order, saw {opening}'
+    call = opening[poses[-1]]
+    join = event('scout', 'explore', rf'decision=join caller={_uuid_text(scene, "captain")}\b')
+    depart = seen['captain', 'joy.explore_depart']
+    reply = seen['scout', 'joy.explore_depart']
+    if join is None or not call <= join <= reply or depart <= call:
+        return f'out of order call={call} join={join} reply={reply} departure={depart}'
+
+    def walked(name, until):
+        path = [s['p'][0] for t, s in samples[name] if depart <= t < until]
+        return path and max(path) - path[0] > 1
+
+    if danger:
+        if not any((name, 'fear.explore_danger') in seen for name in team):
+            return 'missing visible expedition alarm'
+        alarms = [event(name, 'explore', r'turn reason=alarm\b') for name in team]
+        if None in alarms:
+            return f'missing captain or scout alarm {alarms}'
+        first = min(*alarms, *alarm.values())
+        if first <= max(depart, reply) or not walked('captain', first):
+            return f'alarm {first} before outward walk after departure={depart} reply={reply}'
+        for name, warned in zip(team, alarms):
+            flight = event(name, 'threat', 'flight away ')
+            regroup = seen.get((name, 'fear.explore_regroup'))
+            home = event(name, 'explore', r'ended reason=home [^\n]*homeward=shaken\b')
+            if None in (flight, regroup, home) or not warned <= flight < regroup < home:
+                return f'{name} expected alarm, flight, visible regroup and shaken arrival, saw {warned}, {flight}, {regroup}, {home}'
+            for t, state in samples[name]:
+                if first <= t <= max(home, warned + 200) and state['face'] in ('open_smile', 'closed_smile', 'happy', 'smug', 'sparkle'):
+                    return f"{name} smiled {state['face']} at {t} after alarm {first} through arrival {home}"
+            print(f'{name} departed={depart} replied={reply} warned={warned} flight={flight} regroup={regroup} home={home}')
+    else:
+        pickup = event('captain', 'treasure', r'picked up [^\n]*item=minecraft:amethyst_shard remaining=0 holder=mouth')
+        deposit = event('captain', 'treasure', 'stored item=minecraft:amethyst_shard count=1 held=1')
+        if None in (pickup, found, deposit) or not max(depart, reply) < pickup <= found < deposit:
+            return f'captain shard pickup={pickup}, find={found}, deposit={deposit}'
+        if not all(walked(name, pickup) for name in team):
+            return 'both captain and scout must walk east before the find'
+        shard = [{'item': 'minecraft:amethyst_shard', 'n': 1}]
+        holds = [(t, s['hold']) for t, s in samples['captain']]
+        if not any(pickup <= t < deposit and h['mouth'] == shard and not h['treasure'] for t, h in holds):
+            return 'no single shard in the captain mouth before deposit'
+        if not any(t >= deposit and not h['mouth'] and h['treasure'] == shard for t, h in holds):
+            return 'no captain mouth to held treasure transfer'
+        if any(seen[name, 'joy.explore_return'] < deposit for name in team) or seen['parent', 'joy.kin_return'] < deposit:
+            return 'return or welcome before storage'
+        print(f'captain departed={depart} scout replied={reply} both walked out, shard mouth={pickup} held={deposit}')
 
 
 _trip_forbid = [r'expedition_roster_separated', r'\[body\][^\n]* invariant\b', r'\[explore\] (?:reimu|chen) [^\n]* decision=join']

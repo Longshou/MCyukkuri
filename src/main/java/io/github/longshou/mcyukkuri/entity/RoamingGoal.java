@@ -358,33 +358,47 @@ public final class RoamingGoal extends Goal {
                 .max().orElse(0);
     }
 
-    /**
-     * A bored stray that sees a playground facility within {@link #PLAYGROUND_SCAN} blocks (through the shared
-     * {@link Senses} layer) may walk over to its entry stand, where {@link PlayLife} takes over with the same play want.
-     */
-    private BlockPos playgroundWalk(Predicate<BlockPos> allowed) {
-        if (!(animal.level() instanceof ServerLevel level) || level.getGameTime() < nextPlayground) return null;
-        if (animal.outing().onOuting() || animal.isLeashed() || animal.status().identity() != Identity.STRAY) return null;
-        if (!level.isDay() || level.isRaining() || animal.life().nutrition() < 40 || !PlayWant.wants(animal)) return null;
-        PlayBlockEntity best = null;
-        double bestScore = 0;
-        for (var pos : BlockPos.betweenClosed(origin.offset(-PLAYGROUND_SCAN, -2, -PLAYGROUND_SCAN),
-                origin.offset(PLAYGROUND_SCAN, 2, PLAYGROUND_SCAN))) {
+    /** The local play goal gets first choice, as does a stray already on its way to a more distant toy. */
+    public boolean drawnToPlay() {
+        if (walkingToPlayground() || animal.playLife().active() || animal.playLife().waiting()) return true;
+        if (!PlayWant.wants(animal) && !PlayWant.wantsTub(animal)) return false;
+        return visiblePlayground(canWalkToPlayground() ? PLAYGROUND_SCAN : 8) != null;
+    }
+
+    private boolean canWalkToPlayground() {
+        var level = animal.level();
+        return level.getGameTime() >= nextPlayground && !animal.outing().onOuting() && !animal.isLeashed()
+                && animal.status().identity() == Identity.STRAY && level.isDay() && !level.isRaining()
+                && animal.life().nutrition() >= 40 && PlayWant.wants(animal);
+    }
+
+    private record Playground(PlayBlockEntity facility, double score) {}
+
+    private Playground visiblePlayground(int range) {
+        var level = animal.level();
+        var center = animal.blockPosition();
+        Playground best = null;
+        for (var pos : BlockPos.betweenClosed(center.offset(-range, -2, -range), center.offset(range, 2, range))) {
             if (!level.hasChunkAt(pos)) continue;
             if (!(level.getBlockEntity(pos) instanceof PlayBlockEntity found)) continue;
             double score = PlayWant.preference(animal, found, null);
             if (score <= 0) continue;
             if (!Senses.sees(animal, found.getBlockPos().getCenter(), p -> PlayBlock.facility(level, p) == found, Cue.Need.PLAY)) continue;
             double adjusted = found.occupiedByOther(animal) ? score * 0.5 : score;
-            if (adjusted > bestScore) {
-                bestScore = adjusted;
-                best = found;
-            }
+            if (best == null || adjusted > best.score()) best = new Playground(found, adjusted);
         }
-        if (best == null) {
+        return best;
+    }
+
+    private BlockPos playgroundWalk(Predicate<BlockPos> allowed) {
+        if (!canWalkToPlayground()) return null;
+        var level = animal.level();
+        var choice = visiblePlayground(PLAYGROUND_SCAN);
+        if (choice == null) {
             GameplayLog.limited(animal, "play", "stray_walk_no_seen", 200, "stray playground walk skipped reason=no_seen");
             return null;
         }
+        var best = choice.facility();
         double boredomShare = Math.clamp((animal.dailyLife().boredom() - PlayWant.boredomFloor(animal)) / 60.0, 0, 1);
         // A stray at its floor walks over about every other look (every 40 ticks); one at full boredom always does.
         double chance = 0.5 + 0.5 * boredomShare;
@@ -420,7 +434,7 @@ public final class RoamingGoal extends Goal {
         }
         playground = best;
         GameplayLog.event(animal, "play", "stray playground walk kind={} at={} stand={} score={}",
-                best.kind(), best.getBlockPos(), dest.toShortString(), String.format(Locale.ROOT, "%.2f", bestScore));
+                best.kind(), best.getBlockPos(), dest.toShortString(), String.format(Locale.ROOT, "%.2f", choice.score()));
         return dest;
     }
 
