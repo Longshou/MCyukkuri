@@ -694,7 +694,7 @@ def _raid_beats(window, trace):
         ('host', 'sad.den_raided_after'): 'sad_sulk_down_angry_long',
         ('guest', 'sad.den_raided_after'): 'sad_droop_teary_long',
     }
-    shown = {}
+    shown, accepted = {}, {}
     for (name, sem), expected in wanted.items():
         step = rows[expected]['steps'][0]
         face, clip = step['faces'][0][1], step['clip']
@@ -706,6 +706,7 @@ def _raid_beats(window, trace):
                 if all(k in frames[name] and frames[name][k]['face'] == face and frames[name][k]['animation'] == clip
                        for k in range(t, t + 12)):
                     shown.setdefault(sem, t)
+                    accepted.setdefault(sem, (name, at))
                     print(demo_digest.moment_line(dict(kind='face', pos=f't={t}', actor=_RAID_TXT[name], sem=sem,
                                                        face=face, clip=clip, id=row, **{'from': 'row'})))
                     break
@@ -725,13 +726,14 @@ def _raid_beats(window, trace):
     if escape is None or not scout + 12 <= rally:
         return f'Missing escape or rally before scout: {shown}'
     x, z = BY_ID['den'].spot('family')
-    takes = []
+    approaches, takes = [], []
     for name, action in (('raider', 'bite'), ('mate', 'grab')):
         approach = tick(name, 'den raid approach')
         take = tick(name, f'den raid {action}')
         swallow = tick(name, 'swallowed item=minecraft:apple count=1')
         if None in (approach, take, swallow) or not rally + 12 <= approach < take < swallow:
             return f'{name} raid out of order: {rally}, {approach}, {take}, {swallow}'
+        approaches.append(approach)
         takes.append(take)
         states = frames[name]
         for t in range(take - 1, swallow + 1):
@@ -748,11 +750,16 @@ def _raid_beats(window, trace):
                 math.dist(states[swallow]['p'], states[escape]['p']) > 1):
             return f'Mate must carry the apple away, eat there and only then celebrate: {take}, {escape}, {swallow}, {shown}'
 
+        print(f'{name} reached={pos} apple={take}..{swallow - 1} swallowed={states[swallow]["p"]}')
+
+    if max(approaches) >= min(takes):
+        return f'The band must rush together before taking food: {approaches}, {takes}'
     defend, fear, loss = (shown[key] for key in ('anger.den_raid_defend', 'fear.den_raided', 'sad.den_raided_after'))
-    if not all(any(t <= response <= t + 20 for t in takes) for response in (defend, fear)) or loss <= max(*takes, defend + 11, fear + 11):
+    inspector, inspected = accepted['sad.den_raided_after']
+    if not all(accepted[key][1] in takes for key in ('anger.den_raid_defend', 'fear.den_raided')) or inspected <= max(*takes, defend + 11, fear + 11):
         return f'Defence or inspection out of order for takes {takes}: {shown}'
-    if not re.search(rf't={loss} [^\n]*den raid loss inspected [^\n]*stock=0 shown=true', window):
-        return f'No empty pile inspection at {loss}'
+    if not re.search(rf'uuid={_RAID_TXT[inspector]} t={inspected} [^\n]*den raid loss inspected [^\n]*stock=0 shown=true', window):
+        return f'No empty pile inspection by {inspector} at {inspected}'
     if any('cry' in st['face'] or 'teary' in st['face'] for t, st in frames['host'].items() if defend <= t < loss):
         return 'Bold defender cried during the confrontation'
 
@@ -765,6 +772,8 @@ add('den_raid', 'den', '匪帮踩点劫粮，叼走后得意吃掉', '匪帮抢�
     '看洞外饿极的灵梦伏低观察，招呼身边的魔理沙冲进洞。灵梦当场咬，半饿的魔理沙叼走一份，跑到远处吃完再得意。'
     '吃饱的同伙不抢。洞里胆大的灵梦怒视，胆小的魔理沙发抖，事后回看粮堆，生闷气或掉眼泪。',
     '约半分钟', [
+        # An open apron lets a fleeing thief pass the carrier. The roof and both earth banks stay intact.
+        box(-2, 0, 0, 2, 3, 0, 'minecraft:air'),
         block(0, 0, -1, f'mcyukkuri:forest_burrow[facing=south]{{Condition:100,Lining:4,Branches:3,'
               f'NaturalBeds:[L;{_den_cell(-1, -3)},{_den_cell(1, -3)}],NaturalPile:{_den_cell(-1, -2)},'
               f'NaturalPileStand:{_den_cell(0, -2)},Pile:{_den_cell(-1, -2)}}}'),

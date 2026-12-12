@@ -52,17 +52,14 @@ public final class PileTheft {
             if (!(level.getBlockEntity(site) instanceof ForagePileBlockEntity pile)
                     || !den.equals(pile.owner()) || !pile.ownedBy(level, keeper)) return true;
             // Let the confrontation play before walking over or judging the loss.
-            if (level.getGameTime() - at < 100) {
-                SurfaceApproach.halt(keeper);
-                SurfaceApproach.face(keeper, SurfaceApproach.yaw(keeper.position(), look));
-                return false;
-            }
-            if (!Senses.sees(keeper, site, null)) {
+            boolean ready = level.getGameTime() - at >= 100;
+            if (ready && !Senses.sees(keeper, site, null)) {
                 var route = SurfaceApproach.walkResult(keeper, pile.standPoint(keeper), null, 1);
                 return route == SurfaceApproach.Result.BLOCKED || route == SurfaceApproach.Result.ARRIVED;
             }
             SurfaceApproach.halt(keeper);
             SurfaceApproach.face(keeper, SurfaceApproach.yaw(keeper.position(), look));
+            if (!ready) return false;
             for (var id : thieves) {
                 var intruder = level.getEntity(id);
                 if (intruder != null && Senses.sees(keeper, intruder) && intruder.blockPosition().distSqr(site) <= 36) return false;

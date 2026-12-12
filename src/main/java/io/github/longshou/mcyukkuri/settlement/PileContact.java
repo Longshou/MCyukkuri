@@ -1,6 +1,8 @@
 package io.github.longshou.mcyukkuri.settlement;
 
+import io.github.longshou.mcyukkuri.body.MouthPlacement;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.interaction.ItemContact;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
@@ -41,7 +43,8 @@ public final class PileContact {
         Vec3 touch = pile.touchPoint();
         float yaw = SurfaceApproach.yaw(entity.position(), touch);
         SurfaceApproach.face(entity, yaw);
-        return Math.abs(Mth.wrapDegrees(yaw - entity.getYRot())) <= 15
-                ? SurfaceApproach.Result.ARRIVED : SurfaceApproach.Result.WAITING;
+        if (Math.abs(Mth.wrapDegrees(yaw - entity.getYRot())) > 15) return SurfaceApproach.Result.WAITING;
+        return ItemContact.clear(entity, MouthPlacement.position(entity), touch)
+                ? SurfaceApproach.Result.ARRIVED : SurfaceApproach.Result.BLOCKED;
     }
 }

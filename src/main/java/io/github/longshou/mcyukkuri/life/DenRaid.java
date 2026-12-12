@@ -45,7 +45,8 @@ final class DenRaid implements MotorOwner {
 
     private final YukkuriEntity body;
     private final PileContact contact;
-    private BlockPos den, camp, lastFailure, rally, seenPile;
+    private BlockPos den, camp, lastFailure, rally;
+    private Vec3 lastStand;
     private long nextScan, routeUntil, watchUntil, rushAt, lastBite, carryUntil;
     private int bites;
     private Action snatch;
@@ -149,7 +150,7 @@ final class DenRaid implements MotorOwner {
             int wait = 35 + (int) Math.round(35 * traits.patient() * SocialDisposition.ramp(body.life().nutrition(), 15, HUNGRY));
             boolean shown = Performances.play(body, "neutral.bandit_scout", Facts.of(body.mind().pick("bandit_scout", "steal")));
             GameplayLog.event(body, "settlement", "den raid scout den={} wait={} shown={}", den, wait, shown);
-            if (!shown) return end("interrupted");
+            if (!shown) return false;
             signal = body.reactionMoment();
             watchUntil = now() + wait;
         }
@@ -158,7 +159,7 @@ final class DenRaid implements MotorOwner {
         if (visiblyEmpty(shelter)) return end("den_empty");
         boolean shown = Performances.play(body, "anger.bandit_rally", band(body.mind().pick("bandit_scout", "mine")));
         GameplayLog.event(body, "settlement", "den raid rally den={} shown={}", den, shown);
-        if (!shown) return end("interrupted");
+        if (!shown) return false;
         signal = body.reactionMoment();
         watchUntil = 0;
         // Give the signal its short hold before walking takes over the clip.
@@ -209,23 +210,23 @@ final class DenRaid implements MotorOwner {
         }
         if (bites >= MAX_BITES) return end("raided");
         var pile = shelter.pile();
-        if (seesPile(pile)) {
-            if (pile.food() == 0) return end("den_empty");
-            seenPile = pile.getBlockPos();
-        }
-        if (seenPile == null) {
-            var route = SurfaceApproach.walkResult(body, Vec3.atBottomCenterOf(shelter.entrance()), null, 1.2);
+        if (!seesPile(pile)) {
+            if (snatch != null) return end("blocked");
+            // A hidden store may have changed. Investigate the last sighting or the opening.
+            var target = lastStand != null ? lastStand : Vec3.atBottomCenterOf(shelter.entrance());
+            var route = SurfaceApproach.walkResult(body, target, null, 1.2);
             if (route == SurfaceApproach.Result.MOVING || route == SurfaceApproach.Result.WAITING) return true;
             return end("blocked");
         }
-        if (pile == null || !seenPile.equals(pile.getBlockPos())) return end("blocked");
+        if (pile.food() == 0) return end("den_empty");
+        lastStand = pile.standPoint(body);
         var route = contact.approach(pile, 1.2);
         if (route == SurfaceApproach.Result.BLOCKED) return end("blocked");
         if (snatch != null) {
             if (body.motor().current() == snatch) return true;
             snatch = null;
             if (!snatchDone) return end("interrupted");
-            if (route != SurfaceApproach.Result.ARRIVED || !seesPile(pile)) return end("blocked");
+            if (route != SurfaceApproach.Result.ARRIVED) return end("blocked");
             snatchDone = false;
         } else {
             if (bites > 0 && now - lastBite < BITE_GAP) return true;
@@ -361,7 +362,8 @@ final class DenRaid implements MotorOwner {
         if (den == null) return;
         cancelSnatch("den_raid_stopped");
         lootEaten = false;
-        seenPile = rally = null;
+        lastStand = null;
+        rally = null;
         signal = victory = null;
         watchUntil = rushAt = carryUntil = 0;
         SurfaceApproach.stopWalking(body);
