@@ -208,6 +208,30 @@
       "check": null,
       "todo": "widow_repair：丧偶后没有再结伴，缺求偶四拍、高潮、收尾和受孕记录（主线 0/2）。基线 F:/yukkuri/.local/smoke/colab-20261212-182616-a0bc。",
       "since": "542b69ddb"
+    },
+    {
+      "id": "31",
+      "scene": "quarrel_makeup",
+      "signature": "^(?:missing /\\\\\\[social\\\\\\]\\[\\^\\\\n\\]\\*uuid=\\(\\?:43f4fa49-c28c-a810-5c5f-552ca0cf2c1f\\|ea5af398-ea99-c9ad-0bdb-3c3a21794197\\) \\[\\^\\\\n\\]\\*quarrel recorded peer=\\(\\?:43f4fa49-c28c-a810-5c5f-552ca0cf2c1f\\|ea5af398-ea99-c9ad-0bdb-3c3a21794197\\)\\\\b/|missing /\\\\\\[social\\\\\\]\\[\\^\\\\n\\]\\*uuid=\\(\\?:43f4fa49-c28c-a810-5c5f-552ca0cf2c1f\\|ea5af398-ea99-c9ad-0bdb-3c3a21794197\\) \\[\\^\\\\n\\]\\*reconcile approach peer=\\(\\?:43f4fa49-c28c-a810-5c5f-552ca0cf2c1f\\|ea5af398-ea99-c9ad-0bdb-3c3a21794197\\) affinity=/|missing /\\\\\\[social\\\\\\]\\[\\^\\\\n\\]\\*uuid=\\(\\?:43f4fa49-c28c-a810-5c5f-552ca0cf2c1f\\|ea5af398-ea99-c9ad-0bdb-3c3a21794197\\) \\[\\^\\\\n\\]\\*reconcile answered peer=\\(\\?:43f4fa49-c28c-a810-5c5f-552ca0cf2c1f\\|ea5af398-ea99-c9ad-0bdb-3c3a21794197\\) accepted=true\\\\b/)$",
+      "check": null,
+      "todo": "北侧友伴以相扑决胜，没有吵架，后续和好未触发。见 docs/TODO.md 和本机基线 instance-fbdc7b2632e2。",
+      "since": "ea93d15ef"
+    },
+    {
+      "id": "32",
+      "scene": "learned_holder",
+      "signature": "^(?:missing /\\\\\\[threat\\\\\\]\\[\\^\\\\n\\]\\* uuid=d1894406-728b-6049-0c76-b59a246ce5af \\[\\^\\\\n\\]\\* fear learned holder=2d4c7192-2a6d-4da4-9f94-c82721b9de87 \\[\\^\\\\n\\]\\*incident=vibrate fear=15 -> 30/|missing /\\\\\\[threat\\\\\\]\\[\\^\\\\n\\]\\* uuid=d1894406-728b-6049-0c76-b59a246ce5af \\[\\^\\\\n\\]\\* learned retreat end result=away holder=2d4c7192-2a6d-4da4-9f94-c82721b9de87/)$",
+      "check": null,
+      "todo": "第一次受惊未形成对持用者的恐惧记录，第二次只学到 15 点，未退避。见 docs/TODO.md 和本机基线 instance-fbdc7b2632e2。",
+      "since": "ea93d15ef"
+    },
+    {
+      "id": "33",
+      "scene": "company_visit",
+      "signature": "^(?:missing /\\\\\\[kindness\\\\\\]\\[\\^\\\\n\\]\\*uuid=9c37187e-b12b-145d-a3e8-fb4e7e269f3f \\[\\^\\\\n\\]\\*kept company peer=34b2f680-8218-64d2-a9d4-0e2ed4cf2290\\\\b/)$",
+      "check": null,
+      "todo": "朋友发出陪伴提议，靠近途中失去可达路径，未见面。 见 docs/TODO.md 和本机基线 instance-fbdc7b2632e2。",
+      "since": "ea93d15ef"
     }
   ]
 }
