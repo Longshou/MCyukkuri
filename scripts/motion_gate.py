@@ -10,6 +10,7 @@ rolling body off the floor or sink it.
 """
 import importlib.util
 import math
+import runpy
 
 import numpy as np
 
@@ -144,18 +145,22 @@ def check_body(root, model, name, data, clip, idle):
 def contact_gate(root, model, name, tolerance):
     """Rolling contact between keys (`export.py motion --contact TOL`): the exporter grounds a clip's keys, but the game
     interpolates position, Euler rotation and scale of each key pair on their own (Clips.Track.sample), so a body turning on
-    its contact rides a chord off the floor or into it between grounded keys. Poses the visible rest points (no anatomy, no
-    `puff_*` parts, as the exporter's ground) under the root track only, composed about the root pivot like Compose, at every
-    key and 16 times inside each span. Fails where the lowest point leaves the straight line between its two keys' heights over
-    the floor by more than `tolerance` model units (an authored hop or rebound is keyed, so it stays on that line), or sinks
-    below the floor by more than it. Other bones stay at rest: a clip whose root does not carry the whole body is not covered."""
+    its contact rides a chord off the floor or into it between grounded keys. Poses the exporter's support points (contact-safe
+    `support_part`: no anatomy, puff cheeks or decal cards) under the root track only, composed about the root pivot like
+    Compose, at every key and 16 times inside each span. Fails where the lowest point leaves the straight line between its two
+    keys' heights over the floor by more than `tolerance` model units (an authored hop or rebound is keyed, so it stays on that
+    line), or sinks below the floor by more than it. Keys held above the floor are listed, report-only, for the author to tell
+    an authored hop or rebound from a float. Other bones stay at rest: a clip whose root does not carry the whole body is not
+    covered."""
     data, clip, _ = exported(root, model, name)
     r = [b['name'] for b in data['bones']].index('root')
     from placement_fit import fitted  # the game and the exporter's ground both pose the placement-fitted mesh
     mesh = fitted(root/'src/main/resources/assets/mcyukkuri/yukkuri'/f'{model}.json')
+    # The exporter's own support set: no anatomy, puff cheeks or decal cards (face slots, rump and rear marks).
+    support = runpy.run_path(str(root/'standards/yukkuri-library/motions/variants/contact-safe/author.py'))['support_part']
     vertices = mesh['vertices']
     points = np.array(sorted({tuple(vertices[(p['start']+i)*8:(p['start']+i)*8+3]) for p in mesh['parts']
-                              if not p.get('anatomy') and not p['name'].startswith('puff_') for i in range(p['count'])}))
+                              if support(p) for i in range(p['count'])}))
     return check_contact(name, model, points, data['bones'][r]['pivot'], clip, r, tolerance)
 
 
@@ -185,9 +190,10 @@ def check_contact(name, model, points, pivot, clip, r, tolerance):
         return pivot[1]+pos[1]+float((points@np.array(row)).min())-floor
 
     times = sorted({k[0] for keys in channels.values() for k in keys})
+    heights = {t: height(t) for t in times}
     worst, deepest, failures = (0., 0.), (0., 0.), []
     for a, b in zip(times, times[1:]):
-        ha, hb = height(a), height(b)
+        ha, hb = heights[a], heights[b]
         for i in range(17):
             t = a+(b-a)*i/16
             h = height(t) if 0 < i < 16 else (ha if i == 0 else hb)
@@ -200,6 +206,14 @@ def check_contact(name, model, points, pivot, clip, r, tolerance):
         failures.append(f'{name}/{model} t={deepest[1]:.4f}s lowest point {deepest[0]:.3f} below the floor')
     print(f'{name}/{model}: contact {"FAIL" if failures else "PASS"} ({len(times)} keys, worst drift {worst[0]:+.4f} at '
           f'{worst[1]:.4f}s, lowest {deepest[0]:+.4f}, tolerance {tolerance:g})', flush=True)
+    run = []
+    for t in times+[None]:
+        if t is not None and heights[t] > tolerance:
+            run.append(t)
+        elif run:
+            print(f'{name}/{model}: keys {run[0]:.3f}-{run[-1]:.3f}s off the floor, up to {max(heights[k] for k in run):+.3f} '
+                  f'(report-only: an authored hop or rebound, or a float)', flush=True)
+            run = []
     for failure in failures:
         print('FAIL '+failure, flush=True)
     return bool(failures)

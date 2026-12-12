@@ -2992,8 +2992,7 @@ def export_family(family, prune_only=False, check=False):
         model=placement_fit.fitted(ROOT/f'src/main/resources/assets/mcyukkuri/yukkuri/{ident}.json',fits)
         root=next(i for i,bone in enumerate(model['bones']) if bone['name']=='root')
         pivot=np.array(model['bones'][root]['pivot']);raw=np.array(model['vertices']).reshape(-1,8)
-        points=np.concatenate([raw[p['start']:p['start']+p['count'],:3] for p in model['parts']
-                               if not p.get('anatomy') and not p['name'].startswith('puff_')])
+        points=np.concatenate([raw[p['start']:p['start']+p['count'],:3] for p in model['parts'] if contact_author['support_part'](p)])
         points=np.unique(points,axis=0);floor=float(points[:,1].min())
         body=np.concatenate([raw[p['start']:p['start']+p['count'],:3] for p in model['parts'] if 'body_surface' in p['name']])
         height=float(body[:,1].max()-body[:,1].min())

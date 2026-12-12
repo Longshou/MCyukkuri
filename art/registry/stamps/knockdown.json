@@ -77,10 +77,10 @@
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli/ReviewProps.java": "1c4725fef30960498465f4ca4826db00504cae4d",
     "standards/yukkuri-library/body-standard/features/marisa-single-braid/check_runtime_clearance.py": "f82c85418875a03bb3692ba45d5138bdfe52212e",
     "standards/yukkuri-library/interactions/braid-water-rescue/author.py": "8c75d72815692d574414af8bfe7bad8ff6735268",
-    "standards/yukkuri-library/motions/variants/contact-safe/author.py": "bfc0a8e17e180bf1d4e9242cbae9077bd7e3bd45",
+    "standards/yukkuri-library/motions/variants/contact-safe/author.py": "eb6f61b96d1b3fd27c22665b077e100c1ba9fd48",
     "standards/yukkuri-library/motions/variants/contact-safe/braid_chain.py": "cc4afdcad5f7e8c52363047d43d9507609b7b4e1",
     "standards/yukkuri-library/motions/variants/lore/aquatic_tools.py": "9b126652a0c48b5f9e57c715d97569dfc7ccfc41",
-    "standards/yukkuri-library/motions/variants/lore/author.py": "870ace5fff766e16d30e17d6a80779f38f1b2a6e",
+    "standards/yukkuri-library/motions/variants/lore/author.py": "004328932a4ae11e16d380e32b1e88e5ba8d7756",
     "standards/yukkuri-library/motions/variants/lore/braid_keys.py": "e0ed040203b9906177838e1e7d89234a02b3b4c2",
     "standards/yukkuri-library/motions/variants/lore/carry_hold_preview.py": "ad5c78bdf1d40cbe93cc18783c525e529d78315e",
     "standards/yukkuri-library/motions/variants/lore/hat.py": "8743db01ac57aeac076d35fc79b491912e964f48",
@@ -247,6 +247,6 @@
     "texture_names": "bf7509a89eae15844f47cfa513c41211d9f760f5fbe7402558a5fe934ac5c5c1"
   },
   "output_slices": {
-    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "b656365d514e44c242dec436b12a36be78f8149a3f1df6282bf2de3e7bbddf16"
+    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "9034d0c323c75a494559a2baf3b0240d3d0dda38bcd7ec7c03a212d9ac6e9b58"
   }
 }

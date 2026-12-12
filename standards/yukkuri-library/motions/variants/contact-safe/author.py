@@ -107,6 +107,14 @@ def state(action, t, duration, cfg, height, angle, shape='standard'):
     return scale, rotation, lift
 
 
+def support_part(part):
+    """A part that can carry the body on the floor (the clip grounding here, the lore exporter's and motion_gate's contact
+    check): not anatomy, not the puff cheeks and not a decal. Face slots and the rump or rear mark are flat texture cards laid
+    on the curved skin; their rectangles reach past it with transparent corners, so they would hold the body off the floor."""
+    name = part['name']
+    return not part.get('anatomy') and not name.startswith(('puff_', 'face_')) and not name.endswith(('_rump_mark', '_rear_mark'))
+
+
 def compile_revision(model, cfg, face, cache=None):
     """face: {'mouth_patch': {index, vertices} | None}; only the mouth patch of the derived face is kept."""
     names = {b['name']: i for i, b in enumerate(model['bones'])}
@@ -114,7 +122,7 @@ def compile_revision(model, cfg, face, cache=None):
     assert model['bones'][root]['parent'] == names['world_motion']
     points, body = [], []
     for part in model['parts']:
-        if part.get('anatomy') or part['name'].startswith('puff_'):
+        if not support_part(part):
             continue
         vertices = model['vertices'][part['start']*8:(part['start']+part['count'])*8]
         vv = [vertices[i:i+3] for i in range(0, len(vertices), 8)]
