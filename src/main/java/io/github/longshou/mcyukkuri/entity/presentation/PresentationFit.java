@@ -65,6 +65,12 @@ public final class PresentationFit {
 
     public static final Rules RULES = read();
 
+    public static boolean fits(String face, String clip) {
+        return fits(RULES, face, RULES.faces.get(face), RULES.clips.get(clip));
+    }
+
+    public static int minimumHold(String face) { return RULES.minHold[RULES.faces.get(face).intensity]; }
+
     private PresentationFit() {}
 
     /** Whether a face may ride on a clip: its family carries one of the face's tags at its intensity, the face is the clip's own
@@ -209,7 +215,11 @@ public final class PresentationFit {
      * or the clip (or a restart of the clip) changed, so a held face is judged once.
      */
     public static final class Watch {
-        private record Shown(String id, Face face, long since) {}
+        private record Shown(String id, Face face, long since) {
+            int hold(Rules r, Face next) {
+                return r.minHold[face.family.equals(next.family) ? 0 : face.intensity];
+            }
+        }
         private static final int KEEP = 8;
         /** Newest first; the faces shown within the longest rule window. */
         private final ArrayDeque<Shown> recent = new ArrayDeque<>();
@@ -222,8 +232,8 @@ public final class PresentationFit {
         private Bridge bridge;
 
         /**
-         * The face to show for {@code want} after the transition rules (transitions.json): a face of another family does not replace one
-         * that has begun to read ({@code min_hold.from}) before its hold; an extreme reached without its step first shows the step
+         * A look that has begun to read gets the base hold even within its family, the intensity hold across families.
+         * An extreme reached without its step first shows the step
          * ({@code rise.steps}) for {@code rise.hold} ticks; a strong swing across poles first shows
          * the bridge face (step_down.bridge) for {@code bridge_hold} ticks. A sudden face (a fright, a blow, a leak) passes at once; a body's
          * physical state ({@code physical}) keeps only the rise. A face a new beat declares ({@code fresh}: a new event, so a new
@@ -243,13 +253,20 @@ public final class PresentationFit {
                 out.add(new Misfit("rise:" + want, "reason=rise enforced=" + step + " face=" + want + " hold=" + r.riseHold));
                 return step;
             }
+            // Let the eyes open partway between a shiver and a startle. Either eases before returning to rest.
+            if (face.equals("cold") && want.equals("surprise")
+                    || (face.equals("cold") || face.equals("surprise")) && want.equals("neutral")) {
+                bridge = new Bridge(want, "confused_small", now + r.minHold[0]);
+                return bridge.face;
+            }
             if (physical || sudden || want.equals(face)) return want;
             Shown last = recent.peekFirst();
-            if (!fresh && last.face != null && !last.face.family.equals(wanted.family)) {
+            if (!fresh && last.face != null) {
                 long held = now - last.since;
-                if (held >= r.holdFrom && held < r.minHold[last.face.intensity]) {
+                int min = last.hold(r, wanted);
+                if (held >= r.holdFrom && held < min) {
                     out.add(new Misfit("hold:" + last.id, "reason=hold enforced=" + last.id + " face=" + want + " held=" + held
-                            + " min=" + r.minHold[last.face.intensity]));
+                            + " min=" + min));
                     return last.id;
                 }
             }
@@ -359,9 +376,9 @@ public final class PresentationFit {
             if (recent.isEmpty()) return out;
             boolean sudden = r.sudden(face);
             Shown last = recent.peekFirst();
-            if (last.face != null && !sudden && !last.face.family.equals(face.family) && now - last.since < r.minHold[last.face.intensity])
+            if (last.face != null && !sudden && now - last.since < last.hold(r, face))
                 out.add(new Misfit("hold:" + last.id, "reason=hold face=" + id + " after=" + last.id + " held=" + (now - last.since)
-                        + " min=" + r.minHold[last.face.intensity]));
+                        + " min=" + last.hold(r, face)));
             if (face.intensity >= r.riseInto && !sudden) {
                 int before = strongest(r, now);
                 if (before < r.riseFrom)

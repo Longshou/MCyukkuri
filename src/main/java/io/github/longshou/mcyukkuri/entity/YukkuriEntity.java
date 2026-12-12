@@ -1369,6 +1369,17 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         return calming.get(Math.min(calming.size() - 1, (int) ((now - holdEnd) * calming.size() / fadeLen)));
     }
 
+    /** A new walk or a successful arrival ends any complaint still waiting for a gap in speech. */
+    public void resumeTrip() {
+        if (pendingSpeech == null || !pendingSpeech.event().equals("lane_giveup")) return;
+        var complaint = pendingSpeech;
+        pendingSpeech = null;
+        pendingSpeechTicks = 0;
+        complaint.result().accept(false);
+        if (reactionAction == YukkuriAction.SULK || reactionAction == YukkuriAction.DROOP || reactionAction == YukkuriAction.MOOD_FLICK)
+            cancelReaction();
+    }
+
     public void cancelReaction() {
         dropTurnSpeech();
         reactionTicks = 0;

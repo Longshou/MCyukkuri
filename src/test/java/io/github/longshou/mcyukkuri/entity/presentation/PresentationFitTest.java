@@ -144,6 +144,28 @@ class PresentationFitTest {
         assertEquals("droop", PresentationFit.clipFor(R, "droop", "happy"), "a clip with no other clip stays");
     }
 
+    @Test void aShiverAndAStartleEaseAndSameFamilyChangesStillRead() {
+        var out = new java.util.ArrayList<Misfit>();
+        for (String[] pair : List.of(new String[]{"cold", "surprise"}, new String[]{"cold", "neutral"}, new String[]{"surprise", "neutral"})) {
+            var watch = new Watch();
+            watch.observe(R, pair[0], "idle", 0, "reimu", true, null, "NONE", 0);
+            assertEquals("confused_small", watch.enforce(R, pair[1], false, false, 100, out));
+            watch.observe(R, "confused_small", "idle", 0, "reimu", true, null, "NONE", 100);
+            assertEquals("confused_small", watch.enforce(R, pair[1], false, false, 109, out));
+            assertEquals(pair[1], watch.enforce(R, pair[1], false, false, 110, out));
+        }
+        for (String[] pair : List.of(new String[]{"angry", "down_angry"}, new String[]{"happy", "satisfied"}, new String[]{"hmph", "angry"})) {
+            var watch = new Watch();
+            watch.observe(R, pair[0], "idle", 0, "reimu", true, null, "NONE", 0);
+            assertEquals(pair[0], watch.enforce(R, pair[1], false, false, 7, out));
+            assertEquals(pair[1], watch.enforce(R, pair[1], false, false, 10, out));
+        }
+        assertFalse(PresentationFit.fits("open_drool", "droop"));
+        assertFalse(PresentationFit.fits("hmph", "tremble"));
+        assertFalse(PresentationFit.fits("closed_smile", "tremble"));
+        assertTrue(PresentationFit.fits("cold", "tremble"));
+    }
+
     @Test void theTransitionRulesAreKeptWhereTheFaceIsShown() {
         var out = new java.util.ArrayList<Misfit>();
         var watch = new Watch();

@@ -668,12 +668,15 @@ _MISMATCH = r'\[choreo\][^\n]* beat=\S+ face=(\w+) line=\S+ declared=(?!\1\b)\w+
 add('bandit_roam', 'weather', '匪帮结伴换营，雨中借石棚歇脚', '结伴走远的匪帮会在哪里躲雨？',
     '右边的三只成年匪徒结伴向新营地走。约十秒后下雨，看它们拐进左边的石棚歇脚，雨停后又走出棚子，始终没有认窝。',
     '约一分钟', [
+        # Open the camera side of the rain shelter. Keep the back supports and the entire roof.
+        *(box(x, 0, 4, x, 1, 4, 'minecraft:air') for x in (-4, 4)),
         *(yk(kind, x, -4, name, uuid=uid('bandit_roam', name), label='匪帮', nutrition=98, energy=100, yaw=0,
              lead=name == 'front', also=('band',)) for name, kind, x in zip(_BAND, ('marisa', 'reimu', 'chen'), (10, 8, 12))),
         f'execute positioned ~10 ~ ~-4 run yukkuri scenario community {sel("front")} {sel_all("band")} bandits',
         f'schedule function mcylab:util/weather_rain {_RAIN}t replace',
         f'schedule function mcylab:util/weather_clear {_CLEAR}t replace',
-    ], env=DAY, spot='roof', vantage=(6, 15, 165, 12), protagonists=('front',), demo_offset=(3, 1.3, 4),
+    ], env=DAY, spot='roof', vantage=(6, 15, 165, 12), protagonists=('front',), demo_ticks=1120,
+    demo_tracks=(((-1.6, 1.85, 5.4), (0, .55, 0)),),
     reads=[('读匪帮去向和住所', f'yukkuri status {sel("front")} raw')],
     smoke=dict(ticks=1400, verify_trace=True, verify=_roam_beats,
                expect=[r'band camp moved [^\n]* distance=(?:2\d|3[012])\b'],
@@ -756,7 +759,22 @@ def _raid_beats(window, trace):
         return f'The band must rush together before taking food: {approaches}, {takes}'
     defend, fear, loss = (shown[key] for key in ('anger.den_raid_defend', 'fear.den_raided', 'sad.den_raided_after'))
     inspector, inspected = accepted['sad.den_raided_after']
-    if not all(accepted[key][1] in takes for key in ('anger.den_raid_defend', 'fear.den_raided')) or inspected <= max(*takes, defend + 11, fear + 11):
+    for key in ('anger.den_raid_defend', 'fear.den_raided'):
+        name, response = accepted[key]
+        first = min(takes)
+        states = frames[name]
+        if states[first - 1]['face'] == 'sleep':
+            if (first, 'fear_startle_surprise_short') not in beats.get((name, 'fear.wake_startled'), ()):
+                return f'{name} missed the waking startle at {first}'
+            if not any(all(states[k]['face'] == 'surprise' for k in range(t, t + 10))
+                       for t in range(first, min(response - 9, first + 3))):
+                return f'{name} went straight from sleep to {key} at {response}'
+            # The 30-tick startle hold counts the scheduling tick if the level has yet to run its callbacks.
+            if response - first in (29, 30):
+                continue
+        if response not in takes:
+            return f'{name} answered at {response} without a take or completed wake'
+    if inspected <= max(*takes, defend + 11, fear + 11):
         return f'Defence or inspection out of order for takes {takes}: {shown}'
     if not re.search(rf'uuid={_RAID_TXT[inspector]} t={inspected} [^\n]*den raid loss inspected [^\n]*stock=0 shown=true', window):
         return f'No empty pile inspection by {inspector} at {inspected}'
@@ -770,18 +788,19 @@ _RAID_MOTHER = uid('den_raid', 'mother')
 _RAID_TXT = {name: _uuid_text('den_raid', name) for name in _RAID}
 add('den_raid', 'den', '匪帮踩点劫粮，叼走后得意吃掉', '匪帮抢走存粮，住户怎样回应？',
     '看洞外饿极的灵梦伏低观察，招呼身边的魔理沙冲进洞。灵梦当场咬，半饿的魔理沙叼走一份，跑到远处吃完再得意。'
-    '吃饱的同伙不抢。洞里胆大的灵梦怒视，胆小的魔理沙发抖，事后回看粮堆，生闷气或掉眼泪。',
+    '吃饱的同伙不抢。洞里两只惊醒，胆大的灵梦怒视，胆小的魔理沙发抖，事后回看粮堆，生闷气或掉眼泪。',
     '约半分钟', [
         # An open apron lets a fleeing thief pass the carrier. The roof and both earth banks stay intact.
         box(-2, 0, 0, 2, 3, 0, 'minecraft:air'),
         block(0, 0, -1, f'mcyukkuri:forest_burrow[facing=south]{{Condition:100,Lining:4,Branches:3,'
-              f'NaturalBeds:[L;{_den_cell(-1, -3)},{_den_cell(1, -3)}],NaturalPile:{_den_cell(-1, -2)},'
+              f'NaturalBeds:[L;{_den_cell(-1, -4)},{_den_cell(1, -4)},{_den_cell(-1, -5)},{_den_cell(1, -5)}],NaturalPile:{_den_cell(-1, -2)},'
               f'NaturalPileStand:{_den_cell(0, -2)},Pile:{_den_cell(-1, -2)}}}'),
         block(-1, 0, -2, f'mcyukkuri:forage_pile{{Owner:{_den_cell(0, -1)},Approach:3,Items:[{{Slot:0b,id:"minecraft:apple",count:2}}]}}'),
         box(-15, 0, -7, 17, 0, 23, 'minecraft:air', 'replace minecraft:short_grass'),
-        yk('reimu', -1, -3, 'host', uuid=_RAID['host'], label='住户·胆大', nutrition=100, energy=32, rest_wait=0, boldness=80, yaw=0,
+        box(-3, 0, 10, 1, 6, 14, 'minecraft:air'),  # The oak beside the rendezvous hides the apple and the meal.
+        yk('reimu', -1, -4, 'host', uuid=_RAID['host'], label='住户·胆大', nutrition=100, energy=32, rest_wait=0, boldness=80, yaw=0,
            kin=kin_of(Mother=_RAID_MOTHER)),
-        yk('marisa', 1, -3, 'guest', uuid=_RAID['guest'], label='住户·胆小', nutrition=100, energy=32, rest_wait=0, boldness=18, yaw=0,
+        yk('marisa', 1, -4, 'guest', uuid=_RAID['guest'], label='住户·胆小', nutrition=100, energy=32, rest_wait=0, boldness=18, yaw=0,
            kin=kin_of(Mother=_RAID_MOTHER)),
         yk('reimu', 0, 7, 'raider', uuid=_RAID['raider'], label='匪帮·饿极', nutrition=25, energy=100, boldness=75,
            picky=15, lead=True, also=('band',)),
@@ -789,7 +808,8 @@ add('den_raid', 'den', '匪帮踩点劫粮，叼走后得意吃掉', '匪帮抢�
         yk('marisa', 4, 8, 'fed', uuid=_RAID['fed'], label='匪帮·吃饱', nutrition=95, energy=100, also=('band',)),
     ], at_spawn=[home('host', 0, -1), home('guest', 0, -1),
                  f'execute positioned ~ ~ ~7 run yukkuri scenario community {sel("raider")} {sel_all("band")} bandits'],
-    env=DAY, spot='family', vantage=(0, 15, 180, 8), protagonists=('mate', 'host'), demo_offset=(.85, .6, 2.4), demo_ticks=650,
+    env=DAY, spot='family', vantage=(0, 15, 180, 8), protagonists=('mate', 'host'), demo_ticks=720,
+    demo_tracks=(((-2.2, 1.5, 1.35), (0, .45, -.75)), ((-.15, 1.82, 4.08), (.93, .45, 1.1))),
     reads=[('读粮堆', 'data get block ~-1 ~ ~-2'), ('读饿极的灵梦', f'yukkuri status {sel("raider")} raw'),
            ('读半饿的魔理沙', f'yukkuri status {sel("mate")} raw'), ('读吃饱的魔理沙', f'yukkuri status {sel("fed")} raw')],
     smoke=dict(ticks=2400, expect=[rf'\[settlement\][^\n]* uuid={_RAID_TXT["raider"]} [^\n]*den raid approach den=',

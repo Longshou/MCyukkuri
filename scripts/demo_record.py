@@ -15,7 +15,8 @@ existing predator kill/cap rule (matching `trim_to_story`; opt out with `--no-ea
 scene records its full demo window), and retries any failed/crashed scene once before reporting it by name.
 Default `--step 1 --tick-rate 5` records every game tick at 1x 20 fps (dual-protagonist scenes use 2 tps and
 composite side-by-side). `--camera auto` derives close-up follow targets from `protagonists` / `smoke.commands` /
-`scn_lead` / first tagged yukkuri, honors `demo_track`, `demo_ticks` and `demo_offset`, and shifts within a ±65° front arc when
+`scn_lead` / first tagged yukkuri. `demo_tracks` keeps a world-axis eye and aim offset per view through turns.
+Otherwise it honors `demo_track`, `demo_ticks` and `demo_offset`, and shifts within a ±65° front arc when
 occluded. Burns Chinese-only subtitles with cached bands and pipes raw RGB frames directly into `ffmpeg` (no temp
 PNG round-trip), writes `.local/previews/demo-<scene>/` (`subtitles.json`, `frame_coverage`, `digest.json`/`.md`),
 and registers `--kind motion` in the review inbox unless `--no-inbox`. `--from-demo-needed` records every
@@ -1738,6 +1739,8 @@ def record_client_batch(source, builder, batch_specs, args,
                 if spec['follow_extra']:
                     settings['follow_extra'] = spec['follow_extra']
                 settings['offset'] = list(spec['offset'])
+                if spec['scene'].demo_tracks and args.follow_offset is None:
+                    settings['tracks'] = spec['scene'].demo_tracks
             elif settings.get('follow') and args.follow_offset is not None:
                 settings['offset'] = list(spec['offset'])
             settings['tick_rate'] = spec['tick_rate']

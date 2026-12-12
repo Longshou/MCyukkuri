@@ -62,9 +62,10 @@ public final class HabitatLife {
     private Task task=Task.NONE;
     private PileTheft.Loss loss;
     private boolean respondingToRaid() { return loss != null && level().getGameTime() - loss.at <= 400; }
-    void lostFood(ForagePileBlockEntity pile, int before, UUID thief) {
+    PileTheft.Loss lostFood(ForagePileBlockEntity pile, int before, UUID thief) {
         if (!respondingToRaid() || !loss.site.equals(pile.getBlockPos())) loss = new PileTheft.Loss(pile);
         loss.notice(level().getGameTime(), before, thief);
+        return loss;
     }
     public boolean witnessedRaid(BlockPos site, UUID visitor) {
         return respondingToRaid() && loss.den.equals(site) && loss.thieves.contains(visitor);

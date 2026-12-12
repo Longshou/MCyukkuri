@@ -267,6 +267,12 @@ public final class PresentationArbiter {
         var rules = PresentationFit.RULES;
         var out = new java.util.ArrayList<PresentationFit.Misfit>(2);
         long now = e.level().getGameTime();
+        String clip = e.getAnimationId();
+        if ((clip.equals(YukkuriAction.TREMBLE.id()) || clip.equals(YukkuriAction.COLD_SHIVER.id()))
+                && e.life().temperature().cold()) {
+            physicalNow = true;
+            if (!PresentationFit.fits(want, clip)) want = physical("chilled");
+        }
         String face = want;
         // A face a beat just declared is a new event: the hold of the face before it does not apply.
         String shownFace = face;
@@ -289,7 +295,6 @@ public final class PresentationArbiter {
         bridging = !held.equals(face);
         var last = out.isEmpty() ? null : out.get(out.size() - 1);
         enforcedRule = !bridging ? "" : last == null ? "bridge" : last.key().substring(0, last.key().indexOf(':'));
-        String clip = e.getAnimationId();
         long start = e.getAnimationStartTick();
         long shownStart = fitWatch.repeatStart(rules, clip, start, now,
                 YukkuriAction.byId(clip).map(YukkuriAction::durationTicks).orElse(0), out);

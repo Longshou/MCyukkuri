@@ -2,7 +2,9 @@ package io.github.longshou.mcyukkuri.settlement;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Moments;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
+import io.github.longshou.mcyukkuri.entity.presentation.PresentationFit;
 import io.github.longshou.mcyukkuri.life.Expulsion;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
@@ -10,11 +12,14 @@ import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
+import io.github.longshou.mcyukkuri.pet.PetScenes;
 import io.github.longshou.mcyukkuri.social.BondLevels;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -35,7 +40,7 @@ public final class PileTheft {
     static final class Loss {
         final BlockPos site, den;
         final Set<UUID> thieves = new HashSet<>();
-        long at;
+        long at, awakeAt;
         private int stock;
 
         Loss(ForagePileBlockEntity pile) { site = pile.getBlockPos(); den = pile.owner(); }
@@ -77,20 +82,43 @@ public final class PileTheft {
         var site = pile.getBlockPos();
         boolean den = pile.owner() != null;
         var thief = actor instanceof YukkuriEntity peer ? peer : null;
-        YukkuriEntity driver = null;
+        var ready = new ArrayList<Senses.Witness>();
         for (var heard : Senses.witnesses(level, Vec3.atCenterOf(site), site, Cue.DEN_RAID, thief)) {
             var keeper = heard.body();
             if (!pile.ownedBy(level, keeper)) continue;
-            if (keeper.life().wakeableByVoice()) keeper.life().wakeForDanger("pile_theft");
-            boolean seen = Senses.sees(keeper, actor);
+            boolean waking = keeper.life().wakeableByVoice();
+            if (waking) keeper.life().wakeForDanger("pile_theft");
             if (den) {
                 var home = keeper.habitat().shelter();
-                if (home != null && home.owns(keeper.getUUID()) && pile.owner().equals(home.getBlockPos()))
-                    keeper.habitat().lostFood(pile, before, seen ? actor.getUUID() : null);
+                if (home != null && home.owns(keeper.getUUID()) && pile.owner().equals(home.getBlockPos())) {
+                    boolean seen = Senses.sees(keeper, actor);
+                    var loss = keeper.habitat().lostFood(pile, before, seen ? actor.getUUID() : null);
+                    if (waking && Performances.play(keeper, "fear.wake_startled", Facts.of("")))
+                        loss.awakeAt = loss.at + Math.max(Moments.ticks(keeper.reactionMoment()), PresentationFit.minimumHold(keeper.presentedFace()));
+                    // A second mouthful during the startle must not cut the waking beat short.
+                    if (loss.at < loss.awakeAt) {
+                        PetScenes.later(keeper, (int) (loss.awakeAt - loss.at), () -> {
+                            if (keeper.isAlive() && keeper.level() == level && !pile.isRemoved() && pile.ownedBy(level, keeper))
+                                respond(level, site, true, actor, seen, List.of(heard));
+                        });
+                        continue;
+                    }
+                }
             }
+            ready.add(heard);
+        }
+        respond(level, site, den, actor, true, ready);
+    }
+
+    private static void respond(ServerLevel level, BlockPos site, boolean den, LivingEntity actor, boolean identified,
+                                List<Senses.Witness> keepers) {
+        var thief = actor instanceof YukkuriEntity peer ? peer : null;
+        YukkuriEntity driver = null;
+        for (var heard : keepers) {
+            var keeper = heard.body();
             var traits = keeper.life().personality().temperament();
             double nerve = (1 - traits.timid()) * keeper.body().healthRatio();
-            if (!seen) {
+            if (!identified || !actor.isAlive() || actor.level() != level || !Senses.sees(keeper, actor)) {
                 if (den && nerve <= traits.timid()) Performances.play(keeper, "fear.den_raided", Facts.of("afraid"));
                 // A standalone keeper can back away from the thief's own noise without seeing who took the food.
                 if (!den && Senses.perceives(keeper, actor.position(), actor.blockPosition(), Cue.DEN_RAID) != null)
