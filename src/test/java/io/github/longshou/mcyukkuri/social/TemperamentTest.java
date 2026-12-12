@@ -14,6 +14,18 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class TemperamentTest {
     @Test
+    void aVisibleVictoryEasesFearByBoldnessWithoutErasingTheHurt() {
+        var bold = new Temperament(55, 0, 80, 60, 0);
+        var timid = new Temperament(55, 0, 20, 60, 0);
+        // Two ordinary hits leave 50 fear. The bold victor falls below the learned retreat band's release point.
+        assertEquals(20, bold.fearAfterVictory(50));
+        assertEquals(43, timid.fearAfterVictory(50));
+        assertEquals(39, bold.fearAfterVictory(100));
+        assertEquals(0, bold.fearAfterVictory(0));
+        assertEquals(1, bold.fearAfterVictory(1));
+    }
+
+    @Test
     void wildScoresAndGatesHaveTheExpectedSpread() {
         var seeds = new Random(171119);
         var wild = new Temperament[10_000];

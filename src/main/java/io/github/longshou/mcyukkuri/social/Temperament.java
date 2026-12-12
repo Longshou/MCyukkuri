@@ -5,6 +5,13 @@ public record Temperament(int intelligence, int friendliness, int boldness, int 
     /** Approximate cut points for the wild distribution. */
     public static final double TOP8 = .85, TOP16 = .75, TOP35 = .60, LOW35 = .40, LOW16 = .25;
 
+    /** The share of a peer's threat that sticks, from all of it to just under a quarter for the boldest. */
+    private static final int FEAR_SCALE = 130;
+    static double fearWeight(int boldness) { return 1 - boldness / (double) FEAR_SCALE; }
+
+    /** Seeing its counterattack drive a peer away eases fear of that peer. Round up so a real hurt is never forgotten. */
+    int fearAfterVictory(int fear) { return fear - fear * boldness / FEAR_SCALE; }
+
     public double timid() { return 1 - ramp(boldness, 20, 80); }
     public double patient() { return ramp(selfControl, 20, 80); }
     // Sum in tenths so equal weighted totals land on the same inclusive gate boundary.

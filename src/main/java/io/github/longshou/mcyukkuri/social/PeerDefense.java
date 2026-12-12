@@ -248,14 +248,29 @@ public final class PeerDefense extends Goal {
     private void checkOpponent() {
         if (attacker == null) return;
         if (!attacker.isAlive() || attacker.isRemoved() || attacker.level() != entity.level()) { stop(); return; }
-        if (!puffBack && entity.status().reactions().threat().acknowledgeRetreat(attacker)) {
-            decision = "opponent_fled";
-            stop();
-            return;
-        }
+        if (!puffBack && endOnRetreat(false)) return;
         String reason = puffBack ? null : refusal();
         if (reason != null) retreat(reason);
         else if (!valid()) stop();
+    }
+
+    /** Any visible retreat ends pursuit. Only seeing its own landed blow drive that peer away changes learned fear. */
+    private boolean endOnRetreat(boolean struck) {
+        if (!entity.status().reactions().threat().acknowledgeRetreat(attacker)) return false;
+        if (struck && attacker.isPanicking() && attacker.getLastHurtByMob() == entity) {
+            var personality = entity.life().personality();
+            UUID peer = attacker.getUUID();
+            int before = personality.fear(peer);
+            int after = personality.temperament().fearAfterVictory(before);
+            if (after < before) {
+                personality.relationshipChanged(peer, 0, after - before);
+                GameplayLog.event(entity, "social", "self defense drove off attacker={} fear={} -> {} boldness={}",
+                        peer, before, personality.fear(peer), personality.boldness());
+            }
+        }
+        decision = "opponent_fled";
+        stop();
+        return true;
     }
 
     private void retreat(String reason) {
@@ -310,6 +325,7 @@ public final class PeerDefense extends Goal {
             Performances.play(entity, "anger.defense_strike", Facts.of("").band(fierceAttacker() ? "harsh" : "plain"));
             target.knockback(.25, entity.getX() - target.getX(), entity.getZ() - target.getZ());
             target.hurtMarked = true;
+            if (attacker == target && target.isAlive() && !target.body().dying()) endOnRetreat(true);
         }
     }
 
