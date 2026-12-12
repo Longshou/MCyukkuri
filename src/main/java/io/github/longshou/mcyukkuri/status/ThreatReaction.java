@@ -304,9 +304,9 @@ public final class ThreatReaction {
     /** Kin and friends within earshot learn of the danger even without seeing it; those who already know are not told again. */
     void warnKin(LivingEntity danger, boolean hurt) {
         long now = y.level().getGameTime();
-        for (var z : y.level().getEntitiesOfClass(YukkuriEntity.class, y.getBoundingBox().inflate(12, 5, 12),
-                o -> o != y && Reactions.prey(o) && (Reactions.kin(y, o) || y.expedition().together(o)))) {
-            if (y.expedition().together(z) && Senses.perceives(z, y.getEyePosition(), null, Cue.COMPANION_CALL) == null) continue;
+        for (var witness : Senses.witnesses((ServerLevel) y.level(), y.getEyePosition(), null, Cue.THREAT_ALARM, y)) {
+            var z = witness.body();
+            if (!Reactions.prey(z) || !Reactions.kin(y, z) && !y.expedition().together(z)) continue;
             if (!hurt && danger instanceof HumanNpc && z.status().identity().companion()) continue;
             if (PunishmentReaction.decidesAsPlantParent(z, y, danger) && PunishmentReaction.perceives(z, y, danger)) continue;
             // A parent paying penance to the owner who strikes its young answers through the penance, not by fleeing the owner.

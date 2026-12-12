@@ -201,7 +201,11 @@ public final class ExpeditionDrive extends Goal {
     }
 
     public void foundTreasure() {
-        if (seeking()) turn("treasure");
+        if (seeking()) turn("pickup");
+    }
+
+    public void storedTreasure() {
+        if (active() && "pickup".equals(homeward)) turn("treasure");
     }
 
     /** Called only by the existing alarm, on seeing a danger or hearing a nearby alarm. */
@@ -221,7 +225,8 @@ public final class ExpeditionDrive extends Goal {
     private boolean mourning() { return "friend_dead".equals(homeward) || "member_dead".equals(homeward); }
 
     private Facts answer() {
-        return Facts.of("hello").band(leading() ? "proud" : traits().is(Gate.BOLDISH) ? "bold" : "");
+        // The captain already lifted her chin at the rally. She nods to set off.
+        return Facts.of("hello").band(!leading() && traits().is(Gate.BOLDISH) ? "bold" : "");
     }
 
     private boolean joins(YukkuriEntity caller, Set<UUID> seenOff) {
@@ -333,7 +338,8 @@ public final class ExpeditionDrive extends Goal {
         }
         // Separation starts on the first tick past sight memory. The family check can precede it on that tick.
         if (departing() || separated() && body.family().stage() == Stage.JUVENILE && now() - lastSeen <= SIGHT_MEMORY + 1 + 20
-                || body.hasReaction() && (body.reactionEntry().startsWith("fear.explore_regroup") || body.reactionEntry().startsWith("fear.explore_lost")
+                || body.hasReaction() && (body.reactionEntry().startsWith("joy.treasure_found")
+                || body.reactionEntry().startsWith("fear.explore_regroup") || body.reactionEntry().startsWith("fear.explore_lost")
                 || body.reactionEntry().startsWith("sad.explore_member_dead"))) {
             SurfaceApproach.stopWalking(body);
             return;

@@ -176,6 +176,46 @@
       "check": null,
       "todo": "food_contest：胜者判定后偶发不捡苹果（f6aee379d 1/3）。判定后 planWait=30 期间先起闲逛，苹果转出 ±40° 视锥，食物扫描再看不到奖品；归争斗收尾包（胜者取走奖品）修。",
       "since": "f6aee379d"
+    },
+    {
+      "id": "26",
+      "scene": "park_stray_play",
+      "signature": "stray_bold missed beat had_enough \\(saw \\['bounce', 'mount', 'peak', 'stop_tired'\\]\\)",
+      "check": null,
+      "todo": "park_stray_play：大胆流浪油蹦到疲倦，以 stop_tired 收尾，缺 had_enough（主线 0/2）。基线 F:/yukkuri/.local/smoke/colab-20261212-182616-a0bc。",
+      "since": "542b69ddb"
+    },
+    {
+      "id": "27",
+      "scene": "park_slide",
+      "signature": "(?:missing /uuid=3a20515d-f6c6-eec5-398a-5ac1959b3ae0 .*?(?:play beat=play face=open_smile declared=open_smile line=glow kind=SLIDE|facility session ended kind=SLIDE.*completed=true.*rounds=\\[2-9\\])|slide_bold did not complete >=2 SLIDE rounds \\(saw \\[\\]\\))",
+      "check": null,
+      "todo": "park_slide：大胆流浪油偶发没有玩滑梯，缺 play 和完成两轮记录（主线 1/2）。基线 F:/yukkuri/.local/smoke/colab-20261212-182616-a0bc。",
+      "since": "542b69ddb"
+    },
+    {
+      "id": "28",
+      "scene": "family_search",
+      "signature": "042d387e-ad76-0007-fddb-a769c2cd7e59 never reached glass answer \\.\\*spoken=true in order",
+      "check": null,
+      "todo": "family_search：隔玻璃相认时子油没说出应答（主线 0/2）。基线 F:/yukkuri/.local/smoke/colab-20261212-182616-a0bc。",
+      "since": "542b69ddb"
+    },
+    {
+      "id": "29",
+      "scene": "family_search_pane",
+      "signature": "76309655-1ce5-3c63-96a9-57853828fcea never reached glass answer \\.\\*spoken=true in order",
+      "check": null,
+      "todo": "family_search_pane：隔玻璃板相认时子油没说出应答（主线 0/2）。基线 F:/yukkuri/.local/smoke/colab-20261212-182616-a0bc。",
+      "since": "542b69ddb"
+    },
+    {
+      "id": "30",
+      "scene": "widow_repair",
+      "signature": "missing /\\\\\\[family\\\\\\].*(?:partnership formed .*allowWidow=true|courtship beat=(?:beat_build|beat_su|beat_su_again|beat_release) line=heat_relief_[123] .*fatherSpoke=true motherSpoke=true|courtship release (?:tail )?partner=.*droplets=(?:8 hearts=2|4)|courtship contact ended .*conceived=true)",
+      "check": null,
+      "todo": "widow_repair：丧偶后没有再结伴，缺求偶四拍、高潮、收尾和受孕记录（主线 0/2）。基线 F:/yukkuri/.local/smoke/colab-20261212-182616-a0bc。",
+      "since": "542b69ddb"
     }
   ]
 }

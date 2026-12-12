@@ -149,14 +149,14 @@
   },
   "inputs": {
     "buckets": {
-      "src/main/java/io/github/longshou/": "cf204e4ce2fd42d454bae5051e4eaac617c111169d2da5e2ab65d714ec32be74",
+      "src/main/java/io/github/longshou/": "dc0e25441de8b1562c9bed0d823e0e834e512107aa43fb4841cf876f36a6cb53",
       "src/main/resources/assets/mcyukkuri/textures/": "849ef9d9774837a113fcb10bfdf9579b1f53d18ca34685fd8ee24b4a11306d01",
       "src/main/resources/assets/mcyukkuri/yukkuri/": "95570bf27bc4fd10c1c868c76fcad2024d83f7b74e922234b5936fca9a249754",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "2292b7428e93f97442eaaa984cddcbcd6418ddf1e1bfaf040cb232611e5f7054",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "5d1ac16768f9b4f8f83779f933ccdbe3e44d193353cc982e0e3afcd1e3db1969",
       "standards/yukkuri-library/expressions/": "f0afe4aa4164447a5c45630496b6e68164c62f1f85d3a88d59ab405f40427e87",
       "standards/yukkuri-library/motions/": "afa81d08af5de34c5232c782d7d4a8875d12df4a1107669a0eb0804af8517dea",
       "standards/yukkuri-library/motions/variants/lore/": "afbe1dee3e3d5d7db39934ef2927556ca622115cf34da3ba678b1e7b9aa93faa",
-      "standards/yukkuri-library/presentation/": "1617b92d175a65a6917058f7bd643fec26f257bd27dd506b85ba27f650fca297",
+      "standards/yukkuri-library/presentation/": "420c3439425a87fc675a53e6ed0fc65a54a3cd6895eab31984ca67969ff90fe1",
       "standards/yukkuri-library/presentation/placement-fit/": "370a83d1d4bd06a7e0dd5d3b935904700b4d1f43a17d5d1d74178d7d54d3a153"
     }
   },
@@ -212,8 +212,8 @@
       "art/audio/aquestalk/": "f3d3ea35677f0b14b772920a58ac8ee4787fdaaeadd81bfcccae7bfbcc5f7275",
       "art/audio/ecology/": "c10e37a831058d3c6afbd1e991cdac7fb4c8bddbedcc7ccd8ba210a2c70e4a62",
       "scripts/": "50c4174cb6ed9bed54f3701e4b769b9277a96238e8044550a52cdb401c29a33d",
-      "scripts/museum_scenarios_parts/": "6c7f1337e550eadef5ad83a62cecbe3eff3a2d86c902237d8a72139c40a753e6",
-      "src/main/java/io/github/longshou/": "cf204e4ce2fd42d454bae5051e4eaac617c111169d2da5e2ab65d714ec32be74",
+      "scripts/museum_scenarios_parts/": "6f6ae89545fa7b829fcdb69bc40589ce2e1a57c4484fb6af532d4acc7275e3d3",
+      "src/main/java/io/github/longshou/": "dc0e25441de8b1562c9bed0d823e0e834e512107aa43fb4841cf876f36a6cb53",
       "src/main/resources/": "01f84f7d4b539abbba8d180635d3d7c51de6cbe8875f053f4b5b85bafafad27b",
       "src/main/resources/assets/mcyukkuri/": "8590626ade6537fc66fc9b0134a60fd5ac6982f7a762d5a4ae893c39c518187b",
       "src/main/resources/assets/mcyukkuri/blockstates/": "1888ed3f8bf0821baef34508195ad2379ceb0cd7b040bff8bd253d4f84f99006",
@@ -224,7 +224,7 @@
       "src/main/resources/assets/mcyukkuri/sounds/": "96c115144768fee8781623a1f1fc6099592c3c6f5c19778e49fcf1fcb0d58993",
       "src/main/resources/assets/mcyukkuri/textures/": "1a4f1dd2e7b468bc6313c801f1a8740665335034e3d622b9738557b45f3ffadf",
       "src/main/resources/assets/mcyukkuri/yukkuri/": "95570bf27bc4fd10c1c868c76fcad2024d83f7b74e922234b5936fca9a249754",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "2292b7428e93f97442eaaa984cddcbcd6418ddf1e1bfaf040cb232611e5f7054",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "5d1ac16768f9b4f8f83779f933ccdbe3e44d193353cc982e0e3afcd1e3db1969",
       "src/main/resources/assets/mcyukkuri/yukkuri_props/": "3eba116a67472a34d0a557822b0058723fba5528be367686d137edecf432f82e",
       "src/main/resources/assets/mcyukkuri/yukkuri_wounds/": "42a1e593a2aabcb2760372a39248f4606681b48fed4acbb5b3a0b78e9e482246",
       "src/main/resources/assets/minecraft/atlases/": "0315d5e4cf5f4bc998169a8a206e018ec96259e199443a013141176c73de3197",
@@ -255,7 +255,7 @@
       "standards/yukkuri-library/interactions/toilet-contact/": "3bcd17372d71ab9742692fdd0920ae7b83960a3a2b3ca17b246fe7e90a11a3d4",
       "standards/yukkuri-library/motions/": "afa81d08af5de34c5232c782d7d4a8875d12df4a1107669a0eb0804af8517dea",
       "standards/yukkuri-library/motions/variants/lore/": "afbe1dee3e3d5d7db39934ef2927556ca622115cf34da3ba678b1e7b9aa93faa",
-      "standards/yukkuri-library/presentation/": "c962a9e3b481858f6d7e60dc4c1d56ecdafae0a56f422e420acacf8904f26d06",
+      "standards/yukkuri-library/presentation/": "381831b292534bbc275429dc4c9416230a674593268cd4bf03728d0313f6dc08",
       "standards/yukkuri-library/subspecies/predator/assembled/remilia/": "862801df17d2b79e78f1a13308497fc9538f0ecd41c602f0d008066957447435"
     }
   },

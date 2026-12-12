@@ -1518,7 +1518,7 @@ def _explore_trace(window, trace):
     required = {('captain', 'joy.explore_spark'), ('captain', 'joy.explore_rally'),
                 ('captain', 'joy.explore_depart'), ('scout', 'joy.explore_depart')}
     if not danger:
-        required.update({('parent', 'fear.explore_family_watch'), ('captain', 'joy.explore_return'),
+        required.update({('parent', 'fear.explore_family_watch'), ('captain', 'joy.treasure_found'), ('captain', 'joy.explore_return'),
                          ('scout', 'joy.explore_return'), ('parent', 'joy.kin_return')})
     def event(actor, category, pattern):
         match = re.search(rf'\[{category}\] \S+ #\d+ uuid={_uuid_text(scene, actor)} t=(\d+) [^\n]* {pattern}', window)
@@ -1541,7 +1541,10 @@ def _explore_trace(window, trace):
             if row['shown']:
                 playing[actor] = row
                 if actor == 'captain' and sem == 'joy.treasure_found':
-                    found = tick
+                    if row['facts']['line'] != 'thing_san':
+                        return f"wrong find line {row['facts']['line']}"
+                    if found is None:
+                        found = tick
             if 'explore_' in sem or sem in ('joy.kin_return', 'joy.treasure_found'):
                 print(moment_line(dict(row, kind='perform', actor=actor, pos=f't={tick}')))
             if sem in ('fear.explore_danger', 'fear.alarm_notice'):
@@ -1555,7 +1558,7 @@ def _explore_trace(window, trace):
         if actor in alarm and tick - alarm[actor] <= 200 and face in ('open_smile', 'closed_smile', 'happy', 'smug', 'sparkle'):
             return f'{actor} smiled {face} at {tick} after alarm {alarm[actor]}'
         beat = playing.get(actor)
-        if not beat or 'explore_' not in beat['sem'] and beat['sem'] != 'joy.kin_return':
+        if not beat or 'explore_' not in beat['sem'] and beat['sem'] not in ('joy.kin_return', 'joy.treasure_found'):
             continue
         step = rows[beat['row']]['steps'][0]
         expected = step['faces'][-1][1]
@@ -1576,6 +1579,8 @@ def _explore_trace(window, trace):
     call = opening[poses[-1]]
     join = event('scout', 'explore', rf'decision=join caller={_uuid_text(scene, "captain")}\b')
     depart = seen['captain', 'joy.explore_depart']
+    if opening.get('joy_explore_depart') != depart:
+        return 'captain must nod to depart after the proud rally'
     reply = seen['scout', 'joy.explore_depart']
     if join is None or not call <= join <= reply or depart <= call:
         return f'out of order call={call} join={join} reply={reply} departure={depart}'
@@ -1600,13 +1605,15 @@ def _explore_trace(window, trace):
             if None in (flight, regroup, home) or not warned <= flight < regroup < home:
                 return f'{name} expected alarm, flight, visible regroup and shaken arrival, saw {warned}, {flight}, {regroup}, {home}'
             for t, state in samples[name]:
+                if warned <= t < regroup and state['behavior'] == 'shaken' and state['face'] == 'confused_small':
+                    return f'{name} calmed during peak cowering at {t}'
                 if first <= t <= max(home, warned + 200) and state['face'] in ('open_smile', 'closed_smile', 'happy', 'smug', 'sparkle'):
                     return f"{name} smiled {state['face']} at {t} after alarm {first} through arrival {home}"
             print(f'{name} departed={depart} replied={reply} warned={warned} flight={flight} regroup={regroup} home={home}')
     else:
         pickup = event('captain', 'treasure', r'picked up [^\n]*item=minecraft:amethyst_shard remaining=0 holder=mouth')
         deposit = event('captain', 'treasure', 'stored item=minecraft:amethyst_shard count=1 held=1')
-        if None in (pickup, found, deposit) or not max(depart, reply) < pickup <= found < deposit:
+        if None in (pickup, found, deposit) or not max(depart, reply) < pickup < deposit <= found:
             return f'captain shard pickup={pickup}, find={found}, deposit={deposit}'
         if not all(walked(name, pickup) for name in team):
             return 'both captain and scout must walk east before the find'
@@ -1616,8 +1623,9 @@ def _explore_trace(window, trace):
             return 'no single shard in the captain mouth before deposit'
         if not any(t >= deposit and not h['mouth'] and h['treasure'] == shard for t, h in holds):
             return 'no captain mouth to held treasure transfer'
-        if any(seen[name, 'joy.explore_return'] < deposit for name in team) or seen['parent', 'joy.kin_return'] < deposit:
-            return 'return or welcome before storage'
+        celebrated = seen['captain', 'joy.treasure_found']
+        if any(seen[name, 'joy.explore_return'] <= celebrated for name in team) or seen['parent', 'joy.kin_return'] <= celebrated:
+            return 'return or welcome before the stored find was shown'
         print(f'captain departed={depart} scout replied={reply} both walked out, shard mouth={pickup} held={deposit}')
 
 
@@ -1660,8 +1668,9 @@ add(_danger, 'weather', '魔理沙探险遇蕾米，受惊逃回家', '遇险示
     '约两分钟', [
         *_explorers(_danger),
         box(-5, 0, 0, -4, 2, 10, 'minecraft:dirt'), box(-5, 3, 0, -4, 3, 10, 'minecraft:grass_block'),
-        box(5, 0, 3, 15, 4, 10, 'minecraft:glass'), box(6, 0, 4, 14, 3, 9, 'minecraft:air'),
-        yk('remilia', 9, 5, 'hunter', label='饿着的蕾米', uuid=uid(_danger, 'hunter'), yaw=90, nutrition=25, energy=95)],
+        # Leave a full following band past the bend before the usual first sighting.
+        box(13, 0, 3, 23, 4, 10, 'minecraft:glass'), box(14, 0, 4, 22, 3, 9, 'minecraft:air'),
+        yk('remilia', 17, 5, 'hunter', label='饿着的蕾米', uuid=uid(_danger, 'hunter'), yaw=90, nutrition=25, energy=95)],
     at_spawn=[f'yukkuri scenario relate {sel("captain")} {sel("scout")} 15'],
     env=DAY, spot='roaming', vantage=(-8, 7), protagonists=('captain', 'scout'),
     reads=[('读队长', f'yukkuri status {sel("captain")} raw'), ('读队友', f'yukkuri status {sel("scout")} raw')],

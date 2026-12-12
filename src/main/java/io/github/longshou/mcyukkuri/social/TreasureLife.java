@@ -55,6 +55,7 @@ public final class TreasureLife extends Goal {
     private ItemEntity target;
     private BlockPos blockedDropAt;
     private int cooldown, scanWait, gazeWait, elapsed;
+    private double closestHome;
 
     public TreasureLife(YukkuriEntity entity) {
         this.entity = entity; setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
@@ -158,6 +159,8 @@ public final class TreasureLife extends Goal {
     /** This individual is walking to this loose piece right now; a resident's tidy-up leaves it to them. */
     public boolean hunting(ItemEntity piece) { return target == piece; }
 
+    @Override public void start() { closestHome = Double.POSITIVE_INFINITY; }
+
     @Override public boolean canContinueToUse() {
         if (elapsed > 400 || !entity.isAlive() || entity.isPanicking() || entity.life().isSleeping()) return false;
         return !carried().isEmpty() && !entity.blockPosition().equals(blockedDropAt) || target != null && target.isAlive()
@@ -181,10 +184,7 @@ public final class TreasureLife extends Goal {
                 if (stack.isEmpty()) target.discard(); else target.setItem(stack);
                 target = null; elapsed = 0;
                 if (junk) SurfaceApproach.stopWalking(entity);
-                else {
-                    entity.expedition().foundTreasure();
-                    Performances.play(entity, "joy.treasure_found", Facts.of("mine"));
-                }
+                else entity.expedition().foundTreasure();
             } else if (junk) {
                 var stand = ItemContact.approach(entity, target.position());
                 SurfaceApproach.walk(entity, stand, 1);
@@ -204,15 +204,23 @@ public final class TreasureLife extends Goal {
         }
         var home = homePos();
         if (home == null) { stop(); return; }
-        if (entity.blockPosition().distSqr(home) <= 4) {
+        double distance = entity.blockPosition().distSqr(home);
+        if (distance <= 4) {
             if (add(carried)) {
-                // Explorers announce the return itself. A second line here would silence that call.
-                if (!entity.expedition().active()) Performances.play(entity, "joy.good_thing_found", Facts.of("thing_san"));
                 mouth.clear(Purpose.FIND);
                 cooldown = 1200;
+                entity.expedition().storedTreasure();
+                Performances.play(entity, "joy.treasure_found", Facts.of("thing_san"));
             }
             stop();
-        } else if (elapsed % 10 == 1 && !entity.life().navigate(home, 1, false)) stop();
+        } else if (elapsed % 10 == 1) {
+            // A long delivery can outlast the 400-tick search. Only a new closest block earns more time.
+            if (distance < closestHome) {
+                closestHome = distance;
+                elapsed = 1;
+            }
+            if (!entity.life().navigate(home, 1, false)) stop();
+        }
     }
     @Override public void stop() {
         // A find that could not be taken home is put down where the individual stands, never destroyed.
