@@ -20,8 +20,8 @@ public final class TakeoffLip {
         return -1;
     }
 
-    /** How far a box at {@code rise} above the start is still held up by the lip {@code lift}: none once it has risen by it. */
-    public static double held(double lift, double rise) { return Math.max(0, lift - rise); }
+    /** Only the measured lip can support a box, even below the start. Each unit of rise spends one unit of that lift. */
+    public static double held(double lift, double rise) { return Math.max(0, lift - Math.max(0, rise)); }
 
     /**
      * The landing side of the same lip: a host stand (a hat stop riding the water) may itself sit a hair below the bank top it lies

@@ -50,8 +50,9 @@ public final class SettlementData extends SavedData {
     public static final class Group {
         public final UUID id;
         public final Kind kind;
-        /** Changes when a migration completes. */
+        /** A settled address after migration, or a band's current camp. */
         public BlockPos center;
+        long roveAt;
         /** The planned site this community lives on (plaza, granaries, pool...); null for groups on natural caves. */
         public UUID siteId;
         /** A natural community's actual public pile; the address survives its keeper. */
@@ -484,6 +485,7 @@ public final class SettlementData extends SavedData {
             value.putString("Kind", group.kind.name());
             value.putBoolean("RosterTrusted",group.rosterTrusted);
             value.putLong("Center", group.center.asLong());
+            if (group.kind == Kind.BANDITS) value.putLong("RoveAt", group.roveAt);
             if (group.siteId != null) value.putUUID("Site", group.siteId);
             if (group.landCommons != null) value.putLong("LandCommons", group.landCommons.asLong());
             if (group.pit != null) value.putLong("Pit", group.pit.asLong());
@@ -621,6 +623,7 @@ public final class SettlementData extends SavedData {
                 Rumours.load(value.getList("Rumours", Tag.TAG_COMPOUND), group);
                 group.commons.load(value.getCompound("Commons"));
                 group.threatTime = value.getLong("ThreatTime");
+                group.roveAt = value.getLong("RoveAt");
                 if (value.contains("ThreatPos", Tag.TAG_LONG)) group.threatPos = BlockPos.of(value.getLong("ThreatPos"));
                 if (value.contains("MigrateTo", Tag.TAG_LONG)) {
                     group.migrateTo = BlockPos.of(value.getLong("MigrateTo"));

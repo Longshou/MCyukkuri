@@ -6,7 +6,6 @@ import io.github.longshou.mcyukkuri.pet.rules.HouseRule;
 import io.github.longshou.mcyukkuri.cognition.Ability;
 import io.github.longshou.mcyukkuri.pet.PetRequests;
 import io.github.longshou.mcyukkuri.pet.rules.RulesMath.Feedback;
-import io.github.longshou.mcyukkuri.social.Temperament;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.mind.Sweetness;
@@ -100,7 +99,8 @@ final class LifeMeal {
     /** The serving answered a demand at handoff, even if that request ends before the swallow. */
     private boolean offeredForDemand;
     private Ability sweetFeedback;
-    private int fleeCropAt;
+    private record CropWarning(UUID guard, int yieldAt) {}
+    private CropWarning cropWarning;
     private int dollOfferTicks;
     private PlacedDollEntity dollOfferTarget;
     /** Nutrition above which it wants no more food: the bite that takes it past this leaves it full. */
@@ -363,11 +363,8 @@ final class LifeMeal {
         return true;
     }
 
-    void warnedAtCrop() {
-        var traits = o.personality().temperament();
-        double defiance = .65 * (1 - traits.timid()) + .35 * traits.selfish();
-        // Timid thieves drop almost at once. A bold, selfish one risks up to another second of chewing.
-        fleeCropAt = mealTicks + 2 + (int) (22 * Temperament.ramp(defiance, .25, .80));
+    void warnedAtCrop(UUID guard) {
+        cropWarning = new CropWarning(guard, HungerDrive.cropYieldTick(o.personality().temperament(), mealTicks, swallowTick()));
     }
 
     /** A caller checks this before consuming a body's one-shot resource. */
@@ -440,7 +437,7 @@ final class LifeMeal {
 
     boolean canOfferMeal() {
         var item = mouth();
-        return tuftMeal == null && mealVerdict != Verdict.REFUSE && !sharedMeal && !preparedMeal && !bowlMeal && feeder == null
+        return o.raidDen() == null && tuftMeal == null && mealVerdict != Verdict.REFUSE && !sharedMeal && !preparedMeal && !bowlMeal && feeder == null
                 && mealTicks > 0 && mealTicks < TAKE_TICKS && kindnessFood(item);
     }
 
@@ -535,7 +532,11 @@ final class LifeMeal {
         o.beginConsumption(); o.entity().getNavigation().stop(); o.entity().setPersistenceRequired();
         if (preparedMeal) Performances.play(o.entity(), "joy.receive_mash", Facts.of("receive_mash"));
         else switch (mealVerdict) {
-            case SAVOUR, PLAIN -> Performances.play(o.entity(), "joy.food_received", Facts.of("take_food"));
+            case SAVOUR, PLAIN -> {
+                // The claim already announced this meal. Its real first bite now owns the authored chewing faces.
+                if (o.entity().releaseReaction("contest_won_food")) o.entity().beat("take_food", "chewing", "");
+                else Performances.play(o.entity(), "joy.food_received", Facts.of("take_food"));
+            }
             case REFUSE, GRUMBLE -> Performances.play(o.entity(), "task.meal_grudging", Facts.of(""));
             case RELUCTANT -> Performances.play(o.entity(), "sad.food_reluctant", Facts.of(""));
         }
@@ -567,7 +568,7 @@ final class LifeMeal {
         offeredForDemand = false;
         sweetFeedback = null;
         tuftMeal = null; tuftReleaseRefusedAt = null;
-        fleeCropAt = 0;
+        cropWarning = null;
         dollOfferTicks = 0;
         dollOfferTarget = null;
         feeder = null; mealTicks = 0; chewExtra = 0; mealVerdict = Verdict.PLAIN; refusedSpitAt = null; sharedMeal = false; preparedMeal = false;
@@ -626,10 +627,17 @@ final class LifeMeal {
             ItemStack mouth = mouth();
             if (!mouth.isEmpty() && !Consumables.oral(mouth) && !acceptsFood(mouth)) { o.interrupt(); return false; }
             if (mealVerdict == null) restoreVerdict(mouth);
+            // A refused interruption keeps the serving, without chewing through the alarm.
+            if (refusedSpitAt != null && mealVerdict != Verdict.REFUSE) {
+                if (!refusedSpitAt.equals(MouthPlacement.position(o.entity()))) o.interrupt();
+                return false;
+            }
             int swallowAt = swallowTick();
-            if (fleeCropAt != 0 && mealTicks >= Math.min(fleeCropAt, swallowAt - 1)) {
-                fleeCropAt = 0;
+            if (cropWarning != null && mealTicks >= cropWarning.yieldAt()) {
+                var guard = o.level().getEntity(cropWarning.guard());
+                cropWarning = null;
                 o.interrupt();
+                if (guard instanceof HumanNpc resident) o.entity().status().reactions().threat().warnedBy(resident);
                 return false;
             }
             if (mealVerdict == Verdict.REFUSE && mealTicks >= TAKE_TICKS - 1) {
@@ -786,7 +794,7 @@ final class LifeMeal {
                 if (meltTail != null && !coughing()) o.entity().showAmbient(meltTail, "", MELT_TAIL_TICKS);
                 meltFace = meltTail = finishFace = null;
                 o.releaseDishGuard();
-                o.finishConsumption();
+                o.finishMeal();
             }
         }
         return true;
@@ -946,6 +954,7 @@ final class LifeMeal {
         return !hasMouthFood() || occupancy().releaseMeal(mouth -> {
             ItemEntity dropped = ItemContact.releaseSupported(o.entity(), mouth, 60);
             if (dropped == null) {
+                refusedSpitAt = MouthPlacement.position(o.entity());
                 GameplayLog.limited(o.entity(),"meal","release_refused",200,"interrupt release refused item={} count={} phaseTick={}",mouth.getItem(),mouth.getCount(),mealTicks);
                 return false; // Retain the owned serving if spawning was rejected.
             }
@@ -972,6 +981,15 @@ final class LifeMeal {
             tag.putLong("LastFedAt", lastFedAt);
         }
         if (mealVerdict == Verdict.REFUSE) tag.putBoolean("SpitMeal", true);
+        if (refusedSpitAt != null) {
+            tag.putDouble("RefusedSpitX", refusedSpitAt.x);
+            tag.putDouble("RefusedSpitY", refusedSpitAt.y);
+            tag.putDouble("RefusedSpitZ", refusedSpitAt.z);
+        }
+        if (cropWarning != null) {
+            tag.putUUID("CropGuard", cropWarning.guard());
+            tag.putInt("CropYieldAt", cropWarning.yieldAt());
+        }
     }
     void load(CompoundTag tag) {
         waitedForTreat = tag.getBoolean("WaitedForTreat");
@@ -989,7 +1007,9 @@ final class LifeMeal {
             mealVerdict = tag.getBoolean("SpitMeal") ? Verdict.REFUSE : null;
         }
         content = false; meltFace = meltTail = finishFace = null;
-        refusedSpitAt = null;
+        refusedSpitAt = tag.contains("RefusedSpitX")
+                ? new Vec3(tag.getDouble("RefusedSpitX"), tag.getDouble("RefusedSpitY"), tag.getDouble("RefusedSpitZ")) : null;
+        cropWarning = tag.hasUUID("CropGuard") ? new CropWarning(tag.getUUID("CropGuard"), tag.getInt("CropYieldAt")) : null;
         sharedMeal=tag.getBoolean("SharedMeal"); preparedMeal=tag.getBoolean("PreparedMeal")
                 || InfantFood.isMash(mouth()); bowlMeal=tag.getBoolean("BowlMeal"); feeder=tag.hasUUID("Feeder")?tag.getUUID("Feeder"):null;
         lastFeeder = tag.hasUUID("LastFeeder") ? tag.getUUID("LastFeeder") : null;

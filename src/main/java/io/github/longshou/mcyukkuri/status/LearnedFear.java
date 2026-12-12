@@ -4,6 +4,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
+import io.github.longshou.mcyukkuri.social.GroupInteractionGoal;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.social.YukkuriPersonality.FearBand;
 import java.util.EnumSet;
@@ -45,8 +46,11 @@ public final class LearnedFear {
                 body -> body!=victim && body!=holder && eligible(body) && !body.operations().active()
                         && body.distanceToSqr(victim)<=WITNESS_RANGE*WITNESS_RANGE
                         && body.hasLineOfSight(victim) && body.hasLineOfSight(holder))) {
-            if (remember(witness, victim, holder, incident))
-                Performances.play(witness, "fear.learned_witness", Facts.of("afraid").band(witness.isPanicking() ? witness.panicBand() : "").to(holder));
+            if (!remember(witness, victim, holder, incident)) continue;
+            // The wound or hit has already supplied the startle. Learning whom to fear still matters.
+            if (holder instanceof YukkuriEntity peer && witness.mind().sinceWitnessShock() == 0
+                    && GroupInteractionGoal.casualWitness(witness, victim, peer)) continue;
+            Performances.play(witness, "fear.learned_witness", Facts.of("afraid").band(witness.isPanicking() ? witness.panicBand() : "").to(holder));
         }
     }
 
@@ -97,6 +101,11 @@ public final class LearnedFear {
                     && !body.life().hotFloor().active() && !hungerOverrides(body);
         }
 
+        private boolean harmlessPeer(LivingEntity source) {
+            return source instanceof YukkuriEntity peer && !peer.profile().dangerToYukkuri()
+                    && (SocialDisposition.caringContact(body, peer) || body.status().reactions().threat().seesPeerFlee(peer));
+        }
+
         @Override public boolean canUse() {
             long now=body.level().getGameTime();
             if (!available()) return false;
@@ -109,8 +118,7 @@ public final class LearnedFear {
                 if(source==body || !source.isAlive() || source instanceof Player player && (player.isSpectator()||player.isInvisible())
                         || !body.hasLineOfSight(source)) continue;
                 double distance=body.distanceToSqr(source);
-                if(source instanceof YukkuriEntity peer && !peer.profile().dangerToYukkuri()
-                        && SocialDisposition.caringContact(body, peer)) continue;
+                if (harmlessPeer(source)) continue;
                 double radius=SocialDisposition.learnedRetreatRadius(body.life().personality().relation(source.getUUID()));
                 if(radius>0 && distance<=radius*radius && distance<best&&changed(source.blockPosition())){holder=source;best=distance;}
             }
@@ -161,7 +169,7 @@ public final class LearnedFear {
             return ticks<(toNest?NEST_BUDGET:RETREAT_BUDGET) && available()
                     && (toNest||struck ? holder.isAlive()&&holder.level()==body.level()
                     : holder!=null ? holder.isAlive()&&holder.level()==body.level()&&body.distanceToSqr(holder)<64&&waryOf(body,holder)
-                                       &&!(holder instanceof YukkuriEntity peer&&!peer.profile().dangerToYukkuri()&&SocialDisposition.caringContact(body,peer))
+                                       && !harmlessPeer(holder)
                                      : fire!=null&&body.body().remembersBurn()&&burning(fire));
         }
 

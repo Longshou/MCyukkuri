@@ -21,13 +21,16 @@ import io.github.longshou.mcyukkuri.motor.surface.Occupancy;
 import io.github.longshou.mcyukkuri.social.BondLevels;
 import io.github.longshou.mcyukkuri.social.EcologyPresentation;
 import io.github.longshou.mcyukkuri.social.OwnerFear;
+import io.github.longshou.mcyukkuri.social.PeerDefense;
 import io.github.longshou.mcyukkuri.social.RumpDancer;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
+import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.TraceRecorder;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import java.util.Locale;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.damagesource.DamageTypes;
 
 /**
  * Server presentation: fixed physical takeovers, persistent states, then actual running Goal order.
@@ -149,9 +152,9 @@ public final class PresentationArbiter {
         publishMoment(id);
         var e = state.owner();
         String want = face(id);
-        wantedFace = want;
         String gatedWant = e.level().isClientSide ? want : gated(id, want);
         String shown = e.level().isClientSide ? want : enforced(e, gatedWant);
+        wantedFace = want;
         substituted = shown.equals(want) ? null
                 : new Substitution(want, shown, !gatedWant.equals(want) ? "gate" : enforcedRule);
         state.expression(shown);
@@ -264,21 +267,40 @@ public final class PresentationArbiter {
         var rules = PresentationFit.RULES;
         var out = new java.util.ArrayList<PresentationFit.Misfit>(2);
         long now = e.level().getGameTime();
+        String clip = e.getAnimationId();
+        if ((clip.equals(YukkuriAction.TREMBLE.id()) || clip.equals(YukkuriAction.COLD_SHIVER.id()))
+                && e.life().temperature().cold()) {
+            physicalNow = true;
+            if (!PresentationFit.fits(want, clip)) want = physical("chilled");
+        }
         String face = want;
         // A face a beat just declared is a new event: the hold of the face before it does not apply.
         String shownFace = face;
         String keepsake = e.keepsake().pendingDeclared();
         String weather = e.status().reactions().weather().pendingDeclared();
         String encounter = e.getNavigation() instanceof YukkuriGroundNavigation nav ? nav.pendingDeclared() : "";
-        boolean fresh = (!keepsake.isEmpty() && declared(e, keepsake).equals(shownFace))
+        // A one-shot declares its face at preparation. A loop can keep only a compatible previous face.
+        String row = state.reactionMoment();
+        // A fighter answering a blow resumes its glare when the hurt flash ends. A bout has its own charge beats.
+        boolean answering = e.hurtTicks() == 0 && FaceMood.of(shownFace) == FaceMood.ANGRY
+                && tradingBlows(e) && wantedFace.equals(impactFace());
+        boolean fresh = (!row.isEmpty() && clip.equals(Moments.clip(row)) && shownFace.equals(state.reactionFace())
+                && (e.getAnimationStartTick() == now && !Moments.loop(row) || !fitWatch.canCarry(rules, clip)))
+                || answering
+                || (!keepsake.isEmpty() && declared(e, keepsake).equals(shownFace))
                 || (!weather.isEmpty() && declared(e, weather).equals(shownFace))
                 || (!encounter.isEmpty() && declared(e, encounter).equals(shownFace))
                 || (!noted.isEmpty() && noted.stream().anyMatch(b -> declared(e, b.face()).equals(shownFace)));
         String held = fitWatch.enforce(rules, face, physicalNow, fresh, now, out);
+        long leadIn = fitWatch.recoilLeadIn(rules, clip);
+        if (leadIn >= 0) {
+            state.animation(YukkuriAction.NERVOUS);
+            state.animationStart(leadIn);
+            clip = e.getAnimationId();
+        }
         bridging = !held.equals(face);
         var last = out.isEmpty() ? null : out.get(out.size() - 1);
         enforcedRule = !bridging ? "" : last == null ? "bridge" : last.key().substring(0, last.key().indexOf(':'));
-        String clip = e.getAnimationId();
         long start = e.getAnimationStartTick();
         long shownStart = fitWatch.repeatStart(rules, clip, start, now,
                 YukkuriAction.byId(clip).map(YukkuriAction::durationTicks).orElse(0), out);
@@ -439,13 +461,28 @@ public final class PresentationArbiter {
         if (Behaviors.SELF_OFFER_GIVE.equals(e.getBehaviorId()))
             return physicalFace(from("row", e.offering().giveMoment(),
                     Moments.face(e.offering().giveMoment(), Math.max(0, e.level().getGameTime() - start) / 20f, e.offering().giveStartFace())));
+        // A real blow leaves the fighters' charge, push or pursuit running. Only the struck body winces.
+        if (e.hurtTicks() > 0 && !e.body().dying() && (tradingBlows(e)
+                || YukkuriAction.LUNGE_RAM.id().equals(clip) && e.groupInteraction().contestPose() == YukkuriAction.LUNGE_RAM))
+            return physicalFace(from("state", "pain", impactFace()));
         String reaction=felt(e,state.reactionFace());
         if(!reaction.isEmpty()&&!angerOnFlight(e,reaction))return reaction(reaction);
         if(e.body().dying())return physical("death");
         String leakFace=e.mind().leakFace();
         if(!leakFace.isEmpty())return physicalFace(from("leak","",leakFace));
         // Pain outranks the chase, but a body fighting on through one light wound keeps its fighting face (HD-04).
-        if(e.body().condition().needsPainExpression()&&!e.fightsOn())return physical("pain");
+        var condition = e.body().condition();
+        if (condition.needsPainExpression() && !e.fightsOn()) {
+            // A fierce body sitting out its anger bears a light wound with lowered brows.
+            if (!e.fleeing() && condition.wound() == 1 && condition.burns() == 0
+                    && e.body().coreIntact() && e.body().healthRatio() > PeerDefense.FLEE_HEALTH) {
+                String ache = e.mind().feeling().angryAcheFace();
+                var traits = e.life().personality().temperament();
+                if (ache != null && (traits.is(Gate.HARSH) || traits.is(Gate.BOLD)))
+                    return physicalFace(from("state", "pain", ache));
+            }
+            return physical("pain");
+        }
         if(e.life().spicyTicks()>0)return physical("spicy");
         // A body chilled through shivers in its face from the second half of its exposure on, until it curls and freezes (T2).
         if(e.life().temperature().shivering())return physical("chilled");
@@ -454,9 +491,10 @@ public final class PresentationArbiter {
         if (source.equals("water_distress")) {
             var phase = e.waterDistress().airbornePlunge() ? WaterDistress.Phase.IMPACT : e.waterDistress().phase();
             String water = StateOverrides.waterState(phase.name());
-            if (e.profile().aquatic()) return from("state", water, StateOverrides.waterFace(true, phase.name()));
+            String waterFace = StateOverrides.waterFace(e.profile().aquatic(), phase.name(), e.waterDistress().startled());
+            if (e.profile().aquatic()) return from("state", water, waterFace);
             return from("state", water, ExpressionClips.sample(e.subspecies().assetId(), clip,
-                    Math.max(0, e.level().getGameTime() - start) / 20f, StateOverrides.waterFace(false, phase.name())));
+                    Math.max(0, e.level().getGameTime() - start) / 20f, waterFace));
         }
         // The published emotion row and the last frame of a flight precede the drain, weakness and resting faces.
         if (!source.equals(EMOTION_GOAL) && !source.equals("panic")) {
@@ -465,6 +503,7 @@ public final class PresentationArbiter {
             if (!mood.equals(rest) && !angerOnFlight(e, mood)) return from("mood", "", mood);
         }
         // What the body is doing right now keeps its own face; hunger, tiredness and mild injury do not repaint it.
+        if (e.life().grippingFood()) return physical("mouth.grip");
         String activity = e.activityFace();
         if (!activity.isEmpty()) {
             // A predator pursuing prey keeps its own hunt/tease face (angry_stare -> playful open_smile) without FaceGate clamping it to a gentle closed_smile.
@@ -499,6 +538,17 @@ public final class PresentationArbiter {
         String sampled = ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,fallback);
         return !sampled.equals(fallback) ? from("clip", clip, sampled)
                 : fades ? from("course", "", sampled) : from("presenter", e.getBehaviorId(), sampled);
+    }
+
+    private static String impactFace() { return Performances.face("fear.struck", Facts.of("")); }
+
+    /** A sanction or defense blow from the peer this body is still fighting, never a shove or unrelated damage. */
+    private static boolean tradingBlows(YukkuriEntity e) {
+        var opponent = e.fightingOpponent();
+        if (opponent == null || e.groupInteraction().contestRival() != null) return false;
+        var source = e.getLastDamageSource();
+        return source != null && source.is(DamageTypes.MOB_ATTACK) && source.getDirectEntity() instanceof YukkuriEntity peer
+                && opponent.equals(peer.getUUID());
     }
 
     /** A beat's declared face as this body shows it: no stronger than the running entry says is felt. */
@@ -670,7 +720,7 @@ public final class PresentationArbiter {
                     : distress.equals(Behaviors.WATER_STRUGGLE) ? waterStruggle(e) : EcologyPresentation.action(distress));
             state.animationStart(pose != null ? pose.startTick() : e.waterDistressStartTick());
             var phase = airborne ? WaterDistress.Phase.IMPACT : e.waterDistress().phase();
-            state.expression(StateOverrides.waterFace(e.profile().aquatic(), phase.name()));
+            state.expression(StateOverrides.waterFace(e.profile().aquatic(), phase.name(), e.waterDistress().startled()));
             return;
         });
     }
@@ -964,6 +1014,8 @@ public final class PresentationArbiter {
         YukkuriAction action = behavior.equals(Behaviors.FORAGE_SEEK) ? YukkuriAction.NERVOUS : behavior.equals(Behaviors.FORAGE_HARVEST) ? YukkuriAction.BRACE : EcologyPresentation.action(behavior);
         // The ambient look-around is a filler stand: whatever reaction the body is having right now (a flinch, a shout and ram) plays over it.
         if (behavior.equals(Behaviors.WILD_LOOK_AROUND) && reaction != null) return reaction;
+        // The initial flinch is part of watching the threat. Retreat still owns the running gait.
+        if (behavior.equals(Behaviors.THREAT_WATCH) && reaction == YukkuriAction.STARTLE) return reaction;
         // House behaviors and predator hunts own their body clips on the client.
         if (action != YukkuriAction.IDLE || behavior.startsWith(Behaviors.HOUSE_PREFIX) || actions == Actions.PREDATOR || e.isPassenger()) return action;
         if (reaction != null) return reaction;

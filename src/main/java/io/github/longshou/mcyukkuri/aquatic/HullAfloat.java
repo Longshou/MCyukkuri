@@ -14,7 +14,6 @@ import io.github.longshou.mcyukkuri.motor.surface.HostFrame;
 import io.github.longshou.mcyukkuri.motor.surface.Occupancy;
 import io.github.longshou.mcyukkuri.motor.AttachState;
 import io.github.longshou.mcyukkuri.motor.Motor;
-import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
 import io.github.longshou.mcyukkuri.motor.action.Climb;
 import io.github.longshou.mcyukkuri.motor.action.Right;
@@ -408,8 +407,7 @@ public final class HullAfloat implements PlacedHatBehavior {
             // climbing out (WaterDistress.shaken) starts here for the aquatic one, stronger for the timid and the uncontrolled.
             if (y.profile().aquatic()) {
                 var self = y.life().personality();
-                y.mind().feeling().begin(EmotionCourse.Kind.TERROR, .25f + .3f * (1 - self.boldness() / 100f) + .15f * (1 - self.selfControl() / 100f),
-                        null, y.blockPosition());
+                y.mind().feeling().capsized(.25f + .3f * (1 - self.boldness() / 100f) + .15f * (1 - self.selfControl() / 100f));
             }
         }
         larder.spill(hat, cause);

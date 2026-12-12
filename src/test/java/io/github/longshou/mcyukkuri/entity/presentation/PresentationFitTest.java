@@ -144,6 +144,54 @@ class PresentationFitTest {
         assertEquals("droop", PresentationFit.clipFor(R, "droop", "happy"), "a clip with no other clip stays");
     }
 
+    @Test void hungerCannotHoldOverAWatchedOrConfrontingPose() {
+        for (String[] pair : List.of(new String[]{"crouch_watch", "thinking"}, new String[]{"stand_ground", "angry_stare"})) {
+            var watch = new Watch();
+            watch.observe(R, "open_drool", "run", 0, "reimu", true, null, "NONE", 0);
+            assertTrue(watch.canCarry(R, "waddle"));
+            assertFalse(watch.canCarry(R, pair[0]));
+            String shown = watch.enforce(R, pair[1], false, !watch.canCarry(R, pair[0]), 7, new java.util.ArrayList<>());
+            assertEquals(pair[1], shown);
+            assertTrue(PresentationFit.fits(shown, pair[0]));
+        }
+    }
+
+    @Test void aShiverAndAStartleEaseAndSameFamilyChangesStillRead() {
+        var out = new java.util.ArrayList<Misfit>();
+        var thunder = new Watch();
+        thunder.observe(R, "cold", "rain_huddle_left", 0, "reimu", true, null, "NONE", 0);
+        for (int t = 100; t < 110; t++) {
+            String face = thunder.enforce(R, "surprise", false, false, t, out);
+            assertEquals("confused_small", face);
+            assertEquals(100, thunder.recoilLeadIn(R, "startle"));
+            assertTrue(thunder.observe(R, face, "nervous", 100, "reimu", true, null, "NONE", t).isEmpty());
+        }
+        assertEquals("surprise", thunder.enforce(R, "surprise", false, false, 110, out));
+        assertEquals(-1, thunder.recoilLeadIn(R, "startle"));
+        assertTrue(thunder.observe(R, "surprise", "startle", 110, "reimu", true, null, "NONE", 110).isEmpty());
+        assertTrue(PresentationFit.fits("pursed", "lunge_ram"));
+        for (String[] pair : List.of(new String[]{"cold", "neutral"}, new String[]{"surprise", "neutral"})) {
+            var watch = new Watch();
+            watch.observe(R, pair[0], "idle", 0, "reimu", true, null, "NONE", 0);
+            assertEquals("confused_small", watch.enforce(R, pair[1], false, false, 100, out));
+            watch.observe(R, "confused_small", "idle", 0, "reimu", true, null, "NONE", 100);
+            assertEquals("confused_small", watch.enforce(R, pair[1], false, false, 109, out));
+            assertEquals(pair[1], watch.enforce(R, pair[1], false, false, 110, out));
+        }
+        for (String[] pair : List.of(new String[]{"angry", "down_angry"}, new String[]{"happy", "satisfied"},
+                new String[]{"hmph", "angry"}, new String[]{"horrified", "afraid"}, new String[]{"confused_small", "afraid"})) {
+            var watch = new Watch();
+            watch.observe(R, pair[0], "idle", 0, "reimu", true, null, "NONE", 0);
+            assertEquals(pair[0], watch.enforce(R, pair[1], false, false, 3, out));
+            assertEquals(pair[0], watch.enforce(R, pair[1], false, false, 7, out));
+            assertEquals(pair[1], watch.enforce(R, pair[1], false, false, 10, out));
+        }
+        assertFalse(PresentationFit.fits("open_drool", "droop"));
+        assertFalse(PresentationFit.fits("hmph", "tremble"));
+        assertFalse(PresentationFit.fits("closed_smile", "tremble"));
+        assertTrue(PresentationFit.fits("cold", "tremble"));
+    }
+
     @Test void theTransitionRulesAreKeptWhereTheFaceIsShown() {
         var out = new java.util.ArrayList<Misfit>();
         var watch = new Watch();

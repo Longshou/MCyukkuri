@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.life;
 
+import io.github.longshou.mcyukkuri.social.Temperament;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
@@ -8,6 +9,15 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class HungerDriveTest {
+    @Test
+    void aCropWarningLetsTheDefiantChewLongerButNeverSwallow() {
+        var timid = new Temperament(50, 75, 25, 50, 75);
+        var bold = new Temperament(50, 10, 90, 50, 10);
+        assertEquals(3, HungerDrive.cropYieldTick(timid, 1, 44));
+        assertEquals(25, HungerDrive.cropYieldTick(bold, 1, 44));
+        assertEquals(17, HungerDrive.cropYieldTick(bold, 1, 18));
+    }
+
     @Test
     void fedBodiesKeepTheOrdinarySearchAndStarvingOnesDoubleIt() {
         assertEquals(1, HungerDrive.reachScale(60), 1e-9);

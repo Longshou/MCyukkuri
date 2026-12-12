@@ -2,18 +2,30 @@ package io.github.longshou.mcyukkuri.settlement;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Moments;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
+import io.github.longshou.mcyukkuri.entity.presentation.PresentationFit;
 import io.github.longshou.mcyukkuri.life.Expulsion;
+import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
+import io.github.longshou.mcyukkuri.pet.PetScenes;
 import io.github.longshou.mcyukkuri.social.BondLevels;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
+import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -25,37 +37,122 @@ import net.minecraft.world.phys.Vec3;
 public final class PileTheft {
     private PileTheft() {}
 
-    public static void report(ServerLevel level, ForagePileBlockEntity pile, LivingEntity actor) {
+    /** One incident per home. Keep the original deficit and every identified thief until inspection. */
+    static final class Loss {
+        final BlockPos site, den;
+        final Set<UUID> thieves = new HashSet<>();
+        long at, awakeAt;
+        private int stock;
+
+        Loss(ForagePileBlockEntity pile) { site = pile.getBlockPos(); den = pile.owner(); }
+
+        void notice(long now, int before, UUID thief) {
+            at = now;
+            stock = Math.max(stock, before);
+            if (thief != null) thieves.add(thief);
+        }
+
+        boolean inspect(YukkuriEntity keeper, ServerLevel level) {
+            var look = Vec3.atCenterOf(site);
+            keeper.getLookControl().setLookAt(look.x, look.y, look.z);
+            // Let the confrontation play before walking over or judging the loss.
+            boolean confronting = level.getGameTime() - at < 100;
+            boolean visible = Senses.sees(keeper, site, null);
+            if (confronting || visible) {
+                SurfaceApproach.halt(keeper);
+                SurfaceApproach.face(keeper, SurfaceApproach.yaw(keeper.position(), look));
+            }
+            if (confronting) return false;
+            // The next raider may already be at the heap, before its first bite identifies it as a thief.
+            if (!level.getEntitiesOfClass(LivingEntity.class, new AABB(site).inflate(6),
+                    intruder -> intruder.blockPosition().distSqr(site) <= 36
+                            && (thieves.contains(intruder.getUUID()) && Senses.sees(keeper, intruder)
+                            || intruder instanceof YukkuriEntity peer && keeper.life().seesRaid(peer, den))).isEmpty()) return false;
+            if (!(level.getBlockEntity(site) instanceof ForagePileBlockEntity pile)
+                    || !den.equals(pile.owner()) || !pile.ownedBy(level, keeper)) return true;
+            if (!visible) {
+                var route = SurfaceApproach.walkResult(keeper, pile.standPoint(keeper), null, 1);
+                return route == SurfaceApproach.Result.BLOCKED || route == SurfaceApproach.Result.ARRIVED;
+            }
+            if (pile.food() >= stock) return true;
+            String band = keeper.life().personality().temperament().is(Gate.BOLDISH) ? "bold" : pile.food() == 0 ? "low" : "";
+            boolean shown = Performances.play(keeper, "sad.den_raided_after", Facts.of("").band(band));
+            GameplayLog.event(keeper, "settlement", "den raid loss inspected pile={} stock={} shown={}", site, pile.food(), shown);
+            return true;
+        }
+    }
+
+    public static void report(ServerLevel level, ForagePileBlockEntity pile, LivingEntity actor, int before) {
         if (pile.ownedBy(level, actor)) return;
         var site = pile.getBlockPos();
         boolean den = pile.owner() != null;
         var thief = actor instanceof YukkuriEntity peer ? peer : null;
-        boolean predator = thief != null && thief.profile().dangerToYukkuri();
-        YukkuriEntity driver = null;
+        var ready = new ArrayList<Senses.Witness>();
         for (var heard : Senses.witnesses(level, Vec3.atCenterOf(site), site, Cue.DEN_RAID, thief)) {
             var keeper = heard.body();
             if (!pile.ownedBy(level, keeper)) continue;
+            boolean waking = keeper.life().wakeableByVoice();
+            if (waking) keeper.life().wakeForDanger("pile_theft");
+            if (den) {
+                var home = keeper.habitat().shelter();
+                if (home != null && home.owns(keeper.getUUID()) && pile.owner().equals(home.getBlockPos())) {
+                    boolean seen = Senses.sees(keeper, actor);
+                    // A theft heard through the wall establishes that there was food, never how much.
+                    int known = heard.via() == Senses.Via.SAW ? before : 1;
+                    var loss = keeper.habitat().lostFood(pile, known, seen ? actor.getUUID() : null);
+                    if (waking && Performances.play(keeper, "fear.wake_startled", Facts.of("")))
+                        loss.awakeAt = loss.at + Math.max(Moments.ticks(keeper.reactionMoment()), PresentationFit.minimumHold(keeper.presentedFace()));
+                    // A second mouthful during the startle must not cut the waking beat short.
+                    if (loss.at < loss.awakeAt) {
+                        PetScenes.later(keeper, (int) (loss.awakeAt - loss.at), () -> {
+                            if (keeper.isAlive() && keeper.level() == level)
+                                respond(level, site, true, actor, seen, List.of(heard));
+                        });
+                        continue;
+                    }
+                }
+            }
+            ready.add(heard);
+        }
+        respond(level, site, den, actor, true, ready);
+    }
+
+    private static void respond(ServerLevel level, BlockPos site, boolean den, LivingEntity actor, boolean identified,
+                                List<Senses.Witness> keepers) {
+        var thief = actor instanceof YukkuriEntity peer ? peer : null;
+        YukkuriEntity driver = null;
+        for (var heard : keepers) {
+            var keeper = heard.body();
+            var traits = keeper.life().personality().temperament();
+            double nerve = (1 - traits.timid()) * keeper.body().healthRatio();
+            if (!identified || !actor.isAlive() || actor.level() != level || !Senses.sees(keeper, actor)) {
+                if (den && nerve <= traits.timid()) Performances.play(keeper, "fear.den_raided", Facts.of("afraid"));
+                // A standalone keeper can back away from the thief's own noise without seeing who took the food.
+                if (!den && Senses.perceives(keeper, actor.getEyePosition(), null, Cue.DEN_RAID) != null)
+                    keeper.homeTerritory().offended(site, actor, true);
+                continue;
+            }
             var contact = SocialDisposition.contact(keeper, actor);
             boolean familiar = !den && contact.closeness() >= BondLevels.TRUST_FAMILIAR && contact.fear() < BondLevels.AFFECTION_FEAR_LIMIT;
-            if (!predator) {
+            if (thief == null || !thief.profile().dangerToYukkuri()) {
                 var world = YukkuriWorldData.get(level);
                 if (familiar) world.relate(keeper.getUUID(), actor.getUUID(), -1);
                 else {
-                    boolean fights = keeper.getRandom().nextFloat() < keeper.life().personality().helpProbability(true, false);
+                    boolean fights = nerve > Math.max(traits.timid(), contact.wariness());
                     if (!fights) keeper.mind().felt(EmotionEvent.FRIGHTENED);
-                    if (den) {
-                        if (fights) Performances.play(keeper, "anger.den_raid_defend", Facts.of("mine"));
-                        else Performances.play(keeper, "fear.den_raided", Facts.of("afraid"));
-                    }
+                    if (den && fights) {
+                        boolean warned = Performances.play(keeper, "anger.den_raid_defend", Facts.of("mine").band(traits.is(Gate.BOLD) ? "harsh" : ""));
+                        if (warned && thief != null && !keeper.inert()
+                                && Expulsion.perceived(thief, keeper)
+                                && (driver == null || keeper.distanceToSqr(thief) < driver.distanceToSqr(thief))) driver = keeper;
+                    } else if (den) Performances.play(keeper, "fear.den_raided", Facts.of("afraid"));
                     keeper.mind().feeling().begin(fights ? EmotionCourse.Kind.RAGE : EmotionCourse.Kind.TERROR, .5f, actor.getUUID(), keeper.blockPosition());
                     world.relate(keeper.getUUID(), actor.getUUID(), -3);
-                    if (heard.via() == Senses.Via.SAW && !keeper.inert() && (driver == null || keeper.distanceToSqr(actor) < driver.distanceToSqr(actor)))
-                        driver = keeper;
                 }
             }
             GameplayLog.event(keeper, "settlement", "pile theft noticed pile={} thief={} via={} familiar={} den={}", site.toShortString(), actor.getUUID(), heard.via(), familiar, den);
             if (!den) keeper.homeTerritory().offended(site, actor, true);
         }
-        if (thief != null && driver != null) Expulsion.driveOff(thief, driver, site);
+        if (driver != null) Expulsion.driveOff(thief, driver, site);
     }
 }

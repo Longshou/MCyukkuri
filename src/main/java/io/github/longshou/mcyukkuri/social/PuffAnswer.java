@@ -61,7 +61,7 @@ public final class PuffAnswer {
      */
     public static int arrivalFear(int boldness, double size, boolean family) {
         if (family) return 0;
-        return (int) Math.round(22 * (1 - boldness / 130.) * (size > .25 ? .5 : 1));
+        return (int) Math.round(22 * Temperament.fearWeight(boldness) * (size > .25 ? .5 : 1));
     }
 
     /** 0..1: the will to answer a challenge in kind (boldness, esteem and a size edge, less the worry, plus a starving body's stake in its food). */

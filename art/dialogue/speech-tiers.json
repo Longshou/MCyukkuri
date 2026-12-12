@@ -384105,6 +384105,1266 @@
    "origin": "project-original",
    "basis": "wp-j7-wake-up-lines: defiant peer glaring and standing its ground after a rough wake (STAND_GROUND -> keep place), varied by species, tier and temperament (DIALOGUE_STYLE); project-original",
    "variant": "polite"
+  },
+  {
+   "id": "marisa.adult.s_explore_rally_plain_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "explore_rally"
+   ],
+   "japanese": "あっち に おもしろい もの が ありそう だぜ、 まりさ と いっしょ に みに いく か？",
+   "chinese": "那边好像有什么好玩的东西贼，谁要跟魔理沙一起去看看吗？",
+   "english": "Looks like something fun is over that way, ze—anyone coming with Marisa to check it out?",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: free Marisa expedition captain gazing at the horizon and rallying nearby Marisa friends (joy.explore_rally); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.adult.s_explore_rally_plain_2",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "explore_rally"
+   ],
+   "japanese": "ずっと ここ に いて も たいくつ だぜ！ とおく へ ぼうけん に でかけよう ぜ！",
+   "chinese": "总待在这儿太闷了贼！一起去远处逛一逛吧！",
+   "english": "Staying put here is boring, ze! Let's head out and explore somewhere far!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: free Marisa expedition captain gazing at the horizon and rallying nearby Marisa friends (joy.explore_rally); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.adult.s_explore_rally_proud_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "explore_rally"
+   ],
+   "japanese": "まりさ の かん が さえてる ぜ、 さき に すごい もの が ある はず だぜ！ ついてこい よ！",
+   "chinese": "魔理沙有预感，前面准有大收获贼！想跟上的快过来吧！",
+   "english": "Marisa's got a hunch there's a big find ahead, ze! Come along if you want in!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: free Marisa expedition captain gazing at the horizon and rallying nearby Marisa friends (joy.explore_rally); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.adult.s_explore_rally_proud_2",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "explore_rally"
+   ],
+   "japanese": "いく ぜ！ きょう は かっこいい まりさ が せんとう で でかける のぜ！",
+   "chinese": "走贼！今天由帅气的魔理沙带路，去外面大干一场！",
+   "english": "Let's roll, ze! Handsome Marisa's leading the way out today!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: free Marisa expedition captain gazing at the horizon and rallying nearby Marisa friends (joy.explore_rally); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.adult.s_explore_rally_warm_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "explore_rally"
+   ],
+   "japanese": "そと の かぜ が きもちいい ぜ、 みんな で いっしょ に でかけて みない か？",
+   "chinese": "外面的风很舒服呢贼，大家要不要一起出去走走？",
+   "english": "The breeze outside feels nice, ze—want to take a trip out together?",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: free Marisa expedition captain gazing at the horizon and rallying nearby Marisa friends (joy.explore_rally); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "marisa.adult.s_explore_rally_warm_2",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "explore_rally"
+   ],
+   "japanese": "まりさ は さき を みに いきたい のぜ、 なかま が いれば もっと たのしい ぜ。",
+   "chinese": "魔理沙想去前面瞧瞧贼，有同伴一起的话会更开心呢。",
+   "english": "Marisa wants to go look ahead, ze—it'll be even more fun with friends along.",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: free Marisa expedition captain gazing at the horizon and rallying nearby Marisa friends (joy.explore_rally); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "marisa.adult.s_explore_rally_cocky_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "explore_rally"
+   ],
+   "japanese": "おい、 ぼーっと してる な ぜ！ まりさ は とおく へ いく ぜ、 きたい やつ は ついてこい！",
+   "chinese": "喂，别光顾着发呆贼！魔理沙要去远方寻宝了，有胆的就跟上！",
+   "english": "Hey, quit spacing out, ze! Marisa's heading far out—follow along if you've got the nerve!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: free Marisa expedition captain gazing at the horizon and rallying nearby Marisa friends (joy.explore_rally); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "marisa.adult.s_explore_rally_cocky_2",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "explore_rally"
+   ],
+   "japanese": "いい もの は まってる だけ じゃ こない ぜ！ いま の うち に まりさ と しゅっぱつ する ぜ！",
+   "chinese": "好东西可不会自己跑过来贼！趁现在赶紧跟魔理沙出发吧！",
+   "english": "Good stuff won't walk over by itself, ze! Get moving with Marisa right now!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: free Marisa expedition captain gazing at the horizon and rallying nearby Marisa friends (joy.explore_rally); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "marisa.adult.s_explore_rally_timid_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "explore_rally"
+   ],
+   "japanese": "あの…… あっち が ちょっと き に なる のぜ…… だれか いっしょ に きて くれない か？",
+   "chinese": "那个……远处好像有点意思贼……谁能陪魔理沙一起去看看吗？",
+   "english": "Um... something over there looks interesting, ze... would anyone come along with Marisa?",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: free Marisa expedition captain gazing at the horizon and rallying nearby Marisa friends (joy.explore_rally); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "marisa.adult.s_explore_rally_polite_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "explore_rally"
+   ],
+   "japanese": "さき に あたらしい もの が ある かも しれない ぜ、 よければ いっしょ に みに いかない か？",
+   "chinese": "前面说不定有新发现呢贼，方便的话大家一起去探探路吧？",
+   "english": "There might be something new ahead, ze—if you'd like, shall we go take a look together?",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: free Marisa expedition captain gazing at the horizon and rallying nearby Marisa friends (joy.explore_rally); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "marisa.young.s_explore_rally_plain_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "explore_rally"
+   ],
+   "japanese": "あっち に たのしい もの が ありそう な のじぇ！ まりちゃ と いっしょ に みに いこう よ！",
+   "chinese": "那边好像有好玩的东西惹杰！谁要跟魔理沙一起去看呀？",
+   "english": "Looks like something fun is over there, je! Come look with Marisa!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: free Marisa expedition captain gazing at the horizon and rallying nearby Marisa friends (joy.explore_rally); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.young.s_explore_rally_plain_2",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "explore_rally"
+   ],
+   "japanese": "ここ に ばっかり いて も つまんない のじぇ、 とおく へ おでかけ しよう のじぇ！",
+   "chinese": "光待在这里好无聊惹杰，咱们去远处逛一逛吧！",
+   "english": "Just staying here is dull, je—let's go wander somewhere far!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: free Marisa expedition captain gazing at the horizon and rallying nearby Marisa friends (joy.explore_rally); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.young.s_explore_rally_proud_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "explore_rally"
+   ],
+   "japanese": "まりちゃ の かん で さき に たからもの が ある のじぇ！ さあ ついてきて のじぇ！",
+   "chinese": "魔理沙觉得前面准有好宝贝惹杰！快跟上一起去拿吧！",
+   "english": "Marisa's got a feeling there's treasure ahead, je! Come follow along!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: free Marisa expedition captain gazing at the horizon and rallying nearby Marisa friends (joy.explore_rally); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.young.s_explore_rally_proud_2",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "explore_rally"
+   ],
+   "japanese": "いく のじぇ！ きょう は すごい まりちゃ が みんな を つれて いく のじぇ！",
+   "chinese": "走喽惹杰！今天让厉害的魔理沙带着大家去探险！",
+   "english": "Let's go, je! Amazing Marisa's leading everyone on an expedition today!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: free Marisa expedition captain gazing at the horizon and rallying nearby Marisa friends (joy.explore_rally); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.young.s_explore_rally_warm_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "explore_rally"
+   ],
+   "japanese": "おてんき が いい のじぇ、 みんな で さき の ほう へ みに いかない のじぇ？",
+   "chinese": "天气真好惹杰，大家一起去前面走走看看好不好？",
+   "english": "The weather's so nice, je—shall we all head out and look around together?",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: free Marisa expedition captain gazing at the horizon and rallying nearby Marisa friends (joy.explore_rally); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "marisa.young.s_explore_rally_warm_2",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "explore_rally"
+   ],
+   "japanese": "ひとり じゃ さびしい のじぇ、 みんな と いっしょ の ほうが たのしい のじぇ！",
+   "chinese": "自己一只油去没意思惹杰，大家一起走才热热闹闹的嘛！",
+   "english": "Going alone is lonely, je—it's way more fun when we go together!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: free Marisa expedition captain gazing at the horizon and rallying nearby Marisa friends (joy.explore_rally); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "marisa.young.s_explore_rally_cocky_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "explore_rally"
+   ],
+   "japanese": "おい、 ぼーっと してる と おいてく のじぇ！ まりちゃ と とおく へ いく のじぇ！",
+   "chinese": "喂，别发呆了惹杰！魔理沙要去远方找好玩的啦，快跟上来！",
+   "english": "Hey, space out and you'll be left behind, je! Come far away with Marisa!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: free Marisa expedition captain gazing at the horizon and rallying nearby Marisa friends (joy.explore_rally); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "marisa.young.s_explore_rally_cocky_2",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "explore_rally"
+   ],
+   "japanese": "いい もの は さき で まってる のじぇ！ おくれる と もったいない のじぇ！",
+   "chinese": "好东西都在前面等着呢惹杰！谁磨蹭就抢不到了哦！",
+   "english": "Good things are waiting up ahead, je! Don't miss out by lagging behind!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: free Marisa expedition captain gazing at the horizon and rallying nearby Marisa friends (joy.explore_rally); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "marisa.young.s_explore_rally_timid_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "explore_rally"
+   ],
+   "japanese": "あの…… さき が なんだか き に なる のじぇ…… いっしょ に いって くれる か な？",
+   "chinese": "那个……前面好像很有趣惹杰……能有朋友陪魔理沙去看看吗？",
+   "english": "Um... ahead looks kinda interesting, je... will a friend come along with Marisa?",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: free Marisa expedition captain gazing at the horizon and rallying nearby Marisa friends (joy.explore_rally); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "marisa.young.s_explore_rally_polite_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "explore_rally"
+   ],
+   "japanese": "あっち に いい もの が ある かも な のじぇ、 みんな で いっしょ に みに いこう のじぇ？",
+   "chinese": "前面说不定有好东西惹杰，大家要不要一起去看看呀？",
+   "english": "Maybe there's something good over there, je—shall we go take a look together?",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: free Marisa expedition captain gazing at the horizon and rallying nearby Marisa friends (joy.explore_rally); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "marisa.juvenile.s_explore_rally_plain_1",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "explore_rally"
+   ],
+   "japanese": "あっち に あまあま ある のじぇ？ まりちゃ も みに いきたい のじぇ！",
+   "chinese": "那边有搞甜搞甜吗惹杰？窝想去看，谁一起去呀！",
+   "english": "Are there sweet-sweets over there, je? Maricha wants to go look—who's coming!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: free Marisa expedition captain gazing at the horizon and rallying nearby Marisa friends (joy.explore_rally); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.juvenile.s_explore_rally_plain_2",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "explore_rally"
+   ],
+   "japanese": "さき が とっても たのしそう な のじぇ！ みんな で みに いこう のじぇ！",
+   "chinese": "前面好像很好玩惹杰！大家一起去看看嘛！",
+   "english": "Up ahead looks super fun, je! Let's all go see!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: free Marisa expedition captain gazing at the horizon and rallying nearby Marisa friends (joy.explore_rally); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.juvenile.s_explore_rally_proud_1",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "explore_rally"
+   ],
+   "japanese": "まりちゃ が たいちょう で たんけん いく のじぇ！ ついてきて のじぇ！",
+   "chinese": "窝要当小队长去探险惹杰！厉害的快跟上！",
+   "english": "Maricha's gonna be captain and go explore, je! Follow along!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: free Marisa expedition captain gazing at the horizon and rallying nearby Marisa friends (joy.explore_rally); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.juvenile.s_explore_rally_proud_2",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "explore_rally"
+   ],
+   "japanese": "さき に おおきな たからもの が ある のじぇ！ まりちゃ が さがす のじぇ！",
+   "chinese": "前面准有大宝贝惹杰！魔理沙带大家去找！",
+   "english": "There's sure to be big treasure ahead, je! Maricha will find it!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: free Marisa expedition captain gazing at the horizon and rallying nearby Marisa friends (joy.explore_rally); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.juvenile.s_explore_rally_warm_1",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "explore_rally"
+   ],
+   "japanese": "みんな で いっしょ に あそび に いこう のじぇ？ ぴょんぴょん いく のじぇ！",
+   "chinese": "大家一起出去玩好不好惹杰？蹦蹦过去看风景！",
+   "english": "Let's all go out and play together, je! Hop-hop to go see!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: free Marisa expedition captain gazing at the horizon and rallying nearby Marisa friends (joy.explore_rally); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "marisa.juvenile.s_explore_rally_warm_2",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "explore_rally"
+   ],
+   "japanese": "おそと へ いっしょ に みに いこう のじぇ、 まりちゃ も そば に いる のじぇ！",
+   "chinese": "待着不如一起去逛逛惹杰，窝在旁边陪着你！",
+   "english": "Let's go look outside together, je—Maricha will stay right beside you!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: free Marisa expedition captain gazing at the horizon and rallying nearby Marisa friends (joy.explore_rally); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "marisa.juvenile.s_explore_rally_cocky_1",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "explore_rally"
+   ],
+   "japanese": "いく のじぇ いく のじぇ！ いい もの ぜんぶ まりちゃ が みつける のじぇ！",
+   "chinese": "走啦走啦惹杰！好玩的都被窝先占走啦，快点跟上！",
+   "english": "Let's go, let's go, je! Maricha's gonna find all the good stuff first!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: free Marisa expedition captain gazing at the horizon and rallying nearby Marisa friends (joy.explore_rally); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "marisa.juvenile.s_explore_rally_cocky_2",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "explore_rally"
+   ],
+   "japanese": "こない なら おいてく のじぇ、 まりちゃ さき に いっちゃう のじぇ！",
+   "chinese": "不敢去就留在原地吧惹杰，窝自己就要冲过去啦！",
+   "english": "Stay put if you're not coming, je—Maricha's charging ahead!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: free Marisa expedition captain gazing at the horizon and rallying nearby Marisa friends (joy.explore_rally); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "marisa.juvenile.s_explore_rally_timid_1",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "explore_rally"
+   ],
+   "japanese": "あっち…… なにか たのしそう な のじぇ…… いっしょ に いって くれる……？",
+   "chinese": "那边……好像有什么好玩的惹杰……一起去好不好……？",
+   "english": "Over there... looks kinda fun, je... will you go with me...?",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: free Marisa expedition captain gazing at the horizon and rallying nearby Marisa friends (joy.explore_rally); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "marisa.juvenile.s_explore_rally_polite_1",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "explore_rally"
+   ],
+   "japanese": "いっしょ に あっち を みに いかない のじぇ？ まりちゃ ちゃんと ついていく のじぇ！",
+   "chinese": "要不要一起去那边看看惹杰？窝会乖乖跟着走的！",
+   "english": "Wanna go look over there together, je? Maricha will follow nicely!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: free Marisa expedition captain gazing at the horizon and rallying nearby Marisa friends (joy.explore_rally); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "marisa.adult.s_explore_depart_plain_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "explore_depart"
+   ],
+   "japanese": "よし、 しゅっぱつ だぜ！ さき を みに いく ぜ！",
+   "chinese": "好哇，这就出发贼！去前面瞧瞧！",
+   "english": "Alright, moving out, ze! Off to see what's ahead!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa joiner answering the expedition call or captain setting off (joy.explore_depart); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.adult.s_explore_depart_plain_2",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "explore_depart"
+   ],
+   "japanese": "いく ぜ！ いっしょ に とおく まで ひとまわり だぜ！",
+   "chinese": "走贼！一起去远处转一圈！",
+   "english": "Let's go, ze! Out for a big loop together!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa joiner answering the expedition call or captain setting off (joy.explore_depart); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.adult.s_explore_depart_proud_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "explore_depart"
+   ],
+   "japanese": "しゅっぱつ だぜ！ まりさ の だいぼうけん の はじまり だぜ！",
+   "chinese": "出发啦贼！看魔理沙大步往前冲！",
+   "english": "Setting off, ze! Marisa's big adventure starts now!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa joiner answering the expedition call or captain setting off (joy.explore_depart); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.adult.s_explore_depart_proud_2",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "explore_depart"
+   ],
+   "japanese": "どうどう と しゅっぱつ だぜ、 きょう は いい こと ある ぜ！",
+   "chinese": "稳稳当当出发贼，今天准能满载而归！",
+   "english": "Marching out bold and proud, ze—today's gonna be great!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa joiner answering the expedition call or captain setting off (joy.explore_depart); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.adult.s_explore_depart_warm_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "explore_depart"
+   ],
+   "japanese": "うん、 みんな で ならんで いっしょ に いこう ぜ！",
+   "chinese": "好呀，大家排好队一起走贼！",
+   "english": "Yeah, let's line up and head out together, ze!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa joiner answering the expedition call or captain setting off (joy.explore_depart); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "marisa.adult.s_explore_depart_warm_2",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "explore_depart"
+   ],
+   "japanese": "たがい に き を つけながら いく ぜ、 はぐれない よう に な。",
+   "chinese": "互相照应着往前走贼，可别走散啦。",
+   "english": "Watch out for each other as we go, ze—don't get separated.",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa joiner answering the expedition call or captain setting off (joy.explore_depart); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "marisa.adult.s_explore_depart_cocky_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "explore_depart"
+   ],
+   "japanese": "いく ぞ ぜ！ さき に ついた ほう の かち だぜ！",
+   "chinese": "走喽贼！看谁先走到前面去！",
+   "english": "Let's move, ze! First one ahead wins!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa joiner answering the expedition call or captain setting off (joy.explore_depart); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "marisa.adult.s_explore_depart_cocky_2",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "explore_depart"
+   ],
+   "japanese": "ぐずぐず する な ぜ、 さっさと とびだす ぜ！",
+   "chinese": "别磨蹭啦贼，风风火火出发！",
+   "english": "Don't dawdle, ze—charge right out!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa joiner answering the expedition call or captain setting off (joy.explore_depart); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "marisa.adult.s_explore_depart_timid_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "explore_depart"
+   ],
+   "japanese": "ゆ…… それじゃ いく ぜ、 き を つけて すすもう な……",
+   "chinese": "唔……那走吧贼，可要小心一点哦……",
+   "english": "Yu... alright then, ze, let's go carefully...",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa joiner answering the expedition call or captain setting off (joy.explore_depart); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "marisa.adult.s_explore_depart_polite_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "explore_depart"
+   ],
+   "japanese": "じゅんび は いい ぜ、 みんな で しゅっぱつ しよう ぜ！",
+   "chinese": "准备好了贼，大家一起出发吧！",
+   "english": "All ready, ze—let's set off together!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa joiner answering the expedition call or captain setting off (joy.explore_depart); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "marisa.young.s_explore_depart_plain_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "explore_depart"
+   ],
+   "japanese": "よーし、 いく のじぇ！ さき を みに いく のじぇ！",
+   "chinese": "好呀，走喽惹杰！去前面看看！",
+   "english": "Alright, let's go, je! Off to look ahead!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa joiner answering the expedition call or captain setting off (joy.explore_depart); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.young.s_explore_depart_plain_2",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "explore_depart"
+   ],
+   "japanese": "しゅっぱつ な のじぇ！ いっしょ に ぴょんぴょん すすむ のじぇ！",
+   "chinese": "出发惹杰！一起蹦蹦往前走！",
+   "english": "Moving out, je! Hop-hop forward together!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa joiner answering the expedition call or captain setting off (joy.explore_depart); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.young.s_explore_depart_proud_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "explore_depart"
+   ],
+   "japanese": "まりちゃ しゅっぱつ だ のじぇ！ まってろ よ のじぇ！",
+   "chinese": "魔理沙出发啦惹杰！前面等着瞧吧！",
+   "english": "Marisa's setting off, je! Here we come!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa joiner answering the expedition call or captain setting off (joy.explore_depart); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.young.s_explore_depart_proud_2",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "explore_depart"
+   ],
+   "japanese": "げんき いっぱい に しゅっぱつ な のじぇ、 ぜったい たのしい のじぇ！",
+   "chinese": "精神满满地出发惹杰，肯定能玩个痛快！",
+   "english": "Setting off full of energy, je—it's sure to be a blast!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa joiner answering the expedition call or captain setting off (joy.explore_depart); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.young.s_explore_depart_warm_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "explore_depart"
+   ],
+   "japanese": "うん、 みんな で なかよく いっしょ に いこう のじぇ！",
+   "chinese": "好哦，大家靠紧一点一起走惹杰！",
+   "english": "Okay, let's stick close and go together, je!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa joiner answering the expedition call or captain setting off (joy.explore_depart); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "marisa.young.s_explore_depart_warm_2",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "explore_depart"
+   ],
+   "japanese": "ゆっくり すすんで いい のじぇ、 いっしょ に でかけよう のじぇ！",
+   "chinese": "慢慢走也没关系惹杰，一起出发吧！",
+   "english": "No rush, je—let's head out together!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa joiner answering the expedition call or captain setting off (joy.explore_depart); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "marisa.young.s_explore_depart_cocky_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "explore_depart"
+   ],
+   "japanese": "とつげき な のじぇ！ まりちゃ は まけない のじぇ！",
+   "chinese": "冲呀惹杰！魔理沙才不会落后呢！",
+   "english": "Charge, je! Marisa won't fall behind!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa joiner answering the expedition call or captain setting off (joy.explore_depart); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "marisa.young.s_explore_depart_cocky_2",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "explore_depart"
+   ],
+   "japanese": "はやく はやく のじぇ、 おもしろい こと が まってる のじぇ！",
+   "chinese": "快点快点惹杰，好玩的都要等急啦！",
+   "english": "Hurry, hurry, je—the fun stuff is waiting!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa joiner answering the expedition call or captain setting off (joy.explore_depart); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "marisa.young.s_explore_depart_timid_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "explore_depart"
+   ],
+   "japanese": "そ、 それじゃ いこう のじぇ…… はぐれない で ね……",
+   "chinese": "那、那走吧惹杰……别走得太远散了哦……",
+   "english": "Th-then let's go, je... don't get separated, okay...",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa joiner answering the expedition call or captain setting off (joy.explore_depart); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "marisa.young.s_explore_depart_polite_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "explore_depart"
+   ],
+   "japanese": "じゅんび できた のじぇ、 みんな で ちゃんと いこう のじぇ！",
+   "chinese": "准备好啦惹杰，一起好好出发吧！",
+   "english": "All ready, je—let's set out properly together!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa joiner answering the expedition call or captain setting off (joy.explore_depart); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "marisa.juvenile.s_explore_depart_plain_1",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "explore_depart"
+   ],
+   "japanese": "うん、 しゅっぱつ のじぇ！ ぴょんぴょん いく のじぇ！",
+   "chinese": "好呀，出发惹杰！蹦蹦走喽！",
+   "english": "Yay, moving out, je! Hop-hop, let's go!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa joiner answering the expedition call or captain setting off (joy.explore_depart); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.juvenile.s_explore_depart_plain_2",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "explore_depart"
+   ],
+   "japanese": "まりちゃ も いっしょ に いく のじぇ、 さき へ いく のじぇ！",
+   "chinese": "窝也一起走惹杰，去前面！",
+   "english": "Maricha's going together too, je—off ahead!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa joiner answering the expedition call or captain setting off (joy.explore_depart); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.juvenile.s_explore_depart_proud_1",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "explore_depart"
+   ],
+   "japanese": "おおきく しゅっぱつ な のじぇ！ たんけんたい いく のじぇ！",
+   "chinese": "大步出发惹杰！小探险队冲呀！",
+   "english": "Big step out, je! Expedition squad, go!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa joiner answering the expedition call or captain setting off (joy.explore_depart); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.juvenile.s_explore_depart_proud_2",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "explore_depart"
+   ],
+   "japanese": "まりちゃ げんき いっぱい な のじぇ、 おもしろい もの さがす のじぇ！",
+   "chinese": "窝很有精神惹杰，出发去找好玩哒！",
+   "english": "Maricha's full of pep, je—off to find fun things!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa joiner answering the expedition call or captain setting off (joy.explore_depart); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.juvenile.s_explore_depart_warm_1",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "explore_depart"
+   ],
+   "japanese": "いっしょ に いけて うれしい のじぇ、 ならんで しゅっぱつ な のじぇ！",
+   "chinese": "一起走好开心惹杰，贴紧一点出发喽！",
+   "english": "So happy to go together, je—lining up and heading out!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa joiner answering the expedition call or captain setting off (joy.explore_depart); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "marisa.juvenile.s_explore_depart_warm_2",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "explore_depart"
+   ],
+   "japanese": "みんな そろって いく のじぇ、 でかけよう のじぇ！",
+   "chinese": "不落单一起走惹杰，出发吧！",
+   "english": "All together now, je—let's head out!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa joiner answering the expedition call or captain setting off (joy.explore_depart); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "marisa.juvenile.s_explore_depart_cocky_1",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "explore_depart"
+   ],
+   "japanese": "まりちゃ が いちばん さき に いく のじぇ！ ついてきて のじぇ！",
+   "chinese": "窝要跑在最前面惹杰！快跟上！",
+   "english": "Maricha's going right in front, je! Keep up!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa joiner answering the expedition call or captain setting off (joy.explore_depart); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "marisa.juvenile.s_explore_depart_cocky_2",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "explore_depart"
+   ],
+   "japanese": "しゅっぱつ だ のじぇ、 おくれたら だめ な のじぇ！",
+   "chinese": "出发啦出发啦惹杰，慢了可不算数哦！",
+   "english": "Moving out, je—don't lag behind!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa joiner answering the expedition call or captain setting off (joy.explore_depart); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "marisa.juvenile.s_explore_depart_timid_1",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "explore_depart"
+   ],
+   "japanese": "は、 はぐれない よう に いく のじぇ…… まりちゃ を おいていかないで ね……",
+   "chinese": "紧、紧紧跟着一起走惹杰……可别弄丢窝哦……",
+   "english": "St-sticking close as we go, je... don't leave Maricha behind...",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa joiner answering the expedition call or captain setting off (joy.explore_depart); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "marisa.juvenile.s_explore_depart_polite_1",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "explore_depart"
+   ],
+   "japanese": "みんな に ちゃんと ついて いく のじぇ、 しゅっぱつ な のじぇ！",
+   "chinese": "窝跟好大家一起走惹杰，出发吧！",
+   "english": "Maricha will follow nicely together, je—let's set off!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa joiner answering the expedition call or captain setting off (joy.explore_depart); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "marisa.adult.s_explore_return_plain_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "explore_return"
+   ],
+   "japanese": "とおく まで いって ぶじ に かえって きた ぜ！ いい たんけん だった ぜ！",
+   "chinese": "走得老远又顺顺利利回来啦贼！真是一趟好探险！",
+   "english": "Went way out far and made it back safe, ze! What a great expedition!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa expedition captain returning home proud (joy.explore_return); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.adult.s_explore_return_plain_2",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "explore_return"
+   ],
+   "japanese": "まりさ ただいま だぜ！ そと を みて まわって、 やっぱり おうちさん が いちばん だぜ！",
+   "chinese": "魔理沙回来啦贼！外头逛了个够，还是家先生最舒服！",
+   "english": "Marisa's back, ze! Saw plenty outside, and Mr. Home is still the best!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa expedition captain returning home proud (joy.explore_return); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.adult.s_explore_return_proud_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "explore_return"
+   ],
+   "japanese": "ふふん、 あんな に とおく まで いって どうどう と かえった ぜ！ すごい だろ！",
+   "chinese": "哼哼，逛了那么远的地方又威风凛凛地回来啦贼！厉害吧！",
+   "english": "Heh, went all that way out and came striding back in style, ze! Pretty awesome, huh!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa expedition captain returning home proud (joy.explore_return); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.adult.s_explore_return_proud_2",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "explore_return"
+   ],
+   "japanese": "まりさ の たんけん だいせいこう だぜ！ とおい みち も へっちゃら だった ぜ！",
+   "chinese": "魔理沙的探险大成功贼！那么远的路照样轻松走个来回！",
+   "english": "Marisa's expedition was a huge success, ze! Even that long road was easy there and back!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa expedition captain returning home proud (joy.explore_return); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.adult.s_explore_return_warm_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "explore_return"
+   ],
+   "japanese": "ぶじ に もどった ぜ！ そと も よかった けど、 みんな と おうち で ゆっくり できる ぜ。",
+   "chinese": "平平安安回来啦贼！外头风景不错，大家也都能好好油库里了。",
+   "english": "Made it back safe and sound, ze! Outside was nice, and now we can all take it easy at home.",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa expedition captain returning home proud (joy.explore_return); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "marisa.adult.s_explore_return_warm_2",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "explore_return"
+   ],
+   "japanese": "ただいま なのぜ！ とおく を ひとまわり して きた ぜ、 まった かい？",
+   "chinese": "回来啦贼！去远方转了一大圈，没让大家久等吧？",
+   "english": "We're back, ze! Took a big loop far out—did we keep you waiting?",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa expedition captain returning home proud (joy.explore_return); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "marisa.adult.s_explore_return_cocky_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "explore_return"
+   ],
+   "japanese": "あはは、 とおい ところ も らくらく だった ぜ！ まりさ に かなう もの は いない ぜ！",
+   "chinese": "哈哈，轻轻松松就把远处摸了个遍贼！谁能比魔理沙更能跑！",
+   "english": "Haha, covered the far stretch like nothing, ze! Nobody beats Marisa on the trail!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa expedition captain returning home proud (joy.explore_return); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "marisa.adult.s_explore_return_cocky_2",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "explore_return"
+   ],
+   "japanese": "だいがいせん だぜ！ とおく へ いってきても まりさ は ぴんぴん してる ぜ！",
+   "chinese": "远征凯旋贼！外头的风吹过一遭，魔理沙还是这么神气！",
+   "english": "Triumphant return, ze! Went far out and Marisa's still bursting with energy!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa expedition captain returning home proud (joy.explore_return); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "marisa.adult.s_explore_return_timid_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "explore_return"
+   ],
+   "japanese": "ふぅ…… とおく まで いった けど、 ぶじ に おうちさん へ かえれて よかった ぜ……",
+   "chinese": "呼……虽然走了好远，总算平平安安回到家先生了贼……",
+   "english": "Phew... went quite far out, glad we made it safely back to Mr. Home, ze...",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa expedition captain returning home proud (joy.explore_return); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "marisa.adult.s_explore_return_polite_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "explore_return"
+   ],
+   "japanese": "とおく を みて まわって、 ぶじ に もどって きた のぜ！",
+   "chinese": "去远处见识了一番，如今平安归来啦贼！",
+   "english": "Had a good look out far and returned safely, ze!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa expedition captain returning home proud (joy.explore_return); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "marisa.young.s_explore_return_plain_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "explore_return"
+   ],
+   "japanese": "とおく まで いって かえって きた のじぇ！ きょう は とっても たのしかった のじぇ！",
+   "chinese": "跑了好远又回来啦惹杰！今天逛得可开心了！",
+   "english": "Went super far and came back, je! Today was so much fun!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa expedition captain returning home proud (joy.explore_return); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.young.s_explore_return_plain_2",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "explore_return"
+   ],
+   "japanese": "まりちゃ ただいま な のじぇ！ とおく まで いっぱい あるいて きた のじぇ！",
+   "chinese": "魔理沙回来啦惹杰！去远处转了一大圈呢！",
+   "english": "Marisa's back, je! Walked all the way out far and back!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa expedition captain returning home proud (joy.explore_return); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.young.s_explore_return_proud_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "explore_return"
+   ],
+   "japanese": "えへへ、 とおく まで いって ちゃんと かえった のじぇ！ まりちゃ すごい でしょ！",
+   "chinese": "嘿嘿，去那么远又回来啦惹杰！魔理沙是不是超能干！",
+   "english": "Hehe, went so far and came right back, je! Isn't Marisa amazing!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa expedition captain returning home proud (joy.explore_return); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.young.s_explore_return_proud_2",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "explore_return"
+   ],
+   "japanese": "たんけん だいせいこう な のじぇ！ すごい まりちゃ が もどった のじぇ！",
+   "chinese": "探险大成功惹杰！厉害的魔理沙凯旋回来啦！",
+   "english": "Expedition big success, je! Mighty Marisa is back in triumph!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa expedition captain returning home proud (joy.explore_return); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.young.s_explore_return_warm_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "explore_return"
+   ],
+   "japanese": "ぶじ に ただいま な のじぇ！ みんな で おうちさん で ゆっくり しよう のじぇ！",
+   "chinese": "平平安安回来啦惹杰！大家一起在家先生里好好油库里吧！",
+   "english": "Safely home, je! Let's all take it easy together at Mr. Home!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa expedition captain returning home proud (joy.explore_return); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "marisa.young.s_explore_return_warm_2",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "explore_return"
+   ],
+   "japanese": "とおく から かえって きた のじぇ、 みんな に あえて しあわせ な のじぇ！",
+   "chinese": "出去逛了远地方回来啦惹杰，能见到大家真幸胡！",
+   "english": "Back from exploring far away, je—so happy to see everyone!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa expedition captain returning home proud (joy.explore_return); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "marisa.young.s_explore_return_cocky_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "explore_return"
+   ],
+   "japanese": "ふふん、 とおく まで いって も へっちゃら な のじぇ！ まりちゃ が いちばん な のじぇ！",
+   "chinese": "哼哼，走那么远都一点也不累惹杰！魔理沙可是最厉害的！",
+   "english": "Hmph, went so far and not even tired, je! Marisa's the best!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa expedition captain returning home proud (joy.explore_return); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "marisa.young.s_explore_return_cocky_2",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "explore_return"
+   ],
+   "japanese": "らくらく おでかけ してきた のじぇ！ まりちゃ みたい に すごい の いない のじぇ！",
+   "chinese": "轻轻松松跑了个来回惹杰！谁有魔理沙这么神气！",
+   "english": "Breezed there and back, je! Nobody's as awesome as Marisa!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa expedition captain returning home proud (joy.explore_return); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "marisa.young.s_explore_return_timid_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "explore_return"
+   ],
+   "japanese": "ふぅ…… とおく まで いった けど、 ぶじ に かえれて ほっと した のじぇ……",
+   "chinese": "呼……跑了好远好远，终于平平安安回来啦惹杰……",
+   "english": "Phew... went so far away, relieved to be back safely, je...",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa expedition captain returning home proud (joy.explore_return); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "marisa.young.s_explore_return_polite_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "explore_return"
+   ],
+   "japanese": "とおく から ぶじ に もどった のじぇ、 また いっしょ に ゆっくり する のじぇ！",
+   "chinese": "去远处逛完平平安安回来啦惹杰，可以一起油库里啦！",
+   "english": "Returned safely from far away, je—let's take it easy together again!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa expedition captain returning home proud (joy.explore_return); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "marisa.juvenile.s_explore_return_plain_1",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "explore_return"
+   ],
+   "japanese": "まりちゃ とっても とおく まで いって かえった のじぇ！ すごい でしょ！",
+   "chinese": "窝走得好远好远又回来啦惹杰！好厉害吧！",
+   "english": "Maricha went super far and came back, je! Pretty cool, right!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa expedition captain returning home proud (joy.explore_return); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.juvenile.s_explore_return_plain_2",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "explore_return"
+   ],
+   "japanese": "たんけん から ただいま な のじぇ！ おそと は とっても ひろかった のじぇ！",
+   "chinese": "探险回来啦惹杰！外面真宽敞呀！",
+   "english": "Back from exploring, je! Outside was so huge!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa expedition captain returning home proud (joy.explore_return); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.juvenile.s_explore_return_proud_1",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "explore_return"
+   ],
+   "japanese": "まりちゃ は だいたんけんか な のじぇ！ とおく から ちゃんと かえった のじぇ！",
+   "chinese": "窝是大探险家惹杰！去那么远也顺顺利利回来啦！",
+   "english": "Maricha's a great explorer, je! Went far and came right back!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa expedition captain returning home proud (joy.explore_return); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.juvenile.s_explore_return_proud_2",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "explore_return"
+   ],
+   "japanese": "ふふん、 とおく まで いって もどった のじぇ！ まりちゃ を ほめて のじぇ！",
+   "chinese": "哼哼，跑了好远一圈回来啦惹杰！快夸夸窝！",
+   "english": "Heh, went far around and came back, je! Praise Maricha!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa expedition captain returning home proud (joy.explore_return); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.juvenile.s_explore_return_warm_1",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "explore_return"
+   ],
+   "japanese": "ただいま な のじぇ！ おうちさん の そば は しあわせ な のじぇ！",
+   "chinese": "窝回来啦惹杰！在家先生旁边好幸胡！",
+   "english": "Maricha's back, je! Being by Mr. Home is so happy!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa expedition captain returning home proud (joy.explore_return); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "marisa.juvenile.s_explore_return_warm_2",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "explore_return"
+   ],
+   "japanese": "とおく から かえって きた のじぇ、 いっしょ に ゆっくち しよう のじぇ！",
+   "chinese": "逛完远地方回来啦惹杰，一起油库气吧！",
+   "english": "Back from far away, je—let's take it easy together!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa expedition captain returning home proud (joy.explore_return); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "marisa.juvenile.s_explore_return_cocky_1",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "explore_return"
+   ],
+   "japanese": "えへへ、 とおく な の に まりちゃ へっちゃら だった のじぇ！",
+   "chinese": "嘿嘿，那么远窝照样轻松走回来惹杰！",
+   "english": "Hehe, that far and Maricha made it back easy, je!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa expedition captain returning home proud (joy.explore_return); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "marisa.juvenile.s_explore_return_cocky_2",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "explore_return"
+   ],
+   "japanese": "まりちゃ いちばん つよい のじぇ、 ぜんぜん まよわなかった のじぇ！",
+   "chinese": "窝最厉害惹杰，走再远也不会迷路！",
+   "english": "Maricha's the strongest, je—didn't get lost at all!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa expedition captain returning home proud (joy.explore_return); project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "marisa.juvenile.s_explore_return_timid_1",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "explore_return"
+   ],
+   "japanese": "ゆぅ…… とっても とおい ところ から やっと かえれた のじぇ……",
+   "chinese": "呜……总算从好远好远的地方回来啦惹杰……",
+   "english": "Yuu... finally made it back from so far away, je...",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa expedition captain returning home proud (joy.explore_return); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "marisa.juvenile.s_explore_return_polite_1",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "explore_return"
+   ],
+   "japanese": "とおく を みて ちゃんと もどって きた のじぇ！",
+   "chinese": "窝去远方看了一圈又乖乖回来啦惹杰！",
+   "english": "Looked around far away and came nicely back, je!",
+   "origin": "project-original",
+   "basis": "wp-eb-lines: Marisa expedition captain returning home proud (joy.explore_return); project-original",
+   "variant": "polite"
   }
  ]
 }

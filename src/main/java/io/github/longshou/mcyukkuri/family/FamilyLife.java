@@ -1733,7 +1733,7 @@ public final class FamilyLife {
      * formula. Attachment only narrows or releases the radius while the child is still dependent;
      * independent subadults never enter this follow/search path.
      */
-    private boolean exploring() { return entity.roaming()!=null&&entity.roaming().exploring(); }
+    private boolean exploring() { return entity.expedition().active() && !entity.expedition().separated(); }
     /** The follow radius must leave room to stand beside the child's full square footprint. */
     private double reunionRadius(YukkuriEntity child) {
         double side = (entity.getBbWidth() + child.getBbWidth()) * .5;
@@ -1775,7 +1775,6 @@ public final class FamilyLife {
         return false;
     }
     private double familyRadiusSqr() {
-        if(exploring()&&!familyTravelling())return Math.pow(entity.roaming().radius()+2,2);
         if(!ordinaryLandFree(entity))return FAMILY_FOLLOW_DISTANCE_SQR;
         var personality=entity.life().personality();
         double radius=FAMILY_FOLLOW_DISTANCE*personality.exploreMultiplier();
@@ -2162,25 +2161,43 @@ public final class FamilyLife {
         // Pending unborn reservations are cancelled above; completed births and detached stems
         // remain in the world ledger. The dead body must not retain their live presentation.
         gestation=null;spentStemCount=0;endBreedingPeriod();stop();birth.stop("mother_died");entity.syncFamily();
+        var witnesses = new LinkedHashSet<YukkuriEntity>();
+        if (entity.expedition().active()) {
+            for (var witness : Senses.witnesses(level(), entity.getEyePosition(), null, Cue.DYING_CRY, entity)) {
+                var other = witness.body();
+                if (other.expedition().together(entity) && Senses.awake(other) && other.life().canRecognize(entity))
+                    witnesses.add(other);
+            }
+        }
         for(var other:level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(16),other->other!=entity&&other.isAlive()))
             if(age<1200&&(Bonds.parentOf(other, entity))) {
                 // A newborn lost at birth: the parents stare blankly, then cry.
+                witnesses.remove(other);
                 other.life().personality().experienced(Trait.BOLDNESS, -3, "birth_loss");
                 other.bereave(EmotionEvent.BIRTH_LOSS,entity.getUUID(),entity.blockPosition());
-            } else if((Bonds.careKin(entity, other)||Bonds.eitherMate(entity, other)
-                    || entity.getUUID().equals(other.family().fosterParent()) && other.family().orphaned())
+            } else if(deathKin(other)
                     &&!other.life().isSleeping()&&entity.distanceToSqr(other)<100&&other.life().canRecognize(entity)
                     &&(Senses.perceives(other,entity.getEyePosition(),null,Cue.DYING_CRY)!=null || PunishmentReaction.isHuman(source.getEntity())
                         && source.getEntity() instanceof LivingEntity punisher && PunishmentReaction.sees(other, entity, punisher))) {
+                witnesses.add(other);
+            }
+        for (var other : witnesses) {
+            if (deathKin(other)) {
                 // Kin and the mate who see it die first grieve where they stand.
                 other.family().absence().witness(entity.getUUID(),entity.blockPosition());
                 other.life().personality().experienced(Trait.BOLDNESS, -3, "kin_death");
+                other.expedition().witnessedDeath(entity, true);
                 other.bereave(EmotionEvent.FAMILY_DEATH,entity.getUUID(),entity.blockPosition());
                 if (entity.offering().recipient() != null
                         && (other.getUUID().equals(entity.offering().recipient()) || !other.family().adult() && Bonds.parentOf(entity, other)))
                     other.cannibalism().noticeOffered();
                 GameplayLog.event(other,"family","witnessed kin death dead={} distance={} mate={}",entity.getUUID(),Math.round(other.distanceTo(entity)*10)/10.0,Bonds.eitherMate(entity, other));
-            }
+            } else other.expedition().witnessedDeath(entity, false);
+        }
+    }
+    private boolean deathKin(YukkuriEntity other) {
+        return Bonds.careOrMate(entity, other)
+                || entity.getUUID().equals(other.family().fosterParent()) && other.family().orphaned();
     }
     private void tickPressure() {
         var life = entity.life();

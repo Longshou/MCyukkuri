@@ -98,6 +98,19 @@ public final class MuseumCapture {
                 var fixed=settings.getAsJsonArray("position");x=fixed.get(0).getAsDouble();y=fixed.get(1).getAsDouble();z=fixed.get(2).getAsDouble();
             }
             var target=settings.getAsJsonArray("look_at");tx=target.get(0).getAsDouble();ty=target.get(1).getAsDouble();tz=target.get(2).getAsDouble();
+        } else if(settings.has("tracks")) {
+            // Follow translation alone. A turn in a crowded room must not swing the lens through the other actors.
+            var entity=Minecraft.getInstance().level.getEntity(secondary?followId2:followId);
+            if(entity==null)return null;
+            var at=entity.getPosition(partial);
+            var track=settings.getAsJsonArray("tracks").get(secondary?1:0).getAsJsonArray();
+            long tick=entity.level().getGameTime()-start.join();
+            int shot=0;
+            while(shot+1<track.size()&&track.get(shot+1).getAsJsonArray().get(0).getAsLong()<=tick)shot++;
+            var view=track.get(shot).getAsJsonArray();
+            var lens=view.get(1).getAsJsonArray();var aim=view.get(2).getAsJsonArray();
+            x=at.x+lens.get(0).getAsDouble();y=at.y+lens.get(1).getAsDouble();z=at.z+lens.get(2).getAsDouble();
+            tx=at.x+aim.get(0).getAsDouble();ty=at.y+aim.get(1).getAsDouble();tz=at.z+aim.get(2).getAsDouble();
         } else {
             var mc=Minecraft.getInstance();var entity=mc.level.getEntity(secondary?followId2:followId);
             if(entity==null)return null;

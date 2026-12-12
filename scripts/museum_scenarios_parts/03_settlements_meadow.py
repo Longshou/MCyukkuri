@@ -563,9 +563,8 @@ add('pile_guard', 'meadow', '粮堆的主人只在有人取走粮时护堆，走
     '约 1 分钟内发生；一次没看到可在 M 菜单重开',
     '约 1 分钟', [
         box(-10, 0, -4, -2, 0, 4, 'minecraft:oak_fence'), box(-9, 0, -3, -3, 0, 3, 'minecraft:air'),
-        # The east pen runs long to the north, away from the operator's side: a fleeing keeper has real ground to back into,
-        # and with no gap she cannot wander off out of sight of her pile before the take.
-        box(2, 0, -12, 10, 0, 4, 'minecraft:oak_fence'), box(3, 0, -11, 9, 0, 3, 'minecraft:air'),
+        # Leave room to retreat north while keeping the far corners within earshot of the visitor on the south side.
+        box(2, 0, -9, 10, 0, 4, 'minecraft:oak_fence'), box(3, 0, -8, 9, 0, 3, 'minecraft:air'),
         _pile_cell(-6, 'bold'), _pile_cell(6, 'timid'),
         yk('reimu', -4, 0, 'bold', uuid=_PILE['bold'], label='堆主·胆大', nutrition=100, energy=95, boldness=100, friendliness=40,
            social_wait=0, yaw=90, lead=True),

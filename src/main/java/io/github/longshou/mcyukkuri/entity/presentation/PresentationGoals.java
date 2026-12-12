@@ -19,6 +19,7 @@ import io.github.longshou.mcyukkuri.social.Cannibalism;
 import io.github.longshou.mcyukkuri.social.GroupInteractionGoal;
 import io.github.longshou.mcyukkuri.social.SelfOffering;
 import io.github.longshou.mcyukkuri.social.TreasureLife;
+import io.github.longshou.mcyukkuri.explore.ExpeditionDrive;
 import io.github.longshou.mcyukkuri.status.WeatherReaction;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -50,6 +51,8 @@ public final class PresentationGoals {
 
     // Priority and tie order come from the real selector, not this declaration order.
     public static final Source<RoamingGoal> ROAMING = observed("roaming", RoamingGoal::activity);
+    public static final ComponentSource<ExpeditionDrive> EXPEDITION = component("expedition",
+            (e, drive) -> drive.active() ? Behaviors.MARISA_EXPLORE : null);
     public static final Source<WildLookAroundGoal> WILD_LOOK_AROUND = observed("wild_look_around", WildLookAroundGoal::activity);
     public static final Source<Goal> PROTECTION = state("protection", e -> e.grief().activity());
     public static final Source<Goal> MIND = state("mind", e -> e.mind().active() ? e.mind().activity() : null);

@@ -116,7 +116,7 @@ public final class YukkuriConfig {
                 72000, 1200, 1728000);
         HOME_CLAIM_ENCLOSURE = builder.comment("Walled-in claimants can starve and fall out; false keeps them holding the site without the collapse.").define("enclosureCollapse", true);
         builder.pop().push("group_events");
-        BANDIT_CHANCE = builder.comment("Percent of natural discoveries (after the forest and family ranges) that become a wandering bandit band.").defineInRange("banditChance", 5, 0, 20);
+        BANDIT_CHANCE = builder.comment("Percent of natural discoveries (after the forest and family ranges) that become a wandering bandit band.").defineInRange("banditChance", 10, 0, 20);
         COLLAPSE_ONE_IN = builder.comment("A crowded natural burrow soaked by long rain collapses with chance 1/N per 100-tick check.").defineInRange("burrowCollapseOneIn", 200, 1, 100000);
         BIOME_EXPEDITION_ONE_IN = builder.comment("A Marisa captain's expedition seeks a different biome with chance 1/N.").defineInRange("biomeExpeditionOneIn", 3, 1, 100);
         builder.pop().push("badge_social");

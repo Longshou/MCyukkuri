@@ -151,14 +151,16 @@ final class FamilySeparation {
                     nearby|=near(e,parent);sameNest|=FamilyNest.sameNest(e,parent);
                 }
             }
-            lost=expectsParent&&!nearby&&!atHome(e)&&!o.tether().waiting()&&!e.predator().practisingFirstFlight();
+            lost=expectsParent&&!nearby&&!atHome(e)&&!o.tether().waiting()&&!e.predator().practisingFirstFlight()
+                    && (!e.expedition().active() || e.expedition().separated());
             if(lost)pressure(.2f,Math.max(60,100-.4f*p.boldness()),"lost_parent");
             else if(o.stage()==FamilyLife.Stage.BABY&&!sameNest)pressure(.07f,70-.5f*p.selfControl(),"separate_nest");
             // A child driven out of the family neither cries for her nor greets her: the turn from lost to not expecting her is no reunion.
             // Nor is a parent's death, returning home alone, or waiting: joy.family_reunion plays only when a living caregiver is actually near.
             if(lost!=wasLost&&!e.grieving()&&!o.disowned()){
                 if(lost){
-                    Performances.play(e, "sad.child_lost", Facts.of("lost_parent"));
+                    if (e.expedition().separated()) Performances.play(e, "fear.explore_lost", Facts.of("lost_parent").stage("young"));
+                    else Performances.play(e, "sad.child_lost", Facts.of("lost_parent"));
                     BirthStaging.tears(e);Headcount.cry(e);
                 }else if(nearby&&!e.isPanicking()){
                     Performances.play(e,"joy.family_reunion",Facts.of("caregiver"));

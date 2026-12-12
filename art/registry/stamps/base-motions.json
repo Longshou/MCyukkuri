@@ -211,10 +211,10 @@
     "java"
   ],
   "input_slices": {
-    "lore_recipe_slice": "037ddba92cbd233784c9ad2f11491bf5b66d06803e65d9e5241ae15dcd7947ff",
+    "lore_recipe_slice": "313f326b9e5e7ef8b23a7eae9fff27fb261848c221d571ce064be21511a7e09e",
     "texture_names": "bf7509a89eae15844f47cfa513c41211d9f760f5fbe7402558a5fe934ac5c5c1"
   },
   "output_slices": {
-    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "7d68801168cea6d2e92593fd68ee2fbc26be21b0cd7fb4fbe675326ec3aa2152"
+    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "f1745b9c9b8f84508b1594813269269fcd0c4acf0d8566b4a5b5ff3edb2764f8"
   }
 }

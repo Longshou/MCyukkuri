@@ -243,7 +243,7 @@
     "java"
   ],
   "input_slices": {
-    "lore_recipe_slice": "49bdd9981df230d5c94712ae062156b767d6d1060276f62ad4b2b9031b32d9e0",
+    "lore_recipe_slice": "ba9b974ab50d3090fc475df5a54eefacfe071ee5aee397adfab907f9be256cd1",
     "texture_names": "bf7509a89eae15844f47cfa513c41211d9f760f5fbe7402558a5fe934ac5c5c1"
   },
   "output_slices": {

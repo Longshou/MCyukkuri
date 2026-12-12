@@ -8,6 +8,7 @@ import io.github.longshou.mcyukkuri.motor.BodyContact;
 import io.github.longshou.mcyukkuri.motor.Motor;
 import io.github.longshou.mcyukkuri.motor.Passage;
 import io.github.longshou.mcyukkuri.motor.geom.YieldRule;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.social.WakeMath;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
@@ -275,6 +276,11 @@ public final class Encounter {
     /** A body in a bound flight carry is not its own to turn aside (as with FRIGHT at {@code YukkuriEntity}); it waits or keeps as before. */
     private static boolean canYield(YukkuriEntity body) { return !body.isLeashed() && !body.isPanicking() && !body.family().carry().bound(); }
 
+    /** A fighter closes on its opponent for contact. It can still pass any other walker. */
+    private static boolean opponents(YukkuriEntity a, YukkuriEntity b) {
+        return b.getUUID().equals(a.fightingOpponent()) || a.getUUID().equals(b.fightingOpponent());
+    }
+
     /** Looks for oncoming bodies round a walker; the first whose line crosses starts an encounter (or makes the walker wait for one running). */
     static void scan(YukkuriGroundNavigation nav, YukkuriEntity me, List<Entity> near) {
         if (nav.encounter != null || !nav.walking() || !mobile(me)) return;
@@ -285,7 +291,7 @@ public final class Encounter {
     static boolean consider(YukkuriGroundNavigation an, YukkuriEntity a, YukkuriEntity b) {
         if (a == b || !b.isAlive() || an.encounter != null || !mobile(a) || !mobile(b) || a.careApproach().cooperatingWith(b)
                 || !(b.directNavigation() instanceof YukkuriGroundNavigation bn)) return false;
-        if (an.walksTo(b) || bn.walksTo(a)) return false;
+        if (a.groupInteraction().facingContestant(b) || opponents(a, b) || an.walksTo(b) || bn.walksTo(a)) return false;
         Vec3 ha = an.heading(), hb = bn.heading();
         if (ha == null || hb == null || ha.dot(hb) > -.5 || Math.abs(a.getY() - b.getY()) >= 1) return false;
         Vec3 d = b.position().subtract(a.position()).multiply(1, 0, 1), closing = ha.subtract(hb);
@@ -306,6 +312,11 @@ public final class Encounter {
             return true;
         }
         if (!bn.walking()) return false;
+        // Opposite approaches end at the single portion between them. Neither body is trying to pass the other.
+        var food = a.life().foodAhead(ha);
+        if (food != null && food.getItem().getCount() == 1 && Senses.sees(a, b) && Senses.sees(b, a)
+                && food == b.life().foodAhead(hb)
+                && food.position().subtract(a.position()).multiply(1, 0, 1).dot(food.position().subtract(b.position())) < 0) return false;
         boolean ay = canYield(a), by = canYield(b);
         if (!ay && !by) return false;
         Found fa = ay ? search(a, u.reverse(), b.position(), Passage.halfWidth(b, perp), REACH) : null;
@@ -335,7 +346,8 @@ public final class Encounter {
         if (a == b || !b.isAlive() || an.encounter != null || !mobile(a) || a.careApproach().cooperatingWith(b)
                 || NestDoorway.at(b, b.position()) != null || NestDoorway.doorstep(b) != null
                 || !(b.directNavigation() instanceof YukkuriGroundNavigation bn) || bn.encounter != null
-                || an.walksTo(b) || bn.walksTo(a) || bn.gaveUpWithin(YukkuriGroundNavigation.GAVE_UP_REST)) return false;
+                || a.groupInteraction().facingContestant(b) || opponents(a, b) || an.walksTo(b) || bn.walksTo(a)
+                || bn.gaveUpWithin(YukkuriGroundNavigation.GAVE_UP_REST)) return false;
         boolean ay = canYield(a), by = able(b) && canYield(b) && bn.walking();
         if (!ay && !by) return false;
         Vec3 u = away(an, a, b), perp = new Vec3(-u.z, 0, u.x);
@@ -428,10 +440,10 @@ public final class Encounter {
      *  it behind the face before it. Empty for the other party and when no beat waits. */
     String pendingDeclared(YukkuriEntity body) { return body == pendingBeatBody ? pendingBeatDeclared : ""; }
 
-    /** Drops the notices that have had time to read and still show, so the body's own face is what this tick publishes. */
+    /** Drop only a notice still showing. A fight cuts it short even before the usual reading time. */
     private void releaseNotices(long now) {
         for (var notice : notices)
-            if (now - notice.shownAt() >= NOTICE_READ && notice.body().reactingTo(notice.event())
+            if ((cause.equals("fight") || now - notice.shownAt() >= NOTICE_READ) && notice.body().reactingTo(notice.event())
                     && notice.body().presentedFace().equals(notice.face())) notice.body().cancelReaction();
         notices.clear();
     }
@@ -527,6 +539,9 @@ public final class Encounter {
     /** Null while it goes on, else how it ended ({@link #cause} says why). */
     private String verdict(long now) {
         if (!keeper.isAlive() || !yielder.isAlive()) return fail("aborted", "dead");
+        // The pair can reach a prize or start fighting during a lane negotiation. Release it before another sidestep.
+        if (keeper.groupInteraction().facingContestant(yielder)) { cause = "contest"; return "joined"; }
+        if (opponents(keeper, yielder)) { cause = "fight"; return "joined"; }
         if (keeper.isPassenger() || yielder.isPassenger()) return fail("aborted", "carried");
         // A locked pair's keeper is a body that keeps its place (asleep, busy): its state is no reason to stop the other leaving.
         if (yielder.life().isSleeping() || !lock && keeper.life().isSleeping()) return fail("aborted", "asleep");
@@ -569,12 +584,12 @@ public final class Encounter {
         releaseNotices(now);
         if (!minor && !lock && !makesRoom()) { logDropped(yielderWait); logDropped(keeperWait); }
         // A woken keeper that gave way settles the lane itself; one that keeps its place is a blocker still, so the walk is given up as for any sleeper.
-        if (lock && (!woken || wakeSession.keepsPlace()) && canYield(yielder)) {
+        if (lock && !result.equals("joined") && (!woken || wakeSession.keepsPlace()) && canYield(yielder)) {
             yielderNav.giveUp(errand, keeper);
             // The walk it was held up on is dropped for good: the body stays at its stand and sulks.
             if (able(yielder)) sulk(yielder);
         } else if (!released) yielderNav.resumed();
-        if (!result.equals("passed")) { keeperNav.shunned = yielder; yielderNav.shunned = keeper; }
+        if (!result.equals("passed") && !result.equals("joined")) { keeperNav.shunned = yielder; yielderNav.shunned = keeper; }
         GameplayLog.event(yielder, "move", "encounter end keeper=#{} yielder=#{} result={} cause={} ticks={} holds={} reason={}",
                 keeper.getId(), yielder.getId(), result, cause, now - start, holds, reason);
         if (result.equals("no_place") && !deadEnd) handOver();

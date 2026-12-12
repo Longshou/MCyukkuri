@@ -1,3 +1,5 @@
+from functools import cache
+
 # ---- daily life on the water (refactor WP6a): one aquatic goal runs one drive over real desires; no scene names a goal or an intent.
 _DESIRE_NOTE = '读 aquatic.desire 看每个欲望的得分与来由、正在做的意图和刚失败的意图；[intent] start 行带 top=[前三名] 与 why=。'
 
@@ -1671,6 +1673,66 @@ _CONTEST_BEATS = (r'\[choreo\][^\n]*uuid=([\w-]+) [^\n]*beat=((?:contest|sumo)_\
                   r'(?: held_by=(\S+) held_face=(\w+))?')
 
 
+@cache
+def _contest_impact_ticks():
+    """Match ClipMarkers' first authored clip and Math.round(seconds * 20) in the runtime export."""
+    motions = Path(__file__).parents[1] / 'src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json'
+    models = json.loads(motions.read_text(encoding='utf-8'))['models']
+    ram = next(m['clips']['lunge_ram'] for m in models.values() if 'lunge_ram' in m.get('clips', {}))
+    return math.floor(ram['markers']['impact'] * 20 + .5)
+
+
+def _contest_facing(log, won, lost, start, end, attack):
+    """Each actual pair of poses needs its own contact sample. Recoil must follow the windup, never lead it."""
+    actor = rf'\[social\][^\n]*uuid={won} t=(\d+) [^\n]*contest '
+    samples = re.findall(actor + rf'facing phase=(\w+) peer={lost} errors=(\S+)/(\S+) tolerance=(\S+) distance=(\S+) reach=(\S+)'
+                         r'(?: clips=(\w+)/(\w+) starts=(\d+)/(\d+))?', log)
+    observed = []
+    puff_start = None
+    for tick, phase, a, b, tolerance, distance, reach, clip_a, clip_b, start_a, start_b in samples:
+        if start <= int(tick) < end:
+            if not attack and phase == 'puff_skipped':
+                puff_start = None
+                continue  # no beat was played; a real puff still needs its own aligned sample below
+            if not (0 <= float(a) <= float(tolerance) and 0 <= float(b) <= float(tolerance)):
+                return f'{phase} at {tick} was off axis: {a}/{b} degrees'
+            if attack and not 0 < float(distance) <= float(reach):
+                return f'{phase} at {tick} was out of reach: {distance}/{reach}'
+            if not start_a:
+                return f'{phase} at {tick}: log lacks published clip starts, unable to verify synchronization'
+            if attack:
+                expected_clip = 'lunge_ram'
+                expected_start = int(tick) - (_contest_impact_ticks() if phase == 'impact' else 0)
+            else:
+                # Successive puffs overlap. Only a skipped beat allows the held clip to lapse.
+                expected_clip = 'puff'
+                if puff_start is None:
+                    puff_start = int(tick)
+                expected_start = puff_start
+            if clip_a != expected_clip or clip_b != expected_clip or int(start_a) != expected_start or int(start_b) != expected_start:
+                return f'{phase} at {tick}: expected paired {expected_clip} at {expected_start}, saw {clip_a}@{start_a}/{clip_b}@{start_b}'
+            observed.append((int(tick), phase))
+    beat = 'contest_attack' if attack else 'contest_puff'
+    starts = [int(t) for t in re.findall(actor + rf'beat={beat} ', log) if start <= int(t) < end]
+    if not starts:
+        return f'no {beat} between opening and verdict'
+    peer = rf'\[social\][^\n]*uuid={lost} t=(\d+) [^\n]*contest beat={beat} '
+    if starts != [int(t) for t in re.findall(peer, log) if start <= int(t) < end]:
+        return f'the two {beat} beats were out of step'
+    if not attack:
+        return None if observed == [(t, 'puff') for t in starts] else 'missing paired puff alignment'
+    hits = [(int(t), hit) for t, hit in re.findall(actor + r'attack round=\d+ hit=(\w+)', log) if start <= int(t) < end]
+    if len(hits) != len(starts) or any(hit != 'true' for _, hit in hits):
+        return 'a charge did not land'
+    expected = []
+    for windup, (impact, _) in zip(starts, hits):
+        if impact - windup != _contest_impact_ticks():
+            return f'the blow landed {impact - windup} ticks into the lunge, expected {_contest_impact_ticks()}'
+        expected.extend(((windup, 'windup'), (impact, 'impact')))
+    if observed != expected:
+        return 'missing or mistimed charge alignment'
+
+
 def _contest_core(log, prize, level, winner=None, pair=None):
     """One staged contest over ``prize`` (the shared ``Contest`` log lines): the way the odds chose to settle it, a verdict after the
     begin, every beat showing the face it declared and the level's own exchange with its lines. ``pair`` picks the contest of two
@@ -1715,6 +1777,10 @@ def _contest_core(log, prize, level, winner=None, pair=None):
         return re.search(rf'\[social\][^\n]*uuid={who} [^\n]*contest speech prize={prize} role={role} event={event} spoken=true\b', log)
 
     win_event = f'contest_won_{prize}'
+    if level in ('PUFF_DECIDE', 'ATTACK_DECIDE'):
+        error = _contest_facing(log, won, lost, int(begins[0][0]), int(verdicts[0][0]), level == 'ATTACK_DECIDE')
+        if error:
+            return error, None
     if level == 'POLITE_YIELD':
         if not has(lost, 'contest_lost') or line_of(lost, 'contest_lost') != 'contest_yield_polite':
             return f'the loser never bowed with {line_of(lost, "contest_lost")}', None
@@ -1837,16 +1903,26 @@ def _verify_food_contest(log):
     if error:
         return error
     _, verdict_at, won, lost = facts
+    return _contest_apple(log, verdict_at, won, lost)
+
+
+def _contest_apple(log, verdict_at, won, lost):
     taken = re.findall(rf'\[meal\][^\n]* uuid={won} t=(\d+) [^\n]*pickup item=minecraft:apple count=1 source=([\w-]+)', log)
     taken = [(int(t), source) for t, source in taken if int(t) > verdict_at]
     if not taken:
         return 'the winner did not pick up the apple after the verdict'
-    if not [1 for t in re.findall(rf'\[meal\][^\n]* uuid={won} t=(\d+) [^\n]*swallowed item=minecraft:apple', log) if int(t) > verdict_at]:
+    pickup_at, source = taken[0]
+    swallowed = [int(t) for t in re.findall(rf'\[meal\][^\n]* uuid={won} t=(\d+) [^\n]*swallowed item=minecraft:apple\b', log)
+                 if int(t) > pickup_at]
+    if not swallowed:
         return 'the winner did not eat the apple'
-    if re.search(rf'\[meal\][^\n]* uuid={lost} [^\n]*pickup item=minecraft:apple count=1 source={taken[0][1]}', log):
+    begs = re.findall(rf'\[badge\][^\n]* uuid={lost} t=(\d+) [^\n]*beg approach pet={won}\b[^\n]* item=minecraft:apple\b', log)
+    if any(pickup_at <= int(t) <= swallowed[0] for t in begs):
+        return 'the loser begged the winner for the contested apple'
+    if re.search(rf'\[meal\][^\n]* uuid={lost} [^\n]*pickup item=minecraft:apple count=1 source={source}', log):
         return 'the loser took the contested apple'
     if not re.search(rf'\[meal\][^\n]* uuid={lost} [^\n]*yielded contested food [^\n]*rival={won}\b', log):
-        return 'the loser did not give the portion way'
+        return 'the loser did not give the portion away'
 
 
 add('food_contest', 'forage', '两个同样饿的成油争一个苹果', '两个同样饿的成油争一个苹果',
@@ -1943,9 +2019,12 @@ def _verify_doll_contest(log):
 
 add('doll_contest', 'park', '两对成油争两只无主布偶', '两对成油争两只无主布偶',
     '凉亭南面草坪上放着两只无主的魔理沙布偶。西边一对同样依恋布偶、脾气都冲但不至于动真格：都想要同一只，同时动身去叼，'
-    '面对面鼓起脸颊互相噗咕，较近的一只先泄气抱怨着让开，另一只叼走布偶。东边一对脾气更凶：同样争同一只，先低声警告，再短促冲撞三轮，'
+    '面对面鼓起脸颊互相噗咕，较近的一只先泄气抱怨着让开，另一只叼走布偶。东边一对脾气更凶：同样争同一只，先低声警告，再短促冲撞至多三轮，'
     '输的掉血后逃走，赢的叼走布偶。两只布偶各归一只。',
     '约 1 分钟', [
+        # Clear the two tufts in the side view of the east pair.
+        box(13, 0, 9, 13, 0, 9, 'minecraft:air', 'replace minecraft:short_grass'),
+        box(14, 0, 8, 14, 0, 8, 'minecraft:air', 'replace minecraft:short_grass'),
         doll('mcyukkuri:marisa_doll', 5, 9, 'puff_doll'),
         doll('mcyukkuri:marisa_doll', 15, 9, 'hot_doll'),
         yk('marisa', 3, 8, 'calm_a', uuid=uid('doll_contest', 'calm_a'), boldness=90, friendliness=20, self_control=20,
@@ -1965,7 +2044,8 @@ add('doll_contest', 'park', '两对成油争两只无主布偶', '两对成油�
         *shed(11, 12, half=1),
         *shed(15, 12, half=1),
     ], at_spawn=[home('calm_a', 1, 12), home('calm_b', 5, 12), home('fierce_a', 11, 12), home('fierce_b', 15, 12)],
-    env=DAY, spot='pavilion', vantage=(6, 17, 180, 13), protagonists=['calm_a', 'calm_b'], demo_ticks=800,
+    env=DAY, spot='pavilion', vantage=(6, 17, 180, 13), protagonists=['calm_a', 'fierce_a'], demo_ticks=800,
+    demo_offset=(-1.90, 0.80, 0.52),
     reads=[('读西边一对', f'yukkuri status {sel("calm_a")} raw'), ('读东边一对', f'yukkuri status {sel("fierce_a")} raw')],
     smoke=dict(ticks=1600,
                expect=[r'contest begin prize=doll [^\n]* level=PUFF_DECIDE ', r'contest begin prize=doll [^\n]* level=ATTACK_DECIDE ',
@@ -1994,7 +2074,7 @@ TOPICS = {
     'den_family': 'W1', 'den_mold_exile': 'W1', 'dig': 'W2', 'indep_near': 'W3', 'den_move': 'W4', 'home_greedy': 'W4', 'forage': 'W5', 'graze': 'W6', 'food_behind_glass': 'W6', 'food_sill_window': 'W6',
     'den_barrier': 'W8', 'den_barrier_predator': 'W8', 'den_barrier_threat': 'W8', 'den_lead_away': 'W8', 'den_call_timeout': 'W8',
     'pile_guard': 'W5', 'den_mold_child_exile': 'W1', 'den_mold_keep': 'W1', 'den_raid': 'W1', 'den_monopoly': 'W1',
-    'family_absence': 'W9',
+    'family_absence': 'W9', 'bandit_roam': 'R1',
     'wall_tuck': 'M5',
     'stray_boxes': 'M5', 'stray_strange_food': 'D1','stray_rain': 'R1', 'stray_rubbish': 'M5', 'stray_junk_headwear': 'M5', 'stray_wind': 'R1', 'stray_paper': 'M5', 'stray_paper_young': 'M5',
     'cold_stiff_stray': 'R1', 'cold_stiff_reload': 'R1', 'cold_stiff_negative': 'R1',
@@ -2009,6 +2089,7 @@ TOPICS = {
     'leaf_swaddle': 'F2', 'leaf_swaddle_neglect': 'F2', 'leaf_swaddle_neglect_stages': 'F2', 'family_distance': 'F8', 'family_tether': 'F8', 'family_search': 'F8', 'family_search_pane': 'F8', 'birth_nest_safe': 'F1', 'birth_nest_stem': 'F1', 'birth_stem_caught': 'F1', 'family_nests': 'F4', 'carry_home': 'F4', 'infant_starvation': 'F2',
     'excited_leak': 'D1', 'need_tell': 'D1', 'care_attitude': 'D1', 'basket_attitude': 'M5', 'basket_weakness': 'M5',
     'forage_empty': 'R1', 'rain_life': 'R1', 'rain_huddle': 'R1', 'storm_cower': 'R1', 'marisa_explore': 'R1', 'rain_shelter': 'R1', 'rain_shelter_family': 'R1', 'rain_shelter_full': 'R1', 'rain_open': 'R1', 'pred_watch': 'R2', 'mouth_full_alarm': 'R2', 'pred_range': 'R2', 'pred_range_watch': 'R2', 'pred_spent': 'R2', 'pred_pets': 'R2', 'shared_body': 'R3',
+    'marisa_explore_danger': 'R2',
     'pred_spawn_nest': 'R2', 'pred_build_nest': 'R2', 'pred_perch_hunt': 'R2', 'pred_noon_shade': 'R2',
     'pred_nest_feeding': 'R2', 'pred_fledging': 'R2', 'pred_tree_territory': 'R2',
     'pred_pad_cleanup': 'R2', 'pred_forage_avoidance': 'R2', 'pred_birth': 'R2', 'pred_fall_tend': 'R2', 'pred_relish_contrast': 'R2', 'pred_family_night': 'R2',

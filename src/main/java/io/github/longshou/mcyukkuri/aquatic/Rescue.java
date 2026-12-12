@@ -27,6 +27,7 @@ import io.github.longshou.mcyukkuri.motor.action.Right;
 import io.github.longshou.mcyukkuri.motor.action.Walk;
 import io.github.longshou.mcyukkuri.motor.surface.SurfaceHost;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
+import io.github.longshou.mcyukkuri.status.ThreatReaction;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Supplier;
@@ -188,8 +189,16 @@ final class Rescue implements Intent {
         String outcome = result == IntentRunner.Result.DONE ? aboard ? "rescued" : landing != null || held ? "set_down" : "self_climbed"
                 : result.name();
         if (faller.getVehicle() == helper && !aboard) helper.family().carry().finish(faller, "rescue_ended");
-        if (result == IntentRunner.Result.DONE && held)
+        if (result == IntentRunner.Result.DONE && held) {
+            // The release ends the lowering pose. Reassure the child through tears before the cue extends the fright face.
+            var feeling = helper.mind().feeling();
+            if (feeling.shaking() && !feeling.terrified() && feeling.about() == null
+                    && !helper.isPanicking() && helper.status().reactions().threat().stage() == ThreatReaction.Stage.NONE
+                    && !helper.isOnFire() && !helper.waterDistress().active() && !helper.body().condition().needsPainExpression()
+                    && (!helper.faceHeld() || helper.reactingTo("shaken_after")))
+                Performances.play(helper, "sad.distress_stage", Facts.of(""));
             helper.speakCue(aboard ? "braid_rescue_safe" : "braid_rescue_safe_ashore");
+        }
         AskLedger.server().ended(incident, helper.getUUID(), outcome);
         GameplayLog.event(helper, "aquatic", "rescue end result={} outcome={} faller={} incident={} aboard={} last={}",
                 result, outcome, faller.getUUID(), incident, aboard, helper.motor().lastDetail());

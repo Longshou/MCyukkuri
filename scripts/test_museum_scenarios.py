@@ -4,6 +4,7 @@ import re
 import unittest
 
 from museum_scenarios import BY_ID, FEET, S, _bank_pickup_retries, _carried_boarding, _held_pressure, _rain_motion_faults, _reimu_release_verify, _repeat_heat, _reunion_once, _uuid_text, _verify_carrion, _verify_tease_nip, _verify_tease_swat, bank_dx, current_drift, elopement_result, sel, uid, uuid_nbt
+from museum_scenarios import _contest_apple, _contest_facing, _contest_impact_ticks
 from smoke_fate import fates
 
 
@@ -12,6 +13,67 @@ OTHER_PARENT = '22222222-2222-2222-2222-222222222222'
 CHILD = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'
 OTHER_CHILD = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb'
 PICKUP = f'[family] reimu #1 uuid={PARENT} t=1 carry pickup hold=mouth purpose=RETRIEVE child={CHILD}\n'
+
+
+class ContestApple(unittest.TestCase):
+    def test_loser_cannot_beg_for_the_apple_it_just_yielded(self):
+        claim = (f'[meal] reimu #1 uuid={PARENT} t=50 dim=world yielded contested food item=minecraft:apple rival={OTHER_PARENT}\n'
+                 f'[meal] reimu #2 uuid={OTHER_PARENT} t=80 dim=world pickup item=minecraft:apple count=1 source={CHILD}\n')
+        beg = f'[badge] reimu #1 uuid={PARENT} t=81 dim=world beg approach pet={OTHER_PARENT} spacing=1.9 item=minecraft:apple\n'
+        eaten = f'[meal] reimu #2 uuid={OTHER_PARENT} t=125 dim=world swallowed item=minecraft:apple count=1\n'
+        for tick in (80, 81, 125):
+            attempt = beg.replace('t=81', f't={tick}')
+            self.assertIn('begged', _contest_apple(claim + attempt + eaten, 50, OTHER_PARENT, PARENT))
+        for unrelated in ('', beg.replace(PARENT, CHILD), beg.replace(OTHER_PARENT, CHILD),
+                          beg.replace('apple', 'bread'), beg.replace('t=81', 't=79'), beg.replace('t=81', 't=126')):
+            self.assertIsNone(_contest_apple(claim + unrelated + eaten, 50, OTHER_PARENT, PARENT))
+
+
+class ContestFacing(unittest.TestCase):
+    def sample(self, tick, phase):
+        clip = 'puff' if phase.startswith('puff') else 'lunge_ram'
+        return (f'[social] marisa #1 uuid={PARENT} t={tick} dim=world contest facing phase={phase} '
+                f'peer={OTHER_PARENT} errors=1.0/2.0 tolerance=3.0 distance=1.1 reach=1.2 clips={clip}/{clip} starts=40/40\n')
+
+    def test_each_charge_requires_mutual_alignment_and_a_later_real_hit(self):
+        actor = f'[social] marisa #1 uuid={PARENT}'
+        strike = 40 + _contest_impact_ticks()
+        log = (self.sample(40, 'windup') + f'{actor} t=40 dim=world contest beat=contest_attack prize=doll\n'
+               + f'[social] marisa #2 uuid={OTHER_PARENT} t=40 dim=world contest beat=contest_attack prize=doll\n'
+               + self.sample(strike, 'impact') + f'{actor} t={strike} dim=world contest attack round=1 hit=true loserHealth=9/10\n')
+        self.assertIsNone(_contest_facing(log, PARENT, OTHER_PARENT, 1, 60, True))
+        old = log.replace(' clips=lunge_ram/lunge_ram starts=40/40', '')
+        self.assertIn('lacks published clip starts', _contest_facing(old, PARENT, OTHER_PARENT, 1, 60, True))
+        for broken in (log.replace('1.0/2.0', '90.0/2.0', 1), log.replace('1.0/2.0', '1.0/45.0'),
+                       log.replace('starts=40/40', 'starts=41/40', 1),
+                       log.replace(self.sample(strike, 'impact'), self.sample(strike, 'impact').replace('40/40', '40/41')),
+                       log.replace('clips=lunge_ram/lunge_ram', 'clips=lunge_ram/waddle'),
+                       log.replace('distance=1.1', 'distance=2.0'), log.replace('hit=true', 'hit=false'),
+                       log.replace(self.sample(strike, 'impact'), ''), log.replace(f't={strike}', 't=40'),
+                       log.replace(f't={strike}', 't=41'), log.replace(f't={strike}', f't={strike + 1}'),
+                       log.replace(f't={strike}', 't=70'), log.replace(f'peer={OTHER_PARENT}', f'peer={CHILD}'),
+                       log.replace(f'{OTHER_PARENT} t=40', f'{OTHER_PARENT} t=45')):
+            self.assertIsNotNone(_contest_facing(broken, PARENT, OTHER_PARENT, 1, 60, True))
+
+    def test_puffs_face_the_partner_without_requiring_contact(self):
+        log = (self.sample(40, 'puff').replace('distance=1.1', 'distance=3.0')
+               + f'[social] reimu #1 uuid={PARENT} t=40 dim=world contest beat=contest_puff prize=food\n'
+               + f'[social] reimu #2 uuid={OTHER_PARENT} t=40 dim=world contest beat=contest_puff prize=food\n')
+        self.assertIsNone(_contest_facing(log, PARENT, OTHER_PARENT, 1, 60, False))
+        follow = log.replace('t=40 ', 't=80 ')
+        self.assertIsNone(_contest_facing(log + follow, PARENT, OTHER_PARENT, 1, 90, False))
+        for drift in ('40/41', '80/80'):
+            self.assertIsNotNone(_contest_facing(log + follow.replace('40/40', drift), PARENT, OTHER_PARENT, 1, 90, False))
+        skipped = self.sample(5, 'puff_skipped').replace('1.0/2.0', '90.0/90.0')
+        self.assertIsNone(_contest_facing(skipped + log, PARENT, OTHER_PARENT, 1, 60, False))
+        interrupted = log + skipped.replace('t=5 ', 't=80 ')
+        stale = log.replace('t=40 ', 't=120 ')
+        fresh = stale.replace('starts=40/40', 'starts=120/120')
+        self.assertIsNone(_contest_facing(interrupted + fresh, PARENT, OTHER_PARENT, 1, 130, False))
+        self.assertIsNotNone(_contest_facing(interrupted + stale, PARENT, OTHER_PARENT, 1, 130, False))
+        for broken in (skipped, log.replace('phase=puff', 'phase=puff_skipped'),
+                       log.replace('1.0/2.0', '1.0/180.0'), log.replace('phase=puff', 'phase=windup')):
+            self.assertIsNotNone(_contest_facing(broken, PARENT, OTHER_PARENT, 1, 60, False))
 
 
 class PondShakeStart(unittest.TestCase):

@@ -219,6 +219,8 @@ public final class TemperatureLife {
         double deficit = coldLimit() - current.felt();
         stiffMax = stiffLeft = ColdStiffness.windowTicks(YukkuriConfig.COLD_EXPOSURE_TICKS.get(), share, ageRate(), deficit);
         entity.interrupt(Interrupt.COMMAND);
+        // The frozen body cannot finish a reaction or carry its expression into the rigid pose.
+        entity.cancelReaction();
         // A young the interrupt could not set down (no support under it) must not stay aboard a body that can never set it down.
         for (var child : entity.family().carry().riders()) {
             ParentCarry.released(entity, child, "stiff");

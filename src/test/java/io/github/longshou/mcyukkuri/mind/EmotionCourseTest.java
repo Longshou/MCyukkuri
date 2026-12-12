@@ -21,6 +21,35 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class EmotionCourseTest {
     @Test
+    void onlyAnEbbingUntargetedScareYieldsEarlyToSeverance() {
+        for (var stage : Stage.values())
+            for (var kind : Kind.values())
+                assertEquals(stage == Stage.EASING && kind == Kind.TERROR,
+                        stage.yieldsToSeverance(kind, null, null, false), kind + " " + stage);
+        assertFalse(Stage.EASING.yieldsToSeverance(Kind.TERROR, null, null, true));
+        assertFalse(Stage.EASING.yieldsToSeverance(Kind.TERROR, null, new UUID(0, 1), false));
+        for (var origin : EmotionEvent.values())
+            assertEquals(origin == EmotionEvent.CAPSIZED, Stage.EASING.yieldsToSeverance(Kind.TERROR, origin, null, false), origin.name());
+    }
+
+    @Test
+    void aSafeReturnSoftensOnlyTheUntargetedModerateCapsizePeak() {
+        for (float lean : new float[]{0, .45f, 1}) {
+            assertEquals("horrified", Stage.ONSET.capsizeLook(lean, .47f, null, false));
+            assertEquals("afraid", Stage.PEAK.capsizeLook(lean, .47f, null, false));
+            assertEquals("afraid", Stage.PEAK.capsizeLook(lean, .6f, null, false));
+            assertEquals(CourseFaces.face(Kind.TERROR, Stage.PEAK, lean), Stage.PEAK.capsizeLook(lean, .47f, null, true));
+            assertEquals(CourseFaces.face(Kind.TERROR, Stage.EASING, lean), Stage.EASING.capsizeLook(lean, .47f, null, false));
+            assertEquals("confused_small", Stage.FADING.capsizeLook(lean, .47f, null, false));
+        }
+        assertEquals("horrified", Stage.PEAK.capsizeLook(1, .47f, new UUID(0, 1), false));
+        assertEquals("horrified", Stage.PEAK.capsizeLook(1, Math.nextUp(.6f), null, false));
+        assertEquals("horrified", Stage.PEAK.capsizeLook(1, .7f, null, false));
+        assertFalse(Stage.PEAK.yieldsToSeverance(Kind.TERROR, EmotionEvent.CAPSIZED, null, false));
+        assertFalse(Stage.EASING.yieldsToSeverance(Kind.TERROR, EmotionEvent.CAPSIZED, null, true));
+    }
+
+    @Test
     void trueStageKeepsItsOwnClock() {
         int length = 500;
         assertEquals(Stage.ONSET, Stage.at(99, length));

@@ -23,7 +23,7 @@
 - 合入前与自查统一跑 `<py> scripts/gates.py --changed origin/main` 触发全部适用门禁（编译单测、文档引用、待办格式、表现层、脸部与道具、导出新鲜度等）；全树体检跑 `<py> scripts/gates.py --where land --keep-going`，逐门打印 PASS／FAIL，末行汇总失败的门。
 - 导出产物是否过期由 `<py> scripts/export.py --check` 校验；可再生的过期产物由总负责人直接开包修，不问用户。
 - 改动脸部部件或表情前先跑 `<py> scripts/face_part_impact.py <部件|表情>` 核对影响范围。
-- 包要小：一包一条玩家可见行为链或一件工具；同时在跑最多 5 个（纯代码用 `start --code`），做完即合，不攒冲突。
+- 一包只做一条玩家可见行为链或一件工具（纯代码用 `start --code`），做完即合，不攒冲突。除 Astra 6.3 子代理负责的包外，其他包最多同时运行 5 个。
 - 演出把关：录像与演出类上「待你查看」前、动表情／动作／情绪／演出行的包合入前，派[演出审查官](performance-auditor.md)看录像，不通过先修再交用户；用户新定演出要求当场补进[演出准则](../PERFORMANCE_RULES.md)。
 - 审查分级：只动台词、表情、演出与场景的包不另派代码审查（演出审查照上条），门禁与作者冒烟过即合入；动共用层（动作、感知、情绪、身体、导航、跳跃）或玩法规则的代码须另一模型审（只复跑改动或疑点处）。失败过的链路先写一页设计交另一模型审过再做；Opus 实现的包由 Opus 自设计与实现。拓展类新内容与非修 bug 的演出改动／新增先在「待你查看」写明方案与代价、获批再做；修 bug、台词与语音改动直接做。已获同意的内容不因待试玩积压暂停，仅被试玩阻塞的才等。
 - 任务说明要短：写明角色与文档指针而不复述规则，只写交互顺序与概念／预览图，验收用用户原话（自加数值标暂定），列清硬门槛、只报告项、适用情形、并行工人与文件、视觉自查方式（[art.md](art.md)），不设行数目标；同批共用规则写成一份公共说明。
@@ -37,8 +37,9 @@
 
 ## 渠道与模型
 
-- 渠道：Claude（Opus／Sonnet）用 Agent 工具后台派出；DeepSeek 走 `<py> .local/tools/cc_task.py run <名> --brief <路径> [--cd <工作树> | --new-worktree] [--model flash] [--read-only]`（`say`/`show`/`shell`）；交互外部 AI 走 Herdr（`hc`/`herdr-app`，见 Claude 技能 herdr-app，即 .claude/skills/herdr-app/SKILL.md），pi 大任务可用 `/team`；Gemini 4（Antigravity CLI）走 `bash .local/tools/agy_task.sh run <名> <模型> <工作树> <任务说明>`（`say` 续聊，额度看 `.local/tools/agy_quota.py`）；Codex 与生图暂停。
-- 模型分工：按难度选最便宜够用的模型，审查者与作者不同模型，每次显式指定模型与推理强度（不用默认继承 Opus）。
+- Codex 可分派 Astra 6.3 子代理，以效率为准，不设数量上限，不考虑用量成本。按平台可用并发调度，仍遵守包登记、文件互斥、审查与冒烟规则。
+- 渠道：Claude（Opus／Sonnet）用 Agent 工具后台派出；DeepSeek 走 `<py> .local/tools/cc_task.py run <名> --brief <路径> [--cd <工作树> | --new-worktree] [--model flash] [--read-only]`（`say`/`show`/`shell`）；交互外部 AI 走 Herdr（`hc`/`herdr-app`，见 Claude 技能 herdr-app，即 .claude/skills/herdr-app/SKILL.md），pi 大任务可用 `/team`；Gemini 4（Antigravity CLI）走 `bash .local/tools/agy_task.sh run <名> <模型> <工作树> <任务说明>`（`say` 续聊，额度看 `.local/tools/agy_quota.py`）；生图暂停。
+- 其他模型按难度选最便宜够用的。审查者与作者使用不同模型，每次显式指定模型与推理强度（不用默认继承 Opus）。
 
   | 难度／类型 | 首选 | 备选 | 推理强度 |
   | --- | --- | --- | --- |
@@ -61,7 +62,7 @@
 - Gemini 写代码（12-10 用户定）：Gemini neon 可以写代码（默认 high，复杂升 xhigh；限范围独立、规格清晰的首版实现与点名小修，不改共用层、不做失败链路返修与多轮迭代，须另一模型按日志审查，首轮未过换 Sonnet 收尾）。
 - 分工补充：
   - 台词全交 Gemini hydrogen（读 Wiki 后设计，重大的先登记给用户，简单自定，给足发挥空间与多样性；DeepSeek 不碰台词）。
-  - DeepSeek 只做代码／文档／脚本且仅用 4.1 Flash（官方 `deepseek-flash`，余额不足经 pi 用 `opencode-go/deepseek-v4.1-flash`；周一至周五 9:00–12:00、14:00–18:00 价格翻倍少派，不急的放到时段外；不做规划、设计、生图、看图）。Fable、Codex、GPT、carbon、argon、kimi 不用；GLM 5.3 仅前两者皆不可用时备用。
+  - DeepSeek 只做代码／文档／脚本且仅用 4.1 Flash（官方 `deepseek-flash`，余额不足经 pi 用 `opencode-go/deepseek-v4.1-flash`；周一至周五 9:00–12:00、14:00–18:00 价格翻倍少派，不急的放到时段外；不做规划、设计、生图、看图）。除 Astra 6.3 子代理外，不派 Codex／GPT。Fable、carbon、argon、kimi 不用；GLM 5.3 仅前两者皆不可用时备用。
   - Gemini 力求一轮交付、不做反复迭代与截图迭代（看帧交 Haiku 或 `capture_review.py`），不设并发上限、由周／5 小时额度控制，派活前不必查额度；除台词、设计、美术与上述首版代码外不做规划、审查与审计（交 Claude）；orchestrator neon 带队的大包在 Herdr 开交互会话。复杂实现先由 Sonnet（特别难时 Opus）出规划，任务说明列清要用的资产 ID；外部接口故障改派其他模型不原地重试；每次审查后按证据更新 `.local/refactor/model-notes/<模型>.md`。
 - 额度：`bash .local/tools/claude_quota.sh` 看用量，快满暂停、临近重置有余量就用掉；Claude 紧张时优先让 Gemini 出设计与美术、DeepSeek 做机械活，代码等恢复再交 Sonnet。
 - 本机负载与禁止操作：禁止项（全盘／`.local/` 递归搜索、原地流编辑、`Set-Content`/`Out-File`、按映像名杀进程、环境转储、主检出破坏性 git 与直接改文件、工作树相对 `.local/refactor` 写报告等）由 `scripts/agent_guard.py` 钩子自动拦截，被拦即用其给出的替代命令。冒烟、截图与录像默认走 Colab 热池（`scripts/colab_pool.py`），本机编译经 `scripts/javac_serial.py`、回退本机冒烟经 `smoke_slots.py` 排队，冒烟守[冒烟预算](smoke-approver.md)（超额指派第三方代理审）；检查器校准优先重放已有日志；用户说停即停全部工人并关会话／页签，限流后开新代理“从提交继续”。

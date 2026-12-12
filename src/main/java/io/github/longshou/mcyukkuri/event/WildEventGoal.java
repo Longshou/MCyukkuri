@@ -28,7 +28,6 @@ public final class WildEventGoal extends Goal {
     @Override public boolean requiresUpdateEveryTick(){return true;}
     @Override public void tick() {
         var level=(ServerLevel)entity.level();var scene=WildEventData.get(level).controlling(entity.getUUID());if(scene==null)return;
-        if(scene.kind==WildEventData.Kind.EXPEDITION){Expedition.move(entity,scene);return;}
         if(scene.kind==WildEventData.Kind.CARD){GroupCards.move(entity,scene);return;}
         if(scene.kind==WildEventData.Kind.BADGE_ARC){BadgeArcs.move(entity,scene);return;}
         Entity target=scene.player==null?null:level.getPlayerByUUID(scene.player);

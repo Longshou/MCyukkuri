@@ -21,6 +21,8 @@ public enum EmotionEvent {
     TREASURE_STOLEN(0, 0, "treasure_stolen"),
     /** Its owner's scold, slight, blow or punished penance; only an origin marker of {@link EmotionCourse#disciplined} (the aftermath and its recovery ladder). */
     DISCIPLINED(0, 0, "disciplined"),
+    /** Origin of the fright of being thrown from a capsizing vessel. */
+    CAPSIZED(0, 0, "capsized"),
     SUBMITTED(8, 600, "settlement_submit", null, Channel.HUMILIATION),
     WOUND_DISTRESS(4, 600, "wounded", new Course(Kind.TERROR, .3f), Channel.PAIN),
     /** Seeing another body hurt: the fright of {@link #WOUND_DISTRESS} without its pain (felt through the witness channel, which needs it awake). */
