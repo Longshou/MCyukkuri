@@ -333,6 +333,26 @@ public final class GroupInteractionGoal extends Goal {
         GameplayLog.event(entity, "social", "sumo completed winner={} loser={} winnerHealth={} loserHealth={} contact={} loserFace={}",
                 winner.getUUID(), loser.getUUID(), winner.getHealth(), loser.getHealth(), current.contactTicks, endFace);
     }
+    /** A safe adult seeing two unrelated peers scuffle. A hunt, a gravely hurt victim and a fight involving
+     * someone the witness cares for still carry their full weight. Callers already saw both parties. */
+    public static boolean casualWitness(YukkuriEntity witness, YukkuriEntity victim, YukkuriEntity attacker) {
+        return witness.family().adult() && !witness.body().weak() && !witness.fleeing() && !witness.fighting()
+                && !attacker.profile().dangerToYukkuri() && !attacker.cannibalism().eatingFlesh()
+                && !victim.profile().dangerToYukkuri() && !victim.cannibalism().eatingFlesh()
+                && victim.isAlive() && !victim.body().dying() && !victim.body().weak() && victim.body().coreIntact()
+                && Performances.relation(witness, victim).isEmpty() && Performances.relation(witness, attacker).isEmpty();
+    }
+
+    /** Let one short reaction cover the flurry, even when both the wound and the blow were visible. */
+    public static void noticeScuffle(YukkuriEntity witness, YukkuriEntity attacker, EmotionEvent event) {
+        boolean fresh = witness.mind().sinceWitnessShock() > FaceTier.Tier.SHORT.hi;
+        witness.mind().witnessedScuffle(event, attacker.getUUID());
+        if (!fresh) return;
+        var traits = witness.life().personality().temperament();
+        if (traits.is(Gate.BOLDISH)) Performances.playNoticed(witness, "fear.wound_witnessed", Facts.of(""));
+        else Performances.playNoticed(witness, "fear.witnessed_attack", Facts.of(traits.is(Gate.TIMID) ? "afraid" : ""));
+    }
+
     /** Only present, awake witnesses with actual sight react to an attack. No later knowledge is fabricated. */
     public static void witnessedAttack(YukkuriEntity victim,YukkuriEntity attacker) {
         if(!(victim.level() instanceof ServerLevel level))return;
@@ -341,6 +361,10 @@ public final class GroupInteractionGoal extends Goal {
             if(!available(witness)||witness.inert()||!witness.hasLineOfSight(victim)||!witness.hasLineOfSight(attacker))continue;
             // A recognised parent answers through the family puff response, which already drew for this same hit.
             if(ProtectivePuff.parentOf(victim, witness))continue;
+            if (casualWitness(witness, victim, attacker)) {
+                noticeScuffle(witness, attacker, EmotionEvent.FRIGHTENED);
+                continue;
+            }
             // Kin and friends of the victim tremble; anyone else only starts (G3). Played at once: a witness that steps in to protect
             // shows its own surprise over it below.
             witness.mind().felt(EmotionEvent.FRIGHTENED);

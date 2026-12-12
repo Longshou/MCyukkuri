@@ -4,6 +4,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
+import io.github.longshou.mcyukkuri.social.GroupInteractionGoal;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.social.YukkuriPersonality.FearBand;
 import java.util.EnumSet;
@@ -45,8 +46,11 @@ public final class LearnedFear {
                 body -> body!=victim && body!=holder && eligible(body) && !body.operations().active()
                         && body.distanceToSqr(victim)<=WITNESS_RANGE*WITNESS_RANGE
                         && body.hasLineOfSight(victim) && body.hasLineOfSight(holder))) {
-            if (remember(witness, victim, holder, incident))
-                Performances.play(witness, "fear.learned_witness", Facts.of("afraid").band(witness.isPanicking() ? witness.panicBand() : "").to(holder));
+            if (!remember(witness, victim, holder, incident)) continue;
+            // The wound or hit has already supplied the startle. Learning whom to fear still matters.
+            if (holder instanceof YukkuriEntity peer && witness.mind().sinceWitnessShock() == 0
+                    && GroupInteractionGoal.casualWitness(witness, victim, peer)) continue;
+            Performances.play(witness, "fear.learned_witness", Facts.of("afraid").band(witness.isPanicking() ? witness.panicBand() : "").to(holder));
         }
     }
 
