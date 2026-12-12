@@ -1725,6 +1725,12 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     /** Whether it is between lines: none running and the gap after the last one over (a beat that must be heard waits for this). */
     public boolean quiet() { return speechTiming.idle(level().getGameTime()); }
 
+    /** A delayed line still due in aiStep. A clip-bound cue dies with its action. */
+    public boolean hasDelayedLine() {
+        return pendingSpeechTicks > 0 && !pendingSpeech.event().isEmpty()
+                && (pendingSpeech.action() == null || pendingSpeech.action() == reactionAction());
+    }
+
     /** The tick this body may next say a line of the given priority: a beat that must be heard defers to it instead of losing the line. */
     public long nextSpeech(int priority) {
         long now = level().getGameTime();

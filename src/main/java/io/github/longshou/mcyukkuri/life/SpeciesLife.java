@@ -155,7 +155,8 @@ public final class SpeciesLife {
     public void narrate(String kind) {
         long now = entity.level().getGameTime();
         if (entity.level().isClientSide || now - lastNarrate < NARRATE_COOLDOWN || entity.getRandom().nextFloat() >= NARRATE_CHANCE) return;
-        if (entity.speak("narrate_" + kind)) { lastNarrate = now; narrated++; }
+        // Incidental narration must not take the speech slot of the act's own delayed line.
+        if (!entity.hasDelayedLine() && entity.speak("narrate_" + kind)) { lastNarrate = now; narrated++; }
     }
 
     private boolean count(String base, int quantity) {
