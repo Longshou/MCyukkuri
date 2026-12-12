@@ -336,11 +336,13 @@ def compose_face_atlas(base_atlas, preset_id, recipe, boxes):
 
 def variant_recipe(shared, ident):
     variant = shared['variants'][ident]
-    mouths = shared['fang_mouths'].copy()
-    for names, start, rows in shared['closed_lips']:
+    mouths = {}
+    for names, start, rows in shared['mouth_tiles']:
         blank = ['.'*14]*12
         blank[start:start+len(rows)] = rows
         for name in names.split():
+            if name in mouths:
+                raise ValueError('Duplicate mouth: ' + name)
             mouths[name] = blank
     return dict(shared, id=ident, label=variant['label'], fang_mouths=mouths,
                 palette=shared['palette'] | variant['palette'],
@@ -472,20 +474,21 @@ def build_hair(recipe):
                 p[0] = x*limit/r
                 p[2] = z*limit/r + cap['center_z']
     if recipe['id'] == 'flandre':
-        # A single tied side ponytail with a short return curl.
+        # Cinch the outer temple lock into the bob. The loose tip follows
+        # the cheek line instead of adding a second full fringe beside it.
         lock('ponytail','hair',[
-            (1.21,-7.98,-.02,.41,.55), (1.61,-8.39,.10,.59,.81),
-            (2.03,-8.76,.20,.85,1.02), (3.23,-8.88,.28,1.06,1.16),
-            (4.65,-8.68,.26,1.17,1.28), (5.84,-8.31,.15,1.15,1.30),
-            (6.91,-7.64,.04,.86,1.01), (7.58,-6.56,.00,.61,.75)])
-        lock('ponytail_curl','hair',[
-            (2.04,-9.31,-.61,.24,.42),(2.51,-9.54,-.72,.47,.54),
-            (3.85,-9.39,-.67,.65,.64),(5.13,-9.07,-.72,.59,.64),
-            (6.72,-7.67,-.19,.62,.75)],'hair_light')
+            (1.94,-6.55,-3.96,.18,.38), (2.20,-6.80,-4.08,.36,.63),
+            (2.50,-7.01,-4.12,.45,.79), (2.65,-7.07,-4.14,.54,.91),
+            (3.34,-7.12,-4.10,.65,1.02), (4.02,-7.03,-4.06,.73,1.15),
+            (4.79,-6.82,-4.01,.69,1.10), (5.39,-6.67,-3.97,.56,.97),
+            (5.99,-6.47,-3.88,.51,.86), (6.81,-6.18,-3.52,.61,.88),
+            (7.75,-5.87,-3.04,.67,.91)])
         out.append(loft('predator_ponytail_tie',
-                        [rounded_box(-x,y,0,w,d) for x,y,w,d in
-                         ((7.90,6.48,.95,1.18),(7.45,6.95,1.01,1.25),(7.11,7.40,.94,1.12))],
-                        'hair',lambda j,i: ('ribbon','ribbon_light')[j]))
+                        [rounded_box(-x,y,-4.10,w,d) for x,y,w,d in
+                         ((6.72,5.22,.71,1.06),(6.68,5.38,.78,1.16),
+                          (6.53,5.73,.77,1.15),(6.48,5.86,.75,1.14),
+                          (6.44,6.02,.70,1.06))],
+                        'hair',lambda j,i: ('ribbon_dark','ribbon','cap_light','ribbon')[j]))
     return out
 
 
@@ -540,7 +543,7 @@ def build_cap(recipe):
         u, v = CAP_DOME_UV[:2]
         left = u + .5 + ((i+4) % (n//2)) * 63/(n//2)
         return left, v+profiles[j+1][-1], left+63/(n//2), v+profiles[j][-1]
-    out.append(loft('predator_cap_dome', crown, 'hat', cotton))
+    out.append(loft('predator_cap_crown', crown, 'hat', cotton))
 
     # The knot hugs the red band. Shape the two loops in cross-section,
     # pinch them at the knot and fold their outer edges back.
@@ -902,7 +905,10 @@ def build_rig(original, recipe, profile, wing_bones):
             tracks['body_motion']['rotation'] = keys([(t,[a,0,0]) for t,a in poses])
             tracks['world_motion']['position'] = keys([(t,[0,reach*math.sin(math.radians(a)),0]) for t,a in poses])
         if name == 'predator_bite':
-            tracks['face_mouth'] = {'scale': {'0': [1, 1, 1], '.2': [1.15, 1.25, 1], '.4': [1, 0.9, 1], '.8': [1, 1, 1]}}
+            # Part the lips on approach, then close on contact. The
+            # widest frame uses the authored face pixels at native size.
+            tracks['face_mouth'] = {'scale': {'0': [1, .83, 1], '.2': [1, 1, 1],
+                                             '.4': [1, .72, 1], '.8': [1, .9, 1]}}
         entry = {'duration': dur, 'loop': loop, 'tracks': tracks}
         if name == 'predator_dive':
             entry['parameters'] = {'tilt_max': 20, 'tilt_why': 'The airborne dive pitches the whole body nose-down at the prey below the perch.'}
@@ -996,7 +1002,7 @@ def audit_geometry(model, recipe):
                 for i in range(p['count'])]
 
     hair_pts = [pt for name in parts if 'hair' in name or 'bang' in name for pt in p_pts(name)]
-    cap_dome_pts = p_pts('predator_cap_dome')
+    cap_dome_pts = p_pts('predator_cap_crown')
     cap_band_pts = p_pts('predator_cap_band')
     bang_pts = [pt for name in parts if 'bang' in name for pt in p_pts(name)]
     body_pts = p_pts('predator_body_surface')

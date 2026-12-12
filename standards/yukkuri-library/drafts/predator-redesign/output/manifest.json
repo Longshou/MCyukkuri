@@ -23,9 +23,9 @@
   },
   "textures": {
     "neutral": "7aa38bb38ea6c5fe268b0509bc9a53eb7c8371e6824bd7449d9d5955c0438ef8",
-    "open_smile": "4d25dacfd350e00eab9ccd324c4253c1c0a19d709f9d590e2eca3cfd1fc2aed6",
+    "open_smile": "62a41367b2897996323abf9148dd9833359b475fef3e862ac9a3d6c35fbc9b89",
     "angry": "95d2855cff82b3a026538bfa5b9507b1815a5365821a41d78a74c7f53e607cae",
-    "biting": "080c3ce47d7094bf3cba8e4f125265fb2aed4c06b6aecf531fb63a2dc24b0770"
+    "biting": "1f6d10c1c1fb7227c087a45902fa1a7207636a63578bb3551e4dbf9e09e21a46"
   },
   "expression_patches": 35,
   "face_boxes": {

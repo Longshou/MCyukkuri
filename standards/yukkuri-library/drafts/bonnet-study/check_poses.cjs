@@ -29,9 +29,16 @@ function check(id) {
     // Only check attachments inside the accessory. Some actions deliberately
     // remove the entire hat, so its distance from the head is not a defect.
     const joints = id === 'reimu'
-        ? [-1,1].map(side=>['bow_knot',...['inner','middle','outer','hem','edge'].map(s=>'bow_'+s+'_'+side)])
-        : [['hat_base','hat_taper_1','hat_taper_2','hat_taper_3','hat_tip_bend','hat_tip','hat_tip_end'],
-           ['bow_left_outer','bow_left_inner','bow_knot','bow_right_inner','bow_right_outer']];
+        ? [-1,1].flatMap(side=>[
+            ['bow_knot',...['inner','middle','outer','hem','edge'].map(s=>'bow_'+s+'_'+side)],
+            ['bow_knot',...['top','mid','end','hem'].map(s=>'bow_tail_'+s+'_'+side)],
+            ...['bottom',0,1,2,3,'top'].map(j=>['bow_edge_'+side,'bow_frill_'+j+'_'+side])
+          ])
+        : [['brim_center','hat_base','hat_taper_1','hat_taper_2','hat_taper_3','hat_tip_bend','hat_tip','hat_tip_end'],
+           ['brim_center','brim_sides','brim_front','brim_back','brim_center'],
+           ['hat_base','hat_band','bow_knot'],
+           ['bow_left_outer','bow_left_inner','bow_knot','bow_right_inner','bow_right_outer'],
+           ['bow_left_tail','bow_knot','bow_right_tail']];
     let samples = 0;
     const issues = new Set();
     function sample(action,time,expression) {

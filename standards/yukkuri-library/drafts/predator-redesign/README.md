@@ -2,6 +2,8 @@
 
 蕾米莉亚和芙兰的成体候选只写入本目录与工作树的 `.local/`。现用制作源、游戏资源、其他体型和验收状态保持原样。
 
+芙兰把侧马尾收进鬓发，用红白发带标出束口。两种的咬取嘴型在 14×12 的格子里占 8×6 格，动作张到最大时保持原尺寸。张嘴笑、哈欠和哭泣等表情分别画出牙尖和唇线。嘴型按表情分组收在配方的 `mouth_tiles`，不改共用表情。
+
 ## 造型依据
 
 - [项目图录 EH02 第 3 页](../../../../wiki/art-references/ehentai/works/EH02.md)用来区分两种无胴体飞行轮廓。按[蕾米莉亚](../../../../wiki/hakkei-reference/lore/species/remilia/README.md)的短发和蝙蝠翼、[芙兰](../../../../wiki/hakkei-reference/lore/species/flandre/README.md)的枝状翼制作。背面、发色、后结与侧结、芙兰侧马尾和每翼四枚晶体沿用[项目参考](../../subspecies/predator/REFERENCES-RUNTIME.md)。

@@ -125,7 +125,7 @@ def run_selfcheck(out_dir, model):
         stage = Path(td)
 
         # 1. 4-angle turntable of the draft and current model (exact same camera!)
-        views = [(0, 10), (32, 12), (90, 10), (155, 14)]
+        views = [(0, 10), (-32, 12), (-90, 10), (155, 14)]
         size = [320, 300]
         new_views, old_views = [], []
         for az, el in views:
@@ -183,17 +183,36 @@ def run_selfcheck(out_dir, model):
             print(f'saved strip_{clip_id}.png')
 
 
+def detail_sheet(stage):
+    """Keep the jaw, cheeks and side tie legible without enlarging a thumbnail."""
+    frames, labels = [], []
+    for model, name in [('flandre', '芙兰'), ('remilia', '蕾米莉亚')]:
+        for angle, face, label in [(-30, 'neutral', '侧发'), (0, 'biting', '咬取'),
+                                   (0, 'open_smile', '张嘴笑'), (0, 'yawn_b', '哈欠')]:
+            opts = argparse.Namespace(
+                model=model, prop=None, clip='predator_bite' if face == 'biting' else 'idle',
+                face=face, partner=None, before=None, size=[280, 232], view=[angle, 6], node='node',
+                camera=[0, 6.8, 1.8, 13.0] if angle else [0, 6.8, 0, 11.6])
+            frames.append(preview.render_strip(opts, stage, [.2])[0])
+            labels.append(name+' · '+label)
+    path = stage / 'expressions.png'
+    preview.sheet(frames, labels, path, columns=4, cell=(280, 232))
+    return preview.media(path.name, '候选近景')
+
+
 def build_comparison_page(topic, decision, register_inbox=True):
     """Build the official old-vs-new comparison page using scripts/preview.py faces + video (--before-rev origin/main)."""
-    title = '捕食种造型对照 · 蕾米莉亚与芙兰'
+    title = '捕食种 · 芙兰侧发与小虎牙嘴型'
     with patched_preview_for_draft():
         face_args = argparse.Namespace(
             command='faces', topic=topic, title=title,
             pair=[
+                '咬取|predator_bite|biting|biting|0.2s',
                 '待机与小虎牙|idle|neutral|neutral|0s',
                 '张嘴笑|idle|open_smile|open_smile|0s',
+                '哈欠|idle|yawn_b|yawn_b|0s',
+                '大哭|idle|cry|cry|0s',
                 '生气|idle|angry|angry|0s',
-                '咬取|predator_bite|biting|biting|0.2s',
                 '噗咕|puff|cheek_puff|cheek_puff|0.4s',
                 '睡着|idle|sleep|sleep|0s',
             ],
@@ -205,7 +224,7 @@ def build_comparison_page(topic, decision, register_inbox=True):
         vid_args = argparse.Namespace(
             command='video', topic=topic, title=title,
             model=MODELS,
-            clip=['idle@neutral', 'waddle@neutral', 'predator_fly@open_smile', 'predator_flap@open_smile',
+            clip=['predator_bite@biting', 'waddle@neutral', 'predator_fly@open_smile', 'predator_flap@open_smile',
                   'predator_land@neutral', 'predator_tease_pin@open_smile', 'rump_dance@neutral'],
             sequence=None, transition_ticks=0, compare_snap=False,
             before=None, before_rev='origin/main', before_clip=None, before_face=None,
@@ -218,7 +237,7 @@ def build_comparison_page(topic, decision, register_inbox=True):
             decision=[decision], no_inbox=True,
         )
         with preview.staging(topic) as stage:
-            face_body = preview.faces(face_args, stage)
+            face_body = detail_sheet(stage) + preview.faces(face_args, stage)
             print('built faces comparison section', flush=True)
             vid_body = preview.video(vid_args, stage)
             studio = ROOT / '.local/previews/predator-redesign'
@@ -250,7 +269,7 @@ def main():
     ap.add_argument('--selfcheck', action='store_true', help='render offline inspection strips into .local/tmp/')
     ap.add_argument('--compare', action='store_true', help='generate old-vs-new preview.py page and register in inbox')
     ap.add_argument('--topic', default='predator-redesign')
-    ap.add_argument('--decision', default='请看两种软帽、发束、翅膀和虎牙与现有表情、动作是否协调。仅供对照，未替换游戏模型。')
+    ap.add_argument('--decision', default='请看芙兰的侧发是否贴合，蕾米和芙兰张嘴咬、笑、打哈欠时是否还显得太凶。')
     ap.add_argument('--no-inbox', action='store_true')
     args = ap.parse_args()
     if args.selfcheck:

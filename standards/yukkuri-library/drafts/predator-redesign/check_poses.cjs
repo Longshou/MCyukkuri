@@ -96,7 +96,7 @@ function check(model) {
     const rear = parts.filter(p => p.name.startsWith('predator_hair_back_'));
     const wing = parts.filter(p => /^predator_(wing|membrane|crystal)_/.test(p.name));
     const crown = parts.find(p => p.name === 'predator_hair_crown');
-    const hat = parts.filter(p => ['predator_cap_band','predator_cap_brim_base','predator_cap_dome'].includes(p.name));
+    const hat = parts.filter(p => ['predator_cap_band','predator_cap_brim_base','predator_cap_crown'].includes(p.name));
     assert.equal(hat.length,3);
     assert.equal(shoulders.length, 2);
     const pose = new RuntimePose(model, 1, revision);

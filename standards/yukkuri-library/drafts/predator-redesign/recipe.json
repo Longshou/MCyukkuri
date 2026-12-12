@@ -77,7 +77,22 @@
     "fold_yaw": -23.0,
     "fold_roll": -18.0
   },
-  "closed_lips": [
+  "mouth_tiles": [
+    ["biting", 3, ["....WWWWWW....","...WBBMMBBW...","...WBMMMMBW...","...WMTLLTMW...","....WTTTTW....",".....WWWW....."]],
+    ["open_smile", 2, ["..WW......WW..","...WWWWWWWW...","...WBBMMBBW...","...WBMSSMBW...","....WSTTSW....",".....WWWW....."]],
+    ["blank_happy flick_dull flushed_smile happy hollow_smile non_yukkuri_rave sparkle teary_smile teary_smile_b", 3, ["...WWWWWWWW...","...WBBMMBBW...","...WBMLLMBW...","....WTTTTW....",".....WWWW....."]],
+    ["sukkiri_grin sukkiri_manic", 2, ["..AAAAAAAAAA..","..ABBMMMMBBA..","..ABMMMMMMBA..","...AMTLLTMA...","...ATTTTTTA...","....AAAAAA...."]],
+    ["chewing drool drool_b satisfied waking", 3, ["....WWWWWW....","...WBBMMBBW...","...WBMTTMBW...","....WTTTTW....",".....WWWW....."]],
+    ["open_drool open_drool_b", 3, ["....WWWWWW....","...WBBMMBBW...","...WBMMMMBW...","...WMTTTTMW...","....WTTTTW....",".....WWWW....."]],
+    ["yawn", 3, [".....WWWW.....","....WBMMBW....","....WMMMMW....","....WMTTMW....","....WTTTTW....",".....WWWW....."]],
+    ["yawn_b", 2, [".....AAAA.....","....ABMMBA....","...ABMMMMBA...","...AMMMMMMA...","...AMTLLTMA...","....ATTTTA....",".....AAAA....."]],
+    ["dying dying_b dying_blank dying_closed dying_closed_b remains_drowned remains_natural remains_sick", 3, [".....WWWW.....","....WBMMBW....","...WMMMMMMW...","....WSTTSW....",".....WWWW....."]],
+    ["blank_cry blank_cry_b cry cry_b open_cry open_cry_b pin_cry pin_cry_b pressed_cry squeezed_cry_tears sukkiri_squeeze", 3, [".....AAAA.....","....ABMMBA....","...ABMMMMBA...","...AMMMMMMA...","...AMTLLTMA...","...AATTTTAA...",".....AAAA....."]],
+    ["surprise", 3, [".....WWWW.....","....WBMMBW....","....WMMMMW....","....WMTTMW....",".....WWWW....."]],
+    ["tongue_cry tongue_cry_b", 3, [".....AAAA.....","....ABMMBA....","...ABMMMMBA...","....AMTTMA....","....ATLLTA....",".....ATTA.....","......AA......"]],
+    ["dead_tongue remains_violent", 3, [".....WWWW.....","....WBMMBW....","....WMMMMW....","....WMTTMW....",".....WLTW.....",".....WTTW.....","......WW......"]],
+    ["neutral", 2, ["..WW......WW..","...WWWWWWWW...","...WBBMMBBW...","...WBSSSSBW...","....WSSSSW....",".....WWWW....."]],
+    ["angry", 3, ["....WWWWWW....","...WBBMMBBW...","..WMBMMMMBMW..","..WMMWWWWMMW..","..WWW....WWW.."]],
     ["afraid", 4, ["....WW..WW....","...WB.WW.BW...","....W....W...."]],
     ["down_angry pressed_teary sad squeezed_frown squeezed_frown_b teary teary_b", 3, ["......WW......",".....W..W.....","....WB..BW....","...W.W..W.W..."]],
     ["angry_stare", 4, ["....WWWWWW....","...WB....BW...","..W.W....W.W.."]],
@@ -97,63 +112,5 @@
     ["sneer", 3, ["..........W...","...W.....WW...","....W...WBW...","....WBWW.W....",".....W........"]],
     ["sukkiri_smug", 4, ["..W...WW...W..","..W..W..W..W..","...WW....WW...","...WB....BW...","....W....W...."]],
     ["thinking", 4, ["....WWWWWW....","....WB..BW....",".....W..W....."]]
-  ],
-  "fang_mouths": {
-    "neutral": [
-      "..............",
-      "..............",
-      "..WW......WW..",
-      "...WWWWWWWW...",
-      "...WBBMMBBW...",
-      "...WBSSSSBW...",
-      "....WSSSSW....",
-      ".....WWWW.....",
-      "..............",
-      "..............",
-      "..............",
-      ".............."
-    ],
-    "open_smile": [
-      "..............",
-      ".AA........AA.",
-      "..AAAAAAAAAA..",
-      "..ABBMMMMBBA..",
-      "..ABMMMMMMBA..",
-      "..AMMTTTTMMA..",
-      "...ATLLLLTA...",
-      "...ATTTTTTA...",
-      "....ATTTTA....",
-      ".....AAAA.....",
-      "..............",
-      ".............."
-    ],
-    "angry": [
-      "..............",
-      "..............",
-      "..............",
-      "....WWWWWW....",
-      "...WBBMMBBW...",
-      "..WMBMMMMBMW..",
-      "..WMMWWWWMMW..",
-      "..WWW....WWW..",
-      "..............",
-      "..............",
-      "..............",
-      ".............."
-    ],
-    "biting": [
-      "....AAAAAA....",
-      "..AABBBBBBAA..",
-      ".AMBBMMMMBBMA.",
-      ".AMBBMMMMBBMA.",
-      ".AMMBMMMMBMMA.",
-      ".AMMMMMMMMMMA.",
-      ".AMMTTTTTTMMA.",
-      "..ATLLLLLLTA..",
-      "..ATTTTTTTTA..",
-      "...AATTTTAA...",
-      ".....AAAA.....",
-      ".............."
-    ]
-  }
+  ]
 }

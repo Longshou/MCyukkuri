@@ -2,7 +2,7 @@
   "status": "draft_pending_user_approval",
   "scope": "adult flandre draft only (no assembled or runtime changes)",
   "audit": {
-    "part_count": 83,
+    "part_count": 82,
     "triangle_count": 7754,
     "bone_count": 273,
     "hair_top_y": 10.09,
@@ -23,9 +23,9 @@
   },
   "textures": {
     "neutral": "0020ff77146563b24f42320fd37cb28be9a315393c4aa26d76a94d566cafbd3f",
-    "open_smile": "82d13c81944282be363b8d415ae05a7eb425a6d641d81056b7d6b4257c16bc13",
+    "open_smile": "44cb3ba0fb8323f868e21fc43cbd884d60812e2ac2b7e6fe9d9171378080dcb6",
     "angry": "2f4dbf4b03d63ee2d33de3e13eca4aceb25f07b202c44a772d842d3cb3c2b4fa",
-    "biting": "a1e971bbee09687bc67e87bd27837265500af5a3a2b37be354caa4aeedbc26dd"
+    "biting": "29927d236f521acba64cb816bb3ab1a87fead6dc71233f96cdeb6caa9c5904b6"
   },
   "expression_patches": 35,
   "face_boxes": {
