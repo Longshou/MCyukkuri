@@ -481,7 +481,7 @@
           "clip": "doze_off",
           "intensity": 1,
           "tempo": 1,
-          "faces": [[0, "sleepy"]]
+          "faces": [[0, "yawn"], [0.5, "sleepy"]]
         }
       ]
     },

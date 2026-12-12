@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.life;
 
+import io.github.longshou.mcyukkuri.social.Temperament;
 import java.util.HashMap;
 import java.util.UUID;
 
@@ -13,6 +14,12 @@ public final class HungerDrive {
 
     /** Below this nutrition the plan forages, begs and scavenges (the same line as {@code hasUrgentNeed}). */
     public static final float URGENT = 30;
+    /** Timid crop thieves yield almost at once. Bold, selfish eaters risk another second, never a swallow. */
+    static int cropYieldTick(Temperament traits, int bite, int swallow) {
+        double defiance = .65 * (1 - traits.timid()) + .35 * traits.selfish();
+        return Math.min(bite + 2 + (int) (22 * Temperament.ramp(defiance, .25, .80)), swallow - 1);
+    }
+
     /** A food sighting that could not be walked to is left alone this long unless the creature has moved on. */
     static final int REJECT_TICKS = 600;
     /** Moving this far from where the sighting was refused is a changed condition: the route is asked again. */

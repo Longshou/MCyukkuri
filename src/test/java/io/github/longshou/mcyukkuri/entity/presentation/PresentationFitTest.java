@@ -144,6 +144,18 @@ class PresentationFitTest {
         assertEquals("droop", PresentationFit.clipFor(R, "droop", "happy"), "a clip with no other clip stays");
     }
 
+    @Test void hungerCannotHoldOverAWatchedOrConfrontingPose() {
+        for (String[] pair : List.of(new String[]{"crouch_watch", "thinking"}, new String[]{"stand_ground", "angry_stare"})) {
+            var watch = new Watch();
+            watch.observe(R, "open_drool", "run", 0, "reimu", true, null, "NONE", 0);
+            assertTrue(watch.canCarry(R, "waddle"));
+            assertFalse(watch.canCarry(R, pair[0]));
+            String shown = watch.enforce(R, pair[1], false, !watch.canCarry(R, pair[0]), 7, new java.util.ArrayList<>());
+            assertEquals(pair[1], shown);
+            assertTrue(PresentationFit.fits(shown, pair[0]));
+        }
+    }
+
     @Test void aShiverAndAStartleEaseAndSameFamilyChangesStillRead() {
         var out = new java.util.ArrayList<Misfit>();
         var thunder = new Watch();

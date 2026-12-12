@@ -19,7 +19,8 @@ public final class PileContact {
     public PileContact(YukkuriEntity entity) { this.entity = entity; }
     public void reset() { contact = 0; }
     /** Within the distance at which this animal takes (or waits for) the pile's single mouth slot. */
-    public boolean near(ForagePileBlockEntity pile) { return entity.distanceToSqr(pile.standPoint(entity)) < NEAR_SQR; }
+    public boolean near(ForagePileBlockEntity pile) { return near(pile.standPoint(entity)); }
+    public boolean near(Vec3 stand) { return entity.distanceToSqr(stand) < NEAR_SQR; }
     /** One tick of the final approach and contact; true when the mouth has stayed on the pile long enough. */
     public boolean tick(ForagePileBlockEntity pile) {
         contact = approach(pile, .65) == SurfaceApproach.Result.ARRIVED ? contact + 1 : 0;
@@ -30,7 +31,7 @@ public final class PileContact {
     public SurfaceApproach.Result approach(ForagePileBlockEntity pile, double speed) {
         long now = entity.level().getGameTime();
         Vec3 stand = pile.standPoint(entity);
-        if (near(pile)) {
+        if (near(stand)) {
             // The reservation expires during a meal. Its first user can still physically occupy the feeding side.
             var other = SurfaceApproach.occupant(entity, stand);
             if (other != null && atStand(other, pile.standPoint(other)) || !pile.reserve(entity.getUUID(), now)) {

@@ -448,6 +448,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         if (face.isEmpty() && component(YukkuriComponents.MOUTH).isStashedFull())
             face = StateOverrides.face(isPanicking() || status().reactions().threat().responding() ? "mouth.full_worried" : "mouth.full");
         if (face.isEmpty()) face = life.urgeFace();
+        if (face.isEmpty() && !life.watchMoment().isEmpty()) face = Moments.face(life.watchMoment(), 0, "");
         return face.isEmpty() ? EcologyPresentation.hungerActivityFace(this) : face;
     }
     /** Bolting or in a threat response (retreating, hiding): a body in flight is not fighting, scorning or sanctioning. */

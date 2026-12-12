@@ -757,6 +757,11 @@ public final class YukkuriLife {
     public int mealTicks(){ return meal.mealTicks(); }
     /** Own task state for meal, expulsion and camp coordination. */
     public BlockPos raidDen() { return task == Task.RAID ? denRaid.den() : null; }
+    public String watchMoment() { return denRaid.watchMoment(); }
+    public boolean grippingFood() {
+        return entity.component(YukkuriComponents.MOUTH).purpose() == MouthOccupancy.Purpose.STALL_FOOD
+                || task == Task.RAID && mealTicks() == 0 && denRaid.atPile();
+    }
     public boolean seesRaid(YukkuriEntity peer, BlockPos site) { return peer.life().denRaid.visibleTo(entity, site); }
     void answerRaid(BlockPos site) {
         if (task == Task.NONE && denRaid.join(site)) task = Task.RAID;
@@ -1143,7 +1148,10 @@ public final class YukkuriLife {
         return fed;
     }
     public boolean beginCropMeal(ItemStack serving, BooleanSupplier harvest) { return meal.beginHarvestMeal(serving, harvest); }
-    public void warnedAtCrop() { meal.warnedAtCrop(); }
+    public void warnedAtCrop(UUID guard, BlockPos crop) {
+        avoidField(crop);
+        meal.warnedAtCrop(guard);
+    }
     public boolean avoidsField(BlockPos at) {
         return scolded() && avoidedFields.keySet().stream().anyMatch(site -> site.distSqr(at) <= 64);
     }

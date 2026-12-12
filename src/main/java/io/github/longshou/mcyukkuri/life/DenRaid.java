@@ -56,6 +56,8 @@ final class DenRaid implements MotorOwner {
     DenRaid(YukkuriEntity body) { this.body = body; contact = new PileContact(body); }
 
     BlockPos den() { return den; }
+    boolean atPile() { return lastStand != null && contact.near(lastStand); }
+    String watchMoment() { return watchUntil > 0 ? signal : ""; }
     @Override public boolean active() { return den != null; }
     String activity() { return lootEaten || watchUntil > 0 || rushAt != 0 ? Behaviors.IDLE : Behaviors.SEEK_FOOD; }
 

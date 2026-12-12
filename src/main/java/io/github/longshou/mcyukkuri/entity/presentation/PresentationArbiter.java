@@ -279,13 +279,13 @@ public final class PresentationArbiter {
         String keepsake = e.keepsake().pendingDeclared();
         String weather = e.status().reactions().weather().pendingDeclared();
         String encounter = e.getNavigation() instanceof YukkuriGroundNavigation nav ? nav.pendingDeclared() : "";
-        // A one-shot row declares its face at preparation, before the gesture reaches its accent.
+        // A one-shot declares its face at preparation. A loop can keep only a compatible previous face.
         String row = state.reactionMoment();
         // A fighter answering a blow resumes its glare when the hurt flash ends. A bout has its own charge beats.
         boolean answering = e.hurtTicks() == 0 && FaceMood.of(shownFace) == FaceMood.ANGRY
                 && tradingBlows(e) && wantedFace.equals(impactFace());
-        boolean fresh = (e.getAnimationStartTick() == now && !row.isEmpty() && !Moments.loop(row)
-                && e.getAnimationId().equals(Moments.clip(row)) && shownFace.equals(state.reactionFace()))
+        boolean fresh = (!row.isEmpty() && clip.equals(Moments.clip(row)) && shownFace.equals(state.reactionFace())
+                && (e.getAnimationStartTick() == now && !Moments.loop(row) || !fitWatch.canCarry(rules, clip)))
                 || answering
                 || (!keepsake.isEmpty() && declared(e, keepsake).equals(shownFace))
                 || (!weather.isEmpty() && declared(e, weather).equals(shownFace))
@@ -503,13 +503,11 @@ public final class PresentationArbiter {
             if (!mood.equals(rest) && !angerOnFlight(e, mood)) return from("mood", "", mood);
         }
         // What the body is doing right now keeps its own face; hunger, tiredness and mild injury do not repaint it.
+        if (e.life().grippingFood()) return physical("mouth.grip");
         String activity = e.activityFace();
         if (!activity.isEmpty()) {
             // A predator pursuing prey keeps its own hunt/tease face (angry_stare -> playful open_smile) without FaceGate clamping it to a gentle closed_smile.
             if (e.predator().hunting() && e.predator().pursuing()) exempt = true;
-            // A lunge closes the mouth for the effort, even if the approach was hungry.
-            if (clip.equals(YukkuriAction.LUNGE_RAM.id()) && !PresentationFit.fits(activity, clip))
-                return physicalFace(from("clip", clip, StateOverrides.clipFace(clip)));
             return from("activity", e.getBehaviorId(), activity);
         }
         // Danger and contact keep their reaction faces; ordinary clips use the existing dry presets.

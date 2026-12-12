@@ -231,6 +231,12 @@ public final class PresentationFit {
         private record Bridge(String to, String face, long until) {}
         private Bridge bridge;
 
+        /** A held face cannot follow a new gesture across an incompatible change of motion. */
+        public boolean canCarry(Rules r, String nextClip) {
+            Shown last = recent.peekFirst();
+            return last == null || last.face == null || fits(r, last.id, last.face, r.clips.get(nextClip));
+        }
+
         /** A cold body opens its eyes in a worried pose before the recoil starts. */
         public long recoilLeadIn(Rules r, String clip) {
             return clip.equals("startle") && bridge != null && bridge.face.equals("confused_small")

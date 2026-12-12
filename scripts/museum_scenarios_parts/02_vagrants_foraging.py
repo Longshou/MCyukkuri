@@ -697,7 +697,7 @@ def _raid_beats(window, trace):
         ('host', 'sad.den_raided_after'): 'sad_look_around_down_angry_long',
         ('guest', 'sad.den_raided_after'): 'sad_droop_teary_long',
     }
-    shown, accepted, responses = {}, {}, []
+    shown, accepted, responses, closings = {}, {}, [], []
     for (name, sem), expected in wanted.items():
         step = rows[expected]['steps'][0]
         face, clip = step['faces'][0][1], step['clip']
@@ -706,12 +706,17 @@ def _raid_beats(window, trace):
                 return f'Wrong {name} row for {sem} at {at}: {row}'
             # Allow a short transition into the published clip, then require twelve consecutive matching frames.
             for t in range(at, at + 21):
+                if (sem in ('neutral.bandit_scout', 'anger.bandit_rally') and t in frames[name]
+                        and frames[name][t]['animation'] == clip and frames[name][t]['face'] != face):
+                    return f'{name} started {clip} without {face} at {t}'
                 if all(k in frames[name] and frames[name][k]['face'] == face and frames[name][k]['animation'] == clip
                        for k in range(t, t + 12)):
                     shown.setdefault(sem, t)
                     accepted.setdefault(sem, (name, at))
                     if sem in ('anger.den_raid_defend', 'fear.den_raided'):
                         responses.append(t)
+                    if sem == 'sad.den_raided_after':
+                        closings.append((name, at))
                     print(demo_digest.moment_line(dict(kind='face', pos=f't={t}', actor=_RAID_TXT[name], sem=sem,
                                                        face=face, clip=clip, id=row, **{'from': 'row'})))
                     break
@@ -749,6 +754,12 @@ def _raid_beats(window, trace):
             mouth = [{'item': f'minecraft:{food}', 'n': 1}] if take <= t < release else []
             if t not in states or states[t]['hold']['mouth'] != mouth:
                 return f'{name} mouth mismatch at {t} (take={take}, {outcome}={end})'
+        if states[take - 1]['face'] != 'pursed':
+            return f'{name} lost the effort face before contact at {take}'
+        effort = next(t for t in range(approach, take) if states[t]['face'] == 'pursed')
+        for t in range(effort, escape if name == 'mate' else take):
+            if states[t]['face'] == 'open_drool':
+                return f'{name} resumed craving during contact or carry at {t}'
         pos = states[take]['p']
         if approach not in states or math.dist(states[approach]['p'], pos) < 3 or math.dist(pos, (x + .5, FEET, z - 1.5)) > .6:
             return f'{name} did not reach the feeding side at {take}: {pos}'
@@ -764,8 +775,7 @@ def _raid_beats(window, trace):
 
     if max(approaches) >= min(takes):
         return f'The band must rush together before taking food: {approaches}, {takes}'
-    defend, loss = shown['anger.den_raid_defend'], shown['sad.den_raided_after']
-    inspector, inspected = accepted['sad.den_raided_after']
+    defend = shown['anger.den_raid_defend']
     for key in ('anger.den_raid_defend', 'fear.den_raided'):
         name, response = accepted[key]
         first = min(takes)
@@ -781,13 +791,15 @@ def _raid_beats(window, trace):
                 continue
         if response not in takes:
             return f'{name} answered at {response} without a take or completed wake'
-    if inspected <= max(*takes, max(responses) + 11):
-        return f'Inspection {inspected} before the end of takes {takes} and responses {responses}'
-    for name in ('raider', 'mate'):
-        if inspected not in frames[name] or math.dist(tuple(map(math.floor, frames[name][inspected]['p'])), (x - 1, FEET, z - 2)) <= 6:
-            return f'{name} has not left the open area around the pile at {inspected}'
-    if not re.search(rf'uuid={_RAID_TXT[inspector]} t={inspected} [^\n]*den raid loss inspected [^\n]*stock=0 shown=true', window):
-        return f'No empty pile inspection by {inspector} at {inspected}'
+    for inspector, inspected in closings:
+        if inspected <= max(*takes, max(responses) + 11):
+            return f'{inspector} inspected at {inspected} before the end of takes {takes} and responses {responses}'
+        for name in ('raider', 'mate'):
+            if inspected not in frames[name] or math.dist(tuple(map(math.floor, frames[name][inspected]['p'])), (x - 1, FEET, z - 2)) <= 6:
+                return f'{name} has not left the open area around the pile at {inspected}'
+        if not re.search(rf'uuid={_RAID_TXT[inspector]} t={inspected} [^\n]*den raid loss inspected [^\n]*stock=0 shown=true', window):
+            return f'No empty pile inspection by {inspector} at {inspected}'
+    loss = min(at for _, at in closings)
     if any('cry' in st['face'] or 'teary' in st['face'] for t, st in frames['host'].items() if defend <= t < loss):
         return 'Bold defender cried during the confrontation'
 
