@@ -121,6 +121,8 @@ function check(model) {
     const rear = parts.filter(p => p.name.startsWith('predator_hair_back_'));
     const wing = parts.filter(p => /^predator_(wing|membrane|crystal)_/.test(p.name));
     const crown = parts.find(p => p.name === 'predator_hair_crown');
+    const bangs = parts.filter(p => p.name.startsWith('predator_bang_'));
+    assert.equal(bangs.length, 7);
     const hat = parts.filter(p => ['predator_cap_band','predator_cap_brim_base','predator_cap_crown'].includes(p.name));
     assert.equal(hat.length,3);
     assert.equal(shoulders.length, 2);
@@ -145,6 +147,7 @@ function check(model) {
             if (!warnings.has(key)) warnings.set(key,time);
         }
         for (const p of shoulders) contact(p, rear);
+        for (const p of bangs) contact(p, [crown]);
         contact(crown,hat);
         if (action.startsWith('predator_')) {
             let lowest = Infinity;

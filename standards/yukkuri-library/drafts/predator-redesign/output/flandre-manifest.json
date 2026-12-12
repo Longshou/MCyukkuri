@@ -2,8 +2,8 @@
   "status": "draft_pending_user_approval",
   "scope": "adult flandre draft only (no assembled or runtime changes)",
   "audit": {
-    "part_count": 83,
-    "triangle_count": 7690,
+    "part_count": 84,
+    "triangle_count": 8010,
     "bone_count": 273,
     "hair_top_y": 10.09,
     "cap_height_span": [
@@ -12,8 +12,8 @@
     ],
     "cap_volume_height": 5.642,
     "bang_z_range_below_y8": [
-      -5.4,
-      -3.97
+      -5.43,
+      -3.94
     ],
     "body_front_z": -4.83,
     "hair_above_band_max_norm_r": 0.903,

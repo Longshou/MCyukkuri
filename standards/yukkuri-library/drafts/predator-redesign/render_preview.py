@@ -183,6 +183,26 @@ def run_selfcheck(out_dir, model):
             print(f'saved strip_{clip_id}.png')
 
 
+def fringe_sheet(stage, models, candidate):
+    """Frame both foreheads at the same scale, independent of hat and wing size."""
+    frames, labels = [], []
+    names = {'flandre': '芙兰', 'remilia': '蕾米莉亚', 'reimu': '灵梦', 'marisa': '魔理沙'}
+    size = (420, 266)
+    with tempfile.TemporaryDirectory(dir=stage) as td:
+        work = Path(td)
+        original = preview.before_checkout('origin/main', work, models)
+        preview.write_json(work / 'camera.json', {'center': [0, 5.7, -3], 'radius': 6.0})
+        for model in models:
+            for source, label in [(original, '游戏原版'), (candidate, '本次调整')]:
+                opts = argparse.Namespace(model=model, prop=None, clip='idle', face='neutral',
+                                          before=str(source), partner=None, size=size, view=[0, 0], node='node')
+                frames.append(preview.render_strip(opts, work, [0], before=True)[0])
+                labels.append(names[model]+' · '+label)
+    path = stage / 'fringe.png'
+    preview.sheet(frames, labels, path, columns=2, cell=size)
+    return preview.media(path.name, '正面同机位 · 刘海与眉眼')
+
+
 def detail_sheet(stage):
     """Keep the jaw, cheeks and side tie legible without enlarging a thumbnail."""
     frames, labels = [], []
@@ -202,8 +222,8 @@ def detail_sheet(stage):
 
 def build_comparison_page(topic, decision, register_inbox=True):
     """Build the official old-vs-new comparison page using scripts/preview.py faces + video (--before-rev origin/main)."""
-    title = '捕食种 · 蕾米和芙兰的短刘海'
-    with patched_preview_for_draft():
+    title = '蕾米和芙兰 · 原版长度的七束刘海'
+    with patched_preview_for_draft() as overlay:
         face_args = argparse.Namespace(
             command='faces', topic=topic, title=title,
             pair=[
@@ -237,7 +257,7 @@ def build_comparison_page(topic, decision, register_inbox=True):
             decision=[decision], no_inbox=True,
         )
         with preview.staging(topic) as stage:
-            face_body = detail_sheet(stage) + preview.faces(face_args, stage)
+            face_body = fringe_sheet(stage, MODELS, overlay) + detail_sheet(stage) + preview.faces(face_args, stage)
             print('built faces comparison section', flush=True)
             vid_body = preview.video(vid_args, stage)
             studio = ROOT / '.local/previews/predator-redesign'
@@ -269,7 +289,7 @@ def main():
     ap.add_argument('--selfcheck', action='store_true', help='render offline inspection strips into .local/tmp/')
     ap.add_argument('--compare', action='store_true', help='generate old-vs-new preview.py page and register in inbox')
     ap.add_argument('--topic', default='predator-redesign')
-    ap.add_argument('--decision', default='请看短刘海是否自然、眉眼是否清楚。两种的腮红均沿用公共表情。')
+    ap.add_argument('--decision', default='请对照左侧原版，看右侧刘海的长度和发梢宽度是否自然，咬取时眉眼是否清楚。')
     ap.add_argument('--no-inbox', action='store_true')
     args = ap.parse_args()
     if args.selfcheck:

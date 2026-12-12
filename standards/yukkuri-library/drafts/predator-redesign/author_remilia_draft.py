@@ -423,33 +423,37 @@ def build_hair(recipe):
             return (u, v + scale*(rows[-1][0]-rows[j+1][0]), r, v + scale*(rows[-1][0]-rows[j][0]))
         out.append(loft('predator_'+name, [rounded_box(x,y,z,w,d) for y,x,z,w,d in rows], bone, paint))
 
-    # Broad, offset lower spans keep the part short and free of the
-    # eyebrows. A single step on one edge breaks the outline at the tip.
-    # Each row holds tip and root spans, tip height, step and inset.
+    # Keep the original seven lock lengths. Stagger their roots so the
+    # narrow tips fall between and outside the brows, not across them.
+    # root x, half width, tip x, half width, tip height, depth inset
     if recipe['id'] == 'remilia':
         fringe = [
-            (-6.13,-4.33, -5.87,-3.53, 6.71, .57,.25),
-            (-4.93,-2.37, -4.40,-1.49, 7.54,-.43,.10),
-            (-2.85,  .28, -1.89, 1.49, 7.13,-1.46,0),
-            ( -.12, 2.45,   .66, 3.73, 7.38, 1.06,.14),
-            ( 1.98, 4.78,  2.66, 5.15, 7.63,-.58,.06),
-            ( 4.35, 6.21,  3.94, 5.93, 6.92,-.60,.26)]
+            (-4.96,1.16,-5.34,.53,5.96,.24),
+            (-3.27,1.19,-3.53,.62,7.04,.11),
+            (-1.65,1.03,-1.47,.40,6.54,.17),
+            (  .28,1.31, -.12,.36,6.02,0),
+            ( 1.94,1.05, 1.59,.46,6.71,.09),
+            ( 3.48,1.10, 3.66,.59,7.12,.16),
+            ( 5.01,1.09, 5.42,.51,6.04,.26)]
     else:
         fringe = [
-            (-6.10,-4.27, -5.80,-3.67, 6.97, .45,.20),
-            (-4.69,-1.32, -5.22,-2.41, 7.55, .61,.12),
-            (-1.90,  .85, -2.93,  .18, 7.26,-.79,.03),
-            (  .48, 3.43,  -.21, 2.96, 7.39, 2.07,.13),
-            ( 2.91, 4.82,  2.06, 4.81, 7.59, .56,.06),
-            ( 4.44, 6.20,  3.68, 5.82, 6.70,-.52,.24)]
-    for i, (a, b, root_a, root_b, y, step, inset) in enumerate(fringe):
+            (-4.93,1.14,-5.17,.47,6.11,.25),
+            (-3.44,1.18,-3.78,.57,7.11,.16),
+            (-1.96,1.12,-1.58,.43,6.69,.07),
+            ( -.38,1.32,  .16,.37,6.08,0),
+            ( 1.52,1.08, 1.46,.42,6.51,.16),
+            ( 3.18,1.19, 3.55,.63,7.01,.10),
+            ( 4.98,1.14, 5.37,.52,5.93,.23)]
+    for i, (root, width, tip, end, y, inset) in enumerate(fringe):
         rows = []
-        for height, blend, cut, depth in (
-                (y, 0, 1, .12), (y+.23,.06,1,.06), (y+.31,.13,0,.04),
-                (8.21,.43,0,0), (8.78,.78,0,.21), (9.53,1,0,.75)):
-            left = a+(root_a-a)*blend - min(0,step)*cut
-            right = b+(root_b-b)*blend - max(0,step)*cut
-            rows.append((height, (left+right)/2, -flat+inset+depth+.55, (right-left)/2, .55))
+        for height, sweep, spread, depth in (
+                (y, 0, 0, .14), (y+.30,.05,.04,.10),
+                (y+.36,.13,.36,.07), (y+.70,.20,.45,.04),
+                (y+.77,.32,.75,.02), (8.23,.59,1,0),
+                (8.78,.79,1,.21), (9.53,1,.95,.75)):
+            x = tip + (root-tip)*sweep
+            w = end + (width-end)*spread
+            rows.append((height, x, -flat+inset+depth+.55, w, .55))
         lock('bang_'+str(i), 'bangs', rows)
 
     # Tuck two cheek curls under the outer fringe. The adjacent panels flare

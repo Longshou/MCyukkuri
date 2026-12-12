@@ -2,8 +2,8 @@
   "status": "draft_pending_user_approval",
   "scope": "adult remilia draft only (no assembled or runtime changes)",
   "audit": {
-    "part_count": 71,
-    "triangle_count": 7338,
+    "part_count": 72,
+    "triangle_count": 7658,
     "bone_count": 265,
     "hair_top_y": 10.09,
     "cap_height_span": [
@@ -13,7 +13,7 @@
     "cap_volume_height": 5.642,
     "bang_z_range_below_y8": [
       -5.43,
-      -3.95
+      -3.93
     ],
     "body_front_z": -4.83,
     "hair_above_band_max_norm_r": 0.903,

@@ -131,11 +131,11 @@ def compare(video):
         with patch.object(preview, 'ROOT', STAGE), patch.object(preview.subprocess, 'run', local_node):
             return renderer(*args, **kwargs)
 
-    common = [TOPIC, '--title', '灵梦与魔理沙 · 方块发束精修', '--before-rev', 'origin/main',
+    common = [TOPIC, '--title', '灵梦与魔理沙 · 刘海长度对照', '--before-rev', 'origin/main',
               '--size', '420', '380', '--no-inbox', '--model', *MODELS]
     with patch.object(preview, 'render_strip', render), patch.object(preview, 'OUT', OUT.parent):
         cmds = [['faces', *common, '--view', '16', '9', '--pair', '待机|idle|neutral|neutral|0s',
-                 '--decision', '请看右侧刘海、侧发和后发的层次与方块质感。头饰和辫子保持原样，未替换游戏模型。']]
+                 '--decision', '魔理沙按原版长度，灵梦中央比原版略短。请看右侧发梢和眉眼间距。头饰、辫子保持原样。']]
         if video:
             cmds.append(['video', *common, '--append', '--view', '0', '8', '--view', '48', '13', '--view', '145', '12',
                          '--clip', 'waddle@open_smile', 'stretch@angry'])
@@ -147,6 +147,8 @@ def compare(video):
 
 def attach_portraits():
     """Append studio stills only to the page for the same hair export."""
+    sys.path.insert(0, str(LIB / 'drafts/predator-redesign'))
+    from render_preview import fringe_sheet
     target = OUT / 'index.html'
     page = target.read_text(encoding='utf-8')
     images = ''
@@ -155,8 +157,12 @@ def attach_portraits():
         if image.stat().st_mtime_ns < (OUT / (species+'.bbmodel')).stat().st_mtime_ns:
             raise ValueError('Stale portrait: ' + species)
         images += preview.media(image.name, name+' · Blender 静态模型')
+    front = fringe_sheet(OUT, MODELS, STAGE)
+    if front not in page:
+        page = page.replace('<h2>', front+'<h2>', 1)
     if images not in page:
-        target.write_text(page.replace('</body>', images+'</body>'), encoding='utf-8')
+        page = page.replace('</body>', images+'</body>')
+    preview.atomic_write_text(target, page)
 
 
 if __name__ == '__main__':
