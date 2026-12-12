@@ -79,8 +79,8 @@
     "standards/yukkuri-library/interactions/braid-water-rescue/author.py": "8c75d72815692d574414af8bfe7bad8ff6735268",
     "standards/yukkuri-library/motions/variants/contact-safe/author.py": "bfc0a8e17e180bf1d4e9242cbae9077bd7e3bd45",
     "standards/yukkuri-library/motions/variants/contact-safe/braid_chain.py": "cc4afdcad5f7e8c52363047d43d9507609b7b4e1",
-    "standards/yukkuri-library/motions/variants/lore/aquatic_tools.py": "9b126652a0c48b5f9e57c715d97569dfc7ccfc41",
-    "standards/yukkuri-library/motions/variants/lore/author.py": "ac4edd39a27a0ad0eee3f7c1f7de75e7db0f5581",
+    "standards/yukkuri-library/motions/variants/lore/aquatic_tools.py": "4e6cf97279d8dae97eae5eb3cf0933b0de269608",
+    "standards/yukkuri-library/motions/variants/lore/author.py": "a360fa5ad68e448010bdc1a10d189ce6d7fe1ca4",
     "standards/yukkuri-library/motions/variants/lore/braid_keys.py": "e0ed040203b9906177838e1e7d89234a02b3b4c2",
     "standards/yukkuri-library/motions/variants/lore/carry_hold_preview.py": "ad5c78bdf1d40cbe93cc18783c525e529d78315e",
     "standards/yukkuri-library/motions/variants/lore/hat.py": "8743db01ac57aeac076d35fc79b491912e964f48",
@@ -154,10 +154,10 @@
     "placement-fit": "107c74b3244c1a37"
   },
   "input_slices": {
-    "lore_recipe_slice": "5c5ffed6a173090cba2808825ca5f52f6392cdd32dab1d2fc710baddef30647d",
+    "lore_recipe_slice": "2700167074e8d1f4d428a8e96373c42e669b70846bfe89b761590f4a410ef630",
     "texture_names": "bf7509a89eae15844f47cfa513c41211d9f760f5fbe7402558a5fe934ac5c5c1"
   },
   "output_slices": {
-    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "b19857ee7b87a902252b742e597f125884060df2659c900824144dbf6d6bda02"
+    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "910054192b086219710a064971ba9b3e4a051599d86174456fc6723e17c2987b"
   }
 }

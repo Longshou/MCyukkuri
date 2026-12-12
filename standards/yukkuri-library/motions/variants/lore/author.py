@@ -1288,9 +1288,11 @@ def clip_kid_brim_huddle(action, t, c, height):
     d = c['duration']
     # Project design (user 12-08, PD-09): a young seated on the hat boat's brim leans into its parent (on its `side`, -1: model -X,
     # the side away from its braid) with its head tucked a little, breathing; a soft shiver comes only on the in-breath of the
-    # breaths listed in `shudders` and fades out (never a constant tremble). Once a cycle it eases off and looks up at the parent,
-    # then nestles back in. No shift at all: the seat never slides along the brim. Pitch + roll stay within 11 degrees.
-    side, g, n = c['side'], c['glance'], c['nestle']
+    # breaths listed in `shudders` and fades out (never a constant tremble). Once a cycle it turns its face to her (her axis is
+    # straight off its -X side on every huddle seat) and looks up, still leaning, then nestles back in. No shift: the seat never
+    # slides along the brim; the whole clip sits `seat_drop` lower so its body rests on the brim under the hull's young seat lift
+    # (HullBounds.SEAT_LIFT). Pitch + roll stay within 11 degrees.
+    side, g, n = c['side'], c['glance'], c['nestle']; lift = -c['seat_drop']
     look = keyed(t, [(0, 0), (g['start'], 0), (g['up'], 1), (g['hold'], 1), (g['back'], 0), (d, 0)])
     snug = bump((t-n['start'])/(n['end']-n['start']))
     breath = math.sin(math.pi*t/c['breath_seconds'])**2
@@ -1439,6 +1441,23 @@ def clip_boat_drift(action, t, c, height):
 def clip_boat_steady(action, t, c, height):
     s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
     s = curled(c); r = [c['pitch']*math.sin(2*math.pi*t/.75), 0., c['roll']*math.sin(2*math.pi*t/.5)]
+    return s, r, lift, shift
+
+
+@clip('boat_shelter')
+def clip_boat_shelter(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    # Project design (user 12-08, PD-09): instead of boat_drift while a young huddles on the brim at her non-braid side (model -X),
+    # between her strokes home: upright, turned a little to it and looking down, she only breathes, on kid_brim_huddle's clock
+    # (same length and breaths); when the young looks up at her (its `glance`) she bows a little further to it and back (a bow
+    # only: turning would swing the side it leans on). No bob, sway or roll, so that side stays put; `seat_shift` (model units,
+    # x z) sets her toward her braid side so that side lies where her strokes hold it (their `anchor`). Pitch stays within
+    # 5 degrees.
+    a = c['answer']; ans = keyed(t, [(0, 0), (a['start'], 0), (a['down'], 1), (a['hold'], 1), (a['back'], 0), (c['duration'], 0)])
+    shift = list(c['seat_shift'])
+    breath = math.sin(math.pi*t/c['breath_seconds'])**2
+    s = [c['width']+.4*c['breath']*breath, c['height']+c['breath']*breath, c['width']+.4*c['breath']*breath]
+    r = [c['look_down']+a['pitch']*ans, c['turn'], 0.]
     return s, r, lift, shift
 
 
