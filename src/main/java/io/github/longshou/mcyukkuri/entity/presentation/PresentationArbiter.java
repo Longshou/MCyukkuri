@@ -454,9 +454,10 @@ public final class PresentationArbiter {
         if (source.equals("water_distress")) {
             var phase = e.waterDistress().airbornePlunge() ? WaterDistress.Phase.IMPACT : e.waterDistress().phase();
             String water = StateOverrides.waterState(phase.name());
-            if (e.profile().aquatic()) return from("state", water, StateOverrides.waterFace(true, phase.name()));
+            String waterFace = StateOverrides.waterFace(e.profile().aquatic(), phase.name(), e.waterDistress().startled());
+            if (e.profile().aquatic()) return from("state", water, waterFace);
             return from("state", water, ExpressionClips.sample(e.subspecies().assetId(), clip,
-                    Math.max(0, e.level().getGameTime() - start) / 20f, StateOverrides.waterFace(false, phase.name())));
+                    Math.max(0, e.level().getGameTime() - start) / 20f, waterFace));
         }
         // The published emotion row and the last frame of a flight precede the drain, weakness and resting faces.
         if (!source.equals(EMOTION_GOAL) && !source.equals("panic")) {
@@ -670,7 +671,7 @@ public final class PresentationArbiter {
                     : distress.equals(Behaviors.WATER_STRUGGLE) ? waterStruggle(e) : EcologyPresentation.action(distress));
             state.animationStart(pose != null ? pose.startTick() : e.waterDistressStartTick());
             var phase = airborne ? WaterDistress.Phase.IMPACT : e.waterDistress().phase();
-            state.expression(StateOverrides.waterFace(e.profile().aquatic(), phase.name()));
+            state.expression(StateOverrides.waterFace(e.profile().aquatic(), phase.name(), e.waterDistress().startled()));
             return;
         });
     }

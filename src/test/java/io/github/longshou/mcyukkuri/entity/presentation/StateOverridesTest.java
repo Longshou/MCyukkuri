@@ -96,10 +96,22 @@ class StateOverridesTest {
         }
     }
 
-    @Test void everyWaterPhaseKeepsItsOldFace() {
+    @Test void deliberateSwimKeepsItsOldFaces() {
         for (boolean aquatic : new boolean[] {false, true})
             for (var phase : List.of("IDLE", "IMPACT", "STRUGGLE", "EXHAUSTED", "RECOVER", "UNKNOWN"))
-                assertEquals(oldWaterFace(aquatic, phase), StateOverrides.waterFace(aquatic, phase), aquatic + " " + phase);
+                assertEquals(oldWaterFace(aquatic, phase), StateOverrides.waterFace(aquatic, phase, false), aquatic + " " + phase);
+    }
+
+    @Test void startledSwimmerStrugglesAndRecoversWithoutSmiling() {
+        for (boolean aquatic : new boolean[] {false, true})
+            for (var phase : List.of("IDLE", "IMPACT", "STRUGGLE", "EXHAUSTED", "RECOVER", "UNKNOWN")) {
+                String expected = switch (phase) {
+                    case "STRUGGLE" -> "horrified";
+                    case "RECOVER" -> "teary";
+                    default -> oldWaterFace(aquatic, phase);
+                };
+                assertEquals(expected, StateOverrides.waterFace(aquatic, phase, true), aquatic + " " + phase);
+            }
     }
 
     @Test void everyClipFallbackKeepsItsOldFace() {
