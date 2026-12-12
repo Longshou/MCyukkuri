@@ -109,7 +109,7 @@
       "tags": {
         "annoyed": {"means": "mild displeasure: a grumble at a nuisance", "fits": ["obstacle", "wait", "refused", "bad_food", "provocation", "tired"], "intensity": [1, 1]},
         "impatient": {"means": "frustration at an obstacle or a delay that does not end", "fits": ["obstacle", "wait", "work"], "intensity": [1, 2]},
-        "sulk": {"means": "pouting and turning away; refusing to engage after a refusal or a loss (not loneliness, not worry)", "fits": ["refused", "scolded", "contest_loss", "rule", "rival_gain"], "intensity": [1, 2]},
+        "sulk": {"means": "pouting and turning away; refusing to engage after a refusal or a loss (not loneliness, not worry)", "fits": ["refused", "scolded", "contest_loss", "rule", "rival_gain", "theft"], "intensity": [1, 2]},
         "indignant": {"means": "open anger at a wrong done to it or its own", "fits": ["theft", "provocation", "confront", "refused", "rule", "scolded", "dominate"], "intensity": [2, 3]},
         "contempt": {"means": "looking down on another: scorn, mockery; habitual for arrogant individuals", "fits": ["dominate", "contest_win", "provocation"], "intensity": [2, 2], "habitual": ["arrogant"]},
         "envy": {"means": "wanting what another has; a covetous stare, not tears", "fits": ["rival_gain", "treat"], "intensity": [1, 2]},

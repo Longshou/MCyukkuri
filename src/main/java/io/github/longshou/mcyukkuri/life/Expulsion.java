@@ -12,7 +12,9 @@ import net.minecraft.world.entity.LivingEntity;
 public final class Expulsion {
     /** {@code site} is the food source or stand the guard defended. */
     public static void driveOff(YukkuriEntity thief, LivingEntity guard, BlockPos site) {
-        thief.life().avoidField(site);
+        // A carrier is already bolting out of the doorway. A second flight would interrupt that escape.
+        if (thief.life().raidDen() == null) thief.life().avoidField(site);
+        else if (thief.life().drivenFromRaid()) return;
         thief.status().reactions().threat().warnedBy(guard);
     }
 

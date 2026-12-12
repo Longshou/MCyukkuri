@@ -42,7 +42,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /** A real resident, never a hidden duplicate: carries one resource, maintains stores and clears waste. */
 public final class HabitatLife {
-    enum Task { NONE, DIG, ROAM, FOOD, PICKUP, HARVEST, DEPOSIT, CLEAN, SHARE, STAY, SIESTA, NEST_PICKUP, NEST_HARVEST, NEST_BUILD, SURFACE_NEST, GRAIN_TAKE, GRAIN_PUT, RATION, RELOCATE }
+    enum Task { NONE, DIG, ROAM, FOOD, PICKUP, HARVEST, DEPOSIT, CLEAN, SHARE, STAY, SIESTA, NEST_PICKUP, NEST_HARVEST, NEST_BUILD, SURFACE_NEST, GRAIN_TAKE, GRAIN_PUT, RATION, RELOCATE, CHECK_PILE }
     private final YukkuriEntity entity;
     private GlobalPos home;
     /** The carried food is a migrant's mouthful from the old store: it is put on the new pile even when tired or hungry. */
@@ -59,6 +59,8 @@ public final class HabitatLife {
     private boolean stealing,rationLoad;
     private Rations.Fetch rationFetch;
     private Task task=Task.NONE;
+    private PileTheft.Loss loss;
+    void lostFood(PileTheft.Loss theft) { loss = theft; }
     private int wait,ticks,buildTicks;
     private final PlantBedding plants;
     /** Mouth contact with the forage pile, for stocking it and for taking portions out. */
@@ -158,7 +160,7 @@ public final class HabitatLife {
             tag.putInt("Ticks",ticks);if(targetBlock!=null)tag.putString("Target",targetBlock.toShortString());return tag;}
     public String activity() { return task==Task.RELOCATE?Behaviors.RETURN_HOME:task==Task.CLEAN?Behaviors.SHELTER_CLEAN:task==Task.SURFACE_NEST?homes.surfaceNestActivity(plants):task==Task.NEST_BUILD?nestActivity():(task==Task.NEST_HARVEST||task==Task.HARVEST)
             &&plants.harvesting()?Behaviors.NEST_HARVEST:task==Task.NEST_PICKUP||task==Task.NEST_HARVEST?Behaviors.NEST_GATHER:task==Task.DEPOSIT||task==Task.SHARE
-            ||task==Task.GRAIN_PUT?Behaviors.SHELTER_CARRY:task==Task.STAY||task==Task.SIESTA?Behaviors.IDLE:task==Task.ROAM?Behaviors.ROAM:task==Task.DIG?Behaviors.SHELTER_DIG:task==Task.HARVEST||task==Task.PICKUP?Behaviors.SHELTER_GATHER:Behaviors.SHELTER_STOCK; }
+            ||task==Task.GRAIN_PUT?Behaviors.SHELTER_CARRY:task==Task.STAY||task==Task.SIESTA||task==Task.CHECK_PILE?Behaviors.IDLE:task==Task.ROAM?Behaviors.ROAM:task==Task.DIG?Behaviors.SHELTER_DIG:task==Task.HARVEST||task==Task.PICKUP?Behaviors.SHELTER_GATHER:Behaviors.SHELTER_STOCK; }
     private String nestActivity(){
         var value=shelter();if(value==null||targetBlock==null||!SurfaceApproach.arrived(entity,Vec3.atBottomCenterOf(targetBlock)))return Behaviors.NEST_CARRY;
         int phase=value.nestWork(entity.getUUID())%60;return phase<20?Behaviors.NEST_PLACE:phase<40?Behaviors.NEST_SPREAD:Behaviors.NEST_PRESS;
@@ -254,7 +256,7 @@ public final class HabitatLife {
         homes.addressChanged();
     }
     /** Wandering bands never settle: no burrow is claimed or dug for them. */
-    boolean roaming() { var group=entity.settlement().group();return group!=null&&group.kind==SettlementData.Kind.BANDITS; }
+    public boolean roaming() { var group=entity.settlement().group();return group!=null&&group.kind==SettlementData.Kind.BANDITS; }
     public Result findHome() { return homes.findHome(); }
     public void seekHomeNow() { wait = 0; homes.seekHomeNow(); }
     void retrySearch() { wait=20; }
@@ -384,6 +386,13 @@ public final class HabitatLife {
         }
         if(wait>0)return false;wait=(int)(60/entity.species().traits().chore());
         var value=shelter();boolean housed=value!=null&&value.usable(entity);
+        if (loss != null && level().getGameTime() - loss.at() > 400) loss = null;
+        // Let the initial confrontation play before looking back at the store.
+        if (loss != null && housed && level().getGameTime() - loss.at() >= 100) {
+            task = Task.CHECK_PILE;
+            ticks = 0;
+            return true;
+        }
         if(!housed&&homes.relocationWanted(value)) {
             homes.relocate(value);
             return task==Task.RELOCATE;
@@ -511,6 +520,7 @@ public final class HabitatLife {
         if(task==Task.RELOCATE)return ticks<1200&&entity.isAlive()&&!entity.isPanicking()&&!entity.isPassenger()&&!entity.operations().active()
                 &&!entity.isInWaterOrBubble()&&!entity.isOnFire()&&homes.travelContinues();
         if(!active()||!ready())return false;
+        if (task == Task.CHECK_PILE) return loss != null && level().getGameTime() - loss.at() <= 400;
         if(entity.mind().feeling().prefersPartingGaze()&&!meal()&&!rationLoad
                 && task!=Task.RATION&&task!=Task.STAY&&task!=Task.SIESTA&&!supplyingHungryChild())return false;
         if(!freeForWork() && switch(task) {
@@ -532,6 +542,14 @@ public final class HabitatLife {
     }
     public void tickGoal() {
         if(!canContinue()){stop();return;}ticks++;
+        if (task == Task.CHECK_PILE) {
+            var site = Vec3.atCenterOf(loss.site());
+            SurfaceApproach.halt(entity);
+            SurfaceApproach.face(entity, SurfaceApproach.yaw(entity.position(), site));
+            entity.getLookControl().setLookAt(site.x, site.y, site.z);
+            if (loss.inspect(entity, level())) { loss = null; stop(); }
+            return;
+        }
         if(task==Task.RELOCATE){homes.tickRelocationTravel();return;}
         if(task==Task.DIG){homes.tickDig();return;}
         if(task==Task.ROAM){homes.tickRoam();return;}

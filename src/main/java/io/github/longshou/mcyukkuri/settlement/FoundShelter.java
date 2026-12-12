@@ -43,6 +43,7 @@ import io.github.longshou.mcyukkuri.pose.PaperTent;
 import io.github.longshou.mcyukkuri.pose.LipGrip;
 import io.github.longshou.mcyukkuri.rare.RareForms;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
+import io.github.longshou.mcyukkuri.status.CoverSearch;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.Identity;
 import io.github.longshou.mcyukkuri.subspecies.SubspeciesLife;
@@ -199,11 +200,11 @@ public final class FoundShelter implements MotorOwner {
     /** A temporary refuge must never compete with a valid bed or with another domain's custody. */
     public static boolean canTakeFoundShelter(YukkuriEntity y) {
         var identity = y.status().identity();
-        if (!y.isAlive() || (identity != Identity.STRAY && identity != Identity.WILD_FAMILY) || y.settlement().settlementMember()
+        if (!y.isAlive() || !identity.free()
                 || y.profile().houseBody() || y.profile().dangerToYukkuri() || y.isPassenger() || y.isInWaterOrBubble()
                 || y.settlement().underway() || SettlementEvents.shelterBarred(y)) return false;
-        var group = y.settlement().group();
-        if (group != null && group.kind == SettlementData.Kind.BANDITS) return false;
+        if (y.habitat().roaming()) return !y.profile().aquatic() && (y.level().isRaining() || y.level().isNight());
+        if (identity == Identity.WILD_SETTLEMENT || y.settlement().settlementMember()) return false;
         var home = y.habitat().shelter();
         if (home != null) {
             if (home.kind().found()) return true;
@@ -274,6 +275,7 @@ public final class FoundShelter implements MotorOwner {
     }
 
     private boolean wantsCover() {
+        if (body.habitat().roaming()) return level().isRaining() || level().isNight();
         return body.life().drowsy() || body.life().temperature().cold() || body.life().wetness() >= 25;
     }
 
@@ -304,6 +306,7 @@ public final class FoundShelter implements MotorOwner {
     }
 
     private ShelterBlockEntity findUsableShelter(BlockPos here, boolean upgrading) {
+        if (body.habitat().roaming()) return null;
         var nearby = LoadedShelters.within(level(), here.offset(-RADIUS, -2, -RADIUS), here.offset(RADIUS, 2, RADIUS));
         return nearby.stream().filter(s -> s.kind().found() && s.foundUsable(body)
                         && !refusing(s.getBlockPos()))
@@ -419,7 +422,7 @@ public final class FoundShelter implements MotorOwner {
 
     public boolean planInvited(ShelterBlockEntity home, UUID local) {
         var opening = Vec3.atBottomCenterOf(home.entrance());
-        String refusal = !canTakeFoundShelter(body) ? "ineligible"
+        String refusal = !canTakeFoundShelter(body) || body.habitat().roaming() ? "ineligible"
                 : refusing(home.getBlockPos()) || !invitationAvailable(home) ? "unavailable"
                 : !SurfaceApproach.canApproach(body, opening) ? "opening_blocked"
                 : restPoint(home, home.foundBed(body), null) == null ? "no_rest_space" : null;
@@ -485,6 +488,10 @@ public final class FoundShelter implements MotorOwner {
     }
 
     private BlockPos findGap(BlockPos here) {
+        if (body.habitat().roaming()) {
+            var cover = CoverSearch.findCover(body, null, 0);
+            return cover != null && !refusing(cover) ? cover : null;
+        }
         var options = new ArrayList<BlockPos>();
         int reach = TravelRange.search(body, RADIUS);
         for (var pos : BlockPos.betweenClosed(here.offset(-reach, -1, -reach), here.offset(reach, 1, reach)))
@@ -577,6 +584,8 @@ public final class FoundShelter implements MotorOwner {
     }
 
     private boolean gapAt(BlockPos pos) {
+        if (body.habitat().roaming()) return body.life().dryStand(pos) && body.life().covered(pos)
+                && ShelterBlock.shelter(level(), pos) == null;
         if (!level().hasChunkAt(pos) || !level().hasChunkAt(pos.above()) || !body.life().dryStand(pos)
                 || level().getBlockState(pos).getBlock() instanceof ShelterBlock
                 || level().getBlockState(pos.above()).getCollisionShape(level(), pos.above()).isEmpty()) return false;

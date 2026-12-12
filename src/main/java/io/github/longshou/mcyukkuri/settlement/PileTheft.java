@@ -11,7 +11,10 @@ import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.social.BondLevels;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
+import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
@@ -24,6 +27,21 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class PileTheft {
     private PileTheft() {}
+
+    /** What the resident witnessed. It still has to look at its pile once the thief has gone. */
+    record Loss(BlockPos site, UUID thief, long at) {
+        boolean inspect(YukkuriEntity keeper, ServerLevel level) {
+            if (!Senses.sees(keeper, site, null)) return false;
+            var intruder = level.getEntity(thief);
+            if (intruder != null && Senses.sees(keeper, intruder) && intruder.blockPosition().distSqr(site) <= 36) return false;
+            if (level.getBlockEntity(site) instanceof ForagePileBlockEntity pile && pile.owner() != null && pile.ownedBy(level, keeper)) {
+                String band = keeper.life().personality().temperament().is(Gate.BOLDISH) ? "bold" : pile.food() == 0 ? "low" : "";
+                boolean shown = Performances.play(keeper, "sad.den_raided_after", Facts.of("").band(band));
+                GameplayLog.event(keeper, "settlement", "den raid loss inspected pile={} stock={} shown={}", site, pile.food(), shown);
+            }
+            return true;
+        }
+    }
 
     public static void report(ServerLevel level, ForagePileBlockEntity pile, LivingEntity actor) {
         if (pile.ownedBy(level, actor)) return;
@@ -41,15 +59,20 @@ public final class PileTheft {
                 var world = YukkuriWorldData.get(level);
                 if (familiar) world.relate(keeper.getUUID(), actor.getUUID(), -1);
                 else {
-                    boolean fights = keeper.getRandom().nextFloat() < keeper.life().personality().helpProbability(true, false);
+                    var traits = keeper.life().personality().temperament();
+                    double nerve = (1 - traits.timid()) * keeper.body().healthRatio();
+                    boolean fights = nerve > Math.max(traits.timid(), contact.wariness());
                     if (!fights) keeper.mind().felt(EmotionEvent.FRIGHTENED);
                     if (den) {
-                        if (fights) Performances.play(keeper, "anger.den_raid_defend", Facts.of("mine"));
+                        if (fights) Performances.play(keeper, "anger.den_raid_defend", Facts.of("mine").band(traits.is(Gate.BOLD) ? "harsh" : ""));
                         else Performances.play(keeper, "fear.den_raided", Facts.of("afraid"));
+                        var home = keeper.habitat().shelter();
+                        if (home != null && home.owns(keeper.getUUID()) && pile.owner().equals(home.getBlockPos()))
+                            keeper.habitat().lostFood(new Loss(site, actor.getUUID(), level.getGameTime()));
                     }
                     keeper.mind().feeling().begin(fights ? EmotionCourse.Kind.RAGE : EmotionCourse.Kind.TERROR, .5f, actor.getUUID(), keeper.blockPosition());
                     world.relate(keeper.getUUID(), actor.getUUID(), -3);
-                    if (heard.via() == Senses.Via.SAW && !keeper.inert() && (driver == null || keeper.distanceToSqr(actor) < driver.distanceToSqr(actor)))
+                    if ((!den || fights) && heard.via() == Senses.Via.SAW && !keeper.inert() && (driver == null || keeper.distanceToSqr(actor) < driver.distanceToSqr(actor)))
                         driver = keeper;
                 }
             }

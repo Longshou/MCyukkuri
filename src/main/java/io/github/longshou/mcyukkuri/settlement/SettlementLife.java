@@ -247,7 +247,9 @@ public final class SettlementLife {
         var group = group();
         if (group == null) return;
         SettlementTicker.submit(entity, group);
-        arrive(group);
+        if (group.kind == SettlementData.Kind.BANDITS) {
+            if (!settledAt(group.center)) origin = GlobalPos.of(level().dimension(), group.center);
+        } else arrive(group);
         if (arrivalHomeSearch != null && entity.life().homeStand() != null) homeEstablished();
         if (entity.tickCount % 100 == 0) {
             if (CommunityRules.ruled(group)) patrol(group);
@@ -339,6 +341,14 @@ public final class SettlementLife {
         if (Migration.moving(group) && !SettlementSeasons.confined(entity)) return migrate(group);
         if (group == null || !level().hasChunkAt(group.center)) return false;
         double distance = entity.distanceToSqr(Vec3.atBottomCenterOf(group.center));
+        if (group.kind == SettlementData.Kind.BANDITS) {
+            if (level().isRaining() || level().isNight() || distance <= 12 * 12 || distance > 48 * 48
+                    || navigateToward(group.center) != Result.FOUND) return false;
+            target = group.center;
+            elapsed = 0;
+            GameplayLog.event(entity, "settlement", "band follows camp to={}", target.toShortString());
+            return true;
+        }
         if (straggler(group) && !SettlementSeasons.confined(entity)) return regroup(group, distance);
         // Transporting a member never causes cross-world or long-distance forced navigation.
         if (distance > 48 * 48 || SettlementSeasons.confined(entity)) return false;
@@ -400,7 +410,8 @@ public final class SettlementLife {
 
     /** The centre moved after this member last settled: it still has to follow. */
     boolean straggler(SettlementData.Group group) {
-        return group != null && origin != null && (!settledAt(group.center) || departedFrom(group)) && Migration.joins(entity, group);
+        return group != null && group.kind != SettlementData.Kind.BANDITS && origin != null
+                && (!settledAt(group.center) || departedFrom(group)) && Migration.joins(entity, group);
     }
 
     boolean settledAt(BlockPos center) { return origin != null && origin.pos().equals(center); }
@@ -659,6 +670,8 @@ public final class SettlementLife {
         if (staysInFamilyNest() && !Migration.underway(entity)) return false;
         var group = group();
         if (yieldsToMigrationCare()) return false;
+        if (group != null && group.kind == SettlementData.Kind.BANDITS && (!group.center.equals(target)
+                || level().isRaining() || level().isNight() || entity.blockPosition().distSqr(target) <= 6 * 6)) return false;
         if (marching && (group == null || !(Migration.moving(group) ? target.equals(Migration.walkTarget(group)) && needsMarch(group)
                 : straggler(group) && target.equals(group.center)))) return false;
         return active() && !entity.independence().householdOuting() && !entity.wintering().active() && society.role() != SettlementData.Role.OUTCAST

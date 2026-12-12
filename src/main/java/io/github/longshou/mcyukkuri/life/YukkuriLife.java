@@ -509,7 +509,7 @@ public final class YukkuriLife {
     private void wakeNow(String cause) { wakeAt = sleepTicks; wakeCause = cause; }
     void beginConsumption() {
         resetSleep();
-        if (!garbage.rummaging()) task = Task.NONE;
+        if (!garbage.rummaging() && task != Task.RAID) task = Task.NONE;
     }
     void beginDrugSleep() { task=Task.SLEEP;resetSleep(); }
     /** A wild predator has landed on its covered sleeping branch. Life owns the sleep and its usual wake causes. */
@@ -581,7 +581,12 @@ public final class YukkuriLife {
         refusedBed = null;
         return true;
     }
-    void finishConsumption() { resetDishGuardState(); task = Task.NONE; planWait = 20; }
+    void finishConsumption() {
+        resetDishGuardState();
+        if (task == Task.RAID && denRaid.mealFinished()) return;
+        task = Task.NONE;
+        planWait = 20;
+    }
     public TemperatureLife temperature() { return temperature; }
     public YukkuriPersonality personality() { return personality; }
     public int pickiness() { return Math.round(pickiness); }
@@ -753,6 +758,10 @@ public final class YukkuriLife {
     public int mealTicks(){ return meal.mealTicks(); }
     /** The den this body is raiding right now, or null; hungry group mates within sight follow it. */
     public BlockPos raidDen() { return task == Task.RAID ? denRaid.den() : null; }
+    void answerRaid(ShelterBlockEntity shelter) {
+        if (task == Task.NONE && denRaid.join(shelter)) task = Task.RAID;
+    }
+    boolean drivenFromRaid() { return task == Task.RAID && denRaid.drivenOff(); }
     public String braidMealClip() { return meal.braidClip(); }
     public long braidMealStart() { return meal.braidStart(); }
     public boolean braidHasFood() { return meal.braidHasFood(); }
@@ -1141,9 +1150,12 @@ public final class YukkuriLife {
     /** A scold or shooing is still fresh: the body keeps off the street spell and away from that field. */
     public boolean scolded() { return avoidedField != null && level().getGameTime() < avoidFieldUntil; }
     public void avoidField(BlockPos at) {
-        avoidedField = at.immutable();
         // The shortest existing street scold memory allows a hungry adult to lose only ten more nutrition at the default rate.
-        avoidFieldUntil = level().getGameTime() + 1200;
+        avoidField(at, 1200);
+    }
+    void avoidField(BlockPos at, int ticks) {
+        avoidedField = at.immutable();
+        avoidFieldUntil = level().getGameTime() + ticks;
     }
     /** A body with a fixed duty can take a reachable portion through the ordinary meal owner without walking. */
     public void eatAtStand() {

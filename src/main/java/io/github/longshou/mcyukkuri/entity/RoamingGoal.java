@@ -239,7 +239,10 @@ public final class RoamingGoal extends Goal {
         var home = baby ? animal.life().homeStand() : null;
         var shelter = baby ? animal.habitat().shelter() : null;
         boolean preferInside = baby && home != null && animal.getRandom().nextInt(5) != 0;
-        BlockPos anchor = baby || animal.settlement().underway() ? null
+        boolean band = animal.habitat().roaming();
+        if (band) homeRadius = 12;
+        BlockPos anchor = band ? animal.settlement().group().center
+                : baby || animal.settlement().underway() ? null
                 : nurseAnchor != null ? nurseAnchor
                 : leash != null ? leash.anchor() : draw != null ? draw : animal.life().homeStand();
         // Already outside the home range: head back toward the home instead of choosing another point out there.

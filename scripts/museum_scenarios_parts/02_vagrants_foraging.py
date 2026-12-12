@@ -597,45 +597,105 @@ def _two_bed_burrow(stock):
     return lines
 
 
-# Two sated residents live in a stocked burrow; a bandit band stands south in the open, in sight of the door. Once the band is made
-# a real bandit group, the raider (nutrition 30 < 45) walks to the door and eats from the store bite by bite, the mate (50, below the
-# gang line 55) follows the same den while the raider is at it, and the fed control (95) does not move on the den at all.
-# The residents are kept at energy 36: under the 40 line they neither dig the crowded cave wider nor move to the bigger den in the
-# next mound, so the burrow stays occupied and stocked, which is what makes it raidable at all (an emptied burrow is not).
+# Three adults set out west across the open weather field. Its four-pillar stone roof is 14 blocks away.
+_BAND = ('front', 'left', 'right')
+_MISMATCH = r'\[choreo\][^\n]* beat=\S+ face=(\w+) line=\S+ declared=(?!\1\b)\w+'
+add('bandit_roam', 'weather', '匪帮结伴换营，雨中借石棚歇脚', '结伴走远的匪帮会在哪里躲雨？',
+    '右边的三只成年匪徒结伴向西走。约十秒后下雨，看它们拐进左边的石棚歇脚，雨停后又走出棚子，始终没有认窝。',
+    '约一分钟', [
+        *(yk(kind, 14, z, name, uuid=uid('bandit_roam', name), label='匪帮', nutrition=98, energy=100, yaw=90,
+             lead=name == 'front', also=('band',)) for name, kind, z in zip(_BAND, ('marisa', 'reimu', 'chen'), (0, -2, 2))),
+        f'execute positioned ~14 ~ ~ run yukkuri scenario community {sel("front")} {sel_all("band")} bandits',
+        'schedule function mcylab:util/weather_rain 260t replace',
+        'schedule function mcylab:util/weather_clear 940t replace',
+    ], env=DAY, spot='roof', vantage=(6, 15, 165, 12), protagonists=('front',), demo_offset=(3, 1.3, 4),
+    reads=[('读匪帮去向和住所', f'yukkuri status {sel("front")} raw')],
+    smoke=dict(ticks=1200, expect=[r'band camp moved [^\n]* distance=(?:2\d|3[012])\b',
+                                 *(rf'uuid={_uuid_text("bandit_roam", name)} [^\n]*band follows camp' for name in _BAND),
+                                 *(rf'uuid={_uuid_text("bandit_roam", name)} [^\n]*wind cover settled' for name in _BAND)],
+               forbid=[r'home chosen|assigned kind=roof|migration reached|found settled', r'\[body\][^\n]* invariant\b', _MISMATCH]))
+
+
+# Check the published frames, not just the request. Colab returns smoke stdout but strips the dense trace from logs.
+def _raid_beats(window, trace):
+    import demo_digest
+    rows = demo_digest.Repo().json('src/main/resources/assets/mcyukkuri/yukkuri_presentation/moments.json')['moments']
+    wanted = {'neutral.bandit_scout': 'raider', 'anger.bandit_rally': 'raider', 'joy.bandit_raid_win': 'mate',
+              'anger.den_raid_defend': 'host', 'fear.den_raided': 'guest'}
+    shown, states, playing = {}, {}, {}
+    for line in trace:
+        rec = json.loads(line.split('[trace] ', 1)[1])
+        who = rec['u']
+        if who not in _RAID_TXT.values():
+            continue
+        if rec['k'] == 'pf' and rec['shown']:
+            playing[who] = rec
+        if rec['k'] != 'st':
+            continue
+        st = states.setdefault(who, {})
+        st.update(rec['st'])
+        if (who == _RAID_TXT['host'] and 'anger.den_raid_defend' in shown and 'sad.den_raided_after' not in shown
+                and ('cry' in st['face'] or 'teary' in st['face'])):
+            return f'Bold defender crying at {rec["t"]}: {st["face"]}'
+        if who not in playing:
+            continue
+        beat = playing[who]
+        sem = beat['sem']
+        if sem == 'sad.den_raided_after':
+            if who not in (_RAID_TXT['host'], _RAID_TXT['guest']):
+                continue
+        elif sem not in wanted or who != _RAID_TXT[wanted[sem]]:
+            continue
+        step = rows[beat['row']]['steps'][0]
+        if st['face'] == step['faces'][0][1] and st['animation'] == step['clip']:
+            shown.setdefault(sem, rec['t'])
+            print(demo_digest.moment_line(dict(kind='face', pos=f't={rec["t"]}', actor=who, sem=sem,
+                                               face=st['face'], clip=st['animation'], id=beat['row'], **{'from': 'row'})))
+            del playing[who]
+    missing = (set(wanted) | {'sad.den_raided_after'}) - shown.keys()
+    if missing:
+        return f'Raid face and clip missing: {sorted(missing)} (shown {shown})'
+    if not shown['neutral.bandit_scout'] < shown['anger.bandit_rally'] < shown['joy.bandit_raid_win']:
+        return f'Raid out of order: {shown}'
+    if shown['sad.den_raided_after'] <= max(shown['anger.den_raid_defend'], shown['fear.den_raided']):
+        return f'Loss before confrontation: {shown}'
+
+
+# A linked two-portion store just inside the opening. Neither resident has the energy to move to the next mound.
 _RAID = {name: uid('den_raid', name) for name in ('raider', 'mate', 'fed', 'host', 'guest')}
 _RAID_MOTHER = uid('den_raid', 'mother')
 _RAID_TXT = {name: _uuid_text('den_raid', name) for name in _RAID}
-add('den_raid', 'den', '饿了的匪帮走到有存粮的洞口抢粮，吃饱的不动', '饿了的匪帮抢存粮的洞',
-    '洞里有两只吃饱的住户和一堆草存粮；南边空地上三只匪帮：最西的灵梦营养 30（低于 45）且不挑食、旁边的魔理沙营养 50（低于 55、高于 45）、'
-    '最东吃饱的魔理沙营养 95。约 20 秒后匪帮被喂饿：饿极的灵梦先看着洞口走过去，在洞口一口一口吃存粮（至多 3 口，每口隔约 3 秒，营养到 65 就停），'
-    '住户有的胆大会鼓脸、胆小的会哭，好感都下降；住户里看得见它的会把它赶开，它之后 1 分钟不再走向这个洞。'
-    '魔理沙（50）只在灵梦已经在抢时才跟过去，同样一口口吃；吃饱的魔理沙不理这个洞。洞里的存粮真实减少。'
-    '约 30 秒内发生；一次没看到可在 M 菜单重开',
-    '约 30–90 秒', [
-        *_two_bed_burrow(16),
-        box(-8, 0, 3, 8, 0, 14, 'minecraft:air', 'replace minecraft:short_grass'),
-        yk('reimu', -1, -3, 'host', uuid=_RAID['host'], label='住户', nutrition=100, energy=36, friendliness=70, social_wait=0, yaw=180,
+add('den_raid', 'den', '匪帮踩点劫粮，叼走后得意吃掉', '匪帮抢走存粮，住户怎样回应？',
+    '看洞外饿极的灵梦伏低观察，招呼身边的魔理沙冲进洞。灵梦当场咬，半饿的魔理沙叼走一份，跑到远处吃完再得意。'
+    '吃饱的同伙不抢。洞里胆大的灵梦怒视，胆小的魔理沙发抖，事后回看粮堆，生闷气或掉眼泪。',
+    '约半分钟', [
+        block(0, 0, -1, f'mcyukkuri:forest_burrow[facing=south]{{Condition:100,Lining:4,Branches:3,'
+              f'NaturalBeds:[L;{_den_cell(-1, -3)},{_den_cell(1, -3)}],NaturalPile:{_den_cell(-1, -2)},'
+              f'NaturalPileStand:{_den_cell(0, -2)},Pile:{_den_cell(-1, -2)}}}'),
+        block(-1, 0, -2, f'mcyukkuri:forage_pile{{Owner:{_den_cell(0, -1)},Approach:3,Items:[{{Slot:0b,id:"minecraft:apple",count:2}}]}}'),
+        box(-8, 0, 1, 8, 0, 16, 'minecraft:air', 'replace minecraft:short_grass'),
+        yk('reimu', -1, -3, 'host', uuid=_RAID['host'], label='住户·胆大', nutrition=100, energy=36, boldness=80, yaw=0,
            kin=kin_of(Mother=_RAID_MOTHER)),
-        yk('marisa', 1, -3, 'guest', uuid=_RAID['guest'], label='住户', nutrition=100, energy=36, friendliness=70, social_wait=0, yaw=180,
+        yk('marisa', 1, -3, 'guest', uuid=_RAID['guest'], label='住户·胆小', nutrition=100, energy=36, boldness=18, yaw=0,
            kin=kin_of(Mother=_RAID_MOTHER)),
-        yk('reimu', -2, 8, 'raider', uuid=_RAID['raider'], label='匪帮·饿极30', nutrition=90, energy=100, boldness=70, picky=20, social_wait=0,
-           yaw=0, lead=True, also=('band',)),
-        yk('marisa', 0, 9, 'mate', uuid=_RAID['mate'], label='匪帮·营养50', nutrition=90, energy=100, boldness=60, social_wait=0,
-           yaw=0, also=('band',)),
-        yk('marisa', 4, 8, 'fed', uuid=_RAID['fed'], label='匪帮·吃饱95', nutrition=95, energy=100, boldness=60, social_wait=0,
-           yaw=0, also=('band',)),
-        home('host', 0, -1), home('guest', 0, -1),
-        f'yukkuri scenario community {sel("raider")} {sel_all("band")} bandits',
-    ], late=[Retry(f'tp {sel("raider")} ~-1.5 ~ ~8.5', sel('raider'), tries=1, first=399),
-             Retry(set_status('raider', 'needs.nutrition', 30), sel('raider'), tries=1, first=400),
-             Retry(set_status('mate', 'needs.nutrition', 50), sel('mate'), tries=1, first=400)],
-    env=DAY, spot='family', vantage=(0, 14),
-    note='待验证：新场景，尚未在游戏里实测。存粮是预置的真实草堆，洞会在开场后收养它；饿是约 20 秒后才写入的初态，同时把逛走的匪帮灵梦放回南边原位（看得见洞口的地方）。',
-    reads=[('读洞与存粮', 'data get block ~ ~ ~-1'), ('读饿的灵梦', f'yukkuri status {sel("raider")} raw'),
-           ('读营养 50 的魔理沙', f'yukkuri status {sel("mate")} raw'), ('读吃饱的魔理沙', f'yukkuri status {sel("fed")} raw')],
+        yk('reimu', 0, 7, 'raider', uuid=_RAID['raider'], label='匪帮·饿极', nutrition=25, energy=100, boldness=75,
+           picky=15, lead=True, also=('band',)),
+        yk('marisa', 2, 9, 'mate', uuid=_RAID['mate'], label='匪帮·半饿', nutrition=50, energy=100, boldness=65, picky=15, also=('band',)),
+        yk('marisa', 4, 8, 'fed', uuid=_RAID['fed'], label='匪帮·吃饱', nutrition=95, energy=100, also=('band',)),
+    ], at_spawn=[home('host', 0, -1), home('guest', 0, -1),
+                 f'execute positioned ~ ~ ~7 run yukkuri scenario community {sel("raider")} {sel_all("band")} bandits'],
+    env=DAY, spot='family', vantage=(0, 15, 180, 8), protagonists=('mate', 'host'), demo_offset=(.85, .6, 2.4), demo_ticks=650,
+    reads=[('读粮堆', 'data get block ~-1 ~ ~-2'), ('读饿极的灵梦', f'yukkuri status {sel("raider")} raw'),
+           ('读半饿的魔理沙', f'yukkuri status {sel("mate")} raw'), ('读吃饱的魔理沙', f'yukkuri status {sel("fed")} raw')],
     smoke=dict(ticks=2400, expect=[rf'\[settlement\][^\n]* uuid={_RAID_TXT["raider"]} [^\n]*den raid approach den=',
-                                   rf'\[settlement\][^\n]* uuid={_RAID_TXT["raider"]} [^\n]*den raid bite den='],
-               forbid=[rf'\[settlement\][^\n]* uuid={_RAID_TXT["fed"]} [^\n]*den raid', r'\[body\][^\n]* invariant\b']))
+                                   rf'\[settlement\][^\n]* uuid={_RAID_TXT["raider"]} [^\n]*den raid bite den=[^\n]*count=1 [^\n]*stock=2 -> 1',
+                                   rf'uuid={_RAID_TXT["mate"]} [^\n]*den raid grab [^\n]*count=1 holder=STALL_FOOD stock=1 -> 0',
+                                   rf'uuid={_RAID_TXT["mate"]} [^\n]*den raid escape reason=rally [^\n]*eating=true distance=1[0-6]\.',
+                                   rf'uuid={_RAID_TXT["mate"]} [^\n]*swallowed item=[^\n]*apple count=1',
+                                   r'den raid loss inspected [^\n]*stock=0 shown=true'],
+               forbid=[rf'\[settlement\][^\n]* uuid={_RAID_TXT["fed"]} [^\n]*den raid', r'\[body\][^\n]* invariant\b',
+                       r'territory offended [^\n]*pile=true', _MISMATCH],
+               verify_trace=True, verify=_raid_beats))
 
 # A selfish, tired owner and its sister fill a two-bed burrow. The owner (friendliness 5, self control 10: top selfish gate; energy 45 < 50)
 # keeps its sister out of the burrow for 600-900 ticks (600 + 3 * (100 - friendliness) = 885) or until it has slept and woken. The owner

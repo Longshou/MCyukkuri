@@ -1,6 +1,8 @@
 package io.github.longshou.mcyukkuri.settlement;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.perception.Senses;
+import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -8,6 +10,8 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.AABB;
@@ -117,6 +121,17 @@ public final class SettlementTicker {
         var group = batch.group;
         var data = SettlementData.get(level);
         long now = level.getGameTime();
+        if (group.kind == SettlementData.Kind.BANDITS) {
+            for (var member : members) if (member.sampled()) {
+                var body = member.entity();
+                var predators = level.getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(12),
+                        p -> p.isAlive() && p.profile().dangerToYukkuri() && Senses.sees(body, p));
+                if (!predators.isEmpty()) data.reportThreat(group, predators.getFirst().blockPosition(), now);
+            }
+            if (now >= group.roveAt && !level.isRaining() && !level.isNight()
+                    && members.stream().noneMatch(m -> m.entity().life().raidDen() != null))
+                moveCamp(members.getFirst().entity(), group, null);
+        }
         boolean succession = LeaderSuccession.due(group, now);
         boolean sampled = false;
         for (var member : members) if (member.sampled()) { sampled = true; break; }
@@ -181,6 +196,34 @@ public final class SettlementTicker {
             group.lastSuccessionSample = now;
             LeaderSuccession.sample(level, data, group, now);
         }
+    }
+
+    /** A fresh pack sets out along its heading. Thereafter give it two to three minutes to forage per stop. */
+    public static void moveCamp(YukkuriEntity scout, SettlementData.Group group, BlockPos awayFrom) {
+        var level = (ServerLevel) scout.level();
+        long now = level.getGameTime();
+        var from = group.center;
+        var heading = awayFrom == null || from.getX() == awayFrom.getX() && from.getZ() == awayFrom.getZ() ? scout.getDirection()
+                : Direction.getNearest(from.getX() - awayFrom.getX(), 0, from.getZ() - awayFrom.getZ());
+        var pack = LoadedGroupMembers.query(level, group.id, new AABB(from).inflate(48), YukkuriEntity::isAlive);
+        group.roveAt = now + 2400 + scout.getRandom().nextInt(1201);
+        SettlementData.get(level).setDirty();
+        // Probe the four bearings, keeping a whole stroll between camp and the last sighted predator.
+        for (int i = 0; i < 4; i++, heading = heading.getClockWise()) {
+            var aim = from.relative(heading, 20 + scout.getRandom().nextInt(13));
+            if (!level.hasChunkAt(aim) || awayFrom != null && aim.distSqr(awayFrom) <= from.distSqr(awayFrom)
+                    || group.threatPos != null && now - group.threatTime < 3600 && aim.distSqr(group.threatPos) <= 12 * 12
+                    || pack.stream().anyMatch(y -> y.life().avoidsField(aim))) continue;
+            for (int dy = 3; dy >= -3; dy--) {
+                var next = aim.above(dy);
+                if (!scout.life().dryStand(next) || scout.life().dryTravelPath(Set.of(next)) == null) continue;
+                group.center = next;
+                GameplayLog.event(scout, "settlement", "band camp moved from={} to={} distance={} awayFrom={} next={}",
+                        from.toShortString(), next.toShortString(), from.distManhattan(aim), awayFrom, group.roveAt);
+                return;
+            }
+        }
+        GameplayLog.event(scout, "settlement", "band camp stayed at={} reason=no_dry_route next={}", from, group.roveAt);
     }
 
     public static void unloaded(LevelEvent.Unload event) {

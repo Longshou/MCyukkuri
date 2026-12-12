@@ -481,7 +481,7 @@ public final class ShelterBlockEntity extends BlockEntity {
     }
 
     boolean foundUsable(YukkuriEntity entity) {
-        return foundHabitable(entity) && FoundShelter.fits(entity);
+        return !entity.habitat().roaming() && foundHabitable(entity) && FoundShelter.fits(entity);
     }
 
     boolean foundHabitable(YukkuriEntity entity) {
