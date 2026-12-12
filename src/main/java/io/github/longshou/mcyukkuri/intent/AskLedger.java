@@ -89,6 +89,16 @@ public final class AskLedger {
         return d != null && d.accepted() && !i.ended.containsKey(helper);
     }
 
+    /** An accepted request still open, or its requester still in the helper's grip after leaving the water. */
+    public boolean helpingWith(Entity helper, String cause) {
+        UUID id = helper.getUUID();
+        for (var i : open.values()) if (i.cause.equals(cause) && helping(i.id, id)) return true;
+        for (var rider : helper.getPassengers())
+            for (var i : settled.values())
+                if (i.owner.equals(rider.getUUID()) && i.cause.equals(cause) && helping(i.id, id)) return true;
+        return false;
+    }
+
     /** Accepted helpers with a decision still open for this incident. */
     public List<UUID> helpers(String incident) {
         var i = open.get(incident);

@@ -29,7 +29,18 @@ class EmotionCourseTest {
         assertFalse(Stage.EASING.yieldsToSeverance(Kind.TERROR, null, null, true));
         assertFalse(Stage.EASING.yieldsToSeverance(Kind.TERROR, null, new UUID(0, 1), false));
         for (var origin : EmotionEvent.values())
-            assertFalse(Stage.EASING.yieldsToSeverance(Kind.TERROR, origin, null, false), origin.name());
+            assertEquals(origin == EmotionEvent.CAPSIZED, Stage.EASING.yieldsToSeverance(Kind.TERROR, origin, null, false), origin.name());
+    }
+
+    @Test
+    void aSafeReturnSoftensOnlyTheUntargetedModerateCapsizePeak() {
+        for (var stage : Stage.values())
+            assertEquals(stage == Stage.PEAK ? Stage.EASING : stage, stage.capsizeLook(.47f, null, false));
+        assertEquals(Stage.PEAK, Stage.PEAK.capsizeLook(.47f, null, true));
+        assertEquals(Stage.PEAK, Stage.PEAK.capsizeLook(.47f, new UUID(0, 1), false));
+        assertEquals(Stage.PEAK, Stage.PEAK.capsizeLook(.7f, null, false));
+        assertFalse(Stage.PEAK.yieldsToSeverance(Kind.TERROR, EmotionEvent.CAPSIZED, null, false));
+        assertFalse(Stage.EASING.yieldsToSeverance(Kind.TERROR, EmotionEvent.CAPSIZED, null, true));
     }
 
     @Test

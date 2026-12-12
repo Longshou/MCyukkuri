@@ -13,6 +13,7 @@ import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.family.FamilyNest;
 import io.github.longshou.mcyukkuri.family.FamilyTableau;
 import io.github.longshou.mcyukkuri.family.KinComfort;
+import io.github.longshou.mcyukkuri.intent.AskLedger;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.mind.GriefVow.Lost;
@@ -134,7 +135,13 @@ public final class EmotionCourse {
 
         /** Only the ebb of an untargeted scare can yield early to an actual family separation. */
         boolean yieldsToSeverance(Kind kind, EmotionEvent origin, UUID about, boolean danger) {
-            return this == EASING && kind == Kind.TERROR && origin == null && about == null && !danger;
+            return this == EASING && kind == Kind.TERROR && (origin == null || origin == EmotionEvent.CAPSIZED)
+                    && about == null && !danger;
+        }
+
+        /** Recovery softens the look, not the fright clock or its words. */
+        Stage capsizeLook(float strength, UUID about, boolean danger) {
+            return this == PEAK && strength <= FIRM_FRIGHT && about == null && !danger ? EASING : this;
         }
     }
     /** The opening beat of the clock. The peak look can show as soon as the trigger reaction ends. */
@@ -313,8 +320,15 @@ public final class EmotionCourse {
     }
     /** The face the feeling holds it in whatever the body is doing (a meal, its own goal's row): the face gate remembers it. Null: no course. */
     public String moodFace() { return kind == null ? null : stageFace(); }
-    private String stageFace() {
+    private Stage faceStage() {
         Stage s = stage();
+        if (origin != EmotionEvent.CAPSIZED || s != Stage.PEAK) return s;
+        return s.capsizeLook(strength, about, inDanger() || entity.isInWaterOrBubble() || entity.fighting()
+                || AskLedger.server().helpingWith(entity, "water"));
+    }
+
+    private String stageFace() {
+        Stage s = faceStage();
         // A discipline aftermath shows its ladder rung; left to itself it fades through the quiet pursed look, while a kindness that
         // lifted it to a smile keeps that smile to its end.
         if (disciplined()) return s != Stage.FADING || rung >= 2 ? CourseFaces.LADDER.get(rung) : CourseFaces.face(Kind.GRIEF, Stage.FADING, 0);
@@ -366,7 +380,7 @@ public final class EmotionCourse {
         if (kind != Kind.TERROR || !Behaviors.SHAKEN.equals(behavior) && !Behaviors.SHAKEN_WARY.equals(behavior)) return rowFace;
         Stage s = stage();
         boolean stageLook = rowFace.equals(CourseFaces.face(kind, s, 0)) || rowFace.equals(CourseFaces.face(kind, s, 1));
-        return stageLook ? CourseFaces.face(kind, s, lean()) : rowFace;
+        return stageLook ? CourseFaces.face(kind, faceStage(), lean()) : rowFace;
     }
 
     /** The course is in its last stage: its face yields to what the body is doing and is shown only where nothing else paints one. */
@@ -498,11 +512,14 @@ public final class EmotionCourse {
     /** The face a course of {@code kind} opens with (its onset and peak). */
     public static String onsetFace(Kind kind) { return CourseFaces.onset(kind); }
 
+    private boolean inDanger() {
+        return entity.isPanicking() || entity.status().reactions().threat().stage() != ThreatReaction.Stage.NONE
+                || entity.isOnFire() || entity.waterDistress().active();
+    }
+
     /** The relative has really gone. An ebbing scare gives way without playing its relief over the farewell. */
     public void parted(UUID relative, BlockPos at) {
-        boolean danger = entity.isPanicking() || entity.status().reactions().threat().stage() != ThreatReaction.Stage.NONE
-                || entity.isOnFire() || entity.waterDistress().active();
-        if (stage().yieldsToSeverance(kind, origin, about, danger)) {
+        if (stage().yieldsToSeverance(kind, origin, about, inDanger())) {
             GameplayLog.event(entity, "emotion", "course ended kind=terror overtaken=parting relative={}", relative);
             clear();
         }
@@ -520,6 +537,11 @@ public final class EmotionCourse {
             clear();
         }
         return begin(Kind.RAGE, EmotionEvent.WOUND_DISTRESS.course.power(), by, entity.blockPosition());
+    }
+
+    /** Being thrown starts the fright before impact. Its cause stays with the course through recovery and reload. */
+    public void capsized(float power) {
+        start(Kind.TERROR, power, null, entity.blockPosition(), EmotionEvent.CAPSIZED);
     }
 
     /** A real danger starts the course immediately; panic owns the presentation of the flight. */
