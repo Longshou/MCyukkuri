@@ -445,6 +445,10 @@ public final class PresentationArbiter {
         if (Behaviors.SELF_OFFER_GIVE.equals(e.getBehaviorId()))
             return physicalFace(from("row", e.offering().giveMoment(),
                     Moments.face(e.offering().giveMoment(), Math.max(0, e.level().getGameTime() - start) / 20f, e.offering().giveStartFace())));
+        // A bout hit leaves both rams running. Show the struck body's wince on its hurt clock without restarting the clip.
+        if (e.hurtTicks() > 0 && YukkuriAction.LUNGE_RAM.id().equals(clip) && !e.body().dying()
+                && e.groupInteraction().contestPose() == YukkuriAction.LUNGE_RAM)
+            return physicalFace(from("state", "pain", Performances.face("fear.struck", Facts.of(""))));
         String reaction=felt(e,state.reactionFace());
         if(!reaction.isEmpty()&&!angerOnFlight(e,reaction))return reaction(reaction);
         if(e.body().dying())return physical("death");
