@@ -178,7 +178,7 @@ final class ChildCall {
             beckon = true;
             ticks = 0;
             callStart = now;
-            boolean spoken = e.speak("caregiver");
+            boolean spoken = e.speak("addr_child");
             GameplayLog.event(e, "family", "beckon call child={} round={}/{} spoken={}",
                     child.getUUID(), rounds, rounds(e), spoken);
         } else if (++ticks >= length(phase == Phase.CALL ? Behaviors.BECKON_CHILD : Behaviors.CALL_LISTEN)) {

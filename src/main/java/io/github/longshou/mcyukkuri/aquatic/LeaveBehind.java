@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.aquatic;
 
 import io.github.longshou.mcyukkuri.dialogue.ReactionSpeech;
+import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
@@ -19,6 +20,8 @@ import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.mind.Ousting;
 import io.github.longshou.mcyukkuri.motor.action.Face;
 import io.github.longshou.mcyukkuri.motor.action.Push;
+import io.github.longshou.mcyukkuri.perception.Cue;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.social.Departure;
 import io.github.longshou.mcyukkuri.social.SeveranceReaction;
@@ -336,7 +339,7 @@ final class LeaveBehind implements Intent {
         private final YukkuriEntity parent, child;
         private final Memo memo;
         private final long started;
-        private boolean turnedBack, answeredSibling, rebuffedChild;
+        private boolean turnedBack, answeredSibling, rebuffedChild, answeredLook;
 
         Watch(YukkuriEntity parent, YukkuriEntity child, Memo memo) {
             this.parent = parent;
@@ -387,12 +390,34 @@ final class LeaveBehind implements Intent {
                             return false;
                         }, PLEA_WAIT, null));
             }
-            return List.of(() -> new Step.Wait(() -> {
-                if (satisfied()) return true;
-                sustainGrief();
-                if (!turnedBack) parent.getLookControl().setLookAt(child, 30, 30);
-                return false;
-            }, WATCH, null));
+            return List.of(() -> new Step.Wait(this::watchingDone, WATCH, null),
+                    () -> {
+                        if (satisfied() || !turnedBack) return null;
+                        // The farewell reached her. Finish the turn away before looking after the departing child.
+                        turnedBack = false;
+                        return new Step.Do(new Face(SurfaceApproach.yaw(parent.position(), child.position())));
+                    });
+        }
+
+        private boolean watchingDone() {
+            if (satisfied()) return true;
+            sustainGrief();
+            if (parent.isPanicking() || parent.life().isSleeping()) return false;
+            if (turnedBack) {
+                if (!child.drivenOut().turned() || parent.reactionAction() != YukkuriAction.DROOP) return false;
+                return child.speechEnd() > parent.level().getGameTime()
+                        ? Senses.perceives(parent, child.getEyePosition(), null, Cue.DEPARTURE_CRY) != null
+                        : Senses.sees(parent, child);
+            }
+            parent.getLookControl().setLookAt(child, 30, 30);
+            // A visible backward glance draws one answering bow, even if the child looks back more than once.
+            if (!answeredLook && memo.verdict == Verdict.DRIVE_TEARFUL
+                    && Behaviors.MOLD_LOOK_BACK.equals(child.drivenOut().activity())
+                    && parent.reactionAction() == YukkuriAction.DROOP && Senses.sees(parent, child)) {
+                answeredLook = true;
+                Performances.play(parent, "sad.rebuff_child", Facts.of("").band("farewell"));
+            }
+            return false;
         }
 
         /** A wait can outlast several face holds. */

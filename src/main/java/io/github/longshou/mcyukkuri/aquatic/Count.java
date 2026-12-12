@@ -11,6 +11,7 @@ import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.intent.Method;
 import io.github.longshou.mcyukkuri.intent.Step;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
+import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.motor.action.Face;
 import io.github.longshou.mcyukkuri.motor.action.Walk;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
@@ -111,10 +112,15 @@ final class Count implements Intent {
         var tally = headcount().tally();
         headcount().noticed(target, tally.missing().isEmpty() ? List.of(target) : tally.missing(), basis);
         int attachment = owner.life().personality().attachment();
-        // Missing one child is a call, not a loss: a worried ordinary face and a call, no tears until she really gives it up.
-        var facts = Facts.of("caregiver").band(attachment >= 50 ? "attached" : "detached");
-        Performances.play(owner, "fear.young_missing_notice", facts);
-        owner.beat("notice_young", Performances.face("fear.young_missing_notice", facts), "caregiver");
+        // Noticing a missing child need not interrupt a farewell to another child.
+        var feeling = owner.mind().feeling();
+        var facts = Facts.of("wait_family").band(attachment >= 50 ? "attached" : "detached");
+        if (feeling.kind() == EmotionCourse.Kind.PARTING && !feeling.fading()) {
+            if (Performances.play(owner, "sad.child_search_start", facts))
+                owner.beat("notice_young", Performances.face("sad.child_search_start", facts), facts.line());
+        } else if (Performances.play(owner, "fear.young_missing_notice", facts)) {
+            owner.beat("notice_young", Performances.face("fear.young_missing_notice", facts), facts.line());
+        }
         stage = basis == Headcount.Basis.CRY ? Stage.DECIDE : Stage.CALL;
         long until = owner.level().getGameTime() + REACT_TICKS;
         return List.of(() -> new Step.Wait(() -> owner.level().getGameTime() >= until, REACT_TICKS + 20, Behaviors.CALL_UNANSWERED));
@@ -139,7 +145,7 @@ final class Count implements Intent {
                 if (!child.isAlive() || owner.level().getGameTime() >= until) return endCall();
                 owner.family().beckon(child);
                 return false;
-            }, ticks + 40, Behaviors.BOAT_CALL);
+            }, ticks + 40, afloat() ? Behaviors.BOAT_CALL : Behaviors.CALL_LISTEN);
         });
     }
 

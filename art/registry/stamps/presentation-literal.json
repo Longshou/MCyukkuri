@@ -12,13 +12,13 @@
     "scripts/check_face_fit.py": "9d0f888d303068c9cb7194d6736d7a5b70826d30",
     "scripts/face_catalog_data.py": "54e141e05b7b9482652626d3df7284dc70f713e5",
     "scripts/presentation_literal.py": "0fedd443810b64f292ff3fa1a02f76f829aa713d",
-    "src/main/java/io/github/longshou/mcyukkuri/entity/YukkuriAction.java": "fdf16173093a2b28e65e89c4a87cff8f009dc6c8",
+    "src/main/java/io/github/longshou/mcyukkuri/entity/YukkuriAction.java": "ca884074021a22728c5f7ab70de048c7433f64cf",
     "src/main/java/io/github/longshou/mcyukkuri/entity/presentation/PresentationArbiter.java": "6c0e7acf5b88598ef8e9fb36657e997da217191d"
   },
   "inputs": {
     "buckets": {
       "scripts/": "895b9891daa1f664203897055e2bc5f1edb8decac186a9e5b58701543239c5ef",
-      "src/main/java/io/github/longshou/": "94792886d66af9729de04a8c2d351980891c7e6f4dca2c33db0986aaf20fc3e6"
+      "src/main/java/io/github/longshou/": "958a54d077a3fc1340a9529c68b771431dc053668ee7f8fc9955aa53e5f4e3e9"
     }
   },
   "outputs": {
@@ -32,7 +32,7 @@
   "reads": {
     "buckets": {
       "scripts/": "895b9891daa1f664203897055e2bc5f1edb8decac186a9e5b58701543239c5ef",
-      "src/main/java/io/github/longshou/": "94792886d66af9729de04a8c2d351980891c7e6f4dca2c33db0986aaf20fc3e6",
+      "src/main/java/io/github/longshou/": "958a54d077a3fc1340a9529c68b771431dc053668ee7f8fc9955aa53e5f4e3e9",
       "standards/yukkuri-library/expressions/": "f0afe4aa4164447a5c45630496b6e68164c62f1f85d3a88d59ab405f40427e87"
     }
   },
