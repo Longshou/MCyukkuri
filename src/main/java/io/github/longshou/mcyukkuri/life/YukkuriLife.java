@@ -895,7 +895,7 @@ public final class YukkuriLife {
         }
         if (takingFromDish() && bowlBiteTicks > 0) return Behaviors.TAKE_FOOD;
         if (task == Task.SLEEP) return sleepTicks < 20 ? Behaviors.SLEEP_ENTER : wakeAt > 0 ? Behaviors.WAKE : Behaviors.SLEEP;
-        if (task == Task.FOOD && permissionWait > 0 || queueTicks > 0 && targetBlock != null && targetFood == null
+        if (task == Task.FOOD && (planWait > 0 || permissionWait > 0) || queueTicks > 0 && targetBlock != null && targetFood == null
                 && (task == Task.FOOD || task == Task.DRINK)) return Behaviors.WAIT;
         return switch (task) { case FOOD, FOOD_GLASS, CROP -> Behaviors.SEEK_FOOD;
             case FOOD_BEG -> begPhase == BegPhase.GIVE_UP ? Behaviors.FORAGE_BEG_GIVEUP
@@ -1367,8 +1367,7 @@ public final class YukkuriLife {
             if (!temperature.unsafeSleep() && !hasUrgentNeed() && entity.family().canUse()) return false;
             if (entity.wintering().planMeal()) { task = Task.WINTER_FOOD; pursuitTicks = 0; winterNeedCheckAt = 20; return true; }
         }
-        if (!penned && canEat() && !stallTheft.carrying() && !entity.forageTrip().provisioningFirst()
-                && (nutrition <= 10 || level().getGameTime() >= foodRuleAfter || !entity.pet().conscience().binds(HouseRule.NO_EATING_UNASKED))) {
+        if (!penned && maySeekFood()) {
             boolean canCollect = EventHooks.canEntityGrief(level(), entity);
             var offered = level().getEntitiesOfClass(ItemEntity.class, entity.getBoundingBox().inflate(TravelRange.search(entity,8)), item ->
                     item.isAlive() && seeksFood(item.getItem()) && Senses.sees(entity, item, Cue.Need.FOOD));
@@ -1383,8 +1382,7 @@ public final class YukkuriLife {
                     .thenComparingDouble(entity::distanceToSqr)).toList()) {
                 if (!TravelRange.babyDestination(entity, item.blockPosition())) { outOfBabyRange++; continue; }
                 if (foodRejected(item)) { unreachable++; continue; }
-                if (canCollect && !item.hasPickUpDelay() && servingRouteAvailable(item.position())
-                        && (entity.distanceToSqr(item) < .5 && entity.hasLineOfSight(item) || reachable(item.blockPosition(), false))) {
+                if (canCollect && canApproachFood(item)) {
                     targetFood = item;
                     break;
                 }
@@ -1406,17 +1404,9 @@ public final class YukkuriLife {
             targetBlock = canCollect ? nearestCare(CareBlock.Kind.BOWL, true) : null;
             if (canCollect && targetFood == null && targetBlock == null) refuseReachableServing();
             if (ignoresScraps) targetFood = null;
-            useBowlNicely = targetBlock != null && followsRule(Ability.FOOD_GUARD);
-            if (useBowlNicely && entity.pet().isPet()) targetFood = null;
             if (targetFood != null || targetBlock != null) {
-                bowlStand = null;
-                bowlBiteTicks = 0;
-                resetDishGuardState();
-                foodChoice = null;
-                permissionWait = 0;
-                foodRoute = targetFood == null ? null : groundFoodRoute(targetFood);
-                task = Task.FOOD; pursuitTicks = queueTicks = 0; queueBudget = personality.waitingTicks();
-                budgetPursuit(targetFood != null ? targetFood.position() : Vec3.atCenterOf(targetBlock), foodPace()); return true;
+                beginFood(targetFood, targetBlock);
+                return true;
             }
             if (mayPress && glassFood == null) {
                 double range = foodNoticeRange();
@@ -2705,6 +2695,32 @@ public final class YukkuriLife {
     }
 
     // ==== food seeking ====
+    private boolean maySeekFood() {
+        return canEat() && !stallTheft.carrying() && !entity.forageTrip().provisioningFirst()
+                && (nutrition <= 10 || level().getGameTime() >= foodRuleAfter || !entity.pet().conscience().binds(HouseRule.NO_EATING_UNASKED));
+    }
+
+    private boolean canApproachFood(ItemEntity item) {
+        return !item.hasPickUpDelay() && servingRouteAvailable(item.position())
+                && (entity.distanceToSqr(item) < .5 && entity.hasLineOfSight(item) || reachable(item.blockPosition(), false));
+    }
+
+    private void beginFood(ItemEntity food, BlockPos bowl) {
+        targetBlock = bowl;
+        useBowlNicely = bowl != null && followsRule(Ability.FOOD_GUARD);
+        targetFood = useBowlNicely && entity.pet().isPet() ? null : food;
+        bowlStand = null;
+        bowlBiteTicks = 0;
+        resetDishGuardState();
+        foodChoice = null;
+        permissionWait = 0;
+        foodRoute = targetFood == null ? null : groundFoodRoute(targetFood);
+        task = Task.FOOD;
+        planWait = pursuitTicks = queueTicks = 0;
+        queueBudget = personality.waitingTicks();
+        budgetPursuit(targetFood != null ? targetFood.position() : Vec3.atCenterOf(targetBlock), foodPace());
+    }
+
     /** One decision at an accessible portion. The wait ends while the source still owns the food. */
     private boolean waitsForServing(Vec3 point) {
         var conscience = entity.pet().conscience();
@@ -2767,12 +2783,21 @@ public final class YukkuriLife {
             foodRoute = null;
         }
         if (targetFood != null) {
+            // The contest winner watches the portion through the claim beat. It can still be taken away.
+            if (planWait > 0) {
+                pursuitTicks--;
+                SurfaceApproach.halt(entity);
+                SurfaceApproach.face(entity, SurfaceApproach.yaw(entity.position(), targetFood.position()));
+                entity.getLookControl().setLookAt(targetFood, 20, 20);
+                return;
+            }
             if (foodRoute == null) entity.getLookControl().setLookAt(targetFood, 20, 20);
             else if (!braidAtFood(groundFoodContact(targetFood))) return;
             if (foodRoute != null || ItemContact.reaches(entity, targetFood)) {
                 if (meal.inspectsStrangeFood(targetFood)) { pursuitTicks--; return; }
                 var rivals = level().getEntitiesOfClass(YukkuriEntity.class, targetFood.getBoundingBox().inflate(1.5), other ->
-                        other != entity && other.isAlive() && other.life().canEat() && entity.hasLineOfSight(other));
+                        other != entity && other.isAlive() && other.life().canEat() && entity.hasLineOfSight(other)
+                                && !other.life().foodRejected(targetFood));
                 int wait=nutrition<FoodOrder.STARVING_BELOW?0:queueBudget;
                 // Only a portion too small for everyone is contested. Two fed-enough adults stage a contest at it (the verdict lands in
                 // foodVerdict); a starving body never stands to contest and takes it, and a pair that cannot stage one (a child, a pair
@@ -2975,15 +3000,18 @@ public final class YukkuriLife {
         if (care != null && (!care.canClaim(entity) || !assignHome(GlobalPos.of(level().dimension(), bed)))) home.refusedApproach(care);
     }
 
-    /**
-     * The verdict of a food contest played at the portion: the winner plans its meal again after its smug beat and takes the portion
-     * the way an uncontested arrival does; the loser lets this portion be for a while (the search goes on to other food) and eats later.
-     */
+    /** A visible prize is the winner's next meal target. The loser leaves this portion for a while. */
     public void foodVerdict(ItemEntity food, boolean won, UUID rival) {
+        if (!won) {
+            rejectedFood.reject(food.getUUID(), level().getGameTime(), entity.getX(), entity.getZ());
+            GameplayLog.event(entity, "meal", "yielded contested food item={} at={} rival={} nutrition={}", food.getItem().getItem(), food.blockPosition(), rival, nutrition);
+        } else if (!penned() && maySeekFood() && !entity.pet().care().walk().ignoresScraps()
+                && food.isAlive() && seeksFood(food.getItem()) && Senses.sees(entity, food, Cue.Need.FOOD)
+                && !foodRejected(food) && EventHooks.canEntityGrief(level(), entity) && canApproachFood(food)) {
+            beginFood(food, null);
+            GameplayLog.event(entity, "meal", "pursuing contested food source={} rival={} pause={}", food.getUUID(), rival, Contest.GLOAT_TICKS);
+        }
         planWait = Contest.GLOAT_TICKS;
-        if (won) return;
-        rejectedFood.reject(food.getUUID(), level().getGameTime(), entity.getX(), entity.getZ());
-        GameplayLog.event(entity, "meal", "yielded contested food item={} at={} rival={} nutrition={}", food.getItem().getItem(), food.blockPosition(), rival, nutrition);
     }
 
     private void approachUnclaimedBed() {
