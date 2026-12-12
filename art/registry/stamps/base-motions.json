@@ -80,7 +80,7 @@
     "standards/yukkuri-library/motions/variants/contact-safe/author.py": "bfc0a8e17e180bf1d4e9242cbae9077bd7e3bd45",
     "standards/yukkuri-library/motions/variants/contact-safe/braid_chain.py": "cc4afdcad5f7e8c52363047d43d9507609b7b4e1",
     "standards/yukkuri-library/motions/variants/lore/aquatic_tools.py": "9b126652a0c48b5f9e57c715d97569dfc7ccfc41",
-    "standards/yukkuri-library/motions/variants/lore/author.py": "80b7e92e69b7bdcdc9ba7f83e9ab0abb516a7d97",
+    "standards/yukkuri-library/motions/variants/lore/author.py": "ac4edd39a27a0ad0eee3f7c1f7de75e7db0f5581",
     "standards/yukkuri-library/motions/variants/lore/braid_keys.py": "e0ed040203b9906177838e1e7d89234a02b3b4c2",
     "standards/yukkuri-library/motions/variants/lore/carry_hold_preview.py": "ad5c78bdf1d40cbe93cc18783c525e529d78315e",
     "standards/yukkuri-library/motions/variants/lore/hat.py": "8743db01ac57aeac076d35fc79b491912e964f48",
@@ -167,7 +167,7 @@
     "java"
   ],
   "input_slices": {
-    "lore_recipe_slice": "702ed608c82336d880d8edc8852028875dc7dccd050f2e0d810fd8e8bb9e91da",
+    "lore_recipe_slice": "890db08c1e9e283715f54c1a5cf7eb3a50f0038d7d6d5c2323c565c98ac00c9f",
     "texture_names": "bf7509a89eae15844f47cfa513c41211d9f760f5fbe7402558a5fe934ac5c5c1"
   },
   "output_slices": {

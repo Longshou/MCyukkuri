@@ -10,13 +10,13 @@
 | `geometry.json` | 帽檐、帽口、平底、深度、龙骨、水线与圆盆剖面 |
 | `food_layer.png` | 复用既有 16×16 储粮贴图，按覆盖面积显示份数 |
 | `scene.py` | 摆姿的身体、身体底面贴帽面的支撑、帽船网格、辫兜够距；姿态缓存在 `<MCY_LOCAL 或 .local>/cache/aquatic-marisa-hat/` |
-| `layout.py` | 船长座位、帽盆容量（含戴帽测量）、头顶位、帽檐边幼油、救援够距、自帽分娩落点与贴帽动作检查 |
-| `preview.py` | 当前预览 `<MCY_LOCAL 或 .local>/previews/aquatic-hat-seats/current.png`；`--clips` 出帽船动作关键帧 `previews/aquatic-clips/current.png`；`--paddle` 出辫子划船一次划桨的关键帧 `previews/braid-paddle/current.png`；`--places` 出船长座、帽内戴帽赤油、头顶位与辫子搬运路线 `previews/art-a1-places/current.png`；`--birth` 出满孕船长分娩与一、两只新生儿落点 `previews/art-a3-hat-birth/current.png` |
+| `layout.py` | 船长座位、帽盆容量（含戴帽测量）、头顶位、帽檐边幼油、救援够距、自帽分娩落点与贴帽动作检查；`--huddle` 只量帽檐依偎座位 |
+| `preview.py` | 当前预览 `<MCY_LOCAL 或 .local>/previews/aquatic-hat-seats/current.png`；`--clips` 出帽船动作关键帧 `previews/aquatic-clips/current.png`；`--paddle` 出辫子划船一次划桨的关键帧 `previews/braid-paddle/current.png`；`--places` 出船长座、帽内戴帽赤油、头顶位与辫子搬运路线 `previews/art-a1-places/current.png`；`--birth` 出满孕船长分娩与一、两只新生儿落点 `previews/art-a3-hat-birth/current.png`；`--huddle` 出帽檐依偎（0.20 赤油在正横与前侧座位，亲油漂流与划桨）`previews/art-brim-huddle/current.png`，只作自查 |
 
 ```sh
 python standards/yukkuri-library/interactions/aquatic-marisa-hat/build.py [--check] [--set key.path=值 ...]
 python standards/yukkuri-library/interactions/aquatic-marisa-hat/export.py [--check] [--set key.path=值 ...]
-MCY_LOCAL=<主检出>/.local python standards/yukkuri-library/interactions/aquatic-marisa-hat/layout.py [--no-gates] [--set ...]
+MCY_LOCAL=<主检出>/.local python standards/yukkuri-library/interactions/aquatic-marisa-hat/layout.py [--no-gates | --huddle] [--set ...]
 MCY_LOCAL=<主检出>/.local python standards/yukkuri-library/interactions/aquatic-marisa-hat/preview.py
 ```
 
@@ -67,6 +67,7 @@ MCY_LOCAL=<主检出>/.local python standards/yukkuri-library/interactions/aquat
 - 帽盆（戴帽，项目设计，用户 2026-11-04“赤油的帽子很容易就穿模亲油的脸”）：`cabin_hats` 用整只身体连同戴着的帽子，避开船长在 ±15° 转身范围内的脸和头发、帽壁与彼此（间隙 0.3）：单只至 0.18，左右一对各至 0.15，三只只在约 0.10 时放得下，0.20 放不下。
 - 头顶位（摘帽时）：`head_cap` 量船长头发顶在帽檐面上约 6.3，峰下 0.5 以内是平顶；0.15–0.30 幼油整只脚底都有支撑。
 - 帽檐边：幼油中心在帽檐外缘内半个自身半身宽（`brim_ring(scale)`；运行边界仍记 0.30 子油的参考环）。可见演出（项目设计，用户 2026-11-04“所有的演出都要玩家可以看到”）由 `brim_acts` 在导出片段上量：拍水 `kid_brim_splash`、学划 `kid_mimic_paddle` 辫子一侧（+x）朝外，0.12–0.20 赤油在 `slap_1`／`slap_2`／`dip` 时辫梢入水 0.15–0.20；探头 `boat_rim_peek`、安静玩 `hat_cradle` 面朝外；受惊 `kid_hide_behind` 沿帽檐朝向亲油；各动作陷进帽檐不超过 0.16（片段按平地落地，帽檐下垂，网格 0.125；运行时孩子的落座面抬高 `HullBounds.SEAT_LIFT` 0.2 抵消，用户 2026-12-01 裁决）。
+- 帽檐依偎（`brim_huddle`，项目设计，用户 12-08“在帽檐上依偎亲油瑟瑟发抖”）：子油按片段 `kid_brim_huddle` 坐在她无辫一侧的帽檐上，无辫侧（-x）朝她的轴线、辫子一侧朝外；最先碰到她的是子油戴着的帽子的帽檐贴她侧发（帽子与头发是软的），两只身体相隔 1.0–2.5。座位按从她轴线量的方位（180 为正横）：一只坐正横，0.12–0.30 与她漂流、稳船、划桨各姿态的间隙 0.04–0.45（0.12 中心须离帽口至少 0.2，间隙因此为 0.6）；两只坐前侧 -150 与后侧 150（0.25 后侧用 160；0.30 后侧出了 `brim_ring`，只容一只），彼此至少隔 3.2；陷进帽檐不超过 0.12。她的辫子一侧是辫子与木棍划水处，不设座位。
 - 头顶位的演出（`head_acts`）：`boat_rim_peek`、`kid_hide_behind`（原地）、`greet`，陷进头发顶不超过 0.07，辫子不过帽檐、不碰水。
 - 自帽分娩（`hat_birth`，项目设计，用户 2026-11-04 反馈 8“生一两只直接生到自己帽子里”）：身体按 `LiveBirthGeometry.deform` 鼓起，满孕时比帽底宽，下侧头发先搭到帽壁，于是她在船长座位那条线上（不挪座、不转身）按身体加头发的底面支撑坐高；`boat_labor` 整段取各姿态中最高的一档，按肚子大小导出 `underside_by_belly`（满孕比平时高约 0.22 格，生完逐只回落），身体、头发和搭出帽檐的辫子都不陷进帽子。新生儿的出口取她鼓起的出口再往前半个自身宽（地上那条“离开她整个碰撞箱”的规则会把孩子放到船首帽口沿上），从出口只受重力落下、不高过出口（约 2 刻），落点在她身前帽底：一只在中线，最大 0.185；两只左右对称、先落辫子一侧，各最大 0.13。每只落点整只连帽子都在帽布上，与她此后各姿态（含下一只的用力）保持 0.3 间隙，下落途中不碰她和先出生的兄弟姐妹。满孕时帽盆里没有别的空位，头顶在用力时起伏；她的身体在帽檐面以上伸到离中心 12.1（模型单位）。
 - 救援：船长在座位上原地转身，辫根到帽檐外 0.5 处水面最近 8.65（辫长 9.70 的 89%），越过横向帽檐 95%。

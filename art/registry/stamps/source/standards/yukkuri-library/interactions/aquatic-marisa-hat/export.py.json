@@ -74,8 +74,8 @@
     "standards/yukkuri-library/body-standard/features/marisa-single-braid/check_runtime_clearance.py": "f82c85418875a03bb3692ba45d5138bdfe52212e",
     "standards/yukkuri-library/interactions/aquatic-marisa-hat/build.py": "ee62431e8192b021da0ad99735461adb3e4b2703",
     "standards/yukkuri-library/interactions/aquatic-marisa-hat/export.py": "7bfebab7f5ee85a72745ec402c8ef424f4c1ffbd",
-    "standards/yukkuri-library/interactions/aquatic-marisa-hat/layout.py": "6eb01582d4057100f1250ec7160d820da2d67312",
-    "standards/yukkuri-library/interactions/aquatic-marisa-hat/preview.py": "b71b57c5df2af7dbeb83f47a22eae42612791737",
+    "standards/yukkuri-library/interactions/aquatic-marisa-hat/layout.py": "0fa3e9c04ff7239a2319114716f291a2ae15365f",
+    "standards/yukkuri-library/interactions/aquatic-marisa-hat/preview.py": "4da3022b7133bc6896b7007257c1d9d4569a4056",
     "standards/yukkuri-library/interactions/aquatic-marisa-hat/scene.py": "9189c240bcddd020bcba4976ee0757b084fca495",
     "standards/yukkuri-library/motions/variants/lore/aquatic_tools.py": "9b126652a0c48b5f9e57c715d97569dfc7ccfc41",
     "standards/yukkuri-library/motions/variants/lore/braid_keys.py": "e0ed040203b9906177838e1e7d89234a02b3b4c2",
@@ -84,7 +84,7 @@
   "inputs": {
     "files": {
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/living.json": "60a8b738140ff5d4ec3b5cfffb237ee0304840fe",
-      "standards/yukkuri-library/interactions/aquatic-marisa-hat/README.md": "36a0bb1cb28635749d6faa62e4fc4f7be06348d1",
+      "standards/yukkuri-library/interactions/aquatic-marisa-hat/README.md": "ca6b64103ad1f14ec15e36d2ac05c1cf26eae48e",
       "standards/yukkuri-library/interactions/aquatic-marisa-hat/geometry.json": "cbca03fcf9613062618d7fda58c6146abce06a8c",
       "standards/yukkuri-library/interactions/marisa-hat-vessel/geometry.json": "1f4b7b475cb252df57c785a7716e15849cdd3526",
       "standards/yukkuri-library/presentation/placement-fit/recipe.json": "f03de3ebefb9e89a5e1ca5b3fcff535f94f6b6e3"
@@ -114,8 +114,8 @@
   "ledger": {
     "path": "art/source/aquatic-basin-hat/manifest.json",
     "kind": "provenance",
-    "blob": "c1236c7c57fee53597fb1fbd161096d7dcaede81",
-    "inputs_digest": "52b95a12348526766f929e7a8180378acddb9ae0d90da473572d828e00a264cb",
+    "blob": "0b726fdf359899bc8a78767d1a5501a71bbb0349",
+    "inputs_digest": "1850694d1be93bfa430f4c36dfb96569c33c41b98323ea1553696a019bb86f6e",
     "outputs_digest": "e59203e8db2d5169614a147d5fd18fede6df6adac5ead2b7b32ee7dbfd6b9991"
   }
 }

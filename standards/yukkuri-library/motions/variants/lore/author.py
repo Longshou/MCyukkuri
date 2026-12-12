@@ -1282,6 +1282,28 @@ def clip_rain_huddle_left(action, t, c, height):
     return s, r, lift, shift
 
 
+@clip('kid_brim_huddle')
+def clip_kid_brim_huddle(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    # Project design (user 12-08, PD-09): a young seated on the hat boat's brim leans into its parent (on its `side`, -1: model -X,
+    # the side away from its braid) with its head tucked a little, breathing; a soft shiver comes only on the in-breath of the
+    # breaths listed in `shudders` and fades out (never a constant tremble). Once a cycle it eases off and looks up at the parent,
+    # then nestles back in. No shift at all: the seat never slides along the brim. Pitch + roll stay within 11 degrees.
+    side, g, n = c['side'], c['glance'], c['nestle']
+    look = keyed(t, [(0, 0), (g['start'], 0), (g['up'], 1), (g['hold'], 1), (g['back'], 0), (d, 0)])
+    snug = bump((t-n['start'])/(n['end']-n['start']))
+    breath = math.sin(math.pi*t/c['breath_seconds'])**2
+    env = sum(k*bump((t-a)/(b-a)) for a, b, k in c['shudders'])
+    w = math.sin(2*math.pi*c['shiver_hz']*t); w2 = math.sin(2*math.pi*c['shiver_hz']*t+1.3)
+    k = c['press']+n['press']*snug; wide = c['widen']*(1+n['press']/c['press']*snug)
+    s = [1+wide+.4*c['breath']*breath+c['shiver_scale']*w*env, 1-k+c['breath']*breath-c['shiver_scale']*w*env,
+         1+.6*wide+.4*c['breath']*breath+c['shiver_scale']*w*env]
+    r = [lerp(c['tuck'], g['pitch'], look), -side*g['yaw']*look+c['shiver_yaw']*w2*env,
+         -side*(c['roll']*(1-g['ease']*look)+n['roll']*snug)+c['shiver_roll']*w*env]
+    return s, r, lift, shift
+
+
 @clip('cower')
 def clip_cower(action, t, c, height):
     s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]

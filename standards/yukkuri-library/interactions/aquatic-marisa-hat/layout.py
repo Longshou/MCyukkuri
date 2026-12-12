@@ -168,6 +168,150 @@ def head_acts(hull, cap, scales=(.15, BABY)):
     return out
 
 
+# ---- the brim huddle (user 12-08, PD-09: in the rain a young the cabin cannot take hops onto the brim and huddles against its
+# parent, shivering; a standalone clip). It sits beside her with its non-braid side (-x) toward her axis and its braid side out
+# over the water (facing braid_out about her axis), at a bearing from her axis (hull frame degrees, 180: abeam on her non-braid
+# side, -X). The spacing comes from the real posed meshes: its worn hat's brim meets her side hair first (hats and hair are soft),
+# the bodies stay apart. Her poses while it huddles: drifting and steadying at the stern seat, and paddling on her braid side.
+HUDDLE = 'kid_brim_huddle'
+HUDDLE_POSES = {'boat_drift': (0., .6, 1.2, 1.8, 2.4, 3.), 'boat_steady': (0., .5, 1.), 'boat_paddle': (0., .25, .5, .75, 1., 1.25)}
+HUDDLE_BIN = .25          # model units: the (height, across) cells the gap along the press is taken in
+HUDDLE_STEP = .12         # seconds between the clip samples measured
+HUDDLE_CLOTH = .2         # model units the young's middle lies at least outside the mouth (on the brim cloth, not perched on the lip)
+
+
+def dense(tris, n=4):
+    """Points spread over each triangle (a barycentric grid of n), so a face between far vertices still counts."""
+    P = tris[:, :, :3]
+    return np.concatenate([P[:, 0]*(i/n)+P[:, 1]*(j/n)+P[:, 2]*(1-(i+j)/n) for i in range(n+1) for j in range(n+1-i)])
+
+
+def press_cells(P, d, far):
+    """Points by cell of (height, across) the horizontal unit direction d: their nearest (far: the obstacle beyond) or farthest
+    (the near body) extent along d."""
+    if not len(P): return {}
+    u = P[:, 0]*d[0]+P[:, 2]*d[1]; v = -P[:, 0]*d[1]+P[:, 2]*d[0]
+    key = np.floor(P[:, 1]/HUDDLE_BIN).astype(np.int64)*100003+np.floor(v/HUDDLE_BIN).astype(np.int64)
+    order = np.argsort(key); key, u = key[order], u[order]; first = np.r_[0, np.flatnonzero(np.diff(key))+1]
+    return dict(zip(key[first].tolist(), (np.minimum if far else np.maximum).reduceat(u, first).tolist()))
+
+
+def press_gap(near, far):
+    """The least gap along the press between two press_cells (far's nearest minus near's farthest; negative: they overlap); inf
+    where they share no cell."""
+    return min((far[k]-near[k] for k in near.keys() & far.keys()), default=math.inf)
+
+
+_HER = {}
+
+
+def her_points(cap, clip, t):
+    """Her posed mesh at the stern seat as dense points: (body and hair, braid)."""
+    key = (clip, t)
+    if key not in _HER:
+        _, (ox, oz, oy) = cap; tris, kinds = S.body().mesh(clip, t, face='closed_smile')
+        m = S.place(tris, (ox, oy, oz)); _HER[key] = (dense(m[kinds != 2]), dense(m[kinds == 2]))
+    return _HER[key]
+
+
+_YOUNG = {}
+
+
+def huddle_young(hull, growth, x, z, yaw, t):
+    """The young posed by the huddle clip at t, standing where its upright pose rests on the hull at (x, z) (layout.act's
+    placement): {part: dense points} for body cloth, the rest of it, its braid and its worn hat."""
+    up = young_shape(growth, yaw); y0 = up.rest(hull.field, x, z, overhang=True); _, _, (sx, sz) = up.window(x, z)
+    if y0 is None: return None
+    if t not in _YOUNG:
+        tris, kinds = S.body().mesh(HUDDLE, t, face='cold', hat=B.worn_mesh()); hat = np.arange(len(tris)) >= len(tris)-len(B.worn_mesh())
+        _YOUNG[t] = dict(body=dense(tris[kinds == 1]), rest=dense(tris[(kinds == 0) & ~hat]), braid=dense(tris[kinds == 2]), hat=dense(tris[hat]))
+    R = P.euler([0, yaw, 0])*growth
+    return {k: v@R.T+[sx, y0, sz] for k, v in _YOUNG[t].items()}
+
+
+def huddle_at(hull, cap, growth, bearing, rho, poses=HUDDLE_POSES):
+    """The young at distance rho from her axis on this bearing: per clip sample its least gap to her (whole young to her body and
+    hair; its body cloth to her body and hair; whole young to her braid) over her poses, and how its body cloth and braid sit on
+    the cloth under them."""
+    _, (ox, oz, _) = cap; a = math.radians(bearing); x, z = ox+rho*math.cos(a), oz+rho*math.sin(a)
+    d = np.array([-math.cos(a), -math.sin(a)]); yaw = -bearing; G = S.GRID; rows = []
+    hers = {(c, t): tuple(press_cells(p, d, True) for p in her_points(cap, c, t)) for c, ts in poses.items() for t in ts}
+    def over(P):
+        i = np.floor((P[:, 0]+G.half)/G.step).astype(int); j = np.floor((P[:, 2]+G.half)/G.step).astype(int)
+        ok = (i >= 0) & (i < G.n) & (j >= 0) & (j < G.n); f = np.full(len(P), np.nan); f[ok] = hull.field[i[ok], j[ok]]
+        gap = P[:, 1]-f; return float(np.nanmin(gap)) if np.isfinite(gap).any() else math.inf
+    dur = S.body().clips[HUDDLE]['duration']
+    for t in np.arange(0., dur+1e-6, HUDDLE_STEP):
+        parts = huddle_young(hull, growth, x, z, yaw, round(float(t), 2))
+        if parts is None: return (x, z, yaw), None
+        whole = press_cells(np.concatenate(list(parts.values())), d, False); own = press_cells(parts['body'], d, False)
+        gap = {c: min(press_gap(whole, hers[(c, s)][0]) for s in ts) for c, ts in poses.items()}
+        body = min(press_gap(own, hers[k][0]) for k in hers)
+        braid = min(press_gap(whole, hers[k][1]) for k in hers)
+        cg = parts['body'].mean(0)
+        rows.append(dict(t=round(float(t), 2), gap=gap, body=body, braid=braid, sink=-over(parts['body']), braid_over=over(parts['braid']),
+                         cg=(float(cg[0]), float(cg[2]))))
+    return (x, z, yaw), rows
+
+
+def huddle_seat(hull, cap, growth, bearing, poses=HUDDLE_POSES):
+    """The huddle seat at this growth and bearing: the distance from her axis where the young's nearest part just meets her
+    (least gap over the clip and her poses from 0 to 0.15), and the measured gaps there (braid_gap: to her braid)."""
+    rho = 8.+6.4*growth
+    for _ in range(6):   # the seat snaps to the study grid (0.125), so aim a little clear of contact and stop within a cell
+        (x, z, yaw), rows = huddle_at(hull, cap, growth, bearing, rho, poses)
+        if rows is None: return None
+        least = min(min(r['gap'].values()) for r in rows)
+        if 0 <= least < .15: break
+        rho -= least-.03
+    _, (ox, oz, _) = cap; a = math.radians(bearing); inner = B.IN['opening']*B.K+HUDDLE_CLOTH
+    if math.hypot(ox+rho*math.cos(a), oz+rho*math.sin(a)) < inner:   # its middle stays over the cloth: a smaller young keeps a gap
+        rho = max(r for r in np.arange(rho, rho+3., .01) if math.hypot(ox+r*math.cos(a), oz+r*math.sin(a)) < inner)+.01
+        (x, z, yaw), rows = huddle_at(hull, cap, growth, bearing, rho, poses)
+    per = {c: [round(min(r['gap'][c] for r in rows), 2), round(max(r['gap'][c] for r in rows), 2)] for c in poses}
+    cgs = np.array([r['cg'] for r in rows])
+    return dict(bearing=bearing, rho=round(rho, 2), x=round(x, 2), z=round(z, 2), yaw=yaw, hull_radius=round(math.hypot(x, z), 2),
+                gap=per, body_gap=round(min(r['body'] for r in rows), 2), braid_gap=round(min(r['braid'] for r in rows), 2),
+                sink=round(max(r['sink'] for r in rows), 2), braid_over=round(min(r['braid_over'] for r in rows), 2),
+                sway=round(float(np.hypot(*(cgs-cgs.mean(0)).T).max()), 2))
+
+
+HUDDLE_BEARINGS = (180., -150., 150., 160.)   # abeam on her non-braid side for one young; its forward and aft quarters for
+                                              # two (aft 160 where 150 leaves brim_ring). Her braid side is where her braid and
+                                              # stick stroke, so no seat there
+
+
+def huddle_apart(hull, growth, a, b):
+    """The least room between two young huddling on seats a and b, whatever their clip phases: along the line from a to b, a's
+    farthest reach over the whole clip against b's nearest (cell by cell, worn hats included; negative: they could meet)."""
+    d = np.array([b['x']-a['x'], b['z']-a['z']]); d /= np.linalg.norm(d); dur = S.body().clips[HUDDLE]['duration']; near, far = {}, {}
+    for t in np.arange(0., dur+1e-6, HUDDLE_STEP):
+        for q, cells, pick, farside in ((a, near, max, False), (b, far, min, True)):
+            parts = huddle_young(hull, growth, q['x'], q['z'], q['yaw'], round(float(t), 2))
+            for k, v in press_cells(np.concatenate(list(parts.values())), d, farside).items(): cells[k] = pick(cells.get(k, v), v)
+    return press_gap(near, far)
+
+
+HUDDLE_PAIRS = ((-150., 150.), (-150., 160.), (180., -150.))   # two young on the quarters; abeam and fore shown for contrast
+
+
+def brim_huddle(hull=None, growths=(.12, .15, BABY, .25, SMALL), bearings=HUDDLE_BEARINGS):
+    """The huddle seats on her non-braid side against all her poses, per growth: `over_cloth` is how far the young's middle lies
+    outside the mouth (at least HUDDLE_CLOTH), `fits` whether it lies within brim_ring of its growth (its outer half width on the
+    brim), and per pair of seats the least room between two young huddling there (huddle_apart)."""
+    hull = hull or S.Hull(); cap = captain(hull); mouth = B.IN['opening']*B.K
+    out = {'mouth': round(mouth, 2), 'level': round(B.R['brim']['droop_from']*B.K, 2), 'edge': round(B.BRIM['radius']*B.K, 2)}
+    for g in growths:
+        row = {str(int(b)): huddle_seat(hull, cap, g, b) for b in bearings}
+        for q in row.values():
+            if q: q.update(over_cloth=round(q['hull_radius']-mouth, 2), fits=bool(q['hull_radius'] <= brim_ring(g)))
+        for pair in HUDDLE_PAIRS:
+            a, b = (row.get(str(int(x))) for x in pair)
+            if a and b: row['apart %d/%d' % pair] = round(huddle_apart(hull, g, a, b), 2)
+        out[g] = row
+    return out
+
+
 # ---- with worn hats (user 2026-11-04: a baby's hat easily clips the captain's face): whole posed meshes as column intervals
 HAT_GAP = .3              # model units between whole meshes (body, hair, hats)
 
@@ -462,9 +606,10 @@ def checks(gates=True):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--set', action='append', metavar='KEY=VALUE')
-    ap.add_argument('--no-gates', action='store_true'); args = ap.parse_args(); start = time.time()
+    ap.add_argument('--no-gates', action='store_true')
+    ap.add_argument('--huddle', action='store_true', help='only the brim huddle seats (brim_huddle)'); args = ap.parse_args(); start = time.time()
     with B.override(B.parse_sets(args.set)):
-        data = checks(not args.no_gates)
+        data = brim_huddle() if args.huddle else checks(not args.no_gates)
     for k, v in data.items(): print(k, json.dumps(v, ensure_ascii=False, separators=(',', ':'), default=float))
     print(f'{time.time()-start:.1f}s')
 

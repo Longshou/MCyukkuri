@@ -10,9 +10,9 @@
   "braid_chain": "standards/yukkuri-library/motions/variants/contact-safe/braid_chain.py",
   "braid_chain_sha256": "f38b7be6913f7e07f0e36321c5ebe73c3e0c16bf8e426b05990baac7c8c0d80e",
   "lore_recipe": "standards/yukkuri-library/motions/variants/lore/recipe.json",
-  "lore_recipe_sha256": "849e94c8674074d99b85f54a6a26b7adda179a094b78074c88b2e7c62aa45321",
+  "lore_recipe_sha256": "b9d8f55e7988b448b338090d50a4fc0505bda33593b57f60d706db99ea927ad5",
   "lore_author": "standards/yukkuri-library/motions/variants/lore/author.py",
-  "lore_author_sha256": "144cf7cd7bb2d6a57fc29a660ca6a6aedde7d2a9733d11735319eec988f47ea7",
+  "lore_author_sha256": "71eb87d22b9348c7629c21f13c677e4edfb364b4a7da3d11a4ef030f509dabdd",
   "lore_hat": "standards/yukkuri-library/motions/variants/lore/hat.py",
   "lore_hat_sha256": "b5bd53e6b0a56f5feda159b1a0acfdfc2028030fe8bd6bda6c0123b4a658950b",
   "hat_vessel": "standards/yukkuri-library/interactions/marisa-hat-vessel/geometry.json",
@@ -32,7 +32,7 @@
   "placement_fit": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json",
   "placement_fit_sha256": "f50547aa06f3682c6dc60ee903785951f4bf97e544485e5d4ab2c74109c006ea",
   "runtime": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json",
-  "runtime_sha256": "445d9a04dd09b8cf5402422dc7a5344ed20b0b282ee8cebbd4d997f2e1980063",
+  "runtime_sha256": "963fe17be9577e860bca885ea42ed9e368eba6b770af8937725ac41ab02733cc",
   "models": {
     "alice": {
       "model": "src/main/resources/assets/mcyukkuri/yukkuri/alice.json",

@@ -14,6 +14,8 @@ the four stores coverage tiers, all cropping the existing texture at the same te
                                                                 # beckon stroke beside the hat
     MCY_LOCAL=<main checkout>/.local python preview.py --birth  # previews/art-a3-hat-birth/current.png: the full-term captain
                                                                 # in labour and one and two newborns at their landing spots
+    MCY_LOCAL=<main checkout>/.local python preview.py --huddle # previews/art-brim-huddle/current.png: a young huddling on the
+                                                                # brim against the captain (layout.brim_huddle seats)
 """
 from pathlib import Path
 import math, os, sys
@@ -494,6 +496,41 @@ def brim_main():
     print(out/'current.png')
 
 
+def huddle_main(growth=L.BABY):
+    """The brim huddle on its two seats (layout.brim_huddle: abeam on her non-braid side, its forward quarter) at real size beside
+    the captain drifting and paddling: <MCY_LOCAL or .local>/previews/art-brim-huddle/current.png (self-check, not the user's
+    preview)."""
+    atlas = Atlas(); hull = S.Hull(); cap = L.captain(hull); cap_sh, (cx, cz, cy) = cap
+    hull_tris = hull.placed.copy()
+    hull_tris[:, :, 3:5] = atlas.uv('marisa/neutral', Image.fromarray(S.body().texture('neutral')), hull_tris[:, :, 3:5])
+    seats = [(label, L.huddle_seat(hull, cap, growth, b)) for label, b in zip(('正横', '前侧', '后侧'), L.HUDDLE_BEARINGS)]
+    def her(clip, t):
+        sh = S.Shape.posed(clip, t, 'closed_smile'); return posed(sh, atlas, *sh.window(cx, cz)[2], cy)
+    def kid(q, t): return rider(atlas, L.HUDDLE, t, 'cold', growth, hull.field, q['x'], q['z'], q['yaw'])[0]
+    def face_on(q, turn=.5):   # looking at the young's face from in front, turned toward her, centred between the two
+        f = S.place(np.array([[[0., 0., -1., 0, 0, 0, 0, 0]]*3]), (0, 0, 0), q['yaw'])[0, 0, :3]; a = math.radians(q['bearing'])
+        return (math.atan2(f[0], -f[2])+turn, .14, 3.6, (q['x']-1.5*math.cos(a), 1.6, q['z']-1.5*math.sin(a)))
+    (_, A), (_, F), (_, R) = seats; panels = []
+    for t, beat in ((0., '贴着亲油'), (.7, '吸气时轻抖'), (5.6, '抬头看亲油'), (6.65, '再贴回去')):
+        panels.append((f'正横·{beat}（{t:.2f}s）', [hull_tris, her('boat_drift', t % 2.4), kid(A, t)], face_on(A)))
+    panels.append(('正横·亲油划桨时（0.70s）', [hull_tris, her('boat_paddle', .5), kid(A, .7)], face_on(A)))
+    panels.append(('前侧·抬头看亲油（5.60s）', [hull_tris, her('boat_drift', .8), kid(F, 5.6)], face_on(F, -.5)))
+    panels.append(('两只在前侧与后侧，从岸上看（0.70s）', [hull_tris, her('boat_drift', .7), kid(F, .7), kid(R, 3.)], (-math.pi/2, .3, 11., (-6., 1.5, 1.))))
+    panels.append(('从上方看：一只正横，两只前后侧（船首在下）', [hull_tris, her('boat_drift', 0.), kid(A, 0.), kid(F, 0.), kid(R, 0.)], (0., 1.45, 15., (0., 0., 0.))))
+    W, H = 4*450+50, 2*360+200; img = Image.new('RGB', (W, H), (250, 251, 252)); dr = ImageDraw.Draw(img)
+    dr.text((20, 14), f'帽檐依偎发抖（{growth:.2f} 赤油；离线渲染，不是游戏画面）', font=P.preview_font(26), fill=(32, 52, 64))
+    for i, (caption, meshes, view) in enumerate(panels):
+        shot, _ = render(meshes, [np.zeros(len(m), int) for m in meshes], atlas, view, hull)
+        x0, y0 = 20+(i % 4)*455, 60+(i//4)*360
+        dr.text((x0, y0), caption, font=P.preview_font(17), fill=(40, 60, 70)); img.paste(shot.resize((445, 309), Image.Resampling.LANCZOS), (x0, y0+28))
+    for i, (label, q) in enumerate(seats):
+        dr.text((20, H-120+i*32), f'· {label}：离她轴线 {q["rho"]}，离帽心 {q["hull_radius"]}（帽口 10.15），与她间隙 {q["gap"]}，身体间隙 {q["body_gap"]}，'
+                f'陷入帽檐 {q["sink"]}', font=P.preview_font(17), fill=(40, 60, 70))
+    out = OUT.parent/'art-brim-huddle'; out.mkdir(parents=True, exist_ok=True)
+    img.save(out/'current.png'); (out/'source.sha256').write_text(B.source_digest(), encoding='utf-8')
+    print(out/'current.png', seats)
+
+
 def birth_main():
     """Own-hat birth afloat (layout.hat_birth): the full-term captain bracing on her seat line, then one and two newborns at
     their landing spots with the drop from each exit: <MCY_LOCAL or .local>/previews/art-a3-hat-birth/current.png."""
@@ -548,4 +585,4 @@ def birth_main():
 
 
 if __name__ == '__main__':
-    birth_main() if '--birth' in sys.argv else brim_main() if '--brim' in sys.argv else clips_main() if '--clips' in sys.argv else paddle_main() if '--paddle' in sys.argv else places_main() if '--places' in sys.argv else main()
+    huddle_main() if '--huddle' in sys.argv else birth_main() if '--birth' in sys.argv else brim_main() if '--brim' in sys.argv else clips_main() if '--clips' in sys.argv else paddle_main() if '--paddle' in sys.argv else places_main() if '--places' in sys.argv else main()

@@ -23,6 +23,7 @@
     "sumo": {"clips": ["sumo_ready", "sumo_shove", "sumo_push_out", "sumo_win"], "braid_follow": true},
     "offering": {"clips": ["offer_plea", "offer_split"], "braid_follow": true},
     "predator-pin": {"clips": ["pinned_struggle"], "braid_follow": true},
+    "brim-huddle": {"clips": ["kid_brim_huddle"], "braid_follow": true},
     "aquatic": {"clip_source": "aquatic_tools.py", "clip_field": "EXPORT_CLIPS"}
   },
   "status": "pending_user_review",
@@ -7155,6 +7156,34 @@
         "weather huddle pressed (WeatherReaction HUDDLE), partner on its left"
       ]
     },
+    "kid_brim_huddle": {
+      "label": "帽檐依偎发抖",
+      "duration": 7.2,
+      "loop": true,
+      "requires": ["aquatic_marisa"],
+      "side": -1,
+      "roll": 7,
+      "tuck": -2,
+      "press": 0.03,
+      "widen": 0.02,
+      "breath_seconds": 2.4,
+      "breath": 0.012,
+      "shiver_hz": 6,
+      "shiver_roll": 1.1,
+      "shiver_yaw": 0.8,
+      "shiver_scale": 0.006,
+      "shudders": [[0.25, 1.15, 1.0], [2.6, 3.4, 0.7]],
+      "glance": {"start": 4.8, "up": 5.3, "hold": 5.9, "back": 6.4, "yaw": 22, "pitch": 4, "ease": 0.5},
+      "nestle": {"start": 6.3, "end": 7.0, "press": 0.02, "roll": 1.0},
+      "markers": {"glance": 5.3, "settled": 7.0},
+      "faces": [
+        [0, 7.2, "cold"]
+      ],
+      "lore": "Project design (user 12-08 on PD-09: in the rain a young that does not fit in the hat boat hops onto the brim and huddles against its parent, shivering; a standalone clip). Seated on the brim beside its parent, its non-braid side (model -X, `side` -1) toward her and its braid side out over the water: it leans 7 degrees into her with its head tucked 2 degrees and breathes slowly (2.4 s), its worn hat's brim against her side hair (the real posed hat and hair set the spacing; the bodies stay apart). A soft 6 Hz shiver rises only with the in-breath of the first two breaths and fades again (never a constant tremble, user 11-28: no twitching); on the third breath it eases off, turns 22 degrees to her and looks up, then nestles back in with a small press and one more degree of lean (markers: `glance` when it looks up at her, `settled` when it is back in the held lean). No root shift, so the seat never slides along the brim; the clip lands on its lowest point like rain_huddle. Face `cold` throughout (one face for the repeated breath and shiver). Pitch + roll stay within 11 degrees.",
+      "triggers": [
+        "rain afloat, a young that the cabin cannot take: on the brim seat beside its parent (wiring: later package)"
+      ]
+    },
     "cling_right": {
       "library_only": "base motion for snuggle_left/snuggle_right",
       "base": "rain_huddle_right",
@@ -8861,7 +8890,8 @@
     "rump_dance",
     "offer_plea",
     "offer_split",
-    "pinned_struggle"
+    "pinned_struggle",
+    "kid_brim_huddle"
   ],
   "braid_use": {
     "note": "Project design (user 2026-11-05 feedback 2: what the braid already holds decides what it can do): clips whose own authored braid grips, carries or strokes something (the hat, a child, a brim, the water; in the water she flails and swims with it while the stack stays in her hat) use the braid, so the game never lays the held stack's hold over them; a held stack shows there only by the clip's own props.item, otherwise it stays stowed in her hat and is not drawn. A hat clip with `hat.stick` (her own hat on and off at the water, the clips the game plays while she holds the stick) keeps the stick in the tuft: it lies along the brim the tuft hooks, its long end along the keyed direction in the worn hat's frame ([t, x, y, z]: out to her braid side on the worn brim, out over the water on the hat set down; re-aimed in the tuft while the hat swings over) and turning with the hat, so the stick never leaves the braid, never pops and never crosses her face (user 2026-11-05 feedback 2; user 2026-11-04 feedback 6: held in the braid, not hidden). Markers `braid_busy` (the braid has left the hold by here) and `braid_free` (from here it returns to the hold by the clip's end) let a one-shot clip hand the braid over from and back to the hold. Exported as the clip field braid_use.",
