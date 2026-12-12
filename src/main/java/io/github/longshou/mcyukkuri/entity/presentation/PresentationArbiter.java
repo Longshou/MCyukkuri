@@ -21,8 +21,10 @@ import io.github.longshou.mcyukkuri.motor.surface.Occupancy;
 import io.github.longshou.mcyukkuri.social.BondLevels;
 import io.github.longshou.mcyukkuri.social.EcologyPresentation;
 import io.github.longshou.mcyukkuri.social.OwnerFear;
+import io.github.longshou.mcyukkuri.social.PeerDefense;
 import io.github.longshou.mcyukkuri.social.RumpDancer;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
+import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.TraceRecorder;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
@@ -445,7 +447,17 @@ public final class PresentationArbiter {
         String leakFace=e.mind().leakFace();
         if(!leakFace.isEmpty())return physicalFace(from("leak","",leakFace));
         // Pain outranks the chase, but a body fighting on through one light wound keeps its fighting face (HD-04).
-        if(e.body().condition().needsPainExpression()&&!e.fightsOn())return physical("pain");
+        var condition = e.body().condition();
+        if (condition.needsPainExpression() && !e.fightsOn()) {
+            // After the exchange, a fierce body still fuming at its opponent grits through a light wound.
+            if (Behaviors.FUME.equals(e.getBehaviorId()) && !e.fleeing() && condition.wound() == 1 && condition.burns() == 0
+                    && e.body().coreIntact() && e.body().healthRatio() > PeerDefense.FLEE_HEALTH) {
+                var traits = e.life().personality().temperament();
+                if (traits.is(Gate.HARSH) || traits.is(Gate.BOLD))
+                    return physicalFace(from("state", "pain", Performances.face("sad.wound_ache", Facts.of(""))));
+            }
+            return physical("pain");
+        }
         if(e.life().spicyTicks()>0)return physical("spicy");
         // A body chilled through shivers in its face from the second half of its exposure on, until it curls and freezes (T2).
         if(e.life().temperature().shivering())return physical("chilled");
