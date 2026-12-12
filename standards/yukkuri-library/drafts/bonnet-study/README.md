@@ -1,18 +1,22 @@
-# 灵梦与魔理沙 · 方块发束精修
+# 普通种成体发型与头饰候选
 
-本目录只制作成体发型候选。两种刘海都保留宽平的切面和错落的方块发梢，眉毛上方留空。魔理沙按游戏原版的正面轮廓排布七束刘海。中间三束呈阶梯状倒三角，两侧各经一束短发留出额角，再接长鬓发。灵梦保留额前叠层，中束比原版略短。两种的侧发与后发都有长短变化。发色沿用[库内标准角色](../../style-refs/README.md)，用小块高光表现转折。红结、魔女帽、缎带、辫子、可动鬓发、身体与五官不变。
+灵梦保留两侧露眉的方形缺口，中央一束收在原版宽切口，去掉下方细尖。魔理沙保留七束刘海的两级切口和倒三角轮廓。爱丽丝留细发尖，妖梦的银发末端更宽。橙保留不对称的错落发梢和外翘侧发。帕秋莉帽下按原来五组分束，长后发仍垂到近地处。
 
-在完整工作树执行 `<py> standards/yukkuri-library/drafts/bonnet-study/author.py --video`。省略 `--video` 只生成静态对照。生成器从已选用的角色模型、贴图和适配数据读取原件，只在本工作树的 `.local/tmp/bonnet-study/` 构建副本。可编辑的 `reimu.bbmodel`、`marisa.bbmodel` 和对照页 `index.html` 写入 `.local/previews/bonnet-study/`。脚本不发布、不替换游戏资源。
+[头饰和余发](finish.py)处理灵梦大红结与发筒、魔理沙帽檐帽尖与辫结、爱丽丝花边发箍、妖梦黑发箍与侧结、橙帽沿及耳环、帕秋莉软帽与月饰。头顶和可动发束按原发色分出发丝明暗。爱丽丝和妖梦发箍下的头发内收，给头饰摆动留空。身体、五官、骨架及动作不变。
 
-[发束脚本](hair.py)根据横截面生成发束，检查退化三角面和每条边的对向连接。保留部件名称、层级与动画，按新顶点高度在原头部相邻切片之间插值。发束贴图只用图集底部空白区。对照页由 `scripts/preview.py` 与 `origin/main` 同机位渲染，覆盖待机、微笑行走和生气伸长。
+[发束脚本](hair.py)用横截面构造封闭网格，检查退化三角面和反向边。新顶点按高度在相邻头部切片间插值，发丝高光只占候选图集底部空白区。生成器保留部件名称和顺序。帕秋莉原先的密集发片槽位分担五束刘海的表面，灵梦原来的细尖槽位承接中束底面。
 
-生成后运行 `node standards/yukkuri-library/drafts/bonnet-study/check_poses.cjs`。检查器在离线姿势引擎中对照原件，核对骨骼、徽章三角面位置以及所有未改部件的顶点、UV 和权重。魔理沙逐束对照原版发梢和上一级切口的高度与左右边界。采样现有动作、表情区间和各待机脸，检查有限数值及相邻发束的三轴投影。投影重叠仍可能有穿插，需另看正面、斜前方和斜后方录像。
-
-需要正面近景和 Blender 大图时，在对照页生成后依次执行以下命令。静态网格来自检查器已核对过的适配结果，与捕食种共用[布光和材质](../predator-redesign/blender_scene.py)。
+在完整工作树执行以下命令。`$py` 指向仓库约定的 Python。工作树与当前主线的动作不同时，给 `author.py` 的构建和正面近景命令加 `--source <主线检出目录>`。单独复查一个形态时，各命令均可附加 `--model <形态>`，Blender 需将该选项放在 `--` 后。
 
 ```powershell
-$dir = 'standards/yukkuri-library/drafts'
-node "$dir/bonnet-study/check_poses.cjs" --studio
-& 'D:/Blender/blender.exe' -b --factory-startup --python-exit-code 1 -P "$dir/predator-redesign/blender_scene.py" -- reimu marisa
-<py> "$dir/bonnet-study/author.py" --portraits
+$d = 'standards/yukkuri-library/drafts/bonnet-study'
+& $py "$d/author.py" --video
+node "$d/check_poses.cjs" --studio
+& 'D:/Blender/blender.exe' -b --factory-startup --python-exit-code 1 -P "$d/studio.py"
+& $py "$d/author.py" --front
+& $py "$d/author.py" --portraits
 ```
+
+第一步省略 `--video` 只出静态对照。对照由 `scripts/preview.py` 从 `origin/main` 和候选副本同机位渲染。姿势检查器核对骨骼、徽章挂点、未改部件、发梢切口与头饰权重，采样动作、表情和相邻发束三轴投影。投影无法排除穿插，仍需看正面和侧后方录像。
+
+构建副本位于本工作树的 `.local/tmp/ordinary-models/`。对照页、六个可编辑的 Blender 文件和有独立制作源的五个 Blockbench 文件位于 `.local/tmp/ordinary-review/bonnet-study/`。妖梦从爱丽丝派生，使用适配后的独立 Blender 模型。脚本不替换游戏资源。

@@ -1,0 +1,186 @@
+"""Faceted cloth, folded trim and coherent hair grain on the original rig."""
+from PIL import Image
+from hair import PALETTE
+
+
+def stock(raw, fit, model):
+    if fit:
+        v, w = fit['vertices'], fit['weights']
+        return [(*v[5*i:5*i+5],*w[3*i:3*i+3]) for i in fit['indices']]
+    return [(*model['vertices'][8*i:8*i+5], *model['weights'][i])
+            for i in range(raw['start'], raw['start']+raw['count'])]
+
+
+def panel(rows, cut, crown, lip):
+    """Bevel the four upright edges and turn the hem into the upper panel."""
+    axes = list(zip(*rows))[:3]
+    x,y,z = [(min(a)+max(a))/2 for a in axes]
+    w,h,d = [(max(a)-min(a))/2 for a in axes]
+    border = min(.16,h*.34,min(w,d)*.35)
+    def ring(height, inset, taper):
+        W,D = w*taper-inset,d*taper-inset
+        a,b = W-min(cut,W*.35), D-min(cut,D*.35)
+        return [(x+i,height,z+j) for i,j in
+                ((-a,-D),(a,-D),(W,-b),(W,b),(a,D),(-a,D),(-W,b),(-W,-b))]
+    rings = [ring(y-h,border*.5,1),ring(y-h+border,0,1),
+             ring(y+h-border,0,crown),ring(y+h,border*lip,crown)]
+    points = []
+    for low,high in zip(rings,rings[1:]):
+        for i in range(8):
+            j=(i+1)%8
+            points.extend((low[i],high[i],high[j],low[i],high[j],low[j]))
+    for ring_pts,cy in [(rings[0],y-h),(rings[-1][::-1],y+h)]:
+        for i in range(8):
+            points.extend(((x,cy,z),ring_pts[i],ring_pts[(i+1)%8]))
+    return [(*p,*rows[0][3:]) for p in points]
+
+
+def shape(name, rows, anchor):
+    if name == anchor:
+        return rows
+    axes = list(zip(*rows))[:3]
+    # Only rigid, axis-aligned blocks can take a new cross section without
+    # changing the authored hinge or the silhouette of a moving lock.
+    box = (len(rows)==36 and len({r[5:] for r in rows})==1
+           and all(len(set(a))==2 for a in axes))
+    if name.startswith('alice_hair_cap_'):
+        # Leave a recess under the headband as it rolls on the soft head.
+        return [(x,y,z+.42*min(1,max(0,(y-8.75)*1.65))*max(0,-z-3.8),*etc)
+                for x,y,z,*etc in rows]
+    if name.startswith('alice_band_white_'):
+        return [(x,y+.08,z-.13,*etc) for x,y,z,*etc in rows]
+    if name.startswith('alice_lace_'):
+        # Seat both rows in the band, including the high middle of the arch.
+        high = min(axes[2])>-4
+        offset = .045 if int(name.rsplit('_',1)[1])%2 else -.025
+        return [(x,y+offset-(.26 if high and abs(x)<4.35 else .06 if high else 0),
+                 z-.145 if high else z+.115,*etc) for x,y,z,*etc in rows]
+    if name.startswith('alice_band_myon_bow_loop') and name.endswith('_tip'):
+        return [(x-.065,y-.26,z,*etc) for x,y,z,*etc in rows]
+    if name.startswith(('alice_hair_front_tip','alice_hair_side_curl','chen_tuft','side_hair_loose_tip')):
+        mid = (min(axes[0])+max(axes[0]))/2
+        return [(x+(mid-x)*.12 if y<sum(axes[1])/len(rows) else x,y,z,*etc)
+                for x,y,z,*etc in rows]
+    if box:
+        if name.startswith('hat_taper_'):
+            return panel(rows,.52,.84,1)
+        if name.startswith(('hat_tip','hat_base','brim_')):
+            return panel(rows,.48,.98 if name.startswith('hat_tip') else 1,.85)
+        if name.startswith('chen_hat_'):
+            return panel(rows,.93 if 'scallop' not in name else .09,
+                         .91 if name.endswith(('top','upper')) else 1,.9)
+        if name.startswith('patchouli_bonnet_'):
+            return panel(rows,.42,1,1)
+        if 'frill' in name or 'scallop' in name:
+            return panel(rows,.13,.88,.78)
+        if name.startswith(('bow_','cuff_','braid_lock_bow','patchouli_hat_ribbon','patchouli_terminal_')):
+            return panel(rows,.12,.99,.76)
+    # Pinch a loop at its knot, leaving both sides of the hinge seated.
+    if 'bow_loop' in name or name.startswith(('bow_left_','bow_right_')):
+        xmid,ymid = [(min(a)+max(a))/2 for a in axes[:2]]
+        knot = 4.56 if 'myon' in name else 7.71 if 'braid' in name else -1.01
+        if 'tail' not in name and 'fold' not in name and 'tip' not in name:
+            return [(x,y+(ymid-y)*(.25 if abs(x-knot)<abs(xmid-knot) else -.04),z,*etc)
+                    for x,y,z,*etc in rows]
+    return rows
+
+
+def swatch(base, style):
+    tile = Image.new('RGBA',(16,16))
+    for y in range(16):
+        for x in range(16):
+            if style=='strand':
+                level = (12 if x in (3,4,11) else -11 if x in (0,8,14) else 0)
+                if y in (4,5) and x in (2,3,4,6,10,11,12):
+                    level += 13
+                if y==15:
+                    level -= 6
+            elif style=='fold':
+                pleat = 7-abs(x-7)//3
+                level = -19 if y in (pleat,15-pleat) else 12 if y==pleat-1 else 0
+                if y in (1,2,13) and 2<=x<=12:
+                    level += 10
+                if x in (0,15) or y in (0,15):
+                    level -= 12
+            elif style=='metal':
+                level = 34 if y<4 else -27 if y>=12 else 8
+            elif style=='trim':
+                level = -16 if x<2 or y>=13 else 14 if y<=3 or x in (4,5) else 0
+            else:
+                level = -15 if y>=14 else 10 if y<=1 else 0
+                if (x==1 and y>=6) or (x==14 and y>=10):
+                    level -= 9
+                if 2<=x<=5 and y in (3,4) or x==6 and y==3:
+                    level += 10
+            tile.putpixel((x,y),tuple(max(0,min(255,c+level)) for c in base)+(255,))
+    return tile
+
+
+def material(species,name,base):
+    if 'crescent' in name or 'earring' in name:
+        return base,'metal'
+    if 'bow' in name and ('outer' in name or 'inner' in name or 'middle' in name or 'loop' in name):
+        return base,'fold'
+    if any(k in name for k in ('frill','lace','hem','knot','cuff','scallop','ribbon','tie','bow_fold')):
+        return base,'trim'
+    if name.startswith(('brim_','bow_','hat_','chen_hat_','alice_band_','patchouli_bonnet_','braid_lock_bow')):
+        return base,'cloth'
+    if 'sheen' in name:
+        return base,'strand'
+    ramp = [tuple(bytes.fromhex(c)) for c in PALETTE[species]]
+    tone = min(range(1,6),key=lambda i:sum((a-b)**2 for a,b in zip(ramp[i],base)))
+    return ramp[tone],'strand'
+
+
+def decorate(study, model, fits, tex, mount, prefixes):
+    tiles = {}
+    original = set(study.parts)
+    parts = {}
+    for raw in model['parts']:
+        n = raw['name']
+        if n in original or not n.startswith(tuple(prefixes)+(
+                'hair_', 'back_hair', 'side_hair_', 'forehead_root_', 'tied_lock_', 'cuff_', 'lock_tip_',
+                'braid_lock_', 'alice_hair_', 'chen_cap','chen_crown','chen_back','chen_side','chen_tuft',
+                'chen_earring_', 'chen_ear_root_fur_', 'patchouli_')):
+            continue
+        rows = stock(raw,fits.get(n),model)
+        if not rows or len({r[:3] for r in rows})<3:
+            continue
+        # Choose the part's own dominant colour, including the two different
+        # terminal ties. Never paint the body or any of the expression slots.
+        uv = list(zip(*rows))[3:5]
+        center = tuple(int((min(a)+max(a))*128) for a in uv)
+        color = tex.getpixel(center)
+        assert color[3]==255, (n,center)
+        base = color[:3]
+        key = material(study.species,n,base)
+        if key not in tiles:
+            i = study.tiles
+            assert i<64, (n,tiles)
+            study.tiles += 1
+            tiles[key] = (16*(i%16),16*(i//16))
+            study.strip.paste(swatch(*key),tiles[key])
+        u,v = tiles[key]
+        shaped = shape(n,rows,mount)
+        axes = list(zip(*shaped))[:3]
+        extent = [(min(a),max(a)-min(a)) for a in axes]
+        # The fine cheek pieces form one long lock. Use the same UV phase
+        # on adjoining sections instead of repeating a shine at every joint.
+        if n.startswith(('patchouli_cheek_', 'patchouli_lock_sheen')):
+            extent[1] = (0,10)
+        if n.startswith(('patchouli_crescent_', 'chen_earring_')):
+            extent[1] = (10.35,3.2) if 'crescent' in n else (7,1.65)
+        def norm(p,k):
+            a,d = extent[k]
+            return max(0,min(1,(p[k]-a)/d)) if d else .5
+        for j in range(0,len(shaped),3):
+            tri = shaped[j:j+3]
+            a,b,c = tri
+            ab,ac = [[p[k]-a[k] for k in range(3)] for p in (b,c)]
+            normal = [abs(ab[k-2]*ac[k-1]-ab[k-1]*ac[k-2]) for k in range(3)]
+            axis = normal.index(max(normal))
+            s,t = [(2,1),(0,2),(0,1)][axis]
+            study.parts[n].append([(*p[:3],(u+.5+15*norm(p,s))/256,
+                                    (192+v+.5+15*(1-norm(p,t)))/256,*p[5:]) for p in tri])
+        parts[n] = 'mesh' if shaped is not rows else 'surface'
+    return parts

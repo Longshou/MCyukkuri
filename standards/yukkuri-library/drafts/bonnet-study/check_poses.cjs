@@ -5,7 +5,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {RuntimePose} = require('../../../../preview/review/pose.js');
 const {request} = require('../../../../scripts/pose_client.cjs');
-const root = path.resolve(__dirname, '../../../../.local/tmp/bonnet-study/src/main/resources/assets/mcyukkuri');
+const only = process.argv.includes('--model') ? process.argv[process.argv.indexOf('--model')+1] : '';
+const root = path.resolve(__dirname, '../../../../.local/tmp/ordinary-models'+(only?'-'+only:'')+'/src/main/resources/assets/mcyukkuri');
 const live = path.resolve(__dirname, '../../../../src/main/resources/assets/mcyukkuri');
 const read = (name,dir=root) => JSON.parse(fs.readFileSync(path.join(dir, name+'.json'), 'utf8'));
 const layer = name => read('yukkuri_presentation/'+name).models;
@@ -29,8 +30,9 @@ function cut(model, part) {
 function verifyFit(id, pose) {
     // Compare the fully fitted buffers by part. The loader may relocate a
     // fitted mesh after a different part gains or loses vertices.
-    const isHair = /^(bang_(tip_)?[0-6]|centre_bang_tip|rear_side_hair_(left|right)|back_lock_[0-4])$/;
+    const isHair = /^(bang_(tip_)?[0-6]|centre_bang_tip|rear_side_hair_(left|right)|back_lock_[0-4]|(chen|alice)_bang_((tip_|point_)?[0-6]|centre_point)|alice_hair_(side_swell\d_(left|right)|back_(lock|hem|tip)_\d)|chen_(ragged_side_(left|right)\d|back_(lock|point|point_tip)_\d)|patchouli_(soft_fringe_\d_\d+_\d|fringe_soft_sheen_\d|(long_back_hem|back_lock)_\d))$/;
     const source = read('yukkuri/'+id,live);
+    const finish = read(id+'-finish');
     const base = read('yukkuri_presentation/placement_fit',live).models[id];
     const mount = read('yukkuri/badge_mounts',live).variants[id];
     const prefixes = read('yukkuri_presentation/living',live).variants[id].accessory_prefixes;
@@ -42,17 +44,38 @@ function verifyFit(id, pose) {
         assert.deepEqual(a.parts.map(p=>p.name),b.parts.map(p=>p.name));
         for (let i=0; i<a.parts.length; i++) {
             const l = a.parts[i], r = b.parts[i];
-            if (id==='marisa' && l.name.startsWith('bang_')) {
+            if (/^(alice_|chen_)?bang_(tip_|point_)?\d$/.test(l.name)) {
                 const stock = cut(a,l), draft = cut(b,r);
-                assert.ok(stock.every((v,j)=>Math.abs(v-draft[j])<.025),
+                const tol = id==='marisa' ? .025 : id==='myon' && l.name.includes('point') ? .15 : .04;
+                assert.ok(Math.abs(stock[2]-draft[2])<.025 &&
+                    (!l.name.includes('tip_') && !l.name.includes('point_') && id!=='marisa'
+                        || stock.every((v,j)=>Math.abs(v-draft[j])<tol)),
                     l.name+' stock '+stock+' vs draft '+draft);
             }
             if (isHair.test(l.name)) continue;
-            assert.equal(l.count,r.count,l.name);
-            assert.deepEqual(a.vertices.slice(l.start*8,(l.start+l.count)*8),
-                             b.vertices.slice(r.start*8,(r.start+r.count)*8),l.name);
-            assert.deepEqual(a.weights.slice(l.start,l.start+l.count),
-                             b.weights.slice(r.start,r.start+r.count),l.name);
+            if (finish[l.name]) {
+                assert(!/^(face_|rounded_|peni_|mamu_|chen_tail_)/.test(l.name));
+                if (finish[l.name]==='surface') {
+                    assert.equal(l.count,r.count,l.name);
+                    for (let k=0;k<l.count;k++) {
+                        // Raw inputs pass through the fit loader's float32 storage.
+                        for (let j=0;j<3;j++) assert(Math.abs(a.vertices[(l.start+k)*8+j]-b.vertices[(r.start+k)*8+j])<2e-6,l.name);
+                    }
+                    for (let k=0;k<l.count;k++) assert(a.weights[l.start+k].every((w,j)=>Math.abs(w-b.weights[r.start+k][j])<1e-6),l.name);
+                } else {
+                    assert.notEqual(l.name,mount.part);
+                    for (let k=0;k<r.count;k++) {
+                        const w = a.weights[l.start+(l.count===r.count?k:0)];
+                        assert(w.every((v,j)=>Math.abs(v-b.weights[r.start+k][j])<1e-6),l.name);
+                    }
+                }
+            } else {
+                assert.equal(l.count,r.count,l.name);
+                assert.deepEqual(a.vertices.slice(l.start*8,(l.start+l.count)*8),
+                                 b.vertices.slice(r.start*8,(r.start+r.count)*8),l.name);
+                assert.deepEqual(a.weights.slice(l.start,l.start+l.count),
+                                 b.weights.slice(r.start,r.start+r.count),l.name);
+            }
             if (prefixes.some(p=>l.name.startsWith(p))) accessories.push(l.name);
             if (l.name===mount.part) {
                 assert.equal(l.start,r.start);
@@ -60,7 +83,7 @@ function verifyFit(id, pose) {
             }
         }
         assert(accessories.includes(mount.part));
-        console.log(id,accessories.length,'original accessory parts, badge mount and non-hair vertices unchanged');
+        console.log(id,accessories.length,'accessory slots, mount and untouched parts verified');
     } finally {
         original.dispose();
     }
@@ -82,11 +105,27 @@ function check(id) {
     const pose = new RuntimePose(model,1,merged,fit[id]);
     const parts = Object.fromEntries(pose.model.parts.map(p=>[p.name,p]));
     // Keep the fringe attached to the scalp and the tips on each lock.
-    const joints = [
+    const range = (n,fn)=>Array.from({length:n},(_,i)=>fn(i));
+    const prefix = id==='chen'?'chen_':'alice_';
+    const back = id==='chen'?'chen_back':'alice_hair_back';
+    const joints = id==='patchouli' ? [
+        ...range(5,i=>['patchouli_soft_fringe_'+i+'_*','patchouli_cap']),
+        ...range(7,i=>['patchouli_long_back_hem_'+i,'patchouli_back_lock_'+i,'patchouli_back'])
+    ] : ['alice','myon','chen'].includes(id) ? [
+        ...range(7,i=>[prefix+'bang_point_'+i,prefix+'bang_tip_'+i,prefix+'bang_'+i,
+            id==='chen'?'chen_cap':'alice_hair_cap_'+(i<3?'left':'right')]),
+        ...range(7,i=>id==='chen' ? [back+'_point_tip_'+i,back+'_point_'+i,back+'_lock_'+i,back]
+            : [back+'_tip_'+i,back+'_hem_'+i,back+'_lock_'+i,back+(i<3?'_left':'_right')])
+    ] : [
         ...Array.from({length:7},(_,i)=>['bang_tip_'+i,'bang_'+i,'hair_cap']),
         ...Array.from({length:5},(_,i)=>['back_lock_'+i,'back_hair']),
         ['rear_side_hair_left','hair_cap','rear_side_hair_right']
     ];
+    const groups = {};
+    for (const name of new Set(joints.flat())) {
+        groups[name] = name.endsWith('*') ? pose.model.parts.filter(p=>p.name.startsWith(name.slice(0,-1))) : [parts[name]];
+        assert(groups[name].length && groups[name].every(Boolean),name);
+    }
     let samples = 0;
     const issues = new Set();
     function sample(action,time,expression) {
@@ -102,9 +141,8 @@ function check(id) {
         for (const chain of joints) for (let axis=0;axis<3;axis++) {
             let previous;
             for (const name of chain) {
-                const {start,count} = parts[name];
                 let low=Infinity,high=-Infinity;
-                for (let i=start*8+axis; i<(start+count)*8; i+=8) {
+                for (const {start,count} of groups[name]) for (let i=start*8+axis; i<(start+count)*8; i+=8) {
                     low=Math.min(low,v[i]);
                     high=Math.max(high,v[i]);
                 }
@@ -118,7 +156,7 @@ function check(id) {
     }
     try {
         verifyFit(id,pose);
-        for (const [action,clip] of Object.entries(pose.clips)) {
+        if (!process.argv.includes('--quick')) for (const [action,clip] of Object.entries(pose.clips)) {
             const times = new Set([0,.25,.5,.75,1].map(f=>f*clip.duration));
             for (const [a,b,face] of clip.expression_spans || []) {
                 assert(faceIds.includes(face),action+' '+face);
@@ -126,7 +164,7 @@ function check(id) {
             }
             for (const time of [...times].sort((a,b)=>a-b)) sample(action,time,pose.expressionFor(action,time));
         }
-        for (const face of faceIds) sample('idle',0,face);
+        for (const face of process.argv.includes('--quick')?['neutral']:faceIds) sample('idle',0,face);
         console.log(id,{clips:Object.keys(pose.clips).length,faces:faceIds.length,samples,
             patches:Object.keys(pose.model.expression_patches).length,parts:pose.model.parts.length});
         if (issues.size) {
@@ -142,4 +180,4 @@ function check(id) {
     }
 }
 
-for (const id of ['reimu','marisa']) check(id);
+for (const id of only?[only]:['reimu','alice','myon','chen','patchouli','marisa']) check(id);

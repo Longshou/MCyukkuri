@@ -6,16 +6,24 @@ from PIL import Image
 PALETTE = {
     'reimu': ('211d21','292427','302d2d','393535','484042','554d4e','6b6060'),
     'marisa': ('ac7131','cb943c','e4b447','efc252','ffd46a','ffdf84','fff0aa'),
+    'alice': ('ad9047','cfb85d','e6d46c','f6e67c','fff09a','fff8ac','fffbd0'),
+    'myon': ('94a0b1','b1bdce','cbd3df','dfe6ed','e9f0f6','f6fdff','ffffff'),
+    'chen': ('4b302d','653d34','78483c','845344','96604e','ac7259','bf8663'),
+    'patchouli': ('402963','553c85','644793','7051a1','805fb0','9474c3','ab8dd2'),
 }
 
 
 def strand_tile(species, i):
     """Interrupted, stepped glints and a deeper lip at the cut end."""
     ramp = [tuple(bytes.fromhex(rgb))+(255,) for rgb in PALETTE[species]]
-    fringe = species == 'marisa' and i < 7
-    mid = (3 if species=='marisa' else 2) + (i%5 == 2)
+    fringe = i < (5 if species=='patchouli' else 7)
+    mid = (2 if species=='reimu' else 3) + (i%5 == 2)
     if fringe:
-        mid = (3,4,4,3,4,4,3)[i]
+        mid = {
+            'marisa': (3,4,4,3,4,4,3), 'reimu': (2,3,2,3,2,3,2),
+            'alice': (3,4,3,4,3,4,3), 'myon': (3,4,3,4,3,4,3),
+            'chen': (3,4,3,3,4,3,3), 'patchouli': (3,3,4,3,3),
+        }[species][i]
     tile = Image.new('RGBA',(16,16))
     # Each strand has a single broken highlight across its width. Keep
     # strokes broad enough to read in the standard 420 px comparison.
@@ -48,7 +56,7 @@ class Hair:
         self.tiles = 0
         self.species = species
 
-    def lock(self,name,rows,tip=None):
+    def lock(self,name,rows,tip=None,point=None,end_cap=None):
         """Use broad square facets, small corner cuts and one continuous UV per side."""
         i = self.tiles
         self.tiles += 1
@@ -65,11 +73,13 @@ class Hair:
             self.parts[part].append([(*p,px/256,py/256) for p,px,py in (a,b,c)])
 
         rings = [ring(*r) for r in rows]
+        # A point and a tip each span the straight end and its shoulder.
+        layers = ([end_cap] if end_cap else []) + ([point]*2 if point else []) + ([tip]*2 if tip else [])
         base,top = rows[0][0],rows[-1][0]
         def tex_y(y):
             return v + (top-y)*15/(top-base)
         for k,(a,b) in enumerate(zip(rings,rings[1:])):
-            label = tip if tip and k<2 else name
+            label = layers[k] if k < len(layers) else name
             y0,y1 = tex_y(rows[k][0]),tex_y(rows[k+1][0])
             assert y0 > y1
             for j in range(8):
@@ -79,7 +89,7 @@ class Hair:
                 r,s = (b[j],left,y1),(b[f],right,y1)
                 tri(label,p,r,s)
                 tri(label,p,s,q)
-        for index,part,shade in [(0,tip or name,v+15),(-1,name,v+1)]:
+        for index,part,shade in [(0,end_cap or point or tip or name,v+15),(-1,name,v+1)]:
             row = rings[index]
             center = tuple(sum(c)/len(c) for c in zip(*row))
             for j in range(8):
@@ -89,7 +99,7 @@ class Hair:
                 tri(part,(center,u+7,shade),(p,u+7,shade),(q,u+7,shade))
 
 
-def marisa_fringe(hair):
+def stepped_fringe(hair):
     # Fitted stock footprint at the two flat cuts of each lock. Keep the
     # lateral offsets of the tips independent of the wider sections above.
     # bottom, tip left/right, shoulder left/right, front surface
@@ -102,6 +112,18 @@ def marisa_fringe(hair):
         (7.171,  3.36,  4.48,  2.98,  4.68, -5.28),
         (6.238,  5.07,  6.19,  4.69,  6.40, -5.39),
     ]
+    if hair.species == 'reimu':
+        # Retain Reimu's two square brow openings. End the middle lock at
+        # the old broad cut, without the extra narrow spike below it.
+        locks = [
+            (6.00, -6.03, -4.96, -6.40, -4.45, -5.31),
+            (7.00, -4.32, -3.14, -4.53, -2.77, -5.21),
+            (6.70, -2.51, -1.33, -2.88, -1.07, -5.37),
+            (5.77,  -.69,   .80, -1.07,  1.07, -5.54),
+            (6.70,  1.44,  2.61,  1.07,  2.88, -5.37),
+            (7.00,  3.25,  4.43,  2.77,  4.53, -5.21),
+            (6.00,  5.07,  6.13,  4.45,  6.40, -5.31),
+        ]
     for i,(y,lo,hi,left,right,z) in enumerate(locks):
         # A single broad step at each end. Bend only the roots under the hat.
         tip,tw = (lo+hi)/2,(hi-lo)/2
@@ -116,6 +138,9 @@ def marisa_fringe(hair):
             (8.97,x*.905,z+.44+d,w+.04,d),
             (9.38,x*.85,z+.78+d,w*.93,d),
         ],'bang_tip_'+str(i))
+    if hair.species == 'reimu':
+        hair.parts['centre_bang_tip'] = hair.parts['bang_tip_3'][-8:]
+        del hair.parts['bang_tip_3'][-8:]
     # Close the sides behind the outer locks. Nothing crosses the short
     # locks at the brows, even where the braid meets the fringe.
     for s,i in [(-1,0),(1,6)]:
@@ -127,38 +152,120 @@ def marisa_fringe(hair):
         ])
 
 
-def reimu_fringe(hair):
-    locks = [(-5.34,1.35,6.02,-.36,-5.26),(-3.68,1.12,7.05,-.12,-5.43),
-             (-2.04,1.10,6.71,.43,-5.56),(-.11,1.37,5.88,.20,-5.74),
-             (1.90,1.13,6.76,-.28,-5.55),(3.63,1.16,7.08,.17,-5.38),
-             (5.34,1.33,6.04,.34,-5.29)]
-    for i,(x,w,bottom,dx,z) in enumerate(locks):
-        edge = i in (0,6)
-        dz = .92 if edge else .68
-        top = 9.46
-        rows = []
-        end = (.41,.55,.36,.30,.38,.54,.42)[i]
-        shoulder = .56 if i==3 else .71
-        for y,width,t,surface,depth in [
-            (bottom,end,1,z+.17,dz*.69), (bottom+.36,end+.02,.98,z+.15,dz*.70),
-            (bottom+.40,shoulder,.81,z+.08,dz*.90), (bottom+.76,shoulder+.06,.74,z+.05,dz*.90),
-            (bottom+.82,1,.55,z,dz),(8.53,1,.24,z+.14,dz),
-            (9.02,.94,.09,z+.48,dz),(top,.86,0,z+.95,dz)]:
-            inset = max(0,y-8.2)*.045
-            rows.append((y,x*(1-inset)+dx*t,surface+depth,w*width,depth))
-        hair.lock('bang_'+str(i),rows,'bang_tip_'+str(i))
-    # Two shallow overlapping temple layers soften the step from the
-    # front to the hand-linked locks. Keep their tips above the cuffs.
+def split_panels(hair, name, slots):
+    """Keep the existing model indices for contiguous faces of one shell."""
+    faces = hair.parts.pop(name)
+    assert len(faces) >= len(slots)
+    for j,slot in enumerate(slots):
+        hair.parts[slot] = faces[j*len(faces)//len(slots):(j+1)*len(faces)//len(slots)]
+
+
+def short_fringe(hair):
+    # Original offset points and unequal brow gaps. Make the flat cut
+    # above each point broad enough to stay distinct from the next lock.
+    chen = hair.species == 'chen'
+    silver = hair.species == 'myon'
+    prefix = 'chen_bang_' if chen else 'alice_bang_'
+    points = ([-5.565,-3.715,-1.87,-.025,1.82,3.665,5.51] if chen else
+              [-5.88,-3.91,-1.745,-.135,2.055,3.96,5.915])
+    ends = ([6.05,6.88,6.21,5.45,6.76,6.16,5.83] if chen else
+            [5.73,6.72,6.34,6.01,6.94,6.56,5.73])
+    for i,(x,px,y) in enumerate(zip([-5.55,-3.68,-1.83,.015,1.865,3.705,5.555],points,ends)):
+        key = str(i)
+        w = .965 if i in (0,6) else .94
+        z = [-5.32,-5.23,-5.40,-5.56,-5.29,-5.38,-5.32][i]
+        d = .70 if i in (0,6) else .54
+        a,b = (.35,.76) if chen else (.37,.81)
+        # Chen's tousled ends, Alice's longer fine tips and Myon's
+        # blunter bob keep the same silhouette at the hairline.
+        tw = .35 if not silver else .48
+        flare = (i-3)*(.095 if chen else .03 if silver else .055)
+        rows = [(y,px,z+.45,tw,.34),(y+a-.04,px,z+.43,tw,.35),
+                (y+a,x,z+.47,.655,.43),(y+b-.04,x,z+.46,.655,.44),
+                (y+b,x,z+d,w,d),(8.10,x+flare*.3,z+d+.05,w+.02,d),
+                (8.75,x*.94+flare,z+d+.35,w+.07,d),
+                (9.46,x*.86+flare,z+d+.79,w,d)]
+        cap = None
+        if i==3 and not chen:
+            rows.insert(0,(5.55,px-.045,z+.475,tw*.76,.31))
+            cap = prefix+'centre_point'
+        hair.lock(prefix+key, rows, prefix+'tip_'+key, prefix+'point_'+key, cap)
     for s,i in [(-1,0),(1,6)]:
-        bottom = 6.52 if s<0 else 6.38
-        hair.lock('bang_'+str(i),[(bottom,s*5.27,-5.04,.40,.46),
-                  (bottom+.38,s*5.22,-5.07,.42,.50),(bottom+.42,s*5.08,-5.02,.65,.61),
-                  (7.79,s*4.81,-4.98,.83,.69),(8.41,s*4.61,-4.88,.93,.67),
-                  (9.15,s*4.35,-4.12,.79,.77)])
-    # Reuse the former forehead spike as a second, short overlapping layer.
-    hair.lock('centre_bang_tip', [(7.51,-1.41,-5.47,.38,.30),(7.70,-1.39,-5.46,.42,.34),
-                                  (7.76,-1.29,-5.43,.67,.39),(8.52,-1.12,-5.23,.72,.43),
-                                  (9.34,-.96,-4.51,.65,.48),(9.78,-.9,-3.89,.51,.42)])
+        hair.lock(prefix+str(i),[(6.95,s*5.99,-3.86,.47,.75),
+                  (7.85,s*5.83,-3.79,.64,.81),(8.44,s*5.56,-3.62,.75,.90),
+                  (9.22,s*5.02,-3.36,.84,.79)])
+
+
+def patchouli_fringe(hair):
+    # The original fan has five groups with an off-centre part. Replace
+    # the fine slivers with broad, staggered steps under the bonnet.
+    for i,(left,right,x,y,w,z,n) in enumerate([
+            (-6.91,-4.52,-6.14,6.24,.53,-5.19,8),
+            (-4.52,-.77,-2.94,7.02,.89,-5.47,13),
+            (-.77,1.73,.29,7.18,.57,-5.70,9),
+            (1.73,4.65,3.26,7.08,.76,-5.53,10),
+            (4.65,6.93,6.19,6.28,.53,-5.23,8)]):
+        mid,width = (left+right)/2,(right-left)/2
+        hair.lock('fan',[(y,x,z+.56,w,.44),(y+.34,x,z+.54,w,.46),
+                  (y+.38,(x+mid)/2,z+.54,width*.76,.50),
+                  (y+.68,(x+mid)/2,z+.55,width*.76,.52),
+                  (y+.72,mid,z+.58,width+.03,.58),
+                  (8.86,mid,z+.63,width+.05,.59),
+                  (9.59,mid*.95,z+.87,width+.04,.63),
+                  (10.19,mid*.89,z+1.19,width,.66)])
+        slots = [f'patchouli_soft_fringe_{i}_{col}_{k}' for col in range(n) for k in range(3)]
+        if 1 <= i <= 3:
+            slots.append('patchouli_fringe_soft_sheen_'+str(i-1))
+        split_panels(hair,'fan',slots)
+
+
+def layered_back(hair):
+    chen = hair.species == 'chen'
+    long = hair.species == 'patchouli'
+    prefix = 'chen_' if chen else 'patchouli_' if long else 'alice_hair_'
+    ends = ([3.51,3.01,3.45,3.15,3.34,3.01,3.56] if chen else
+            [1.21,.71,1.16,.85,1.04,.71,1.26] if long else
+            [2.17,1.62,1.95,1.40,1.95,1.62,2.17])
+    for i,y in enumerate(ends):
+        x = (i-3)*1.89-.04
+        dx = (i-3)*(.03 if long else .19 if chen else .11)
+        z = 6.45 + (.16 if i%2 else 0) - abs(dx)*.24
+        key = str(i)
+        rows = [(y,x+dx,z-.63,.67 if long else .36,.39),
+                (y+.39,x+dx,z-.56,.67 if long else .36,.42),
+                (y+.44,x+.72*dx,z-.57,.85 if long else .68,.54),
+                (y+.86,x+.55*dx,z-.59,.88 if long else .73,.58),
+                (y+.91,x+.25*dx,z-.62,1.01,.66),
+                (5.32,x,z-.76,1.04,.84),(7.36,x*.98,z-.99,1.06,.93),
+                (8.34,x*.94,z-1.43,1.04,.94),(9.15,x*.85,z-2.05,.98,.95)]
+        if long:
+            hair.lock(prefix+'back_lock_'+key,rows,prefix+'long_back_hem_'+key)
+        else:
+            hair.lock(prefix+'back_lock_'+key,rows,prefix+('back_point_' if chen else 'back_hem_')+key,
+                      prefix+('back_point_tip_' if chen else 'back_tip_')+key)
+    if long:
+        return
+    for s,side in [(-1,'left'),(1,'right')]:
+        for j,z in enumerate([-1.39,.39,2.22,4.08] if chen else [-1.16,1.01,3.34]):
+            b = [3.13,3.81,3.39,3.67][j] if chen else [3.61,3.18,3.51][j]
+            if chen:
+                # Show the separate cheek tufts below a kicked-out ridge
+                # at the ear. The tips sweep back in four short clumps.
+                flare = [.00,.17,.05,.13][j]
+                hair.lock('chen_ragged_side_'+side+str(j),[
+                    (b,s*6.62,z+.23,.50,.58),(b+.38,s*6.74,z+.21,.51,.59),
+                    (b+.44,s*6.46,z+.12,.89,.91),(5.16,s*6.67,z+.07,.94,1.01),
+                    (5.79,s*6.68,z,.96,1.02),(6.67+flare,s*(7.20+flare),z+.11,1.02,1.03),
+                    (6.91+flare,s*(7.25+flare),z+.14,1.03,.97),
+                    (7.01+flare,s*6.57,z,.98,.98),(8.75,s*5.72,z*.9,1.10,.99)])
+                continue
+            w,depth = 7.93,1.23
+            name = f'alice_hair_side_swell{j}_{side}'
+            hair.lock(name,[(b,s*(w-.72),z+.12,.54,depth*.55),
+                     (b+.39,s*(w-.62),z+.09,.55,depth*.55),
+                     (b+.44,s*(w-.83),z,.88,depth*.87),
+                     (5.70,s*(w-.92),z,1.05,depth),(7.11,s*(w-1.21),z,1.22,depth),
+                     (8.75,s*(w-2.18),z*.9,1.19,depth*.93)])
 
 
 def side_panels(hair):
@@ -204,12 +311,16 @@ def rear(hair):
 
 def hairstyle(species):
     hair = Hair(species)
-    if species == 'marisa':
-        marisa_fringe(hair)
+    if species in ('marisa','reimu'):
+        stepped_fringe(hair)
+        side_panels(hair)
+        rear(hair)
     else:
-        reimu_fringe(hair)
-    side_panels(hair)
-    rear(hair)
+        if species == 'patchouli':
+            patchouli_fringe(hair)
+        else:
+            short_fringe(hair)
+        layered_back(hair)
     edges = Counter()
     for name, faces in hair.parts.items():
         for tri in faces:
