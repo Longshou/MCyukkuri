@@ -13,7 +13,7 @@ import net.minecraft.world.entity.LivingEntity;
  */
 public final class Expulsion {
     public static boolean perceived(YukkuriEntity thief, YukkuriEntity guard) {
-        return Senses.perceives(thief, guard.position(), guard.blockPosition(), Cue.REBUKE) != null;
+        return Senses.perceives(thief, guard.getEyePosition(), null, Cue.REBUKE) != null;
     }
 
     /** {@code site} is the food source or stand the guard defended. */

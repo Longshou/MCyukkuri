@@ -128,7 +128,7 @@ public final class PileTheft {
             if (!identified || !actor.isAlive() || actor.level() != level || !Senses.sees(keeper, actor)) {
                 if (den && nerve <= traits.timid()) Performances.play(keeper, "fear.den_raided", Facts.of("afraid"));
                 // A standalone keeper can back away from the thief's own noise without seeing who took the food.
-                if (!den && Senses.perceives(keeper, actor.position(), actor.blockPosition(), Cue.DEN_RAID) != null)
+                if (!den && Senses.perceives(keeper, actor.getEyePosition(), null, Cue.DEN_RAID) != null)
                     keeper.homeTerritory().offended(site, actor, true);
                 continue;
             }

@@ -37,7 +37,7 @@
     "src/main/java/io/github/longshou/mcyukkuri/dialogue/VoicePitch.java": "2492caf8d3922a60945fb3fe8cc27b1315928e7f",
     "src/main/java/io/github/longshou/mcyukkuri/entity/YukkuriAction.java": "b9c723dea95f42a7e4828ce4f5aeebfa6f969c9c",
     "src/main/java/io/github/longshou/mcyukkuri/entity/YukkuriVariant.java": "70e5aa7f1ae5a2c6abd8d9ba824cdb5bd6a95701",
-    "src/main/java/io/github/longshou/mcyukkuri/entity/presentation/PresentationArbiter.java": "3e623bb9e4a431d718732b9f192a006a11a58e82",
+    "src/main/java/io/github/longshou/mcyukkuri/entity/presentation/PresentationArbiter.java": "adc6f8d1a66614bacd6d8f4460bbfecfa406224e",
     "src/main/java/io/github/longshou/mcyukkuri/family/PregnancyAttachments.java": "4e588ca4d9e56a9bbbbebb46f0a15381316d4e2a",
     "src/main/java/io/github/longshou/mcyukkuri/headwear/HatDamageGeometry.java": "f981c899327fed75c5a5db82ec366c18d8469012",
     "src/main/java/io/github/longshou/mcyukkuri/headwear/WornHatGeometry.java": "871ac14b9b6e3e57eb9e9739612b0d2d2df7de7f",
@@ -89,12 +89,12 @@
   "inputs": {
     "buckets": {
       "scripts/": "895b9891daa1f664203897055e2bc5f1edb8decac186a9e5b58701543239c5ef",
-      "src/main/java/io/github/longshou/": "de1944f3f593a1a816b4bdca44d4bb58523f212b5b78f9d285cccdf5cac291d7",
+      "src/main/java/io/github/longshou/": "2afa3b57ed9210fdf848a244a2e0da9b825bd809126e349bcb9c9106128ca7cf",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "7a3844a22e23cbaaa88a8a09c7df81fa32829dd7d2c16e567c25d5025f8d4403",
       "standards/yukkuri-library/expressions/": "f0afe4aa4164447a5c45630496b6e68164c62f1f85d3a88d59ab405f40427e87",
       "standards/yukkuri-library/motions/": "afa81d08af5de34c5232c782d7d4a8875d12df4a1107669a0eb0804af8517dea",
       "standards/yukkuri-library/motions/variants/lore/": "afbe1dee3e3d5d7db39934ef2927556ca622115cf34da3ba678b1e7b9aa93faa",
-      "standards/yukkuri-library/presentation/": "420c3439425a87fc675a53e6ed0fc65a54a3cd6895eab31984ca67969ff90fe1",
+      "standards/yukkuri-library/presentation/": "7a556efe5794a6ad6a465ae194b1dee317dbab5b1624b9183e79b94382271d24",
       "standards/yukkuri-library/presentation/placement-fit/": "370a83d1d4bd06a7e0dd5d3b935904700b4d1f43a17d5d1d74178d7d54d3a153"
     }
   },
@@ -119,15 +119,15 @@
   "reads": {
     "buckets": {
       "scripts/": "895b9891daa1f664203897055e2bc5f1edb8decac186a9e5b58701543239c5ef",
-      "src/main/java/io/github/longshou/": "de1944f3f593a1a816b4bdca44d4bb58523f212b5b78f9d285cccdf5cac291d7",
+      "src/main/java/io/github/longshou/": "2afa3b57ed9210fdf848a244a2e0da9b825bd809126e349bcb9c9106128ca7cf",
       "src/main/resources/assets/mcyukkuri/yukkuri/": "95570bf27bc4fd10c1c868c76fcad2024d83f7b74e922234b5936fca9a249754",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "6f331e8ef797ae6ea8e59f07673ec0c2c94288bc12c5581943d5691b2b7f4619",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "959e9412112fb1b7f8b004cb824ffd00e1120e6eb84bb6e1198845c75c21c11d",
       "standards/yukkuri-library/expressions/": "f0afe4aa4164447a5c45630496b6e68164c62f1f85d3a88d59ab405f40427e87",
       "standards/yukkuri-library/expressions/presets/": "eca06809582a86271d1fac48b5e7ecc7c80c84f5c36575028abc48d3a53ac54d",
       "standards/yukkuri-library/interactions/toilet-contact/": "3bcd17372d71ab9742692fdd0920ae7b83960a3a2b3ca17b246fe7e90a11a3d4",
       "standards/yukkuri-library/motions/": "afa81d08af5de34c5232c782d7d4a8875d12df4a1107669a0eb0804af8517dea",
       "standards/yukkuri-library/motions/variants/lore/": "afbe1dee3e3d5d7db39934ef2927556ca622115cf34da3ba678b1e7b9aa93faa",
-      "standards/yukkuri-library/presentation/": "420c3439425a87fc675a53e6ed0fc65a54a3cd6895eab31984ca67969ff90fe1",
+      "standards/yukkuri-library/presentation/": "7a556efe5794a6ad6a465ae194b1dee317dbab5b1624b9183e79b94382271d24",
       "standards/yukkuri-library/presentation/placement-fit/": "370a83d1d4bd06a7e0dd5d3b935904700b4d1f43a17d5d1d74178d7d54d3a153",
       "standards/yukkuri-library/subspecies/predator/assembled/remilia/": "862801df17d2b79e78f1a13308497fc9538f0ecd41c602f0d008066957447435"
     }

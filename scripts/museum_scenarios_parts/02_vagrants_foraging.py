@@ -830,7 +830,8 @@ add('den_raid', 'den', '匪帮踩点劫粮，叼走后得意吃掉', '匪帮抢�
         yk('marisa', 1, 8, 'mate', uuid=_RAID['mate'], label='匪帮·半饿', nutrition=50, energy=100, boldness=65, picky=95, also=('band',)),
         yk('marisa', 4, 8, 'fed', uuid=_RAID['fed'], label='匪帮·吃饱', nutrition=95, energy=100, also=('band',)),
     ], at_spawn=[home('host', 0, -1), home('guest', 0, -1),
-                 f'execute positioned ~ ~ ~7 run yukkuri scenario community {sel("raider")} {sel_all("band")} bandits'],
+                 # The fed visitor can hear the call but its camp stroll stays clear of the guarded doorway.
+                 f'execute positioned ~ ~ ~16 run yukkuri scenario community {sel("raider")} {sel_all("band")} bandits'],
     env=DAY, spot='family', vantage=(0, 15, 180, 8), protagonists=('mate', 'host'), demo_ticks=720,
     # Look out past the queue for the retreat. Opposite it, frame the scout head-on before cutting to the heap.
     demo_tracks=(((0, (-1.5, 1.25, 1.9), (0, .45, -.5)), (272, (-.3, 1.85, -2.1), (.95, .53, 1.65)),

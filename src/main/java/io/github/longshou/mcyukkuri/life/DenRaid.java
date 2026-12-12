@@ -166,7 +166,7 @@ final class DenRaid implements MotorOwner {
         watchUntil = 0;
         // Give the signal its short hold before walking takes over the clip.
         rushAt = now() + FaceTier.Tier.SHORT.lo;
-        for (var witness : Senses.witnesses(level(), body.position(), body.blockPosition(), Cue.COMPANION_CALL, body)) {
+        for (var witness : Senses.witnesses(level(), body.getEyePosition(), null, Cue.COMPANION_CALL, body)) {
             var mate = witness.body();
             if (mate.distanceToSqr(body) <= GANG * GANG && body.settlement().groupId().equals(mate.settlement().groupId()))
                 mate.life().answerRaid(den);
