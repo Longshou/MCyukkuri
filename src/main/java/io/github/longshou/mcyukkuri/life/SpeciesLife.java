@@ -1,7 +1,9 @@
 package io.github.longshou.mcyukkuri.life;
 
+import io.github.longshou.mcyukkuri.entity.presentation.FaceMood;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
+import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.geom.Gait;
@@ -181,6 +183,16 @@ public final class SpeciesLife {
                 && entity.life().mealTicks() <= 0;
     }
 
+    /** A cry can linger after its cause. Only casual greetings wait for it to pass. */
+    private boolean canGreet() {
+        var feeling = entity.mind().feeling().kind();
+        if (entity.waterDistress().active() || feeling == EmotionCourse.Kind.GRIEF || feeling == EmotionCourse.Kind.PARTING) return false;
+        return switch (FaceMood.of(entity.shownFace())) {
+            case SAD, FEAR, BITTERSWEET -> false;
+            default -> true;
+        };
+    }
+
     /**
      * Count the children this adult is actually caring for, on an occasion that calls for it (coming home, starting
      * to feed). Only children it can recognise and see count; a hatless child is not silently recognised by blood.
@@ -229,9 +241,9 @@ public final class SpeciesLife {
         boolean rulesDuty = entity.duty().holds(Duty.Kind.RULES);
         boolean chat = canChat() && !rulesDuty && !entity.family().active() && !entity.habitat().active()
                 && (entity.forageTrip() == null || !entity.forageTrip().outing());
-        if (t % 60 == 13 && !rulesDuty && !entity.life().isSleeping() && !entity.isPassenger()) addressHuman(chat);
+        if (t % 60 == 13 && !rulesDuty && !entity.life().isSleeping() && !entity.isPassenger()) addressHuman(chat && canGreet());
         if (!chat) return;
-        if (t % 120 == 37) greetKin();
+        if (t % 120 == 37 && canGreet()) greetKin();
         if (t % 600 == 91) talkCounts();
     }
 

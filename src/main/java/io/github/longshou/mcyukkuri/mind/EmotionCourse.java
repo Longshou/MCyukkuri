@@ -28,6 +28,7 @@ import io.github.longshou.mcyukkuri.social.YukkuriPersonality;
 import io.github.longshou.mcyukkuri.social.YukkuriPersonality.Trait;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.PunishmentReaction;
+import io.github.longshou.mcyukkuri.status.ThreatReaction;
 import java.util.EnumSet;
 import java.util.Locale;
 import java.util.Objects;
@@ -130,6 +131,11 @@ public final class EmotionCourse {
         }
 
         Stage presentation() { return this == ONSET ? PEAK : this; }
+
+        /** Only the ebb of an untargeted scare can yield early to an actual family separation. */
+        boolean yieldsToSeverance(Kind kind, EmotionEvent origin, UUID about, boolean danger) {
+            return this == EASING && kind == Kind.TERROR && origin == null && about == null && !danger;
+        }
     }
     /** The opening beat of the clock. The peak look can show as soon as the trigger reaction ends. */
     static final int ONSET_TICKS = 100;
@@ -491,6 +497,17 @@ public final class EmotionCourse {
 
     /** The face a course of {@code kind} opens with (its onset and peak). */
     public static String onsetFace(Kind kind) { return CourseFaces.onset(kind); }
+
+    /** The relative has really gone. An ebbing scare gives way without playing its relief over the farewell. */
+    public void parted(UUID relative, BlockPos at) {
+        boolean danger = entity.isPanicking() || entity.status().reactions().threat().stage() != ThreatReaction.Stage.NONE
+                || entity.isOnFire() || entity.waterDistress().active();
+        if (stage().yieldsToSeverance(kind, origin, about, danger)) {
+            GameplayLog.event(entity, "emotion", "course ended kind=terror overtaken=parting relative={}", relative);
+            clear();
+        }
+        begin(Kind.PARTING, .5f, relative, at);
+    }
 
     /**
      * Anger answering a blow the body fights on through (HD-04): the anger starts or renews, and a fright still in its onset,

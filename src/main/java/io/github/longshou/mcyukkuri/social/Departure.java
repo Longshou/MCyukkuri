@@ -419,12 +419,10 @@ public final class Departure {
     public static void parted(ServerLevel level, UUID parentId, YukkuriEntity parent, YukkuriEntity child, Verdict verdict, String reason) {
         if (parentId != null) Bonds.sever(level, parentId, parent, child, reason);
         if (parent == null || verdict != Verdict.DRIVE_TEARFUL) return;
-        partingCourse(parent, child);
-        parting(parent);
+        parting(parent, child);
     }
 
-    /** The tearful parent's parting feeling: begun when she gives the order (her face never falls to the default during the watch)
-     *  and renewed when the child is truly gone. */
+    /** The tearful parent's first watch at the order. Only a completed departure can displace an ebbing scare. */
     public static void partingCourse(YukkuriEntity parent, YukkuriEntity child) {
         parent.mind().feeling().begin(EmotionCourse.Kind.PARTING, .5f, child.getUUID(), child.blockPosition());
     }
@@ -457,7 +455,8 @@ public final class Departure {
     }
 
     /** The one who stays shows the parting face at once (over whatever a passing reaction still wears) and the beat records what is shown. */
-    public static void parting(YukkuriEntity stays) {
+    public static void parting(YukkuriEntity stays, YukkuriEntity leaving) {
+        stays.mind().feeling().parted(leaving.getUUID(), leaving.blockPosition());
         String face = EmotionCourse.onsetFace(EmotionCourse.Kind.PARTING);
         stays.forceReaction(face, "", FaceTier.Tier.MEDIUM);
         stays.beat("parting_begins", face, "");

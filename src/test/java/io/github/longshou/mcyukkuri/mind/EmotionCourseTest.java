@@ -21,6 +21,18 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class EmotionCourseTest {
     @Test
+    void onlyAnEbbingUntargetedScareYieldsEarlyToSeverance() {
+        for (var stage : Stage.values())
+            for (var kind : Kind.values())
+                assertEquals(stage == Stage.EASING && kind == Kind.TERROR,
+                        stage.yieldsToSeverance(kind, null, null, false), kind + " " + stage);
+        assertFalse(Stage.EASING.yieldsToSeverance(Kind.TERROR, null, null, true));
+        assertFalse(Stage.EASING.yieldsToSeverance(Kind.TERROR, null, new UUID(0, 1), false));
+        for (var origin : EmotionEvent.values())
+            assertFalse(Stage.EASING.yieldsToSeverance(Kind.TERROR, origin, null, false), origin.name());
+    }
+
+    @Test
     void trueStageKeepsItsOwnClock() {
         int length = 500;
         assertEquals(Stage.ONSET, Stage.at(99, length));
