@@ -237,7 +237,7 @@ public final class ExpeditionDrive extends Goal {
 
     private Facts answer() {
         // The captain already lifted her chin at the rally. She nods to set off.
-        return Facts.of("hello").band(!leading() && traits().is(Gate.BOLDISH) ? "bold" : "");
+        return Facts.of("explore_depart").band(!leading() && traits().is(Gate.BOLDISH) ? "bold" : "");
     }
 
     private boolean joins(YukkuriEntity caller, Set<UUID> seenOff) {
@@ -263,7 +263,7 @@ public final class ExpeditionDrive extends Goal {
 
     private void rally() {
         opening = Opening.CALL;
-        if (!Performances.play(body, "joy.explore_rally", Facts.of("hello").whenSpoken(this::recruit)))
+        if (!Performances.play(body, "joy.explore_rally", Facts.of("explore_rally").whenSpoken(this::recruit)))
             end("interrupted_call");
     }
 
@@ -402,7 +402,7 @@ public final class ExpeditionDrive extends Goal {
     private void arrive() {
         SurfaceApproach.stopWalking(body);
         if (("waypoint".equals(homeward) || "treasure".equals(homeward) || "dispersed".equals(homeward)) && !body.grieving()) {
-            String line = "treasure".equals(homeward) ? "" : "hello";
+            String line = "treasure".equals(homeward) ? "" : "explore_return";
             if (!leading() || !Performances.play(body, "joy.explore_return", Facts.of(line).band("proud").whenSpoken(this::welcome)))
                 welcome(false);
             if ("waypoint".equals(homeward) && origin.distSqr(waypoint) >= 48 * 48
