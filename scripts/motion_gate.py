@@ -150,14 +150,17 @@ def contact_gate(root, model, name, tolerance):
     the floor by more than `tolerance` model units (an authored hop or rebound is keyed, so it stays on that line), or sinks
     below the floor by more than it. Other bones stay at rest: a clip whose root does not carry the whole body is not covered."""
     data, clip, _ = exported(root, model, name)
-    bones = [b['name'] for b in data['bones']]
-    r = bones.index('root')
-    pivot = data['bones'][r]['pivot']
+    r = [b['name'] for b in data['bones']].index('root')
     from placement_fit import fitted  # the game and the exporter's ground both pose the placement-fitted mesh
     mesh = fitted(root/'src/main/resources/assets/mcyukkuri/yukkuri'/f'{model}.json')
     vertices = mesh['vertices']
     points = np.array(sorted({tuple(vertices[(p['start']+i)*8:(p['start']+i)*8+3]) for p in mesh['parts']
                               if not p.get('anatomy') and not p['name'].startswith('puff_') for i in range(p['count'])}))
+    return check_contact(name, model, points, data['bones'][r]['pivot'], clip, r, tolerance)
+
+
+def check_contact(name, model, points, pivot, clip, r, tolerance):
+    """`contact_gate` on given rest points (N x 3, model units) and root bone index `r`; True when it fails."""
     floor = float(points[:, 1].min())
     points = points-np.array(pivot)
     channels = {t['channel']: t['keys'] for t in clip['tracks'] if t['bone'] == r}

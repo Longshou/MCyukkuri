@@ -888,7 +888,7 @@ def motion(args, rows):
         try:
             if body_gate(ROOT, model, clip):
                 failed = max(failed, 1)
-            if args.contact is not None and contact_gate(ROOT, model, clip, args.contact):
+            if getattr(args, 'contact', None) is not None and contact_gate(ROOT, model, clip, args.contact):
                 failed = max(failed, 1)
         except (ValueError, OSError, KeyError) as error:
             print(f'{clip}/{model}: body check error: {error}', flush=True)
