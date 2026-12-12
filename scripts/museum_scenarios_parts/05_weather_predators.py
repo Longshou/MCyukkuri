@@ -1652,7 +1652,8 @@ add(_trip, 'weather', '魔理沙招伴探险，衔宝回家', '张望招伴、�
         box(-20, 0, 3, -8, 0, 8, 'minecraft:oak_fence'),
         box(-19, 0, 4, -15, 0, 7, 'minecraft:air'), box(-13, 0, 4, -9, 0, 7, 'minecraft:air'),
         *_explorers(_trip),
-        yk('reimu', -17, 5, 'parent', label='亲油', uuid=uid(_trip, 'parent'), yaw=-135, boldness=18, attachment=95),
+        yk('reimu', -17, 5, 'parent', label='亲油', uuid=uid(_trip, 'parent'), yaw=-135, boldness=18, attachment=95,
+           extra='YukkuriDailyLife:{Affection:0}'),
         yk('marisa', -12, 5, 'timid', label='胆小的魔理沙', uuid=uid(_trip, 'timid'), yaw=180, stage='child',
            boldness=15, intelligence=25, friendliness=20),
         yk('chen', -10, 6, 'neighbour', label='邻居', uuid=uid(_trip, 'neighbour'), yaw=135, boldness=85, intelligence=75),
@@ -1660,7 +1661,7 @@ add(_trip, 'weather', '魔理沙招伴探险，衔宝回家', '张望招伴、�
     at_spawn=[home('captain', -18, -1),
               *[f'yukkuri scenario relate {sel(a)} {sel(b)} 15'
                 for i, a in enumerate(_trip_neighbours) for b in _trip_neighbours[i+1:]]],
-    env=DAY, spot='roaming', vantage=(-7, -5, 40, 18, 2),
+    env=DAY, spot='roaming', vantage=(-7, -5, 40, 10),
     protagonists=('scout', 'captain'), demo_offset=(-.7, .82, 1.65), demo_ticks=1180,
     demo_track=((185, 'parent'), (285, 'scout'), (790, 'parent')),
     reads=[(f'读{label}', f'yukkuri status {sel(name)} raw') for name, label in
@@ -1684,7 +1685,7 @@ add(_danger, 'weather', '魔理沙探险遇蕾米，受惊逃回家', '遇险示
         box(13, 0, 3, 23, 4, 10, 'minecraft:glass'), box(14, 0, 4, 22, 3, 9, 'minecraft:air'),
         yk('remilia', 17, 5, 'hunter', label='饿着的蕾米', uuid=uid(_danger, 'hunter'), yaw=90, nutrition=25, energy=95)],
     at_spawn=[f'yukkuri scenario relate {sel("captain")} {sel("scout")} 15'],
-    env=DAY, spot='roaming', vantage=(-8, -6, 30, 16, 2), protagonists=('scout', 'captain'),
+    env=DAY, spot='roaming', vantage=(-8, -6, 30, 10), protagonists=('scout', 'captain'),
     demo_track=((265, 'hunter'), (410, 'scout')), demo_offset=(-.6, .75, 1.65), demo_ticks=1760,
     reads=[('读队长', f'yukkuri status {sel("captain")} raw'), ('读队友', f'yukkuri status {sel("scout")} raw')],
     # A second sighting on the way back can add another 700-tick fright before the final walk home.

@@ -18,6 +18,7 @@ import io.github.longshou.mcyukkuri.social.Temperament;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.subspecies.SubspeciesLife.Congenital;
+import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
@@ -37,7 +38,7 @@ public final class ExpeditionDrive extends Goal {
     private final YukkuriEntity body;
     private long nextCheck, deadline, lastSeen, answerAt;
     private double pressure;
-    private UUID captain;
+    private UUID captain, addressee;
     private Set<UUID> welcomed;
     private boolean catchingUp;
     private BlockPos origin, waypoint, leg;
@@ -146,6 +147,11 @@ public final class ExpeditionDrive extends Goal {
         GameplayLog.event(body, "explore", "spark curiosity={} boredom={} origin={} waypoint={}",
                 traits().curious(), body.dailyLife().boredom(), origin, waypoint);
         opening = Opening.LOOK;
+        // Face a familiar Marisa through the invitation. Who answers is up to the witnesses at the call.
+        addressee = level().getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(10),
+                peer -> peer != body && peer.isAlive() && peer.getVariant().dialogueSpecies().equals("marisa")
+                        && body.distanceToSqr(peer) <= 100 && Senses.sees(body, peer) && body.life().canRecognize(peer))
+                .stream().min(Comparator.comparingDouble(body::distanceToSqr)).map(YukkuriEntity::getUUID).orElse(null);
         if (!Performances.play(body, "joy.explore_spark", Facts.of("")))
             end("distracted");
     }
@@ -162,7 +168,7 @@ public final class ExpeditionDrive extends Goal {
         GameplayLog.event(body, "explore", "ended reason={} captain={} homeward={}", reason, captain, homeward);
         // Four minutes around the midpoint, shifted by up to half a minute each way by patience.
         nextCheck = now() + 4200 + Math.round(1200 * traits().patient());
-        captain = null;
+        captain = addressee = null;
         welcomed = null;
         opening = null;
         origin = waypoint = leg = null;
@@ -271,12 +277,7 @@ public final class ExpeditionDrive extends Goal {
         var listeners = witnesses(spoken);
         var seenOff = new HashSet<UUID>();
         boolean company = false;
-        for (var listener : listeners) {
-            var peer = listener.body();
-            if (!peer.expedition().joins(body, seenOff)) continue;
-            company = true;
-            if (anchor == null && Senses.sees(body, peer)) anchor = peer.position();
-        }
+        for (var listener : listeners) company |= listener.body().expedition().joins(body, seenOff);
         GameplayLog.event(body, "explore", "rally company={} destination={}", company, waypoint);
         if (!company && !traits().is(Gate.BOLDISH)) { end("no_company"); return; }
         seeOff(listeners, seenOff);
@@ -328,6 +329,8 @@ public final class ExpeditionDrive extends Goal {
     @Override public void tick() {
         if (!active()) return;
         if (opening != null) {
+            if (addressee != null && level().getEntity(addressee) instanceof YukkuriEntity peer && peer.isAlive() && Senses.sees(body, peer))
+                anchor = peer.position();
             Motor.face(body, SurfaceApproach.yaw(body.position(), anchor != null ? anchor : Vec3.atBottomCenterOf(waypoint)));
             if (body.hasReaction()) return;
             if (opening == Opening.LOOK && traits().curious() >= Temperament.TOP16) {
