@@ -112,6 +112,7 @@ import io.github.longshou.mcyukkuri.social.SelfOffering;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.social.KeepsakeLife;
 import io.github.longshou.mcyukkuri.social.TreasureLife;
+import io.github.longshou.mcyukkuri.explore.ExpeditionDrive;
 import io.github.longshou.mcyukkuri.social.WoundComfort;
 import io.github.longshou.mcyukkuri.social.Kindness;
 import io.github.longshou.mcyukkuri.social.YukkuriSocial;
@@ -217,6 +218,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     /** Created in registerGoals (it runs inside the Mob constructor, before field initialisers); deliberately no initialiser. */
     private TreasureLife treasure;
     public TreasureLife treasure() { return treasure; }
+    public ExpeditionDrive expedition() { return component(YukkuriComponents.EXPEDITION); }
     /** The accessory as a second life and the community sanction (docs/FEATURES.md); created in registerGoals like treasure. */
     private Headwear headwear;
     private Sanction sanction;
@@ -1334,7 +1336,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         if (reactionTicks > 0 || now >= fadeEnd) return "";
         if (now < holdEnd) return holdFace;
         // A running emotion course takes over from the hold without a calming of its own; a fading one is only a quiet background.
-        if (mind.feeling().face() != null && !mind.feeling().fading()) return "";
+        // At peak terror the cower row owns the face, so feeling.face() itself yields to it.
+        if (mind.feeling().shaking() || mind.feeling().face() != null && !mind.feeling().fading()) return "";
         return calming.get(Math.min(calming.size() - 1, (int) ((now - holdEnd) * calming.size() / fadeLen)));
     }
 
@@ -1473,7 +1476,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     /** A selected presentation row: a looped clip stays for the individual's hold, a one-shot clip plays its length and the face holds
      *  the row's tier; the line is the separate dialogue event and the row is the authority the arbiter shows. */
     public boolean showPerformance(String semantic, String moment, String face, String dialogue, Entity listener,
-                                   java.util.function.Consumer<Boolean> onSpoken) {
+                                   java.util.function.Consumer<Boolean> onSpoken, int speechDelay) {
         if (level().isClientSide) return false;
         boolean decorative = Moments.decorative(moment);
         if (decorative && ambientDropped(face)) return false;
@@ -1499,13 +1502,13 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
             if (reactionAction != null) setAnimation(reactionAction, true);
         }
         faceBound = Moments.bound(moment);
-        int delay = Moments.delay(moment);
-        if (Moments.cue(moment)) said(onSpoken, speakCue(dialogue));
+        int delay = Math.max(Moments.delay(moment), speechDelay);
+        if (Moments.cue(moment)) speakCueResolved(dialogue, null, onSpoken);
         else if (delay > 0) {
             pendingSpeech = new DelayedCue(dialogue, reactionAction, null, onSpoken, ownerLine());
             pendingSpeechTicks = delay;
             pendingSpeechFloor = 0;
-        } else said(onSpoken, speakTo(reactionEvent, listener));
+        } else speakInternal(reactionEvent, speechTier(), null, 0, true, onSpoken, humanRelation(listener));
         if (decorative) decorate();
         return true;
     }
@@ -1791,8 +1794,9 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
 
     /** A queued line whose mouth another line takes is not said. */
     private void dropTurnSpeech() {
-        if (turnSpeech != null && turnSpeech.result() != null) turnSpeech.result().accept(false);
+        var queued = turnSpeech;
         turnSpeech = null;
+        if (queued != null) said(queued.result(), false);
     }
 
     private boolean speakInternal(String event, String tier, String style, int priorityFloor, boolean allowTurnDefer,
@@ -1845,6 +1849,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         if (allowTurnDefer && priority == 2 && !urgent && priorityFloor < 2 && !owner) {
             var decision = SpeechTurn.evaluate(now, nearbyTurnBusyUntil(now), now + SpeechTurn.MAX_WAIT);
             if (decision.defer()) {
+                dropTurnSpeech();
                 turnSpeech = new TurnSpeech(event, tier, style, decision.dueTick(), now + SpeechTurn.MAX_WAIT,
                         decision.dueTick() + duration, outcome, false, relation);
                 extendHoldForTurn(now, decision.dueTick());

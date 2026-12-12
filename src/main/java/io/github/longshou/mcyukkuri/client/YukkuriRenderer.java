@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.client;
 
 import io.github.longshou.mcyukkuri.family.FamilyFeedingContact;
+import io.github.longshou.mcyukkuri.social.TreasureLife;
 import io.github.longshou.mcyukkuri.body.DetachedItems;
 
 import io.github.longshou.mcyukkuri.client.capture.PoseTap;
@@ -485,6 +486,9 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
                     }
                 }
                 float itemScale=grip!=null&&held.is(ModItems.FOOD_SCRAP.get())?HouseScrapRenderer.HELD_SCALE:presentation.foodScale();
+                // A treasure keeps the half-block scale of a loose item, even at a juvenile's lips.
+                if(heldIndex==0&&TreasureLife.treasure(held)&&!held.is(YukkuriEntity.FOOD))
+                    itemScale=.5f/(entity.growthScale()*entity.getScale());
                 pose.scale(itemScale,itemScale,itemScale);
                 Minecraft.getInstance().getItemRenderer().renderStatic(held,ItemDisplayContext.FIXED,packedLight,overlay,
                         pose,buffers,entity.level(),entity.getId());

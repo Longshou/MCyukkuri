@@ -710,7 +710,7 @@ def inventory(s):
             # Missing authority is unknown, never a certified inventory total.
             return None
         # Hat ownership state is not a second copy of the physical hat's inventory.
-        for key in ('braid', 'mouth', 'kit', 'head', 'cover'):
+        for key in ('braid', 'mouth', 'kit', 'head', 'cover', 'treasure'):
             add(s['hold'].get(key))
     elif 'kit' in s:
         add(s['kit'])

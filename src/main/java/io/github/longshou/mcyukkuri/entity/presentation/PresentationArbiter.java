@@ -272,7 +272,11 @@ public final class PresentationArbiter {
         String keepsake = e.keepsake().pendingDeclared();
         String weather = e.status().reactions().weather().pendingDeclared();
         String encounter = e.getNavigation() instanceof YukkuriGroundNavigation nav ? nav.pendingDeclared() : "";
-        boolean fresh = (!keepsake.isEmpty() && declared(e, keepsake).equals(shownFace))
+        // A one-shot row declares its face at preparation, before the gesture reaches its accent.
+        String row = state.reactionMoment();
+        boolean fresh = (e.getAnimationStartTick() == now && !row.isEmpty() && !Moments.loop(row)
+                && e.getAnimationId().equals(Moments.clip(row)) && shownFace.equals(state.reactionFace()))
+                || (!keepsake.isEmpty() && declared(e, keepsake).equals(shownFace))
                 || (!weather.isEmpty() && declared(e, weather).equals(shownFace))
                 || (!encounter.isEmpty() && declared(e, encounter).equals(shownFace))
                 || (!noted.isEmpty() && noted.stream().anyMatch(b -> declared(e, b.face()).equals(shownFace)));
@@ -977,6 +981,8 @@ public final class PresentationArbiter {
         YukkuriAction action = behavior.equals(Behaviors.FORAGE_SEEK) ? YukkuriAction.NERVOUS : behavior.equals(Behaviors.FORAGE_HARVEST) ? YukkuriAction.BRACE : EcologyPresentation.action(behavior);
         // The ambient look-around is a filler stand: whatever reaction the body is having right now (a flinch, a shout and ram) plays over it.
         if (behavior.equals(Behaviors.WILD_LOOK_AROUND) && reaction != null) return reaction;
+        // The initial flinch is part of watching the threat. Retreat still owns the running gait.
+        if (behavior.equals(Behaviors.THREAT_WATCH) && reaction == YukkuriAction.STARTLE) return reaction;
         // House behaviors and predator hunts own their body clips on the client.
         if (action != YukkuriAction.IDLE || behavior.startsWith(Behaviors.HOUSE_PREFIX) || actions == Actions.PREDATOR || e.isPassenger()) return action;
         if (reaction != null) return reaction;

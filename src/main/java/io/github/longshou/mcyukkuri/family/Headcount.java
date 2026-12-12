@@ -90,7 +90,9 @@ public final class Headcount {
     /** A cry only a child can make is heard: whoever perceives it and cares for the child hears it (the sound, never the child's state). */
     public static void cry(YukkuriEntity child) {
         if (!(child.level() instanceof ServerLevel level)) return;
-        for (var witness : Senses.witnesses(level, child.getEyePosition(), null, Cue.LOST_CRY, child)) {
+        var witnesses = Senses.witnesses(level, child.getEyePosition(), null, Cue.LOST_CRY, child);
+        GameplayLog.event(child, "family", "lost cry cue={} witnesses={}", Cue.LOST_CRY, witnesses.size());
+        for (var witness : witnesses) {
             var parent = witness.body();
             if (parent.family().adult() && parent.family().caresFor(child) && parent.life().canRecognize(child))
                 parent.family().headcount().heard(child, child.blockPosition());

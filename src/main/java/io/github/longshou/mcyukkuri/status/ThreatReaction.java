@@ -18,6 +18,8 @@ import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
 import io.github.longshou.mcyukkuri.mind.ExcitedLeak;
 import io.github.longshou.mcyukkuri.perception.Senses;
+import io.github.longshou.mcyukkuri.perception.Cue;
+import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.perception.VigilanceMath;
 import io.github.longshou.mcyukkuri.settlement.DenSeal;
 import io.github.longshou.mcyukkuri.social.Bonds;
@@ -206,20 +208,19 @@ public final class ThreatReaction {
             if (fresh) {
                 know(best, now);
                 boolean watching = y.component(YukkuriComponents.VIGILANCE).active();
-                int startle = startles(best, d, watching) ? VigilanceMath.startleTicks(y.life().personality().boldness()) : 0;
-                fright(best, false, startle > 0);
+                boolean startle = startles(best, d, watching);
+                fright(best, false, startle, y.expedition().alarm());
                 GameplayLog.event(y, "threat", "alarm threat #{} vigilant={} d={}",
                         best.getId(), watching, String.format(Locale.ROOT, "%.2f", d));
                 if (!response.homeTactic(best) && !y.grief().consider(best)) {
-                    if (startle > 0) {
-                        startleFrom = best;
-                        startleUntil = now + startle;
-                        GameplayLog.event(y, "threat", "startle before flight threat #{} hold={} d={}",
-                                best.getId(), startle, String.format(Locale.ROOT, "%.2f", d));
-                    } else fleeFromPredator(best);
+                    if (startle) startleBeforeFlight(best, d, now);
+                    else fleeFromPredator(best);
                 }
                 warnKin(best, false);
-            } else if ((d <= 4 || hunting) && !response.homeTactic(best) && !y.grief().consider(best)) fleeFromPredator(best);
+            } else if (d <= 4 || hunting) {
+                y.expedition().alarm();
+                if (!response.homeTactic(best) && !y.grief().consider(best)) fleeFromPredator(best);
+            }
         }
     }
     /** Preserve the existing panic/FleeGoal route for predators; cruel residents use this goal's direct retreat. */
@@ -282,13 +283,20 @@ public final class ThreatReaction {
      * its own call and flight).
      */
     private boolean startles(LivingEntity danger, double distance, boolean watching) {
-        return watching && isPredatorThreat(danger) && distance >= VigilanceMath.STARTLE_MIN_DISTANCE
+        return (watching || y.expedition().active()) && isPredatorThreat(danger) && distance >= VigilanceMath.STARTLE_MIN_DISTANCE
                 && familyAlarmRole() == AlarmRole.NONE && !y.family().carry().carrying();
     }
 
-    private void fright(LivingEntity danger, boolean notice) { fright(danger, notice, false); }
+    private void startleBeforeFlight(LivingEntity danger, double distance, long now) {
+        int hold = VigilanceMath.startleTicks(y.life().personality().boldness());
+        startleFrom = danger;
+        startleUntil = now + hold;
+        alarmUntil = Math.max(alarmUntil, startleUntil);
+        GameplayLog.event(y, "threat", "startle before flight threat #{} hold={} d={}",
+                danger.getId(), hold, String.format(Locale.ROOT, "%.2f", distance));
+    }
 
-    private void fright(LivingEntity danger, boolean notice, boolean startle) {
+    private void fright(LivingEntity danger, boolean notice, boolean startle, boolean expedition) {
         boolean predator = isPredatorThreat(danger);
         var stimulus = predator ? ExcitedLeak.Stimulus.PREDATOR : ExcitedLeak.Stimulus.SCARE;
         y.mind().felt(EmotionEvent.FRIGHTENED, stimulus);
@@ -304,16 +312,20 @@ public final class ThreatReaction {
         // Clear stale idle chatter when a real threat hits (T4), and match the body's own panic face (babies cry on alarm too).
         y.component(YukkuriComponents.MOUTH).spitForAlarm("threat");
         y.interruptSpeech();
-        if (startle) Performances.play(y, "fear.watch_startle", Facts.of("watch_startle").to(danger));
-        else if (notice) Performances.play(y, "fear.alarm_notice", Facts.of(event).band(y.panicBand()).to(danger));
+        if (expedition && (!notice || danger == seen))
+            Performances.play(y, "fear.explore_danger", Facts.of(event).band(y.life().personality().temperament().is(Gate.TIMID) ? "timid" : "").to(danger));
+        else if (startle) Performances.play(y, "fear.watch_startle", Facts.of("watch_startle").to(danger));
+        else if (notice) Performances.play(y, "fear.alarm_notice", Facts.of(event).band(y.panicBand()).to(danger),
+                danger == heard ? Performances.notice(y) : 0);
         else Performances.play(y, "fear.alarm_flight", Facts.of(event).band(y.panicBand()).to(danger));
     }
 
     /** Kin and friends within earshot learn of the danger even without seeing it; those who already know are not told again. */
     void warnKin(LivingEntity danger, boolean hurt) {
         long now = y.level().getGameTime();
-        for (var z : y.level().getEntitiesOfClass(YukkuriEntity.class, y.getBoundingBox().inflate(12, 5, 12),
-                o -> o != y && Reactions.prey(o) && Reactions.kin(y, o))) {
+        for (var witness : Senses.witnesses((ServerLevel) y.level(), y.getEyePosition(), null, Cue.THREAT_ALARM, y)) {
+            var z = witness.body();
+            if (!Reactions.prey(z) || !Reactions.kin(y, z) && !y.expedition().together(z)) continue;
             if (!hurt && danger instanceof HumanNpc && z.status().identity().companion()) continue;
             if (PunishmentReaction.decidesAsPlantParent(z, y, danger) && PunishmentReaction.perceives(z, y, danger)) continue;
             // A parent paying penance to the owner who strikes its young answers through the penance, not by fleeing the owner.
@@ -441,9 +453,10 @@ public final class ThreatReaction {
         if(y.life().isSleeping())return;
         if (danger == y || !danger.isAlive()) return;
         heard = danger; heardUntil = now + window;
+        boolean expedition = y.expedition().alarm();
         if (!fresh(danger, now)) return;
         know(danger, now);
-        if (now >= noticeUntil && stage == Stage.NONE) { noticeUntil = now + 400; fright(danger, true); }
+        if (now >= noticeUntil && stage == Stage.NONE) { noticeUntil = now + 400; fright(danger, true, false, expedition); }
     }
 
     boolean wants() {
@@ -471,23 +484,34 @@ public final class ThreatReaction {
         // Seeing the source of a warning is enough to retreat; unseen warnings retain the short listening phase.
         var danger = source();
         seal.reset();
-        if (danger != null && response.homeTactic(danger)) { stage = Stage.STRUCK; return; }
+        if (danger != null && response.homeTactic(danger)) {
+            if (danger == seen && y.expedition().active()) notice(danger);
+            stage = Stage.STRUCK;
+            return;
+        }
         stage = danger != null && y.hasLineOfSight(danger) ? Stage.RETREAT : Stage.WATCH; ticks = 0; lostSince = 0;
         GameplayLog.limited(y, "threat", "start", 1200, "response started source={} stage={}",
                 danger == null ? null : danger.getUUID(), stage);
         y.life().interrupt();
         if (danger == null) y.family().carry().startFlight("threat", null);
         else y.grief().protectOrFlee("threat", danger);
-        long now = y.level().getGameTime();
         var s = source();
+        notice(s);
+        if (stage == Stage.RETREAT && !y.grief().protecting()) y.mind().feeling().fledFrom(danger);
+    }
+    private void notice(LivingEntity s) {
+        long now = y.level().getGameTime();
+        boolean expedition = y.expedition().alarm();
         // Already cried out about (scan) or heard of (kin): no second start for the same danger.
         if (now >= noticeUntil && (s == null || fresh(s, now))) {
-            noticeUntil = now + 400; fright(s, true);
+            noticeUntil = now + 400; fright(s, true, false, expedition);
+            // WATCH can notice a visible predator before the scan reaches its flight threshold.
+            if (expedition && stage == Stage.WATCH && s != null && s == seen && startles(s, y.distanceTo(s), false))
+                startleBeforeFlight(s, y.distanceTo(s), now);
             // The cry is heard by kin in earshot, as the sight scan's own alarm is.
             if (s != null) warnKin(s, false);
         }
         if (s != null) know(s, now);
-        if (stage == Stage.RETREAT && !y.grief().protecting()) y.mind().feeling().fledFrom(danger);
     }
     /** The bound flight with the young is over: the response to the same danger may start again at once. */
     public void resume() { cooldownUntil = 0; }

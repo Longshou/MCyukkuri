@@ -236,6 +236,7 @@ final class StruckResponse implements MotorOwner {
 
     private int startFlight(LivingEntity danger) {
         clear("struck");
+        body.expedition().alarm();
         int ticks = danger == null ? 90 : body.newbornStage() ? 96 : 104;
         fleeing = danger;
         fleeStart = body.level().getGameTime();

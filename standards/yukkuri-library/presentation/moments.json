@@ -5177,6 +5177,110 @@
         }
       ]
     },
+    "fear_explore_family_watch_timid": {
+      "loop": true,
+      "hold": "MEDIUM",
+      "lean": {"attachment": 0.7, "boldness": -0.3},
+      "steps": [
+        {
+          "clip": "crouch_watch",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "confused_small"]]
+        }
+      ]
+    },
+    "fear_explore_family_watch": {
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {"attachment": 0.7, "boldness": -0.3},
+      "steps": [
+        {
+          "clip": "walk_look_back",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "look_down"]]
+        }
+      ]
+    },
+    "fear_explore_danger_timid": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {"boldness": -0.7},
+      "steps": [
+        {
+          "clip": "startle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "horrified"]]
+        }
+      ]
+    },
+    "fear_explore_danger": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {"boldness": -0.7},
+      "steps": [
+        {
+          "clip": "startle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "surprise"]]
+        }
+      ]
+    },
+    "fear_explore_regroup_scared": {
+      "loop": true,
+      "hold": "MEDIUM",
+      "lean": {"boldness": -0.5, "self_control": -0.5},
+      "steps": [
+        {
+          "clip": "tremble",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "teary_pant"]]
+        }
+      ]
+    },
+    "fear_explore_regroup": {
+      "loop": true,
+      "hold": "MEDIUM",
+      "lean": {"boldness": -0.5, "self_control": -0.5},
+      "steps": [
+        {
+          "clip": "look_around",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "confused_small"]]
+        }
+      ]
+    },
+    "fear_explore_lost_young": {
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {"attachment": 0.6, "boldness": -0.4},
+      "steps": [
+        {
+          "clip": "call_child",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "teary"]]
+        }
+      ]
+    },
+    "fear_explore_lost": {
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {"attachment": 0.6, "boldness": -0.4},
+      "steps": [
+        {
+          "clip": "call_child",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "confused_small"]]
+        }
+      ]
+    },
     "fear_startle_surprise_short": {
       "loop": false,
       "hold": "SHORT",
@@ -5794,6 +5898,110 @@
         }
       ]
     },
+    "joy_explore_spark_high": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {"boldness": 0.6, "friendliness": 0.4},
+      "steps": [
+        {
+          "clip": "joy_hop",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "happy"], [0.8, "sparkle"]]
+        }
+      ]
+    },
+    "joy_explore_spark": {
+      "loop": true,
+      "hold": "SHORT",
+      "lean": {"boldness": 0.6, "friendliness": 0.4},
+      "steps": [
+        {
+          "clip": "look_around",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "open_smile"]]
+        }
+      ]
+    },
+    "joy_explore_rally_proud": {
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {"boldness": 0.7, "self_control": -0.3},
+      "steps": [
+        {
+          "clip": "proud",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "smug"]]
+        }
+      ]
+    },
+    "joy_explore_rally": {
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {"boldness": 0.7, "self_control": -0.3},
+      "steps": [
+        {
+          "clip": "call_child",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "open_smile"]]
+        }
+      ]
+    },
+    "joy_explore_depart_bold": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {"boldness": 0.7, "friendliness": 0.3},
+      "steps": [
+        {
+          "clip": "joy_hop",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "open_smile"]]
+        }
+      ]
+    },
+    "joy_explore_depart": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {"boldness": 0.7, "friendliness": 0.3},
+      "steps": [
+        {
+          "clip": "nod",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "closed_smile"]]
+        }
+      ]
+    },
+    "joy_explore_return_proud": {
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {"boldness": 0.7, "friendliness": 0.3},
+      "steps": [
+        {
+          "clip": "proud",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "smug"]]
+        }
+      ]
+    },
+    "joy_explore_return": {
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {"boldness": 0.7, "friendliness": 0.3},
+      "steps": [
+        {
+          "clip": "joy_hop",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "open_smile"]]
+        }
+      ]
+    },
     "joy_home_declare_timid_smug_medium": {
       "loop": false,
       "hold": "MEDIUM",
@@ -6298,6 +6506,32 @@
           "intensity": 1,
           "tempo": 1,
           "faces": [[0, "sukkiri_squeeze"]]
+        }
+      ]
+    },
+    "sad_explore_member_dead_friend": {
+      "loop": true,
+      "hold": "LONG",
+      "lean": {"attachment": 0.8, "self_control": -0.2},
+      "steps": [
+        {
+          "clip": "droop",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "open_cry"]]
+        }
+      ]
+    },
+    "sad_explore_member_dead": {
+      "loop": true,
+      "hold": "LONG",
+      "lean": {"attachment": 0.8, "self_control": -0.2},
+      "steps": [
+        {
+          "clip": "droop",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "side_teary"]]
         }
       ]
     },
@@ -8525,7 +8759,10 @@
     "joy.worry_to_joy": {"family": "joy", "cause": "worry_other", "tag": "relief", "intensity": 2, "rows": [{"row": "joy_rump_dance_open_smile_medium_t96"}]},
     "joy.heart_content": {"family": "joy", "cause": "loss", "tag": "tearful_smile", "intensity": 2, "rows": [{"row": "joy_proud_satisfied_medium_t80"}]},
     "joy.exam_greeting": {"family": "joy", "cause": "greeting", "tag": "glad", "intensity": 1, "rows": [{"when": {"band": "shy"}, "row": "joy_shy_flushed_smile_short"}, {"row": "joy_bow_closed_smile_short"}]},
-    "joy.journey_hello": {"family": "joy", "cause": "greeting", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_happy_short"}]},
+    "joy.explore_spark": {"family": "joy", "cause": "play", "tag": "eager", "intensity": 3, "rows": [{"when": {"band": "high"}, "row": "joy_explore_spark_high"}, {"row": "joy_explore_spark"}]},
+    "joy.explore_rally": {"family": "joy", "cause": "achievement", "tag": "pride", "intensity": 3, "rows": [{"when": {"band": "proud"}, "row": "joy_explore_rally_proud"}, {"row": "joy_explore_rally"}]},
+    "joy.explore_depart": {"family": "joy", "cause": "achievement", "tag": "pride", "intensity": 2, "rows": [{"when": {"band": "bold"}, "row": "joy_explore_depart_bold"}, {"row": "joy_explore_depart"}]},
+    "joy.explore_return": {"family": "joy", "cause": "achievement", "tag": "pride", "intensity": 3, "rows": [{"when": {"band": "proud"}, "row": "joy_explore_return_proud"}, {"row": "joy_explore_return"}]},
     "joy.kin_feed": {"family": "joy", "cause": "affection", "tag": "affection", "intensity": 1, "rows": [{"row": "joy_idle_closed_smile_short"}]},
     "joy.family_share": {"family": "joy", "cause": "affection", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_happy_medium"}]},
     "joy.meet_kin": {"family": "joy", "cause": "birth", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_happy_short"}]},
@@ -8719,6 +8956,7 @@
     "sad.junk_refused_meek": {"family": "sad", "cause": "refused", "tag": "wronged", "intensity": 2, "rows": [{"row": "sad_tremble_teary_short"}]},
     "sad.kanroken_lost": {"family": "sad", "cause": "loss", "tag": "sorrow", "intensity": 2, "rows": [{"row": "sad_idle_teary_short"}]},
     "sad.kin_died_brief": {"family": "sad", "cause": "loss", "tag": "sorrow", "intensity": 2, "rows": [{"row": "sad_mood_droop_side_teary_short"}]},
+    "sad.explore_member_dead": {"family": "sad", "cause": "loss", "tag": "grief", "intensity": 3, "rows": [{"when": {"relation": "friend"}, "row": "sad_explore_member_dead_friend"}, {"row": "sad_explore_member_dead"}]},
     "sad.kin_gone": {"family": "sad", "cause": "separation", "tag": "sorrow", "intensity": 3, "rows": [{"when": {"stage": "young"}, "row": "sad_idle_cry_medium"}, {"row": "sad_idle_teary_medium"}]},
     "sad.land_beside_child": {"family": "sad", "cause": "worry_other", "tag": "lonely", "intensity": 1, "rows": [{"row": "sad_idle_teary_short"}]},
     "sad.lead_taunt": {"family": "sad", "cause": "provocation", "tag": "wronged", "intensity": 3, "rows": [{"row": "sad_puff_teary_puff_teary_medium"}]},
@@ -8889,7 +9127,10 @@
     "fear.bitter_startle": {"family": "fear", "cause": "hurt", "tag": "startle", "intensity": 3, "rows": [{"row": "sad_idle_surprise_medium"}]},
     "fear.wound_witnessed": {"family": "fear", "cause": "sudden", "tag": "startle", "intensity": 3, "rows": [{"row": "fear_idle_surprise_short_t60_amb"}]},
     "fear.own_mold_known": {"family": "fear", "cause": "illness", "tag": "revulsion", "intensity": 3, "rows": [{"row": "fear_idle_horrified_medium"}]},
-    "fear.expedition_arrival": {"family": "fear", "cause": "sudden", "tag": "startle", "intensity": 3, "rows": [{"row": "sad_idle_surprise_medium"}]},
+    "fear.explore_family_watch": {"family": "fear", "cause": "wait", "tag": "worry", "intensity": 2, "rows": [{"when": {"band": "timid"}, "row": "fear_explore_family_watch_timid"}, {"row": "fear_explore_family_watch"}]},
+    "fear.explore_danger": {"family": "fear", "cause": "danger", "tag": "startle", "intensity": 3, "rows": [{"when": {"band": "timid"}, "row": "fear_explore_danger_timid"}, {"row": "fear_explore_danger"}]},
+    "fear.explore_regroup": {"family": "fear", "cause": "danger", "tag": "fright", "intensity": 2, "rows": [{"when": {"band": "scared"}, "row": "fear_explore_regroup_scared"}, {"row": "fear_explore_regroup"}]},
+    "fear.explore_lost": {"family": "fear", "cause": "separation", "tag": "worry", "intensity": 2, "rows": [{"when": {"stage": "young"}, "row": "fear_explore_lost_young"}, {"row": "fear_explore_lost"}]},
     "fear.former_owner_notice": {"family": "fear", "cause": "sudden", "tag": "startle", "intensity": 3, "rows": [{"row": "sad_idle_surprise_medium"}]},
     "fear.call_answered": {"family": "fear", "cause": "sudden", "tag": "startle", "intensity": 3, "rows": [{"row": "sad_idle_surprise_short"}]},
     "fear.pairing_fizzled": {"family": "fear", "cause": "refused", "tag": "confusion", "intensity": 1, "rows": [{"row": "fear_idle_confused_short"}]},

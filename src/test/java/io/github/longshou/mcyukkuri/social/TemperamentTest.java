@@ -33,7 +33,7 @@ class TemperamentTest {
             assertEquals(.75, ordered[8400], .03);
         }
 
-        double[] shares = {16.6, 35.7, 35.8, 16.7, 15.7, 5.9, 6.0, 18.0, 34.1, 15.7, 7.9,
+        double[] shares = {16.6, 35.7, 35.8, 16.7, 43.2, 5.9, 6.0, 18.0, 34.1, 15.7, 7.9,
                 12.2, 65.3, 34.4, 15.9, 17.7, 13.3, 22.9, 18.0, 35.5, 16.5, 35.6, 16.6, 8.5, 72.4,
                 15.3, 35.8, 35.9, 16.8, 8.5, 35.9, 16.8, 5.1, .24};
         var rare = EnumSet.of(Gate.SHY_REFUSAL, Gate.OBJECTS_TO_MOVE, Gate.GREEDY,
@@ -79,7 +79,7 @@ class TemperamentTest {
         boundary(Gate.HARSH,    new Temperament(50, 52, 50, 50, 30), new Temperament(50, 52, 50, 50, 31));
         boundary(Gate.SELFISH,  new Temperament(50, 37, 50, 50, 42), new Temperament(50, 37, 50, 50, 43));
         boundary(Gate.GREEDY,   new Temperament(50, 36, 50, 50, 29), new Temperament(50, 36, 50, 50, 30));
-        boundary(Gate.EXPLORER, new Temperament( 7, 50, 97, 50, 50), new Temperament( 6, 50, 97, 50, 50));
+        boundary(Gate.EXPLORER, new Temperament(48, 50, 55, 50, 50), new Temperament(47, 50, 55, 50, 50));
     }
 
     @Test
@@ -104,7 +104,7 @@ class TemperamentTest {
         var defaultActor = new Temperament(55, 70, 55, 60, 70);
         var actual = EnumSet.noneOf(Gate.class);
         for (Gate gate : Gate.values()) if (defaultActor.is(gate)) actual.add(gate);
-        assertEquals(EnumSet.of(Gate.KINDLY, Gate.WARM, Gate.DEVOTED, Gate.SWADDLER, Gate.SELF_OFFER,
+        assertEquals(EnumSet.of(Gate.EXPLORER, Gate.KINDLY, Gate.WARM, Gate.DEVOTED, Gate.SWADDLER, Gate.SELF_OFFER,
                 Gate.DOCILE, Gate.WAITS_FOR_OWNER, Gate.PATIENT, Gate.STOIC, Gate.KEEPS_RULE, Gate.ATTACHED), actual);
     }
 }

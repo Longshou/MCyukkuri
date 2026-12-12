@@ -22,6 +22,10 @@ public enum Cue {
     REBUKE(8, null, false),
     /** A thief eating from a den's food pile: the pile's own residents wake to it. */
     DEN_RAID(10, null, true),
+    /** A yukkuri calls nearby companions to come along: an explorer rallying its team or a bandit waving its mates in. */
+    COMPANION_CALL(10, null, false),
+    /** A shout of danger to kin and companions, with the twelve-block reach of the threat warning. */
+    THREAT_ALARM(12, null, true),
     /** A young that has fallen out of its tree and lies on the ground calls for its parent. */
     NESTLING_CRY(12, null, false),
     /** A young that has lost its parent cries out for her: the same carry as a nestling's cry (it calls to be found, not to warn), heard by the parent that counts it. */

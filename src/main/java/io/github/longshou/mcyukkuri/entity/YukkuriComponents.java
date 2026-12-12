@@ -34,6 +34,7 @@ import io.github.longshou.mcyukkuri.settlement.HabitatLife;
 import io.github.longshou.mcyukkuri.social.GroupInteractionGoal;
 import io.github.longshou.mcyukkuri.social.KeepsakeLife;
 import io.github.longshou.mcyukkuri.social.TreasureLife;
+import io.github.longshou.mcyukkuri.explore.ExpeditionDrive;
 import io.github.longshou.mcyukkuri.headwear.Headwear;
 import io.github.longshou.mcyukkuri.social.Cannibalism;
 import io.github.longshou.mcyukkuri.social.GriefLife;
@@ -94,6 +95,7 @@ public final class YukkuriComponents {
     public static final ComponentKey<HabitatLife> HABITAT = new ComponentKey<>("habitat", HabitatLife.class);
     public static final ComponentKey<GroupInteractionGoal> GROUP_INTERACTION = new ComponentKey<>("groupInteraction", GroupInteractionGoal.class);
     public static final ComponentKey<TreasureLife> TREASURE = new ComponentKey<>("treasure", TreasureLife.class);
+    public static final ComponentKey<ExpeditionDrive> EXPEDITION = new ComponentKey<>("expedition", ExpeditionDrive.class);
     public static final ComponentKey<KeepsakeLife> KEEPSAKE = new ComponentKey<>("keepsake", KeepsakeLife.class);
     public static final ComponentKey<Headwear> HEADWEAR = new ComponentKey<>("headwear", Headwear.class);
     public static final ComponentKey<Cannibalism> CANNIBALISM = new ComponentKey<>("cannibalism", Cannibalism.class);
@@ -229,6 +231,12 @@ public final class YukkuriComponents {
                 .interrupt(Interrupt.PET_LOCK, InterruptPhase.MAIN, 30, (c, ctx) -> c.interrupt())
                 .interrupt(Interrupt.DEATH, InterruptPhase.DEATH_CLEANUP, 10, (c, ctx) -> c.interrupt())
                 .interrupt(Interrupt.REMOVED, InterruptPhase.MAIN, 55, (c, ctx) -> c.interrupt()).build(),
+        ComponentSpec.ready(EXPEDITION, ExpeditionDrive::new)
+                .tick(149, ExpeditionDrive::clock)
+                .save(75, ExpeditionDrive::save)
+                .load(65, (c, ctx) -> c.load(ctx.root()))
+                .goal(5, EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK), (drive, entity) -> drive, PresentationGoals.EXPEDITION)
+                .build(),
         ComponentSpec.ready(TREASURE, YukkuriEntity::treasure)
                 .tick(150, TreasureLife::clock)
                 .save(80, (c, tag) -> tag.put("YukkuriTreasure", c.save()))
