@@ -61,7 +61,7 @@ public final class HabitatLife {
     private Rations.Fetch rationFetch;
     private Task task=Task.NONE;
     private PileTheft.Loss loss;
-    private boolean respondingToRaid() { return loss != null && level().getGameTime() - loss.at <= 400; }
+    public boolean respondingToRaid() { return loss != null && level().getGameTime() - loss.at <= 400; }
     PileTheft.Loss lostFood(ForagePileBlockEntity pile, int before, UUID thief) {
         if (!respondingToRaid() || !loss.site.equals(pile.getBlockPos())) loss = new PileTheft.Loss(pile);
         loss.notice(level().getGameTime(), before, thief);

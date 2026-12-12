@@ -55,22 +55,25 @@ public final class PileTheft {
         boolean inspect(YukkuriEntity keeper, ServerLevel level) {
             var look = Vec3.atCenterOf(site);
             keeper.getLookControl().setLookAt(look.x, look.y, look.z);
-            if (!(level.getBlockEntity(site) instanceof ForagePileBlockEntity pile)
-                    || !den.equals(pile.owner()) || !pile.ownedBy(level, keeper)) return true;
             // Let the confrontation play before walking over or judging the loss.
-            boolean ready = level.getGameTime() - at >= 100;
-            if (ready && !Senses.sees(keeper, site, null)) {
-                var route = SurfaceApproach.walkResult(keeper, pile.standPoint(keeper), null, 1);
-                return route == SurfaceApproach.Result.BLOCKED || route == SurfaceApproach.Result.ARRIVED;
+            boolean confronting = level.getGameTime() - at < 100;
+            boolean visible = Senses.sees(keeper, site, null);
+            if (confronting || visible) {
+                SurfaceApproach.halt(keeper);
+                SurfaceApproach.face(keeper, SurfaceApproach.yaw(keeper.position(), look));
             }
-            SurfaceApproach.halt(keeper);
-            SurfaceApproach.face(keeper, SurfaceApproach.yaw(keeper.position(), look));
-            if (!ready) return false;
+            if (confronting) return false;
             // The next raider may already be at the heap, before its first bite identifies it as a thief.
             if (!level.getEntitiesOfClass(LivingEntity.class, new AABB(site).inflate(6),
                     intruder -> intruder.blockPosition().distSqr(site) <= 36
                             && (thieves.contains(intruder.getUUID()) && Senses.sees(keeper, intruder)
                             || intruder instanceof YukkuriEntity peer && keeper.life().seesRaid(peer, den))).isEmpty()) return false;
+            if (!(level.getBlockEntity(site) instanceof ForagePileBlockEntity pile)
+                    || !den.equals(pile.owner()) || !pile.ownedBy(level, keeper)) return true;
+            if (!visible) {
+                var route = SurfaceApproach.walkResult(keeper, pile.standPoint(keeper), null, 1);
+                return route == SurfaceApproach.Result.BLOCKED || route == SurfaceApproach.Result.ARRIVED;
+            }
             if (pile.food() >= stock) return true;
             String band = keeper.life().personality().temperament().is(Gate.BOLDISH) ? "bold" : pile.food() == 0 ? "low" : "";
             boolean shown = Performances.play(keeper, "sad.den_raided_after", Facts.of("").band(band));
@@ -94,13 +97,15 @@ public final class PileTheft {
                 var home = keeper.habitat().shelter();
                 if (home != null && home.owns(keeper.getUUID()) && pile.owner().equals(home.getBlockPos())) {
                     boolean seen = Senses.sees(keeper, actor);
-                    var loss = keeper.habitat().lostFood(pile, before, seen ? actor.getUUID() : null);
+                    // A theft heard through the wall establishes that there was food, never how much.
+                    int known = heard.via() == Senses.Via.SAW ? before : 1;
+                    var loss = keeper.habitat().lostFood(pile, known, seen ? actor.getUUID() : null);
                     if (waking && Performances.play(keeper, "fear.wake_startled", Facts.of("")))
                         loss.awakeAt = loss.at + Math.max(Moments.ticks(keeper.reactionMoment()), PresentationFit.minimumHold(keeper.presentedFace()));
                     // A second mouthful during the startle must not cut the waking beat short.
                     if (loss.at < loss.awakeAt) {
                         PetScenes.later(keeper, (int) (loss.awakeAt - loss.at), () -> {
-                            if (keeper.isAlive() && keeper.level() == level && !pile.isRemoved() && pile.ownedBy(level, keeper))
+                            if (keeper.isAlive() && keeper.level() == level)
                                 respond(level, site, true, actor, seen, List.of(heard));
                         });
                         continue;

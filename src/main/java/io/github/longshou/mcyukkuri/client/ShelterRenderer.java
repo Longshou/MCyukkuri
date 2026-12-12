@@ -65,6 +65,8 @@ public final class ShelterRenderer implements BlockEntityRenderer<ShelterBlockEn
                 var offset=bed.subtract(home.getBlockPos());
                 int local=home.getLevel()==null?light:LevelRenderer.getLightColor(home.getLevel(),bed);
                 pose.pushPose();pose.translate(offset.getX()+.5,0,offset.getZ()+.5);
+                // Press the shared leaf rim below cheek height when crossing the edge of the mat.
+                pose.scale(1,.5f,1);
                 PropModels.renderLayers("forest_burrow",sharedLeafLayers(shared,bed),pose,buffers,local,overlay);pose.popPose();
             }
             for(var bed:home.privateBeds()) {

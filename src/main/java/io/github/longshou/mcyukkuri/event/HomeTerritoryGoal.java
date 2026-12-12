@@ -112,8 +112,8 @@ public final class HomeTerritoryGoal extends Goal implements MotorOwner {
     }
 
     private boolean raiding(Home at, LivingEntity visitor) {
-        return visitor instanceof YukkuriEntity peer
-                && (body.habitat().witnessedRaid(at.site, peer.getUUID()) || body.life().seesRaid(peer, at.site));
+        return body.habitat().witnessedRaid(at.site, visitor.getUUID())
+                || visitor instanceof YukkuriEntity peer && body.life().seesRaid(peer, at.site);
     }
 
     private boolean nestVisitor(Home at, LivingEntity visitor) {

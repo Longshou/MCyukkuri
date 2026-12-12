@@ -1903,6 +1903,7 @@ public final class YukkuriLife {
                 if (temperature.hasTemporarySleepSite() && !temperature.canSleepAtRefuge()) { stopGoal(); break; }
                 if(level().isRainingAt(entity.blockPosition())){doses.clearDrugSleep();stopGoal();homeWait=0;break;}
                 entity.getNavigation().stop(); sleepTicks++;
+                if (sleepTicks == 1) entity.speak("sleep");
                 entity.keepsake().onSleepTick(sleepTicks, wakeAt > 0);
                 boolean drugged = drugSleep() > 0;
                 if(drugged){doses.tickDrugSleep();sleepTicks=Math.min(sleepTicks,600);}
@@ -1938,7 +1939,6 @@ public final class YukkuriLife {
                     bedRead = bed != null && bed.getBlockPos().equals(site) && bed.grade() > 0 ? NestComfort.read(entity, bed.grade()) : null;
                 }
                 if (sleepTicks == 20) {
-                    entity.speak("sleep");
                     GameplayLog.event(entity,"sleep","begin source=life occupancy={} bed={} energy={} nutrition={} drugTicks={} reason={}",
                             nestOccupancy == null ? "none" : nestOccupancy.name(), nestOccupancy == null ? "none" : site,
                             energy,nutrition,drugSleep(),restTime()?"rest_time":"energy");

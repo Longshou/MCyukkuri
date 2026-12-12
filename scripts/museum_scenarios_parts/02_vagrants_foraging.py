@@ -676,7 +676,7 @@ add('bandit_roam', 'weather', '匪帮结伴换营，雨中借石棚歇脚', '结
         f'schedule function mcylab:util/weather_rain {_RAIN}t replace',
         f'schedule function mcylab:util/weather_clear {_CLEAR}t replace',
     ], env=DAY, spot='roof', vantage=(6, 15, 165, 12), protagonists=('front', 'right'), demo_ticks=1120,
-    demo_tracks=(((2.35, 1.85, 4.9), (0, .55, 0)), ((3.5, 1.85, -1.5), (0, .55, .4))),
+    demo_tracks=(((0, (2.35, 1.85, 4.9), (0, .55, 0)),), ((0, (3.5, 1.85, -1.5), (0, .55, .4)),)),
     reads=[('读匪帮去向和住所', f'yukkuri status {sel("front")} raw')],
     smoke=dict(ticks=1400, verify_trace=True, verify=_roam_beats,
                expect=[r'band camp moved [^\n]* distance=(?:2\d|3[012])\b'],
@@ -694,10 +694,10 @@ def _raid_beats(window, trace):
         ('mate', 'joy.bandit_raid_win'): 'joy_proud_smug_medium',
         ('host', 'anger.den_raid_defend'): 'anger_stand_ground_stare_medium',
         ('guest', 'fear.den_raided'): 'fear_tremble_teary_medium',
-        ('host', 'sad.den_raided_after'): 'sad_sulk_down_angry_long',
+        ('host', 'sad.den_raided_after'): 'sad_droop_down_angry_long',
         ('guest', 'sad.den_raided_after'): 'sad_droop_teary_long',
     }
-    shown, accepted = {}, {}
+    shown, accepted, responses = {}, {}, []
     for (name, sem), expected in wanted.items():
         step = rows[expected]['steps'][0]
         face, clip = step['faces'][0][1], step['clip']
@@ -710,9 +710,13 @@ def _raid_beats(window, trace):
                        for k in range(t, t + 12)):
                     shown.setdefault(sem, t)
                     accepted.setdefault(sem, (name, at))
+                    if sem in ('anger.den_raid_defend', 'fear.den_raided'):
+                        responses.append(t)
                     print(demo_digest.moment_line(dict(kind='face', pos=f't={t}', actor=_RAID_TXT[name], sem=sem,
                                                        face=face, clip=clip, id=row, **{'from': 'row'})))
                     break
+            else:
+                return f'Unreadable {name} {sem} at {at}'
     missing = {sem for _, sem in wanted} - shown.keys()
     if missing:
         return f'Missing readable raid beats {sorted(missing)} (shown {shown}, selected {[(k, beats[k]) for k in wanted if k in beats]})'
@@ -730,34 +734,37 @@ def _raid_beats(window, trace):
         return f'Missing escape or rally before scout: {shown}'
     x, z = BY_ID['den'].spot('family')
     approaches, takes = [], []
-    for name, action in (('raider', 'bite'), ('mate', 'grab')):
+    for name, action, food, outcome in (('raider', 'bite', 'melon_slice', 'interrupted'), ('mate', 'grab', 'apple', 'swallowed')):
         approach = tick(name, 'den raid approach')
         take = tick(name, f'den raid {action}')
-        swallow = tick(name, 'swallowed item=minecraft:apple count=1')
-        if None in (approach, take, swallow) or not rally + 12 <= approach < take < swallow:
-            return f'{name} raid out of order: {rally}, {approach}, {take}, {swallow}'
+        end = tick(name, f'{outcome} item=minecraft:{food} count=1')
+        if None in (approach, take, end) or not rally + 12 <= approach < take <= end - 10:
+            return f'{name} raid out of order: {rally}, {approach}, {take}, {end}'
         approaches.append(approach)
         takes.append(take)
         states = frames[name]
-        for t in range(take - 1, swallow + 1):
-            mouth = [{'item': 'minecraft:apple', 'n': 1}] if take <= t < swallow else []
+        # A keeper's callback can run after the eater's state sample on the same tick.
+        release = end + int(name == 'raider' and bool(states[end]['hold']['mouth']))
+        for t in range(take - 1, release + 1):
+            mouth = [{'item': f'minecraft:{food}', 'n': 1}] if take <= t < release else []
             if t not in states or states[t]['hold']['mouth'] != mouth:
-                return f'{name} mouth mismatch at {t} (take={take}, swallow={swallow})'
+                return f'{name} mouth mismatch at {t} (take={take}, {outcome}={end})'
         pos = states[take]['p']
         if approach not in states or math.dist(states[approach]['p'], pos) < 3 or math.dist(pos, (x + .5, FEET, z - 1.5)) > .6:
             return f'{name} did not reach the feeding side at {take}: {pos}'
         if name == 'raider':
-            if math.dist(states[swallow]['p'], pos) > 1:
-                return 'Starving thief did not swallow by the pile'
-        elif not take < escape < swallow < shown['joy.bandit_raid_win'] or math.dist(states[escape]['p'], pos) < 10 or (
-                math.dist(states[swallow]['p'], states[escape]['p']) > 1):
-            return f'Mate must carry the apple away, eat there and only then celebrate: {take}, {escape}, {swallow}, {shown}'
-
-        print(f'{name} reached={pos} apple={take}..{swallow - 1} swallowed={states[swallow]["p"]}')
+            if end != accepted['anger.den_raid_defend'][1] or math.dist(states[end]['p'], pos) > 1:
+                return 'The warning must interrupt the bite by the pile'
+            if any(states[t]['animation'] == 'eat' or states[t]['face'] == 'satisfied' for t in range(end + 1, end + 21)):
+                return 'Starving thief continued eating through fright'
+        elif not take < escape < end < shown['joy.bandit_raid_win'] or math.dist(states[escape]['p'], pos) < 10 or (
+                math.dist(states[end]['p'], states[escape]['p']) > 1):
+            return f'Mate must carry the apple away, eat there and only then celebrate: {take}, {escape}, {end}, {shown}'
+        print(f'{name} reached={pos} {food}={take}..{release - 1} {outcome}={states[end]["p"]}')
 
     if max(approaches) >= min(takes):
         return f'The band must rush together before taking food: {approaches}, {takes}'
-    defend, fear, loss = (shown[key] for key in ('anger.den_raid_defend', 'fear.den_raided', 'sad.den_raided_after'))
+    defend, loss = shown['anger.den_raid_defend'], shown['sad.den_raided_after']
     inspector, inspected = accepted['sad.den_raided_after']
     for key in ('anger.den_raid_defend', 'fear.den_raided'):
         name, response = accepted[key]
@@ -774,8 +781,11 @@ def _raid_beats(window, trace):
                 continue
         if response not in takes:
             return f'{name} answered at {response} without a take or completed wake'
-    if inspected <= max(*takes, defend + 11, fear + 11):
-        return f'Defence or inspection out of order for takes {takes}: {shown}'
+    if inspected <= max(*takes, max(responses) + 11):
+        return f'Inspection {inspected} before the end of takes {takes} and responses {responses}'
+    for name in ('raider', 'mate'):
+        if inspected not in frames[name] or math.dist(tuple(map(math.floor, frames[name][inspected]['p'])), (x - 1, FEET, z - 2)) <= 6:
+            return f'{name} has not left the open area around the pile at {inspected}'
     if not re.search(rf'uuid={_RAID_TXT[inspector]} t={inspected} [^\n]*den raid loss inspected [^\n]*stock=0 shown=true', window):
         return f'No empty pile inspection by {inspector} at {inspected}'
     if any('cry' in st['face'] or 'teary' in st['face'] for t, st in frames['host'].items() if defend <= t < loss):
@@ -787,7 +797,7 @@ _RAID = {name: uid('den_raid', name) for name in ('raider', 'mate', 'fed', 'host
 _RAID_MOTHER = uid('den_raid', 'mother')
 _RAID_TXT = {name: _uuid_text('den_raid', name) for name in _RAID}
 add('den_raid', 'den', '匪帮踩点劫粮，叼走后得意吃掉', '匪帮抢走存粮，住户怎样回应？',
-    '看洞外饿极的灵梦伏低观察，招呼身边的魔理沙冲进洞。灵梦当场咬，半饿的魔理沙叼走一份，跑到远处吃完再得意。'
+    '看洞外饿极的灵梦伏低观察，招呼身边的魔理沙冲进洞。灵梦当场咬住西瓜，被喝退时吓得吐下。半饿挑嘴的魔理沙叼走苹果，跑到远处吃完再得意。'
     '吃饱的同伙不抢。洞里两只惊醒，胆大的灵梦怒视，胆小的魔理沙发抖，事后回看粮堆，生闷气或掉眼泪。',
     '约半分钟', [
         # An open apron lets a fleeing thief pass the carrier. The roof and both earth banks stay intact.
@@ -795,30 +805,33 @@ add('den_raid', 'den', '匪帮踩点劫粮，叼走后得意吃掉', '匪帮抢�
         block(0, 0, -1, f'mcyukkuri:forest_burrow[facing=south]{{Condition:100,Lining:4,Branches:3,'
               f'NaturalBeds:[L;{_den_cell(-1, -4)},{_den_cell(1, -4)},{_den_cell(-1, -5)},{_den_cell(1, -5)}],NaturalPile:{_den_cell(-1, -2)},'
               f'NaturalPileStand:{_den_cell(0, -2)},Pile:{_den_cell(-1, -2)}}}'),
-        block(-1, 0, -2, f'mcyukkuri:forage_pile{{Owner:{_den_cell(0, -1)},Approach:3,Items:[{{Slot:0b,id:"minecraft:apple",count:2}}]}}'),
+        block(-1, 0, -2, f'mcyukkuri:forage_pile{{Owner:{_den_cell(0, -1)},Approach:3,Items:[{{Slot:0b,id:"minecraft:melon_slice",count:1}},{{Slot:1b,id:"minecraft:apple",count:1}}]}}'),
         box(-15, 0, -7, 17, 0, 23, 'minecraft:air', 'replace minecraft:short_grass'),
         box(-3, 0, 10, 1, 6, 14, 'minecraft:air'),  # The oak beside the rendezvous hides the apple and the meal.
         yk('reimu', -1, -4, 'host', uuid=_RAID['host'], label='住户·胆大', nutrition=100, energy=32, rest_wait=0, boldness=80, yaw=0,
            kin=kin_of(Mother=_RAID_MOTHER)),
         yk('marisa', 1, -4, 'guest', uuid=_RAID['guest'], label='住户·胆小', nutrition=100, energy=32, rest_wait=0, boldness=18, yaw=0,
            kin=kin_of(Mother=_RAID_MOTHER)),
-        # The half-hungry mate and the scout after its bite pass up coarse grass at the edge of the clearing.
+        # A desperate scout takes the melon. Its choosier mate passes up that dropped slice for the apple.
         yk('reimu', 0, 7, 'raider', uuid=_RAID['raider'], label='匪帮·饿极', nutrition=25, energy=100, boldness=75,
            picky=65, lead=True, also=('band',)),
-        yk('marisa', 1, 8, 'mate', uuid=_RAID['mate'], label='匪帮·半饿', nutrition=50, energy=100, boldness=65, picky=65, also=('band',)),
+        yk('marisa', 2, 9, 'mate', uuid=_RAID['mate'], label='匪帮·半饿', nutrition=50, energy=100, boldness=65, picky=95, also=('band',)),
         yk('marisa', 4, 8, 'fed', uuid=_RAID['fed'], label='匪帮·吃饱', nutrition=95, energy=100, also=('band',)),
     ], at_spawn=[home('host', 0, -1), home('guest', 0, -1),
                  f'execute positioned ~ ~ ~7 run yukkuri scenario community {sel("raider")} {sel_all("band")} bandits'],
     env=DAY, spot='family', vantage=(0, 15, 180, 8), protagonists=('mate', 'host'), demo_ticks=720,
-    # The feeding side faces west. Keep the second lens just inside the bank, beside the food.
-    demo_tracks=(((-1.5, 1.25, 1.9), (0, .45, -.5)), ((-1.33, 1.42, 1.65), (.84, .43, .95))),
+    # Look out past the queue for the retreat. Opposite it, frame the scout head-on before cutting to the heap.
+    demo_tracks=(((0, (-1.5, 1.25, 1.9), (0, .45, -.5)), (272, (0, 2.15, -2), (0, .45, 1.6)),
+                  (428, (-1.5, 1.25, 1.9), (0, .45, -.5))),
+                 ((0, (-.2, 1.35, 7.8), (1, .48, 10.4)), (184, (-1.33, 1.42, 1.65), (.84, .43, .95)))),
     reads=[('读粮堆', 'data get block ~-1 ~ ~-2'), ('读饿极的灵梦', f'yukkuri status {sel("raider")} raw'),
            ('读半饿的魔理沙', f'yukkuri status {sel("mate")} raw'), ('读吃饱的魔理沙', f'yukkuri status {sel("fed")} raw')],
     smoke=dict(ticks=2400, expect=[rf'\[settlement\][^\n]* uuid={_RAID_TXT["raider"]} [^\n]*den raid approach den=',
-                                   rf'\[settlement\][^\n]* uuid={_RAID_TXT["raider"]} [^\n]*den raid bite den=[^\n]*item=minecraft:apple count=1 ',
+                                   rf'\[settlement\][^\n]* uuid={_RAID_TXT["raider"]} [^\n]*den raid bite den=[^\n]*item=minecraft:melon_slice count=1 ',
                                    rf'uuid={_RAID_TXT["mate"]} [^\n]*den raid grab [^\n]*item=minecraft:apple count=1 holder=STALL_FOOD ',
                                    rf'uuid={_RAID_TXT["mate"]} [^\n]*den raid escape reason=rally [^\n]*eating=true distance=1[0-6]\.',
-                                   *(rf'uuid={_RAID_TXT[name]} [^\n]*swallowed item=minecraft:apple count=1' for name in ('mate', 'raider')),
+                                   rf'uuid={_RAID_TXT["raider"]} [^\n]*interrupted item=minecraft:melon_slice count=1 [^\n]*drop=',
+                                   rf'uuid={_RAID_TXT["mate"]} [^\n]*swallowed item=minecraft:apple count=1',
                                    r'den raid loss inspected [^\n]*stock=0 shown=true'],
                forbid=[rf'\[settlement\][^\n]* uuid={_RAID_TXT["fed"]} [^\n]*den raid', r'\[body\][^\n]* invariant\b',
                        *(rf'territory (?:warn|puff|chase) target={_RAID_TXT[name]}' for name in ('raider', 'mate')),

@@ -261,8 +261,8 @@ final class DenRaid implements MotorOwner {
                     den.toShortString(), loot.getItem(), loot.getCount(), LOOT, before, pile.food(), rally);
         }
         body.species().narrate("steal");
+        if (pile.food() == 0) failure("den_empty");
         PileTheft.report(level(), pile, body, before);
-        if (pile.food() == 0 && !body.life().avoidsField(den)) failure("den_empty");
         return true;
     }
 
@@ -330,7 +330,8 @@ final class DenRaid implements MotorOwner {
     }
 
     boolean drivenOff() {
-        failure("driven_off");
+        // Emptying the heap may already have ended this raid before a sleeping keeper woke.
+        if (!body.life().avoidsField(den)) failure("driven_off");
         return carryUntil != 0;
     }
 

@@ -58,6 +58,7 @@
     "cold_thaw": "cold",
     "cold_curl": "cold",
     "stamp": "angry",
+    "lunge_ram": "pursed",
     "reject_or_spit": "distaste_grimace",
     "spit_alone": "distaste_grimace",
     "braid_eat": "look_down",

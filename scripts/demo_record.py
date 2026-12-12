@@ -15,7 +15,7 @@ existing predator kill/cap rule (matching `trim_to_story`; opt out with `--no-ea
 scene records its full demo window), and retries any failed/crashed scene once before reporting it by name.
 Default `--step 1 --tick-rate 5` records every game tick at 1x 20 fps (dual-protagonist scenes use 2 tps and
 composite side-by-side). `--camera auto` derives close-up follow targets from `protagonists` / `smoke.commands` /
-`scn_lead` / first tagged yukkuri. `demo_tracks` keeps a world-axis eye and aim offset per view through turns.
+`scn_lead` / first tagged yukkuri. `demo_tracks` schedules world-axis eye and aim offsets per view by scene tick.
 Otherwise it honors `demo_track`, `demo_ticks` and `demo_offset`, and shifts within a ±65° front arc when
 occluded. Burns Chinese-only subtitles with cached bands and pipes raw RGB frames directly into `ffmpeg` (no temp
 PNG round-trip), writes `.local/previews/demo-<scene>/` (`subtitles.json`, `frame_coverage`, `digest.json`/`.md`),

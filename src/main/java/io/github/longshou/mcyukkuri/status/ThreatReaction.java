@@ -310,6 +310,7 @@ public final class ThreatReaction {
         familyFleeSpoken = false;
         calmLostSince = 0;
         // Clear stale idle chatter when a real threat hits (T4), and match the body's own panic face (babies cry on alarm too).
+        if (y.life().mealTicks() > 0) y.life().interrupt();
         y.component(YukkuriComponents.MOUTH).spitForAlarm("threat");
         y.interruptSpeech();
         if (expedition && (!notice || danger == seen))

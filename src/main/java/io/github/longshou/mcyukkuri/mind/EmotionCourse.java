@@ -396,7 +396,7 @@ public final class EmotionCourse {
         return switch (kind) {
             case GRIEF -> YukkuriAction.DROOP;
             case TERROR -> peak ? YukkuriAction.COWER : YukkuriAction.NERVOUS;
-            case RAGE -> YukkuriAction.SULK;
+            case RAGE -> entity.habitat().respondingToRaid() ? YukkuriAction.STAND_GROUND : YukkuriAction.SULK;
             case JOY -> peak ? joyDances() ? YukkuriAction.RUMP_DANCE : YukkuriAction.SWAY : null;
             case PARTING -> null;
         };

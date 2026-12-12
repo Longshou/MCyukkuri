@@ -292,6 +292,12 @@ public final class PresentationArbiter {
                 || (!encounter.isEmpty() && declared(e, encounter).equals(shownFace))
                 || (!noted.isEmpty() && noted.stream().anyMatch(b -> declared(e, b.face()).equals(shownFace)));
         String held = fitWatch.enforce(rules, face, physicalNow, fresh, now, out);
+        long leadIn = fitWatch.recoilLeadIn(rules, clip);
+        if (leadIn >= 0) {
+            state.animation(YukkuriAction.NERVOUS);
+            state.animationStart(leadIn);
+            clip = e.getAnimationId();
+        }
         bridging = !held.equals(face);
         var last = out.isEmpty() ? null : out.get(out.size() - 1);
         enforcedRule = !bridging ? "" : last == null ? "bridge" : last.key().substring(0, last.key().indexOf(':'));
@@ -501,6 +507,9 @@ public final class PresentationArbiter {
         if (!activity.isEmpty()) {
             // A predator pursuing prey keeps its own hunt/tease face (angry_stare -> playful open_smile) without FaceGate clamping it to a gentle closed_smile.
             if (e.predator().hunting() && e.predator().pursuing()) exempt = true;
+            // A lunge closes the mouth for the effort, even if the approach was hungry.
+            if (clip.equals(YukkuriAction.LUNGE_RAM.id()) && !PresentationFit.fits(activity, clip))
+                return physicalFace(from("clip", clip, StateOverrides.clipFace(clip)));
             return from("activity", e.getBehaviorId(), activity);
         }
         // Danger and contact keep their reaction faces; ordinary clips use the existing dry presets.

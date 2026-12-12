@@ -224,6 +224,14 @@
       "check": null,
       "todo": "朋友发出陪伴提议，靠近途中失去可达路径，未见面。 见 docs/TODO.md 和本机基线 instance-fbdc7b2632e2。",
       "since": "ea93d15ef"
+    },
+    {
+      "id": "34",
+      "scene": "forage",
+      "signature": "END ordered path : reached 2/3; no complete witness with required postcondition \\(actor=c5d8ce7c-0bad-2edd-9ad7-a0439d6f69bc ",
+      "check": null,
+      "todo": "forage：母油有时先开始巡视，父油随后才出发。回家交粮与喂食均完成，出发、巡视、交粮的顺序检查仍失败（主干 1/3）。",
+      "since": "542b69ddb"
     }
   ]
 }

@@ -79,7 +79,7 @@ class Scenario:
         self.demo_ticks = demo_ticks   # ticks the story takes when that is shorter than the smoke window (which waits for slow verdicts)
         self.demo_stop = demo_stop     # optional (regex_with_tick_group, tail_ticks): trim demo tail_ticks after first matching beat
         self.demo_offset = demo_offset # optional (left, up, front) of a demo's follow camera when the default close-up would be filled by a second body
-        self.demo_tracks = demo_tracks # one (eye, aim) pair per view, world-axis offsets from the followed body's feet
+        self.demo_tracks = demo_tracks # per view, (scene tick, eye, aim) shots with world-axis offsets from the followed body's feet
         if field == 'pond' and self.smoke is not None:
             self.smoke = {**self.smoke, 'forbid': [*self.smoke.get('forbid', ()), _POND_SMOKE_FORBID]}
         self.capture = capture if capture is not None else dict(shots=(1, 40, 200, 600), sequences=((60, 160, 2),))

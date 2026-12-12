@@ -146,7 +146,19 @@ class PresentationFitTest {
 
     @Test void aShiverAndAStartleEaseAndSameFamilyChangesStillRead() {
         var out = new java.util.ArrayList<Misfit>();
-        for (String[] pair : List.of(new String[]{"cold", "surprise"}, new String[]{"cold", "neutral"}, new String[]{"surprise", "neutral"})) {
+        var thunder = new Watch();
+        thunder.observe(R, "cold", "rain_huddle_left", 0, "reimu", true, null, "NONE", 0);
+        for (int t = 100; t < 110; t++) {
+            String face = thunder.enforce(R, "surprise", false, false, t, out);
+            assertEquals("confused_small", face);
+            assertEquals(100, thunder.recoilLeadIn(R, "startle"));
+            assertTrue(thunder.observe(R, face, "nervous", 100, "reimu", true, null, "NONE", t).isEmpty());
+        }
+        assertEquals("surprise", thunder.enforce(R, "surprise", false, false, 110, out));
+        assertEquals(-1, thunder.recoilLeadIn(R, "startle"));
+        assertTrue(thunder.observe(R, "surprise", "startle", 110, "reimu", true, null, "NONE", 110).isEmpty());
+        assertTrue(PresentationFit.fits("pursed", "lunge_ram"));
+        for (String[] pair : List.of(new String[]{"cold", "neutral"}, new String[]{"surprise", "neutral"})) {
             var watch = new Watch();
             watch.observe(R, pair[0], "idle", 0, "reimu", true, null, "NONE", 0);
             assertEquals("confused_small", watch.enforce(R, pair[1], false, false, 100, out));

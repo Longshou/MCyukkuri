@@ -630,6 +630,11 @@ final class LifeMeal {
             ItemStack mouth = mouth();
             if (!mouth.isEmpty() && !Consumables.oral(mouth) && !acceptsFood(mouth)) { o.interrupt(); return false; }
             if (mealVerdict == null) restoreVerdict(mouth);
+            // A refused interruption keeps the serving, without chewing through the alarm.
+            if (refusedSpitAt != null && mealVerdict != Verdict.REFUSE) {
+                if (!refusedSpitAt.equals(MouthPlacement.position(o.entity()))) o.interrupt();
+                return false;
+            }
             int swallowAt = swallowTick();
             if (fleeCropAt != 0 && mealTicks >= Math.min(fleeCropAt, swallowAt - 1)) {
                 fleeCropAt = 0;
@@ -950,6 +955,7 @@ final class LifeMeal {
         return !hasMouthFood() || occupancy().releaseMeal(mouth -> {
             ItemEntity dropped = ItemContact.releaseSupported(o.entity(), mouth, 60);
             if (dropped == null) {
+                refusedSpitAt = MouthPlacement.position(o.entity());
                 GameplayLog.limited(o.entity(),"meal","release_refused",200,"interrupt release refused item={} count={} phaseTick={}",mouth.getItem(),mouth.getCount(),mealTicks);
                 return false; // Retain the owned serving if spawning was rejected.
             }

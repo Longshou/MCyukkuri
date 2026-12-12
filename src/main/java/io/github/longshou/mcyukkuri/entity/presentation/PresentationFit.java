@@ -231,6 +231,12 @@ public final class PresentationFit {
         private record Bridge(String to, String face, long until) {}
         private Bridge bridge;
 
+        /** A cold body opens its eyes in a worried pose before the recoil starts. */
+        public long recoilLeadIn(Rules r, String clip) {
+            return clip.equals("startle") && bridge != null && bridge.face.equals("confused_small")
+                    ? bridge.until - r.minHold[0] : -1;
+        }
+
         /**
          * A look that has begun to read gets the base hold even within its family, the intensity hold across families.
          * An extreme reached without its step first shows the step

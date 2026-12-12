@@ -30,12 +30,16 @@ public final class PileContact {
     public SurfaceApproach.Result approach(ForagePileBlockEntity pile, double speed) {
         long now = entity.level().getGameTime();
         Vec3 stand = pile.standPoint(entity);
-        if (near(pile) && !pile.reserve(entity.getUUID(), now)) {
-            SurfaceApproach.halt(entity);
-            return SurfaceApproach.Result.WAITING;
+        if (near(pile)) {
+            // The reservation expires during a meal. Its first user can still physically occupy the feeding side.
+            var other = SurfaceApproach.occupant(entity, stand);
+            if (other != null && atStand(other, pile.standPoint(other)) || !pile.reserve(entity.getUUID(), now)) {
+                SurfaceApproach.halt(entity);
+                SurfaceApproach.face(entity, SurfaceApproach.yaw(entity.position(), pile.touchPoint()));
+                return SurfaceApproach.Result.WAITING;
+            }
         }
-        if (!entity.onGround() || Math.abs(entity.getY() - stand.y) >= .6
-                || entity.position().subtract(stand).horizontalDistanceSqr() >= .09) {
+        if (!atStand(entity, stand)) {
             var route = SurfaceApproach.walkResult(entity, stand, null, speed);
             return route == SurfaceApproach.Result.ARRIVED ? SurfaceApproach.Result.BLOCKED : route;
         }
@@ -46,5 +50,10 @@ public final class PileContact {
         if (Math.abs(Mth.wrapDegrees(yaw - entity.getYRot())) > 15) return SurfaceApproach.Result.WAITING;
         return ItemContact.clear(entity, MouthPlacement.position(entity), touch)
                 ? SurfaceApproach.Result.ARRIVED : SurfaceApproach.Result.BLOCKED;
+    }
+
+    private static boolean atStand(YukkuriEntity body, Vec3 stand) {
+        return body.onGround() && Math.abs(body.getY() - stand.y) < .6
+                && body.position().subtract(stand).horizontalDistanceSqr() < .09;
     }
 }
