@@ -1,5 +1,7 @@
 package io.github.longshou.mcyukkuri.social;
 
+import io.github.longshou.mcyukkuri.dialogue.NativeDialogue;
+import io.github.longshou.mcyukkuri.dialogue.SpeechTurn;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceMood;
@@ -290,7 +292,8 @@ public final class Contest {
             GameplayLog.event(winner, "social", "contest exhausted prize={} puff={}/{}", prize.kind(), round + 1, puffRounds);
             return;
         }
-        var speaker = rounds % 2 == 0 ? winner : loser;
+        // A challenge and an answer. Keep puffing in silence when the reply would talk over the verdict.
+        var speaker = rounds == 0 ? winner : rounds == 1 && replyFits(t) ? loser : null;
         rounds++;
         // Both stand planted and puff; only the speaker spends its breath on a taunt, so neither ever puffs while backing off.
         for (var body : new YukkuriEntity[]{winner, loser}) {
@@ -298,6 +301,18 @@ public final class Contest {
             else beat(body, YukkuriAction.PUFF, "contest_puff", "cheek_puff", "", FaceTier.Tier.MEDIUM);
         }
         logFacing("puff");
+    }
+
+    private static int longestLine(YukkuriEntity speaker, String event) {
+        var species = speaker.getVariant().dialogueSpecies();
+        var tier = speaker.speechTier();
+        return NativeDialogue.choices(species, tier, speaker.myon().quirk(), event).stream()
+                .mapToInt(line -> line.ticksFor(species, tier)).max().orElse(0);
+    }
+
+    private boolean replyFits(int t) {
+        long afterReply = loser.nextSpeech(2) + 2 + longestLine(loser, "contest_puff") + SpeechTurn.TURN_BREATH;
+        return afterReply <= loser.level().getGameTime() + endAt - t + PresentationFit.RULES.bridgeHold();
     }
 
     private static float error(YukkuriEntity body, YukkuriEntity peer) {
@@ -397,9 +412,12 @@ public final class Contest {
                 YukkuriSocial.quarrelled(winner, loser);
                 var lp = loser.life().personality();
                 String loserFace = ContestOdds.contestLoserFace(lp.boldness(), lp.selfControl(), lp.friendliness());
+                // The claim belongs over the first smug look, before the winner reaches for the prize.
+                long claimAt = Math.max(winner.nextSpeech(2), winner.level().getGameTime() + PresentationFit.RULES.bridgeHold());
+                claim("smug", claimAt);
+                long answerAt = claimAt + longestLine(winner, prize.winLine()) + SpeechTurn.TURN_BREATH;
                 deferredBeat(loser, ContestOdds.defiant(lp.boldness()) ? YukkuriAction.SULK : YukkuriAction.DROOP,
-                        "contest_lost", loserFace, "contest_yield_complain", FaceTier.Tier.LONG, FaceMood.lineStyle(loserFace));
-                claim("smug");
+                        "contest_lost", loserFace, "contest_yield_complain", FaceTier.Tier.LONG, FaceMood.lineStyle(loserFace), answerAt);
             }
             default -> {
                 relations.relate(loser.getUUID(), winner.getUUID(), -8);
@@ -427,8 +445,12 @@ public final class Contest {
     /** The winner's claim over its smug face, for a prize taken at once rather than through the sumo's own win line. The state is
      *  LONG like the loser's verdict beat, so a fight's warning still speaking at the verdict does not swallow the claim line. */
     private void claim(String face) {
+        claim(face, 0);
+    }
+
+    private void claim(String face, long notBefore) {
         String style = winner.life().personality().boldness() >= 50 ? "proud" : "plain";
-        deferredBeat(winner, YukkuriAction.PROUD, "contest_won", face, prize.winLine(), FaceTier.Tier.LONG, style);
+        deferredBeat(winner, YukkuriAction.PROUD, "contest_won", face, prize.winLine(), FaceTier.Tier.LONG, style, notBefore);
     }
 
     /** The contest push-out end: resource-claim and yield lines matching the prize and the loser's real pushed face. */
@@ -473,10 +495,15 @@ public final class Contest {
     }
 
     private void deferredBeat(YukkuriEntity body, YukkuriAction action, String name, String face, String line, FaceTier.Tier tier, String style) {
+        deferredBeat(body, action, name, face, line, tier, style, 0);
+    }
+
+    private void deferredBeat(YukkuriEntity body, YukkuriAction action, String name, String face, String line, FaceTier.Tier tier, String style,
+                              long notBefore) {
         String role = body == winner ? "winner" : "loser";
         body.getLookControl().setLookAt(body == first ? second : first, 30, 30);
         body.beat(name, face, line);
-        boolean shown = body.showWithDeferredLine(action, action.durationTicks(), face, line, tier, 2, style,
+        boolean shown = body.showWithDeferredLine(action, action.durationTicks(), face, line, tier, 2, style, notBefore,
                 res -> GameplayLog.event(body, "social", "contest speech prize={} role={} event={} spoken={}",
                         prize.kind(), role, line, res.spoken()));
         finishBeat(body, action, name, face, line, shown);

@@ -1250,7 +1250,13 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     /** As above, picking the deferred line in {@code style} when non-null. */
     public boolean showWithDeferredLine(YukkuriAction clip, int clipTicks, String face, String line, FaceTier.Tier tier,
                                         int priorityFloor, String style, java.util.function.Consumer<DeferredLine> ended) {
-        long now = level().getGameTime(), speechAt = nextSpeech(priorityFloor);
+        return showWithDeferredLine(clip, clipTicks, face, line, tier, priorityFloor, style, 0, ended);
+    }
+
+    /** A timed exchange may leave room for a transition or another speaker before its own line. */
+    public boolean showWithDeferredLine(YukkuriAction clip, int clipTicks, String face, String line, FaceTier.Tier tier,
+                                        int priorityFloor, String style, long notBefore, java.util.function.Consumer<DeferredLine> ended) {
+        long now = level().getGameTime(), speechAt = Math.max(notBefore, nextSpeech(priorityFloor));
         int hold = personalHold(tier, face);
         // The delayed cue comes due a tick after its delay (aiStep): two ticks of margin keep the line inside the hold.
         if (speechAt + 2 > now + hold) {
@@ -1262,8 +1268,30 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
                 spoken -> ended.accept(new DeferredLine(level().getGameTime(), now + hold, spoken)));
         // The clip plays over the armed look: it must not bind the whole hold as an action-bearing delayed cue would, nor speak for the
         // face-only cue's line.
-        if (shown && clip != null) showReaction(clip, face, "", clipTicks, tier);
+        if (shown && clip != null) {
+            if (notBefore == 0) showReaction(clip, face, "", clipTicks, tier);
+            else {
+                // The timed beat keeps its event through the hold, even after the clip finishes.
+                reactionAction = clip;
+                reactionTicks = clipTicks;
+            }
+        }
         return shown;
+    }
+
+    /** Yield only this beat's look to a new activity, without cutting its voice or an intervening reaction. */
+    public boolean releaseReaction(String event) {
+        if (!faceHeld() || !reactionEvent.equals(event)) return false;
+        // A line that never got its opening is stale now. A line already being heard keeps playing.
+        if (pendingSpeech != null && event.equals(pendingSpeech.event())) {
+            var cue = pendingSpeech;
+            pendingSpeech = null;
+            pendingSpeechTicks = pendingSpeechFloor = 0;
+            said(cue.result(), false);
+        }
+        reactionTicks = 0;
+        endFaceHold();
+        return true;
     }
 
     public void showNeedTell(YukkuriAction action, String face, int ticks) {

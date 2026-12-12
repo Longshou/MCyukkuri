@@ -535,7 +535,11 @@ final class LifeMeal {
         o.beginConsumption(); o.entity().getNavigation().stop(); o.entity().setPersistenceRequired();
         if (preparedMeal) Performances.play(o.entity(), "joy.receive_mash", Facts.of("receive_mash"));
         else switch (mealVerdict) {
-            case SAVOUR, PLAIN -> Performances.play(o.entity(), "joy.food_received", Facts.of("take_food"));
+            case SAVOUR, PLAIN -> {
+                // The claim already announced this meal. Its real first bite now owns the authored chewing faces.
+                if (o.entity().releaseReaction("contest_won_food")) o.entity().beat("take_food", "chewing", "");
+                else Performances.play(o.entity(), "joy.food_received", Facts.of("take_food"));
+            }
             case REFUSE, GRUMBLE -> Performances.play(o.entity(), "task.meal_grudging", Facts.of(""));
             case RELUCTANT -> Performances.play(o.entity(), "sad.food_reluctant", Facts.of(""));
         }
