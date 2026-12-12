@@ -30,6 +30,7 @@ import io.github.longshou.mcyukkuri.status.TraceRecorder;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import java.util.Locale;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.damagesource.DamageTypes;
 
 /**
  * Server presentation: fixed physical takeovers, persistent states, then actual running Goal order.
@@ -151,9 +152,9 @@ public final class PresentationArbiter {
         publishMoment(id);
         var e = state.owner();
         String want = face(id);
-        wantedFace = want;
         String gatedWant = e.level().isClientSide ? want : gated(id, want);
         String shown = e.level().isClientSide ? want : enforced(e, gatedWant);
+        wantedFace = want;
         substituted = shown.equals(want) ? null
                 : new Substitution(want, shown, !gatedWant.equals(want) ? "gate" : enforcedRule);
         state.expression(shown);
@@ -274,8 +275,12 @@ public final class PresentationArbiter {
         String encounter = e.getNavigation() instanceof YukkuriGroundNavigation nav ? nav.pendingDeclared() : "";
         // A one-shot row declares its face at preparation, before the gesture reaches its accent.
         String row = state.reactionMoment();
+        // A fighter answering a blow resumes its glare when the hurt flash ends. A bout has its own charge beats.
+        boolean answering = e.hurtTicks() == 0 && FaceMood.of(shownFace) == FaceMood.ANGRY
+                && tradingBlows(e) && wantedFace.equals(impactFace());
         boolean fresh = (e.getAnimationStartTick() == now && !row.isEmpty() && !Moments.loop(row)
                 && e.getAnimationId().equals(Moments.clip(row)) && shownFace.equals(state.reactionFace()))
+                || answering
                 || (!keepsake.isEmpty() && declared(e, keepsake).equals(shownFace))
                 || (!weather.isEmpty() && declared(e, weather).equals(shownFace))
                 || (!encounter.isEmpty() && declared(e, encounter).equals(shownFace))
@@ -445,10 +450,10 @@ public final class PresentationArbiter {
         if (Behaviors.SELF_OFFER_GIVE.equals(e.getBehaviorId()))
             return physicalFace(from("row", e.offering().giveMoment(),
                     Moments.face(e.offering().giveMoment(), Math.max(0, e.level().getGameTime() - start) / 20f, e.offering().giveStartFace())));
-        // A bout hit leaves both rams running. Show the struck body's wince on its hurt clock without restarting the clip.
-        if (e.hurtTicks() > 0 && YukkuriAction.LUNGE_RAM.id().equals(clip) && !e.body().dying()
-                && e.groupInteraction().contestPose() == YukkuriAction.LUNGE_RAM)
-            return physicalFace(from("state", "pain", Performances.face("fear.struck", Facts.of(""))));
+        // A real blow leaves the fighters' charge, push or pursuit running. Only the struck body winces.
+        if (e.hurtTicks() > 0 && !e.body().dying() && (tradingBlows(e)
+                || YukkuriAction.LUNGE_RAM.id().equals(clip) && e.groupInteraction().contestPose() == YukkuriAction.LUNGE_RAM))
+            return physicalFace(from("state", "pain", impactFace()));
         String reaction=felt(e,state.reactionFace());
         if(!reaction.isEmpty()&&!angerOnFlight(e,reaction))return reaction(reaction);
         if(e.body().dying())return physical("death");
@@ -521,6 +526,17 @@ public final class PresentationArbiter {
         String sampled = ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,fallback);
         return !sampled.equals(fallback) ? from("clip", clip, sampled)
                 : fades ? from("course", "", sampled) : from("presenter", e.getBehaviorId(), sampled);
+    }
+
+    private static String impactFace() { return Performances.face("fear.struck", Facts.of("")); }
+
+    /** A sanction or defense blow from the peer this body is still fighting, never a shove or unrelated damage. */
+    private static boolean tradingBlows(YukkuriEntity e) {
+        var opponent = e.fightingOpponent();
+        if (opponent == null || e.groupInteraction().contestRival() != null) return false;
+        var source = e.getLastDamageSource();
+        return source != null && source.is(DamageTypes.MOB_ATTACK) && source.getDirectEntity() instanceof YukkuriEntity peer
+                && opponent.equals(peer.getUUID());
     }
 
     /** A beat's declared face as this body shows it: no stronger than the running entry says is felt. */
