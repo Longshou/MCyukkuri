@@ -955,8 +955,8 @@ def build_rig(original, recipe, profile, wing_bones):
     return rig
 
 
-def anchor_dance(model, revision):
-    """The swaying back moves independently of the rigid wing frame."""
+def anchor_dance(model, revision, fold_yaw):
+    """Turn the resting wing with the back and preserve its flutter."""
     dance = copy.deepcopy(revision['clips']['rump_dance'])
     slices = [bone for bone in model['bones'] if bone['name'].startswith('soft_head_slice_')]
     slices.sort(key=lambda bone: bone['pivot'][1])
@@ -968,6 +968,17 @@ def anchor_dance(model, revision):
         if bone['name'].startswith('predator_wing_'):
             shift = skin_shift(tracks, slices, bone['pivot'])
             dance['tracks'].append(dict(bone=i, channel='position', keys=[[t,*p] for t,p in shift.items()]))
+            # The old wing points into the new bob at full sway. Rebase
+            # its yaw oscillation on this species' tucked rest angle.
+            near = min(slices, key=lambda b: abs(b['pivot'][1] - bone['pivot'][1]))
+            turn = tracks[near['name']]['rotation']
+            keys = next(tr['keys'] for tr in dance['tracks']
+                        if tr['bone'] == i and tr['channel'] == 'rotation')
+            yaw = [key[2] for key in keys]
+            neutral = (min(yaw) + max(yaw)) / 2
+            rest = fold_yaw if bone['pivot'][0] > 0 else -fold_yaw
+            for key in keys:
+                key[2] = round(rest + turn[key[0]][1] + key[2] - neutral, 6)
     model['behavior_clips']['rump_dance'] = dance
 
 
@@ -1136,7 +1147,7 @@ def export_draft(ident, shared):
 
     library = read(ASSETS / 'yukkuri_presentation/face_library.json')
     corrections = read(ASSETS / 'yukkuri_presentation/motion_corrections.json')['models']
-    anchor_dance(runtime_model, corrections[ident])
+    anchor_dance(runtime_model, corrections[ident], recipe['wing']['fold_yaw'])
     runtime_model['expression_patches'] = remap_patches(runtime_model, library, corrections)
     required = library['models'][ident]['expression_patches'] | corrections[ident]['expression_patches']
     if runtime_model['expression_patches'].keys() != required.keys():
