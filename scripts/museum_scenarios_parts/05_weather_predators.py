@@ -1493,13 +1493,105 @@ add('storm_cower', 'weather', '雷暴：胆小的缩成一团，淋雨的跑进�
                        r'\[weather\][^\n]* thunder clap heard '],
                forbid=[r'\[body\][^\n]* invariant\b']))
 
-_roaming = [*shed(-16, 0, half=4), yk('marisa', -16, 1, 'roam_baby', stage='baby', lead=True), home('roam_baby', -16, 0)]
-for _i in range(4):
-    _roaming.append(yk('marisa', _i*4-4, 6, f'explorer{_i}', stage='child', boldness=85, intelligence=70, nutrition=95, energy=95))
-_roaming += [yk('marisa', 16, 0, 'roam_cautious', stage='child', boldness=30, intelligence=70),
-             yk('reimu', 16, 6, 'roam_control', stage='child', boldness=85, intelligence=70)]
-add('marisa_explore', 'weather', '胆大子油魔理沙结伴远行', '胆大子油魔理沙结伴远行',
-    '四只胆量85智力70子油魔理沙，各自每60秒至多一次5%抽签；普通半径27、探险54格，真实走到远点再返回。低胆量魔理沙与灵梦不触发；左侧赤油有真实巢，只在巢附近活动。读behavior.roaming，不保证单轮触发，缺台词动作最后补',
-    '数分钟，可用场内调速；饥饿与危险照常中断', _roaming, env=DAY, spot='roaming', vantage=(0,18),
-    reads=[(f'读探险子油{i+1}', f'yukkuri status {sel(f"explorer{i}")} raw') for i in range(4)]
-          + [('读赤油边界', f'yukkuri status {sel("roam_baby")} raw'), ('读低胆量对照', f'yukkuri status {sel("roam_cautious")} raw')])
+def _explorers(scene):
+    # The companions start together at a burrow mouth, looking east along the plain. Only the captain is bored.
+    x, z = BY_ID['weather'].spots['roaming']
+    mound, _ = den(x - 12, z)
+    return [*mound,
+            yk('marisa', -12, 1, 'captain', uuid=uid(scene, 'captain'), lead=True, label='队长', yaw=-90,
+               boldness=85, intelligence=75, kin=kin_of(Mother=uid(scene, 'parent')) if scene == 'marisa_explore' else '',
+               extra='YukkuriDailyLife:{Boredom:98,Affection:10}', **pair_ready()),
+            yk('marisa', -13, 2, 'scout', uuid=uid(scene, 'scout'), label='好奇的魔理沙', yaw=-90, stage='child',
+               boldness=75, intelligence=80, kin=kin_of(Mother=uid(scene, 'captain')), **pair_ready())]
+
+
+def _explore_trace(window, trace):
+    from demo_digest import moment_line
+    scene = 'marisa_explore_danger' if _uuid_text('marisa_explore_danger', 'captain') in window else 'marisa_explore'
+    danger = scene == 'marisa_explore_danger'
+    actors = {_uuid_text(scene, name): name for name in ('captain', 'scout', 'parent', 'timid', 'neighbour')}
+    rows = json.loads((Path(__file__).resolve().parents[1] / 'src/main/resources/assets/mcyukkuri/yukkuri_presentation/moments.json')
+                      .read_text(encoding='utf-8'))['moments']
+    required = {('captain', 'joy.explore_spark'), ('captain', 'joy.explore_rally'),
+                ('captain', 'joy.explore_depart'), ('scout', 'joy.explore_depart')}
+    if not danger:
+        required.update({('parent', 'fear.explore_family_watch'), ('captain', 'joy.explore_return'),
+                         ('scout', 'joy.explore_return'), ('parent', 'joy.kin_return')})
+    playing, seen, alarm, bad = {}, set(), {}, []
+    for line in trace:
+        row = json.loads(line.split('[trace] ', 1)[1])
+        actor = actors.get(row.get('u'))
+        if not actor:
+            continue
+        tick = row['t']
+        if row['k'] == 'pf':
+            sem = row['sem']
+            if sem.startswith('joy.explore_') and actor not in ('captain', 'scout'):
+                return f'{actor} took part in {sem}'
+            if row['shown']:
+                playing[actor] = row
+            if 'explore_' in sem or sem in ('joy.kin_return', 'joy.treasure_found'):
+                print(moment_line(dict(row, kind='perform', actor=actor, pos=f't={tick}')))
+            if sem in ('fear.explore_danger', 'fear.alarm_notice'):
+                alarm[actor] = tick
+        if row['k'] != 'st':
+            continue
+        state = row['st']
+        face, clip = state['face'], state['animation']
+        if actor in alarm and tick - alarm[actor] <= 200 and face in ('open_smile', 'closed_smile', 'happy', 'smug', 'sparkle'):
+            bad.append(f'{actor} smiled {face} at {tick} after alarm {alarm[actor]}')
+        beat = playing.get(actor)
+        if not beat or 'explore_' not in beat['sem'] and beat['sem'] != 'joy.kin_return':
+            continue
+        step = rows[beat['row']]['steps'][0]
+        if face == step['faces'][0][1] and (step['clip'] == 'idle' or clip == step['clip']):
+            seen.add((actor, beat['sem']))
+            print(moment_line(dict(kind='face', pos=f't={tick}', actor=actor, face=face, clip=clip,
+                                   sem=beat['sem'], id=beat['row'], **{'from': 'row'})))
+            del playing[actor]
+    if bad:
+        return bad[0]
+    if required - seen:
+        return f'missing face and clip for {sorted(required - seen)}'
+    if danger and not {'fear.explore_danger', 'fear.explore_regroup'} <= {sem for actor, sem in seen}:
+        return f'no visible alarm and regroup, saw {sorted(seen)}'
+
+
+_trip_forbid = [r'expedition_roster_separated', r'\[body\][^\n]* invariant\b', r'\[explore\] (?:reimu|chen) [^\n]* decision=join']
+_trip = 'marisa_explore'
+add(_trip, 'weather', '魔理沙招伴探险，衔宝回家', '张望招伴、家人目送与归来',
+    '洞口的魔理沙无聊又好奇，朝东张望后招呼同伴。好奇的魔理沙应声跟上，胆小的魔理沙和邻居橙留下。'
+    '看灵梦亲油担心地目送，队长沿途发现紫水晶碎片，衔回洞口后挺胸，家人欢迎她回来。',
+    '约一分钟', [
+        *_explorers(_trip),
+        yk('reimu', -12, 0, 'parent', label='亲油', uuid=uid(_trip, 'parent'), yaw=0, boldness=18, attachment=95, energy=36),
+        yk('marisa', -14, 1, 'timid', label='胆小的魔理沙', uuid=uid(_trip, 'timid'), yaw=-90, stage='child',
+           boldness=15, intelligence=25, friendliness=20, kin=kin_of(Mother=uid(_trip, 'parent'))),
+        yk('chen', -11, 3, 'neighbour', label='邻居', uuid=uid(_trip, 'neighbour'), yaw=90, boldness=85, intelligence=75),
+        item('minecraft:amethyst_shard', 1, 14, 1)],
+    at_spawn=[home(name, -12, -1) for name in ('parent', 'captain')], env=DAY, spot='roaming', vantage=(-12, 9),
+    protagonists=('captain', 'scout'),
+    reads=[(f'读{label}', f'yukkuri status {sel(name)} raw') for name, label in
+           (('captain', '队长与宝物'), ('scout', '队友'), ('timid', '留守的魔理沙'), ('parent', '亲油'))],
+    smoke=dict(ticks=1400, verify=_explore_trace, verify_trace=True,
+               expect=[rf'\[explore\] marisa [^\n]*uuid={_uuid_text(_trip, "scout")} [^\n]*decision=join',
+                       rf'\[explore\] marisa [^\n]*uuid={_uuid_text(_trip, "timid")} [^\n]*decision=stay',
+                       r'\[explore\] reimu [^\n]*see-off captain=', r'\[explore\] reimu [^\n]*welcome captain=',
+                       r'\[treasure\] marisa [^\n]*picked up [^\n]*amethyst_shard remaining=0 holder=mouth',
+                       r'\[treasure\] marisa [^\n]*stored item=[^\n]*amethyst_shard count=1 held=1'],
+               forbid=_trip_forbid))
+
+_danger = 'marisa_explore_danger'
+add(_danger, 'weather', '魔理沙探险遇蕾米，受惊逃回家', '遇险示警、逃跑和惊后收拢',
+    '两只魔理沙结伴向东走，靠近路旁的玻璃房才看见里面饥饿的蕾米。看谁先惊叫，两只如何逃开，'
+    '危险过去后仍然惊魂未定，收拢折返，不会马上笑起来。',
+    '约一分钟', [
+        *_explorers(_danger),
+        box(9, 0, 3, 13, 3, 7, 'minecraft:glass'), box(10, 0, 4, 12, 2, 6, 'minecraft:air'),
+        yk('remilia', 11, 5, 'hunter', label='饿着的蕾米', uuid=uid(_danger, 'hunter'), yaw=90, nutrition=25, energy=95)],
+    at_spawn=[home('captain', -12, -1)], env=DAY, spot='roaming', vantage=(-12, 9), protagonists=('captain', 'scout'),
+    reads=[('读队长', f'yukkuri status {sel("captain")} raw'), ('读队友', f'yukkuri status {sel("scout")} raw')],
+    smoke=dict(ticks=1200, verify=_explore_trace, verify_trace=True,
+               expect=[r'\[explore\] marisa [^\n]*decision=join', r'\[threat\] marisa [^\n]* flight away ',
+                       r'\[explore\] marisa [^\n]*turn reason=shaken', r'\[explore\] marisa [^\n]*ended reason=home [^\n]*homeward=shaken'],
+               forbid=_trip_forbid + [r'\[explore\] [^\n]*welcome captain=']))

@@ -1,0 +1,336 @@
+package io.github.longshou.mcyukkuri.explore;
+
+import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
+import io.github.longshou.mcyukkuri.family.FamilyLife.Stage;
+import io.github.longshou.mcyukkuri.life.BehaviorContinuity;
+import io.github.longshou.mcyukkuri.life.SurfaceApproach;
+import io.github.longshou.mcyukkuri.life.YukkuriConfig;
+import io.github.longshou.mcyukkuri.motor.Motor;
+import io.github.longshou.mcyukkuri.perception.Cue;
+import io.github.longshou.mcyukkuri.perception.Senses;
+import io.github.longshou.mcyukkuri.social.BondLevels;
+import io.github.longshou.mcyukkuri.social.Bonds;
+import io.github.longshou.mcyukkuri.social.DailyLife;
+import io.github.longshou.mcyukkuri.social.SocialDisposition;
+import io.github.longshou.mcyukkuri.social.Temperament;
+import io.github.longshou.mcyukkuri.social.Temperament.Gate;
+import io.github.longshou.mcyukkuri.status.GameplayLog;
+import io.github.longshou.mcyukkuri.subspecies.SubspeciesLife.Congenital;
+import java.util.EnumSet;
+import java.util.Set;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.Vec3;
+
+/** One body's longer stroll. Only the caller chooses a destination. A companion knows the call and its last sight of her. */
+public final class ExpeditionDrive extends Goal {
+    private final YukkuriEntity body;
+    private long nextCheck, deadline, lastSeen;
+    private double pressure;
+    private UUID captain;
+    private BlockPos origin, waypoint, leg;
+    private Vec3 anchor;
+    private enum Opening { LOOK, HOP, PROUD, CALL }
+    private Opening opening;
+    private String homeward;
+
+    public ExpeditionDrive(YukkuriEntity body) {
+        this.body = body;
+        setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+    }
+
+    private ServerLevel level() { return (ServerLevel) body.level(); }
+    private long now() { return body.level().getGameTime(); }
+    private Temperament traits() { return body.life().personality().temperament(); }
+    public boolean active() { return origin != null; }
+    public boolean separated() { return active() && "lost_captain".equals(homeward); }
+    public boolean seeking() { return active() && opening == null && homeward == null; }
+    private boolean leading() { return body.getUUID().equals(captain); }
+    public boolean together(YukkuriEntity other) { return captain != null && captain.equals(other.expedition().captain); }
+    public String describe() {
+        return "expedition=" + active() + " pressure=" + pressure + " captain=" + captain + " waypoint=" + waypoint
+                + " anchor=" + anchor + " homeward=" + homeward;
+    }
+
+    /** First try the horizon she is looking at, then neighbouring headings. The biome roll only changes the search radius. */
+    private BlockPos destination(boolean far) {
+        var here = body.blockPosition();
+        int near = far ? 48 : 24, limit = far ? 84 : 48;
+        for (int i = 0; i < 12; i++) {
+            double yaw = Math.toRadians(body.getYRot() + i * 30);
+            int distance = near + body.getRandom().nextInt(limit - near + 1);
+            var point = here.offset((int) Math.round(-Math.sin(yaw) * distance), 0, (int) Math.round(Math.cos(yaw) * distance));
+            if (!level().hasChunkAt(point)) continue;
+            var goal = level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, point);
+            double range = goal.distSqr(here);
+            if (range < near * near || range > limit * limit || !body.life().dryStand(goal)
+                    || far && level().getBiome(here).equals(level().getBiome(goal))) continue;
+            if (body.life().dryTravelPath(Set.of(goal)) != null) return goal;
+        }
+        return null;
+    }
+
+    private boolean explorer() {
+        return body.getVariant().dialogueSpecies().equals("marisa") && body.status().identity().free()
+                && !body.profile().houseBody() && !body.profile().aquatic() && !body.profile().dangerToYukkuri()
+                && body.subspecies().congenital() == Congenital.NORMAL && body.family().stage() != Stage.BABY;
+    }
+
+    private boolean free() {
+        return Senses.awake(body) && !body.inert() && body.childhood().canLearn() && !body.isPassenger()
+                && !body.pet().care().walk().towed() && !body.settlement().underway() && !body.family().carryingOrLifting()
+                && !body.life().hasUrgentNeed() && body.life().mealTicks() == 0 && !body.family().active()
+                && !body.operations().active() && !body.duty().claimed() && !BehaviorContinuity.emergency(body)
+                && !body.status().reactions().threat().responding();
+    }
+
+    private boolean ready() {
+        return explorer() && free() && !body.family().tendsUnweaned() && !body.dailyLife().active()
+                && !body.playLife().active() && !body.groupInteraction().active() && !body.treasure().active()
+                && !body.grieving() && DailyLife.wellAndFree(body, false);
+    }
+
+    private boolean daylight() { return level().isDay() && !level().isRaining(); }
+
+    @Override public boolean canUse() {
+        if (active()) return free();
+        if (now() < nextCheck) return false;
+        nextCheck = now() + 200; // one look per boredom increment
+        if (!ready() || !daylight() || !traits().is(Gate.EXPLORER) || body.life().nutrition() < 50 || body.life().energy() < 60)
+            return false;
+        double rate = traits().curious() * Temperament.ramp(body.dailyLife().boredom(), 20, 85);
+        pressure += rate;
+        if (pressure < 1) return false;
+        pressure = 0;
+        boolean far = (body.family().adult() || body.family().subadult())
+                && body.getRandom().nextInt(YukkuriConfig.BIOME_EXPEDITION_ONE_IN.get()) == 0;
+        waypoint = far ? destination(true) : null;
+        if (waypoint == null) waypoint = destination(false);
+        if (waypoint == null) {
+            GameplayLog.limited(body, "explore", "no_route", 1200, "no dry destination from={}", body.blockPosition());
+            return false;
+        }
+        return true;
+    }
+
+    private void begin(YukkuriEntity caller) {
+        captain = caller.getUUID();
+        origin = body.blockPosition();
+        deadline = now() + 4600; // the former long trip budget includes time given over to errands and flight
+        homeward = null;
+        pressure = 0;
+    }
+
+    @Override public void start() {
+        if (active()) return; // resuming after an errand
+        begin(body);
+        GameplayLog.event(body, "explore", "spark curiosity={} boredom={} origin={} waypoint={}",
+                traits().curious(), body.dailyLife().boredom(), origin, waypoint);
+        opening = Opening.LOOK;
+        if (!Performances.play(body, "joy.explore_spark", Facts.of("")))
+            end("distracted");
+    }
+
+    @Override public boolean canContinueToUse() { return active() && free(); }
+    @Override public boolean requiresUpdateEveryTick() { return true; }
+    @Override public void stop() {
+        SurfaceApproach.stopWalking(body);
+        leg = null;
+        if (opening != null) end("interrupted_call");
+    }
+
+    private void end(String reason) {
+        GameplayLog.event(body, "explore", "ended reason={} captain={} homeward={}", reason, captain, homeward);
+        // Four minutes around the midpoint, shifted by up to half a minute each way by patience.
+        nextCheck = now() + 4200 + Math.round(1200 * traits().patient());
+        captain = null;
+        opening = null;
+        origin = waypoint = leg = null;
+        anchor = null;
+    }
+
+    /** The clock only ages this body's intention and sight memory, including while another goal owns movement. */
+    public void clock() {
+        if (!active()) return;
+        if (now() >= deadline || !explorer() || body.settlement().underway() || body.isPassenger() || body.life().isSleeping()) {
+            end(now() >= deadline ? "timeout" : "unavailable");
+            return;
+        }
+        if (homeward == null) {
+            if (!daylight()) turn(level().isRaining() ? "rain" : "dusk");
+            else if (body.life().energy() < 40 || body.life().nutrition() < 35 || body.life().hasUrgentNeed()) turn("needs");
+            else if (!leading()) {
+                if (level().getEntity(captain) instanceof YukkuriEntity peer && peer.isAlive() && Senses.sees(body, peer)) {
+                    anchor = peer.position();
+                    lastSeen = now();
+                    if (!peer.expedition().leading()) turn("dispersed");
+                } else if (now() - lastSeen > 240) {
+                    captain = null;
+                    turn("lost_captain");
+                }
+            }
+        }
+    }
+
+    private void turn(String reason) {
+        homeward = reason;
+        opening = null;
+        leg = null;
+        GameplayLog.event(body, "explore", "turn reason={} origin={} nutrition={} energy={}", reason, origin,
+                body.life().nutrition(), body.life().energy());
+    }
+
+    public void foundTreasure() {
+        if (seeking()) turn("treasure");
+    }
+
+    /** Called only by the existing alarm, on seeing a danger or hearing a nearby alarm. */
+    public boolean alarm() {
+        if (!active() || "loss".equals(homeward) || "alarm".equals(homeward)) return false;
+        turn("alarm");
+        return true;
+    }
+
+    public void witnessedDeath(YukkuriEntity member, boolean kin) {
+        if (!together(member)) return;
+        if (member.getUUID().equals(captain)) captain = null;
+        turn("loss");
+        if (!kin) Performances.play(body, "sad.explore_member_dead", Facts.of("").relation(Performances.relation(body, member)));
+    }
+
+    private Facts answer() {
+        return Facts.of("hello").band(leading() ? "proud" : traits().is(Gate.BOLDISH) ? "bold" : "");
+    }
+
+    private boolean joins(YukkuriEntity caller) {
+        if (active() || !ready() || body.distanceToSqr(caller) > 100 || !body.life().canRecognize(caller)) return false;
+        var relation = body.life().personality().relation(caller.getUUID());
+        double wary = SocialDisposition.wariness(body, relation);
+        boolean join = relation.closeness() >= BondLevels.AFFINITY_NEUTRAL
+                && traits().curious() + traits().friendliness() / 100.0 > wary + traits().timid();
+        GameplayLog.event(body, "explore", "decision={} caller={} curiosity={} friendliness={} wariness={} timid={}",
+                join ? "join" : "stay", caller.getUUID(), traits().curious(), traits().friendliness(), wary, traits().timid());
+        if (join) {
+            begin(caller);
+            lastSeen = now();
+            anchor = caller.position();
+            Performances.playNoticed(body, "joy.explore_depart", answer().to(caller));
+        }
+        return join;
+    }
+
+    private void depart() {
+        var listeners = Senses.witnesses(level(), body.getEyePosition(), null, Cue.COMPANION_CALL, body);
+        boolean company = false;
+        for (var listener : listeners) company |= listener.body().expedition().joins(body);
+        if (!company && !traits().is(Gate.BOLDISH)) { end("no_company"); return; }
+        opening = null;
+        Performances.play(body, "joy.explore_depart", answer());
+        GameplayLog.event(body, "explore", "depart company={} destination={}", company, waypoint);
+        for (var listener : listeners) {
+            var kin = listener.body();
+            if (kin.expedition().active() || !Senses.awake(kin) || !kin.life().canRecognize(body)
+                    || !Bonds.careOrMate(kin, body) || BehaviorContinuity.emergency(kin)) continue;
+            var t = kin.life().personality().temperament();
+            if (t.is(Gate.ATTACHED) || !t.is(Gate.BOLDISH))
+                Performances.playNoticed(kin, "fear.explore_family_watch", Facts.of("wait_family").band(t.is(Gate.TIMID) ? "timid" : "").to(body));
+            else Performances.playNoticed(kin, "joy.farewell_bless", Facts.of("hello").to(body));
+            GameplayLog.event(kin, "explore", "see-off captain={} via={}", captain, listener.via());
+        }
+    }
+
+    private void follow() {
+        // Stroll around the last perceived companion spot. Close the gap faster outside the band.
+        double gap = body.distanceToSqr(anchor);
+        if (gap <= 9) {
+            SurfaceApproach.stopWalking(body);
+            Motor.face(body, SurfaceApproach.yaw(body.position(), anchor));
+        } else if (SurfaceApproach.walkResult(body, anchor, null, gap > 49 ? 1.25 : 1) == SurfaceApproach.Result.BLOCKED)
+            end("follow_blocked");
+    }
+
+    private void walk(BlockPos target) {
+        if (leg == null || body.blockPosition().distSqr(leg) <= 1) {
+            var path = body.life().dryTravelPath(Set.of(target));
+            if (path == null) { blocked(); return; }
+            // Limit each leg to about a dozen blocks along the dry route, even round a bend.
+            int i = 0;
+            while (i + 1 < path.getNodeCount() && body.blockPosition().distSqr(path.getNodePos(i)) < 12 * 12) i++;
+            leg = path.getNodePos(i);
+        }
+        if (SurfaceApproach.walkResult(body, Vec3.atBottomCenterOf(leg), null, .85) == SurfaceApproach.Result.BLOCKED)
+            blocked();
+    }
+
+    private void blocked() {
+        if (homeward == null) turn("blocked");
+        else end("home_blocked");
+    }
+
+    @Override public void tick() {
+        if (!active()) return;
+        if (opening != null) {
+            Motor.face(body, SurfaceApproach.yaw(body.position(), Vec3.atBottomCenterOf(waypoint)));
+            if (body.hasReaction()) return;
+            if (opening == Opening.LOOK && traits().curious() >= Temperament.TOP16) {
+                opening = Opening.HOP;
+                Performances.play(body, "joy.explore_spark", Facts.of("").band("high"));
+            } else if ((opening == Opening.LOOK || opening == Opening.HOP) && traits().is(Gate.BOLDISH)) {
+                opening = Opening.PROUD;
+                Performances.play(body, "joy.explore_rally", Facts.of("").band("proud"));
+            } else if (opening != Opening.CALL) {
+                opening = Opening.CALL;
+                Performances.play(body, "joy.explore_rally", Facts.of("hello"));
+                GameplayLog.event(body, "explore", "rally");
+            } else if (!body.faceHeld()) depart();
+            return;
+        }
+        if (body.hasReaction() && (body.reactionEntry().startsWith("joy.explore_depart")
+                || body.reactionEntry().startsWith("fear.explore_regroup"))) return;
+        if ("alarm".equals(homeward)) {
+            if (body.mind().feeling().untilEased() > 0 || body.status().reactions().threat().source() != null) return;
+            Performances.play(body, "fear.explore_regroup", Facts.of("wait_family")
+                    .band(traits().is(Gate.TIMID) ? "scared" : ""));
+            turn("shaken");
+        } else if (homeward != null) {
+            if (body.blockPosition().distSqr(origin) <= 9) arrive();
+            else walk(origin);
+        } else if (!leading()) follow();
+        else if (body.blockPosition().distSqr(waypoint) <= 4) turn("waypoint");
+        else walk(waypoint);
+    }
+
+    private void arrive() {
+        if (leading() && ("waypoint".equals(homeward) || "treasure".equals(homeward)) && !body.grieving()) {
+            Performances.play(body, "joy.explore_return", Facts.of("hello").band("proud"));
+            for (var witness : Senses.witnesses(level(), body.getEyePosition(), null, Cue.COMPANION_CALL, body)) {
+                var peer = witness.body();
+                if (!Senses.awake(peer) || !peer.life().canRecognize(body) || peer.grieving() || BehaviorContinuity.emergency(peer)) continue;
+                if (together(peer)) {
+                    if (peer.expedition().homeward == null) {
+                        Performances.playNoticed(peer, "joy.explore_return", Facts.of("").to(body));
+                        peer.expedition().end("rejoined_home");
+                    }
+                } else if (Bonds.careOrMate(peer, body)) {
+                    Performances.playNoticed(peer, "joy.kin_return", Facts.of("caregiver").to(body));
+                    GameplayLog.event(peer, "explore", "welcome captain={} via={}", captain, witness.via());
+                }
+            }
+            if ("waypoint".equals(homeward) && origin.distSqr(waypoint) >= 48 * 48
+                    && !level().getBiome(waypoint).equals(level().getBiome(origin)))
+                level().getBiome(waypoint).unwrapKey().ifPresent(key -> {
+                    var name = Component.translatable("biome." + key.location().getNamespace() + "." + key.location().getPath());
+                    for (var player : level().players()) if (player.distanceToSqr(body) <= 24 * 24)
+                        player.displayClientMessage(Component.translatable("event.mcyukkuri.biome_expedition", name), false);
+                });
+        }
+        body.dailyLife().entertained(20);
+        end("home");
+    }
+}

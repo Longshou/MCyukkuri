@@ -112,6 +112,7 @@ import io.github.longshou.mcyukkuri.social.SelfOffering;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.social.KeepsakeLife;
 import io.github.longshou.mcyukkuri.social.TreasureLife;
+import io.github.longshou.mcyukkuri.explore.ExpeditionDrive;
 import io.github.longshou.mcyukkuri.social.WoundComfort;
 import io.github.longshou.mcyukkuri.social.Kindness;
 import io.github.longshou.mcyukkuri.social.YukkuriSocial;
@@ -217,6 +218,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     /** Created in registerGoals (it runs inside the Mob constructor, before field initialisers); deliberately no initialiser. */
     private TreasureLife treasure;
     public TreasureLife treasure() { return treasure; }
+    public ExpeditionDrive expedition() { return component(YukkuriComponents.EXPEDITION); }
     /** The accessory as a second life and the community sanction (docs/FEATURES.md); created in registerGoals like treasure. */
     private Headwear headwear;
     private Sanction sanction;

@@ -111,7 +111,7 @@ final class FamilyTether {
         return !family.adult() && family.stage() != FamilyLife.Stage.BABY && e.childhood().shouldStayWithParents()
                 && hasCaregiver() && !family.keptHome() && !e.isPassenger() && !e.isInWaterOrBubble()
                 && !family.familyTravelling() && !family.emergencyForaging() && !e.settlement().underway()
-                && !(e.roaming() != null && e.roaming().exploring());
+                && (!e.expedition().active() || e.expedition().separated());
     }
 
     private boolean hasCaregiver() {

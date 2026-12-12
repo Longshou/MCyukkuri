@@ -231,7 +231,8 @@ public enum YukkuriAction {
     SUMO_READY("sumo_ready"),
     SUMO_SHOVE("sumo_shove"),
     SUMO_PUSH_OUT("sumo_push_out"),
-    SUMO_WIN("sumo_win");
+    SUMO_WIN("sumo_win"),
+    NOD("nod");
 
     private final String id;
 

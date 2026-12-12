@@ -18,6 +18,8 @@ import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
 import io.github.longshou.mcyukkuri.mind.ExcitedLeak;
 import io.github.longshou.mcyukkuri.perception.Senses;
+import io.github.longshou.mcyukkuri.perception.Cue;
+import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.perception.VigilanceMath;
 import io.github.longshou.mcyukkuri.settlement.DenSeal;
 import io.github.longshou.mcyukkuri.social.Bonds;
@@ -269,7 +271,7 @@ public final class ThreatReaction {
      * its own call and flight).
      */
     private boolean startles(LivingEntity danger, double distance, boolean watching) {
-        return watching && isPredatorThreat(danger) && distance >= VigilanceMath.STARTLE_MIN_DISTANCE
+        return (watching || y.expedition().active()) && isPredatorThreat(danger) && distance >= VigilanceMath.STARTLE_MIN_DISTANCE
                 && familyAlarmRole() == AlarmRole.NONE && !y.family().carry().carrying();
     }
 
@@ -291,7 +293,9 @@ public final class ThreatReaction {
         // Clear stale idle chatter when a real threat hits (T4), and match the body's own panic face (babies cry on alarm too).
         y.component(YukkuriComponents.MOUTH).spitForAlarm("threat");
         y.interruptSpeech();
-        if (startle) Performances.play(y, "fear.watch_startle", Facts.of("watch_startle").to(danger));
+        if (y.expedition().alarm() && (!notice || danger == seen))
+            Performances.play(y, "fear.explore_danger", Facts.of(event).band(y.life().personality().temperament().is(Gate.TIMID) ? "timid" : "").to(danger));
+        else if (startle) Performances.play(y, "fear.watch_startle", Facts.of("watch_startle").to(danger));
         else if (notice) Performances.play(y, "fear.alarm_notice", Facts.of(event).band(y.panicBand()).to(danger));
         else Performances.play(y, "fear.alarm_flight", Facts.of(event).band(y.panicBand()).to(danger));
     }
@@ -300,7 +304,8 @@ public final class ThreatReaction {
     void warnKin(LivingEntity danger, boolean hurt) {
         long now = y.level().getGameTime();
         for (var z : y.level().getEntitiesOfClass(YukkuriEntity.class, y.getBoundingBox().inflate(12, 5, 12),
-                o -> o != y && Reactions.prey(o) && Reactions.kin(y, o))) {
+                o -> o != y && Reactions.prey(o) && (Reactions.kin(y, o) || y.expedition().together(o)))) {
+            if (y.expedition().together(z) && Senses.perceives(z, y.getEyePosition(), null, Cue.COMPANION_CALL) == null) continue;
             if (!hurt && danger instanceof HumanNpc && z.status().identity().companion()) continue;
             if (PunishmentReaction.decidesAsPlantParent(z, y, danger) && PunishmentReaction.perceives(z, y, danger)) continue;
             // A parent paying penance to the owner who strikes its young answers through the penance, not by fleeing the owner.

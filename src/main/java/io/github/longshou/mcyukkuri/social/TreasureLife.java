@@ -15,6 +15,7 @@ import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.event.WildEvents;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.motor.MouthOccupancy.Purpose;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.settlement.Homes;
 import io.github.longshou.mcyukkuri.status.Identity;
 import java.util.ArrayList;
@@ -86,7 +87,7 @@ public final class TreasureLife extends Goal {
                 + " carrying=" + !carried().isEmpty() + " target=" + (target != null);
     }
     private boolean eligible() {
-        return entity.isAlive() && !entity.inert() && !entity.isPanicking() && !entity.isCommandPlaying() && entity.family().adult()
+        return entity.isAlive() && !entity.inert() && !entity.isPanicking() && !entity.isCommandPlaying() && (entity.family().adult() || entity.expedition().seeking())
                 && !entity.profile().houseBody() && !entity.pet().isPet() && !entity.life().isSleeping() && !entity.life().hasUrgentNeed()
                 && !entity.operations().active() && !entity.groupInteraction().active() && !entity.dailyLife().active()
                 && !entity.playLife().active() && !entity.family().active() && !entity.isInWaterOrBubble()
@@ -113,13 +114,14 @@ public final class TreasureLife extends Goal {
 
     @Override public boolean canUse() {
         if (!carried().isEmpty()) return eligible() && !entity.blockPosition().equals(blockedDropAt);
-        if (scanWait > 0 || !eligible() || !mouthFree()
+        boolean looking = entity.expedition().seeking();
+        if ((looking ? entity.tickCount % 10 != 0 : scanWait > 0) || !eligible() || !mouthFree()
                 || !EventHooks.canEntityGrief(level(), entity)) return false;
         boolean junk = wantsJunk();
         boolean treasure = cooldown == 0 && !full() && homePos() != null;
         if (!junk && !treasure) return false;
         scanWait = 200 + entity.getRandom().nextInt(100);
-        treasure &= entity.getRandom().nextInt(10) == 0; // one idle spell in ten is spent on a treasure
+        treasure &= looking || entity.getRandom().nextInt(10) == 0; // an explorer is already looking for finds
         if (!junk && !treasure) return false;
         boolean collectTreasure = treasure;
         ItemEntity best = null; double bestDist = 1e9;
@@ -129,7 +131,7 @@ public final class TreasureLife extends Goal {
             if (d >= bestDist) continue;
             if (JunkHeadwear.isItem(item.getItem())) {
                 if (d > 36 || !entity.hasLineOfSight(item) || !SurfaceApproach.canApproach(entity, ItemContact.approach(entity, item.position()))) continue;
-            } else if (!entity.life().reachable(item.blockPosition(), false)) continue;
+            } else if (looking && !Senses.sees(entity, item) || !entity.life().reachable(item.blockPosition(), false)) continue;
             best = item; bestDist = d;
         }
         if (best == null) return false;
@@ -177,7 +179,10 @@ public final class TreasureLife extends Goal {
                 if (stack.isEmpty()) target.discard(); else target.setItem(stack);
                 target = null; elapsed = 0;
                 if (junk) SurfaceApproach.stopWalking(entity);
-                else Performances.play(entity, "joy.treasure_found", Facts.of("mine"));
+                else {
+                    entity.expedition().foundTreasure();
+                    Performances.play(entity, "joy.treasure_found", Facts.of("mine"));
+                }
             } else if (junk) {
                 var stand = ItemContact.approach(entity, target.position());
                 SurfaceApproach.walk(entity, stand, 1);

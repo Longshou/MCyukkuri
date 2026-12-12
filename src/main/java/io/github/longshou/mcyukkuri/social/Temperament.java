@@ -28,7 +28,7 @@ public record Temperament(int intelligence, int friendliness, int boldness, int 
             case WARY -> timid() >= TOP35;
             case BOLDISH -> timid() <= LOW35;
             case BOLD -> timid() <= LOW16;
-            case EXPLORER -> curious() >= TOP16;
+            case EXPLORER -> curious() >= .55;
             case SHY_REFUSAL -> is(Gate.TIMID) && is(Gate.ATTACHED);
             case OBJECTS_TO_MOVE -> is(Gate.BOLDISH) && is(Gate.CLINGY);
             case PROTESTS_EXILE -> cocky() >= .35;

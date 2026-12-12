@@ -1733,7 +1733,7 @@ public final class FamilyLife {
      * formula. Attachment only narrows or releases the radius while the child is still dependent;
      * independent subadults never enter this follow/search path.
      */
-    private boolean exploring() { return entity.roaming()!=null&&entity.roaming().exploring(); }
+    private boolean exploring() { return entity.expedition().active() && !entity.expedition().separated(); }
     /** The follow radius must leave room to stand beside the child's full square footprint. */
     private double reunionRadius(YukkuriEntity child) {
         double side = (entity.getBbWidth() + child.getBbWidth()) * .5;
@@ -1775,7 +1775,6 @@ public final class FamilyLife {
         return false;
     }
     private double familyRadiusSqr() {
-        if(exploring()&&!familyTravelling())return Math.pow(entity.roaming().radius()+2,2);
         if(!ordinaryLandFree(entity))return FAMILY_FOLLOW_DISTANCE_SQR;
         var personality=entity.life().personality();
         double radius=FAMILY_FOLLOW_DISTANCE*personality.exploreMultiplier();
@@ -2175,11 +2174,16 @@ public final class FamilyLife {
                 // Kin and the mate who see it die first grieve where they stand.
                 other.family().absence().witness(entity.getUUID(),entity.blockPosition());
                 other.life().personality().experienced(Trait.BOLDNESS, -3, "kin_death");
+                other.expedition().witnessedDeath(entity, true);
                 other.bereave(EmotionEvent.FAMILY_DEATH,entity.getUUID(),entity.blockPosition());
                 if (entity.offering().recipient() != null
                         && (other.getUUID().equals(entity.offering().recipient()) || !other.family().adult() && Bonds.parentOf(entity, other)))
                     other.cannibalism().noticeOffered();
                 GameplayLog.event(other,"family","witnessed kin death dead={} distance={} mate={}",entity.getUUID(),Math.round(other.distanceTo(entity)*10)/10.0,Bonds.eitherMate(entity, other));
+            } else if (other.expedition().together(entity) && !Bonds.careOrMate(other, entity)
+                    && Senses.awake(other) && other.life().canRecognize(entity)
+                    && Senses.perceives(other, entity.getEyePosition(), null, Cue.DYING_CRY) != null) {
+                other.expedition().witnessedDeath(entity, false);
             }
     }
     private void tickPressure() {
