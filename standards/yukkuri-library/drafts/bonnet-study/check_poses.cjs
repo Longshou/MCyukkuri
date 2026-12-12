@@ -12,7 +12,21 @@ const layer = name => read('yukkuri_presentation/'+name).models;
 const fit = layer('placement_fit');
 const revisions = ['motion_corrections','house_ecology','toilet_contact','face_library'].map(layer);
 
-function verifyUntouched(id, pose) {
+// Matching tip heights alone misses the width, lateral offset and
+// negative space at the brows. Check both cuts of all seven locks.
+function cut(model, part) {
+    const v = model.vertices, end = (part.start+part.count)*8;
+    let bottom = Infinity, left = Infinity, right = -Infinity;
+    for (let p=part.start*8; p<end; p+=8) bottom = Math.min(bottom,v[p+1]);
+    for (let p=part.start*8; p<end; p+=8) {
+        if (v[p+1] > bottom+.001) continue;
+        left = Math.min(left,v[p]);
+        right = Math.max(right,v[p]);
+    }
+    return [left,right,bottom];
+}
+
+function verifyFit(id, pose) {
     // Compare the fully fitted buffers by part. The loader may relocate a
     // fitted mesh after a different part gains or loses vertices.
     const isHair = /^(bang_(tip_)?[0-6]|centre_bang_tip|rear_side_hair_(left|right)|back_lock_[0-4])$/;
@@ -28,6 +42,11 @@ function verifyUntouched(id, pose) {
         assert.deepEqual(a.parts.map(p=>p.name),b.parts.map(p=>p.name));
         for (let i=0; i<a.parts.length; i++) {
             const l = a.parts[i], r = b.parts[i];
+            if (id==='marisa' && l.name.startsWith('bang_')) {
+                const stock = cut(a,l), draft = cut(b,r);
+                assert.ok(stock.every((v,j)=>Math.abs(v-draft[j])<.025),
+                    l.name+' stock '+stock+' vs draft '+draft);
+            }
             if (isHair.test(l.name)) continue;
             assert.equal(l.count,r.count,l.name);
             assert.deepEqual(a.vertices.slice(l.start*8,(l.start+l.count)*8),
@@ -98,7 +117,7 @@ function check(id) {
         samples++;
     }
     try {
-        verifyUntouched(id,pose);
+        verifyFit(id,pose);
         for (const [action,clip] of Object.entries(pose.clips)) {
             const times = new Set([0,.25,.5,.75,1].map(f=>f*clip.duration));
             for (const [a,b,face] of clip.expression_spans || []) {

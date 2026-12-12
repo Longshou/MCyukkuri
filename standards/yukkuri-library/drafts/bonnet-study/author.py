@@ -18,7 +18,7 @@ TOPIC = 'bonnet-study'
 OUT = ROOT / '.local/previews' / TOPIC
 STAGE = ROOT / '.local/tmp' / TOPIC
 ASSETS = Path('src/main/resources/assets/mcyukkuri')
-MODELS = ('reimu', 'marisa')
+MODELS = ('marisa', 'reimu')
 
 
 def customize(species, fit, source, textures):
@@ -131,11 +131,11 @@ def compare(video):
         with patch.object(preview, 'ROOT', STAGE), patch.object(preview.subprocess, 'run', local_node):
             return renderer(*args, **kwargs)
 
-    common = [TOPIC, '--title', '灵梦与魔理沙 · 刘海长度对照', '--before-rev', 'origin/main',
+    common = [TOPIC, '--title', '魔理沙与灵梦 · 刘海轮廓对照', '--before-rev', 'origin/main',
               '--size', '420', '380', '--no-inbox', '--model', *MODELS]
     with patch.object(preview, 'render_strip', render), patch.object(preview, 'OUT', OUT.parent):
         cmds = [['faces', *common, '--view', '16', '9', '--pair', '待机|idle|neutral|neutral|0s',
-                 '--decision', '魔理沙按原版长度，灵梦中央比原版略短。请看右侧发梢和眉眼间距。头饰、辫子保持原样。']]
+                 '--decision', '请对照左侧原版，看右侧魔理沙中间三束的倒三角、两边露额的位置和接入侧发的转折是否清楚。灵梦沿用上版。']]
         if video:
             cmds.append(['video', *common, '--append', '--view', '0', '8', '--view', '48', '13', '--view', '145', '12',
                          '--clip', 'waddle@open_smile', 'stretch@angry'])
@@ -152,7 +152,7 @@ def attach_portraits():
     target = OUT / 'index.html'
     page = target.read_text(encoding='utf-8')
     images = ''
-    for species, name in zip(MODELS, ('灵梦', '魔理沙'), strict=True):
+    for species, name in zip(MODELS, ('魔理沙', '灵梦'), strict=True):
         image = OUT / (species+'.png')
         if image.stat().st_mtime_ns < (OUT / (species+'.bbmodel')).stat().st_mtime_ns:
             raise ValueError('Stale portrait: ' + species)
