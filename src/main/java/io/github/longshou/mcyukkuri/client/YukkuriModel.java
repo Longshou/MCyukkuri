@@ -730,7 +730,8 @@ public final class YukkuriModel {
         float scale=HatScale.factor(entity.subspeciesFlags());
         // Runs before renderLiving, which initializes this model's pose again before drawing.
         for(int i=0;i<pose.length;i++)System.arraycopy(defaultPose[i],0,pose[i],0,9);
-        clips.getOrDefault(entity.getAnimationId(),clips.get("idle")).sample(elapsed,pose);
+        var frame = entity.bodyFrame(elapsed);
+        frame.sample(clips.getOrDefault(frame.action(), clips.get("idle")), pose, rootBone());
         int hat=hatFollowBone();
         composer.world(pose,world,hat,scale,scale!=1&&hat>=0?HatGeometry.anchor():null,null);
     }
@@ -1288,19 +1289,11 @@ public final class YukkuriModel {
         }
         sampledClip = clips.containsKey(selected) ? selected : "idle";
         Clip drawn = clips.get(sampledClip);
-        // The peek belongs to the initial fright. Both the moment and the raw clip wrap, so use the
-        // uninterrupted animation clock and hold their low seam until the body changes action.
-        boolean cower = mode != PoseBridge.Mode.OFF && sampledClip.equals(YukkuriAction.COWER.id());
-        if (cower && elapsed >= drawn.duration) adultTime = 0;
-        drawn.sample(adultTime, pose);
+        var frame = mode == PoseBridge.Mode.OFF ? new Clips.Frame(sampledClip, adultTime)
+                : entity.bodyFrame(sampledClip, elapsed, adultTime);
+        frame.sample(drawn, pose, rootBone());
+        adultTime = frame.seconds();
         sampledTime = drawn.time(adultTime);
-        if (cower) {
-            // A quiet breath (sunbathe's scale amplitude) twice per adult clip, quicker in small bodies.
-            // Spread both phase and pace so even peers startled together breathe independently.
-            double phase = entity.getUUID().hashCode() * 0x1p-32;
-            double period = drawn.duration * (.25 + .25 * entity.growthScale() + .1 * phase);
-            pose[rootBone()][7] += .012f * (float) Math.sin(2 * Math.PI * (elapsed / period + phase));
-        }
         if (behavior.equals(Behaviors.PREDATOR_SCREECH) && sampledClip.equals(Behaviors.PREDATOR_FLAP)) {
             // The puff's cheek and body tracks layer over the flap's wing tracks.
             var puff = clips.get(YukkuriAction.PUFF.id());

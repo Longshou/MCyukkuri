@@ -2059,7 +2059,12 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         shellRetraction.reset();
     }
 
-    void resetLoadedPresentation() { sync().resetLoadedPresentation(); }
+    void saveCower(CompoundTag tag) {
+        if (YukkuriAction.COWER.id().equals(getAnimationId()) && mind.feeling().kind() == EmotionCourse.Kind.TERROR)
+            tag.putLong("YukkuriCowerTicks", level().getGameTime() - getAnimationStartTick());
+    }
+
+    void resetLoadedPresentation(CompoundTag tag) { sync().resetLoadedPresentation(tag); }
 
     void saveDeathRecorded(CompoundTag tag) { damage().saveDeathRecorded(tag); }
     void loadDeathRecorded(CompoundTag tag) { damage().loadDeathRecorded(tag); }

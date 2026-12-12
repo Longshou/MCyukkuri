@@ -960,7 +960,7 @@ public final class ParentCarry {
     /** That bone in the carrier's clip, as the server poses it (the hat's own bone and scale play no part on a bare head). */
     public static Matrix4f headPose(YukkuriView carrier, float partial) {
         float elapsed = Math.max(0, (carrier.level().getGameTime() - carrier.getAnimationStartTick() + partial) / 20f);
-        return new Matrix4f(WoundSurface.get(carrier.assetId()).pose(carrier.getAnimationId(), elapsed)[headBone(carrier)]);
+        return new Matrix4f(WoundSurface.get(carrier.assetId()).pose(carrier.bodyFrame(elapsed))[headBone(carrier)]);
     }
     private static final Map<String, List<double[]>> HEAD_TOPS = new ConcurrentHashMap<>();
     private static List<double[]> headSupports(YukkuriView carrier) {
