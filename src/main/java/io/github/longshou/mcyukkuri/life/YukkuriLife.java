@@ -581,12 +581,11 @@ public final class YukkuriLife {
         refusedBed = null;
         return true;
     }
-    void finishConsumption() {
-        resetDishGuardState();
-        if (task == Task.RAID && denRaid.mealFinished()) return;
-        task = Task.NONE;
-        planWait = 20;
+    void finishMeal() {
+        if (task == Task.RAID) denRaid.mealFinished();
+        else finishConsumption();
     }
+    void finishConsumption() { resetDishGuardState(); task = Task.NONE; planWait = 20; }
     public TemperatureLife temperature() { return temperature; }
     public YukkuriPersonality personality() { return personality; }
     public int pickiness() { return Math.round(pickiness); }
@@ -758,8 +757,8 @@ public final class YukkuriLife {
     public int mealTicks(){ return meal.mealTicks(); }
     /** The den this body is raiding right now, or null; hungry group mates within sight follow it. */
     public BlockPos raidDen() { return task == Task.RAID ? denRaid.den() : null; }
-    void answerRaid(ShelterBlockEntity shelter) {
-        if (task == Task.NONE && denRaid.join(shelter)) task = Task.RAID;
+    void answerRaid(BlockPos site) {
+        if (task == Task.NONE && denRaid.join(site)) task = Task.RAID;
     }
     boolean drivenFromRaid() { return task == Task.RAID && denRaid.drivenOff(); }
     public String braidMealClip() { return meal.braidClip(); }

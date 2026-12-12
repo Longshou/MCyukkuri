@@ -64,6 +64,7 @@ public final class PileTheft {
                     boolean fights = nerve > Math.max(traits.timid(), contact.wariness());
                     if (!fights) keeper.mind().felt(EmotionEvent.FRIGHTENED);
                     if (den) {
+                        if (keeper.life().wakeableByVoice()) keeper.life().wakeForDanger("den_raid");
                         if (fights) Performances.play(keeper, "anger.den_raid_defend", Facts.of("mine").band(traits.is(Gate.BOLD) ? "harsh" : ""));
                         else Performances.play(keeper, "fear.den_raided", Facts.of("afraid"));
                         var home = keeper.habitat().shelter();

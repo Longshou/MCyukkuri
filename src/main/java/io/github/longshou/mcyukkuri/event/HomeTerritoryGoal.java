@@ -119,6 +119,8 @@ public final class HomeTerritoryGoal extends Goal implements MotorOwner {
     private boolean stranger(Home at, LivingEntity visitor) {
         if (visitor == body || !visit(at, visitor) || !body.hasLineOfSight(visitor)) return false;
         if (visitor instanceof YukkuriEntity peer) {
+            // An intruder raiding this den meets its residents through the witnessed theft in PileTheft.
+            if (at.site.equals(peer.life().raidDen()) || body.habitat().respondingToRaid() && peer.habitat().roaming()) return false;
             if (peer.profile().dangerToYukkuri() || peer.isPassenger() || !Recognition.recognizes(body, peer)
                     || Bonds.careOrMate(body, peer) || Bonds.sameGroupId(body, peer)
                     || FamilyNest.sameNest(body, peer) || SocialDisposition.caringContact(body, peer)) return false;

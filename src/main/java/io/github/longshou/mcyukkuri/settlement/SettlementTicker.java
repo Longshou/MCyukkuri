@@ -128,7 +128,9 @@ public final class SettlementTicker {
                         p -> p.isAlive() && p.profile().dangerToYukkuri() && Senses.sees(body, p));
                 if (!predators.isEmpty()) data.reportThreat(group, predators.getFirst().blockPosition(), now);
             }
-            if (now >= group.roveAt && !level.isRaining() && !level.isNight()
+            // Give the members their first goal selection before sending the pack away from a visible den.
+            if (group.roveAt == 0) group.roveAt = now + 3;
+            else if (now >= group.roveAt && !level.isRaining() && !level.isNight()
                     && members.stream().noneMatch(m -> m.entity().life().raidDen() != null))
                 moveCamp(members.getFirst().entity(), group, null);
         }

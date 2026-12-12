@@ -619,6 +619,10 @@ add('bandit_roam', 'weather', '匪帮结伴换营，雨中借石棚歇脚', '结
 # Check the published frames, not just the request. Colab returns smoke stdout but strips the dense trace from logs.
 def _raid_beats(window, trace):
     import demo_digest
+    # The feeding side and the doorway are different distances away. Either thief may reach its portion first.
+    changes = re.findall(r'den raid (?:bite|grab) den=[^\n]*stock=(\d+ -> \d+)', window)
+    if changes != ['2 -> 1', '1 -> 0']:
+        return f'Expected two single portions taken from the store, saw {changes}'
     rows = demo_digest.Repo().json('src/main/resources/assets/mcyukkuri/yukkuri_presentation/moments.json')['moments']
     wanted = {'neutral.bandit_scout': 'raider', 'anger.bandit_rally': 'raider', 'joy.bandit_raid_win': 'mate',
               'anger.den_raid_defend': 'host', 'fear.den_raided': 'guest'}
@@ -661,7 +665,7 @@ def _raid_beats(window, trace):
         return f'Loss before confrontation: {shown}'
 
 
-# A linked two-portion store just inside the opening. Neither resident has the energy to move to the next mound.
+# A linked two-portion store just inside the opening. Tired residents stay out of harvest work. The approach is bare.
 _RAID = {name: uid('den_raid', name) for name in ('raider', 'mate', 'fed', 'host', 'guest')}
 _RAID_MOTHER = uid('den_raid', 'mother')
 _RAID_TXT = {name: _uuid_text('den_raid', name) for name in _RAID}
@@ -673,14 +677,14 @@ add('den_raid', 'den', '匪帮踩点劫粮，叼走后得意吃掉', '匪帮抢�
               f'NaturalBeds:[L;{_den_cell(-1, -3)},{_den_cell(1, -3)}],NaturalPile:{_den_cell(-1, -2)},'
               f'NaturalPileStand:{_den_cell(0, -2)},Pile:{_den_cell(-1, -2)}}}'),
         block(-1, 0, -2, f'mcyukkuri:forage_pile{{Owner:{_den_cell(0, -1)},Approach:3,Items:[{{Slot:0b,id:"minecraft:apple",count:2}}]}}'),
-        box(-8, 0, 1, 8, 0, 16, 'minecraft:air', 'replace minecraft:short_grass'),
-        yk('reimu', -1, -3, 'host', uuid=_RAID['host'], label='住户·胆大', nutrition=100, energy=36, boldness=80, yaw=0,
+        box(-15, 0, -7, 17, 0, 23, 'minecraft:air', 'replace minecraft:short_grass'),
+        yk('reimu', -1, -3, 'host', uuid=_RAID['host'], label='住户·胆大', nutrition=100, energy=32, rest_wait=0, boldness=80, yaw=0,
            kin=kin_of(Mother=_RAID_MOTHER)),
-        yk('marisa', 1, -3, 'guest', uuid=_RAID['guest'], label='住户·胆小', nutrition=100, energy=36, boldness=18, yaw=0,
+        yk('marisa', 1, -3, 'guest', uuid=_RAID['guest'], label='住户·胆小', nutrition=100, energy=32, rest_wait=0, boldness=18, yaw=0,
            kin=kin_of(Mother=_RAID_MOTHER)),
         yk('reimu', 0, 7, 'raider', uuid=_RAID['raider'], label='匪帮·饿极', nutrition=25, energy=100, boldness=75,
            picky=15, lead=True, also=('band',)),
-        yk('marisa', 2, 9, 'mate', uuid=_RAID['mate'], label='匪帮·半饿', nutrition=50, energy=100, boldness=65, picky=15, also=('band',)),
+        yk('marisa', 1, 8, 'mate', uuid=_RAID['mate'], label='匪帮·半饿', nutrition=50, energy=100, boldness=65, picky=15, also=('band',)),
         yk('marisa', 4, 8, 'fed', uuid=_RAID['fed'], label='匪帮·吃饱', nutrition=95, energy=100, also=('band',)),
     ], at_spawn=[home('host', 0, -1), home('guest', 0, -1),
                  f'execute positioned ~ ~ ~7 run yukkuri scenario community {sel("raider")} {sel_all("band")} bandits'],
@@ -688,8 +692,8 @@ add('den_raid', 'den', '匪帮踩点劫粮，叼走后得意吃掉', '匪帮抢�
     reads=[('读粮堆', 'data get block ~-1 ~ ~-2'), ('读饿极的灵梦', f'yukkuri status {sel("raider")} raw'),
            ('读半饿的魔理沙', f'yukkuri status {sel("mate")} raw'), ('读吃饱的魔理沙', f'yukkuri status {sel("fed")} raw')],
     smoke=dict(ticks=2400, expect=[rf'\[settlement\][^\n]* uuid={_RAID_TXT["raider"]} [^\n]*den raid approach den=',
-                                   rf'\[settlement\][^\n]* uuid={_RAID_TXT["raider"]} [^\n]*den raid bite den=[^\n]*count=1 [^\n]*stock=2 -> 1',
-                                   rf'uuid={_RAID_TXT["mate"]} [^\n]*den raid grab [^\n]*count=1 holder=STALL_FOOD stock=1 -> 0',
+                                   rf'\[settlement\][^\n]* uuid={_RAID_TXT["raider"]} [^\n]*den raid bite den=[^\n]*item=minecraft:apple count=1 ',
+                                   rf'uuid={_RAID_TXT["mate"]} [^\n]*den raid grab [^\n]*item=minecraft:apple count=1 holder=STALL_FOOD ',
                                    rf'uuid={_RAID_TXT["mate"]} [^\n]*den raid escape reason=rally [^\n]*eating=true distance=1[0-6]\.',
                                    rf'uuid={_RAID_TXT["mate"]} [^\n]*swallowed item=[^\n]*apple count=1',
                                    r'den raid loss inspected [^\n]*stock=0 shown=true'],

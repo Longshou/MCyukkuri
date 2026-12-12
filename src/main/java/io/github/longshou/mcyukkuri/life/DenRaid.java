@@ -4,6 +4,7 @@ import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
@@ -48,13 +49,14 @@ final class DenRaid implements MotorOwner {
     private long nextScan, routeUntil, watchUntil, rushAt, lastBite, carryUntil;
     private int bites;
     private Action snatch;
-    private boolean snatchDone, standDecided, atPile;
+    private boolean snatchDone, standDecided, atPile, lootEaten;
+    private String victory;
 
     DenRaid(YukkuriEntity body) { this.body = body; }
 
     BlockPos den() { return den; }
     @Override public boolean active() { return den != null; }
-    String activity() { return Behaviors.SEEK_FOOD; }
+    String activity() { return lootEaten || watchUntil > 0 || rushAt != 0 ? Behaviors.IDLE : Behaviors.SEEK_FOOD; }
 
     private boolean hungry(float threshold) {
         return body.habitat().roaming() && body.status().identity().free() && body.family().adult()
@@ -81,25 +83,26 @@ final class DenRaid implements MotorOwner {
                 y -> y != body && y.isAlive() && body.settlement().groupId().equals(y.settlement().groupId())
                         && Senses.sees(body, y)))
             if (shelter.getBlockPos().equals(peer.life().raidDen())) return false;
-        begin(shelter);
+        begin(shelter.getBlockPos());
         watchUntil = -1;
         return true;
     }
 
-    boolean join(ShelterBlockEntity shelter) {
-        if (!hungry(GANG_HUNGRY) || !sees(shelter) || !raidable(shelter)) return false;
-        begin(shelter);
-        rushAt = now() + Performances.notice(body);
+    boolean join(BlockPos site) {
+        if (!hungry(GANG_HUNGRY) || body.life().avoidsField(site)) return false;
+        // Hearing the scout gives a direction to look, not knowledge of the den's occupants or stock.
+        begin(site);
+        // The scout uses the feeding side. A companion snatches through the opening without pushing past it.
+        standDecided = true;
+        rushAt = now() + FaceTier.Tier.SHORT.lo + Performances.notice(body);
         return true;
     }
 
-    private void begin(ShelterBlockEntity shelter) {
-        den = shelter.getBlockPos();
+    private void begin(BlockPos site) {
+        den = site;
         camp = body.settlement().group().center;
         routeUntil = now() + ROUTE_TICKS;
         bites = 0;
-        GameplayLog.event(body, "settlement", "den raid approach den={} nutrition={} stock={} residents={}",
-                den.toShortString(), body.life().nutrition(), shelter.food(), shelter.occupants());
     }
 
     private ShelterBlockEntity visibleDen() {
@@ -144,13 +147,14 @@ final class DenRaid implements MotorOwner {
         if (!sees(shelter) || tooRisky(shelter)) return end("risk");
         if (shelter.food() == 0) return end("den_empty");
         watchUntil = 0;
-        rushAt = now() + Performances.notice(body);
+        // Give the signal its short hold before walking takes over the clip.
+        rushAt = now() + FaceTier.Tier.SHORT.lo;
         boolean shown = Performances.play(body, "anger.bandit_rally", band(body.mind().pick("bandit_scout", "mine")));
         GameplayLog.event(body, "settlement", "den raid rally den={} shown={}", den, shown);
         for (var witness : Senses.witnesses(level(), body.position(), body.blockPosition(), Cue.COMPANION_CALL, body)) {
             var mate = witness.body();
             if (mate.distanceToSqr(body) <= GANG * GANG && body.settlement().groupId().equals(mate.settlement().groupId()))
-                mate.life().answerRaid(shelter);
+                mate.life().answerRaid(den);
         }
         return true;
     }
@@ -173,6 +177,7 @@ final class DenRaid implements MotorOwner {
     }
 
     boolean tick() {
+        if (lootEaten) return celebrate();
         if (carryUntil != 0) return escape();
         if (!body.habitat().roaming() || body.life().nutrition() >= FULL) return end("full");
         long now = now();
@@ -182,10 +187,16 @@ final class DenRaid implements MotorOwner {
             return end("den_gone");
         if (body.tickCount % 10 == 0 && droppedFood()) return end("loose_food");
         if (watchUntil != 0) return scout(shelter);
-        if (now < rushAt) {
+        if (rushAt != 0) {
             SurfaceApproach.halt(body);
             face(Vec3.atCenterOf(shelter.entrance()));
-            return true;
+            if (now < rushAt) return true;
+            if (!sees(shelter)) return end("out_of_sight");
+            if (shelter.food() == 0) return end("den_empty");
+            if (!raidable(shelter)) return end("den_gone");
+            rushAt = 0;
+            GameplayLog.event(body, "settlement", "den raid approach den={} nutrition={} stock={} residents={}",
+                    den.toShortString(), body.life().nutrition(), shelter.food(), shelter.occupants());
         }
         if (bites >= MAX_BITES) return end("raided");
         var pile = shelter.pile();
@@ -235,7 +246,7 @@ final class DenRaid implements MotorOwner {
             mouth().set(LOOT, loot);
             rally = rallySpot(shelter);
             carryUntil = now + 300;
-            GameplayLog.event(body, "settlement", "den raid grab den={} item={} count={} holder={} stock={} -> {} rally={}",
+            GameplayLog.event(body, "settlement", "den raid grab den={} stores taken item={} count={} holder={} stock={} -> {} rally={}",
                     den.toShortString(), loot.getItem(), loot.getCount(), LOOT, before, shelter.food(), rally);
         }
         body.species().narrate("steal");
@@ -286,12 +297,16 @@ final class DenRaid implements MotorOwner {
         return end("cannot_eat");
     }
 
-    boolean mealFinished() {
-        if (carryUntil == 0) return true;
+    void mealFinished() { lootEaten = carryUntil != 0; }
+
+    private boolean celebrate() {
+        if (victory != null) return victory.equals(body.reactionMoment());
+        // Sprint recovery owns the resting body until it catches its breath.
+        if (body.species().catchingBreath()) return true;
         boolean shown = Performances.play(body, "joy.bandit_raid_win", band(body.mind().pick("bandit_gloat", "mine")));
         GameplayLog.event(body, "settlement", "den raid eaten den={} shown={}", den, shown);
-        stop();
-        return false;
+        if (shown) victory = body.reactionMoment();
+        return shown;
     }
 
     private Facts band(String event) {
@@ -346,8 +361,9 @@ final class DenRaid implements MotorOwner {
     void stop() {
         if (den == null) return;
         cancelSnatch("den_raid_stopped");
-        standDecided = atPile = false;
-        watchUntil = carryUntil = 0;
+        standDecided = atPile = lootEaten = false;
+        victory = null;
+        watchUntil = rushAt = carryUntil = 0;
         SurfaceApproach.stopWalking(body);
         den = null;
     }

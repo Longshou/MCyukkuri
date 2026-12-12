@@ -440,7 +440,7 @@ final class LifeMeal {
 
     boolean canOfferMeal() {
         var item = mouth();
-        return tuftMeal == null && mealVerdict != Verdict.REFUSE && !sharedMeal && !preparedMeal && !bowlMeal && feeder == null
+        return o.raidDen() == null && tuftMeal == null && mealVerdict != Verdict.REFUSE && !sharedMeal && !preparedMeal && !bowlMeal && feeder == null
                 && mealTicks > 0 && mealTicks < TAKE_TICKS && kindnessFood(item);
     }
 
@@ -790,7 +790,7 @@ final class LifeMeal {
                 if (meltTail != null && !coughing()) o.entity().showAmbient(meltTail, "", MELT_TAIL_TICKS);
                 meltFace = meltTail = finishFace = null;
                 o.releaseDishGuard();
-                o.finishConsumption();
+                o.finishMeal();
             }
         }
         return true;

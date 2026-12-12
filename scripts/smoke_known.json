@@ -162,14 +162,6 @@
       "since": "bbef4b896"
     },
     {
-      "id": "24",
-      "scene": "den_raid",
-      "signature": "missing .*den raid (approach|bite) den=",
-      "check": null,
-      "todo": "den_raid：窝袭者偶发不出发（缺 den raid approach／bite 记录；主线 c6193cdd6 本机 2/4、rain-fixes 分支 1/4，同一签名，原因未查）。",
-      "since": "c6193cdd6"
-    },
-    {
       "id": "26",
       "scene": "park_stray_play",
       "signature": "stray_bold missed beat had_enough \\(saw \\['bounce', 'mount', 'peak', 'stop_tired'\\]\\)",

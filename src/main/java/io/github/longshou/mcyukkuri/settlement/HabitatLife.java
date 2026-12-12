@@ -61,6 +61,7 @@ public final class HabitatLife {
     private Task task=Task.NONE;
     private PileTheft.Loss loss;
     void lostFood(PileTheft.Loss theft) { loss = theft; }
+    public boolean respondingToRaid() { return loss != null && level().getGameTime() - loss.at() <= 400; }
     private int wait,ticks,buildTicks;
     private final PlantBedding plants;
     /** Mouth contact with the forage pile, for stocking it and for taking portions out. */
@@ -384,15 +385,15 @@ public final class HabitatLife {
             if(homes.continueRelocation()==Result.DEFERRED)return false;
             if(task==Task.RELOCATE)return true;
         }
-        if(wait>0)return false;wait=(int)(60/entity.species().traits().chore());
-        var value=shelter();boolean housed=value!=null&&value.usable(entity);
-        if (loss != null && level().getGameTime() - loss.at() > 400) loss = null;
-        // Let the initial confrontation play before looking back at the store.
-        if (loss != null && housed && level().getGameTime() - loss.at() >= 100) {
+        // Looking towards a witnessed theft takes precedence over the next maintenance round.
+        if (respondingToRaid()) {
             task = Task.CHECK_PILE;
             ticks = 0;
             return true;
         }
+        loss = null;
+        if(wait>0)return false;wait=(int)(60/entity.species().traits().chore());
+        var value=shelter();boolean housed=value!=null&&value.usable(entity);
         if(!housed&&homes.relocationWanted(value)) {
             homes.relocate(value);
             return task==Task.RELOCATE;
@@ -520,7 +521,7 @@ public final class HabitatLife {
         if(task==Task.RELOCATE)return ticks<1200&&entity.isAlive()&&!entity.isPanicking()&&!entity.isPassenger()&&!entity.operations().active()
                 &&!entity.isInWaterOrBubble()&&!entity.isOnFire()&&homes.travelContinues();
         if(!active()||!ready())return false;
-        if (task == Task.CHECK_PILE) return loss != null && level().getGameTime() - loss.at() <= 400;
+        if (task == Task.CHECK_PILE) return respondingToRaid();
         if(entity.mind().feeling().prefersPartingGaze()&&!meal()&&!rationLoad
                 && task!=Task.RATION&&task!=Task.STAY&&task!=Task.SIESTA&&!supplyingHungryChild())return false;
         if(!freeForWork() && switch(task) {
@@ -547,7 +548,8 @@ public final class HabitatLife {
             SurfaceApproach.halt(entity);
             SurfaceApproach.face(entity, SurfaceApproach.yaw(entity.position(), site));
             entity.getLookControl().setLookAt(site.x, site.y, site.z);
-            if (loss.inspect(entity, level())) { loss = null; stop(); }
+            // The confrontation gets its medium beat before the keeper takes stock.
+            if (level().getGameTime() - loss.at() >= 100 && loss.inspect(entity, level())) { loss = null; stop(); }
             return;
         }
         if(task==Task.RELOCATE){homes.tickRelocationTravel();return;}

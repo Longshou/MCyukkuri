@@ -126,7 +126,7 @@
         "surprise": {"means": "something unexpected, not yet judged good or bad", "fits": ["sudden", "novelty", "rule", "reunion", "treat"], "intensity": [1, 2]},
         "startle": {"means": "the instant of a sudden event, before it is understood; short", "fits": ["sudden", "danger", "hurt", "mishap", "scolded"], "intensity": [2, 3]},
         "confusion": {"means": "not understanding what happens or what is wanted", "fits": ["rule", "scolded", "novelty", "refused", "sudden"], "intensity": [1, 1]},
-        "fright": {"means": "fear of a present danger to itself", "fits": ["danger", "scolded", "storm", "sudden", "hurt"], "intensity": [2, 3]},
+        "fright": {"means": "fear of a present danger to itself", "fits": ["danger", "theft", "scolded", "storm", "sudden", "hurt"], "intensity": [2, 3]},
         "dread": {"means": "fear of a punishment or a known danger that is coming; cowering", "fits": ["scolded", "rule", "danger", "storm"], "intensity": [2, 3]},
         "terror": {"means": "overwhelming fear: attacked, grabbed, a death seen, panic", "fits": ["danger", "hurt", "loss", "sudden"], "intensity": [3, 4]}
       }
