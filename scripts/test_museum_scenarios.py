@@ -21,9 +21,11 @@ class ContestApple(unittest.TestCase):
                  f'[meal] reimu #2 uuid={OTHER_PARENT} t=80 dim=world pickup item=minecraft:apple count=1 source={CHILD}\n')
         beg = f'[badge] reimu #1 uuid={PARENT} t=81 dim=world beg approach pet={OTHER_PARENT} spacing=1.9 item=minecraft:apple\n'
         eaten = f'[meal] reimu #2 uuid={OTHER_PARENT} t=125 dim=world swallowed item=minecraft:apple count=1\n'
-        self.assertIn('begged', _contest_apple(claim + beg + eaten, 50, OTHER_PARENT, PARENT))
+        for tick in (80, 81, 125):
+            attempt = beg.replace('t=81', f't={tick}')
+            self.assertIn('begged', _contest_apple(claim + attempt + eaten, 50, OTHER_PARENT, PARENT))
         for unrelated in ('', beg.replace(PARENT, CHILD), beg.replace(OTHER_PARENT, CHILD),
-                          beg.replace('apple', 'bread'), beg.replace('t=81', 't=126')):
+                          beg.replace('apple', 'bread'), beg.replace('t=81', 't=79'), beg.replace('t=81', 't=126')):
             self.assertIsNone(_contest_apple(claim + unrelated + eaten, 50, OTHER_PARENT, PARENT))
 
 
@@ -64,6 +66,11 @@ class ContestFacing(unittest.TestCase):
             self.assertIsNotNone(_contest_facing(log + follow.replace('40/40', drift), PARENT, OTHER_PARENT, 1, 90, False))
         skipped = self.sample(5, 'puff_skipped').replace('1.0/2.0', '90.0/90.0')
         self.assertIsNone(_contest_facing(skipped + log, PARENT, OTHER_PARENT, 1, 60, False))
+        interrupted = log + skipped.replace('t=5 ', 't=80 ')
+        stale = log.replace('t=40 ', 't=120 ')
+        fresh = stale.replace('starts=40/40', 'starts=120/120')
+        self.assertIsNone(_contest_facing(interrupted + fresh, PARENT, OTHER_PARENT, 1, 130, False))
+        self.assertIsNotNone(_contest_facing(interrupted + stale, PARENT, OTHER_PARENT, 1, 130, False))
         for broken in (skipped, log.replace('phase=puff', 'phase=puff_skipped'),
                        log.replace('1.0/2.0', '1.0/180.0'), log.replace('phase=puff', 'phase=windup')):
             self.assertIsNotNone(_contest_facing(broken, PARENT, OTHER_PARENT, 1, 60, False))
