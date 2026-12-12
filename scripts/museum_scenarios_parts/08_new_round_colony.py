@@ -1002,7 +1002,7 @@ add('hatless_scorn', 'headwear', '没头饰：被鄙视、被凶的欺负', '没
         yk('marisa', 2, 0, 'b1', uuid=uid('hatless_scorn', 'b1'), yaw=90, label='凶悍欺负者', friendliness=0, boldness=80, self_control=0, **pair_ready()),
         yk('chen', -2, 1, 'c', yaw=-90, label='高智力', **pair_ready()), set_status('c', 'personality.intelligence', 90)],
     env=DAY, note=NEW, vantage=(0, -5, 0, 23),
-    protagonists=['bare', 'b1'], demo_offset=(1.05, 0.82, 1.80),
+    protagonists=['bare', 'b1'], demo_offset=(1.05, 2.00, 1.80),
     reads=[('读失饰者（含欺凌伤口）', f'yukkuri status {sel("bare")} raw'), ('读欺负者', f'yukkuri status {sel("b1")} raw')])
 
 add('hatless_monster', 'headwear', '失饰重伤才像怪物，普通伤不算', '失饰重伤才像怪物，普通伤不算',
