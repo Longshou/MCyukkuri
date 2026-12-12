@@ -146,7 +146,7 @@ def contact_gate(root, model, name, tolerance):
     """Rolling contact between keys (`export.py motion --contact TOL`): the exporter grounds a clip's keys, but the game
     interpolates position, Euler rotation and scale of each key pair on their own (Clips.Track.sample), so a body turning on
     its contact rides a chord off the floor or into it between grounded keys. Poses the exporter's support points (contact-safe
-    `support_part`: no anatomy, puff cheeks or decal cards) under the root track only, composed about the root pivot like
+    `support_points`: no anatomy, puff cheeks or decal rectangles; the marks' painted texels count) under the root track only, composed about the root pivot like
     Compose, at every key and 16 times inside each span. Fails where the lowest point leaves the straight line between its two
     keys' heights over the floor by more than `tolerance` model units (an authored hop or rebound is keyed, so it stays on that
     line), or sinks below the floor by more than it. Keys held above the floor are listed, report-only, for the author to tell
@@ -156,11 +156,8 @@ def contact_gate(root, model, name, tolerance):
     r = [b['name'] for b in data['bones']].index('root')
     from placement_fit import fitted  # the game and the exporter's ground both pose the placement-fitted mesh
     mesh = fitted(root/'src/main/resources/assets/mcyukkuri/yukkuri'/f'{model}.json')
-    # The exporter's own support set: no anatomy, puff cheeks or decal cards (face slots, rump and rear marks).
-    support = runpy.run_path(str(root/'standards/yukkuri-library/motions/variants/contact-safe/author.py'))['support_part']
-    vertices = mesh['vertices']
-    points = np.array(sorted({tuple(vertices[(p['start']+i)*8:(p['start']+i)*8+3]) for p in mesh['parts']
-                              if support(p) for i in range(p['count'])}))
+    # The exporter's own support set: the physical support parts plus the painted texels of the rump and rear marks.
+    points = runpy.run_path(str(root/'standards/yukkuri-library/motions/variants/contact-safe/author.py'))['support_points'](mesh)
     return check_contact(name, model, points, data['bones'][r]['pivot'], clip, r, tolerance)
 
 

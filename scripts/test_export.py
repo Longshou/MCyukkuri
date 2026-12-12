@@ -265,6 +265,22 @@ class ExportTests(unittest.TestCase):
         for name in ('rounded_body_surface', 'house_rump_core', 'bow_hem_-1', 'back_lock_0', 'tied_lock_1'):
             self.assertTrue(support(dict(name=name, anatomy='')), name)
 
+    def test_support_points_add_only_the_painted_texels_of_marks(self):
+        import runpy
+        import numpy as np
+        from placement_fit import fitted
+        author = runpy.run_path(str(pipeline.ROOT/'standards/yukkuri-library/motions/variants/contact-safe/author.py'))
+        mesh = fitted(pipeline.ROOT/'src/main/resources/assets/mcyukkuri/yukkuri/reimu.json')
+        mark = next(p for p in mesh['parts'] if p['name'] == 'rounded_rump_mark')
+        inked = author['painted_points'](mesh, mark)
+        raw = np.array(mesh['vertices'][mark['start']*8:(mark['start']+mark['count'])*8]).reshape(-1, 8)
+        self.assertTrue(inked)
+        self.assertGreater(len(raw), 0)
+        # The card's rectangle is not all ink: fewer painted corners than a full 33 x 33 lattice, all within its box.
+        self.assertLess(len(inked), 33*33)
+        self.assertGreaterEqual(min(p[1] for p in inked), raw[:, 1].min()-1e-6)
+        self.assertLessEqual(max(p[1] for p in inked), raw[:, 1].max()+1e-6)
+
     def test_tilt_gate_composes_root_and_body_motion(self):
         from motion_gate import check_body
         data = dict(bones=[dict(name='root'), dict(name='body_motion')])

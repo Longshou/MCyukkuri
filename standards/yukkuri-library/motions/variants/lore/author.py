@@ -2848,6 +2848,17 @@ def resolve(clips, name):
     return {**base, 'motion': base.get('motion', entry['base']), **{k: v for k, v in entry.items() if k != 'base'}}
 
 
+def lift_to_posed_skin(model, samples, tracks, keys):
+    """A clip whose bones bend the skin after the root is grounded (the rump dance swings the rear down) is grounded again on
+    the final posed body skin (not hair, which hangs on its own chains): the root rises by what the posed lowest point sits
+    below the rest floor, never lower."""
+    skin = TOOLS['skinned'](model, lambda n: 'body_surface' in n or n.startswith(('house_rump_core', 'house_rump_round_end')))
+    floor = float(TOOLS['posed'](TOOLS['palette'](model, [], 0), skin)[:, 1].min())
+    for key in keys['position']:
+        lowest = float(TOOLS['posed'](TOOLS['palette'](model, tracks, key[0]), skin)[:, 1].min())
+        key[2] = round(key[2]+max(0., floor-lowest), 7)
+
+
 def compile_clips(model, cfg, root, ground, height, cache=None):
     """ground(scale, rotation) -> y offset that keeps the lowest visible point on the floor."""
     out = {}; ident = model['id']
@@ -2905,6 +2916,7 @@ def compile_clips(model, cfg, root, ground, height, cache=None):
         tracks += predator_wing_tracks(model, name, samples, c)
         tracks += headwear_press_tracks(model, samples, c)
         tracks += rump_dance_tracks(model, samples, c, height)
+        if c.get('rump_dance'): lift_to_posed_skin(model, samples, tracks, keys)
         tracks += push_tracks(model, c, height)
         tracks += appendage_tracks(model, samples, c)
         tracks += hair_chain_tracks(model, samples, c, cfg)
@@ -2992,8 +3004,7 @@ def export_family(family, prune_only=False, check=False):
         model=placement_fit.fitted(ROOT/f'src/main/resources/assets/mcyukkuri/yukkuri/{ident}.json',fits)
         root=next(i for i,bone in enumerate(model['bones']) if bone['name']=='root')
         pivot=np.array(model['bones'][root]['pivot']);raw=np.array(model['vertices']).reshape(-1,8)
-        points=np.concatenate([raw[p['start']:p['start']+p['count'],:3] for p in model['parts'] if contact_author['support_part'](p)])
-        points=np.unique(points,axis=0);floor=float(points[:,1].min())
+        points=contact_author['support_points'](model);floor=float(points[:,1].min())
         body=np.concatenate([raw[p['start']:p['start']+p['count'],:3] for p in model['parts'] if 'body_surface' in p['name']])
         height=float(body[:,1].max()-body[:,1].min())
         def ground(scale,rot):
