@@ -211,8 +211,8 @@
     "buckets": {
       "art/audio/aquestalk/": "f3d3ea35677f0b14b772920a58ac8ee4787fdaaeadd81bfcccae7bfbcc5f7275",
       "art/audio/ecology/": "c10e37a831058d3c6afbd1e991cdac7fb4c8bddbedcc7ccd8ba210a2c70e4a62",
-      "scripts/": "3631fc0e2196718e42aaa0542fd7a02b63a6279fe3b8cfef92bf66efdacc4cac",
-      "scripts/museum_scenarios_parts/": "4ab1a484ee4a9734e2385b95e4d05e40e5ac2bf3ec469b1a1dbfe078173f41d8",
+      "scripts/": "50c4174cb6ed9bed54f3701e4b769b9277a96238e8044550a52cdb401c29a33d",
+      "scripts/museum_scenarios_parts/": "4a3d08f4efe2d69ef1097846b208c5b1a62d3efc3d3045b649975f65593047d4",
       "src/main/java/io/github/longshou/": "672ebf24c1b4b82023673fb694a3e9c00ac4655e586499cbf8ca786a2ba4bc34",
       "src/main/resources/": "01f84f7d4b539abbba8d180635d3d7c51de6cbe8875f053f4b5b85bafafad27b",
       "src/main/resources/assets/mcyukkuri/": "8590626ade6537fc66fc9b0134a60fd5ac6982f7a762d5a4ae893c39c518187b",
