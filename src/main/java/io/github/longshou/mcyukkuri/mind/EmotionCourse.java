@@ -176,7 +176,7 @@ public final class EmotionCourse {
     private String publishedActivity;
     private Stage publishedStage;
     private GriefFocus griefFocus;
-    /** Whether anyone was in sight at the last read of {@link #fumes} (not saved: read again within a second). */
+    /** Whether anyone was in sight at the last read of {@link #hasAudience} (not saved: read again within a second). */
     private boolean audience;
     private long audienceRead = Long.MIN_VALUE / 2;
     private static final int AUDIENCE_TICKS = 20;
@@ -315,7 +315,7 @@ public final class EmotionCourse {
     public String face() {
         // A cowed pet eats with tears at the side of its eyes instead of the chewing faces (F 6.1 余波里吃普通粮).
         if (entity.life().mealTicks() > 0) return chastened() && rung <= 1 ? CourseFaces.LADDER.get(1) : null;
-        if (kind == null || running && goalPriority() != 0 && !aloneRage()) return null;
+        if (kind == null || running && goalPriority() != 0 && kind != Kind.RAGE) return null;
         if (entity.life().isSleeping()) return grieving() && stage() != Stage.ONSET ? "teary_sleep" : null;
         return stageFace();
     }
@@ -334,18 +334,19 @@ public final class EmotionCourse {
         // lifted it to a smile keeps that smile to its end.
         if (disciplined()) return s != Stage.FADING || rung >= 2 ? CourseFaces.LADDER.get(rung) : CourseFaces.face(Kind.GRIEF, Stage.FADING, 0);
         // Alone, anger has nobody to be shown to: the lowered brow of a sulk, not the glare of a display.
-        if (kind == Kind.RAGE && (s == Stage.ONSET || s == Stage.PEAK) && !fumes()) return "down_angry";
+        if (kind == Kind.RAGE && (s == Stage.ONSET || s == Stage.PEAK) && !hasAudience()) return loweredBrow();
         return personalFace(s);
     }
 
-    /** Anger with nobody in sight to direct it at: it sulks (its idle pose and face) instead of the puff row. */
-    private boolean aloneRage() { return kind == Kind.RAGE && !fumes(); }
+    /** A light wound can draw the brow down while the body is still sitting out its anger. */
+    public String angryAcheFace() {
+        return running && kind == Kind.RAGE && goalPriority() != 0 ? loweredBrow() : null;
+    }
 
-    /**
-     * The puff (噗咕) is a display of strong displeasure or a threat, so it needs someone to be shown to: the body sees another
-     * yukkuri, a player or a human now (the offender among them). Re-read once a second, not every tick.
-     */
-    private boolean fumes() {
+    private static String loweredBrow() { return CourseFaces.face(Kind.RAGE, Stage.EASING, 0); }
+
+    /** Seeing someone is enough to glare and huff. Only an addressed interaction can issue a puff and take its answer. */
+    private boolean hasAudience() {
         long now = entity.level().getGameTime();
         if (now - audienceRead >= AUDIENCE_TICKS) {
             audienceRead = now;
@@ -412,7 +413,7 @@ public final class EmotionCourse {
         return switch (kind) {
             case GRIEF -> peak ? Behaviors.MOURN : entity.hasReaction() ? null : Behaviors.MOURN_LISTLESS;
             case TERROR -> peak ? Behaviors.SHAKEN : Behaviors.SHAKEN_WARY;
-            case RAGE -> fumes() ? Behaviors.FUME : null;
+            case RAGE -> null; // The idle sulk leaves directed threats to the interaction that owns them.
             case JOY -> null;
             case PARTING -> partedFromAbout() ? Behaviors.PARTING_GAZE : null;
         };
@@ -911,14 +912,14 @@ public final class EmotionCourse {
                 if (event != null) return vow(event, lost, GriefVow.style(t.is(Gate.ATTACHED), t.is(Gate.STOIC), t.is(Gate.BOLD)));
             }
         }
-        // The puff and its line are a display for someone; alone it sulks wordlessly.
-        if (kind == Kind.RAGE && !fumes()) return true;
+        // Alone it sulks wordlessly.
+        if (kind == Kind.RAGE && !hasAudience()) return true;
         // Grief for a thing (a lost ornament) or a non-bereavement slight has no lost companion to sob for: only the face shows it.
         // Cold-specific mourning wording only runs when the mourner itself feels cold.
         String event = switch (kind) {
             case GRIEF -> origin != EmotionEvent.KIN_LOST || about == null ? "" : peak ? (entity.life().temperature().cold() ? "mourn_sob_cold" : "mourn_sob") : "mourn_miss";
             case TERROR -> terrorWords(peak);
-            case RAGE -> peak ? "fume" : "sulk_huff";
+            case RAGE -> "sulk_huff";
             case JOY -> peak ? "glow" : "glow_hum";
             case PARTING -> "parting_gaze";
         };

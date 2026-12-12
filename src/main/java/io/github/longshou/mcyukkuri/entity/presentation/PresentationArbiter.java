@@ -457,12 +457,13 @@ public final class PresentationArbiter {
         // Pain outranks the chase, but a body fighting on through one light wound keeps its fighting face (HD-04).
         var condition = e.body().condition();
         if (condition.needsPainExpression() && !e.fightsOn()) {
-            // After the exchange, a fierce body still fuming at its opponent grits through a light wound.
-            if (Behaviors.FUME.equals(e.getBehaviorId()) && !e.fleeing() && condition.wound() == 1 && condition.burns() == 0
+            // A fierce body sitting out its anger bears a light wound with lowered brows.
+            if (!e.fleeing() && condition.wound() == 1 && condition.burns() == 0
                     && e.body().coreIntact() && e.body().healthRatio() > PeerDefense.FLEE_HEALTH) {
+                String ache = e.mind().feeling().angryAcheFace();
                 var traits = e.life().personality().temperament();
-                if (traits.is(Gate.HARSH) || traits.is(Gate.BOLD))
-                    return physicalFace(from("state", "pain", Performances.face("sad.wound_ache", Facts.of(""))));
+                if (ache != null && (traits.is(Gate.HARSH) || traits.is(Gate.BOLD)))
+                    return physicalFace(from("state", "pain", ache));
             }
             return physical("pain");
         }
