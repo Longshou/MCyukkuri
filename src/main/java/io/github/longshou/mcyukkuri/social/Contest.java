@@ -6,6 +6,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.FaceMood;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
+import io.github.longshou.mcyukkuri.entity.presentation.PresentationFit;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
@@ -37,8 +38,10 @@ public final class Contest {
     private static final int SUMO_START = 6, SUMO_FIRST_SHOVE = 48, SUMO_SHOVE_EVERY = 28, SUMO_SHOVES = 3, SUMO_END = 120;
     /** Both bodies puff in place until the loser gives way; the last puff gets its full action before the verdict. */
     private static final int PUFF_FIRST = 40, PUFF_EVERY = 40, PUFF_ACTION = 56;
-    /** The warning, then two or three short charges; a wounded or winded loser breaks off at once. */
-    private static final int ATTACK_THREAT = 10, ATTACK_FIRST = 40, ATTACK_EVERY = 30, ATTACK_ROUNDS = 3;
+    /** The opening glare starts on tick one, published by tick two. Let its bridge finish before the warning. */
+    private static final int ATTACK_THREAT = 2 + PresentationFit.RULES.bridgeHold();
+    /** One full warning beat before the first charge; a wounded or winded loser breaks off at once. */
+    private static final int ATTACK_EVERY = 30, ATTACK_FIRST = ATTACK_THREAT + ATTACK_EVERY, ATTACK_ROUNDS = 3;
     private static final ClipMarkers.Clip RAM = ClipMarkers.of(YukkuriAction.LUNGE_RAM.id());
     /** One exchange of blows costs both bodies this much wind, the fight's own drain toward the break-off. */
     private static final int ATTACK_ENERGY = 4;
@@ -203,9 +206,7 @@ public final class Contest {
         switch (level) {
             case POLITE_YIELD -> { winnerFace = "happy"; loserFace = "closed_smile"; }
             case COMPLAIN_YIELD -> { winnerFace = "angry"; loserFace = "pursed"; }
-            case SUMO_DECIDE -> { winnerFace = standoff(winner); loserFace = standoff(loser); }
-            case PUFF_DECIDE -> { winnerFace = standoff(winner); loserFace = standoff(loser); }
-            default -> { winnerFace = "angry_stare"; loserFace = "surprise"; }
+            default -> { winnerFace = standoff(winner); loserFace = standoff(loser); }
         }
         // The face-off is silent and forced: a greeting or a yield of the approach must not hide the first look of the bout.
         opening(winner, winnerFace);
@@ -216,7 +217,8 @@ public final class Contest {
     private void opening(YukkuriEntity body, String face) {
         body.getLookControl().setLookAt(body == first ? second : first, 30, 30);
         body.beat("contest_faceoff", face, "");
-        body.forceReaction(face, "", FaceTier.Tier.SHORT);
+        // Both fighters hold their ground through the warning, including the one listening in silence.
+        body.forceReaction(face, "", level == Level.ATTACK_DECIDE ? FaceTier.Tier.MEDIUM : FaceTier.Tier.SHORT);
         GameplayLog.event(body, "social", "contest beat={} prize={} role={} face={} line=none accepted=true",
                 "contest_faceoff", prize.kind(), body == winner ? "winner" : "loser", face);
     }
@@ -322,7 +324,7 @@ public final class Contest {
 
     private void attack(int t) {
         if (t == ATTACK_THREAT) {
-            beat(winner, null, "contest_threat", "angry_stare", "contest_threat", FaceTier.Tier.MEDIUM);
+            beat(winner, null, "contest_threat", standoff(winner), "contest_threat", FaceTier.Tier.MEDIUM);
         }
         if (t - chargeAt == RAM.ticks("impact")) {
             impact();
@@ -340,8 +342,8 @@ public final class Contest {
         // Even a late charge can finish its own recoil, but cannot start another outside the bout's deadline.
         endAt = Math.max(endAt, chargeAt + RAM.ticks("settled"));
         // The lunge is the next beat of the threat's own performance: the same tier, so its face is not dropped by the warning still held.
-        beat(winner, YukkuriAction.LUNGE_RAM, "contest_attack", "angry_stare", "", FaceTier.Tier.MEDIUM);
-        beat(loser, YukkuriAction.LUNGE_RAM, "contest_attack", "surprise", "", FaceTier.Tier.MEDIUM);
+        beat(winner, YukkuriAction.LUNGE_RAM, "contest_attack", standoff(winner), "", FaceTier.Tier.MEDIUM);
+        beat(loser, YukkuriAction.LUNGE_RAM, "contest_attack", standoff(loser), "", FaceTier.Tier.MEDIUM);
         logFacing("windup");
     }
 
