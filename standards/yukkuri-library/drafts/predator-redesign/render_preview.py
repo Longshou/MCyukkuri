@@ -187,10 +187,10 @@ def detail_sheet(stage):
     """Keep the jaw, cheeks and side tie legible without enlarging a thumbnail."""
     frames, labels = [], []
     for model, name in [('flandre', '芙兰'), ('remilia', '蕾米莉亚')]:
-        for angle, face, label in [(-30, 'neutral', '侧发'), (0, 'biting', '咬取'),
-                                   (0, 'open_smile', '张嘴笑'), (0, 'yawn_b', '哈欠')]:
+        for angle, face, label in [(0, 'neutral', '正面'), (-30, 'neutral', '斜前方'),
+                                   (0, 'angry', '生气'), (0, 'open_smile', '张嘴笑')]:
             opts = argparse.Namespace(
-                model=model, prop=None, clip='predator_bite' if face == 'biting' else 'idle',
+                model=model, prop=None, clip='idle',
                 face=face, partner=None, before=None, size=[280, 232], view=[angle, 6], node='node',
                 camera=[0, 6.8, 1.8, 13.0] if angle else [0, 6.8, 0, 11.6])
             frames.append(preview.render_strip(opts, stage, [.2])[0])
@@ -202,13 +202,13 @@ def detail_sheet(stage):
 
 def build_comparison_page(topic, decision, register_inbox=True):
     """Build the official old-vs-new comparison page using scripts/preview.py faces + video (--before-rev origin/main)."""
-    title = '捕食种 · 芙兰侧发与小虎牙嘴型'
+    title = '捕食种 · 蕾米和芙兰的短刘海'
     with patched_preview_for_draft():
         face_args = argparse.Namespace(
             command='faces', topic=topic, title=title,
             pair=[
-                '咬取|predator_bite|biting|biting|0.2s',
                 '待机与小虎牙|idle|neutral|neutral|0s',
+                '咬取|predator_bite|biting|biting|0.2s',
                 '张嘴笑|idle|open_smile|open_smile|0s',
                 '哈欠|idle|yawn_b|yawn_b|0s',
                 '大哭|idle|cry|cry|0s',
@@ -269,7 +269,7 @@ def main():
     ap.add_argument('--selfcheck', action='store_true', help='render offline inspection strips into .local/tmp/')
     ap.add_argument('--compare', action='store_true', help='generate old-vs-new preview.py page and register in inbox')
     ap.add_argument('--topic', default='predator-redesign')
-    ap.add_argument('--decision', default='请看芙兰的侧发是否贴合，蕾米和芙兰张嘴咬、笑、打哈欠时是否还显得太凶。')
+    ap.add_argument('--decision', default='请看短刘海是否自然、眉眼是否清楚。两种的腮红均沿用公共表情。')
     ap.add_argument('--no-inbox', action='store_true')
     args = ap.parse_args()
     if args.selfcheck:

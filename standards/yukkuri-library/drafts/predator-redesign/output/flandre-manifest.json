@@ -2,8 +2,8 @@
   "status": "draft_pending_user_approval",
   "scope": "adult flandre draft only (no assembled or runtime changes)",
   "audit": {
-    "part_count": 82,
-    "triangle_count": 7754,
+    "part_count": 83,
+    "triangle_count": 7690,
     "bone_count": 273,
     "hair_top_y": 10.09,
     "cap_height_span": [
@@ -12,11 +12,11 @@
     ],
     "cap_volume_height": 5.642,
     "bang_z_range_below_y8": [
-      -5.43,
-      -4.01
+      -5.4,
+      -3.97
     ],
     "body_front_z": -4.83,
-    "hair_above_band_max_norm_r": 0.914,
+    "hair_above_band_max_norm_r": 0.903,
     "back_hair_z_at_wing_root": 5.834,
     "wing_root_z": 5.62,
     "wing_root_embed": 0.214

@@ -1,4 +1,4 @@
-"""Isolated bow and felt study. All generated files stay in the current worktree's .local."""
+"""Isolated block-cut hair study. All generated files stay in the current worktree's .local."""
 from pathlib import Path
 import base64
 import json
@@ -7,7 +7,7 @@ import sys
 from unittest.mock import patch
 
 from PIL import Image
-from millinery import accessories
+from hair import hairstyle
 
 LIB = Path(__file__).resolve().parents[2]
 ROOT = LIB.parents[1]
@@ -24,40 +24,50 @@ MODELS = ('reimu', 'marisa')
 def customize(species, fit, source, textures):
     model = preview.read(source)
     bb = preview.read(LIB / f'assembled/{species}/{species}.bbmodel')
-    study = accessories(species)
+    study = hairstyle(species)
     changed = set()
-    pivots = {b['index']: b['pivot'] for b in fit['bone_pivots']}
-    for p in fit['parts']:
-        name, index = p['name'], p['part_index']
+    shells = {p['name']:p for p in fit['parts']}
+    slices = sorted((b['pivot'][1],i) for i,b in enumerate(model['bones'])
+                    if b['name'].startswith('soft_head_slice_'))
+
+    def binding(y):
+        # Match the existing fit layer's two-slice skinning, including
+        # clamping above the last slice under the headwear.
+        i = max(0,min(len(slices)-2,sum(h<=y for h,_ in slices)-1))
+        lo,a = slices[i]
+        hi,b = slices[i+1]
+        return [a,b,round(max(0,min(1,(y-lo)/(hi-lo))),7)]
+
+    for index,raw in enumerate(model['parts']):
+        name = raw['name']
         if name not in study.parts:
             continue
-        e, raw = bb['elements'][index], model['parts'][index]
-        assert name == e['name'] == raw['name']
+        p = shells.get(name)
+        if p is None:
+            p = dict(name=name, part_index=index)
+            fit['parts'].append(p)
+        e = bb['elements'][index]
+        assert name == e['name'] and p['part_index']==index
         changed.add(index)
-        bone = p['weights'][0]
-        assert p['weights'] == [bone,bone,0]*(len(p['weights'])//3)
-        assert e['bone'] == model['bones'][bone]['name']
-        offset = [a-b for a,b in zip(model['bones'][bone]['pivot'],pivots[bone])]
         mesh, points, faces, indices = {}, {}, {}, []
         for j,triangle in enumerate(study.parts[name]):
             tri, uv = [], {}
             for v in triangle:
                 row = tuple(round(x,7) for x in v)
                 indices.append(mesh.setdefault(row, len(mesh)))
-                pt = tuple(round(row[i] + offset[i], 6) for i in range(3))
+                pt = tuple(round(row[i], 6) for i in range(3))
                 key = points.setdefault(pt, str(len(points)))
                 tri.append(key)
                 uv[key] = [c * 256 for c in row[3:]]
             assert len(set(tri)) == 3
             faces[str(j)] = dict(vertices=tri, uv=uv, texture=0)
-        # Expanded parts use the loader's replacement mesh path. Each binding
-        # remains on the exact same rigid bone as its original cubic shell.
+        # Replacement parts retain their original slots and outliner IDs.
         p.update(inplace=False, vertices=[x for row in mesh for x in row],
-                 indices=indices, weights=[bone,bone,0]*len(mesh))
+                 indices=indices, weights=[w for row in mesh for w in binding(row[1])])
         bb['elements'][index] = dict(name=name, type='mesh', origin=[0]*3, rotation=[0]*3,
                                      vertices={key: pt for pt, key in points.items()}, faces=faces,
                                      bone=e['bone'], uuid=e['uuid'])
-    assert len(study.parts) == len(changed) == (36 if species == 'reimu' else 21)
+    assert len(study.parts) == len(changed) == (22 if species == 'reimu' else 21)
     assert max(model['vertices'][4::8]) < .75
     assert all(max(p['vertices'][4::5]) < .75 for p in fit['parts'] if p['part_index'] not in changed)
     files = sorted((ROOT / ASSETS / 'textures/entity' / species).glob('*.png'))
@@ -121,11 +131,11 @@ def compare(video):
         with patch.object(preview, 'ROOT', STAGE), patch.object(preview.subprocess, 'run', local_node):
             return renderer(*args, **kwargs)
 
-    common = [TOPIC, '--title', '灵梦与魔理沙 · 蝴蝶结和魔女帽', '--before-rev', 'origin/main',
+    common = [TOPIC, '--title', '灵梦与魔理沙 · 方块发束精修', '--before-rev', 'origin/main',
               '--size', '420', '380', '--no-inbox', '--model', *MODELS]
     with patch.object(preview, 'render_strip', render), patch.object(preview, 'OUT', OUT.parent):
         cmds = [['faces', *common, '--view', '16', '9', '--pair', '待机|idle|neutral|neutral|0s',
-                 '--decision', '请看右侧红结、卷檐和帽尖的轮廓，以及动作中头饰与头发的贴合。现用模型未替换。']]
+                 '--decision', '请看右侧刘海、侧发和后发的层次与方块质感。头饰和辫子保持原样，未替换游戏模型。']]
         if video:
             cmds.append(['video', *common, '--append', '--view', '0', '8', '--view', '48', '13', '--view', '145', '12',
                          '--clip', 'waddle@open_smile', 'stretch@angry'])
@@ -135,6 +145,23 @@ def compare(video):
                     raise RuntimeError('preview failed')
 
 
+def attach_portraits():
+    """Append studio stills only to the page for the same hair export."""
+    target = OUT / 'index.html'
+    page = target.read_text(encoding='utf-8')
+    images = ''
+    for species, name in zip(MODELS, ('灵梦', '魔理沙'), strict=True):
+        image = OUT / (species+'.png')
+        if image.stat().st_mtime_ns < (OUT / (species+'.bbmodel')).stat().st_mtime_ns:
+            raise ValueError('Stale portrait: ' + species)
+        images += preview.media(image.name, name+' · Blender 静态模型')
+    if images not in page:
+        target.write_text(page.replace('</body>', images+'</body>'), encoding='utf-8')
+
+
 if __name__ == '__main__':
-    build()
-    compare('--video' in sys.argv)
+    if '--portraits' in sys.argv:
+        attach_portraits()
+    else:
+        build()
+        compare('--video' in sys.argv)

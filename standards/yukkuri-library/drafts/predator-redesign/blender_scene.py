@@ -13,7 +13,8 @@ from mathutils import Matrix, Vector
 
 HERE = Path(__file__).resolve().parent
 SOURCE = HERE / 'output'
-OUT = HERE.parents[3] / '.local/previews/predator-redesign'
+LOCAL = HERE.parents[3] / '.local'
+OUT = LOCAL / 'previews/predator-redesign'
 
 
 def xyz(x, y, z):
@@ -103,7 +104,9 @@ def assemble(scene, model, mat):
             obj.location.y = -(.04 + .05 * layer[name.split('_')[1]])
             obj.visible_shadow = False
         else:
-            group = 'Body' if name in ('rounded_rump_mark', 'predator_body_surface') else 'Hair'
+            group = 'Body' if name in ('rounded_rump_mark', 'predator_body_surface', 'rounded_body_surface') else 'Hair'
+            if name.startswith(('bow_', 'hat_', 'brim_')):
+                group = 'Bonnet'
             obj = add(group, name, geometry(model, part))
         obj.data.materials.append(mat)
     return add
@@ -157,10 +160,21 @@ def studio(scene, add):
     bpy.context.view_layer.update()
     direction = Vector((12, -44, 8))
     right = Vector((-direction.y, direction.x, 0)).normalized()
-    span = [right.dot(obj.matrix_world @ v.co - center) for obj in bpy.data.collections['Wings'].objects
-            if obj.type == 'MESH' for v in obj.data.vertices]
+    wings = bpy.data.collections.get('Wings')
+    subject = wings.objects if wings else scene.objects
+    points = [obj.matrix_world @ v.co - center for obj in subject if obj.type == 'MESH'
+              and obj.name != 'Floor' for v in obj.data.vertices]
+    span = [right.dot(p) for p in points]
     center += right * ((min(span) + max(span)) / 2)
-    scene.camera.data.ortho_scale = max(29, (max(span) - min(span)) * 1.18)
+    scale = (max(span) - min(span)) * 1.18
+    if wings:
+        scale = max(29, scale)
+    else:
+        up = direction.cross(right).normalized()
+        height = [up.dot(p) for p in points]
+        center += up * ((min(height) + max(height)) / 2)
+        scale = max(scale, (max(height) - min(height)) * 1.58)
+    scene.camera.data.ortho_scale = scale
     aim(scene.camera, center + direction)
     for area in bpy.context.screen.areas:
         if area.type == 'VIEW_3D':
@@ -177,12 +191,20 @@ def build(ident):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     scene.name = ident.title()
-    model = json.loads((SOURCE / f'{ident}.json').read_text(encoding='utf-8'))
-    folder = SOURCE / 'textures' / ('' if ident == 'remilia' else ident)
+    if ident in ('reimu', 'marisa'):
+        assets = LOCAL / 'tmp/bonnet-study/src/main/resources/assets/mcyukkuri'
+        source = assets / f'{ident}-studio.json'
+        folder = assets / 'textures/entity' / ident
+        dest = LOCAL / 'previews/bonnet-study'
+    else:
+        source = SOURCE / f'{ident}.json'
+        folder = SOURCE / 'textures' / ('' if ident == 'remilia' else ident)
+        dest = OUT
+    model = json.loads(source.read_text(encoding='utf-8'))
     add = assemble(scene, model, atlas_material(folder / 'neutral.png'))
     studio(scene, add)
-    scene.render.filepath = str(OUT / f'{ident}.png')
-    bpy.ops.wm.save_as_mainfile(filepath=str(OUT / f'{ident}.blend'))
+    scene.render.filepath = str(dest / f'{ident}.png')
+    bpy.ops.wm.save_as_mainfile(filepath=str(dest / f'{ident}.blend'))
     bpy.ops.render.render(write_still=True)
 
 

@@ -316,8 +316,9 @@ def compose_face_atlas(base_atlas, preset_id, recipe, boxes):
     atlas = base_atlas.copy()
     source = 'angry' if preset_id == 'biting' else preset_id
     with Image.open(ASSETS / 'textures/entity/marisa' / (source+'.png')) as image:
-        for box in boxes.values():
-            atlas.paste(image.crop(box).convert('RGBA'), box[:2])
+        shared = image.convert('RGBA')
+    for box in boxes.values():
+        atlas.paste(shared.crop(box), box[:2])
     mouth = boxes['face_mouth']
     if preset_id in recipe['fang_mouths']:
         tile = fp.draw_grid(recipe['fang_mouths'][preset_id])
@@ -331,7 +332,13 @@ def compose_face_atlas(base_atlas, preset_id, recipe, boxes):
     atlas.paste(tile.resize((mouth[2]-mouth[0],mouth[3]-mouth[1]), Image.Resampling.NEAREST), mouth[:2])
     if not source.startswith('remains_'):
         recolor_ruby_eyes(atlas, [boxes['face_eye_left'], boxes['face_eye_right']], recipe['palette'])
-    return fp.recolor_brows(atlas, recipe['id'])
+    atlas = fp.recolor_brows(atlas, recipe['id'])
+    # Compare the complete shared slots, including transparency and puff glints.
+    for side in ('left', 'right'):
+        box = boxes['face_blush_' + side]
+        if atlas.crop(box).tobytes() != shared.crop(box).tobytes():
+            raise ValueError(f"{recipe['id']}/{preset_id}: altered shared blush on {side}")
+    return atlas
 
 
 def variant_recipe(shared, ident):
@@ -401,7 +408,7 @@ def build_hair(recipe):
     out = []
     # One continuous scalp, still closed if the cap is removed.
     scalp = [rounded_box(0, y, z, w, d) for y, z, w, d in (
-        (7.26,.23,5.95,5.24), (7.73,.28,6.21,5.27), (8.46,.28,6.17,4.92), (9.12,.30,5.76,4.54),
+        (7.60,.23,5.95,5.24), (7.91,.28,6.21,5.27), (8.46,.28,6.17,4.92), (9.12,.30,5.76,4.54),
         (9.65,.32,4.98,3.92), (9.97,.35,3.77,3.11), (10.09,.35,2.26,2.02))]
     out.append(loft('predator_hair_crown', scalp, 'hair', 'hair'))
 
@@ -416,21 +423,33 @@ def build_hair(recipe):
             return (u, v + scale*(rows[-1][0]-rows[j+1][0]), r, v + scale*(rows[-1][0]-rows[j][0]))
         out.append(loft('predator_'+name, [rounded_box(x,y,z,w,d) for y,x,z,w,d in rows], bone, paint))
 
-    # A swept centre tuft and two unequal pairs define the brow openings.
-    # z is measured from the common forehead; keep the inside lip buried.
-    bangs = [(-5.10,1.17,5.69,-.35,.24), (-3.02,1.26,6.94,-.30,.08),
-             (-.34,1.63,5.68,.79,0), (2.54,1.56,6.99,.49,.09), (5.08,1.24,5.98,.24,.25)]
-    for i, (x, w, bottom, sweep, inset) in enumerate(bangs):
-        if recipe['id'] == 'flandre':
-            x, sweep = -x, -sweep
-        z = -flat + inset
+    # Broad, offset lower spans keep the part short and free of the
+    # eyebrows. A single step on one edge breaks the outline at the tip.
+    # Each row holds tip and root spans, tip height, step and inset.
+    if recipe['id'] == 'remilia':
+        fringe = [
+            (-6.13,-4.33, -5.87,-3.53, 6.71, .57,.25),
+            (-4.93,-2.37, -4.40,-1.49, 7.54,-.43,.10),
+            (-2.85,  .28, -1.89, 1.49, 7.13,-1.46,0),
+            ( -.12, 2.45,   .66, 3.73, 7.38, 1.06,.14),
+            ( 1.98, 4.78,  2.66, 5.15, 7.63,-.58,.06),
+            ( 4.35, 6.21,  3.94, 5.93, 6.92,-.60,.26)]
+    else:
+        fringe = [
+            (-6.10,-4.27, -5.80,-3.67, 6.97, .45,.20),
+            (-4.69,-1.32, -5.22,-2.41, 7.55, .61,.12),
+            (-1.90,  .85, -2.93,  .18, 7.26,-.79,.03),
+            (  .48, 3.43,  -.21, 2.96, 7.39, 2.07,.13),
+            ( 2.91, 4.82,  2.06, 4.81, 7.59, .56,.06),
+            ( 4.44, 6.20,  3.68, 5.82, 6.70,-.52,.24)]
+    for i, (a, b, root_a, root_b, y, step, inset) in enumerate(fringe):
         rows = []
-        for height, width, shift, dz in (
-            (bottom,.29,1,.09), (bottom+.31,.31,.95,.08),
-            (bottom+.37,.56,.84,.04), (bottom+.77,.59,.76,.03),
-            (bottom+.84,.88,.6,0), (8.19,1,.27,0), (8.82,.97,.1,.21), (9.63,.81,0,.76)):
-            # Fold the two outside locks around the temples.
-            rows.append((height, x + sweep*shift, z + dz + .54, w*width, .54))
+        for height, blend, cut, depth in (
+                (y, 0, 1, .12), (y+.23,.06,1,.06), (y+.31,.13,0,.04),
+                (8.21,.43,0,0), (8.78,.78,0,.21), (9.53,1,0,.75)):
+            left = a+(root_a-a)*blend - min(0,step)*cut
+            right = b+(root_b-b)*blend - max(0,step)*cut
+            rows.append((height, (left+right)/2, -flat+inset+depth+.55, (right-left)/2, .55))
         lock('bang_'+str(i), 'bangs', rows)
 
     # Tuck two cheek curls under the outer fringe. The adjacent panels flare

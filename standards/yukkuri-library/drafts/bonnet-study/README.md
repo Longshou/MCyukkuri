@@ -1,9 +1,18 @@
-# 灵梦与魔理沙的头饰候选
+# 灵梦与魔理沙 · 方块发束精修
 
-本目录只制作成体外观对照。灵梦的红结从结心向外展开，结面带两道立体褶，外侧有浅色窄边和六瓣花边，身后垂下两条燕尾飘带。魔理沙的帽檐两侧向上卷，帽冠从贴合头发的圆角底座逐渐收成弯尖，正面有偏向一侧的浅色大结。造型参考[库内标准角色](../../style-refs/README.md)。
+本目录只制作成体发型候选。两种刘海都保留宽平的切面和错落的方块发梢，眉毛上方留空。灵梦用了偏短的叠层刘海，魔理沙的中束往另一侧偏，侧发与后发长短不一。发色沿用[库内标准角色](../../style-refs/README.md)，用小块高光表现转折。红结、魔女帽、缎带、辫子、可动鬓发、身体与五官不变。
 
-在完整工作树执行 `<py> standards/yukkuri-library/drafts/bonnet-study/author.py --video`。省略 `--video` 只做静态对照。生成器读取已选用的角色模型、贴图及其适配数据，只在当前工作树的 `.local/tmp/bonnet-study/` 构建副本。可编辑的 `reimu.bbmodel`、`marisa.bbmodel` 与对照页 `index.html` 写入 `.local/previews/bonnet-study/`。脚本不发布、不替换游戏资源。
+在完整工作树执行 `<py> standards/yukkuri-library/drafts/bonnet-study/author.py --video`。省略 `--video` 只生成静态对照。生成器从已选用的角色模型、贴图和适配数据读取原件，只在本工作树的 `.local/tmp/bonnet-study/` 构建副本。可编辑的 `reimu.bbmodel`、`marisa.bbmodel` 和对照页 `index.html` 写入 `.local/previews/bonnet-study/`。脚本不发布、不替换游戏资源。
 
-[头饰制作脚本](millinery.py)用连续的截面重建头饰，检查退化三角面和每条边的对向连接。沿用原部件名称、挂点、骨骼和动画，按头饰的刚性绑定输出替换网格，保留发束与表情部件。色板只占用图集底部的空白区。头饰三角编号已改变，徽章挂点和脱落道具未纳入候选，采用前需按新网格重新适配。
+[发束脚本](hair.py)根据横截面生成发束，检查退化三角面和每条边的对向连接。保留部件名称、层级与动画，按新顶点高度在原头部相邻切片之间插值。发束贴图只用图集底部空白区。对照页由 `scripts/preview.py` 与 `origin/main` 同机位渲染，覆盖待机、微笑行走和生气伸长。
 
-生成后运行 `node standards/yukkuri-library/drafts/bonnet-study/check_poses.cjs`。检查器用离线姿势引擎采样现有动作、表情区间及各待机脸，检查顶点数值和相邻头饰部件的三轴投影。投影重叠仍可能有穿插。对照页由 `scripts/preview.py` 与 `origin/main` 同机位渲染，可从正面、斜前方和斜后方查看微笑行走和生气伸长时的轮廓与贴合度。
+生成后运行 `node standards/yukkuri-library/drafts/bonnet-study/check_poses.cjs`。检查器在离线姿势引擎中对照原件，核对骨骼、徽章三角面位置以及所有未改部件的顶点、UV 和权重。采样现有动作、表情区间和各待机脸，检查有限数值及相邻发束的三轴投影。投影重叠仍可能有穿插，需另看正面、斜前方和斜后方录像。
+
+需要大图时，在对照页生成后依次执行以下命令。静态网格来自检查器已核对过的适配结果，与捕食种共用[布光和材质](../predator-redesign/blender_scene.py)。
+
+```powershell
+$dir = 'standards/yukkuri-library/drafts'
+node "$dir/bonnet-study/check_poses.cjs" --studio
+& 'D:/Blender/blender.exe' -b --factory-startup --python-exit-code 1 -P "$dir/predator-redesign/blender_scene.py" -- reimu marisa
+<py> "$dir/bonnet-study/author.py" --portraits
+```

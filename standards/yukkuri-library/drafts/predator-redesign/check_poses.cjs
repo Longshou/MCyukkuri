@@ -15,7 +15,32 @@ const faces = library('face_library').models;
 const living = library('living').variants;
 const keys = obj => Object.keys(obj).sort();
 
+// Compare against another standard body independently of the Marisa import.
+// Bone and part indices differ by species, so resolve them by name first.
+function blush(model) {
+    const {parts,bones,vertices,weights,expression_patches} = model;
+    return ['face_blush_left','face_blush_right'].map(name => {
+        const index = parts.findIndex(p => p.name === name);
+        assert(index >= 0, model.id+' missing '+name);
+        const {start,count,feature_bone} = parts[index];
+        const patches = {};
+        for (const [face,edits] of Object.entries(expression_patches)) {
+            const patch = edits.find(edit => edit.index === index);
+            if (patch) patches[face] = patch.vertices;
+        }
+        return {
+            slot: bones[feature_bone].name,
+            mesh: vertices.slice(8*start,8*(start+count)),
+            binding: weights.slice(start,start+count).map(([a,b,t]) => [bones[a].name,bones[b].name,t]),
+            patches
+        };
+    });
+}
+
+const commonBlush = blush(read(path.join(assets, 'yukkuri', 'reimu.json')));
+
 function checkRig(model, live, revision) {
+    assert.deepEqual(blush(model),commonBlush,model.id+' shared blush');
     const {bones, vertices, parts, weights, id} = model;
     const names = bones.map(b => b.name);
     assert.deepEqual(names, live.bones.map(b => b.name));
