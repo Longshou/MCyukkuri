@@ -153982,9 +153982,9 @@
    "events": [
     "afraid"
    ],
-   "japanese": "ゆぅぅ……たすけてぇ……こわい ものが きたよぉ……",
-   "chinese": "油呜呜……救命呀……可怕的家伙靠过来了……",
-   "english": "Yuuu... help... something scary is coming...",
+   "japanese": "ゆぅぅ……たすけてぇ……こわくて ゆっくり できないよぉ……",
+   "chinese": "油呜呜……救命呀……吓得没法油库里了哟……",
+   "english": "Yuuu... help... too scared to take it easy...",
    "origin": "project-original",
    "basis": "komicolle 40720 speech rules & wiki dialogue evidence; species-authentic multi-axis daily lines (docs/DIALOGUE_STYLE.md), project-original",
    "variant": "timid"
