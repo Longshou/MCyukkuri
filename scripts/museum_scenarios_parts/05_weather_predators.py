@@ -1504,14 +1504,22 @@ def _explorers(scene):
 
 def _explore_trace(window, trace):
     from demo_digest import moment_line
-    scene = 'marisa_explore_danger' if _uuid_text('marisa_explore_danger', 'captain') in window else 'marisa_explore'
+    from presentation_fit import cap, read
+    scene = next((s for s in (_trip, _danger, _loss) if _uuid_text(s, 'captain') in window), None)
+    if not scene:
+        return 'no expedition captain in the log'
     danger = scene == 'marisa_explore_danger'
-    actors = {_uuid_text(scene, name): name for name in ('captain', 'scout', 'parent', 'timid', 'neighbour')}
-    rows = json.loads((Path(__file__).resolve().parents[1] / 'src/main/resources/assets/mcyukkuri/yukkuri_presentation/moments.json')
-                      .read_text(encoding='utf-8'))['moments']
+    actors = {_uuid_text(scene, name): name for name in ('captain', 'scout', 'parent', 'timid', 'neighbour', 'guide', 'lost')}
+    # Colab's sparse checkout carries the runtime classifications and transitions.
+    assets = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/mcyukkuri/yukkuri_presentation'
+    rows = read(assets / 'moments.json')['moments']
+    fit = read(assets / 'presentation_fit.json')
+    tags = {name: (tag['family'], tag['fits']) for name, tag in fit['tags'].items()}
     required = {('captain', 'joy.explore_spark'), ('captain', 'joy.explore_rally'),
                 ('captain', 'joy.explore_depart'), ('scout', 'joy.explore_depart')}
-    if not danger:
+    if scene == _loss:
+        required = {('lost', 'fear.explore_lost'), ('captain', 'sad.explore_member_dead')}
+    elif not danger:
         required.update({('parent', 'fear.explore_family_watch'), ('captain', 'joy.explore_return'),
                          ('scout', 'joy.explore_return'), ('parent', 'joy.kin_return')})
     playing, seen, alarm, bad = {}, set(), {}, []
@@ -1523,7 +1531,7 @@ def _explore_trace(window, trace):
         tick = row['t']
         if row['k'] == 'pf':
             sem = row['sem']
-            if sem.startswith('joy.explore_') and actor not in ('captain', 'scout'):
+            if sem.startswith('joy.explore_') and actor not in ('captain', 'scout', 'guide', 'lost'):
                 return f'{actor} took part in {sem}'
             if row['shown']:
                 playing[actor] = row
@@ -1541,7 +1549,10 @@ def _explore_trace(window, trace):
         if not beat or 'explore_' not in beat['sem'] and beat['sem'] != 'joy.kin_return':
             continue
         step = rows[beat['row']]['steps'][0]
-        if face == step['faces'][-1][1] and (step['clip'] == 'idle' or clip == step['clip']):
+        expected = step['faces'][-1][1]
+        if beat['sem'] == 'joy.kin_return':
+            expected = cap(expected, fit['entries'][beat['sem']], fit['faces'], tags, fit)
+        if face == expected and (step['clip'] == 'idle' or clip == step['clip']):
             seen.add((actor, beat['sem']))
             print(moment_line(dict(kind='face', pos=f't={tick}', actor=actor, face=face, clip=clip,
                                    sem=beat['sem'], id=beat['row'], **{'from': 'row'})))
@@ -1590,14 +1601,51 @@ _danger = 'marisa_explore_danger'
 add(_danger, 'weather', '魔理沙探险遇蕾米，受惊逃回家', '遇险示警、逃跑和惊后收拢',
     '两只魔理沙结伴向东走，靠近路旁的玻璃房才看见里面饥饿的蕾米。看谁先惊叫，两只如何逃开，'
     '危险过去后仍然惊魂未定，收拢折返，不会马上笑起来。',
-    '约一分钟', [
+    '约一分半钟', [
         *_explorers(_danger),
         box(5, 0, 3, 15, 4, 10, 'minecraft:glass'), box(6, 0, 4, 14, 3, 9, 'minecraft:air'),
         yk('remilia', 9, 5, 'hunter', label='饿着的蕾米', uuid=uid(_danger, 'hunter'), yaw=90, nutrition=25, energy=95)],
     at_spawn=[f'yukkuri scenario relate {sel("captain")} {sel("scout")} 15'],
     env=DAY, spot='roaming', vantage=(-12, 9), protagonists=('captain', 'scout'),
     reads=[('读队长', f'yukkuri status {sel("captain")} raw'), ('读队友', f'yukkuri status {sel("scout")} raw')],
-    smoke=dict(ticks=1200, verify=_explore_trace, verify_trace=True,
+    # Full predator terror can take 700 ticks to ease. Allow the regroup and the walk back from the flight.
+    smoke=dict(ticks=1800, verify=_explore_trace, verify_trace=True,
                expect=[r'\[explore\] marisa [^\n]*decision=join', r'\[threat\] marisa [^\n]* flight away ',
                        r'\[explore\] marisa [^\n]*turn reason=shaken', r'\[explore\] marisa [^\n]*ended reason=home [^\n]*homeward=shaken'],
                forbid=_trip_forbid + [r'\[explore\] [^\n]*welcome captain=']))
+
+
+_loss = 'marisa_explore_loss'
+_lost_id = _uuid_text(_loss, 'lost')
+_prey_id = _uuid_text(_loss, 'scout')
+add(_loss, 'weather', '魔理沙探险掉队与失去队友', '走失呼唤与目击同伴遇难',
+    '北边的小魔理沙跟着亲油出发，在蛛网和土墙拐角掉队，看不见亲油后哭喊。'
+    '南边的魔理沙隔着玻璃招呼队友，饥饿的蕾米飞进围栏。看队长亲眼目睹或听见队友遇难后，脱险时低头哀伤。',
+    '约一分半钟', [
+        box(-22, 0, -13, -18, 0, -10, 'minecraft:cobweb'), box(-18, 0, -12, -18, 0, -12, 'minecraft:air'),
+        box(-17, 0, -13, -3, 2, -13, 'minecraft:dirt'),
+        yk('marisa', -18, -14, 'guide', uuid=uid(_loss, 'guide'), yaw=-90, label='北边的亲油',
+           boldness=85, intelligence=75, extra='YukkuriDailyLife:{Boredom:98,Affection:10}', **pair_ready()),
+        yk('marisa', -18, -12, 'lost', uuid=uid(_loss, 'lost'), yaw=180, label='跟着亲油的子油', stage='child',
+           kin=kin_of(Mother=uid(_loss, 'guide')), boldness=35, intelligence=95, friendliness=95, **pair_ready()),
+        box(-19, 0, 11, -15, 6, 15, 'minecraft:glass'), box(-18, 0, 12, -16, 6, 14, 'minecraft:air'),
+        box(-19, 0, 8, -19, 2, 10, 'minecraft:glass'), box(-18, 0, 8, -16, 2, 8, 'minecraft:glass'),
+        yk('marisa', -18, 10, 'captain', uuid=uid(_loss, 'captain'), lead=True, yaw=-90, label='南边的队长',
+           boldness=85, intelligence=75, extra='YukkuriDailyLife:{Boredom:98,Affection:10}', **pair_ready()),
+        yk('marisa', -17, 12, 'scout', uuid=uid(_loss, 'scout'), yaw=180, label='围栏里的队友', stage='child',
+           boldness=32, intelligence=90, friendliness=95, **pair_ready())],
+    at_spawn=[f'yukkuri scenario relate {sel("captain")} {sel("scout")} 20'],
+    late=[Retry(yk('remilia', -16, 14, 'hunter', label='饥饿的蕾米', uuid=uid(_loss, 'hunter'), yaw=150,
+                   nutrition=8, energy=100), sel('scout'), tries=1, first=130)],
+    env=DAY, spot='roaming', vantage=(-10, 0, 90, 10), protagonists=('lost', 'captain'),
+    reads=[('读掉队的子油', f'yukkuri status {sel("lost")} raw'), ('读目击的队长', f'yukkuri status {sel("captain")} raw')],
+    smoke=dict(ticks=1800, verify=_explore_trace, verify_trace=True,
+               expect=[rf'\[explore\] marisa [^\n]*uuid={_lost_id} [^\n]*decision=join caller={_uuid_text(_loss, "guide")}',
+                       rf'\[explore\] marisa [^\n]*uuid={_lost_id} [^\n]*turn reason=lost_captain',
+                       rf'\[family\] marisa [^\n]*uuid={_lost_id} [^\n]*lost cry cue=LOST_CRY',
+                       rf'\[explore\] marisa [^\n]*uuid={_prey_id} [^\n]*decision=join caller={_uuid_text(_loss, "captain")}',
+                       rf'\[predator\] remilia [^\n]*prey selected target={_prey_id} ',
+                       rf'\[predator\] remilia [^\n]*prey bite target=\S+ uuid={_prey_id} [^\n]*alive=false '],
+               allow_fate=[dict(kind='death', who=f'uuid={_prey_id} ', match=r'cause=mob\b',
+                                why='The hungry Remilia kills the south expedition follower beside the witness.')],
+               forbid=_trip_forbid))

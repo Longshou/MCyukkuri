@@ -30,8 +30,9 @@ import net.minecraft.world.phys.Vec3;
 
 /** One body's longer stroll. Only the caller chooses a destination. A companion knows the call and its last sight of her. */
 public final class ExpeditionDrive extends Goal {
+    private static final int SIGHT_MEMORY = 240;
     private final YukkuriEntity body;
-    private long nextCheck, deadline, lastSeen;
+    private long nextCheck, deadline, lastSeen, answerAt;
     private double pressure;
     private UUID captain;
     private BlockPos origin, waypoint, leg;
@@ -170,7 +171,7 @@ public final class ExpeditionDrive extends Goal {
                     anchor = peer.position();
                     lastSeen = now();
                     if (!peer.expedition().leading()) turn("dispersed");
-                } else if (now() - lastSeen > 240) {
+                } else if (now() - lastSeen > SIGHT_MEMORY) {
                     captain = null;
                     turn("lost_captain");
                 }
@@ -192,7 +193,7 @@ public final class ExpeditionDrive extends Goal {
 
     /** Called only by the existing alarm, on seeing a danger or hearing a nearby alarm. */
     public boolean alarm() {
-        if (!active() || "loss".equals(homeward) || "alarm".equals(homeward)) return false;
+        if (!active() || mourning() || "loss".equals(homeward) || "alarm".equals(homeward)) return false;
         turn("alarm");
         return true;
     }
@@ -200,9 +201,11 @@ public final class ExpeditionDrive extends Goal {
     public void witnessedDeath(YukkuriEntity member, boolean kin) {
         if (!together(member)) return;
         if (member.getUUID().equals(captain)) captain = null;
-        turn("loss");
-        if (!kin) Performances.play(body, "sad.explore_member_dead", Facts.of("").relation(Performances.relation(body, member)));
+        // Kin bereave immediately. A fleeing companion droops when flight gives her the ground back.
+        turn(kin ? "loss" : Performances.relation(body, member).equals("friend") ? "friend_dead" : "member_dead");
     }
+
+    private boolean mourning() { return "friend_dead".equals(homeward) || "member_dead".equals(homeward); }
 
     private Facts answer() {
         return Facts.of("hello").band(leading() ? "proud" : traits().is(Gate.BOLDISH) ? "bold" : "");
@@ -220,6 +223,8 @@ public final class ExpeditionDrive extends Goal {
             begin(caller);
             lastSeen = now();
             anchor = caller.position();
+            SurfaceApproach.stopWalking(body);
+            answerAt = now() + Performances.notice(body);
             Performances.playNoticed(body, "joy.explore_depart", answer().to(caller));
         }
         return join;
@@ -285,16 +290,29 @@ public final class ExpeditionDrive extends Goal {
                 opening = Opening.PROUD;
                 Performances.play(body, "joy.explore_rally", Facts.of("").band("proud"));
             } else if (opening != Opening.CALL) rally();
-            else if (!body.faceHeld()) {
+            else {
                 opening = null;
+                // The call clip has finished. Its longer face hold must not reject the shorter departure.
+                if (body.reactionEntry().startsWith("joy.explore_rally")) body.cancelReaction();
                 Performances.play(body, "joy.explore_depart", answer());
                 GameplayLog.event(body, "explore", "depart destination={}", waypoint);
             }
             return;
         }
-        if (body.hasReaction() && (body.reactionEntry().startsWith("joy.explore_depart")
-                || body.reactionEntry().startsWith("fear.explore_regroup"))) return;
-        if ("alarm".equals(homeward)) {
+        // A child may already be at its starting point. Give the once-per-second family check a chance to call.
+        if (now() <= answerAt || separated() && body.family().stage() == Stage.JUVENILE && now() - lastSeen <= SIGHT_MEMORY + 20
+                || body.hasReaction() && (body.reactionEntry().startsWith("joy.explore_depart")
+                || body.reactionEntry().startsWith("fear.explore_regroup") || body.reactionEntry().startsWith("fear.explore_lost")
+                || body.reactionEntry().startsWith("sad.explore_member_dead"))) {
+            SurfaceApproach.stopWalking(body);
+            return;
+        }
+        if (mourning()) {
+            SurfaceApproach.stopWalking(body);
+            Performances.play(body, "sad.explore_member_dead", Facts.of("").relation("friend_dead".equals(homeward) ? "friend" : ""));
+            turn("loss");
+        } else if ("alarm".equals(homeward)) {
+            SurfaceApproach.stopWalking(body);
             if (body.mind().feeling().untilEased() > 0 || body.status().reactions().threat().source() != null) return;
             Performances.play(body, "fear.explore_regroup", Facts.of("wait_family")
                     .band(traits().is(Gate.TIMID) ? "scared" : ""));

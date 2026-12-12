@@ -149,7 +149,7 @@
   },
   "inputs": {
     "buckets": {
-      "src/main/java/io/github/longshou/": "1ff9ce5994779ef05b95fc5f7f54d49a610ca1bac75bf45d9dda6510e0bc31ce",
+      "src/main/java/io/github/longshou/": "d43d5524a98b15033342783f62b4f7b4d7efd273c586fc3541a0127ad5b2d7dc",
       "src/main/resources/assets/mcyukkuri/textures/": "849ef9d9774837a113fcb10bfdf9579b1f53d18ca34685fd8ee24b4a11306d01",
       "src/main/resources/assets/mcyukkuri/yukkuri/": "95570bf27bc4fd10c1c868c76fcad2024d83f7b74e922234b5936fca9a249754",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "561011f01b5b7b8852a19040992e5c91741a4605b3b21fd55802bd66fcd3b2bc",
@@ -211,9 +211,9 @@
     "buckets": {
       "art/audio/aquestalk/": "f3d3ea35677f0b14b772920a58ac8ee4787fdaaeadd81bfcccae7bfbcc5f7275",
       "art/audio/ecology/": "c10e37a831058d3c6afbd1e991cdac7fb4c8bddbedcc7ccd8ba210a2c70e4a62",
-      "scripts/": "50c4174cb6ed9bed54f3701e4b769b9277a96238e8044550a52cdb401c29a33d",
-      "scripts/museum_scenarios_parts/": "cb80a1b80c7c2ede1d5e8fc0fb558c792a242d1db3f4290a87a2242d9099e678",
-      "src/main/java/io/github/longshou/": "1ff9ce5994779ef05b95fc5f7f54d49a610ca1bac75bf45d9dda6510e0bc31ce",
+      "scripts/": "3631fc0e2196718e42aaa0542fd7a02b63a6279fe3b8cfef92bf66efdacc4cac",
+      "scripts/museum_scenarios_parts/": "c787dfc92e3d1a8df5a1f8bc7ec623b8a5f5e41d613379e716264769e0264cb7",
+      "src/main/java/io/github/longshou/": "d43d5524a98b15033342783f62b4f7b4d7efd273c586fc3541a0127ad5b2d7dc",
       "src/main/resources/": "01f84f7d4b539abbba8d180635d3d7c51de6cbe8875f053f4b5b85bafafad27b",
       "src/main/resources/assets/mcyukkuri/": "8590626ade6537fc66fc9b0134a60fd5ac6982f7a762d5a4ae893c39c518187b",
       "src/main/resources/assets/mcyukkuri/blockstates/": "1888ed3f8bf0821baef34508195ad2379ceb0cd7b040bff8bd253d4f84f99006",
