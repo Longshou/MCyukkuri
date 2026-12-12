@@ -302,7 +302,8 @@ public final class ThreatReaction {
         if (expedition && (!notice || danger == seen))
             Performances.play(y, "fear.explore_danger", Facts.of(event).band(y.life().personality().temperament().is(Gate.TIMID) ? "timid" : "").to(danger));
         else if (startle) Performances.play(y, "fear.watch_startle", Facts.of("watch_startle").to(danger));
-        else if (notice) Performances.play(y, "fear.alarm_notice", Facts.of(event).band(y.panicBand()).to(danger));
+        else if (notice) Performances.play(y, "fear.alarm_notice", Facts.of(event).band(y.panicBand()).to(danger),
+                danger == heard ? Performances.notice(y) : 0);
         else Performances.play(y, "fear.alarm_flight", Facts.of(event).band(y.panicBand()).to(danger));
     }
 

@@ -271,7 +271,12 @@ public final class ExpeditionDrive extends Goal {
         var listeners = witnesses(spoken);
         var seenOff = new HashSet<UUID>();
         boolean company = false;
-        for (var listener : listeners) company |= listener.body().expedition().joins(body, seenOff);
+        for (var listener : listeners) {
+            var peer = listener.body();
+            if (!peer.expedition().joins(body, seenOff)) continue;
+            company = true;
+            if (anchor == null && Senses.sees(body, peer)) anchor = peer.position();
+        }
         GameplayLog.event(body, "explore", "rally company={} destination={}", company, waypoint);
         if (!company && !traits().is(Gate.BOLDISH)) { end("no_company"); return; }
         seeOff(listeners, seenOff);
@@ -323,7 +328,7 @@ public final class ExpeditionDrive extends Goal {
     @Override public void tick() {
         if (!active()) return;
         if (opening != null) {
-            Motor.face(body, SurfaceApproach.yaw(body.position(), Vec3.atBottomCenterOf(waypoint)));
+            Motor.face(body, SurfaceApproach.yaw(body.position(), anchor != null ? anchor : Vec3.atBottomCenterOf(waypoint)));
             if (body.hasReaction()) return;
             if (opening == Opening.LOOK && traits().curious() >= Temperament.TOP16) {
                 opening = Opening.HOP;
@@ -341,8 +346,13 @@ public final class ExpeditionDrive extends Goal {
             }
             return;
         }
+        if (departing()) {
+            SurfaceApproach.stopWalking(body);
+            if (!leading()) Motor.face(body, SurfaceApproach.yaw(body.position(), anchor));
+            return;
+        }
         // Separation starts on the first tick past sight memory. The family check can precede it on that tick.
-        if (departing() || separated() && body.family().stage() == Stage.JUVENILE && now() - lastSeen <= SIGHT_MEMORY + 1 + 20
+        if (separated() && body.family().stage() == Stage.JUVENILE && now() - lastSeen <= SIGHT_MEMORY + 1 + 20
                 || body.hasReaction() && (body.reactionEntry().startsWith("joy.treasure_found")
                 || body.reactionEntry().startsWith("fear.explore_regroup") || body.reactionEntry().startsWith("fear.explore_lost")
                 || body.reactionEntry().startsWith("sad.explore_member_dead"))) {

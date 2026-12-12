@@ -1498,7 +1498,7 @@ def _explorers(scene):
     return [yk('marisa', -12, 1, 'captain', uuid=uid(scene, 'captain'), lead=True, label='队长', yaw=-90,
                boldness=85, intelligence=75, kin=kin_of(Mother=uid(scene, 'parent')) if scene == 'marisa_explore' else '',
                self_control=92, extra='YukkuriDailyLife:{Boredom:98,Affection:10}', **pair_ready()),
-            yk('marisa', -13, 2 if scene == 'marisa_explore' else 0, 'scout', uuid=uid(scene, 'scout'), label='好奇的魔理沙', yaw=-90, stage='child',
+            yk('marisa', -11, 2 if scene == 'marisa_explore' else 0, 'scout', uuid=uid(scene, 'scout'), label='好奇的魔理沙', yaw=90, stage='child',
                boldness=75, intelligence=80, self_control=92, **pair_ready())]
 
 
@@ -1641,25 +1641,28 @@ def _explore_trace(window, trace):
 _trip_forbid = [r'expedition_roster_separated', r'\[body\][^\n]* invariant\b', r'\[explore\] (?:reimu|chen) [^\n]* decision=join']
 _trip = 'marisa_explore'
 _trip_x, _trip_z = BY_ID['weather'].spots['roaming']
-_trip_den, _ = den(_trip_x - 12, _trip_z)
+_trip_den, _ = den(_trip_x - 18, _trip_z)
 _trip_neighbours = ('captain', 'scout', 'timid', 'parent', 'neighbour')
 add(_trip, 'weather', '魔理沙招伴探险，衔宝回家', '张望招伴、家人目送与归来',
-    '洞口的魔理沙无聊又好奇，朝东张望后招呼同伴。好奇的魔理沙应声跟上，胆小的魔理沙和邻居橙留下。'
+    '洞前空地的魔理沙无聊又好奇，朝东张望后招呼同伴。好奇的魔理沙应声跟上，胆小的魔理沙和邻居橙留下。'
     '看灵梦亲油担心地目送，队长沿途发现紫水晶碎片，衔回洞口后挺胸，家人欢迎她回来。',
     '约一分钟', [
         *_trip_den,
-        box(-18, 0, 1, -14, 0, 5, 'minecraft:oak_fence'), box(-17, 0, 2, -15, 0, 4, 'minecraft:air'),
+        # The mound is west of both walkers. Keep the onlookers south of the trail and the entrance clear.
+        box(-20, 0, 3, -8, 0, 8, 'minecraft:oak_fence'),
+        box(-19, 0, 4, -15, 0, 7, 'minecraft:air'), box(-13, 0, 4, -9, 0, 7, 'minecraft:air'),
         *_explorers(_trip),
-        yk('reimu', -15, 2, 'parent', label='亲油', uuid=uid(_trip, 'parent'), yaw=-90, boldness=18, attachment=95),
-        yk('marisa', -12, 3, 'timid', label='胆小的魔理沙', uuid=uid(_trip, 'timid'), yaw=-90, stage='child',
+        yk('reimu', -17, 5, 'parent', label='亲油', uuid=uid(_trip, 'parent'), yaw=-135, boldness=18, attachment=95),
+        yk('marisa', -12, 5, 'timid', label='胆小的魔理沙', uuid=uid(_trip, 'timid'), yaw=180, stage='child',
            boldness=15, intelligence=25, friendliness=20),
-        yk('chen', -11, 3, 'neighbour', label='邻居', uuid=uid(_trip, 'neighbour'), yaw=90, boldness=85, intelligence=75),
+        yk('chen', -10, 6, 'neighbour', label='邻居', uuid=uid(_trip, 'neighbour'), yaw=135, boldness=85, intelligence=75),
         item('minecraft:amethyst_shard', 1, 10, 1)],
-    at_spawn=[home('captain', -12, -1),
+    at_spawn=[home('captain', -18, -1),
               *[f'yukkuri scenario relate {sel(a)} {sel(b)} 15'
                 for i, a in enumerate(_trip_neighbours) for b in _trip_neighbours[i+1:]]],
-    env=DAY, spot='roaming', vantage=(-12, 9),
-    protagonists=('captain', 'scout'),
+    env=DAY, spot='roaming', vantage=(-7, -5, 40, 18, 2),
+    protagonists=('scout', 'captain'), demo_offset=(-.7, .82, 1.65), demo_ticks=1180,
+    demo_track=((185, 'parent'), (285, 'scout'), (790, 'parent')),
     reads=[(f'读{label}', f'yukkuri status {sel(name)} raw') for name, label in
            (('captain', '队长与宝物'), ('scout', '队友'), ('timid', '留守的魔理沙'), ('parent', '亲油'))],
     smoke=dict(ticks=1400, verify=_explore_trace, verify_trace=True,
@@ -1681,7 +1684,8 @@ add(_danger, 'weather', '魔理沙探险遇蕾米，受惊逃回家', '遇险示
         box(13, 0, 3, 23, 4, 10, 'minecraft:glass'), box(14, 0, 4, 22, 3, 9, 'minecraft:air'),
         yk('remilia', 17, 5, 'hunter', label='饿着的蕾米', uuid=uid(_danger, 'hunter'), yaw=90, nutrition=25, energy=95)],
     at_spawn=[f'yukkuri scenario relate {sel("captain")} {sel("scout")} 15'],
-    env=DAY, spot='roaming', vantage=(-8, 7), protagonists=('captain', 'scout'),
+    env=DAY, spot='roaming', vantage=(-8, -6, 30, 16, 2), protagonists=('scout', 'captain'),
+    demo_track=((265, 'hunter'), (410, 'scout')), demo_offset=(-.6, .75, 1.65), demo_ticks=1760,
     reads=[('读队长', f'yukkuri status {sel("captain")} raw'), ('读队友', f'yukkuri status {sel("scout")} raw')],
     # A second sighting on the way back can add another 700-tick fright before the final walk home.
     smoke=dict(ticks=2600, verify=_explore_trace, verify_trace=True,

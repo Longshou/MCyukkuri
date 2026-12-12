@@ -20,12 +20,17 @@ public final class Performances {
     private static final Set<String> FALLBACKS = ConcurrentHashMap.newKeySet();
 
     public static boolean play(YukkuriEntity body, String semantic, Facts facts) {
+        return play(body, semantic, facts, 0);
+    }
+
+    /** Show the reaction immediately even when the listener needs a moment to answer aloud. */
+    public static boolean play(YukkuriEntity body, String semantic, Facts facts, int speechDelay) {
         String family = Moments.performanceFamily(semantic);
         String row = Moments.performanceRow(semantic, facts);
         if (!ExpressionClips.hasClip(body.assetId(), Moments.clip(row))) fallback(body, semantic, row, family);
         fit(body, semantic, row, family);
         boolean shown = body.showPerformance(feeling(semantic, row), row, face(semantic, facts), facts.line(), facts.listener(),
-                facts.onSpoken());
+                facts.onSpoken(), speechDelay);
         TraceRecorder.performed(body, semantic, row, facts, shown);
         return shown;
     }

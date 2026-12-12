@@ -388543,7 +388543,7 @@
     "species": "*",
     "age": "*",
     "events": [
-      "shaken_after"
+      "shaken_over"
     ],
     "ticks": 83,
     "sound": "",

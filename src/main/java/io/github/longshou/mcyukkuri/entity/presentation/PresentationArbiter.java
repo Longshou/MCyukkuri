@@ -270,7 +270,11 @@ public final class PresentationArbiter {
         String keepsake = e.keepsake().pendingDeclared();
         String weather = e.status().reactions().weather().pendingDeclared();
         String encounter = e.getNavigation() instanceof YukkuriGroundNavigation nav ? nav.pendingDeclared() : "";
-        boolean fresh = (!keepsake.isEmpty() && declared(e, keepsake).equals(shownFace))
+        // A one-shot row declares its face at preparation, before the gesture reaches its accent.
+        String row = state.reactionMoment();
+        boolean fresh = (e.getAnimationStartTick() == now && !row.isEmpty() && !Moments.loop(row)
+                && e.getAnimationId().equals(Moments.clip(row)) && shownFace.equals(state.reactionFace()))
+                || (!keepsake.isEmpty() && declared(e, keepsake).equals(shownFace))
                 || (!weather.isEmpty() && declared(e, weather).equals(shownFace))
                 || (!encounter.isEmpty() && declared(e, encounter).equals(shownFace))
                 || (!noted.isEmpty() && noted.stream().anyMatch(b -> declared(e, b.face()).equals(shownFace)));

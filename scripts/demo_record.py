@@ -15,7 +15,7 @@ existing predator kill/cap rule (matching `trim_to_story`; opt out with `--no-ea
 scene records its full demo window), and retries any failed/crashed scene once before reporting it by name.
 Default `--step 1 --tick-rate 5` records every game tick at 1x 20 fps (dual-protagonist scenes use 2 tps and
 composite side-by-side). `--camera auto` derives close-up follow targets from `protagonists` / `smoke.commands` /
-`scn_lead` / first tagged yukkuri, honors `demo_ticks` and `demo_offset`, and shifts within a ±65° front arc when
+`scn_lead` / first tagged yukkuri, honors `demo_track`, `demo_ticks` and `demo_offset`, and shifts within a ±65° front arc when
 occluded. Burns Chinese-only subtitles with cached bands and pipes raw RGB frames directly into `ffmpeg` (no temp
 PNG round-trip), writes `.local/previews/demo-<scene>/` (`subtitles.json`, `frame_coverage`, `digest.json`/`.md`),
 and registers `--kind motion` in the review inbox unless `--no-inbox`. `--from-demo-needed` records every
@@ -380,8 +380,10 @@ def follow_selector(name):
 def demo_follow_schedule(scene, hold_ticks, lead_in=10):
     """Derive timed close-up follow switches [(scene_tick, selector), ...] for a demo scene.
 
-    A scene that names its protagonists is about them and no one else: scripted interactions on anyone else never move the camera."""
+    Authored cuts take precedence. Otherwise only interactions on the named protagonists move the camera."""
     protagonists = [follow_selector(name) for name in getattr(scene, 'protagonists', ())]
+    if track := getattr(scene, 'demo_track', ()):
+        return [(0, protagonists[0]), *((hold_ticks + tick, follow_selector(actor)) for tick, actor in track)]
     smoke = scene.smoke or {}
     commands = sorted(((int(t), cmd) for t, cmd in smoke.get('commands', ())), key=lambda pair: pair[0])
     owner_moves = []
@@ -454,9 +456,9 @@ def demo_camera(scene, hold_ticks, forced_vantage=False):
         selector = schedule[0][1]
         line = f'follow {selector}'
         camera = dict(mode='follow', selector=selector, line=line)
-        # Several protagonists and one camera that never cuts between them: the second one is filmed at the same time (side by side).
+        # An authored first track can cut away while the second protagonist stays on screen.
         protagonists = [follow_selector(name) for name in getattr(scene, 'protagonists', ())]
-        if len(schedule) == 1 and len(protagonists) > 1 and schedule[0][1] == protagonists[0]:
+        if (len(schedule) == 1 or getattr(scene, 'demo_track', ())) and len(protagonists) > 1 and schedule[0][1] == protagonists[0]:
             camera.update(extra=protagonists[1], line=f'{line} + {protagonists[1]}')
         return schedule, camera
     return (), dict(mode='vantage', selector=None, line='vantage (no subject found)')
@@ -876,9 +878,14 @@ BATCH_SOLO_TICKS = 4000
 BATCH_MAX_PREFIX_COST = 1200
 
 
+def story_seconds(scene, max_seconds):
+    """An authored recovery can run beyond the normal one-segment predator cutoff."""
+    return max(max_seconds, (getattr(scene, 'demo_ticks', None) or 0) / 20)
+
+
 def trim_to_story(frames, log_lines, max_seconds, stop=None):
     """A predator's attack is filmed only up to its first kill (or the scene's own first-attack stop beat) plus a short
-    tail, and never past the first video segment: nobody wants to watch the bodies afterwards."""
+    tail. The supplied limit normally covers one segment, longer for an authored recovery."""
     if not frames:
         return frames
     start_gt = int(frames[0]['gameTime']) - int(frames[0]['tick'])
@@ -1132,7 +1139,7 @@ def render_demo_page(scene, view_dir, log_path, topic, labels, decision=None,
     scene_meta = dict(id=scene.id, number=getattr(scene, 'number', ''), title=scene.title,
                       label=scene.label, field=scene.field, watch=scene.watch)
     with Path(log_path).open(encoding='utf-8', errors='replace') as stream:
-        frames = trim_to_story(frames, stream, max_seconds, stop=getattr(scene, 'demo_stop', None))
+        frames = trim_to_story(frames, stream, story_seconds(scene, max_seconds), stop=getattr(scene, 'demo_stop', None))
     with Path(log_path).open(encoding='utf-8', errors='replace') as stream:
         timeline = build_timeline(stream, frames, labels, scene_meta=scene_meta)
     second_view = load_second_view(view_dir, frames)
@@ -1350,7 +1357,7 @@ class StoryStopWatcher:
         self.scene_id = scene.id
         self.first_tick = int(first_tick)
         self.last_tick = int(last_tick)
-        self.max_seconds = float(max_seconds)
+        self.max_seconds = story_seconds(scene, max_seconds)
         stop = getattr(scene, 'demo_stop', None)
         self.demo_stop_re = re.compile(stop[0]) if stop else None
         self.demo_stop_tail = int(stop[1]) if stop else 0
