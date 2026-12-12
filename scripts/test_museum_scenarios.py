@@ -4,6 +4,7 @@ import re
 import unittest
 
 from museum_scenarios import BY_ID, FEET, S, _bank_pickup_retries, _carried_boarding, _held_pressure, _rain_motion_faults, _reimu_release_verify, _repeat_heat, _reunion_once, _uuid_text, _verify_carrion, _verify_tease_nip, _verify_tease_swat, bank_dx, current_drift, elopement_result, sel, uid, uuid_nbt
+from museum_scenarios import _contest_facing
 from smoke_fate import fates
 
 
@@ -12,6 +13,33 @@ OTHER_PARENT = '22222222-2222-2222-2222-222222222222'
 CHILD = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'
 OTHER_CHILD = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb'
 PICKUP = f'[family] reimu #1 uuid={PARENT} t=1 carry pickup hold=mouth purpose=RETRIEVE child={CHILD}\n'
+
+
+class ContestFacing(unittest.TestCase):
+    def sample(self, tick, phase):
+        return (f'[social] marisa #1 uuid={PARENT} t={tick} dim=world contest facing phase={phase} '
+                f'peer={OTHER_PARENT} errors=1.0/2.0 tolerance=3.0 distance=1.1 reach=1.2\n')
+
+    def test_each_charge_requires_mutual_alignment_and_a_later_real_hit(self):
+        actor = f'[social] marisa #1 uuid={PARENT}'
+        log = (self.sample(40, 'windup') + f'{actor} t=40 dim=world contest beat=contest_attack prize=doll\n'
+               + f'[social] marisa #2 uuid={OTHER_PARENT} t=40 dim=world contest beat=contest_attack prize=doll\n'
+               + self.sample(50, 'impact') + f'{actor} t=50 dim=world contest attack round=1 hit=true loserHealth=9/10\n')
+        self.assertIsNone(_contest_facing(log, PARENT, OTHER_PARENT, 1, 60, True))
+        for broken in (log.replace('1.0/2.0', '90.0/2.0', 1), log.replace('1.0/2.0', '1.0/45.0'),
+                       log.replace('distance=1.1', 'distance=2.0'), log.replace('hit=true', 'hit=false'),
+                       log.replace(self.sample(50, 'impact'), ''), log.replace('t=50', 't=40'),
+                       log.replace('t=50', 't=70'), log.replace(f'peer={OTHER_PARENT}', f'peer={CHILD}'),
+                       log.replace(f'{OTHER_PARENT} t=40', f'{OTHER_PARENT} t=45')):
+            self.assertIsNotNone(_contest_facing(broken, PARENT, OTHER_PARENT, 1, 60, True))
+
+    def test_puffs_face_the_partner_without_requiring_contact(self):
+        log = (self.sample(40, 'puff').replace('distance=1.1', 'distance=3.0')
+               + f'[social] reimu #1 uuid={PARENT} t=40 dim=world contest beat=contest_puff prize=food\n'
+               + f'[social] reimu #2 uuid={OTHER_PARENT} t=40 dim=world contest beat=contest_puff prize=food\n')
+        self.assertIsNone(_contest_facing(log, PARENT, OTHER_PARENT, 1, 60, False))
+        for broken in (log.replace('1.0/2.0', '1.0/180.0'), log.replace('phase=puff', 'phase=windup')):
+            self.assertIsNotNone(_contest_facing(broken, PARENT, OTHER_PARENT, 1, 60, False))
 
 
 class PondShakeStart(unittest.TestCase):

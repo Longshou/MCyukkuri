@@ -285,7 +285,7 @@ public final class Encounter {
     static boolean consider(YukkuriGroundNavigation an, YukkuriEntity a, YukkuriEntity b) {
         if (a == b || !b.isAlive() || an.encounter != null || !mobile(a) || !mobile(b) || a.careApproach().cooperatingWith(b)
                 || !(b.directNavigation() instanceof YukkuriGroundNavigation bn)) return false;
-        if (an.walksTo(b) || bn.walksTo(a)) return false;
+        if (a.groupInteraction().facingContestant(b) || an.walksTo(b) || bn.walksTo(a)) return false;
         Vec3 ha = an.heading(), hb = bn.heading();
         if (ha == null || hb == null || ha.dot(hb) > -.5 || Math.abs(a.getY() - b.getY()) >= 1) return false;
         Vec3 d = b.position().subtract(a.position()).multiply(1, 0, 1), closing = ha.subtract(hb);
@@ -335,7 +335,8 @@ public final class Encounter {
         if (a == b || !b.isAlive() || an.encounter != null || !mobile(a) || a.careApproach().cooperatingWith(b)
                 || NestDoorway.at(b, b.position()) != null || NestDoorway.doorstep(b) != null
                 || !(b.directNavigation() instanceof YukkuriGroundNavigation bn) || bn.encounter != null
-                || an.walksTo(b) || bn.walksTo(a) || bn.gaveUpWithin(YukkuriGroundNavigation.GAVE_UP_REST)) return false;
+                || a.groupInteraction().facingContestant(b) || an.walksTo(b) || bn.walksTo(a)
+                || bn.gaveUpWithin(YukkuriGroundNavigation.GAVE_UP_REST)) return false;
         boolean ay = canYield(a), by = able(b) && canYield(b) && bn.walking();
         if (!ay && !by) return false;
         Vec3 u = away(an, a, b), perp = new Vec3(-u.z, 0, u.x);
@@ -527,6 +528,8 @@ public final class Encounter {
     /** Null while it goes on, else how it ended ({@link #cause} says why). */
     private String verdict(long now) {
         if (!keeper.isAlive() || !yielder.isAlive()) return fail("aborted", "dead");
+        // The pair can arrive at the same prize during an earlier lane negotiation. Release it before another sidestep.
+        if (keeper.groupInteraction().facingContestant(yielder)) { cause = "contest"; return "joined"; }
         if (keeper.isPassenger() || yielder.isPassenger()) return fail("aborted", "carried");
         // A locked pair's keeper is a body that keeps its place (asleep, busy): its state is no reason to stop the other leaving.
         if (yielder.life().isSleeping() || !lock && keeper.life().isSleeping()) return fail("aborted", "asleep");
@@ -569,12 +572,12 @@ public final class Encounter {
         releaseNotices(now);
         if (!minor && !lock && !makesRoom()) { logDropped(yielderWait); logDropped(keeperWait); }
         // A woken keeper that gave way settles the lane itself; one that keeps its place is a blocker still, so the walk is given up as for any sleeper.
-        if (lock && (!woken || wakeSession.keepsPlace()) && canYield(yielder)) {
+        if (lock && !result.equals("joined") && (!woken || wakeSession.keepsPlace()) && canYield(yielder)) {
             yielderNav.giveUp(errand, keeper);
             // The walk it was held up on is dropped for good: the body stays at its stand and sulks.
             if (able(yielder)) sulk(yielder);
         } else if (!released) yielderNav.resumed();
-        if (!result.equals("passed")) { keeperNav.shunned = yielder; yielderNav.shunned = keeper; }
+        if (!result.equals("passed") && !result.equals("joined")) { keeperNav.shunned = yielder; yielderNav.shunned = keeper; }
         GameplayLog.event(yielder, "move", "encounter end keeper=#{} yielder=#{} result={} cause={} ticks={} holds={} reason={}",
                 keeper.getId(), yielder.getId(), result, cause, now - start, holds, reason);
         if (result.equals("no_place") && !deadEnd) handOver();

@@ -1671,6 +1671,39 @@ _CONTEST_BEATS = (r'\[choreo\][^\n]*uuid=([\w-]+) [^\n]*beat=((?:contest|sumo)_\
                   r'(?: held_by=(\S+) held_face=(\w+))?')
 
 
+def _contest_facing(log, won, lost, start, end, attack):
+    """Each actual pair of poses needs its own contact sample. Recoil must follow the windup, never lead it."""
+    actor = rf'\[social\][^\n]*uuid={won} t=(\d+) [^\n]*contest '
+    samples = re.findall(actor + rf'facing phase=(\w+) peer={lost} errors=(\S+)/(\S+) tolerance=(\S+) distance=(\S+) reach=(\S+)', log)
+    observed = []
+    for tick, phase, a, b, tolerance, distance, reach in samples:
+        if start <= int(tick) < end:
+            if not (0 <= float(a) <= float(tolerance) and 0 <= float(b) <= float(tolerance)):
+                return f'{phase} at {tick} was off axis: {a}/{b} degrees'
+            if attack and not 0 < float(distance) <= float(reach):
+                return f'{phase} at {tick} was out of reach: {distance}/{reach}'
+            observed.append((int(tick), phase))
+    beat = 'contest_attack' if attack else 'contest_puff'
+    starts = [int(t) for t in re.findall(actor + rf'beat={beat} ', log) if start <= int(t) < end]
+    if not starts:
+        return f'no {beat} between opening and verdict'
+    peer = rf'\[social\][^\n]*uuid={lost} t=(\d+) [^\n]*contest beat={beat} '
+    if starts != [int(t) for t in re.findall(peer, log) if start <= int(t) < end]:
+        return f'the two {beat} beats were out of step'
+    if not attack:
+        return None if observed == [(t, 'puff') for t in starts] else 'missing paired puff alignment'
+    hits = [(int(t), hit) for t, hit in re.findall(actor + r'attack round=\d+ hit=(\w+)', log) if start <= int(t) < end]
+    if len(hits) != len(starts) or any(hit != 'true' for _, hit in hits):
+        return 'a charge did not land'
+    expected = []
+    for windup, (impact, _) in zip(starts, hits):
+        if impact <= windup:
+            return 'the blow landed before the lunge'
+        expected.extend(((windup, 'windup'), (impact, 'impact')))
+    if observed != expected:
+        return 'missing or mistimed charge alignment'
+
+
 def _contest_core(log, prize, level, winner=None, pair=None):
     """One staged contest over ``prize`` (the shared ``Contest`` log lines): the way the odds chose to settle it, a verdict after the
     begin, every beat showing the face it declared and the level's own exchange with its lines. ``pair`` picks the contest of two
@@ -1715,6 +1748,10 @@ def _contest_core(log, prize, level, winner=None, pair=None):
         return re.search(rf'\[social\][^\n]*uuid={who} [^\n]*contest speech prize={prize} role={role} event={event} spoken=true\b', log)
 
     win_event = f'contest_won_{prize}'
+    if level in ('PUFF_DECIDE', 'ATTACK_DECIDE'):
+        error = _contest_facing(log, won, lost, int(begins[0][0]), int(verdicts[0][0]), level == 'ATTACK_DECIDE')
+        if error:
+            return error, None
     if level == 'POLITE_YIELD':
         if not has(lost, 'contest_lost') or line_of(lost, 'contest_lost') != 'contest_yield_polite':
             return f'the loser never bowed with {line_of(lost, "contest_lost")}', None
