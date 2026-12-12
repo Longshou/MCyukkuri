@@ -926,7 +926,7 @@
  "joy_bow_closed_smile_short": ["含笑鞠躬", "闭眼微笑着鞠一躬"],
  "joy_bow_closed_smile_short_force": ["含笑鞠躬（强制）", "闭眼微笑着鞠一躬，不被其他反应顶掉"],
  "joy_nuzzle_closed_smile_short_force": ["含笑轻蹭（强制）", "闭眼微笑着轻轻蹭一下，不被其他反应顶掉"],
- "sad_droop_down_angry_long": ["失粮低头生气", "看着少掉的存粮，低头生闷气"],
+ "sad_look_around_down_angry_long": ["失粮生闷气", "回看少掉的存粮，垂眼生闷气"],
  "sad_droop_teary_long": ["空堆垂泪", "看到储粮被抢光，垂下头流泪"],
  "sad_droop_side_teary_long": ["失粮垂头含泪", "侧眼看着被抢过的粮堆，含泪垂头"],
  "sad_look_around_sleepy_confused_short": ["迷糊醒来张望", "睡眼惺忪地张望，打个哈欠后露出迷惑"],

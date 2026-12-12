@@ -5460,13 +5460,13 @@
         }
       ]
     },
-    "sad_droop_down_angry_long": {
+    "sad_look_around_down_angry_long": {
       "loop": true,
       "hold": "LONG",
       "lean": {"attachment": 0.5, "self_control": -0.5},
       "steps": [
         {
-          "clip": "droop",
+          "clip": "look_around",
           "intensity": 1,
           "tempo": 1,
           "faces": [[0, "down_angry"]]
@@ -9009,7 +9009,7 @@
     "joy.wash_joy": {"family": "joy", "cause": "affection", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_happy_short"}]},
     "joy.play_together": {"family": "joy", "cause": "play", "tag": "playful", "intensity": 2, "rows": [{"row": "joy_idle_happy_short"}]},
     "joy.toy_joy": {"family": "joy", "cause": "play", "tag": "playful", "intensity": 2, "rows": [{"row": "joy_idle_happy_medium"}]},
-    "sad.den_raided_after": {"family": "sad", "cause": "theft", "tag": "wronged", "intensity": 2, "rows": [{"when": {"band": "bold"}, "row": "sad_droop_down_angry_long"}, {"when": {"band": "low"}, "row": "sad_droop_teary_long"}, {"row": "sad_droop_side_teary_long"}]},
+    "sad.den_raided_after": {"family": "sad", "cause": "theft", "tag": "wronged", "intensity": 2, "rows": [{"when": {"band": "bold"}, "row": "sad_look_around_down_angry_long"}, {"when": {"band": "low"}, "row": "sad_droop_teary_long"}, {"row": "sad_droop_side_teary_long"}]},
     "sad.accessory_lost": {"family": "sad", "cause": "loss", "tag": "sorrow", "intensity": 3, "rows": [{"row": "sad_idle_cry_long"}]},
     "sad.accessory_snatched": {"family": "sad", "cause": "theft", "tag": "wronged", "intensity": 3, "rows": [{"row": "sad_idle_cry_long"}]},
     "sad.accessory_unreachable": {"family": "sad", "cause": "loss", "tag": "sorrow", "intensity": 2, "rows": [{"row": "sad_idle_side_teary_short"}]},

@@ -694,7 +694,7 @@ def _raid_beats(window, trace):
         ('mate', 'joy.bandit_raid_win'): 'joy_proud_smug_medium',
         ('host', 'anger.den_raid_defend'): 'anger_stand_ground_stare_medium',
         ('guest', 'fear.den_raided'): 'fear_tremble_teary_medium',
-        ('host', 'sad.den_raided_after'): 'sad_droop_down_angry_long',
+        ('host', 'sad.den_raided_after'): 'sad_look_around_down_angry_long',
         ('guest', 'sad.den_raided_after'): 'sad_droop_teary_long',
     }
     shown, accepted, responses = {}, {}, []
@@ -815,13 +815,13 @@ add('den_raid', 'den', '匪帮踩点劫粮，叼走后得意吃掉', '匪帮抢�
         # A desperate scout takes the melon. Its choosier mate passes up that dropped slice for the apple.
         yk('reimu', 0, 7, 'raider', uuid=_RAID['raider'], label='匪帮·饿极', nutrition=25, energy=100, boldness=75,
            picky=65, lead=True, also=('band',)),
-        yk('marisa', 2, 9, 'mate', uuid=_RAID['mate'], label='匪帮·半饿', nutrition=50, energy=100, boldness=65, picky=95, also=('band',)),
+        yk('marisa', 1, 8, 'mate', uuid=_RAID['mate'], label='匪帮·半饿', nutrition=50, energy=100, boldness=65, picky=95, also=('band',)),
         yk('marisa', 4, 8, 'fed', uuid=_RAID['fed'], label='匪帮·吃饱', nutrition=95, energy=100, also=('band',)),
     ], at_spawn=[home('host', 0, -1), home('guest', 0, -1),
                  f'execute positioned ~ ~ ~7 run yukkuri scenario community {sel("raider")} {sel_all("band")} bandits'],
     env=DAY, spot='family', vantage=(0, 15, 180, 8), protagonists=('mate', 'host'), demo_ticks=720,
     # Look out past the queue for the retreat. Opposite it, frame the scout head-on before cutting to the heap.
-    demo_tracks=(((0, (-1.5, 1.25, 1.9), (0, .45, -.5)), (272, (0, 2.15, -2), (0, .45, 1.6)),
+    demo_tracks=(((0, (-1.5, 1.25, 1.9), (0, .45, -.5)), (272, (-.3, 1.85, -2.1), (.95, .53, 1.65)),
                   (428, (-1.5, 1.25, 1.9), (0, .45, -.5))),
                  ((0, (-.2, 1.35, 7.8), (1, .48, 10.4)), (184, (-1.33, 1.42, 1.65), (.84, .43, .95)))),
     reads=[('读粮堆', 'data get block ~-1 ~ ~-2'), ('读饿极的灵梦', f'yukkuri status {sel("raider")} raw'),
@@ -930,8 +930,9 @@ add('cold_stiff_stray', 'forage', '流浪：雪夜冻僵，无人管冻死，点
     note='待验证：新场景，尚未在游戏里实测。',
     reads=[('读孤零零灵梦', f'yukkuri status {sel("stiff_alone")} raw'), ('读火边灵梦', f'yukkuri status {sel("stiff_warmed")} raw')],
     smoke=dict(ticks=1900,
-               commands=[(420, f'execute at {sel("stiff_warmed")} run setblock ~1 ~ ~ minecraft:campfire[lit=true]'),
-                         (421, f'execute at {sel("stiff_warmed")} if block ~1 ~ ~ minecraft:campfire[lit=true] run say MCYSTIFF_LIT')],
+               # Leave a full block clear of the frozen body. At two blocks the weaker heat needs a longer thaw.
+               commands=[(360, f'execute at {sel("stiff_warmed")} run setblock ~2 ~ ~ minecraft:campfire[lit=true]'),
+                         (361, f'execute at {sel("stiff_warmed")} if block ~2 ~ ~ minecraft:campfire[lit=true] run say MCYSTIFF_LIT')],
                readout=[f'yukkuri status {sel("stiff_alone")} raw', f'yukkuri status {sel("stiff_warmed")} raw'],
                allow_fate=[dict(kind='death', who=f'uuid={_cs_alone} ', match=r'cause=freeze\b',
                                 why='nothing warms the lone body: its stiff window runs out and the cold kills it')],
