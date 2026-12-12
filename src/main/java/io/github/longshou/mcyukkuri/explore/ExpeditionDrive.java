@@ -212,7 +212,7 @@ public final class ExpeditionDrive extends Goal {
         if (active() || !ready() || body.distanceToSqr(caller) > 100 || !body.life().canRecognize(caller)) return false;
         var relation = body.life().personality().relation(caller.getUUID());
         double wary = SocialDisposition.wariness(body, relation);
-        boolean join = relation.closeness() >= BondLevels.AFFINITY_NEUTRAL
+        boolean join = relation.closeness() > BondLevels.AFFINITY_HOSTILE
                 && traits().curious() + traits().friendliness() / 100.0 > wary + traits().timid();
         GameplayLog.event(body, "explore", "decision={} caller={} curiosity={} friendliness={} wariness={} timid={}",
                 join ? "join" : "stay", caller.getUUID(), traits().curious(), traits().friendliness(), wary, traits().timid());
@@ -225,14 +225,14 @@ public final class ExpeditionDrive extends Goal {
         return join;
     }
 
-    private void depart() {
+    private void rally() {
+        if (!Performances.play(body, "joy.explore_rally", Facts.of("hello"))) { end("interrupted_call"); return; }
         var listeners = Senses.witnesses(level(), body.getEyePosition(), null, Cue.COMPANION_CALL, body);
         boolean company = false;
         for (var listener : listeners) company |= listener.body().expedition().joins(body);
+        GameplayLog.event(body, "explore", "rally company={} destination={}", company, waypoint);
         if (!company && !traits().is(Gate.BOLDISH)) { end("no_company"); return; }
-        opening = null;
-        Performances.play(body, "joy.explore_depart", answer());
-        GameplayLog.event(body, "explore", "depart company={} destination={}", company, waypoint);
+        opening = Opening.CALL;
         for (var listener : listeners) {
             var kin = listener.body();
             if (kin.expedition().active() || !Senses.awake(kin) || !kin.life().canRecognize(body)
@@ -284,11 +284,12 @@ public final class ExpeditionDrive extends Goal {
             } else if ((opening == Opening.LOOK || opening == Opening.HOP) && traits().is(Gate.BOLDISH)) {
                 opening = Opening.PROUD;
                 Performances.play(body, "joy.explore_rally", Facts.of("").band("proud"));
-            } else if (opening != Opening.CALL) {
-                opening = Opening.CALL;
-                Performances.play(body, "joy.explore_rally", Facts.of("hello"));
-                GameplayLog.event(body, "explore", "rally");
-            } else if (!body.faceHeld()) depart();
+            } else if (opening != Opening.CALL) rally();
+            else if (!body.faceHeld()) {
+                opening = null;
+                Performances.play(body, "joy.explore_depart", answer());
+                GameplayLog.event(body, "explore", "depart destination={}", waypoint);
+            }
             return;
         }
         if (body.hasReaction() && (body.reactionEntry().startsWith("joy.explore_depart")
@@ -307,6 +308,7 @@ public final class ExpeditionDrive extends Goal {
     }
 
     private void arrive() {
+        SurfaceApproach.stopWalking(body);
         if (leading() && ("waypoint".equals(homeward) || "treasure".equals(homeward)) && !body.grieving()) {
             Performances.play(body, "joy.explore_return", Facts.of("hello").band("proud"));
             for (var witness : Senses.witnesses(level(), body.getEyePosition(), null, Cue.COMPANION_CALL, body)) {

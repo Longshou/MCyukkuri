@@ -103,6 +103,8 @@ public final class RoamingGoal extends Goal {
     /** A joy jump or a sumo bout's end pose plays out before the next stroll starts. */
     private boolean performing() {
         var action = animal.reactionAction();
+        if (action != null && (animal.reactionEntry().startsWith("joy.explore_return")
+                || animal.reactionEntry().startsWith("fear.explore_family_watch"))) return true;
         return action == YukkuriAction.JOY_JUMP || action != null && action.sumoEnd();
     }
     private boolean outsideFoundShelter(BlockPos pos) { return ShelterBlock.foundInterior(animal.level(), pos) == null; }

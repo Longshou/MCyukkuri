@@ -13,7 +13,7 @@
   },
   "inputs": {
     "buckets": {
-      "standards/yukkuri-library/": "f2961072e94116ffe9871e61d282b1b74fbf56fc8adfc1ea541695da57b99211",
+      "standards/yukkuri-library/": "4c0860b4630ec08ca7ef8fbb9ac64c951b445e9571dce708b49c31d29b5cbf20",
       "standards/yukkuri-library/assembled/alice/": "b7f4e27016822b0702f6a06e7ebd4f039247bd6bc8c8c51c538899bec3b84a43",
       "standards/yukkuri-library/assembled/chen/": "f6a9a1b3ad4144ac0ff36cd2c32f6b69c76685ef1918f4ecb3f3311898b2f0fd",
       "standards/yukkuri-library/assembled/humans/": "01632211467a58e4948c22e9a2d661f47e7ea4709d6fd1081323b9aa8a66e8fc",
@@ -78,8 +78,8 @@
       "standards/yukkuri-library/motions/base/": "e3ee6279ea66c48ebd52e660e6c61b2d97ab250a6d7e9ba452740dea392eaea6",
       "standards/yukkuri-library/motions/composite/": "d805a603bcb7863152084130e29270859ce499e0ce1e48e43a738f5a9164cd33",
       "standards/yukkuri-library/motions/procedural/": "29ec96e56f41e26d9d10001575d2b574bc80741239ab88e26327f0d2506ab830",
-      "standards/yukkuri-library/motions/variants/": "eed94485901d11af4eba0c4c65d9230b17b34ab1060a03cc05ae61b097447d8f",
-      "standards/yukkuri-library/presentation/": "384cd502d0734be77d32150af65dafba5c6bfb2d9f86791b450f99a0ca486913",
+      "standards/yukkuri-library/motions/variants/": "82fa69e27956d355e696b52cc273cd745d8ebea029057250c8b0bac214f263d6",
+      "standards/yukkuri-library/presentation/": "d3cf8a195a03740c249e6447dbe33c87a667fad843d84409247884c36e122dc5",
       "standards/yukkuri-library/presentation/placement-fit/": "370a83d1d4bd06a7e0dd5d3b935904700b4d1f43a17d5d1d74178d7d54d3a153",
       "standards/yukkuri-library/profiles/": "308901d5d6e84c56e9747b8b5ec64409cdd6cdd93c5b5563329c3c75bb6e5413",
       "standards/yukkuri-library/provenance/": "b5730a047fafd173bf0288206cc3b57e1cd16692ed4caa6f92fd29d0597e33e2",

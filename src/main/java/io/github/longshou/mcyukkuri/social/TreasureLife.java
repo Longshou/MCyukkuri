@@ -102,6 +102,7 @@ public final class TreasureLife extends Goal {
     public void clock() {
         if (entity.level().isClientSide) return;
         if (cooldown > 0) cooldown--;
+        if (entity.expedition().seeking()) scanWait = Math.min(scanWait, 10);
         if (scanWait > 0) scanWait--;
         if (gazeWait > 0) { gazeWait--; return; }
         gazeWait = 100;
@@ -115,12 +116,12 @@ public final class TreasureLife extends Goal {
     @Override public boolean canUse() {
         if (!carried().isEmpty()) return eligible() && !entity.blockPosition().equals(blockedDropAt);
         boolean looking = entity.expedition().seeking();
-        if ((looking ? entity.tickCount % 10 != 0 : scanWait > 0) || !eligible() || !mouthFree()
+        if (scanWait > 0 || !eligible() || !mouthFree()
                 || !EventHooks.canEntityGrief(level(), entity)) return false;
         boolean junk = wantsJunk();
         boolean treasure = cooldown == 0 && !full() && homePos() != null;
         if (!junk && !treasure) return false;
-        scanWait = 200 + entity.getRandom().nextInt(100);
+        scanWait = looking ? 10 : 200 + entity.getRandom().nextInt(100);
         treasure &= looking || entity.getRandom().nextInt(10) == 0; // an explorer is already looking for finds
         if (!junk && !treasure) return false;
         boolean collectTreasure = treasure;

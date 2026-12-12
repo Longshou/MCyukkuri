@@ -463,15 +463,23 @@ public final class ThreatReaction {
         // Seeing the source of a warning is enough to retreat; unseen warnings retain the short listening phase.
         var danger = source();
         seal.reset();
-        if (danger != null && response.homeTactic(danger)) { stage = Stage.STRUCK; return; }
+        if (danger != null && response.homeTactic(danger)) {
+            if (danger == seen && y.expedition().active()) notice(danger);
+            stage = Stage.STRUCK;
+            return;
+        }
         stage = danger != null && y.hasLineOfSight(danger) ? Stage.RETREAT : Stage.WATCH; ticks = 0; lostSince = 0;
         GameplayLog.limited(y, "threat", "start", 1200, "response started source={} stage={}",
                 danger == null ? null : danger.getUUID(), stage);
         y.life().interrupt();
         if (danger == null) y.family().carry().startFlight("threat", null);
         else y.grief().protectOrFlee("threat", danger);
-        long now = y.level().getGameTime();
         var s = source();
+        notice(s);
+        if (stage == Stage.RETREAT && !y.grief().protecting()) y.mind().feeling().fledFrom(danger);
+    }
+    private void notice(LivingEntity s) {
+        long now = y.level().getGameTime();
         // Already cried out about (scan) or heard of (kin): no second start for the same danger.
         if (now >= noticeUntil && (s == null || fresh(s, now))) {
             noticeUntil = now + 400; fright(s, true);
@@ -479,7 +487,6 @@ public final class ThreatReaction {
             if (s != null) warnKin(s, false);
         }
         if (s != null) know(s, now);
-        if (stage == Stage.RETREAT && !y.grief().protecting()) y.mind().feeling().fledFrom(danger);
     }
     /** The bound flight with the young is over: the response to the same danger may start again at once. */
     public void resume() { cooldownUntil = 0; }

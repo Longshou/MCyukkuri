@@ -5907,7 +5907,7 @@
           "clip": "joy_hop",
           "intensity": 1,
           "tempo": 1,
-          "faces": [[0, "sparkle"]]
+          "faces": [[0, "happy"], [0.8, "sparkle"]]
         }
       ]
     },
