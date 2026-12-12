@@ -1,3 +1,5 @@
+from functools import cache
+
 # ---- daily life on the water (refactor WP6a): one aquatic goal runs one drive over real desires; no scene names a goal or an intent.
 _DESIRE_NOTE = '读 aquatic.desire 看每个欲望的得分与来由、正在做的意图和刚失败的意图；[intent] start 行带 top=[前三名] 与 why=。'
 
@@ -1671,6 +1673,15 @@ _CONTEST_BEATS = (r'\[choreo\][^\n]*uuid=([\w-]+) [^\n]*beat=((?:contest|sumo)_\
                   r'(?: held_by=(\S+) held_face=(\w+))?')
 
 
+@cache
+def _contest_impact_ticks():
+    """Match ClipMarkers' first authored clip and Math.round(seconds * 20) in the runtime export."""
+    motions = Path(__file__).parents[1] / 'src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json'
+    models = json.loads(motions.read_text(encoding='utf-8'))['models']
+    ram = next(m['clips']['lunge_ram'] for m in models.values() if 'lunge_ram' in m.get('clips', {}))
+    return math.floor(ram['markers']['impact'] * 20 + .5)
+
+
 def _contest_facing(log, won, lost, start, end, attack):
     """Each actual pair of poses needs its own contact sample. Recoil must follow the windup, never lead it."""
     actor = rf'\[social\][^\n]*uuid={won} t=(\d+) [^\n]*contest '
@@ -1678,6 +1689,8 @@ def _contest_facing(log, won, lost, start, end, attack):
     observed = []
     for tick, phase, a, b, tolerance, distance, reach in samples:
         if start <= int(tick) < end:
+            if not attack and phase == 'puff_skipped':
+                continue  # no beat was played; a real puff still needs its own aligned sample below
             if not (0 <= float(a) <= float(tolerance) and 0 <= float(b) <= float(tolerance)):
                 return f'{phase} at {tick} was off axis: {a}/{b} degrees'
             if attack and not 0 < float(distance) <= float(reach):
@@ -1697,8 +1710,8 @@ def _contest_facing(log, won, lost, start, end, attack):
         return 'a charge did not land'
     expected = []
     for windup, (impact, _) in zip(starts, hits):
-        if impact <= windup:
-            return 'the blow landed before the lunge'
+        if impact - windup != _contest_impact_ticks():
+            return f'the blow landed {impact - windup} ticks into the lunge, expected {_contest_impact_ticks()}'
         expected.extend(((windup, 'windup'), (impact, 'impact')))
     if observed != expected:
         return 'missing or mistimed charge alignment'
@@ -2002,7 +2015,7 @@ add('doll_contest', 'park', '两对成油争两只无主布偶', '两对成油�
         *shed(11, 12, half=1),
         *shed(15, 12, half=1),
     ], at_spawn=[home('calm_a', 1, 12), home('calm_b', 5, 12), home('fierce_a', 11, 12), home('fierce_b', 15, 12)],
-    env=DAY, spot='pavilion', vantage=(6, 17, 180, 13), protagonists=['calm_a', 'calm_b'], demo_ticks=800,
+    env=DAY, spot='pavilion', vantage=(6, 17, 180, 13), protagonists=['calm_a', 'fierce_a'], demo_ticks=800,
     reads=[('读西边一对', f'yukkuri status {sel("calm_a")} raw'), ('读东边一对', f'yukkuri status {sel("fierce_a")} raw')],
     smoke=dict(ticks=1600,
                expect=[r'contest begin prize=doll [^\n]* level=PUFF_DECIDE ', r'contest begin prize=doll [^\n]* level=ATTACK_DECIDE ',
