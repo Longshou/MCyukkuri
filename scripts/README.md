@@ -11,7 +11,7 @@
 | `bash scripts/javac_check.sh [树] [--full]` | 纯 javac 编译与单测（经 `javac_serial.py`） |
 | `<py> scripts/export.py --check` / `--verify --jobs 3` | 全量导出印记秒检 / 重渲刷新 |
 | `<py> scripts/export.py --changed [REV] --write` | 按依赖序导出受影响家族并刷印记 |
-| `<py> scripts/export.py motion <片段> --beats F --model M` | 导动作族并跑倾角、节拍条与姿态检 |
+| `<py> scripts/export.py motion <片段> --beats F --model M [--contact TOL]` | 导动作族并跑倾角、节拍条与姿态检；`--contact` 另查关键帧之间根骨带动的最低点（游戏逐通道插值会让翻滚的身体离地或入地，`motion_gate.contact_gate`） |
 | `<py> scripts/motion_diff.py <REV> [--changed-clips]` | 逐键比对两版 `motion_corrections.json` |
 | `<py> scripts/face_part_impact.py <部件\|表情>` | 查改表情部件或脸的影响半径与对比页 |
 | `<py> scripts/asset_index.py --check [--pages]` | 核对表情/动作/演出唯一中文名与关系 |

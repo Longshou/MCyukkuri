@@ -1751,6 +1751,32 @@ def eased(t, keys):
     return keys[-1][1]
 
 
+def contact_keys(samples, c, name, height, ground):
+    """Key times for a clip that rolls on its contact (`contact_tolerance`, model units). The game interpolates each channel
+    of two keys on its own (Clips.Track.sample), which carries a turning body along a chord, off the floor or into it, while
+    only the keys are grounded. Keys every marker, then halves each span whose interpolated pose's lowest visible point leaves
+    the straight line between its keys' heights over the floor by more than half the tolerance (probed at 1/4, 1/2 and 3/4),
+    so a finer check between the probes (export.py motion --contact) stays within the whole tolerance."""
+    assert 'root_support' not in c, f'{name}: contact_tolerance keys the default floor support only'
+    tol, motion = c['contact_tolerance'], c.get('motion', name)
+    def key(t):
+        s, r, lift, _ = state(motion, t, c, height)
+        return s, r, ground(s, r)+lift, lift  # scale, rotation, root height, lowest point over the floor
+    def drift(a, b, q):
+        s, r = [lerp(x, y, q) for x, y in zip(a[0], b[0])], [lerp(x, y, q) for x, y in zip(a[1], b[1])]
+        return lerp(a[2], b[2], q)-ground(s, r)-lerp(a[3], b[3], q)
+    times = sorted({round(t, 8) for t in samples} | {round(m, 8) for m in c.get('markers', {}).values() if 0 <= m <= c['duration']})
+    keys = {t: key(t) for t in times}
+    i = 0
+    while i < len(times)-1:
+        a, b = times[i], times[i+1]
+        if b-a > .002 and max(abs(drift(keys[a], keys[b], q)) for q in (.25, .5, .75)) > tol/2:
+            m = round((a+b)/2, 8); keys[m] = key(m); times.insert(i+1, m)
+        else:
+            i += 1
+    return times
+
+
 def supine_body(pitch, flat, length, squash, c):
     """Scale and z shift of a body turned `pitch` degrees onto its back (+90: lying on it, face up). It turns about the model
     origin, as motor/BodyRoll turns a tumbling body, not about the root pivot (`turn_pivot`: the pivot's z, model units). `flat`
@@ -2867,6 +2893,7 @@ def compile_clips(model, cfg, root, ground, height, cache=None):
         # Contact preparation uses exact server-tick samples; extra keys also bound sub-tick floor drift.
         d = c['duration']; n = math.ceil(d/(min(.01,cfg['sample_seconds']) if carry_pose else cfg['sample_seconds'])); samples = [d*i/n for i in range(n+1)]
         carry_floor=min(model['vertices'][(p['start']+i)*8+1] for p in model['parts'] if not p.get('anatomy') and not p['name'].startswith('puff_') for i in range(p['count'])) if carry_pose else 0
+        if 'contact_tolerance' in c: samples = contact_keys(samples, c, name, height, ground)
         keys = {'position': [], 'rotation': [], 'scale': []}
         for t in samples:
             s, r, lift, shift = state(c.get('motion', name), t, c, height)

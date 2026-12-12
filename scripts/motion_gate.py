@@ -4,10 +4,14 @@ Composes `root` and `body_motion` in game ZYX order and checks whole-body tilt a
 from standards/yukkuri-library/AGENTS.md (overridable only per clip via `parameters.tilt_max` with `tilt_why`).
 Samples every exported keyframe and inter-key Euler midpoint (including loop tails). Runs Marisa `braid_*`
 continuity checks via `braid_keys.py` (printing SKIPPED on models without braid bones) and reports loop-seam
-mismatches via `loop_seam` (report-only for known offenders until fixed).
+mismatches via `loop_seam` (report-only for known offenders until fixed). On request (`export.py motion --contact TOL`)
+`contact_gate` checks the root-driven lowest point between keys, where the game's per-channel interpolation can lift a
+rolling body off the floor or sink it.
 """
 import importlib.util
 import math
+
+import numpy as np
 
 from export_registry import load
 
@@ -132,6 +136,67 @@ def check_body(root, model, name, data, clip, idle):
         print(f'{name}/{model}: continuity SKIPPED (requires Marisa braid_* clip with braid bones)', flush=True)
     for seam in loop_seam(clip, [bone['name'] for bone in data['bones']]):
         print(f'{name}/{model}: loop seam REPORT-ONLY {seam}', flush=True)
+    for failure in failures:
+        print('FAIL '+failure, flush=True)
+    return bool(failures)
+
+
+def contact_gate(root, model, name, tolerance):
+    """Rolling contact between keys (`export.py motion --contact TOL`): the exporter grounds a clip's keys, but the game
+    interpolates position, Euler rotation and scale of each key pair on their own (Clips.Track.sample), so a body turning on
+    its contact rides a chord off the floor or into it between grounded keys. Poses the visible rest points (no anatomy, no
+    `puff_*` parts, as the exporter's ground) under the root track only, composed about the root pivot like Compose, at every
+    key and 16 times inside each span. Fails where the lowest point leaves the straight line between its two keys' heights over
+    the floor by more than `tolerance` model units (an authored hop or rebound is keyed, so it stays on that line), or sinks
+    below the floor by more than it. Other bones stay at rest: a clip whose root does not carry the whole body is not covered."""
+    data, clip, _ = exported(root, model, name)
+    bones = [b['name'] for b in data['bones']]
+    r = bones.index('root')
+    pivot = data['bones'][r]['pivot']
+    from placement_fit import fitted  # the game and the exporter's ground both pose the placement-fitted mesh
+    mesh = fitted(root/'src/main/resources/assets/mcyukkuri/yukkuri'/f'{model}.json')
+    vertices = mesh['vertices']
+    points = np.array(sorted({tuple(vertices[(p['start']+i)*8:(p['start']+i)*8+3]) for p in mesh['parts']
+                              if not p.get('anatomy') and not p['name'].startswith('puff_') for i in range(p['count'])}))
+    floor = float(points[:, 1].min())
+    points = points-np.array(pivot)
+    channels = {t['channel']: t['keys'] for t in clip['tracks'] if t['bone'] == r}
+    rest = {'position': [0., 0., 0.], 'rotation': [0., 0., 0.], 'scale': [1., 1., 1.]}
+
+    def sample(keys, t):
+        if keys is None:
+            return None
+        a, b = keys[0], keys[-1]
+        for x, y in zip(keys, keys[1:]):
+            if t <= y[0]:
+                a, b = x, y
+                break
+        q = 0 if a[0] == b[0] else min(1, max(0, (t-a[0])/(b[0]-a[0])))
+        return [u+(v-u)*q for u, v in zip(a[1:], b[1:])]
+
+    def height(t):
+        pos, rot, scale = (sample(channels.get(ch), t) or rest[ch] for ch in ('position', 'rotation', 'scale'))
+        x, y, z = (math.radians(v) for v in rot)
+        cx, sx, cy, sy, cz, sz = math.cos(x), math.sin(x), math.cos(y), math.sin(y), math.cos(z), math.sin(z)
+        row = [sz*cy*scale[0], (sz*sy*sx+cz*cx)*scale[1], (sz*sy*cx-cz*sx)*scale[2]]
+        return pivot[1]+pos[1]+float((points@np.array(row)).min())-floor
+
+    times = sorted({k[0] for keys in channels.values() for k in keys})
+    worst, deepest, failures = (0., 0.), (0., 0.), []
+    for a, b in zip(times, times[1:]):
+        ha, hb = height(a), height(b)
+        for i in range(17):
+            t = a+(b-a)*i/16
+            h = height(t) if 0 < i < 16 else (ha if i == 0 else hb)
+            drift = h-(ha+(hb-ha)*i/16)
+            if abs(drift) > abs(worst[0]): worst = (drift, t)
+            if h < deepest[0]: deepest = (h, t)
+    if abs(worst[0]) > tolerance:
+        failures.append(f'{name}/{model} t={worst[1]:.4f}s lowest point {worst[0]:+.3f} off the line between its keys (> {tolerance:g})')
+    if deepest[0] < -tolerance:
+        failures.append(f'{name}/{model} t={deepest[1]:.4f}s lowest point {deepest[0]:.3f} below the floor')
+    print(f'{name}/{model}: contact {"FAIL" if failures else "PASS"} ({len(times)} keys, worst drift {worst[0]:+.4f} at '
+          f'{worst[1]:.4f}s, lowest {deepest[0]:+.4f}, tolerance {tolerance:g})', flush=True)
     for failure in failures:
         print('FAIL '+failure, flush=True)
     return bool(failures)
