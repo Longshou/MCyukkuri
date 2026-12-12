@@ -34,13 +34,17 @@ class EmotionCourseTest {
 
     @Test
     void aSafeReturnSoftensOnlyTheUntargetedModerateCapsizePeak() {
-        for (var stage : Stage.values())
-            assertEquals(stage == Stage.PEAK ? Stage.EASING : stage, stage.capsizeLook(.47f, null, false));
-        assertEquals(Stage.PEAK, Stage.PEAK.capsizeLook(.47f, null, true));
-        assertEquals(Stage.PEAK, Stage.PEAK.capsizeLook(.47f, new UUID(0, 1), false));
-        assertEquals(Stage.EASING, Stage.PEAK.capsizeLook(.6f, null, false));
-        assertEquals(Stage.PEAK, Stage.PEAK.capsizeLook(Math.nextUp(.6f), null, false));
-        assertEquals(Stage.PEAK, Stage.PEAK.capsizeLook(.7f, null, false));
+        for (float lean : new float[]{0, .45f, 1}) {
+            assertEquals("horrified", Stage.ONSET.capsizeLook(lean, .47f, null, false));
+            assertEquals("afraid", Stage.PEAK.capsizeLook(lean, .47f, null, false));
+            assertEquals("afraid", Stage.PEAK.capsizeLook(lean, .6f, null, false));
+            assertEquals(CourseFaces.face(Kind.TERROR, Stage.PEAK, lean), Stage.PEAK.capsizeLook(lean, .47f, null, true));
+            assertEquals(CourseFaces.face(Kind.TERROR, Stage.EASING, lean), Stage.EASING.capsizeLook(lean, .47f, null, false));
+            assertEquals("confused_small", Stage.FADING.capsizeLook(lean, .47f, null, false));
+        }
+        assertEquals("horrified", Stage.PEAK.capsizeLook(1, .47f, new UUID(0, 1), false));
+        assertEquals("horrified", Stage.PEAK.capsizeLook(1, Math.nextUp(.6f), null, false));
+        assertEquals("horrified", Stage.PEAK.capsizeLook(1, .7f, null, false));
         assertFalse(Stage.PEAK.yieldsToSeverance(Kind.TERROR, EmotionEvent.CAPSIZED, null, false));
         assertFalse(Stage.EASING.yieldsToSeverance(Kind.TERROR, EmotionEvent.CAPSIZED, null, true));
     }

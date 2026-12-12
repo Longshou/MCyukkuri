@@ -13,8 +13,8 @@ import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.family.FamilyNest;
 import io.github.longshou.mcyukkuri.family.FamilyTableau;
 import io.github.longshou.mcyukkuri.family.KinComfort;
-import io.github.longshou.mcyukkuri.intent.AskLedger;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
+import io.github.longshou.mcyukkuri.life.WaterDistress;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.mind.GriefVow.Lost;
 import io.github.longshou.mcyukkuri.perception.Senses;
@@ -139,9 +139,10 @@ public final class EmotionCourse {
                     && about == null && !danger;
         }
 
-        /** Recovery softens the look, not the fright clock or its words. */
-        Stage capsizeLook(float strength, UUID about, boolean danger) {
-            return this == PEAK && strength <= FIRM_FRIGHT && about == null && !danger ? EASING : this;
+        /** On safe footing the peak can show its wary look. The clock, words and later easing still follow the individual. */
+        String capsizeLook(float lean, float strength, UUID about, boolean danger) {
+            boolean wary = this == PEAK && strength <= FIRM_FRIGHT && about == null && !danger;
+            return CourseFaces.face(Kind.TERROR, this, wary ? CourseFaces.BOLD : lean);
         }
     }
     /** The opening beat of the clock. The peak look can show as soon as the trigger reaction ends. */
@@ -320,22 +321,21 @@ public final class EmotionCourse {
     }
     /** The face the feeling holds it in whatever the body is doing (a meal, its own goal's row): the face gate remembers it. Null: no course. */
     public String moodFace() { return kind == null ? null : stageFace(); }
-    private Stage faceStage() {
-        Stage s = stage();
-        if (origin != EmotionEvent.CAPSIZED || s != Stage.PEAK) return s;
+    private String personalFace(Stage s) {
+        if (origin != EmotionEvent.CAPSIZED || s != Stage.PEAK) return CourseFaces.face(kind, s, shallowGrief() ? 0f : lean());
         var water = entity.waterDistress();
-        return s.capsizeLook(strength, about, underThreat() || entity.fighting() || water.active() && water.startled()
-                || AskLedger.server().helpingWith(entity, "water"));
+        boolean struggling = water.active() && water.startled() && water.phase() != WaterDistress.Phase.RECOVER;
+        return s.capsizeLook(lean(), strength, about, underThreat() || entity.fighting() || struggling);
     }
 
     private String stageFace() {
-        Stage s = faceStage();
+        Stage s = stage();
         // A discipline aftermath shows its ladder rung; left to itself it fades through the quiet pursed look, while a kindness that
         // lifted it to a smile keeps that smile to its end.
         if (disciplined()) return s != Stage.FADING || rung >= 2 ? CourseFaces.LADDER.get(rung) : CourseFaces.face(Kind.GRIEF, Stage.FADING, 0);
         // Alone, anger has nobody to be shown to: the lowered brow of a sulk, not the glare of a display.
         if (kind == Kind.RAGE && (s == Stage.ONSET || s == Stage.PEAK) && !fumes()) return "down_angry";
-        return CourseFaces.face(kind, s, shallowGrief() ? 0f : lean());
+        return personalFace(s);
     }
 
     /** Anger with nobody in sight to direct it at: it sulks (its idle pose and face) instead of the puff row. */
@@ -381,7 +381,7 @@ public final class EmotionCourse {
         if (kind != Kind.TERROR || !Behaviors.SHAKEN.equals(behavior) && !Behaviors.SHAKEN_WARY.equals(behavior)) return rowFace;
         Stage s = stage();
         boolean stageLook = rowFace.equals(CourseFaces.face(kind, s, 0)) || rowFace.equals(CourseFaces.face(kind, s, 1));
-        return stageLook ? CourseFaces.face(kind, faceStage(), lean()) : rowFace;
+        return stageLook ? personalFace(s) : rowFace;
     }
 
     /** The course is in its last stage: its face yields to what the body is doing and is shown only where nothing else paints one. */
