@@ -38,6 +38,8 @@ class EmotionCourseTest {
             assertEquals(stage == Stage.PEAK ? Stage.EASING : stage, stage.capsizeLook(.47f, null, false));
         assertEquals(Stage.PEAK, Stage.PEAK.capsizeLook(.47f, null, true));
         assertEquals(Stage.PEAK, Stage.PEAK.capsizeLook(.47f, new UUID(0, 1), false));
+        assertEquals(Stage.EASING, Stage.PEAK.capsizeLook(.6f, null, false));
+        assertEquals(Stage.PEAK, Stage.PEAK.capsizeLook(Math.nextUp(.6f), null, false));
         assertEquals(Stage.PEAK, Stage.PEAK.capsizeLook(.7f, null, false));
         assertFalse(Stage.PEAK.yieldsToSeverance(Kind.TERROR, EmotionEvent.CAPSIZED, null, false));
         assertFalse(Stage.EASING.yieldsToSeverance(Kind.TERROR, EmotionEvent.CAPSIZED, null, true));

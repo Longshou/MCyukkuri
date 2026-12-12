@@ -323,7 +323,8 @@ public final class EmotionCourse {
     private Stage faceStage() {
         Stage s = stage();
         if (origin != EmotionEvent.CAPSIZED || s != Stage.PEAK) return s;
-        return s.capsizeLook(strength, about, inDanger() || entity.isInWaterOrBubble() || entity.fighting()
+        var water = entity.waterDistress();
+        return s.capsizeLook(strength, about, underThreat() || entity.fighting() || water.active() && water.startled()
                 || AskLedger.server().helpingWith(entity, "water"));
     }
 
@@ -512,14 +513,14 @@ public final class EmotionCourse {
     /** The face a course of {@code kind} opens with (its onset and peak). */
     public static String onsetFace(Kind kind) { return CourseFaces.onset(kind); }
 
-    private boolean inDanger() {
+    private boolean underThreat() {
         return entity.isPanicking() || entity.status().reactions().threat().stage() != ThreatReaction.Stage.NONE
-                || entity.isOnFire() || entity.waterDistress().active();
+                || entity.isOnFire();
     }
 
     /** The relative has really gone. An ebbing scare gives way without playing its relief over the farewell. */
     public void parted(UUID relative, BlockPos at) {
-        if (stage().yieldsToSeverance(kind, origin, about, inDanger())) {
+        if (stage().yieldsToSeverance(kind, origin, about, underThreat() || entity.waterDistress().active())) {
             GameplayLog.event(entity, "emotion", "course ended kind=terror overtaken=parting relative={}", relative);
             clear();
         }
