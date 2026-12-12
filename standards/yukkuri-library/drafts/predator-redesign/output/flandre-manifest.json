@@ -1,0 +1,93 @@
+{
+  "status": "draft_pending_user_approval",
+  "scope": "adult flandre draft only (no assembled or runtime changes)",
+  "audit": {
+    "part_count": 83,
+    "triangle_count": 7754,
+    "bone_count": 273,
+    "hair_top_y": 10.09,
+    "cap_height_span": [
+      8.31,
+      13.952
+    ],
+    "cap_volume_height": 5.642,
+    "bang_z_range_below_y8": [
+      -5.43,
+      -4.01
+    ],
+    "body_front_z": -4.83,
+    "hair_above_band_max_norm_r": 0.914,
+    "back_hair_z_at_wing_root": 5.834,
+    "wing_root_z": 5.62,
+    "wing_root_embed": 0.214
+  },
+  "textures": {
+    "neutral": "0020ff77146563b24f42320fd37cb28be9a315393c4aa26d76a94d566cafbd3f",
+    "open_smile": "82d13c81944282be363b8d415ae05a7eb425a6d641d81056b7d6b4257c16bc13",
+    "angry": "2f4dbf4b03d63ee2d33de3e13eca4aceb25f07b202c44a772d842d3cb3c2b4fa",
+    "biting": "a1e971bbee09687bc67e87bd27837265500af5a3a2b37be354caa4aeedbc26dd"
+  },
+  "expression_patches": 35,
+  "face_boxes": {
+    "face_eye_left": [
+      58,
+      0,
+      73,
+      12
+    ],
+    "face_eye_right": [
+      73,
+      0,
+      88,
+      12
+    ],
+    "face_brow_left": [
+      102,
+      0,
+      119,
+      6
+    ],
+    "face_brow_right": [
+      102,
+      6,
+      119,
+      12
+    ],
+    "face_mouth": [
+      0,
+      0,
+      28,
+      24
+    ],
+    "face_blush_left": [
+      88,
+      11,
+      98,
+      17
+    ],
+    "face_blush_right": [
+      58,
+      12,
+      68,
+      18
+    ],
+    "face_tear_left": [
+      28,
+      0,
+      43,
+      16
+    ],
+    "face_tear_right": [
+      43,
+      0,
+      58,
+      16
+    ],
+    "face_effect_mouth": [
+      88,
+      0,
+      102,
+      11
+    ]
+  }
+}

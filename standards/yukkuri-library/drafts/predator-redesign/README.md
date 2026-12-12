@@ -1,18 +1,26 @@
-# 捕食种代表形态重设计草稿（成体蕾米）
+# 捕食种造型候选
 
-方向先行阶段（2 包之第 1 包）：仅在草稿区重做代表形态**成体蕾米莉亚**，不动 `subspecies/predator/assembled/`、不动运行资源（`src/main/resources/`），也不铺开到芙兰或幼体。待用户在“待你查看”页认可新造型后，由第 2 包统一切换制作源并铺开到芙兰、幼体与全部表情。
+蕾米莉亚和芙兰的成体候选只写入本目录与工作树的 `.local/`。现用制作源、游戏资源、其他体型和验收状态保持原样。
 
-## 文件说明
+## 造型依据
 
-- [recipe.json](recipe.json)：体型、贴体像素体素刘海与波波头、蓬松荷叶边软帽、贴背 3D 曲面蝙蝠翼、红宝石虹膜及原生 `14×12` 虎牙嘴部配方。
-- [author_remilia_draft.py](author_remilia_draft.py)：生成草稿输出到本目录 `output/`（`remilia.bbmodel`、`animation-rig.json`、`remilia.json`、`textures/{neutral,open_smile,angry,biting}.png` 与几何自检清单 `manifest.json`）。
-- [render_preview.py](render_preview.py)：在不修改运行资源的前提下调用 `scripts/preview.py`（`faces` + `video --before-rev origin/main`）生成旧版/新版同机位对照页并登记到“待你查看”。
+- [项目图录 EH02 第 3 页](../../../../wiki/art-references/ehentai/works/EH02.md)用来区分两种无胴体飞行轮廓。按[蕾米莉亚](../../../../wiki/hakkei-reference/lore/species/remilia/README.md)的短发和蝙蝠翼、[芙兰](../../../../wiki/hakkei-reference/lore/species/flandre/README.md)的枝状翼制作。背面、发色、后结与侧结、芙兰侧马尾和每翼四枚晶体沿用[项目参考](../../subspecies/predator/REFERENCES-RUNTIME.md)。
+- [观察日记种类表](https://w.atwiki.jp/ykansatu/pages/16.html)写到两种的帽子和可动翼，芙兰有尖牙。两种都常显虎牙遵循[演出准则 E10](../../../../docs/PERFORMANCE_RULES.md)。共用身体轮廓、眼位及像素密度取自本库的魔理沙，配色、帽檐褶边、发束与翼面均由本项目制作。
 
-## 重建与对照命令
+## 重建
+
+在完整工作树根目录依次执行下列命令。`<py>` 见[开发约定](../../../../AGENTS.md)，Blender 使用后台模式。
 
 ```powershell
-$env:PYTHONUTF8="1"
-<py> standards/yukkuri-library/drafts/predator-redesign/author_remilia_draft.py
-<py> standards/yukkuri-library/drafts/predator-redesign/render_preview.py --selfcheck
-<py> standards/yukkuri-library/drafts/predator-redesign/render_preview.py --compare
+$draft = 'standards/yukkuri-library/drafts/predator-redesign'
+<py> "$draft/author_remilia_draft.py"
+node "$draft/check_poses.cjs"
+& 'D:/Blender/blender.exe' -b --factory-startup --python-exit-code 1 -P "$draft/blender_scene.py"
+<py> "$draft/render_preview.py" --selfcheck
+<py> "$draft/render_preview.py" --compare --no-inbox
 ```
+
+- [制作脚本](author_remilia_draft.py)读取[配方](recipe.json)，生成 [蕾米莉亚](output/remilia.bbmodel)、[芙兰](output/flandre.bbmodel)、各自的动作骨架、模型 JSON、清单和四张代表表情图集。Blockbench 文件用于编辑几何，动作与双骨骼权重以同目录的骨架和模型 JSON 为准。
+- [Blender 脚本](blender_scene.py)按部件建网格，嵌入贴图，保留帽子、翅根和晶体枢轴。静态场景与渲染图在工作树的 `.local/previews/predator-redesign/`。
+- [预览脚本](render_preview.py)在临时目录合成全部可选表情。沿用相同的弧面五官网格，按名称重映射表情和噗咕补丁。发束已经贴合，跳过现用模型的二次适配。对照由 `scripts/preview.py` 读取 `origin/main` 生成。预演时将 `MCYUKKURI_PREVIEWS` 指向工作树的 `.local/previews`，确认后再登记到共享入口。
+- [姿势检查](check_poses.cjs)通过离线渲染器采样每个动作、表情区间和待机脸，检查关节、贴图坐标、有限数值、翼根与发束接触、帽子与发顶接触、捕食动作的翼尖离地。采样不覆盖所有动作和表情组合，遮挡与穿插还需看画面。

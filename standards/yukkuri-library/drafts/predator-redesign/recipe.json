@@ -1,8 +1,34 @@
 {
   "schema_version": 1,
   "status": "draft_pending_user_approval",
-  "id": "remilia",
-  "label": "蕾米莉亚 · 代表形态重设计草稿",
+  "variants": {
+    "remilia": {
+      "label": "蕾米莉亚",
+      "palette": {},
+      "wing": {}
+    },
+    "flandre": {
+      "label": "芙兰",
+      "palette": {
+        "hair": [241, 197, 92],
+        "hair_light": [255, 227, 151],
+        "hair_dark": [206, 143, 59],
+        "hair_deep": [154, 96, 48],
+        "cap": [249, 230, 213],
+        "cap_light": [255, 249, 229],
+        "cap_shade": [228, 188, 171],
+        "cap_deep": [198, 145, 139],
+        "eye_iris": [126, 34, 46],
+        "eye_mid": [205, 56, 63]
+      },
+      "wing": {
+        "fold_pitch": 0.0,
+        "fold_yaw": -10.0,
+        "fold_roll": -11.0,
+        "crystals": [[245, 80, 99], [255, 188, 50], [51, 201, 153], [72, 162, 245]]
+      }
+    }
+  },
   "units_per_block": 16,
   "body_standard": "../../body-standard/profile.json",
   "palette": {
@@ -25,52 +51,63 @@
     "wing_bone_light": [154, 118, 174],
     "wing_bone_dark": [74, 48, 90],
     "eye_outline": [58, 28, 32],
-    "eye_iris": [168, 30, 48],
+    "eye_iris": [109, 34, 51],
     "eye_glow": [228, 76, 94],
-    "eye_mid": [202, 54, 72]
+    "eye_mid": [189, 44, 65]
   },
   "hair": {
-    "max_strip_height": 0.36,
-    "rear_surface_reference": 5.66,
-    "rear_blend_start": 2.5,
-    "rear_blend_end": 4.5,
-    "body_clearance": 0.22,
-    "taper": {
-      "center": [0.0, 1.5],
-      "knots": [[6.5, 0.0, 1.0, 1.0], [9.4, 0.0, 0.89, 1.0]]
-    },
-    "dome": {
-      "box_x": [-7.0, 7.0],
-      "radii": {"x": 5.5, "y": 3.1, "front": 1.35, "back": 2.9}
-    }
+    "cheek_width": 7.28,
+    "back_depth": 6.22,
+    "fringe_depth": 5.43
   },
   "cap": {
-    "center_z": 0.55,
-    "base_y": 9.02,
-    "ruffle_rx": 7.45,
-    "ruffle_rz": 6.12,
-    "band_rx": 6.45,
-    "band_rz": 5.38,
-    "dome_rx": 6.92,
-    "dome_rz": 5.75
+    "center_z": 0.48,
+    "base_y": 8.9,
+    "ruffle_rx": 7.91,
+    "ruffle_rz": 6.43,
+    "pleats": 16,
+    "band_rx": 6.55,
+    "band_rz": 5.42,
+    "dome_rx": 7.30,
+    "dome_rz": 6.04
   },
   "wing": {
-    "root": [4.50, 6.95, 5.90],
-    "fold_pitch": -4.0,
-    "fold_yaw": -24.0,
-    "fold_roll": -10.0
+    "root": [4.82, 6.10, 5.62],
+    "fold_pitch": -3.0,
+    "fold_yaw": -23.0,
+    "fold_roll": -18.0
   },
+  "closed_lips": [
+    ["afraid", 4, ["....WW..WW....","...WB.WW.BW...","....W....W...."]],
+    ["down_angry pressed_teary sad squeezed_frown squeezed_frown_b teary teary_b", 3, ["......WW......",".....W..W.....","....WB..BW....","...W.W..W.W..."]],
+    ["angry_stare", 4, ["....WWWWWW....","...WB....BW...","..W.W....W.W.."]],
+    ["ashamed cold cold_b endure frozen old_dead remains_frozen", 4, ["....WWW...WW..","..WWB..WWW....","....W...BW....","........W....."]],
+    ["bad_taste_closed chewing_closed distaste_bleh", 2, ["...........W..","..........W...",".........W....",".WWW.....WWW..","...WBWWWBW....","....W...WW....",".........W....",".........W....","..........W...","...........W.."]],
+    ["blank_confused confused_small landing puff_teary", 3, ["......WW......",".....W..W.....","....WB..BW....",".....W..W....."]],
+    ["cheek_puff puff puff_open pursed", 2, ["......W.W.....",".....WW.WW....","....WB.W.BW...",".....W.W.W...."]],
+    ["closed_smile", 4, ["...W......W...","...WW....WW...","...WBWWWWBW...","....W....W...."]],
+    ["distaste look_down", 4, [".....WWWW.....","....WB..BW....",".....W..W....."]],
+    ["envy", 4, ["......WW......",".....W..W.....","....WB..BW....",".....W..W....."]],
+    ["hmph", 4, [".....WWWW.....","....WB..BW....","...W.W..W.W..."]],
+    ["impact impact_teary", 4, ["...AAAAAAAA...","..ABBBBBBBBA..","...ABAAAABA...","....A....A...."]],
+    ["mouth_full mouth_full_worried", 2, ["..........W...",".........W....","....WWWWWW....","....WB..BW....",".....W..W.W..."]],
+    ["pressed_hidden", 5, ["....WW..WW....","...WB.WW.BW...","....W....W...."]],
+    ["shy_peek sukkiri_tender", 5, ["....W....W....","....WWWWWW....","....WB..BW....",".....W..W....."]],
+    ["smug", 3, ["...W......W...","....W....W....","....WB..BW....",".....WWWW....."]],
+    ["sneer", 3, ["..........W...","...W.....WW...","....W...WBW...","....WBWW.W....",".....W........"]],
+    ["sukkiri_smug", 4, ["..W...WW...W..","..W..W..W..W..","...WW....WW...","...WB....BW...","....W....W...."]],
+    ["thinking", 4, ["....WWWWWW....","....WB..BW....",".....W..W....."]]
+  ],
   "fang_mouths": {
-    "note": "Native 14x12 mouth tiles authored strictly in face_palette.py colours (MOUTH_SOFT_INK W=#805044, MOUTH_OPEN_INK A=#48352e, MOUTH_CAVITY M=#a65448, MOUTH_TONGUE T=#dc8974, MOUTH_SOFT_FILL S=#d97a72, MOUTH_TEETH B=#fff8e9) and mapped to canonical 28x24 UV (0,0..28,24) matching eye/brow pixel density.",
     "neutral": [
       "..............",
       "..............",
-      "...W......W...",
-      "...WBMMMMBW...",
+      "..WW......WW..",
+      "...WWWWWWWW...",
+      "...WBBMMBBW...",
+      "...WBSSSSBW...",
       "....WSSSSW....",
       ".....WWWW.....",
-      "..............",
-      "..............",
       "..............",
       "..............",
       "..............",
@@ -78,15 +115,15 @@
     ],
     "open_smile": [
       "..............",
-      "..............",
+      ".AA........AA.",
       "..AAAAAAAAAA..",
-      "..AMBMMMMBMA..",
-      "..AMBMMMMBMA..",
-      "..AMTTTTTTMA..",
+      "..ABBMMMMBBA..",
+      "..ABMMMMMMBA..",
+      "..AMMTTTTMMA..",
+      "...ATLLLLTA...",
       "...ATTTTTTA...",
       "....ATTTTA....",
       ".....AAAA.....",
-      "..............",
       "..............",
       ".............."
     ],
@@ -94,28 +131,28 @@
       "..............",
       "..............",
       "..............",
-      "....AAAAAA....",
-      "...ABMMMMBA...",
-      "..AMMMMMMMMA..",
-      "..AMAAAAAAMA..",
-      "..A........A..",
+      "....WWWWWW....",
+      "...WBBMMBBW...",
+      "..WMBMMMMBMW..",
+      "..WMMWWWWMMW..",
+      "..WWW....WWW..",
       "..............",
       "..............",
       "..............",
       ".............."
     ],
     "biting": [
-      "..............",
-      "..AAAAAAAAAA..",
-      ".AMMBMMMMBMMA.",
-      ".AMMBMMMMBMMA.",
+      "....AAAAAA....",
+      "..AABBBBBBAA..",
+      ".AMBBMMMMBBMA.",
+      ".AMBBMMMMBBMA.",
       ".AMMBMMMMBMMA.",
       ".AMMMMMMMMMMA.",
-      ".AMTTTTTTTTMA.",
+      ".AMMTTTTTTMMA.",
+      "..ATLLLLLLTA..",
       "..ATTTTTTTTA..",
-      "...AAAAAAAA...",
-      "..............",
-      "..............",
+      "...AATTTTAA...",
+      ".....AAAA.....",
       ".............."
     ]
   }
