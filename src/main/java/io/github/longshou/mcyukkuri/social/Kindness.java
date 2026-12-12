@@ -253,7 +253,7 @@ public final class Kindness extends Goal {
         giver.getLookControl().setLookAt(guest, 30, 30);
         if (act == Act.BITE && giver.family().canAdopt(guest))
             giver.social().startGreeting(guest, "foster");
-        else Performances.play(giver, "joy.helped_glad", Facts.of(""));
+        else if (act != Act.COMPANY) Performances.play(giver, "joy.helped_glad", Facts.of(""));
         GameplayLog.event(giver, "kindness", "offer act={} peer={}", act, guest.getUUID());
     }
 
@@ -317,6 +317,9 @@ public final class Kindness extends Goal {
                     relations().interact(giver.getUUID(), guest.getUUID(), 1, 0);
                     guest.mind().add(-3, "kindness_company");
                     GameplayLog.event(giver, "kindness", "kept company peer={}", guest.getUUID());
+                    // Only sustained contact earns the helper's smile. Leave a live response to the guest or danger alone.
+                    if (!giver.hasReaction() && !giver.status().reactions().threat().responding())
+                        Performances.play(giver, "joy.helped_glad", Facts.of(""));
                     startShelterGesture();
                 }
                 finished = contact >= CUE + 600;
