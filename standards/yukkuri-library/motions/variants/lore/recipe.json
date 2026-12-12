@@ -23,6 +23,7 @@
     "sumo": {"clips": ["sumo_ready", "sumo_shove", "sumo_push_out", "sumo_win"], "braid_follow": true},
     "offering": {"clips": ["offer_plea", "offer_split"], "braid_follow": true},
     "predator-pin": {"clips": ["pinned_struggle"], "braid_follow": true},
+    "knockdown": {"clips": ["supine_slide", "supine_getup"]},
     "aquatic": {"clip_source": "aquatic_tools.py", "clip_field": "EXPORT_CLIPS"}
   },
   "status": "pending_user_review",
@@ -185,7 +186,8 @@
       "marisa_face",
       "marisa_tsumuri"
     ],
-    "patchouli": ["patchouli"]
+    "patchouli": ["patchouli"],
+    "representative": ["reimu"]
   },
   "clips": {
     "hat_stumble": {
@@ -8728,6 +8730,44 @@
       "lore": "Project design (predator mantle pin, user 12-07: 参考鹰等，将猎物压制在身下，压制和被压制挣扎的动作都要补): sustained heavy downward squash (sy 0.640..0.683, zero hop/lift, body-only floor support so body_surface stays planted at y=0) synchronized with predator_mantle's 2.4 s re-press beats (0.36, 1.48), frantic asymmetric yaw/roll straining during guarding glances, and steady pin_cry across the loop (FACE-MOTION.md). Full prey forms with articulated hair/tails or crushable headwear add ground-cleared hair_chain_keys/appendage_keys and headwear_press (Marisa backward-slouched witch hat, Reimu backward-splayed bow, Patchouli bonnet press); house yukkuri and deficient forms use only the shared base body clip.",
       "triggers": [
         "pinned under a mantling predator (future wiring package)"
+      ]
+    },
+    "supine_slide": {
+      "label": "仰面倒地滑行",
+      "duration": 1.4,
+      "loop": false,
+      "requires": ["representative"],
+      "lie": 90,
+      "sag": 0.05,
+      "impact_flatten": 0.17,
+      "slide_press": 0.11,
+      "rebound": 0.025,
+      "turn_pivot": 1.2427187,
+      "markers": {"impact": 0.0, "rest": 0.9},
+      "tilt_max": 95,
+      "tilt_why": "用户 12-11「翻滚或者受冲击在地面上仰躺着滑行，挣扎站起 这些要做出来」：受冲击翻倒是外力造成的整体翻转，身体背着地仰躺",
+      "faces": [[0, 0.85, "impact_teary"], [0.85, 1.4, "afraid"]],
+      "lore": "Project design (user 12-11 on pred_tease_swat: 翻滚或者受冲击在地面上仰躺着滑行，挣扎站起 这些要做出来。现在的效果是空翻后又站直了，很不合理): generic knock-down for any strong blow or tumble. t=0 is the touchdown motor/BodyRoll hands over, the body turned `lie` degrees onto its back about the model origin (face up, base toward the model's front, top of the head along the travel), round. The server owns the ground travel and its friction (it should come to rest by `rest`); the clip flattens the body under the impact (impact_flatten along its own z, the world's vertical while it lies), rebounds by `rebound` of its height, stays pressed (slide_press) while dragged, rocks a few degrees along and across its back with the scrape and lies still from `rest`, pressed by `sag` under its own weight: supine_getup's first pose. Squeezed struck face through the impact and slide, flustered open eyes once it stops. Whole-body turn beyond the 12-degree budget is declared by tilt_max; the exporter lands the lowest visible point every sample.",
+      "triggers": [
+        "a blow or tumble strong enough to knock the body onto its back (future wiring package; first caller pred_tease_swat)"
+      ]
+    },
+    "supine_getup": {
+      "label": "仰躺挣扎翻身站起",
+      "duration": 3.5,
+      "loop": false,
+      "requires": ["representative"],
+      "lie": 90,
+      "sag": 0.05,
+      "wiggle_hz": 3.0,
+      "turn_pivot": 1.2427187,
+      "markers": {"rock_a": 0.68, "rock_b": 1.66, "heave": 2.42, "over": 2.76},
+      "tilt_max": 105,
+      "tilt_why": "用户 12-11「翻滚或者受冲击在地面上仰躺着滑行，挣扎站起 这些要做出来」：从仰躺挣扎翻回底面，身体整体从背着地转回直立",
+      "faces": [[0, 2.35, "afraid"], [2.35, 2.95, "landing"], [2.95, 3.5, "teary"]],
+      "lore": "Project design (user 12-11 on pred_tease_swat: 挣扎站起): struggling back upright from supine_slide's last pose. Two rocks that fail and a third that goes over: a rock gathers (rolls back onto the top of the head, shortened along its height), heaves toward the base (stretched, wiggling across its back at wiggle_hz) to its peak (rock_a 22 degrees, rock_b 30 degrees off the back), hangs and falls back with a small bounce and press; the third gathers deepest (heave), passes the tipping point and gravity finishes the roll onto the base (over): the soft body thumps down, sways forward past upright and stands in the idle pose by the end. One flustered face through the repeated rocks, a squeezed effort face through the last heave and thump, teary once it stands. Before `over` the body still lies on its back; from `over` it stands.",
+      "triggers": [
+        "after supine_slide, getting back up (future wiring package; first caller pred_tease_swat)"
       ]
     }
   },

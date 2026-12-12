@@ -80,7 +80,7 @@
     "standards/yukkuri-library/motions/variants/contact-safe/author.py": "bfc0a8e17e180bf1d4e9242cbae9077bd7e3bd45",
     "standards/yukkuri-library/motions/variants/contact-safe/braid_chain.py": "cc4afdcad5f7e8c52363047d43d9507609b7b4e1",
     "standards/yukkuri-library/motions/variants/lore/aquatic_tools.py": "9b126652a0c48b5f9e57c715d97569dfc7ccfc41",
-    "standards/yukkuri-library/motions/variants/lore/author.py": "80b7e92e69b7bdcdc9ba7f83e9ab0abb516a7d97",
+    "standards/yukkuri-library/motions/variants/lore/author.py": "fb9b290e456c8b6a89e9e4b0ad153fea9da42404",
     "standards/yukkuri-library/motions/variants/lore/braid_keys.py": "e0ed040203b9906177838e1e7d89234a02b3b4c2",
     "standards/yukkuri-library/motions/variants/lore/carry_hold_preview.py": "ad5c78bdf1d40cbe93cc18783c525e529d78315e",
     "standards/yukkuri-library/motions/variants/lore/hat.py": "8743db01ac57aeac076d35fc79b491912e964f48",
@@ -88,7 +88,7 @@
   },
   "inputs": {
     "files": {
-      "standards/yukkuri-library/motions/variants/lore/README.md": "25c7c17fe3c7b29bfa948f44cb38fac90a96b3b3",
+      "standards/yukkuri-library/motions/variants/lore/README.md": "e5b906ebaf49118b5fcf05c9f7eb2a1f2a430b8f",
       "standards/yukkuri-library/motions/variants/lore/aquatic_family_preview.py": "cc92e0fecd1219310cf4f76761e0c347391ae428",
       "standards/yukkuri-library/motions/variants/lore/aquatic_paddle_preview.py": "a7e649f7e4bca107d307c888a26aa98720eca6a7",
       "standards/yukkuri-library/motions/variants/lore/aquatic_strokes_preview.py": "a19a079a3221ba1bae56aa5004427290bcdfc21c",
@@ -161,7 +161,7 @@
     "java"
   ],
   "input_slices": {
-    "lore_recipe_slice": "5c8a029d0557f44132f1111ba1e069eff8fb713a031c76f2121206e2597d5df6",
+    "lore_recipe_slice": "06d83b6c4a1cb1e70759a5df7af250aac2a9003587fb7d1b126df5af0a2a49b6",
     "texture_names": "bf7509a89eae15844f47cfa513c41211d9f760f5fbe7402558a5fe934ac5c5c1"
   },
   "output_slices": {

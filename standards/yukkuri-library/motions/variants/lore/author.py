@@ -1740,6 +1740,67 @@ def clip_pinned_struggle(action, t, c, height):
     return s, r, lift, shift
 
 
+def eased(t, keys):
+    """Keyed beats whose segments each pick their easing (third item of the key a segment ends on): 's' eased at both keys
+    (as keyed), 'in' accelerating out of the previous key (a fall, a heave gravity finishes), 'out' leaving fast and settling."""
+    if t <= keys[0][0]: return keys[0][1]
+    for (a, x, *_), (b, y, *e) in zip(keys, keys[1:]):
+        if t <= b:
+            u = (t-a)/(b-a); kind = e[0] if e else 's'
+            return lerp(x, y, u*u if kind == 'in' else 1-(1-u)**2 if kind == 'out' else smooth(u))
+    return keys[-1][1]
+
+
+def supine_body(pitch, flat, length, squash, c):
+    """Scale and z shift of a body turned `pitch` degrees onto its back (+90: lying on it, face up). It turns about the model
+    origin, as motor/BodyRoll turns a tumbling body, not about the root pivot (`turn_pivot`: the pivot's z, model units). `flat`
+    presses it along its own z, the world's vertical while it lies, fading out as it rights; `length` stretches it along its
+    height axis (head to base); `squash` presses it along that axis, the world's vertical once it stands."""
+    lying = math.sin(math.radians(max(0., min(90., pitch))))**2
+    f, k = flat*lying, length-1
+    s = [(1+.55*f)*(1-.5*k)*(1+.5*squash), (1+.45*f)*(1+k)*(1-squash), (1-f)*(1-.5*k)*(1+.5*squash)]
+    return s, c['turn_pivot']*(math.cos(math.radians(pitch))-1)
+
+
+@clip('supine_slide')
+def clip_supine_slide(action, t, c, height):
+    # Knocked onto the back (user 12-11: 仰躺着滑行). t=0 is the touchdown motor/BodyRoll hands over, the body turned `lie` onto
+    # its back (face up, base toward the model's front) and round. The ground travel and its friction are the server's: here the
+    # body flattens under the impact, rebounds a little, stays pressed while the ground drags it, rocks a few degrees along and
+    # across its back with the scrape, and lies still from `rest`, pressed by `sag` under its own weight: supine_getup's first pose.
+    rest, sag, hit, press, d = c['markers']['rest'], c['sag'], c['impact_flatten'], c['slide_press'], c['duration']
+    flat = keyed(t, [(0, 0), (.08, hit), (.22, .45*hit), (.42, press), (.7, .75*press), (rest, sag), (d, sag)])
+    flat -= .012*bump((t-rest)/(d-rest))  # one slow breath while it lies still
+    pitch = c['lie']+keyed(t, [(0, 0), (.1, 2.6), (.3, -1.8), (.52, 1.1), (.76, -.5), (rest, 0)])
+    roll = keyed(t, [(0, 0), (.14, 3.4), (.36, -2.4), (.6, 1.3), (.82, -.4), (rest, 0)])
+    s, back = supine_body(pitch, flat, 1., 0., c)
+    lift = c['rebound']*height*bump((t-.08)/.24)
+    return s, [pitch, 0., roll], lift, [0., back]
+
+
+@clip('supine_getup')
+def clip_supine_getup(action, t, c, height):
+    # Struggling back upright (user 12-11: 挣扎站起) from supine_slide's last pose: two rocks that fail and a third that goes over.
+    # A rock gathers (rolls back onto the top of the head, shortened along its height), heaves toward the base (stretched,
+    # wiggling across its back) to its peak (`rock_a`, `rock_b`), hangs, and falls back with a small bounce and press. The third
+    # gathers deepest (`heave`), passes the tipping point and gravity finishes the roll onto the base (`over`): the soft body
+    # thumps down, sways forward past upright and settles into the standing pose by the end.
+    m, lie, sag, d = c['markers'], c['lie'], c['sag'], c['duration']
+    a, b, H, O = m['rock_a'], m['rock_b'], m['heave'], m['over']
+    pitch = eased(t, [(0, lie), (.25, lie), (a-.26, lie+6), (a, lie-22), (a+.12, lie-20), (a+.32, lie+5, 'in'),
+                      (a+.44, lie-1.5, 'out'), (a+.57, lie),
+                      (b-.26, lie+8), (b, lie-30), (b+.14, lie-27), (b+.34, lie+4, 'in'), (b+.46, lie-1, 'out'), (b+.56, lie),
+                      (H, lie+11), (O, 0, 'in'), (O+.1, -7, 'out'), (O+.26, 2.5), (O+.42, 0), (d, 0)])
+    flat = sag+.06*bump((t-a-.28)/.22)+.06*bump((t-b-.3)/.22)
+    length = keyed(t, [(0, 1), (.25, 1), (a-.26, .95), (a, 1.05), (a+.12, 1.03), (a+.32, 1), (b-.26, .94), (b, 1.06),
+                       (b+.14, 1.03), (b+.34, 1), (H, .93), (H+.14, 1.06), (O, 1), (d, 1)])
+    squash = keyed(t, [(0, 0), (O, 0), (O+.05, .14), (O+.18, -.04), (O+.34, 0), (d, 0)])
+    wiggle = sum(w*bump((t-s0)/(s1-s0))*math.sin(2*math.pi*c['wiggle_hz']*(t-s0))
+                 for s0, s1, w in ((a-.1, a+.24, 5.), (b-.1, b+.26, 6.), (H, O-.06, 4.)))
+    s, back = supine_body(pitch, flat, length, squash, c)
+    return s, [pitch, 0., wiggle], 0., [0., back]
+
+
 @clip('basket_in')
 def clip_basket_in(action, t, c, height):
     s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
