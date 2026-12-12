@@ -2,10 +2,8 @@ package io.github.longshou.mcyukkuri.aquatic;
 
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
-import io.github.longshou.mcyukkuri.entity.presentation.StateOverrides;
 import io.github.longshou.mcyukkuri.family.BraidFetch;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.intent.AskLedger;
@@ -198,7 +196,7 @@ final class Rescue implements Intent {
                     && !helper.isPanicking() && helper.status().reactions().threat().stage() == ThreatReaction.Stage.NONE
                     && !helper.isOnFire() && !helper.waterDistress().active() && !helper.body().condition().needsPainExpression()
                     && (!helper.faceHeld() || helper.reactingTo("shaken_after")))
-                helper.showReaction(StateOverrides.face("water.recover"), "", FaceTier.Tier.MEDIUM);
+                Performances.play(helper, "sad.distress_stage", Facts.of(""));
             helper.speakCue(aboard ? "braid_rescue_safe" : "braid_rescue_safe_ashore");
         }
         AskLedger.server().ended(incident, helper.getUUID(), outcome);
