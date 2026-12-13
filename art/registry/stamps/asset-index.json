@@ -142,7 +142,7 @@
     "standards/yukkuri-library/drafts/care-props/wild_kit.py": "61c4a5bcb647ff2c30c520f3407deb24b7d8b56d",
     "standards/yukkuri-library/motions/variants/lore/aquatic_paddle_preview.py": "a7e649f7e4bca107d307c888a26aa98720eca6a7",
     "standards/yukkuri-library/motions/variants/lore/aquatic_strokes_preview.py": "a19a079a3221ba1bae56aa5004427290bcdfc21c",
-    "standards/yukkuri-library/motions/variants/lore/aquatic_tools.py": "9b126652a0c48b5f9e57c715d97569dfc7ccfc41",
+    "standards/yukkuri-library/motions/variants/lore/aquatic_tools.py": "4e6cf97279d8dae97eae5eb3cf0933b0de269608",
     "standards/yukkuri-library/motions/variants/lore/braid_keys.py": "e0ed040203b9906177838e1e7d89234a02b3b4c2",
     "standards/yukkuri-library/motions/variants/lore/preview.py": "0db2baf59b689bae59897b489f6ba36e1d999e6d",
     "standards/yukkuri-library/runtime/render.js": "0da9d666536019100a7e01171f728bc8ac010d81"
@@ -154,9 +154,9 @@
       "src/main/resources/assets/mcyukkuri/yukkuri/": "03e32b4bd311e42ac1b962a5a7a09fbce565e13ec75da0615fc6916cdd0938e1",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "f24535d208df5128e0430790ebcf1fc45d7ce1768dfb91d9e28179cf6a567307",
       "standards/yukkuri-library/expressions/": "f0afe4aa4164447a5c45630496b6e68164c62f1f85d3a88d59ab405f40427e87",
-      "standards/yukkuri-library/motions/": "491c0a4997c6da15d626cec8076468ea586d74f0c0a7325c7df2834761ea0be1",
-      "standards/yukkuri-library/motions/variants/lore/": "0cb03b0fb25ed65623b6f3b4f8a0e37ba6bcc689e6e71b47fbb71bd93d088206",
-      "standards/yukkuri-library/presentation/": "1f40329a8e26449dd4b7ce3b537cc4f2382d70dc4e1cf817e19a0be79f231258",
+      "standards/yukkuri-library/motions/": "2ec07468a19c8e73e955ca572e7562ec225f0eca9f3f45ab85f22a05cb774d90",
+      "standards/yukkuri-library/motions/variants/lore/": "b36ebe74bb5d9912117a2c0c5ccecea5b9ecc7f6804c6cd3cbd1416bed69b777",
+      "standards/yukkuri-library/presentation/": "159e203834915f1ba1daae1a47ee8e76a85744f3e7f1ba712706688a7d98c978",
       "standards/yukkuri-library/presentation/placement-fit/": "370a83d1d4bd06a7e0dd5d3b935904700b4d1f43a17d5d1d74178d7d54d3a153"
     }
   },
@@ -253,9 +253,9 @@
       "standards/yukkuri-library/expressions/parts/": "de2903f4fc4baabfec153a94e2652aeb0b54466eb69bd41e2783f182f67ee363",
       "standards/yukkuri-library/expressions/presets/": "0bb8fccbd2f47dbba70358200e91ee5907c1f2a60e99a851e9d9400f01f15b81",
       "standards/yukkuri-library/interactions/toilet-contact/": "3bcd17372d71ab9742692fdd0920ae7b83960a3a2b3ca17b246fe7e90a11a3d4",
-      "standards/yukkuri-library/motions/": "491c0a4997c6da15d626cec8076468ea586d74f0c0a7325c7df2834761ea0be1",
-      "standards/yukkuri-library/motions/variants/lore/": "0cb03b0fb25ed65623b6f3b4f8a0e37ba6bcc689e6e71b47fbb71bd93d088206",
-      "standards/yukkuri-library/presentation/": "a453891de9095669d90626b8c45981c94a7154272000d18671c44fbd8f33c4be",
+      "standards/yukkuri-library/motions/": "2ec07468a19c8e73e955ca572e7562ec225f0eca9f3f45ab85f22a05cb774d90",
+      "standards/yukkuri-library/motions/variants/lore/": "b36ebe74bb5d9912117a2c0c5ccecea5b9ecc7f6804c6cd3cbd1416bed69b777",
+      "standards/yukkuri-library/presentation/": "a567b08a01b27cdd291f7552f070748e3bf0d470dfacce1a95579964d40738dc",
       "standards/yukkuri-library/subspecies/predator/assembled/remilia/": "cae7aa62dcbe3fb17aa12cc975c95a376cdeebcfdef6984c691f8fe0696c9495"
     }
   },
