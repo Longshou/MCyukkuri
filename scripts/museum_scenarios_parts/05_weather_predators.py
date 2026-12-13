@@ -1168,20 +1168,22 @@ add('pred_birth', 'grove', '捕食种在树冠上胎生', '蕾米莉亚在枝巢
                verify=_verify_predator_birth, readout=[f'yukkuri status {sel("mother")} raw']))
 
 add('pred_fall_tend', 'grove', '落地的雏鸟：亲油飞到树下照料', '树下的赤油被亲油飞来照料',
-    '七格高的枝巢上蕾米莉亚守着巢，一只失足落到树下的赤油（初态已在树下近处的地面，枝条挡住亲油的视线，她靠听见它的哭叫发觉；失足本身见雏鸟学飞的“落下”结局）。看亲油看见后飞下树、落在它身旁、露出心疼的表情',
+    '七格高的枝巢上蕾米莉亚守着巢，一只赤油从枝上失足（初态在树下近处上方六格，真的摔下来；枝条挡住亲油的视线，她只靠听见它摔后的哭叫发觉）。看亲油看见后飞下树、落在它身旁、露出心疼的表情',
     '约一分钟', [box(-1, 7, -1, 1, 8, 1, 'minecraft:air'), box(-2, 7, 1, 0, 10, 3, 'minecraft:air'),  # the south side stays open for her take-off
                  box(-1, 6, 0, 1, 6, 0, 'minecraft:oak_log[axis=x]'),
                  *large_nest(0, 0, 'mcyukkuri:predator_nest', dy=7),
                  yk('remilia', -1, 0, 'mother', dy=7, nutrition=98, energy=98, yaw=-90, uuid=uid('pred_fall_tend', 'mother'), lead=True,
                     friendliness=90, attachment=90, kin=kin_of(Partner=uid('pred_fall_tend', 'father'))),
                  f'yukkuri scenario home {sel("mother")} ~ ~7 ~',
-                 yk('remilia', 2, 1, 'fallen', stage='child', share=.44, nutrition=70, uuid=uid('pred_fall_tend', 'fallen'),
+                 yk('remilia', 2, 1, 'fallen', dy=6, stage='child', share=.44, nutrition=70, uuid=uid('pred_fall_tend', 'fallen'),
                     kin=kin_of(Mother=uid('pred_fall_tend', 'mother'), Father=uid('pred_fall_tend', 'father')),
                     childhood='WingPractice:0.1d')],
     spot='spawn', vantage=(7, 8, 145, 2), env={'time': 'dawn'},
     reads=[('读亲油', f'yukkuri status {sel("mother")} raw'), ('读落地赤油', f'yukkuri status {sel("fallen")} raw')],
     smoke=dict(ticks=1500, forbid=[],
-               expect=[rf'\[predator\] remilia [^\n]* uuid={_uuid_text("pred_fall_tend", "mother")} [^\n]* landed beside grounded young child={_uuid_text("pred_fall_tend", "fallen")}\b']))
+               expect=[rf'\[threat\] remilia [^\n]* uuid={_uuid_text("pred_fall_tend", "fallen")} [^\n]* struck stance=STAY cause=fall',
+                       rf'\[predator\] remilia [^\n]* uuid={_uuid_text("pred_fall_tend", "mother")} [^\n]* fallen young perceived; going child={_uuid_text("pred_fall_tend", "fallen")}',
+                       rf'\[predator\] remilia [^\n]* uuid={_uuid_text("pred_fall_tend", "mother")} [^\n]* landed beside grounded young child={_uuid_text("pred_fall_tend", "fallen")}\b']))
 
 
 def _family_night_uuid(role):
