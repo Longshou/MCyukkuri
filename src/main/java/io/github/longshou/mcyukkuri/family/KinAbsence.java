@@ -10,6 +10,7 @@ import io.github.longshou.mcyukkuri.mind.EmotionEvent;
 import io.github.longshou.mcyukkuri.social.YukkuriPersonality.Trait;
 import io.github.longshou.mcyukkuri.social.EcologyPresentation;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.ArrayList;
@@ -133,6 +134,7 @@ final class KinAbsence {
             if (family.expectsCare(family.mother())) observe(family.mother());
             if (family.expectsCare(family.father())) observe(family.father());
             if (family.expectsCare(foster)) observe(foster);
+            presumeUnseen();
         }
         for (var entry : kin.entrySet()) {
             var memory = entry.getValue();
@@ -198,6 +200,25 @@ final class KinAbsence {
             memory.at = peer.position();
         } else if (memory != null && !memory.confirmed && memory.away < 1_000_000) {
             memory.away += 20;
+        }
+    }
+
+    /**
+     * A caregiver on record that this young never perceived (a father who died during the gestation or far away on a forage trip) is
+     * still the one it looks to once every other caregiver it knows of is gone: it presumes him at home, so the overdue search for him
+     * (or finding his remains) can settle that he is gone, exactly as for one it had seen.
+     */
+    private void presumeUnseen() {
+        var ids = family.caregiverIds();
+        for (var id : ids) {
+            if (id == null) continue;
+            boolean othersGone = Arrays.stream(ids).filter(other -> other != null && !other.equals(id)).allMatch(this::gone);
+            if (KinSightingMath.presumesUnseen(kin.containsKey(id), othersGone)) {
+                var memory = new Memory(body().blockPosition(), dimension());
+                memory.home = true;
+                kin.put(id, memory);
+                GameplayLog.event(body(), "family", "recorded kin never seen, now looked to kin={} stage={}", id, family.stageId());
+            }
         }
     }
 

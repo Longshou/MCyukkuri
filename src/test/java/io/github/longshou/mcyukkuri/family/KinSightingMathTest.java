@@ -42,6 +42,17 @@ class KinSightingMathTest {
         assertFalse(gone(true, true, true), "she is in sight now");
     }
 
+    @Test void aFatherDeadBeforeTheBirthIsSearchedForOnceTheMotherIsGone() {
+        assertFalse(presumesUnseen(false, false), "while the mother is alive to its knowledge it does not look to the father it never saw");
+        assertTrue(presumesUnseen(false, true), "the mother confirmed gone: the unseen father becomes the one it looks to");
+        assertTrue(presumesUnseen(false, true), "a sole recorded caregiver (no others) is looked to at once");
+        assertFalse(presumesUnseen(true, true), "one it already has a memory of is not created again");
+        // the search that follows ends as for any kin: giving up (moved on) makes him gone, and it never needs his death in a ledger
+        assertFalse(gone(false, false, false));
+        assertTrue(gone(false, false, true));
+        assertFalse(expectsAway(gone(false, false, true), true, false), "gone: no longer expected, so no lost cry");
+    }
+
     @Test void waitsOnlyForKinItSawLeave() {
         assertTrue(awaiting(true, false, false, false));
         assertFalse(awaiting(true, false, false, true), "one it placed at home is not waited for");

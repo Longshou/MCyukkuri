@@ -36,6 +36,11 @@ public final class KinSightingMath {
         return !seenNow && (confirmed || movedOn);
     }
 
+    /** A recorded caregiver the young has no memory of is presumed at home (and so can be searched for and found gone) once every other caregiver it knows of is gone. */
+    public static boolean presumesUnseen(boolean hasMemory, boolean othersGone) {
+        return !hasMemory && othersGone;
+    }
+
     /** A young is waiting for kin only when it last saw her leave: not for one it placed at home, and not for one it never saw. */
     public static boolean awaiting(boolean unseen, boolean confirmed, boolean movedOn, boolean placedAtHome) {
         return unseen && !confirmed && !movedOn && !placedAtHome;

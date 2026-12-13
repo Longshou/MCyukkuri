@@ -1659,6 +1659,14 @@ def _explore_trace(window, trace):
     if not all(row in opening for row in poses) or any(opening[a] >= opening[b] for a, b in zip(poses, poses[1:])):
         return f'expected look, hop, proud and call in order, saw {opening}'
     call = opening[poses[-1]]
+    if not danger:
+        # The parent sees the party leave when she stands within 5 blocks of the captain at the call: then she must log the see-off.
+        nearest = lambda name: min(samples[name], key=lambda ts: abs(ts[0] - call), default=None)
+        parent_at, captain_at = nearest('parent'), nearest('captain')
+        if parent_at and captain_at and abs(parent_at[0] - call) <= 40 and abs(captain_at[0] - call) <= 40 \
+                and (parent_at[1]['p'][0] - captain_at[1]['p'][0]) ** 2 + (parent_at[1]['p'][2] - captain_at[1]['p'][2]) ** 2 <= 25 \
+                and not event('parent', 'explore', r'see-off captain='):
+            return f'the parent stood within 5 blocks of the captain at the call {call} but logged no see-off'
     if not danger and event('scout', 'explore', rf'decision=(?:join|stay|undecided) caller={_uuid_text(scene, "captain")}\b') is None:
         # A recruit hears the call only inside its reach (10 blocks, halved through walls): out of it there is nothing to decide.
         near = lambda name: min(samples[name], key=lambda ts: abs(ts[0] - call), default=None)
