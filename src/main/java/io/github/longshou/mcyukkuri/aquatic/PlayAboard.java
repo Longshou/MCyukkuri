@@ -162,8 +162,9 @@ final class PlayAboard implements Intent {
         GameplayLog.event(body, "aquatic", "play kind={} start spot={} reason={} braid_out={} hat={}", act, where, reason, water, hat.getUUID());
         if (huddle) return new Step.Do(new Await(() -> {
             String now = fear.get();
-            // It leaves the huddle for a worse danger, when the rain stops, or once she is no longer aboard to huddle against.
-            return now.equals("none") || rank(now) > rank(cause) || hat.placeCarrier() == null;
+            // It leaves the huddle for a worse danger, when the rain stops, once the hull is moored (the huddle ends first, so she is free
+            // to turn and it to go ashore like any brim rider), or once she is no longer aboard to huddle against.
+            return now.equals("none") || rank(now) > rank(cause) || hat.placeCarrier() == null || landed(hat);
         }, (int) number("play_deadline") + 1, act));
         if (scared) return new Step.Do(Await.holding(() -> {
             String now = fear.get();
@@ -171,6 +172,13 @@ final class PlayAboard implements Intent {
             return now.equals("none") || rank(now) > rank(cause);
         }, (int) number("play_deadline") + 1, act, ClipMarkers.of(act).ticks("tucked", 12), () -> false));
         return pause(act, (int) number("play_loops"));
+    }
+
+    /** Her landing has brought the hull to its berth: she is about to leave it and the young with her. */
+    private static boolean landed(PlacedHatEntity hat) {
+        var captain = hat.placeCarrier();
+        var running = captain == null ? null : IntentRunner.running(captain);
+        return running != null && running.intent() instanceof Ashore && Waters.moored(hat);
     }
 
     /** How urgent a hide cause is: a worse one replaces the hide that answers a lesser one, a lesser never interrupts it. */
