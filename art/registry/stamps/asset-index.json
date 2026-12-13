@@ -76,7 +76,7 @@
     "src/main/java/io/github/longshou/mcyukkuri/dialogue/VoicePitch.java": "2492caf8d3922a60945fb3fe8cc27b1315928e7f",
     "src/main/java/io/github/longshou/mcyukkuri/entity/YukkuriAction.java": "0b27a358f71f211209574e338e627e84b36a65d4",
     "src/main/java/io/github/longshou/mcyukkuri/entity/YukkuriVariant.java": "70e5aa7f1ae5a2c6abd8d9ba824cdb5bd6a95701",
-    "src/main/java/io/github/longshou/mcyukkuri/entity/presentation/PresentationArbiter.java": "5816b5a0db9068c87a121f5f439a5c81a20f8371",
+    "src/main/java/io/github/longshou/mcyukkuri/entity/presentation/PresentationArbiter.java": "046587df60cd20c084521e3400340a59b1900174",
     "src/main/java/io/github/longshou/mcyukkuri/family/PregnancyAttachments.java": "4e588ca4d9e56a9bbbbebb46f0a15381316d4e2a",
     "src/main/java/io/github/longshou/mcyukkuri/headwear/HatDamageGeometry.java": "f981c899327fed75c5a5db82ec366c18d8469012",
     "src/main/java/io/github/longshou/mcyukkuri/headwear/WornHatGeometry.java": "871ac14b9b6e3e57eb9e9739612b0d2d2df7de7f",

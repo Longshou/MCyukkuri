@@ -13,7 +13,7 @@
   },
   "inputs": {
     "buckets": {
-      "standards/yukkuri-library/": "5714c83a480ebb53af8035cb4ad618675a265156dfe75dd87fa1338e84fa9485",
+      "standards/yukkuri-library/": "4f7fa1e7d422d4dc5e3e8dd570d6f84bc587cba77de34a77ccfbe8a671313b57",
       "standards/yukkuri-library/assembled/alice/": "c25ca5e43e424e0b9ba6ec28a6c0cf3e6ba5552d4ff2fdae6207a49358177d2a",
       "standards/yukkuri-library/assembled/chen/": "b03093aadffbeb3440fba59dcf3c8667c9a825605c315749fd972bc53cc3a520",
       "standards/yukkuri-library/assembled/humans/": "01632211467a58e4948c22e9a2d661f47e7ea4709d6fd1081323b9aa8a66e8fc",

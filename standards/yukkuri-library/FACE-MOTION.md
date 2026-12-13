@@ -53,7 +53,7 @@
 
 - 受击瞬间的脸不写进任何片段或演出行：`YukkuriDamage` 唯一入口经 `PresentationArbiter.struck` 起一段 12～24 tick 的受击脸（状态 `struck.wound` 含泪 `impact_teary`、`struck.knock` 只挤眼 `impact`，数据在 `state_overrides.json` 与 `holds.json` 的 `struck`），排在喘气 `breathless` 之上，之后才轮到逃跑、僵住等反应脸。自主摇臀舞整段只用 `behavior_rump_dance` 的 `happy`：舞前由 `RumpDance.Facts.gloomy` 问脸闸能否露出舞脸，刚哭、刚吓、刚挨打的低谷没回升前个体不起舞，不在片段里替它换成 `pursed` 或低一级的笑脸（用户 12-11，E11）。
 - 帽船摇臀舞（`boat_rump_dance`）前扑把脸埋进帽里，正面几乎看不见脸：仍整段只用一张 `open_smile`（与 `rump_dance` 同一张，第 4 条），不为“看不见”改成闭眼或省掉脸；一次性片段（倾入、三次甩、坐回）也不在坐回那拍换脸，收尾的满足脸由会话结束时的 `satisfied` 反应给出。
-- 喘气与脸闸兜底不抿嘴（E3）：`breathless` 是背景身体状态，脸由当时情绪决定——惊慌逃跑保留恐慌／恐惧脸，有情绪过程时保留该阶段的脸，只有平静时才用注册表 `exhausted` 标签的 `teary_pant`；`FaceGate` 的 `gate_upper` 最低一级是普通脸 `neutral`，被压低的笑容落到最近的和缓脸或族最低档（难过 `side_teary`、生气 `hmph`、害怕 `confused_small`），抿嘴只留给真正用力的片段。
+- 喘气与脸闸兜底不抿嘴（E3）：`breathless` 是背景身体状态，脸由当时情绪决定——惊慌逃跑保留恐慌／恐惧脸，有情绪过程时保留该阶段的脸，只有平静时才用注册表 `exhausted` 标签的 `teary_pant`；`FaceGate` 的 `gate_upper` 最低一级是普通脸 `neutral`，被压低的笑容落到最近的和缓脸或族最低档（难过 `side_teary`、生气 `hmph`、害怕 `confused_small`），抿嘴只留给真正用力的片段。换到新演出行片段的那一刻自成新拍，不被前一张脸的停留下限压住，舞脸从第一刻就是 `happy`，不会先闪过前一段的平静或抿嘴脸。
 
 ## 补充规则
 

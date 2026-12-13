@@ -64,6 +64,8 @@ public final class PresentationArbiter {
     private boolean physicalNow;
     /** The face shown this tick stands in for another (a held face, a rise's step, a bridge): beats wait for the face they declared. */
     private boolean bridging;
+    /** The moment this tick plays changed to a new clip, so its authored face is a new beat and not held back by the face before it. */
+    private boolean momentFresh;
     /** A performed beat waits at most this long for its declared face before it is logged with the face shown. */
     private static final int BEAT_WAIT = 60;
     /** What picked the face {@link #face} returned: the kind of source and its id (observation only; the trace records it on change). */
@@ -312,7 +314,9 @@ public final class PresentationArbiter {
                 || (!keepsake.isEmpty() && declared(e, keepsake).equals(shownFace))
                 || (!weather.isEmpty() && declared(e, weather).equals(shownFace))
                 || (!encounter.isEmpty() && declared(e, encounter).equals(shownFace))
-                || (!noted.isEmpty() && noted.stream().anyMatch(b -> declared(e, b.face()).equals(shownFace)));
+                || (!noted.isEmpty() && noted.stream().anyMatch(b -> declared(e, b.face()).equals(shownFace)))
+                // A moment that changed to a new clip declares its own face now: the dance's smile is not held back to the face of the drift before it.
+                || momentFresh;
         String held = fitWatch.enforce(rules, face, physicalNow, fresh, now, out);
         long leadIn = fitWatch.recoilLeadIn(rules, clip);
         if (leadIn >= 0) {
@@ -400,6 +404,7 @@ public final class PresentationArbiter {
         }
         boolean changed = !id.equals(e.getMomentId());
         e.setMoment(id);
+        momentFresh = changed && !id.isEmpty();
         if (id.isEmpty()) return;
         long start = e.getAnimationStartTick(), now = e.level().getGameTime();
         var frame = Moments.frame(id, (now-start)/20f);
