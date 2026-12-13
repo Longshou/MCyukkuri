@@ -1557,15 +1557,15 @@ add('storm_cower', 'weather', '雷暴：胆小的缩成一团，淋雨的跑进�
 
 def _explorers(scene):
     # The party is juvenile Marisas only, the captain too. The dangerous walk is two small children (neither has a mother to lose).
-    # The walk home with a find is two teens (still juvenile): a small child walks too slowly to stay with a teen and goes home alone,
-    # and one whose mother is out of her sight cries lost, which would be the scene's main event.
+    # The walk home with a find is a teen captain (still juvenile; a small child with her mother out of sight would cry lost, which
+    # would be the scene's main event) and a small child scout, who cannot keep up with a teen and goes home alone after losing her.
     stage = 'teen' if scene == 'marisa_explore' else 'child'
     # With the mother, everyone stands right at the glass wall (one layer, straight across): the call carries through it only that near.
     cx, cz = (-15, 2) if scene == 'marisa_explore' else (-12, 1)
     return [yk('marisa', cx, cz, 'captain', uuid=uid(scene, 'captain'), lead=True, label='队长', yaw=-90, stage=stage,
                boldness=85, intelligence=75, kin=kin_of(Mother=uid(scene, 'parent')) if scene == 'marisa_explore' else '',
                self_control=92, extra='YukkuriDailyLife:{Boredom:98,Affection:10}', **pair_ready()),
-            yk('marisa', cx + 1, 2 if scene == 'marisa_explore' else 0, 'scout', uuid=uid(scene, 'scout'), label='好奇的魔理沙', yaw=90, stage=stage,
+            yk('marisa', cx + 1, 2 if scene == 'marisa_explore' else 0, 'scout', uuid=uid(scene, 'scout'), label='好奇的魔理沙', yaw=90, stage='child',
                boldness=75, intelligence=80, self_control=92, **pair_ready())]
 
 
