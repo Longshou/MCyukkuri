@@ -1560,8 +1560,8 @@ def _explorers(scene):
     # The walk home with a find is a teen captain (still juvenile; a small child with her mother out of sight would cry lost, which
     # would be the scene's main event) and a small child scout, who cannot keep up with a teen and goes home alone after losing her.
     stage = 'teen' if scene == 'marisa_explore' else 'child'
-    cx = -13 if scene == 'marisa_explore' else -12
-    cz = 1
+    # With the mother, everyone stands right at the glass wall (one layer, straight across): the call carries through it only that near.
+    cx, cz = (-15, 2) if scene == 'marisa_explore' else (-12, 1)
     return [yk('marisa', cx, cz, 'captain', uuid=uid(scene, 'captain'), lead=True, label='队长', yaw=-90, stage=stage,
                boldness=85, intelligence=75, kin=kin_of(Mother=uid(scene, 'parent')) if scene == 'marisa_explore' else '',
                self_control=92, extra='YukkuriDailyLife:{Boredom:98,Affection:10}', **pair_ready()),
@@ -1735,13 +1735,17 @@ add(_trip, 'weather', '子油魔理沙招伴探险，衔宝回家放在床边', 
     '看灵梦亲油担心地目送，队长沿途发现紫水晶碎片，衔回洞里，在自己的床边低头用嘴放下，宝物平摊在地上；随后回到洞前挺胸，家人欢迎她回来。',
     '约一分钟', [
         *_trip_den,
-        # The family stands in the open south of the trail, facing the party, so it really sees the departure and the return.
+        # The mound is west of both walkers. Keep the onlookers south of the trail and the entrance clear.
+        box(-20, 0, 3, -8, 0, 8, 'minecraft:oak_fence'),
+        box(-19, 0, 4, -15, 0, 7, 'minecraft:air'), box(-13, 0, 4, -9, 0, 7, 'minecraft:air'),
+        # The trail side is glass: bodies see and hear across one glass wall, and a fence hides the juveniles from the onlookers.
+        box(-20, 0, 3, -8, 1, 3, 'minecraft:glass'),
         *_explorers(_trip),
-        yk('reimu', -14, 4, 'parent', label='亲油', uuid=uid(_trip, 'parent'), yaw=180, boldness=18, attachment=95,
+        yk('reimu', -15, 4, 'parent', label='亲油', uuid=uid(_trip, 'parent'), yaw=-135, boldness=18, attachment=95,
            extra='YukkuriDailyLife:{Affection:0}'),
-        yk('marisa', -12, 4, 'timid', label='胆小的魔理沙', uuid=uid(_trip, 'timid'), yaw=180, stage='child',
+        yk('marisa', -13, 4, 'timid', label='胆小的魔理沙', uuid=uid(_trip, 'timid'), yaw=180, stage='child',
            boldness=15, intelligence=25, friendliness=20),
-        yk('chen', -10, 5, 'neighbour', label='邻居', uuid=uid(_trip, 'neighbour'), yaw=135, boldness=85, intelligence=75),
+        yk('chen', -10, 6, 'neighbour', label='邻居', uuid=uid(_trip, 'neighbour'), yaw=135, boldness=85, intelligence=75),
         item('minecraft:amethyst_shard', 1, 10, 1)],
     at_spawn=[home('captain', -18, -1),
               *[f'yukkuri scenario relate {sel(a)} {sel(b)} 15'
