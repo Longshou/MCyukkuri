@@ -42,14 +42,12 @@ class KinSightingMathTest {
         assertFalse(gone(true, true, true), "she is in sight now");
     }
 
-    @Test void aFatherDeadBeforeTheBirthIsSearchedForOnceTheMotherIsGone() {
-        assertFalse(presumesUnseen(false, false), "while the mother is alive to its knowledge it does not look to the father it never saw");
-        assertTrue(presumesUnseen(false, true), "the mother confirmed gone: the unseen father becomes the one it looks to");
-        assertTrue(presumesUnseen(false, true), "a sole recorded caregiver (no others) is looked to at once");
-        assertFalse(presumesUnseen(true, true), "one it already has a memory of is not created again");
-        // the search that follows ends as for any kin: giving up (moved on) makes him gone, and it never needs his death in a ledger
-        assertFalse(gone(false, false, false));
-        assertTrue(gone(false, false, true));
+    @Test void aFatherDeadBeforeTheBirthDoesNotKeepTheChildFromBeingAnOrphan() {
+        assertTrue(orphaned(new boolean[]{true, false}, new boolean[]{false, true}), "mother confirmed gone, father never perceived: orphaned at once");
+        assertFalse(orphaned(new boolean[]{false, false}, new boolean[]{false, true}), "mother alive to its knowledge: not an orphan");
+        assertFalse(orphaned(new boolean[]{false, false}, new boolean[]{true, true}), "two parents it never perceived are not a known loss");
+        assertTrue(orphaned(new boolean[]{true, true}, new boolean[]{false, false}));
+        assertFalse(orphaned(new boolean[]{true, false}, new boolean[]{false, false}), "a father it knows and has not lost still counts");
         assertFalse(expectsAway(gone(false, false, true), true, false), "gone: no longer expected, so no lost cry");
     }
 

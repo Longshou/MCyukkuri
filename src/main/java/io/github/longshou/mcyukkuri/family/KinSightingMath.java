@@ -36,9 +36,18 @@ public final class KinSightingMath {
         return !seenNow && (confirmed || movedOn);
     }
 
-    /** A recorded caregiver the young has no memory of is presumed at home (and so can be searched for and found gone) once every other caregiver it knows of is gone. */
-    public static boolean presumesUnseen(boolean hasMemory, boolean othersGone) {
-        return !hasMemory && othersGone;
+    /**
+     * An orphan to the young: it knows at least one caregiver is gone and every other recorded one is gone or one it never perceived
+     * (that one does not exist for its decisions, so a father who died before it was born or far away does not keep it from being
+     * orphaned or adopted).
+     */
+    public static boolean orphaned(boolean[] gone, boolean[] unknown) {
+        boolean anyGone = false;
+        for (int i = 0; i < gone.length; i++) {
+            if (!gone[i] && !unknown[i]) return false;
+            anyGone |= gone[i];
+        }
+        return anyGone;
     }
 
     /** A young is waiting for kin only when it last saw her leave: not for one it placed at home, and not for one it never saw. */

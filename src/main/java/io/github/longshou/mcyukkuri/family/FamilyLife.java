@@ -424,8 +424,16 @@ public final class FamilyLife {
         return record == null ? null : record.parent();
     }
     public boolean orphaned() {
-        return !adult() && (mother != null || father != null)
-                && (mother == null || absence().gone(mother)) && (father == null || absence().gone(father));
+        if (adult()) return false;
+        var parents = new UUID[]{mother, father};
+        var gone = new boolean[2];
+        var unknown = new boolean[2];
+        for (int i = 0; i < 2; i++) {
+            // No recorded parent in the slot is no one to lose; one it never perceived does not exist for it either.
+            gone[i] = parents[i] != null && absence().gone(parents[i]);
+            unknown[i] = parents[i] == null || absence().unknown(parents[i]);
+        }
+        return (mother != null || father != null) && KinSightingMath.orphaned(gone, unknown);
     }
     public boolean isActiveFoster(YukkuriEntity parent) {
         if (adult()) return false;

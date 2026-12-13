@@ -157,6 +157,8 @@ final class FamilySeparation {
         if(!o.adult()&&!o.subadult()&&!o.awaitingLanding()&&(o.mother()!=null||o.father()!=null)){
             boolean nearby=false,sameNest=false,expectsParent=false,nearHome=nearHome(e);
             for(UUID id:o.caregiverIds())if(id!=null){
+                // One it never perceived does not exist for it: it does not miss her and does not cry for her.
+                if(absence.unknown(id))continue;
                 // Its own memory only: one it last saw at (or going into) the home it stands at or near is where it is, so it is not lost.
                 expectsParent|=KinSightingMath.expectsAway(absence.gone(id),absence.placedAtHome(id),nearHome);
                 if(o.level().getEntity(id) instanceof YukkuriEntity parent&&parent.isAlive()&&!parent.body().dying()){
