@@ -78,12 +78,12 @@ class PreySightTest {
 
     @Test
     void partialCoverLengthensDetectRangeAndFullCoverKeepsThePlainFormula() {
-        assertEquals(Double.POSITIVE_INFINITY, PreySight.detectRange(1, 1, false, 0));
-        assertEquals(PreySight.detectRange(1, 1, false), PreySight.detectRange(1, 1, false, 1), 1e-9);
-        assertEquals(2.5 * PreySight.detectRange(1, 1, false), PreySight.detectRange(1, 1, false, .4), 1e-9);
+        assertEquals(Double.POSITIVE_INFINITY, PreySight.detectRange(1, 1, false, 0, 1));
+        assertEquals(PreySight.detectRange(1, 1, false), PreySight.detectRange(1, 1, false, 1, 1), 1e-9);
+        assertEquals(2.5 * PreySight.detectRange(1, 1, false), PreySight.detectRange(1, 1, false, .4, 1), 1e-9);
         double last = Double.POSITIVE_INFINITY;
         for (double cover = .05; cover <= 1.0001; cover += .05) {
-            double range = PreySight.detectRange(1, 1, false, cover);
+            double range = PreySight.detectRange(1, 1, false, cover, 1);
             assertTrue(range <= last, "detect range grew at concealment " + cover);
             last = range;
         }
@@ -91,11 +91,37 @@ class PreySightTest {
 
     @Test
     void lighterCoverIsSeenFromFarther() {
-        assertTrue(PreySight.seen(59, 0, false, 0, 3));      // open prey: the caller bounds it by the hunt range
-        assertTrue(PreySight.seen(8, .5, false, 0, 0));      // base 4 / half cover = 8
-        assertFalse(PreySight.seen(8.1, .5, false, 0, 0));
-        assertFalse(PreySight.seen(9, 1, false, 2, 3));
-        assertTrue(PreySight.seen(9, 1, true, 2, 3));
+        assertTrue(PreySight.seen(59, 0, 1, false, 0, 3));      // open prey: the caller bounds it by the hunt range
+        assertTrue(PreySight.seen(8, .5, 1, false, 0, 0));      // base 4 / half cover = 8
+        assertFalse(PreySight.seen(8.1, .5, 1, false, 0, 0));
+        assertFalse(PreySight.seen(9, 1, 1, false, 2, 3));
+        assertTrue(PreySight.seen(9, 1, 1, true, 2, 3));
+    }
+
+    @Test
+    void marginCountsHowFarBelowFullCoverABodySits() {
+        double baby = .10, child = .30, adult = .53, deibu = .80;
+        assertEquals(1, PreySight.margin(0, adult), 1e-9);
+        assertEquals(1, PreySight.margin(.60, deibu), 1e-9);          // partly covered: no margin
+        assertEquals(1, PreySight.margin(.75, .5), 1e-9);             // exactly full cover
+        assertEquals(.85 / adult / 1.5, PreySight.margin(.85, adult), 1e-9);
+        assertTrue(PreySight.margin(.85, baby) > PreySight.margin(.85, child));
+        assertTrue(PreySight.margin(.85, child) > PreySight.margin(.85, adult));
+        assertEquals(PreySight.MAX_MARGIN, PreySight.margin(1.6, baby), 1e-9);
+    }
+
+    @Test
+    void theSameFernShowsAnAdultFromAfarAndAHiddenBabyOnlyAtAStep() {
+        // A hunter of grade 2 against prey of craft grade 2, still: a baby in a fern is made out from about a block, a child
+        // from about four, the adult from well beyond six; moving stretches each by half.
+        double baby = PreySight.detectRange(2, 2, false, 1, PreySight.margin(.85, .10));
+        double child = PreySight.detectRange(2, 2, false, 1, PreySight.margin(.85, .30));
+        double adult = PreySight.detectRange(2, 2, false, 1, PreySight.margin(.85, .53));
+        assertTrue(baby < 1.5 && child < 5 && adult > 6, baby + " " + child + " " + adult);
+        assertTrue(adult > 4 * baby);
+        assertTrue(PreySight.seen(7, 1, PreySight.margin(.85, .53), false, 2, 2));
+        assertFalse(PreySight.seen(2, 1, PreySight.margin(.85, .10), false, 2, 2));
+        assertTrue(PreySight.seen(2, 1, PreySight.margin(.85, .10), true, 3, 0));
     }
 
     @Test

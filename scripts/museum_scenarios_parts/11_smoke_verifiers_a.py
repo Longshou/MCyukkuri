@@ -920,12 +920,15 @@ _smoke('sacrifice_carry', 1800, [*_SACRIFICE_FLIGHT_OPEN, r'\[family\][^\n]*carr
                                  rf'\[threat\][^\n]*uuid={_uuid_text("sacrifice_carry", "parent")} [^\n]*family alarm settled\b'],
        forbid=[*_SACRIFICE_FLIGHT_FORBID, rf'\[predator\] remilia [^\n]*(?:prey bite|combat strike) target=#\d+ uuid={_CARRY_FAMILY}\b',
                r'\[predator\] remilia [^\n]* play nip n='])
+# hide: the same short grass sinks the baby deeper than full cover and only half hides her: the hunter picks the mother (in the open),
+# and never makes out the baby while it lies in the grass.
 _smoke('sacrifice_hide', 2400, [*_SACRIFICE_FLIGHT_OPEN, r'\[family\][^\n]*carry flight refuge kind=cover\b',
+                                rf'\[predator\] remilia [^\n]* prey selected target={_uuid_text("sacrifice_hide", "parent")} ',
                                 r'\[family\][^\n]*carry set down started reason=reached_nest\b',
                                 r'\[family\][^\n]*carry flight hide begun kind=cover\b[^\n]*young_covered=[1-9]',
                                 r'\[family\][^\n]*carry flight bound end reason=(?:hid_out|found|danger_gone) leg=HIDE\b',
                                 rf'\[threat\][^\n]*uuid={_uuid_text("sacrifice_hide", "parent")} [^\n]*family alarm settled\b'],
-       forbid=_SACRIFICE_FLIGHT_FORBID)
+       forbid=[*_SACRIFICE_FLIGHT_FORBID, rf'\[predator\] remilia [^\n]* prey selected target={_uuid_text("sacrifice_hide", "baby")} '])
 # lure: once she has drawn the hunter onto herself she leads it away: no carry choice of hers runs again for that danger (round 2 fired
 # leaves-child calls and ran her back onto the child), and she never comes back within 1.5 blocks of the child while it chases her.
 _LURE_MOTHER, _LURE_CHILD = _uuid_text('sacrifice_lure', 'parent'), _uuid_text('sacrifice_lure', 'child')

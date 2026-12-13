@@ -18,13 +18,18 @@ public final class PreyEyes {
 
     /** Whether the hunter makes out the prey now, by the two bodies' own grades and how deep the prey's cover is. */
     public static boolean seen(YukkuriEntity hunter, YukkuriEntity prey) {
-        return PreySight.seen(hunter.distanceTo(prey), concealment(prey), moving(prey),
+        return PreySight.seen(hunter.distanceTo(prey), concealment(prey), margin(prey), moving(prey),
                 grade(hunter, Ability.HUNTING), grade(prey, Ability.WILD_SURVIVAL));
     }
 
     /** How fully the block at the prey's feet hides a body of this height, 0 (open) to 1 (fully hidden). */
     public static double concealment(YukkuriEntity body) {
         return concealment(body.level().getBlockState(body.blockPosition()), body.getBbHeight());
+    }
+
+    /** How many times deeper than full cover the block at the prey's feet hides a body of this height (see {@link PreySight#margin}). */
+    static double margin(YukkuriEntity body) {
+        return PreySight.margin(coverHeight(body.level().getBlockState(body.blockPosition())), body.getBbHeight());
     }
 
     public static double concealment(BlockState state, double preyHeight) {
