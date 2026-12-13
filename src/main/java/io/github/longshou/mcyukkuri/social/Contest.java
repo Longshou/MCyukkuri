@@ -49,7 +49,7 @@ public final class Contest {
     private static final int PUFF_FIRST = ATTACK_THREAT + 14, PUFF_EVERY = 40, PUFF_HOLD = 30, WAVER_HOLD = 30, BREAK_HOLD = 54;
     private static final int PUFF_END = PUFF_FIRST + PUFF_EVERY * (ContestOdds.PUFF_BEATS - 1) + PUFF_HOLD + WAVER_HOLD + BREAK_HOLD;
     /** A line that cannot start within this many ticks of its beat is left unsaid rather than talking over a neighbour. */
-    private static final int LINE_WAIT = 28;
+    private static final int LINE_WAIT = 45;
     /** One full warning beat before the first charge; a wounded or winded loser breaks off at once. */
     private static final int ATTACK_EVERY = 30, ATTACK_FIRST = ATTACK_THREAT + ATTACK_EVERY, ATTACK_ROUNDS = 3;
     private static final ClipMarkers.Clip RAM = ClipMarkers.of(YukkuriAction.LUNGE_RAM.id());
