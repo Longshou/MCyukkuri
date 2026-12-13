@@ -146,10 +146,10 @@
   },
   "listed": {},
   "producers": {
-    "alice-appearance": "cd492ba87d4cb086",
+    "alice-appearance": "10422eb05eec8de4",
     "predator-assets": "b9edbf276651e404",
     "rare-forms": "8e072f64934e4c55",
-    "subspecies": "b79c926358acb7ca"
+    "subspecies": "d780b4b78cf01e51"
   },
   "output_slices": {
     "src/main/resources/assets/mcyukkuri/lang/zh_cn.json": "1fa66f064f494db7525bcefa7b672b106309bb78ada97755f3dc9dc33e83f98f",
