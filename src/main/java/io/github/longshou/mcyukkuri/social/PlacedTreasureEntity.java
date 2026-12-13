@@ -73,7 +73,7 @@ public final class PlacedTreasureEntity extends Entity {
         var drop = new ItemEntity(level(), getX(), getY() + .1, getZ(), stack);
         drop.setDefaultPickUpDelay();
         if (!level().addFreshEntity(drop)) return false;
-        GameplayLog.event(this, "treasure", "display released why={} item={} count={} owner={} at={}", why, stack.getItem(),
+        GameplayLog.event(this, "treasure", "display released why={} drop item={} count={} owner={} at={}", why, stack.getItem(),
                 stack.getCount(), owner, GameplayLog.at(position()));
         discard();
         return true;
@@ -88,7 +88,7 @@ public final class PlacedTreasureEntity extends Entity {
         discard();
         level().playSound(null, at.x, at.y, at.z, SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, .3f, 1.1f);
         if (!player.getInventory().add(stack)) player.drop(stack, false);
-        GameplayLog.event(this, "treasure", "display taken player={} item={} count={} owner={} at={}", player.getUUID(),
+        GameplayLog.event(this, "treasure", "display pickup player={} item={} count={} owner={} at={}", player.getUUID(),
                 item().getItem(), item().getCount(), owner, GameplayLog.at(at));
         TreasureLife.displayTaken(player, (ServerLevel) level(), owner, at);
         return true;

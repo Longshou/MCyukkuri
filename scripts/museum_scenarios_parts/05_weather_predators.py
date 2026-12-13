@@ -1586,7 +1586,7 @@ def _explore_trace(window, trace):
                 ('captain', 'joy.explore_depart'), ('scout', 'joy.explore_depart')}
     if not danger:
         required.update({('parent', 'fear.explore_family_watch'), ('captain', 'joy.treasure_found'), ('captain', 'joy.explore_return'),
-                         ('scout', 'joy.explore_return'), ('parent', 'joy.kin_return')})
+                         ('parent', 'joy.kin_return')})
     def event(actor, category, pattern):
         match = re.search(rf'\[{category}\] \S+ #\d+ uuid={_uuid_text(scene, actor)} t=(\d+) [^\n]* {pattern}', window)
         return int(match[1]) if match else None
@@ -1714,8 +1714,13 @@ def _explore_trace(window, trace):
         if any(t >= int(placed[1]) and h['mouth'] for t, h in holds):
             return 'captain mouth not empty after the shard was set down'
         celebrated = seen['captain', 'joy.treasure_found']
-        if any(seen[name, 'joy.explore_return'] <= celebrated for name in team) or seen['parent', 'joy.kin_return'] <= celebrated:
+        if any(seen.get((name, 'joy.explore_return'), celebrated + 1) <= celebrated for name in team) or seen['parent', 'joy.kin_return'] <= celebrated:
             return 'return or welcome before the stored find was shown'
+        # The scout waits outside while the captain is inside her den, out of sight: she either greets the return (still with the captain)
+        # or, after her sight memory ran out, goes home alone (lost_captain) -- never stays out.
+        home = event('scout', 'explore', r'ended reason=(?:home|rejoined_home)\b')
+        if home is None:
+            return 'scout never came home from the walk'
         print(f'captain departed={depart} scout replied={reply} both walked out, shard mouth={pickup} lowered={lowered[0]} '
               f'display={placed[1]} held={deposit} resting at {resting[0][1]["p"]} through {resting[-1][0]}')
 
@@ -1738,7 +1743,7 @@ add(_trip, 'weather', '子油魔理沙招伴探险，衔宝回家放在床边', 
         *_explorers(_trip),
         yk('reimu', -17, 5, 'parent', label='亲油', uuid=uid(_trip, 'parent'), yaw=-135, boldness=18, attachment=95,
            extra='YukkuriDailyLife:{Affection:0}'),
-        yk('marisa', -12, 5, 'timid', label='胆小的魔理沙', uuid=uid(_trip, 'timid'), yaw=180, stage='child',
+        yk('marisa', -12, 4, 'timid', label='胆小的魔理沙', uuid=uid(_trip, 'timid'), yaw=180, stage='child',
            boldness=15, intelligence=25, friendliness=20),
         yk('chen', -10, 6, 'neighbour', label='邻居', uuid=uid(_trip, 'neighbour'), yaw=135, boldness=85, intelligence=75),
         item('minecraft:amethyst_shard', 1, 10, 1)],
@@ -1759,7 +1764,7 @@ add(_trip, 'weather', '子油魔理沙招伴探险，衔宝回家放在床边', 
                          (1800, 'yukkuri scenario tool_operator pick_up @e[type=mcyukkuri:placed_treasure,distance=..90,limit=1]'),
                          (1860, 'yukkuri scenario tool_operator leave')],
                expect=[rf'\[explore\] marisa [^\n]*uuid={_uuid_text(_trip, "scout")} [^\n]*decision=join',
-                       rf'\[treasure\] \S+ #\d+ uuid=\S+ t=\d+ [^\n]* display taken player=\S+ item=minecraft:amethyst_shard count=1 owner={_uuid_text(_trip, "captain")}',
+                       rf'\[treasure\] \S+ #\d+ uuid=\S+ t=\d+ [^\n]* display pickup player=\S+ item=minecraft:amethyst_shard count=1 owner={_uuid_text(_trip, "captain")}',
                        rf'\[treasure\] marisa #\d+ uuid={_uuid_text(_trip, "captain")} [^\n]* taken (?:seen|unseen) player=\S+',
                        rf'\[explore\] marisa [^\n]*uuid={_uuid_text(_trip, "timid")} [^\n]*decision=stay',
                        r'\[explore\] reimu [^\n]*see-off captain=', r'\[explore\] reimu [^\n]*welcome captain=',
