@@ -11,18 +11,21 @@ class KinSightingMathTest {
     }
 
     @Test void onTheDoorstepTheWayShesHeadingDecides() {
-        assertTrue(placesAtHome(false, true, 4, 9, false), "stepping in: nearer the home's centre than the sighting before");
-        assertFalse(placesAtHome(true, true, 9, 4, true), "stepping out: farther from the centre, even while still inside the doorway");
+        assertTrue(placesAtHome(false, true, 1, 4, false), "outside and nearer the door than before: coming in");
+        assertFalse(placesAtHome(false, true, 4, 1, true), "outside and farther from the door: going away");
+        assertFalse(placesAtHome(true, true, 1, 4, true), "inside and nearer the door than before: going out");
+        assertTrue(placesAtHome(true, true, 4, 1, false), "inside and farther from the door: going deeper in");
     }
 
     @Test void aStandStillOnTheDoorstepKeepsWhatItBelieved() {
-        assertTrue(placesAtHome(false, true, 9, 9.01, true));
-        assertFalse(placesAtHome(true, true, 9, 9.01, false));
+        assertTrue(placesAtHome(false, true, 1, 1.01, true), "outside, still: the earlier belief");
+        assertFalse(placesAtHome(false, true, 1, 1.01, false));
+        assertTrue(placesAtHome(true, true, 1, 1.01, false), "standing inside is at home");
     }
 
     @Test void onTheDoorstepWithNoSightingBeforeItItIsJustInsideOrOut() {
-        assertTrue(placesAtHome(true, true, 9, Double.NaN, false));
-        assertFalse(placesAtHome(false, true, 9, Double.NaN, true));
+        assertTrue(placesAtHome(true, true, 1, Double.NaN, false));
+        assertFalse(placesAtHome(false, true, 1, Double.NaN, true));
     }
 
     @Test void aYoungNearHomeIsNotLostFromAMotherItPlacesThere() {

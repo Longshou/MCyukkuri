@@ -6,19 +6,21 @@ public final class KinSightingMath {
 
     /** Within this many blocks of the door a sighting is on the doorstep: inside or out is told by the way she was heading (blocks). */
     public static final double DOOR_ZONE = 2;
-    /** A sighting that moved less than this squared distance to the home's centre is a stand-still (blocks squared). */
+    /** A sighting that moved less than this squared distance toward or away from the door is a stand-still (blocks squared). */
     private static final double STILL = .04;
     /** A young this close to its door (blocks) knows the way back and where she was last seen: the reach of its own comfort band, as {@link FamilySeparation#near}. */
     public static final double HOME_NEAR = 8;
 
     /**
      * Whether a sighting places her at home. Inside the home is at home and out of it is not, except on the doorstep, where the way
-     * she was heading from the previous sighting decides (toward the home's centre she is coming in, away from it going out). A
-     * stand-still on the doorstep keeps the earlier belief. {@code centreThen} is NaN without a previous sighting.
+     * she was heading from the previous sighting decides: inside and walking toward the door she is going out, outside and walking
+     * toward it she is coming in. A stand-still on the doorstep keeps the earlier belief. {@code doorThen} is NaN without a previous
+     * sighting; both are squared distances to the door.
      */
-    public static boolean placesAtHome(boolean inside, boolean onDoorstep, double centreNow, double centreThen, boolean believedHome) {
-        if (!onDoorstep || Double.isNaN(centreThen)) return inside;
-        return Math.abs(centreNow - centreThen) < STILL ? believedHome : centreNow < centreThen;
+    public static boolean placesAtHome(boolean inside, boolean onDoorstep, double doorNow, double doorThen, boolean believedHome) {
+        if (!onDoorstep || Double.isNaN(doorThen)) return inside;
+        if (Math.abs(doorNow - doorThen) < STILL) return inside || believedHome;
+        return (doorNow < doorThen) == !inside;
     }
 
     /**

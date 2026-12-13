@@ -139,8 +139,29 @@ public final class FamilyProvision {
         return shelter != null && shelter.contains(point) || point.distSqr(home) <= 16;
     }
 
+    /** The stand at the door for a body that comes back to look out: beside a den's doorway lane, at the door of any other home. */
     static Vec3 entranceStand(YukkuriEntity body) {
+        if (body.habitat().shelter() != null) return besideDoorway(body);
         var door = entrance(body);
         return door == null ? null : SurfaceApproach.floor(body, Vec3.atBottomCenterOf(door));
+    }
+
+    /**
+     * The cell inside the den beside its one-cell doorway lane (the nearer side, one row deeper when the first row is not free), or
+     * null when no such cell can be reached: where a body waits at the door without blocking anyone who passes through it.
+     */
+    static Vec3 besideDoorway(YukkuriEntity body) {
+        var shelter = body.habitat().shelter();
+        var den = Vec3.atBottomCenterOf(shelter.getBlockPos());
+        var axis = Vec3.atLowerCornerOf(shelter.facing().getNormal());
+        var side = Vec3.atLowerCornerOf(shelter.facing().getClockWise().getNormal());
+        Vec3 best = null;
+        for (int depth = 0; depth <= 1 && best == null; depth++)
+            for (int sign = -1; sign <= 1; sign += 2) {
+                var stand = SurfaceApproach.floor(body, den.subtract(axis.scale(depth)).add(side.scale(sign)));
+                if (stand != null && SurfaceApproach.canApproach(body, stand)
+                        && (best == null || body.position().distanceToSqr(stand) < body.position().distanceToSqr(best))) best = stand;
+            }
+        return best;
     }
 }

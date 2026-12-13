@@ -205,15 +205,14 @@ final class KinAbsence {
     private boolean placesAtHome(YukkuriEntity peer, Memory previous) {
         var e = body();
         var door = FamilyProvision.entrance(e);
-        var inner = FamilyProvision.home(e);
         var shelter = e.habitat().shelter();
         boolean inside = FamilySeparation.atHome(peer) || shelter != null && shelter == peer.habitat().shelter()
                 && shelter.interior().contains(peer.position());
-        if (door == null || inner == null) return inside;
-        var centre = Vec3.atBottomCenterOf(inner);
-        boolean doorstep = peer.position().distanceToSqr(Vec3.atBottomCenterOf(door)) <= KinSightingMath.DOOR_ZONE * KinSightingMath.DOOR_ZONE;
-        return KinSightingMath.placesAtHome(inside, doorstep, peer.position().distanceToSqr(centre),
-                previous == null || previous.at == null ? Double.NaN : previous.at.distanceToSqr(centre), previous != null && previous.home);
+        if (door == null) return inside;
+        var mouth = Vec3.atBottomCenterOf(door);
+        double now = peer.position().distanceToSqr(mouth);
+        return KinSightingMath.placesAtHome(inside, now <= KinSightingMath.DOOR_ZONE * KinSightingMath.DOOR_ZONE, now,
+                previous == null || previous.at == null ? Double.NaN : previous.at.distanceToSqr(mouth), previous != null && previous.home);
     }
 
     void witness(UUID id, BlockPos at) {
@@ -282,6 +281,8 @@ final class KinAbsence {
         var home = FamilyProvision.home(e);
         if (home == null) return null;
         if (memory.phase == Phase.DOOR) {
+            // A den's doorway is a one-cell lane: it calls from beside it, not from the lane.
+            if (e.habitat().shelter() != null) return FamilyProvision.besideDoorway(e);
             var door = FamilyProvision.entrance(e);
             // The covered threshold is the furthest safe call stand when the outside lip is beyond a baby's leash.
             if (!TravelRange.babyDestination(e, door)) door = home;

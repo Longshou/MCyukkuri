@@ -123,10 +123,6 @@
 
 - 抿嘴兜底（E3、T1）：未做。惊吓逃跑中喘气时 `breathless` 把恐惧的脸画成 `pursed`（`pred_range_watch` 灵梦 t=7266、9950）；`FaceGate` 最低档在情绪低谷后把 `closed_smile` 等压成 `pursed`（`rump_dance_boat` t=7251、7312、7390）。按当时情绪选喘气脸与低谷兜底脸，抿嘴只留给用力。
 
-- 家庭层按记忆判断亲油去向（目击原则）：未做。门外子油明明知道母亲在窝里却被判走丢并哭喊；孩子把门口附近的母亲当作不在而守在一格门道里，堵住进窝；见 `.local/refactor/briefs/wp-family-know.md`。
-
-- 未感知的亲油死亡（目击原则）：未做。孩子没看到也没听到母亲死去时，`FamilySeparation` 经 `KinAbsence.gone` 读 `FamilyData.knownDead` 直接视为已去，孩子不再走失哭喊。
-
 - 护尸（BD-17 `carrion`）：未做。12-07 `f5b85409e`：「BD17 这些场景触发条件太苛刻了 这里留个todo 其他生物来食用尸体的时候也有类似护尸反应」。
 
 ### 加工所

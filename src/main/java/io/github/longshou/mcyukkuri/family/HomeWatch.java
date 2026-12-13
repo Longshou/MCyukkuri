@@ -150,14 +150,7 @@ final class HomeWatch {
                 && bed.subtract(mouth).dot(axis) <= -.5 - e.getBbWidth() / 2
                 && visibleFromMouth(bed, mouth.add(axis))) return bed;
         // The doorway is the one-cell lane everyone passes through, so the juvenile waits in the cell beside it and never in it.
-        var side = Vec3.atLowerCornerOf(shelter.facing().getClockWise().getNormal());
-        Vec3 best = null;
-        for (int depth = 0; depth <= 1 && best == null; depth++)
-            for (int sign = -1; sign <= 1; sign += 2) {
-                var stand = reachable(den.subtract(axis.scale(depth)).add(side.scale(sign)));
-                if (stand != null && (best == null || e.position().distanceToSqr(stand) < e.position().distanceToSqr(best))) best = stand;
-            }
-        return best;
+        return FamilyProvision.besideDoorway(e);
     }
 
     private Vec3 reachable(Vec3 point) {
