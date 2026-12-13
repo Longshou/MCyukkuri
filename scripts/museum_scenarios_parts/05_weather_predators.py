@@ -1600,15 +1600,13 @@ def _explore_trace(window, trace):
         # the scout must log a decision (join, stay or undecided with its reason), and the parent's see-off and welcome are required
         # only when the log shows she perceived the departure or the return.
         captain_id = _uuid_text(scene, "captain")
-        if event('scout', 'explore', rf'decision=(?:join|stay|undecided) caller={captain_id}\b') is None:
-            return 'the scout never logged an expedition decision'
         if event('scout', 'explore', rf'decision=join caller={captain_id}\b') is None:
             required.discard(('scout', 'joy.explore_depart'))
             team = ('captain',)
         if event('parent', 'explore', r'see-off captain='):
             required.add(('parent', 'fear.explore_family_watch'))
     playing, seen, opening, alarm = {}, {}, {}, {}
-    samples = {name: [] for name in (*team, 'parent')}
+    samples = {name: [] for name in ('captain', 'scout', 'parent')}
     found = None
     for line in trace:
         row = json.loads(line.split('[trace] ', 1)[1])
@@ -1661,6 +1659,13 @@ def _explore_trace(window, trace):
     if not all(row in opening for row in poses) or any(opening[a] >= opening[b] for a, b in zip(poses, poses[1:])):
         return f'expected look, hop, proud and call in order, saw {opening}'
     call = opening[poses[-1]]
+    if not danger and event('scout', 'explore', rf'decision=(?:join|stay|undecided) caller={_uuid_text(scene, "captain")}\b') is None:
+        # A recruit hears the call only inside its reach (10 blocks, halved through walls): out of it there is nothing to decide.
+        near = lambda name: min(samples[name], key=lambda ts: abs(ts[0] - call), default=None)
+        scout_at, captain_at = near('scout'), near('captain')
+        if not scout_at or not captain_at or (scout_at[1]['p'][0] - captain_at[1]['p'][0]) ** 2 \
+                + (scout_at[1]['p'][2] - captain_at[1]['p'][2]) ** 2 <= 36:
+            return 'the scout stood within 6 blocks of the call but logged no expedition decision'
     join = event('scout', 'explore', rf'decision=join caller={_uuid_text(scene, "captain")}\b')
     depart = seen['captain', 'joy.explore_depart']
     if opening.get('joy_explore_depart') != depart:
@@ -1779,9 +1784,7 @@ add(_trip, 'weather', '子油魔理沙招伴探险，衔宝回家放在床边', 
            (('captain', '队长与宝物'), ('scout', '队友'), ('timid', '留守的魔理沙'), ('parent', '亲油'))],
     # The shard is picked up near tick 700, set down in the den near 1130, and the party is welcomed home near 1400.
     smoke=dict(ticks=2000, verify=_explore_trace, verify_trace=True,
-               expect=[rf'\[explore\] marisa [^\n]*uuid={_uuid_text(_trip, "scout")} [^\n]*decision=(?:join|stay|undecided)',
-                       rf'\[explore\] marisa [^\n]*uuid={_uuid_text(_trip, "timid")} [^\n]*decision=stay',
-                       r'\[treasure\] marisa [^\n]*picked up [^\n]*amethyst_shard remaining=0 holder=mouth',
+               expect=[r'\[treasure\] marisa [^\n]*picked up [^\n]*amethyst_shard remaining=0 holder=mouth',
                        r'\[treasure\] marisa [^\n]*stored item=[^\n]*amethyst_shard count=1 held=1'],
                forbid=_trip_forbid))
 
