@@ -134,7 +134,8 @@ final class PlayAboard implements Intent {
     }
 
     private boolean waterAct(String place, Vec3 out) {
-        return !scared && "brim".equals(place) && out != null && ContactGeometry.braided(body) && wet(out);
+        // a young still on its huddle seat beside her has no room to turn its braid out over the water: it only looks about there
+        return !scared && "brim".equals(place) && out != null && ContactGeometry.braided(body) && !BrimHuddle.at(body, hat) && wet(out);
     }
 
     private boolean braidOut(float yaw) {
