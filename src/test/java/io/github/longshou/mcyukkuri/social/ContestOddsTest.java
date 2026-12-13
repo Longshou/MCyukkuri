@@ -284,6 +284,27 @@ class ContestOddsTest {
     }
 
     @Test
+    void puffStandIsStrictlyBiggerForEveryBiggerCap() {
+        // Contest.fitCaps shrinks caps until a pair fits, and treats a distance tighter than even the smallest (1/1) pair as no
+        // pair fitting at all: that only makes sense because every bigger cap on either side needs strictly more room, never less.
+        double width = .80;
+        for (int lower = 1; lower < ContestOdds.PUFF_SIZES; lower++) {
+            assertTrue(ContestOdds.puffStand(width, lower + 1, width, 1) > ContestOdds.puffStand(width, lower, width, 1));
+            assertTrue(ContestOdds.puffStand(width, 1, width, lower + 1) > ContestOdds.puffStand(width, 1, width, lower));
+        }
+    }
+
+    @Test
+    void puffCapsAlwaysReturnsAStrictlyUnequalPair() {
+        // A tied pair never shows a real winner (S2/M10): puffCaps must always separate a tie, even at the ceiling.
+        for (int a = 1; a <= ContestOdds.PUFF_SIZES; a++)
+            for (int b = 1; b <= ContestOdds.PUFF_SIZES; b++) {
+                int[] caps = ContestOdds.puffCaps(a, b);
+                assertNotEquals(caps[0], caps[1], "puffCaps(" + a + "," + b + ") tied at " + caps[0]);
+            }
+    }
+
+    @Test
     void onlySoundBodiesFight() {
         assertTrue(ContestOdds.fitToFight(20, 20, 100));
         assertTrue(ContestOdds.fitToFight(10, 20, 20));

@@ -9,6 +9,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.entity.presentation.PresentationFit;
+import io.github.longshou.mcyukkuri.life.NestDoorway;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
@@ -314,10 +315,33 @@ public final class Contest {
         return flatDistance() - (first.getBbWidth() * ContestOdds.puffScale(puffCap[0]) + second.getBbWidth() * ContestOdds.puffScale(puffCap[1])) * .5;
     }
 
-    /** How far {@code body} still has to back off (0 when the pair already stands clear): half of what is missing, the peer backs off the other half. */
-    private double roomShort(YukkuriEntity body) {
+    /** A real, supported stand {@code back} along {@code away} from {@code body}'s own position, never inside someone's nest or
+     *  its doorway rim (that would invoke door entry instead of a plain backward step); null when no such stand exists. */
+    private static Vec3 room(YukkuriEntity body, Vec3 away, double back) {
+        var candidate = SurfaceApproach.floor(body, body.position().add(away.scale(back + .03)));
+        return candidate != null && NestDoorway.at(body, candidate) == null && NestDoorway.rimAt(body, candidate) == null
+                ? candidate : null;
+    }
+
+    /**
+     * Both backing-off stands at once: each side first tries half the shortfall; a side whose half lands nowhere real (no
+     * supported ground, or a nest) gives up its share, and the other (free) side then takes the whole shortfall alone, so a
+     * single blocked side never leaves the pair closer than planned. Neither side moves when the pair already stands clear.
+     */
+    private void planRoom() {
         double stand = ContestOdds.puffStand(first.getBbWidth(), puffCap[0], second.getBbWidth(), puffCap[1]);
-        return Math.max(0, stand - flatDistance()) / 2;
+        double shortfall = Math.max(0, stand - flatDistance());
+        if (shortfall <= 0) { roomAt[0] = first.position(); roomAt[1] = second.position(); return; }
+        var awayFirst = first.position().subtract(second.position()).multiply(1, 0, 1).normalize();
+        var awaySecond = awayFirst.scale(-1);
+        var halfFirst = room(first, awayFirst, shortfall / 2);
+        var halfSecond = room(second, awaySecond, shortfall / 2);
+        // Each takes its own half when both can move; the one blocked stays at null (falls back to its own position below), and
+        // the other, free side then retries for the whole shortfall alone instead of leaving the pair short by the blocked half.
+        roomAt[0] = halfFirst == null ? null : halfSecond != null ? halfFirst : room(first, awayFirst, shortfall);
+        roomAt[1] = halfSecond == null ? null : halfFirst != null ? halfSecond : room(second, awaySecond, shortfall);
+        if (roomAt[0] == null) roomAt[0] = first.position();
+        if (roomAt[1] == null) roomAt[1] = second.position();
     }
 
     /**
@@ -326,16 +350,8 @@ public final class Contest {
      */
     boolean backsOff(YukkuriEntity body) {
         if (level != Level.PUFF_DECIDE || elapsed >= ROOM_BY) return false;
-        int i = idx(body);
-        if (roomAt[i] == null) {
-            double back = roomShort(body);
-            if (back <= 0) return false;
-            var peer = body == first ? second : first;
-            var away = body.position().subtract(peer.position()).multiply(1, 0, 1).normalize();
-            roomAt[i] = SurfaceApproach.floor(body, body.position().add(away.scale(back + .03)));
-            if (roomAt[i] == null) roomAt[i] = body.position();
-        }
-        return !SurfaceApproach.at(body, roomAt[i]);
+        if (roomAt[0] == null && roomAt[1] == null) planRoom();
+        return !SurfaceApproach.at(body, roomAt[idx(body)]);
     }
 
     Vec3 roomAt(YukkuriEntity body) { return roomAt[idx(body)]; }
@@ -348,8 +364,12 @@ public final class Contest {
             if (puffCap[w] > puffCap[l] + 1 || puffCap[l] == 1) puffCap[w]--;
             else { puffCap[w]--; puffCap[l] = Math.max(1, puffCap[l] - 1); }
         }
-        GameplayLog.event(winner, "social", "contest room prize={} distance={} clear={} caps={}/{}", prize.kind(),
-                Math.round(flatDistance() * 100) / 100.0, Math.round(gap * 100) / 100.0, puffCap[idx(first)], puffCap[idx(second)]);
+        // Too tight even at the smallest caps, or only an equal pair fits: no puff would ever show a real winner, so the bout
+        // ends here with neither side puffing (the same no-exchange exit a disappeared prize or a lost facing already uses).
+        boolean fits = gap >= 0 && puffCap[w] != puffCap[l];
+        if (!fits) endAt = Math.min(endAt, elapsed);
+        GameplayLog.event(winner, "social", "contest room prize={} distance={} clear={} caps={}/{} fits={}", prize.kind(),
+                Math.round(flatDistance() * 100) / 100.0, Math.round(gap * 100) / 100.0, puffCap[idx(first)], puffCap[idx(second)], fits);
     }
 
     private String role(YukkuriEntity body) { return body == winner ? "winner" : "loser"; }
@@ -366,8 +386,11 @@ public final class Contest {
         if (slot >= ContestOdds.PUFF_BEATS) return;
         if (!facing(first, second) || !facing(second, first)) {
             logFacing("puff_skipped");
-            // A bout that cannot puff again must still end with the loser giving way, inside the verdict's deadline.
-            if (rounds > 0 && slot >= ContestOdds.PUFF_BEATS - 1) scheduleWaver(t);
+            // A bout that cannot puff again must still end with the loser giving way, inside the verdict's deadline — but only
+            // once the winner would actually show a bigger puff than the loser at this beat (never a fold with nothing bigger shown).
+            if (rounds > 0 && slot >= ContestOdds.PUFF_BEATS - 1
+                    && ContestOdds.puffSize(puffCap[idx(winner)], rounds + 1) > ContestOdds.puffSize(puffCap[idx(loser)], rounds + 1))
+                scheduleWaver(t);
             return;
         }
         var worn = !first.life().spendEnergy(SHOVE_ENERGY) ? first : !second.life().spendEnergy(SHOVE_ENERGY) ? second : null;
@@ -378,7 +401,7 @@ public final class Contest {
         var traits = loser.life().personality();
         unease += ContestOdds.puffUnease(sizeWinner - sizeLoser, traits.boldness(), traits.fear(winner.getUUID()));
         double nerve = ContestOdds.waverAt(ContestOdds.will(side(loser, winner, prize)));
-        boolean tips = unease >= nerve || slot >= ContestOdds.PUFF_BEATS - 1;
+        boolean tips = unease >= nerve || slot >= ContestOdds.PUFF_BEATS - 1 && sizeWinner > sizeLoser;
         // A challenge and an answer. Keep puffing in silence when the reply would still be running when the loser wavers (it needs its breath then).
         var speaker = rounds == 0 ? winner : rounds == 1 && !tips && replyFits(t) ? loser : null;
         rounds++;

@@ -13,6 +13,7 @@ import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.event.WildEvents;
 import io.github.longshou.mcyukkuri.headwear.Recognition;
@@ -409,10 +410,11 @@ public final class GroupInteractionGoal extends Goal {
             var stand = SurfaceApproach.beside(entity, peer, contact - .10, .25, contact);
             if (stand != null && SurfaceApproach.walkResult(entity, stand, peer, .8) != SurfaceApproach.Result.BLOCKED) return;
         }
-        // Two puffers make room for each other's biggest puff first: back off along the line of centres, still facing the rival.
+        // Two puffers make room for each other's biggest puff first: back off along the line of centres, still facing the
+        // rival (a checked straight step that never re-faces toward where it steps, the same pattern a short greeting retreat uses).
         if (contest.backsOff(entity)) {
             SurfaceApproach.face(entity, bearing);
-            if (SurfaceApproach.retreatResult(entity, contest.roomAt(entity), peer, .8) != SurfaceApproach.Result.BLOCKED) return;
+            if (SurfaceApproach.tryStraightStepKeepingFace(entity, contest.roomAt(entity), .8)) return;
         }
         // Cancel walking but leave real recoil intact, facing the body that pushed.
         SurfaceApproach.stopWalking(entity);
@@ -429,6 +431,9 @@ public final class GroupInteractionGoal extends Goal {
             for(var e:List.of(current.first,current.second)) {
             e.life().personality().releaseRelation((e == current.first ? current.second : current.first).getUUID());
             e.groupInteraction().bout=null;e.groupInteraction().defending=false;e.getNavigation().stop();
+            // A planted face-off (a contest, not a bully strike or a sumo prepare) hands off to whatever walks the body off next;
+            // that very first route turns fully to its heading before stepping, the same guarantee a yielder resuming gets.
+            if(current.kind==Kind.CONTEST&&e.getNavigation() instanceof YukkuriGroundNavigation g)g.armFaceFirst();
         }}
     }
 }
