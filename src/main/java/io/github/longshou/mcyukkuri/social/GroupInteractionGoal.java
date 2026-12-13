@@ -409,6 +409,11 @@ public final class GroupInteractionGoal extends Goal {
             var stand = SurfaceApproach.beside(entity, peer, contact - .10, .25, contact);
             if (stand != null && SurfaceApproach.walkResult(entity, stand, peer, .8) != SurfaceApproach.Result.BLOCKED) return;
         }
+        // Two puffers make room for each other's biggest puff first: back off along the line of centres, still facing the rival.
+        if (contest.backsOff(entity)) {
+            SurfaceApproach.face(entity, bearing);
+            if (SurfaceApproach.retreatResult(entity, contest.roomAt(entity), peer, .8) != SurfaceApproach.Result.BLOCKED) return;
+        }
         // Cancel walking but leave real recoil intact, facing the body that pushed.
         SurfaceApproach.stopWalking(entity);
         SurfaceApproach.face(entity, bearing);

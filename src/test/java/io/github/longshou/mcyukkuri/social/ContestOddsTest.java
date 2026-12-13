@@ -266,14 +266,21 @@ class ContestOddsTest {
 
     @Test
     void aBodyThatGivesWayDoesSoByHowItIsBuilt() {
-        assertEquals(ContestOdds.Yield.WINDED, ContestOdds.puffYield(true, 95, 20, 20, 0));
-        assertEquals(ContestOdds.Yield.AFRAID, ContestOdds.puffYield(false, 30, 50, 50, 0));
-        assertEquals(ContestOdds.Yield.AFRAID, ContestOdds.puffYield(false, 90, 50, 50, 20));
-        assertEquals(ContestOdds.Yield.HARSH, ContestOdds.puffYield(false, 90, 30, 70, 0));
-        assertEquals(ContestOdds.Yield.SULK, ContestOdds.puffYield(false, 90, 60, 70, 0));
+        assertEquals(ContestOdds.Yield.WINDED, ContestOdds.puffYield(true));
+        assertEquals(ContestOdds.Yield.AFRAID, ContestOdds.puffYield(false));
         assertTrue(ContestOdds.winded(10, 1));
         assertTrue(ContestOdds.winded(90, .3));
         assertFalse(ContestOdds.winded(90, .8));
+    }
+
+    @Test
+    void twoSwollenBodiesStandApartByTheirOwnWidthsAndBiggestPuffs() {
+        double small = ContestOdds.puffStand(.6, 1, .6, 1), big = ContestOdds.puffStand(.6, 4, .6, 4);
+        assertTrue(big > small);
+        // Each body swollen to its cap (surface to surface) leaves the room clear.
+        assertEquals(ContestOdds.PUFF_ROOM, big - (.6 * ContestOdds.puffScale(4) * 2) / 2, 1e-9);
+        assertTrue(ContestOdds.puffScale(4) > ContestOdds.puffScale(3));
+        assertEquals(1.308, ContestOdds.puffScale(4), 1e-9);
     }
 
     @Test
