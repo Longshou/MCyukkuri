@@ -179,6 +179,12 @@ CHECKED_BUILDERS = {
 }
 TABLE += [exporter('source:'+p, p, [] if p == 'standards/yukkuri-library/build.py' else [Path(p).parent.as_posix()+'/'], check=('--check',) if p in CHECKED_BUILDERS else None,
                    note='Source authoring command.') for p in BUILDERS]
+# The den-mouth screen is a source builder of its own: it writes the runtime model, texture and blockstate plus its
+# art/source snapshot, so a conflict in its manifest resolves by re-running it like the runtime families.
+DEN_BARRIER = 'standards/yukkuri-library/ecology/wild-shelters/den_barrier.py'
+TABLE.append(exporter('source:'+DEN_BARRIER, DEN_BARRIER, [
+    'standards/yukkuri-library/drafts/care-props/wild_kit.py', 'standards/yukkuri-library/drafts/care-props/kit.py',
+], note='Den-mouth screen block model, texture, blockstate and the art/source snapshot.'))
 OPERATION_TOOLS = 'standards/yukkuri-library/drafts/operation-tools/build.py'
 TABLE.append(exporter('source:'+OPERATION_TOOLS, OPERATION_TOOLS, [
     'standards/yukkuri-library/drafts/operation-tools/', 'src/main/resources/assets/mcyukkuri/yukkuri/',
@@ -238,8 +244,8 @@ LORE_EXPORTED = (PRESENTATION_ROOT+'motion_corrections.json', PRESENTATION_ROOT+
                  'art/source/motion-corrections/manifest.json')
 # Generated files each exporter writes, relative to the repository root; a trailing '/' covers a directory.
 # `export.py` owns this map so `pkg.py land` can tell an exporter-written conflict (take main's side, re-run these
-# and stage the fresh output) from a hand-edited one (stop). Art authoring commands and read-only linters write
-# nothing they own here; their conflicts, and every source file, still stop the landing for a person.
+# and stage the fresh output) from a hand-edited one (stop). Authoring commands without a read-only check and the
+# read-only linters write nothing they own here; their conflicts, and every source file, still stop the landing for a person.
 OUTPUTS = {
     'registries': ('art/runtime-sources.json', 'art/catalog.json'),
     'rounded': ('art/source/rounded-runtime/', ASSET_ROOT+'yukkuri/', ASSET_ROOT+'textures/entity/',
@@ -300,6 +306,36 @@ OUTPUTS = {
     'house-ecology': (PRESENTATION_ROOT+'house_ecology.json',),
     'runtime-models': ('art/source/standard-runtime/',),
 }
+# Source builders with a read-only check write a snapshot under art/source/ (its manifest included) plus runtime files;
+# a conflict on any of them takes main's side and re-runs that builder like the families above.
+OUTPUTS.update({
+    'source:standards/yukkuri-library/interactions/aquatic-marisa-hat/export.py': (
+        'art/source/aquatic-basin-hat/', ASSET_ROOT+'yukkuri_props/aquatic_basin_hat.json',
+        ASSET_ROOT+'yukkuri_props/aquatic_basin_hat_turned.json', ASSET_ROOT+'yukkuri_props/subspecies-index.json',
+        ASSET_ROOT+'textures/props/aquatic_basin_hat_stores.png',
+        PRESENTATION_ROOT+'hull_bounds/aquatic_basin_hat_turned.json'),
+    'source:standards/yukkuri-library/drafts/body-marks/export_wounds.py': (
+        'art/source/body-wound-materials/', ASSET_ROOT+'textures/props/body_wounds/'),
+    'source:standards/yukkuri-library/drafts/body-marks/hair-wounds/select_runtime.py': (
+        'art/source/hair-wounds/', ASSET_ROOT+'textures/wounds/hair/', ASSET_ROOT+'yukkuri_wounds/hair/',
+        PRESENTATION_ROOT+'hair_wounds.json'),
+    'source:standards/yukkuri-library/ecology/house-nest/build.py': (
+        'art/source/house-ecology/', 'standards/yukkuri-library/ecology/house-nest/assembled/',
+        ASSET_ROOT+'yukkuri_props/nest_lint.json', ASSET_ROOT+'yukkuri_props/house_lint_bedding.json',
+        ASSET_ROOT+'yukkuri_props/house_eggshell.json', ASSET_ROOT+'yukkuri_props/house-ecology-index.json',
+        ASSET_ROOT+'textures/props/nest_lint.png', ASSET_ROOT+'textures/props/house_lint_bedding.png',
+        ASSET_ROOT+'textures/props/house_eggshell.png', PRESENTATION_ROOT+'house_egg_geometry.json',
+        ASSET_ROOT+'models/item/nest_lint.json', ASSET_ROOT+'models/item/house_egg.json'),
+    'source:standards/yukkuri-library/ecology/house-repellent/build.py': (
+        'art/source/house-repellent/', ASSET_ROOT+'models/item/household_guard.json'),
+    'source:standards/yukkuri-library/ecology/wild-shelters/den_barrier.py': (
+        'art/source/den-barrier/', ASSET_ROOT+'textures/block/den_barrier.png',
+        ASSET_ROOT+'models/block/den_barrier.json', ASSET_ROOT+'blockstates/den_barrier.json'),
+    'source:standards/yukkuri-library/drafts/remains/export.py': (
+        'art/source/remains/', ASSET_ROOT+'textures/entity/', PRESENTATION_ROOT+'remains_forms.json'),
+    'source:standards/yukkuri-library/interactions/toilet-contact/build.py': (
+        'art/source/toilet-contact/', PRESENTATION_ROOT+'toilet_contact.json', ASSET_ROOT+'textures/entity/care_tongue.png'),
+})
 # Every recipe export family writes the lore clips back into the shared motion resource and its manifest.
 OUTPUTS.update({family: LORE_EXPORTED for family in read(ROOT/LORE/'recipe.json')['export_families']})
 

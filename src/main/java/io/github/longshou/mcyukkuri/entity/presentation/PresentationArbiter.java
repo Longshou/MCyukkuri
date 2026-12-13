@@ -875,7 +875,9 @@ public final class PresentationArbiter {
                 // is really steering somewhere itself.
                 m.distanceSquared() > 0.000001 && e.onGround()
                         && !(behavior.equals(Behaviors.SUMO_PUSH) && !e.getNavigation().isInProgress())
-                || holdWalk && stationary == YukkuriAction.IDLE);
+                // A brief stop mid-walk must not flip to the ambient emotion fallback and back (a hurt, fleeing or quarrelling
+                // body shown by EmotionCourse.idle() while travelling is still in hand gets the same grace as plain IDLE).
+                || holdWalk && (stationary == YukkuriAction.IDLE || stationary == e.mind().feeling().idle()));
         YukkuriAction action = state.requestedAction() != null ? state.requestedAction()
                 : pose != null ? pose.action()
                 : HomeClaim.declaring(e) ? e.reactionAction()

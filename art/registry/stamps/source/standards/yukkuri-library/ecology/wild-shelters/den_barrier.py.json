@@ -1,0 +1,36 @@
+{
+  "format": 2,
+  "id": "source:standards/yukkuri-library/ecology/wild-shelters/den_barrier.py",
+  "path": "standards/yukkuri-library/ecology/wild-shelters/den_barrier.py",
+  "args": [],
+  "code": {
+    "scripts/asset_export_checks.py": "1f1ad82688b1eab135af612622ad35d9c6e4234a",
+    "scripts/runtime_model_fingerprint.py": "320cfae24a39848a22bbfc64704da4e00d2c772a",
+    "standards/yukkuri-library/drafts/care-props/kit.py": "d52e5119c4b60325f81d40186a7eb4f362eeb978",
+    "standards/yukkuri-library/drafts/care-props/wild_kit.py": "61c4a5bcb647ff2c30c520f3407deb24b7d8b56d",
+    "standards/yukkuri-library/ecology/wild-shelters/den_barrier.py": "86e09af8447f318cca1458c482c9dab3f830f286"
+  },
+  "inputs": {
+    "files": {}
+  },
+  "outputs": {
+    "files": {
+      "art/source/den-barrier/den_barrier.json": "aca6f0c2c417b5b72218bb4bb78d4867d2293fd5",
+      "art/source/den-barrier/den_barrier.png": "af6270ffc5683cf90f7d41d61b2d7dcb7f7da470",
+      "art/source/den-barrier/manifest.json": "4010d7afe5ccb1248aad9d641de296eafae09f77",
+      "src/main/resources/assets/mcyukkuri/blockstates/den_barrier.json": "9a587f6385e51be586ad12bc872184727363b3b7",
+      "src/main/resources/assets/mcyukkuri/models/block/den_barrier.json": "aca6f0c2c417b5b72218bb4bb78d4867d2293fd5",
+      "src/main/resources/assets/mcyukkuri/textures/block/den_barrier.png": "af6270ffc5683cf90f7d41d61b2d7dcb7f7da470"
+    }
+  },
+  "read_patterns": [
+    "art/props/palette.json"
+  ],
+  "reads": {
+    "files": {
+      "art/props/palette.json": "14f5c90a553e6e049880502e1004b37d73254283"
+    }
+  },
+  "listed": {},
+  "producers": {}
+}

@@ -692,6 +692,21 @@ class ExportTests(unittest.TestCase):
         self.assertTrue(pipeline.declared(lore_stamp, ['motion-corrections']))
         self.assertFalse(pipeline.declared(main_stamp, ['badges']))
 
+    def test_exporter_written_snapshot_manifests_have_an_owner(self):
+        # land resolves a conflict on a snapshot manifest by re-running the builder that writes it.
+        for path, ident in (
+            ('art/source/aquatic-basin-hat/manifest.json', 'source:standards/yukkuri-library/interactions/aquatic-marisa-hat/export.py'),
+            ('art/source/body-wound-materials/manifest.json', 'source:standards/yukkuri-library/drafts/body-marks/export_wounds.py'),
+            ('art/source/hair-wounds/manifest.json', 'source:standards/yukkuri-library/drafts/body-marks/hair-wounds/select_runtime.py'),
+            ('art/source/house-ecology/manifest.json', 'source:standards/yukkuri-library/ecology/house-nest/build.py'),
+            ('art/source/house-repellent/manifest.json', 'source:standards/yukkuri-library/ecology/house-repellent/build.py'),
+            ('art/source/den-barrier/manifest.json', 'source:standards/yukkuri-library/ecology/wild-shelters/den_barrier.py'),
+            ('art/source/remains/manifest.json', 'source:standards/yukkuri-library/drafts/remains/export.py'),
+            ('art/source/toilet-contact/manifest.json', 'source:standards/yukkuri-library/interactions/toilet-contact/build.py'),
+        ):
+            self.assertEqual(pipeline.output_owners([path]), {ident: [path]}, path)
+            self.assertTrue(pipeline.declared(path, [ident]), path)
+
     def _traced_exporter(self, name, script_rel, out_rel, language='py', reads='data/hidden.txt', listing='pool', after=()):
         """A tiny exporter that declares nothing: it reads `reads` (path built at run time, so no static scan sees it)
         and lists `listing`, then writes out_rel. Stamps must learn both from the trace."""
