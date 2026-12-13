@@ -1746,7 +1746,8 @@ add(_trip, 'weather', '魔理沙招伴探险，衔宝回家', '张望招伴、�
     demo_track=((185, 'parent'), (285, 'scout'), (790, 'parent')),
     reads=[(f'读{label}', f'yukkuri status {sel(name)} raw') for name, label in
            (('captain', '队长与宝物'), ('scout', '队友'), ('timid', '留守的魔理沙'), ('parent', '亲油'))],
-    smoke=dict(ticks=1400, verify=_explore_trace, verify_trace=True,
+    # Juveniles walk slowly: the shard is picked up near tick 700, set down in the den near 1400, and the party is welcomed home after.
+    smoke=dict(ticks=2800, verify=_explore_trace, verify_trace=True,
                expect=[rf'\[explore\] marisa [^\n]*uuid={_uuid_text(_trip, "scout")} [^\n]*decision=join',
                        rf'\[explore\] marisa [^\n]*uuid={_uuid_text(_trip, "timid")} [^\n]*decision=stay',
                        r'\[explore\] reimu [^\n]*see-off captain=', r'\[explore\] reimu [^\n]*welcome captain=',

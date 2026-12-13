@@ -64,6 +64,8 @@ public final class TreasureLife extends Goal implements MotorOwner {
     /** The displays of one owner lie in its nest: the cells of a den are a few blocks deep, so a dozen covers any of them. */
     private static final double DISPLAY_RANGE = 12;
     private static final int COUNT_CACHE = 10;
+    /** A list time far enough back that the next look is always fresh (not Long.MIN_VALUE, which overflows the age). */
+    private static final long NEVER = -1_000_000;
     /** Where one treasure is put down: the standing cell and the point the head turns to. */
     private record Spot(Vec3 stand, Vec3 at, BlockPos bed) {}
 
@@ -75,7 +77,7 @@ public final class TreasureLife extends Goal implements MotorOwner {
     private Spot spot;
     private PlaceMouthItem placeAction;
     private boolean placing;
-    private long listedAt = Long.MIN_VALUE;
+    private long listedAt = NEVER;
     private List<PlacedTreasureEntity> listed = List.of();
 
     public TreasureLife(YukkuriEntity entity) {
@@ -97,7 +99,7 @@ public final class TreasureLife extends Goal implements MotorOwner {
         }
         return listed.stream().filter(d -> d.isAlive()).toList();
     }
-    private void relist() { listedAt = Long.MIN_VALUE; }
+    private void relist() { listedAt = NEVER; }
     public int count() { return displays().size(); }
     public List<ItemStack> items() { return displays().stream().map(PlacedTreasureEntity::item).toList(); }
     /** At the limit, or the place its displays lie in is out of reach of the world's loaded chunks (then it is not known). */
