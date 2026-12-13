@@ -192,7 +192,8 @@ def kid_play_shelter(window):
     # Calm beats may show a calmer face than declared: FaceGate keeps a body that was just frightened from jumping straight
     # to a smile (PERFORMANCE_RULES E7/T1), so only the hide beats must show exactly what they declare.
     for shown, declared in re.findall(r'\[choreo\][^\n]* beat=(?:thunder_hide|rain_hide) face=(\S+) line=\S+ declared=(\S+)', window):
-        if shown != declared:
+        # the huddle's own cold face replaces the rain beat's face once the young is shivering against her (PD-09)
+        if shown != declared and shown != 'cold':
             return f'weather beat face mismatch: shown={shown} declared={declared}'
     c1, c2 = _uuid_text('kid_boat_play', 'c1'), _uuid_text('kid_boat_play', 'c2')
     def find_tick(pattern, text=window):
