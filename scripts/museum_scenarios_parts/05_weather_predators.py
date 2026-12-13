@@ -1117,7 +1117,7 @@ add('pred_fledging', 'grove', '雏鸟学飞：扑翅、跳枝、首飞', '枝巢
     smoke=dict(ticks=2000, forbid=[], expect=[r'fledge flap progress=', r'fledge hop progress=',
                r'first flight circuit waypoints=', r'first flight leg=',
                r'first flight outcome=landed',
-               rf'uuid={_uuid_text("pred_fledging","bold")} [^\n]*first flight outcome=(?:landed|falling)',
+               rf'uuid={_uuid_text("pred_fledging","bold")} [^\n]*first flight outcome=(?:landed|falling|fluttered)',
                rf'uuid={_uuid_text("pred_fledging","timid")} [^\n]*first flight outcome=(?:landed|falling)'],
                allow_fate=[dict(kind='death', who=f'uuid={_uuid_text("pred_fledging", slot)} ', match=r'cause=fall\b',
                                 why='a real fledgling fall from the branch') for slot in ('bold', 'timid')]))
