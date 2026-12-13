@@ -11,13 +11,13 @@ from unittest.mock import patch
 
 from variants import ASSETS, ROOT, SOURCE, STAGE, TOPIC, OUT, MODELS, preview
 
-TITLE = '家油发顶与各形态头饰对照'
-FOCUS = ('house_reimu','house_marisa','reimu_bean','marisa_bean','reimu_deibu',
+TITLE = '家魔理沙与豆魔理沙 · 方块帽型对照'
+FOCUS = ('house_marisa','marisa_bean','house_reimu','reimu_bean','reimu_deibu',
          'reimu_wasa','reimu_wasa_deibu','reimu_sparse','reimu_face','marisa_sparse','marisa_face')
-QUESTIONS = ['家油的头顶是否够平缓？灵梦的红结是否贴住后发，魔理沙的素色帽结是否合适？']
+QUESTIONS = ['前两项的帽檐、帽身和帽尖恢复原来的方块轮廓后，和素色帽结是否协调？']
 LABELS = ['水生魔理沙 · 戴帽','水生魔理沙 · 翻帽行船','壳种 · 壳下的刘海和发辫','被炉魔理沙 · 木桌板与织花被褥',
-          '多毛灵梦 · 蓬松鬓发','灵胖 · 发顶和鬓角','多毛灵胖 · 发量与轮廓','家灵梦 · 圆短发和红结','家魔理沙 · 短鬓发和折帽尖',
-          '长尾橙','圆尾橙','红眼妖梦','稀毛灵梦','稀毛魔理沙','歪脸灵梦','歪脸魔理沙','豆灵梦 · 高刘海和翘起的结翼','豆魔理沙 · 斜刘海和卷帽尖']
+          '多毛灵梦 · 蓬松鬓发','灵胖 · 发顶和鬓角','多毛灵胖 · 发量与轮廓','家灵梦 · 圆短发和红结','家魔理沙 · 方块帽与素色结',
+          '长尾橙','圆尾橙','红眼妖梦','稀毛灵梦','稀毛魔理沙','歪脸灵梦','歪脸魔理沙','豆灵梦 · 高刘海和翘起的结翼','豆魔理沙 · 方块帽与素色结']
 GALLERY = OUT / TOPIC
 read, launch, strip = preview.read, preview.subprocess.run, preview.render_strip
 shared = cache(read)

@@ -53,7 +53,7 @@ def customize(species, fit, source, textures, variant=None):
     finish = decorate(study,model,shells,original,mount,prefixes,variant)
     files = sorted((SOURCE / ASSETS / 'textures/entity' / species).glob('*.png'))
     if variant:
-        variant.pack(study,files,original.width)
+        variant.pack(study,files,original.width,model)
     slices = sorted((b['pivot'][1],i) for i,b in enumerate(model['bones'])
                     if b['name'].startswith('soft_head_slice_'))
 

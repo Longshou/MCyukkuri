@@ -1,7 +1,6 @@
 """Short cuts for the egg-shaped house heads and the high-set bean faces."""
-from math import cos, radians, sin
 from hair import check_closed, split_panels, strand_tile
-from finish import swatch
+from finish import stock, swatch
 
 
 def sweep(study, slots, rows, tile, corner=(.65,.63), warp=None, rigid=False):
@@ -130,48 +129,31 @@ def crop(study, names, bean):
                                    (2.90,1.84*s,-1.48,.128,.102)],grain(10),rigid=True)
 
 
-def witch(study,bean):
+def line_brim(study,model):
+    # Use the stock brim and UVs. A small inset underneath stays in the
+    # hair when the head stretches without thickening the exposed rim.
+    part=next(p for p in model['parts'] if p['name']=='brim_center')
+    rows=stock(part,None,model)
+    assert len(rows)==36
+    low=min(r[1] for r in rows)
+    lining=[(.65*x,low+(.06 if y>low else -.175),.62*z,u,v)
+            for x,y,z,u,v,*_ in rows]
+    faces=[r[:5] for r in rows]+lining
+    study.parts['brim_center']=[faces[i:i+3] for i in range(0,len(faces),3)]
+    study.rigid.add('brim_center')
+
+
+def witch_bow(study,bean):
+    # Keep the two old hat swatches vacant so packing cannot change
+    # the resolution or UVs of the other accessories.
+    study.tiles+=2
     # The badge sits on the original hat band. Work relative to that band
     # and leave the front right quadrant exposed.
     def place(x,y,z):
         if bean:
             return x*2.165,13.14+(y-3.64)*2.165,-.393+(z-.196)*2.25
         return x,y,z
-    def felt(rgb):
-        return swatch(rgb,'velvet')
 
-    def brim(x,y,z):
-        # Keep the turned sides outside the badge. The central front
-        # edge dips gently under the ribbon instead of tilting across it.
-        lift=max(0,abs(x)-1.76)
-        return place(x,y+lift*(.27 if bean else .16)-.088*max(0,-z/1.7),z)
-    sweep(study,['brim_center','brim_sides','brim_front','brim_back'],[
-        (3.365,0,.146,2.33,1.94),(3.40,0,.146,2.45,2.03),
-        (3.49,0,.146,2.45,2.03),(3.56,0,.146,2.33,1.94)],
-        felt((42,39,57)),(.72,.66),brim,True)
-
-    # Bend the tip with the cross section normal to its centre line. The
-    # smaller bean hat has a shorter, more tightly curled tip.
-    spine=[(0,3.47,.19,1.48,1.36,0),(0,3.91,.19,1.46,1.34,0),
-           (0,4.03,.19,1.40,1.29,0),(-.035,4.42,.24,1.08,1.00,0),
-           (.015,4.52,.25,1.095,1.01,0),(.057,4.64,.25,1.03,.96,0),
-           (.123,5.06,.29,.766,.74,9),(.29,5.34,.32,.565,.575,28),
-           (.55,5.49,.34,.357,.425,58),(.86,5.52,.33,.24,.303,96),
-           (1.115,5.42,.29,.192,.238,122),(1.46,5.13,.21,.079,.125,141)]
-    if bean:
-        spine[-3:]=[(.948,5.51,.31,.24,.324,103),(1.252,5.33,.25,.172,.23,143),
-                    (1.394,5.014,.19,.087,.127,167)]
-    else:
-        # Broaden the shoulder and round the fold before the tip falls.
-        spine[6:]=[(.084,5.00,.29,.83,.76,8),(.25,5.26,.32,.597,.593,27),
-                   (.54,5.40,.34,.373,.436,61),(.89,5.40,.33,.253,.318,99),
-                   (1.17,5.284,.29,.198,.25,124),(1.44,5.034,.21,.102,.145,141)]
-    def bend(x,y,z):
-        a,b,c,w,d,angle=spine[int(y)]
-        angle=radians(angle)
-        return place(a+x*w*cos(angle),b-x*w*sin(angle),c+z*d)
-    sweep(study,['hat_base','hat_taper_1','hat_taper_2','hat_taper_3','hat_tip_bend','hat_tip','hat_tip_end'],
-          [(i,0,0,1,1) for i in range(len(spine))],felt((51,47,66)),(.78,.74),bend,True)
     for s,label in [(-1,'left'),(1,'right')]:
         prefix='bow_'+label+'_'
         def loop(x,y,z):
@@ -256,7 +238,7 @@ def dress(study,model):
     names=[p['name'] for p in model['parts']]
     crop(study,names,bean)
     if study.species=='marisa':
-        witch(study,bean)
+        witch_bow(study,bean)
     else:
         ribbon(study,names,bean)
     check_closed(study)

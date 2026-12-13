@@ -141,7 +141,7 @@ def mapping(study,name,extent):
         extent[1]=(.93,8.2)
 
 
-def pack(study,files,size):
+def pack(study,files,size,model):
     atlas = Image.new('RGBA',(size,size))
     if size==128:
         # House and bean faces already occupy the bottom of their atlases.
@@ -171,6 +171,8 @@ def pack(study,files,size):
     else:
         atlas.paste(study.strip.resize((size,size//4),Image.Resampling.NEAREST),(0,3*size//4))
     study.strip=atlas
+    if study.form=='house_marisa':
+        compact.line_brim(study,model)
 
 
 def build():
