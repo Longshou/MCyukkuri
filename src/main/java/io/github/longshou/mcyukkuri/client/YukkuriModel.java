@@ -1695,6 +1695,7 @@ public final class YukkuriModel {
     private void composeWorld(){
         int hat=hatFollowBone();
         composer.world(pose,world,hat,hatScale,hatScale!=1&&hat>=0?HatGeometry.anchor():null,selfHatPose);
+        if(hatProp!=null)Overlays.basinHat(sampledClip,pose[rootBone()][3],world[bones[hat].parent],world[hat],hatScale);
     }
 
     /** Minimum y of the true body skin after the current root pose, in model units. */

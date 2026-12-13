@@ -129,6 +129,7 @@
 ## 5. 种族适配
 
 - 仰面滑行与起身（`supine_slide`、`supine_getup`）时世界向下对应身体局部 `+Z`。魔理沙单辫由 `lore/author.py:supine_braid` 沿头侧向后垂，转动中段让发梢贴地拖行，按实际蒙皮最低点限制辫根后移；被炉形的辫子被围裙前缘挡住，只能小幅后弯。翻身时让上段沿脸颊外弧收回，直线收回会切进脸颊。灵梦鬓发与帕秋莉长颊发仍随发束物理解算，单骨侧发随身体转动。
+- 水生魔理沙共用魔理沙的身体和辫子片段。核对仰面动作时用 `--model marisa --hat-prop aquatic_basin_hat --hat-form aquatic_marisa` 看辫根与圆盆帽的间隙。游戏与离线预览共用 `Overlays.basinHat`，圆盆帽随头后仰，后檐贴地，起身时回落到头顶，前檐始终让出眼睛。
 
 - 按用户 2026-11-27 验收口径，**翻垃圾桶与水中扑腾的发束／尾部适配严格按种族分工**：
   - **魔理沙**（`marisa`、`marisa_face`、`marisa_tsumuri`；`house_marisa` 仅水中扑腾）：7 骨单辫链（`braid_chain`），`bin_nose_in` 用 `braid_keys`（`root_weight` + `tip_curl`），`water_flail`／`water_struggle` 用 `hair_chain_keys`。被炉／稀发／豆形魔理沙留在嘴／纯身体路线。
