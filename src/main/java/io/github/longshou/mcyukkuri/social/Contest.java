@@ -432,7 +432,7 @@ public final class Contest {
         else {
             // It sees the bigger puff and flinches (one startle), then shrinks back afraid for the rest of the waver.
             shrinkAt = t + ClipMarkers.of(YukkuriAction.STARTLE.id()).length();
-            perform(loser, "contest_startle", Performances.face("fear.contest_puff_startle", facts), facts,
+            perform(loser, "contest_waver", Performances.face("fear.contest_puff_startle", facts), facts,
                     Performances.play(loser, "fear.contest_puff_startle", facts, wait(loser, facts.line())));
         }
         // The winner keeps its puff at its full size and watches the other waver.
@@ -445,7 +445,7 @@ public final class Contest {
     /** The flinch is over: the loser shrinks back, trembling and afraid, until it gives way. */
     private void shrink() {
         var facts = Facts.of("");
-        perform(loser, "contest_waver", Performances.face("fear.contest_puff_waver", facts), facts,
+        perform(loser, "contest_shrink", Performances.face("fear.contest_puff_waver", facts), facts,
                 Performances.play(loser, "fear.contest_puff_waver", facts));
     }
 

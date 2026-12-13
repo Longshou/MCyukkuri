@@ -1759,6 +1759,8 @@ def _puff_bout(log, won, lost, begin, verdict):
         return 'the loser puffed again after it wavered, or gave way before it wavered'
     if watch[0] != give[0]:
         return f'the winner stared at {watch[0]}, not with the loser giving way at {give[0]}'
+    if re.search(rf'\[social\][^\n]*uuid={won} [^\n]*contest puff_gap min=\S+ caps=\S+ overlap=true', log):
+        return 'the two bodies, swollen to their biggest puffs, passed through each other'
     if verdict - begin > 232:
         return f'the verdict came {verdict - begin} ticks into the bout'
     return None
