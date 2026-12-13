@@ -47,7 +47,6 @@ final class PlayAboard implements Intent {
     private Hop outHop;
     private String act, where;
     private boolean ended, reacted;
-    private long faced = Long.MIN_VALUE / 2;
 
     private PlayAboard(YukkuriEntity body, PlacedHatEntity hat, Supplier<String> fear, boolean scared) {
         this.body = body;
@@ -162,7 +161,6 @@ final class PlayAboard implements Intent {
         }
         GameplayLog.event(body, "aquatic", "play kind={} start spot={} reason={} braid_out={} hat={}", act, where, reason, water, hat.getUUID());
         if (huddle) return new Step.Do(new Await(() -> {
-            huddleFaces();
             String now = fear.get();
             // It leaves the huddle for a worse danger, when the rain stops, or once she is no longer aboard to huddle against.
             return now.equals("none") || rank(now) > rank(cause) || hat.placeCarrier() == null;
@@ -173,15 +171,6 @@ final class PlayAboard implements Intent {
             return now.equals("none") || rank(now) > rank(cause);
         }, (int) number("play_deadline") + 1, act, ClipMarkers.of(act).ticks("tucked", 12), () -> false));
         return pause(act, (int) number("play_loops"));
-    }
-
-    /** Its cold face and her puzzled one, held through the huddle (each hold is refreshed before it lapses). */
-    private void huddleFaces() {
-        if (now() - faced < 100) return;
-        faced = now();
-        body.forceReaction("cold", "", FaceTier.Tier.LONG);
-        var captain = hat.placeCarrier();
-        if (captain != null) captain.forceReaction("confused_small", "", FaceTier.Tier.LONG);
     }
 
     /** How urgent a hide cause is: a worse one replaces the hide that answers a lesser one, a lesser never interrupts it. */
