@@ -115,7 +115,7 @@
       "standards/yukkuri-library/motions/variants/lore/recipe.json": "27c1758fa6622d5e67bea16537768c3c55eadcd1",
       "standards/yukkuri-library/presentation/emotions.json": "a9be5129e55d56326f643b00acc240ef79ad6d8d",
       "standards/yukkuri-library/presentation/holds.json": "1eb97563ee33e5d70b47e8da694a71ca49ba9a07",
-      "standards/yukkuri-library/presentation/moments.json": "bbef8fe0b4b8dec8a55a1d2ed7d2b6223ade5fcb",
+      "standards/yukkuri-library/presentation/moments.json": "b535c3d6e16d2d202f2a507665e82892f564f97c",
       "standards/yukkuri-library/presentation/names.json": "9c6ac14085ead8c5c0fc1eb3a1b346b1844d91b0",
       "standards/yukkuri-library/presentation/state_overrides.json": "ae986f61fe14e69e4995d1a3aad631f48a104ce0",
       "standards/yukkuri-library/presentation/transitions.json": "bd8ab8a858567b6fd8c06753f18bf108d7fc566e"
@@ -124,7 +124,7 @@
   "outputs": {
     "files": {
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/holds.json": "e20c33d4ad22322c7ae726fc5def2e465119819a",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/moments.json": "8ff0153fdb78d34bdb0a44c2d12e2132471477aa",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/moments.json": "cff6f0a65c158e2f8159f50e652a7b1dc8a88658",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/presentation_fit.json": "7de427c7aa24426dfb9fe587f94a301d3b436b79",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/state_overrides.json": "f63f0a0e96b161a049ae5f34d7b9df554eeb7e4d"
     }
@@ -179,7 +179,7 @@
       "standards/yukkuri-library/motions/variants/lore/recipe.json": "27c1758fa6622d5e67bea16537768c3c55eadcd1",
       "standards/yukkuri-library/presentation/emotions.json": "a9be5129e55d56326f643b00acc240ef79ad6d8d",
       "standards/yukkuri-library/presentation/holds.json": "1eb97563ee33e5d70b47e8da694a71ca49ba9a07",
-      "standards/yukkuri-library/presentation/moments.json": "bbef8fe0b4b8dec8a55a1d2ed7d2b6223ade5fcb",
+      "standards/yukkuri-library/presentation/moments.json": "b535c3d6e16d2d202f2a507665e82892f564f97c",
       "standards/yukkuri-library/presentation/names.json": "9c6ac14085ead8c5c0fc1eb3a1b346b1844d91b0",
       "standards/yukkuri-library/presentation/state_overrides.json": "ae986f61fe14e69e4995d1a3aad631f48a104ce0",
       "standards/yukkuri-library/presentation/transitions.json": "bd8ab8a858567b6fd8c06753f18bf108d7fc566e"

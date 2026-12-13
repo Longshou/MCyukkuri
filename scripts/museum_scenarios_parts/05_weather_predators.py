@@ -1175,7 +1175,7 @@ add('pred_fall_tend', 'grove', '落地的雏鸟：亲油飞到树下照料', '�
                  yk('remilia', -1, 0, 'mother', dy=7, nutrition=98, energy=98, yaw=-90, uuid=uid('pred_fall_tend', 'mother'), lead=True,
                     friendliness=90, attachment=90, kin=kin_of(Partner=uid('pred_fall_tend', 'father'))),
                  f'yukkuri scenario home {sel("mother")} ~ ~7 ~',
-                 yk('remilia', 2, 1, 'fallen', dy=6, stage='child', share=.44, nutrition=70, uuid=uid('pred_fall_tend', 'fallen'),
+                 yk('remilia', 2, 1, 'fallen', stage='child', share=.44, nutrition=70, uuid=uid('pred_fall_tend', 'fallen'),
                     kin=kin_of(Mother=uid('pred_fall_tend', 'mother'), Father=uid('pred_fall_tend', 'father')),
                     childhood='WingPractice:0.1d')],
     spot='spawn', vantage=(7, 8, 145, 2), env={'time': 'dawn'},
