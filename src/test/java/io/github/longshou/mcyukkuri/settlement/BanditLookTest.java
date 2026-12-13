@@ -13,14 +13,14 @@ class BanditLookTest {
     private static final Temperament PLAIN_STRAY = new Temperament(50, 70, 55, 60, 70);
 
     @Test
-    void theBossAlwaysSneersWhateverItsOwnNumbers() {
-        assertEquals("band_sneer", BanditLook.faceCondition(PLAIN_STRAY, true));
-        assertEquals("band_sneer", BanditLook.faceCondition(BRUISER, true));
+    void theBossAlwaysLooksSmugWhateverItsOwnNumbers() {
+        assertEquals("band_smug", BanditLook.faceCondition(PLAIN_STRAY, true));
+        assertEquals("band_smug", BanditLook.faceCondition(BRUISER, true));
     }
 
     @Test
-    void aCockyFollowerSneersTooEvenWithoutBeingTheBoss() {
-        assertEquals("band_sneer", BanditLook.faceCondition(COCKY_FOLLOWER, false));
+    void aCockyFollowerLooksSmugTooEvenWithoutBeingTheBoss() {
+        assertEquals("band_smug", BanditLook.faceCondition(COCKY_FOLLOWER, false));
     }
 
     @Test

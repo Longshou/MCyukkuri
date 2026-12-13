@@ -673,7 +673,7 @@ def _roam_beats(window, trace):
 
 _MISMATCH = r'\[choreo\][^\n]* beat=\S+ face=(\w+) line=\S+ declared=(?!\1\b)\w+'
 add('bandit_roam', 'weather', '匪帮结伴换营，雨中借石棚歇脚', '结伴走远的匪帮会在哪里躲雨？',
-    '右边的三只成年匪徒结伴向新营地走：身上有泥尘和旧疤；老大保着自己的真头饰（破烂），冷笑着；两名跟班自尊低，'
+    '右边的三只成年匪徒结伴向新营地走：身上有泥尘和旧疤；老大保着自己的真头饰（破烂），一脸得意；两名跟班自尊低，'
     '已经戴上捡来的垃圾头饰（纸盒／瓶盖／蛋筒），一个皱眉一个若有所思。约十秒后下雨，看它们拐进左边的石棚歇脚，雨停后又走出棚子，始终没有认窝。',
     '约一分钟', [
         # Open the camera side of the rain shelter. Keep the back supports and the entire roof.
@@ -817,7 +817,7 @@ _RAID = {name: uid('den_raid', name) for name in ('raider', 'mate', 'fed', 'host
 _RAID_MOTHER = uid('den_raid', 'mother')
 _RAID_TXT = {name: _uuid_text('den_raid', name) for name in _RAID}
 add('den_raid', 'den', '匪帮踩点劫粮，叼走后得意吃掉', '匪帮抢走存粮，住户怎样回应？',
-    '三只匪帮身上有泥尘旧疤：老大灵梦保着自己的真头饰（已破旧）冷笑，吃饱的同伙自尊低，戴着捡来的垃圾头饰。看洞外饿极的灵梦伏低观察，招呼半饿的魔理沙冲进洞。'
+    '三只匪帮身上有泥尘旧疤：老大灵梦保着自己的真头饰（已破旧）一脸得意，吃饱的同伙自尊低，戴着捡来的垃圾头饰。看洞外饿极的灵梦伏低观察，招呼半饿的魔理沙冲进洞。'
     '灵梦当场咬住西瓜，被喝退时吓得吐下。半饿挑嘴的魔理沙叼走苹果，跑到远处吃完再得意，它仍戴着自己破旧的真头饰。吃饱的同伙不抢。洞里两只惊醒，胆大的灵梦怒视，胆小的魔理沙发抖，事后回看粮堆，生闷气或掉眼泪。',
     '约半分钟', [
         # An open apron lets a fleeing thief pass the carrier. The roof and both earth banks stay intact.

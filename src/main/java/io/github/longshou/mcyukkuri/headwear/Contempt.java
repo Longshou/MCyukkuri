@@ -91,7 +91,8 @@ public final class Contempt {
     }
 
     private static boolean rejectsDirt(YukkuriEntity observer, YukkuriEntity target) {
-        if (target.status().marks().dirt() < 2 || target.settlement().society().slave()) return false;
+        // A band lives dirty together: bandmates do not snub each other's dirt (candidate C; outsiders still do).
+        if (target.status().marks().dirt() < 2 || target.settlement().society().slave() || SettlementSociety.sameBand(observer, target)) return false;
         var relation = observer.life().personality().relation(target.getUUID());
         double patience = SocialDisposition.ramp(observer.life().personality().friendliness(), 25, 80);
         return SocialDisposition.dirtAversion(target, relation) * (1 - .6 * patience) >= .45;

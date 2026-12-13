@@ -133,11 +133,23 @@ public enum JunkHeadwear {
 
     private static boolean equip(YukkuriEntity animal, Entity giver, double esteem, Band band, String source) {
         if (!animal.life().custody().equipJunk()) return false;
+        equipped(animal, source, giver, esteem, band);
+        return true;
+    }
+
+    /** A body created bare under a junk piece (a spawned band follower, see {@link HatCustody#beginWithJunk}). */
+    public static boolean begin(YukkuriEntity animal, String source) {
+        if (!animal.life().custody().beginWithJunk()) return false;
+        var contact = SocialDisposition.contact(animal, null);
+        equipped(animal, source, null, contact.esteem(), band(contact));
+        return true;
+    }
+
+    private static void equipped(YukkuriEntity animal, String source, Entity giver, double esteem, Band band) {
         Sanction.covered(animal);
         GameplayLog.event(animal, "headwear", "junk equipped variant={} source={} player={} esteem={} band={} item={}",
                 animal.life().custody().junk().id(), source,
                 giver == null ? null : giver.getUUID(), esteem, band.id(), ModItems.JUNK_HEADWEAR.get());
-        return true;
     }
 
     /** A refused fit: a haughty one puffs and retorts, a lowly or middling one only trembles and tears up. */

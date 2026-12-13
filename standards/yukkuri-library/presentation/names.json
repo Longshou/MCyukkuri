@@ -841,7 +841,7 @@
  "condition_rub": ["状态：被抚摸", "被抚摸时微笑"],
  "condition_tired": ["状态：累", "累了时困倦"],
  "condition_lonely": ["状态：孤单", "孤单时含泪"],
- "condition_band_sneer": ["状态：匪帮冷笑", "匪帮老大或嚣张的成员平静时冷笑"],
+ "condition_band_smug": ["状态：匪帮得意", "匪帮老大或嚣张的成员平静时得意"],
  "condition_band_scowl": ["状态：匪帮皱眉", "匪帮里凶相的成员平静时皱眉"],
  "condition_band_thinking": ["状态：匪帮思索", "匪帮里谨慎的成员平静时思索"],
  "condition_band_pursed": ["状态：匪帮抿嘴", "匪帮里其余成员平静时抿嘴"],

@@ -3674,7 +3674,7 @@
         }
       ]
     },
-    "condition_band_sneer": {
+    "condition_band_smug": {
       "loop": true,
       "steps": [
         {
@@ -3684,7 +3684,7 @@
           "faces": [
             [
               0,
-              "sneer"
+              "smug"
             ]
           ]
         }
@@ -8986,7 +8986,7 @@
     "rub": "condition_rub",
     "tired": "condition_tired",
     "lonely": "condition_lonely",
-    "band_sneer": "condition_band_sneer",
+    "band_smug": "condition_band_smug",
     "band_scowl": "condition_band_scowl",
     "band_thinking": "condition_band_thinking",
     "band_pursed": "condition_band_pursed"

@@ -39,8 +39,8 @@ public final class BanditLook {
 
     /**
      * The wear a band begins with, once its membership and leader are set: the boss's own headwear torn and its skin marked
-     * by scars and road dirt (one scar on the cheek, a face a blow really left); its lowest-esteem followers go bare and pick
-     * up a junk piece instead, with heavier dirt; the rest keep their own headwear, frayed.
+     * by scars and road dirt (one scar on the cheek, a face a blow really left); its lowest-esteem followers begin bare under a
+     * junk piece ({@link JunkHeadwear#begin}: no native hat is made and thrown away), with heavier dirt; the rest keep their own headwear, frayed.
      */
     public static void outfit(SettlementData.Group group, List<YukkuriEntity> band) {
         var junked = band.stream().filter(e -> !e.getUUID().equals(group.leader))
@@ -52,10 +52,8 @@ public final class BanditLook {
             boolean junk = junked.contains(e);
             var random = e.getRandom();
             e.status().marks().roughLife(boss || junk ? 2 + (junk ? random.nextInt(2) : 0) : 1, 1 + random.nextInt(2), boss);
-            if (junk) {
-                if (e.life().hasAccessory()) e.life().removeAccessory("bandit_outcast");
-                e.life().custody().equipJunk();
-            } else if (e.life().hasAccessory()) e.headwear().setDamage(boss ? 2 : 1);
+            if (junk) JunkHeadwear.begin(e, "bandit");
+            else if (e.life().hasAccessory()) e.headwear().setDamage(boss ? 2 : 1);
         }
     }
 
@@ -73,10 +71,10 @@ public final class BanditLook {
         return faceCondition(e.life().personality().temperament(), boss);
     }
 
-    /** Pure rule: a sneer for the boss and any cocky member, a scowl for the harsh, a thoughtful look for the wary, a set
+    /** Pure rule: a smug look for the boss and any cocky member (closed-mouth smug: its eyes match the plain face, so it never jumps to the next reaction face), a scowl for the harsh, a thoughtful look for the wary, a set
      *  mouth for the rest. */
     static String faceCondition(Temperament t, boolean boss) {
-        if (boss || t.cocky() >= .45) return "band_sneer";
+        if (boss || t.cocky() >= .45) return "band_smug";
         if (t.is(Gate.HARSH)) return "band_scowl";
         return t.is(Gate.WARY) ? "band_thinking" : "band_pursed";
     }
