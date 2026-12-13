@@ -318,19 +318,23 @@ public final class Contest {
         }
         var worn = !first.life().spendEnergy(SHOVE_ENERGY) ? first : !second.life().spendEnergy(SHOVE_ENERGY) ? second : null;
         if (worn != null) { collapse(worn, t); return; }
-        // A challenge and an answer. Keep puffing in silence when the reply would talk over the verdict.
-        var speaker = rounds == 0 ? winner : rounds == 1 && replyFits(t) ? loser : null;
+        // The one out-puffed sees the winner's bigger puff and takes it by its own nerve; at the last puff beat it has nothing bigger to give.
+        int beat = rounds + 1;
+        int sizeWinner = ContestOdds.puffSize(puffCap[idx(winner)], beat), sizeLoser = ContestOdds.puffSize(puffCap[idx(loser)], beat);
+        var traits = loser.life().personality();
+        unease += ContestOdds.puffUnease(sizeWinner - sizeLoser, traits.boldness(), traits.fear(winner.getUUID()));
+        double nerve = ContestOdds.waverAt(ContestOdds.will(side(loser, winner, prize)));
+        boolean tips = unease >= nerve || slot >= ContestOdds.PUFF_BEATS - 1;
+        // A challenge and an answer. Keep puffing in silence when the reply would still be running when the loser wavers (it needs its breath then).
+        var speaker = rounds == 0 ? winner : rounds == 1 && !tips && replyFits(t) ? loser : null;
         rounds++;
         // Both stand planted and each blows the size its own body and will reach this beat; neither ever puffs while backing off.
-        for (var body : new YukkuriEntity[]{winner, loser}) puffBeat(body, ContestOdds.puffSize(puffCap[idx(body)], rounds), body == speaker);
+        puffBeat(winner, sizeWinner, winner == speaker);
+        puffBeat(loser, sizeLoser, loser == speaker);
         logFacing("puff");
-        // The one out-puffed sees the winner's bigger puff and takes it by its own nerve; at the last puff beat it has nothing bigger to give.
-        var traits = loser.life().personality();
-        unease += ContestOdds.puffUnease(puffSize[idx(winner)] - puffSize[idx(loser)], traits.boldness(), traits.fear(winner.getUUID()));
-        double nerve = ContestOdds.waverAt(ContestOdds.will(side(loser, winner, prize)));
         GameplayLog.event(winner, "social", "contest puff beat={} sizes={}/{} caps={}/{} unease={} waverAt={}", rounds,
                 puffSize[idx(winner)], puffSize[idx(loser)], puffCap[idx(winner)], puffCap[idx(loser)], Math.round(unease * 100) / 100.0, Math.round(nerve * 100) / 100.0);
-        if (unease >= nerve || slot >= ContestOdds.PUFF_BEATS - 1) scheduleWaver(t);
+        if (tips) scheduleWaver(t);
     }
 
     private void scheduleWaver(int t) {
@@ -435,7 +439,7 @@ public final class Contest {
 
     private boolean replyFits(int t) {
         long afterReply = loser.nextSpeech(2) + 2 + longestLine(loser, "contest_puff") + SpeechTurn.TURN_BREATH;
-        return afterReply <= loser.level().getGameTime() + endAt - t + PresentationFit.RULES.bridgeHold();
+        return afterReply <= loser.level().getGameTime() + PUFF_EVERY + PUFF_HOLD;
     }
 
     private static float error(YukkuriEntity body, YukkuriEntity peer) {
