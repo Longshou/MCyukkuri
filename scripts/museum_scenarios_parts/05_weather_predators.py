@@ -1727,7 +1727,7 @@ _trip_den, _ = den(_trip_x - 18, _trip_z)
 _trip_neighbours = ('captain', 'scout', 'timid', 'parent', 'neighbour')
 add(_trip, 'weather', '子油魔理沙招伴探险，衔宝回家放在床边', '张望招伴、家人目送、床边放下宝物与归来',
     '洞前空地的子油魔理沙（队长和队员都是子油）无聊又好奇，朝东张望后招呼同伴。好奇的子油魔理沙应声跟上，胆小的小魔理沙和邻居橙留下。'
-    '看灵梦亲油担心地目送，队长沿途发现紫水晶碎片，衔回洞里，在自己的床边低头用嘴放下，宝物平摊在地上；随后回到洞前挺胸，家人欢迎她回来。'
+    '看灵梦亲油担心地目送，队长沿途发现紫水晶碎片，衔回洞里，在自己的床边低头用嘴放下，宝物平摊在地上；随后回到洞前挺胸，家人欢迎她回来。',
     '约一分钟', [
         *_trip_den,
         # The mound is west of both walkers. Keep the onlookers south of the trail and the entrance clear.
