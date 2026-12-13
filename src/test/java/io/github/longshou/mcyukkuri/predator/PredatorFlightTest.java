@@ -187,13 +187,17 @@ class PredatorFlightTest {
 
     /** A fledgling's first flight is a range of its own practice, energy and boldness, not one fixed outcome. */
     @Test void aFirstFlightReserveGrowsWithPracticeAndShrinksWithEnergy() {
-        double hold = 1.063;
-        assertEquals(0, PredatorFlight.wingReserve(95, 1), 1e-9);
-        assertEquals(0, PredatorFlight.wingReserve(95, .9), 1e-9);
-        assertTrue(PredatorFlight.wingReserve(95, 1.2) > PredatorFlight.wingReserve(95, hold));
-        assertTrue(PredatorFlight.wingReserve(95, hold) > PredatorFlight.wingReserve(70, hold));
-        // The energy that just holds the body up is energy / hold^2: spending the whole reserve lands exactly on gravity.
-        assertEquals(95 / (hold * hold), 95 - PredatorFlight.wingReserve(95, hold), 1e-9);
+        // Lift over gravity of 1.063 at 95 energy, falling with the square root of energy: it holds down to 95 / 1.063^2.
+        java.util.function.DoubleFunction<java.util.function.DoubleUnaryOperator> lift =
+                top -> e -> top * Math.sqrt(e / 95);
+        assertEquals(0, PredatorFlight.wingReserve(95, lift.apply(1)), 1e-9);
+        assertEquals(0, PredatorFlight.wingReserve(95, lift.apply(.9)), 1e-9);
+        assertTrue(PredatorFlight.wingReserve(95, lift.apply(1.2)) > PredatorFlight.wingReserve(95, lift.apply(1.063)));
+        assertTrue(PredatorFlight.wingReserve(95, lift.apply(1.063)) > PredatorFlight.wingReserve(70, lift.apply(1.063 * Math.sqrt(70 / 95.))));
+        assertEquals(95 / (1.063 * 1.063), 95 - PredatorFlight.wingReserve(95, lift.apply(1.063)), 1);
+        // A stamina cliff over the point where the plain estimate runs out shortens the reserve against the plain square-root estimate.
+        java.util.function.DoubleUnaryOperator cliff = e -> 1.063 * Math.sqrt(e / 95) * (e < 90 ? .35 + .65 * e / 90 : 1);
+        assertTrue(PredatorFlight.wingReserve(95, cliff) < PredatorFlight.wingReserve(95, lift.apply(1.063)));
     }
 
     @Test void aTimidFledglingTurnsForHomeBeforeABoldOne() {

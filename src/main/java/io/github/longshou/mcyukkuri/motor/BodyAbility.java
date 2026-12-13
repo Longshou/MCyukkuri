@@ -27,8 +27,11 @@ public record BodyAbility(boolean canJump, double hopHeight, double hopReach, do
                 ability.size());
     }
 
-    public static double fitness(YukkuriEntity body) {
-        return AbilityMath.fitness(body.life().energy(), body.getHealth(), body.getMaxHealth(),
+    public static double fitness(YukkuriEntity body) { return fitnessAt(body, body.life().energy()); }
+
+    /** The fitness this body would have at {@code energy}, health and pain as they are now. */
+    public static double fitnessAt(YukkuriEntity body, double energy) {
+        return AbilityMath.fitness(energy, body.getHealth(), body.getMaxHealth(),
                 body.body().painSeverity(), body.body().footBurned(), AbilityTable.current(), AbilityModifier.of(body));
     }
 

@@ -954,8 +954,15 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     private Vec3 padFeet(BlockPos pad) {
         return padCentre(pad).add(0, level().getBlockState(pad).getCollisionShape(level(), pad).max(Direction.Axis.Y), 0);
     }
-    private double firstFlightLift() {
-        return flightAcceleration() * Math.sqrt(animal.childhood().wingPractice()) * BodyAbility.fitness(animal);
+    /** Lift over gravity at {@code energy}: above 1 the wings hold the body up, at or under it they cannot. */
+    private double holdAt(double energy) {
+        return flightAcceleration(energy) * Math.sqrt(animal.childhood().wingPractice()) * BodyAbility.fitnessAt(animal, energy) / Ballistic.GRAVITY;
+    }
+    private double hold() { return holdAt(animal.life().energy()); }
+    /** The last blocks of the way home: wings that give out here just settle the body onto the perch. */
+    private boolean settlingOnPerch() {
+        return destination != null && animal.position().subtract(destination).horizontalDistanceSqr() < 2.25
+                && animal.getY() - destination.y < 1;
     }
     /** Free landing feet on the branches beside the aerie. */
     private List<Vec3> branchStands(BlockPos pad) {
@@ -980,7 +987,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     /** The fledgling's own sense of its wings: whether what is left of them still covers the way to {@code perch} with the
      *  margin its boldness asks for (see {@link PredatorFlight#tiring}). A flight starts only while they do. */
     private boolean wingsTiring(Vec3 perch) {
-        double reserve = PredatorFlight.wingReserve(animal.life().energy(), firstFlightLift() / Ballistic.GRAVITY);
+        double reserve = PredatorFlight.wingReserve(animal.life().energy(), this::holdAt);
         return PredatorFlight.tiring(reserve, animal.position().distanceTo(perch), BodyAbility.flightPace(animal, .9),
                 animal.life().personality().boldness());
     }
@@ -1877,7 +1884,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     private static double brakingSpeed(double distance, double acceleration) {
         return Math.sqrt(acceleration * acceleration + 2 * acceleration * Math.max(0, distance)) - acceleration;
     }
-    private double flightAcceleration() { return .12 * Math.sqrt(Math.max(.1, animal.life().energy() / 100.0)); }
+    private double flightAcceleration() { return flightAcceleration(animal.life().energy()); }
+    private static double flightAcceleration(double energy) { return .12 * Math.sqrt(Math.max(.1, energy / 100.0)); }
     AABB bodyAt(Vec3 feet) { return animal.getBoundingBox().move(feet.subtract(animal.position())); }
     /** Required sole height over real water columns under the whole body footprint. */
     double flightFloor(Vec3 feet) {
@@ -2250,7 +2258,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if (task == Task.FIRST_FLIGHT) {
             boolean aloft = !animal.onGround();
             // The wings give out: no lift over gravity is the fall, and stop() lets the body drop.
-            if (!canSustainFlight() || aloft && firstFlightLift() <= Ballistic.GRAVITY) { stop(); return; }
+            if (!canSustainFlight() || aloft && hold() <= 1 && !settlingOnPerch()) { stop(); return; }
             if (!freeStand(destination)) {
                 // Someone has taken the landing spot: another perch, else a controlled flutter down to the ground.
                 Vec3 other = nearestPerch();
@@ -2265,9 +2273,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 firstFlightLeg = firstFlightCircuit.size();
                 Vec3 nearest = nearestPerch();
                 if (nearest != null) destination = nearest;
-                double hold = firstFlightLift() / Ballistic.GRAVITY;
                 GameplayLog.event(animal, "childhood", "first flight wings tiring hold={} reserve={} energy={} perch={}",
-                        hold, PredatorFlight.wingReserve(animal.life().energy(), hold), animal.life().energy(), destination);
+                        hold(), PredatorFlight.wingReserve(animal.life().energy(), this::holdAt), animal.life().energy(), destination);
             }
             Vec3 waypoint = nextFirstFlightWaypoint();
             if (waypoint != null) {
@@ -2718,7 +2725,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if (task == Task.FIRST_FLIGHT && animal.childhood().nestling()) {
             GameplayLog.event(animal, "childhood", "first flight outcome={} feet={} energy={} hold={} tired={}",
                     animal.onGround() ? "interrupted" : "falling", animal.position(), animal.life().energy(),
-                    firstFlightLift() / Ballistic.GRAVITY, wingsTired);
+                    hold(), wingsTired);
             animal.setPredatorFlying(false);
         }
         watchTicks = 0;
