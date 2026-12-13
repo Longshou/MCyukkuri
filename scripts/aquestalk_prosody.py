@@ -121,7 +121,7 @@ URGENT_EVENTS = {
     'rule_gasp', 'protect_child_flee', 'junk_afraid', 'doll_snatch_flee', 'doll_stolen',
     'hat_drifting', 'self_rescue_slip', 'deficient_babble', 'airborne', 'leak', 'rain_run',
     'heat_start', 'shaken_after', 'question_slip', 'lie_broken',
-    'hull_feels_heavy_warm', 'hull_feels_heavy_cold', 'flick_cry_out',
+    'hull_feels_heavy_warm', 'hull_feels_heavy_cold', 'flick_cry_out', 'contest_puff_fold',
     'kin_plea_nuzzle_more', 'kin_plea_kowtow_more', 'kin_plea_cry_more', 'kin_grip_cry', 'kin_released_sob',
     'corpse_eater_seen',
 }

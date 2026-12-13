@@ -446,6 +446,7 @@
     {"id":"contest_puff","event":"contest_puff","zh":"面对面噗咕较劲","ja":"向かい合ってぷくーと張り合う","en":"Puffing face to face in a standoff","basis":["P"],"status":"rule","axis_refs":["common.puff"]},
     {"id":"contest_threat","event":"contest_threat","zh":"动手前的凶狠警告","ja":"ぶつかる前の凄み","en":"Fierce warning before blows","basis":["P"],"status":"rule","axis_refs":["common.uneasy_no"]},
     {"id":"contest_won_doll","event":"contest_won_doll","zh":"争抢无主布偶胜出","ja":"持ち主のいない人形の取り合いに勝つ","en":"Winning a contest over an ownerless doll","basis":["P"],"status":"rule","axis_refs":["common.happiness","common.thing_san"]},
+    {"id":"contest_puff_fold","event":"contest_puff_fold","zh":"噗咕较劲失利后吓软或喘气退让","ja":"ぷくー比べで気押されたり息切れして身を引く","en":"Losing nerve or breath in a puff contest and giving way","basis":["P"],"status":"rule","axis_refs":["common.uneasy_feeling","common.cry_yuu"]},
     {"id":"sumo_start","event":"sumo_start","zh":"相扑开局招呼","ja":"お相撲の掛け声","en":"Starting a friendly sumo bout","basis":["P"],"status":"ready"},
     {"id":"sumo_win","event":"sumo_win","zh":"相扑推赢欢呼","ja":"お相撲に勝って喜ぶ","en":"Cheering after winning sumo","basis":["P"],"status":"ready"},
     {"id":"sumo_lose","event":"sumo_lose","zh":"相扑被推出后反应","ja":"お相撲で押し出された反応","en":"Reacting after being pushed out in sumo","basis":["P"],"status":"ready"},

@@ -1858,9 +1858,7 @@ def _contest_core(log, prize, level, winner=None, pair=None):
             return f'the loser never gave way with exactly one line: {said}', None
         if not has(won, 'contest_won') or line_of(won, 'contest_won') != win_event:
             return f'the winner never claimed with {win_event}', None
-        # contest_puff_fold has no lines yet (they come from the dialogue pass): only the lines that exist must be heard.
-        spoken = [(lost, 'contest_yield_complain')] if said == ['contest_yield_complain'] else []
-        for who, event in (*spoken, (won, 'contest_puff'), (won, win_event)):
+        for who, event in ((lost, said[0]), (won, 'contest_puff'), (won, win_event)):
             if not spoke(who, event):
                 return f'{who} never spoke {event}', None
     elif level == 'ATTACK_DECIDE':

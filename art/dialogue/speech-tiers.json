@@ -385365,6 +385365,2070 @@
    "origin": "project-original",
    "basis": "wp-eb-lines: Marisa expedition captain returning home proud (joy.explore_return); project-original",
    "variant": "polite"
+  },
+  {
+   "id": "reimu.adult.s_contest_puff_fold_timid_1",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "contest_puff_fold"
+   ],
+   "japanese": "ゆぅ、 こわい よぅ！ れいむ さがる ね……",
+   "chinese": "油呜……好可怕哦……灵梦先退开呢……",
+   "english": "Yuu... so scary... Reimu will step back...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: puff contest loser fold lines (S1/S2/S3, felt pressure, fear or breathlessness, giving way); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "reimu.adult.s_contest_puff_fold_timid_2",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "contest_puff_fold"
+   ],
+   "japanese": "ゆっ、 むね が くるしい よ！ もう むり な の……",
+   "chinese": "油……胸口好闷哦……真的撑不住了哦……",
+   "english": "Yu... my chest hurts... I can't hold on anymore...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: puff contest loser fold lines (S1/S2/S3, felt pressure, fear or breathlessness, giving way); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "reimu.adult.s_contest_puff_fold_plain_1",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "contest_puff_fold"
+   ],
+   "japanese": "ふぅ、 いき が きれちゃった よ…… ゆずる よ……",
+   "chinese": "呼……喘不过气了哦……让给你就是了哦……",
+   "english": "Phew... out of breath... you can have it...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: puff contest loser fold lines (S1/S2/S3, felt pressure, fear or breathlessness, giving way); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "reimu.adult.s_contest_puff_fold_plain_2",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "contest_puff_fold"
+   ],
+   "japanese": "ゆぅ、 そんなに にらまないで よ…… どく から ね……",
+   "chinese": "油呜……别那样瞪着灵梦哦……灵梦让开就是呢……",
+   "english": "Yuu... stop glaring like that... I'm moving aside...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: puff contest loser fold lines (S1/S2/S3, felt pressure, fear or breathlessness, giving way); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "reimu.adult.s_contest_puff_fold_polite_1",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "contest_puff_fold"
+   ],
+   "japanese": "ゆぅ、 これ いじょう は つらい よ…… どうぞ な の……",
+   "chinese": "油呜……再这样太难受了哦……请拿去吧哦……",
+   "english": "Yuu... this is too hard on me... please go ahead...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: puff contest loser fold lines (S1/S2/S3, felt pressure, fear or breathlessness, giving way); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "reimu.adult.s_contest_puff_fold_warm_1",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "contest_puff_fold"
+   ],
+   "japanese": "ゆぅ、 けんか は むり だ よ…… ゆずる ね……",
+   "chinese": "油呜……这样针锋相对不能油库里呢……让给你哦……",
+   "english": "Yuu... clashing is too much... I'll give way...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: puff contest loser fold lines (S1/S2/S3, felt pressure, fear or breathlessness, giving way); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "reimu.adult.s_contest_puff_fold_proud_1",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "contest_puff_fold"
+   ],
+   "japanese": "むぅ、 きょう は いき が くるしい よ…… ゆずる よ……",
+   "chinese": "唔……今天气有点喘不过来哦……这次先让给你哦……",
+   "english": "Muu... out of breath today... I'll yield this time...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: puff contest loser fold lines (S1/S2/S3, felt pressure, fear or breathlessness, giving way); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.adult.s_contest_puff_fold_timid_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "contest_puff_fold"
+   ],
+   "japanese": "ゆぅ、 なんか おされる のぜ…… まりさ ひく のぜ……",
+   "chinese": "油呜……总觉得喘不过气贼……魔理沙退开就是贼……",
+   "english": "Yuu... feeling pushed back, ze... Marisa's backing off, ze...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: puff contest loser fold lines (S1/S2/S3, felt pressure, fear or breathlessness, giving way); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "marisa.adult.s_contest_puff_fold_timid_2",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "contest_puff_fold"
+   ],
+   "japanese": "ゆっ、 こわく なんかない のぜ…… でも さがる のぜ……",
+   "chinese": "油……才不是害怕贼……只是先退让贼……",
+   "english": "Yu... not scared at all, ze... still backing off, ze...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: puff contest loser fold lines (S1/S2/S3, felt pressure, fear or breathlessness, giving way); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "marisa.adult.s_contest_puff_fold_plain_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "contest_puff_fold"
+   ],
+   "japanese": "はぁ、 いき が くるしい のぜ…… ゆずる のぜ……",
+   "chinese": "哈……喘不上气了贼……让给你贼……",
+   "english": "Haa... out of breath, ze... it's yours, ze...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: puff contest loser fold lines (S1/S2/S3, felt pressure, fear or breathlessness, giving way); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.adult.s_contest_puff_fold_plain_2",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "contest_puff_fold"
+   ],
+   "japanese": "むぅ、 おされて つかれた のぜ…… どく のぜ……",
+   "chinese": "唔……被压得透不过气贼……魔理沙让开贼……",
+   "english": "Muu... worn down by the pressure, ze... stepping aside, ze...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: puff contest loser fold lines (S1/S2/S3, felt pressure, fear or breathlessness, giving way); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.adult.s_contest_puff_fold_polite_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "contest_puff_fold"
+   ],
+   "japanese": "むぅ、 まりさ の まけ な のぜ…… どうぞ な のぜ……",
+   "chinese": "唔……这下算魔理沙让步贼……请拿去吧贼……",
+   "english": "Muu... Marisa gives up this round, ze... go ahead, ze...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: puff contest loser fold lines (S1/S2/S3, felt pressure, fear or breathlessness, giving way); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "marisa.adult.s_contest_puff_fold_warm_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "contest_puff_fold"
+   ],
+   "japanese": "ゆぅ、 いき が あがった のぜ…… おまえ に ゆずる のぜ……",
+   "chinese": "油呜……光喘气就累坏了贼……让给你好啦贼……",
+   "english": "Yuu... too winded to go on, ze... I'll leave it to you, ze...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: puff contest loser fold lines (S1/S2/S3, felt pressure, fear or breathlessness, giving way); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "marisa.adult.s_contest_puff_fold_proud_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "contest_puff_fold"
+   ],
+   "japanese": "くっ、 ちょうし が わるい のぜ…… ひいて やる のぜ……",
+   "chinese": "唔……今天状态不太对劲贼……暂且让给你贼……",
+   "english": "Ngh... off my form today, ze... I'll back down for now, ze...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: puff contest loser fold lines (S1/S2/S3, felt pressure, fear or breathlessness, giving way); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "alice.adult.s_contest_puff_fold_timid_1",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "contest_puff_fold"
+   ],
+   "japanese": "ゆぅ、 せまらないで わ…… ありす ひく わ……",
+   "chinese": "油呜……别这么逼近哇……爱丽丝退下就是了呢……",
+   "english": "Yuu... don't press so close, wa... Alice is stepping back...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: puff contest loser fold lines (S1/S2/S3, felt pressure, fear or breathlessness, giving way); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "alice.adult.s_contest_puff_fold_timid_2",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "contest_puff_fold"
+   ],
+   "japanese": "ゆっ、 め が まわりそう わ…… もう やめる わ……",
+   "chinese": "油……头都有点晕了呢……不争了哇……",
+   "english": "Yu... getting dizzy, wa... I'll stop here...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: puff contest loser fold lines (S1/S2/S3, felt pressure, fear or breathlessness, giving way); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "alice.adult.s_contest_puff_fold_plain_1",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "contest_puff_fold"
+   ],
+   "japanese": "ふぅ、 こきゅう が みだれる わ…… ゆずる わ……",
+   "chinese": "呼……呼吸都要乱掉了呢……让给你就是哇……",
+   "english": "Phew... losing my breath, wa... I'll yield it to you...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: puff contest loser fold lines (S1/S2/S3, felt pressure, fear or breathlessness, giving way); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "alice.adult.s_contest_puff_fold_plain_2",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "contest_puff_fold"
+   ],
+   "japanese": "むぅ、 とかいは が みだれる わ…… ひく わ……",
+   "chinese": "唔……再撑下去就不够都会派了呢……这里让开哇……",
+   "english": "Muu... unbefitting a city-style lady... I'll step aside...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: puff contest loser fold lines (S1/S2/S3, felt pressure, fear or breathlessness, giving way); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "alice.adult.s_contest_puff_fold_polite_1",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "contest_puff_fold"
+   ],
+   "japanese": "ゆぅ、 とかいは は おゆずり する わ…… どうぞ ね……",
+   "chinese": "油呜……都会派懂得退让呢……请用吧哇……",
+   "english": "Yuu... a city-style yukkuri yields gracefully... please, go ahead...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: puff contest loser fold lines (S1/S2/S3, felt pressure, fear or breathlessness, giving way); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "alice.adult.s_contest_puff_fold_warm_1",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "contest_puff_fold"
+   ],
+   "japanese": "ゆぅ、 あらい いき は いや ね…… もってって わ……",
+   "chinese": "油呜……粗气喘吁吁的可不好看呢……你拿去吧哇……",
+   "english": "Yuu... gasping is unbecoming... go ahead and take it...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: puff contest loser fold lines (S1/S2/S3, felt pressure, fear or breathlessness, giving way); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "alice.adult.s_contest_puff_fold_proud_1",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "contest_puff_fold"
+   ],
+   "japanese": "むっ、 とかいは は むり しない わ…… ひく わ……",
+   "chinese": "唔……都会派可不勉强自己哇……这次先退一步呢……",
+   "english": "Hmph... city-style knows when to stop... I'll yield first...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: puff contest loser fold lines (S1/S2/S3, felt pressure, fear or breathlessness, giving way); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "chen.adult.s_contest_puff_fold_timid_1",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "contest_puff_fold"
+   ],
+   "japanese": "ゆぅ、 こわい よー！ ちぇん にげる よー……",
+   "chinese": "油呜……好可怕哟——……橙要躲开哟——……",
+   "english": "Yuu... scary, yo! Chen's backing away, yo...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: puff contest loser fold lines (S1/S2/S3, felt pressure, fear or breathlessness, giving way); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "chen.adult.s_contest_puff_fold_timid_2",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "contest_puff_fold"
+   ],
+   "japanese": "にゃっ、 け が さかだつ よー…… ゆずる よー……",
+   "chinese": "喵……吓得毛都要竖起来哟——……让给你哟——……",
+   "english": "Nya... fur's standing on end, yo... take it, yo...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: puff contest loser fold lines (S1/S2/S3, felt pressure, fear or breathlessness, giving way); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "chen.adult.s_contest_puff_fold_plain_1",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "contest_puff_fold"
+   ],
+   "japanese": "はぁ、 いき が つづかない よー…… どく よー……",
+   "chinese": "哈……气喘不上来哟——……橙让开哟——……",
+   "english": "Haa... out of breath, yo... Chen's moving aside, yo...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: puff contest loser fold lines (S1/S2/S3, felt pressure, fear or breathlessness, giving way); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "chen.adult.s_contest_puff_fold_plain_2",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "contest_puff_fold"
+   ],
+   "japanese": "ゆぅ、 むね が どきどき よー…… いらない よー……",
+   "chinese": "油呜……心砰砰跳得慌哟——……这个不要了哟——……",
+   "english": "Yuu... heart's pounding so hard, yo... don't want it anymore, yo...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: puff contest loser fold lines (S1/S2/S3, felt pressure, fear or breathlessness, giving way); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "chen.adult.s_contest_puff_fold_polite_1",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "contest_puff_fold"
+   ],
+   "japanese": "ゆぅ、 ちぇん くたくた よー…… どうぞ よー……",
+   "chinese": "油呜……橙已经累坏了哟——……给你吧哟——……",
+   "english": "Yuu... Chen's all worn out, yo... go ahead, yo...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: puff contest loser fold lines (S1/S2/S3, felt pressure, fear or breathlessness, giving way); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "chen.adult.s_contest_puff_fold_warm_1",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "contest_puff_fold"
+   ],
+   "japanese": "みゃう、 いき が くるしい よー…… つかって よー……",
+   "chinese": "喵呜……喘不过气好难受哟——……你用吧哟——……",
+   "english": "Myau... too breathless to keep up, yo... it's yours, yo...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: puff contest loser fold lines (S1/S2/S3, felt pressure, fear or breathlessness, giving way); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "chen.adult.s_contest_puff_fold_proud_1",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "contest_puff_fold"
+   ],
+   "japanese": "むぅ、 きょう は ここまで よー…… ひく よー……",
+   "chinese": "唔……今天橙就到这儿为止哟——……先让开哟——……",
+   "english": "Muu... stopping here today, yo... Chen's stepping back, yo...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: puff contest loser fold lines (S1/S2/S3, felt pressure, fear or breathlessness, giving way); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "patchouli.adult.s_contest_puff_fold_timid_1",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "contest_puff_fold"
+   ],
+   "japanese": "むきゅ、 めまい が する わ…… ゆずる わ……",
+   "chinese": "姆啾……有点发晕了哇……让给你哇……",
+   "english": "Mukyu... feeling dizzy, wa... I'll give way, wa...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: puff contest loser fold lines (S1/S2/S3, felt pressure, fear or breathlessness, giving way); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "patchouli.adult.s_contest_puff_fold_timid_2",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "contest_puff_fold"
+   ],
+   "japanese": "むきゅ、 これ いじょう こわい わ…… ひく わ……",
+   "chinese": "姆啾……再这样下去好可怕哇……帕秋莉退下哇……",
+   "english": "Mukyu... any more is too frightening, wa... stepping back...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: puff contest loser fold lines (S1/S2/S3, felt pressure, fear or breathlessness, giving way); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "patchouli.adult.s_contest_puff_fold_plain_1",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "contest_puff_fold"
+   ],
+   "japanese": "むきゅ、 いき が あがった わ…… やめる わ……",
+   "chinese": "姆啾……喘不上气了哇……不继续了哇……",
+   "english": "Mukyu... completely winded, wa... ending this now, wa...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: puff contest loser fold lines (S1/S2/S3, felt pressure, fear or breathlessness, giving way); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "patchouli.adult.s_contest_puff_fold_plain_2",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "contest_puff_fold"
+   ],
+   "japanese": "むきゅ、 もう もたない わ…… どく わ……",
+   "chinese": "姆啾……体力撑不住了哇……帕秋莉让开哇……",
+   "english": "Mukyu... stamina won't hold, wa... moving aside, wa...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: puff contest loser fold lines (S1/S2/S3, felt pressure, fear or breathlessness, giving way); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "patchouli.adult.s_contest_puff_fold_polite_1",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "contest_puff_fold"
+   ],
+   "japanese": "むきゅ、 むり です わ…… おゆずり します わ……",
+   "chinese": "姆啾……真的撑不住了哇……请用吧哇……",
+   "english": "Mukyu... I cannot go on, wa... please take it, wa...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: puff contest loser fold lines (S1/S2/S3, felt pressure, fear or breathlessness, giving way); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "patchouli.adult.s_contest_puff_fold_warm_1",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "contest_puff_fold"
+   ],
+   "japanese": "むきゅ、 あらそう の つかれる わ…… どうぞ わ……",
+   "chinese": "姆啾……争来争去太耗神了哇……让给你哇……",
+   "english": "Mukyu... quarreling is exhausting, wa... please go ahead, wa...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: puff contest loser fold lines (S1/S2/S3, felt pressure, fear or breathlessness, giving way); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "patchouli.adult.s_contest_puff_fold_proud_1",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "contest_puff_fold"
+   ],
+   "japanese": "むきゅ、 むだ に つかれる の よす わ…… ひく わ……",
+   "chinese": "姆啾……无谓耗力可不明智哇……暂且退让哇……",
+   "english": "Mukyu... no sense wasting stamina, wa... I'll withdraw, wa...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: puff contest loser fold lines (S1/S2/S3, felt pressure, fear or breathlessness, giving way); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.miyo.adult.s_contest_puff_fold_timid_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "contest_puff_fold"
+   ],
+   "japanese": "みょん、 きおされちゃった よ…… ひく みょ……",
+   "chinese": "咪呦……气势被压住了哦……妖梦退开哦……",
+   "english": "Miyon... lost my nerve... stepping back, miyo...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: puff contest loser fold lines (S1/S2/S3, felt pressure, fear or breathlessness, giving way); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.miyo.adult.s_contest_puff_fold_timid_2",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "contest_puff_fold"
+   ],
+   "japanese": "みょん、 あし が ふるえる よ…… ゆずる よ……",
+   "chinese": "咪呦……身子都有点发抖了哦……让给你哦……",
+   "english": "Miyon... trembling too much... giving it up...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: puff contest loser fold lines (S1/S2/S3, felt pressure, fear or breathlessness, giving way); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.miyo.adult.s_contest_puff_fold_plain_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "contest_puff_fold"
+   ],
+   "japanese": "みょん、 いき が つづかない よ…… さがる みょ……",
+   "chinese": "咪呦……气喘不上来了哦……妖梦退下哦……",
+   "english": "Miyon... out of breath... stepping aside, miyo...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: puff contest loser fold lines (S1/S2/S3, felt pressure, fear or breathlessness, giving way); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.miyo.adult.s_contest_puff_fold_plain_2",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "contest_puff_fold"
+   ],
+   "japanese": "みょん、 むね が くるしい よ…… ここまで みょ……",
+   "chinese": "咪呦……胸口憋得慌哦……到这里为止了哦……",
+   "english": "Miyon... chest feels so tight... that's enough, miyo...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: puff contest loser fold lines (S1/S2/S3, felt pressure, fear or breathlessness, giving way); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.miyo.adult.s_contest_puff_fold_polite_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "contest_puff_fold"
+   ],
+   "japanese": "みょん、 ようむ の まけ よ…… どうぞ だ みょ……",
+   "chinese": "咪呦……是妖梦输了哦……请收下吧哦……",
+   "english": "Miyon... Youmu yields... please go ahead, miyo...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: puff contest loser fold lines (S1/S2/S3, felt pressure, fear or breathlessness, giving way); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "myon.miyo.adult.s_contest_puff_fold_warm_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "contest_puff_fold"
+   ],
+   "japanese": "みょん、 これ いじょう つらい よ…… つかって よ……",
+   "chinese": "咪呦……再撑着太难受了哦……你用吧哦……",
+   "english": "Miyon... pushing further hurts... please take it...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: puff contest loser fold lines (S1/S2/S3, felt pressure, fear or breathlessness, giving way); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "myon.miyo.adult.s_contest_puff_fold_proud_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "contest_puff_fold"
+   ],
+   "japanese": "みょん、 ちから が でない よ…… ゆずる みょ……",
+   "chinese": "咪呦……今天使不上劲了哦……这次让给你哦……",
+   "english": "Miyon... can't muster strength today... I'll yield, miyo...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: puff contest loser fold lines (S1/S2/S3, felt pressure, fear or breathlessness, giving way); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.kinbao.adult.s_contest_puff_fold_timid_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "contest_puff_fold"
+   ],
+   "japanese": "ちーんぽ、 きおされちゃった よ…… ひく よ……",
+   "chinese": "金寶……气势被压住了哦……妖梦退开哦……",
+   "english": "Kinbao... lost my nerve... stepping back...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: puff contest loser fold lines (S1/S2/S3, felt pressure, fear or breathlessness, giving way); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.kinbao.adult.s_contest_puff_fold_timid_2",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "contest_puff_fold"
+   ],
+   "japanese": "ちーんぽ、 からだ が すくむ よ…… ゆずる よ……",
+   "chinese": "金寶……身子都吓僵了哦……让给你哦……",
+   "english": "Kinbao... frozen in place... giving it up...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: puff contest loser fold lines (S1/S2/S3, felt pressure, fear or breathlessness, giving way); project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.kinbao.adult.s_contest_puff_fold_plain_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "contest_puff_fold"
+   ],
+   "japanese": "ちーんぽ、 いき が つづかない よ…… さがる よ……",
+   "chinese": "金寶……气喘不上来了哦……妖梦退下哦……",
+   "english": "Kinbao... out of breath... stepping aside...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: puff contest loser fold lines (S1/S2/S3, felt pressure, fear or breathlessness, giving way); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.kinbao.adult.s_contest_puff_fold_plain_2",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "contest_puff_fold"
+   ],
+   "japanese": "ちーんぽ、 むね が くるしい よ…… ここまで よ……",
+   "chinese": "金寶……胸口憋得慌哦……到这里为止了哦……",
+   "english": "Kinbao... chest feels so tight... that's enough...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: puff contest loser fold lines (S1/S2/S3, felt pressure, fear or breathlessness, giving way); project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.kinbao.adult.s_contest_puff_fold_polite_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "contest_puff_fold"
+   ],
+   "japanese": "ちーんぽ、 ようむ の まけ よ…… どうぞ だ よ……",
+   "chinese": "金寶……是妖梦输了哦……请收下吧哦……",
+   "english": "Kinbao... Youmu yields... please go ahead...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: puff contest loser fold lines (S1/S2/S3, felt pressure, fear or breathlessness, giving way); project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "myon.kinbao.adult.s_contest_puff_fold_warm_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "contest_puff_fold"
+   ],
+   "japanese": "ちーんぽ、 これ いじょう つらい よ…… つかって よ……",
+   "chinese": "金寶……再撑着太难受了哦……你用吧哦……",
+   "english": "Kinbao... pushing further hurts... please take it...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: puff contest loser fold lines (S1/S2/S3, felt pressure, fear or breathlessness, giving way); project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "myon.kinbao.adult.s_contest_puff_fold_proud_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "contest_puff_fold"
+   ],
+   "japanese": "ちーんぽ、 ちから が でない よ…… ゆずる よ……",
+   "chinese": "金寶……今天使不上劲了哦……这次让给你哦……",
+   "english": "Kinbao... can't muster strength today... I'll yield...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: puff contest loser fold lines (S1/S2/S3, felt pressure, fear or breathlessness, giving way); project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.juvenile.s_wait_family_plain_1",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "wait_family"
+   ],
+   "japanese": "みんな、 はやく きて のじぇ！ まりちゃ ここ で まってる のじぇ！",
+   "chinese": "大家快来惹杰！魔理沙在这里等着惹杰！",
+   "english": "Everyone, come quick, je! Maricha's waiting right here, je!",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile wait_family lines for expedition regroup and family wait; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.juvenile.s_wait_family_plain_2",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "wait_family"
+   ],
+   "japanese": "はぐれたら だめ な のじぇ、 みんな そろって かえろう のじぇ！",
+   "chinese": "不能走散惹杰，大家凑齐再一起走惹杰！",
+   "english": "Can't get separated, je—let's gather up and go together, je!",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile wait_family lines for expedition regroup and family wait; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.juvenile.s_wait_family_timid_1",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "wait_family"
+   ],
+   "japanese": "ゆぅ…… みんな まだ か な のじぇ…… ひとり は こあい のじぇ……",
+   "chinese": "油呜……大家怎么还不来惹杰……一只油好口怕惹杰……",
+   "english": "Yuu... where is everyone, je... being alone is scary, je...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile wait_family lines for expedition regroup and family wait; project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "marisa.juvenile.s_wait_family_timid_2",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "wait_family"
+   ],
+   "japanese": "おうちの みんな、 はやく もどって きて のじぇ…… まってる のじぇ……",
+   "chinese": "家里的油快回来惹杰……窝在这儿一直等着惹杰……",
+   "english": "Family, come back soon, je... Maricha's waiting, je...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile wait_family lines for expedition regroup and family wait; project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "marisa.juvenile.s_wait_family_warm_1",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "wait_family"
+   ],
+   "japanese": "みんな と いっしょ だ と あんしん な のじぇ、 ここで まってる のじぇ！",
+   "chinese": "和大家在一起才安心惹杰，窝在这里等你们惹杰！",
+   "english": "Feels safe when we're together, je—waiting right here for you, je!",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile wait_family lines for expedition regroup and family wait; project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "marisa.juvenile.s_wait_family_proud_1",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "wait_family"
+   ],
+   "japanese": "まりちゃ が ここで みはってる のじぇ！ はやく あつまる のじぇ！",
+   "chinese": "魔理沙在这里看着惹杰！大家快聚过来惹杰！",
+   "english": "Maricha's keeping watch right here, je! Gather up quick, je!",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile wait_family lines for expedition regroup and family wait; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "reimu.juvenile.s_wait_family_plain_1",
+   "species": "reimu",
+   "age": "juvenile",
+   "events": [
+    "wait_family"
+   ],
+   "japanese": "みんな、 まだ か にぇ？ れいみゅ ここ で まってる にぇ！",
+   "chinese": "大家还没来捏？灵梦在这里等着捏！",
+   "english": "Aren't you here yet, nye? Reimu's waiting right here, nye!",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile wait_family lines for expedition regroup and family wait; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "reimu.juvenile.s_wait_family_timid_1",
+   "species": "reimu",
+   "age": "juvenile",
+   "events": [
+    "wait_family"
+   ],
+   "japanese": "ゆぅ…… ひとり は さみしい にぇ…… はやく きて にぇ……",
+   "chinese": "油呜……一只油好孤单捏……大家快来捏……",
+   "english": "Yuu... so lonely by myself, nye... come quick, nye...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile wait_family lines for expedition regroup and family wait; project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "reimu.juvenile.s_wait_family_warm_1",
+   "species": "reimu",
+   "age": "juvenile",
+   "events": [
+    "wait_family"
+   ],
+   "japanese": "いっしょ に いる と ゆっくち できる にぇ、 れいみゅ まってる にぇ！",
+   "chinese": "一起才好油库气捏，灵梦等着捏！",
+   "english": "We can take it easy together, nye—Reimu's waiting, nye!",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile wait_family lines for expedition regroup and family wait; project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "reimu.juvenile.s_wait_family_polite_1",
+   "species": "reimu",
+   "age": "juvenile",
+   "events": [
+    "wait_family"
+   ],
+   "japanese": "ちゃん と ここ で まってる にぇ、 おいて いかないで にぇ！",
+   "chinese": "灵梦乖乖在这里等着捏，别丢下灵梦捏！",
+   "english": "Waiting nicely right here, nye—don't leave Reimu behind, nye!",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile wait_family lines for expedition regroup and family wait; project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "alice.juvenile.s_wait_family_plain_1",
+   "species": "alice",
+   "age": "juvenile",
+   "events": [
+    "wait_family"
+   ],
+   "japanese": "みんな、 はやく くる にょ！ ありちゅ ここ で まってる にょ！",
+   "chinese": "大家快来哟！爱丽丝在这里等着哟！",
+   "english": "Everyone, come quick, nyo! Alice is waiting right here, nyo!",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile wait_family lines for expedition regroup and family wait; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "alice.juvenile.s_wait_family_timid_1",
+   "species": "alice",
+   "age": "juvenile",
+   "events": [
+    "wait_family"
+   ],
+   "japanese": "ゆぅ…… まだ そろわない にょ…… こあい にょ……",
+   "chinese": "油呜……还没聚齐哟……好口怕哟……",
+   "english": "Yuu... not everyone's here yet, nyo... it's scary, nyo...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile wait_family lines for expedition regroup and family wait; project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "alice.juvenile.s_wait_family_warm_1",
+   "species": "alice",
+   "age": "juvenile",
+   "events": [
+    "wait_family"
+   ],
+   "japanese": "みんな いっしょ なら あんしん わ、 ここ に いる にょ！",
+   "chinese": "大家都在才安心惹哇，爱丽丝在这里哟！",
+   "english": "Safe when we're all together, wa—right here, nyo!",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile wait_family lines for expedition regroup and family wait; project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "alice.juvenile.s_wait_family_polite_1",
+   "species": "alice",
+   "age": "juvenile",
+   "events": [
+    "wait_family"
+   ],
+   "japanese": "とかいは は ちゃん と まつ にょ、 はやく きて にょ！",
+   "chinese": "都会派会乖乖等着的哟，快过来哟！",
+   "english": "City-style waits properly, nyo—hurry over, nyo!",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile wait_family lines for expedition regroup and family wait; project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "chen.juvenile.s_wait_family_plain_1",
+   "species": "chen",
+   "age": "juvenile",
+   "events": [
+    "wait_family"
+   ],
+   "japanese": "みんな、 はやく おいで よぅ！ ちぇん ここ に いる よぅ！",
+   "chinese": "大家快过来哟——！橙在这里哟——！",
+   "english": "Everyone, come over quick, yo! Chen's right here, yo!",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile wait_family lines for expedition regroup and family wait; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "chen.juvenile.s_wait_family_timid_1",
+   "species": "chen",
+   "age": "juvenile",
+   "events": [
+    "wait_family"
+   ],
+   "japanese": "ゆぅ…… まだ かな よぅ…… さみしい よぅ……",
+   "chinese": "油呜……怎么还不来哟——……好孤单哟——……",
+   "english": "Yuu... not here yet, yo... feeling lonely, yo...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile wait_family lines for expedition regroup and family wait; project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "chen.juvenile.s_wait_family_warm_1",
+   "species": "chen",
+   "age": "juvenile",
+   "events": [
+    "wait_family"
+   ],
+   "japanese": "みんな と いっしょ が いちばん よぅ、 まってる よぅ！",
+   "chinese": "和大家在一起最好了哟——，橙等着哟——！",
+   "english": "Being together is the best, yo—waiting right here, yo!",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile wait_family lines for expedition regroup and family wait; project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "chen.juvenile.s_wait_family_proud_1",
+   "species": "chen",
+   "age": "juvenile",
+   "events": [
+    "wait_family"
+   ],
+   "japanese": "ここ で まってれば わかる よぅ！ みんな あつまれ よぅ！",
+   "chinese": "在这里等着就瓦卡呜哟——！大家快聚过来哟——！",
+   "english": "Wait here and I'll know, yo! Gather round, everyone, yo!",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile wait_family lines for expedition regroup and family wait; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "patchouli.juvenile.s_wait_family_plain_1",
+   "species": "patchouli",
+   "age": "juvenile",
+   "events": [
+    "wait_family"
+   ],
+   "japanese": "むきゅ…… みんな、 はやく くる わ…… ここ で まってる わ……",
+   "chinese": "姆啾……大家快来惹哇……帕秋莉在这里等着惹哇……",
+   "english": "Mukyu... everyone, hurry over, wa... waiting right here, wa...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile wait_family lines for expedition regroup and family wait; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "patchouli.juvenile.s_wait_family_timid_1",
+   "species": "patchouli",
+   "age": "juvenile",
+   "events": [
+    "wait_family"
+   ],
+   "japanese": "むきゅぅ…… ひとり に しないで わ…… こあい わ……",
+   "chinese": "姆啾……别留帕秋莉一只油惹哇……好口怕哇……",
+   "english": "Mukyuu... don't leave me alone, wa... it's scary, wa...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile wait_family lines for expedition regroup and family wait; project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "patchouli.juvenile.s_wait_family_warm_1",
+   "species": "patchouli",
+   "age": "juvenile",
+   "events": [
+    "wait_family"
+   ],
+   "japanese": "みんな そろって から いっしょ に いく わ、 まってる わ。",
+   "chinese": "大家聚齐了再一起走惹哇，窝等着呢。",
+   "english": "We'll go once everyone's together, wa—I'll wait.",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile wait_family lines for expedition regroup and family wait; project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "patchouli.juvenile.s_wait_family_polite_1",
+   "species": "patchouli",
+   "age": "juvenile",
+   "events": [
+    "wait_family"
+   ],
+   "japanese": "ここ から うごかない わ、 あんしん して もどって わ。",
+   "chinese": "帕秋莉不会乱跑惹哇，请放心过来吧哇。",
+   "english": "I won't wander off, wa—come back safely, wa.",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile wait_family lines for expedition regroup and family wait; project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "remilia.juvenile.s_wait_family_plain_1",
+   "species": "remilia",
+   "age": "juvenile",
+   "events": [
+    "wait_family"
+   ],
+   "japanese": "うー、 みんな おそい なのだ！ れみりゃ ここ で まってる なのだ！",
+   "chinese": "呜——大家太慢了咚！蕾米莉亚在这里等着咚！",
+   "english": "Uuu, everyone's so slow, da! Remilia's waiting here, da!",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile wait_family lines for expedition regroup and family wait; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "remilia.juvenile.s_wait_family_timid_1",
+   "species": "remilia",
+   "age": "juvenile",
+   "events": [
+    "wait_family"
+   ],
+   "japanese": "うー…… みんな どこ なのだ…… はやく かえって なのだ……",
+   "chinese": "呜——……大家在哪儿咚……快点回来咚……",
+   "english": "Uuu... where is everyone, da... come back soon, da...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile wait_family lines for expedition regroup and family wait; project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "remilia.juvenile.s_wait_family_warm_1",
+   "species": "remilia",
+   "age": "juvenile",
+   "events": [
+    "wait_family"
+   ],
+   "japanese": "うー、 みんな そろわない と だめ なのだ、 まってる なのだ！",
+   "chinese": "呜——大家不凑齐可不行咚，窝等着咚！",
+   "english": "Uuu, we can't move without everyone, da—I'll wait, da!",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile wait_family lines for expedition regroup and family wait; project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "remilia.juvenile.s_wait_family_proud_1",
+   "species": "remilia",
+   "age": "juvenile",
+   "events": [
+    "wait_family"
+   ],
+   "japanese": "うー、 れみりゃ が ここ で まってる から はやく くる なのだ！",
+   "chinese": "呜——蕾米莉亚在这里等着呢，快过来咚！",
+   "english": "Uuu, Remilia's waiting right here, so hurry up, da!",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile wait_family lines for expedition regroup and family wait; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "flandre.juvenile.s_wait_family_plain_1",
+   "species": "flandre",
+   "age": "juvenile",
+   "events": [
+    "wait_family"
+   ],
+   "japanese": "うー、 みんな はやく きて よぅ！ ふりゃん まってる よぅ！",
+   "chinese": "呜——大家快来哦！芙兰等着呢哦！",
+   "english": "Uuu, everyone come quick, yo! Flan's waiting, yo!",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile wait_family lines for expedition regroup and family wait; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "flandre.juvenile.s_wait_family_timid_1",
+   "species": "flandre",
+   "age": "juvenile",
+   "events": [
+    "wait_family"
+   ],
+   "japanese": "うー…… ひとりぼっち いや よぅ…… はやく もどって よぅ……",
+   "chinese": "呜——……不要一只油待着哦……快回来哦……",
+   "english": "Uuu... don't wanna be all alone, yo... hurry back, yo...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile wait_family lines for expedition regroup and family wait; project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "flandre.juvenile.s_wait_family_warm_1",
+   "species": "flandre",
+   "age": "juvenile",
+   "events": [
+    "wait_family"
+   ],
+   "japanese": "うー、 みんなで いっしょ に ゆっくち する よぅ、 まってる よぅ！",
+   "chinese": "呜——大家一起油库气哦，芙兰在这里等哦！",
+   "english": "Uuu, let's take it easy all together, yo—waiting for you, yo!",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile wait_family lines for expedition regroup and family wait; project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "flandre.juvenile.s_wait_family_proud_1",
+   "species": "flandre",
+   "age": "juvenile",
+   "events": [
+    "wait_family"
+   ],
+   "japanese": "うー、 ふりゃん ちゃん と ここで まってる よぅ！",
+   "chinese": "呜——芙兰乖乖在这里等着呢哦！",
+   "english": "Uuu, Flan's being good and waiting right here, yo!",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile wait_family lines for expedition regroup and family wait; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.miyo.juvenile.s_wait_family_plain_1",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "miyo",
+   "events": [
+    "wait_family"
+   ],
+   "japanese": "みょん！ みんな はやく くる みょ！ ここ で まってる よぅ！",
+   "chinese": "咪呦！大家快过来哦！妖梦在这里等哦！",
+   "english": "Miyon! Everyone come quick, miyo! Waiting right here, yo!",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile wait_family lines for expedition regroup and family wait; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.miyo.juvenile.s_wait_family_timid_1",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "miyo",
+   "events": [
+    "wait_family"
+   ],
+   "japanese": "みょん…… みんな まだ か な…… こあい みょ……",
+   "chinese": "咪呦……大家怎么还不来呀……好口怕哦……",
+   "english": "Miyon... aren't they here yet... scary, miyo...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile wait_family lines for expedition regroup and family wait; project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.miyo.juvenile.s_wait_family_warm_1",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "miyo",
+   "events": [
+    "wait_family"
+   ],
+   "japanese": "みょん！ みんな そろえば あんしん だ みょ、 まってる よぅ！",
+   "chinese": "咪呦！大家都在就安心啦，妖梦等着哦！",
+   "english": "Miyon! Safe once we're all together, miyo—waiting for you, yo!",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile wait_family lines for expedition regroup and family wait; project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "myon.miyo.juvenile.s_wait_family_polite_1",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "miyo",
+   "events": [
+    "wait_family"
+   ],
+   "japanese": "みょん！ ちゃん と まもって まってる みょ、 はやく きて よぅ！",
+   "chinese": "咪呦！妖梦好好守在这里等哦，快来哦！",
+   "english": "Miyon! Guarding right here while waiting, miyo—hurry back, yo!",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile wait_family lines for expedition regroup and family wait; project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "myon.kinbao.juvenile.s_wait_family_plain_1",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "kinbao",
+   "events": [
+    "wait_family"
+   ],
+   "japanese": "ちーんぽ！ みんな はやく くる よぅ！ ここ で まってる よぅ！",
+   "chinese": "金寶！大家快过来哦！妖梦在这里等哦！",
+   "english": "Kinbao! Everyone come quick, yo! Waiting right here, yo!",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile wait_family lines for expedition regroup and family wait; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.kinbao.juvenile.s_wait_family_timid_1",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "kinbao",
+   "events": [
+    "wait_family"
+   ],
+   "japanese": "ちーんぽ…… みんな まだ か な…… こあい よぅ……",
+   "chinese": "金寶……大家怎么还不来呀……好口怕哦……",
+   "english": "Kinbao... aren't they here yet... scary, yo...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile wait_family lines for expedition regroup and family wait; project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.kinbao.juvenile.s_wait_family_warm_1",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "kinbao",
+   "events": [
+    "wait_family"
+   ],
+   "japanese": "ちーんぽ！ みんな そろえば あんしん だ よぅ、 まってる よぅ！",
+   "chinese": "金寶！大家都在就安心啦，妖梦等着哦！",
+   "english": "Kinbao! Safe once we're all together, yo—waiting for you, yo!",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile wait_family lines for expedition regroup and family wait; project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "myon.kinbao.juvenile.s_wait_family_polite_1",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "kinbao",
+   "events": [
+    "wait_family"
+   ],
+   "japanese": "ちーんぽ！ ちゃん と まもって まってる よぅ、 はやく きて よぅ！",
+   "chinese": "金寶！妖梦好好守在这里等哦，快来哦！",
+   "english": "Kinbao! Guarding right here while waiting, yo—hurry back, yo!",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile wait_family lines for expedition regroup and family wait; project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "marisa.juvenile.s_thing_san_plain_2",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "thing_san"
+   ],
+   "japanese": "いい もの さん みつけた のじぇ！ だいじ に する のじぇ！",
+   "chinese": "发现好东西先生惹杰！要好好宝贝它惹杰！",
+   "english": "Found a Mr. Good Thing, je! Gonna treasure it, je!",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile thing_san lines for expedition treasures and keepsakes; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.juvenile.s_thing_san_proud_1",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "thing_san"
+   ],
+   "japanese": "みてみて のじぇ！ まりちゃ の たからもの さん、 いちばん すてき な のじぇ！",
+   "chinese": "快看快看惹杰！魔理沙的宝物先生最棒惹杰！",
+   "english": "Look, look, je! Maricha's Mr. Treasure is the finest, je!",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile thing_san lines for expedition treasures and keepsakes; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.juvenile.s_thing_san_cocky_1",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "thing_san"
+   ],
+   "japanese": "えへへ、 すごい たからもの さん は まりちゃ の もの な のじぇ！",
+   "chinese": "嘿嘿，这么厉害的宝物先生是窝的惹杰！",
+   "english": "Hehe, this awesome Mr. Treasure belongs to Maricha, je!",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile thing_san lines for expedition treasures and keepsakes; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "marisa.juvenile.s_thing_san_warm_1",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "thing_san"
+   ],
+   "japanese": "たからもの さん、 だいすき な のじぇ！ いっしょ だ と しあわせ な のじぇ！",
+   "chinese": "最喜欢宝物先生惹杰！在一起好幸胡惹杰！",
+   "english": "Love Mr. Treasure so much, je! Being together is happy, je!",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile thing_san lines for expedition treasures and keepsakes; project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "marisa.juvenile.s_thing_san_timid_1",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "thing_san"
+   ],
+   "japanese": "えへ…… まりちゃ の たからもの さん、 ずっと そば に いて ね のじぇ……",
+   "chinese": "嘿嘿……魔理沙的宝物先生，要一直陪着窝惹杰……",
+   "english": "Hehe... Maricha's Mr. Treasure, stay right by me forever, je...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile thing_san lines for expedition treasures and keepsakes; project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "reimu.juvenile.s_thing_san_proud_1",
+   "species": "reimu",
+   "age": "juvenile",
+   "events": [
+    "thing_san"
+   ],
+   "japanese": "みてみて にぇ！ れいみゅ の たからもの さん、 とっても きれい にぇ！",
+   "chinese": "快看快看捏！灵梦的宝物先生超漂亮捏！",
+   "english": "Look, look, nye! Reimu's Mr. Treasure is super pretty, nye!",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile thing_san lines for expedition treasures and keepsakes; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "reimu.juvenile.s_thing_san_warm_1",
+   "species": "reimu",
+   "age": "juvenile",
+   "events": [
+    "thing_san"
+   ],
+   "japanese": "たからもの さん と いっしょ で しあわせ にぇ！",
+   "chinese": "和宝物先生在一起好幸胡捏！",
+   "english": "So happy being with Mr. Treasure, nye!",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile thing_san lines for expedition treasures and keepsakes; project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "reimu.juvenile.s_thing_san_timid_1",
+   "species": "reimu",
+   "age": "juvenile",
+   "events": [
+    "thing_san"
+   ],
+   "japanese": "ゆ…… れいみゅ の たからもの さん、 なくさない で おく にぇ……",
+   "chinese": "油……灵梦的宝物先生，可不能弄丢捏……",
+   "english": "Yu... Reimu's Mr. Treasure, gotta keep it safe, nye...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile thing_san lines for expedition treasures and keepsakes; project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "alice.juvenile.s_thing_san_proud_1",
+   "species": "alice",
+   "age": "juvenile",
+   "events": [
+    "thing_san"
+   ],
+   "japanese": "とかいは な たからもの さん にょ！ ありちゅ に ぴったり にょ！",
+   "chinese": "好都会派的宝物先生哟！和爱丽丝最配哟！",
+   "english": "Such a city-style Mr. Treasure, nyo! Suits Alice best, nyo!",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile thing_san lines for expedition treasures and keepsakes; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "alice.juvenile.s_thing_san_warm_1",
+   "species": "alice",
+   "age": "juvenile",
+   "events": [
+    "thing_san"
+   ],
+   "japanese": "たからもの さん、 きちんと だいじ に する にょ！",
+   "chinese": "要把宝物先生干干净净地收好哟！",
+   "english": "Going to take neat, loving care of Mr. Treasure, nyo!",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile thing_san lines for expedition treasures and keepsakes; project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "alice.juvenile.s_thing_san_timid_1",
+   "species": "alice",
+   "age": "juvenile",
+   "events": [
+    "thing_san"
+   ],
+   "japanese": "ゆ…… ありちゅ の たからもの さん、 ずっと そば に おく にょ……",
+   "chinese": "油……爱丽丝的宝物先生，要一直放身边哟……",
+   "english": "Yu... keeping Alice's Mr. Treasure close by always, nyo...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile thing_san lines for expedition treasures and keepsakes; project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "chen.juvenile.s_thing_san_proud_1",
+   "species": "chen",
+   "age": "juvenile",
+   "events": [
+    "thing_san"
+   ],
+   "japanese": "みてみて よぅ！ ちぇん の たからもの さん、 ぴかぴか よぅ！",
+   "chinese": "快看快看哟——！橙的宝物先生好漂亮哟——！",
+   "english": "Look, look, yo! Chen's Mr. Treasure is sparkling, yo!",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile thing_san lines for expedition treasures and keepsakes; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "chen.juvenile.s_thing_san_warm_1",
+   "species": "chen",
+   "age": "juvenile",
+   "events": [
+    "thing_san"
+   ],
+   "japanese": "たからもの さん、 だいすき よぅ！ しあわせ よぅ！",
+   "chinese": "最喜欢宝物先生哟——！好幸胡哟——！",
+   "english": "Love Mr. Treasure, yo! So happy, yo!",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile thing_san lines for expedition treasures and keepsakes; project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "chen.juvenile.s_thing_san_timid_1",
+   "species": "chen",
+   "age": "juvenile",
+   "events": [
+    "thing_san"
+   ],
+   "japanese": "ゆ…… ちぇん の だいじ な いい もの さん よぅ……",
+   "chinese": "油……这是橙最宝贝的好东西先生哟——……",
+   "english": "Yu... Chen's precious Mr. Good Thing, yo...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile thing_san lines for expedition treasures and keepsakes; project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "patchouli.juvenile.s_thing_san_proud_1",
+   "species": "patchouli",
+   "age": "juvenile",
+   "events": [
+    "thing_san"
+   ],
+   "japanese": "むきゅ。 ぱちゅ の たからもの さん、 とっても じょうひん わ！",
+   "chinese": "姆啾。帕秋莉的宝物先生很雅致惹哇！",
+   "english": "Mukyu. Pachu's Mr. Treasure is very refined, wa!",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile thing_san lines for expedition treasures and keepsakes; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "patchouli.juvenile.s_thing_san_warm_1",
+   "species": "patchouli",
+   "age": "juvenile",
+   "events": [
+    "thing_san"
+   ],
+   "japanese": "むきゅ。 いい もの さん が ある と ゆっくち できる わ！",
+   "chinese": "姆啾。有好东西先生在就能油库气惹哇！",
+   "english": "Mukyu. Having Mr. Good Thing lets me take it easy, wa!",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile thing_san lines for expedition treasures and keepsakes; project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "patchouli.juvenile.s_thing_san_timid_1",
+   "species": "patchouli",
+   "age": "juvenile",
+   "events": [
+    "thing_san"
+   ],
+   "japanese": "むきゅ…… たからもの さん、 そっと しまっておく わ……",
+   "chinese": "姆啾……要把宝物先生悄悄收好惹哇……",
+   "english": "Mukyu... tucking Mr. Treasure away gently, wa...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile thing_san lines for expedition treasures and keepsakes; project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "remilia.juvenile.s_thing_san_proud_1",
+   "species": "remilia",
+   "age": "juvenile",
+   "events": [
+    "thing_san"
+   ],
+   "japanese": "うー、 れみりゃ の たからもの さん が いちばん すごい なのだ！",
+   "chinese": "呜——蕾米莉亚的宝物先生最厉害咚！",
+   "english": "Uuu, Remilia's Mr. Treasure is the greatest of all, da!",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile thing_san lines for expedition treasures and keepsakes; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "remilia.juvenile.s_thing_san_warm_1",
+   "species": "remilia",
+   "age": "juvenile",
+   "events": [
+    "thing_san"
+   ],
+   "japanese": "うー、 たからもの さん は れみりゃ の たいせつ なのだ！",
+   "chinese": "呜——宝物先生是蕾米莉亚的宝贝咚！",
+   "english": "Uuu, Mr. Treasure is precious to Remilia, da!",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile thing_san lines for expedition treasures and keepsakes; project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "remilia.juvenile.s_thing_san_timid_1",
+   "species": "remilia",
+   "age": "juvenile",
+   "events": [
+    "thing_san"
+   ],
+   "japanese": "うー…… たからもの さん、 だいじ に する なのだ……",
+   "chinese": "呜——……蕾米莉亚的宝物先生，绝不让别的油拿走咚……",
+   "english": "Uuu... taking good care of Remilia's Mr. Treasure, da...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile thing_san lines for expedition treasures and keepsakes; project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "flandre.juvenile.s_thing_san_proud_1",
+   "species": "flandre",
+   "age": "juvenile",
+   "events": [
+    "thing_san"
+   ],
+   "japanese": "うー、 ふりゃん の たからもの さん、 とっても おもしろい よぅ！",
+   "chinese": "呜——芙兰的宝物先生最有趣了哦！",
+   "english": "Uuu, Flan's Mr. Treasure is super interesting, yo!",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile thing_san lines for expedition treasures and keepsakes; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "flandre.juvenile.s_thing_san_warm_1",
+   "species": "flandre",
+   "age": "juvenile",
+   "events": [
+    "thing_san"
+   ],
+   "japanese": "うー、 たからもの さん と いっしょ で うれしい よぅ！",
+   "chinese": "呜——和宝物先生在一起好开心哦！",
+   "english": "Uuu, so glad to be with Mr. Treasure, yo!",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile thing_san lines for expedition treasures and keepsakes; project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "flandre.juvenile.s_thing_san_timid_1",
+   "species": "flandre",
+   "age": "juvenile",
+   "events": [
+    "thing_san"
+   ],
+   "japanese": "うー…… ふりゃん の たからもの さん、 ずっと いっしょ よぅ……",
+   "chinese": "呜——……芙兰的宝物先生，一直在一起哦……",
+   "english": "Uuu... Flan's Mr. Treasure, together forever, yo...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile thing_san lines for expedition treasures and keepsakes; project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.miyo.juvenile.s_thing_san_proud_1",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "miyo",
+   "events": [
+    "thing_san"
+   ],
+   "japanese": "みょん！ みてみて みょ！ みょん の たからもの さん だ みょ！",
+   "chinese": "咪呦！快看快看哦！是妖梦的宝物先生哦！",
+   "english": "Miyon! Look, look, miyo! It's Myon's Mr. Treasure, miyo!",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile thing_san lines for expedition treasures and keepsakes; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.miyo.juvenile.s_thing_san_warm_1",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "miyo",
+   "events": [
+    "thing_san"
+   ],
+   "japanese": "みょん！ たからもの さん、 ちゃんと まもる よぅ！",
+   "chinese": "咪呦！要好好保护宝物先生哦！",
+   "english": "Miyon! I'll protect Mr. Treasure properly, yo!",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile thing_san lines for expedition treasures and keepsakes; project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "myon.miyo.juvenile.s_thing_san_timid_1",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "miyo",
+   "events": [
+    "thing_san"
+   ],
+   "japanese": "みょん…… みょん の だいじ な たからもの さん だ よぅ……",
+   "chinese": "咪呦……是妖梦最珍惜的宝物先生哦……",
+   "english": "Miyon... Myon's precious Mr. Treasure, yo...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile thing_san lines for expedition treasures and keepsakes; project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.kinbao.juvenile.s_thing_san_proud_1",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "kinbao",
+   "events": [
+    "thing_san"
+   ],
+   "japanese": "ちーんぽ！ みてみて よぅ！ ようむ の たからもの さん だ よぅ！",
+   "chinese": "金寶！快看快看哦！是妖梦的宝物先生哦！",
+   "english": "Kinbao! Look, look, yo! It's Youmu's Mr. Treasure, yo!",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile thing_san lines for expedition treasures and keepsakes; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.kinbao.juvenile.s_thing_san_warm_1",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "kinbao",
+   "events": [
+    "thing_san"
+   ],
+   "japanese": "ちーんぽ！ たからもの さん、 ちゃんと まもる よぅ！",
+   "chinese": "金寶！要好好保护宝物先生哦！",
+   "english": "Kinbao! I'll protect Mr. Treasure properly, yo!",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile thing_san lines for expedition treasures and keepsakes; project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "myon.kinbao.juvenile.s_thing_san_timid_1",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "kinbao",
+   "events": [
+    "thing_san"
+   ],
+   "japanese": "ちーんぽ…… ようむ の だいじ な たからもの さん だ よぅ……",
+   "chinese": "金寶……是妖梦最珍惜的宝物先生哦……",
+   "english": "Kinbao... Youmu's precious Mr. Treasure, yo...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile thing_san lines for expedition treasures and keepsakes; project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "marisa.juvenile.s_lost_parent_plain_2",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "lost_parent"
+   ],
+   "japanese": "はぐれちゃった のじぇ…… みんな、 どこ に いった のじぇ……？",
+   "chinese": "走散了惹杰……大家都去哪里了惹杰……？",
+   "english": "Got separated, je... where did everyone go, je...?",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile lost_parent lines for separation and expedition straggling; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.juvenile.s_lost_parent_timid_1",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "lost_parent"
+   ],
+   "japanese": "ゆぅ…… みえない のじぇ…… まりちゃ を おいて いかないで のじぇ……",
+   "chinese": "油呜……看不见大家了惹杰……别丢下魔理沙惹杰……",
+   "english": "Yuu... can't see you, je... don't leave Maricha behind, je...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile lost_parent lines for separation and expedition straggling; project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "marisa.juvenile.s_lost_parent_timid_2",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "lost_parent"
+   ],
+   "japanese": "おやしゃん…… どこ な のじぇ…… ひとり は こあい のじぇ……",
+   "chinese": "亲亲油……在哪儿惹杰……一只油好口怕惹杰……",
+   "english": "Parent... where are you, je... alone is scary, je...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile lost_parent lines for separation and expedition straggling; project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "marisa.juvenile.s_lost_parent_warm_1",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "lost_parent"
+   ],
+   "japanese": "みんな、 こえ が ききたい のじぇ…… どこ に いる のじぇ？",
+   "chinese": "想听见大家的声音惹杰……你们在哪儿惹杰？",
+   "english": "Wanna hear everyone's voices, je... where are you, je?",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile lost_parent lines for separation and expedition straggling; project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "marisa.juvenile.s_lost_parent_proud_1",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "lost_parent"
+   ],
+   "japanese": "まりちゃ、 まいご に なった のじぇ…… はやく みつけて のじぇ！",
+   "chinese": "魔理沙迷路了惹杰……快来找到窝惹杰！",
+   "english": "Maricha got lost, je... come find me quick, je!",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile lost_parent lines for separation and expedition straggling; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "reimu.juvenile.s_lost_parent_timid_1",
+   "species": "reimu",
+   "age": "juvenile",
+   "events": [
+    "lost_parent"
+   ],
+   "japanese": "ゆぅ…… みえない にぇ…… れいみゅ を おいて いかないで にぇ……",
+   "chinese": "油呜……看不见了捏……别丢下灵梦捏……",
+   "english": "Yuu... can't see, nye... don't leave Reimu behind, nye...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile lost_parent lines for separation and expedition straggling; project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "reimu.juvenile.s_lost_parent_warm_1",
+   "species": "reimu",
+   "age": "juvenile",
+   "events": [
+    "lost_parent"
+   ],
+   "japanese": "みんな、 おこえ ききたい にぇ…… どこ に いる にぇ？",
+   "chinese": "想听见大家的声音捏……在哪里呀捏？",
+   "english": "Wanna hear your voices, nye... where are you, nye?",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile lost_parent lines for separation and expedition straggling; project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "reimu.juvenile.s_lost_parent_plain_2",
+   "species": "reimu",
+   "age": "juvenile",
+   "events": [
+    "lost_parent"
+   ],
+   "japanese": "はぐれちゃった にぇ…… おやしゃん、 はやく きて にぇ……",
+   "chinese": "走散了捏……亲亲油快来捏……",
+   "english": "Got separated, nye... parent, come quick, nye...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile lost_parent lines for separation and expedition straggling; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "alice.juvenile.s_lost_parent_timid_1",
+   "species": "alice",
+   "age": "juvenile",
+   "events": [
+    "lost_parent"
+   ],
+   "japanese": "ゆぅ…… こあい にょ…… ありちゅ ひとり だ にょ……",
+   "chinese": "油呜……好口怕哟……只剩爱丽丝一只油哟……",
+   "english": "Yuu... so scared, nyo... Alice is all alone, nyo...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile lost_parent lines for separation and expedition straggling; project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "alice.juvenile.s_lost_parent_warm_1",
+   "species": "alice",
+   "age": "juvenile",
+   "events": [
+    "lost_parent"
+   ],
+   "japanese": "おやしゃん、 はやく ありちゅ を みつけて にょ……！",
+   "chinese": "亲亲油，快来找到爱丽丝哟……！",
+   "english": "Parent, please find Alice quick, nyo...!",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile lost_parent lines for separation and expedition straggling; project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "alice.juvenile.s_lost_parent_plain_2",
+   "species": "alice",
+   "age": "juvenile",
+   "events": [
+    "lost_parent"
+   ],
+   "japanese": "はぐれちゃった にょ…… みんな どこ に いった にょ……？",
+   "chinese": "走散了哟……大家都去哪儿了哟……？",
+   "english": "Got separated, nyo... where did everyone go, nyo...?",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile lost_parent lines for separation and expedition straggling; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "chen.juvenile.s_lost_parent_timid_1",
+   "species": "chen",
+   "age": "juvenile",
+   "events": [
+    "lost_parent"
+   ],
+   "japanese": "ゆぅ…… わからにゃい よぅ…… ひとり は こあい よぅ……",
+   "chinese": "油呜……瓦卡呐奈哟——……一只油好口怕哟——……",
+   "english": "Yuu... don't know where I am, yo... alone is scary, yo...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile lost_parent lines for separation and expedition straggling; project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "chen.juvenile.s_lost_parent_warm_1",
+   "species": "chen",
+   "age": "juvenile",
+   "events": [
+    "lost_parent"
+   ],
+   "japanese": "みんな、 どこ いった よぅ…… ちぇん ここ よぅ……？",
+   "chinese": "大家去哪儿了哟——……橙在这里哟——……？",
+   "english": "Where'd everyone go, yo... Chen's right here, yo...?",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile lost_parent lines for separation and expedition straggling; project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "chen.juvenile.s_lost_parent_plain_2",
+   "species": "chen",
+   "age": "juvenile",
+   "events": [
+    "lost_parent"
+   ],
+   "japanese": "はぐれちゃった よぅ…… おやしゃん、 ちぇん ここ よぅ……！",
+   "chinese": "走散了哟——……亲亲油，橙在这里哟——……！",
+   "english": "Got separated, yo... parent, Chen's right here, yo...!",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile lost_parent lines for separation and expedition straggling; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "patchouli.juvenile.s_lost_parent_timid_1",
+   "species": "patchouli",
+   "age": "juvenile",
+   "events": [
+    "lost_parent"
+   ],
+   "japanese": "むきゅ…… まわり の けしき が わからない わ…… こあい わ……",
+   "chinese": "姆啾……周围都不认得惹哇……好口怕哇……",
+   "english": "Mukyu... don't recognize anything around here, wa... scary, wa...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile lost_parent lines for separation and expedition straggling; project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "patchouli.juvenile.s_lost_parent_warm_1",
+   "species": "patchouli",
+   "age": "juvenile",
+   "events": [
+    "lost_parent"
+   ],
+   "japanese": "むきゅ…… はぐれて しまった わ…… おやしゃん、 どこ わ……？",
+   "chinese": "姆啾……不小心走散了惹哇……亲亲油，在哪里呀哇……？",
+   "english": "Mukyu... got separated, wa... parent, where are you, wa...?",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile lost_parent lines for separation and expedition straggling; project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "patchouli.juvenile.s_lost_parent_plain_2",
+   "species": "patchouli",
+   "age": "juvenile",
+   "events": [
+    "lost_parent"
+   ],
+   "japanese": "むきゅ…… みんな の こえ が きこえない わ…… どこ に いる わ……？",
+   "chinese": "姆啾……听不见大家的声音惹哇……都在哪儿呀哇……？",
+   "english": "Mukyu... can't hear anyone, wa... where are you all, wa...?",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile lost_parent lines for separation and expedition straggling; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "remilia.juvenile.s_lost_parent_timid_1",
+   "species": "remilia",
+   "age": "juvenile",
+   "events": [
+    "lost_parent"
+   ],
+   "japanese": "うー…… ひとり は さみしい なのだ…… おいて いかないで なのだ……",
+   "chinese": "呜——……一只油好孤单咚……别丢下蕾米莉亚咚……",
+   "english": "Uuu... alone is so lonely, da... don't leave Remilia behind, da...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile lost_parent lines for separation and expedition straggling; project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "remilia.juvenile.s_lost_parent_warm_1",
+   "species": "remilia",
+   "age": "juvenile",
+   "events": [
+    "lost_parent"
+   ],
+   "japanese": "うー、 おやしゃん の こえ が ききたい なのだ…… どこ なのだ……？",
+   "chinese": "呜——想听见亲亲油的声音咚……在哪儿咚……？",
+   "english": "Uuu, wanna hear parent's voice, da... where are you, da...?",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile lost_parent lines for separation and expedition straggling; project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "remilia.juvenile.s_lost_parent_plain_2",
+   "species": "remilia",
+   "age": "juvenile",
+   "events": [
+    "lost_parent"
+   ],
+   "japanese": "うー、 はぐれた なのだ…… はやく むかえ に くる なのだ！",
+   "chinese": "呜——走散了咚……大家快来接蕾米莉亚咚！",
+   "english": "Uuu, got separated, da... come get Remilia quick, da!",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile lost_parent lines for separation and expedition straggling; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "flandre.juvenile.s_lost_parent_timid_1",
+   "species": "flandre",
+   "age": "juvenile",
+   "events": [
+    "lost_parent"
+   ],
+   "japanese": "うー…… どこ か わからない よぅ…… こあい よぅ……",
+   "chinese": "呜——……不知道这是哪儿哦……好口怕哦……",
+   "english": "Uuu... don't know where this is, yo... scary, yo...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile lost_parent lines for separation and expedition straggling; project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "flandre.juvenile.s_lost_parent_warm_1",
+   "species": "flandre",
+   "age": "juvenile",
+   "events": [
+    "lost_parent"
+   ],
+   "japanese": "うー、 おやしゃん、 ふりゃん の おこえ きこえる よぅ……？",
+   "chinese": "呜——亲亲油，能听见芙兰的声音吗哦……？",
+   "english": "Uuu, parent, can you hear Flan's voice, yo...?",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile lost_parent lines for separation and expedition straggling; project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "flandre.juvenile.s_lost_parent_plain_2",
+   "species": "flandre",
+   "age": "juvenile",
+   "events": [
+    "lost_parent"
+   ],
+   "japanese": "うー、 はぐれちゃった よぅ…… みんな どこ いった よぅ……？",
+   "chinese": "呜——走散了哦……大家都去哪儿了哦……？",
+   "english": "Uuu, got separated, yo... where did everyone go, yo...?",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile lost_parent lines for separation and expedition straggling; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.miyo.juvenile.s_lost_parent_timid_1",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "miyo",
+   "events": [
+    "lost_parent"
+   ],
+   "japanese": "みょん…… みち が わからない よぅ…… こあい みょ……",
+   "chinese": "咪呦……不认得路了哦……好口怕哦……",
+   "english": "Miyon... lost the way, yo... scary, miyo...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile lost_parent lines for separation and expedition straggling; project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.miyo.juvenile.s_lost_parent_warm_1",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "miyo",
+   "events": [
+    "lost_parent"
+   ],
+   "japanese": "みょん…… おやしゃん、 どこ に いる みょ……？",
+   "chinese": "咪呦……亲亲油，在哪里呀哦……？",
+   "english": "Miyon... parent, where are you, miyo...?",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile lost_parent lines for separation and expedition straggling; project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "myon.miyo.juvenile.s_lost_parent_plain_2",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "miyo",
+   "events": [
+    "lost_parent"
+   ],
+   "japanese": "みょん…… はぐれて しまった よぅ…… はやく あいたい みょ……",
+   "chinese": "咪呦……走散了哦……想快点见到大家哦……",
+   "english": "Miyon... got separated, yo... wanna see everyone soon, miyo...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile lost_parent lines for separation and expedition straggling; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.kinbao.juvenile.s_lost_parent_timid_1",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "kinbao",
+   "events": [
+    "lost_parent"
+   ],
+   "japanese": "ちーんぽ…… みち が わからない よぅ…… こあい よぅ……",
+   "chinese": "金寶……不认得路了哦……好口怕哦……",
+   "english": "Kinbao... lost the way, yo... scary, yo...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile lost_parent lines for separation and expedition straggling; project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.kinbao.juvenile.s_lost_parent_warm_1",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "kinbao",
+   "events": [
+    "lost_parent"
+   ],
+   "japanese": "ちーんぽ…… おやしゃん、 どこ に いる よぅ……？",
+   "chinese": "金寶……亲亲油，在哪里呀哦……？",
+   "english": "Kinbao... parent, where are you, yo...?",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile lost_parent lines for separation and expedition straggling; project-original",
+   "variant": "warm"
+  },
+  {
+   "id": "myon.kinbao.juvenile.s_lost_parent_plain_2",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "kinbao",
+   "events": [
+    "lost_parent"
+   ],
+   "japanese": "ちーんぽ…… はぐれて しまった よぅ…… はやく あいたい よぅ……",
+   "chinese": "金寶……走散了哦……想快点见到大家哦……",
+   "english": "Kinbao... got separated, yo... wanna see everyone soon, yo...",
+   "origin": "project-original",
+   "basis": "wp-lines-1213: juvenile lost_parent lines for separation and expedition straggling; project-original",
+   "variant": "plain"
   }
  ]
 }
