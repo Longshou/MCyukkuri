@@ -52,7 +52,6 @@ def customize(species, fit, source, textures, variant=None):
     files = sorted((SOURCE / ASSETS / 'textures/entity' / species).glob('*.png'))
     if variant:
         variant.pack(study,files,original.width)
-    preview.write_json(STAGE / ASSETS / (species+'-finish.json'),finish)
     slices = sorted((b['pivot'][1],i) for i,b in enumerate(model['bones'])
                     if b['name'].startswith('soft_head_slice_'))
 
@@ -68,7 +67,7 @@ def customize(species, fit, source, textures, variant=None):
         name = raw['name']
         if name not in study.parts:
             continue
-        if name.startswith(('chen_side_lock_', 'chen_tuft_')):
+        if name.startswith(('chen_side_lock_', 'chen_tuft_', 'chen_hat_scallop_')):
             weights = {tuple(r[5:]) for r in stock(raw,shells.get(name),model)}
             assert len(weights)==1
             weight = weights.pop()
@@ -106,6 +105,7 @@ def customize(species, fit, source, textures, variant=None):
                                      vertices={key: pt for pt, key in points.items()}, faces=faces,
                                      bone=e['bone'], uuid=e['uuid'])
     assert len(study.parts) == len(changed) > 0, set(study.parts)-set(shells)
+    preview.write_json(STAGE / ASSETS / (species+'-finish.json'),finish)
     if original.width != 128:
         assert max(model['vertices'][4::8]) < .75
         assert all(max(p['vertices'][4::5]) < .75 for p in fit['parts'] if p['part_index'] not in changed)

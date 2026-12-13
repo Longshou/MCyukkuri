@@ -97,6 +97,37 @@ function verifyFit(id, pose) {
     }
 }
 
+// Centre overlap alone misses a daylight gap at either temple. Track the
+// same four points on the hair through deformation, and cast a vertical
+// ray through the closed, posed lining at each point.
+function hatContact(model,cap) {
+    const lining=model.parts.filter(p=>p.name.startsWith('chen_hat_scallop_'));
+    assert.equal(lining.length,9);
+    const probes=[];
+    const rest=model.vertices;
+    for (const x of [-4,4]) for (const z of [-2.7,2.7]) {
+        let best=Infinity,index;
+        for (let i=cap.start*8;i<(cap.start+cap.count)*8;i+=8) {
+            const d=(rest[i]-x)**2+(rest[i+1]-10.1)**2+(rest[i+2]-z)**2;
+            if (d<best) { best=d; index=i; }
+        }
+        assert(best<.25);
+        probes.push(index);
+    }
+    return v=>probes.map(index=>{
+        const x=v[index], y=v[index+1], z=v[index+2];
+        let hits=0;
+        for (const {start,count} of lining) for (let i=start*8;i<(start+count)*8;i+=24) {
+            const ax=v[i], az=v[i+2], bx=v[i+8]-ax, bz=v[i+10]-az;
+            const cx=v[i+16]-ax, cz=v[i+18]-az, det=bx*cz-bz*cx;
+            if (Math.abs(det)<1e-9) continue;
+            const b=((x-ax)*cz-(z-az)*cx)/det, c=((z-az)*bx-(x-ax)*bz)/det;
+            if (b>=0 && c>=0 && b+c<=1 && (1-b-c)*v[i+1]+b*v[i+9]+c*v[i+17]>y) hits++;
+        }
+        return hits%2;
+    });
+}
+
 function check(id) {
     const model = read('yukkuri/'+id);
     const names = model.bones.map(b=>b.name);
@@ -142,11 +173,16 @@ function check(id) {
     }
     let samples = 0;
     const issues = new Set();
+    const contact=family==='chen' ? hatContact(pose.model,parts.chen_cap) : null;
     function sample(action,time,expression) {
         const data = request({op:'render',id:pose.id,action,time,expression,scale:1,vertexFormat:'float32le'});
         const buf = Buffer.from(data.vertices,'base64');
         const v = new Float32Array(buf.buffer,buf.byteOffset,buf.length/4);
         assert.equal(v.length,pose.model.vertices.length);
+        if (contact) {
+            const held=contact(v);
+            if (!held.every(Boolean)) issues.add([action,'hat contact',held.join('')].join(' '));
+        }
         for (let i=0;i<v.length;i++) if (!Number.isFinite(v[i])) {
             throw Error([id,action,time,expression,i].join(' ')+' non-finite');
         }

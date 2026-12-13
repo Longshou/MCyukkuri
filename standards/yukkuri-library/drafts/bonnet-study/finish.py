@@ -62,6 +62,16 @@ def shape(name, rows, anchor):
         return [(x+(mid-x)*.12 if y<sum(axes[1])/len(rows) else x,y,z,*etc)
                 for x,y,z,*etc in rows]
     if box:
+        if name=='chen_hat_rim':
+            # Keep the 36 vertices before the badge mount, inset under the gathers.
+            return [(x*.84,y-.4,.21+(z-.21)*.84,*rest) for x,y,z,*rest in rows]
+        if name in ('chen_hat_upper','chen_hat_top'):
+            top = name.endswith('top')
+            pad = [((x*(1.35 if top else 1.21))-(.31 if top else 0),
+                    (12.68 if y>12.2 else 12.18) if top else (12.24 if y>11.8 else 11.49),
+                    .37+(z-.37)*(1.36 if top else 1.175),*rest)
+                   for x,y,z,*rest in rows]
+            return panel(pad,1.28,.78 if top else .87,.8)
         if name.startswith('hat_taper_'):
             return panel(rows,.52,.84,1)
         if name.startswith(('hat_tip','hat_base','brim_')):
@@ -114,13 +124,15 @@ def swatch(base, style):
 
 
 def material(species,name,base):
+    if name=='chen_hat_top':
+        return (86,176,66),'cloth'
     if 'crescent' in name:
         return base,'metal'
     if 'bow' in name and ('outer' in name or 'inner' in name or 'middle' in name or 'loop' in name):
         return base,'fold'
     if any(k in name for k in ('frill','lace','hem','knot','cuff','scallop','ribbon','tie','bow_fold')):
         return base,'trim'
-    if name.startswith(('brim_','bow_','hat_','alice_band_','patchouli_bonnet_','braid_lock_bow')):
+    if name.startswith(('brim_','bow_','hat_','chen_hat_', 'alice_band_','patchouli_bonnet_','braid_lock_bow')):
         return base,'cloth'
     if 'sheen' in name:
         return base,'strand'
@@ -135,7 +147,7 @@ def decorate(study, model, fits, tex, mount, prefixes, variant=None):
     parts = {}
     for raw in model['parts']:
         n = raw['name']
-        if n.startswith(('chen_hat_', 'chen_earring_', 'chen_ear_root_fur_', 'shell_')):
+        if n.startswith(('chen_earring_', 'chen_ear_root_fur_', 'shell_')):
             continue
         if variant and study.form in ('house_marisa','marisa_bean') and n.startswith(('hat_', 'brim_', 'bow_')):
             continue

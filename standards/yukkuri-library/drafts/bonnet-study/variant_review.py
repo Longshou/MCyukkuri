@@ -12,7 +12,7 @@ from unittest.mock import patch
 from variants import ASSETS, ROOT, SOURCE, STAGE, TOPIC, OUT, MODELS, preview
 
 TITLE = '水生魔理沙与其他形态 · 发型和头饰对照'
-QUESTIONS = ['长尾橙和圆尾橙的侧发收回后，从耳下到脸颊的轮廓是否自然？',
+QUESTIONS = ['长尾橙和圆尾橙的绿帽贴合头发了吗？请看走动时帽沿的弧度和浅色褶边。',
              '水生魔理沙沿用原版帽船，看看划水时露出的额发、侧发和辫子是否协调。']
 LABELS = ['水生魔理沙 · 戴帽','水生魔理沙 · 翻帽行船','壳种 · 壳下的刘海和发辫','暖桌 · 木板与格纹',
           '多毛 · 发层','灵胖 · 发根和刘海','多毛灵胖 · 发量与轮廓','家灵梦','家魔理沙',
@@ -57,12 +57,12 @@ def shot(spec):
     if kind=='rear':
         view=[145,16]
     elif kind=='side':
-        view=[58,5]
+        view=[60,0]
     opts=argparse.Namespace(topic=TOPIC,model=[model],before_rev='origin/main',before=None,
                             size=[440,370],node='node',camera=None,draft_clip=None,append=True,fps=20)
     if kind=='motion':
         opts.clip=['boat_paddle_braid@neutral' if boat else 'waddle@neutral']
-        opts.view=[[-37,19] if boat else [-29,10]]
+        opts.view=[[-37,19] if boat else [39,2] if key.startswith('chen_') else [-29,10]]
         block=preview.video(opts,folder)
     else:
         opts.view=view
@@ -74,7 +74,7 @@ def shot(spec):
         dest=name+'-'+file
         shutil.copy2(folder/file,GALLERY/dest)
         block=block.replace('"'+file+'"','"'+dest+'"')
-    heading={'front':f'{number}. {label}', 'side':'耳下与鬓角', 'rear':'背面',
+    heading={'front':f'{number}. {label}', 'side':'帽沿与耳根', 'rear':'背面',
              'motion':'划水' if boat else '走动'}[kind]
     block=re.sub('<h2>.*?</h2>',f'<h2>{heading}</h2>',block)
     preview.atomic_write_text(fragment,block)

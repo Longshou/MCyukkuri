@@ -335,6 +335,57 @@ def rear(hair):
             (8.41,x*.95,surface-1.52,w,.99),(9.35,x*.83,surface-2.26,w*.94,.93)])
 
 
+def chen_hat(hair):
+    """Fit the hem over the curved temples, keeping the badge face unobstructed."""
+    # Three woven bands share one swatch. The little dark breaks between
+    # gathers give the pale hem a readable rhythm even at game scale.
+    index=hair.tiles
+    hair.tiles+=1
+    u,v=index%16*16,index//16*16
+    for j,base in enumerate([(101,79,52),(194,177,133),(255,246,212),(235,217,178),
+                            (26,74,37),(33,99,42),(45,120,48),(59,147,53),
+                            (80,167,59),(74,157,58)]):
+        for i in range(16):
+            delta=(-23 if j<4 else -7) if i in (0,15) else 6 if i in (3,4) else 0
+            hair.strip.putpixel((u+i,v+j),tuple(min(255,c+delta) for c in base)+(255,))
+
+    # A short, squared-off corner keeps the ear bases outside the brim.
+    # The centre of the crown is about one unit higher than the temples.
+    corners=[(-5.46,-4.05,9),(5.46,-4.05,1),(5.83,-3.68,6),(5.83,3.68,1),
+             (5.46,4.05,9),(-5.46,4.05,1),(-5.83,3.68,6),(-5.83,-3.68,1)]
+    loops=[]
+    for k,(x,z,count) in enumerate(corners):
+        X,Z,_=corners[(k+1)%len(corners)]
+        for i in range(count):
+            for t,pleat in [(0,0),(.23,1),(.77,1)]:
+                r=(i+t)/count
+                a,b=x+(X-x)*r,z+(Z-z)*r
+                fall=.86*(a/5.83)**2+.07*(b/4.05)**2
+                turn=(a/5.83)**4
+                def point(scale,height):
+                    return (a*scale,height,.21+b*scale)
+                loops.append((t,[
+                    point(.81,9.02),
+                    point(1.045+.038*pleat,10.53-fall-.24*pleat),
+                    point(1.005,10.92-fall*.96),
+                    point(1.03,10.9-fall*.96),
+                    point(1.035,11.09-fall*.86),
+                    point(1.043+.013*pleat,11.36+.34*turn),
+                    point(.91,11.55+.25*turn)]))
+    def emit(coords,tex):
+        hair.parts['gather'].append([(*p,(u+.5+s)/256,(192+v+.5+t)/256)
+                                    for p,(s,t) in zip(coords,tex)])
+    for k,(t,left) in enumerate(loops):
+        end,right=loops[(k+1)%len(loops)]
+        s,r=15*t,15*(end or 1)
+        for j,(lo,hi) in enumerate([(0,0),(1,3),(4,4),(5,6),(7,9),(9,9)]):
+            emit((left[j],left[j+1],right[j+1]),[(s,lo),(s,hi),(r,hi)])
+            emit((left[j],right[j+1],right[j]),[(s,lo),(r,hi),(r,lo)])
+        emit(((0,9.02,.21),left[0],right[0]),[(5,4)]*3)
+        emit(((0,11.55,.21),right[-1],left[-1]),[(5,9)]*3)
+    split_panels(hair,'gather',['chen_hat_scallop_'+str(i) for i in range(9)])
+
+
 def hairstyle(species):
     hair = Hair(species)
     if species in ('marisa','reimu'):
@@ -347,6 +398,8 @@ def hairstyle(species):
         else:
             short_fringe(hair)
         layered_back(hair)
+        if species=='chen':
+            chen_hat(hair)
     edges = Counter()
     for name, faces in hair.parts.items():
         for tri in faces:
