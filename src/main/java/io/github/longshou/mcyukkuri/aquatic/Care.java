@@ -69,7 +69,8 @@ final class Care implements Intent {
         return child.family().stage() == FamilyLife.Stage.BABY && PlayAboard.onBrim(child, hat)
                 // rain is no reason to go up on her head, which is no roof either: a child the cabin cannot take huddles on the brim
                 && !PlayAboard.fear(child, hat).equals("none") && !PlayAboard.fear(child, hat).equals("rain")
-                && hat.places(child, SeatTarget.Kind.CABIN, 1).isEmpty()
+                // a huddler keeps its seat against her through the thunder too (it hides there and goes back to shivering)
+                && !BrimHuddle.at(child, hat) && hat.places(child, SeatTarget.Kind.CABIN, 1).isEmpty()
                 && !hat.places(child, SeatTarget.Kind.HEAD, 1).isEmpty();
     }
 
