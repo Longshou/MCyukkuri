@@ -79,6 +79,14 @@ public final class ChildhoodLife {
         }
     };
 
+    /** A young that has just fallen and is crying out for its parent (set by the fall's own reaction; heard only while it lasts). */
+    private boolean cryingOut;
+    public void cryOut() { cryingOut = true; }
+    public boolean crying() {
+        if (cryingOut && !entity.hasReaction()) cryingOut = false;
+        return cryingOut;
+    }
+
     public boolean nestling() {
         return AbilityModifier.flag(entity, AbilityModifier.FLIGHT)
                 && FledgeMath.learning(!entity.family().adult() && !entity.family().subadult(),wingPractice,fledged);

@@ -430,7 +430,7 @@ public final class ThreatReaction {
             response.clear("struck");
             y.setPanicTicks(0);
             boolean bold = y.life().personality().boldness() >= 50;
-            Performances.play(y, bold ? "sad.wound_ache" : "sad.newborn_dropped", Facts.of("wounded"));
+            if (Performances.play(y, bold ? "sad.wound_ache" : "sad.newborn_dropped", Facts.of("wounded"))) y.childhood().cryOut();
             GameplayLog.event(y, "threat", "struck stance=STAY cause=fall loss={} boldness={}", loss, y.life().personality().boldness());
             return;
         }

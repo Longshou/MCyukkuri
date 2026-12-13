@@ -106,9 +106,9 @@ final class YukkuriDamage {
                 owner.settlement().attackedBy(source,false);
                 if(breaks) owner.interrupt(interruption,InterruptPhase.AFTER_ATTACK_NOTIFICATIONS);
             }
-            // Every hit by something (an attacker, a projectile, a falling thing) or a blow, bite or bout shows its face at once (E12); burns, falls and the like do not.
+            // Every hit by something (an attacker, a projectile, a falling thing) or a blow, bite or bout shows its face at once (E12); burns and the like do not; a fall that hurts does.
             if(notify&&owner.isAlive()&&!owner.body().dying()&&kind!=BodyHit.Kind.ATTACHMENT&&(source.getDirectEntity()!=null||kind==BodyHit.Kind.BLOW
-                    ||kind==BodyHit.Kind.BITE||kind==BodyHit.Kind.BITE_WOUND||kind==BodyHit.Kind.BOUT))
+                    ||kind==BodyHit.Kind.BITE||kind==BodyHit.Kind.BITE_WOUND||kind==BodyHit.Kind.BOUT||source.is(DamageTypeTags.IS_FALL)&&result.loss()>0))
             {
                 int span=owner.struckBeat(result.loss()>0);
                 GameplayLog.limited(owner,"body","struck_beat",10,"struck beat cause={} kind={} loss={} span={}",source.type().msgId(),kind,result.loss(),span);

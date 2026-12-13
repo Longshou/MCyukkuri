@@ -148,6 +148,9 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     private final Map<UUID, Sighting> youngSeen = new HashMap<>();
     /** The young missed for longer than this body's absence expectation (set by {@link #watchYoung}), and the stands of the sweep that looks for it. */
     private UUID missedYoung;
+    /** The young the running search looks for, and whether a perceived young (not the end of the sweep) broke it off. */
+    private UUID searching;
+    private boolean searchBrokenOff;
     private List<Vec3> youngSweep = List.of();
     private int sweepIndex;
     private boolean sweepLooked;
@@ -752,6 +755,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         var visit = groundVisit(grounded);
         if (visit != null) {
             visiting = visit.course();
+            GameplayLog.event(animal, "predator", "fallen young perceived; going child={} stand={}", visiting.child(), visit.stand());
             destination = visit.stand();
             task = Task.VISIT_YOUNG;
             return true;
@@ -1105,7 +1109,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         return level().getEntitiesOfClass(YukkuriEntity.class, new AABB(pad).inflate(7,12,7), child ->
                 child.isAlive() && child.childhood().nestling() && child.onGround() && !child.isPassenger()
                 && !child.isInWaterOrBubble() && child.getY() < pad.getY()-2 && animal.family().caresFor(child)
-                && !CanopySite.tree(level().getBlockState(child.blockPosition().below())) && (animal.hasLineOfSight(child) || Senses.perceives(animal, child.getEyePosition(), null, Cue.NESTLING_CRY) != null)).stream()
+                && !CanopySite.tree(level().getBlockState(child.blockPosition().below())) && (animal.hasLineOfSight(child) || child.childhood().crying() && Senses.perceives(animal, child.getEyePosition(), null, Cue.NESTLING_CRY) != null)).stream()
                 .sorted(Comparator.comparingDouble(animal::distanceToSqr)).toList();
     }
 
@@ -1161,8 +1165,11 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         long now = level().getGameTime();
         for (var child : level().getEntitiesOfClass(YukkuriEntity.class, new AABB(pad).inflate(16, 16, 16),
                 young -> young.isAlive() && young.childhood().nestling() && animal.family().caresFor(young)))
-            if (Senses.sees(animal, child) || child.onGround() && Senses.perceives(animal, child.getEyePosition(), null, Cue.NESTLING_CRY) != null)
+            if (Senses.sees(animal, child) || child.childhood().crying() && Senses.perceives(animal, child.getEyePosition(), null, Cue.NESTLING_CRY) != null)
                 youngSeen.put(child.getUUID(), new Sighting(child.blockPosition(), now));
+        // A young it sees has grown out of the nest (fledged, independent): it is no longer one to wait for or search for.
+        youngSeen.keySet().removeIf(id -> level().getEntity(id) instanceof YukkuriEntity young && young.isAlive() && !young.childhood().nestling()
+                && Senses.sees(animal, young));
         missedYoung = null;
         if (animal.distanceToSqr(Vec3.atCenterOf(pad)) > 400) return;
         int wait = animal.family().absenceExpectation();
@@ -1172,7 +1179,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
 
     /** Sets out from the column where the missed young was last perceived: a few dry stands round it, fewer for a body that counts less. */
     private boolean beginYoungSearch() {
-        var seen = youngSeen.get(missedYoung);
+        searching = missedYoung;
+        var seen = youngSeen.get(searching);
         var p = animal.life().personality();
         var offsets = FamilyDutyMath.searchSweep(0, 0, animal.getYRot(), 6, FamilyDutyMath.searchWaypoints(p.attachment(), p.selfControl()),
                 FamilyDutyMath.searchSpread(p.intelligence()));
@@ -1183,25 +1191,48 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             var feet = landingFeet(level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column));
             if (feet != null && canFlyToFeet(feet)) stands.add(feet);
         }
-        if (stands.isEmpty()) { youngSeen.remove(missedYoung); missedYoung = null; return false; }
+        if (stands.isEmpty()) { youngSeen.remove(searching); missedYoung = searching = null; return false; }
         GameplayLog.event(animal, "predator", "young missing child={} unseen_for={} last_seen={} stands={}",
-                missedYoung, level().getGameTime() - seen.tick(), seen.at(), stands.size());
+                searching, level().getGameTime() - seen.tick(), seen.at(), stands.size());
         youngSweep = stands;
         sweepIndex = 0;
         sweepLooked = false;
+        searchBrokenOff = false;
         task = Task.SEARCH_YOUNG;
         return true;
+    }
+
+    /**
+     * The one cleanup of a search, whatever ended it. Broken off by a perceived young it keeps the missed one in memory with its clock
+     * restarted (it is still missing, and is not forgotten); every other end (swept, blocked, spent, timed out) forgets it, so it is not
+     * searched for again until it is perceived anew.
+     */
+    private void endYoungSearch() {
+        if (searching != null) {
+            var seen = youngSeen.get(searching);
+            if (searchBrokenOff && seen != null) youngSeen.put(searching, new Sighting(seen.at(), level().getGameTime()));
+            else youngSeen.remove(searching);
+        }
+        searching = missedYoung = null;
+        searchBrokenOff = false;
+        youngSweep = List.of();
+        sweepIndex = 0;
+        sweepLooked = false;
     }
 
     /** One stand of the sweep at a time: it flies down, calls and looks round once, then the next. A perceived young ends it at once (visitDue). */
     private void searchYoung() {
         if (sweepIndex >= youngSweep.size()) {
-            GameplayLog.event(animal, "predator", "young search ended without finding child={}", missedYoung);
+            GameplayLog.event(animal, "predator", "young search ended without finding child={}", searching);
             stop(); return;
         }
         var feet = youngSweep.get(sweepIndex);
-        if (!freeStand(feet)) { sweepIndex++; return; }
-        if (landingState(true, SurfaceApproach.at(animal, feet)) != ShelfApproach.Landing.TOUCHDOWN) { flyToFeet(feet, true); return; }
+        if (!freeStand(feet) || !canFlyToFeet(feet)) { sweepIndex++; sweepLooked = false; return; }
+        if (landingState(true, SurfaceApproach.at(animal, feet)) != ShelfApproach.Landing.TOUCHDOWN) {
+            animal.setPredatorFlying(true);
+            flyToFeet(feet, true);
+            return;
+        }
         animal.setPredatorFlying(false);
         if (!sweepLooked) {
             sweepLooked = true;
@@ -2269,11 +2300,12 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                     drivenFrom, animal.position(), avoidTerritoryUntil);
             drivenFrom = null;
         }
-        if (ticks % 10 == 0 && animal.life().mealTicks() == 0 && switch (task) {
-                case PERCH, FLAP, PATROL, PROWL, WARN, YIELD_TERRITORY, CLEAR_PAD, RETURN, SCAVENGE, EAT, SEARCH_YOUNG -> visitDue();
-                default -> false;
+        if (ticks % 10 == 0 && switch (task) {
+                case NONE, VISIT_YOUNG, DELIVER, LAND, BROOD_FLIGHT, FOUND, FIRST_FLIGHT, BRANCH_HOP -> false;
+                default -> visitDue();
             }) {
             GameplayLog.event(animal, "predator", "fallen young perceived; dropping task={} elapsed={}", task, ticks);
+            searchBrokenOff = true;
             stop(); return;
         }
         boolean timedOut = task.timedOut(ticks) && !closing();
@@ -2283,6 +2315,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             stop(); return;
         }
         if (task.needsLanding(animal.life().energy()) && !finishing()) {
+            if (task == Task.SEARCH_YOUNG) endYoungSearch();
             takeoffExit = null;
             landAvoidingFoe();
             return;
@@ -2317,7 +2350,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if (task == Task.DELIVER) { deliver(); return; }
         if (task == Task.SEARCH_YOUNG) { searchYoung(); return; }
         if (task == Task.VISIT_YOUNG) {
-            var child = groundedChildren(broodPad()).stream().filter(young -> young.getUUID().equals(visiting.child())).findFirst().orElse(null);
+            var child = level().getEntity(visiting.child()) instanceof YukkuriEntity young && young.isAlive() && !young.isPassenger() ? young : null;
             if (child == null) stop(); else visitGroundChild(child);
             return;
         }
@@ -2813,7 +2846,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         endPadPush();
         visiting = null;
         // A search ends once: found, swept, or out of time. What it looked for is forgotten until it is perceived again (no repeat loop).
-        if (task == Task.SEARCH_YOUNG && missedYoung != null) { youngSeen.remove(missedYoung); missedYoung = null; }
+        if (task == Task.SEARCH_YOUNG) endYoungSearch();
         if (task == Task.BRANCH_HOP && animal.childhood().hopping()) animal.childhood().stopHop();
         if (task == Task.FIRST_FLIGHT && animal.childhood().nestling()) {
             GameplayLog.event(animal, "childhood", "first flight outcome={} feet={} energy={} hold={} tired={}",
