@@ -7,6 +7,7 @@ import io.github.longshou.mcyukkuri.body.WoundSurface;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
+import io.github.longshou.mcyukkuri.settlement.SettlementSociety;
 import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.YukkuriStatus;
@@ -50,6 +51,9 @@ public final class Recognition {
     public static String via(YukkuriEntity observer, YukkuriEntity target) {
         if (observer == target) return "self";
         if (target.life().hasAccessory()) return "accessory";
+        // A band of outcasts that travels together knows its own junk-covered member on sight (candidate C); an outsider still
+        // goes by the hat alone, so this never reaches past the band's own membership.
+        if (junkCovered(target) && SettlementSociety.sameBand(observer, target)) return "band_crew";
         if (custodiedInOwnHat(target)) return "own_hat";
         if (seesPastAccessory(observer)) return "sees_past";
         return observer.headwear().sawGoBare(target) ? "witnessed_loss" : null;

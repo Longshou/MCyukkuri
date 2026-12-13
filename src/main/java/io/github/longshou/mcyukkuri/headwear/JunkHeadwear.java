@@ -76,7 +76,7 @@ public enum JunkHeadwear {
     }
 
     /** The two esteem edges the acceptance roll and the wearer's answer share. */
-    static final double ACCEPT_LOW = 22, ACCEPT_HIGH = 44;
+    public static final double ACCEPT_LOW = 22, ACCEPT_HIGH = 44;
 
     /** Low esteem is the first third of the ramp. High esteem is where the acceptance ramp reaches zero. */
     public enum Band {

@@ -70,9 +70,11 @@ public final class Contempt {
     static int observe(YukkuriEntity observer) {
         if (!(observer.level() instanceof ServerLevel level) || !perceives(observer)) return IDLE_WAIT;
         boolean mocks = observer.life().personality().temperament().is(Gate.HARSH);
+        // A band's own harsh members do not mock a bandmate's junk headwear (candidate C: outsiders still do).
         var nearby = level.getEntitiesOfClass(YukkuriEntity.class, sightBox(observer),
                         y -> y != observer && y.isAlive() && !y.profile().dangerToYukkuri()
-                                && (Recognition.unrecognizedHatless(observer, y) || mocks && Recognition.junkCovered(y)
+                                && (Recognition.unrecognizedHatless(observer, y)
+                                || mocks && Recognition.junkCovered(y) && !SettlementSociety.sameBand(observer, y)
                                 || rejectsDirt(observer, y))
                                 && observer.headwear().readyForHatlessContact(y) && observer.hasLineOfSight(y))
                 .stream().sorted(Comparator.comparingDouble(observer::distanceToSqr)).toList();
@@ -82,7 +84,7 @@ public final class Contempt {
                 if (!grotesque && observer.cannibalism().chooseHuntOverScorn(target)) continue;
                 return react(level, observer, target, grotesque);
             }
-            if (mocks && Recognition.junkCovered(target)) return mock(level, observer, target);
+            if (mocks && Recognition.junkCovered(target) && !SettlementSociety.sameBand(observer, target)) return mock(level, observer, target);
             return snubDirt(observer, target);
         }
         return IDLE_WAIT;

@@ -597,8 +597,15 @@ def _two_bed_burrow(stock):
     return lines
 
 
-# Three adults travel from open ground alongside the four-pillar roof.
+# Three adults travel from open ground alongside the four-pillar roof. They are a band, not friendly strays: a bold,
+# unfriendly boss (front, low self-control: BanditLook picks it by its own numbers and the scene hands it the march anyway),
+# a harsh bruiser (left, down_angry) and a wary lookout (right, thinking); both followers' self-esteem (SocialDisposition)
+# lands under JunkHeadwear's haughty line, so BanditLook.outfit equips both of them with a scavenged junk piece once the
+# community command runs, leaving only the boss in its own (heavily torn) native headwear.
 _BAND = ('front', 'left', 'right')
+_BAND_STATS = {'front': dict(boldness=80, friendliness=20, self_control=25),
+               'left': dict(boldness=34, friendliness=55, self_control=20),
+               'right': dict(boldness=30, friendliness=55, self_control=50)}
 _RAIN, _CLEAR = 260, 940
 
 
@@ -666,12 +673,13 @@ def _roam_beats(window, trace):
 
 _MISMATCH = r'\[choreo\][^\n]* beat=\S+ face=(\w+) line=\S+ declared=(?!\1\b)\w+'
 add('bandit_roam', 'weather', '匪帮结伴换营，雨中借石棚歇脚', '结伴走远的匪帮会在哪里躲雨？',
-    '右边的三只成年匪徒结伴向新营地走。约十秒后下雨，看它们拐进左边的石棚歇脚，雨停后又走出棚子，始终没有认窝。',
+    '右边的三只成年匪徒结伴向新营地走：身上有泥尘和旧疤；老大保着自己的真头饰（破烂），冷笑着；两名跟班自尊低，'
+    '已经戴上捡来的垃圾头饰（纸盒／瓶盖／蛋筒），一个皱眉一个若有所思。约十秒后下雨，看它们拐进左边的石棚歇脚，雨停后又走出棚子，始终没有认窝。',
     '约一分钟', [
         # Open the camera side of the rain shelter. Keep the back supports and the entire roof.
         *(box(x, 0, 4, x, 1, 4, 'minecraft:air') for x in (-4, 4)),
         *(yk(kind, x, -4, name, uuid=uid('bandit_roam', name), label='匪帮', nutrition=98, energy=100, yaw=0,
-             lead=name == 'front', also=('band',)) for name, kind, x in zip(_BAND, ('marisa', 'reimu', 'chen'), (10, 8, 12))),
+             lead=name == 'front', also=('band',), **_BAND_STATS[name]) for name, kind, x in zip(_BAND, ('marisa', 'reimu', 'chen'), (10, 8, 12))),
         f'execute positioned ~10 ~ ~-4 run yukkuri scenario community {sel("front")} {sel_all("band")} bandits',
         f'schedule function mcylab:util/weather_rain {_RAIN}t replace',
         f'schedule function mcylab:util/weather_clear {_CLEAR}t replace',
@@ -809,8 +817,8 @@ _RAID = {name: uid('den_raid', name) for name in ('raider', 'mate', 'fed', 'host
 _RAID_MOTHER = uid('den_raid', 'mother')
 _RAID_TXT = {name: _uuid_text('den_raid', name) for name in _RAID}
 add('den_raid', 'den', '匪帮踩点劫粮，叼走后得意吃掉', '匪帮抢走存粮，住户怎样回应？',
-    '看洞外饿极的灵梦伏低观察，招呼身边的魔理沙冲进洞。灵梦当场咬住西瓜，被喝退时吓得吐下。半饿挑嘴的魔理沙叼走苹果，跑到远处吃完再得意。'
-    '吃饱的同伙不抢。洞里两只惊醒，胆大的灵梦怒视，胆小的魔理沙发抖，事后回看粮堆，生闷气或掉眼泪。',
+    '三只匪帮身上有泥尘旧疤：老大灵梦保着自己的真头饰（已破旧）冷笑，吃饱的同伙自尊低，戴着捡来的垃圾头饰。看洞外饿极的灵梦伏低观察，招呼半饿的魔理沙冲进洞。'
+    '灵梦当场咬住西瓜，被喝退时吓得吐下。半饿挑嘴的魔理沙叼走苹果，跑到远处吃完再得意，它仍戴着自己破旧的真头饰。吃饱的同伙不抢。洞里两只惊醒，胆大的灵梦怒视，胆小的魔理沙发抖，事后回看粮堆，生闷气或掉眼泪。',
     '约半分钟', [
         # An open apron lets a fleeing thief pass the carrier. The roof and both earth banks stay intact.
         box(-2, 0, 0, 2, 3, 0, 'minecraft:air'),
@@ -825,10 +833,14 @@ add('den_raid', 'den', '匪帮踩点劫粮，叼走后得意吃掉', '匪帮抢�
         yk('marisa', 1, -4, 'guest', uuid=_RAID['guest'], label='住户·胆小', nutrition=100, energy=32, rest_wait=0, boldness=18, yaw=0,
            kin=kin_of(Mother=_RAID_MOTHER)),
         # A desperate scout takes the melon. Its choosier mate passes up that dropped slice for the apple.
-        yk('reimu', 0, 7, 'raider', uuid=_RAID['raider'], label='匪帮·饿极', nutrition=25, energy=100, boldness=75,
-           picky=65, lead=True, also=('band',)),
-        yk('marisa', 1, 8, 'mate', uuid=_RAID['mate'], label='匪帮·半饿', nutrition=50, energy=100, boldness=65, picky=95, also=('band',)),
-        yk('marisa', 4, 8, 'fed', uuid=_RAID['fed'], label='匪帮·吃饱', nutrition=95, energy=100, also=('band',)),
+        # The band's own real numbers (bold, unfriendly, loose self-control); BanditLook.outfit (run by the community command
+        # below) reads them for the boss's torn real hat, the dirt and scars, and which low-esteem follower ends up in a junk piece.
+        yk('reimu', 0, 7, 'raider', uuid=_RAID['raider'], label='匪帮·饿极', nutrition=25, energy=100, boldness=75, friendliness=24,
+           self_control=30, picky=65, lead=True, also=('band',)),
+        yk('marisa', 1, 8, 'mate', uuid=_RAID['mate'], label='匪帮·半饿', nutrition=50, energy=100, boldness=65, friendliness=34,
+           self_control=36, picky=95, also=('band',)),
+        yk('marisa', 4, 8, 'fed', uuid=_RAID['fed'], label='匪帮·吃饱', nutrition=95, energy=100, boldness=35, friendliness=50,
+           self_control=35, also=('band',)),
     ], at_spawn=[home('host', 0, -1), home('guest', 0, -1),
                  # The fed visitor can hear the call but its camp stroll stays clear of the guarded doorway.
                  f'execute positioned ~ ~ ~16 run yukkuri scenario community {sel("raider")} {sel_all("band")} bandits'],

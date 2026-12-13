@@ -4,6 +4,7 @@ import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.life.NeedWarnings;
 import io.github.longshou.mcyukkuri.life.YukkuriLife;
+import io.github.longshou.mcyukkuri.settlement.BanditLook;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriVariant;
@@ -130,7 +131,9 @@ public final class EcologyPresentation {
                 : e.getBehaviorId().equals(Behaviors.FORAGE_SEEK) || e.getBehaviorId().equals(Behaviors.SEEK_FOOD)
                 || e.life().nutrition() < 30 ? hungerFace(e)
                 : e.life().energy() < 25 ? condition("tired")
-                : e.dailyLife().affectionNeed() >= 80 && fallback.equals("neutral") ? condition("lonely") : fallback;
+                : e.dailyLife().affectionNeed() >= 80 && fallback.equals("neutral") ? condition("lonely")
+                // A roaming band's members, calm and with nothing else on their faces, wear their own rough look instead of the plain one.
+                : fallback.equals("neutral") && BanditLook.restCondition(e) != null ? condition(BanditLook.restCondition(e)) : fallback;
         return e.profile().dangerToYukkuri() ? Moments.predatorFace(expression) : e.mind().feeling().personal(e.getBehaviorId(), expression);
     }
     private EcologyPresentation() {}

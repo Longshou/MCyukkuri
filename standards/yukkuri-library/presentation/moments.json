@@ -3674,6 +3674,70 @@
         }
       ]
     },
+    "condition_band_sneer": {
+      "loop": true,
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "sneer"
+            ]
+          ]
+        }
+      ]
+    },
+    "condition_band_scowl": {
+      "loop": true,
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "down_angry"
+            ]
+          ]
+        }
+      ]
+    },
+    "condition_band_thinking": {
+      "loop": true,
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "thinking"
+            ]
+          ]
+        }
+      ]
+    },
+    "condition_band_pursed": {
+      "loop": true,
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "pursed"
+            ]
+          ]
+        }
+      ]
+    },
     "fallback_idle": {
       "loop": true,
       "steps": [
@@ -8921,7 +8985,11 @@
     "discomfort": "condition_discomfort",
     "rub": "condition_rub",
     "tired": "condition_tired",
-    "lonely": "condition_lonely"
+    "lonely": "condition_lonely",
+    "band_sneer": "condition_band_sneer",
+    "band_scowl": "condition_band_scowl",
+    "band_thinking": "condition_band_thinking",
+    "band_pursed": "condition_band_pursed"
   },
   "predator_faces": {
     "closed_smile": "happy",

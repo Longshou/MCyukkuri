@@ -4,6 +4,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
+import io.github.longshou.mcyukkuri.settlement.SettlementData;
 import io.github.longshou.mcyukkuri.shop.ShopRegistry;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.YukkuriStatus;
@@ -251,6 +252,10 @@ public final class Custody {
             }
         }
         if (!animal.pet().ownedBy(owner)) animal.pet().conscience().forgetOwner();
+        // A kept animal no longer roams with a band: leaving it ends the camp-following and the band's own rough resting face at
+        // once; its dirt still washes off and its scars still heal by the ordinary rules, not a special cleanup here.
+        var band = animal.settlement().recordedGroup();
+        if (band != null && band.kind == SettlementData.Kind.BANDITS) animal.settlement().exile();
         var tag = data(animal).copy(); tag.remove("PendingRole");
         if (!use.equals("stock")) { tag.remove("ForSaleSince"); tag.remove("StaleCuts"); tag.remove("FamilyStock"); tag.remove("Litter"); }
         tag.putUUID("Owner", owner); tag.putString("Use", use);

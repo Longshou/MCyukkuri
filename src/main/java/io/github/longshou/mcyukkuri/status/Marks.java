@@ -66,6 +66,23 @@ public final class Marks {
         grime = level; soil = rain = 0; rolled = true; return true;
     }
     public boolean addScar() { rolled = true; return addScarAt(site(entity.getRandom().nextLong()), 1); }
+    /**
+     * A life of brawls and sleeping rough already on the body (a roaming band at its start, settlement.BanditLook): ground-in
+     * grime, {@code scars} old scars on the skin and, for a face that took a blow, one more on the outer cheek or lower face.
+     * Grime washes off and returns, and the scars stay, by the ordinary rules below; a site the mesh cannot give is simply
+     * not added.
+     */
+    public void roughLife(int grimeLevel, int scars, boolean cheek) {
+        setGrime(grimeLevel);
+        var random = entity.getRandom();
+        for (int i = 0; i < scars; i++) addScarAt(site(random.nextLong()), 1 + random.nextInt(2));
+        var mesh = mesh();
+        if (cheek && mesh != null && mesh.skinCount >= 3) {
+            var hit = BodyPart.FRONT.site(mesh, new Random(random.nextLong()));
+            if (hit != null) addScarAt(new BodyWound(ModRandom.identity(random), WoundKind.SCAR, hit.triangle(), hit.u(), hit.v(), 1, 1, 0, 0), 1 + random.nextInt(2));
+        }
+        entity.syncMarks(write(visible()));
+    }
     public void clearScars() {
         scars.clear(); rolled = true;
         entity.syncMarks(write(visible()));

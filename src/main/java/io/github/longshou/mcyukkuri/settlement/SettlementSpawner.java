@@ -259,9 +259,10 @@ public final class SettlementSpawner {
             }
             members.add(member);
         }
-        var group = new SettlementData.Group(ModRandom.identity(ModRandom.world(level)), SettlementData.Kind.BANDITS, origin, null);
+        var group = new SettlementData.Group(ModRandom.identity(ModRandom.world(level)), SettlementData.Kind.BANDITS, origin, BanditLook.boss(members));
         SettlementData.get(level).add(group);
         for (YukkuriEntity member : members) { member.settlement().join(group);  }
+        BanditLook.outfit(group, members);
         return List.copyOf(members);
     }
     private static void rollback(ServerLevel level,List<YukkuriEntity> added,List<ShelterPlacement.Placed> homes,
