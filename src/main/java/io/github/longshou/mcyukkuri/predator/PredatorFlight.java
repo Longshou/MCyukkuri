@@ -117,6 +117,32 @@ final class PredatorFlight {
         return circuit;
     }
 
+    /** Seconds' worth of wing the fledgling has left above the line where its lift no longer beats gravity, at the plain
+     *  cost of 1 energy a second. Lift grows with the square root of energy, so the energy that just holds the body up is
+     *  {@code energy / hold^2} ({@code hold} = lift over gravity); it is its own sense of its wings, never the world's truth. */
+    static double wingReserve(double energy, double hold) {
+        return hold <= 1 ? 0 : energy * (1 - 1 / (hold * hold));
+    }
+
+    /** Extra margin a fledgling wants over the bare flight to its perch: a bold one (100) plans with 1.2 times the time it
+     *  needs, a timid one (0) with 2 times, so the timid turns for home sooner and the bold stays out until it is thin. */
+    static double caution(int boldness) { return 1.2 + .8 * (1 - Math.clamp(boldness, 0, 100) / 100.0); }
+
+    /** Time (seconds) to reach a perch {@code distance} blocks away at {@code pace} blocks a tick, plus the last second of
+     *  braking and touching down. */
+    static double perchSeconds(double distance, double pace) { return distance / Math.max(pace * 20, .5) + 1; }
+
+    /** The wings are tiring when the reserve no longer covers the way to the perch with the margin its boldness asks for. */
+    static boolean tiring(double reserve, double distance, double pace, int boldness) {
+        return reserve < caution(boldness) * perchSeconds(distance, pace);
+    }
+
+    /** Energy a second a first flight really costs: unpractised wings waste effort, up to double at no practice, by a share
+     *  ({@code strain}, 0..1) drawn once per flight for how hard the air and its own nerve make it. */
+    static double wingCost(double practice, double strain) {
+        return 1 + Math.clamp(strain, 0, 1) * (1 - Math.clamp(practice, 0, 1));
+    }
+
     static double firstFlightRadius(double capability) { return 3 + 4 * Math.clamp(capability, 0, 1); }
     static double firstFlightLift(double capability) { return 1 + 1.2 * Math.clamp(capability, 0, 1); }
 

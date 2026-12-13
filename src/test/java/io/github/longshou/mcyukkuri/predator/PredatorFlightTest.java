@@ -184,4 +184,34 @@ class PredatorFlightTest {
         assertFalse(refused.active(new PredatorFlight.Visit(visit.child(), 480, 482), 1802));
         assertFalse(refused.active(visit, 2601));
     }
+
+    /** A fledgling's first flight is a range of its own practice, energy and boldness, not one fixed outcome. */
+    @Test void aFirstFlightReserveGrowsWithPracticeAndShrinksWithEnergy() {
+        double hold = 1.063;
+        assertEquals(0, PredatorFlight.wingReserve(95, 1), 1e-9);
+        assertEquals(0, PredatorFlight.wingReserve(95, .9), 1e-9);
+        assertTrue(PredatorFlight.wingReserve(95, 1.2) > PredatorFlight.wingReserve(95, hold));
+        assertTrue(PredatorFlight.wingReserve(95, hold) > PredatorFlight.wingReserve(70, hold));
+        // The energy that just holds the body up is energy / hold^2: spending the whole reserve lands exactly on gravity.
+        assertEquals(95 / (hold * hold), 95 - PredatorFlight.wingReserve(95, hold), 1e-9);
+    }
+
+    @Test void aTimidFledglingTurnsForHomeBeforeABoldOne() {
+        double pace = .12;
+        assertTrue(PredatorFlight.caution(10) > PredatorFlight.caution(90));
+        double reserve = 5, distance = 6;
+        assertTrue(PredatorFlight.tiring(reserve, distance, pace, 10));
+        assertFalse(PredatorFlight.tiring(reserve, distance, pace, 90));
+        // The nearer the perch the later it tires; a perch it cannot reach on the reserve left tires it at once.
+        assertFalse(PredatorFlight.tiring(reserve, 1, pace, 10));
+        assertTrue(PredatorFlight.tiring(0, 1, pace, 100));
+    }
+
+    @Test void unpractisedWingsWasteMoreEffortAndAGustCostsMore() {
+        assertEquals(1, PredatorFlight.wingCost(.5, 0), 1e-9);
+        assertEquals(1, PredatorFlight.wingCost(1, 1), 1e-9);
+        assertEquals(1.47, PredatorFlight.wingCost(.53, 1), 1e-9);
+        assertTrue(PredatorFlight.wingCost(.3, .6) > PredatorFlight.wingCost(.8, .6));
+        assertTrue(PredatorFlight.wingCost(.5, .9) > PredatorFlight.wingCost(.5, .2));
+    }
 }
