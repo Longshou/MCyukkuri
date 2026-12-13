@@ -11,7 +11,7 @@
     "birth": {"clips": ["labor", "boat_labor", "midwife", "postpartum", "first_wake", "hat_hold", "hat_hold_aq", "hat_off_self", "hat_on_self", "hat_off_self_aq", "hat_on_self_aq"], "braid_follow": true, "birth_pose": true},
     "badge": {"clips": ["snatch_pull", "stand_ground", "offer_bite", "eat", "drink", "first_toilet_assist", "newborn_crawl", "nest_harvest", "nest_place", "nest_spread", "greet", "hat_off_aq", "hat_on_aq", "water_plunge", "water_recover"], "braid_follow": true},
     "distress": {"clips": ["hat_stumble", "hat_jostle", "water_plunge", "water_struggle", "water_struggle_tail", "water_flail", "water_flail_tail", "water_gasp", "water_recover", "boat_reassure", "boat_alarm_call", "boat_alarm_wait", "boat_answer_call", "boat_calm", "braid_rescue_reach", "braid_rescue_hold", "braid_rescue_settle", "water_hat_flip", "water_hat_grip", "water_hat_climb", "hat_brim_offer", "hat_hop_up", "water_bob_lunge", "hat_slide_over", "water_mouth_grip", "water_hat_shake", "water_hat_push", "boat_nudge_young", "braid_reach_low"]},
-    "base-motions": {"clips": ["lunge_ram", "glass_press", "nod", "stamp", "walk_look_back", "run", "frail_walk", "weak_crawl", "reject_or_spit", "spit_alone", "farewell", "turn_away_tearful", "snuggle_right", "snuggle_left", "crouch_watch", "crouch_watch_weary", "mood_flutter", "mood_flick", "mood_droop", "cough_mukyu", "rump_dance", "rump_dance_aq", "boat_rump_dance"], "braid_follow": true, "side_profile": true},
+    "base-motions": {"clips": ["lunge_ram", "glass_press", "nod", "stamp", "walk_look_back", "run", "frail_walk", "weak_crawl", "swagger_walk", "swagger_idle", "reject_or_spit", "spit_alone", "farewell", "turn_away_tearful", "snuggle_right", "snuggle_left", "crouch_watch", "crouch_watch_weary", "mood_flutter", "mood_flick", "mood_droop", "cough_mukyu", "rump_dance", "rump_dance_aq", "boat_rump_dance"], "braid_follow": true, "side_profile": true},
     "pet": {"clips": ["think", "nervous", "proud", "joy_jump", "sulk", "hide_face", "beg", "bow", "shy", "doze_off", "struggle", "basket_in", "basket_out", "ignore", "restrain"], "braid_follow": true},
     "territory": {"clips": ["home_declare", "home_declare_timid"], "braid_follow": true},
     "sukkiri": {"clips": ["sukkiri_after_dazed", "sukkiri_after_tender", "sukkiri_after_proud", "sukkiri_after_manic", "sukkiri_pair_loop", "sukkiri_mamu_loop", "sukkiri_pair_climax", "sukkiri_mamu_climax", "sukkiri_alice_loop", "sukkiri_held_loop", "sukkiri_held_climax", "sukkiri_alice_chase"], "braid_follow": true},
@@ -7289,6 +7289,41 @@
         "injured or burned-sole crawl (PresentationArbiter walking/panic when isCrawling and weak or footBurned)"
       ]
     },
+    "swagger_walk": {
+      "label": "嚣张走",
+      "duration": 1.04,
+      "loop": true,
+      "requires": ["all"],
+      "height_keys": [[0, 1.02], [0.18, 1.036], [0.30, 1.042], [0.44, 1.026], [0.52, 1.02], [0.70, 1.036], [0.82, 1.042], [0.96, 1.026], [1.04, 1.02]],
+      "swell_keys": [[0, 1.012], [0.30, 1.018], [0.52, 1.012], [0.82, 1.018], [1.04, 1.012]],
+      "pitch_keys": [[0, 3.0], [0.16, 4.0], [0.30, 3.8], [0.44, 2.8], [0.52, 3.0], [0.68, 4.0], [0.82, 3.8], [0.96, 2.8], [1.04, 3.0]],
+      "yaw_keys": [[0, 0.0], [0.16, 8.5], [0.28, 11.0], [0.42, 5.0], [0.52, 0.0], [0.68, -8.5], [0.80, -11.0], [0.94, -5.0], [1.04, 0.0]],
+      "roll_keys": [[0, 0.0], [0.14, 4.8], [0.28, 6.5], [0.42, 3.2], [0.52, 0.0], [0.66, -4.8], [0.80, -6.5], [0.94, -3.2], [1.04, 0.0]],
+      "reach_keys": [[0, -0.008], [0.18, 0.016], [0.30, 0.024], [0.44, 0.004], [0.52, -0.008], [0.70, 0.016], [0.82, 0.024], [0.96, 0.004], [1.04, -0.008]],
+      "sway_keys": [[0, 0.0], [0.16, -0.042], [0.28, -0.056], [0.42, -0.025], [0.52, 0.0], [0.68, 0.042], [0.80, 0.056], [0.94, 0.025], [1.04, 0.0]],
+      "faces": [],
+      "lore": "Project design (WT-32 bandit look B; generic cocky strut): upright chin-up swagger walk for bold/arrogant adults and roaming bandits. Chin held up (+2.8 to +4.0 deg pitch), assertive lateral swagger roll (+/-6.5 deg, |pitch|+|roll| <= 10.5 deg within the 12 deg whole-body budget), deliberate +/-11 deg yaw twist and lateral weight shift per stride, puffed upright carriage (scaleY 1.032-1.061, zero squash, grounded every sample). GaitClock reference speed 0.065 blocks/tick (1.04 s full left-right cycle); face belongs to the caller.",
+      "triggers": [
+        "calm swaggering walk of bold/cocky adults and roaming bandits (PresentationArbiter walking)"
+      ]
+    },
+    "swagger_idle": {
+      "label": "嚣张待机",
+      "duration": 2.8,
+      "loop": true,
+      "requires": ["all"],
+      "height_keys": [[0, 1.022], [0.70, 1.040], [1.40, 1.022], [2.10, 1.040], [2.80, 1.022]],
+      "swell_keys": [[0, 1.012], [0.70, 1.018], [1.40, 1.012], [2.10, 1.018], [2.80, 1.012]],
+      "pitch_keys": [[0, 3.0], [0.56, 3.6], [1.12, 3.2], [1.40, 2.8], [1.96, 3.6], [2.48, 3.2], [2.80, 3.0]],
+      "yaw_keys": [[0, 0.0], [0.44, 16.0], [1.08, 15.0], [1.40, 0.0], [1.72, -16.0], [2.36, -15.0], [2.80, 0.0]],
+      "roll_keys": [[0, 0.0], [0.56, 3.8], [1.08, 4.0], [1.40, 0.0], [1.96, -3.8], [2.48, -4.0], [2.80, 0.0]],
+      "sway_keys": [[0, 0.0], [0.56, -0.028], [1.08, -0.032], [1.40, 0.0], [1.96, 0.028], [2.48, 0.032], [2.80, 0.0]],
+      "faces": [],
+      "lore": "Project design (WT-32 bandit look B; generic cocky idle): upright chin-up standing posture for bold/arrogant adults and roaming bandits. Chin held up (+2.8 to +3.6 deg pitch), slow cocky lateral sway (+/-4.0 deg roll, |pitch|+|roll| <= 7.6 deg within the 12 deg whole-body budget), periodic deliberate left-right territorial scan (+/-16 deg yaw with sizing-up holds), puffed upright breathing (scaleY 1.034-1.059, zero squash, grounded every sample). Face belongs to the caller.",
+      "triggers": [
+        "calm swaggering idle of bold/cocky adults and roaming bandits (PresentationArbiter stationaryAction)"
+      ]
+    },
     "reject_or_spit": {
       "label": "吐出拒食",
       "duration": 3.0,
@@ -9055,7 +9090,9 @@
     "rump_dance",
     "offer_plea",
     "offer_split",
-    "pinned_struggle"
+    "pinned_struggle",
+    "swagger_walk",
+    "swagger_idle"
   ],
   "braid_use": {
     "note": "Project design (user 2026-11-05 feedback 2: what the braid already holds decides what it can do): clips whose own authored braid grips, carries or strokes something (the hat, a child, a brim, the water; in the water she flails and swims with it while the stack stays in her hat) use the braid, so the game never lays the held stack's hold over them; a held stack shows there only by the clip's own props.item, otherwise it stays stowed in her hat and is not drawn. A hat clip with `hat.stick` (her own hat on and off at the water, the clips the game plays while she holds the stick) keeps the stick in the tuft: it lies along the brim the tuft hooks, its long end along the keyed direction in the worn hat's frame ([t, x, y, z]: out to her braid side on the worn brim, out over the water on the hat set down; re-aimed in the tuft while the hat swings over) and turning with the hat, so the stick never leaves the braid, never pops and never crosses her face (user 2026-11-05 feedback 2; user 2026-11-04 feedback 6: held in the braid, not hidden). Markers `braid_busy` (the braid has left the hold by here) and `braid_free` (from here it returns to the hold by the clip's end) let a one-shot clip hand the braid over from and back to the hold. Exported as the clip field braid_use.",
