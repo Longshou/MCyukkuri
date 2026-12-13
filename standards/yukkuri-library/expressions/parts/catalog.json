@@ -1834,14 +1834,12 @@
    ],
    "desc": "tight puckered lips on the closed-eye puff"
   },
-  "mouth.pursed": {
+  "mouth.puff_open": {
    "slot": "mouth",
    "files": [
-    "ca4a4428e65d3f40b06e"
+    "218a583d7396d0e6d8c0"
    ],
    "fits": [
-    "effort",
-    "hold",
     "threat"
    ],
    "intensity": [
@@ -1859,7 +1857,33 @@
     "plain",
     "playful"
    ],
-   "desc": "short level seam pressed shut between soft cheek folds for effort or puffing"
+   "desc": "curved cheek folds bracketing a level sealed lip for an open-eyed puff"
+  },
+  "mouth.pursed": {
+   "slot": "mouth",
+   "files": [
+    "f8aab6870cbc78ff6391"
+   ],
+   "fits": [
+    "effort",
+    "hold"
+   ],
+   "intensity": [
+    1,
+    3
+   ],
+   "forbid": [
+    "affection",
+    "asleep",
+    "content",
+    "dead",
+    "delight",
+    "dying",
+    "glad",
+    "plain",
+    "playful"
+   ],
+   "desc": "short level warm-brown seam pressed shut for effort or holding on"
   },
   "mouth.small_arch_frown": {
    "slot": "mouth",

@@ -5,7 +5,7 @@
   "args": [],
   "code": {
     "standards/yukkuri-library/expressions/derived/faces.py": "0da4f8d74a951335cd139486dd857ed03a772421",
-    "standards/yukkuri-library/tools/face_palette.py": "8dedb1b3828bf24f6b42853350ad6882b0e008fa"
+    "standards/yukkuri-library/tools/face_palette.py": "6712237755fa9f1ecb339aeb83108d7d28ec5046"
   },
   "inputs": {
     "files": {

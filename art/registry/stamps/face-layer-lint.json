@@ -11,7 +11,7 @@
   },
   "inputs": {
     "buckets": {
-      "src/main/resources/assets/mcyukkuri/textures/": "5c748a7cc9783443a287fbf03a819e137d0de63a097c1934be30b658c97ee212",
+      "src/main/resources/assets/mcyukkuri/textures/": "055f0f516c96accfff196e31abb7ed65a45b10cfbab7922523a3b90d47c2013b",
       "src/main/resources/assets/mcyukkuri/yukkuri/": "03e32b4bd311e42ac1b962a5a7a09fbce565e13ec75da0615fc6916cdd0938e1",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "199dcf2361d9bdf0277022f11fa2ca1beb0d8fb8562124061a487cea02e0c057"
     }
@@ -26,7 +26,7 @@
   ],
   "reads": {
     "buckets": {
-      "src/main/resources/assets/mcyukkuri/textures/": "989cef386bf3e2a1a72024c610ac9116559edf0b30d05aa083fc0e0d79779359",
+      "src/main/resources/assets/mcyukkuri/textures/": "e7c780535553da2ce7a015a1b18a0ee49455e6ab3ceb9fa94c6389674be35f99",
       "src/main/resources/assets/mcyukkuri/yukkuri/": "03e32b4bd311e42ac1b962a5a7a09fbce565e13ec75da0615fc6916cdd0938e1",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "199dcf2361d9bdf0277022f11fa2ca1beb0d8fb8562124061a487cea02e0c057"
     }
@@ -59,10 +59,10 @@
     "src/main/resources/assets/mcyukkuri/yukkuri": "22bd7990c18f"
   },
   "producers": {
-    "alice-appearance": "9f8d56f858882c27",
-    "ecology-expressions": "fa99af5105010752",
+    "alice-appearance": "10422eb05eec8de4",
+    "ecology-expressions": "47ff4d6ed1039a8f",
     "predator-assets": "b9edbf276651e404",
-    "rare-forms": "8e83eb1a241933e7",
+    "rare-forms": "8e072f64934e4c55",
     "subspecies": "d780b4b78cf01e51"
   }
 }

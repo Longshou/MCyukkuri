@@ -8,7 +8,7 @@
     "open_smile"
   ],
   "standard_confirmation": "standards/yukkuri-library/provenance/standard-expressions.json",
-  "standard_confirmation_sha256": "190a1c5ecd134a6dc4baf2c083499d9e4638e3ea4eee9d2e0bb8baaec674b941",
+  "standard_confirmation_sha256": "1b83e45f440ee8dc1169425e7844a9f46ea8cb8f3c90c59e478e63708bb9117a",
   "entities": {
     "reimu": {
       "model": "src/main/resources/assets/mcyukkuri/yukkuri/reimu.json",

@@ -169,7 +169,7 @@
   "reads": {
     "buckets": {
       "scripts/": "97ca09c1affe9f86e07e83371ef387d9904e2e758d62109320ec082a658d69d2",
-      "src/main/resources/assets/mcyukkuri/textures/": "82fdda5dfb2e5c7b097f40a6cb13266a302b517a289cef1541e9879d9c3c7bca",
+      "src/main/resources/assets/mcyukkuri/textures/": "783b5d22d66684642f93d8a6429b61eb669dfff9da3404a6f4b9661651dc3c85",
       "src/main/resources/assets/mcyukkuri/yukkuri/": "03e32b4bd311e42ac1b962a5a7a09fbce565e13ec75da0615fc6916cdd0938e1",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "b6ea1b0714af5d9ed9d3b376c48546679df2d71f7566302c76250032dc26d84c",
       "src/main/resources/assets/mcyukkuri/yukkuri_props/": "f1ad659d789b44fd0da5c940cc9be385b3e87ee5bff63c5eb468abc0f7e27dda",

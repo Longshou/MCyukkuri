@@ -11,7 +11,7 @@ Finalized per user verdicts (2026-12-08 15:20, 18:40 & mouth round):
   - mouth_full (F17): C (含食偏腮: standard neutral eyes, 1px soft arch brow y=3..4 in #48352e, mirrored standard
     83cd598f7e/bd95916065 blush, soft 14x12 1px warm-brown #805044 closed lip with single-side food-bulge cheek arc at y=2..6).
   - puff_open (N019): user-selected A: lowered standard neutral eyes out of bangs, standard angry V-brows 4a98859cf9/87649084e1
-    (1px, y=2..5, #48352e, zero offset), the standard blush and the level pursed seam with soft cheek folds.
+    (1px, y=2..5, #48352e, zero offset), a deep flush and curved cheek folds pressing against the level seam.
 
     python standards/yukkuri-library/tools/author_face_redraw.py [--check]
 """
@@ -110,7 +110,8 @@ STD = dict(
     soft_tall_calm_brow_r='e422dc0686',
     angry_brow_l='4a98859cf9',
     angry_brow_r='b264b54ca9',
-    pursed_mouth='ca4a4428e6',
+    puff_open_mouth='218a583d73',
+    flush_l='cef8e0a1eb', flush_r='088dd556db',
     orig_dull_eye='6b26a19b89',
     open_smile_mouth='288585a94c',
 )
@@ -169,12 +170,12 @@ FACES = {
         base='neutral', label='睁眼噗咕', group='生气 / 鼓脸',
         slots={'face_eye_left': 'neutral_eye', 'face_eye_right': 'neutral_eye',
                'face_brow_left': 'angry_brow_l', 'face_brow_right': 'angry_brow_r',
-               'face_blush_left': 'normal_blush_l', 'face_blush_right': 'normal_blush_r',
-               'face_mouth': 'pursed_mouth', 'face_effect_mouth': 'blank'},
+               'face_blush_left': 'flush_l', 'face_blush_right': 'flush_r',
+               'face_mouth': 'puff_open_mouth', 'face_effect_mouth': 'blank'},
         offsets={'face_eye_left': {'position': [0, -0.06, 0]},
                  'face_eye_right': {'position': [0, -0.06, 0]},
                  'face_mouth': {'position': [0, -0.053, 0], 'scale': [0.75, 0.85, 1]}},
-        note='Open eyes, angry V-brows, standard peach blush and mouth.pursed with the puff mouth offsets',
+        note='Open eyes, angry V-brows, deep flush and curved cheek folds pressing against a level lip seam',
         art='Project design; open-eyed puff with pressed lips',
         decision=dict(status='accepted', date='2026-12-09', note='用户选用 A 并按嘴线定案直接复用闭眼噗咕（puff）同款暖褐嘴零件与偏移'),
         review_code='N019',

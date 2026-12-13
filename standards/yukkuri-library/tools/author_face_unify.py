@@ -347,13 +347,27 @@ MOUTH_ART = {
         '..............',
         '..............',
     ],
-    # The pink side folds press against a closed four-pixel seam.
+    # Rosy cheek outlines curve in towards the same closed lip line as pursed.
+    'mouth_puff_open': [
+        'SS..........SS',
+        '.SS........SS.',
+        '..S........S..',
+        '..S.WWWWWW.S..',
+        '..S........S..',
+        '.SS........SS.',
+        'SS..........SS',
+        '..............',
+        '..............',
+        '..............',
+        '..............',
+        '..............',
+    ],
     'mouth_pursed': [
         '..............',
         '..............',
-        '...TT....TT...',
-        '....TWWWWT....',
-        '...TT....TT...',
+        '..............',
+        '....WWWWWW....',
+        '..............',
         '..............',
         '..............',
         '..............',
@@ -1038,7 +1052,7 @@ BLUSH_HAPPY = frozenset({
     'happy', 'open_smile', 'closed_smile', 'satisfied', 'smug', 'sparkle', 'sukkiri_tender',
 })
 BLUSH_FLUSH = frozenset({
-    'angry_stare', 'ashamed', 'flushed_smile', 'flushed_tongue', 'licking', 'shy_peek',
+    'angry_stare', 'ashamed', 'flushed_smile', 'flushed_tongue', 'licking', 'puff_open', 'shy_peek',
     'sukkiri_dazed', 'sukkiri_grin', 'sukkiri_manic', 'sukkiri_smug', 'sukkiri_squeeze',
     'teary_tongue', 'teary_tongue_b',
 })
@@ -1193,7 +1207,7 @@ MOUTH_OVERRIDES = {
     'dry_dead': 'mouth_dry_dead',
     # Warm-brown #805044 on soft/small closed mouths
     'puff': 'mouth_puff',
-    'puff_open': 'mouth_pursed',
+    'puff_open': 'mouth_puff_open',
     'pursed': 'mouth_pursed',
     'mouth_full': 'mouth_cheek_stuffed',
     'mouth_full_worried': 'mouth_cheek_worried',

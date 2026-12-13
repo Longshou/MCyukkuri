@@ -87,7 +87,7 @@
   "inputs": {
     "buckets": {
       "art/source/motion-corrections/": "380f3ad3e4b07959c37603596dbd03a14bff1787c014e389e9ef10497fcab20a",
-      "src/main/resources/assets/mcyukkuri/textures/": "b3843bbf92080b09a9385ddd227d30d4adeb59422d1ea744dbc408398ff632ab",
+      "src/main/resources/assets/mcyukkuri/textures/": "4882eb2729382119d27323504cca20a794e2e680222783e44e4fec9bd6607357",
       "src/main/resources/assets/mcyukkuri/yukkuri/": "5934780521158ba9febea0e6c9910b0db1904b4eda7c7c6e0843d6ab46759a11",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "776731089ae2346bbfa548f7ae5b6f608fab81ded9bf88c570c9ddd60cf47ab3",
       "src/main/resources/assets/mcyukkuri/yukkuri_props/": "f1ad659d789b44fd0da5c940cc9be385b3e87ee5bff63c5eb468abc0f7e27dda",
@@ -148,9 +148,9 @@
   "ledger": {
     "path": "art/source/motion-corrections/manifest.json",
     "kind": "motion_corrections",
-    "blob": "4a063eab1e202c08ff40686b153a9349767d6d84",
+    "blob": "4afe1e0743a48348a245ade1cb6e1bf5f3df31fe",
     "inputs_digest": "b1730651519fec2e44469d51001b16a3eaf408ade39c7508e84254151e467b26",
-    "outputs_digest": "920590ca7a982a2558bcfb9f904fbcc4284dc35f4026f05568d972b14c91ea16"
+    "outputs_digest": "a8b022e2ad0690ac0dc7a1e902127eb18399d418417faa6cc86290fc231e303b"
   },
   "input_slices": {
     "texture_names": "bf7509a89eae15844f47cfa513c41211d9f760f5fbe7402558a5fe934ac5c5c1"

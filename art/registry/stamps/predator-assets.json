@@ -11,10 +11,10 @@
   },
   "inputs": {
     "buckets": {
-      "standards/yukkuri-library/subspecies/predator/": "63c89b3c2c532849cfbb77ca02b8181c9ebd55f8630ebc47359c881322cfc23d",
-      "standards/yukkuri-library/subspecies/predator/assembled/flandre/": "38fe9efa1dea6c4d1f0126add86a91435b59b62c60c713551dc572f5dc7ab87a",
+      "standards/yukkuri-library/subspecies/predator/": "61809807abab3f6d623446d00f29aea0cc1a39a652d8708886bba5d548793d91",
+      "standards/yukkuri-library/subspecies/predator/assembled/flandre/": "bac82d560460ab0ec885a8eed58ad70e2a0d5d39af5c152a80796950a438074a",
       "standards/yukkuri-library/subspecies/predator/assembled/predator_remilia/": "8cbf5f0c895a10d1f7956ad7ea352160b8804a437e1cafdea115464dabd38405",
-      "standards/yukkuri-library/subspecies/predator/assembled/remilia/": "c44e0bb9ded3bf2b80f06a1c55be957d3c026176570a8492cb56d0b7434fe961"
+      "standards/yukkuri-library/subspecies/predator/assembled/remilia/": "b89471514feae8b3307e6c8dc981eac445e04545f44796a0d7d7f3029e4882de"
     }
   },
   "outputs": {
@@ -68,7 +68,7 @@
       "standards/yukkuri-library/ecology/house-yukkuri/config.json": "ac59ed426a17b3dbdce9bb1c09be0a453662e27b",
       "standards/yukkuri-library/ecology/house-yukkuri/mesh_geometry.py": "a3b2b286f4c6a4326b5f28c278b126e7b4973edf",
       "standards/yukkuri-library/geometry.py": "3003d74495ddd26a33f6f51d3313c02d2626f85e",
-      "standards/yukkuri-library/tools/face_palette.py": "8dedb1b3828bf24f6b42853350ad6882b0e008fa"
+      "standards/yukkuri-library/tools/face_palette.py": "6712237755fa9f1ecb339aeb83108d7d28ec5046"
     }
   },
   "listed": {},

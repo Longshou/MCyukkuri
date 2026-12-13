@@ -6,14 +6,14 @@
   "code": {
     "standards/yukkuri-library/drafts/body-marks/hair-wounds/dry_face.py": "67be5667a130f536680b9de1365996e78699a4b8",
     "standards/yukkuri-library/drafts/remains/build.py": "20160e3825ae0ecb1780d1d7a3d78149bfa92bfb",
-    "standards/yukkuri-library/tools/face_palette.py": "8dedb1b3828bf24f6b42853350ad6882b0e008fa"
+    "standards/yukkuri-library/tools/face_palette.py": "6712237755fa9f1ecb339aeb83108d7d28ec5046"
   },
   "inputs": {
     "buckets": {
       "src/main/resources/assets/mcyukkuri/yukkuri/": "03e32b4bd311e42ac1b962a5a7a09fbce565e13ec75da0615fc6916cdd0938e1",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "8dd26675d044d5ce5462722f6eb3bf9b31a1d96b9c12b717c42a21577c3b8443",
       "standards/yukkuri-library/drafts/remains/": "2f9beb77f21ed679b077a13f3050699e710e22737fddc978fcdc7c65327f908a",
-      "standards/yukkuri-library/expressions/presets/": "d6db79862ca39a5d9e339e2a8c6edb71739a4ee225d93b9a222f2464780ac26d"
+      "standards/yukkuri-library/expressions/presets/": "964e1f81c5e110b304132cdfc4d46d0361d08cc009cf6817ef21a6ca78aebf40"
     }
   },
   "outputs": {
@@ -196,9 +196,9 @@
       "standards/yukkuri-library/body-standard/": "b91f5c8441583ae4b957e3a7a79d063d6c289b143b535ffe2157d903e784234c",
       "standards/yukkuri-library/drafts/remains/": "bd7550322b22012d8e85df134a1b57431fb115e5942948ab505a31ace65e8982",
       "standards/yukkuri-library/ecology/house-yukkuri/": "b4a536879b7d3abd0a92f8933898dd609655a720e104834964e42963c85b45f9",
-      "standards/yukkuri-library/expressions/parts/": "41a7b6de7e9ae41f81741332ea3376ab22b77482587108d87d2f01c5c231a85f",
+      "standards/yukkuri-library/expressions/parts/": "1ebfba0338bfa35aeaa5335968c9ada12f5958b7958efb45c3f8981279d42ff3",
       "standards/yukkuri-library/expressions/presets/": "ac1ee3065d0211135faf429d27a4924cea0affe49825216ab51e0ee048d2cdf2",
-      "standards/yukkuri-library/provenance/": "7cea3f5f30c449a8db6ceaa9b4ee5bb477a49666f8fd9fea3718f89cab85aef9",
+      "standards/yukkuri-library/provenance/": "edc17fef12da8b292b936bdef0ec56ccb4d7d51dbe940a8422e97c87cc50569e",
       "standards/yukkuri-library/subspecies/predator/": "160fcc6979b97a21f4ff8422ef5e176e8f52c2c2282e45f3c7e49e01db77f9c2",
       "standards/yukkuri-library/subspecies/predator/assembled/flandre/": "f28c428c4962aa0e3797b531bcbed14afa508a0c51c2a134e08df20ae5ba2f3b",
       "standards/yukkuri-library/subspecies/predator/assembled/remilia/": "a2d06631063bd37903079c06003b3e6aeb74f7479398d671b7eb89e14a2c3c55",
@@ -208,9 +208,9 @@
   },
   "listed": {},
   "producers": {
-    "alice-appearance": "9f8d56f858882c27",
+    "alice-appearance": "10422eb05eec8de4",
     "predator-assets": "b9edbf276651e404",
-    "rare-forms": "8e83eb1a241933e7",
+    "rare-forms": "8e072f64934e4c55",
     "subspecies": "d780b4b78cf01e51"
   }
 }
