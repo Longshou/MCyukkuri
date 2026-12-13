@@ -89,7 +89,7 @@ public final class PlacedTreasureEntity extends Entity {
         level().playSound(null, at.x, at.y, at.z, SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, .3f, 1.1f);
         if (!player.getInventory().add(stack)) player.drop(stack, false);
         GameplayLog.event(this, "treasure", "display pickup player={} item={} count={} owner={} at={}", player.getUUID(),
-                item().getItem(), item().getCount(), owner, GameplayLog.at(at));
+                stack.getItem(), stack.getCount(), owner, GameplayLog.at(at));
         TreasureLife.displayTaken(player, (ServerLevel) level(), owner, at);
         return true;
     }

@@ -66,8 +66,8 @@ public final class TreasureLife extends Goal implements MotorOwner {
     private static final int COUNT_CACHE = 10;
     /** A list time far enough back that the next look is always fresh (not Long.MIN_VALUE, which overflows the age). */
     private static final long NEVER = -1_000_000;
-    /** Where one treasure is put down: the standing cell and the point the head turns to. */
-    private record Spot(Vec3 stand, Vec3 at, BlockPos bed) {}
+    /** One standing place at the nest: the bed it lies by, the doorway heading, the mouth's reach and the floor's height there. */
+    private record Spot(Vec3 stand, BlockPos bed, float inward, double reach, double floor) {}
 
     private final YukkuriEntity entity;
     private ItemEntity target;
@@ -75,6 +75,10 @@ public final class TreasureLife extends Goal implements MotorOwner {
     private int cooldown, scanWait, gazeWait, elapsed;
     private double closestHome;
     private Spot spot;
+    /** The point the head turns to, fixed once the body stands at the spot and the free landing is known. */
+    private Vec3 aim;
+    /** Which of the nest's standing places it has reached: a place that turns out taken or unreachable sends it on to the next. */
+    private int standIdx;
     private PlaceMouthItem placeAction;
     private boolean placing;
     private long listedAt = NEVER;
@@ -117,17 +121,19 @@ public final class TreasureLife extends Goal implements MotorOwner {
     }
 
     public static boolean treasure(ItemStack stack) { return !stack.isEmpty() && stack.is(TAG); }
-    /** Direct insertion (status writer): the treasure is laid where it stands, or at the nest. */
-    public boolean add(ItemStack stack) {
-        if (!treasure(stack) || full()) return false;
+    /** Direct insertion (status writer): the treasure is laid where it stands, or at the nest. Null when stored, else why not. */
+    @Nullable public String add(ItemStack stack) {
+        if (!treasure(stack)) return "not a treasure item";
+        if (full()) return "already holding three, or the home is not loaded";
         var home = Homes.of(entity);
         var bed = home == null ? null : home.bed(entity.getUUID());
         var from = bed == null ? entity.position() : home.restSpot(bed);
-        var ground = ItemContact.releaseSurface(entity, from.add(0, .3, 0));
-        if (ground == null || PlacedTreasureEntity.place(level(), stack, ground, entity.getYRot(), entity.getUUID()) == null) return false;
+        var ground = ItemContact.releaseSurface(entity, from.add(0, .3, 0), from.y);
+        if (ground == null) return "no floor to lay it on";
+        if (PlacedTreasureEntity.place(level(), stack, ground, entity.getYRot(), entity.getUUID()) == null) return "the world refused the display";
         relist();
         GameplayLog.event(entity, "treasure", "stored item={} count=1 held={}", stack.getItem(), count());
-        return true;
+        return null;
     }
     private ServerLevel level() { return (ServerLevel) entity.level(); }
 
@@ -268,41 +274,72 @@ public final class TreasureLife extends Goal implements MotorOwner {
                 closestHome = dist * dist;
                 elapsed = 1;
             }
-            if (SurfaceApproach.walkResult(entity, spot.stand(), null, 1.0) == SurfaceApproach.Result.BLOCKED) stop();
+            if (SurfaceApproach.walkResult(entity, spot.stand(), null, 1.0) == SurfaceApproach.Result.BLOCKED) nextStand();
             return;
         }
         SurfaceApproach.stopWalking(entity);
-        float yaw = SurfaceApproach.yaw(entity.position(), spot.at());
+        if (aim == null) {
+            // The real landing is under the mouth of the body as it stands now, so it is chosen here and not at the pick-up.
+            var dir = TreasureSpots.direction(plan(entity.position()), spot.reach(), spot.inward(), lying(), p -> lands(p, spot.floor()));
+            if (dir == null) { nextStand(); return; }
+            aim = entity.position().add(dir.x(), 0, dir.z());
+        }
+        float yaw = SurfaceApproach.yaw(entity.position(), aim);
         if (Math.abs(Mth.wrapDegrees(yaw - entity.yBodyRot)) > Face.FACE_ARRIVED) {
             if (entity.motor().owner() != this || entity.motor().current() == null) entity.motor().run(this, new Face(yaw));
             return;
         }
-        placeAction = new PlaceMouthItem(Purpose.FIND, new Site(spot));
+        placeAction = new PlaceMouthItem(Purpose.FIND, new Site(spot, aim));
         if (entity.motor().run(this, placeAction)) {
             placing = true;
             elapsed = 1;
         } else stop();
     }
 
-    /** The treasure leaves the mouth onto the nest floor beside the bed: the owner's own home, never anyone else's. */
+    /**
+     * The next place in the owner's own nest from which a treasure can be set down: judged from the home (the bed's floor height and the
+     * rest spot), not from where the owner picked the find up, so every find that reaches home has a place.
+     */
     private Spot spot() {
         var home = Homes.of(entity);
         var bed = home == null ? null : home.bed(entity.getUUID());
         if (bed == null) return null;
-        Vec3 stand = home.restSpot(bed);
-        float inward = SurfaceApproach.yaw(stand, Vec3.atBottomCenterOf(home.entrance()));
+        Vec3 rest = home.restSpot(bed);
+        float inward = SurfaceApproach.yaw(rest, Vec3.atBottomCenterOf(home.entrance()));
         double reach = Math.max(.18, MouthPlacement.position(entity).subtract(entity.position()).horizontalDistance());
-        var lying = displays();
-        // The first free place toward the doorway, then to each side and further round: one treasure never covers another.
-        for (float turn : new float[] {0, 50, -50, 100, -100, 150, -150}) {
-            double angle = Math.toRadians(inward + turn);
-            var dir = new Vec3(-Math.sin(angle), 0, Math.cos(angle));
-            var point = stand.add(dir.scale(reach));
-            if (lying.stream().anyMatch(d -> d.position().subtract(point).horizontalDistance() < .4)
-                    || !ItemContact.hasReleaseSupport(entity, point.add(0, .25, 0))) continue;
-            return new Spot(stand, stand.add(dir), bed);
+        var stands = TreasureSpots.stands(plan(rest), inward);
+        for (; standIdx < stands.size(); standIdx++) {
+            var stand = new Vec3(stands.get(standIdx).x(), rest.y, stands.get(standIdx).z());
+            if (standIdx > 0 && !fits(stand)
+                    || TreasureSpots.direction(stands.get(standIdx), reach, inward, lying(), p -> lands(p, rest.y)) == null) continue;
+            return new Spot(stand, bed, inward, reach, rest.y);
         }
         return null;
+    }
+
+    /** This spot was taken, crowded or unreachable: on to the next place round the bed. */
+    private void nextStand() {
+        standIdx++;
+        spot = null; aim = null;
+        closestHome = Double.POSITIVE_INFINITY;
+        elapsed = 1;
+        SurfaceApproach.stopWalking(entity);
+    }
+
+    private static TreasureSpots.Point plan(Vec3 at) { return new TreasureSpots.Point(at.x, at.z); }
+    private List<TreasureSpots.Point> lying() { return displays().stream().map(d -> plan(d.position())).toList(); }
+
+    /** The body can stand there: no block overlaps it at that height. */
+    private boolean fits(Vec3 stand) {
+        var box = entity.getBoundingBox().move(stand.subtract(entity.position())).deflate(.05);
+        return !level().getBlockCollisions(entity, box).iterator().hasNext();
+    }
+
+    /** A picture can lie flat at {@code point}: dry floor at the nest's height and no block over its 0.4 square. */
+    private boolean lands(TreasureSpots.Point point, double floor) {
+        var box = new AABB(point.x() - .2, floor + .02, point.z() - .2, point.x() + .2, floor + .3, point.z() + .2);
+        return ItemContact.releaseSurface(entity, new Vec3(point.x(), floor + .25, point.z()), floor) != null
+                && !level().getBlockCollisions(null, box).iterator().hasNext();
     }
 
     /** The one treasure has left the mouth and lies on the floor: it is stored, and only now the find is celebrated. */
@@ -326,8 +363,9 @@ public final class TreasureLife extends Goal implements MotorOwner {
     /** The mouth lets go of one treasure on the supported floor under it and the display takes its place in the same tick. */
     private final class Site implements PlaceMouthItem.Site {
         private final Spot place;
-        Site(Spot place) { this.place = place; }
-        @Override public Vec3 at() { return place.at(); }
+        private final Vec3 at;
+        Site(Spot place, Vec3 at) { this.place = place; this.at = at; }
+        @Override public Vec3 at() { return at; }
         @Override public Feasibility mouthAt(YukkuriEntity actor, Vec3 mouth) { return Feasibility.pass(); }
         @Override public Entity release(YukkuriEntity actor, ItemStack one) {
             var ground = ItemContact.releaseSurface(actor, MouthPlacement.position(actor));
@@ -343,7 +381,7 @@ public final class TreasureLife extends Goal implements MotorOwner {
         if (entity.motor().owner() == this) entity.motor().cancel(this, "treasure_stop");
         placing = false;
         placeAction = null;
-        spot = null;
+        spot = null; aim = null; standIdx = 0;
         // A find that could not be taken home is put down where the individual stands, never destroyed.
         if (!carried().isEmpty() && entity.isAlive() && !entity.level().isClientSide && !entity.blockPosition().equals(blockedDropAt)) {
             if (entity.component(YukkuriComponents.MOUTH).releaseItems(Purpose.FIND, 40)) {

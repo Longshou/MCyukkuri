@@ -18,7 +18,7 @@
   "inputs": {
     "buckets": {
       "scripts/": "895b9891daa1f664203897055e2bc5f1edb8decac186a9e5b58701543239c5ef",
-      "src/main/java/io/github/longshou/": "9bd7018da6fe58897df78da99c4fba8a2d0d3f58528750d6178cc82a92cab682"
+      "src/main/java/io/github/longshou/": "fabb465d6ca5e8f3ac3d3acf173c2d49af4b5731be580e2dca4dd70b2f30813e"
     }
   },
   "outputs": {
@@ -32,7 +32,7 @@
   "reads": {
     "buckets": {
       "scripts/": "895b9891daa1f664203897055e2bc5f1edb8decac186a9e5b58701543239c5ef",
-      "src/main/java/io/github/longshou/": "9bd7018da6fe58897df78da99c4fba8a2d0d3f58528750d6178cc82a92cab682",
+      "src/main/java/io/github/longshou/": "fabb465d6ca5e8f3ac3d3acf173c2d49af4b5731be580e2dca4dd70b2f30813e",
       "standards/yukkuri-library/expressions/": "f0afe4aa4164447a5c45630496b6e68164c62f1f85d3a88d59ab405f40427e87"
     }
   },
@@ -45,7 +45,7 @@
     "src/main/java/io/github/longshou/mcyukkuri/aquatic": "c690ad9a3c45",
     "src/main/java/io/github/longshou/mcyukkuri/badge": "6e21ba235c22",
     "src/main/java/io/github/longshou/mcyukkuri/body": "9e07e7b49cd2",
-    "src/main/java/io/github/longshou/mcyukkuri/client": "19f8a71d5b39",
+    "src/main/java/io/github/longshou/mcyukkuri/client": "9f94a5bddc22",
     "src/main/java/io/github/longshou/mcyukkuri/client/aquatic": "8da488c4ce19",
     "src/main/java/io/github/longshou/mcyukkuri/client/capture": "026de8d0336c",
     "src/main/java/io/github/longshou/mcyukkuri/client/capture/mixin": "4dec92c31fe1",
@@ -96,7 +96,7 @@
     "src/main/java/io/github/longshou/mcyukkuri/settlement/mixin": "37a8d2561e42",
     "src/main/java/io/github/longshou/mcyukkuri/settlement/site": "10c779c7752a",
     "src/main/java/io/github/longshou/mcyukkuri/shop": "cec1eebd3da6",
-    "src/main/java/io/github/longshou/mcyukkuri/social": "7c600ad50e14",
+    "src/main/java/io/github/longshou/mcyukkuri/social": "ba3e538efd44",
     "src/main/java/io/github/longshou/mcyukkuri/status": "917f2de53343",
     "src/main/java/io/github/longshou/mcyukkuri/status/mixin": "535641b8effd",
     "src/main/java/io/github/longshou/mcyukkuri/subspecies": "c0426313ebf8",
