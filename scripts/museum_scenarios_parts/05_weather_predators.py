@@ -1560,12 +1560,14 @@ def _explorers(scene):
     # The walk home with a find is a teen captain (still juvenile; a small child with her mother out of sight would cry lost, which
     # would be the scene's main event) and a small child scout, who cannot keep up with a teen and goes home alone after losing her.
     stage = 'teen' if scene == 'marisa_explore' else 'child'
-    # With the mother, everyone stands right at the glass wall (one layer, straight across): the call carries through it only that near.
-    cx, cz = (-15, 2) if scene == 'marisa_explore' else (-12, 1)
+    # The family lives in the den: the captain and her sibling scout stand just outside its door (the doorway faces the trail), the mother
+    # is inside beside her sleeping baby. The dangerous walk's pair stands in the open as before.
+    cx, cz = (-19, 2) if scene == 'marisa_explore' else (-12, 1)
+    mother = kin_of(Mother=uid(scene, 'parent')) if scene == 'marisa_explore' else ''
     return [yk('marisa', cx, cz, 'captain', uuid=uid(scene, 'captain'), lead=True, label='队长', yaw=-90, stage=stage,
-               boldness=85, intelligence=75, kin=kin_of(Mother=uid(scene, 'parent')) if scene == 'marisa_explore' else '',
+               boldness=85, intelligence=75, kin=mother,
                self_control=92, extra='YukkuriDailyLife:{Boredom:98,Affection:10}', **pair_ready()),
-            yk('marisa', cx + 1, 2 if scene == 'marisa_explore' else 0, 'scout', uuid=uid(scene, 'scout'), label='好奇的魔理沙', yaw=90, stage='child',
+            yk('marisa', cx + 2 if scene == 'marisa_explore' else cx + 1, 2 if scene == 'marisa_explore' else 0, 'scout', kin=mother, uuid=uid(scene, 'scout'), label='好奇的魔理沙', yaw=90, stage='child',
                boldness=75, intelligence=80, self_control=92, **pair_ready())]
 
 
@@ -1731,23 +1733,22 @@ _trip_x, _trip_z = BY_ID['weather'].spots['roaming']
 _trip_den, _ = den(_trip_x - 18, _trip_z)
 _trip_neighbours = ('captain', 'scout', 'timid', 'parent', 'neighbour')
 add(_trip, 'weather', '子油魔理沙招伴探险，衔宝回家放在床边', '张望招伴、家人目送、床边放下宝物与归来',
-    '洞前空地的子油魔理沙（队长和队员都是子油）无聊又好奇，朝东张望后招呼同伴。好奇的子油魔理沙应声跟上，胆小的小魔理沙和邻居橙留下。'
+    '一家住在洞里：灵梦亲油守着睡着的赤油。洞口外的子油魔理沙队长（亲生的姐妹是队员）无聊又好奇，朝东张望后招呼妹妹。好奇的妹妹应声跟上，胆小的小魔理沙留在洞里。'
     '看灵梦亲油担心地目送，队长沿途发现紫水晶碎片，衔回洞里，在自己的床边低头用嘴放下，宝物平摊在地上；随后回到洞前挺胸，家人欢迎她回来。',
     '约一分钟', [
         *_trip_den,
-        # The mound is west of both walkers. Keep the onlookers south of the trail and the entrance clear.
-        box(-20, 0, 3, -8, 0, 8, 'minecraft:oak_fence'),
-        box(-19, 0, 4, -15, 0, 7, 'minecraft:air'), box(-13, 0, 4, -9, 0, 7, 'minecraft:air'),
-        # The trail side is glass: bodies see and hear across one glass wall, and a fence hides the juveniles from the onlookers.
-        box(-20, 0, 3, -8, 1, 3, 'minecraft:glass'),
+        # The family lives in the den; nobody is fenced. The mother tends a sleeping baby (a parent of unweaned young strolls within
+        # 2-4 blocks of it), so she stays by the bed and the den door shows her the trail.
         *_explorers(_trip),
-        yk('reimu', -15, 4, 'parent', label='亲油', uuid=uid(_trip, 'parent'), yaw=-135, boldness=18, attachment=95,
+        yk('reimu', -18, -3, 'parent', label='亲油', uuid=uid(_trip, 'parent'), yaw=0, boldness=18, attachment=95,
            extra='YukkuriDailyLife:{Affection:0}'),
-        yk('marisa', -13, 4, 'timid', label='胆小的魔理沙', uuid=uid(_trip, 'timid'), yaw=180, stage='child',
-           boldness=15, intelligence=25, friendliness=20),
+        yk('reimu', -19, -4, 'baby', label='睡着的赤油', uuid=uid(_trip, 'baby'), yaw=0, stage='baby', energy=20,
+           kin=kin_of(Mother=uid(_trip, 'parent'))),
+        yk('marisa', -17, -3, 'timid', label='胆小的魔理沙', uuid=uid(_trip, 'timid'), yaw=0, stage='child',
+           boldness=15, intelligence=25, friendliness=20, kin=kin_of(Mother=uid(_trip, 'parent'))),
         yk('chen', -10, 6, 'neighbour', label='邻居', uuid=uid(_trip, 'neighbour'), yaw=135, boldness=85, intelligence=75),
         item('minecraft:amethyst_shard', 1, 10, 1)],
-    at_spawn=[home('captain', -18, -1),
+    at_spawn=[*[home(who, -18, -1) for who in ('parent', 'baby', 'captain', 'timid', 'scout')],
               *[f'yukkuri scenario relate {sel(a)} {sel(b)} 15'
                 for i, a in enumerate(_trip_neighbours) for b in _trip_neighbours[i+1:]]],
     env=DAY, spot='roaming', vantage=(-7, -5, 40, 10),
