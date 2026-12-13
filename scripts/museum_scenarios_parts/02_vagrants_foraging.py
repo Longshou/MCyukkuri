@@ -835,10 +835,11 @@ add('den_raid', 'den', '匪帮踩点劫粮，叼走后得意吃掉', '匪帮抢�
         # A desperate scout takes the melon. Its choosier mate passes up that dropped slice for the apple.
         # The band's own real numbers (bold, unfriendly, loose self-control); BanditLook.outfit (run by the community command
         # below) reads them for the boss's torn real hat, the dirt and scars, and which low-esteem follower ends up in a junk piece.
-        # self_control stays close to the old default: DenRaid's watch wait and the bandit_scout moment's own hold both lean on
-        # it (FaceTier.lean), and a lower value here left too little margin for the verifier's 33-tick readable window.
+        # self_control stays at its old default: it is the boss (BanditLook always gives the boss its sneer regardless of
+        # self_control), and both DenRaid's own watch wait and the scout/rally moments' holds lean on it and on boldness
+        # (FaceTier.lean) in a timing the scene is already tuned to; only friendliness changes, for the unfriendly flavor.
         yk('reimu', 0, 7, 'raider', uuid=_RAID['raider'], label='匪帮·饿极', nutrition=25, energy=100, boldness=75, friendliness=24,
-           self_control=55, picky=65, lead=True, also=('band',)),
+           picky=65, lead=True, also=('band',)),
         yk('marisa', 1, 8, 'mate', uuid=_RAID['mate'], label='匪帮·半饿', nutrition=50, energy=100, boldness=65, friendliness=34,
            self_control=36, picky=95, also=('band',)),
         yk('marisa', 4, 8, 'fed', uuid=_RAID['fed'], label='匪帮·吃饱', nutrition=95, energy=100, boldness=35, friendliness=50,
