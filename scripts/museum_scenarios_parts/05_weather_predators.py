@@ -1557,8 +1557,8 @@ add('storm_cower', 'weather', '雷暴：胆小的缩成一团，淋雨的跑进�
 
 def _explorers(scene):
     # The party is juvenile Marisas only, the captain too. The dangerous walk is two small children (neither has a mother to lose).
-    # The walk home with a find is a teen captain (still juvenile; a small child with her mother out of sight would cry lost, which
-    # would be the scene's main event) and a small child scout, who cannot keep up with a teen and goes home alone after losing her.
+    # The walk home with a find is two teens (still juvenile; a small child with her mother out of sight is judged lost at once, which
+    # would be the scene's main event). The timid one stays home as a small child beside the mother, inside the den.
     stage = 'teen' if scene == 'marisa_explore' else 'child'
     # The family lives in the den: the captain and her sibling scout stand just outside its door (the doorway faces the trail), the mother
     # is inside beside her sleeping baby. The dangerous walk's pair stands in the open as before.
@@ -1567,7 +1567,7 @@ def _explorers(scene):
     return [yk('marisa', cx, cz, 'captain', uuid=uid(scene, 'captain'), lead=True, label='队长', yaw=-90, stage=stage,
                boldness=85, intelligence=75, kin=mother,
                self_control=92, extra='YukkuriDailyLife:{Boredom:98,Affection:10}', **pair_ready()),
-            yk('marisa', cx + 2 if scene == 'marisa_explore' else cx + 1, 2 if scene == 'marisa_explore' else 0, 'scout', kin=mother, uuid=uid(scene, 'scout'), label='好奇的魔理沙', yaw=90, stage='child',
+            yk('marisa', cx + 2 if scene == 'marisa_explore' else cx + 1, 2 if scene == 'marisa_explore' else 0, 'scout', kin=mother, uuid=uid(scene, 'scout'), label='好奇的魔理沙', yaw=90, stage=stage,
                boldness=75, intelligence=80, self_control=92, **pair_ready())]
 
 
@@ -1740,11 +1740,11 @@ add(_trip, 'weather', '子油魔理沙招伴探险，衔宝回家放在床边', 
         # The family lives in the den; nobody is fenced. The mother tends a sleeping baby (a parent of unweaned young strolls within
         # 2-4 blocks of it), so she stays by the bed and the den door shows her the trail.
         *_explorers(_trip),
-        yk('reimu', -18, -3, 'parent', label='亲油', uuid=uid(_trip, 'parent'), yaw=0, boldness=18, attachment=95,
+        yk('reimu', -18, -2, 'parent', label='亲油', uuid=uid(_trip, 'parent'), yaw=0, boldness=18, attachment=95,
            extra='YukkuriDailyLife:{Affection:0}'),
-        yk('reimu', -19, -4, 'baby', label='睡着的赤油', uuid=uid(_trip, 'baby'), yaw=0, stage='baby', energy=20,
+        yk('reimu', -19, -3, 'baby', label='睡着的赤油', uuid=uid(_trip, 'baby'), yaw=0, stage='baby', energy=20,
            kin=kin_of(Mother=uid(_trip, 'parent'))),
-        yk('marisa', -17, -3, 'timid', label='胆小的魔理沙', uuid=uid(_trip, 'timid'), yaw=0, stage='child',
+        yk('marisa', -17, -2, 'timid', label='胆小的魔理沙', uuid=uid(_trip, 'timid'), yaw=0, stage='child',
            boldness=15, intelligence=25, friendliness=20, kin=kin_of(Mother=uid(_trip, 'parent'))),
         yk('chen', -10, 6, 'neighbour', label='邻居', uuid=uid(_trip, 'neighbour'), yaw=135, boldness=85, intelligence=75),
         item('minecraft:amethyst_shard', 1, 10, 1)],
