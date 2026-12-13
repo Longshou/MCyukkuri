@@ -786,9 +786,8 @@ public final class TraceRecorder {
         }
         out.add("mouth", mouth);
         out.addProperty("mouthAuthority", "components");
-        var treasure = new JsonArray();
-        for (var stack : entity.treasure().items()) treasure.add(item(stack));
-        out.add("treasure", treasure);
+        // Kept treasures are PlacedTreasureEntity pieces sampled on their own; listing them here too would count each twice.
+        out.add("treasure", new JsonArray());
         // Observe this holder's authority only; hatKit() also aliases a deployed hat's stack.
         ItemStack kitStack = entity.life().custody().kit();
         if (kitStack.isEmpty()) out.add("kit", JsonNull.INSTANCE);

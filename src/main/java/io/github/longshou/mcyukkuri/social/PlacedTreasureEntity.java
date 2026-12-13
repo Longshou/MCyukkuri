@@ -121,7 +121,7 @@ public final class PlacedTreasureEntity extends Entity {
         display.owner = owner;
         display.entityData.set(ITEM, stack.copyWithCount(1));
         if (!level.addFreshEntity(display)) return null;
-        GameplayLog.event(display, "treasure", "display placed item={} count=1 owner={} at={} yaw={}", stack.getItem(), owner,
+        GameplayLog.event(display, "treasure", "display placed drop={} item={} count=1 owner={} at={} yaw={}", display.getUUID(), stack.getItem(), owner,
                 GameplayLog.at(at), Math.round(yaw));
         return display;
     }

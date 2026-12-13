@@ -1699,10 +1699,8 @@ def _explore_trace(window, trace):
                 return f'duplicate captain shard at {t}: {h}'
         if not any(pickup <= t < deposit and h['mouth'] == shard and not h['treasure'] for t, h in holds):
             return 'no single shard in the captain mouth before deposit'
-        if not any(t >= deposit and not h['mouth'] and h['treasure'] == shard for t, h in holds):
-            return 'no captain mouth to held treasure transfer'
         # The shard is carried into the den and set down beside the bed with the mouth, then rests there as a flat display.
-        placed = re.search(rf'\[treasure\] \S+ #\d+ uuid=\S+ t=(\d+) [^\n]* display placed item=minecraft:amethyst_shard count=1 owner={shard_owner}\b', window)
+        placed = re.search(rf'\[treasure\] \S+ #\d+ uuid=\S+ t=(\d+) [^\n]* display placed drop=\S+ item=minecraft:amethyst_shard count=1 owner={shard_owner}\b', window)
         if not placed or not pickup < int(placed[1]) <= deposit:
             return f'shard display placed at {placed and placed[1]}, outside pickup {pickup} to deposit {deposit}'
         lowered = [t for t, s in samples['captain'] if pickup <= t <= int(placed[1]) and s['animation'] == 'mouth_item_place']
@@ -1741,7 +1739,7 @@ add(_trip, 'weather', '子油魔理沙招伴探险，衔宝回家放在床边', 
         # The trail side is glass: bodies see and hear across one glass wall, and a fence hides the juveniles from the onlookers.
         box(-20, 0, 3, -8, 1, 3, 'minecraft:glass'),
         *_explorers(_trip),
-        yk('reimu', -17, 5, 'parent', label='亲油', uuid=uid(_trip, 'parent'), yaw=-135, boldness=18, attachment=95,
+        yk('reimu', -15, 4, 'parent', label='亲油', uuid=uid(_trip, 'parent'), yaw=-135, boldness=18, attachment=95,
            extra='YukkuriDailyLife:{Affection:0}'),
         yk('marisa', -12, 4, 'timid', label='胆小的魔理沙', uuid=uid(_trip, 'timid'), yaw=180, stage='child',
            boldness=15, intelligence=25, friendliness=20),
