@@ -106,6 +106,13 @@ final class YukkuriDamage {
                 owner.settlement().attackedBy(source,false);
                 if(breaks) owner.interrupt(interruption,InterruptPhase.AFTER_ATTACK_NOTIFICATIONS);
             }
+            // Every hit by something (an attacker, a projectile, a falling thing) or a blow, bite or bout shows its face at once (E12); burns, falls and the like do not.
+            if(notify&&owner.isAlive()&&!owner.body().dying()&&kind!=BodyHit.Kind.ATTACHMENT&&(source.getDirectEntity()!=null||kind==BodyHit.Kind.BLOW
+                    ||kind==BodyHit.Kind.BITE||kind==BodyHit.Kind.BITE_WOUND||kind==BodyHit.Kind.BOUT))
+            {
+                int span=owner.struckBeat(result.loss()>0);
+                GameplayLog.limited(owner,"body","struck_beat",10,"struck beat cause={} kind={} loss={} span={}",source.type().msgId(),kind,result.loss(),span);
+            }
             if(physicalHit && kind!=BodyHit.Kind.BOUT && kind!=BodyHit.Kind.ATTACHMENT)
                 owner.status().reactions().threat().struck(source, result.loss(), kind, "hurt");
             // After the stance exists: the claim follows the reaction chosen for this blow.

@@ -1,7 +1,9 @@
 package io.github.longshou.mcyukkuri.social;
 
+import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.entity.presentation.Moments;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 
@@ -14,6 +16,9 @@ public final class RumpDancer {
     /** A body this dirty or below this energy or fullness does not feel like it. */
     private static final int FILTHY = 40, TIRED_ENERGY = 25, HUNGRY = 30;
 
+    /** The face the dance paints on the whole clip (the ground and the hat-boat rows paint the same one): read from its row, no literal. */
+    private static String danceFace() { return Moments.face(Moments.select("behaviors", Behaviors.RUMP_DANCE, ""), 0, ""); }
+
     public static double eagerness(YukkuriEntity e) {
         var p = e.life().personality();
         return RumpDance.eagerness(p.friendliness(), p.selfControl(), p.boldness());
@@ -24,7 +29,7 @@ public final class RumpDancer {
         var condition = e.body().condition();
         return new RumpDance.Facts(!life.hasAccessory() && !life.accessoryCustodied(), (e.body().hairLoss() & BALD) == BALD,
                 condition.hasSkinOrBurnDamage(), e.body().weak() || e.body().dying() || BodyAbility.frail(e), e.body().footBurned(),
-                e.mind().feeling().subdued(), condition.mold() > 0 || life.hygiene() < FILTHY,
+                e.mind().feeling().subdued(), !e.canShowFace(danceFace()), condition.mold() > 0 || life.hygiene() < FILTHY,
                 !life.mouth().isEmpty() || !e.component(YukkuriComponents.MOUTH).freeForExternalWork(),
                 !e.getPassengers().isEmpty() || e.family().carryingOrLifting(), !e.childhood().canExercise(),
                 life.energy() < TIRED_ENERGY || life.nutrition() < HUNGRY);

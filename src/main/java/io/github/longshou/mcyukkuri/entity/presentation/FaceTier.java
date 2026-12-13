@@ -91,6 +91,14 @@ public final class FaceTier {
         return Math.clamp(Math.round(ticks), tier.lo, tier.hi);
     }
 
+    /** The span in ticks of the hit face a body shows the instant it takes a hit: the {@code struck} band of holds.json at {@code lean}, jittered like {@link #hold}. */
+    public static int struckBeat(float lean, int jitterSeed) {
+        var band = Holds.ROOT.getAsJsonObject("struck");
+        int lo = band.get("lo").getAsInt(), hi = band.get("hi").getAsInt();
+        float jitter = .9f + .2f * ((jitterSeed & 0xFFFF) / 65535f);
+        return Math.clamp(Math.round((lo + (hi - lo) * Math.clamp(lean, 0f, 1f)) * jitter), lo, hi);
+    }
+
     /** The face holds at least until its line has ended and the tail after it. */
     public static long holdEnd(long start, int hold, long lineEnd, Tier tier) { return Math.max(start + hold, lineEnd + tier.tail()); }
 

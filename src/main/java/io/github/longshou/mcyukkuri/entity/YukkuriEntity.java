@@ -1314,6 +1314,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public void beat(String name, String face, String line) { presentation.note(name, face, line); }
     /** The last beat of a stiff body that leaves the world this tick (see PresentationArbiter#noteLast). */
     public void beatLast(String name, String line) { presentation.noteLast(name, line); }
+    /** The body has just taken a hit: it shows the hit face at once (see PresentationArbiter#struck). */
+    int struckBeat(boolean wound) { return presentation.struck(wound); }
     /** A very good meal lifts the face the body may show for a while (see PresentationArbiter#relish). */
     public void relish(float cause) { presentation.relish(cause); }
     /** A step of the recovery ladder: the face gate's remembered low rises to the rung it leaves. */
@@ -1328,6 +1330,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public String reactionEntry() { return reactionEntry; }
     /** The face the body shows or is about to show: a running reaction's own face, else the face published last. */
     public String presentedFace() { return reactionTicks > 0 && !reactionExpression.isEmpty() ? reactionExpression : getExpressionId(); }
+    /** Whether the face gate would let the body show {@code face} now (nothing remembered or held in a low that is above it yet). */
+    public boolean canShowFace(String face) { return presentation.shownFace(face).equals(face); }
     /** The face {@link #presentedFace} becomes after the face gate (a joy held down to its rung); the motion carries this one. */
     public String shownFace() { return presentation.shownFace(presentedFace()); }
 

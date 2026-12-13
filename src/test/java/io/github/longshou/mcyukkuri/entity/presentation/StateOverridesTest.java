@@ -142,7 +142,7 @@ class StateOverridesTest {
     @Test void theChainHeadsAreTheOldOnes() {
         var order = StateOverrides.order();
         assertEquals(List.of("stiff", "seizure"), order.subList(0, 2), "the cold and the broken mind still come before every hold");
-        assertEquals(48, order.size());
+        assertEquals(50, order.size());
         var full = order.indexOf("mouth.full");
         var fullWorried = order.indexOf("mouth.full_worried");
         for (var above : List.of("pain", "spicy", "chilled", "water.flight", "water.other")) assertTrue(order.indexOf(above) < full, above + " outranks the full mouth");
@@ -162,5 +162,12 @@ class StateOverridesTest {
         assertFalse(StateOverrides.bypass("mouth.open_troubled"));
         assertFalse(StateOverrides.bypass("mouth.open_calm"));
         assertEquals("pursed", StateOverrides.face("breathless"), "out of breath is effort, never a squeezed-eye pain wince");
+        // The instant of a hit (E12) outranks effort, a held reaction and every body state below the hold of a pin, and passes the gate.
+        assertEquals("impact_teary", StateOverrides.face("struck.wound"));
+        assertEquals("impact", StateOverrides.face("struck.knock"));
+        for (var hit : List.of("struck.wound", "struck.knock")) {
+            assertTrue(StateOverrides.bypass(hit), hit);
+            assertTrue(order.indexOf("pinned.held") < order.indexOf(hit) && order.indexOf(hit) < order.indexOf("breathless"), hit + " comes just before breathless");
+        }
     }
 }

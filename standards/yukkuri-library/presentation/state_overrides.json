@@ -23,6 +23,8 @@
     "carried.plain": {"priority": 54, "face": "neutral", "bypass": true},
     "pinned.struck": {"priority": 60, "face": "impact_teary", "clip": "struggle", "bypass": true},
     "pinned.held": {"priority": 61, "face": "open_cry", "clip": "struggle", "bypass": true},
+    "struck.wound": {"priority": 65, "face": "impact_teary", "bypass": true},
+    "struck.knock": {"priority": 66, "face": "impact", "bypass": true},
     "breathless": {"priority": 70, "face": "pursed", "bypass": true},
     "death": {"priority": 80, "face": "blank_cry", "bypass": true},
     "pain": {"priority": 90, "face": "cry", "bypass": true},

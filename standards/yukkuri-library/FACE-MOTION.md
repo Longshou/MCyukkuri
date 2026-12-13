@@ -51,6 +51,7 @@
 - 干活／划水／拨水类循环片段不用微笑或咀嚼脸：`bank_beckon`、`water_beckon`、`boat_paddle`、`boat_paddle_braid` 曾套用 `closed_smile / chewing_closed / closed_smile`，观感像在笑或嚼东西而非干活；按第 4 条改为整段保持一张脸。用户 12-11 定规（演出准则 E3）：真正的划船／划水用普通脸，`boat_paddle`、`boat_paddle_braid` 用 `neutral`；干活与拨水片段（`bank_beckon`、`water_beckon`）用抿嘴专注脸 `pursed`，学的仿划（`kid_mimic_paddle`）保留 `pursed`。
 - 帽船如厕（`boat_toilet`）原整段 `chewing_closed`，在帽船摇臀舞里像在咀嚼（用户 12-11，PD-46）；改用陆地如厕片段两次用力时的闭眼鼓腮 `puff`（`interactions/toilet-contact/recipe.json` 的 `toilet`），不再用咀嚼脸。
 
+- 受击瞬间的脸不写进任何片段或演出行：`YukkuriDamage` 唯一入口经 `PresentationArbiter.struck` 起一段 12～24 tick 的受击脸（状态 `struck.wound` 含泪 `impact_teary`、`struck.knock` 只挤眼 `impact`，数据在 `state_overrides.json` 与 `holds.json` 的 `struck`），排在喘气 `breathless` 之上，之后才轮到逃跑、僵住等反应脸。自主摇臀舞整段只用 `behavior_rump_dance` 的 `happy`：舞前由 `RumpDance.Facts.gloomy` 问脸闸能否露出舞脸，刚哭、刚吓、刚挨打的低谷没回升前个体不起舞，不在片段里替它换成 `pursed` 或低一级的笑脸（用户 12-11，E11）。
 - 帽船摇臀舞（`boat_rump_dance`）前扑把脸埋进帽里，正面几乎看不见脸：仍整段只用一张 `open_smile`（与 `rump_dance` 同一张，第 4 条），不为“看不见”改成闭眼或省掉脸；一次性片段（倾入、三次甩、坐回）也不在坐回那拍换脸，收尾的满足脸由会话结束时的 `satisfied` 反应给出。
 
 ## 补充规则

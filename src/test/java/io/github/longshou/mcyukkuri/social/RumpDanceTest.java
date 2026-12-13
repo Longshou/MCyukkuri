@@ -7,7 +7,14 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class RumpDanceTest {
-    private static final RumpDance.Facts FREE = new RumpDance.Facts(false, false, false, false, false, false, false, false, false, false, false);
+    private static final RumpDance.Facts FREE = only(-1);
+
+    /** Facts with exactly the one setting fact at {@code index} true (the record's own order); none for -1. */
+    private static RumpDance.Facts only(int index) {
+        boolean[] f = new boolean[12];
+        if (index >= 0) f[index] = true;
+        return new RumpDance.Facts(f[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7], f[8], f[9], f[10], f[11]);
+    }
 
     @Test void eagernessRisesWithFriendlinessAndBoldnessAndFallsWithSelfControl() {
         double cheerful = RumpDance.eagerness(90, 10, 80);
@@ -69,24 +76,14 @@ class RumpDanceTest {
 
     @Test void everySettingFactKeepsABodyFromDancing() {
         assertTrue(RumpDance.may(1, FREE));
-        // hatless, bald, hurt, weak/frail, burnt sole, subdued, unclean, mouth busy, carrying, newborn, tired
-        var each = new RumpDance.Facts[] {
-            new RumpDance.Facts(true, false, false, false, false, false, false, false, false, false, false),
-            new RumpDance.Facts(false, true, false, false, false, false, false, false, false, false, false),
-            new RumpDance.Facts(false, false, true, false, false, false, false, false, false, false, false),
-            new RumpDance.Facts(false, false, false, true, false, false, false, false, false, false, false),
-            new RumpDance.Facts(false, false, false, false, true, false, false, false, false, false, false),
-            new RumpDance.Facts(false, false, false, false, false, true, false, false, false, false, false),
-            new RumpDance.Facts(false, false, false, false, false, false, true, false, false, false, false),
-            new RumpDance.Facts(false, false, false, false, false, false, false, true, false, false, false),
-            new RumpDance.Facts(false, false, false, false, false, false, false, false, true, false, false),
-            new RumpDance.Facts(false, false, false, false, false, false, false, false, false, true, false),
-            new RumpDance.Facts(false, false, false, false, false, false, false, false, false, false, true)};
-        for (int i = 0; i < each.length; i++) {
-            assertTrue(each[i].never(), "fact " + i);
-            assertFalse(RumpDance.may(1, each[i]), "fact " + i);
-            assertFalse(FREE.equals(each[i]));
+        // hatless, bald, hurt, weak/frail, burnt sole, subdued, gloomy, unclean, mouth busy, carrying, newborn, tired
+        for (int i = 0; i < 12; i++) {
+            var fact = only(i);
+            assertTrue(fact.never(), "fact " + i);
+            assertFalse(RumpDance.may(1, fact), "fact " + i);
+            assertFalse(FREE.equals(fact));
         }
+        assertEquals("gloomy", only(6).reason(), "a body whose recent low keeps its dance face from showing waits, and says why");
     }
 
     @Test void aSeatedBodyDancesFromABoredomItsEagernessSets() {
@@ -97,11 +94,11 @@ class RumpDanceTest {
     }
 
     @Test void aChildOnTheBodyKeepsEveryDancerFromDancingAndIsNamedInTheLog() {
-        var carrying = new RumpDance.Facts(false, false, false, false, false, false, false, false, true, false, false);
+        var carrying = only(9);
         assertFalse(RumpDance.may(1, carrying), "the keenest dancer with a child on it does not dance, ashore or aboard");
         assertEquals("carrying", carrying.reason());
         assertEquals(null, FREE.reason());
-        var hatlessAndCarrying = new RumpDance.Facts(true, false, false, false, false, false, false, false, true, false, false);
+        var hatlessAndCarrying = new RumpDance.Facts(true, false, false, false, false, false, false, false, false, true, false, false);
         assertEquals("hatless", hatlessAndCarrying.reason(), "the first fact is the one logged");
     }
 

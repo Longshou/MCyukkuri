@@ -57,6 +57,9 @@ public final class PresentationArbiter {
     /** Server only: the recent faces and clips the `[presentation] fit` rules judge the next one against (PresentationFit). */
     private final PresentationFit.Watch fitWatch = new PresentationFit.Watch();
     private boolean exempt, feeds;
+    /** Server only: until when the body shows the face of the hit it just took ({@link #struck}), and whether that hit wounded it. */
+    private long struckUntil;
+    private boolean struckWound;
     /** This tick's face is a body state or a takeover's own face: the transition rules keep only the rise for it. */
     private boolean physicalNow;
     /** The face shown this tick stands in for another (a held face, a rise's step, a bridge): beats wait for the face they declared. */
@@ -105,6 +108,25 @@ public final class PresentationArbiter {
         var p = e.life().personality();
         gate.lift(face, e.level().getGameTime(), new FaceGate.Temper(p.attachment(), p.selfControl(), e.mind().unease()));
     }
+
+    /**
+     * The instant any body takes a hit (YukkuriDamage, the one door of every blow, bite, ram, bout and falling thing): it shows the
+     * face of the hit for a span of its own (a wincing, attached or uncontrolled body longer), over every other face and state but a
+     * frozen, broken or held one, then whatever reaction follows shows. A wound tears the eyes; a knock without loss only squeezes them.
+     * Returns the span in ticks (for the log).
+     */
+    public int struck(boolean wound) {
+        var e = state.owner();
+        var p = e.life().personality();
+        long now = e.level().getGameTime();
+        int span = FaceTier.struckBeat(FaceTier.lean(FaceMood.SAD, p.attachment(), p.selfControl(), p.boldness(), p.friendliness()),
+                e.getUUID().hashCode());
+        struckWound = wound || now < struckUntil && struckWound;
+        struckUntil = Math.max(struckUntil, now + span);
+        return span;
+    }
+
+    private boolean struckNow() { return state.owner().level().getGameTime() < struckUntil; }
 
     /** Records one beat of a performance (declared face and line event); the next published frame logs it with the face actually shown. */
     public void note(String name, String face, String line) {
@@ -282,8 +304,8 @@ public final class PresentationArbiter {
         // A one-shot declares its face at preparation. A loop can keep only a compatible previous face.
         String row = state.reactionMoment();
         // A fighter answering a blow resumes its glare when the hurt flash ends. A bout has its own charge beats.
-        boolean answering = e.hurtTicks() == 0 && FaceMood.of(shownFace) == FaceMood.ANGRY
-                && tradingBlows(e) && wantedFace.equals(impactFace());
+        boolean answering = !struckNow() && FaceMood.of(shownFace) == FaceMood.ANGRY
+                && tradingBlows(e) && wantedFace.equals(StateOverrides.face("struck.wound"));
         boolean fresh = (!row.isEmpty() && clip.equals(Moments.clip(row)) && shownFace.equals(state.reactionFace())
                 && (e.getAnimationStartTick() == now && !Moments.loop(row) || !fitWatch.canCarry(rules, clip)))
                 || answering
@@ -416,6 +438,8 @@ public final class PresentationArbiter {
         // Held under a predator's wing, the body cries through the hold on the hold clock; no other face interrupts it.
         String pinnedState=pinnedState(e);
         if(!pinnedState.isEmpty())return physical(pinnedState);
+        // The instant of a hit: its own face over every reaction, effort, activity and state below (E12); stiff, broken, held and pinned bodies, above, keep theirs.
+        if(struckNow()&&!e.body().dying())return physical(struckWound?"struck.wound":"struck.knock");
         String clip=e.getAnimationId();
         long start=e.getAnimationStartTick();
         // A body out of breath mid-fight pants through its fighting face; only a body at rest from the fight gasps teary (HD-04).
@@ -461,10 +485,6 @@ public final class PresentationArbiter {
         if (Behaviors.SELF_OFFER_GIVE.equals(e.getBehaviorId()))
             return physicalFace(from("row", e.offering().giveMoment(),
                     Moments.face(e.offering().giveMoment(), Math.max(0, e.level().getGameTime() - start) / 20f, e.offering().giveStartFace())));
-        // A real blow leaves the fighters' charge, push or pursuit running. Only the struck body winces.
-        if (e.hurtTicks() > 0 && !e.body().dying() && (tradingBlows(e)
-                || YukkuriAction.LUNGE_RAM.id().equals(clip) && e.groupInteraction().contestPose() == YukkuriAction.LUNGE_RAM))
-            return physicalFace(from("state", "pain", impactFace()));
         String reaction=felt(e,state.reactionFace());
         if(!reaction.isEmpty()&&!angerOnFlight(e,reaction))return reaction(reaction);
         if(e.body().dying())return physical("death");
@@ -539,8 +559,6 @@ public final class PresentationArbiter {
         return !sampled.equals(fallback) ? from("clip", clip, sampled)
                 : fades ? from("course", "", sampled) : from("presenter", e.getBehaviorId(), sampled);
     }
-
-    private static String impactFace() { return Performances.face("fear.struck", Facts.of("")); }
 
     /** A sanction or defense blow from the peer this body is still fighting, never a shove or unrelated damage. */
     private static boolean tradingBlows(YukkuriEntity e) {
