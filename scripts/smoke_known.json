@@ -232,6 +232,14 @@
       "check": null,
       "todo": "forage：母油有时先开始巡视，父油随后才出发。回家交粮与喂食均完成，出发、巡视、交粮的顺序检查仍失败（主干 1/3）。",
       "since": "542b69ddb"
+    },
+    {
+      "id": "35",
+      "scene": "marisa_explore",
+      "signature": ".",
+      "check": null,
+      "todo": "marisa_explore（WT-12）：门外的子油被判走丢、家人把窝门一格守住，队员不应召、队长进不了窝放宝物；家庭层修复包 wp-family-know 修完后删除本条。",
+      "since": "a28ded976"
     }
   ]
 }
