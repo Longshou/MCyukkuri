@@ -1556,14 +1556,14 @@ add('storm_cower', 'weather', '雷暴：胆小的缩成一团，淋雨的跑进�
                forbid=[r'\[body\][^\n]* invariant\b']))
 
 def _explorers(scene):
-    # The party is juvenile Marisas only, the captain too. The dangerous walk's captain is a small child (no parent in view to lose);
-    # the captain with a mother is a teen (still juvenile, past the age a mother searches for and a fence hides from): a small child
-    # whose mother is out of her sight cries lost, which the fenced onlookers' pens would turn into the scene's main event.
-    return [yk('marisa', -12, 1, 'captain', uuid=uid(scene, 'captain'), lead=True, label='队长', yaw=-90,
-               stage='teen' if scene == 'marisa_explore' else 'child',
+    # The party is juvenile Marisas only, the captain too. The dangerous walk is two small children (neither has a mother to lose).
+    # The walk home with a find is two teens (still juvenile): a small child walks too slowly to stay with a teen and goes home alone,
+    # and one whose mother is out of her sight cries lost, which would be the scene's main event.
+    stage = 'teen' if scene == 'marisa_explore' else 'child'
+    return [yk('marisa', -12, 1, 'captain', uuid=uid(scene, 'captain'), lead=True, label='队长', yaw=-90, stage=stage,
                boldness=85, intelligence=75, kin=kin_of(Mother=uid(scene, 'parent')) if scene == 'marisa_explore' else '',
                self_control=92, extra='YukkuriDailyLife:{Boredom:98,Affection:10}', **pair_ready()),
-            yk('marisa', -11, 2 if scene == 'marisa_explore' else 0, 'scout', uuid=uid(scene, 'scout'), label='好奇的魔理沙', yaw=90, stage='child',
+            yk('marisa', -11, 2 if scene == 'marisa_explore' else 0, 'scout', uuid=uid(scene, 'scout'), label='好奇的魔理沙', yaw=90, stage=stage,
                boldness=75, intelligence=80, self_control=92, **pair_ready())]
 
 
@@ -1725,14 +1725,16 @@ _trip = 'marisa_explore'
 _trip_x, _trip_z = BY_ID['weather'].spots['roaming']
 _trip_den, _ = den(_trip_x - 18, _trip_z)
 _trip_neighbours = ('captain', 'scout', 'timid', 'parent', 'neighbour')
-add(_trip, 'weather', '魔理沙招伴探险，衔宝回家', '张望招伴、家人目送与归来',
-    '洞前空地的魔理沙无聊又好奇，朝东张望后招呼同伴。好奇的魔理沙应声跟上，胆小的魔理沙和邻居橙留下。'
-    '看灵梦亲油担心地目送，队长沿途发现紫水晶碎片，衔回洞口后挺胸，家人欢迎她回来。',
+add(_trip, 'weather', '子油魔理沙招伴探险，衔宝回家放在床边', '张望招伴、家人目送、床边放下宝物与归来',
+    '洞前空地的子油魔理沙（队长和队员都是子油）无聊又好奇，朝东张望后招呼同伴。好奇的子油魔理沙应声跟上，胆小的小魔理沙和邻居橙留下。'
+    '看灵梦亲油担心地目送，队长沿途发现紫水晶碎片，衔回洞里，在自己的床边低头用嘴放下，宝物平摊在地上；随后回到洞前挺胸，家人欢迎她回来。'
     '约一分钟', [
         *_trip_den,
         # The mound is west of both walkers. Keep the onlookers south of the trail and the entrance clear.
         box(-20, 0, 3, -8, 0, 8, 'minecraft:oak_fence'),
         box(-19, 0, 4, -15, 0, 7, 'minecraft:air'), box(-13, 0, 4, -9, 0, 7, 'minecraft:air'),
+        # The trail side is glass: bodies see and hear across one glass wall, and a fence hides the juveniles from the onlookers.
+        box(-20, 0, 3, -8, 1, 3, 'minecraft:glass'),
         *_explorers(_trip),
         yk('reimu', -17, 5, 'parent', label='亲油', uuid=uid(_trip, 'parent'), yaw=-135, boldness=18, attachment=95,
            extra='YukkuriDailyLife:{Affection:0}'),
@@ -1744,14 +1746,21 @@ add(_trip, 'weather', '魔理沙招伴探险，衔宝回家', '张望招伴、�
               *[f'yukkuri scenario relate {sel(a)} {sel(b)} 15'
                 for i, a in enumerate(_trip_neighbours) for b in _trip_neighbours[i+1:]]],
     env=DAY, spot='roaming', vantage=(-7, -5, 40, 10),
-    protagonists=('scout', 'captain'), demo_offset=(-.7, .82, 1.65), demo_ticks=1900,
-    # Juveniles walk about 25 ticks a block: the see-off is near tick 150, the shard is set down by the bed near 1450, the party is home near 1750.
-    demo_track=((135, 'parent'), (285, 'scout'), (1280, 'captain'), (1560, 'parent')),
+    protagonists=('scout', 'captain'), demo_offset=(-.7, .82, 1.65), demo_ticks=1650,
+    # Teen juveniles: the see-off is near tick 150, the shard is set down by the bed near 1130 and the party is home near 1400.
+    demo_track=((135, 'parent'), (285, 'scout'), (980, 'captain'), (1250, 'parent')),
     reads=[(f'读{label}', f'yukkuri status {sel(name)} raw') for name, label in
            (('captain', '队长与宝物'), ('scout', '队友'), ('timid', '留守的魔理沙'), ('parent', '亲油'))],
-    # Juveniles walk slowly: the shard is picked up near tick 700, set down in the den near 1400, and the party is welcomed home after.
-    smoke=dict(ticks=2800, verify=_explore_trace, verify_trace=True,
+    # The shard is picked up near tick 700, set down in the den near 1130, and the party is welcomed home near 1400.
+    # At the very end the smoke operator (a real player body) pops the shard out of its floor picture beside the bed: the item reaches
+    # the player's inventory in the same tick and the captain answers the take as a theft (seen or not, by where it stands).
+    smoke=dict(ticks=2000, verify=_explore_trace, verify_trace=True,
+               commands=[(1750, 'execute at @e[type=mcyukkuri:placed_treasure,distance=..90,limit=1] run yukkuri scenario tool_operator enter'),
+                         (1800, 'yukkuri scenario tool_operator pick_up @e[type=mcyukkuri:placed_treasure,distance=..90,limit=1]'),
+                         (1860, 'yukkuri scenario tool_operator leave')],
                expect=[rf'\[explore\] marisa [^\n]*uuid={_uuid_text(_trip, "scout")} [^\n]*decision=join',
+                       rf'\[treasure\] \S+ #\d+ uuid=\S+ t=\d+ [^\n]* display taken player=\S+ item=minecraft:amethyst_shard count=1 owner={_uuid_text(_trip, "captain")}',
+                       rf'\[treasure\] marisa #\d+ uuid={_uuid_text(_trip, "captain")} [^\n]* taken (?:seen|unseen) player=\S+',
                        rf'\[explore\] marisa [^\n]*uuid={_uuid_text(_trip, "timid")} [^\n]*decision=stay',
                        r'\[explore\] reimu [^\n]*see-off captain=', r'\[explore\] reimu [^\n]*welcome captain=',
                        r'\[treasure\] marisa [^\n]*picked up [^\n]*amethyst_shard remaining=0 holder=mouth',
@@ -1760,7 +1769,7 @@ add(_trip, 'weather', '魔理沙招伴探险，衔宝回家', '张望招伴、�
 
 _danger = 'marisa_explore_danger'
 add(_danger, 'weather', '魔理沙探险遇蕾米，受惊逃回家', '遇险示警、逃跑和惊后收拢',
-    '两只魔理沙结伴向东走，绕过土坡才看见路旁玻璃房里饥饿的蕾米。看谁先惊叫，两只如何逃开，'
+    '两只小子油魔理沙结伴向东走，绕过土坡才看见路旁玻璃房里饥饿的蕾米。看谁先惊叫，两只如何逃开，'
     '危险过去后仍然惊魂未定，收拢折返，不会马上笑起来。',
     '约两分钟', [
         *_explorers(_danger),
