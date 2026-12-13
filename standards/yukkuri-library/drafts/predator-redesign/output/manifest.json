@@ -1,32 +1,33 @@
 {
   "status": "draft_pending_user_approval",
-  "scope": "adult remilia representative draft only (no assembled or runtime changes)",
+  "scope": "adult remilia draft only (no assembled or runtime changes)",
   "audit": {
-    "part_count": 172,
-    "triangle_count": 18380,
+    "part_count": 72,
+    "triangle_count": 7658,
     "bone_count": 265,
-    "hair_top_y": 9.98,
+    "hair_top_y": 10.09,
     "cap_height_span": [
-      9.02,
-      12.6
+      8.31,
+      13.952
     ],
-    "cap_volume_height": 3.58,
+    "cap_volume_height": 5.642,
     "bang_z_range_below_y8": [
-      -5.28,
-      -4.667
+      -5.43,
+      -3.93
     ],
     "body_front_z": -4.83,
-    "hair_above_band_max_norm_r": 0.949,
-    "back_hair_z_at_wing_root": 5.9,
-    "wing_root_z": 5.9,
-    "wing_root_embed": 0.0
+    "hair_above_band_max_norm_r": 0.903,
+    "back_hair_z_at_wing_root": 5.834,
+    "wing_root_z": 5.62,
+    "wing_root_embed": 0.214
   },
   "textures": {
-    "neutral": "b7161ade833012126379d935ee0f207aeb557911d39125e8a2e66e83057a0935",
-    "open_smile": "cffb1ab67fde0767c934fc6f667741ed10f8f4c0c122d35a0dc1eef9287d065a",
-    "angry": "218ce2fa94951e47e0fc8719f0ad3257a4543c256036350c77730391daf4de00",
-    "biting": "cd1758e309d1e43c540968aced02cc62eb4ca2ce2d9de60bd6f648a8e344d6ad"
+    "neutral": "7aa38bb38ea6c5fe268b0509bc9a53eb7c8371e6824bd7449d9d5955c0438ef8",
+    "open_smile": "62a41367b2897996323abf9148dd9833359b475fef3e862ac9a3d6c35fbc9b89",
+    "angry": "95d2855cff82b3a026538bfa5b9507b1815a5365821a41d78a74c7f53e607cae",
+    "biting": "1f6d10c1c1fb7227c087a45902fa1a7207636a63578bb3551e4dbf9e09e21a46"
   },
+  "expression_patches": 35,
   "face_boxes": {
     "face_eye_left": [
       58,

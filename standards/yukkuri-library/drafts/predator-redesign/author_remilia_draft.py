@@ -1,13 +1,4 @@
-"""Author the direction-first adult Remilia redesign draft strictly inside drafts/predator-redesign/.
-
-Builds unified pixel-voxel bob hair & hugging bangs (matching the land standard), a plush
-volumetric ruffled pink mob cap with grand crimson back bow, sculpted 3D cambered bat wings
-seated flush on the upper-rear back, ruby-crimson eyes, and native 14x12 integrated vampire
-fang mouth parts obeying face_palette.py and Rule E10.
-
-Writes ONLY under standards/yukkuri-library/drafts/predator-redesign/output/ (never touches
-subspecies/predator/assembled/ or src/main/resources/).
-"""
+"""Build the two editable adult predator studies in output/ from the shared Marisa rig."""
 from pathlib import Path
 import base64
 import copy
@@ -16,7 +7,7 @@ import json
 import math
 import sys
 import uuid
-from PIL import Image, ImageDraw
+from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 LIB = HERE.parents[1]
@@ -29,7 +20,7 @@ sys.path[:0] = [
 ]
 import face_palette as fp  # noqa: E402
 from mesh_geometry import mesh, vertices  # noqa: E402
-from species_geometry import body as build_body, ring_surface, tube  # noqa: E402
+from species_geometry import body as build_body, tube  # noqa: E402
 from author_species import skin_shift, tease_moves, mantle_moves  # noqa: E402
 
 
@@ -50,10 +41,6 @@ def save_json(path, data, pretty=False):
 
 def sha(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
-
-
-def clamp(v, lo, hi):
-    return max(lo, min(hi, v))
 
 
 # ---------------------------------------------------------------------------
@@ -87,7 +74,7 @@ def swatch_uv(key, inset=0.5):
 
 def swatch_center(key):
     u0, v0, u1, v1 = SWATCH_BOXES[key]
-    return [(u0 + u1) * 0.5, (v0 + v1) * 0.5]
+    return [(u0 + u1) * 0.5 + .5, (v0 + v1) * 0.5 + .5]
 
 
 def _mix(c0, c1, t):
@@ -254,605 +241,428 @@ def recolor_ruby_eyes(atlas, eye_boxes, pal):
             elif c in IRIS_DARK:
                 # 4-connected neighbors: if any neighbor is transparent, this pixel is on the outer rim -> outline.
                 is_edge = any((cx + dx, cy + dy) not in opaque for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
-                px[x0 + cx, y0 + cy] = outline if is_edge else iris
+                px[x0 + cx, y0 + cy] = outline if is_edge else (mid if cy >= h*.63 else iris)
 
 
-def compose_face_atlas(base_atlas, preset_id, recipe, shared_face_boxes):
-    """Compose one expression atlas from canonical expressions/parts/ plus native 14x12 fanged mouth."""
-    atlas = base_atlas.copy()
-    # Clear face slots before pasting preset parts.
-    px = atlas.load()
-    for x0, y0, x1, y1 in shared_face_boxes.values():
-        for y in range(y0, y1):
-            for x in range(x0, x1):
-                px[x, y] = (0, 0, 0, 0)
+ASSETS = ROOT / 'src/main/resources/assets/mcyukkuri'
 
-    preset_key = 'angry' if preset_id == 'biting' else preset_id
-    preset = read(LIB / f'expressions/presets/{preset_key}.json')
-    for slot_name, box in shared_face_boxes.items():
-        x0, y0, x1, y1 = box
-        bw, bh = x1 - x0, y1 - y0
-        if slot_name == 'face_mouth' and preset_id in recipe['fang_mouths']:
-            tile = fp.draw_grid(recipe['fang_mouths'][preset_id])
-            assert tile.size == fp.SLOT_SIZES['face_mouth'], f'Bad mouth tile size for {preset_id}: {tile.size}'
-            # Verify strict face_palette compliance.
-            for ty in range(tile.height):
-                for tx in range(tile.width):
-                    c = tile.getpixel((tx, ty))
-                    assert c[3] in (0, 255), f'Partial alpha in {preset_id} mouth'
-                    if c[3] == 255:
-                        assert c in fp.ALLOWED_MOUTH_COLORS, f'Disallowed mouth color {c} in {preset_id}'
-            im = tile.resize((bw, bh), Image.Resampling.NEAREST)
+
+def remap_patches(model, face_library, corrections):
+    """Use only patches for the *same* curved face meshes, matched by name."""
+    src = read(ASSETS / 'yukkuri/marisa.json')
+    src_library = face_library['models']['marisa']
+    slots = {part['name']: i for i, part in enumerate(model['parts'])}
+    mapping = {}
+    for i, part in enumerate(src['parts']):
+        if not part['name'].startswith('face_'):
+            continue
+        index = slots[part['name']]
+        dst = model['parts'][index]
+        def values(m, p):
+            return m['vertices'][p['start']*8:(p['start']+p['count'])*8]
+        if values(src, part) != values(model, dst):
+            raise ValueError('Unexpected face topology: ' + part['name'])
+        mapping[i] = index
+    patches = src.get('expression_patches', {}) | src_library['expression_patches'] | corrections['marisa']['expression_patches']
+    return {key: [dict(e, index=mapping[e['index']]) for e in edits]
+            for key, edits in patches.items()}
+
+
+def fang_tile(tile):
+    """Work at face-pixel density. Open lips contain the ivory, closed
+    lips share their stroke with the base of each small exposed tooth."""
+    px = tile.load()
+    box = tile.getbbox()
+    if not box:
+        return tile
+    left, top, right, bottom = box
+    fill = {fp.MOUTH_CAVITY, fp.MOUTH_TONGUE, fp.MOUTH_SOFT_FILL, fp.MOUTH_TONGUE_HI}
+    # First contiguous row of cavity on each side of the centre.
+    center = (left+right)//2
+    for sign in (-1, 1):
+        half = range(left, center) if sign < 0 else range(right-1,center-1,-1)
+        for y in range(top, bottom):
+            inside = [x for x in half if px[x,y] in fill]
+            if not inside:
+                continue
+            x = inside[0]
+            px[x,y] = fp.MOUTH_TEETH
+            if len(inside) >= 3 and y+1 < bottom and px[x,y+1] in fill:
+                px[x-sign,y] = px[x,y+1] = fp.MOUTH_TEETH
+            break
         else:
-            src_im = Image.open(LIB / preset['parts'][slot_name]).convert('RGBA')
-            im = src_im.resize((bw, bh), Image.Resampling.NEAREST)
-        atlas.paste(im, (x0, y0))
+            # Tuck a short tooth into the first lip corner, following
+            # the slope on closed smiles, frowns and off-centre mouths.
+            columns = list(half)
+            if not columns:
+                continue
+            x = columns[min(1,len(columns)-1)]
+            stroke = [y for y in range(top, bottom) if px[x,y][3]]
+            if not stroke:
+                continue
+            y = min(stroke[-1]+1, tile.height-2)
+            ink = px[x,stroke[-1]]
+            if ink == fp.MOUTH_TEETH:
+                ink = fp.MOUTH_OPEN_INK
+            px[x,y] = fp.MOUTH_TEETH
+            px[x,y+1] = ink
+            if 0 <= x+sign < tile.width and not px[x+sign,y][3]:
+                px[x+sign,y] = ink
+    return tile
 
-    recolor_ruby_eyes(atlas, [shared_face_boxes['face_eye_left'], shared_face_boxes['face_eye_right']], recipe['palette'])
-    atlas = fp.recolor_brows(atlas, 'remilia')
+
+def compose_face_atlas(base_atlas, preset_id, recipe, boxes):
+    """Keep the source eyes, expressions, tears and effects in their native slots."""
+    atlas = base_atlas.copy()
+    source = 'angry' if preset_id == 'biting' else preset_id
+    with Image.open(ASSETS / 'textures/entity/marisa' / (source+'.png')) as image:
+        shared = image.convert('RGBA')
+    for box in boxes.values():
+        atlas.paste(shared.crop(box), box[:2])
+    mouth = boxes['face_mouth']
+    if preset_id in recipe['fang_mouths']:
+        tile = fp.draw_grid(recipe['fang_mouths'][preset_id])
+        if tile.size != fp.SLOT_SIZES['face_mouth'] or any(
+                c[3] and c not in fp.ALLOWED_MOUTH_COLORS for _, c in tile.getcolors()):
+            raise ValueError('Invalid mouth tile for ' + preset_id)
+    else:
+        tile = fang_tile(atlas.crop(mouth).resize(fp.SLOT_SIZES['face_mouth'], Image.Resampling.NEAREST))
+    if tile.getbbox() and not any(c == fp.MOUTH_TEETH for _,c in tile.getcolors()):
+        raise ValueError('Missing fang: ' + preset_id)
+    atlas.paste(tile.resize((mouth[2]-mouth[0],mouth[3]-mouth[1]), Image.Resampling.NEAREST), mouth[:2])
+    if not source.startswith('remains_'):
+        recolor_ruby_eyes(atlas, [boxes['face_eye_left'], boxes['face_eye_right']], recipe['palette'])
+    atlas = fp.recolor_brows(atlas, recipe['id'])
+    # Compare the complete shared slots, including transparency and puff glints.
+    for side in ('left', 'right'):
+        box = boxes['face_blush_' + side]
+        if atlas.crop(box).tobytes() != shared.crop(box).tobytes():
+            raise ValueError(f"{recipe['id']}/{preset_id}: altered shared blush on {side}")
     return atlas
+
+
+def variant_recipe(shared, ident):
+    variant = shared['variants'][ident]
+    mouths = {}
+    for names, start, rows in shared['mouth_tiles']:
+        blank = ['.'*14]*12
+        blank[start:start+len(rows)] = rows
+        for name in names.split():
+            if name in mouths:
+                raise ValueError('Duplicate mouth: ' + name)
+            mouths[name] = blank
+    return dict(shared, id=ident, label=variant['label'], fang_mouths=mouths,
+                palette=shared['palette'] | variant['palette'],
+                wing=shared['wing'] | variant['wing'])
 
 
 # ---------------------------------------------------------------------------
 # Geometry builders (unified voxel-beveled hair + placement-fit dome + plush cap + 3D bat wings)
 # ---------------------------------------------------------------------------
-def cube_element(name, lo, hi, swatch_key, bone, rotation=(0.0, 0.0, 0.0), origin=None):
-    uv = swatch_uv(swatch_key)
-    if origin is None:
-        origin = [round((a + b) * 0.5, 6) for a, b in zip(lo, hi)] if any(rotation) else [0.0, 0.0, 0.0]
-    return {
-        'name': name,
-        'type': 'cube',
-        'from': [round(v, 6) for v in lo],
-        'to': [round(v, 6) for v in hi],
-        'origin': [round(v, 6) for v in origin],
-        'rotation': list(rotation),
-        'box_uv': False,
-        'rescale': False,
-        'autouv': 0,
-        'faces': {f: {'uv': list(uv), 'texture': 0} for f in ('north', 'east', 'south', 'west', 'up', 'down')},
-        'bone': bone,
-    }
+def loft(name, rings, bone, colors):
+    """Closed sections in XZ order, with an independent UV seam on every strip."""
+    n = len(rings[0])
+    points = [p for row in rings for p in row]
+    faces, uvs = [], []
 
+    def triangle(indices, coords):
+        faces.append(indices)
+        uvs.append(coords)
 
-def mirrored_cube(name, x0, x1, y0, y1, z0, z1, swatch_key, bone):
-    out = []
-    for side, s in (('left', -1.0), ('right', 1.0)):
-        a, b = sorted((s * x0, s * x1))
-        out.append(cube_element(f'{name}_{side}', [a, y0, z0], [b, y1, z1], swatch_key, bone))
-    return out
-
-
-def profile_at(profile, y):
-    if y <= profile[0][0]:
-        return profile[0][1], profile[0][2], profile[0][3]
-    for a, b in zip(profile, profile[1:]):
-        if a[0] <= y <= b[0]:
-            t = (y - a[0]) / max(1e-6, b[0] - a[0])
-            return (
-                a[1] + (b[1] - a[1]) * t,
-                a[2] + (b[2] - a[2]) * t,
-                a[3] + (b[3] - a[3]) * t,
-            )
-    return profile[-1][1], profile[-1][2], profile[-1][3]
-
-
-def slice_hair_element(e, profile, hcfg, atlas_size=256):
-    """Exact hair-contact horizontal slicing + rear body clearance warp (mirrors body-standard/features/hair-contact)."""
-    rows = sorted(set(
-        [p[0] for p in profile]
-        + [round(i * hcfg['max_strip_height'], 6) for i in range(44)]
-    ))
-
-    def clip_poly(poly, y, above):
-        result = []
-        for a, b in zip(poly, poly[1:] + poly[:1]):
-            in_a = a[1] >= y if above else a[1] <= y
-            in_b = b[1] >= y if above else b[1] <= y
-            if in_a:
-                result.append(a)
-            if in_a != in_b:
-                q = (y - a[1]) / (b[1] - a[1])
-                result.append([a[k] + (b[k] - a[k]) * q for k in range(5)])
-        return result
-
-    source = vertices(e, atlas_size)
-    points, triangles, uvs = [], [], []
-
-    def warp(p):
-        x, y, z = p[:3]
-        if e['bone'] in ('hair', 'rear_hair'):
-            blend = clamp(
-                (z - hcfg['rear_blend_start']) / (hcfg['rear_blend_end'] - hcfg['rear_blend_start']),
-                0.0, 1.0,
-            )
-            z += blend * max(0.0, profile_at(profile, y)[1] + hcfg['body_clearance'] - hcfg['rear_surface_reference'])
-        return [x, y, z]
-
-    for off in range(0, len(source), 24):
-        tri = [source[off + j * 8:off + j * 8 + 5] for j in range(3)]
-        a = [tri[1][k] - tri[0][k] for k in range(3)]
-        b = [tri[2][k] - tri[0][k] for k in range(3)]
-        n = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
-        if sum(n[k] * source[off + 5 + k] for k in range(3)) < 0:
-            tri.reverse()
-        lo, hi = min(p[1] for p in tri), max(p[1] for p in tri)
-        cuts = [lo] + [y for y in rows if lo + 1e-8 < y < hi - 1e-8] + [hi]
-        bands = list(zip(cuts, cuts[1:])) if hi - lo > 1e-8 else [(lo, hi)]
-        for low, high in bands:
-            poly = clip_poly(clip_poly(tri, low, True), high, False)
-            for j in range(1, len(poly) - 1):
-                face = [poly[0], poly[j], poly[j + 1]]
-                xyz = [warp(p) for p in face]
-                u = [xyz[1][k] - xyz[0][k] for k in range(3)]
-                v = [xyz[2][k] - xyz[0][k] for k in range(3)]
-                if math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]) < 1e-9:
-                    continue
-                start = len(points)
-                points.extend(xyz)
-                triangles.append((start, start + 1, start + 2))
-                uvs.append([[p[3] * atlas_size, p[4] * atlas_size] for p in face])
-    out = mesh(e['name'], points, triangles, uvs)
-    out['bone'] = e['bone']
-    out['body_follow'] = True
-    return out
-
-
-def _refine_and_deform(elem, fn, tol=0.03):
-    """Crack-free adaptive edge refinement + rest-space deformation (mirrors placement-fit/author.cjs)."""
-    pts_map = elem['vertices']
-    tris = []
-    for f in elem['faces'].values():
-        vs = [pts_map[k] for k in f['vertices']]
-        uvs = [f['uv'][k] for k in f['vertices']]
-        tris.append([[*vs[j], uvs[j][0], uvs[j][1]] for j in range(3)])
-
-    def mid(a, b):
-        return [(a[k] + b[k]) * 0.5 for k in range(5)]
-
-    def dist3(a, b):
-        return math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])
-
-    def bent(a, b):
-        if dist3(a, b) < 0.05:
-            return False
-        m = fn(mid(a, b))
-        fa, fb = fn(a), fn(b)
-        chord = [(fa[k] + fb[k]) * 0.5 for k in range(3)]
-        return dist3(m, chord) > tol
-
-    for _ in range(8):
-        changed = False
-        nxt = []
-        for t in tris:
-            long_e = [bent(t[e], t[(e + 1) % 3]) for e in range(3)]
-            n = sum(long_e)
-            if not n:
-                nxt.append(t)
-                continue
-            changed = True
-            m = [mid(t[e], t[(e + 1) % 3]) if long_e[e] else None for e in range(3)]
-            if n == 3:
-                nxt.extend([[t[0], m[0], m[2]], [m[0], t[1], m[1]], [m[2], m[1], t[2]], [m[0], m[1], m[2]]])
-            elif n == 1:
-                e = long_e.index(True)
-                nxt.extend([[t[e], m[e], t[(e + 2) % 3]], [m[e], t[(e + 1) % 3], t[(e + 2) % 3]]])
-            else:
-                e = long_e.index(False)
-                P, Q, S = t[e], t[(e + 1) % 3], t[(e + 2) % 3]
-                mq, ms = m[(e + 1) % 3], m[(e + 2) % 3]
-                nxt.extend([[P, Q, mq], [P, mq, ms], [mq, S, ms]])
-        tris = nxt
-        if not changed:
-            break
-
-    points, faces, uvs = [], [], []
-    for t in tris:
-        q = [fn(v) for v in t]
-        a = [q[1][k] - q[0][k] for k in range(3)]
-        b = [q[2][k] - q[0][k] for k in range(3)]
-        if math.hypot(a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]) < 1e-9:
-            continue
-        s = len(points)
-        points.extend(q)
-        faces.append((s, s + 1, s + 2))
-        uvs.append([[t[j][3], t[j][4]] for j in range(3)])
-    out = mesh(elem['name'], points, faces, uvs)
-    out['bone'] = elem['bone']
-    out['body_follow'] = elem.get('body_follow', False)
-    return out
-
-
-def build_hair(recipe, profile):
-    """Build Remilia's unified pixel-voxel bob hair & hugging bangs (Alice/Reimu construction)."""
-    hcfg = recipe['hair']
-    raw = []
-
-    # 1. Split hair cap + raised scalp crown (sits cleanly inside the mob cap brim/band so zero hair ever peeks out).
-    raw.append(cube_element('predator_hair_cap_left', [-6.65, 8.65, -4.82], [0.0, 9.86, 5.45], 'hair', 'hair'))
-    raw.append(cube_element('predator_hair_cap_right', [0.0, 8.65, -4.82], [6.65, 9.86, 5.45], 'hair', 'hair'))
-    raw.append(cube_element('predator_hair_crown', [-5.35, 9.55, -3.60], [5.35, 9.98, 4.65], 'hair', 'hair'))
-
-    # 2. Forehead bangs: 7 contiguous 3-tier voxel locks (body -> tip -> point) hugging the forehead.
-    #    Inner Z=-4.80 sits 0.03 inside forehead skin (-4.83) so ZERO floating gap ever appears;
-    #    outer Z=-5.28 clears face decals (-4.865) cleanly. Brows (y in [6.30, 7.44]) stay legible.
-    bang_specs = [
-        # (x0, x1, body_bot, tip_bot, point_bot, shift, mat)
-        (-6.40, -4.56, 6.45, 5.95, 5.52, -0.32, 'hair'),
-        (-4.60, -2.72, 7.78, 7.42, 7.16, -0.18, 'hair_light'),
-        (-2.76, -0.88, 7.52, 7.16, 6.88,  0.10, 'hair'),
-        (-0.92,  0.92, 6.95, 6.45, 5.98, -0.06, 'hair_light'),
-        ( 0.88,  2.76, 7.66, 7.30, 7.02,  0.16, 'hair'),
-        ( 2.72,  4.60, 7.74, 7.38, 7.12,  0.22, 'hair_light'),
-        ( 4.56,  6.40, 6.45, 5.95, 5.52,  0.32, 'hair'),
-    ]
-    z0, z1 = -5.28, -4.78
-    for i, (x0, x1, b_bot, t_bot, p_bot, shift, mat) in enumerate(bang_specs):
-        raw.append(cube_element(f'predator_bang_{i}', [x0, b_bot, z0], [x1, 9.65, z1], mat, 'bangs'))
-        raw.append(cube_element(
-            f'predator_bang_tip_{i}',
-            [x0 + 0.24, t_bot, z0 + 0.02], [x1 - 0.24, b_bot + 0.06, z1 - 0.02],
-            mat, 'bangs',
-        ))
-        cx = (x0 + x1) * 0.5 + shift
-        raw.append(cube_element(
-            f'predator_bang_point_{i}',
-            [cx - 0.34, p_bot, z0 + 0.04], [cx + 0.34, t_bot + 0.05, z1 - 0.03],
-            'hair', 'bangs',
-        ))
-    # Cute central slender point dipping lightly between the eyes (like Reimu/Alice).
-    raw.append(cube_element('predator_bang_centre_point', [-0.30, 5.60, -5.24], [0.24, 6.04, -4.82], 'hair', 'bangs'))
-
-    # 3. Flush temple bridges (closes forehead corner seamlessly between bang_0/6 and cheek locks).
-    raw += mirrored_cube('predator_hair_temple', 5.25, 6.75, 6.30, 9.35, -4.88, -2.25, 'hair', 'hair')
-
-    # 4. Face-framing cheek locks (hug the rounded outer cheek & curl gently inward below blush level).
-    raw += mirrored_cube('predator_hair_cheek', 5.88, 7.18, 3.60, 9.15, -4.35, -2.25, 'hair', 'hair')
-    raw += mirrored_cube('predator_hair_cheek_strand', 6.35, 7.02, 4.10, 8.75, -4.48, -4.25, 'hair_light', 'hair')
-    raw += mirrored_cube('predator_hair_cheek_curl0', 5.85, 7.10, 2.80, 3.72, -4.30, -2.35, 'hair', 'hair')
-    raw += mirrored_cube('predator_hair_cheek_curl1', 5.62, 6.76, 2.10, 2.92, -4.22, -2.45, 'hair_light', 'hair')
-    raw += mirrored_cube('predator_hair_cheek_curl2', 5.42, 6.26, 1.55, 2.22, -4.08, -2.62, 'hair_dark', 'hair')
-
-    # 5. Main side bob curtains (smooth layered bob shell with gentle cheek fullness & inward-curling lower hem).
-    raw += mirrored_cube('predator_hair_side', 5.95, 7.22, 3.35, 9.25, -2.55, 4.95, 'hair', 'hair')
-    raw += mirrored_cube('predator_hair_side_swell0', 7.14, 7.34, 4.05, 8.20, -2.05, 0.45, 'hair', 'hair')
-    raw += mirrored_cube('predator_hair_side_swell1', 7.14, 7.34, 3.85, 8.05, 0.35, 3.25, 'hair', 'hair')
-    raw += mirrored_cube('predator_hair_side_curl0', 5.90, 7.16, 2.55, 3.50, -2.45, 4.85, 'hair', 'hair')
-    raw += mirrored_cube('predator_hair_side_curl1', 5.66, 6.80, 1.85, 2.68, -2.40, 4.62, 'hair', 'hair')
-    raw += mirrored_cube('predator_hair_side_curl2', 5.45, 6.28, 1.35, 1.98, -2.32, 4.30, 'hair_dark', 'hair')
-
-    # 6. Smooth curved back bob shell + 7 softly overlapping curved back locks (no corrugated ribs; curves
-    #    naturally inward at the rear corners so the bat wings emerge cleanly with zero hair collision).
-    raw.append(cube_element('predator_hair_back_left', [-5.85, 3.45, 4.55], [0.0, 9.25, 5.78], 'hair', 'rear_hair'))
-    raw.append(cube_element('predator_hair_back_right', [0.0, 3.45, 4.55], [5.85, 9.25, 5.78], 'hair', 'rear_hair'))
-    # Rounded rear-side corner bridges connecting side bob (|x|~7.15, z~4.95) smoothly into back shell (|x|~5.6, z~5.75).
-    raw += mirrored_cube('predator_hair_rear_corner', 4.65, 6.65, 3.35, 9.15, 4.15, 5.28, 'hair', 'rear_hair')
-    raw += mirrored_cube('predator_hair_rear_corner_curl', 4.60, 6.35, 2.45, 3.48, 4.10, 5.10, 'hair_dark', 'rear_hair')
-
-    back_xs = [-5.85, -4.18, -2.51, -0.84, 0.83, 2.50, 4.17]
-    back_bots = [3.25, 2.85, 2.95, 2.65, 2.95, 2.85, 3.25]
-    back_w = 1.76  # slight overlap -> smooth continuous shell instead of deep corrugated slots
-    for i, (bx, bbot) in enumerate(zip(back_xs, back_bots)):
-        x_mid = bx + back_w * 0.5
-        # Curve lock Z smoothly along the rounded rear contour (outer locks tuck cleanly forward!)
-        z_curve = 5.90 - 0.026 * (x_mid * x_mid)
-        mat = 'hair_light' if i in (1, 3, 5) else 'hair'
-        raw.append(cube_element(
-            f'predator_hair_back_lock_{i}',
-            [bx, bbot, z_curve - 0.42], [bx + back_w, 9.05, z_curve],
-            mat, 'rear_hair',
-        ))
-        raw.append(cube_element(
-            f'predator_hair_back_hem_{i}',
-            [bx + 0.10, bbot - 0.38, z_curve - 0.58], [bx + back_w - 0.10, bbot + 0.08, z_curve - 0.14],
-            'hair_dark', 'rear_hair',
-        ))
-        cx = x_mid + (0.08 if i % 2 else -0.08)
-        raw.append(cube_element(
-            f'predator_hair_back_tip_{i}',
-            [cx - 0.46, bbot - 0.70, z_curve - 0.68], [cx + 0.46, bbot - 0.32, z_curve - 0.28],
-            mat, 'rear_hair',
-        ))
-
-    # Slice all hair/bang cubes horizontally & apply rear clearance (exact hair-contact method).
-    sliced = [slice_hair_element(e, profile, hcfg, 256) for e in raw]
-
-    # Step A: Taper upper side/cheek/temple walls smoothly inward under the crown (exact placement-fit taper).
-    tcfg = hcfg['taper']
-    tcx, tcz = tcfg['center']
-    tknots = tcfg['knots']
-
-    def taper_fn(p):
-        y = p[1]
-        i = 0
-        while i < len(tknots) - 2 and y > tknots[i + 1][0]:
-            i += 1
-        a, b = tknots[i], tknots[i + 1]
-        q = clamp((y - a[0]) / max(1e-9, b[0] - a[0]), 0.0, 1.0)
-        dy = a[1] + (b[1] - a[1]) * q
-        sx = a[2] + (b[2] - a[2]) * q
-        sz = a[3] + (b[3] - a[3]) * q
-        return [tcx + (p[0] - tcx) * sx, y + dy, tcz + (p[2] - tcz) * sz]
-
-    taper_prefixes = ('predator_hair_side', 'predator_hair_cheek', 'predator_hair_temple')
-    tapered = [
-        _refine_and_deform(e, taper_fn, tol=0.06) if e['name'].startswith(taper_prefixes) else e
-        for e in sliced
-    ]
-
-    # Step B: Dome the entire hair + bangs envelope onto the rounded standard head (exact placement-fit dome).
-    all_pts = [p for e in tapered for p in e['vertices'].values()]
-    z_lo = min(p[2] for p in all_pts)
-    z_hi = max(p[2] for p in all_pts)
-    y_hi = max(p[1] for p in all_pts)
-    dcfg = hcfg['dome']
-    x_lo, x_hi = dcfg['box_x']
-    rx, ry, rf, rb = dcfg['radii']['x'], dcfg['radii']['y'], dcfg['radii']['front'], dcfg['radii']['back']
-    base_y = y_hi - ry
-
-    def dome_fn(p):
-        dy = (p[1] - base_y) / ry
-        if dy <= 0.0:
-            return [p[0], p[1], p[2]]
-        cx = clamp(p[0], x_lo + rx, x_hi - rx)
-        dx = abs(p[0] - cx) / rx
-        cz, dz = p[2], 0.0
-        if p[2] < z_lo + rf:
-            cz = z_lo + rf
-            dz = (cz - p[2]) / rf
-        elif p[2] > z_hi - rb:
-            cz = z_hi - rb
-            dz = (p[2] - cz) / rb
-        h = max(dx, dz)
-        if h <= 0.0:
-            return [p[0], p[1], p[2]]
-        f = max(h, dy) / math.hypot(h, dy)
-        return [cx + (p[0] - cx) * f, base_y + (p[1] - base_y) * f, cz + (p[2] - cz) * f]
-
-    domed = [_refine_and_deform(e, dome_fn, tol=0.06) for e in tapered]
-    return domed
-
-
-def _loft_uv_rings(name, rings, ring_uvs, bone, closed_top=True, closed_bot=True):
-    """Build a closed textured mesh lofted through matching rings (per-vertex UVs, outward normals)."""
-    seg = len(rings[0])
-    points = [p for r in rings for p in r]
-    pt_uvs = [u for row in ring_uvs for u in row]
-    faces = []
     for j in range(len(rings) - 1):
-        for i in range(seg):
-            a = j * seg + i
-            b = j * seg + (i + 1) % seg
-            c = b + seg
-            d = a + seg
-            faces.extend([(a, c, d), (a, b, c)])
-    if closed_bot:
-        c_idx = len(points)
-        points.append([sum(p[k] for p in rings[0]) / seg for k in range(3)])
-        pt_uvs.append([sum(u[k] for u in ring_uvs[0]) / seg for k in range(2)])
-        for i in range(seg):
-            faces.append((c_idx, (i + 1) % seg, i))
-    if closed_top:
-        start = (len(rings) - 1) * seg
-        c_idx = len(points)
-        points.append([sum(p[k] for p in rings[-1]) / seg for k in range(3)])
-        pt_uvs.append([sum(u[k] for u in ring_uvs[-1]) / seg for k in range(2)])
-        for i in range(seg):
-            faces.append((c_idx, start + i, start + (i + 1) % seg))
+        for i in range(n):
+            a = j * n + i
+            b = j * n + (i + 1) % n
+            paint = colors(j, i) if callable(colors) else colors
+            if isinstance(paint, str):
+                uv = [swatch_center(paint)] * 4
+            else:
+                u, v, r, t = paint
+                uv = [[u, t], [r, t], [r, v], [u, v]]
+            triangle([a, a+n, b+n], [uv[0], uv[3], uv[2]])
+            triangle([a, b+n, b], [uv[0], uv[2], uv[1]])
 
-    center = [sum(p[k] for p in points) / len(points) for k in range(3)]
-    fixed, fixed_uvs = [], []
-    for tri in faces:
-        a, b, c = [points[i] for i in tri]
-        u = [b[k] - a[k] for k in range(3)]
-        v = [c[k] - a[k] for k in range(3)]
-        n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]
-        if sum(val * val for val in n) <= 1e-10:
-            continue
-        out = [(a[k] + b[k] + c[k]) / 3.0 - center[k] for k in range(3)]
-        if sum(n[k] * out[k] for k in range(3)) < 0:
-            tri = (tri[0], tri[2], tri[1])
-        fixed.append(tri)
-        fixed_uvs.append([pt_uvs[i] for i in tri])
-    e = mesh(name, points, fixed, fixed_uvs)
+    for row in (0, len(rings)-1):
+        center = len(points)
+        points.append([sum(p[k] for p in rings[row]) / n for k in range(3)])
+        for i in range(n):
+            a = row * n + i
+            b = row * n + (i + 1) % n
+            paint = colors(max(0, row-1), i) if callable(colors) else colors
+            uv = swatch_center(paint) if isinstance(paint, str) else paint[:2]
+            triangle([center, b, a] if row else [center, a, b], [uv]*3)
+    e = mesh(name, points, faces, uvs)
     e['bone'] = bone
     return e
 
 
-def build_cap(recipe):
-    """Build Remilia's plush volumetric pink mob cap, scalloped voxel ruffle brim, crimson band, and grand back bow."""
-    ccfg = recipe['cap']
-    cz = ccfg['center_z']
-    by = ccfg['base_y']
+def rounded_box(x, y, z, w, d):
+    """Bevel the four vertical edges; keep the broad, flat pixel faces."""
+    return [[x + w*a, y, z + d*b] for a, b in (
+        (-.79,-1),(.79,-1),(1,-.67),(1,.67),(.79,1),(-.79,1),(-1,.67),(-1,-.67))]
+
+
+def build_hair(recipe):
+    h = recipe['hair']
+    flat = h['fringe_depth']
     out = []
+    # One continuous scalp, still closed if the cap is removed.
+    scalp = [rounded_box(0, y, z, w, d) for y, z, w, d in (
+        (7.60,.23,5.95,5.24), (7.91,.28,6.21,5.27), (8.46,.28,6.17,4.92), (9.12,.30,5.76,4.54),
+        (9.65,.32,4.98,3.92), (9.97,.35,3.77,3.11), (10.09,.35,2.26,2.02))]
+    out.append(loft('predator_hair_crown', scalp, 'hair', 'hair'))
 
-    # Helper for squircle/rounded-ellipse cross-section (exponent p=2.35 harmonizes with MCyukkuri's rounded-box head).
-    def squircle_ring(rx, rz, y, n=32, power=2.35, wave=0.0):
-        pts = []
-        for i in range(n):
-            a = i * math.tau / n
-            ca, sa = math.cos(a), math.sin(a)
-            w = wave * math.cos(a * 12.0)
-            sx = math.copysign(abs(ca) ** (2.0 / power), ca)
-            sz = math.copysign(abs(sa) ** (2.0 / power), sa)
-            pts.append([round((rx + w) * sx, 4), round(y, 4), round(cz + (rz + w) * sz, 4)])
-        return pts
+    def lock(name, bone, rows, color='hair'):
+        # Slightly staggered bands at the ends keep a stepped silhouette. Map a
+        # single strand tile from root to tip instead of repeating it per step.
+        def paint(j, i):
+            if j == 0 and len(rows) >= 5:
+                return 'hair_dark'
+            u, v, r, t = swatch_uv(color)
+            scale = (t-v) / (rows[-1][0] - rows[0][0])
+            return (u, v + scale*(rows[-1][0]-rows[j+1][0]), r, v + scale*(rows[-1][0]-rows[j][0]))
+        out.append(loft('predator_'+name, [rounded_box(x,y,z,w,d) for y,x,z,w,d in rows], bone, paint))
 
-    # 1. Underside brim collar & scalloped ruffle base (closed bottom seats over hair dome with zero peeking).
-    brim_rings = [
-        squircle_ring(5.20, 4.20, by + 0.00, 32, wave=0.0),
-        squircle_ring(7.25, 5.92, by + 0.14, 32, wave=0.14),
-        squircle_ring(7.32, 5.98, by + 0.62, 32, wave=0.16),
-        squircle_ring(6.50, 5.42, by + 0.78, 32, wave=0.0),
-    ]
-    brim_uv = swatch_center('cap_shade')
-    out.append(ring_surface('predator_cap_brim_base', brim_rings, 32, brim_uv, 'hat'))
+    # Keep the original seven lock lengths. Stagger their roots so the
+    # narrow tips fall between and outside the brows, not across them.
+    # root x, half width, tip x, half width, tip height, depth inset
+    if recipe['id'] == 'remilia':
+        fringe = [
+            (-4.96,1.16,-5.34,.53,5.96,.24),
+            (-3.27,1.19,-3.53,.62,7.04,.11),
+            (-1.65,1.03,-1.47,.40,6.54,.17),
+            (  .28,1.31, -.12,.36,6.02,0),
+            ( 1.94,1.05, 1.59,.46,6.71,.09),
+            ( 3.48,1.10, 3.66,.59,7.12,.16),
+            ( 5.01,1.09, 5.42,.51,6.04,.26)]
+    else:
+        fringe = [
+            (-4.93,1.14,-5.17,.47,6.11,.25),
+            (-3.44,1.18,-3.78,.57,7.11,.16),
+            (-1.96,1.12,-1.58,.43,6.69,.07),
+            ( -.38,1.32,  .16,.37,6.08,0),
+            ( 1.52,1.08, 1.46,.42,6.51,.16),
+            ( 3.18,1.19, 3.55,.63,7.01,.10),
+            ( 4.98,1.14, 5.37,.52,5.93,.23)]
+    for i, (root, width, tip, end, y, inset) in enumerate(fringe):
+        rows = []
+        for height, sweep, spread, depth in (
+                (y, 0, 0, .14), (y+.30,.05,.04,.10),
+                (y+.36,.13,.36,.07), (y+.70,.20,.45,.04),
+                (y+.77,.32,.75,.02), (8.23,.59,1,0),
+                (8.78,.79,1,.21), (9.53,1,.95,.75)):
+            x = tip + (root-tip)*sweep
+            w = end + (width-end)*spread
+            rows.append((height, x, -flat+inset+depth+.55, w, .55))
+        lock('bang_'+str(i), 'bangs', rows)
 
-    # 24 chunky stepped voxel-scallop frill pleats hugging the mob-cap brim (Patchouli/Alice charm, no razor spikes).
-    n_tabs = 24
-    rx_r, rz_r = ccfg['ruffle_rx'], ccfg['ruffle_rz']
-    for i in range(n_tabs):
-        a = (i + 0.5) * math.tau / n_tabs
-        ca, sa = math.cos(a), math.sin(a)
-        sx = math.copysign(abs(ca) ** (2.0 / 2.35), ca)
-        sz = math.copysign(abs(sa) ** (2.0 / 2.35), sa)
-        alt = 1 if i % 2 == 0 else -1
-        # Place each plush pleat block rotated tangentially around the cap rim.
-        px = (rx_r + 0.14 * alt) * sx
-        pz = cz + (rz_r + 0.12 * alt) * sz
-        y_lo = by + (0.04 if alt > 0 else 0.16)
-        y_hi = by + (0.64 if alt > 0 else 0.74)
-        # Tangent angle in XZ so each pleat aligns smoothly with the rim.
-        yaw_deg = math.degrees(math.atan2(ca * rz_r, -sa * rx_r))
-        mat = 'cap_light' if alt > 0 else 'cap'
-        w_tab, d_tab = 0.88, 0.76
-        out.append(cube_element(
-            f'predator_cap_ruffle_{i}',
-            [px - w_tab * 0.5, y_lo, pz - d_tab * 0.5],
-            [px + w_tab * 0.5, y_hi, pz + d_tab * 0.5],
-            mat, 'hat',
-            rotation=[0.0, round(yaw_deg, 2), 0.0],
-            origin=[px, (y_lo + y_hi) * 0.5, pz],
-        ))
-
-    # 2. Cinched crimson satin ribbon band sitting solidly above the ruffle (y = 9.75..10.45).
-    band_rx, band_rz = ccfg['band_rx'], ccfg['band_rz']
-    band_rings = [
-        squircle_ring(band_rx + 0.10, band_rz + 0.08, by + 0.62, 32),
-        squircle_ring(band_rx, band_rz, by + 0.92, 32),
-        squircle_ring(band_rx + 0.04, band_rz + 0.03, by + 1.32, 32),
-    ]
-    out.append(ring_surface('predator_cap_band', band_rings, 32, swatch_center('ribbon'), 'hat'))
-
-    # 3. Plush gathered pillowy dome (swells gently OUT above the cinched ribbon, then rounds into a soft crown!).
-    #    Total height reaches y = by + 3.60 = 12.75 (proper mob cap puff, zero flat-saucer look!).
-    dome_rx, dome_rz = ccfg['dome_rx'], ccfg['dome_rz']
-    dome_profile = [
-        # (dh, sx, sz, v_frac, wave)
-        (1.24, 0.92, 0.92, 0.98, 0.04),  # tucked cleanly into top of crimson band
-        (1.62, 1.01, 1.01, 0.80, 0.10),  # plush lower puff swelling over band!
-        (2.24, 1.02, 1.02, 0.58, 0.11),  # full gathered belly
-        (2.85, 0.88, 0.88, 0.36, 0.08),  # soft upper shoulder
-        (3.32, 0.62, 0.62, 0.16, 0.04),  # crown curve
-        (3.58, 0.28, 0.28, 0.03, 0.00),  # pillowy peak
-    ]
-    u0, v0, u1, v1 = CAP_DOME_UV
-    dome_rings, dome_uvs = [], []
-    n_seg = 32
-    for dh, sx, sz, vf, wave in dome_profile:
-        dome_rings.append(squircle_ring(dome_rx * sx, dome_rz * sz, by + dh, n_seg, power=2.35, wave=wave))
-        vt = v0 + 1.0 + (v1 - v0 - 2.0) * vf
-        # Wrap U twice around circumference so the 16-block pleated cloth tile repeats naturally.
-        dome_uvs.append([[u0 + 1.0 + (u1 - u0 - 2.0) * ((i % 16) / 16.0), vt] for i in range(n_seg)])
-    out.append(_loft_uv_rings('predator_cap_dome', dome_rings, dome_uvs, 'hat', closed_top=True, closed_bot=True))
-
-    # 4. Grand ruffled crimson back bow (Reimu-inspired stepped voxel bow mounted on rear of ribbon band).
-    #    Upper outer bow corners reach y = 12.65 so they frame the pink dome charmingly from the front view!
-    bz = cz + band_rz + 0.10  # ~5.75
-    out.append(cube_element('predator_cap_knot', [-0.88, by + 0.82, bz - 0.10], [0.88, by + 2.08, bz + 0.92], 'ribbon_light', 'hat'))
-    out.append(cube_element('predator_cap_knot_fold', [-0.60, by + 1.25, bz + 0.85], [0.60, by + 1.62, bz + 1.02], 'ribbon_dark', 'hat'))
-    for side, s in (('left', -1.0), ('right', 1.0)):
-        def bpair(a, b):
-            return sorted((s * a, s * b))
-        # Inner, middle, outer flaring bow wing tiers
-        x0, x1 = bpair(0.76, 2.15)
-        out.append(cube_element(f'predator_cap_bow_inner_{side}', [x0, by + 0.68, bz + 0.02], [x1, by + 2.38, bz + 0.84], 'ribbon', 'hat'))
-        x0, x1 = bpair(2.10, 3.55)
-        out.append(cube_element(f'predator_cap_bow_mid_{side}', [x0, by + 0.48, bz + 0.06], [x1, by + 2.95, bz + 0.82], 'ribbon', 'hat'))
-        x0, x1 = bpair(3.50, 4.75)
-        out.append(cube_element(f'predator_cap_bow_outer_{side}', [x0, by + 0.25, bz + 0.10], [x1, by + 3.45, bz + 0.80], 'ribbon', 'hat'))
-        # Inner crease shadow fold along each bow wing
-        x0, x1 = bpair(1.15, 4.25)
-        out.append(cube_element(f'predator_cap_bow_fold_{side}', [x0, by + 1.38, bz + 0.78], [x1, by + 1.78, bz + 0.94], 'ribbon_dark', 'hat'))
-        # Ruffled outer bow hem + stepped lace-pink/crimson frill edge (matches REFERENCES.md R1 "红色荷叶边大结")
-        x0, x1 = bpair(4.70, 5.12)
-        out.append(cube_element(f'predator_cap_bow_hem_{side}', [x0, by + 0.18, bz + 0.05], [x1, by + 3.52, bz + 0.86], 'ribbon_light', 'hat'))
-        for fi in range(4):
-            fy0 = by + 0.30 + fi * 0.82
-            fx0, fx1 = bpair(5.06, 5.38 if fi % 2 == 0 else 5.26)
-            out.append(cube_element(f'predator_cap_bow_frill_{side}_{fi}', [fx0, fy0, bz + 0.16], [fx1, fy0 + 0.56, bz + 0.74], 'cap_light', 'hat'))
-        # Draped crimson ribbon tails clearing the back hair cleanly (staying inside |x| <= 2.3, well clear of wing roots at 4.45)
-        x0, x1 = bpair(0.45, 1.55)
-        out.append(cube_element(f'predator_cap_tail_top_{side}', [x0, by - 0.15, bz + 0.42], [x1, by + 0.92, bz + 0.82], 'ribbon', 'hat'))
-        x0, x1 = bpair(0.82, 2.00)
-        out.append(cube_element(f'predator_cap_tail_mid_{side}', [x0, by - 1.15, bz + 0.62], [x1, by - 0.05, bz + 0.98], 'ribbon', 'hat'))
-        x0, x1 = bpair(1.12, 2.32)
-        out.append(cube_element(f'predator_cap_tail_end_{side}', [x0, by - 1.92, bz + 0.72], [x1, by - 1.05, bz + 1.04], 'ribbon_dark', 'hat'))
+    # Tuck two cheek curls under the outer fringe. The adjacent panels flare
+    # towards the nape, leaving the cheeks and the rear marking unobstructed.
+    for side, s in (('left',-1),('right',1)):
+        width = h['cheek_width']
+        lock('hair_cheek_'+side, 'hair', [
+            (1.64,s*5.69,-4.02,.38,.55), (1.99,s*5.82,-4.04,.53,.62),
+            (2.09,s*6.03,-4.04,.75,.72), (2.62,s*6.23,-4.01,.86,.81),
+            (3.48,s*6.37,-3.92,.87,.97), (5.34,s*6.32,-3.90,.90,1.02),
+            (6.53,s*6.13,-3.87,.97,1.08), (7.84,s*5.87,-3.58,.96,1.24),
+            (9.36,s*5.04,-2.95,.85,1.28)])
+        for i, (z,d,bottom) in enumerate(((-2.13,1.19,1.18),(.09,1.27,1.55),(2.41,1.34,1.20),(4.09,1.07,1.84))):
+            x = width - .91 - (.68 if i==3 else 0)
+            lock(f'hair_side_{side}_{i}', 'hair', [
+                (bottom,s*(x+.53),z,.45,d*.57), (bottom+.40,s*(x+.55),z,.58,d*.64),
+                (bottom+.48,s*(x+.26),z,.91,d*.90), (bottom+1.18,s*(x+.09),z,.98,d),
+                (4.26,s*x,z,.95,d), (6.56,s*(x-.18),z,.91,d),
+                (7.98,s*(x-.54),z*.94,.90,d), (9.34,s*(x-1.36),z*.85,.84,d*.90)])
+    for i in range(-3,4):
+        x = i*1.69
+        z = h['back_depth'] - .032*x*x
+        bottom = [3.05,2.72,2.23,1.92][abs(i)]
+        lock(f'hair_back_{i+3}', 'rear_hair', [
+            (bottom,x*1.09,z-.61,.49,.51), (bottom+.38,x*1.08,z-.61,.68,.61),
+            (bottom+.43,x*1.04,z-.65,.87,.77), (4.26,x,z-.81,1.00,.95),
+            (6.55,x,z-.89,.99,.87), (7.76,x*.98,z-1.14,1.05,.84),
+            (9.39,x*.85,z-1.70,.94,.82)])
+    # Fit every upper section to the same curved envelope as the bonnet.
+    # Leave the forehead flat below the brows to keep the tips in contact.
+    cap = recipe['cap']
+    for piece in out:
+        for p in piece['vertices'].values():
+            x, y, z = p
+            if y <= 6.4:
+                continue
+            z -= cap['center_z']
+            r = math.hypot(abs(x/cap['band_rx'])**(1/.89), abs(z/cap['band_rz'])**(1/.89))**.89
+            limit = max(.915, 1.41 - .165*(y-6.4))
+            if r > limit:
+                p[0] = x*limit/r
+                p[2] = z*limit/r + cap['center_z']
+    if recipe['id'] == 'flandre':
+        # Cinch the outer temple lock into the bob. The loose tip follows
+        # the cheek line instead of adding a second full fringe beside it.
+        lock('ponytail','hair',[
+            (1.94,-6.55,-3.96,.18,.38), (2.20,-6.80,-4.08,.36,.63),
+            (2.50,-7.01,-4.12,.45,.79), (2.65,-7.07,-4.14,.54,.91),
+            (3.34,-7.12,-4.10,.65,1.02), (4.02,-7.03,-4.06,.73,1.15),
+            (4.79,-6.82,-4.01,.69,1.10), (5.39,-6.67,-3.97,.56,.97),
+            (5.99,-6.47,-3.88,.51,.86), (6.81,-6.18,-3.52,.61,.88),
+            (7.75,-5.87,-3.04,.67,.91)])
+        out.append(loft('predator_ponytail_tie',
+                        [rounded_box(-x,y,-4.10,w,d) for x,y,w,d in
+                         ((6.72,5.22,.71,1.06),(6.68,5.38,.78,1.16),
+                          (6.53,5.73,.77,1.15),(6.48,5.86,.75,1.14),
+                          (6.44,6.02,.70,1.06))],
+                        'hair',lambda j,i: ('ribbon_dark','ribbon','cap_light','ribbon')[j]))
     return out
 
 
-def _cambered_bay_shell(name, top_chain, bot_chain, camber_z, thickness, bone, sign):
-    """Build a sculpted double-sided 3D cambered membrane panel between top and scalloped bottom chains.
+def build_cap(recipe):
+    cfg = recipe['cap']
+    y0, z0 = cfg['base_y'], cfg['center_z']
+    n = cfg['pleats'] * 4
 
-    Both chains have identical length M >= 3. Grid has 4 rows from top (v=0) to bottom scallop (v=1),
-    with quadratic Z camber bulging smoothly backward/outward in the panel belly so the wing reads as
-    a taut aerodynamic bat membrane rather than a flat slab.
-    """
-    m = len(top_chain)
-    rows_n = 4
-    u0, v0, u1, v1 = WING_MEMBRANE_UV
-    # Evaluate front and back surface grids
-    front_grid, back_grid, uv_grid = [], [], []
-    for r in range(rows_n):
-        v = r / (rows_n - 1)
-        f_row, b_row, u_row = [], [], []
-        # Taper membrane slightly thinner toward trailing scallop edge
-        half_t = thickness * (0.55 - 0.20 * v)
-        for c in range(m):
-            u = c / (m - 1)
-            tp, bp = top_chain[c], bot_chain[c]
-            # Smooth camber peaks in the interior of the bay (u=0.5, v=0.5), zero at bones/edges
-            bulge = camber_z * (4.0 * u * (1.0 - u)) * (4.0 * v * (1.0 - v))
-            px = tp[0] + (bp[0] - tp[0]) * v
-            py = tp[1] + (bp[1] - tp[1]) * v
-            pz = tp[2] + (bp[2] - tp[2]) * v + bulge
-            f_row.append([px, py, pz - half_t])
-            b_row.append([px, py, pz + half_t])
-            u_row.append([u0 + 2.0 + (u1 - u0 - 4.0) * u, v0 + 2.0 + (v1 - v0 - 4.0) * v])
-        front_grid.append(f_row)
-        back_grid.append(b_row)
-        uv_grid.append(u_row)
+    def ring(rx, rz, height, gather=0, drape=0, lobes=16):
+        result = []
+        for i in range(n):
+            a = math.tau*i/n
+            fold = math.cos(lobes*a)
+            # Rounded-square brim over the standard head. Lift the centre of
+            # the front edge slightly, letting both sides fall over the bob.
+            x = math.copysign(abs(math.sin(a))**.89, math.sin(a))
+            z = -math.copysign(abs(math.cos(a))**.89, math.cos(a))
+            lift = (.23*z*z - .12) * min(1, rx/5)
+            result.append([(rx+gather*fold)*x, y0+height+lift-drape*fold, z0+(rz+gather*fold)*z])
+        return result
 
-    points, pt_uvs = [], []
-    for grid in (front_grid, back_grid):
-        for r in range(rows_n):
-            for c in range(m):
-                points.append([round(x, 4) for x in grid[r][c]])
-                pt_uvs.append(uv_grid[r][c])
-    back_off = rows_n * m
-    idx_f = lambda r, c: r * m + c
-    idx_b = lambda r, c: back_off + r * m + c
+    # Bias-cut cloth flares out from a gathered waist. Underfold, piped
+    # hem and upper surface share vertices, including at each valley.
+    rx, rz = cfg['ruffle_rx'], cfg['ruffle_rz']
+    bx, bz = cfg['band_rx'], cfg['band_rz']
+    pleats = cfg['pleats']
+    brim = [ring(5.52,4.36,.43), ring(bx,bz,.46,.04,.04,pleats),
+            ring(rx-.20,rz-.18,-.15,.30,.32,pleats),
+            ring(rx,rz,-.12,.30,.32,pleats),
+            ring(rx+.01,rz+.01,.12,.30,.32,pleats),
+            ring(rx-.20,rz-.17,.24,.28,.27,pleats),
+            ring(bx+.62,bz+.53,.62,.17,.12,pleats),
+            ring(bx,bz,.97,.03,.03,pleats)]
+    def trim(j, i):
+        valley = i%4 in (1,2)
+        return (['cap_deep','cap_shade','cap_shade','cap_light','cap','cap_shade','cap'][j]
+                if valley else ['cap_shade','cap','cap','cap_light','cap_light','cap','cap_light'][j])
+    out = [loft('predator_cap_brim_base', brim, 'hat', trim)]
+    ribbon = [ring(bx+.16,bz+.14,.81),ring(bx+.15,bz+.13,1.01),
+              ring(bx+.08,bz+.08,1.47),ring(bx+.11,bz+.10,1.67)]
+    out.append(loft('predator_cap_band', ribbon, 'hat',
+                    lambda j,i: ['ribbon_dark','ribbon','ribbon_light'][j]))
 
-    tris, tri_uvs = [], []
+    # Eight gathered lobes lose their creases towards the top. Tile each
+    # half separately so that a UV seam never cuts across a pleat.
+    dx, dz = cfg['dome_rx'], cfg['dome_rz']
+    profiles = [(1.56,.87,.03,0,62), (1.86,.96,.19,.06,53), (2.53,1,.28,.10,41),
+                (3.32,.98,.26,.01,30), (4.05,.89,.21,-.10,20),
+                (4.58,.70,.14,-.08,11),(4.91,.45,.08,-.03,5),(5.02,.20,0,0,1)]
+    crown = [ring(dx*scale,dz*scale,y,g,d,8) for y,scale,g,d,v in profiles]
+    def cotton(j, i):
+        u, v = CAP_DOME_UV[:2]
+        left = u + .5 + ((i+4) % (n//2)) * 63/(n//2)
+        return left, v+profiles[j+1][-1], left+63/(n//2), v+profiles[j][-1]
+    out.append(loft('predator_cap_crown', crown, 'hat', cotton))
 
-    def add_quad(i0, i1, i2, i3, want_dir):
-        for tri in ((i0, i1, i2), (i0, i2, i3)):
-            a, b, c = [points[k] for k in tri]
-            e1 = [b[k] - a[k] for k in range(3)]
-            e2 = [c[k] - a[k] for k in range(3)]
-            n = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]]
-            if sum(val * val for val in n) <= 1e-10:
-                continue
-            if sum(n[k] * want_dir[k] for k in range(3)) < 0:
-                tri = (tri[0], tri[2], tri[1])
-            tris.append(tri)
-            tri_uvs.append([pt_uvs[k] for k in tri])
+    # The knot hugs the red band. Shape the two loops in cross-section,
+    # pinch them at the knot and fold their outer edges back.
+    def bow_part(name, rings, paint):
+        e = loft('predator_cap_'+name, rings, 'hat', paint)
+        for k,(x,y,z) in e['vertices'].items():
+            if recipe['id'] == 'flandre':
+                a = -.80
+                x *= .76
+                # Ribbon ends pass over the pleated hem at its widest point.
+                z += 1.11 + (.98*min(1, max(0, (1.3-y)/2)) if name.startswith('tail_') else 0)
+                x, z = x*math.cos(a)-z*math.sin(a), -x*math.sin(a)-z*math.cos(a)
+                e['vertices'][k] = [x, y0+y*.84+.95, z0+z]
+            else:
+                e['vertices'][k] = [x, y0+y*.89, z0+z]
+        if recipe['id'] == 'flandre':
+            for face in e['faces'].values():
+                face['vertices'].reverse()
+        out.append(e)
+    bow_part('knot', [rounded_box(0,h,6.02,w,d) for h,w,d in (
+        (.43,.70,.51),(.66,.92,.79),(1.94,.88,.77),(2.24,.67,.52))],
+        lambda j,i: ['ribbon_dark','ribbon_light','ribbon'][j])
+    for side,s in (('left',-1),('right',1)):
+        # Sweep along X instead of Y. Preserve handedness on the mirror.
+        loops = []
+        for x,h,w,d,z in ((.61,1.31,.55,.33,6.10),(1.62,1.51,1.15,.51,6.21),
+                         (3.70,1.76,1.83,.73,6.02),(4.35,1.76,1.94,.71,5.77),
+                         (4.60,1.76,1.97,.65,5.72),(4.98,1.76,1.92,.52,5.59)):
+            loops.append([[s*x,h-s*a,z+b] for a,b in ((-.89*w,-d),(.89*w,-d),
+                          (w,-.62*d),(w,.59*d),(.83*w,d),(.29*w,.87*d),(0,.32*d),
+                          (-.29*w,.87*d),(-.83*w,d),(-w,.59*d),(-w,-.62*d))])
+        def satin(j,i):
+            if j==3:
+                return 'cap_light'
+            if i in (5,6):
+                return 'ribbon_dark'
+            return 'ribbon_light' if i in (3,8) or j==4 else 'ribbon'
+        bow_part('bow_'+side,loops,satin)
+        tail = [rounded_box(s*x,y,z,w,.22) for y,x,z,w in (
+            (-1.88,1.98,6.24,.84),(-1.53,1.88,6.30,.87),(-1.32,1.81,6.32,.86),
+            (-.51,1.39,6.44,.77),(.56,.84,6.35,.62),(1.19,.58,6.08,.49))]
+        bow_part('tail_'+side,tail,lambda j,i: ['ribbon','cap_light','ribbon','ribbon_dark','ribbon'][j])
+    return out
 
-    # Front (-Z) and Back (+Z) faces
-    for r in range(rows_n - 1):
-        for c in range(m - 1):
-            add_quad(idx_f(r, c), idx_f(r, c + 1), idx_f(r + 1, c + 1), idx_f(r + 1, c), [0, 0, -1])
-            add_quad(idx_b(r, c), idx_b(r, c + 1), idx_b(r + 1, c + 1), idx_b(r + 1, c), [0, 0, 1])
 
-    # Stitch outer rim (trailing bottom edge, leading top edge, and side bone edges) so shell is watertight.
-    for c in range(m - 1):
-        add_quad(idx_f(rows_n - 1, c), idx_f(rows_n - 1, c + 1), idx_b(rows_n - 1, c + 1), idx_b(rows_n - 1, c), [0, -1, 0])
-        add_quad(idx_f(0, c), idx_b(0, c), idx_b(0, c + 1), idx_f(0, c + 1), [0, 1, 0])
-    for r in range(rows_n - 1):
-        add_quad(idx_f(r, 0), idx_f(r + 1, 0), idx_b(r + 1, 0), idx_b(r, 0), [-sign, 0, 0])
-        add_quad(idx_f(r, m - 1), idx_b(r, m - 1), idx_b(r + 1, m - 1), idx_f(r + 1, m - 1), [sign, 0, 0])
+def bat_sail(name, bone, sign, wrist, edge):
+    """One continuous membrane. The seams between bays are the finger rays."""
+    # A single root and three radial rows follow each scallop. A shared
+    # edge at each finger prevents gaps when looking into the arched wing.
+    points = [wrist]
+    n = len(edge)
+    for row in range(1, 4):
+        v = row/3
+        for i, tip in enumerate(edge):
+            p = [a+(b-a)*v for a,b in zip(wrist,tip)]
+            p[2] += .25*math.sin(math.pi*v)*math.sin(math.pi*((i-2)%4)/4)
+            points.append(p)
 
-    e = mesh(name, points, tris, tri_uvs)
+    faces, uvs = [], []
+    def add(indices, coords):
+        # From the left shoulder to the distal tip around the lower arc.
+        if sign > 0:
+            indices, coords = indices[::-1], coords[::-1]
+        faces.append(indices)
+        uvs.append(coords)
+    u0,v0,u1,v1 = WING_MEMBRANE_UV
+    for i in range(n-1):
+        left = u0+1.5 + ((i-2)%4)*15.25
+        right = left+15.25
+        for j in range(3):
+            top = v0+1.5+j*20.3
+            bottom = top+20.3
+            b = 1+j*n+i
+            a = b-n if j else 0
+            add([a,b,b+1], [[left,top],[left,bottom],[right,bottom]])
+            if j:
+                add([a,b+1,a+1], [[left,top],[right,bottom],[right,top]])
+
+    # The offline renderer culls back faces. Give the membrane a narrow
+    # physical rim, stitched to the same outline on both sides.
+    offset = len(points)
+    middle = points
+    points = [[x,y,z+dz] for dz in (-.055,.055) for x,y,z in middle]
+    boundary = set()
+    for tri, tex in zip(faces.copy(), uvs.copy()):
+        faces.append([offset+i for i in reversed(tri)])
+        uvs.append(tex[::-1])
+        for a,b in zip(tri, tri[1:]+tri[:1]):
+            if (b,a) in boundary:
+                boundary.remove((b,a))
+            else:
+                boundary.add((a,b))
+    for a,b in sorted(boundary):
+        faces.extend(([b,a,a+offset],[b,a+offset,b+offset]))
+        uvs.extend([[[u0+.5,v0+.5]]*3]*2)
+    e = mesh(name, points, faces, uvs)
     e['bone'] = bone
     return e
 
@@ -866,12 +676,37 @@ def _quad_bezier(p0, p1, p2, n=5):
     return pts
 
 
-def _lerp_chain(p0, p1, n=5):
-    return [[p0[k] + (p1[k] - p0[k]) * (i / (n - 1)) for k in range(3)] for i in range(n)]
+def crystal_branch(wp, bone, side, sign):
+    """The pendant hinge is placed directly on a joint of the dark spar."""
+    frame = swatch_center('wing_bone_dark')
+    rim = swatch_center('wing_bone')
+    # Extend the first spar into the lock even at the maximum dance yaw.
+    path = [wp(-.04,0,-.68), wp(1.48,1.49,.31), wp(3.28,2.10,.66),
+            wp(5.01,1.94,.85), wp(6.76,1.38,1.02), wp(8.55,.75,1.16), wp(9.33,.15,1.26)]
+    out, bones = [], []
+    for i,(p,q) in enumerate(zip(path,path[1:])):
+        out.append(tube(f'predator_wing_frame_{side}_{i}', p,q,.25-.022*i,frame,bone,taper=.23-.022*i))
+    out.append(tube(f'predator_wing_spur_{side}',path[2],wp(2.94,2.71,.61),.14,rim,bone,taper=.045))
+    for i,p in enumerate(path[2:-1]):
+        name = f'predator_crystal_{side}_{i}'
+        bones.append({'name':name,'parent':bone,'pivot':p})
+        x,y,z = p
+        length = (2.36,2.60,2.36,2.04)[i]
+        tip = y-.43
+        out.append(tube(f'predator_crystal_link_{side}_{i}',p,[x,tip-.15,z],.088,frame,name))
+        # Two offset ridges, a light-facing facet and a long shaded point.
+        rings = [[[x+math.cos(a)*w, tip-t*length, z+math.sin(a)*w*.81]
+                  for a in [math.pi*j/3+.18*sign for j in range(6)]]
+                 for t,w in ((1,.042),(.38,.63),(.29,.59),(0,.10))]
+        def facet(j,k):
+            tone = ((0,1,0,1,2,0),(1,2,1,2,3,2),(1,2,1,2,2,1))[j][k]
+            u,v = 129.5+i*16+tone*4, 54.5
+            return u,v,u,v
+        out.append(loft(name,rings,name,facet))
+    return out,bones
 
 
 def build_wings(recipe):
-    """Build sculpted 3D cambered bat wings seated flush onto the upper-rear back hair."""
     root = recipe['wing']['root']
     bone_uv = swatch_center('wing_bone')
     bone_hi_uv = swatch_center('wing_bone_light')
@@ -885,6 +720,12 @@ def build_wings(recipe):
 
         def wp(u, v, w=0.0):
             return [sign * (root[0] + u), root[1] + v, root[2] + w]
+
+        if recipe['id'] == 'flandre':
+            elements, hinges = crystal_branch(wp, bname, side, sign)
+            out.extend(elements)
+            bones.extend(hinges)
+            continue
 
         # Key anatomical wing landmarks (local out, up, back)
         p_sh   = wp(-0.12,  0.00, -0.20)  # compact shoulder socket anchored flush on curved rear bob corner
@@ -903,22 +744,13 @@ def build_wings(recipe):
         sc2_ctrl = wp(4.15, -1.20, 0.96)
         sc3_ctrl = wp(1.95, -0.82, 0.54)
 
-        # Sculpted cambered 3D membrane panels across the 3 bays (watertight double-sided shells)
-        # Bay 1 (outermost): leading arch (p_wri -> p_knk -> t1) down to scallop 1 (t2 -> t1)
-        bay1_top = _quad_bezier(p_wri, p_knk, t1, 5)
-        bay1_bot = _quad_bezier(t2, sc1_ctrl, t1, 5)
-        out.append(_cambered_bay_shell(f'predator_membrane_{side}_outer', bay1_top, bay1_bot, 0.34, 0.16, bname, sign))
-
-        # Bay 2 (middle): wrist->t2 outer finger to inner finger (wrist->t3), bottom is scallop 2 (t3 -> t2)
-        bay2_top = _lerp_chain(wp(2.75, 1.92, 0.66), wp(3.92, 2.04, 0.88), 5)
-        bay2_bot = _quad_bezier(t3, sc2_ctrl, t2, 5)
-        out.append(_cambered_bay_shell(f'predator_membrane_{side}_mid', bay2_top, bay2_bot, 0.30, 0.16, bname, sign))
-
-        # Bay 3 (innermost): shoulder->elbow->wrist leading arm down to scallop 3 (t4 -> t3)
-        bay3_top = _quad_bezier(p_root, p_elb, p_wri, 5)
-        bay3_bot = _quad_bezier(t4, sc3_ctrl, t3, 5)
-        out.append(_cambered_bay_shell(f'predator_membrane_{side}_inner', bay3_top, bay3_bot, 0.24, 0.17, bname, sign))
-
+        # The entire fan uses one set of vertices, with the three
+        # concave arcs meeting exactly under the finger bones.
+        edge = [p_elb, p_root, t4]
+        for a,ctrl,b in ((t4,sc3_ctrl,t3),(t3,sc2_ctrl,t2),(t2,sc1_ctrl,t1)):
+            edge.extend(_quad_bezier(a, ctrl, b, 5)[1:])
+        edge.append(p_knk)
+        out.append(bat_sail(f'predator_membrane_{side}', bname, sign, p_wri, edge))
         # Sculpted tapered wing skeleton (leading arm + shoulder socket + thumb claw + radiating finger spars)
         arm_chain = [p_sh, p_root, p_elb, p_wri, p_knk, t1]
         arm_radii = [0.28, 0.24, 0.21, 0.22, 0.16, 0.08]
@@ -1071,7 +903,7 @@ def build_rig(original, recipe, profile, wing_bones):
     }
     for name, dur, amp, tilt, loop in [
         ('predator_dive', 0.6, 13, -18, True),
-        ('predator_land', 0.8, 34, 10, False),
+        ('predator_land', 0.8, 25, 10, False),
         ('predator_bite', 0.8, 9, -14, False),
     ]:
         tracks = {'body_motion': {'rotation': {'0': [tilt, 0, 0]}}, 'world_motion': {'position': {'0': [0, 0, 0]}}}
@@ -1081,10 +913,25 @@ def build_rig(original, recipe, profile, wing_bones):
                 for i in range(9)
             }
             if name == 'predator_land':
-                wkeys[str(dur)] = [fp_deg, sign * fy_deg, sign * fr_deg]
+                # Brake with a raised leading edge, then ease back into
+                # the normal fold before the tips can reach the ground.
+                wkeys = keys([(0, [0, -sign*10, 0]), (.19, [0, -sign*12, sign*32]),
+                              (.4, [0, -sign*14, 0]), (.57, [0, -sign*16, -sign*amp]),
+                              (dur, [fp_deg, sign*fy_deg, sign*fr_deg])])
             tracks[f'predator_wing_{side}'] = {'rotation': wkeys}
+        if name == 'predator_land':
+            # Body pitch pivots around the front. Lift by the actual rear
+            # sole drop and let both edges meet the ground before folding.
+            pivot = next(b['pivot'] for b in rig['bones'] if b['name']=='body_motion')
+            reach = profile[0][2] - pivot[2]
+            poses = [(0,tilt),(.16,8),(.32,4),(.48,0),(dur,0)]
+            tracks['body_motion']['rotation'] = keys([(t,[a,0,0]) for t,a in poses])
+            tracks['world_motion']['position'] = keys([(t,[0,reach*math.sin(math.radians(a)),0]) for t,a in poses])
         if name == 'predator_bite':
-            tracks['face_mouth'] = {'scale': {'0': [1, 1, 1], '.2': [1.15, 1.25, 1], '.4': [1, 0.9, 1], '.8': [1, 1, 1]}}
+            # Part the lips on approach, then close on contact. The
+            # widest frame uses the authored face pixels at native size.
+            tracks['face_mouth'] = {'scale': {'0': [1, .83, 1], '.2': [1, 1, 1],
+                                             '.4': [1, .72, 1], '.8': [1, .9, 1]}}
         entry = {'duration': dur, 'loop': loop, 'tracks': tracks}
         if name == 'predator_dive':
             entry['parameters'] = {'tilt_max': 20, 'tilt_why': 'The airborne dive pitches the whole body nose-down at the prey below the perch.'}
@@ -1111,6 +958,20 @@ def build_rig(original, recipe, profile, wing_bones):
             'predator_wing_right': {'rotation': keys([(t, [fp_deg, y, r]) for t, y, r in ruffle])},
         },
     }
+    # Compensate the branch angle at each pendant so gravity wins over
+    # the wing roll; let the outer crystals trail the beat slightly.
+    for hinge in wing_bones:
+        if not hinge['name'].startswith('predator_crystal_'):
+            continue
+        index = int(hinge['name'][-1])
+        for clip in rig['clips'].values():
+            parent = clip['tracks'][hinge['parent']]['rotation']
+            swing = {}
+            for t,(_,_,roll) in parent.items():
+                phase = math.tau*float(t)/clip['duration']
+                drift = (3+index)*math.sin(phase-.33*index) if len(parent)>1 else 0
+                swing[t] = [0,0,round(-roll*.92+drift,4)]
+            clip['tracks'][hinge['name']] = {'rotation':swing}
     rig['clips'].update(tease_moves(compat_cfg, wing_bones))
     root_pivot = next(b['pivot'] for b in rig['bones'] if b['name'] == 'root')
     mantles = mantle_moves(compat_cfg, wing_bones, root_pivot)
@@ -1121,6 +982,33 @@ def build_rig(original, recipe, profile, wing_bones):
                 mclip['tracks'][wname].pop('position', None)
     rig['clips'].update(mantles)
     return rig
+
+
+def anchor_dance(model, revision, fold_yaw):
+    """Turn the resting wing with the back and preserve its flutter."""
+    dance = copy.deepcopy(revision['clips']['rump_dance'])
+    slices = [bone for bone in model['bones'] if bone['name'].startswith('soft_head_slice_')]
+    slices.sort(key=lambda bone: bone['pivot'][1])
+    tracks = {}
+    for track in dance['tracks']:
+        name = revision['bone_names'][track['bone']]
+        tracks.setdefault(name, {})[track['channel']] = {t: v for t,*v in track['keys']}
+    for i, bone in enumerate(model['bones']):
+        if bone['name'].startswith('predator_wing_'):
+            shift = skin_shift(tracks, slices, bone['pivot'])
+            dance['tracks'].append(dict(bone=i, channel='position', keys=[[t,*p] for t,p in shift.items()]))
+            # The old wing points into the new bob at full sway. Rebase
+            # its yaw oscillation on this species' tucked rest angle.
+            near = min(slices, key=lambda b: abs(b['pivot'][1] - bone['pivot'][1]))
+            turn = tracks[near['name']]['rotation']
+            keys = next(tr['keys'] for tr in dance['tracks']
+                        if tr['bone'] == i and tr['channel'] == 'rotation')
+            yaw = [key[2] for key in keys]
+            neutral = (min(yaw) + max(yaw)) / 2
+            rest = fold_yaw if bone['pivot'][0] > 0 else -fold_yaw
+            for key in keys:
+                key[2] = round(rest + turn[key[0]][1] + key[2] - neutral, 6)
+    model['behavior_clips']['rump_dance'] = dance
 
 
 # ---------------------------------------------------------------------------
@@ -1137,7 +1025,7 @@ def audit_geometry(model, recipe):
                 for i in range(p['count'])]
 
     hair_pts = [pt for name in parts if 'hair' in name or 'bang' in name for pt in p_pts(name)]
-    cap_dome_pts = p_pts('predator_cap_dome')
+    cap_dome_pts = p_pts('predator_cap_crown')
     cap_band_pts = p_pts('predator_cap_band')
     bang_pts = [pt for name in parts if 'bang' in name for pt in p_pts(name)]
     body_pts = p_pts('predator_body_surface')
@@ -1180,8 +1068,8 @@ def audit_geometry(model, recipe):
     }
 
 
-def export_draft():
-    recipe = read(HERE / 'recipe.json')
+def export_draft(ident, shared):
+    recipe = variant_recipe(shared, ident)
     profile = read((HERE / recipe['body_standard']).resolve())['body_profile']
     shared_dir = LIB / 'assembled/marisa'
     shared_bb = read(shared_dir / 'marisa.bbmodel')
@@ -1212,7 +1100,7 @@ def export_draft():
                 face['uv'] = {k: [v[0] + 48, v[1] + 48] for k, v in face['uv'].items()}
         elements.append(e)
 
-    elements.extend(build_hair(recipe, profile))
+    elements.extend(build_hair(recipe))
     elements.extend(build_cap(recipe))
     wing_elems, wing_bones = build_wings(recipe)
     elements.extend(wing_elems)
@@ -1271,7 +1159,7 @@ def export_draft():
     behavior = {k: clips.pop(k) for k in list(clips) if k.startswith('predator_')}
     runtime_model = {
         'format': 1,
-        'id': 'remilia',
+        'id': ident,
         'units_per_block': 16,
         'house': False,
         'texture_size': 256,
@@ -1286,9 +1174,17 @@ def export_draft():
         'behavior_clips': behavior,
     }
 
-    # 3. Paint base atlas + compose required draft expressions (neutral, open_smile, angry, biting).
+    library = read(ASSETS / 'yukkuri_presentation/face_library.json')
+    corrections = read(ASSETS / 'yukkuri_presentation/motion_corrections.json')['models']
+    anchor_dance(runtime_model, corrections[ident], recipe['wing']['fold_yaw'])
+    runtime_model['expression_patches'] = remap_patches(runtime_model, library, corrections)
+    required = library['models'][ident]['expression_patches'] | corrections[ident]['expression_patches']
+    if runtime_model['expression_patches'].keys() != required.keys():
+        raise ValueError('Expression coverage differs from the selected predator')
+    # Store four representative textures. The review overlay builds the complete set.
     out_dir = HERE / 'output'
-    tex_dir = out_dir / 'textures'
+    prefix = '' if ident == 'remilia' else ident+'-'
+    tex_dir = out_dir / 'textures' / ('' if ident == 'remilia' else ident)
     tex_dir.mkdir(parents=True, exist_ok=True)
 
     base_atlas = Image.new('RGBA', (256, 256), (0, 0, 0, 0))
@@ -1296,6 +1192,11 @@ def export_draft():
     for rect in [(1, 49, 2, 50), (111, 111, 112, 112)]:
         base_atlas.paste(shared_neutral.crop(rect), rect[:2])
     paint_pixel_swatches(base_atlas, recipe['palette'])
+    for i,rgb in enumerate(recipe['wing'].get('crystals', [])):
+        for tone, shade in enumerate((.66,.89,1,1.36)):
+            color = tuple(min(255,round(c*shade + (55 if tone==3 else 0))) for c in rgb)
+            u = 128 + 16*i + 4*tone
+            base_atlas.paste(color+(255,), (u,48,u+4,64))
 
     tex_hashes = {}
     for expr in ('neutral', 'open_smile', 'angry', 'biting'):
@@ -1304,8 +1205,7 @@ def export_draft():
         atlas.save(tpath)
         tex_hashes[expr] = sha(tpath)
 
-    # 4. Save BBModel, animation-rig.json, and draft runtime remilia.json strictly inside drafts/predator-redesign/output/.
-    uid = lambda key: str(uuid.uuid5(uuid.NAMESPACE_URL, 'mcyukkuri/drafts/predator-redesign/remilia/' + key))
+    uid = lambda key: str(uuid.uuid5(uuid.NAMESPACE_URL, f'mcyukkuri/drafts/predator-redesign/{ident}/' + key))
     nodes = {b['name']: {'name': b['name'], 'uuid': uid('bone/' + b['name']), 'origin': b['pivot'], 'children': []}
              for b in rig['bones']}
     for e in elements:
@@ -1327,26 +1227,29 @@ def export_draft():
     bb['meta']['model_format'] = 'free'
     bb['textures'] = [{
         **shared_bb['textures'][0],
-        'name': 'remilia.png',
-        'path': 'remilia.png',
+        'name': ident+'.png',
+        'path': (tex_dir / 'neutral.png').relative_to(out_dir).as_posix(),
         'source': 'data:image/png;base64,' + base64.b64encode(png_bytes).decode('ascii'),
         'width': 256, 'height': 256, 'uv_width': 256, 'uv_height': 256,
     }]
-    save_json(out_dir / 'remilia.bbmodel', bb)
-    save_json(out_dir / 'animation-rig.json', rig)
-    save_json(out_dir / 'remilia.json', runtime_model)
+    save_json(out_dir / f'{ident}.bbmodel', bb)
+    save_json(out_dir / (prefix+'animation-rig.json'), rig)
+    save_json(out_dir / f'{ident}.json', runtime_model)
 
     audit = audit_geometry(runtime_model, recipe)
     manifest = {
         'status': recipe['status'],
-        'scope': 'adult remilia representative draft only (no assembled or runtime changes)',
+        'scope': f'adult {ident} draft only (no assembled or runtime changes)',
         'audit': audit,
         'textures': tex_hashes,
+        'expression_patches': len(runtime_model['expression_patches']),
         'face_boxes': face_boxes,
     }
-    save_json(out_dir / 'manifest.json', manifest, pretty=True)
-    print(json.dumps(audit, indent=2))
+    save_json(out_dir / (prefix+'manifest.json'), manifest, pretty=True)
+    print(ident, json.dumps(audit, indent=2))
 
 
 if __name__ == '__main__':
-    export_draft()
+    config = read(HERE / 'recipe.json')
+    for species in config['variants']:
+        export_draft(species, config)
