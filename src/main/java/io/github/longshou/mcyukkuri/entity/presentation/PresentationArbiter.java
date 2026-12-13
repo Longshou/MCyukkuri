@@ -64,6 +64,8 @@ public final class PresentationArbiter {
     private boolean physicalNow;
     /** The face shown this tick stands in for another (a held face, a rise's step, a bridge): beats wait for the face they declared. */
     private boolean bridging;
+    /** The moment this tick plays changed to a new clip with an authored face, so that face is a new beat and not held back. */
+    private boolean momentFresh;
     /** A performed beat waits at most this long for its declared face before it is logged with the face shown. */
     private static final int BEAT_WAIT = 60;
     /** What picked the face {@link #face} returned: the kind of source and its id (observation only; the trace records it on change). */
@@ -303,6 +305,9 @@ public final class PresentationArbiter {
         String encounter = e.getNavigation() instanceof YukkuriGroundNavigation nav ? nav.pendingDeclared() : "";
         // A one-shot declares its face at preparation. A loop can keep only a compatible previous face.
         String row = state.reactionMoment();
+        // Only a moment whose own authored face is the one asked for starts a new beat; resuming an idle loop without one is no beat.
+        String momentFace = e.getMomentId().isEmpty() ? ""
+                : Moments.face(e.getMomentId(), Math.max(0, now - e.getAnimationStartTick()) / 20f, "");
         // A fighter answering a blow resumes its glare when the hurt flash ends. A bout has its own charge beats.
         boolean answering = !struckNow() && FaceMood.of(shownFace) == FaceMood.ANGRY
                 && tradingBlows(e) && wantedFace.equals(StateOverrides.face("struck.wound"));
@@ -312,7 +317,10 @@ public final class PresentationArbiter {
                 || (!keepsake.isEmpty() && declared(e, keepsake).equals(shownFace))
                 || (!weather.isEmpty() && declared(e, weather).equals(shownFace))
                 || (!encounter.isEmpty() && declared(e, encounter).equals(shownFace))
-                || (!noted.isEmpty() && noted.stream().anyMatch(b -> declared(e, b.face()).equals(shownFace)));
+                || (!noted.isEmpty() && noted.stream().anyMatch(b -> declared(e, b.face()).equals(shownFace)))
+                // A moment that changed to a new clip whose authored face is the one asked for declares a new beat: the dance's smile
+                // is not held back to the face of the drift before it, while resuming an idle loop with no face is no beat.
+                || momentFresh && shownFace.equals(momentFace);
         String held = fitWatch.enforce(rules, face, physicalNow, fresh, now, out);
         long leadIn = fitWatch.recoilLeadIn(rules, clip);
         if (leadIn >= 0) {
@@ -400,8 +408,9 @@ public final class PresentationArbiter {
         }
         boolean changed = !id.equals(e.getMomentId());
         e.setMoment(id);
-        if (id.isEmpty()) return;
         long start = e.getAnimationStartTick(), now = e.level().getGameTime();
+        momentFresh = changed && !id.isEmpty() && !Moments.face(id, Math.max(0, now - start) / 20f, "").isEmpty();
+        if (id.isEmpty()) return;
         var frame = Moments.frame(id, (now-start)/20f);
         var previous = Moments.frame(id, (now-start-1)/20f);
         if (changed || frame.index() != previous.index() || frame.start() != previous.start())
@@ -447,7 +456,7 @@ public final class PresentationArbiter {
         if (e.species().catchingBreath() && !e.isInWaterOrBubble() && !e.fighting() && !reacting(e) && !e.life().isSleeping()
                 && (YukkuriAction.WATER_GASP.id().equals(clip) || e.predatorFlying() && e.species().sprintRequested()
                     || e.onGround() && YukkuriAction.RUN.id().equals(clip)))
-            return physical("breathless"); // Out of breath is focused effort during hard exertion, never a pain wince on calm walking or bedtime.
+            return breathless(e); // Out of breath is a background body state: it never repaints the fright, grief or joy the body is in.
         if(YukkuriAction.sukkiri(clip)&&!e.body().dying())
             return physicalFace(from("clip",clip,ExpressionClips.sukkiri(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f)));
         // Only ready and win lock the authored sumo face; shove and push-out let the pushed-back body show its varied reaction face (the pusher still gets smug from group_sumo_push).
@@ -558,6 +567,23 @@ public final class PresentationArbiter {
         String sampled = ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,fallback);
         return !sampled.equals(fallback) ? from("clip", clip, sampled)
                 : fades ? from("course", "", sampled) : from("presenter", e.getBehaviorId(), sampled);
+    }
+
+    /**
+     * The face of a body out of breath: the pant is a background body state, so the face it wears is the one its current feeling
+     * already gives it (a frightened runner gasps on its panic or terror face, a mourner on its sorrow), and a body feeling nothing
+     * keeps the mouth's own grip while it carries, else shows the state table's exhaust face (teary_pant, the registry face tagged
+     * exhausted). The work face is never a fallback (E3): it stays with the body that really exerts itself. The pant and the grip
+     * are not feelings and are not remembered by the face gate (T1). A fleeing body keeps its fright over an angry look (HD-04).
+     */
+    private String breathless(YukkuriEntity e) {
+        if (e.isPanicking()) return from("state", "panic", e.panicFace());
+        String mood = e.mind().feeling().moodFace();
+        if (mood != null && !angerOnFlight(e, mood)) return from("mood", "", mood);
+        // The pant and its exertion are body states, not feelings: they are not remembered as a low (T1), so a later good thing still shows.
+        feeds = false;
+        if (e.life().grippingFood()) return physical("mouth.grip");
+        return physical("breathless");
     }
 
     /** A sanction or defense blow from the peer this body is still fighting, never a shove or unrelated damage. */

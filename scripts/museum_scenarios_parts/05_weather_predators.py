@@ -514,8 +514,25 @@ add('pred_range_watch', 'weather', '张望只看远正前方：前面来的先�
                                 why='the watching prey flees the predator it spotted (or never sees the one behind it) and may be run down and killed')
                            for prey in ('watch_prey', 'turn_prey')]))
 
+def _flight_face_problem(trace, actors):
+    """E3: a prey in flight is frightened, not focused: no tick it flees shows the work face pursed. The printed line is the
+    face count of the flight."""
+    rows = [(row[0], row[1], row[3]) for who in actors for row in _face_rows(trace, who)
+            if row[1] == 'flee' or row[2] == 'run']
+    counts = {}
+    for row in rows:
+        counts[row[2]] = counts.get(row[2], 0) + 1
+    print(f'FACES flight: {len(rows)} ticks {counts}', flush=True)
+    if not rows:
+        return 'no flight tick in the dense trace'
+    if bad := [row for row in rows if row[2] == 'pursed']:
+        return f'{len(bad)} of {len(rows)} flight ticks show the work face pursed (first at t={bad[0][0]}, {bad[0][1]})'
+    return None
+
+
 def _verify_watch_cone_and_hit_faces(window, trace):
-    return _verify_watch_cone(window) or _hit_face_problem(window, trace)
+    prey = (_uuid_text('pred_range_watch', 'watch_prey'), _uuid_text('pred_range_watch', 'turn_prey'))
+    return _verify_watch_cone(window) or _hit_face_problem(window, trace) or _flight_face_problem(trace, prey)
 
 
 next(s for s in S if s.id == 'pred_range_watch').smoke.update(verify=_verify_watch_cone_and_hit_faces, verify_trace=True)

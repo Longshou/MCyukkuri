@@ -67,12 +67,12 @@
       {"faces": ["horrified", "afraid", "surprise"], "steps": ["confused_small"]},
       {"faces": ["happy", "open_smile", "sparkle"], "steps": ["closed_smile"]}
     ],
-    "gate_upper": ["pursed", "satisfied", "closed_smile", "open_smile", "happy"],
+    "gate_upper": ["neutral", "satisfied", "closed_smile", "open_smile", "happy"],
     "gate_floor": {"SAD": "side_teary", "ANGRY": "hmph", "FEAR": "confused_small"},
     "course_rows": [
       ["GRIEF", "PEAK", "teary", "cry"],
       ["GRIEF", "EASING", "side_teary", "teary"],
-      ["GRIEF", "FADING", "pursed", null],
+      ["GRIEF", "FADING", "side_teary", null],
       ["PARTING", "PEAK", "teary", "cry"],
       ["PARTING", "EASING", "side_teary", "teary"],
       ["TERROR", "PEAK", "horrified", "afraid"],
