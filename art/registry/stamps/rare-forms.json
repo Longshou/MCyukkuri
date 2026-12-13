@@ -68,7 +68,7 @@
   "reads": {
     "buckets": {
       "src/main/resources/assets/mcyukkuri/textures/": "bae0752b8c3c2b662fb0752b4ba5c2423b6eedd1341725a7ea7957569110dace",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "43218bc7bda244163d45a0002dfdf4d91c46de64969a3a96d6a58d71887294bb",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "4c7a06fca40f8a21de16b002505574a1381ee3c3ee9b9f61d17e93dcc9293d3d",
       "src/main/resources/assets/mcyukkuri/yukkuri_props/": "d4a388c2d4484700604277e43c304ff0c0c5dfc6eb29f18ce237698a8bd4592e",
       "src/main/resources/assets/mcyukkuri/yukkuri_wounds/": "86746ee510656e4ce7105d69d04d777799bc9fb3ade7629f9e6ab642eaca020b",
       "standards/yukkuri-library/subspecies/deficient/": "de1aee30209c03a9df64d1fc0c812e260a539ba4de653e0e8c193ee345ea5022",
@@ -82,10 +82,10 @@
       "standards/yukkuri-library/subspecies/deficient/rounded-marisa/inputs/": "1dd452e50fac3b833a309e1ff6b4611af1db6ef7941e7720206602e2d651242e",
       "standards/yukkuri-library/subspecies/deficient/rounded-reimu/": "23f2e927f00b9e9510e64799e99976e4a73167200ff44195c68e00918fe5530a",
       "standards/yukkuri-library/subspecies/deficient/rounded-reimu/inputs/": "91183fccb4e5993383026a21316ba3886ea9150ddf48f7b8a39a90027e09d417",
-      "standards/yukkuri-library/subspecies/predator/": "2b40d6028419e3a69ff55c4c59be94c299198b0f8926bfc81f25cc23afda99a3",
-      "standards/yukkuri-library/subspecies/predator/assembled/flandre/": "f06a3e8a88245e93e705d63a186edf87202c8a57cc8f7f0a87bc750f7b291c26",
+      "standards/yukkuri-library/subspecies/predator/": "9de22f8f6e48904df352032f467fd34a27db01858b3d2cf17be477f2d82100c9",
+      "standards/yukkuri-library/subspecies/predator/assembled/flandre/": "1cdc75cb7bbba60f1f98e304805686aebb6cd55cdb5f637507ffffc04a02f8b9",
       "standards/yukkuri-library/subspecies/predator/assembled/predator_remilia/": "8cbf5f0c895a10d1f7956ad7ea352160b8804a437e1cafdea115464dabd38405",
-      "standards/yukkuri-library/subspecies/predator/assembled/remilia/": "28df65a0834d513c099f20989695dc9c3ae3a4f6e4ba32358d7ffe15bb5bb75f",
+      "standards/yukkuri-library/subspecies/predator/assembled/remilia/": "431bd616de08a64aa8d6a30fe43a30b51a9fa5c309372cc8383f1ace8c4c9415",
       "standards/yukkuri-library/subspecies/rare-forms/": "9e43c65770f5768e9187b4eca058219d34c1b3c7c9d2c7f62eca7dcf4ff7e182",
       "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_longtail/": "838d8039174f9967fa7573edb5f4187ff8af8a0fec0f2a8145ab37527308a8e2",
       "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_roundtail/": "97bfeac190798ca0b4ef36fa408a422e114234abf81ca7a362b68c3367340e5b",

@@ -39,7 +39,7 @@ function blush(model) {
 
 const commonBlush = blush(read(path.join(assets, 'yukkuri', 'reimu.json')));
 
-function checkRig(model, live, revision) {
+function checkRig(model, live, revision, isLive) {
     assert.deepEqual(blush(model),commonBlush,model.id+' shared blush');
     const {bones, vertices, parts, weights, id} = model;
     const names = bones.map(b => b.name);
@@ -71,8 +71,11 @@ function checkRig(model, live, revision) {
         }
     }
     assert.equal(next, weights.length);
-    assert.deepEqual(keys(model.expression_patches), keys({...faces[id].expression_patches, ...motion.marisa.expression_patches}));
-    for (const [face, patches] of Object.entries(model.expression_patches)) {
+    const allPatches = isLive
+        ? {...model.expression_patches, ...faces[id].expression_patches, ...revision.expression_patches}
+        : model.expression_patches;
+    assert.deepEqual(keys(allPatches), keys({...live.expression_patches, ...faces[id].expression_patches, ...motion.marisa.expression_patches}));
+    for (const [face, patches] of Object.entries(allPatches)) {
         assert(faces[id].selectable.includes(face), face);
         for (const patch of patches) {
             const p = parts[patch.index];
@@ -104,19 +107,22 @@ function inside(v, k, part) {
     return hits%2 === 1;
 }
 
-function check(model) {
+function check(model, isLive) {
     const {id,parts} = model;
     const live = read(path.join(assets, 'yukkuri', id+'.json'));
     const revision = {...motion[id], clips:{...motion[id].clips}};
-    // Drafts use Marisa's 28x24 mouth patch already embedded in the
-    // model. The shipped predator revision targets a different UV island.
-    delete revision.expression_patches;
+    if (isLive) {
+        revision.expression_patches = {...faces[id].expression_patches, ...motion[id].expression_patches};
+    } else {
+        // Drafts embed all curved expression patches directly on the model.
+        delete revision.expression_patches;
+    }
     for (const layer of layers) {
         if (!layer[id]) continue;
         assert.deepEqual(layer[id].bone_names, revision.bone_names);
         Object.assign(revision.clips, layer[id].clips);
     }
-    checkRig(model, live, revision);
+    checkRig(model, live, revision, isLive);
     const shoulders = parts.filter(p => /^predator_wing_(ridge|frame)_(left|right)_0$/.test(p.name));
     const rear = parts.filter(p => p.name.startsWith('predator_hair_back_'));
     const wing = parts.filter(p => /^predator_(wing|membrane|crystal)_/.test(p.name));
@@ -170,8 +176,11 @@ function check(model) {
             for (const time of [...times].sort((a,b)=>a-b)) sample(action,time,pose.expressionFor(action,time));
         }
         for (const face of faces[id].selectable) sample('idle',0,face);
-        console.log(id, {bones:model.bones.length,clips:keys(pose.clips).length,
-            faces:faces[id].selectable.length,patches:keys(model.expression_patches).length,samples});
+        const patchCount = isLive
+            ? keys({...model.expression_patches, ...faces[id].expression_patches, ...motion[id].expression_patches}).length
+            : keys(model.expression_patches).length;
+        console.log(id, {mode: isLive ? 'live' : 'draft', bones:model.bones.length,clips:keys(pose.clips).length,
+            faces:faces[id].selectable.length,patches:patchCount,samples});
         if (warnings.size) {
             for (const [reason,t] of warnings) console.error(id,reason,'at',t.toFixed(3)+'s');
             process.exitCode = 1;
@@ -181,4 +190,8 @@ function check(model) {
     }
 }
 
-for (const id of ['remilia','flandre']) check(read(path.join(__dirname,'output',id+'.json')));
+const isLive = process.argv.includes('--live');
+for (const id of ['remilia','flandre']) {
+    const src = isLive ? path.join(assets, 'yukkuri', id+'.json') : path.join(__dirname,'output',id+'.json');
+    check(read(src), isLive);
+}

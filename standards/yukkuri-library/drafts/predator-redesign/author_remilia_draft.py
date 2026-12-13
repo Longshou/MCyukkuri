@@ -269,45 +269,86 @@ def remap_patches(model, face_library, corrections):
 
 
 def fang_tile(tile):
-    """Work at face-pixel density. Open lips contain the ivory, closed
-    lips share their stroke with the base of each small exposed tooth."""
+    """Work at face-pixel density (14x12). Open lips contain ivory canines clipped inside the
+    upper cavity; closed lips tuck two symmetric canines below the main horizontal lip stroke
+    (anchoring cleanly on cheek-crease mouths such as cheek_skew and mouth_full)."""
+    tile = tile.copy()
     px = tile.load()
     box = tile.getbbox()
     if not box:
         return tile
     left, top, right, bottom = box
-    fill = {fp.MOUTH_CAVITY, fp.MOUTH_TONGUE, fp.MOUTH_SOFT_FILL, fp.MOUTH_TONGUE_HI}
-    # First contiguous row of cavity on each side of the centre.
-    center = (left+right)//2
-    for sign in (-1, 1):
-        half = range(left, center) if sign < 0 else range(right-1,center-1,-1)
+    fill = {fp.MOUTH_CAVITY, fp.MOUTH_TONGUE, fp.MOUTH_SOFT_FILL, fp.MOUTH_TONGUE_HI, fp.MOUTH_DRY_MID}
+    center = (left + right) // 2
+
+    if any(px[x, y] in fill for y in range(top, bottom) for x in range(left, right)):
+        best = None
         for y in range(top, bottom):
-            inside = [x for x in half if px[x,y] in fill]
-            if not inside:
+            l_in = [x for x in range(left, center) if px[x, y] in fill]
+            r_in = [x for x in range(right - 1, center - 1, -1) if px[x, y] in fill]
+            if not (l_in and r_in):
                 continue
-            x = inside[0]
-            px[x,y] = fp.MOUTH_TEETH
-            if len(inside) >= 3 and y+1 < bottom and px[x,y+1] in fill:
-                px[x-sign,y] = px[x,y+1] = fp.MOUTH_TEETH
-            break
-        else:
-            # Tuck a short tooth into the first lip corner, following
-            # the slope on closed smiles, frowns and off-centre mouths.
-            columns = list(half)
-            if not columns:
-                continue
-            x = columns[min(1,len(columns)-1)]
-            stroke = [y for y in range(top, bottom) if px[x,y][3]]
-            if not stroke:
-                continue
-            y = min(stroke[-1]+1, tile.height-2)
-            ink = px[x,stroke[-1]]
-            if ink == fp.MOUTH_TEETH:
-                ink = fp.MOUTH_OPEN_INK
-            px[x,y] = fp.MOUTH_TEETH
-            px[x,y+1] = ink
-            if 0 <= x+sign < tile.width and not px[x+sign,y][3]:
-                px[x+sign,y] = ink
+            lx, rx = l_in[0], r_in[0]
+            if best is None:
+                best = (y, lx, rx, l_in, r_in)
+            if rx - lx >= 2:
+                best = (y, lx, rx, l_in, r_in)
+                break
+        if best is not None:
+            y, lx, rx, l_in, r_in = best
+            px[lx, y] = fp.MOUTH_TEETH
+            px[rx, y] = fp.MOUTH_TEETH
+            l_big = len(l_in) >= 3 and y + 1 < bottom and px[lx, y + 1] in fill
+            r_big = len(r_in) >= 3 and y + 1 < bottom and px[rx, y + 1] in fill
+            if l_big and r_big and (rx - lx) >= 4:
+                px[lx + 1, y] = px[lx, y + 1] = fp.MOUTH_TEETH
+                px[rx - 1, y] = px[rx, y + 1] = fp.MOUTH_TEETH
+            return tile
+        for sign in (-1, 1):
+            half = range(left, center) if sign < 0 else range(right - 1, center - 1, -1)
+            for y in range(top, bottom):
+                inside = [x for x in half if px[x, y] in fill]
+                if inside:
+                    px[inside[0], y] = fp.MOUTH_TEETH
+                    break
+        return tile
+
+    row_counts = {y: sum(1 for x in range(left, right) if px[x, y][3]) for y in range(top, bottom)}
+    lip_row = max(row_counts, key=lambda y: (row_counts[y], -y))
+    col_span = {}
+    for x in range(left, right):
+        ys = [y for y in range(top, bottom) if px[x, y][3]]
+        if ys:
+            col_span[x] = (ys[0], ys[-1])
+    crease_xs = {x for x, (y0, y1) in col_span.items()
+                 if y1 - y0 >= 3 and (y0 <= lip_row - 2 or y1 >= lip_row + 2)}
+    lip_xs = sorted(x for x in col_span if x not in crease_xs)
+    if len(lip_xs) < 4:
+        lip_xs = sorted(col_span)
+    l_left, l_right = lip_xs[0], lip_xs[-1] + 1
+    l_width = l_right - l_left
+
+    if l_width <= 4:
+        tooth_cols = [(-1, l_left), (1, l_right - 1)]
+    elif crease_xs:
+        tooth_cols = [(-1, l_left + 1), (1, l_right - 1)]
+    else:
+        tooth_cols = [(-1, l_left + 1), (1, l_right - 2)]
+
+    for sign, x in tooth_cols:
+        stroke = [y for y in range(top, bottom) if px[x, y][3] and (not crease_xs or abs(y - lip_row) <= 1)]
+        if not stroke:
+            stroke = [y for y in range(top, bottom) if px[x, y][3]]
+        if not stroke:
+            continue
+        y = min(stroke[-1] + 1, tile.height - 2)
+        ink = px[x, stroke[-1]]
+        if ink == fp.MOUTH_TEETH:
+            ink = fp.MOUTH_OPEN_INK
+        px[x, y] = fp.MOUTH_TEETH
+        px[x, y + 1] = ink
+        if 0 <= x + sign < tile.width and not px[x + sign, y][3]:
+            px[x + sign, y] = ink
     return tile
 
 
@@ -541,7 +582,7 @@ def build_cap(recipe):
     brim = [ring(5.52,4.36,.43), ring(bx,bz,.46,.04,.04,pleats),
             ring(rx-.20,rz-.18,-.15,.30,.32,pleats),
             ring(rx,rz,-.12,.30,.32,pleats),
-            ring(rx+.01,rz+.01,.12,.30,.32,pleats),
+            ring(rx,rz,.12,.30,.32,pleats),
             ring(rx-.20,rz-.17,.24,.28,.27,pleats),
             ring(bx+.62,bz+.53,.62,.17,.12,pleats),
             ring(bx,bz,.97,.03,.03,pleats)]
@@ -558,14 +599,15 @@ def build_cap(recipe):
     # Eight gathered lobes lose their creases towards the top. Tile each
     # half separately so that a UV seam never cuts across a pleat.
     dx, dz = cfg['dome_rx'], cfg['dome_rz']
-    profiles = [(1.56,.87,.03,0,62), (1.86,.96,.19,.06,53), (2.53,1,.28,.10,41),
+    profiles = [(1.56,.87,.03,0,61.5), (1.86,.96,.19,.06,53), (2.53,1,.28,.10,41),
                 (3.32,.98,.26,.01,30), (4.05,.89,.21,-.10,20),
                 (4.58,.70,.14,-.08,11),(4.91,.45,.08,-.03,5),(5.02,.20,0,0,1)]
     crown = [ring(dx*scale,dz*scale,y,g,d,8) for y,scale,g,d,v in profiles]
     def cotton(j, i):
         u, v = CAP_DOME_UV[:2]
-        left = u + .5 + ((i+4) % (n//2)) * 63/(n//2)
-        return left, v+profiles[j+1][-1], left+63/(n//2), v+profiles[j][-1]
+        step = 62.2/(n//2)
+        left = u + .55 + ((i+4) % (n//2)) * step
+        return left, v+profiles[j+1][-1]+.25, left+step, v+profiles[j][-1]+.25
     out.append(loft('predator_cap_crown', crown, 'hat', cotton))
 
     # The knot hugs the red band. Shape the two loops in cross-section,
@@ -985,8 +1027,11 @@ def build_rig(original, recipe, profile, wing_bones):
 
 
 def anchor_dance(model, revision, fold_yaw):
-    """Turn the resting wing with the back and preserve its flutter."""
+    """Turn the resting wing with the back and preserve its flutter (skip if motion_corrections already anchors wings)."""
     dance = copy.deepcopy(revision['clips']['rump_dance'])
+    if any(revision['bone_names'][tr['bone']].startswith('predator_wing_') and tr['channel'] == 'position'
+           for tr in dance['tracks']):
+        return
     slices = [bone for bone in model['bones'] if bone['name'].startswith('soft_head_slice_')]
     slices.sort(key=lambda bone: bone['pivot'][1])
     tracks = {}
@@ -1177,8 +1222,9 @@ def export_draft(ident, shared):
     library = read(ASSETS / 'yukkuri_presentation/face_library.json')
     corrections = read(ASSETS / 'yukkuri_presentation/motion_corrections.json')['models']
     anchor_dance(runtime_model, corrections[ident], recipe['wing']['fold_yaw'])
+    live_model = read(ASSETS / 'yukkuri' / f'{ident}.json')
     runtime_model['expression_patches'] = remap_patches(runtime_model, library, corrections)
-    required = library['models'][ident]['expression_patches'] | corrections[ident]['expression_patches']
+    required = live_model.get('expression_patches', {}) | library['models'][ident]['expression_patches'] | corrections[ident]['expression_patches']
     if runtime_model['expression_patches'].keys() != required.keys():
         raise ValueError('Expression coverage differs from the selected predator')
     # Store four representative textures. The review overlay builds the complete set.

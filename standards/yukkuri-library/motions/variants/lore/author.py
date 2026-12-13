@@ -2709,7 +2709,7 @@ def headwear_press_tracks(model, samples, c):
     return tracks
 
 
-def predator_wing_tracks(model, action, samples, c):
+def predator_wing_tracks(model, action, samples, c, height=9.6):
     """Articulated wing and crystal tracks for predator species (Remilia/Flandre) when declared by `predator_wings`."""
     pw = c.get('predator_wings')
     if not pw:
@@ -2720,12 +2720,67 @@ def predator_wing_tracks(model, action, samples, c):
     d, loop = c['duration'], c['loop']
     lag = float(pw.get('crystal_lag', 0.12))
 
-    def wing_rot(t, sign):
+    # Read each predator model's own resting wing pose from `idle` so backward-folded redesign wings
+    # stay anchored behind the shoulders instead of inheriting legacy forward-fold (+48 deg) angles.
+    base_pitch, base_yaw, base_roll = 0.0, float(pw.get('fold_yaw', 48.0)), float(pw.get('fold_roll', -22.0))
+    idle_clip = model.get('clips', {}).get('idle')
+    if idle_clip:
+        r_bi = names['predator_wing_right']
+        for tr in idle_clip.get('tracks', []):
+            if tr.get('bone') == r_bi and tr.get('channel') == 'rotation' and tr.get('keys'):
+                k0 = tr['keys'][0]
+                base_pitch, base_yaw, base_roll = float(k0[1]), float(k0[2]), float(k0[3])
+                break
+    tucked_back = base_yaw < 0.0
+    open_scale = min(1.0, abs(base_yaw) / 36.0) if tucked_back else 1.0
+
+    # For rump_dance on tucked-back wings, follow the back slice's rotation and XY-plane orbit around origin_z.
+    rd = c.get('rump_dance') if action == 'rump_dance' else None
+    rd_origin_z = -4.5
+    rd_amp_low = float(rd.get('slice_amp_low', 10.5)) if isinstance(rd, dict) else 0.0
+    rd_amp_top = float(rd.get('slice_amp_top', 2.0)) if isinstance(rd, dict) else 0.0
+    if isinstance(rd, dict):
+        if 'origin_z' in rd:
+            rd_origin_z = float(rd['origin_z'])
+        elif height < 5.0:
+            rd_origin_z = -1.45
+        elif height > 11.5:
+            rd_origin_z = -2.17
+
+    def rd_slice_amp(y):
+        h_norm = min(1.0, max(0.0, y / max(height, 1e-6)))
+        if height > 11.5:
+            return lerp(rd_amp_low, rd_amp_top, smooth(h_norm / 0.62))
+        cut = 0.86 if height < 5.0 else 0.80
+        if h_norm <= cut:
+            return rd_amp_low
+        return lerp(rd_amp_low, rd_amp_top, smooth((h_norm - cut) / (1.0 - cut)))
+
+    def wing_rot(t, sign, slice_amp_y=0.0):
         if loop:
             t = t % d
         if action == 'labor':
-            fold_y, fold_r = pw['fold_yaw'], pw['fold_roll']
             a = keyed(t, c['effort_keys'])
+            if tucked_back:
+                if t >= c['omen_start']:
+                    yaw = base_yaw + pw['omen_open_yaw'] * open_scale * a
+                    roll = base_roll + pw['omen_lift_roll'] * a
+                    pitch = base_pitch + pw['omen_pitch'] * a
+                elif t < c['birth_seconds']:
+                    tremor = a * math.sin(2 * math.pi * pw['tremor_hz'] * t)
+                    yaw = base_yaw + pw['push_open_yaw'] * open_scale * a + pw['tremor_yaw'] * tremor
+                    roll = base_roll + pw['push_lift_roll'] * a + pw['tremor_roll'] * tremor
+                    pitch = base_pitch + pw['push_pitch'] * a
+                else:
+                    span = c['cycle_seconds'] - c['birth_seconds']
+                    relax = bump((t - c['birth_seconds']) / span)
+                    breath = bump(((t - c['birth_seconds']) / 0.8) % 1.0) * relax
+                    yaw = base_yaw + (pw['relief_open_yaw'] * relax + pw['breath_yaw'] * breath) * open_scale
+                    roll = base_roll + pw['relief_droop_roll'] * relax + pw['breath_roll'] * breath
+                    pitch = base_pitch + pw['relief_pitch'] * relax
+                yaw = min(0.0, yaw)
+                return [pitch, sign * yaw, sign * roll]
+            fold_y, fold_r = pw['fold_yaw'], pw['fold_roll']
             if t >= c['omen_start']:
                 yaw = fold_y - pw['omen_open_yaw'] * a
                 roll = fold_r + pw['omen_lift_roll'] * a
@@ -2744,29 +2799,42 @@ def predator_wing_tracks(model, action, samples, c):
                 pitch = pw['relief_pitch'] * relax
             return [pitch, sign * yaw, sign * roll]
         if action == 'postpartum':
-            yaw = keyed(t, pw['yaw_keys'])
-            roll = keyed(t, pw['roll_keys'])
-            pitch = keyed(t, pw['pitch_keys'])
+            yaw_k = keyed(t, pw['yaw_keys'])
+            roll_k = keyed(t, pw['roll_keys'])
+            pitch_k = keyed(t, pw['pitch_keys'])
             a_slump = keyed(t, [(0, 0), (0.8, 1), (3.2, 1), (4.4, 0), (d, 0)])
             breath = bump((t / 1.2) % 1.0) * a_slump
-            roll += pw['breath_roll'] * breath
-            yaw -= pw['breath_yaw'] * breath
+            roll_delta = pw['breath_roll'] * breath
+            open_delta = pw['breath_yaw'] * breath
             n = c['nuzzle']
             if n['start'] <= t < n['end']:
                 q = (t - n['start']) / (n['end'] - n['start'])
                 e = bump(q)
                 w = math.sin(2 * math.pi * n['hz'] * (t - n['start']))
-                roll += pw['nuzzle_roll'] * e * (0.5 + 0.5 * sign * w)
-                yaw -= pw['nuzzle_yaw'] * e * abs(w)
+                roll_delta += pw['nuzzle_roll'] * e * (0.5 + 0.5 * sign * w)
+                open_delta += pw['nuzzle_yaw'] * e * abs(w)
             l = c['lick']
             if l['start'] <= t < l['end']:
                 q = (t - l['start']) / (l['end'] - l['start'])
                 pulse = bump((q * l['licks']) % 1.0) * bump(q)
-                roll += pw['lick_roll'] * pulse
-            return [pitch, sign * yaw, sign * roll]
+                roll_delta += pw['lick_roll'] * pulse
+            if tucked_back:
+                fold_y0, fold_r0, fold_p0 = pw['yaw_keys'][0][1], pw['roll_keys'][0][1], pw['pitch_keys'][0][1]
+                yaw = min(0.0, base_yaw + ((fold_y0 - yaw_k) + open_delta) * open_scale)
+                roll = base_roll + (roll_k - fold_r0) + roll_delta
+                pitch = base_pitch + (pitch_k - fold_p0)
+                return [pitch, sign * yaw, sign * roll]
+            return [pitch_k, sign * (yaw_k - open_delta), sign * (roll_k + roll_delta)]
         if action == 'rump_dance':
             asym = dance_sway(t, c)
             beat = abs(asym)
+            if tucked_back:
+                slice_deg = slice_amp_y * asym
+                flutter = pw['flutter_yaw'] * open_scale * beat
+                yaw_rel = min(0.0, base_yaw + flutter) - sign * pw.get('asym_yaw', 0.0) * open_scale * asym
+                roll = base_roll + pw['flutter_roll'] * beat + sign * pw.get('asym_roll', 0.0) * asym
+                pitch = base_pitch + pw.get('pitch', 0.0) * beat
+                return [pitch, slice_deg + sign * yaw_rel, sign * roll]
             yaw = pw['fold_yaw'] - pw['flutter_yaw'] * beat - sign * pw.get('asym_yaw', 0.0) * asym
             roll = pw['fold_roll'] + pw['flutter_roll'] * beat + sign * pw.get('asym_roll', 0.0) * asym
             pitch = pw.get('pitch', 0.0) * beat
@@ -2775,10 +2843,26 @@ def predator_wing_tracks(model, action, samples, c):
 
     tracks = []
     for side, sign in (('left', -1), ('right', 1)):
-        keys = [[round(t, 8), *[round(v, 5) for v in wing_rot(t, sign)]] for t in samples]
+        bi = names[f'predator_wing_{side}']
+        wx, wy, wz = model['bones'][bi]['pivot']
+        slice_amp_y = rd_slice_amp(wy) if (tucked_back and isinstance(rd, dict) and (rd_amp_low > 0.0 or rd_amp_top > 0.0)) else 0.0
+        if slice_amp_y > 0.0:
+            pkeys = []
+            for t in samples:
+                deg = slice_amp_y * dance_sway(t % d if loop else t, c)
+                ang = math.radians(deg)
+                ca, sa = math.cos(ang), math.sin(ang)
+                pkeys.append([round(t, 8),
+                              round(ca * wx + sa * (wz - rd_origin_z) - wx, 5),
+                              0.0,
+                              round(-sa * wx + ca * (wz - rd_origin_z) + rd_origin_z - wz, 5)])
+            if loop:
+                pkeys[-1][1:] = pkeys[0][1:]
+            tracks.append({'bone': bi, 'channel': 'position', 'keys': pkeys})
+        keys = [[round(t, 8), *[round(v, 5) for v in wing_rot(t, sign, slice_amp_y)]] for t in samples]
         if loop:
             keys[-1][1:] = keys[0][1:]
-        tracks.append({'bone': names[f'predator_wing_{side}'], 'channel': 'rotation', 'keys': keys})
+        tracks.append({'bone': bi, 'channel': 'rotation', 'keys': keys})
         for idx_c in range(4):
             cname = f'predator_crystal_{side}_{idx_c}'
             if cname not in names:
@@ -2787,8 +2871,8 @@ def predator_wing_tracks(model, action, samples, c):
             ckeys = []
             for t in samples:
                 t_prev = (t - lag) % d if loop else max(0.0, t - lag)
-                r_now = wing_rot(t, sign)
-                r_prev = wing_rot(t_prev, sign)
+                r_now = wing_rot(t, sign, slice_amp_y)
+                r_prev = wing_rot(t_prev, sign, slice_amp_y)
                 swing = (r_now[2] - r_prev[2]) * 0.45
                 if action == 'labor':
                     tm = t % d
@@ -2800,7 +2884,10 @@ def predator_wing_tracks(model, action, samples, c):
                         q = (t - n['start']) / (n['end'] - n['start'] + lag)
                         swing += pw.get('crystal_sway', 0.0) * bump(q) * math.sin(2 * math.pi * n['hz'] * (t - n['start'] - lag) + idx_c * 0.4)
                 fade = 1.0 if loop else smooth(t / 0.2) * (1.0 - smooth((t - (d - 0.25)) / 0.25))
-                ang = max(-6.5, min(6.5, swing * scale_c * fade))
+                if tucked_back:
+                    ang = max(-28.0, min(28.0, -r_now[2] * 0.92 + max(-6.5, min(6.5, swing * scale_c * fade))))
+                else:
+                    ang = max(-6.5, min(6.5, swing * scale_c * fade))
                 ckeys.append([round(t, 8), 0.0, 0.0, round(ang, 5)])
             if loop:
                 ckeys[-1][1:] = ckeys[0][1:]
@@ -2913,7 +3000,7 @@ def compile_clips(model, cfg, root, ground, height, cache=None):
                 keys[channel].append([round(t, 8), *[round(x, 7) for x in value]])
         tracks = [{'bone': root, 'channel': ch, 'keys': k} for ch, k in keys.items()]
         tracks += flourish_tracks(model, name, samples, cfg, c)+family_braid_tracks(model, name, samples, keys, root, hat, c)
-        tracks += predator_wing_tracks(model, name, samples, c)
+        tracks += predator_wing_tracks(model, name, samples, c, height)
         tracks += headwear_press_tracks(model, samples, c)
         tracks += rump_dance_tracks(model, samples, c, height)
         if c.get('rump_dance'): lift_to_posed_skin(model, samples, tracks, keys)

@@ -12,7 +12,7 @@
   "lore_recipe": "standards/yukkuri-library/motions/variants/lore/recipe.json",
   "lore_recipe_sha256": "2dac74bb384969312d3f97e0343816624f648f6635bc5fcf8850cffaa3965d38",
   "lore_author": "standards/yukkuri-library/motions/variants/lore/author.py",
-  "lore_author_sha256": "e4a5867fb3228fd9dd0f6d54294b5b2b827c32eb3d897915b95ad3d1509b99af",
+  "lore_author_sha256": "e6818e0c355d759707b7811717911a36d5f9affb12df32bc782678ca461b3b65",
   "lore_hat": "standards/yukkuri-library/motions/variants/lore/hat.py",
   "lore_hat_sha256": "b5bd53e6b0a56f5feda159b1a0acfdfc2028030fe8bd6bda6c0123b4a658950b",
   "hat_vessel": "standards/yukkuri-library/interactions/marisa-hat-vessel/geometry.json",
@@ -32,7 +32,7 @@
   "placement_fit": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json",
   "placement_fit_sha256": "f50547aa06f3682c6dc60ee903785951f4bf97e544485e5d4ab2c74109c006ea",
   "runtime": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json",
-  "runtime_sha256": "4dec2d0ae88c6c7aefbf6c0aabdf18cfaa293d820fac98fe7ec2ff552ebd4359",
+  "runtime_sha256": "c718c3b4a8ef17d62df982d4e45848c915a7eeb4721b5b21f999bfcf4b784f21",
   "models": {
     "alice": {
       "model": "src/main/resources/assets/mcyukkuri/yukkuri/alice.json",
@@ -100,19 +100,19 @@
     },
     "flandre": {
       "model": "src/main/resources/assets/mcyukkuri/yukkuri/flandre.json",
-      "sha256": "78d852b4c6788d32247f7dbc3da5968620a8a5bf39f2b6aed598b4c122a8b165",
+      "sha256": "84375dd8252e197ee021f2d56e2d2da270043a2850710ee0bdc3af16291ba3e9",
       "placement_fit": false,
       "expression_sources": {
         "eyes_brows_blush": "src/main/resources/assets/mcyukkuri/textures/entity/flandre/angry.png",
         "mouth": "src/main/resources/assets/mcyukkuri/textures/entity/flandre/puff.png"
       },
       "expression_source_sha256": {
-        "angry": "243690c2a9e5a8a93ebdcec935914135171dfc33bd7cee391ffa708214d7c08e",
-        "puff": "0795d1f096c42533cd3582430df30138011408275630b405baa462b867f7901a"
+        "angry": "2f4dbf4b03d63ee2d33de3e13eca4aceb25f07b202c44a772d842d3cb3c2b4fa",
+        "puff": "1aca5ad30bec64d603b5b07904e2bdf931702387aa174dccad81eaf4201f6c31"
       },
-      "mouth_geometry": "derived_from_standard_puff",
+      "mouth_geometry": "standard_puff_patch",
       "texture": "src/main/resources/assets/mcyukkuri/textures/entity/flandre/cheek_puff.png",
-      "texture_sha256": "485db6cb67fa5ca9e2ca1ea4fd128f14b48d29e2eddc268d929a4145895f5016"
+      "texture_sha256": "e70d0a865faa8fa12750d2b885625655000eca6fa04a9a7f2555069ce427eee7"
     },
     "house_marisa": {
       "model": "src/main/resources/assets/mcyukkuri/yukkuri/house_marisa.json",
@@ -404,23 +404,23 @@
     },
     "remilia": {
       "model": "src/main/resources/assets/mcyukkuri/yukkuri/remilia.json",
-      "sha256": "0e42017f8df7d4875637dd06d2345d30ae4652f071bc3a416d75a081c6264588",
+      "sha256": "6234b6025850e0950a6a60db562461f4e82d5db0afa083a893452ef14c62cc5f",
       "placement_fit": false,
       "expression_sources": {
         "eyes_brows_blush": "src/main/resources/assets/mcyukkuri/textures/entity/remilia/angry.png",
         "mouth": "src/main/resources/assets/mcyukkuri/textures/entity/remilia/puff.png"
       },
       "expression_source_sha256": {
-        "angry": "5c67fa2d3b6035c783d3d38a952653640ec51a6f20ccf1babe55810d76b61844",
-        "puff": "7334f87930536505c36c234213518bf04683bf86772c8edd792ebf04964989ad"
+        "angry": "95d2855cff82b3a026538bfa5b9507b1815a5365821a41d78a74c7f53e607cae",
+        "puff": "11a6f8373f71e0d2f9c54c7932849318e6635da94d8c51b2c5316b2063a4a24b"
       },
-      "mouth_geometry": "derived_from_standard_puff",
+      "mouth_geometry": "standard_puff_patch",
       "texture": "src/main/resources/assets/mcyukkuri/textures/entity/remilia/cheek_puff.png",
-      "texture_sha256": "96cbbc26d3b409642132cb11792eb20d80e9e33700c5e5769fe6bcec45058255"
+      "texture_sha256": "1f9eff0c6fdbbcf6dc5c1c1166a00bdf57633ef495622a9b5abbd49cd5b5796c"
     }
   },
   "birth_pose": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/live_birth_pose.json",
   "birth_pose_sha256": "ee1635b4ceb6537aa6f6d4a5cf0f11788392c44cf3bb8404ccaeabbe3a62f83a",
   "side_profile": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/side_profile.json",
-  "side_profile_sha256": "d799ea786c0788c596137f1c016a252dfc5d6d63566be25c565cf25ca01a976b"
+  "side_profile_sha256": "135ac93bfea061eb3a4f61f40c752122119bb9653bfc51219bffa22396ab76ac"
 }

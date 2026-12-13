@@ -9,7 +9,7 @@
   },
   "inputs": {
     "files": {
-      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "1a4e59e336af6a85c2a76f8b36d8381157bc48c4",
+      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "497a8616fdfee108769f3844e4b1f15849b2d9b2",
       "standards/yukkuri-library/presentation/placement-fit/README.md": "2dbf786a292d614b46738e42c7e6ca89f8179c6b",
       "standards/yukkuri-library/presentation/placement-fit/recipe.json": "f03de3ebefb9e89a5e1ca5b3fcff535f94f6b6e3",
       "standards/yukkuri-library/subspecies/rare-forms/recipe.json": "f079c4da7ff8bd6465a7f3c2ebbd0880a2379a0c"
@@ -41,15 +41,15 @@
   "listed": {},
   "producers": {
     "alice-appearance": "cd492ba87d4cb086",
-    "predator-assets": "42119a78a328b576",
+    "predator-assets": "36e0c7c79aef429b",
     "rare-forms": "4938fe0707a71f1f",
     "subspecies": "b18bef3b5d5950de"
   },
   "ledger": {
     "path": "art/source/placement-fit/manifest.json",
     "kind": "placement_fit",
-    "blob": "bb73dd71f3f16d891d8dc117ce6e7905e9da25e4",
-    "inputs_digest": "a56d3a2b1ecd96cba33a3df4dfb8b270caaa3d6ff3fe7256964e7a252be249b5",
+    "blob": "7e1b423e10b133fb2e75bbfb27ee5c9b1744af33",
+    "inputs_digest": "a33712f4e6df730ed9a8621192fe53e9a54de65805e8e4a9b4c1f5ad0ce04e22",
     "outputs_digest": "5d92362f92f0d52200c56f7742b7f5b656824f5e0256085f5a7671511e845216"
   }
 }

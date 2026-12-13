@@ -9,7 +9,7 @@
   },
   "inputs": {
     "buckets": {
-      "art/source/rounded-runtime/": "8607e8408f38a7addaf454cb5453d4b4e4bf19c1f7f4a38167e29f097783618c",
+      "art/source/rounded-runtime/": "7516703a4800f20db0c6f4648163ced217054ecb871da972b8f949290b2b04c8",
       "art/source/rounded-runtime/alice/": "36f56eeb485077ae4a8c9f90bef2f2e77a2b8cacb9a3a1b92a97c51b8479fbe1",
       "art/source/rounded-runtime/alice/selected/": "d29f3b7cceb7070373e89599fae5faf68756e538b8a274e4ce67f47618db434b",
       "art/source/rounded-runtime/alice/textures/": "d116363849e9341f764ccc9661e96e49baf0bb60b20e1ac10fec3cec7642e63e",
@@ -38,8 +38,8 @@
       "art/source/rounded-runtime/reimu_wasa/textures/": "f908a47537d102bd598db016be96abe7a963c955213d4369e036ad8ace56481d",
       "art/source/rounded-runtime/reimu_wasa_deibu/": "31a10770e105c44890b33701d751731d8e3bd53441a9c246a0280d69cb3e44d9",
       "art/source/rounded-runtime/reimu_wasa_deibu/textures/": "f42452572b773ab459c839391352cfed5434d22885343a27d100310639b09bf5",
-      "src/main/resources/assets/mcyukkuri/textures/": "1f7c53b601377cfe9308d9915236b4cd04b9853f352d101a09aeff17c196f4e8",
-      "src/main/resources/assets/mcyukkuri/yukkuri/": "95570bf27bc4fd10c1c868c76fcad2024d83f7b74e922234b5936fca9a249754",
+      "src/main/resources/assets/mcyukkuri/textures/": "29c91b49a7bf7a1ef9c4f9fb086d876a43b10910a180a4713e1df31e085e80e1",
+      "src/main/resources/assets/mcyukkuri/yukkuri/": "03e32b4bd311e42ac1b962a5a7a09fbce565e13ec75da0615fc6916cdd0938e1",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "5d92362f92f0d52200c56f7742b7f5b656824f5e0256085f5a7671511e845216",
       "standards/yukkuri-library/subspecies/rare-forms/": "9e43c65770f5768e9187b4eca058219d34c1b3c7c9d2c7f62eca7dcf4ff7e182"
     }

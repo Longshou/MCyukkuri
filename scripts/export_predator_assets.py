@@ -53,6 +53,27 @@ def update_body_geometry(models):
     put_json(target,data,pretty=True,trailing_newline=True)
 
 
+def load_curved_expression_patches(model):
+    """Remap the standard body's baked curved expression_patches onto a predator model by face_* part name."""
+    marisa=read(LIB/'assembled/marisa/runtime.model.json')
+    src_parts={i:p for i,p in enumerate(marisa['parts'])}
+    dst_parts={p['name']:(i,p) for i,p in enumerate(model['parts']) if p['name'].startswith('face_')}
+    verts=model['vertices']
+    remapped={}
+    for face,edits in marisa['expression_patches'].items():
+        mapped=[]
+        for edit in edits:
+            sp=src_parts[edit['index']]
+            di,dp=dst_parts[sp['name']]
+            pv=edit['vertices']
+            assert dp['count']==sp['count'] and len(pv)==dp['count']*8,f'face patch mismatch: {face}/{sp["name"]}'
+            for k in range(0,len(pv),8):
+                assert abs(pv[k+3]-verts[dp['start']*8+k+3])<=1e-6 and abs(pv[k+4]-verts[dp['start']*8+k+4])<=1e-6,f'face patch UV mismatch: {face}/{sp["name"]}'
+            mapped.append({'index':di,'vertices':[round(v,7) if idx%8<3 else v for idx,v in enumerate(pv)]})
+        remapped[face]=mapped
+    return remapped
+
+
 def export(ident):
     source=SOURCE/'assembled'/ident
     bbpath=source/(ident+'.bbmodel');rigpath=source/'animation-rig.json'
@@ -72,7 +93,7 @@ def export(ident):
         weights.extend(weights_for(e,group,names,vv))
         flat.extend(round(v,7) for v in vv)
         parts.append(dict(name=e['name'],start=start,count=len(vv)//8,anatomy=group.removeprefix('anatomy_') if group.startswith('anatomy_') else ''))
-        if e['name']=='face_mouth':parts[-1]['feature_bone']=names[group]
+        if e['name'].startswith('face_'):parts[-1]['feature_bone']=names[group]
     clips={}
     for name,clip in rig['clips'].items():
         clips[name]=dict(duration=clip['duration'],loop=clip['loop'],tracks=[dict(bone=names[bone],channel=channel,
@@ -84,6 +105,7 @@ def export(ident):
     model=dict(format=1,id=ident,units_per_block=16,house=False,texture_size=256,
                vertices=flat,weights=weights,parts=parts,bones=[dict(name=b['name'],parent=-1 if b['parent'] is None else names[b['parent']],pivot=b['pivot']) for b in rig['bones']],
                clips=clips,behavior_clips=behavior)
+    model['expression_patches']=load_curved_expression_patches(model)
     target=OUT/ident;target.mkdir(parents=True,exist_ok=True)
     put(target/(ident+'.bbmodel'),bbpath.read_bytes())
     rig['vertex_weights']=weights;rig['binding_mode']='two_bone_linear_skinning'
@@ -100,7 +122,7 @@ def export(ident):
     record=dict(selected_model=relative(bbpath),selected_model_sha256=sha(bbpath),selected_rig=relative(rigpath),selected_rig_sha256=sha(rigpath),
                 standard_motion_source=relative(rigpath),standard_motion_sha256=sha(rigpath),snapshot=relative(target/(ident+'.bbmodel')),
                 rig=relative(target/'animation-rig.json'),runtime=relative(runtime),runtime_sha256=sha(runtime),geometry_identifier=ident,
-                bone_count=len(model['bones']),clips=list(clips),behavior_clips=list(behavior),textures=records,shape_status='pending_confirmation',
+                bone_count=len(model['bones']),clips=list(clips),behavior_clips=list(behavior),textures=records,shape_status='user_approved_predator_redesign',
                 game_acceptance='not_executed',retargeting=dict(body='shared profile with continuous two-bone binding',wings='one articulated hinge per complete wing'))
     return model,textures,record
 

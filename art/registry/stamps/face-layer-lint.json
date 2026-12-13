@@ -11,9 +11,9 @@
   },
   "inputs": {
     "buckets": {
-      "src/main/resources/assets/mcyukkuri/textures/": "1f7c53b601377cfe9308d9915236b4cd04b9853f352d101a09aeff17c196f4e8",
-      "src/main/resources/assets/mcyukkuri/yukkuri/": "95570bf27bc4fd10c1c868c76fcad2024d83f7b74e922234b5936fca9a249754",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "b3f6a2f8be5e7d58d1f3056befb6517832ca2812ef3691caa6686261bda6f0b0"
+      "src/main/resources/assets/mcyukkuri/textures/": "29c91b49a7bf7a1ef9c4f9fb086d876a43b10910a180a4713e1df31e085e80e1",
+      "src/main/resources/assets/mcyukkuri/yukkuri/": "03e32b4bd311e42ac1b962a5a7a09fbce565e13ec75da0615fc6916cdd0938e1",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "b50f78a4992668d9c9b61145ec13f96985ce6f6ed196bfaaf8e4eac95fc0dcca"
     }
   },
   "outputs": {
@@ -26,9 +26,9 @@
   ],
   "reads": {
     "buckets": {
-      "src/main/resources/assets/mcyukkuri/textures/": "34375bb0d8d2ceadc85be11bb7ce61f011b51a81728768049ea013dfda266889",
-      "src/main/resources/assets/mcyukkuri/yukkuri/": "95570bf27bc4fd10c1c868c76fcad2024d83f7b74e922234b5936fca9a249754",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "b3f6a2f8be5e7d58d1f3056befb6517832ca2812ef3691caa6686261bda6f0b0"
+      "src/main/resources/assets/mcyukkuri/textures/": "7207dc873e88381e389a399cac9e412ab6a867b747648051354246b92ac7f5b4",
+      "src/main/resources/assets/mcyukkuri/yukkuri/": "03e32b4bd311e42ac1b962a5a7a09fbce565e13ec75da0615fc6916cdd0938e1",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "b50f78a4992668d9c9b61145ec13f96985ce6f6ed196bfaaf8e4eac95fc0dcca"
     }
   },
   "listed": {
@@ -60,8 +60,8 @@
   },
   "producers": {
     "alice-appearance": "cd492ba87d4cb086",
-    "ecology-expressions": "f82b8aded10a39c5",
-    "predator-assets": "42119a78a328b576",
+    "ecology-expressions": "81d72ef54ed21a8b",
+    "predator-assets": "36e0c7c79aef429b",
     "rare-forms": "4938fe0707a71f1f",
     "subspecies": "b18bef3b5d5950de"
   }

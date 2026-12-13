@@ -156,7 +156,7 @@ BUILDERS = [
     *['standards/yukkuri-library/interactions/'+p+'/build.py' for p in
       ('toilet-contact', 'marisa-hat-vessel', 'marisa-braids', 'aquatic-marisa-hat')],
     'standards/yukkuri-library/interactions/aquatic-marisa-hat/export.py',
-    *['standards/yukkuri-library/subspecies/'+p+'/build.py' for p in ('reimu-dos', 'rare-forms', 'predator')],
+    *['standards/yukkuri-library/subspecies/'+p+'/build.py' for p in ('reimu-dos', 'rare-forms')],
     *['standards/yukkuri-library/ecology/'+p+'/build.py' for p in ('wild-shelters', 'house-yukkuri', 'house-nest', 'house-repellent')],
     *['standards/yukkuri-library/drafts/'+p+'/build.py' for p in
       ('remains', 'playgrounds', 'cold-storage', 'care-props', 'body-marks/hair-wounds', 'consumables', 'care-expansion')],
