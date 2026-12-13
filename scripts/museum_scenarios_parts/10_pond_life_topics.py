@@ -184,12 +184,12 @@ def kid_play_shelter(window):
     bold calms before timid -> timid returns to brim play."""
     for request in re.finditer(r'uuid=(\S+)[^\n]* play stays on brim [^\n]*cabin=none head=free reason=fear:thunder', window):
         child = request[1]
+        after = window[request.end():]
         # the young huddled against her keeps its seat through the thunder and hides there on the brim (PD-09), it is not lifted
         if child == _uuid_text('kid_boat_play', 'c2'):
             if not re.search(rf'\[aquatic\][^\n]*uuid={child}[^\n]* play kind=kid_hide_behind start spot=brim reason=fear:thunder', after):
                 return 'c2 did not hide on its huddle seat in the thunder'
             continue
-        after = window[request.end():]
         if not re.search(rf'carry lowering [^\n]*child={child}[^\n]*clip=braid_head_set'
                          rf'[\s\S]*uuid={child}[^\n]* seat landed [^\n]*place=HEAD cause=braid_set_down'
                          rf'[\s\S]*uuid={child}[^\n]* play kind=kid_hide_behind start spot=head reason=fear:thunder', after):
