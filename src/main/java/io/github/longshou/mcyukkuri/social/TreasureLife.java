@@ -6,6 +6,7 @@ import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 
 import io.github.longshou.mcyukkuri.entity.Behaviors;
+import io.github.longshou.mcyukkuri.entity.Encounter;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.headwear.JunkHeadwear;
@@ -16,6 +17,7 @@ import io.github.longshou.mcyukkuri.motor.Feasibility;
 import io.github.longshou.mcyukkuri.motor.MotorOwner;
 import io.github.longshou.mcyukkuri.motor.action.Face;
 import io.github.longshou.mcyukkuri.motor.action.PlaceMouthItem;
+import io.github.longshou.mcyukkuri.motor.geom.YieldRule;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.event.WildEvents;
@@ -23,6 +25,7 @@ import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.motor.MouthOccupancy.Purpose;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.settlement.Homes;
+import io.github.longshou.mcyukkuri.settlement.ShelterBlockEntity;
 import io.github.longshou.mcyukkuri.status.Identity;
 import java.util.Comparator;
 import java.util.EnumSet;
@@ -274,7 +277,13 @@ public final class TreasureLife extends Goal implements MotorOwner {
                 closestHome = dist * dist;
                 elapsed = 1;
             }
-            if (SurfaceApproach.walkResult(entity, spot.stand(), null, 1.0) == SurfaceApproach.Result.BLOCKED) nextStand();
+            if (SurfaceApproach.walkResult(entity, spot.stand(), null, 1.0) == SurfaceApproach.Result.BLOCKED) {
+                // Every stand lies past the home's one-cell way in: held up short of it, it is the way that is plugged, not this stand.
+                // Another stand would be the same walk, so it asks whoever stands in the way to make room and waits (the 400-tick budget).
+                var home = Homes.of(entity);
+                if (home != null && !inside(home)) askWayIn(home);
+                else nextStand();
+            }
             return;
         }
         SurfaceApproach.stopWalking(entity);
@@ -324,6 +333,31 @@ public final class TreasureLife extends Goal implements MotorOwner {
         closestHome = Double.POSITIVE_INFINITY;
         elapsed = 1;
         SurfaceApproach.stopWalking(entity);
+    }
+
+    /** In its home's own space: a residential, doorway or store cell, or the cavity they span. */
+    private boolean inside(ShelterBlockEntity home) {
+        return home.contains(entity.blockPosition()) || home.interior().contains(entity.position());
+    }
+
+    /**
+     * A body standing in the home's one-cell way in (the mouth and the doorway cell behind it) is asked by the shared
+     * {@link Encounter#makeRoom} to step in beside the lane, far enough from where it stood that a walk it held up is no longer
+     * refused ({@link YieldRule#refusalLifted}). One that cannot (asleep, in a paired contact, no free stand) is waited for.
+     */
+    private void askWayIn(ShelterBlockEntity home) {
+        var lane = new AABB(home.getBlockPos()).minmax(new AABB(home.entrance()));
+        var inward = Vec3.atLowerCornerOf(home.facing().getOpposite().getNormal());
+        var doorway = Vec3.atBottomCenterOf(home.getBlockPos());
+        for (var occupant : level().getEntitiesOfClass(YukkuriEntity.class, lane, o -> o != entity && o.isAlive())) {
+            var stood = occupant.position();
+            double clearance = occupant.getBbWidth() + entity.getBbWidth();
+            if (Encounter.makeRoom(occupant, entity, doorway, inward, at -> !occupant.getBoundingBox().move(at.subtract(stood)).intersects(lane)
+                    && YieldRule.refusalLifted(true, true, at.distanceTo(stood), clearance))) {
+                GameplayLog.event(entity, "treasure", "way in asked occupant={} at={}", occupant.getUUID(), GameplayLog.at(stood));
+                return;
+            }
+        }
     }
 
     private static TreasureSpots.Point plan(Vec3 at) { return new TreasureSpots.Point(at.x, at.z); }

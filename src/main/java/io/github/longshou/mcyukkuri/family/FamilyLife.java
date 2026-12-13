@@ -1745,7 +1745,7 @@ public final class FamilyLife {
      * formula. Attachment only narrows or releases the radius while the child is still dependent;
      * independent subadults never enter this follow/search path.
      */
-    private boolean exploring() { return entity.expedition().active() && !entity.expedition().separated(); }
+    boolean exploring() { return entity.expedition().active() && !entity.expedition().separated(); }
     /** The follow radius must leave room to stand beside the child's full square footprint. */
     private double reunionRadius(YukkuriEntity child) {
         double side = (entity.getBbWidth() + child.getBbWidth()) * .5;

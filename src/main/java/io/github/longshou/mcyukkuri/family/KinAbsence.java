@@ -196,7 +196,8 @@ final class KinAbsence {
             }
             memory.home = home;
             memory.at = peer.position();
-        } else if (memory != null && !memory.confirmed && memory.away < 1_000_000) {
+        } else if (memory != null && !memory.confirmed && memory.away < 1_000_000 && !family.exploring()) {
+            // Out on an expedition with its party, not seeing those at home is its own doing: the clock waits until it is back.
             memory.away += 20;
         }
     }
