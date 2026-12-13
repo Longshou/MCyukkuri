@@ -262,7 +262,12 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         // Vanilla sameAs compares nodes only, not the requested target or search accuracy.
         path=null;
         if(!super.moveTo(requested,speed)){stop();return false;}
-        if(!retreat)((YukkuriEntity)mob).resumeTrip();
+        if(!retreat){
+            ((YukkuriEntity)mob).resumeTrip();
+            // A brand-new route (not a backward retreat, which means to face the other way) turns the body fully to its first
+            // heading before it steps, the same guarantee resumed() gives a walker back from giving way: no sideways slide.
+            faceFirst=true;faceFirstTicks=0;
+        }
         walkingTarget=requested.getTarget();walkingQuery=planned==null?query(0):planned;gaitCheckPos=null;gaitCheckTick=0;
         timeoutCachedNode=Vec3i.ZERO;timeoutTimer=0;timeoutLimit=0;lastTimeoutCheck=level.getGameTime();
         hasDelayedRecomputation=false;stalled=false;resetBlock();
