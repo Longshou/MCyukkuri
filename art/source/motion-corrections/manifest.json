@@ -32,7 +32,7 @@
   "placement_fit": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json",
   "placement_fit_sha256": "f50547aa06f3682c6dc60ee903785951f4bf97e544485e5d4ab2c74109c006ea",
   "runtime": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json",
-  "runtime_sha256": "f408984452cff12e2cfacac36924e7ea87118a1438b525ccfc7c819eedbb64ee",
+  "runtime_sha256": "67751130e1dd79d1c769ed165dd89bca398d3dab3bb9e67ca695ca979bf678a9",
   "models": {
     "alice": {
       "model": "src/main/resources/assets/mcyukkuri/yukkuri/alice.json",
