@@ -903,8 +903,8 @@ add('sacrifice_carry', 'weather', '亲油带着赤油转移', '亲油带着赤�
 _HIDE_GRASS = [box(-18, 0, -6, -2, 0, 6, 'minecraft:short_grass')]
 _hide_parent = uid('sacrifice_hide', 'parent')
 add('sacrifice_hide', 'weather', '亲油带赤油躲进草丛', '亲油带赤油躲进草丛',
-    '和“亲油带着赤油转移”同一家、同一只捕食种。亲油和赤油（在她身后）站在一大片矮草丛的东缘。同一片矮草：赤油（0.10 格高）整个沉在草里，捕食种要走到约 1 格内才发现，成体亲油只遮住下半身、露着头，在约 7 格外就被它看见。所以饥饿的蕾米莉亚盯上的是亲油，不是赤油；亲油把赤油含起、带到草丛深处放下，母子低伏不动；捕食种扑空后体力不够再扑，只能在附近徘徊、歇下。只要她还看得见或刚看见捕食种就一直躲着（耐心用完就按数值再带孩子往深处走），捕食种离开她的感知后才起身，惊吓过了高峰才说“安全了”。被咬到才算被发现，按她的数值重新决定（继续带走、引开或喊一声逃开），不会一声不响地丢下孩子。读 [predator] prey selected（target 是亲油，赤油从未被选中）、carry flight refuge kind=cover、hide begun 与 bound end（danger_gone／found／hid_out）、[threat] family alarm settled',
-    '约 2 秒开始接抱，约 5 秒躲进草丛，约 1 分钟时说安全了', [
+    '和“亲油带着赤油转移”同一家、同一只捕食种。亲油和赤油（在她身后）站在一大片矮草丛的东缘。同一片矮草：赤油（0.10 格高）整个沉在草里，捕食种要走到约 1 格内才发现，成体亲油只遮住下半身、露着头，在约 7 格外就被它看见。所以饥饿的蕾米莉亚盯上的是亲油，不是赤油；亲油把赤油含起、带到草丛深处放下，放下后母子低伏不动，但露着头的亲油仍被它盯着，被咬到就算被发现，按她的数值重新决定（继续带走、引开或喊一声逃开）：她被咬后引开捕食种、赤油仍藏在草里没被发现，不会一声不响地丢下孩子；赤油只有在自己走出草丛后才可能被选中。读 [predator] prey selected（target 是亲油，赤油在草里时从未被选中）、carry flight refuge kind=cover、hide begun 与 bound end（danger_gone／found／hid_out）',
+    '约 2 秒开始接抱，约 5 秒躲进草丛，约 10 秒内亲油被盯上、被咬到而被发现', [
         *_HIDE_GRASS,
         yk('reimu', -3, 0, 'parent', uuid=_hide_parent, yaw=-90, lead=True, label='亲油', boldness=40, attachment=90, intelligence=90, **pair_ready()),
         yk('reimu', -3.8, 0.6, 'baby', stage='baby', uuid=uid('sacrifice_hide', 'baby'), yaw=-90, label='赤油',
