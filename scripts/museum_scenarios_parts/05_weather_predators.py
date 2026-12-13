@@ -1556,9 +1556,11 @@ add('storm_cower', 'weather', '雷暴：胆小的缩成一团，淋雨的跑进�
                forbid=[r'\[body\][^\n]* invariant\b']))
 
 def _explorers(scene):
-    # The party is juvenile Marisas only, the captain too (children, so the walk is the short one and never the biome trip).
-    # Friends, with no childcare duties on the road. Only the captain is bored.
-    return [yk('marisa', -12, 1, 'captain', uuid=uid(scene, 'captain'), lead=True, label='队长', yaw=-90, stage='child',
+    # The party is juvenile Marisas only, the captain too. The dangerous walk's captain is a small child (no parent in view to lose);
+    # the captain with a mother is a teen (still juvenile, past the age a mother searches for and a fence hides from): a small child
+    # whose mother is out of her sight cries lost, which the fenced onlookers' pens would turn into the scene's main event.
+    return [yk('marisa', -12, 1, 'captain', uuid=uid(scene, 'captain'), lead=True, label='队长', yaw=-90,
+               stage='teen' if scene == 'marisa_explore' else 'child',
                boldness=85, intelligence=75, kin=kin_of(Mother=uid(scene, 'parent')) if scene == 'marisa_explore' else '',
                self_control=92, extra='YukkuriDailyLife:{Boredom:98,Affection:10}', **pair_ready()),
             yk('marisa', -11, 2 if scene == 'marisa_explore' else 0, 'scout', uuid=uid(scene, 'scout'), label='好奇的魔理沙', yaw=90, stage='child',
@@ -1731,9 +1733,6 @@ add(_trip, 'weather', '魔理沙招伴探险，衔宝回家', '张望招伴、�
         # The mound is west of both walkers. Keep the onlookers south of the trail and the entrance clear.
         box(-20, 0, 3, -8, 0, 8, 'minecraft:oak_fence'),
         box(-19, 0, 4, -15, 0, 7, 'minecraft:air'), box(-13, 0, 4, -9, 0, 7, 'minecraft:air'),
-        # The captain is a juvenile child: a fence blocks the eyes of a body this small, and a child that cannot see her parent cries lost.
-        # The parent's bay is open to the trail on its north side so the two see each other all the way out and back.
-        box(-19, 0, 3, -14, 0, 3, 'minecraft:air'),
         *_explorers(_trip),
         yk('reimu', -17, 5, 'parent', label='亲油', uuid=uid(_trip, 'parent'), yaw=-135, boldness=18, attachment=95,
            extra='YukkuriDailyLife:{Affection:0}'),
