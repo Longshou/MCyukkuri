@@ -143,9 +143,19 @@ def painted_points(model, part, alpha_min=1):
     return out
 
 
-def support_points(model):
+def support_points(model, folded=()):
     """The rest points that carry the body: the vertices of the support parts plus the painted texels of the rump and rear
     marks, so ink never goes below the floor while a card's transparent corners never lift the body."""
+    # Tails and wings pinned under a supine body stay folded until it lands on its base.
+    if folded:
+        from pose_client import compose
+        M = np.array(compose(model['bones'], folded, model['clips']['idle']['tracks']))
+        raw = np.array(model['vertices']).reshape(-1, 8)
+        v = np.c_[raw[:, :3], np.ones(len(raw))]
+        a, b, w = np.array(model['weights']).T
+        raw[:, :3] = (np.einsum('nij,nj->ni', M[a.astype(int)], v)*(1-w[:, None])
+                      + np.einsum('nij,nj->ni', M[b.astype(int)], v)*w[:, None])
+        model = dict(model, vertices=raw.ravel())
     points = []
     for part in model['parts']:
         if support_part(part):
