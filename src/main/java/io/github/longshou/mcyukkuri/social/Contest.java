@@ -356,6 +356,7 @@ public final class Contest {
     private void collapse(YukkuriEntity worn, int t) {
         GameplayLog.event(worn, "social", "contest exhausted prize={} puff={} winnerWas={}", prize.kind(), rounds, winner.getUUID());
         if (worn == winner) { winner = loser; loser = worn; }
+        rounds = Math.max(rounds, 1); // the worn body's waver is an exchange: the bout still ends with a verdict
         spent = true;
         waverAt = t;
         endAt = t + WAVER_HOLD + BREAK_HOLD;
