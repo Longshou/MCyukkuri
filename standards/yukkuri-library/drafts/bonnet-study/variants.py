@@ -18,7 +18,7 @@ TOPIC = 'variant-study'
 MODELS = ('marisa','marisa_tsumuri','marisa_kotatsu','reimu_wasa','reimu_deibu','reimu_wasa_deibu',
           'house_reimu','house_marisa','chen_longtail','chen_roundtail','myon_redeye',
           'reimu_sparse','marisa_sparse','reimu_face','marisa_face','reimu_bean','marisa_bean')
-EXTRA = ('shell_', 'wasa_', 'rear_side_hair_', 'house_hair_', 'house_bang_', 'house_temple_',
+EXTRA = ('wasa_', 'rear_side_hair_', 'house_hair_', 'house_bang_', 'house_temple_',
          'bean_bang_', 'bean_hair_', 'bean_braid_', 'bang_', 'back_lock_')
 
 
@@ -49,29 +49,23 @@ def fabric(study,name,base):
         if name in ('hat_taper_1','hat_taper_2','brim_center'):
             return base,'wood'
         return base,'check' if base[1]<140 else 'trim'
-    if name.startswith('shell_'):
-        return base,'lip' if 'rim' in name or 'spike' in name else 'shell'
     if name.startswith('bean_braid_rim'):
         return base,'trim'
     return material(study.species,name,base)
 
 
 def tile(base,style):
-    if style not in ('wood','check','lip','shell'):
+    if style not in ('wood','check'):
         return swatch(base,style)
     image = Image.new('RGBA',(16,16))
     for i in range(16):
         for j in range(16):
             if style=='wood':
                 shift = -22 if j in (0,15) else 13 if j==1 else -8 if (j+i//8)%5==0 else 0
-            elif style=='check':
+            else:
                 shift = (13 if i%8<3 else -5)+(12 if j%8<3 else -4)
                 if i%8==3 or j%8==3:
                     shift -= 9
-            else:
-                shift = -12 if j>13 else 10 if j in (1,2) else 0
-                if i in (3,4,10) and j in range(2,8):
-                    shift += 12 if style=='lip' else 6
             image.putpixel((i,j),tuple(max(0,min(255,c+shift)) for c in base)+(255,))
     return image
 
@@ -101,14 +95,11 @@ def sculpt(study,n,rows,mount):
         lock = int(n.split('_')[2])
         depth = (.026,.012,.032,.054,.032,.012,.026)[lock]
         return [(x,y,z-depth,*rest) for x,y,z,*rest in rows]
-    if n.startswith('shell_'):
-        return panel(rows,.11,.90,.7) if rigid_box and 'spike' in n else rows
     if n.startswith(('house_', 'wasa_', 'bean_')) or '_house_fit_' in n:
         return rows
     if study.form.startswith('house_') or study.form.endswith('_bean'):
-        # A fixed adult bevel would consume the little cuff or hat tier.
-        if rigid_box and n.startswith(('hat_', 'bow_', 'brim_')):
-            return panel(rows,.065,.94 if n.startswith('hat_taper') else 1,.55)
+        if rigid_box and n.startswith('bow_'):
+            return panel(rows,.065,1,.55)
         return rows
     return shape(n,rows,mount)
 
@@ -118,8 +109,6 @@ def mapping(study,name,extent):
         extent[1]=(2.65,1.35) if name.startswith('house_bang') else (1.45,2.6)
     elif name.startswith(('wasa_left_mass','wasa_right_mass')):
         extent[1]=(2,6.7)
-    elif name.startswith('shell_coil_'):
-        extent[1]=(5,18)
 
 
 def pack(study,files,size):
@@ -162,15 +151,17 @@ def build():
     shared=cache(direct)
     with patch.object(preview,'read',read):
         author.build(sys.modules[__name__])
-    for rel in ('yukkuri_presentation/hull_bounds/aquatic_basin_hat_turned.json','yukkuri_presentation/aquatic_hull.json'):
+    # Both views must use the original prop. Its UVs lie entirely in
+    # the unchanged area of the Marisa atlas.
+    for rel in ('yukkuri_presentation/hull_bounds/aquatic_basin_hat_turned.json','yukkuri_presentation/aquatic_hull.json',
+                'yukkuri_props/aquatic_basin_hat.json','yukkuri_props/aquatic_basin_hat_turned.json'):
         src=SOURCE/ASSETS/rel
-        if src.exists():
-            dst=STAGE/ASSETS/rel
-            dst.parent.mkdir(parents=True,exist_ok=True)
-            shutil.copyfile(src,dst)
+        dst=STAGE/ASSETS/rel
+        dst.parent.mkdir(parents=True,exist_ok=True)
+        shutil.copyfile(src,dst)
+        if rel.startswith('yukkuri_props/'):
+            assert max(preview.read(src)['vertices'][4::8])<.75
     preview.write_json(STAGE/ASSETS/'variant-ids.json',list(MODELS))
-    from basin import build as basin
-    basin(STAGE/ASSETS,author.LIB)
 
 
 if __name__=='__main__':

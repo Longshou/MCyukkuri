@@ -13,7 +13,7 @@ from unittest.mock import patch
 
 from PIL import Image
 from hair import hairstyle
-from finish import decorate
+from finish import decorate, stock
 
 LIB = Path(__file__).resolve().parents[2]
 ROOT = LIB.parents[1]
@@ -68,6 +68,12 @@ def customize(species, fit, source, textures, variant=None):
         name = raw['name']
         if name not in study.parts:
             continue
+        if name.startswith(('chen_side_lock_', 'chen_tuft_')):
+            weights = {tuple(r[5:]) for r in stock(raw,shells.get(name),model)}
+            assert len(weights)==1
+            weight = weights.pop()
+            study.parts[name] = [[(*v,*weight) for v in tri] for tri in study.parts[name]]
+            finish[name]='mesh'
         p = shells.get(name)
         if p is None:
             p = dict(name=name, part_index=index)

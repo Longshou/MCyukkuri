@@ -56,13 +56,13 @@ class Hair:
         self.tiles = 0
         self.species = species
 
-    def lock(self,name,rows,tip=None,point=None,end_cap=None):
+    def lock(self,name,rows,tip=None,point=None,end_cap=None,texture=None):
         """Use broad square facets, small corner cuts and one continuous UV per side."""
         i = self.tiles
         self.tiles += 1
         u = (i%16)*16
         v = (i//16)*16
-        self.strip.paste(strand_tile(self.species,i),(u,v))
+        self.strip.paste(texture if texture is not None else strand_tile(self.species,i),(u,v))
         u,v = u+.5,v+192.5
 
         def ring(y,x,z,w,d):
@@ -219,6 +219,22 @@ def patchouli_fringe(hair):
         split_panels(hair,'fan',slots)
 
 
+def chen_side_texture():
+    # A single low-contrast glint across the bob, broken by the partings.
+    # Let the colour suggest the direction of the hair inside the outline.
+    tile=Image.new('RGBA',(16,16))
+    for y in range(16):
+        for x in range(16):
+            u=(x+(y//6 if x<8 else -y//7))%16
+            shade=-7 if u in (0,5,12) else 4 if u in (2,8,9,14) else 0
+            if y in (5,6) and u in (2,3,7,8,9,14):
+                shade+=14
+            if y in (0,1,14,15) or (y>=11 and u in (4,11)):
+                shade-=8
+            tile.putpixel((x,y),tuple(c+shade for c in (128,80,66))+(255,))
+    return tile
+
+
 def layered_back(hair):
     chen = hair.species == 'chen'
     long = hair.species == 'patchouli'
@@ -246,19 +262,29 @@ def layered_back(hair):
     if long:
         return
     for s,side in [(-1,'left'),(1,'right')]:
-        for j,z in enumerate([-1.39,.39,2.22,4.08] if chen else [-1.16,1.01,3.34]):
-            b = [3.13,3.81,3.39,3.67][j] if chen else [3.61,3.18,3.51][j]
-            if chen:
-                # Show the separate cheek tufts below a kicked-out ridge
-                # at the ear. The tips sweep back in four short clumps.
-                flare = [.00,.17,.05,.13][j]
-                hair.lock('chen_ragged_side_'+side+str(j),[
-                    (b,s*6.62,z+.23,.50,.58),(b+.38,s*6.74,z+.21,.51,.59),
-                    (b+.44,s*6.46,z+.12,.89,.91),(5.16,s*6.67,z+.07,.94,1.01),
-                    (5.79,s*6.68,z,.96,1.02),(6.67+flare,s*(7.20+flare),z+.11,1.02,1.03),
-                    (6.91+flare,s*(7.25+flare),z+.14,1.03,.97),
-                    (7.01+flare,s*6.57,z,.98,.98),(8.75,s*5.72,z*.9,1.10,.99)])
-                continue
+        if chen:
+            # A single falling contour from the ear to the nape. The cheek
+            # lock is separate because it also serves as a movable hand.
+            name='chen_side_'+side
+            hair.lock(name,[(3.21,s*6.42,1.16,.49,3.38),
+                            (3.91,s*6.47,1.22,.68,3.92),
+                            (5.35,s*6.48,1.24,.88,3.94),
+                            (6.75,s*6.32,1.24,1.02,3.94),
+                            (8.12,s*5.95,1.25,1.04,3.86),
+                            (9.51,s*5.18,1.19,.91,3.42)],texture=chen_side_texture())
+            split_panels(hair,name,[name,*['chen_ragged_side_'+side+str(i) for i in range(4)],
+                                    'chen_crown_tuft_'+side])
+            name='chen_side_lock_'+side
+            hair.lock(name,[(2.18,s*6.52,-3.18,.35,.45),
+                            (2.92,s*6.65,-3.24,.54,.62),
+                            (4.31,s*6.67,-3.32,.65,.72),
+                            (6.08,s*6.55,-3.31,.79,.73),
+                            (7.58,s*6.17,-3.24,.88,.78),
+                            (9.11,s*5.42,-2.93,.88,.72)])
+            split_panels(hair,name,[name,*['chen_tuft_'+side+str(i) for i in range(3)]])
+            continue
+        for j,z in enumerate([-1.16,1.01,3.34]):
+            b = [3.61,3.18,3.51][j]
             w,depth = 7.93,1.23
             name = f'alice_hair_side_swell{j}_{side}'
             hair.lock(name,[(b,s*(w-.72),z+.12,.54,depth*.55),

@@ -57,7 +57,7 @@ def shape(name, rows, anchor):
                  z-.145 if high else z+.115,*etc) for x,y,z,*etc in rows]
     if name.startswith('alice_band_myon_bow_loop') and name.endswith('_tip'):
         return [(x-.065,y-.26,z,*etc) for x,y,z,*etc in rows]
-    if name.startswith(('alice_hair_front_tip','alice_hair_side_curl','chen_tuft','side_hair_loose_tip')):
+    if name.startswith(('alice_hair_front_tip','alice_hair_side_curl','side_hair_loose_tip')):
         mid = (min(axes[0])+max(axes[0]))/2
         return [(x+(mid-x)*.12 if y<sum(axes[1])/len(rows) else x,y,z,*etc)
                 for x,y,z,*etc in rows]
@@ -66,9 +66,6 @@ def shape(name, rows, anchor):
             return panel(rows,.52,.84,1)
         if name.startswith(('hat_tip','hat_base','brim_')):
             return panel(rows,.48,.98 if name.startswith('hat_tip') else 1,.85)
-        if name.startswith('chen_hat_'):
-            return panel(rows,.93 if 'scallop' not in name else .09,
-                         .91 if name.endswith(('top','upper')) else 1,.9)
         if name.startswith('patchouli_bonnet_'):
             return panel(rows,.42,1,1)
         if 'frill' in name or 'scallop' in name:
@@ -117,13 +114,13 @@ def swatch(base, style):
 
 
 def material(species,name,base):
-    if 'crescent' in name or 'earring' in name:
+    if 'crescent' in name:
         return base,'metal'
     if 'bow' in name and ('outer' in name or 'inner' in name or 'middle' in name or 'loop' in name):
         return base,'fold'
     if any(k in name for k in ('frill','lace','hem','knot','cuff','scallop','ribbon','tie','bow_fold')):
         return base,'trim'
-    if name.startswith(('brim_','bow_','hat_','chen_hat_','alice_band_','patchouli_bonnet_','braid_lock_bow')):
+    if name.startswith(('brim_','bow_','hat_','alice_band_','patchouli_bonnet_','braid_lock_bow')):
         return base,'cloth'
     if 'sheen' in name:
         return base,'strand'
@@ -138,11 +135,14 @@ def decorate(study, model, fits, tex, mount, prefixes, variant=None):
     parts = {}
     for raw in model['parts']:
         n = raw['name']
+        if n.startswith(('chen_hat_', 'chen_earring_', 'chen_ear_root_fur_', 'shell_')):
+            continue
+        if variant and study.form in ('house_marisa','marisa_bean') and n.startswith(('hat_', 'brim_', 'bow_')):
+            continue
         extra = variant.EXTRA if variant else ()
         if n in original or not n.startswith(tuple(prefixes)+extra+(
                 'hair_', 'back_hair', 'side_hair_', 'forehead_root_', 'tied_lock_', 'cuff_', 'lock_tip_',
-                'braid_lock_', 'alice_hair_', 'chen_cap','chen_crown','chen_back','chen_side','chen_tuft',
-                'chen_earring_', 'chen_ear_root_fur_', 'patchouli_')):
+                'braid_lock_', 'alice_hair_', 'chen_cap','chen_crown','chen_back','patchouli_')):
             continue
         rows = stock(raw,fits.get(n),model)
         if not rows or len({r[:3] for r in rows})<3:
@@ -171,8 +171,8 @@ def decorate(study, model, fits, tex, mount, prefixes, variant=None):
         # on adjoining sections instead of repeating a shine at every joint.
         if n.startswith(('patchouli_cheek_', 'patchouli_lock_sheen')):
             extent[1] = (0,10)
-        if n.startswith(('patchouli_crescent_', 'chen_earring_')):
-            extent[1] = (10.35,3.2) if 'crescent' in n else (7,1.65)
+        if n.startswith('patchouli_crescent_'):
+            extent[1] = (10.35,3.2)
         def norm(p,k):
             a,d = extent[k]
             return max(0,min(1,(p[k]-a)/d)) if d else .5

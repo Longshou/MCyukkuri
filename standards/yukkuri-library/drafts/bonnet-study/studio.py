@@ -51,7 +51,7 @@ for species in models:
         prop.update(bones=[],weights=[[-1]]*(len(vertices)//8))
         for part in prop['parts']:
             part['name']='hat_'+part['name']
-        assemble(scene,prop,atlas_material(assets/'textures/entity/marisa/basin.png'))
+        assemble(scene,prop,atlas)
     studio(scene, add)
     scene.render.filepath = str(out / f'{species}.png')
     bpy.ops.wm.save_as_mainfile(filepath=str(out / f'{species}.blend'))

@@ -12,9 +12,9 @@ from unittest.mock import patch
 from variants import ASSETS, ROOT, SOURCE, STAGE, TOPIC, OUT, MODELS, preview
 
 TITLE = '水生魔理沙与其他形态 · 发型和头饰对照'
-QUESTIONS = ['水生魔理沙的帽子戴在头上和翻成船时，帽沿和蝴蝶结都合适吗？',
-             '其余形态的刘海、侧发、后发和各自的头饰还有哪处要调？']
-LABELS = ['水生魔理沙 · 戴帽','水生魔理沙 · 翻帽行船','壳种 · 壳缘和发辫','暖桌 · 木板与格纹',
+QUESTIONS = ['长尾橙和圆尾橙的侧发收回后，从耳下到脸颊的轮廓是否自然？',
+             '水生魔理沙沿用原版帽船，看看划水时露出的额发、侧发和辫子是否协调。']
+LABELS = ['水生魔理沙 · 戴帽','水生魔理沙 · 翻帽行船','壳种 · 壳下的刘海和发辫','暖桌 · 木板与格纹',
           '多毛 · 发层','灵胖 · 发根和刘海','多毛灵胖 · 发量与轮廓','家灵梦','家魔理沙',
           '长尾橙','圆尾橙','红眼妖梦','稀毛灵梦','稀毛魔理沙','歪脸灵梦','歪脸魔理沙','豆灵梦','豆魔理沙']
 GALLERY = OUT / TOPIC
@@ -49,11 +49,15 @@ def shot(spec):
     fragment=folder/'fragment.html'
     refresh=sys.argv[sys.argv.index('--refresh')+1:] if '--refresh' in sys.argv else ()
     if '--resume' in sys.argv and key not in refresh and fragment.is_file():
-        return fragment.read_text(encoding='utf8')
+        saved=fragment.read_text(encoding='utf8')
+        if kind!='front' or f'<h2>{number}. {label}</h2>' in saved:
+            return saved
     boat=key=='boat'
     view = [32,25] if boat else [15,9]
     if kind=='rear':
         view=[145,16]
+    elif kind=='side':
+        view=[58,5]
     opts=argparse.Namespace(topic=TOPIC,model=[model],before_rev='origin/main',before=None,
                             size=[440,370],node='node',camera=None,draft_clip=None,append=True,fps=20)
     if kind=='motion':
@@ -70,7 +74,8 @@ def shot(spec):
         dest=name+'-'+file
         shutil.copy2(folder/file,GALLERY/dest)
         block=block.replace('"'+file+'"','"'+dest+'"')
-    heading=f'{number}. {label}' if kind=='front' else ('背面' if kind=='rear' else ('划水' if boat else '走动'))
+    heading={'front':f'{number}. {label}', 'side':'耳下与鬓角', 'rear':'背面',
+             'motion':'划水' if boat else '走动'}[kind]
     block=re.sub('<h2>.*?</h2>',f'<h2>{heading}</h2>',block)
     preview.atomic_write_text(fragment,block)
     print(name,flush=True)
@@ -83,8 +88,9 @@ def main():
     labels[0]['marisa']='水生魔理沙'
     order=['marisa','boat',*MODELS[1:]]
     assert len(order)==len(LABELS)
-    specs=[(i,key,label,kind) for kind in ('front','rear','motion')
+    specs=[(i,key,label,kind) for kind in ('front','side','rear','motion')
            for i,(key,label) in enumerate(zip(order,LABELS),1)
+           if kind!='side' or key.startswith('chen_')
            if not (kind=='rear' and key=='boat')]
     with patch.object(preview,'ROOT',STAGE), patch.object(preview.subprocess,'run',local_node), \
             patch.object(preview,'read',read_source), patch.object(preview,'render_strip',render), \

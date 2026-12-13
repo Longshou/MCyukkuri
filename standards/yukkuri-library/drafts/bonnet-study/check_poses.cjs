@@ -55,6 +55,11 @@ function verifyFit(id, pose) {
                         || stock.every((v,j)=>Math.abs(v-draft[j])<tol)),
                     l.name+' stock '+stock+' vs draft '+draft);
             }
+            if (/^chen_(side_|tuft_|ragged_side_|crown_tuft_)/.test(l.name)) {
+                for (let j=r.start; j<r.start+r.count; j++)
+                    assert(Math.abs(b.vertices[j*8])<=7.37,l.name+' lateral ridge');
+                if (!finish[l.name]) continue;
+            }
             if (isHair.test(l.name) && !finish[l.name]) continue;
             if (finish[l.name]) {
                 assert(!/^(face_|rounded_|peni_|mamu_|chen_tail_)/.test(l.name));
