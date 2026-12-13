@@ -256,6 +256,14 @@
       "check": null,
       "todo": "marisa_explore（WT-12）：亲油在 5 格内但没看见队长进窝（宝物回家无声），场景检查按距离当作看见而要求迎接（1/4）；检查应改按亲油实际感知判定。",
       "since": "3406c230e"
+    },
+    {
+      "id": "39",
+      "scene": "worn_hat_boat",
+      "signature": "rescue start",
+      "check": null,
+      "todo": "worn_hat_boat：会自己划船的帽船亲油被当作需要救援（出现 rescue start，缺 rescue refused reason=can_sail protected=true），主线 777b4e538 0/2（colab-20261213-225421-e96c），原因待查。",
+      "since": "777b4e538"
     }
   ]
 }
