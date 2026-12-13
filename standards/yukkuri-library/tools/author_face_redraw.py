@@ -80,16 +80,16 @@ ART = {
         '..............',
     ],
 
-    # ---- MOUTH_FULL (user-selected C: 含食偏腮) ----
+    # ---- MOUTH_FULL (user-selected C: 含食偏腮, E13 continuous 4-connected stroke) ----
     # Soft small 14x12 warm-brown (#805044) closed lip + cheek-bulge arc (x=4..10, y=2..6 matching neutral/angry/puff band).
     'mouth_full_bulge': [
         '..............',
         '..............',
-        '..........W...',
+        '.........WW...',
         '.........W....',
         '....WWWWWW....',
         '.........W....',
-        '..........W...',
+        '.........WW...',
         '..............',
         '..............',
         '..............',
@@ -111,7 +111,7 @@ STD = dict(
     soft_tall_calm_brow_r='e422dc0686',
     angry_brow_l='4a98859cf9',
     angry_brow_r='b264b54ca9',
-    puff_mouth='6f9e17f8ec',
+    puff_mouth='2ac0998b07',
     orig_dull_eye='6b26a19b89',
     open_smile_mouth='288585a94c',
 )

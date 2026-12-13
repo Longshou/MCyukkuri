@@ -243,7 +243,7 @@ STD_PARTS = {
     'brow_worry_tall_strong_r': 'b75685439f',
     'brow_angry_tall_strong_l': 'b75685439f',
     'brow_angry_tall_strong_r': '76defdc561',
-    'mouth_puff': '6f9e17f8ec',
+    'mouth_puff': '2ac0998b07',
     'mouth_neutral': 'a7b8b23ed0',
     'mouth_angry': '57a99722f1',
     'mouth_open_smile': '288585a94c',

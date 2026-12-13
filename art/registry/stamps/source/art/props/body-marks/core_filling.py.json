@@ -5,8 +5,8 @@
   "args": [],
   "code": {
     "art/props/body-marks/core_filling.py": "287f99736ded8c23b79fc9401421525499550907",
-    "standards/yukkuri-library/expressions/derived/faces.py": "2db2440c30d56c6ad98201abacde8ee42ef91d30",
-    "standards/yukkuri-library/tools/face_palette.py": "478172865dc7238fd0cf6c10002a12787c1b50b7"
+    "standards/yukkuri-library/expressions/derived/faces.py": "69d46bcc1374d6f5b925308e94ef0fd0abcdce33",
+    "standards/yukkuri-library/tools/face_palette.py": "63c17be66f2593b5133a44ba8c94de83c63ced29"
   },
   "inputs": {
     "files": {

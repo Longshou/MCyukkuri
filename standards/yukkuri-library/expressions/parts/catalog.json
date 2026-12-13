@@ -1157,7 +1157,7 @@
   "mouth.cheek_skew": {
    "slot": "mouth",
    "files": [
-    "61ac08875a8a39ebd765"
+    "e16b6982e260ec6dbfc5"
    ],
    "fits": [
     "chew",
@@ -1180,7 +1180,7 @@
   "mouth.cheek_stuffed": {
    "slot": "mouth",
    "files": [
-    "75895f20439994b493f3"
+    "561e125e609865e0cd1c"
    ],
    "fits": [
     "hold"
@@ -1229,7 +1229,7 @@
   "mouth.clenched_wince": {
    "slot": "mouth",
    "files": [
-    "0dec80763fd9955b6f89"
+    "28358a070c5169ab193c"
    ],
    "fits": [
     "indignant",
@@ -1251,7 +1251,7 @@
     "plain",
     "urge"
    ],
-   "desc": "closed clenched gritted teeth; reads as a blow flinch, never quiet restraint"
+   "desc": "tense downturned dark-outlined pain grimace with maroon cavity; reads as a blow flinch, never quiet restraint"
   },
   "mouth.closed_smile": {
    "slot": "mouth",
@@ -1774,7 +1774,7 @@
   "mouth.puff": {
    "slot": "mouth",
    "files": [
-    "6f9e17f8ec5fad430612"
+    "2ac0998b079e19a52e85"
    ],
    "fits": [
     "effort",
@@ -1796,7 +1796,7 @@
     "plain",
     "playful"
    ],
-   "desc": "puffed arched warm-brown mouth with cheek-puff ticks; reads as puffing threat or held breath"
+   "desc": "continuous taut arched warm-brown puffed mouth; reads as puffing threat or focused pursed effort"
   },
   "mouth.small_arch_frown": {
    "slot": "mouth",
@@ -2051,7 +2051,7 @@
   "mouth.waver": {
    "slot": "mouth",
    "files": [
-    "7ffad101f0d0c6fa735b"
+    "85c45a82f88c5a8352fb"
    ],
    "fits": "*",
    "intensity": [
@@ -2073,7 +2073,7 @@
   "mouth.wavy_tight": {
    "slot": "mouth",
    "files": [
-    "487c219411f5b96ef65e"
+    "4713af9f0fd02f33f09d"
    ],
    "fits": [
     "dazed"
@@ -2090,7 +2090,7 @@
     "playful",
     "rapture"
    ],
-   "desc": "compact double-humped warm-brown wavy closed mouth; reads as pressed or stunned"
+   "desc": "compact continuous pressed warm-brown closed arch; reads as pressed or stunned"
   },
   "mouth.wide_ecstatic_grin": {
    "slot": "mouth",

@@ -4,8 +4,8 @@
   "path": "standards/yukkuri-library/expressions/derived/faces.py",
   "args": [],
   "code": {
-    "standards/yukkuri-library/expressions/derived/faces.py": "2db2440c30d56c6ad98201abacde8ee42ef91d30",
-    "standards/yukkuri-library/tools/face_palette.py": "478172865dc7238fd0cf6c10002a12787c1b50b7"
+    "standards/yukkuri-library/expressions/derived/faces.py": "69d46bcc1374d6f5b925308e94ef0fd0abcdce33",
+    "standards/yukkuri-library/tools/face_palette.py": "63c17be66f2593b5133a44ba8c94de83c63ced29"
   },
   "inputs": {
     "files": {
@@ -41,6 +41,8 @@
     "files": {}
   },
   "read_patterns": [
+    "src/main/resources/assets/mcyukkuri/textures/effects/leak_puddle.png",
+    "src/main/resources/assets/mcyukkuri/textures/props/body_wounds/leak_wet.png",
     "src/main/resources/assets/mcyukkuri/yukkuri/",
     "standards/yukkuri-library/ecology/house-yukkuri/mesh_geometry.py",
     "standards/yukkuri-library/geometry.py",
@@ -50,6 +52,8 @@
   ],
   "reads": {
     "files": {
+      "src/main/resources/assets/mcyukkuri/textures/effects/leak_puddle.png": "c1d48c333ff6df08f3c725f1c713a76c5ce9c3cc",
+      "src/main/resources/assets/mcyukkuri/textures/props/body_wounds/leak_wet.png": "571fb3bdf458a7f3f9fd421eb4fc33fc999108e9",
       "src/main/resources/assets/mcyukkuri/yukkuri/alice.json": "318bc89d5dddd532a3e3e37abc2401a114b084ed",
       "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "1a4e59e336af6a85c2a76f8b36d8381157bc48c4",
       "src/main/resources/assets/mcyukkuri/yukkuri/chen.json": "59f69fbda9d7478c60d5d799bdf508d041433270",
@@ -87,8 +91,8 @@
   "ledger": {
     "path": "standards/yukkuri-library/expressions/derived/manifest.json",
     "kind": "derived_faces",
-    "blob": "230b63b1706cb54345547c5f421fa3d0b9a87568",
+    "blob": "3c7f1122953f8882b428f4a4ec5f0905f480c00a",
     "inputs_digest": "1c43700f8aaff6bf235e3b3fac41487afc31793af80be3c0581131bb3a1304e6",
-    "outputs_digest": "604ed3f4298f950acc4074442cfa12b4af1776f2908f37c4954eabee9495ff56"
+    "outputs_digest": "3a254b45cc5fc4b3bed4a7c516dbbaa17a801944f403099e3d0fe941c0d8a139"
   }
 }

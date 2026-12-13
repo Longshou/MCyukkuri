@@ -6,30 +6,30 @@
   "code": {
     "standards/yukkuri-library/drafts/body-marks/hair-wounds/dry_face.py": "67be5667a130f536680b9de1365996e78699a4b8",
     "standards/yukkuri-library/drafts/remains/build.py": "944e4445dbf7c21ceaadf8f42a355baf5fe387d7",
-    "standards/yukkuri-library/tools/face_palette.py": "478172865dc7238fd0cf6c10002a12787c1b50b7"
+    "standards/yukkuri-library/tools/face_palette.py": "63c17be66f2593b5133a44ba8c94de83c63ced29"
   },
   "inputs": {
     "buckets": {
       "src/main/resources/assets/mcyukkuri/yukkuri/": "95570bf27bc4fd10c1c868c76fcad2024d83f7b74e922234b5936fca9a249754",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "8dd26675d044d5ce5462722f6eb3bf9b31a1d96b9c12b717c42a21577c3b8443",
       "standards/yukkuri-library/drafts/remains/": "2f9beb77f21ed679b077a13f3050699e710e22737fddc978fcdc7c65327f908a",
-      "standards/yukkuri-library/expressions/presets/": "eca06809582a86271d1fac48b5e7ecc7c80c84f5c36575028abc48d3a53ac54d"
+      "standards/yukkuri-library/expressions/presets/": "0bb8fccbd2f47dbba70358200e91ee5907c1f2a60e99a851e9d9400f01f15b81"
     }
   },
   "outputs": {
     "buckets": {
-      "standards/yukkuri-library/drafts/remains/assembled/": "4ee66ad326e09dd515799e222536ef10c4344c26170056792545d2ed9e1dbd2a",
-      "standards/yukkuri-library/drafts/remains/assembled/alice/": "2d6902b99a8e29eb71913c8162e76094991d98341d5821cda604799a02f91b95",
-      "standards/yukkuri-library/drafts/remains/assembled/chen/": "ebbb61140e30e90fe4a4e3a89b65aa17cd91455028c20273fc8dfcd45f273274",
-      "standards/yukkuri-library/drafts/remains/assembled/flandre/": "67575530a549191d6718e3d2a087be20cb496518dbfedec0875324b6a318c1bb",
-      "standards/yukkuri-library/drafts/remains/assembled/marisa/": "e95bc8f1530ea33f645a29c107cb553876d898e4b0f7978cc29b1611fb3bfb25",
-      "standards/yukkuri-library/drafts/remains/assembled/marisa_tsumuri/": "39b97099e388fb9fb0626688ada6082ed78caea62a50fea5b6150d698de52128",
-      "standards/yukkuri-library/drafts/remains/assembled/patchouli/": "aeb5681f33db94f5b5bd2ed8e17d7399c6d91ae76360220aa58e4a7986f14b89",
-      "standards/yukkuri-library/drafts/remains/assembled/reimu/": "23ed7429fdf70adc6a5b9db1ac8c4180925ffad489e0d218b8931aa2e460ba19",
-      "standards/yukkuri-library/drafts/remains/assembled/reimu_deibu/": "8ff6ca87f9dff9081d8dd7922ba118098be747a76fd1027d6722d6633018f490",
-      "standards/yukkuri-library/drafts/remains/assembled/reimu_wasa/": "5dfc7db390ac05666885bb0722a470839c23807c92f1e713ebadd22176b630f9",
-      "standards/yukkuri-library/drafts/remains/assembled/reimu_wasa_deibu/": "4810df0ecd562f641dcd1281d63cc90bfcc31e81081f577ec37fc718e0823abe",
-      "standards/yukkuri-library/drafts/remains/assembled/remilia/": "780fbcfd38a214b92a071cd4aff02064e4e8feee7813771c0adcff7d9e898739",
+      "standards/yukkuri-library/drafts/remains/assembled/": "43d29e7877b58a00c673550423c749392213f79ed65df07c688fc12f13899bd6",
+      "standards/yukkuri-library/drafts/remains/assembled/alice/": "aab5d79caeb79e97a0bdbec7e56fcec6b6dedb76e79f39978e72b9057754835c",
+      "standards/yukkuri-library/drafts/remains/assembled/chen/": "7b009ea99e3df0646ff27edd9f114e9884d00ec844ded2c57c4127db812a9064",
+      "standards/yukkuri-library/drafts/remains/assembled/flandre/": "6c94951806a109bd3665d96e99d668bbef307f37237c5d03c690eba4fb7c732d",
+      "standards/yukkuri-library/drafts/remains/assembled/marisa/": "5fbdb45f5b4538fbaa329c57288416bec4c7a14494c0952df1b9840390318318",
+      "standards/yukkuri-library/drafts/remains/assembled/marisa_tsumuri/": "4bb910adace3bf56f40b77f200684f98df71b67d10e8a3bba59f36d8389b1fae",
+      "standards/yukkuri-library/drafts/remains/assembled/patchouli/": "8621856d371c78f861e3945006c4b80f1f9ff110d03860085ce1bf628677f774",
+      "standards/yukkuri-library/drafts/remains/assembled/reimu/": "5a6128a1c4315e1163120bfb287214fb02be30d1ef95994834481ca2c6fd32ce",
+      "standards/yukkuri-library/drafts/remains/assembled/reimu_deibu/": "f52a9b11b30a36de8da0a92c32f5d4f772f956ee756289f846230ccc3df099b0",
+      "standards/yukkuri-library/drafts/remains/assembled/reimu_wasa/": "e62c5b2c6130fe235bf14733b82791c116ecacc486de26fed265fd5bd93a3d87",
+      "standards/yukkuri-library/drafts/remains/assembled/reimu_wasa_deibu/": "52ad1548a073cb76d12545c24a85b65a3264fe45210820b9f4bbd552c2e07830",
+      "standards/yukkuri-library/drafts/remains/assembled/remilia/": "2352b08f87fdc04b9fc13538ee3d5adc1eb8d136b95746f7837250fef3673795",
       "standards/yukkuri-library/drafts/remains/assembled/shared/": "154ddb44b6d0faeaeda0d23f4350ad4d2d3adc9b799acf9548d861a4634842ae"
     }
   },
@@ -120,8 +120,8 @@
     "standards/yukkuri-library/expressions/parts/5977a2811d629eb958f7.png",
     "standards/yukkuri-library/expressions/parts/76defdc561158725ec85.png",
     "standards/yukkuri-library/expressions/parts/7c62334750401df0155c.png",
-    "standards/yukkuri-library/expressions/parts/7ffad101f0d0c6fa735b.png",
     "standards/yukkuri-library/expressions/parts/83cd598f7e2b72f72b9b.png",
+    "standards/yukkuri-library/expressions/parts/85c45a82f88c5a8352fb.png",
     "standards/yukkuri-library/expressions/parts/8b678087ea009dbded48.png",
     "standards/yukkuri-library/expressions/parts/8dfe7419494560173348.png",
     "standards/yukkuri-library/expressions/parts/92ada608be133733215c.png",
@@ -161,16 +161,16 @@
       "src/main/resources/assets/mcyukkuri/textures/": "9869b170b8312588502a2f4ec86b3668885a121c9ae17afb23e4b75e5248d078",
       "src/main/resources/assets/mcyukkuri/yukkuri/": "4c28ab299c20722fb67674e6162df1f7276e422bf81842893f4db47fdab70018",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "8dd26675d044d5ce5462722f6eb3bf9b31a1d96b9c12b717c42a21577c3b8443",
-      "standards/yukkuri-library/assembled/alice/textures/": "32190a2d5d3fe9b3cf17d3f82ee539c7cc9cb587aef60a1c116a01e7b2f3574d",
-      "standards/yukkuri-library/assembled/chen/textures/": "98beebadbb006bcfdc8e5a9f123540bdcaa1435fa5027c3659b56665951130d8",
-      "standards/yukkuri-library/assembled/marisa/textures/": "3e7b14770e72f41ec6719afe98b03756d495803aa210ab35f95bed15f2dfc1ef",
-      "standards/yukkuri-library/assembled/marisa_tsumuri/textures/": "16d73bd77f227a0b2df7bb51ad06fae9c7345c14fe1b40e516a139def861204c",
-      "standards/yukkuri-library/assembled/patchouli/textures/": "5ed043f7692d945f40d33754e7a074cacf19963df2139828cb2b2ab7b6723409",
-      "standards/yukkuri-library/assembled/reimu/textures/": "9fc691c909db6bf856bc79dc7538059ce5b17da1827fe1474999f73c3c58e27c",
+      "standards/yukkuri-library/assembled/alice/textures/": "a2b49dd7029750c39443607834bfa81d3408217f924d008e81942d8afd1498fb",
+      "standards/yukkuri-library/assembled/chen/textures/": "e4f7c4159777a36dd22b87d4b5f02f6f8e935afa5fc0cc2c3558e16f69fe4f53",
+      "standards/yukkuri-library/assembled/marisa/textures/": "6a932fc1adcdab81005960771203215166a78a14c93319d38a70a99cf1156448",
+      "standards/yukkuri-library/assembled/marisa_tsumuri/textures/": "c0eeaa8e8fdd3370025753140506281dab127486fe6f26027e89ec83b5f31ce7",
+      "standards/yukkuri-library/assembled/patchouli/textures/": "208236316faddecab357dcc6f811b041aba3a7d8b5a11bc040a33ab3b408a903",
+      "standards/yukkuri-library/assembled/reimu/textures/": "7b637e85a8e1f04ee69375eacbde34c86ed783ad9d06de15aa12c50f46feca1d",
       "standards/yukkuri-library/body-standard/": "b91f5c8441583ae4b957e3a7a79d063d6c289b143b535ffe2157d903e784234c",
       "standards/yukkuri-library/drafts/remains/": "bd7550322b22012d8e85df134a1b57431fb115e5942948ab505a31ace65e8982",
-      "standards/yukkuri-library/expressions/parts/": "6c529f44801d280a92d6183bfe2354d4873207214e795cdd5da7f39d7263db5e",
-      "standards/yukkuri-library/expressions/presets/": "ac1ee3065d0211135faf429d27a4924cea0affe49825216ab51e0ee048d2cdf2",
+      "standards/yukkuri-library/expressions/parts/": "09d25653b3c681f846f705260d85aaddaf1f38a77107bcaf37730ff5ed616de1",
+      "standards/yukkuri-library/expressions/presets/": "cb6497ec08455748cd154fe8310e7a840dd27dfc4459241c3ac9562d8c871daa",
       "standards/yukkuri-library/provenance/": "632cfa4f5d3cd1f6172c52495e7b4ba5c818ee28cd8842be5a91e7da8fa1837a",
       "standards/yukkuri-library/subspecies/predator/assembled/flandre/": "c3475572576ed97485372c7a6b22c7ddb8d0ad523a2fb04d690bfa1387a09205",
       "standards/yukkuri-library/subspecies/predator/assembled/remilia/": "1dcb7819e4e4d3b1682db434beac1861360c4a68262a7929189843fb99cad205",
@@ -180,9 +180,9 @@
   },
   "listed": {},
   "producers": {
-    "alice-appearance": "bb19a8ebfa37e7b3",
+    "alice-appearance": "cd492ba87d4cb086",
     "predator-assets": "42119a78a328b576",
-    "rare-forms": "f8da226a7c105c6c",
-    "subspecies": "2e1f335410abdb17"
+    "rare-forms": "4938fe0707a71f1f",
+    "subspecies": "b18bef3b5d5950de"
   }
 }
