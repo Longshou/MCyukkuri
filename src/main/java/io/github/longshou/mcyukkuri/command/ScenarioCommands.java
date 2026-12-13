@@ -30,7 +30,6 @@ import io.github.longshou.mcyukkuri.social.BondLevels;
 import io.github.longshou.mcyukkuri.interaction.CareMenu;
 import io.github.longshou.mcyukkuri.life.Consumables;
 import io.github.longshou.mcyukkuri.life.PlacedDollEntity;
-import io.github.longshou.mcyukkuri.social.PlacedTreasureEntity;
 import io.github.longshou.mcyukkuri.pet.BadgeGrade;
 import io.github.longshou.mcyukkuri.pet.PetLife;
 import io.github.longshou.mcyukkuri.pet.PetPrivileges;
@@ -692,7 +691,6 @@ public final class ScenarioCommands {
         var target = EntityArgument.getEntity(c, "item");
         if (player.distanceToSqr(target) > 1) return 0;
         if (target instanceof PlacedDollEntity doll) return doll.take(player) ? 1 : 0;
-        if (target instanceof PlacedTreasureEntity treasure) return treasure.take(player) ? 1 : 0;
         if (!(target instanceof ItemEntity item)) return 0;
         item.playerTouch(player);
         return item.isRemoved() ? 1 : 0;

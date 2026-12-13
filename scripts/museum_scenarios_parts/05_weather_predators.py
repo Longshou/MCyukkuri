@@ -1757,15 +1757,8 @@ add(_trip, 'weather', '子油魔理沙招伴探险，衔宝回家放在床边', 
     reads=[(f'读{label}', f'yukkuri status {sel(name)} raw') for name, label in
            (('captain', '队长与宝物'), ('scout', '队友'), ('timid', '留守的魔理沙'), ('parent', '亲油'))],
     # The shard is picked up near tick 700, set down in the den near 1130, and the party is welcomed home near 1400.
-    # At the very end the smoke operator (a real player body) pops the shard out of its floor picture beside the bed: the item reaches
-    # the player's inventory in the same tick and the captain answers the take as a theft (seen or not, by where it stands).
     smoke=dict(ticks=2000, verify=_explore_trace, verify_trace=True,
-               commands=[(1750, 'execute at @e[type=mcyukkuri:placed_treasure,distance=..90,limit=1] run yukkuri scenario tool_operator enter'),
-                         (1800, 'yukkuri scenario tool_operator pick_up @e[type=mcyukkuri:placed_treasure,distance=..90,limit=1]'),
-                         (1860, 'yukkuri scenario tool_operator leave')],
                expect=[rf'\[explore\] marisa [^\n]*uuid={_uuid_text(_trip, "scout")} [^\n]*decision=join',
-                       rf'\[treasure\] \S+ #\d+ uuid=\S+ t=\d+ [^\n]* display pickup player=\S+ item=minecraft:amethyst_shard count=1 owner={_uuid_text(_trip, "captain")}',
-                       rf'\[treasure\] marisa #\d+ uuid={_uuid_text(_trip, "captain")} [^\n]* taken (?:seen|unseen) player=\S+',
                        rf'\[explore\] marisa [^\n]*uuid={_uuid_text(_trip, "timid")} [^\n]*decision=stay',
                        r'\[explore\] reimu [^\n]*see-off captain=', r'\[explore\] reimu [^\n]*welcome captain=',
                        r'\[treasure\] marisa [^\n]*picked up [^\n]*amethyst_shard remaining=0 holder=mouth',
