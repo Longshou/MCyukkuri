@@ -929,7 +929,7 @@
     {"id":"contest_tussle.push","event":"contest_tussle","zh":"油咕……才不会输！让开！","ja":"ゆぐっ……まけないよ！ どいて！","en":"Yugu... not losing! Move aside!","basis":["P"],"status":"ready"},
     {"id":"contest_won_food.take","event":"contest_won_food","zh":"哼哼！这份饭先生归{self}嚼嚼啦！","ja":"ふふん！ この ごはんさんは わたしが もらうよ！","en":"Heh-heh! {self} gets to munch this Mr. Food!","basis":["P"],"status":"ready"},
     {"id":"contest_won_bed.take","event":"contest_won_bed","zh":"哼哼！这个窝先生就是{self}的油库里普雷斯啦！","ja":"ふふん！ ここが わたしの ゆっくり プレイスに なるよ！","en":"Heh-heh! This Mr. Nest is {self}'s easy place now!","basis":["P"],"status":"ready"},
-    {"id":"contest_won_toy.take","event":"contest_won_toy","zh":"哼哼！先玩的油当然是{self}！","ja":"ふふん！ さきに あそぶのは わたしに きまったよ！","en":"Heh-heh! {self} gets to play first!","basis":["P"],"status":"ready"},
+    {"id":"contest_won_toy.take","event":"contest_won_toy","zh":"哼哼！这个玩具先生归{self}独占啦！","ja":"ふふん！ この おもちゃさんは わたしが ひとりじめ だ よ！","en":"Heh-heh! This Mr. Toy is all {self}'s now!","basis":["P"],"status":"ready"},
     {"id":"contest_lost.yield","event":"contest_lost","zh":"油呜……没办法……去别的地方油库里吧……","ja":"ゆぅ……しかたないよ……あとで ゆっくり するよ……","en":"Yuu... can't help it... {self} will take it easy elsewhere...","basis":["P"],"status":"ready"},
     {"id":"sumo_start.bout","event":"sumo_start","zh":"来玩相扑吧！多斯阔伊，才不会输！","ja":"おすもう しようよ！ どすこい、まけないよ！","en":"Let's play sumo! Dosukoi, won't lose!","basis":["P"],"status":"ready"},
     {"id":"sumo_win.cheer","event":"sumo_win","zh":"多斯阔伊！{self}赢啦！好厉害！","ja":"どすこい！ わたしが かったよ！ つよいよ！","en":"Dosukoi! {self} won! So strong!","basis":["P"],"status":"ready"},

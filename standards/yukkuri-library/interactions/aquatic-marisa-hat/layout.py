@@ -28,7 +28,7 @@ YAW = 15.                                              # the paddle's captain_ya
 LEAN = 10.                                             # degrees: a whole-body lean toward the water (limit about 12)
 GATE_CLIPS = ('boat_rim_peek', 'boat_paddle', 'braid_rescue_reach', 'braid_rescue_hold', 'braid_rescue_settle',
               'braid_cradle_lift', 'hat_brim_offer', 'boat_nudge_young', 'boat_board', 'hat_hop_up', 'boat_thrown',
-              'boat_feed_young', 'boat_drift', 'boat_steady', 'braid_head_set', 'braid_head_take')
+              'boat_feed_young', 'boat_drift', 'boat_steady', 'braid_head_set', 'braid_head_take', 'boat_shelter')
 
 
 def captain_shape(scale=1., yaw=0.): return S.Shape.posed('boat_drift', .3, 'closed_smile', scale, yaw)
@@ -165,6 +165,213 @@ def head_acts(hull, cap, scales=(.15, BABY)):
     for clip in HEAD_ACTS:
         out[clip] = {s: dict(sink=round(-min(q[2] for q in rows), 2), wet=max(q[1] for q in rows) > 0)
                      for s in scales for rows in [act(clip, s, top, ox, oz-2.4, facing('bow', 0.))]}
+    return out
+
+
+# ---- the brim huddle (user 12-08, PD-09: in the rain a young the cabin cannot take hops onto the brim and huddles against its
+# parent, shivering; standalone clip kid_brim_huddle). The young sits beside her facing the way she faces (user 12-13: not the
+# opposite way), so its braid side (+x) is toward her axis and it leans that way (huddle_yaw), at a bearing from her axis (hull
+# frame degrees, 180: abeam on her non-braid side, -X). She keeps rowing home meanwhile (her rain pull), so the seat is fitted against every pose she plays
+# while it huddles (HUDDLE_HERS: boat_shelter where she would drift, both strokes, whose `anchor` holds that side still). The
+# spacing comes from the real posed meshes: its worn hat's brim meets her side hair first, the bodies stay apart. Gaps are taken
+# along the press (from the young to her axis) cell by cell of (height, across) for every pair of a young sample and one of hers,
+# so both the closest (a cut) and the widest (sitting alone) pair count. It is seated as the game seats young on the hull:
+# HullBounds.SEAT_LIFT above the support.
+HUDDLE, SHELTER = 'kid_brim_huddle', 'boat_shelter'
+HUDDLE_HERS = (SHELTER, 'boat_paddle', 'boat_paddle_braid')   # her poses while a young huddles (Paddle.strokeClip either way)
+HUDDLE_LIFT = .2*B.K      # model units: HullBounds.SEAT_LIFT (hull units) the game adds to a young's seat on the round hull
+HUDDLE_BIN = .25          # model units: the (height, across) cells the gap along the press is taken in
+HUDDLE_STEP = .12         # seconds between the young's samples measured
+HUDDLE_CLOTH = -.6       # model units the young's middle lies at least outside the mouth: a small young sits on the lip itself, its
+                          # inner side over the mouth her body fills there
+HUDDLE_TOUCH = .3         # model units: the widest gap to her that still reads as leaning on her (under 0.02 block)
+HUDDLE_FACE = 3.          # degrees: how close to the bow she settles before it huddles (Face.FACE_ARRIVED)
+HUDDLE_TURN = 15.         # degrees: the paddle's captain_yaw, her widest heading off the bow
+HUDDLE_EDGE = .002*16       # model units: HullBounds.EPSILON keeps a brim place inside the hull's outer radius
+HUDDLE_OTHERS = ('boat_drift', 'boat_steady')   # reported only: boat_shelter stands in for her drift while it huddles; steady has no caller
+_ROWS, _COLS, _H0, _V0 = 88, 200, -6., -25.
+
+
+def dense(tris, n=4):
+    """Points spread over each triangle (a barycentric grid of n), so a face between far vertices still counts."""
+    P = tris[:, :, :3]
+    return np.concatenate([P[:, 0]*(i/n)+P[:, 1]*(j/n)+P[:, 2]*(1-(i+j)/n) for i in range(n+1) for j in range(n+1-i)])
+
+
+def press_cells(P, d, far):
+    """Points by (height, across) cell of the horizontal unit direction d as an array: their nearest extent along d (far: the
+    obstacle beyond, +inf where empty) or their farthest (the near body, -inf where empty)."""
+    u = P[:, 0]*d[0]+P[:, 2]*d[1]; v = -P[:, 0]*d[1]+P[:, 2]*d[0]
+    i = np.clip(((P[:, 1]-_H0)/HUDDLE_BIN).astype(int), 0, _ROWS-1); j = np.clip(((v-_V0)/HUDDLE_BIN).astype(int), 0, _COLS-1)
+    out = np.full((_ROWS, _COLS), np.inf if far else -np.inf); (np.minimum if far else np.maximum).at(out, (i, j), u)
+    return out
+
+
+def press_gap(near, far):
+    """The least gap along the press between press_cells arrays (far's nearest minus near's farthest; negative: they overlap) over
+    the trailing two axes; inf where they share no cell."""
+    return (far-near).reshape(*np.broadcast_shapes(near.shape, far.shape)[:-2], -1).min(-1)
+
+
+_HER = {}
+
+
+def her_points(cap, clip, t, yaw=0.):
+    """Her posed mesh at the stern seat turned `yaw` degrees in the hull, as dense points: (body and hair, braid)."""
+    key = (clip, round(float(t), 3), yaw)
+    if key not in _HER:
+        _, (ox, oz, oy) = cap; tris, kinds = S.body().mesh(clip, float(t), face='closed_smile')
+        m = S.place(tris, (ox, oy, oz), yaw); _HER[key] = (dense(m[kinds != 2]), dense(m[kinds == 2]))
+    return _HER[key]
+
+
+def her_samples(clip, step=None):
+    d = S.body().clips[clip]['duration']; return np.arange(0., d-1e-6, step or (.08 if 'paddle' in clip else .1))
+
+
+def her_cells(cap, d, poses):
+    """press_cells of her body and hair for each (clip, yaw) in poses, every sample: {(clip, yaw): array (samples, rows, cols)}."""
+    return {(c, yw): np.stack([press_cells(her_points(cap, c, t, yw)[0], d, True) for t in her_samples(c)]) for c, yw in poses}
+
+
+_YOUNG = {}
+
+
+def huddle_yaw(bearing):
+    """The huddler's yaw (scene.place) at a bearing from her axis in her frame: its braid side (+x) toward her axis (facing
+    braid_out turned half round), so abeam (180) it faces her heading, the bow."""
+    return 180.-bearing
+
+
+def huddle_young(hull, growth, x, z, yaw, t):
+    """The young posed by the huddle clip at t at (x, z), seated as the game seats it: where its upright pose rests on the hull
+    there (layout.act's support) plus HUDDLE_LIFT: {part: dense points} for body cloth, the rest of it, its braid and its worn hat."""
+    up = young_shape(growth, yaw); y0 = up.rest(hull.field, x, z, overhang=True)
+    if y0 is None: return None
+    if t not in _YOUNG:
+        tris, kinds = S.body().mesh(HUDDLE, t, face='cold', hat=B.worn_mesh()); hat = np.arange(len(tris)) >= len(tris)-len(B.worn_mesh())
+        _YOUNG[t] = dict(body=dense(tris[kinds == 1]), rest=dense(tris[(kinds == 0) & ~hat]), braid=dense(tris[kinds == 2]), hat=dense(tris[hat]))
+    R = P.euler([0, yaw, 0])*growth
+    return {k: v@R.T+[x, y0+HUDDLE_LIFT, z] for k, v in _YOUNG[t].items()}
+
+
+def huddle_times():
+    return [round(float(t), 2) for t in np.arange(0., S.body().clips[HUDDLE]['duration']+1e-6, HUDDLE_STEP)]
+
+
+def huddle_at(hull, cap, growth, bearing, rho, poses):
+    """The young at distance rho from her axis on this bearing against her poses ((clip, yaw) pairs): per pose the least and
+    widest of the pairwise gaps, the gap of its own body cloth, and how its body and braid sit over the cloth and the water."""
+    _, (ox, oz, _) = cap; a = math.radians(bearing); x, z = ox+rho*math.cos(a), oz+rho*math.sin(a)
+    d = np.array([-math.cos(a), -math.sin(a)]); G = S.GRID; water = -B.WATER*B.K
+    hers = her_cells(cap, d, poses); per = {k: [math.inf, -math.inf] for k in hers}; body, sink, lowest, braid_over, cgs = math.inf, -math.inf, math.inf, math.inf, []
+    def over(Pts):
+        i = np.floor((Pts[:, 0]+G.half)/G.step).astype(int); j = np.floor((Pts[:, 2]+G.half)/G.step).astype(int)
+        ok = (i >= 0) & (i < G.n) & (j >= 0) & (j < G.n); f = np.full(len(Pts), np.nan); f[ok] = hull.field[i[ok], j[ok]]
+        gap = Pts[:, 1]-f; return float(np.nanmin(gap)) if np.isfinite(gap).any() else math.inf
+    for t in huddle_times():
+        parts = huddle_young(hull, growth, x, z, huddle_yaw(bearing), t)
+        if parts is None: return (x, z), None
+        whole = press_cells(np.concatenate(list(parts.values())), d, False); own = press_cells(parts['body'], d, False)
+        for k, F in hers.items():
+            g = press_gap(whole, F); per[k] = [min(per[k][0], float(g.min())), max(per[k][1], float(g.max()))]
+            body = min(body, float(press_gap(own, F).min()))
+        lift = over(parts['body']); sink = max(sink, -lift); lowest = min(lowest, lift)
+        braid_over = min(braid_over, over(parts['braid']), float(parts['braid'][:, 1].min()-water)); cgs.append(parts['body'].mean(0)[[0, 2]])
+    cgs = np.array(cgs)
+    return (x, z), dict(per=per, body=body, sink=sink, lowest=lowest, braid_over=braid_over, sway=float(np.hypot(*(cgs-cgs.mean(0)).T).max()))
+
+
+def huddle_glance(bearing):
+    """Where the young looks at the hold of its glance (the clip's `glance` window up..hold, root yaw and pitch) from a seat at this
+    bearing: the widest angle (degrees) between its facing (model -Z) and the way to her axis (under about 45 its line of sight
+    meets her: her side lies about 7.7 out at 9-12 from it)."""
+    c = S.body().clips[HUDDLE]; root = next(tr for tr in c['tracks'] if tr['channel'] == 'rotation')
+    a = math.radians(bearing); d = np.array([-math.cos(a), -math.sin(a)]); seat = P.euler([0, huddle_yaw(bearing), 0]); worst = 0.
+    for k in root['keys']:
+        if not 5.4 <= k[0] <= 6.0: continue
+        f = seat@P.euler(k[1:4])@[0., 0., -1.]; h = f[[0, 2]]/np.hypot(f[0], f[2])
+        worst = max(worst, math.degrees(math.acos(float(np.clip(h@d, -1, 1)))))
+    return round(worst, 1)
+
+
+def huddle_edge(growth, x, z, yaw):
+    """How far inside HullBounds.brimPlaces' limit the young's middle lies: the hull's outer radius less EPSILON, less the farther of
+    its upright body's reach outward from its middle (BodyFootprint, body cloth only) and the eye box (0.4 of its width)."""
+    up = young_shape(growth, yaw); pts = up.tris[up.mask][:, :, :3].reshape(-1, 3); r = math.hypot(x, z); out = np.array([x/r, z/r])
+    reach = max(float((pts[:, [0, 2]]@out).max()), .4*.75*16*growth)   # YukkuriVariant MARISA width .75 blocks at growth 1
+    return B.BRIM['radius']*B.K-HUDDLE_EDGE-reach-r
+
+
+def huddle_seat(hull, cap, growth, bearing):
+    """The huddle seat at this growth and bearing in her own frame (bearing and distance from her axis, relative to her heading when
+    the young lands, so turned with her) against every pose she plays while it huddles (HUDDLE_HERS): the distance where the young's
+    nearest part meets her (least pairwise gap about 0), its middle kept HUDDLE_CLOTH outside the mouth. With the measured gaps
+    there (overall and per pose of hers, closest and widest); the gap if her heading then
+    drifted HUDDLE_FACE or turned HUDDLE_TURN under it, and her other poses for reference; the brimPlaces margin and the cloth
+    under its middle for her heading anywhere within HUDDLE_TURN of the bow when it lands."""
+    held = [(c, 0.) for c in HUDDLE_HERS]; rho = 8.+6.4*growth; _, (ox, oz, _) = cap; a = math.radians(bearing)
+    for _ in range(4):
+        (x, z), q = huddle_at(hull, cap, growth, bearing, rho, held)
+        if q is None: return None
+        least = min(v[0] for v in q['per'].values())
+        if 0 <= least < .06: break
+        rho -= least-.02
+    heads = (-HUDDLE_TURN, 0., HUDDLE_TURN)
+    def at(h): q_ = math.radians(bearing+h); return ox+rho*math.cos(q_), oz+rho*math.sin(q_)
+    inner = B.IN['opening']*B.K+HUDDLE_CLOTH
+    if min(math.hypot(*at(h)) for h in heads) < inner:   # its middle stays over the cloth: a smaller young keeps a gap
+        rho = min(r for r in np.arange(rho, rho+4., .01) if min(math.hypot(ox+r*math.cos(math.radians(bearing+h)), oz+r*math.sin(math.radians(bearing+h))) for h in heads) >= inner)
+    poses = held+[(SHELTER, h) for h in (-HUDDLE_FACE, HUDDLE_FACE, -HUDDLE_TURN, HUDDLE_TURN)]+[(c, 0.) for c in HUDDLE_OTHERS]
+    (x, z), q = huddle_at(hull, cap, growth, bearing, rho, poses)
+    if q is None: return None
+    g = lambda keys: [round(min(q['per'][k][0] for k in keys), 2), round(max(q['per'][k][1] for k in keys), 2)]
+    gap = g(held); edge = min(huddle_edge(growth, *at(h), huddle_yaw(bearing+h)) for h in heads); cloth = min(math.hypot(*at(h)) for h in heads)-B.IN['opening']*B.K
+    return dict(bearing=bearing, rho=round(rho, 2), x=round(x, 2), z=round(z, 2), yaw=huddle_yaw(bearing), hull_radius=round(math.hypot(x, z), 2),
+                gap=gap, drifted=g([(SHELTER, -HUDDLE_FACE), (SHELTER, HUDDLE_FACE)]), turned=g([(SHELTER, -HUDDLE_TURN), (SHELTER, HUDDLE_TURN)]),
+                hers={c[5:]: g([(c, 0.)]) for c in HUDDLE_HERS}, others={c: g([(c, 0.)]) for c in HUDDLE_OTHERS}, body_gap=round(q['body'], 2), sink=round(q['sink'], 2),
+                lowest=round(q['lowest'], 2), braid_over=round(q['braid_over'], 2), sway=round(q['sway'], 2), edge=round(edge, 2),
+                over_cloth=round(cloth, 2), glance_off=huddle_glance(bearing), usable=bool(gap[0] >= 0 and edge >= 0 and q['sink'] <= SINK),
+                ok=bool(gap[0] >= 0 and gap[1] <= HUDDLE_TOUCH and edge >= 0 and q['sink'] <= SINK))
+
+
+HUDDLE_BEARINGS = (180., 165., 150., 135., -165.)   # abeam on her non-braid side and toward her stern, and one toward her
+                                                   # face; her braid side is where her braid lies and strokes, so no seat there
+
+
+def huddle_reach(hull, growth, seat):
+    """The young's whole posed mesh over the clip (worn hat included) as horizontal points about its seat."""
+    pts = [np.concatenate(list(huddle_young(hull, growth, seat['x'], seat['z'], seat['yaw'], t).values()))[:, [0, 2]] for t in huddle_times()[::3]]
+    return np.concatenate(pts)
+
+
+def huddle_blocks(hull, cap, growth, seat, others=(.12, .2, .3)):
+    """The ordinary brim stops (HullBounds.brimStops, hull-frame degrees) another young of these growths must not take while this
+    one huddles: its worn hat at that stop (pulled in like brimPlaces, facing braid_out) would come within HAT_GAP of the huddler's
+    whole reach over the clip, the seat turned with her heading anywhere within HUDDLE_TURN of the bow when it landed."""
+    _, (ox, oz, _) = cap; reach = huddle_reach(hull, growth, seat)-[ox, oz]; ring = brim_ring(SMALL); out = set()
+    mine = np.concatenate([reach@np.array([[math.cos(h), math.sin(h)], [-math.sin(h), math.cos(h)]])+[ox, oz]
+                           for h in np.radians([-HUDDLE_TURN, 0., HUDDLE_TURN])])
+    for g in others:
+        up = young_shape(g); hat = float(np.hypot(*up.tris[:, :, [0, 2]].reshape(-1, 2).T).max())
+        for k in range(72):
+            q = math.radians(k*5.); x, z = ring*math.cos(q), ring*math.sin(q); e = huddle_edge(g, x, z, -k*5.)
+            if e < 0: x, z = x*(1+e/ring), z*(1+e/ring)
+            if float(np.hypot(mine[:, 0]-x, mine[:, 1]-z).min()) < hat+HAT_GAP: out.add(k*5 if k*5 <= 180 else k*5-360)
+    return sorted(out)
+
+
+def brim_huddle(hull=None, growths=(.12, .15, BABY, .25, SMALL), bearings=HUDDLE_BEARINGS):
+    """The huddle seats on her non-braid side, per growth (huddle_seat; `usable`: no cut, inside brimPlaces' limit, no sink; `ok`:
+    usable and never farther from her than HUDDLE_TOUCH), and the ordinary brim stops each usable seat blocks. One young huddles
+    at a time (the user's case: the one head rider the cabin cannot take)."""
+    hull = hull or S.Hull(); cap = captain(hull)
+    out = {'mouth': round(B.IN['opening']*B.K, 2), 'level': round(B.R['brim']['droop_from']*B.K, 2), 'edge': round(B.BRIM['radius']*B.K, 2)}
+    for g in growths:
+        row = {str(int(b)): huddle_seat(hull, cap, g, b) for b in bearings}
+        for q in row.values():
+            if q and q['usable']: q['blocks'] = huddle_blocks(hull, cap, g, q)
+        out[g] = row
     return out
 
 
@@ -451,7 +658,8 @@ def checks(gates=True):
     out['acts_gate'] = dict(tuft_wet_at_contacts=wet, worst_sink=sunk, head_dry=dry)
     if not (wet and sunk <= SINK and dry): raise ValueError(f'brim/head acts fail: {out["acts_gate"]}')
     if gates:
-        import export as E
+        # This directory's export.py by path: a bare `import export` finds scripts/export.py first (scene.py puts scripts/ ahead).
+        spec = importlib.util.spec_from_file_location('hat_export', HERE/'export.py'); E = importlib.util.module_from_spec(spec); spec.loader.exec_module(E)
         T = tools(); lily = [E.gate_profile(bounds(hull))]; start = time.time()
         out['paddle'] = {n: {k: [v[0], round(float(v[1]), 2), round(float(v[2]), 2), round(float(v[3]), 2)] for k, v in T.gate_exported(n, lily).items()}
                          for n in ('boat_paddle', 'hat_brim_offer', 'boat_nudge_young')}
@@ -462,9 +670,10 @@ def checks(gates=True):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--set', action='append', metavar='KEY=VALUE')
-    ap.add_argument('--no-gates', action='store_true'); args = ap.parse_args(); start = time.time()
+    ap.add_argument('--no-gates', action='store_true')
+    ap.add_argument('--huddle', action='store_true', help='only the brim huddle seats (brim_huddle)'); args = ap.parse_args(); start = time.time()
     with B.override(B.parse_sets(args.set)):
-        data = checks(not args.no_gates)
+        data = brim_huddle() if args.huddle else checks(not args.no_gates)
     for k, v in data.items(): print(k, json.dumps(v, ensure_ascii=False, separators=(',', ':'), default=float))
     print(f'{time.time()-start:.1f}s')
 

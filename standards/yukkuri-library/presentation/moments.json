@@ -9362,7 +9362,7 @@
     "anger.home_claim": {"family": "anger", "cause": "confront", "tag": "indignant", "intensity": 2, "rows": [{"row": "sad_idle_angry_medium"}]},
     "anger.beg_snatch": {"family": "anger", "cause": "refused", "tag": "indignant", "intensity": 3, "rows": [{"row": "sad_idle_angry_medium"}]},
     "anger.beg_chase": {"family": "anger", "cause": "theft", "tag": "indignant", "intensity": 3, "rows": [{"row": "sad_idle_angry_medium"}]},
-    "anger.predator_screech": {"family": "anger", "cause": "confront", "tag": "threat", "intensity": 3, "rows": [{"row": "sad_idle_angry_short"}]},
+    "anger.predator_screech": {"family": "anger", "cause": "confront", "tag": "threat", "intensity": 3, "rows": [{"row": "anger_idle_fierce_short"}]},
     "anger.myon_draw": {"family": "anger", "cause": "danger", "tag": "threat", "intensity": 3, "rows": [{"row": "sad_idle_angry_short"}]},
     "anger.hunt_refuse": {"family": "anger", "cause": "rule", "tag": "indignant", "intensity": 2, "rows": [{"row": "sad_idle_angry_short"}]},
     "anger.rule_witnessed": {"family": "anger", "cause": "rule", "tag": "indignant", "intensity": 2, "rows": [{"row": "sad_idle_angry_short"}]},

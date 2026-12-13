@@ -13,11 +13,11 @@ public final class FamilyDutyMath {
     static int hungerBreak(int selfControl) { return 50 - (int) Math.round(.2 * selfControl); }
     static double watchStart(int attachment) { return .5 - .003 * attachment; }
 
-    static int searchWaypoints(int attachment, int selfControl) {
+    public static int searchWaypoints(int attachment, int selfControl) {
         return 2 + (int) Math.round(.04 * (.6 * attachment + .4 * selfControl));
     }
 
-    static double searchSpread(int intelligence) { return 20 + .4 * intelligence; }
+    public static double searchSpread(int intelligence) { return 20 + .4 * intelligence; }
     public static int beckonPatience(int attachment, int selfControl) { return 200 + 3 * attachment + 2 * selfControl; }
 
     static double[][] patrolOffsets(double radius, boolean hasMouth) {
@@ -31,7 +31,7 @@ public final class FamilyDutyMath {
     }
 
     /** Headings and fan angles use the horizontal +X axis as zero. */
-    static double[][] searchSweep(double seenX, double seenZ, double fallbackHeading, double radius, int count, double spreadDeg) {
+    public static double[][] searchSweep(double seenX, double seenZ, double fallbackHeading, double radius, int count, double spreadDeg) {
         double distance = Math.hypot(seenX, seenZ);
         double sightScale = distance > radius ? radius / distance : 1;
         double heading = distance < 1 ? fallbackHeading : Math.toDegrees(Math.atan2(seenZ, seenX));
