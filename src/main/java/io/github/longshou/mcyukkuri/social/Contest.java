@@ -86,7 +86,7 @@ public final class Contest {
     private final int[] puffCap = new int[2], puffSize = new int[2];
     private double unease;
     private int waverAt = -1, giveAt = -1;
-    private boolean spent, settled;
+    private boolean spent, settled, said;
     private ContestOdds.Yield manner;
 
     private Contest(YukkuriEntity first, YukkuriEntity second, YukkuriEntity winner, Prize prize, Level level, double gap,
@@ -371,8 +371,8 @@ public final class Contest {
         puffSize[idx(loser)] = 0;
         // The loser's words come as its nerve goes (a full line takes about as long as the waver and the give-way together), so the
         // winner's claim after the verdict is not left waiting on it.
-        boolean sulky = manner == ContestOdds.Yield.HARSH || manner == ContestOdds.Yield.SULK;
-        var facts = lineFacts(loser, sulky ? "contest_yield_complain" : "contest_puff_fold").band(sulky ? "uneasy" : "");
+        var facts = lineFacts(loser, yieldEvent()).band(sulky() ? "uneasy" : "");
+        said = !facts.line().isEmpty();
         if (manner == ContestOdds.Yield.WINDED)
             perform(loser, "contest_waver", Performances.face("sad.contest_puff_winded", facts), facts,
                     Performances.play(loser, "sad.contest_puff_winded", facts, wait(loser, facts.line())));
@@ -388,14 +388,15 @@ public final class Contest {
 
     /** The loser gives way in place (frightened, winded or sulking, never puffing), and the winner holds a steady stare. */
     private void giveWay() {
-        var facts = Facts.of("").band(manner == ContestOdds.Yield.WINDED ? "fold" : manner == ContestOdds.Yield.HARSH ? "harsh" : "");
+        // A line that found the lawn too busy at the waver gets one more try as the loser gives way.
+        var facts = (said ? Facts.of("") : lineFacts(loser, yieldEvent())).band(manner == ContestOdds.Yield.WINDED ? "fold" : manner == ContestOdds.Yield.HARSH ? "harsh" : "");
         boolean shown = switch (manner) {
             case WINDED -> perform(loser, "contest_lost", Performances.face("sad.contest_puff_winded", facts), facts,
-                    Performances.play(loser, "sad.contest_puff_winded", facts));
+                    Performances.play(loser, "sad.contest_puff_winded", facts, wait(loser, facts.line())));
             case AFRAID -> perform(loser, "contest_lost", Performances.face("fear.contest_puff_fold", facts), facts,
-                    Performances.play(loser, "fear.contest_puff_fold", facts));
+                    Performances.play(loser, "fear.contest_puff_fold", facts, wait(loser, facts.line())));
             case HARSH, SULK -> perform(loser, "contest_lost", Performances.face("anger.contest_puff_yield", facts), facts,
-                    Performances.play(loser, "anger.contest_puff_yield", facts));
+                    Performances.play(loser, "anger.contest_puff_yield", facts, wait(loser, facts.line())));
         };
         var watch = Facts.of("");
         perform(winner, "contest_watch", Performances.face("task.contest_puff_watch", watch), watch,
@@ -403,9 +404,17 @@ public final class Contest {
         GameplayLog.event(winner, "social", "contest give_way loser={} manner={} accepted={}", loser.getUUID(), manner, shown);
     }
 
+    private boolean sulky() { return manner == ContestOdds.Yield.HARSH || manner == ContestOdds.Yield.SULK; }
+
+    private String yieldEvent() { return sulky() ? "contest_yield_complain" : "contest_puff_fold"; }
+
     /** The facts of a beat whose line is spoken only if its turn comes soon enough; what happens to it is logged. */
     private Facts lineFacts(YukkuriEntity body, String event) {
-        if (event.isEmpty() || wait(body, event) > LINE_WAIT) return Facts.of("");
+        if (event.isEmpty()) return Facts.of("");
+        if (wait(body, event) > LINE_WAIT) {
+            GameplayLog.event(body, "social", "contest line_dropped prize={} role={} event={} wait={}", prize.kind(), role(body), event, wait(body, event));
+            return Facts.of("");
+        }
         return Facts.of(event).whenSpoken(spoken -> GameplayLog.event(body, "social", "contest speech prize={} role={} event={} spoken={}",
                 prize.kind(), role(body), event, spoken));
     }
