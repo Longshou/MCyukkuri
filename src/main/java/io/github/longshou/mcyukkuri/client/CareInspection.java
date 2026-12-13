@@ -4,7 +4,6 @@ import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.math.Axis;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.entity.YukkuriVariant.Accessory;
 import io.github.longshou.mcyukkuri.entity.YukkuriView;
 import io.github.longshou.mcyukkuri.family.FamilyLife;
 import io.github.longshou.mcyukkuri.headwear.HatScale;
@@ -131,8 +130,7 @@ final class CareInspection {
         float bodyYaw = Mth.rotLerp(partial, entity.previousBodyYaw(), entity.bodyYaw());
         float bodyHeight = entity.getBbHeight();
         // Collision size describes the body. Leave room for Marisa's crown and the wider aquatic brim.
-        float hatRoom = entity.hasVisibleAccessory() && entity.getVariant().accessory() == Accessory.HAT
-                ? 1.25f * HatScale.factor(entity.subspeciesFlags()) : 1;
+        float hatRoom = HatScale.wearingHat(entity) ? HatScale.HAT_WIDTH_ROOM * HatScale.factor(entity.subspeciesFlags()) : 1;
         float visualHeight = bodyHeight * Math.max(entity.broodCount() > 0 ? 2.8f : 1.8f, 1.8f * hatRoom);
         float scale = zoom * Math.min(h / visualHeight, w / (entity.getBbWidth() * 1.6f * hatRoom));
         var pose = g.pose();
