@@ -208,8 +208,7 @@
     "placement-fit": "107c74b3244c1a37"
   },
   "untraced": [
-    "java",
-    "javac"
+    "java"
   ],
   "input_slices": {
     "lore_recipe_slice": "43280450ed124f64910a150791a633acfeb3744ce67d82b1972f645471c8e898",
