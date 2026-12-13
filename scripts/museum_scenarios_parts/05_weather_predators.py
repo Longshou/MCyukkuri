@@ -1731,6 +1731,9 @@ add(_trip, 'weather', '魔理沙招伴探险，衔宝回家', '张望招伴、�
         # The mound is west of both walkers. Keep the onlookers south of the trail and the entrance clear.
         box(-20, 0, 3, -8, 0, 8, 'minecraft:oak_fence'),
         box(-19, 0, 4, -15, 0, 7, 'minecraft:air'), box(-13, 0, 4, -9, 0, 7, 'minecraft:air'),
+        # The captain is a juvenile child: a fence blocks the eyes of a body this small, and a child that cannot see her parent cries lost.
+        # The parent's bay is open to the trail on its north side so the two see each other all the way out and back.
+        box(-19, 0, 3, -14, 0, 3, 'minecraft:air'),
         *_explorers(_trip),
         yk('reimu', -17, 5, 'parent', label='亲油', uuid=uid(_trip, 'parent'), yaw=-135, boldness=18, attachment=95,
            extra='YukkuriDailyLife:{Affection:0}'),
@@ -1742,8 +1745,9 @@ add(_trip, 'weather', '魔理沙招伴探险，衔宝回家', '张望招伴、�
               *[f'yukkuri scenario relate {sel(a)} {sel(b)} 15'
                 for i, a in enumerate(_trip_neighbours) for b in _trip_neighbours[i+1:]]],
     env=DAY, spot='roaming', vantage=(-7, -5, 40, 10),
-    protagonists=('scout', 'captain'), demo_offset=(-.7, .82, 1.65), demo_ticks=1180,
-    demo_track=((185, 'parent'), (285, 'scout'), (790, 'parent')),
+    protagonists=('scout', 'captain'), demo_offset=(-.7, .82, 1.65), demo_ticks=1900,
+    # Juveniles walk about 25 ticks a block: the see-off is near tick 150, the shard is set down by the bed near 1450, the party is home near 1750.
+    demo_track=((135, 'parent'), (285, 'scout'), (1280, 'captain'), (1560, 'parent')),
     reads=[(f'读{label}', f'yukkuri status {sel(name)} raw') for name, label in
            (('captain', '队长与宝物'), ('scout', '队友'), ('timid', '留守的魔理沙'), ('parent', '亲油'))],
     # Juveniles walk slowly: the shard is picked up near tick 700, set down in the den near 1400, and the party is welcomed home after.
