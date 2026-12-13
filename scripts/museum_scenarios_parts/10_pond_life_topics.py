@@ -224,9 +224,19 @@ def kid_play_shelter(window):
     # the head rider's calm play ends on the rain (no rain huddle), and its thunder hide below still shows the open head place.
     # Which comes first is the two bodies' own wetness: a head rider wet before the captain turns crouches (start fear:rain); one wet
     # after she turned only stops its play (end fear=rain) and goes ashore with her.
-    if not re.search(rf'\[aquatic\][^\n]*uuid={c2}[^\n]* play (?:kind=kid_hide_behind start spot=head reason=fear:rain|kind=hat_cradle end spot=head result=(?:DONE|INTERRUPTED) fear=rain)\b',
-                     window[m_c2_wet.end():m_c2_heard.start()]):
+    if not re.search(rf'\[aquatic\][^\n]*uuid={c2}[^\n]* play (?:kind=kid_hide_behind start spot=head reason=fear:rain|kind=hat_cradle end spot=head result=(?:DONE|INTERRUPTED) fear=rain'
+                     rf'|huddle leap [^\n]*reason=fear:rain)\b', window[m_c2_wet.end():m_c2_heard.start()]):
         return 'c2 kept playing on its head place while the rain wet it'
+    # PD-09 (user 12-08): the head rider the cabin could not take leaps onto the brim beside her and huddles there, in the cold
+    # face, until the thunder (or the end of the rain) replaces it; it never slides off the brim and she never turns on her seat.
+    leap = re.search(rf'\[aquatic\][^\n]*uuid={c2} t=(\d+)[^\n]* play huddle leap ', window)
+    start = re.search(rf'\[aquatic\][^\n]*uuid={c2} t=(\d+)[^\n]* play kind=kid_brim_huddle start spot=brim [^\n]*reason=fear:rain huddle', window)
+    if (leap is None) != (start is None):
+        return f'c2 huddle half done (leap={bool(leap)} start={bool(start)})'
+    if leap and not int(leap[1]) < int(start[1]) <= int(leap[1]) + 120:
+        return f'c2 huddle did not start within 6 s of the leap (leap={leap[1]} start={start[1]})'
+    if start and not re.search(rf'\[aquatic\][^\n]*uuid={c2}[^\n]* play kind=kid_brim_huddle end spot=brim result=DONE', window[start.end():]):
+        return 'c2 huddle never ended'
     c1_hide, _ = find_tick(rf'\[choreo\][^\n]*uuid={c1} t=(\d+)[^\n]* beat=thunder_hide face=horrified line=afraid declared=horrified\b', window[m_c1_heard.end():])
     c2_hide, _ = find_tick(rf'\[choreo\][^\n]*uuid={c2} t=(\d+)[^\n]* beat=thunder_hide face=surprise line=thunder declared=surprise\b', window[m_c2_heard.end():])
     if c1_hide is None or c2_hide is None:
@@ -288,7 +298,10 @@ pond('kid_boat_play', '赤油在帽檐玩耍，打雷躲避', '赤油在帽檐�
                         rf'\[aquatic\][^\n]*uuid={_uuid_text("kid_boat_play", "a")} t=\d+[^\n]* rain reaction [^\n]*reason=ashore\b',
                         rf'\[intent\][^\n]*uuid={_uuid_text("kid_boat_play", "a")} t=\d+[^\n]* start id=come_ashore\b[^\n]* weather=70',
                         r'\[aquatic\][^\n]* play return inside [^\n]*place=cabin reason=fear:rain\b',
-                        r'\[aquatic\][^\n]* play (?:kind=kid_hide_behind start spot=head reason=fear:rain|kind=hat_cradle end spot=head result=(?:DONE|INTERRUPTED) fear=rain)\b',
+                        r'\[aquatic\][^\n]* play (?:kind=kid_hide_behind start spot=head reason=fear:rain|kind=hat_cradle end spot=head result=(?:DONE|INTERRUPTED) fear=rain|huddle leap [^\n]*reason=fear:rain)\b',
+                        # PD-09 (user 12-08): the head rider the cabin cannot take leaps to the brim and huddles against her
+                        r'\[aquatic\][^\n]* play huddle leap [^\n]*reason=fear:rain\b',
+                        r'\[aquatic\][^\n]* play kind=kid_brim_huddle start spot=brim [^\n]*reason=fear:rain huddle\b',
                         r'\[weather\][^\n]* thunder clap heard distance=\d+ via=(?:HEARD|SAW)\b',
                         r'\[choreo\][^\n]* beat=thunder_hide face=horrified line=afraid declared=horrified\b',
                         r'\[choreo\][^\n]* beat=thunder_hide face=surprise line=thunder declared=surprise\b',

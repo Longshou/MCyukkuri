@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.entity.presentation;
 
+import io.github.longshou.mcyukkuri.aquatic.BrimHuddle;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriControl;
@@ -1017,7 +1018,10 @@ public final class PresentationArbiter {
         var current = e.motor().current();
         if (current == null) return null;
         var pose = current.pose();
-        return YukkuriAction.byId(pose.clip()).map(a -> new ActionPose(a, pose.startTick())).orElse(null);
+        // A young huddled against her makes her drift a shelter, on its clock (aquatic/BrimHuddle).
+        String clip = BrimHuddle.clip(e, pose.clip());
+        long start = clip.equals(pose.clip()) ? pose.startTick() : BrimHuddle.start(e, pose.startTick());
+        return YukkuriAction.byId(clip).map(a -> new ActionPose(a, start)).orElse(null);
     }
 
     /** Losing a hunt is not ownership, but real flight and the existing post-contact bite clock persist. */

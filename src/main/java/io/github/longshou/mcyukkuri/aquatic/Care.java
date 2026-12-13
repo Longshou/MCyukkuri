@@ -67,7 +67,8 @@ final class Care implements Intent {
     /** A frightened brim rider needs her braid only when the cabin is full and her head has real room. */
     static boolean needsShelter(YukkuriEntity child, PlacedHatEntity hat) {
         return child.family().stage() == FamilyLife.Stage.BABY && PlayAboard.onBrim(child, hat)
-                && !PlayAboard.fear(child, hat).equals("none")
+                // rain is no reason to go up on her head, which is no roof either: a child the cabin cannot take huddles on the brim
+                && !PlayAboard.fear(child, hat).equals("none") && !PlayAboard.fear(child, hat).equals("rain")
                 && hat.places(child, SeatTarget.Kind.CABIN, 1).isEmpty()
                 && !hat.places(child, SeatTarget.Kind.HEAD, 1).isEmpty();
     }

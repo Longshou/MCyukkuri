@@ -36,6 +36,8 @@ public final class Behaviors {
     public static final String KID_MIMIC_PADDLE = "kid_mimic_paddle";
     public static final String BOAT_RIM_PEEK = "boat_rim_peek";
     public static final String KID_HIDE_BEHIND = "kid_hide_behind";
+    /** In rain a young the cabin cannot take huddles on the brim against its parent (aquatic/BrimHuddle). */
+    public static final String KID_BRIM_HUDDLE = "kid_brim_huddle";
     public static final String BREEDING_PERIOD = "breeding_period";
     /** A parent who lost sight of her child calls for it, listens, and droops when nothing answers (family/ChildCall). */
     public static final String CALL_CHILD = "call_child", CALL_LISTEN = "call_listen", CALL_UNANSWERED = "call_unanswered";

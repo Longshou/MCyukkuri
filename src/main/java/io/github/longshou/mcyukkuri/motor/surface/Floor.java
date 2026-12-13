@@ -1,8 +1,10 @@
 package io.github.longshou.mcyukkuri.motor.surface;
 
+import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.Motor;
+import io.github.longshou.mcyukkuri.motor.action.Await;
 import io.github.longshou.mcyukkuri.motor.action.Face;
 import io.github.longshou.mcyukkuri.motor.action.Hop;
 import io.github.longshou.mcyukkuri.motor.geom.BodyFootprint;
@@ -199,6 +201,10 @@ public final class Floor {
             for (int i = 0; i < riders.size(); i++) {
                 if (i == mover) continue;
                 var other = proposed.get(i);
+                // A young huddled against the turner holds its seat: nothing turns on top of it, nothing pushes it (aquatic/BrimHuddle).
+                if (riders.get(i).motor().current() instanceof Await wait && YukkuriAction.KID_BRIM_HUDDLE.id().equals(wait.pose().clip())) {
+                    fits = false; why = "huddle:" + riders.get(i).getUUID(); break;
+                }
                 if (FloorSearch.clear(other.body(), other.at(), List.of(proposed.get(mover)), host.roomGap())) continue;
                 if (!standing(riders.get(i))) { fits = false; why = "airborne:" + riders.get(i).getUUID(); break; }
                 var obstacles = new ArrayList<>(proposed); obstacles.remove(i);

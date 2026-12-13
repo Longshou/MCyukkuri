@@ -14,6 +14,7 @@ import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import io.github.longshou.mcyukkuri.motor.ContactGeometry;
 import io.github.longshou.mcyukkuri.motor.action.Await;
 import io.github.longshou.mcyukkuri.motor.action.Face;
+import io.github.longshou.mcyukkuri.motor.action.HeadLeap;
 import io.github.longshou.mcyukkuri.motor.action.Hop;
 import io.github.longshou.mcyukkuri.motor.action.Paddle;
 import io.github.longshou.mcyukkuri.motor.surface.SeatTarget;
@@ -46,6 +47,7 @@ final class PlayAboard implements Intent {
     private Hop outHop;
     private String act, where;
     private boolean ended, reacted;
+    private long faced = Long.MIN_VALUE / 2;
 
     private PlayAboard(YukkuriEntity body, PlacedHatEntity hat, Supplier<String> fear, boolean scared) {
         this.body = body;
@@ -95,7 +97,7 @@ final class PlayAboard implements Intent {
     private List<Supplier<Step>> derive() {
         var place = place(body, hat);
         if (place == null) return null;
-        if (scared) return List.of(this::inside, this::perform, this::finish);
+        if (scared) return List.of(this::leap, this::inside, this::perform, this::finish);
         if ("cabin".equals(place)) {
             outHop = hopOut(body, hat);
             if (outHop == null) {
@@ -112,6 +114,14 @@ final class PlayAboard implements Intent {
         return hat.places(body, SeatTarget.Kind.BRIM, Integer.MAX_VALUE).stream()
                 .sorted(Comparator.comparingDouble(place -> place.local().distanceToSqr(here)))
                 .map(place -> new Hop(hat, place.local())).filter(hop -> hop.check(body).ok()).findFirst().orElse(null);
+    }
+
+    /** Rain on a young the cabin cannot take: it leaps off her head onto its huddle seat on the brim beside her (BrimHuddle). */
+    private Step leap() {
+        if (!"rain".equals(cause) || !"head".equals(place(body, hat)) || !BrimHuddle.wanted(body, hat)) return null;
+        reactHide();
+        GameplayLog.event(body, "aquatic", "play huddle leap hat={} reason=fear:rain", hat.getUUID());
+        return new Step.Do(new HeadLeap(() -> BrimHuddle.seat(body, hat), () -> BrimHuddle.yaw(hat)));
     }
 
     private Step out() { return outHop == null || !"cabin".equals(place(body, hat)) ? null : new Step.Do(outHop); }
@@ -139,7 +149,9 @@ final class PlayAboard implements Intent {
         boolean water = waterAct(where, out) && braidOut(braidOutYaw(out));
         boolean paddling = water && hat.owner() != null && hat.owner().motor().current() instanceof Paddle;
         String reason;
-        if (scared) { reactHide(); act = Behaviors.KID_HIDE_BEHIND; reason = "fear:" + cause; }
+        boolean huddle = scared && "rain".equals(cause) && "brim".equals(where) && BrimHuddle.at(body, hat);
+        if (huddle) { reactHide(); act = Behaviors.KID_BRIM_HUDDLE; reason = "fear:rain huddle"; }
+        else if (scared) { reactHide(); act = Behaviors.KID_HIDE_BEHIND; reason = "fear:" + cause; }
         else if (water) { act = paddling ? Behaviors.KID_MIMIC_PADDLE : Behaviors.KID_BRIM_SPLASH; reason = paddling ? "captain_paddle" : "brim_water"; }
         else if ("head".equals(where)) { act = Behaviors.HAT_CRADLE; reason = "head_dry"; }
         else { act = Behaviors.BOAT_RIM_PEEK; reason = "no_water_act"; }
@@ -148,12 +160,27 @@ final class PlayAboard implements Intent {
             if (scared) hull.playEvent("fear_" + cause);
         }
         GameplayLog.event(body, "aquatic", "play kind={} start spot={} reason={} braid_out={} hat={}", act, where, reason, water, hat.getUUID());
+        if (huddle) return new Step.Do(new Await(() -> {
+            huddleFaces();
+            String now = fear.get();
+            // It leaves the huddle for a worse danger, when the rain stops, or once she is no longer aboard to huddle against.
+            return now.equals("none") || rank(now) > rank(cause) || hat.placeCarrier() == null;
+        }, (int) number("play_deadline") + 1, act));
         if (scared) return new Step.Do(Await.holding(() -> {
             String now = fear.get();
             // A worse danger (the rain's thunder, a predator) replaces this fright: the drive starts the new one at once.
             return now.equals("none") || rank(now) > rank(cause);
         }, (int) number("play_deadline") + 1, act, ClipMarkers.of(act).ticks("tucked", 12), () -> false));
         return pause(act, (int) number("play_loops"));
+    }
+
+    /** Its cold face and her puzzled one, held through the huddle (each hold is refreshed before it lapses). */
+    private void huddleFaces() {
+        if (now() - faced < 100) return;
+        faced = now();
+        body.forceReaction("cold", "", FaceTier.Tier.LONG);
+        var captain = hat.placeCarrier();
+        if (captain != null) captain.forceReaction("confused_small", "", FaceTier.Tier.LONG);
     }
 
     /** How urgent a hide cause is: a worse one replaces the hide that answers a lesser one, a lesser never interrupts it. */
