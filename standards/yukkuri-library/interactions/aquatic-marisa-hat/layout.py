@@ -169,9 +169,9 @@ def head_acts(hull, cap, scales=(.15, BABY)):
 
 
 # ---- the brim huddle (user 12-08, PD-09: in the rain a young the cabin cannot take hops onto the brim and huddles against its
-# parent, shivering; standalone clip kid_brim_huddle). The young sits beside her with its non-braid side (-x) toward her axis and
-# its braid side out over the water (facing braid_out about her axis), at a bearing from her axis (hull frame degrees, 180: abeam
-# on her non-braid side, -X). She keeps rowing home meanwhile (her rain pull), so the seat is fitted against every pose she plays
+# parent, shivering; standalone clip kid_brim_huddle). The young sits beside her facing the way she faces (user 12-13: not the
+# opposite way), so its braid side (+x) is toward her axis and it leans that way (huddle_yaw), at a bearing from her axis (hull
+# frame degrees, 180: abeam on her non-braid side, -X). She keeps rowing home meanwhile (her rain pull), so the seat is fitted against every pose she plays
 # while it huddles (HUDDLE_HERS: boat_shelter where she would drift, both strokes, whose `anchor` holds that side still). The
 # spacing comes from the real posed meshes: its worn hat's brim meets her side hair first, the bodies stay apart. Gaps are taken
 # along the press (from the young to her axis) cell by cell of (height, across) for every pair of a young sample and one of hers,
@@ -237,6 +237,12 @@ def her_cells(cap, d, poses):
 _YOUNG = {}
 
 
+def huddle_yaw(bearing):
+    """The huddler's yaw (scene.place) at a bearing from her axis in her frame: its braid side (+x) toward her axis (facing
+    braid_out turned half round), so abeam (180) it faces her heading, the bow."""
+    return 180.-bearing
+
+
 def huddle_young(hull, growth, x, z, yaw, t):
     """The young posed by the huddle clip at t at (x, z), seated as the game seats it: where its upright pose rests on the hull
     there (layout.act's support) plus HUDDLE_LIFT: {part: dense points} for body cloth, the rest of it, its braid and its worn hat."""
@@ -264,7 +270,7 @@ def huddle_at(hull, cap, growth, bearing, rho, poses):
         ok = (i >= 0) & (i < G.n) & (j >= 0) & (j < G.n); f = np.full(len(Pts), np.nan); f[ok] = hull.field[i[ok], j[ok]]
         gap = Pts[:, 1]-f; return float(np.nanmin(gap)) if np.isfinite(gap).any() else math.inf
     for t in huddle_times():
-        parts = huddle_young(hull, growth, x, z, -bearing, t)
+        parts = huddle_young(hull, growth, x, z, huddle_yaw(bearing), t)
         if parts is None: return (x, z), None
         whole = press_cells(np.concatenate(list(parts.values())), d, False); own = press_cells(parts['body'], d, False)
         for k, F in hers.items():
@@ -281,7 +287,7 @@ def huddle_glance(bearing):
     bearing: the widest angle (degrees) between its facing (model -Z) and the way to her axis (under about 45 its line of sight
     meets her: her side lies about 7.7 out at 9-12 from it)."""
     c = S.body().clips[HUDDLE]; root = next(tr for tr in c['tracks'] if tr['channel'] == 'rotation')
-    a = math.radians(bearing); d = np.array([-math.cos(a), -math.sin(a)]); seat = P.euler([0, -bearing, 0]); worst = 0.
+    a = math.radians(bearing); d = np.array([-math.cos(a), -math.sin(a)]); seat = P.euler([0, huddle_yaw(bearing), 0]); worst = 0.
     for k in root['keys']:
         if not 5.4 <= k[0] <= 6.0: continue
         f = seat@P.euler(k[1:4])@[0., 0., -1.]; h = f[[0, 2]]/np.hypot(f[0], f[2])
@@ -320,8 +326,8 @@ def huddle_seat(hull, cap, growth, bearing):
     (x, z), q = huddle_at(hull, cap, growth, bearing, rho, poses)
     if q is None: return None
     g = lambda keys: [round(min(q['per'][k][0] for k in keys), 2), round(max(q['per'][k][1] for k in keys), 2)]
-    gap = g(held); edge = min(huddle_edge(growth, *at(h), -bearing-h) for h in heads); cloth = min(math.hypot(*at(h)) for h in heads)-B.IN['opening']*B.K
-    return dict(bearing=bearing, rho=round(rho, 2), x=round(x, 2), z=round(z, 2), yaw=-bearing, hull_radius=round(math.hypot(x, z), 2),
+    gap = g(held); edge = min(huddle_edge(growth, *at(h), huddle_yaw(bearing+h)) for h in heads); cloth = min(math.hypot(*at(h)) for h in heads)-B.IN['opening']*B.K
+    return dict(bearing=bearing, rho=round(rho, 2), x=round(x, 2), z=round(z, 2), yaw=huddle_yaw(bearing), hull_radius=round(math.hypot(x, z), 2),
                 gap=gap, drifted=g([(SHELTER, -HUDDLE_FACE), (SHELTER, HUDDLE_FACE)]), turned=g([(SHELTER, -HUDDLE_TURN), (SHELTER, HUDDLE_TURN)]),
                 hers={c[5:]: g([(c, 0.)]) for c in HUDDLE_HERS}, others={c: g([(c, 0.)]) for c in HUDDLE_OTHERS}, body_gap=round(q['body'], 2), sink=round(q['sink'], 2),
                 lowest=round(q['lowest'], 2), braid_over=round(q['braid_over'], 2), sway=round(q['sway'], 2), edge=round(edge, 2),

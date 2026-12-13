@@ -1286,10 +1286,10 @@ def clip_rain_huddle_left(action, t, c, height):
 def clip_kid_brim_huddle(action, t, c, height):
     s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
     d = c['duration']
-    # Project design (user 12-08, PD-09): a young seated on the hat boat's brim leans into its parent (on its `side`, -1: model -X,
-    # the side away from its braid) with its head tucked a little, breathing; a soft shiver comes only on the in-breath of the
+    # Project design (user 12-08, PD-09): a young seated on the hat boat's brim leans into its parent (on its `side`, +1: model +X,
+    # its braid side, as it faces the way she faces, user 12-13) with its head tucked a little, breathing; a soft shiver comes only on the in-breath of the
     # breaths listed in `shudders` and fades out (never a constant tremble). Once a cycle it turns its face to her (her axis is
-    # straight off its -X side on every huddle seat) and looks up, still leaning, then nestles back in. No shift: the seat never
+    # straight off its `side` on every huddle seat) and looks up, still leaning, then nestles back in. No shift: the seat never
     # slides along the brim; the whole clip sits `seat_drop` lower so its body rests on the brim under the hull's young seat lift
     # (HullBounds.SEAT_LIFT). Pitch + roll stay within 11 degrees.
     side, g, n = c['side'], c['glance'], c['nestle']; lift = -c['seat_drop']

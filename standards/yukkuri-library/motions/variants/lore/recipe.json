@@ -7197,7 +7197,7 @@
       "duration": 7.2,
       "loop": true,
       "requires": ["aquatic_marisa"],
-      "side": -1,
+      "side": 1,
       "roll": 9,
       "tuck": -1,
       "press": 0.03,
@@ -7216,7 +7216,7 @@
       "faces": [
         [0, 7.2, "cold"]
       ],
-      "lore": "Project design (user 12-08 on PD-09: in the rain a young that does not fit in the hat boat hops onto the brim and huddles against its parent, shivering; a standalone clip). Seated on the brim beside its parent, its non-braid side (model -X, `side` -1) toward her and its braid side out over the water: it leans 9 degrees into her with its head tucked 1 degree and breathes slowly (2.4 s), its worn hat's brim against her side hair (the real posed hat and hair set the spacing; the bodies stay apart). A soft 6 Hz shiver rises only with the in-breath of the first two breaths and fades again (never a constant tremble, user 11-28: no twitching); on the third breath it turns its face 70 degrees to her (her axis lies straight off its -X side on every huddle seat) and looks up 5 degrees, still leaning, then nestles back in with a small press and one more degree of lean (markers: `glance` when it looks up at her, `settled` when it is back in the held lean; boat_shelter answers on the same clock). No root shift, so the seat never slides along the brim; the clip lands on its lowest point like rain_huddle, then sits `seat_drop` model units lower: the hull seats young HullBounds.SEAT_LIFT (0.2 hull units, 0.28 adult units) above the cloth, which is 1.4 of its own units at growth 0.2 (layout.py --huddle measures the rest and the sink at other growths). Face `cold` throughout (one face for the repeated breath and shiver). Pitch + roll stay within 11 degrees.",
+      "lore": "Project design (user 12-08 on PD-09: in the rain a young that does not fit in the hat boat hops onto the brim and huddles against its parent, shivering; a standalone clip). Seated on the brim beside its parent and facing the way she faces (user 12-13: not the opposite way), so on her non-braid side its braid side (model +X, `side` 1) is toward her, its braid following onto the brim between the two of them, clear of her (its worn hat's brim touches her first): it leans 9 degrees into her with its head tucked 1 degree and breathes slowly (2.4 s), its worn hat's brim against her side hair (the real posed hat and hair set the spacing; the bodies stay apart). A soft 6 Hz shiver rises only with the in-breath of the first two breaths and fades again (never a constant tremble, user 11-28: no twitching); on the third breath it turns its face 70 degrees to her (her axis lies straight off its +X side on every huddle seat) and looks up 5 degrees, still leaning, then nestles back in with a small press and one more degree of lean (markers: `glance` when it looks up at her, `settled` when it is back in the held lean; boat_shelter answers on the same clock). No root shift, so the seat never slides along the brim; the clip lands on its lowest point like rain_huddle, then sits `seat_drop` model units lower: the hull seats young HullBounds.SEAT_LIFT (0.2 hull units, 0.28 adult units) above the cloth, which is 1.4 of its own units at growth 0.2 (layout.py --huddle measures the rest and the sink at other growths). Face `cold` throughout (one face for the repeated breath and shiver). Pitch + roll stay within 11 degrees.",
       "triggers": [
         "rain afloat, a young that the cabin cannot take: on the brim seat beside its parent (wiring: later package)"
       ]

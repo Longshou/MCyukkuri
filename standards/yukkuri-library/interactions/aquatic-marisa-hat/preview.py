@@ -512,16 +512,16 @@ def huddle_main(growth=L.BABY, small=.12):
         up = L.young_shape(g, q['yaw']); y0 = up.rest(hull.field, q['x'], q['z'], overhang=True)
         tris, _ = S.body().mesh(L.HUDDLE, t, face='cold', hat=B.worn_mesh()); m = S.place(tris, (q['x'], y0+L.HUDDLE_LIFT, q['z']), q['yaw'], g)
         m[:, :, 3:5] = atlas.uv('marisa/cold', Image.fromarray(S.body().texture('cold')), m[:, :, 3:5]); return m
-    def face_on(q, turn=.5, el=.14):   # looking at the young's face from in front, turned toward her, centred between the two
+    def face_on(q, turn=-.5, el=.14):   # looking at the young's face from in front, turned to its outer side so she shows beyond it
         f = S.place(np.array([[[0., 0., -1., 0, 0, 0, 0, 0]]*3]), (0, 0, 0), q['yaw'])[0, 0, :3]; a = math.radians(q['bearing'])
         return (math.atan2(f[0], -f[2])+turn, el, 3.6, (q['x']-1.5*math.cos(a), 1.6, q['z']-1.5*math.sin(a)))
     panels = [(f'正横·{beat}（{t:.2f}s）', [hull_tris, her(L.SHELTER, t), kid(A, t)], face_on(A))
               for t, beat in ((0., '贴着亲油'), (.7, '吸气时轻抖'), (5.6, '转头抬眼看亲油'), (6.7, '再贴回去'))]
-    panels.append(('正横·贴着帽檐坐（低机位，0.70s）', [hull_tris, her(L.SHELTER, .7), kid(A, .7)], face_on(A, 1.2, .04)))
+    panels.append(('正横·贴着帽檐坐（低机位，0.70s）', [hull_tris, her(L.SHELTER, .7), kid(A, .7)], face_on(A, -1.2, .04)))
     panels.append(('亲油无棍划水、拉桨探身时（0.70s）', [hull_tris, her('boat_paddle_braid', .7), kid(A, .7)], face_on(A)))
     panels.append(('亲油持棍划水时（0.70s，木棍未画）', [hull_tris, her('boat_paddle', .7), kid(A, .7)], face_on(A)))
-    panels.append((f'{small:.2f} 坐在帽口沿上（0.70s）', [hull_tris, her(L.SHELTER, .7), kid(Q, .7, small)], face_on(Q, .5, .1)))
-    panels.append((f'{small:.2f}，亲油无棍拉桨探身时（0.70s）', [hull_tris, her('boat_paddle_braid', .7), kid(Q, .7, small)], face_on(Q, .5, .1)))
+    panels.append((f'{small:.2f} 坐在帽口沿上（0.70s）', [hull_tris, her(L.SHELTER, .7), kid(Q, .7, small)], face_on(Q, -.5, .1)))
+    panels.append((f'{small:.2f}，亲油无棍拉桨探身时（0.70s）', [hull_tris, her('boat_paddle_braid', .7), kid(Q, .7, small)], face_on(Q, -.5, .1)))
     W, H = 4*450+50, 3*360+160; img = Image.new('RGB', (W, H), (250, 251, 252)); dr = ImageDraw.Draw(img)
     dr.text((20, 14), f'帽檐依偎发抖（{growth:.2f} 与 {small:.2f} 赤油，亲油护住或划水；离线渲染，不是游戏画面）', font=P.preview_font(26), fill=(32, 52, 64))
     for i, (caption, meshes, view) in enumerate(panels):
@@ -562,7 +562,7 @@ def huddle_video_main(growth=L.BABY, fps=20):
         shot, _ = render([hull_tris, her, kid], [np.zeros(len(m), int) for m in (hull_tris, her, kid)], atlas, view, hull)
         return shot.resize((720, 500), Image.Resampling.LANCZOS)
     d = S.body().clips[L.HUDDLE]['duration']
-    views = {'1-她停下护着-看孩子': ((-math.pi/2-.75, .3, 4.2, (q['x']+2., 2.4, q['z']+.5)), L.SHELTER, d),
+    views = {'1-她停下护着-看孩子': ((-math.pi/2+.75, .3, 4.2, (q['x']+2., 2.4, q['z']-.5)), L.SHELTER, d),
              '2-她停下护着-看亲油': ((-math.pi/2+.7, .3, 7.5, (q['x']*.4, 3., q['z']-2.5)), L.SHELTER, d),
              '3-她无棍划水回岸-孩子照样贴着': ((-math.pi/2+.45, .3, 9.5, (q['x']*.35, 2.6, q['z']-1.5)), 'boat_paddle_braid', 2*d)}
     out = OUT.parent/'brim-huddle-video'; out.mkdir(parents=True, exist_ok=True)
