@@ -150,6 +150,12 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     private UUID missedYoung;
     /** The young the running search looks for, and whether a perceived young (not the end of the sweep) broke it off. */
     private UUID searching;
+    /** The young the parent stays beside after landing, how long it has been calm, and the fall (ChildhoodLife#fellAt) each tended young was tended for. */
+    private UUID tending;
+    private int calmTicks;
+    private final Map<UUID, Long> tended = new HashMap<>();
+    /** A young must stay calm this long (ticks, the order of the comfort lick's own settle wait) before the parent takes it that the care is done. */
+    private static final int CALM_HOLD = 60;
     private boolean searchBrokenOff;
     private List<Vec3> youngSweep = List.of();
     private int sweepIndex;
@@ -1118,6 +1124,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if (children.isEmpty() || animal.distanceToSqr(children.getFirst()) <= 4
                 || Task.VISIT_YOUNG.needsLanding(animal.life().energy()) || !hasAirExit()) return null;
         for (var child : children) {
+            // A young already tended for its fall is not visited again until it falls anew.
+            if (Long.valueOf(child.childhood().fellAt()).equals(tended.get(child.getUUID()))) continue;
             var feet = visitStand(child);
             if (feet != null) return new GroundVisit(visitAt(child, feet), feet);
         }
@@ -1260,8 +1268,23 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             if (!releasePrey(null)) return;
             GameplayLog.event(animal,"predator","prey delivered beside grounded young child={} feet={}",child.getUUID(),feet);
         } else {
-            Performances.play(animal, "sad.land_beside_child", Facts.of("caregiver"));
-            GameplayLog.event(animal,"predator","landed beside grounded young child={} feet={}",child.getUUID(),feet);
+            // It stays beside the young, with its worried face, until the young has calmed (no reaction, its emotion settled, no lick
+            // going on) for CALM_HOLD ticks; only then is the care done and the visit marked as tended (stop).
+            if (tending == null) {
+                tending = child.getUUID();
+                calmTicks = 0;
+                GameplayLog.event(animal,"predator","landed beside grounded young child={} feet={}",child.getUUID(),feet);
+            }
+            SurfaceApproach.halt(animal);
+            if (!animal.hasReaction()) Performances.play(animal, "sad.land_beside_child", Facts.of("caregiver"));
+            var feeling = child.mind().feeling();
+            boolean calm = !child.hasReaction() && (feeling.kind() == null || feeling.fading()) && !child.woundComfort().receiving();
+            calmTicks = calm ? calmTicks + 1 : 0;
+            if (calmTicks >= CALM_HOLD) {
+                GameplayLog.event(animal,"predator","tending done child={} calm_for={} elapsed={}",child.getUUID(),calmTicks,ticks);
+                stop();
+            }
+            return;
         }
         stop();
     }
@@ -2310,7 +2333,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         }
         boolean timedOut = task.timedOut(ticks) && !closing();
         if (!runnable() || timedOut) {
-            if (timedOut && task == Task.VISIT_YOUNG) rememberBlockedVisit("timeout");
+            if (timedOut && task == Task.VISIT_YOUNG && tending == null) rememberBlockedVisit("timeout");
             GameplayLog.event(animal,"predator","activity cancelled; reason={} elapsed={}",timedOut?"timeout":"not_ready",ticks);
             stop(); return;
         }
@@ -2845,6 +2868,11 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         play.endPlay("interrupted");
         endPadPush();
         visiting = null;
+        if (tending != null) {
+            // Whatever ended the care (calm, time, a higher need), this fall is attended: no fly-away and come-back cycle for the same young.
+            if (level().getEntity(tending) instanceof YukkuriEntity young) tended.put(tending, young.childhood().fellAt());
+            tending = null;
+        }
         // A search ends once: found, swept, or out of time. What it looked for is forgotten until it is perceived again (no repeat loop).
         if (task == Task.SEARCH_YOUNG) endYoungSearch();
         if (task == Task.BRANCH_HOP && animal.childhood().hopping()) animal.childhood().stopHop();
