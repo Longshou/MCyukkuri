@@ -127,10 +127,55 @@ public final class ContestOdds {
         return Level.ATTACK_DECIDE;
     }
 
-    /** How many puffs the pair blows: the closer the bout, the longer the display. */
-    public static int puffRounds(double gap, double heat) {
-        double closeness = 1 - Math.min(1, Math.abs(gap) / Math.max(1, yieldGap(heat)));
-        return 2 + (int) Math.round(2 * closeness);
+    // ==== the puff bout: the bigger puff wins ====
+    /** The four visible puff sizes, smallest first (the four rows of {@code anger.contest_puff_size}); a puff bout shows at most three puff beats. */
+    public static final int PUFF_SIZES = 4, PUFF_BEATS = 3;
+    /** The might of a sound, strong adult (a healthy Marisa) that fills the body scale, and the will range of the effort scale (a hesitant body to a bold, needy one). */
+    static final double FULL_MIGHT = .85, WILL_HESITANT = 20, WILL_FULL = 110;
+
+    /**
+     * The biggest puff (1..{@link #PUFF_SIZES}) this body can blow: its real body (width, species might, health, energy) sets how far it
+     * could swell, and its will (boldness and need less friendliness and fear of the rival) how much of that it gives, half to all.
+     */
+    public static int puffCap(double might, double will) {
+        double body = Math.clamp(might / FULL_MIGHT, 0, 1);
+        double effort = .5 + .5 * SocialDisposition.ramp(will, WILL_HESITANT, WILL_FULL);
+        return 1 + (int) Math.round((PUFF_SIZES - 1) * body * effort);
+    }
+
+    /** The two caps once the one already ahead is made visibly bigger: a tie in sizes is settled by the draw, never shown as a draw. */
+    public static int[] puffCaps(int winner, int loser) {
+        if (winner > loser) return new int[]{winner, loser};
+        return loser < PUFF_SIZES ? new int[]{loser + 1, loser} : new int[]{PUFF_SIZES, PUFF_SIZES - 1};
+    }
+
+    /** The size shown at puff beat {@code beat} (1..{@link #PUFF_BEATS}, held after): each body climbs a size a beat and reaches its cap by the last beat. */
+    public static int puffSize(int cap, int beat) {
+        return Math.min(cap, Math.max(1, cap - PUFF_BEATS + Math.min(beat, PUFF_BEATS)));
+    }
+
+    /** What one beat of being out-puffed by {@code lead} sizes adds to a body's unease: a timid body, or one that fears the rival, takes it harder. */
+    public static double puffUnease(int lead, int boldness, int fearOfRival) {
+        return lead * .5 * (.8 + .6 * SocialDisposition.ramp(fearOfRival, 0, 60) + .5 * (1 - boldness / 100.0));
+    }
+
+    /** The unease at which a body that sees a bigger puff stops puffing and wavers: a bold, needy body holds on for more beats. */
+    public static double waverAt(double will) {
+        return .6 + 1.4 * SocialDisposition.ramp(will, WILL_HESITANT, WILL_FULL);
+    }
+
+    /** A body too worn to keep puffing or too hurt to push: it pants when it gives way. */
+    public static boolean winded(double energy, double healthRatio) {
+        return energy < FIGHT_ENERGY || healthRatio <= FIGHT_HEALTH - .1;
+    }
+
+    /** How a body that is out-puffed shows it, and how it then gives way: worn out, frightened (timid or afraid of the rival), or a bold body's harsh or plain sulk. */
+    public enum Yield { WINDED, AFRAID, HARSH, SULK }
+
+    public static Yield puffYield(boolean winded, int boldness, int friendliness, int selfControl, int fearOfRival) {
+        if (winded) return Yield.WINDED;
+        if (!defiant(boldness) || fearOfRival >= 15) return Yield.AFRAID;
+        return selfControl < 50 || friendliness < 45 ? Yield.HARSH : Yield.SULK;
     }
 
     /** Whether a body is sound enough to trade real blows without nearing the give-up line. */
@@ -154,7 +199,8 @@ public final class ContestOdds {
      */
     public static String standoffFace(Level level, int boldness, int selfControl) {
         if (level == Level.SUMO_DECIDE) return STANDOFF_FACES[0];
-        if (!defiant(boldness)) return STANDOFF_FACES[3];
+        // A timid puffer faces off with tense resolve, never a lowered, sulky brow before its first puff; a timid attacker keeps the lowered glare.
+        if (!defiant(boldness)) return level == Level.PUFF_DECIDE ? STANDOFF_FACES[0] : STANDOFF_FACES[3];
         return selfControl < 50 ? STANDOFF_FACES[2] : STANDOFF_FACES[1];
     }
 

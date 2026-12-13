@@ -38,10 +38,17 @@ public final class Contest {
     private static final int COMPLAIN_LINE = 30, COMPLAIN_END = 86;
     /** Three shoves at contact, then the decisive push-out that hands over the prize; a steady 1.4 s beat reads as a push, not a jolt. */
     private static final int SUMO_START = 6, SUMO_FIRST_SHOVE = 48, SUMO_SHOVE_EVERY = 28, SUMO_SHOVES = 3, SUMO_END = 120;
-    /** Both bodies puff in place until the loser gives way; the last puff gets its full action before the verdict. */
-    private static final int PUFF_FIRST = 40, PUFF_EVERY = 40, PUFF_ACTION = 56;
     /** The opening glare starts on tick one, published by tick two. Let its bridge finish before the warning. */
     private static final int ATTACK_THREAT = 2 + PresentationFit.RULES.bridgeHold();
+    /**
+     * Both bodies puff in place, a beat every {@code PUFF_EVERY}, until the one out-puffed wavers a beat and then gives way for
+     * {@code BREAK_HOLD} while the winner stares. The first beat leaves the glare 14 ticks (0.7 s) after the opening bridge; at most
+     * {@code ContestOdds.PUFF_BEATS} puff beats, the waver, the break: the last verdict lands on tick 230.
+     */
+    private static final int PUFF_FIRST = ATTACK_THREAT + 14, PUFF_EVERY = 40, BREAK_HOLD = 34;
+    private static final int PUFF_END = PUFF_FIRST + PUFF_EVERY * (ContestOdds.PUFF_BEATS + 1) + BREAK_HOLD;
+    /** A line that cannot start within this many ticks of its beat is left unsaid rather than talking over a neighbour. */
+    private static final int LINE_WAIT = 28;
     /** One full warning beat before the first charge; a wounded or winded loser breaks off at once. */
     private static final int ATTACK_EVERY = 30, ATTACK_FIRST = ATTACK_THREAT + ATTACK_EVERY, ATTACK_ROUNDS = 3;
     private static final ClipMarkers.Clip RAM = ClipMarkers.of(YukkuriAction.LUNGE_RAM.id());
@@ -66,23 +73,31 @@ public final class Contest {
         void settle(YukkuriEntity body, boolean won, UUID rival);
     }
 
-    private final YukkuriEntity first, second, winner, loser;
+    private final YukkuriEntity first, second;
+    /** The verdict pair; only a real collapse in the puff bout swaps them ({@link #collapse}). */
+    private YukkuriEntity winner, loser;
     private final Prize prize;
     private final Level level;
     private final double gap, heat;
-    private final int puffRounds;
     private int elapsed, rounds, endAt, chargeAt = -ATTACK_EVERY;
     private String lastPushedFace = "";
+    /** The puff bout (first, second): the biggest size each can blow, the size shown now, the loser's unease and when it wavers. */
+    private final int[] puffCap = new int[2], puffSize = new int[2];
+    private double unease;
+    private int waverSlot = -1;
+    private boolean spent, settled;
+    private ContestOdds.Yield manner;
 
     private Contest(YukkuriEntity first, YukkuriEntity second, YukkuriEntity winner, Prize prize, Level level, double gap,
-            double heat, int puffRounds) {
+            double heat, int capFirst, int capSecond) {
         this.first = first; this.second = second; this.winner = winner; this.loser = winner == first ? second : first;
-        this.prize = prize; this.level = level; this.gap = gap; this.heat = heat; this.puffRounds = puffRounds;
+        this.prize = prize; this.level = level; this.gap = gap; this.heat = heat;
+        puffCap[0] = capFirst; puffCap[1] = capSecond;
         endAt = switch (level) {
             case POLITE_YIELD -> POLITE_END;
             case COMPLAIN_YIELD -> COMPLAIN_END;
             case SUMO_DECIDE -> SUMO_END;
-            case PUFF_DECIDE -> PUFF_FIRST + PUFF_EVERY * (puffRounds - 1) + PUFF_ACTION + VERDICT_LAG;
+            case PUFF_DECIDE -> PUFF_END;
             case ATTACK_DECIDE -> ATTACK_FIRST + ATTACK_EVERY * (ATTACK_ROUNDS - 1) + VERDICT_LAG;
         };
     }
@@ -169,13 +184,17 @@ public final class Contest {
         };
         double chance = ContestOdds.winChance(gap);
         double yieldGap = ContestOdds.yieldGap(heat);
-        int puffRounds = ContestOdds.puffRounds(gap, heat);
-        var contest = new Contest(first, second, firstWins ? first : second, prize, level, gap, heat, puffRounds);
+        // The bigger puff wins: each body's biggest puff comes from its real body and its will, and the verdict's winner is made visibly bigger.
+        int capFirst = ContestOdds.puffCap(might(first), ContestOdds.will(side(first, second, prize)));
+        int capSecond = ContestOdds.puffCap(might(second), ContestOdds.will(side(second, first, prize)));
+        int[] caps = ContestOdds.puffCaps(firstWins ? capFirst : capSecond, firstWins ? capSecond : capFirst);
+        var contest = new Contest(first, second, firstWins ? first : second, prize, level, gap, heat,
+                firstWins ? caps[0] : caps[1], firstWins ? caps[1] : caps[0]);
         GameplayLog.event(first, "social",
-                "contest begin prize={} at={} level={} gap={} chance={} heat={} pairImportance={} importance={}/{} jitter={} brake={} yieldGap={} puffs={} winner={} loser={} peer={} boldness={}/{} need={}/{} fit={}",
+                "contest begin prize={} at={} level={} gap={} chance={} heat={} pairImportance={} importance={}/{} jitter={} brake={} yieldGap={} puffCaps={}/{} winner={} loser={} peer={} boldness={}/{} need={}/{} fit={}",
                 prize.kind(), prize.where(), level, Math.round(gap * 10) / 10.0, Math.round(chance * 100) / 100.0,
                 Math.round(heat * 10) / 10.0, pairImportance, importanceFirst, importanceSecond, jitter,
-                Math.round(bondBrake * 10) / 10.0, Math.round(yieldGap * 10) / 10.0, puffRounds,
+                Math.round(bondBrake * 10) / 10.0, Math.round(yieldGap * 10) / 10.0, contest.puffCap[0], contest.puffCap[1],
                 contest.winner.getUUID(), contest.loser.getUUID(), second.getUUID(),
                 first.life().personality().boldness(), second.life().personality().boldness(), prize.need(first), prize.need(second), fit);
         return contest;
@@ -220,7 +239,7 @@ public final class Contest {
         body.getLookControl().setLookAt(body == first ? second : first, 30, 30);
         body.beat("contest_faceoff", face, "");
         // Both fighters hold their ground through the warning, including the one listening in silence.
-        body.forceReaction(face, "", level == Level.ATTACK_DECIDE ? FaceTier.Tier.MEDIUM : FaceTier.Tier.SHORT);
+        body.forceReaction(face, "", level == Level.ATTACK_DECIDE || level == Level.PUFF_DECIDE ? FaceTier.Tier.MEDIUM : FaceTier.Tier.SHORT);
         GameplayLog.event(body, "social", "contest beat={} prize={} role={} face={} line=none accepted=true",
                 "contest_faceoff", prize.kind(), body == winner ? "winner" : "loser", face);
     }
@@ -279,28 +298,126 @@ public final class Contest {
         if (rounds == SUMO_SHOVES) endAt = Math.min(endAt, t + VERDICT_LAG);
     }
 
+    private int idx(YukkuriEntity body) { return body == first ? 0 : 1; }
+
+    private String role(YukkuriEntity body) { return body == winner ? "winner" : "loser"; }
+
+    /** One slot of the bout's beat clock ({@code PUFF_FIRST + n * PUFF_EVERY}): puff beats, then the loser's waver, then its give-way. */
     private void puff(int t) {
         if (t < PUFF_FIRST || (t - PUFF_FIRST) % PUFF_EVERY != 0) return;
-        int round = (t - PUFF_FIRST) / PUFF_EVERY;
-        if (round >= puffRounds) return;
+        int slot = (t - PUFF_FIRST) / PUFF_EVERY;
+        if (waverSlot >= 0 && slot > waverSlot) { giveWay(); return; }
+        if (waverSlot >= 0 && slot == waverSlot) { waver(); return; }
         if (!facing(first, second) || !facing(second, first)) {
             logFacing("puff_skipped");
+            // A bout that cannot puff again must still end with the loser giving way, inside the verdict's deadline.
+            if (rounds > 0 && slot >= ContestOdds.PUFF_BEATS - 1) scheduleWaver(slot);
             return;
         }
-        if (!first.life().spendEnergy(SHOVE_ENERGY) || !second.life().spendEnergy(SHOVE_ENERGY)) {
-            endAt = Math.min(endAt, t + VERDICT_LAG);
-            GameplayLog.event(winner, "social", "contest exhausted prize={} puff={}/{}", prize.kind(), round + 1, puffRounds);
-            return;
-        }
+        var worn = !first.life().spendEnergy(SHOVE_ENERGY) ? first : !second.life().spendEnergy(SHOVE_ENERGY) ? second : null;
+        if (worn != null) { collapse(worn, slot); return; }
         // A challenge and an answer. Keep puffing in silence when the reply would talk over the verdict.
         var speaker = rounds == 0 ? winner : rounds == 1 && replyFits(t) ? loser : null;
         rounds++;
-        // Both stand planted and puff; only the speaker spends its breath on a taunt, so neither ever puffs while backing off.
-        for (var body : new YukkuriEntity[]{winner, loser}) {
-            if (body == speaker) deferredBeat(body, YukkuriAction.PUFF, "contest_puff", "cheek_puff", "contest_puff", FaceTier.Tier.MEDIUM);
-            else beat(body, YukkuriAction.PUFF, "contest_puff", "cheek_puff", "", FaceTier.Tier.MEDIUM);
-        }
+        // Both stand planted and each blows the size its own body and will reach this beat; neither ever puffs while backing off.
+        for (var body : new YukkuriEntity[]{winner, loser}) puffBeat(body, ContestOdds.puffSize(puffCap[idx(body)], rounds), body == speaker);
         logFacing("puff");
+        // The one out-puffed sees the winner's bigger puff and takes it by its own nerve; at the last puff beat it has nothing bigger to give.
+        var traits = loser.life().personality();
+        unease += ContestOdds.puffUnease(puffSize[idx(winner)] - puffSize[idx(loser)], traits.boldness(), traits.fear(winner.getUUID()));
+        double nerve = ContestOdds.waverAt(ContestOdds.will(side(loser, winner, prize)));
+        GameplayLog.event(winner, "social", "contest puff beat={} sizes={}/{} caps={}/{} unease={} waverAt={}", rounds,
+                puffSize[idx(winner)], puffSize[idx(loser)], puffCap[idx(winner)], puffCap[idx(loser)], Math.round(unease * 100) / 100.0, Math.round(nerve * 100) / 100.0);
+        if (unease >= nerve || slot >= ContestOdds.PUFF_BEATS - 1) scheduleWaver(slot);
+    }
+
+    private void scheduleWaver(int slot) {
+        waverSlot = slot + 1;
+        endAt = PUFF_FIRST + PUFF_EVERY * (waverSlot + 1) + BREAK_HOLD;
+    }
+
+    /** One body puffs at {@code size}; a bigger size than before swells afresh, the same size is held. */
+    private void puffBeat(YukkuriEntity body, int size, boolean speaks) {
+        boolean grew = size > puffSize[idx(body)];
+        puffSize[idx(body)] = size;
+        var facts = lineFacts(body, speaks ? "contest_puff" : "").band("s" + size);
+        boolean shown = perform(body, "contest_puff", Performances.face("anger.contest_puff_size", facts), facts,
+                Performances.play(body, "anger.contest_puff_size", facts, wait(body, facts.line())));
+        if (shown) body.publishReactionStart(YukkuriAction.PUFF, grew);
+    }
+
+    /** A body that cannot pay for another puff is the one worn out: it wavers now, and loses the win if it held it. */
+    private void collapse(YukkuriEntity worn, int slot) {
+        GameplayLog.event(worn, "social", "contest exhausted prize={} puff={} winnerWas={}", prize.kind(), rounds, winner.getUUID());
+        if (worn == winner) { winner = loser; loser = worn; }
+        spent = true;
+        waverSlot = slot;
+        endAt = PUFF_FIRST + PUFF_EVERY * (waverSlot + 1) + BREAK_HOLD;
+        waver();
+    }
+
+    /** The loser sees the winner's bigger puff: it stops puffing and wavers, by how it is built (worn, frightened, or a bold body's unease). */
+    private void waver() {
+        var lp = loser.life().personality();
+        manner = ContestOdds.puffYield(spent || ContestOdds.winded(loser.life().energy(), loser.body().healthRatio()),
+                lp.boldness(), lp.friendliness(), lp.selfControl(), lp.fear(winner.getUUID()));
+        puffSize[idx(loser)] = 0;
+        var facts = Facts.of("").band(manner == ContestOdds.Yield.AFRAID ? "" : "uneasy");
+        if (manner == ContestOdds.Yield.WINDED)
+            perform(loser, "contest_waver", Performances.face("sad.contest_puff_winded", facts), facts, Performances.play(loser, "sad.contest_puff_winded", facts));
+        else
+            perform(loser, "contest_waver", Performances.face("fear.contest_puff_waver", facts), facts, Performances.play(loser, "fear.contest_puff_waver", facts));
+        // The winner keeps its puff at its full size and watches the other waver.
+        var held = Facts.of("").band("s" + puffSize[idx(winner)]);
+        perform(winner, "contest_puff_hold", Performances.face("anger.contest_puff_size", held), held, Performances.play(winner, "anger.contest_puff_size", held));
+        GameplayLog.event(winner, "social", "contest waver loser={} manner={} sizes={}/{} unease={}", loser.getUUID(), manner, puffSize[idx(winner)], puffSize[idx(loser)],
+                Math.round(unease * 100) / 100.0);
+    }
+
+    /** The loser gives way in place (frightened, winded or sulking, never puffing), and the winner holds a steady stare. */
+    private void giveWay() {
+        boolean sulky = manner == ContestOdds.Yield.HARSH || manner == ContestOdds.Yield.SULK;
+        var facts = lineFacts(loser, sulky ? "contest_yield_complain" : "contest_puff_fold")
+                .band(manner == ContestOdds.Yield.WINDED ? "fold" : manner == ContestOdds.Yield.HARSH ? "harsh" : "");
+        boolean shown = switch (manner) {
+            case WINDED -> perform(loser, "contest_lost", Performances.face("sad.contest_puff_winded", facts), facts,
+                    Performances.play(loser, "sad.contest_puff_winded", facts, wait(loser, facts.line())));
+            case AFRAID -> perform(loser, "contest_lost", Performances.face("fear.contest_puff_fold", facts), facts,
+                    Performances.play(loser, "fear.contest_puff_fold", facts, wait(loser, facts.line())));
+            case HARSH, SULK -> perform(loser, "contest_lost", Performances.face("anger.contest_puff_yield", facts), facts,
+                    Performances.play(loser, "anger.contest_puff_yield", facts, wait(loser, facts.line())));
+        };
+        var watch = Facts.of("");
+        perform(winner, "contest_watch", Performances.face("task.contest_puff_watch", watch), watch,
+                Performances.play(winner, "task.contest_puff_watch", watch));
+        GameplayLog.event(winner, "social", "contest give_way loser={} manner={} accepted={}", loser.getUUID(), manner, shown);
+    }
+
+    /** The facts of a beat whose line is spoken only if its turn comes soon enough; what happens to it is logged. */
+    private Facts lineFacts(YukkuriEntity body, String event) {
+        if (event.isEmpty() || wait(body, event) > LINE_WAIT) return Facts.of("");
+        return Facts.of(event).whenSpoken(spoken -> GameplayLog.event(body, "social", "contest speech prize={} role={} event={} spoken={}",
+                prize.kind(), role(body), event, spoken));
+    }
+
+    /** Ticks until {@code body} may say a line of this beat's rank (0 when it has none). */
+    private int wait(YukkuriEntity body, String line) {
+        return line.isEmpty() ? 0 : (int) Math.max(0, body.nextSpeech(2) - body.level().getGameTime());
+    }
+
+    /** Notes the beat the performance declared for the arbiter and logs whether the face layer took it. */
+    private boolean perform(YukkuriEntity body, String name, String face, Facts facts, boolean shown) {
+        body.getLookControl().setLookAt(body == first ? second : first, 30, 30);
+        body.beat(name, face, facts.line());
+        finishBeat(body, null, name, face, facts.line(), shown);
+        return shown;
+    }
+
+    /** A bout that ends before its verdict (death, panic, a command, a third body) leaves nobody puffing at thin air. */
+    void abandon() {
+        if (level != Level.PUFF_DECIDE || settled) return;
+        for (var body : new YukkuriEntity[]{first, second})
+            if (body.isAlive() && !body.isPanicking() && body.reactionAction() == YukkuriAction.PUFF) body.cancelReaction();
     }
 
     private static int longestLine(YukkuriEntity speaker, String event) {
@@ -325,10 +442,10 @@ public final class Contest {
 
     private void logFacing(String phase) {
         GameplayLog.event(winner, "social",
-                "contest facing phase={} peer={} errors={}/{} tolerance={} distance={} reach={} clips={}/{} starts={}/{}",
+                "contest facing phase={} peer={} errors={}/{} tolerance={} distance={} reach={} clips={}/{} starts={}/{} sizes={}/{}",
                 phase, loser.getUUID(), error(winner, loser), error(loser, winner), Face.FACE_ARRIVED,
                 Math.sqrt(first.distanceToSqr(second)), reach(first, second), winner.getAnimationId(), loser.getAnimationId(),
-                winner.getAnimationStartTick(), loser.getAnimationStartTick());
+                winner.getAnimationStartTick(), loser.getAnimationStartTick(), puffSize[idx(winner)], puffSize[idx(loser)]);
     }
 
     private boolean ready() {
@@ -387,6 +504,7 @@ public final class Contest {
 
     private void ending() {
         var relations = YukkuriWorldData.get((ServerLevel) first.level());
+        settled = true;
         String levelName = level.name();
         GameplayLog.event(winner, "social", "contest verdict prize={} at={} level={} winner={} loser={} heat={} gap={} rounds={}",
                 prize.kind(), prize.where(), levelName, winner.getUUID(), loser.getUUID(),
@@ -410,14 +528,9 @@ public final class Contest {
                 relations.relate(winner.getUUID(), loser.getUUID(), -2);
                 if (prize.need(loser) >= 45) loser.mind().add(4, "contest_puff");
                 YukkuriSocial.quarrelled(winner, loser);
-                var lp = loser.life().personality();
-                String loserFace = ContestOdds.contestLoserFace(lp.boldness(), lp.selfControl(), lp.friendliness());
-                // The claim belongs over the first smug look, before the winner reaches for the prize.
-                long claimAt = Math.max(winner.nextSpeech(2), winner.level().getGameTime() + PresentationFit.RULES.bridgeHold());
-                claim("smug", claimAt);
-                long answerAt = claimAt + longestLine(winner, prize.winLine()) + SpeechTurn.TURN_BREATH;
-                deferredBeat(loser, ContestOdds.defiant(lp.boldness()) ? YukkuriAction.SULK : YukkuriAction.DROOP,
-                        "contest_lost", loserFace, "contest_yield_complain", FaceTier.Tier.LONG, FaceMood.lineStyle(loserFace), answerAt);
+                // The loser gave way at the break and the winner held its stare through it (which also clears the swing from the
+                // threat to the smug look); the claim follows the loser's own line.
+                claim("smug", winner.nextSpeech(2));
             }
             default -> {
                 relations.relate(loser.getUUID(), winner.getUUID(), -8);

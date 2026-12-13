@@ -155,10 +155,12 @@ class ContestOddsTest {
             for (int selfControl : new int[]{15, 85}) {
                 String face = ContestOdds.standoffFace(Level.PUFF_DECIDE, boldness, selfControl);
                 assertNotEquals("smug", face);
-                assertTrue(Set.of("angry", "angry_stare", "down_angry").contains(face), "unexpected standoff face " + face);
+                assertTrue(Set.of("angry", "angry_stare", "pursed").contains(face), "unexpected standoff face " + face);
             }
         }
-        assertEquals("down_angry", ContestOdds.standoffFace(Level.PUFF_DECIDE, 10, 90));
+        // A timid puffer never shows a lowered, sulky brow before its first puff; a timid attacker keeps its lowered glare.
+        assertEquals("pursed", ContestOdds.standoffFace(Level.PUFF_DECIDE, 10, 90));
+        assertEquals("down_angry", ContestOdds.standoffFace(Level.ATTACK_DECIDE, 10, 90));
         assertEquals("angry_stare", ContestOdds.standoffFace(Level.PUFF_DECIDE, 95, 20));
         assertEquals("angry", ContestOdds.standoffFace(Level.PUFF_DECIDE, 95, 80));
     }
@@ -209,10 +211,69 @@ class ContestOddsTest {
     }
 
     @Test
-    void puffsGrowWithCloseness() {
-        assertEquals(4, ContestOdds.puffRounds(0, 40));
-        assertEquals(2, ContestOdds.puffRounds(100, 40));
-        assertTrue(ContestOdds.puffRounds(10, 40) >= ContestOdds.puffRounds(40, 40));
+    void aBodyPuffsAsBigAsItsRealBodyAndItsWillAllow() {
+        // Healthy Reimu (width .75, might 1, energy 95): a bold needy one gives it all, a frightened one holds half back.
+        double sound = ContestOdds.might(.75, 1, 1, 95);
+        assertEquals(3, ContestOdds.puffCap(sound, 100));
+        assertEquals(2, ContestOdds.puffCap(sound, 0));
+        // A strong Marisa that wants it badly reaches the biggest puff; a worn-out body cannot swell whatever it wants.
+        assertEquals(4, ContestOdds.puffCap(ContestOdds.might(.75, 1.1, 1, 95), 126));
+        assertEquals(1, ContestOdds.puffCap(ContestOdds.might(.75, 1.1, 1, 16), 126));
+        for (double might = 0; might <= 2; might += .1)
+            for (double will = -50; will <= 150; will += 10) {
+                int cap = ContestOdds.puffCap(might, will);
+                assertTrue(cap >= 1 && cap <= ContestOdds.PUFF_SIZES);
+            }
+    }
+
+    @Test
+    void theWinnerAlwaysPuffsVisiblyBigger() {
+        for (int w = 1; w <= ContestOdds.PUFF_SIZES; w++)
+            for (int l = 1; l <= ContestOdds.PUFF_SIZES; l++) {
+                int[] caps = ContestOdds.puffCaps(w, l);
+                assertTrue(caps[0] > caps[1], w + "/" + l);
+                assertTrue(caps[0] <= ContestOdds.PUFF_SIZES && caps[1] >= 1);
+                if (w > l) assertEquals(w, caps[0]);
+            }
+    }
+
+    @Test
+    void eachBodyClimbsToItsCapByTheLastPuffBeatAndNeverShrinks() {
+        for (int cap = 1; cap <= ContestOdds.PUFF_SIZES; cap++) {
+            int previous = 0;
+            for (int beat = 1; beat <= ContestOdds.PUFF_BEATS + 2; beat++) {
+                int size = ContestOdds.puffSize(cap, beat);
+                assertTrue(size >= previous && size <= cap && size >= 1);
+                previous = size;
+            }
+            assertEquals(cap, ContestOdds.puffSize(cap, ContestOdds.PUFF_BEATS));
+        }
+        assertEquals(2, ContestOdds.puffSize(4, 1));
+        assertEquals(1, ContestOdds.puffSize(3, 1));
+    }
+
+    @Test
+    void theOutPuffedWaverSoonerWhenTimidOrAfraidAndLaterWhenBoldAndNeedy() {
+        double timid = ContestOdds.waverAt(30), bold = ContestOdds.waverAt(120);
+        assertTrue(timid < bold);
+        assertTrue(ContestOdds.puffUnease(1, 20, 40) > ContestOdds.puffUnease(1, 90, 0));
+        assertEquals(0, ContestOdds.puffUnease(0, 20, 40), 1e-9);
+        assertTrue(ContestOdds.puffUnease(2, 50, 0) > ContestOdds.puffUnease(1, 50, 0));
+        // A timid body that is one size behind from the first beat wavers after it; a bold, needy one outlasts it but not the last beat.
+        assertTrue(ContestOdds.puffUnease(1, 20, 40) >= timid);
+        assertTrue(ContestOdds.puffUnease(1, 90, 0) < bold);
+    }
+
+    @Test
+    void aBodyThatGivesWayDoesSoByHowItIsBuilt() {
+        assertEquals(ContestOdds.Yield.WINDED, ContestOdds.puffYield(true, 95, 20, 20, 0));
+        assertEquals(ContestOdds.Yield.AFRAID, ContestOdds.puffYield(false, 30, 50, 50, 0));
+        assertEquals(ContestOdds.Yield.AFRAID, ContestOdds.puffYield(false, 90, 50, 50, 20));
+        assertEquals(ContestOdds.Yield.HARSH, ContestOdds.puffYield(false, 90, 30, 70, 0));
+        assertEquals(ContestOdds.Yield.SULK, ContestOdds.puffYield(false, 90, 60, 70, 0));
+        assertTrue(ContestOdds.winded(10, 1));
+        assertTrue(ContestOdds.winded(90, .3));
+        assertFalse(ContestOdds.winded(90, .8));
     }
 
     @Test

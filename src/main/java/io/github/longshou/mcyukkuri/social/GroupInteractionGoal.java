@@ -417,6 +417,7 @@ public final class GroupInteractionGoal extends Goal {
     @Override public void stop() {
         var current=bout;bout=null;defending=false;
         if(current!=null&&!current.ended){current.ended=true;
+            if(current.contest!=null)current.contest.abandon();
             GameplayLog.event(current.first, "social", "bout ended kind={} peer={} elapsed={} contact={} protected={}",
                     current.kind, current.second.getUUID(), current.ticks, current.contactTicks,
                     current.protectedPeer == null ? null : current.protectedPeer.getUUID());

@@ -1686,13 +1686,13 @@ def _contest_facing(log, won, lost, start, end, attack):
     """Each actual pair of poses needs its own contact sample. Recoil must follow the windup, never lead it."""
     actor = rf'\[social\][^\n]*uuid={won} t=(\d+) [^\n]*contest '
     samples = re.findall(actor + rf'facing phase=(\w+) peer={lost} errors=(\S+)/(\S+) tolerance=(\S+) distance=(\S+) reach=(\S+)'
-                         r'(?: clips=(\w+)/(\w+) starts=(\d+)/(\d+))?', log)
+                         r'(?: clips=(\w+)/(\w+) starts=(\d+)/(\d+)(?: sizes=(\d+)/(\d+))?)?', log)
     observed = []
-    puff_start = None
-    for tick, phase, a, b, tolerance, distance, reach, clip_a, clip_b, start_a, start_b in samples:
+    held = [None, None]  # each body's puff start and size: only a bigger size swells the clip afresh, the same size is held
+    sizes_before = [0, 0]
+    for tick, phase, a, b, tolerance, distance, reach, clip_a, clip_b, start_a, start_b, size_a, size_b in samples:
         if start <= int(tick) < end:
             if not attack and phase == 'puff_skipped':
-                puff_start = None
                 continue  # no beat was played; a real puff still needs its own aligned sample below
             if not (0 <= float(a) <= float(tolerance) and 0 <= float(b) <= float(tolerance)):
                 return f'{phase} at {tick} was off axis: {a}/{b} degrees'
@@ -1704,13 +1704,19 @@ def _contest_facing(log, won, lost, start, end, attack):
                 expected_clip = 'lunge_ram'
                 expected_start = int(tick) - (_contest_impact_ticks() if phase == 'impact' else 0)
             else:
-                # Successive puffs overlap. Only a skipped beat allows the held clip to lapse.
                 expected_clip = 'puff'
-                if puff_start is None:
-                    puff_start = int(tick)
-                expected_start = puff_start
-            if clip_a != expected_clip or clip_b != expected_clip or int(start_a) != expected_start or int(start_b) != expected_start:
-                return f'{phase} at {tick}: expected paired {expected_clip} at {expected_start}, saw {clip_a}@{start_a}/{clip_b}@{start_b}'
+                if not size_a:
+                    return f'{phase} at {tick}: log lacks the puff sizes'
+                expected = []
+                for i, size in enumerate((int(size_a), int(size_b))):
+                    if size > sizes_before[i]:
+                        held[i] = int(tick)
+                    sizes_before[i] = max(sizes_before[i], size)
+                    expected.append(held[i])
+            if attack:
+                expected = [expected_start, expected_start]
+            if clip_a != expected_clip or clip_b != expected_clip or int(start_a) != expected[0] or int(start_b) != expected[1]:
+                return f'{phase} at {tick}: expected paired {expected_clip} at {expected}, saw {clip_a}@{start_a}/{clip_b}@{start_b}'
             observed.append((int(tick), phase))
     beat = 'contest_attack' if attack else 'contest_puff'
     starts = [int(t) for t in re.findall(actor + rf'beat={beat} ', log) if start <= int(t) < end]
@@ -1731,6 +1737,31 @@ def _contest_facing(log, won, lost, start, end, attack):
         expected.extend(((windup, 'windup'), (impact, 'impact')))
     if observed != expected:
         return 'missing or mistimed charge alignment'
+
+
+def _puff_bout(log, won, lost, begin, verdict):
+    """The puff bout is a visible contest of sizes: both swell beat by beat, the winner never smaller, the one out-puffed wavers
+    (never puffing again), gives way, and the winner holds a stare before the verdict. At most three puff beats, a verdict by tick 230."""
+    def beats(who, name):
+        return [int(t) for t in re.findall(rf'\[social\][^\n]*uuid={who} t=(\d+) [^\n]*contest beat={name} ', log) if begin <= int(t) < verdict]
+    sizes = [(int(n), int(w), int(l)) for n, w, l in re.findall(
+        rf'\[social\][^\n]*uuid={won} t=\d+ [^\n]*contest puff beat=(\d+) sizes=(\d+)/(\d+) ', log)]
+    if not sizes or len(sizes) > 3:
+        return f'the bout showed {len(sizes)} puff beats, expected 1 to 3'
+    if any(w < l for _, w, l in sizes) or sizes[-1][1] <= sizes[-1][2]:
+        return f'the winner was not visibly the bigger puffer: {sizes}'
+    if [w for _, w, _ in sizes] != sorted(w for _, w, _ in sizes):
+        return f'the winner shrank its puff: {sizes}'
+    waver, give, watch = beats(lost, 'contest_waver'), beats(lost, 'contest_lost'), beats(won, 'contest_watch')
+    if not waver or not give or not watch:
+        return f'the loser wavered {len(waver)}, gave way {len(give)} and the winner stared {len(watch)} times'
+    if not waver[0] < give[0] or any(t >= waver[0] for t in beats(lost, 'contest_puff')):
+        return 'the loser puffed again after it wavered, or gave way before it wavered'
+    if watch[0] != give[0]:
+        return f'the winner stared at {watch[0]}, not with the loser giving way at {give[0]}'
+    if verdict - begin > 232:
+        return f'the verdict came {verdict - begin} ticks into the bout'
+    return None
 
 
 def _contest_core(log, prize, level, winner=None, pair=None):
@@ -1819,11 +1850,16 @@ def _contest_core(log, prize, level, winner=None, pair=None):
         puffed = {u for u, b, *_ in beats if b == 'contest_puff'}
         if len(puffed) < 2:
             return 'both bodies never puffed at each other', None
-        if not has(lost, 'contest_lost') or line_of(lost, 'contest_lost') != 'contest_yield_complain':
-            return f'the loser never complained with {line_of(lost, "contest_lost")}', None
+        error = _puff_bout(log, won, lost, int(begins[0][0]), int(verdicts[0][0]))
+        if error:
+            return error, None
+        if not has(lost, 'contest_lost') or line_of(lost, 'contest_lost') not in ('contest_yield_complain', 'contest_puff_fold'):
+            return f'the loser never gave way with {line_of(lost, "contest_lost")}', None
         if not has(won, 'contest_won') or line_of(won, 'contest_won') != win_event:
             return f'the winner never claimed with {win_event}', None
-        for who, event in ((lost, 'contest_yield_complain'), (won, 'contest_puff'), (won, win_event)):
+        # contest_puff_fold has no lines yet (they come from the dialogue pass): only the lines that exist must be heard.
+        spoken = [(lost, 'contest_yield_complain')] if line_of(lost, 'contest_lost') == 'contest_yield_complain' else []
+        for who, event in (*spoken, (won, 'contest_puff'), (won, win_event)):
             if not spoke(who, event):
                 return f'{who} never spoke {event}', None
     elif level == 'ATTACK_DECIDE':
@@ -1927,7 +1963,8 @@ def _contest_apple(log, verdict_at, won, lost):
 
 add('food_contest', 'forage', '两个同样饿的成油争一个苹果', '两个同样饿的成油争一个苹果',
     '街中间地上只有一个苹果，两个同样饿的流浪成油（营养 38 与 44）从两侧走来。看它们先看一眼苹果，再在苹果旁面对面对峙：谁也不让，'
-    '鼓起脸颊互相噗咕几轮，先泄气的一只抱怨着让开；赢的得意认下苹果吃掉，输的按性格垂眼赌气、哼声或垂泪让开，不碰这个苹果，转身走远。',
+    '站定怒视后原地一轮轮鼓腮，一轮比一轮鼓得大，各鼓到自己的极限；看到对方鼓得比自己大的一只先发怵动摇（不安、害怕或喘气冒汗），泄气认输，不再噗咕；'
+    '鼓得更大的一只稳稳盯住它，再挺身得意认下苹果吃掉，输的按性格吓得缩起、赌气或哼声让开，不碰这个苹果，转身走远。',
     '约 40 秒', [
         item('minecraft:apple', 1, 0, 0, name='contest_apple'),
         street_stray('food_contest', 'reimu', -3, 0, 'a', nutrition=38, boldness=85, yaw=-90, label='甲', lead=True),
@@ -2019,7 +2056,7 @@ def _verify_doll_contest(log):
 
 add('doll_contest', 'park', '两对成油争两只无主布偶', '两对成油争两只无主布偶',
     '凉亭南面草坪上放着两只无主的魔理沙布偶。西边一对同样依恋布偶、脾气都冲但不至于动真格：都想要同一只，同时动身去叼，'
-    '面对面鼓起脸颊互相噗咕，较近的一只先泄气抱怨着让开，另一只叼走布偶。东边一对脾气更凶：同样争同一只，先低声警告，再短促冲撞至多三轮，'
+    '面对面站定，原地一轮轮鼓腮比谁鼓得更大，看到对方更大的一只先发怵动摇、泄气让开，鼓得更大的一只稳稳盯住它再得意叼走布偶。东边一对脾气更凶：同样争同一只，先低声警告，再短促冲撞至多三轮，'
     '输的掉血后逃走，赢的叼走布偶。两只布偶各归一只。',
     '约 1 分钟', [
         # Clear the two tufts in the side view of the east pair.
