@@ -1853,12 +1853,12 @@ def _contest_core(log, prize, level, winner=None, pair=None):
         error = _puff_bout(log, won, lost, int(begins[0][0]), int(verdicts[0][0]))
         if error:
             return error, None
-        if not has(lost, 'contest_lost') or line_of(lost, 'contest_lost') not in ('contest_yield_complain', 'contest_puff_fold'):
-            return f'the loser never gave way with {line_of(lost, "contest_lost")}', None
+        if not has(lost, 'contest_lost') or line_of(lost, 'contest_waver') not in ('contest_yield_complain', 'contest_puff_fold'):
+            return f'the loser never gave way with {line_of(lost, "contest_waver")}', None
         if not has(won, 'contest_won') or line_of(won, 'contest_won') != win_event:
             return f'the winner never claimed with {win_event}', None
         # contest_puff_fold has no lines yet (they come from the dialogue pass): only the lines that exist must be heard.
-        spoken = [(lost, 'contest_yield_complain')] if line_of(lost, 'contest_lost') == 'contest_yield_complain' else []
+        spoken = [(lost, 'contest_yield_complain')] if line_of(lost, 'contest_waver') == 'contest_yield_complain' else []
         for who, event in (*spoken, (won, 'contest_puff'), (won, win_event)):
             if not spoke(who, event):
                 return f'{who} never spoke {event}', None

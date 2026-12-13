@@ -365,11 +365,16 @@ public final class Contest {
         manner = ContestOdds.puffYield(spent || ContestOdds.winded(loser.life().energy(), loser.body().healthRatio()),
                 lp.boldness(), lp.friendliness(), lp.selfControl(), lp.fear(winner.getUUID()));
         puffSize[idx(loser)] = 0;
-        var facts = Facts.of("").band(manner == ContestOdds.Yield.AFRAID ? "" : "uneasy");
+        // The loser's words come as its nerve goes (a full line takes about as long as the waver and the give-way together), so the
+        // winner's claim after the verdict is not left waiting on it.
+        boolean sulky = manner == ContestOdds.Yield.HARSH || manner == ContestOdds.Yield.SULK;
+        var facts = lineFacts(loser, sulky ? "contest_yield_complain" : "contest_puff_fold").band(sulky ? "uneasy" : "");
         if (manner == ContestOdds.Yield.WINDED)
-            perform(loser, "contest_waver", Performances.face("sad.contest_puff_winded", facts), facts, Performances.play(loser, "sad.contest_puff_winded", facts));
+            perform(loser, "contest_waver", Performances.face("sad.contest_puff_winded", facts), facts,
+                    Performances.play(loser, "sad.contest_puff_winded", facts, wait(loser, facts.line())));
         else
-            perform(loser, "contest_waver", Performances.face("fear.contest_puff_waver", facts), facts, Performances.play(loser, "fear.contest_puff_waver", facts));
+            perform(loser, "contest_waver", Performances.face("fear.contest_puff_waver", facts), facts,
+                    Performances.play(loser, "fear.contest_puff_waver", facts, wait(loser, facts.line())));
         // The winner keeps its puff at its full size and watches the other waver.
         var held = Facts.of("").band("s" + puffSize[idx(winner)]);
         perform(winner, "contest_puff_hold", Performances.face("anger.contest_puff_size", held), held, Performances.play(winner, "anger.contest_puff_size", held));
@@ -379,16 +384,14 @@ public final class Contest {
 
     /** The loser gives way in place (frightened, winded or sulking, never puffing), and the winner holds a steady stare. */
     private void giveWay() {
-        boolean sulky = manner == ContestOdds.Yield.HARSH || manner == ContestOdds.Yield.SULK;
-        var facts = lineFacts(loser, sulky ? "contest_yield_complain" : "contest_puff_fold")
-                .band(manner == ContestOdds.Yield.WINDED ? "fold" : manner == ContestOdds.Yield.HARSH ? "harsh" : "");
+        var facts = Facts.of("").band(manner == ContestOdds.Yield.WINDED ? "fold" : manner == ContestOdds.Yield.HARSH ? "harsh" : "");
         boolean shown = switch (manner) {
             case WINDED -> perform(loser, "contest_lost", Performances.face("sad.contest_puff_winded", facts), facts,
-                    Performances.play(loser, "sad.contest_puff_winded", facts, wait(loser, facts.line())));
+                    Performances.play(loser, "sad.contest_puff_winded", facts));
             case AFRAID -> perform(loser, "contest_lost", Performances.face("fear.contest_puff_fold", facts), facts,
-                    Performances.play(loser, "fear.contest_puff_fold", facts, wait(loser, facts.line())));
+                    Performances.play(loser, "fear.contest_puff_fold", facts));
             case HARSH, SULK -> perform(loser, "contest_lost", Performances.face("anger.contest_puff_yield", facts), facts,
-                    Performances.play(loser, "anger.contest_puff_yield", facts, wait(loser, facts.line())));
+                    Performances.play(loser, "anger.contest_puff_yield", facts));
         };
         var watch = Facts.of("");
         perform(winner, "contest_watch", Performances.face("task.contest_puff_watch", watch), watch,
