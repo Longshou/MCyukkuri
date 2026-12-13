@@ -1,0 +1,32 @@
+{
+  "id": "snarl",
+  "label": "怒目低吼",
+  "group": "生气 / 鼓脸",
+  "recipe": {
+    "source": "tools/author_feeling_faces.py",
+    "base": "angry",
+    "note": "steep inward glare and a low snarl pulled open on one side"
+  },
+  "parts": {
+    "face_eye_left": "expressions/parts/5394ec0d4d9d5eea39cd.png",
+    "face_eye_right": "expressions/parts/2f2a359a388ab0126718.png",
+    "face_brow_left": "expressions/parts/4a98859cf98b258429a1.png",
+    "face_brow_right": "expressions/parts/b264b54ca9cb1c185a10.png",
+    "face_mouth": "expressions/parts/a50bbacb884a33632a90.png",
+    "face_blush_left": "expressions/parts/83cd598f7e2b72f72b9b.png",
+    "face_blush_right": "expressions/parts/bd95916065ebe3bd678c.png",
+    "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
+    "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
+    "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
+  },
+  "sources": [],
+  "status": "accepted",
+  "art": "Project design; drawn on the standard part grid",
+  "aliases": [],
+  "origin": "project design",
+  "review_pair": null,
+  "review_decision": {
+    "status": "accepted",
+    "note": "WT-32 standard slot, pending user review"
+  }
+}

@@ -24,6 +24,25 @@ from PIL import Image
 from face_palette import LIB, PALETTE, draw_grid as draw, encode_part as encode, mirror_lr, part_path as std, read_json as read
 
 ART = {
+    # Slanted lids leave the outer whites exposed. The wary eye has a heavier lid and a narrow pupil.
+    'eye_crooked_sneer_l': ['...............', '...............', '...............', '..AAA..........',
+                            '...ABAAAA......', '...ABCCCCAAAA..', '...ABBCCBCCA...', '...ABBCCCCCA...',
+                            '....ABCCCCCA...', '....ABBEEEA....', '.....AAAAA.....', '...............'],
+    'eye_snarl_l': ['...............', '...............', '...............', '..AAA..........',
+                    '...ABAAA.......', '...ABBCCAAA....', '...ABBCCBCCA...', '...ABBCCCCCA...',
+                    '...ABBCCCCCA...', '....ABEEEEA....', '.....AAAAA.....', '...............'],
+    'eye_braced_glare_l': ['...............', '...............', '...............', '.AAAA..........',
+                           '..AAAAAA.......', '...ABBAAAAA....', '...ABBBBAAAA...', '...ABBBCCCAA...',
+                           '...ABBBCCCAA...', '....ABBEEEA....', '.....AAAAA.....', '...............'],
+    'mouth_crooked_sneer': ['..............', '..............', '..............', '............W.',
+                            '...........W..', '..WWW....WW...', '.....WWWW.....', '..............',
+                            '..............', '..............', '..............', '..............'],
+    'mouth_snarl': ['..............', '..............', '..............', '....AAAAAAA...',
+                    '...AMMMMMMMA..', '..AMMAAAAAAA..', '..AAA.........', '..............',
+                    '..............', '..............', '..............', '..............'],
+    'mouth_braced_glare': ['..............', '..............', '..............', '..........W...',
+                           '..WWWWWWWW.W..', '............W.', '..............', '..............',
+                           '..............', '..............', '..............', '..............'],
     # Side glance: a flat half-lowered lid, the white on one side and the iris pushed to the other. Not mirrored: both
     # eyes look the same way.
     'eye_side': ['...............', '...............', '...............', '...............', '..AAAAAAAAAAA..',
@@ -82,6 +101,11 @@ SMUG_BROWS = {'face_brow_left': 'smug_brow_l', 'face_brow_right': 'smug_brow_r'}
 GLAZED = {'face_eye_left': 'dull_eye', 'face_eye_right': 'dull_eye',
           'face_brow_left': 'worry_tall_l', 'face_brow_right': 'worry_tall_r',
           'face_mouth': 'slack_mouth', 'face_effect_mouth': 'blank'}
+GLARES = {
+    'crooked_sneer': ('歪嘴冷笑', 'hooded stare with one corner of the mouth hooked up in scorn'),
+    'snarl': ('怒目低吼', 'steep inward glare and a low snarl pulled open on one side'),
+    'braced_glare': ('强撑凶相', 'narrow pupils under heavy slanted lids, flat tight lip with a sharp hitch at one corner'),
+}
 # id: (base preset, label, group, slots, note)
 FACES = {
     'sneer': ('neutral', '嘲讽', '生气 / 鼓脸',
@@ -147,6 +171,11 @@ FACES = {
                           'face_mouth': 'grin_mouth', 'face_effect_mouth': 'blank'},
                          'unfocused highlightless dull eyes at glazed_teary offset, worried brows, dry pale blushless cheeks, the open laughing mouth of happy'),
 }
+for ident, (label, note) in GLARES.items():
+    FACES[ident] = ('angry', label, '生气 / 鼓脸',
+                    {'face_eye_left': f'eye_{ident}_l', 'face_eye_right': f'eye_{ident}_r',
+                     'face_mouth': f'mouth_{ident}'}, note)
+
 # id: (donor presets, review note)
 EXISTING_COMPOSITION = {
     'frozen': (('cold', 'squeezed_frown', 'pressed_hidden'),
@@ -191,7 +220,8 @@ def outputs():
         else:
             recipe = dict(source='tools/author_feeling_faces.py', base=base, note=note)
             art_note = 'Project design; drawn on the standard part grid'
-            decision = dict(status='accepted', date='2026-11-16')
+            decision = (dict(status='accepted', note='WT-32 standard slot, pending user review')
+                        if ident in GLARES else dict(status='accepted', date='2026-11-16'))
         preset = dict(id=ident, label=label, group=group, recipe=recipe, parts=chosen, sources=[],
                       status='accepted', art=art_note, aliases=[], origin='project design', review_pair=None,
                       review_decision=decision)

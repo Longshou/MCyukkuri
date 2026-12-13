@@ -85,12 +85,12 @@
       "standards/yukkuri-library/drafts/rapem-alice/preview/": "f9a49b41235cc8502a2d9bf633da31ccd6bf73042a47bb5280a815458597785c",
       "standards/yukkuri-library/drafts/rapem-alice/variant/": "36e672fa123cdcc40bc940000e758b100b8f793aaab6b8b7cde3312a0c48b74f",
       "standards/yukkuri-library/expressions/": "f15576a8bf7a39e3f70b984eff8eb7d65416609e39734a72221da4c6fa7cf944",
-      "standards/yukkuri-library/provenance/": "632cfa4f5d3cd1f6172c52495e7b4ba5c818ee28cd8842be5a91e7da8fa1837a",
+      "standards/yukkuri-library/provenance/": "84a5c4ef3f682c2743b50d74ec270e32f7d7e896bda960b70d56c02fe1a55096",
       "standards/yukkuri-library/tools/": "bb676e27d329a552b6ac62609e1a78dee457a29c89ea251f05474d5ef53a35da"
     }
   },
   "listed": {
-    "src/main/resources/assets/mcyukkuri/textures/entity/alice": "7c65791839f8",
+    "src/main/resources/assets/mcyukkuri/textures/entity/alice": "a0884f03e05d",
     "standards/yukkuri-library/assembled/alice/textures": "f3970adebd06",
     "standards/yukkuri-library/drafts/rapem-alice/variant": "f0b536d137d8"
   },

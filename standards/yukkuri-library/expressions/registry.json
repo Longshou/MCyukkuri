@@ -1428,6 +1428,39 @@
       ],
       "intensity": 0
     },
+    "crooked_sneer": {
+      "kind": "standard",
+      "family": "anger",
+      "rung": 0,
+      "reserved": "WT-32 cocky band leader at rest or on the march",
+      "tags": [
+        "contempt",
+        "indignant"
+      ],
+      "intensity": 2
+    },
+    "snarl": {
+      "kind": "standard",
+      "family": "anger",
+      "rung": -0.3,
+      "open_mouth": true,
+      "reserved": "WT-32 bold follower facing down a rival or answering a rally",
+      "tags": [
+        "threat",
+        "indignant"
+      ],
+      "intensity": 3
+    },
+    "braced_glare": {
+      "kind": "standard",
+      "family": "anger",
+      "rung": -0.2,
+      "reserved": "WT-32 wary follower putting on a brave face while keeping up with the crew",
+      "tags": [
+        "indignant"
+      ],
+      "intensity": 2
+    },
     "afraid": {
       "kind": "derived",
       "family": "fear",

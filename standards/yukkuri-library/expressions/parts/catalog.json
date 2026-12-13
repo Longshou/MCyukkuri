@@ -473,6 +473,71 @@
    ],
    "desc": "wide empty white eyes with dark outline and no pupils; reads as shock, blankness or strain"
   },
+  "eye.braced_glare": {
+   "slot": "eye",
+   "files": [
+    "42bd732f490457809141",
+    "a0d5c43f4c6629d15b18"
+   ],
+   "fits": [
+    "indignant"
+   ],
+   "intensity": [
+    2,
+    2
+   ],
+   "forbid": [
+    "delight",
+    "grief",
+    "sorrow",
+    "terror"
+   ],
+   "desc": "narrow pupils under heavy slanted lids, a tense dry glare"
+  },
+  "eye.crooked_sneer": {
+   "slot": "eye",
+   "files": [
+    "8631516433ab489cdbe4",
+    "404fd505b52dc25a8db1"
+   ],
+   "fits": [
+    "contempt",
+    "indignant"
+   ],
+   "intensity": [
+    2,
+    2
+   ],
+   "forbid": [
+    "delight",
+    "grief",
+    "sorrow",
+    "terror"
+   ],
+   "desc": "hooded stare with a low inner lid and a sliver of white at the outer corner"
+  },
+  "eye.snarl": {
+   "slot": "eye",
+   "files": [
+    "5394ec0d4d9d5eea39cd",
+    "2f2a359a388ab0126718"
+   ],
+   "fits": [
+    "threat",
+    "indignant"
+   ],
+   "intensity": [
+    3,
+    3
+   ],
+   "forbid": [
+    "delight",
+    "grief",
+    "sorrow",
+    "terror"
+   ],
+   "desc": "steep upper lids bearing down on forward-facing irises with small glints"
+  },
   "eye.closed_flat_u": {
    "slot": "eye",
    "files": [
@@ -1130,6 +1195,68 @@
     "rapture"
    ],
    "desc": "sharp 1 px warm-brown inverted-V frown (^); reads as angry, upset or tearfully frowning"
+  },
+  "mouth.braced_glare": {
+   "slot": "mouth",
+   "files": [
+    "659797c3c8ce97f821cb"
+   ],
+   "fits": [
+    "indignant"
+   ],
+   "intensity": [
+    2,
+    2
+   ],
+   "forbid": [
+    "delight",
+    "grief",
+    "sorrow",
+    "terror"
+   ],
+   "desc": "flat tight lip with a one-pixel hitch and a sharp pull at the right corner"
+  },
+  "mouth.crooked_sneer": {
+   "slot": "mouth",
+   "files": [
+    "8c992a6de70456b09297"
+   ],
+   "fits": [
+    "contempt",
+    "indignant"
+   ],
+   "intensity": [
+    2,
+    2
+   ],
+   "forbid": [
+    "delight",
+    "grief",
+    "sorrow",
+    "terror"
+   ],
+   "desc": "long closed smirk pulled sharply up at one corner"
+  },
+  "mouth.snarl": {
+   "slot": "mouth",
+   "files": [
+    "a50bbacb884a33632a90"
+   ],
+   "fits": [
+    "threat",
+    "indignant"
+   ],
+   "intensity": [
+    3,
+    3
+   ],
+   "forbid": [
+    "delight",
+    "grief",
+    "sorrow",
+    "terror"
+   ],
+   "desc": "low, dark, asymmetric opening with one corner pulled down in a snarl"
   },
   "mouth.cat_w": {
    "slot": "mouth",

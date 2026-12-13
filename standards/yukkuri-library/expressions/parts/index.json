@@ -1086,5 +1086,77 @@
       11
     ],
     "sha256": "f9d54bbe3ccaf08564c2928c55218a3f696989a05dffc8edf057773751aae153"
+  },
+  "8631516433ab489cdbe4": {
+    "path": "expressions/parts/8631516433ab489cdbe4.png",
+    "size": [
+      15,
+      12
+    ],
+    "sha256": "018cd55480bbb7da57f6b36b076d69e6a700048a0cdfd922c68d95c649145aeb"
+  },
+  "404fd505b52dc25a8db1": {
+    "path": "expressions/parts/404fd505b52dc25a8db1.png",
+    "size": [
+      15,
+      12
+    ],
+    "sha256": "ca9eaa7304a89f88bcb149e6894c226765e195f71985572b204e7eeb08eb2033"
+  },
+  "5394ec0d4d9d5eea39cd": {
+    "path": "expressions/parts/5394ec0d4d9d5eea39cd.png",
+    "size": [
+      15,
+      12
+    ],
+    "sha256": "b179b57f11d16a685a18e9991e74617e555904104e732e716af1c2e067825638"
+  },
+  "2f2a359a388ab0126718": {
+    "path": "expressions/parts/2f2a359a388ab0126718.png",
+    "size": [
+      15,
+      12
+    ],
+    "sha256": "be1aa9ec5d7eb7676573fabb086150354c81a1d28e45f6c1c607fd04fbd3ae05"
+  },
+  "42bd732f490457809141": {
+    "path": "expressions/parts/42bd732f490457809141.png",
+    "size": [
+      15,
+      12
+    ],
+    "sha256": "b01de433830da9376f93c46beb660557df38a1f135d1c1d429efa740d907bd73"
+  },
+  "a0d5c43f4c6629d15b18": {
+    "path": "expressions/parts/a0d5c43f4c6629d15b18.png",
+    "size": [
+      15,
+      12
+    ],
+    "sha256": "29e18554f9ec426d4415876a82783858c7761fc3cefbaaf6b0a670e12ad78414"
+  },
+  "8c992a6de70456b09297": {
+    "path": "expressions/parts/8c992a6de70456b09297.png",
+    "size": [
+      14,
+      12
+    ],
+    "sha256": "e6e1301ad5c8237673856c295eea6670389597f25fc39282de8323a520472ed6"
+  },
+  "659797c3c8ce97f821cb": {
+    "path": "expressions/parts/659797c3c8ce97f821cb.png",
+    "size": [
+      14,
+      12
+    ],
+    "sha256": "2ca38efe23abe1f8432553c5059d20f4633b1f3780582a3f5860e910ea6ba26b"
+  },
+  "a50bbacb884a33632a90": {
+    "path": "expressions/parts/a50bbacb884a33632a90.png",
+    "size": [
+      14,
+      12
+    ],
+    "sha256": "71e2980036c382f63031915c8ab94fe6af1989da5c39ab4364464b8744f6b077"
   }
 }
