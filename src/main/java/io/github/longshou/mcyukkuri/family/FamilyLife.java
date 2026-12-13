@@ -561,6 +561,10 @@ public final class FamilyLife {
     }
     private static String stageId(Stage stage, long age) { return subadult(age)?"subadult":stage.name().toLowerCase(Locale.ROOT); }
     public boolean active() { return task!=Task.NONE||laboring()||inBirthBeat()||launchInFlight()||comfortTicks>0; }
+    /** Which family task or beat holds this body now (for the log), or none. */
+    public String busyWith() {
+        return task!=Task.NONE?task.name().toLowerCase(Locale.ROOT):laboring()?"labour":inBirthBeat()?"birth_beat":launchInFlight()?"launch":comfortTicks>0?"comfort":"none";
+    }
     /** The current beat of a running birth casts this body (its other beats leave it free). */
     private boolean inBirthBeat() { var role=Conductor.roleOf(entity);return role!=null&&role.engaged(entity); }
     /** Her birth's current beat casts her as the mother: she keeps her place (a stem hat's near brim may lie under her front). */

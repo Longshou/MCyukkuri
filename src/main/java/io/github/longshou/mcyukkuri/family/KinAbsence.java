@@ -34,6 +34,10 @@ final class KinAbsence {
         int away, legTicks;
         Phase phase = Phase.WAIT;
         boolean confirmed;
+        /** Where she was at the last sighting is the home, or she was heading into it (not out of it): this body believes she is there. */
+        boolean home;
+        /** The exact spot of the last sighting, to tell which way she was heading at the door (transient). */
+        Vec3 at;
 
         Memory(BlockPos seen, String dimension) {
             this.seen = seen;
@@ -79,7 +83,13 @@ final class KinAbsence {
 
     boolean expectingReturn(UUID id) {
         var memory = kin.get(id);
-        return memory != null && memory.away > 0 && !memory.confirmed && memory.phase != Phase.MOVED_ON;
+        return memory != null && KinSightingMath.awaiting(memory.away > 0, memory.confirmed, memory.phase == Phase.MOVED_ON, memory.home);
+    }
+
+    /** Whether this body believes she is at home: she was last seen there (or going in), or it never saw her go anywhere. */
+    boolean placedAtHome(UUID id) {
+        var memory = kin.get(id);
+        return memory == null || memory.home;
     }
 
     int away(UUID id) { return kin.get(id).away; }
@@ -91,8 +101,7 @@ final class KinAbsence {
 
     boolean gone(UUID id) {
         var memory = kin.get(id);
-        return !present(id) && (memory != null && (memory.confirmed || memory.phase == Phase.MOVED_ON)
-                || FamilyData.get(family.level()).knownDead(id));
+        return KinSightingMath.gone(present(id), memory != null && memory.confirmed, memory != null && memory.phase == Phase.MOVED_ON);
     }
 
     boolean present(UUID id) {
@@ -175,14 +184,36 @@ final class KinAbsence {
                     BirthStaging.affection(e);
                 }
             }
-            if (memory == null || memory.away != 0 || memory.confirmed) kin.put(id, new Memory(peer.blockPosition(), dimension()));
-            else {
+            // The heading at the door is read against the sighting just before it, not one from before she was out of sight.
+            boolean continuing = memory != null && memory.away == 0 && !memory.confirmed;
+            boolean home = placesAtHome(peer, continuing ? memory : null);
+            if (!continuing) {
+                memory = new Memory(peer.blockPosition(), dimension());
+                kin.put(id, memory);
+            } else {
                 memory.seen = peer.blockPosition();
                 memory.dimension = dimension();
             }
+            memory.home = home;
+            memory.at = peer.position();
         } else if (memory != null && !memory.confirmed && memory.away < 1_000_000) {
             memory.away += 20;
         }
+    }
+
+    /** Whether this sighting places her at home: inside it, or on the doorstep heading in (the way she was heading decides there). */
+    private boolean placesAtHome(YukkuriEntity peer, Memory previous) {
+        var e = body();
+        var door = FamilyProvision.entrance(e);
+        var inner = FamilyProvision.home(e);
+        var shelter = e.habitat().shelter();
+        boolean inside = FamilySeparation.atHome(peer) || shelter != null && shelter == peer.habitat().shelter()
+                && shelter.interior().contains(peer.position());
+        if (door == null || inner == null) return inside;
+        var centre = Vec3.atBottomCenterOf(inner);
+        boolean doorstep = peer.position().distanceToSqr(Vec3.atBottomCenterOf(door)) <= KinSightingMath.DOOR_ZONE * KinSightingMath.DOOR_ZONE;
+        return KinSightingMath.placesAtHome(inside, doorstep, peer.position().distanceToSqr(centre),
+                previous == null || previous.at == null ? Double.NaN : previous.at.distanceToSqr(centre), previous != null && previous.home);
     }
 
     void witness(UUID id, BlockPos at) {
@@ -396,6 +427,7 @@ final class KinAbsence {
             value.putInt("Phase", memory.phase.ordinal());
             value.putInt("LegTicks", memory.legTicks);
             value.putBoolean("Confirmed", memory.confirmed);
+            value.putBoolean("Home", memory.home);
             list.add(value);
         });
         if (!list.isEmpty()) tag.put("KinAbsence", list);
@@ -412,6 +444,7 @@ final class KinAbsence {
             memory.phase = Phase.values()[Math.clamp(value.getInt("Phase"), 0, Phase.values().length - 1)];
             memory.legTicks = Math.clamp(value.getInt("LegTicks"), 0, 460);
             memory.confirmed = value.getBoolean("Confirmed");
+            memory.home = value.getBoolean("Home");
             kin.put(value.getUUID("Kin"), memory);
         }
         kids.load(tag);

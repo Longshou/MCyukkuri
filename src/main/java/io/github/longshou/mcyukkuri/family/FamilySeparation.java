@@ -96,6 +96,11 @@ final class FamilySeparation {
         searching.remove(id);glassDismissals.add(id);childSightings.remove(id);
         GameplayLog.event(o.entity(),"family","parent dismissed child={} reason={} child_recognition=retained",id,reason);
     }
+    /** Within the reach of a young's own comfort band of its home's door. */
+    private static boolean nearHome(YukkuriEntity e){
+        var door=FamilyProvision.entrance(e);
+        return door!=null&&e.distanceToSqr(Vec3.atBottomCenterOf(door))<=KinSightingMath.HOME_NEAR*KinSightingMath.HOME_NEAR;
+    }
     /** In its nest, on its canopy predator nest tree, inside its own home, or a shop stock animal inside its pet shop pen. */
     static boolean atHome(YukkuriEntity e){
         var home=e.habitat().shelter();
@@ -144,9 +149,10 @@ final class FamilySeparation {
         }else if(FamilyNest.care(e)!=null||e.habitat().shelter()!=null)away=Math.min(away+20,1_000_000);
         boolean wasLost=lost;lost=false;
         if(!o.adult()&&!o.subadult()&&!o.awaitingLanding()&&(o.mother()!=null||o.father()!=null)){
-            boolean nearby=false,sameNest=false,expectsParent=false;
+            boolean nearby=false,sameNest=false,expectsParent=false,nearHome=nearHome(e);
             for(UUID id:o.caregiverIds())if(id!=null){
-                expectsParent|=!absence.gone(id);
+                // Its own memory only: one it last saw at (or going into) the home it stands at or near is where it is, so it is not lost.
+                expectsParent|=KinSightingMath.expectsAway(absence.gone(id),absence.placedAtHome(id),nearHome);
                 if(o.level().getEntity(id) instanceof YukkuriEntity parent&&parent.isAlive()&&!parent.body().dying()){
                     nearby|=near(e,parent);sameNest|=FamilyNest.sameNest(e,parent);
                 }

@@ -98,18 +98,42 @@ public final class ExpeditionDrive extends Goal {
                 && body.subspecies().congenital() == Congenital.NORMAL && body.family().stage() == Stage.JUVENILE;
     }
 
-    private boolean free() {
-        return Senses.awake(body) && !body.inert() && body.childhood().canLearn() && !body.isPassenger()
-                && !body.pet().care().walk().towed() && !body.settlement().underway() && !body.family().carryingOrLifting()
-                && !body.life().hasUrgentNeed() && body.life().mealTicks() == 0 && !body.family().active()
-                && !body.operations().active() && !body.duty().claimed() && !BehaviorContinuity.emergency(body)
-                && !body.status().reactions().threat().responding();
+    private boolean free() { return busy() == null; }
+
+    /** What keeps this body from an expedition's walk right now, or null when it is free. */
+    private String busy() {
+        if (!Senses.awake(body)) return "asleep";
+        if (body.inert()) return "inert";
+        if (!body.childhood().canLearn()) return "cannot_learn";
+        if (body.isPassenger()) return "passenger";
+        if (body.pet().care().walk().towed()) return "towed";
+        if (body.settlement().underway()) return "settlement";
+        if (body.family().carryingOrLifting()) return "carrying_young";
+        if (body.life().hasUrgentNeed()) return "urgent_need";
+        if (body.life().mealTicks() != 0) return "eating";
+        if (body.family().active()) return "family_task";
+        if (body.operations().active()) return "operation";
+        if (body.duty().claimed()) return "duty";
+        if (BehaviorContinuity.emergency(body)) return "emergency";
+        if (body.status().reactions().threat().responding()) return "threat";
+        return null;
     }
 
-    private boolean ready() {
-        return explorer() && free() && !body.family().tendsUnweaned() && !body.dailyLife().active()
-                && !body.groupInteraction().active() && !body.treasure().active()
-                && !body.grieving() && DailyLife.wellAndFree(body, false) && !body.roaming().drawnToPlay();
+    private boolean ready() { return unready() == null; }
+
+    /** What keeps this body from joining or starting an expedition right now, or null when it is ready. */
+    private String unready() {
+        if (!explorer()) return "not_explorer";
+        var busy = busy();
+        if (busy != null) return busy;
+        if (body.family().tendsUnweaned()) return "tends_unweaned";
+        if (body.dailyLife().active()) return "daily_life";
+        if (body.groupInteraction().active()) return "group_interaction";
+        if (body.treasure().active()) return "treasure";
+        if (body.grieving()) return "grieving";
+        if (!DailyLife.wellAndFree(body, false)) return "unwell_or_busy";
+        if (body.roaming().drawnToPlay()) return "drawn_to_play";
+        return null;
     }
 
     private boolean daylight() { return level().isDay() && !level().isRaining(); }
@@ -245,7 +269,15 @@ public final class ExpeditionDrive extends Goal {
     }
 
     private boolean joins(YukkuriEntity caller, Set<UUID> seenOff) {
-        if (active() || !ready() || body.distanceToSqr(caller) > 100 || !body.life().canRecognize(caller)) return false;
+        var unready = active() ? "already_in_expedition" : unready();
+        if (unready == null && body.distanceToSqr(caller) > 100) unready = "out_of_reach";
+        if (unready == null && !body.life().canRecognize(caller)) unready = "unrecognized_caller";
+        if (unready != null) {
+            // A recruit that heard the call and did not decide: which family task or other claim it was busy with.
+            GameplayLog.limited(body, "explore", "join_undecided", 100, "decision=undecided caller={} reason={} family={}",
+                    caller.getUUID(), unready, body.family().busyWith());
+            return false;
+        }
         var relation = body.life().personality().relation(caller.getUUID());
         double wary = SocialDisposition.wariness(body, relation);
         boolean join = relation.closeness() > BondLevels.AFFINITY_HOSTILE
