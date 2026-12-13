@@ -33,7 +33,7 @@
       "art/source/standard-runtime/remilia/": "8cb0fb974cb99f30b1b2bc4a906c62375c35b5bb43f32b6930db45e75ab3fc02",
       "art/source/standard-runtime/remilia/textures/": "ca28fa499b6901737c814d75828e73bad4bbacbed30c21ab15fd96f9418969c3",
       "src/main/resources/assets/mcyukkuri/yukkuri/": "136cedc884b410f3782b39bff982bbd37405b380e7e9d96bf0a353a888e985ef",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "b87c04055f890003f524d1f57086154de3f88d1e180da9fd6b9699e480e930f7",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "f90c10eb77cbdc75664048fdbf85f2d1ac986f8a9f1efd4f71c80e9e6c95af4b",
       "standards/yukkuri-library/ecology/body-wounds/": "f09b4d45568c0e160386f773c6a220554588e238ba505cb583b6c8534eead421"
     }
   },
@@ -88,7 +88,7 @@
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_sparse.json": "11f9c0b0293a24cc172192503ec80c48ea4f5ac2",
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa.json": "92993ded5ad55f5e029ca674e6fb15295fe02a99",
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa_deibu.json": "703c46500c06183d7fc5fec9183762d62477646d",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/face_library.json": "efaaad2eb6f58614f60ff8023036c15d4cec74b7",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/face_library.json": "92b1480b8d404159f694be1b13fbb48ad9f61233",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "f68f80dc8c7f5469dbd3ed68eb52e9c3b257dbdb",
       "src/main/resources/assets/mcyukkuri/yukkuri_wounds/alice.json.gz": "d72828bb95ae6460e76692315aeb4b7ba42a8950",
       "src/main/resources/assets/mcyukkuri/yukkuri_wounds/chen.json.gz": "de250344d193d295b70b48b4d42f4bc2fd20352c",
@@ -118,7 +118,7 @@
   "producers": {
     "alice-appearance": "cd492ba87d4cb086",
     "predator-assets": "36e0c7c79aef429b",
-    "rare-forms": "4938fe0707a71f1f",
+    "rare-forms": "1db66f7fccd75635",
     "subspecies": "b18bef3b5d5950de"
   },
   "ledger": {

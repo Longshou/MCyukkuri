@@ -10,7 +10,7 @@
   "status": "pending_confirmation",
   "basis": "wiki species/myon L05《赤い眼のみょん》：红眼个体遭群落迷信；DEVELOPMENT_PLAN 4.2 红眼作为稀有外观",
   "operations": {
-    "recoloured_eye_pixels": 7118
+    "recoloured_eye_pixels": 7250
   },
   "textures": {
     "afraid": "25b212830e4065e29aeede64080ab69fc398528f08268b15ec4268a375a68a53",
@@ -24,6 +24,7 @@
     "blank_cry_b": "175ac32adf6a97c0983eb4300821895cf20822ca36e353bdc9160c576e639281",
     "blank_frown": "b4e3613454181f7fcd495f2f57f3ac4856eea5229fc15540c962b5915943d42e",
     "blank_happy": "a8414610f72e3775a7a025bf60d7f3984137dcaf9b0f8799fa482d73bb322f73",
+    "braced_glare": "3c50d651356d271bd8deaf81d340e8469809c3053c3b7c990e6e9d2ee9834cdd",
     "cheek_puff": "1d8e953c2843c23181800db6544379ba8c9bc4a4181e8893640c9b43fc962a6a",
     "chewing": "346550e0087c36d2ed2e9d7aef06b9886e00488d578d76ac65c27926043ff112",
     "chewing_closed": "0860929a33a447500fb6f97020baa3dada1c86caab1ba58312fc97cbb18d6003",
@@ -32,6 +33,7 @@
     "cold_b": "1b22bf0efaadfb1f17531713cc0b9239724a68bb6d39a8512846d97be6aa9db8",
     "confused": "1c4572e41d5c389545645f039070bac225e53f12bdd3fa8686287b1166160b81",
     "confused_small": "635eae816de6ecc13fb90c20d736e6d884a1a0ef05cff9cff197b45699b92edd",
+    "crooked_sneer": "151f6994345fecce13321bfa720c644aa4cf77a93ac13803a9959ad20501cbd0",
     "cry": "7ca080a2131c99a79343cfa0850ce223076808dec2d59af686ba8b2daf3b01b2",
     "cry_b": "7817768f0328915f51cc90c8bf3bb47eb46cd8826f7769b56e8a74c4f1285e1b",
     "dead_tongue": "90aab3eccdb1266d353e80b46a8ebfcf5b5a7dead440cd69c521c04124af6f04",
@@ -97,6 +99,7 @@
     "sleep_b": "88356c634b3f87c409f9ed77e6cd581921f5eb27827f1cfd7735a4c58d08c6b5",
     "sleepy": "a780764fdb0e6d7e7784ab907f350e0c03a52337fd382b60c31fd0e3fd736d9c",
     "smug": "94a43b3e3f5edecfd449e3ced6ffcba384821f017ac2f222ee093e37abe8d1f7",
+    "snarl": "6de651e5ef48359cbc64599242533f0c6ae2a19a684c00d693edad618507de8c",
     "sneer": "ba5ae22f32fbacdfc0172cd0a7b704c39644f3d75e97a47eea12ee7cfc29a091",
     "sparkle": "88c30d8322d28df7e33c69c8944196ec7ce55fa9ad17b0bee96100f64c36ee18",
     "squashed": "4e30749931818d0671164c854ac8c5d04e35a79a2b5593c040f9dc972416eac1",

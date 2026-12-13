@@ -110,7 +110,10 @@
     "non_yukkuri_rave": "expressions/presets/non_yukkuri_rave.json",
     "hollow_smile": "expressions/presets/hollow_smile.json",
     "mouth_full": "expressions/presets/mouth_full.json",
-    "mouth_full_worried": "expressions/presets/mouth_full_worried.json"
+    "mouth_full_worried": "expressions/presets/mouth_full_worried.json",
+    "crooked_sneer": "expressions/presets/crooked_sneer.json",
+    "snarl": "expressions/presets/snarl.json",
+    "braced_glare": "expressions/presets/braced_glare.json"
   },
   "parts": "expressions/parts/index.json",
   "source_coverage": "provenance/expression-coverage.json",

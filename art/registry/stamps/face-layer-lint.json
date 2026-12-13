@@ -11,9 +11,9 @@
   },
   "inputs": {
     "buckets": {
-      "src/main/resources/assets/mcyukkuri/textures/": "29c91b49a7bf7a1ef9c4f9fb086d876a43b10910a180a4713e1df31e085e80e1",
+      "src/main/resources/assets/mcyukkuri/textures/": "552bcc4f683eb15eb4edc03519dba11598fa1cdcdbeca2d19aaec8863c29a679",
       "src/main/resources/assets/mcyukkuri/yukkuri/": "03e32b4bd311e42ac1b962a5a7a09fbce565e13ec75da0615fc6916cdd0938e1",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "b50f78a4992668d9c9b61145ec13f96985ce6f6ed196bfaaf8e4eac95fc0dcca"
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "fa299a1bd2aa39ea67240a8c1cd26de50885ab2786798aa850e799033473fc82"
     }
   },
   "outputs": {
@@ -26,43 +26,43 @@
   ],
   "reads": {
     "buckets": {
-      "src/main/resources/assets/mcyukkuri/textures/": "7207dc873e88381e389a399cac9e412ab6a867b747648051354246b92ac7f5b4",
+      "src/main/resources/assets/mcyukkuri/textures/": "2f921088193fe3a441dc2e24d5c6a65a6546c169b412f77121872fc386534388",
       "src/main/resources/assets/mcyukkuri/yukkuri/": "03e32b4bd311e42ac1b962a5a7a09fbce565e13ec75da0615fc6916cdd0938e1",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "b50f78a4992668d9c9b61145ec13f96985ce6f6ed196bfaaf8e4eac95fc0dcca"
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "fa299a1bd2aa39ea67240a8c1cd26de50885ab2786798aa850e799033473fc82"
     }
   },
   "listed": {
-    "src/main/resources/assets/mcyukkuri/textures/entity/alice": "7c65791839f8",
-    "src/main/resources/assets/mcyukkuri/textures/entity/chen": "10a476885183",
-    "src/main/resources/assets/mcyukkuri/textures/entity/chen_longtail": "9e356ab7476f",
-    "src/main/resources/assets/mcyukkuri/textures/entity/chen_roundtail": "9e356ab7476f",
-    "src/main/resources/assets/mcyukkuri/textures/entity/flandre": "b97a4d423264",
-    "src/main/resources/assets/mcyukkuri/textures/entity/house_marisa": "9e356ab7476f",
-    "src/main/resources/assets/mcyukkuri/textures/entity/house_reimu": "9e356ab7476f",
-    "src/main/resources/assets/mcyukkuri/textures/entity/marisa": "10a476885183",
-    "src/main/resources/assets/mcyukkuri/textures/entity/marisa_bean": "9e356ab7476f",
-    "src/main/resources/assets/mcyukkuri/textures/entity/marisa_face": "9e356ab7476f",
-    "src/main/resources/assets/mcyukkuri/textures/entity/marisa_kotatsu": "9e356ab7476f",
-    "src/main/resources/assets/mcyukkuri/textures/entity/marisa_sparse": "9e356ab7476f",
-    "src/main/resources/assets/mcyukkuri/textures/entity/marisa_tsumuri": "10a476885183",
-    "src/main/resources/assets/mcyukkuri/textures/entity/myon": "f7671a29d2e6",
-    "src/main/resources/assets/mcyukkuri/textures/entity/myon_redeye": "f7671a29d2e6",
-    "src/main/resources/assets/mcyukkuri/textures/entity/patchouli": "10a476885183",
-    "src/main/resources/assets/mcyukkuri/textures/entity/reimu": "10a476885183",
-    "src/main/resources/assets/mcyukkuri/textures/entity/reimu_bean": "9e356ab7476f",
-    "src/main/resources/assets/mcyukkuri/textures/entity/reimu_deibu": "10a476885183",
-    "src/main/resources/assets/mcyukkuri/textures/entity/reimu_face": "9e356ab7476f",
-    "src/main/resources/assets/mcyukkuri/textures/entity/reimu_sparse": "9e356ab7476f",
-    "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa": "10a476885183",
-    "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa_deibu": "10a476885183",
-    "src/main/resources/assets/mcyukkuri/textures/entity/remilia": "b97a4d423264",
+    "src/main/resources/assets/mcyukkuri/textures/entity/alice": "a0884f03e05d",
+    "src/main/resources/assets/mcyukkuri/textures/entity/chen": "90bca060522b",
+    "src/main/resources/assets/mcyukkuri/textures/entity/chen_longtail": "cf790cf94ca2",
+    "src/main/resources/assets/mcyukkuri/textures/entity/chen_roundtail": "cf790cf94ca2",
+    "src/main/resources/assets/mcyukkuri/textures/entity/flandre": "b71e762b6111",
+    "src/main/resources/assets/mcyukkuri/textures/entity/house_marisa": "cf790cf94ca2",
+    "src/main/resources/assets/mcyukkuri/textures/entity/house_reimu": "cf790cf94ca2",
+    "src/main/resources/assets/mcyukkuri/textures/entity/marisa": "90bca060522b",
+    "src/main/resources/assets/mcyukkuri/textures/entity/marisa_bean": "cf790cf94ca2",
+    "src/main/resources/assets/mcyukkuri/textures/entity/marisa_face": "cf790cf94ca2",
+    "src/main/resources/assets/mcyukkuri/textures/entity/marisa_kotatsu": "cf790cf94ca2",
+    "src/main/resources/assets/mcyukkuri/textures/entity/marisa_sparse": "cf790cf94ca2",
+    "src/main/resources/assets/mcyukkuri/textures/entity/marisa_tsumuri": "90bca060522b",
+    "src/main/resources/assets/mcyukkuri/textures/entity/myon": "c1af431b7f77",
+    "src/main/resources/assets/mcyukkuri/textures/entity/myon_redeye": "c1af431b7f77",
+    "src/main/resources/assets/mcyukkuri/textures/entity/patchouli": "90bca060522b",
+    "src/main/resources/assets/mcyukkuri/textures/entity/reimu": "90bca060522b",
+    "src/main/resources/assets/mcyukkuri/textures/entity/reimu_bean": "cf790cf94ca2",
+    "src/main/resources/assets/mcyukkuri/textures/entity/reimu_deibu": "90bca060522b",
+    "src/main/resources/assets/mcyukkuri/textures/entity/reimu_face": "cf790cf94ca2",
+    "src/main/resources/assets/mcyukkuri/textures/entity/reimu_sparse": "cf790cf94ca2",
+    "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa": "90bca060522b",
+    "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa_deibu": "90bca060522b",
+    "src/main/resources/assets/mcyukkuri/textures/entity/remilia": "b71e762b6111",
     "src/main/resources/assets/mcyukkuri/yukkuri": "22bd7990c18f"
   },
   "producers": {
     "alice-appearance": "cd492ba87d4cb086",
-    "ecology-expressions": "81d72ef54ed21a8b",
+    "ecology-expressions": "0e6ffb07d5c0f792",
     "predator-assets": "36e0c7c79aef429b",
-    "rare-forms": "4938fe0707a71f1f",
+    "rare-forms": "1db66f7fccd75635",
     "subspecies": "b18bef3b5d5950de"
   }
 }

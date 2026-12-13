@@ -18,7 +18,7 @@
       "src/main/resources/assets/mcyukkuri/yukkuri/": "03e32b4bd311e42ac1b962a5a7a09fbce565e13ec75da0615fc6916cdd0938e1",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "5d92362f92f0d52200c56f7742b7f5b656824f5e0256085f5a7671511e845216",
       "standards/yukkuri-library/drafts/body-marks/hair-wounds/": "8669ae2f6a41b3ffd6b2703dde26cdc0eb1cff832240e6f12f9bc8cfa5f81ccf",
-      "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/": "34f633b6ee61c11abebd37aac3abad8944920083f20862e54b9ef0fabf0a2a1e"
+      "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/": "edafd413950fddc3710bb1c182b195143f7ef09b06e96aa868b7c376737dcfbc"
     }
   },
   "outputs": {
@@ -96,8 +96,8 @@
     "alice-appearance": "cd492ba87d4cb086",
     "placement-fit": "107c74b3244c1a37",
     "predator-assets": "36e0c7c79aef429b",
-    "rare-forms": "4938fe0707a71f1f",
-    "source:standards/yukkuri-library/drafts/body-marks/hair-wounds/build.py": "32a270f7322a3a9b",
+    "rare-forms": "1db66f7fccd75635",
+    "source:standards/yukkuri-library/drafts/body-marks/hair-wounds/build.py": "8051140ae022dc15",
     "subspecies": "b18bef3b5d5950de"
   },
   "ledger": {

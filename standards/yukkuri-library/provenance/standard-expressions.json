@@ -2,7 +2,7 @@
   "status": "approved",
   "date": "2026-09-12",
   "user_confirmation": "作为标准表情保存吧",
-  "count": 110,
+  "count": 113,
   "entries": [
     {
       "id": "neutral",
@@ -669,6 +669,27 @@
       "label": "焦急含食",
       "preset": "expressions/presets/mouth_full_worried.json",
       "note": "WT-26 worried-brow variant of mouth_full (brow.worry_calm e77797ddf6/2209438ee6 + mouth.cheek_stuffed 75895f2043, 2026-12-10)"
+    },
+    {
+      "id": "crooked_sneer",
+      "code": "F19",
+      "label": "歪嘴冷笑",
+      "preset": "expressions/presets/crooked_sneer.json",
+      "note": "WT-32 project design, pending user review"
+    },
+    {
+      "id": "snarl",
+      "code": "F20",
+      "label": "怒目低吼",
+      "preset": "expressions/presets/snarl.json",
+      "note": "WT-32 project design, pending user review"
+    },
+    {
+      "id": "braced_glare",
+      "code": "F21",
+      "label": "强撑凶相",
+      "preset": "expressions/presets/braced_glare.json",
+      "note": "WT-32 project design, pending user review"
     }
   ],
   "deferred_ids": [],
@@ -915,7 +936,7 @@
     "expressions/presets/ashamed.json": "5c5172cdf479696679488b9635ef0dbcc5915aeb1c859eaf99858a5b0f4cce8d",
     "expressions/parts/37c1543499c07ab08f91.png": "f7ffbf677443a8c8e0339a176bacf460e3eb168a1cf3bf55a59dc9113d5dd2e1",
     "expressions/presets/sparkle.json": "e94da340d1c33b289c5ed508e0b2119fe2dd0beddbacbf81e6a8d6d6f2c2b258",
-    "expressions/parts/index.json": "b1a1b6f56d167cc9567acb297b8743ffaaeb5aa27e7429f3c5ebd739dddba060",
+    "expressions/parts/index.json": "15d58ca796b758a924d5b1f8cbf47031ec7806fc737c43d3fa0694e07ac0971b",
     "expressions/presets/frozen.json": "cddb45c415709c9410b5da4fe7fb53d31e25c170a9ad177a4c6692a42a42346e",
     "expressions/presets/glazed_teary.json": "11f331d2d305eb23ffd9221e7eeb51104db95f97f25fc2623ccfcf4867acd515",
     "expressions/presets/glazed_teary_b.json": "7edda64eebc1f6fcff064b8ac38687c4f7442f25242a5a9eed63dfcc7a06b4ec",
@@ -931,6 +952,21 @@
     "expressions/parts/7fd69447eb569cea9cc0.png": "370c35e3fdcaf75ef53992cb010bd75830875d461dc7218d5dd382d6b4a47578",
     "expressions/parts/7454961f2ae5874b432a.png": "3daed88489dfbac89af42bc8eea1d6a1446d4e9b35c8c5498ff445ec1d15801b",
     "expressions/parts/75895f20439994b493f3.png": "ed79baf4ce7686e865ce4a7a818cd4cef0d15197070f833f63c1a07e8bcf5065",
+    "expressions/presets/crooked_sneer.json": "06ee45beeb942469d883aca2e2d20c58c3bd307efb3f4ac0d341e0f030d3fe56",
+    "expressions/thumbnails/crooked_sneer.png": "3f66b2cfe2623948704fb5f4ceedca02176e2a86b8c4bc76a26fe8a845ae5ea9",
+    "expressions/parts/8631516433ab489cdbe4.png": "018cd55480bbb7da57f6b36b076d69e6a700048a0cdfd922c68d95c649145aeb",
+    "expressions/parts/404fd505b52dc25a8db1.png": "ca9eaa7304a89f88bcb149e6894c226765e195f71985572b204e7eeb08eb2033",
+    "expressions/parts/8c992a6de70456b09297.png": "e6e1301ad5c8237673856c295eea6670389597f25fc39282de8323a520472ed6",
+    "expressions/presets/snarl.json": "6e3fa9369d9b34d1e6fa62355ccc663c38cbb87c922281eb59933e7e4ffc8c2a",
+    "expressions/thumbnails/snarl.png": "c2fd0655cf8e075a07987c0063e630ffdc544c18e41fc65242a5db419bd0d6b2",
+    "expressions/parts/5394ec0d4d9d5eea39cd.png": "b179b57f11d16a685a18e9991e74617e555904104e732e716af1c2e067825638",
+    "expressions/parts/2f2a359a388ab0126718.png": "be1aa9ec5d7eb7676573fabb086150354c81a1d28e45f6c1c607fd04fbd3ae05",
+    "expressions/parts/a50bbacb884a33632a90.png": "71e2980036c382f63031915c8ab94fe6af1989da5c39ab4364464b8744f6b077",
+    "expressions/presets/braced_glare.json": "702b1544a15e5196d1feb876c75425063dc48306d77c1d2de6ef0c53b4d0e78b",
+    "expressions/thumbnails/braced_glare.png": "895b1b5de88b0baf15781f2732ce7cd70e172108d3e1339c2351a3105e2805ad",
+    "expressions/parts/324d1b4f60e196f60ac2.png": "f1b37ed7573722233a8ee93521a83e9505b9f7342770bc3a08935aacbd39f8e4",
+    "expressions/parts/bed31d9fe0c828d5ea43.png": "968d8da550a04c4b7139efa794897ce77d99a95dcab31605e28d5bf39f2993a9",
+    "expressions/parts/d14ee88d41d856cc6297.png": "1a28c0430c8ac4fa0177f05c7aa6b89c4fbf6879510fd6157e9a0cce1e8f4f1e",
     "expressions/thumbnails/pursed.png": "b81ef0b2de5f40dc708bbe619664f6c633be193ea3a0786f234e64ae20f9763d"
   },
   "exports": {
