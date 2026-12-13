@@ -13,7 +13,7 @@
   "exporter": "scripts/export_hat_interactions.py",
   "exporter_sha256": "3f459c6e30765f6bf023048eef95d3a9456cec4744a5e8e4dd03196a5c321c13",
   "runtime": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/hat_interactions.json",
-  "runtime_sha256": "14910edff3340eb88079f2cefd8fb2a4bde799adedffea19706cd3a412dfccf8",
+  "runtime_sha256": "2321af56d29247e8ff5160727e5cf0f31c234661adf4c57660a250521e9179a3",
   "sources": {
     "src/main/resources/assets/mcyukkuri/yukkuri/house_marisa.json": "9d90ee97fae0405b8dd46b3ce5d0bde76d9dd1e543e66f410495ccdafb28bd56",
     "src/main/resources/assets/mcyukkuri/yukkuri/marisa.json": "1b8f63ce2d969681b78dd720f3460d4080a1ac25e2814184e4409783293b8a6a",
