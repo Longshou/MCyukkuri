@@ -30,6 +30,7 @@ import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.action.Await;
 import io.github.longshou.mcyukkuri.motor.action.Beckon;
 import io.github.longshou.mcyukkuri.motor.action.Hop;
+import io.github.longshou.mcyukkuri.motor.action.HeadLeap;
 import io.github.longshou.mcyukkuri.motor.action.Paddle;
 import io.github.longshou.mcyukkuri.motor.surface.SeatTarget;
 import io.github.longshou.mcyukkuri.perception.Senses;
@@ -126,7 +127,7 @@ final class AquaticGoal extends Goal {
     /** An aquatic body, or the young of a parent whose hat is out; awake, not carried. Water belongs to the escape goal except
      *  while this drive's own reclaim owns the water way. */
     private boolean eligible() {
-        return body.isAlive() && !body.level().isClientSide && (!body.isInWaterOrBubble() || landing() || ownsWaterWay())
+        return body.isAlive() && !body.level().isClientSide && (!body.isInWaterOrBubble() || landing() || ownsWaterWay() || body.motor().current() instanceof HeadLeap)
                 && !body.life().isSleeping() && !heldInBraidOrMouth() && !body.family().carry().setDownDue()
                 && (body.profile().aquatic() || AquaticLife.parent(body) != null);
     }
