@@ -160,7 +160,7 @@ final class AquaticGoal extends Goal {
     @Override public void stop() { drive().stop("aquatic_goal_stop"); }
 
     @Override public boolean isInterruptable() {
-        if (landing()) return false;
+        if (landing() || body.motor().current() instanceof HeadLeap leap && !leap.interruptible()) return false;
         var runner = drive == null ? null : drive.runner();
         if (runner == null || BehaviorContinuity.emergency(body) || body.family().birthRole() != null || body.careApproach().waiting()
                 || body.family().carry().setDownDue()) return true;
