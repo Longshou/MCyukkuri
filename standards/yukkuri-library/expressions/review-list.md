@@ -67,7 +67,7 @@ O 为原有版，N 为新增配方；标准认可范围见 [标准集合](../pro
 | N052 | 睁眼哭喊 · 泪帧 B | 新增 | open_cry_b |
 | N053 | 睁眼抿嘴 | 新增 | pursed |
 | N054 | 咀嚼张嘴 | 新增 | chewing |
-| N055 | 咀嚼闭嘴 | 新增 | chewing_closed |
+| N055 | 咀嚼闭嘴 | 新增 | mouth_full |
 | N056 | 难吃缩嘴 | 新增 | bad_taste_small |
 | N057 | 难吃闭嘴 | 新增 | bad_taste_closed |
 | N058 | 不满凝视 | 新增 | angry_stare |

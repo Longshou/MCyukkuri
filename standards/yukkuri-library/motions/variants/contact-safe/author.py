@@ -156,8 +156,7 @@ def support_points(model):
     return np.unique(np.array(points), axis=0)
 
 
-def compile_revision(model, cfg, face, cache=None):
-    """face: {'mouth_patch': {index, vertices} | None}; only the mouth patch of the derived face is kept."""
+def compile_revision(model, cfg, cache=None):
     names = {b['name']: i for i, b in enumerate(model['bones'])}
     root = names['root']; pivot = model['bones'][root]['pivot']
     assert model['bones'][root]['parent'] == names['world_motion']
@@ -257,12 +256,9 @@ def compile_revision(model, cfg, face, cache=None):
     else:
         result.update(braid_follow(model, cfg, result))
         result = finish_chain(model, cfg, result, owned)
-    revision = {'bone_names': [b['name'] for b in model['bones']], 'clips': result,
-                'patch_source': {'cheek_puff': 'neutral'},
-                'body_height': height, 'hop_height': height*cfg['hop_height_body_ratio']}
-    if face.get('mouth_patch'):
-        revision['expression_patches'] = {'cheek_puff': [face['mouth_patch']]}
-    return revision
+    return {'bone_names': [b['name'] for b in model['bones']], 'clips': result,
+            'patch_source': {'cheek_puff': 'puff_open'},
+            'body_height': height, 'hop_height': height*cfg['hop_height_body_ratio']}
 
 
 def finish_chain(model, cfg, clips, owned):

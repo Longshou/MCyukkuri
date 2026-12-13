@@ -146,10 +146,10 @@
     },
     "chewing_closed": {
       "source": "standards/yukkuri-library/assembled/reimu/textures/chewing_closed.png",
-      "source_sha256": "3dd210a8dcfd1ee8a295760c092a3d45d75add75fe6208d2926425f1c5ac4db9",
+      "source_sha256": "a5a86e78ed48cbd971eb8d3a2e98f77b83d31de2e1d2f21be30c2ec3d2c14297",
       "snapshot": "art/source/rounded-runtime/reimu_deibu/textures/chewing_closed.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/reimu_deibu/chewing_closed.png",
-      "sha256": "6e7746b14a5457e54dff591e79ecabb5121688d735ca33e282e77b25fee2d757",
+      "sha256": "3a0df24d48c44104e443f84d2a6372b525fcf389a0d292934e41430b99989450",
       "mature_face": true
     },
     "satisfied": {

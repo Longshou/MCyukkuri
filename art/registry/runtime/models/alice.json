@@ -146,10 +146,10 @@
     },
     "chewing_closed": {
       "source": "standards/yukkuri-library/assembled/alice/textures/chewing_closed.png",
-      "source_sha256": "4d0d9806e80f7bc1088238fbe195babf15015a214578b6c66c53f5f32d2eb445",
+      "source_sha256": "9effe854ba0fd8683e80dbbcba21db50cd42d7139a2f633a380e84142cf6d942",
       "snapshot": "art/source/rounded-runtime/alice/textures/chewing_closed.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/alice/chewing_closed.png",
-      "sha256": "4d0d9806e80f7bc1088238fbe195babf15015a214578b6c66c53f5f32d2eb445",
+      "sha256": "9effe854ba0fd8683e80dbbcba21db50cd42d7139a2f633a380e84142cf6d942",
       "mature_face": false
     },
     "satisfied": {
@@ -178,10 +178,10 @@
     },
     "puff": {
       "source": "standards/yukkuri-library/assembled/alice/textures/puff.png",
-      "source_sha256": "39166285f749b8e86963dafa7093ca5314f6ea1c3ddb8af715f603ee9cc975ae",
+      "source_sha256": "e665a3c377e404e46ffab384a4aed73f4c1a18ed8249ee4b3a8c8bd213178c40",
       "snapshot": "art/source/rounded-runtime/alice/textures/puff.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/alice/puff.png",
-      "sha256": "39166285f749b8e86963dafa7093ca5314f6ea1c3ddb8af715f603ee9cc975ae",
+      "sha256": "e665a3c377e404e46ffab384a4aed73f4c1a18ed8249ee4b3a8c8bd213178c40",
       "mature_face": false
     }
   }

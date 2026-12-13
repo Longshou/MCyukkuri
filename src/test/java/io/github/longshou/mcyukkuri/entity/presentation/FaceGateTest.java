@@ -125,6 +125,13 @@ class FaceGateTest {
         assertEquals("horrified", show(gate, "horrified", 2, TYPICAL));
     }
 
+    @Test void aDampedSmileFallsToAPlainFaceNotTheWorkFace() {
+        var gate = new FaceGate();
+        show(gate, "teary", 0, TYPICAL);
+        assertEquals("neutral", show(gate, "closed_smile", 1, TYPICAL), "the nearest calmer look, never pursed (E3)");
+        assertEquals("neutral", gate.peek("closed_smile", 1, TYPICAL));
+    }
+
     @Test void aPlainFaceAfterTheCryIsNotMadeSadButASmileIs() {
         var gate = new FaceGate();
         show(gate, "teary", 0, TYPICAL);
@@ -151,6 +158,12 @@ class FaceGateTest {
         var gate = new FaceGate();
         gate.limit("teary", false, false, 0, TYPICAL);
         assertEquals("happy", show(gate, "happy", 1, TYPICAL), "a hungry face leaves no low");
+    }
+
+    @Test void aPantIsNotAFeeling() {
+        var gate = new FaceGate();
+        assertEquals("teary_pant", gate.limit("teary_pant", false, true, 0, TYPICAL), "a calm body out of breath shows the exhaust face");
+        assertEquals("happy", show(gate, "happy", 1, TYPICAL), "the pant is a body state and leaves no low (T1)");
     }
 
     @Test void veryGoodFoodLiftsTheCeilingForAWhileLessForTheComposed() {

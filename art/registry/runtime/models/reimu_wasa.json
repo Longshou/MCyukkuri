@@ -147,10 +147,10 @@
     },
     "chewing_closed": {
       "source": "standards/yukkuri-library/assembled/reimu/textures/chewing_closed.png",
-      "source_sha256": "3dd210a8dcfd1ee8a295760c092a3d45d75add75fe6208d2926425f1c5ac4db9",
+      "source_sha256": "a5a86e78ed48cbd971eb8d3a2e98f77b83d31de2e1d2f21be30c2ec3d2c14297",
       "snapshot": "art/source/rounded-runtime/reimu_wasa/textures/chewing_closed.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa/chewing_closed.png",
-      "sha256": "3dd210a8dcfd1ee8a295760c092a3d45d75add75fe6208d2926425f1c5ac4db9",
+      "sha256": "a5a86e78ed48cbd971eb8d3a2e98f77b83d31de2e1d2f21be30c2ec3d2c14297",
       "mature_face": false
     },
     "satisfied": {
@@ -179,10 +179,10 @@
     },
     "puff": {
       "source": "standards/yukkuri-library/subspecies/reimu-dos/assembled/reimu_wasa/textures/puff.png",
-      "source_sha256": "6f552445904668732a2214e1e49344f774e60afe450cbf28662580a07a4723e3",
+      "source_sha256": "c34706ff888bb40113fe0e9e204f46791c99ec046f2a0a4e7acd13afd1c6c95b",
       "snapshot": "art/source/rounded-runtime/reimu_wasa/textures/puff.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa/puff.png",
-      "sha256": "6f552445904668732a2214e1e49344f774e60afe450cbf28662580a07a4723e3",
+      "sha256": "c34706ff888bb40113fe0e9e204f46791c99ec046f2a0a4e7acd13afd1c6c95b",
       "mature_face": false
     }
   }

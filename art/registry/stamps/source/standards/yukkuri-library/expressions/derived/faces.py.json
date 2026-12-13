@@ -4,8 +4,8 @@
   "path": "standards/yukkuri-library/expressions/derived/faces.py",
   "args": [],
   "code": {
-    "standards/yukkuri-library/expressions/derived/faces.py": "69d46bcc1374d6f5b925308e94ef0fd0abcdce33",
-    "standards/yukkuri-library/tools/face_palette.py": "63c17be66f2593b5133a44ba8c94de83c63ced29"
+    "standards/yukkuri-library/expressions/derived/faces.py": "0da4f8d74a951335cd139486dd857ed03a772421",
+    "standards/yukkuri-library/tools/face_palette.py": "6712237755fa9f1ecb339aeb83108d7d28ec5046"
   },
   "inputs": {
     "files": {
@@ -41,12 +41,7 @@
     "files": {}
   },
   "read_patterns": [
-    "src/main/resources/assets/mcyukkuri/yukkuri/",
-    "standards/yukkuri-library/ecology/house-yukkuri/mesh_geometry.py",
-    "standards/yukkuri-library/geometry.py",
-    "standards/yukkuri-library/subspecies/predator/author_species.py",
-    "standards/yukkuri-library/subspecies/predator/species.json",
-    "standards/yukkuri-library/subspecies/predator/species_geometry.py"
+    "src/main/resources/assets/mcyukkuri/yukkuri/"
   ],
   "reads": {
     "files": {
@@ -74,12 +69,7 @@
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_sparse.json": "11f9c0b0293a24cc172192503ec80c48ea4f5ac2",
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa.json": "92993ded5ad55f5e029ca674e6fb15295fe02a99",
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa_deibu.json": "703c46500c06183d7fc5fec9183762d62477646d",
-      "src/main/resources/assets/mcyukkuri/yukkuri/remilia.json": "5411bbbf09020477d7ee08c431b68b88135f9a98",
-      "standards/yukkuri-library/ecology/house-yukkuri/mesh_geometry.py": "a3b2b286f4c6a4326b5f28c278b126e7b4973edf",
-      "standards/yukkuri-library/geometry.py": "3003d74495ddd26a33f6f51d3313c02d2626f85e",
-      "standards/yukkuri-library/subspecies/predator/author_species.py": "b62077fd88e41a819f670821e4e4cd2321c70742",
-      "standards/yukkuri-library/subspecies/predator/species.json": "c55d1c25161c438b1113acc2f76b2e1cab7c8d13",
-      "standards/yukkuri-library/subspecies/predator/species_geometry.py": "2f817bc5bb618370204717ccfa50ca21ffdcb935"
+      "src/main/resources/assets/mcyukkuri/yukkuri/remilia.json": "5411bbbf09020477d7ee08c431b68b88135f9a98"
     }
   },
   "listed": {},
@@ -87,8 +77,8 @@
   "ledger": {
     "path": "standards/yukkuri-library/expressions/derived/manifest.json",
     "kind": "derived_faces",
-    "blob": "5326c4547d7b8bd5cab3125591136f0ead0480e7",
+    "blob": "83f8d32fba72cc48c705d6225792c2a33847f38a",
     "inputs_digest": "1c43700f8aaff6bf235e3b3fac41487afc31793af80be3c0581131bb3a1304e6",
-    "outputs_digest": "de26981d6c8d96e7ad755db0fa2b70a7ca25424239781c7c08533e80d8b536fc"
+    "outputs_digest": "5e04237e182bd4ddbf2600ded007e7f8e4d13872282279eedabdf52f3c2532ce"
   }
 }

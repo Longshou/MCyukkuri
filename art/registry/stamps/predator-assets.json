@@ -6,15 +6,15 @@
   "code": {
     "scripts/export_predator_assets.py": "8fdad69da51e56705bd874b4dac6cc195fe482d3",
     "scripts/export_registry.py": "462ef7bdb985bd9b343bc491bdfa295d023628a9",
-    "standards/yukkuri-library/subspecies/predator/author_species.py": "b62077fd88e41a819f670821e4e4cd2321c70742",
+    "standards/yukkuri-library/subspecies/predator/author_species.py": "4cde4d98dd246773887723c36135446fdcd5228f",
     "standards/yukkuri-library/subspecies/predator/species_geometry.py": "2f817bc5bb618370204717ccfa50ca21ffdcb935"
   },
   "inputs": {
     "buckets": {
-      "standards/yukkuri-library/subspecies/predator/": "1051910c109c507a146bcb30edbbab4d73d1034db576bb45c29992ff550ef1d5",
-      "standards/yukkuri-library/subspecies/predator/assembled/flandre/": "c86112ede98df12ada54808abd03a045b05f543944fecd1918c821ef82316339",
+      "standards/yukkuri-library/subspecies/predator/": "61809807abab3f6d623446d00f29aea0cc1a39a652d8708886bba5d548793d91",
+      "standards/yukkuri-library/subspecies/predator/assembled/flandre/": "bac82d560460ab0ec885a8eed58ad70e2a0d5d39af5c152a80796950a438074a",
       "standards/yukkuri-library/subspecies/predator/assembled/predator_remilia/": "8cbf5f0c895a10d1f7956ad7ea352160b8804a437e1cafdea115464dabd38405",
-      "standards/yukkuri-library/subspecies/predator/assembled/remilia/": "5f6a0b92144c27c241315f9ba4671cd7b506bed58484d4738eb304dbfe16a3e9"
+      "standards/yukkuri-library/subspecies/predator/assembled/remilia/": "b89471514feae8b3307e6c8dc981eac445e04545f44796a0d7d7f3029e4882de"
     }
   },
   "outputs": {
@@ -40,7 +40,7 @@
       "standards/yukkuri-library/ecology/house-yukkuri/config.json": "ac59ed426a17b3dbdce9bb1c09be0a453662e27b",
       "standards/yukkuri-library/ecology/house-yukkuri/mesh_geometry.py": "a3b2b286f4c6a4326b5f28c278b126e7b4973edf",
       "standards/yukkuri-library/geometry.py": "3003d74495ddd26a33f6f51d3313c02d2626f85e",
-      "standards/yukkuri-library/tools/face_palette.py": "63c17be66f2593b5133a44ba8c94de83c63ced29"
+      "standards/yukkuri-library/tools/face_palette.py": "6712237755fa9f1ecb339aeb83108d7d28ec5046"
     }
   },
   "listed": {},
@@ -48,8 +48,8 @@
   "ledger": {
     "path": "art/source/predator-runtime/provenance.json",
     "kind": "predator",
-    "blob": "d1755fe07bfd3fe8bd4db87e1dafb3e0e8cb299e",
-    "inputs_digest": "00463850e37a9fa0525bef6b9af3612b63992571ea55851e8a15decf593f9cee",
-    "outputs_digest": "356df7d686ad3260458355c118e2074eb7265fc48a24cec2a3cad2028f450e74"
+    "blob": "bf6ab88ceaca153bf714b2e0f075fe9fd78be13d",
+    "inputs_digest": "ebd21912ef7f11fec6969eae6f9d178c997cb1570b1a4d1ab3cf727af9d0c426",
+    "outputs_digest": "8e10e780b42c94219ff7adafe482db47f86a27c92ad2ebc2fdaf0cd77dd8a5e4"
   }
 }

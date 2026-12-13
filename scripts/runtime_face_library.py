@@ -143,6 +143,8 @@ def outputs(bases=False):
                 composed = compose_preset(model, preset, ROOT/row['neutral_source'], common, with_texture=False)
             if changed or composed[1]:
                 patches[name] = composed[1]
+        textures = ASSETS/'textures/entity'/ident
+        files[textures/'chewing_closed.png'] = files[textures/'mouth_full.png']
         models[ident] = dict(bone_names=[b['name'] for b in model['bones']],clips={},
                             expression_patches=patches,
                             selectable=sorted(set(faces)|set(row['existing_textures'])|set(row['legacy_faces'])))

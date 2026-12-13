@@ -39,7 +39,7 @@
           "faces": [
             [
               0,
-              "chewing_closed"
+              "pursed"
             ]
           ]
         }
@@ -55,7 +55,7 @@
           "faces": [
             [
               0,
-              "chewing_closed"
+              "pursed"
             ]
           ]
         }
@@ -117,28 +117,24 @@
               "chewing"
             ],
             [
-              0.1,
-              "chewing_closed"
+              0.2,
+              "mouth_full"
             ],
             [
-              0.3,
+              0.4,
               "chewing"
             ],
             [
-              0.5,
-              "chewing_closed"
+              0.6,
+              "mouth_full"
             ],
             [
-              0.7,
+              0.8,
               "chewing"
             ],
             [
-              0.9,
-              "chewing_closed"
-            ],
-            [
-              1.1,
-              "chewing"
+              1,
+              "mouth_full"
             ]
           ]
         }
@@ -157,28 +153,24 @@
               "chewing"
             ],
             [
-              0.1,
-              "chewing_closed"
+              0.2,
+              "mouth_full"
             ],
             [
-              0.3,
+              0.4,
               "chewing"
             ],
             [
-              0.5,
-              "chewing_closed"
+              0.6,
+              "mouth_full"
             ],
             [
-              0.7,
+              0.8,
               "chewing"
             ],
             [
-              0.9,
-              "chewing_closed"
-            ],
-            [
-              1.1,
-              "chewing"
+              1,
+              "mouth_full"
             ]
           ]
         }
@@ -267,28 +259,24 @@
               "chewing"
             ],
             [
-              0.1,
-              "chewing_closed"
+              0.2,
+              "mouth_full"
             ],
             [
-              0.3,
+              0.4,
               "chewing"
             ],
             [
-              0.5,
-              "chewing_closed"
+              0.6,
+              "mouth_full"
             ],
             [
-              0.7,
+              0.8,
               "chewing"
             ],
             [
-              0.9,
-              "chewing_closed"
-            ],
-            [
-              1.1,
-              "chewing"
+              1,
+              "mouth_full"
             ]
           ]
         }
@@ -307,28 +295,24 @@
               "chewing"
             ],
             [
-              0.1,
-              "chewing_closed"
+              0.2,
+              "mouth_full"
             ],
             [
-              0.3,
+              0.4,
               "chewing"
             ],
             [
-              0.5,
-              "chewing_closed"
+              0.6,
+              "mouth_full"
             ],
             [
-              0.7,
+              0.8,
               "chewing"
             ],
             [
-              0.9,
-              "chewing_closed"
-            ],
-            [
-              1.1,
-              "chewing"
+              1,
+              "mouth_full"
             ]
           ]
         }
@@ -344,7 +328,7 @@
           "faces": [
             [
               0,
-              "chewing_closed"
+              "mouth_full"
             ],
             [
               0.6,
@@ -363,7 +347,7 @@
             ],
             [
               0.2,
-              "chewing_closed"
+              "mouth_full"
             ]
           ]
         }
@@ -792,7 +776,7 @@
           "faces": [
             [
               0,
-              "chewing_closed"
+              "pursed"
             ],
             [
               0.9,
@@ -1071,31 +1055,7 @@
           "faces": [
             [
               0,
-              "chewing"
-            ],
-            [
-              0.1,
-              "chewing_closed"
-            ],
-            [
-              0.3,
-              "chewing"
-            ],
-            [
-              0.5,
-              "chewing_closed"
-            ],
-            [
-              0.7,
-              "chewing"
-            ],
-            [
-              0.9,
-              "chewing_closed"
-            ],
-            [
-              1.1,
-              "chewing"
+              "pursed"
             ]
           ]
         }
@@ -1223,31 +1183,7 @@
           "faces": [
             [
               0,
-              "chewing"
-            ],
-            [
-              0.1,
-              "chewing_closed"
-            ],
-            [
-              0.3,
-              "chewing"
-            ],
-            [
-              0.5,
-              "chewing_closed"
-            ],
-            [
-              0.7,
-              "chewing"
-            ],
-            [
-              0.9,
-              "chewing_closed"
-            ],
-            [
-              1.1,
-              "chewing"
+              "pursed"
             ]
           ]
         }
@@ -3031,7 +2967,7 @@
           "faces": [
             [
               0,
-              "chewing_closed"
+              "pursed"
             ],
             [
               0.9,
@@ -4821,16 +4757,12 @@
               "pursed"
             ],
             [
-              0.5,
-              "chewing_closed"
-            ],
-            [
               1.0,
               "squeezed_cry_tears"
             ],
             [
               1.5,
-              "chewing_closed"
+              "pursed"
             ]
           ]
         }
@@ -4897,10 +4829,6 @@
               "pursed"
             ],
             [
-              0.5,
-              "chewing_closed"
-            ],
-            [
               1.0,
               "cold"
             ]
@@ -4919,10 +4847,6 @@
             [
               0,
               "pursed"
-            ],
-            [
-              0.5,
-              "chewing_closed"
             ],
             [
               1.0,
@@ -8996,9 +8920,7 @@
   "predator_faces": {
     "closed_smile": "happy",
     "satisfied": "happy",
-    "open_smile": "happy",
-    "chewing": "neutral",
-    "chewing_closed": "neutral"
+    "open_smile": "happy"
   },
   "families": {
     "fear": {

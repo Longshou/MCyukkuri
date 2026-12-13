@@ -146,10 +146,10 @@
     },
     "chewing_closed": {
       "source": "standards/yukkuri-library/assembled/chen/textures/chewing_closed.png",
-      "source_sha256": "a5f6d3b49b439bea3533601570982239cc60b6d13baa476582a9207acf41a871",
+      "source_sha256": "85b80d8bcad20c7ea3a36d5ad6734a8df3d391e5de290c6058120452fc3206ec",
       "snapshot": "art/source/rounded-runtime/chen/textures/chewing_closed.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/chen/chewing_closed.png",
-      "sha256": "a5f6d3b49b439bea3533601570982239cc60b6d13baa476582a9207acf41a871",
+      "sha256": "85b80d8bcad20c7ea3a36d5ad6734a8df3d391e5de290c6058120452fc3206ec",
       "mature_face": false
     },
     "satisfied": {
@@ -178,10 +178,10 @@
     },
     "puff": {
       "source": "standards/yukkuri-library/assembled/chen/textures/puff.png",
-      "source_sha256": "580cf04668bf65e1c95a9ee8345b074ec08f044f98edc5ff550aee94c7298983",
+      "source_sha256": "1def33e077cbe1b97a88b8833f85b70892df252f3180b9a61d14aab8f8162cdb",
       "snapshot": "art/source/rounded-runtime/chen/textures/puff.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/chen/puff.png",
-      "sha256": "580cf04668bf65e1c95a9ee8345b074ec08f044f98edc5ff550aee94c7298983",
+      "sha256": "1def33e077cbe1b97a88b8833f85b70892df252f3180b9a61d14aab8f8162cdb",
       "mature_face": false
     }
   }

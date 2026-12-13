@@ -116,7 +116,7 @@
 
 - 流浪匪帮（WT-32 `bandit_roam`、DN-13 `den_raid`）：复测失败（12-13 `bandit_roam`、`den_raid`，录像 `6ea0c0163`）。12-13：「匪帮需要有一些独特的特征区分 符合匪帮气质」；12-13 `bandit_roam`：「跟班哭脸 不符合匪帮」「跟班不应该是固定哭泣脸，不符合匪帮形象。匪帮要做新的比较凶悍的表情」；`den_raid`：「根据数值 原住民选择退缩或者噗咕 然后展开后续演出 可以复用已有的动作后，根据具体场景做调整」「要根据数值 被抢劫方和抢劫方有互动 比如胆小的胆怯 胆大的噗咕等 延伸出后续演出」。外观方案 C（拾荒流寇派）已实现待复测（wp-bandit-look：老大保真破头饰、低自尊跟班戴垃圾头饰、泥尘旧疤、按数值分化的平静脸，见 wild-ecology 匪帮外观；WT-32、DN-13 已按匪帮数值布景）。修法（d6c89609e、24a148fed）：匪帮随营地移动、雨夜借遮蔽；踩点可见预警后招呼同伙，真实接触粮堆，饿极当场吃、半饿叼一份逃到 10–16 格外得意吃；住户只对目击的小偷驱赶或发抖，事后看空粮堆收尾；同一洞失败递增回避。缺口：`den_raid` 偶发一刻馋相（4 次 1 次，主线 3/3）；掉落甜瓜短暂挡住拾取；帽檐穿过邻伴蝴蝶结（美术）；夜间、读档中途逃跑、被打断搬运未单独布景。
 
-- 抿嘴兜底（E3、T1）：未做。惊吓逃跑中喘气时 `breathless` 把恐惧的脸画成 `pursed`（`pred_range_watch` 灵梦 t=7266、9950）；`FaceGate` 最低档在情绪低谷后把 `closed_smile` 等压成 `pursed`（`rump_dance_boat` t=7251、7312、7390）。按当时情绪选喘气脸与低谷兜底脸，抿嘴只留给用力。
+- 抿嘴兜底（E3、T1）：已接入待试玩。惊吓逃跑中喘气时 `breathless` 把恐惧的脸画成 `pursed`（`pred_range_watch` 灵梦 t=7266、9950）；`FaceGate` 最低档在情绪低谷后把 `closed_smile` 等压成 `pursed`（`rump_dance_boat` t=7251、7312、7390）。修法（944ba1ce3、420fbf92b）：演出层 `PresentationArbiter.breathless` 惊慌时保留 `panicFace`、有情绪过程时保留该阶段脸，平静才用 `teary_pant`（注册表 `exhausted` 标签）；`gate_upper` 最低一级改 `neutral`，低谷后的笑容落 `neutral`／`satisfied`／族最低档（`side_teary`、`hmph`、`confused_small`）；新演出行片段自成新拍，舞脸首刻即 `happy` → `pred_range_watch` 1/1（逃跑 887 刻无 `pursed`）、`rump_dance_boat` 1/1（舞 91/91 `happy`，脸闸 6 次替换均无 `pursed`）。
 
 - 护尸（BD-17 `carrion`）：未做。12-07 `f5b85409e`：「BD17 这些场景触发条件太苛刻了 这里留个todo 其他生物来食用尸体的时候也有类似护尸反应」。
 

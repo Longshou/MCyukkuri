@@ -1018,7 +1018,7 @@ def _row_slices(root, row, snap):
         return in_slices, out_slices
 
     if ident == 'motion-corrections':
-        # export_motion_corrections.py reads pixels only for neutral/angry/puff, plus the list of expression PNG names.
+        # The motion exporter copies puff_open and checks available expression PNG names.
         from motion_compile_cache import fingerprint as cache_fp
         tex_names = [p for p in snap.files_under(ASSETS + '/textures/entity/') if p.endswith('.png')]
         in_slices['texture_names'] = cache_fp(tex_names)
@@ -1361,11 +1361,9 @@ def _compute_stamp(root, row, snap, outputs_map=None, trace=None, recorded=None)
                 continue
             input_paths.append(p)
     if ident == 'motion-corrections':
-        # Explicit pixel inputs for cheek_puff derivation and eye ink sampling.
-        for name in ('neutral.png', 'angry.png', 'puff.png'):
-            for p in snap.match_pattern(f'{ASSETS}/textures/entity/*/{name}'):
-                if p not in excluded_exact:
-                    input_paths.append(p)
+        for p in snap.match_pattern(f'{ASSETS}/textures/entity/*/puff_open.png'):
+            if p not in excluded_exact:
+                input_paths.append(p)
 
     in_slices, out_slices = _row_slices(root, row, snap)
 
