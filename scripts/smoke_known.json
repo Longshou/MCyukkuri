@@ -238,8 +238,16 @@
       "scene": "marisa_explore",
       "signature": ".",
       "check": null,
-      "todo": "marisa_explore（WT-12）：门外的子油被判走丢、家人把窝门一格守住，队员不应召、队长进不了窝放宝物；家庭层修复包 wp-family-know 修完后删除本条。",
+      "todo": "marisa_explore（WT-12）：家庭层按记忆判断已修（wp-family-know），仍偶发队长在窝口放下宝物没带进窝、回家缺得意脸；根因排查中，修好后删除本条。",
       "since": "a28ded976"
+    },
+    {
+      "id": "36",
+      "scene": "den_family",
+      "signature": "child complained about the smell at N before its grief faded",
+      "check": null,
+      "todo": "den_family：子油在悲伤尚未平复时先嫌弃遗体臭味（主线 d39ba10fa 同样失败，colab-20261213-173655-a766），哀伤与尸臭回避的先后待查。",
+      "since": "d39ba10fa"
     }
   ]
 }
