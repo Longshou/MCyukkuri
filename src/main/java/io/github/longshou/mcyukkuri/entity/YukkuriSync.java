@@ -389,6 +389,8 @@ final class YukkuriSync {
      * a body that cannot spring plays idle in place of a hop clip.
      */
     private String clipFor(String id) {
+        // A predator never puffs (user 12-13): its threat is its wings and stare, so a puff clip asked of it plays as standing still.
+        if (owner.getVariant().isPredator() && YukkuriAction.puffClip(id)) id = YukkuriAction.IDLE.id();
         if (!owner.level().isClientSide) {
             String wanted = owner.presentedFace(), face = owner.shownFace();
             String fitting = PresentationFit.clipFor(PresentationFit.RULES, id, face, !face.equals(wanted));

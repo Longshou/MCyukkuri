@@ -173,7 +173,7 @@ public final class PresentationArbiter {
         result.publish();
         publishMoment(id);
         var e = state.owner();
-        String want = face(id);
+        String want = noPuff(e, face(id));
         String gatedWant = e.level().isClientSide ? want : gated(id, want);
         String shown = e.level().isClientSide ? want : enforced(e, gatedWant);
         wantedFace = want;
@@ -410,6 +410,10 @@ public final class PresentationArbiter {
 
     // ==== face precedence ====
     /** Walks {@link FacePrecedence} top to bottom: the first source with a face wins. */
+    /** A predator never puffs its cheeks (user 12-13): the threat it shows is the open-mouthed stare, whichever source asked for a puff face. */
+    private static String noPuff(YukkuriEntity e, String face) {
+        return e.getVariant().isPredator() && YukkuriAction.puffFace(face) ? StateOverrides.activity("hunt.stare") : face;
+    }
     private String face(String source){
         var e=state.owner();
         exempt=false;feeds=true;

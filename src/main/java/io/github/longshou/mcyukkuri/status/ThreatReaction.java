@@ -32,6 +32,7 @@ import java.util.Locale;
 import java.util.UUID;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.AbortableIterationConsumer;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -421,6 +422,16 @@ public final class ThreatReaction {
                 && !y.newbornStage() && y.groupInteraction().defense().respond(peer)) || y.myon().standGround(source))) {
             response.clear("struck");
             y.setPanicTicks(0);
+            return;
+        }
+        if (actor == null && source.is(DamageTypeTags.IS_FALL)) {
+            // Its own fall has no one to run from: it stays where it landed and plays the fall (the bold ache and try to rise, the timid cry),
+            // and whoever perceives it comes (the parent's visit, PredatorLife#groundVisit).
+            response.clear("struck");
+            y.setPanicTicks(0);
+            boolean bold = y.life().personality().boldness() >= 50;
+            Performances.play(y, bold ? "sad.wound_ache" : "sad.newborn_dropped", Facts.of("wounded"));
+            GameplayLog.event(y, "threat", "struck stance=STAY cause=fall loss={} boldness={}", loss, y.life().personality().boldness());
             return;
         }
         if (actor == null) {
