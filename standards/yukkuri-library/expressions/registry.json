@@ -744,25 +744,19 @@
         "tag": "glad",
         "intensity": 2,
         "verdict": "series",
-        "why": "eat clip alternates chewing and chewing_closed beats"
+        "why": "eat clip alternates chewing and mouth_full beats"
       }
     },
     "chewing_closed": {
-      "kind": "standard",
+      "kind": "derived",
       "family": "task",
       "rung": 0,
+      "builder": "scripts/runtime_face_library.py",
+      "reserved": "Fixed body texture slot copied from mouth_full. Eating clips use mouth_full directly.",
       "tags": [
         "chew"
       ],
-      "intensity": 1,
-      "reads_as": {
-        "blind": "disputed; viewed: closed smiling eyes over a chewing mouth",
-        "family": "joy",
-        "tag": "content",
-        "intensity": 1,
-        "verdict": "series",
-        "why": "eat clip beats; effort clips that use it break E3 (reported)"
-      }
+      "intensity": 1
     },
     "bad_taste_small": {
       "kind": "standard",
@@ -1412,7 +1406,6 @@
       "kind": "standard",
       "family": "task",
       "rung": 0,
-      "reserved": "user-approved neutral food-stuffed cheek face (C, 2026-12-08); P2a wires it via state_overrides mouth.full",
       "tags": [
         "hold"
       ],

@@ -7,7 +7,7 @@
     "donors": {
       "face_eye_left": "N001",
       "face_eye_right": "N001",
-      "face_mouth": "O10",
+      "face_mouth": "mouth.pursed",
       "face_effect_mouth": "N001",
       "face_brow_left": "N001",
       "face_blush_left": "N001",
@@ -27,7 +27,7 @@
     "face_brow_right": "expressions/parts/7b11ed6965bd64548cc5.png",
     "face_blush_right": "expressions/parts/bd95916065ebe3bd678c.png",
     "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
-    "face_mouth": "expressions/parts/2ac0998b079e19a52e85.png",
+    "face_mouth": "expressions/parts/ca4a4428e65d3f40b06e.png",
     "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
   },
   "sources": [

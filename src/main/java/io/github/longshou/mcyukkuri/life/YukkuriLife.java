@@ -1674,7 +1674,7 @@ public final class YukkuriLife {
         // The release tick still counts its toilet ticks: the relief reaction is the beat the body actually shows.
         if (entity.reactingTo("toilet_done")) { beat = "relief"; declared = "happy"; line = "toilet_done"; }
         else if (walkingToToilet()) { beat = leaked ? "leak" : "urge"; declared = urgeFace(); line = urgeLine; }
-        else if (toiletTicks > 0) { beat = toiletAccident ? "accident" : "strain"; declared = toiletAccident ? "teary" : "chewing_closed"; line = ""; }
+        else if (toiletTicks > 0) { beat = toiletAccident ? "accident" : "strain"; declared = toiletAccident ? "teary" : "pursed"; line = ""; }
         else { shownUrge = ""; urgeLine = ""; return; }
         long traceAt = entity.leakTraceAt();
         boolean skin = traceAt >= 0 && ExcitedLeak.opacity(shown, true, entity.level().getGameTime() - traceAt) > 0;

@@ -65,7 +65,7 @@
     "teary": {
       "source": "standards/yukkuri-library/subspecies/predator/assembled/flandre/textures/teary.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/flandre/teary.png",
-      "sha256": "c5d2eef713550e1d8a4ae418f53f920ac08de81e2e3d0e1fc22bad95e5c4b5b4"
+      "sha256": "94b0556c929f02b1435d7c9b5597dbd0b5b3052454b51664f78ae4715e46f3e8"
     },
     "drool": {
       "source": "standards/yukkuri-library/subspecies/predator/assembled/flandre/textures/drool.png",
@@ -90,7 +90,7 @@
     "angry": {
       "source": "standards/yukkuri-library/subspecies/predator/assembled/flandre/textures/angry.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/flandre/angry.png",
-      "sha256": "2f4dbf4b03d63ee2d33de3e13eca4aceb25f07b202c44a772d842d3cb3c2b4fa"
+      "sha256": "10d50dcc1680b380f02b900f2ec1636c4b22bc8fc3d1e4d0eced87859f1919b4"
     },
     "surprise": {
       "source": "standards/yukkuri-library/subspecies/predator/assembled/flandre/textures/surprise.png",

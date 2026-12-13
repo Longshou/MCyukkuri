@@ -54,7 +54,7 @@ class FaceFitTests(unittest.TestCase):
         self.assertIn('short-span', kinds(3.0, False, [[0, 0.2, 'smug'], [0.2, 3.0, 'angry']]))
 
     def test_closed_eye_chew_cycle_passes(self):
-        spans = [[i*0.2, i*0.2+0.2, f] for i, f in enumerate(['chewing', 'chewing_closed']*4)]
+        spans = [[i*0.2, i*0.2+0.2, f] for i, f in enumerate(['chewing', 'mouth_full']*4)]
         self.assertEqual(kinds(1.6, True, spans), [])
 
     def test_blink_between_one_look_passes(self):

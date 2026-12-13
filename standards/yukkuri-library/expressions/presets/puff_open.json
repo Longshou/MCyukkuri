@@ -5,14 +5,14 @@
   "recipe": {
     "source": "tools/author_face_redraw.py",
     "base": "neutral",
-    "note": "user-selected A (2026-12-08) with closed-eye puff mouth part itself: lowered standard neutral eyes out of bangs, standard angry V-brows 4a98859cf9/87649084e1 (1px #48352e y=2..5), mirrored standard #f4bda4 blushes 83cd598f7e/bd95916065, reused puff mouth 6f9e17f8ec (#805044) with puff face_mouth geometry_offsets"
+    "note": "Open eyes, angry V-brows, standard peach blush and mouth.pursed with the puff mouth offsets"
   },
   "parts": {
     "face_eye_left": "expressions/parts/d126c585f0291a16309c.png",
     "face_eye_right": "expressions/parts/d126c585f0291a16309c.png",
     "face_brow_left": "expressions/parts/4a98859cf98b258429a1.png",
     "face_brow_right": "expressions/parts/b264b54ca9cb1c185a10.png",
-    "face_mouth": "expressions/parts/2ac0998b079e19a52e85.png",
+    "face_mouth": "expressions/parts/ca4a4428e65d3f40b06e.png",
     "face_blush_left": "expressions/parts/83cd598f7e2b72f72b9b.png",
     "face_blush_right": "expressions/parts/bd95916065ebe3bd678c.png",
     "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
@@ -29,7 +29,7 @@
     }
   ],
   "status": "accepted",
-  "art": "Project design; user-approved puff_open redraw reusing closed-eye puff mouth part (A, 2026-12-09)",
+  "art": "Project design; open-eyed puff with pressed lips",
   "aliases": [],
   "origin": "project design",
   "review_pair": null,

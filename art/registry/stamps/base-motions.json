@@ -77,7 +77,7 @@
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli/ReviewProps.java": "1c4725fef30960498465f4ca4826db00504cae4d",
     "standards/yukkuri-library/body-standard/features/marisa-single-braid/check_runtime_clearance.py": "f82c85418875a03bb3692ba45d5138bdfe52212e",
     "standards/yukkuri-library/interactions/braid-water-rescue/author.py": "8c75d72815692d574414af8bfe7bad8ff6735268",
-    "standards/yukkuri-library/motions/variants/contact-safe/author.py": "bd656ac4a9aeb7d907a9a740211563ee71cb3b19",
+    "standards/yukkuri-library/motions/variants/contact-safe/author.py": "09440fc380d45490c05de661bfdf38d1e0ec187f",
     "standards/yukkuri-library/motions/variants/contact-safe/braid_chain.py": "cc4afdcad5f7e8c52363047d43d9507609b7b4e1",
     "standards/yukkuri-library/motions/variants/lore/aquatic_tools.py": "9b126652a0c48b5f9e57c715d97569dfc7ccfc41",
     "standards/yukkuri-library/motions/variants/lore/author.py": "8f87f8592592b37af4e743a27ff018f57a8f75a3",
@@ -193,10 +193,10 @@
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/hull_bounds/aquatic_basin_hat_turned.json": "aec24e39e00500f94eb310d72ffc8aa552c05c07",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/living.json": "60a8b738140ff5d4ec3b5cfffb237ee0304840fe",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json": "811d930212ddd14621533d292b754c0c799646b9",
-      "standards/yukkuri-library/expressions/registry.json": "39abf9f9eeccf26132f005319a7e1a7b6e2282a8",
+      "standards/yukkuri-library/expressions/registry.json": "4804a6f55990d3ba5c04d026a68a2939c9a144bd",
       "standards/yukkuri-library/interactions/braid-water-rescue/recipe.json": "2fa9118e2b0dc29029b972e4abecc53d215c9420",
-      "standards/yukkuri-library/interactions/toilet-contact/recipe.json": "6459c50228b1065d0cb2473ab14b145b128af06e",
-      "standards/yukkuri-library/motions/variants/contact-safe/recipe.json": "59ffdb413356a527b5d6adfb505fb456c77f2a7d"
+      "standards/yukkuri-library/interactions/toilet-contact/recipe.json": "de3f3d8d692defd53e8b96d4829d540de6908d64",
+      "standards/yukkuri-library/motions/variants/contact-safe/recipe.json": "c25aad774e749e27bc608f59ecb14374568bda25"
     }
   },
   "listed": {
@@ -211,7 +211,7 @@
     "java"
   ],
   "input_slices": {
-    "lore_recipe_slice": "43280450ed124f64910a150791a633acfeb3744ce67d82b1972f645471c8e898",
+    "lore_recipe_slice": "4d46a0adf69aa2b366df60c489b94b81f5d4b5ac672c2d27916d21c2ea754c28",
     "texture_names": "bf7509a89eae15844f47cfa513c41211d9f760f5fbe7402558a5fe934ac5c5c1"
   },
   "output_slices": {

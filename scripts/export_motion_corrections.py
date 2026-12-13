@@ -2,12 +2,11 @@
 
 Reads the contact-safe recipe and all selected runtime models with the placement
 fit spliced in (scripts/placement_fit.py), the meshes the game shows. Writes the motion
-resource, derived angry pouting cheek-puff face atlases and the source manifest.
+resource, copies of the open-eye puff atlases and the source manifest.
 --check is read-only. Never launches a game or UI.
 """
 from pathlib import Path
-import argparse, hashlib, io, json, math, runpy
-from PIL import Image
+import argparse, hashlib, json, runpy
 import placement_fit
 from motion_compile_cache import MotionCache
 import headless_server as server
@@ -30,111 +29,6 @@ def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest()
 def rel(path): return path.relative_to(ROOT).as_posix()
 
 
-def part(model, name):
-    index = [p['name'] for p in model['parts']].index(name)
-    return index, model['parts'][index]
-
-
-def part_vertices(model, name, patch=None):
-    index, p = part(model, name)
-    if patch and patch['index'] == index:
-        return patch['vertices']
-    return model['vertices'][p['start']*8:(p['start']+p['count'])*8]
-
-
-def uv_box(vertices, size):
-    front = [vertices[k:k+8] for k in range(0, len(vertices), 8) if vertices[k+7] < -.2]
-    return [round(min(v[3] for v in front)*size), round(min(v[4] for v in front)*size),
-            round(max(v[3] for v in front)*size), round(max(v[4] for v in front)*size)]
-
-
-def ink_points(vertices, image):
-    """Model-space (x, y) of every opaque texel corner on the decal's front faces."""
-    size = image.width; px = image.load(); points = []
-    for k in range(0, len(vertices), 24):
-        tri = [vertices[k+j*8:k+j*8+8] for j in range(3)]
-        if tri[0][7] >= -.2:
-            continue
-        a, b, c = tri
-        den = (b[4]-c[4])*(a[3]-c[3])+(c[3]-b[3])*(a[4]-c[4])
-        if abs(den) < 1e-12:
-            continue
-        for y in range(max(0, int(min(v[4] for v in tri)*size)), min(size, math.ceil(max(v[4] for v in tri)*size))):
-            for x in range(max(0, int(min(v[3] for v in tri)*size)), min(size, math.ceil(max(v[3] for v in tri)*size))):
-                if px[x, y][3] < 128:
-                    continue
-                for dx, dy in [(0, 0), (1, 0), (0, 1), (1, 1), (.5, .5)]:
-                    u, v = (x+dx)/size, (y+dy)/size
-                    wa = ((b[4]-c[4])*(u-c[3])+(c[3]-b[3])*(v-c[4]))/den
-                    wb = ((c[4]-a[4])*(u-c[3])+(a[3]-c[3])*(v-c[4]))/den
-                    if min(wa, wb, 1-wa-wb) < -1e-5:
-                        continue
-                    points.append([round(wa*a[j]+wb*b[j]+(1-wa-wb)*c[j], 5) for j in range(2)])
-    return points
-
-
-def front_box(vertices):
-    front = [vertices[k:k+8] for k in range(0, len(vertices), 8) if vertices[k+7] < -.2]
-    xs = [v[0] for v in front]; ys = [v[1] for v in front]
-    return min(xs), max(xs), min(ys), max(ys)
-
-
-def mouth_transform(reference):
-    """Relative placement of the standard puff mouth inside the neutral mouth box."""
-    index, _ = part(reference, 'face_mouth')
-    patch = next(q for q in reference['expression_patches']['puff'] if q['index'] == index)
-    x0, x1, y0, y1 = front_box(part_vertices(reference, 'face_mouth'))
-    p0, p1, q0, q1 = front_box(patch['vertices'])
-    w, h = x1-x0, y1-y0
-    return {'sx': (p1-p0)/w, 'sy': (q1-q0)/h, 'dx': ((p0+p1)-(x0+x1))/2/w, 'dy': ((q0+q1)-(y0+y1))/2/h}
-
-
-def mouth_patch(model, transform):
-    """Own standard puff mouth geometry, or the same relative placement derived."""
-    index, p = part(model, 'face_mouth')
-    for q in model.get('expression_patches', {}).get('puff', []):
-        if q['index'] == index:
-            return {'index': index, 'vertices': q['vertices']}, 'standard_puff_patch'
-    source = part_vertices(model, 'face_mouth'); x0, x1, y0, y1 = front_box(source)
-    w, h = x1-x0, y1-y0; cx, cy = (x0+x1)/2, (y0+y1)/2; t = transform; out = list(source)
-    for k in range(0, len(out), 8):
-        out[k] = round(cx+t['dx']*w+(source[k]-cx)*t['sx'], 7)
-        out[k+1] = round(cy+t['dy']*h+(source[k+1]-cy)*t['sy'], 7)
-    return {'index': index, 'vertices': out}, 'derived_from_standard_puff'
-
-
-def cheek_texture(model, tex, reference_mouth, cfg, patch):
-    """Angry eyes and furrowed brows, the standard pursed puff mouth, a flushed blush with a shine.
-
-    The angry texture carries the brows and eye shape; the mouth box takes the small
-    pursed ハ of the standard puff face. The blush is tinted warm and gets a pale
-    highlight pair on its upper outer edge, the puffed cheek's shine."""
-    base = Image.open(tex/'angry.png').convert('RGBA'); size = base.width; out = base.copy()
-    box = uv_box(patch['vertices'], size)
-    own = tex/'puff.png'
-    mouth = Image.open(own).convert('RGBA').crop(box) if own.exists() else         reference_mouth.resize((box[2]-box[0], box[3]-box[1]), Image.NEAREST)
-    out.paste(mouth, box[:2])
-    tint, weight, shine = cfg['blush_tint'], cfg['blush_tint_weight'], cfg['blush_shine']
-    for name, side in (('face_blush_left', -1), ('face_blush_right', 1)):
-        b = uv_box(part_vertices(model, name), size); region = base.crop(b); px = region.load()
-        opaque = []
-        for y in range(region.height):
-            for x in range(region.width):
-                r, g, bb, a = px[x, y]
-                if a >= 128:
-                    px[x, y] = tuple(round(c*(1-weight)+t*weight) for c, t in zip((r, g, bb), tint))+(a,)
-                    opaque.append((x, y))
-        if opaque and region.width >= 4:
-            top = min(y for _, y in opaque); row = sorted(x for x, y in opaque if y <= top+1)
-            # Highlight pair on the upper half of the blush, toward the outer cheek.
-            lo, hi = min(x for x, _ in opaque), max(x for x, _ in opaque)
-            hx = round(lo+(hi-lo)*(.62 if side > 0 else .38)); hy = min(top+1, region.height-1)
-            for dx in (0, 1 if side > 0 else -1):
-                x = min(max(hx+dx, lo), hi)
-                if (x, hy) in set(opaque):
-                    px[x, hy] = tuple(shine)+(px[x, hy][3],)
-        out.paste(region, b[:2])
-    data = io.BytesIO(); out.save(data, format='PNG'); return data.getvalue(), out
 
 
 def main():
@@ -149,16 +43,9 @@ def main():
     source_files = [SOURCE/'recipe.json', SOURCE/'author.py', SOURCE/'braid_chain.py', LORE/'recipe.json', LORE/'author.py', LORE/'aquatic_tools.py', LORE/'hat.py', VESSEL, Path(__file__), *AQUATIC_INPUTS]
     source_hashes = {path: sha(path) for path in source_files}
     cfg = json.loads((SOURCE/'recipe.json').read_text(encoding='utf-8'))
-    source_hashes.update({p: sha(p) for p in [ASSETS/'yukkuri'/(cfg['derived_mouth_from']+'.json'),
-                          ASSETS/'textures/entity'/cfg['derived_mouth_from']/'puff.png']})
     compile_revision = runpy.run_path(str(SOURCE/'author.py'))['compile_revision']
     lore_author = runpy.run_path(str(LORE/'author.py'))
     resource_revision = lore_author['RUNTIME_REVISION']
-    reference = json.loads((ASSETS/'yukkuri'/(cfg['derived_mouth_from']+'.json')).read_text(encoding='utf-8'))
-    transform = mouth_transform(reference)
-    ref_patch, _ = mouth_patch(reference, transform)
-    ref_puff = Image.open(ASSETS/'textures/entity'/cfg['derived_mouth_from']/'puff.png').convert('RGBA')
-    reference_mouth = ref_puff.crop(uv_box(ref_patch['vertices'], ref_puff.width))
     if args.update_only and (args.only or args.trial):
         parser.error('--update-only cannot be combined with --only or --trial')
     only = set((args.update_only or args.only).split(',')) if args.update_only or args.only else None
@@ -191,24 +78,18 @@ def main():
         if only and ident not in only:
             continue
         tex = ASSETS/'textures/entity'/ident
-        source_hashes.update({p: sha(p) for p in [tex/'neutral.png', tex/'angry.png',
-                              *([tex/'puff.png'] if (tex/'puff.png').exists() else [])]})
-        patch, mouth_source = mouth_patch(model, transform)
-        png, image = cheek_texture(model, tex, reference_mouth, cfg, patch)
-        neutral = Image.open(tex/'neutral.png').convert('RGBA')
-        face = {'eyes': ink_points(part_vertices(model, 'face_eye_left'), neutral)+ink_points(part_vertices(model, 'face_eye_right'), neutral),
-                'mouth': ink_points(patch['vertices'], image), 'mouth_patch': patch}
+        source = tex/'puff_open.png'
+        source_hashes[source] = sha(source)
+        png = source.read_bytes()
         cache = MotionCache(ROOT/'.local/cache/motion-compile',
                             [compiler_hashes, cfg, model_hash, fits.get(ident),
                              sorted(p.name for p in tex.glob('*.png'))], full=args.full)
         caches.append(cache)
-        models[ident] = compile_revision(model, cfg, face, cache=cache)
+        models[ident] = compile_revision(model, cfg, cache=cache)
         textures[ident] = png
         inputs[ident] = {'model': rel(path), 'sha256': model_hash, 'placement_fit': ident in fits,
-                         'expression_sources': {'eyes_brows_blush': rel(tex/'angry.png'),
-                                                'mouth': rel(tex/'puff.png') if (tex/'puff.png').exists() else rel(ASSETS/'textures/entity'/cfg['derived_mouth_from']/'puff.png')},
-                         'expression_source_sha256': {'angry': sha(tex/'angry.png'), **({'puff': sha(tex/'puff.png')} if (tex/'puff.png').exists() else {})},
-                         'mouth_geometry': mouth_source,
+                         'expression_sources': {'cheek_puff': rel(source)},
+                         'expression_source_sha256': {'puff_open': source_hashes[source]},
                          'texture': rel(tex/'cheek_puff.png'), 'texture_sha256': hashlib.sha256(png).hexdigest()}
         print(ident, 'puff', models[ident]['clips']['puff']['expression_spans'], flush=True)
     skipped = sum(c.write_failures for c in caches)
@@ -225,7 +106,7 @@ def main():
     if only and not args.update_only:
         return
     manifest = {'status': 'pending_user_review', 'geometry_modified': False, 'runtime_morph_geometry_modified': False,
-                'geometry_note': 'Base selected models and their fingerprints are unchanged; the whole-body puff is a root transform clip, the derived cheek_puff face adds only a mouth patch to the motion resource.',
+                'geometry_note': 'The whole-body puff is a root transform clip. cheek_puff shares the puff_open atlas and geometry.',
                 'recipe': rel(SOURCE/'recipe.json'), 'recipe_sha256': sha(SOURCE/'recipe.json'),
                 'author': rel(SOURCE/'author.py'), 'author_sha256': sha(SOURCE/'author.py'),
                 'braid_chain': rel(SOURCE/'braid_chain.py'), 'braid_chain_sha256': sha(SOURCE/'braid_chain.py'),

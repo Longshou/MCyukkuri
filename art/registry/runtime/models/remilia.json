@@ -65,7 +65,7 @@
     "teary": {
       "source": "standards/yukkuri-library/subspecies/predator/assembled/remilia/textures/teary.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/remilia/teary.png",
-      "sha256": "2a4d619c29d9d24249bf63606c582dfc020be3ba3945da2476fa45e07ac39953"
+      "sha256": "b94b890a459b596c193928754123d3991b91a794af9bc467e575162d2f8f1536"
     },
     "drool": {
       "source": "standards/yukkuri-library/subspecies/predator/assembled/remilia/textures/drool.png",
@@ -90,7 +90,7 @@
     "angry": {
       "source": "standards/yukkuri-library/subspecies/predator/assembled/remilia/textures/angry.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/remilia/angry.png",
-      "sha256": "95d2855cff82b3a026538bfa5b9507b1815a5365821a41d78a74c7f53e607cae"
+      "sha256": "7e502b07e37a4baec64bd60e0a6a76cea4f918f2578c30fc58da63f2bc730c5b"
     },
     "surprise": {
       "source": "standards/yukkuri-library/subspecies/predator/assembled/remilia/textures/surprise.png",

@@ -231,7 +231,7 @@ public final class WeatherReaction {
             case SHAKE -> {
                 y.cancelReaction();
                 shakeAfterWater = y.waterDistress().closedWithin(200);
-                queueBeat("rain_shake", "chewing_closed", "none");
+                queueBeat("rain_shake", "pursed", "none");
                 GameplayLog.limited(y, "weather", "shake.start", 600, "shaking water off wetness={} after={}", () -> new Object[]{
                         y.life().wetness(), shakeAfterWater ? "water" : y.level().isRaining() ? "rain" : "rain_stopped"});
             }
@@ -374,7 +374,7 @@ public final class WeatherReaction {
         long now = level.getGameTime();
         if (y.life().wetness() >= SHAKE_WETNESS && now >= shakeAfter) {
             stage = Stage.SHAKE; ticks = 0;
-            queueBeat("rain_shake", "chewing_closed", "none");
+            queueBeat("rain_shake", "pursed", "none");
             GameplayLog.limited(y, "weather", "shake.arrival", 1200,
                     "shaking the rain off on arrival; wetness={} cover={}", y.life().wetness(), cover);
         } else {
@@ -504,7 +504,7 @@ public final class WeatherReaction {
                 if (!raining) {
                     if (life.wetness() >= SHAKE_WETNESS && level.getGameTime() >= shakeAfter) {
                         stage = Stage.SHAKE; ticks = 0;
-                        queueBeat("rain_shake", "chewing_closed", "none");
+                        queueBeat("rain_shake", "pursed", "none");
                     } else end();
                 } else if (ticks >= SETTLE_TICKS) end();
             }
@@ -523,7 +523,7 @@ public final class WeatherReaction {
                             && life.navigate(BlockPos.containing(next), sky == Sky.STORM ? 1.7 : 1.4, false);
                     if (!started) shelterAttempts.fail("search", Reason.NO_PATH, 0, sig);
                 }
-                if (!raining) { stage = Stage.SHAKE; ticks = 0; queueBeat("rain_shake", "chewing_closed", "none"); }
+                if (!raining) { stage = Stage.SHAKE; ticks = 0; queueBeat("rain_shake", "pursed", "none"); }
             }
             case SHAKE -> {
                 SurfaceApproach.halt(y);
@@ -627,7 +627,7 @@ public final class WeatherReaction {
                         partner == null ? null : partner.getUUID(), pressedAt >= 0, ticks);
                 partner = null; pressedAt = -1; huddleAfter = now + HUDDLE_REST;
                 stage = Stage.SHAKE; ticks = 0;
-                queueBeat("rain_shake", "chewing_closed", "none");
+                queueBeat("rain_shake", "pursed", "none");
             } else end();
             return;
         }

@@ -4344,7 +4344,7 @@
         }
       ],
       "status": "needs-redraw",
-      "target": "expressions/presets/chewing_closed.json"
+      "target": "expressions/presets/mouth_full.json"
     },
     {
       "field": "左右むしゃむしゃ４顔グラベース",
@@ -4378,7 +4378,7 @@
         }
       ],
       "status": "needs-redraw",
-      "target": "expressions/presets/chewing_closed.json"
+      "target": "expressions/presets/mouth_full.json"
     },
     {
       "field": "左右まずまず１顔グラベース",

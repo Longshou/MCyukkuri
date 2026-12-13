@@ -385,7 +385,6 @@
       "src/main/resources/assets/mcyukkuri/textures/entity/alice/squeezed_cry_tears.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/alice/open_drool.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/alice/chewing.png",
-      "src/main/resources/assets/mcyukkuri/textures/entity/alice/chewing_closed.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/alice/satisfied.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/alice/sleepy.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/alice/remains_burned.png",
@@ -488,6 +487,7 @@
       "src/main/resources/assets/mcyukkuri/textures/entity/alice/hollow_smile.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/alice/mouth_full.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/alice/mouth_full_worried.png",
+      "src/main/resources/assets/mcyukkuri/textures/entity/alice/chewing_closed.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/chen/neutral.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/chen/open_smile.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/chen/happy.png",
@@ -504,7 +504,6 @@
       "src/main/resources/assets/mcyukkuri/textures/entity/chen/surprise.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/chen/squeezed_cry_tears.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/chen/chewing.png",
-      "src/main/resources/assets/mcyukkuri/textures/entity/chen/chewing_closed.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/chen/satisfied.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/chen/sleepy.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/chen/remains_burned.png",
@@ -607,6 +606,7 @@
       "src/main/resources/assets/mcyukkuri/textures/entity/chen/hollow_smile.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/chen/mouth_full.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/chen/mouth_full_worried.png",
+      "src/main/resources/assets/mcyukkuri/textures/entity/chen/chewing_closed.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/chen_longtail/neutral.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/chen_longtail/open_smile.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/chen_longtail/happy.png",
@@ -624,7 +624,6 @@
       "src/main/resources/assets/mcyukkuri/textures/entity/chen_longtail/squeezed_cry_tears.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/chen_longtail/flushed_tongue.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/chen_longtail/chewing.png",
-      "src/main/resources/assets/mcyukkuri/textures/entity/chen_longtail/chewing_closed.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/chen_longtail/satisfied.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/chen_longtail/sleepy.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/chen_longtail/cry_b.png",
@@ -717,6 +716,7 @@
       "src/main/resources/assets/mcyukkuri/textures/entity/chen_longtail/hollow_smile.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/chen_longtail/mouth_full.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/chen_longtail/mouth_full_worried.png",
+      "src/main/resources/assets/mcyukkuri/textures/entity/chen_longtail/chewing_closed.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/chen_roundtail/neutral.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/chen_roundtail/open_smile.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/chen_roundtail/happy.png",
@@ -734,7 +734,6 @@
       "src/main/resources/assets/mcyukkuri/textures/entity/chen_roundtail/squeezed_cry_tears.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/chen_roundtail/flushed_tongue.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/chen_roundtail/chewing.png",
-      "src/main/resources/assets/mcyukkuri/textures/entity/chen_roundtail/chewing_closed.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/chen_roundtail/satisfied.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/chen_roundtail/sleepy.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/chen_roundtail/cry_b.png",
@@ -827,6 +826,7 @@
       "src/main/resources/assets/mcyukkuri/textures/entity/chen_roundtail/hollow_smile.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/chen_roundtail/mouth_full.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/chen_roundtail/mouth_full_worried.png",
+      "src/main/resources/assets/mcyukkuri/textures/entity/chen_roundtail/chewing_closed.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/flandre/neutral.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/flandre/happy.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/flandre/cry.png",
@@ -901,7 +901,6 @@
       "src/main/resources/assets/mcyukkuri/textures/entity/flandre/open_cry_b.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/flandre/pursed.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/flandre/chewing.png",
-      "src/main/resources/assets/mcyukkuri/textures/entity/flandre/chewing_closed.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/flandre/bad_taste_small.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/flandre/bad_taste_closed.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/flandre/angry_stare.png",
@@ -947,6 +946,7 @@
       "src/main/resources/assets/mcyukkuri/textures/entity/flandre/hollow_smile.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/flandre/mouth_full.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/flandre/mouth_full_worried.png",
+      "src/main/resources/assets/mcyukkuri/textures/entity/flandre/chewing_closed.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/house_marisa/neutral.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/house_marisa/open_smile.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/house_marisa/happy.png",
@@ -960,7 +960,6 @@
       "src/main/resources/assets/mcyukkuri/textures/entity/house_marisa/angry.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/house_marisa/surprise.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/house_marisa/chewing.png",
-      "src/main/resources/assets/mcyukkuri/textures/entity/house_marisa/chewing_closed.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/house_marisa/satisfied.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/house_marisa/sleepy.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/house_marisa/smug.png",
@@ -1057,6 +1056,7 @@
       "src/main/resources/assets/mcyukkuri/textures/entity/house_marisa/hollow_smile.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/house_marisa/mouth_full.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/house_marisa/mouth_full_worried.png",
+      "src/main/resources/assets/mcyukkuri/textures/entity/house_marisa/chewing_closed.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/house_reimu/neutral.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/house_reimu/open_smile.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/house_reimu/happy.png",
@@ -1070,7 +1070,6 @@
       "src/main/resources/assets/mcyukkuri/textures/entity/house_reimu/angry.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/house_reimu/surprise.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/house_reimu/chewing.png",
-      "src/main/resources/assets/mcyukkuri/textures/entity/house_reimu/chewing_closed.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/house_reimu/satisfied.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/house_reimu/sleepy.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/house_reimu/smug.png",
@@ -1167,6 +1166,7 @@
       "src/main/resources/assets/mcyukkuri/textures/entity/house_reimu/hollow_smile.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/house_reimu/mouth_full.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/house_reimu/mouth_full_worried.png",
+      "src/main/resources/assets/mcyukkuri/textures/entity/house_reimu/chewing_closed.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa/neutral.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa/open_smile.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa/happy.png",
@@ -1183,7 +1183,6 @@
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa/surprise.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa/squeezed_cry_tears.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa/chewing.png",
-      "src/main/resources/assets/mcyukkuri/textures/entity/marisa/chewing_closed.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa/satisfied.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa/sleepy.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa/remains_burned.png",
@@ -1286,6 +1285,7 @@
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa/hollow_smile.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa/mouth_full.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa/mouth_full_worried.png",
+      "src/main/resources/assets/mcyukkuri/textures/entity/marisa/chewing_closed.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_bean/neutral.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_bean/open_smile.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_bean/happy.png",
@@ -1299,7 +1299,6 @@
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_bean/angry.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_bean/surprise.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_bean/chewing.png",
-      "src/main/resources/assets/mcyukkuri/textures/entity/marisa_bean/chewing_closed.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_bean/satisfied.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_bean/sleepy.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_bean/smug.png",
@@ -1396,6 +1395,7 @@
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_bean/hollow_smile.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_bean/mouth_full.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_bean/mouth_full_worried.png",
+      "src/main/resources/assets/mcyukkuri/textures/entity/marisa_bean/chewing_closed.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_face/neutral.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_face/open_smile.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_face/happy.png",
@@ -1411,7 +1411,6 @@
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_face/angry.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_face/surprise.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_face/chewing.png",
-      "src/main/resources/assets/mcyukkuri/textures/entity/marisa_face/chewing_closed.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_face/satisfied.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_face/sleepy.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_face/cry_b.png",
@@ -1506,6 +1505,7 @@
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_face/hollow_smile.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_face/mouth_full.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_face/mouth_full_worried.png",
+      "src/main/resources/assets/mcyukkuri/textures/entity/marisa_face/chewing_closed.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_kotatsu/neutral.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_kotatsu/open_smile.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_kotatsu/happy.png",
@@ -1523,7 +1523,6 @@
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_kotatsu/squeezed_cry_tears.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_kotatsu/flushed_tongue.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_kotatsu/chewing.png",
-      "src/main/resources/assets/mcyukkuri/textures/entity/marisa_kotatsu/chewing_closed.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_kotatsu/satisfied.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_kotatsu/sleepy.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_kotatsu/cry_b.png",
@@ -1616,6 +1615,7 @@
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_kotatsu/hollow_smile.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_kotatsu/mouth_full.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_kotatsu/mouth_full_worried.png",
+      "src/main/resources/assets/mcyukkuri/textures/entity/marisa_kotatsu/chewing_closed.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_sparse/neutral.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_sparse/open_smile.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_sparse/happy.png",
@@ -1631,7 +1631,6 @@
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_sparse/angry.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_sparse/surprise.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_sparse/chewing.png",
-      "src/main/resources/assets/mcyukkuri/textures/entity/marisa_sparse/chewing_closed.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_sparse/satisfied.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_sparse/sleepy.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_sparse/cry_b.png",
@@ -1726,6 +1725,7 @@
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_sparse/hollow_smile.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_sparse/mouth_full.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_sparse/mouth_full_worried.png",
+      "src/main/resources/assets/mcyukkuri/textures/entity/marisa_sparse/chewing_closed.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_tsumuri/neutral.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_tsumuri/open_smile.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_tsumuri/happy.png",
@@ -1742,7 +1742,6 @@
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_tsumuri/surprise.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_tsumuri/squeezed_cry_tears.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_tsumuri/chewing.png",
-      "src/main/resources/assets/mcyukkuri/textures/entity/marisa_tsumuri/chewing_closed.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_tsumuri/satisfied.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_tsumuri/sleepy.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_tsumuri/remains_burned.png",
@@ -1845,6 +1844,7 @@
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_tsumuri/hollow_smile.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_tsumuri/mouth_full.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa_tsumuri/mouth_full_worried.png",
+      "src/main/resources/assets/mcyukkuri/textures/entity/marisa_tsumuri/chewing_closed.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/myon/neutral.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/myon/open_smile.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/myon/happy.png",
@@ -1863,7 +1863,6 @@
       "src/main/resources/assets/mcyukkuri/textures/entity/myon/flushed_tongue.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/myon/open_drool.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/myon/chewing.png",
-      "src/main/resources/assets/mcyukkuri/textures/entity/myon/chewing_closed.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/myon/satisfied.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/myon/sleepy.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/myon/alice_agitated.png",
@@ -1957,6 +1956,7 @@
       "src/main/resources/assets/mcyukkuri/textures/entity/myon/hollow_smile.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/myon/mouth_full.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/myon/mouth_full_worried.png",
+      "src/main/resources/assets/mcyukkuri/textures/entity/myon/chewing_closed.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/myon_redeye/neutral.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/myon_redeye/open_smile.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/myon_redeye/happy.png",
@@ -1975,7 +1975,6 @@
       "src/main/resources/assets/mcyukkuri/textures/entity/myon_redeye/flushed_tongue.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/myon_redeye/open_drool.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/myon_redeye/chewing.png",
-      "src/main/resources/assets/mcyukkuri/textures/entity/myon_redeye/chewing_closed.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/myon_redeye/satisfied.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/myon_redeye/sleepy.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/myon_redeye/alice_agitated.png",
@@ -2069,6 +2068,7 @@
       "src/main/resources/assets/mcyukkuri/textures/entity/myon_redeye/hollow_smile.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/myon_redeye/mouth_full.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/myon_redeye/mouth_full_worried.png",
+      "src/main/resources/assets/mcyukkuri/textures/entity/myon_redeye/chewing_closed.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/neutral.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/open_smile.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/happy.png",
@@ -2085,7 +2085,6 @@
       "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/surprise.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/squeezed_cry_tears.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/chewing.png",
-      "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/chewing_closed.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/satisfied.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/sleepy.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/remains_burned.png",
@@ -2188,6 +2187,7 @@
       "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/hollow_smile.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/mouth_full.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/mouth_full_worried.png",
+      "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/chewing_closed.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu/neutral.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu/open_smile.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu/happy.png",
@@ -2204,7 +2204,6 @@
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu/surprise.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu/squeezed_cry_tears.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu/chewing.png",
-      "src/main/resources/assets/mcyukkuri/textures/entity/reimu/chewing_closed.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu/satisfied.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu/sleepy.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu/remains_burned.png",
@@ -2307,6 +2306,7 @@
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu/hollow_smile.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu/mouth_full.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu/mouth_full_worried.png",
+      "src/main/resources/assets/mcyukkuri/textures/entity/reimu/chewing_closed.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_bean/neutral.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_bean/open_smile.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_bean/happy.png",
@@ -2320,7 +2320,6 @@
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_bean/angry.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_bean/surprise.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_bean/chewing.png",
-      "src/main/resources/assets/mcyukkuri/textures/entity/reimu_bean/chewing_closed.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_bean/satisfied.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_bean/sleepy.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_bean/smug.png",
@@ -2417,6 +2416,7 @@
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_bean/hollow_smile.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_bean/mouth_full.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_bean/mouth_full_worried.png",
+      "src/main/resources/assets/mcyukkuri/textures/entity/reimu_bean/chewing_closed.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_deibu/neutral.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_deibu/open_smile.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_deibu/happy.png",
@@ -2432,7 +2432,6 @@
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_deibu/angry.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_deibu/surprise.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_deibu/chewing.png",
-      "src/main/resources/assets/mcyukkuri/textures/entity/reimu_deibu/chewing_closed.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_deibu/satisfied.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_deibu/sleepy.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_deibu/remains_burned.png",
@@ -2536,6 +2535,7 @@
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_deibu/hollow_smile.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_deibu/mouth_full.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_deibu/mouth_full_worried.png",
+      "src/main/resources/assets/mcyukkuri/textures/entity/reimu_deibu/chewing_closed.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_face/neutral.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_face/open_smile.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_face/happy.png",
@@ -2551,7 +2551,6 @@
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_face/angry.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_face/surprise.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_face/chewing.png",
-      "src/main/resources/assets/mcyukkuri/textures/entity/reimu_face/chewing_closed.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_face/satisfied.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_face/sleepy.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_face/cry_b.png",
@@ -2646,6 +2645,7 @@
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_face/hollow_smile.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_face/mouth_full.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_face/mouth_full_worried.png",
+      "src/main/resources/assets/mcyukkuri/textures/entity/reimu_face/chewing_closed.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_sparse/neutral.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_sparse/open_smile.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_sparse/happy.png",
@@ -2661,7 +2661,6 @@
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_sparse/angry.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_sparse/surprise.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_sparse/chewing.png",
-      "src/main/resources/assets/mcyukkuri/textures/entity/reimu_sparse/chewing_closed.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_sparse/satisfied.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_sparse/sleepy.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_sparse/cry_b.png",
@@ -2756,6 +2755,7 @@
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_sparse/hollow_smile.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_sparse/mouth_full.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_sparse/mouth_full_worried.png",
+      "src/main/resources/assets/mcyukkuri/textures/entity/reimu_sparse/chewing_closed.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa/neutral.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa/open_smile.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa/happy.png",
@@ -2771,7 +2771,6 @@
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa/angry.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa/surprise.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa/chewing.png",
-      "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa/chewing_closed.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa/satisfied.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa/sleepy.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa/remains_burned.png",
@@ -2875,6 +2874,7 @@
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa/hollow_smile.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa/mouth_full.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa/mouth_full_worried.png",
+      "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa/chewing_closed.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa_deibu/neutral.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa_deibu/open_smile.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa_deibu/happy.png",
@@ -2890,7 +2890,6 @@
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa_deibu/angry.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa_deibu/surprise.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa_deibu/chewing.png",
-      "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa_deibu/chewing_closed.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa_deibu/satisfied.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa_deibu/sleepy.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa_deibu/remains_burned.png",
@@ -2994,6 +2993,7 @@
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa_deibu/hollow_smile.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa_deibu/mouth_full.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa_deibu/mouth_full_worried.png",
+      "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa_deibu/chewing_closed.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/remilia/neutral.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/remilia/happy.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/remilia/cry.png",
@@ -3068,7 +3068,6 @@
       "src/main/resources/assets/mcyukkuri/textures/entity/remilia/open_cry_b.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/remilia/pursed.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/remilia/chewing.png",
-      "src/main/resources/assets/mcyukkuri/textures/entity/remilia/chewing_closed.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/remilia/bad_taste_small.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/remilia/bad_taste_closed.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/remilia/angry_stare.png",
@@ -3114,6 +3113,7 @@
       "src/main/resources/assets/mcyukkuri/textures/entity/remilia/hollow_smile.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/remilia/mouth_full.png",
       "src/main/resources/assets/mcyukkuri/textures/entity/remilia/mouth_full_worried.png",
+      "src/main/resources/assets/mcyukkuri/textures/entity/remilia/chewing_closed.png",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/face_library.json"
     ]
   },
@@ -3504,10 +3504,10 @@
         },
         "chewing_closed": {
           "source": "standards/yukkuri-library/assembled/alice/textures/chewing_closed.png",
-          "source_sha256": "4d0d9806e80f7bc1088238fbe195babf15015a214578b6c66c53f5f32d2eb445",
+          "source_sha256": "9effe854ba0fd8683e80dbbcba21db50cd42d7139a2f633a380e84142cf6d942",
           "snapshot": "art/source/rounded-runtime/alice/textures/chewing_closed.png",
           "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/alice/chewing_closed.png",
-          "sha256": "4d0d9806e80f7bc1088238fbe195babf15015a214578b6c66c53f5f32d2eb445",
+          "sha256": "9effe854ba0fd8683e80dbbcba21db50cd42d7139a2f633a380e84142cf6d942",
           "mature_face": false
         },
         "satisfied": {
@@ -3536,10 +3536,10 @@
         },
         "puff": {
           "source": "standards/yukkuri-library/assembled/alice/textures/puff.png",
-          "source_sha256": "39166285f749b8e86963dafa7093ca5314f6ea1c3ddb8af715f603ee9cc975ae",
+          "source_sha256": "e665a3c377e404e46ffab384a4aed73f4c1a18ed8249ee4b3a8c8bd213178c40",
           "snapshot": "art/source/rounded-runtime/alice/textures/puff.png",
           "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/alice/puff.png",
-          "sha256": "39166285f749b8e86963dafa7093ca5314f6ea1c3ddb8af715f603ee9cc975ae",
+          "sha256": "e665a3c377e404e46ffab384a4aed73f4c1a18ed8249ee4b3a8c8bd213178c40",
           "mature_face": false
         }
       }
@@ -3692,10 +3692,10 @@
         },
         "chewing_closed": {
           "source": "standards/yukkuri-library/assembled/chen/textures/chewing_closed.png",
-          "source_sha256": "a5f6d3b49b439bea3533601570982239cc60b6d13baa476582a9207acf41a871",
+          "source_sha256": "85b80d8bcad20c7ea3a36d5ad6734a8df3d391e5de290c6058120452fc3206ec",
           "snapshot": "art/source/rounded-runtime/chen/textures/chewing_closed.png",
           "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/chen/chewing_closed.png",
-          "sha256": "a5f6d3b49b439bea3533601570982239cc60b6d13baa476582a9207acf41a871",
+          "sha256": "85b80d8bcad20c7ea3a36d5ad6734a8df3d391e5de290c6058120452fc3206ec",
           "mature_face": false
         },
         "satisfied": {
@@ -3724,10 +3724,10 @@
         },
         "puff": {
           "source": "standards/yukkuri-library/assembled/chen/textures/puff.png",
-          "source_sha256": "580cf04668bf65e1c95a9ee8345b074ec08f044f98edc5ff550aee94c7298983",
+          "source_sha256": "1def33e077cbe1b97a88b8833f85b70892df252f3180b9a61d14aab8f8162cdb",
           "snapshot": "art/source/rounded-runtime/chen/textures/puff.png",
           "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/chen/puff.png",
-          "sha256": "580cf04668bf65e1c95a9ee8345b074ec08f044f98edc5ff550aee94c7298983",
+          "sha256": "1def33e077cbe1b97a88b8833f85b70892df252f3180b9a61d14aab8f8162cdb",
           "mature_face": false
         }
       }
@@ -3799,7 +3799,7 @@
         "teary": {
           "source": "standards/yukkuri-library/subspecies/predator/assembled/flandre/textures/teary.png",
           "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/flandre/teary.png",
-          "sha256": "c5d2eef713550e1d8a4ae418f53f920ac08de81e2e3d0e1fc22bad95e5c4b5b4"
+          "sha256": "94b0556c929f02b1435d7c9b5597dbd0b5b3052454b51664f78ae4715e46f3e8"
         },
         "drool": {
           "source": "standards/yukkuri-library/subspecies/predator/assembled/flandre/textures/drool.png",
@@ -3824,7 +3824,7 @@
         "angry": {
           "source": "standards/yukkuri-library/subspecies/predator/assembled/flandre/textures/angry.png",
           "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/flandre/angry.png",
-          "sha256": "2f4dbf4b03d63ee2d33de3e13eca4aceb25f07b202c44a772d842d3cb3c2b4fa"
+          "sha256": "10d50dcc1680b380f02b900f2ec1636c4b22bc8fc3d1e4d0eced87859f1919b4"
         },
         "surprise": {
           "source": "standards/yukkuri-library/subspecies/predator/assembled/flandre/textures/surprise.png",
@@ -4406,10 +4406,10 @@
         },
         "chewing_closed": {
           "source": "standards/yukkuri-library/assembled/marisa/textures/chewing_closed.png",
-          "source_sha256": "927d4292e7640ea7edaa4dfab1103d8d388b160c54ead5d7e88d75dbea74782c",
+          "source_sha256": "dd524894a8779d720d3cbfe3e054485376ee22863fdfe30f194bb871d177ee89",
           "snapshot": "art/source/rounded-runtime/marisa/textures/chewing_closed.png",
           "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/marisa/chewing_closed.png",
-          "sha256": "927d4292e7640ea7edaa4dfab1103d8d388b160c54ead5d7e88d75dbea74782c",
+          "sha256": "dd524894a8779d720d3cbfe3e054485376ee22863fdfe30f194bb871d177ee89",
           "mature_face": false
         },
         "satisfied": {
@@ -4438,10 +4438,10 @@
         },
         "puff": {
           "source": "standards/yukkuri-library/assembled/marisa/textures/puff.png",
-          "source_sha256": "34e3150126bbae79d88b9122674048054afb26b915c64defd836050661221c46",
+          "source_sha256": "c167d803047b734a8e121a516d2f3162df23192919e2d4d04bf924506f41524a",
           "snapshot": "art/source/rounded-runtime/marisa/textures/puff.png",
           "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/marisa/puff.png",
-          "sha256": "34e3150126bbae79d88b9122674048054afb26b915c64defd836050661221c46",
+          "sha256": "c167d803047b734a8e121a516d2f3162df23192919e2d4d04bf924506f41524a",
           "mature_face": false
         }
       }
@@ -5184,10 +5184,10 @@
         },
         "chewing_closed": {
           "source": "standards/yukkuri-library/assembled/marisa_tsumuri/textures/chewing_closed.png",
-          "source_sha256": "339001d3b82c4340ce1c5acd51293a4dc329dbef38e1fee7c2ada3e43cb862d5",
+          "source_sha256": "85b9bdff7d249c1ab2debb87ee0cefcefb039a96f34fd4ac4cea95e247772289",
           "snapshot": "art/source/rounded-runtime/marisa_tsumuri/textures/chewing_closed.png",
           "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/marisa_tsumuri/chewing_closed.png",
-          "sha256": "339001d3b82c4340ce1c5acd51293a4dc329dbef38e1fee7c2ada3e43cb862d5",
+          "sha256": "85b9bdff7d249c1ab2debb87ee0cefcefb039a96f34fd4ac4cea95e247772289",
           "mature_face": false
         },
         "satisfied": {
@@ -5216,10 +5216,10 @@
         },
         "puff": {
           "source": "standards/yukkuri-library/assembled/marisa_tsumuri/textures/puff.png",
-          "source_sha256": "af8cedaefe3d8af39e7323c6e2106384b0ebe8c55218cfd978b9cabf2054bda3",
+          "source_sha256": "d8e02882ef30dd68925b8979202dcf0219656f8e0d6ef1b3c3dc95a1ca7e7d15",
           "snapshot": "art/source/rounded-runtime/marisa_tsumuri/textures/puff.png",
           "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/marisa_tsumuri/puff.png",
-          "sha256": "af8cedaefe3d8af39e7323c6e2106384b0ebe8c55218cfd978b9cabf2054bda3",
+          "sha256": "d8e02882ef30dd68925b8979202dcf0219656f8e0d6ef1b3c3dc95a1ca7e7d15",
           "mature_face": false
         }
       }
@@ -5373,10 +5373,10 @@
         },
         "chewing_closed": {
           "source": "standards/yukkuri-library/assembled/patchouli/textures/chewing_closed.png",
-          "source_sha256": "06090e257f431cb301bf447dbaa06accee6bf18a2087a86d46eb2f6b49392c2c",
+          "source_sha256": "d9fe617b5d3eaad61146e5cb9a656a054acf1192f3c165bd103e24e9e897ed1b",
           "snapshot": "art/source/rounded-runtime/patchouli/textures/chewing_closed.png",
           "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/chewing_closed.png",
-          "sha256": "06090e257f431cb301bf447dbaa06accee6bf18a2087a86d46eb2f6b49392c2c",
+          "sha256": "d9fe617b5d3eaad61146e5cb9a656a054acf1192f3c165bd103e24e9e897ed1b",
           "mature_face": false
         },
         "satisfied": {
@@ -5405,10 +5405,10 @@
         },
         "puff": {
           "source": "standards/yukkuri-library/assembled/patchouli/textures/puff.png",
-          "source_sha256": "34a8d66d7807fe9fdc240ae6de5a26e85e19832ee0822125177acb678a207f47",
+          "source_sha256": "d0ce447fb4040884bcfc69966c00122e554d560e4e43feeb5c24611b17c4aa92",
           "snapshot": "art/source/rounded-runtime/patchouli/textures/puff.png",
           "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/puff.png",
-          "sha256": "34a8d66d7807fe9fdc240ae6de5a26e85e19832ee0822125177acb678a207f47",
+          "sha256": "d0ce447fb4040884bcfc69966c00122e554d560e4e43feeb5c24611b17c4aa92",
           "mature_face": false
         }
       }
@@ -5561,10 +5561,10 @@
         },
         "chewing_closed": {
           "source": "standards/yukkuri-library/assembled/reimu/textures/chewing_closed.png",
-          "source_sha256": "3dd210a8dcfd1ee8a295760c092a3d45d75add75fe6208d2926425f1c5ac4db9",
+          "source_sha256": "a5a86e78ed48cbd971eb8d3a2e98f77b83d31de2e1d2f21be30c2ec3d2c14297",
           "snapshot": "art/source/rounded-runtime/reimu/textures/chewing_closed.png",
           "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/reimu/chewing_closed.png",
-          "sha256": "3dd210a8dcfd1ee8a295760c092a3d45d75add75fe6208d2926425f1c5ac4db9",
+          "sha256": "a5a86e78ed48cbd971eb8d3a2e98f77b83d31de2e1d2f21be30c2ec3d2c14297",
           "mature_face": false
         },
         "satisfied": {
@@ -5593,10 +5593,10 @@
         },
         "puff": {
           "source": "standards/yukkuri-library/assembled/reimu/textures/puff.png",
-          "source_sha256": "6f552445904668732a2214e1e49344f774e60afe450cbf28662580a07a4723e3",
+          "source_sha256": "c34706ff888bb40113fe0e9e204f46791c99ec046f2a0a4e7acd13afd1c6c95b",
           "snapshot": "art/source/rounded-runtime/reimu/textures/puff.png",
           "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/reimu/puff.png",
-          "sha256": "6f552445904668732a2214e1e49344f774e60afe450cbf28662580a07a4723e3",
+          "sha256": "c34706ff888bb40113fe0e9e204f46791c99ec046f2a0a4e7acd13afd1c6c95b",
           "mature_face": false
         }
       }
@@ -5923,10 +5923,10 @@
         },
         "chewing_closed": {
           "source": "standards/yukkuri-library/assembled/reimu/textures/chewing_closed.png",
-          "source_sha256": "3dd210a8dcfd1ee8a295760c092a3d45d75add75fe6208d2926425f1c5ac4db9",
+          "source_sha256": "a5a86e78ed48cbd971eb8d3a2e98f77b83d31de2e1d2f21be30c2ec3d2c14297",
           "snapshot": "art/source/rounded-runtime/reimu_deibu/textures/chewing_closed.png",
           "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/reimu_deibu/chewing_closed.png",
-          "sha256": "6e7746b14a5457e54dff591e79ecabb5121688d735ca33e282e77b25fee2d757",
+          "sha256": "3a0df24d48c44104e443f84d2a6372b525fcf389a0d292934e41430b99989450",
           "mature_face": true
         },
         "satisfied": {
@@ -6524,10 +6524,10 @@
         },
         "chewing_closed": {
           "source": "standards/yukkuri-library/assembled/reimu/textures/chewing_closed.png",
-          "source_sha256": "3dd210a8dcfd1ee8a295760c092a3d45d75add75fe6208d2926425f1c5ac4db9",
+          "source_sha256": "a5a86e78ed48cbd971eb8d3a2e98f77b83d31de2e1d2f21be30c2ec3d2c14297",
           "snapshot": "art/source/rounded-runtime/reimu_wasa/textures/chewing_closed.png",
           "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa/chewing_closed.png",
-          "sha256": "3dd210a8dcfd1ee8a295760c092a3d45d75add75fe6208d2926425f1c5ac4db9",
+          "sha256": "a5a86e78ed48cbd971eb8d3a2e98f77b83d31de2e1d2f21be30c2ec3d2c14297",
           "mature_face": false
         },
         "satisfied": {
@@ -6556,10 +6556,10 @@
         },
         "puff": {
           "source": "standards/yukkuri-library/subspecies/reimu-dos/assembled/reimu_wasa/textures/puff.png",
-          "source_sha256": "6f552445904668732a2214e1e49344f774e60afe450cbf28662580a07a4723e3",
+          "source_sha256": "c34706ff888bb40113fe0e9e204f46791c99ec046f2a0a4e7acd13afd1c6c95b",
           "snapshot": "art/source/rounded-runtime/reimu_wasa/textures/puff.png",
           "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa/puff.png",
-          "sha256": "6f552445904668732a2214e1e49344f774e60afe450cbf28662580a07a4723e3",
+          "sha256": "c34706ff888bb40113fe0e9e204f46791c99ec046f2a0a4e7acd13afd1c6c95b",
           "mature_face": false
         }
       }
@@ -6712,10 +6712,10 @@
         },
         "chewing_closed": {
           "source": "standards/yukkuri-library/assembled/reimu/textures/chewing_closed.png",
-          "source_sha256": "3dd210a8dcfd1ee8a295760c092a3d45d75add75fe6208d2926425f1c5ac4db9",
+          "source_sha256": "a5a86e78ed48cbd971eb8d3a2e98f77b83d31de2e1d2f21be30c2ec3d2c14297",
           "snapshot": "art/source/rounded-runtime/reimu_wasa_deibu/textures/chewing_closed.png",
           "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa_deibu/chewing_closed.png",
-          "sha256": "6e7746b14a5457e54dff591e79ecabb5121688d735ca33e282e77b25fee2d757",
+          "sha256": "3a0df24d48c44104e443f84d2a6372b525fcf389a0d292934e41430b99989450",
           "mature_face": true
         },
         "satisfied": {
@@ -6744,7 +6744,7 @@
         },
         "puff": {
           "source": "standards/yukkuri-library/subspecies/reimu-dos/assembled/reimu_wasa/textures/puff.png",
-          "source_sha256": "6f552445904668732a2214e1e49344f774e60afe450cbf28662580a07a4723e3",
+          "source_sha256": "c34706ff888bb40113fe0e9e204f46791c99ec046f2a0a4e7acd13afd1c6c95b",
           "snapshot": "art/source/rounded-runtime/reimu_wasa_deibu/textures/puff.png",
           "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa_deibu/puff.png",
           "sha256": "f514d6200a06678fafd6e370122c3e78cd0c08cdb2ee9dbceb3c298ba94c3227",
@@ -6819,7 +6819,7 @@
         "teary": {
           "source": "standards/yukkuri-library/subspecies/predator/assembled/remilia/textures/teary.png",
           "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/remilia/teary.png",
-          "sha256": "2a4d619c29d9d24249bf63606c582dfc020be3ba3945da2476fa45e07ac39953"
+          "sha256": "b94b890a459b596c193928754123d3991b91a794af9bc467e575162d2f8f1536"
         },
         "drool": {
           "source": "standards/yukkuri-library/subspecies/predator/assembled/remilia/textures/drool.png",
@@ -6844,7 +6844,7 @@
         "angry": {
           "source": "standards/yukkuri-library/subspecies/predator/assembled/remilia/textures/angry.png",
           "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/remilia/angry.png",
-          "sha256": "95d2855cff82b3a026538bfa5b9507b1815a5365821a41d78a74c7f53e607cae"
+          "sha256": "7e502b07e37a4baec64bd60e0a6a76cea4f918f2578c30fc58da63f2bc730c5b"
         },
         "surprise": {
           "source": "standards/yukkuri-library/subspecies/predator/assembled/remilia/textures/surprise.png",

@@ -11,9 +11,9 @@
   },
   "inputs": {
     "buckets": {
-      "src/main/resources/assets/mcyukkuri/textures/": "29c91b49a7bf7a1ef9c4f9fb086d876a43b10910a180a4713e1df31e085e80e1",
+      "src/main/resources/assets/mcyukkuri/textures/": "5c748a7cc9783443a287fbf03a819e137d0de63a097c1934be30b658c97ee212",
       "src/main/resources/assets/mcyukkuri/yukkuri/": "03e32b4bd311e42ac1b962a5a7a09fbce565e13ec75da0615fc6916cdd0938e1",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "b50f78a4992668d9c9b61145ec13f96985ce6f6ed196bfaaf8e4eac95fc0dcca"
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "199dcf2361d9bdf0277022f11fa2ca1beb0d8fb8562124061a487cea02e0c057"
     }
   },
   "outputs": {
@@ -26,9 +26,9 @@
   ],
   "reads": {
     "buckets": {
-      "src/main/resources/assets/mcyukkuri/textures/": "7207dc873e88381e389a399cac9e412ab6a867b747648051354246b92ac7f5b4",
+      "src/main/resources/assets/mcyukkuri/textures/": "989cef386bf3e2a1a72024c610ac9116559edf0b30d05aa083fc0e0d79779359",
       "src/main/resources/assets/mcyukkuri/yukkuri/": "03e32b4bd311e42ac1b962a5a7a09fbce565e13ec75da0615fc6916cdd0938e1",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "b50f78a4992668d9c9b61145ec13f96985ce6f6ed196bfaaf8e4eac95fc0dcca"
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "199dcf2361d9bdf0277022f11fa2ca1beb0d8fb8562124061a487cea02e0c057"
     }
   },
   "listed": {
@@ -59,10 +59,10 @@
     "src/main/resources/assets/mcyukkuri/yukkuri": "22bd7990c18f"
   },
   "producers": {
-    "alice-appearance": "cd492ba87d4cb086",
-    "ecology-expressions": "81d72ef54ed21a8b",
-    "predator-assets": "36e0c7c79aef429b",
-    "rare-forms": "4938fe0707a71f1f",
-    "subspecies": "b18bef3b5d5950de"
+    "alice-appearance": "9f8d56f858882c27",
+    "ecology-expressions": "fa99af5105010752",
+    "predator-assets": "b9edbf276651e404",
+    "rare-forms": "8e83eb1a241933e7",
+    "subspecies": "d780b4b78cf01e51"
   }
 }

@@ -6,15 +6,15 @@
   "code": {
     "scripts/export_predator_assets.py": "8fdad69da51e56705bd874b4dac6cc195fe482d3",
     "scripts/export_registry.py": "462ef7bdb985bd9b343bc491bdfa295d023628a9",
-    "standards/yukkuri-library/subspecies/predator/author_species.py": "b62077fd88e41a819f670821e4e4cd2321c70742",
+    "standards/yukkuri-library/subspecies/predator/author_species.py": "4cde4d98dd246773887723c36135446fdcd5228f",
     "standards/yukkuri-library/subspecies/predator/species_geometry.py": "2f817bc5bb618370204717ccfa50ca21ffdcb935"
   },
   "inputs": {
     "buckets": {
-      "standards/yukkuri-library/subspecies/predator/": "1051910c109c507a146bcb30edbbab4d73d1034db576bb45c29992ff550ef1d5",
-      "standards/yukkuri-library/subspecies/predator/assembled/flandre/": "c86112ede98df12ada54808abd03a045b05f543944fecd1918c821ef82316339",
+      "standards/yukkuri-library/subspecies/predator/": "63c89b3c2c532849cfbb77ca02b8181c9ebd55f8630ebc47359c881322cfc23d",
+      "standards/yukkuri-library/subspecies/predator/assembled/flandre/": "38fe9efa1dea6c4d1f0126add86a91435b59b62c60c713551dc572f5dc7ab87a",
       "standards/yukkuri-library/subspecies/predator/assembled/predator_remilia/": "8cbf5f0c895a10d1f7956ad7ea352160b8804a437e1cafdea115464dabd38405",
-      "standards/yukkuri-library/subspecies/predator/assembled/remilia/": "5f6a0b92144c27c241315f9ba4671cd7b506bed58484d4738eb304dbfe16a3e9"
+      "standards/yukkuri-library/subspecies/predator/assembled/remilia/": "c44e0bb9ded3bf2b80f06a1c55be957d3c026176570a8492cb56d0b7434fe961"
     }
   },
   "outputs": {
@@ -26,6 +26,8 @@
     }
   },
   "read_patterns": [
+    "art/source/standard-runtime/flandre/",
+    "art/source/standard-runtime/remilia/",
     "standards/yukkuri-library/assembled/marisa/runtime.model.json",
     "standards/yukkuri-library/body-standard/anatomy.json",
     "standards/yukkuri-library/ecology/house-yukkuri/config.json",
@@ -35,12 +37,38 @@
   ],
   "reads": {
     "files": {
+      "art/source/standard-runtime/flandre/runtime.model.json": "b63a9de8a4c680d1be5dde7e293c57841b494188",
+      "art/source/standard-runtime/flandre/textures/angry.png": "487497c887c0e5d96b8767093021e637a64b9313",
+      "art/source/standard-runtime/flandre/textures/biting.png": "4d77c175313f9fe25bff77ef3fb0822397a60bb4",
+      "art/source/standard-runtime/flandre/textures/confused.png": "632e9dd1e581f9709e0cf54fff027a0d0e306e08",
+      "art/source/standard-runtime/flandre/textures/cry.png": "7706a7662a038435e5846b33192e49def6c4c733",
+      "art/source/standard-runtime/flandre/textures/drool.png": "0c342ff2d8a9895814d3cbbbf45c60ef0fd25268",
+      "art/source/standard-runtime/flandre/textures/happy.png": "01e6f0dc4ee88a41bcd4f3d258f576ddecacb61e",
+      "art/source/standard-runtime/flandre/textures/neutral.png": "2ac7c1cdbc7d0df605e5a8571700d3edfb43ae90",
+      "art/source/standard-runtime/flandre/textures/sleep.png": "ab525cf320820a72fc2ed615b1892403ce476de2",
+      "art/source/standard-runtime/flandre/textures/sleepy.png": "14af64f58308b850730e8f737e73e97706689db7",
+      "art/source/standard-runtime/flandre/textures/surprise.png": "69284e7105f49953d6037a0df2cdb0efdf82d071",
+      "art/source/standard-runtime/flandre/textures/teary.png": "288ee8e83e2329a5d166cac0dbfa280514be4ace",
+      "art/source/standard-runtime/flandre/textures/yawn.png": "bd1eafc4aab42070932d269c7cee050312a3f1e0",
+      "art/source/standard-runtime/remilia/runtime.model.json": "5411bbbf09020477d7ee08c431b68b88135f9a98",
+      "art/source/standard-runtime/remilia/textures/angry.png": "375f0856948ac708d386c892c6a86bffb9299489",
+      "art/source/standard-runtime/remilia/textures/biting.png": "8f4815d0c3247c8eb745ea9e9ac077f231a37d2b",
+      "art/source/standard-runtime/remilia/textures/confused.png": "01c1275f86b8b87b4ad1799bc0779f5750248533",
+      "art/source/standard-runtime/remilia/textures/cry.png": "5c9f4373006f19cd2f88a9a222cebfbc9a29f236",
+      "art/source/standard-runtime/remilia/textures/drool.png": "e69163236238814d528836deee87024da608f813",
+      "art/source/standard-runtime/remilia/textures/happy.png": "d2775ef350c66415328aec326b006f7010108b00",
+      "art/source/standard-runtime/remilia/textures/neutral.png": "773c526d626454abb0f813ffbd4649956f507e63",
+      "art/source/standard-runtime/remilia/textures/sleep.png": "eeee7aa03fb247e22ff1fda24b1b4f4782de2e3f",
+      "art/source/standard-runtime/remilia/textures/sleepy.png": "ea11f0aa8eed0ace7a2213aff86c99ba1a96a54e",
+      "art/source/standard-runtime/remilia/textures/surprise.png": "19fcf85a78d9235add5dbe60fee17af068fd43aa",
+      "art/source/standard-runtime/remilia/textures/teary.png": "507354bfd9c18f54b2dd140ff4533d1c125f03bb",
+      "art/source/standard-runtime/remilia/textures/yawn.png": "80992c9af1eb1d593cb92549e66693f217852df4",
       "standards/yukkuri-library/assembled/marisa/runtime.model.json": "8f881b78da419390bea8e886221f0aea2c704a4f",
       "standards/yukkuri-library/body-standard/anatomy.json": "3057b9159db218b39f52860eafaeb2a756c5dc65",
       "standards/yukkuri-library/ecology/house-yukkuri/config.json": "ac59ed426a17b3dbdce9bb1c09be0a453662e27b",
       "standards/yukkuri-library/ecology/house-yukkuri/mesh_geometry.py": "a3b2b286f4c6a4326b5f28c278b126e7b4973edf",
       "standards/yukkuri-library/geometry.py": "3003d74495ddd26a33f6f51d3313c02d2626f85e",
-      "standards/yukkuri-library/tools/face_palette.py": "63c17be66f2593b5133a44ba8c94de83c63ced29"
+      "standards/yukkuri-library/tools/face_palette.py": "8dedb1b3828bf24f6b42853350ad6882b0e008fa"
     }
   },
   "listed": {},
@@ -48,8 +76,8 @@
   "ledger": {
     "path": "art/source/predator-runtime/provenance.json",
     "kind": "predator",
-    "blob": "d1755fe07bfd3fe8bd4db87e1dafb3e0e8cb299e",
-    "inputs_digest": "00463850e37a9fa0525bef6b9af3612b63992571ea55851e8a15decf593f9cee",
-    "outputs_digest": "356df7d686ad3260458355c118e2074eb7265fc48a24cec2a3cad2028f450e74"
+    "blob": "bf6ab88ceaca153bf714b2e0f075fe9fd78be13d",
+    "inputs_digest": "ebd21912ef7f11fec6969eae6f9d178c997cb1570b1a4d1ab3cf727af9d0c426",
+    "outputs_digest": "8e10e780b42c94219ff7adafe482db47f86a27c92ad2ebc2fdaf0cd77dd8a5e4"
   }
 }

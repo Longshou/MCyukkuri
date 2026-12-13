@@ -30,20 +30,20 @@
   "reads": {
     "files": {
       "standards/yukkuri-library/presentation/placement-fit/recipe.json": "f03de3ebefb9e89a5e1ca5b3fcff535f94f6b6e3",
-      "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_longtail/derived.json": "4f8e9c1dffad83d794444cc39b692c603f25f7eb",
-      "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_roundtail/derived.json": "2201790f0d3bf4f8b2ab4f59d80617f0ef960c60",
-      "standards/yukkuri-library/subspecies/rare-forms/assembled/marisa_kotatsu/derived.json": "08166d4e90ae9a83fdfc850a5d0e44faa0c9b771",
-      "standards/yukkuri-library/subspecies/rare-forms/assembled/myon/derived.json": "d62fc5561e87249324a83bb325911621d0488952",
-      "standards/yukkuri-library/subspecies/rare-forms/assembled/myon_redeye/derived.json": "5ef123d281cee094100ac7200c1615b4139f1456",
+      "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_longtail/derived.json": "d1c44727f5488357c6eac967b9bfaa749bf03a33",
+      "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_roundtail/derived.json": "6426cea40b5219a8637b862ac2f0416c793236da",
+      "standards/yukkuri-library/subspecies/rare-forms/assembled/marisa_kotatsu/derived.json": "2802b8dee6c0e34d87eb7e20034fedb5332a2b74",
+      "standards/yukkuri-library/subspecies/rare-forms/assembled/myon/derived.json": "e45c342875d736178e6750a8e2a21e487584036a",
+      "standards/yukkuri-library/subspecies/rare-forms/assembled/myon_redeye/derived.json": "cb06c94b6746a9a49359eefd379c6144a6c60bb7",
       "standards/yukkuri-library/subspecies/rare-forms/recipe.json": "f079c4da7ff8bd6465a7f3c2ebbd0880a2379a0c"
     }
   },
   "listed": {},
   "producers": {
-    "alice-appearance": "cd492ba87d4cb086",
-    "predator-assets": "36e0c7c79aef429b",
-    "rare-forms": "4938fe0707a71f1f",
-    "subspecies": "b18bef3b5d5950de"
+    "alice-appearance": "9f8d56f858882c27",
+    "predator-assets": "b9edbf276651e404",
+    "rare-forms": "8e83eb1a241933e7",
+    "subspecies": "d780b4b78cf01e51"
   },
   "ledger": {
     "path": "art/source/placement-fit/manifest.json",
