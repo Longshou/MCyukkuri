@@ -287,9 +287,10 @@ def _dance_face_problem(trace, actor):
 
 
 def _hit_face_problem(window, trace, need=1, actors=None):
-    """E12: every logged hit (`struck beat`) shows the hit face on the struck body within three ticks and no effort face (pursed) for
-    the span the log names. ``need``: the fewest logged hits the scene must show (a scene without a hit proves nothing); ``actors``: only
-    the hits on these uuids are judged. The printed line is the hit count."""
+    """E12: every logged hit (`struck beat`) shows the hit face on the struck body within three ticks and nothing else from the next tick for
+    the span the log names (the held, pinned, frozen and broken bodies that keep their own face are not in these scenes).
+    ``need``: the fewest logged hits the scene must show (a scene without a hit proves nothing); ``actors``: only the hits on these
+    uuids are judged. The printed line is the hit count."""
     hits = [(m[1], int(m[2]), int(m[6]), m[3], m[4]) for m in re.finditer(
         r'\[body\] \w+ #\d+ uuid=(\S+) t=(\d+) [^\n]*struck beat cause=(\S+) kind=(\w+) loss=(\S+) span=(\d+)', window)
             if actors is None or m[1] in actors]
@@ -305,8 +306,9 @@ def _hit_face_problem(window, trace, need=1, actors=None):
             return f'no trace sample of {who} in the hit at t={t} ({cause} {kind})'
         if not any(row[3] in _STRUCK_FACES for row in shown if row[0] <= t + 3):
             return f'{who} did not show a hit face within 3 ticks of the hit at t={t} ({cause} {kind}): {[(row[0], row[3]) for row in shown[:6]]}'
-        if pursed := [row for row in shown if row[3] == 'pursed']:
-            return f'{who} showed pursed at t={pursed[0][0]} inside the hit at t={t} ({cause} {kind}, span {span})'
+        # The sample of the hit's own tick is taken before the blow lands; from the next tick on the whole span is the hit face.
+        if other := [row for row in shown if row[0] > t and row[3] not in _STRUCK_FACES]:
+            return f'{who} showed {other[0][3]} at t={other[0][0]} inside the hit at t={t} ({cause} {kind}, span {span})'
     return None
 
 
