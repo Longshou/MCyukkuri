@@ -96,7 +96,7 @@
       "standards/yukkuri-library/interactions/braid-water-rescue/": "3696582b28bc1f120e62d94a906eea8d5155645182f9d5e9348b6f53b9e9658d",
       "standards/yukkuri-library/interactions/marisa-hat-vessel/": "e8c7bea7b308cec1da6ca77b1078882550016ce53529d833b5df047d1a657ac7",
       "standards/yukkuri-library/interactions/toilet-contact/": "3bcd17372d71ab9742692fdd0920ae7b83960a3a2b3ca17b246fe7e90a11a3d4",
-      "standards/yukkuri-library/motions/": "17723355f188025d4297748d55b9a4776579961513a29c437dc89497e3804d13",
+      "standards/yukkuri-library/motions/": "ad56c7fb0ea36aa7e3e2b4d3494ca0a4b2bbd42d6428fb707b1796d61335c2ac",
       "standards/yukkuri-library/motions/base/": "e3ee6279ea66c48ebd52e660e6c61b2d97ab250a6d7e9ba452740dea392eaea6",
       "standards/yukkuri-library/motions/composite/": "d805a603bcb7863152084130e29270859ce499e0ce1e48e43a738f5a9164cd33",
       "standards/yukkuri-library/motions/procedural/": "fe051948d67e0e46a79d39bcdb980ffa14d29d099681bb2886416f3c228e740d",
@@ -140,9 +140,9 @@
   "ledger": {
     "path": "art/source/motion-corrections/manifest.json",
     "kind": "motion_corrections",
-    "blob": "541d3e2989240276d31096e8ddef16b9206ea8ac",
-    "inputs_digest": "febd2050c84b311d6bd654298027b279fdbaefd4501aa87eccd6c3d0df873c09",
-    "outputs_digest": "c259ced34835c59761b5f94e547ea40e0112919cbba75033c698333de221a727"
+    "blob": "d6d94d543ace2f9d20ac3eaaf8dac62db5f6ebd3",
+    "inputs_digest": "d3c5164db82540e1176caa08c8a43a7298e96fd1c0a0b198153c9c1ea0c1a65e",
+    "outputs_digest": "b314cde6ab86b3decad06af1265f85e5d5b7304dc2b9e13ba1f4798ea106fb4e"
   },
   "input_slices": {
     "texture_names": "bf7509a89eae15844f47cfa513c41211d9f760f5fbe7402558a5fe934ac5c5c1"
