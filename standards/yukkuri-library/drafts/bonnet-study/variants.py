@@ -8,9 +8,11 @@ import sys
 from unittest.mock import patch
 
 import author
+import kotatsu
 from author import ASSETS, SOURCE, ROOT, preview
 from hair import Hair, hairstyle, stepped_fringe, rear
 from finish import material, swatch, shape, panel
+from soft_hair import shape_hair
 
 STAGE = ROOT/'.local/tmp/variant-models'
 OUT = ROOT/'.local/tmp/variant-review'
@@ -44,30 +46,55 @@ def profile(name):
     return hair
 
 
+SOFT = ('reimu_wasa','reimu_deibu','reimu_wasa_deibu')
+
+
+def detail(study,model,fits):
+    study.rigid=set()
+    study.joins={}
+    if study.form in SOFT:
+        shape_hair(study,model,fits)
+    if study.form=='marisa_kotatsu':
+        kotatsu.weave(study,model)
+
+
 def fabric(study,name,base):
-    if study.form=='marisa_kotatsu' and name.startswith(('brim_','hat_','bow_')):
-        if name in ('hat_taper_1','hat_taper_2','brim_center'):
-            return base,'wood'
-        return base,'check' if base[1]<140 else 'trim'
+    if study.form in ('marisa','house_marisa','marisa_tsumuri','marisa_bean'):
+        # Braid exposed below the boat brim, shell and smaller hats.
+        part=name.split('_house_fit_')[0]
+        if part.startswith('braid_lock_lobe_'):
+            return (239,187,83),'plait' if int(part[-1])%2 else 'cross'
+        if part.startswith('braid_lock_core'):
+            return (211,149,57),'strand'
+        if part=='braid_lock_bow_knot':
+            return (255,246,217),'star'
+        if part.startswith('braid_lock_bow_loop'):
+            return (255,246,217),'satin'
+    if name in study.joins:
+        return (44,40,46),'lock'
+    if study.form=='marisa_kotatsu' and name in kotatsu.FIXED:
+        return kotatsu.fabric(name)
     if name.startswith('bean_braid_rim'):
         return base,'trim'
     return material(study.species,name,base)
 
 
 def tile(base,style):
-    if style not in ('wood','check'):
-        return swatch(base,style)
-    image = Image.new('RGBA',(16,16))
-    for i in range(16):
-        for j in range(16):
-            if style=='wood':
-                shift = -22 if j in (0,15) else 13 if j==1 else -8 if (j+i//8)%5==0 else 0
-            else:
-                shift = (13 if i%8<3 else -5)+(12 if j%8<3 else -4)
-                if i%8==3 or j%8==3:
-                    shift -= 9
-            image.putpixel((i,j),tuple(max(0,min(255,c+shift)) for c in base)+(255,))
-    return image
+    if style in ('plait','cross'):
+        image=Image.new('RGBA',(16,16))
+        for y in range(16):
+            for x in range(16):
+                lane=(x if style=='plait' else 15-x)+y//2
+                shift=(12 if lane%8<3 else -9) + (16 if 4<=y<=6 else -18 if y>=13 else 0)
+                if y in (5,6) and lane%8<3: shift+=18
+                image.putpixel((x,y),tuple(min(255,c+shift) for c in base)+(255,))
+        return image
+    if style=='lock':
+        from soft_hair import grain
+        return grain()
+    if style in ('walnut','rail','binding','sash'):
+        return kotatsu.tile(base,style)
+    return swatch(base,style)
 
 
 def sculpt(study,n,rows,mount):
@@ -76,16 +103,16 @@ def sculpt(study,n,rows,mount):
     axes = list(zip(*rows))[:3]
     lo,hi = min(axes[1]),max(axes[1])
     mid = (min(axes[0])+max(axes[0]))/2
+    if n in study.joins:
+        ends=study.joins[n]
+        return [(ends[int(y>(lo+hi)/2)][int(x>mid)],y,z,*rest) for x,y,z,*rest in rows]
     rigid_box = len(rows)==36 and len({r[5:] for r in rows})==1 and all(len(set(a))==2 for a in axes)
     if study.form=='reimu_sparse' and n.startswith('bow_tail_'):
         # Ease the loose ribbons away from the strands while keeping their roots sewn in.
         return [(x,y,z+.32*min(1,max(0,(8.9-y)/1.45)),*rest) for x,y,z,*rest in shape(n,rows,mount)]
-    if study.form=='marisa_kotatsu' and n.startswith(('brim_','hat_','bow_')):
-        # These slots contain a tabletop and futon, not the witch hat.
-        if not rigid_box or n=='brim_center':
-            return rows
-        return panel(rows,.26 if n in ('hat_taper_1','hat_taper_2') else .14,1,.7)
-    if n.startswith(('bean_bang_', 'bang_', 'back_lock_')) or n.startswith('wasa_') and '_spray_' in n:
+    if study.form=='marisa_kotatsu' and n in kotatsu.FIXED:
+        return kotatsu.bolster(n,rows)
+    if n.startswith(('bean_bang_', 'bang_', 'back_lock_')):
         # Keep each fitted root and each sparse gap. Narrow the bottom cut
         # and bring its leading face forward without adding another strand.
         return [(x+(mid-x)*(.22 if y<lo+.24*(hi-lo) else .02),y,
@@ -105,10 +132,12 @@ def sculpt(study,n,rows,mount):
 
 
 def mapping(study,name,extent):
+    if name.startswith('braid_lock_') and '_house_fit_' in name:
+        return
     if name.startswith('house_') or '_house_fit_' in name:
         extent[1]=(2.65,1.35) if name.startswith('house_bang') else (1.45,2.6)
-    elif name.startswith(('wasa_left_mass','wasa_right_mass')):
-        extent[1]=(2,6.7)
+    elif name in study.joins:
+        extent[1]=(.93,8.2)
 
 
 def pack(study,files,size):

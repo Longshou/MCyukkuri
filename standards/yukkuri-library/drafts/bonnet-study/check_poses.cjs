@@ -60,6 +60,14 @@ function verifyFit(id, pose) {
                     assert(Math.abs(b.vertices[j*8])<=7.37,l.name+' lateral ridge');
                 if (!finish[l.name]) continue;
             }
+            if (/^reimu_(deibu|wasa)/.test(id) && /^(back_hair|rear_side_hair_|hair_deibu_|forehead_root_|wasa_(scalp_|crown_|fringe_|rear_))/.test(l.name)) {
+                for(let k=r.start;k<r.start+r.count;k++) {
+                    const [lo,hi,t]=b.weights[k];
+                    assert(b.bones[lo].name.startsWith('soft_head_slice_') &&
+                           b.bones[hi].name.startsWith('soft_head_slice_') && t>=0 && t<=1,l.name);
+                }
+                continue;
+            }
             if (isHair.test(l.name) && !finish[l.name]) continue;
             if (finish[l.name]) {
                 assert(!/^(face_|rounded_|peni_|mamu_|chen_tail_)/.test(l.name));
@@ -91,6 +99,20 @@ function verifyFit(id, pose) {
             }
         }
         assert(accessories.includes(mount.part));
+        if (id==='marisa_kotatsu') {
+            // All the fabric and the badge share the same rigid hat bone.
+            // Reserve the entire badge square in model units in front of the sash.
+            const [x,y,z]=mount.rest_point, half=8*mount.diameter;
+            for (const p of b.parts.filter(p=>accessories.includes(p.name) && p.name!==mount.part)) {
+                for(let i=p.start*8;i<(p.start+p.count)*8;i+=24) {
+                    const v=b.vertices;
+                    if (Math.min(v[i+2],v[i+10],v[i+18])>=z) continue;
+                    const outside=(j,centre)=>Math.max(v[j],v[j+8],v[j+16])<centre-half ||
+                        Math.min(v[j],v[j+8],v[j+16])>centre+half;
+                    assert(outside(i,x) || outside(i+1,y),p.name+' overlaps badge');
+                }
+            }
+        }
         console.log(id,accessories.length,'accessory slots, mount and untouched parts verified');
     } finally {
         original.dispose();

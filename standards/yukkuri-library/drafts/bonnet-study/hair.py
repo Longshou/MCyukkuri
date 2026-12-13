@@ -56,7 +56,7 @@ class Hair:
         self.tiles = 0
         self.species = species
 
-    def lock(self,name,rows,tip=None,point=None,end_cap=None,texture=None):
+    def lock(self,name,rows,tip=None,point=None,end_cap=None,texture=None,corner=None):
         """Use broad square facets, small corner cuts and one continuous UV per side."""
         i = self.tiles
         self.tiles += 1
@@ -66,8 +66,9 @@ class Hair:
         u,v = u+.5,v+192.5
 
         def ring(y,x,z,w,d):
+            l,h=corner or (.86,.78)
             return [(x+w*a,y,z+d*b) for a,b in
-                    ((-.86,-1),(.86,-1),(1,-.78),(1,.78),(.86,1),(-.86,1),(-1,.78),(-1,-.78))]
+                    ((-l,-1),(l,-1),(1,-h),(1,h),(l,1),(-l,1),(-1,h),(-1,-h))]
 
         def tri(part,a,b,c):
             self.parts[part].append([(*p,px/256,py/256) for p,px,py in (a,b,c)])
@@ -84,7 +85,7 @@ class Hair:
             assert y0 > y1
             for j in range(8):
                 f = (j+1)%8
-                left,right = (u,u+15) if j%2==0 else (u+1,u+3)
+                left,right = (u,u+15) if j%2==0 or corner else (u+1,u+3)
                 p,q = (a[j],left,y0),(a[f],right,y0)
                 r,s = (b[j],left,y1),(b[f],right,y1)
                 tri(label,p,r,s)

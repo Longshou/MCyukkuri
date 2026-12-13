@@ -48,6 +48,8 @@ def customize(species, fit, source, textures, variant=None):
     mount = preview.read(SOURCE / ASSETS / 'yukkuri/badge_mounts.json')['variants'][species]['part']
     prefixes = preview.read(SOURCE / ASSETS / 'yukkuri_presentation/living.json')['variants'][study.species]['accessory_prefixes']
     original = Image.open(SOURCE / ASSETS / 'textures/entity' / species / 'neutral.png').convert('RGBA')
+    if variant:
+        variant.detail(study,model,shells)
     finish = decorate(study,model,shells,original,mount,prefixes,variant)
     files = sorted((SOURCE / ASSETS / 'textures/entity' / species).glob('*.png'))
     if variant:
@@ -67,7 +69,8 @@ def customize(species, fit, source, textures, variant=None):
         name = raw['name']
         if name not in study.parts:
             continue
-        if name.startswith(('chen_side_lock_', 'chen_tuft_', 'chen_hat_scallop_')):
+        if name.startswith(('chen_side_lock_', 'chen_tuft_', 'chen_hat_scallop_')) or (
+                variant and name in study.rigid):
             weights = {tuple(r[5:]) for r in stock(raw,shells.get(name),model)}
             assert len(weights)==1
             weight = weights.pop()

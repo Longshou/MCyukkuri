@@ -96,7 +96,49 @@ def swatch(base, style):
     tile = Image.new('RGBA',(16,16))
     for y in range(16):
         for x in range(16):
-            if style=='strand':
+            if style in ('shrine','cuff','alice','silk','lavender','velvet','satin','silvery'):
+                # Borders run along the weave. Keep the interior quiet so that
+                # the eye reads the silhouette before the stitching.
+                edge=min(y,15-y)
+                level = -21 if edge==0 else 12 if edge==1 else (5 if y<6 else -5)
+                if style=='shrine':
+                    level+=(-16 if abs(y-7) in (3,4) else 7 if abs(y-7)<=1 else 0)
+                    if edge==2 and x%5<3:
+                        tile.putpixel((x,y),(255,182,150,255))
+                        continue
+                elif style=='cuff':
+                    level+=10 if x in (3,4,10) else -11 if x in (1,12) else 0
+                    if edge==2:
+                        tile.putpixel((x,y),(255,210,155,255))
+                        continue
+                elif style=='alice' and (edge==2 or (edge==4 and x%4<2)):
+                    tile.putpixel((x,y),(255,210,163,255) if edge==2 else (255,145,125,255))
+                    continue
+                elif style=='lavender':
+                    level+=9 if x%8<3 else -8 if x%8==6 else 0
+                    if edge==2 or (edge==3 and x%4==0):
+                        tile.putpixel((x,y),(177,124,171,255))
+                        continue
+                elif style=='silk':
+                    level+=18 if 7<=x+y<=10 else -8 if 16<=x+y<=18 else 0
+                    if edge==2 and x%4!=0: level+=40
+                elif style=='velvet':
+                    level=9 if y==3 else -10 if edge==0 else 3 if y<8 else -3
+                    if y==13 and x%4!=0: level+=18
+                elif style=='satin':
+                    level+=8 if x in (2,3,11) else -7 if x in (1,9,14) else 0
+                    if edge==1:
+                        tile.putpixel((x,y),(199,147,80,255))
+                        continue
+                elif style=='silvery':
+                    level+=18 if (x+y)%9<3 else -7
+            elif style=='star':
+                a,b=abs(x-7.5),abs(y-7.5)
+                star=min(a,b)*2.6+max(a,b)
+                tone=(255,249,202) if star<=3 else (244,186,68) if star<=6 else (177,107,43) if star<=8 else base
+                tile.putpixel((x,y),(*tone,255))
+                continue
+            elif style=='strand':
                 level = (12 if x in (3,4,11) else -11 if x in (0,8,14) else 0)
                 if y in (4,5) and x in (2,3,4,6,10,11,12):
                     level += 13
@@ -124,6 +166,19 @@ def swatch(base, style):
 
 
 def material(species,name,base):
+    if species=='reimu':
+        if name.startswith('bow_outer_'): return base,'shrine'
+        if name.startswith('cuff_') and base[0]>base[1]+50: return base,'cuff'
+    if species=='marisa':
+        if name in ('braid_lock_bow_knot','bow_knot'): return base,'star'
+        if name.startswith(('hat_taper','hat_base','hat_tip','brim_')): return base,'velvet'
+        if name.startswith(('hat_band','bow_left_tail','bow_right_tail','braid_lock_bow_tail')): return base,'satin'
+    if species=='alice' and name.startswith('alice_band_red_'): return base,'alice'
+    if species=='myon':
+        if name=='alice_band_myon_bow_knot': return (85,95,109),'silvery'
+        if name.startswith(('alice_band_red','alice_band_myon_bow')): return base,'silk'
+    if species=='patchouli' and name.startswith(('patchouli_bonnet_rim','patchouli_bonnet_corner_rim','patchouli_hat_ribbon')):
+        return base,'lavender'
     if name=='chen_hat_top':
         return (86,176,66),'cloth'
     if 'crescent' in name:
