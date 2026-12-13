@@ -548,7 +548,7 @@ def rump_dance_boat_result(window, trace):
     stool = re.search(rf'uuid={a}[^\n]* boat_toilet stool hat=\S+ at=[^\n]*? hull_distance=([\d.]+)/([\d.]+) in_water=(\w+)', after)
     if not stool or float(stool[1]) < float(stool[2]) or stool[3] != 'true':
         return f'the stool did not end in the water outside the rim: {stool and stool.group(0)}'
-    return _boat_dance_clips(trace, a)
+    return _boat_dance_clips(trace, a) or _dance_face_problem(trace, a)
 
 
 pond('rump_dance_boat', '帽船上摇臀舞：脸埋帽里、屁股翘出帽沿', '帽船上摇臀舞，憋不住朝帽外拉',
@@ -2090,6 +2090,12 @@ add('doll_contest', 'park', '两对成油争两只无主布偶', '两对成油�
                        r'contest verdict prize=doll [^\n]* level=PUFF_DECIDE ', r'contest verdict prize=doll [^\n]* level=ATTACK_DECIDE '],
                forbid=[r'contest beat=\w+ [^\n]*accepted=false', r'\[body\][^\n]* death settled\b'],
                verify=_verify_doll_contest))
+
+def _verify_doll_contest_hit_faces(window, trace):
+    return _verify_doll_contest(window) or _hit_face_problem(window, trace)
+
+
+next(s for s in S if s.id == 'doll_contest').smoke.update(verify=_verify_doll_contest_hit_faces, verify_trace=True)
 
 _number_scenes()
 

@@ -256,6 +256,60 @@ def _clips(trace, actor):
     return rows
 
 
+# The per-tick faces of the dense trace (E11/E12): a free dance wears one happy face, and every logged hit shows the hit face.
+_DANCE_CLIPS = ('rump_dance', 'rump_dance_aq', 'boat_rump_dance')
+_STRUCK_FACES = ('impact', 'impact_teary')
+
+
+def _face_rows(trace, actor):
+    """Every (tick, behavior, animation, face) the dense trace sampled for one actor."""
+    rows = []
+    for line in trace:
+        row = json.loads(line.split('[trace] ', 1)[1])
+        if row['k'] == 'st' and row['u'] == actor and 'face' in row['st']:
+            rows.append((row['t'], row['st']['behavior'], row['st']['animation'], row['st']['face']))
+    return rows
+
+
+def _dance_face_problem(trace, actor):
+    """E11: from its first to its last tick the dance clip shows the happy face, never pursed, chewing or a plain one. The printed
+    line is the per-face tick count of the whole dance."""
+    dance = [row for row in _face_rows(trace, actor) if row[2] in _DANCE_CLIPS]
+    counts = {}
+    for row in dance:
+        counts[row[3]] = counts.get(row[3], 0) + 1
+    print(f'FACES dance {actor}: {len(dance)} ticks {counts}', flush=True)
+    if not dance:
+        return f'{actor} never played a dance clip in the dense trace'
+    if wrong := [row for row in dance if row[3] != 'happy']:
+        return f'{actor} showed {wrong[0][3]} at t={wrong[0][0]} during {wrong[0][2]} ({len(wrong)} of {len(dance)} dance ticks are not happy: {counts})'
+    return None
+
+
+def _hit_face_problem(window, trace, need=1, actors=None):
+    """E12: every logged hit (`struck beat`) shows the hit face on the struck body within three ticks and no effort face (pursed) for
+    the span the log names. ``need``: the fewest logged hits the scene must show (a scene without a hit proves nothing); ``actors``: only
+    the hits on these uuids are judged. The printed line is the hit count."""
+    hits = [(m[1], int(m[2]), int(m[6]), m[3], m[4]) for m in re.finditer(
+        r'\[body\] \w+ #\d+ uuid=(\S+) t=(\d+) [^\n]*struck beat cause=(\S+) kind=(\w+) loss=(\S+) span=(\d+)', window)
+            if actors is None or m[1] in actors]
+    print(f'FACES hits: {len(hits)}', flush=True)
+    if len(hits) < need:
+        return f'only {len(hits)} logged hits (struck beat), the scene needs {need}'
+    rows = {}
+    for who in {hit[0] for hit in hits}:
+        rows[who] = _face_rows(trace, who)
+    for who, t, span, cause, kind in hits:
+        shown = [row for row in rows[who] if t <= row[0] < t + span]
+        if not shown:
+            return f'no trace sample of {who} in the hit at t={t} ({cause} {kind})'
+        if not any(row[3] in _STRUCK_FACES for row in shown if row[0] <= t + 3):
+            return f'{who} did not show a hit face within 3 ticks of the hit at t={t} ({cause} {kind}): {[(row[0], row[3]) for row in shown[:6]]}'
+        if pursed := [row for row in shown if row[3] == 'pursed']:
+            return f'{who} showed pursed at t={pursed[0][0]} inside the hit at t={t} ({cause} {kind}, span {span})'
+    return None
+
+
 def _verify_pred_watch_gait(window, trace):
     weak, ordinary = _clips(trace, _uuid_text('pred_watch', 'weak')), _clips(trace, _uuid_text('pred_watch', 'a'))
     retreats = [row for row in weak if row[1] == 'threat_retreat']
@@ -457,6 +511,12 @@ add('pred_range_watch', 'weather', '张望只看远正前方：前面来的先�
                                 match=r'cause=(?:mob\b|generic internal=leak\b)',
                                 why='the watching prey flees the predator it spotted (or never sees the one behind it) and may be run down and killed')
                            for prey in ('watch_prey', 'turn_prey')]))
+
+def _verify_watch_cone_and_hit_faces(window, trace):
+    return _verify_watch_cone(window) or _hit_face_problem(window, trace)
+
+
+next(s for s in S if s.id == 'pred_range_watch').smoke.update(verify=_verify_watch_cone_and_hit_faces, verify_trace=True)
 
 add('pred_spent', 'weather', '饥饿又疲惫的芙兰：慢步巡游，体力再低就地躺下', '饥饿又疲惫的芙兰：慢步巡游，体力再低就地躺下',
     '无家的芙兰饥饿（营养 10）、体力 23，附近既无猎物也无遗体：她不发呆，落地慢步巡游找食；体力随之降到她的休息线（15–20，胆量 50 约 17.5）以下，就地躺下睡足一觉（约 20 秒），醒来体力回满再接着找食',

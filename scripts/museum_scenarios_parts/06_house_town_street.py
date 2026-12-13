@@ -2183,6 +2183,12 @@ add('rump_dance', 'town', '展示臀部：愿意的宠物摇臀舞', '展示臀�
         forbid=[rf'uuid={_dance_a} [^\n]*rump dance loosened', rf'uuid={_dance_a} [^\n]*dance turn \w+ given up']),
     reads=[('读灵梦的日常与压力', f'yukkuri status {sel("rule_pet")} raw')])
 
+def _rump_dance_faces(window, trace):
+    return _dance_face_problem(trace, _dance_a)
+
+
+next(s for s in S if s.id == 'rump_dance').smoke.update(verify=_rump_dance_faces, verify_trace=True)
+
 add('rump_dance_shy', 'town', '展示臀部：害羞的只摆静止姿势', '展示臀部：害羞的只摆静止姿势',
     '对信任你的宠物用互动轮盘「展示臀部」：意愿够跳舞、却胆小又依恋的帕秋莉仍不跳舞，只摆出静止的亮臀姿势并红着脸（受伤的宠物则哭着摆）。', '约 30 秒', [
         *_rule_court,
