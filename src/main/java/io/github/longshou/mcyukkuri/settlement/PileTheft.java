@@ -5,6 +5,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Moments;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.entity.presentation.PresentationFit;
+import io.github.longshou.mcyukkuri.life.ContestPrizes;
 import io.github.longshou.mcyukkuri.life.Expulsion;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
@@ -68,6 +69,8 @@ public final class PileTheft {
                     intruder -> intruder.blockPosition().distSqr(site) <= 36
                             && (thieves.contains(intruder.getUUID()) && Senses.sees(keeper, intruder)
                             || intruder instanceof YukkuriEntity peer && keeper.life().seesRaid(peer, den))).isEmpty()) return false;
+            // A keeper that out-puffed the thief has no loss to mourn: it takes back what the thief dropped.
+            if (keeper.habitat().recovering()) return true;
             if (!(level.getBlockEntity(site) instanceof ForagePileBlockEntity pile)
                     || !den.equals(pile.owner()) || !pile.ownedBy(level, keeper)) return true;
             if (!visible) {
@@ -140,13 +143,18 @@ public final class PileTheft {
                 else {
                     boolean fights = nerve > Math.max(traits.timid(), contact.wariness());
                     if (!fights) keeper.mind().felt(EmotionEvent.FRIGHTENED);
-                    if (den && fights) {
+                    // A bold keeper puffs at the thief and the bigger puff wins the larder (the shared puff contest). A thief that cannot
+                    // stand (it is eating) is warned the old way; one already held in a stand-off by an earlier keeper is left to it.
+                    boolean stand = den && fights && thief != null && keeper.groupInteraction().contest(thief, ContestPrizes.denFood(site));
+                    if (den && fights && !stand && thief != null && thief.groupInteraction().active()) {
+                        GameplayLog.event(keeper, "settlement", "den raid stand-off already on thief={}", thief.getUUID());
+                    } else if (den && fights && !stand) {
                         boolean warned = Performances.play(keeper, "anger.den_raid_defend", Facts.of("mine").band(traits.is(Gate.BOLD) ? "harsh" : ""));
                         if (warned && thief != null && !keeper.inert()
                                 && Expulsion.perceived(thief, keeper)
                                 && (driver == null || keeper.distanceToSqr(thief) < driver.distanceToSqr(thief))) driver = keeper;
-                    } else if (den) Performances.play(keeper, "fear.den_raided", Facts.of("afraid"));
-                    keeper.mind().feeling().begin(fights ? EmotionCourse.Kind.RAGE : EmotionCourse.Kind.TERROR, .5f, actor.getUUID(), keeper.blockPosition());
+                    } else if (den && !fights) Performances.play(keeper, "fear.den_raided", Facts.of("afraid"));
+                    if (!stand) keeper.mind().feeling().begin(fights ? EmotionCourse.Kind.RAGE : EmotionCourse.Kind.TERROR, .5f, actor.getUUID(), keeper.blockPosition());
                     world.relate(keeper.getUUID(), actor.getUUID(), -3);
                 }
             }

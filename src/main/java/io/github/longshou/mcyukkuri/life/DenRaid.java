@@ -25,6 +25,7 @@ import io.github.longshou.mcyukkuri.settlement.ShelterBlockEntity;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -308,6 +309,34 @@ final class DenRaid implements MotorOwner {
         return end("cannot_eat");
     }
 
+    /** Out-puffed at the heap: the mouthful is put down where the thief stands (a real drop its keeper can pick up) and the thief
+     *  runs, this den avoided and the camp moving on. A world that refuses the drop leaves the thief holding it. */
+    void repelled(LivingEntity keeper) {
+        boolean dropped = mouth().releaseItems(LOOT, 20);
+        GameplayLog.event(body, "settlement", "den raid repelled den={} keeper={} dropped={}", den, keeper.getUUID(), dropped);
+        if (!dropped) return;
+        carryUntil = 0;
+        rally = null;
+        failure("repelled");
+        body.fleeFrom(keeper);
+        // The crew that watched its own run for it; one that did not see the stand-off knows nothing of it.
+        for (var mate : crewSeeing()) {
+            mate.life().avoidField(den);
+            mate.fleeFrom(keeper);
+        }
+    }
+
+    /** The stand-off is won: the escape clock starts over, the stand-off having used up the carry time, and the crew that watched gloats. */
+    void held() {
+        carryUntil = now() + 300;
+        for (var mate : crewSeeing()) Performances.play(mate, "joy.bandit_raid_win", band(mate, mate.mind().pick("bandit_gloat", "mine")));
+    }
+
+    private List<YukkuriEntity> crewSeeing() {
+        return level().getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(2 * GANG),
+                y -> y != body && y.isAlive() && body.settlement().groupId().equals(y.settlement().groupId()) && Senses.sees(y, body));
+    }
+
     void mealFinished() { lootEaten = carryUntil != 0; }
 
     private boolean celebrate() {
@@ -320,8 +349,10 @@ final class DenRaid implements MotorOwner {
         return shown;
     }
 
-    private Facts band(String event) {
-        return Facts.of(event).band(body.life().personality().temperament().is(Gate.BOLDISH) ? "bold" : "");
+    private Facts band(String event) { return band(body, event); }
+
+    private static Facts band(YukkuriEntity member, String event) {
+        return Facts.of(event).band(member.life().personality().temperament().is(Gate.BOLDISH) ? "bold" : "");
     }
 
     private void cancelSnatch(String why) {

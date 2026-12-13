@@ -767,6 +767,12 @@ public final class YukkuriLife {
         if (task == Task.NONE && denRaid.join(site)) task = Task.RAID;
     }
     boolean drivenFromRaid() { return task == Task.RAID && denRaid.drivenOff(); }
+    /** The den's keeper out-puffed this thief: its mouthful lies where it stood and it runs from {@code guard}. */
+    public void raidRepelled(UUID guard) {
+        if (task == Task.RAID && ((ServerLevel) entity.level()).getEntity(guard) instanceof LivingEntity keeper) denRaid.repelled(keeper);
+    }
+    /** The thief out-puffed its keeper: the escape with the mouthful starts afresh after the stand-off. */
+    public void raidHeld() { if (task == Task.RAID) denRaid.held(); }
     public String braidMealClip() { return meal.braidClip(); }
     public long braidMealStart() { return meal.braidStart(); }
     public boolean braidHasFood() { return meal.braidHasFood(); }
