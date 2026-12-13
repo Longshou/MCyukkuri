@@ -265,7 +265,7 @@ def kid_play_shelter(window):
 
 
 pond('kid_boat_play', '赤油在帽檐玩耍，打雷躲避', '赤油在帽檐玩耍，打雷躲避',
-     '静水亲帽停在离岸七格的水面，胆大的亲油坐在船长位置面朝船首，帽里有一根木棍和四份苹果；两只赤油都已学会短跳，个头小些的胆小那只在舱内（舱内能转身的位置只容得下它这么大）、胆大的在头顶，都已吃饱。'
+     '静水亲帽停在离岸十四格的水面，胆大的亲油坐在船长位置面朝船首，帽里有一根木棍和四份苹果；两只赤油都已学会短跳，个头小些的胆小那只在舱内（舱内能转身的位置只容得下它这么大）、胆大的在头顶，都已吃饱。'
      '舱内那只先跳上帽檐，辫子朝外对着水面拍水（亲油划桨时改成学划水）；头顶那只安静静坐。'
      '第 8 秒起天暗下雨：帽船露天，舱口和帽檐都淋得到雨，两只赤油都按自己淋到的雨躲——胆小的舱内那只先露出受惊表情说 `rain_run`，舱内还有它自己的空位，就跳回舱里缩身；亲油（沉稳的船长）淋到自己的耐雨量就转向岸边（她不等孩子的雷，赶紧带全家躲雨），头顶那只淋到雨而舱内容不下它：从她头顶跳到她无辫一侧的帽檐位，挨着她瑟瑟发抖（`kid_brim_huddle`），她改演护住它的 `boat_shelter` 并继续划向岸边、不在座位上转身；雷声里它在帽檐上躲雷，雷声过后雨还在则回到依偎，靠岸系泊后跟她上岸；第 17 秒远处池塘水面真实落雷（不伤人不引火）：两只听到雷声后按各自胆量改演受惊表情与台词，胆大那只仍在头顶缩身；落雷后雨势渐收，雨一停，胆大那只先舒气平静；舱里的胆小那只按自己更长的雷声余量稍晚才平静，然后跳回帽檐继续玩耍。空手右击赤油看问候',
      '约 45 秒；可按「附近落雷」再看受惊',
@@ -277,10 +277,10 @@ pond('kid_boat_play', '赤油在帽檐玩耍，打雷躲避', '赤油在帽檐�
                      fam=_seat_family(.16, 22909, 36000)),
       _aquatic_young('kid_boat_play', 'c2', bank_dx(2), 2, 'baby', 'a', boldness=75, childhood=CHILDHOOD_HOPPING, also=('crew',)),
       # PD-09 (user 12-08): farther out and a bolder captain, so she rows home through the rain long enough for the huddle to be seen
-      afloat_now('a', water_at(0, 7), True, sel_all('crew'), food=4, stick=True)],
+      afloat_now('a', water_at(0, 14), True, sel_all('crew'), food=4, stick=True)],
      vantage=(-2, 2, -105, 16),
      late=['schedule function mcylab:util/weather_thunder 120t replace',
-           Retry('execute positioned ~25 ~-1 ~ unless entity @e[distance=..8] run summon minecraft:lightning_bolt ~ ~ ~',
+           Retry('execute positioned ~12 ~-1 ~ unless entity @e[distance=..8] run summon minecraft:lightning_bolt ~ ~ ~',
                  sel('a'), tries=1, first=300),
            'schedule function mcylab:util/weather_clear 340t replace'],
      note='日志：舱内赤油自己 hop 上帽檐 → [aquatic] play kind=kid_brim_splash start spot=brim reason=brim_water braid_out=true（亲油在划桨时是 kind=kid_mimic_paddle reason=captain_paddle，两者都是水上动作）'
@@ -290,7 +290,7 @@ pond('kid_boat_play', '赤油在帽檐玩耍，打雷躲避', '赤油在帽檐�
           '→ 帽檐那只舱内有空位时 play return inside place=cabin reason=fear:thunder，再 play kind=kid_hide_behind start spot=cabin；舱内无位且 head=free 时先在帽檐缩身，亲油 shelter_young → carry lowering clip=braid_head_set → seat landed place=HEAD，随后在头顶缩身。'
           '雨停转晴：头顶那只先按自己较短的雷声余量平静（happy）；舱里的胆小那只按更长的雷声余量（胆量越小越久）稍晚再平静（closed_smile），随后再次跳回帽檐玩耍。'
           '读 hat.float 的 play：各类演出开始次数、fear_* 原因次数；body.attach 看实际帽内坐标。点击赤油与点击空帽檐不同：前者问候，后者摇船；准备入座不算行为成功。' + _DESIRE_NOTE,
-     reads=[('附近落雷', 'execute positioned ~25 ~-1 ~ unless entity @e[distance=..8] run summon minecraft:lightning_bolt ~ ~ ~'),
+     reads=[('附近落雷', 'execute positioned ~12 ~-1 ~ unless entity @e[distance=..8] run summon minecraft:lightning_bolt ~ ~ ~'),
             ('读舱内赤油动作与点击', f'yukkuri status {sel("c1")} raw'), ('读头顶赤油', f'yukkuri status {sel("c2")} raw'),
             ('读演出与受惊计数', f'yukkuri status {sel("a")} raw'), ('读帽子乘员', f'data get entity {_HAT} Riders')],
      capture=dict(shots=(1, 40, 2400), sequences=((40, 2400, 4),), observe=False,
