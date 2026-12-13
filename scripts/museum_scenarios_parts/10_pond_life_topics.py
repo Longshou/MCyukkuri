@@ -256,8 +256,9 @@ def kid_play_shelter(window):
     if lifted_to_head:
         if not re.search(rf'\[aquatic\][^\n]*uuid={c1}[^\n]* play kind=hat_cradle start spot=head reason=head_dry\b', after_calm):
             return 'c1 sheltered on head did not resume head play after the storm passed'
-    elif not re.search(rf'\[aquatic\][^\n]*uuid={c1}[^\n]* play kind=(?:kid_brim_splash|kid_mimic_paddle) start spot=brim\b', after_calm):
-        return 'c1 did not return to brim play after the storm passed'
+    # the head rider that huddled on the brim (PD-09) plays there too once it is over, and may take the spot first
+    elif not re.search(rf'\[aquatic\][^\n]*uuid=(?:{c1}|{c2})[^\n]* play kind=(?:kid_brim_splash|kid_mimic_paddle) start spot=brim\b', after_calm):
+        return 'no young returned to brim play after the storm passed'
 
 
 pond('kid_boat_play', '赤油在帽檐玩耍，打雷躲避', '赤油在帽檐玩耍，打雷躲避',
