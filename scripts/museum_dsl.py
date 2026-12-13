@@ -222,6 +222,12 @@ def doll(item_id, dx, dz, name='doll', *, dy=0, yaw=180):
             f'{{Tags:["{SCN}","{tag(name)}"],Rotation:[{float(yaw)}f,0f],Item:{{id:"{item_id}",count:1}}}}')
 
 
+def kept_treasure(item_id, dx, dz, owner, name='treasure', *, yaw=180):
+    """One kept treasure lying flat on the ground, belonging to owner (a uid list); a hand click pops it out."""
+    return (f'summon mcyukkuri:placed_treasure ~{dx} ~ ~{dz} {{Tags:["{SCN}","{tag(name)}"],Rotation:[{float(yaw)}f,0f],'
+            f'Owner:{uuid_nbt(owner)},Item:{{id:"{item_id}",count:1}}}}')
+
+
 def block(dx, dy, dz, state):
     return f'setblock ~{dx} ~{dy} ~{dz} {state}'
 

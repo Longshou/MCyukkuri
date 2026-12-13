@@ -32,7 +32,11 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
-/** One body's longer stroll. Only the caller chooses a destination. A companion knows the call and its last sight of her. */
+/**
+ * One juvenile Marisa's longer stroll; a party is only juveniles (the captain too). Only the caller chooses a destination. A companion
+ * knows the call and its last sight of her. A juvenile still in her parents' care (not yet subadult) keeps to the 24–48 block walk; the
+ * 48–84 block biome walk is for the subadult stretch of the juvenile stage.
+ */
 public final class ExpeditionDrive extends Goal {
     private static final int SIGHT_MEMORY = 240;
     private final YukkuriEntity body;
@@ -91,7 +95,7 @@ public final class ExpeditionDrive extends Goal {
     private boolean explorer() {
         return body.getVariant().dialogueSpecies().equals("marisa") && body.status().identity().free()
                 && !body.profile().houseBody() && !body.profile().aquatic() && !body.profile().dangerToYukkuri()
-                && body.subspecies().congenital() == Congenital.NORMAL && body.family().stage() != Stage.BABY;
+                && body.subspecies().congenital() == Congenital.NORMAL && body.family().stage() == Stage.JUVENILE;
     }
 
     private boolean free() {
@@ -120,7 +124,7 @@ public final class ExpeditionDrive extends Goal {
         pressure += rate;
         if (pressure < 1) return false;
         pressure = 0;
-        boolean far = (body.family().adult() || body.family().subadult())
+        boolean far = body.family().subadult()
                 && body.getRandom().nextInt(YukkuriConfig.BIOME_EXPEDITION_ONE_IN.get()) == 0;
         waypoint = far ? destination(true) : null;
         if (waypoint == null) waypoint = destination(false);

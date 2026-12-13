@@ -1556,8 +1556,9 @@ add('storm_cower', 'weather', '雷暴：胆小的缩成一团，淋雨的跑进�
                forbid=[r'\[body\][^\n]* invariant\b']))
 
 def _explorers(scene):
+    # The party is juvenile Marisas only, the captain too (children, so the walk is the short one and never the biome trip).
     # Friends, with no childcare duties on the road. Only the captain is bored.
-    return [yk('marisa', -12, 1, 'captain', uuid=uid(scene, 'captain'), lead=True, label='队长', yaw=-90,
+    return [yk('marisa', -12, 1, 'captain', uuid=uid(scene, 'captain'), lead=True, label='队长', yaw=-90, stage='child',
                boldness=85, intelligence=75, kin=kin_of(Mother=uid(scene, 'parent')) if scene == 'marisa_explore' else '',
                self_control=92, extra='YukkuriDailyLife:{Boredom:98,Affection:10}', **pair_ready()),
             yk('marisa', -11, 2 if scene == 'marisa_explore' else 0, 'scout', uuid=uid(scene, 'scout'), label='好奇的魔理沙', yaw=90, stage='child',
@@ -1572,6 +1573,8 @@ def _explore_trace(window, trace):
         return 'no expedition captain in the log'
     danger = scene == 'marisa_explore_danger'
     actors = {_uuid_text(scene, name): name for name in ('captain', 'scout', 'parent', 'timid', 'neighbour')}
+    shard_owner = _uuid_text(scene, 'captain')
+    lying = []  # the kept shard's samples: (tick, state)
     # Colab's sparse checkout carries the runtime classifications and transitions.
     assets = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/mcyukkuri/yukkuri_presentation'
     rows = read(assets / 'moments.json')['moments']
@@ -1592,6 +1595,8 @@ def _explore_trace(window, trace):
     found = None
     for line in trace:
         row = json.loads(line.split('[trace] ', 1)[1])
+        if row['k'] == 'st' and row['st'].get('owner') == shard_owner:
+            lying.append((row['t'], row['st']))
         actor = actors.get(row.get('u'))
         if not actor:
             continue
@@ -1694,10 +1699,23 @@ def _explore_trace(window, trace):
             return 'no single shard in the captain mouth before deposit'
         if not any(t >= deposit and not h['mouth'] and h['treasure'] == shard for t, h in holds):
             return 'no captain mouth to held treasure transfer'
+        # The shard is carried into the den and set down beside the bed with the mouth, then rests there as a flat display.
+        placed = re.search(rf'\[treasure\] \S+ #\d+ uuid=\S+ t=(\d+) [^\n]* display placed item=minecraft:amethyst_shard count=1 owner={shard_owner}\b', window)
+        if not placed or not pickup < int(placed[1]) <= deposit:
+            return f'shard display placed at {placed and placed[1]}, outside pickup {pickup} to deposit {deposit}'
+        lowered = [t for t, s in samples['captain'] if pickup <= t <= int(placed[1]) and s['animation'] == 'mouth_item_place']
+        if not lowered:
+            return 'captain never lowered her head with the mouth-item set-down clip before the display appeared'
+        resting = [(t, s) for t, s in lying if t >= int(placed[1])]
+        if not resting or len({tuple(s['p']) for t, s in resting}) != 1 or resting[0][1]['item'] != 'minecraft:amethyst_shard':
+            return f'no single resting shard display after tick {placed[1]}: {resting[:3]}'
+        if any(t >= int(placed[1]) and h['mouth'] for t, h in holds):
+            return 'captain mouth not empty after the shard was set down'
         celebrated = seen['captain', 'joy.treasure_found']
         if any(seen[name, 'joy.explore_return'] <= celebrated for name in team) or seen['parent', 'joy.kin_return'] <= celebrated:
             return 'return or welcome before the stored find was shown'
-        print(f'captain departed={depart} scout replied={reply} both walked out, shard mouth={pickup} held={deposit}')
+        print(f'captain departed={depart} scout replied={reply} both walked out, shard mouth={pickup} lowered={lowered[0]} '
+              f'display={placed[1]} held={deposit} resting at {resting[0][1]["p"]} through {resting[-1][0]}')
 
 
 _trip_forbid = [r'expedition_roster_separated', r'\[body\][^\n]* invariant\b', r'\[explore\] (?:reimu|chen) [^\n]* decision=join']
