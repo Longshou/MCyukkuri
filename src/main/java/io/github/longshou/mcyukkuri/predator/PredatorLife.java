@@ -156,6 +156,10 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     private final Map<UUID, Long> tended = new HashMap<>();
     /** A young must stay calm this long (ticks, the order of the comfort lick's own settle wait) before the parent takes it that the care is done. */
     private static final int CALM_HOLD = 60;
+    private UUID tendedChild;
+    private long tendedAt;
+    /** The longest the parent lingers by a tended young (the comfort lick lasts 200 ticks, then the young eases). */
+    private static final int STAY_WINDOW = 400;
     private boolean searchBrokenOff;
     private List<Vec3> youngSweep = List.of();
     private int sweepIndex;
@@ -737,6 +741,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     }
     private boolean canUse() {
         if (active()) return runnable();
+        if (staysNearTended()) return false;
         if (EcologyRoutines.predator(animal) && needsBroodFlight() && hasAirExit()) {
             destination = animal.family().canopyBirth().stand();
             task = Task.BROOD_FLIGHT;
@@ -1277,10 +1282,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             }
             SurfaceApproach.halt(animal);
             if (!animal.hasReaction()) Performances.play(animal, "sad.land_beside_child", Facts.of("caregiver"));
-            var feeling = child.mind().feeling();
-            boolean calm = !child.hasReaction() && (feeling.kind() == null || feeling.fading()) && !child.woundComfort().receiving()
-                    && !animal.woundComfort().active() && !animal.woundComfort().kinToComfort();
-            calmTicks = calm ? calmTicks + 1 : 0;
+            calmTicks = calmed(child) && !animal.woundComfort().kinToComfort() ? calmTicks + 1 : 0;
             if (calmTicks >= CALM_HOLD) {
                 GameplayLog.event(animal,"predator","tending done child={} calm_for={} elapsed={}",child.getUUID(),calmTicks,ticks);
                 stop();
@@ -1288,6 +1290,25 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             return;
         }
         stop();
+    }
+
+    /** The young shows no reaction, its emotion has settled and no comfort lick is going on with it. */
+    private static boolean calmed(YukkuriEntity child) {
+        var feeling = child.mind().feeling();
+        return !child.hasReaction() && (feeling.kind() == null || feeling.fading()) && !child.woundComfort().receiving();
+    }
+
+    /**
+     * After the care the parent does not fly off while the comfort lick it gives is still to come or going on, nor while the young
+     * has not yet calmed from it (its smile easing to its plain face): it stays near, for at most {@link #STAY_WINDOW} ticks.
+     */
+    private boolean staysNearTended() {
+        if (tendedChild == null) return false;
+        if (level().getGameTime() - tendedAt >= STAY_WINDOW || !(level().getEntity(tendedChild) instanceof YukkuriEntity young)
+                || !young.isAlive() || animal.distanceToSqr(young) > 64) { tendedChild = null; return false; }
+        if (animal.woundComfort().active() || animal.woundComfort().kinToComfort() || !calmed(young)) return true;
+        tendedChild = null;
+        return false;
     }
 
     private boolean carryingPrey() { return animal.family().carrying().is(ModItems.REMAINS.get()); }
@@ -2872,6 +2893,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if (tending != null) {
             // Whatever ended the care (calm, time, a higher need), this fall is attended: no fly-away and come-back cycle for the same young.
             if (level().getEntity(tending) instanceof YukkuriEntity young) tended.put(tending, young.childhood().fellAt());
+            tendedChild = tending;
+            tendedAt = level().getGameTime();
             tending = null;
         }
         // A search ends once: found, swept, or out of time. What it looked for is forgotten until it is perceived again (no repeat loop).
