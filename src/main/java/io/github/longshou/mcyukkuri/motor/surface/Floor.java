@@ -188,6 +188,9 @@ public final class Floor {
         var riders = host.entity().getPassengers().stream().map(p -> (YukkuriEntity) p).toList();
         int mover = riders.indexOf(body);
         var spot = host.riders().spot(body.getUUID());
+        // she holds still from the moment a young of hers leaves her head for the brim until it is down (HeadLeap): its seat is hers
+        if (host.placeCarrier() == body && !body.level().getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(2),
+                y -> y.motor().current() instanceof io.github.longshou.mcyukkuri.motor.action.HeadLeap).isEmpty()) return null;
         String why = "none";
         float asked = stepDeg;
         for (int attempt = 0; attempt < attempts; attempt++, stepDeg /= 2) {
@@ -202,7 +205,7 @@ public final class Floor {
                 if (i == mover) continue;
                 var other = proposed.get(i);
                 // A young huddled against the turner holds its seat: nothing turns on top of it, nothing pushes it (aquatic/BrimHuddle).
-                if (riders.get(i).motor().current() instanceof Await wait && YukkuriAction.KID_BRIM_HUDDLE.id().equals(wait.pose().clip())) {
+                if (host.placeCarrier() == body && riders.get(i).motor().current() instanceof Await wait && YukkuriAction.KID_BRIM_HUDDLE.id().equals(wait.pose().clip())) {
                     fits = false; why = "huddle:" + riders.get(i).getUUID(); break;
                 }
                 if (FloorSearch.clear(other.body(), other.at(), List.of(proposed.get(mover)), host.roomGap())) continue;

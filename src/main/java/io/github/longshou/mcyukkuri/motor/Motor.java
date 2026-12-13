@@ -27,6 +27,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.control.MoveControl;
 import net.minecraft.util.Mth;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.EntityMountEvent;
 
@@ -374,7 +375,21 @@ public final class Motor {
     public static boolean clearTurnSpot(SurfaceHost host, YukkuriEntity body, Vec3 local) {
         if (clearSpot(host, body, local)) return true;
         var delta = host.frame().toWorld(local).subtract(body.position());
-        return delta.length() <= .05 && body.level().getBlockCollisions(body, body.getBoundingBox().inflate(.001)).iterator().hasNext();
+        if (delta.length() > .05 || !body.level().getBlockCollisions(body, body.getBoundingBox().inflate(.001)).iterator().hasNext()) return false;
+        // only a turn that goes no deeper into any block than the body already stands
+        var box = body.getBoundingBox();
+        return penetration(body, box.move(delta)) <= penetration(body, box) + 1e-6;
+    }
+
+    /** The deepest overlap (blocks) of {@code box} with a block collision shape, along the axis of least overlap. */
+    private static double penetration(YukkuriEntity body, AABB box) {
+        double worst = 0;
+        for (var shape : body.level().getBlockCollisions(body, box)) for (var b : shape.toAabbs()) {
+            double x = Math.min(box.maxX, b.maxX) - Math.max(box.minX, b.minX), y = Math.min(box.maxY, b.maxY) - Math.max(box.minY, b.minY),
+                    z = Math.min(box.maxZ, b.maxZ) - Math.max(box.minZ, b.minZ);
+            if (x > 0 && y > 0 && z > 0) worst = Math.max(worst, Math.min(x, Math.min(y, z)));
+        }
+        return worst;
     }
 
     public static void spot(SurfaceHost host, YukkuriEntity body, Vec3 local, float yaw, String cause) {

@@ -122,7 +122,8 @@ final class PlayAboard implements Intent {
         if (!"rain".equals(cause) || !"head".equals(place(body, hat)) || !BrimHuddle.wanted(body, hat)) return null;
         reactHide();
         GameplayLog.event(body, "aquatic", "play huddle leap hat={} reason=fear:rain", hat.getUUID());
-        return new Step.Do(new HeadLeap(() -> BrimHuddle.seat(body, hat), () -> BrimHuddle.yaw(hat)));
+        return new Step.Do(new HeadLeap(() -> BrimHuddle.seat(body, hat), () -> BrimHuddle.yaw(hat),
+                () -> hat.places(body, SeatTarget.Kind.BRIM, 1).stream().findFirst().orElse(null)));
     }
 
     private Step out() { return outHop == null || !"cabin".equals(place(body, hat)) ? null : new Step.Do(outHop); }
@@ -176,7 +177,9 @@ final class PlayAboard implements Intent {
         if (scared) return new Step.Do(Await.holding(() -> {
             String now = fear.get();
             // A worse danger (the rain's thunder, a predator) replaces this fright: the drive starts the new one at once.
-            return now.equals("none") || rank(now) > rank(cause);
+            // the clap over and the rain going on: a young on its huddle seat goes back to huddling instead of staying tucked
+            return now.equals("none") || rank(now) > rank(cause)
+                    || "thunder".equals(cause) && now.equals("rain") && "brim".equals(where) && BrimHuddle.at(body, hat);
         }, (int) number("play_deadline") + 1, act, ClipMarkers.of(act).ticks("tucked", 12), () -> false));
         return pause(act, (int) number("play_loops"));
     }
@@ -185,7 +188,9 @@ final class PlayAboard implements Intent {
     static boolean landed(PlacedHatEntity hat) {
         var captain = hat.placeCarrier();
         var running = captain == null ? null : IntentRunner.running(captain);
-        return running != null && running.intent() instanceof Ashore && Waters.moored(hat);
+        // at its berth: the hull still and a bank within reach of it, not merely stopped out on the pond for a stroke or a call
+        return running != null && running.intent() instanceof Ashore && Waters.moored(hat)
+                && !Waters.edges(captain, hat.position(), 4, false).isEmpty();
     }
 
     /** How urgent a hide cause is: a worse one replaces the hide that answers a lesser one, a lesser never interrupts it. */

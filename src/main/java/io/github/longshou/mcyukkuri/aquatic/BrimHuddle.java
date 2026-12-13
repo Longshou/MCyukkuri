@@ -55,7 +55,9 @@ public final class BrimHuddle {
     static SeatTarget seat(YukkuriEntity young, PlacedHatEntity hat) {
         var captain = hat.placeCarrier();
         double growth = growth(young, hat);
-        if (captain == null || growth < MIN - .005 || growth > MAX + .005 || !hat.settled(captain)) return null;
+        boolean flying = young.getVehicle() == null;
+        // in the air she may have shifted a little: the seat then follows her (the landing asks again whether it is free)
+        if (captain == null || growth < MIN - .005 || growth > MAX + .005 || !flying && !hat.settled(captain)) return null;
         var forward = heading(captain, hat);
         if (forward == null) return null;
         var her = hat.riders().local(captain.getUUID());
@@ -64,9 +66,14 @@ public final class BrimHuddle {
         double x = her.x + out * forward.z, z = her.z - out * forward.x;
         var height = hat.support(new Vec3(x, 0, z), young);
         if (height.isEmpty()) return null;
+        // a rider already on the brim within the seat's keep-off arc stays where it is: the young does not leap onto it
+        if (young.getVehicle() != hat) for (var rider : hat.getPassengers()) if (rider != captain && rider != young && rider instanceof YukkuriEntity other) {
+            var at = hat.riders().local(other.getUUID());
+            if (!hat.insideFloor(at) && Math.abs(Mth.wrapDegrees(Math.toDegrees(Math.atan2(at.z, at.x) - Math.atan2(z, x)))) <= KEEP_OFF) return null;
+        }
         var seat = new SeatTarget(hat, new Vec3(x, height.getAsDouble(), z), SeatTarget.Kind.BRIM);
         // In the air the place is only where the leap aims; the landing itself asks whether it is still free (SeatTarget.land).
-        return !young.isPassenger() && young.getVehicle() == null || seat.available(young, hat.riders().yaw(captain.getUUID())) ? seat : null;
+        return flying || seat.available(young, hat.riders().yaw(captain.getUUID())) ? seat : null;
     }
 
     /** Her heading in the hull's own frame: the yaw a huddler lands with (it faces the bow with her). */

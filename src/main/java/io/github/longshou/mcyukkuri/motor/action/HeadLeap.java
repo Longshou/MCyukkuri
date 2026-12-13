@@ -32,19 +32,23 @@ import net.minecraft.world.phys.Vec3;
 public final class HeadLeap implements Action {
     public static final String ID = "head_leap";
     private static final String CLIP = YukkuriAction.HOP_LEG.id();
-    private static final double TOUCH = .05;
+    private static final double TOUCH = .05, STEP = .2;
+    /** Ticks it may hover over its landing place, closing on it, before the leap is given up. */
+    private static final int HOVER = 8;
 
     private final Supplier<SeatTarget> seat;
     private final Supplier<Float> yaw;
+    private final Supplier<SeatTarget> alternate;
     private List<Vec> flight;
     private Vec3 from, end;
     private float launchYaw;
-    private int crouch, air, recovery;
+    private int crouch, air, recovery, hover;
     private long startTick;
     private boolean launched, landed;
 
     /** {@code seat} is read afresh each tick (null: gone); {@code yaw} is the facing to land with, relative to the seat's host. */
-    public HeadLeap(Supplier<SeatTarget> seat, Supplier<Float> yaw) {
+    public HeadLeap(Supplier<SeatTarget> seat, Supplier<Float> yaw, Supplier<SeatTarget> alternate) {
+        this.alternate = alternate;
         this.seat = seat;
         this.yaw = yaw;
     }
@@ -101,24 +105,41 @@ public final class HeadLeap implements Action {
      *  opened by landing time. */
     private Progress flying(YukkuriEntity body) {
         var target = seat.get();
+        // her motion in the air can take the seat from under it: the nearest free brim place takes the landing instead
+        if (target == null || !target.available(body, yaw.get())) {
+            var other = alternate.get();
+            if (other != null) target = other;
+        }
         if (target == null) return Outcome.of(Reason.NO_ROOM, 0, "seat_lost_in_air");
         startTick = body.level().getGameTime() - Hop.landingMarker();
         end = target.world();
         int last = flight.size() - 1;
-        var sample = flight.get(++air);
-        double u = (double) air / last, rise = flight.get(last).y();
-        var aim = new Vec3(from.x + (end.x - from.x) * u, from.y + sample.y() + (end.y - from.y - rise) * u, from.z + (end.z - from.z) * u);
+        double u = 1;
+        Vec3 aim = end;
+        if (air < last) {
+            var sample = flight.get(++air);
+            u = (double) air / last;
+            double rise = flight.get(last).y();
+            aim = new Vec3(from.x + (end.x - from.x) * u, from.y + sample.y() + (end.y - from.y - rise) * u, from.z + (end.z - from.z) * u);
+        } else if (++hover > HOVER) return Outcome.of(Reason.NO_ROOM, 0, "seat_not_reached");
         var delta = aim.subtract(body.position());
+        // a landing place that moved or changed is closed on over a few ticks, never jumped to
+        if (delta.length() > STEP) delta = delta.scale(STEP / delta.length());
         float facing = target.host().entity().getYRot() + yaw.get();
         Motor.face(body, (float) (launchYaw + Mth.wrapDegrees(facing - launchYaw) * u));
+        var before = body.position();
         Motor.velocity(body, delta, "head_leap");
         if (delta.y < 0) Motor.move(body, new Vec3(delta.x, 0, delta.z), "head_leap");
         Motor.move(body, delta.y < 0 ? new Vec3(0, delta.y, 0) : delta, "head_leap");
-        double blocked = body.position().distanceTo(aim);
+        double blocked = body.position().distanceTo(before.add(delta));
         if (blocked > TOUCH) return Outcome.of(Reason.NO_SUPPORT, blocked, "arc_blocked at=" + GameplayLog.at(body.position()));
         if (air < last) return new Running(last - air, TravelMode.CONSUMED);
+        if (body.position().distanceTo(end) > TOUCH) return new Running(HOVER - hover + 1, TravelMode.CONSUMED);
         Motor.riderFacing(body, facing);
-        if (!target.land(body, "head_leap")) return Outcome.of(Reason.NO_ROOM, 0, "seat_landing_refused");
+        if (!target.land(body, "head_leap")) {
+            if (hover < HOVER) { hover++; return new Running(HOVER - hover + 1, TravelMode.CONSUMED); }
+            return Outcome.of(Reason.NO_ROOM, 0, "seat_landing_refused");
+        }
         landed = true;
         recovery = Math.max(1, Hop.recoveryTicks());
         return new Running(recovery, TravelMode.CONSUMED, true);
