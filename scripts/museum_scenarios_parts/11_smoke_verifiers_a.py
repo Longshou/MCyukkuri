@@ -920,17 +920,33 @@ _smoke('sacrifice_carry', 1800, [*_SACRIFICE_FLIGHT_OPEN, r'\[family\][^\n]*carr
                                  rf'\[threat\][^\n]*uuid={_uuid_text("sacrifice_carry", "parent")} [^\n]*family alarm settled\b'],
        forbid=[*_SACRIFICE_FLIGHT_FORBID, rf'\[predator\] remilia [^\n]*(?:prey bite|combat strike) target=#\d+ uuid={_CARRY_FAMILY}\b',
                r'\[predator\] remilia [^\n]* play nip n='])
-# hide: the same short grass sinks the baby deeper than full cover and only half hides her: the hunter picks the mother (head over the grass),
-# she carries the baby deeper and sets it down covered, and the hunter never makes the baby out while it lies covered. The mother is the one
-# it sees, so she is found and may draw it off or flee, and the family alarm need not settle within the window (run a9acf6144: bitten at the
-# set-down, left the child hidden, fled; the hunter only picked the baby 95 s later, once it had wandered out of the grass: covered=false).
+# hide: the hunter flies in from 34 blocks; the mother's alarm takes the family into the fern patch before it arrives, the baby lies covered
+# there (sunk 5.7 times deeper than full cover), the hunter comes within a few blocks of it for some seconds and never makes it out
+# (no covered pick of the baby), and the mother settles the family alarm once the danger has left her senses.
+_HIDE_BABY = _uuid_text('sacrifice_hide', 'baby')
+
+
+def _hidden_baby_unfound(window):
+    """The hidden phase: after the baby is set down covered, the hunter stays within 8 blocks of it for at least 3 s of its own log lines."""
+    begun = re.search(r'\[family\][^\n]* t=(\d+) [^\n]*carry flight hide begun kind=cover at=\((-?[\d.]+),[-\d.]+,(-?[\d.]+)\)[^\n]*young_covered=[1-9]', window)
+    if not begun:
+        return 'The baby was never set down covered'
+    start, x, z = int(begun[1]), float(begun[2]), float(begun[3])
+    near = [int(t) for t, px, pz in re.findall(r'\[predator\] remilia #\d+ uuid=\S+ t=(\d+) dim=\S+ pos=(-?\d+), \d+, (-?\d+) ', window[begun.end():])
+            if int(t) >= start and math.dist((x, z), (float(px), float(pz))) <= 8]
+    if not near or max(near) - min(near) < 60:
+        return 'The hunter did not stay within 8 blocks of the covered baby for 3 s'
+    return None
+
+
 _smoke('sacrifice_hide', 2400, [*_SACRIFICE_FLIGHT_OPEN, r'\[family\][^\n]*carry flight refuge kind=cover\b',
-                                rf'\[predator\] remilia [^\n]* prey selected target={_uuid_text("sacrifice_hide", "parent")} ',
                                 r'\[family\][^\n]*carry set down started reason=reached_nest\b',
                                 r'\[family\][^\n]*carry flight hide begun kind=cover\b[^\n]*young_covered=[1-9]',
-                                r'\[family\][^\n]*carry flight bound end reason=(?:hid_out|found|danger_gone) leg=HIDE\b'],
+                                r'\[family\][^\n]*carry flight bound end reason=(?:hid_out|found|danger_gone) leg=HIDE\b',
+                                rf'\[threat\][^\n]*uuid={_uuid_text("sacrifice_hide", "parent")} [^\n]*family alarm settled\b'],
        forbid=[*_SACRIFICE_FLIGHT_FORBID,
-               rf'\[predator\] remilia [^\n]* prey selected target={_uuid_text("sacrifice_hide", "baby")} [^\n]* covered=true'])
+               rf'\[predator\] remilia [^\n]* prey selected target={_HIDE_BABY} [^\n]* covered=true'])
+next(s for s in S if s.id == 'sacrifice_hide').smoke['verify'] = _hidden_baby_unfound
 # lure: once she has drawn the hunter onto herself she leads it away: no carry choice of hers runs again for that danger (round 2 fired
 # leaves-child calls and ran her back onto the child), and she never comes back within 1.5 blocks of the child while it chases her.
 _LURE_MOTHER, _LURE_CHILD = _uuid_text('sacrifice_lure', 'parent'), _uuid_text('sacrifice_lure', 'child')

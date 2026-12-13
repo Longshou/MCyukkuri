@@ -21,6 +21,7 @@ import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.perception.VigilanceMath;
+import io.github.longshou.mcyukkuri.predator.PreyEyes;
 import io.github.longshou.mcyukkuri.settlement.DenSeal;
 import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.social.HookRescueGoal;
@@ -74,6 +75,9 @@ public final class ThreatReaction {
     static final int SAME_DANGER = 3600, HEARD = 160, SIGHT_MEMORY = 80;
     /** How long a danger must stay out of the senses ({@link #source} null) before a body hiding from it calls it gone. */
     public static final int GONE_AFTER = 80;
+    /** A young hidden in cover with no caregiver beside it keeps hiding this long after it last made the danger out (a small
+     *  body that has nowhere to go waits for its parent), and gives up at the longer cap instead of the usual one. */
+    static final int YOUNG_HIDE_HOLD = 600, YOUNG_HIDE_CAP = 2400;
     private final FlightPlanner flight;
 
     final StruckResponse response;
@@ -574,7 +578,8 @@ public final class ThreatReaction {
             }
             case HIDE -> {
                 if (s != null && seal.drive(s)) return;
-                if (lostSince != 0 && now - lostSince > GONE_AFTER) { settleFamilyAlarm(); flight.threatLost(); end(100); return; }
+                boolean waiting = youngWaitingInCover();
+                if (lostSince != 0 && now - lostSince > (waiting ? YOUNG_HIDE_HOLD : GONE_AFTER)) { settleFamilyAlarm(); flight.threatLost(); end(100); return; }
                 boolean peerScuffle = s instanceof YukkuriEntity peer && !isPredatorThreat(peer) && !pursuing(peer, now);
                 boolean cornered = s != null && flight.fleeBlocked(s) && !safeAt(s);
                 // A body that cannot flee must not cower for the full danger window: an ended peer scuffle is a wary beat, and a
@@ -590,10 +595,17 @@ public final class ThreatReaction {
                     return;
                 }
                 y.getNavigation().stop();
-                if (ticks > 1200) { settleFamilyAlarm(); end(600); }
+                if (ticks > (waiting ? YOUNG_HIDE_CAP : 1200)) { settleFamilyAlarm(); end(600); }
             }
             default -> { }
         }
+    }
+    /** A young that lies hidden in cover deep enough for its own height with no parent or carer within 4 blocks: it stays down
+     *  and still until one comes back (or it sees the danger is gone), rather than wandering out while the hunter is near. */
+    private boolean youngWaitingInCover() {
+        if (y.family().adult() || !PreyEyes.hides(y.level().getBlockState(y.blockPosition()), y)) return false;
+        return y.level().getEntitiesOfClass(YukkuriEntity.class, y.getBoundingBox().inflate(4, 2, 4),
+                o -> o != y && o.isAlive() && o.family().adult() && (Bonds.parentOf(o, y) || o.family().caresFor(y))).isEmpty();
     }
     /** Reaching a keeper or a home only stays safe while the threat is not standing at that refuge. */
     private boolean safeAt(LivingEntity threat) {
