@@ -37,18 +37,21 @@ if '--model' in sys.argv:
     STAGE = STAGE.with_name(STAGE.name+'-'+model)
 
 
-def customize(species, fit, source, textures):
+def customize(species, fit, source, textures, variant=None):
     model = preview.read(source)
     # Myon uses an Alice-derived runtime model with its own extra parts.
     # Its editable version comes directly from the fitted Blender export.
-    bb = None if species == 'myon' else preview.read(LIB / f'assembled/{species}/{species}.bbmodel')
-    study = hairstyle(species)
+    bb = None if variant or species == 'myon' else preview.read(LIB / f'assembled/{species}/{species}.bbmodel')
+    study = variant.profile(species) if variant else hairstyle(species)
     changed = set()
     shells = {p['name']:p for p in fit['parts']}
     mount = preview.read(SOURCE / ASSETS / 'yukkuri/badge_mounts.json')['variants'][species]['part']
-    prefixes = preview.read(SOURCE / ASSETS / 'yukkuri_presentation/living.json')['variants'][species]['accessory_prefixes']
+    prefixes = preview.read(SOURCE / ASSETS / 'yukkuri_presentation/living.json')['variants'][study.species]['accessory_prefixes']
     original = Image.open(SOURCE / ASSETS / 'textures/entity' / species / 'neutral.png').convert('RGBA')
-    finish = decorate(study,model,shells,original,mount,prefixes)
+    finish = decorate(study,model,shells,original,mount,prefixes,variant)
+    files = sorted((SOURCE / ASSETS / 'textures/entity' / species).glob('*.png'))
+    if variant:
+        variant.pack(study,files,original.width)
     preview.write_json(STAGE / ASSETS / (species+'-finish.json'),finish)
     slices = sorted((b['pivot'][1],i) for i,b in enumerate(model['bones'])
                     if b['name'].startswith('soft_head_slice_'))
@@ -97,14 +100,18 @@ def customize(species, fit, source, textures):
                                      vertices={key: pt for pt, key in points.items()}, faces=faces,
                                      bone=e['bone'], uuid=e['uuid'])
     assert len(study.parts) == len(changed) > 0, set(study.parts)-set(shells)
-    assert max(model['vertices'][4::8]) < .75
-    assert all(max(p['vertices'][4::5]) < .75 for p in fit['parts'] if p['part_index'] not in changed)
-    files = sorted((SOURCE / ASSETS / 'textures/entity' / species).glob('*.png'))
+    if original.width != 128:
+        assert max(model['vertices'][4::8]) < .75
+        assert all(max(p['vertices'][4::5]) < .75 for p in fit['parts'] if p['part_index'] not in changed)
     textures.mkdir(parents=True, exist_ok=True)
     for path in files:
         tex = Image.open(path).convert('RGBA')
-        assert tex.size == (256, 256) and tex.crop((0, 192, 256, 256)).getbbox() is None
-        tex.paste(study.strip, (0, 192))
+        if variant:
+            assert not Image.composite(tex,Image.new('RGBA',tex.size),study.strip.getchannel('A')).getbbox()
+            tex.paste(study.strip,mask=study.strip.getchannel('A'))
+        else:
+            assert tex.size == (256, 256) and tex.crop((0, 192, 256, 256)).getbbox() is None
+            tex.paste(study.strip, (0, 192))
         tex.save(textures / path.name)
     neutral = (textures / 'neutral.png').read_bytes()
     if bb is not None:
@@ -131,7 +138,7 @@ def customize(species, fit, source, textures):
     print(species, len(changed), 'parts,', len(files), 'atlases,', len(clips), 'clips')
 
 
-def build():
+def build(variant=None):
     OUT.mkdir(parents=True, exist_ok=True)
     for relative in ['standards/yukkuri-library/runtime/render.js', *[
             ASSETS / 'yukkuri_presentation' / (name + '.json')
@@ -147,7 +154,7 @@ def build():
         shutil.copyfile(SOURCE / rel, STAGE / rel)
         fit = fits['models'].setdefault(species, dict(parts=[],bone_pivots=[],
                      base_sha256=hashlib.sha256((SOURCE / rel).read_bytes()).hexdigest()))
-        customize(species, fit, SOURCE / rel, STAGE / ASSETS / 'textures/entity' / species)
+        customize(species, fit, SOURCE / rel, STAGE / ASSETS / 'textures/entity' / species,variant)
     preview.write_json(STAGE / fit_path, fits)
 
 

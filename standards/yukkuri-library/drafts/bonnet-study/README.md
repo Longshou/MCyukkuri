@@ -20,3 +20,18 @@ node "$d/check_poses.cjs" --studio
 第一步省略 `--video` 只出静态对照。对照由 `scripts/preview.py` 从 `origin/main` 和候选副本同机位渲染。姿势检查器核对骨骼、徽章挂点、未改部件、发梢切口与头饰权重，采样动作、表情和相邻发束三轴投影。投影无法排除穿插，仍需看正面和侧后方录像。
 
 构建副本位于本工作树的 `.local/tmp/ordinary-models/`。对照页、六个可编辑的 Blender 文件和有独立制作源的五个 Blockbench 文件位于 `.local/tmp/ordinary-review/bonnet-study/`。妖梦从爱丽丝派生，使用适配后的独立 Blender 模型。脚本不替换游戏资源。
+
+## 水生魔理沙与其他形态
+
+[变体制作](variants.py)沿用成体的发束和头饰做法，按各自的发际线、发量和图集空位调整。保留家油、豆形与稀毛原有的束数，灵胖收窄发根，多毛保留两侧发团。壳种处理壳棱与壳缘，暖桌区分木板与格纹被面。[水生帽](basin.py)的两种状态共用一张帽饰图集，翻转后保留船舱和座位。
+
+在工作树根目录依次运行以下命令。若需指定正式素材所在检出，两条 Python 命令都附加相同的 `--source <路径>`。
+
+```powershell
+& $py "$d/variants.py"
+node "$d/check_poses.cjs" --variants --studio
+& 'D:/Blender/blender.exe' -b --factory-startup --python-exit-code 1 -P "$d/studio.py" -- --variants
+& $py "$d/variant_review.py" --portraits
+```
+
+候选副本在 `.local/tmp/variant-models/`。可编辑模型和对照页分别在 `.local/tmp/variant-review/` 下的 `studio/` 和 `variant-study/`。只在同一批模型和原版均未变化时给最后一条命令加 `--resume` 续渲。

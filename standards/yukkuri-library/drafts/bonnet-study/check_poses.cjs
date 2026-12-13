@@ -6,7 +6,10 @@ const path = require('node:path');
 const {RuntimePose} = require('../../../../preview/review/pose.js');
 const {request} = require('../../../../scripts/pose_client.cjs');
 const only = process.argv.includes('--model') ? process.argv[process.argv.indexOf('--model')+1] : '';
-const root = path.resolve(__dirname, '../../../../.local/tmp/ordinary-models'+(only?'-'+only:'')+'/src/main/resources/assets/mcyukkuri');
+const variants = process.argv.includes('--variants');
+const folder = variants?'variant-models':'ordinary-models'+(only?'-'+only:'');
+const root = path.resolve(__dirname, '../../../../.local/tmp/'+folder+'/src/main/resources/assets/mcyukkuri');
+const familyOf = id=>id.startsWith('house_')?id.slice(6):id.split('_')[0];
 const live = path.resolve(__dirname, '../../../../src/main/resources/assets/mcyukkuri');
 const read = (name,dir=root) => JSON.parse(fs.readFileSync(path.join(dir, name+'.json'), 'utf8'));
 const layer = name => read('yukkuri_presentation/'+name).models;
@@ -35,7 +38,7 @@ function verifyFit(id, pose) {
     const finish = read(id+'-finish');
     const base = read('yukkuri_presentation/placement_fit',live).models[id];
     const mount = read('yukkuri/badge_mounts',live).variants[id];
-    const prefixes = read('yukkuri_presentation/living',live).variants[id].accessory_prefixes;
+    const prefixes = id==='marisa_tsumuri'?['shell_']:read('yukkuri_presentation/living',live).variants[familyOf(id)].accessory_prefixes;
     const original = new RuntimePose(source,1,null,base);
     const accessories = [];
     try {
@@ -46,13 +49,13 @@ function verifyFit(id, pose) {
             const l = a.parts[i], r = b.parts[i];
             if (/^(alice_|chen_)?bang_(tip_|point_)?\d$/.test(l.name)) {
                 const stock = cut(a,l), draft = cut(b,r);
-                const tol = id==='marisa' ? .025 : id==='myon' && l.name.includes('point') ? .15 : .04;
+                const tol = id==='marisa' ? .025 : familyOf(id)==='myon' && l.name.includes('point') ? .15 : .04;
                 assert.ok(Math.abs(stock[2]-draft[2])<.025 &&
                     (!l.name.includes('tip_') && !l.name.includes('point_') && id!=='marisa'
                         || stock.every((v,j)=>Math.abs(v-draft[j])<tol)),
                     l.name+' stock '+stock+' vs draft '+draft);
             }
-            if (isHair.test(l.name)) continue;
+            if (isHair.test(l.name) && !finish[l.name]) continue;
             if (finish[l.name]) {
                 assert(!/^(face_|rounded_|peni_|mamu_|chen_tail_)/.test(l.name));
                 if (finish[l.name]==='surface') {
@@ -106,15 +109,21 @@ function check(id) {
     const parts = Object.fromEntries(pose.model.parts.map(p=>[p.name,p]));
     // Keep the fringe attached to the scalp and the tips on each lock.
     const range = (n,fn)=>Array.from({length:n},(_,i)=>fn(i));
-    const prefix = id==='chen'?'chen_':'alice_';
-    const back = id==='chen'?'chen_back':'alice_hair_back';
-    const joints = id==='patchouli' ? [
+    const family = familyOf(id);
+    const prefix = family==='chen'?'chen_':'alice_';
+    const back = family==='chen'?'chen_back':'alice_hair_back';
+    const joints = id.startsWith('house_') ? range(id==='house_marisa'?6:7,i=>['house_bang_'+i+'_0','house_bang_'+i+'_1']) :
+        id.endsWith('_bean') ? range(7,i=>['bean_bang_'+i,'bean_hair_cap']) :
+        id.endsWith('_sparse') ? [1,3,5].map(i=>['bang_'+i,'rounded_body_surface']) :
+        id.startsWith('reimu_wasa') || id==='reimu_deibu' ?
+            range(7,i=>['bang_tip_'+i,'bang_'+i,id==='reimu_deibu'?'hair_deibu_pointed_scalp_*':'wasa_scalp_*']) :
+        id==='patchouli' ? [
         ...range(5,i=>['patchouli_soft_fringe_'+i+'_*','patchouli_cap']),
         ...range(7,i=>['patchouli_long_back_hem_'+i,'patchouli_back_lock_'+i,'patchouli_back'])
-    ] : ['alice','myon','chen'].includes(id) ? [
+    ] : ['alice','myon','chen'].includes(family) ? [
         ...range(7,i=>[prefix+'bang_point_'+i,prefix+'bang_tip_'+i,prefix+'bang_'+i,
-            id==='chen'?'chen_cap':'alice_hair_cap_'+(i<3?'left':'right')]),
-        ...range(7,i=>id==='chen' ? [back+'_point_tip_'+i,back+'_point_'+i,back+'_lock_'+i,back]
+            family==='chen'?'chen_cap':'alice_hair_cap_'+(i<3?'left':'right')]),
+        ...range(7,i=>family==='chen' ? [back+'_point_tip_'+i,back+'_point_'+i,back+'_lock_'+i,back]
             : [back+'_tip_'+i,back+'_hem_'+i,back+'_lock_'+i,back+(i<3?'_left':'_right')])
     ] : [
         ...Array.from({length:7},(_,i)=>['bang_tip_'+i,'bang_'+i,'hair_cap']),
@@ -173,11 +182,27 @@ function check(id) {
         } else if (process.argv.includes('--studio')) {
             // Blender needs the fitted geometry, not the unmodified base mesh.
             const {parts,vertices,weights,bones} = pose.model;
-            fs.writeFileSync(path.join(root,id+'-studio.json'), JSON.stringify({parts,vertices,weights,bones}));
+            const model={parts,vertices,weights,bones};
+            if (variants && id==='marisa') {
+                const {fit}=request({op:'prop',mesh:'aquatic_basin_hat',form:'aquatic_marisa'});
+                const accessories=read('yukkuri_presentation/living').variants[id].accessory_prefixes;
+                pose.wornHat={scale:fit.scale,anchor:fit.anchor,accessories};
+                pose.frame('idle',0);
+                assert(pose.hatRows);
+                model.hatRows=pose.hatRows;
+                model.parts=parts.filter(p=>!accessories.some(a=>p.name.startsWith(a)));
+            }
+            fs.writeFileSync(path.join(root,id+'-studio.json'), JSON.stringify(model));
         }
     } finally {
         pose.dispose();
     }
 }
 
-for (const id of only?[only]:['reimu','alice','myon','chen','patchouli','marisa']) check(id);
+const models = variants ? read('variant-ids') : ['reimu','alice','myon','chen','patchouli','marisa'];
+const start=process.argv.indexOf('--batch');
+const selected=start<0?models:process.argv.slice(start+1);
+for (const id of only?[only]:selected) {
+    assert(only || models.includes(id));
+    check(id);
+}

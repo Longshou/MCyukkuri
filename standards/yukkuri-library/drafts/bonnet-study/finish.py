@@ -132,13 +132,14 @@ def material(species,name,base):
     return ramp[tone],'strand'
 
 
-def decorate(study, model, fits, tex, mount, prefixes):
+def decorate(study, model, fits, tex, mount, prefixes, variant=None):
     tiles = {}
     original = set(study.parts)
     parts = {}
     for raw in model['parts']:
         n = raw['name']
-        if n in original or not n.startswith(tuple(prefixes)+(
+        extra = variant.EXTRA if variant else ()
+        if n in original or not n.startswith(tuple(prefixes)+extra+(
                 'hair_', 'back_hair', 'side_hair_', 'forehead_root_', 'tied_lock_', 'cuff_', 'lock_tip_',
                 'braid_lock_', 'alice_hair_', 'chen_cap','chen_crown','chen_back','chen_side','chen_tuft',
                 'chen_earring_', 'chen_ear_root_fur_', 'patchouli_')):
@@ -149,21 +150,23 @@ def decorate(study, model, fits, tex, mount, prefixes):
         # Choose the part's own dominant colour, including the two different
         # terminal ties. Never paint the body or any of the expression slots.
         uv = list(zip(*rows))[3:5]
-        center = tuple(int((min(a)+max(a))*128) for a in uv)
+        center = tuple(int((min(a)+max(a))*tex.width/2) for a in uv)
         color = tex.getpixel(center)
         assert color[3]==255, (n,center)
         base = color[:3]
-        key = material(study.species,n,base)
+        key = variant.fabric(study,n,base) if variant else material(study.species,n,base)
         if key not in tiles:
             i = study.tiles
             assert i<64, (n,tiles)
             study.tiles += 1
             tiles[key] = (16*(i%16),16*(i//16))
-            study.strip.paste(swatch(*key),tiles[key])
+            study.strip.paste(variant.tile(*key) if variant else swatch(*key),tiles[key])
         u,v = tiles[key]
-        shaped = shape(n,rows,mount)
+        shaped = variant.sculpt(study,n,rows,mount) if variant else shape(n,rows,mount)
         axes = list(zip(*shaped))[:3]
         extent = [(min(a),max(a)-min(a)) for a in axes]
+        if variant:
+            variant.mapping(study,n,extent)
         # The fine cheek pieces form one long lock. Use the same UV phase
         # on adjoining sections instead of repeating a shine at every joint.
         if n.startswith(('patchouli_cheek_', 'patchouli_lock_sheen')):
