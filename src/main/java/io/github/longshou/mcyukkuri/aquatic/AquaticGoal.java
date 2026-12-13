@@ -791,7 +791,7 @@ final class AquaticGoal extends Goal {
         // The hat is no roof, so a young in the rain hides only while its parent stays on the water; when she turns for the bank it
         // follows her ashore (follow_ashore) instead of crouching on a hull she is leaving. A head rider the cabin cannot take
         // still huddles on the brim beside her as she rows, and one huddled there keeps to it until she lands (BrimHuddle).
-        boolean huddles = fear.equals("rain") && (BrimHuddle.at(body, hat) || "head".equals(PlayAboard.place(body, hat)) && BrimHuddle.wanted(body, hat));
+        boolean huddles = fear.equals("rain") && !PlayAboard.landed(hat) && (BrimHuddle.at(body, hat) || "head".equals(PlayAboard.place(body, hat)) && BrimHuddle.wanted(body, hat));
         if (fear.equals("rain") && parentLanding && !huddles) return;
         if (!fear.equals("none")) {
             out.add(new Desire("hide_aboard", PlayAboard.number("hide_want"), 0, true, List.of(world, fear),

@@ -175,7 +175,7 @@ final class PlayAboard implements Intent {
     }
 
     /** Her landing has brought the hull to its berth: she is about to leave it and the young with her. */
-    private static boolean landed(PlacedHatEntity hat) {
+    static boolean landed(PlacedHatEntity hat) {
         var captain = hat.placeCarrier();
         var running = captain == null ? null : IntentRunner.running(captain);
         return running != null && running.intent() instanceof Ashore && Waters.moored(hat);
