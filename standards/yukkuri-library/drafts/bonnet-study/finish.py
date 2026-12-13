@@ -170,7 +170,8 @@ def material(species,name,base):
         if name.startswith('bow_outer_'): return base,'shrine'
         if name.startswith('cuff_') and base[0]>base[1]+50: return base,'cuff'
     if species=='marisa':
-        if name in ('braid_lock_bow_knot','bow_knot'): return base,'star'
+        if name=='braid_lock_bow_knot': return base,'star'
+        if name=='bow_knot': return (249,240,222),'trim'
         if name.startswith(('hat_taper','hat_base','hat_tip','brim_')): return base,'velvet'
         if name.startswith(('hat_band','bow_left_tail','bow_right_tail','braid_lock_bow_tail')): return base,'satin'
     if species=='alice' and name.startswith('alice_band_red_'): return base,'alice'
@@ -194,6 +195,32 @@ def material(species,name,base):
     ramp = [tuple(bytes.fromhex(c)) for c in PALETTE[species]]
     tone = min(range(1,6),key=lambda i:sum((a-b)**2 for a,b in zip(ramp[i],base)))
     return ramp[tone],'strand'
+
+
+def seat_ribbon(study,form,finish,mount):
+    # Lower each bow as one piece. Let the inside of the knot follow
+    # the receding crown, easing the loose ends back out over the hair.
+    # Drop, knot height, allowance into the crown, root width, tail length.
+    drop,level,inset,width,length={
+        'reimu':           (.36,9.42,.31,3.0,3.6),
+        'reimu_face':      (.36,9.42,.31,3.0,3.6),
+        'reimu_sparse':    (.53,9.23,.58,3.0,3.6),
+        'reimu_deibu':     (.43,10.22,.44,2.2,2.6),
+        'reimu_wasa':      (.61,10.16,.38,3.0,3.6),
+        'reimu_wasa_deibu':(.42,10.22,.41,2.2,2.6),
+        'house_reimu':     (.175,3.73,.224,.96,1.03),
+        'reimu_bean':      (.34,13.1,.32,1.98,2.1),
+    }[form]
+    for name,faces in study.parts.items():
+        if not name.startswith('bow_'):
+            continue
+        for tri in faces:
+            for i,(x,y,z,*rest) in enumerate(tri):
+                root=max(0,1-abs(x)/width)
+                fold=min(1,max(0,(y-level)/length+.45))
+                tail=min(1,max(0,(level-y)/length)) if name.startswith('bow_tail_') else 0
+                tri[i]=(x,y-drop*(1-.82*tail),z-inset*root*fold*1.55,*rest)
+        finish[name]='translated' if name==mount else 'mesh'
 
 
 def decorate(study, model, fits, tex, mount, prefixes, variant=None):
@@ -253,4 +280,6 @@ def decorate(study, model, fits, tex, mount, prefixes, variant=None):
             study.parts[n].append([(*p[:3],(u+.5+15*norm(p,s))/256,
                                     (192+v+.5+15*(1-norm(p,t)))/256,*p[5:]) for p in tri])
         parts[n] = 'mesh' if shaped is not rows else 'surface'
+    if study.species=='reimu':
+        seat_ribbon(study,study.form if variant else 'reimu',parts,mount)
     return parts

@@ -72,7 +72,20 @@ function verifyFit(id, pose) {
             if (isHair.test(l.name) && !finish[l.name]) continue;
             if (finish[l.name]) {
                 assert(!/^(face_|rounded_|peni_|mamu_|chen_tail_)/.test(l.name));
-                if (finish[l.name]==='surface') {
+                if (finish[l.name]==='translated') {
+                    // BadgeDraw uses the same three vertices and barycentric
+                    // weights. Permit only a uniform vertical translation.
+                    assert.equal(l.name,mount.part);
+                    assert.equal(l.name,'bow_outer_1');
+                    assert.equal(l.count,r.count);
+                    const dy=b.vertices[r.start*8+1]-a.vertices[l.start*8+1];
+                    assert(dy<0 && dy>-.7);
+                    for (let k=0;k<l.count;k++) {
+                        for (let j=0;j<3;j++) assert(Math.abs(b.vertices[(r.start+k)*8+j]-
+                            a.vertices[(l.start+k)*8+j]-(j===1?dy:0))<2e-6,l.name);
+                        assert.deepEqual(a.weights[l.start+k],b.weights[r.start+k]);
+                    }
+                } else if (finish[l.name]==='surface') {
                     assert.equal(l.count,r.count,l.name);
                     for (let k=0;k<l.count;k++) {
                         // Raw inputs pass through the fit loader's float32 storage.
@@ -151,6 +164,33 @@ function hatContact(model,cap) {
     });
 }
 
+// A ribbon tail alone can touch the nape while the knot hangs in midair.
+// Probe the inner corners against the actual posed back of the crown.
+function ribbonContact(model) {
+    const hair=[], probes=new Map();
+    for (const part of model.parts) {
+        if (part.name.startsWith('house_hair_')) hair.push(part);
+        if (!part.name.startsWith('bow_knot')) continue;
+        for (let i=8*part.start;i<8*(part.start+part.count);i+=8) {
+            const [x,y,z]=model.vertices.slice(i,i+3);
+            if (z<1.3) probes.set([x,y,z].join(','),i);
+        }
+    }
+    assert(probes.size && hair.length);
+    return v=>[...probes.values()].some(index=>{
+        const x=v[index], y=v[index+1], z=v[index+2];
+        for (const {start,count} of hair) for (let i=start*8;i<(start+count)*8;i+=24) {
+            const dx=x-v[i],dy=y-v[i+1];
+            const bx=v[i+8]-v[i],by=v[i+9]-v[i+1],cx=v[i+16]-v[i],cy=v[i+17]-v[i+1];
+            const det=bx*cy-by*cx;
+            if (Math.abs(det)<1e-9) continue;
+            const b=(dx*cy-dy*cx)/det,c=(dy*bx-dx*by)/det;
+            if (b>=0 && c>=0 && b+c<=1 && (1-b-c)*v[i+2]+b*v[i+10]+c*v[i+18]>=z) return true;
+        }
+        return false;
+    });
+}
+
 function check(id) {
     const model = read('yukkuri/'+id);
     const names = model.bones.map(b=>b.name);
@@ -202,11 +242,13 @@ function check(id) {
     let samples = 0;
     const issues = new Set();
     const contact=family==='chen' ? hatContact(pose.model,parts.chen_cap) : null;
+    const seated=id==='house_reimu' ? ribbonContact(pose.model) : null;
     function sample(action,time,expression) {
         const data = request({op:'render',id:pose.id,action,time,expression,scale:1,vertexFormat:'float32le'});
         const buf = Buffer.from(data.vertices,'base64');
         const v = new Float32Array(buf.buffer,buf.byteOffset,buf.length/4);
         assert.equal(v.length,pose.model.vertices.length);
+        if (seated && !seated(v)) issues.add(action+' ribbon contact');
         if (contact) {
             const held=contact(v);
             if (!held.every(Boolean)) issues.add([action,'hat contact',held.join('')].join(' '));

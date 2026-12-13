@@ -205,7 +205,7 @@ def compare(video):
             patch.object(preview, 'read', read_source), \
             patch.object(preview, 'video', by_species), patch.object(preview, 'OUT', OUT.parent):
         cmds = [['faces', *common, '--view', '16', '9', '--pair', '待机|idle|neutral|neutral|0s',
-                 '--decision', '左为原版，右为候选。请看灵梦刘海、六种发饰和帽子，以及头顶、鬓发、辫子和后发是否合适。']]
+                 '--decision', '左为原版，右为候选。请看灵梦红结的位置和魔理沙的素色帽结。']]
         if '--append' in sys.argv:
             cmds.clear()
         if video:
