@@ -78,7 +78,7 @@
     "standards/yukkuri-library/motions/variants/contact-safe/author.py": "bd656ac4a9aeb7d907a9a740211563ee71cb3b19",
     "standards/yukkuri-library/motions/variants/contact-safe/braid_chain.py": "cc4afdcad5f7e8c52363047d43d9507609b7b4e1",
     "standards/yukkuri-library/motions/variants/lore/aquatic_tools.py": "9b126652a0c48b5f9e57c715d97569dfc7ccfc41",
-    "standards/yukkuri-library/motions/variants/lore/author.py": "8f87f8592592b37af4e743a27ff018f57a8f75a3",
+    "standards/yukkuri-library/motions/variants/lore/author.py": "2e15ab68a9894a0c5b8f015cd6ab88f745f08e1f",
     "standards/yukkuri-library/motions/variants/lore/braid_keys.py": "e0ed040203b9906177838e1e7d89234a02b3b4c2",
     "standards/yukkuri-library/motions/variants/lore/carry_hold_preview.py": "ad5c78bdf1d40cbe93cc18783c525e529d78315e",
     "standards/yukkuri-library/motions/variants/lore/hat.py": "8743db01ac57aeac076d35fc79b491912e964f48",
@@ -87,8 +87,8 @@
   "inputs": {
     "buckets": {
       "art/source/motion-corrections/": "380f3ad3e4b07959c37603596dbd03a14bff1787c014e389e9ef10497fcab20a",
-      "src/main/resources/assets/mcyukkuri/textures/": "dc1fef58e9d1e3d224c6b436c74a30b6c82fa1749f717d6c499f4c2eda44235e",
-      "src/main/resources/assets/mcyukkuri/yukkuri/": "5934780521158ba9febea0e6c9910b0db1904b4eda7c7c6e0843d6ab46759a11",
+      "src/main/resources/assets/mcyukkuri/textures/": "3f146a166064629076f1551955ece2579396482a003f3f5fbefed488ac263f28",
+      "src/main/resources/assets/mcyukkuri/yukkuri/": "0418047a4221b1d373435bc5552331f34cec81a46538bfee7c46affebef7b033",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "776731089ae2346bbfa548f7ae5b6f608fab81ded9bf88c570c9ddd60cf47ab3",
       "src/main/resources/assets/mcyukkuri/yukkuri_props/": "f1ad659d789b44fd0da5c940cc9be385b3e87ee5bff63c5eb468abc0f7e27dda",
       "standards/yukkuri-library/expressions/": "f0afe4aa4164447a5c45630496b6e68164c62f1f85d3a88d59ab405f40427e87",
@@ -96,7 +96,7 @@
       "standards/yukkuri-library/interactions/braid-water-rescue/": "3696582b28bc1f120e62d94a906eea8d5155645182f9d5e9348b6f53b9e9658d",
       "standards/yukkuri-library/interactions/marisa-hat-vessel/": "e8c7bea7b308cec1da6ca77b1078882550016ce53529d833b5df047d1a657ac7",
       "standards/yukkuri-library/interactions/toilet-contact/": "3bcd17372d71ab9742692fdd0920ae7b83960a3a2b3ca17b246fe7e90a11a3d4",
-      "standards/yukkuri-library/motions/": "17723355f188025d4297748d55b9a4776579961513a29c437dc89497e3804d13",
+      "standards/yukkuri-library/motions/": "ad56c7fb0ea36aa7e3e2b4d3494ca0a4b2bbd42d6428fb707b1796d61335c2ac",
       "standards/yukkuri-library/motions/base/": "e3ee6279ea66c48ebd52e660e6c61b2d97ab250a6d7e9ba452740dea392eaea6",
       "standards/yukkuri-library/motions/composite/": "d805a603bcb7863152084130e29270859ce499e0ce1e48e43a738f5a9164cd33",
       "standards/yukkuri-library/motions/procedural/": "fe051948d67e0e46a79d39bcdb980ffa14d29d099681bb2886416f3c228e740d",
@@ -120,11 +120,11 @@
   ],
   "reads": {
     "files": {
-      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "497a8616fdfee108769f3844e4b1f15849b2d9b2",
+      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "1a4e59e336af6a85c2a76f8b36d8381157bc48c4",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/hat_vessel.json": "79cd86563971d12084fe05928934ab823684e1b2",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/live_birth_pose.json": "c5fdf6a0b35b6ede006839958fa2811ef8dfdc7e",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/living.json": "60a8b738140ff5d4ec3b5cfffb237ee0304840fe",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/side_profile.json": "479beba19dc8e6900787af37cfee7cf9b4c1b86b",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/side_profile.json": "7af74d799ce92b398496deed49e734a7ee642ab5",
       "src/main/resources/assets/mcyukkuri/yukkuri_props/aquatic_basin_hat.json": "865589648913dfa4e13ec421ab0028074fa2b78e",
       "standards/yukkuri-library/interactions/toilet-contact/recipe.json": "6459c50228b1065d0cb2473ab14b145b128af06e"
     }
@@ -140,9 +140,9 @@
   "ledger": {
     "path": "art/source/motion-corrections/manifest.json",
     "kind": "motion_corrections",
-    "blob": "031484aa1462d4395d3c056c92c6ed6411b703c5",
-    "inputs_digest": "c5db14c3ad6428c79936feb658778fcba8c3a77ba49bfba1c2134bf84ff67b2e",
-    "outputs_digest": "d30f816d103eed0e8274bae1c19e0c347ab8238794c1932e7096d7e5809557cc"
+    "blob": "d6d94d543ace2f9d20ac3eaaf8dac62db5f6ebd3",
+    "inputs_digest": "d3c5164db82540e1176caa08c8a43a7298e96fd1c0a0b198153c9c1ea0c1a65e",
+    "outputs_digest": "b314cde6ab86b3decad06af1265f85e5d5b7304dc2b9e13ba1f4798ea106fb4e"
   },
   "input_slices": {
     "texture_names": "bf7509a89eae15844f47cfa513c41211d9f760f5fbe7402558a5fe934ac5c5c1"
