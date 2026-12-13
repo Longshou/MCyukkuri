@@ -162,7 +162,7 @@ public final class Floor {
         if (height.isEmpty() || (height.getAsDouble() - local.y) * host.frame().unit() > Occupancy.MARGIN) return OptionalDouble.empty();
         var at = new Vec(local.x, height.getAsDouble(), local.z);
         return FloorSearch.clear(shape(host, body, yaw), at, others(host, body), host.roomGap())
-                && Motor.clearSpot(host, body, point(at)) ? height : OptionalDouble.empty();
+                && Motor.clearTurnSpot(host, body, point(at)) ? height : OptionalDouble.empty();
     }
 
     /** A short supported floor move that preserves the body's facing. */
@@ -217,7 +217,7 @@ public final class Floor {
                 }
                 proposed.set(i, new FloorSearch.Placed(other.body(), destinations.getFirst()));
             }
-            if (fits && Motor.clearSpot(host, body, point(at))) return new Turn(stepDeg, at, proposed);
+            if (fits && Motor.clearTurnSpot(host, body, point(at))) return new Turn(stepDeg, at, proposed);
             if (fits) why = "turner_spot";
         }
         String reason = why;

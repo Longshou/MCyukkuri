@@ -368,6 +368,15 @@ public final class Motor {
         return !body.level().getBlockCollisions(body, body.getBoundingBox().expandTowards(delta).deflate(.001)).iterator().hasNext();
     }
 
+    /** A turn in place on a host: the same clearance as {@link #clearSpot}, except that a body already touching a block (a brim
+     *  stop of a hull pressed against the bank) may turn when the turn itself moves it less than a hair, so a turn is never refused
+     *  for the contact it already has. */
+    public static boolean clearTurnSpot(SurfaceHost host, YukkuriEntity body, Vec3 local) {
+        if (clearSpot(host, body, local)) return true;
+        var delta = host.frame().toWorld(local).subtract(body.position());
+        return delta.length() <= .05 && body.level().getBlockCollisions(body, body.getBoundingBox().inflate(.001)).iterator().hasNext();
+    }
+
     public static void spot(SurfaceHost host, YukkuriEntity body, Vec3 local, float yaw, String cause) {
         host.riders().put(body.getUUID(), local, yaw);
         host.entity().positionRider(body);

@@ -265,14 +265,15 @@ pond('kid_boat_play', '赤油在帽檐玩耍，打雷躲避', '赤油在帽檐�
      '舱内那只先跳上帽檐，辫子朝外对着水面拍水（亲油划桨时改成学划水）；头顶那只安静静坐。'
      '第 8 秒起天暗下雨：帽船露天，舱口和帽檐都淋得到雨，两只赤油都按自己淋到的雨躲——胆小的舱内那只先露出受惊表情说 `rain_run`，舱内还有它自己的空位，就跳回舱里缩身；亲油（沉稳的船长）淋到自己的耐雨量就转向岸边（她不等孩子的雷，赶紧带全家躲雨），头顶那只若比她先淋够就在原处缩身，若她已先转向岸边就不再在即将离开的帽上缩身，只停下安静坐着等被带上岸；第 17 秒远处池塘水面真实落雷（不伤人不引火）：两只听到雷声后按各自胆量改演受惊表情与台词，胆大那只仍在头顶缩身；落雷后雨势渐收，雨一停，胆大那只先舒气平静；舱里的胆小那只按自己更长的雷声余量稍晚才平静，然后跳回帽檐继续玩耍。空手右击赤油看问候',
      '约 45 秒；可按「附近落雷」再看受惊',
-     [yk('marisa', bank_dx(0), 0, 'a', aquatic=True, yaw=-90, lead=True, friendliness=100, boldness=80,
+     [yk('marisa', bank_dx(0), 0, 'a', aquatic=True, yaw=-90, lead=True, friendliness=100, boldness=100,
          uuid=uid('kid_boat_play', 'a'), **pair_ready()),
       # 0.16: the cabin in front of the seated captain has a place where a young can turn round (hair included) up to about this
       # size; the default 0.18 newborn could only stand pressed to the bow wall there, so it is seated on the head instead.
       _aquatic_young('kid_boat_play', 'c1', bank_dx(1), 1, 'baby', 'a', boldness=20, childhood=CHILDHOOD_HOPPING, also=('crew',),
                      fam=_seat_family(.16, 22909, 36000)),
       _aquatic_young('kid_boat_play', 'c2', bank_dx(2), 2, 'baby', 'a', boldness=75, childhood=CHILDHOOD_HOPPING, also=('crew',)),
-      afloat_now('a', water_at(0, 3), True, sel_all('crew'), food=4, stick=True)],
+      # PD-09 (user 12-08): farther out and a bolder captain, so she rows home through the rain long enough for the huddle to be seen
+      afloat_now('a', water_at(0, 7), True, sel_all('crew'), food=4, stick=True)],
      vantage=(-2, 2, -105, 16),
      late=['schedule function mcylab:util/weather_thunder 120t replace',
            Retry('execute positioned ~25 ~-1 ~ unless entity @e[distance=..8] run summon minecraft:lightning_bolt ~ ~ ~',

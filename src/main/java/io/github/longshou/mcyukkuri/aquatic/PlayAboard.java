@@ -3,6 +3,8 @@ package io.github.longshou.mcyukkuri.aquatic;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.intent.DriveWeights;
@@ -160,6 +162,11 @@ final class PlayAboard implements Intent {
             if (scared) hull.playEvent("fear_" + cause);
         }
         GameplayLog.event(body, "aquatic", "play kind={} start spot={} reason={} braid_out={} hat={}", act, where, reason, water, hat.getUUID());
+        if (huddle) {
+            // its cold face and her puzzled one, from the presentation rows (the clips play their own motion)
+            Performances.play(body, "body.brim_huddle", Facts.of("huddle"));
+            if (hat.placeCarrier() != null) Performances.play(hat.placeCarrier(), "fear.brim_huddle_shelter", Facts.of("huddle"));
+        }
         if (huddle) return new Step.Do(new Await(() -> {
             String now = fear.get();
             // It leaves the huddle for a worse danger, when the rain stops, once the hull is moored (the huddle ends first, so she is free

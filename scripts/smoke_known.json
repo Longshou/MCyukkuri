@@ -264,6 +264,14 @@
       "check": null,
       "todo": "worn_hat_boat：会自己划船的帽船亲油被当作需要救援（出现 rescue start，缺 rescue refused reason=can_sail protected=true），主线 777b4e538 0/2（colab-20261213-225421-e96c），原因待查。",
       "since": "777b4e538"
+    },
+    {
+      "id": "40",
+      "scene": "hat_ferry",
+      "signature": "parent dismissed child=",
+      "check": null,
+      "todo": "hat_ferry：偶发 `[family] parent dismissed child ... reason=search_abandoned`（禁止行），主线 e4f6c66cb 1/2 同样出现（colab-20261214-050919-4802），与水上躲雨包无关，原因待查。",
+      "since": "e4f6c66cb"
     }
   ]
 }
