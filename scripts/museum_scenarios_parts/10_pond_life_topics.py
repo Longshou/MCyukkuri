@@ -277,7 +277,7 @@ pond('kid_boat_play', '赤油在帽檐玩耍，打雷躲避', '赤油在帽檐�
                      fam=_seat_family(.16, 22909, 36000)),
       _aquatic_young('kid_boat_play', 'c2', bank_dx(2), 2, 'baby', 'a', boldness=75, childhood=CHILDHOOD_HOPPING, also=('crew',)),
       # PD-09 (user 12-08): farther out and a bolder captain, so she rows home through the rain long enough for the huddle to be seen
-      afloat_now('a', water_at(0, 14), True, sel_all('crew'), food=4, stick=True)],
+      afloat_now('a', water_at(10, 14), True, sel_all('crew'), food=4, stick=True)],
      vantage=(-2, 2, -105, 16),
      late=['schedule function mcylab:util/weather_thunder 120t replace',
            Retry('execute positioned ~12 ~-1 ~ unless entity @e[distance=..8] run summon minecraft:lightning_bolt ~ ~ ~',
