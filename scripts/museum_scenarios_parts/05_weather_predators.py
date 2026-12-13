@@ -1560,10 +1560,12 @@ def _explorers(scene):
     # The walk home with a find is two teens (still juvenile): a small child walks too slowly to stay with a teen and goes home alone,
     # and one whose mother is out of her sight cries lost, which would be the scene's main event.
     stage = 'teen' if scene == 'marisa_explore' else 'child'
-    return [yk('marisa', -12, 1, 'captain', uuid=uid(scene, 'captain'), lead=True, label='队长', yaw=-90, stage=stage,
+    # With the mother, everyone stands right at the glass wall (one layer, straight across): the call carries through it only that near.
+    cx, cz = (-15, 2) if scene == 'marisa_explore' else (-12, 1)
+    return [yk('marisa', cx, cz, 'captain', uuid=uid(scene, 'captain'), lead=True, label='队长', yaw=-90, stage=stage,
                boldness=85, intelligence=75, kin=kin_of(Mother=uid(scene, 'parent')) if scene == 'marisa_explore' else '',
                self_control=92, extra='YukkuriDailyLife:{Boredom:98,Affection:10}', **pair_ready()),
-            yk('marisa', -11, 2 if scene == 'marisa_explore' else 0, 'scout', uuid=uid(scene, 'scout'), label='好奇的魔理沙', yaw=90, stage=stage,
+            yk('marisa', cx + 1, 2 if scene == 'marisa_explore' else 0, 'scout', uuid=uid(scene, 'scout'), label='好奇的魔理沙', yaw=90, stage=stage,
                boldness=75, intelligence=80, self_control=92, **pair_ready())]
 
 
@@ -1741,7 +1743,7 @@ add(_trip, 'weather', '子油魔理沙招伴探险，衔宝回家放在床边', 
         *_explorers(_trip),
         yk('reimu', -15, 4, 'parent', label='亲油', uuid=uid(_trip, 'parent'), yaw=-135, boldness=18, attachment=95,
            extra='YukkuriDailyLife:{Affection:0}'),
-        yk('marisa', -12, 4, 'timid', label='胆小的魔理沙', uuid=uid(_trip, 'timid'), yaw=180, stage='child',
+        yk('marisa', -13, 4, 'timid', label='胆小的魔理沙', uuid=uid(_trip, 'timid'), yaw=180, stage='child',
            boldness=15, intelligence=25, friendliness=20),
         yk('chen', -10, 6, 'neighbour', label='邻居', uuid=uid(_trip, 'neighbour'), yaw=135, boldness=85, intelligence=75),
         item('minecraft:amethyst_shard', 1, 10, 1)],
