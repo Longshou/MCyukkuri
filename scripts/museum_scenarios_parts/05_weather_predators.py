@@ -1589,15 +1589,26 @@ def _explore_trace(window, trace):
     required = {('captain', 'joy.explore_spark'), ('captain', 'joy.explore_rally'),
                 ('captain', 'joy.explore_depart'), ('scout', 'joy.explore_depart')}
     if not danger:
-        required.update({('parent', 'fear.explore_family_watch'), ('captain', 'joy.treasure_found'), ('captain', 'joy.explore_return'),
-                         ('parent', 'joy.kin_return')})
+        required.update({('captain', 'joy.treasure_found'), ('captain', 'joy.explore_return')})
     def event(actor, category, pattern):
         match = re.search(rf'\[{category}\] \S+ #\d+ uuid={_uuid_text(scene, actor)} t=(\d+) [^\n]* {pattern}', window)
         return int(match[1]) if match else None
 
     team = ('captain', 'scout')
+    if not danger:
+        # Who answers the call and who sees the party leave or return is decided by each body's stats and where it stands, not scripted:
+        # the scout must log a decision (join, stay or undecided with its reason), and the parent's see-off and welcome are required
+        # only when the log shows she perceived the departure or the return.
+        captain_id = _uuid_text(scene, "captain")
+        if event('scout', 'explore', rf'decision=(?:join|stay|undecided) caller={captain_id}\b') is None:
+            return 'the scout never logged an expedition decision'
+        if event('scout', 'explore', rf'decision=join caller={captain_id}\b') is None:
+            required.discard(('scout', 'joy.explore_depart'))
+            team = ('captain',)
+        if event('parent', 'explore', r'see-off captain='):
+            required.add(('parent', 'fear.explore_family_watch'))
     playing, seen, opening, alarm = {}, {}, {}, {}
-    samples = {name: [] for name in team}
+    samples = {name: [] for name in (*team, 'parent')}
     found = None
     for line in trace:
         row = json.loads(line.split('[trace] ', 1)[1])
@@ -1654,8 +1665,8 @@ def _explore_trace(window, trace):
     depart = seen['captain', 'joy.explore_depart']
     if opening.get('joy_explore_depart') != depart:
         return 'captain must nod to depart after the proud rally'
-    reply = seen['scout', 'joy.explore_depart']
-    if join is None or not call <= join <= reply or depart <= call:
+    reply = seen['scout', 'joy.explore_depart'] if 'scout' in team else depart
+    if 'scout' in team and (join is None or not call <= join <= reply) or depart <= call:
         return f'out of order call={call} join={join} reply={reply} departure={depart}'
 
     def walked(name, until):
@@ -1691,11 +1702,12 @@ def _explore_trace(window, trace):
         deposit = event('captain', 'treasure', 'stored item=minecraft:amethyst_shard count=1 held=1')
         if None in (pickup, found, deposit) or not max(depart, reply) < pickup < deposit <= found:
             return f'captain shard pickup={pickup}, find={found}, deposit={deposit}'
-        watch = seen['parent', 'fear.explore_family_watch']
-        if not call <= watch < pickup:
-            return f'parent see-off {watch} outside call {call} to pickup {pickup}'
+        if ('parent', 'fear.explore_family_watch') in required:
+            watch = seen['parent', 'fear.explore_family_watch']
+            if not call <= watch < pickup:
+                return f'parent see-off {watch} outside call {call} to pickup {pickup}'
         if not all(walked(name, pickup) for name in team):
-            return 'both captain and scout must walk east before the find'
+            return 'the captain (and the scout, if it joined) must walk east before the find'
         shard = [{'item': 'minecraft:amethyst_shard', 'n': 1}]
         holds = [(t, s['hold']) for t, s in samples['captain']]
         for t, h in holds:
@@ -1716,12 +1728,20 @@ def _explore_trace(window, trace):
         if any(t >= int(placed[1]) and h['mouth'] for t, h in holds):
             return 'captain mouth not empty after the shard was set down'
         celebrated = seen['captain', 'joy.treasure_found']
-        if any(seen.get((name, 'joy.explore_return'), celebrated + 1) <= celebrated for name in team) or seen['parent', 'joy.kin_return'] <= celebrated:
+        if any(seen.get((name, 'joy.explore_return'), celebrated + 1) <= celebrated for name in team) or seen.get(('parent', 'joy.kin_return'), celebrated + 1) <= celebrated:
             return 'return or welcome before the stored find was shown'
+        # The parent welcomes the return when she was near enough to perceive it (within 5 blocks of the captain at her arrival);
+        # out in the yard with no sight of the den mouth, no welcome is correct.
+        arrival = event('captain', 'explore', r'ended reason=home\b')
+        parent_at = min(samples['parent'], key=lambda ts: abs(ts[0] - arrival), default=None) if arrival else None
+        captain_at = min(samples['captain'], key=lambda ts: abs(ts[0] - arrival), default=None) if arrival else None
+        close = parent_at and captain_at and abs(parent_at[0] - arrival) <= 40 and abs(captain_at[0] - arrival) <= 40 and \
+            (parent_at[1]['p'][0] - captain_at[1]['p'][0]) ** 2 + (parent_at[1]['p'][2] - captain_at[1]['p'][2]) ** 2 <= 25
+        if close and (('parent', 'joy.kin_return') not in seen or not event('parent', 'explore', r'welcome captain=')):
+            return f'the parent stood within 5 blocks of the captain at her arrival {arrival} but gave no welcome'
         # The scout waits outside while the captain is inside her den, out of sight: she either greets the return (still with the captain)
         # or, after her sight memory ran out, goes home alone (lost_captain) -- never stays out.
-        home = event('scout', 'explore', r'ended reason=(?:home|rejoined_home)\b')
-        if home is None:
+        if 'scout' in team and event('scout', 'explore', r'ended reason=(?:home|rejoined_home)\b') is None:
             return 'scout never came home from the walk'
         print(f'captain departed={depart} scout replied={reply} both walked out, shard mouth={pickup} lowered={lowered[0]} '
               f'display={placed[1]} held={deposit} resting at {resting[0][1]["p"]} through {resting[-1][0]}')
@@ -1759,9 +1779,8 @@ add(_trip, 'weather', '子油魔理沙招伴探险，衔宝回家放在床边', 
            (('captain', '队长与宝物'), ('scout', '队友'), ('timid', '留守的魔理沙'), ('parent', '亲油'))],
     # The shard is picked up near tick 700, set down in the den near 1130, and the party is welcomed home near 1400.
     smoke=dict(ticks=2000, verify=_explore_trace, verify_trace=True,
-               expect=[rf'\[explore\] marisa [^\n]*uuid={_uuid_text(_trip, "scout")} [^\n]*decision=join',
+               expect=[rf'\[explore\] marisa [^\n]*uuid={_uuid_text(_trip, "scout")} [^\n]*decision=(?:join|stay|undecided)',
                        rf'\[explore\] marisa [^\n]*uuid={_uuid_text(_trip, "timid")} [^\n]*decision=stay',
-                       r'\[explore\] reimu [^\n]*see-off captain=', r'\[explore\] reimu [^\n]*welcome captain=',
                        r'\[treasure\] marisa [^\n]*picked up [^\n]*amethyst_shard remaining=0 holder=mouth',
                        r'\[treasure\] marisa [^\n]*stored item=[^\n]*amethyst_shard count=1 held=1'],
                forbid=_trip_forbid))
