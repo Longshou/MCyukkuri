@@ -65,7 +65,8 @@ public final class BrimHuddle {
         var height = hat.support(new Vec3(x, 0, z), young);
         if (height.isEmpty()) return null;
         var seat = new SeatTarget(hat, new Vec3(x, height.getAsDouble(), z), SeatTarget.Kind.BRIM);
-        return seat.available(young, hat.riders().yaw(captain.getUUID())) ? seat : null;
+        // In the air the place is only where the leap aims; the landing itself asks whether it is still free (SeatTarget.land).
+        return !young.isPassenger() && young.getVehicle() == null || seat.available(young, hat.riders().yaw(captain.getUUID())) ? seat : null;
     }
 
     /** Her heading in the hull's own frame: the yaw a huddler lands with (it faces the bow with her). */
