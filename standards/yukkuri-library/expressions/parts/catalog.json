@@ -476,8 +476,8 @@
   "eye.braced_glare": {
    "slot": "eye",
    "files": [
-    "324d1b4f60e196f60ac2",
-    "bed31d9fe0c828d5ea43"
+    "42bd732f490457809141",
+    "a0d5c43f4c6629d15b18"
    ],
    "fits": [
     "indignant"
@@ -492,7 +492,7 @@
     "sorrow",
     "terror"
    ],
-   "desc": "wide alert eyes under sharply angled lids, showing tension without tears"
+   "desc": "narrow pupils under heavy slanted lids, a tense dry glare"
   },
   "eye.crooked_sneer": {
    "slot": "eye",
@@ -1199,7 +1199,7 @@
   "mouth.braced_glare": {
    "slot": "mouth",
    "files": [
-    "d14ee88d41d856cc6297"
+    "659797c3c8ce97f821cb"
    ],
    "fits": [
     "indignant"
@@ -1214,7 +1214,7 @@
     "sorrow",
     "terror"
    ],
-   "desc": "firm closed frown with a single nervous hitch near the shorter corner"
+   "desc": "flat tight lip with a one-pixel hitch and a sharp pull at the right corner"
   },
   "mouth.crooked_sneer": {
    "slot": "mouth",

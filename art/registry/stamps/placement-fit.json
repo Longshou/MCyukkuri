@@ -30,11 +30,11 @@
   "reads": {
     "files": {
       "standards/yukkuri-library/presentation/placement-fit/recipe.json": "f03de3ebefb9e89a5e1ca5b3fcff535f94f6b6e3",
-      "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_longtail/derived.json": "7228d12c42c259771a0f552027064756c51c99bd",
-      "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_roundtail/derived.json": "e263bb6eab076dfc40947f8d68284c7c5109a61a",
-      "standards/yukkuri-library/subspecies/rare-forms/assembled/marisa_kotatsu/derived.json": "2952d98eb3f081e23e78d0ddf550accd7c032187",
-      "standards/yukkuri-library/subspecies/rare-forms/assembled/myon/derived.json": "b8a3220bc8c036cfce22aeb3bc0a87a32b918adb",
-      "standards/yukkuri-library/subspecies/rare-forms/assembled/myon_redeye/derived.json": "ea12da5c6c4394159e786d5075aa855e792b80fe",
+      "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_longtail/derived.json": "debfb83f2a1635a9008280141ebaae440226c965",
+      "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_roundtail/derived.json": "026d970c7c70a17bec332f63246a40513d284683",
+      "standards/yukkuri-library/subspecies/rare-forms/assembled/marisa_kotatsu/derived.json": "ac2034e93e94f242624a4abf528a00d2e65c1f44",
+      "standards/yukkuri-library/subspecies/rare-forms/assembled/myon/derived.json": "9e748838c171c4577cb198b6969516f63bbc1292",
+      "standards/yukkuri-library/subspecies/rare-forms/assembled/myon_redeye/derived.json": "739ec2ad683245f9d3c03b32b8b1d65bb4a9626e",
       "standards/yukkuri-library/subspecies/rare-forms/recipe.json": "f079c4da7ff8bd6465a7f3c2ebbd0880a2379a0c"
     }
   },
@@ -42,7 +42,7 @@
   "producers": {
     "alice-appearance": "cd492ba87d4cb086",
     "predator-assets": "36e0c7c79aef429b",
-    "rare-forms": "1db66f7fccd75635",
+    "rare-forms": "cc08a223225a1ae2",
     "subspecies": "b18bef3b5d5950de"
   },
   "ledger": {

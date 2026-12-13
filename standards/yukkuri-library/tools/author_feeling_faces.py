@@ -24,24 +24,24 @@ from PIL import Image
 from face_palette import LIB, PALETTE, draw_grid as draw, encode_part as encode, mirror_lr, part_path as std, read_json as read
 
 ART = {
-    # Slanted lids leave the outer whites exposed. The wary eye stays a row taller.
+    # Slanted lids leave the outer whites exposed. The wary eye has a heavier lid and a narrow pupil.
     'eye_crooked_sneer_l': ['...............', '...............', '...............', '..AAA..........',
                             '...ABAAAA......', '...ABCCCCAAAA..', '...ABBCCBCCA...', '...ABBCCCCCA...',
                             '....ABCCCCCA...', '....ABBEEEA....', '.....AAAAA.....', '...............'],
     'eye_snarl_l': ['...............', '...............', '...............', '..AAA..........',
                     '...ABAAA.......', '...ABBCCAAA....', '...ABBCCBCCA...', '...ABBCCCCCA...',
                     '...ABBCCCCCA...', '....ABEEEEA....', '.....AAAAA.....', '...............'],
-    'eye_braced_glare_l': ['...............', '...............', '...AAA.........', '...ABBAAA......',
-                           '...ABBCCCAA....', '...ABBCBCCCA...', '...ABBCCCCCA...', '...ABBCCCCCA...',
-                           '...ABBCCCCCA...', '....ABBEEEA....', '.....AAAAA.....', '...............'],
+    'eye_braced_glare_l': ['...............', '...............', '...............', '.AAAA..........',
+                           '..AAAAAA.......', '...ABBAAAAA....', '...ABBBBAAAA...', '...ABBBCCCAA...',
+                           '...ABBBCCCAA...', '....ABBEEEA....', '.....AAAAA.....', '...............'],
     'mouth_crooked_sneer': ['..............', '..............', '..............', '............W.',
                             '...........W..', '..WWW....WW...', '.....WWWW.....', '..............',
                             '..............', '..............', '..............', '..............'],
     'mouth_snarl': ['..............', '..............', '..............', '....AAAAAAA...',
                     '...AMMMMMMMA..', '..AMMAAAAAAA..', '..AAA.........', '..............',
                     '..............', '..............', '..............', '..............'],
-    'mouth_braced_glare': ['..............', '..............', '..............', '....WWWW.WW...',
-                           '...W....W..W..', '..W...........', '..............', '..............',
+    'mouth_braced_glare': ['..............', '..............', '..............', '..........W...',
+                           '..WWWWWWWW.W..', '............W.', '..............', '..............',
                            '..............', '..............', '..............', '..............'],
     # Side glance: a flat half-lowered lid, the white on one side and the iris pushed to the other. Not mirrored: both
     # eyes look the same way.
@@ -104,7 +104,7 @@ GLAZED = {'face_eye_left': 'dull_eye', 'face_eye_right': 'dull_eye',
 GLARES = {
     'crooked_sneer': ('歪嘴冷笑', 'hooded stare with one corner of the mouth hooked up in scorn'),
     'snarl': ('怒目低吼', 'steep inward glare and a low snarl pulled open on one side'),
-    'braced_glare': ('强撑凶相', 'eyes held wide under a hard slant, a catch in the tightly set lip'),
+    'braced_glare': ('强撑凶相', 'narrow pupils under heavy slanted lids, flat tight lip with a sharp hitch at one corner'),
 }
 # id: (base preset, label, group, slots, note)
 FACES = {
