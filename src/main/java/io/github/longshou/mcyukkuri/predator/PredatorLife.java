@@ -1269,7 +1269,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             GameplayLog.event(animal,"predator","prey delivered beside grounded young child={} feet={}",child.getUUID(),feet);
         } else {
             // It stays beside the young, with its worried face, until the young has calmed (no reaction, its emotion settled, no lick
-            // going on) for CALM_HOLD ticks; only then is the care done and the visit marked as tended (stop).
+            // going on or still to come) for CALM_HOLD ticks; only then is the care done and the visit marked as tended (stop).
             if (tending == null) {
                 tending = child.getUUID();
                 calmTicks = 0;
@@ -1278,7 +1278,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             SurfaceApproach.halt(animal);
             if (!animal.hasReaction()) Performances.play(animal, "sad.land_beside_child", Facts.of("caregiver"));
             var feeling = child.mind().feeling();
-            boolean calm = !child.hasReaction() && (feeling.kind() == null || feeling.fading()) && !child.woundComfort().receiving();
+            boolean calm = !child.hasReaction() && (feeling.kind() == null || feeling.fading()) && !child.woundComfort().receiving()
+                    && !animal.woundComfort().active() && !animal.woundComfort().kinToComfort();
             calmTicks = calm ? calmTicks + 1 : 0;
             if (calmTicks >= CALM_HOLD) {
                 GameplayLog.event(animal,"predator","tending done child={} calm_for={} elapsed={}",child.getUUID(),calmTicks,ticks);
