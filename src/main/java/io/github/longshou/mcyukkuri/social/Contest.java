@@ -41,12 +41,13 @@ public final class Contest {
     /** The opening glare starts on tick one, published by tick two. Let its bridge finish before the warning. */
     private static final int ATTACK_THREAT = 2 + PresentationFit.RULES.bridgeHold();
     /**
-     * Both bodies puff in place, a beat every {@code PUFF_EVERY}, until the one out-puffed wavers a beat and then gives way for
-     * {@code BREAK_HOLD} while the winner stares. The first beat leaves the glare 14 ticks (0.7 s) after the opening bridge; at most
-     * {@code ContestOdds.PUFF_BEATS} puff beats, the waver, the break: the last verdict lands on tick 230.
+     * Both bodies puff in place, a beat every {@code PUFF_EVERY}, until the one out-puffed wavers for {@code WAVER_HOLD} and then gives
+     * way for {@code BREAK_HOLD} (long enough for its line to be heard before the winner's claim) while the winner stares. The first
+     * beat leaves the glare 14 ticks (0.7 s) after the opening bridge; at most {@code ContestOdds.PUFF_BEATS} puff beats, then the
+     * waver and the break: the last verdict lands on tick 230.
      */
-    private static final int PUFF_FIRST = ATTACK_THREAT + 14, PUFF_EVERY = 40, BREAK_HOLD = 34;
-    private static final int PUFF_END = PUFF_FIRST + PUFF_EVERY * (ContestOdds.PUFF_BEATS + 1) + BREAK_HOLD;
+    private static final int PUFF_FIRST = ATTACK_THREAT + 14, PUFF_EVERY = 40, WAVER_HOLD = 30, BREAK_HOLD = 44;
+    private static final int PUFF_END = PUFF_FIRST + PUFF_EVERY * ContestOdds.PUFF_BEATS + WAVER_HOLD + BREAK_HOLD;
     /** A line that cannot start within this many ticks of its beat is left unsaid rather than talking over a neighbour. */
     private static final int LINE_WAIT = 28;
     /** One full warning beat before the first charge; a wounded or winded loser breaks off at once. */
@@ -84,7 +85,7 @@ public final class Contest {
     /** The puff bout (first, second): the biggest size each can blow, the size shown now, the loser's unease and when it wavers. */
     private final int[] puffCap = new int[2], puffSize = new int[2];
     private double unease;
-    private int waverSlot = -1;
+    private int waverSlot = -1, giveAt = -1;
     private boolean spent, settled;
     private ContestOdds.Yield manner;
 
@@ -304,10 +305,11 @@ public final class Contest {
 
     /** One slot of the bout's beat clock ({@code PUFF_FIRST + n * PUFF_EVERY}): puff beats, then the loser's waver, then its give-way. */
     private void puff(int t) {
+        if (t == giveAt) { giveWay(); return; }
         if (t < PUFF_FIRST || (t - PUFF_FIRST) % PUFF_EVERY != 0) return;
         int slot = (t - PUFF_FIRST) / PUFF_EVERY;
-        if (waverSlot >= 0 && slot > waverSlot) { giveWay(); return; }
-        if (waverSlot >= 0 && slot == waverSlot) { waver(); return; }
+        if (waverSlot >= 0 && slot == waverSlot) { waver(t); return; }
+        if (waverSlot >= 0) return;
         if (!facing(first, second) || !facing(second, first)) {
             logFacing("puff_skipped");
             // A bout that cannot puff again must still end with the loser giving way, inside the verdict's deadline.
@@ -315,7 +317,7 @@ public final class Contest {
             return;
         }
         var worn = !first.life().spendEnergy(SHOVE_ENERGY) ? first : !second.life().spendEnergy(SHOVE_ENERGY) ? second : null;
-        if (worn != null) { collapse(worn, slot); return; }
+        if (worn != null) { collapse(worn, slot, t); return; }
         // A challenge and an answer. Keep puffing in silence when the reply would talk over the verdict.
         var speaker = rounds == 0 ? winner : rounds == 1 && replyFits(t) ? loser : null;
         rounds++;
@@ -333,7 +335,7 @@ public final class Contest {
 
     private void scheduleWaver(int slot) {
         waverSlot = slot + 1;
-        endAt = PUFF_FIRST + PUFF_EVERY * (waverSlot + 1) + BREAK_HOLD;
+        endAt = PUFF_FIRST + PUFF_EVERY * waverSlot + WAVER_HOLD + BREAK_HOLD;
     }
 
     /** One body puffs at {@code size}; a bigger size than before swells afresh, the same size is held. */
@@ -347,17 +349,18 @@ public final class Contest {
     }
 
     /** A body that cannot pay for another puff is the one worn out: it wavers now, and loses the win if it held it. */
-    private void collapse(YukkuriEntity worn, int slot) {
+    private void collapse(YukkuriEntity worn, int slot, int t) {
         GameplayLog.event(worn, "social", "contest exhausted prize={} puff={} winnerWas={}", prize.kind(), rounds, winner.getUUID());
         if (worn == winner) { winner = loser; loser = worn; }
         spent = true;
         waverSlot = slot;
-        endAt = PUFF_FIRST + PUFF_EVERY * (waverSlot + 1) + BREAK_HOLD;
-        waver();
+        endAt = t + WAVER_HOLD + BREAK_HOLD;
+        waver(t);
     }
 
     /** The loser sees the winner's bigger puff: it stops puffing and wavers, by how it is built (worn, frightened, or a bold body's unease). */
-    private void waver() {
+    private void waver(int t) {
+        giveAt = t + WAVER_HOLD;
         var lp = loser.life().personality();
         manner = ContestOdds.puffYield(spent || ContestOdds.winded(loser.life().energy(), loser.body().healthRatio()),
                 lp.boldness(), lp.friendliness(), lp.selfControl(), lp.fear(winner.getUUID()));
@@ -400,9 +403,9 @@ public final class Contest {
                 prize.kind(), role(body), event, spoken));
     }
 
-    /** Ticks until {@code body} may say a line of this beat's rank (0 when it has none). */
+    /** Ticks until {@code body} may say a line of this beat's rank (0 when it has none): a delayed cue comes due a tick after its delay, so two ticks of margin. */
     private int wait(YukkuriEntity body, String line) {
-        return line.isEmpty() ? 0 : (int) Math.max(0, body.nextSpeech(2) - body.level().getGameTime());
+        return line.isEmpty() ? 0 : (int) Math.max(0, body.nextSpeech(2) - body.level().getGameTime()) + 2;
     }
 
     /** Notes the beat the performance declared for the arbiter and logs whether the face layer took it. */
