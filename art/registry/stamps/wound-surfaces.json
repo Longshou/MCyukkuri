@@ -19,7 +19,7 @@
       "art/source/standard-runtime/chen/textures/": "051eedd68081004c6643a654da210a2230e6cf29423af09b470cd6bb35ffc453",
       "art/source/standard-runtime/face-motion/": "4c77d990fad86a73893b5bfe7007cbb711a193191afbe0f8e22ca9d2f56f8f3e",
       "art/source/standard-runtime/flandre/": "e7dc505d98a2a85632feb235aee7c087e764827dcf0924f06931fd41131a179d",
-      "art/source/standard-runtime/flandre/textures/": "7dc6fd6c05376c1f18090d37fcf58dd2195e327d17c64b462563967235c12c6e",
+      "art/source/standard-runtime/flandre/textures/": "ec3e23ef97e31444e6047779abb6965f37a3f37b52bcdd8d315920a3a5ba034b",
       "art/source/standard-runtime/house_marisa/": "73a73b69a69f6cb0365976bd0cd48b736b06d75c4ccb21c1a621c0c9f62d90ab",
       "art/source/standard-runtime/house_marisa/textures/": "366f9230e68cacca5c6dfa48de08a5f06659a8f604b53cff6819a713a367502b",
       "art/source/standard-runtime/house_reimu/": "71ea3884be5d72b95e7fc8ab4cc6ec576c3853461cc1d4c4aeeb4d893d8978a8",
@@ -31,9 +31,9 @@
       "art/source/standard-runtime/reimu/": "67940a799caeb315e03a9fa11c536b02dd615e453965a606b0da7c9f097fe96a",
       "art/source/standard-runtime/reimu/textures/": "c6d3b1836a90cf0855ff26350ba393be047a8ff5aaa99574f97270dd7108718b",
       "art/source/standard-runtime/remilia/": "8cb0fb974cb99f30b1b2bc4a906c62375c35b5bb43f32b6930db45e75ab3fc02",
-      "art/source/standard-runtime/remilia/textures/": "ca28fa499b6901737c814d75828e73bad4bbacbed30c21ab15fd96f9418969c3",
+      "art/source/standard-runtime/remilia/textures/": "94881abeb266901c373f9e7282a65f4ff7b1d98a6546aa5036ada01e797572ca",
       "src/main/resources/assets/mcyukkuri/yukkuri/": "136cedc884b410f3782b39bff982bbd37405b380e7e9d96bf0a353a888e985ef",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "89ba803ac0961f7c96dda4c80c61fd1d17b9f5146c9a92bdbb6e15c08b449c3a",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "413b2bfab61a49209d76107d8a2dd643315ee64712fa52c4be37df1b58a19168",
       "standards/yukkuri-library/ecology/body-wounds/": "f09b4d45568c0e160386f773c6a220554588e238ba505cb583b6c8534eead421"
     }
   },
@@ -62,9 +62,9 @@
       "src/main/resources/assets/mcyukkuri/yukkuri/marisa.json": "5746a610621b5c3c73f21d660c3100fc6f0c1306",
       "src/main/resources/assets/mcyukkuri/yukkuri/patchouli.json": "12f27d4976d9a6238152f8e87a703df2f8c7372c",
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu.json": "1a93584d30d3896a0fb4cb41c4783ccf21f00ddd",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/face_library.json": "efaaad2eb6f58614f60ff8023036c15d4cec74b7",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/face_library.json": "15c612696c10ce3611586c3f42feef0e9704141f",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/living.json": "60a8b738140ff5d4ec3b5cfffb237ee0304840fe",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "4390c912f0a69d8950b5d71db5db7ad7f9a576ca",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "1ff771c7072b619b64808309791aee0d1e4e29a1",
       "src/main/resources/assets/mcyukkuri/yukkuri_wounds/flandre.json": null,
       "src/main/resources/assets/mcyukkuri/yukkuri_wounds/house_marisa.json": null,
       "src/main/resources/assets/mcyukkuri/yukkuri_wounds/house_reimu.json": null,
@@ -75,15 +75,15 @@
   "listed": {},
   "producers": {
     "alice-appearance": "cd492ba87d4cb086",
-    "predator-assets": "36e0c7c79aef429b",
-    "rare-forms": "4938fe0707a71f1f",
-    "subspecies": "b18bef3b5d5950de"
+    "predator-assets": "b9edbf276651e404",
+    "rare-forms": "8e072f64934e4c55",
+    "subspecies": "b79c926358acb7ca"
   },
   "ledger": {
     "path": "art/props/body-wounds/provenance.json",
     "kind": "body_wounds",
-    "blob": "f39d786dfec4d49c9de830133805cdc00c888172",
+    "blob": "00f4ba21cf6f736811d29236e62becaa70ead565",
     "inputs_digest": "74827bf83eb1d4d3866396ae404af64c91d91c48e1561934556d1189152dc236",
-    "outputs_digest": "2f312d3a705ea5dfe4968966e0dc79558934f251a87f4e4fba5b48df6d04f18f"
+    "outputs_digest": "bbf42fd0650f9560c73f69deaed789e81dcd6275896fe22ec3ad7bc312a95f89"
   }
 }
