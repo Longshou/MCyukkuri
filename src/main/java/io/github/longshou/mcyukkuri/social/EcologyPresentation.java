@@ -4,10 +4,12 @@ import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.life.NeedWarnings;
 import io.github.longshou.mcyukkuri.life.YukkuriLife;
+import io.github.longshou.mcyukkuri.settlement.BanditLook;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriVariant;
 import io.github.longshou.mcyukkuri.entity.presentation.Moments;
+import io.github.longshou.mcyukkuri.entity.presentation.PresentationFit;
 
 /** Physical conditions keep priority; authored clips and faces live in the moment table. */
 public final class EcologyPresentation {
@@ -36,15 +38,6 @@ public final class EcologyPresentation {
     public static void tell(YukkuriEntity entity, NeedWarnings needs) {
         var need = needs.leading();
         double intensity = NeedWarnings.insistence(entity.life().personality().temperament());
-        YukkuriAction action = switch (need) {
-            case URINE, STOOL -> throw new IllegalStateException("The toilet urge is shown by the toilet trip itself");
-            case THIRST -> YukkuriAction.IDLE;
-            case SLEEP -> YukkuriAction.DOZE_OFF;
-            case HUNGER -> YukkuriAction.DROOP;
-            case COLD -> YukkuriAction.COLD_SHIVER;
-            case OVERHEATING -> YukkuriAction.WATER_GASP;
-            case BREEDING -> throw new IllegalStateException("Heat has its own courtship presentation");
-        };
         String face = switch (need) {
             case URINE, STOOL -> throw new IllegalStateException();
             case THIRST -> "licking";
@@ -53,6 +46,15 @@ public final class EcologyPresentation {
             case COLD -> "cold";
             case OVERHEATING -> "teary_pant";
             case BREEDING -> throw new IllegalStateException();
+        };
+        YukkuriAction action = switch (need) {
+            case URINE, STOOL -> throw new IllegalStateException("The toilet urge is shown by the toilet trip itself");
+            case THIRST -> YukkuriAction.IDLE;
+            case SLEEP -> YukkuriAction.DOZE_OFF;
+            case HUNGER -> PresentationFit.fits(face, YukkuriAction.DROOP.id()) ? YukkuriAction.DROOP : YukkuriAction.IDLE;
+            case COLD -> YukkuriAction.COLD_SHIVER;
+            case OVERHEATING -> YukkuriAction.WATER_GASP;
+            case BREEDING -> throw new IllegalStateException("Heat has its own courtship presentation");
         };
         int duration = 12 + (int) Math.round(18 * intensity);
         entity.showNeedTell(action, face, duration);
@@ -129,7 +131,9 @@ public final class EcologyPresentation {
                 : e.getBehaviorId().equals(Behaviors.FORAGE_SEEK) || e.getBehaviorId().equals(Behaviors.SEEK_FOOD)
                 || e.life().nutrition() < 30 ? hungerFace(e)
                 : e.life().energy() < 25 ? condition("tired")
-                : e.dailyLife().affectionNeed() >= 80 && fallback.equals("neutral") ? condition("lonely") : fallback;
+                : e.dailyLife().affectionNeed() >= 80 && fallback.equals("neutral") ? condition("lonely")
+                // A roaming band's members, calm and with nothing else on their faces, wear their own rough look instead of the plain one.
+                : fallback.equals("neutral") && BanditLook.restCondition(e) != null ? condition(BanditLook.restCondition(e)) : fallback;
         return e.profile().dangerToYukkuri() ? Moments.predatorFace(expression) : e.mind().feeling().personal(e.getBehaviorId(), expression);
     }
     private EcologyPresentation() {}

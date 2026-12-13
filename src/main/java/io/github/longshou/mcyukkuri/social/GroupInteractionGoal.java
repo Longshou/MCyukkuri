@@ -57,6 +57,11 @@ public final class GroupInteractionGoal extends Goal {
     public PeerDefense defense() { return defense; }
     public void interrupt() { stop(); defense.stop(); }
     public boolean active() { return bout!=null&&!bout.ended; }
+    /** These two bodies intend to meet, even between the closing steps when neither has a route. */
+    public boolean facingContestant(YukkuriEntity peer) {
+        return active() && bout.kind == Kind.CONTEST && peer.groupInteraction().bout == bout && entity != peer
+                && bout.contest != null && bout.contest.facingOff();
+    }
     /** Verified contact already accumulated by the running bout; observation only. */
     public int contactProgress() { return active() ? bout.contactTicks : 0; }
     /** The other body of a contest that has reached real contact, or null; standing face to face is not yet a fight. */
@@ -233,20 +238,7 @@ public final class GroupInteractionGoal extends Goal {
         var current=bout;var peer=entity==current.first?current.second:current.first;
         entity.getLookControl().setLookAt(peer,30,30);
         if(current.kind==Kind.CONTEST) {
-            // Stand face-to-face for a stare or a puff; a sumo winner and both fighters step into contact (wide enough that body separation does not restart walking).
-            double contestContact = Contest.reach(entity, peer);
-            boolean stepping = false;
-            if (current.contest.approaching(entity) && entity.distanceToSqr(peer) > contestContact * contestContact) {
-                var stand = SurfaceApproach.beside(entity, peer, contestContact - .10, .25, contestContact);
-                if (stand == null || SurfaceApproach.walkResult(entity, stand, peer, .8) == SurfaceApproach.Result.BLOCKED) {
-                    SurfaceApproach.stopWalking(entity);
-                } else stepping = true;
-            } else {
-                SurfaceApproach.stopWalking(entity);
-            }
-            // The pair keeps its bodies locked on each other all through the bout: a shove slides the loser straight back
-            // while it still faces the pusher, instead of the forced turn a shove's own travel would draw.
-            if (!stepping) SurfaceApproach.face(entity, SurfaceApproach.yaw(entity.position(), peer.position()));
+            faceContestant(current.contest, peer);
             if(entity==current.first){current.ticks++;if(current.contest.tick(current.ticks))stop();}
             return;
         }
@@ -341,6 +333,26 @@ public final class GroupInteractionGoal extends Goal {
         GameplayLog.event(entity, "social", "sumo completed winner={} loser={} winnerHealth={} loserHealth={} contact={} loserFace={}",
                 winner.getUUID(), loser.getUUID(), winner.getHealth(), loser.getHealth(), current.contactTicks, endFace);
     }
+    /** A safe adult seeing two unrelated peers scuffle. A hunt, a gravely hurt victim and a fight involving
+     * someone the witness cares for still carry their full weight. Callers already saw both parties. */
+    public static boolean casualWitness(YukkuriEntity witness, YukkuriEntity victim, YukkuriEntity attacker) {
+        return witness.family().adult() && !witness.body().weak() && !witness.fleeing() && !witness.fighting()
+                && !attacker.profile().dangerToYukkuri() && !attacker.cannibalism().eatingFlesh()
+                && !victim.profile().dangerToYukkuri() && !victim.cannibalism().eatingFlesh()
+                && victim.isAlive() && !victim.body().dying() && !victim.body().weak() && victim.body().coreIntact()
+                && Performances.relation(witness, victim).isEmpty() && Performances.relation(witness, attacker).isEmpty();
+    }
+
+    /** Let one short reaction cover the flurry, even when both the wound and the blow were visible. */
+    public static void noticeScuffle(YukkuriEntity witness, YukkuriEntity attacker, EmotionEvent event) {
+        boolean fresh = witness.mind().sinceWitnessShock() > FaceTier.Tier.SHORT.hi;
+        witness.mind().witnessedScuffle(event, attacker.getUUID());
+        if (!fresh) return;
+        var traits = witness.life().personality().temperament();
+        if (traits.is(Gate.BOLDISH)) Performances.playNoticed(witness, "fear.wound_witnessed", Facts.of(""));
+        else Performances.playNoticed(witness, "fear.witnessed_attack", Facts.of(traits.is(Gate.TIMID) ? "afraid" : ""));
+    }
+
     /** Only present, awake witnesses with actual sight react to an attack. No later knowledge is fabricated. */
     public static void witnessedAttack(YukkuriEntity victim,YukkuriEntity attacker) {
         if(!(victim.level() instanceof ServerLevel level))return;
@@ -349,6 +361,10 @@ public final class GroupInteractionGoal extends Goal {
             if(!available(witness)||witness.inert()||!witness.hasLineOfSight(victim)||!witness.hasLineOfSight(attacker))continue;
             // A recognised parent answers through the family puff response, which already drew for this same hit.
             if(ProtectivePuff.parentOf(victim, witness))continue;
+            if (casualWitness(witness, victim, attacker)) {
+                noticeScuffle(witness, attacker, EmotionEvent.FRIGHTENED);
+                continue;
+            }
             // Kin and friends of the victim tremble; anyone else only starts (G3). Played at once: a witness that steps in to protect
             // shows its own surprise over it below.
             witness.mind().felt(EmotionEvent.FRIGHTENED);
@@ -372,9 +388,36 @@ public final class GroupInteractionGoal extends Goal {
             Performances.play(witness, "fear.protect_peer", Facts.of("mine"));relations.relate(witness.getUUID(),attacker.getUUID(),-5);break;
         }
     }
+    private void faceContestant(Contest contest, YukkuriEntity peer) {
+        double contact = Contest.reach(entity, peer);
+        float bearing = SurfaceApproach.yaw(entity.position(), peer.position());
+        if (contest.approaching(entity) && entity.distanceToSqr(peer) > contact * contact) {
+            if (!contest.sumo()) {
+                // Split the gap down the live line of centres. Both turn before stepping and neither aims past contact.
+                SurfaceApproach.face(entity, bearing);
+                if (!Contest.facing(entity, peer)) {
+                    SurfaceApproach.stopWalking(entity);
+                    return;
+                }
+                var delta = peer.position().subtract(entity.position());
+                var midway = entity.position().add(delta.normalize().scale((delta.length() - (contact - .10)) / 2));
+                var feet = SurfaceApproach.floor(entity, midway);
+                if (feet != null && !SurfaceApproach.crossesBody(entity, entity.position(), feet, peer.getBoundingBox())
+                        && SurfaceApproach.tryStraightStep(entity, feet, .8)) return;
+            }
+            // Keep the ordinary route for a blocked line (including a diagonal corner of the peer's box) and for sumo.
+            var stand = SurfaceApproach.beside(entity, peer, contact - .10, .25, contact);
+            if (stand != null && SurfaceApproach.walkResult(entity, stand, peer, .8) != SurfaceApproach.Result.BLOCKED) return;
+        }
+        // Cancel walking but leave real recoil intact, facing the body that pushed.
+        SurfaceApproach.stopWalking(entity);
+        SurfaceApproach.face(entity, bearing);
+    }
+
     @Override public void stop() {
         var current=bout;bout=null;defending=false;
         if(current!=null&&!current.ended){current.ended=true;
+            if(current.contest!=null)current.contest.abandon();
             GameplayLog.event(current.first, "social", "bout ended kind={} peer={} elapsed={} contact={} protected={}",
                     current.kind, current.second.getUUID(), current.ticks, current.contactTicks,
                     current.protectedPeer == null ? null : current.protectedPeer.getUUID());

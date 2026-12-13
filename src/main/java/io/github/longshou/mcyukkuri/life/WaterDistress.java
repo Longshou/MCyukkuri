@@ -49,7 +49,7 @@ public final class WaterDistress {
     private int phaseTicks, immersionTicks, callWait, pendingPlunge, drySupportTicks;
     /** Set by a deliberate step into the water (a swim to the hat): nobody is asked for help until it is worn out or back ashore. */
     private boolean wading;
-    /** The immersion was not a deliberate step into the water (a fall, a throw, a missed hop): the rescue leaves it shaken even if it never wore out. */
+    /** A fall, throw or missed hop startled it on entry. Even a deliberate swim becomes distress at exhaustion. */
     private boolean startled;
     /** The last dry tick had her off the ground (a fall, a missed hop): the tick she meets water she falls in. */
     private boolean airborneDry;
@@ -69,6 +69,7 @@ public final class WaterDistress {
     public Phase phase(){return phase;}
     public int phaseTicks(){return phaseTicks;}
     public int immersionTicks(){return immersionTicks;}
+    public boolean startled(){return startled;}
     public boolean tailFlail(){return tailFlail;}
     public YukkuriAction impactClip(){return impactClip;}
     private int impactLength(){return ClipMarkers.of(impactClip.id()).length();}
@@ -119,6 +120,7 @@ public final class WaterDistress {
         if(phase!=next){
             Phase before = phase; int elapsed = phaseTicks;
             phase=next;phaseTicks=0;
+            if(next==Phase.EXHAUSTED)startled=true;
             if(next==Phase.IDLE)tailFlail=false;
             if(next!=Phase.IMPACT&&pendingPlunge==0){impactClip=YukkuriAction.WATER_PLUNGE;impactLogged=false;}
             if(before==Phase.RECOVER&&next==Phase.IDLE)closedTick=entity.level().getGameTime();
@@ -241,6 +243,7 @@ public final class WaterDistress {
     public CompoundTag save(){
         var tag=new CompoundTag();tag.putString("Phase",phase.name());tag.putInt("PhaseTicks",phaseTicks);
         tag.putInt("Immersion",immersionTicks);
+        tag.putBoolean("Startled",startled);
         tag.putInt("PendingPlunge",pendingPlunge);
         tag.putBoolean("TailFlail",tailFlail);
         if(impactClip!=YukkuriAction.WATER_PLUNGE)tag.putString("ImpactClip",impactClip.id());
@@ -249,6 +252,7 @@ public final class WaterDistress {
     public void load(CompoundTag tag){
         try{phase=Phase.valueOf(tag.getString("Phase"));}catch(IllegalArgumentException ex){phase=Phase.IDLE;}
         phaseTicks=Math.clamp(tag.getInt("PhaseTicks"),0,24000);immersionTicks=Math.clamp(tag.getInt("Immersion"),0,24000);
+        startled=tag.getBoolean("Startled");
         drySupportTicks=0;
         impactClip=tag.contains("ImpactClip")?YukkuriAction.byId(tag.getString("ImpactClip")).orElse(YukkuriAction.WATER_PLUNGE):YukkuriAction.WATER_PLUNGE;
         pendingPlunge=Math.clamp(tag.getInt("PendingPlunge"),0,impactLength());

@@ -513,7 +513,7 @@ add('bully_strike', 'park', '蛮横的成体魔理沙欺负孩子灵梦（无布
 
 add('treasure_bully', 'park', '蛮横的魔理沙抢走小灵梦手里的钻石', '蛮横的魔理沙抢走小灵梦手里的钻石',
     '公园草坪上一小片围着木栅栏的草地，一只蛮横的成体魔理沙（友好 0、自制力 0）与不和的矮小灵梦站在里面挨在一起，'
-    '灵梦怀里揣着一颗钻石。看魔理沙贴上去二十次接触后推搡一下得手，钻石从灵梦手里转到魔理沙嘴里，灵梦哭丧着脸结怨。',
+    '灵梦脚边平放着一颗自己的钻石。看魔理沙贴上去二十次接触后推搡一下得手，钻石从地上转到魔理沙嘴里，灵梦哭丧着脸结怨。',
     '约 1 分钟', [
         *_PEN,
         yk('marisa', 7.45, 9, 'treasure_thief', uuid=uid('treasure_bully', 'treasure_thief'),
@@ -521,7 +521,9 @@ add('treasure_bully', 'park', '蛮横的魔理沙抢走小灵梦手里的钻石'
            label='蛮横的魔理沙', extra=_SNATCH_CALM),
         yk('reimu', 8, 9, 'treasure_victim', uuid=uid('treasure_bully', 'treasure_victim'),
            stage='child', boldness=40, friendliness=60, self_control=70, yaw=90,
-           label='小灵梦', extra=_SNATCH_CALM + 'YukkuriTreasure:{Held:[{id:"minecraft:diamond",count:1}],Cooldown:0}'),
+           label='小灵梦', extra=_SNATCH_CALM),
+        # The diamond lies flat at her feet, hers: the thief's mouth reaches it where the bout is fought.
+        kept_treasure('minecraft:diamond', 8.3, 9.5, uid('treasure_bully', 'treasure_victim')),
         f'yukkuri scenario relate {sel("treasure_thief")} {sel("treasure_victim")} -40',
     ], env=DAY, spot='pavilion', vantage=(8, 16, 180, 23),
     reads=[('读魔理沙', f'yukkuri status {sel("treasure_thief")} raw'),

@@ -7,7 +7,7 @@ Usage:
     <py> scripts/export.py --verify [--jobs 3]                    # full re-render compare and refresh stamps
     <py> scripts/export.py --list                                 # list table, check flags, deps and notes
     <py> scripts/export.py --rebuild-motion [--full]              # rebuild motion, weather and life families
-    <py> scripts/export.py motion <clip>... --beats FILE --model M [--metrics tilt,pass,wet,gap,held] [--context JSON]
+    <py> scripts/export.py motion <clip>... --beats FILE --model M [--metrics tilt,pass,wet,gap,held] [--context JSON] [--contact TOL]
     <py> scripts/export.py --registries [--check]                 # rebuild or verify art/runtime-sources.json & catalog.json
     <py> scripts/export.py --register entry.json [--dry-run]      # register runtime/catalog fragments & approval SHA-256
 
@@ -156,7 +156,7 @@ BUILDERS = [
     *['standards/yukkuri-library/interactions/'+p+'/build.py' for p in
       ('toilet-contact', 'marisa-hat-vessel', 'marisa-braids', 'aquatic-marisa-hat')],
     'standards/yukkuri-library/interactions/aquatic-marisa-hat/export.py',
-    *['standards/yukkuri-library/subspecies/'+p+'/build.py' for p in ('reimu-dos', 'rare-forms', 'predator')],
+    *['standards/yukkuri-library/subspecies/'+p+'/build.py' for p in ('reimu-dos', 'rare-forms')],
     *['standards/yukkuri-library/ecology/'+p+'/build.py' for p in ('wild-shelters', 'house-yukkuri', 'house-nest', 'house-repellent')],
     *['standards/yukkuri-library/drafts/'+p+'/build.py' for p in
       ('remains', 'playgrounds', 'cold-storage', 'care-props', 'body-marks/hair-wounds', 'consumables', 'care-expansion')],
@@ -725,6 +725,8 @@ def main():
     ap.add_argument('--metrics', default='tilt', help='Beat metrics (tilt,pass,wet,gap,held); hard body and requested contact failures gate export')
     ap.add_argument('--context', type=Path, help='Explicit pose evidence JSON for additional metrics')
     ap.add_argument('--water', type=float)
+    ap.add_argument('--contact', type=float, metavar='TOL',
+                    help='motion: also check the root-driven lowest point between keys (motion_gate.contact_gate), model units')
     ap.add_argument('--report', type=Path, default=ROOT/'.local/reports/export/results.json')
     args = ap.parse_args()
     readonly = args.check or args.verify
@@ -881,10 +883,12 @@ def motion(args, rows):
     # Faces ride on the clips: a new or edited timeline must meet FACE-MOTION.md (the baseline holds the old offenders).
     if subprocess.run([sys.executable, 'scripts/check_face_fit.py', '--check'], cwd=ROOT).returncode:
         failed = 1
-    from motion_gate import body_gate
+    from motion_gate import body_gate, contact_gate
     for clip, model in product(args.clips, args.model):
         try:
             if body_gate(ROOT, model, clip):
+                failed = max(failed, 1)
+            if getattr(args, 'contact', None) is not None and contact_gate(ROOT, model, clip, args.contact):
                 failed = max(failed, 1)
         except (ValueError, OSError, KeyError) as error:
             print(f'{clip}/{model}: body check error: {error}', flush=True)

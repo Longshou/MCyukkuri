@@ -184,4 +184,38 @@ class PredatorFlightTest {
         assertFalse(refused.active(new PredatorFlight.Visit(visit.child(), 480, 482), 1802));
         assertFalse(refused.active(visit, 2601));
     }
+
+    /** A fledgling's first flight is a range of its own practice, energy and boldness, not one fixed outcome. */
+    @Test void aFirstFlightReserveGrowsWithPracticeAndShrinksWithEnergy() {
+        // Lift over gravity of 1.063 at 95 energy, falling with the square root of energy: it holds down to 95 / 1.063^2.
+        java.util.function.DoubleFunction<java.util.function.DoubleUnaryOperator> lift =
+                top -> e -> top * Math.sqrt(e / 95);
+        assertEquals(0, PredatorFlight.wingReserve(95, lift.apply(1)), 1e-9);
+        assertEquals(0, PredatorFlight.wingReserve(95, lift.apply(.9)), 1e-9);
+        assertTrue(PredatorFlight.wingReserve(95, lift.apply(1.2)) > PredatorFlight.wingReserve(95, lift.apply(1.063)));
+        assertTrue(PredatorFlight.wingReserve(95, lift.apply(1.063)) > PredatorFlight.wingReserve(70, lift.apply(1.063 * Math.sqrt(70 / 95.))));
+        assertEquals(95 / (1.063 * 1.063), 95 - PredatorFlight.wingReserve(95, lift.apply(1.063)), 1);
+        // A stamina cliff over the point where the plain estimate runs out shortens the reserve against the plain square-root estimate.
+        java.util.function.DoubleUnaryOperator cliff = e -> 1.063 * Math.sqrt(e / 95) * (e < 90 ? .35 + .65 * e / 90 : 1);
+        assertTrue(PredatorFlight.wingReserve(95, cliff) < PredatorFlight.wingReserve(95, lift.apply(1.063)));
+    }
+
+    @Test void aTimidFledglingTurnsForHomeBeforeABoldOne() {
+        double pace = .12;
+        assertTrue(PredatorFlight.caution(10) > PredatorFlight.caution(90));
+        double reserve = 5, distance = 6;
+        assertTrue(PredatorFlight.tiring(reserve, distance, pace, 10));
+        assertFalse(PredatorFlight.tiring(reserve, distance, pace, 90));
+        // The nearer the perch the later it tires; a perch it cannot reach on the reserve left tires it at once.
+        assertFalse(PredatorFlight.tiring(reserve, 1, pace, 10));
+        assertTrue(PredatorFlight.tiring(0, 1, pace, 100));
+    }
+
+    @Test void unpractisedWingsWasteMoreEffortAndAGustCostsMore() {
+        assertEquals(1, PredatorFlight.wingCost(.5, 0), 1e-9);
+        assertEquals(1, PredatorFlight.wingCost(1, 1), 1e-9);
+        assertEquals(1.47, PredatorFlight.wingCost(.53, 1), 1e-9);
+        assertTrue(PredatorFlight.wingCost(.3, .6) > PredatorFlight.wingCost(.8, .6));
+        assertTrue(PredatorFlight.wingCost(.5, .9) > PredatorFlight.wingCost(.5, .2));
+    }
 }

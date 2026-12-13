@@ -51,6 +51,12 @@ public final class SettlementSociety {
     public static boolean sparesHatlessBlame(YukkuriEntity observer, YukkuriEntity target) {
         return sameGroup(observer, target) && target.settlement().society().slave();
     }
+    /** A roaming band's own members travel together and know each other: same group, and that group is a band
+     *  (user 12-13 WT-32 candidate C). Outsiders still go by the hat alone. */
+    public static boolean sameBand(YukkuriEntity first, YukkuriEntity second) {
+        var group = first.settlement().group();
+        return group != null && group.kind == SettlementData.Kind.BANDITS && sameGroup(first, second);
+    }
     public static boolean accepted(YukkuriEntity member) {
         var role = member.settlement().society().role();
         return role == SettlementData.Role.MEMBER || role == SettlementData.Role.LEADER;

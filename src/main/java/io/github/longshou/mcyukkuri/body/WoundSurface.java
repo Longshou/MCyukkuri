@@ -344,27 +344,29 @@ public final class WoundSurface {
             float t=f.dot(q)/det;if(t>=0&&(best==null||t<best.distance))best=new Hit(i,u,v,t);
         }return best;
     }
-    private float[][] poseValues(String action,float elapsed,String hatMotion,float hatPhase){float[][] values=new float[bones.size()][9];for(var v:values)v[6]=v[7]=v[8]=1;sample(clips.get("idle"),0,values);
-        sample(clips.getOrDefault(action,clips.get("idle")),elapsed,values);
+    private float[][] poseValues(Clips.Frame frame,String hatMotion,float hatPhase){
+        float[][] values=new float[bones.size()][9];
+        for(var v:values)v[6]=v[7]=v[8]=1;
+        clips.get("idle").sample(0,values);
+        frame.sample(clips.getOrDefault(frame.action(),clips.get("idle")),values,root);
         if(hatMotion.equals("HAT_REMOVE")||hatMotion.equals("HAT_RETURN")){
             var hat=WornHatGeometry.worn(assetId);if(hat!=null)Overlays.hat(values[hat.get("bone").getAsInt()],hatPhase,hatMotion.equals("HAT_RETURN"),hat.get("lift").getAsFloat(),hat.get("forward").getAsFloat());
         }
         return values;
     }
-    public AttachmentLifts pregnancyLifts(String action,float elapsed,String hatMotion,float hatPhase,float belly) {
+    public AttachmentLifts pregnancyLifts(Clips.Frame frame,String hatMotion,float hatPhase,float belly) {
         if(belly<=.001f)return new AttachmentLifts(new Vector3f(),new Vector3f());
-        var values=poseValues(action,elapsed,hatMotion,hatPhase);int hat=-1,braid=-1;
+        var values=poseValues(frame,hatMotion,hatPhase);int hat=-1,braid=-1;
         for(int i=0;i<bones.size();i++){String name=bones.get(i).getAsJsonObject().get("name").getAsString();
             if(name.equals("hat_follow"))hat=i;if(name.equals("hand_right"))braid=i;}
         var root=braid<0?null:new Vector3f(floats(bones.get(braid).getAsJsonObject().getAsJsonArray("pivot")));
         return new AttachmentLifts(PregnancyAttachments.crownLift(assetId,belly,hat<0?null:values[hat]),
                 PregnancyAttachments.braidLift(root,belly,braid<0?null:values[braid]));
     }
-    public Matrix4f[] pose(String action,float elapsed){return pose(action,elapsed,"",0);}
-    public Matrix4f rootAt(String action, float elapsed) { return pose(action, elapsed)[root]; }
-    public Matrix4f[] pose(String action,float elapsed,String hatMotion,float hatPhase){
-        return composePose(poseValues(action,elapsed,hatMotion,hatPhase));
-    }
+    public Matrix4f[] pose(String action,float elapsed){return pose(new Clips.Frame(action,elapsed));}
+    public Matrix4f[] pose(Clips.Frame frame){return composePose(poseValues(frame,"",0));}
+    public Matrix4f rootAt(String action, float elapsed) { return rootAt(new Clips.Frame(action, elapsed)); }
+    public Matrix4f rootAt(Clips.Frame frame) { return pose(frame)[root]; }
     private Matrix4f[] composePose(float[][] values){
         var world=new Matrix4f[bones.size()];
         for(int i=0;i<world.length;i++){var p=pivots[i];int parent=
@@ -372,7 +374,7 @@ public final class WoundSurface {
         }return world;
     }
     public Vector3f heldLip(String action, float elapsed, float pregnancy) {
-        var values = poseValues(action, elapsed, "", 0);
+        var values = poseValues(new Clips.Frame(action, elapsed), "", 0);
         values[mouthPart.bone()][7] *= LipGrip.HELD_HEIGHT;
         var world = composePose(values);
         var grip = new LipGrip(world[mouthPart.bone()]);
@@ -394,9 +396,5 @@ public final class WoundSurface {
             return Compose.woundLocal(root,pivot,values);
         }
         throw new IllegalStateException("Selected skin has no root bone");
-    }
-    private void sample(WoundMotion.Clip clip,float elapsed,float[][] values){float duration=clip.duration();float time=
-            clip.loop()?Math.max(0,elapsed)%duration:Math.clamp(elapsed,0,duration);
-        for(var t:clip.tracks())Clips.sample(t.keys(),t.offset(),time,values[t.bone()]);
     }
 }

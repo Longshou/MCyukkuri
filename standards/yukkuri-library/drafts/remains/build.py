@@ -11,6 +11,7 @@ import io
 import json
 import math
 import random
+import runpy
 import sys
 from pathlib import Path
 from PIL import Image, ImageDraw
@@ -27,6 +28,7 @@ import face_palette as fp  # noqa: E402
 
 RECIPE = json.loads((HERE / 'recipe.json').read_text(encoding='utf-8'))
 PALETTE = {k: tuple(v) for k, v in RECIPE['palette'].items()}
+_PREDATOR_FANGS = runpy.run_path(str(LIB / 'subspecies/predator/author_species.py'))['apply_fangs']
 
 
 def read(path):
@@ -128,7 +130,7 @@ def predator_face_atlas(ident, expression, boxes):
             continue
         im = Image.open(LIB / part_ref).convert('RGBA')
         atlas.paste(im.resize((box[2] - box[0], box[3] - box[1]), Image.Resampling.NEAREST), box[:2])
-    return fp.recolor_brows(atlas, ident), preset_path
+    return fp.recolor_brows(_PREDATOR_FANGS(atlas, ident), ident), preset_path
 
 
 def face_atlas(ident, expression, boxes):

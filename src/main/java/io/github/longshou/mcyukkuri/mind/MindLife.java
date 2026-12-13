@@ -259,6 +259,18 @@ public final class MindLife {
         String eventId = EmotionEvent.woundEventId(PunishmentReaction.isHuman(attacker), actor, entity.level().getGameTime());
         felt(EmotionEvent.WOUND_DISTRESS, EmotionEvent.woundMagnitude(loss), eventId, false, null, 100, fightingOn, actor);
     }
+    /** A stranger's scuffle gives a passing startle. Keep the shock and the scare reflex without starting or replacing a course.
+     * The sight of the wound and of the blow can report the same hit. Credit its stronger report once. */
+    public void witnessedScuffle(EmotionEvent event, UUID attacker) {
+        long now = entity.level().getGameTime();
+        triggerSpike(event, spike(event), null, now);
+        String eventId = "witness:" + EmotionEvent.woundEventId(false, attacker, now);
+        impulse(event.channel, event.delta, null, event.bucket, eventId, event.tau(), 100);
+    }
+    /** The last shock in either of the two channels used by an onlooker. */
+    public long sinceWitnessShock() {
+        return Math.min(since(null, EmotionEvent.WITNESSED_WOUND.bucket), since(null, EmotionEvent.FRIGHTENED.bucket));
+    }
     /**
      * The same cause at another magnitude ({@code mag}, above 0: the unease of a shock, the unease a relief takes off), for one real event that
      * one place reports as {@code eventId} (null: its own event): its other reports and later, larger stages are credited once ({@link Sweetness#impulse}).
@@ -293,6 +305,11 @@ public final class MindLife {
     private void felt(EmotionEvent event, boolean slavePressure, ExcitedLeak.Stimulus spike, float ceiling, boolean fightBack, UUID actor) {
         felt(event, Math.abs(event.delta), null, slavePressure, spike, ceiling, fightBack, actor);
     }
+    private void triggerSpike(EmotionEvent event, ExcitedLeak.Stimulus spike, UUID actor, long now) {
+        // A fresh strong stimulus is independent of unease's shared fright bucket. This body's last such act spaces it.
+        if (spike != null && (math.since(now, event.byActor() ? actor : null, event.bucket) >= event.cooldown || spike == ExcitedLeak.Stimulus.PREDATOR))
+            leak.spike(spike, now);
+    }
     /**
      * {@code fightBack}: the wound landed on a body fighting on, so its anger at the attacker answers it instead of a fright. An acute cause
      * (positive) is a shock that habituates by its bucket, a relief eases by its giver's bucket; a marker only starts its course.
@@ -301,9 +318,7 @@ public final class MindLife {
                       boolean fightBack, UUID actor) {
         if (entity.level().isClientSide) return;
         long now = entity.level().getGameTime();
-        // A fresh strong stimulus is independent of unease's shared fright bucket; this body's last such act spaces it.
-        if (spike != null && (math.since(now, event.byActor() ? actor : null, event.bucket) >= event.cooldown || spike == ExcitedLeak.Stimulus.PREDATOR))
-            leak.spike(spike, now);
+        triggerSpike(event, spike, actor, now);
         // A relief whose cause is gone resolves the course that cause set off, before its own joy begins.
         if (event.resolves() != null) feeling.resolve(event.resolves());
         var eventCourse = event.course;

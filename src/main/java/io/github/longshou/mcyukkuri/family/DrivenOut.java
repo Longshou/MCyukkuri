@@ -6,7 +6,6 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.life.SpeciesLife;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
-import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.mind.Ousting.Answer;
 import io.github.longshou.mcyukkuri.motor.Action;
 import io.github.longshou.mcyukkuri.motor.ContactGeometry;
@@ -496,8 +495,7 @@ public final class DrivenOut extends Goal implements MotorOwner {
                 var stance = SeveranceReaction.siblingStance(t);
                 sibling.drivenOut().clearWatch();
                 if (stance.partsWithGrief(t)) {
-                    sibling.mind().feeling().begin(EmotionCourse.Kind.PARTING, .5f, entity.getUUID(), entity.blockPosition());
-                    Departure.parting(sibling);
+                    Departure.parting(sibling, entity);
                     GameplayLog.event(sibling, "family", "driven out sibling parts child={} stance={}", entity.getUUID(), stance);
                 } else {
                     String face = stance.detachedAfterFace();

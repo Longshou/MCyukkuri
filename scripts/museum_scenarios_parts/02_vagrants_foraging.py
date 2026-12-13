@@ -597,45 +597,274 @@ def _two_bed_burrow(stock):
     return lines
 
 
-# Two sated residents live in a stocked burrow; a bandit band stands south in the open, in sight of the door. Once the band is made
-# a real bandit group, the raider (nutrition 30 < 45) walks to the door and eats from the store bite by bite, the mate (50, below the
-# gang line 55) follows the same den while the raider is at it, and the fed control (95) does not move on the den at all.
-# The residents are kept at energy 36: under the 40 line they neither dig the crowded cave wider nor move to the bigger den in the
-# next mound, so the burrow stays occupied and stocked, which is what makes it raidable at all (an emptied burrow is not).
+# Three adults travel from open ground alongside the four-pillar roof. They are a band, not friendly strays: a bold,
+# unfriendly boss (front, low self-control: BanditLook picks it by its own numbers and the scene hands it the march anyway),
+# a harsh bruiser (left, down_angry) and a wary lookout (right, thinking); both followers' self-esteem (SocialDisposition)
+# lands under JunkHeadwear's haughty line, so BanditLook.outfit equips both of them with a scavenged junk piece once the
+# community command runs, leaving only the boss in its own (heavily torn) native headwear.
+_BAND = ('front', 'left', 'right')
+_BAND_STATS = {'front': dict(boldness=80, friendliness=20, self_control=25),
+               'left': dict(boldness=34, friendliness=55, self_control=20),
+               'right': dict(boldness=30, friendliness=55, self_control=50)}
+_RAIN, _CLEAR = 260, 940
+
+
+def _band_trace(trace, actors):
+    names = {who: name for name, who in actors.items()}
+    frames = {name: {} for name in actors}
+    beats = {}
+    for line in trace:
+        rec = json.loads(line.split('[trace] ', 1)[1])
+        name = names.get(rec['u'])
+        if name is None:
+            continue
+        if rec['k'] == 'st':
+            frames[name][rec['t']] = rec['st']
+        elif rec['k'] == 'pf' and rec['shown']:
+            beats.setdefault((name, rec['sem']), []).append((rec['t'], rec['row']))
+    return frames, beats
+
+
+def _roam_beats(window, trace):
+    pack = {name: _uuid_text('bandit_roam', name) for name in _BAND}
+    frames, _ = _band_trace(trace, pack)
+    move = re.search(r't=(\d+)[^\n]*band camp moved from=(-?\d+), \d+, (-?\d+) to=(-?\d+), \d+, (-?\d+)', window)
+    if not move or not all(frames.values()):
+        return 'Missing camp move or pack positions'
+    moved, x, z, tx, tz = map(int, move.groups())
+    dx, dz = tx - x, tz - z
+    length = math.hypot(dx, dz)
+    if not 20 <= length <= 32:
+        return f'Camp moved {length} blocks'
+    start = min(frames['front'])
+    rain, clear = start + _RAIN, start + _CLEAR
+    rx, rz = BY_ID['weather'].spot('roof')
+    def roof(p):
+        return rx - 4 <= p[0] < rx + 5 and rz - 4 <= p[2] < rz + 5 and FEET <= p[1] < FEET + 2
+
+    travel, rest = [], []
+    for name, who in pack.items():
+        states = frames[name]
+        if any(st['home'] is not None for st in states.values()):
+            return f'{name} took a home'
+        follow = re.search(rf'uuid={who} t=(\d+)[^\n]*band follows camp to={tx}, \d+, {tz}\b', window)
+        settled = re.search(rf'uuid={who} t=(\d+)[^\n]*wind cover settled', window)
+        if not follow or not settled or not moved <= int(follow[1]) < rain <= int(settled[1]) < clear:
+            return f'{name} did not follow the new camp before rain and settle in rain ({moved}, {rain}, {clear})'
+        travel.append(int(follow[1]))
+        rest.append(int(settled[1]))
+        cover = [t for t, st in states.items() if int(settled[1]) <= t < clear and roof(st['p'])]
+        left = [t for t, st in states.items() if t > clear and not roof(st['p'])]
+        if not cover or cover[-1] < clear - 2 or not left or math.dist(states[cover[-1]]['p'], states[left[-1]]['p']) < 3:
+            return f'{name} did not rest under the roof through rain and leave after clear'
+        print(f'{name} follows={follow[1]} wet cover={cover[0]}..{cover[-1]} exits={left[0]}')
+    together = set.intersection(*(set(states) for states in frames.values()))
+    def positions(t):
+        return [states[t]['p'] for states in frames.values()]
+    def advancing(t):
+        a, b = positions(t - 60), positions(t)
+        return all(((q[0] - p[0]) * dx + (q[2] - p[2]) * dz) / length >= 2 for p, q in zip(a, b)) and all(
+            math.dist(p, q) <= 8 for p in b for q in b)
+    if not any(advancing(t) for t in together if max(travel) + 60 <= t < rain and t - 60 in together):
+        return 'No shared 60-tick walk toward camp before rain'
+    if not all(t in together and all(map(roof, positions(t))) for t in range(clear - 42, clear - 2)) or max(rest) > clear - 42:
+        return 'The band did not spend two seconds together under the roof in rain'
+
+
+_MISMATCH = r'\[choreo\][^\n]* beat=\S+ face=(\w+) line=\S+ declared=(?!\1\b)\w+'
+add('bandit_roam', 'weather', '匪帮结伴换营，雨中借石棚歇脚', '结伴走远的匪帮会在哪里躲雨？',
+    '右边的三只成年匪徒结伴向新营地走：身上有泥尘和旧疤；老大保着自己的真头饰（破烂），一脸得意；两名跟班自尊低，'
+    '已经戴上捡来的垃圾头饰（纸盒／瓶盖／蛋筒），一个皱眉一个若有所思。约十秒后下雨，看它们拐进左边的石棚歇脚，雨停后又走出棚子，始终没有认窝。',
+    '约一分钟', [
+        # Open the camera side of the rain shelter. Keep the back supports and the entire roof.
+        *(box(x, 0, 4, x, 1, 4, 'minecraft:air') for x in (-4, 4)),
+        *(yk(kind, x, -4, name, uuid=uid('bandit_roam', name), label='匪帮', nutrition=98, energy=100, yaw=0,
+             lead=name == 'front', also=('band',), **_BAND_STATS[name]) for name, kind, x in zip(_BAND, ('marisa', 'reimu', 'chen'), (10, 8, 12))),
+        f'execute positioned ~10 ~ ~-4 run yukkuri scenario community {sel("front")} {sel_all("band")} bandits',
+        f'schedule function mcylab:util/weather_rain {_RAIN}t replace',
+        f'schedule function mcylab:util/weather_clear {_CLEAR}t replace',
+    ], env=DAY, spot='roof', vantage=(6, 15, 165, 12), protagonists=('front', 'right'), demo_ticks=1120,
+    demo_tracks=(((0, (2.35, 1.85, 4.9), (0, .55, 0)),), ((0, (3.5, 1.85, -1.5), (0, .55, .4)),)),
+    reads=[('读匪帮去向和住所', f'yukkuri status {sel("front")} raw')],
+    smoke=dict(ticks=1400, verify_trace=True, verify=_roam_beats,
+               expect=[r'band camp moved [^\n]* distance=(?:2\d|3[012])\b'],
+               forbid=[r'home chosen|assigned kind=roof|migration reached|found settled', r'\[body\][^\n]* invariant\b', _MISMATCH]))
+
+
+# Check the published frames, not just the request. Colab returns smoke stdout but strips the dense trace from logs.
+def _raid_beats(window, trace):
+    import demo_digest
+    frames, beats = _band_trace(trace, _RAID_TXT)
+    rows = demo_digest.Repo().json('src/main/resources/assets/mcyukkuri/yukkuri_presentation/moments.json')['moments']
+    wanted = {
+        ('raider', 'neutral.bandit_scout'): 'neutral_crouch_watch_thinking_short',
+        ('raider', 'anger.bandit_rally'): 'anger_stand_ground_stare_short',
+        ('mate', 'joy.bandit_raid_win'): 'joy_proud_smug_medium',
+        ('host', 'anger.den_raid_defend'): 'anger_stand_ground_stare_medium',
+        ('guest', 'fear.den_raided'): 'fear_tremble_teary_medium',
+        ('host', 'sad.den_raided_after'): 'sad_look_around_down_angry_long',
+        ('guest', 'sad.den_raided_after'): 'sad_droop_teary_long',
+    }
+    shown, accepted, responses, closings = {}, {}, [], []
+    for (name, sem), expected in wanted.items():
+        step = rows[expected]['steps'][0]
+        face, clip = step['faces'][0][1], step['clip']
+        for at, row in beats.get((name, sem), ()):
+            if row != expected:
+                return f'Wrong {name} row for {sem} at {at}: {row}'
+            # Allow a short transition into the published clip, then require twelve consecutive matching frames.
+            for t in range(at, at + 21):
+                if (sem in ('neutral.bandit_scout', 'anger.bandit_rally') and t in frames[name]
+                        and frames[name][t]['animation'] == clip and frames[name][t]['face'] != face):
+                    return f'{name} started {clip} without {face} at {t}'
+                if all(k in frames[name] and frames[name][k]['face'] == face and frames[name][k]['animation'] == clip
+                       for k in range(t, t + 12)):
+                    shown.setdefault(sem, t)
+                    accepted.setdefault(sem, (name, at))
+                    if sem in ('anger.den_raid_defend', 'fear.den_raided'):
+                        responses.append(t)
+                    if sem == 'sad.den_raided_after':
+                        closings.append((name, at))
+                    print(demo_digest.moment_line(dict(kind='face', pos=f't={t}', actor=_RAID_TXT[name], sem=sem,
+                                                       face=face, clip=clip, id=row, **{'from': 'row'})))
+                    break
+            else:
+                return f'Unreadable {name} {sem} at {at}'
+    missing = {sem for _, sem in wanted} - shown.keys()
+    if missing:
+        return f'Missing readable raid beats {sorted(missing)} (shown {shown}, selected {[(k, beats[k]) for k in wanted if k in beats]})'
+
+    changes = re.findall(r'den raid (?:bite|grab) den=[^\n]*stock=(\d+ -> \d+)', window)
+    if changes != ['2 -> 1', '1 -> 0']:
+        return f'Expected two single portions taken from the store, saw {changes}'
+    def tick(name, event):
+        match = re.search(rf'uuid={_RAID_TXT[name]} t=(\d+)[^\n]* {event}', window)
+        return int(match[1]) if match else None
+
+    scout, rally = shown['neutral.bandit_scout'], shown['anger.bandit_rally']
+    escape = tick('mate', 'den raid escape reason=rally')
+    if escape is None or not scout + 12 <= rally:
+        return f'Missing escape or rally before scout: {shown}'
+    x, z = BY_ID['den'].spot('family')
+    approaches, takes = [], []
+    for name, action, food, outcome in (('raider', 'bite', 'melon_slice', 'interrupted'), ('mate', 'grab', 'apple', 'swallowed')):
+        approach = tick(name, 'den raid approach')
+        take = tick(name, f'den raid {action}')
+        end = tick(name, f'{outcome} item=minecraft:{food} count=1')
+        if None in (approach, take, end) or not rally + 12 <= approach < take <= end - 10:
+            return f'{name} raid out of order: {rally}, {approach}, {take}, {end}'
+        approaches.append(approach)
+        takes.append(take)
+        states = frames[name]
+        # A keeper's callback can run after the eater's state sample on the same tick.
+        release = end + int(name == 'raider' and bool(states[end]['hold']['mouth']))
+        for t in range(take - 1, release + 1):
+            mouth = [{'item': f'minecraft:{food}', 'n': 1}] if take <= t < release else []
+            if t not in states or states[t]['hold']['mouth'] != mouth:
+                return f'{name} mouth mismatch at {t} (take={take}, {outcome}={end})'
+        if states[take - 1]['face'] != 'pursed':
+            return f'{name} lost the effort face before contact at {take}'
+        effort = next(t for t in range(approach, take) if states[t]['face'] == 'pursed')
+        for t in range(effort, escape if name == 'mate' else take):
+            if states[t]['face'] == 'open_drool':
+                return f'{name} resumed craving during contact or carry at {t}'
+        pos = states[take]['p']
+        if approach not in states or math.dist(states[approach]['p'], pos) < 3 or math.dist(pos, (x + .5, FEET, z - 1.5)) > .6:
+            return f'{name} did not reach the feeding side at {take}: {pos}'
+        if name == 'raider':
+            if end != accepted['anger.den_raid_defend'][1] or math.dist(states[end]['p'], pos) > 1:
+                return 'The warning must interrupt the bite by the pile'
+            if any(states[t]['animation'] == 'eat' or states[t]['face'] == 'satisfied' for t in range(end + 1, end + 21)):
+                return 'Starving thief continued eating through fright'
+        elif not take < escape < end < shown['joy.bandit_raid_win'] or math.dist(states[escape]['p'], pos) < 10 or (
+                math.dist(states[end]['p'], states[escape]['p']) > 1):
+            return f'Mate must carry the apple away, eat there and only then celebrate: {take}, {escape}, {end}, {shown}'
+        print(f'{name} reached={pos} {food}={take}..{release - 1} {outcome}={states[end]["p"]}')
+
+    if max(approaches) >= min(takes):
+        return f'The band must rush together before taking food: {approaches}, {takes}'
+    defend = shown['anger.den_raid_defend']
+    for key in ('anger.den_raid_defend', 'fear.den_raided'):
+        name, response = accepted[key]
+        first = min(takes)
+        states = frames[name]
+        if states[first - 1]['face'] == 'sleep':
+            if (first, 'fear_startle_surprise_short') not in beats.get((name, 'fear.wake_startled'), ()):
+                return f'{name} missed the waking startle at {first}'
+            if not any(all(states[k]['face'] == 'surprise' for k in range(t, t + 10))
+                       for t in range(first, min(response - 9, first + 3))):
+                return f'{name} went straight from sleep to {key} at {response}'
+            # The 30-tick startle hold counts the scheduling tick if the level has yet to run its callbacks.
+            if response - first in (29, 30):
+                continue
+        if response not in takes:
+            return f'{name} answered at {response} without a take or completed wake'
+    for inspector, inspected in closings:
+        if inspected <= max(*takes, max(responses) + 11):
+            return f'{inspector} inspected at {inspected} before the end of takes {takes} and responses {responses}'
+        for name in ('raider', 'mate'):
+            if inspected not in frames[name] or math.dist(tuple(map(math.floor, frames[name][inspected]['p'])), (x - 1, FEET, z - 2)) <= 6:
+                return f'{name} has not left the open area around the pile at {inspected}'
+        if not re.search(rf'uuid={_RAID_TXT[inspector]} t={inspected} [^\n]*den raid loss inspected [^\n]*stock=0 shown=true', window):
+            return f'No empty pile inspection by {inspector} at {inspected}'
+    loss = min(at for _, at in closings)
+    if any('cry' in st['face'] or 'teary' in st['face'] for t, st in frames['host'].items() if defend <= t < loss):
+        return 'Bold defender cried during the confrontation'
+
+
+# A linked two-portion store just inside the opening. Tired residents stay out of harvest work. The approach is bare.
 _RAID = {name: uid('den_raid', name) for name in ('raider', 'mate', 'fed', 'host', 'guest')}
 _RAID_MOTHER = uid('den_raid', 'mother')
 _RAID_TXT = {name: _uuid_text('den_raid', name) for name in _RAID}
-add('den_raid', 'den', '饿了的匪帮走到有存粮的洞口抢粮，吃饱的不动', '饿了的匪帮抢存粮的洞',
-    '洞里有两只吃饱的住户和一堆草存粮；南边空地上三只匪帮：最西的灵梦营养 30（低于 45）且不挑食、旁边的魔理沙营养 50（低于 55、高于 45）、'
-    '最东吃饱的魔理沙营养 95。约 20 秒后匪帮被喂饿：饿极的灵梦先看着洞口走过去，在洞口一口一口吃存粮（至多 3 口，每口隔约 3 秒，营养到 65 就停），'
-    '住户有的胆大会鼓脸、胆小的会哭，好感都下降；住户里看得见它的会把它赶开，它之后 1 分钟不再走向这个洞。'
-    '魔理沙（50）只在灵梦已经在抢时才跟过去，同样一口口吃；吃饱的魔理沙不理这个洞。洞里的存粮真实减少。'
-    '约 30 秒内发生；一次没看到可在 M 菜单重开',
-    '约 30–90 秒', [
-        *_two_bed_burrow(16),
-        box(-8, 0, 3, 8, 0, 14, 'minecraft:air', 'replace minecraft:short_grass'),
-        yk('reimu', -1, -3, 'host', uuid=_RAID['host'], label='住户', nutrition=100, energy=36, friendliness=70, social_wait=0, yaw=180,
+add('den_raid', 'den', '匪帮踩点劫粮，叼走后得意吃掉', '匪帮抢走存粮，住户怎样回应？',
+    '三只匪帮身上有泥尘旧疤：老大灵梦保着自己的真头饰（已破旧）一脸得意，吃饱的同伙自尊低，戴着捡来的垃圾头饰。看洞外饿极的灵梦伏低观察，招呼半饿的魔理沙冲进洞。'
+    '灵梦当场咬住西瓜，被喝退时吓得吐下。半饿挑嘴的魔理沙叼走苹果，跑到远处吃完再得意，它仍戴着自己破旧的真头饰。吃饱的同伙不抢。洞里两只惊醒，胆大的灵梦怒视，胆小的魔理沙发抖，事后回看粮堆，生闷气或掉眼泪。',
+    '约半分钟', [
+        # An open apron lets a fleeing thief pass the carrier. The roof and both earth banks stay intact.
+        box(-2, 0, 0, 2, 3, 0, 'minecraft:air'),
+        block(0, 0, -1, f'mcyukkuri:forest_burrow[facing=south]{{Condition:100,Lining:4,Branches:3,'
+              f'NaturalBeds:[L;{_den_cell(-1, -4)},{_den_cell(1, -4)},{_den_cell(-1, -5)},{_den_cell(1, -5)}],NaturalPile:{_den_cell(-1, -2)},'
+              f'NaturalPileStand:{_den_cell(0, -2)},Pile:{_den_cell(-1, -2)}}}'),
+        block(-1, 0, -2, f'mcyukkuri:forage_pile{{Owner:{_den_cell(0, -1)},Approach:3,Items:[{{Slot:0b,id:"minecraft:melon_slice",count:1}},{{Slot:1b,id:"minecraft:apple",count:1}}]}}'),
+        box(-15, 0, -7, 17, 0, 23, 'minecraft:air', 'replace minecraft:short_grass'),
+        box(-3, 0, 10, 1, 6, 14, 'minecraft:air'),  # The oak beside the rendezvous hides the apple and the meal.
+        yk('reimu', -1, -4, 'host', uuid=_RAID['host'], label='住户·胆大', nutrition=100, energy=32, rest_wait=0, boldness=80, yaw=0,
            kin=kin_of(Mother=_RAID_MOTHER)),
-        yk('marisa', 1, -3, 'guest', uuid=_RAID['guest'], label='住户', nutrition=100, energy=36, friendliness=70, social_wait=0, yaw=180,
+        yk('marisa', 1, -4, 'guest', uuid=_RAID['guest'], label='住户·胆小', nutrition=100, energy=32, rest_wait=0, boldness=18, yaw=0,
            kin=kin_of(Mother=_RAID_MOTHER)),
-        yk('reimu', -2, 8, 'raider', uuid=_RAID['raider'], label='匪帮·饿极30', nutrition=90, energy=100, boldness=70, picky=20, social_wait=0,
-           yaw=0, lead=True, also=('band',)),
-        yk('marisa', 0, 9, 'mate', uuid=_RAID['mate'], label='匪帮·营养50', nutrition=90, energy=100, boldness=60, social_wait=0,
-           yaw=0, also=('band',)),
-        yk('marisa', 4, 8, 'fed', uuid=_RAID['fed'], label='匪帮·吃饱95', nutrition=95, energy=100, boldness=60, social_wait=0,
-           yaw=0, also=('band',)),
-        home('host', 0, -1), home('guest', 0, -1),
-        f'yukkuri scenario community {sel("raider")} {sel_all("band")} bandits',
-    ], late=[Retry(f'tp {sel("raider")} ~-1.5 ~ ~8.5', sel('raider'), tries=1, first=399),
-             Retry(set_status('raider', 'needs.nutrition', 30), sel('raider'), tries=1, first=400),
-             Retry(set_status('mate', 'needs.nutrition', 50), sel('mate'), tries=1, first=400)],
-    env=DAY, spot='family', vantage=(0, 14),
-    note='待验证：新场景，尚未在游戏里实测。存粮是预置的真实草堆，洞会在开场后收养它；饿是约 20 秒后才写入的初态，同时把逛走的匪帮灵梦放回南边原位（看得见洞口的地方）。',
-    reads=[('读洞与存粮', 'data get block ~ ~ ~-1'), ('读饿的灵梦', f'yukkuri status {sel("raider")} raw'),
-           ('读营养 50 的魔理沙', f'yukkuri status {sel("mate")} raw'), ('读吃饱的魔理沙', f'yukkuri status {sel("fed")} raw')],
+        # A desperate scout takes the melon. Its choosier mate passes up that dropped slice for the apple.
+        # The band's own real numbers (bold, unfriendly, loose self-control); BanditLook.outfit (run by the community command
+        # below) reads them for the boss's torn real hat, the dirt and scars, and which low-esteem follower ends up in a junk piece.
+        # self_control stays at its old default: it is the boss (BanditLook always gives the boss its smug rest face regardless of
+        # self_control), and both DenRaid's own watch wait and the scout/rally moments' holds lean on it and on boldness
+        # (FaceTier.lean) in a timing the scene is already tuned to; only friendliness changes, for the unfriendly flavor.
+        yk('reimu', 0, 7, 'raider', uuid=_RAID['raider'], label='匪帮·饿极', nutrition=25, energy=100, boldness=75, friendliness=24,
+           picky=65, lead=True, also=('band',)),
+        yk('marisa', 1, 8, 'mate', uuid=_RAID['mate'], label='匪帮·半饿', nutrition=50, energy=100, boldness=65, friendliness=34,
+           self_control=36, picky=95, also=('band',)),
+        yk('marisa', 4, 8, 'fed', uuid=_RAID['fed'], label='匪帮·吃饱', nutrition=95, energy=100, boldness=35, friendliness=50,
+           self_control=35, also=('band',)),
+    ], at_spawn=[home('host', 0, -1), home('guest', 0, -1),
+                 # The fed visitor can hear the call but its camp stroll stays clear of the guarded doorway.
+                 f'execute positioned ~ ~ ~16 run yukkuri scenario community {sel("raider")} {sel_all("band")} bandits'],
+    env=DAY, spot='family', vantage=(0, 15, 180, 8), protagonists=('mate', 'host'), demo_ticks=720,
+    # Look out past the queue for the retreat. Opposite it, frame the scout head-on before cutting to the heap.
+    demo_tracks=(((0, (-1.5, 1.25, 1.9), (0, .45, -.5)), (272, (-.3, 1.85, -2.1), (.95, .53, 1.65)),
+                  (428, (-1.5, 1.25, 1.9), (0, .45, -.5))),
+                 ((0, (-.2, 1.35, 7.8), (1, .48, 10.4)), (184, (-1.33, 1.42, 1.65), (.84, .43, .95)))),
+    reads=[('读粮堆', 'data get block ~-1 ~ ~-2'), ('读饿极的灵梦', f'yukkuri status {sel("raider")} raw'),
+           ('读半饿的魔理沙', f'yukkuri status {sel("mate")} raw'), ('读吃饱的魔理沙', f'yukkuri status {sel("fed")} raw')],
     smoke=dict(ticks=2400, expect=[rf'\[settlement\][^\n]* uuid={_RAID_TXT["raider"]} [^\n]*den raid approach den=',
-                                   rf'\[settlement\][^\n]* uuid={_RAID_TXT["raider"]} [^\n]*den raid bite den='],
-               forbid=[rf'\[settlement\][^\n]* uuid={_RAID_TXT["fed"]} [^\n]*den raid', r'\[body\][^\n]* invariant\b']))
+                                   rf'\[settlement\][^\n]* uuid={_RAID_TXT["raider"]} [^\n]*den raid bite den=[^\n]*item=minecraft:melon_slice count=1 ',
+                                   rf'uuid={_RAID_TXT["mate"]} [^\n]*den raid grab [^\n]*item=minecraft:apple count=1 holder=STALL_FOOD ',
+                                   rf'uuid={_RAID_TXT["mate"]} [^\n]*den raid escape reason=rally [^\n]*eating=true distance=1[0-6]\.',
+                                   rf'uuid={_RAID_TXT["raider"]} [^\n]*interrupted item=minecraft:melon_slice count=1 [^\n]*drop=',
+                                   rf'uuid={_RAID_TXT["mate"]} [^\n]*swallowed item=minecraft:apple count=1',
+                                   r'den raid loss inspected [^\n]*stock=0 shown=true'],
+               forbid=[rf'\[settlement\][^\n]* uuid={_RAID_TXT["fed"]} [^\n]*den raid', r'\[body\][^\n]* invariant\b',
+                       *(rf'territory (?:warn|puff|chase) target={_RAID_TXT[name]}' for name in ('raider', 'mate')),
+                       r'territory offended [^\n]*pile=true', _MISMATCH],
+               verify_trace=True, verify=_raid_beats))
 
 # A selfish, tired owner and its sister fill a two-bed burrow. The owner (friendliness 5, self control 10: top selfish gate; energy 45 < 50)
 # keeps its sister out of the burrow for 600-900 ticks (600 + 3 * (100 - friendliness) = 885) or until it has slept and woken. The owner
@@ -729,8 +958,9 @@ add('cold_stiff_stray', 'forage', '流浪：雪夜冻僵，无人管冻死，点
     note='待验证：新场景，尚未在游戏里实测。',
     reads=[('读孤零零灵梦', f'yukkuri status {sel("stiff_alone")} raw'), ('读火边灵梦', f'yukkuri status {sel("stiff_warmed")} raw')],
     smoke=dict(ticks=1900,
-               commands=[(420, f'execute at {sel("stiff_warmed")} run setblock ~1 ~ ~ minecraft:campfire[lit=true]'),
-                         (421, f'execute at {sel("stiff_warmed")} if block ~1 ~ ~ minecraft:campfire[lit=true] run say MCYSTIFF_LIT')],
+               # Leave a full block clear of the frozen body. At two blocks the weaker heat needs a longer thaw.
+               commands=[(360, f'execute at {sel("stiff_warmed")} run setblock ~2 ~ ~ minecraft:campfire[lit=true]'),
+                         (361, f'execute at {sel("stiff_warmed")} if block ~2 ~ ~ minecraft:campfire[lit=true] run say MCYSTIFF_LIT')],
                readout=[f'yukkuri status {sel("stiff_alone")} raw', f'yukkuri status {sel("stiff_warmed")} raw'],
                allow_fate=[dict(kind='death', who=f'uuid={_cs_alone} ', match=r'cause=freeze\b',
                                 why='nothing warms the lone body: its stiff window runs out and the cold kills it')],

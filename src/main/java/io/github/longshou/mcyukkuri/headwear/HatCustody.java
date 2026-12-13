@@ -64,6 +64,16 @@ public final class HatCustody {
         owner.syncHeadwear(owner.headwear().visual());
         return true;
     }
+    /** A body created already bare under a junk piece (a spawned band follower): its hat was never on it, so no hat is lost, thrown
+     *  away or seen going; the piece is this record, and taking it off hands the real item over ({@link #putDownJunk}). */
+    public boolean beginWithJunk() {
+        if (!worn() || junk != null || owner.headwear().reassembling()) return false;
+        state = State.LOST;
+        cause = "created_bare";
+        token = boat = null;
+        since = owner.level().getGameTime();
+        return equipJunk();
+    }
     /** A rejected destination leaves the original head occupied. */
     public boolean releaseJunk(Predicate<JunkHeadwear> destination) {
         if (junk == null) return true;

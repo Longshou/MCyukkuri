@@ -32,10 +32,10 @@
     "src/main/java/io/github/longshou/mcyukkuri/body/SurfaceMark.java": "06c8d95ed1b9e2896ca9fbf96d03f9cc7347dd89",
     "src/main/java/io/github/longshou/mcyukkuri/body/WoundInk.java": "bf8e4ec003f71b3e0d68f412608f9e0221ccbfa6",
     "src/main/java/io/github/longshou/mcyukkuri/body/WoundKind.java": "46f3df5b07eb543722287e47ed5e0e45ec7e4e35",
-    "src/main/java/io/github/longshou/mcyukkuri/body/WoundMotion.java": "d43b6871cfe6e0aa4ce966024fc1ef27bd8426e8",
+    "src/main/java/io/github/longshou/mcyukkuri/body/WoundMotion.java": "55f27a654d3c85799782b40b2f922b60115b1b2e",
     "src/main/java/io/github/longshou/mcyukkuri/body/WoundProfiles.java": "79e914df40ba0892552540ffa03e1232193b1af1",
     "src/main/java/io/github/longshou/mcyukkuri/body/WoundShape.java": "863ff83b4fbe0333f9b7fbfa027a0ca40f164150",
-    "src/main/java/io/github/longshou/mcyukkuri/body/WoundSurface.java": "9bb6b21af43e0b4dafc09c1c1ac53ee754577159",
+    "src/main/java/io/github/longshou/mcyukkuri/body/WoundSurface.java": "a538d4a65227befd8c708c10617deb7d53958bb2",
     "src/main/java/io/github/longshou/mcyukkuri/dialogue/VoicePitch.java": "2492caf8d3922a60945fb3fe8cc27b1315928e7f",
     "src/main/java/io/github/longshou/mcyukkuri/entity/YukkuriVariant.java": "70e5aa7f1ae5a2c6abd8d9ba824cdb5bd6a95701",
     "src/main/java/io/github/longshou/mcyukkuri/family/PregnancyAttachments.java": "4e588ca4d9e56a9bbbbebb46f0a15381316d4e2a",
@@ -50,7 +50,7 @@
     "src/main/java/io/github/longshou/mcyukkuri/pose/BodyEffectLook.java": "55f26d46758119cbf5c78a0744c0669161ccd942",
     "src/main/java/io/github/longshou/mcyukkuri/pose/BraidClearance.java": "72d6cfc3520ac75c7ea61787266d0fdbc58120be",
     "src/main/java/io/github/longshou/mcyukkuri/pose/ClipBlend.java": "4653acba11a7246b7ae24d64e895f4ccc6617ba5",
-    "src/main/java/io/github/longshou/mcyukkuri/pose/Clips.java": "79aa6f1b08592b9de423d71595a3730c82fadbea",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/Clips.java": "86dccd58acaf8b8bfc91843f60e2cdb9cb1257bd",
     "src/main/java/io/github/longshou/mcyukkuri/pose/Compose.java": "3388238621f50eb35dcd21f69a9d6fb03fbf2a93",
     "src/main/java/io/github/longshou/mcyukkuri/pose/ContactBounds.java": "a71c97cf76a787e3eca3cc637e6b56abe73a554d",
     "src/main/java/io/github/longshou/mcyukkuri/pose/DishFit.java": "4a63e7ca73890c8260e838b352115ef0a43dbfe3",
@@ -134,20 +134,20 @@
   ],
   "reads": {
     "buckets": {
-      "art/source/ecology/textures/house_marisa/": "1987eff185a5770670fec239a41c70c271a65d9ae230cc9feecaeb05009c6478",
-      "art/source/ecology/textures/house_reimu/": "900e3505d8fcd0cfb842ae1da306bc473a7b0aea7cab56742e201e4969090bc1",
+      "art/source/ecology/textures/house_marisa/": "f984efdeeea02eaf3d39ddc6e244522972570d3e8c9562fc6cb193528aacad0b",
+      "art/source/ecology/textures/house_reimu/": "e9f99027c9112fd76095abca154fc1145b62fcae3722c42acead649fc0db742a",
       "art/source/standard-runtime/marisa/": "88bf656f85963659a59b48fa1555058f2bbade557800b2e4da48729915da87ad",
       "art/source/standard-runtime/marisa/textures/": "d2db11144ee264893a50f85b492bb11373a8a899bbdc888516a7f255b257ad8d",
       "art/source/standard-runtime/reimu/": "67940a799caeb315e03a9fa11c536b02dd615e453965a606b0da7c9f097fe96a",
       "art/source/standard-runtime/reimu/textures/": "c6d3b1836a90cf0855ff26350ba393be047a8ff5aaa99574f97270dd7108718b",
       "art/source/subspecies-runtime/marisa_bean/": "9b05b3c740091185b89f2d92cac4f4184f019756b108f9a635dde5b51b6d680a",
-      "art/source/subspecies-runtime/marisa_bean/textures/": "1397da31b103edf4930578f7fb820a7671a18a4cebdfe03e07f9c976775ff6ae",
+      "art/source/subspecies-runtime/marisa_bean/textures/": "90a0fd0e207be4dc154a5baed4ddefa288a3530bba7cdd5db130c506e7670b50",
       "art/source/subspecies-runtime/reimu_bean/": "3a9800510a55d1a294ed3d19dcb9858ed68429e7d98a6ba67df4a0c7dab37d7f",
-      "art/source/subspecies-runtime/reimu_bean/textures/": "1afdc9cfb82a330611cd88d1a03b4568614b765ae1afe2209788141c05935cef",
+      "art/source/subspecies-runtime/reimu_bean/textures/": "504129b1bb5c38c0d907824d8cdcea7794106b26f63a04051654c323ebcf7969",
       "standards/yukkuri-library/": "83292a53b29775ec5319a5cfaa4ec5b99d535caa67df9b03ae1ad91dd7dc8e25",
       "standards/yukkuri-library/ecology/house-yukkuri/": "efcc23c62c615c81d2721ef10993c9dc28f22301a64eb0c55804318a57cd5041",
       "standards/yukkuri-library/expressions/": "f15576a8bf7a39e3f70b984eff8eb7d65416609e39734a72221da4c6fa7cf944",
-      "standards/yukkuri-library/expressions/presets/": "335c0627a0525608b894a7666e21cb6e8a84e13a17202559caed88273a7e4f02",
+      "standards/yukkuri-library/expressions/presets/": "d8759de2580b9fbcb370b4cb772d30a964a0dff6ef4e2a39905b9bd844d4e3bb",
       "standards/yukkuri-library/provenance/": "632cfa4f5d3cd1f6172c52495e7b4ba5c818ee28cd8842be5a91e7da8fa1837a"
     }
   },
@@ -156,8 +156,8 @@
   "ledger": {
     "path": "art/source/subspecies-runtime/manifest.json",
     "kind": "subspecies_textures",
-    "blob": "f58edcd0945bbc8d706ae0e7324225f81b2906b0",
+    "blob": "46d267f71a325a1e55210185c7ae3e4a2d446716",
     "inputs_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "outputs_digest": "18b4880fb3a6a7d39c219f288b4e51ce58f200c7599391472200b5b5c746db59"
+    "outputs_digest": "b038a957ee8594bfe3d2a30314a8cb15ebbccdb8668bbc5553e311b015bb5297"
   }
 }

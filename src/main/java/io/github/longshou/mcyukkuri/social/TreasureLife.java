@@ -2,91 +2,151 @@ package io.github.longshou.mcyukkuri.social;
 
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
-import io.github.longshou.mcyukkuri.random.ModRandom;
 
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 
 import io.github.longshou.mcyukkuri.entity.Behaviors;
+import io.github.longshou.mcyukkuri.entity.Encounter;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.headwear.JunkHeadwear;
+import io.github.longshou.mcyukkuri.body.MouthPlacement;
 import io.github.longshou.mcyukkuri.interaction.ItemContact;
+import io.github.longshou.mcyukkuri.motor.ContactGeometry;
+import io.github.longshou.mcyukkuri.motor.Feasibility;
+import io.github.longshou.mcyukkuri.motor.MotorOwner;
+import io.github.longshou.mcyukkuri.motor.action.Face;
+import io.github.longshou.mcyukkuri.motor.action.PlaceMouthItem;
+import io.github.longshou.mcyukkuri.motor.geom.YieldRule;
+import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.event.WildEvents;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.motor.MouthOccupancy.Purpose;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.settlement.Homes;
+import io.github.longshou.mcyukkuri.settlement.ShelterBlockEntity;
 import io.github.longshou.mcyukkuri.status.Identity;
-import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.EventHooks;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /**
  * Personal treasures (komicolle 11518880: any small thing, gem or plain stone, may be collected as a treasure; the numbers are project
- * design). A free-living individual with a home is sometimes drawn to a tagged item lying nearby, carries it home and keeps at most
- * {@link #MAX} of them in its own data (they belong to the individual, so a theft from the owner works anywhere). At night near home it
- * looks at them. Taking one away (a player at the home, {@link #confiscate}; a peer that wins a bullying bout, {@link #snatchFrom}) is a
- * loss: fear and distrust of the taker, stress, crying, and between peers a lasting grudge. Kept pets are excluded, so this never overlaps
- * with the {@code PetLife} toys (an owner's gift) and nothing is counted twice.
+ * design). A free-living individual with a home is sometimes drawn to a tagged item lying nearby, carries it into its nest, lowers its
+ * head beside the bed and sets it down with the mouth ({@link PlaceMouthItem}); it then lies flat on the floor as a
+ * {@link PlacedTreasureEntity}, at most {@link #MAX} of them per owner. Those displays are the only store (the owner counts its own from
+ * the world), so a player's right-click pops one out and the owner answers the take as a theft ({@link #displayTaken}). At night near home
+ * it looks at them. Taking one away (a player sneaking at the home, {@link #confiscate}; a peer that wins a bullying bout, {@link #snatchFrom})
+ * is a loss: fear and distrust of the taker, stress, crying, and between peers a lasting grudge. Kept pets are excluded, so this never
+ * overlaps with the {@code PetLife} toys (an owner's gift) and nothing is counted twice.
  */
-public final class TreasureLife extends Goal {
+public final class TreasureLife extends Goal implements MotorOwner {
     public static final TagKey<Item> TAG = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("mcyukkuri", "yukkuri_treasure"));
     public static final int MAX = 3;
+    /** The displays of one owner lie in its nest: the cells of a den are a few blocks deep, so a dozen covers any of them. */
+    private static final double DISPLAY_RANGE = 12;
+    private static final int COUNT_CACHE = 10;
+    /** A list time far enough back that the next look is always fresh (not Long.MIN_VALUE, which overflows the age). */
+    private static final long NEVER = -1_000_000;
+    /** One standing place at the nest: the bed it lies by, the doorway heading, the mouth's reach and the floor's height there. */
+    private record Spot(Vec3 stand, BlockPos bed, float inward, double reach, double floor) {}
+
     private final YukkuriEntity entity;
-    private final List<ItemStack> held = new ArrayList<>();
     private ItemEntity target;
-    private BlockPos blockedDropAt;
+    private BlockPos blockedDropAt, missedAt;
     private int cooldown, scanWait, gazeWait, elapsed;
+    private double closestHome;
+    private Spot spot;
+    /** The point the head turns to, fixed once the body stands at the spot and the free landing is known. */
+    private Vec3 aim;
+    /** Which of the nest's standing places it has reached: a place that turns out taken or unreachable sends it on to the next. */
+    private int standIdx;
+    private PlaceMouthItem placeAction;
+    private boolean placing;
+    private long listedAt = NEVER;
+    private List<PlacedTreasureEntity> listed = List.of();
 
     public TreasureLife(YukkuriEntity entity) {
         this.entity = entity; setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
         scanWait = 40 + entity.getRandom().nextInt(100);
     }
-    public int count() { return held.size(); }
-    public List<ItemStack> items() { return List.copyOf(held); }
-    public boolean full() { return held.size() >= MAX; }
+    @Override public String ownerId() { return "treasure"; }
+
+    // ==== the displays ====
+    /** This owner's displays in and around its home (or where it stands without one); empty while that place is not loaded. */
+    public List<PlacedTreasureEntity> displays() {
+        long now = entity.level().getGameTime();
+        if (now - listedAt >= COUNT_CACHE) {
+            listedAt = now;
+            var home = Homes.of(entity);
+            var at = home == null ? entity.blockPosition() : home.getBlockPos();
+            listed = !level().hasChunkAt(at) ? List.of() : level().getEntitiesOfClass(PlacedTreasureEntity.class,
+                    new AABB(at).inflate(DISPLAY_RANGE, 4, DISPLAY_RANGE), d -> d.belongsTo(entity));
+        }
+        return listed.stream().filter(d -> d.isAlive()).toList();
+    }
+    private void relist() { listedAt = NEVER; }
+    public int count() { return displays().size(); }
+    public List<ItemStack> items() { return displays().stream().map(PlacedTreasureEntity::item).toList(); }
+    /** At the limit, or the place its displays lie in is out of reach of the world's loaded chunks (then it is not known). */
+    public boolean full() {
+        var home = Homes.of(entity);
+        return count() >= MAX || home != null && !level().hasChunkAt(home.getBlockPos());
+    }
     private ItemStack carried() { return entity.component(YukkuriComponents.MOUTH).stack(Purpose.FIND); }
-    public boolean active() { return target != null || !carried().isEmpty(); }
+    @Override public boolean active() { return target != null || placing || !carried().isEmpty(); }
     /** Held inventory and a short gaze reaction do not own this Goal's presentation. */
     @Nullable public String activity() {
+        if (placing) return Behaviors.KEEPSAKE_SET;
         if (!carried().isEmpty()) return Behaviors.TREASURE_RETURN;
         return target != null && target.isAlive() ? Behaviors.TREASURE_SEEK : null;
     }
 
     public static boolean treasure(ItemStack stack) { return !stack.isEmpty() && stack.is(TAG); }
-    /** Direct insertion (status writer). */
-    public boolean add(ItemStack stack) {
-        if (!treasure(stack) || full()) return false;
-        held.add(stack.copyWithCount(1));
-        GameplayLog.event(entity, "treasure", "stored item={} count=1 held={}", stack.getItem(), held.size());
-        return true;
+    /** Direct insertion (status writer): the treasure is laid where it stands, or at the nest. Null when stored, else why not. */
+    @Nullable public String add(ItemStack stack) {
+        if (!treasure(stack)) return "not a treasure item";
+        if (full()) return "already holding three, or the home is not loaded";
+        var home = Homes.of(entity);
+        var bed = home == null ? null : home.bed(entity.getUUID());
+        var from = bed == null ? entity.position() : home.restSpot(bed);
+        var ground = ItemContact.releaseSurface(entity, from.add(0, .3, 0), from.y);
+        if (ground == null) return "no floor to lay it on";
+        if (PlacedTreasureEntity.place(level(), stack, ground, entity.getYRot(), entity.getUUID()) == null) return "the world refused the display";
+        relist();
+        GameplayLog.event(entity, "treasure", "stored item={} count=1 held={}", stack.getItem(), count());
+        return null;
     }
     private ServerLevel level() { return (ServerLevel) entity.level(); }
 
     /** Why it is or is not looking for finds right now (status observation). */
     public String describe() {
-        return "held=" + held.size() + " eligible=" + eligible() + " home=" + (homePos() != null) + " scan=" + scanWait + " cooldown=" + cooldown
+        return "held=" + count() + " eligible=" + eligible() + " home=" + (homePos() != null) + " scan=" + scanWait + " cooldown=" + cooldown
                 + " carrying=" + !carried().isEmpty() + " target=" + (target != null);
     }
     private boolean eligible() {
-        return entity.isAlive() && !entity.inert() && !entity.isPanicking() && !entity.isCommandPlaying() && entity.family().adult()
+        return entity.isAlive() && !entity.inert() && !entity.isPanicking() && !entity.isCommandPlaying()
                 && !entity.profile().houseBody() && !entity.pet().isPet() && !entity.life().isSleeping() && !entity.life().hasUrgentNeed()
                 && !entity.operations().active() && !entity.groupInteraction().active() && !entity.dailyLife().active()
                 && !entity.playLife().active() && !entity.family().active() && !entity.isInWaterOrBubble()
@@ -101,10 +161,12 @@ public final class TreasureLife extends Goal {
     public void clock() {
         if (entity.level().isClientSide) return;
         if (cooldown > 0) cooldown--;
+        if (entity.expedition().seeking()) scanWait = Math.min(scanWait, 10);
         if (scanWait > 0) scanWait--;
+        if (missedAt != null && Senses.awake(entity) && Senses.sees(entity, Vec3.atCenterOf(missedAt), (BlockPos) null, null)) discovered();
         if (gazeWait > 0) { gazeWait--; return; }
         gazeWait = 100;
-        if (held.isEmpty() || !level().isNight() || active() || !eligible() || entity.getRandom().nextInt(6) != 0) return;
+        if (count() == 0 || !level().isNight() || active() || !eligible() || entity.getRandom().nextInt(6) != 0) return;
         var home = homePos();
         if (home == null || entity.blockPosition().distSqr(home) > 36) return;
         entity.getNavigation().stop();
@@ -113,13 +175,15 @@ public final class TreasureLife extends Goal {
 
     @Override public boolean canUse() {
         if (!carried().isEmpty()) return eligible() && !entity.blockPosition().equals(blockedDropAt);
+        boolean looking = entity.expedition().seeking();
+        if (entity.expedition().active() ? !looking : !entity.family().adult()) return false;
         if (scanWait > 0 || !eligible() || !mouthFree()
                 || !EventHooks.canEntityGrief(level(), entity)) return false;
         boolean junk = wantsJunk();
         boolean treasure = cooldown == 0 && !full() && homePos() != null;
         if (!junk && !treasure) return false;
-        scanWait = 200 + entity.getRandom().nextInt(100);
-        treasure &= entity.getRandom().nextInt(10) == 0; // one idle spell in ten is spent on a treasure
+        scanWait = looking ? 10 : 200 + entity.getRandom().nextInt(100);
+        treasure &= looking || entity.getRandom().nextInt(10) == 0; // an explorer is already looking for finds
         if (!junk && !treasure) return false;
         boolean collectTreasure = treasure;
         ItemEntity best = null; double bestDist = 1e9;
@@ -129,7 +193,7 @@ public final class TreasureLife extends Goal {
             if (d >= bestDist) continue;
             if (JunkHeadwear.isItem(item.getItem())) {
                 if (d > 36 || !entity.hasLineOfSight(item) || !SurfaceApproach.canApproach(entity, ItemContact.approach(entity, item.position()))) continue;
-            } else if (!entity.life().reachable(item.blockPosition(), false)) continue;
+            } else if (looking && !Senses.sees(entity, item) || !entity.life().reachable(item.blockPosition(), false)) continue;
             best = item; bestDist = d;
         }
         if (best == null) return false;
@@ -154,8 +218,12 @@ public final class TreasureLife extends Goal {
     /** This individual is walking to this loose piece right now; a resident's tidy-up leaves it to them. */
     public boolean hunting(ItemEntity piece) { return target == piece; }
 
+    @Override public void start() { closestHome = Double.POSITIVE_INFINITY; }
+
     @Override public boolean canContinueToUse() {
-        if (elapsed > 400 || !entity.isAlive() || entity.isPanicking() || entity.life().isSleeping()) return false;
+        if (!entity.isAlive() || entity.isPanicking() || entity.life().isSleeping()) return false;
+        if (placing) return true;
+        if (elapsed > 400) return false;
         return !carried().isEmpty() && !entity.blockPosition().equals(blockedDropAt) || target != null && target.isAlive()
                 && (treasure(target.getItem()) || JunkHeadwear.isItem(target.getItem()) && wantsJunk());
     }
@@ -163,6 +231,12 @@ public final class TreasureLife extends Goal {
     @Override public void tick() {
         elapsed++;
         var mouth = entity.component(YukkuriComponents.MOUTH);
+        if (placing) {
+            if (entity.motor().owner() == this && entity.motor().current() != null) return;
+            if (carried().isEmpty()) delivered();
+            else stop();
+            return;
+        }
         var carried = carried();
         if (!carried.isEmpty() && blockedDropAt != null) { stop(); return; }
         if (carried.isEmpty()) {
@@ -177,7 +251,7 @@ public final class TreasureLife extends Goal {
                 if (stack.isEmpty()) target.discard(); else target.setItem(stack);
                 target = null; elapsed = 0;
                 if (junk) SurfaceApproach.stopWalking(entity);
-                else Performances.play(entity, "joy.treasure_found", Facts.of("mine"));
+                else entity.expedition().foundTreasure();
             } else if (junk) {
                 var stand = ItemContact.approach(entity, target.position());
                 SurfaceApproach.walk(entity, stand, 1);
@@ -195,14 +269,153 @@ public final class TreasureLife extends Goal {
             stop();
             return;
         }
-        var home = homePos();
-        if (home == null) { stop(); return; }
-        if (entity.blockPosition().distSqr(home) <= 4) {
-            if (add(carried)) { Performances.play(entity, "joy.good_thing_found", Facts.of("thing_san")); mouth.clear(Purpose.FIND); cooldown = 1200; }
-            stop();
-        } else if (elapsed % 10 == 1 && !entity.life().navigate(home, 1, false)) stop();
+        if (spot == null && (spot = spot()) == null) { stop(); return; }
+        double dist = spot.stand().subtract(entity.position()).horizontalDistance();
+        if (dist > .35) {
+            // A long delivery can outlast the 400-tick search. Only a new closest approach earns more time.
+            if (dist * dist < closestHome) {
+                closestHome = dist * dist;
+                elapsed = 1;
+            }
+            if (SurfaceApproach.walkResult(entity, spot.stand(), null, 1.0) == SurfaceApproach.Result.BLOCKED) {
+                // Every stand lies past the home's one-cell way in: held up short of it, it is the way that is plugged, not this stand.
+                // Another stand would be the same walk, so it asks whoever stands in the way to make room and waits (the 400-tick budget).
+                var home = Homes.of(entity);
+                if (home != null && !inside(home)) askWayIn(home);
+                else nextStand();
+            }
+            return;
+        }
+        SurfaceApproach.stopWalking(entity);
+        if (aim == null) {
+            // The real landing is under the mouth of the body as it stands now, so it is chosen here and not at the pick-up.
+            var dir = TreasureSpots.direction(plan(entity.position()), spot.reach(), spot.inward(), lying(), p -> lands(p, spot.floor()));
+            if (dir == null) { nextStand(); return; }
+            aim = entity.position().add(dir.x(), 0, dir.z());
+        }
+        float yaw = SurfaceApproach.yaw(entity.position(), aim);
+        if (Math.abs(Mth.wrapDegrees(yaw - entity.yBodyRot)) > Face.FACE_ARRIVED) {
+            if (entity.motor().owner() != this || entity.motor().current() == null) entity.motor().run(this, new Face(yaw));
+            return;
+        }
+        placeAction = new PlaceMouthItem(Purpose.FIND, new Site(spot, aim));
+        if (entity.motor().run(this, placeAction)) {
+            placing = true;
+            elapsed = 1;
+        } else stop();
+    }
+
+    /**
+     * The next place in the owner's own nest from which a treasure can be set down: judged from the home (the bed's floor height and the
+     * rest spot), not from where the owner picked the find up, so every find that reaches home has a place.
+     */
+    private Spot spot() {
+        var home = Homes.of(entity);
+        var bed = home == null ? null : home.bed(entity.getUUID());
+        if (bed == null) return null;
+        Vec3 rest = home.restSpot(bed);
+        float inward = SurfaceApproach.yaw(rest, Vec3.atBottomCenterOf(home.entrance()));
+        double reach = Math.max(.18, MouthPlacement.position(entity).subtract(entity.position()).horizontalDistance());
+        var stands = TreasureSpots.stands(plan(rest), inward);
+        for (; standIdx < stands.size(); standIdx++) {
+            var stand = new Vec3(stands.get(standIdx).x(), rest.y, stands.get(standIdx).z());
+            if (standIdx > 0 && !fits(stand)
+                    || TreasureSpots.direction(stands.get(standIdx), reach, inward, lying(), p -> lands(p, rest.y)) == null) continue;
+            return new Spot(stand, bed, inward, reach, rest.y);
+        }
+        return null;
+    }
+
+    /** This spot was taken, crowded or unreachable: on to the next place round the bed. */
+    private void nextStand() {
+        standIdx++;
+        spot = null; aim = null;
+        closestHome = Double.POSITIVE_INFINITY;
+        elapsed = 1;
+        SurfaceApproach.stopWalking(entity);
+    }
+
+    /** In its home's own space: a residential, doorway or store cell, or the cavity they span. */
+    private boolean inside(ShelterBlockEntity home) {
+        return home.contains(entity.blockPosition()) || home.interior().contains(entity.position());
+    }
+
+    /**
+     * A body standing in the home's one-cell way in (the mouth and the doorway cell behind it) is asked by the shared
+     * {@link Encounter#makeRoom} to step in beside the lane, far enough from where it stood that a walk it held up is no longer
+     * refused ({@link YieldRule#refusalLifted}). One that cannot (asleep, in a paired contact, no free stand) is waited for.
+     */
+    private void askWayIn(ShelterBlockEntity home) {
+        var lane = new AABB(home.getBlockPos()).minmax(new AABB(home.entrance()));
+        var inward = Vec3.atLowerCornerOf(home.facing().getOpposite().getNormal());
+        var doorway = Vec3.atBottomCenterOf(home.getBlockPos());
+        for (var occupant : level().getEntitiesOfClass(YukkuriEntity.class, lane, o -> o != entity && o.isAlive())) {
+            var stood = occupant.position();
+            double clearance = occupant.getBbWidth() + entity.getBbWidth();
+            if (Encounter.makeRoom(occupant, entity, doorway, inward, at -> !occupant.getBoundingBox().move(at.subtract(stood)).intersects(lane)
+                    && YieldRule.refusalLifted(true, true, at.distanceTo(stood), clearance))) {
+                GameplayLog.event(entity, "treasure", "way in asked occupant={} at={}", occupant.getUUID(), GameplayLog.at(stood));
+                return;
+            }
+        }
+    }
+
+    private static TreasureSpots.Point plan(Vec3 at) { return new TreasureSpots.Point(at.x, at.z); }
+    private List<TreasureSpots.Point> lying() { return displays().stream().map(d -> plan(d.position())).toList(); }
+
+    /** The body can stand there: no block overlaps it at that height. */
+    private boolean fits(Vec3 stand) {
+        var box = entity.getBoundingBox().move(stand.subtract(entity.position())).deflate(.05);
+        return !level().getBlockCollisions(entity, box).iterator().hasNext();
+    }
+
+    /** A picture can lie flat at {@code point}: dry floor at the nest's height and no block over its 0.4 square. */
+    private boolean lands(TreasureSpots.Point point, double floor) {
+        var box = new AABB(point.x() - .2, floor + .02, point.z() - .2, point.x() + .2, floor + .3, point.z() + .2);
+        return ItemContact.releaseSurface(entity, new Vec3(point.x(), floor + .25, point.z()), floor) != null
+                && !level().getBlockCollisions(null, box).iterator().hasNext();
+    }
+
+    /** The one treasure has left the mouth and lies on the floor: it is stored, and only now the find is celebrated. */
+    private void delivered() {
+        var shown = placeAction.released();
+        placing = false;
+        placeAction = null;
+        relist();
+        cooldown = 1200;
+        var trip = entity.expedition();
+        if (shown instanceof PlacedTreasureEntity display) {
+            GameplayLog.event(entity, "treasure", "stored item={} count=1 held={} display={} bed={}", display.item().getItem(), count(),
+                    display.getUUID(), spot.bed().toShortString());
+            trip.storedTreasure();
+            if (!Performances.play(entity, "joy.treasure_found", Facts.of("thing_san").whenSpoken(trip::announcedTreasure)))
+                trip.announcedTreasure(false);
+        }
+        stop();
+    }
+
+    /** The mouth lets go of one treasure on the supported floor under it and the display takes its place in the same tick. */
+    private final class Site implements PlaceMouthItem.Site {
+        private final Spot place;
+        private final Vec3 at;
+        Site(Spot place, Vec3 at) { this.place = place; this.at = at; }
+        @Override public Vec3 at() { return at; }
+        @Override public Feasibility mouthAt(YukkuriEntity actor, Vec3 mouth) { return Feasibility.pass(); }
+        @Override public Entity release(YukkuriEntity actor, ItemStack one) {
+            var ground = ItemContact.releaseSurface(actor, MouthPlacement.position(actor));
+            var display = ground == null ? null
+                    : PlacedTreasureEntity.place(level(), one, ground, SurfaceApproach.yaw(ground, actor.position()), actor.getUUID());
+            relist();
+            return display;
+        }
+        @Override public String detail() { return "bed=" + place.bed(); }
     }
     @Override public void stop() {
+        if (placing && placeAction.released() != null && carried().isEmpty()) { delivered(); return; }
+        if (entity.motor().owner() == this) entity.motor().cancel(this, "treasure_stop");
+        placing = false;
+        placeAction = null;
+        spot = null; aim = null; standIdx = 0;
         // A find that could not be taken home is put down where the individual stands, never destroyed.
         if (!carried().isEmpty() && entity.isAlive() && !entity.level().isClientSide && !entity.blockPosition().equals(blockedDropAt)) {
             if (entity.component(YukkuriComponents.MOUTH).releaseItems(Purpose.FIND, 40)) {
@@ -214,20 +427,54 @@ public final class TreasureLife extends Goal {
         target = null; elapsed = 0; SurfaceApproach.stopWalking(entity);
     }
 
-    /** A player takes the treasures from the owner's home. Returns how many were taken. */
+    /** A player sneaking in reaches into the nest and takes every treasure lying there. Returns how many were taken. */
     public int confiscate(Player player) {
-        if (held.isEmpty()) return 0;
-        int taken = held.size();
-        for (var stack : held) {
-            if (!player.getInventory().add(stack.copy())) player.drop(stack.copy(), false);
+        var lying = displays();
+        if (lying.isEmpty()) return 0;
+        var at = lying.getFirst().position();
+        int taken = 0;
+        for (var display : lying) {
+            var stack = display.withdraw();
+            if (!player.getInventory().add(stack)) player.drop(stack, false);
+            taken++;
         }
-        held.clear();
-        entity.life().personality().treasureTaken(player.getUUID());
-        entity.mind().add(15, "treasure_taken");
-        entity.showReaction(EmotionCourse.onsetFace(entity.mind().feeling().wrongedKind()), "treasure_stolen", FaceTier.Tier.LONG);
-        entity.mind().feeling().wronged(player.getUUID(), .7f);
-        GameplayLog.event(entity, "treasure", "confiscated player={} taken={} held=0", player.getUUID(), taken);
+        relist();
+        GameplayLog.event(entity, "treasure", "confiscated player={} taken={} held={}", player.getUUID(), taken, count());
+        robbedBy(player, at);
         return taken;
+    }
+
+    /** A player popped a display out with a hand: whoever it belonged to answers if it is loaded and perceived the take. */
+    static void displayTaken(Player player, ServerLevel level, @Nullable UUID ownerId, Vec3 at) {
+        if (ownerId != null && level.getEntity(ownerId) instanceof YukkuriEntity owner && owner.isAlive() && !owner.inert())
+            owner.treasure().robbedBy(player, at);
+    }
+
+    /** A theft by a player: seen or heard, it is answered at once as a loss; unseen, the owner finds the place bare when it next looks. */
+    private void robbedBy(Player player, Vec3 at) {
+        relist();
+        if (Senses.perceives(entity, at, null, Cue.PICKUP_ITEM) == null) {
+            missedAt = BlockPos.containing(at);
+            GameplayLog.event(entity, "treasure", "taken unseen player={} at={}", player.getUUID(), GameplayLog.at(at));
+            return;
+        }
+        grieve(player);
+        entity.life().personality().treasureTaken(player.getUUID());
+        entity.mind().feeling().wronged(player.getUUID(), .7f);
+        GameplayLog.event(entity, "treasure", "taken seen player={} held={}", player.getUUID(), count());
+    }
+
+    /** The loss itself, the same whether the taker was seen or not: stress and the face of its own temper. */
+    private void grieve(@Nullable Player thief) {
+        entity.mind().add(15, thief == null ? "treasure_missed" : "treasure_taken");
+        entity.showReaction(EmotionCourse.onsetFace(entity.mind().feeling().wrongedKind()), "treasure_stolen", FaceTier.Tier.LONG);
+    }
+
+    /** The place of a treasure it did not see taken is in view again: it is gone, and it grieves for it. */
+    private void discovered() {
+        missedAt = null;
+        grieve(null);
+        GameplayLog.event(entity, "treasure", "missing found held={}", count());
     }
     /**
      * What a theft does to the one robbed, shared by the treasure snatch and the keepsake snatch: stress, the onset face of its
@@ -244,37 +491,40 @@ public final class TreasureLife extends Goal {
                 what, thief.getUUID(), face, victim.life().personality().relation(thief.getUUID()).closeness());
         return face;
     }
-    /** A peer that wins a bullying bout takes one treasure from the loser if it has room; true if it did. */
+    /**
+     * A peer that wins a bullying bout takes one treasure lying within its mouth's reach (the loser's own, where the bout is);
+     * it keeps it in its mouth and carries it home like any find. True if it did.
+     */
     public boolean snatchFrom(YukkuriEntity victim) {
-        if (victim == entity || victim.treasure().held.isEmpty() || full()) return false;
-        held.add(victim.treasure().held.remove(victim.treasure().held.size() - 1));
+        if (victim == entity || full() || !mouthFree()) return false;
+        var best = victim.treasure().displays().stream().filter(d -> ContactGeometry.inMouthReach(entity, d))
+                .min(Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
+        if (best == null) return false;
+        var stack = best.withdraw();
+        entity.component(YukkuriComponents.MOUTH).set(Purpose.FIND, stack);
+        relist();
+        victim.treasure().relist();
         aftermath(entity, victim, "treasure");
         Performances.play(entity, "joy.good_thing_found", Facts.of("thing_san"));
-        GameplayLog.event(entity, "treasure", "snatched victim={} item={} held={} victimHeld={}",
-                victim.getUUID(), held.getLast().getItem(), held.size(), victim.treasure().held.size());
+        GameplayLog.event(entity, "treasure", "snatched victim={} item={} held={} victimHeld={} holder=mouth",
+                victim.getUUID(), stack.getItem(), count(), victim.treasure().count());
         return true;
     }
-    /** Treasures drop where the owner dies. */
+    /** The owner's treasures become loose items where they lie (its death, or a status clear). */
     public void dropAll() {
         if (entity.level().isClientSide) return;
-        int count = held.size(), spawned = 0;
-        for (var stack : held) if (level().addFreshEntity(ModRandom.created(new ItemEntity(level(), entity.getX(), entity.getY() + .2, entity.getZ(), stack), entity.getRandom()))) spawned++;
-        held.clear();
-        if (count > 0) GameplayLog.event(entity, "treasure", "death drop attempted={} spawned={} held=0", count, spawned);
+        var lying = displays();
+        int spawned = 0;
+        for (var display : lying) if (display.release("owner_gone")) spawned++;
+        relist();
+        if (!lying.isEmpty()) GameplayLog.event(entity, "treasure", "drop attempted={} spawned={} held={}", lying.size(), spawned, count());
     }
 
     public CompoundTag save() {
-        var tag = new CompoundTag(); var list = new ListTag();
-        for (var stack : held) list.add(stack.save(entity.registryAccess()));
-        tag.put("Held", list); tag.putInt("Cooldown", cooldown); return tag;
+        var tag = new CompoundTag(); tag.putInt("Cooldown", cooldown); return tag;
     }
     public void load(CompoundTag tag) {
-        held.clear(); target = null; blockedDropAt = null;
-        var list = tag.getList("Held", Tag.TAG_COMPOUND);
-        for (int i = 0; i < list.size() && held.size() < MAX; i++) {
-            var stack = ItemStack.parseOptional(entity.registryAccess(), list.getCompound(i));
-            if (!stack.isEmpty()) held.add(stack);
-        }
+        target = null; blockedDropAt = null; missedAt = null; relist();
         cooldown = Math.clamp(tag.getInt("Cooldown"), 0, 24000);
     }
 }

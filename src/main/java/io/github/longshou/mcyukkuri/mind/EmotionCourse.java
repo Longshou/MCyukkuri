@@ -14,6 +14,7 @@ import io.github.longshou.mcyukkuri.family.FamilyNest;
 import io.github.longshou.mcyukkuri.family.FamilyTableau;
 import io.github.longshou.mcyukkuri.family.KinComfort;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
+import io.github.longshou.mcyukkuri.life.WaterDistress;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.mind.GriefVow.Lost;
 import io.github.longshou.mcyukkuri.perception.Senses;
@@ -28,6 +29,7 @@ import io.github.longshou.mcyukkuri.social.YukkuriPersonality;
 import io.github.longshou.mcyukkuri.social.YukkuriPersonality.Trait;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.PunishmentReaction;
+import io.github.longshou.mcyukkuri.status.ThreatReaction;
 import java.util.EnumSet;
 import java.util.Locale;
 import java.util.Objects;
@@ -130,6 +132,18 @@ public final class EmotionCourse {
         }
 
         Stage presentation() { return this == ONSET ? PEAK : this; }
+
+        /** Only the ebb of an untargeted scare can yield early to an actual family separation. */
+        boolean yieldsToSeverance(Kind kind, EmotionEvent origin, UUID about, boolean danger) {
+            return this == EASING && kind == Kind.TERROR && (origin == null || origin == EmotionEvent.CAPSIZED)
+                    && about == null && !danger;
+        }
+
+        /** On safe footing the peak can show its wary look. The clock, words and later easing still follow the individual. */
+        String capsizeLook(float lean, float strength, UUID about, boolean danger) {
+            boolean wary = this == PEAK && strength <= FIRM_FRIGHT && about == null && !danger;
+            return CourseFaces.face(Kind.TERROR, this, wary ? CourseFaces.BOLD : lean);
+        }
     }
     /** The opening beat of the clock. The peak look can show as soon as the trigger reaction ends. */
     static final int ONSET_TICKS = 100;
@@ -162,7 +176,7 @@ public final class EmotionCourse {
     private String publishedActivity;
     private Stage publishedStage;
     private GriefFocus griefFocus;
-    /** Whether anyone was in sight at the last read of {@link #fumes} (not saved: read again within a second). */
+    /** Whether anyone was in sight at the last read of {@link #hasAudience} (not saved: read again within a second). */
     private boolean audience;
     private long audienceRead = Long.MIN_VALUE / 2;
     private static final int AUDIENCE_TICKS = 20;
@@ -301,30 +315,38 @@ public final class EmotionCourse {
     public String face() {
         // A cowed pet eats with tears at the side of its eyes instead of the chewing faces (F 6.1 余波里吃普通粮).
         if (entity.life().mealTicks() > 0) return chastened() && rung <= 1 ? CourseFaces.LADDER.get(1) : null;
-        if (kind == null || running && goalPriority() != 0 && !aloneRage()) return null;
+        if (kind == null || running && goalPriority() != 0 && kind != Kind.RAGE) return null;
         if (entity.life().isSleeping()) return grieving() && stage() != Stage.ONSET ? "teary_sleep" : null;
         return stageFace();
     }
     /** The face the feeling holds it in whatever the body is doing (a meal, its own goal's row): the face gate remembers it. Null: no course. */
     public String moodFace() { return kind == null ? null : stageFace(); }
+    private String personalFace(Stage s) {
+        if (origin != EmotionEvent.CAPSIZED || s != Stage.PEAK) return CourseFaces.face(kind, s, shallowGrief() ? 0f : lean());
+        var water = entity.waterDistress();
+        boolean struggling = water.active() && water.startled() && water.phase() != WaterDistress.Phase.RECOVER;
+        return s.capsizeLook(lean(), strength, about, underThreat() || entity.fighting() || struggling);
+    }
+
     private String stageFace() {
         Stage s = stage();
         // A discipline aftermath shows its ladder rung; left to itself it fades through the quiet pursed look, while a kindness that
         // lifted it to a smile keeps that smile to its end.
         if (disciplined()) return s != Stage.FADING || rung >= 2 ? CourseFaces.LADDER.get(rung) : CourseFaces.face(Kind.GRIEF, Stage.FADING, 0);
         // Alone, anger has nobody to be shown to: the lowered brow of a sulk, not the glare of a display.
-        if (kind == Kind.RAGE && (s == Stage.ONSET || s == Stage.PEAK) && !fumes()) return "down_angry";
-        return CourseFaces.face(kind, s, shallowGrief() ? 0f : lean());
+        if (kind == Kind.RAGE && (s == Stage.ONSET || s == Stage.PEAK) && !hasAudience()) return loweredBrow();
+        return personalFace(s);
     }
 
-    /** Anger with nobody in sight to direct it at: it sulks (its idle pose and face) instead of the puff row. */
-    private boolean aloneRage() { return kind == Kind.RAGE && !fumes(); }
+    /** A light wound can draw the brow down while the body is still sitting out its anger. */
+    public String angryAcheFace() {
+        return running && kind == Kind.RAGE && goalPriority() != 0 ? loweredBrow() : null;
+    }
 
-    /**
-     * The puff (噗咕) is a display of strong displeasure or a threat, so it needs someone to be shown to: the body sees another
-     * yukkuri, a player or a human now (the offender among them). Re-read once a second, not every tick.
-     */
-    private boolean fumes() {
+    private static String loweredBrow() { return CourseFaces.face(Kind.RAGE, Stage.EASING, 0); }
+
+    /** Seeing someone is enough to glare and huff. Only an addressed interaction can issue a puff and take its answer. */
+    private boolean hasAudience() {
         long now = entity.level().getGameTime();
         if (now - audienceRead >= AUDIENCE_TICKS) {
             audienceRead = now;
@@ -360,7 +382,7 @@ public final class EmotionCourse {
         if (kind != Kind.TERROR || !Behaviors.SHAKEN.equals(behavior) && !Behaviors.SHAKEN_WARY.equals(behavior)) return rowFace;
         Stage s = stage();
         boolean stageLook = rowFace.equals(CourseFaces.face(kind, s, 0)) || rowFace.equals(CourseFaces.face(kind, s, 1));
-        return stageLook ? CourseFaces.face(kind, s, lean()) : rowFace;
+        return stageLook ? personalFace(s) : rowFace;
     }
 
     /** The course is in its last stage: its face yields to what the body is doing and is shown only where nothing else paints one. */
@@ -374,7 +396,7 @@ public final class EmotionCourse {
         return switch (kind) {
             case GRIEF -> YukkuriAction.DROOP;
             case TERROR -> peak ? YukkuriAction.COWER : YukkuriAction.NERVOUS;
-            case RAGE -> YukkuriAction.SULK;
+            case RAGE -> entity.habitat().respondingToRaid() ? YukkuriAction.STAND_GROUND : YukkuriAction.SULK;
             case JOY -> peak ? joyDances() ? YukkuriAction.RUMP_DANCE : YukkuriAction.SWAY : null;
             case PARTING -> null;
         };
@@ -391,7 +413,7 @@ public final class EmotionCourse {
         return switch (kind) {
             case GRIEF -> peak ? Behaviors.MOURN : entity.hasReaction() ? null : Behaviors.MOURN_LISTLESS;
             case TERROR -> peak ? Behaviors.SHAKEN : Behaviors.SHAKEN_WARY;
-            case RAGE -> fumes() ? Behaviors.FUME : null;
+            case RAGE -> null; // The idle sulk leaves directed threats to the interaction that owns them.
             case JOY -> null;
             case PARTING -> partedFromAbout() ? Behaviors.PARTING_GAZE : null;
         };
@@ -492,6 +514,20 @@ public final class EmotionCourse {
     /** The face a course of {@code kind} opens with (its onset and peak). */
     public static String onsetFace(Kind kind) { return CourseFaces.onset(kind); }
 
+    private boolean underThreat() {
+        return entity.isPanicking() || entity.status().reactions().threat().stage() != ThreatReaction.Stage.NONE
+                || entity.isOnFire();
+    }
+
+    /** The relative has really gone. An ebbing scare gives way without playing its relief over the farewell. */
+    public void parted(UUID relative, BlockPos at) {
+        if (stage().yieldsToSeverance(kind, origin, about, underThreat() || entity.waterDistress().active())) {
+            GameplayLog.event(entity, "emotion", "course ended kind=terror overtaken=parting relative={}", relative);
+            clear();
+        }
+        begin(Kind.PARTING, .5f, relative, at);
+    }
+
     /**
      * Anger answering a blow the body fights on through (HD-04): the anger starts or renews, and a fright still in its onset,
      * the one this same blow just raised, gives way to it. A heavier hurt, low health or a real fear of this opponent is not
@@ -503,6 +539,11 @@ public final class EmotionCourse {
             clear();
         }
         return begin(Kind.RAGE, EmotionEvent.WOUND_DISTRESS.course.power(), by, entity.blockPosition());
+    }
+
+    /** Being thrown starts the fright before impact. Its cause stays with the course through recovery and reload. */
+    public void capsized(float power) {
+        start(Kind.TERROR, power, null, entity.blockPosition(), EmotionEvent.CAPSIZED);
     }
 
     /** A real danger starts the course immediately; panic owns the presentation of the flight. */
@@ -871,14 +912,14 @@ public final class EmotionCourse {
                 if (event != null) return vow(event, lost, GriefVow.style(t.is(Gate.ATTACHED), t.is(Gate.STOIC), t.is(Gate.BOLD)));
             }
         }
-        // The puff and its line are a display for someone; alone it sulks wordlessly.
-        if (kind == Kind.RAGE && !fumes()) return true;
+        // Alone it sulks wordlessly.
+        if (kind == Kind.RAGE && !hasAudience()) return true;
         // Grief for a thing (a lost ornament) or a non-bereavement slight has no lost companion to sob for: only the face shows it.
         // Cold-specific mourning wording only runs when the mourner itself feels cold.
         String event = switch (kind) {
             case GRIEF -> origin != EmotionEvent.KIN_LOST || about == null ? "" : peak ? (entity.life().temperature().cold() ? "mourn_sob_cold" : "mourn_sob") : "mourn_miss";
             case TERROR -> terrorWords(peak);
-            case RAGE -> peak ? "fume" : "sulk_huff";
+            case RAGE -> "sulk_huff";
             case JOY -> peak ? "glow" : "glow_hum";
             case PARTING -> "parting_gaze";
         };

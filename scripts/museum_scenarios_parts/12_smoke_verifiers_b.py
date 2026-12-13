@@ -67,7 +67,11 @@ _smoke('hatless_scorn', 3600, [
     rf'uuid={_scorn_executor} [^\n]*drive off attempted target={_scorn_meek}\b',
     rf'uuid={_scorn_executor} [^\n]*course begun kind=rage strength=0\.3 length=\d+ about={_scorn_meek}\b',
 ], forbid=[rf'uuid={_scorn_meek} [^\n]*course (?:begun|renewed) kind=rage\b'])
-next(s for s in S if s.id == 'hatless_scorn').smoke['verify'] = _hatless_scorn_verify
+def _hatless_scorn_verify_hit_faces(window, trace):
+    return _hatless_scorn_verify(window) or _hit_face_problem(window, trace, need=0)
+
+
+next(s for s in S if s.id == 'hatless_scorn').smoke.update(verify=_hatless_scorn_verify_hit_faces, verify_trace=True)
 # The bold exhibit actor can interrupt the case by counterattacking. A separate smoke pair can carry out the final act.
 next(s for s in S if s.id == 'hatless_scorn').smoke['commands'] = [
     *((1, block(x, 0, z, 'minecraft:oak_fence'))

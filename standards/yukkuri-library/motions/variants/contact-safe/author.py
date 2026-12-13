@@ -107,25 +107,69 @@ def state(action, t, duration, cfg, height, angle, shape='standard'):
     return scale, rotation, lift
 
 
+def support_part(part):
+    """A part that can carry the body on the floor (the clip grounding here, the lore exporter's and motion_gate's contact
+    check): not anatomy, not the puff cheeks and not a decal. Face slots and the rump or rear mark are flat texture cards laid
+    on the curved skin; their rectangles reach past it with transparent corners, so they would hold the body off the floor."""
+    name = part['name']
+    return not part.get('anatomy') and not name.startswith(('puff_', 'face_')) and not name.endswith(('_rump_mark', '_rear_mark'))
+
+
+def painted_points(model, part, alpha_min=1):
+    """Corners of the painted (alpha >= alpha_min of 255) texels of a decal card, laid on the card's own triangles: the ink
+    that must not cross the floor. A card's transparent rectangle is left out."""
+    from PIL import Image
+    alpha = np.array(Image.open(TEXTURES/model['id']/'neutral.png').convert('RGBA'))[:, :, 3]
+    size = np.array([alpha.shape[1], alpha.shape[0]])
+    raw = np.array(model['vertices'][part['start']*8:(part['start']+part['count'])*8], dtype=float).reshape(-1, 8)
+    out = []
+    for tri in raw.reshape(-1, 3, 8):
+        uv = tri[:, 3:5]*size
+        lo, hi = np.floor(uv.min(0)).astype(int), np.ceil(uv.max(0)).astype(int)
+        (ax, ay), (bx, by), (cx, cy) = uv
+        det = (by-cy)*(ax-cx)+(cx-bx)*(ay-cy)
+        if abs(det) < 1e-9:
+            continue
+        for py in range(lo[1], hi[1]):
+            for px in range(lo[0], hi[0]):
+                if alpha[py, px] < alpha_min:
+                    continue
+                for qx, qy in ((px, py), (px+1, py), (px, py+1), (px+1, py+1)):
+                    w0 = ((by-cy)*(qx-cx)+(cx-bx)*(qy-cy))/det
+                    w1 = ((cy-ay)*(qx-cx)+(ax-cx)*(qy-cy))/det
+                    w2 = 1-w0-w1
+                    if min(w0, w1, w2) >= -1e-6:
+                        out.append(w0*tri[0, :3]+w1*tri[1, :3]+w2*tri[2, :3])
+    return out
+
+
+def support_points(model):
+    """The rest points that carry the body: the vertices of the support parts plus the painted texels of the rump and rear
+    marks, so ink never goes below the floor while a card's transparent corners never lift the body."""
+    points = []
+    for part in model['parts']:
+        if support_part(part):
+            raw = np.array(model['vertices'][part['start']*8:(part['start']+part['count'])*8], dtype=float).reshape(-1, 8)
+            points.extend(raw[:, :3])
+        elif part['name'].endswith(('_rump_mark', '_rear_mark')):
+            points.extend(painted_points(model, part))
+    return np.unique(np.array(points), axis=0)
+
+
 def compile_revision(model, cfg, face, cache=None):
     """face: {'mouth_patch': {index, vertices} | None}; only the mouth patch of the derived face is kept."""
     names = {b['name']: i for i, b in enumerate(model['bones'])}
     root = names['root']; pivot = model['bones'][root]['pivot']
     assert model['bones'][root]['parent'] == names['world_motion']
-    points, body = [], []
+    body = []
     for part in model['parts']:
-        if part.get('anatomy') or part['name'].startswith('puff_'):
-            continue
-        vertices = model['vertices'][part['start']*8:(part['start']+part['count'])*8]
-        vv = [vertices[i:i+3] for i in range(0, len(vertices), 8)]
-        points.extend(vv)
-        if 'body_surface' in part['name']:
-            body.extend(vv)
+        if 'body_surface' in part['name'] and support_part(part):
+            vertices = model['vertices'][part['start']*8:(part['start']+part['count'])*8]
+            body.extend(vertices[i:i+3] for i in range(0, len(vertices), 8))
     assert body, model['id']
     height = max(v[1] for v in body)-min(v[1] for v in body)
+    points = [tuple(float(x) for x in v) for v in support_points(model)]
     floor = min(v[1] for v in points)
-    # Only the convex hull can support the floor. Deduplicate source triangles.
-    points = list(set(tuple(v) for v in points))
     angle = cfg['shell_side_degrees'] if model['id'] == 'marisa_tsumuri' else cfg['side_degrees']
     shape = puff_shape(model['id'])
 

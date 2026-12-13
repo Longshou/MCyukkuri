@@ -145,7 +145,12 @@ public final class ItemContact {
 
     /** Where an item released without horizontal motion would land, or null without dry support. */
     public static Vec3 releaseSurface(Entity actor, Vec3 at) {
-        var below = new Vec3(at.x, Math.min(at.y - .05, actor.getY() - .10), at.z);
+        return releaseSurface(actor, at, actor.getY());
+    }
+
+    /** The same, for a floor the actor is not standing on yet: the probe reaches down to {@code floorY} (the floor's own height). */
+    public static Vec3 releaseSurface(Entity actor, Vec3 at, double floorY) {
+        var below = new Vec3(at.x, Math.min(at.y - .05, floorY - .10), at.z);
         var hit = actor.level().clip(new ClipContext(at, below, ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, actor));
         return hit.getType() == HitResult.Type.BLOCK && hit.getDirection() == Direction.UP
                 && actor.level().getFluidState(hit.getBlockPos()).isEmpty() ? hit.getLocation() : null;

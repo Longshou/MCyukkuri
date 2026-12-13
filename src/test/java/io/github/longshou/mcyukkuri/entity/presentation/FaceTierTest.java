@@ -35,6 +35,18 @@ class FaceTierTest {
         }
     }
 
+    @Test void theHitFaceStaysInItsBandAboveTheReadingFloorAndGrowsWithTheLean() {
+        for (int seed : new int[] {0, 1, 12345, 0xFFFF, -77}) {
+            int last = 0;
+            for (int i = 0; i <= 10; i++) {
+                int beat = FaceTier.struckBeat(i / 10f, seed);
+                assertTrue(beat >= 12 && beat <= 24, "beat " + beat);
+                assertTrue(beat >= last, "monotone in the lean, seed " + seed);
+                last = beat;
+            }
+        }
+    }
+
     @Test void theBandsAreTheValuesOfHoldsJson() {
         assertEquals(30, Tier.SHORT.lo); assertEquals(60, Tier.SHORT.hi); assertEquals(20, Tier.SHORT.tail());
         assertEquals(70, Tier.MEDIUM.lo); assertEquals(130, Tier.MEDIUM.hi); assertEquals(20, Tier.MEDIUM.tail());

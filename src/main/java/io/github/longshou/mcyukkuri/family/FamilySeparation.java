@@ -3,6 +3,7 @@ package io.github.longshou.mcyukkuri.family;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.life.GlassSight;
 import io.github.longshou.mcyukkuri.mind.MindLife;
+import io.github.longshou.mcyukkuri.settlement.ShelterBlockEntity;
 import io.github.longshou.mcyukkuri.shop.ShopRegistry;
 import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
@@ -88,7 +89,7 @@ final class FamilySeparation {
     static boolean near(YukkuriEntity a,YukkuriEntity b){
         var home=a.habitat().shelter();
         return a.level()==b.level()&&a.distanceToSqr(b)<=64&&(a.hasLineOfSight(b)||home!=null&&home==b.habitat().shelter()
-                &&home.contains(a.blockPosition())&&home.contains(b.blockPosition()));
+                &&inside(home,a)&&inside(home,b));
     }
     boolean searchingAllowed(YukkuriEntity child){return !glassDismissals.contains(child.getUUID());}
     void dismissAtGlass(YukkuriEntity child,String reason){
@@ -96,10 +97,20 @@ final class FamilySeparation {
         searching.remove(id);glassDismissals.add(id);childSightings.remove(id);
         GameplayLog.event(o.entity(),"family","parent dismissed child={} reason={} child_recognition=retained",id,reason);
     }
+    /** Within the reach of a young's own comfort band of its home's door. */
+    private static boolean nearHome(YukkuriEntity e){
+        var door=FamilyProvision.entrance(e);
+        return door!=null&&e.distanceToSqr(Vec3.atBottomCenterOf(door))<=KinSightingMath.HOME_NEAR*KinSightingMath.HOME_NEAR;
+    }
+    /** In the home's own space: a residential, doorway or store cell, or anywhere within the bounds they span (the cavity between them,
+     *  where a body waits beside the doorway lane). */
+    private static boolean inside(ShelterBlockEntity home,YukkuriEntity e){
+        return home.contains(e.blockPosition())||home.interior().contains(e.position());
+    }
     /** In its nest, on its canopy predator nest tree, inside its own home, or a shop stock animal inside its pet shop pen. */
     static boolean atHome(YukkuriEntity e){
         var home=e.habitat().shelter();
-        if (FamilyNest.atAssignedNest(e)||e.predator().atNestTree()||home!=null&&home.contains(e.blockPosition())) return true;
+        if (FamilyNest.atAssignedNest(e)||e.predator().atNestTree()||home!=null&&inside(home,e)) return true;
         return e.status().identity()==Identity.STOCK && e.level() instanceof ServerLevel level
                 && ShopRegistry.get(level).shopAt(level, e.position())!=null;
     }
@@ -144,21 +155,26 @@ final class FamilySeparation {
         }else if(FamilyNest.care(e)!=null||e.habitat().shelter()!=null)away=Math.min(away+20,1_000_000);
         boolean wasLost=lost;lost=false;
         if(!o.adult()&&!o.subadult()&&!o.awaitingLanding()&&(o.mother()!=null||o.father()!=null)){
-            boolean nearby=false,sameNest=false,expectsParent=false;
+            boolean nearby=false,sameNest=false,expectsParent=false,nearHome=nearHome(e);
             for(UUID id:o.caregiverIds())if(id!=null){
-                expectsParent|=!absence.gone(id);
+                // One it never perceived does not exist for it: it does not miss her and does not cry for her.
+                if(absence.unknown(id))continue;
+                // Its own memory only: one it last saw at (or going into) the home it stands at or near is where it is, so it is not lost.
+                expectsParent|=KinSightingMath.expectsAway(absence.gone(id),absence.placedAtHome(id),nearHome);
                 if(o.level().getEntity(id) instanceof YukkuriEntity parent&&parent.isAlive()&&!parent.body().dying()){
                     nearby|=near(e,parent);sameNest|=FamilyNest.sameNest(e,parent);
                 }
             }
-            lost=expectsParent&&!nearby&&!atHome(e)&&!o.tether().waiting()&&!e.predator().practisingFirstFlight();
+            lost=expectsParent&&!nearby&&!atHome(e)&&!o.tether().waiting()&&!e.predator().practisingFirstFlight()
+                    && (!e.expedition().active() || e.expedition().separated());
             if(lost)pressure(.2f,Math.max(60,100-.4f*p.boldness()),"lost_parent");
             else if(o.stage()==FamilyLife.Stage.BABY&&!sameNest)pressure(.07f,70-.5f*p.selfControl(),"separate_nest");
             // A child driven out of the family neither cries for her nor greets her: the turn from lost to not expecting her is no reunion.
             // Nor is a parent's death, returning home alone, or waiting: joy.family_reunion plays only when a living caregiver is actually near.
             if(lost!=wasLost&&!e.grieving()&&!o.disowned()){
                 if(lost){
-                    Performances.play(e, "sad.child_lost", Facts.of("lost_parent"));
+                    if (e.expedition().separated()) Performances.play(e, "fear.explore_lost", Facts.of("lost_parent").stage("young"));
+                    else Performances.play(e, "sad.child_lost", Facts.of("lost_parent"));
                     BirthStaging.tears(e);Headcount.cry(e);
                 }else if(nearby&&!e.isPanicking()){
                     Performances.play(e,"joy.family_reunion",Facts.of("caregiver"));

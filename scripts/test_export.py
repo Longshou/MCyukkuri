@@ -238,6 +238,49 @@ class ExportTests(unittest.TestCase):
         clip['parameters'] = dict(tilt_max=31, tilt_why='test')
         self.assertFalse(check_body(pipeline.ROOT, 'reimu', 'allowed', data, clip, idle))
 
+    def test_contact_gate_measures_the_lowest_point_between_grounded_keys(self):
+        import numpy as np
+        from motion_gate import check_contact
+        # A 2-unit cube turning about its centre: grounded at 0 and 90 degrees, but the game's per-channel interpolation leaves
+        # its corner 1 - sqrt(2) = -0.414 below the floor at 45 degrees.
+        cube = np.array([[x, y, z] for x in (-1, 1) for y in (0, 2) for z in (-1, 1)], dtype=float)
+        clip = dict(duration=1, loop=False, tracks=[dict(bone=0, channel='rotation', keys=[[0, 0, 0, 0], [1, 90, 0, 0]])])
+        self.assertTrue(check_contact('roll', 'cube', cube, [0, 1, 0], clip, 0, .1))
+        # Keying the grounded 45-degree pose halves the spans; what is left is the smaller chord inside each.
+        clip['tracks'] = [dict(bone=0, channel='rotation', keys=[[0, 0, 0, 0], [.5, 45, 0, 0], [1, 90, 0, 0]]),
+                          dict(bone=0, channel='position', keys=[[0, 0, 0, 0], [.5, 0, 2**.5-1, 0], [1, 0, 0, 0]])]
+        self.assertFalse(check_contact('keyed', 'cube', cube, [0, 1, 0], clip, 0, .12))
+        self.assertTrue(check_contact('keyed', 'cube', cube, [0, 1, 0], clip, 0, .05))
+        # An authored hop is keyed, so its lift stays on the line between its keys and is not a contact drift.
+        clip['tracks'] = [dict(bone=0, channel='position', keys=[[0, 0, 0, 0], [.5, 0, 2, 0], [1, 0, 0, 0]])]
+        self.assertFalse(check_contact('hop', 'cube', cube, [0, 1, 0], clip, 0, .01))
+
+    def test_support_parts_leave_out_decal_cards(self):
+        import runpy
+        support = runpy.run_path(str(pipeline.ROOT/'standards/yukkuri-library/motions/variants/contact-safe/author.py'))['support_part']
+        # Decal cards reach past the curved skin with transparent corners (rounded_rump_mark: 20 of 32 x 32 texels opaque).
+        for name in ('rounded_rump_mark', 'bean_rear_mark', 'face_mouth', 'face_tear_left', 'puff_left'):
+            self.assertFalse(support(dict(name=name, anatomy='')), name)
+        self.assertFalse(support(dict(name='mamu', anatomy='mamu')))
+        for name in ('rounded_body_surface', 'house_rump_core', 'bow_hem_-1', 'back_lock_0', 'tied_lock_1'):
+            self.assertTrue(support(dict(name=name, anatomy='')), name)
+
+    def test_support_points_add_only_the_painted_texels_of_marks(self):
+        import runpy
+        import numpy as np
+        from placement_fit import fitted
+        author = runpy.run_path(str(pipeline.ROOT/'standards/yukkuri-library/motions/variants/contact-safe/author.py'))
+        mesh = fitted(pipeline.ROOT/'src/main/resources/assets/mcyukkuri/yukkuri/reimu.json')
+        mark = next(p for p in mesh['parts'] if p['name'] == 'rounded_rump_mark')
+        inked = author['painted_points'](mesh, mark)
+        raw = np.array(mesh['vertices'][mark['start']*8:(mark['start']+mark['count'])*8]).reshape(-1, 8)
+        self.assertTrue(inked)
+        self.assertGreater(len(raw), 0)
+        # The card's rectangle is not all ink: fewer painted corners than a full 33 x 33 lattice, all within its box.
+        self.assertLess(len(inked), 33*33)
+        self.assertGreaterEqual(min(p[1] for p in inked), raw[:, 1].min()-1e-6)
+        self.assertLessEqual(max(p[1] for p in inked), raw[:, 1].max()+1e-6)
+
     def test_tilt_gate_composes_root_and_body_motion(self):
         from motion_gate import check_body
         data = dict(bones=[dict(name='root'), dict(name='body_motion')])

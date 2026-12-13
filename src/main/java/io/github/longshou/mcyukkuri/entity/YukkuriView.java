@@ -7,6 +7,7 @@ import io.github.longshou.mcyukkuri.headwear.PlacedHatView;
 import io.github.longshou.mcyukkuri.life.NestLayout;
 import io.github.longshou.mcyukkuri.motor.geom.SeparationStep.Turn;
 import io.github.longshou.mcyukkuri.motor.Held;
+import io.github.longshou.mcyukkuri.pose.Clips;
 import io.github.longshou.mcyukkuri.subspecies.SubspeciesLife;
 import java.util.List;
 import java.util.Optional;
@@ -92,6 +93,12 @@ public interface YukkuriView {
 
     String getAnimationId();
     long getAnimationStartTick();
+    default Clips.Frame bodyFrame(float elapsed) { return bodyFrame(getAnimationId(), elapsed, elapsed); }
+    default Clips.Frame bodyFrame(String action, float elapsed, float clipTime) {
+        return action.equals(YukkuriAction.COWER.id())
+                ? Clips.Frame.cower(action, elapsed, (float) YukkuriAction.COWER.duration(), growthScale(), getUUID())
+                : new Clips.Frame(action, clipTime);
+    }
     /** Synchronized presentation row; its clock is the animation start tick. */
     String getMomentId();
     /** Synchronized current action id of the body driver ("" when idle); never read from the server component. */

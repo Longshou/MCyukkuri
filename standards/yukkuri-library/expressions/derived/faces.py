@@ -10,7 +10,7 @@ eye replaced by a flat lid line in the eye's own darkest colour). The teary atla
 taken from the same model's neutral atlas; geometry is unchanged (teary has no expression patch).
 
 afraid: the teary face's worried brows with the surprise atlas's wide eyes, each given a small dark pupil at its centre
-(shrunken pupils), the mouth redrawn as a pressed, trembling zigzag line of the same width and colour, and no tears.
+(shrunken pupils), the mouth redrawn as a continuous trembling wave line of the same colour, and no tears.
 
 Excited-leak faces (the manga look the user picked: huge round glossy eyes, a small open mouth, a hatched blush), each
 eye redrawn as one big round wet eye in the model's own outline, iris, lower-reflection and catch-light colours, the
@@ -106,6 +106,23 @@ def pupil(image, box, scale):
             if px[x, y][3] >= 128: px[x, y] = dark
 
 
+# Continuous 4-connected trembling mouth on the standard 14x12 mouth grid (E13).
+TREMBLE_GRID = (
+    '..............',
+    '..............',
+    '..............',
+    '..............',
+    '...WWW..WWW...',
+    '..WW.WWWW.WW..',
+    '..............',
+    '..............',
+    '..............',
+    '..............',
+    '..............',
+    '..............',
+)
+
+
 def tremble_mouth(image, box, scale):
     px = image.load(); x0, y0, x1, y1 = box
     cells = [(x, y) for y in range(y0, y1) for x in range(x0, x1) if px[x, y][3] >= 128]
@@ -114,18 +131,17 @@ def tremble_mouth(image, box, scale):
     for x, y in cells: px[x, y] = (0, 0, 0, 0)
     # Match the standard 14x12 mouth grid so predators (112x96 mouth box) and standard bodies (28x24) get the same weight.
     unit = max(1, round((x1 - x0) / 14))
-    cols = 8
-    width = cols * unit
-    left = max(x0, (x0 + x1 - width) // 2)
-    centre = y0 + round((y1 - y0) * .45)
-    for col in range(cols):
-        up = col % 2
-        for dx in range(unit):
-            x = left + col * unit + dx
-            if not (x0 <= x < x1): continue
+    ox = x0 + ((x1 - x0) - 14 * unit) // 2
+    oy = y0 + ((y1 - y0) - 12 * unit) // 2
+    for gy, row in enumerate(TREMBLE_GRID):
+        for gx, ch in enumerate(row):
+            if ch == '.': continue
             for dy in range(unit):
-                y = centre - up * unit + dy
-                if y0 <= y < y1: px[x, y] = dark
+                y = oy + gy * unit + dy
+                if not (y0 <= y < y1): continue
+                for dx in range(unit):
+                    x = ox + gx * unit + dx
+                    if x0 <= x < x1: px[x, y] = dark
 
 
 def big_eye(image, source, box):
@@ -289,7 +305,7 @@ def outputs():
         data = io.BytesIO(); image.save(data, format='PNG'); files[path] = data.getvalue()
         marks[path.stem] = {'runtime': path.relative_to(ROOT).as_posix(), 'sha256': hashlib.sha256(data.getvalue()).hexdigest()}
     manifest = {'status': 'pending_user_review', 'origin': 'project design', 'recipe': {'sad': 'teary atlas, tear and mouth-effect cells from neutral, top quarter of each eye under a flat lid line',
-                           'afraid': 'teary atlas, tear and mouth-effect cells from neutral, eyes from surprise with a small dark pupil, a pressed zigzag mouth',
+                           'afraid': 'teary atlas, tear and mouth-effect cells from neutral, eyes from surprise with a small dark pupil, a continuous trembling mouth',
                            'leak_startle': 'neutral atlas, surprise brows, flushed_smile blush, big round wet eyes in the neutral eye colours, a small round open mouth, the first spurt',
                            'leak_flow': 'neutral atlas, teary brows and welling tears, flushed_smile blush, big round wet eyes, a wide open mouth with the tongue, one stream from the mamu site on the centre line (none where the mamu site lies below the decal: bean, house, deibu)',
                            'leak_wet': 'textures/props/body_wounds, sole projection: a small outlined pale wet edge at the front base under the stream, worn with leak_flow and kept with its stream until it dries',

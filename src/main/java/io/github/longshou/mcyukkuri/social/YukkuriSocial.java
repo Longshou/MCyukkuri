@@ -267,6 +267,9 @@ public final class YukkuriSocial implements MotorOwner {
         quarrelUntil = entity.level().getGameTime() + QUARREL_MEMORY;
         GameplayLog.event(entity, "social", "quarrel recorded peer={} until={}", peer.getUUID(), quarrelUntil);
     }
+    public boolean remembersQuarrelWith(YukkuriEntity peer) {
+        return peer.getUUID().equals(quarrelPeer) && entity.level().getGameTime() < quarrelUntil;
+    }
     /** The warm one makes up: a recognised, reachable, not-feared peer of a live quarrel, still above the hostile line. */
     private YukkuriEntity quarrelToMend() {
         if (quarrelPeer == null) return null;

@@ -96,10 +96,22 @@ class StateOverridesTest {
         }
     }
 
-    @Test void everyWaterPhaseKeepsItsOldFace() {
+    @Test void deliberateSwimKeepsItsOldFaces() {
         for (boolean aquatic : new boolean[] {false, true})
             for (var phase : List.of("IDLE", "IMPACT", "STRUGGLE", "EXHAUSTED", "RECOVER", "UNKNOWN"))
-                assertEquals(oldWaterFace(aquatic, phase), StateOverrides.waterFace(aquatic, phase), aquatic + " " + phase);
+                assertEquals(oldWaterFace(aquatic, phase), StateOverrides.waterFace(aquatic, phase, false), aquatic + " " + phase);
+    }
+
+    @Test void startledSwimmerStrugglesAndRecoversWithoutSmiling() {
+        for (boolean aquatic : new boolean[] {false, true})
+            for (var phase : List.of("IDLE", "IMPACT", "STRUGGLE", "EXHAUSTED", "RECOVER", "UNKNOWN")) {
+                String expected = switch (phase) {
+                    case "STRUGGLE" -> "horrified";
+                    case "RECOVER" -> "teary";
+                    default -> oldWaterFace(aquatic, phase);
+                };
+                assertEquals(expected, StateOverrides.waterFace(aquatic, phase, true), aquatic + " " + phase);
+            }
     }
 
     @Test void everyClipFallbackKeepsItsOldFace() {
@@ -130,16 +142,19 @@ class StateOverridesTest {
     @Test void theChainHeadsAreTheOldOnes() {
         var order = StateOverrides.order();
         assertEquals(List.of("stiff", "seizure"), order.subList(0, 2), "the cold and the broken mind still come before every hold");
-        assertEquals(47, order.size());
+        assertEquals(50, order.size());
         var full = order.indexOf("mouth.full");
         var fullWorried = order.indexOf("mouth.full_worried");
         for (var above : List.of("pain", "spicy", "chilled", "water.flight", "water.other")) assertTrue(order.indexOf(above) < full, above + " outranks the full mouth");
         for (var below : List.of("aftermath.teary", "weak", "tired.sleepy", "rest")) {
             assertTrue(full < order.indexOf(below), "the full mouth outranks " + below);
             assertTrue(fullWorried < order.indexOf(below), "the worried full mouth outranks " + below);
+            assertTrue(order.indexOf("mouth.grip") < order.indexOf(below), "holding food outranks " + below);
         }
         assertEquals("mouth_full", StateOverrides.face("mouth.full"));
         assertEquals("mouth_full_worried", StateOverrides.face("mouth.full_worried"));
+        assertEquals("pursed", StateOverrides.face("mouth.grip"));
+        assertTrue(StateOverrides.bypass("mouth.grip"));
         assertEquals("horrified", StateOverrides.face("mouth.open_troubled"));
         assertEquals("open_smile", StateOverrides.face("mouth.open_calm"));
         assertFalse(StateOverrides.bypass("mouth.full"));
@@ -147,5 +162,12 @@ class StateOverridesTest {
         assertFalse(StateOverrides.bypass("mouth.open_troubled"));
         assertFalse(StateOverrides.bypass("mouth.open_calm"));
         assertEquals("pursed", StateOverrides.face("breathless"), "out of breath is effort, never a squeezed-eye pain wince");
+        // The instant of a hit (E12) outranks effort, a held reaction and every body state below the hold of a pin, and passes the gate.
+        assertEquals("impact_teary", StateOverrides.face("struck.wound"));
+        assertEquals("impact", StateOverrides.face("struck.knock"));
+        for (var hit : List.of("struck.wound", "struck.knock")) {
+            assertTrue(StateOverrides.bypass(hit), hit);
+            assertTrue(order.indexOf("pinned.held") < order.indexOf(hit) && order.indexOf(hit) < order.indexOf("breathless"), hit + " comes just before breathless");
+        }
     }
 }

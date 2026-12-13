@@ -24,6 +24,35 @@ class TakeoffLipTest {
         assertEquals(0, TakeoffLip.held(.08, .4), 1e-9);
     }
 
+    @Test void descendingBelowTakeoffCannotCreateOrEnlargeALip() {
+        assertEquals(0, TakeoffLip.lifted(0, -.09, 0, 0, true), 1e-9);
+        assertEquals(.05, TakeoffLip.held(.05, -.09), 1e-9);
+        assertEquals(.03, TakeoffLip.lifted(0, -.09, .03, 0, true), 1e-9);
+    }
+
+    @Test void aBankDescentMustClearTheEdgeWithTheWholeBody() {
+        // At a low brim stop the last fractional tick can leave the trailing edge just over the bank.
+        double half = .080000005;
+        var from = new Vec(-.10500000566, 0, 0);
+        ArcSolver.Clearance sweep = points -> {
+            double previous = 0;
+            for (var p : points) {
+                double feet = p.y() + TakeoffLip.lifted(0, p.y(), 0, 0, p.y() < previous);
+                if (from.x() + p.x() < half && feet < 0) return false;
+                previous = p.y();
+            }
+            return true;
+        };
+        assertInstanceOf(ArcSolver.Blocked.class, ArcSolver.lowest(from, new Vec(.079924, -.09, 0), .31, .39, .45, sweep));
+        assertInstanceOf(ArcSolver.Plan.class, ArcSolver.lowest(from, new Vec(.19, -.09, 0), .31, .39, .45, sweep));
+
+        // The intended stop itself clears the edge. The lowest arc lands short, so the solver must rise farther.
+        double scale = .4472135988;
+        var stop = new Vec(.0804961170, -.0949441209, 0);
+        var plan = assertInstanceOf(ArcSolver.Plan.class, ArcSolver.lowest(from, stop, .31, .39, scale, sweep));
+        assertTrue(plan.apex() > .08 * scale);
+    }
+
     @Test void aSunkStartThatAWallBlocksFromTheSideStillFailsTheSolver() {
         double width = .8, x = -.3, feet = -.08;
         double lip = TakeoffLip.lift(l -> !sunk(x, width, feet + l));

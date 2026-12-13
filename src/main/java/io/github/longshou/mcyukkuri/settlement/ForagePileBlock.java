@@ -56,10 +56,11 @@ public final class ForagePileBlock extends Block implements EntityBlock {
         if (!player.getMainHandItem().isEmpty()) return InteractionResult.PASS;
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof ForagePileBlockEntity pile) {
             if (player.isSecondaryUseActive()) {
+                int before = pile.food();
                 var portion = pile.raid();
                 if (!portion.isEmpty()) {
                     if (!player.getInventory().add(portion)) player.drop(portion, false);
-                    PileTheft.report((ServerLevel) level, pile, player);
+                    PileTheft.report((ServerLevel) level, pile, player, before);
                 }
             } else player.displayClientMessage(Component.translatable("shelter.mcyukkuri.pile.inspect", pile.food(), pile.capacity()), true);
         }
@@ -68,7 +69,7 @@ public final class ForagePileBlock extends Block implements EntityBlock {
     /** A player who breaks a stocked heap is a thief to its keepers; a heap that only loses its footing is not reported. */
     @Override public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof ForagePileBlockEntity pile && pile.food() > 0)
-            PileTheft.report((ServerLevel) level, pile, player);
+            PileTheft.report((ServerLevel) level, pile, player, pile.food());
         return super.playerWillDestroy(level, pos, state, player);
     }
     /** A standalone heap (one with a keeper and no shelter) is cleared once empty and spoils a portion now and then, slower than a nest's store. */

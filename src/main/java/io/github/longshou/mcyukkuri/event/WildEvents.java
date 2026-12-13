@@ -76,7 +76,6 @@ public final class WildEvents {
                 var arc = Arc.byId(card);
                 yield arc != null && arc.optionalPerformance();
             }
-            case EXPEDITION -> true;
             default -> false;
         };
     }
@@ -161,8 +160,7 @@ public final class WildEvents {
             var kin=peers.stream().filter(p -> Bonds.careKin(e, p)&&friendly(e,p)).limit(3).toList();
             if(!kin.isEmpty()&&begin(Kind.ADOPTION,e,kin,player)!=null)return;
         }
-        if(GroupCards.discover(e,peers))return;
-        Expedition.discover(e,peers);
+        GroupCards.discover(e,peers);
     }
     public static void tick(ServerTickEvent.Post event) {
         var data=WildEventData.get(event.getServer().overworld());
@@ -213,14 +211,13 @@ public final class WildEvents {
         // Badge arcs keep their own (action-tolerant) safety checks: they play actions that the generic test would read as danger.
         if(s.kind==Kind.BADGE_ARC && s.phase!=Phase.SEPARATED){BadgeArcs.advance(level,s,loaded);return;}
         if(loaded.stream().anyMatch(e -> !safe(e))) { finish(level,s,Phase.INTERRUPTED,"danger_or_unavailable");return; }
-        if(loaded.stream().anyMatch(e -> e.blockPosition().distSqr(s.origin.pos())>(Expedition.far(s)?144*144:64*64))) {finish(level,s,Phase.INTERRUPTED,"left_region");return;}
+        if(loaded.stream().anyMatch(e -> e.blockPosition().distSqr(s.origin.pos())>64*64)) {finish(level,s,Phase.INTERRUPTED,"left_region");return;}
         s.ticks++;s.phaseTicks++;data.setDirty();
         if(s.phase==Phase.SEPARATED) {
             if(s.phaseTicks%60==1)for(var e:loaded)e.showReaction(e.mind().feeling().sorrowFace(),"wait_family",FaceTier.Tier.SHORT);
             if(s.phaseTicks>=180)finish(level,s,Phase.INTERRUPTED,"separation_observed");
             return;
         }
-        if(s.kind==Kind.EXPEDITION){Expedition.advance(level,s,loaded);return;}
         if(s.kind==Kind.CARD){GroupCards.advance(level,s,loaded);return;}
         if(s.kind==Kind.ABANDONMENT) {
             var e=loaded.getFirst();boolean attached=e.life().personality().trust(s.player)>=BondLevels.TRUST_FAMILIAR;

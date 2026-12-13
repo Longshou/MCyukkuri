@@ -15,6 +15,13 @@ from cases import record, state, log
 
 
 class InventoryAuthority(unittest.TestCase):
+    def test_finding_and_storing_one_shard(self):
+        shard = {'item': 'minecraft:amethyst_shard', 'n': 1}
+        for count in (1, 0, 2):
+            rows = [state(0, hold={'mouth': [shard]}), state(1, hold={'treasure': [shard] * count})]
+            failures = [f['items'] for f in checks.ledger([], timeline.states(rows)) if f['verdict'] == 'fail']
+            self.assertEqual(failures, [] if count == 1 else [{shard['item']: count - 1}])
+
     def test_one_leaf_store_can_contain_several_stacks(self):
         leaves = [{'item': 'minecraft:oak_leaves', 'n': 1}, {'item': 'minecraft:birch_leaves', 'n': 2}]
         rows = [state(t, hold={'mouth': [copy.deepcopy(leaves)]}) for t in (0, 1)]

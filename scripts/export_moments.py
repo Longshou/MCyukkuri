@@ -142,6 +142,9 @@ def validate_holds(data):
         if band['tail'] <= 0:
             raise ValueError(f'holds {name}: tail must be positive')
         previous = band['hi']
+    struck = data['struck']
+    if not 10 <= struck['lo'] < struck['hi']:
+        raise ValueError('holds struck: lo must be at least the 10-tick floor a face needs to read, below hi')
     fade = data['fade']
     if not 0 < fade['share'] <= 1 or not 0 < fade['min'] <= fade['max']:
         raise ValueError('holds fade: share in (0,1], 0 < min <= max')

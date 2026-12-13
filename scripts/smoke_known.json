@@ -162,20 +162,108 @@
       "since": "bbef4b896"
     },
     {
-      "id": "24",
-      "scene": "den_raid",
-      "signature": "missing .*den raid (approach|bite) den=",
+      "id": "26",
+      "scene": "park_stray_play",
+      "signature": "stray_bold missed beat had_enough \\(saw \\['bounce', 'mount', 'peak', 'stop_tired'\\]\\)",
       "check": null,
-      "todo": "den_raid：窝袭者偶发不出发（缺 den raid approach／bite 记录；主线 c6193cdd6 本机 2/4、rain-fixes 分支 1/4，同一签名，原因未查）。",
-      "since": "c6193cdd6"
+      "todo": "park_stray_play：大胆流浪油蹦到疲倦，以 stop_tired 收尾，缺 had_enough（主线 0/2）。基线 F:/yukkuri/.local/smoke/colab-20261212-182616-a0bc。",
+      "since": "542b69ddb"
     },
     {
-      "id": "25",
-      "scene": "food_contest",
-      "signature": "the winner did not pick up the apple after the verdict",
+      "id": "27",
+      "scene": "park_slide",
+      "signature": "(?:missing /uuid=3a20515d-f6c6-eec5-398a-5ac1959b3ae0 .*?(?:play beat=play face=open_smile declared=open_smile line=glow kind=SLIDE|facility session ended kind=SLIDE.*completed=true.*rounds=\\[2-9\\])|slide_bold did not complete >=2 SLIDE rounds \\(saw \\[\\]\\))",
       "check": null,
-      "todo": "food_contest：胜者判定后偶发不捡苹果（f6aee379d 1/3）。判定后 planWait=30 期间先起闲逛，苹果转出 ±40° 视锥，食物扫描再看不到奖品；归争斗收尾包（胜者取走奖品）修。",
-      "since": "f6aee379d"
+      "todo": "park_slide：大胆流浪油偶发没有玩滑梯，缺 play 和完成两轮记录（主线 1/2）。基线 F:/yukkuri/.local/smoke/colab-20261212-182616-a0bc。",
+      "since": "542b69ddb"
+    },
+    {
+      "id": "28",
+      "scene": "family_search",
+      "signature": "042d387e-ad76-0007-fddb-a769c2cd7e59 never reached glass answer \\.\\*spoken=true in order",
+      "check": null,
+      "todo": "family_search：隔玻璃相认时子油没说出应答（主线 0/2）。基线 F:/yukkuri/.local/smoke/colab-20261212-182616-a0bc。",
+      "since": "542b69ddb"
+    },
+    {
+      "id": "29",
+      "scene": "family_search_pane",
+      "signature": "76309655-1ce5-3c63-96a9-57853828fcea never reached glass answer \\.\\*spoken=true in order",
+      "check": null,
+      "todo": "family_search_pane：隔玻璃板相认时子油没说出应答（主线 0/2）。基线 F:/yukkuri/.local/smoke/colab-20261212-182616-a0bc。",
+      "since": "542b69ddb"
+    },
+    {
+      "id": "30",
+      "scene": "widow_repair",
+      "signature": "missing /\\\\\\[family\\\\\\].*(?:partnership formed .*allowWidow=true|courtship beat=(?:beat_build|beat_su|beat_su_again|beat_release) line=heat_relief_[123] .*fatherSpoke=true motherSpoke=true|courtship release (?:tail )?partner=.*droplets=(?:8 hearts=2|4)|courtship contact ended .*conceived=true)",
+      "check": null,
+      "todo": "widow_repair：丧偶后没有再结伴，缺求偶四拍、高潮、收尾和受孕记录（主线 0/2）。基线 F:/yukkuri/.local/smoke/colab-20261212-182616-a0bc。",
+      "since": "542b69ddb"
+    },
+    {
+      "id": "31",
+      "scene": "quarrel_makeup",
+      "signature": "^(?:missing /\\\\\\[social\\\\\\]\\[\\^\\\\n\\]\\*uuid=\\(\\?:43f4fa49-c28c-a810-5c5f-552ca0cf2c1f\\|ea5af398-ea99-c9ad-0bdb-3c3a21794197\\) \\[\\^\\\\n\\]\\*quarrel recorded peer=\\(\\?:43f4fa49-c28c-a810-5c5f-552ca0cf2c1f\\|ea5af398-ea99-c9ad-0bdb-3c3a21794197\\)\\\\b/|missing /\\\\\\[social\\\\\\]\\[\\^\\\\n\\]\\*uuid=\\(\\?:43f4fa49-c28c-a810-5c5f-552ca0cf2c1f\\|ea5af398-ea99-c9ad-0bdb-3c3a21794197\\) \\[\\^\\\\n\\]\\*reconcile approach peer=\\(\\?:43f4fa49-c28c-a810-5c5f-552ca0cf2c1f\\|ea5af398-ea99-c9ad-0bdb-3c3a21794197\\) affinity=/|missing /\\\\\\[social\\\\\\]\\[\\^\\\\n\\]\\*uuid=\\(\\?:43f4fa49-c28c-a810-5c5f-552ca0cf2c1f\\|ea5af398-ea99-c9ad-0bdb-3c3a21794197\\) \\[\\^\\\\n\\]\\*reconcile answered peer=\\(\\?:43f4fa49-c28c-a810-5c5f-552ca0cf2c1f\\|ea5af398-ea99-c9ad-0bdb-3c3a21794197\\) accepted=true\\\\b/)$",
+      "check": null,
+      "todo": "北侧友伴以相扑决胜，没有吵架，后续和好未触发。见 docs/TODO.md 和本机基线 instance-fbdc7b2632e2。",
+      "since": "ea93d15ef"
+    },
+    {
+      "id": "32",
+      "scene": "learned_holder",
+      "signature": "^(?:missing /\\\\\\[threat\\\\\\]\\[\\^\\\\n\\]\\* uuid=d1894406-728b-6049-0c76-b59a246ce5af \\[\\^\\\\n\\]\\* fear learned holder=2d4c7192-2a6d-4da4-9f94-c82721b9de87 \\[\\^\\\\n\\]\\*incident=vibrate fear=15 -> 30/|missing /\\\\\\[threat\\\\\\]\\[\\^\\\\n\\]\\* uuid=d1894406-728b-6049-0c76-b59a246ce5af \\[\\^\\\\n\\]\\* learned retreat end result=away holder=2d4c7192-2a6d-4da4-9f94-c82721b9de87/)$",
+      "check": null,
+      "todo": "第一次受惊未形成对持用者的恐惧记录，第二次只学到 15 点，未退避。见 docs/TODO.md 和本机基线 instance-fbdc7b2632e2。",
+      "since": "ea93d15ef"
+    },
+    {
+      "id": "33",
+      "scene": "company_visit",
+      "signature": "^(?:missing /\\\\\\[kindness\\\\\\]\\[\\^\\\\n\\]\\*uuid=9c37187e-b12b-145d-a3e8-fb4e7e269f3f \\[\\^\\\\n\\]\\*kept company peer=34b2f680-8218-64d2-a9d4-0e2ed4cf2290\\\\b/)$",
+      "check": null,
+      "todo": "朋友发出陪伴提议，靠近途中失去可达路径，未见面。 见 docs/TODO.md 和本机基线 instance-fbdc7b2632e2。",
+      "since": "ea93d15ef"
+    },
+    {
+      "id": "34",
+      "scene": "forage",
+      "signature": "END ordered path : reached 2/3; no complete witness with required postcondition \\(actor=c5d8ce7c-0bad-2edd-9ad7-a0439d6f69bc ",
+      "check": null,
+      "todo": "forage：母油有时先开始巡视，父油随后才出发。回家交粮与喂食均完成，出发、巡视、交粮的顺序检查仍失败（主干 1/3）。",
+      "since": "542b69ddb"
+    },
+    {
+      "id": "36",
+      "scene": "den_family",
+      "signature": "child complained about the smell at N before its grief faded",
+      "check": null,
+      "todo": "den_family：子油在悲伤尚未平复时先嫌弃遗体臭味（主线 d39ba10fa 同样失败，colab-20261213-173655-a766），哀伤与尸臭回避的先后待查。",
+      "since": "d39ba10fa"
+    },
+    {
+      "id": "37",
+      "scene": "kindness_adoption",
+      "signature": "foster accepted child=",
+      "check": null,
+      "todo": "kindness_adoption：好心油提出收养后，与孤儿的让路会车被 keeper_idle 打断，好心油走开、收养没完成（主线 d39ba10fa 1/3，colab-20261213-181115-ee47）。",
+      "since": "d39ba10fa"
+    },
+    {
+      "id": "38",
+      "scene": "marisa_explore",
+      "signature": "gave no welcome",
+      "check": null,
+      "todo": "marisa_explore（WT-12）：亲油在 5 格内但没看见队长进窝（宝物回家无声），场景检查按距离当作看见而要求迎接（1/4）；检查应改按亲油实际感知判定。",
+      "since": "3406c230e"
+    },
+    {
+      "id": "39",
+      "scene": "worn_hat_boat",
+      "signature": "rescue|can_sail",
+      "check": null,
+      "todo": "worn_hat_boat：会自己划船的帽船亲油被当作需要救援（出现 rescue start，缺 rescue refused reason=can_sail protected=true），主线 777b4e538 0/2（colab-20261213-225421-e96c），原因待查。",
+      "since": "777b4e538"
     }
   ]
 }

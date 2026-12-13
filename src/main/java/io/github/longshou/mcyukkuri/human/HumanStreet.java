@@ -318,10 +318,10 @@ final class HumanStreet {
                         && npc.isWithinRestriction(crop) && Senses.sees(npc, y) && Senses.sees(npc, crop.getCenter(), crop, CELL))
                 .stream().min(Comparator.comparingDouble(y::distanceToSqr)).orElse(null);
         if (witness == null) return;
-        witness.street.expulsionCue(y, crop, "crop");
+        witness.street.warn(y, "crop");
         GameplayLog.event(witness, "npc-care", "action=street_warn target={} health={} site={} attitude={}",
                 y.getUUID(), y.getHealth(), crop, witness.attitude());
-        y.life().warnedAtCrop();
+        y.life().warnedAtCrop(witness.getUUID(), crop);
         witness.street.prepareCropShoo(y);
     }
 
@@ -403,10 +403,14 @@ final class HumanStreet {
     }
 
     private void expulsionCue(YukkuriEntity thief, BlockPos site, String line) {
+        warn(thief, line);
+        Expulsion.driveOff(thief, npc, site);
+    }
+
+    private void warn(YukkuriEntity thief, String line) {
         rememberScold(thief);
         npc.level().broadcastEntityEvent(npc, FROWN_EVENT);
         cue(npc, thief, npc.attitude() == HumanNpc.Attitude.CRUEL ? "chase" : line);
-        Expulsion.driveOff(thief, npc, site);
     }
 
     private boolean crowding(YukkuriEntity y) {

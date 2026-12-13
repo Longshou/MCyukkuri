@@ -35,6 +35,8 @@
 
 ## 已踩过的坑
 
+- 被抢后生闷气用的 `down_angry` 属于 `sulk`。选脸时连同起因一起查，动作能配这张脸也可能过不了事件入口的检查。
+
 - 相扑出力循环曾写成 `smug / puff_open / endure / puff_open / smug`，每 0.18 秒换一次，且 `puff_open` 的眼睛比 `smug` 高 1.36 单位：眼睛上下跳、闪烁。改为整段 `smug`。
 - 推挤（`push`）、挣扎（`struggle`）同样把 `angry` 与 `puff` 交替，每次跳 1.32 单位：改为整段 `angry`。
 - 演出行与片段各存一份相同的脸：只改一处会让另一处继续闪；检查器把它们当同一份，改时一起改。
@@ -49,6 +51,7 @@
 - 干活／划水／拨水类循环片段不用微笑或咀嚼脸：`bank_beckon`、`water_beckon`、`boat_paddle`、`boat_paddle_braid` 曾套用 `closed_smile / chewing_closed / closed_smile`，观感像在笑或嚼东西而非干活；按第 4 条改为整段保持一张脸。用户 12-11 定规（演出准则 E3）：真正的划船／划水用普通脸，`boat_paddle`、`boat_paddle_braid` 用 `neutral`；干活与拨水片段（`bank_beckon`、`water_beckon`）用抿嘴专注脸 `pursed`，学的仿划（`kid_mimic_paddle`）保留 `pursed`。
 - 帽船如厕（`boat_toilet`）原整段 `chewing_closed`，在帽船摇臀舞里像在咀嚼（用户 12-11，PD-46）；改用陆地如厕片段两次用力时的闭眼鼓腮 `puff`（`interactions/toilet-contact/recipe.json` 的 `toilet`），不再用咀嚼脸。
 
+- 受击瞬间的脸不写进任何片段或演出行：`YukkuriDamage` 唯一入口经 `PresentationArbiter.struck` 起一段 12～24 tick 的受击脸（状态 `struck.wound` 含泪 `impact_teary`、`struck.knock` 只挤眼 `impact`，数据在 `state_overrides.json` 与 `holds.json` 的 `struck`），排在喘气 `breathless` 之上，之后才轮到逃跑、僵住等反应脸。自主摇臀舞整段只用 `behavior_rump_dance` 的 `happy`：舞前由 `RumpDance.Facts.gloomy` 问脸闸能否露出舞脸，刚哭、刚吓、刚挨打的低谷没回升前个体不起舞，不在片段里替它换成 `pursed` 或低一级的笑脸（用户 12-11，E11）。
 - 帽船摇臀舞（`boat_rump_dance`）前扑把脸埋进帽里，正面几乎看不见脸：仍整段只用一张 `open_smile`（与 `rump_dance` 同一张，第 4 条），不为“看不见”改成闭眼或省掉脸；一次性片段（倾入、三次甩、坐回）也不在坐回那拍换脸，收尾的满足脸由会话结束时的 `satisfied` 反应给出。
 
 ## 补充规则
@@ -66,3 +69,5 @@
 - 片段的 `faces` 只有仲裁器读这段片段时才显示：帽船取货（`boat_cargo_fetch`）原先没有仲裁分支，写进片段的脸从未出现，玩家看到的是活动脸。补分支并登记 `clip_faces` 后，咬取前用张嘴 `chewing`、咬取后抿嘴 `pursed`（各 0.5 秒，眼位差 0.16）；脸须随真实状态变化的拍（口含 2 份起改 `mouth_full`）由仲裁器在 `ClipMarkers` 的咬取标记后按口部记录选，不写进时间线。
 - 写脸时先对片段的适配类：`PresentationFit.clipFor` 在显示处按脸的极性换片段，脸是负极性、片段适配类不收而它的 `else` 收时，玩家看到的是换上的片段（噗咕带生闷气的脸会变成甩头 `sulk`，不再是鼓腮）。`scripts/check_presentation.py` 现在对演出行、`clip_faces`、片段自带脸与能静态解析的 Java 调用重算这条规则，会换片段的写法直接失败。`cheek_puff` 按 M1 补 `threat` 标签（强度随标签升到 3，去掉 `sulk`）；`threat_display` 收 `indignant` 与 `contempt`，噗咕可带生气或嘲讽的脸，但生闷气与眼红仍换 `sulk`；`behavior_window_envy` 的噗咕段按第 4 条整段一张 `puff_open`，眼红留给后面的 `ignore` 步。
 - 帽檐依偎发抖（`kid_brim_huddle`）的呼吸与吸气时的轻抖是同一个重复动作，按第 4 条整段只用受冻脸 `cold`（自带 A/`_b` 帧，适配类 `affection` 收 `chilled`）；每圈一次转过脸抬眼看亲油只靠身体偏航（70°）与抬头表达，不为这一瞥换脸，循环首尾同脸、眼位零跳变；亲油的另一半 `boat_shelter` 同样整段一张担心脸 `confused_small`（适配类 `care` 收 `worry`），回应那一瞥只靠低头。
+- 仰面倒地（`supine_slide`／`supine_getup`）的脸只跟三拍走：撞地与被拖滑整段闭眼含泪 `impact_teary`，减速末段睁眼慌张 `afraid` 并带进挣扎片段（片段交接不换脸），两次摇晃整段保持 `afraid`（第 4 条），最后一次翻身与落回底面闭眼用力 `landing`，站稳后 `teary`；每段 ≥0.55 秒，进出睁眼脸都经闭眼脸。初稿在静止后才睁眼，`afraid` 只剩 0.45 秒被检查器拦下，改为减速末段（0.85 秒）睁眼。
+- 探险的张望、欢跳与招伴分别用 `look_around`、`joy_hop`、`call_child`。语义演出行每行只收一个片段，同一件事的连续两拍按事实分别选行。检查器会逐行核对首张脸与起因的适配，期待玩乐时的 `open_smile` 和 `sparkle` 都适合 `play`，家人目送时的 `look_down` 和 `confused_small` 都适合 `wait`。

@@ -498,8 +498,12 @@ final class YukkuriSync {
         owner.getEntityData().set(HELD_PLACE, new CompoundTag());
         sentHeld.invalidate();
     }
-    void resetLoadedPresentation() {
-        setAnimation(YukkuriAction.IDLE, true);
+    void resetLoadedPresentation(CompoundTag tag) {
+        // The terror course survives unload. Resume its actual clip age, including an unfinished first peek.
+        if (tag.contains("YukkuriCowerTicks")) {
+            animationId(YukkuriAction.COWER.id());
+            animationStart(owner.level().getGameTime() - tag.getLong("YukkuriCowerTicks"));
+        } else setAnimation(YukkuriAction.IDLE, true);
         owner.getEntityData().set(EXPRESSION, "neutral");
         leakTrace(-1);
         syncAppearance();

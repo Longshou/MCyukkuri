@@ -3,6 +3,7 @@ package io.github.longshou.mcyukkuri.body;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.family.LiveBirthGeometry;
+import io.github.longshou.mcyukkuri.pose.Clips;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -44,17 +45,16 @@ public final class WoundPlacement {
         }
         return m.scale(1,y,1).scale(1f/16);
     }
-    private record PoseFrame(String action,float seconds) {}
-    private static PoseFrame poseFrame(YukkuriEntity e) {
+    private static Clips.Frame poseFrame(YukkuriEntity e) {
         boolean operated=!e.contactPose().equals("NONE")&&!e.contactPose().equals("SLIDE");
-        if(operated)return new PoseFrame("idle",0);
-        return new PoseFrame(e.getAnimationId(),Math.max(0,(e.level().getGameTime()-e.getAnimationStartTick())/20f));
+        if(operated)return new Clips.Frame("idle",0);
+        return e.bodyFrame(Math.max(0,(e.level().getGameTime()-e.getAnimationStartTick())/20f));
     }
-    public static Matrix4f[] pose(YukkuriEntity e){var frame=poseFrame(e);
-            return WoundSurface.get(e.subspecies().assetId()).pose(frame.action(),frame.seconds());}
+    public static Matrix4f[] pose(YukkuriEntity e){
+        return WoundSurface.get(e.subspecies().assetId()).pose(poseFrame(e));
+    }
     public static Matrix4f posedRoot(YukkuriEntity e) {
-        var frame = poseFrame(e);
-        return WoundSurface.get(e.assetId()).rootAt(frame.action(), frame.seconds());
+        return WoundSurface.get(e.assetId()).rootAt(poseFrame(e));
     }
     /** The first posed skin hit between a world contact point and a point inside this body. */
     public static Vec3 skinBetween(YukkuriEntity e, Vec3 from, Vec3 toward) {
@@ -69,8 +69,7 @@ public final class WoundPlacement {
         return hit == null || hit.distance() > length ? null : from.lerp(toward, hit.distance() / length);
     }
     public static WoundSurface.AttachmentLifts pregnancyLifts(YukkuriEntity e) {
-        var frame=poseFrame(e);
-        return WoundSurface.get(e.subspecies().assetId()).pregnancyLifts(frame.action(),frame.seconds(),e.hatMotion(),e.hatPhase(),e.livePregnancyProgress());
+        return WoundSurface.get(e.subspecies().assetId()).pregnancyLifts(poseFrame(e),e.hatMotion(),e.hatPhase(),e.livePregnancyProgress());
     }
     public static WoundSurface.Hit hit(YukkuriEntity e,DamageSource source){return hit(e,source,true);}
     /** Lowest posed tissue touching the supporting floor, including the body's actual rolling angle. */

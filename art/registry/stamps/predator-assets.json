@@ -4,30 +4,29 @@
   "path": "scripts/export_predator_assets.py",
   "args": [],
   "code": {
-    "scripts/export_predator_assets.py": "c9d7d4c920e97fe2b4ddf52ff06da215ddb3c3ea",
+    "scripts/export_predator_assets.py": "8fdad69da51e56705bd874b4dac6cc195fe482d3",
     "scripts/export_registry.py": "462ef7bdb985bd9b343bc491bdfa295d023628a9",
-    "standards/yukkuri-library/subspecies/predator/author_species.py": "2c0ff683cb95a8102e13861fc46e9d985a228c66",
+    "standards/yukkuri-library/subspecies/predator/author_species.py": "b62077fd88e41a819f670821e4e4cd2321c70742",
     "standards/yukkuri-library/subspecies/predator/species_geometry.py": "2f817bc5bb618370204717ccfa50ca21ffdcb935"
   },
   "inputs": {
     "buckets": {
-      "standards/yukkuri-library/subspecies/predator/": "433a27477567010b9ea315b8afc8069f0615bede8b4f6f1dd65120027ff90ac6",
-      "standards/yukkuri-library/subspecies/predator/assembled/flandre/": "ab2f9826a9d71add01597ee8ec2812a99134bbef744c75281ac059378fba7f61",
+      "standards/yukkuri-library/subspecies/predator/": "1051910c109c507a146bcb30edbbab4d73d1034db576bb45c29992ff550ef1d5",
+      "standards/yukkuri-library/subspecies/predator/assembled/flandre/": "c86112ede98df12ada54808abd03a045b05f543944fecd1918c821ef82316339",
       "standards/yukkuri-library/subspecies/predator/assembled/predator_remilia/": "8cbf5f0c895a10d1f7956ad7ea352160b8804a437e1cafdea115464dabd38405",
-      "standards/yukkuri-library/subspecies/predator/assembled/remilia/": "26facb1542f0d85ac40784e3195a5b8c1f4ee1c7e820621eeab16dab3639832d"
+      "standards/yukkuri-library/subspecies/predator/assembled/remilia/": "5f6a0b92144c27c241315f9ba4671cd7b506bed58484d4738eb304dbfe16a3e9"
     }
   },
   "outputs": {
     "files": {
-      "art/source/standard-runtime/flandre/animation-rig.json": "dc46c6caabf4fa20d580940db38642b584f821c2",
-      "art/source/standard-runtime/flandre/flandre.bbmodel": "cdc58dd82c3f940b601457b7e1cedccd90bb4cee",
-      "art/source/standard-runtime/remilia/animation-rig.json": "1ce39410616a5be3de2fa8de556e4b9bb0ba2d46",
-      "art/source/standard-runtime/remilia/remilia.bbmodel": "b246cd7fdfd1dc7193131fc2154383e3b200422e"
+      "art/source/standard-runtime/flandre/animation-rig.json": "004a3ccaddf4dab6ab1fdcad3fd163d7c84a0dd4",
+      "art/source/standard-runtime/flandre/flandre.bbmodel": "577d289fb12e389dda457188a361414f65809980",
+      "art/source/standard-runtime/remilia/animation-rig.json": "3e03c2fdc24659ad4a18fd2c76d8b42e7ca662a4",
+      "art/source/standard-runtime/remilia/remilia.bbmodel": "7a1ed1a12846bd6140ce08e62d3b94dd6b665833"
     }
   },
   "read_patterns": [
-    "art/source/standard-runtime/flandre/",
-    "art/source/standard-runtime/remilia/",
+    "standards/yukkuri-library/assembled/marisa/runtime.model.json",
     "standards/yukkuri-library/body-standard/anatomy.json",
     "standards/yukkuri-library/ecology/house-yukkuri/config.json",
     "standards/yukkuri-library/ecology/house-yukkuri/mesh_geometry.py",
@@ -36,37 +35,12 @@
   ],
   "reads": {
     "files": {
-      "art/source/standard-runtime/flandre/runtime.model.json": "2693a0d4eef1b3e9e1f66be6149af304095d76d2",
-      "art/source/standard-runtime/flandre/textures/angry.png": "be82c678ba84d09094a023627c02a399551d8f3d",
-      "art/source/standard-runtime/flandre/textures/biting.png": "10c11cb74cedf73aec267d7136229a139c0874b8",
-      "art/source/standard-runtime/flandre/textures/confused.png": "bd296c9a3c85f39f818fb6aa6394bc80fa039022",
-      "art/source/standard-runtime/flandre/textures/cry.png": "b799064c00874ad8ed92aeee017f726dcae47077",
-      "art/source/standard-runtime/flandre/textures/drool.png": "e5ae2b8257855bb0f80786c02ecd95a52d78f13b",
-      "art/source/standard-runtime/flandre/textures/happy.png": "3455ced491e76bb3e36343864f60ec48091f0f9e",
-      "art/source/standard-runtime/flandre/textures/neutral.png": "4a1b1e5f6d31f90b5680e3e77c3d6f53d3cec103",
-      "art/source/standard-runtime/flandre/textures/sleep.png": "a95595905d01daed16a0354ea033a3ae21c1c642",
-      "art/source/standard-runtime/flandre/textures/sleepy.png": "dae0e136277373756a9e0a3c9a12fb6b2c929b35",
-      "art/source/standard-runtime/flandre/textures/surprise.png": "22e88468368eaa12f6aae49d0f67a0f03d12515c",
-      "art/source/standard-runtime/flandre/textures/teary.png": "bad319ab44776d82ae176f132fddc657ed3e205f",
-      "art/source/standard-runtime/flandre/textures/yawn.png": "0884afd0a07bf73f554e9825ad4e14105b92fb19",
-      "art/source/standard-runtime/remilia/runtime.model.json": "b167f9f55622eb74897256bbe8a7b3e3dd74841c",
-      "art/source/standard-runtime/remilia/textures/angry.png": "f4510a2f8f814f6b032c28988db6ef8ed879120d",
-      "art/source/standard-runtime/remilia/textures/biting.png": "d08043ef950a4ffcd4dc52f622293bc35b632d7f",
-      "art/source/standard-runtime/remilia/textures/confused.png": "d428457c62806dbd5ce32677f123d3fdefa9c84d",
-      "art/source/standard-runtime/remilia/textures/cry.png": "75e5b26b4d5080f1261b4ca6569c516c2f04cbd5",
-      "art/source/standard-runtime/remilia/textures/drool.png": "d4421c863be805a788e9d26919895950873f3d8d",
-      "art/source/standard-runtime/remilia/textures/happy.png": "6c8c32c86803200589addbc62d6cc554e4ac4484",
-      "art/source/standard-runtime/remilia/textures/neutral.png": "57b6126e0373654c193f52ebfb4992f873efaca3",
-      "art/source/standard-runtime/remilia/textures/sleep.png": "4ffa56d9f772e2eb45ac6286995ccd0038edd21b",
-      "art/source/standard-runtime/remilia/textures/sleepy.png": "6df4b17dab0d8f7494bb6182c752323d40f04ea9",
-      "art/source/standard-runtime/remilia/textures/surprise.png": "febb2e9c12fcc5713a8b3177fd889367d09852d6",
-      "art/source/standard-runtime/remilia/textures/teary.png": "f1b424ed34b7adb65e443eb6949c2029a6a962a7",
-      "art/source/standard-runtime/remilia/textures/yawn.png": "c0f6f072dd1e55d30d8df976775f6984dc90c719",
+      "standards/yukkuri-library/assembled/marisa/runtime.model.json": "8f881b78da419390bea8e886221f0aea2c704a4f",
       "standards/yukkuri-library/body-standard/anatomy.json": "3057b9159db218b39f52860eafaeb2a756c5dc65",
       "standards/yukkuri-library/ecology/house-yukkuri/config.json": "ac59ed426a17b3dbdce9bb1c09be0a453662e27b",
       "standards/yukkuri-library/ecology/house-yukkuri/mesh_geometry.py": "a3b2b286f4c6a4326b5f28c278b126e7b4973edf",
       "standards/yukkuri-library/geometry.py": "3003d74495ddd26a33f6f51d3313c02d2626f85e",
-      "standards/yukkuri-library/tools/face_palette.py": "478172865dc7238fd0cf6c10002a12787c1b50b7"
+      "standards/yukkuri-library/tools/face_palette.py": "63c17be66f2593b5133a44ba8c94de83c63ced29"
     }
   },
   "listed": {},
@@ -74,8 +48,8 @@
   "ledger": {
     "path": "art/source/predator-runtime/provenance.json",
     "kind": "predator",
-    "blob": "5b377a9dab3ed76746bd5cbff56d2dccd6cbf886",
-    "inputs_digest": "fed35be417aed4e32588b28aa756130a4481df60ab3ff3f00a3bacfcd5b0d73b",
-    "outputs_digest": "45bb763582ff1c9760e32a72f795f262f92ae082a050dcfd5cd8052b88b3dcb1"
+    "blob": "d1755fe07bfd3fe8bd4db87e1dafb3e0e8cb299e",
+    "inputs_digest": "00463850e37a9fa0525bef6b9af3612b63992571ea55851e8a15decf593f9cee",
+    "outputs_digest": "356df7d686ad3260458355c118e2074eb7265fc48a24cec2a3cad2028f450e74"
   }
 }

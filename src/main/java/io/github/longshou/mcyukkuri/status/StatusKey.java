@@ -358,7 +358,7 @@ public enum StatusKey {
         var id = ResourceLocation.tryParse(raw.trim());
         var item = id == null ? null : BuiltInRegistries.ITEM.getOptional(id).orElse(null);
         if (item == null) return "need a treasure item id or clear";
-        return y.treasure().add(new ItemStack(item)) ? null : "not a treasure item, or already holding three";
+        return y.treasure().add(new ItemStack(item));
     }),
     // ---- death and the dead (worldview packages 7 and 9) --------------------------------------------------------------------
     /** Felt stench (unease per minute): the largest excess of any remains' smell here over what this individual bears of it (body/RemainsRot). */

@@ -11,9 +11,9 @@
   },
   "inputs": {
     "buckets": {
-      "src/main/resources/assets/mcyukkuri/textures/": "747e8843e9502f03b4026727da0acc25e2100792f93116439ff22bce03debb4a",
-      "src/main/resources/assets/mcyukkuri/yukkuri/": "95570bf27bc4fd10c1c868c76fcad2024d83f7b74e922234b5936fca9a249754",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "b3f6a2f8be5e7d58d1f3056befb6517832ca2812ef3691caa6686261bda6f0b0"
+      "src/main/resources/assets/mcyukkuri/textures/": "29c91b49a7bf7a1ef9c4f9fb086d876a43b10910a180a4713e1df31e085e80e1",
+      "src/main/resources/assets/mcyukkuri/yukkuri/": "03e32b4bd311e42ac1b962a5a7a09fbce565e13ec75da0615fc6916cdd0938e1",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "b50f78a4992668d9c9b61145ec13f96985ce6f6ed196bfaaf8e4eac95fc0dcca"
     }
   },
   "outputs": {
@@ -26,9 +26,9 @@
   ],
   "reads": {
     "buckets": {
-      "src/main/resources/assets/mcyukkuri/textures/": "1a4f1dd2e7b468bc6313c801f1a8740665335034e3d622b9738557b45f3ffadf",
-      "src/main/resources/assets/mcyukkuri/yukkuri/": "95570bf27bc4fd10c1c868c76fcad2024d83f7b74e922234b5936fca9a249754",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "b3f6a2f8be5e7d58d1f3056befb6517832ca2812ef3691caa6686261bda6f0b0"
+      "src/main/resources/assets/mcyukkuri/textures/": "7207dc873e88381e389a399cac9e412ab6a867b747648051354246b92ac7f5b4",
+      "src/main/resources/assets/mcyukkuri/yukkuri/": "03e32b4bd311e42ac1b962a5a7a09fbce565e13ec75da0615fc6916cdd0938e1",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "b50f78a4992668d9c9b61145ec13f96985ce6f6ed196bfaaf8e4eac95fc0dcca"
     }
   },
   "listed": {
@@ -59,10 +59,10 @@
     "src/main/resources/assets/mcyukkuri/yukkuri": "22bd7990c18f"
   },
   "producers": {
-    "alice-appearance": "bb19a8ebfa37e7b3",
-    "ecology-expressions": "74eaf55408d97170",
-    "predator-assets": "42119a78a328b576",
-    "rare-forms": "f8da226a7c105c6c",
-    "subspecies": "2e1f335410abdb17"
+    "alice-appearance": "cd492ba87d4cb086",
+    "ecology-expressions": "81d72ef54ed21a8b",
+    "predator-assets": "36e0c7c79aef429b",
+    "rare-forms": "4938fe0707a71f1f",
+    "subspecies": "b18bef3b5d5950de"
   }
 }

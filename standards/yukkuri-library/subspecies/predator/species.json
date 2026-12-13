@@ -1,157 +1,116 @@
 {
-  "schema_version": 1,
-  "status": "pending_confirmation",
-  "label": "蕾米莉亚与弗兰 · 游戏接入造型",
+  "schema_version": 2,
+  "status": "user_approved",
+  "label": "蕾米莉亚与芙兰 · 游戏接入造型",
   "units_per_block": 16,
-  "fangs": {"positions": [0.24, 0.76], "uv": [128, 0, 240, 96], "width": 12, "length": 17, "color": [255, 254, 246, 255], "shadow": [217, 224, 234, 255], "outline": [83, 43, 45, 255]},
-  "body_profile": [
-    [
-      0,
-      3.8,
-      4.1,
-      3.7
-    ],
-    [
-      0.7,
-      5.3,
-      5.1,
-      4.5
-    ],
-    [
-      2,
-      6.1,
-      5.75,
-      4.83
-    ],
-    [
-      4,
-      6.4,
-      5.9,
-      4.83
-    ],
-    [
-      6.4,
-      6.2,
-      5.7,
-      4.83
-    ],
-    [
-      8,
-      5.5,
-      5.0,
-      4.6
-    ],
-    [
-      9.2,
-      3.9,
-      3.7,
-      3.4
-    ],
-    [
-      9.6,
-      1.8,
-      1.8,
-      1.65
-    ]
-  ],
-  "cap": {
-    "radius_x": 6.95,
-    "radius_z": 5.75,
-    "center_z": 0.35,
-    "base_y": 9.05,
-    "ruffles": 24
-  },
-  "wing": {
-    "root": [
-      5.8,
-      6.8,
-      5.4
-    ],
-    "reach": 7.0,
-    "fold_yaw": 48,
-    "fold_roll": 22
+  "body_standard": "../../body-standard/profile.json",
+  "body_status": "user_approved_standard",
+  "fangs": {
+    "uv": [0, 0, 28, 24]
   },
   "variants": {
     "remilia": {
       "label": "蕾米莉亚",
-      "hair": [
-        158,
-        184,
-        224
-      ],
-      "hair_light": [
-        204,
-        221,
-        243
-      ],
-      "hair_shadow": [
-        114,
-        137,
-        185
-      ],
-      "cap": [
-        247,
-        193,
-        211
-      ],
-      "cap_light": [
-        255,
-        223,
-        232
-      ],
-      "ribbon": [
-        176,
-        37,
-        63
-      ],
       "wing_type": "bat",
-      "eye": [
-        174,
-        48,
-        63
-      ]
+      "palette": {},
+      "wing": {}
     },
     "flandre": {
-      "label": "弗兰",
-      "hair": [
-        240,
-        197,
-        83
-      ],
-      "hair_light": [
-        255,
-        228,
-        147
-      ],
-      "hair_shadow": [
-        197,
-        139,
-        48
-      ],
-      "cap": [
-        245,
-        235,
-        222
-      ],
-      "cap_light": [
-        255,
-        250,
-        242
-      ],
-      "ribbon": [
-        176,
-        37,
-        63
-      ],
+      "label": "芙兰",
       "wing_type": "crystal",
-      "eye": [
-        187,
-        43,
-        54
-      ]
+      "palette": {
+        "hair": [241, 197, 92],
+        "hair_light": [255, 227, 151],
+        "hair_dark": [206, 143, 59],
+        "hair_deep": [154, 96, 48],
+        "cap": [249, 230, 213],
+        "cap_light": [255, 249, 229],
+        "cap_shade": [228, 188, 171],
+        "cap_deep": [198, 145, 139],
+        "eye_iris": [126, 34, 46],
+        "eye_mid": [205, 56, 63]
+      },
+      "wing": {
+        "fold_pitch": 0.0,
+        "fold_yaw": -10.0,
+        "fold_roll": -11.0,
+        "crystals": [[245, 80, 99], [255, 188, 50], [51, 201, 153], [72, 162, 245]]
+      }
     }
   },
-  "reference_note": "REFERENCES.md 保留旧版核读；本轮弗兰核读来源见 REFERENCES-RUNTIME.md。几何、贴图、动作、体型与 Minecraft 生态均为本项目制作，不嵌入参考图片。",
-  "body_standard": "../../body-standard/profile.json",
-  "body_status": "user_approved_standard"
+  "palette": {
+    "skin": [244, 219, 174],
+    "hair": [158, 186, 228],
+    "hair_light": [196, 216, 244],
+    "hair_dark": [122, 149, 198],
+    "hair_deep": [94, 118, 168],
+    "cap": [248, 196, 214],
+    "cap_light": [255, 224, 235],
+    "cap_shade": [224, 158, 184],
+    "cap_deep": [196, 126, 156],
+    "ribbon": [182, 34, 58],
+    "ribbon_light": [222, 68, 92],
+    "ribbon_dark": [132, 20, 42],
+    "wing_membrane": [68, 44, 84],
+    "wing_membrane_light": [98, 66, 118],
+    "wing_membrane_dark": [44, 26, 56],
+    "wing_bone": [116, 84, 134],
+    "wing_bone_light": [154, 118, 174],
+    "wing_bone_dark": [74, 48, 90],
+    "eye_outline": [58, 28, 32],
+    "eye_iris": [109, 34, 51],
+    "eye_glow": [228, 76, 94],
+    "eye_mid": [189, 44, 65]
+  },
+  "hair": {
+    "cheek_width": 7.28,
+    "back_depth": 6.22,
+    "fringe_depth": 5.43
+  },
+  "cap": {
+    "center_z": 0.48,
+    "base_y": 8.9,
+    "ruffle_rx": 7.91,
+    "ruffle_rz": 6.43,
+    "pleats": 16,
+    "band_rx": 6.55,
+    "band_rz": 5.42,
+    "dome_rx": 7.30,
+    "dome_rz": 6.04
+  },
+  "wing": {
+    "root": [4.82, 6.10, 5.62],
+    "fold_pitch": -3.0,
+    "fold_yaw": -23.0,
+    "fold_roll": -18.0
+  },
+  "mouth_tiles": [
+    ["biting", 3, ["....WWWWWW....","...WBBMMBBW...","...WBMMMMBW...","...WMTLLTMW...","....WTTTTW....",".....WWWW....."]],
+    ["open_smile blank_happy flick_dull flushed_smile happy hollow_smile non_yukkuri_rave sparkle teary_smile teary_smile_b", 2, ["..AA......AA..","..AAAAAAAAAA..","..ABBMMMMBBA..","..ABMMMMMMBA..","...AMTLLTMA...","....ATTTTA....",".....AAAA....."]],
+    ["sukkiri_grin sukkiri_manic", 2, ["..AAAAAAAAAA..","..ABBMMMMBBA..","..ABMMMMMMBA..","...AMTLLTMA...","...ATTTTTTA...","....AAAAAA...."]],
+    ["chewing drool drool_b satisfied waking", 3, ["....WWWWWW....","...WBBMMBBW...","...WBMTTMBW...","....WTTTTW....",".....WWWW....."]],
+    ["open_drool open_drool_b", 3, ["....WWWWWW....","...WBBMMBBW...","...WBMMMMBW...","...WMTTTTMW...","....WTTTTW....",".....WWWW....."]],
+    ["yawn", 3, [".....WWWW.....","....WBMMBW....","....WMMMMW....","....WMTTMW....","....WTTTTW....",".....WWWW....."]],
+    ["yawn_b", 2, [".....AAAA.....","....ABMMBA....","...ABMMMMBA...","...AMMMMMMA...","...AMTLLTMA...","....ATTTTA....",".....AAAA....."]],
+    ["dying dying_b dying_blank dying_closed dying_closed_b remains_drowned remains_natural remains_sick", 3, [".....WWWW.....","....WBMMBW....","...WMMMMMMW...","....WSTTSW....",".....WWWW....."]],
+    ["blank_cry blank_cry_b cry cry_b open_cry open_cry_b pin_cry pin_cry_b pressed_cry squeezed_cry_tears sukkiri_squeeze", 3, [".....AAAA.....","....ABMMBA....","...ABMMMMBA...","...AMMMMMMA...","...AMTLLTMA...","...AATTTTAA...",".....AAAA....."]],
+    ["surprise", 3, [".....WWWW.....","....WBMMBW....","....WMMMMW....","....WMTTMW....",".....WWWW....."]],
+    ["tongue_cry tongue_cry_b", 3, [".....AAAA.....","....ABMMBA....","...ABMMMMBA...","....AMTTMA....","....ATLLTA....",".....ATTA.....","......AA......"]],
+    ["dead_tongue remains_violent", 3, [".....WWWW.....","....WBMMBW....","....WMMMMW....","....WMTTMW....",".....WLTW.....",".....WTTW.....","......WW......"]],
+    ["neutral", 2, ["..WW......WW..","...WWWWWWWW...","...WBBMMBBW...","...WBSSSSBW...","....WSSSSW....",".....WWWW....."]],
+    ["angry", 3, ["....WWWWWW....","...WBBMMBBW...","..WMBMMMMBMW..","..WMMWWWWMMW..","..WWW....WWW.."]]
+  ],
+  "open_mouth_part_map": {
+    "288585a94cbd6212": "open_smile",
+    "bfc7074f0903a674": "sukkiri_grin",
+    "d55b94fc193c0253": "chewing",
+    "561dbc71858458c6": "open_drool",
+    "b07b7d092167f460": "yawn",
+    "787d761be58cfc27": "yawn_b",
+    "0ee5a1cb84fb920e": "dying",
+    "a50ca66ac0280367": "cry",
+    "4641e566af1df7ad": "tongue_cry",
+    "d8bf7872176635d1": "dead_tongue"
+  },
+  "reference_note": "2026-12-13 用户认可 predator-redesign 造型（原版长度七束刘海、收拢芙兰侧马尾、缩小咬取嘴型、沿用公共腮红、连贯 E13 嘴型加 E10 虎牙）；参考依据见 REFERENCES.md 与 REFERENCES-RUNTIME.md。"
 }

@@ -121,7 +121,7 @@ URGENT_EVENTS = {
     'rule_gasp', 'protect_child_flee', 'junk_afraid', 'doll_snatch_flee', 'doll_stolen',
     'hat_drifting', 'self_rescue_slip', 'deficient_babble', 'airborne', 'leak', 'rain_run',
     'heat_start', 'shaken_after', 'question_slip', 'lie_broken',
-    'hull_feels_heavy_warm', 'hull_feels_heavy_cold', 'flick_cry_out',
+    'hull_feels_heavy_warm', 'hull_feels_heavy_cold', 'flick_cry_out', 'contest_puff_fold',
     'kin_plea_nuzzle_more', 'kin_plea_kowtow_more', 'kin_plea_cry_more', 'kin_grip_cry', 'kin_released_sob',
     'corpse_eater_seen',
 }
@@ -181,6 +181,7 @@ PROUD_EVENTS = {
     'contest_won_toy', 'sumo_win', 'home_declare', 'grown', 'exam_pass',
     'lesson_praised', 'deibu_developed', 'doll_snatch_claim',
     'ask_good_proud', 'ask_good_bluff', 'dish_guard_claim',
+    'explore_return', 'bandit_gloat',
 }
 CHEERFUL_EVENTS = {
     'fed', 'food_found', 'food_delight', 'glow', 'glow_hum', 'awake', 'nuzzle',
@@ -195,7 +196,7 @@ CHEERFUL_EVENTS = {
     'cmd_come', 'cmd_follow_distracted', 'cmd_follow_hurry',
     'convoy_call', 'soothe_teary_smile', 'soothe_nuzzle', 'soothe_recovered', 'forgiven_tail', 'pet_praised', 'ask_deflect',
     'kin_lift_calm', 'owner_welcome_leap', 'quarrel_apology_answered', 'predator_meal_tasty',
-    'wake_call',
+    'wake_call', 'explore_rally', 'explore_depart',
 }
 # Beat variants an event's lines are split by (the beat the pet's numbers chose); they set the voice before its event does.
 VARIANT_EMOTIONS = {

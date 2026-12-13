@@ -730,7 +730,8 @@ public final class YukkuriModel {
         float scale=HatScale.factor(entity.subspeciesFlags());
         // Runs before renderLiving, which initializes this model's pose again before drawing.
         for(int i=0;i<pose.length;i++)System.arraycopy(defaultPose[i],0,pose[i],0,9);
-        clips.getOrDefault(entity.getAnimationId(),clips.get("idle")).sample(elapsed,pose);
+        var frame = entity.bodyFrame(elapsed);
+        frame.sample(clips.getOrDefault(frame.action(), clips.get("idle")), pose, rootBone());
         int hat=hatFollowBone();
         composer.world(pose,world,hat,scale,scale!=1&&hat>=0?HatGeometry.anchor():null,null);
     }
@@ -1288,7 +1289,10 @@ public final class YukkuriModel {
         }
         sampledClip = clips.containsKey(selected) ? selected : "idle";
         Clip drawn = clips.get(sampledClip);
-        drawn.sample(adultTime, pose);
+        var frame = mode == PoseBridge.Mode.OFF ? new Clips.Frame(sampledClip, adultTime)
+                : entity.bodyFrame(sampledClip, elapsed, adultTime);
+        frame.sample(drawn, pose, rootBone());
+        adultTime = frame.seconds();
         sampledTime = drawn.time(adultTime);
         if (behavior.equals(Behaviors.PREDATOR_SCREECH) && sampledClip.equals(Behaviors.PREDATOR_FLAP)) {
             // The puff's cheek and body tracks layer over the flap's wing tracks.

@@ -17,6 +17,7 @@ import io.github.longshou.mcyukkuri.entity.RemainsEntity;
 import io.github.longshou.mcyukkuri.rare.MyonLife;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.life.PlacedDollEntity;
+import io.github.longshou.mcyukkuri.social.PlacedTreasureEntity;
 import java.util.EnumMap;
 import java.util.Map;
 import net.minecraft.tags.BlockTags;
@@ -34,6 +35,11 @@ public final class ModEntities {
             TYPES.register("placed_doll", () -> EntityType.Builder.<PlacedDollEntity>of(
                     PlacedDollEntity::new, MobCategory.MISC)
                     .sized(.55f, .55f).clientTrackingRange(8).updateInterval(20).build(MCYukkuri.id("placed_doll").toString()));
+    /** A kept treasure lying flat on a nest floor: a still prop, only its spawn state is synced. */
+    public static final DeferredHolder<EntityType<?>, EntityType<PlacedTreasureEntity>> PLACED_TREASURE =
+            TYPES.register("placed_treasure", () -> EntityType.Builder.<PlacedTreasureEntity>of(
+                    PlacedTreasureEntity::new, MobCategory.MISC)
+                    .sized(.45f, .12f).clientTrackingRange(8).updateInterval(20).build(MCYukkuri.id("placed_treasure").toString()));
     // Body bounds at 16 model units per block; hats and ribbons are visual accessories.
     public static final DeferredHolder<EntityType<?>,EntityType<RemainsEntity>> REMAINS=TYPES.register("yukkuri_remains",
             ()->EntityType.Builder.<RemainsEntity>of(RemainsEntity::new,MobCategory.MISC)

@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
+import java.util.function.DoubleUnaryOperator;
 
 final class PredatorFlight {
     static final int OTHER_TASK_LIMIT = 800;
@@ -115,6 +116,36 @@ final class PredatorFlight {
                     centre.z() + Math.sin(angle) * radius));
         }
         return circuit;
+    }
+
+    /** Seconds' worth of wing the fledgling has left, at the plain cost of 1 energy a second: how far its energy can fall
+     *  before {@code holdAt} (lift over gravity at an energy) no longer beats gravity. It is its own sense of its wings,
+     *  never the world's truth. */
+    static double wingReserve(double energy, DoubleUnaryOperator holdAt) {
+        double at = energy;
+        while (at > 0 && holdAt.applyAsDouble(at) > 1) at -= .5;
+        return Math.max(0, energy - Math.max(0, at));
+    }
+
+    /** Extra margin a fledgling wants over the bare flight to its perch: a bold one (100) plans with 1.15 times the time
+     *  it needs, a timid one (0) with 1.9 times, so the timid turns for home sooner and the bold stays out until it is thin. A
+     *  first flight costs at most {@code 1 + (1 - practice)} energy a second (wingCost), so a bold, poorly practised wing can
+     *  be caught out by a hard flight; a practised or timid one cannot. */
+    static double caution(int boldness) { return 1.15 + .75 * (1 - Math.clamp(boldness, 0, 100) / 100.0); }
+
+    /** Time (seconds) to reach a perch {@code distance} blocks away at {@code pace} blocks a tick, plus the last second of
+     *  braking and touching down. */
+    static double perchSeconds(double distance, double pace) { return distance / Math.max(pace * 20, .5) + 1; }
+
+    /** The wings are tiring when the reserve no longer covers the way to the perch with the margin its boldness asks for. */
+    static boolean tiring(double reserve, double distance, double pace, int boldness) {
+        return reserve < caution(boldness) * perchSeconds(distance, pace);
+    }
+
+    /** Energy a second a first flight really costs: unpractised wings waste effort, up to double at no practice, by a share
+     *  ({@code strain}, 0..1) drawn once per flight for how hard the air and its own nerve make it. */
+    static double wingCost(double practice, double strain) {
+        return 1 + Math.clamp(strain, 0, 1) * (1 - Math.clamp(practice, 0, 1));
     }
 
     static double firstFlightRadius(double capability) { return 3 + 4 * Math.clamp(capability, 0, 1); }

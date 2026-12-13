@@ -11,8 +11,8 @@
   "inputs": {
     "buckets": {
       "scripts/": "09cb7e52bcf7c8b0293b31659473ff7e95c5ecb50156010f140ab0b4431049ea",
-      "src/main/resources/assets/mcyukkuri/textures/": "63b9a63f69b031e71f1950797509c400fac5d12c17b256a306ab0dd45fa432b9",
-      "src/main/resources/assets/mcyukkuri/yukkuri_props/": "3eba116a67472a34d0a557822b0058723fba5528be367686d137edecf432f82e"
+      "src/main/resources/assets/mcyukkuri/textures/": "340c16e3f9acdadce5ee75118267ff9a38abfd13fd4fb0535f387bbb35e37315",
+      "src/main/resources/assets/mcyukkuri/yukkuri_props/": "6f23f0b751f0b2b4f15378b4623afdbe298408ab90f93c5f34f8a5d08244bd83"
     }
   },
   "outputs": {
@@ -53,8 +53,8 @@
   "reads": {
     "buckets": {
       "scripts/": "09cb7e52bcf7c8b0293b31659473ff7e95c5ecb50156010f140ab0b4431049ea",
-      "src/main/resources/assets/mcyukkuri/textures/": "d5e4a0a19a20a239e15acdf6bb2cce6a6f09276bd82cb09470dc2978b266e88d",
-      "src/main/resources/assets/mcyukkuri/yukkuri_props/": "3eba116a67472a34d0a557822b0058723fba5528be367686d137edecf432f82e"
+      "src/main/resources/assets/mcyukkuri/textures/": "377d47b87dce47aeaef979334ba1193527cd8716d1474d2d5dcb34a5f0133975",
+      "src/main/resources/assets/mcyukkuri/yukkuri_props/": "6f23f0b751f0b2b4f15378b4623afdbe298408ab90f93c5f34f8a5d08244bd83"
     }
   },
   "listed": {
@@ -67,8 +67,8 @@
     "house-assets": "3b31ece2acafdecf",
     "living-assets": "aa78bc6beedd35a9",
     "peripheral-assets": "218cec9050f63c01",
-    "source:art/props/junk-headwear/build.py": "a1df6409247bfb25",
-    "source:art/props/predators/build.py": "7b2822af1ef89828",
+    "source:art/props/junk-headwear/build.py": "f03cf2a720e791f0",
+    "source:art/props/predators/build.py": "dd15c765a9fee84a",
     "source:standards/yukkuri-library/drafts/care-expansion/build.py": "4850e31ef4dde40d",
     "source:standards/yukkuri-library/drafts/care-props/build.py": "96571e8252123be6",
     "source:standards/yukkuri-library/drafts/care-props/large_nests.py": "3137c3f144c78e19",

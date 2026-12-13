@@ -1781,6 +1781,93 @@ def clip_pinned_struggle(action, t, c, height):
     return s, r, lift, shift
 
 
+def eased(t, keys):
+    """Keyed beats whose segments each pick their easing (third item of the key a segment ends on): 's' eased at both keys
+    (as keyed), 'in' accelerating out of the previous key (a fall, a heave gravity finishes), 'out' leaving fast and settling."""
+    if t <= keys[0][0]: return keys[0][1]
+    for (a, x, *_), (b, y, *e) in zip(keys, keys[1:]):
+        if t <= b:
+            u = (t-a)/(b-a); kind = e[0] if e else 's'
+            return lerp(x, y, u*u if kind == 'in' else 1-(1-u)**2 if kind == 'out' else smooth(u))
+    return keys[-1][1]
+
+
+def contact_keys(samples, c, name, height, ground):
+    """Key times for a clip that rolls on its contact (`contact_tolerance`, model units). The game interpolates each channel
+    of two keys on its own (Clips.Track.sample), which carries a turning body along a chord, off the floor or into it, while
+    only the keys are grounded. Keys every marker, then halves each span whose interpolated pose's lowest visible point leaves
+    the straight line between its keys' heights over the floor by more than half the tolerance (probed at 1/4, 1/2 and 3/4),
+    so a finer check between the probes (export.py motion --contact) stays within the whole tolerance."""
+    assert 'root_support' not in c, f'{name}: contact_tolerance keys the default floor support only'
+    tol, motion = c['contact_tolerance'], c.get('motion', name)
+    def key(t):
+        s, r, lift, _ = state(motion, t, c, height)
+        return s, r, ground(s, r)+lift, lift  # scale, rotation, root height, lowest point over the floor
+    def drift(a, b, q):
+        s, r = [lerp(x, y, q) for x, y in zip(a[0], b[0])], [lerp(x, y, q) for x, y in zip(a[1], b[1])]
+        return lerp(a[2], b[2], q)-ground(s, r)-lerp(a[3], b[3], q)
+    times = sorted({round(t, 8) for t in samples} | {round(m, 8) for m in c.get('markers', {}).values() if 0 <= m <= c['duration']})
+    keys = {t: key(t) for t in times}
+    i = 0
+    while i < len(times)-1:
+        a, b = times[i], times[i+1]
+        if b-a > .002 and max(abs(drift(keys[a], keys[b], q)) for q in (.25, .5, .75)) > tol/2:
+            m = round((a+b)/2, 8); keys[m] = key(m); times.insert(i+1, m)
+        else:
+            i += 1
+    return times
+
+
+def supine_body(pitch, flat, length, squash, c):
+    """Scale and z shift of a body turned `pitch` degrees onto its back (+90: lying on it, face up). It turns about the model
+    origin, as motor/BodyRoll turns a tumbling body, not about the root pivot (`turn_pivot`: the pivot's z, model units). `flat`
+    presses it along its own z, the world's vertical while it lies, fading out as it rights; `length` stretches it along its
+    height axis (head to base); `squash` presses it along that axis, the world's vertical once it stands."""
+    lying = math.sin(math.radians(max(0., min(90., pitch))))**2
+    f, k = flat*lying, length-1
+    s = [(1+.55*f)*(1-.5*k)*(1+.5*squash), (1+.45*f)*(1+k)*(1-squash), (1-f)*(1-.5*k)*(1+.5*squash)]
+    return s, c['turn_pivot']*(math.cos(math.radians(pitch))-1)
+
+
+@clip('supine_slide')
+def clip_supine_slide(action, t, c, height):
+    # Knocked onto the back (user 12-11: 仰躺着滑行). t=0 is the touchdown motor/BodyRoll hands over, the body turned `lie` onto
+    # its back (face up, base toward the model's front) and round. The ground travel and its friction are the server's: here the
+    # body flattens under the impact, rebounds a little, stays pressed while the ground drags it, rocks a few degrees along and
+    # across its back with the scrape, and lies still from `rest`, pressed by `sag` under its own weight: supine_getup's first pose.
+    rest, sag, hit, press, d = c['markers']['rest'], c['sag'], c['impact_flatten'], c['slide_press'], c['duration']
+    flat = keyed(t, [(0, 0), (.08, hit), (.22, .45*hit), (.42, press), (.7, .75*press), (rest, sag), (d, sag)])
+    flat -= .012*bump((t-rest)/(d-rest))  # one slow breath while it lies still
+    pitch = c['lie']+keyed(t, [(0, 0), (.1, 2.6), (.3, -1.8), (.52, 1.1), (.76, -.5), (rest, 0)])
+    roll = keyed(t, [(0, 0), (.14, 3.4), (.36, -2.4), (.6, 1.3), (.82, -.4), (rest, 0)])
+    s, back = supine_body(pitch, flat, 1., 0., c)
+    lift = c['rebound']*height*bump((t-.08)/.24)
+    return s, [pitch, 0., roll], lift, [0., back]
+
+
+@clip('supine_getup')
+def clip_supine_getup(action, t, c, height):
+    # Struggling back upright (user 12-11: 挣扎站起) from supine_slide's last pose: two rocks that fail and a third that goes over.
+    # A rock gathers (rolls back onto the top of the head, shortened along its height), heaves toward the base (stretched,
+    # wiggling across its back) to its peak (`rock_a`, `rock_b`), hangs, and falls back with a small bounce and press. The third
+    # gathers deepest (`heave`), passes the tipping point and gravity finishes the roll onto the base (`over`): the soft body
+    # thumps down, sways forward past upright and settles into the standing pose by the end.
+    m, lie, sag, d = c['markers'], c['lie'], c['sag'], c['duration']
+    a, b, H, O = m['rock_a'], m['rock_b'], m['heave'], m['over']
+    pitch = eased(t, [(0, lie), (.25, lie), (a-.26, lie+6), (a, lie-22), (a+.12, lie-20), (a+.32, lie+5, 'in'),
+                      (a+.44, lie-1.5, 'out'), (a+.57, lie),
+                      (b-.26, lie+8), (b, lie-30), (b+.14, lie-27), (b+.34, lie+4, 'in'), (b+.46, lie-1, 'out'), (b+.56, lie),
+                      (H, lie+11), (O, 0, 'in'), (O+.1, -7, 'out'), (O+.26, 2.5), (O+.42, 0), (d, 0)])
+    flat = sag+.06*bump((t-a-.28)/.22)+.06*bump((t-b-.3)/.22)
+    length = keyed(t, [(0, 1), (.25, 1), (a-.26, .95), (a, 1.05), (a+.12, 1.03), (a+.32, 1), (b-.26, .94), (b, 1.06),
+                       (b+.14, 1.03), (b+.34, 1), (H, .93), (H+.14, 1.06), (O, 1), (d, 1)])
+    squash = keyed(t, [(0, 0), (O, 0), (O+.05, .14), (O+.18, -.04), (O+.34, 0), (d, 0)])
+    wiggle = sum(w*bump((t-s0)/(s1-s0))*math.sin(2*math.pi*c['wiggle_hz']*(t-s0))
+                 for s0, s1, w in ((a-.1, a+.24, 5.), (b-.1, b+.26, 6.), (H, O-.06, 4.)))
+    s, back = supine_body(pitch, flat, length, squash, c)
+    return s, [pitch, 0., wiggle], 0., [0., back]
+
+
 @clip('basket_in')
 def clip_basket_in(action, t, c, height):
     s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
@@ -2663,7 +2750,7 @@ def headwear_press_tracks(model, samples, c):
     return tracks
 
 
-def predator_wing_tracks(model, action, samples, c):
+def predator_wing_tracks(model, action, samples, c, height=9.6):
     """Articulated wing and crystal tracks for predator species (Remilia/Flandre) when declared by `predator_wings`."""
     pw = c.get('predator_wings')
     if not pw:
@@ -2674,12 +2761,67 @@ def predator_wing_tracks(model, action, samples, c):
     d, loop = c['duration'], c['loop']
     lag = float(pw.get('crystal_lag', 0.12))
 
-    def wing_rot(t, sign):
+    # Read each predator model's own resting wing pose from `idle` so backward-folded redesign wings
+    # stay anchored behind the shoulders instead of inheriting legacy forward-fold (+48 deg) angles.
+    base_pitch, base_yaw, base_roll = 0.0, float(pw.get('fold_yaw', 48.0)), float(pw.get('fold_roll', -22.0))
+    idle_clip = model.get('clips', {}).get('idle')
+    if idle_clip:
+        r_bi = names['predator_wing_right']
+        for tr in idle_clip.get('tracks', []):
+            if tr.get('bone') == r_bi and tr.get('channel') == 'rotation' and tr.get('keys'):
+                k0 = tr['keys'][0]
+                base_pitch, base_yaw, base_roll = float(k0[1]), float(k0[2]), float(k0[3])
+                break
+    tucked_back = base_yaw < 0.0
+    open_scale = min(1.0, abs(base_yaw) / 36.0) if tucked_back else 1.0
+
+    # For rump_dance on tucked-back wings, follow the back slice's rotation and XY-plane orbit around origin_z.
+    rd = c.get('rump_dance') if action == 'rump_dance' else None
+    rd_origin_z = -4.5
+    rd_amp_low = float(rd.get('slice_amp_low', 10.5)) if isinstance(rd, dict) else 0.0
+    rd_amp_top = float(rd.get('slice_amp_top', 2.0)) if isinstance(rd, dict) else 0.0
+    if isinstance(rd, dict):
+        if 'origin_z' in rd:
+            rd_origin_z = float(rd['origin_z'])
+        elif height < 5.0:
+            rd_origin_z = -1.45
+        elif height > 11.5:
+            rd_origin_z = -2.17
+
+    def rd_slice_amp(y):
+        h_norm = min(1.0, max(0.0, y / max(height, 1e-6)))
+        if height > 11.5:
+            return lerp(rd_amp_low, rd_amp_top, smooth(h_norm / 0.62))
+        cut = 0.86 if height < 5.0 else 0.80
+        if h_norm <= cut:
+            return rd_amp_low
+        return lerp(rd_amp_low, rd_amp_top, smooth((h_norm - cut) / (1.0 - cut)))
+
+    def wing_rot(t, sign, slice_amp_y=0.0):
         if loop:
             t = t % d
         if action == 'labor':
-            fold_y, fold_r = pw['fold_yaw'], pw['fold_roll']
             a = keyed(t, c['effort_keys'])
+            if tucked_back:
+                if t >= c['omen_start']:
+                    yaw = base_yaw + pw['omen_open_yaw'] * open_scale * a
+                    roll = base_roll + pw['omen_lift_roll'] * a
+                    pitch = base_pitch + pw['omen_pitch'] * a
+                elif t < c['birth_seconds']:
+                    tremor = a * math.sin(2 * math.pi * pw['tremor_hz'] * t)
+                    yaw = base_yaw + pw['push_open_yaw'] * open_scale * a + pw['tremor_yaw'] * tremor
+                    roll = base_roll + pw['push_lift_roll'] * a + pw['tremor_roll'] * tremor
+                    pitch = base_pitch + pw['push_pitch'] * a
+                else:
+                    span = c['cycle_seconds'] - c['birth_seconds']
+                    relax = bump((t - c['birth_seconds']) / span)
+                    breath = bump(((t - c['birth_seconds']) / 0.8) % 1.0) * relax
+                    yaw = base_yaw + (pw['relief_open_yaw'] * relax + pw['breath_yaw'] * breath) * open_scale
+                    roll = base_roll + pw['relief_droop_roll'] * relax + pw['breath_roll'] * breath
+                    pitch = base_pitch + pw['relief_pitch'] * relax
+                yaw = min(0.0, yaw)
+                return [pitch, sign * yaw, sign * roll]
+            fold_y, fold_r = pw['fold_yaw'], pw['fold_roll']
             if t >= c['omen_start']:
                 yaw = fold_y - pw['omen_open_yaw'] * a
                 roll = fold_r + pw['omen_lift_roll'] * a
@@ -2698,29 +2840,42 @@ def predator_wing_tracks(model, action, samples, c):
                 pitch = pw['relief_pitch'] * relax
             return [pitch, sign * yaw, sign * roll]
         if action == 'postpartum':
-            yaw = keyed(t, pw['yaw_keys'])
-            roll = keyed(t, pw['roll_keys'])
-            pitch = keyed(t, pw['pitch_keys'])
+            yaw_k = keyed(t, pw['yaw_keys'])
+            roll_k = keyed(t, pw['roll_keys'])
+            pitch_k = keyed(t, pw['pitch_keys'])
             a_slump = keyed(t, [(0, 0), (0.8, 1), (3.2, 1), (4.4, 0), (d, 0)])
             breath = bump((t / 1.2) % 1.0) * a_slump
-            roll += pw['breath_roll'] * breath
-            yaw -= pw['breath_yaw'] * breath
+            roll_delta = pw['breath_roll'] * breath
+            open_delta = pw['breath_yaw'] * breath
             n = c['nuzzle']
             if n['start'] <= t < n['end']:
                 q = (t - n['start']) / (n['end'] - n['start'])
                 e = bump(q)
                 w = math.sin(2 * math.pi * n['hz'] * (t - n['start']))
-                roll += pw['nuzzle_roll'] * e * (0.5 + 0.5 * sign * w)
-                yaw -= pw['nuzzle_yaw'] * e * abs(w)
+                roll_delta += pw['nuzzle_roll'] * e * (0.5 + 0.5 * sign * w)
+                open_delta += pw['nuzzle_yaw'] * e * abs(w)
             l = c['lick']
             if l['start'] <= t < l['end']:
                 q = (t - l['start']) / (l['end'] - l['start'])
                 pulse = bump((q * l['licks']) % 1.0) * bump(q)
-                roll += pw['lick_roll'] * pulse
-            return [pitch, sign * yaw, sign * roll]
+                roll_delta += pw['lick_roll'] * pulse
+            if tucked_back:
+                fold_y0, fold_r0, fold_p0 = pw['yaw_keys'][0][1], pw['roll_keys'][0][1], pw['pitch_keys'][0][1]
+                yaw = min(0.0, base_yaw + ((fold_y0 - yaw_k) + open_delta) * open_scale)
+                roll = base_roll + (roll_k - fold_r0) + roll_delta
+                pitch = base_pitch + (pitch_k - fold_p0)
+                return [pitch, sign * yaw, sign * roll]
+            return [pitch_k, sign * (yaw_k - open_delta), sign * (roll_k + roll_delta)]
         if action == 'rump_dance':
             asym = dance_sway(t, c)
             beat = abs(asym)
+            if tucked_back:
+                slice_deg = slice_amp_y * asym
+                flutter = pw['flutter_yaw'] * open_scale * beat
+                yaw_rel = min(0.0, base_yaw + flutter) - sign * pw.get('asym_yaw', 0.0) * open_scale * asym
+                roll = base_roll + pw['flutter_roll'] * beat + sign * pw.get('asym_roll', 0.0) * asym
+                pitch = base_pitch + pw.get('pitch', 0.0) * beat
+                return [pitch, slice_deg + sign * yaw_rel, sign * roll]
             yaw = pw['fold_yaw'] - pw['flutter_yaw'] * beat - sign * pw.get('asym_yaw', 0.0) * asym
             roll = pw['fold_roll'] + pw['flutter_roll'] * beat + sign * pw.get('asym_roll', 0.0) * asym
             pitch = pw.get('pitch', 0.0) * beat
@@ -2729,10 +2884,26 @@ def predator_wing_tracks(model, action, samples, c):
 
     tracks = []
     for side, sign in (('left', -1), ('right', 1)):
-        keys = [[round(t, 8), *[round(v, 5) for v in wing_rot(t, sign)]] for t in samples]
+        bi = names[f'predator_wing_{side}']
+        wx, wy, wz = model['bones'][bi]['pivot']
+        slice_amp_y = rd_slice_amp(wy) if (tucked_back and isinstance(rd, dict) and (rd_amp_low > 0.0 or rd_amp_top > 0.0)) else 0.0
+        if slice_amp_y > 0.0:
+            pkeys = []
+            for t in samples:
+                deg = slice_amp_y * dance_sway(t % d if loop else t, c)
+                ang = math.radians(deg)
+                ca, sa = math.cos(ang), math.sin(ang)
+                pkeys.append([round(t, 8),
+                              round(ca * wx + sa * (wz - rd_origin_z) - wx, 5),
+                              0.0,
+                              round(-sa * wx + ca * (wz - rd_origin_z) + rd_origin_z - wz, 5)])
+            if loop:
+                pkeys[-1][1:] = pkeys[0][1:]
+            tracks.append({'bone': bi, 'channel': 'position', 'keys': pkeys})
+        keys = [[round(t, 8), *[round(v, 5) for v in wing_rot(t, sign, slice_amp_y)]] for t in samples]
         if loop:
             keys[-1][1:] = keys[0][1:]
-        tracks.append({'bone': names[f'predator_wing_{side}'], 'channel': 'rotation', 'keys': keys})
+        tracks.append({'bone': bi, 'channel': 'rotation', 'keys': keys})
         for idx_c in range(4):
             cname = f'predator_crystal_{side}_{idx_c}'
             if cname not in names:
@@ -2741,8 +2912,8 @@ def predator_wing_tracks(model, action, samples, c):
             ckeys = []
             for t in samples:
                 t_prev = (t - lag) % d if loop else max(0.0, t - lag)
-                r_now = wing_rot(t, sign)
-                r_prev = wing_rot(t_prev, sign)
+                r_now = wing_rot(t, sign, slice_amp_y)
+                r_prev = wing_rot(t_prev, sign, slice_amp_y)
                 swing = (r_now[2] - r_prev[2]) * 0.45
                 if action == 'labor':
                     tm = t % d
@@ -2754,7 +2925,10 @@ def predator_wing_tracks(model, action, samples, c):
                         q = (t - n['start']) / (n['end'] - n['start'] + lag)
                         swing += pw.get('crystal_sway', 0.0) * bump(q) * math.sin(2 * math.pi * n['hz'] * (t - n['start'] - lag) + idx_c * 0.4)
                 fade = 1.0 if loop else smooth(t / 0.2) * (1.0 - smooth((t - (d - 0.25)) / 0.25))
-                ang = max(-6.5, min(6.5, swing * scale_c * fade))
+                if tucked_back:
+                    ang = max(-28.0, min(28.0, -r_now[2] * 0.92 + max(-6.5, min(6.5, swing * scale_c * fade))))
+                else:
+                    ang = max(-6.5, min(6.5, swing * scale_c * fade))
                 ckeys.append([round(t, 8), 0.0, 0.0, round(ang, 5)])
             if loop:
                 ckeys[-1][1:] = ckeys[0][1:]
@@ -2802,6 +2976,17 @@ def resolve(clips, name):
     return {**base, 'motion': base.get('motion', entry['base']), **{k: v for k, v in entry.items() if k != 'base'}}
 
 
+def lift_to_posed_skin(model, samples, tracks, keys):
+    """A clip whose bones bend the skin after the root is grounded (the rump dance swings the rear down) is grounded again on
+    the final posed body skin (not hair, which hangs on its own chains): the root rises by what the posed lowest point sits
+    below the rest floor, never lower."""
+    skin = TOOLS['skinned'](model, lambda n: 'body_surface' in n or n.startswith(('house_rump_core', 'house_rump_round_end')))
+    floor = float(TOOLS['posed'](TOOLS['palette'](model, [], 0), skin)[:, 1].min())
+    for key in keys['position']:
+        lowest = float(TOOLS['posed'](TOOLS['palette'](model, tracks, key[0]), skin)[:, 1].min())
+        key[2] = round(key[2]+max(0., floor-lowest), 7)
+
+
 def compile_clips(model, cfg, root, ground, height, cache=None):
     """ground(scale, rotation) -> y offset that keeps the lowest visible point on the floor."""
     out = {}; ident = model['id']
@@ -2847,6 +3032,7 @@ def compile_clips(model, cfg, root, ground, height, cache=None):
         # Contact preparation uses exact server-tick samples; extra keys also bound sub-tick floor drift.
         d = c['duration']; n = math.ceil(d/(min(.01,cfg['sample_seconds']) if carry_pose else cfg['sample_seconds'])); samples = [d*i/n for i in range(n+1)]
         carry_floor=min(model['vertices'][(p['start']+i)*8+1] for p in model['parts'] if not p.get('anatomy') and not p['name'].startswith('puff_') for i in range(p['count'])) if carry_pose else 0
+        if 'contact_tolerance' in c: samples = contact_keys(samples, c, name, height, ground)
         keys = {'position': [], 'rotation': [], 'scale': []}
         for t in samples:
             s, r, lift, shift = state(c.get('motion', name), t, c, height)
@@ -2855,9 +3041,10 @@ def compile_clips(model, cfg, root, ground, height, cache=None):
                 keys[channel].append([round(t, 8), *[round(x, 7) for x in value]])
         tracks = [{'bone': root, 'channel': ch, 'keys': k} for ch, k in keys.items()]
         tracks += flourish_tracks(model, name, samples, cfg, c)+family_braid_tracks(model, name, samples, keys, root, hat, c)
-        tracks += predator_wing_tracks(model, name, samples, c)
+        tracks += predator_wing_tracks(model, name, samples, c, height)
         tracks += headwear_press_tracks(model, samples, c)
         tracks += rump_dance_tracks(model, samples, c, height)
+        if c.get('rump_dance'): lift_to_posed_skin(model, samples, tracks, keys)
         tracks += push_tracks(model, c, height)
         tracks += appendage_tracks(model, samples, c)
         tracks += hair_chain_tracks(model, samples, c, cfg)
@@ -2945,9 +3132,7 @@ def export_family(family, prune_only=False, check=False):
         model=placement_fit.fitted(ROOT/f'src/main/resources/assets/mcyukkuri/yukkuri/{ident}.json',fits)
         root=next(i for i,bone in enumerate(model['bones']) if bone['name']=='root')
         pivot=np.array(model['bones'][root]['pivot']);raw=np.array(model['vertices']).reshape(-1,8)
-        points=np.concatenate([raw[p['start']:p['start']+p['count'],:3] for p in model['parts']
-                               if not p.get('anatomy') and not p['name'].startswith('puff_')])
-        points=np.unique(points,axis=0);floor=float(points[:,1].min())
+        points=contact_author['support_points'](model);floor=float(points[:,1].min())
         body=np.concatenate([raw[p['start']:p['start']+p['count'],:3] for p in model['parts'] if 'body_surface' in p['name']])
         height=float(body[:,1].max()-body[:,1].min())
         def ground(scale,rot):

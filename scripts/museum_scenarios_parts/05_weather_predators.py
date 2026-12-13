@@ -256,6 +256,62 @@ def _clips(trace, actor):
     return rows
 
 
+# The per-tick faces of the dense trace (E11/E12): a free dance wears one happy face, and every logged hit shows the hit face.
+_DANCE_CLIPS = ('rump_dance', 'rump_dance_aq', 'boat_rump_dance')
+_STRUCK_FACES = ('impact', 'impact_teary')
+
+
+def _face_rows(trace, actor):
+    """Every (tick, behavior, animation, face) the dense trace sampled for one actor."""
+    rows = []
+    for line in trace:
+        row = json.loads(line.split('[trace] ', 1)[1])
+        if row['k'] == 'st' and row['u'] == actor and 'face' in row['st']:
+            rows.append((row['t'], row['st']['behavior'], row['st']['animation'], row['st']['face']))
+    return rows
+
+
+def _dance_face_problem(trace, actor):
+    """E11: from its first to its last tick the dance clip shows the happy face, never pursed, chewing or a plain one. The printed
+    line is the per-face tick count of the whole dance."""
+    dance = [row for row in _face_rows(trace, actor) if row[2] in _DANCE_CLIPS]
+    counts = {}
+    for row in dance:
+        counts[row[3]] = counts.get(row[3], 0) + 1
+    print(f'FACES dance {actor}: {len(dance)} ticks {counts}', flush=True)
+    if not dance:
+        return f'{actor} never played a dance clip in the dense trace'
+    if wrong := [row for row in dance if row[3] != 'happy']:
+        return f'{actor} showed {wrong[0][3]} at t={wrong[0][0]} during {wrong[0][2]} ({len(wrong)} of {len(dance)} dance ticks are not happy: {counts})'
+    return None
+
+
+def _hit_face_problem(window, trace, need=1, actors=None):
+    """E12: every logged hit (`struck beat`) shows the hit face on the struck body within three ticks and nothing else from the next tick for
+    the span the log names (the held, pinned, frozen and broken bodies that keep their own face are not in these scenes).
+    ``need``: the fewest logged hits the scene must show (a scene without a hit proves nothing); ``actors``: only the hits on these
+    uuids are judged. The printed line is the hit count."""
+    hits = [(m[1], int(m[2]), int(m[6]), m[3], m[4]) for m in re.finditer(
+        r'\[body\] \w+ #\d+ uuid=(\S+) t=(\d+) [^\n]*struck beat cause=(\S+) kind=(\w+) loss=(\S+) span=(\d+)', window)
+            if actors is None or m[1] in actors]
+    print(f'FACES hits: {len(hits)}', flush=True)
+    if len(hits) < need:
+        return f'only {len(hits)} logged hits (struck beat), the scene needs {need}'
+    rows = {}
+    for who in {hit[0] for hit in hits}:
+        rows[who] = _face_rows(trace, who)
+    for who, t, span, cause, kind in hits:
+        shown = [row for row in rows[who] if t <= row[0] < t + span]
+        if not shown:
+            return f'no trace sample of {who} in the hit at t={t} ({cause} {kind})'
+        if not any(row[3] in _STRUCK_FACES for row in shown if row[0] <= t + 3):
+            return f'{who} did not show a hit face within 3 ticks of the hit at t={t} ({cause} {kind}): {[(row[0], row[3]) for row in shown[:6]]}'
+        # The sample of the hit's own tick is taken before the blow lands; from the next tick on the whole span is the hit face.
+        if other := [row for row in shown if row[0] > t and row[3] not in _STRUCK_FACES]:
+            return f'{who} showed {other[0][3]} at t={other[0][0]} inside the hit at t={t} ({cause} {kind}, span {span})'
+    return None
+
+
 def _verify_pred_watch_gait(window, trace):
     weak, ordinary = _clips(trace, _uuid_text('pred_watch', 'weak')), _clips(trace, _uuid_text('pred_watch', 'a'))
     retreats = [row for row in weak if row[1] == 'threat_retreat']
@@ -457,6 +513,12 @@ add('pred_range_watch', 'weather', '张望只看远正前方：前面来的先�
                                 match=r'cause=(?:mob\b|generic internal=leak\b)',
                                 why='the watching prey flees the predator it spotted (or never sees the one behind it) and may be run down and killed')
                            for prey in ('watch_prey', 'turn_prey')]))
+
+def _verify_watch_cone_and_hit_faces(window, trace):
+    return _verify_watch_cone(window) or _hit_face_problem(window, trace)
+
+
+next(s for s in S if s.id == 'pred_range_watch').smoke.update(verify=_verify_watch_cone_and_hit_faces, verify_trace=True)
 
 add('pred_spent', 'weather', '饥饿又疲惫的芙兰：慢步巡游，体力再低就地躺下', '饥饿又疲惫的芙兰：慢步巡游，体力再低就地躺下',
     '无家的芙兰饥饿（营养 10）、体力 23，附近既无猎物也无遗体：她不发呆，落地慢步巡游找食；体力随之降到她的休息线（15–20，胆量 50 约 17.5）以下，就地躺下睡足一觉（约 20 秒），醒来体力回满再接着找食',
@@ -1055,7 +1117,7 @@ add('pred_fledging', 'grove', '雏鸟学飞：扑翅、跳枝、首飞', '枝巢
     smoke=dict(ticks=2000, forbid=[], expect=[r'fledge flap progress=', r'fledge hop progress=',
                r'first flight circuit waypoints=', r'first flight leg=',
                r'first flight outcome=landed',
-               rf'uuid={_uuid_text("pred_fledging","bold")} [^\n]*first flight outcome=(?:landed|falling)',
+               rf'uuid={_uuid_text("pred_fledging","bold")} [^\n]*first flight outcome=(?:landed|falling|fluttered)',
                rf'uuid={_uuid_text("pred_fledging","timid")} [^\n]*first flight outcome=(?:landed|falling)'],
                allow_fate=[dict(kind='death', who=f'uuid={_uuid_text("pred_fledging", slot)} ', match=r'cause=fall\b',
                                 why='a real fledgling fall from the branch') for slot in ('bold', 'timid')]))
@@ -1493,13 +1555,263 @@ add('storm_cower', 'weather', '雷暴：胆小的缩成一团，淋雨的跑进�
                        r'\[weather\][^\n]* thunder clap heard '],
                forbid=[r'\[body\][^\n]* invariant\b']))
 
-_roaming = [*shed(-16, 0, half=4), yk('marisa', -16, 1, 'roam_baby', stage='baby', lead=True), home('roam_baby', -16, 0)]
-for _i in range(4):
-    _roaming.append(yk('marisa', _i*4-4, 6, f'explorer{_i}', stage='child', boldness=85, intelligence=70, nutrition=95, energy=95))
-_roaming += [yk('marisa', 16, 0, 'roam_cautious', stage='child', boldness=30, intelligence=70),
-             yk('reimu', 16, 6, 'roam_control', stage='child', boldness=85, intelligence=70)]
-add('marisa_explore', 'weather', '胆大子油魔理沙结伴远行', '胆大子油魔理沙结伴远行',
-    '四只胆量85智力70子油魔理沙，各自每60秒至多一次5%抽签；普通半径27、探险54格，真实走到远点再返回。低胆量魔理沙与灵梦不触发；左侧赤油有真实巢，只在巢附近活动。读behavior.roaming，不保证单轮触发，缺台词动作最后补',
-    '数分钟，可用场内调速；饥饿与危险照常中断', _roaming, env=DAY, spot='roaming', vantage=(0,18),
-    reads=[(f'读探险子油{i+1}', f'yukkuri status {sel(f"explorer{i}")} raw') for i in range(4)]
-          + [('读赤油边界', f'yukkuri status {sel("roam_baby")} raw'), ('读低胆量对照', f'yukkuri status {sel("roam_cautious")} raw')])
+def _explorers(scene):
+    # The party is juvenile Marisas only, the captain too. The dangerous walk is two small children (neither has a mother to lose).
+    # The walk home with a find is two teens (still juvenile; a small child with her mother out of sight is judged lost at once, which
+    # would be the scene's main event). The timid one stays home as a small child beside the mother, inside the den.
+    stage = 'teen' if scene == 'marisa_explore' else 'child'
+    # The family lives in the den: the captain and her sibling scout stand just outside its door (the doorway faces the trail), the mother
+    # is inside beside her sleeping baby. The dangerous walk's pair stands in the open as before.
+    cx, cz = (-19, 2) if scene == 'marisa_explore' else (-12, 1)
+    mother = kin_of(Mother=uid(scene, 'parent')) if scene == 'marisa_explore' else ''
+    return [yk('marisa', cx, cz, 'captain', uuid=uid(scene, 'captain'), lead=True, label='队长', yaw=-90, stage=stage,
+               boldness=85, intelligence=75, kin=mother,
+               self_control=92, extra='YukkuriDailyLife:{Boredom:98,Affection:10}', **pair_ready()),
+            yk('marisa', cx + 2 if scene == 'marisa_explore' else cx + 1, 2 if scene == 'marisa_explore' else 0, 'scout', kin=mother, uuid=uid(scene, 'scout'), label='好奇的魔理沙', yaw=90, stage=stage,
+               boldness=75, intelligence=80, self_control=92, **pair_ready())]
+
+
+def _explore_trace(window, trace):
+    from demo_digest import moment_line
+    from presentation_fit import cap, read
+    scene = next((s for s in (_trip, _danger) if _uuid_text(s, 'captain') in window), None)
+    if not scene:
+        return 'no expedition captain in the log'
+    danger = scene == 'marisa_explore_danger'
+    actors = {_uuid_text(scene, name): name for name in ('captain', 'scout', 'parent', 'timid', 'neighbour')}
+    shard_owner = _uuid_text(scene, 'captain')
+    lying = []  # the kept shard's samples: (tick, state)
+    # Colab's sparse checkout carries the runtime classifications and transitions.
+    assets = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/mcyukkuri/yukkuri_presentation'
+    rows = read(assets / 'moments.json')['moments']
+    fit = read(assets / 'presentation_fit.json')
+    tags = {name: (tag['family'], tag['fits']) for name, tag in fit['tags'].items()}
+    required = {('captain', 'joy.explore_spark'), ('captain', 'joy.explore_rally'),
+                ('captain', 'joy.explore_depart'), ('scout', 'joy.explore_depart')}
+    if not danger:
+        required.update({('captain', 'joy.treasure_found'), ('captain', 'joy.explore_return')})
+    def event(actor, category, pattern):
+        match = re.search(rf'\[{category}\] \S+ #\d+ uuid={_uuid_text(scene, actor)} t=(\d+) [^\n]* {pattern}', window)
+        return int(match[1]) if match else None
+
+    team = ('captain', 'scout')
+    if not danger:
+        # Who answers the call and who sees the party leave or return is decided by each body's stats and where it stands, not scripted:
+        # the scout must log a decision (join, stay or undecided with its reason), and the parent's see-off and welcome are required
+        # only when the log shows she perceived the departure or the return.
+        captain_id = _uuid_text(scene, "captain")
+        if event('scout', 'explore', rf'decision=join caller={captain_id}\b') is None:
+            required.discard(('scout', 'joy.explore_depart'))
+            team = ('captain',)
+        if event('parent', 'explore', r'see-off captain='):
+            required.add(('parent', 'fear.explore_family_watch'))
+    playing, seen, opening, alarm = {}, {}, {}, {}
+    samples = {name: [] for name in ('captain', 'scout', 'parent')}
+    found = None
+    for line in trace:
+        row = json.loads(line.split('[trace] ', 1)[1])
+        if row['k'] == 'st' and row['st'].get('owner') == shard_owner:
+            lying.append((row['t'], row['st']))
+        actor = actors.get(row.get('u'))
+        if not actor:
+            continue
+        tick = row['t']
+        if row['k'] == 'pf':
+            sem = row['sem']
+            if sem.startswith('joy.explore_') and actor not in ('captain', 'scout'):
+                return f'{actor} took part in {sem}'
+            if row['shown']:
+                playing[actor] = row
+                if actor == 'captain' and sem == 'joy.treasure_found':
+                    if row['facts']['line'] != 'thing_san':
+                        return f"wrong find line {row['facts']['line']}"
+                    if found is None:
+                        found = tick
+            if 'explore_' in sem or sem in ('joy.kin_return', 'joy.treasure_found'):
+                print(moment_line(dict(row, kind='perform', actor=actor, pos=f't={tick}')))
+            if sem in ('fear.explore_danger', 'fear.alarm_notice'):
+                alarm.setdefault(actor, tick)
+        if row['k'] != 'st':
+            continue
+        state = row['st']
+        face, clip = state['face'], state['animation']
+        if actor in samples:
+            samples[actor].append((tick, state))
+        if actor in alarm and tick - alarm[actor] <= 200 and face in ('open_smile', 'closed_smile', 'happy', 'smug', 'sparkle'):
+            return f'{actor} smiled {face} at {tick} after alarm {alarm[actor]}'
+        beat = playing.get(actor)
+        if not beat or 'explore_' not in beat['sem'] and beat['sem'] not in ('joy.kin_return', 'joy.treasure_found'):
+            continue
+        step = rows[beat['row']]['steps'][0]
+        expected = step['faces'][-1][1]
+        if beat['sem'] == 'joy.kin_return':
+            expected = cap(expected, fit['entries'][beat['sem']], fit['faces'], tags, fit)
+        if face == expected and (step['clip'] == 'idle' or clip == step['clip']):
+            seen.setdefault((actor, beat['sem']), tick)
+            if actor == 'captain':
+                opening.setdefault(beat['row'], tick)
+            print(moment_line(dict(kind='face', pos=f't={tick}', actor=actor, face=face, clip=clip,
+                                   sem=beat['sem'], id=beat['row'], **{'from': 'row'})))
+            del playing[actor]
+    if required - seen.keys():
+        return f'missing face and clip for {sorted(required - seen.keys())}'
+    poses = ('joy_explore_spark', 'joy_explore_spark_high', 'joy_explore_rally_proud', 'joy_explore_rally')
+    if not all(row in opening for row in poses) or any(opening[a] >= opening[b] for a, b in zip(poses, poses[1:])):
+        return f'expected look, hop, proud and call in order, saw {opening}'
+    call = opening[poses[-1]]
+    if not danger:
+        # The parent sees the party leave when she stands within 5 blocks of the captain at the call: then she must log the see-off.
+        nearest = lambda name: min(samples[name], key=lambda ts: abs(ts[0] - call), default=None)
+        parent_at, captain_at = nearest('parent'), nearest('captain')
+        if parent_at and captain_at and abs(parent_at[0] - call) <= 40 and abs(captain_at[0] - call) <= 40 \
+                and (parent_at[1]['p'][0] - captain_at[1]['p'][0]) ** 2 + (parent_at[1]['p'][2] - captain_at[1]['p'][2]) ** 2 <= 25 \
+                and not event('parent', 'explore', r'see-off captain='):
+            return f'the parent stood within 5 blocks of the captain at the call {call} but logged no see-off'
+    if not danger and event('scout', 'explore', rf'decision=(?:join|stay|undecided) caller={_uuid_text(scene, "captain")}\b') is None:
+        # A recruit hears the call only inside its reach (10 blocks, halved through walls): out of it there is nothing to decide.
+        near = lambda name: min(samples[name], key=lambda ts: abs(ts[0] - call), default=None)
+        scout_at, captain_at = near('scout'), near('captain')
+        if not scout_at or not captain_at or (scout_at[1]['p'][0] - captain_at[1]['p'][0]) ** 2 \
+                + (scout_at[1]['p'][2] - captain_at[1]['p'][2]) ** 2 <= 36:
+            return 'the scout stood within 6 blocks of the call but logged no expedition decision'
+    join = event('scout', 'explore', rf'decision=join caller={_uuid_text(scene, "captain")}\b')
+    depart = seen['captain', 'joy.explore_depart']
+    if opening.get('joy_explore_depart') != depart:
+        return 'captain must nod to depart after the proud rally'
+    reply = seen['scout', 'joy.explore_depart'] if 'scout' in team else depart
+    if 'scout' in team and (join is None or not call <= join <= reply) or depart <= call:
+        return f'out of order call={call} join={join} reply={reply} departure={depart}'
+
+    def walked(name, until):
+        path = [s['p'][0] for t, s in samples[name] if max(depart, reply) <= t < until]
+        return path and max(path) - path[0] > 1
+
+    if danger:
+        if not any((name, 'fear.explore_danger') in seen for name in team):
+            return 'missing visible expedition alarm'
+        alarms = [event(name, 'explore', r'turn reason=alarm\b') for name in team]
+        if None in alarms:
+            return f'missing captain or scout alarm {alarms}'
+        first = min(*alarms, *alarm.values())
+        if first <= max(depart, reply) or not all(walked(name, first) for name in team):
+            return f'alarm {first} before both walked out after departure={depart} reply={reply}'
+        for name, warned in zip(team, alarms):
+            visible = seen.get((name, 'fear.explore_danger'))
+            flight = event(name, 'threat', 'flight away ')
+            regroup = seen.get((name, 'fear.explore_regroup'))
+            home = event(name, 'explore', r'ended reason=home [^\n]*homeward=shaken\b')
+            if None in (flight, regroup, home) or not warned <= flight < regroup < home:
+                return f'{name} expected alarm, flight, visible regroup and shaken arrival, saw {warned}, {flight}, {regroup}, {home}'
+            if visible is not None and not warned <= visible < flight:
+                return f'{name} visible alarm {visible} outside alarm turn {warned} to flight {flight}'
+            for t, state in samples[name]:
+                if warned <= t < regroup and state['behavior'] == 'shaken' and state['face'] == 'confused_small':
+                    return f'{name} calmed during peak cowering at {t}'
+                if first <= t <= max(home, warned + 200) and state['face'] in ('open_smile', 'closed_smile', 'happy', 'smug', 'sparkle'):
+                    return f"{name} smiled {state['face']} at {t} after alarm {first} through arrival {home}"
+            print(f'{name} departed={depart} replied={reply} warned={warned} visible={visible} flight={flight} regroup={regroup} home={home}')
+    else:
+        pickup = event('captain', 'treasure', r'picked up [^\n]*item=minecraft:amethyst_shard remaining=0 holder=mouth')
+        deposit = event('captain', 'treasure', 'stored item=minecraft:amethyst_shard count=1 held=1')
+        if None in (pickup, found, deposit) or not max(depart, reply) < pickup < deposit <= found:
+            return f'captain shard pickup={pickup}, find={found}, deposit={deposit}'
+        if ('parent', 'fear.explore_family_watch') in required:
+            watch = seen['parent', 'fear.explore_family_watch']
+            if not call <= watch < pickup:
+                return f'parent see-off {watch} outside call {call} to pickup {pickup}'
+        if not all(walked(name, pickup) for name in team):
+            return 'the captain (and the scout, if it joined) must walk east before the find'
+        shard = [{'item': 'minecraft:amethyst_shard', 'n': 1}]
+        holds = [(t, s['hold']) for t, s in samples['captain']]
+        for t, h in holds:
+            if sum(stack['n'] for stack in h['mouth'] + h['treasure'] if stack['item'] == 'minecraft:amethyst_shard') > 1:
+                return f'duplicate captain shard at {t}: {h}'
+        if not any(pickup <= t < deposit and h['mouth'] == shard and not h['treasure'] for t, h in holds):
+            return 'no single shard in the captain mouth before deposit'
+        # The shard is carried into the den and set down beside the bed with the mouth, then rests there as a flat display.
+        placed = re.search(rf'\[treasure\] \S+ #\d+ uuid=\S+ t=(\d+) [^\n]* display placed drop=\S+ item=minecraft:amethyst_shard count=1 owner={shard_owner}\b', window)
+        if not placed or not pickup < int(placed[1]) <= deposit:
+            return f'shard display placed at {placed and placed[1]}, outside pickup {pickup} to deposit {deposit}'
+        lowered = [t for t, s in samples['captain'] if pickup <= t <= int(placed[1]) and s['animation'] == 'mouth_item_place']
+        if not lowered:
+            return 'captain never lowered her head with the mouth-item set-down clip before the display appeared'
+        resting = [(t, s) for t, s in lying if t >= int(placed[1])]
+        if not resting or len({tuple(s['p']) for t, s in resting}) != 1 or resting[0][1]['item'] != 'minecraft:amethyst_shard':
+            return f'no single resting shard display after tick {placed[1]}: {resting[:3]}'
+        if any(t >= int(placed[1]) and h['mouth'] for t, h in holds):
+            return 'captain mouth not empty after the shard was set down'
+        celebrated = seen['captain', 'joy.treasure_found']
+        if any(seen.get((name, 'joy.explore_return'), celebrated + 1) <= celebrated for name in team) or seen.get(('parent', 'joy.kin_return'), celebrated + 1) <= celebrated:
+            return 'return or welcome before the stored find was shown'
+        # The parent welcomes the return when she was near enough to perceive it (within 5 blocks of the captain at her arrival);
+        # out in the yard with no sight of the den mouth, no welcome is correct.
+        arrival = event('captain', 'explore', r'ended reason=home\b')
+        parent_at = min(samples['parent'], key=lambda ts: abs(ts[0] - arrival), default=None) if arrival else None
+        captain_at = min(samples['captain'], key=lambda ts: abs(ts[0] - arrival), default=None) if arrival else None
+        close = parent_at and captain_at and abs(parent_at[0] - arrival) <= 40 and abs(captain_at[0] - arrival) <= 40 and \
+            (parent_at[1]['p'][0] - captain_at[1]['p'][0]) ** 2 + (parent_at[1]['p'][2] - captain_at[1]['p'][2]) ** 2 <= 25
+        if close and (('parent', 'joy.kin_return') not in seen or not event('parent', 'explore', r'welcome captain=')):
+            return f'the parent stood within 5 blocks of the captain at her arrival {arrival} but gave no welcome'
+        # The scout waits outside while the captain is inside her den, out of sight: she either greets the return (still with the captain)
+        # or, after her sight memory ran out, goes home alone (lost_captain) -- never stays out.
+        if 'scout' in team and event('scout', 'explore', r'ended reason=(?:home|rejoined_home)\b') is None:
+            return 'scout never came home from the walk'
+        print(f'captain departed={depart} scout replied={reply} both walked out, shard mouth={pickup} lowered={lowered[0]} '
+              f'display={placed[1]} held={deposit} resting at {resting[0][1]["p"]} through {resting[-1][0]}')
+
+
+_trip_forbid = [r'expedition_roster_separated', r'\[body\][^\n]* invariant\b', r'\[explore\] (?:reimu|chen) [^\n]* decision=join']
+_trip = 'marisa_explore'
+_trip_x, _trip_z = BY_ID['weather'].spots['roaming']
+_trip_den, _ = den(_trip_x - 18, _trip_z)
+_trip_neighbours = ('captain', 'scout', 'timid', 'parent', 'neighbour')
+add(_trip, 'weather', '子油魔理沙招伴探险，衔宝回家放在床边', '张望招伴、家人目送、床边放下宝物与归来',
+    '一家住在洞里：灵梦亲油守着睡着的赤油。洞口外的子油魔理沙队长（亲生的姐妹是队员）无聊又好奇，朝东张望后招呼妹妹。好奇的妹妹应声跟上，胆小的小魔理沙留在洞里。'
+    '看灵梦亲油担心地目送，队长沿途发现紫水晶碎片，衔回洞里，在自己的床边低头用嘴放下，宝物平摊在地上；随后回到洞前挺胸，家人欢迎她回来。',
+    '约一分钟', [
+        *_trip_den,
+        # The family lives in the den; nobody is fenced. The mother tends a sleeping baby (a parent of unweaned young strolls within
+        # 2-4 blocks of it), so she stays by the bed and the den door shows her the trail.
+        *_explorers(_trip),
+        yk('reimu', -18, -2, 'parent', label='亲油', uuid=uid(_trip, 'parent'), yaw=0, boldness=18, attachment=95,
+           extra='YukkuriDailyLife:{Affection:0}'),
+        yk('reimu', -19, -3, 'baby', label='睡着的赤油', uuid=uid(_trip, 'baby'), yaw=0, stage='baby', energy=20,
+           kin=kin_of(Mother=uid(_trip, 'parent'))),
+        yk('marisa', -17, -2, 'timid', label='胆小的魔理沙', uuid=uid(_trip, 'timid'), yaw=0, stage='child',
+           boldness=15, intelligence=25, friendliness=20, kin=kin_of(Mother=uid(_trip, 'parent'))),
+        yk('chen', -10, 6, 'neighbour', label='邻居', uuid=uid(_trip, 'neighbour'), yaw=135, boldness=85, intelligence=75),
+        item('minecraft:amethyst_shard', 1, 10, 1)],
+    at_spawn=[*[home(who, -18, -1) for who in ('parent', 'baby', 'captain', 'timid', 'scout')],
+              *[f'yukkuri scenario relate {sel(a)} {sel(b)} 15'
+                for i, a in enumerate(_trip_neighbours) for b in _trip_neighbours[i+1:]]],
+    env=DAY, spot='roaming', vantage=(-7, -5, 40, 10),
+    protagonists=('scout', 'captain'), demo_offset=(-.7, .82, 1.65), demo_ticks=1650,
+    # Teen juveniles: the see-off is near tick 150, the shard is set down by the bed near 1130 and the party is home near 1400.
+    demo_track=((135, 'parent'), (285, 'scout'), (980, 'captain'), (1250, 'parent')),
+    reads=[(f'读{label}', f'yukkuri status {sel(name)} raw') for name, label in
+           (('captain', '队长与宝物'), ('scout', '队友'), ('timid', '留守的魔理沙'), ('parent', '亲油'))],
+    # The shard is picked up near tick 700, set down in the den near 1130, and the party is welcomed home near 1400.
+    smoke=dict(ticks=2000, verify=_explore_trace, verify_trace=True,
+               expect=[r'\[treasure\] marisa [^\n]*picked up [^\n]*amethyst_shard remaining=0 holder=mouth',
+                       r'\[treasure\] marisa [^\n]*stored item=[^\n]*amethyst_shard count=1 held=1'],
+               forbid=_trip_forbid))
+
+_danger = 'marisa_explore_danger'
+add(_danger, 'weather', '魔理沙探险遇蕾米，受惊逃回家', '遇险示警、逃跑和惊后收拢',
+    '两只小子油魔理沙结伴向东走，绕过土坡才看见路旁玻璃房里饥饿的蕾米。看谁先惊叫，两只如何逃开，'
+    '危险过去后仍然惊魂未定，收拢折返，不会马上笑起来。',
+    '约两分钟', [
+        *_explorers(_danger),
+        # Screen the glass room from the rally, leaving the eastbound path along the north face in view of the scout.
+        box(-5, 0, 2, -4, 2, 10, 'minecraft:dirt'), box(-5, 3, 2, -4, 3, 10, 'minecraft:grass_block'),
+        box(13, 0, 3, 23, 4, 10, 'minecraft:glass'), box(14, 0, 4, 22, 3, 9, 'minecraft:air'),
+        yk('remilia', 17, 5, 'hunter', label='饿着的蕾米', uuid=uid(_danger, 'hunter'), yaw=90, nutrition=25, energy=95)],
+    at_spawn=[f'yukkuri scenario relate {sel("captain")} {sel("scout")} 15'],
+    env=DAY, spot='roaming', vantage=(-8, -6, 30, 10), protagonists=('scout', 'captain'),
+    demo_track=((265, 'hunter'), (410, 'scout')), demo_offset=(-.6, .75, 1.65), demo_ticks=1760,
+    reads=[('读队长', f'yukkuri status {sel("captain")} raw'), ('读队友', f'yukkuri status {sel("scout")} raw')],
+    # A second sighting on the way back can add another 700-tick fright before the final walk home.
+    smoke=dict(ticks=2600, verify=_explore_trace, verify_trace=True,
+               expect=[r'\[explore\] marisa [^\n]*decision=join', r'\[threat\] marisa [^\n]* flight away ',
+                       r'\[explore\] marisa [^\n]*turn reason=shaken', r'\[explore\] marisa [^\n]*ended reason=home [^\n]*homeward=shaken'],
+               forbid=_trip_forbid + [r'\[explore\] [^\n]*welcome captain=']))

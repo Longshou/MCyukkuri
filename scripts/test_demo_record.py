@@ -217,6 +217,24 @@ class DemoRecordTimelineTests(unittest.TestCase):
         self.assertEqual(dr.demo_follow_schedule(scenes['shop_kin_room'], hold),
                          [(0, '@e[tag=scn_kin_bold,distance=..48,limit=1]')])
 
+    def test_expedition_cuts_keep_the_captain_and_recovery_in_view(self):
+        import build_museum_full as bmf
+        scenes = {s.id: s for s in bmf.museum_scenarios.S}
+        hold = bmf.HOLD_TICKS
+        for name, cutaway in [('marisa_explore', 'parent'), ('marisa_explore_danger', 'hunter')]:
+            scene = scenes[name]
+            schedule, camera = dr.demo_camera(scene, hold)
+            self.assertEqual(camera['extra'], dr.follow_selector('captain'))
+            self.assertEqual(schedule[0], (0, dr.follow_selector('scout')))
+            self.assertEqual(schedule[1], (hold + scene.demo_track[0][0], dr.follow_selector(cutaway)))
+        danger = scenes['marisa_explore_danger']
+        frames = [dict(tick=t, gameTime=1000 + t) for t in range(hold, hold + danger.demo_ticks + 1)]
+        hunt = ['[predator] remilia #2 uuid=f t=1150 dim=minecraft:overworld pos=1, 2, 3 hunting']
+        kept = dr.trim_to_story(frames, hunt, dr.story_seconds(danger, 40.0))
+        self.assertEqual(kept[-1], frames[-1])
+        watcher = dr.StoryStopWatcher(danger, hold, frames[-1]['tick'])
+        self.assertEqual(watcher.max_seconds * 20, danger.demo_ticks)
+
     def test_predator_demo_stops_after_first_kill_and_first_segment(self):
         frames = [dict(tick=t, gameTime=1000 + t, requested=t) for t in range(0, 2000, 4)]
         quiet = ['[meal] reimu #1 uuid=a t=1100 dim=minecraft:overworld pos=1, 2, 3 swallowed apple']

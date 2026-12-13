@@ -15,6 +15,7 @@ import net.minecraft.world.entity.MobSpawnType;
 import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.family.FamilyLife;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
+import io.github.longshou.mcyukkuri.settlement.BanditLook;
 import io.github.longshou.mcyukkuri.settlement.NaturalShelter;
 import io.github.longshou.mcyukkuri.settlement.SettlementData;
 import io.github.longshou.mcyukkuri.settlement.ShelterBlock;
@@ -164,6 +165,8 @@ final class ScenarioSetup {
         var group = new SettlementData.Group(ModRandom.identity(leader.getRandom()), kind, centre, leader.getUUID());
         SettlementData.get(level).add(group);
         members.forEach(e -> e.settlement().join(group));
+        // A scripted band starts with the real wear a spawned one does (BanditLook); its members' own numbers are the scene's.
+        if (kind == SettlementData.Kind.BANDITS) BanditLook.outfit(group, members);
         GameplayLog.event(leader, "settlement", "scenario community initialized group={} centre={} members={}", group.id, centre, members.stream().map(YukkuriEntity::getUUID).toList());
         return members.size();
     }

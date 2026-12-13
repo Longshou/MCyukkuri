@@ -22,7 +22,29 @@ public final class Clips {
             for (int i = 0; i < a.length - 1; i++) target[offset + i] = a[i + 1] + (b[i + 1] - a[i + 1]) * q;
         }
     }
-    public static final class Clip {
+    public interface Motion {
+        void sample(float elapsed, float[][] pose);
+    }
+
+    /** One body sample, common to the visible rig and the compact contact skin. */
+    public record Frame(String action, float seconds, float breath) {
+        public Frame(String action, float seconds) { this(action, seconds, 0); }
+
+        /** Only the initial fright peeks. Use the uninterrupted clock even when the moment has wrapped. */
+        public static Frame cower(String action, float elapsed, float duration, float growth, UUID id) {
+            double phase = id.hashCode() * 0x1p-32;
+            double period = duration * (.25 + .25 * growth + .1 * phase);
+            float breath = .012f * (float) Math.sin(2 * Math.PI * (elapsed / period + phase));
+            return new Frame(action, elapsed < duration ? elapsed : 0, breath);
+        }
+
+        public void sample(Motion motion, float[][] pose, int root) {
+            motion.sample(seconds, pose);
+            pose[root][7] += breath;
+        }
+    }
+
+    public static final class Clip implements Motion {
         public final float duration;
         public final boolean loop;
         public final List<Track> tracks;

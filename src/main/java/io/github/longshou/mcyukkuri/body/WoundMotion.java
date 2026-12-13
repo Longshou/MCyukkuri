@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.body;
 
 import com.google.gson.JsonArray;
 import com.google.gson.stream.JsonReader;
+import io.github.longshou.mcyukkuri.pose.Clips;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
@@ -15,7 +16,12 @@ import java.util.Map;
 /** Existing selected motion corrections, with the same skeleton contract as the visible model. */
 final class WoundMotion {
     record Track(int bone,int offset,float[] keys) {}
-    record Clip(float duration,boolean loop,Track[] tracks) {}
+    record Clip(float duration,boolean loop,Track[] tracks) implements Clips.Motion {
+        @Override public void sample(float elapsed, float[][] pose) {
+            float time = loop ? Math.max(0, elapsed) % duration : Math.clamp(elapsed, 0, duration);
+            for (var t : tracks) Clips.sample(t.keys(), t.offset(), time, pose[t.bone()]);
+        }
+    }
     private record Revision(List<String> names,Map<String,Clip> clips) {}
     private static final Map<String,Revision> REVISIONS=read();
     private WoundMotion() {}

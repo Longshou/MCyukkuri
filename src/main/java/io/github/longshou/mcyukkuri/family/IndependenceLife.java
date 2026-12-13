@@ -184,6 +184,9 @@ public final class IndependenceLife extends Goal {
         if (entity.life().dryness() >= 40) return "thirsty";
         if (entity.isInWaterOrBubble() || entity.isOnFire() || entity.shellRetraction().active()) return "hazard";
         if (WildEvents.reserved(entity)) return "wild_event";
+        // A trip in hand ends at home first, and a face being shown plays out before a decision to leave for good.
+        if (entity.expedition().active()) return "expedition";
+        if (entity.hasReaction()) return "reacting";
         if (!entity.habitat().carrying().isEmpty() || !entity.settlement().duties().carrying().isEmpty()) return "carrying";
         return null;
     }

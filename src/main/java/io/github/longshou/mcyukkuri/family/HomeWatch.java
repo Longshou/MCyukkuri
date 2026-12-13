@@ -149,8 +149,8 @@ final class HomeWatch {
         if (bed != null && bed.subtract(den).horizontalDistanceSqr() >= .8 * .8
                 && bed.subtract(mouth).dot(axis) <= -.5 - e.getBbWidth() / 2
                 && visibleFromMouth(bed, mouth.add(axis))) return bed;
-        // Keep the juvenile's whole body on the den side of the screen cell.
-        return reachable(mouth.subtract(axis.scale(.5 + e.getBbWidth() / 2 + .1)));
+        // The doorway is the one-cell lane everyone passes through, so the juvenile waits in the cell beside it and never in it.
+        return FamilyProvision.besideDoorway(e);
     }
 
     private Vec3 reachable(Vec3 point) {

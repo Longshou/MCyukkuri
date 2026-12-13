@@ -223,7 +223,8 @@ class EventDedupeTest {
 
     @Test void exactlyTheCourseOriginsAreMarkers() {
         for (var e : EmotionEvent.values()) {
-            boolean marker = e == EmotionEvent.KIN_DYING || e == EmotionEvent.KIN_LOST || e == EmotionEvent.TREASURE_STOLEN || e == EmotionEvent.DISCIPLINED;
+            boolean marker = e == EmotionEvent.KIN_DYING || e == EmotionEvent.KIN_LOST || e == EmotionEvent.TREASURE_STOLEN
+                    || e == EmotionEvent.DISCIPLINED || e == EmotionEvent.CAPSIZED;
             assertEquals(marker, e.marker(), e.name());
         }
     }

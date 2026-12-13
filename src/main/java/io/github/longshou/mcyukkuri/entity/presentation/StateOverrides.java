@@ -84,8 +84,11 @@ public final class StateOverrides {
         };
     }
 
-    /** The face of a body held under water at a phase; the dry face is the one a non-aquatic body shows. */
-    public static String waterFace(boolean aquatic, String phase) { return face(waterState(phase), aquatic); }
+    /** A startled swimmer shares the struggle and recovery faces of other victims. Keep its own impact and exhausted pant. */
+    public static String waterFace(boolean aquatic, String phase, boolean startled) {
+        boolean distressed = startled && (phase.equals("STRUGGLE") || phase.equals("RECOVER"));
+        return face(waterState(phase), aquatic && !distressed);
+    }
 
     /** The water state of a distress phase; a phase without one shows the same face as idling in it always did. */
     public static String waterState(String phase) {

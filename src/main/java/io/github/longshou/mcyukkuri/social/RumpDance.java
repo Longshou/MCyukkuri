@@ -79,9 +79,13 @@ public final class RumpDance {
     /** Whether a listener of this eagerness joins another's song or exercise with the dance. */
     public static boolean joins(double eagerness) { return eagerness >= JOINS_FROM; }
 
-    /** The body and mind the dance reads, one flag per setting fact that keeps it out of the dance. */
+    /**
+     * The body and mind the dance reads, one flag per setting fact that keeps it out of the dance. {@code gloomy}: the dance's own face is
+     * above what the body's recent low (a cry, a fright, a hit) lets it show yet (FaceGate), so a free dance neither starts nor goes on in
+     * a face the gate would turn into pursed lips: it waits until the body can smile, and ends when a new low takes that from it.
+     */
     public record Facts(boolean hatless, boolean bald, boolean hurt, boolean weakOrFrail, boolean footBurned, boolean subdued,
-                        boolean unclean, boolean mouthBusy, boolean carrying, boolean notYetExercising, boolean tired) {
+                        boolean gloomy, boolean unclean, boolean mouthBusy, boolean carrying, boolean notYetExercising, boolean tired) {
         /** Any fact that keeps it from dancing at all (not even a joy course swaps its sway for the dance). */
         public boolean never() { return reason() != null; }
 
@@ -89,7 +93,7 @@ public final class RumpDance {
          *  body (head, worn brim, braid, mouth, tail) or being lifted, the same for every species. */
         public String reason() {
             return hatless ? "hatless" : bald ? "bald" : hurt ? "hurt" : weakOrFrail ? "weak" : footBurned ? "foot_burned"
-                    : subdued ? "subdued" : unclean ? "unclean" : mouthBusy ? "mouth_busy" : carrying ? "carrying"
+                    : subdued ? "subdued" : gloomy ? "gloomy" : unclean ? "unclean" : mouthBusy ? "mouth_busy" : carrying ? "carrying"
                     : notYetExercising ? "not_yet_exercising" : tired ? "tired" : null;
         }
     }
