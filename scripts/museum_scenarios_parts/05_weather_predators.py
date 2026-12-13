@@ -1325,8 +1325,8 @@ def _verify_territory(window, trace):
     if any(who not in sizes or set(samples) != set(range(start, end + 1)) for who, samples in states.items()):
         return 'Missing dense trace or body dimensions for the warning and flight sweeps'
     first = states[resident][start]
-    if first['face'] != 'angry' or first['animation'] != 'predator_flap':
-        return 'Remilia must show the angry face and flap her wings during the screech'
+    if first['face'] != 'angry_stare' or first['animation'] != 'predator_flap':
+        return 'Remilia must show the angry stare (no puffed cheeks) and flap her wings during the screech'
     if not _territory_sweeps_clear(states, sizes, start, end):
         return 'The warned body intersected Remilia’s takeoff or approach sweep'
     roof = None
