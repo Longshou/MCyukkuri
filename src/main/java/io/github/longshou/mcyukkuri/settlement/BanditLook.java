@@ -71,6 +71,12 @@ public final class BanditLook {
         return faceCondition(e.life().personality().temperament(), boss);
     }
 
+    /** The boss and the bold members carry themselves with a swagger while they travel and loaf. */
+    public static boolean swaggers(YukkuriEntity e) {
+        String rest = restCondition(e);
+        return "band_smug".equals(rest) || "band_scowl".equals(rest);
+    }
+
     /** Pure rule: a smug look for the boss and any cocky member (closed-mouth smug: its eyes match the plain face, so it never jumps to the next reaction face), a scowl for the harsh, a thoughtful look for the wary, a set
      *  mouth for the rest. */
     static String faceCondition(Temperament t, boolean boss) {

@@ -41,7 +41,7 @@ public final class PileTheft {
     /** One incident per home. Keep the original deficit and every identified thief until inspection. */
     static final class Loss {
         final BlockPos site, den;
-        final Set<UUID> thieves = new HashSet<>();
+        final Set<UUID> thieves = new HashSet<>(), cowed = new HashSet<>();
         long at, awakeAt;
         private int stock;
 
@@ -62,6 +62,12 @@ public final class PileTheft {
             if (confronting || visible) {
                 SurfaceApproach.halt(keeper);
                 SurfaceApproach.face(keeper, SurfaceApproach.yaw(keeper.position(), look));
+            }
+            // A cowed keeper edges back from the heap toward its den, still facing the thief, while the raid goes on.
+            if (confronting && cowed.contains(keeper.getUUID())) {
+                var away = keeper.position().subtract(Vec3.atCenterOf(site)).multiply(1, 0, 1);
+                var back = away.lengthSqr() < 16 && away.lengthSqr() > .01 ? SurfaceApproach.floor(keeper, keeper.position().add(away.normalize().scale(.6))) : null;
+                if (back != null) SurfaceApproach.tryStraightStepKeepingFace(keeper, back, .6);
             }
             if (confronting) return false;
             // The next raider may already be at the heap, before its first bite identifies it as a thief.
@@ -153,7 +159,10 @@ public final class PileTheft {
                         if (warned && thief != null && !keeper.inert()
                                 && Expulsion.perceived(thief, keeper)
                                 && (driver == null || keeper.distanceToSqr(thief) < driver.distanceToSqr(thief))) driver = keeper;
-                    } else if (den && !fights) Performances.play(keeper, "fear.den_raided", Facts.of("afraid"));
+                    } else if (den && !fights) {
+                        Performances.play(keeper, "fear.den_raided", Facts.of("afraid"));
+                        keeper.habitat().cowed();
+                    }
                     if (!stand) keeper.mind().feeling().begin(fights ? EmotionCourse.Kind.RAGE : EmotionCourse.Kind.TERROR, .5f, actor.getUUID(), keeper.blockPosition());
                     world.relate(keeper.getUUID(), actor.getUUID(), -3);
                 }

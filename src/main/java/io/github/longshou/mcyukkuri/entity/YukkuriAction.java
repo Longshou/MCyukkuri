@@ -174,6 +174,9 @@ public enum YukkuriAction {
     // spit that throws a refused bite back out (it starts on the tick the item drops), and the parting played in place.
     RUN("run"),
     FRAIL_WALK("frail_walk"),
+    /** The roaming band's bold members: the chest-out sideways-rolling walk and the slow head-up stand. */
+    SWAGGER_WALK("swagger_walk"),
+    SWAGGER_IDLE("swagger_idle"),
     WEAK_CRAWL("weak_crawl"),
     REJECT_OR_SPIT("reject_or_spit"),
     SPIT_ALONE("spit_alone"),
@@ -252,7 +255,7 @@ public enum YukkuriAction {
     public boolean walks() { return id.startsWith("walk_"); }
     /** A ground gait the body shows while it travels on its own feet: the walk, the frail shamble and the weak crawl. */
     public static boolean gait(String id) {
-        return WADDLE.id.equals(id) || FRAIL_WALK.id.equals(id) || WEAK_CRAWL.id.equals(id);
+        return WADDLE.id.equals(id) || FRAIL_WALK.id.equals(id) || WEAK_CRAWL.id.equals(id) || SWAGGER_WALK.id.equals(id);
     }
     /** A clip whose body leaves the ground: the hop-run, hops and the joy jump. YukkuriSync writes every clip through one gate that plays idle in place of these for a body that cannot spring. */
     public boolean hops() { return this == HOP || this == HOP_LEG || this == HAT_HOP_UP || this == JOY_JUMP || this == RUN; }

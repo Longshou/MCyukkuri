@@ -1111,6 +1111,8 @@
  "anger_mood_flick_angry_short_t40": ["甩发恼火", "甩头表达恼火"],
  "anger_lunge_ram_fierce_medium_force": ["前冲威吓（强制）", "凶悍地向前一冲，不被其他反应顶掉"],
  "anger_stand_ground_stare_short": ["瞪眼招呼同伙", "胆大的匪徒站稳瞪眼，招呼同伙上前"],
+ "anger_stand_ground_snarl_short": ["低吼招呼同伙", "胆大的匪徒站稳低吼，招呼同伙上前"],
+ "anger_stand_ground_braced_glare_short": ["强撑怒目招呼", "胆小的匪徒强撑着怒目，招呼同伙上前"],
  "anger_mood_flick_angry_short": ["甩头招呼同伙", "匪徒气势汹汹地甩头示意同伙"],
  "anger_stand_ground_stare_medium": ["瞪眼守住巢穴", "住户横眉瞪眼，迎着抢粮者站稳"],
  "anger_stand_ground_angry_medium": ["生气守住巢穴", "住户板起脸，迎着抢粮者站稳"],

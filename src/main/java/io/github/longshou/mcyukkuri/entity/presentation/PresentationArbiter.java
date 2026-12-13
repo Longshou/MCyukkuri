@@ -18,6 +18,7 @@ import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import io.github.longshou.mcyukkuri.motor.action.Pin;
 import io.github.longshou.mcyukkuri.motor.surface.Occupancy;
+import io.github.longshou.mcyukkuri.settlement.BanditLook;
 import io.github.longshou.mcyukkuri.social.BondLevels;
 import io.github.longshou.mcyukkuri.social.EcologyPresentation;
 import io.github.longshou.mcyukkuri.social.OwnerFear;
@@ -1006,7 +1007,8 @@ public final class PresentationArbiter {
         if (e.isCrawling() && (e.body().weak() || e.body().footBurned())) return YukkuriAction.WEAK_CRAWL;
         if (BodyAbility.frail(e)) return YukkuriAction.FRAIL_WALK;
         var reaction = e.reactionAction();
-        return e.runningGait(behavior) ? YukkuriAction.RUN : reaction != null && reaction.walks() ? reaction : YukkuriAction.WADDLE;
+        return e.runningGait(behavior) ? YukkuriAction.RUN : reaction != null && reaction.walks() ? reaction
+                : BanditLook.swaggers(e) ? YukkuriAction.SWAGGER_WALK : YukkuriAction.WADDLE;
     }
 
     /** Behavior motion, else a short reaction, else the withdrawn droop of a yukkuri without its accessory. */
@@ -1044,7 +1046,7 @@ public final class PresentationArbiter {
         // A strong feeling still running its course (mind/EmotionCourse) shows in the idle pose: drooping, trembling, sulking.
         var felt = action == YukkuriAction.IDLE && !e.life().isSleeping() ? e.mind().feeling().idle() : null;
         if (felt != null) return felt;
-        return action == YukkuriAction.IDLE && (!e.life().hasAccessory() && !e.life().accessoryCustodied()
+        return action == YukkuriAction.IDLE && (!e.life().hasAccessory() && !e.life().accessoryCustodied() && BanditLook.restCondition(e) == null
                 || e.body().weak() || e.body().dying()
                 || !e.life().isSleeping() && e.life().weakness() >= YukkuriLife.WEAKNESS_WARNING) ? YukkuriAction.DROOP : action;
     }

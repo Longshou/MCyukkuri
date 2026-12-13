@@ -70,6 +70,8 @@ public final class HabitatLife {
     }
     /** Until this tick the keeper that out-puffed a thief takes up what the thief put down and stocks it again. */
     private long recoverUntil;
+    /** This keeper backed down from the raid in front of it (it edges back from the heap while the incident is fresh). */
+    public void cowed() { if (loss != null) loss.cowed.add(entity.getUUID()); }
     public void raidRepelled(BlockPos pile) { recoverUntil = level().getGameTime() + 900; }
     public boolean recovering() { return level().getGameTime() < recoverUntil; }
     private boolean recoverable(ShelterBlockEntity value, ItemStack stack) {

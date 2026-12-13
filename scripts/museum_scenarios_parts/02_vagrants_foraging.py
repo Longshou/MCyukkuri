@@ -719,7 +719,7 @@ def _raid_den(items):
 # for the boss's torn real hat, the dirt and scars, and which low-esteem follower ends up in a junk piece.
 add('den_raid', 'den', '匪帮踩点劫粮，胆小的住户退缩', '匪帮抢走存粮，胆小的住户怎样回应？',
     '三只匪帮身上有泥尘旧疤：老大灵梦保着自己的真头饰（已破旧）一脸凶相，吃饱的同伙自尊低，戴着捡来的垃圾头饰。看洞外饿极的灵梦伏低观察，招呼半饿的魔理沙冲进洞。'
-    '灵梦当场咬住西瓜吃掉；半饿挑嘴的魔理沙叼走苹果，跑到远处吃完再得意。吃饱的同伙不抢。洞里两只住户都胆小（胆量 22 与 18）：'
+    '灵梦当场咬住西瓜吃掉，饿劲稍缓后又叼走苹果，跑到远处吃完再得意；半饿的魔理沙赶到时粮堆已空。吃饱的同伙不抢。洞里两只住户都胆小（胆量 22 与 18）：'
     '看见匪徒抢粮不敢出声，发抖退缩，匪徒也不必争，大摇大摆走了；事后它们回看空粮堆，难过。胆大的住户见 `den_raid_stand`。',
     '约半分钟', [
         *_raid_den(('melon_slice', 'apple')),
@@ -746,9 +746,9 @@ add('den_raid', 'den', '匪帮踩点劫粮，胆小的住户退缩', '匪帮抢�
            ('读半饿的魔理沙', f'yukkuri status {sel("mate")} raw'), ('读吃饱的魔理沙', f'yukkuri status {sel("fed")} raw')],
     smoke=dict(ticks=2400, expect=[rf'\[settlement\][^\n]* uuid={_RAID_TXT["raider"]} [^\n]*den raid approach den=',
                                    rf'\[settlement\][^\n]* uuid={_RAID_TXT["raider"]} [^\n]*den raid bite den=[^\n]*item=minecraft:melon_slice count=1 ',
-                                   rf'uuid={_RAID_TXT["mate"]} [^\n]*den raid grab [^\n]*item=minecraft:apple count=1 holder=STALL_FOOD ',
-                                   rf'uuid={_RAID_TXT["mate"]} [^\n]*den raid escape reason=rally [^\n]*eating=true distance=1[0-6]\.',
-                                   rf'uuid={_RAID_TXT["mate"]} [^\n]*swallowed item=minecraft:apple count=1',
+                                   rf'uuid={_RAID_TXT["raider"]} [^\n]*den raid grab [^\n]*item=minecraft:apple count=1 holder=STALL_FOOD ',
+                                   rf'uuid={_RAID_TXT["raider"]} [^\n]*den raid escape reason=rally [^\n]*eating=true distance=1[0-6]\.',
+                                   rf'uuid={_RAID_TXT["raider"]} [^\n]*swallowed item=minecraft:apple count=1',
                                    rf'uuid={_RAID_TXT["host"]} [^\n]*pile theft noticed ',
                                    r'den raid loss inspected [^\n]*stock=0 shown=true'],
                forbid=[rf'\[settlement\][^\n]* uuid={_RAID_TXT["fed"]} [^\n]*den raid', r'\[body\][^\n]* invariant\b',
@@ -766,7 +766,7 @@ add('den_raid_stand', 'den', '匪帮劫粮，胆大的住户噗咕喝退', '匪�
     '同伙看见老大败走，也跟着散开。想看胆小住户的退缩见 `den_raid`。',
     '约半分钟', [
         *_raid_den(('apple',)),
-        yk('reimu', -1, -4, 'host', uuid=_STAND['host'], label='住户·胆大', nutrition=100, energy=70, rest_wait=0, boldness=85, friendliness=30, yaw=0,
+        yk('reimu', -1, -4, 'host', uuid=_STAND['host'], label='住户·胆大', nutrition=100, energy=40, rest_wait=0, boldness=85, friendliness=30, yaw=0,
            kin=kin_of(Mother=_STAND_MOTHER)),
         yk('reimu', 0, 7, 'raider', uuid=_STAND['raider'], label='匪帮·老大', nutrition=40, energy=100, boldness=55, friendliness=24,
            picky=40, lead=True, also=('band',)),
