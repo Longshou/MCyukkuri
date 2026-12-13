@@ -41,6 +41,11 @@ for species in models:
                 part['count']=6
     atlas = atlas_material(assets / 'textures/entity' / species / 'neutral.png')
     add = assemble(scene, model, atlas)
+    if species.endswith('_bean'):
+        # Thin cheek panels have no cast shadows in the runtime renderer.
+        for obj in scene.objects:
+            if obj.name.startswith(('puff_left_', 'puff_right_')):
+                obj.visible_shadow = False
     if 'hatRows' in model:
         from mathutils import Matrix, Vector
         prop = json.loads((assets/'yukkuri_props/aquatic_basin_hat.json').read_bytes())

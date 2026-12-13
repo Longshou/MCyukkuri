@@ -11,12 +11,12 @@ from unittest.mock import patch
 
 from variants import ASSETS, ROOT, SOURCE, STAGE, TOPIC, OUT, MODELS, preview
 
-TITLE = '灵胖、多毛与被炉 · 各形态对照'
-QUESTIONS = ['灵胖的发顶和鬓角是否自然？两种多毛的发团是否既蓬松又利落？',
-             '被炉的木桌板、垂下的被褥和织花边是否协调？']
+TITLE = '家油和豆油 · 发型与头饰对照'
+FOCUS = ('house_reimu','house_marisa','reimu_bean','marisa_bean')
+QUESTIONS = ['家油的圆短发和豆油的高刘海是否合适？红结和魔女帽从侧背面看是否贴头？']
 LABELS = ['水生魔理沙 · 戴帽','水生魔理沙 · 翻帽行船','壳种 · 壳下的刘海和发辫','被炉魔理沙 · 木桌板与织花被褥',
-          '多毛灵梦 · 蓬松鬓发','灵胖 · 发顶和鬓角','多毛灵胖 · 发量与轮廓','家灵梦','家魔理沙',
-          '长尾橙','圆尾橙','红眼妖梦','稀毛灵梦','稀毛魔理沙','歪脸灵梦','歪脸魔理沙','豆灵梦','豆魔理沙']
+          '多毛灵梦 · 蓬松鬓发','灵胖 · 发顶和鬓角','多毛灵胖 · 发量与轮廓','家灵梦 · 圆短发和红结','家魔理沙 · 短鬓发和折帽尖',
+          '长尾橙','圆尾橙','红眼妖梦','稀毛灵梦','稀毛魔理沙','歪脸灵梦','歪脸魔理沙','豆灵梦 · 高刘海和翘起的结翼','豆魔理沙 · 斜刘海和卷帽尖']
 GALLERY = OUT / TOPIC
 read, launch, strip = preview.read, preview.subprocess.run, preview.render_strip
 shared = cache(read)
@@ -90,7 +90,7 @@ def main():
     assert len(order)==len(LABELS)
     specs=[(i,key,label,kind) for kind in ('front','side','rear','motion')
            for i,(key,label) in enumerate(zip(order,LABELS),1)
-           if kind!='side' or key.startswith(('chen_','reimu_wasa')) or key in ('reimu_deibu','marisa_kotatsu')
+           if kind!='side' or key.startswith(('chen_','reimu_wasa')) or key in ('reimu_deibu','marisa_kotatsu',*FOCUS)
            if not (kind=='rear' and key=='boat')]
     with patch.object(preview,'ROOT',STAGE), patch.object(preview.subprocess,'run',local_node), \
             patch.object(preview,'read',read_source), patch.object(preview,'render_strip',render), \
@@ -111,8 +111,7 @@ def main():
             section+='<details><summary>查看大图 · '+name+'</summary>'
             section+=preview.media(portrait.name,name+' · Blender 静态模型')+'</details>'
         sections.append(f'<section id="{key}">'+section+'<a href="#index">返回目录</a></section>')
-    focus=('reimu_deibu','reimu_wasa','reimu_wasa_deibu','marisa_kotatsu')
-    indices=sorted(range(len(order)),key=lambda i:focus.index(order[i]) if order[i] in focus else len(focus))
+    indices=sorted(range(len(order)),key=lambda i:FOCUS.index(order[i]) if order[i] in FOCUS else len(FOCUS))
     body='<nav id="index"><p>'+'　'.join(nav[i] for i in indices)+'</p></nav>'
     for number,i in enumerate(indices,1):
         body+=re.sub(r'<h2>\d+\. ',f'<h2>{number}. ',sections[i],count=1)

@@ -401,6 +401,11 @@ def hairstyle(species):
         layered_back(hair)
         if species=='chen':
             chen_hat(hair)
+    check_closed(hair)
+    return hair
+
+
+def check_closed(hair):
     edges = Counter()
     for name, faces in hair.parts.items():
         for tri in faces:
@@ -411,4 +416,3 @@ def hairstyle(species):
             assert sum(x*x for x in normal) > 1e-12, name
             edges.update([(a,b),(b,c),(c,a)])
     assert all(edges[b,a]==1 for a,b in edges)
-    return hair

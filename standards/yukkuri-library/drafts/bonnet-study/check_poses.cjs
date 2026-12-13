@@ -60,7 +60,8 @@ function verifyFit(id, pose) {
                     assert(Math.abs(b.vertices[j*8])<=7.37,l.name+' lateral ridge');
                 if (!finish[l.name]) continue;
             }
-            if (/^reimu_(deibu|wasa)/.test(id) && /^(back_hair|rear_side_hair_|hair_deibu_|forehead_root_|wasa_(scalp_|crown_|fringe_|rear_))/.test(l.name)) {
+            if (/^(house_(hair_|bang_|temple_)|bean_(bang_|hair_cap))/.test(l.name) ||
+                /^reimu_(deibu|wasa)/.test(id) && /^(back_hair|rear_side_hair_|hair_deibu_|forehead_root_|wasa_(scalp_|crown_|fringe_|rear_))/.test(l.name)) {
                 for(let k=r.start;k<r.start+r.count;k++) {
                     const [lo,hi,t]=b.weights[k];
                     assert(b.bones[lo].name.startsWith('soft_head_slice_') &&
@@ -170,7 +171,7 @@ function check(id) {
     const family = familyOf(id);
     const prefix = family==='chen'?'chen_':'alice_';
     const back = family==='chen'?'chen_back':'alice_hair_back';
-    const joints = id.startsWith('house_') ? range(id==='house_marisa'?6:7,i=>['house_bang_'+i+'_0','house_bang_'+i+'_1']) :
+    const joints = id.startsWith('house_') ? range(7,i=>['house_bang_'+i+'_*','house_hair_*']) :
         id.endsWith('_bean') ? range(7,i=>['bean_bang_'+i,'bean_hair_cap']) :
         id.endsWith('_sparse') ? [1,3,5].map(i=>['bang_'+i,'rounded_body_surface']) :
         id.startsWith('reimu_wasa') || id==='reimu_deibu' ?
@@ -188,6 +189,11 @@ function check(id) {
         ...Array.from({length:5},(_,i)=>['back_lock_'+i,'back_hair']),
         ['rear_side_hair_left','hair_cap','rear_side_hair_right']
     ];
+    if (id.startsWith('house_') || id.endsWith('_bean')) {
+        const cap = id.startsWith('house_') ? 'house_hair_*' : 'bean_hair_cap';
+        if (family==='marisa') joints.push([cap,'brim_*','hat_*'],['hat_band','bow_left_*','bow_knot','bow_right_*']);
+        else joints.push([cap,'bow_tail_*','bow_knot'],['bow_inner_-1','bow_knot','bow_inner_1']);
+    }
     const groups = {};
     for (const name of new Set(joints.flat())) {
         groups[name] = name.endsWith('*') ? pose.model.parts.filter(p=>p.name.startsWith(name.slice(0,-1))) : [parts[name]];
@@ -219,7 +225,8 @@ function check(id) {
                     high=Math.max(high,v[i]);
                 }
                 if (previous && Math.max(previous.low-high,low-previous.high)>1e-4) {
-                    issues.add([action,previous.name,name].join(' '));
+                    issues.add([action,previous.name,name,'axis',axis,'gap',
+                        Math.max(previous.low-high,low-previous.high).toFixed(4)].join(' '));
                 }
                 previous={name,low,high};
             }

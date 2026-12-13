@@ -8,6 +8,7 @@ import sys
 from unittest.mock import patch
 
 import author
+import compact
 import kotatsu
 from author import ASSETS, SOURCE, ROOT, preview
 from hair import Hair, hairstyle, stepped_fringe, rear
@@ -52,6 +53,8 @@ SOFT = ('reimu_wasa','reimu_deibu','reimu_wasa_deibu')
 def detail(study,model,fits):
     study.rigid=set()
     study.joins={}
+    if study.form.startswith('house_') or study.form.endswith('_bean'):
+        compact.dress(study,model)
     if study.form in SOFT:
         shape_hair(study,model,fits)
     if study.form=='marisa_kotatsu':
@@ -59,6 +62,8 @@ def detail(study,model,fits):
 
 
 def fabric(study,name,base):
+    if study.form in ('house_reimu','reimu_bean') and name.startswith('bow_outer_'):
+        return (205,34,55),'fold'
     if study.form in ('marisa','house_marisa','marisa_tsumuri','marisa_bean'):
         # Braid exposed below the boat brim, shell and smaller hats.
         part=name.split('_house_fit_')[0]
@@ -112,16 +117,12 @@ def sculpt(study,n,rows,mount):
         return [(x,y,z+.32*min(1,max(0,(8.9-y)/1.45)),*rest) for x,y,z,*rest in shape(n,rows,mount)]
     if study.form=='marisa_kotatsu' and n in kotatsu.FIXED:
         return kotatsu.bolster(n,rows)
-    if n.startswith(('bean_bang_', 'bang_', 'back_lock_')):
+    if n.startswith(('bang_', 'back_lock_')):
         # Keep each fitted root and each sparse gap. Narrow the bottom cut
         # and bring its leading face forward without adding another strand.
         return [(x+(mid-x)*(.22 if y<lo+.24*(hi-lo) else .02),y,
                  z+(.085 if 'back' in n else -.09)*max(0,1-(y-lo)/max(.01,hi-lo)),*rest)
                 for x,y,z,*rest in rows]
-    if n.startswith('house_bang_'):
-        lock = int(n.split('_')[2])
-        depth = (.026,.012,.032,.054,.032,.012,.026)[lock]
-        return [(x,y,z-depth,*rest) for x,y,z,*rest in rows]
     if n.startswith(('house_', 'wasa_', 'bean_')) or '_house_fit_' in n:
         return rows
     if study.form.startswith('house_') or study.form.endswith('_bean'):
