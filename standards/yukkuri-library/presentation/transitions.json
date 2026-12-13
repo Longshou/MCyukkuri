@@ -67,7 +67,7 @@
       {"faces": ["horrified", "afraid", "surprise"], "steps": ["confused_small"]},
       {"faces": ["happy", "open_smile", "sparkle"], "steps": ["closed_smile"]}
     ],
-    "gate_upper": ["pursed", "satisfied", "closed_smile", "open_smile", "happy"],
+    "gate_upper": ["neutral", "satisfied", "closed_smile", "open_smile", "happy"],
     "gate_floor": {"SAD": "side_teary", "ANGRY": "hmph", "FEAR": "confused_small"},
     "course_rows": [
       ["GRIEF", "PEAK", "teary", "cry"],

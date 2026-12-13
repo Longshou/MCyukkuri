@@ -125,6 +125,13 @@ class FaceGateTest {
         assertEquals("horrified", show(gate, "horrified", 2, TYPICAL));
     }
 
+    @Test void aDampedSmileFallsToAPlainFaceNotTheWorkFace() {
+        var gate = new FaceGate();
+        show(gate, "teary", 0, TYPICAL);
+        assertEquals("neutral", show(gate, "closed_smile", 1, TYPICAL), "the nearest calmer look, never pursed (E3)");
+        assertEquals("neutral", gate.peek("closed_smile", 1, TYPICAL));
+    }
+
     @Test void aPlainFaceAfterTheCryIsNotMadeSadButASmileIs() {
         var gate = new FaceGate();
         show(gate, "teary", 0, TYPICAL);

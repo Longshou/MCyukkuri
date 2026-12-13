@@ -447,7 +447,7 @@ public final class PresentationArbiter {
         if (e.species().catchingBreath() && !e.isInWaterOrBubble() && !e.fighting() && !reacting(e) && !e.life().isSleeping()
                 && (YukkuriAction.WATER_GASP.id().equals(clip) || e.predatorFlying() && e.species().sprintRequested()
                     || e.onGround() && YukkuriAction.RUN.id().equals(clip)))
-            return physical("breathless"); // Out of breath is focused effort during hard exertion, never a pain wince on calm walking or bedtime.
+            return breathless(e); // Out of breath is a background body state: it never repaints the fright, grief or joy the body is in.
         if(YukkuriAction.sukkiri(clip)&&!e.body().dying())
             return physicalFace(from("clip",clip,ExpressionClips.sukkiri(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f)));
         // Only ready and win lock the authored sumo face; shove and push-out let the pushed-back body show its varied reaction face (the pusher still gets smug from group_sumo_push).
@@ -558,6 +558,19 @@ public final class PresentationArbiter {
         String sampled = ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,fallback);
         return !sampled.equals(fallback) ? from("clip", clip, sampled)
                 : fades ? from("course", "", sampled) : from("presenter", e.getBehaviorId(), sampled);
+    }
+
+    /**
+     * The face of a body out of breath: the pant is a background body state, so the face it wears is the one its current feeling
+     * already gives it (a frightened runner gasps on its panic or terror face, a mourner on its sorrow), and only a body feeling
+     * nothing shows the state table's exhaust face (teary_pant, the registry face tagged exhausted). The work face is never a
+     * fallback (E3): it stays with the body that really exerts itself. A fleeing body keeps its fright over an angry look (HD-04).
+     */
+    private String breathless(YukkuriEntity e) {
+        if (e.isPanicking()) return from("state", "panic", e.panicFace());
+        String mood = e.mind().feeling().moodFace();
+        if (mood != null && !angerOnFlight(e, mood)) return from("mood", "", mood);
+        return physical("breathless");
     }
 
     /** A sanction or defense blow from the peer this body is still fighting, never a shove or unrelated damage. */

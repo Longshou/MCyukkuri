@@ -34,8 +34,10 @@ public final class FaceGate {
     static final int MIN_HOLD = 10, BOOST_TICKS = 200;
 
     /**
-     * The rungs above the mood's own lowest one, in rising valence ({@code gate_upper} of the registry ladders). Every adjacent pair
-     * keeps the eye rule or passes a closed-eye face (scripts/check_face_fit.py reads the ladder and {@link #FLOOR}).
+     * The rungs above the mood's own lowest one, in rising valence ({@code gate_upper} of the registry ladders); the first is the
+     * plain face, so a damped smile falls to a calmer look of its own family and never to the work face (E3: pursed is only for real
+     * effort). Every adjacent pair keeps the eye rule or passes a closed-eye face (scripts/check_face_fit.py reads the ladder and
+     * {@link #FLOOR}).
      */
     static final List<String> UPPER = FaceLadders.list("gate_upper");
     /** The lowest rung by the mood of the remembered low: sad, angry, afraid ({@code gate_floor}). */
