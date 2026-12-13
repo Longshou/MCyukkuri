@@ -384,18 +384,22 @@ public final class TreasureLife extends Goal implements MotorOwner {
             GameplayLog.event(entity, "treasure", "taken unseen player={} at={}", player.getUUID(), GameplayLog.at(at));
             return;
         }
+        grieve(player);
         entity.life().personality().treasureTaken(player.getUUID());
-        entity.mind().add(15, "treasure_taken");
-        entity.showReaction(EmotionCourse.onsetFace(entity.mind().feeling().wrongedKind()), "treasure_stolen", FaceTier.Tier.LONG);
         entity.mind().feeling().wronged(player.getUUID(), .7f);
         GameplayLog.event(entity, "treasure", "taken seen player={} held={}", player.getUUID(), count());
+    }
+
+    /** The loss itself, the same whether the taker was seen or not: stress and the face of its own temper. */
+    private void grieve(@Nullable Player thief) {
+        entity.mind().add(15, thief == null ? "treasure_missed" : "treasure_taken");
+        entity.showReaction(EmotionCourse.onsetFace(entity.mind().feeling().wrongedKind()), "treasure_stolen", FaceTier.Tier.LONG);
     }
 
     /** The place of a treasure it did not see taken is in view again: it is gone, and it grieves for it. */
     private void discovered() {
         missedAt = null;
-        entity.mind().add(15, "treasure_missed");
-        entity.showReaction("sad", "", FaceTier.Tier.MEDIUM);
+        grieve(null);
         GameplayLog.event(entity, "treasure", "missing found held={}", count());
     }
     /**
