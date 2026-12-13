@@ -205,9 +205,7 @@ final class KinAbsence {
     private boolean placesAtHome(YukkuriEntity peer, Memory previous) {
         var e = body();
         var door = FamilyProvision.entrance(e);
-        var shelter = e.habitat().shelter();
-        boolean inside = FamilySeparation.atHome(peer) || shelter != null && shelter == peer.habitat().shelter()
-                && shelter.interior().contains(peer.position());
+        boolean inside = FamilySeparation.atHome(peer);
         if (door == null) return inside;
         var mouth = Vec3.atBottomCenterOf(door);
         double now = peer.position().distanceToSqr(mouth);
