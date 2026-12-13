@@ -72,7 +72,7 @@
     "course_rows": [
       ["GRIEF", "PEAK", "teary", "cry"],
       ["GRIEF", "EASING", "side_teary", "teary"],
-      ["GRIEF", "FADING", "pursed", null],
+      ["GRIEF", "FADING", "side_teary", null],
       ["PARTING", "PEAK", "teary", "cry"],
       ["PARTING", "EASING", "side_teary", "teary"],
       ["TERROR", "PEAK", "horrified", "afraid"],

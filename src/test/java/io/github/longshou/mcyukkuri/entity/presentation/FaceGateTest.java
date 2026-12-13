@@ -160,6 +160,12 @@ class FaceGateTest {
         assertEquals("happy", show(gate, "happy", 1, TYPICAL), "a hungry face leaves no low");
     }
 
+    @Test void aPantIsNotAFeeling() {
+        var gate = new FaceGate();
+        assertEquals("teary_pant", gate.limit("teary_pant", false, true, 0, TYPICAL), "a calm body out of breath shows the exhaust face");
+        assertEquals("happy", show(gate, "happy", 1, TYPICAL), "the pant is a body state and leaves no low (T1)");
+    }
+
     @Test void veryGoodFoodLiftsTheCeilingForAWhileLessForTheComposed() {
         var plain = new FaceGate();
         show(plain, "teary", 0, TYPICAL);

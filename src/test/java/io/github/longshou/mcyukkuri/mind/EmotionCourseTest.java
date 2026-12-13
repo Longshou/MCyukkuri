@@ -67,7 +67,7 @@ class EmotionCourseTest {
     void onsetSharesThePeakFaceAndFadingUsesAMilderFace() {
         // An individual of middling character (lean .5): the usual look of every stage.
         String[][] faces = {
-                {"teary", "side_teary", "pursed"},
+                {"teary", "side_teary", "side_teary"},
                 {"horrified", "confused_small", "confused_small"},
                 {"angry", "down_angry", "hmph"},
                 {"happy", "closed_smile", null},

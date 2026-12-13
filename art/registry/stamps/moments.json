@@ -118,14 +118,14 @@
       "standards/yukkuri-library/presentation/moments.json": "c475b85286185f96a413c5042e223e79fb32a10a",
       "standards/yukkuri-library/presentation/names.json": "cd75441f467debb912bbce8b2acd6ea65106d094",
       "standards/yukkuri-library/presentation/state_overrides.json": "5e53c6fa27b3970e04b2f936a2a6702a9ca938b1",
-      "standards/yukkuri-library/presentation/transitions.json": "28cebe029f2b461198367c181ab1e38c5ec6f6ff"
+      "standards/yukkuri-library/presentation/transitions.json": "854be10d2467d6e1ed86afaac20624e96220263a"
     }
   },
   "outputs": {
     "files": {
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/holds.json": "e20c33d4ad22322c7ae726fc5def2e465119819a",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/moments.json": "95fbf5a6a60da6137fb38767a26ca6fd487de6dc",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/presentation_fit.json": "77b0bff78db5d6958f6b0496aaa66fb966c22545",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/presentation_fit.json": "e0865d22a58e19750d538014a85f063c16db9d47",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/state_overrides.json": "8723de17c1980e017689901e5eb4be097666c1d9"
     }
   },
@@ -182,7 +182,7 @@
       "standards/yukkuri-library/presentation/moments.json": "c475b85286185f96a413c5042e223e79fb32a10a",
       "standards/yukkuri-library/presentation/names.json": "cd75441f467debb912bbce8b2acd6ea65106d094",
       "standards/yukkuri-library/presentation/state_overrides.json": "5e53c6fa27b3970e04b2f936a2a6702a9ca938b1",
-      "standards/yukkuri-library/presentation/transitions.json": "28cebe029f2b461198367c181ab1e38c5ec6f6ff"
+      "standards/yukkuri-library/presentation/transitions.json": "854be10d2467d6e1ed86afaac20624e96220263a"
     }
   },
   "listed": {
