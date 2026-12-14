@@ -42,7 +42,15 @@ public final class ExpeditionDrive extends Goal {
     private final YukkuriEntity body;
     private long nextCheck, deadline, lastSeen, answerAt, returnedAt = -1;
     private boolean returnedSpoken;
-    private UUID partyLeader;
+    private final Party party = new Party();
+
+    /** Which leader this body set out with on its current excursion; empty once that excursion ends. */
+    static final class Party {
+        private UUID leader;
+        void joined(UUID id) { leader = id; }
+        void ended() { leader = null; }
+        boolean with(UUID id) { return leader != null && leader.equals(id); }
+    }
     private double pressure;
     private UUID captain, addressee;
     private Set<UUID> welcomed;
@@ -71,8 +79,8 @@ public final class ExpeditionDrive extends Goal {
     public void load(CompoundTag tag) { nextCheck = tag.getLong("YukkuriExpeditionNextCheck"); }
     private boolean leading() { return body.getUUID().equals(captain); }
     public boolean together(YukkuriEntity other) { return captain != null && captain.equals(other.expedition().captain); }
-    /** Whether this body set out with {@code leader} on its latest expedition (true after it ended too, so party mates are not kin guests). */
-    public boolean sameExpedition(YukkuriEntity leader) { return partyLeader != null && partyLeader.equals(leader.getUUID()); }
+    /** Whether this body set out with {@code leader} on its current expedition. */
+    public boolean sameExpedition(YukkuriEntity leader) { return party.with(leader.getUUID()); }
     public String describe() {
         return "expedition=" + active() + " pressure=" + pressure + " captain=" + captain + " waypoint=" + waypoint
                 + " anchor=" + anchor + " homeward=" + homeward;
@@ -165,7 +173,7 @@ public final class ExpeditionDrive extends Goal {
 
     private void begin(YukkuriEntity caller) {
         captain = caller.getUUID();
-        partyLeader = captain;
+        party.joined(captain);
         welcomed = leading() ? new HashSet<>() : caller.expedition().welcomed;
         catchingUp = false;
         returnedAt = -1;
@@ -204,6 +212,7 @@ public final class ExpeditionDrive extends Goal {
         // Four minutes around the midpoint, shifted by up to half a minute each way by patience.
         nextCheck = now() + 4200 + Math.round(1200 * traits().patient());
         captain = addressee = null;
+        party.ended();
         welcomed = null;
         opening = null;
         origin = waypoint = leg = null;
