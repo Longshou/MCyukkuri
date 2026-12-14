@@ -49,7 +49,7 @@
     "src/main/java/io/github/longshou/mcyukkuri/pose/Intensity.java": "ae9bea310c5491a2cc8457f59e834b9349bf98a2",
     "src/main/java/io/github/longshou/mcyukkuri/pose/LeashRing.java": "f24bf0ebe970905bf226b2c4a9945fc887a50587",
     "src/main/java/io/github/longshou/mcyukkuri/pose/LipGrip.java": "719a701fa19b227407587aab8b1309f9602d8724",
-    "src/main/java/io/github/longshou/mcyukkuri/pose/Overlays.java": "4e09bf7ca63e9232d814cc286eadd90c9bd63b21",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/Overlays.java": "1aac0cb68d5dd119fa018abf250997bfb7c72c84",
     "src/main/java/io/github/longshou/mcyukkuri/pose/PaperTent.java": "4457333f6ddbbcfbe0d111561b8297f208759349",
     "src/main/java/io/github/longshou/mcyukkuri/pose/ReproductionPose.java": "c101233a0d49e1341c51c8de258014d2f825f77a",
     "src/main/java/io/github/longshou/mcyukkuri/pose/Rig.java": "eb0179a21e49c11a195ec65d90d6cc6cbf3a1032",
@@ -78,7 +78,7 @@
     "standards/yukkuri-library/motions/variants/contact-safe/author.py": "22bc32c4140218a223b4206bb50d75c322b0a3b2",
     "standards/yukkuri-library/motions/variants/contact-safe/braid_chain.py": "cc4afdcad5f7e8c52363047d43d9507609b7b4e1",
     "standards/yukkuri-library/motions/variants/lore/aquatic_tools.py": "4e6cf97279d8dae97eae5eb3cf0933b0de269608",
-    "standards/yukkuri-library/motions/variants/lore/author.py": "31affde8574f315088d8fac2d957d39a1e11edb0",
+    "standards/yukkuri-library/motions/variants/lore/author.py": "5d340ffea03a4c432c9eb229f4fec9019efb6538",
     "standards/yukkuri-library/motions/variants/lore/braid_keys.py": "e0ed040203b9906177838e1e7d89234a02b3b4c2",
     "standards/yukkuri-library/motions/variants/lore/carry_hold_preview.py": "ad5c78bdf1d40cbe93cc18783c525e529d78315e",
     "standards/yukkuri-library/motions/variants/lore/hat.py": "8743db01ac57aeac076d35fc79b491912e964f48",
@@ -96,13 +96,13 @@
       "standards/yukkuri-library/interactions/braid-water-rescue/": "3696582b28bc1f120e62d94a906eea8d5155645182f9d5e9348b6f53b9e9658d",
       "standards/yukkuri-library/interactions/marisa-hat-vessel/": "e8c7bea7b308cec1da6ca77b1078882550016ce53529d833b5df047d1a657ac7",
       "standards/yukkuri-library/interactions/toilet-contact/": "dd3946ad00c56c1987ca8a7177e0a6e206474a2434eaa18e0ac3ee591056ec02",
-      "standards/yukkuri-library/motions/": "0ca193c365461aee781c9a45cdede3d23a10e79d46a52c550177960600404544",
+      "standards/yukkuri-library/motions/": "69657188634ef03af8f334cf641cdd7da6339e4892e0747158f515ab3455bd5e",
       "standards/yukkuri-library/motions/base/": "e3ee6279ea66c48ebd52e660e6c61b2d97ab250a6d7e9ba452740dea392eaea6",
       "standards/yukkuri-library/motions/composite/": "d805a603bcb7863152084130e29270859ce499e0ce1e48e43a738f5a9164cd33",
       "standards/yukkuri-library/motions/procedural/": "fe051948d67e0e46a79d39bcdb980ffa14d29d099681bb2886416f3c228e740d",
       "standards/yukkuri-library/motions/procedural/packages/": "2b1a178dc8654f6f5446540d8d8bc296d4b40a69a66ce8f62212817a4700e268",
       "standards/yukkuri-library/motions/variants/contact-safe/": "48ff6c663aafa24625475ce7f77ba46d9a3c5d432aaf1e6bf04e230d4da12d5e",
-      "standards/yukkuri-library/motions/variants/lore/": "3acb8c84dd7b2fe23e9f6edf0021e20d206ab92358404711ae0040f1ecbc4073",
+      "standards/yukkuri-library/motions/variants/lore/": "e2338d23612a7a06b9e530a67404808a8464965efaaf6aae35c7b08488a3b823",
       "standards/yukkuri-library/motions/variants/marisa-tsumuri/": "0005a03594efc8ce26aec497a15327a6761b6b19c1d3852f4d9b69f9e5ab84ea"
     }
   },
@@ -140,9 +140,9 @@
   "ledger": {
     "path": "art/source/motion-corrections/manifest.json",
     "kind": "motion_corrections",
-    "blob": "f3460506f0d78f51c34ae1494c450f07d49162b5",
-    "inputs_digest": "45aa369f7ffe0e768de81994f83be5c824188754442a7ed3721b4c797abc1ef2",
-    "outputs_digest": "3172699314cdab0112b7af9b07cb0be025f2348f2d96f3d1527a722235cf8a7e"
+    "blob": "c158d6bc88e84d34d5df33938f64105ee788f0a5",
+    "inputs_digest": "d249b339c1f8d464e80012a707bd0fb7b0e14db6db882335b29dda917cfaa627",
+    "outputs_digest": "6db7abf74d58c7188e5c6ba322d82d8fecf6c98a34210edcb766927368d85895"
   },
   "input_slices": {
     "texture_names": "7faff2c3ff77e264b3c55e690eaa628070eda525949a27be0bc2da049b28582d"
