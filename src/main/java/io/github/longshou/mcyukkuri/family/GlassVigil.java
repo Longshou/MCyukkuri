@@ -76,6 +76,11 @@ final class GlassVigil implements MotorOwner {
             return true;
         }
         if (action!=null && parent.motor().current()==action) return true;
+        if (action==null && !panePresent()) {
+            GameplayLog.event(parent,"family","glass pane gone child={} block={}",child.getUUID(),glass);
+            release();
+            return false;
+        }
         if (phase!=Phase.CROSS && parent.hasLineOfSight(child) && parent.life().reachable(child.blockPosition(),false)
                 && (phase!=Phase.RAM || !(parent.motor().last() instanceof Outcome.Done))) {
             GameplayLog.event(parent,"family","glass route cleared child={} block={}",child.getUUID(),glass);
@@ -116,8 +121,12 @@ final class GlassVigil implements MotorOwner {
             return true;
         }
         if (now>=deadline || family.level().isNight()) {
+            // Let the last call of the vigil finish its line and gap before the goodbye is said.
+            if (now>=deadline && !parent.quiet()) return true;
             farewell(now>=deadline?"vigil_elapsed":"night");
         } else if (opening!=null && now>=ramAt) {
+            // Let the child finish answering and reach its side of the pane before the attempt to break through.
+            if (now<ramAt+60 && !childAtStand()) return true;
             chooseRam();
         } else {
             family.call().tickGlass(child);
@@ -136,6 +145,16 @@ final class GlassVigil implements MotorOwner {
         GameplayLog.event(parent,"family","glass vigil started child={} block={} duration={} attachment={} friendliness={} selfControl={}",
                 child.getUUID(),glass,duration,p.attachment(),p.friendliness(),p.selfControl());
         family.call().beginGlass(child);
+    }
+
+    private boolean panePresent() {
+        var state=parent.level().getBlockState(glass);
+        return state.is(Tags.Blocks.GLASS_BLOCKS)||state.is(Tags.Blocks.GLASS_PANES);
+    }
+
+    private boolean childAtStand() {
+        var at=childStand(child);
+        return at==null || child.distanceToSqr(at)<=0.36;
     }
 
     private void chooseRam() {

@@ -86,7 +86,10 @@ public final class GlassSight {
      *  is still seen through that same glass cell; null when there is none. */
     public static Vec3 stand(YukkuriEntity body, Entity other, BlockPos glass) {
         var centre = Vec3.atBottomCenterOf(glass);
-        var bounds = body.level().getBlockState(glass).getCollisionShape(body.level(), glass).bounds();
+        var state = body.level().getBlockState(glass);
+        var shape = state.getCollisionShape(body.level(), glass);
+        if (!glass(state) || shape.isEmpty()) return null;
+        var bounds = shape.bounds();
         Vec3 closest = null;
         double best = Double.POSITIVE_INFINITY;
         for (var normal : Direction.Plane.HORIZONTAL) {
