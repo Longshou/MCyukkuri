@@ -47,6 +47,8 @@ public final class ExpeditionDrive extends Goal {
     private static final double APPROACH_DISTANCE = 16;
     /** The shared speech admission keeps an ordinary line off nearby voices for this long (YukkuriEntity NEARBY_QUIET_TICKS). */
     private static final int NEARBY_QUIET = 80;
+    /** Quiet after this body's own ordinary (rank 1) line before another ordinary line is admitted (SpeechTiming.gap). */
+    private static final int ORDINARY_QUIET = 120;
     /** Joins accepts a caller within 10 blocks; the call carries at least 9 blocks in the open to any ear. */
     private static final double JOIN_REACH = 10;
     private static final double CALL_REACH = Hearing.radius(Cue.COMPANION_CALL.loudness, 100, false, false, false, 0);
@@ -432,10 +434,10 @@ public final class ExpeditionDrive extends Goal {
         return peer != null && beginApproach(peer);
     }
 
-    /** The rally line will actually be admitted now: her own clock is idle and no nearby voice holds the shared speech floor. */
+    /** The rally line will actually be admitted now: her own ordinary-line quiet has passed and no nearby voice holds the floor. */
     private boolean clearToCall() {
-        if (!body.quiet()) return false;
         long current = now();
+        if (!body.quiet() || current < Math.max(body.speechEnd(), body.speechBusyUntil()) + ORDINARY_QUIET) return false;
         for (var other : level().getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(16),
                 o -> o != body && o.isAlive() && o.speechBusyUntil() != 0 && o.distanceToSqr(body) <= 256
                         && current < o.speechBusyUntil() + NEARBY_QUIET)) return false;
