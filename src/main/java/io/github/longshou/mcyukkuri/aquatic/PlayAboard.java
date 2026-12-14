@@ -102,7 +102,9 @@ final class PlayAboard implements Intent {
     private List<Supplier<Step>> derive() {
         var place = place(body, hat);
         if (place == null) return null;
-        if (scared) return List.of(this::leap, this::inside, this::perform, this::finish);
+        // A scared wait marks the intent satisfied itself when it ends (see over()), so no finishing step follows it: a substitute
+        // one-tick wait would start the hide clip over at its first frame instead of the tucked pose it was holding.
+        if (scared) return List.of(this::leap, this::inside, this::perform);
         if ("cabin".equals(place)) {
             outHop = hopOut(body, hat);
             if (outHop == null) {
@@ -176,14 +178,16 @@ final class PlayAboard implements Intent {
             String now = fear.get();
             // It leaves the huddle for a worse danger, when the rain stops, once the hull is moored (the huddle ends first, so she is free
             // to turn and it to go ashore like any brim rider), or once she is no longer aboard to huddle against.
-            return now.equals("none") || rank(now) > rank(cause) || hat.placeCarrier() == null || landed(hat);
+            if (now.equals("none") || rank(now) > rank(cause) || hat.placeCarrier() == null || landed(hat)) return over();
+            return false;
         }, (int) number("play_deadline") + 1, act));
         if (scared) return new Step.Do(Await.holding(() -> {
             String now = fear.get();
             // A worse danger (the rain's thunder, a predator) replaces this fright: the drive starts the new one at once.
             // the clap over and the rain going on: a young on its huddle seat goes back to huddling instead of staying tucked
-            return now.equals("none") || rank(now) > rank(cause)
-                    || "thunder".equals(cause) && now.equals("rain") && "brim".equals(where) && BrimHuddle.at(body, hat);
+            if (now.equals("none") || rank(now) > rank(cause)
+                    || "thunder".equals(cause) && now.equals("rain") && "brim".equals(where) && BrimHuddle.at(body, hat)) return over();
+            return false;
         }, (int) number("play_deadline") + 1, act, ClipMarkers.of(act).ticks("tucked", 12), () -> false));
         return pause(act, (int) number("play_loops"));
     }
@@ -258,10 +262,15 @@ final class PlayAboard implements Intent {
         return null;
     }
 
+    /** A scared wait ended: the intent is satisfied too, so it ends on the next tick without a substitute wait that would start the
+     *  clip it was holding over again at its first frame (the tucked crouch would snap upright for one tick). */
+    private boolean over() {
+        ended = true;
+        return true;
+    }
+
     private Step finish() {
         ended = true;
-        // The hide beat ends with its own pose: its face must not climb out of the hide into a reaction clip while this last wait runs.
-        endHideReaction();
         return new Step.Wait(this::satisfied, 1, act == null ? Behaviors.HAT_CRADLE : act);
     }
 
