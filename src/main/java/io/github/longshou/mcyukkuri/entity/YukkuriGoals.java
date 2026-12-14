@@ -423,7 +423,7 @@ final class YukkuriGoals {
         @Override public void stop() { owner.settlement().stop(); }
     }
     private final class PlaygroundGoal extends Goal {
-        @Override public boolean isInterruptable() { return BehaviorContinuity.emergency(owner) || owner.pet().conscience().catchPending() || !(owner.playLife().active() || owner.playLife().waiting()); }
+        @Override public boolean isInterruptable() { return BehaviorContinuity.emergency(owner) || owner.pet().conscience().catchPending() || owner.pet().conscience().confessionUrgent() || !(owner.playLife().active() || owner.playLife().waiting()); }
         PlaygroundGoal(){setFlags(EnumSet.of(Flag.MOVE,Flag.LOOK,Flag.JUMP));}
         @Override public boolean canUse(){return !owner.agitation().hunting() && !owner.mind().feeling().subdued()
                 && owner.playLife().canUse();}
@@ -441,7 +441,7 @@ final class YukkuriGoals {
         @Override public void stop() { owner.keepsake().stop(); }
     }
     private final class GroupGoal extends Goal {
-        @Override public boolean isInterruptable() { return BehaviorContinuity.emergency(owner) || owner.pet().conscience().catchPending() || !(owner.groupInteraction().active()); }
+        @Override public boolean isInterruptable() { return BehaviorContinuity.emergency(owner) || owner.pet().conscience().catchPending() || owner.pet().conscience().confessionUrgent() || !(owner.groupInteraction().active()); }
         GroupGoal(){setFlags(EnumSet.of(Flag.MOVE,Flag.LOOK));}
         @Override public boolean canUse(){return !owner.agitation().hunting() && !owner.mind().feeling().subdued() && owner.groupInteraction().canUse();}
         @Override public boolean canContinueToUse(){return owner.groupInteraction().canContinueToUse();}
@@ -471,7 +471,7 @@ final class YukkuriGoals {
     }
     private final class DailyGoal extends Goal {
         // A catch the owner just made is the one thing that breaks into a song or a workout (the bound penance takes the body).
-        @Override public boolean isInterruptable() { return BehaviorContinuity.emergency(owner) || owner.pet().conscience().catchPending() || !(owner.dailyLife().active()); }
+        @Override public boolean isInterruptable() { return BehaviorContinuity.emergency(owner) || owner.pet().conscience().catchPending() || owner.pet().conscience().confessionUrgent() || !(owner.dailyLife().active()); }
         DailyGoal() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
         @Override public boolean canUse() { return !owner.agitation().hunting() && owner.dailyLife().plan(); }
         @Override public boolean canContinueToUse() { return owner.dailyLife().valid(); }
@@ -491,7 +491,7 @@ final class YukkuriGoals {
     private final class SocialGoal extends Goal {
         @Override public boolean isInterruptable() {
             return BehaviorContinuity.emergency(owner) || owner.social().humanContact() || !owner.social().active()
-                    || owner.family().canAnswerDenial();
+                    || owner.family().canAnswerDenial() || owner.pet().conscience().confessionUrgent();
         }
         SocialGoal() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
         // Low spirits keep a body from chatting, but not from the apology its owner's word made it owe a hurt peer.

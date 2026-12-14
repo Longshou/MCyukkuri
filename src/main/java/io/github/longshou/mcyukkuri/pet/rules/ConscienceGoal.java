@@ -75,19 +75,28 @@ public final class ConscienceGoal extends Goal {
                 return true;
             }
         }
-        if (conscience.responseDue() && !pet.pet().discovery().open().isEmpty() && pet.pet().isPet()) {
-            String why = broodBlock();
-            if (why == null) {
-                owner = pet.pet().presentOwner();
-                if (owner == null) why = "no_owner_present";
-                else if (!HumanSight.sees(owner, pet)) why = "owner_not_looking";
-                else {
-                    for (var entry : pet.pet().discovery().open())
-                        if (entry.verdict() == null && wantsResponse(entry) && conscience.mayApproach(entry, owner, child)) { brood = entry; return true; }
-                    why = "response_not_ready";
+        if (!pet.pet().discovery().open().isEmpty() && pet.pet().isPet()) {
+            owner = pet.pet().presentOwner();
+            String why;
+            if (owner == null) why = "no_owner_present";
+            else if (!HumanSight.sees(owner, pet)) why = "owner_not_looking";
+            else {
+                why = "response_not_ready";
+                for (var entry : pet.pet().discovery().open()) {
+                    if (entry.verdict() != null || !wantsResponse(entry)) continue;
+                    String blocked = style == ArcStyle.CONFESS ? confessBlock() : broodBlock();
+                    if (blocked != null) { why = blocked; continue; }
+                    if (style == ArcStyle.CONFESS ? !conscience.guiltDue() : !conscience.responseDue()) {
+                        why = style == ArcStyle.CONFESS ? "guilt_rising" : "not_due";
+                        continue;
+                    }
+                    if (!conscience.mayApproach(entry)) { why = "approach_cooldown"; continue; }
+                    brood = entry;
+                    return true;
                 }
             }
-            GameplayLog.limited(pet, "rules", "arc_wait." + why, 200, "arc waiting reason={}", why);
+            GameplayLog.limited(pet, "rules", "arc_wait." + why, 200, "arc waiting reason={} pressure={}", why,
+                    Math.round(conscience.guiltPressure() * 100) / 100.0);
         }
         if (conscience.undiscovered() && conscience.confesses()) {
             owner = conscience.encounter();
@@ -123,6 +132,24 @@ public final class ConscienceGoal extends Goal {
         return pet.family().hasUrgentlyHungryChild() ? "hungry_child" : null;
     }
 
+    /**
+     * What stops a confession just now (null when nothing real does): a real danger or hurt, being carried or leashed,
+     * critical hunger, a full sleep begun at zero energy, or a real commitment (a locked lesson, trade or exam). A
+     * walk-up blocked by the world is retried after the shared cooldown; ordinary errands, looks and meals that are
+     * finishing their own step do not hold it. The child's own state is no part of the confession.
+     */
+    private String confessBlock() {
+        if (BehaviorContinuity.emergency(pet)) return "emergency";
+        if (pet.hurtTime != 0) return "hurt";
+        if (pet.isPassenger()) return "passenger";
+        if (pet.isLeashed()) return "leashed";
+        if (pet.pet().busy()) return "pet_busy";
+        if (pet.family().carry().carrying()) return "carrying";
+        if (pet.life().nutrition() < 30) return "hungry";
+        if (pet.life().isSleeping() && pet.life().energy() <= 0) return "asleep";
+        return null;
+    }
+
     private boolean wantsResponse(BadgeConduct.Case entry) {
         var level = (ServerLevel) pet.level();
         var family = FamilyData.get(level).brood(entry.brood);
@@ -140,6 +167,8 @@ public final class ConscienceGoal extends Goal {
                 continue;
             }
             if (!young.childhood().shouldStayWithParents()) continue;
+            // A confessing parent owns up on its own account: its young's meal or mood is no part of the plea.
+            if (style == ArcStyle.CONFESS) continue;
             if (!young.childhood().firstMealDone() || young.life().nutrition() < 30 || young.isPanicking()) return false;
             if (style == ArcStyle.HIDE && (ParentCarry.needsCarry(young) || young.isPassenger()
                     || young.life().isSleeping() || pet.distanceToSqr(young) > 36)) return false;
@@ -218,7 +247,7 @@ public final class ConscienceGoal extends Goal {
         if (penance != null) return penance.lapse();
         if (brood != null) {
             if (brood.verdict() != null) return "verdict_given";
-            String blocked = broodBlock();
+            String blocked = style == ArcStyle.CONFESS ? confessBlock() : broodBlock();
             if (blocked != null) return "not_free:" + blocked;
             if (!pet.pet().ownedBy(owner.getUUID())) return "owner_changed";
             if (!owner.isAlive() || owner.level() != pet.level()) return "owner_gone";
@@ -295,6 +324,7 @@ public final class ConscienceGoal extends Goal {
                 // facing them until the speech gap is over, instead of giving the exchange up. The goal's own lapse rules still end it.
                 long free = pet.nextSpeech(2);
                 if (free > pet.level().getGameTime()) {
+                    conscience.awaitAnswer(owner);
                     pet.getLookControl().setLookAt(owner, 30, 30);
                     GameplayLog.limited(pet, "rules", "arc_wait.speech_gap", 100, "arc waiting reason=speech_gap until={} owner={}", free, owner.getUUID());
                     return;
@@ -336,14 +366,16 @@ public final class ConscienceGoal extends Goal {
     private void finish(Duty.End end, String reason) {
         finished = true;
         var conscience = pet.pet().conscience();
-        if (brood != null) conscience.approachEnded(brood, owner, child);
-        conscience.reacted();
+        if (brood != null) conscience.approachEnded(brood);
+        // Only a confession retries on the short walk-up cooldown; every other response keeps the old long rest.
+        if (brood == null || style != ArcStyle.CONFESS) conscience.reacted();
         pet.duty().release(Duty.Kind.RULES, end, reason);
     }
 
     @Override public boolean requiresUpdateEveryTick() { return true; }
 
     @Override public void stop() {
+        pet.pet().conscience().endAwait();
         if (answering) {
             answering = false;
             owner = null;
@@ -366,7 +398,7 @@ public final class ConscienceGoal extends Goal {
             GameplayLog.event(pet, "rules", "conscience goal ended reason={} mode={} owner={}", why,
                     caughtStart ? "caught" : brood == null ? "confess" : style, owner == null ? null : owner.getUUID());
             if (penance != null) penance.abandon(why);
-            if (brood != null) conscience.approachEnded(brood, owner, child);
+            if (brood != null) conscience.approachEnded(brood);
         }
         if (brood != null) pet.pet().discovery().endApproach(pet);
         conscience.endedPenance();

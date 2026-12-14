@@ -169,7 +169,21 @@ public final class Discovery {
             var style = entry.parents.getFirst().style();
             var owner = mother.pet().presentOwner();
             return (style == ArcStyle.HIDE || style == ArcStyle.CONFESS && mother.pet().obedience() >= 80)
-                    && owner != null && HumanSight.sees(owner, mother) && mother.pet().conscience().mayApproach(entry, owner, null);
+                    && owner != null && HumanSight.sees(owner, mother) && mother.pet().conscience().mayApproach(entry);
+        }
+        return false;
+    }
+
+    /** Whether this parent owes a confession for an open secret brood whose young are already born, so its guilt can rise. */
+    private boolean pendingConfession(YukkuriEntity parent, ServerLevel level) {
+        if (open.isEmpty() || !parent.pet().isPet()) return false;
+        var families = FamilyData.get(level);
+        for (var entry : open) {
+            if (entry.verdict() != null) continue;
+            var family = families.brood(entry.brood);
+            boolean mother = parent.getUUID().equals(family.mother);
+            if (entry.parents.get(mother ? 0 : 1).style() != ArcStyle.CONFESS) continue;
+            for (var member : family.children) if (member.born) return true;
         }
         return false;
     }
@@ -181,10 +195,11 @@ public final class Discovery {
         if (parent.tickCount % 20 == 0) {
             var cases = PetPrivileges.get(level).conduct().cases(parent.getUUID());
             open = cases.isEmpty() ? List.of() : cases.stream().filter(c -> c.verdict() == null).toList();
-            parent.pet().conscience().retainEncounters(open);
+            parent.pet().conscience().retainApproaches(open);
             staff = open.isEmpty() ? List.of() : nearbyStaff(parent);
             observation.expire(level.getGameTime());
         }
+        parent.pet().conscience().tickGuilt(parent, pendingConfession(parent, level));
         if (open.isEmpty()) {
             glimpsed.clear();
             return;
@@ -196,6 +211,10 @@ public final class Discovery {
     }
 
     private boolean hasListener(YukkuriEntity parent, ServerLevel level) {
+        // The owner the pet walked up to is still right there even if they glanced away for the tick it began to speak.
+        var owner = parent.pet().owner();
+        if (owner != null && level.getEntity(owner) instanceof LivingEntity judge && judge.isAlive() && !judge.isSpectator()
+                && !judge.isSleeping() && parent.distanceToSqr(judge) <= 256 && parent.pet().ownedBy(owner)) return true;
         for (int id : heard) {
             if (level.getEntity(id) instanceof LivingEntity judge && judge.isAlive() && !judge.isSpectator() && !judge.isSleeping()
                     && parent.distanceToSqr(judge) <= 256 && (parent.pet().ownedBy(judge.getUUID())
