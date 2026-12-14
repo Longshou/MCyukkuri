@@ -111,11 +111,12 @@ public final class PileTheft {
                     var loss = keeper.habitat().lostFood(pile, known, seen ? actor.getUUID() : null);
                     if (waking && Performances.play(keeper, "fear.wake_startled", Facts.of("")))
                         loss.awakeAt = loss.at + Math.max(Moments.ticks(keeper.reactionMoment()), PresentationFit.minimumHold(keeper.presentedFace()));
-                    // A second mouthful during the startle must not cut the waking beat short.
+                    // A second mouthful during the startle must not cut the waking beat short. Woken, it answers what it sees then,
+                    // not the thief it slept through.
                     if (loss.at < loss.awakeAt) {
                         PetScenes.later(keeper, (int) (loss.awakeAt - loss.at), () -> {
                             if (keeper.isAlive() && keeper.level() == level)
-                                respond(level, site, true, actor, seen, List.of(heard));
+                                respond(level, site, true, actor, seen || Senses.sees(keeper, actor), List.of(heard));
                         });
                         continue;
                     }
