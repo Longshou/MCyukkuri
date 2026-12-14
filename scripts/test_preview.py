@@ -434,6 +434,15 @@ assert.deepEqual(viewerRoute(''),{model:null,action:'idle',expression:'auto',aut
         self.assertLess(first_question, first_control)
         self.assertLess(first_control, second_heading)
         self.assertLess(second_question, second_control)
+        # Each item prints where its after-face is used: between the question and the verdict control.
+        first_use = markup.index('<p class="use"', first_question)
+        second_use = markup.index('<p class="use"', first_use + 1)
+        self.assertIn('>用在：', markup[first_use:first_use + 120])
+        self.assertIn('>用在：', markup[second_use:second_use + 120])
+        self.assertLess(first_question, first_use)
+        self.assertLess(first_use, first_control)
+        self.assertLess(second_question, second_use)
+        self.assertLess(second_use, second_control)
         self.assertNotIn('（通过／不通过）', markup)
         self.assertIn('<th>改前</th><th>改后</th>', markup)
         self.assertIn('<td class="n">灵梦</td>', markup)
@@ -463,6 +472,12 @@ assert.deepEqual(viewerRoute(''),{model:null,action:'idle',expression:'auto',aut
         self.assertIn('<meta name="generator" content="preview.py faces">', markup)
         self.assertLess(markup.index('这两张看着行不行？'),
                         markup.index('data-verdict-id="test-faces-single.1" data-kind="art"'))
+        question = markup.index('这两张看着行不行？')
+        use = markup.index('<p class="use"')
+        control = markup.index('data-verdict-id="test-faces-single.1" data-kind="art"')
+        self.assertIn('>用在：', markup[use:use + 120])
+        self.assertLess(question, use)
+        self.assertLess(use, control)
         items = json.loads((self.out / 'inbox/items.json').read_text(encoding='utf-8'))
         self.assertEqual(items[0]['id'], 'test-faces-single')
         self.assertEqual(items[0]['kind'], 'art')
@@ -477,6 +492,54 @@ assert.deepEqual(viewerRoute(''),{model:null,action:'idle',expression:'auto',aut
         self.assertNotEqual(bad.returncode, 0)
         self.assertIn('--before-rev is not a valid Git commit', bad.stderr)
         self.assertFalse((preview.SHARED / '.local/tmp/test-faces-badrev-before').exists())
+
+    def test_face_usage_line_names_rows_overrides_java_and_replacement(self):
+        import face_part_impact as FPI
+
+        registry = {'face_a': {'kind': 'standard'}, 'face_b': {'kind': 'standard'},
+                    'face_c': {'kind': 'standard'}, 'frame_a': {'frame_of': 'face_a'}}
+        names = {
+            'face': {'face_a': ['脸甲', '描述甲'], 'face_b': ['脸乙', '描述乙'], 'face_c': ['脸丙', '描述丙'],
+                     'frame_a': ['帧甲', '']},
+            'entry': {f'e{i}': [f'条目{n}', ''] for i, n in enumerate('一二三四五六', 1)},
+            'row': {'r1': ['条目五', ''], 'r2': ['行二', ''], 'r3': ['行三', ''], 'r4': ['行四', ''], 'r5': ['行五', '']},
+            'clip': {'clip_x': ['片段甲', '']},
+        }
+        usage = {'faces': {
+            'face_a': dict(rows=['r1', 'r2', 'r3', 'r4', 'r5'], entries=[f'e{i}' for i in range(1, 7)],
+                           states=['state:state_a'], activities=['activity:act_a'],
+                           clip_faces=['fallback:clip_x'], java_sites=[['F.java', 1, 'x']] * 3,
+                           counts=dict(rows=5, states=1, activities=1, clip_faces=1, java_sites=3)),
+            'face_b': dict(rows=[], entries=[], states=['state:operation.fixed'],
+                           activities=['activity:toilet.urge(band=mild)'], clip_faces=['fallback:clip_x'],
+                           java_sites=[['F.java', 1, 'x']] * 2,
+                           counts=dict(rows=0, states=1, activities=1, clip_faces=1, java_sites=2)),
+            'face_c': dict(rows=[], entries=[], states=[], activities=[], clip_faces=[], java_sites=[],
+                           counts=dict(rows=0, states=0, activities=0, clip_faces=0, java_sites=0)),
+        }}
+        line = FPI.preview_usage_line('face_a', usage, registry=registry, names=names)
+        self.assertEqual(line, '用在：描述甲：条目一、条目二、条目三、条目四、条目五、条目六、行二、行三'
+                              '等；共 11 处。')
+        self.assertEqual(FPI.preview_usage_line('frame_a', usage, registry=registry, names=names), line)
+
+        replaced = FPI.preview_usage_line('face_a', usage, '旧脸', registry=registry, names=names)
+        self.assertTrue(replaced.endswith('；共 11 处（替代原来的“旧脸”）。'), replaced)
+
+        # A face with no rows still gets its description and plain-word state override / Java uses.
+        self.assertEqual(FPI.preview_usage_line('face_b', usage, registry=registry, names=names),
+                         '用在：描述乙。状态覆盖 operation.fixed；活动覆盖 toilet.urge(band=mild)；'
+                         '片段回退 片段甲；Java 直接调用 2 处；共 5 处。')
+        self.assertEqual(FPI.preview_usage_line('face_c', usage, registry=registry, names=names),
+                         '用在：描述丙。没有演出行、状态覆盖或 Java 直接调用。')
+
+        # Only a before-face gone from the registry is reported as replaced/merged.
+        self.assertIsNone(FPI.replacement_name('face_a', 'face_b', registry=registry, names=names))
+        self.assertIsNone(FPI.replacement_name('same', 'same', registry={}, names={}))
+        self.assertEqual(FPI.replacement_name('merged', 'face_b', registry=registry,
+                                              names={'face': {'merged': ['旧名', '']}}), '旧名')
+        self.assertEqual(FPI.replacement_name('gone', 'face_b', rev_faces={'gone': ['历史名', '']},
+                                              registry=registry, names={}), '历史名')
+        self.assertEqual(FPI.replacement_name('ghost_face', 'face_b', registry=registry, names=names), 'ghost_face')
 
     def test_video_defaults_before_rev_and_generator_meta(self):
         import preview

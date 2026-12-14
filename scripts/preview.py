@@ -865,6 +865,8 @@ def faces(args, stage):
         raise ValueError('--decision has more questions than pairs; give one per pair or a single page-wide question')
     model_names, clip_names_zh, face_names_zh = zh_labels()
     before_rev = getattr(args, 'before_rev', None)
+    import face_part_impact as FPI
+    usage = FPI.build_usage_map(ROOT)
     before_ctx = before_rev_checkout(before_rev, args.topic, args.model) if before_rev else nullcontext(None)
 
     def flatten(image):
@@ -927,9 +929,16 @@ def faces(args, stage):
                 )
             body += (f'<h2>{number}. {E(label_zh)}</h2><p>{E(caption)}</p>'
                      f'<table><tr><th></th><th>改前</th><th>改后</th></tr>\n'
-                     + '\n'.join(table_rows) + '\n</table>\n'
-                     + verdict_control(args.topic, number, 'art', f'{number}. {label_zh}',
-                                       question_at(questions, number - 1)))
+                     + '\n'.join(table_rows) + '\n</table>\n')
+            question = question_at(questions, number - 1)
+            if question:
+                body += f'<p class="item-q"><b>{E(question)}</b></p>\n'
+            replaced = FPI.replacement_name(old, new, before_rev)
+            use_text = FPI.preview_usage_line(new, usage, replaced)
+            if use_text:
+                body += (f'<p class="use" style="font-size:16px;color:#444;margin:4px 0 6px">'
+                         f'{E(use_text)}</p>')
+            body += verdict_control(args.topic, number, 'art', f'{number}. {label_zh}', '')
     return body
 
 
