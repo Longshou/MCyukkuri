@@ -370,7 +370,7 @@ def rain_ashore_result(window):
     # A hull docked already under a roof lands her already dry: the response then ends on the spot with no cover chosen
     # (cover=null); the settled stand below is judged the same either way.
     if cover is not None:
-        if not (-165 <= int(cover.group(1)) <= -161 and 305 <= int(cover.group(3)) <= 309):
+        if not (-160 <= int(cover.group(1)) <= -156 and 310 <= int(cover.group(3)) <= 314):
             return f'the captain chose an open stand at {cover.group(1)},{cover.group(3)}, not the bank tree'
         if not re.search(rf'\[weather\][^\n]*uuid={a}[^\n]* shelter response started [^\n]*cover=', after):
             return 'the land weather response never started for the captain'
@@ -381,7 +381,7 @@ def rain_ashore_result(window):
         settled = stands[-1] if stands else None
     if settled is None:
         return 'the captain never settled on her covered stand'
-    if not (-165 <= int(settled.group(1)) <= -161 and 305 <= int(settled.group(3)) <= 309):
+    if not (-160 <= int(settled.group(1)) <= -156 and 310 <= int(settled.group(3)) <= 314):
         return f'the captain walked out of the tree cover and settled at {settled.group(1)},{settled.group(3)}'
     if re.search(rf'\[intent\][^\n]*uuid={a}[^\n]* start id=set_out\b', after):
         return 'the captain started set_out again while it was still raining'

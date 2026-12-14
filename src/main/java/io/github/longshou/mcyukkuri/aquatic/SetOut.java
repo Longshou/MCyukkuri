@@ -90,6 +90,8 @@ final class SetOut implements Intent, FamilyRendezvous {
     private long gatherUntil;
     /** The young the shared family call runs for now, or null when no call does. */
     private UUID called;
+    /** The young she already called this setting out: one call is her try, answered or not, so no round is repeated. */
+    private final Set<UUID> callTried = new HashSet<>();
     /** The far shore she is heading for, or null. */
     private Waters.Edge heading;
     /** The young she already called to lift this setting out: one that did not come, or was let go on the way, is led from then on. */
@@ -300,17 +302,23 @@ final class SetOut implements Intent, FamilyRendezvous {
                 GameplayLog.event(owner, "aquatic", "set_out gather start children={}", fetch.stream()
                         .map(y -> y.getUUID() + "@" + GameplayLog.at(y.position())).toList());
                 var stand = Waters.boardingStand(edge, owner);
-                return List.of(() -> SurfaceApproach.arrived(owner, stand) ? null : new Step.Do(new Walk(stand)), () -> {
-                            var current = dependentAshore(AquaticLife.hat(owner));
-                            return current.isEmpty() ? null : new Step.Do(new Face(SurfaceApproach.yaw(owner.position(), current.getFirst().position())));
-                        }, () -> {
-                            gatherUntil = owner.level().getGameTime() + GATHER_YOUNG;
-                            return gatherCall(this::gatherOver, () -> dependentAshore(AquaticLife.hat(owner)));
-                        });
+                var steps = new ArrayList<Supplier<Step>>();
+                steps.add(() -> SurfaceApproach.arrived(owner, stand) ? null : new Step.Do(new Walk(stand)));
+                steps.add(() -> {
+                    var current = dependentAshore(AquaticLife.hat(owner));
+                    return current.isEmpty() ? null : new Step.Do(new Face(SurfaceApproach.yaw(owner.position(), current.getFirst().position())));
+                });
+                steps.add(() -> {
+                    gatherUntil = owner.level().getGameTime() + GATHER_YOUNG;
+                    return null;
+                });
+                steps.addAll(gatherCall(this::gatherOver, () -> dependentAshore(AquaticLife.hat(owner))));
+                return steps;
             }
             if (edge != null && gatherUntil != 0) {
+                if (!gatherOver()) return gatherCall(this::gatherOver, () -> dependentAshore(AquaticLife.hat(owner)));
                 boolean ready = gathered();
-                if (!ready && gatherOver()) {
+                if (!ready) {
                     var carriable = carriable();
                     if (carriable != null) return lift(carriable, edge);
                     for (var y : fetch) if (!y.family().withinFollowDistance(owner) && !BraidFetch.withinReach(owner, y)) {
@@ -443,20 +451,24 @@ final class SetOut implements Intent, FamilyRendezvous {
         if (suppressed >= 0) GameplayLog.limitedEvent(owner, "aquatic", suppressed,
                 "set_out far shore stand={} water={} distance={} young={}",
                 GameplayLog.at(stand), shore.water().toShortString(), Math.round(Math.sqrt(owner.distanceToSqr(stand))), strays(owner).size());
-        return List.of(() -> SurfaceApproach.arrived(owner, stand) ? null : new Step.Do(new Walk(stride(stand))),
-                // She does not stand a gather call out with a young in her mouth: it is set down on the stand and, no longer
-                // asked, lifted again for the next stretch.
-                () -> {
-                    var held = AquaticLife.carried(owner);
-                    if (held == null || !lagging()) return null;
-                    asked.remove(held.getUUID());
-                    return new Step.Do(new Release(held));
-                },
-                () -> {
-                    if (!lagging()) return null;
-                    long until = owner.level().getGameTime() + GATHER_YOUNG;
-                    return gatherCall(() -> !lagging() || owner.level().getGameTime() >= until, () -> strays(owner));
-                });
+        var steps = new ArrayList<Supplier<Step>>();
+        steps.add(() -> SurfaceApproach.arrived(owner, stand) ? null : new Step.Do(new Walk(stride(stand))));
+        // She does not stand a gather call out with a young in her mouth: it is set down on the stand and, no longer
+        // asked, lifted again for the next stretch.
+        steps.add(() -> {
+            var held = AquaticLife.carried(owner);
+            if (held == null || !lagging()) return null;
+            asked.remove(held.getUUID());
+            return new Step.Do(new Release(held));
+        });
+        var until = new long[1];
+        steps.add(() -> {
+            if (!lagging()) return null;
+            until[0] = owner.level().getGameTime() + GATHER_YOUNG;
+            return null;
+        });
+        steps.addAll(gatherCall(() -> !lagging() || owner.level().getGameTime() >= until[0], () -> strays(owner)));
+        return steps;
     }
 
     /** Her nearest young ashore that cannot get to the water by itself and that her holds can carry now, or null. */
@@ -542,39 +554,36 @@ final class SetOut implements Intent, FamilyRendezvous {
         return fetch.stream().allMatch(y -> y.family().withinFollowDistance(owner));
     }
 
-    /** The gather call heard by the young herself: calls each un-gathered young in turn through the shared family call and moves
-     *  on once it answers, instead of switching every tick between two young at equal distance. Ends the call when {@code over} holds. */
-    private Step.Wait gatherCall(BooleanSupplier over, Supplier<List<YukkuriEntity>> waiting) {
-        var answered = new HashSet<UUID>();
-        YukkuriEntity[] current = { null };
-        return new Step.Wait(() -> {
-            if (over.getAsBoolean()) return endCall();
-            var target = current[0];
-            if (target != null) {
-                boolean heard = owner.family().beckonAnswered(target);
-                if (heard) answered.add(target.getUUID());
-                if (heard || !target.isAlive() || target.isPassenger() || target.isInWaterOrBubble()
-                        || target.family().withinFollowDistance(owner) || !owner.life().canRecognize(target)) {
-                    endCall();
-                    current[0] = target = null;
-                }
-            }
-            if (target == null) {
-                target = waiting.get().stream()
-                        .filter(y -> !answered.contains(y.getUUID()) && !y.family().withinFollowDistance(owner)
-                                && y.isAlive() && !y.isPassenger() && !y.isInWaterOrBubble()
-                                && y.childhood().shouldStayWithParents() && owner.life().canRecognize(y)
-                                && owner.distanceToSqr(y) <= 24 * 24)
-                        .min(Comparator.comparingDouble(owner::distanceToSqr)).orElse(null);
-                if (target != null) {
-                    current[0] = target;
-                    called = target.getUUID();
-                    owner.family().beginBeckon(target);
-                }
-            }
-            if (target != null) owner.family().beckon(target);
-            return false;
-        }, GATHER_YOUNG + 1, Behaviors.BOAT_CALL);
+    /** Calls each un-gathered young in turn through the shared family call, then waits for them quietly: the call pose lasts only as
+     *  long as the call itself, and a young out of earshot is waited for, never called silently. */
+    private List<Supplier<Step>> gatherCall(BooleanSupplier over, Supplier<List<YukkuriEntity>> waiting) {
+        return List.of(() -> callStep(over, waiting), () -> quietStep(over, waiting));
+    }
+
+    /** The next young in earshot she has not called yet: the shared family call speaks its own line and the call ends with it. */
+    private Step callStep(BooleanSupplier over, Supplier<List<YukkuriEntity>> waiting) {
+        if (over.getAsBoolean()) return null;
+        var target = waiting.get().stream().filter(this::callable).min(Comparator.comparingDouble(owner::distanceToSqr)).orElse(null);
+        if (target == null) return null;
+        callTried.add(target.getUUID());
+        called = target.getUUID();
+        owner.family().beginBeckon(target);
+        return new Step.Wait(() -> over.getAsBoolean() || owner.family().beckonAnswered(target) || !callable(target)
+                || !owner.family().beckon(target) ? endCall() : false, GATHER_YOUNG + 1, Behaviors.BOAT_CALL);
+    }
+
+    /** The wait for them to come with no call under way: until the gather is over, or another young can be called. */
+    private Step quietStep(BooleanSupplier over, Supplier<List<YukkuriEntity>> waiting) {
+        return new Step.Wait(() -> over.getAsBoolean() || waiting.get().stream().anyMatch(this::callable),
+                GATHER_YOUNG + 1, null);
+    }
+
+    /** A young of hers she can call now: hers to call, not called yet this setting out, out of follow distance and within earshot. */
+    private boolean callable(YukkuriEntity y) {
+        return !callTried.contains(y.getUUID()) && !y.family().withinFollowDistance(owner)
+                && y.isAlive() && !y.isPassenger() && !y.isInWaterOrBubble()
+                && y.childhood().shouldStayWithParents() && owner.life().canRecognize(y)
+                && owner.distanceToSqr(y) <= 24 * 24;
     }
 
     /** Ends the family call if one is running; always true, so a wait ends with it. */

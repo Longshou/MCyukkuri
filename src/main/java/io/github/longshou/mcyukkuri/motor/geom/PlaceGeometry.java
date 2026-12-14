@@ -11,6 +11,13 @@ public final class PlaceGeometry {
         return true;
     }
 
+    /** A soft hat clear of the captain's body and hair and of the other riders, with no hollow wall in the way: a brim seat
+     *  lies outside that wall, where only the bodies it may brush matter. */
+    public static boolean clear(Disc hat, List<FloorSearch.Placed> captain, List<Disc> riders, double gap) {
+        for (double distance : cabinGaps(hat, Double.POSITIVE_INFINITY, captain, riders, gap)) if (distance < 0) return false;
+        return true;
+    }
+
     /** An already overlapping soft hat can move out, but cannot deepen any overlap or enter a new one. */
     public static boolean cabinStep(Disc from, double fromWall, Disc to, double toWall,
                                      List<FloorSearch.Placed> captain, List<Disc> riders, double gap) {
