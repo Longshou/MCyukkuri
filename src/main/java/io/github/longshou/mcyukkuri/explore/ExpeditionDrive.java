@@ -60,6 +60,7 @@ public final class ExpeditionDrive extends Goal {
     private boolean returnedSpoken;
     private final Party party = new Party();
     private final Map<UUID, Recall> sightings = new LinkedHashMap<>();
+    private final Set<UUID> called = new HashSet<>();
     private UUID approachId;
     private long approachStart;
     private Vec3 approachFrom, approachPoint;
@@ -211,6 +212,7 @@ public final class ExpeditionDrive extends Goal {
                 traits().curious(), body.dailyLife().boredom(), origin, waypoint);
         opening = Opening.LOOK;
         sightings.clear();
+        called.clear();
         rememberCompanions();
         // Face a familiar Marisa through the invitation. Who answers is up to the witnesses at the call.
         addressee = level().getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(10),
@@ -242,6 +244,7 @@ public final class ExpeditionDrive extends Goal {
         approachId = null;
         approachFrom = approachPoint = null;
         sightings.clear();
+        called.clear();
     }
 
     /** The clock only ages this body's intention and sight memory, including while another goal owns movement. */
@@ -387,6 +390,7 @@ public final class ExpeditionDrive extends Goal {
         long current = now();
         var list = new ArrayList<ExpeditionRecruit.Sighting>(sightings.size());
         for (var entry : sightings.entrySet()) {
+            if (called.contains(entry.getKey())) continue;
             var peer = companion(entry.getKey());
             var memory = entry.getValue();
             var at = peer != null ? peer.position() : memory.at;
@@ -396,13 +400,8 @@ public final class ExpeditionDrive extends Goal {
         return ExpeditionRecruit.choose(list);
     }
 
-    /** False when the chosen companion is already in earshot or none is remembered; true when the opening walks toward her. */
-    private boolean startApproach() {
-        rememberCompanions();
-        var pick = chosenSighting();
-        if (pick == null || pick.inCall()) return false;
-        var peer = companion(pick.id());
-        if (peer == null) return false;
+    private boolean beginApproach(YukkuriEntity peer) {
+        called.add(peer.getUUID());
         approachId = peer.getUUID();
         approachStart = now();
         approachFrom = body.position();
@@ -411,6 +410,26 @@ public final class ExpeditionDrive extends Goal {
         GameplayLog.event(body, "explore", "recruit approach companion={} distance={} view={}", peer.getUUID(),
                 Math.round(body.distanceTo(peer) * 10) / 10.0, body.hasLineOfSight(peer) ? "open" : "blocked");
         return true;
+    }
+
+    /** False when the chosen companion is already in earshot or none is remembered; true when the opening walks toward her. */
+    private boolean startApproach() {
+        rememberCompanions();
+        var pick = chosenSighting();
+        if (pick == null) return false;
+        if (pick.inCall()) { called.add(pick.id()); return false; }
+        var peer = companion(pick.id());
+        if (peer == null) return false;
+        return beginApproach(peer);
+    }
+
+    /** After a call brought no company, goes after the next remembered companion if she is out of earshot; false when none is left. */
+    private boolean tryAnotherCompanion() {
+        rememberCompanions();
+        var pick = chosenSighting();
+        if (pick == null || pick.inCall()) return false;
+        var peer = companion(pick.id());
+        return peer != null && beginApproach(peer);
     }
 
     /** The rally line will actually be admitted now: her own clock is idle and no nearby voice holds the shared speech floor. */
@@ -481,6 +500,7 @@ public final class ExpeditionDrive extends Goal {
         boolean company = false;
         for (var listener : listeners) company |= listener.body().expedition().joins(body, seenOff);
         GameplayLog.event(body, "explore", "rally company={} destination={}", company, waypoint);
+        if (!company && tryAnotherCompanion()) return;
         if (!company && !traits().is(Gate.BOLDISH)) { end("no_company"); return; }
         seeOff(listeners, seenOff);
     }
@@ -534,7 +554,11 @@ public final class ExpeditionDrive extends Goal {
         if (!active()) return;
         if (opening != null) {
             rememberCompanions();
-            if (opening == Opening.APPROACH) { approachTick(); return; }
+            if (opening == Opening.APPROACH) {
+                if (body.hasReaction() && body.reactionEntry().startsWith("joy.explore_rally")) return;
+                approachTick();
+                return;
+            }
             if (addressee != null && level().getEntity(addressee) instanceof YukkuriEntity peer && peer.isAlive() && Senses.sees(body, peer))
                 anchor = peer.position();
             Motor.face(body, SurfaceApproach.yaw(body.position(), anchor != null ? anchor : Vec3.atBottomCenterOf(waypoint)));
