@@ -1907,9 +1907,11 @@ public final class FamilyLife {
         if(!adult())return null;
         var home=entity.life().homeStand();
         if(home==null)return null;
+        var shelter=entity.habitat().shelter();
         YukkuriEntity nearest=null;double best=Double.MAX_VALUE;
         for(var id:FamilyData.get(level()).children(entity.getUUID()))
-            if(level().getEntity(id) instanceof YukkuriEntity child&&child.isAlive()&&child.family().stage()==Stage.BABY&&home.equals(child.life().homeStand())){
+            if(level().getEntity(id) instanceof YukkuriEntity child&&child.isAlive()&&child.family().stage()==Stage.BABY
+                    &&(home.equals(child.life().homeStand())||shelter!=null&&shelter==child.habitat().shelter())){
                 double d=entity.distanceToSqr(child);
                 if(d<best){best=d;nearest=child;}
             }
