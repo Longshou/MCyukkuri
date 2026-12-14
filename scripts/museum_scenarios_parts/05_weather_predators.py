@@ -1676,19 +1676,19 @@ def _explore_trace(window, trace):
         return int(match[1]) if match else None
 
     team = ('captain', 'scout')
-    if not danger:
-        # Who answers the call and who sees the party leave or return is decided by each body's stats and where it stands, not scripted:
-        # the scout must log a decision (join, stay or undecided with its reason), and the parent's see-off and welcome are required
-        # only when the log shows she perceived the departure or the return.
-        captain_id = _uuid_text(scene, "captain")
-        if event('scout', 'explore', rf'decision=join caller={captain_id}\b') is None:
-            required.discard(('scout', 'joy.explore_depart'))
-            team = ('captain',)
-        if event('parent', 'explore', r'see-off captain='):
-            required.add(('parent', 'fear.explore_family_watch'))
+    captain_id = _uuid_text(scene, "captain")
+    if event('scout', 'explore', rf'decision=join caller={captain_id}\b') is None:
+        return 'scout did not join the party'
+    if not danger and event('parent', 'explore', r'see-off captain='):
+        required.add(('parent', 'fear.explore_family_watch'))
+    if re.search(rf'\[family\] \S+ #\d+ uuid={_uuid_text(scene, "timid")} t=\d+ [^\n]* child separation lost=true', window):
+        return 'the timid child was logged lost while her family was home'
+    if re.search(r'encounter end [^\n]* result=(?:stuck|timeout)', window):
+        return 'an encounter ended stuck or timed out'
     playing, seen, opening, alarm = {}, {}, {}, {}
     samples = {name: [] for name in ('captain', 'scout', 'parent')}
-    found = None
+    found = discovered = None
+    greetings = []  # (actor, semantic, tick) of shown family welcome beats after the find is stored
     for line in trace:
         row = json.loads(line.split('[trace] ', 1)[1])
         if row['k'] == 'st' and row['st'].get('owner') == shard_owner:
@@ -1708,7 +1708,11 @@ def _explore_trace(window, trace):
                         return f"wrong find line {row['facts']['line']}"
                     if found is None:
                         found = tick
-            if 'explore_' in sem or sem in ('joy.kin_return', 'joy.treasure_found'):
+                if actor == 'captain' and sem == 'joy.good_thing_found' and discovered is None:
+                    discovered = tick
+                if actor in ('parent', 'timid') and sem in ('joy.kin_return', 'fear.explore_family_watch', 'joy.family_together'):
+                    greetings.append((actor, sem, tick))
+            if 'explore_' in sem or sem in ('joy.kin_return', 'joy.treasure_found', 'joy.good_thing_found'):
                 print(moment_line(dict(row, kind='perform', actor=actor, pos=f't={tick}')))
             if sem in ('fear.explore_danger', 'fear.alarm_notice'):
                 alarm.setdefault(actor, tick)
@@ -1794,8 +1798,13 @@ def _explore_trace(window, trace):
     else:
         pickup = event('captain', 'treasure', r'picked up [^\n]*item=minecraft:amethyst_shard remaining=0 holder=mouth')
         deposit = event('captain', 'treasure', 'stored item=minecraft:amethyst_shard count=1 held=1')
-        if None in (pickup, found, deposit) or not max(depart, reply) < pickup < deposit <= found:
+        first = max(depart, reply)
+        if None in (discovered, pickup) or not first < discovered < pickup:
+            return f'discovery {discovered} must come after depart/reply {first} and before pickup {pickup}'
+        if None in (pickup, found, deposit) or not pickup < deposit <= found:
             return f'captain shard pickup={pickup}, find={found}, deposit={deposit}'
+        if not any(actor in ('parent', 'timid') and sem == 'joy.kin_return' and tick >= deposit for actor, sem, tick in greetings):
+            return 'no parent or timid welcomed the captain with joy.kin_return after the treasure was stored'
         if ('parent', 'fear.explore_family_watch') in required:
             watch = seen['parent', 'fear.explore_family_watch']
             if not call <= watch < pickup:
@@ -1831,7 +1840,8 @@ def _explore_trace(window, trace):
         captain_at = min(samples['captain'], key=lambda ts: abs(ts[0] - arrival), default=None) if arrival else None
         close = parent_at and captain_at and abs(parent_at[0] - arrival) <= 40 and abs(captain_at[0] - arrival) <= 40 and \
             (parent_at[1]['p'][0] - captain_at[1]['p'][0]) ** 2 + (parent_at[1]['p'][2] - captain_at[1]['p'][2]) ** 2 <= 25
-        if close and (('parent', 'joy.kin_return') not in seen or not event('parent', 'explore', r'welcome captain=')):
+        parent_greeted = any(actor == 'parent' and tick >= deposit for actor, sem, tick in greetings)
+        if close and (not parent_greeted or not event('parent', 'explore', r'welcome captain=')):
             return f'the parent stood within 5 blocks of the captain at her arrival {arrival} but gave no welcome'
         # The scout waits outside while the captain is inside her den, out of sight: she either greets the return (still with the captain)
         # or, after her sight memory ran out, goes home alone (lost_captain) -- never stays out.
@@ -1846,9 +1856,28 @@ _trip = 'marisa_explore'
 _trip_x, _trip_z = BY_ID['weather'].spots['roaming']
 _trip_den, _ = den(_trip_x - 18, _trip_z)
 _trip_neighbours = ('captain', 'scout', 'timid', 'parent', 'neighbour')
+# Scene ticks since the scene start (including the 80-tick start hold) of the return and the put-down, measured from the smoke trace:
+# the shard is picked up near scene tick 1050, stored on the bed near 1600, and the party is welcomed home near 1720.
+_trip_stored = 1600          # scene tick the shard is stored on the bed
+_trip_home = _trip_stored - 550  # scene tick the walk home (facing -x) begins
+# Demo camera tracks, per view (0 = scout, 1 = captain). Track ticks are game ticks since the scene start; demo_track cuts count
+# after the release hold, so they use the same scene ticks minus the hold.
+from museum_dsl import HOLD_TICKS as _TRIP_HOLD
+_trip_tracks = (
+    ((0, (2.2, .9, .8), (0, .4, 0)),
+     (_trip_home, (-2.2, .9, .8), (0, .4, 0)),
+     (_trip_stored - 100, (1.49, 1.3, 1.27), (1.49, 0, .07)),
+     (_trip_stored + 300, (-2.2, .9, .8), (0, .4, 0))),
+    ((0, (2.2, .9, .8), (0, .4, 0)),
+     (_trip_home, (-2.2, .9, .8), (0, .4, 0)),
+     (_trip_stored - 80, (1.2, .6, 0), (0, .05, .23)),
+     (_trip_stored + 60, (-2.2, .9, .8), (0, .4, 0))),
+)
+_trip_track = ((_trip_stored - _TRIP_HOLD - 100, 'baby'), (_trip_stored - _TRIP_HOLD + 300, 'scout'))
 add(_trip, 'weather', '子油魔理沙招伴探险，衔宝回家放在床边', '张望招伴、家人目送、床边放下宝物与归来',
     '一家住在洞里：灵梦亲油守着睡着的赤油。洞口外的子油魔理沙队长（亲生的姐妹是队员）无聊又好奇，朝东张望后招呼妹妹。好奇的妹妹应声跟上，胆小的小魔理沙留在洞里。'
-    '看灵梦亲油担心地目送，队长沿途发现紫水晶碎片，衔回洞里，在自己的床边低头用嘴放下，宝物平摊在地上；随后回到洞前挺胸，家人欢迎她回来。',
+    '看灵梦亲油担心地目送，队长沿途发现紫水晶碎片，停下高兴一下，走近用嘴叼起，衔回洞里，在自己的床边低头用嘴放下，宝物平摊在地上；'
+    '家人看见或听见她回来，先围到她身边，再按各自性子欢迎她，随后她回到洞前挺胸。',
     '约一分钟', [
         *_trip_den,
         # The family lives in the den; nobody is fenced. The mother tends a sleeping baby (a parent of unweaned young strolls within
@@ -1866,13 +1895,14 @@ add(_trip, 'weather', '子油魔理沙招伴探险，衔宝回家放在床边', 
               *[f'yukkuri scenario relate {sel(a)} {sel(b)} 15'
                 for i, a in enumerate(_trip_neighbours) for b in _trip_neighbours[i+1:]]],
     env=DAY, spot='roaming', vantage=(-7, -5, 40, 10),
-    protagonists=('scout', 'captain'), demo_offset=(-.7, .82, 1.65), demo_ticks=1650,
-    # Teen juveniles: the see-off is near tick 150, the shard is set down by the bed near 1130 and the party is home near 1400.
-    demo_track=((135, 'parent'), (285, 'scout'), (980, 'captain'), (1250, 'parent')),
+    protagonists=('scout', 'captain'), demo_offset=(-.7, .82, 1.65),
+    demo_tracks=_trip_tracks, demo_ticks=_trip_stored - _TRIP_HOLD + 600,
+    # Teen juveniles: the see-off is near scene tick 210, the shard is picked up near 1050 and stored on the bed near 1600.
+    demo_track=_trip_track,
     reads=[(f'读{label}', f'yukkuri status {sel(name)} raw') for name, label in
            (('captain', '队长与宝物'), ('scout', '队友'), ('timid', '留守的魔理沙'), ('parent', '亲油'))],
-    # The shard is picked up near tick 700, set down in the den near 1130, and the party is welcomed home near 1400.
-    smoke=dict(ticks=2000, verify=_explore_trace, verify_trace=True,
+    # The shard is spotted and picked up near scene tick 1050, set down in the den near 1600, and the family welcomes her after that.
+    smoke=dict(ticks=max(2000, _trip_stored + 500), verify=_explore_trace, verify_trace=True,
                expect=[r'\[treasure\] marisa [^\n]*picked up [^\n]*amethyst_shard remaining=0 holder=mouth',
                        r'\[treasure\] marisa [^\n]*stored item=[^\n]*amethyst_shard count=1 held=1'],
                forbid=_trip_forbid))

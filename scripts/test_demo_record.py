@@ -223,7 +223,7 @@ class DemoRecordTimelineTests(unittest.TestCase):
         import build_museum_full as bmf
         scenes = {s.id: s for s in bmf.museum_scenarios.S}
         hold = bmf.HOLD_TICKS
-        for name, cutaway in [('marisa_explore', 'parent'), ('marisa_explore_danger', 'hunter')]:
+        for name, cutaway in [('marisa_explore', 'baby'), ('marisa_explore_danger', 'hunter')]:
             scene = scenes[name]
             schedule, camera = dr.demo_camera(scene, hold)
             self.assertEqual(camera['extra'], dr.follow_selector('captain'))

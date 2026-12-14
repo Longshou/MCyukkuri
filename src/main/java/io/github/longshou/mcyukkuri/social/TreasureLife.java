@@ -16,6 +16,7 @@ import io.github.longshou.mcyukkuri.motor.ContactGeometry;
 import io.github.longshou.mcyukkuri.motor.Feasibility;
 import io.github.longshou.mcyukkuri.motor.MotorOwner;
 import io.github.longshou.mcyukkuri.motor.action.Face;
+import io.github.longshou.mcyukkuri.motor.action.Pick;
 import io.github.longshou.mcyukkuri.motor.action.PlaceMouthItem;
 import io.github.longshou.mcyukkuri.motor.geom.YieldRule;
 import io.github.longshou.mcyukkuri.perception.Cue;
@@ -83,7 +84,9 @@ public final class TreasureLife extends Goal implements MotorOwner {
     /** Which of the nest's standing places it has reached: a place that turns out taken or unreachable sends it on to the next. */
     private int standIdx;
     private PlaceMouthItem placeAction;
-    private boolean placing;
+    private boolean placing, picking;
+    private UUID spotted;
+    private boolean announce;
     private long listedAt = NEVER;
     private List<PlacedTreasureEntity> listed = List.of();
 
@@ -115,7 +118,7 @@ public final class TreasureLife extends Goal implements MotorOwner {
         return count() >= MAX || home != null && !level().hasChunkAt(home.getBlockPos());
     }
     private ItemStack carried() { return entity.component(YukkuriComponents.MOUTH).stack(Purpose.FIND); }
-    @Override public boolean active() { return target != null || placing || !carried().isEmpty(); }
+    @Override public boolean active() { return target != null || placing || picking || !carried().isEmpty(); }
     /** Held inventory and a short gaze reaction do not own this Goal's presentation. */
     @Nullable public String activity() {
         if (placing) return Behaviors.KEEPSAKE_SET;
@@ -198,6 +201,7 @@ public final class TreasureLife extends Goal implements MotorOwner {
         }
         if (best == null) return false;
         target = best; elapsed = 0;
+        announce = looking && treasure(best.getItem()) && !best.getUUID().equals(spotted);
         return true;
     }
 
@@ -222,7 +226,7 @@ public final class TreasureLife extends Goal implements MotorOwner {
 
     @Override public boolean canContinueToUse() {
         if (!entity.isAlive() || entity.isPanicking() || entity.life().isSleeping()) return false;
-        if (placing) return true;
+        if (placing || picking) return true;
         if (elapsed > 400) return false;
         return !carried().isEmpty() && !entity.blockPosition().equals(blockedDropAt) || target != null && target.isAlive()
                 && (treasure(target.getItem()) || JunkHeadwear.isItem(target.getItem()) && wantsJunk());
@@ -237,26 +241,70 @@ public final class TreasureLife extends Goal implements MotorOwner {
             else stop();
             return;
         }
+        if (picking) {
+            if (entity.motor().owner() == this && entity.motor().current() != null) return;
+            picking = false;
+            if (carried().isEmpty()) { stop(); return; }
+            GameplayLog.event(entity, "treasure", "picked up drop={} item={} remaining={} holder=mouth", target.getUUID(),
+                    carried().getItem(), target.isAlive() ? target.getItem().getCount() : 0);
+            target = null; elapsed = 0;
+            entity.expedition().foundTreasure();
+            return;
+        }
         var carried = carried();
         if (!carried.isEmpty() && blockedDropAt != null) { stop(); return; }
         if (carried.isEmpty()) {
             if (target == null) return;
+            if (announce) {
+                announce = false;
+                spotted = target.getUUID();
+                SurfaceApproach.stopWalking(entity);
+                entity.getLookControl().setLookAt(target, 30, 30);
+                Performances.play(entity, "joy.good_thing_found", Facts.of(""));
+                GameplayLog.event(entity, "treasure", "spotted drop={} item={}", target.getUUID(), target.getItem().getItem());
+                return;
+            }
+            if (entity.hasReaction() && entity.reactionEntry().startsWith("joy.good_thing_found")) {
+                SurfaceApproach.stopWalking(entity);
+                entity.getLookControl().setLookAt(target, 30, 30);
+                return;
+            }
             entity.getLookControl().setLookAt(target, 30, 30);
             boolean junk = JunkHeadwear.isItem(target.getItem());
-            if (junk ? ItemContact.reaches(entity, target) && JunkHeadwear.onDryGround(entity) : entity.distanceToSqr(target) < 1.2) {
+            if (junk) {
+                if (ItemContact.reaches(entity, target) && JunkHeadwear.onDryGround(entity)) {
+                    if (!mouthFree() || target.hasPickUpDelay() || !EventHooks.canEntityGrief(level(), entity)) { stop(); return; }
+                    var stack = target.getItem().copy();
+                    mouth.set(Purpose.FIND, stack.split(1));
+                    GameplayLog.event(entity, "treasure", "picked up drop={} item={} remaining={} holder=mouth", target.getUUID(), carried().getItem(), stack.getCount());
+                    if (stack.isEmpty()) target.discard(); else target.setItem(stack);
+                    target = null; elapsed = 0;
+                    SurfaceApproach.stopWalking(entity);
+                } else {
+                    var stand = ItemContact.approach(entity, target.position());
+                    SurfaceApproach.walk(entity, stand, 1);
+                    if (SurfaceApproach.lastResult(entity, stand) == SurfaceApproach.Result.BLOCKED) stop();
+                }
+                return;
+            }
+            if (ContactGeometry.inMouthReach(entity, target)) {
                 if (!mouthFree() || target.hasPickUpDelay() || !EventHooks.canEntityGrief(level(), entity)) { stop(); return; }
-                var stack = target.getItem().copy();
-                mouth.set(Purpose.FIND, stack.split(1));
-                GameplayLog.event(entity, "treasure", "picked up drop={} item={} remaining={} holder=mouth", target.getUUID(), carried().getItem(), stack.getCount());
-                if (stack.isEmpty()) target.discard(); else target.setItem(stack);
-                target = null; elapsed = 0;
-                if (junk) SurfaceApproach.stopWalking(entity);
-                else entity.expedition().foundTreasure();
-            } else if (junk) {
-                var stand = ItemContact.approach(entity, target.position());
-                SurfaceApproach.walk(entity, stand, 1);
-                if (SurfaceApproach.lastResult(entity, stand) == SurfaceApproach.Result.BLOCKED) stop();
-            } else if (elapsed % 10 == 1 && !entity.life().navigate(target.blockPosition(), 1, false)) stop();
+                SurfaceApproach.stopWalking(entity);
+                float yaw = SurfaceApproach.yaw(entity.position(), target.position());
+                if (Math.abs(Mth.wrapDegrees(yaw - entity.yBodyRot)) > Face.FACE_ARRIVED) {
+                    if (entity.motor().owner() != this || entity.motor().current() == null) entity.motor().run(this, new Face(yaw));
+                    return;
+                }
+                boolean started = entity.motor().run(this, new Pick(target, one -> {
+                    if (!mouth.canHold(Purpose.FIND)) return false;
+                    mouth.set(Purpose.FIND, one);
+                    return true;
+                }));
+                if (started) picking = true; else stop();
+                return;
+            }
+            var stand = ItemContact.approach(entity, target.position());
+            if (SurfaceApproach.walkResult(entity, stand, null, 1.0) == SurfaceApproach.Result.BLOCKED) stop();
             return;
         }
         if (JunkHeadwear.isItem(carried)) {
@@ -413,6 +461,7 @@ public final class TreasureLife extends Goal implements MotorOwner {
     @Override public void stop() {
         if (placing && placeAction.released() != null && carried().isEmpty()) { delivered(); return; }
         if (entity.motor().owner() == this) entity.motor().cancel(this, "treasure_stop");
+        picking = false;
         placing = false;
         placeAction = null;
         spot = null; aim = null; standIdx = 0;

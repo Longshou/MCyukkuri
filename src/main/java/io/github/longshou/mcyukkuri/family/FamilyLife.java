@@ -161,6 +161,7 @@ public final class FamilyLife {
     /** The mate and older young who stand round a mother in labour or an offering parent (transient). */
     private final BirthAttendance birthAttendance;
     private final OfferingAttendance offeringAttendance;
+    private final WelcomeAttendance welcomeAttendance;
     private TableauAttendee activeAttendee;
     /** The family anchor and comfort band of a dependent young, and the caring parent's glance at its young. */
     private final FamilyTether tether;
@@ -190,6 +191,7 @@ public final class FamilyLife {
         call=new ChildCall(this);
         birthAttendance=new BirthAttendance(this);
         offeringAttendance=new OfferingAttendance(this);
+        welcomeAttendance=new WelcomeAttendance(this);
         tether=new FamilyTether(this);
         glass=new GlassVigil(this);
         birth=new Conductor(entity,"Birth");
@@ -1481,6 +1483,7 @@ public final class FamilyLife {
         var centre=offeringAttendance.pick();
         TableauAttendee chosen=centre!=null?offeringAttendance:null;
         if(centre==null){ centre=birthAttendance.pick(); chosen=centre!=null?birthAttendance:null; }
+        if(centre==null){ centre=welcomeAttendance.pick(); chosen=centre!=null?welcomeAttendance:null; }
         if(centre==null)return false;
         activeAttendee=chosen;
         activeAttendee.begin(centre);target=centre;task=Task.ATTEND;taskTicks=0;return true;

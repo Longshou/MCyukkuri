@@ -40,7 +40,8 @@ import net.minecraft.world.phys.Vec3;
 public final class ExpeditionDrive extends Goal {
     private static final int SIGHT_MEMORY = 240;
     private final YukkuriEntity body;
-    private long nextCheck, deadline, lastSeen, answerAt;
+    private long nextCheck, deadline, lastSeen, answerAt, returnedAt = -1;
+    private boolean returnedSpoken;
     private double pressure;
     private UUID captain, addressee;
     private Set<UUID> welcomed;
@@ -163,6 +164,8 @@ public final class ExpeditionDrive extends Goal {
         captain = caller.getUUID();
         welcomed = leading() ? new HashSet<>() : caller.expedition().welcomed;
         catchingUp = false;
+        returnedAt = -1;
+        returnedSpoken = false;
         origin = body.blockPosition();
         deadline = now() + 4600; // the former long trip budget includes time given over to errands and flight
         homeward = null;
@@ -238,13 +241,25 @@ public final class ExpeditionDrive extends Goal {
         if (seeking()) turn("pickup");
     }
 
+    /** The tick a treasure was stored at home, or -1; kin who perceive the returner gather round her and welcome her. */
+    public long treasureReturnedAt() { return returnedAt; }
+    /** Whether the returner's find line at home was actually spoken (then kin may hear her; before that only sight draws them). */
+    public boolean treasureReturnedSpoken() { return returnedSpoken; }
+
     public void storedTreasure() {
-        if (active() && "pickup".equals(homeward)) turn("treasure");
+        if (active() && "pickup".equals(homeward)) {
+            turn("treasure");
+            returnedAt = now();
+            returnedSpoken = false;
+        }
     }
 
     /** The announcement at the door can wait for a speaking turn after the shard has changed slots. */
     public void announcedTreasure(boolean spoken) {
-        if (active() && "treasure".equals(homeward)) welcome(spoken);
+        if (active() && "treasure".equals(homeward)) {
+            returnedSpoken = spoken;
+            welcome(spoken);
+        }
     }
 
     /** A sighting, a heard warning or direct flight can each be the first sign of danger. */
@@ -428,7 +443,7 @@ public final class ExpeditionDrive extends Goal {
                     trip.welcome(false);
                     trip.end("rejoined_home");
                 }
-            } else if (!trip.active() && Bonds.careOrMate(peer, body) && welcomed.add(peer.getUUID())) {
+            } else if (!"treasure".equals(homeward) && !trip.active() && Bonds.careOrMate(peer, body) && welcomed.add(peer.getUUID())) {
                 Performances.playNoticed(peer, "joy.kin_return", Facts.of("caregiver").to(body));
                 GameplayLog.event(peer, "explore", "welcome captain={} member={} via={}", captain, body.getUUID(), witness.via());
             }
