@@ -258,7 +258,7 @@ class Labels:
             elif key.startswith('dialogue.'):
                 dialogue[key] = value
 
-        # Load preview/review/app.js tables first as baseline (includes cheek_puff, sad, scared, afraid, legacy clips).
+        # Load preview/review/app.js tables first as baseline (includes puff_open, sad, scared, afraid, legacy clips).
         clips = {}
         faces = dict(EXTRA_FACES)
         events = {}

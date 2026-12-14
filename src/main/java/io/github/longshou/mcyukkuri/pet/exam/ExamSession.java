@@ -378,7 +378,7 @@ public final class ExamSession {
             if (t.is(Gate.TIMID) || t.is(Gate.ATTACHED))
                 PetScenes.act(candidate, YukkuriAction.DROOP, "cry", "exam_fail", RESULT_TICKS);
             else if (t.is(Gate.BOLD) || t.is(Gate.HARSH))
-                PetScenes.act(candidate, YukkuriAction.PUFF, "cheek_puff", "request_sulk", RESULT_TICKS);
+                PetScenes.act(candidate, YukkuriAction.PUFF, "puff_open", "request_sulk", RESULT_TICKS);
             else PetScenes.act(candidate, YukkuriAction.DROOP, "teary_frown", "exam_sorry", RESULT_TICKS);
             say(owner, "exam.mcyukkuri.say.missing", Component.translatable("exam.mcyukkuri.need." + need.key()));
         }

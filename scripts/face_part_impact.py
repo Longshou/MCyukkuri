@@ -4,9 +4,9 @@ states, activities, ladder rungs and Java sites it reaches.
 
 Read-only over the existing scanners (check_face_parts.face_parts, face_catalog_data, asset_index, presentation_fit);
 it adds no scanner of its own. Meaning contracts live in standards/yukkuri-library/expressions/parts/catalog.json
-(art.md). Derived faces are slot-aware: afraid copies only surprise's eyes, leak_startle only its brows, cheek_puff copies
-puff_open, chewing_closed copies mouth_full, sad takes teary's eyes and ashamed's mouth, and leak_flow takes teary's
-brows and tears with neutral's eye colours and flushed_smile's blush.
+(art.md). Derived faces are slot-aware: afraid copies only surprise's eyes, leak_startle only its brows, afraid_b adds
+endure's trembling lip, squeezed_sob uses squeezed_frown's falling tears, sad takes teary's eyes and ashamed's mouth,
+and leak_flow takes teary's brows and tears with neutral's eye colours and flushed_smile's blush.
 
     <py> scripts/face_part_impact.py <part|hash|face> [...] [--changed REV] [--ast]
     <py> scripts/face_part_impact.py <part|hash|face> [...] --preview TOPIC --before-rev REV --decision QUESTION [--no-inbox]
@@ -28,12 +28,12 @@ import face_catalog_data as D  # noqa: E402
 import presentation_fit as pf  # noqa: E402
 
 # Derived face -> {source face: slots the derived atlas copies from it}. The builders hard-code their sources
-# (expressions/derived/faces.py, export_motion_corrections.py); test_face_part_impact.py fails when a derived registry
+# (expressions/derived/faces.py); test_face_part_impact.py fails when a derived registry
 # face has no entry here.
 DERIVED_SLOTS = {
     'afraid': {'surprise': ['eye'], 'teary': ['brow', 'blush'], 'neutral': ['tear', 'effect']},
-    'cheek_puff': {'puff_open': ['eye', 'brow', 'blush', 'tear', 'mouth', 'effect']},
-    'chewing_closed': {'mouth_full': ['eye', 'brow', 'blush', 'tear', 'mouth', 'effect']},
+    'afraid_b': {'afraid': ['eye', 'brow', 'blush', 'tear', 'effect'], 'endure': ['mouth']},
+    'squeezed_sob': {'squeezed_frown': ['eye', 'brow', 'blush', 'tear', 'effect']},
     'leak_flow': {'teary': ['brow', 'tear'], 'neutral': ['eye'], 'flushed_smile': ['blush']},
     'leak_startle': {'surprise': ['brow'], 'neutral': ['eye', 'tear', 'effect'], 'flushed_smile': ['blush']},
     'sad': {'teary': ['eye', 'brow', 'blush'], 'ashamed': ['mouth'], 'neutral': ['tear', 'effect']},

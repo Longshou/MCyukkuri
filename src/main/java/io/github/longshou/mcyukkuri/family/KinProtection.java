@@ -66,7 +66,7 @@ public final class KinProtection extends Goal implements MotorOwner {
         boolean guarding = choice == Choice.SHIELD || choice == Choice.PRESS;
         boolean puff = guarding && injured && ProtectivePuff.humanWitness(parent, child, actor);
         YukkuriAction pose = guarding || choice == Choice.PUSH ? YukkuriAction.PUFF : YukkuriAction.BRACE;
-        String face = guarding ? (puff ? "cheek_puff" : "puff_teary")
+        String face = guarding ? (puff ? "puff_open" : "puff_teary")
                 : choice == Choice.FREEZE ? "horrified" : "angry";
         parent.forceReaction(pose, face, guarding ? "protect_taunt" : "");
         if (puff) Provocation.puffAt(parent, actor);

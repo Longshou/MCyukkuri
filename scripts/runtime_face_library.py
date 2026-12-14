@@ -150,8 +150,6 @@ def outputs(bases=False):
                 composed = compose_preset(model, preset, ROOT/row['neutral_source'], common, with_texture=False)
             if changed or composed[1]:
                 patches[name] = composed[1]
-        textures = ASSETS/'textures/entity'/ident
-        files[textures/'chewing_closed.png'] = files[textures/'mouth_full.png']
         models[ident] = dict(bone_names=[b['name'] for b in model['bones']],clips={},
                             expression_patches=patches,
                             selectable=sorted(set(faces)|set(row['existing_textures'])|set(row['legacy_faces'])))
@@ -159,6 +157,9 @@ def outputs(bases=False):
         return files
     registry = read(LIB/'expressions/registry.json')['faces']
     animations = {a: dict(frames=[a, a+'_b'], frame_ticks=row['frame_ticks']) for a, row in registry.items() if 'frame_ticks' in row}
+    for face, animation in animations.items():
+        if registry[face].get('hold_last'):
+            animation['hold_last'] = True
     # One duration (ticks) per frame; the client cycles them in order. Frames are approved faces or derived faces
     # selectable on every model.
     shared = set.intersection(*(set(m['selectable']) for m in models.values()))

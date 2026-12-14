@@ -145,14 +145,6 @@
       "sha256": "8ff16924681f75c814f00a239d6dd70563acb72d8a9a575a99fffb6e7177f0d4",
       "mature_face": false
     },
-    "chewing_closed": {
-      "source": "standards/yukkuri-library/assembled/patchouli/textures/chewing_closed.png",
-      "source_sha256": "d9fe617b5d3eaad61146e5cb9a656a054acf1192f3c165bd103e24e9e897ed1b",
-      "snapshot": "art/source/rounded-runtime/patchouli/textures/chewing_closed.png",
-      "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/chewing_closed.png",
-      "sha256": "d9fe617b5d3eaad61146e5cb9a656a054acf1192f3c165bd103e24e9e897ed1b",
-      "mature_face": false
-    },
     "satisfied": {
       "source": "standards/yukkuri-library/assembled/patchouli/textures/satisfied.png",
       "source_sha256": "c371994c76ce4b0e6f5cbdc6dad922c338b621d16b1b3333543a7e447f8dfcff",

@@ -33,7 +33,7 @@
       "art/source/standard-runtime/remilia/": "8cb0fb974cb99f30b1b2bc4a906c62375c35b5bb43f32b6930db45e75ab3fc02",
       "art/source/standard-runtime/remilia/textures/": "3dd1bd27123347136529206aadddd9bf1bb73aced3d1ebd16b87a44de266671d",
       "src/main/resources/assets/mcyukkuri/yukkuri/": "136cedc884b410f3782b39bff982bbd37405b380e7e9d96bf0a353a888e985ef",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "0e3986c7cfbd8832941f149bf4c83df2815b80cea6946b7b2cc916ad53e2c1d2",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "a23070e229ff9c79e399237eec3b1f3c80097fa4fb61cd8c05682ec11816dcab",
       "standards/yukkuri-library/ecology/body-wounds/": "f09b4d45568c0e160386f773c6a220554588e238ba505cb583b6c8534eead421"
     }
   },
@@ -88,8 +88,8 @@
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_sparse.json": "11f9c0b0293a24cc172192503ec80c48ea4f5ac2",
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa.json": "92993ded5ad55f5e029ca674e6fb15295fe02a99",
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa_deibu.json": "703c46500c06183d7fc5fec9183762d62477646d",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/face_library.json": "03e64780fb692c2abb8f1bbbf3a2e86e2c55f1bb",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "b0f27876f064f53b167c75af97c5a7ade31ec987",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/face_library.json": "b256e1281490a958cce683569402461170a11334",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "87b09406438fcc04f4c83571731ae315191ff128",
       "src/main/resources/assets/mcyukkuri/yukkuri_wounds/alice.json.gz": "46ec352859bf0deb3bf4addcbcef41137068ddc1",
       "src/main/resources/assets/mcyukkuri/yukkuri_wounds/chen.json.gz": "a1a3499d6d413cebd3c6f4e1478ff836c40ae12e",
       "src/main/resources/assets/mcyukkuri/yukkuri_wounds/chen_longtail.json.gz": "22e0de437218b848bad4e435b61c3f858b4ebded",
@@ -116,10 +116,10 @@
     "src/main/resources/assets/mcyukkuri/yukkuri_wounds": "341eee39af61"
   },
   "producers": {
-    "alice-appearance": "73a29ae580ea6a4b",
+    "alice-appearance": "ed36eeba875979f5",
     "predator-assets": "50ab2422e35fbf65",
-    "rare-forms": "46231af90f8d22b1",
-    "subspecies": "6fd007a711f8ee93"
+    "rare-forms": "b225ea54440cdc96",
+    "subspecies": "be52e4df724f9513"
   },
   "ledger": {
     "path": "art/props/body-wounds/provenance.json",

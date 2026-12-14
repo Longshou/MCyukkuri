@@ -233,7 +233,7 @@ def build_comparison_page(topic, decision, register_inbox=True):
                 '哈欠|idle|yawn_b|yawn_b|0s',
                 '大哭|idle|cry|cry|0s',
                 '生气|idle|angry|angry|0s',
-                '噗咕|puff|cheek_puff|cheek_puff|0.4s',
+                '噗咕|puff|puff_open|puff_open|0.4s',
                 '睡着|idle|sleep|sleep|0s',
             ],
             model=MODELS, before_rev='origin/main',

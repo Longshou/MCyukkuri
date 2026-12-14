@@ -11,7 +11,7 @@ import net.minecraft.world.entity.LivingEntity;
 /**
  * A parent's protective puff (docs/FEATURES.md, user 2026-11-04): on one accepted hit, every recognised parent of the
  * victim within the peer-protection witness range draws once with {@link YukkuriPersonality#helpProbability}; a success
- * turns it to the attacker and puffs through the existing cheek_puff face and puff motion. A parent hit itself while one
+ * turns it to the attacker and puffs through the existing puff_open face and puff motion. A parent hit itself while one
  * of its own young is near draws the same way. It never needs free walking and never forces a bout, so a parent that is
  * riding a hat, carrying a child or standing still answers too. One hit gives each parent exactly one draw. Project design.
  */

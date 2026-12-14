@@ -73,7 +73,7 @@ public final class RuleReaction {
         if (drive >= PRESSING && obedience < OBEDIENT) {
             return List.of(
                     // A sulk at its own owner's rule is a sulky twist, not a puff: the puff is a threat (M1).
-                    new Beat("tighten_puff", YukkuriAction.SULK, "cheek_puff", "rule_sulk", SHORT, false),
+                    new Beat("tighten_puff", YukkuriAction.SULK, "puff_open", "rule_sulk", SHORT, false),
                     new Beat("tighten_yield", YukkuriAction.DROOP, "ashamed", "rule_yield", HELD, false));
         }
         if (drive < NOTICES) {

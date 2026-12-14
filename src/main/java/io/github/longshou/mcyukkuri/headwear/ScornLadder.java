@@ -125,7 +125,7 @@ public final class ScornLadder {
                 + 0.45 * (1.0 - ramp(p.selfEsteem(), 30, 58))
                 + 0.25 * ramp(r, 2, 6);
         if (!p.starving() && answerDrive >= 0.50 && answerDrive >= numbDrive) {
-            return new TargetOutcome(TargetKind.ANSWER, "scorned_answer", "cheek_puff", YukkuriAction.PUFF, "hatless_answer", false);
+            return new TargetOutcome(TargetKind.ANSWER, "scorned_answer", "puff_open", YukkuriAction.PUFF, "hatless_answer", false);
         }
         if (numbDrive >= 0.45) {
             return new TargetOutcome(TargetKind.NUMB, "scorned_numb", "dull", YukkuriAction.DROOP, "", true);

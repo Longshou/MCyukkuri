@@ -10,9 +10,12 @@ class RuntimePose{
   const result=request({op:'register',model,revision,fit});this.id=result.id;this.model=result.model;this.scale=scale;
   this.clips={...this.model.clips,...this.model.behavior_clips};this.rootBone=this.model.bones.findIndex(b=>b.name==='root');this.expression('neutral');
  }
- expressionFor(action,t,fallback='neutral'){
+ expressionSpan(action,t){
   const clip=this.clips[action];t=clip.loop?t%clip.duration:Math.max(0,Math.min(t,clip.duration));
-  return (clip.expression_spans||[]).find(s=>t>=s[0]&&(t<s[1]||(!clip.loop&&t>=clip.duration&&s[1]>=clip.duration)))?.[2]||fallback;
+  return (clip.expression_spans||[]).find(s=>t>=s[0]&&(t<s[1]||(!clip.loop&&t>=clip.duration&&s[1]>=clip.duration)));
+ }
+ expressionFor(action,t,fallback='neutral'){
+  return this.expressionSpan(action,t)?.[2]||fallback;
  }
  expression(name){this.selectedExpression=name;}
  dispose(){request({op:'release',id:this.id});}

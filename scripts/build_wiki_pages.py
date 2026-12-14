@@ -909,7 +909,7 @@ def category_preview_thumbs(cid, data, to_out):
             if m and m['thumb']:
                 push(m['thumb'])
     elif cid == 'expressions':
-        for fid in ('happy', 'cry', 'cheek_puff', 'surprise'):
+        for fid in ('happy', 'cry', 'puff_open', 'surprise'):
             f = data['facesById'].get(fid)
             if f and f['thumb']:
                 push(f['thumb'])

@@ -83,7 +83,6 @@ O 为原有版，N 为新增配方；标准认可范围见 [标准集合](../pro
 | N069 | 白眼喘嘴 | 新增 | dying_blank |
 | N070 | 虚弱闭眼 | 新增 | dying_closed |
 | N071 | 虚弱闭眼 · 泪帧 B | 新增 | dying_closed_b |
-| N072 | 被压遮挡 | 新增 | pressed_hidden |
 | N073 | 满足闭眼 | 新增 | satisfied |
 | N074 | 白眼哭丧 | 新增 | blank_frown |
 | N075 | 受击挤眼 | 新增 | impact |

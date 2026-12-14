@@ -121,7 +121,7 @@ final class ScornLadderTest {
         // Repeated: bold + high esteem answers back with hatless_answer.
         var answer = ScornLadder.chooseTarget(2, true, new TargetProfile(95, 65, 0, false, false), 0.9);
         assertEquals(TargetKind.ANSWER, answer.kind());
-        assertEquals("cheek_puff", answer.face());
+        assertEquals("puff_open", answer.face());
         assertEquals(YukkuriAction.PUFF, answer.clip());
         assertEquals("hatless_answer", answer.event());
         assertFalse(answer.avoidTaunter());
