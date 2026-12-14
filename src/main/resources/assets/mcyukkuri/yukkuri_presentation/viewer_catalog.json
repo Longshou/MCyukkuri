@@ -37,6 +37,8 @@
     ["run", "快跑"],
     ["frail_walk", "虚弱蹒跚走"],
     ["weak_crawl", "重伤拖爬"],
+    ["swagger_walk", "嚣张步姿"],
+    ["swagger_idle", "嚣张待机"],
     ["walk_look_back", "边走边回头"],
     ["brace", "撑起身体"],
     ["lunge_ram", "蓄力撞击"],
