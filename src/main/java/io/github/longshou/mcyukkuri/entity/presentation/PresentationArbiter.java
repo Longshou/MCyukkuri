@@ -550,8 +550,13 @@ public final class PresentationArbiter {
         if(e.body().weak()||e.settlement().society().dejected())return baseline("weak");
         // A predator's hunger and fatigue are the hunt's own drivers, never tears (PredatorLife#huntFace); only real exhaustion drowses it.
         if (!e.life().isSleeping() && e.life().weakness() >= YukkuriLife.WEAKNESS_WARNING
-                && (e.life().energy() <= 25 || !e.getVariant().isPredator()))
-            return baseline(e.life().energy() <= 25 ? "tired.sleepy" : "tired.teary");
+                && (e.life().energy() <= 25 || !e.getVariant().isPredator())) {
+            if (e.life().energy() <= 25) return baseline("tired.sleepy");
+            // E1/E5: hunger or fatigue alone never brings a band member to tears; only a real hurt does (its own rough look
+            // stands otherwise). The weaker body still shows its condition through the droop, not a crying face.
+            boolean hurt = e.body().healthRatio() < .85f;
+            if (BanditLook.restCondition(e) == null || hurt) return baseline("tired.teary");
+        }
         switch(e.getBehaviorId()){
             case Behaviors.TOILET,Behaviors.GROUND_TOILET,Behaviors.BOAT_TOILET,Behaviors.TOILET_ACCIDENT,
                  Behaviors.FIRST_TOILET_ASSIST,Behaviors.FIRST_TOILET_WAIT,Behaviors.FIRST_TOILET_STIMULATED->{clip=e.getBehaviorId();start=e.getBehaviorStartTick();}
@@ -1072,10 +1077,13 @@ public final class PresentationArbiter {
         // A strong feeling still running its course (mind/EmotionCourse) shows in the idle pose: drooping, trembling, sulking.
         var felt = action == YukkuriAction.IDLE && !e.life().isSleeping() ? e.mind().feeling().idle() : null;
         if (felt != null) return felt;
-        // A band's boss and bold members stand with their own swagger while nothing else is on them; the timid stay ordinary.
-        if (action == YukkuriAction.IDLE && BanditLook.swaggers(e)) return YukkuriAction.SWAGGER_IDLE;
-        return action == YukkuriAction.IDLE && (!e.life().hasAccessory() && !e.life().accessoryCustodied() && BanditLook.restCondition(e) == null
+        // The droop reads the real body state: no accessory, weak, dying, or hungry/tired past the warning band.
+        boolean droop = !e.life().hasAccessory() && !e.life().accessoryCustodied() && BanditLook.restCondition(e) == null
                 || e.body().weak() || e.body().dying()
-                || !e.life().isSleeping() && e.life().weakness() >= YukkuriLife.WEAKNESS_WARNING) ? YukkuriAction.DROOP : action;
+                || !e.life().isSleeping() && e.life().weakness() >= YukkuriLife.WEAKNESS_WARNING;
+        // A band's boss and bold members stand with their own swagger while nothing else is on them (G1: a weak or hurt body
+        // never swaggers); the timid stay ordinary.
+        if (action == YukkuriAction.IDLE && !droop && BanditLook.swaggers(e)) return YukkuriAction.SWAGGER_IDLE;
+        return action == YukkuriAction.IDLE && droop ? YukkuriAction.DROOP : action;
     }
 }
