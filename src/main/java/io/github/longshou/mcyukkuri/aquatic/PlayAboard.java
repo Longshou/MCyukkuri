@@ -176,7 +176,9 @@ final class PlayAboard implements Intent {
         boolean paddling = water && hat.owner() != null && hat.owner().motor().current() instanceof Paddle;
         String reason;
         boolean huddle = scared && "rain".equals(cause) && "brim".equals(where) && BrimHuddle.at(body, hat);
-        if (huddle) { reactHide(); act = Behaviors.KID_BRIM_HUDDLE; reason = "fear:rain huddle"; }
+        // The huddle row (cold, shivering) is the huddle's own reaction and face: no weather hide beat is armed over it, so the rain
+        // reaction fired at the leap (or the cabin hop) keeps its own face and a re-entry after a thunder hide stays cold.
+        if (huddle) { act = Behaviors.KID_BRIM_HUDDLE; reason = "fear:rain huddle"; }
         else if (scared) { reactHide(); act = Behaviors.KID_HIDE_BEHIND; reason = "fear:" + cause; }
         else if (water) { act = paddling ? Behaviors.KID_MIMIC_PADDLE : Behaviors.KID_BRIM_SPLASH; reason = paddling ? "captain_paddle" : "brim_water"; }
         else if ("head".equals(where)) { act = Behaviors.HAT_CRADLE; reason = "head_dry"; }
@@ -265,12 +267,14 @@ final class PlayAboard implements Intent {
      */
     private Step inside() {
         if (!"brim".equals(place(body, hat)) || !scared && !Care.upset(body)) return null;
-        reactHide();
         String why = scared ? "fear:" + cause : "care";
         var cabin = hat.places(body, SeatTarget.Kind.CABIN, 1);
         var hop = cabin.isEmpty() ? null : new Hop(hat, cabin.getFirst().local());
         var check = hop == null ? null : hop.check(body);
         if (check != null && check.ok()) {
+            // The reaction is armed only for an act that shows it: a child sent back inside hides with the weather face; one left on
+            // the brim gets it in perform (tucked) or huddles on the huddle row's own cold face.
+            reactHide();
             GameplayLog.event(body, "aquatic", "play return inside hat={} place=cabin reason={}", hat.getUUID(), why);
             return new Step.Do(hop);
         }
