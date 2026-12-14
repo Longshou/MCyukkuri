@@ -593,7 +593,9 @@
     {"id":"explore_depart","event":"explore_depart","zh":"响应探险呼唤或队长率队启程时欢快应声出发","ja":"探検の呼びかけに応じたり隊長が出発したりするとき元気に声を上げる","en":"Lively answer or march-out when joining or leading an expedition","basis":["P"],"status":"rule","axis_refs":["common.propose_explore"]},
     {"id":"explore_return","event":"explore_return","zh":"魔理沙探险队长远行平安归来后得意报喜","ja":"まりさ探検隊長が遠くから無事に帰ってきて得意げに報告する","en":"Marisa expedition captain boasts proudly upon returning from afar","basis":["P"],"status":"rule","axis_refs":["common.boast_hunt","common.easy_feeling"]},
     {"id":"bandit_scout","event":"bandit_scout","zh":"匪帮领头在视野边缘伏身窥伺存粮窝并低声招呼同伴伺机下手","ja":"盗賊の頭が視界の端で食料のある巣をうかがい仲間に静かに合図する","en":"Bandit lead watches a stocked den from sight edge and quietly signals mates in","basis":["P"],"status":"ready","axis_refs":["common.food_san","common.third_person_self"]},
-    {"id":"bandit_gloat","event":"bandit_gloat","zh":"匪帮成员叼走食物逃远吃光后得意自夸","ja":"盗賊が持ち出した食料を遠くで食べ終えて得意げにほくそ笑む","en":"Bandit gloats smugly after escaping and eating stolen food","basis":["P"],"status":"ready","axis_refs":["common.boast_meal","common.easy_feeling"]}
+    {"id":"bandit_gloat","event":"bandit_gloat","zh":"匪帮成员叼走食物逃远吃光后得意自夸","ja":"盗賊が持ち出した食料を遠くで食べ終えて得意げにほくそ笑む","en":"Bandit gloats smugly after escaping and eating stolen food","basis":["P"],"status":"ready","axis_refs":["common.boast_meal","common.easy_feeling"]},
+    {"id":"narrate_steal_bold","event":"narrate_steal_bold","zh":"胆大抢匪或小偷当着住户或旁观者的面大摇大摆抢拿或吃掉存粮","ja":"気の大きい盗賊が住人や見ている油の目の前で堂々と食料を奪う・食べる","en":"Bold bandit or thief openly taking or eating stored food in front of residents or bystanders","basis":["P"],"status":"rule","axis_refs":["common.narrate_own_action","common.food_san"]},
+    {"id":"addr_band_boss","event":"addr_band_boss","zh":"匪帮成体用粗野的黑帮口吻招呼或响应自家老大","ja":"盗賊団の成体が親分に荒っぽく呼びかける","en":"Adult band member addressing or rallying its band boss in rough gang speech","basis":["P"],"status":"rule","axis_refs":["common.third_person_self"]}
   ],
   "lines": [
     {"id":"hello.fixed","event":"hello","zh":"油库里洗跌一跌捏！","ja":"ゆっくりしていってね！","en":"Take it easy!","basis":["D01"],"status":"ready","common_ref":"common.welcome_take_it_easy"},
