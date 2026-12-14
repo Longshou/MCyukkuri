@@ -7,10 +7,13 @@ plus local ffmpeg under `.local/tools/video-decode/` for video/capture). Run `sc
         [--yaw DEG...] [--hat-prop ID --hat-form F] [--hull ID [--hull-rock]] [--partner M] [--face/--face-preset/
         --texture/--draft-clip] [--before REF]   # self-check only; refuses --decision
     video <topic> [--model reimu marisa] --clip C [--sequence A,B,... [--transition-ticks N --compare-snap]]
-        [--before REF | --before-rev REV] [--camera X Y Z R] [--append] [--decision Q] [--no-inbox]
-        # supports world-motion suffixes `clip~turn|hop|walk` (pose/cli/PreviewMotion.java); writes generator meta
+        [--before REF | --before-rev REV] [--camera X Y Z R] [--append] [--decision Q | --verdict-item "label|question"]
+        [--no-inbox]   # one verdict control per section under its question; --verdict-item replaces them with one per
+        # listed form; --append continues the numbering; supports world-motion suffixes `clip~turn|hop|walk`
+        # (pose/cli/PreviewMotion.java); writes generator meta
     faces <topic> --pair "label|clip|old_face|new_face[|time]" [--model reimu marisa] [--before-rev REV]
-        [--decision Q] [--no-inbox]   # standard before/after expression comparison page with generator meta
+        [--decision Q] [--no-inbox]   # one verdict control per pair under its question; standard before/after expression
+        # comparison page with generator meta
     capture <topic> --source <view-dir> [--ticks A B --crop X Y W H --zoom Z] [--compare <dir>] [--decision Q]
     motion <topic> [--storyboard/--animatic/--strip/--capture/--review] [--decision Q]
     collection <topic> --source <dir> [--decision Q]
@@ -22,8 +25,8 @@ plus local ffmpeg under `.local/tools/video-decode/` for video/capture). Run `sc
         # comparison pages, rolls `demo-*` into the demos rollup card, atomically updates & verifies index.html
     inbox remove <ID> | inbox prune [--dry-run] | verdicts
         # remove an entry, remove every demo/playtest card whose current verdict is a pass (a demo's verdict stays with its
-        # video; a hands-on card's carries over between identical-content runtimes), or dump decision choices, the current
-        # playtest verdicts & the latest records JSON
+        # video; a hands-on card's carries over between identical-content runtimes) plus a per-item review card whose items
+        # all pass, or dump decision choices, per-item review records, the current playtest verdicts & the latest records JSON
 """
 import argparse
 import base64
@@ -60,8 +63,8 @@ REVIEW_STYLE = (
     'table{border-collapse:collapse}td,th{padding:6px 14px;text-align:center}'
     'th{font-weight:normal;color:#555}td.n{font-weight:bold;text-align:right}'
     'img{image-rendering:pixelated;display:block}video{display:block;max-width:100%}'
-    '.ask{background:#fff;border:2px solid #c33;padding:12px 16px;display:inline-block;font-size:17px;line-height:1.7}'
-    '.ask ol{margin:0;padding-left:22px}.timeline{margin:8px 0 0;padding-left:20px;color:#555;font-size:14px;text-align:left}'
+    '.item-q{font-size:17px;margin:12px 0 4px}'
+    '.timeline{margin:8px 0 0;padding-left:20px;color:#555;font-size:14px;text-align:left}'
 )
 REVIEW_BG = '#f2ede4'
 ALLOWED_REVIEW_GENERATORS = {'preview.py faces': 'art', 'preview.py video': 'motion'}
@@ -104,14 +107,6 @@ def decision_questions(value):
     return [item.strip() for item in raw if item and item.strip()]
 
 
-def question_box(questions):
-    if not questions:
-        return ''
-    if len(questions) == 1:
-        return f'<div class="ask">{E(questions[0])}</div>\n'
-    return '<div class="ask"><ol>' + ''.join(f'<li>{E(q)}</li>' for q in questions) + '</ol></div>\n'
-
-
 def decision_summary(questions):
     if not questions:
         return None
@@ -120,11 +115,55 @@ def decision_summary(questions):
     return ' '.join(f'{i}. {q}' for i, q in enumerate(questions, 1))
 
 
-def review_page(title, body, generator, questions=()):
+ITEM_DECISION = '每一项下面单独点“通过／不通过”，不通过时写一句备注即可；没意见的可以不点，回头再看。'
+
+
+def item_questions(value):
+    """Per-item questions of a faces/video page, without the old “（通过／不通过）” suffix."""
+    return [q.replace('（通过／不通过）', '').strip() for q in decision_questions(value)]
+
+
+def verdict_item_questions(value):
+    """`--verdict-item "label|question"` rows that replace a video page's per-section controls."""
+    items = []
+    for raw in value or ():
+        label, sep, question = raw.partition('|')
+        label, question = label.strip(), question.replace('（通过／不通过）', '').strip()
+        if not sep or not label or not question:
+            raise ValueError(f'--verdict-item is "label|question": {raw}')
+        items.append((label, question))
+    return items
+
+
+def question_at(questions, index):
+    """The question above item `index`: one per item, or the single page-wide question for every item."""
+    if not questions:
+        return ''
+    return questions[0] if len(questions) == 1 else questions[index] if index < len(questions) else ''
+
+
+def verdict_control(topic, number, kind, title, question):
+    above = f'<p class="item-q"><b>{E(question)}</b></p>\n' if question else ''
+    return (above + f'<div data-verdict-id="{E(topic, quote=True)}.{number}" data-kind="{kind}" '
+            f'data-title="{E(title[:80], quote=True)}"></div>\n')
+
+
+def verdict_item_block(topic, items, first):
+    """The `--verdict-item` rows of a video page: one control per form shown, in place of per-section controls."""
+    if not items:
+        return ''
+    block = '<h2>逐项判定</h2>' if len(items) > 1 else ''
+    return block + ''.join(verdict_control(topic, number, 'motion', label, question)
+                           for number, (label, question) in enumerate(items, first))
+
+
+def review_page(title, body, generator):
     return (f'<!doctype html><html lang="zh-CN"><meta charset="utf-8">'
             f'<meta name="generator" content="{E(generator, quote=True)}">'
-            f'<title>{E(title)}</title><style>{REVIEW_STYLE}</style>'
-            f'<body><h1>{E(title)}</h1>{question_box(questions)}{body}</body></html>')
+            f'<title>{E(title)}</title><link rel="stylesheet" href="/preview/review/verdicts.css">'
+            f'<style>{REVIEW_STYLE}</style>'
+            f'<body><h1>{E(title)}</h1>{body}'
+            f'<script type="module" src="/preview/review/verdicts.js"></script></body></html>')
 
 
 def zh_labels():
@@ -547,6 +586,9 @@ WORLD_MOTIONS = {'turn': ('转身', 3.6), 'hop': ('跳跃前进', 3.2), 'walk': 
 
 def video(args, stage):
     """Every frame of each clip at its real speed from the front, as one loopable MP4."""
+    questions = item_questions(getattr(args, 'decision', None))
+    items = verdict_item_questions(getattr(args, 'verdict_item', None))
+    start = getattr(args, 'verdict_start', 0)
     models = args.model if isinstance(args.model, list) else [args.model]
     multi = len(models) > 1
     views = getattr(args, 'view', None) or [[0, 10]]
@@ -572,7 +614,7 @@ def video(args, stage):
 
     with before_ctx as before_root:
         body = ''
-        section_no = 0
+        section_no = start
         if sequences:
             parsed = [[c.strip() for c in seq.split(',') if c.strip()] for seq in sequences]
             if any(not seq for seq in parsed):
@@ -707,9 +749,14 @@ def video(args, stage):
                         heading = f'{section_no}. {chain_label_zh}' + (f' · 机位 {view[0]:g}°' if len(views) > 1 else '')
                         col_hdr = '改前 ｜ 改后' if col_before else '预览'
                         body += f'<h2>{E(heading)}</h2><table><tr><th></th><th>{col_hdr}</th></tr>' + ''.join(row_html) + '</table>\n'
+                        if not items:
+                            body += verdict_control(args.topic, section_no, 'motion', heading,
+                                                    question_at(questions, section_no - start - 1))
             if not rendered:
                 raise ValueError('No matching model/clip sequence rendered')
-            return body
+            if len(questions) > section_no - start:
+                raise ValueError('--decision has more questions than items; give one per item or a single page-wide question')
+            return body + verdict_item_block(args.topic, items, start + 1)
         rendered = 0
         for raw_spec in args.clip:
             spec, _, motion = raw_spec.partition('~')
@@ -795,9 +842,14 @@ def video(args, stage):
                     col_hdr = '改前 ｜ 改后' if col_before else '预览'
                     caption = f'{"机位 %g°" % view[0] if view[0] else "正对机位"} · {args.fps} fps'
                     body += f'<h2>{section_no}. {E(label)}</h2><p>{E(caption)}</p><table><tr><th></th><th>{col_hdr}</th></tr>' + ''.join(row_html) + '</table>\n'
+                    if not items:
+                        body += verdict_control(args.topic, section_no, 'motion', f'{section_no}. {label}',
+                                                question_at(questions, section_no - start - 1))
         if not rendered:
             raise ValueError('No matching model/clip rendered')
-        return body
+        if len(questions) > section_no - start:
+            raise ValueError('--decision has more questions than items; give one per item or a single page-wide question')
+        return body + verdict_item_block(args.topic, items, start + 1)
 
 
 def faces(args, stage):
@@ -808,6 +860,9 @@ def faces(args, stage):
         if len(fields) not in (4, 5):
             raise ValueError(f'--pair is "label|clip|before face|after face[|time]": {pair}')
         rows.append((*fields[:4], timed(fields[4]) if len(fields) == 5 else .5))
+    questions = item_questions(getattr(args, 'decision', None))
+    if len(questions) > len(rows):
+        raise ValueError('--decision has more questions than pairs; give one per pair or a single page-wide question')
     model_names, clip_names_zh, face_names_zh = zh_labels()
     before_rev = getattr(args, 'before_rev', None)
     before_ctx = before_rev_checkout(before_rev, args.topic, args.model) if before_rev else nullcontext(None)
@@ -872,7 +927,9 @@ def faces(args, stage):
                 )
             body += (f'<h2>{number}. {E(label_zh)}</h2><p>{E(caption)}</p>'
                      f'<table><tr><th></th><th>改前</th><th>改后</th></tr>\n'
-                     + '\n'.join(table_rows) + '\n</table>\n')
+                     + '\n'.join(table_rows) + '\n</table>\n'
+                     + verdict_control(args.topic, number, 'art', f'{number}. {label_zh}',
+                                       question_at(questions, number - 1)))
     return body
 
 
@@ -1252,6 +1309,17 @@ def resolve_preview_page(out, url):
     return candidate if candidate.suffix.lower() == '.html' else None
 
 
+def page_item_ids(out, item):
+    """The per-item verdict ids of a card's review page, in page order (empty for a whole-card page)."""
+    if is_demo(item):
+        return []
+    page = resolve_preview_page(out, item.get('url') or '')
+    if not page or not page.is_file():
+        return []
+    markup = page.read_text(encoding='utf-8', errors='replace')
+    return list(dict.fromkeys(html.unescape(ident) for ident in re.findall(r'data-verdict-id="([^"]+)"', markup)))
+
+
 _FACE_TOPIC_RE = re.compile(r'(?:^|[-_/])(faces?|expr(?:ession)?s?|brows?|eyes?|mouth|blush)(?:[-_/.]|$)', re.I)
 _FACE_TEXT_RE = re.compile(r'(表情|脸部|五官|眉毛|嘴型|腮红|换脸|吃惊|白眼|眯眼|受惊)')
 _CLIP_TOPIC_RE = re.compile(r'(?:^|[-_/])(clips?|video)(?:[-_/.]|$)', re.I)
@@ -1625,6 +1693,10 @@ def passed_card(out, item, records):
     the demo's accept, so its video time decides."""
     import playtest_list
 
+    if not is_demo(item) and not item.get('scene') and (item.get('kind') or infer_kind(item)) in REVIEWABLE:
+        ids = page_item_ids(out, item)
+        if ids:
+            return all(records.get(ident) and records[ident]['verdict'] == 'pass' for ident in ids)
     if is_demo(item):
         record = demo_record(out, item['id'], records)
     else:
@@ -1643,14 +1715,17 @@ def verdict_records(out=None):
 
 
 def collection_card(item):
-    """The inbox card of the demo collection: no verdict of its own; verdicts.js keeps its pending count live."""
+    """The inbox card of a collection (the demo collection or a page with per-item verdicts): no verdict of its own;
+    verdicts.js keeps its pending count live."""
     ids = ' '.join(item['ids'])
     thumb = f'<img class="thumb" loading="lazy" src="{E(item["thumb"], quote=True)}" alt="">' if item.get('thumb') else ''
     status = 'pending' if item['pending'] else 'pass'
-    return (f'<article class="card" data-reviewable data-status="{status}" data-collection="{E(ids, quote=True)}">{thumb}'
-            f'<h3>动作待审合集（{len(item["ids"])} 段，待审 <span class="collection-pending">{item["pending"]}</span>）</h3>'
+    return (f'<article class="card" data-card-id="{E(item["id"], quote=True)}" data-reviewable data-status="{status}" '
+            f'data-collection="{E(ids, quote=True)}">{thumb}'
+            f'<h3>{E(item["title"])}（{len(item["ids"])} {item.get("unit", "段")}，待审 '
+            f'<span class="collection-pending">{item["pending"]}</span>）</h3>'
             f'<p class="decision">要你决定：{E(item["decision"])}</p>'
-            f'<div class="meta"><a class="open" target="_blank" rel="noopener" href="{E(item["url"], quote=True)}">打开合集</a></div></article>')
+            f'<div class="meta"><a class="open" target="_blank" rel="noopener" href="{E(item["url"], quote=True)}">打开预览</a></div></article>')
 
 
 def demo_card(item, digest, records, out, accepting=None):
@@ -1725,11 +1800,11 @@ def write_inbox_page(target, items, entries=()):
     # The demos fold into one collection card (with its own page); it rides at the newest end of the motion cards.
     demos = [item for item in items if is_demo(item)]
     items = [item for item in items if not is_demo(item)]
+    records = verdict_records(out)
     if demos:
         import playtest_list
 
         accepting = playtest_list.demo_scenes()
-        records = verdict_records(out)
         pending, thumb = write_demo_collection(out, demos, records, accepting)
         items.append(dict(id=COLLECTION, kind='motion', collection=True, pending=pending, thumb=thumb,
                           ids=[demo_token(out, item['id'], records, accepting) for item in demos],
@@ -1748,9 +1823,16 @@ def write_inbox_page(target, items, entries=()):
             continue
         count = (f'待审 <span class="pending-count">{len(group)}</span> / 共 {len(group)}'
                  if kind in REVIEWABLE else f'共 {len(group)}')
+        def card(item):
+            # A review page with per-item controls counts its items, not one whole-card verdict.
+            ids = page_item_ids(out, item)
+            if ids:
+                pending_items = sum(1 for ident in ids if ident not in records)
+                return collection_card(dict(item, ids=ids, pending=pending_items, unit='项'))
+            return inbox_card(dict(item, kind=kind), thumbnail(out, item, entries))
+
         cards = (''.join(decision_card(item) for item in group) if kind == 'decision'
-                 else ''.join(collection_card(item) if item.get('collection')
-                              else inbox_card(dict(item, kind=kind), thumbnail(out, item, entries)) for item in group))
+                 else ''.join(collection_card(item) if item.get('collection') else card(item) for item in group))
         sections.append(f'<section class="kind" data-kind="{kind}"><h2>{name}<small>{count}</small></h2>'
                         f'<div class="cards">{cards}</div></section>')
     pending = sum(1 for item in items if (item.get('kind') or infer_kind(item)) in REVIEWABLE)
@@ -1890,8 +1972,10 @@ def parser():
     fp.add_argument('--view', type=float, nargs=2, default=[0, 5], metavar=('AZ', 'EL'))
     fp.add_argument('--node', default='node')
     fp.add_argument('--title')
-    fp.add_argument('--decision', action='append', help='question(s) shown in the top box; repeat for numbered questions; also adds to inbox unless --no-inbox')
-    fp.add_argument('--no-inbox', action='store_true', help='keep the question box on the page without adding to the review inbox')
+    fp.add_argument('--decision', action='append',
+                    help='one question per pair (or one page-wide question), shown above that pair\'s verdict control; '
+                         'also adds to the inbox unless --no-inbox')
+    fp.add_argument('--no-inbox', action='store_true', help='keep the verdict controls on the page without adding to the review inbox')
     commands.add_parser('hub', help='refresh the live player and preview home')
     mp = commands.add_parser('moment',help='open a presentation data row in the live player')
     mp.add_argument('topic',type=valid_topic)
@@ -1912,8 +1996,13 @@ def parser():
     vd = commands.add_parser('video', help='front-view clip video at real speed, old and new side by side')
     vd.add_argument('topic', type=valid_topic)
     vd.add_argument('--title')
-    vd.add_argument('--decision', action='append', help='question(s) shown in the top box; repeat for numbered questions; also adds to inbox unless --no-inbox')
-    vd.add_argument('--no-inbox', action='store_true', help='keep the question box on the page without adding to the review inbox')
+    vd.add_argument('--decision', action='append',
+                    help='one question per section (or one page-wide question), shown above that section\'s verdict '
+                         'control; also adds to the inbox unless --no-inbox')
+    vd.add_argument('--verdict-item', action='append', metavar='LABEL|QUESTION',
+                    help='one verdict control per listed form instead of one per section (repeat; a video with several '
+                         'forms side by side)')
+    vd.add_argument('--no-inbox', action='store_true', help='keep the verdict controls on the page without adding to the review inbox')
     vd.add_argument('--model', nargs='+', default=['reimu', 'marisa'], help='one or more runtime models (default: reimu marisa)')
     vd.add_argument('--clip', nargs='+', default=['idle'],
                     help='one video per clip; CLIP@FACE shows that face, CLIP~MOTION adds a world-motion preset the hair feels '
@@ -1975,6 +2064,20 @@ def main():
                 item, _, number = ident[len('decision.'):].rpartition('.')
                 note = f'（备注：{record["note"]}）' if record['note'] else ''
                 print(f'{item} 第 {number} 问：{record["choice"]}{note}')
+            # A review card with per-item controls lists its judged items under the card, in page order.
+            for item in read_inbox(OUT/'inbox'):
+                ids = page_item_ids(OUT, item)
+                if not ids:
+                    continue
+                pending = sum(1 for ident in ids if ident not in records)
+                print(f'{item["title"]}{f"（待审 {pending} 项）" if pending else ""}：')
+                for ident in ids:
+                    record = records.get(ident)
+                    if not record:
+                        continue
+                    note = f'（备注：{record["note"]}）' if record['note'] else ''
+                    label = record.get('title') or ident
+                    print(f'  {label}：{"通过" if record["verdict"] == "pass" else "不通过"}{note}')
             # Only the verdict that still judges its card counts: a video's own verdict, or a hands-on card's runtime
             # verdict carried over between identical-content runtimes (playtest_list.resolve_verdict).
             scenes = sorted({ident[len('playtest.'):].rsplit('.', 1)[0]
@@ -2015,28 +2118,39 @@ def main():
             if args.command == 'video' and args.sequence and args.draft_clip:
                 raise ValueError('--sequence cannot be combined with --draft-clip')
             questions = decision_questions(getattr(args, 'decision', None))
+            verdict_items = verdict_item_questions(getattr(args, 'verdict_item', None))
+            if verdict_items and questions:
+                raise ValueError('--verdict-item replaces the per-section controls; drop --decision')
+            if args.command in ('faces', 'video'):
+                args.verdict_start = 0
+            appended = None
+            if getattr(args, 'append', False):
+                current = OUT/args.topic/'index.html'
+                if not current.is_file():
+                    raise ValueError(f'--append needs the existing page {current}')
+                existing = current.read_text(encoding='utf-8')
+                args.verdict_start = len(re.findall(r'data-verdict-id="' + re.escape(args.topic) + r'\.',
+                                                   existing))
+                appended = existing.split('</h1>', 1)[1].rsplit('</body>', 1)[0]
             with staging(args.topic) as stage:
                 body = globals()[args.command.replace('-', '_')](args, stage)
-                if getattr(args, 'append', False):
-                    current = OUT/args.topic/'index.html'
-                    if not current.is_file():
-                        raise ValueError(f'--append needs the existing page {current}')
-                    body = current.read_text(encoding='utf-8').split('</h1>', 1)[1].rsplit('</body>', 1)[0] + body
+                if appended is not None:
+                    body = appended + body
                 title = args.title or args.topic
                 if args.command in ('faces', 'video'):
-                    doc = review_page(title, body, f'preview.py {args.command}',
-                                      questions=() if getattr(args, 'append', False) else questions)
+                    doc = review_page(title, body, f'preview.py {args.command}')
                 else:
                     doc = page(title, body)
                 (stage/'index.html').write_text(doc, encoding='utf-8')
                 write_json(stage/'topic.json', dict(title=title, command=args.command, inputs=vars(args)))
-            if questions and not getattr(args, 'no_inbox', False):
+            per_item = args.command in ('faces', 'video') and (questions or verdict_items)
+            if (per_item or questions) and not getattr(args, 'no_inbox', False):
                 from build_player_entries import moment_entry_id
 
                 inbox(argparse.Namespace(action='add', id=args.topic, title=title,
                        url=(f'../{args.topic}/viewer.html?'+viewer_query(args) if args.command == 'viewer'
                             else (moment_url(args) if args.command == 'moment' else f'../{args.topic}/index.html')),
-                       decision=decision_summary(questions),
+                       decision=ITEM_DECISION if per_item else decision_summary(questions),
                        entry=moment_entry_id(args.topic) if args.command == 'moment' else None,
                        look_only=args.command == 'viewer', scene=None, questions_json=None,
                        kind=('review' if args.command in ('faces', 'video')

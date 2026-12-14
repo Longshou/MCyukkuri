@@ -21,7 +21,7 @@
 | `<py> scripts/smoke_museum.py [--worktree P] [场景...]` | 本机冒烟（`--repeat --compare`／`--layout`） |
 | `<py> scripts/smoke_baseline.py --lookup <场景>` | 只读查 `origin/main` 缓存冒烟基线 |
 | `<py> scripts/preview.py faces\|video <主题> --before-rev REV` | 生成标准改前/改后表情或动作对比页 |
-| `<py> scripts/preview.py inbox add\|remove\|prune` / `verdicts` | 管理「待你查看」（prune 移除当前结论为通过的演示／试玩卡片）与读用户裁决 |
+| `<py> scripts/preview.py inbox add\|remove\|prune` / `verdicts` | 管理「待你查看」（prune 移除当前结论为通过的演示／试玩卡片与全部通过的逐项复审卡）与读用户裁决 |
 | `<py> scripts/demo_record.py` / `demo_digest.py <场景>` | 录交互演示或按 `段:秒` 出诊断摘要 |
 | `<py> scripts/playtest_list.py` / `feedback_intake.py` | 生成待试玩清单与归档试玩日志 |
 | `<py> scripts/safe_edit.py replace <文件> <旧> <新>` | 精确单处替换，保换行与 UTF-8 |
@@ -61,7 +61,7 @@
 ## 预览与待你查看
 
 - `preview.py` 生成专项页到主检出 `.local/previews/<主题>/`，`build_preview_hub.py` 与 `asset_index.py` 生成百科工作台，`serve_review.py --port 8767`（或 `打开待你查看.cmd` -> `start_review.ps1`／`stop_review.ps1`）提供本机服务（见[预览说明](../preview/README.md)）。
-- 表情/动作对比页须由 `preview.py faces|video` 生成，`inbox add` 拒收缺生成器 `<meta>` 的手写页；`demo-*` 录像折叠为「动作待审合集」卡，纯观看场景通过即按试玩通过处置。
+- 表情/动作对比页须由 `preview.py faces|video` 生成，`inbox add` 拒收缺生成器 `<meta>` 的手写页；每个对照项自带 `<主题>.<编号>` 裁决控件，问题在控件上方（`--append` 续编号，`--verdict-item` 按并列形态逐项列出），收件箱据此把该页折叠为逐项合集卡，全部通过才由 `inbox prune` 移除；`demo-*` 录像折叠为「动作待审合集」卡，纯观看场景通过即按试玩通过处置。
 - 实时 3D 与几何检查经 `pose_check.py`／`pose_client.*`／`pose_worker.cjs` 调共享 Java 核心（[姿态检查接口](../src/main/java/io/github/longshou/mcyukkuri/pose/check/README.md)）；`capture_museum.py` 与 `capture_review.py` 仅作自查不进收件箱。
 
 ## 试玩场生成
