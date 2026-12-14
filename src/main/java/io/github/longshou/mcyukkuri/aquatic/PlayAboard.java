@@ -6,6 +6,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
+import io.github.longshou.mcyukkuri.headwear.HullBounds;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.intent.DriveWeights;
 import io.github.longshou.mcyukkuri.intent.Intent;
@@ -23,6 +24,7 @@ import io.github.longshou.mcyukkuri.motor.surface.SeatTarget;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.RainShelter;
 import io.github.longshou.mcyukkuri.status.ThunderFear;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.function.Supplier;
@@ -106,15 +108,52 @@ final class PlayAboard implements Intent {
                 return null;
             }
         }
-        return List.of(this::out, this::turnOut, this::perform, this::quiet, this::inside, this::finish);
+        return List.of(this::out, this::toSeat, this::turnOut, this::perform, this::quiet, this::inside, this::finish);
     }
 
     /** The brim place nearest this young that its own hop out of the hollow reaches (turn included). */
     private static Hop hopOut(YukkuriEntity body, PlacedHatEntity hat) {
+        for (var place : brimSeats(body, hat)) {
+            var hop = new Hop(hat, place.local());
+            if (hop.check(body).ok()) return hop;
+        }
+        return null;
+    }
+
+    /** Whether this young's own place is on the brim's level top (not the drooping outer lip or the hollow). */
+    private static boolean onBrimSeat(YukkuriEntity body, PlacedHatEntity hat) {
+        var at = hat.riders().local(body.getUUID());
+        return hat.profile().surface(at.x, at.z) >= hat.profile().rimY() - 1e-6;
+    }
+
+    /** Free brim places on the brim's level top, the nearest this young's own place first. */
+    private static List<SeatTarget> brimSeats(YukkuriEntity body, PlacedHatEntity hat) {
+        double radius = (HullBounds.MOUTH + HullBounds.LEVEL_RADIUS) * .5 / HullBounds.UNIT;
         var here = hat.riders().local(body.getUUID());
-        return hat.places(body, SeatTarget.Kind.BRIM, Integer.MAX_VALUE).stream()
-                .sorted(Comparator.comparingDouble(place -> place.local().distanceToSqr(here)))
-                .map(place -> new Hop(hat, place.local())).filter(hop -> hop.check(body).ok()).findFirst().orElse(null);
+        var seats = new ArrayList<SeatTarget>();
+        for (int i = 0; i < 72; i++) {
+            double a = i * Math.PI / 36, x = radius * Math.cos(a), z = radius * Math.sin(a);
+            var height = hat.support(new Vec3(x, 0, z), body);
+            if (height.isEmpty()) continue;
+            var seat = new SeatTarget(hat, new Vec3(x, height.getAsDouble(), z), SeatTarget.Kind.BRIM);
+            if (seat.available(body)) seats.add(seat);
+        }
+        seats.sort(Comparator.comparingDouble(seat -> seat.local().distanceToSqr(here)));
+        return seats;
+    }
+
+    /** A young left on the drooping outer lip (or any spot off the brim top) hops to a free place on the brim; none free: stays off the water act. */
+    private Step toSeat() {
+        if (!"brim".equals(place(body, hat)) || onBrimSeat(body, hat)) return null;
+        for (var place : brimSeats(body, hat)) {
+            var hop = new Hop(hat, place.local());
+            if (hop.check(body).ok()) {
+                GameplayLog.event(body, "aquatic", "play brim seat hat={} local={}", hat.getUUID(), place.local());
+                return new Step.Do(hop);
+            }
+        }
+        GameplayLog.limited(body, "aquatic", "play.no_brim_place", 100, "play no_brim_place hat={} reason=no_free_brim_seat", hat.getUUID());
+        return null;
     }
 
     /** Rain on a young the cabin cannot take: it leaps off her head onto its huddle seat on the brim beside her (BrimHuddle). */
@@ -137,7 +176,8 @@ final class PlayAboard implements Intent {
 
     private boolean waterAct(String place, Vec3 out) {
         // a young still on its huddle seat beside her has no room to turn its braid out over the water: it only looks about there
-        return !scared && "brim".equals(place) && out != null && ContactGeometry.braided(body) && !BrimHuddle.at(body, hat) && wet(out);
+        return !scared && "brim".equals(place) && out != null && ContactGeometry.braided(body) && !BrimHuddle.at(body, hat)
+                && onBrimSeat(body, hat) && wet(out);
     }
 
     private boolean braidOut(float yaw) {
@@ -157,7 +197,7 @@ final class PlayAboard implements Intent {
         else if (scared) { reactHide(); act = Behaviors.KID_HIDE_BEHIND; reason = "fear:" + cause; }
         else if (water) { act = paddling ? Behaviors.KID_MIMIC_PADDLE : Behaviors.KID_BRIM_SPLASH; reason = paddling ? "captain_paddle" : "brim_water"; }
         else if ("head".equals(where)) { act = Behaviors.HAT_CRADLE; reason = "head_dry"; }
-        else { act = Behaviors.BOAT_RIM_PEEK; reason = "no_water_act"; }
+        else { act = Behaviors.BOAT_RIM_PEEK; reason = "brim".equals(where) && !onBrimSeat(body, hat) ? "no_brim_seat" : "no_water_act"; }
         if (hat.behavior() instanceof HullAfloat hull) {
             hull.playEvent(act);
             if (scared) hull.playEvent("fear_" + cause);

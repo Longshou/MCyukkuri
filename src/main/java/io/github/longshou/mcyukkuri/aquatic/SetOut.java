@@ -354,7 +354,7 @@ final class SetOut implements Intent, FamilyRendezvous {
         // a second call means the first went unanswered: those not aboard by now stay
         if (calls++ > 0) for (var y : AquaticLife.young(owner))
             if (!AquaticLife.aboard(y, hat) && staying(y) == null) excused.put(y.getUUID(), "did_not_board");
-        return List.of(() -> new Step.Wait(() -> satisfied() || !dependentAshore(hat).isEmpty(), WAIT_YOUNG, Behaviors.BOAT_CALL));
+        return List.of(() -> new Step.Wait(() -> satisfied() || !dependentAshore(hat).isEmpty(), WAIT_YOUNG, Behaviors.BOAT_DRIFT));
     }
 
     /** A careful parent (clever, timid) hesitates before she takes the last child aboard when her read of the hull with it is just under
@@ -476,7 +476,7 @@ final class SetOut implements Intent, FamilyRendezvous {
                 }, () -> {
                     long until = owner.level().getGameTime() + WAIT_YOUNG;
                     return grab.check(owner).ok() ? null : new Step.Wait(() -> grab.check(owner).ok() || owner.level().getGameTime() >= until,
-                            WAIT_YOUNG + 1, Behaviors.BOAT_CALL);
+                            WAIT_YOUNG + 1, null);
                 }, new Plan.Approach<>(() -> grab.check(owner), () -> grab.nextContactStand(owner),
                         stand -> new Step.Do(Walk.stand(stand, 1, SurfaceApproach.ARRIVAL))),
                 () -> {

@@ -221,7 +221,7 @@ final class Ferry {
                 "board waiting reason=no_dry_hop_stand hat={} hop={} detail={} carrying={}", hat.getUUID(), ready.reason(), ready.detail(),
                 body.getPassengers().size());
         return new Step.Wait(() -> hop.check(body, Hop.Search.admission()).ok(),
-                ClipMarkers.of(Behaviors.BOAT_CALL).length(), Behaviors.BOAT_CALL);
+                ClipMarkers.of(Behaviors.BOAT_CALL).length(), null);
     }
 
     /** Walk to an admitted takeoff when possible. A corner too narrow to walk onto can still support a hop landing. */
@@ -311,7 +311,7 @@ final class Ferry {
     private static Step bodyWait(YukkuriEntity body, Hop hop) {
         int ticks = ClipMarkers.of(Behaviors.BOAT_CALL).length();
         GameplayLog.limited(body, "aquatic", "board.wait", ticks, "board waiting reason=body_in_arc budget={}", ticks * 3);
-        return new Step.Wait(() -> !hop.blockedByBody(body), ticks * 3, Behaviors.BOAT_CALL);
+        return new Step.Wait(() -> !hop.blockedByBody(body), ticks * 3, null);
     }
 
     /** One intent run's beckoning: its own hat afloat within this body's stroke reach of the bank where it stands is stroked in
