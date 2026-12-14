@@ -89,7 +89,7 @@
   "inputs": {
     "buckets": {
       "scripts/": "34f90368a6d1b09419fd0461616d22b42b5679245a090cfb3e66c04e10d6d6cf",
-      "src/main/java/io/github/longshou/": "a6b8b69c0b447f4021c77cf9a659512ac632dab45c4be755dd6bb8dd9a051a5a",
+      "src/main/java/io/github/longshou/": "57ad41ff4241f85320e0e00a4a411bb44c6b2471f7e9f196429dd252172e3c9f",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "614baa8b53b078781d6e9f1a467a794801bf7a5083ed02f0760c7f29c2619ffc",
       "standards/yukkuri-library/expressions/": "383c7207098f589e18a6dd707471d331dc070d2ae75ef26b9b6addb4000f7cb0",
       "standards/yukkuri-library/motions/": "29b9873793b34ac203b30314346fcf936ae803b83c22bed8e7ed28d5180454be",
@@ -119,7 +119,7 @@
   "reads": {
     "buckets": {
       "scripts/": "34f90368a6d1b09419fd0461616d22b42b5679245a090cfb3e66c04e10d6d6cf",
-      "src/main/java/io/github/longshou/": "a6b8b69c0b447f4021c77cf9a659512ac632dab45c4be755dd6bb8dd9a051a5a",
+      "src/main/java/io/github/longshou/": "57ad41ff4241f85320e0e00a4a411bb44c6b2471f7e9f196429dd252172e3c9f",
       "src/main/resources/assets/mcyukkuri/yukkuri/": "03e32b4bd311e42ac1b962a5a7a09fbce565e13ec75da0615fc6916cdd0938e1",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "229141fa4c56e201db4263c5b85048d6e33a756e94a05d5a7d614325c63897cb",
       "standards/yukkuri-library/expressions/": "383c7207098f589e18a6dd707471d331dc070d2ae75ef26b9b6addb4000f7cb0",
@@ -163,7 +163,7 @@
     "src/main/java/io/github/longshou/mcyukkuri/intent": "7d159dcc4c63",
     "src/main/java/io/github/longshou/mcyukkuri/interaction": "4a496403201f",
     "src/main/java/io/github/longshou/mcyukkuri/item": "be4ebfdfdb1a",
-    "src/main/java/io/github/longshou/mcyukkuri/life": "7d8a4b9d57f5",
+    "src/main/java/io/github/longshou/mcyukkuri/life": "7d4947e49695",
     "src/main/java/io/github/longshou/mcyukkuri/mind": "8105a6653840",
     "src/main/java/io/github/longshou/mcyukkuri/motor": "85e9e4e72aa4",
     "src/main/java/io/github/longshou/mcyukkuri/motor/action": "44f51df0f461",
