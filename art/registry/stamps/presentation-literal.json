@@ -9,16 +9,16 @@
   ],
   "code": {
     "scripts/check_architecture.py": "adff8f2d2c094bb28f40f94fd033f3c263d3cc26",
-    "scripts/check_face_fit.py": "9d0f888d303068c9cb7194d6736d7a5b70826d30",
+    "scripts/check_face_fit.py": "7a94e56463a608f0d01e6c69de2d1cf84dbc1275",
     "scripts/face_catalog_data.py": "54e141e05b7b9482652626d3df7284dc70f713e5",
     "scripts/presentation_literal.py": "0fedd443810b64f292ff3fa1a02f76f829aa713d",
     "src/main/java/io/github/longshou/mcyukkuri/entity/YukkuriAction.java": "3e61fc04e4497708a1281d946e886bc10383e4b7",
-    "src/main/java/io/github/longshou/mcyukkuri/entity/presentation/PresentationArbiter.java": "83af88c0eb5f3a8568d5fdff28ba31a1455749ff"
+    "src/main/java/io/github/longshou/mcyukkuri/entity/presentation/PresentationArbiter.java": "19fe4afe851fb3ac3c97dd3ec22b9aec9c6d0102"
   },
   "inputs": {
     "buckets": {
       "scripts/": "34f90368a6d1b09419fd0461616d22b42b5679245a090cfb3e66c04e10d6d6cf",
-      "src/main/java/io/github/longshou/": "4c80e1d618323dba0bffc9796e82baccf56282c32b19148b33e2d4af4f70938b"
+      "src/main/java/io/github/longshou/": "55038a46086d0d8457293995c66fd5ae12e021b2866c34d2f8db6a3be9264141"
     }
   },
   "outputs": {
@@ -32,7 +32,7 @@
   "reads": {
     "buckets": {
       "scripts/": "34f90368a6d1b09419fd0461616d22b42b5679245a090cfb3e66c04e10d6d6cf",
-      "src/main/java/io/github/longshou/": "4c80e1d618323dba0bffc9796e82baccf56282c32b19148b33e2d4af4f70938b",
+      "src/main/java/io/github/longshou/": "55038a46086d0d8457293995c66fd5ae12e021b2866c34d2f8db6a3be9264141",
       "standards/yukkuri-library/expressions/": "383c7207098f589e18a6dd707471d331dc070d2ae75ef26b9b6addb4000f7cb0"
     }
   },
