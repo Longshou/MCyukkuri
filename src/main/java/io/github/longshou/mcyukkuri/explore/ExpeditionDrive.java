@@ -47,8 +47,6 @@ public final class ExpeditionDrive extends Goal {
     private static final double APPROACH_DISTANCE = 16;
     /** The shared speech admission keeps an ordinary line off nearby voices for this long (YukkuriEntity NEARBY_QUIET_TICKS). */
     private static final int NEARBY_QUIET = 80;
-    /** Quiet after this body's own ordinary (rank 1) line before another ordinary line is admitted (SpeechTiming.gap). */
-    private static final int ORDINARY_QUIET = 120;
     /** Joins accepts a caller within 10 blocks; the call carries at least 9 blocks in the open to any ear. */
     private static final double JOIN_REACH = 10;
     private static final double CALL_REACH = Hearing.radius(Cue.COMPANION_CALL.loudness, 100, false, false, false, 0);
@@ -62,7 +60,6 @@ public final class ExpeditionDrive extends Goal {
     private boolean returnedSpoken;
     private final Party party = new Party();
     private final Map<UUID, Recall> sightings = new LinkedHashMap<>();
-    private final Set<UUID> called = new HashSet<>();
     private UUID approachId;
     private long approachStart;
     private Vec3 approachFrom, approachPoint;
@@ -214,7 +211,6 @@ public final class ExpeditionDrive extends Goal {
                 traits().curious(), body.dailyLife().boredom(), origin, waypoint);
         opening = Opening.LOOK;
         sightings.clear();
-        called.clear();
         rememberCompanions();
         // Face a familiar Marisa through the invitation. Who answers is up to the witnesses at the call.
         addressee = level().getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(10),
@@ -246,7 +242,6 @@ public final class ExpeditionDrive extends Goal {
         approachId = null;
         approachFrom = approachPoint = null;
         sightings.clear();
-        called.clear();
     }
 
     /** The clock only ages this body's intention and sight memory, including while another goal owns movement. */
@@ -392,18 +387,16 @@ public final class ExpeditionDrive extends Goal {
         long current = now();
         var list = new ArrayList<ExpeditionRecruit.Sighting>(sightings.size());
         for (var entry : sightings.entrySet()) {
-            if (called.contains(entry.getKey())) continue;
             var peer = companion(entry.getKey());
             var memory = entry.getValue();
             var at = peer != null ? peer.position() : memory.at;
             list.add(new ExpeditionRecruit.Sighting(entry.getKey(), body.position().distanceToSqr(at), current - memory.seenAt,
-                    peer != null && canCall(peer)));
+                    peer != null && canCall(peer), entry.getKey().equals(addressee)));
         }
         return ExpeditionRecruit.choose(list);
     }
 
     private boolean beginApproach(YukkuriEntity peer) {
-        called.add(peer.getUUID());
         approachId = peer.getUUID();
         approachStart = now();
         approachFrom = body.position();
@@ -418,26 +411,15 @@ public final class ExpeditionDrive extends Goal {
     private boolean startApproach() {
         rememberCompanions();
         var pick = chosenSighting();
-        if (pick == null) return false;
-        if (pick.inCall()) { called.add(pick.id()); return false; }
-        var peer = companion(pick.id());
-        if (peer == null) return false;
-        return beginApproach(peer);
-    }
-
-    /** After a call brought no company, goes after the next remembered companion if she is out of earshot; false when none is left. */
-    private boolean tryAnotherCompanion() {
-        rememberCompanions();
-        var pick = chosenSighting();
         if (pick == null || pick.inCall()) return false;
         var peer = companion(pick.id());
         return peer != null && beginApproach(peer);
     }
 
-    /** The rally line will actually be admitted now: her own ordinary-line quiet has passed and no nearby voice holds the floor. */
+    /** The rally line will actually be admitted now: her own clock is idle and no nearby voice holds the shared speech floor. */
     private boolean clearToCall() {
+        if (!body.quiet()) return false;
         long current = now();
-        if (!body.quiet() || current < Math.max(body.speechEnd(), body.speechBusyUntil()) + ORDINARY_QUIET) return false;
         for (var other : level().getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(16),
                 o -> o != body && o.isAlive() && o.speechBusyUntil() != 0 && o.distanceToSqr(body) <= 256
                         && current < o.speechBusyUntil() + NEARBY_QUIET)) return false;
@@ -502,7 +484,6 @@ public final class ExpeditionDrive extends Goal {
         boolean company = false;
         for (var listener : listeners) company |= listener.body().expedition().joins(body, seenOff);
         GameplayLog.event(body, "explore", "rally company={} destination={}", company, waypoint);
-        if (!company && tryAnotherCompanion()) return;
         if (!company && !traits().is(Gate.BOLDISH)) { end("no_company"); return; }
         seeOff(listeners, seenOff);
     }

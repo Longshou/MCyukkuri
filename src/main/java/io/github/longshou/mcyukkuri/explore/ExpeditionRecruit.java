@@ -12,10 +12,11 @@ final class ExpeditionRecruit {
     static final long RECENT = 240;
 
     /**
-     * One remembered companion: who, squared distance to where she was last seen (or is now), ticks since that sighting, and whether
-     * the call would reach her from here right now (within hearing and line of sight).
+     * One remembered companion: who, squared distance to where she was last seen (or is now), ticks since that sighting, whether
+     * the call would reach her from here right now (within hearing and line of sight), and whether she is the one the explorer
+     * already picked out at the start of the opening.
      */
-    record Sighting(UUID id, double distanceSq, long age, boolean inCall) {}
+    record Sighting(UUID id, double distanceSq, long age, boolean inCall, boolean chosen) {}
 
     private ExpeditionRecruit() {}
 
@@ -30,11 +31,12 @@ final class ExpeditionRecruit {
         return !self && alive && marisa && juvenile && recognized && closeness > BondLevels.AFFINITY_HOSTILE;
     }
 
-    /** The companion to rally: one already in earshot first, else the nearest recent sighting, ties to the fresher one. */
+    /** The companion to rally: the one she chose at the opening first, then one already in earshot, else the nearest recent sighting. */
     static Sighting choose(List<Sighting> sightings) {
         return sightings.stream()
                 .filter(s -> s.age() >= 0 && s.age() <= RECENT)
-                .min(Comparator.comparing((Sighting s) -> !s.inCall())
+                .min(Comparator.comparing((Sighting s) -> !s.chosen())
+                        .thenComparing((Sighting s) -> !s.inCall())
                         .thenComparingDouble(Sighting::distanceSq)
                         .thenComparingLong(Sighting::age))
                 .orElse(null);
