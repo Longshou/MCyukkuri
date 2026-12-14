@@ -71,7 +71,11 @@ final class FaceLibrary {
         if (animation != null) {
             // One duration per frame (e.g. a long welling hold, then a short running drop).
             var ticks = animation.getAsJsonArray("frame_ticks");
-            long tick = entity.level().getGameTime() % cycles.get(expression);
+            long now = entity.level().getGameTime();
+            int cycle = cycles.get(expression);
+            long tick = animation.has("hold_last")
+                    ? Math.min(now - entity.getExpressionStartTick(), cycle - 1)
+                    : now % cycle;
             int frame = 0;
             while (tick >= ticks.get(frame).getAsInt()) tick -= ticks.get(frame++).getAsInt();
             expression = animation.getAsJsonArray("frames").get(frame).getAsString();

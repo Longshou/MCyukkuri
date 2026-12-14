@@ -95,12 +95,12 @@
   "expressions": [
     "angry",
     "biting",
-    "cheek_puff",
     "confused",
     "cry",
     "drool",
     "happy",
     "neutral",
+    "puff_open",
     "sleep",
     "sleepy",
     "surprise",

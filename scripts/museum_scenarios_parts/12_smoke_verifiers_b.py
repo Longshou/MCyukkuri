@@ -829,10 +829,10 @@ def _confiscate_fates(window):
     # Face consolidation v2 (ce1f3d7af) renamed the owner chain's expressive faces: the timid stray's grief is
     # open_cry and the bold stray's closing sulk is angry_stare, so the old cry/angry expectations no longer exist.
     expected = {
-        'conf_proud': ('proud', 'surprise', 'cheek_puff', 'pursed'),
+        'conf_proud': ('proud', 'surprise', 'puff_open', 'pursed'),
         'conf_attached': ('attached', 'surprise', 'teary', 'ashamed'),
         'conf_fearful': ('fearful', 'surprise', 'afraid', 'horrified'),
-        'conf_stray_bold': ('stray_cling', 'surprise', 'cheek_puff', 'angry_stare'),
+        'conf_stray_bold': ('stray_cling', 'surprise', 'puff_open', 'angry_stare'),
         'conf_stray_timid': ('stray_run', 'surprise', 'open_cry', 'afraid'),
     }
     for name, (style, f1, f2, f3) in expected.items():

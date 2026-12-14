@@ -112,6 +112,7 @@ public interface YukkuriView {
     /** Synchronized carry record: which hold each carried child is in (ParentCarry.HOLDS). */
     CompoundTag carryHolds();
     String getExpressionId();
+    long getExpressionStartTick();
     long leakTraceAt();
     String identityTranslationKey();
     String outlookId();

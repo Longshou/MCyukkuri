@@ -38,7 +38,7 @@ class PresentationFitTest {
         assertTrue(PresentationFit.fits(R, "teary", R.faces().get("teary"), R.clips().get("idle")));
         assertFalse(PresentationFit.fits(R, "angry", R.faces().get("angry"), R.clips().get("tremble")), "trembling is fear or cold");
         assertFalse(PresentationFit.fits(R, "hmph", R.faces().get("hmph"), R.clips().get("puff")), "a puff is a threat, not a sulk");
-        assertFalse(PresentationFit.fits(R, "cheek_puff", R.faces().get("cheek_puff"), R.clips().get("sing")), "singing only relaxed joy");
+        assertFalse(PresentationFit.fits(R, "puff_open", R.faces().get("puff_open"), R.clips().get("sing")), "singing only relaxed joy");
         assertTrue(PresentationFit.fits(R, "closed_smile", R.faces().get("closed_smile"), R.clips().get("sing")));
     }
 
@@ -133,7 +133,7 @@ class PresentationFitTest {
     }
 
     @Test void aClipThatCannotCarryTheFaceGivesWay() {
-        assertEquals("puff", PresentationFit.clipFor(R, "puff", "cheek_puff"), "cheek_puff is a threat display (M1)");
+        assertEquals("puff", PresentationFit.clipFor(R, "puff", "puff_open"), "puff_open is a threat display (M1)");
         assertEquals("sulk", PresentationFit.clipFor(R, "puff", "hmph"), "a sulk is not a puff (M1)");
         assertEquals("puff", PresentationFit.clipFor(R, "puff", "puff"));
         assertEquals("puff", PresentationFit.clipFor(R, "puff", "smug"), "no swap where the other clip cannot carry it either");

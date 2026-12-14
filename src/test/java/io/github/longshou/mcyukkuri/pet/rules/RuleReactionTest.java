@@ -56,7 +56,7 @@ class RuleReactionTest {
         var beats = choose(false, .9, 17, 0, BOLD, GLAD);
         assertEquals(List.of("tighten_puff", "tighten_yield"), names(beats));
         assertEquals(YukkuriAction.SULK, beats.get(0).action(), "a sulk at its owner's rule is no puff (M1)");
-        assertEquals("cheek_puff", beats.get(0).face());
+        assertEquals("puff_open", beats.get(0).face());
         assertEquals("rule_sulk", beats.get(0).event());
         assertEquals(YukkuriAction.DROOP, beats.get(1).action());
         assertEquals("ashamed", beats.get(1).face());

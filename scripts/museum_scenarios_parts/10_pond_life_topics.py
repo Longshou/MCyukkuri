@@ -1845,8 +1845,8 @@ def _contest_core(log, prize, level, winner=None, pair=None):
         # unless a logged presentation rule (the gate, a hold, a rise's step) owns the shown face.
         if beat not in ('sumo_start', 'sumo_win') and shown != declared and not (held_by and held_face == shown):
             return f'{who} beat={beat} showed {shown}, declared {declared}', None
-        if beat == 'contest_lost' and (shown == 'cheek_puff' or declared == 'cheek_puff' or line in ('puff', 'contest_puff')):
-            return f'{who} beat=contest_lost regressed to cheek_puff/puff ({shown}/{line})', None
+        if beat == 'contest_lost' and (shown == 'puff_open' or declared == 'puff_open' or line in ('puff', 'contest_puff')):
+            return f'{who} beat=contest_lost regressed to puff_open/puff ({shown}/{line})', None
     for who in (won, lost):
         if 'contest_faceoff' not in [beat for u, beat, *_ in beats if u == who]:
             return f'{who} never played the face-off', None

@@ -8,7 +8,7 @@ a swell with overshoot, a hold with breathing and a fast tremor, a quick
 ぷしゅー deflate squash and a settle. Its phases are fractions of the clip
 duration, so `exercise_all` re-uses the same curve for its puff segment. The face comes
 from the expression timeline: the angry pouting `puff` face where a model has
-that texture, the derived `cheek_puff` face otherwise. Faces the server sets for
+that texture, the open-eyed `puff_open` face otherwise. Faces the server sets for
 injury (`expression_yield`) win over the timeline.
 
 The v7 cheek-lobe morph (refined skin, blush carriers, side-lock swing) was
@@ -64,9 +64,9 @@ def puff_curve(t, duration, p, shape):
 def puff_faces(cfg, ident, start, duration):
     """Face timeline of one puff, in clip time; the server's own face shows before the swell."""
     p = cfg['puff']
-    swell = 'puff' if (TEXTURES/ident/'puff.png').exists() else 'cheek_puff'
+    swell = 'puff' if (TEXTURES/ident/'puff.png').exists() else 'puff_open'
     return [[round(start+duration*p['face_swell'], 6), round(start+duration*p['face_deflate'], 6), swell],
-            [round(start+duration*p['face_deflate'], 6), round(start+duration, 6), 'cheek_puff']]
+            [round(start+duration*p['face_deflate'], 6), round(start+duration, 6), 'puff_open']]
 
 
 # ------------------------------------------------------------- root clips
@@ -267,7 +267,6 @@ def compile_revision(model, cfg, cache=None):
         result.update(braid_follow(model, cfg, result))
         result = finish_chain(model, cfg, result, owned)
     return {'bone_names': [b['name'] for b in model['bones']], 'clips': result,
-            'patch_source': {'cheek_puff': 'puff_open'},
             'body_height': height, 'hop_height': height*cfg['hop_height_body_ratio']}
 
 

@@ -248,7 +248,7 @@ public enum YukkuriAction {
     /** The cheek-puffing clips: a predator body never plays them. */
     public static boolean puffClip(String id) { return id.equals(PUFF.id) || id.equals(PUFF_TEARY.id) || id.equals(BOAT_PUFF.id); }
     /** The cheek-puffing faces: a predator body never shows them. */
-    public static boolean puffFace(String face) { return face.equals("puff") || face.equals("puff_open") || face.equals("puff_teary") || face.equals("cheek_puff"); }
+    public static boolean puffFace(String face) { return face.equals("puff") || face.equals("puff_open") || face.equals("puff_teary"); }
     public double duration() { return ClipMarkers.of(id).seconds(); }
     public int durationTicks() { return ClipMarkers.of(id).ceilTicks(); }
     public boolean loops() { return ClipMarkers.of(id).loop(); }

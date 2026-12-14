@@ -19,7 +19,7 @@ eye `6b26a19b89` + its offsets untouched on `flick_dull`, `glazed_teary`, `glaze
     onto standard Hakkei palette; merge closed-eye smiles onto 1 px thin arc; symmetric `> <`;
     11x11 dramatic tier for `pin_cry*`/`tongue_cry*` (layered matte-grey + crisp pupil + cream
     sclera) & `dry_dead` (opaque concentric matte-grey); rounded bottoms on `look_down`/`distaste`;
-    compact `dying_closed` double-fold; standard closed-eye `pressed_hidden`; clean `sleep`/`sleepy`
+    compact `dying_closed` double-fold; clean `sleep`/`sleepy`
     /`teary_sleep`/`sukkiri_tender` arcs.
 
 Run this script, then `author_tear_frames.py` to generate tear-flow B frames, then `--cleanup` (or
@@ -156,21 +156,6 @@ BROW_ART = {
 }
 
 EYE_ART = {
-    # Urgent mouth carry: keep the iris colour, but expose white around the pupil.
-    'eye_alarm': [
-        '...............',
-        '...............',
-        '.....AAAAA.....',
-        '....ABBBBBA....',
-        '...ABBBBBBBA...',
-        '...ABBCCCBBA...',
-        '...ABBCBCBBA...',
-        '...ABBCCCBBA...',
-        '...ABBEEEBBA...',
-        '...ABBBBBBBA...',
-        '....ABBBBBA....',
-        '.....AAAAA.....',
-    ],
     # Fix #2: downcast eye (look_down / down_angry / drink_lap / ashamed) with rounded lower contour matching neutral
     'eye_down': [
         '...............',
@@ -258,21 +243,6 @@ EYE_ART = {
         '.....AAA.......',
         '........AAA....',
         '....AAAA.......',
-        '...............',
-        '...............',
-        '...............',
-    ],
-    # Fix #10: pressed_hidden redrawn in standard clean 1 px closed-eye style (flat tightly-shut bar; replaces >- -< fork)
-    'eye_pressed': [
-        '...............',
-        '...............',
-        '...............',
-        '...............',
-        '...............',
-        '...............',
-        '...............',
-        '...AAAAAAAAA...',
-        '...............',
         '...............',
         '...............',
         '...............',
@@ -390,11 +360,11 @@ MOUTH_ART = {
         '..............',
         '..............',
         '..............',
-        '..............',
+        '.W..........W.',
+        '..W..WWWW..W..',
         '...WWWWWWWW...',
-        '...W..SS..W...',
-        '..............',
-        '..............',
+        '..W..SSSS..W..',
+        '.W....WW....W.',
         '..............',
         '..............',
         '..............',
@@ -782,20 +752,6 @@ MOUTH_ART = {
         '..............',
         '..............',
     ],
-    'mouth_pressed_hidden': [
-        '..............',
-        '..............',
-        '..............',
-        '..............',
-        '..............',
-        '...WWW..WWW...',
-        '..W...WW...W..',
-        '..............',
-        '..............',
-        '..............',
-        '..............',
-        '..............',
-    ],
     'mouth_thinking': [
         '..............',
         '..............',
@@ -1035,7 +991,7 @@ for _kind, _fids in (
         'squeezed_frown', 'squeezed_frown_b', 'teary', 'teary_b',
         'teary_frown', 'teary_frown_b', 'teary_pant', 'teary_pant_b',
         'teary_sleep', 'teary_sleep_b', 'teary_tongue', 'teary_tongue_b',
-        'mouth_full', 'pressed_hidden',
+        'mouth_full',
     )),
     ('brow_worry_strong', (
         'cry', 'cry_b', 'open_cry', 'open_cry_b',
@@ -1071,7 +1027,7 @@ for _kind, _fids in (
 
 BLUSH_NONE = frozenset({
     'dry_dead', 'dull', 'dying_closed', 'dying_closed_b', 'frozen',
-    'non_yukkuri_rave', 'pressed_hidden', 'squashed', 'dead_tongue',
+    'non_yukkuri_rave', 'squashed', 'dead_tongue',
 })
 BLUSH_HAPPY = frozenset({
     'happy', 'open_smile', 'closed_smile', 'satisfied', 'smug', 'sparkle', 'sukkiri_tender',
@@ -1084,7 +1040,7 @@ BLUSH_FLUSH = frozenset({
 
 # Explicit eye overrides (left, right); faces not listed keep their existing canonical eye parts.
 EYE_OVERRIDES = {
-    'mouth_full_worried': ('eye_alarm', 'eye_alarm'),
+    'mouth_full_worried': ('eye_neutral', 'eye_neutral'),
     # Fix #2: rounded lower eye contour
     'look_down': ('eye_down', 'eye_down'),
     'down_angry': ('eye_down', 'eye_down'),
@@ -1128,8 +1084,6 @@ EYE_OVERRIDES = {
     # Fix #9: compact dying_closed double-fold
     'dying_closed': ('eye_dying_closed_l', 'eye_dying_closed_r'),
     'dying_closed_b': ('eye_dying_closed_l', 'eye_dying_closed_r'),
-    # Fix #10: standard closed-eye pressed_hidden
-    'pressed_hidden': ('eye_pressed', 'eye_pressed'),
     # Fix #12 + Q4 Opt A: 11x11 matte-grey pin_cry/tongue_cry + opaque dry_dead
     'pin_cry': ('eye_pin_cry', 'eye_pin_cry'),
     'pin_cry_b': ('eye_pin_cry', 'eye_pin_cry'),
@@ -1246,7 +1200,6 @@ MOUTH_OVERRIDES = {
     'distaste_bleh': 'mouth_cheek_stuffed',
     'shy_peek': 'mouth_soft_smile',
     'sukkiri_tender': 'mouth_soft_smile',
-    'pressed_hidden': 'mouth_pressed_hidden',
     'thinking': 'mouth_thinking',
     'sukkiri_smug': 'mouth_cat',
     'distaste': 'mouth_mild_frown',

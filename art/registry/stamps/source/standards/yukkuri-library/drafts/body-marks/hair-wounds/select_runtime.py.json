@@ -17,8 +17,8 @@
     "buckets": {
       "src/main/resources/assets/mcyukkuri/yukkuri/": "03e32b4bd311e42ac1b962a5a7a09fbce565e13ec75da0615fc6916cdd0938e1",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "5d92362f92f0d52200c56f7742b7f5b656824f5e0256085f5a7671511e845216",
-      "standards/yukkuri-library/drafts/body-marks/hair-wounds/": "8669ae2f6a41b3ffd6b2703dde26cdc0eb1cff832240e6f12f9bc8cfa5f81ccf",
-      "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/": "12c96f3cf63b11f0410f2531b4a8ba088c62d8143f4ed371465b959c451e26c8"
+      "standards/yukkuri-library/drafts/body-marks/hair-wounds/": "59727d80a9db3f1dc498a74c76bb3c996c9fa7501fb319c64963c534cffa4a43",
+      "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/": "c06f826b9e1eb7ca91fc62eec38d803c9ca5a179ef22318c1db83a69f1ceea4c"
     }
   },
   "outputs": {
@@ -63,48 +63,48 @@
       "src/main/resources/assets/mcyukkuri/yukkuri/": "03e32b4bd311e42ac1b962a5a7a09fbce565e13ec75da0615fc6916cdd0938e1",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "5d92362f92f0d52200c56f7742b7f5b656824f5e0256085f5a7671511e845216",
       "standards/yukkuri-library/drafts/body-marks/hair-wounds/": "a9c9209941f4d6b6a15ae89a59a6ecba5c1d15eeccc9b4651ebcf1789c51b65e",
-      "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/": "631a7a3c63733cb64dbc78a0b58f63a1ab38c0ac8de5c35f94399ea1c6e63de4"
+      "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/": "3d17f9769ded953774bce6f7e5f619137e5414c6f60721745ca9d4b515917339"
     }
   },
   "listed": {
-    "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/species/alice": "bea90287e8d7",
-    "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/species/chen": "62890dde1456",
-    "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/species/chen_longtail": "5726d478a110",
-    "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/species/chen_roundtail": "5726d478a110",
-    "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/species/flandre": "a1a2d96ba6c0",
-    "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/species/house_marisa": "29f4852e38b9",
-    "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/species/house_reimu": "29f4852e38b9",
-    "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/species/marisa": "62890dde1456",
-    "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/species/marisa_bean": "11e36581b492",
-    "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/species/marisa_face": "742debc7e21e",
-    "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/species/marisa_kotatsu": "93610b3c4a4c",
-    "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/species/marisa_sparse": "742debc7e21e",
-    "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/species/marisa_tsumuri": "271b3d629467",
-    "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/species/myon": "6e00933b2461",
-    "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/species/myon_redeye": "6e00933b2461",
-    "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/species/patchouli": "62890dde1456",
-    "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/species/reimu": "62890dde1456",
-    "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/species/reimu_bean": "11e36581b492",
-    "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/species/reimu_deibu": "dc62250c2efe",
-    "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/species/reimu_face": "742debc7e21e",
-    "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/species/reimu_sparse": "742debc7e21e",
-    "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/species/reimu_wasa": "271b3d629467",
-    "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/species/reimu_wasa_deibu": "dc62250c2efe",
-    "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/species/remilia": "a1a2d96ba6c0"
+    "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/species/alice": "a9723dcbe822",
+    "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/species/chen": "eb48ed50ef80",
+    "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/species/chen_longtail": "76e13873560f",
+    "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/species/chen_roundtail": "76e13873560f",
+    "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/species/flandre": "0d21a2f27b62",
+    "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/species/house_marisa": "f08984ff64df",
+    "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/species/house_reimu": "f08984ff64df",
+    "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/species/marisa": "eb48ed50ef80",
+    "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/species/marisa_bean": "d6a0c0f52c21",
+    "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/species/marisa_face": "19674b2ef4a5",
+    "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/species/marisa_kotatsu": "6db896fa0ddc",
+    "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/species/marisa_sparse": "19674b2ef4a5",
+    "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/species/marisa_tsumuri": "6918603a456d",
+    "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/species/myon": "f385d8403301",
+    "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/species/myon_redeye": "f385d8403301",
+    "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/species/patchouli": "eb48ed50ef80",
+    "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/species/reimu": "eb48ed50ef80",
+    "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/species/reimu_bean": "d6a0c0f52c21",
+    "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/species/reimu_deibu": "ed4b2664d35e",
+    "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/species/reimu_face": "19674b2ef4a5",
+    "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/species/reimu_sparse": "19674b2ef4a5",
+    "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/species/reimu_wasa": "6918603a456d",
+    "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/species/reimu_wasa_deibu": "ed4b2664d35e",
+    "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/species/remilia": "0d21a2f27b62"
   },
   "producers": {
-    "alice-appearance": "73a29ae580ea6a4b",
+    "alice-appearance": "ed36eeba875979f5",
     "placement-fit": "107c74b3244c1a37",
     "predator-assets": "50ab2422e35fbf65",
-    "rare-forms": "46231af90f8d22b1",
-    "source:standards/yukkuri-library/drafts/body-marks/hair-wounds/build.py": "ccb931f8c534b4a6",
-    "subspecies": "6fd007a711f8ee93"
+    "rare-forms": "b225ea54440cdc96",
+    "source:standards/yukkuri-library/drafts/body-marks/hair-wounds/build.py": "bd065ab316f39755",
+    "subspecies": "be52e4df724f9513"
   },
   "ledger": {
     "path": "art/source/hair-wounds/manifest.json",
     "kind": "manifest_files",
-    "blob": "33754378ff6c6239caf474bddadfceef9ec3b5d5",
+    "blob": "30007eaeb5924de56c0a7223c236b34648350090",
     "inputs_digest": "621558e06d563514794f6566a8d9c66f97c7c2092a00555a72b0adec11b60a7a",
-    "outputs_digest": "0c5bf76576a0bb2c1e170f6f56001affc49367716fe04c6fa0b74172a9e93eb7"
+    "outputs_digest": "70fdaa174a83a46c148c16d24a9859a80cb8001c82def4e8b056a9a4a2f73433"
   }
 }

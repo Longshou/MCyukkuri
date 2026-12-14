@@ -24,14 +24,14 @@ public final class PunishmentReaction {
     private static final int LIGHT_FEAR = 12, BLOW_FEAR = 25;
 
     private enum Response {
-        DEFIANT(YukkuriAction.PUFF, "cheek_puff", "puff"),
+        DEFIANT(YukkuriAction.PUFF, "puff_open", "puff"),
         FREEZE(YukkuriAction.BRACE, "horrified", ""),
         ENDURE(YukkuriAction.BRACE, "endure", ""),
         PLEAD(YukkuriAction.BEG, "teary", "plea_spare"),
         ESCAPE(YukkuriAction.TREMBLE, "afraid", "afraid"),
         SHRINK(YukkuriAction.DROOP, "teary_frown", ""),
         TURN_TO_KIN(YukkuriAction.BRACE, "teary", ""),
-        PROTECT(YukkuriAction.PUFF, "cheek_puff", "protect_taunt");
+        PROTECT(YukkuriAction.PUFF, "puff_open", "protect_taunt");
 
         final YukkuriAction action;
         final String face, line;

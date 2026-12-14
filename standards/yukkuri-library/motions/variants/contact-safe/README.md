@@ -6,7 +6,7 @@
 
 `puff` 曲线由 `puff_seconds`（2.8 秒）和 `taiso_puff_seconds`（3.2 秒）控制：吸气轻微压缩，鼓起到标准体型的约 1.14 倍，保持期加入小幅呼吸与颤动，随后泄气并平滑回落。完整体操按配方中的伸展、侧倾、转体、跳动、鼓腮、恢复片段编排；最高跳点约为身体高度的 38%，伸展不超过 12%。采样步长为 0.02 秒以保留高频颤动，其余动作使用 0.04 秒。落地补偿保持身体最低点贴地；支撑点由 `support_part` 统一给出（lore 导出与 `motion_gate.contact_gate` 共用），不含解剖部件、鼓腮与贴花卡片：脸部槽位与臀部、后部标记是贴在弧面上的平面卡片，矩形带透明角伸出皮肤，会把身体垫离地面。
 
-表情由 `expression_spans` 编排：进入鼓腮阶段切换至 `puff`（缺少时使用 `cheek_puff`），泄气阶段转入 `cheek_puff`；受伤哭脸优先。`cheek_puff` 与 `puff_open` 用同一张睁眼噗咕贴图，`patch_source` 也指向 `puff_open`。
+表情由 `expression_spans` 编排，进入鼓腮阶段切换至 `puff`（缺少时使用 `puff_open`），泄气阶段转入 `puff_open`，受伤哭脸优先。
 
 ## 魔理沙辫子跟随
 

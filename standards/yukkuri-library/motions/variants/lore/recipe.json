@@ -6715,7 +6715,7 @@
         [
           0,
           0.5,
-          "cheek_puff"
+          "puff_open"
         ],
         [
           0.5,
@@ -7049,7 +7049,7 @@
         [
           2.3,
           2.8,
-          "cheek_puff"
+          "puff_open"
         ]
       ],
       "lore": "Project design (user 2026-11-04 feedback 2: parents puff at an attacker; the triage item 2 check): the land puff lifts and swells 15% and leaves the braid at its land rest, which sinks it 1.5 model units into the hull aboard. Seated variant: puff face, a 5% swell with a small tremble and a 3 degree glare toward the attacker (the body yaw), no hop, the braid laid out at its boat rest.",

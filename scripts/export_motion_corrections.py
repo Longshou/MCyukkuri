@@ -2,7 +2,7 @@
 
 Reads the contact-safe recipe and all selected runtime models with the placement
 fit spliced in (scripts/placement_fit.py), the meshes the game shows. Writes the motion
-resource, copies of the open-eye puff atlases and the source manifest.
+resource and the source manifest.
 --check is read-only. Never launches a game or UI.
 """
 from pathlib import Path
@@ -36,7 +36,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__); parser.add_argument('--check', action='store_true')
     parser.add_argument('--only', help='comma-separated model ids; alone it writes nothing, use with --trial')
     parser.add_argument('--update-only', help='Rebuild these changed models in place, preserving all other selected clips')
-    parser.add_argument('--trial', help='write a trial resource and textures to this directory, never the runtime')
+    parser.add_argument('--trial', help='write a trial resource to this directory, never the runtime')
     parser.add_argument('--fit', help='placement fit resource to author against (default: the runtime one)')
     parser.add_argument('--full', action='store_true', help='Recompile every stage, ignoring cached results')
     args = parser.parse_args()
@@ -49,7 +49,7 @@ def main():
     if args.update_only and (args.only or args.trial):
         parser.error('--update-only cannot be combined with --only or --trial')
     only = set((args.update_only or args.only).split(',')) if args.update_only or args.only else None
-    models, inputs, textures = {}, {}, {}
+    models, inputs = {}, {}
     # Cheeks, side-lock swings and obstacles are authored on the placement-fitted meshes the game shows.
     fit_path = Path(args.fit) if args.fit else placement_fit.RESOURCE
     source_hashes[fit_path] = sha(fit_path)
@@ -78,19 +78,12 @@ def main():
         if only and ident not in only:
             continue
         tex = ASSETS/'textures/entity'/ident
-        source = tex/'puff_open.png'
-        source_hashes[source] = sha(source)
-        png = source.read_bytes()
         cache = MotionCache(ROOT/'.local/cache/motion-compile',
                             [compiler_hashes, cfg, model_hash, fits.get(ident),
                              sorted(p.name for p in tex.glob('*.png'))], full=args.full)
         caches.append(cache)
         models[ident] = compile_revision(model, cfg, cache=cache)
-        textures[ident] = png
-        inputs[ident] = {'model': rel(path), 'sha256': model_hash, 'placement_fit': ident in fits,
-                         'expression_sources': {'cheek_puff': rel(source)},
-                         'expression_source_sha256': {'puff_open': source_hashes[source]},
-                         'texture': rel(tex/'cheek_puff.png'), 'texture_sha256': hashlib.sha256(png).hexdigest()}
+        inputs[ident] = {'model': rel(path), 'sha256': model_hash, 'placement_fit': ident in fits}
         print(ident, 'puff', models[ident]['clips']['puff']['expression_spans'], flush=True)
     skipped = sum(c.write_failures for c in caches)
     print(f'motion cache: {sum(c.misses for c in caches)} recompiled, {sum(c.hits for c in caches)} reused'
@@ -98,15 +91,13 @@ def main():
     assert all(sha(path) == fingerprint for path, fingerprint in source_hashes.items()), 'Motion source changed during export; rerun from the current source'
     payload = json.dumps({'format': 2, 'revision': resource_revision, 'models': models}, separators=(',', ':'), ensure_ascii=False)+'\n'
     if args.trial:
-        trial = Path(args.trial); (trial/'textures').mkdir(parents=True, exist_ok=True)
+        trial = Path(args.trial); trial.mkdir(parents=True, exist_ok=True)
         (trial/'motion_corrections.json').write_text(payload, encoding='utf-8', newline='\n')
-        for ident, png in textures.items():
-            (trial/'textures'/ident).mkdir(parents=True, exist_ok=True); (trial/'textures'/ident/'cheek_puff.png').write_bytes(png)
         return
     if only and not args.update_only:
         return
     manifest = {'status': 'pending_user_review', 'geometry_modified': False, 'runtime_morph_geometry_modified': False,
-                'geometry_note': 'The whole-body puff is a root transform clip. cheek_puff shares the puff_open atlas and geometry.',
+                'geometry_note': 'The whole-body puff is a root transform clip.',
                 'recipe': rel(SOURCE/'recipe.json'), 'recipe_sha256': sha(SOURCE/'recipe.json'),
                 'author': rel(SOURCE/'author.py'), 'author_sha256': sha(SOURCE/'author.py'),
                 'braid_chain': rel(SOURCE/'braid_chain.py'), 'braid_chain_sha256': sha(SOURCE/'braid_chain.py'),
@@ -136,12 +127,6 @@ def main():
                          runtime_sha256=hashlib.sha256(payload.encode()).hexdigest())
         manifest = preserved
     records = [(OUTPUT, payload), (MANIFEST, json.dumps(manifest, ensure_ascii=False, indent=2)+'\n')]
-    for ident, png in textures.items():
-        target = ASSETS/'textures/entity'/ident/'cheek_puff.png'
-        if args.check:
-            assert target.read_bytes() == png, f'Stale cheek texture: {ident}'
-        else:
-            target.write_bytes(png)
     for path, text in records:
         if args.check:
             assert sha(path) == hashlib.sha256(text.encode('utf-8')).hexdigest(), f'Stale export: {rel(path)}'

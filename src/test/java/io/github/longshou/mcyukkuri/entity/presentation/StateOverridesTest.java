@@ -24,7 +24,7 @@ class StateOverridesTest {
         return switch (pose) {
             case "HAT_REMOVE" -> "teary";
             case "HAT_RETURN", "RUB" -> "closed_smile";
-            case "FIXED" -> "pressed_hidden";
+            case "FIXED" -> "squeezed_frown";
             case "WRAPPED", "HOOK" -> "open_cry";
             case "VIBRATE", "BOX" -> "surprise";
             case "GRIP" -> "pressed_cry";

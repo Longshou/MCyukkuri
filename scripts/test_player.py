@@ -273,7 +273,7 @@ const times = track.flatMap(step => [step.start, (step.start + step.end) / 2]);
 times.push(duration);
 const previews = times.map(time => {
     const sample = sampleTimeline(track, clips, time, 'auto');
-    return {...sample, texture: textureFace(data, data.models.reimu, sample.face, time),
+    return {...sample, texture: textureFace(data, sample.face, time, sample.faceSeconds),
             cue: emoteFrame(sample, time, duration, leak)};
 });
 console.log(JSON.stringify(previews));
@@ -537,12 +537,12 @@ const peer = buildTimeline(entry.partner, peerClips, data.momentClips);
 const peaks = {feed_child: .20, snuggle_left: 1.50, sukkiri_pair_climax: 3.50};
 const moments = track.flatMap(step => [step.start + 1e-6,
     step.start + (peaks[step.clip] ?? (step.end - step.start) / 2), step.end - .001]);
-const render = (sample, model, time) => ({action: sample.clip, time: sample.time,
-    intensity: sample.intensity, expression: textureFace(data, data.models[model], sample.face, time)});
+const render = (sample, time) => ({action: sample.clip, time: sample.time,
+    intensity: sample.intensity, expression: textureFace(data, sample.face, time, sample.faceSeconds)});
 console.log(JSON.stringify(moments.map(time => {
     const first = sampleTimeline(track, clips, time, 'auto');
     const second = sampleTimeline(peer.track, peerClips, time, 'auto');
-    return {time, first: render(first, entry.model, time), second: render(second, entry.partner.model, time),
+    return {time, first: render(first, time), second: render(second, time),
             stage: first.pairStage};
 })));
 """

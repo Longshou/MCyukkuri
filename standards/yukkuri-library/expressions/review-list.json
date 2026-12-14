@@ -553,13 +553,6 @@
     "pair": null
   },
   {
-    "code": "N072",
-    "id": "pressed_hidden",
-    "label": "被压遮挡",
-    "origin": "new",
-    "pair": null
-  },
-  {
     "code": "N073",
     "id": "satisfied",
     "label": "满足闭眼",
