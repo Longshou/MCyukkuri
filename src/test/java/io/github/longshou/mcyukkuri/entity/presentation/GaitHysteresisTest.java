@@ -1,0 +1,49 @@
+package io.github.longshou.mcyukkuri.entity.presentation;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.Test;
+
+class GaitHysteresisTest {
+    @Test void aRealStandstillShowsIdleAtOnce() {
+        // A walk bridges a shuffle of a few ticks only, then the standing clip shows at once.
+        assertTrue(GaitHysteresis.showWalk(true, false, 0));
+        assertTrue(GaitHysteresis.showWalk(false, true, 1));
+        assertTrue(GaitHysteresis.showWalk(false, true, GaitHysteresis.STOP_TICKS - 1));
+        assertFalse(GaitHysteresis.showWalk(false, true, GaitHysteresis.STOP_TICKS));
+        assertFalse(GaitHysteresis.showWalk(false, false, 0));
+        assertTrue(GaitHysteresis.STOP_TICKS >= 3 && GaitHysteresis.STOP_TICKS <= 5);
+        // Once standing still the standing clip replaces the walk at once, however recently the walk started.
+        assertEquals("idle", GaitHysteresis.hold("run", "idle", false, 0));
+        assertEquals("idle", GaitHysteresis.hold("run", "idle", false, GaitHysteresis.HOLD_TICKS - 1));
+        assertEquals("swagger_idle", GaitHysteresis.hold("swagger_walk", "swagger_idle", false, 1));
+        // Starting to move shows its walk at once, and expressive clips are never held.
+        assertEquals("run", GaitHysteresis.hold("idle", "run", true, 0));
+        assertEquals("puff", GaitHysteresis.hold("run", "puff", true, 1));
+    }
+
+    @Test void theHoldOnlyDampsGaitChatterWhileStillMoving() {
+        // walk<->run style flicker while moving holds for 0.5 s, then switches.
+        assertEquals("swagger_walk", GaitHysteresis.hold("swagger_walk", "run", true, 1));
+        assertEquals("swagger_walk", GaitHysteresis.hold("swagger_walk", "run", true, GaitHysteresis.HOLD_TICKS - 1));
+        assertEquals("run", GaitHysteresis.hold("swagger_walk", "run", true, GaitHysteresis.HOLD_TICKS));
+        // idle<->run flicker while moving: a standing request cannot repaint the moving walk inside the hold.
+        assertEquals("run", GaitHysteresis.hold("run", "idle", true, 1));
+        // A one-tick toggle storm while moving switches at most once per HOLD_TICKS.
+        String shown = "run";
+        long since = 0;
+        int changes = 0;
+        for (long tick = 1; tick <= 50; tick++) {
+            String want = tick % 2 == 0 ? "run" : "swagger_walk";
+            String next = GaitHysteresis.hold(shown, want, true, tick - since);
+            if (!next.equals(shown)) {
+                shown = next;
+                since = tick;
+                changes++;
+            }
+        }
+        assertTrue(changes >= 1 && changes * GaitHysteresis.HOLD_TICKS <= 50);
+    }
+}

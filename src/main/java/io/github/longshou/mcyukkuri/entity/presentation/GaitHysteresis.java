@@ -1,0 +1,44 @@
+package io.github.longshou.mcyukkuri.entity.presentation;
+
+/**
+ * Pure gait-clip hysteresis for ordinary ground presentation. A walk clip holds only through a few ticks of shuffle (STOP_TICKS,
+ * about 0.2 s) and then the standing clip shows at once, so a stopped walker never foot-slides. While the body is still moving,
+ * the showing gait clip holds HOLD_TICKS (0.5 s) before another gait clip replaces it, damping a flickering speed request or
+ * idle/run request into one gait. Starting to move from a stand shows its walk at once, and expressive clips are never held.
+ */
+final class GaitHysteresis {
+    /** Ticks without horizontal movement before a walking body shows its standing clip at once (3-5 ticks told apart from a jitter). */
+    static final int STOP_TICKS = 4;
+    /** Ticks a gait clip already showing holds before another gait clip replaces it while the body is still moving (0.5 s). */
+    static final int HOLD_TICKS = 10;
+
+    private GaitHysteresis() {}
+
+    /** A walk clip: the gaits that carry the body across the ground. */
+    static boolean isWalk(String clip) {
+        return "waddle".equals(clip) || "run".equals(clip) || "swagger_walk".equals(clip)
+                || "frail_walk".equals(clip) || "weak_crawl".equals(clip);
+    }
+
+    /** A plain standing or walking gait clip, the only kind the hold governs. */
+    static boolean isGait(String clip) {
+        return isWalk(clip) || "idle".equals(clip) || "swagger_idle".equals(clip);
+    }
+
+    /** Whether the body shows a walk clip on the ground: it moves, or it was walking and has been still for under STOP_TICKS. */
+    static boolean showWalk(boolean moving, boolean showingWalk, int stillTicks) {
+        return moving || showingWalk && stillTicks < STOP_TICKS;
+    }
+
+    /**
+     * The gait clip to show for {@code want}. Non-gait and unchanged clips pass. Starting to move from a stand shows its walk at
+     * once. A real standstill ({@code moving} false) shows its standing clip at once, never a held walk. While moving, a gait
+     * clip already showing holds for HOLD_TICKS before another gait replaces it.
+     */
+    static String hold(String shown, String want, boolean moving, long shownTicks) {
+        if (shown == null || want == null || want.equals(shown) || !isGait(shown) || !isGait(want)) return want;
+        if (!isWalk(shown) && isWalk(want)) return want;
+        if (!moving) return want;
+        return shownTicks < HOLD_TICKS ? shown : want;
+    }
+}
