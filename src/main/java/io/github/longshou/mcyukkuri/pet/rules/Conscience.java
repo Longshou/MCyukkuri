@@ -17,6 +17,7 @@ import io.github.longshou.mcyukkuri.pet.social.BadgeSocial;
 import io.github.longshou.mcyukkuri.social.ProtectivePuff;
 import io.github.longshou.mcyukkuri.social.RumpDancer;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
+import io.github.longshou.mcyukkuri.social.Temperament;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.PunishmentReaction;
@@ -27,7 +28,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.OptionalLong;
 import java.util.UUID;
-import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -71,8 +71,12 @@ public final class Conscience {
     private boolean earlyBlow;
     private long answerHoldUntil;
     private LivingEntity answerFocus;
-    private record Encounter(int owner, BlockPos ownerAt, BlockPos parentAt, BlockPos childAt) {}
-    private final Map<BadgeConduct.Case, Encounter> encounters = new HashMap<>();
+    /** Five seconds: after a walk-up ends without an answer (the owner looked away, the path was blocked) the pet gathers itself and tries again. */
+    private static final int APPROACH_COOLDOWN = 100;
+    private static final int GUILT_TICKS = 4;
+    private final Map<BadgeConduct.Case, Long> approachReady = new HashMap<>();
+    /** Guilt over a secret brood awaiting confession, 0-1: it rises each tick while the confession is pending (see {@link #tickGuilt}). */
+    private float guiltPressure;
 
     final Elopement departure;
     private final WheelWait wheelWait;
@@ -657,16 +661,38 @@ public final class Conscience {
 
     boolean responseDue() { return pet.level().getGameTime() >= reactAfter; }
 
-    private Encounter encounter(LivingEntity owner, YukkuriEntity child) {
-        return new Encounter(owner.getId(), owner.blockPosition(), pet.blockPosition(), child == null ? null : child.blockPosition());
+    /**
+     * One tick of the guilt a parent carries for a secret brood whose young are born. It rises every tick while that
+     * confession is pending, scaled by the pet's attachment, obedience and intelligence (each the shared 0-1 ramp; a
+     * parent short on any of them feels little pull and may dither long past the others or never come to terms with it).
+     */
+    void tickGuilt(YukkuriEntity pet, boolean pending) {
+        if (!pending || !pet.pet().isPet()) {
+            guiltPressure = 0;
+            return;
+        }
+        if (guiltPressure >= 1f) return;
+        var temper = pet.life().personality().temperament();
+        double push = temper.attached() * Temperament.ramp(pet.pet().obedience(), 20, 80) * temper.clever();
+        guiltPressure = Math.min(1f, guiltPressure + (float) (push * push / GUILT_TICKS));
+        if (guiltPressure >= 1f)
+            GameplayLog.event(pet, "rules", "arc guilt full push={} attachment={} obedience={} intelligence={}",
+                    Math.round(push * 100) / 100.0, temper.attachment(), pet.pet().obedience(), temper.intelligence());
     }
-    boolean mayApproach(BadgeConduct.Case brood, LivingEntity owner, YukkuriEntity child) {
-        return !encounter(owner, child).equals(encounters.get(brood));
+
+    boolean guiltDue() { return guiltPressure >= 1f; }
+    float guiltPressure() { return guiltPressure; }
+
+    /** A secret-brood confession has risen high enough to take the body away from ordinary wants (see ConscienceGoal). */
+    public boolean confessionUrgent() { return guiltPressure >= 1f; }
+
+    boolean mayApproach(BadgeConduct.Case brood) {
+        return pet.level().getGameTime() >= approachReady.getOrDefault(brood, 0L);
     }
-    void approachEnded(BadgeConduct.Case brood, LivingEntity owner, YukkuriEntity child) {
-        encounters.put(brood, encounter(owner, child));
+    void approachEnded(BadgeConduct.Case brood) {
+        approachReady.put(brood, pet.level().getGameTime() + APPROACH_COOLDOWN);
     }
-    void retainEncounters(List<BadgeConduct.Case> open) { encounters.keySet().retainAll(open); }
+    void retainApproaches(List<BadgeConduct.Case> open) { approachReady.keySet().retainAll(open); }
 
     boolean confesses() { return pet.pet().obedience() >= 60 && pet.life().personality().temperament().is(Gate.CLEVER); }
 
@@ -990,6 +1016,8 @@ public final class Conscience {
         guilt = null;
         guiltOwner = null;
         secret.clear();
+        guiltPressure = 0;
+        approachReady.clear();
         catchAt = -1;
         early = null;
         resetCatch();
