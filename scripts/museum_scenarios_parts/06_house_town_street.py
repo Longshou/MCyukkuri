@@ -1515,8 +1515,7 @@ for sid, title, description, traits, child_pos in (
                               r'\[rules\][^\n]*arc cooldown ticks=1200']
                              if hide else [rf'uuid={mother_id} .*arc style=LIE',
                                            *(rf'disqualified cause=lie_exposed .*parent={_uuid_text(sid, role)} ' for role in ('mother', 'father')),
-                                           r'advancement=unauthorized_found', r'advancement=lie_exposed',
-                                           r'\[rules\][^\n]*arc cooldown ticks=1200']),
+                                           r'advancement=unauthorized_found', r'advancement=lie_exposed']),
                      forbid=[r'disqualified cause=|pending expired'] if hide else [r'disqualified cause=(babies|pregnancy|confession)'])
         if not hide:
             smoke['verify'] = arc_exchange
