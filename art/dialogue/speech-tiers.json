@@ -389476,6 +389476,2054 @@
    "origin": "project-original",
    "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
    "variant": "plain"
+  },
+  {
+   "id": "reimu.adult.s_contest_puff_raid_cocky_1",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "ふんっ！ どきなさい よ！ その ごはんさん は れいむ が いただいて いく の ね！",
+   "chinese": "哼！快给灵梦让开哦！这堆饭先生归灵梦接管了呢！",
+   "english": "Hmph! Out of the way, yo! Reimu is taking this Mr. Food right here, ne!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "reimu.adult.s_contest_puff_raid_cocky_2",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "いくら ぷくー って しても むだ よ！ へっぽこ な すみか の たくわえ、 さっさと だしなさい ね！",
+   "chinese": "鼓着脸硬撑也没用哦！这点寒酸窝里的存粮，还不快乖乖交出来呢！",
+   "english": "Puffing up won't save you, yo! Hand over this shabby den's stash right now, ne!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "reimu.adult.s_contest_puff_raid_proud_1",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "おとなしく わき へ さがりなさい ね！ つよい れいむ に さからう つもり よ？",
+   "chinese": "识相就乖乖退到边上去呢！难道还敢顶撞这么强的灵梦吗哦？",
+   "english": "Step aside nicely, ne! Do you really think you can stand up to strong Reimu, yo?",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "reimu.adult.s_contest_puff_raid_plain_1",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "そこ を どく の よ！ おうち の ごはんさん、 ぜんぶ れいむ に よこしなさい ね！",
+   "chinese": "别挡在前面哦！窝里的饭先生，全都给灵梦交出来呢！",
+   "english": "Move aside, yo! Hand over all of Mr. Food in this den to Reimu, ne!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "reimu.young.s_contest_puff_raid_cocky_1",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "ふふん、 どけ ぢゃよ！ そっち の ごはんしゃん、 れいみゅ が もらう にぇ！",
+   "chinese": "哼哼，快让开惹哟！那边的饭鲜笋归灵梦啦捏！",
+   "english": "Heh, move it, jayo! That Mr. Food belongs to Reimyu now, nye!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "reimu.young.s_contest_puff_raid_cocky_2",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "よわっちい の に ぷくー する な ぢゃよ！ はやく たべもの よこせ にぇ！",
+   "chinese": "明明弱得很还敢学着噗咕惹哟！快把吃的交出来捏！",
+   "english": "Don't try puffing when you're this weak, jayo! Fork over the food, nye!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "reimu.young.s_contest_puff_raid_proud_1",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "れいみゅ の ほうが ずっと おおきい ぢゃよ！ まけたく なかったら そこ を あけろ にぇ！",
+   "chinese": "灵梦鼓起来可比你大得多惹哟！不想挨揍就快让开道捏！",
+   "english": "Reimyu's way bigger than you, jayo! Clear out if you don't want trouble, nye!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "reimu.young.s_contest_puff_raid_plain_1",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "じゃま する な ぢゃよ！ おうち の ごはんしゃん は れいみゅ に わたす にぇ！",
+   "chinese": "别挡道惹哟！窝里的饭鲜笋快点递给灵梦捏！",
+   "english": "Stop blocking the way, jayo! Hand the den's Mr. Food over to Reimyu, nye!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.adult.s_contest_puff_raid_cocky_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "いつ まで そこ で ぷくー してる つもり だ ぜ！ たくわえ ぜんぶ まりさ に よこせ のぜ！",
+   "chinese": "你还想在那儿鼓着脸挡到什么时候贼！把存粮全给魔理沙交出来贼！",
+   "english": "How long are you gonna stand there puffing, ze? Hand all that stash over to Marisa!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "marisa.adult.s_contest_puff_raid_cocky_2",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "ちっぽけ な ふくらみ で まりさ を とめられる と おもった か ぜ？ さっさと どけ のぜ！",
+   "chinese": "就凭这点小鼓包也想拦住魔理沙贼？趁早滚一边去贼！",
+   "english": "Thought that tiny puff could stop Marisa, ze? Get out of the way right now!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "marisa.adult.s_contest_puff_raid_proud_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "この まりさ さま の おとおり だ ぜ！ じぶん の すみか の えさ ごとき おとなしく だす のぜ！",
+   "chinese": "本魔理沙大爷驾到了贼！守着那点口粮还敢磨蹭，乖乖掏出来贼！",
+   "english": "Marisa-sama's coming through, ze! Cough up your den's rations nicely!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.adult.s_contest_puff_raid_plain_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "ごはんさん の まえ から どく のぜ！ まりさ が ぜんぶ いただいて いく ぜ！",
+   "chinese": "从饭先生前面让开贼！这堆粮食魔理沙全收下了贼！",
+   "english": "Step away from Mr. Food, noze! Marisa's taking the whole lot, ze!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.young.s_contest_puff_raid_cocky_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "その ていど の ぷくー で まりちゃ に かてる わけ ない だじぇ！ さっさと よこせ のじぇ！",
+   "chinese": "就这点噗咕也想赢过魔理沙嗒杰！赶紧交出来惹杰！",
+   "english": "No way a weak puff like that beats Maricha, daje! Hand it over, je!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "marisa.young.s_contest_puff_raid_cocky_2",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "いつ まで がんばって ほっぺ ふくらませてる のじぇ！ まりちゃ に おとなしく わたせ だじぇ！",
+   "chinese": "鼓个腮帮撑那么久有啥用惹杰！乖乖送给魔理沙嗒杰！",
+   "english": "Why keep straining your cheeks like that, je? Give it straight to Maricha, daje!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "marisa.young.s_contest_puff_raid_proud_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "まりちゃ の ほうが つよい に きまってる だじぇ！ じゃま し ない で そこ どけ のじぇ！",
+   "chinese": "当然是魔理沙更威风嗒杰！别挡着道快闪开惹杰！",
+   "english": "Obviously Maricha's way stronger, daje! Stop blocking and move, je!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.young.s_contest_puff_raid_plain_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "おうち の ごはんしゃん は まりちゃ が もらう だじぇ！ そこ を あけろ のじぇ！",
+   "chinese": "窝里的饭鲜笋归魔理沙了嗒杰！快把道让开惹杰！",
+   "english": "The den's Mr. Food goes to Maricha, daje! Clear out right now, je!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "alice.adult.s_contest_puff_raid_cocky_1",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "いなかもの の くせ に おとなしく さしだし なさい わ！ こんな たくわえ、 ありす に ふさわしい ね！",
+   "chinese": "区区乡下油还敢死护着哇！这点存粮乖乖交出来，才配得上都会派的爱丽丝呢！",
+   "english": "A country bumpkin like you should hand it over quietly, wa! This stash belongs with Alice, ne!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "alice.adult.s_contest_puff_raid_cocky_2",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "ほっぺ を ふくらませる だけ で むだ よ わ！ ありす が いただく ん です から さっさと どきなさい ね！",
+   "chinese": "光鼓个腮帮可体面不到哪儿去哇！爱丽丝看上的东西，还不快让开呢！",
+   "english": "Puffing your cheeks won't change a thing, wa! Alice is taking this, so step aside, ne!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "alice.adult.s_contest_puff_raid_proud_1",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "とかいは の ありす の まえ で その ありさま は みっともない わ！ いさぎよく ゆずりなさい ね！",
+   "chinese": "在都会派的爱丽丝面前硬撑多难看哇！还是干脆交出来退下吧呢！",
+   "english": "Looking that desperate in front of city-style Alice is embarrassing, wa! Give it up cleanly, ne!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "alice.adult.s_contest_puff_raid_plain_1",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "その ごはんさん、 ありす に わたして しまいなさい わ！ おうち の すみ へ さがる ね！",
+   "chinese": "把那份饭先生交给爱丽丝哇！自己退回窝角里去呢！",
+   "english": "Hand that Mr. Food over to Alice, wa! Back into the corner of your den, ne!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "alice.young.s_contest_puff_raid_cocky_1",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "いなか の すみか で なに いばってる わぁ！ ありちゅ に ごはんしゃん だせ にょ！",
+   "chinese": "躲在乡下窝里还敢摆架子哇！快把饭鲜笋给爱丽丝端出来哟！",
+   "english": "Why act tough in a country hole, waa! Hand Mr. Food over to Arichu, nyo!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "alice.young.s_contest_puff_raid_cocky_2",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "そんな ちいさい ぷくー じゃ こわく ない わぁ！ とっとと どいて わたせ にょ！",
+   "chinese": "那么小一点噗咕根本吓不住油哇！快点让到一边交出来哟！",
+   "english": "A tiny puff like that isn't scary at all, waa! Move aside and hand it over, nyo!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "alice.young.s_contest_puff_raid_proud_1",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "とかいは の ありちゅ に さからう の は むり わぁ！ おりこう に ゆずれ にょ！",
+   "chinese": "想跟都会派的爱丽丝作对可不行哇！乖乖让出来才聪明哟！",
+   "english": "You can't beat city-style Arichu, waa! Be smart and hand it over, nyo!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "alice.young.s_contest_puff_raid_plain_1",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "おうち の たべもの、 ありちゅ が もらって いく わぁ！ じゃま する な にょ！",
+   "chinese": "窝里藏的吃的爱丽丝收下啦哇！不许拦着哟！",
+   "english": "Arichu is taking the den's food, waa! Don't get in the way, nyo!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "chen.adult.s_contest_puff_raid_cocky_1",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "しゃーっ！ まだ そこ で がんばる つもり よー？ たくわえ おいて さっさと にげろ よー！",
+   "chinese": "嘶——！还想守在原地硬撑哟——？把存粮留下快点逃命吧哟——！",
+   "english": "Hisss! Still trying to guard that spot, yoo? Leave the stash and run already, yoo!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "chen.adult.s_contest_puff_raid_cocky_2",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "にゃふん！ その ぷくー じゃ ちぇん は びくとも し ない よー！ ごはんさん よこせ よー！",
+   "chinese": "喵哼！就凭这点噗咕连橙的一根毛都吓不动哟——！快把饭先生交出来哟——！",
+   "english": "Nyafun! That puff doesn't scare Chen one bit, yoo! Hand over Mr. Food, yoo!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "chen.adult.s_contest_puff_raid_proud_1",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "わかる よー、 もう ちぇん の かち だ よー！ おうち の たべもの ぜんぶ だせ よー！",
+   "chinese": "瓦卡鲁哟——，这场肯定是橙赢定了哟——！窝里的吃的赶紧全掏出来哟——！",
+   "english": "Wakaru yoo—Chen's already got this won, yoo! Fork over everything in the den, yoo!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "chen.adult.s_contest_puff_raid_plain_1",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "にゃーっ！ じゃま する な よー！ その ごはんさん、 ちぇん が もらう よー！",
+   "chinese": "喵——！别挡在前面哟——！那份饭先生归橙拿走了哟——！",
+   "english": "Nyaa! Out of the way, yoo! Chen is taking that Mr. Food right now, yoo!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "chen.young.s_contest_puff_raid_cocky_1",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "しゃーっ！ にげない と おしおき だ よぅ！ たべもの おいて いけ よぅ！",
+   "chinese": "嘶——！再不让开可要收拾你了哟——！把吃的留下快走哟——！",
+   "english": "Hisss! Run or you're gonna get it, yoo! Leave the food behind, yoo!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "chen.young.s_contest_puff_raid_cocky_2",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "ぷくー したって むだ だ よぅ！ ちぇん の まえ から どいて よこせ よぅ！",
+   "chinese": "再怎么鼓脸也没用哟——！快从橙面前让开交出来哟——！",
+   "english": "Puffing up is useless, yoo! Get out of Chen's way and hand it over, yoo!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "chen.young.s_contest_puff_raid_proud_1",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "わかる よぅ、 ちぇん の ほう が つよい の よぅ！ さっさと だす が いい よぅ！",
+   "chinese": "瓦卡呜哟——，肯定是橙这边更厉害哟——！识相就快交出来哟——！",
+   "english": "Wakau yoo—Chen's way stronger, yoo! Better hand it over quick, yoo!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "chen.young.s_contest_puff_raid_plain_1",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "にゃっ！ そこ どけ よぅ！ おうち の ごはんしゃん、 ちぇん に よこせ よぅ！",
+   "chinese": "喵！让开道哟——！窝里的饭鲜笋交给橙哟——！",
+   "english": "Nya! Move aside, yoo! Hand the den's Mr. Food over to Chen, yoo!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "patchouli.adult.s_contest_puff_raid_cocky_1",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "むきゅ、 その ていど の いきおい で まもれる と おもう の わ？ たくわえ を わたし なさい わ！",
+   "chinese": "姆啾，就凭这种气势也指望护住存粮哇？识趣点乖乖交出来哇！",
+   "english": "Mukyu, you expect to guard a stash with that feeble puff, wa? Hand it over now, wa!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "patchouli.adult.s_contest_puff_raid_cocky_2",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "むきゅっ、 いくら ふくらんで も しょうぶ は みえている わ。 むだ な ていこう は やめなさい わ！",
+   "chinese": "姆啾，再怎么撑大脸颊胜负也早定了哇。别做没用的挣扎了哇！",
+   "english": "Mukyu, puff all you like—the outcome is already settled, wa. Drop the pointless resistance, wa!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "patchouli.adult.s_contest_puff_raid_proud_1",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "むきゅ…… よわい じゅうにん が もって いても しかたない わ。 ぱちゅりー が ひきとる わ！",
+   "chinese": "姆啾……留在弱油手里也守不住哇。这批粮食由帕秋莉收走了哇！",
+   "english": "Mukyu... a weak den-dweller can't keep this anyway, wa. Patchouli is taking charge of it, wa!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "patchouli.adult.s_contest_puff_raid_plain_1",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "むきゅ、 そこ を どきなさい わ。 この ごはんさん は ぱちゅりー が もらっていく わ！",
+   "chinese": "姆啾，把路让开哇。这份饭先生帕秋莉就带走了哇！",
+   "english": "Mukyu, step aside, wa. Patchouli is taking this Mr. Food right here, wa!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "patchouli.young.s_contest_puff_raid_cocky_1",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "むきゅ、 そん な よわい ぷくー じゃ ぜんぜん こわく ない わぁ！ さっさと だせ にょ！",
+   "chinese": "姆啾，这么软弱的噗咕一点威慑力都没有哇！赶紧交出来哟！",
+   "english": "Mukyu, a weak puff like that isn't scary at all, waa! Hand it over quick, nyo!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "patchouli.young.s_contest_puff_raid_cocky_2",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "むきゅっ、 けいさん は もう ついてる わぁ！ おとなしく ぱちゅ に わたせ にょ！",
+   "chinese": "姆啾，早就算清你撑不住了哇！乖乖交到帕秋手里吧哟！",
+   "english": "Mukyu, already calculated you'll fold, waa! Hand it straight to Pachu, nyo!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "patchouli.young.s_contest_puff_raid_proud_1",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "むきゅ、 ぱちゅ の ほうが ずっと うわて わぁ！ ごはんしゃん は あきらめろ にょ！",
+   "chinese": "姆啾，明显是帕秋占了上风哇！饭鲜笋你就死心交出来吧哟！",
+   "english": "Mukyu, Pachu clearly holds the upper hand, waa! Give up Mr. Food, nyo!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "patchouli.young.s_contest_puff_raid_plain_1",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "むきゅ、 じゃま しない で そこ どけ わぁ！ たべもの は もらっていく にょ！",
+   "chinese": "姆啾，别碍事快让开哇！这堆吃的我们就收走了哟！",
+   "english": "Mukyu, stop blocking and move aside, waa! We're taking the food, nyo!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.miyo.adult.s_contest_puff_raid_cocky_1",
+   "species": "myon",
+   "quirk": "miyo",
+   "age": "adult",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "みょん！ その ていど の かまえ で みょん を とめられる か みょ！ たくわえ を おいて いけ みょん！",
+   "chinese": "咪呦！就凭这点架势也想挡住妖梦妙！把存粮留下快滚妙！",
+   "english": "Myon! Think that flimsy stance can stop Myon, myo? Drop the stash and scram, myon!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "myon.miyo.adult.s_contest_puff_raid_cocky_2",
+   "species": "myon",
+   "quirk": "miyo",
+   "age": "adult",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "みょっ！ ほっぺ だけ ふくらませて みっともない みょ！ さっさと ごはんさん を よこせ みょん！",
+   "chinese": "咪呦！光会鼓着腮帮逞强太丢脸了妙！快把饭先生交出来妙！",
+   "english": "Myo! Puffing just your cheeks looks pathetic, myo! Hand over Mr. Food now, myon!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "myon.miyo.adult.s_contest_puff_raid_proud_1",
+   "species": "myon",
+   "quirk": "miyo",
+   "age": "adult",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "みょん！ しょうぶ の あじ は はじめ から みえて おる みょ！ この みょん に ゆずれ みょん！",
+   "chinese": "咪呦！谁强谁弱打一开始就分明着呢妙！乖乖让给妖梦妙！",
+   "english": "Myon! Who's stronger was obvious from the start, myo! Yield to Myon right now, myon!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.miyo.adult.s_contest_puff_raid_plain_1",
+   "species": "myon",
+   "quirk": "miyo",
+   "age": "adult",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "みょん！ そこ を どく の だ みょ！ この すみか の ごはんさん は いただき みょん！",
+   "chinese": "咪呦！把道给妖梦让开妙！这窝里的饭先生我要收下了妙！",
+   "english": "Myon! Clear the way, myo! This den's Mr. Food is ours for the taking, myon!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.miyo.young.s_contest_puff_raid_cocky_1",
+   "species": "myon",
+   "quirk": "miyo",
+   "age": "young",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "みょん！ そん な へなちょこ な ぷくー で たてつく な みょ！ たべもの だせ みょん！",
+   "chinese": "咪呦！这么软趴趴的噗咕还敢顶嘴妙！快把吃的交出来妙！",
+   "english": "Myon! Don't defy me with a wimpy puff like that, myo! Cough up the food, myon!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "myon.miyo.young.s_contest_puff_raid_cocky_2",
+   "species": "myon",
+   "quirk": "miyo",
+   "age": "young",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "みょっ！ まけた の に いじ を はる な みょ！ ごはんしゃん は みょん の だ みょん！",
+   "chinese": "咪呦！明明赢不了还死撑什么妙！饭鲜笋归妖梦啦妙！",
+   "english": "Myo! Quit acting stubborn when you've lost, myo! Mr. Food is Myon's, myon!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "myon.miyo.young.s_contest_puff_raid_proud_1",
+   "species": "myon",
+   "quirk": "miyo",
+   "age": "young",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "みょん！ ぼうさん も ついて おる みょ！ かて ない なら おとなしく さがれ みょん！",
+   "chinese": "咪呦！木棍先生也看着呢妙！打不过就乖乖退下妙！",
+   "english": "Myon! Mr. Stick is backing me up too, myo! Back off if you can't win, myon!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.miyo.young.s_contest_puff_raid_plain_1",
+   "species": "myon",
+   "quirk": "miyo",
+   "age": "young",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "みょん！ そこ どけ みょ！ おうち の ごはんしゃん、 もらっていく みょん！",
+   "chinese": "咪呦！快让开妙！窝里的饭鲜笋妖梦拿走咯妙！",
+   "english": "Myon! Move it, myo! Taking the den's Mr. Food right now, myon!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.kinbao.adult.s_contest_puff_raid_cocky_1",
+   "species": "myon",
+   "quirk": "kinbao",
+   "age": "adult",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "ちーんぽ！ じぶん の すみか だ から って いきがる な よ！ さっさと ごはんさん だせ よ！",
+   "chinese": "金寶！别仗着在自己窝里就敢硬顶哦！还不快把饭先生交出来哦！",
+   "english": "Chinpo! Don't act tough just 'cause it's your own den, yo! Hand over Mr. Food now!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "myon.kinbao.adult.s_contest_puff_raid_cocky_2",
+   "species": "myon",
+   "quirk": "kinbao",
+   "age": "adult",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "ちーんぽ！ その ちっさい ぷくー で なに が できる って んだ よ！ ぶっとばす まえ に どけ よ！",
+   "chinese": "金寶！鼓这么小一口气能顶什么用啊哦！趁没挨揍赶紧滚开哦！",
+   "english": "Chinpo! What's that tiny puff gonna do, yo?! Get lost before you get flattened!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "myon.kinbao.adult.s_contest_puff_raid_proud_1",
+   "species": "myon",
+   "quirk": "kinbao",
+   "age": "adult",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "ちーんぽ！ この ようむ の ほうが つよい に きまって る よ！ たくわえ ぜんぶ よこせ よ！",
+   "chinese": "金寶！横竖都是妖梦更横更强哦！把存粮统统交出来哦！",
+   "english": "Chinpo! Youmu's clearly the tougher one here, yo! Fork over the whole stash!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.kinbao.adult.s_contest_puff_raid_plain_1",
+   "species": "myon",
+   "quirk": "kinbao",
+   "age": "adult",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "ちーんぽ！ じゃま なら そこ を どき な よ！ この ごはんさん、 ようむ が もらう よ！",
+   "chinese": "金寶！挡道就快点闪开哦！这堆饭先生归妖梦了哦！",
+   "english": "Chinpo! Move aside if you're in the way, yo! Youmu's taking this Mr. Food!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.kinbao.young.s_contest_puff_raid_cocky_1",
+   "species": "myon",
+   "quirk": "kinbao",
+   "age": "young",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "ちーんぽ！ いくじなし の くせ に ぷくー する な よぅ！ はやく よこせ だよぅ！",
+   "chinese": "金寶！明明是个怂包还敢鼓脸撑场面哦！快点拿出来哦！",
+   "english": "Chinpo! Quit puffing when you're a coward, yoo! Hand it over already!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "myon.kinbao.young.s_contest_puff_raid_cocky_2",
+   "species": "myon",
+   "quirk": "kinbao",
+   "age": "young",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "ちーんぽ！ まける の は め に みえてる だよぅ！ たべもの おいて どけ よぅ！",
+   "chinese": "金寶！输定了还赖着不走干嘛哦！把吃的放下滚蛋哦！",
+   "english": "Chinpo! Everyone can see you're gonna lose, yoo! Drop the food and scram!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "myon.kinbao.young.s_contest_puff_raid_proud_1",
+   "species": "myon",
+   "quirk": "kinbao",
+   "age": "young",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "ちーんぽ！ つよい ようむ に さからう な よぅ！ ごはんしゃん は もらい だよぅ！",
+   "chinese": "金寶！敢跟凶巴巴的妖梦拧着来啊哦！饭鲜笋窝收下啦哦！",
+   "english": "Chinpo! Don't cross tough Youmu, yoo! Mr. Food is mine now!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.kinbao.young.s_contest_puff_raid_plain_1",
+   "species": "myon",
+   "quirk": "kinbao",
+   "age": "young",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "ちーんぽ！ そこ あけろ よぅ！ おうち の ごはんしゃん、 ようむ が とる だよぅ！",
+   "chinese": "金寶！快让开路哦！窝里的饭鲜笋归妖梦拿啦哦！",
+   "english": "Chinpo! Clear out, yoo! Youmu's taking the den's Mr. Food!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "remilia.adult.s_contest_puff_raid_cocky_1",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "うー、 ざこ の ぶんざい で この れみりあ に はりあう つもり な のだ？ さっさと だし なさい のだ！",
+   "chinese": "呜——区区弱油也想跟本蕾米莉亚叫板咚？还不快老老实实把粮食奉上咚！",
+   "english": "Uu—a mere weakling dares puff back at Remilia, don? Surrender the stash at once, don!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "remilia.adult.s_contest_puff_raid_cocky_2",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "うー、 ほお を ふくらませた ところ で むだ な のだ！ たくわえ ごと れみりあ に さしだす が いい のだ！",
+   "chinese": "呜——再怎么鼓腮帮也是白费力气咚！乖乖连窝里的存粮一并交给蕾米莉亚吧咚！",
+   "english": "Uu—puffing your cheeks is futile, don! Hand your whole stash over to Remilia, don!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "remilia.adult.s_contest_puff_raid_proud_1",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "うー、 おおもの の れみりあ に かてる わけ が ない のだ！ みぐるしく まえ に たつ な のだ！",
+   "chinese": "呜——区区小窝也想赢过威风的蕾米莉亚咚！别再碍眼快退下咚！",
+   "english": "Uu—no way you can beat the great Remilia, don! Quit blocking my sight and step back, don!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "remilia.adult.s_contest_puff_raid_plain_1",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "うー、 そこ を どく が いい のだ！ この ごはんさん は れみりあ が ちょうだい する のだ！",
+   "chinese": "呜——给我退到一边去咚！这份饭先生由本蕾米莉亚笑纳了咚！",
+   "english": "Uu—step aside right now, don! Remilia is claiming this Mr. Food, don!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "remilia.young.s_contest_puff_raid_cocky_1",
+   "species": "remilia",
+   "age": "young",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "うー、 よわむし な の に ぷくー する な なのだ！ ごはんしゃん、 ぜんぶ よこせ どん！",
+   "chinese": "呜——弱油一只还学着鼓脸干嘛咚！把饭鲜笋全交出来咚！",
+   "english": "Uu—don't puff when you're a weakling, nanoda! Give up all of Mr. Food, don!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "remilia.young.s_contest_puff_raid_cocky_2",
+   "species": "remilia",
+   "age": "young",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "うー、 れみりゃ の まえ で いばる な なのだ！ さっさと どかない と おしおき だぞ！",
+   "chinese": "呜——敢在蕾米莉亚面前摆架子咚！再不滚开可要教训你咯咚！",
+   "english": "Uu—don't act tough in front of Remirya, nanoda! Move aside or you're in for it, don!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "remilia.young.s_contest_puff_raid_proud_1",
+   "species": "remilia",
+   "age": "young",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "うー、 おおきい れみりゃ に は かなわ ぬ なのだ！ おうち の たべもの、 さしだせ どん！",
+   "chinese": "呜——谁也赢不过威风的蕾米莉亚咚！窝里的吃的赶紧奉上来咚！",
+   "english": "Uu—nobody beats mighty Remirya, nanoda! Hand over the den's food, don!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "remilia.young.s_contest_puff_raid_plain_1",
+   "species": "remilia",
+   "age": "young",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "うー、 じゃま だ なのだ！ この ごはんしゃん は れみりゃ が もらう どん！",
+   "chinese": "呜——真是挡路咚！这份饭鲜笋归蕾米莉亚收下了咚！",
+   "english": "Uu—you're in the way, nanoda! Remirya is taking this Mr. Food, don!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "flandre.adult.s_contest_puff_raid_cocky_1",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "うー、 ぷくー って くらべっこ なの ね！ でも まけたら その ごはんさん ぜんぶ ふらん の もの よ！",
+   "chinese": "呜——原来要玩比谁鼓得大的游戏呀呢！可输掉的话这堆饭先生全归芙兰哦！",
+   "english": "Uu—playing a puffing contest, ne? Too bad, when you lose, all that Mr. Food is Flandre's, yo!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "flandre.adult.s_contest_puff_raid_cocky_2",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "うー、 そんな に ほっぺ ふくらませて ばくはつ しちゃう よ！ はやく どいて わたしな ね！",
+   "chinese": "呜——脸鼓成这样小心直接炸掉哦！还是快让开把吃的交给芙兰吧呢！",
+   "english": "Uu—puff your cheeks any harder and you'll pop, yo! Better move aside and hand it over, ne!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "flandre.adult.s_contest_puff_raid_proud_1",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "うー、 ふらん の ほう が ずっと こわくて おおきい よ！ おとなしく たくわえ を だして ね！",
+   "chinese": "呜——怎么看都是芙兰更凶更大只哦！乖乖把存粮交出来吧呢！",
+   "english": "Uu—Flandre's way scarier and bigger, yo! Hand over the stash nicely, ne!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "flandre.adult.s_contest_puff_raid_plain_1",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "うー、 そこ を どいて よ！ おうち の ごはんさん、 ふらん に よこして ね！",
+   "chinese": "呜——快从这儿让开哦！窝里的饭先生交给芙兰吧呢！",
+   "english": "Uu—move out of the way, yo! Give Flandre the den's Mr. Food, ne!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "flandre.young.s_contest_puff_raid_cocky_1",
+   "species": "flandre",
+   "age": "young",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "うー、 おちび な ぷくー じゃ ぜんぜん たのしく ない よぅ！ はやく ごはんしゃん だして にぇ！",
+   "chinese": "呜——这么小气的噗咕一点都不好玩呢哦！快把饭鲜笋拿出来捏！",
+   "english": "Uu—a tiny puff like that isn't fun at all, yoo! Hand over Mr. Food, nye!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "flandre.young.s_contest_puff_raid_cocky_2",
+   "species": "flandre",
+   "age": "young",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "うー、 がんばって ふくらんで も むだ だ よぅ！ ふりゃん が ぜんぶ とっちゃう にぇ！",
+   "chinese": "呜——再使劲鼓脸也是白搭哦！芙兰全都要抢走咯捏！",
+   "english": "Uu—straining to puff up won't help, yoo! Furyan's taking everything, nye!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "flandre.young.s_contest_puff_raid_proud_1",
+   "species": "flandre",
+   "age": "young",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "うー、 ふりゃん に かてる わけ ない よぅ！ おうち の たべもの、 はやく よこせ にぇ！",
+   "chinese": "呜——谁能赢过芙兰呀哦！窝里的吃的快点交出来捏！",
+   "english": "Uu—nobody can beat Furyan, yoo! Give up the den's food already, nye!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "flandre.young.s_contest_puff_raid_plain_1",
+   "species": "flandre",
+   "age": "young",
+   "events": [
+    "contest_puff_raid"
+   ],
+   "japanese": "うー、 じゃま しない で よぅ！ そこ の ごはんしゃん、 ふりゃん の もの にぇ！",
+   "chinese": "呜——别挡着芙兰哦！那边的饭鲜笋归芙兰啦捏！",
+   "english": "Uu—don't get in the way, yoo! That Mr. Food belongs to Furyan, nye!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit puff standoff at resident den; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "reimu.adult.s_food_delight_bandit_cocky_1",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "むーしゃ むーしゃ…… うまぁっ！ よその すみか から とった ごはんさん、 みてる まえ で くう と かくべつ よ！",
+   "chinese": "嚼嚼……真香哦！从别的油窝里抢来的饭先生，当着住户的面吃进嘴里最痛快呢！",
+   "english": "Munch munch... so good! Eating Mr. Food snatched from another's den right while the owners watch tastes unbeatable, yo!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "reimu.adult.s_food_delight_bandit_cocky_2",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "あはっ、 なきそう な かお で みて て いい ね！ この あまあま な くちあたり、 れいむ の もの よ！",
+   "chinese": "啊哈，尽管哭丧着脸在旁边干看着吧呢！这口甜滋滋的滋味，全让灵梦吃下肚了哦！",
+   "english": "Aha, go ahead and stare with that teary face, ne! Every sweet bite belongs in Reimu's belly now, yo!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "reimu.adult.s_food_delight_bandit_proud_1",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "ふんっ、 よわっちい もちぬし を けちらして かみしめる ごちそう は さいこう ね！ もう ひとくち いく よ！",
+   "chinese": "哼，把软蛋屋主踩在脚下细嚼的大餐最过瘾呢！灵梦还要再来一口哦！",
+   "english": "Hmph, savoring a feast after brushing off weak owners is the best, ne! Going in for another bite, yo!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "reimu.adult.s_food_delight_bandit_plain_1",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "うん、 いい あじ ね！ すみか の たくわえ、 この ば で もりもり いただいちゃう よ！",
+   "chinese": "嗯，味道真不错呢！这窝里的存粮，灵梦就当场大口享用了哦！",
+   "english": "Mmm, great flavor, ne! Reimu's digging right into this den's stash on the spot, yo!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "reimu.young.s_food_delight_bandit_cocky_1",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "むーちゃ むーちゃ…… あまぁい ぢゃよ！ もちぬし の まえ で たべる ごはんしゃん、 たまらない にぇ！",
+   "chinese": "吧唧吧唧……搞甜搞甜惹哟！当着屋主的面啃抢来的饭鲜笋真爽歪歪捏！",
+   "english": "Nom nom... swee-swee, jayo! Munching Mr. Food right in front of the owner is the best, nye!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "reimu.young.s_food_delight_bandit_cocky_2",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "えへへ、 よだれ たらして みてて も あげない ぢゃよ！ れいみゅ の おくち で とろける にぇ！",
+   "chinese": "嘿嘿，就算看着流口水也一口不分给你惹哟！在灵梦嘴里都化开啦捏！",
+   "english": "Hehe, even if you drool watching, none for you, jayo! Melting right in Reimyu's mouth, nye!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "reimu.young.s_food_delight_bandit_proud_1",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "うまい ぢゃよ！ おうち の まえ で どうどう と かみしめる の、 つよい しょうこ にぇ！",
+   "chinese": "真香惹哟！就在窝门口堂堂正正大嚼一通，才叫本事硬捏！",
+   "english": "So good, jayo! Chowing down right at the den entrance proves how tough I am, nye!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "reimu.young.s_food_delight_bandit_plain_1",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "おいちい ぢゃよ！ よそ の たくわえ、 こん なに あまい なんて おどろき にぇ！",
+   "chinese": "好好吃惹哟！别窝攒的粮食居然这么甜，灵梦可吃爽了捏！",
+   "english": "Yummy, jayo! Didn't know another den's stash tasted this sweet, nye!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.adult.s_food_delight_bandit_cocky_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "うめえ ぜ！ じゅうにん が ぐずぐず してる すき に くらう めし は さいこう の あじ だ のぜ！",
+   "chinese": "太香了贼！趁着住户干瞪眼、当场嚼进嘴里的粮食才最够味贼！",
+   "english": "Damn tasty, ze! Chowing down right while the residents stand helpless tastes incredible, noze!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "marisa.adult.s_food_delight_bandit_cocky_2",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "がはは！ くやしい かお が いい おかず に なる ぜ！ この まりさ さま の まんぷく たいむ だ のぜ！",
+   "chinese": "嘎哈哈！你们这副不甘心的衰样正好下饭贼！现在是魔理沙大爷的饱餐时间贼！",
+   "english": "Gahaha! Your bitter faces make the best seasoning, ze! Time for Marisa-sama to feast, noze!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "marisa.adult.s_food_delight_bandit_proud_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "かった もの だけ が あじわえる うまさ だ ぜ！ おまえら の ぶん まで ぜんぶ くって やる のぜ！",
+   "chinese": "只有赢家才配尝到的好滋味贼！连你们那份魔理沙一并嚼光贼！",
+   "english": "A flavor only winners get to taste, ze! Marisa's eating your share too, noze!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.adult.s_food_delight_bandit_plain_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "うん、 ばっちり うまい ぜ！ すみか から とった ばかり で しんせん そのもの だ のぜ！",
+   "chinese": "嗯，香得够劲贼！刚从窝里掏出来的粮食新鲜得很贼！",
+   "english": "Mmm, hits the spot, ze! Freshly pulled straight from the den's stash, noze!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.young.s_food_delight_bandit_cocky_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "うまぁい だじぇ！ おうち の もちぬし が みて て も しった こと じゃ ない のじぇ！",
+   "chinese": "香喷喷嗒杰！屋主就在旁边盯着又怎样，照样大口啃惹杰！",
+   "english": "So yummy, daje! Don't care a bit if the owner's watching, Maricha eats anyway, je!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "marisa.young.s_food_delight_bandit_cocky_2",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "えっへん、 なきがお を み ながら くう と にばい おいしい だじぇ！ ざまあみろ のじぇ！",
+   "chinese": "哼哼，看着苦主哭鼻子下饭香翻倍嗒杰！活该只能看着惹杰！",
+   "english": "Hehe, eating while watching you sniffle tastes twice as good, daje! Serves you right, je!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "marisa.young.s_food_delight_bandit_proud_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "まりちゃ の はら に おさまる の が いちばん しっくり くる だじぇ！ ごきげん な あじ のじぇ！",
+   "chinese": "果然进到魔理沙彭彭里才算正主嗒杰！这味道真痛快惹杰！",
+   "english": "Fits best right inside Maricha's belly, daje! Awesome flavor, je!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.young.s_food_delight_bandit_plain_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "むーしゃ むーしゃ…… ごきげん だじぇ！ ぬくぬく たくわえ、 しっかり うまい のじぇ！",
+   "chinese": "嚼嚼……真痛快嗒杰！刚抢到手的存粮吃着就是香惹杰！",
+   "english": "Munch munch... awesome, daje! Freshly raided stash tastes real good, je!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "alice.adult.s_food_delight_bandit_cocky_1",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "ふふっ、 いなかもの が なきべそ を かく なか で いただく ごちそう は かくべつ わ！ とかいは の たしなみ ね！",
+   "chinese": "呵呵，听着乡下油抽鼻子，慢条斯理品尝的美味才格调满满哇！这就是都会派的享乐呢！",
+   "english": "Hehe, savoring a meal while country bumpkins sniffle nearby is exquisite, wa! Pure city-style refinement, ne!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "alice.adult.s_food_delight_bandit_cocky_2",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "あら、 じっと みつめられて も かえさ ない わ！ もう ありす の くち の なか です もの ね！",
+   "chinese": "哎呀，盯得再死我也不会吐出来哇！都进到爱丽丝嘴里嚼碎啦呢！",
+   "english": "Oh my, staring won't bring it back, wa! It's already melting in Alice's mouth, ne!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "alice.adult.s_food_delight_bandit_proud_1",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "じょうひん な ありす の した に こそ ふさわしい あじ わ！ あなたたち に は もったいない ごちそう ね！",
+   "chinese": "只有讲究体面的爱丽丝才配品出这滋味哇！留给你们糟蹋太可惜呢！",
+   "english": "A flavor truly worthy of refined Alice's palate, wa! Far too good to waste on you lot, ne!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "alice.adult.s_food_delight_bandit_plain_1",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "うん、 なかなか いける あじ わ。 すみか の たくわえ だけ あって くちあたり が いい ね！",
+   "chinese": "嗯，口感相当不错哇。不愧是囤在窝里的好货，吃起来真顺口呢！",
+   "english": "Mmm, quite a pleasant taste, wa. A den's finest stash goes down nicely, ne!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "alice.young.s_food_delight_bandit_cocky_1",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "おほほ、 うらやましく て なきそう わぁ！ ありちゅ の ほう が おいしく たべられる にょ！",
+   "chinese": "哦呵呵，羡慕得快哭出来了吧哇！还是爱丽丝吃起来才够体面哟！",
+   "english": "Ohoho, jealous enough to cry, waa! Arichu knows how to enjoy it better, nyo!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "alice.young.s_food_delight_bandit_cocky_2",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "みてる だけ で がまん しろ わぁ！ とかいは の おくち に ぜんぶ はいる にょ！",
+   "chinese": "只能干看着忍着吧哇！全都进了都会派爱丽丝的嘴里咯哟！",
+   "english": "Just watch and deal with it, waa! Going straight into city-style Arichu's mouth, nyo!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "alice.young.s_food_delight_bandit_proud_1",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "あまあま わぁ！ よわい もちぬし に は だせない ぜいたく な あじ にょ！",
+   "chinese": "好甜好甜哇！弱油屋主可尝不到这份豪华享受哟！",
+   "english": "Swee-swee, waa! A fancy treat weak owners don't deserve, nyo!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "alice.young.s_food_delight_bandit_plain_1",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "もぐもぐ…… おいしっ わぁ！ この ごはんしゃん、 ありちゅ の おきにいり にょ！",
+   "chinese": "嚼嚼……真好吃哇！这批饭鲜笋爱丽丝相当中意哟！",
+   "english": "Munch munch... delicious, waa! Arichu really likes this Mr. Food, nyo!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "chen.adult.s_food_delight_bandit_cocky_1",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "にゃはは！ ぽかん と してる ま に くち の なか だ よー！ あまく て たまらない よー！",
+   "chinese": "喵哈哈！趁你们呆住的工夫已经吞进嘴里啦哟——！甜滋滋得受不了哟——！",
+   "english": "Nyahaha! Already in Chen's mouth while you stood gaping, yoo! Too sweet to resist, yoo!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "chen.adult.s_food_delight_bandit_cocky_2",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "しゃーっ！ にらんで も むだ だ よー！ すみか の うまい ところ は ちぇん が かみしめる よー！",
+   "chinese": "嘶——！干瞪眼也咬不到橙一口哟——！窝里最香的口粮全由橙细细嚼啦哟——！",
+   "english": "Hisss! Glaring won't help, yoo! Chen's savoring the tastiest bit of your den, yoo!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "chen.adult.s_food_delight_bandit_proud_1",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "わかる よー、 うばった ごはんさん の うまさ は かくべつ だ よー！ ちぇん、 ごきげん だ よー！",
+   "chinese": "瓦卡鲁哟——，抢到嘴里的饭先生香得没法比哟——！橙现在得意死了哟——！",
+   "english": "Wakaru yoo—stolen Mr. Food tastes ten times better, yoo! Chen's on top of the world, yoo!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "chen.adult.s_food_delight_bandit_plain_1",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "むーしゃ むーしゃ…… うまぁい よー！ こっち の たくわえ、 なかなか いける よー！",
+   "chinese": "嚼嚼……真够味哟——！这窝囤的存粮嚼着挺带劲哟——！",
+   "english": "Munch munch... so tasty, yoo! This den's stash really hits the mark, yoo!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "chen.young.s_food_delight_bandit_cocky_1",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "にゃふん！ はやい もん がち だ よぅ！ め の まえ で ぺろり と くっちゃう よぅ！",
+   "chinese": "喵哼！手快有手慢无哟——！当着你们的面一口气嚼光光哟——！",
+   "english": "Nyafun! Finders keepers, yoo! Gobbling it all up right in front of you, yoo!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "chen.young.s_food_delight_bandit_cocky_2",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "おいしく て ほっぺ が おちそう だ よぅ！ もちぬし は みてる だけ に して おけ よぅ！",
+   "chinese": "好吃得腮帮都要掉下来了哟——！屋主就乖乖在旁边干看着吧哟——！",
+   "english": "So good my cheeks could melt, yoo! Owners just sit back and watch, yoo!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "chen.young.s_food_delight_bandit_proud_1",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "わかる よぅ、 かちほこって たべる ごはんしゃん、 さいこう に あまい よぅ！",
+   "chinese": "瓦卡呜哟——，赢下来现嚼的饭鲜笋真是甜透顶啦哟——！",
+   "english": "Wakau yoo—Mr. Food won in a raid tastes extra sweet, yoo!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "chen.young.s_food_delight_bandit_plain_1",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "むーちゃ むーちゃ…… うまぁい よぅ！ おなかいっぱい いただき だ よぅ！",
+   "chinese": "吧唧吧唧……好好吃哟——！橙可要大快朵颐吃个痛快哟——！",
+   "english": "Nom nom... yummy, yoo! Eating till Chen's stuffed, yoo!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "patchouli.adult.s_food_delight_bandit_cocky_1",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "むきゅ、 ざんねん な がら もう かみくだいて しまった わ。 じゅうにん の まえ で あじわう と ゆかい わ！",
+   "chinese": "姆啾，遗憾得很，已经进了帕秋莉嘴里嚼碎了哇。在苦主眼前品尝分外愉快哇！",
+   "english": "Mukyu, too bad—it's already chewed up, wa. Tasting it right before the residents is delightfully amusing, wa!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "patchouli.adult.s_food_delight_bandit_cocky_2",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "むきゅっ、 ほぞ を かむ すがた を ながめ ながら いただく ごはんさん は なおさら あまい わ！",
+   "chinese": "姆啾，看着你们干着急又无可奈何的样子，嘴里的饭先生格外香甜哇！",
+   "english": "Mukyu, Mr. Food tastes twice as sweet while watching you stew in regret, wa!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "patchouli.adult.s_food_delight_bandit_proud_1",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "むきゅ、 けんめい な とうし ね。 りょうしつ な たくわえ を そのまま いただく なんて こうりつ てき わ！",
+   "chinese": "姆啾，真是划算的买卖哇。连囤带嚼直接享用别窝的上等存粮，太有效率了哇！",
+   "english": "Mukyu, what a sound return, wa. Dining straight on a den's quality stock is sheer efficiency, wa!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "patchouli.adult.s_food_delight_bandit_plain_1",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "むきゅ、 たくわえ の ひんしつ は まずまず わ。 この ば で いただかせて もらう わ。",
+   "chinese": "姆啾，这批存粮的成色倒还不赖哇。那帕秋莉就在这儿受用了哇。",
+   "english": "Mukyu, acceptable stock quality, wa. Patchouli will dine on it right here, wa.",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "patchouli.young.s_food_delight_bandit_cocky_1",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "むきゅ、 みる だけ で くやしい わぁ！ ぱちゅ の おなか が いっぱい に なる にょ！",
+   "chinese": "姆啾，只能干看着是不是特憋屈哇！全都填进帕秋的彭彭里了哟！",
+   "english": "Mukyu, frustrates you just to watch, waa! Filling up Pachu's belly right now, nyo!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "patchouli.young.s_food_delight_bandit_cocky_2",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "むきゅっ、 とりかえす まえ に もう おいしい ところ は ぜんぶ のみこんだ わぁ！",
+   "chinese": "姆啾，等你们想抢回去之前，最香的部分早就被吞光啦哇！",
+   "english": "Mukyu, swallowed all the best bites before you could even try, waa!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "patchouli.young.s_food_delight_bandit_proud_1",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "むきゅ、 よそ の ごはんしゃん は いちだん と あまい わぁ！ まんぞく にょ！",
+   "chinese": "姆啾，别窝里的饭鲜笋嚼起来格外甜哇！帕秋满意得很哟！",
+   "english": "Mukyu, another den's Mr. Food is extra sweet, waa! Very satisfying, nyo!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "patchouli.young.s_food_delight_bandit_plain_1",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "むきゅ、 おいしく いただいてる わぁ。 けいさん どおり の ごちそう にょ。",
+   "chinese": "姆啾，正香香地嚼着呢哇。正合帕秋算计的一顿好饭哟。",
+   "english": "Mukyu, enjoying every bite, waa. A feast right on schedule, nyo.",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.miyo.adult.s_food_delight_bandit_cocky_1",
+   "species": "myon",
+   "quirk": "miyo",
+   "age": "adult",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "みょん！ かちとった ごはんさん を もちぬし の まぢか で くう の が いちばん うまい みょ！",
+   "chinese": "咪呦！把抢到手的饭先生当着屋主的近前大口嚼下，这才最过瘾妙！",
+   "english": "Myon! Feasting on hard-won Mr. Food right under the owner's nose tastes best, myo!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "myon.miyo.adult.s_food_delight_bandit_cocky_2",
+   "species": "myon",
+   "quirk": "miyo",
+   "age": "adult",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "みょっ！ にらむ だけ で て が だせ ぬ と は なさけない みょ！ ぜんぶ かみくだいて やる みょん！",
+   "chinese": "咪呦！只会干瞪眼连拦都不敢拦真没用妙！妖梦全给你们嚼碎吞了妙！",
+   "english": "Myo! Staring without daring to swing is pitiful, myo! Chewing every last bite, myon!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "myon.miyo.adult.s_food_delight_bandit_proud_1",
+   "species": "myon",
+   "quirk": "miyo",
+   "age": "adult",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "みょん！ しょうぶ の のち に いただく たくわえ は あじ が こい みょ！ みょん の ほまれ みょん！",
+   "chinese": "咪呦！拼赢之后吃进嘴的存粮滋味真醇厚妙！这是妖梦的战果妙！",
+   "english": "Myon! Stash savored after winning the standoff has rich flavor, myo! Myon's spoils, myon!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.miyo.adult.s_food_delight_bandit_plain_1",
+   "species": "myon",
+   "quirk": "miyo",
+   "age": "adult",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "みょん！ この みょん の くち に はいった から に は もどら ぬ みょ！ うまい みょん！",
+   "chinese": "咪呦！进了妖梦嘴里的粮食可就吐不回去了妙！味道真足妙！",
+   "english": "Myon! Once in Myon's mouth, it's never coming back, myo! Tasty indeed, myon!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.miyo.young.s_food_delight_bandit_cocky_1",
+   "species": "myon",
+   "quirk": "miyo",
+   "age": "young",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "みょん！ まけた かお を み ながら もぐもぐ する の、 ゆかい だ みょ！",
+   "chinese": "咪呦！看着手下败将的衰样嚼着吃，痛快极了妙！",
+   "english": "Myon! Munching while watching the losers' faces feels great, myo!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "myon.miyo.young.s_food_delight_bandit_cocky_2",
+   "species": "myon",
+   "quirk": "miyo",
+   "age": "young",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "みょっ！ おいしい ところ は みょん が ぜんぶ くっちゃう みょん！ みて おれ みょ！",
+   "chinese": "咪呦！最香的尖货全归妖梦嚼光咯妙！好好看着妙！",
+   "english": "Myo! Myon's gobbling all the best bits, myon! Watch close, myo!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "myon.miyo.young.s_food_delight_bandit_proud_1",
+   "species": "myon",
+   "quirk": "miyo",
+   "age": "young",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "みょん！ ぼうさん の おかげ で ありつけた ごちそう だ みょ！ さいこう みょん！",
+   "chinese": "咪呦！多亏木棍先生撑腰才抢到这顿大餐妙！绝顶美味妙！",
+   "english": "Myon! Thanks to Mr. Stick we earned this feast, myo! The best, myon!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.miyo.young.s_food_delight_bandit_plain_1",
+   "species": "myon",
+   "quirk": "miyo",
+   "age": "young",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "みょん！ あまく て ちから が わく みょ！ えんりょ なく ぜんぶ いただく みょん！",
+   "chinese": "咪呦！又甜又有劲道妙！妖梦就不客气全吃光啦妙！",
+   "english": "Myon! Sweet and energizing, myo! Eating every bite without holding back, myon!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.kinbao.adult.s_food_delight_bandit_cocky_1",
+   "species": "myon",
+   "quirk": "kinbao",
+   "age": "adult",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "ちーんぽ！ おまえら の まえ で ぐちゃぐちゃ かみくだいて くう めし が いちばん うめえ よ！",
+   "chinese": "金寶！就在你们眼皮底下吧唧吧唧嚼碎吞掉才最爽哦！",
+   "english": "Chinpo! Chowing down loud right under your noses tastes way better, yo!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "myon.kinbao.adult.s_food_delight_bandit_cocky_2",
+   "species": "myon",
+   "quirk": "kinbao",
+   "age": "adult",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "ちーんぽ！ くやしかったら くち の なか から とりかえして みろ よ！ もう はら の なか だ よ！",
+   "chinese": "金寶！不服气来我嘴里抢回去啊哦！已经全进彭彭里了哦！",
+   "english": "Chinpo! Mad? Try pulling it out of my mouth, yo! Already down the hatch!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "myon.kinbao.adult.s_food_delight_bandit_proud_1",
+   "species": "myon",
+   "quirk": "kinbao",
+   "age": "adult",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "ちーんぽ！ この ようむ が ぶんどった ごちそう だ よ！ あじ も ばつぐん だ よ！",
+   "chinese": "金寶！这可是妖梦硬抢下来的大餐哦！味道带劲得很哦！",
+   "english": "Chinpo! A feast this Youmu took by force, yo! Hits the spot big time!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.kinbao.adult.s_food_delight_bandit_plain_1",
+   "species": "myon",
+   "quirk": "kinbao",
+   "age": "adult",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "ちーんぽ！ こいつ は かなり うめえ よ！ すみか ごと まんぷく に させて もらう よ！",
+   "chinese": "金寶！这批存粮还真香得很哦！直接吃个肚圆再说哦！",
+   "english": "Chinpo! This stuff's actually really good, yo! Filling right up on the spot!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.kinbao.young.s_food_delight_bandit_cocky_1",
+   "species": "myon",
+   "quirk": "kinbao",
+   "age": "young",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "ちーんぽ！ ほそぼそ みて て も ひとくち も わけて やら ねえ だよぅ！ うまぁい よぅ！",
+   "chinese": "金寶！瞅得再紧一口也不分给你们哦！香死啦哦！",
+   "english": "Chinpo! Stare all you want, not sharing one bite, yoo! So good!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "myon.kinbao.young.s_food_delight_bandit_cocky_2",
+   "species": "myon",
+   "quirk": "kinbao",
+   "age": "young",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "ちーんぽ！ よわっちい もちぬし が ためた えさ、 かわりに ぜんぶ くって やる よぅ！",
+   "chinese": "金寶！弱油屋主辛辛苦苦攒的粮，窝替你们全造光啦哦！",
+   "english": "Chinpo! Eating all the food you weak owners hoarded for ya, yoo!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "myon.kinbao.young.s_food_delight_bandit_proud_1",
+   "species": "myon",
+   "quirk": "kinbao",
+   "age": "young",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "ちーんぽ！ がつがつ くえる ごはんしゃん、 たまら ねえ だよぅ！ つよい って いい な よぅ！",
+   "chinese": "金寶！大口啃抢来的饭鲜笋太带劲啦哦！强就是爽啊哦！",
+   "english": "Chinpo! Scarfing down raided Mr. Food rules, yoo! Being tough is awesome!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.kinbao.young.s_food_delight_bandit_plain_1",
+   "species": "myon",
+   "quirk": "kinbao",
+   "age": "young",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "ちーんぽ！ うめえ な よぅ！ ほっぺ いっぱい ほおばって まんぞく だよぅ！",
+   "chinese": "金寶！真香啊哦！塞满一嘴嚼得真舒坦哦！",
+   "english": "Chinpo! Real tasty, yoo! Cheeks stuffed full and feeling good!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "remilia.adult.s_food_delight_bandit_cocky_1",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "うー、 ざこ ども が ふるえる なか で あじわう ほうしゅ の あじ は こたえられ ぬ のだ！ うまい のだ！",
+   "chinese": "呜——看着弱油们瑟瑟发抖，当场品尝的战利品真是美味绝伦咚！真香咚！",
+   "english": "Uu—tasting spoils while weaklings tremble nearby is intoxicating, don! Delicious, don!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "remilia.adult.s_food_delight_bandit_cocky_2",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "うー、 ほお を ぬらして ながめる が いい のだ！ おまえら の ごはんさん は すべて れみりあ の もの な のだ！",
+   "chinese": "呜——尽管挂着泪水干看着吧咚！你们的饭先生全归本蕾米莉亚吃下肚了咚！",
+   "english": "Uu—weep and watch all you want, don! Your Mr. Food is all inside Remilia now, don!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "remilia.adult.s_food_delight_bandit_proud_1",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "うー、 けっか は とっくに きまって おった のだ！ この れみりあ に ふさわしい ごちそう な のだ！",
+   "chinese": "呜——胜负早就注定了咚！正合本蕾米莉亚排场的丰盛供品咚！",
+   "english": "Uu—the verdict was decided long ago, don! A feast worthy of Remilia herself, don!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "remilia.adult.s_food_delight_bandit_plain_1",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "うー、 なかなかの あじ な のだ！ この すみか の たくわえ、 たしか に うけとった のだ！",
+   "chinese": "呜——滋味相当不错咚！这窝里的存粮，本蕾米莉亚确实收下享用了咚！",
+   "english": "Uu—quite a fine taste, don! Remilia gladly accepts and enjoys this den's stash, don!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "remilia.young.s_food_delight_bandit_cocky_1",
+   "species": "remilia",
+   "age": "young",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "うー、 ないて みて ても かえさ ぬ なのだ！ れみりゃ が ぺろり と くっちゃう どん！",
+   "chinese": "呜——哭着干看也别想拿回去咚！蕾米莉亚一口气全吃光光咚！",
+   "english": "Uu—cry all you want, you're not getting it back, nanoda! Remirya's eating it all, don!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "remilia.young.s_food_delight_bandit_cocky_2",
+   "species": "remilia",
+   "age": "young",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "うー、 ざこ の たくわえ なのに おいしい なのだ！ め の まえ で たべて やる どん！",
+   "chinese": "呜——弱油攒的东西居然还挺香甜咚！偏要当着你们的面大嚼特嚼咚！",
+   "english": "Uu—tasty stuff for a weakling's stash, nanoda! Eating it right in your face, don!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "remilia.young.s_food_delight_bandit_proud_1",
+   "species": "remilia",
+   "age": "young",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "うー、 れみりゃ の おくち が いちばん よろこんで おる なのだ！ さいこう の ごちそう どん！",
+   "chinese": "呜——进了蕾米莉亚嘴里才算物尽其用咚！真是绝佳的大餐咚！",
+   "english": "Uu—Remirya's mouth appreciates this best, nanoda! A top-notch feast, don!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "remilia.young.s_food_delight_bandit_plain_1",
+   "species": "remilia",
+   "age": "young",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "うー、 あまい なのだ！ おうち の ごはんしゃん、 おいしく もらった どん！",
+   "chinese": "呜——好甜咚！窝里的饭鲜笋，蕾米莉亚就痛快吃下啦咚！",
+   "english": "Uu—so sweet, nanoda! Happily eating the den's Mr. Food, don!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "flandre.adult.s_food_delight_bandit_cocky_1",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "うー、 なきがお の もちぬし が みて る なか で もぐもぐ する の、 とっても たのしい ね！ あまあま よ！",
+   "chinese": "呜——被哭丧着脸的屋主盯着嚼东西，简直太有趣啦呢！甜得不得了哦！",
+   "english": "Uu—munching while the weeping owner watches is super fun, ne! So sweet, yo!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "flandre.adult.s_food_delight_bandit_cocky_2",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "うー、 ほらほら、 おうち の ごはんさん が どんどん なくなっちゃう よ！ おいしく て とまらない ね！",
+   "chinese": "呜——快看快看，窝里的饭先生一口接一口没掉啦哦！香得根本停不下来呢！",
+   "english": "Uu—look, look, the den's Mr. Food is disappearing bite by bite, yo! Too yummy to stop, ne!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "flandre.adult.s_food_delight_bandit_proud_1",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "うー、 ふらん が かちとった ごちそう だ もの、 あじ が ぜんぜん ちがう よ！ さいこう ね！",
+   "chinese": "呜——这可是芙兰赢下来的大餐，嚼起来滋味完全不一样哦！太棒啦呢！",
+   "english": "Uu—a feast Flandre won tastes completely different, yo! The absolute best, ne!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "flandre.adult.s_food_delight_bandit_plain_1",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "うー、 もぐもぐ…… とろけそう に あまい よ！ すみか の たべもの、 おいしい ね！",
+   "chinese": "呜——嚼嚼……甜得都要化掉啦哦！这窝藏的吃的真香呀呢！",
+   "english": "Uu—munch munch... meltingly sweet, yo! This den's food is delicious, ne!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "flandre.young.s_food_delight_bandit_cocky_1",
+   "species": "flandre",
+   "age": "young",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "うー、 みてて も ひとくち も やら ない よぅ！ ふりゃん が ぜんぶ かみくだく にぇ！",
+   "chinese": "呜——盯得再牢一口也不分给你哦！芙兰全都要嚼进嘴里咯捏！",
+   "english": "Uu—stare all you want, not giving you one bite, yoo! Furyan's chewing it all up, nye!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "flandre.young.s_food_delight_bandit_cocky_2",
+   "species": "flandre",
+   "age": "young",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "うー、 くやしがってる かお が おもしろい よぅ！ ごはんしゃん が いっぱい くち に はいる にぇ！",
+   "chinese": "呜——气鼓鼓又干瞪眼的样子好好玩哦！饭鲜笋大口大口全进嘴啦捏！",
+   "english": "Uu—that frustrated face is hilarious, yoo! Shoving Mr. Food right in, nye!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "flandre.young.s_food_delight_bandit_proud_1",
+   "species": "flandre",
+   "age": "young",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "うー、 ふりゃん が いちばん つよい から おいしい の ひとりじめ だ よぅ！ たのしい にぇ！",
+   "chinese": "呜——因为芙兰最凶，好吃的全归我独占啦哦！好玩极了捏！",
+   "english": "Uu—Furyan's the strongest, so all the yummy treats are mine alone, yoo! So fun, nye!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "flandre.young.s_food_delight_bandit_plain_1",
+   "species": "flandre",
+   "age": "young",
+   "events": [
+    "food_delight_bandit"
+   ],
+   "japanese": "うー、 あまあま だ よぅ！ おうち の たべもの、 いっぱい たべちゃう にぇ！",
+   "chinese": "呜——搞甜搞甜的哦！把窝里的吃的统统吃进彭彭里捏！",
+   "english": "Uu—swee-swee, yoo! Eating loads of the den's food right now, nye!",
+   "origin": "project-original",
+   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "variant": "plain"
   }
  ]
 }

@@ -33,13 +33,13 @@ public final class EcologyPresentation {
         return Moments.face(Moments.select("conditions", key, ""), 0, "");
     }
 
-    /** The rough resting look of a free adult band member's band role ("" for any other body). */
+    /** The look of a free adult band member: its fierce role look on the march or facing a target, its calm look safe at rest. */
     public static String bandRestFace(YukkuriEntity e) {
         String rest = BanditLook.restCondition(e);
         return rest == null ? "" : condition(rest);
     }
 
-    /** The look a band member hurries through the first drops with: the smug sneer of a boss or cocky member, else the braced glare. */
+    /** The look a band member hurries through the first drops with: the smug sneer of the leader, else the braced glare. */
     public static String bandHurryFace(YukkuriEntity e) {
         return condition("band_smug".equals(BanditLook.restCondition(e)) ? "band_smug" : "band_thinking");
     }
@@ -110,6 +110,11 @@ public final class EcologyPresentation {
             String id = moment(behavior);
             long start = id.equals(e.getMomentId()) ? e.getAnimationStartTick() : e.getBehaviorStartTick();
             return Moments.face(id, Math.max(0, e.level().getGameTime() - start) / 20f, HungerFace.worst());
+        }
+        // A raider on a den raid wears its band's fierce look while it charges and grabs, never the hungry drool of a beggar.
+        if (e.life().raidDen() != null) {
+            String look = bandRestFace(e);
+            if (!look.isEmpty()) return look;
         }
         var state = hungerState(e);
         String face = Behaviors.FORAGE_SEEK.equals(behavior)

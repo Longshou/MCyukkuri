@@ -58,6 +58,8 @@ final class DenRaid implements MotorOwner {
     private int bites;
     private Action snatch;
     private boolean snatchDone, lootEaten, failed, crew, waiting;
+    /** The real drop of the stolen mouthful put down for a puff stand-off: still this thief's claim until the verdict. */
+    private ItemEntity setDown;
     private String signal, victory;
     /** The crew this scout really saw with it on this raid (目击原则): a body it never perceived is no reason to dare. */
     private final Set<UUID> crewSeen = new HashSet<>();
@@ -91,7 +93,7 @@ final class DenRaid implements MotorOwner {
     private boolean droppedFood() {
         double reach = body.life().foodNoticeRange();
         return EventHooks.canEntityGrief(level(), body) && !level().getEntitiesOfClass(ItemEntity.class,
-                body.getBoundingBox().inflate(reach), item -> item.isAlive() && body.distanceToSqr(item) <= reach * reach
+                body.getBoundingBox().inflate(reach), item -> item.isAlive() && !item.hasPickUpDelay() && body.distanceToSqr(item) <= reach * reach
                         && body.life().seeksFood(item.getItem()) && !body.life().foodRejected(item)
                         && Senses.sees(body, item, Cue.Need.FOOD)).isEmpty();
     }
@@ -358,14 +360,17 @@ final class DenRaid implements MotorOwner {
     }
 
     /** Out-puffed at the heap: the mouthful is put down where the thief stands (a real drop its keeper can pick up) and the thief
-     *  runs, this den avoided and the camp moving on. A world that refuses the drop leaves the thief holding it; the defeat and
-     *  the retreat still stand. */
+     *  runs, this den avoided and the camp moving on. A mouthful already put down for the stand-off is handed over in place; a
+     *  world that refuses the drop leaves the thief holding it, and the defeat and the retreat still stand. */
     void repelled(YukkuriEntity keeper) {
         // Fleeing ends the raid by itself (Life.interrupt -> stop clears the den), so the site and the watching crew it sends
         // home are taken while the raid still knows them.
         var site = den;
         var watchers = crewSeeing();
-        var dropped = mouth().releaseFirst(LOOT, 20);
+        var dropped = setDown;
+        setDown = null;
+        if (dropped != null && dropped.isAlive()) dropped.setPickUpDelay(20);
+        else dropped = mouth().releaseFirst(LOOT, 20);
         GameplayLog.event(body, "settlement", "den raid repelled den={} keeper={} dropped={}", site, keeper.getUUID(), dropped != null);
         if (dropped != null) keeper.habitat().lootReleased(dropped);
         carryUntil = 0;
@@ -379,10 +384,42 @@ final class DenRaid implements MotorOwner {
         }
     }
 
-    /** The stand-off is won: the escape clock starts over, the stand-off having used up the carry time, and the crew that watched gloats. */
+    /** The stand-off is won: the mouthful put down beside it is taken back into the free mouth, the escape clock starts over,
+     *  the stand-off having used up the carry time, and the crew that watched gloats. */
     void held() {
+        reclaimStandOff();
         carryUntil = now() + 300;
         for (var mate : crewSeeing()) Performances.play(mate, "joy.bandit_raid_win", band(mate, mate.mind().pick("bandit_gloat", "mine")));
+    }
+
+    /** The stand-off opens: the stolen mouthful held between the lips is put down on supported ground beside the thief, still
+     *  its own (pick-up blocked past the longest bout) until the verdict; the mouth is then free to puff. A world that refuses the
+     *  drop leaves it in the mouth. */
+    void standOff() {
+        if (setDown != null || mouth().purpose() != LOOT) return;
+        var drop = mouth().releaseFirst(LOOT, Contest.PUFF_BOUT_TICKS + 20);
+        if (drop == null) {
+            GameplayLog.event(body, "settlement", "den raid standoff setdown refused item={}", mouth().stack(LOOT).getItem());
+            return;
+        }
+        setDown = drop;
+        GameplayLog.event(body, "settlement", "den raid standoff setdown item={} count={} drop={} delay={} claimed={}",
+                drop.getItem().getItem(), drop.getItem().getCount(), drop.getUUID(), Contest.PUFF_BOUT_TICKS + 20, body.getUUID());
+    }
+
+    /** The stand-off ended without a verdict: the mouthful put down is taken back into the free mouth, if it still lies there. */
+    void standOffEnded() { reclaimStandOff(); }
+
+    /** Reclaims the real drop put down for a stand-off in the same tick the mouth takes it; a drop already gone stays gone. */
+    private void reclaimStandOff() {
+        if (setDown == null) return;
+        var drop = setDown;
+        setDown = null;
+        if (!drop.isAlive() || mouth().purpose() != null || !mouth().freeForExternalWork()) return;
+        var stack = drop.getItem().copy();
+        drop.discard();
+        mouth().set(LOOT, stack);
+        GameplayLog.event(body, "settlement", "den raid standoff reclaim item={} count={} drop={}", stack.getItem(), stack.getCount(), drop.getUUID());
     }
 
     private List<YukkuriEntity> crewSeeing() {
@@ -498,6 +535,10 @@ final class DenRaid implements MotorOwner {
 
     void stop() {
         if (den == null) return;
+        if (setDown != null) {
+            if (setDown.isAlive()) setDown.setPickUpDelay(20);
+            setDown = null;
+        }
         cancelSnatch("den_raid_stopped");
         lootEaten = false;
         lastStand = null;

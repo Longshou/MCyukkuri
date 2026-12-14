@@ -13,12 +13,12 @@
     "scripts/face_catalog_data.py": "54e141e05b7b9482652626d3df7284dc70f713e5",
     "scripts/presentation_literal.py": "0fedd443810b64f292ff3fa1a02f76f829aa713d",
     "src/main/java/io/github/longshou/mcyukkuri/entity/YukkuriAction.java": "35c9c7a470a37ec1062eba69cfa03cb093069e01",
-    "src/main/java/io/github/longshou/mcyukkuri/entity/presentation/PresentationArbiter.java": "aa17e83b204e80db0eb7328b4465c68e20a9e2c9"
+    "src/main/java/io/github/longshou/mcyukkuri/entity/presentation/PresentationArbiter.java": "e670e8bb084dabae197f753cf667a0a2fa722a17"
   },
   "inputs": {
     "buckets": {
       "scripts/": "34f90368a6d1b09419fd0461616d22b42b5679245a090cfb3e66c04e10d6d6cf",
-      "src/main/java/io/github/longshou/": "4a5c09d3f561cbcaf0a7b125032e0cbcb4a4f01b6cf0d7e54113316d03fb977f"
+      "src/main/java/io/github/longshou/": "b52dbc1a93016081b92e328a91343b31685913db6dd61ff98bac6e2eb5f29988"
     }
   },
   "outputs": {
@@ -32,7 +32,7 @@
   "reads": {
     "buckets": {
       "scripts/": "34f90368a6d1b09419fd0461616d22b42b5679245a090cfb3e66c04e10d6d6cf",
-      "src/main/java/io/github/longshou/": "4a5c09d3f561cbcaf0a7b125032e0cbcb4a4f01b6cf0d7e54113316d03fb977f",
+      "src/main/java/io/github/longshou/": "b52dbc1a93016081b92e328a91343b31685913db6dd61ff98bac6e2eb5f29988",
       "standards/yukkuri-library/expressions/": "383c7207098f589e18a6dd707471d331dc070d2ae75ef26b9b6addb4000f7cb0"
     }
   },
@@ -55,7 +55,7 @@
     "src/main/java/io/github/longshou/mcyukkuri/dialogue": "ce17d7703026",
     "src/main/java/io/github/longshou/mcyukkuri/entity": "05c316e94a4a",
     "src/main/java/io/github/longshou/mcyukkuri/entity/component": "e58cc350dcd6",
-    "src/main/java/io/github/longshou/mcyukkuri/entity/presentation": "0d2556d41358",
+    "src/main/java/io/github/longshou/mcyukkuri/entity/presentation": "f745c7057318",
     "src/main/java/io/github/longshou/mcyukkuri/event": "e742cdfc7a07",
     "src/main/java/io/github/longshou/mcyukkuri/explore": "2b5f4e9e21f5",
     "src/main/java/io/github/longshou/mcyukkuri/family": "66ec8ca8fe41",

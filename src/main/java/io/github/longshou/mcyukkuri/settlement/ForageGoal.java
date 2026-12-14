@@ -108,7 +108,7 @@ public final class ForageGoal extends Goal {
     }
     @Override public boolean canUse() {
         if (entity.isPassenger() || entity.profile().houseBody() || entity.family().awaitingLanding() || entity.life().mealTicks() > 0
-                || entity.life().isSleeping() || entity.isInWaterOrBubble()
+                || entity.life().isSleeping() || entity.isInWaterOrBubble() || entity.groupInteraction().active()
                 || !EventHooks.canEntityGrief(level(), entity) || !grazes()) return false;
         if (!entity.life().canEat()) return false;
         if (SettlementSeasons.forageBlocked(entity) || feedsChildFirst() || yieldsToMarch() || entity.forageTrip().provisioningFirst()) return false;
@@ -306,7 +306,7 @@ public final class ForageGoal extends Goal {
         GameplayLog.limited(entity,"forage","start",1200,"food search started target={} nutrition={}",target,entity.life().nutrition());
     }
     @Override public boolean canContinueToUse() {
-        if (yieldsToMarch()) return false;
+        if (yieldsToMarch() || entity.groupInteraction().active()) return false;
         return running && entity.life().mealTicks() == 0 && !entity.life().isSleeping() && !entity.family().awaitingLanding() && entity.life().canEat()
                 && (target != null || entity.life().nutrition() < 30 && !searchedOut())
                 && !SettlementSeasons.forageBlocked(entity) && !feedsChildFirst() && !entity.forageTrip().provisioningFirst()
