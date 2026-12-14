@@ -141,7 +141,7 @@ ANGRY_EVENTS = {
     'wait_again_puff', 'wait_again_shrug', 'wake_grumpy',
     'wake_shout', 'wake_peer_grumpy', 'wake_stay', 'wake_defy',
     'kin_charge', 'kin_charge_more', 'jealous_puff', 'jealous_shove',
-    'corpse_guard_drive', 'corpse_eater_defiant', 'kin_died_cold',
+    'corpse_guard_drive', 'corpse_eater_defiant', 'kin_died_cold', 'contest_puff_raid',
 }
 SAD_EVENTS = {
     'hungry', 'famine', 'cold', 'mourn_miss', 'mourn_recall', 'mourn_sob', 'mourn_sob_cold', 'family_died',
@@ -181,7 +181,7 @@ PROUD_EVENTS = {
     'contest_won_toy', 'sumo_win', 'home_declare', 'grown', 'exam_pass',
     'lesson_praised', 'deibu_developed', 'doll_snatch_claim',
     'ask_good_proud', 'ask_good_bluff', 'dish_guard_claim',
-    'explore_return', 'bandit_gloat', 'narrate_steal_bold', 'addr_band_boss',
+    'explore_return', 'bandit_gloat', 'narrate_steal_bold', 'addr_band_boss', 'food_delight_bandit',
 }
 CHEERFUL_EVENTS = {
     'fed', 'food_found', 'food_delight', 'glow', 'glow_hum', 'awake', 'nuzzle',
