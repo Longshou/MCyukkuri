@@ -123,6 +123,13 @@ public final class PredatorPlayMove {
         return 10 + (int) Math.round(6 * Temperament.ramp(selfControl, 20, 85));
     }
 
+    /** How long a hunter lingers watching the prey it has just swatted once the prey is back on its feet, ticks: 24..48
+     *  (1.2..2.4 s), longer for a patient hunter (self-control) and a little longer for a warmer one (friendliness); the
+     *  whole time the prey is still down and struggling it keeps watching. */
+    public static int swatWatchTicks(int selfControl, int friendliness) {
+        return 24 + (int) Math.round(16 * Temperament.ramp(selfControl, 20, 85) + 8 * Temperament.ramp(friendliness, 20, 85));
+    }
+
     /** The low escort height a nip comes in at over the prey's own ground, 1.5..2.2 blocks (project design: low and
      *  close, never the hunting stoop's climb): a bolder hunter skims lower. */
     public static double nipHeight(int boldness) { return 2.2 - .7 * Temperament.ramp(boldness, 36, 90); }

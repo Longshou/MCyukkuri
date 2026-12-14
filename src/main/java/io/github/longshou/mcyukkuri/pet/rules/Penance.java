@@ -233,8 +233,9 @@ public final class Penance {
         if (!reported && pending.isEmpty() && now - beatAt >= 2) report();
         long age = now - beatAt;
         // The startle is not a choice, and a struggle plays out once begun: neither takes another answer (nor does the settling after the verdict).
+        // A confession's opening bow also finishes its line before an answer already given takes effect.
         boolean playing = phase == Phase.STARTLE || phase == Phase.AFRAID || phase == Phase.TORN || phase == Phase.ACT || phase == Phase.RESOLVE
-                || phase == Phase.SETTLE;
+                || phase == Phase.SETTLE || phase == Phase.BOW;
         if (verdict != null && !playing) {
             answer();
             return;
@@ -243,7 +244,8 @@ public final class Penance {
             case STARTLE -> { if (age >= STARTLE_TICKS && (verdict != null || line.isEmpty() || spent(now, age))) { if (verdict != null) answer(); else posture(); } }
             case MUTTER -> { if (spent(now, age)) excuse(); }
             case PLEA -> { if (spent(now, age)) { if (beat.equals("apology")) apologyFollows(); else lieLow(); } }
-            case EXCUSE, VOW, BOW -> { if (spent(now, age)) lieLow(); }
+            case EXCUSE, VOW -> { if (spent(now, age)) lieLow(); }
+            case BOW -> { if (spent(now, age)) { if (verdict != null) answer(); else lieLow(); } }
             case BOAST_SHOW -> { if (spent(now, age)) boastExpect(); }
             case BOAST_EXPECT -> { if (spent(now, age)) lieLow(); }
             case WAIT -> { if (now >= waitUntil) resolve(); else if (spent(now, age)) lieLow(); }
@@ -386,7 +388,14 @@ public final class Penance {
     /** A stand on the owner's side of the child where it is now (a scolded child runs, so the stand follows it). */
     private Vec3 shieldStand() {
         standFor = child.position();
-        return SurfaceApproach.beside(pet, standFor, (pet.getBbWidth() + child.getBbWidth()) / 2 + .1, child, this::inFront);
+        // The owner stands between the mother and the far-side stand as often as not: the stand keeps clear of the owner
+        // and the search routes round that body so the parent does not push into them.
+        return SurfaceApproach.beside(pet, standFor, (pet.getBbWidth() + child.getBbWidth()) / 2 + .1, owner,
+                at -> inFront(at) && !overlapsChild(at));
+    }
+
+    private boolean overlapsChild(Vec3 at) {
+        return pet.getBoundingBox().move(at.subtract(pet.position())).deflate(.005).intersects(child.getBoundingBox());
     }
 
     private void acting(long now, long age) {
@@ -396,7 +405,7 @@ public final class Penance {
         }
         if (stand != null) {
             var result = struggle == StruggleOdds.Choice.ESCAPE ? SurfaceApproach.retreatResult(pet, stand, owner, .9)
-                    : SurfaceApproach.walkResult(pet, stand, child, .9);
+                    : SurfaceApproach.walkResult(pet, stand, owner, .9);
             if (result == SurfaceApproach.Result.ARRIVED || result == SurfaceApproach.Result.BLOCKED) {
                 GameplayLog.event(pet, "rules", "penance step end result={} after={} gap={} toward={}", result, age,
                         pet.distanceTo(struggle == StruggleOdds.Choice.ESCAPE ? owner : child), struggle == StruggleOdds.Choice.ESCAPE ? "owner" : "child");
