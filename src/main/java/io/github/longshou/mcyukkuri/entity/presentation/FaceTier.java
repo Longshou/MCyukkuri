@@ -59,8 +59,9 @@ public final class FaceTier {
 
     /**
      * Rule 4 admission of a reaction: an urgent event or an open slot takes it; while the face's own line is still sounding a plain
-     * reaction waits (dropped, not queued); a performance row and a deferred line that waits for its turn in the speech gap pass;
-     * otherwise the incoming tier must not be lower and a bound beat is never replaced.
+     * face reaction waits (dropped, not queued; {@code row}: a performance row or a reaction that carries its own clip/motion beat,
+     * {@code waitsForTurn}: a deferred line that waits for its turn in the speech gap, both pass); otherwise the incoming tier must
+     * not be lower and a bound beat is never replaced.
      */
     public static boolean displaces(boolean urgent, boolean open, boolean row, boolean waitsForTurn, boolean speaking, boolean bound,
                                     Tier running, Tier incoming) {

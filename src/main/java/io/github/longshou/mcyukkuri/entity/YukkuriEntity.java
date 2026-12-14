@@ -1232,7 +1232,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
 
     private boolean armedReactionDelayed(YukkuriAction action, String expression, String event, int ticks, int speechDelayTicks,
                                          YukkuriAction follow, String style, java.util.function.Consumer<Boolean> spoken, boolean waitsForTurn) {
-        if (level().isClientSide || !displaces(FaceTier.Tier.ofTicks(ticks), urgent(event), false, waitsForTurn)) return false;
+        if (level().isClientSide || !displaces(FaceTier.Tier.ofTicks(ticks), urgent(event), action != null, waitsForTurn)) return false;
         startReaction(expression, event, ticks);
         reactionAction = action;
         reactionAfter = follow;
@@ -1443,7 +1443,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     /** An ordinary reaction pose whose line is addressed to {@code listener} via {@link SpeechAddress}. */
     public boolean showReaction(YukkuriAction action, String expression, String dialogue, Entity listener) {
         int clipTicks = Math.max(1, (int) Math.ceil(action.duration() * 20));
-        if (level().isClientSide || !displaces(FaceTier.Tier.ofTicks(clipTicks), urgent(dialogue))) return false;
+        if (level().isClientSide || !displaces(FaceTier.Tier.ofTicks(clipTicks), urgent(dialogue), true)) return false;
         startReaction(expression, dialogue, clipTicks);
         speakTo(reactionEvent, listener);
         reactionAction = action;
@@ -1462,7 +1462,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
 
     /** A clip reaction whose line is picked in {@code style} when non-null and addressed to {@code listener}. */
     public boolean showReaction(YukkuriAction action, String expression, String dialogue, int clipTicks, FaceTier.Tier tier, Entity listener, String style) {
-        if (level().isClientSide || !displaces(tier, urgent(dialogue))) return false;
+        if (level().isClientSide || !displaces(tier, urgent(dialogue), true)) return false;
         startReaction(expression, dialogue, clipTicks, tier, personalHold(tier, expression));
         speakInternal(reactionEvent, speechTier(), style, 0, true, null, humanRelation(listener));
         reactionAction = action;
@@ -1471,7 +1471,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
 
     /** A reaction with a timed line at the start of the clip. */
     public void showReactionCue(YukkuriAction action, String expression, String event) {
-        if (level().isClientSide || !displaces(FaceTier.Tier.ofTicks(action.durationTicks()), urgent(event))) return;
+        if (level().isClientSide || !displaces(FaceTier.Tier.ofTicks(action.durationTicks()), urgent(event), true)) return;
         startReaction(expression, event, action.durationTicks());
         reactionAction = action;
         speakCue(event);
@@ -1493,7 +1493,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     /** As {@link #showAmbient(String, String, int)}, as a clip with a timed line at its start. */
     public boolean showAmbientCue(YukkuriAction action, String expression, String event) {
         if (ambientDropped(expression) || level().isClientSide
-                || !displaces(FaceTier.Tier.ofTicks(action.durationTicks()), urgent(event))) return false;
+                || !displaces(FaceTier.Tier.ofTicks(action.durationTicks()), urgent(event), true)) return false;
         showReactionCue(action, expression, event);
         decorate();
         return true;
