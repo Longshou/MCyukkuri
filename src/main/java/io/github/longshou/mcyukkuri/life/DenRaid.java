@@ -179,13 +179,15 @@ final class DenRaid implements MotorOwner {
         if (Senses.sees(body, shelter.entrance(), null) && DenBarrier.sealed(shelter)) return true;
         int allies = 1, guards = 0, cap = body.skills().cap();
         double nerve = 1 - body.life().personality().temperament().timid() * SocialDisposition.ramp(body.life().nutrition(), 15, HUNGRY);
+        // The crew it came with is remembered, not only what happens to stand in the current view cone.
+        for (var mate : level().getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(GANG),
+                y -> y != body && y.isAlive() && y.family().adult() && body.settlement().groupId().equals(y.settlement().groupId()))) allies++;
         for (var other : level().getEntitiesOfClass(LivingEntity.class, body.getBoundingBox().inflate(SIGHT),
                 e -> e != body && e.isAlive() && !e.isSpectator() && Senses.sees(body, e))) {
             if (other instanceof YukkuriEntity peer) {
                 if (peer.profile().dangerToYukkuri()) return true;
-                if (!peer.family().adult()) continue;
-                if (body.settlement().groupId().equals(peer.settlement().groupId())) allies++;
-                else if (shelter.interior().inflate(2).contains(peer.position())) guards++;
+                if (!peer.family().adult() || body.settlement().groupId().equals(peer.settlement().groupId())) continue;
+                if (shelter.interior().inflate(2).contains(peer.position())) guards++;
             } else if ((other instanceof HumanNpc || other instanceof Player)
                     && SocialDisposition.contact(body, other).wariness() > nerve) return true;
         }
