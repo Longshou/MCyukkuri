@@ -116,10 +116,12 @@ final class FamilySeparation {
         return e.distanceToSqr(Vec3.atBottomCenterOf(at.pos()))<=64;
     }
     /** Her own reasons a dependant is not missing: the test that stops her missing-child clock, and gates her land search. */
-    boolean accountedFor(YukkuriEntity child){
+    boolean accountedFor(YukkuriEntity child){ return accountedForNow(child)||knownNear(o.entity(),child); }
+    /** Her own reasons a dependant is with her now, without the remembered-sighting grace that only pauses the clock. */
+    boolean accountedForNow(YukkuriEntity child){
         var e=o.entity();
         return child.family().awaitingLanding()||child.isPassenger()||child.predator().practisingFirstFlight()
-                ||near(e,child)||knownNear(e,child)||atHome(child);
+                ||near(e,child)||atHome(child);
     }
     boolean searchingAllowed(YukkuriEntity child){return !glassDismissals.contains(child.getUUID());}
     void dismissAtGlass(YukkuriEntity child,String reason){

@@ -1814,7 +1814,7 @@ public final class FamilyLife {
             // She misses it only by her own evidence: the test that stops her missing-child clock, a child she left meaning to return,
             // or another parent she perceives with it. A due pickup or reunion overrides.
             if(!carry.pickupWanted(child)&&!carry.needsReunion(child)
-                    &&(separation.accountedFor(child)||headcount().account(child.getUUID())==Headcount.Account.LEFT_RETURN
+                    &&(separation.accountedForNow(child)||headcount().account(child.getUUID())==Headcount.Account.LEFT_RETURN
                        ||attendedByOther(child,visible)))continue;
             var at=separation.lastSeen(child);
             if(at==null)continue;
