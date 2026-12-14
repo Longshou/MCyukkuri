@@ -272,6 +272,14 @@
       "check": null,
       "todo": "hat_ferry：偶发 `[family] parent dismissed child ... reason=search_abandoned`（禁止行），主线 e4f6c66cb 1/2 同样出现（colab-20261214-050919-4802），与水上躲雨包无关，原因待查。",
       "since": "e4f6c66cb"
+    },
+    {
+      "id": "41",
+      "scene": "pred_tease_pin",
+      "signature": "^The pin never landed on its own child: [0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "check": null,
+      "todo": "pred_tease_pin：主线既有问题（主线 eecadf583 与分支 84f1d92d1 用同一随机种子 7959445672758107528 复现同一失败：捕食种首趟偶尔从共享底重里选中拍打，后续数次飞扑按住都因 TARGET_MOVED／TOO_FAR 没落地，缺 `pounce land ... reason=contact`；不是本包改动引起）。",
+      "since": null
     }
   ]
 }
