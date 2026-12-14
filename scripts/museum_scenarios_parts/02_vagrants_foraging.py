@@ -792,24 +792,24 @@ add('den_raid', 'den', '匪帮踩点劫粮，胆小的住户退缩', '匪帮抢�
                        *(rf'territory (?:warn|puff|chase) target={_RAID_TXT[name]}' for name in ('raider', 'mate')),
                        r'territory offended [^\n]*pile=true', _MISMATCH]))
 
-# A bold keeper stands up to a raid, but the numbers say who out-puffs whom. The keeper (boldness 60, friendliness 45, an
-# average body woken from its bed at energy 32 -> 50) faces a healthy bold boss (boldness 76, unfriendliness 20, nutrition 40)
-# whose two hungry followers (nutrition 50 each) answered the call and stand by the heap in its sight: the crew backing raises
-# the boss's will, and its healthy full-energy body is the mightier. The keeper still stands and puffs, is out-puffed, startles,
-# folds and cowers; the boss keeps the apple, the crew jeers and swaggers off toward the moved camp, the keeper later inspects
-# the empty heap and is sad. A clearly bigger, bolder keeper wins the reverse case (ContestOddsTest).
+# A bold keeper stands up to a raid, but the numbers say who out-puffs whom. The keeper (Chen: a frailer body, boldness 60 and
+# friendliness 60, an ordinary resident woken from its bed) faces a healthy bold boss (Reimu, boldness 82, unfriendliness 18,
+# nutrition 40) whose two hungry followers (nutrition 50 each) answered the call and stand by the den watching it: the crew
+# backing raises the boss's will, and the boss's Reimu body is the mightier. The keeper still stands and puffs, is out-puffed,
+# startles, folds and cowers; the boss keeps the apple, the crew jeers and swaggers off toward the moved camp, the keeper later
+# inspects the empty heap and is sad. A clearly bigger, bolder keeper wins the reverse case (ContestOddsTest).
 add('den_raid_stand', 'den', '匪帮劫粮，胆大的住户噗咕落败', '匪帮抢粮，胆大的住户怎样回应？',
-    '同一伙匪帮踩点后冲进洞，健康的老大灵梦（胆量 76、不友善 20）叼起洞里唯一的苹果，两只饿着的跟班听见招呼后赶到洞口助威，都被老大看在眼里。'
-    '洞里的住户灵梦胆量 60（够胆站稳噗咕，但只是普通体格，刚被惊醒），两人只比噗咕的大小：带同伙撑腰又身强体壮的老大噗咕更大，'
+    '同一伙匪帮踩点后冲进洞，健康的老大灵梦（胆量 82、不友善 18）叼起洞里唯一的苹果，两只饿着的跟班听见招呼后赶到洞口看着老大助威。'
+    '洞里的住户橙（胆量 60、友善 60，够胆站稳噗咕但身板弱些，刚被惊醒）与老大只比噗咕的大小：有同伙撑腰又更强壮的老大噗咕更大，'
     '住户先吓一跳、缩回去认输发抖；苹果留在老大嘴里，它跑出洞外吃完得意，两只跟班叫好后随营地大摇大摆离开；住户随后回看空粮堆，难过。'
     '若住户明显更大、更胆大，比拼由住户赢（见 `ContestOddsTest`）；胆小住户的退缩见 `den_raid`。',
     '约半分钟', [
         # The host sleeps on its deep bed; the escaping boss turns south for its rally while the woken keeper holds the den,
-        # so both followers waiting at the front stay in the boss's sight when the puff bout opens.
+        # so both followers waiting by the den stay in the boss's sight when the puff bout opens.
         *_raid_den(('apple',)),
-        yk('reimu', -1, -4, 'host', uuid=_STAND['host'], label='住户·胆大', nutrition=100, energy=32, rest_wait=0, boldness=60, friendliness=45, yaw=0,
+        yk('chen', -1, -4, 'host', uuid=_STAND['host'], label='住户·胆大', nutrition=100, energy=32, rest_wait=0, boldness=60, friendliness=60, yaw=0,
            kin=kin_of(Mother=_STAND_MOTHER)),
-        yk('reimu', 0, 7, 'raider', uuid=_STAND['raider'], label='匪帮·老大', nutrition=40, energy=100, boldness=76, friendliness=20,
+        yk('reimu', 0, 7, 'raider', uuid=_STAND['raider'], label='匪帮·老大', nutrition=40, energy=100, boldness=82, friendliness=18,
            self_control=30, intelligence=55, picky=40, lead=True, also=('band',)),
         # Both followers are hungry enough to answer the rally, so they run in and wait by the heap as the boss's crew.
         yk('marisa', -3, 7, 'mate', uuid=_STAND['mate'], label='匪帮·跟班', nutrition=50, energy=100, boldness=70, friendliness=30,
@@ -822,7 +822,7 @@ add('den_raid_stand', 'den', '匪帮劫粮，胆大的住户噗咕落败', '匪�
     demo_tracks=(((0, (-1.5, 1.25, 1.9), (0, .45, -.5)), (272, (-.3, 1.85, -2.1), (.95, .53, 1.65))),
                  ((0, (-.2, 1.35, 7.8), (1, .48, 10.4)), (184, (-1.33, 1.42, 1.65), (.84, .43, .95)))),
     reads=[('读粮堆', 'data get block ~-1 ~ ~-2'), ('读老大灵梦', f'yukkuri status {sel("raider")} raw'),
-           ('读住户灵梦', f'yukkuri status {sel("host")} raw')],
+           ('读住户橙', f'yukkuri status {sel("host")} raw')],
     smoke=dict(ticks=2600, verify_trace=True, verify=_stand_tears,
                expect=[rf'uuid={_STAND_TXT["raider"]} [^\n]*den raid grab [^\n]*item=minecraft:apple count=1 holder=STALL_FOOD ',
                        r'contest begin prize=den_food [^\n]*level=PUFF_DECIDE [^\n]*crew=0/2 ',

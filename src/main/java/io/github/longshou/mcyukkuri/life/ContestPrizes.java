@@ -56,14 +56,15 @@ public final class ContestPrizes {
             }
             @Override public String winLine() { return "contest_won_food"; }
             @Override public boolean puffOnly() { return true; }
-            /** The thieving bandit is backed by each same-band adult it sees now (the shared perception layer); its keeper has none. */
+            /** The thieving bandit is backed by each same-band adult it sees now or that watches it now (the shared perception
+             *  layer: a crewmate at its back looking on backs it); its keeper has none. */
             @Override public int backing(YukkuriEntity body, YukkuriEntity rival) {
                 if (body.life().raidDen() == null) return 0;
                 var group = body.settlement().group();
                 if (group == null) return 0;
                 return body.level().getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(Sight.MAX_VIGILANT_RANGE),
                         y -> y != body && y.isAlive() && y.family().adult() && group.id.equals(y.settlement().groupId())
-                                && Senses.sees(body, y)).size();
+                                && (Senses.sees(body, y) || Senses.sees(y, body))).size();
             }
             @Override public void settle(YukkuriEntity body, boolean won, UUID rival) {
                 if (body.life().raidDen() != null) {
