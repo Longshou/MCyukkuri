@@ -6,6 +6,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
+import io.github.longshou.mcyukkuri.headwear.HullSurface;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.intent.DriveWeights;
 import io.github.longshou.mcyukkuri.intent.Intent;
@@ -106,7 +107,7 @@ final class PlayAboard implements Intent {
         if (place == null) return null;
         // A scared wait marks the intent satisfied itself when it ends (see over()), so no finishing step follows it: a substitute
         // one-tick wait would start the hide clip over at its first frame instead of the tucked pose it was holding.
-        if (scared) return List.of(this::leap, this::inside, this::perform);
+        if (scared) return List.of(this::leap, this::inside, this::braidSeat, this::perform);
         if ("cabin".equals(place)) {
             outHop = hopOut(body, hat);
             if (outHop == null) {
@@ -114,7 +115,22 @@ final class PlayAboard implements Intent {
                 return null;
             }
         }
-        return List.of(this::out, this::turnOut, this::perform, this::quiet, this::inside, this::finish);
+        return List.of(this::out, this::braidSeat, this::turnOut, this::perform, this::quiet, this::inside, this::finish);
+    }
+
+    /** A young already seated on the brim whose place the captain's braid sweeps hops to a free play place; null while its seat is clear. */
+    private Step braidSeat() {
+        if (!"brim".equals(place(body, hat))) return null;
+        var here = hat.riders().local(body.getUUID());
+        if (!HullSurface.braidHits(hat, body, here)) return null;
+        for (var seat : brimSeats(body, hat)) {
+            var hop = new Hop(hat, seat.local());
+            if (!hop.check(body).ok()) continue;
+            GameplayLog.event(body, "aquatic", "play seat move hat={} from={} to={} reason=braid", hat.getUUID(), here, seat.local());
+            return new Step.Do(hop);
+        }
+        GameplayLog.limited(body, "aquatic", "play_seat:none", 100, "play seat kept hat={} reason=no_free_brim_seat", hat.getUUID());
+        return null;
     }
 
     /** The shared brim place nearest this young that its own hop out of the hollow reaches (turn included). */

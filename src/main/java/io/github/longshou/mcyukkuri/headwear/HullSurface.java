@@ -2,9 +2,11 @@ package io.github.longshou.mcyukkuri.headwear;
 
 import io.github.longshou.mcyukkuri.aquatic.BrimHuddle;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.motor.ContactGeometry;
 import io.github.longshou.mcyukkuri.motor.geom.FloorSearch;
 import io.github.longshou.mcyukkuri.motor.geom.Vec;
 import io.github.longshou.mcyukkuri.motor.geom.BodyFootprint;
+import io.github.longshou.mcyukkuri.motor.geom.BraidSweep;
 import io.github.longshou.mcyukkuri.motor.geom.Disc;
 import io.github.longshou.mcyukkuri.motor.geom.PlaceGeometry;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
@@ -106,11 +108,34 @@ public final class HullSurface implements HatSurface {
                 .filter(stop -> !BrimHuddle.keepsOff(hat, body, stop)).toList();
     }
     /** The shared brim places this young plays from: out on the brim's edge ring ({@link #hopStops}, the huddle arc already
-     *  empty), where its worn hat clears the captain and the other riders through the play and the rest. */
+     *  empty), where its worn hat clears the captain and the other riders through the play and the rest and the captain's
+     *  braid does not sweep through it. */
     @Override public List<SeatTarget> playSeats(PlacedHatEntity hat, YukkuriEntity body, int limit) {
         var around = roomAround(hat, body);
         return hat.places(body, SeatTarget.Kind.BRIM, Integer.MAX_VALUE).stream()
-                .filter(seat -> around.clearBrim(hatDisc(hat, body, seat.local()))).limit(limit).toList();
+                .filter(seat -> around.clearBrim(hatDisc(hat, body, seat.local())))
+                .filter(seat -> !braidHits(hat, body, seat.local())).limit(limit).toList();
+    }
+    /** The young's body and hair at {@code at} as a footprint circle over its height, in hat units. */
+    private static Disc riderDisc(PlacedHatEntity hat, YukkuriEntity body, Vec3 at) {
+        var shape = BodyFootprint.envelope(body.assetId(), body.getBbWidth() / hat.unit(), body.getBbHeight() / hat.unit(), 0);
+        double bottom = Double.POSITIVE_INFINITY, top = Double.NEGATIVE_INFINITY;
+        for (var column : shape.columns()) {
+            bottom = Math.min(bottom, column.bottom());
+            top = Math.max(top, column.top());
+        }
+        return new Disc(at.x, at.z, shape.radius(), at.y + bottom, at.y + top);
+    }
+    /** Whether the captain's braid, carried through her drifting and rowing clips, reaches this young's body or worn hat resting at {@code local}. */
+    public static boolean braidHits(PlacedHatEntity hat, YukkuriEntity body, Vec3 local) {
+        var captain = hat.placeCarrier();
+        if (captain == null || !ContactGeometry.braided(captain)) return false;
+        var seat = hat.riders().local(captain.getUUID());
+        double yaw = Math.toRadians(hat.riders().yaw(captain.getUUID()));
+        double scale = captain.growthScale() * captain.getScale() / hat.hullScale();
+        var sweep = BraidSweep.marisa();
+        return sweep.hits(seat.x, seat.y, seat.z, yaw, scale, riderDisc(hat, body, local))
+                || sweep.hits(seat.x, seat.y, seat.z, yaw, scale, hatDisc(hat, body, local));
     }
     public static List<Vec3> hopStops(YukkuriEntity body, float hullScale) {
         return HullBounds.brimPlaces(body.assetId(), body.getBbWidth(), body.getBbHeight(), hullScale, 0)
