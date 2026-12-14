@@ -11,7 +11,6 @@ import io.github.longshou.mcyukkuri.motor.Motor;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Hearing;
 import io.github.longshou.mcyukkuri.perception.Senses;
-import io.github.longshou.mcyukkuri.social.BondLevels;
 import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.social.DailyLife;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
@@ -332,8 +331,7 @@ public final class ExpeditionDrive extends Goal {
         }
         var relation = body.life().personality().relation(caller.getUUID());
         double wary = SocialDisposition.wariness(body, relation);
-        boolean join = relation.closeness() > BondLevels.AFFINITY_HOSTILE
-                && traits().curious() + traits().friendliness() / 100.0 > wary + traits().timid();
+        boolean join = ExpeditionRecruit.willing(traits(), relation.closeness(), wary);
         GameplayLog.event(body, "explore", "decision={} caller={} curiosity={} friendliness={} wariness={} timid={}",
                 join ? "join" : "stay", caller.getUUID(), traits().curious(), traits().friendliness(), wary, traits().timid());
         if (join) {
@@ -349,11 +347,19 @@ public final class ExpeditionDrive extends Goal {
         return join;
     }
 
-    /** A juvenile Marisa this explorer recognizes as a possible companion (sibling or friend, not hostile). */
+    /** Whether this body has come home with a find and is delivering it before the family welcome. */
+    public boolean treasureHomecoming() {
+        return active() && ("pickup".equals(homeward) || "treasure".equals(homeward));
+    }
+
+    /** A juvenile Marisa this explorer recognizes as a possible companion (sibling or friend who would join by the join rule). */
     private boolean companion(YukkuriEntity peer) {
-        return peer != body && peer.isAlive() && peer.getVariant().dialogueSpecies().equals("marisa")
-                && peer.family().stage() == Stage.JUVENILE && body.life().canRecognize(peer)
-                && body.life().personality().relation(peer.getUUID()).closeness() > BondLevels.AFFINITY_HOSTILE;
+        if (peer == body || !peer.isAlive() || !peer.getVariant().dialogueSpecies().equals("marisa")
+                || peer.family().stage() != Stage.JUVENILE || !body.life().canRecognize(peer)) return false;
+        if (peer.expedition().active() || peer.expedition().unready() != null) return false;
+        var relation = peer.life().personality().relation(body.getUUID());
+        return ExpeditionRecruit.willing(peer.life().personality().temperament(), relation.closeness(),
+                SocialDisposition.wariness(peer, relation));
     }
 
     private YukkuriEntity companion(UUID id) {

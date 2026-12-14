@@ -1,12 +1,15 @@
 package io.github.longshou.mcyukkuri.explore;
 
 import io.github.longshou.mcyukkuri.explore.ExpeditionRecruit.Sighting;
+import io.github.longshou.mcyukkuri.social.Temperament;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ExpeditionRecruitTest {
     private record Named(UUID id, String name) {}
@@ -44,5 +47,14 @@ class ExpeditionRecruitTest {
                 new Sighting(FAR.id(), 25, 80, false),
                 new Sighting(NEAR.id(), 25, 5, false)));
         assertEquals(NEAR.id(), chosen.id());
+    }
+
+    @Test
+    void onlyAFriendWhoWouldJoinIsACompanionCandidate() {
+        var boldCurious = new Temperament(80, 70, 75, 60, 92);
+        var timid = new Temperament(25, 20, 15, 60, 70);
+        assertTrue(ExpeditionRecruit.willing(boldCurious, 15, 0));
+        assertFalse(ExpeditionRecruit.willing(timid, 15, 0), "a timid child who would stay is not recruited");
+        assertFalse(ExpeditionRecruit.willing(boldCurious, -60, 0), "a hostile peer is not a companion");
     }
 }

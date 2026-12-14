@@ -497,6 +497,7 @@ public final class DailyLife {
         welcomed.values().removeIf(at -> now - at > WELCOME_WINDOW);
         var arrivals = level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(NUZZLE_SIGHT), peer -> peer != entity
                 && now - peer.family().cameHomeAt() <= WELCOME_WINDOW && !welcomed.containsKey(peer.getUUID())
+                && !peer.expedition().treasureHomecoming()
                 && Bonds.comfortFamily(entity, peer) && peer.family().atHome() && family.sharesHome(peer));
         if (arrivals.isEmpty() || !available(entity)) return Welcome.NONE;
         arrivals.sort(Comparator.comparingDouble(entity::distanceToSqr));

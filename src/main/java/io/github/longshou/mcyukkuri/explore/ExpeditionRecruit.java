@@ -1,5 +1,7 @@
 package io.github.longshou.mcyukkuri.explore;
 
+import io.github.longshou.mcyukkuri.social.BondLevels;
+import io.github.longshou.mcyukkuri.social.Temperament;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
@@ -16,6 +18,12 @@ final class ExpeditionRecruit {
     record Sighting(UUID id, double distanceSq, long age, boolean inCall) {}
 
     private ExpeditionRecruit() {}
+
+    /** The existing join rule a companion must pass: not hostile, and more curious/friendly than wary/timid. */
+    static boolean willing(Temperament traits, double closeness, double wary) {
+        return closeness > BondLevels.AFFINITY_HOSTILE
+                && traits.curious() + traits.friendliness() / 100.0 > wary + traits.timid();
+    }
 
     /** The companion to rally: one already in earshot first, else the nearest recent sighting, ties to the fresher one. */
     static Sighting choose(List<Sighting> sightings) {
