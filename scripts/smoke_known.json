@@ -274,7 +274,7 @@
       "since": "e4f6c66cb"
     },
     {
-      "id": "41",
+      "id": "45",
       "scene": "pred_tease_pin",
       "signature": "^The pin never landed on its own child: [0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
       "check": null,
