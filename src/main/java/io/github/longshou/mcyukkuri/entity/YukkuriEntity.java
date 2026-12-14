@@ -1778,6 +1778,11 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         return speak(event, tier, null, 0);
     }
 
+    /** Say a line through ordinary turn-taking and report its real outcome once: said now, said after waiting for its turn, or not said. */
+    public void speakResolved(String event, java.util.function.Consumer<Boolean> result) {
+        speakInternal(event, speechTier(), null, 0, true, result, null);
+    }
+
     /** Whether it is between lines: none running and the gap after the last one over (a beat that must be heard waits for this). */
     public boolean quiet() { return speechTiming.idle(level().getGameTime()); }
 
