@@ -594,15 +594,11 @@ public final class Contest {
         endAt = Math.max(endAt, chargeAt + RAM.ticks("settled"));
         // The lunge is the next beat of the threat's own performance: the same tier, so its face is not dropped by the warning still held.
         beat(winner, YukkuriAction.LUNGE_RAM, "contest_attack", standoff(winner), "", FaceTier.Tier.MEDIUM);
-        // Both still clash every round (the loser keeps lunging back), but only the first charge re-asserts its own glare: once it
-        // has actually been hit, re-declaring a fresh glare would only flicker for the brief gap before the next impact interrupts
-        // it (T3). An empty face here left that gap open for the dying rage course's own fallback mood face to leak through for a
-        // few ticks instead (still under the T3 minimum); its own real parting look (the same one it settles on at the loss) closes
-        // the gap properly and reads as it reeling from the last hit, not glaring afresh.
-        var loserTraits = loser.life().personality();
-        String loserWindupFace = rounds == 0 ? standoff(loser)
-                : ContestOdds.contestLoserFace(loserTraits.boldness(), loserTraits.selfControl(), loserTraits.friendliness());
-        beat(loser, YukkuriAction.LUNGE_RAM, "contest_attack", loserWindupFace, "", FaceTier.Tier.MEDIUM);
+        // The windup beat opens one impact marker (10 ticks) before the blow lands. A different face declared here would either be
+        // held back by the 10-tick floor so the hit face cuts it short, or flood the gap with a sub-floor flash; an empty face let
+        // the rage course's fallback mood leak. Both contestants therefore keep their standoff look through every windup, and the
+        // verdict declares the loser's parting look once the exchange is really over.
+        beat(loser, YukkuriAction.LUNGE_RAM, "contest_attack", standoff(loser), "", FaceTier.Tier.MEDIUM);
         logFacing("windup");
     }
 

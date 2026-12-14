@@ -58,7 +58,9 @@ class PresentationFitTest {
     @Test void aFaceHoldsBeforeAnotherFamilyReplacesIt() {
         assertTrue(after(5, "idle", "angry", "teary").contains("reason=hold"));
         assertFalse(after(40, "idle", "angry", "teary").contains("reason=hold"));
-        assertFalse(after(5, "idle", "angry", "surprise").contains("reason=hold"), "a fright replaces anything");
+        assertTrue(after(5, "idle", "angry", "surprise").contains("reason=hold"), "a sudden face also waits for the 10-tick floor");
+        assertTrue(after(9, "idle", "angry", "surprise").contains("reason=hold"));
+        assertFalse(after(30, "idle", "angry", "surprise").contains("reason=hold"), "after the hold the sudden face passes");
     }
 
     @Test void anEmotionCourseLimitsTheOppositePole() {
@@ -211,7 +213,7 @@ class PresentationFitTest {
         held.observe(R, "angry", "idle", 0, "reimu", true, null, "NONE", 0);
         assertEquals("angry", held.enforce(R, "teary", false, false, 5, out), "a face that has begun to read finishes its hold (T3)");
         assertEquals("teary", held.enforce(R, "teary", false, false, 40, out));
-        assertEquals("surprise", held.enforce(R, "surprise", false, false, 5, out), "a fright replaces anything");
+        assertEquals("angry", held.enforce(R, "surprise", false, false, 5, out), "a fright waits for the floor too");
         // Rule 5 / pa-1215a: no face shows shorter than the 10-tick floor, even when a new beat (fresh) arrives before it has read.
         assertEquals("angry", held.enforce(R, "teary", false, true, 6, out), "a fresh beat keeps the 10-tick floor");
         assertEquals("teary", held.enforce(R, "teary", false, true, 10, out), "after the floor the new beat passes");
@@ -226,7 +228,7 @@ class PresentationFitTest {
         assertEquals("neutral", swing.enforce(R, "happy", false, false, 40, out), "a cry calms before a laugh (T1)");
         swing.observe(R, "neutral", "idle", 0, "reimu", true, null, "NONE", 40);
         assertEquals("happy", swing.enforce(R, "happy", false, false, 40 + R.bridgeHold(), out));
-        assertEquals(java.util.List.of("reason=rise", "reason=hold", "reason=hold", "reason=hold", "reason=hold", "reason=cross"), reasons(out));
+        assertEquals(java.util.List.of("reason=rise", "reason=hold", "reason=hold", "reason=hold", "reason=hold", "reason=hold", "reason=cross"), reasons(out));
     }
 
     @Test void aLineCitesTheRuleItsReasonChecks() {

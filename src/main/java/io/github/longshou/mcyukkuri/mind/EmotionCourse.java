@@ -324,10 +324,11 @@ public final class EmotionCourse {
     /** The face the feeling holds it in whatever the body is doing (a meal, its own goal's row): the face gate remembers it. Null: no course. */
     public String moodFace() { return kind == null ? null : stageFace(); }
     private String personalFace(Stage s) {
-        // A weak, untargeted fright (a lost puff bout, a startle) peaks wary, not in full horror: its own onset was only afraid.
-        if (origin != EmotionEvent.CAPSIZED && kind == Kind.TERROR && (s == Stage.ONSET || s == Stage.PEAK)
+        // A weak, untargeted fright (a lost puff bout, a startle) peaks wary, not in full horror: its own onset keeps the
+        // character's onset look, its peak is only afraid and its easing stays dry.
+        if (origin != EmotionEvent.CAPSIZED && kind == Kind.TERROR && s != Stage.NONE && s != Stage.FADING
                 && strength <= FIRM_FRIGHT && about == null && !underThreat() && !entity.fighting())
-            return CourseFaces.face(Kind.TERROR, Stage.PEAK, CourseFaces.BOLD);
+            return CourseFaces.weakFright(s, lean());
         if (origin != EmotionEvent.CAPSIZED || s != Stage.PEAK) return CourseFaces.face(kind, s, shallowGrief() ? 0f : lean());
         var water = entity.waterDistress();
         boolean struggling = water.active() && water.startled() && water.phase() != WaterDistress.Phase.RECOVER;
@@ -400,6 +401,17 @@ public final class EmotionCourse {
         if (kind != Kind.TERROR || !Behaviors.SHAKEN.equals(behavior) && !Behaviors.SHAKEN_WARY.equals(behavior)) return rowFace;
         String stageFace = personalFace(shownStage());
         return stageFace == null ? rowFace : stageFace;
+    }
+
+    /**
+     * The running course's stage face for this individual, used where a long-held face (a body state override, a moment row or a
+     * LONG reaction hold) would otherwise stay frozen while the course advances through its stages (T2/T3). "" when no course
+     * runs, the stage owns no face, or it is a joy course (a passing joy never paints over a body state).
+     */
+    public String stagedFace() {
+        if (kind == null || kind == Kind.JOY || stage() == Stage.NONE) return "";
+        String face = stageFace();
+        return face == null ? "" : face;
     }
 
     /** The course is in its last stage: its face yields to what the body is doing and is shown only where nothing else paints one. */
