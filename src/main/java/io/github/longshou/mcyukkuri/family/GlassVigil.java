@@ -54,7 +54,7 @@ final class GlassVigil implements MotorOwner {
     boolean start(YukkuriEntity target) {
         var hit=GlassSight.glassBetween(parent,parent.getEyePosition(),target);
         if (hit==null || parent.life().reachable(target.blockPosition(),false)) return false;
-        child=target; glass=hit.getBlockPos().immutable();
+        child=target; glass=choosePane(hit.getBlockPos().immutable(),target);
         family.call().stop();
         SurfaceApproach.halt(parent);
         Vec3 stand=GlassSight.stand(parent,target,glass);
@@ -67,6 +67,25 @@ final class GlassVigil implements MotorOwner {
     }
 
     Vec3 childStand(YukkuriEntity target) { return GlassSight.stand(target,parent,glass); }
+
+    /** A ray grazing a corner tile can hit a cell whose far side is the neighbouring wall; use a tile of the same glass layer with a stand on both sides. */
+    private BlockPos choosePane(BlockPos hit, YukkuriEntity target) {
+        if (usablePane(hit,target)) return hit;
+        for (var direction : Direction.Plane.HORIZONTAL) {
+            var next=hit.relative(direction);
+            if (glassAt(next) && usablePane(next,target)) return next;
+        }
+        return hit;
+    }
+
+    private boolean usablePane(BlockPos pane, YukkuriEntity target) {
+        return GlassSight.stand(parent,target,pane)!=null && GlassSight.stand(target,parent,pane)!=null;
+    }
+
+    private boolean glassAt(BlockPos at) {
+        var state=parent.level().getBlockState(at);
+        return state.is(Tags.Blocks.GLASS_BLOCKS)||state.is(Tags.Blocks.GLASS_PANES);
+    }
 
     /** True while this stop owns the search. On an open route the original search takes over. */
     boolean tick() {
@@ -148,8 +167,7 @@ final class GlassVigil implements MotorOwner {
     }
 
     private boolean panePresent() {
-        var state=parent.level().getBlockState(glass);
-        return state.is(Tags.Blocks.GLASS_BLOCKS)||state.is(Tags.Blocks.GLASS_PANES);
+        return glassAt(glass);
     }
 
     private boolean childAtStand() {
