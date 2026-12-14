@@ -5,6 +5,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.family.FamilyNest;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.motor.geom.Detour;
+import io.github.longshou.mcyukkuri.motor.geom.NestApproach;
 import io.github.longshou.mcyukkuri.motor.geom.YieldRule;
 import io.github.longshou.mcyukkuri.motor.surface.Occupancy;
 import io.github.longshou.mcyukkuri.perception.Senses;
@@ -606,20 +607,36 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         return new Obstacle(e, Detour.Box.aligned(e.getId(), box.minX, box.minZ, box.maxX, box.maxZ), e.getY(), false);
     }
 
-    /** A hat or body a walker can meet: on the ground (not carried, not aboard), not what it rides, within a block of height {@code y} (NaN: any). */
-    private static boolean meets(YukkuriEntity walker, Entity e, double y) {
+    /** A hat or body a walker can meet: on the ground (not carried, not aboard), not what it rides, within a block of height {@code y} (NaN: any).
+     *  {@code end} is the walk's goal when known: a sleeping same-nest mate is soft only on the final approach to the walker's own bed spot. */
+    private static boolean meets(YukkuriEntity walker, Entity e, double y, Vec3 end) {
         if (e instanceof PlacedHatEntity hat && !hat.blocksWalking(y)) return false;
-        // A sleeping nest-mate lies where the walker has to pass to its own place in the same bed: soft family, not an obstacle.
-        if (e instanceof YukkuriEntity peer && peer != walker && peer.life().isSleeping() && FamilyNest.sameNest(walker, peer)) return false;
+        if (passesSleepingMate(walker, e, end)) return false;
         return (e instanceof PlacedHatEntity || e instanceof RemainsEntity || e instanceof YukkuriEntity) && e != walker && e.isAlive() && !e.isPassenger()
                 && walker.getVehicle() != e && !(Math.abs(e.getY() - y) >= 1);
     }
 
+    /** A sleeping nest-mate is soft only while the walker walks into its own cared bed spot from inside that bed's floor. */
+    private static boolean passesSleepingMate(YukkuriEntity walker, Entity e, Vec3 end) {
+        if (end == null || !(e instanceof YukkuriEntity peer) || peer == walker) return false;
+        var care = FamilyNest.care(walker);
+        if (care == null) return false;
+        var spot = FamilyNest.restPosition(walker, care);
+        if (spot == null) return false;
+        var offset = walker.position().subtract(care.centre());
+        return NestApproach.passesSleepingMate(FamilyNest.sameNest(walker, peer), peer.life().isSleeping(), care.bed().floor(),
+                offset.x, offset.z, Math.hypot(end.x - spot.x, end.z - spot.z));
+    }
+
     /** Placed hats, remains on the ground and, unless {@code solidOnly}, other free bodies in {@code area}. */
     public static List<Obstacle> obstacles(YukkuriEntity walker, AABB area, double y, boolean solidOnly) {
+        return obstacles(walker, area, y, solidOnly, null);
+    }
+
+    private static List<Obstacle> obstacles(YukkuriEntity walker, AABB area, double y, boolean solidOnly, Vec3 end) {
         var out = new ArrayList<Obstacle>();
         for (var e : walker.level().getEntities(walker, area.inflate(1), x -> x instanceof PlacedHatEntity || x instanceof RemainsEntity || !solidOnly && x instanceof YukkuriEntity))
-            if (meets(walker, e, y)) out.add(footprint(e));
+            if (meets(walker, e, y, end)) out.add(footprint(e));
         return out;
     }
 
@@ -802,7 +819,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         Vec3 at = mob.position(), end = planGoal != null ? planGoal : Vec3.atBottomCenterOf(targets.iterator().next());
         double clear = Occupancy.foot(mob.getBbWidth());
         var out = new ArrayList<Footing>();
-        for (var o : obstacles(walker, area.inflate(2), Double.NaN, false))
+        for (var o : obstacles(walker, area.inflate(2), Double.NaN, false, end))
             if (o.solid() || !moving(o.entity()) && !partner(o, end, clear) && o.entity() != waitFor) footing(out, o, o.solid(), at, end, clear);
         long now = level.getGameTime();
         blockers.values().removeIf(s -> s.until() <= now);
@@ -845,7 +862,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         var end = moving ? goal(to) : to;
         var boxes = new ArrayList<Detour.Box>();
         for (var e : near()) {
-            if (!meets(walker, e, at.y) || e == waitFor) continue;
+            if (!meets(walker, e, at.y, end) || e == waitFor) continue;
             var o = footprint(e);
             if (o.solid() || !moving(e) && !partner(o, end, clear)) boxes.add(o.box());
         }
@@ -902,7 +919,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
             return;
         }
         Vec3 heading = new Vec3(target.x - animal.getX(), 0, target.z - animal.getZ()).normalize();
-        var blocker = blocker(animal, heading, now);
+        var blocker = blocker(animal, heading, now, goal(target));
         if (blocker == null) { blockedWindows = 0; return; }
         int stage = ++blockedWindows;
         var other = blocker.entity();
@@ -925,12 +942,12 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     }
 
     /** What holds the walker up: the footprint it was turning round, if still touching, else the nearest touching one ahead; never a body it is meeting. */
-    private Obstacle blocker(YukkuriEntity animal, Vec3 heading, long now) {
+    private Obstacle blocker(YukkuriEntity animal, Vec3 heading, long now, Vec3 end) {
         double clear = Occupancy.foot(animal.getBbWidth()), nearest = Double.MAX_VALUE;
         Obstacle best = null, beside = null;
         double besideGap = clear + .1;
         for (var e : near()) {
-            if (!meets(animal, e, animal.getY()) || e instanceof YukkuriEntity other && animal.careApproach().cooperatingWith(other)) continue;
+            if (!meets(animal, e, animal.getY(), end) || e instanceof YukkuriEntity other && animal.careApproach().cooperatingWith(other)) continue;
             var o = footprint(e);
             var b = o.box();
             double gap = b.gap(animal.getX(), animal.getZ());
