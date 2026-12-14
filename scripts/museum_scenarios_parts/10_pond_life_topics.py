@@ -258,9 +258,12 @@ def kid_play_shelter(window):
     after_calm = window[m_c1_heard.end() + m_c1_calm.end():]
     a = _uuid_text('kid_boat_play', 'a')
     landed = re.search(rf'\[intent\][^\n]*uuid={a}[^\n]* end id=come_ashore result=DONE\b', window)
+    clock = re.search(rf'\[family\][^\n]*uuid={a}[^\n]* child search clock started\b', window)
+    # She must not call for young she watched go ashore instead of landing with them (or while still landing with them). Once the
+    # landing is done and she has gone back aboard and left, the ordinary separation clock runs again if contact is not renewed.
+    if clock is not None and (landed is None or clock.start() < landed.start()):
+        return 'the captain raised a lost-child search for young she watched go ashore'
     if landed is not None:
-        if re.search(rf'\[family\][^\n]*uuid={a}[^\n]* child search clock started\b', window):
-            return 'the captain raised a lost-child search for young she watched go ashore'
         return None
     lifted_to_head = re.search(rf'\[aquatic\][^\n]* care transfer end kind=shelter_young child={c1} result=DONE released=true ground=false head=true\b', window[m_c1_heard.end():])
     if lifted_to_head:
@@ -277,7 +280,7 @@ pond('kid_boat_play', '赤油在帽檐玩耍，打雷躲避', '赤油在帽檐�
      '静水亲帽停在离岸十四格的水面，胆大的亲油坐在船长位置面朝船首，帽里没有木棍（她只能用辫子慢慢划）、有四份苹果；两只赤油都已学会短跳，个头小些的胆小那只在舱内（舱内能转身的位置只容得下它这么大）、胆大的在头顶，都已吃饱。'
      '舱内那只先跳上帽檐，辫子朝外对着水面拍水（亲油划桨时改成学划水）；头顶那只安静静坐。'
      '第 8 秒起天暗下雨：帽船露天，舱口和帽檐都淋得到雨，两只赤油都按自己淋到的雨躲——胆小的舱内那只先露出受惊表情说 `rain_run`，舱内还有它自己的空位，就跳回舱里缩身；亲油（沉稳的船长）淋到自己的耐雨量就转向岸边（她不等孩子的雷，赶紧带全家躲雨），头顶那只淋到雨而舱内容不下它：从她头顶跳到她无辫一侧的帽檐位，挨着她瑟瑟发抖（`kid_brim_huddle`），她改演护住它的 `boat_shelter` 并继续划向岸边、不在座位上转身；雷声里它在帽檐上躲雷，雷声过后雨还在则回到依偎；雨起后远处池塘水面真实落雷（不伤人不引火；亲油划离落点的快慢决定第几次重试落下）：两只听到雷声后按各自胆量改演受惊表情与台词，胆大那只仍在头顶缩身；落雷后约 5 秒转晴，雨一停，胆大那只先舒气平静；舱里的胆小那只按自己更长的雷声余量稍晚才平静。'
-     '帽船靠岸停稳后两只先后跳上岸，亲油等它们离开后也跟着上岸，不为亲眼看着上岸的孩子起找娃警报。空手右击赤油看问候',
+     '帽船靠岸停稳后两只先后跳上岸，亲油等它们离开后也跟着上岸，不为亲眼看着上岸的孩子起找娃警报（上岸以后她再出海离开时，按通常的亲子分隔规则：超过目击宽限仍没有重新看见或听见孩子才起找娃计时）。空手右击赤油看问候',
      '约 1 分钟；可按「附近落雷」再看受惊',
      [yk('marisa', bank_dx(0), 0, 'a', aquatic=True, yaw=-90, lead=True, friendliness=100, boldness=100,
          uuid=uid('kid_boat_play', 'a'), **pair_ready()),
@@ -307,7 +310,7 @@ pond('kid_boat_play', '赤油在帽檐玩耍，打雷躲避', '赤油在帽檐�
           '雨起后池塘远水真实落雷（重试从 late+300 起每 50 tick 一次，共 16 次，召出的落雷带 kid_boat_play_strike 标签；同一 tick 紧随其后的检查只认这枚标签落雷，看到它就在 100 tick 后转晴，别处的落雷不算，最迟一次尝试后的 late+1100 兜底）：[weather] thunder clap heard via=HEARD|SAW（共享感知层）→ 躲雨改成躲雷，[choreo] beat=thunder_hide（胆小 horrified/afraid，胆大 surprise/thunder，face==declared）'
           '→ 帽檐那只舱内有空位时 play return inside place=cabin reason=fear:thunder，再 play kind=kid_hide_behind start spot=cabin；舱内无位且 head=free 时先在帽檐缩身，亲油 shelter_young → carry lowering clip=braid_head_set → seat landed place=HEAD，随后在头顶缩身。'
           '雨停转晴：头顶那只先按自己较短的雷声余量平静（happy）；舱里的胆小那只按更长的雷声余量（胆量越小越久）稍晚再平静（closed_smile）。'
-          '帽船靠岸停稳后两只先后跳上岸，亲油等它们离开后跟着上岸（come_ashore result=DONE），不留下看着孩子上岸自己却划走的空档，也不为亲眼看着上岸的孩子起找娃警报。'
+          '帽船靠岸停稳后两只先后跳上岸，亲油等它们离开后跟着上岸（come_ashore result=DONE），不留下看着孩子上岸自己却划走的空档，也不为亲眼看着上岸的孩子起找娃警报（找娃计时如出现在 come_ashore DONE 之后，是她再出海离开、过了头数宽限的宽限期：不超过 HeadcountMath.grace 的近期目击窗，只有靠共享 Senses 重新看见或听见孩子才续上）。'
           '读 hat.float 的 play：各类演出开始次数、fear_* 原因次数；body.attach 看实际帽内坐标。点击赤油与点击空帽檐不同：前者问候，后者摇船；准备入座不算行为成功。' + _DESIRE_NOTE,
      reads=[('附近落雷', f'execute positioned ~12 ~-1 ~ unless entity @e[distance=..8] run summon minecraft:lightning_bolt ~ ~ ~ {{Tags:["{_KID_STRIKE}"]}}'),
             ('读舱内赤油动作与点击', f'yukkuri status {sel("c1")} raw'), ('读头顶赤油', f'yukkuri status {sel("c2")} raw'),
@@ -342,8 +345,7 @@ pond('kid_boat_play', '赤油在帽檐玩耍，打雷躲避', '赤油在帽檐�
                 forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled into remains', r'\[aquatic\][^\n]* play fall_in\b',
                         r'\[hat\][^\n]* capsized\b', r'damage cause=(?:inFire|onFire|lightningBolt)\b', r'\bon_fire\b',
                         r'\[aquatic\][^\n]* play kind=(?:kid_brim_splash|kid_mimic_paddle) start spot=head\b',
-                        r'\[aquatic\][^\n]* play kind=kid_hide_behind end result=(?:EXHAUSTED|LOST)\b',
-                        rf'\[family\][^\n]*uuid={_uuid_text("kid_boat_play", "a")}[^\n]* child search clock started\b'],
+                        r'\[aquatic\][^\n]* play kind=kid_hide_behind end result=(?:EXHAUSTED|LOST)\b'],
                 verify=kid_play_shelter,
                 readout=[f'yukkuri status {sel("a")} raw', f'yukkuri status {sel("c1")} raw',
                          f'yukkuri status {sel("c2")} raw', f'data get entity {_HAT} Riders']))
