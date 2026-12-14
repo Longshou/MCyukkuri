@@ -307,6 +307,8 @@ public final class ScenarioCommands {
                 .then(Commands.literal("tool_operator").requires(source->source.hasPermission(2))
                         .then(Commands.literal("enter").executes(context->toolOperator(context.getSource(),true)))
                         .then(Commands.literal("move").executes(context->moveToolOperator(context.getSource())))
+                        .then(Commands.literal("look").then(Commands.argument("target", EntityArgument.entity())
+                                .executes(ScenarioCommands::lookAtTarget)))
                         .then(Commands.literal("select").then(Commands.argument("slot", IntegerArgumentType.integer(0, 8))
                                 .executes(ScenarioCommands::selectToolOperatorSlot)))
                         .then(Commands.literal("pick_up").then(Commands.argument("item", EntityArgument.entity())
@@ -584,6 +586,17 @@ public final class ScenarioCommands {
     private static int moveToolOperator(CommandSourceStack source){
         if(source.getEntity()!=null||!(source.getLevel().getPlayerByUUID(TOOL_OPERATOR) instanceof FakePlayer player))return 0;
         player.setPos(source.getPosition());
+        return 1;
+    }
+
+    /** Aim the smoke operator at {@code target}'s eyes from its own eyes. Vanilla {@code tp ... facing entity ... eyes} pivots the pitch at
+     *  the teleported feet, so it looks level or up at a low nearby yukkuri instead of down at it. */
+    private static int lookAtTarget(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        var source = context.getSource();
+        if (!(source.getLevel().getPlayerByUUID(TOOL_OPERATOR) instanceof FakePlayer player)) return 0;
+        var target = EntityArgument.getEntity(context, "target");
+        if (!target.isAlive()) return 0;
+        player.lookAt(EntityAnchorArgument.Anchor.EYES, target.getEyePosition());
         return 1;
     }
 

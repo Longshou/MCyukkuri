@@ -1462,7 +1462,7 @@ for sid, title, description, traits, child_pos in (
                  commands=[(1, f'execute positioned {owner_pos} run yukkuri scenario tool_operator enter'),
                            *((2, f'execute as @a[name=MuseumOperator,distance=..32] run {command}')
                              for role in ('pet', 'father') for command in own(role)),
-                           (3, f'tp @a[name=MuseumOperator,distance=..32] {owner_pos} facing entity {sel("pet")} eyes'),
+                           (3, f'yukkuri scenario tool_operator look {sel("pet")}'),
                            (ticks - 1, 'yukkuri scenario tool_operator leave')],
                  readout=[*_BROOD_STANDING, f'yukkuri status {sel("child")} raw'],
                  verify_readout=lambda result, grades=(['silver', 'bronze', 'none'] if hide else ['none', 'none', 'none']): brood_standing(result, grades))
