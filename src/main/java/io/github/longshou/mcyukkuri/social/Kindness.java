@@ -22,6 +22,7 @@ import io.github.longshou.mcyukkuri.settlement.CommonStore;
 import io.github.longshou.mcyukkuri.settlement.ForagePileBlockEntity;
 import io.github.longshou.mcyukkuri.settlement.FoundShelter;
 import io.github.longshou.mcyukkuri.settlement.PileContact;
+import io.github.longshou.mcyukkuri.settlement.SettlementData;
 import io.github.longshou.mcyukkuri.settlement.ShelterBlockEntity;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.Identity;
@@ -136,6 +137,13 @@ public final class Kindness extends Goal {
                 || target.family().orphaned() && target.hasReaction() && target.mind().unease() > 20;
     }
 
+    /** A roaming band member whose camp lies beyond the band's own 12-block closeness: the march comes before pairing up. */
+    private static boolean bandMarching(YukkuriEntity body) {
+        var group = body.settlement().group();
+        return group != null && group.kind == SettlementData.Kind.BANDITS
+                && body.distanceToSqr(Vec3.atBottomCenterOf(group.center)) > 12 * 12;
+    }
+
     /** Lonely, or a faltering (tired or overheated) one this giver knows and does not dislike, not visited within the receiver rest. */
     private boolean needsCompany(YukkuriEntity target) {
         return lonely(target) || target.life().faltering() && of(target).visited == 0 && giver.life().canRecognize(target)
@@ -226,7 +234,7 @@ public final class Kindness extends Goal {
                     return true;
                 }
             }
-            if (needsCompany(target)) return reserve(target, Act.COMPANY);
+            if (needsCompany(target) && !bandMarching(giver) && !bandMarching(target)) return reserve(target, Act.COMPANY);
         }
         return false;
     }
@@ -263,7 +271,8 @@ public final class Kindness extends Goal {
         if (giver.life().mealTicks() > 0) return false;
         return switch (act) {
             case BITE -> hungry(guest) && (pile != null || giver.component(YukkuriComponents.MOUTH).purpose() == Purpose.KINDNESS);
-            case COMPANY -> needsCompany(guest) && guest.distanceToSqr(companyAt == null ? guestAt : companyAt) <= 2.25;
+            case COMPANY -> needsCompany(guest) && !bandMarching(giver) && !bandMarching(guest)
+                    && guest.distanceToSqr(companyAt == null ? guestAt : companyAt) <= 2.25;
             case ADOPT -> giver.family().canAdopt(guest) && of(guest).prefersFoster(giver);
         };
     }
