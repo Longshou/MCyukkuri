@@ -52,7 +52,6 @@ final class FamilySeparation {
     private void remember(UUID child,GlobalPos at) {
         childSightings.remove(child);
         childSightings.put(child,at);
-        sightedAt.put(child,o.level().getGameTime());
         if(childSightings.size()>CHILD_SIGHTINGS){
             var old=childSightings.keySet().iterator().next();
             childSightings.remove(old);
@@ -62,14 +61,18 @@ final class FamilySeparation {
 
     void heardChild(YukkuriEntity child) {
         remember(child.getUUID(), GlobalPos.of(o.level().dimension(), child.blockPosition()));
+        sightedAt.put(child.getUUID(),o.level().getGameTime());
     }
 
     boolean observeChild(YukkuriEntity child) {
         var parent=o.entity();
         if(parent.level()!=child.level()||parent.life().isSleeping()||parent.isPassenger()
                 ||parent.distanceToSqr(child)>=FamilyLife.FAMILY_SEARCH_RANGE*FamilyLife.FAMILY_SEARCH_RANGE
-                ||!parent.life().canRecognize(child)||!Senses.sees(parent,child))return false;
+                ||!parent.life().canRecognize(child)||!GlassSight.sees(parent,child))return false;
         remember(child.getUUID(),GlobalPos.of(o.level().dimension(),child.blockPosition()));
+        // The separation memory counts the child as lately seen only through the shared perception; a sight through glass or
+        // round a corner that she is not looking along still serves the ordinary land search, not this grace.
+        if(Senses.sees(parent,child))sightedAt.put(child.getUUID(),o.level().getGameTime());
         return true;
     }
 
