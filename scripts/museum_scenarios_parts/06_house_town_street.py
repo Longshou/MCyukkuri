@@ -1510,6 +1510,12 @@ for sid, title, description, traits, child_pos in (
                 smoke.update(verify=lambda log, trace, mother=mother_id, punished=punished: arc_confession_child(log, trace, mother, punished),
                              forbid=[*smoke['forbid'], rf'\[punishment\][^\n]*uuid={mother_id} [^\n]*witness victim='],
                              commands=sorted([*smoke['commands'], *owned_child, *_answer_child(sid, sel('child'))], key=lambda command: command[0]))
+        else:
+            # The owner watches the mother and the child she shows off together while the pair is on screen (centred between them),
+            # so whether the introduction is seen does not depend on which side the mother chooses to stand on.
+            watch = [(t, f'execute if entity {sel("child")} run yukkuri scenario tool_operator look {sel("pet")} {sel("child")}')
+                     for t in range(42, ticks - 15, 10)]
+            smoke.update(commands=sorted([*smoke['commands'], *watch], key=lambda command: command[0]))
     add(sid, 'town', title, title, description, '安静等候约半分钟',
         [box(-5, -1, -6, 14, -1, 7, 'minecraft:grass_block'), box(-5, 0, -6, 14, 3, 7, 'minecraft:air'),
          *props, *shed(0, 5), block(2, 0, 5, 'mcyukkuri:yukkuri_nest'),

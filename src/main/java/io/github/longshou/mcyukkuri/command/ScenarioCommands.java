@@ -308,7 +308,9 @@ public final class ScenarioCommands {
                         .then(Commands.literal("enter").executes(context->toolOperator(context.getSource(),true)))
                         .then(Commands.literal("move").executes(context->moveToolOperator(context.getSource())))
                         .then(Commands.literal("look").then(Commands.argument("target", EntityArgument.entity())
-                                .executes(ScenarioCommands::lookAtTarget)))
+                                .executes(ScenarioCommands::lookAtTarget)
+                                .then(Commands.argument("other", EntityArgument.entity())
+                                        .executes(ScenarioCommands::lookAtPair))))
                         .then(Commands.literal("select").then(Commands.argument("slot", IntegerArgumentType.integer(0, 8))
                                 .executes(ScenarioCommands::selectToolOperatorSlot)))
                         .then(Commands.literal("pick_up").then(Commands.argument("item", EntityArgument.entity())
@@ -592,11 +594,21 @@ public final class ScenarioCommands {
     /** Aim the smoke operator at {@code target}'s eyes from its own eyes. Vanilla {@code tp ... facing entity ... eyes} pivots the pitch at
      *  the teleported feet, so it looks level or up at a low nearby yukkuri instead of down at it. */
     private static int lookAtTarget(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        var target = EntityArgument.getEntity(context, "target");
+        return aimToolOperator(context, target.getEyePosition());
+    }
+
+    /** Aim the smoke operator at the midpoint of two targets' eyes: a watcher keeping a parent and its child in view together. */
+    private static int lookAtPair(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        var first = EntityArgument.getEntity(context, "target");
+        var other = EntityArgument.getEntity(context, "other");
+        return aimToolOperator(context, first.getEyePosition().add(other.getEyePosition()).scale(.5));
+    }
+
+    private static int aimToolOperator(CommandContext<CommandSourceStack> context, Vec3 point) {
         var source = context.getSource();
         if (!(source.getLevel().getPlayerByUUID(TOOL_OPERATOR) instanceof FakePlayer player)) return 0;
-        var target = EntityArgument.getEntity(context, "target");
-        if (!target.isAlive()) return 0;
-        player.lookAt(EntityAnchorArgument.Anchor.EYES, target.getEyePosition());
+        player.lookAt(EntityAnchorArgument.Anchor.EYES, point);
         return 1;
     }
 
