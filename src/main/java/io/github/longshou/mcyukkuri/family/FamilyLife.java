@@ -1827,14 +1827,14 @@ public final class FamilyLife {
         return ordinaryLandFree(child)&&caresFor(child)&&separation.searchingAllowed(child)&&child.childhood().shouldStayWithParents()
                 &&carry.canSearchWhileCarrying(child)&&escortsMigratingChild(child)&&!safeInSharedHome(child);
     }
-    /** Her own evidence that another caregiver is with the child: a parent she recognizes and sees beside it, or at the place she last saw it. */
+    /** Her own evidence that another caregiver is with the child: a parent she recognizes and sees beside its perceived position, or at the place she last saw it. */
     private boolean attendedByOther(YukkuriEntity child, boolean visible) {
         var at=visible?child.position():separation.lastSeen(child);
         if(at==null)return false;
         return !level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(FAMILY_SEARCH_RANGE),
                 other->other!=entity&&other.isAlive()&&other.family().adult()&&Bonds.parentOf(other,child)
                         &&!other.moldExile().leavesCareToResident(child)&&entity.life().canRecognize(other)&&GlassSight.sees(entity,other)
-                        &&(visible?FamilySeparation.near(child,other):other.distanceToSqr(at)<=64)).isEmpty();
+                        &&other.distanceToSqr(at)<=64).isEmpty();
     }
     private boolean followingOnMarch(YukkuriEntity child) {
         return child.family().familyTravelling() && child.family().task == Task.FOLLOW
