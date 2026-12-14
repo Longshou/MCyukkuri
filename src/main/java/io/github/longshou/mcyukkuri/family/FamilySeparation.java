@@ -115,13 +115,17 @@ final class FamilySeparation {
         if(fresh==null||o.level().getGameTime()-fresh>HeadcountMath.grace(e.life().personality().intelligence()))return false;
         return e.distanceToSqr(Vec3.atBottomCenterOf(at.pos()))<=64;
     }
-    /** Her own reasons a dependant is not missing: the test that stops her missing-child clock, and gates her land search. */
+    /** Her own reasons a dependant is not missing: the test that stops her missing-child clock. */
     boolean accountedFor(YukkuriEntity child){ return accountedForNow(child)||knownNear(o.entity(),child); }
     /** Her own reasons a dependant is with her now, without the remembered-sighting grace that only pauses the clock. */
     boolean accountedForNow(YukkuriEntity child){
         var e=o.entity();
         return child.family().awaitingLanding()||child.isPassenger()||child.predator().practisingFirstFlight()
                 ||near(e,child)||atHome(child);
+    }
+    /** The land-search start gate: the sighting grace holds for a fresh search, not for replacing a held home watch. */
+    boolean accountedForSearch(YukkuriEntity child, boolean holdsWatch){
+        return FamilySearchPolicy.accountedFor(holdsWatch, accountedForNow(child), knownNear(o.entity(),child));
     }
     boolean searchingAllowed(YukkuriEntity child){return !glassDismissals.contains(child.getUUID());}
     void dismissAtGlass(YukkuriEntity child,String reason){

@@ -1811,10 +1811,12 @@ public final class FamilyLife {
             if(pickupOnly&&(!visible||!entity.hasLineOfSight(child)||!carry.pickupWanted(child)))continue;
             if(visible&&!carry.pickupWanted(child)&&!carry.needsReunion(child)
                     &&(FamilySeparation.near(entity,child)||child.settlement().canCatchUpOnFoot()||followingOnMarch(child)))continue;
-            // She misses it only by her own evidence: the test that stops her missing-child clock, a child she left meaning to return,
-            // or another parent she perceives with it. A due pickup or reunion overrides.
+            // She misses it only by her own evidence: the current-company test (the remembered-sighting grace holds for a fresh
+            // search, not for replacing a held home watch), a child she left meaning to return, or another parent she perceives
+            // with it. A due pickup or reunion overrides.
             if(!carry.pickupWanted(child)&&!carry.needsReunion(child)
-                    &&(separation.accountedForNow(child)||headcount().account(child.getUUID())==Headcount.Account.LEFT_RETURN
+                    &&(separation.accountedForSearch(child,entity.duty().holds(Kind.WATCH))
+                       ||headcount().account(child.getUUID())==Headcount.Account.LEFT_RETURN
                        ||attendedByOther(child,visible)))continue;
             var at=separation.lastSeen(child);
             if(at==null)continue;
