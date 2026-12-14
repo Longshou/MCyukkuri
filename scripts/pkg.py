@@ -23,8 +23,11 @@ Subcommands:
         Waits for the GitHub Build covering SHA (default `origin/main`, tracking newer pushes), waits for the user's
         playground client to close, fast-forwards main and installs via `update_museum_runtime.py --run <id>`.
     status
-        Prints the active package registry (worktree, branch, ahead/dirty counts, report STATUS, kind/title/files)
-        plus inconsistencies (missing worktree, unregistered worktree, DONE-not-landed).
+        Prints the active package registry (worktree, branch, ahead/dirty counts, report STATUS, kind/title/files), the
+        non-generated files each package with a worktree changed, an `overlap:` line for every such file two or more
+        packages changed, the changes outside a package's `--files`, plus inconsistencies (missing worktree,
+        unregistered worktree, DONE-not-landed). `land` prints the same `overlap:` warning for the landing package
+        before rebasing (a warning only).
 """
 import argparse
 import json
@@ -260,6 +263,55 @@ def run_land_smoke(tree, scenes, local_smoke=False):
 def is_stamp(path):
     """True for one family's export stamp (`art/registry/stamps/**.json`), which only the export pipeline writes."""
     return path.startswith(export.STAMP_DIR + '/') and path.endswith('.json')
+
+
+def is_generated(path):
+    """True for an export stamp or an output the export ledger owns: every package that re-exports rewrites these, so
+    two packages touching one is expected churn, not an edit to the same source."""
+    return is_stamp(path) or export.declared(path, export.OUTPUTS)
+
+
+def changed_files(tree):
+    """Every file this package changed: committed since origin/main, plus uncommitted and untracked files."""
+    paths = set(git(tree, 'diff', '--name-only', 'origin/main...HEAD').splitlines())
+    paths |= set(git(tree, 'diff', '--name-only', 'HEAD').splitlines())
+    paths |= set(git(tree, 'ls-files', '--others', '--exclude-standard').splitlines())
+    return {path for path in paths if path}
+
+
+def package_files(tree):
+    """The non-generated files a package changed, sorted."""
+    return sorted(path for path in changed_files(tree) if not is_generated(path))
+
+
+def overlap_lines(files_by_name, focus=None):
+    """`overlap: PATH (a, b)` for every non-generated file two or more packages changed, sorted by path; `focus` keeps
+    only the lines naming one package."""
+    holders = {}
+    for name, files in files_by_name.items():
+        for path in files:
+            holders.setdefault(path, []).append(name)
+    return [f'overlap: {path} ({", ".join(sorted(names))})'
+            for path, names in sorted(holders.items())
+            if len(names) > 1 and (focus is None or focus in names)]
+
+
+def outside_files(files, declared):
+    """Changed paths the package's declared `--files` do not cover."""
+    owners = owner_files(declared)
+    return [path for path in files if not any(path_overlap(path, owner) for owner in owners)]
+
+
+def warn_overlaps(name, tree, entries):
+    """Print status's `overlap:` lines for the package about to land. A warning only: two packages may legitimately
+    share a generated output, and the landing still decides on its own gates."""
+    files_by_name = {name: package_files(tree)}
+    for other in sorted(entries):
+        other_tree = worktree_path(other)
+        if other != name and other_tree.is_dir():
+            files_by_name[other] = package_files(other_tree)
+    for line in overlap_lines(files_by_name, focus=name):
+        print(line, flush=True)
 
 
 def status_path(line):
@@ -599,6 +651,7 @@ def cmd_land(args):
     require_clean(wt, 'worktree')
     require_main_branch()
     git(wt, 'fetch', '-q', 'origin')
+    warn_overlaps(name, wt, load_registry())
     tree = dry_copy(name, wt) if args.dry_run else wt
     head = None
     try:
@@ -750,6 +803,7 @@ def cmd_status(args):
     entries = load_registry()
     trees = worktrees()
     problems = []
+    files_by_name = {}
     for name in sorted(set(entries) | set(trees)):
         info = []
         entry = entries.get(name)
@@ -758,6 +812,7 @@ def cmd_status(args):
             ahead = git(wt, 'rev-list', '--count', 'origin/main..HEAD')
             dirty = len(git(wt, 'status', '--porcelain').splitlines())
             info.append(f'worktree=yes branch={trees[name]} ahead={ahead} dirty={dirty}')
+            files_by_name[name] = package_files(wt)
         else:
             info.append('worktree=no')
             ahead = '0'
@@ -768,12 +823,19 @@ def cmd_status(args):
         else:
             info.append('no registry entry')
         print(f'{name}: ' + ' '.join(info))
+        if name in trees and files_by_name[name]:
+            print('  changed: ' + ', '.join(files_by_name[name]))
+            outside = outside_files(files_by_name[name], entry['files']) if entry else []
+            if outside:
+                print('  outside --files: ' + ', '.join(outside))
         if entry and name not in trees:
             problems.append(f'{name}: registry entry without worktree')
         if name in trees and not entry:
             problems.append(f'{name}: worktree without registry entry (a package registered before the local registry)')
         if report == 'STATUS: DONE' and (name in trees or entry):
             problems.append(f'{name}: report DONE but not landed (ahead={ahead})')
+    for line in overlap_lines(files_by_name):
+        print(line)
     print('inconsistencies:' if problems else 'inconsistencies: none')
     for problem in problems:
         print(f'  {problem}')

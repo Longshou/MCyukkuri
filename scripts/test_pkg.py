@@ -182,6 +182,76 @@ class StatusTests(RepoTest):
         self.assertIn('wp-legacy: worktree without registry entry', text)
 
 
+class OverlapStatusTests(RepoTest):
+    def branch(self, name):
+        path = self.main/'.worktrees'/name
+        run(self.main, 'worktree', 'add', '-q', '-b', name, str(path), 'origin/main')
+        return path
+
+    def register(self, packages):
+        write(self.main/'.local/pkg/active.json', json.dumps({
+            name: {'title': name, 'files': files, 'started': '2026-12-14T10:00', 'kind': 'code'}
+            for name, files in packages.items()}) + '\n')
+
+    def status(self):
+        with patch.object(pkg, 'MAIN', self.main), contextlib.redirect_stdout(io.StringIO()) as out:
+            pkg.cmd_status(argparse.Namespace())
+        return out.getvalue()
+
+    def test_status_flags_a_file_two_packages_changed_outside_their_owner_files(self):
+        self.register({'wp-a': 'scripts/shared.py, docs/a.md', 'wp-b': 'scripts/b.py'})
+        a = self.branch('wp-a')
+        commit(a, 'a work', 'scripts/shared.py', 'a\n')
+        commit(a, 'a doc', 'docs/a.md', 'doc\n')
+        b = self.branch('wp-b')
+        commit(b, 'b work', 'scripts/shared.py', 'b\n')
+        write(b/'scripts/uncommitted.py', 'new\n')  # uncommitted and untracked
+        text = self.status()
+        self.assertIn('  changed: docs/a.md, scripts/shared.py', text)
+        self.assertIn('  changed: scripts/shared.py, scripts/uncommitted.py', text)
+        self.assertIn('overlap: scripts/shared.py (wp-a, wp-b)', text)
+        self.assertNotIn('overlap: docs/a.md', text)
+        self.assertIn('  outside --files: scripts/shared.py, scripts/uncommitted.py', text)
+
+    def test_generated_exports_and_stamps_are_not_counted_as_edits(self):
+        stamp = 'art/registry/stamps/dialogue.json'
+        runtime = 'src/main/resources/assets/mcyukkuri/yukkuri_presentation/moments.json'
+        texture = 'src/main/resources/assets/mcyukkuri/textures/item/coin.png'
+        self.register({'wp-a': 'scripts/a.py', 'wp-b': 'scripts/b.py'})
+        for name in ('wp-a', 'wp-b'):
+            tree = self.branch(name)
+            for serial, path in enumerate((stamp, runtime, texture)):
+                commit(tree, f'{name} export {serial}', path, f'{name}\n')
+        text = self.status()
+        self.assertNotIn('overlap:', text)
+        self.assertNotIn('changed:', text)
+        self.assertNotIn('outside --files:', text)
+
+
+class LandOverlapTests(RepoTest):
+    def test_land_prints_the_overlap_warning_for_itself_before_rebasing(self):
+        packages = {'wp-a': 'scripts/shared.py', 'wp-b': 'scripts/b.py', 'wp-c': 'docs/c.md'}
+        write(self.main/'.local/pkg/active.json', json.dumps({
+            name: {'title': name, 'files': files, 'started': '2026-12-14T10:00', 'kind': 'code'}
+            for name, files in packages.items()}) + '\n')
+        trees = {}
+        for name in packages:
+            trees[name] = self.main/'.worktrees'/name
+            run(self.main, 'worktree', 'add', '-q', '-b', name, str(trees[name]), 'origin/main')
+        commit(trees['wp-a'], 'a work', 'scripts/shared.py', 'a\n')
+        commit(trees['wp-b'], 'b work', 'scripts/shared.py', 'b\n')
+        # An overlap between two packages that are not landing must not be reported by this landing.
+        commit(trees['wp-b'], 'b doc', 'docs/c.md', 'b\n')
+        commit(trees['wp-c'], 'c doc', 'docs/c.md', 'c\n')
+        with patch.object(pkg, 'MAIN', self.main), patch.object(pkg, 'sync_main', side_effect=StopIteration('rebase')):
+            with self.assertRaises(StopIteration):
+                with contextlib.redirect_stdout(io.StringIO()) as out:
+                    pkg.cmd_land(argparse.Namespace(name='wp-a', scene=[], local_smoke=False, dry_run=False))
+        text = out.getvalue()
+        self.assertIn('overlap: scripts/shared.py (wp-a, wp-b)', text)
+        self.assertNotIn('docs/c.md', text)
+
+
 class LandTests(RepoTest):
     def branch(self, name='wp-test'):
         run(self.main, 'worktree', 'add', '-q', '-b', name, str(self.main/'.worktrees'/name), 'origin/main')
