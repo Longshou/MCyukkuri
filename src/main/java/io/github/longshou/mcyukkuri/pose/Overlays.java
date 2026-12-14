@@ -91,17 +91,19 @@ public final class Overlays {
         float forward=Math.max(0,(q-.4f)/.6f);forward=forward*forward*(3-2*forward);
         root[1]+=lift*rise;root[2]+=depth*forward;
     }
-    /** After the landing recoil, hop a third of Marisa's usual height over six ticks. */
+    // After the roll's landing recoil, give the basin a full Marisa hop over nine ticks.
+    private static final float BASIN_TAKEOFF=1.35f, BASIN_FLIGHT=.45f;
     public static void basinHop(String clip,float time,float[] root){
         if(!clip.equals("supine_getup"))return;
-        float hop=Math.clamp((time-3)/.3f,0,1);
-        root[1]+=1.2f*4*hop*(1-hop);
+        float hop=Math.clamp((time-BASIN_TAKEOFF)/BASIN_FLIGHT,0,1);
+        root[1]+=3.6f*4*hop*(1-hop);
     }
     /** Roll the worn basin around the crown. Its rear rim slides on the ground until the head lifts it clear. */
     public static void basinHat(String clip,float time,float pitch,Matrix4f head,Matrix4f hat,float scale,Vector3f anchor){
-        if(!clip.equals("supine_slide")&&!clip.equals("supine_getup"))return;
+        boolean rising=clip.equals("supine_getup");
+        if(!rising&&!clip.equals("supine_slide")&&!clip.equals("supine_struggle"))return;
         // Follow the hop a tick late and reach the normal scaled seat two ticks after touchdown.
-        float settle=Clips.smooth((time-3.05f)/.35f);
+        float settle=rising?Clips.smooth((time-BASIN_TAKEOFF-.05f)/(BASIN_FLIGHT+.05f)):0;
         if(settle==1)return;
         // Keep the front clear of the eyes, letting the head turn under the basin as it rocks.
         float angle=(31-.71f*pitch)*(1-settle)*Compose.DEGREES;

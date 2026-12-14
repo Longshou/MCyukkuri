@@ -24,7 +24,7 @@
     "offering": {"clips": ["offer_plea", "offer_split"], "braid_follow": true},
     "predator-pin": {"clips": ["pinned_struggle"], "braid_follow": true},
     "brim-huddle": {"clips": ["kid_brim_huddle"], "braid_follow": true},
-    "knockdown": {"clips": ["supine_slide", "supine_getup"]},
+    "knockdown": {"clips": ["supine_slide", "supine_struggle", "supine_getup"]},
     "aquatic": {"clip_source": "aquatic_tools.py", "clip_field": "EXPORT_CLIPS"}
   },
   "status": "pending_user_review",
@@ -8832,20 +8832,38 @@
         "a blow or tumble strong enough to knock the body onto its back (future wiring package; first caller pred_tease_swat)"
       ]
     },
+    "supine_struggle": {
+      "label": "仰躺挣扎回落",
+      "duration": 1.0,
+      "loop": true,
+      "requires": ["all"],
+      "lie": 90,
+      "sag": 0.05,
+      "wiggle_hz": 3.0,
+      "contact_tolerance": 0.01,
+      "markers": {"rock": 0.44},
+      "tilt_max": 98,
+      "tilt_why": "受冲击翻倒后从仰躺摇起，力气不足又落回背上",
+      "faces": [[0, 1.0, "afraid"]],
+      "lore": "One failed attempt. Gather on the crown, stretch and wriggle 30 degrees off the back at rock, hang, drop and rebound to the supine_slide resting pose.",
+      "triggers": [
+        "after supine_slide, once per failed attempt before supine_getup (future wiring package)"
+      ]
+    },
     "supine_getup": {
-      "label": "仰躺挣扎翻身站起",
-      "duration": 3.5,
+      "label": "翻身站起",
+      "duration": 1.95,
       "loop": false,
       "requires": ["all"],
       "lie": 90,
       "sag": 0.05,
       "wiggle_hz": 3.0,
       "contact_tolerance": 0.01,
-      "markers": {"rock_a": 0.68, "rock_b": 1.66, "heave": 2.42, "over": 2.76},
+      "markers": {"heave": 0.62, "over": 0.96},
       "tilt_max": 105,
       "tilt_why": "用户 12-11「翻滚或者受冲击在地面上仰躺着滑行，挣扎站起 这些要做出来」：从仰躺挣扎翻回底面，身体整体从背着地转回直立",
-      "faces": [[0, 2.35, "afraid"], [2.35, 2.95, "landing"], [2.95, 3.5, "teary"]],
-      "lore": "Project design (user 12-11 on pred_tease_swat: 挣扎站起): struggling back upright from supine_slide's last pose. Two rocks that fail and a third that goes over: a rock gathers (rolls back onto the top of the head, shortened along its height), heaves toward the base (stretched, wiggling across its back at wiggle_hz) to its peak (rock_a 22 degrees, rock_b 30 degrees off the back), hangs and falls back with a small bounce and press; the third gathers deepest (heave), passes the tipping point and gravity finishes the roll onto the base (over): the soft body thumps down, sways forward past upright and stands in the idle pose by the end. One flustered face through the repeated rocks, a squeezed effort face through the last heave and thump, teary once it stands. Before `over` the body still lies on its back; from `over` it stands.",
+      "faces": [[0, 0.55, "afraid"], [0.55, 1.15, "landing"], [1.15, 1.95, "teary"]],
+      "lore": "Project design (user 12-11 on pred_tease_swat: 挣扎站起): the successful attempt starts on the back, straight from supine_slide or after any number of supine_struggle cycles. Gather deepest (heave), pass the tipping point and roll onto the base (over), recoil and stand. Flustered until the last effort, eyes squeezed through the thump, teary once upright.",
       "triggers": [
         "after supine_slide, getting back up (future wiring package; first caller pred_tease_swat)"
       ]
