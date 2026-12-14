@@ -142,6 +142,7 @@
 |`facility_outline.py`|Coarse per-cell selection silhouettes of…|
 |`furniture_placement.py`|Shared joined block states for authored…|
 |`import_presentation_classes.py`|Merge a presentation classification…|
+|`motion_braid_sweep.py`|Write the captain-relative Marisa braid…|
 |`motion_compile_cache.py`|Disposable content-addressed motion…|
 |`motion_diff.py`|Exact per-clip diff of the exported…|
 |`motion_gate.py`|Hard authored-body checks on exported…|

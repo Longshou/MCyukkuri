@@ -85,6 +85,8 @@ public final class KeepsakeLife implements MotorOwner {
     private PlaceMouthItem placeAction;
     private BlockPos blockedDropAt;
     private int cooldown, talkCooldown, scanWait, elapsed, noticeTicks, carryTicks, talkTicks;
+    /** The rival the smug claim beat keeps facing while the gloat wait runs (null outside it). */
+    private UUID claimRival;
     private boolean picking, placing, carryLogged, dropRefused, talkAddressed;
     private Beat pendingBeat;
     /** The face published last, for a beat replaced while it waited for its own face. */
@@ -463,7 +465,10 @@ public final class KeepsakeLife implements MotorOwner {
             stop();
         } else {
             cooldown = Contest.GLOAT_TICKS;
-            if (doll.isAlive() && phase == Phase.IDLE && carried().isEmpty()) beginCarry(doll, Contest.GLOAT_TICKS);
+            if (doll.isAlive() && phase == Phase.IDLE && carried().isEmpty()) {
+                claimRival = rival;
+                beginCarry(doll, Contest.GLOAT_TICKS);
+            }
         }
         GameplayLog.event(entity, "keepsake", "contested doll={} won={} rival={} attachment={}",
                 doll.getUUID(), won, rival, entity.life().personality().attachment());
@@ -482,7 +487,8 @@ public final class KeepsakeLife implements MotorOwner {
         dropRefused = false;
         scanWait = 0;
         SurfaceApproach.halt(entity);
-        entity.getLookControl().setLookAt(doll, 30, 30);
+        // A contest winner's gloat keeps its gaze on the rival; the doll is looked at once the beat has run.
+        if (waitTicks <= 0) entity.getLookControl().setLookAt(doll, 30, 30);
     }
 
     /** The claim that opens a bout fought over a peer's doll: the taker claims it aloud, and the victim only flinches so its speech clock stays open for the theft cry. */
@@ -565,6 +571,7 @@ public final class KeepsakeLife implements MotorOwner {
         phase = Phase.CARRY_OFF;
         elapsed = 0;
         noticeTicks = 0;
+        claimRival = null;
         carryTicks = 0;
         carryLogged = true;
         picking = false;
@@ -681,12 +688,19 @@ public final class KeepsakeLife implements MotorOwner {
             return;
         }
         if (target == null || !target.isAlive()) { stop(); return; }
-        entity.getLookControl().setLookAt(target, 30, 30);
         if (noticeTicks > 0) {
             noticeTicks--;
             SurfaceApproach.halt(entity);
+            if (claimRival == null) {
+                entity.getLookControl().setLookAt(target, 30, 30);
+            } else {
+                var rival = level().getEntity(claimRival);
+                if (rival != null && rival.isAlive()) entity.getLookControl().setLookAt(rival, 30, 30);
+                if (noticeTicks == 0) claimRival = null;
+            }
             return;
         }
+        entity.getLookControl().setLookAt(target, 30, 30);
         if (ContactGeometry.inMouthReach(entity, target)) {
             if (!mouth().freeForExternalWork()) { stop(); return; }
             // Two adults that both came for one ownerless doll settle it by a contest before either takes it.
@@ -952,6 +966,7 @@ public final class KeepsakeLife implements MotorOwner {
         dropSpot = null;
         elapsed = 0;
         noticeTicks = 0;
+        claimRival = null;
         carryTicks = 0;
         talkTicks = 0;
         picking = false;
