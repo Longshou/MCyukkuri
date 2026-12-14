@@ -1855,7 +1855,7 @@ _trip_forbid = [r'expedition_roster_separated', r'\[body\][^\n]* invariant\b', r
 _trip = 'marisa_explore'
 _trip_x, _trip_z = BY_ID['weather'].spots['roaming']
 _trip_den, _ = den(_trip_x - 18, _trip_z)
-_trip_neighbours = ('captain', 'scout', 'timid', 'parent', 'neighbour')
+_trip_neighbours = ('captain', 'scout', 'timid', 'parent')
 # Scene ticks since the scene start (including the 80-tick start hold) of the return and the put-down, measured from the smoke trace:
 # the shard is picked up near scene tick 920, stored on the bed near 1465, and the party is welcomed home near 1640.
 from museum_dsl import HOLD_TICKS as _TRIP_HOLD
@@ -1890,7 +1890,6 @@ add(_trip, 'weather', '子油魔理沙招伴探险，衔宝回家放在床边', 
            kin=kin_of(Mother=uid(_trip, 'parent'))),
         yk('marisa', -17, -2, 'timid', label='胆小的魔理沙', uuid=uid(_trip, 'timid'), yaw=0, stage='child',
            boldness=15, intelligence=25, friendliness=20, kin=kin_of(Mother=uid(_trip, 'parent'))),
-        yk('chen', -10, 6, 'neighbour', label='邻居', uuid=uid(_trip, 'neighbour'), yaw=135, boldness=85, intelligence=75),
         item('minecraft:amethyst_shard', 1, 10, 1)],
     at_spawn=[*[home(who, -18, -1) for who in ('parent', 'baby', 'captain', 'timid', 'scout')],
               *[f'yukkuri scenario relate {sel(a)} {sel(b)} 15'
