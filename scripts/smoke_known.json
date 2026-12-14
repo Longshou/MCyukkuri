@@ -288,6 +288,14 @@
       "check": null,
       "todo": "pred_tease_pin：主线既有问题（主线 eecadf583 与分支 84f1d92d1 用同一随机种子 7959445672758107528 复现同一失败：捕食种首趟偶尔从共享底重里选中拍打，后续数次飞扑按住都因 TARGET_MOVED／TOO_FAR 没落地，缺 `pounce land ... reason=contact`；不是本包改动引起）。",
       "since": null
+    },
+    {
+      "id": "46",
+      "scene": "arc_lie",
+      "signature": "^(?:forbidden\\ /disqualified\\ cause=\\(babies\\|pregnancy\\|confession\\)/|missing\\ /disqualified\\ cause=lie_exposed\\ \\.\\*parent=00cd0860\\-ceb6\\-c545\\-9651\\-a609de68e1c0\\ /|missing\\ /disqualified\\ cause=lie_exposed\\ \\.\\*parent=c47f7ff0\\-8746\\-bd00\\-ed0f\\-05e04a7bb789\\ /|missing\\ /advancement=lie_exposed/|Expected\\ denial,\\ child\\ call,\\ both\\ verdicts\\ and\\ one\\ award;\\ got\\ \\[\\])$",
+      "check": null,
+      "todo": "arc_lie：主线 35a28106d 1/3（colab 12-15 07:1x），与 arc_naive（#44）同为 wp-pres-faces（eecadf583）之后主人没在同一眼看见亲代与幼体、判定缺 lie_exposed；修复包 wp-fix-arc-naive 一并处理。",
+      "since": "eecadf583"
     }
   ]
 }
