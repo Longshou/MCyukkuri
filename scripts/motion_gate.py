@@ -150,14 +150,17 @@ def contact_gate(root, model, name, tolerance):
     Compose, at every key and 16 times inside each span. Fails where the lowest point leaves the straight line between its two
     keys' heights over the floor by more than `tolerance` model units (an authored hop or rebound is keyed, so it stays on that
     line), or sinks below the floor by more than it. Keys held above the floor are listed, report-only, for the author to tell
-    an authored hop or rebound from a float. Other bones stay at rest: a clip whose root does not carry the whole body is not
-    covered."""
+    an authored hop or rebound from a float. For a knock-down the back rests on the folded wings or tails until upright.
+    Other moving parts are outside this root-contact check."""
     data, clip, _ = exported(root, model, name)
     r = [b['name'] for b in data['bones']].index('root')
     from placement_fit import fitted  # the game and the exporter's ground both pose the placement-fitted mesh
     mesh = fitted(root/'src/main/resources/assets/mcyukkuri/yukkuri'/f'{model}.json')
     # The exporter's own support set: the physical support parts plus the painted texels of the rump and rear marks.
-    points = runpy.run_path(str(root/'standards/yukkuri-library/motions/variants/contact-safe/author.py'))['support_points'](mesh)
+    folded = []
+    if name in ('supine_slide', 'supine_getup'):
+        folded = [tr for tr in clip['tracks'] if data['bones'][tr['bone']]['name'].startswith(('chen_tail_', 'predator_wing_'))]
+    points = runpy.run_path(str(root/'standards/yukkuri-library/motions/variants/contact-safe/author.py'))['support_points'](mesh, folded)
     return check_contact(name, model, points, data['bones'][r]['pivot'], clip, r, tolerance)
 
 

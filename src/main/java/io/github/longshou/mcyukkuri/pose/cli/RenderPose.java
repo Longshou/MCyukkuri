@@ -180,6 +180,7 @@ final class RenderPose implements Overlays.Contact {
             hatScale = 1;
         }
         compose();
+        if(hatScale!=1)Overlays.basinHat(action,pose[root][3],world[bones[hat].parent],world[hat],hatScale);
         if(hair!=null){hair.advance(clips.get(action),t,clock,motion);hair.apply(world,motion,clock==null?0:clock);updateFeatures();}
         var rear=anatomy!=null&&anatomy.rear()!=null?anatomy.rear().transform(world[root]):null;
         if(request.has("care")){

@@ -91,6 +91,21 @@ public final class Overlays {
         float forward=Math.max(0,(q-.4f)/.6f);forward=forward*forward*(3-2*forward);
         root[1]+=lift*rise;root[2]+=depth*forward;
     }
+    /** Roll the worn basin around the crown. Its rear rim slides on the ground until the head lifts it clear. */
+    public static void basinHat(String clip,float pitch,Matrix4f head,Matrix4f hat,float scale){
+        if(!clip.equals("supine_slide")&&!clip.equals("supine_getup"))return;
+        // Keep the front clear of the eyes, letting the head turn under the basin as it rocks.
+        float angle=(31-.71f*pitch)*Compose.DEGREES;
+        float seat=8.8f;
+        hat.set(head).rotateX(angle);
+        // The basin lip has 24 corners at y=8.1, .9 below the inner ring. Find the lowest corner after roll.
+        double step=Math.PI/12;
+        double low=Math.rint(Math.atan2(-hat.m01(),-hat.m21())/step)*step;
+        float drop=10.13f*scale*(float)(hat.m01()*Math.sin(low)+hat.m21()*Math.cos(low));
+        float floor=(hat.m31()+hat.m11()*(seat-.9f*scale)+drop-.001f)/-hat.m21();
+        float back=(float)(.2307*Math.cos(angle)-9*Math.sin(angle));
+        hat.translate(0,seat,Math.min(back,floor)).scale(scale).translate(0,-9,-.2307f);
+    }
     /** Per-rig scratch: the extracted call boundary must not add escaping per-frame quaternions. */
     public static final class BraidScratch {
         private final Quaternionf turn=new Quaternionf(),full=new Quaternionf(),above=new Quaternionf();

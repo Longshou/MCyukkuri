@@ -20,7 +20,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[5]
 TEXTURES = ROOT/'src/main/resources/assets/mcyukkuri/textures/entity'
-# Body pitch -8..+6, roll <= 6 (hard cap 12): effort is squash, stretch, shift, yaw and the face, never a whole-body flip.
+# Deliberate whole-body turns beyond 12 degrees declare tilt_max and tilt_why per clip.
 NEW_BRAID_CLIPS=('hat_brim_offer','hat_hop_up','water_bob_lunge','hat_slide_over','water_mouth_grip','water_hat_shake','water_hat_push','boat_nudge_young')
 # Full and family exports use the same recipe revision.
 RUNTIME_REVISION=json.loads((Path(__file__).parent/'recipe.json').read_text(encoding='utf-8'))['runtime_revision']
@@ -1797,7 +1797,9 @@ def contact_keys(samples, c, name, height, ground):
     of two keys on its own (Clips.Track.sample), which carries a turning body along a chord, off the floor or into it, while
     only the keys are grounded. Keys every marker, then halves each span whose interpolated pose's lowest visible point leaves
     the straight line between its keys' heights over the floor by more than half the tolerance (probed at 1/4, 1/2 and 3/4),
-    so a finer check between the probes (export.py motion --contact) stays within the whole tolerance."""
+    so a finer check between the probes (export.py motion --contact) stays within the whole tolerance. A switch between
+    distant contacts (wingtips, shell or skirt corners) can still break tolerance below 2 ms: test those spans at the
+    gate's full resolution before accepting them."""
     assert 'root_support' not in c, f'{name}: contact_tolerance keys the default floor support only'
     tol, motion = c['contact_tolerance'], c.get('motion', name)
     def key(t):
@@ -1811,11 +1813,71 @@ def contact_keys(samples, c, name, height, ground):
     i = 0
     while i < len(times)-1:
         a, b = times[i], times[i+1]
-        if b-a > .002 and max(abs(drift(keys[a], keys[b], q)) for q in (.25, .5, .75)) > tol/2:
+        probes, limit = ((.25, .5, .75), tol/2) if b-a > .002 else ((j/16 for j in range(1, 16)), tol)
+        if any(abs(drift(keys[a], keys[b], q)) > limit for q in probes):
             m = round((a+b)/2, 8); keys[m] = key(m); times.insert(i+1, m)
         else:
             i += 1
     return times
+
+
+def supine_folds(model, c):
+    """Spread Chen's tails along the floor and tuck the wings down against the sides. Release after the base lands."""
+    names = {b['name']: i for i, b in enumerate(model['bones'])}
+    idle = {tr['bone']: tr['keys'][0][1:] for tr in model['clips']['idle']['tracks'] if tr['channel'] == 'rotation'}
+    tracks = []
+    def fold(bone, angles, rest):
+        keys = [[0., *angles]]
+        if 'over' in c['markers']:
+            start = c['markers']['over']
+            keys += [[round(start+.48*q, 4), *[lerp(x, y, smooth(q)) for x, y in zip(angles, rest)]]
+                     for q in np.linspace(0., 1., 13)]
+        tracks.append(dict(bone=bone, channel='rotation', keys=keys))
+    for side, sign in (('left', -1), ('right', 1)):
+        wing, tail = 'predator_wing_'+side, 'chen_tail_'+side
+        if wing in names:
+            # Flatten the rearward sweep of the spar and fold its tip down beside the cheek.
+            fold(names[wing], [0., sign*7., -sign*24.], idle[names[wing]])
+        if model['id'] == 'chen_roundtail':  # Only the root carries the round tail, despite the inherited chain.
+            fold(names[tail], [0., sign*70., 0.], [0., 0., 0.])
+        elif chain := hair_chain_bones(model, tail):
+            for bone, yaw in zip(chain, (70, 17, 2, -2, -3, -2, 3)):
+                fold(bone, [0., sign*yaw, 0.], [0., 0., 0.])
+    return tracks
+
+
+def supine_braid(model, name, samples, tracks, c, height):
+    """Drape the plait backwards under gravity. Its upper lock slides under the brim, the tuft trails on the ground."""
+    chain = hair_chain_bones(model, 'hand_right')
+    spec = {'hair_chain_keys': {'hand_right': {'group': 'braid_chain'}}, 'loop': False}
+    ident = model['id']
+    # A kotatsu's fixed skirt catches the plait at its front edge, before it can reach the ground.
+    caught = ident == 'marisa_kotatsu'
+    bend = (2, 3, 3, 2, 2, 0, -2) if caught else (20, 34, 27, 10, 5, 0, -23)
+    # Side clearance over the temple and maximum travel along the scalp, in fitted model units.
+    out, back = {'marisa': (.36, 2.44), 'marisa_face': (.36, 2.44), 'marisa_tsumuri': (.25, 5.66),
+                 'marisa_bean': (.55, 2.69), 'house_marisa': (.31, 1.94), 'marisa_kotatsu': (0., 0.)}[ident]
+    angles = [dict(bone=b, channel='rotation', keys=[]) for b in chain]
+    slide = dict(bone=chain[0], channel='position', keys=[])
+    braid = TOOLS['skinned'](model, lambda n: n.startswith('braid_lock_'))
+    for t, pitch, _, _ in tracks[1]['keys']:
+        # Unbend progressively with the roll onto the base, staying tucked clear of the cheek.
+        amount = smooth(pitch/c['lie'])
+        for k, (tr, angle) in enumerate(zip(angles, bend)):
+            tr['keys'].append([t, round(-angle*amount, 5), 0., round(12*amount, 5) if k == 0 and not caught else 0.])
+        # Bow around the round cheek on the way back to the standing pose.
+        dx, dz = out*amount+.08*back*math.sin(math.pi*amount), back*amount
+        if dz:
+            M = TOOLS['palette'](model, tracks+angles, t)
+            y = TOOLS['posed'](M, braid)[:, 1].min()
+            row = M[tracks[0]['bone'], 1]
+            # Leave 0.025 units for inter-key drift. When the body rocks away the tuft can lift off.
+            dz = min(dz, (y+row[0]*dx-.025)/-row[2])
+        slide['keys'].append([t, round(dx, 5), 0., round(dz, 5)])
+    tracks.extend(angles)
+    if not caught: tracks.append(slide)
+    BRAID_KEYS['continuity'](model, name, tracks)
+    appendage_gate(model, name, samples, tracks, spec, height, TOOLS['palette'])
 
 
 def supine_body(pitch, flat, length, squash, c):
@@ -3032,14 +3094,29 @@ def compile_clips(model, cfg, root, ground, height, cache=None):
         # Contact preparation uses exact server-tick samples; extra keys also bound sub-tick floor drift.
         d = c['duration']; n = math.ceil(d/(min(.01,cfg['sample_seconds']) if carry_pose else cfg['sample_seconds'])); samples = [d*i/n for i in range(n+1)]
         carry_floor=min(model['vertices'][(p['start']+i)*8+1] for p in model['parts'] if not p.get('anatomy') and not p['name'].startswith('puff_') for i in range(p['count'])) if carry_pose else 0
-        if 'contact_tolerance' in c: samples = contact_keys(samples, c, name, height, ground)
+        folded = []
+        support_height = ground
+        supine = name in ('supine_slide', 'supine_getup')
+        if supine:
+            c = dict(c, turn_pivot=root_pivot[2])
+            folded = supine_folds(model, c)
+            if folded:
+                contact = runpy.run_path(str(Path(__file__).resolve().parent.parent/'contact-safe/author.py'))
+                points = contact['support_points'](model, folded)
+                def support_height(scale, rot):
+                    row = TOOLS['euler'](rot)[1]*scale
+                    return float(points[:, 1].min()-((points-root_pivot)@row+root_pivot[1]).min())
+        if 'contact_tolerance' in c: samples = contact_keys(samples, c, name, height, support_height)
         keys = {'position': [], 'rotation': [], 'scale': []}
         for t in samples:
             s, r, lift, shift = state(c.get('motion', name), t, c, height)
-            support=0 if c.get('root_support') in ('free_water','shared_braid') else TOOLS['bank_support'](model,s,r,shift,c['stroke']['edge']) if c.get('root_support')=='bank' else body_ground(s,r) if c.get('root_support')=='body' else ground(s,r)-carry_floor
+            support=0 if c.get('root_support') in ('free_water','shared_braid') else TOOLS['bank_support'](model,s,r,shift,c['stroke']['edge']) if c.get('root_support')=='bank' else body_ground(s,r) if c.get('root_support')=='body' else support_height(s,r)-carry_floor
             for channel, value in (('position', [shift[0], support+lift, shift[1]]), ('rotation', r), ('scale', s)):
                 keys[channel].append([round(t, 8), *[round(x, 7) for x in value]])
         tracks = [{'bone': root, 'channel': ch, 'keys': k} for ch, k in keys.items()]
+        tracks += folded
+        if supine and braid_carried(model, 'hand_right')[1]:
+            supine_braid(model, name, samples, tracks, c, height)
         tracks += flourish_tracks(model, name, samples, cfg, c)+family_braid_tracks(model, name, samples, keys, root, hat, c)
         tracks += predator_wing_tracks(model, name, samples, c, height)
         tracks += headwear_press_tracks(model, samples, c)

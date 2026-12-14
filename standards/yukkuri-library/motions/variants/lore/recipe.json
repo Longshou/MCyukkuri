@@ -187,8 +187,7 @@
       "marisa_face",
       "marisa_tsumuri"
     ],
-    "patchouli": ["patchouli"],
-    "representative": ["reimu"]
+    "patchouli": ["patchouli"]
   },
   "clips": {
     "hat_stumble": {
@@ -8817,13 +8816,12 @@
       "label": "仰面倒地滑行",
       "duration": 1.4,
       "loop": false,
-      "requires": ["representative"],
+      "requires": ["all"],
       "lie": 90,
       "sag": 0.05,
       "impact_flatten": 0.17,
       "slide_press": 0.11,
       "rebound": 0.025,
-      "turn_pivot": 1.2427187,
       "contact_tolerance": 0.01,
       "markers": {"impact": 0.0, "rest": 0.9},
       "tilt_max": 95,
@@ -8838,11 +8836,10 @@
       "label": "仰躺挣扎翻身站起",
       "duration": 3.5,
       "loop": false,
-      "requires": ["representative"],
+      "requires": ["all"],
       "lie": 90,
       "sag": 0.05,
       "wiggle_hz": 3.0,
-      "turn_pivot": 1.2427187,
       "contact_tolerance": 0.01,
       "markers": {"rock_a": 0.68, "rock_b": 1.66, "heave": 2.42, "over": 2.76},
       "tilt_max": 105,

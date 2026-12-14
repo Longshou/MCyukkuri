@@ -1,5 +1,7 @@
 package io.github.longshou.mcyukkuri.headwear;
 
+import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.entity.YukkuriVariant;
 import io.github.longshou.mcyukkuri.entity.YukkuriView;
 import io.github.longshou.mcyukkuri.subspecies.SubspeciesLife;
 import java.util.EnumMap;
@@ -12,6 +14,10 @@ import java.util.Map;
  * hat always had. It reads only synced facts (kind flags, growth), so the hat drawn on the client and the hat entity agree.
  */
 public final class HatScale {
+    /** How much wider than its own collision box a worn hat's silhouette reaches (Marisa's broad witch-hat crown overhangs the
+     *  body outline; a ribbon or any other accessory's rendered shape already fits inside the body's own width). The room camera
+     *  framing ({@code CareInspection}) already reserved for it; spacing that must not let two hats overlap reuses the same figure. */
+    public static final float HAT_WIDTH_ROOM = 1.25f;
     private static final Map<SubspeciesLife.Kind, Float> FACTORS = read();
 
     private HatScale() {}
@@ -27,6 +33,11 @@ public final class HatScale {
     }
 
     public static float factor(SubspeciesLife.Kind kind) { return FACTORS.getOrDefault(kind.behaviorKind(), 1f); }
+
+    /** Whether {@code body}'s accessory is a visible, worn hat right now (not knocked off, not a ribbon or any other headwear). */
+    public static boolean wearingHat(YukkuriEntity body) {
+        return body.hasVisibleAccessory() && body.getVariant().accessory() == YukkuriVariant.Accessory.HAT;
+    }
 
     /** The factor for synced or saved subspecies flags (the kind is their low four bits). */
     public static float factor(int subspeciesFlags) {

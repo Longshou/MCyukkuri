@@ -40,10 +40,10 @@
   },
   "listed": {},
   "producers": {
-    "alice-appearance": "cd492ba87d4cb086",
+    "alice-appearance": "10422eb05eec8de4",
     "predator-assets": "b9edbf276651e404",
     "rare-forms": "8f3125183e6e6e74",
-    "subspecies": "b18bef3b5d5950de"
+    "subspecies": "d780b4b78cf01e51"
   },
   "ledger": {
     "path": "art/source/placement-fit/manifest.json",

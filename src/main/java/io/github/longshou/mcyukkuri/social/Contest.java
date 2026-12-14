@@ -4,6 +4,7 @@ import io.github.longshou.mcyukkuri.dialogue.NativeDialogue;
 import io.github.longshou.mcyukkuri.dialogue.SpeechTurn;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.headwear.HatScale;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceMood;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
@@ -312,9 +313,15 @@ public final class Contest {
 
     private double flatDistance() { return Math.sqrt(first.position().subtract(second.position()).multiply(1, 0, 1).lengthSqr()); }
 
-    /** The air between the two bodies swollen to their biggest puffs; below zero they would pass through each other. */
+    /** The real puffed radius this body swells to: its own collision width, widened for a worn hat whose crown overhangs it
+     *  (Marisa's brim), so two puffing hats are kept clear of each other, not just the bodies under them. */
+    private static double puffWidth(YukkuriEntity body) {
+        return body.getBbWidth() * (HatScale.wearingHat(body) ? HatScale.HAT_WIDTH_ROOM : 1);
+    }
+
+    /** The air between the two bodies swollen to their biggest puffs (hat crowns included); below zero they would pass through each other. */
     private double clearAir() {
-        return flatDistance() - (first.getBbWidth() * ContestOdds.puffScale(puffCap[0]) + second.getBbWidth() * ContestOdds.puffScale(puffCap[1])) * .5;
+        return flatDistance() - (puffWidth(first) * ContestOdds.puffScale(puffCap[0]) + puffWidth(second) * ContestOdds.puffScale(puffCap[1])) * .5;
     }
 
     /** A real, supported stand {@code back} along {@code away} from {@code body}'s own position, never inside someone's nest or
@@ -331,7 +338,7 @@ public final class Contest {
      * single blocked side never leaves the pair closer than planned. Neither side moves when the pair already stands clear.
      */
     private void planRoom() {
-        double stand = ContestOdds.puffStand(first.getBbWidth(), puffCap[0], second.getBbWidth(), puffCap[1]);
+        double stand = ContestOdds.puffStand(puffWidth(first), puffCap[0], puffWidth(second), puffCap[1]);
         double shortfall = Math.max(0, stand - flatDistance());
         if (shortfall <= 0) { roomAt[0] = first.position(); roomAt[1] = second.position(); return; }
         var awayFirst = first.position().subtract(second.position()).multiply(1, 0, 1).normalize();
@@ -576,7 +583,15 @@ public final class Contest {
         endAt = Math.max(endAt, chargeAt + RAM.ticks("settled"));
         // The lunge is the next beat of the threat's own performance: the same tier, so its face is not dropped by the warning still held.
         beat(winner, YukkuriAction.LUNGE_RAM, "contest_attack", standoff(winner), "", FaceTier.Tier.MEDIUM);
-        beat(loser, YukkuriAction.LUNGE_RAM, "contest_attack", standoff(loser), "", FaceTier.Tier.MEDIUM);
+        // Both still clash every round (the loser keeps lunging back), but only the first charge re-asserts its own glare: once it
+        // has actually been hit, re-declaring a fresh glare would only flicker for the brief gap before the next impact interrupts
+        // it (T3). An empty face here left that gap open for the dying rage course's own fallback mood face to leak through for a
+        // few ticks instead (still under the T3 minimum); its own real parting look (the same one it settles on at the loss) closes
+        // the gap properly and reads as it reeling from the last hit, not glaring afresh.
+        var loserTraits = loser.life().personality();
+        String loserWindupFace = rounds == 0 ? standoff(loser)
+                : ContestOdds.contestLoserFace(loserTraits.boldness(), loserTraits.selfControl(), loserTraits.friendliness());
+        beat(loser, YukkuriAction.LUNGE_RAM, "contest_attack", loserWindupFace, "", FaceTier.Tier.MEDIUM);
         logFacing("windup");
     }
 

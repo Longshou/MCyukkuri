@@ -1239,6 +1239,7 @@
   },
   "mouth.snarl": {
    "slot": "mouth",
+   "open": true,
    "files": [
     "a50bbacb884a33632a90"
    ],
