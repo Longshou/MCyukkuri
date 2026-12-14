@@ -89,7 +89,7 @@
   "inputs": {
     "buckets": {
       "scripts/": "895b9891daa1f664203897055e2bc5f1edb8decac186a9e5b58701543239c5ef",
-      "src/main/java/io/github/longshou/": "0bfd532c6d4eff7e5915554e7302f9830d84916b107acce05bfc6a8fc29933d9",
+      "src/main/java/io/github/longshou/": "27be2c84d248f8b5a501c61ce4239f86b4b5c760d1bfbc90bfbb57575d9afedd",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "29af166625b9c9904586fa66d4c4e304d0e89f63975a4b77beb673acefb3eaab",
       "standards/yukkuri-library/expressions/": "34a57e97fbe6572c23c2052d4ce7e10b7f8dc8fc781d91e3894f851f65ff7a78",
       "standards/yukkuri-library/motions/": "2ec07468a19c8e73e955ca572e7562ec225f0eca9f3f45ab85f22a05cb774d90",
@@ -119,7 +119,7 @@
   "reads": {
     "buckets": {
       "scripts/": "895b9891daa1f664203897055e2bc5f1edb8decac186a9e5b58701543239c5ef",
-      "src/main/java/io/github/longshou/": "0bfd532c6d4eff7e5915554e7302f9830d84916b107acce05bfc6a8fc29933d9",
+      "src/main/java/io/github/longshou/": "27be2c84d248f8b5a501c61ce4239f86b4b5c760d1bfbc90bfbb57575d9afedd",
       "src/main/resources/assets/mcyukkuri/yukkuri/": "03e32b4bd311e42ac1b962a5a7a09fbce565e13ec75da0615fc6916cdd0938e1",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "db57bad43ba036bfc643495ec5a125524784c2610b616dd3575c41bf3affacd2",
       "standards/yukkuri-library/expressions/": "34a57e97fbe6572c23c2052d4ce7e10b7f8dc8fc781d91e3894f851f65ff7a78",

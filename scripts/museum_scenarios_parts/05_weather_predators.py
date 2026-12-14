@@ -1200,7 +1200,8 @@ add('pred_fall_tend', 'grove', '落地的雏鸟：亲油飞到树下照料', '�
     smoke=dict(ticks=1500, forbid=[],
                expect=[rf'\[threat\] remilia [^\n]* uuid={_uuid_text("pred_fall_tend", "fallen")} [^\n]* struck stance=STAY cause=fall',
                        rf'\[predator\] remilia [^\n]* uuid={_uuid_text("pred_fall_tend", "mother")} [^\n]* fallen young perceived; going child={_uuid_text("pred_fall_tend", "fallen")}',
-                       rf'\[predator\] remilia [^\n]* uuid={_uuid_text("pred_fall_tend", "mother")} [^\n]* landed beside grounded young child={_uuid_text("pred_fall_tend", "fallen")}\b']))
+                       rf'\[predator\] remilia [^\n]* uuid={_uuid_text("pred_fall_tend", "mother")} [^\n]* landed beside grounded young child={_uuid_text("pred_fall_tend", "fallen")}\b',
+                       rf'\[predator\] remilia [^\n]* uuid={_uuid_text("pred_fall_tend", "mother")} [^\n]* tending done child={_uuid_text("pred_fall_tend", "fallen")}\b']))
 
 
 def _family_night_uuid(role):

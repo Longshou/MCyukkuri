@@ -81,7 +81,10 @@ public final class ChildhoodLife {
 
     /** A young that has just fallen and is crying out for its parent (set by the fall's own reaction; heard only while it lasts). */
     private boolean cryingOut;
-    public void cryOut() { cryingOut = true; }
+    /** When the young last fell and cried (game tick, 0 when never): a new fall is a new call for care. */
+    private long fellAt;
+    public void cryOut() { cryingOut = true; fellAt = entity.level().getGameTime(); }
+    public long fellAt() { return fellAt; }
     public boolean crying() {
         if (cryingOut && !entity.hasReaction()) cryingOut = false;
         return cryingOut;
