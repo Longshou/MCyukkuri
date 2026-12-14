@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.longshou.mcyukkuri.entity.presentation.BodyStateRules.HatRider;
 import io.github.longshou.mcyukkuri.entity.presentation.PresentationFit.Misfit;
 import io.github.longshou.mcyukkuri.entity.presentation.PresentationFit.Rules;
 import io.github.longshou.mcyukkuri.entity.presentation.PresentationFit.Watch;
@@ -294,7 +295,8 @@ class PresentationFitTest {
     }
 
     @Test void rule4_reactionsWaitWhileTheirLineSounds() {
-        assertEquals(FaceTier.Tier.MEDIUM, FaceTier.Tier.MEDIUM);
+        assertTrue(FaceTier.replaces(FaceTier.Tier.MEDIUM, FaceTier.Tier.MEDIUM), "an equal tier replaces a running hold");
+        assertFalse(FaceTier.replaces(FaceTier.Tier.MEDIUM, FaceTier.Tier.SHORT), "a lower tier never replaces a running hold");
         assertFalse(FaceTier.displaces(false, false, false, false, true, false, FaceTier.Tier.MEDIUM, FaceTier.Tier.MEDIUM),
                 "a plain reaction does not displace a face whose line is speaking");
         assertFalse(FaceTier.displaces(false, false, false, false, true, false, FaceTier.Tier.SHORT, FaceTier.Tier.LONG),
@@ -337,6 +339,26 @@ class PresentationFitTest {
         for (int t = 1; t < 10; t++) assertEquals("crooked_sneer", watch.enforce(R, "smug", false, true, t, out), "held at tick " + t);
         assertEquals("smug", watch.enforce(R, "smug", false, true, 10, out));
         assertTrue(out.stream().anyMatch(m -> m.text().startsWith("reason=hold")));
+    }
+
+    @Test void rule6_anAdultRiderKeepsSleepMealAndReactionBeforeItsRest() {
+        // The adult exclusion only applies to the final rest pick: an adult captain asleep, eating, in labour/postpartum,
+        // hat-walking, in a toilet beat or showing its own reaction keeps that clip and is never turned into the drift.
+        assertEquals(HatRider.SLEEP, BodyStateRules.hatRider(true, false, false, false, false, true, false, false, false, false, true),
+                "a sleeping adult captain sleeps");
+        assertEquals(HatRider.MEAL, BodyStateRules.hatRider(true, false, false, false, false, false, true, false, false, false, true));
+        assertEquals(HatRider.LABOR, BodyStateRules.hatRider(true, true, false, false, false, false, false, false, false, false, true));
+        assertEquals(HatRider.BOAT_LABOR, BodyStateRules.hatRider(true, true, true, false, false, false, false, false, false, false, true));
+        assertEquals(HatRider.POSTPARTUM, BodyStateRules.hatRider(true, false, false, true, false, false, false, false, false, false, true));
+        assertEquals(HatRider.HAT_WALK, BodyStateRules.hatRider(true, false, false, false, true, false, false, false, false, false, true));
+        assertEquals(HatRider.TOILET, BodyStateRules.hatRider(true, false, false, false, false, false, false, true, false, false, true));
+        assertEquals(HatRider.REACTION, BodyStateRules.hatRider(true, false, false, false, false, false, false, false, true, true, true),
+                "a startled adult captain shows its startle clip, not the drift");
+        assertEquals(HatRider.DRIFT, BodyStateRules.hatRider(true, false, false, false, false, false, false, false, false, true, true),
+                "an adult at rest on the hull drifts, never the young-only brim or cradle");
+        assertEquals(HatRider.IDLE, BodyStateRules.hatRider(true, false, false, false, false, false, false, false, false, true, false));
+        assertEquals(HatRider.BRIM, BodyStateRules.hatRider(false, false, false, false, false, false, false, false, false, true, true));
+        assertEquals(HatRider.CRADLE, BodyStateRules.hatRider(false, false, false, false, false, false, false, false, false, false, true));
     }
 
     @Test void rule5_aPhysicalStateStillCutsTheFloor() {

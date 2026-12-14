@@ -1041,33 +1041,42 @@ public final class PresentationArbiter {
      */
     private static YukkuriAction hatRiderAction(PresentationAccess state, PlacedHatEntity hat, String behavior) {
         var e = state.owner();
-        // Rule 6: a captain (adult) resting on the placed hat never falls into the young-only cradle or brim play: the motor poses,
-        // labour and the child play above stay as they are; the supported rest of an adult is the hull's seated drift when the form
-        // has it, else the plain standing rest.
-        if (!e.isBaby()) return ExpressionClips.hasClip(e.subspecies().assetId(), YukkuriAction.BOAT_DRIFT.id())
-                ? YukkuriAction.BOAT_DRIFT : YukkuriAction.IDLE;
-        // A supported mother's delivery keeps the same clip and phase as on land; riding only supplies the hull tilt.
-        if (behavior.equals(Behaviors.LABOR)) return e.family().cabinBirth() ? YukkuriAction.BOAT_LABOR : YukkuriAction.LABOR;
-        if (behavior.equals(Behaviors.POSTPARTUM)) return EcologyPresentation.action(behavior);
-        if (behavior.equals(Behaviors.HAT_WALK)) return EcologyPresentation.action(behavior);
-        if (e.life().isSleeping()) return YukkuriAction.SLEEP;
-        if (e.life().mealTicks() > 0) return EcologyPresentation.action(behavior);
-        // Crawling, hopping and the first-toilet beats keep their own clips inside the hat.
-        if (behavior.equals(Behaviors.NEWBORN_CRAWL) || behavior.equals(Behaviors.BOAT_TOILET) || behavior.equals(Behaviors.BOAT_RUMP_DANCE)
-                || behavior.equals(Behaviors.FIRST_TOILET_WAIT) || behavior.equals(Behaviors.FIRST_TOILET_STIMULATED))
-            return EcologyPresentation.action(behavior);
-        // Its own reaction keeps its own clip aboard: startled by the rocking hull, afraid, relieved after a rescue, a
-        // newborn's first wake. Only a reaction with a real clip replaces the seated pose.
-        if (state.reactionTicks() > 0) {
-            YukkuriAction reaction = EcologyPresentation.reaction(state.reactionEvent());
-            // Seated, the land puff would sink the braid into the hull: the seated puff keeps it at its boat rest.
-            if (reaction == YukkuriAction.PUFF) reaction = YukkuriAction.BOAT_PUFF;
-            // Seated, a joy's dance is the hull's rump dance (face down in the hollow, rear over the brim), not the standing one.
-            if (reaction == YukkuriAction.RUMP_DANCE) reaction = YukkuriAction.BOAT_RUMP_DANCE;
-            if (reaction != YukkuriAction.IDLE) return reaction;
-        }
-        if (onBrim(hat, e)) return YukkuriAction.HAT_BRIM;
-        return YukkuriAction.HAT_CRADLE;
+        boolean toilet = behavior.equals(Behaviors.NEWBORN_CRAWL) || behavior.equals(Behaviors.BOAT_TOILET)
+                || behavior.equals(Behaviors.BOAT_RUMP_DANCE) || behavior.equals(Behaviors.FIRST_TOILET_WAIT)
+                || behavior.equals(Behaviors.FIRST_TOILET_STIMULATED);
+        boolean drift = ExpressionClips.hasClip(e.subspecies().assetId(), YukkuriAction.BOAT_DRIFT.id());
+        boolean brim = e.isBaby() && onBrim(hat, e);
+        return switch (BodyStateRules.hatRider(e.isBaby(), behavior.equals(Behaviors.LABOR), e.family().cabinBirth(),
+                behavior.equals(Behaviors.POSTPARTUM), behavior.equals(Behaviors.HAT_WALK), e.life().isSleeping(),
+                e.life().mealTicks() > 0, toilet, state.reactionTicks() > 0, brim, drift)) {
+            // A supported mother's delivery keeps the same clip and phase as on land; riding only supplies the hull tilt.
+            case BOAT_LABOR -> YukkuriAction.BOAT_LABOR;
+            case LABOR -> YukkuriAction.LABOR;
+            case POSTPARTUM, HAT_WALK, MEAL, TOILET -> EcologyPresentation.action(behavior);
+            case SLEEP -> YukkuriAction.SLEEP;
+            // Its own reaction keeps its own clip aboard: startled by the rocking hull, afraid, relieved after a rescue, a
+            // newborn's first wake. Only a reaction with a real clip replaces the seated pose.
+            case REACTION -> {
+                YukkuriAction reaction = EcologyPresentation.reaction(state.reactionEvent());
+                // Seated, the land puff would sink the braid into the hull: the seated puff keeps it at its boat rest.
+                if (reaction == YukkuriAction.PUFF) reaction = YukkuriAction.BOAT_PUFF;
+                // Seated, a joy's dance is the hull's rump dance (face down in the hollow, rear over the brim), not the standing one.
+                if (reaction == YukkuriAction.RUMP_DANCE) reaction = YukkuriAction.BOAT_RUMP_DANCE;
+                if (reaction != YukkuriAction.IDLE) yield reaction;
+                yield switch (BodyStateRules.hatRider(e.isBaby(), false, false, false, false, false, false, false, false, brim, drift)) {
+                    case BRIM -> YukkuriAction.HAT_BRIM;
+                    case CRADLE -> YukkuriAction.HAT_CRADLE;
+                    case DRIFT -> YukkuriAction.BOAT_DRIFT;
+                    default -> YukkuriAction.IDLE;
+                };
+            }
+            // Rule 6: a captain (adult) resting on the placed hat never falls into the young-only cradle or brim play; its
+            // supported rest is the hull's seated drift when the form has it, else the plain standing rest.
+            case DRIFT -> YukkuriAction.BOAT_DRIFT;
+            case IDLE -> YukkuriAction.IDLE;
+            case BRIM -> YukkuriAction.HAT_BRIM;
+            case CRADLE -> YukkuriAction.HAT_CRADLE;
+        };
     }
     /** The rider's feet are supported at the brim's top edge rather than down in the cavity. */
     public static boolean onBrim(PlacedHatEntity hat, YukkuriEntity e) {

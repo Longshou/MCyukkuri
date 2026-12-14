@@ -24,4 +24,27 @@ public final class BodyStateRules {
         if (lowEnergy) return "tired.sleepy";
         return hurt ? "tired.teary" : "tired.dry";
     }
+
+    /** The clip family a rider on a placed hat falls to, in the fixed order of the arbiter's rider pick (rule 6: the adult
+     *  exclusion only applies to the final brim/cradle rest pick, never above labour, sleep, meals or a reaction). */
+    public enum HatRider { BOAT_LABOR, LABOR, POSTPARTUM, HAT_WALK, SLEEP, MEAL, TOILET, REACTION, DRIFT, IDLE, BRIM, CRADLE }
+
+    /**
+     * The ordered rider pick of {@code PresentationArbiter.hatRiderAction}: labour, postpartum, hat-walk, sleep, meal, the
+     * distinctive in-hat beats and an own reaction keep their clips for riders of every age; only the final resting pose picks
+     * between the young's brim/cradle and the adult's supported rest (the hull's drift when the form has it, else idle).
+     */
+    public static HatRider hatRider(boolean adult, boolean labor, boolean cabinBirth, boolean postpartum, boolean hatWalk,
+                                    boolean sleeping, boolean meal, boolean toiletBeats, boolean reaction, boolean onBrim,
+                                    boolean hasDrift) {
+        if (labor) return cabinBirth ? HatRider.BOAT_LABOR : HatRider.LABOR;
+        if (postpartum) return HatRider.POSTPARTUM;
+        if (hatWalk) return HatRider.HAT_WALK;
+        if (sleeping) return HatRider.SLEEP;
+        if (meal) return HatRider.MEAL;
+        if (toiletBeats) return HatRider.TOILET;
+        if (reaction) return HatRider.REACTION;
+        if (!adult) return onBrim ? HatRider.BRIM : HatRider.CRADLE;
+        return hasDrift ? HatRider.DRIFT : HatRider.IDLE;
+    }
 }
