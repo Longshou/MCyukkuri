@@ -449,7 +449,10 @@ public final class HomeTerritoryGoal extends Goal implements MotorOwner {
         if (!pileMode && !nestVisit && !yielded && elapsed >= LOOK && intruder.isAlive() && !nearHome(home, intruder)
                 && home.equals(home()) && nearHome(home, body) && body.family().adult())
             HomeClaim.declareHome(body, home.site);
-        if (offence != null && offence.actor == intruder) offence = null;
+        // An interruption before the look became a warning (an unrelated bout took the body) answered nothing: the same
+        // visitor is a fresh encounter when the body is free again, instead of being suppressed for the rest of the visit.
+        if (elapsed < LOOK) intruder = null;
+        else if (offence != null && offence.actor == intruder) offence = null;
         body.motor().cancel(this, "territory_ended");
         SurfaceApproach.stopWalking(body);
         active = false; pileMode = false; ram = null; child = null; aside = null;
