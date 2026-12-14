@@ -31,14 +31,16 @@ import net.minecraft.world.phys.Vec3;
 import io.github.longshou.mcyukkuri.perception.Senses;
 
 /**
- * A young plays where a player can see it: from the hollow it hops out onto the nearest brim place its own hop reaches and plays
- * there; on the head it only looks about. A water act (splash, or copying the captain's paddle) needs a braided body and real water
- * at the level of its own place, so it happens on the brim with the braid side turned out over the water and never on the head. A
- * scared young goes to the safest place that really exists, a free cabin place it can hop into (her head is set only by her braid);
- * with none it holds on where it is and shrinks, and it never waits for a place. No food transaction.
+ * A young plays where a player can see it: from the hollow it hops out onto the nearest shared brim place its own hop reaches and
+ * plays there; on the head it only looks about. A water act (splash, or copying the captain's paddle) needs a braided body, a place out
+ * on the brim's edge ring, and real water past the brim's own edge at that place's level, so it happens with the braid side turned out
+ * over the pond and never on the head or the level top. A scared young goes to the safest place that really exists, a free cabin place
+ * it can hop into (her head is set only by her braid); with none it holds on where it is and shrinks, and it never waits for a place. No
+ * food transaction.
  */
 final class PlayAboard implements Intent {
-    /** How far outside its place the water is looked for, in what steps, and how far off the place's own level it may lie (blocks). */
+    /** How far outside the brim's own edge the water is looked for, in what steps, and how far off the place's own level it may lie
+     *  (blocks). */
     private static final double WATER_REACH = .3, WATER_STEP = .06, WATER_BAND = .25;
     private final YukkuriEntity body;
     private final PlacedHatEntity hat;
@@ -109,12 +111,26 @@ final class PlayAboard implements Intent {
         return List.of(this::out, this::turnOut, this::perform, this::quiet, this::inside, this::finish);
     }
 
-    /** The brim place nearest this young that its own hop out of the hollow reaches (turn included). */
+    /** The shared brim place nearest this young that its own hop out of the hollow reaches (turn included). */
     private static Hop hopOut(YukkuriEntity body, PlacedHatEntity hat) {
+        for (var place : brimSeats(body, hat)) {
+            var hop = new Hop(hat, place.local());
+            if (hop.check(body).ok()) return hop;
+        }
+        return null;
+    }
+
+    /** Whether its own place is out on the brim's drooping edge ring, where the shared brim places are (not the level top or the hollow). */
+    private static boolean onBrimEdge(YukkuriEntity body, PlacedHatEntity hat) {
+        var at = hat.riders().local(body.getUUID());
+        return hat.profile().surface(at.x, at.z) < hat.profile().rimY() - 1e-6;
+    }
+
+    /** The shared brim places this young plays from, the nearest to its own place first. */
+    private static List<SeatTarget> brimSeats(YukkuriEntity body, PlacedHatEntity hat) {
         var here = hat.riders().local(body.getUUID());
-        return hat.places(body, SeatTarget.Kind.BRIM, Integer.MAX_VALUE).stream()
-                .sorted(Comparator.comparingDouble(place -> place.local().distanceToSqr(here)))
-                .map(place -> new Hop(hat, place.local())).filter(hop -> hop.check(body).ok()).findFirst().orElse(null);
+        return hat.playSeats(body, Integer.MAX_VALUE).stream()
+                .sorted(Comparator.comparingDouble(seat -> seat.local().distanceToSqr(here))).toList();
     }
 
     /** Rain on a young the cabin cannot take: it leaps off her head onto its huddle seat on the brim beside her (BrimHuddle). */
@@ -137,7 +153,8 @@ final class PlayAboard implements Intent {
 
     private boolean waterAct(String place, Vec3 out) {
         // a young still on its huddle seat beside her has no room to turn its braid out over the water: it only looks about there
-        return !scared && "brim".equals(place) && out != null && ContactGeometry.braided(body) && !BrimHuddle.at(body, hat) && wet(out);
+        return !scared && "brim".equals(place) && out != null && ContactGeometry.braided(body) && !BrimHuddle.at(body, hat)
+                && onBrimEdge(body, hat) && wet(out);
     }
 
     private boolean braidOut(float yaw) {
@@ -268,11 +285,13 @@ final class PlayAboard implements Intent {
         }
     }
 
-    /** Real water at the level of this young's own place just outside it: what a water act needs, and what the head never has. */
+    /** Real water just outside the brim's own edge in this young's outward direction, at the level of its place: a water act needs the
+     *  pond past the edge, not the water seen through the cloth under it. */
     private boolean wet(Vec3 out) {
         var at = body.position();
-        for (double step = WATER_STEP; step <= WATER_REACH + 1e-6; step += WATER_STEP) {
-            double y = HullAfloat.surface(body.level(), at.x + out.x * step, at.y - .1, at.z + out.z * step);
+        double edge = hat.profile().reach(0) * hat.unit();
+        for (double step = edge + WATER_STEP; step <= edge + WATER_REACH + 1e-6; step += WATER_STEP) {
+            double y = HullAfloat.surface(body.level(), hat.getX() + out.x * step, at.y - .1, hat.getZ() + out.z * step);
             if (Math.abs(y - at.y) <= WATER_BAND) return true;
         }
         return false;

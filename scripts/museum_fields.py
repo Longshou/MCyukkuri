@@ -453,13 +453,14 @@ class Pond(Field):
         return 1 + int(3 * (1 - d) ** .5)      # 1 at the rim .. 4 in the middle
 
     def features(self):
-        # Shared bank inlet and canopy: the family uses this shore and its dry cover when returning home.
+        # Shared bank inlet and a real bank tree: the family uses this shore and the tree's dry cover when returning home. The
+        # tree stands south of the shore views so its trunk never cuts a scene's sight line to the bank and the boats.
         z = self.pz + 7
         x = self.px - self.RX - 3
         while self.depth(x, z) == 0 or self.depth(x, z + 1) == 0:
             x += 1
         out = [fill(x - 2, GROUND, z, x - 1, GROUND, z + 1, 'minecraft:water'),
-               fill(x - 3, FEET + 2, z - 1, x, FEET + 2, z + 2, 'minecraft:oak_leaves[persistent=true]')]
+               *tree(self.px - self.RX + 3, self.pz + 12, height=5)]
         for x in range(self.px - self.RX - 2, self.px + self.RX + 3):
             run = None
             for z in range(self.pz - self.RZ - 2, self.pz + self.RZ + 3):
