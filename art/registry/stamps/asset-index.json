@@ -210,7 +210,7 @@
   ],
   "reads": {
     "buckets": {
-      "art/audio/aquestalk/": "c3bc1496989d8946119de124901bb7124cd4c3a6dbc2355ba13ee0d847ecf10c",
+      "art/audio/aquestalk/": "d09aab7fa8209ba989913cd47d6a6633d60143a70b234c5865cd4cbc9f3ff482",
       "art/audio/ecology/": "c10e37a831058d3c6afbd1e991cdac7fb4c8bddbedcc7ccd8ba210a2c70e4a62",
       "scripts/": "1683bd13b39ec2e09051752ab8ae79e49d8c4b46e61021f9a695ade865cdd9d0",
       "scripts/museum_scenarios_parts/": "4e04535c1117f498b4beeb9c21a01c9afe15a982a4d797152df4973fbad607a3",
@@ -218,11 +218,11 @@
       "src/main/resources/": "01f84f7d4b539abbba8d180635d3d7c51de6cbe8875f053f4b5b85bafafad27b",
       "src/main/resources/assets/mcyukkuri/": "bab2c2c00dc9febf9d6d9570dd02279fa5c4de980893ed8f31e33b50635cc44e",
       "src/main/resources/assets/mcyukkuri/blockstates/": "1888ed3f8bf0821baef34508195ad2379ceb0cd7b040bff8bd253d4f84f99006",
-      "src/main/resources/assets/mcyukkuri/dialogue/": "a790cc9a8cebe051e0a7ea493fcfa280b6302b9b6af03e43fdc3736301d7517d",
-      "src/main/resources/assets/mcyukkuri/lang/": "7bd2e3ef7c5200596dc9a09a7ff0632f1caa26aed2af10f4e683a7e235105424",
+      "src/main/resources/assets/mcyukkuri/dialogue/": "2da7145ec456c922315598f78e5b930309a6fcfb63e671be925dd3819bc3122e",
+      "src/main/resources/assets/mcyukkuri/lang/": "b7f50fa937b2496ed054123fcece3788a3772efaedcf71e04632936825692bf1",
       "src/main/resources/assets/mcyukkuri/models/": "db28cbe7eaee8d5d11db16c7e9139b8acba019d15e2018fc7c65b01c7deeec97",
       "src/main/resources/assets/mcyukkuri/restraint_table/": "9e18acd8c2e9fb22b33611cb0e7152e469ac9dcac9814f791fb75452eb1005ec",
-      "src/main/resources/assets/mcyukkuri/sounds/": "e90464d48e8113e39761f6c19b30c3de43ff033cc8b8a88fc3fd791a1ec685f9",
+      "src/main/resources/assets/mcyukkuri/sounds/": "9cc9ef7e06ddddcb743d65e9e89b21b1019f76706b6431b796277b1fd90c9dc7",
       "src/main/resources/assets/mcyukkuri/textures/": "698b8ea3164e6deabc4333164a044963171d12a631a9cf1edd8b0114a70e506b",
       "src/main/resources/assets/mcyukkuri/yukkuri/": "03e32b4bd311e42ac1b962a5a7a09fbce565e13ec75da0615fc6916cdd0938e1",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "5d980179fcacc08702e8c6020d61f6e24950c0273df24bbdfb921f7b11131415",
