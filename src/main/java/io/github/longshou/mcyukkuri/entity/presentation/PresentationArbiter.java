@@ -314,6 +314,9 @@ public final class PresentationArbiter {
         String keepsake = e.keepsake().pendingDeclared();
         String weather = e.status().reactions().weather().pendingDeclared();
         String encounter = e.getNavigation() instanceof YukkuriGroundNavigation nav ? nav.pendingDeclared() : "";
+        // A smile from before does not carry over onto a work clip (E3): its own plain face starts as a new beat.
+        boolean workStart = PresentationFit.work(rules, clip) && fitWatch.lastFace() != null
+                && FaceMood.of(fitWatch.lastFace()) == FaceMood.JOY;
         // A one-shot declares its face at preparation. A loop can keep only a compatible previous face.
         String row = state.reactionMoment();
         // Only a moment whose own authored face is the one asked for starts a new beat; resuming an idle loop without one is no beat.
@@ -331,7 +334,8 @@ public final class PresentationArbiter {
                 || (!noted.isEmpty() && noted.stream().anyMatch(b -> declared(e, b.face()).equals(shownFace)))
                 // A moment that changed to a new clip whose authored face is the one asked for declares a new beat: the dance's smile
                 // is not held back to the face of the drift before it, while resuming an idle loop with no face is no beat.
-                || momentFresh && shownFace.equals(momentFace);
+                || momentFresh && shownFace.equals(momentFace)
+                || workStart;
         String held = fitWatch.enforce(rules, face, physicalNow, fresh, now, out);
         long leadIn = fitWatch.recoilLeadIn(rules, clip);
         if (leadIn >= 0) {
@@ -513,8 +517,9 @@ public final class PresentationArbiter {
         // Pain outranks the chase, but a body fighting on through one light wound keeps its fighting face (HD-04).
         var condition = e.body().condition();
         if (condition.needsPainExpression() && !e.fightsOn()) {
-            // A fierce body sitting out its anger bears a light wound with lowered brows.
-            if (!e.fleeing() && condition.wound() == 1 && condition.burns() == 0
+            // A fierce body sitting out its anger bears a closed light wound (a dent, a small cut: no open or deep wound) with lowered
+            // brows; tears wait for a fresh hit or an open wound (E1, T5).
+            if (!e.fleeing() && condition.burns() == 0 && e.body().openWoundSeverity() == 0
                     && e.body().coreIntact() && e.body().healthRatio() > PeerDefense.FLEE_HEALTH) {
                 String ache = e.mind().feeling().angryAcheFace();
                 var traits = e.life().personality().temperament();
@@ -1026,8 +1031,9 @@ public final class PresentationArbiter {
     private record ActionPose(YukkuriAction action, long startTick) {}
     private static ActionPose actionPose(YukkuriEntity e) {
         var current = e.motor().current();
-        if (current == null) return null;
-        var pose = current.pose();
+        // The step that ended this tick keeps its final pose through the completion frame: a repeated stroke or a seated wait has no
+        // one-tick gap back to the seat or idle pose between two steps (BodyDriver#endedPose).
+        var pose = current == null ? e.motor().endedPose() : current.pose();
         // A young huddled against her makes her drift a shelter, on its clock (aquatic/BrimHuddle).
         String clip = BrimHuddle.clip(e, pose.clip());
         long start = clip.equals(pose.clip()) ? pose.startTick() : BrimHuddle.start(e, pose.startTick());

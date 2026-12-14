@@ -242,6 +242,12 @@ public final class PresentationFit {
         private record Bridge(String to, String face, long until) {}
         private Bridge bridge;
 
+        /** The face shown before this tick (null: none yet). */
+        public String lastFace() {
+            Shown last = recent.peekFirst();
+            return last == null ? null : last.id;
+        }
+
         /** A held face cannot follow a new gesture across an incompatible change of motion. */
         public boolean canCarry(Rules r, String nextClip) {
             Shown last = recent.peekFirst();

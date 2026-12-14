@@ -12,6 +12,7 @@ import io.github.longshou.mcyukkuri.intent.Intent;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.intent.Method;
 import io.github.longshou.mcyukkuri.intent.Step;
+import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import io.github.longshou.mcyukkuri.motor.ContactGeometry;
 import io.github.longshou.mcyukkuri.motor.action.Await;
@@ -49,6 +50,8 @@ final class PlayAboard implements Intent {
     private final long started;
     private Hop outHop;
     private String act, where;
+    /** The dialogue event of the hide reaction this intent started ("" for none): cleanup ends only that reaction, never a newer one. */
+    private String hideEvent = "";
     private boolean ended, reacted;
 
     private PlayAboard(YukkuriEntity body, PlacedHatEntity hat, Supplier<String> fear, boolean scared) {
@@ -216,6 +219,7 @@ final class PlayAboard implements Intent {
             String face = ThunderFear.hideFace(boldness), line = ThunderFear.hideLine(boldness);
             body.forceReaction(face, line, FaceTier.Tier.LONG);
             body.beat("thunder_hide", face, line);
+            hideEvent = line;
         } else if ("rain".equals(cause)) {
             String face = RainShelter.face(boldness), line = RainShelter.line();
             body.forceReaction(face, line, FaceTier.Tier.MEDIUM);
@@ -256,6 +260,8 @@ final class PlayAboard implements Intent {
 
     private Step finish() {
         ended = true;
+        // The hide beat ends with its own pose: its face must not climb out of the hide into a reaction clip while this last wait runs.
+        endHideReaction();
         return new Step.Wait(this::satisfied, 1, act == null ? Behaviors.HAT_CRADLE : act);
     }
 
@@ -263,16 +269,22 @@ final class PlayAboard implements Intent {
         if (act != null) GameplayLog.event(body, "aquatic", "play kind={} end spot={} result={} fear={} hat={}",
                 act, where, result, fear.get(), hat.getUUID());
         if (scared && "thunder".equals(cause)) {
-            // The hide beat ends with the hide: its face must not linger into a reaction clip once the body stands free.
-            body.cancelReaction();
+            endHideReaction();
             if (result == IntentRunner.Result.DONE && body.isAlive()) calmWhenSettled();
         }
     }
 
+    /** Ends the reaction this hide started, and only it: a newer reaction (a death in sight) keeps its own face. */
+    private void endHideReaction() {
+        if (!hideEvent.isEmpty() && body.reactingTo(hideEvent)) body.cancelReaction();
+    }
+
     /** The thunder relief waits until the fright is no longer the body's strong state (its fading tail), never over onset or peak. */
     private void calmWhenSettled() {
-        if (!body.isAlive()) return;
-        int wait = body.mind().feeling().subduedLeft();
+        var feeling = body.mind().feeling();
+        // A stronger course that replaced the fright (grief over a death in sight) owns the face now: its relief is superseded.
+        if (!body.isAlive() || feeling.kind() != EmotionCourse.Kind.TERROR) return;
+        int wait = feeling.subduedLeft();
         if (wait > 0) { PetScenes.later(body, wait, this::calmWhenSettled); return; }
         String calm = ThunderFear.calmFace(body.life().personality().boldness());
         body.forceReaction(calm, "", FaceTier.Tier.SHORT);

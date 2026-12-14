@@ -48,6 +48,9 @@ public final class BodyDriver {
     private Outcome last, refusal;
     /** The action that produced {@link #last}: its own check refused it, or it ended running. */
     private String lastAction;
+    /** The pose the last ended action showed on its final tick, and that tick (see {@link #endedPose()}). */
+    private MotionPose endedPose = MotionPose.NONE;
+    private long endedPoseTick = Long.MIN_VALUE;
     /** The exact request, reason and body owner from the latest refused run call. */
     public record StartRefusal(MotorOwner requester, Action action, String reason, String owner) {}
     private StartRefusal startRefusal;
@@ -146,6 +149,10 @@ public final class BodyDriver {
 
     /** The id of the action behind {@link #last()}, or null before any action has ended or been refused by its own check. */
     public String lastAction() { return lastAction; }
+
+    /** The pose the action that ended this tick showed on its final tick (empty when none ended this tick): a body between two
+     *  steps keeps the step it just finished through the completion frame, instead of dropping to its seat or idle pose for one tick. */
+    public MotionPose endedPose() { return now() == endedPoseTick ? endedPose : MotionPose.NONE; }
 
     /** Why the latest {@link #run} call refused its action by the action's own check, or null (accepted, or refused by the acceptance rules, which name no reason of the action's). */
     public Outcome refusal() { return refusal; }
@@ -328,6 +335,8 @@ public final class BodyDriver {
         last = outcome;
         lastAction = action.id();
         lastTick = now();
+        endedPose = action.pose();
+        endedPoseTick = lastTick;
         action.finished(body, outcome);
         completedOwner.finished(action, outcome);
         Attach.settle(body, "action_end:" + outcome.label());
