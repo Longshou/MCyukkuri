@@ -625,8 +625,24 @@ def _band_trace(trace, actors):
     return frames, beats
 
 
+def _band_tears(window, trace, actors, allowed_from=None):
+    """No band member wears a crying face (E1, E5): a follower's resting and travelling face is its rough look, never tears. A real
+    fright may turn one afraid from the tick its own bout tips it (`allowed_from`)."""
+    frames, _ = _band_trace(trace, actors)
+    allowed_from = allowed_from or {}
+    for name, states in frames.items():
+        print(f'{name} faces={",".join(sorted({st["face"] for st in states.values()}))}')
+        for t, st in states.items():
+            face = st['face']
+            if ('cry' in face or 'tear' in face) and t < allowed_from.get(name, 1 << 62):
+                return f'{name} wore a crying face {face} at {t}'
+
+
 def _roam_beats(window, trace):
     pack = {name: _uuid_text('bandit_roam', name) for name in _BAND}
+    problem = _band_tears(window, trace, pack)
+    if problem:
+        return problem
     frames, _ = _band_trace(trace, pack)
     move = re.search(r't=(\d+)[^\n]*band camp moved from=(-?\d+), \d+, (-?\d+) to=(-?\d+), \d+, (-?\d+)', window)
     if not move or not all(frames.values()):
@@ -700,6 +716,16 @@ _STAND_TXT = {name: _uuid_text('den_raid_stand', name) for name in _STAND}
 _STAND_MOTHER = uid('den_raid_stand', 'mother')
 
 
+def _raid_tears(window, trace):
+    return _band_tears(window, trace, {name: _RAID_TXT[name] for name in ('raider', 'mate', 'fed')})
+
+
+def _stand_tears(window, trace):
+    contest = re.search(r't=(\d+)[^\n]*contest begin prize=den_food', window)
+    return _band_tears(window, trace, {name: _STAND_TXT[name] for name in ('raider', 'mate', 'fed')},
+                       {'raider': int(contest[1])} if contest else {})
+
+
 def _raid_den(items):
     """The den, its heap just inside the opening (``items`` are the portions) and the bare approach the raiders cross."""
     stock = ','.join(f'{{Slot:{i}b,id:"minecraft:{item}",count:1}}' for i, item in enumerate(items))
@@ -737,14 +763,15 @@ add('den_raid', 'den', '匪帮踩点劫粮，胆小的住户退缩', '匪帮抢�
     ], at_spawn=[home('host', 0, -1), home('guest', 0, -1),
                  # The fed visitor can hear the call but its camp stroll stays clear of the guarded doorway.
                  f'execute positioned ~ ~ ~16 run yukkuri scenario community {sel("raider")} {sel_all("band")} bandits'],
-    env=DAY, spot='family', vantage=(0, 15, 180, 8), protagonists=('mate', 'host'), demo_ticks=720,
+    env=DAY, spot='family', vantage=(0, 15, 180, 8), protagonists=('mate', 'host'), demo_ticks=1400,
     # Look out past the queue for the retreat. Opposite it, frame the scout head-on before cutting to the heap.
     demo_tracks=(((0, (-1.5, 1.25, 1.9), (0, .45, -.5)), (272, (-.3, 1.85, -2.1), (.95, .53, 1.65)),
                   (428, (-1.5, 1.25, 1.9), (0, .45, -.5))),
                  ((0, (-.2, 1.35, 7.8), (1, .48, 10.4)), (184, (-1.33, 1.42, 1.65), (.84, .43, .95)))),
     reads=[('读粮堆', 'data get block ~-1 ~ ~-2'), ('读饿极的灵梦', f'yukkuri status {sel("raider")} raw'),
            ('读半饿的魔理沙', f'yukkuri status {sel("mate")} raw'), ('读吃饱的魔理沙', f'yukkuri status {sel("fed")} raw')],
-    smoke=dict(ticks=2400, expect=[rf'\[settlement\][^\n]* uuid={_RAID_TXT["raider"]} [^\n]*den raid approach den=',
+    smoke=dict(ticks=2400, verify_trace=True, verify=_raid_tears,
+               expect=[rf'\[settlement\][^\n]* uuid={_RAID_TXT["raider"]} [^\n]*den raid approach den=',
                                    rf'\[settlement\][^\n]* uuid={_RAID_TXT["raider"]} [^\n]*den raid bite den=[^\n]*item=minecraft:melon_slice count=1 ',
                                    rf'uuid={_RAID_TXT["raider"]} [^\n]*den raid grab [^\n]*item=minecraft:apple count=1 holder=STALL_FOOD ',
                                    rf'uuid={_RAID_TXT["raider"]} [^\n]*den raid escape reason=rally [^\n]*eating=true distance=1[0-6]\.',
@@ -778,12 +805,13 @@ add('den_raid_stand', 'den', '匪帮劫粮，胆大的住户噗咕喝退', '匪�
            self_control=35, also=('band',)),
     ], at_spawn=[home('host', 0, -1),
                  f'execute positioned ~ ~ ~16 run yukkuri scenario community {sel("raider")} {sel_all("band")} bandits'],
-    env=DAY, spot='family', vantage=(0, 15, 180, 8), protagonists=('raider', 'host'), demo_ticks=900,
+    env=DAY, spot='family', vantage=(0, 15, 180, 8), protagonists=('raider', 'host'), demo_ticks=1400,
     demo_tracks=(((0, (-1.5, 1.25, 1.9), (0, .45, -.5)), (272, (-.3, 1.85, -2.1), (.95, .53, 1.65))),
                  ((0, (-.2, 1.35, 7.8), (1, .48, 10.4)), (184, (-1.33, 1.42, 1.65), (.84, .43, .95)))),
     reads=[('读粮堆', 'data get block ~-1 ~ ~-2'), ('读老大灵梦', f'yukkuri status {sel("raider")} raw'),
            ('读住户灵梦', f'yukkuri status {sel("host")} raw')],
-    smoke=dict(ticks=2400, expect=[rf'uuid={_STAND_TXT["raider"]} [^\n]*den raid grab [^\n]*item=minecraft:apple count=1 holder=STALL_FOOD ',
+    smoke=dict(ticks=2400, verify_trace=True, verify=_stand_tears,
+               expect=[rf'uuid={_STAND_TXT["raider"]} [^\n]*den raid grab [^\n]*item=minecraft:apple count=1 holder=STALL_FOOD ',
                                    r'contest begin prize=den_food [^\n]*level=PUFF_DECIDE',
                                    r'contest puff beat=',
                                    rf'uuid={_STAND_TXT["raider"]} [^\n]*den raid repelled ',
