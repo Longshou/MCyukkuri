@@ -3,6 +3,8 @@ package io.github.longshou.mcyukkuri.aquatic;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.intent.DriveWeights;
@@ -14,6 +16,7 @@ import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import io.github.longshou.mcyukkuri.motor.ContactGeometry;
 import io.github.longshou.mcyukkuri.motor.action.Await;
 import io.github.longshou.mcyukkuri.motor.action.Face;
+import io.github.longshou.mcyukkuri.motor.action.HeadLeap;
 import io.github.longshou.mcyukkuri.motor.action.Hop;
 import io.github.longshou.mcyukkuri.motor.action.Paddle;
 import io.github.longshou.mcyukkuri.motor.surface.SeatTarget;
@@ -95,7 +98,7 @@ final class PlayAboard implements Intent {
     private List<Supplier<Step>> derive() {
         var place = place(body, hat);
         if (place == null) return null;
-        if (scared) return List.of(this::inside, this::perform, this::finish);
+        if (scared) return List.of(this::leap, this::inside, this::perform, this::finish);
         if ("cabin".equals(place)) {
             outHop = hopOut(body, hat);
             if (outHop == null) {
@@ -114,6 +117,15 @@ final class PlayAboard implements Intent {
                 .map(place -> new Hop(hat, place.local())).filter(hop -> hop.check(body).ok()).findFirst().orElse(null);
     }
 
+    /** Rain on a young the cabin cannot take: it leaps off her head onto its huddle seat on the brim beside her (BrimHuddle). */
+    private Step leap() {
+        if (!"rain".equals(cause) || !"head".equals(place(body, hat)) || !BrimHuddle.wanted(body, hat)) return null;
+        reactHide();
+        GameplayLog.event(body, "aquatic", "play huddle leap hat={} reason=fear:rain", hat.getUUID());
+        return new Step.Do(new HeadLeap(() -> BrimHuddle.seat(body, hat), () -> BrimHuddle.yaw(hat),
+                () -> hat.places(body, SeatTarget.Kind.BRIM, 1).stream().findFirst().orElse(null)));
+    }
+
     private Step out() { return outHop == null || !"cabin".equals(place(body, hat)) ? null : new Step.Do(outHop); }
 
     private Step turnOut() {
@@ -124,7 +136,8 @@ final class PlayAboard implements Intent {
     }
 
     private boolean waterAct(String place, Vec3 out) {
-        return !scared && "brim".equals(place) && out != null && ContactGeometry.braided(body) && wet(out);
+        // a young still on its huddle seat beside her has no room to turn its braid out over the water: it only looks about there
+        return !scared && "brim".equals(place) && out != null && ContactGeometry.braided(body) && !BrimHuddle.at(body, hat) && wet(out);
     }
 
     private boolean braidOut(float yaw) {
@@ -139,7 +152,9 @@ final class PlayAboard implements Intent {
         boolean water = waterAct(where, out) && braidOut(braidOutYaw(out));
         boolean paddling = water && hat.owner() != null && hat.owner().motor().current() instanceof Paddle;
         String reason;
-        if (scared) { reactHide(); act = Behaviors.KID_HIDE_BEHIND; reason = "fear:" + cause; }
+        boolean huddle = scared && "rain".equals(cause) && "brim".equals(where) && BrimHuddle.at(body, hat);
+        if (huddle) { reactHide(); act = Behaviors.KID_BRIM_HUDDLE; reason = "fear:rain huddle"; }
+        else if (scared) { reactHide(); act = Behaviors.KID_HIDE_BEHIND; reason = "fear:" + cause; }
         else if (water) { act = paddling ? Behaviors.KID_MIMIC_PADDLE : Behaviors.KID_BRIM_SPLASH; reason = paddling ? "captain_paddle" : "brim_water"; }
         else if ("head".equals(where)) { act = Behaviors.HAT_CRADLE; reason = "head_dry"; }
         else { act = Behaviors.BOAT_RIM_PEEK; reason = "no_water_act"; }
@@ -148,12 +163,34 @@ final class PlayAboard implements Intent {
             if (scared) hull.playEvent("fear_" + cause);
         }
         GameplayLog.event(body, "aquatic", "play kind={} start spot={} reason={} braid_out={} hat={}", act, where, reason, water, hat.getUUID());
+        if (huddle) {
+            // its cold face and her puzzled one, from the presentation rows (the clips play their own motion)
+            Performances.play(body, "body.brim_huddle", Facts.of("huddle"));
+            if (hat.placeCarrier() != null) Performances.play(hat.placeCarrier(), "fear.brim_huddle_shelter", Facts.of("huddle"));
+        }
+        if (huddle) return new Step.Do(new Await(() -> {
+            String now = fear.get();
+            // It leaves the huddle for a worse danger, when the rain stops, once the hull is moored (the huddle ends first, so she is free
+            // to turn and it to go ashore like any brim rider), or once she is no longer aboard to huddle against.
+            return now.equals("none") || rank(now) > rank(cause) || hat.placeCarrier() == null || landed(hat);
+        }, (int) number("play_deadline") + 1, act));
         if (scared) return new Step.Do(Await.holding(() -> {
             String now = fear.get();
             // A worse danger (the rain's thunder, a predator) replaces this fright: the drive starts the new one at once.
-            return now.equals("none") || rank(now) > rank(cause);
+            // the clap over and the rain going on: a young on its huddle seat goes back to huddling instead of staying tucked
+            return now.equals("none") || rank(now) > rank(cause)
+                    || "thunder".equals(cause) && now.equals("rain") && "brim".equals(where) && BrimHuddle.at(body, hat);
         }, (int) number("play_deadline") + 1, act, ClipMarkers.of(act).ticks("tucked", 12), () -> false));
         return pause(act, (int) number("play_loops"));
+    }
+
+    /** Her landing has brought the hull to its berth: she is about to leave it and the young with her. */
+    static boolean landed(PlacedHatEntity hat) {
+        var captain = hat.placeCarrier();
+        var running = captain == null ? null : IntentRunner.running(captain);
+        // at its berth: the hull still and a bank within reach of it, not merely stopped out on the pond for a stroke or a call
+        return running != null && running.intent() instanceof Ashore && Waters.moored(hat)
+                && !Waters.edges(captain, hat.position(), 4, false).isEmpty();
     }
 
     /** How urgent a hide cause is: a worse one replaces the hide that answers a lesser one, a lesser never interrupts it. */

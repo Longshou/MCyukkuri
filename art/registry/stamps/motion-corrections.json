@@ -49,7 +49,7 @@
     "src/main/java/io/github/longshou/mcyukkuri/pose/Intensity.java": "ae9bea310c5491a2cc8457f59e834b9349bf98a2",
     "src/main/java/io/github/longshou/mcyukkuri/pose/LeashRing.java": "f24bf0ebe970905bf226b2c4a9945fc887a50587",
     "src/main/java/io/github/longshou/mcyukkuri/pose/LipGrip.java": "719a701fa19b227407587aab8b1309f9602d8724",
-    "src/main/java/io/github/longshou/mcyukkuri/pose/Overlays.java": "ebef06c7c267044936c945eae0ddd279af3a8c7d",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/Overlays.java": "4e09bf7ca63e9232d814cc286eadd90c9bd63b21",
     "src/main/java/io/github/longshou/mcyukkuri/pose/PaperTent.java": "4457333f6ddbbcfbe0d111561b8297f208759349",
     "src/main/java/io/github/longshou/mcyukkuri/pose/ReproductionPose.java": "c101233a0d49e1341c51c8de258014d2f825f77a",
     "src/main/java/io/github/longshou/mcyukkuri/pose/Rig.java": "eb0179a21e49c11a195ec65d90d6cc6cbf3a1032",
@@ -67,7 +67,7 @@
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli/OfflineModel.java": "124deb87b524f7589e238c88834880e8811fee81",
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli/PoseCli.java": "e917bfb5f88dec7b46c2b19a5069f4edd033effc",
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli/PreviewMotion.java": "4114819cc530f98d9b122d4270ec8c7e48cc740e",
-    "src/main/java/io/github/longshou/mcyukkuri/pose/cli/RenderPose.java": "16539a23a598127274e753e32733c51ec5ea7c47",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/cli/RenderPose.java": "3ca85789814fd1cebb83a48b45e9283afab593b1",
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli/ReviewActor.java": "31b21a96fbb397661a0bfca72521e1a6c1a2c167",
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli/ReviewEffects.java": "7b50cbe42a796464667070b82ea73f1157059a35",
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli/ReviewMarks.java": "a540d24a539fd03cd0d02c59e2a42b29d38edb0f",
@@ -87,16 +87,16 @@
   "inputs": {
     "buckets": {
       "art/source/motion-corrections/": "380f3ad3e4b07959c37603596dbd03a14bff1787c014e389e9ef10497fcab20a",
-      "src/main/resources/assets/mcyukkuri/textures/": "4882eb2729382119d27323504cca20a794e2e680222783e44e4fec9bd6607357",
+      "src/main/resources/assets/mcyukkuri/textures/": "76d8d2cf818493cab860571c0a34eaf053f6a239947d32c9cf7e70d9ff0dc076",
       "src/main/resources/assets/mcyukkuri/yukkuri/": "5934780521158ba9febea0e6c9910b0db1904b4eda7c7c6e0843d6ab46759a11",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "776731089ae2346bbfa548f7ae5b6f608fab81ded9bf88c570c9ddd60cf47ab3",
       "src/main/resources/assets/mcyukkuri/yukkuri_props/": "f1ad659d789b44fd0da5c940cc9be385b3e87ee5bff63c5eb468abc0f7e27dda",
       "standards/yukkuri-library/expressions/": "34a57e97fbe6572c23c2052d4ce7e10b7f8dc8fc781d91e3894f851f65ff7a78",
-      "standards/yukkuri-library/interactions/aquatic-marisa-hat/": "56f59a30a46d6c8debe6c29895e3d88b26ba06352c91be614aa07f21daba68b8",
+      "standards/yukkuri-library/interactions/aquatic-marisa-hat/": "c4b70d11e2afeb862ba0bf01e714d31bafd433b8290645041f8510b4271fe01a",
       "standards/yukkuri-library/interactions/braid-water-rescue/": "3696582b28bc1f120e62d94a906eea8d5155645182f9d5e9348b6f53b9e9658d",
       "standards/yukkuri-library/interactions/marisa-hat-vessel/": "e8c7bea7b308cec1da6ca77b1078882550016ce53529d833b5df047d1a657ac7",
       "standards/yukkuri-library/interactions/toilet-contact/": "dd3946ad00c56c1987ca8a7177e0a6e206474a2434eaa18e0ac3ee591056ec02",
-      "standards/yukkuri-library/motions/": "599e130472506b886bc8bbf7fa5989b0ba5540a1cf50ce58f87e34ff7abf720c",
+      "standards/yukkuri-library/motions/": "9d628759cb32dc6db0decdf18a06a7c9386b15d413f082ce35e1f6df7e9aa146",
       "standards/yukkuri-library/motions/base/": "e3ee6279ea66c48ebd52e660e6c61b2d97ab250a6d7e9ba452740dea392eaea6",
       "standards/yukkuri-library/motions/composite/": "d805a603bcb7863152084130e29270859ce499e0ce1e48e43a738f5a9164cd33",
       "standards/yukkuri-library/motions/procedural/": "fe051948d67e0e46a79d39bcdb980ffa14d29d099681bb2886416f3c228e740d",
@@ -148,9 +148,9 @@
   "ledger": {
     "path": "art/source/motion-corrections/manifest.json",
     "kind": "motion_corrections",
-    "blob": "b1621c868926f69fb92586eb81f29dfe88d8065b",
+    "blob": "f3460506f0d78f51c34ae1494c450f07d49162b5",
     "inputs_digest": "45aa369f7ffe0e768de81994f83be5c824188754442a7ed3721b4c797abc1ef2",
-    "outputs_digest": "f9fdf456264906c113c057d9dfc71a61c46b6c6bff5a28f777ca3eb892ede528"
+    "outputs_digest": "3172699314cdab0112b7af9b07cb0be025f2348f2d96f3d1527a722235cf8a7e"
   },
   "input_slices": {
     "texture_names": "7faff2c3ff77e264b3c55e690eaa628070eda525949a27be0bc2da049b28582d"

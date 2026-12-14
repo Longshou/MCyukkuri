@@ -179,8 +179,9 @@ final class RenderPose implements Overlays.Contact {
         } else {
             hatScale = 1;
         }
+        if(hatScale!=1)Overlays.basinHop(action,t,pose[root]);
         compose();
-        if(hatScale!=1)Overlays.basinHat(action,pose[root][3],world[bones[hat].parent],world[hat],hatScale);
+        if(hatScale!=1)Overlays.basinHat(action,t,pose[root][3],world[bones[hat].parent],world[hat],hatScale,hatAnchor);
         if(hair!=null){hair.advance(clips.get(action),t,clock,motion);hair.apply(world,motion,clock==null?0:clock);updateFeatures();}
         var rear=anatomy!=null&&anatomy.rear()!=null?anatomy.rear().transform(world[root]):null;
         if(request.has("care")){

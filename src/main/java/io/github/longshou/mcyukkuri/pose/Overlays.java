@@ -91,20 +91,32 @@ public final class Overlays {
         float forward=Math.max(0,(q-.4f)/.6f);forward=forward*forward*(3-2*forward);
         root[1]+=lift*rise;root[2]+=depth*forward;
     }
+    /** After the landing recoil, hop a third of Marisa's usual height over six ticks. */
+    public static void basinHop(String clip,float time,float[] root){
+        if(!clip.equals("supine_getup"))return;
+        float hop=Math.clamp((time-3)/.3f,0,1);
+        root[1]+=1.2f*4*hop*(1-hop);
+    }
     /** Roll the worn basin around the crown. Its rear rim slides on the ground until the head lifts it clear. */
-    public static void basinHat(String clip,float pitch,Matrix4f head,Matrix4f hat,float scale){
+    public static void basinHat(String clip,float time,float pitch,Matrix4f head,Matrix4f hat,float scale,Vector3f anchor){
         if(!clip.equals("supine_slide")&&!clip.equals("supine_getup"))return;
+        // Follow the hop a tick late and reach the normal scaled seat two ticks after touchdown.
+        float settle=Clips.smooth((time-3.05f)/.35f);
+        if(settle==1)return;
         // Keep the front clear of the eyes, letting the head turn under the basin as it rocks.
-        float angle=(31-.71f*pitch)*Compose.DEGREES;
-        float seat=8.8f;
+        float angle=(31-.71f*pitch)*(1-settle)*Compose.DEGREES;
+        float seat=8.8f+(anchor.y+(9-anchor.y)*scale-8.8f)*settle;
         hat.set(head).rotateX(angle);
+        float back=(float)(anchor.z*Math.cos(angle)-9*Math.sin(angle));
         // The basin lip has 24 corners at y=8.1, .9 below the inner ring. Find the lowest corner after roll.
-        double step=Math.PI/12;
-        double low=Math.rint(Math.atan2(-hat.m01(),-hat.m21())/step)*step;
-        float drop=10.13f*scale*(float)(hat.m01()*Math.sin(low)+hat.m21()*Math.cos(low));
-        float floor=(hat.m31()+hat.m11()*(seat-.9f*scale)+drop-.001f)/-hat.m21();
-        float back=(float)(.2307*Math.cos(angle)-9*Math.sin(angle));
-        hat.translate(0,seat,Math.min(back,floor)).scale(scale).translate(0,-9,-.2307f);
+        if(settle==0){
+            double step=Math.PI/12;
+            double low=Math.rint(Math.atan2(-hat.m01(),-hat.m21())/step)*step;
+            float drop=10.13f*scale*(float)(hat.m01()*Math.sin(low)+hat.m21()*Math.cos(low));
+            float floor=(hat.m31()+hat.m11()*(seat-.9f*scale)+drop-.001f)/-hat.m21();
+            back=Math.min(back,floor);
+        }
+        hat.translate(0,seat,back).scale(scale).translate(0,-9,-anchor.z);
     }
     /** Per-rig scratch: the extracted call boundary must not add escaping per-frame quaternions. */
     public static final class BraidScratch {

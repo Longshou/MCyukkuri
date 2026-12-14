@@ -22,21 +22,21 @@ class ExpressionGeometryTests(unittest.TestCase):
                     [-.75, -.009, 7], [.75, 1.691, 7], [-.75, 1.691, 7]]
         self.assertEqual([actual[index:index+3] for index in range(0, len(actual), 8)], expected)
 
-    def test_baked_reimu_puff_teary_is_authoritative(self):
+    def test_baked_reimu_puff_is_authoritative(self):
         model = read(ROOT/'src/main/resources/assets/mcyukkuri/yukkuri/reimu.json')
-        preset = read(LIB/'expressions/presets/puff_teary.json')
+        preset = read(LIB/'expressions/presets/puff.json')
         common = {e['name']: e for e in read(LIB/'components/common/face.json')['elements']}
         neutral = ROOT/'art/source/rounded-runtime/reimu/textures/neutral.png'
         _, entries = compose_preset(model, preset, neutral, common, with_texture=False)
-        self.assertEqual(entries, model['expression_patches']['puff_teary'])
-        delta = max(abs(entry['vertices'][i+axis]-model['expression_patches']['puff_teary'][row]['vertices'][i+axis])
+        self.assertEqual(entries, model['expression_patches']['puff'])
+        delta = max(abs(entry['vertices'][i+axis]-model['expression_patches']['puff'][row]['vertices'][i+axis])
                     for row, entry in enumerate(entries) for i in range(0, len(entry['vertices']), 8)
                     for axis in range(3))
-        print(f'reimu/puff_teary geometry delta: {delta}')
+        print(f'reimu/puff geometry delta: {delta}')
 
     def test_changed_baked_preset_matches_scratch_rebake(self):
         model = read(ROOT/'src/main/resources/assets/mcyukkuri/yukkuri/reimu.json')
-        preset = copy.deepcopy(read(LIB/'expressions/presets/puff_teary.json'))
+        preset = copy.deepcopy(read(LIB/'expressions/presets/puff.json'))
         preset['geometry_offsets']['face_eye_left']['position'][1] += .25
         common = {e['name']: e for e in read(LIB/'components/common/face.json')['elements']}
         neutral = ROOT/'art/source/rounded-runtime/reimu/textures/neutral.png'
@@ -48,7 +48,7 @@ class ExpressionGeometryTests(unittest.TestCase):
         profile = read(LIB/'body-standard/profile.json')['body_profile']
         changes = preset_changes(preset)
         expected = []
-        for entry in model['expression_patches']['puff_teary']:
+        for entry in model['expression_patches']['puff']:
             index = entry['index']
             name = model['parts'][index]['name']
             patched = offset_element(bb['elements'][index], changes[name], config['face_scale'],
@@ -62,9 +62,16 @@ class ExpressionGeometryTests(unittest.TestCase):
                     for a, b in zip(entry['vertices'], other['vertices']))
         eye = next(i for i, part in enumerate(model['parts']) if part['name'] == 'face_eye_left')
         moved = next(entry for entry in actual if entry['index'] == eye)
-        registered = next(entry for entry in model['expression_patches']['puff_teary'] if entry['index'] == eye)
+        registered = next(entry for entry in model['expression_patches']['puff'] if entry['index'] == eye)
         self.assertAlmostEqual(moved['vertices'][1]-registered['vertices'][1], .25*config['face_scale'][1], places=7)
-        print(f'changed puff_teary eye movement: {moved["vertices"][1]-registered["vertices"][1]:.7f}; scratch rebake delta: {delta}')
+        print(f'changed puff eye movement: {moved["vertices"][1]-registered["vertices"][1]:.7f}; scratch rebake delta: {delta}')
+
+    def test_teary_puff_uses_normal_eye_line(self):
+        model = read(ROOT/'src/main/resources/assets/mcyukkuri/yukkuri/reimu.json')
+        preset = read(LIB/'expressions/presets/puff_teary.json')
+        _, entries = compose_preset(model, preset, None, None, with_texture=False)
+        self.assertEqual({model['parts'][e['index']]['name'] for e in entries},
+                         {'face_tear_left', 'face_tear_right'})
 
     def test_rebake_matches_scaled_model_patch(self):
         model = read(ROOT/'src/main/resources/assets/mcyukkuri/yukkuri/reimu_deibu.json')

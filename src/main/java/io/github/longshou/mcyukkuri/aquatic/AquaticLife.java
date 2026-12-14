@@ -19,6 +19,7 @@ import io.github.longshou.mcyukkuri.headwear.LoadSense;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.Motor;
+import io.github.longshou.mcyukkuri.motor.action.HeadLeap;
 import io.github.longshou.mcyukkuri.motor.surface.SeatTarget;
 import io.github.longshou.mcyukkuri.registry.ModEntities;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
@@ -71,7 +72,8 @@ public final class AquaticLife {
     static boolean afloat(PlacedHatEntity hat) { return onWater(hat) && !hat.upsideDown(); }
 
     static boolean aboard(YukkuriEntity y, PlacedHatEntity hat) {
-        return hat != null && (y.getVehicle() == hat || y.getVehicle() instanceof YukkuriEntity parent
+        // a young in the air between its parent's head and the hull's brim (its huddle leap) is still aboard
+        return hat != null && (y.getVehicle() == hat || y.motor().current() instanceof HeadLeap || y.getVehicle() instanceof YukkuriEntity parent
                 && parent.getVehicle() == hat && ParentCarry.hold(parent, y) == ParentCarry.Hold.HEAD);
     }
 

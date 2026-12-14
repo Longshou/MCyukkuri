@@ -80,6 +80,8 @@ public enum YukkuriAction {
     KID_BRIM_SPLASH("kid_brim_splash"),
     KID_MIMIC_PADDLE("kid_mimic_paddle"),
     KID_HIDE_BEHIND("kid_hide_behind"),
+    KID_BRIM_HUDDLE("kid_brim_huddle"),
+    BOAT_SHELTER("boat_shelter"),
     AQUATIC_HAT_CARE("aquatic_hat_care"),
     HAT_CRADLE("hat_cradle"),
     // Marisa's braid takes off, sets down, holds and puts back her own hat (lore hat.py); _AQ: the aquatic Marisa's larger hat floated at a bank.

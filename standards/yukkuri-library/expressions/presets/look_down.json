@@ -4,8 +4,8 @@
   "group": "惊吓 / 困惑",
   "recipe": {
     "eyes": "down",
-    "brows": "relaxed",
-    "mouth": "beak",
+    "brows": "worried",
+    "mouth": "mouth.small_o_pink",
     "tears": "none",
     "blush": "normal",
     "effect": "none"
@@ -19,7 +19,7 @@
     "face_brow_right": "expressions/parts/2209438ee68cdc39944a.png",
     "face_blush_right": "expressions/parts/bd95916065ebe3bd678c.png",
     "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
-    "face_mouth": "expressions/parts/4556ba6094eb038a55de.png",
+    "face_mouth": "expressions/parts/d9daf979e2c947b8ee45.png",
     "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
   },
   "sources": [

@@ -94,7 +94,7 @@
         "angry": {
           "source": "standards/yukkuri-library/subspecies/predator/assembled/remilia/textures/angry.png",
           "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/remilia/angry.png",
-          "sha256": "7e502b07e37a4baec64bd60e0a6a76cea4f918f2578c30fc58da63f2bc730c5b"
+          "sha256": "95d2855cff82b3a026538bfa5b9507b1815a5365821a41d78a74c7f53e607cae"
         },
         "surprise": {
           "source": "standards/yukkuri-library/subspecies/predator/assembled/remilia/textures/surprise.png",
@@ -211,7 +211,7 @@
         "angry": {
           "source": "standards/yukkuri-library/subspecies/predator/assembled/flandre/textures/angry.png",
           "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/flandre/angry.png",
-          "sha256": "10d50dcc1680b380f02b900f2ec1636c4b22bc8fc3d1e4d0eced87859f1919b4"
+          "sha256": "2f4dbf4b03d63ee2d33de3e13eca4aceb25f07b202c44a772d842d3cb3c2b4fa"
         },
         "surprise": {
           "source": "standards/yukkuri-library/subspecies/predator/assembled/flandre/textures/surprise.png",

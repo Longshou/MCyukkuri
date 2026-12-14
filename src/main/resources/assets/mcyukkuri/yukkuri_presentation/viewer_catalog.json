@@ -211,7 +211,9 @@
     ["boat_rump_dance", "帽船摇臀舞"],
     ["kid_brim_splash", "子油帽檐拍水"],
     ["kid_mimic_paddle", "子油学亲油划水"],
-    ["kid_hide_behind", "子油躲在亲油辫后"]
+    ["kid_hide_behind", "子油躲在亲油辫后"],
+    ["kid_brim_huddle", "子油在帽檐依偎亲油发抖"],
+    ["boat_shelter", "亲油在船里护住帽檐上的孩子"]
    ]
   },
   {

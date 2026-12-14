@@ -24,7 +24,7 @@
     "scripts/presentation_fit.py": "ed604f0f5e708db54a9299d0b782b5f1c0c21450",
     "scripts/preview_inventory.py": "19837579ed7046667940a9caff0aaf084b8526f9",
     "scripts/review_models.py": "213f5f99fdbb5a5a61db8668bfd09e1574b3e556",
-    "scripts/runtime_face_library.py": "b49a04b4032bdb95205958533d15c61951d53978",
+    "scripts/runtime_face_library.py": "d67e4e90230e8f93c663f0ed0127c1ee98090933",
     "scripts/runtime_model_fingerprint.py": "320cfae24a39848a22bbfc64704da4e00d2c772a",
     "src/main/java/io/github/longshou/mcyukkuri/body/BodyConstants.java": "a427da588d1cd2c6b85d785fb71ec730ab4c6951",
     "src/main/java/io/github/longshou/mcyukkuri/body/BodyWound.java": "1c40f2e3344b2eeacf7fc1d7b763afa939fcb933",
@@ -63,7 +63,7 @@
     "src/main/java/io/github/longshou/mcyukkuri/pose/Intensity.java": "ae9bea310c5491a2cc8457f59e834b9349bf98a2",
     "src/main/java/io/github/longshou/mcyukkuri/pose/LeashRing.java": "f24bf0ebe970905bf226b2c4a9945fc887a50587",
     "src/main/java/io/github/longshou/mcyukkuri/pose/LipGrip.java": "719a701fa19b227407587aab8b1309f9602d8724",
-    "src/main/java/io/github/longshou/mcyukkuri/pose/Overlays.java": "ebef06c7c267044936c945eae0ddd279af3a8c7d",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/Overlays.java": "4e09bf7ca63e9232d814cc286eadd90c9bd63b21",
     "src/main/java/io/github/longshou/mcyukkuri/pose/PaperTent.java": "4457333f6ddbbcfbe0d111561b8297f208759349",
     "src/main/java/io/github/longshou/mcyukkuri/pose/ReproductionPose.java": "c101233a0d49e1341c51c8de258014d2f825f77a",
     "src/main/java/io/github/longshou/mcyukkuri/pose/Rig.java": "eb0179a21e49c11a195ec65d90d6cc6cbf3a1032",
@@ -81,7 +81,7 @@
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli/OfflineModel.java": "124deb87b524f7589e238c88834880e8811fee81",
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli/PoseCli.java": "e917bfb5f88dec7b46c2b19a5069f4edd033effc",
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli/PreviewMotion.java": "4114819cc530f98d9b122d4270ec8c7e48cc740e",
-    "src/main/java/io/github/longshou/mcyukkuri/pose/cli/RenderPose.java": "16539a23a598127274e753e32733c51ec5ea7c47",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/cli/RenderPose.java": "3ca85789814fd1cebb83a48b45e9283afab593b1",
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli/ReviewActor.java": "31b21a96fbb397661a0bfca72521e1a6c1a2c167",
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli/ReviewEffects.java": "7b50cbe42a796464667070b82ea73f1157059a35",
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli/ReviewMarks.java": "a540d24a539fd03cd0d02c59e2a42b29d38edb0f",
@@ -113,8 +113,8 @@
   "ledger": {
     "path": "art/props/care-facilities/provenance.json",
     "kind": "provenance",
-    "blob": "4dc99475776ec75db5a36e97d6e3344461f58958",
-    "inputs_digest": "fb10418a83ea7e7b282e368232ce0f312ddf97c6da525d719c3fa80c70290842",
+    "blob": "cd8e412b66900a0421dd3d784c78e9e81c888838",
+    "inputs_digest": "0d4ed184a6ac0670879daa76613bf447837ec70290a8c669cba033b1513ce505",
     "outputs_digest": "b9149537396ba1b47e79e24423861f6862dc864847210581dc45e04a9cf596b4"
   }
 }

@@ -30,6 +30,7 @@ import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.action.Await;
 import io.github.longshou.mcyukkuri.motor.action.Beckon;
 import io.github.longshou.mcyukkuri.motor.action.Hop;
+import io.github.longshou.mcyukkuri.motor.action.HeadLeap;
 import io.github.longshou.mcyukkuri.motor.action.Paddle;
 import io.github.longshou.mcyukkuri.motor.surface.SeatTarget;
 import io.github.longshou.mcyukkuri.perception.Senses;
@@ -72,7 +73,7 @@ final class AquaticGoal extends Goal {
     /** The clips of the boat life the presentation may show while this goal drives the body. */
     private static final Set<String> SHOWN = Set.of(Behaviors.BOAT_CALL, Behaviors.BOAT_DRIFT,
             Behaviors.BOAT_EAT, Behaviors.BOAT_FEED_YOUNG, Behaviors.BOAT_NUZZLE, Behaviors.BOAT_REASSURE, Behaviors.FAMILY_CHEW,
-            Behaviors.KID_BRIM_SPLASH, Behaviors.KID_MIMIC_PADDLE, Behaviors.BOAT_RIM_PEEK, Behaviors.KID_HIDE_BEHIND, Behaviors.BOAT_TOILET, Behaviors.BOAT_RUMP_DANCE,
+            Behaviors.KID_BRIM_SPLASH, Behaviors.KID_MIMIC_PADDLE, Behaviors.BOAT_RIM_PEEK, Behaviors.KID_HIDE_BEHIND, Behaviors.KID_BRIM_HUDDLE, Behaviors.BOAT_TOILET, Behaviors.BOAT_RUMP_DANCE,
             Behaviors.CALL_LISTEN, Behaviors.CALL_UNANSWERED, Behaviors.BECKON_CHILD);
     /** How many comforted young she remembers. */
     private static final int COMFORT_MAX = 16;
@@ -126,7 +127,7 @@ final class AquaticGoal extends Goal {
     /** An aquatic body, or the young of a parent whose hat is out; awake, not carried. Water belongs to the escape goal except
      *  while this drive's own reclaim owns the water way. */
     private boolean eligible() {
-        return body.isAlive() && !body.level().isClientSide && (!body.isInWaterOrBubble() || landing() || ownsWaterWay())
+        return body.isAlive() && !body.level().isClientSide && (!body.isInWaterOrBubble() || landing() || ownsWaterWay() || body.motor().current() instanceof HeadLeap)
                 && !body.life().isSleeping() && !heldInBraidOrMouth() && !body.family().carry().setDownDue()
                 && (body.profile().aquatic() || AquaticLife.parent(body) != null);
     }
@@ -159,7 +160,7 @@ final class AquaticGoal extends Goal {
     @Override public void stop() { drive().stop("aquatic_goal_stop"); }
 
     @Override public boolean isInterruptable() {
-        if (landing()) return false;
+        if (landing() || body.motor().current() instanceof HeadLeap leap && !leap.interruptible()) return false;
         var runner = drive == null ? null : drive.runner();
         if (runner == null || BehaviorContinuity.emergency(body) || body.family().birthRole() != null || body.careApproach().waiting()
                 || body.family().carry().setDownDue()) return true;
@@ -645,9 +646,13 @@ final class AquaticGoal extends Goal {
         YukkuriEntity hungry = null, gasping = null;
         for (var y : young) {
             if (y.getVehicle() == body && ParentCarry.hold(body, y) == ParentCarry.Hold.HEAD) {
+                // Rain on a head rider the cabin has a place for: she lowers it in (the one that cannot fit huddles on the brim instead).
+                if (!ParentCarry.braidBusy(body) && Care.canLowerToFeed(body, y, hat) && PlayAboard.fear(y, hat).equals("rain"))
+                    out.add(new Desire("lower_young", PlayAboard.number("hide_want"), 0, true, List.of(at, y.getUUID(), "rain"),
+                            () -> "rain on head rider child=" + y.getUUID(), () -> new Care.Transfer(body, y, hat)));
                 // A hungry head rider is out of mouth reach: once her feeding decision is accepted she lowers it to the cabin floor or the
                 // brim (her braid is free), and the feed_young above is offered at once.
-                if (Care.hungry(body, y) && !ParentCarry.braidBusy(body) && Care.canLowerToFeed(body, y, hat)
+                else if (Care.hungry(body, y) && !ParentCarry.braidBusy(body) && Care.canLowerToFeed(body, y, hat)
                         && !body.family().careDecisions().refused(y, CareDecisionLedger.Need.FEED)
                         && (larder != null && larder.has(one -> y.life().canReceiveCareFood(one)) || !held.isEmpty() && y.life().canReceiveCareFood(held))
                         && body.family().careDecisions().decide(y, CareDecisionLedger.Need.FEED, y.life().nutrition() < 30 || !y.childhood().firstMealDone()).accepted())
@@ -784,8 +789,10 @@ final class AquaticGoal extends Goal {
     private void play(List<Desire> out, PlacedHatEntity hat, Object world, boolean parentLanding) {
         String fear = fear(hat);
         // The hat is no roof, so a young in the rain hides only while its parent stays on the water; when she turns for the bank it
-        // follows her ashore (follow_ashore) instead of crouching on a hull she is leaving.
-        if (fear.equals("rain") && parentLanding) return;
+        // follows her ashore (follow_ashore) instead of crouching on a hull she is leaving. A head rider the cabin cannot take
+        // still huddles on the brim beside her as she rows, and one huddled there keeps to it until she lands (BrimHuddle).
+        boolean huddles = fear.equals("rain") && !PlayAboard.landed(hat) && (BrimHuddle.at(body, hat) || "head".equals(PlayAboard.place(body, hat)) && BrimHuddle.wanted(body, hat));
+        if (fear.equals("rain") && parentLanding && !huddles) return;
         if (!fear.equals("none")) {
             out.add(new Desire("hide_aboard", PlayAboard.number("hide_want"), 0, true, List.of(world, fear),
                     () -> "fear=" + fear, () -> PlayAboard.shrink(body, hat, () -> fear(hat))));

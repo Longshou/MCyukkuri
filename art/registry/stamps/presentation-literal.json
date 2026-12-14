@@ -12,13 +12,13 @@
     "scripts/check_face_fit.py": "9d0f888d303068c9cb7194d6736d7a5b70826d30",
     "scripts/face_catalog_data.py": "54e141e05b7b9482652626d3df7284dc70f713e5",
     "scripts/presentation_literal.py": "0fedd443810b64f292ff3fa1a02f76f829aa713d",
-    "src/main/java/io/github/longshou/mcyukkuri/entity/YukkuriAction.java": "32d8f504d84bb396f8656b390a7594f519257e74",
-    "src/main/java/io/github/longshou/mcyukkuri/entity/presentation/PresentationArbiter.java": "f4aad10494cb9d841f777f38239ea36f902eeb69"
+    "src/main/java/io/github/longshou/mcyukkuri/entity/YukkuriAction.java": "b14d528ca009cced134c842f720e22bda263f6af",
+    "src/main/java/io/github/longshou/mcyukkuri/entity/presentation/PresentationArbiter.java": "19bfd59f9fc918126fc5abdc3c9e6fe921c3d3c1"
   },
   "inputs": {
     "buckets": {
       "scripts/": "895b9891daa1f664203897055e2bc5f1edb8decac186a9e5b58701543239c5ef",
-      "src/main/java/io/github/longshou/": "9e34ecd19ae264e98eba473acf3a20014bdb9db871a2735157f4e1c550202dc3"
+      "src/main/java/io/github/longshou/": "0694104ceb7a49ea2fe787a5da06e3e6a2a7afb00bd2b5d744ce059dd3dac3b3"
     }
   },
   "outputs": {
@@ -32,7 +32,7 @@
   "reads": {
     "buckets": {
       "scripts/": "895b9891daa1f664203897055e2bc5f1edb8decac186a9e5b58701543239c5ef",
-      "src/main/java/io/github/longshou/": "9e34ecd19ae264e98eba473acf3a20014bdb9db871a2735157f4e1c550202dc3",
+      "src/main/java/io/github/longshou/": "0694104ceb7a49ea2fe787a5da06e3e6a2a7afb00bd2b5d744ce059dd3dac3b3",
       "standards/yukkuri-library/expressions/": "34a57e97fbe6572c23c2052d4ce7e10b7f8dc8fc781d91e3894f851f65ff7a78"
     }
   },
@@ -42,7 +42,7 @@
     "src/main/java/io/github": "46fa0e503524",
     "src/main/java/io/github/longshou": "106e28f1bc28",
     "src/main/java/io/github/longshou/mcyukkuri": "87e9130f52a9",
-    "src/main/java/io/github/longshou/mcyukkuri/aquatic": "c690ad9a3c45",
+    "src/main/java/io/github/longshou/mcyukkuri/aquatic": "9fd6dbec3f47",
     "src/main/java/io/github/longshou/mcyukkuri/badge": "6e21ba235c22",
     "src/main/java/io/github/longshou/mcyukkuri/body": "9e07e7b49cd2",
     "src/main/java/io/github/longshou/mcyukkuri/client": "9f94a5bddc22",
@@ -70,7 +70,7 @@
     "src/main/java/io/github/longshou/mcyukkuri/life": "7d8a4b9d57f5",
     "src/main/java/io/github/longshou/mcyukkuri/mind": "8105a6653840",
     "src/main/java/io/github/longshou/mcyukkuri/motor": "85e9e4e72aa4",
-    "src/main/java/io/github/longshou/mcyukkuri/motor/action": "3c046a1f2402",
+    "src/main/java/io/github/longshou/mcyukkuri/motor/action": "44f51df0f461",
     "src/main/java/io/github/longshou/mcyukkuri/motor/geom": "7d5a22c3ec1b",
     "src/main/java/io/github/longshou/mcyukkuri/motor/mixin": "d08963b0d140",
     "src/main/java/io/github/longshou/mcyukkuri/motor/surface": "f755ea5aed3f",

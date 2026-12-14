@@ -9,6 +9,7 @@ import hashlib
 import io
 import os
 import re
+import ssl
 import subprocess
 import sys
 import tarfile
@@ -610,6 +611,144 @@ class DownloadKeepsVmTests(PoolCase):
         self.assertTrue(busy_during_download[0], 'the job must still hold the VM while downloading')
         self.assertEqual(pool.load_state()['active_jobs'], {})  # released only after the download
         self.assertTrue((extract / 'colab_result.json').is_file())
+
+
+def fake_git_for_smoke(tree, *command):
+    return '0' if command[:1] == ('rev-list',) else 'd' * 40
+
+
+class SmokeRoutingTests(PoolCase):
+    def test_smoke_auto_is_highmem_even_with_a_warm_gpu_that_has_free_slots(self):
+        self.seed([dict(ready_vm('mcy-tpool-l4-a'), runner_version=pool.RUNNER_VERSION)])
+        self.assertEqual(pool.choose_machine('smoke', 'auto'), 'highmem')
+        self.assertEqual(pool.choose_machine('smoke', None), 'highmem')
+        self.assertEqual(pool.choose_machine('capture', 'auto'), 'l4')
+        self.assertEqual(pool.choose_machine('demo', None), 'l4')
+
+    def test_explicit_gpu_smoke_is_honoured(self):
+        self.assertEqual(pool.choose_machine('smoke', 'l4'), 'l4')
+        self.assertEqual(pool.choose_machine('smoke', 't4'), 't4')
+        with self.assertRaises(ValueError):
+            pool.choose_machine('smoke', 'a100')
+
+    def test_pooled_smoke_asks_for_a_highmem_slot_and_never_the_warm_gpu(self):
+        self.seed([dict(ready_vm('mcy-tpool-l4-a'), runner_version=pool.RUNNER_VERSION)])
+        asked = []
+
+        def fake_acquire(kind, job_kind, job_id, label, **kwargs):
+            asked.append(kind)
+            raise pool.ColabUnavailableError('stop here')
+
+        for machine, expected in (('auto', 'highmem'), (None, 'highmem'), ('l4', 'l4')):
+            with patch.object(pool, 'git', fake_git_for_smoke), \
+                    patch.object(pool, 'get_usage', lambda env=None: {'balance': None, 'rate_per_hr': None, 'raw': ''}), \
+                    patch.object(pool, 'acquire_job_slot', fake_acquire):
+                with self.assertRaises(pool.ColabUnavailableError):
+                    pool.run_pooled_job(self.root / 'source', 'smoke', machine, {'scenes': []},
+                                        self.root / 'stage', label='route')
+            self.assertEqual(asked[-1], expected)
+        self.assertEqual(pool.load_state()['active_jobs'], {})  # no GPU claim was made on the way
+
+    def test_highmem_stays_warm_for_an_hour_and_gpus_for_twelve_minutes(self):
+        self.assertEqual(pool.idle_seconds('highmem'), 3600)
+        self.assertEqual(pool.idle_seconds('l4'), 720)
+        self.assertEqual(pool.idle_seconds('t4'), 720)
+
+
+class TransportFallbackTests(PoolCase):
+    """A Colab transport failure before the remote job starts, or a result that cannot be fetched, raises
+    ColabUnavailableError (callers fall back to a local run); a remote job that ran and failed does not."""
+
+    def run_smoke(self, fake_exec, fake_run_colab, *, download=None):
+        patches = [
+            patch.object(pool, 'git', fake_git_for_smoke),
+            patch.object(pool, 'acquire_job_slot',
+                         lambda *a, **k: {'name': 'mcy-tpool-highmem-a', 'ready': True, 'runner_version': pool.RUNNER_VERSION}),
+            patch.object(pool, 'get_usage', lambda env=None: {'balance': None, 'rate_per_hr': None, 'raw': ''}),
+            patch.object(pool, 'update_job', lambda *a, **k: None),
+            patch.object(pool, 'mark_verified', lambda *a, **k: None),
+            patch.object(pool, 'release_job_slot', lambda *a, **k: None),
+            patch.object(pool, 'kill_remote_job', lambda *a, **k: None),
+            patch.object(pool, 'exec_snippet', fake_exec),
+            patch.object(pool, 'run_colab', fake_run_colab),
+        ]
+        if download is not None:
+            patches.append(patch.object(pool, 'download_remote_file', download))
+        with contextlib.ExitStack() as stack:
+            for p in patches:
+                stack.enter_context(p)
+            return pool.run_pooled_job(self.root / 'source', 'smoke', 'auto', {'scenes': ['x']},
+                                       self.root / 'stage', extract_to=self.root / 'extract', timeout=30.0, label='fb')
+
+    @staticmethod
+    def finished_exec(exit_code=0, error=None):
+        def fake_exec(session_name, code, timeout=60, env=None, stream=False):
+            if 'pid_file' in code:
+                return 0, '', {'pid': 4242}
+            if 'b64' in code:
+                return 0, '', {'offset': 0, 'b64': '', 'done': {'exit_code': exit_code, 'error': error},
+                               'alive': False, 'partial': []}
+            return 0, '', {'ok': True}
+        return fake_exec
+
+    @staticmethod
+    def uploading(error):
+        def fake_run_colab(*args, capture=False, check=True, env=None, timeout=None):
+            if args[0] == 'upload' and error is not None:
+                raise error
+            return subprocess.CompletedProcess(args, 0, '', '')
+        return fake_run_colab
+
+    def write_result(self, tar_path):
+        with tarfile.open(tar_path, 'w:gz') as tar:
+            data = b'{"smoke_exit_code": 3}'
+            info = tarfile.TarInfo('colab_result.json')
+            info.size = len(data)
+            tar.addfile(info, io.BytesIO(data))
+        return {'bytes': 1, 'parts': 1, 'seconds': 0.1, 'bps': 10.0}
+
+    def test_upload_cli_failure_before_launch_is_colab_unavailable_with_its_reason(self):
+        failure = subprocess.CalledProcessError(1, ['colab', 'upload'], output='', stderr='SSL: UNEXPECTED_EOF_WHILE_READING')
+        with self.assertRaises(pool.ColabUnavailableError) as ctx:
+            self.run_smoke(self.finished_exec(), self.uploading(failure))
+        self.assertIn('UNEXPECTED_EOF_WHILE_READING', str(ctx.exception))
+        self.assertIsInstance(ctx.exception.__cause__, subprocess.CalledProcessError)
+
+    def test_upload_timeout_and_connection_errors_before_launch_are_colab_unavailable(self):
+        for failure in (subprocess.TimeoutExpired(['colab', 'upload'], 120), ConnectionResetError('reset'), ssl.SSLError('EOF')):
+            with self.subTest(failure=type(failure).__name__), self.assertRaises(pool.ColabUnavailableError):
+                self.run_smoke(self.finished_exec(), self.uploading(failure))
+
+    def test_a_launch_that_never_answers_is_colab_unavailable(self):
+        def fake_exec(session_name, code, timeout=60, env=None, stream=False):
+            return 124, 'launch timed out', None
+        with self.assertRaises(pool.ColabUnavailableError):
+            self.run_smoke(fake_exec, self.uploading(None))
+
+    def test_a_bug_in_our_own_code_before_launch_keeps_its_type(self):
+        with self.assertRaises(ValueError):
+            self.run_smoke(self.finished_exec(), self.uploading(ValueError('our own bug')))
+
+    def test_a_remote_smoke_that_exited_non_zero_is_a_normal_result(self):
+        info = self.run_smoke(self.finished_exec(exit_code=3), self.uploading(None),
+                              download=lambda *a, **k: self.write_result(a[2]))
+        self.assertEqual(info['exec_rc'], 3)
+        self.assertTrue(info['download_ok'])
+
+    def test_a_remote_job_that_raised_stays_a_plain_failure(self):
+        with self.assertRaises(RuntimeError) as ctx:
+            self.run_smoke(self.finished_exec(error='Traceback: boom'), self.uploading(None))
+        self.assertNotIsInstance(ctx.exception, pool.ColabUnavailableError)
+
+    def test_a_result_that_cannot_be_downloaded_is_colab_unavailable(self):
+        with self.assertRaises(pool.ColabUnavailableError):
+            self.run_smoke(self.finished_exec(), self.uploading(None), download=lambda *a, **k: None)
+
+    def test_a_download_cli_that_breaks_is_colab_unavailable(self):
+        def broken_download(*a, **k):
+            raise subprocess.TimeoutExpired(['colab', 'exec'], 300)
+        with self.assertRaises(pool.ColabUnavailableError):
+            self.run_smoke(self.finished_exec(), self.uploading(None), download=broken_download)
 
 
 @NT_ONLY

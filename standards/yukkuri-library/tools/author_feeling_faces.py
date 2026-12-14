@@ -8,7 +8,7 @@ envy     both eyes cut sideways under a flat, half-lowered lid (the white shows 
          them and a small sulking frown.
 hmph     eyes shut in a firm downward curve, the smug brows and a flat turned-down mouth: the nose turned up.
 ashamed  eyes looking away and down in the standard eye style, the worried teary brows, the hatched flush and the
-         wavering cold mouth.
+         small downturned mouth.
 
 Later faces assembled here: frozen, glazed_teary with its B frame (teary with the focus gone,
 shown at the breaking edge of the sweetness design), and non_yukkuri_rave (held dull-eyed manic grinning face after onset).
@@ -48,6 +48,10 @@ ART = {
     'eye_side': ['...............', '...............', '...............', '...............', '..AAAAAAAAAAA..',
                  '...ABBBCCCCA...', '...ABBBCBCCA...', '...ABBBCCCCA...', '...ABBBCCCCA...', '....ABBCCCA....',
                  '.....AEEEA.....', '......AAA......'],
+    # Both pupils glance the same way beneath a lowered lid. Keep the small reflected glint.
+    'eye_peek': ['...............', '...............', '...............', '.....AAAAAA....',
+                 '...AABBBCCCA...', '...ABBBBCBCA...', '...ABBBCCCCA...', '...ABBBCCCCA...',
+                 '...ABBBCCCCA...', '....ABBEEEA....', '.....AAAAA.....', '...............'],
     # Shy / ashamed downcast eye: soft rounded 9x10 neutral-style top and bottom curve, looking gently downward.
     'eye_shy_down': ['...............', '...............', '.....AAAAA.....', '....ABBBBBA....', '...ABBBBBBBA...',
                      '...ABCCCCCBA...', '...ACBBCCCCA...', '...ACCCCCCCA...', '...ACCCCCCCA...', '...ACCCCCCDA...',
@@ -92,8 +96,8 @@ ART = {
 # Approved parts reused by hash prefix.
 STD = dict(smug_eye_l='4e7eae754f', smug_eye_r='8ea6755ac7', smug_brow_l='4a98859cf9', smug_brow_r='b264b54ca9',
            worry_brow_l='e77797ddf6', worry_brow_r='2209438ee6', flush_l='cef8e0a1eb', flush_r='088dd556db',
-           waver='7ffad101f0', blank='fd1165af5d',
-           squeeze_eye_l='f0a73afebc', squeeze_eye_r='2fe4bd43ff', skew_mouth='61ac08875a',
+           blank='fd1165af5d',
+           squeeze_eye_l='f0a73afebc', squeeze_eye_r='2fe4bd43ff', stuffed_mouth='75895f2043',
            plain_tear='d114c9609a', normal_blush_l='83cd598f7e', normal_blush_r='bd95916065', no_blush='0fa6d9dedc',
            soft_brow_l='9130e65ac1', soft_brow_r='7b11ed6965', worry_tall_l='4d217992a9', worry_tall_r='92ada608be',
            dull_eye='6b26a19b89', slack_mouth='dc95ca80dc', grin_mouth='288585a94c')
@@ -120,13 +124,14 @@ FACES = {
     'ashamed': ('look_down', '羞愧', '惊吓 / 困惑',
                 {'face_eye_left': 'eye_shy_down', 'face_eye_right': 'eye_shy_down',
                  'face_brow_left': 'worry_brow_l', 'face_brow_right': 'worry_brow_r', 'face_blush_left': 'flush_l',
-                 'face_blush_right': 'flush_r', 'face_mouth': 'waver', 'face_effect_mouth': 'blank'},
-                'shame/shyness: soft downcast eyes, worried brows, deep cheek flush, a wavering mouth'),
+                 'face_blush_right': 'flush_r', 'face_mouth': 'mouth_mild_frown', 'face_effect_mouth': 'blank'},
+                'shame: downcast eyes, worried brows, deep cheek flush and a small frown'),
     'shy_peek': ('neutral', '害羞偷看', '动作表情',
-                 {'face_brow_left': 'soft_brow_l', 'face_brow_right': 'soft_brow_r',
+                 {'face_eye_left': 'eye_peek', 'face_eye_right': 'eye_peek',
+                  'face_brow_left': 'soft_brow_l', 'face_brow_right': 'soft_brow_r',
                   'face_blush_left': 'flush_l', 'face_blush_right': 'flush_r',
                   'face_mouth': 'mouth_shy_smile', 'face_effect_mouth': 'blank'},
-                 'bashful peek: soft open neutral eyes, relaxed brows, deep cheek flush, small gentle smile'),
+                 'bashful peek: sidelong glance, relaxed brows, deep cheek flush, small gentle smile'),
     'distaste_grimace': ('neutral', '嫌难吃皱脸', '动作表情',
                          {'face_eye_left': 'squeeze_eye_l', 'face_eye_right': 'squeeze_eye_r',
                           'face_brow_left': 'worry_brow_l', 'face_brow_right': 'worry_brow_r',
@@ -139,8 +144,8 @@ FACES = {
                        'face_brow_left': 'worry_brow_l', 'face_brow_right': 'worry_brow_r',
                        'face_tear_left': 'plain_tear', 'face_tear_right': 'plain_tear',
                        'face_blush_left': 'normal_blush_l', 'face_blush_right': 'normal_blush_r',
-                       'face_mouth': 'skew_mouth', 'face_effect_mouth': 'blank'},
-                      'dry food-refusal push-away: squeezed eyes without tears, knit brows, skewed closed mouth'),
+                       'face_mouth': 'stuffed_mouth', 'face_effect_mouth': 'blank'},
+                      'dry food-refusal push-away: squeezed eyes without tears, knit brows, one stuffed cheek'),
     'distaste': ('neutral', '轻度嫌弃', '动作表情',
                  {'face_eye_left': 'eye_distaste', 'face_eye_right': 'eye_distaste',
                   'face_brow_left': 'worry_brow_l', 'face_brow_right': 'worry_brow_r',

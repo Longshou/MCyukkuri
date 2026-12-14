@@ -5,14 +5,14 @@
   "recipe": {
     "source": "tools/author_face_redraw.py",
     "base": "neutral",
-    "note": "Open eyes, angry V-brows, deep flush and curved cheek folds pressing against a level lip seam"
+    "note": "Open eyes, angry V-brows, deep flush and the puckered mouth of puff"
   },
   "parts": {
     "face_eye_left": "expressions/parts/d126c585f0291a16309c.png",
     "face_eye_right": "expressions/parts/d126c585f0291a16309c.png",
     "face_brow_left": "expressions/parts/4a98859cf98b258429a1.png",
     "face_brow_right": "expressions/parts/b264b54ca9cb1c185a10.png",
-    "face_mouth": "expressions/parts/218a583d7396d0e6d8c0.png",
+    "face_mouth": "expressions/parts/79524c304e1e9684cdaa.png",
     "face_blush_left": "expressions/parts/cef8e0a1ebaf2b15b078.png",
     "face_blush_right": "expressions/parts/088dd556db919dec1f3b.png",
     "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
@@ -29,7 +29,7 @@
     }
   ],
   "status": "accepted",
-  "art": "Project design; open-eyed puff with pressed lips",
+  "art": "Project design; open-eyed puff with puckered lips",
   "aliases": [],
   "origin": "project design",
   "review_pair": null,

@@ -47,7 +47,7 @@
     "src/main/java/io/github/longshou/mcyukkuri/pose/Intensity.java": "ae9bea310c5491a2cc8457f59e834b9349bf98a2",
     "src/main/java/io/github/longshou/mcyukkuri/pose/LeashRing.java": "f24bf0ebe970905bf226b2c4a9945fc887a50587",
     "src/main/java/io/github/longshou/mcyukkuri/pose/LipGrip.java": "719a701fa19b227407587aab8b1309f9602d8724",
-    "src/main/java/io/github/longshou/mcyukkuri/pose/Overlays.java": "ebef06c7c267044936c945eae0ddd279af3a8c7d",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/Overlays.java": "4e09bf7ca63e9232d814cc286eadd90c9bd63b21",
     "src/main/java/io/github/longshou/mcyukkuri/pose/PaperTent.java": "4457333f6ddbbcfbe0d111561b8297f208759349",
     "src/main/java/io/github/longshou/mcyukkuri/pose/ReproductionPose.java": "c101233a0d49e1341c51c8de258014d2f825f77a",
     "src/main/java/io/github/longshou/mcyukkuri/pose/Rig.java": "eb0179a21e49c11a195ec65d90d6cc6cbf3a1032",
@@ -65,7 +65,7 @@
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli/OfflineModel.java": "124deb87b524f7589e238c88834880e8811fee81",
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli/PoseCli.java": "e917bfb5f88dec7b46c2b19a5069f4edd033effc",
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli/PreviewMotion.java": "4114819cc530f98d9b122d4270ec8c7e48cc740e",
-    "src/main/java/io/github/longshou/mcyukkuri/pose/cli/RenderPose.java": "16539a23a598127274e753e32733c51ec5ea7c47",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/cli/RenderPose.java": "3ca85789814fd1cebb83a48b45e9283afab593b1",
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli/ReviewActor.java": "31b21a96fbb397661a0bfca72521e1a6c1a2c167",
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli/ReviewEffects.java": "7b50cbe42a796464667070b82ea73f1157059a35",
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli/ReviewMarks.java": "a540d24a539fd03cd0d02c59e2a42b29d38edb0f",
@@ -73,7 +73,7 @@
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli/ReviewProps.java": "1c4725fef30960498465f4ca4826db00504cae4d",
     "standards/yukkuri-library/body-standard/features/marisa-single-braid/check_runtime_clearance.py": "f82c85418875a03bb3692ba45d5138bdfe52212e",
     "standards/yukkuri-library/interactions/aquatic-marisa-hat/build.py": "ee62431e8192b021da0ad99735461adb3e4b2703",
-    "standards/yukkuri-library/interactions/aquatic-marisa-hat/export.py": "7bfebab7f5ee85a72745ec402c8ef424f4c1ffbd",
+    "standards/yukkuri-library/interactions/aquatic-marisa-hat/export.py": "7807fde75253dff0fd4d507191dfac77ec1a9dab",
     "standards/yukkuri-library/interactions/aquatic-marisa-hat/layout.py": "c238efec32e82417402894d9b9a01e62eb1c6b83",
     "standards/yukkuri-library/interactions/aquatic-marisa-hat/preview.py": "7f8dc30d1a4bcb3ffaeae2bfd04c1d10318576b3",
     "standards/yukkuri-library/interactions/aquatic-marisa-hat/scene.py": "9189c240bcddd020bcba4976ee0757b084fca495",
@@ -84,6 +84,7 @@
   "inputs": {
     "files": {
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/living.json": "60a8b738140ff5d4ec3b5cfffb237ee0304840fe",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "7399565ca427fc09c423d576dd2610a9b95d7c84",
       "standards/yukkuri-library/interactions/aquatic-marisa-hat/README.md": "07ac716effef0dd71fc69173e7d65be5707973e2",
       "standards/yukkuri-library/interactions/aquatic-marisa-hat/geometry.json": "cbca03fcf9613062618d7fda58c6146abce06a8c",
       "standards/yukkuri-library/interactions/marisa-hat-vessel/geometry.json": "1f4b7b475cb252df57c785a7716e15849cdd3526",
@@ -97,6 +98,7 @@
     "src/main/resources/assets/mcyukkuri/yukkuri_presentation/body_geometry.json",
     "src/main/resources/assets/mcyukkuri/yukkuri_presentation/family.json",
     "src/main/resources/assets/mcyukkuri/yukkuri_presentation/living.json",
+    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json",
     "standards/yukkuri-library/interactions/marisa-hat-vessel/geometry.json",
     "standards/yukkuri-library/presentation/placement-fit/recipe.json"
   ],
@@ -105,6 +107,7 @@
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/body_geometry.json": "860a81265219c9eaed4e11056f9def99cb2e1bfe",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/family.json": "e5bee6cddc51c557db2c7647911a9d122a6eea8e",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/living.json": "60a8b738140ff5d4ec3b5cfffb237ee0304840fe",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "7399565ca427fc09c423d576dd2610a9b95d7c84",
       "standards/yukkuri-library/interactions/marisa-hat-vessel/geometry.json": "1f4b7b475cb252df57c785a7716e15849cdd3526",
       "standards/yukkuri-library/presentation/placement-fit/recipe.json": "f03de3ebefb9e89a5e1ca5b3fcff535f94f6b6e3"
     }
@@ -114,8 +117,8 @@
   "ledger": {
     "path": "art/source/aquatic-basin-hat/manifest.json",
     "kind": "provenance",
-    "blob": "2748706d5ac8c18dd806f9354d0a1d4be0eff82e",
-    "inputs_digest": "7926bfbb89b7185292ccc77fd37367153a8de80f8c9f6b5a77285c3286947142",
+    "blob": "261c521fad143150766a21391222292732bbf637",
+    "inputs_digest": "8dc69910ad9af6d69ef4f28d02976551ee5735b5baeb06236e35405ff782c4d0",
     "outputs_digest": "e59203e8db2d5169614a147d5fd18fede6df6adac5ead2b7b32ee7dbfd6b9991"
   }
 }

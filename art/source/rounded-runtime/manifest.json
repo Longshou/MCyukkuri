@@ -680,7 +680,7 @@
           "source_sha256": "472fe29234e30d49378ebc000bb19757e139835ce65c4861b7e43e290b8f0056",
           "snapshot": "art/source/rounded-runtime/alice/textures/angry.png",
           "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/alice/angry.png",
-          "sha256": "472fe29234e30d49378ebc000bb19757e139835ce65c4861b7e43e290b8f0056",
+          "sha256": "2cdaf92001fa57c6c88b5a1648eeef2d012a641ceb5c139f547bf13235f36c4b",
           "mature_face": false
         },
         "surprise": {
@@ -720,7 +720,7 @@
           "source_sha256": "9effe854ba0fd8683e80dbbcba21db50cd42d7139a2f633a380e84142cf6d942",
           "snapshot": "art/source/rounded-runtime/alice/textures/chewing_closed.png",
           "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/alice/chewing_closed.png",
-          "sha256": "9effe854ba0fd8683e80dbbcba21db50cd42d7139a2f633a380e84142cf6d942",
+          "sha256": "8c5c8230382913c712c5e8ad93f5ff8095931c4bf5341ae9f1fc04133e94160d",
           "mature_face": false
         },
         "satisfied": {

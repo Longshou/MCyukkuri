@@ -42,7 +42,7 @@ import face_palette as fp  # noqa: E402
 import author_tear_frames as tear_frames  # noqa: E402
 
 LIB = fp.LIB
-EXCLUDED = frozenset({'fierce', 'shattered', 'shattered_fade'})
+EXCLUDED = frozenset({'fierce', 'shattered', 'shattered_fade', 'braced_glare', 'snarl', 'crooked_sneer'})
 UNFOCUSED_EYE_FACES = frozenset({'flick_dull', 'glazed_teary', 'glazed_teary_b', 'hollow_smile', 'non_yukkuri_rave'})
 
 # Extended ASCII palette for all unified parts (100% canonical constants from face_palette.py).
@@ -110,6 +110,15 @@ BROW_ART = {
         '.......QQ........',
         '.....QQ..........',
     ],
+    # Steeper, pulled up at the inner end when fleeing with a full mouth.
+    'brow_alarm_l': [
+        '.................',
+        '.................',
+        '..........AA.....',
+        '........AA.......',
+        '......AA.........',
+        '....AA...........',
+    ],
     # Normal/closed-eye strong worried brow left (big-cry tier, y=3..5; mirrored for R)
     'brow_worry_strong_l': [
         '.................',
@@ -147,6 +156,21 @@ BROW_ART = {
 }
 
 EYE_ART = {
+    # Urgent mouth carry: keep the iris colour, but expose white around the pupil.
+    'eye_alarm': [
+        '...............',
+        '...............',
+        '.....AAAAA.....',
+        '....ABBBBBA....',
+        '...ABBBBBBBA...',
+        '...ABBCCCBBA...',
+        '...ABBCBCBBA...',
+        '...ABBCCCBBA...',
+        '...ABBEEEBBA...',
+        '...ABBBBBBBA...',
+        '....ABBBBBA....',
+        '.....AAAAA.....',
+    ],
     # Fix #2: downcast eye (look_down / down_angry / drink_lap / ashamed) with rounded lower contour matching neutral
     'eye_down': [
         '...............',
@@ -347,16 +371,16 @@ MOUTH_ART = {
         '..............',
         '..............',
     ],
-    # Rosy cheek outlines curve in towards the same closed lip line as pursed.
-    'mouth_puff_open': [
-        'SS..........SS',
-        '.SS........SS.',
-        '..S........S..',
-        '..S.WWWWWW.S..',
-        '..S........S..',
-        '.SS........SS.',
-        'SS..........SS',
+    # The predator's open scowl, before the species pass insets the two canines.
+    'mouth_open_scowl': [
         '..............',
+        '..............',
+        '..............',
+        '....WWWWWW....',
+        '...WMMMMMMW...',
+        '..WMMMMMMMMW..',
+        '..WMMWWWWMMW..',
+        '..WWW....WWW..',
         '..............',
         '..............',
         '..............',
@@ -366,10 +390,24 @@ MOUTH_ART = {
         '..............',
         '..............',
         '..............',
-        '....WWWWWW....',
+        '..............',
+        '...WWWWWWWW...',
+        '...W..SS..W...',
         '..............',
         '..............',
         '..............',
+        '..............',
+        '..............',
+        '..............',
+    ],
+    'mouth_grieving': [
+        '..............',
+        '..............',
+        '..............',
+        '.....WWWW.....',
+        '...WW....WW...',
+        '..W........W..',
+        '..W........W..',
         '..............',
         '..............',
         '..............',
@@ -377,20 +415,6 @@ MOUTH_ART = {
         '..............',
     ],
     'mouth_cheek_stuffed': [
-        '..............',
-        '..............',
-        '.........WW...',
-        '.........W....',
-        '....WWWWWW....',
-        '.........W....',
-        '.........WW...',
-        '..............',
-        '..............',
-        '..............',
-        '..............',
-        '..............',
-    ],
-    'mouth_cheek_worried': [
         '..............',
         '..............',
         '..........W...',
@@ -524,7 +548,7 @@ MOUTH_ART = {
         '..............',
         '..............',
     ],
-    # Replaces 28x24 + @220 halo 351094a83d (blank_confused / confused_small / landing / puff_teary): crisp 6 px warm-brown pout
+    # Replaces 28x24 + @220 halo 351094a83d (blank_confused / confused_small / landing): crisp 6 px warm-brown pout
     'mouth_tiny_pout': [
         '..............',
         '..............',
@@ -730,19 +754,19 @@ MOUTH_ART = {
         '..............',
         '..............',
     ],
-    'mouth_skew': [
+    'mouth_cheek_worried': [
         '..............',
-        '..............',
-        '...........W..',
         '..........W...',
         '.........W....',
-        '.WWW.....WWW..',
+        '.........W....',
         '....WWWWWW....',
-        '.........W....',
-        '.........W....',
-        '.........W....',
+        '..WW.....W....',
+        '.W.......W....',
         '..........W...',
-        '...........W..',
+        '..............',
+        '..............',
+        '..............',
+        '..............',
     ],
     'mouth_soft_smile': [
         '..............',
@@ -764,8 +788,8 @@ MOUTH_ART = {
         '..............',
         '..............',
         '..............',
-        '.....WWWW.....',
-        '....WW..WW....',
+        '...WWW..WWW...',
+        '..W...WW...W..',
         '..............',
         '..............',
         '..............',
@@ -913,7 +937,7 @@ TEAR_ART = {
         '...............',
         '...............',
     ],
-    # Opaque outlined teal puff_teary pool at y=10..12 (sits cleanly below lifted squeezed eye)
+    # Opaque outlined teal puff_teary pool at y=10..12, below the squeezed eye.
     'tear_puff_l': [
         '...............',
         '...............',
@@ -994,7 +1018,7 @@ for _kind, _fids in (
         'neutral', 'open_smile', 'happy', 'chewing',
         'drool', 'drool_b', 'open_drool', 'open_drool_b', 'sleep', 'sleep_b', 'sleepy',
         'yawn', 'yawn_b', 'pursed', 'shy_peek', 'sukkiri_dazed', 'sukkiri_tender',
-        'thinking', 'mouth_full', 'drink_lap', 'licking', 'teary_smile', 'teary_smile_b',
+        'thinking', 'drink_lap', 'licking', 'teary_smile', 'teary_smile_b',
     )),
     ('brow_relaxed_calm', (
         'closed_smile', 'satisfied', 'waking', 'flushed_smile', 'flushed_tongue',
@@ -1011,14 +1035,15 @@ for _kind, _fids in (
         'squeezed_frown', 'squeezed_frown_b', 'teary', 'teary_b',
         'teary_frown', 'teary_frown_b', 'teary_pant', 'teary_pant_b',
         'teary_sleep', 'teary_sleep_b', 'teary_tongue', 'teary_tongue_b',
-        'mouth_full_worried',
+        'mouth_full', 'pressed_hidden',
     )),
     ('brow_worry_strong', (
         'cry', 'cry_b', 'open_cry', 'open_cry_b',
     )),
+    ('brow_alarm', ('mouth_full_worried',)),
     ('brow_angry_strong', (
         'angry', 'angry_stare', 'down_angry', 'envy', 'hmph', 'impact', 'impact_teary',
-        'pressed_hidden', 'puff_open',
+        'puff_open',
         'smug', 'sneer', 'squeezed_cry_tears', 'sukkiri_smug', 'sukkiri_squeeze',
     )),
     # Tall-eye / lifted-eye brows (y=2..4 / y=3..4 — 1 full texel clear above 11x11 & lifted eyes)
@@ -1059,6 +1084,7 @@ BLUSH_FLUSH = frozenset({
 
 # Explicit eye overrides (left, right); faces not listed keep their existing canonical eye parts.
 EYE_OVERRIDES = {
+    'mouth_full_worried': ('eye_alarm', 'eye_alarm'),
     # Fix #2: rounded lower eye contour
     'look_down': ('eye_down', 'eye_down'),
     'down_angry': ('eye_down', 'eye_down'),
@@ -1114,8 +1140,7 @@ EYE_OVERRIDES = {
 
 # Explicit mouth overrides; faces not listed keep their already-canonical mouth part.
 MOUTH_OVERRIDES = {
-    # Fix #1: look_down (+) -> reuse gentle soft warm-brown mild frown
-    'look_down': 'mouth_mild_frown',
+    'look_down': 'mouth_confused',
     # Fix #3 / Round 5: smug V-mouth + r3 sneer V-smirk
     'smug': 'mouth_smug_v',
     'sneer': 'mouth_sneer_v',
@@ -1141,12 +1166,12 @@ MOUTH_OVERRIDES = {
     'blank_confused': 'mouth_tiny_pout',
     'confused_small': 'mouth_tiny_pout',
     'landing': 'mouth_tiny_pout',
-    'puff_teary': 'mouth_tiny_pout',
-    # Replace 28x24 8ce5c29691 (and fix squeezed_frown_b A/B swap) -> canonical warm-brown ^ (angry/teary)
+    'puff_teary': 'mouth_puff',
+    'angry': 'mouth_open_scowl',
     'down_angry': 'mouth_angry',
     'pressed_teary': 'mouth_angry',
-    'squeezed_frown': 'mouth_angry',
-    'squeezed_frown_b': 'mouth_angry',
+    'squeezed_frown': 'mouth_grieving',
+    'squeezed_frown_b': 'mouth_grieving',
     # Replace 28x24 c7733b57ea (and fix teary_frown_b A/B swap)
     'side_teary': 'mouth_frown_open_sm',
     'side_teary_b': 'mouth_frown_open_sm',
@@ -1207,18 +1232,18 @@ MOUTH_OVERRIDES = {
     'dry_dead': 'mouth_dry_dead',
     # Warm-brown #805044 on soft/small closed mouths
     'puff': 'mouth_puff',
-    'puff_open': 'mouth_puff_open',
+    'puff_open': 'mouth_puff',
     'pursed': 'mouth_pursed',
     'mouth_full': 'mouth_cheek_stuffed',
     'mouth_full_worried': 'mouth_cheek_worried',
-    'ashamed': 'mouth_waver',
+    'ashamed': 'mouth_mild_frown',
     'cold': 'mouth_waver',
     'cold_b': 'mouth_waver',
     'endure': 'mouth_waver',
     'frozen': 'mouth_waver',
     'old_dead': 'mouth_waver',
-    'bad_taste_closed': 'mouth_skew',
-    'distaste_bleh': 'mouth_skew',
+    'bad_taste_closed': 'mouth_cheek_stuffed',
+    'distaste_bleh': 'mouth_cheek_stuffed',
     'shy_peek': 'mouth_soft_smile',
     'sukkiri_tender': 'mouth_soft_smile',
     'pressed_hidden': 'mouth_pressed_hidden',
@@ -1316,7 +1341,7 @@ OFFSET_OVERRIDES = {
     'pressed_teary': copy.deepcopy(CLEAN_TEAR_DOWN),
     'puff': {**copy.deepcopy(CLEAN_PUFF_EYES), **copy.deepcopy(CLEAN_PUFF_MOUTH)},
     'puff_open': {'face_eye_left': {'position': [0, -0.06, 0]}, 'face_eye_right': {'position': [0, -0.06, 0]}, **copy.deepcopy(CLEAN_PUFF_MOUTH)},
-    'puff_teary': {**copy.deepcopy(CLEAN_PUFF_EYES), 'face_tear_left': {'position': [0, 2.809, 0]}, 'face_tear_right': {'position': [0, 2.809, 0]}},
+    'puff_teary': {'face_tear_left': {'position': [0, 1.59, 0]}, 'face_tear_right': {'position': [0, 1.59, 0]}},
     'pursed': copy.deepcopy(CLEAN_PUFF_MOUTH),
     'side_teary': {
         'face_tear_left': {'scale': [0.85, 0.85, 1], 'position': [0.3, -0.21125, 0]},
@@ -1385,6 +1410,7 @@ def build_parts():
         ('eye_smug_l', '4e7eae754f'),
         ('eye_smug_r', '8ea6755ac7'),
         ('mouth_angry', fp.STD_PARTS['mouth_angry']),
+        ('mouth_confused', 'd9daf979e2'),
         ('drool_slim_b', fp.STD_PARTS['drool_slim']),
     ):
         paths[key] = fp.part_path(prefix)

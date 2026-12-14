@@ -15,13 +15,13 @@
 | `<py> scripts/motion_diff.py <REV> [--changed-clips]` | 逐键比对两版 `motion_corrections.json` |
 | `<py> scripts/face_part_impact.py <部件\|表情>` | 查改表情部件或脸的影响半径与对比页 |
 | `<py> scripts/asset_index.py --check [--pages]` | 核对表情/动作/演出唯一中文名与关系 |
-| `<py> scripts/colab_smoke.py [--worktree P] [场景...]` | Colab 热池跑冒烟（默认 `auto`） |
+| `<py> scripts/colab_smoke.py [--worktree P] [场景...]` | Colab 热池跑冒烟（默认 `highmem`） |
 | `<py> scripts/colab_capture.py capture\|demo <场景...>` | Colab L4 跑截图或带字幕交互录像 |
 | `<py> scripts/colab_pool.py status\|stop` | 查看 Colab 热池状态或手动停机 |
 | `<py> scripts/smoke_museum.py [--worktree P] [场景...]` | 本机冒烟（`--repeat --compare`／`--layout`） |
 | `<py> scripts/smoke_baseline.py --lookup <场景>` | 只读查 `origin/main` 缓存冒烟基线 |
 | `<py> scripts/preview.py faces\|video <主题> --before-rev REV` | 生成标准改前/改后表情或动作对比页 |
-| `<py> scripts/preview.py inbox add\|remove\|prune` / `verdicts` | 管理「待你查看」（prune 移除当前结论为通过的演示／试玩卡片）与读用户裁决 |
+| `<py> scripts/preview.py inbox add\|remove\|prune` / `verdicts` | 管理「待你查看」（prune 移除当前结论为通过的演示／试玩卡片与全部通过的逐项复审卡）与读用户裁决 |
 | `<py> scripts/demo_record.py` / `demo_digest.py <场景>` | 录交互演示或按 `段:秒` 出诊断摘要 |
 | `<py> scripts/playtest_list.py` / `feedback_intake.py` | 生成待试玩清单与归档试玩日志 |
 | `<py> scripts/safe_edit.py replace <文件> <旧> <新>` | 精确单处替换，保换行与 UTF-8 |
@@ -52,15 +52,16 @@
 
 - `colab_smoke.py` 与 `colab_capture.py` 共用 `colab_pool.py` 热池（主检出 `.local/colab-pool/`），仅传已提交 `git bundle`、不传凭据，自动屏蔽 CLI 更新提示刷屏。
 - 演示场景的 `demo_track` 按解除定身后的 tick 和演员标签切换首个跟拍机位，第二机位继续跟随第二主角。捕食场景需要录到脱险后的反应时，可用 `demo_ticks` 指定跨段的录制时长，仍保留击杀收尾和 `demo_stop`。
-- 纯冒烟用 `auto`（复用空槽热 GPU 或 `highmem` 约 0.26 CU/hr，不为冒烟开 GPU）；截图默认 `l4`（每机限 1 路并探远端 `capture.lock`，拒退回 `llvmpipe`）；录像默认 `auto`（优先复用热 `l4`/`t4`，被拒按 `l4 -> t4 -> highmem` 指数退避降级；单台 L4 支持 2 路独立 Xvfb `:99`/`:100` 隔离录像）。
+- 冒烟默认走 `highmem`（约 0.26 CU/hr，从不占 GPU 槽，显式 `--machine l4|t4` 仍可用）；截图默认 `l4`（每机限 1 路并探远端 `capture.lock`，拒退回 `llvmpipe`）；录像默认 `auto`（优先复用热 `l4`/`t4`，被拒按 `l4 -> t4 -> highmem` 指数退避降级；单台 L4 支持 2 路独立 Xvfb `:99`/`:100` 隔离录像）。
 - 补录缺失纯演出录像用一条命令 `<py> scripts/colab_capture.py demo --from-demo-needed` 自动分片并发（默认最多 4 路）；录像跳过无用 readout、复用单客户端批次、仅按场景声明的 `demo_stop` 或既有捕食收尾提前停录（其余完整录制窗口）、管道直编码并逐场实时发布（含 `colab_meta.json`、`digest` 与待看页登记），失败场次自动重试一次并按名汇总报错。
-- 独立看门狗在空闲超时后自动停机（highmem 15 分钟、T4/L4 12 分钟）；热池按机器类型设并发上限（highmem 2、T4 2、L4 3），池内旧 runner 由 `colab_pool.py` 原地热更新，不误杀在跑会话。
+- 独立看门狗在空闲超时后自动停机（highmem 60 分钟：闲置一小时约 0.26 CU，冷启动让等候的代理多等约 6.5 分钟；T4/L4 12 分钟）；热池按机器类型设并发上限（highmem 2、T4 2、L4 3），池内旧 runner 由 `colab_pool.py` 原地热更新，不误杀在跑会话。
+- 远端任务启动前 Colab CLI 失败（建机／装机、runner／job／bundle／种子上传、启动：非零退出、超时、SSL／连接错误），或结果回传在分块重试后仍失败，均按“Colab 不可用”处理，`colab_smoke.py` 打印 `COLAB_UNAVAILABLE:`，`pkg.py land` 据此退回本机冒烟；已跑完且退出非零的远端冒烟、场景失败与本地代码错误仍是普通失败，不会本机重跑掩盖。
 - 产物回传按 8 MiB 分块下载并逐块校验 sha256，每块超时由块大小与本次实测吞吐算出、最多重试 3 次；回传期间任务仍占着槽位，看门狗不会闲置停机，并每 4 分钟执行一个空 cell，防止 Colab 按内核空闲回收会话；最终仍失败时任务目录保留在 VM 上直到闲置停机，可用 `colab download` 手工取回。
 
 ## 预览与待你查看
 
 - `preview.py` 生成专项页到主检出 `.local/previews/<主题>/`，`build_preview_hub.py` 与 `asset_index.py` 生成百科工作台，`serve_review.py --port 8767`（或 `打开待你查看.cmd` -> `start_review.ps1`／`stop_review.ps1`）提供本机服务（见[预览说明](../preview/README.md)）。
-- 表情/动作对比页须由 `preview.py faces|video` 生成，`inbox add` 拒收缺生成器 `<meta>` 的手写页；`demo-*` 录像折叠为「动作待审合集」卡，纯观看场景通过即按试玩通过处置。
+- 表情/动作对比页须由 `preview.py faces|video` 生成，`inbox add` 拒收缺生成器 `<meta>` 的手写页；每个对照项自带 `<主题>.<编号>` 裁决控件，问题在控件上方（`--append` 续编号，`--verdict-item` 按并列形态逐项列出），收件箱据此把该页折叠为逐项合集卡，全部通过才由 `inbox prune` 移除；`demo-*` 录像折叠为「动作待审合集」卡，纯观看场景通过即按试玩通过处置。
 - 实时 3D 与几何检查经 `pose_check.py`／`pose_client.*`／`pose_worker.cjs` 调共享 Java 核心（[姿态检查接口](../src/main/java/io/github/longshou/mcyukkuri/pose/check/README.md)）；`capture_museum.py` 与 `capture_review.py` 仅作自查不进收件箱。
 
 ## 试玩场生成

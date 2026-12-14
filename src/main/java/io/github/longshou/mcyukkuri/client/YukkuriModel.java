@@ -1387,6 +1387,7 @@ public final class YukkuriModel {
         if(Float.isFinite(boardingPitch)){
             Overlays.boarding(pose[rootBone()],boardingPitch,boardingRoll,boardingSquash,boardingYaw);
         }
+        if(accessory&&hatProp!=null)Overlays.basinHop(sampledClip,sampledTime,pose[rootBone()]);
         composeWorld();
         if(careContact){
             Overlays.care(contact,pose,world,rootBone(),!ToiletPresentation.rearCare(behavior),careAtRim,
@@ -1694,8 +1695,9 @@ public final class YukkuriModel {
 
     private void composeWorld(){
         int hat=hatFollowBone();
-        composer.world(pose,world,hat,hatScale,hatScale!=1&&hat>=0?HatGeometry.anchor():null,selfHatPose);
-        if(hatProp!=null)Overlays.basinHat(sampledClip,pose[rootBone()][3],world[bones[hat].parent],world[hat],hatScale);
+        var anchor=hatScale!=1&&hat>=0?HatGeometry.anchor():null;
+        composer.world(pose,world,hat,hatScale,anchor,selfHatPose);
+        if(hatProp!=null)Overlays.basinHat(sampledClip,sampledTime,pose[rootBone()][3],world[bones[hat].parent],world[hat],hatScale,anchor);
     }
 
     /** Minimum y of the true body skin after the current root pose, in model units. */

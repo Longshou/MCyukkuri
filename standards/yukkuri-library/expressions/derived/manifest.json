@@ -2,24 +2,24 @@
   "status": "pending_user_review",
   "origin": "project design",
   "recipe": {
-    "sad": "teary atlas, tear and mouth-effect cells from neutral, top quarter of each eye under a flat lid line",
-    "afraid": "teary atlas, tear and mouth-effect cells from neutral, eyes from surprise with a small dark pupil, a small soft gasp",
+    "sad": "teary atlas, tear and mouth-effect cells from neutral, slight frown from ashamed, top quarter of each eye under a flat lid line",
+    "afraid": "teary atlas, tear and mouth-effect cells from neutral, eyes from surprise with a small dark pupil, trembling downturned mouth",
     "leak_startle": "neutral atlas, surprise brows, flushed_smile blush, big round wet eyes in the neutral eye colours, a small round open mouth, the first spurt",
     "leak_flow": "neutral atlas, teary brows and welling tears, flushed_smile blush, big round wet eyes, a wide open mouth with the tongue, one stream from the mamu site on the centre line (none where the mamu site lies below the decal: bean, house, deibu)",
     "leak_wet": "textures/props/body_wounds, sole projection: a small outlined pale wet edge at the front base under the stream, worn with leak_flow and kept with its stream until it dries",
     "leak_puddle": "textures/effects, 32x32 top-down: a small outlined pale ground puddle left where the stream ends"
   },
   "builder": "standards/yukkuri-library/expressions/derived/faces.py",
-  "builder_sha256": "e898860c12a9eb5e024eee8dbbfbfdab8fd027e376db138b15580cfa80b3ceb8",
+  "builder_sha256": "6ba64907dcf1cabf7cc39b3e80459d09d8b050c73f88eb615f6ab0c1a886a0da",
   "models": {
     "alice": {
       "sad": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/alice/sad.png",
-        "sha256": "39b141212dab16a1d9e27faddda24b5e913ac0ab9b1ffc5819fcb21dd19ab5f9"
+        "sha256": "722cad97468fc90112af92843b649ffbd2cece1e68befaaa726dad88dbbcdd26"
       },
       "afraid": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/alice/afraid.png",
-        "sha256": "3ac7e9d105cd6d2eb2b1c15a35c9e1611423024827ad87d9f3dd50f3790aad14"
+        "sha256": "2cd60cb65fc374953dd203736aea4c3d32b58b0521e91f149b6ea582e31dd346"
       },
       "leak_startle": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/alice/leak_startle.png",
@@ -33,17 +33,18 @@
         "teary": "f17b3d84d56d77d0cc678485d13a8bb66f46337c4e057983e3cbb5bca4130745",
         "neutral": "d9840164bc797674abb25fe03cc3411773809db92f8725fd658860de4197ee67",
         "surprise": "dac44f2a1ec0d70cb1407c546636b8ec3cf47466730987ef2ed6f68a1ad42d59",
-        "flushed_smile": "48a7ed5f56f870773d6ca4aa82a26ef4cb198fff65f0b1a5b3ffdebb464617b4"
+        "flushed_smile": "48a7ed5f56f870773d6ca4aa82a26ef4cb198fff65f0b1a5b3ffdebb464617b4",
+        "ashamed": "890074bfe2e0404ba8fbd9c8e44014d304089226548960dabec6cc25aba26156"
       }
     },
     "chen": {
       "sad": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/chen/sad.png",
-        "sha256": "ca16f585263ee43f6eb4765ef6a3c5b5e69037ae7b9e78732d08da37f0792842"
+        "sha256": "627a4a090fdfe2c7b2b5e3cb26a0c68ce2a803385b6620f77e60e7b18277308d"
       },
       "afraid": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/chen/afraid.png",
-        "sha256": "d8581fc8f1a186361e4c2aec656aebe24db68fb7e04db4579fd893564ced322d"
+        "sha256": "fd2f212a73d4f9467e39da2811530bcf907a13a6825b0639f0ebe7cecd97c24a"
       },
       "leak_startle": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/chen/leak_startle.png",
@@ -57,17 +58,18 @@
         "teary": "4a379d70bc5d56bb71723021895f3777ba62185744e0258355818b5e149dd146",
         "neutral": "7779e974236626b08c9ecab6e719a20fcd1ed22f58b20fceb6ffe1b0043a8a17",
         "surprise": "42a91eb284937ee47d4515d1879bd12367aa57cf09bd61bf2208c5bba858c495",
-        "flushed_smile": "de42e3700a458d011ebec98bc7dec8f6fa93aabec5d1373471fcd83d99ef1a3f"
+        "flushed_smile": "de42e3700a458d011ebec98bc7dec8f6fa93aabec5d1373471fcd83d99ef1a3f",
+        "ashamed": "d2a4183c211c0f6f81ac78e512d6e459cec98f2ebcde72f38f992def5f07b335"
       }
     },
     "chen_longtail": {
       "sad": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/chen_longtail/sad.png",
-        "sha256": "ca16f585263ee43f6eb4765ef6a3c5b5e69037ae7b9e78732d08da37f0792842"
+        "sha256": "627a4a090fdfe2c7b2b5e3cb26a0c68ce2a803385b6620f77e60e7b18277308d"
       },
       "afraid": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/chen_longtail/afraid.png",
-        "sha256": "d8581fc8f1a186361e4c2aec656aebe24db68fb7e04db4579fd893564ced322d"
+        "sha256": "fd2f212a73d4f9467e39da2811530bcf907a13a6825b0639f0ebe7cecd97c24a"
       },
       "leak_startle": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/chen_longtail/leak_startle.png",
@@ -81,17 +83,18 @@
         "teary": "26dff5103c4d6004a309787a12f876b50c3daac95ed08081de26da403dfe01e7",
         "neutral": "704ee89f69cf6fa26bffb54812375ebf2f8c65b5a5f423ee532e2591913c22b7",
         "surprise": "a15877246ad8244ee68e5a9744f29df6d077037f274f1a83b682a365b50e76ca",
-        "flushed_smile": "6badc137f47a41a7f5c27186d5cc4b375ea5a903961ff0c76edc1f7e75ccb9b5"
+        "flushed_smile": "6badc137f47a41a7f5c27186d5cc4b375ea5a903961ff0c76edc1f7e75ccb9b5",
+        "ashamed": "2bbd62494934a6e60dad59cb0397efa0257e871efb12fd4432deaa4cd68ae92c"
       }
     },
     "chen_roundtail": {
       "sad": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/chen_roundtail/sad.png",
-        "sha256": "ca16f585263ee43f6eb4765ef6a3c5b5e69037ae7b9e78732d08da37f0792842"
+        "sha256": "627a4a090fdfe2c7b2b5e3cb26a0c68ce2a803385b6620f77e60e7b18277308d"
       },
       "afraid": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/chen_roundtail/afraid.png",
-        "sha256": "d8581fc8f1a186361e4c2aec656aebe24db68fb7e04db4579fd893564ced322d"
+        "sha256": "fd2f212a73d4f9467e39da2811530bcf907a13a6825b0639f0ebe7cecd97c24a"
       },
       "leak_startle": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/chen_roundtail/leak_startle.png",
@@ -105,17 +108,18 @@
         "teary": "26dff5103c4d6004a309787a12f876b50c3daac95ed08081de26da403dfe01e7",
         "neutral": "704ee89f69cf6fa26bffb54812375ebf2f8c65b5a5f423ee532e2591913c22b7",
         "surprise": "a15877246ad8244ee68e5a9744f29df6d077037f274f1a83b682a365b50e76ca",
-        "flushed_smile": "6badc137f47a41a7f5c27186d5cc4b375ea5a903961ff0c76edc1f7e75ccb9b5"
+        "flushed_smile": "6badc137f47a41a7f5c27186d5cc4b375ea5a903961ff0c76edc1f7e75ccb9b5",
+        "ashamed": "2bbd62494934a6e60dad59cb0397efa0257e871efb12fd4432deaa4cd68ae92c"
       }
     },
     "flandre": {
       "sad": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/flandre/sad.png",
-        "sha256": "8d1b710e073f47c10baaeff7295278ade46daaa6c8b1e083f825683ea68474e2"
+        "sha256": "386a8542df0d0f338f5107039eb439067ce1cdc646b4ea398fbdee8548c6d2b9"
       },
       "afraid": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/flandre/afraid.png",
-        "sha256": "28e89f92ecdd148dcde85c8d41abda0877c61571cbbd7ce1e595399a149776af"
+        "sha256": "0b11c84da577434a2efece2ca90cf2b7c7fa45c5dcc6460202400d0937047e83"
       },
       "leak_startle": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/flandre/leak_startle.png",
@@ -129,17 +133,18 @@
         "teary": "94b0556c929f02b1435d7c9b5597dbd0b5b3052454b51664f78ae4715e46f3e8",
         "neutral": "0020ff77146563b24f42320fd37cb28be9a315393c4aa26d76a94d566cafbd3f",
         "surprise": "0fe49a2eac142c43d1155d102cba49089cf36bb22406b52a87d3b612e85ad342",
-        "flushed_smile": "80465dddcf26742d3ca5ff0a584b7e815d274dd2cf8d76c542c8e887c7bcb236"
+        "flushed_smile": "80465dddcf26742d3ca5ff0a584b7e815d274dd2cf8d76c542c8e887c7bcb236",
+        "ashamed": "a6d10d2ff5afec4b03afcd35dde2a38b69ffcb4985e522280e9d267b5985d565"
       }
     },
     "house_marisa": {
       "sad": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/house_marisa/sad.png",
-        "sha256": "be618a756f5cf9d4e0987b59d9fe95d1639533d6e3deb0292f58a963c2a26288"
+        "sha256": "a9f68e6380675dea46c86622ee4ea20072b2f950a8f6322994895b28e98895b4"
       },
       "afraid": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/house_marisa/afraid.png",
-        "sha256": "969d495ceaf16a81a81e7d2f23f656337c1a55716ec76c2d46bc2541b2625604"
+        "sha256": "0e848e6149ad334cbb9600a44678b5e6e5c51714bd0f85856beeccedd5daf3e2"
       },
       "leak_startle": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/house_marisa/leak_startle.png",
@@ -153,17 +158,18 @@
         "teary": "efb11ca16e4eb65099e8c51a77c6ec48450622f3595940c6f8db8432f2412b8b",
         "neutral": "f313320e2ff94fea8f790e8169ba7a1fa5be186a020109972975ad1d8430131d",
         "surprise": "3a94c1cc915a90328ff58a46fa40b62e20dd403a0d6c82c0f96005cf3b43337d",
-        "flushed_smile": "e9d53d4890a97804a0170330ca3b2264c835bf98ffcaef75656ecc3918e1e28a"
+        "flushed_smile": "e9d53d4890a97804a0170330ca3b2264c835bf98ffcaef75656ecc3918e1e28a",
+        "ashamed": "abeedf6167a9d6e7de9455cba07b76d09d460cad7d8b897b603b7c467d19f8bb"
       }
     },
     "house_reimu": {
       "sad": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/house_reimu/sad.png",
-        "sha256": "fa2b3d42a056706fdda8d4ce28a39db3ef49c6e8004d8862f0d20da8ec655ff2"
+        "sha256": "80d161269f6acfb1c69f89c2c60a6372a9049bcab226baf14382f73d52a65a51"
       },
       "afraid": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/house_reimu/afraid.png",
-        "sha256": "c2f3fff063be6be0ee17ae5e2a3dc4a5e34783697c7fb6c89f5956b7646936ce"
+        "sha256": "c3b388c6a3368a6755ad805d212bbd64ed40a6a5797d806421d6710b9332e0b8"
       },
       "leak_startle": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/house_reimu/leak_startle.png",
@@ -177,17 +183,18 @@
         "teary": "d52e1d7c9ab295abe1e4ff73b0f8cfce2d9cf9479c2b6dbf1079a8989571537d",
         "neutral": "9935491f2fbbe10c3ba274215ff4db9f2e9e3473ed849dc5583ced47fcc1ac28",
         "surprise": "e9f74fae1a647adf985e8d78141279c6a1499bdabe49a4ee1b80fc3c5cafd133",
-        "flushed_smile": "5cb9242def45a5e8bb72ce27b026903d1fcb0124934b71d4eb06a31e2204e7ec"
+        "flushed_smile": "5cb9242def45a5e8bb72ce27b026903d1fcb0124934b71d4eb06a31e2204e7ec",
+        "ashamed": "f6250beb0b08b98f6fae7c74ea8a75e4e6cee49a59fd71bf378448d2c793c478"
       }
     },
     "marisa": {
       "sad": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/marisa/sad.png",
-        "sha256": "229db113e169543df4d2878294c6a825a414729cd848142044d9fbf78e9144e6"
+        "sha256": "e4cf23e7df602c7355264f150a2d3507d7255f3aba707269ed0ac56f5e95a42c"
       },
       "afraid": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/marisa/afraid.png",
-        "sha256": "054860b210644f71dc6ee3e1618c007443e3ff781b7bd5a1600c932cd3615e7f"
+        "sha256": "517e9514318a45491b796b1504c1ae8d395ab1edce39a3cf77a6cf4c1a72eb4c"
       },
       "leak_startle": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/marisa/leak_startle.png",
@@ -201,17 +208,18 @@
         "teary": "d6c9674db32f7da83c574e04eb950dee3e67631fc36e47102d688be0d7a9892f",
         "neutral": "fbc1a6e7bd04b5e4ea56fb1b55855774a9dda3476302b93ed5cc5bd3cb676222",
         "surprise": "409838d19c6ae78d2c09194d286ac2f0076d95e8dffa6d3adcb85e08529e862d",
-        "flushed_smile": "92667395093ddd5c60c8b1fb7ba2e75cadae51ffed6aec8ad14afb5f4ba9e884"
+        "flushed_smile": "92667395093ddd5c60c8b1fb7ba2e75cadae51ffed6aec8ad14afb5f4ba9e884",
+        "ashamed": "482655c30c48b0cd0d194e1177e7884b71b04b700aefe4ccb294971c52d5746b"
       }
     },
     "marisa_bean": {
       "sad": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/marisa_bean/sad.png",
-        "sha256": "be618a756f5cf9d4e0987b59d9fe95d1639533d6e3deb0292f58a963c2a26288"
+        "sha256": "a9f68e6380675dea46c86622ee4ea20072b2f950a8f6322994895b28e98895b4"
       },
       "afraid": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/marisa_bean/afraid.png",
-        "sha256": "969d495ceaf16a81a81e7d2f23f656337c1a55716ec76c2d46bc2541b2625604"
+        "sha256": "0e848e6149ad334cbb9600a44678b5e6e5c51714bd0f85856beeccedd5daf3e2"
       },
       "leak_startle": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/marisa_bean/leak_startle.png",
@@ -225,17 +233,18 @@
         "teary": "efb11ca16e4eb65099e8c51a77c6ec48450622f3595940c6f8db8432f2412b8b",
         "neutral": "f313320e2ff94fea8f790e8169ba7a1fa5be186a020109972975ad1d8430131d",
         "surprise": "3a94c1cc915a90328ff58a46fa40b62e20dd403a0d6c82c0f96005cf3b43337d",
-        "flushed_smile": "e9d53d4890a97804a0170330ca3b2264c835bf98ffcaef75656ecc3918e1e28a"
+        "flushed_smile": "e9d53d4890a97804a0170330ca3b2264c835bf98ffcaef75656ecc3918e1e28a",
+        "ashamed": "abeedf6167a9d6e7de9455cba07b76d09d460cad7d8b897b603b7c467d19f8bb"
       }
     },
     "marisa_face": {
       "sad": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/marisa_face/sad.png",
-        "sha256": "229db113e169543df4d2878294c6a825a414729cd848142044d9fbf78e9144e6"
+        "sha256": "e4cf23e7df602c7355264f150a2d3507d7255f3aba707269ed0ac56f5e95a42c"
       },
       "afraid": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/marisa_face/afraid.png",
-        "sha256": "054860b210644f71dc6ee3e1618c007443e3ff781b7bd5a1600c932cd3615e7f"
+        "sha256": "517e9514318a45491b796b1504c1ae8d395ab1edce39a3cf77a6cf4c1a72eb4c"
       },
       "leak_startle": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/marisa_face/leak_startle.png",
@@ -249,17 +258,18 @@
         "teary": "d6c9674db32f7da83c574e04eb950dee3e67631fc36e47102d688be0d7a9892f",
         "neutral": "fbc1a6e7bd04b5e4ea56fb1b55855774a9dda3476302b93ed5cc5bd3cb676222",
         "surprise": "409838d19c6ae78d2c09194d286ac2f0076d95e8dffa6d3adcb85e08529e862d",
-        "flushed_smile": "92667395093ddd5c60c8b1fb7ba2e75cadae51ffed6aec8ad14afb5f4ba9e884"
+        "flushed_smile": "92667395093ddd5c60c8b1fb7ba2e75cadae51ffed6aec8ad14afb5f4ba9e884",
+        "ashamed": "482655c30c48b0cd0d194e1177e7884b71b04b700aefe4ccb294971c52d5746b"
       }
     },
     "marisa_kotatsu": {
       "sad": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/marisa_kotatsu/sad.png",
-        "sha256": "e3367b05fdea82011129d97d063a537aead5b909588c6fcf68457b7a130c5c10"
+        "sha256": "d96001bcedf1af59a99dc5132753a339b04ba2edff898892e7f2fa7e90b1cf94"
       },
       "afraid": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/marisa_kotatsu/afraid.png",
-        "sha256": "6dde3e9bf0ee8df78e1f6e53ccc9faa51317476d5601df938644cff780ac98e7"
+        "sha256": "b46596cebcb0a88bf960741a0a1dd4e557c9cfb147ef6d1f632cf9394be11708"
       },
       "leak_startle": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/marisa_kotatsu/leak_startle.png",
@@ -273,17 +283,18 @@
         "teary": "e374d2a330fa11b801e1720127553a5c0dc1723f133ea5195e9cf5cc2cbbe366",
         "neutral": "e6ed4c5143cc8b2188b8bb174172570d17824846b23391f957192c34c5a3c532",
         "surprise": "3cfe0e0faca17f9ccde7fb33ff93b03bda1b8768a60d39d12ef2830e5a00157d",
-        "flushed_smile": "7604b8cc6274db05f11cf7996b17942b9ab9c7b12b7e769103638a369ba063eb"
+        "flushed_smile": "7604b8cc6274db05f11cf7996b17942b9ab9c7b12b7e769103638a369ba063eb",
+        "ashamed": "6bbc31d3f1dbae1f0dae4e63e0b7a5f678ea229678ecbf2c882146a7d1bba3e6"
       }
     },
     "marisa_sparse": {
       "sad": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/marisa_sparse/sad.png",
-        "sha256": "229db113e169543df4d2878294c6a825a414729cd848142044d9fbf78e9144e6"
+        "sha256": "e4cf23e7df602c7355264f150a2d3507d7255f3aba707269ed0ac56f5e95a42c"
       },
       "afraid": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/marisa_sparse/afraid.png",
-        "sha256": "054860b210644f71dc6ee3e1618c007443e3ff781b7bd5a1600c932cd3615e7f"
+        "sha256": "517e9514318a45491b796b1504c1ae8d395ab1edce39a3cf77a6cf4c1a72eb4c"
       },
       "leak_startle": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/marisa_sparse/leak_startle.png",
@@ -297,17 +308,18 @@
         "teary": "d6c9674db32f7da83c574e04eb950dee3e67631fc36e47102d688be0d7a9892f",
         "neutral": "fbc1a6e7bd04b5e4ea56fb1b55855774a9dda3476302b93ed5cc5bd3cb676222",
         "surprise": "409838d19c6ae78d2c09194d286ac2f0076d95e8dffa6d3adcb85e08529e862d",
-        "flushed_smile": "92667395093ddd5c60c8b1fb7ba2e75cadae51ffed6aec8ad14afb5f4ba9e884"
+        "flushed_smile": "92667395093ddd5c60c8b1fb7ba2e75cadae51ffed6aec8ad14afb5f4ba9e884",
+        "ashamed": "482655c30c48b0cd0d194e1177e7884b71b04b700aefe4ccb294971c52d5746b"
       }
     },
     "marisa_tsumuri": {
       "sad": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/marisa_tsumuri/sad.png",
-        "sha256": "7a938a4484ac1596511c5ebfe8d1341ed5353abc956a91f42241429eeeec31f7"
+        "sha256": "47545276ea71cf299205b290311d55c0b9c514fe9f020dc157ec0421c79f2499"
       },
       "afraid": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/marisa_tsumuri/afraid.png",
-        "sha256": "47183eb5c151fdfcedc647f2a702e7245a563cf717e9e9f22730cbc9a973b345"
+        "sha256": "4e6d174cf3d1d408d8a75d65fe002633dcbf689fe730b6f85ec9448a49d6ac63"
       },
       "leak_startle": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/marisa_tsumuri/leak_startle.png",
@@ -321,17 +333,18 @@
         "teary": "2e45cca4d08ad2022a37aca58729dbf089dd2a17ce871681c67582f383835441",
         "neutral": "1257bab9898e5335cb81198ce41efcd96f12e947678732f621ab9ff66511102f",
         "surprise": "23377c4ce7afcae64ad02b9214410d06d236b7f36a1273be94738f893ad2215a",
-        "flushed_smile": "6f9b0ce9f4eb2f3def2fcfdbb1d1b067c36dd6fa43b7813da7226c12239b3b15"
+        "flushed_smile": "6f9b0ce9f4eb2f3def2fcfdbb1d1b067c36dd6fa43b7813da7226c12239b3b15",
+        "ashamed": "52c8471164f253dff0d157ba3f184a01c41899ca35241fa60a56d25af30fa172"
       }
     },
     "myon": {
       "sad": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/myon/sad.png",
-        "sha256": "4a0d85d61ece8f82aa57dd988f659ccb10864580658e9b32c23d8b6f364b2dc0"
+        "sha256": "086b9dc755f07141b1929881a5bf3e4a12ab141100b2c493bf19d4484ea50c96"
       },
       "afraid": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/myon/afraid.png",
-        "sha256": "a52a770c47de922657486809196e7a283bce5bd7b539723b3628c738430da170"
+        "sha256": "57df53d3a7a204e7c005ebd9a3c1cf98bc928091103a458f5c94dc64b71fb808"
       },
       "leak_startle": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/myon/leak_startle.png",
@@ -345,17 +358,18 @@
         "teary": "fdfbfda79351eb50e623185ffc30ad58f54303e6581a14854663cf4ffda445c1",
         "neutral": "1decb440eb0922e11a0ee74abc4112ea145ec20808631de7add50b443fa71b42",
         "surprise": "88eda90c66ca8d54a5a4e209aa3acc9e6cb5fcdb2e3184a30308e70865d1a765",
-        "flushed_smile": "5887e2d2bba13088f30d1c32927ab4c2bcc8f9feae35b8e0975ea3cc63020f2a"
+        "flushed_smile": "5887e2d2bba13088f30d1c32927ab4c2bcc8f9feae35b8e0975ea3cc63020f2a",
+        "ashamed": "db729d295a5b7e5cd5d49560991c55f6e62420040b5a05993cfb1a6cd3e927fd"
       }
     },
     "myon_redeye": {
       "sad": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/myon_redeye/sad.png",
-        "sha256": "0d56513be589cfbee56cde5e1a917cb107c7fa98290b23c606f74d9eb7fc47a0"
+        "sha256": "d824cbcb026ed11fea26ce9dbb679322038c8bd94bb1b1ce2d8377df83d6be84"
       },
       "afraid": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/myon_redeye/afraid.png",
-        "sha256": "bef5c8fba1464b52360d5b35c5d36df71b94a994b6fd4c9f0b16d760e552c729"
+        "sha256": "09342633335ce9b98af987afe772029fa4ae6b8130b4cb6274f6953a73cbf0ed"
       },
       "leak_startle": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/myon_redeye/leak_startle.png",
@@ -369,17 +383,18 @@
         "teary": "89172747221f6d4ad6f7d079c4b147483c50ac4a05ff7b0c6ceefc548b4479c8",
         "neutral": "8d391a083eb936277858eb5b5b9c7402864e5a54263a779ab331c2bce72ce85c",
         "surprise": "18abd72e43e9f79c0264984ab83fd7d151f074f9cd44fc97b5bc1ca501356481",
-        "flushed_smile": "d6bede60222b08229f6bb14d110c69a3227650edc5eb58d955b1e2063d61f555"
+        "flushed_smile": "d6bede60222b08229f6bb14d110c69a3227650edc5eb58d955b1e2063d61f555",
+        "ashamed": "3ff2b4578e67b114644127d44abed508910801e07dc220bf99c197a9e21c4264"
       }
     },
     "patchouli": {
       "sad": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/sad.png",
-        "sha256": "e3a4a7a25985da2185e930c1605c42e69019c38744c84f63ee7fabe895ab8cb6"
+        "sha256": "5d2f28002ece51c88db67344b0d162fa33abd83c3e44f97acbf20da67f601221"
       },
       "afraid": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/afraid.png",
-        "sha256": "55284724d604a1bbfd1edb4ad03c784b8848b0e7c288ca23503d739f75421a7e"
+        "sha256": "a674f392448790adcad8650f106da322bbbaf47077e2881efb8ec081c5070dd8"
       },
       "leak_startle": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/leak_startle.png",
@@ -393,17 +408,18 @@
         "teary": "9dde85df60a7ea19f3658aa23a18f0ffcce0653a2794bbbb80a26336df57ca31",
         "neutral": "b054315d564fa9fffcadb016c6e8873784c02bcecfee31ea3ca50c7d8bf3a2c4",
         "surprise": "dd07c9e593d33007cf9d04165b3d78810f4893f2c585646557ec49efad4668ab",
-        "flushed_smile": "c8557ccced0a41ab1e2d738b167a1352bed3bb09101e1dc6586972d713288b00"
+        "flushed_smile": "c8557ccced0a41ab1e2d738b167a1352bed3bb09101e1dc6586972d713288b00",
+        "ashamed": "49252c8dc310b076b934df3d0b525e4b33948b9769834616fd8c0a1576a9f722"
       }
     },
     "reimu": {
       "sad": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/reimu/sad.png",
-        "sha256": "8c5b4e90dcd4aca70579fe80afa137289be8d3ad2daefccc589ff6c6d47bb73c"
+        "sha256": "318c440c3806e3d5d2d344c8fdc7ee50d41640a87af06e678b3460ce9030fa9b"
       },
       "afraid": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/reimu/afraid.png",
-        "sha256": "f9d5a6d053122f825b6b4b4b6cbeedd9461a34f7af8d0186cc8d24ca1de3ff2c"
+        "sha256": "1ce61d5b2042a77c6ce95ddb820a2e69c4e9a55143e1e0c5a6035ea2c2f6cb11"
       },
       "leak_startle": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/reimu/leak_startle.png",
@@ -417,17 +433,18 @@
         "teary": "e3e52d87d8b2b12eba428ffb69e177c9df10b9a97a3b25b109d7c735eccaa5df",
         "neutral": "f1b071e6b610d3ada05a265462bc5d042b1b8c61ddf34480cd3889ef59d4f88a",
         "surprise": "855ac715ecb89279a4ee51da738be50d0288b794cf3f0ec0fe16249e9146b306",
-        "flushed_smile": "015ba1dbc314c70dc2717c4df204eacc3ceb0df7f649555c22f28fba1fc029e3"
+        "flushed_smile": "015ba1dbc314c70dc2717c4df204eacc3ceb0df7f649555c22f28fba1fc029e3",
+        "ashamed": "02edcc022fa5546f718fa599e8ded12ff69f946763c679766e1490ab288fa615"
       }
     },
     "reimu_bean": {
       "sad": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/reimu_bean/sad.png",
-        "sha256": "fa2b3d42a056706fdda8d4ce28a39db3ef49c6e8004d8862f0d20da8ec655ff2"
+        "sha256": "80d161269f6acfb1c69f89c2c60a6372a9049bcab226baf14382f73d52a65a51"
       },
       "afraid": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/reimu_bean/afraid.png",
-        "sha256": "c2f3fff063be6be0ee17ae5e2a3dc4a5e34783697c7fb6c89f5956b7646936ce"
+        "sha256": "c3b388c6a3368a6755ad805d212bbd64ed40a6a5797d806421d6710b9332e0b8"
       },
       "leak_startle": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/reimu_bean/leak_startle.png",
@@ -441,17 +458,18 @@
         "teary": "d52e1d7c9ab295abe1e4ff73b0f8cfce2d9cf9479c2b6dbf1079a8989571537d",
         "neutral": "9935491f2fbbe10c3ba274215ff4db9f2e9e3473ed849dc5583ced47fcc1ac28",
         "surprise": "e9f74fae1a647adf985e8d78141279c6a1499bdabe49a4ee1b80fc3c5cafd133",
-        "flushed_smile": "5cb9242def45a5e8bb72ce27b026903d1fcb0124934b71d4eb06a31e2204e7ec"
+        "flushed_smile": "5cb9242def45a5e8bb72ce27b026903d1fcb0124934b71d4eb06a31e2204e7ec",
+        "ashamed": "f6250beb0b08b98f6fae7c74ea8a75e4e6cee49a59fd71bf378448d2c793c478"
       }
     },
     "reimu_deibu": {
       "sad": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/reimu_deibu/sad.png",
-        "sha256": "7c7d44316c22296817fa7953b58d3b730f4d78311fb47a6e0bfe2f58ae0fda3e"
+        "sha256": "ea7f2a49aeee01610de8cc75319e9eef4f06f95156044c9b354a0f448fcb136f"
       },
       "afraid": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/reimu_deibu/afraid.png",
-        "sha256": "5a302803b51c7caf127158537d995ea7003605e3a40fddefa37074075b599273"
+        "sha256": "5258326aa23852483f59430945bd635e73b6423e8387fb437b34684136d226a2"
       },
       "leak_startle": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/reimu_deibu/leak_startle.png",
@@ -465,17 +483,18 @@
         "teary": "126bc4dc9575f0178a9c32176f2b9f4df6fdd8555e052088254ec39ce565cea6",
         "neutral": "88c7fbcb380c193f26371b32a5a1751ac7694c3aa1956edbb442ef78fad4392f",
         "surprise": "ac9ddb09256524a0a95c5871c1ed4b0323f12907e0ca83e211682460438e65e6",
-        "flushed_smile": "015ba1dbc314c70dc2717c4df204eacc3ceb0df7f649555c22f28fba1fc029e3"
+        "flushed_smile": "015ba1dbc314c70dc2717c4df204eacc3ceb0df7f649555c22f28fba1fc029e3",
+        "ashamed": "02edcc022fa5546f718fa599e8ded12ff69f946763c679766e1490ab288fa615"
       }
     },
     "reimu_face": {
       "sad": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/reimu_face/sad.png",
-        "sha256": "8c5b4e90dcd4aca70579fe80afa137289be8d3ad2daefccc589ff6c6d47bb73c"
+        "sha256": "318c440c3806e3d5d2d344c8fdc7ee50d41640a87af06e678b3460ce9030fa9b"
       },
       "afraid": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/reimu_face/afraid.png",
-        "sha256": "f9d5a6d053122f825b6b4b4b6cbeedd9461a34f7af8d0186cc8d24ca1de3ff2c"
+        "sha256": "1ce61d5b2042a77c6ce95ddb820a2e69c4e9a55143e1e0c5a6035ea2c2f6cb11"
       },
       "leak_startle": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/reimu_face/leak_startle.png",
@@ -489,17 +508,18 @@
         "teary": "e3e52d87d8b2b12eba428ffb69e177c9df10b9a97a3b25b109d7c735eccaa5df",
         "neutral": "f1b071e6b610d3ada05a265462bc5d042b1b8c61ddf34480cd3889ef59d4f88a",
         "surprise": "855ac715ecb89279a4ee51da738be50d0288b794cf3f0ec0fe16249e9146b306",
-        "flushed_smile": "015ba1dbc314c70dc2717c4df204eacc3ceb0df7f649555c22f28fba1fc029e3"
+        "flushed_smile": "015ba1dbc314c70dc2717c4df204eacc3ceb0df7f649555c22f28fba1fc029e3",
+        "ashamed": "02edcc022fa5546f718fa599e8ded12ff69f946763c679766e1490ab288fa615"
       }
     },
     "reimu_sparse": {
       "sad": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/reimu_sparse/sad.png",
-        "sha256": "8c5b4e90dcd4aca70579fe80afa137289be8d3ad2daefccc589ff6c6d47bb73c"
+        "sha256": "318c440c3806e3d5d2d344c8fdc7ee50d41640a87af06e678b3460ce9030fa9b"
       },
       "afraid": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/reimu_sparse/afraid.png",
-        "sha256": "f9d5a6d053122f825b6b4b4b6cbeedd9461a34f7af8d0186cc8d24ca1de3ff2c"
+        "sha256": "1ce61d5b2042a77c6ce95ddb820a2e69c4e9a55143e1e0c5a6035ea2c2f6cb11"
       },
       "leak_startle": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/reimu_sparse/leak_startle.png",
@@ -513,17 +533,18 @@
         "teary": "e3e52d87d8b2b12eba428ffb69e177c9df10b9a97a3b25b109d7c735eccaa5df",
         "neutral": "f1b071e6b610d3ada05a265462bc5d042b1b8c61ddf34480cd3889ef59d4f88a",
         "surprise": "855ac715ecb89279a4ee51da738be50d0288b794cf3f0ec0fe16249e9146b306",
-        "flushed_smile": "015ba1dbc314c70dc2717c4df204eacc3ceb0df7f649555c22f28fba1fc029e3"
+        "flushed_smile": "015ba1dbc314c70dc2717c4df204eacc3ceb0df7f649555c22f28fba1fc029e3",
+        "ashamed": "02edcc022fa5546f718fa599e8ded12ff69f946763c679766e1490ab288fa615"
       }
     },
     "reimu_wasa": {
       "sad": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa/sad.png",
-        "sha256": "8c5b4e90dcd4aca70579fe80afa137289be8d3ad2daefccc589ff6c6d47bb73c"
+        "sha256": "318c440c3806e3d5d2d344c8fdc7ee50d41640a87af06e678b3460ce9030fa9b"
       },
       "afraid": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa/afraid.png",
-        "sha256": "f9d5a6d053122f825b6b4b4b6cbeedd9461a34f7af8d0186cc8d24ca1de3ff2c"
+        "sha256": "1ce61d5b2042a77c6ce95ddb820a2e69c4e9a55143e1e0c5a6035ea2c2f6cb11"
       },
       "leak_startle": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa/leak_startle.png",
@@ -537,17 +558,18 @@
         "teary": "e3e52d87d8b2b12eba428ffb69e177c9df10b9a97a3b25b109d7c735eccaa5df",
         "neutral": "f1b071e6b610d3ada05a265462bc5d042b1b8c61ddf34480cd3889ef59d4f88a",
         "surprise": "855ac715ecb89279a4ee51da738be50d0288b794cf3f0ec0fe16249e9146b306",
-        "flushed_smile": "015ba1dbc314c70dc2717c4df204eacc3ceb0df7f649555c22f28fba1fc029e3"
+        "flushed_smile": "015ba1dbc314c70dc2717c4df204eacc3ceb0df7f649555c22f28fba1fc029e3",
+        "ashamed": "02edcc022fa5546f718fa599e8ded12ff69f946763c679766e1490ab288fa615"
       }
     },
     "reimu_wasa_deibu": {
       "sad": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa_deibu/sad.png",
-        "sha256": "7c7d44316c22296817fa7953b58d3b730f4d78311fb47a6e0bfe2f58ae0fda3e"
+        "sha256": "ea7f2a49aeee01610de8cc75319e9eef4f06f95156044c9b354a0f448fcb136f"
       },
       "afraid": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa_deibu/afraid.png",
-        "sha256": "5a302803b51c7caf127158537d995ea7003605e3a40fddefa37074075b599273"
+        "sha256": "5258326aa23852483f59430945bd635e73b6423e8387fb437b34684136d226a2"
       },
       "leak_startle": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa_deibu/leak_startle.png",
@@ -561,17 +583,18 @@
         "teary": "126bc4dc9575f0178a9c32176f2b9f4df6fdd8555e052088254ec39ce565cea6",
         "neutral": "88c7fbcb380c193f26371b32a5a1751ac7694c3aa1956edbb442ef78fad4392f",
         "surprise": "ac9ddb09256524a0a95c5871c1ed4b0323f12907e0ca83e211682460438e65e6",
-        "flushed_smile": "015ba1dbc314c70dc2717c4df204eacc3ceb0df7f649555c22f28fba1fc029e3"
+        "flushed_smile": "015ba1dbc314c70dc2717c4df204eacc3ceb0df7f649555c22f28fba1fc029e3",
+        "ashamed": "02edcc022fa5546f718fa599e8ded12ff69f946763c679766e1490ab288fa615"
       }
     },
     "remilia": {
       "sad": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/remilia/sad.png",
-        "sha256": "35f25c37b096b59444f1522438235a18005a14a439d0a5bbc9d50a27a2b7be53"
+        "sha256": "4473c17d20d2642f6935741352a8a921d356d122ae3eecc1762508793eba275f"
       },
       "afraid": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/remilia/afraid.png",
-        "sha256": "3b3f8581185303af834206970f443fffd9db371dfde8dabaf72cd3108ec84f17"
+        "sha256": "299dfd2facdcce04200190e2f5a38800896236c69edd4ffa9ef973b4c79c0b5c"
       },
       "leak_startle": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/remilia/leak_startle.png",
@@ -585,7 +608,8 @@
         "teary": "b94b890a459b596c193928754123d3991b91a794af9bc467e575162d2f8f1536",
         "neutral": "7aa38bb38ea6c5fe268b0509bc9a53eb7c8371e6824bd7449d9d5955c0438ef8",
         "surprise": "f0d80aa5776c6342eb8873317a1008f697ac924d3ff6517426ae34856da01d53",
-        "flushed_smile": "23495da1bf9e849238379b6ab52fc12a0b56a0ef58f039ce826c4bfcb2246a1e"
+        "flushed_smile": "23495da1bf9e849238379b6ab52fc12a0b56a0ef58f039ce826c4bfcb2246a1e",
+        "ashamed": "4e3bbeaeb32512319a845ed83711cff13aa78eba173bb533cbf39c50d46f52f4"
       }
     }
   },

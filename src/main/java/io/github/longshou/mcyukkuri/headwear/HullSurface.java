@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.headwear;
 
+import io.github.longshou.mcyukkuri.aquatic.BrimHuddle;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.motor.geom.FloorSearch;
 import io.github.longshou.mcyukkuri.motor.geom.Vec;
@@ -98,7 +99,9 @@ public final class HullSurface implements HatSurface {
     }
     @Override public List<Vec3> hopStops(PlacedHatEntity hat, YukkuriEntity body) {
         return HullBounds.brimPlaces(body.assetId(), body.getBbWidth(), body.getBbHeight(),
-                hat.hullScale(), Floor.shape(hat, body).yaw()).stream().map(Floor::point).toList();
+                hat.hullScale(), Floor.shape(hat, body).yaw()).stream().map(Floor::point)
+                // the stops a huddled young keeps empty beside her (aquatic/BrimHuddle)
+                .filter(stop -> !BrimHuddle.keepsOff(hat, body, stop)).toList();
     }
     public static List<Vec3> hopStops(YukkuriEntity body, float hullScale) {
         return HullBounds.brimPlaces(body.assetId(), body.getBbWidth(), body.getBbHeight(), hullScale, 0)

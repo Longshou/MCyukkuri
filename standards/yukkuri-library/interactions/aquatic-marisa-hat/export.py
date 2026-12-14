@@ -102,8 +102,10 @@ def outputs():
     texts[INDEX] = json.dumps(index, separators=(',', ':')).encode()
     texts[SNAPSHOT/'recipe.json'] = (HERE/'recipe.json').read_bytes()
     texts[SNAPSHOT/'aquatic_basin_hat_stores.png'] = stores
-    seat_inputs = [ASSETS/n for n in ('yukkuri/marisa.json', 'yukkuri_presentation/motion_corrections.json',
-                                      'yukkuri_presentation/placement_fit.json', 'yukkuri_presentation/braid_rescue.json')]
+    # motion_corrections.json is not fingerprinted: motion-corrections writes it after this exporter runs, and
+    # export.py already lists it as an input of this family, so a stale bounds file is caught by the recompute in --check.
+    seat_inputs = [ASSETS/n for n in ('yukkuri/marisa.json', 'yukkuri_presentation/placement_fit.json',
+                                      'yukkuri_presentation/braid_rescue.json')]
     manifest = dict(note='Runtime outputs of interactions/aquatic-marisa-hat/export.py', status=B.R['status'],
                     inputs={rel(p): sha(p.read_bytes()) for p in [HERE/n for n in ('recipe.json', 'food_layer.png', 'build.py', 'scene.py', 'layout.py', 'export.py')]+seat_inputs},
                     outputs={rel(p): sha(d) for p, d in texts.items()})

@@ -1,8 +1,10 @@
 package io.github.longshou.mcyukkuri.motor.surface;
 
+import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.Motor;
+import io.github.longshou.mcyukkuri.motor.action.Await;
 import io.github.longshou.mcyukkuri.motor.action.Face;
 import io.github.longshou.mcyukkuri.motor.action.Hop;
 import io.github.longshou.mcyukkuri.motor.geom.BodyFootprint;
@@ -160,7 +162,7 @@ public final class Floor {
         if (height.isEmpty() || (height.getAsDouble() - local.y) * host.frame().unit() > Occupancy.MARGIN) return OptionalDouble.empty();
         var at = new Vec(local.x, height.getAsDouble(), local.z);
         return FloorSearch.clear(shape(host, body, yaw), at, others(host, body), host.roomGap())
-                && Motor.clearSpot(host, body, point(at)) ? height : OptionalDouble.empty();
+                && Motor.clearTurnSpot(host, body, point(at)) ? height : OptionalDouble.empty();
     }
 
     /** A short supported floor move that preserves the body's facing. */
@@ -186,6 +188,9 @@ public final class Floor {
         var riders = host.entity().getPassengers().stream().map(p -> (YukkuriEntity) p).toList();
         int mover = riders.indexOf(body);
         var spot = host.riders().spot(body.getUUID());
+        // she holds still from the moment a young of hers leaves her head for the brim until it is down (HeadLeap): its seat is hers
+        if (host.placeCarrier() == body && !body.level().getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(2),
+                y -> y.motor().current() instanceof io.github.longshou.mcyukkuri.motor.action.HeadLeap).isEmpty()) return null;
         String why = "none";
         float asked = stepDeg;
         for (int attempt = 0; attempt < attempts; attempt++, stepDeg /= 2) {
@@ -199,6 +204,10 @@ public final class Floor {
             for (int i = 0; i < riders.size(); i++) {
                 if (i == mover) continue;
                 var other = proposed.get(i);
+                // A young huddled against the turner holds its seat: nothing turns on top of it, nothing pushes it (aquatic/BrimHuddle).
+                if (host.placeCarrier() == body && riders.get(i).motor().current() instanceof Await wait && YukkuriAction.KID_BRIM_HUDDLE.id().equals(wait.pose().clip())) {
+                    fits = false; why = "huddle:" + riders.get(i).getUUID(); break;
+                }
                 if (FloorSearch.clear(other.body(), other.at(), List.of(proposed.get(mover)), host.roomGap())) continue;
                 if (!standing(riders.get(i))) { fits = false; why = "airborne:" + riders.get(i).getUUID(); break; }
                 var obstacles = new ArrayList<>(proposed); obstacles.remove(i);
@@ -211,7 +220,7 @@ public final class Floor {
                 }
                 proposed.set(i, new FloorSearch.Placed(other.body(), destinations.getFirst()));
             }
-            if (fits && Motor.clearSpot(host, body, point(at))) return new Turn(stepDeg, at, proposed);
+            if (fits && Motor.clearTurnSpot(host, body, point(at))) return new Turn(stepDeg, at, proposed);
             if (fits) why = "turner_spot";
         }
         String reason = why;

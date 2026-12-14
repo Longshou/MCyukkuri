@@ -118,7 +118,7 @@
       "src/main/java/io/github/longshou/mcyukkuri/pose/Intensity.java": "ae9bea310c5491a2cc8457f59e834b9349bf98a2",
       "src/main/java/io/github/longshou/mcyukkuri/pose/LeashRing.java": "f24bf0ebe970905bf226b2c4a9945fc887a50587",
       "src/main/java/io/github/longshou/mcyukkuri/pose/LipGrip.java": "719a701fa19b227407587aab8b1309f9602d8724",
-      "src/main/java/io/github/longshou/mcyukkuri/pose/Overlays.java": "ebef06c7c267044936c945eae0ddd279af3a8c7d",
+      "src/main/java/io/github/longshou/mcyukkuri/pose/Overlays.java": "4e09bf7ca63e9232d814cc286eadd90c9bd63b21",
       "src/main/java/io/github/longshou/mcyukkuri/pose/PaperTent.java": "4457333f6ddbbcfbe0d111561b8297f208759349",
       "src/main/java/io/github/longshou/mcyukkuri/pose/ReproductionPose.java": "c101233a0d49e1341c51c8de258014d2f825f77a",
       "src/main/java/io/github/longshou/mcyukkuri/pose/Rig.java": "eb0179a21e49c11a195ec65d90d6cc6cbf3a1032",
@@ -137,7 +137,7 @@
       "src/main/java/io/github/longshou/mcyukkuri/pose/cli/OfflineModel.java": "124deb87b524f7589e238c88834880e8811fee81",
       "src/main/java/io/github/longshou/mcyukkuri/pose/cli/PoseCli.java": "e917bfb5f88dec7b46c2b19a5069f4edd033effc",
       "src/main/java/io/github/longshou/mcyukkuri/pose/cli/PreviewMotion.java": "4114819cc530f98d9b122d4270ec8c7e48cc740e",
-      "src/main/java/io/github/longshou/mcyukkuri/pose/cli/RenderPose.java": "16539a23a598127274e753e32733c51ec5ea7c47",
+      "src/main/java/io/github/longshou/mcyukkuri/pose/cli/RenderPose.java": "3ca85789814fd1cebb83a48b45e9283afab593b1",
       "src/main/java/io/github/longshou/mcyukkuri/pose/cli/ReviewActor.java": "31b21a96fbb397661a0bfca72521e1a6c1a2c167",
       "src/main/java/io/github/longshou/mcyukkuri/pose/cli/ReviewEffects.java": "7b50cbe42a796464667070b82ea73f1157059a35",
       "src/main/java/io/github/longshou/mcyukkuri/pose/cli/ReviewMarks.java": "a540d24a539fd03cd0d02c59e2a42b29d38edb0f",
@@ -154,13 +154,13 @@
     "src/main/resources/assets/mcyukkuri/textures/entity/reimu": "90bca060522b"
   },
   "producers": {
-    "alice-appearance": "10422eb05eec8de4",
-    "ecology-expressions": "7dcbe26731f080f5",
-    "motion-corrections": "85338d8cf3ebcba1",
+    "alice-appearance": "73a29ae580ea6a4b",
+    "ecology-expressions": "bf2a2565eab4cbe5",
+    "motion-corrections": "a6c61e5e49dd827a",
     "placement-fit": "107c74b3244c1a37",
-    "predator-assets": "b9edbf276651e404",
-    "rare-forms": "8f3125183e6e6e74",
-    "subspecies": "d780b4b78cf01e51"
+    "predator-assets": "50ab2422e35fbf65",
+    "rare-forms": "46231af90f8d22b1",
+    "subspecies": "6fd007a711f8ee93"
   },
   "untraced": [
     "java"
@@ -168,8 +168,8 @@
   "ledger": {
     "path": "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/manifest.json",
     "kind": "hair_wounds",
-    "blob": "294f0f4bcc2533f0ba9b48c214f84c9be267d6af",
-    "inputs_digest": "8a334abd9d8bc4ff4a852b73ddcdb3f85849ed014876a6a49d178eccdae5e928",
-    "outputs_digest": "2966b16e4d853563cfe8e5190ab08a8872b7a1c35932626e7accfd5a8a2398e6"
+    "blob": "05987d73441c7e6ea64caba5f0d022ab4e55ec7e",
+    "inputs_digest": "0231e960a61a899745c75b092bde91259740061cb05c76581c6932acdea822ed",
+    "outputs_digest": "a165d244d97a2f32d0a38fa25caf6dc677c50fcc59ee500d0898d24afc83a6da"
   }
 }

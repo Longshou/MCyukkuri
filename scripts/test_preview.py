@@ -410,7 +410,7 @@ assert.deepEqual(viewerRoute(''),{model:null,action:'idle',expression:'auto',aut
             'faces', topic,
             '--before-rev', 'b6df1f19d',
             '--title', '脸部对比自检',
-            '--decision', '第一问：吃惊睁眼可以吗？',
+            '--decision', '第一问：吃惊睁眼可以吗？（通过／不通过）',
             '--decision', '第二问：白眼忍耐可以吗？',
             '--no-inbox',
             '--pair', 'surprise|idle|surprise|surprise',
@@ -420,9 +420,21 @@ assert.deepEqual(viewerRoute(''),{model:null,action:'idle',expression:'auto',aut
         out_dir = self.out / topic
         markup = (out_dir / 'index.html').read_text(encoding='utf-8')
         self.assertIn('<meta name="generator" content="preview.py faces">', markup)
-        self.assertIn('<div class="ask"><ol><li>第一问：吃惊睁眼可以吗？</li><li>第二问：白眼忍耐可以吗？</li></ol></div>', markup)
+        self.assertIn('<link rel="stylesheet" href="/preview/review/verdicts.css">', markup)
+        self.assertIn('<script type="module" src="/preview/review/verdicts.js"></script>', markup)
+        self.assertNotIn('<div class="ask"><ol>', markup)
         self.assertIn('<h2>1. 受惊逃跑</h2>', markup)
         self.assertIn('<h2>2. 白眼忍耐</h2>', markup)
+        # Each pair carries its own verdict control, with its question directly above it.
+        first_question = markup.index('第一问：吃惊睁眼可以吗？')
+        first_control = markup.index('data-verdict-id="test-faces-rev.1" data-kind="art" data-title="1. 受惊逃跑"')
+        second_heading = markup.index('<h2>2. 白眼忍耐</h2>')
+        second_question = markup.index('第二问：白眼忍耐可以吗？')
+        second_control = markup.index('data-verdict-id="test-faces-rev.2" data-kind="art" data-title="2. 白眼忍耐"')
+        self.assertLess(first_question, first_control)
+        self.assertLess(first_control, second_heading)
+        self.assertLess(second_question, second_control)
+        self.assertNotIn('（通过／不通过）', markup)
         self.assertIn('<th>改前</th><th>改后</th>', markup)
         self.assertIn('<td class="n">灵梦</td>', markup)
         self.assertIn('<td class="n">魔理沙</td>', markup)
@@ -447,13 +459,18 @@ assert.deepEqual(viewerRoute(''),{model:null,action:'idle',expression:'auto',aut
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         markup = (self.out / 'test-faces-single/index.html').read_text(encoding='utf-8')
-        self.assertIn('<div class="ask">这两张看着行不行？</div>', markup)
+        self.assertNotIn('<div class="ask">', markup)
         self.assertIn('<meta name="generator" content="preview.py faces">', markup)
+        self.assertLess(markup.index('这两张看着行不行？'),
+                        markup.index('data-verdict-id="test-faces-single.1" data-kind="art"'))
         items = json.loads((self.out / 'inbox/items.json').read_text(encoding='utf-8'))
         self.assertEqual(items[0]['id'], 'test-faces-single')
         self.assertEqual(items[0]['kind'], 'art')
+        self.assertIn('每一项下面单独点', items[0]['decision'])
         inbox_html = (self.out / 'inbox/index.html').read_text(encoding='utf-8')
         self.assertIn('data-card-id="test-faces-single"', inbox_html)
+        self.assertIn('data-collection="test-faces-single.1"', inbox_html)
+        self.assertIn('（1 项，待审 <span class="collection-pending">1</span>）', inbox_html)
 
         bad = self.run_cli('faces', 'test-faces-badrev', '--before-rev', 'not_a_real_git_rev_000',
                            '--pair', 'surprise|idle|surprise|surprise')
@@ -478,7 +495,9 @@ assert.deepEqual(viewerRoute(''),{model:null,action:'idle',expression:'auto',aut
         out_dir = self.out / topic
         markup = (out_dir / 'index.html').read_text(encoding='utf-8')
         self.assertIn('<meta name="generator" content="preview.py video">', markup)
-        self.assertIn('<div class="ask">待机动作看着自然吗？</div>', markup)
+        self.assertNotIn('<div class="ask">', markup)
+        self.assertLess(markup.index('待机动作看着自然吗？'),
+                        markup.index('data-verdict-id="test-video-rev.1" data-kind="motion" data-title="1. 待机"'))
         self.assertIn('<td class="n">灵梦</td>', markup)
         self.assertIn('<td class="n">魔理沙</td>', markup)
         self.assertIn('<th>改前 ｜ 改后</th>', markup)
@@ -489,6 +508,29 @@ assert.deepEqual(viewerRoute(''),{model:null,action:'idle',expression:'auto',aut
         both = self.run_cli('video', 'test-video-both', '--before', 'b6df1f19d', '--before-rev', 'b6df1f19d')
         self.assertNotEqual(both.returncode, 0)
         self.assertIn('Use either --before or --before-rev', both.stderr)
+
+    def test_video_verdict_items_replace_sections_and_append_numbering(self):
+        base = ['video', 'test-video-items', '--model', 'reimu', '--clip', 'idle',
+                '--fps', '4', '--size', '64', '64', '--no-inbox']
+        result = self.run_cli(*base, '--verdict-item', '灵梦|灵梦待机自然吗？',
+                              '--verdict-item', '魔理沙|魔理沙待机自然吗？')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        markup = (self.out/'test-video-items/index.html').read_text(encoding='utf-8')
+        self.assertEqual(markup.count('data-verdict-id="test-video-items.'), 2)
+        self.assertLess(markup.index('灵梦待机自然吗？'), markup.index('data-verdict-id="test-video-items.1"'))
+        self.assertIn('data-verdict-id="test-video-items.2" data-kind="motion" data-title="魔理沙"', markup)
+        self.assertIn('<h2>逐项判定</h2>', markup)
+
+        appended = self.run_cli(*base, '--append', '--verdict-item', '转身|转身顺吗？')
+        self.assertEqual(appended.returncode, 0, appended.stderr)
+        markup = (self.out/'test-video-items/index.html').read_text(encoding='utf-8')
+        self.assertIn('data-verdict-id="test-video-items.1"', markup)
+        self.assertIn('data-verdict-id="test-video-items.3"', markup)
+        self.assertIn('<h2>3. 待机</h2>', markup)
+
+        both = self.run_cli(*base, '--decision', 'Q', '--verdict-item', 'A|B')
+        self.assertNotEqual(both.returncode, 0)
+        self.assertIn('--verdict-item replaces the per-section controls', both.stderr)
 
     def test_demo_card_writes_the_playtest_verdict_of_a_watch_only_scene(self):
         import playtest_list
@@ -538,11 +580,17 @@ assert.deepEqual(viewerRoute(''),{model:null,action:'idle',expression:'auto',aut
         import argparse
         import preview
 
-        # Normal add + remove for regular card, playtest card (with --scene), and demo-* card.
+        (self.out/'item-page').mkdir()
+        (self.out/'item-page/index.html').write_text(
+            '<!doctype html><meta name="generator" content="preview.py faces">'
+            '<div data-verdict-id="item-page.1" data-kind="art" data-title="一"></div>'
+            '<div data-verdict-id="item-page.2" data-kind="art" data-title="二"></div>', encoding='utf-8')
+        # Normal add + remove for regular card, playtest card (with --scene), demo-* card and a per-item review page.
         for args, cid in [
             (['add', 'plain-card', '--title', '普通卡', '--decision', '确认', '--url', '../boundary/index.html'], 'plain-card'),
             (['add', 'scene-card', '--kind', 'playtest', '--scene', 'pile_guard', '--title', '试玩卡', '--decision', '看打招呼'], 'scene-card'),
             (['add', 'demo-greet_close', '--title', '演示卡', '--decision', '看录像', '--url', '../demo-greet_close/index.html', '--kind', 'motion'], 'demo-greet_close'),
+            (['add', 'item-page', '--title', '逐项页', '--decision', '逐项看', '--url', '../item-page/index.html', '--kind', 'art'], 'item-page'),
         ]:
             res = self.run_cli('inbox', *args)
             self.assertEqual(res.returncode, 0, res.stderr)
@@ -553,6 +601,9 @@ assert.deepEqual(viewerRoute(''),{model:null,action:'idle',expression:'auto',aut
                 self.assertIn(f'data-card-id="{cid}"', (self.out / 'demos/index.html').read_text(encoding='utf-8'))
             else:
                 self.assertIn(f'data-card-id="{cid}"', index_html)
+                if cid == 'item-page':
+                    self.assertIn('data-collection="item-page.1 item-page.2"', index_html)
+                    self.assertIn('（2 项，待审 <span class="collection-pending">2</span>）', index_html)
             rm = self.run_cli('inbox', 'remove', cid)
             self.assertEqual(rm.returncode, 0, rm.stderr)
             index_html = (self.out / 'inbox/index.html').read_text(encoding='utf-8')
@@ -870,6 +921,52 @@ sys.exit(preview.main())
             dict(id='playtest.sacrifice.abcdef012', verdict='pass', ts='2026-12-08T00:00:00+00:00')])
         self.assertIn('remove playtest-wt13', stdout)
         self.assertEqual(json.loads((self.inbox/'items.json').read_text(encoding='utf-8')), [])
+
+    def write_item_page(self, topic, count):
+        """A review page with per-item verdict controls, as `preview.py faces|video` writes it."""
+        (self.out/topic).mkdir()
+        controls = ''.join(f'<div data-verdict-id="{topic}.{i}" data-kind="art" data-title="第 {i} 项"></div>'
+                           for i in range(1, count + 1))
+        (self.out/topic/'index.html').write_text(
+            '<!doctype html><meta name="generator" content="preview.py faces">' + controls, encoding='utf-8')
+
+    def test_prune_removes_a_per_item_card_only_when_every_item_passes(self):
+        self.write_item_page('face-review', 2)
+        items = [dict(id='face-review', title='表情两项', kind='art', decision='逐项看',
+                      url='../face-review/index.html')]
+        stamp = '2026-12-08T00:00:00+00:00'
+        cases = [
+            ([], False),
+            ([dict(id='face-review.1', verdict='pass', ts=stamp)], False),
+            ([dict(id='face-review.1', verdict='pass', ts=stamp),
+              dict(id='face-review.2', verdict='fail', ts=stamp)], False),
+            ([dict(id='face-review.1', verdict='pass', ts=stamp),
+              dict(id='face-review.2', verdict='pass', ts=stamp)], True),
+        ]
+        for records, removed in cases:
+            with self.subTest(records=records):
+                stdout = self.prune([], items, records)
+                self.assertEqual('remove face-review' in stdout, removed, stdout)
+                remaining = json.loads((self.inbox/'items.json').read_text(encoding='utf-8'))
+                self.assertEqual(bool(remaining), not removed)
+
+    def test_verdicts_lists_per_item_records_under_their_card(self):
+        self.write_item_page('face-review', 3)
+        (self.inbox/'items.json').write_text(json.dumps([dict(
+            id='face-review', title='表情三项', kind='art', decision='逐项看',
+            url='../face-review/index.html')], ensure_ascii=False), encoding='utf-8')
+        stamp = '2026-12-08T00:00:00+00:00'
+        self.write_records([
+            dict(id='face-review.1', verdict='pass', ts=stamp),
+            dict(id='face-review.2', verdict='fail', title='第 2 项', note='眼睛偏了', ts=stamp),
+        ])
+        result = self.run_cli('verdicts')
+        self.assertEqual(result.returncode, 0, result.stderr.decode('utf-8', 'replace'))
+        text = result.stdout.decode('utf-8')
+        self.assertIn('表情三项（待审 1 项）：', text)
+        self.assertIn('face-review.1：通过', text)
+        self.assertIn('第 2 项：不通过（备注：眼睛偏了）', text)
+        self.assertNotIn('face-review.3：', text)
 
     def test_verdicts_prints_a_multi_byte_note_as_utf8_with_a_non_utf8_stdout(self):
         # The note ends in 。 (e3 80 82): the printer must emit UTF-8 whatever code page the console or capture layer

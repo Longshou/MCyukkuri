@@ -8,10 +8,10 @@ Finalized per user verdicts (2026-12-08 15:20, 18:40 & mouth round):
     mouth at y=5, standard no_blush).
   - hollow_smile (F16): original N033 dull eyes/brows/mouth preserved per user choice for non-yukkuri syndrome & breakdown,
     with mirrored standard 83cd598f7e/bd95916065 blush.
-  - mouth_full (F17): C (含食偏腮: standard neutral eyes, 1px soft arch brow y=3..4 in #48352e, mirrored standard
+  - mouth_full (F17): 含食偏腮: standard neutral eyes, soft sloping brows, mirrored standard
     83cd598f7e/bd95916065 blush, soft 14x12 1px warm-brown #805044 closed lip with single-side food-bulge cheek arc at y=2..6).
   - puff_open (N019): user-selected A: lowered standard neutral eyes out of bangs, standard angry V-brows 4a98859cf9/87649084e1
-    (1px, y=2..5, #48352e, zero offset), a deep flush and curved cheek folds pressing against the level seam.
+    (1px, y=2..5, #48352e, zero offset), a deep flush and the closed-eye puff's mouth.
 
     python standards/yukkuri-library/tools/author_face_redraw.py [--check]
 """
@@ -79,22 +79,6 @@ ART = {
         '..............',
     ],
 
-    # ---- MOUTH_FULL (user-selected C: 含食偏腮, E13 continuous 4-connected stroke) ----
-    # Soft small 14x12 warm-brown (#805044) closed lip + cheek-bulge arc (x=4..10, y=2..6 matching neutral/angry/puff band).
-    'mouth_full_bulge': [
-        '..............',
-        '..............',
-        '.........WW...',
-        '.........W....',
-        '....WWWWWW....',
-        '.........W....',
-        '.........WW...',
-        '..............',
-        '..............',
-        '..............',
-        '..............',
-        '..............',
-    ],
 }
 
 STD = dict(
@@ -104,13 +88,14 @@ STD = dict(
     normal_blush_l='83cd598f7e',
     normal_blush_r='bd95916065',
     neutral_eye='d126c585f0',
-    soft_calm_brow_l='9130e65ac1',
-    soft_calm_brow_r='7b11ed6965',
+    worry_brow_l='e77797ddf6',
+    worry_brow_r='2209438ee6',
+    mouth_full_bulge='75895f2043',
     soft_tall_calm_brow_l='ace1a83a25',
     soft_tall_calm_brow_r='e422dc0686',
     angry_brow_l='4a98859cf9',
     angry_brow_r='b264b54ca9',
-    puff_open_mouth='218a583d73',
+    puff_open_mouth='79524c304e',
     flush_l='cef8e0a1eb', flush_r='088dd556db',
     orig_dull_eye='6b26a19b89',
     open_smile_mouth='288585a94c',
@@ -158,12 +143,12 @@ FACES = {
     'mouth_full': dict(
         base='neutral', label='含食鼓腮', group='动作表情',
         slots={'face_eye_left': 'neutral_eye', 'face_eye_right': 'neutral_eye',
-               'face_brow_left': 'soft_calm_brow_l', 'face_brow_right': 'soft_calm_brow_r',
+               'face_brow_left': 'worry_brow_l', 'face_brow_right': 'worry_brow_r',
                'face_blush_left': 'normal_blush_l', 'face_blush_right': 'normal_blush_r',
                'face_mouth': 'mouth_full_bulge', 'face_effect_mouth': 'blank'},
         offsets={},
-        note='user-selected C (含食偏腮, 2026-12-08) with warm-brown soft small mouth: standard neutral eyes, 1px #48352e soft arch brows y=3..4, mirrored standard #f4bda4 blushes, 14x12 1px warm-brown #805044 food-bulge lip at y=2..6',
-        art='Project design; user-approved neutral mouth-full cheek-bulge face with warm-brown soft mouth (C, 2026-12-09)',
+        note='Open eyes, soft sloping brows and a closed lip meeting the inside edge of one rounded cheek',
+        art='Project design; the former mouth_full_worried face for ordinary chewing and carrying',
         decision=dict(status='accepted', date='2026-12-09', note='用户选用 C 含食偏腮定型为 mouth_full，按嘴线定案改用柔和暖褐 #805044 小嘴'),
     ),
     'puff_open': dict(
@@ -175,8 +160,8 @@ FACES = {
         offsets={'face_eye_left': {'position': [0, -0.06, 0]},
                  'face_eye_right': {'position': [0, -0.06, 0]},
                  'face_mouth': {'position': [0, -0.053, 0], 'scale': [0.75, 0.85, 1]}},
-        note='Open eyes, angry V-brows, deep flush and curved cheek folds pressing against a level lip seam',
-        art='Project design; open-eyed puff with pressed lips',
+        note='Open eyes, angry V-brows, deep flush and the puckered mouth of puff',
+        art='Project design; open-eyed puff with puckered lips',
         decision=dict(status='accepted', date='2026-12-09', note='用户选用 A 并按嘴线定案直接复用闭眼噗咕（puff）同款暖褐嘴零件与偏移'),
         review_code='N019',
         sources=ORIGINAL_PUFF_OPEN_SOURCES,

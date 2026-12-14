@@ -1,6 +1,6 @@
 {
-  "recipe_sha256": "37a4c44b8d10c67dfdddb6400eec5bc5818bb4c6778e71a119752aa3d90594d3",
-  "builder_sha256": "30e8e8e2cb1dad14b0bcecaa617021bb4ab14503271be7b1c0e12856ed779960",
+  "recipe_sha256": "336a4e39af3521350f543806f254ed8a045bd29ae79cfe59bfd9561610ab72d5",
+  "builder_sha256": "64781700d0caebc9b6655733364af39ffb456033e2928e4b31fc9f512b441f46",
   "standard_confirmation": "standards/yukkuri-library/provenance/standard-expressions.json",
   "atlases": {
     "reimu": {
@@ -37,7 +37,7 @@
       "frozen": {
         "face": "cold",
         "face_source": "standards/yukkuri-library/assembled/reimu/textures/cold.png",
-        "sha256": "5e0e9c9b83da9b906c31a5aae8ecee57453c631f85128ad1a29fa887a9045c0d"
+        "sha256": "11f6fd462420928a9aa9ff8eef8a9bc09c77a80f1f5dbd5e43e2f8c3d0209409"
       },
       "sick": {
         "face": "dying_closed",
@@ -99,7 +99,7 @@
       "frozen": {
         "face": "cold",
         "face_source": "standards/yukkuri-library/assembled/marisa/textures/cold.png",
-        "sha256": "9ea10feeb5cd5e53ba93d93cab43925709fca83858bf8dfda5e0290c317476bf"
+        "sha256": "7ce9bc644442cb8912a945d5999299fb1444c0ef3938cf47db723476cc350116"
       },
       "sick": {
         "face": "dying_closed",
@@ -161,7 +161,7 @@
       "frozen": {
         "face": "cold",
         "face_source": "standards/yukkuri-library/assembled/chen/textures/cold.png",
-        "sha256": "6d7c210804638d2856369cf4b451977b9f5360cb022b5b931dc5c6305a11301f"
+        "sha256": "8f46599a86688faffc37e664626271f5af25775b2a5f710dcac1c070e7d7cc0d"
       },
       "sick": {
         "face": "dying_closed",
@@ -223,7 +223,7 @@
       "frozen": {
         "face": "cold",
         "face_source": "standards/yukkuri-library/assembled/alice/textures/cold.png",
-        "sha256": "7b8f9d081ddea88a17111030ede458723a137beb1e762f12d30461112a517e9d"
+        "sha256": "8a3d17bf3a68450bed2609a160ea96bc097c32f6a68e041e20e8a053fc9780c4"
       },
       "sick": {
         "face": "dying_closed",
@@ -285,7 +285,7 @@
       "frozen": {
         "face": "cold",
         "face_source": "standards/yukkuri-library/assembled/patchouli/textures/cold.png",
-        "sha256": "557eda0d3254a108b13ad0d15bcde94f61b8cd306310c2b082c6ebef8c763403"
+        "sha256": "cef4b1460f18c34319a649f17b32b47ede86697fad8b9a5ca7f0815fc9c34900"
       },
       "sick": {
         "face": "dying_closed",
@@ -347,7 +347,7 @@
       "frozen": {
         "face": "cold",
         "face_source": "standards/yukkuri-library/assembled/marisa_tsumuri/textures/cold.png",
-        "sha256": "6d22633c37e81f649759cb02e1a25beb06603c8175455f5c76e106991d87f526"
+        "sha256": "bda4bd236018b93585980d7525d64ad4270d54e01f37e3e59d859e399d8fef86"
       },
       "sick": {
         "face": "dying_closed",
@@ -409,7 +409,7 @@
       "frozen": {
         "face": "cold",
         "face_source": "standards/yukkuri-library/assembled/reimu/textures/cold.png",
-        "sha256": "4c222c0367c408451f6320ced68e5465c2adcfe61dd3c7617d9418b812a738f9"
+        "sha256": "b57288f0f2d79b51c48c2993ac568998f0e747fedbdf658f56bfff0bfd318ce0"
       },
       "sick": {
         "face": "dying_closed",
@@ -471,7 +471,7 @@
       "frozen": {
         "face": "cold",
         "face_source": "standards/yukkuri-library/assembled/reimu/textures/cold.png",
-        "sha256": "9f5ec361953cb4173869be9306d4d2f033cfa9220deae77f12804ed760e3f227"
+        "sha256": "5a64f11658010b386292c56fae9730e3f22c6078957a2ea2d4b542c7a8e63b40"
       },
       "sick": {
         "face": "dying_closed",
@@ -533,7 +533,7 @@
       "frozen": {
         "face": "cold",
         "face_source": "standards/yukkuri-library/assembled/reimu/textures/cold.png",
-        "sha256": "4c222c0367c408451f6320ced68e5465c2adcfe61dd3c7617d9418b812a738f9"
+        "sha256": "b57288f0f2d79b51c48c2993ac568998f0e747fedbdf658f56bfff0bfd318ce0"
       },
       "sick": {
         "face": "dying_closed",
@@ -595,7 +595,7 @@
       "frozen": {
         "face": "cold",
         "face_source": "standards/yukkuri-library/expressions/presets/cold.json",
-        "sha256": "4f5f40971725aa671204ee82da055c5440eea1403ac6dd979222c4b450a5998e"
+        "sha256": "9c51c62995188794dcc997a645457e0cecbc9fd5cbb6ad748b996bd1b1b8fc75"
       },
       "sick": {
         "face": "dying_closed",
@@ -657,7 +657,7 @@
       "frozen": {
         "face": "cold",
         "face_source": "standards/yukkuri-library/expressions/presets/cold.json",
-        "sha256": "5ccfa00704957a3f78bd80456b58c35732a24d76892c65d365f892c0e8a671b3"
+        "sha256": "5730ed9e57dc44f99dfd2d9427ebbfcc9dceeff188ed095436e4ebc2bf8253b0"
       },
       "sick": {
         "face": "dying_closed",
