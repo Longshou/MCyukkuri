@@ -581,8 +581,8 @@ public final class Encounter {
         double passed = apart.dot(axis), widths = Passage.halfWidth(keeper, axis) + Passage.halfWidth(yielder, axis);
         // Passed: beyond the yielder along the lane, or heading away from it whichever way the keeper has turned.
         // (A locked keeper is not passing: the yielder's own arrival at its stand ends it.)
-        if (!lock && passed > widths + Passage.MARGIN) { cause = "axis"; return "passed"; }
-        if (!lock && keeps != null && apart.dot(keeps) > widths + Passage.MARGIN) { cause = "heading"; return "passed"; }
+        if (!lock && !makesRoom() && passed > widths + Passage.MARGIN) { cause = "axis"; return "passed"; }
+        if (!lock && !makesRoom() && keeps != null && apart.dot(keeps) > widths + Passage.MARGIN) { cause = "heading"; return "passed"; }
         if (!makesRoom() && !lock) {
             keeperIdle = keeperNav.walking() ? 0 : keeperIdle + 1;
             if (keeperIdle >= IDLE) {

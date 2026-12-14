@@ -499,7 +499,7 @@ public final class DailyLife {
                 && now - peer.family().cameHomeAt() <= WELCOME_WINDOW && !welcomed.containsKey(peer.getUUID())
                 && !peer.expedition().treasureHomecoming()
                 && Bonds.comfortFamily(entity, peer) && peer.family().atHome() && family.sharesHome(peer));
-        if (arrivals.isEmpty() || !available(entity)) return Welcome.NONE;
+        if (arrivals.isEmpty() || !available(entity) || treasureArriving()) return Welcome.NONE;
         arrivals.sort(Comparator.comparingDouble(entity::distanceToSqr));
         var result = Welcome.NONE;
         for (var peer : arrivals) {
@@ -522,6 +522,12 @@ public final class DailyLife {
         return result;
     }
     private enum Welcome { NONE, WATCHING, STARTED }
+    /** A household member is bringing or setting down a find now: the family welcome gather handles that homecoming, not a nuzzle. */
+    private boolean treasureArriving() {
+        return !level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(16),
+                y -> y != entity && y.isAlive() && Bonds.comfortFamily(entity, y)
+                        && (y.expedition().treasureHomecoming() || y.treasure().active())).isEmpty();
+    }
     /** Songs and exercise are shared only with a companion close by; a far friend is for the nuzzle walk. */
     private YukkuriEntity inEarshot(YukkuriEntity companion) { return companion != null && entity.distanceToSqr(companion) <= 25 ? companion : null; }
 

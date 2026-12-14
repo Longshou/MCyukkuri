@@ -442,7 +442,7 @@ public final class ExpeditionDrive extends Goal {
         else if (sightings.get(approachId) != null) approachPoint = sightings.get(approachId).at;
         Motor.face(body, SurfaceApproach.yaw(body.position(), approachPoint));
         double gap = body.distanceTo(peer);
-        if (SurfaceApproach.walkResult(body, approachPoint, peer, gap >= 7 ? 1.25 : 1.0) == SurfaceApproach.Result.BLOCKED)
+        if (SurfaceApproach.walkResult(body, approachPoint, null, gap >= 7 ? 1.25 : 1.0) == SurfaceApproach.Result.BLOCKED)
             approachGaveUp("blocked", peer);
     }
 
@@ -490,14 +490,16 @@ public final class ExpeditionDrive extends Goal {
     }
 
     private void follow() {
-        // Stroll around the last perceived companion spot. Close the gap faster outside the band.
+        // Stroll around the last perceived companion spot. Close the gap faster outside the band; without sight of the leader, walk to
+        // the last seen spot (a corner hides her) instead of idling inside the band until sight memory runs out.
         double gap = body.distanceToSqr(anchor);
-        // Run from the outer edge back to the middle of the 3–7 block band.
+        var leader = level().getEntity(captain) instanceof YukkuriEntity peer && peer.isAlive() ? peer : null;
+        boolean sees = leader != null && Senses.sees(body, leader);
         catchingUp = gap >= 49 || catchingUp && gap > 25;
-        if (gap <= 9) {
+        if (gap <= 9 && (sees || gap <= 1)) {
             SurfaceApproach.stopWalking(body);
             Motor.face(body, SurfaceApproach.yaw(body.position(), anchor));
-        } else if (SurfaceApproach.walkResult(body, anchor, null, catchingUp ? 1.25 : 1) == SurfaceApproach.Result.BLOCKED)
+        } else if (SurfaceApproach.walkResult(body, anchor, null, catchingUp || !sees ? 1.25 : 1) == SurfaceApproach.Result.BLOCKED)
             end("follow_blocked");
     }
 
