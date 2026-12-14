@@ -17,6 +17,7 @@ import io.github.longshou.mcyukkuri.pet.social.BadgeSocial;
 import io.github.longshou.mcyukkuri.social.ProtectivePuff;
 import io.github.longshou.mcyukkuri.social.RumpDancer;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
+import io.github.longshou.mcyukkuri.social.Temperament;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.PunishmentReaction;
@@ -27,7 +28,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.OptionalLong;
 import java.util.UUID;
-import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -69,10 +69,18 @@ public final class Conscience {
     private Penance penance;
     private Penance.Verdict early;
     private boolean earlyBlow;
+    /** The young whose treatment was an answer given before the penance opened, or null when the owner's own hand gave it. */
+    private YukkuriEntity earlyChild;
+    /** The owner before whom the pet stands waiting for its opening line; the owner's hand or its child's treatment is already its answer. */
+    private LivingEntity awaitingAnswer;
     private long answerHoldUntil;
     private LivingEntity answerFocus;
-    private record Encounter(int owner, BlockPos ownerAt, BlockPos parentAt, BlockPos childAt) {}
-    private final Map<BadgeConduct.Case, Encounter> encounters = new HashMap<>();
+    /** Five seconds: after a walk-up ends without an answer (the owner looked away, the path was blocked) the pet gathers itself and tries again. */
+    private static final int APPROACH_COOLDOWN = 100;
+    private static final int GUILT_TICKS = 4;
+    private final Map<BadgeConduct.Case, Long> approachReady = new HashMap<>();
+    /** Guilt over a secret brood awaiting confession, 0-1: it rises each tick while the confession is pending (see {@link #tickGuilt}). */
+    private float guiltPressure;
 
     final Elopement departure;
     private final WheelWait wheelWait;
@@ -554,6 +562,7 @@ public final class Conscience {
         secret.breach();
         catchAt = -1;
         early = null;
+        earlyChild = null;
         resetCatch();
         reactAfter = at;
         boolean watched = HumanSight.watching(pet);
@@ -653,20 +662,45 @@ public final class Conscience {
         return owner != null && pet.distanceToSqr(owner) <= 36 && HumanSight.sees(owner, pet) && pet.hasLineOfSight(owner) ? owner : null;
     }
 
-    void reacted() { reactAfter = pet.level().getGameTime() + 1200; }
+    void reacted() {
+        reactAfter = pet.level().getGameTime() + 1200;
+        GameplayLog.event(pet, "rules", "arc cooldown ticks=1200 until={}", reactAfter);
+    }
 
     boolean responseDue() { return pet.level().getGameTime() >= reactAfter; }
 
-    private Encounter encounter(LivingEntity owner, YukkuriEntity child) {
-        return new Encounter(owner.getId(), owner.blockPosition(), pet.blockPosition(), child == null ? null : child.blockPosition());
+    /**
+     * One tick of the guilt a parent carries for a secret brood whose young are born. It rises every tick while that
+     * confession is pending, scaled by the pet's attachment, obedience and intelligence (each the shared 0-1 ramp; a
+     * parent short on any of them feels little pull and may dither long past the others or never come to terms with it).
+     */
+    void tickGuilt(YukkuriEntity pet, boolean pending) {
+        if (!pending || !pet.pet().isPet()) {
+            guiltPressure = 0;
+            return;
+        }
+        if (guiltPressure >= 1f) return;
+        var temper = pet.life().personality().temperament();
+        double push = temper.attached() * Temperament.ramp(pet.pet().obedience(), 20, 80) * temper.clever();
+        guiltPressure = Math.min(1f, guiltPressure + (float) (push * push / GUILT_TICKS));
+        if (guiltPressure >= 1f)
+            GameplayLog.event(pet, "rules", "arc guilt full push={} attachment={} obedience={} intelligence={}",
+                    Math.round(push * 100) / 100.0, temper.attachment(), pet.pet().obedience(), temper.intelligence());
     }
-    boolean mayApproach(BadgeConduct.Case brood, LivingEntity owner, YukkuriEntity child) {
-        return !encounter(owner, child).equals(encounters.get(brood));
+
+    boolean guiltDue() { return guiltPressure >= 1f; }
+    float guiltPressure() { return guiltPressure; }
+
+    /** A secret-brood confession has risen high enough to take the body away from ordinary wants (see ConscienceGoal). */
+    public boolean confessionUrgent() { return guiltPressure >= 1f; }
+
+    boolean mayApproach(BadgeConduct.Case brood) {
+        return pet.level().getGameTime() >= approachReady.getOrDefault(brood, 0L);
     }
-    void approachEnded(BadgeConduct.Case brood, LivingEntity owner, YukkuriEntity child) {
-        encounters.put(brood, encounter(owner, child));
+    void approachEnded(BadgeConduct.Case brood) {
+        approachReady.put(brood, pet.level().getGameTime() + APPROACH_COOLDOWN);
     }
-    void retainEncounters(List<BadgeConduct.Case> open) { encounters.keySet().retainAll(open); }
+    void retainApproaches(List<BadgeConduct.Case> open) { approachReady.keySet().retainAll(open); }
 
     boolean confesses() { return pet.pet().obedience() >= 60 && pet.life().personality().temperament().is(Gate.CLEVER); }
 
@@ -718,6 +752,7 @@ public final class Conscience {
         if (!evidence.equals("confession")) {
             catchAt = now();
             early = null;
+            earlyChild = null;
             // The face is the pet's from this very tick (the song's or the chewing's face is cut); the goal takes over once the pet is free.
             Performances.play(pet, "fear.caught_rule", Facts.of(""));
             witnessDiscipline(guiltyOwner(), guilt, denied, false);
@@ -894,6 +929,7 @@ public final class Conscience {
                 pet.level().getGameTime() - catchAt, guilt.key());
         catchAt = -1;
         early = null;
+        earlyChild = null;
         resetCatch();
         pet.cancelReaction();
     }
@@ -909,14 +945,31 @@ public final class Conscience {
         catchAt = -1;
         resetCatch();
         penance = running;
-        // An owner who answered before the pet was free to freeze (it was still chewing) is answered once it has.
-        if (early != null) running.judged(early, earlyBlow);
+        awaitingAnswer = null;
+        // An owner who answered before the penance opened (it was still chewing, or standing before them waiting for its turn to speak)
+        // is answered once it has.
+        if (early != null) {
+            if (earlyChild != null) running.judgedViaChild(earlyChild, early, earlyBlow);
+            else running.judged(early, earlyBlow);
+        }
         early = null;
+        earlyChild = null;
+    }
+
+    /** The pet has reached the owner and stands before them waiting for its opening line (see ConscienceGoal). */
+    void awaitAnswer(LivingEntity owner) { awaitingAnswer = owner; }
+    void endAwait() {
+        awaitingAnswer = null;
+        if (penance == null) {
+            early = null;
+            earlyChild = null;
+        }
     }
 
     void endedPenance() {
         if (penance != null) pet.pet().waiveWelcome();
         penance = null;
+        awaitingAnswer = null;
     }
 
     /** The performance under way (also while the goal waits for the owner's hand to let go), or null. */
@@ -933,6 +986,7 @@ public final class Conscience {
         if (early == null) {
             early = verdict;
             earlyBlow = blow;
+            earlyChild = null;
         }
         return true;
     }
@@ -950,14 +1004,21 @@ public final class Conscience {
     }
 
     private void judgedViaChild(YukkuriEntity young, Penance.Verdict verdict, boolean blow) {
-        if (penance == null || penance.finished()) return;
-        boolean taken = penance.judgedViaChild(young, verdict, blow);
-        GameplayLog.event(pet, "rules", "penance child treated child={} verdict={} blow={} taken={}", young.getUUID(), verdict, blow, taken);
+        if (penance != null && !penance.finished()) {
+            boolean taken = penance.judgedViaChild(young, verdict, blow);
+            GameplayLog.event(pet, "rules", "penance child treated child={} verdict={} blow={} taken={}", young.getUUID(), verdict, blow, taken);
+            return;
+        }
+        if (awaitingAnswer == null || early != null) return;
+        early = verdict;
+        earlyBlow = blow;
+        earlyChild = young;
+        GameplayLog.event(pet, "rules", "penance child treated child={} verdict={} blow={} taken=true", young.getUUID(), verdict, blow);
     }
 
-    /** A penance to this owner is running (a catch still waiting for the pet to freeze is not one). */
+    /** A penance to this owner is running or about to open (the pet stands before the owner waiting to speak). */
     public boolean payingTo(LivingEntity actor) {
-        return penance != null && !penance.finished() && pet.pet().ownedBy(actor.getUUID());
+        return pet.pet().ownedBy(actor.getUUID()) && (penance != null && !penance.finished() || awaitingAnswer != null);
     }
 
     /**
@@ -965,7 +1026,7 @@ public final class Conscience {
      * so the generic answers (the stranger retreat, the flight or angry puff of a struck pet) stay silent.
      */
     public boolean taking(LivingEntity actor) {
-        return pet.pet().ownedBy(actor.getUUID()) && (penance != null && !penance.finished() || catchPending());
+        return pet.pet().ownedBy(actor.getUUID()) && (penance != null && !penance.finished() || catchPending() || awaitingAnswer != null);
     }
 
     /**
@@ -990,8 +1051,12 @@ public final class Conscience {
         guilt = null;
         guiltOwner = null;
         secret.clear();
+        guiltPressure = 0;
+        approachReady.clear();
         catchAt = -1;
         early = null;
+        earlyChild = null;
+        awaitingAnswer = null;
         resetCatch();
     }
 
