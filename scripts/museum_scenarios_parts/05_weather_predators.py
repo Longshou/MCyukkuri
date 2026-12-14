@@ -1688,6 +1688,7 @@ def _explore_trace(window, trace):
     playing, seen, opening, alarm = {}, {}, {}, {}
     samples = {name: [] for name in ('captain', 'scout', 'parent')}
     found = discovered = None
+    call_at = None  # tick the captain's rally call performance began (its speech may resolve on the same tick)
     greetings = []  # (actor, semantic, tick) of shown family welcome beats after the find is stored
     for line in trace:
         row = json.loads(line.split('[trace] ', 1)[1])
@@ -1710,6 +1711,8 @@ def _explore_trace(window, trace):
                         found = tick
                 if actor == 'captain' and sem == 'joy.good_thing_found' and discovered is None:
                     discovered = tick
+                if actor == 'captain' and sem == 'joy.explore_rally' and row['row'] == 'joy_explore_rally' and call_at is None:
+                    call_at = tick
                 if actor in ('parent', 'timid') and sem in ('joy.kin_return', 'fear.explore_family_watch', 'joy.family_together'):
                     greetings.append((actor, sem, tick))
             if 'explore_' in sem or sem in ('joy.kin_return', 'joy.treasure_found', 'joy.good_thing_found'):
@@ -1764,8 +1767,9 @@ def _explore_trace(window, trace):
     if opening.get('joy_explore_depart') != depart:
         return 'captain must nod to depart after the proud rally'
     reply = seen['scout', 'joy.explore_depart'] if 'scout' in team else depart
-    if 'scout' in team and (join is None or not call <= join <= reply) or depart <= call:
-        return f'out of order call={call} join={join} reply={reply} departure={depart}'
+    call_start = call_at if call_at is not None else call
+    if 'scout' in team and (join is None or not call_start <= join <= reply) or depart <= call_start:
+        return f'out of order call={call_start} join={join} reply={reply} departure={depart}'
 
     def walked(name, until):
         path = [s['p'][0] for t, s in samples[name] if max(depart, reply) <= t < until]
