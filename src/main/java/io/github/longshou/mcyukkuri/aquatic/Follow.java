@@ -5,6 +5,7 @@ import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.intent.Intent;
 import io.github.longshou.mcyukkuri.intent.Method;
 import io.github.longshou.mcyukkuri.intent.Step;
+import io.github.longshou.mcyukkuri.motor.action.Hop;
 import java.util.List;
 import java.util.function.Supplier;
 
@@ -39,8 +40,9 @@ final class Follow implements Intent {
 
     @Override public boolean satisfied() {
         return switch (kind) {
-            // the desire that began this ends with the hull's own refusal: a young does not walk up to a hull its load rule closed
-            case BOARD -> hat.settled(young) || hat.boardingRefusal(young) != null;
+            // the desire that began this ends with the hull's own refusal: a young does not walk up to a hull its load rule closed;
+            // landed on the brim it still takes the shared hop's next leg to its rest place before it is done
+            case BOARD -> hat.settled(young) && !(young.motor().current() instanceof Hop) || hat.boardingRefusal(young) != null;
             case ASHORE -> AquaticLife.ashore(young);
         };
     }

@@ -444,6 +444,7 @@ public final class Headcount {
     public double pull(UUID id) {
         var kid = kids.get(id);
         if (kid == null) return 0;
+        if (family.level().getEntity(id) instanceof YukkuriEntity child && contact(body(), child)) return 0;
         if (kid.seek) return 1;
         if (kid.account != Account.LEFT_RETURN) return 0;
         var p = body().life().personality();
@@ -510,6 +511,7 @@ public final class Headcount {
 
     /** She left it meaning to come back for it, and she is not with it now: it is where she left it, out of her reach. */
     private boolean away(UUID id, Kid kid) {
+        if (family.level().getEntity(id) instanceof YukkuriEntity child && contact(body(), child)) return false;
         return kid.account == Account.LEFT_RETURN && kid.seen != null && !(kid.near && counted(id, now()))
                 && body().blockPosition().distSqr(kid.seen) > AWAY * AWAY;
     }
