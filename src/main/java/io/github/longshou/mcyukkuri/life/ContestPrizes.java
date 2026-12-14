@@ -2,6 +2,8 @@ package io.github.longshou.mcyukkuri.life;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
+import io.github.longshou.mcyukkuri.perception.Senses;
+import io.github.longshou.mcyukkuri.perception.Sight;
 import io.github.longshou.mcyukkuri.settlement.ForagePileBlockEntity;
 import io.github.longshou.mcyukkuri.social.Contest;
 import io.github.longshou.mcyukkuri.social.ContestOdds;
@@ -54,6 +56,16 @@ public final class ContestPrizes {
             }
             @Override public String winLine() { return "contest_won_food"; }
             @Override public boolean puffOnly() { return true; }
+            /** The thieving bandit is backed only by same-band adults it itself sees now (the shared perception layer from the
+             *  thief's own eyes); a mate behind it that merely looks at it gives nothing. The keeper has none. */
+            @Override public int backing(YukkuriEntity body, YukkuriEntity rival) {
+                if (body.life().raidDen() == null) return 0;
+                var group = body.settlement().group();
+                if (group == null) return 0;
+                return body.level().getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(Sight.MAX_VIGILANT_RANGE),
+                        y -> y != body && y.isAlive() && y.family().adult() && group.id.equals(y.settlement().groupId())
+                                && Senses.sees(body, y)).size();
+            }
             @Override public void settle(YukkuriEntity body, boolean won, UUID rival) {
                 if (body.life().raidDen() != null) {
                     if (won) body.life().raidHeld();

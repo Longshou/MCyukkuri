@@ -61,6 +61,19 @@ public final class YukkuriPersonality {
             return wild(identity, variant, deficient, kind, TraitDraw.SETTLEMENT_SELF_CONTROL);
         }
 
+        /** A wild bandit, spawned into a band or recruited into one: the wild draw skewed bold and unfriendly within the
+         *  same spread, clamps and form bounds; a band's member is never a fixed set of numbers. */
+        public static BirthProfile bandit(UUID identity, YukkuriVariant variant, boolean deficient, SubspeciesLife.Kind kind) {
+            long seed = identity.getMostSignificantBits() ^ identity.getLeastSignificantBits();
+            TraitBounds bounds = TraitBounds.forForm(deficient, kind);
+            int[] values = new int[Trait.values().length];
+            for (Trait trait : Trait.values()) {
+                int percent = TraitDraw.bandit(seed, trait, variant);
+                values[trait.ordinal()] = TraitDraw.inForm(percent, bounds.minimum(trait), bounds.maximum(trait));
+            }
+            return fromInnateValues(values);
+        }
+
         private static BirthProfile wild(UUID identity, YukkuriVariant variant, boolean deficient, SubspeciesLife.Kind kind,
                                          int selfControlShift) {
             long seed = identity.getMostSignificantBits() ^ identity.getLeastSignificantBits();

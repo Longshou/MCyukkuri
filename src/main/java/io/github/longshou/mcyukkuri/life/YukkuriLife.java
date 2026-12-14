@@ -757,6 +757,7 @@ public final class YukkuriLife {
     public int mealTicks(){ return meal.mealTicks(); }
     /** Own task state for meal, expulsion and camp coordination. */
     public BlockPos raidDen() { return task == Task.RAID ? denRaid.den() : null; }
+    boolean waitingOnRaid() { return task == Task.RAID && denRaid.waiting(); }
     public String watchMoment() { return denRaid.watchMoment(); }
     public boolean grippingFood() {
         return entity.component(YukkuriComponents.MOUTH).purpose() == MouthOccupancy.Purpose.STALL_FOOD
@@ -766,7 +767,7 @@ public final class YukkuriLife {
     void answerRaid(BlockPos site) {
         if (task == Task.NONE && denRaid.join(site)) task = Task.RAID;
     }
-    boolean drivenFromRaid() { return task == Task.RAID && denRaid.drivenOff(); }
+    boolean drivenFromRaid(YukkuriEntity guard) { return task == Task.RAID && denRaid.drivenOff(guard); }
     /** The den's keeper out-puffed this thief: its mouthful lies where it stood and it runs from {@code guard}. */
     public void raidRepelled(UUID guard) {
         if (task == Task.RAID && ((ServerLevel) entity.level()).getEntity(guard) instanceof YukkuriEntity keeper) denRaid.repelled(keeper);

@@ -4,7 +4,7 @@
   "path": "scripts/export_motion_corrections.py",
   "args": [],
   "code": {
-    "scripts/export_motion_corrections.py": "3174d4d8639f83b2d2e8723689f3bd78775d9132",
+    "scripts/export_motion_corrections.py": "9f8c422e88e270046ffc848468d4fdc3742c3033",
     "scripts/motion_compile_cache.py": "a5588410f5b58374f912ea70e760294d74b33d96",
     "scripts/placement_fit.py": "4c481f1df7285f6dcf14caa40ed5f632b0b14ce2",
     "scripts/pose_check.py": "1ea68fe29f44c0b1c820c3cc896195d3ff7d7204",
@@ -75,7 +75,7 @@
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli/ReviewProps.java": "1c4725fef30960498465f4ca4826db00504cae4d",
     "standards/yukkuri-library/body-standard/features/marisa-single-braid/check_runtime_clearance.py": "f82c85418875a03bb3692ba45d5138bdfe52212e",
     "standards/yukkuri-library/interactions/braid-water-rescue/author.py": "8c75d72815692d574414af8bfe7bad8ff6735268",
-    "standards/yukkuri-library/motions/variants/contact-safe/author.py": "bd2d7bf22cb8095d13a537f82053b588b3785249",
+    "standards/yukkuri-library/motions/variants/contact-safe/author.py": "e9a1ab13b55d2388247c0614d1029fa3f91f2c72",
     "standards/yukkuri-library/motions/variants/contact-safe/braid_chain.py": "cc4afdcad5f7e8c52363047d43d9507609b7b4e1",
     "standards/yukkuri-library/motions/variants/lore/aquatic_tools.py": "4e6cf97279d8dae97eae5eb3cf0933b0de269608",
     "standards/yukkuri-library/motions/variants/lore/author.py": "5d340ffea03a4c432c9eb229f4fec9019efb6538",
@@ -131,7 +131,7 @@
       "standards/yukkuri-library/motions/procedural/packages/18efffb79da7c8b1c311.zip": "4348bc1602503786cf2b8ce69051f916571701e3",
       "standards/yukkuri-library/motions/procedural/packages/7a393afd9041c10d410f.zip": "76b698efff263e09ee0b85d12a1a3200ac9d94ac",
       "standards/yukkuri-library/motions/tiers.json": "1916989f070bf7c6a4fd51824855c6b6c55be0d6",
-      "standards/yukkuri-library/motions/variants/contact-safe/README.md": "d89ac2b5b3b76044e4b11d041b58a86f7f18511a",
+      "standards/yukkuri-library/motions/variants/contact-safe/README.md": "d6b9545ba02fc247fa3badb8729f3eae69a7f34c",
       "standards/yukkuri-library/motions/variants/lore/README.md": "9d6ac877844a4f2932cdc1f5596577c908ef6988",
       "standards/yukkuri-library/motions/variants/lore/aquatic_family_preview.py": "cc92e0fecd1219310cf4f76761e0c347391ae428",
       "standards/yukkuri-library/motions/variants/lore/aquatic_paddle_preview.py": "a7e649f7e4bca107d307c888a26aa98720eca6a7",
@@ -183,9 +183,9 @@
   "ledger": {
     "path": "art/source/motion-corrections/manifest.json",
     "kind": "motion_corrections",
-    "blob": "2c47c74f4bd95c8ed359ddc1729c2e3a62f92aa2",
-    "inputs_digest": "a22640f551445a14c52cd28d5847536894bca0d5e31e74791768a2b07717a1e2",
-    "outputs_digest": "614baa8b53b078781d6e9f1a467a794801bf7a5083ed02f0760c7f29c2619ffc"
+    "blob": "1eb22a33d7ddbd8cf54e746cb46175a868fc3fa6",
+    "inputs_digest": "e53bae4ff6696d0c7324fb3f97ac2f513351d12e171cb004f04ac78f3f0c5a72",
+    "outputs_digest": "1bdfe04ccd404ccc9027e7218fdfafd35128fe8e536e696957be5fc67010bdd4"
   },
   "input_slices": {
     "texture_names": "05c3e54b0a077701f4cca4ddaba312ecd573ae5baf53885f64164da905ad2400"
