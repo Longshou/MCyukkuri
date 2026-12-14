@@ -45,6 +45,8 @@ public final class ExpeditionDrive extends Goal {
     /** Bounds of walking toward a seen/remembered companion before the rally call (ticks and blocks). */
     private static final int APPROACH_TICKS = 300;
     private static final double APPROACH_DISTANCE = 16;
+    /** The shared speech admission keeps an ordinary line off nearby voices for this long (YukkuriEntity NEARBY_QUIET_TICKS). */
+    private static final int NEARBY_QUIET = 80;
     /** Joins accepts a caller within 10 blocks; the call carries at least 9 blocks in the open to any ear. */
     private static final double JOIN_REACH = 10;
     private static final double CALL_REACH = Hearing.radius(Cue.COMPANION_CALL.loudness, 100, false, false, false, 0);
@@ -414,11 +416,21 @@ public final class ExpeditionDrive extends Goal {
         return true;
     }
 
+    /** The rally line will actually be admitted now: her own clock is idle and no nearby voice holds the shared speech floor. */
+    private boolean clearToCall() {
+        if (!body.quiet()) return false;
+        long current = now();
+        for (var other : level().getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(16),
+                o -> o != body && o.isAlive() && o.speechBusyUntil() != 0 && o.distanceToSqr(body) <= 256
+                        && current < o.speechBusyUntil() + NEARBY_QUIET)) return false;
+        return true;
+    }
+
     private void approachTick() {
         if (approachId == null) {
             // The search is over (reached or given up): speak the rally once her own current line has ended, so it is actually heard.
             SurfaceApproach.stopWalking(body);
-            if (body.quiet()) rally();
+            if (clearToCall()) rally();
             return;
         }
         var peer = companion(approachId);
@@ -426,7 +438,7 @@ public final class ExpeditionDrive extends Goal {
         if (canCall(peer)) {
             SurfaceApproach.stopWalking(body);
             Motor.face(body, SurfaceApproach.yaw(body.position(), peer.position()));
-            if (!body.quiet()) return;
+            if (!clearToCall()) return;
             addressee = approachId;
             anchor = peer.position();
             GameplayLog.event(body, "explore", "recruit approach reached companion={} distance={} ticks={}", peer.getUUID(),
@@ -537,7 +549,7 @@ public final class ExpeditionDrive extends Goal {
                 opening = Opening.PROUD;
                 Performances.play(body, "joy.explore_rally", Facts.of("").band("proud"));
             } else if (opening != Opening.CALL) {
-                if (!startApproach() && body.quiet()) rally();
+                if (!startApproach() && clearToCall()) rally();
             } else {
                 opening = null;
                 // The call clip has finished. Its longer face hold must not reject the shorter departure.
