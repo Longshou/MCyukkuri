@@ -9,6 +9,7 @@ import io.github.longshou.mcyukkuri.human.TownAware;
 import io.github.longshou.mcyukkuri.interaction.ItemContact;
 
 
+import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 
@@ -62,7 +63,12 @@ public final class HabitatLife {
     private Rations.Fetch rationFetch;
     private Task task=Task.NONE;
     private PileTheft.Loss loss;
-    public boolean respondingToRaid() { return loss != null && level().getGameTime() - loss.at <= 400; }
+    /** The confrontation is fresh; a keeper frightened out of its wits by the raid keeps the loss until the fright has run its course
+     *  and it can walk back to the heap. */
+    public boolean respondingToRaid() {
+        return loss != null && (level().getGameTime() - loss.at <= 400
+                || entity.mind().feeling().kind() == EmotionCourse.Kind.TERROR && !entity.mind().feeling().fading());
+    }
     PileTheft.Loss lostFood(ForagePileBlockEntity pile, int before, UUID thief) {
         if (!respondingToRaid() || !loss.site.equals(pile.getBlockPos())) loss = new PileTheft.Loss(pile);
         loss.notice(level().getGameTime(), before, thief);

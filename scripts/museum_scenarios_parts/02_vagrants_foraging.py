@@ -758,18 +758,19 @@ add('den_raid', 'den', '匪帮踩点劫粮，胆小的住户退缩', '匪帮抢�
                        r'territory offended [^\n]*pile=true', _MISMATCH]))
 
 # The bold keeper: a larder worth a stand. The thief that carries its mouthful out of the door is faced by the keeper's puff; the
-# bigger puff keeps the apple (the shared puff contest, decided by size and will alone). Both are equally tired (energy 40), so the
-# keeper's clearly bolder will (boldness 100 against 35) decides the puff outright: the thief startles, folds, puts the apple down and
-# runs for its crew; the keeper takes it back and puts it on the heap.
+# bigger puff keeps the apple (the shared puff contest, decided by size and will alone). Both bodies are equally tired (energy 32), so
+# the keeper's clearly bolder will (boldness 100 against 35) decides the puff outright; the keeper is asleep in its bed at the theft and
+# wakes to face the thief, which stays up (its rest wait has not come due): it startles, folds, puts the apple down and runs for its
+# crew; the keeper takes it back and puts it on the heap.
 add('den_raid_stand', 'den', '匪帮劫粮，胆大的住户噗咕喝退', '匪帮抢粮，胆大的住户怎样回应？',
-    '同一伙匪帮踩点后冲进洞，灵梦（老大，胆量 35）叼起洞里唯一的苹果。洞里的住户灵梦胆大（胆量 100），亲眼看见后挡在洞口噗咕；'
+    '同一伙匪帮踩点后冲进洞，灵梦（老大，胆量 35）叼起洞里唯一的苹果。洞里的住户灵梦胆大（胆量 100），被抢粮声惊醒后朝小偷噗咕；'
     '两边比的只是噗咕的大小，小的一方先吓一跳、缩回去认输。这次匪徒输了：苹果掉在地上，它逃回同伙身边；住户把苹果叼回粮堆，松一口气。'
     '营地跟着搬走，同伙也随老大撤走。想看胆小住户的退缩见 `den_raid`。',
     '约半分钟', [
         *_raid_den(('apple',)),
-        yk('reimu', -1, -4, 'host', uuid=_STAND['host'], label='住户·胆大', nutrition=100, energy=40, rest_wait=0, boldness=100, friendliness=20, yaw=0,
+        yk('reimu', -1, -4, 'host', uuid=_STAND['host'], label='住户·胆大', nutrition=100, energy=32, rest_wait=0, boldness=100, friendliness=20, yaw=0,
            kin=kin_of(Mother=_STAND_MOTHER)),
-        yk('reimu', 0, 7, 'raider', uuid=_STAND['raider'], label='匪帮·老大', nutrition=40, energy=40, boldness=35, friendliness=24,
+        yk('reimu', 0, 7, 'raider', uuid=_STAND['raider'], label='匪帮·老大', nutrition=40, energy=32, boldness=35, friendliness=24,
            picky=40, lead=True, also=('band',)),
         yk('marisa', 1, 8, 'mate', uuid=_STAND['mate'], label='匪帮·跟班', nutrition=50, energy=100, boldness=40, friendliness=34,
            self_control=36, picky=95, also=('band',)),
