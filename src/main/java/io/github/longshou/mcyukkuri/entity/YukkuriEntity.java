@@ -1872,8 +1872,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         var choices = resolved.choices();
         int basePriority = NativeDialogue.priority(actualEvent);
         boolean urgent = basePriority >= 3;
-        if (component(YukkuriComponents.MOUTH).isStashedFull()) {
-            // Cheeks full of food: chatter stays silent and every other line comes out as a muffled interjection.
+        if (component(YukkuriComponents.MOUTH).mufflesSpeech()) {
+            // Mouth occupied (cheeks full or lips gripping an item): chatter stays silent and every other line comes out as a muffled interjection.
             actualEvent = ReactionSpeech.mouthMuffled(basePriority);
             if (actualEvent.isEmpty()) return said(outcome, false);
             choices = NativeDialogue.resolve(variant.dialogueSpecies(), tier, myon.quirk(), actualEvent, relation).choices();
