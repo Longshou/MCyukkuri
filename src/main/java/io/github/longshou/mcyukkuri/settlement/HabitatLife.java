@@ -301,7 +301,8 @@ public final class HabitatLife {
         seasonal.quarrelIfNeeded(value);
     }
     private boolean ready() {
-        return entity.isAlive()&&!entity.inert()&&!entity.isPassenger()&&!entity.profile().houseBody()&&!entity.isPanicking()&&!entity.isCommandPlaying()&&!entity.operations().active()
+        // A bout owns the body: home work (including the raid-pile check) waits for it to end.
+        return !entity.groupInteraction().active() && entity.isAlive()&&!entity.inert()&&!entity.isPassenger()&&!entity.profile().houseBody()&&!entity.isPanicking()&&!entity.isCommandPlaying()&&!entity.operations().active()
                 &&!entity.family().active()&&!entity.family().awaitingLanding()
                 &&!entity.life().isSleeping()&&!entity.isInWaterOrBubble()&&!entity.isOnFire()&&entity.life().mealTicks()==0
                 &&migrationAllowsWork()&&!entity.wintering().active()
