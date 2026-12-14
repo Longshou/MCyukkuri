@@ -8,10 +8,9 @@
     "composition": "existing-part-composition",
     "donors": [
       "cold",
-      "squeezed_frown",
-      "pressed_hidden"
+      "squeezed_frown"
     ],
-    "note": "existing-part composition (donors: cold, squeezed_frown, pressed_hidden): squeezed > < eyes, worried lowered brows, static glistening lower-eyelid tear sheen, cute wavy shivering mouth (no teeth), pale blushless cheeks"
+    "note": "existing-part composition (donors: cold, squeezed_frown): squeezed > < eyes, worried lowered brows, static glistening lower-eyelid tear sheen, cute wavy shivering mouth (no teeth), pale blushless cheeks"
   },
   "parts": {
     "face_eye_left": "expressions/parts/f0a73afebc16f9a314ae.png",
@@ -27,7 +26,7 @@
   },
   "sources": [],
   "status": "accepted",
-  "art": "Project design; existing-part composition (donors: cold, squeezed_frown, pressed_hidden)",
+  "art": "Project design; existing-part composition (donors: cold, squeezed_frown)",
   "aliases": [],
   "origin": "project design",
   "review_pair": null,

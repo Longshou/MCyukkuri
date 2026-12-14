@@ -125,7 +125,7 @@ public final class PetScenes {
                 endAction = "cower"; endFace = "horrified"; endLine = "";
             } else if (boldness >= 60 && obedience < 50) {
                 style = "proud";
-                reactAction = "puff"; reactFace = "cheek_puff"; reactLine = "badge_taken"; reactStyle = "proud";
+                reactAction = "puff"; reactFace = "puff_open"; reactLine = "badge_taken"; reactStyle = "proud";
                 endAction = "sulk"; endFace = "pursed"; endLine = "";
             } else {
                 style = "attached";
@@ -136,7 +136,7 @@ public final class PetScenes {
             double insistence = SocialDisposition.insistence(p, esteem, wariness, bond);
             if ((insistence >= .2 || boldness >= 55) && fear < 45) {
                 style = "stray_cling";
-                reactAction = "puff"; reactFace = "cheek_puff"; reactLine = "badge_taken"; reactStyle = "cocky";
+                reactAction = "puff"; reactFace = "puff_open"; reactLine = "badge_taken"; reactStyle = "cocky";
                 endAction = "sulk"; endFace = "angry_stare"; endLine = "";
                 stepAway = true;
             } else {

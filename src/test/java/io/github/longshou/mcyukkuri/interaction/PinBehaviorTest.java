@@ -59,7 +59,7 @@ final class PinBehaviorTest {
         assertTrue(neutralRelief.relief() >= 4f);
 
         for (var outcome : List.of(hurt, stoicHurt, fearful, trusted, neutralRelief)) {
-            assertNotEquals("pressed_hidden", outcome.face(), "never force closed-eye pressed_hidden");
+            assertNotEquals("squeezed_frown", outcome.face(), "never force the restraint-frame face");
             assertNotEquals(FaceMood.NEUTRAL, FaceMood.of(outcome.face()), "face must exist in FaceMood: " + outcome.face());
         }
     }

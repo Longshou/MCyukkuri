@@ -18,14 +18,13 @@ export function sampleTimeline(track, clips, seconds, expression) {
     const time = elapsed * step.tempo;
     const clip = clips[step.clip];
     const clipTime = clip.loop ? time % clip.duration : Math.min(time, clip.duration);
-    const face = expression === 'auto'
-        ? step.faces.findLast(([when]) => when <= elapsed)?.[1]
-          ?? clip.faces.find(([start, end]) => clipTime >= start && clipTime < end)?.[2]
-          ?? 'neutral'
-        : expression;
+    const cue = step.faces.findLast(([when]) => when <= elapsed);
+    const span = clip.faces.find(([start, end]) => clipTime >= start && clipTime < end);
+    const face = expression === 'auto' ? cue?.[1] ?? span?.[2] ?? 'neutral' : expression;
+    const faceSeconds = expression === 'auto' ? elapsed - (cue?.[0] ?? (span?.[0] ?? 0) / step.tempo) : seconds;
     const pairStage = step.stance && {kind: step.stance, elapsed: seconds - step.stanceStart,
         progress: Math.min(1, elapsed / (step.end - step.start))};
-    return {clip: step.clip, time, intensity: step.intensity, face, caption: step.caption, scratch: step.scratch, pairStage,
+    return {clip: step.clip, time, intensity: step.intensity, face, faceSeconds, caption: step.caption, scratch: step.scratch, pairStage,
             emote: step.emote, stepSeconds: elapsed};
 }
 
@@ -45,12 +44,13 @@ export function leakSteps(steps, leak, end = leak.beat.endAt) {
     return staged;
 }
 
-export function textureFace(data, model, face, seconds) {
+export function textureFace(data, face, seconds, faceSeconds) {
     const selected = face;
     const animation = data.faceAnimations[selected];
     if (!animation) return selected;
     const cycle = animation.frame_ticks.reduce((sum, ticks) => sum + ticks, 0);
-    let tick = Math.floor(seconds * 20) % cycle;
+    const elapsed = Math.floor((animation.hold_last ? faceSeconds : seconds) * 20);
+    let tick = animation.hold_last ? Math.min(elapsed, cycle - 1) : elapsed % cycle;
     for (const [index, ticks] of animation.frame_ticks.entries()) {
         if (tick < ticks) return animation.frames[index];
         tick -= ticks;

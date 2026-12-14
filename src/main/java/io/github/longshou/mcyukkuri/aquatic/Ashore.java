@@ -79,7 +79,7 @@ final class Ashore implements Intent {
     /** The young a call is meant for (a {@link Purpose#CALL} only): it comes aboard by its own way from the bank. */
     private final UUID calling;
     private long callUntil;
-    private boolean callingStarted, givingUp;
+    private boolean callingStarted, answered, givingUp;
     private Waters.Edge landing;
     /** How many times running a landing has failed at the very same stand, across separate come_ashore attempts (an episode
      *  forgets its own {@link #tried} set, so without this a persistently wedged dock would be retried forever): at this many she
@@ -239,7 +239,7 @@ final class Ashore implements Intent {
             // Paddled in against the bank, she lets the hull come to rest before anyone leaves it: a hop off is judged, and taken,
             // from a hull lying still. One bounded wait per docking; when it ends she goes on.
             if (docked() && !Waters.moored(hat) && settledAt.add(landing.stand()))
-                return List.of(() -> new Step.Wait(() -> Waters.moored(hat), WAIT, Behaviors.BOAT_CALL));
+                return List.of(() -> new Step.Wait(() -> Waters.moored(hat), WAIT, Behaviors.BOAT_DRIFT));
             // A hungry head rider is out of her mouth's reach and is fed on the bank, where the hull's stores are out of it too: with her
             // mouth free she takes one portion from the stores now, the care food she lands with (a busy mouth takes none).
             var portion = headFeedPortion(hat);
@@ -248,7 +248,8 @@ final class Ashore implements Intent {
             // A young of hers that leaves by its own power goes first, she after it (one at the brim place her own hop leaves from
             // would keep her aboard): with her way off, or docked, she waits while one has its own way ashore or is taking it.
             if ((canLand || docked()) && youngLeaving(hat))
-                return List.of(() -> new Step.Wait(() -> !youngLeaving(hat), WAIT, Behaviors.BOAT_CALL));
+                return List.of(() -> new Step.Wait(() -> !youngLeaving(hat),
+                        (int) Math.max(1, deadline() - owner.level().getGameTime()), Behaviors.BOAT_DRIFT));
             // No bank in hop reach: the hull is paddled in, with a stick or a free braid. A child hanging in her braid (carried through a
             // capsize, say) keeps it busy, so it is set down on the hull's place for it first: it weighs on the hull already (the load
             // rule judges a young she would add, and a full hull is exactly why she brings it ashore), so the set-down is the way to
@@ -267,11 +268,11 @@ final class Ashore implements Intent {
                     && Drive.failed(dependent, "follow_ashore") && reoffered.add(dependent.getUUID())) {
                 Drive.urgent(dependent, "aquatic");
                 return List.of(() -> new Step.Wait(() -> !Drive.failed(dependent, "follow_ashore") || youngLeaving(hat),
-                        REEVALUATE, Behaviors.BOAT_CALL));
+                        REEVALUATE, Behaviors.BOAT_DRIFT));
             }
             if (dependent != null && carryProblem == null) return grabStill(hat, dependent);
             if (held == null && dependent == null && youngAboard(hat))
-                return List.of(() -> new Step.Wait(() -> !youngAboard(hat), WAIT, Behaviors.BOAT_CALL));
+                return List.of(() -> new Step.Wait(() -> !youngAboard(hat), WAIT, Behaviors.BOAT_DRIFT));
             if (carryProblem != null) GameplayLog.limited(owner, "aquatic", "land.carry", WAIT,
                     "land without dependent child={} reason={}", dependent.getUUID(), carryProblem);
             // A young that hopped off first stands on the bank stand her own hop lands on (both leave from the same brim): she asks it
@@ -285,7 +286,7 @@ final class Ashore implements Intent {
                     GameplayLog.limited(owner, "aquatic", "land.stand_taken", CLEAR_WAIT, "land asks young to clear her landing stand child={} asked_moving={}",
                             onLanding.getUUID(), moving);
                     long until = owner.level().getGameTime() + CLEAR_WAIT;
-                    return List.of(() -> new Step.Wait(() -> landingOccupant(hat) == null || owner.level().getGameTime() >= until, CLEAR_WAIT + 20, Behaviors.BOAT_CALL));
+                    return List.of(() -> new Step.Wait(() -> landingOccupant(hat) == null || owner.level().getGameTime() >= until, CLEAR_WAIT + 20, Behaviors.BOAT_DRIFT));
                 }
                 Waters.setAside(hat, owner, exit);
                 GameplayLog.limited(owner, "aquatic", "land.stand_set_aside", CLEAR_WAIT, "land sets aside the stand a young holds child={} stand={}",
@@ -331,7 +332,7 @@ final class Ashore implements Intent {
             return List.of(() -> SurfaceApproach.arrived(owner, stand) ? null : new Step.Do(Walk.stand(stand, 1)),
                     () -> new Step.Do(new Grab(dependent)));
         }
-        if (youngAboard(hat)) return List.of(() -> new Step.Wait(() -> !youngAboard(hat), WAIT, Behaviors.BOAT_CALL));
+        if (youngAboard(hat)) return List.of(() -> new Step.Wait(() -> !youngAboard(hat), WAIT, null));
         // The young she landed with get their care beat once all are off the hull: warm parents call them along, cold or
         // starving ones only glance and hurry to the food (PD-08). Skip warm land-care when she landed for a capsize
         // severance verdict or while subdued/panicking (T1/E6/E7: never smile right before severing a child).
@@ -425,6 +426,16 @@ final class Ashore implements Intent {
         var child = callChild();
         if (hat == null || child == null || givingUp || !AquaticLife.aboard(owner, hat)) return null;
         if (child.isPassenger()) return List.of(() -> new Step.Wait(() -> true, 1, null));
+        if (answered) return List.of(() -> new Step.Wait(() -> {
+            if (child.isPassenger() || !child.isAlive()) return true;
+            if (owner.level().getGameTime() >= callUntil) {
+                givingUp = true;
+                GameplayLog.event(owner, "aquatic", "fetch call unanswered child={} distance={}",
+                        child.getUUID(), Math.round(owner.distanceTo(child)));
+                return true;
+            }
+            return false;
+        }, (int) Math.max(1, callUntil - owner.level().getGameTime()) + 40, null));
         // A hull pressed to the bank keeps her on its brim where turns are refused: she steps in to her seat first.
         var reseat = !reseated && Waters.brimAshore(hat, owner) == null ? Ferry.reseat(owner, hat) : null;
         reseated |= reseat != null;
@@ -460,6 +471,13 @@ final class Ashore implements Intent {
                 () -> new Step.Wait(() -> {
                     if (child.isPassenger() || !child.isAlive()) {
                         owner.family().endBeckon();
+                        return true;
+                    }
+                    if (owner.family().beckonRounds() > 0 && owner.family().beckonAnswered(child)) {
+                        answered = true;
+                        owner.family().endBeckon();
+                        GameplayLog.event(owner, "aquatic", "fetch call answered child={} distance={}",
+                                child.getUUID(), Math.round(owner.distanceTo(child)));
                         return true;
                     }
                     if (owner.level().getGameTime() >= until) {
@@ -640,7 +658,7 @@ final class Ashore implements Intent {
                     edge == null ? "no_bank_edge" : "out_of_reach", hat.getUUID(), AquaticGoal.form(hat),
                     Math.round(hat.distanceTo(owner) * 10) / 10.0});
         return new Step.Wait(() -> edge == null ? Waters.bankEdge(owner, hat) != null
-                : ContactGeometry.reachesHull(owner, hat, true, false) || beckoning.near(owner, hat), WAIT, Behaviors.BOAT_CALL);
+                : ContactGeometry.reachesHull(owner, hat, true, false) || beckoning.near(owner, hat), WAIT, null);
     }
 
     /** A hat on dry ground: walk up beside it (the family pickup's stand), then the closing action. */

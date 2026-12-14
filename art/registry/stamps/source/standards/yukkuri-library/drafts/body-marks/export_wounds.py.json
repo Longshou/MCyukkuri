@@ -4,7 +4,7 @@
   "path": "standards/yukkuri-library/drafts/body-marks/export_wounds.py",
   "args": [],
   "code": {
-    "preview/review/pose.js": "0a0a4d73fba93403d01fa6935fa127767fc1c7cc",
+    "preview/review/pose.js": "def13632c78e20fa119fb6c0c7e74f06abd18c02",
     "scripts/pose_client.cjs": "d652229fc017a7b51354d07c66d652adf54e1d9f",
     "scripts/pose_worker.cjs": "d7cd9dfe6a28b51376198f9533ef10c74dd9280d",
     "standards/yukkuri-library/drafts/body-marks/cavity.cjs": "a7c34199e860a4ab6ce539dd43b739a6188483eb",

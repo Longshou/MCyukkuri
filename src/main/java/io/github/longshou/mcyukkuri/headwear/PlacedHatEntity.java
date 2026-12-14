@@ -277,6 +277,8 @@ public final class PlacedHatEntity extends Entity implements PlacedHatView, Surf
         var captain = owner();
         return captain != null && captain.getVehicle() == this ? captain : null;
     }
+    /** The brim places this body plays from (the round hull also keeps its worn hat clear of the captain and the riders). */
+    public List<SeatTarget> playSeats(YukkuriEntity body, int limit) { return profile().surface().playSeats(this, body, limit); }
     @Override public List<SeatTarget> places(YukkuriEntity body, SeatTarget.Kind kind, int limit) {
         if (body.getUUID().equals(ownerYukkuri()) && kind != SeatTarget.Kind.CABIN) return List.of();
         if (kind == SeatTarget.Kind.BRIM) return hopStops(body).stream().map(p -> new SeatTarget(this, p, kind))

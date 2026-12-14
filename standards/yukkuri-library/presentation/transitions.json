@@ -59,11 +59,11 @@
   },
   "ladders": {
     "calming": [
-      {"faces": ["cry", "teary", "open_cry", "pressed_cry", "pressed_teary", "blank_cry", "blank_frown", "teary_frown", "teary_pant", "teary_tongue", "squeezed_cry_tears", "squeezed_frown", "impact_teary"], "steps": ["side_teary"]},
+      {"faces": ["cry", "teary", "open_cry", "pressed_cry", "pressed_teary", "blank_cry", "blank_frown", "teary_frown", "teary_pant", "teary_tongue", "squeezed_cry_tears", "squeezed_frown", "squeezed_sob", "impact_teary"], "steps": ["side_teary"]},
       {"faces": ["pin_cry", "tongue_cry"], "steps": ["teary", "side_teary"]},
       {"faces": ["puff_teary"], "steps": ["impact_teary", "side_teary"]},
-      {"faces": ["puff", "puff_open"], "steps": ["cheek_puff", "down_angry"], "long": ["cheek_puff", "down_angry", "hmph"]},
-      {"faces": ["angry", "angry_stare", "cheek_puff"], "steps": ["down_angry"], "long": ["down_angry", "hmph"]},
+      {"faces": ["puff"], "steps": ["puff_open", "down_angry"], "long": ["puff_open", "down_angry", "hmph"]},
+      {"faces": ["angry", "angry_stare", "puff_open"], "steps": ["down_angry"], "long": ["down_angry", "hmph"]},
       {"faces": ["horrified", "afraid", "surprise"], "steps": ["confused_small"]},
       {"faces": ["happy", "open_smile", "sparkle"], "steps": ["closed_smile"]}
     ],

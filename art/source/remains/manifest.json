@@ -2,7 +2,7 @@
   "status": "selected_for_runtime_pending_user_review",
   "source": "standards/yukkuri-library/drafts/remains",
   "exporter": "standards/yukkuri-library/drafts/remains/export.py",
-  "recipe_sha256": "336a4e39af3521350f543806f254ed8a045bd29ae79cfe59bfd9561610ab72d5",
+  "recipe_sha256": "8c78bc6ad0356da9a054502ccd3ae306c86d4c2f0756c5b0dd26a74d4b4fcb8e",
   "runtime_profile": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/remains_forms.json",
   "runtime_profile_sha256": "da890a557a7a0d61c78f5bb196548f17751382bcfd0327c92d4a88b66fe0e6a8",
   "files": {
@@ -46,7 +46,7 @@
       "source": "standards/yukkuri-library/drafts/remains/assembled/reimu/remains_frozen.png",
       "face": "cold",
       "face_source": "standards/yukkuri-library/assembled/reimu/textures/cold.png",
-      "sha256": "11f6fd462420928a9aa9ff8eef8a9bc09c77a80f1f5dbd5e43e2f8c3d0209409"
+      "sha256": "c43563255bbebf6d457afce1fa9b1ab4f265f925c790f2a8e39008513c6004eb"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/reimu/remains_sick.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/reimu/remains_sick.png",
@@ -118,7 +118,7 @@
       "source": "standards/yukkuri-library/drafts/remains/assembled/marisa/remains_frozen.png",
       "face": "cold",
       "face_source": "standards/yukkuri-library/assembled/marisa/textures/cold.png",
-      "sha256": "7ce9bc644442cb8912a945d5999299fb1444c0ef3938cf47db723476cc350116"
+      "sha256": "1543bfefb22b88e6e618197418560d236b704367b46e45cb94eb913938c7bb32"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/marisa/remains_sick.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/marisa/remains_sick.png",
@@ -190,7 +190,7 @@
       "source": "standards/yukkuri-library/drafts/remains/assembled/chen/remains_frozen.png",
       "face": "cold",
       "face_source": "standards/yukkuri-library/assembled/chen/textures/cold.png",
-      "sha256": "8f46599a86688faffc37e664626271f5af25775b2a5f710dcac1c070e7d7cc0d"
+      "sha256": "a579eaedab0689438ff7a54d40ebe3f78732141bb7b74ded7bcb5c14f030434c"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/chen/remains_sick.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/chen/remains_sick.png",
@@ -262,7 +262,7 @@
       "source": "standards/yukkuri-library/drafts/remains/assembled/alice/remains_frozen.png",
       "face": "cold",
       "face_source": "standards/yukkuri-library/assembled/alice/textures/cold.png",
-      "sha256": "8a3d17bf3a68450bed2609a160ea96bc097c32f6a68e041e20e8a053fc9780c4"
+      "sha256": "1614eea104c272a25c8002058aabab30b1e4a674b94b4e951df84c141c04f66b"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/alice/remains_sick.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/alice/remains_sick.png",
@@ -334,7 +334,7 @@
       "source": "standards/yukkuri-library/drafts/remains/assembled/patchouli/remains_frozen.png",
       "face": "cold",
       "face_source": "standards/yukkuri-library/assembled/patchouli/textures/cold.png",
-      "sha256": "cef4b1460f18c34319a649f17b32b47ede86697fad8b9a5ca7f0815fc9c34900"
+      "sha256": "5a70c4a93c907ec218a7171c6e55caabb4e6fe0d625f11dee10231bbd5a36317"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/remains_sick.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/patchouli/remains_sick.png",
@@ -406,7 +406,7 @@
       "source": "standards/yukkuri-library/drafts/remains/assembled/marisa_tsumuri/remains_frozen.png",
       "face": "cold",
       "face_source": "standards/yukkuri-library/assembled/marisa_tsumuri/textures/cold.png",
-      "sha256": "bda4bd236018b93585980d7525d64ad4270d54e01f37e3e59d859e399d8fef86"
+      "sha256": "24e2a713e84b90a4d5aa7d5c22c3fa29990adca9b8c3463b257f14f336e08276"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/marisa_tsumuri/remains_sick.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/marisa_tsumuri/remains_sick.png",
@@ -478,7 +478,7 @@
       "source": "standards/yukkuri-library/drafts/remains/assembled/reimu_wasa/remains_frozen.png",
       "face": "cold",
       "face_source": "standards/yukkuri-library/assembled/reimu/textures/cold.png",
-      "sha256": "b57288f0f2d79b51c48c2993ac568998f0e747fedbdf658f56bfff0bfd318ce0"
+      "sha256": "cad638645d497cc0ea2222404729481163e963253a7ca58eb105eac73370ec14"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa/remains_sick.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/reimu_wasa/remains_sick.png",
@@ -550,7 +550,7 @@
       "source": "standards/yukkuri-library/drafts/remains/assembled/reimu_deibu/remains_frozen.png",
       "face": "cold",
       "face_source": "standards/yukkuri-library/assembled/reimu/textures/cold.png",
-      "sha256": "5a64f11658010b386292c56fae9730e3f22c6078957a2ea2d4b542c7a8e63b40"
+      "sha256": "47a36a5d29582241a5ec835177391899fd6bbc51cd1d27686a1052a2f9e92584"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/reimu_deibu/remains_sick.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/reimu_deibu/remains_sick.png",
@@ -622,7 +622,7 @@
       "source": "standards/yukkuri-library/drafts/remains/assembled/reimu_wasa_deibu/remains_frozen.png",
       "face": "cold",
       "face_source": "standards/yukkuri-library/assembled/reimu/textures/cold.png",
-      "sha256": "b57288f0f2d79b51c48c2993ac568998f0e747fedbdf658f56bfff0bfd318ce0"
+      "sha256": "cad638645d497cc0ea2222404729481163e963253a7ca58eb105eac73370ec14"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa_deibu/remains_sick.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/reimu_wasa_deibu/remains_sick.png",
@@ -694,7 +694,7 @@
       "source": "standards/yukkuri-library/drafts/remains/assembled/remilia/remains_frozen.png",
       "face": "cold",
       "face_source": "standards/yukkuri-library/expressions/presets/cold.json",
-      "sha256": "9c51c62995188794dcc997a645457e0cecbc9fd5cbb6ad748b996bd1b1b8fc75"
+      "sha256": "b05c56b2d4eec55a6398b5cf97a232b2e7523fe10779dcf1e2a9ad01e721f318"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/remilia/remains_sick.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/remilia/remains_sick.png",
@@ -766,7 +766,7 @@
       "source": "standards/yukkuri-library/drafts/remains/assembled/flandre/remains_frozen.png",
       "face": "cold",
       "face_source": "standards/yukkuri-library/expressions/presets/cold.json",
-      "sha256": "5730ed9e57dc44f99dfd2d9427ebbfcc9dceeff188ed095436e4ebc2bf8253b0"
+      "sha256": "f02f2f107582587cdde5d23facfc6f141d93c728c5d07b872c9fa91471f8e103"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/flandre/remains_sick.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/flandre/remains_sick.png",

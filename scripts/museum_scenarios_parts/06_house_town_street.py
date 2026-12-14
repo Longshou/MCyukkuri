@@ -357,7 +357,7 @@ def _rule_owner(mask):
 _PENANCE_BEAT = re.compile(r'\[rules\][^\n]*? t=(\d+) [^\n]*penance beat=(\w+) face=(\S+) declared=(\S+) line=(\S+) spoke=(\w+) '
                            r'clip=(\S+) declaredClip=(\S+) entrance=(\w+) rule=(\S+)')
 # Faces of pleasure and pout: nothing between the catch (or the bow) and the owner's answer may show one.
-_PLEASED_OR_POUTING = {'happy', 'open_smile', 'satisfied', 'smug', 'closed_smile', 'pursed', 'angry', 'cheek_puff', 'puff', 'sneer',
+_PLEASED_OR_POUTING = {'happy', 'open_smile', 'satisfied', 'smug', 'closed_smile', 'pursed', 'angry', 'puff_open', 'puff', 'sneer',
                        'hmph', 'blank_happy', 'flushed_smile', 'sukkiri_grin', 'sukkiri_smug'}
 # Lines of the interrogation performances (docs/features/care-and-life.md). Their dialogue lines come from a separate dialogue package: until
 # it lands the events are silent, so a beat with one of them is not required to have been voiced (set True once the lines exist).
@@ -1425,8 +1425,8 @@ def arc_boast_check(log, trace, mother):
     afraid_beat = beats[-3]
     if afraid_beat[4] != 'sukkiri_boast_shock' or afraid_beat[5] != 'true':
         return f'Expected voiced sukkiri_boast_shock on afraid beat, got {afraid_beat}'
-    if re.search(r'sukkiri_defiant', log) or any(beat[2] == 'cheek_puff' for beat in beats):
-        return 'Boast branch must never use legacy defiant talk-back or cheek_puff'
+    if re.search(r'sukkiri_defiant', log) or any(beat[2] == 'puff_open' for beat in beats):
+        return 'Boast branch must never use legacy defiant talk-back or puff_open'
     return _pleased_between(trace, _answer_tick(log) + 2, beats[-1][0], mother)
 
 

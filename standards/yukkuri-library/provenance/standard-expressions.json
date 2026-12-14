@@ -2,7 +2,7 @@
   "status": "approved",
   "date": "2026-09-12",
   "user_confirmation": "作为标准表情保存吧",
-  "count": 112,
+  "count": 111,
   "entries": [
     {
       "id": "neutral",
@@ -576,12 +576,6 @@
       "code": "F05",
       "label": "闪亮眼",
       "preset": "expressions/presets/sparkle.json"
-    },
-    {
-      "id": "pressed_hidden",
-      "code": "N072",
-      "label": "被压遮挡",
-      "preset": "expressions/presets/pressed_hidden.json"
     },
     {
       "id": "drink_lap",
@@ -1567,7 +1561,7 @@
   ],
   "baseline": "archive/expression-standard-2026-09-12/before.json",
   "file_sha256": {
-    "expressions/presets/mouth_full_worried.json": "dd9058903ca41de5d523fbd9f9b353f45a210f373893e98d900587a2cc0795d1",
-    "expressions/thumbnails/mouth_full_worried.png": "10a88b3fe301fd75b29c586afb99d1620e066d757651456963bb66d48b235bcb"
+    "expressions/presets/mouth_full_worried.json": "7bd2f4904afc669d2ba85cbd626cb71e217b0ba0effaf82f7936ac523e15db16",
+    "expressions/thumbnails/mouth_full_worried.png": "c8bab2e2ff683aa1c8c1fbb5653c41a274a6006d5cfd2c50bc7eff5a3b8c58da"
   }
 }

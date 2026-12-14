@@ -322,7 +322,7 @@ class ContestOddsTest {
         for (int b = 0; b <= 100; b += 10) {
             for (int c = 0; c <= 100; c += 25) {
                 for (int f = 0; f <= 100; f += 25) {
-                    assertFalse("cheek_puff".equals(ContestOdds.contestLoserFace(b, c, f)));
+                    assertFalse("puff_open".equals(ContestOdds.contestLoserFace(b, c, f)));
                 }
             }
         }

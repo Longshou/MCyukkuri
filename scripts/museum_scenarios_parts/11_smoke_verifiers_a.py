@@ -740,7 +740,7 @@ def _verify_doll_snatch(window):
                 return f'{thief}: set_down is not the doll left at its own nest: {down}'
             return _keepsake_set_down_problem(down[5])
 
-    return (lane(_snatch_thief_a, _snatch_victim_a, 'angry', 'puff_back', 'cheek_puff', 'doll_snatch_defy', homeward=False)
+    return (lane(_snatch_thief_a, _snatch_victim_a, 'angry', 'puff_back', 'puff_open', 'doll_snatch_defy', homeward=False)
             or lane(_snatch_thief_b, _snatch_victim_b, 'teary', 'flee', 'surprise', 'doll_snatch_flee', homeward=True))
 
 
@@ -750,7 +750,7 @@ _smoke(_doll_snatch, 6400, [
     rf'\[keepsake\][^\n]*uuid={_snatch_thief_a} [^\n]*beat=grab shown=smug declared=smug line=none where=ground dolls=2 ',
     rf'\[social\][^\n]*uuid={_snatch_victim_a} [^\n]*aftermath what=doll taker={_snatch_thief_a} face=angry ',
     rf'\[keepsake\][^\n]*uuid={_snatch_victim_a} [^\n]*beat=robbed shown=angry declared=angry line=doll_stolen where=ground ',
-    rf'\[keepsake\][^\n]*uuid={_snatch_victim_a} [^\n]*beat=answer shown=cheek_puff declared=cheek_puff line=doll_snatch_defy where=peer ',
+    rf'\[keepsake\][^\n]*uuid={_snatch_victim_a} [^\n]*beat=answer shown=puff_open declared=puff_open line=doll_snatch_defy where=peer ',
     rf'\[keepsake\][^\n]*uuid={_snatch_victim_a} [^\n]*answer speech decision=puff_back event=doll_snatch_defy spoken=true\b',
     rf'\[body\][^\n]*uuid={_snatch_thief_a} [^\n]*mouth drop item=mcyukkuri:reimu_doll count=1 purpose=KEEPSAKE ',
     # PK-20: the puffed thief answers by its own stats at once (never ignored), and the answer shows as a puff clip, not only a face.

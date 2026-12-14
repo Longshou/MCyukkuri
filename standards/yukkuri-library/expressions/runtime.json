@@ -26,8 +26,7 @@
       ],
       "legacy_faces": [
         "afraid",
-        "cheek_puff",
-        "chewing_closed",
+        "afraid_b",
         "leak_flow",
         "leak_startle",
         "remains_burned",
@@ -40,6 +39,7 @@
         "remains_starved",
         "remains_violent",
         "sad",
+        "squeezed_sob",
         "state_recover"
       ],
       "retained_textures": {
@@ -97,8 +97,7 @@
       ],
       "legacy_faces": [
         "afraid",
-        "cheek_puff",
-        "chewing_closed",
+        "afraid_b",
         "leak_flow",
         "leak_startle",
         "remains_burned",
@@ -110,7 +109,8 @@
         "remains_sick",
         "remains_starved",
         "remains_violent",
-        "sad"
+        "sad",
+        "squeezed_sob"
       ],
       "retained_textures": {
         "neutral": "art/source/rounded-runtime/chen/textures/neutral.png",
@@ -168,11 +168,11 @@
       ],
       "legacy_faces": [
         "afraid",
-        "cheek_puff",
-        "chewing_closed",
+        "afraid_b",
         "leak_flow",
         "leak_startle",
-        "sad"
+        "sad",
+        "squeezed_sob"
       ],
       "retained_textures": {
         "neutral": "art/source/rare-forms-runtime/chen_longtail/textures/neutral.png",
@@ -223,11 +223,11 @@
       ],
       "legacy_faces": [
         "afraid",
-        "cheek_puff",
-        "chewing_closed",
+        "afraid_b",
         "leak_flow",
         "leak_startle",
-        "sad"
+        "sad",
+        "squeezed_sob"
       ],
       "retained_textures": {
         "neutral": "art/source/rare-forms-runtime/chen_longtail/textures/neutral.png",
@@ -270,8 +270,7 @@
       "legacy_faces": [
         "afraid",
         "biting",
-        "cheek_puff",
-        "chewing_closed",
+        "afraid_b",
         "leak_flow",
         "leak_startle",
         "remains_burned",
@@ -283,7 +282,8 @@
         "remains_sick",
         "remains_starved",
         "remains_violent",
-        "sad"
+        "sad",
+        "squeezed_sob"
       ],
       "retained_textures": {
         "neutral": "art/source/standard-runtime/flandre/textures/neutral.png",
@@ -330,11 +330,11 @@
       ],
       "legacy_faces": [
         "afraid",
-        "cheek_puff",
-        "chewing_closed",
+        "afraid_b",
         "leak_flow",
         "leak_startle",
-        "sad"
+        "sad",
+        "squeezed_sob"
       ],
       "retained_textures": {
         "neutral": "art/source/standard-runtime/house_marisa/textures/neutral.png",
@@ -374,11 +374,11 @@
       ],
       "legacy_faces": [
         "afraid",
-        "cheek_puff",
-        "chewing_closed",
+        "afraid_b",
         "leak_flow",
         "leak_startle",
-        "sad"
+        "sad",
+        "squeezed_sob"
       ],
       "retained_textures": {
         "neutral": "art/source/standard-runtime/house_reimu/textures/neutral.png",
@@ -421,8 +421,7 @@
       ],
       "legacy_faces": [
         "afraid",
-        "cheek_puff",
-        "chewing_closed",
+        "afraid_b",
         "leak_flow",
         "leak_startle",
         "remains_burned",
@@ -434,7 +433,8 @@
         "remains_sick",
         "remains_starved",
         "remains_violent",
-        "sad"
+        "sad",
+        "squeezed_sob"
       ],
       "retained_textures": {
         "neutral": "art/source/rounded-runtime/marisa/textures/neutral.png",
@@ -486,11 +486,11 @@
       ],
       "legacy_faces": [
         "afraid",
-        "cheek_puff",
-        "chewing_closed",
+        "afraid_b",
         "leak_flow",
         "leak_startle",
-        "sad"
+        "sad",
+        "squeezed_sob"
       ],
       "retained_textures": {
         "neutral": "art/source/standard-runtime/house_marisa/textures/neutral.png",
@@ -532,11 +532,11 @@
       ],
       "legacy_faces": [
         "afraid",
-        "cheek_puff",
-        "chewing_closed",
+        "afraid_b",
         "leak_flow",
         "leak_startle",
-        "sad"
+        "sad",
+        "squeezed_sob"
       ],
       "retained_textures": {
         "neutral": "art/source/rounded-runtime/marisa/textures/neutral.png",
@@ -584,11 +584,11 @@
       ],
       "legacy_faces": [
         "afraid",
-        "cheek_puff",
-        "chewing_closed",
+        "afraid_b",
         "leak_flow",
         "leak_startle",
-        "sad"
+        "sad",
+        "squeezed_sob"
       ],
       "retained_textures": {
         "neutral": "art/source/rare-forms-runtime/marisa_kotatsu/textures/neutral.png",
@@ -635,11 +635,11 @@
       ],
       "legacy_faces": [
         "afraid",
-        "cheek_puff",
-        "chewing_closed",
+        "afraid_b",
         "leak_flow",
         "leak_startle",
-        "sad"
+        "sad",
+        "squeezed_sob"
       ],
       "retained_textures": {
         "neutral": "art/source/rounded-runtime/marisa/textures/neutral.png",
@@ -685,8 +685,7 @@
       ],
       "legacy_faces": [
         "afraid",
-        "cheek_puff",
-        "chewing_closed",
+        "afraid_b",
         "leak_flow",
         "leak_startle",
         "remains_burned",
@@ -698,7 +697,8 @@
         "remains_sick",
         "remains_starved",
         "remains_violent",
-        "sad"
+        "sad",
+        "squeezed_sob"
       ],
       "retained_textures": {
         "neutral": "art/source/rounded-runtime/marisa_tsumuri/textures/neutral.png",
@@ -758,11 +758,11 @@
       "legacy_faces": [
         "afraid",
         "alice_agitated",
-        "cheek_puff",
-        "chewing_closed",
+        "afraid_b",
         "leak_flow",
         "leak_startle",
         "sad",
+        "squeezed_sob",
         "state_recover"
       ],
       "retained_textures": {
@@ -819,11 +819,11 @@
       "legacy_faces": [
         "afraid",
         "alice_agitated",
-        "cheek_puff",
-        "chewing_closed",
+        "afraid_b",
         "leak_flow",
         "leak_startle",
         "sad",
+        "squeezed_sob",
         "state_recover"
       ],
       "retained_textures": {
@@ -875,8 +875,7 @@
       ],
       "legacy_faces": [
         "afraid",
-        "cheek_puff",
-        "chewing_closed",
+        "afraid_b",
         "leak_flow",
         "leak_startle",
         "remains_burned",
@@ -888,7 +887,8 @@
         "remains_sick",
         "remains_starved",
         "remains_violent",
-        "sad"
+        "sad",
+        "squeezed_sob"
       ],
       "retained_textures": {
         "neutral": "art/source/rounded-runtime/patchouli/textures/neutral.png",
@@ -943,8 +943,7 @@
       ],
       "legacy_faces": [
         "afraid",
-        "cheek_puff",
-        "chewing_closed",
+        "afraid_b",
         "leak_flow",
         "leak_startle",
         "remains_burned",
@@ -956,7 +955,8 @@
         "remains_sick",
         "remains_starved",
         "remains_violent",
-        "sad"
+        "sad",
+        "squeezed_sob"
       ],
       "retained_textures": {
         "neutral": "art/source/rounded-runtime/reimu/textures/neutral.png",
@@ -1008,11 +1008,11 @@
       ],
       "legacy_faces": [
         "afraid",
-        "cheek_puff",
-        "chewing_closed",
+        "afraid_b",
         "leak_flow",
         "leak_startle",
-        "sad"
+        "sad",
+        "squeezed_sob"
       ],
       "retained_textures": {
         "neutral": "art/source/standard-runtime/house_reimu/textures/neutral.png",
@@ -1055,8 +1055,7 @@
       ],
       "legacy_faces": [
         "afraid",
-        "cheek_puff",
-        "chewing_closed",
+        "afraid_b",
         "leak_flow",
         "leak_startle",
         "remains_burned",
@@ -1068,7 +1067,8 @@
         "remains_sick",
         "remains_starved",
         "remains_violent",
-        "sad"
+        "sad",
+        "squeezed_sob"
       ],
       "retained_textures": {
         "neutral": "art/source/rounded-runtime/reimu_deibu/textures/confused.png",
@@ -1121,11 +1121,11 @@
       ],
       "legacy_faces": [
         "afraid",
-        "cheek_puff",
-        "chewing_closed",
+        "afraid_b",
         "leak_flow",
         "leak_startle",
-        "sad"
+        "sad",
+        "squeezed_sob"
       ],
       "retained_textures": {
         "neutral": "art/source/rounded-runtime/reimu/textures/neutral.png",
@@ -1169,11 +1169,11 @@
       ],
       "legacy_faces": [
         "afraid",
-        "cheek_puff",
-        "chewing_closed",
+        "afraid_b",
         "leak_flow",
         "leak_startle",
-        "sad"
+        "sad",
+        "squeezed_sob"
       ],
       "retained_textures": {
         "neutral": "art/source/rounded-runtime/reimu/textures/neutral.png",
@@ -1217,8 +1217,7 @@
       ],
       "legacy_faces": [
         "afraid",
-        "cheek_puff",
-        "chewing_closed",
+        "afraid_b",
         "leak_flow",
         "leak_startle",
         "remains_burned",
@@ -1230,7 +1229,8 @@
         "remains_sick",
         "remains_starved",
         "remains_violent",
-        "sad"
+        "sad",
+        "squeezed_sob"
       ],
       "retained_textures": {
         "neutral": "art/source/rounded-runtime/reimu/textures/neutral.png",
@@ -1284,8 +1284,7 @@
       ],
       "legacy_faces": [
         "afraid",
-        "cheek_puff",
-        "chewing_closed",
+        "afraid_b",
         "leak_flow",
         "leak_startle",
         "remains_burned",
@@ -1297,7 +1296,8 @@
         "remains_sick",
         "remains_starved",
         "remains_violent",
-        "sad"
+        "sad",
+        "squeezed_sob"
       ],
       "retained_textures": {
         "neutral": "art/source/rounded-runtime/reimu_deibu/textures/confused.png",
@@ -1346,8 +1346,7 @@
       "legacy_faces": [
         "afraid",
         "biting",
-        "cheek_puff",
-        "chewing_closed",
+        "afraid_b",
         "leak_flow",
         "leak_startle",
         "remains_burned",
@@ -1359,7 +1358,8 @@
         "remains_sick",
         "remains_starved",
         "remains_violent",
-        "sad"
+        "sad",
+        "squeezed_sob"
       ],
       "retained_textures": {
         "neutral": "art/source/standard-runtime/remilia/textures/neutral.png",

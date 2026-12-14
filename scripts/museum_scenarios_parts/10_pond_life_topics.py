@@ -169,8 +169,8 @@ def rain_ashore_prompt(window, who):
     if int(s[1]) - int(m[1]) > 30:
         return f'come_ashore began {int(s[1]) - int(m[1])} ticks after the rain reaction (the weather pull must not wait out the sustain)'
     after = window[m.start() + s.end():]
-    if re.search(rf'\[action\][^\n]*uuid={who}[^\n]* end id=await outcome=BLOCKED[^\n]* why=boat_call\b', after):
-        return 'the captain waited out a bank wait that timed out (boat_call) instead of changing the landing'
+    if re.search(rf'\[action\][^\n]*uuid={who}[^\n]* end id=await outcome=BLOCKED[^\n]* why=boat_drift\b', after):
+        return 'the captain waited out a bank wait that timed out (boat_drift) instead of changing the landing'
     # A failed landing may move her on (cruise changes the hull's region, which reopens the desire); it must not stay there.
     for cruise in re.finditer(rf'\[intent\][^\n]*uuid={who} t=(\d+)[^\n]* start id=cruise\b', after):
         if not re.search(rf'\[intent\][^\n]*uuid={who} t=(\d+)[^\n]* start id=come_ashore\b', after[cruise.end():]) or                 int(re.search(rf'\[intent\][^\n]*uuid={who} t=(\d+)[^\n]* start id=come_ashore\b', after[cruise.end():])[1]) - int(cruise[1]) > 60:
@@ -256,6 +256,15 @@ def kid_play_shelter(window):
     if not (c2_calm < c1_calm):
         return f'bold c2 did not calm before timid c1 (c2={c2_calm} c1={c1_calm})'
     after_calm = window[m_c1_heard.end() + m_c1_calm.end():]
+    a = _uuid_text('kid_boat_play', 'a')
+    landed = re.search(rf'\[intent\][^\n]*uuid={a}[^\n]* end id=come_ashore result=DONE\b', window)
+    clock = re.search(rf'\[family\][^\n]*uuid={a}[^\n]* child search clock started\b', window)
+    # She must not call for young she watched go ashore instead of landing with them (or while still landing with them). Once the
+    # landing is done and she has gone back aboard and left, the ordinary separation clock runs again if contact is not renewed.
+    if clock is not None and (landed is None or clock.start() < landed.start()):
+        return 'the captain raised a lost-child search for young she watched go ashore'
+    if landed is not None:
+        return None
     lifted_to_head = re.search(rf'\[aquatic\][^\n]* care transfer end kind=shelter_young child={c1} result=DONE released=true ground=false head=true\b', window[m_c1_heard.end():])
     if lifted_to_head:
         if not re.search(rf'\[aquatic\][^\n]*uuid={c1}[^\n]* play kind=hat_cradle start spot=head reason=head_dry\b', after_calm):
@@ -264,11 +273,15 @@ def kid_play_shelter(window):
         return 'c1 did not return to brim play after the storm passed'
 
 
+# The scripted pond strike's bolt carries this tag: the storm-clearing check reacts only to it, never to a natural or other bolt.
+_KID_STRIKE = 'kid_boat_play_strike'
+
 pond('kid_boat_play', '赤油在帽檐玩耍，打雷躲避', '赤油在帽檐玩耍，打雷躲避',
      '静水亲帽停在离岸十四格的水面，胆大的亲油坐在船长位置面朝船首，帽里没有木棍（她只能用辫子慢慢划）、有四份苹果；两只赤油都已学会短跳，个头小些的胆小那只在舱内（舱内能转身的位置只容得下它这么大）、胆大的在头顶，都已吃饱。'
      '舱内那只先跳上帽檐，辫子朝外对着水面拍水（亲油划桨时改成学划水）；头顶那只安静静坐。'
-     '第 8 秒起天暗下雨：帽船露天，舱口和帽檐都淋得到雨，两只赤油都按自己淋到的雨躲——胆小的舱内那只先露出受惊表情说 `rain_run`，舱内还有它自己的空位，就跳回舱里缩身；亲油（沉稳的船长）淋到自己的耐雨量就转向岸边（她不等孩子的雷，赶紧带全家躲雨），头顶那只淋到雨而舱内容不下它：从她头顶跳到她无辫一侧的帽檐位，挨着她瑟瑟发抖（`kid_brim_huddle`），她改演护住它的 `boat_shelter` 并继续划向岸边、不在座位上转身；雷声里它在帽檐上躲雷，雷声过后雨还在则回到依偎，靠岸系泊后跟她上岸；雨起约 20–30 秒后远处池塘水面真实落雷（不伤人不引火）：两只听到雷声后按各自胆量改演受惊表情与台词，胆大那只仍在头顶缩身；落雷后雨势渐收，雨一停，胆大那只先舒气平静；舱里的胆小那只按自己更长的雷声余量稍晚才平静，然后跳回帽檐继续玩耍。空手右击赤油看问候',
-     '约 45 秒；可按「附近落雷」再看受惊',
+     '第 8 秒起天暗下雨：帽船露天，舱口和帽檐都淋得到雨，两只赤油都按自己淋到的雨躲——胆小的舱内那只先露出受惊表情说 `rain_run`，舱内还有它自己的空位，就跳回舱里缩身；亲油（沉稳的船长）淋到自己的耐雨量就转向岸边（她不等孩子的雷，赶紧带全家躲雨），头顶那只淋到雨而舱内容不下它：从她头顶跳到她无辫一侧的帽檐位，挨着她瑟瑟发抖（`kid_brim_huddle`），她改演护住它的 `boat_shelter` 并继续划向岸边、不在座位上转身；雷声里它在帽檐上躲雷，雷声过后雨还在则回到依偎；雨起后远处池塘水面真实落雷（不伤人不引火；亲油划离落点的快慢决定第几次重试落下）：两只听到雷声后按各自胆量改演受惊表情与台词，胆大那只仍在头顶缩身；落雷后约 5 秒转晴，雨一停，胆大那只先舒气平静；舱里的胆小那只按自己更长的雷声余量稍晚才平静。'
+     '帽船靠岸停稳后两只先后跳上岸，亲油等它们离开后也跟着上岸，不为亲眼看着上岸的孩子起找娃警报（上岸以后她再出海离开时，按通常的亲子分隔规则：超过目击宽限仍没有重新看见或听见孩子才起找娃计时）。空手右击赤油看问候',
+     '约 1 分钟；可按「附近落雷」再看受惊',
      [yk('marisa', bank_dx(0), 0, 'a', aquatic=True, yaw=-90, lead=True, friendliness=100, boldness=100,
          uuid=uid('kid_boat_play', 'a'), **pair_ready()),
       # 0.16: the cabin in front of the seated captain has a place where a young can turn round (hair included) up to about this
@@ -280,17 +293,26 @@ pond('kid_boat_play', '赤油在帽檐玩耍，打雷躲避', '赤油在帽檐�
       afloat_now('a', water_at(0, 14), True, sel_all('crew'), food=4, stick=False)],
      vantage=(-2, 2, -105, 16),
      late=['schedule function mcylab:util/weather_thunder 120t replace',
-           Retry('execute positioned ~12 ~-1 ~ unless entity @e[distance=..8] run summon minecraft:lightning_bolt ~ ~ ~',
+           # The strike retry lands the bolt once the boat has left the 8-block radius round the strike point; its twin check runs on
+           # the very same ticks right after it (TimerQueue keeps same-tick order), sees the bolt it just summoned — tagged, so an
+           # unrelated bolt can never end the storm — and schedules the clear 100 ticks after the actual clap, replacing this
+           # fallback. The storm therefore outlasts the thunder whatever the captain's pace, and the sky clears well before the boat
+           # lands (a storm still raining on the shore would send the landed young under cover). The fallback only fires if no
+           # strike ever succeeds.
+           'schedule function mcylab:util/weather_clear 1100t replace',
+           Retry(f'execute positioned ~12 ~-1 ~ unless entity @e[distance=..8] run summon minecraft:lightning_bolt ~ ~ ~ {{Tags:["{_KID_STRIKE}"]}}',
                  sel('a'), tries=16, every=50, first=300),
-           'schedule function mcylab:util/weather_clear 520t replace'],
+           Retry(f'execute if entity @e[type=minecraft:lightning_bolt,tag={_KID_STRIKE},distance=..96] run schedule function mcylab:util/weather_clear 100t replace',
+                 sel('a'), tries=16, every=50, first=300)],
      note='日志：舱内赤油自己 hop 上帽檐 → [aquatic] play kind=kid_brim_splash start spot=brim reason=brim_water braid_out=true（亲油在划桨时是 kind=kid_mimic_paddle reason=captain_paddle，两者都是水上动作）'
           '→ 头顶那只 play kind=hat_cradle start spot=head reason=head_dry（静坐，不做水上动作）。'
           '第 8 秒转雷暴（起雨预警）：帽船露天，帽檐那只先按自己淋到的雨受惊，[aquatic] rain reaction（teary/rain_run）→ [choreo] beat=rain_hide（face==declared）→ 舱内还有它的空位，play return inside place=cabin reason=fear:rain 后跳回舱里缩身；亲油自己的 rain reaction（neutral/rain_run，reason=ashore）与 start id=come_ashore 同刻，头顶那只 play huddle leap（reason=fear:rain）→ play kind=kid_brim_huddle start spot=brim ... huddle，至少持续 150 tick（一整圈 7.2 秒），随后雷声里 play kind=kid_hide_behind start spot=brim reason=fear:thunder。'
-          '雨起约 20–30 秒后池塘远水真实落雷：[weather] thunder clap heard via=HEARD|SAW（共享感知层）→ 躲雨改成躲雷，[choreo] beat=thunder_hide（胆小 horrified/afraid，胆大 surprise/thunder，face==declared）'
+          '雨起后池塘远水真实落雷（重试从 late+300 起每 50 tick 一次，共 16 次，召出的落雷带 kid_boat_play_strike 标签；同一 tick 紧随其后的检查只认这枚标签落雷，看到它就在 100 tick 后转晴，别处的落雷不算，最迟一次尝试后的 late+1100 兜底）：[weather] thunder clap heard via=HEARD|SAW（共享感知层）→ 躲雨改成躲雷，[choreo] beat=thunder_hide（胆小 horrified/afraid，胆大 surprise/thunder，face==declared）'
           '→ 帽檐那只舱内有空位时 play return inside place=cabin reason=fear:thunder，再 play kind=kid_hide_behind start spot=cabin；舱内无位且 head=free 时先在帽檐缩身，亲油 shelter_young → carry lowering clip=braid_head_set → seat landed place=HEAD，随后在头顶缩身。'
-          '雨停转晴：头顶那只先按自己较短的雷声余量平静（happy）；舱里的胆小那只按更长的雷声余量（胆量越小越久）稍晚再平静（closed_smile），随后再次跳回帽檐玩耍。'
+          '雨停转晴：头顶那只先按自己较短的雷声余量平静（happy）；舱里的胆小那只按更长的雷声余量（胆量越小越久）稍晚再平静（closed_smile）。'
+          '帽船靠岸停稳后两只先后跳上岸，亲油等它们离开后跟着上岸（come_ashore result=DONE），不留下看着孩子上岸自己却划走的空档，也不为亲眼看着上岸的孩子起找娃警报（找娃计时如出现在 come_ashore DONE 之后，是她再出海离开、过了头数宽限的宽限期：不超过 HeadcountMath.grace 的近期目击窗，只有靠共享 Senses 重新看见或听见孩子才续上）。'
           '读 hat.float 的 play：各类演出开始次数、fear_* 原因次数；body.attach 看实际帽内坐标。点击赤油与点击空帽檐不同：前者问候，后者摇船；准备入座不算行为成功。' + _DESIRE_NOTE,
-     reads=[('附近落雷', 'execute positioned ~12 ~-1 ~ unless entity @e[distance=..8] run summon minecraft:lightning_bolt ~ ~ ~'),
+     reads=[('附近落雷', f'execute positioned ~12 ~-1 ~ unless entity @e[distance=..8] run summon minecraft:lightning_bolt ~ ~ ~ {{Tags:["{_KID_STRIKE}"]}}'),
             ('读舱内赤油动作与点击', f'yukkuri status {sel("c1")} raw'), ('读头顶赤油', f'yukkuri status {sel("c2")} raw'),
             ('读演出与受惊计数', f'yukkuri status {sel("a")} raw'), ('读帽子乘员', f'data get entity {_HAT} Riders')],
      capture=dict(shots=(1, 40, 2400), sequences=((40, 2400, 4),), observe=False,
@@ -306,6 +328,7 @@ pond('kid_boat_play', '赤油在帽檐玩耍，打雷躲避', '赤油在帽檐�
                         # PD-09: the soaked captain hurries ashore on the same evaluation as her rain reaction (the weather pull is a danger-class desire)
                         rf'\[aquatic\][^\n]*uuid={_uuid_text("kid_boat_play", "a")} t=\d+[^\n]* rain reaction [^\n]*reason=ashore\b',
                         rf'\[intent\][^\n]*uuid={_uuid_text("kid_boat_play", "a")} t=\d+[^\n]* start id=come_ashore\b[^\n]* weather=70',
+                        rf'\[intent\][^\n]*uuid={_uuid_text("kid_boat_play", "a")} t=\d+[^\n]* end id=come_ashore result=DONE\b',
                         r'\[aquatic\][^\n]* play return inside [^\n]*place=cabin reason=fear:rain\b',
                         r'\[aquatic\][^\n]* play (?:kind=kid_hide_behind start spot=head reason=fear:rain|kind=hat_cradle end spot=head result=(?:DONE|INTERRUPTED) fear=rain|huddle leap [^\n]*reason=fear:rain)\b',
                         # PD-09 (user 12-08): the head rider the cabin cannot take leaps to the brim and huddles against her
@@ -330,7 +353,7 @@ pond('kid_boat_play', '赤油在帽檐玩耍，打雷躲避', '赤油在帽檐�
 
 def rain_ashore_result(window):
     """A captain soaked by the rain takes her hull and her newborn ashore on her own wetness; on land the shared
-    weather arbiter takes her under the bank canopy and settles her there."""
+    weather arbiter takes her under the bank tree and settles her there."""
     a, c1 = _uuid_text('rain_ashore', 'a'), _uuid_text('rain_ashore', 'c1')
     prompt = rain_ashore_prompt(window, a)
     if prompt:
@@ -357,22 +380,22 @@ def rain_ashore_result(window):
         return 'the captain did not take her hat back after the rain landing'
     after = window[started.end() + landed.end():]
     cover = re.search(rf'\[weather\][^\n]*uuid={a}[^\n]*cover chosen pos=(-?\d+),\s*(-?\d+),\s*(-?\d+) depth=\d+ preferred=', after)
-    # A hull docked at the inlet lands her already under the canopy: the response then ends on the spot with no cover chosen
+    # A hull docked already under a roof lands her already dry: the response then ends on the spot with no cover chosen
     # (cover=null); the settled stand below is judged the same either way.
     if cover is not None:
-        if not (-159 <= int(cover.group(1)) <= -156 and 306 <= int(cover.group(3)) <= 309):
-            return f'the captain chose an open stand at {cover.group(1)},{cover.group(3)}, not the bank canopy'
+        if not (-160 <= int(cover.group(1)) <= -156 and 310 <= int(cover.group(3)) <= 314):
+            return f'the captain chose an open stand at {cover.group(1)},{cover.group(3)}, not the bank tree'
         if not re.search(rf'\[weather\][^\n]*uuid={a}[^\n]* shelter response started [^\n]*cover=', after):
             return 'the land weather response never started for the captain'
     settled = re.search(rf'\[weather\][^\n]*uuid={a}[^\n]* shelter response ended [^\n]*at=(-?\d+),\s*(-?\d+),\s*(-?\d+)', after)
     if settled is None and cover is None and not re.search(rf'\[weather\][^\n]*uuid={a}[^\n]* shelter response started', after):
-        # A landing already under the canopy needs no response: she stays dry there. Her last logged stand is judged the same way.
+        # A landing already under the tree needs no response: she stays dry there. Her last logged stand is judged the same way.
         stands = list(re.finditer(rf'uuid={a} t=\d+ dim=\S+ pos=(-?\d+),\s*(-?\d+),\s*(-?\d+)\s', after))
         settled = stands[-1] if stands else None
     if settled is None:
         return 'the captain never settled on her covered stand'
-    if not (-159 <= int(settled.group(1)) <= -156 and 306 <= int(settled.group(3)) <= 309):
-        return f'the captain walked out of the canopy and settled at {settled.group(1)},{settled.group(3)}'
+    if not (-160 <= int(settled.group(1)) <= -156 and 310 <= int(settled.group(3)) <= 314):
+        return f'the captain walked out of the tree cover and settled at {settled.group(1)},{settled.group(3)}'
     if re.search(rf'\[intent\][^\n]*uuid={a}[^\n]* start id=set_out\b', after):
         return 'the captain started set_out again while it was still raining'
     return None
@@ -403,7 +426,7 @@ pond('rain_ashore', '雨中湿透的亲油把全家带上岸躲雨', '雨中湿�
                 # the newborn's hop or braid ride, the captain's hat, the cover and the settled stand are judged by uuid in rain_ashore_result
                 forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled into remains',
                         r'\[intent\][^\n]* end id=come_ashore result=(?:EXHAUSTED|BLOCKED|NO_PROGRESS)\b',
-                        r'\[action\][^\n]* end id=await outcome=BLOCKED[^\n]* why=boat_call\b',
+                        r'\[action\][^\n]* end id=await outcome=BLOCKED[^\n]* why=boat_drift\b',
                         r'\[intent\][^\n]* start id=set_out\b',
                         r'\[hat\][^\n]* capsized\b'],
                 verify=rain_ashore_result,
@@ -1822,8 +1845,8 @@ def _contest_core(log, prize, level, winner=None, pair=None):
         # unless a logged presentation rule (the gate, a hold, a rise's step) owns the shown face.
         if beat not in ('sumo_start', 'sumo_win') and shown != declared and not (held_by and held_face == shown):
             return f'{who} beat={beat} showed {shown}, declared {declared}', None
-        if beat == 'contest_lost' and (shown == 'cheek_puff' or declared == 'cheek_puff' or line in ('puff', 'contest_puff')):
-            return f'{who} beat=contest_lost regressed to cheek_puff/puff ({shown}/{line})', None
+        if beat == 'contest_lost' and (shown == 'puff_open' or declared == 'puff_open' or line in ('puff', 'contest_puff')):
+            return f'{who} beat=contest_lost regressed to puff_open/puff ({shown}/{line})', None
     for who in (won, lost):
         if 'contest_faceoff' not in [beat for u, beat, *_ in beats if u == who]:
             return f'{who} never played the face-off', None

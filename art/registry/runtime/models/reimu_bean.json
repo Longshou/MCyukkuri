@@ -134,14 +134,6 @@
       "width": 128,
       "height": 128
     },
-    "chewing_closed": {
-      "source": "art/source/ecology/textures/house_reimu/chewing_closed.png",
-      "sha256": "1e122a2d043436e13fb37173bf6a4f0902311035832ee912e2b00fadb7f807ed",
-      "snapshot": "art/source/subspecies-runtime/reimu_bean/textures/chewing_closed.png",
-      "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/reimu_bean/chewing_closed.png",
-      "width": 128,
-      "height": 128
-    },
     "satisfied": {
       "source": "art/source/ecology/textures/house_reimu/satisfied.png",
       "sha256": "faace46ce16983a85c10179081883c8c04442574523b7031535d0504318aadf5",

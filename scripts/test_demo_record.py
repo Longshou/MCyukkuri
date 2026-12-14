@@ -149,8 +149,10 @@ class DemoRecordTimelineTests(unittest.TestCase):
         self.assertNotIn('defiant', sub_1212['beat'])
 
     def test_chinese_labels_cover_all_runtime_faces_clips_and_never_emit_raw_ids(self):
-        # Cheek puff and derived faces resolve from preview/review/app.js & face_library.json.
-        self.assertEqual(self.labels.face_name('cheek_puff'), '鼓腮噗咕（怒目噘嘴）')
+        # Puff and derived faces resolve from preview/review/app.js & face_library.json.
+        self.assertEqual(self.labels.face_name('puff_open'), '睁眼噗咕')
+        self.assertEqual(self.labels.face_name('squeezed_sob'), '挤眼抽泣')
+        self.assertEqual(self.labels.face_name('afraid_b'), '持续害怕')
         self.assertEqual(self.labels.face_name('closed_smile'), '闭口微笑')
         self.assertEqual(self.labels.face_name('confused_small'), '困惑小嘴')
         self.assertEqual(self.labels.face_name('sad'), '难过')

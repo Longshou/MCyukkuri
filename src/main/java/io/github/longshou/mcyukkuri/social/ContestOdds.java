@@ -250,7 +250,7 @@ public final class ContestOdds {
 
     /**
      * The contest loser's parting face from its own personality: fierce sulk or haughty hmph for a defiant body, teary for a timid
-     * one. Never {@code cheek_puff}, so a loser walking away never puffs its cheeks while backing off.
+     * one. Never {@code puff_open}, so a loser walking away never puffs its cheeks while backing off.
      */
     public static String contestLoserFace(int boldness, int selfControl, int friendliness) {
         if (!defiant(boldness)) return "teary";

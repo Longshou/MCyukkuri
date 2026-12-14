@@ -32,16 +32,15 @@ def export_textures(ident, base, textures, resolution, stage=False, check=False)
     records={}
     for expr in expressions:
         source=textures/(expr+'.png')
-        if expr in ('angry','chewing_closed'):
-            # The bean shares the house atlas. Both slots now come from the composed face library.
+        if expr=='angry':
+            # The bean shares the house atlas. The angry slot comes from the composed face library.
             source=ASSETS/'textures/entity'/('house_'+base)/(expr+'.png')
         elif expr in ECOLOGY_EXPRESSIONS:
             source=ROOT/selection['retained_textures'][expr]
         if expr in ECOLOGY_EXPRESSIONS or expr=='angry':
-            preset_id='mouth_full' if expr=='chewing_closed' else expr
-            preset=read(LIB/'expressions/presets'/(preset_id+'.json'))
-            assert preset['status']=='accepted' and not preset.get('geometry_offsets'), preset_id
-            assert preset_id in approved, 'Unapproved expression: '+preset_id
+            preset=read(LIB/'expressions/presets'/(expr+'.json'))
+            assert preset['status']=='accepted' and not preset.get('geometry_offsets'), expr
+            assert expr in approved, 'Unapproved expression: '+expr
         assert source.is_file(), 'Missing expression source: '+str(source)
         with Image.open(source) as atlas:
             atlas.load()
@@ -316,7 +315,7 @@ def main():
         if not args.check_textures:
             manifest['texture_exporter_sha256']=sha(Path(__file__))
             save(OUT/'manifest.json',manifest)
-        print('8 models x 16 expressions: '+('verified' if args.check_textures else 'exported; geometry and motion preserved'))
+        print('Subspecies expressions: '+('verified' if args.check_textures else 'exported; geometry and motion preserved'))
         return
     records={}; models={}
     for ident,base in [('marisa_tsumuri','marisa'),('reimu_wasa','reimu')]:

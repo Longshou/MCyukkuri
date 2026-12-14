@@ -69,10 +69,15 @@ const frames=job.times.map((t,frame)=>{
   let selectedFace;
   const clip=a.clipSchedule?a.clipSchedule[frame]:a.clip;
   if(a.pose){
-   let face=a.face||a.pose.expressionFor(clip,t);
-   
+   const span=!a.face&&a.pose.expressionSpan(clip,t);
+   let face=a.face||span?.[2]||'neutral';
    const animation=a.draftFace?null:faces?.animations[face];
-   if(animation){let tick=Math.floor(t*20)%animation.frame_ticks.reduce((a,b)=>a+b,0);while(tick>=animation.frame_ticks[phase])tick-=animation.frame_ticks[phase++];face=animation.frames[phase];}
+   if(animation){
+    const elapsed=Math.floor((animation.hold_last&&span?t-span[0]:t)*20),cycle=animation.frame_ticks.reduce((a,b)=>a+b,0);
+    let tick=animation.hold_last?Math.min(elapsed,cycle-1):elapsed%cycle;
+    while(tick>=animation.frame_ticks[phase])tick-=animation.frame_ticks[phase++];
+    face=animation.frames[phase];
+   }
    if(faces&&!a.draftFace&&!faces.models[a.id].selectable.includes(face))throw Error('Unknown face id: '+face);
    if(a.face&&!faces)throw Error('Checkout has no face library: '+job.root);
    a.pose.expression(face);selectedFace=face;

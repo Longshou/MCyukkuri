@@ -10,7 +10,7 @@
     "scripts/check_face_fit.py": "7a94e56463a608f0d01e6c69de2d1cf84dbc1275",
     "scripts/check_face_parts.py": "a3129c527ad425a239030fd54eb4fbf60a147736",
     "scripts/check_face_registry.py": "26a27a35eb51b4e4584df665642d55a1cf397d08",
-    "scripts/export_ecology_expressions.py": "15b9599ddeace2abe272102b049823c7ee2868f5",
+    "scripts/export_ecology_expressions.py": "d54299fafb37692aee86de0eeac287288605f419",
     "scripts/export_living_assets.py": "b70be46266b5b3dca4ba585ab5541c9fa28a4436",
     "scripts/export_peripheral_assets.py": "501ee7b811ff0b9cbce9d8e79adbcbd422717e05",
     "scripts/export_rounded_runtime.py": "5bf3e7f81a98b076c0bfdcb7c017928abed72bbf",
@@ -24,7 +24,7 @@
     "scripts/presentation_fit.py": "796b6b7e07b9a51a09b04cdb56e9e930697d897d",
     "scripts/preview_inventory.py": "19837579ed7046667940a9caff0aaf084b8526f9",
     "scripts/review_models.py": "213f5f99fdbb5a5a61db8668bfd09e1574b3e556",
-    "scripts/runtime_face_library.py": "d67e4e90230e8f93c663f0ed0127c1ee98090933",
+    "scripts/runtime_face_library.py": "993a60c36f1a8a21b0d77008e5fc62d1dcf9b9a0",
     "scripts/runtime_model_fingerprint.py": "320cfae24a39848a22bbfc64704da4e00d2c772a",
     "src/main/java/io/github/longshou/mcyukkuri/body/BodyConstants.java": "a427da588d1cd2c6b85d785fb71ec730ab4c6951",
     "src/main/java/io/github/longshou/mcyukkuri/body/BodyWound.java": "1c40f2e3344b2eeacf7fc1d7b763afa939fcb933",
@@ -63,7 +63,7 @@
     "src/main/java/io/github/longshou/mcyukkuri/pose/Intensity.java": "ae9bea310c5491a2cc8457f59e834b9349bf98a2",
     "src/main/java/io/github/longshou/mcyukkuri/pose/LeashRing.java": "f24bf0ebe970905bf226b2c4a9945fc887a50587",
     "src/main/java/io/github/longshou/mcyukkuri/pose/LipGrip.java": "719a701fa19b227407587aab8b1309f9602d8724",
-    "src/main/java/io/github/longshou/mcyukkuri/pose/Overlays.java": "4e09bf7ca63e9232d814cc286eadd90c9bd63b21",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/Overlays.java": "1aac0cb68d5dd119fa018abf250997bfb7c72c84",
     "src/main/java/io/github/longshou/mcyukkuri/pose/PaperTent.java": "4457333f6ddbbcfbe0d111561b8297f208759349",
     "src/main/java/io/github/longshou/mcyukkuri/pose/ReproductionPose.java": "c101233a0d49e1341c51c8de258014d2f825f77a",
     "src/main/java/io/github/longshou/mcyukkuri/pose/Rig.java": "eb0179a21e49c11a195ec65d90d6cc6cbf3a1032",
@@ -113,8 +113,8 @@
   "ledger": {
     "path": "art/props/care-facilities/provenance.json",
     "kind": "provenance",
-    "blob": "cd8e412b66900a0421dd3d784c78e9e81c888838",
-    "inputs_digest": "0d4ed184a6ac0670879daa76613bf447837ec70290a8c669cba033b1513ce505",
+    "blob": "3344901f8e623474a2604320d9fe6cbc23f8cc35",
+    "inputs_digest": "2f0eb665f8d69a3ca6b5fd518a7e101b8ecd996dc007f5389257c564cfa52161",
     "outputs_digest": "b9149537396ba1b47e79e24423861f6862dc864847210581dc45e04a9cf596b4"
   }
 }

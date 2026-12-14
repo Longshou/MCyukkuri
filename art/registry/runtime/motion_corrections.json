@@ -8,7 +8,6 @@
   "lore_previews": ".local/previews/lore/index.html",
   "birth_performance_source": "standards/yukkuri-library/motions/variants/lore/mamu_birth_preview.py",
   "birth_performance_revision": "flexible-birth-catching-20261017",
-  "textures": "src/main/resources/assets/mcyukkuri/textures/entity/<id>/cheek_puff.png",
   "preview": "preview/review/index.html",
   "models": [
     "alice",

@@ -11,8 +11,8 @@ then run full export. `--check` also runs `face_usage.py` (`FaceUsage.java` AST 
 """
 import argparse
 
-# Existing body selectors import this stable five-face subset.
-IDS = ['closed_smile','chewing','chewing_closed','satisfied','open_smile']
+# Existing body selectors import this stable four-face subset.
+IDS = ['closed_smile','chewing','satisfied','open_smile']
 
 
 def main():

@@ -81,6 +81,8 @@ public final class HullSurface implements HatSurface {
     private record Room(List<FloorSearch.Placed> captain, List<Disc> riders) {
         private static double wall(Disc hat) { return HullBounds.innerRadius(hat.bottom() * HullBounds.UNIT) / HullBounds.UNIT; }
         boolean clear(Disc hat) { return PlaceGeometry.cabin(hat, wall(hat), captain, riders, .3 / HullBounds.SCALE); }
+        /** The same bodies, with no hollow wall: a brim seat lies outside the wall the hat's brim hangs over. */
+        boolean clearBrim(Disc hat) { return PlaceGeometry.clear(hat, captain, riders, .3 / HullBounds.SCALE); }
         boolean step(Disc from, Disc to) { return PlaceGeometry.cabinStep(from, wall(from), to, wall(to), captain, riders, .3 / HullBounds.SCALE); }
     }
     private static Room roomAround(PlacedHatEntity hat, YukkuriEntity body) {
@@ -102,6 +104,13 @@ public final class HullSurface implements HatSurface {
                 hat.hullScale(), Floor.shape(hat, body).yaw()).stream().map(Floor::point)
                 // the stops a huddled young keeps empty beside her (aquatic/BrimHuddle)
                 .filter(stop -> !BrimHuddle.keepsOff(hat, body, stop)).toList();
+    }
+    /** The shared brim places this young plays from: out on the brim's edge ring ({@link #hopStops}, the huddle arc already
+     *  empty), where its worn hat clears the captain and the other riders through the play and the rest. */
+    @Override public List<SeatTarget> playSeats(PlacedHatEntity hat, YukkuriEntity body, int limit) {
+        var around = roomAround(hat, body);
+        return hat.places(body, SeatTarget.Kind.BRIM, Integer.MAX_VALUE).stream()
+                .filter(seat -> around.clearBrim(hatDisc(hat, body, seat.local()))).limit(limit).toList();
     }
     public static List<Vec3> hopStops(YukkuriEntity body, float hullScale) {
         return HullBounds.brimPlaces(body.assetId(), body.getBbWidth(), body.getBbHeight(), hullScale, 0)
