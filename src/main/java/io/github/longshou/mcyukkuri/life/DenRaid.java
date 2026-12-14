@@ -25,7 +25,10 @@ import io.github.longshou.mcyukkuri.settlement.ShelterBlockEntity;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -51,8 +54,10 @@ final class DenRaid implements MotorOwner {
     private long nextScan, routeUntil, watchUntil, rushAt, lastBite, carryUntil;
     private int bites;
     private Action snatch;
-    private boolean snatchDone, lootEaten;
+    private boolean snatchDone, lootEaten, failed;
     private String signal, victory;
+    /** The crew this scout really saw with it on this raid (目击原则): a body it never perceived is no reason to dare. */
+    private final Set<UUID> crewSeen = new HashSet<>();
 
     DenRaid(YukkuriEntity body) { this.body = body; contact = new PileContact(body); }
 
@@ -110,6 +115,16 @@ final class DenRaid implements MotorOwner {
         camp = body.settlement().group().center;
         routeUntil = now() + ROUTE_TICKS;
         bites = 0;
+        failed = false;
+        crewSeen.clear();
+    }
+
+    /** What the scout sees of its own crew while it travels and watches: the only mates it can count on (its own memory). */
+    private void rememberCrew() {
+        for (var mate : level().getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(GANG),
+                y -> y != body && y.isAlive() && y.family().adult() && body.settlement().groupId().equals(y.settlement().groupId())
+                        && Senses.sees(body, y)))
+            crewSeen.add(mate.getUUID());
     }
 
     private ShelterBlockEntity visibleDen() {
@@ -179,9 +194,12 @@ final class DenRaid implements MotorOwner {
         if (Senses.sees(body, shelter.entrance(), null) && DenBarrier.sealed(shelter)) return true;
         int allies = 1, guards = 0, cap = body.skills().cap();
         double nerve = 1 - body.life().personality().temperament().timid() * SocialDisposition.ramp(body.life().nutrition(), 15, HUNGRY);
-        // The crew it came with is remembered, not only what happens to stand in the current view cone.
+        // Only what the scout really knows of its crew counts: the mates it has seen on this raid, the ones that answered this
+        // raid and came with it, and the one in sight now. A hidden group adult that never travelled with it is not in the
+        // count (目击原则).
         for (var mate : level().getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(GANG),
-                y -> y != body && y.isAlive() && y.family().adult() && body.settlement().groupId().equals(y.settlement().groupId()))) allies++;
+                y -> y != body && y.isAlive() && y.family().adult() && body.settlement().groupId().equals(y.settlement().groupId())
+                        && (crewSeen.contains(y.getUUID()) || den.equals(y.life().raidDen()) || Senses.sees(body, y)))) allies++;
         for (var other : level().getEntitiesOfClass(LivingEntity.class, body.getBoundingBox().inflate(SIGHT),
                 e -> e != body && e.isAlive() && !e.isSpectator() && Senses.sees(body, e))) {
             if (other instanceof YukkuriEntity peer) {
@@ -203,7 +221,10 @@ final class DenRaid implements MotorOwner {
         if (body.life().avoidsField(den)) return end("driven_off");
         if (!(level().hasChunkAt(den) && level().getBlockEntity(den) instanceof ShelterBlockEntity shelter))
             return end("den_gone");
-        if (body.tickCount % 10 == 0 && droppedFood()) return end("loose_food");
+        if (body.tickCount % 10 == 0) {
+            rememberCrew();
+            if (droppedFood()) return end("loose_food");
+        }
         if (watchUntil != 0) return scout(shelter);
         if (rushAt != 0) {
             SurfaceApproach.halt(body);
@@ -312,18 +333,23 @@ final class DenRaid implements MotorOwner {
     }
 
     /** Out-puffed at the heap: the mouthful is put down where the thief stands (a real drop its keeper can pick up) and the thief
-     *  runs, this den avoided and the camp moving on. A world that refuses the drop leaves the thief holding it. */
-    void repelled(LivingEntity keeper) {
-        boolean dropped = mouth().releaseItems(LOOT, 20);
-        GameplayLog.event(body, "settlement", "den raid repelled den={} keeper={} dropped={}", den, keeper.getUUID(), dropped);
-        if (!dropped) return;
+     *  runs, this den avoided and the camp moving on. A world that refuses the drop leaves the thief holding it; the defeat and
+     *  the retreat still stand. */
+    void repelled(YukkuriEntity keeper) {
+        // Fleeing ends the raid by itself (Life.interrupt -> stop clears the den), so the site and the watching crew it sends
+        // home are taken while the raid still knows them.
+        var site = den;
+        var watchers = crewSeeing();
+        var dropped = mouth().releaseFirst(LOOT, 20);
+        GameplayLog.event(body, "settlement", "den raid repelled den={} keeper={} dropped={}", site, keeper.getUUID(), dropped != null);
+        if (dropped != null) keeper.habitat().lootReleased(dropped);
         carryUntil = 0;
         rally = null;
         failure("repelled");
         body.fleeFrom(keeper);
         // The crew that watched its own run for it; one that did not see the stand-off knows nothing of it.
-        for (var mate : crewSeeing()) {
-            mate.life().avoidField(den);
+        for (var mate : watchers) {
+            mate.life().avoidField(site);
             mate.fleeFrom(keeper);
         }
     }
@@ -377,7 +403,9 @@ final class DenRaid implements MotorOwner {
 
     private void failure(String reason) {
         // A second defeat here costs three scold spells. Several thieves can lose the same camp only once.
-        int avoid = den.equals(lastFailure) ? 3600 : 1200;
+        // One visit counts one defeat: the same raid that empties the heap and is then repelled does not extend its own spell.
+        int avoid = !failed && den.equals(lastFailure) ? 3600 : 1200;
+        failed = true;
         lastFailure = den;
         body.life().avoidField(den, avoid);
         GameplayLog.event(body, "settlement", "den raid failure den={} reason={} avoid={}", den, reason, avoid);
@@ -405,6 +433,7 @@ final class DenRaid implements MotorOwner {
         lootEaten = false;
         lastStand = null;
         rally = null;
+        crewSeen.clear();
         signal = victory = null;
         watchUntil = rushAt = carryUntil = 0;
         SurfaceApproach.stopWalking(body);
