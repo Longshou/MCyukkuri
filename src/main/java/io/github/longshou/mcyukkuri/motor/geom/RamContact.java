@@ -41,7 +41,6 @@ public record RamContact(double impact, double turn, double[] front, double[] pe
         return Math.max(ahead,impact+(stand-impact)*recoil);
     }
 
-    private static JsonObject json(String path) { return JsonParser.parseString(new String(bytes(path),StandardCharsets.UTF_8)).getAsJsonObject(); }
     private static byte[] bytes(String path) {
         try (var stream=RamContact.class.getResourceAsStream("/assets/mcyukkuri/"+path)) {
             if(stream==null)throw new IllegalArgumentException("missing model resource "+path);
@@ -51,8 +50,8 @@ public record RamContact(double impact, double turn, double[] front, double[] pe
     private static RamContact read(String id, String stroke) {
         byte[] base=bytes("yukkuri/"+id+".json"); var hash=ModelFingerprint.of(base);
         var data=JsonParser.parseString(new String(base,StandardCharsets.UTF_8)).getAsJsonObject();
-        for(String file:List.of("placement_fit","motion_corrections","house_ecology","toilet_contact","face_library")) {
-            var revision=json("yukkuri_presentation/"+file+".json").getAsJsonObject("models").getAsJsonObject(id);
+        for(String file:PresentationModels.FILES) {
+            var revision=PresentationModels.revision(file,id);
             if(revision==null)continue;
             boolean applied=file.equals("placement_fit")?Splice.fit(data,revision,hash::matches):Splice.revision(data,revision);
             if(!applied)throw new IllegalArgumentException("incompatible "+file+" for "+id);

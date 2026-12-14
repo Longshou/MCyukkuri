@@ -25,21 +25,20 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
-import java.io.IOException;
+import io.github.longshou.mcyukkuri.pose.PresentationModels;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
-import java.io.InputStreamReader;
-import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 
 /** Supported toilet positions and real portions; no inventory change is earned by proximity alone. */
 public final class ToiletContact {
     /** The straining clips ({@code toilet_contact.json}, 40 ticks; the boat's {@link #ticks own length}) push the stool out between ticks 12 and 34; it leaves the body at DROP_TICKS. */
     public static final int RELEASE_TICKS = 40, EMERGE_FROM_TICKS = 12, DROP_TICKS = 34;
-    private static final JsonObject DATA = read(), MODELS = DATA.getAsJsonObject("models"), STOOL = DATA.getAsJsonObject("stool");
+    private static final JsonObject STOOL = PresentationModels.field("toilet_contact", "stool").getAsJsonObject();
+    /** Per form, the toilet contact revision, read on first use. */
+    private static final Map<String, Optional<JsonObject>> MODELS = new ConcurrentHashMap<>();
     /** The stool's start inside the anus (model units) and its leaving direction, both at rest; its full length and radius (blocks). */
     private static final double[] INSIDE = numbers(STOOL.getAsJsonArray("inside_px")), DIRECTION = numbers(STOOL.getAsJsonArray("direction"));
     private static final double LENGTH = STOOL.get("length").getAsDouble(), RADIUS = STOOL.get("radius").getAsDouble();
@@ -47,11 +46,8 @@ public final class ToiletContact {
     private static final Map<String, double[][]> POSES = new ConcurrentHashMap<>();
     private ToiletContact() {}
 
-    private static JsonObject read() {
-        try (var stream = ToiletContact.class.getResourceAsStream("/assets/mcyukkuri/yukkuri_presentation/toilet_contact.json")) {
-            if (stream == null) throw new IllegalStateException("Missing toilet contact export");
-            return JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject();
-        } catch (IOException error) { throw new UncheckedIOException(error); }
+    private static JsonObject model(String asset) {
+        return MODELS.computeIfAbsent(asset, id -> Optional.ofNullable(PresentationModels.revision("toilet_contact", id))).orElse(null);
     }
 
     private static double[] numbers(JsonArray values) {
@@ -68,7 +64,7 @@ public final class ToiletContact {
      * clip without the export.
      */
     public static Stool stool(YukkuriView actor, String clip, float tick) {
-        var model = MODELS.has(actor.assetId()) ? MODELS.getAsJsonObject(actor.assetId()) : null;
+        var model = model(actor.assetId());
         var pose = model == null ? null : pose(actor.assetId(), model, clip, tick);
         if (pose == null) return null;
         var outlet = model.getAsJsonObject("outlet");
@@ -85,7 +81,7 @@ public final class ToiletContact {
 
     /** How many ticks the straining clip {@code clip} of this form lasts; RELEASE_TICKS without the export. */
     public static int ticks(YukkuriView actor, String clip) {
-        var model = MODELS.has(actor.assetId()) ? MODELS.getAsJsonObject(actor.assetId()) : null;
+        var model = model(actor.assetId());
         var frames = model == null ? null : POSES.computeIfAbsent(actor.assetId() + "/" + clip, key -> frames(model, clip));
         return frames == null || frames.length == 0 ? RELEASE_TICKS : frames.length - 1;
     }
@@ -116,7 +112,7 @@ public final class ToiletContact {
      */
     public static Vec3 anus(YukkuriEntity actor, int clipTick) {
         String asset = actor.subspecies().assetId();
-        var model = MODELS.has(asset) ? MODELS.getAsJsonObject(asset) : null;
+        var model = model(asset);
         var pose = model == null ? null : pose(asset, model, "ground_toilet", clipTick);
         if (pose == null) return rear(actor);
         var outlet = model.getAsJsonObject("outlet");

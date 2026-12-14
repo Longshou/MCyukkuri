@@ -3,10 +3,8 @@ package io.github.longshou.mcyukkuri.body;
 import com.google.gson.JsonArray;
 import com.google.gson.stream.JsonReader;
 import io.github.longshou.mcyukkuri.pose.Clips;
+import io.github.longshou.mcyukkuri.pose.PresentationModels;
 import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -26,34 +24,18 @@ final class WoundMotion {
     private static final Map<String,Revision> REVISIONS=read();
     private WoundMotion() {}
     private static Map<String,Revision> read() {
-        var input=WoundMotion.class.getResourceAsStream("/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json");
-        if(input==null)throw new IllegalStateException("Missing selected body motions");
-        try(var reader=new InputStreamReader(input,StandardCharsets.UTF_8)){
-            var in=new JsonReader(reader);var result=new HashMap<String,Revision>();int format=0;
+        var result=new HashMap<String,Revision>();
+        PresentationModels.each("motion_corrections",(model,in)->{
+            var names=new ArrayList<String>();Map<String,Clip> clips=Map.of();
             in.beginObject();
-            while(in.hasNext()){
-                switch(in.nextName()){
-                    case "format"->format=in.nextInt();
-                    case "models"->{
-                        in.beginObject();
-                        while(in.hasNext()){
-                            String model=in.nextName();var names=new ArrayList<String>();Map<String,Clip> clips=Map.of();
-                            in.beginObject();
-                            while(in.hasNext())switch(in.nextName()){
-                                case "bone_names"->{in.beginArray();while(in.hasNext())names.add(in.nextString());in.endArray();}
-                                case "clips"->clips=readClips(in);
-                                default->in.skipValue();
-                            }
-                            in.endObject();result.put(model,new Revision(names,clips));
-                        }
-                        in.endObject();
-                    }
-                    default->in.skipValue();
-                }
+            while(in.hasNext())switch(in.nextName()){
+                case "bone_names"->{in.beginArray();while(in.hasNext())names.add(in.nextString());in.endArray();}
+                case "clips"->clips=readClips(in);
+                default->in.skipValue();
             }
-            if(format!=2)throw new IllegalStateException("Unsupported body motion corrections");
-            return Map.copyOf(result);
-        }catch(IOException ex){throw new UncheckedIOException(ex);}
+            in.endObject();result.put(model,new Revision(names,clips));
+        });
+        return Map.copyOf(result);
     }
     static void apply(String id,JsonArray bones,Map<String,Clip> clips) {
         var revision=REVISIONS.get(id);if(revision==null)return;

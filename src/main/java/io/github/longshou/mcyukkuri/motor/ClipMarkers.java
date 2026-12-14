@@ -4,6 +4,7 @@ import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonToken;
 import io.github.longshou.mcyukkuri.MCYukkuri;
 import io.github.longshou.mcyukkuri.motor.geom.Vec;
+import io.github.longshou.mcyukkuri.pose.PresentationModels;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -39,8 +40,6 @@ public final class ClipMarkers {
         }
     }
 
-    private static final String DATA = "/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json",
-            TOILET = "/assets/mcyukkuri/yukkuri_presentation/toilet_contact.json";
     /** A clip the file does not author: one second and no markers, so every {@link Clip#ticks} call uses its fallback. */
     private static final Clip MISSING = new Clip(1f, false, Map.of(), Map.of(), new float[0]);
     private record Data(Map<String, Clip> clips, Map<String, Clip> tipped) {}
@@ -69,12 +68,12 @@ public final class ClipMarkers {
         var out = new HashMap<String, Clip>();
         var tipped = new HashMap<String, Clip>();
         try {
-            readLayer(DATA, out, tipped);
+            readLayer("motion_corrections", out, tipped);
             // The drawn model takes the toilet-contact clips last (YukkuriModelLoader), so they replace same-named corrections here too.
             var toilet = new HashMap<String, Clip>();
-            readLayer(TOILET, toilet, tipped);
+            readLayer("toilet_contact", toilet, tipped);
             out.putAll(toilet);
-        } catch (IOException | RuntimeException failure) {
+        } catch (RuntimeException failure) {
             MCYukkuri.LOGGER.warn("[body] clip markers unreadable, using built-in timing: {}", failure.toString());
         }
         // Base clips are authored in the species model rather than in the correction layer.
@@ -85,34 +84,22 @@ public final class ClipMarkers {
     }
 
     /** Every model's clips of one presentation layer: the first model to author a name keeps it. */
-    private static void readLayer(String path, Map<String, Clip> out, Map<String, Clip> tipped) throws IOException {
-        try (var stream = ClipMarkers.class.getResourceAsStream(path)) {
-            if (stream == null) throw new IOException("missing " + path);
-            var reader = new JsonReader(new InputStreamReader(stream, StandardCharsets.UTF_8));
+    private static void readLayer(String file, Map<String, Clip> out, Map<String, Clip> tipped) {
+        PresentationModels.each(file, (model, reader) -> {
             reader.beginObject();
             while (reader.hasNext()) {
-                if (!reader.nextName().equals("models")) { reader.skipValue(); continue; }
+                if (!reader.nextName().equals("clips")) { reader.skipValue(); continue; }
                 reader.beginObject();
                 while (reader.hasNext()) {
-                    String model = reader.nextName();
-                    reader.beginObject();
-                    while (reader.hasNext()) {
-                        if (!reader.nextName().equals("clips")) { reader.skipValue(); continue; }
-                        reader.beginObject();
-                        while (reader.hasNext()) {
-                            String name = reader.nextName();
-                            var clip = clip(reader);
-                            if (clip.tip().length > 0) tipped.put(model + "/" + name, clip);
-                            out.putIfAbsent(name, clip);
-                        }
-                        reader.endObject();
-                    }
-                    reader.endObject();
+                    String name = reader.nextName();
+                    var clip = clip(reader);
+                    if (clip.tip().length > 0) tipped.put(model + "/" + name, clip);
+                    out.putIfAbsent(name, clip);
                 }
                 reader.endObject();
             }
             reader.endObject();
-        }
+        });
     }
 
     private static void readSpeciesClips(String species, String group, Map<String, Clip> out) {

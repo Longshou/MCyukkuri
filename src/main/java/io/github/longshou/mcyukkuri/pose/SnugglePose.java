@@ -13,11 +13,6 @@ import org.joml.Vector3f;
 /** Fitted cheek triangles from the same mirrored clips and skinning used by the renderer. */
 public final class SnugglePose {
     private static final ConcurrentHashMap<String, SnugglePose> MODELS = new ConcurrentHashMap<>();
-    private static final String PRESENTATION = "yukkuri_presentation/";
-    private static final class Revisions {
-        static final JsonObject FIT = json(resource(PRESENTATION + "placement_fit.json")).getAsJsonObject("models");
-        static final JsonObject MOTION = json(resource(PRESENTATION + "motion_corrections.json")).getAsJsonObject("models");
-    }
 
     private final Rig.Bone[] bones;
     private final Compose compose;
@@ -31,9 +26,9 @@ public final class SnugglePose {
     private static JsonObject load(String id) {
         byte[] bytes = resource("yukkuri/" + id + ".json");
         var data = json(bytes);
-        var fit = Revisions.FIT.getAsJsonObject(id);
+        var fit = PresentationModels.revision("placement_fit", id);
         if (fit != null) Splice.fit(data, fit, ModelFingerprint.of(bytes)::matches);
-        Splice.revision(data, Revisions.MOTION.getAsJsonObject(id));
+        Splice.revision(data, PresentationModels.revision("motion_corrections", id));
         return data;
     }
 

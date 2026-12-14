@@ -3,6 +3,7 @@ package io.github.longshou.mcyukkuri.entity.presentation;
 import com.google.gson.JsonParser;
 import com.google.gson.stream.JsonReader;
 import io.github.longshou.mcyukkuri.MCYukkuri;
+import io.github.longshou.mcyukkuri.pose.PresentationModels;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -51,18 +52,9 @@ public final class ExpressionClips {
     private static synchronized Map<String,Map<String,Clip>> revisions(){
         if(revisions!=null)return revisions;
         var out=new HashMap<String,Map<String,Clip>>();
-        try(var stream=ExpressionClips.class.getResourceAsStream(ROOT+"yukkuri_presentation/motion_corrections.json")){
-            if(stream!=null){
-                var reader=new JsonReader(new InputStreamReader(stream,StandardCharsets.UTF_8));reader.beginObject();
-                while(reader.hasNext()){
-                    if(!reader.nextName().equals("models")){reader.skipValue();continue;}
-                    reader.beginObject();
-                    while(reader.hasNext()){String asset=reader.nextName();var clips=new HashMap<String,Clip>();readModel(reader,clips);out.put(asset,Map.copyOf(clips));}
-                    reader.endObject();
-                }
-                reader.endObject();
-            }
-        }catch(IOException|RuntimeException error){MCYukkuri.LOGGER.warn("[presentation] revised face spans unreadable reason={}",error.toString());}
+        try{
+            PresentationModels.each("motion_corrections",(asset,reader)->{var clips=new HashMap<String,Clip>();readModel(reader,clips);out.put(asset,Map.copyOf(clips));});
+        }catch(RuntimeException error){MCYukkuri.LOGGER.warn("[presentation] revised face spans unreadable reason={}",error.toString());}
         return revisions=Map.copyOf(out);
     }
     private static void readModel(JsonReader reader,Map<String,Clip> out)throws IOException{
