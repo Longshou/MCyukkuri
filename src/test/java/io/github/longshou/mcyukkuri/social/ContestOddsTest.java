@@ -314,6 +314,47 @@ class ContestOddsTest {
     }
 
     @Test
+    void visibleCrewBackingIsSmallAndCapped() {
+        var alone = new Side(1, 50, 50, 0, 0);
+        assertEquals(0, ContestOdds.crewBacking(-2), 1e-9);
+        assertEquals(ContestOdds.CREW_WILL, ContestOdds.will(new Side(1, 50, 50, 0, 0, 1)) - ContestOdds.will(alone), 1e-9);
+        assertEquals(ContestOdds.CREW_WILL * ContestOdds.CREW_CAP,
+                ContestOdds.will(new Side(1, 50, 50, 0, 0, ContestOdds.CREW_CAP + 5)) - ContestOdds.will(alone), 1e-9);
+        assertTrue(ContestOdds.will(alone) < ContestOdds.will(new Side(1, 50, 50, 0, 0, 2)));
+    }
+
+    @Test
+    void aBoldHealthyBossBackedByItsCrewOutPuffsAnAverageKeeper() {
+        // The stand-off scene: a keeper that stands and puffs (bold 60, friendly 45, tired from waking, energy 50) against a
+        // healthy bold boss (bold 76, unfriendly 20, hungry need 60) that sees two crewmates backing it.
+        var keeper = new Side(.375, 60, 45, 0, 55);
+        var boss = new Side(.75, 76, 20, 0, 60, 2);
+        double gap = ContestOdds.gap(keeper, boss);
+        assertTrue(gap <= -ContestOdds.LOPSIDED_GAP, "gap=" + gap);
+        assertFalse(ContestOdds.firstWins(gap, 0.0));
+        int keeperCap = ContestOdds.puffCap(keeper.might(), ContestOdds.will(keeper));
+        int bossCap = ContestOdds.puffCap(boss.might(), ContestOdds.will(boss));
+        int[] caps = ContestOdds.puffCaps(bossCap, keeperCap);
+        assertTrue(caps[0] > caps[1], "boss " + caps[0] + " keeper " + caps[1]);
+    }
+
+    @Test
+    void aClearlyBiggerBolderKeeperOutPuffsTheBossAndItsCrew() {
+        // Reverse case: a bigger body (Myon might 1.05) with boldness 100 and an unfriendly line over the same larder
+        // beats the boss even with two crewmates backing it.
+        var keeper = new Side(1.05, 100, 20, 0, 55);
+        var boss = new Side(.75, 76, 20, 0, 60, 2);
+        double gap = ContestOdds.gap(keeper, boss);
+        assertTrue(gap > 0, "gap=" + gap);
+        assertTrue(ContestOdds.firstWins(gap, .5));
+        assertTrue(ContestOdds.winChance(gap) > .8);
+        int keeperCap = ContestOdds.puffCap(keeper.might(), ContestOdds.will(keeper));
+        int bossCap = ContestOdds.puffCap(boss.might(), ContestOdds.will(boss));
+        int[] caps = ContestOdds.puffCaps(keeperCap, bossCap);
+        assertTrue(caps[0] > caps[1], "keeper " + caps[0] + " boss " + caps[1]);
+    }
+
+    @Test
     void contestLoserFaceSplitsByPersonalityAndNeverPuffs() {
         assertEquals("teary", ContestOdds.contestLoserFace(12, 80, 70));
         assertEquals("down_angry", ContestOdds.contestLoserFace(85, 30, 70));

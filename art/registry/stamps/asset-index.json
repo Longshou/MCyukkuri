@@ -149,7 +149,7 @@
   },
   "inputs": {
     "buckets": {
-      "src/main/java/io/github/longshou/": "c0fb10105219efd87e38e6ed31f7b6fe700c28d6654fb70525b8eda41a084a25",
+      "src/main/java/io/github/longshou/": "0d18c23d057fca402fb32ab43f4335dd81be166a7d3c0a0067ccf050954050fc",
       "src/main/resources/assets/mcyukkuri/textures/": "849ef9d9774837a113fcb10bfdf9579b1f53d18ca34685fd8ee24b4a11306d01",
       "src/main/resources/assets/mcyukkuri/yukkuri/": "03e32b4bd311e42ac1b962a5a7a09fbce565e13ec75da0615fc6916cdd0938e1",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "06a188b01a20906ac2b0223f6355de0a7e0b17ce141c5f9153278c3a7ac1d672",
@@ -213,8 +213,8 @@
       "art/audio/aquestalk/": "d09aab7fa8209ba989913cd47d6a6633d60143a70b234c5865cd4cbc9f3ff482",
       "art/audio/ecology/": "c10e37a831058d3c6afbd1e991cdac7fb4c8bddbedcc7ccd8ba210a2c70e4a62",
       "scripts/": "f2009726b8518da485bd9632f3c0b091f2746f20185343dbf7f621da6c27d035",
-      "scripts/museum_scenarios_parts/": "dbdcf19a24d3573bfff716b59afcba1138a993e55d2f53e84c0744667a9603fd",
-      "src/main/java/io/github/longshou/": "c0fb10105219efd87e38e6ed31f7b6fe700c28d6654fb70525b8eda41a084a25",
+      "scripts/museum_scenarios_parts/": "0cf5b26652f136eb1056ec919f924a1d6c0eb3df50a3ff8225f039b270d34d10",
+      "src/main/java/io/github/longshou/": "0d18c23d057fca402fb32ab43f4335dd81be166a7d3c0a0067ccf050954050fc",
       "src/main/resources/": "01f84f7d4b539abbba8d180635d3d7c51de6cbe8875f053f4b5b85bafafad27b",
       "src/main/resources/assets/mcyukkuri/": "bab2c2c00dc9febf9d6d9570dd02279fa5c4de980893ed8f31e33b50635cc44e",
       "src/main/resources/assets/mcyukkuri/blockstates/": "1888ed3f8bf0821baef34508195ad2379ceb0cd7b040bff8bd253d4f84f99006",
@@ -245,7 +245,7 @@
       "src/main/resources/data/minecraft/tags/": "f4d3fff2cc24c15a6130a9a5fc18474ce761ed12c09583b89cfce7c11e9d338c",
       "src/main/resources/data/minecraft/worldgen/": "43af94a59d7ddc1ce0ec75c982254ee05736b27965dc0a26ba26488ced537a74",
       "src/main/templates/META-INF/": "2635e9ae432b9d6a8213d51ed26382d6435a2f77ad41fa2d3a1ccec5786efabc",
-      "src/test/java/io/github/longshou/": "690f8d51f63f00dbac640b048c2182aec6a253ce637809324c2993214b12144c",
+      "src/test/java/io/github/longshou/": "a46b7eca28189c3b525d952a616329db4a51d7eaecfe4a25002fc46b832f6c38",
       "src/test/resources/pose-bridge/": "ec252206b842e6b908c53729d72043605c498e1425b104d915c62d7c85a154d9",
       "src/test/resources/pose/": "9284f35617d3c94a160693b11ed4db557f545458f7bedee00d07adecfe85bf77",
       "standards/yukkuri-library/body-standard/": "b91f5c8441583ae4b957e3a7a79d063d6c289b143b535ffe2157d903e784234c",

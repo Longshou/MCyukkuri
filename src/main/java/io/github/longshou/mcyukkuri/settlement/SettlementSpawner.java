@@ -259,6 +259,7 @@ public final class SettlementSpawner {
             }
             members.add(member);
         }
+        for (YukkuriEntity member : members) member.subspecies().banditBirth();
         var group = new SettlementData.Group(ModRandom.identity(ModRandom.world(level)), SettlementData.Kind.BANDITS, origin, BanditLook.boss(members));
         SettlementData.get(level).add(group);
         for (YukkuriEntity member : members) { member.settlement().join(group);  }

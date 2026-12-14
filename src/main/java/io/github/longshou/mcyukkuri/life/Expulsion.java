@@ -18,9 +18,10 @@ public final class Expulsion {
 
     /** {@code site} is the food source or stand the guard defended. */
     public static void driveOff(YukkuriEntity thief, LivingEntity guard, BlockPos site) {
-        // A carrier is already bolting out of the doorway. A second flight would interrupt that escape.
+        // A carrier is already bolting out of the doorway. A second flight would interrupt that escape; a raider that is not
+        // outmatched ignores an ordinary keeper's warning altogether.
         if (thief.life().raidDen() == null) thief.life().avoidField(site);
-        else if (thief.life().drivenFromRaid()) return;
+        else if (thief.life().drivenFromRaid(guard instanceof YukkuriEntity peer ? peer : null)) return;
         thief.status().reactions().threat().warnedBy(guard);
     }
 

@@ -722,27 +722,27 @@ def _raid_tears(window, trace):
 
 
 def _stand_tears(window, trace):
-    """The boss comes in battered (half health, the stat the puff contest needs): its own real hurt weakness may tear it up
-    for the whole scene (E1/E5). A follower keeps its rough look unless it has a real terror course of its own: watching a
-    stand-off it never saw is no cause for tears."""
+    """A band member wears no crying face (E1/E5): the healthy boss and its two followers keep their rough looks through
+    the stand-off; a real terror course of its own is the only thing that may turn one afraid from that tick on."""
     # The passing run's own log is deleted with its instance; print the beats' ticks here so the smoke stdout carries them.
     for line in re.findall(r'(?m)^.*\[(?:settlement|social)\][^\n]*(?:den raid|contest)[^\n]*$', window):
         print(f'stand beat {line.split("]: ", 1)[-1].strip()[:240]}')
-    allowed = {'raider': 0}
-    for name in ('mate', 'fed'):
+    allowed = {}
+    for name in ('raider', 'mate', 'fed'):
         terror = re.search(rf'uuid={_STAND_TXT[name]} t=(\d+)[^\n]*course (?:begun|stage) kind=terror', window)
         if terror: allowed[name] = int(terror[1])
     return _band_tears(window, trace, {name: _STAND_TXT[name] for name in ('raider', 'mate', 'fed')}, allowed)
 
 
-def _raid_den(items):
+def _raid_den(items, beds=((-1, -4), (1, -4), (-1, -5), (1, -5))):
     """The den, its heap just inside the opening (``items`` are the portions) and the bare approach the raiders cross."""
     stock = ','.join(f'{{Slot:{i}b,id:"minecraft:{item}",count:1}}' for i, item in enumerate(items))
+    bed_cells = ','.join(_den_cell(dx, dz) for dx, dz in beds)
     return [
         # An open apron lets a fleeing thief pass the carrier. The roof and both earth banks stay intact.
         box(-2, 0, 0, 2, 3, 0, 'minecraft:air'),
         block(0, 0, -1, f'mcyukkuri:forest_burrow[facing=south]{{Condition:100,Lining:4,Branches:3,'
-              f'NaturalBeds:[L;{_den_cell(-1, -4)},{_den_cell(1, -4)},{_den_cell(-1, -5)},{_den_cell(1, -5)}],NaturalPile:{_den_cell(-1, -2)},'
+              f'NaturalBeds:[L;{bed_cells}],NaturalPile:{_den_cell(-1, -2)},'
               f'NaturalPileStand:{_den_cell(0, -2)},Pile:{_den_cell(-1, -2)}}}'),
         block(-1, 0, -2, f'mcyukkuri:forage_pile{{Owner:{_den_cell(0, -1)},Approach:3,Items:[{stock}]}}'),
         box(-15, 0, -7, 17, 0, 23, 'minecraft:air', 'replace minecraft:short_grass'),
@@ -793,40 +793,53 @@ add('den_raid', 'den', '匪帮踩点劫粮，胆小的住户退缩', '匪帮抢�
                        *(rf'territory (?:warn|puff|chase) target={_RAID_TXT[name]}' for name in ('raider', 'mate')),
                        r'territory offended [^\n]*pile=true', _MISMATCH]))
 
-# The bold keeper: a larder worth a stand. The thief that carries its mouthful out of the door is faced by the keeper's puff; the
-# bigger puff keeps the apple (the shared puff contest, decided by size and will alone). The keeper is asleep in its bed at the theft
-# (energy 32); the wake gives it energy 50, and the battered boss it faces is at half health with full energy, so their bodies are
-# equally mighty and the keeper's clearly bolder will (boldness 100 against 35) decides the puff outright: the thief startles, folds,
-# puts the apple down and runs for its crew; the keeper takes it back and puts it on the heap.
-add('den_raid_stand', 'den', '匪帮劫粮，胆大的住户噗咕喝退', '匪帮抢粮，胆大的住户怎样回应？',
-    '同一伙匪帮踩点后冲进洞，带伤的老大灵梦（胆量 35，气血只剩一半）叼起洞里唯一的苹果。洞里的住户灵梦胆大（胆量 100），被抢粮声惊醒后朝小偷噗咕；'
-    '两边比的只是噗咕的大小，小的一方先吓一跳、缩回去认输。这次匪徒输了：苹果掉在地上，它逃回同伙身边；住户把苹果叼回粮堆，松一口气。'
-    '营地跟着搬走，同伙也随老大撤走。想看胆小住户的退缩见 `den_raid`。',
+# A bold keeper stands up to a raid, but the numbers say who out-puffs whom. The keeper (boldness 60, friendliness 45, an
+# average body woken from its bed at energy 32 -> 50) faces a healthy bold boss (boldness 76, unfriendliness 20, nutrition 40)
+# whose two hungry followers (nutrition 50 each) answered the call and stand by the heap in its sight: the crew backing raises
+# the boss's will, and its healthy full-energy body is the mightier. The keeper still stands and puffs, is out-puffed, startles,
+# folds and cowers; the boss keeps the apple, the crew jeers and swaggers off toward the moved camp, the keeper later inspects
+# the empty heap and is sad. A clearly bigger, bolder keeper wins the reverse case (ContestOddsTest).
+add('den_raid_stand', 'den', '匪帮劫粮，胆大的住户噗咕落败', '匪帮抢粮，胆大的住户怎样回应？',
+    '同一伙匪帮踩点后冲进洞，健康的老大灵梦（胆量 76、不友善 20）叼起洞里唯一的苹果，两只饿着的跟班听见招呼后赶到洞口助威，都被老大看在眼里。'
+    '洞里的住户灵梦胆量 60（够胆站稳噗咕，但只是普通体格，刚被惊醒），两人只比噗咕的大小：带同伙撑腰又身强体壮的老大噗咕更大，'
+    '住户先吓一跳、缩回去认输发抖；苹果留在老大嘴里，它跑出洞外吃完得意，两只跟班叫好后随营地大摇大摆离开；住户随后回看空粮堆，难过。'
+    '若住户明显更大、更胆大，比拼由住户赢（见 `ContestOddsTest`）；胆小住户的退缩见 `den_raid`。',
     '约半分钟', [
-        *_raid_den(('apple',)),
-        yk('reimu', -1, -4, 'host', uuid=_STAND['host'], label='住户·胆大', nutrition=100, energy=32, rest_wait=0, boldness=100, friendliness=20, yaw=0,
-           kin=kin_of(Mother=_STAND_MOTHER)),
-        yk('reimu', 0, 7, 'raider', uuid=_STAND['raider'], label='匪帮·老大', nutrition=40, energy=100, boldness=35, friendliness=24,
-           picky=40, lead=True, also=('band',), extra='Health:5f'),
-        yk('marisa', 1, 8, 'mate', uuid=_STAND['mate'], label='匪帮·跟班', nutrition=50, energy=100, boldness=40, friendliness=34,
+        # The host sleeps on the southern bed beside the doorway so the woken keeper faces into the den and the escaping boss
+        # faces it from the opening: both followers waiting at the front stay in the boss's sight while the puff bout runs.
+        *_raid_den(('apple',), beds=((-1, -1), (1, -1), (-1, -4), (1, -4))),
+        yk('reimu', -1, -1, 'host', uuid=_STAND['host'], label='住户·胆大', nutrition=100, energy=32, rest_wait=0, boldness=60, friendliness=45,
+           yaw=270, kin=kin_of(Mother=_STAND_MOTHER)),
+        yk('reimu', 0, 7, 'raider', uuid=_STAND['raider'], label='匪帮·老大', nutrition=40, energy=100, boldness=76, friendliness=20,
+           self_control=30, intelligence=55, picky=40, lead=True, also=('band',)),
+        # Both followers are hungry enough to answer the rally, so they run in and wait by the heap as the boss's crew.
+        yk('marisa', -3, 7, 'mate', uuid=_STAND['mate'], label='匪帮·跟班', nutrition=50, energy=100, boldness=70, friendliness=30,
            self_control=36, picky=95, also=('band',)),
-        yk('marisa', 4, 8, 'fed', uuid=_STAND['fed'], label='匪帮·吃饱', nutrition=95, energy=100, boldness=35, friendliness=50,
-           self_control=35, also=('band',)),
+        yk('marisa', -2, 8, 'fed', uuid=_STAND['fed'], label='匪帮·跟班', nutrition=50, energy=100, boldness=66, friendliness=32,
+           self_control=40, picky=95, also=('band',)),
     ], at_spawn=[home('host', 0, -1),
                  f'execute positioned ~ ~ ~16 run yukkuri scenario community {sel("raider")} {sel_all("band")} bandits'],
-    env=DAY, spot='family', vantage=(0, 15, 180, 8), protagonists=('raider', 'host'), demo_ticks=1400,
+    env=DAY, spot='family', vantage=(0, 15, 180, 8), protagonists=('raider', 'host'), demo_ticks=1600,
     demo_tracks=(((0, (-1.5, 1.25, 1.9), (0, .45, -.5)), (272, (-.3, 1.85, -2.1), (.95, .53, 1.65))),
                  ((0, (-.2, 1.35, 7.8), (1, .48, 10.4)), (184, (-1.33, 1.42, 1.65), (.84, .43, .95)))),
     reads=[('读粮堆', 'data get block ~-1 ~ ~-2'), ('读老大灵梦', f'yukkuri status {sel("raider")} raw'),
            ('读住户灵梦', f'yukkuri status {sel("host")} raw')],
-    smoke=dict(ticks=2400, verify_trace=True, verify=_stand_tears,
+    smoke=dict(ticks=2600, verify_trace=True, verify=_stand_tears,
                expect=[rf'uuid={_STAND_TXT["raider"]} [^\n]*den raid grab [^\n]*item=minecraft:apple count=1 holder=STALL_FOOD ',
-                                   r'contest begin prize=den_food [^\n]*level=PUFF_DECIDE',
-                                   r'contest puff beat=',
-                                   rf'uuid={_STAND_TXT["raider"]} [^\n]*den raid repelled ',
-                                   rf'uuid={_STAND_TXT["raider"]} [^\n]*mouth drop item=minecraft:apple ',
-                                   rf'uuid={_STAND_TXT["host"]} [^\n]*den raid food recovered '],
-               forbid=[r'\[body\][^\n]* invariant\b', r'territory offended [^\n]*pile=true', _MISMATCH]))
+                       r'contest begin prize=den_food [^\n]*level=PUFF_DECIDE [^\n]*crew=0/2 ',
+                       r'contest puff beat=',
+                       rf'contest verdict prize=den_food [^\n]*winner={_STAND_TXT["raider"]} loser={_STAND_TXT["host"]}',
+                       rf'uuid={_STAND_TXT["mate"]} [^\n]*den raid crew wait ',
+                       rf'uuid={_STAND_TXT["fed"]} [^\n]*den raid crew wait ',
+                       rf'uuid={_STAND_TXT["host"]} [^\n]*contest beat=contest_shrink [^\n]*role=loser',
+                       rf'uuid={_STAND_TXT["host"]} [^\n]*contest beat=contest_lost [^\n]*role=loser',
+                       rf'uuid={_STAND_TXT["raider"]} [^\n]*den raid escape reason=rally [^\n]*eating=true distance=1[0-6]\.',
+                       rf'uuid={_STAND_TXT["raider"]} [^\n]*swallowed item=minecraft:apple count=1',
+                       rf'uuid={_STAND_TXT["host"]} [^\n]*den raid loss inspected [^\n]*stock=0 shown=true'],
+               forbid=[r'\[body\][^\n]* invariant\b', r'territory offended [^\n]*pile=true', _MISMATCH,
+                       r'den raid warning', r'den raid repelled',
+                       rf'contest verdict [^\n]*winner={_STAND_TXT["host"]}',
+                       r'contest begin prize=den_food [^\n]*crew=0/[01] ']))
 
 # A selfish, tired owner and its sister fill a two-bed burrow. The owner (friendliness 5, self control 10: top selfish gate; energy 45 < 50)
 # keeps its sister out of the burrow for 600-900 ticks (600 + 3 * (100 - friendliness) = 885) or until it has slept and woken. The owner

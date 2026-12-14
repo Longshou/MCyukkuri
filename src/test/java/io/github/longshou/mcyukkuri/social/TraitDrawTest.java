@@ -117,6 +117,31 @@ class TraitDrawTest {
     }
 
     @Test
+    void banditDrawSkewsBoldAndUnfriendlyWithinTheWildRanges() {
+        Random seeds = new Random(171119);
+        double boldTotal = 0, friendlyTotal = 0;
+        int timid = 0;
+        for (int n = 0; n < SAMPLES; n++) {
+            UUID identity = new UUID(seeds.nextLong(), seeds.nextLong());
+            BirthProfile wild = BirthProfile.wild(identity, YukkuriVariant.REIMU, false, Kind.NORMAL);
+            BirthProfile bandit = BirthProfile.bandit(identity, YukkuriVariant.REIMU, false, Kind.NORMAL);
+            for (Trait trait : Trait.values()) {
+                int value = bandit.innate(trait);
+                assertTrue(value >= 10 && value <= 90, trait + "=" + value);
+                if (trait != BOLDNESS && trait != FRIENDLINESS) assertEquals(wild.innate(trait), value, trait.name());
+            }
+            boldTotal += bandit.boldness();
+            friendlyTotal += bandit.friendliness();
+            if (bandit.boldness() <= 35) timid++;
+        }
+        assertEquals(69.4, boldTotal / SAMPLES, 1.5);
+        assertEquals(35.9, friendlyTotal / SAMPLES, 1.5);
+        // A timid follower exists as the rare tail of the draw, not the rule.
+        assertTrue(timid >= 40 && timid <= 220, "timid=" + timid);
+        assertTrue(timid < SAMPLES / 20);
+    }
+
+    @Test
     void missingParentDrawUsesTheChildVariantAndItsOwnSalt() {
         long seed = 171119;
         for (YukkuriVariant variant : YukkuriVariant.values()) {
