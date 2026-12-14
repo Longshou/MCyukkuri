@@ -1511,10 +1511,12 @@ for sid, title, description, traits, child_pos in (
                  verify_readout=lambda result, grades=(['silver', 'bronze', 'none'] if hide else ['none', 'none', 'none']): brood_standing(result, grades))
     if hide or sid == 'arc_lie':
         smoke.update(expect=([rf'uuid={mother_id} .*arc style=HIDE', r'arc arrived style=HIDE .*screened=true',
-                              rf'uuid={mother_id} .*private feed brood=', rf'swallowed item=.*feeder={mother_id}']
+                              rf'uuid={mother_id} .*private feed brood=', rf'swallowed item=.*feeder={mother_id}',
+                              r'\[rules\][^\n]*arc cooldown ticks=1200']
                              if hide else [rf'uuid={mother_id} .*arc style=LIE',
                                            *(rf'disqualified cause=lie_exposed .*parent={_uuid_text(sid, role)} ' for role in ('mother', 'father')),
-                                           r'advancement=unauthorized_found', r'advancement=lie_exposed']),
+                                           r'advancement=unauthorized_found', r'advancement=lie_exposed',
+                                           r'\[rules\][^\n]*arc cooldown ticks=1200']),
                      forbid=[r'disqualified cause=|pending expired'] if hide else [r'disqualified cause=(babies|pregnancy|confession)'])
         if not hide:
             smoke['verify'] = arc_exchange
@@ -1532,7 +1534,8 @@ for sid, title, description, traits, child_pos in (
         style, line, cause = ('CONFESS', 'confess', 'confession') if confess else ('NAIVE', 'sukkiri_naive', 'naive_introduction')
         smoke.update(expect=[rf'uuid={mother_id} .*arc style={style}', rf'uuid={mother_id} .*arc spoke={line}\b',
                              *(rf'disqualified cause={cause} .*parent={_uuid_text(sid, role)} .*observed=40' for role in ('mother', 'father'))],
-                     forbid=[rf'disqualified cause=(?!{cause}\b)', r'penance abandoned'],
+                     forbid=[rf'disqualified cause=(?!{cause}\b)', r'penance abandoned',
+                             *([r'arc cooldown'] if confess else [])],
                      verify=lambda log, line=line, cause=cause, mother=mother_id: arc_response(log, line, cause, mother))
         if confess:
             # The observer keeps facing the mother while she gets ready to come (as a player watching her would), so the

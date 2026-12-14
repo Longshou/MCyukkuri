@@ -662,7 +662,10 @@ public final class Conscience {
         return owner != null && pet.distanceToSqr(owner) <= 36 && HumanSight.sees(owner, pet) && pet.hasLineOfSight(owner) ? owner : null;
     }
 
-    void reacted() { reactAfter = pet.level().getGameTime() + 1200; }
+    void reacted() {
+        reactAfter = pet.level().getGameTime() + 1200;
+        GameplayLog.event(pet, "rules", "arc cooldown ticks=1200 until={}", reactAfter);
+    }
 
     boolean responseDue() { return pet.level().getGameTime() >= reactAfter; }
 

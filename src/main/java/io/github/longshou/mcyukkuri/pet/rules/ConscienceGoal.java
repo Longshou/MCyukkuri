@@ -367,7 +367,8 @@ public final class ConscienceGoal extends Goal {
         finished = true;
         var conscience = pet.pet().conscience();
         if (brood != null) conscience.approachEnded(brood);
-        else conscience.reacted();
+        // Only a confession retries on the short walk-up cooldown; every other response keeps the old long rest.
+        if (brood == null || style != ArcStyle.CONFESS) conscience.reacted();
         pet.duty().release(Duty.Kind.RULES, end, reason);
     }
 
