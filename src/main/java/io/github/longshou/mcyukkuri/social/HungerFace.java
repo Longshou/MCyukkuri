@@ -72,10 +72,10 @@ public final class HungerFace {
         return hunger + SEARCH_WEIGHT * search + WORRY_WEIGHT * worry;
     }
 
-    /** Searching look before strain sets in: clever thinks, bold-steady stays plain, others scan the ground. */
+    /** Searching look before strain sets in: a clever body thinks, a bold one keeps a steady look (never the timid downward glance), others scan the ground. */
     public static String searchLook(Temperament traits) {
         if (traits.clever() >= Temperament.TOP35) return LOOK.get("clever").getAsString();
-        if (traits.timid() <= Temperament.LOW35 && traits.patient() >= Temperament.LOW35) return LOOK.get("steady").getAsString();
+        if (traits.timid() <= Temperament.LOW35) return LOOK.get("steady").getAsString();
         return LOOK.get("other").getAsString();
     }
 

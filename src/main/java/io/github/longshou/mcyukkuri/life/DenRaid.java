@@ -66,10 +66,14 @@ final class DenRaid implements MotorOwner {
 
     BlockPos den() { return den; }
     boolean waiting() { return waiting; }
-    boolean atPile() { return lastStand != null && contact.near(lastStand); }
+    /** True while this raid actually sees a stocked den pile it means to raid (目击原则: a raid on an empty or unseen pile perceives no food). */
+    boolean perceivesFood() {
+        if (den == null || !level().hasChunkAt(den) || !(level().getBlockEntity(den) instanceof ShelterBlockEntity shelter)) return false;
+        return seesPile(shelter.pile()) && shelter.pile().food() > 0;
+    }
     String watchMoment() { return watchUntil > 0 ? signal : ""; }
     @Override public boolean active() { return den != null; }
-    String activity() { return lootEaten || watchUntil > 0 || rushAt != 0 ? Behaviors.IDLE : Behaviors.SEEK_FOOD; }
+    String activity() { return lootEaten || waiting || watchUntil != 0 || rushAt != 0 ? Behaviors.IDLE : Behaviors.SEEK_FOOD; }
 
     /** Only a shown watch or signal, or the rush to a visible site, gives away the target. */
     boolean visibleTo(YukkuriEntity observer, BlockPos site) {
@@ -307,7 +311,7 @@ final class DenRaid implements MotorOwner {
             GameplayLog.event(body, "settlement", "den raid grab den={} stores taken item={} count={} holder={} stock={} -> {} rally={}",
                     den.toShortString(), loot.getItem(), loot.getCount(), LOOT, before, pile.food(), rally);
         }
-        body.species().narrate("steal");
+        body.species().narrateTheft(SpeciesLife.witnessedTheft(body, pile.getBlockPos()));
         if (pile.food() == 0) failure("den_empty");
         PileTheft.report(level(), pile, body, before);
         return true;

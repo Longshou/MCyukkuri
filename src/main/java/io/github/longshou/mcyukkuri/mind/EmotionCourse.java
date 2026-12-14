@@ -173,6 +173,8 @@ public final class EmotionCourse {
     private final LineClock lineClock = new LineClock();
     private final RecallClock recallClock = new RecallClock();
     private boolean running;
+    /** The selector priority of the course goal that is running now: the previous stage holds the face until the next goal takes over. */
+    private int runningPriority;
     private String publishedActivity;
     private Stage publishedStage;
     private GriefFocus griefFocus;
@@ -322,14 +324,24 @@ public final class EmotionCourse {
     /** The face the feeling holds it in whatever the body is doing (a meal, its own goal's row): the face gate remembers it. Null: no course. */
     public String moodFace() { return kind == null ? null : stageFace(); }
     private String personalFace(Stage s) {
+        // A weak, untargeted fright (a lost puff bout, a startle) peaks wary, not in full horror: its own onset was only afraid.
+        if (origin != EmotionEvent.CAPSIZED && kind == Kind.TERROR && (s == Stage.ONSET || s == Stage.PEAK)
+                && strength <= FIRM_FRIGHT && about == null && !underThreat() && !entity.fighting())
+            return CourseFaces.face(Kind.TERROR, Stage.PEAK, CourseFaces.BOLD);
         if (origin != EmotionEvent.CAPSIZED || s != Stage.PEAK) return CourseFaces.face(kind, s, shallowGrief() ? 0f : lean());
         var water = entity.waterDistress();
         boolean struggling = water.active() && water.startled() && water.phase() != WaterDistress.Phase.RECOVER;
         return s.capsizeLook(lean(), strength, about, underThreat() || entity.fighting() || struggling);
     }
 
-    private String stageFace() {
+    /** The stage whose face shows now: until the goal of a new stage has taken over, the running goal's stage holds (easing handoff). */
+    private Stage shownStage() {
         Stage s = stage();
+        return running && runningPriority == 3 && s == Stage.EASING ? Stage.PEAK : s;
+    }
+
+    private String stageFace() {
+        Stage s = shownStage();
         // A discipline aftermath shows its ladder rung; left to itself it fades through the quiet pursed look, while a kindness that
         // lifted it to a smile keeps that smile to its end.
         if (disciplined()) return s != Stage.FADING || rung >= 2 ? CourseFaces.LADDER.get(rung) : CourseFaces.face(Kind.GRIEF, Stage.FADING, 0);
@@ -385,7 +397,7 @@ public final class EmotionCourse {
      */
     public String personal(String behavior, String rowFace) {
         if (kind != Kind.TERROR || !Behaviors.SHAKEN.equals(behavior) && !Behaviors.SHAKEN_WARY.equals(behavior)) return rowFace;
-        Stage s = stage();
+        Stage s = shownStage();
         boolean stageLook = rowFace.equals(CourseFaces.face(kind, s, 0)) || rowFace.equals(CourseFaces.face(kind, s, 1));
         return stageLook ? personalFace(s) : rowFace;
     }
@@ -395,7 +407,7 @@ public final class EmotionCourse {
 
     /** The pose it falls into when it has nothing else to do, or null. */
     public YukkuriAction idle() {
-        Stage s = stage().presentation();
+        Stage s = shownStage().presentation();
         if (kind == null || s == Stage.FADING) return null;
         boolean peak = s == Stage.PEAK;
         return switch (kind) {
@@ -412,7 +424,7 @@ public final class EmotionCourse {
 
     /** The behaviour shown while its own goal runs. */
     public String activity() {
-        Stage s = stage();
+        Stage s = shownStage();
         if (!running || goalPriority() == 0 || s == Stage.ONSET && entity.hasReaction()) return null;
         boolean peak = s.presentation() == Stage.PEAK;
         return switch (kind) {
@@ -1220,7 +1232,7 @@ public final class EmotionCourse {
         @Override public boolean canContinueToUse() { return wanted(); }
         @Override public boolean requiresUpdateEveryTick() { return true; }
         @Override public void start() {
-            f().running = true; ticks = 0; stroll = null;
+            f().running = true; f().runningPriority = priority; ticks = 0; stroll = null;
             sit = 60 + y.getRandom().nextInt(80);
             SurfaceApproach.halt(y);
             var f = f();
@@ -1283,7 +1295,7 @@ public final class EmotionCourse {
         @Override public void stop() {
             if (watched != null) watched.stop(y);
             watched = null;
-            f().running = false; stroll = null;
+            f().running = false; f().runningPriority = 0; stroll = null;
             SurfaceApproach.halt(y);
         }
         @Override public String toString() { return "EmotionCourse.CourseGoal(" + priority + ")"; }

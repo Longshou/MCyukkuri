@@ -1369,9 +1369,9 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         long now = level().getGameTime();
         if (reactionTicks > 0 || now >= fadeEnd) return "";
         if (now < holdEnd) return holdFace;
-        // A running emotion course takes over from the hold without a calming of its own; a fading one is only a quiet background.
-        // At peak terror the cower row owns the face, so feeling.face() itself yields to it.
-        if (mind.feeling().shaking() || mind.feeling().face() != null && !mind.feeling().fading()) return "";
+        // A running emotion course takes over from the hold without a calming of its own (its stage face, or the face of its own
+        // goal's behaviour row); a fading one is only a quiet background. At peak terror the cower row owns the face.
+        if (mind.feeling().kind() != null && !mind.feeling().fading()) return "";
         return calming.get(Math.min(calming.size() - 1, (int) ((now - holdEnd) * calming.size() / fadeLen)));
     }
 

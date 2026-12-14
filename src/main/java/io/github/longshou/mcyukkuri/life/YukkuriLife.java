@@ -760,8 +760,7 @@ public final class YukkuriLife {
     boolean waitingOnRaid() { return task == Task.RAID && denRaid.waiting(); }
     public String watchMoment() { return denRaid.watchMoment(); }
     public boolean grippingFood() {
-        return entity.component(YukkuriComponents.MOUTH).purpose() == MouthOccupancy.Purpose.STALL_FOOD
-                || task == Task.RAID && mealTicks() == 0 && denRaid.atPile();
+        return entity.component(YukkuriComponents.MOUTH).purpose() == MouthOccupancy.Purpose.STALL_FOOD;
     }
     public boolean seesRaid(YukkuriEntity peer, BlockPos site) { return peer.life().denRaid.visibleTo(entity, site); }
     void answerRaid(BlockPos site) {
@@ -849,7 +848,7 @@ public final class YukkuriLife {
             case FOOD_GLASS -> foodGlassTarget != null && foodGlassTarget.isAlive();
             case CROP -> targetBlock != null;
             case STALL -> stallTheft.active();
-            case RAID -> denRaid.active();
+            case RAID -> denRaid.perceivesFood();
             default -> false;
         };
     }

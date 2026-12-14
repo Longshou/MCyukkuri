@@ -605,6 +605,9 @@ public final class PresentationArbiter {
         // The pant and its exertion are body states, not feelings: they are not remembered as a low (T1), so a later good thing still shows.
         feeds = false;
         if (e.life().grippingFood()) return physical("mouth.grip");
+        // A calm band member out of breath keeps its rough look: fatigue alone never pulls it into a crying face (E1/E5).
+        String rest = BanditLook.restCondition(e);
+        if (rest != null) return physicalFace(from("activity", e.getBehaviorId(), EcologyPresentation.bandRestFace(e)));
         return physical("breathless");
     }
 
@@ -1089,6 +1092,12 @@ public final class PresentationArbiter {
         if (behavior.equals(Behaviors.WILD_LOOK_AROUND) && reaction != null) return reaction;
         // The initial flinch is part of watching the threat. Retreat still owns the running gait.
         if (behavior.equals(Behaviors.THREAT_WATCH) && reaction == YukkuriAction.STARTLE) return reaction;
+        // A semantic performance row owns both its face and its clip while it holds (its face outranks the course's own row): a
+        // running emotion-course behaviour clip does not cut the row's clip short.
+        if (reaction != null && action != YukkuriAction.IDLE && behavior.equals(e.mind().feeling().activity())
+                && !state.reactionMoment().isEmpty() && !state.reactionFace().isEmpty() && e.faceHeld()
+                && !behavior.startsWith(Behaviors.HOUSE_PREFIX) && actions != Actions.PREDATOR && !e.isPassenger())
+            return reaction;
         // House behaviors and predator hunts own their body clips on the client.
         if (action != YukkuriAction.IDLE || behavior.startsWith(Behaviors.HOUSE_PREFIX) || actions == Actions.PREDATOR || e.isPassenger()) return action;
         if (reaction != null) return reaction;

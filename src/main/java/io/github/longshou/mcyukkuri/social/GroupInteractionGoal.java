@@ -279,7 +279,7 @@ public final class GroupInteractionGoal extends Goal {
                 stole = entity.treasure().snatchFrom(peer);
                 if (hit || stole) YukkuriSocial.quarrelled(entity, peer);
                 if(stole) {
-                    entity.species().narrate("steal");
+                    entity.species().narrateTheft(true);
                     if (!hit) peer.respondToBullying(entity);
                 }
             }

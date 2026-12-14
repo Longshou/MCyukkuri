@@ -38,6 +38,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.EventHooks;
+import io.github.longshou.mcyukkuri.life.SpeciesLife;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.social.Temperament;
@@ -611,7 +612,7 @@ public final class HabitatLife {
             var food=pile.take(entity.life()::seeksFood);
             if(!food.isEmpty()) {
                 if(!entity.life().beginMeal(food,null,false))pile.returnFood(food);
-                else if(stealing){Performances.play(entity, "joy.tell_steal", Facts.of("narrate_steal"));CommunityRules.granaryTheft(entity,pile.getBlockPos());PileTheft.report(level(),pile,entity,before);}
+                else if(stealing){String line = SpeciesLife.theftLine(entity, SpeciesLife.witnessedTheft(entity, pile.getBlockPos())); Performances.play(entity, "joy.tell_steal", Facts.of(line)); CommunityRules.granaryTheft(entity,pile.getBlockPos());PileTheft.report(level(),pile,entity,before);}
                 else if(Rations.governs(entity))Rations.ateAllowance(entity);
             }
             stealing=false;stop();return;

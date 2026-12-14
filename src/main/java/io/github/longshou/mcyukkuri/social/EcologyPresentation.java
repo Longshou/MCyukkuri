@@ -31,6 +31,17 @@ public final class EcologyPresentation {
         return Moments.face(Moments.select("conditions", key, ""), 0, "");
     }
 
+    /** The rough resting look of a free adult band member's band role ("" for any other body). */
+    public static String bandRestFace(YukkuriEntity e) {
+        String rest = BanditLook.restCondition(e);
+        return rest == null ? "" : condition(rest);
+    }
+
+    /** The look a band member hurries through the first drops with: the smug sneer of a boss or cocky member, else the braced glare. */
+    public static String bandHurryFace(YukkuriEntity e) {
+        return condition("band_smug".equals(BanditLook.restCondition(e)) ? "band_smug" : "band_thinking");
+    }
+
     public static YukkuriAction catchBreath(YukkuriEntity e) {
         return e.getVariant() == YukkuriVariant.PATCHOULI ? YukkuriAction.COUGH_MUKYU : YukkuriAction.WATER_GASP;
     }
@@ -42,7 +53,10 @@ public final class EcologyPresentation {
             case URINE, STOOL -> throw new IllegalStateException();
             case THIRST -> "licking";
             case SLEEP -> "yawn";
-            case HUNGER -> hungerFace(entity);
+            case HUNGER -> {
+                String rest = BanditLook.restCondition(entity);
+                yield rest != null ? condition(rest) : hungerFace(entity);
+            }
             case COLD -> "cold";
             case OVERHEATING -> "teary_pant";
             case BREEDING -> throw new IllegalStateException();
@@ -135,7 +149,7 @@ public final class EcologyPresentation {
                 // A roaming band's members, calm and with nothing else on their faces, wear their own rough look instead of the plain one.
                 : fallback.equals("neutral") && BanditLook.restCondition(e) != null ? condition(BanditLook.restCondition(e)) : fallback;
         // A band member hurrying to cover from the first drops is braced, not weeping; real fright and hurt come through other layers.
-        if (expression.equals("teary") && e.getBehaviorId().equals(Behaviors.RAIN_RUN) && BanditLook.restCondition(e) != null) expression = "braced_glare";
+        if (expression.equals("teary") && e.getBehaviorId().equals(Behaviors.RAIN_RUN) && BanditLook.restCondition(e) != null) expression = bandHurryFace(e);
         return e.profile().dangerToYukkuri() ? Moments.predatorFace(expression) : e.mind().feeling().personal(e.getBehaviorId(), expression);
     }
     private EcologyPresentation() {}

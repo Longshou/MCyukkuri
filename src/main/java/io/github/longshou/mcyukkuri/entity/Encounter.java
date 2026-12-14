@@ -390,7 +390,7 @@ public final class Encounter {
         GameplayLog.event(yielder, "move", "encounter begin keeper=#{} yielder=#{} place={} cost=({},{}) reason={} minor={} legs={} gap={} len={}",
                 keeper.getId(), yielder.getId(), retreating ? "none" : GameplayLog.at(legs.getLast()), format(yielderCost), format(keeperCost), reason, minor, legs.size(), format(gap), format(length));
         if (minor) {
-            beat(yielder, yielderNav, "yielder", "shift_aside", eagerness(yielder) > .5 ? "surprise" : "pursed", "", FaceTier.Tier.SHORT, null);
+            beat(yielder, yielderNav, "yielder", "shift_aside", eagerness(yielder) > .5 ? "confused_small" : "neutral", "", FaceTier.Tier.SHORT, null);
         } else if (lock) {
             // A locked pair's keeper is blocking the lane (asleep, eating or standing): complain about the blocked way instead of yielding a pass.
             // The way to wake a sleeper is chosen before the notice, so the notice already fits it: a gentle waker complains mildly (plain
@@ -408,11 +408,16 @@ public final class Encounter {
             String line = gentle || rough ? "" : asleep ? "lane_blocked_sleep" : "lane_blocked";
             beat(yielder, yielderNav, "yielder", "yield_notice", face, line, FaceTier.Tier.MEDIUM, style);
         } else {
-            // The line and its face take the speaker's own style: a meek body apologises and starts, a grumbling or proud one mutters.
+            // The line and its face take the speaker's own style: a meek body apologises (a mild uneasy look), a prideful one goes
+            // smug and a plain one stays plain. Stepping aside is a small thing: no startle and no work face (G3, E3).
             String style = yielder.speechStyle();
-            boolean timid = style.equals("timid");
-            beat(yielder, yielderNav, "yielder", "yield_notice", timid ? "surprise" : "pursed", "yield_way", FaceTier.Tier.MEDIUM, style);
-            if (keeper.life().personality().boldness() >= 60) beat(keeper, keeperNav, "keeper", "keep_notice", "pursed", "yield_pass", FaceTier.Tier.SHORT, null);
+            String yielderFace = style.equals("timid") ? "confused_small" : style.equals("proud") ? "smug" : "neutral";
+            beat(yielder, yielderNav, "yielder", "yield_notice", yielderFace, "yield_way", FaceTier.Tier.MEDIUM, style);
+            if (keeper.life().personality().boldness() >= 60) {
+                String keeperFace = "closed_smile";
+                if (keeper.speechStyleOrder().contains("proud")) keeperFace = "smug";
+                beat(keeper, keeperNav, "keeper", "keep_notice", keeperFace, "yield_pass", FaceTier.Tier.SHORT, null);
+            }
         }
     }
 

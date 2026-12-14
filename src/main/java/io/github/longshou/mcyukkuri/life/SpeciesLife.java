@@ -8,6 +8,9 @@ import io.github.longshou.mcyukkuri.mind.EmotionEvent;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.geom.Gait;
 import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
+import io.github.longshou.mcyukkuri.perception.Cue;
+import io.github.longshou.mcyukkuri.perception.Senses;
+import io.github.longshou.mcyukkuri.settlement.SettlementData;
 
 import io.github.longshou.mcyukkuri.social.BondLevels;
 import io.github.longshou.mcyukkuri.social.Bonds;
@@ -31,6 +34,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -39,6 +43,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
+import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 
 /**
  * Per-individual side of the species profile (worldview package 4, komicolle 40720 floor 11518905). The coefficients live in
@@ -153,10 +158,43 @@ public final class SpeciesLife {
 
     /** One of the narrations the lecture describes ("they say aloud what they are doing"); about 30% of the time. */
     public void narrate(String kind) {
+        speakNarration("narrate_" + kind);
+    }
+
+    /** Theft narration: a bold raider robbing in plain sight needs a bold line, and the sneaky one is not used there (the bold
+     *  open-raid line is a missing line event, so it stays silent until written); an unseen or non-bold thief keeps the sneaky line. */
+    public void narrateTheft(boolean seen) {
+        String line = theftLine(entity, seen);
+        if (line.isEmpty()) {
+            GameplayLog.limited(entity, "speech", "theft_line_bold_open", NARRATE_COOLDOWN,
+                    "narrate steal skipped reason=no_bold_open_line bold={} seen={}", boldThief(entity), seen);
+            return;
+        }
+        speakNarration(line);
+    }
+
+    /** The line event of a theft narration for this thief in this situation ("" when no fitting line exists). */
+    public static String theftLine(YukkuriEntity thief, boolean seen) {
+        return seen && boldThief(thief) ? "" : "narrate_steal";
+    }
+
+    /** Whether any body outside the thief's own group saw or heard a theft at {@code site} (shared perception). */
+    public static boolean witnessedTheft(YukkuriEntity thief, BlockPos site) {
+        if (!(thief.level() instanceof ServerLevel level)) return false;
+        var group = thief.settlement().groupId();
+        return Senses.witnesses(level, Vec3.atCenterOf(site), site, Cue.DEN_RAID, thief).stream()
+                .anyMatch(w -> group == null || !group.equals(w.body().settlement().groupId()));
+    }
+
+    private static boolean boldThief(YukkuriEntity thief) {
+        return thief.life().personality().temperament().is(Gate.BOLDISH);
+    }
+
+    private void speakNarration(String event) {
         long now = entity.level().getGameTime();
         if (entity.level().isClientSide || now - lastNarrate < NARRATE_COOLDOWN || entity.getRandom().nextFloat() >= NARRATE_CHANCE) return;
         // Incidental narration must not take the speech slot of the act's own delayed line.
-        if (!entity.hasDelayedLine() && entity.speak("narrate_" + kind)) { lastNarrate = now; narrated++; }
+        if (!entity.hasDelayedLine() && entity.speak(event)) { lastNarrate = now; narrated++; }
     }
 
     private boolean count(String base, int quantity) {
@@ -354,7 +392,7 @@ public final class SpeciesLife {
         if (id.equals(family.partner()) || speaker.getUUID().equals(other.family().partner())) return SpeechAddress.Kin.PARTNER;
         if (Bonds.parentOf(speaker, other)) return SpeechAddress.Kin.CHILD;
         var group = speaker.settlement().group();
-        if (group != null && id.equals(group.leader)) return SpeechAddress.Kin.LEADER;
+        if (group != null && group.kind != SettlementData.Kind.BANDITS && id.equals(group.leader)) return SpeechAddress.Kin.LEADER;
         if (Bonds.careKin(speaker, other)) return siblingKin(speaker, other);
         return null;
     }
