@@ -770,8 +770,8 @@ def _move_lane(scene_id, species, pred_dx, prey_dx, dz, name, boldness, friendli
             yk(species, pred_dx, dz, f'{name}_pred', **pred)]
 
 
-def _move_lanes(scene_id, boldness, friendliness, self_control, nutrition, prey_stats=None, pred_stats=None):
-    return [command for name, species, pred_dx, prey_dx, dz in _MOVE_LANES
+def _move_lanes(scene_id, boldness, friendliness, self_control, nutrition, prey_stats=None, pred_stats=None, lanes=_MOVE_LANES):
+    return [command for name, species, pred_dx, prey_dx, dz in lanes
             for command in _move_lane(scene_id, species, pred_dx, prey_dx, dz, name, boldness, friendliness, self_control, nutrition,
                                       (prey_stats or {}).get(name), (pred_stats or {}).get(name))]
 
@@ -1008,6 +1008,10 @@ def _verify_tease_swat(window):
 # so the two hunters by their own chase land their first swats on different ticks without any scripted sync.
 _SWAT_PREY_STATS = {'west': dict(boldness=80, attachment=20, energy=100),
                     'east': dict(boldness=25, attachment=85, energy=38, extra='Health:5.0f')}
+# The weather field around the 'pred' spot is 88x56 blocks and the west lane's knocked prey flees up to ~37 blocks south
+# as it is tossed and chased; the lanes sit 30 blocks north of the default ones so the whole episode stays on the loaded
+# field (and clear of the stone roof to the west), instead of a fleeing prey crossing into an un-ticked chunk.
+_SWAT_LANES = (('west', 'flandre', -18, -9, -34), ('east', 'remilia', 18, 9, -26))
 add('pred_tease_swat', 'weather', '戏弄猎物：翅膀拍打', '戏弄猎物：翅膀拍打',
     '平坦旱地上两只不太饿、很凶、说做就做的捕食种，各盯住九格外一只慢爬的子油：西边猎物胆大、精力足、满血，东边猎物虚弱（半血）、犯困、胆小又黏人，'
     '所以被拍倒后按数值抽到的挣扎次数一少一多。首扑即按性格直选翅膀拍打：贴地从子油身侧平掠过去，先张开双翼高高扬起右翼，掠过时一翅扫下，'
@@ -1015,16 +1019,16 @@ add('pred_tease_swat', 'weather', '戏弄猎物：翅膀拍打', '戏弄猎物�
     '猎物站起来后再赖着看一会儿才挑下一趟或离开；拍打比真咬轻，也可能把它拍死，死了当场吃掉。'
     '读日志核对每只挑的果然是拍打、伤是钝伤、子油被拍得腾空、拍后停住回头看',
     '约 1–2 分钟', _move_lanes('pred_tease_swat', boldness=90, friendliness=20, self_control=20, nutrition=48,
-                              prey_stats=_SWAT_PREY_STATS),
+                              prey_stats=_SWAT_PREY_STATS, lanes=_SWAT_LANES),
     env=DAY, spot='pred', vantage=(0, 14), protagonists=['west_prey', 'east_prey'], demo_ticks=520,
     # The weak east prey takes the longest to get up (N 4..5): stop a short tail after it recovers so the predator's
     # lingering watch and the prey's closing reaction are on screen, and the recording still holds only the first episode.
     demo_stop=(rf'\[motor\] \S+ #\d+ uuid={_uuid_text("pred_tease_swat", "east_prey")} t=(\d+) '
                r'[^\n]*body tumble settled cause=predator_swat reason=recovered ', 48),
-    # World-axis side-front tracks on each prey: the side wing sweep, the knock onto its back, the slide and struggle,
-    # and the predator stopping just ahead to look back at it all read from the side (never behind the hunter).
-    demo_tracks=(((0, (0.8, 1.25, 2.9), (0.9, 0.35, -0.2)),),
-                 ((0, (-0.8, 1.25, -2.9), (-0.9, 0.35, 0.2)),)),
+    # World-axis side-front tracks on each prey: the pair flies in toward the lens, the sideways wing sweep and the
+    # knock onto its back read side-on from the front, and the hunter's low hover beside the struggling prey stays in frame.
+    demo_tracks=(((0, (1.8, 0.95, 1.05), (-0.2, 0.35, -0.3)),),
+                 ((0, (-1.8, 0.95, -1.05), (0.2, 0.35, 0.3)),)),
     reads=[(f'读{name}', f'yukkuri status {sel(f"{name}_pred")} raw') for name, *_ in _MOVE_LANES],
     smoke=dict(ticks=2500, expect=[r'\[meal\][^\n]* swallowed bodyFood'],
                forbid=[r'\[body\][^\n]* invariant\b'],

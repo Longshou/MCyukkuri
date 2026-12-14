@@ -52,6 +52,9 @@ final class PredatorPlay {
      *  a fleeing prey through windup), the run-out beyond the prey, and the sweeping wing's reach out of the body's side. */
     private static final double SKIM_RUN_IN = 4, SKIM_GAP = .08, SKIM_SWEEP_SPEED = 1.1, SKIM_RUN_OUT = 3,
             WING_REACH = .50;
+    /** Clear gap the hunter hovers off a knocked prey during a swat watch, in its own body widths, and its feet's height
+     *  above the prey's in the prey's own heights: close enough to loom and read, clear of the struggling body. */
+    private static final double SWAT_WATCH_STANDOFF = 2, SWAT_WATCH_LIFT = 1.5;
     /** The authored playful clips; their beat timings are read from {@link ClipMarkers}, never restated here. */
     private static final String SWAT_CLIP = "predator_tease_swat", PIN_CLIP = "predator_tease_pin", DROP_CLIP = "predator_tease_drop",
             NIP_CLIP = "predator_tease_nip";
@@ -493,8 +496,8 @@ final class PredatorPlay {
     }
     private void watchSwatted(YukkuriEntity target) {
         life.phase(Task.CHASE);
-        if (life.withdrawGoal == null) life.withdrawGoal = watchSpot(target);
-        life.directFlightFacing(life.withdrawGoal, .45, target);
+        Vec3 spot = swatWatchSpot(target);
+        life.directFlightFacing(life.flightSweepClear(animal.position(), spot) ? spot : animal.position(), .45, target);
         if (target.component(YukkuriComponents.BODY_ROLL).tumbling()) return;
         if (--swatWatchTicks > 0) return;
         swatWatchTicks = -1;
@@ -503,6 +506,17 @@ final class PredatorPlay {
         if (playStarted && life.ticks >= playUntil) endPlay("budget");
         if (playful) choosePlayMove(target);
         life.setPass(playMove == PredatorPlayMove.Move.SWAT ? PredatorLife.Pass.APPROACH : PredatorLife.Pass.WITHDRAW);
+    }
+    /** Low hover beside the knocked prey, a clear body's gap off it on the side the hunter already came from, so it
+     *  looms close enough to watch the whole struggle at a readable distance instead of drifting off with its pass. */
+    private Vec3 swatWatchSpot(YukkuriEntity target) {
+        Vec3 away = life.flatUnit(animal.position().subtract(target.position()));
+        double stand = (animal.getBbWidth() + target.getBbWidth()) * .5 + animal.getBbWidth() * SWAT_WATCH_STANDOFF;
+        Vec3 spot = target.position().add(away.scale(stand)).add(0, target.getBbHeight() * SWAT_WATCH_LIFT, 0);
+        double floor = life.flightFloor(spot);
+        for (var shape : life.level().getBlockCollisions(animal, life.bodyAt(spot)))
+            if (!shape.isEmpty()) floor = Math.max(floor, shape.bounds().maxY + .04);
+        return new Vec3(spot.x, Math.max(spot.y, floor), spot.z);
     }
     /**
      * The swat's one blow, tried each tick of the clip's sweep until the prey is under the sweeping wing: beside the
