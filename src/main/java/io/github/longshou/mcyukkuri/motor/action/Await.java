@@ -66,7 +66,7 @@ public final class Await implements Action {
         return new Running(maxTicks - ticks, TravelMode.PASS);
     }
 
-    @Override public MotionPose pose() { return new MotionPose(clip, startTick + Math.max(0, ticks - holdTick), true); }
+    @Override public MotionPose pose() { return new MotionPose(clip, startTick + Math.max(0, ticks - 1 - holdTick), true); }
 
     @Override public int progressWindow() { return Integer.MAX_VALUE; }
 }

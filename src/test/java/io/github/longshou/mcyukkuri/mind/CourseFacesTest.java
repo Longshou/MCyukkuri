@@ -44,9 +44,12 @@ class CourseFacesTest {
     }
 
     @Test void theOnsetIsTheFaceTheTriggerShowsWhateverTheCharacter() {
-        for (var kind : Kind.values()) for (float lean : new float[]{0, 1})
+        for (var kind : Kind.values()) if (kind != Kind.TERROR) for (float lean : new float[]{0, 1})
             assertEquals(CourseFaces.onset(kind), CourseFaces.face(kind, Stage.ONSET, lean));
         assertEquals("horrified", CourseFaces.onset(Kind.TERROR));
+        // A bold body startles at thunder without tears; only the timid one is horrified.
+        assertEquals("surprise", CourseFaces.face(Kind.TERROR, Stage.ONSET, 0));
+        assertEquals("horrified", CourseFaces.face(Kind.TERROR, Stage.ONSET, 1));
     }
 
     @Test void kindsThatPaintAFadingFaceHaveOneAndTheRestNone() {

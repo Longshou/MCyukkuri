@@ -66,6 +66,11 @@ final class ChildCall {
                 atStand=true;
                 GameplayLog.event(o.entity(),"family","glass child at stand parent={}",glassParent.getUUID());
             }
+            // The answering hop ends the answer on the tick it lands: the answer clip must not restart for the leftover tick.
+            if (action instanceof Gesture && outcome instanceof Outcome.Done && phase == Phase.ANSWER && glassParent == null) {
+                phase = Phase.NONE;
+                beckon = false;
+            }
         }
     };
 

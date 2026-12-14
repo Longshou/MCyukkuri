@@ -78,3 +78,10 @@
 - 帽檐依偎发抖（`kid_brim_huddle`）的呼吸与吸气时的轻抖是同一个重复动作，按第 4 条整段只用受冻脸 `cold`（自带 A/`_b` 帧，适配类 `affection` 收 `chilled`）；每圈一次转过脸抬眼看亲油只靠身体偏航（70°）与抬头表达，不为这一瞥换脸，循环首尾同脸、眼位零跳变；亲油的另一半 `boat_shelter` 同样整段一张担心脸 `confused_small`（适配类 `care` 收 `worry`），回应那一瞥只靠低头。
 - 仰面倒地（`supine_slide`／`supine_getup`）的脸只跟三拍走：撞地与被拖滑整段闭眼含泪 `impact_teary`，减速末段睁眼慌张 `afraid` 并带进挣扎片段（片段交接不换脸），两次摇晃整段保持 `afraid`（第 4 条），最后一次翻身与落回底面闭眼用力 `landing`，站稳后 `teary`；每段 ≥0.55 秒，进出睁眼脸都经闭眼脸。初稿在静止后才睁眼，`afraid` 只剩 0.45 秒被检查器拦下，改为减速末段（0.85 秒）睁眼。
 - 探险的张望、欢跳与招伴分别用 `look_around`、`joy_hop`、`call_child`。语义演出行每行只收一个片段，同一件事的连续两拍按事实分别选行。检查器会逐行核对首张脸与起因的适配，期待玩乐时的 `open_smile` 和 `sparkle` 都适合 `play`，家人目送时的 `look_down` 和 `confused_small` 都适合 `wait`。
+- 凶悍个体交手时（`fightsOn`）按胆量取更短的受击节拍（`FEAR` lean，胆大者 12 tick），受击脸用不含泪的挤眼 `impact`（`struck.knock`），之后回到它的凶脸/怒容；只有非交手或撑不住的才用含泪的 `struck.wound`（`impact_teary`）。受击脸与本方攻击拍同属怒族时不再补 30 tick 最短停留，不会把两轮冲撞间的 `down_angry` 吞掉。
+- 惊惧过程的起始脸按胆量分流：`course_rows` 的 `TERROR` `ONSET` 行用 `horrified` / `surprise`（cut `-BOLD`），胆大者先吃惊睁眼（`surprise`），胆小的才从 `horrified` 起步，与躲雷 `ThunderFear.hideFace` 一致。躲雷的 `thunder_calm` 只在惊惧不再压人（`subduedLeft()==0`，即进入 `FADING`）后才给，不能盖在 onset/peak 上；躲雷脸随躲藏结束而取消，不拖出迟到的 `startle` 片。
+- 因生气所争之事获胜的得意（`smug`/`gloat`/`pride`）是 `gate.resolves` 列出的解决脸：跨极桥接与 `FaceGate` 同样放行，不在 `proud` 前插 20 tick `neutral`。
+- 情绪过程没有台词可念时不另起一次只有脸的反应：`EmotionCourse.voice` 遇空 `event` 直接结束这一拍，否则同脸反应经 calming 变轻（`teary`→`side_teary`）再弹回原脸。雷后戒备（`behavior_shaken_wary`）整段只用张望 `look_around`，不再夹 `nervous`；`EmotionCourse.idle()` 的惊惧缓和姿态同用 `look_around`。
+- `work` 类片段（`boat_paddle`、`boat_paddle_braid` 等，E3）自带 neutral/pursed 脸：仲裁器在 work 片段上不发布 `joy` 族脸，课程结束的 `satisfied` 余韵退回片段自己的 neutral，划船时不笑，也就不会和随后的哭脸形成跨极跳。
+- `Await.holding` 按 `holdTick` 时刻定格（`Await.pose()` 的刻偏移），`kid_hide_behind` 的 `tucked`(0.6s) 停在 `teary` 段而非 `surprise` 最后一刻；帽檐依偎 `body.brim_huddle` 条目强度为 3，`cold`(强度 3) 不再被 `cap` 降到 `neutral`。
+- 意图交接（`Drive.start`）当刻推进新意图的第一步，不在两段意图之间空一拍让 `hatRiderAction` 把成年船长/乘员画成 `hat_cradle`/`hat_brim`；`ChildCall` 的回应跳落地当刻结束回答，`hop` 后不再重播一帧 `boat_answer_call`。叼起布偶前先等待说的台词说完（`hasDelayedLine()`／`speechBusyUntil()`），不在满嘴布偶时念长句。

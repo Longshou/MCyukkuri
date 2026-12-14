@@ -35,7 +35,7 @@ class EmotionCourseTest {
     @Test
     void aSafeReturnSoftensOnlyTheUntargetedModerateCapsizePeak() {
         for (float lean : new float[]{0, .45f, 1}) {
-            assertEquals("horrified", Stage.ONSET.capsizeLook(lean, .47f, null, false));
+            assertEquals(lean <= .3f ? "surprise" : "horrified", Stage.ONSET.capsizeLook(lean, .47f, null, false));
             assertEquals("afraid", Stage.PEAK.capsizeLook(lean, .47f, null, false));
             assertEquals("afraid", Stage.PEAK.capsizeLook(lean, .6f, null, false));
             assertEquals(CourseFaces.face(Kind.TERROR, Stage.PEAK, lean), Stage.PEAK.capsizeLook(lean, .47f, null, true));

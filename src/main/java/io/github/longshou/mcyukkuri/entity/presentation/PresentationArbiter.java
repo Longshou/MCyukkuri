@@ -60,7 +60,7 @@ public final class PresentationArbiter {
     private boolean exempt, feeds;
     /** Server only: until when the body shows the face of the hit it just took ({@link #struck}), and whether that hit wounded it. */
     private long struckUntil;
-    private boolean struckWound;
+    private boolean struckWound, struckFierce;
     /** This tick's face is a body state or a takeover's own face: the transition rules keep only the rise for it. */
     private boolean physicalNow;
     /** The face shown this tick stands in for another (a held face, a rise's step, a bridge): beats wait for the face they declared. */
@@ -122,9 +122,11 @@ public final class PresentationArbiter {
         var e = state.owner();
         var p = e.life().personality();
         long now = e.level().getGameTime();
-        int span = FaceTier.struckBeat(FaceTier.lean(FaceMood.SAD, p.attachment(), p.selfControl(), p.boldness(), p.friendliness()),
-                e.getUUID().hashCode());
+        boolean fierce = e.fightsOn();
+        int span = FaceTier.struckBeat(FaceTier.lean(fierce ? FaceMood.FEAR : FaceMood.SAD,
+                p.attachment(), p.selfControl(), p.boldness(), p.friendliness()), e.getUUID().hashCode());
         struckWound = wound || now < struckUntil && struckWound;
+        struckFierce = fierce;
         struckUntil = Math.max(struckUntil, now + span);
         return span;
     }
@@ -177,6 +179,16 @@ public final class PresentationArbiter {
         publishMoment(id);
         var e = state.owner();
         String want = face(id);
+        long now = e.level().getGameTime();
+        String clip = e.getAnimationId();
+        // E3: a work clip (paddle, carry, dig...) keeps its own face; a passing smile rests while the work goes on.
+        if (!e.level().isClientSide && FaceMood.of(want) == FaceMood.JOY && PresentationFit.work(PresentationFit.RULES, clip)
+                && !whyKind.equals("clip")) {
+            want = ExpressionClips.sample(e.subspecies().assetId(), clip, Math.max(0, now - e.getAnimationStartTick()) / 20f,
+                    StateOverrides.face("rest"));
+            whyKind = "clip";
+            whyId = clip;
+        }
         String gatedWant = e.level().isClientSide ? want : gated(id, want);
         String shown = e.level().isClientSide ? want : enforced(e, gatedWant);
         wantedFace = want;
@@ -195,7 +207,6 @@ public final class PresentationArbiter {
         e.waterDistress().observePresentation(e.getAnimationId(), e.getAnimationStartTick(), shown);
         e.offering().observePresentation(e.getAnimationId(), shown);
         if (e.getNavigation() instanceof YukkuriGroundNavigation nav) nav.observeFace(shown);
-        long now = e.level().getGameTime();
         for (var beat = noted.peek(); beat != null && (!bridging || now - beat.at() >= BEAT_WAIT); beat = noted.peek()) {
             noted.poll();
             String declared = declared(e, beat.face());
@@ -207,7 +218,6 @@ public final class PresentationArbiter {
         e.pet().observeFace(shown);
         e.mind().feeling().observeActivity(id.equals(EMOTION_GOAL) ? e.getBehaviorId() : null);
         String behavior = e.family().laboring() || e.getBehaviorId().equals(Behaviors.POSTPARTUM) ? e.getBehaviorId() : null;
-        String clip = e.getAnimationId();
         if (behavior != null && (!behavior.equals(lastBirthBehavior) || !clip.equals(lastBirthClip)))
             GameplayLog.event(e, "family", "birth presentation source={} behavior={} clip={} delivery={} animationStart={} host={}",
                     id, behavior, clip, e.liveDeliveryTicks(), e.getAnimationStartTick(),
@@ -449,7 +459,7 @@ public final class PresentationArbiter {
         String pinnedState=pinnedState(e);
         if(!pinnedState.isEmpty())return physical(pinnedState);
         // The instant of a hit: its own face over every reaction, effort, activity and state below (E12); stiff, broken, held and pinned bodies, above, keep theirs.
-        if(struckNow()&&!e.body().dying())return physical(struckWound?"struck.wound":"struck.knock");
+        if(struckNow()&&!e.body().dying())return physical(struckWound&&!struckFierce?"struck.wound":"struck.knock");
         String clip=e.getAnimationId();
         long start=e.getAnimationStartTick();
         // A body out of breath mid-fight pants through its fighting face; only a body at rest from the fight gasps teary (HD-04).

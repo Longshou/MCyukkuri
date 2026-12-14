@@ -20,6 +20,7 @@ import io.github.longshou.mcyukkuri.motor.action.HeadLeap;
 import io.github.longshou.mcyukkuri.motor.action.Hop;
 import io.github.longshou.mcyukkuri.motor.action.Paddle;
 import io.github.longshou.mcyukkuri.motor.surface.SeatTarget;
+import io.github.longshou.mcyukkuri.pet.PetScenes;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.RainShelter;
 import io.github.longshou.mcyukkuri.status.ThunderFear;
@@ -261,11 +262,21 @@ final class PlayAboard implements Intent {
     @Override public void ended(IntentRunner.Result result) {
         if (act != null) GameplayLog.event(body, "aquatic", "play kind={} end spot={} result={} fear={} hat={}",
                 act, where, result, fear.get(), hat.getUUID());
-        if (scared && "thunder".equals(cause) && result == IntentRunner.Result.DONE && body.isAlive()) {
-            String calm = ThunderFear.calmFace(body.life().personality().boldness());
-            body.forceReaction(calm, "", FaceTier.Tier.SHORT);
-            body.beat("thunder_calm", calm, "");
+        if (scared && "thunder".equals(cause)) {
+            // The hide beat ends with the hide: its face must not linger into a reaction clip once the body stands free.
+            body.cancelReaction();
+            if (result == IntentRunner.Result.DONE && body.isAlive()) calmWhenSettled();
         }
+    }
+
+    /** The thunder relief waits until the fright is no longer the body's strong state (its fading tail), never over onset or peak. */
+    private void calmWhenSettled() {
+        if (!body.isAlive()) return;
+        int wait = body.mind().feeling().subduedLeft();
+        if (wait > 0) { PetScenes.later(body, wait, this::calmWhenSettled); return; }
+        String calm = ThunderFear.calmFace(body.life().personality().boldness());
+        body.forceReaction(calm, "", FaceTier.Tier.SHORT);
+        body.beat("thunder_calm", calm, "");
     }
 
     /** Real water at the level of this young's own place just outside it: what a water act needs, and what the head never has. */

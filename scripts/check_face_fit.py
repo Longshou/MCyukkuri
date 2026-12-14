@@ -309,7 +309,7 @@ def runtime_pairs():
     for kind, stage, usual, other in ladders['course_rows']:
         rows.setdefault(kind, {})[stage] = [usual]+([] if other is None else [other])
     for kind, stages in rows.items():
-        order = [stages[st] for st in ('PEAK', 'EASING', 'FADING') if st in stages]
+        order = [stages[st] for st in ('ONSET', 'PEAK', 'EASING', 'FADING') if st in stages]
         if 'FADING' in stages:
             order.append([ladders['course_tail']])
         for now, nxt in zip(order, order[1:]):

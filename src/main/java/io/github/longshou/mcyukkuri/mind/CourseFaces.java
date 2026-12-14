@@ -66,21 +66,32 @@ final class CourseFaces {
     static final String DAZED = FaceLadders.face("dazed");
 
     /** The face a trigger's own reaction opens a course with (its onset). */
-    static String onset(Kind kind) { return of(kind, Stage.PEAK, 0, true); }
+    static String onset(Kind kind) {
+        Row row = row(kind, Stage.ONSET);
+        return row != null ? row.usual : of(kind, Stage.PEAK, 0, true);
+    }
 
     /** The face of a stage for an individual of this lean; null: the stage owns none. */
     static String face(Kind kind, Stage stage, float lean) {
-        return stage == Stage.NONE ? null : of(kind, stage == Stage.ONSET ? Stage.PEAK : stage, lean, stage == Stage.ONSET);
+        if (stage == Stage.NONE) return null;
+        Row row = row(kind, stage);
+        if (row == null) return stage == Stage.ONSET ? of(kind, Stage.PEAK, lean, true) : null;
+        if (row.other == null) return row.usual;
+        boolean other = row.cut < 0 ? lean <= -row.cut : lean >= row.cut;
+        return other ? row.other : row.usual;
+    }
+
+    private static Row row(Kind kind, Stage stage) {
+        for (var row : ROWS) if (row.kind == kind && row.stage == stage) return row;
+        return null;
     }
 
     private static String of(Kind kind, Stage stage, float lean, boolean usualOnly) {
-        for (var row : ROWS) {
-            if (row.kind != kind || row.stage != stage) continue;
-            if (usualOnly || row.other == null) return row.usual;
-            boolean other = row.cut < 0 ? lean <= -row.cut : lean >= row.cut;
-            return other ? row.other : row.usual;
-        }
-        return null;
+        Row row = row(kind, stage);
+        if (row == null) return null;
+        if (usualOnly || row.other == null) return row.usual;
+        boolean other = row.cut < 0 ? lean <= -row.cut : lean >= row.cut;
+        return other ? row.other : row.usual;
     }
 
     /** How sorrow shows on an individual that grieves a death in sight, or waits for kin it lost: restrained, tearful or openly crying. */

@@ -703,6 +703,8 @@ public final class KeepsakeLife implements MotorOwner {
                 }
                 return;
             }
+            // The mouth takes the doll only once the line it is to speak (a contest winner's claim) has been said.
+            if (entity.hasDelayedLine() || entity.speechBusyUntil() > entity.level().getGameTime()) return;
             boolean started = entity.motor().run(this, new Pick(dollSource(target), one -> {
                 if (!mouth().canHold(Purpose.KEEPSAKE)) return false;
                 mouth().set(Purpose.KEEPSAKE, one);

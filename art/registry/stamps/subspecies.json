@@ -8,7 +8,7 @@
   "code": {
     "scripts/FaceUsage.java": "bf5615efd57da84ad7af59c95d229aeadc394702",
     "scripts/build_review_catalog.py": "a78aa9ef49d9328bd75914cd0c0c79431737ac44",
-    "scripts/check_face_fit.py": "9d0f888d303068c9cb7194d6736d7a5b70826d30",
+    "scripts/check_face_fit.py": "7a94e56463a608f0d01e6c69de2d1cf84dbc1275",
     "scripts/check_face_parts.py": "a3129c527ad425a239030fd54eb4fbf60a147736",
     "scripts/check_face_registry.py": "26a27a35eb51b4e4584df665642d55a1cf397d08",
     "scripts/export_ecology_expressions.py": "15b9599ddeace2abe272102b049823c7ee2868f5",
@@ -20,7 +20,7 @@
     "scripts/pose_client.py": "8d299431b59265a469c0e144cbb9c19b42159950",
     "scripts/pose_worker.cjs": "d7cd9dfe6a28b51376198f9533ef10c74dd9280d",
     "scripts/presentation_atoms_data.py": "650fc070c0023ae32f991a6af69223afb95bfcc2",
-    "scripts/presentation_fit.py": "ed604f0f5e708db54a9299d0b782b5f1c0c21450",
+    "scripts/presentation_fit.py": "796b6b7e07b9a51a09b04cdb56e9e930697d897d",
     "scripts/preview_inventory.py": "19837579ed7046667940a9caff0aaf084b8526f9",
     "scripts/review_models.py": "213f5f99fdbb5a5a61db8668bfd09e1574b3e556",
     "scripts/runtime_face_library.py": "d67e4e90230e8f93c663f0ed0127c1ee98090933",

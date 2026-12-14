@@ -95,6 +95,17 @@ public final class PresentationFit {
         return face != null && tags != null && face.tags.stream().anyMatch(tags::contains);
     }
 
+    /** Whether {@code faceId} resolves the low that {@code fromFaceId}'s family left: the quarrel it was angry about won. */
+    public static boolean resolvesFrom(Rules r, String fromFaceId, String faceId) {
+        return r.faces.containsKey(fromFaceId) && resolves(r, FaceMood.of(fromFaceId).name(), faceId);
+    }
+
+    /** Whether {@code clipId} is a work clip (E3: its own face rests, a passing smile or tear does not paint over it). */
+    public static boolean work(Rules r, String clipId) {
+        Clip clip = r.clips.get(clipId);
+        return clip != null && "work".equals(clip.fit());
+    }
+
     /**
      * Whether {@code faceId} is the first step up after a hurt (transitions.json gate.first_step, T1: a good thing first shows plain or a
      * small joy): a face of that family no stronger than that intensity, which the gate lets through when the body's own reaction asks
@@ -285,7 +296,7 @@ public final class PresentationFit {
                 }
             }
             if (sudden) return want;
-            String left = swing(r, wanted, now);
+            String left = swing(r, want, wanted, now);
             if (left != null) {
                 bridge = new Bridge(want, r.bridge, now + r.bridgeHold);
                 out.add(new Misfit("cross:" + left + ">" + want, "reason=cross enforced=" + r.bridge + " face=" + want + " after=" + left));
@@ -307,7 +318,7 @@ public final class PresentationFit {
         }
 
         /** The strong face of the other pole {@code face} would swing from with no bridge between (null: none). */
-        private String swing(Rules r, Face face, long now) {
+        private String swing(Rules r, String wantedId, Face face, long now) {
             String pole = r.pole(face);
             if (!pole.equals("positive") && !pole.equals("negative")) return null;
             long end = now;
@@ -315,7 +326,7 @@ public final class PresentationFit {
                 if (s.face == null || now - s.since > r.crossWindow) return null;
                 String other = r.pole(s.face);
                 boolean opposite = !other.equals(pole) && (other.equals("positive") || other.equals("negative"));
-                if (opposite && Math.max(s.face.intensity, face.intensity) >= r.crossFrom) return s.id;
+                if (opposite && Math.max(s.face.intensity, face.intensity) >= r.crossFrom && !resolvesFrom(r, s.id, wantedId)) return s.id;
                 boolean calm = s.face.intensity <= r.bridgeMax && (!other.equals("positive") && !other.equals("negative")
                         || s.face.family.equals(face.family));
                 if (calm && end - s.since >= r.bridgeHold) return null;
@@ -409,7 +420,7 @@ public final class PresentationFit {
                     if (s.face == null || now - s.since > r.crossWindow) break;
                     String other = r.pole(s.face);
                     boolean opposite = !other.equals(pole) && (other.equals("positive") || other.equals("negative"));
-                    if (opposite && Math.max(s.face.intensity, face.intensity) >= r.crossFrom) {
+                    if (opposite && Math.max(s.face.intensity, face.intensity) >= r.crossFrom && !resolvesFrom(r, s.id, id)) {
                         out.add(new Misfit("cross:" + s.id + ">" + id, "reason=cross face=" + id + " after=" + s.id + " gap="
                                 + (now - s.since) + " bridge=none"));
                         break;

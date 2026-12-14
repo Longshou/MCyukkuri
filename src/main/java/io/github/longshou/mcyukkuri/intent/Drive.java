@@ -162,6 +162,9 @@ public final class Drive {
         next.start(String.format(Locale.ROOT, "source=drive:%s top=%s why=%s fp=%s", domain, describe(list), d.why().get(), DriveWeights.fingerprint()));
         runner = next;
         current = d;
+        // Take the new intent's first step on the handoff tick: a body between two intents must not idle a tick with no action.
+        next.tick();
+        if (next.result() != IntentRunner.Result.RUNNING) ended(next);
     }
 
     private void ended(IntentRunner r) {

@@ -4294,17 +4294,6 @@
       "loop": true,
       "steps": [
         {
-          "clip": "nervous",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [
-            [
-              0,
-              "teary"
-            ]
-          ]
-        },
-        {
           "clip": "look_around",
           "intensity": 1,
           "tempo": 1,
@@ -7925,8 +7914,8 @@
       ]
     },
     "fear_contest_fold": {
-      "loop": true,
-      "hold": "LONG",
+      "loop": false,
+      "hold": "MEDIUM",
       "steps": [
         {
           "clip": "cower",
@@ -9482,7 +9471,7 @@
     "neutral.call_aboard": {"family": "neutral", "cause": "wait", "tag": "plain", "intensity": 0, "rows": [{"row": "sad_idle_neutral_short"}]},
     "body.food_wait_drool": {"family": "body", "cause": "hunger", "tag": "craving", "intensity": 2, "rows": [{"row": "body_idle_open_drool_medium"}]},
     "body.flour_craving": {"family": "body", "cause": "hunger", "tag": "craving", "intensity": 2, "rows": [{"row": "body_idle_drool_medium"}]},
-    "body.brim_huddle": {"family": "body", "cause": "cold", "tag": "chilled", "intensity": 2, "rows": [{"row": "body_idle_cold_long"}]},
+    "body.brim_huddle": {"family": "body", "cause": "cold", "tag": "chilled", "intensity": 3, "rows": [{"row": "body_idle_cold_long"}]},
     "fear.brim_huddle_shelter": {"family": "fear", "cause": "danger", "tag": "uneasy", "intensity": 1, "rows": [{"row": "fear_idle_confused_small_long"}]},
     "body.spray_drowsy": {"family": "body", "cause": "tired", "tag": "sleepy", "intensity": 1, "rows": [{"row": "body_idle_sleepy_medium"}]},
     "body.food_notice_drool": {"family": "body", "cause": "hunger", "tag": "craving", "intensity": 2, "rows": [{"row": "body_idle_open_drool_short"}]},

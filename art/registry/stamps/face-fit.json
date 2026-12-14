@@ -6,7 +6,7 @@
     "--check"
   ],
   "code": {
-    "scripts/check_face_fit.py": "9d0f888d303068c9cb7194d6736d7a5b70826d30"
+    "scripts/check_face_fit.py": "7a94e56463a608f0d01e6c69de2d1cf84dbc1275"
   },
   "inputs": {
     "buckets": {
@@ -20,7 +20,7 @@
       "standards/yukkuri-library/expressions/variants/dull/": "38efc6b9ff28d597662949781d1368717d2cde377b17b7bc0e55e23d7c985205",
       "standards/yukkuri-library/interactions/toilet-contact/": "dd3946ad00c56c1987ca8a7177e0a6e206474a2434eaa18e0ac3ee591056ec02",
       "standards/yukkuri-library/motions/variants/lore/": "a299c174b710671b26c40326e054a0ebbb8b64b2993f855a24dc50d4b0aa9e81",
-      "standards/yukkuri-library/presentation/": "8daf496a82947129fa7498b5a2bf0af96bab4041bdf0232c00ea76eceb8c6fc6"
+      "standards/yukkuri-library/presentation/": "41d951a0ebded70998c204123f39208017f6b35902ef87b123191d452ed29694"
     }
   },
   "outputs": {
@@ -75,7 +75,7 @@
       "standards/yukkuri-library/expressions/presets/": "bcaa68121d87fe85a960b9847c5c6cca80f6609a03418764482f425da884e149",
       "standards/yukkuri-library/interactions/toilet-contact/": "dd3946ad00c56c1987ca8a7177e0a6e206474a2434eaa18e0ac3ee591056ec02",
       "standards/yukkuri-library/motions/variants/lore/": "a299c174b710671b26c40326e054a0ebbb8b64b2993f855a24dc50d4b0aa9e81",
-      "standards/yukkuri-library/presentation/": "59f5dce3258b9fb00b606ce207acb4eb890e8273c90836f3561dc7db4c62d3f2",
+      "standards/yukkuri-library/presentation/": "03099e56964f8686855172c5bd65fd85adb66f559a1ebfc248359eb5fe15aa00",
       "standards/yukkuri-library/subspecies/predator/assembled/remilia/": "cae7aa62dcbe3fb17aa12cc975c95a376cdeebcfdef6984c691f8fe0696c9495"
     }
   },

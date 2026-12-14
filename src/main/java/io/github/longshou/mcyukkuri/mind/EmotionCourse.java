@@ -338,9 +338,14 @@ public final class EmotionCourse {
         return personalFace(s);
     }
 
-    /** A light wound can draw the brow down while the body is still sitting out its anger. */
+    /** A light wound can draw the brow down while the body is still sitting out its anger, through easing and fading. */
     public String angryAcheFace() {
-        return running && kind == Kind.RAGE && goalPriority() != 0 ? loweredBrow() : null;
+        return kind == Kind.RAGE ? loweredBrow() : null;
+    }
+
+    /** Ticks until this course stops being a subdued state (its fading tail); 0 when nothing subdues the body. */
+    public int subduedLeft() {
+        return subdued() ? Math.max(0, fadingStart() - elapsed) : 0;
     }
 
     private static String loweredBrow() { return CourseFaces.face(Kind.RAGE, Stage.EASING, 0); }
@@ -395,7 +400,7 @@ public final class EmotionCourse {
         boolean peak = s == Stage.PEAK;
         return switch (kind) {
             case GRIEF -> YukkuriAction.DROOP;
-            case TERROR -> peak ? YukkuriAction.COWER : YukkuriAction.NERVOUS;
+            case TERROR -> peak ? YukkuriAction.COWER : YukkuriAction.LOOK_AROUND;
             case RAGE -> entity.habitat().respondingToRaid() ? YukkuriAction.STAND_GROUND : YukkuriAction.SULK;
             case JOY -> peak ? joyDances() ? YukkuriAction.RUMP_DANCE : YukkuriAction.SWAY : null;
             case PARTING -> null;
@@ -928,6 +933,8 @@ public final class EmotionCourse {
             return Performances.play(entity, "joy.worry_to_joy", Facts.of(event));
         // Acute physical pain (wound/weak crawl) outranks the terror aftermath line so shaken_after never paints over a pain face (G1).
         if (kind == Kind.TERROR && entity.body().condition().needsPainExpression()) return false;
+        // No line to say: the course's own face already shows; a face-only hold would calm to a milder face and bounce back (G2/T2).
+        if (event.isEmpty()) return true;
         // A line a running hold turned away was not said: it asks again when the body is calm, instead of spending its clock.
         return entity.showReaction(event.equals("mourn_sob") || event.equals("mourn_sob_cold") ? "cry" : stageFace(), event,
                 FaceTier.Tier.MEDIUM, null, kind == Kind.TERROR ? terrorStyle() : null);

@@ -422,7 +422,7 @@ def transition_problems(trans, faces, vocab):
     for kind, stage, usual, other in trans['ladders']['course_rows']:
         by_kind[kind][stage] = [f for f in (usual, other) if f]
     for kind, stages in by_kind.items():
-        order = [stages[s] for s in ('PEAK', 'EASING', 'FADING') if s in stages]
+        order = [stages[s] for s in ('ONSET', 'PEAK', 'EASING', 'FADING') if s in stages]
         for now, nxt in zip(order, order[1:]):
             top_now = max((level(f) for f in now if level(f) is not None), default=None)
             for f in nxt:
