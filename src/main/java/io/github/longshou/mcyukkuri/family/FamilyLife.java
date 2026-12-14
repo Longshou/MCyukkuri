@@ -1554,9 +1554,9 @@ public final class FamilyLife {
         if((choreHat=hatChore())!=null){task=Task.FETCH_HAT;taskTicks=0;return true;}
         // Finish collecting and depositing the real load before routine care can send the parent home again.
         if(entity.forageTrip()!=null&&entity.forageTrip().outing())return false;
+        if(ordinaryLandFree(entity) && startLandChildSearch())return true;
         if(feeding.startCare())return true;
         if(ordinaryLandFree(entity)) {
-            if(startLandChildSearch())return true;
             // A caring parent glances at its young: one that drifts to the band edge is called back before it is lost.
             if(startWatchChild())return true;
             if(startAbsence()||startHomeWatch())return true;
