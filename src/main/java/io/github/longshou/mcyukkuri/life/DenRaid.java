@@ -151,7 +151,7 @@ final class DenRaid implements MotorOwner {
         face(Vec3.atCenterOf(shelter.entrance()));
         if (watchUntil < 0) {
             int wait = 35 + (int) Math.round(35 * traits.patient() * SocialDisposition.ramp(body.life().nutrition(), 15, HUNGRY));
-            boolean shown = Performances.play(body, "neutral.bandit_scout", Facts.of(body.mind().pick("bandit_scout", "steal")));
+            boolean shown = Performances.play(body, "anger.bandit_scout", Facts.of(body.mind().pick("bandit_scout", "steal")).band(bandRole(body)));
             GameplayLog.event(body, "settlement", "den raid scout den={} wait={} shown={}", den, wait, shown);
             if (!shown) return false;
             signal = body.reactionMoment();
@@ -351,8 +351,13 @@ final class DenRaid implements MotorOwner {
 
     private Facts band(String event) { return band(body, event); }
 
-    private static Facts band(YukkuriEntity member, String event) {
-        return Facts.of(event).band(member.life().personality().temperament().is(Gate.BOLDISH) ? "bold" : "");
+    private static Facts band(YukkuriEntity member, String event) { return Facts.of(event).band(bandRole(member)); }
+
+    /** The presentation band of a bandit: the settlement's own leader, any other bold member, or the rest. */
+    private static String bandRole(YukkuriEntity member) {
+        var group = member.settlement().group();
+        if (group != null && member.getUUID().equals(group.leader)) return "boss";
+        return member.life().personality().temperament().is(Gate.BOLDISH) ? "bold" : "";
     }
 
     private void cancelSnatch(String why) {

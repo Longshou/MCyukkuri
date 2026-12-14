@@ -673,8 +673,8 @@ def _roam_beats(window, trace):
 
 _MISMATCH = r'\[choreo\][^\n]* beat=\S+ face=(\w+) line=\S+ declared=(?!\1\b)\w+'
 add('bandit_roam', 'weather', '匪帮结伴换营，雨中借石棚歇脚', '结伴走远的匪帮会在哪里躲雨？',
-    '右边的三只成年匪徒结伴向新营地走：身上有泥尘和旧疤；老大保着自己的真头饰（破烂），一脸得意；两名跟班自尊低，'
-    '已经戴上捡来的垃圾头饰（纸盒／瓶盖／蛋筒），一个皱眉一个若有所思。约十秒后下雨，看它们拐进左边的石棚歇脚，雨停后又走出棚子，始终没有认窝。',
+    '右边的三只成年匪徒结伴向新营地走：身上有泥尘和旧疤；老大保着自己的真头饰（破烂），冷笑睨人；两名跟班自尊低，'
+    '已经戴上捡来的垃圾头饰（纸盒／瓶盖／蛋筒），一个低吼瞪人一个强撑凶相。约十秒后下雨，看它们拐进左边的石棚歇脚，雨停后又走出棚子，始终没有认窝。',
     '约一分钟', [
         # Open the camera side of the rain shelter. Keep the back supports and the entire roof.
         *(box(x, 0, 4, x, 1, 4, 'minecraft:air') for x in (-4, 4)),
@@ -718,9 +718,9 @@ def _raid_den(items):
 # The band's own real numbers (bold, unfriendly, loose self-control); BanditLook.outfit (run by the community command below) reads them
 # for the boss's torn real hat, the dirt and scars, and which low-esteem follower ends up in a junk piece.
 add('den_raid', 'den', '匪帮踩点劫粮，胆小的住户退缩', '匪帮抢走存粮，胆小的住户怎样回应？',
-    '三只匪帮身上有泥尘旧疤：老大灵梦保着自己的真头饰（已破旧）一脸凶相，吃饱的同伙自尊低，戴着捡来的垃圾头饰。看洞外饿极的灵梦伏低观察，招呼半饿的魔理沙冲进洞。'
+    '三只匪帮身上有泥尘旧疤：老大灵梦保着自己的真头饰（已破旧）一脸轻蔑的冷笑，吃饱的同伙自尊低，戴着捡来的垃圾头饰。看洞外饿极的灵梦伏低观察，招呼半饿的魔理沙冲进洞。'
     '灵梦当场咬住西瓜吃掉，饿劲稍缓后又叼走苹果，跑到远处吃完再得意；半饿的魔理沙赶到时粮堆已空。吃饱的同伙不抢。洞里两只住户都胆小（胆量 22 与 18）：'
-    '看见匪徒抢粮不敢出声，发抖退缩，匪徒也不必争，大摇大摆走了；事后它们回看空粮堆，难过。胆大的住户见 `den_raid_stand`。',
+    '看见匪徒抢粮不敢上前，发抖退缩，匪徒也不必争，大摇大摆走了；事后它们回看空粮堆，难过。胆大的住户见 `den_raid_stand`。',
     '约半分钟', [
         *_raid_den(('melon_slice', 'apple')),
         yk('reimu', -1, -4, 'host', uuid=_RAID['host'], label='住户·胆小', nutrition=100, energy=32, rest_wait=0, boldness=22, yaw=0,
@@ -758,17 +758,18 @@ add('den_raid', 'den', '匪帮踩点劫粮，胆小的住户退缩', '匪帮抢�
                        r'territory offended [^\n]*pile=true', _MISMATCH]))
 
 # The bold keeper: a larder worth a stand. The thief that carries its mouthful out of the door is faced by the keeper's puff; the
-# bigger puff keeps the apple (the shared puff contest, decided by size and will alone). Numbers favour the keeper clearly (boldness 85
-# against 55), so the thief startles, folds, puts the apple down and runs for its crew; the keeper takes it back and puts it on the heap.
+# bigger puff keeps the apple (the shared puff contest, decided by size and will alone). Both are equally tired (energy 40), so the
+# keeper's clearly bolder will (boldness 100 against 35) decides the puff outright: the thief startles, folds, puts the apple down and
+# runs for its crew; the keeper takes it back and puts it on the heap.
 add('den_raid_stand', 'den', '匪帮劫粮，胆大的住户噗咕喝退', '匪帮抢粮，胆大的住户怎样回应？',
-    '同一伙匪帮踩点后冲进洞，灵梦（老大，胆量 55）叼起洞里唯一的苹果。洞里的住户灵梦胆大（胆量 85），亲眼看见后挡在洞口噗咕；'
+    '同一伙匪帮踩点后冲进洞，灵梦（老大，胆量 35）叼起洞里唯一的苹果。洞里的住户灵梦胆大（胆量 100），亲眼看见后挡在洞口噗咕；'
     '两边比的只是噗咕的大小，小的一方先吓一跳、缩回去认输。这次匪徒输了：苹果掉在地上，它逃回同伙身边；住户把苹果叼回粮堆，松一口气。'
-    '同伙看见老大败走，也跟着散开。想看胆小住户的退缩见 `den_raid`。',
+    '营地跟着搬走，同伙也随老大撤走。想看胆小住户的退缩见 `den_raid`。',
     '约半分钟', [
         *_raid_den(('apple',)),
-        yk('reimu', -1, -4, 'host', uuid=_STAND['host'], label='住户·胆大', nutrition=100, energy=40, rest_wait=0, boldness=85, friendliness=30, yaw=0,
+        yk('reimu', -1, -4, 'host', uuid=_STAND['host'], label='住户·胆大', nutrition=100, energy=40, rest_wait=0, boldness=100, friendliness=20, yaw=0,
            kin=kin_of(Mother=_STAND_MOTHER)),
-        yk('reimu', 0, 7, 'raider', uuid=_STAND['raider'], label='匪帮·老大', nutrition=40, energy=100, boldness=55, friendliness=24,
+        yk('reimu', 0, 7, 'raider', uuid=_STAND['raider'], label='匪帮·老大', nutrition=40, energy=40, boldness=35, friendliness=24,
            picky=40, lead=True, also=('band',)),
         yk('marisa', 1, 8, 'mate', uuid=_STAND['mate'], label='匪帮·跟班', nutrition=50, energy=100, boldness=40, friendliness=34,
            self_control=36, picky=95, also=('band',)),

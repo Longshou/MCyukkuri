@@ -114,8 +114,7 @@
  "braid_feeders": ["辫子递食", "能用辫梢送食的形态"],
  "reimu_mouth": ["灵梦口含", "能把幼油含在嘴里的灵梦"],
  "alice": ["爱丽丝专属", "只有爱丽丝"],
- "patchouli": ["帕秋莉专属", "只有帕秋莉"],
- "representative": ["代表形态首轮", "新动作首轮只出代表形态（标准灵梦），用户认可后再铺开"]
+ "patchouli": ["帕秋莉专属", "只有帕秋莉"]
 },
 "tier": {
  "full": ["完整覆盖", "能请求的每一行都要能直接播放"],
@@ -1111,6 +1110,7 @@
  "anger_mood_flick_angry_short_t40": ["甩发恼火", "甩头表达恼火"],
  "anger_lunge_ram_fierce_medium_force": ["前冲威吓（强制）", "凶悍地向前一冲，不被其他反应顶掉"],
  "anger_stand_ground_stare_short": ["瞪眼招呼同伙", "胆大的匪徒站稳瞪眼，招呼同伙上前"],
+ "anger_stand_ground_smug_short": ["冷笑招呼同伙", "匪帮老大站稳冷笑，招呼同伙上前"],
  "anger_stand_ground_snarl_short": ["低吼招呼同伙", "胆大的匪徒站稳低吼，招呼同伙上前"],
  "anger_stand_ground_braced_glare_short": ["强撑怒目招呼", "胆小的匪徒强撑着怒目，招呼同伙上前"],
  "anger_mood_flick_angry_short": ["甩头招呼同伙", "匪徒气势汹汹地甩头示意同伙"],
@@ -1159,7 +1159,9 @@
  "shy_default": ["害羞兜底", "低着头害羞，情绪没消"],
  "shy_idle_ashamed_short": ["羞愧低头（短）", "羞愧地低下头"],
  "shy_droop_ashamed_short": ["羞愧垂头（短）", "羞愧地垂下头和眼"],
- "neutral_crouch_watch_thinking_short": ["伏低踩点", "伏低身子，打量有粮的洞口"],
+ "neutral_crouch_watch_sneer_short": ["伏低冷笑", "伏低身子冷笑，打量有粮的洞口"],
+ "neutral_crouch_watch_snarl_short": ["伏低低吼", "伏低身子低吼，打量有粮的洞口"],
+ "neutral_crouch_watch_braced_glare_short": ["伏低强撑", "伏低身子强撑凶相，打量有粮的洞口"],
  "neutral_default": ["平常兜底", "平常族的默认演出：不带表情地站着"],
  "body_default": ["身体兜底", "身体族的默认演出：眼皮低垂地站着"],
  "body_idle_sleepy_short": ["困倦（短）", "眼皮低垂地犯困一下"],
@@ -1678,7 +1680,7 @@
  "shy.junk_removed_lower_eyes": ["害羞：被摘帽垂眼", "「害羞：被摘帽垂眼」：按个体的害羞程度停留"],
  "shy.junk_mocked_lower_eyes": ["害羞：被嘲笑垂眼", "「害羞：被嘲笑垂眼」：按个体的害羞程度停留"],
  "shy.nest_walk_ashamed": ["害羞：被训后走向窝", "「害羞：被训后走向窝」：按个体的害羞程度停留"],
- "neutral.bandit_scout": ["平常：洞外踩点", "饿匪在洞外伏低观察，衡量抢粮的风险"],
+ "anger.bandit_scout": ["愤怒：洞外踩点", "饿匪在洞外伏低打量要抢的洞口，按身份冷笑、低吼或强撑凶相"],
  "neutral.snack_refuse": ["平常：甜食吃不下", "「甜食吃不下」：已经太饱，平平地摇头"],
  "neutral.quarrel_bystander": ["平常：旁观争巢", "「旁观争巢」：同伴争吵时在旁平静地看着"],
  "neutral.egg_pickup": ["平常：叼起巢蛋", "「叼起巢蛋」：用嘴把蛋叼起，表情平常"],
