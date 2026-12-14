@@ -1,4 +1,4 @@
-"""Author the whole-body puff (v10) and the selected whole-head motions.
+"""Author the whole-body puff, paired cheeks and selected whole-head motions.
 
 The source rigs remain frozen inputs. Every clip written here is one root
 transform (scale, rotation, lift) sampled over time, landed on the floor by
@@ -11,8 +11,8 @@ from the expression timeline: the angry pouting `puff` face where a model has
 that texture, the open-eyed `puff_open` face otherwise. Faces the server sets for
 injury (`expression_yield`) win over the timeline.
 
-The v7 cheek-lobe morph (refined skin, blush carriers, side-lock swing) was
-retired in v10; its lumpy jowls read as tumours, not as a pout.
+The puff surface keeps the original body triangles and adds two beveled caps.
+The same pressure drives their travel and the blush throughout the swell.
 """
 import json, math, runpy, sys
 from pathlib import Path
@@ -67,6 +67,77 @@ def puff_faces(cfg, ident, start, duration):
     swell = 'puff' if (TEXTURES/ident/'puff.png').exists() else 'puff_open'
     return [[round(start+duration*p['face_swell'], 6), round(start+duration*p['face_deflate'], 6), swell],
             [round(start+duration*p['face_deflate'], 6), round(start+duration, 6), 'puff_open']]
+
+
+# ------------------------------------------------------------- cheek caps
+PREDATORS = ('remilia', 'flandre')
+
+
+def cheek_fit(ident, side):
+    """Centre at the blush on the skin plane, and cap dimensions relative to Reimu."""
+    if ident.startswith('house_'):
+        return (1.28, 1.69, -1.48), (.265, .27, .32)
+    if ident.endswith('_bean'):
+        return (2.06, 9.44, -3.772), (.5, .43, .5)
+    if ident == 'reimu_deibu':
+        return (3.78, 3.33, -4.83), (.94, .85, .90)
+    if ident.endswith('_face') and side > 0:
+        return (4.16, 3.14, -4.83), (.80, .80, .85)
+    return (4.05, 2.65, -4.83), (1, 1, 1)
+
+
+def cheek_surface(model, names):
+    """Paired caps A. All puff clips carry the body rigidly on root; keep its original
+    triangles in the puff surface and its regular sliced skin on every other clip."""
+    # Buried rim, widest bevel and flat seat for the blush, clockwise from the top.
+    # The contest keeps the eyes open. Tuck the top under the lower lid (y=3.08)
+    # and leave the wider teary mouth a clear channel down the middle.
+    rings = np.array([
+        [(2.18, 3.04, -4.74), (4.7, 3.12, -4.74), (5.3, 2.88, -4.49), (5.1, 1.6, -4.22),
+         (3.78, .38, -4), (1.6, .38, -4), (1.4, 1.45, -4.62), (1.4, 2.73, -4.74)],
+        [(2.65, 2.91, -5.15), (5.04, 2.98, -5.15), (6.02, 2.68, -5.07), (6.02, 1.74, -5.07),
+         (4.85, .94, -4.94), (2.23, .94, -4.94), (1.88, 1.64, -5.16), (1.88, 2.5, -5.16)],
+        [(3.25, 2.76, -5.6), (4.92, 2.76, -5.6), (5.38, 2.52, -5.6), (5.38, 1.82, -5.6),
+         (4.92, 1.56, -5.6), (3.25, 1.56, -5.6), (2.75, 1.82, -5.6), (2.75, 2.52, -5.6)],
+    ])
+    triangles = []
+    for back, front in zip(rings, rings[1:]):
+        for i in range(8):
+            triangles.extend([(back[i-1], back[i], front[i-1]), (back[i], front[i], front[i-1])])
+    triangles.extend((rings[-1, 0], rings[-1, i], rings[-1, i+1]) for i in range(1, 7))
+    parts = {p['name']: i for i, p in enumerate(model['parts'])}
+    body = model['parts'][0]
+    skin = np.array(model['vertices']).reshape(-1, 8)[body['start']:body['start']+body['count']]
+    surfaces = [skin]
+    offsets = [np.zeros_like(skin[:, :3])]
+    cards = []
+    # The rounded skin swatch moves on the larger shell atlas. Sample a texel centre.
+    uv = (8.5/128, 56.5/128) if model['house'] or model['id'].endswith('_bean') else skin[0, 3:5]+.5/model['texture_size']
+    # The rig names sides in model space, the cards from the front.
+    for side, bone, slot in [(-1, 'puff_left', 'right'), (1, 'puff_right', 'left')]:
+        center, size = cheek_fit(model['id'], side)
+        full = (center + (np.array(triangles)[:, ::side] - [4.05, 2.65, -4.83])*size)*[side, 1, 1]
+        pivot = model['bones'][names[bone]]['pivot']
+        rest = pivot + (full-pivot)*[.57, .55, .1] + [0, 0, .15*size[2]]
+        normal = np.cross(rest[:, 1]-rest[:, 0], rest[:, 2]-rest[:, 0])
+        normal /= np.linalg.norm(normal, axis=1)[:, None]
+        surfaces.append(np.column_stack((rest.reshape(-1, 3), np.tile(uv, (rest.size//3, 1)), normal.repeat(3, axis=0))))
+        offsets.append((full-rest).reshape(-1, 3))
+        i = parts['face_blush_'+slot]
+        cards.append(dict(part_index=i, offsets=[.15*side*size[0], -.54*size[1], -.77*size[2]]*model['parts'][i]['count']))
+        # Carry the lower tear edges up and forward over the bevel through
+        # the half-pressure dip, leaving the eye end still.
+        i = parts['face_tear_'+slot]
+        tear = model['parts'][i]
+        y = np.array(model['vertices'][tear['start']*8+1:(tear['start']+tear['count'])*8:8])
+        lift = np.zeros((len(y), 3))
+        lift[:, 1] = np.clip((center[1]+1.35*size[1]-y)*.5, 0, .94*size[1])
+        lift[:, 2] = -.65*lift[:, 1]
+        cards.append(dict(part_index=i, offsets=lift.round(7).ravel().tolist()))
+    corners, indices = np.unique(np.column_stack((np.vstack(surfaces), np.vstack(offsets))), axis=0, return_inverse=True)
+    surface = dict(part_index=0, bone=names['root'], vertices=corners[:, :8].round(7).ravel().tolist(),
+                   indices=indices.ravel().tolist(), offsets=corners[:, 8:].round(7).ravel().tolist())
+    return dict(puff_surface=surface, puff_offsets=cards)
 
 
 # ------------------------------------------------------------- root clips
@@ -266,17 +337,31 @@ def compile_revision(model, cfg, cache=None):
     else:
         result.update(braid_follow(model, cfg, result))
         result = finish_chain(model, cfg, result, owned)
-    return {'bone_names': [b['name'] for b in model['bones']], 'clips': result,
+    cheeks = {} if model['id'] in PREDATORS else cheek_surface(model, names)
+    return {'bone_names': [b['name'] for b in model['bones']], 'clips': result, **cheeks,
             'body_height': height, 'hop_height': height*cfg['hop_height_body_ratio']}
 
 
 def finish_chain(model, cfg, clips, owned):
-    """Shared final chain propagation for full and selected-family exports.
+    """Shared cheek timing and chain propagation for full and selected-family exports.
 
     Propagates Marisa's braid chain identically via `cfg['braid_chain']` (skipping `owned` aquatic clips),
     and propagates every other multi-bone hair/tail chain via `cfg['hair_chain_profiles']` whenever the clip
     drives the chain root without already authoring its inner joints.
     """
+    # Local travel stays within the fitted caps. Contest intensity scales the
+    # whole pair via root, without multiplying the almost-zero idle bone scales.
+    if model['id'] not in PREDATORS:
+        for action in ('puff', 'exercise_all', 'boat_puff'):
+            if action in clips:
+                clip = clips[action]
+                start, end, _ = clip['expression_spans'][0]
+                # Eight ticks on land; the seated puff reaches full size at 0.28 s.
+                rise = .28 if action == 'boat_puff' else .4
+                clip['puff_envelope'] = [start, end, rise/(end-start)]
+        if 'puff_teary' in clips:
+            # Match the two swells and the half-pressure dip in the teary puff's swell_keys.
+            clips['puff_teary']['puff_envelope'] = [.25, 3.05, .30/2.8, .5, 1/2.8]
     chains = braid_chain.all_chains(model)
     if not chains:
         return clips
