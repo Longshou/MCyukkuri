@@ -773,6 +773,10 @@ public final class YukkuriLife {
     }
     /** The thief out-puffed its keeper: the escape with the mouthful starts afresh after the stand-off. */
     public void raidHeld() { if (task == Task.RAID) denRaid.held(); }
+    /** The stand-off opens: the thief puts the mouthful held in its lips down beside it, so its mouth is free to puff. */
+    public void raidStandOff() { if (task == Task.RAID) denRaid.standOff(); }
+    /** The stand-off ended without a verdict: the thief takes back the mouthful it put down, if it still lies there. */
+    public void raidStandOffEnded() { if (task == Task.RAID) denRaid.standOffEnded(); }
     public String braidMealClip() { return meal.braidClip(); }
     public long braidMealStart() { return meal.braidStart(); }
     public boolean braidHasFood() { return meal.braidHasFood(); }

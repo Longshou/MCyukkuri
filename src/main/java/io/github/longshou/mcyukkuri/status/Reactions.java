@@ -32,6 +32,9 @@ import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
  * bowel) outrank the weather goal because it yields to them.
  */
 public final class Reactions {
+    /** A meal keeps a body from complaining of hunger this long (ticks): one apple takes it back into the warning band within
+     *  half a minute, where a hungry line would contradict the meal just eaten. */
+    private static final int HUNGER_QUIET_AFTER_MEAL = 1200;
     private final YukkuriEntity entity;
     private long nextNeedTell;
     private int toldNeeds;
@@ -70,6 +73,11 @@ public final class Reactions {
         toldNeeds &= needs.mask();
         if (now < nextNeedTell || entity.hasReaction() || entity.speechEnd() > now || !allowsNeedTell()) return;
         if (needs.leading() != null) {
+            if (needs.leading() == Need.HUNGER && entity.species().recentlyAte(HUNGER_QUIET_AFTER_MEAL)) {
+                GameplayLog.limited(entity, "needs", "tell_hunger_recent_meal", 600,
+                        "need tell deferred reason=recent_meal need={} nutrition={}", needs.leading(), entity.life().nutrition());
+                return;
+            }
             EcologyPresentation.tell(entity, needs);
             toldNeeds |= needs.leading().bit();
             nextNeedTell = now + 160; // A short cue, then eight seconds for the underlying activity.

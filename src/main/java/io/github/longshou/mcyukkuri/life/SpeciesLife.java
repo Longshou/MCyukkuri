@@ -89,6 +89,8 @@ public final class SpeciesLife {
     public int vomits() { return vomits; }
     public int chores() { return chores; }
     public boolean catchingBreath() { return stamina.resting(); }
+    /** Whether a meal was swallowed within {@code ticks}: the body is fed enough not to complain of hunger so soon. */
+    public boolean recentlyAte(long ticks) { return entity.level().getGameTime() - lastMeal < ticks; }
 
     /** Called at propulsion, leaving the navigation request and its safe retreat path intact. */
     public double stride(double request) {

@@ -151,6 +151,8 @@ public final class Behaviors {
     public static final String BOAT_RUMP_DANCE = "boat_rump_dance";
     public static final String MEAL_FINISH = "meal_finish";
     public static final String MEAL_DELIGHT = "meal_delight";
+    /** A raider that ate stolen food: smug and swaggering, its own gloating beat. */
+    public static final String MEAL_BANDIT = "meal_bandit";
     public static final String MEAL_GRUDGE = "meal_grudge";
     public static final String MEAL_RELUCTANT = "meal_reluctant";
     /** The bite that left it full: a contented melt in place. */
@@ -323,7 +325,7 @@ public final class Behaviors {
     public static boolean crowdSpacing(String behavior) {
         return switch (behavior) {
             case IDLE, ROAM, MARISA_EXPLORE, WILD_LOOK_AROUND, WAIT, STAY_HOME, RETURN_HOME, SHADE_REST, SLEEP_ENTER, SLEEP, WAKE,
-                    SEEK_FOOD, SEEK_WATER, SEEK_TOILET, CHEW, SWALLOW, MEAL_CONTENT -> true;
+                    SEEK_FOOD, SEEK_WATER, SEEK_TOILET, CHEW, SWALLOW, MEAL_CONTENT, MEAL_BANDIT -> true;
             default -> false;
         };
     }

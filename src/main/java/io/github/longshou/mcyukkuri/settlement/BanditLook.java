@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.settlement;
 
+import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.headwear.JunkHeadwear;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
@@ -63,26 +64,41 @@ public final class BanditLook {
         return e.habitat().roaming() && e.status().identity().free() && e.family().adult();
     }
 
-    /** The calm-face condition (moments.json {@code conditions}) a band member wears when nothing else is on its face, or null
-     *  for a body that is not one. */
+    /** The face condition (moments.json {@code conditions}) a band member wears when nothing else is on its face, or null for a
+     *  body that is not one. Followers show their fierce look only on the march or facing a target; resting safe, they relax. */
     public static String restCondition(YukkuriEntity e) {
         if (!inBand(e)) return null;
         var group = e.settlement().group();
         boolean boss = group != null && e.getUUID().equals(group.leader);
-        return faceCondition(e.life().personality().temperament(), boss);
+        return faceCondition(e.life().personality().temperament(), boss, onPoint(e));
     }
 
-    /** The boss and the bold members carry themselves with a swagger while they travel and loaf. */
+    /** On the march (walking a route, fleeing or hurrying from rain) or facing a target (a den raid, a fight): when a follower
+     *  wears its fierce look. A route or weather run in hand keeps it through one-tick shuffle stalls. */
+    private static boolean onPoint(YukkuriEntity e) {
+        String behavior = e.getBehaviorId();
+        return e.life().raidDen() != null || e.fighting() || !e.getNavigation().isDone()
+                || Behaviors.FLEE.equals(behavior) || Behaviors.THREAT_RETREAT.equals(behavior) || Behaviors.RAIN_RUN.equals(behavior);
+    }
+
+    /** The boss and the cocky or harsh members carry themselves with a swagger while they travel and loaf. */
     public static boolean swaggers(YukkuriEntity e) {
-        String rest = restCondition(e);
-        return "band_smug".equals(rest) || "band_scowl".equals(rest);
+        if (!inBand(e)) return false;
+        var group = e.settlement().group();
+        boolean boss = group != null && e.getUUID().equals(group.leader);
+        var t = e.life().personality().temperament();
+        return boss || t.cocky() >= .45 || t.is(Gate.HARSH);
     }
 
-    /** Pure rule: a smug look for the boss and any cocky member (closed-mouth smug: its eyes match the plain face, so it never jumps to the next reaction face), a scowl for the harsh, a thoughtful look for the wary, a set
-     *  mouth for the rest. */
-    static String faceCondition(Temperament t, boolean boss) {
-        if (boss || t.cocky() >= .45) return "band_smug";
-        if (t.is(Gate.HARSH)) return "band_scowl";
-        return t.is(Gate.WARY) ? "band_thinking" : "band_pursed";
+    /**
+     * Pure rule, scaled by the member's own numbers: the leader's fierce look is a crooked sneer; a bold follower shows a snarl
+     * when harsh or strained bravado, and only while on the march or facing a target; a wary or timid follower wears strained
+     * bravado (never the open-mouthed snarl). Safe with no target, all relax to a low smug or bored look.
+     */
+    static String faceCondition(Temperament t, boolean boss, boolean onPoint) {
+        if (boss) return onPoint ? "band_smug" : "band_calm_smug";
+        if (!onPoint) return t.is(Gate.BOLDISH) ? "band_calm_smug" : "band_calm_bored";
+        if (t.is(Gate.BOLDISH) && t.is(Gate.HARSH)) return "band_scowl";
+        return "band_thinking";
     }
 }

@@ -107,6 +107,8 @@ final class LifeMeal {
     static final float FULL = 75;
     /** This meal left it full and it lets itself melt in contentment after the swallow (meal_content); transient, like the clock below. */
     private boolean content;
+    /** A raider that swallowed stolen food: it savours it smugly (meal_bandit), never with the soft melting contentment. */
+    private boolean gloating;
     /** The face this individual melts with and the one it stands up with (see {@link #sated}); null when this meal shows no melt face. */
     private String meltFace, meltTail;
     /** A composed adult never melts, but its meal finish keeps a restrained face instead of the ordinary finish that ends on a broad smile. */
@@ -386,7 +388,7 @@ final class LifeMeal {
         feeder = null;
         sharedMeal = true;
         preparedMeal = false;
-        content = false; meltFace = meltTail = finishFace = null;
+        content = false; gloating = false; meltFace = meltTail = finishFace = null;
         mealTicks = 1;
         o.beginConsumption();
         o.entity().getNavigation().stop();
@@ -521,7 +523,7 @@ final class LifeMeal {
         o.entity().dailyLife().stop();
         bowlMeal = false;
         syncBodyFood();
-        feeder = fromPlayer; sharedMeal = alreadyShared; preparedMeal = InfantFood.isMash(transferred); content = false;
+        feeder = fromPlayer; sharedMeal = alreadyShared; preparedMeal = InfantFood.isMash(transferred); content = false; gloating = false;
         offeredForDemand = Sweets.is(transferred) && o.entity().pet().ownedBy(fromPlayer)
                 && o.entity().pet().care().requests().pending() == PetRequests.Kind.SNACK;
         meltFace = meltTail = finishFace = null; mealTicks = 1;
@@ -535,7 +537,8 @@ final class LifeMeal {
             case SAVOUR, PLAIN -> {
                 // The claim already announced this meal. Its real first bite now owns the authored chewing faces.
                 if (o.entity().releaseReaction("contest_won_food")) o.entity().beat("take_food", "chewing", "");
-                else Performances.play(o.entity(), "joy.food_received", Facts.of("take_food"));
+                // A raider eating stolen food keeps the chewing faces and gloats when it swallows, never the soft gladness of a fed pet.
+                else if (o.raidDen() == null) Performances.play(o.entity(), "joy.food_received", Facts.of("take_food"));
             }
             case REFUSE, GRUMBLE -> Performances.play(o.entity(), "task.meal_grudging", Facts.of(""));
             case RELUCTANT -> Performances.play(o.entity(), "sad.food_reluctant", Facts.of(""));
@@ -571,7 +574,7 @@ final class LifeMeal {
         cropWarning = null;
         dollOfferTicks = 0;
         dollOfferTarget = null;
-        feeder = null; mealTicks = 0; chewExtra = 0; mealVerdict = Verdict.PLAIN; refusedSpitAt = null; sharedMeal = false; preparedMeal = false;
+        feeder = null; mealTicks = 0; chewExtra = 0; mealVerdict = Verdict.PLAIN; refusedSpitAt = null; sharedMeal = false; preparedMeal = false; gloating = false;
     }
 
     private YukkuriEntity nearbyHungryKin() {
@@ -691,6 +694,7 @@ final class LifeMeal {
                 boolean grudging = mealVerdict == Verdict.GRUMBLE;
                 boolean reluctant = mealVerdict == Verdict.RELUCTANT;
                 boolean unhappy = grudging || reluctant;
+                boolean banditMeal = o.raidDen() != null;
                 ItemStack swallowed=mouth.copy();
                 float nutritionBefore=o.nutrition();
                 int mealTaste=tasteFor(feeder);
@@ -721,7 +725,7 @@ final class LifeMeal {
                 boolean guarded = ordinaryAdult && pleasant && wariness >= .4;
                 boolean defiant = ordinaryAdult && pleasant && feeder != null && !guarded
                         && SocialDisposition.insistence(o.personality(), esteem, wariness, bond) >= .52;
-                if (!unhappy) finishFace = guarded ? "teary" : defiant ? "smug" : null;
+                if (!unhappy) finishFace = guarded ? "teary" : defiant || banditMeal ? "smug" : null;
                 // Still cowed after its owner's discipline (F 6.1): plain food is eaten with tears and only a small sigh after, never the
                 // melt; a sweet or the fine grain lifts its recovery ladder one rung and shows that small contentment, still with its afterglow.
                 var feeling = eater.mind().feeling();
@@ -735,6 +739,8 @@ final class LifeMeal {
                             swallowed.getItem(), feeling.describe());
                 }
                 sated(nutritionBefore, pleasant, unhappy || chastened, guarded, defiant);
+                // A raider that ate stolen food gloats over it: no melting contentment, its own smug swagger instead.
+                if (banditMeal && !unhappy) { content = false; meltFace = null; meltTail = null; finishFace = "smug"; gloating = true; }
                 if(spicy)o.entity().body().poisoned(Toxins.SPICY_DOSE);
                 else if(toxic>0)o.entity().body().poisoned(toxic);
                 if(waste)o.changeHygiene(-PIT_MEAL_DIRT);
@@ -768,10 +774,12 @@ final class LifeMeal {
                 String face = guilty ? "ashamed" : harmful ? "surprise" : waste ? "teary" : reluctant ? "squeezed_cry_tears" : grudging ? "pursed"
                         : chastenedFace != null ? chastenedFace
                         : guarded ? "teary" : grass && !liked ? "teary"
-                        : defiant ? "smug" : grateful ? "closed_smile" : liked ? "sparkle" : "happy";
+                        : defiant || banditMeal ? "smug" : grateful ? "closed_smile" : liked ? "sparkle" : "happy";
                 // A tearful swallow only sniffs a small "tasty" through its tears; a treat keeps its line.
                 String line = guilty ? "" : chastened && finishFace.equals("pursed") ? "meal_chastened_sigh" : harmful ? "hurt" : waste ? "bitter" : reluctant ? "food_reluctant" : grudging ? "food_grudge"
-                        : guarded || defiant ? "" : grass && !liked ? "bitter" : treat != null ? treat
+                        : guarded || defiant ? "" : grass && !liked ? "bitter"
+                        : banditMeal && pleasant && fedLine.equals("fed") ? "food_delight_bandit"
+                        : treat != null ? treat
                         : liked && fedLine.equals("fed") ? "food_delight" : fedLine;
                 if (!coughing() && (!eater.body().sick() || !harmful)
                         && (harmful ? eater.showReaction(face, line, FaceTier.Tier.MEDIUM)
@@ -820,6 +828,7 @@ final class LifeMeal {
     }
 
     String afterActivity() {
+        if (gloating) return Behaviors.MEAL_BANDIT;
         if (content) return Behaviors.MEAL_CONTENT;
         if (finishFace != null) return Behaviors.MEAL_FINISH;
         return switch (mealVerdict) {
@@ -968,7 +977,7 @@ final class LifeMeal {
     void clearInterrupted() {
         syncBodyFood();
         clearTransfer();
-        content = false; meltFace = meltTail = finishFace = null;
+        content = false; gloating = false; meltFace = meltTail = finishFace = null;
     }
     void save(CompoundTag tag) {
         if (waitedForTreat) tag.putBoolean("WaitedForTreat", true);
@@ -1006,7 +1015,7 @@ final class LifeMeal {
         } else {
             mealVerdict = tag.getBoolean("SpitMeal") ? Verdict.REFUSE : null;
         }
-        content = false; meltFace = meltTail = finishFace = null;
+        content = false; gloating = false; meltFace = meltTail = finishFace = null;
         refusedSpitAt = tag.contains("RefusedSpitX")
                 ? new Vec3(tag.getDouble("RefusedSpitX"), tag.getDouble("RefusedSpitY"), tag.getDouble("RefusedSpitZ")) : null;
         cropWarning = tag.hasUUID("CropGuard") ? new CropWarning(tag.getUUID("CropGuard"), tag.getInt("CropYieldAt")) : null;
