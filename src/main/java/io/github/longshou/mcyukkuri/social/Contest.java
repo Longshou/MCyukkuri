@@ -234,6 +234,7 @@ public final class Contest {
             case PUFF_DECIDE -> puff(t);
             case ATTACK_DECIDE -> attack(t);
         }
+        if (level == Level.PUFF_DECIDE && giveAt >= 0 && t >= giveAt) watchEyes();
         if (t < endAt) return false;
         if (facingOff() && rounds == 0) {
             GameplayLog.event(first, "social", "contest no_exchange prize={} level={} peer={} distance={}",
@@ -490,6 +491,15 @@ public final class Contest {
         var facts = Facts.of("");
         perform(loser, "contest_shrink", Performances.face("fear.contest_puff_waver", facts), facts,
                 Performances.play(loser, "fear.contest_puff_waver", facts));
+    }
+
+    /**
+     * From the give-way through the break before the verdict both bodies keep their look on each other, so the winner's watch
+     * gaze holds across the whole handoff into the claim beat (yaw stays in the LookControl/Motor path).
+     */
+    private void watchEyes() {
+        first.getLookControl().setLookAt(second, 30, 30);
+        second.getLookControl().setLookAt(first, 30, 30);
     }
 
     /** The loser gives way in place (cowed or winded, never puffing), and the winner holds a steady stare. */

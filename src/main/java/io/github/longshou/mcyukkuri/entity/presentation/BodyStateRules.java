@@ -51,7 +51,32 @@ public final class BodyStateRules {
     public static boolean stagesState(String state) {
         return switch (state) {
             case "pain", "spicy", "chilled", "exposure.damp", "aftermath.teary", "aftermath.blank", "weak",
-                 "tired.sleepy", "tired.teary", "tired.dry" -> true;
+                 "tired.teary", "tired.dry" -> true;
+            default -> false;
+        };
+    }
+
+    /** A one-shot moment row counts as a long hold only when its authored timeline runs over this many seconds; a looping row always does. */
+    public static final float LONG_MOMENT_SECONDS = 5f;
+
+    /**
+     * Whether a moment row is a long hold: a looping row persists while its behaviour runs, a one-shot only if authored over
+     * {@link #LONG_MOMENT_SECONDS}; short beats (a yawn, a startled look) keep their own face.
+     */
+    public static boolean stagesMoment(boolean loop, float durationSeconds) {
+        return loop || durationSeconds > LONG_MOMENT_SECONDS;
+    }
+
+    /**
+     * Whether a held face may follow the running course's stage faces: only an emotion face (sad, anger, fear, joy or
+     * bittersweet) and only when its source is a long hold. Body-condition faces (sleepy, cold, bad taste, dull, plain/task)
+     * never follow a course stage (G1).
+     */
+    public static boolean stagesFace(String face, boolean longHold) {
+        if (!longHold) return false;
+        PresentationFit.Face classified = PresentationFit.RULES.faces().get(face);
+        return classified != null && switch (classified.family()) {
+            case "sad", "anger", "fear", "joy", "bittersweet" -> true;
             default -> false;
         };
     }

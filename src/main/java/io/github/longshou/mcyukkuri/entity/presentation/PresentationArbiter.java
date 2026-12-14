@@ -310,19 +310,23 @@ public final class PresentationArbiter {
     }
 
     /**
-     * Rule T2/T3: a long-held face (a body state override, a moment row or a LONG reaction hold) follows the running emotion
-     * course's stage face for this individual instead of freezing while the course advances through onset, peak, easing and
-     * fading. Body-condition faces (cold, sleepy, plain) stay as they are (G1); a joy course never paints over a body state.
+     * Rule T2/T3: a long-held emotion face (a body state override, a long-hold moment row or a LONG reaction hold) follows the
+     * running emotion course's stage face for this individual instead of freezing while the course advances through onset, peak,
+     * easing and fading. Body-condition faces (cold, sleepy, bad taste, dull, plain/task) never restage (G1); a joy course never
+     * paints over a body state.
      */
     private String staged(YukkuriEntity e, String want) {
-        if (FaceMood.of(want) == FaceMood.NEUTRAL) return want;
         boolean longHold = switch (whyKind) {
             case "state" -> BodyStateRules.stagesState(whyId);
-            case "moment" -> true;
+            case "moment" -> {
+                String moment = e.getMomentId();
+                boolean loop = Moments.loop(moment);
+                yield BodyStateRules.stagesMoment(loop, loop ? 0f : Moments.duration(moment));
+            }
             case "reaction", "row", "linger" -> state.reactionTier() == FaceTier.Tier.LONG;
             default -> false;
         };
-        if (!longHold) return want;
+        if (!BodyStateRules.stagesFace(want, longHold)) return want;
         String stageFace = e.mind().feeling().stagedFace();
         if (stageFace.isEmpty() || stageFace.equals(want)) return want;
         GameplayLog.limited(e, "presentation", "stage:" + whyKind + ":" + whyId, 200,
