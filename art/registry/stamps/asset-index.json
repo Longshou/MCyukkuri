@@ -34,7 +34,7 @@
     "scripts/export_ecology_expressions.py": "d54299fafb37692aee86de0eeac287288605f419",
     "scripts/export_moments.py": "914eb8171ec3d8eb78ac668bd6123e0ab4df6509",
     "scripts/face_catalog_data.py": "54e141e05b7b9482652626d3df7284dc70f713e5",
-    "scripts/face_part_impact.py": "63c207515278ec7e166d3e0119e16886ceb8291e",
+    "scripts/face_part_impact.py": "86005dcbc21acb525aa55612661b8ff4d5fc9d0f",
     "scripts/face_usage.py": "9de5201e8bf26eeb3d739afcaca7313241db84e2",
     "scripts/furniture_placement.py": "35b56786f483ed905ddf62321f87b0a9f41ea2d7",
     "scripts/museum_dsl.py": "bb28812f0b3e39e41f9bfbc9dc079ed804d75d25",

@@ -428,29 +428,43 @@ def _names_at_rev(rev):
     return json.loads(result.stdout).get('face', {}) if result.returncode == 0 else {}
 
 
-def replacement_name(old, new, rev=None):
+def replacement_name(old, new, rev=None, registry=None, names=None, rev_faces=None):
     """Chinese name of the removed face `new` replaced or merged (None when old is unchanged or still in the registry)."""
-    if old == new or old in D.registry():
+    registry = D.registry() if registry is None else registry
+    names = AI.names() if names is None else names
+    if old == new or old in registry:
         return None
-    names = AI.names().get('face', {})
-    if old in names:
-        return names[old][0]
-    if rev:
-        entry = _names_at_rev(rev).get(old)
-        if entry:
-            return entry[0]
+    face_names = names.get('face', {})
+    if old in face_names:
+        return face_names[old][0]
+    if rev_faces is None and rev:
+        rev_faces = _names_at_rev(rev)
+    entry = (rev_faces or {}).get(old)
+    if entry:
+        return entry[0]
     return old
 
 
-def preview_usage_line(fid, usage, replaced=None):
+def preview_usage_line(fid, usage, replaced=None, registry=None, names=None):
     """The Chinese `用在：…` line of a review page item: the face's description, up to PREVIEW_USES named entries/rows
     (or, with no rows, its state / activity / clip-fallback overrides and Java sites in plain words), the total place
     count (rows + state overrides + Java sites) and the removed face it replaced."""
-    owner = D.registry().get(fid, {}).get('frame_of') or fid
+    registry = D.registry() if registry is None else registry
+    names = AI.names() if names is None else names
+
+    def named(kind, ident):
+        entry = names.get(kind, {}).get(ident)
+        return entry[0] if entry else ''
+
+    def described(ident):
+        entry = names.get('face', {}).get(ident)
+        return entry[1] if entry and len(entry) > 1 else ''
+
+    owner = registry.get(fid, {}).get('frame_of') or fid
     face = usage['faces'].get(owner)
     if face is None:
         return ''
-    desc = (AI.desc_of('face', fid) or AI.desc_of('face', owner)).rstrip('。；;，,')
+    desc = (described(fid) or described(owner)).rstrip('。；;，,')
     counts = face['counts']
     total = (counts['rows'] + counts['states'] + counts['activities']
              + counts['clip_faces'] + counts['java_sites'])
@@ -460,7 +474,7 @@ def preview_usage_line(fid, usage, replaced=None):
         labels = []
         for kind, keys in (('entry', face['entries']), ('row', face['rows'])):
             for key in keys:
-                name = AI.name_of(kind, key)
+                name = named(kind, key)
                 if name and name not in labels:
                     labels.append(name)
         shown = '、'.join(labels[:PREVIEW_USES]) + ('等' if len(labels) > PREVIEW_USES else '')
@@ -472,7 +486,7 @@ def preview_usage_line(fid, usage, replaced=None):
     if face['activities']:
         parts.append('活动覆盖 ' + '、'.join(a.removeprefix('activity:') for a in face['activities']))
     if face['clip_faces']:
-        clips = [AI.name_of('clip', f.removeprefix('fallback:')) or f.removeprefix('fallback:')
+        clips = [named('clip', f.removeprefix('fallback:')) or f.removeprefix('fallback:')
                  for f in face['clip_faces']]
         parts.append('片段回退 ' + '、'.join(clips))
     if face['java_sites']:
