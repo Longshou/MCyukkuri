@@ -72,6 +72,9 @@ final class PredatorPlay {
     private int nipHoverTicks = -1;
     /** Ticks left hanging back and watching the just-released prey before the next pass is picked; -1 outside it. */
     private int nipWatchTicks = -1;
+    /** Ticks left watching a swatted prey after it has got back up, -1 outside the watch; it does not tick down while the
+     *  prey is still tumbling, sliding or struggling on the ground. */
+    private int swatWatchTicks = -1;
     /** The swat pass's own level line (the prey rides on its right); null outside a swat pass. */
     private Vec3 skimHeading;
     /** Ticks into the current wing swat, -1 outside one; whether its one impact has been resolved. */
@@ -94,13 +97,15 @@ final class PredatorPlay {
     /** Begins an activity from a clean playful slate. */
     void reset() {
         playful = false; playStarted = false; playNips = 0; nipTicks = -1; nipDealt = false; nipHoverTicks = -1; nipWatchTicks = -1;
+        swatWatchTicks = -1;
         playMove = lastPlayMove = null; skimHeading = null; swatTicks = -1; swatHit = false; pinGrounded = false;
     }
     /** True while the whole pursuit reads as play. */
     boolean playing() { return playful; }
     /** The one amused face the whole tease holds while any of its beats is on. */
     boolean teasing() {
-        return playful || liftTicks >= 0 || swatTicks >= 0 || activePin != null && activePin.contacted() || nipTicks >= 0 || nipWatchTicks > 0;
+        return playful || liftTicks >= 0 || swatTicks >= 0 || swatWatchTicks > 0 || activePin != null && activePin.contacted()
+                || nipTicks >= 0 || nipWatchTicks > 0;
     }
     /** Playful contacts landed so far this pursuit: the finish after play keeps its smile. */
     boolean touchedPrey() { return playNips > 0; }
@@ -120,8 +125,8 @@ final class PredatorPlay {
     void tickNip() {
         if (nipTicks >= 0 && ++nipTicks >= ClipMarkers.of(NIP_CLIP).length()) nipTicks = -1;
     }
-    /** True while the hunter hangs back watching the prey it has just loosed. */
-    boolean watching() { return nipWatchTicks > 0; }
+    /** True while the hunter hangs back watching the prey it has just loosed or knocked down. */
+    boolean watching() { return nipWatchTicks > 0 || swatWatchTicks > 0; }
     /** A pin phase that ended on the ground without its own release (an interrupt) takes off again. */
     void liftOffInterruptedPin() {
         if (pinGrounded && !animal.predatorFlying() && activePin == null
@@ -148,18 +153,18 @@ final class PredatorPlay {
         if (playMove == PredatorPlayMove.Move.LIFT_DROP) { liftStep(target); return true; }
         return false;
     }
-    /** Takes the withdraw leg while a nip's watch is still running; false when the ordinary pull-away follows. */
+    /** Takes the withdraw leg while a nip's or swat's watch is still running; false when the ordinary pull-away follows. */
     boolean watch(YukkuriEntity target) {
-        if (nipWatchTicks <= 0) return false;
-        watchNipped(target);
-        return true;
+        if (nipWatchTicks > 0) { watchNipped(target); return true; }
+        if (swatWatchTicks > 0) { watchSwatted(target); return true; }
+        return false;
     }
     double withdrawDistance() { return playful ? PLAY_WITHDRAW_DISTANCE : 6; }
     int withdrawLimit() { return playful ? PLAY_WITHDRAW_LIMIT : WITHDRAW_LIMIT; }
     /** A stoop that ended without its contact: the pass is over, and a playful hunter picks its next move afresh. */
     void forgetMove() {
         playMove = null; skimHeading = null;
-        swatTicks = -1; swatHit = false;
+        swatTicks = -1; swatHit = false; swatWatchTicks = -1;
         nipTicks = -1; nipDealt = false; nipHoverTicks = -1;
     }
 
@@ -395,8 +400,8 @@ final class PredatorPlay {
     /**
      * One swat pass, flown level along the prey's flank on the line fixed as the pass began: the run-in at full pace, the
      * clip's windup and sweep while gliding past the prey at its right, the blow landing on the first tick of the sweep
-     * the prey is under the wing, then on out of the pass along the same line and up, never back. The withdraw arc that
-     * follows carries the same heading on (user 12-07: no turning round on the spot).
+     * the prey is under the wing, then on out of the pass along the same line and up, never back on the spot. A landed
+     * blow on a live prey then opens the watch beat ({@link #beginSwatWatch}); a whiff or a kill withdraws as before.
      */
     private void swatStep(YukkuriEntity target, double horizontal) {
         life.phase(Task.DIVE);
@@ -456,7 +461,8 @@ final class PredatorPlay {
             life.directFlight(life.flightSweepClear(animal.position(), sweepGoal) ? sweepGoal : beside, SKIM_SWEEP_SPEED);
             if (swatTicks >= impact && swatBlow(target, line, swatTicks == follow)) return;
         } else {
-            // Out of the pass along its own line and up, whether the blow landed or whiffed: never after the tossed prey.
+            // Out of the pass along its own line and up, whether the blow landed or whiffed; the watch beat after a landed
+            // blow takes over only once the whole clip has played out.
             if (life.withdrawGoal == null) {
                 Vec3 rise = new Vec3(0, animal.getBbHeight() * 2, 0), out = animal.position().add(line.scale(SKIM_RUN_OUT)).add(rise);
                 life.withdrawGoal = life.flightSweepClear(animal.position(), out) ? out : animal.position().add(rise);
@@ -464,13 +470,39 @@ final class PredatorPlay {
             life.directFlight(life.withdrawGoal, 1.5);
         }
         if (++swatTicks >= clip.length()) {
+            boolean landed = swatHit && target.isAlive() && !target.body().dying();
             life.stoopHeading = line;
             swatTicks = -1; swatHit = false; playMove = null; skimHeading = null;
             life.contactHold = false; life.withdrawGoal = null;
             life.phase(Task.CHASE);
             life.setPass(PredatorLife.Pass.WITHDRAW);
-            if (playful && playStarted && life.ticks >= playUntil) endPlay("budget");
+            if (landed) beginSwatWatch(target);
+            else if (playful && playStarted && life.ticks >= playUntil) endPlay("budget");
         }
+    }
+    /**
+     * A landed swat is followed by a watch beat that reads as teasing, not as the hunting strike's quick pull-away: the
+     * hunter stops on the spot, turns back to face the prey it knocked down and holds its amused play face while the prey
+     * tumbles, slides, struggles and gets up. Once the prey is back on its feet it lingers a stat-chosen while
+     * ({@link PredatorPlayMove#swatWatchTicks}) before picking its next pass or leaving.
+     */
+    private void beginSwatWatch(YukkuriEntity target) {
+        var p = animal.life().personality();
+        swatWatchTicks = PredatorPlayMove.swatWatchTicks(p.selfControl(), p.friendliness());
+        GameplayLog.event(animal, "predator", "play swat watch begin prey={} ticks={}", target.getUUID(), swatWatchTicks);
+    }
+    private void watchSwatted(YukkuriEntity target) {
+        life.phase(Task.CHASE);
+        if (life.withdrawGoal == null) life.withdrawGoal = watchSpot(target);
+        life.directFlightFacing(life.withdrawGoal, .45, target);
+        if (target.component(YukkuriComponents.BODY_ROLL).tumbling()) return;
+        if (--swatWatchTicks > 0) return;
+        swatWatchTicks = -1;
+        life.withdrawGoal = null;
+        GameplayLog.event(animal, "predator", "play swat watch end prey={}", target.getUUID());
+        if (playStarted && life.ticks >= playUntil) endPlay("budget");
+        if (playful) choosePlayMove(target);
+        life.setPass(playMove == PredatorPlayMove.Move.SWAT ? PredatorLife.Pass.APPROACH : PredatorLife.Pass.WITHDRAW);
     }
     /**
      * The swat's one blow, tried each tick of the clip's sweep until the prey is under the sweeping wing: beside the
@@ -772,9 +804,9 @@ final class PredatorPlay {
     void endPlay(String reason) {
         cancelPin(reason);
         releaseHeldPrey(reason);
-        // The swat pass and the nip watch keep their own spot in withdrawGoal; a later ordinary withdraw picks its own.
-        if (swatTicks >= 0 || nipWatchTicks > 0) life.withdrawGoal = null;
-        swatTicks = -1; swatHit = false; playMove = null; skimHeading = null;
+        // The swat pass and a nip or swat watch keep their own spot in withdrawGoal; a later ordinary withdraw picks its own.
+        if (swatTicks >= 0 || swatWatchTicks > 0 || nipWatchTicks > 0) life.withdrawGoal = null;
+        swatTicks = -1; swatHit = false; swatWatchTicks = -1; playMove = null; skimHeading = null;
         liftTicks = -1; liftStage = 0; liftHover = 0;
         nipTicks = -1; nipDealt = false; nipHoverTicks = -1; nipWatchTicks = -1;
         playStarted = false;
