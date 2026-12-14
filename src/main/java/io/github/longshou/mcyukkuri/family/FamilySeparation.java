@@ -183,11 +183,11 @@ final class FamilySeparation {
                 // Its own memory only: one it last saw at (or going into) the home it stands at or near is where it is, so it is not lost.
                 expectsParent|=KinSightingMath.expectsAway(absence.gone(id),absence.placedAtHome(id),nearHome);
                 if(o.level().getEntity(id) instanceof YukkuriEntity parent&&parent.isAlive()&&!parent.body().dying()){
-                    nearby|=near(e,parent);sameNest|=FamilyNest.sameNest(e,parent);
+                    nearby|=KinReunion.nearby(near(e,parent),absence.present(id));sameNest|=FamilyNest.sameNest(e,parent);
                 }
             }
-            lost=expectsParent&&!nearby&&!atHome(e)&&!o.tether().waiting()&&!e.predator().practisingFirstFlight()
-                    && (!e.expedition().active() || e.expedition().separated());
+            lost=KinReunion.lost(expectsParent,nearby,atHome(e),o.tether().waiting(),e.predator().practisingFirstFlight(),
+                    e.expedition().active(),e.expedition().separated());
             if(lost)pressure(.2f,Math.max(60,100-.4f*p.boldness()),"lost_parent");
             else if(o.stage()==FamilyLife.Stage.BABY&&!sameNest)pressure(.07f,70-.5f*p.selfControl(),"separate_nest");
             // A child driven out of the family neither cries for her nor greets her: the turn from lost to not expecting her is no reunion.
