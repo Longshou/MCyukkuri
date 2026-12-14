@@ -181,7 +181,7 @@ PROUD_EVENTS = {
     'contest_won_toy', 'sumo_win', 'home_declare', 'grown', 'exam_pass',
     'lesson_praised', 'deibu_developed', 'doll_snatch_claim',
     'ask_good_proud', 'ask_good_bluff', 'dish_guard_claim',
-    'explore_return', 'bandit_gloat',
+    'explore_return', 'bandit_gloat', 'narrate_steal_bold', 'addr_band_boss',
 }
 CHEERFUL_EVENTS = {
     'fed', 'food_found', 'food_delight', 'glow', 'glow_hum', 'awake', 'nuzzle',

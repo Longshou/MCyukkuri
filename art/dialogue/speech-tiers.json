@@ -387429,6 +387429,2053 @@
    "origin": "project-original",
    "basis": "wp-lines-1213: juvenile lost_parent lines for separation and expedition straggling; project-original",
    "variant": "plain"
+  },
+  {
+   "id": "reimu.adult.s_narrate_steal_bold_cocky_1",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "ふふん、 みて の とおり よ！ この ごはんさん は れいむ が もらっていく ね！",
+   "chinese": "哼哼，就像你看见的这样哦！这份饭先生灵梦就笑纳了呢！",
+   "english": "Heh, just like you see, yo! Reimu is taking this Mr. Food right here!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "reimu.adult.s_narrate_steal_bold_cocky_2",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "ばいばい ね！ ぼんやり みて いる だけ なら ごはんさん は れいむ の もの よ！",
+   "chinese": "拜拜呢！只敢干瞪眼看着的话，饭先生可就归灵梦了哦！",
+   "english": "Bye-bye! If you just stare there, Mr. Food belongs to Reimu, yo!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "reimu.adult.s_narrate_steal_bold_proud_1",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "わーい、 らくちん ごはんさん ね！ ゆっくり いただいて いく よ！",
+   "chinese": "哇——真是现成的好饭先生呢！灵梦就舒舒服服带走享用了哦！",
+   "english": "Yay, effortless Mr. Food! Reimu will enjoy this right away, yo!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "reimu.adult.s_narrate_steal_bold_plain_1",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "えんりょ なんて し ない よ！ この たべもの は れいむ が もらう ね！",
+   "chinese": "可不会客气哦！这些吃的灵梦就直接拿走了呢！",
+   "english": "Not holding back, yo! Reimu is taking this food right now!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "reimu.young.s_narrate_steal_bold_cocky_1",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "ふふん、 みてて にぇ！ こっち の ごはんしゃん は れいみゅ の だ ぢゃよ！",
+   "chinese": "哼哼，看好了捏！这边的饭鲜笋归灵梦啦惹哟！",
+   "english": "Heh, watch close, nye! This Mr. Food is Reimyu's now, jayo!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "reimu.young.s_narrate_steal_bold_cocky_2",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "とめられる なら とめて みろ ぢゃよ！ うまうま ごはんしゃん いただく にぇ！",
+   "chinese": "拦得住就尽管拦拦看惹哟！香喷喷的饭鲜笋窝直接拿走捏！",
+   "english": "Stop me if you can, jayo! Taking this yummy Mr. Food right now, nye!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "reimu.young.s_narrate_steal_bold_proud_1",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "えへへ、 らくちん ごはんしゃん ぢゃよ！ おいしく たべちゃう にぇ！",
+   "chinese": "嘿嘿，现成的饭鲜笋真好赚惹哟！当场美美吃掉捏！",
+   "english": "Hehe, easy Mr. Food, jayo! Gonna munch it right here, nye!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "reimu.young.s_narrate_steal_bold_plain_1",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "おいて ある なら もらう ぢゃよ！ れいみゅ は えんりょ し ない にぇ！",
+   "chinese": "既然摆在这儿就拿走惹哟！灵梦可不客气捏！",
+   "english": "If it's sitting here I'm taking it, jayo! Reimyu doesn't hold back, nye!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.adult.s_narrate_steal_bold_cocky_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "よく みて おけ よ、 この まりさ さま が いただき だ ぜ！ もんく は きか ん ぜ！",
+   "chinese": "睁大眼睛看好了贼！本魔理沙大爷可要收下了贼！不服憋着贼！",
+   "english": "Watch close! Marisa-sama is taking this right here, ze! No complaints!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "marisa.adult.s_narrate_steal_bold_cocky_2",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "くやしかったら とりかえして みろ のぜ！ うまい ところ は ぜんぶ まりさ の もの だ ぜ！",
+   "chinese": "不甘心就凭本事抢回去啊贼！好东西可全都归魔理沙了贼！",
+   "english": "Try and take it back if you're mad, ze! All the good stuff is Marisa's!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "marisa.adult.s_narrate_steal_bold_proud_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "つよい まりさ が さき に くう の が おきて だ ぜ！ どけどけ、 ごちそう だ ぜ！",
+   "chinese": "强者先吃才是规矩贼！让开让开，这顿大餐归魔理沙贼！",
+   "english": "Strongest eats first, that's the rule, ze! Out of the way—feast time!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.adult.s_narrate_steal_bold_plain_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "おまえら の たくわえ、 まりさ が もらっていく ぜ！ みてる だけ か のぜ！",
+   "chinese": "你们的存粮，魔理沙就堂堂正正拿走了贼！只能干看着吗贼！",
+   "english": "Marisa is taking your stash right in front of you, ze! Just gonna watch?",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.young.s_narrate_steal_bold_cocky_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "みてて いい だじぇ！ ごはんしゃん は まりちゃ が ぜんぶ もらう のじぇ！",
+   "chinese": "尽管盯着看嗒杰！饭鲜笋全都归魔理沙惹杰！",
+   "english": "Go ahead and stare, daje! Maricha is taking all of Mr. Food, je!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "marisa.young.s_narrate_steal_bold_cocky_2",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "よわっちい やつ に は もったいない のじぇ！ まりちゃ が いただいちゃう だじぇ！",
+   "chinese": "留在弱油那儿太浪费了惹杰！窝就不客气拿走嗒杰！",
+   "english": "Wasted on weaklings, je! Maricha is claiming it right now, daje!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "marisa.young.s_narrate_steal_bold_proud_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "えっへん！ め の まえ で どうどう と いただいちゃう のじぇ！ つよい だじぇ！",
+   "chinese": "哼哼！当着面堂堂正正开吃惹杰！窝超强的嗒杰！",
+   "english": "Hmph! Taking it right in front of you, je! So strong, daje!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.young.s_narrate_steal_bold_plain_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "この ごはんしゃん、 まりちゃ が もっていく のじぇ！ じゃま する な だじぇ！",
+   "chinese": "这份饭鲜笋，魔理沙带走了惹杰！别挡道嗒杰！",
+   "english": "Maricha is taking this Mr. Food, je! Stay out of the way, daje!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "alice.adult.s_narrate_steal_bold_cocky_1",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "やぼったい おうち に は にあわ ない わ！ とかいは の ありす が いただいて あげる ね！",
+   "chinese": "这么土气的窝根本配不上这份食物哇！就让都会派的爱丽丝当面收下呢！",
+   "english": "Too classy for a shabby den like this, wa! City-sect Alice will take it right here!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "alice.adult.s_narrate_steal_bold_cocky_2",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "みてる だけ なんて だらしない わ！ この ごはんさん は ありす に ふさわしい の ね！",
+   "chinese": "只会站着发愣真是太没派头了哇！这份饭先生当然归爱丽丝享用呢！",
+   "english": "Just standing there staring is so sloppy, wa! This Mr. Food suits Alice instead!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "alice.adult.s_narrate_steal_bold_proud_1",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "ふふん、 とかいは の て に かかれ ば ごはんさん も よろこぶ わ！ しっかり みて なさい ね！",
+   "chinese": "哼哼，饭先生还是跟着都会派的爱丽丝更体面哇！睁眼看好呢！",
+   "english": "Heh, Mr. Food is happier with city-sect Alice, wa! Watch closely!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "alice.adult.s_narrate_steal_bold_plain_1",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "め の まえ だ けど えんりょ は し ない わ！ ありす が そのまま いただく ね！",
+   "chinese": "就算当着你们的面也绝不手软哇！爱丽丝就直接拿走了呢！",
+   "english": "Right in front of you, and I won't hold back, wa! Alice is taking it!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "alice.young.s_narrate_steal_bold_cocky_1",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "いなかもの に は もったいない わぁ！ とかいは の ありちゅ が もらう にょ！",
+   "chinese": "乡下油守着太浪费了惹哇！都会派的爱丽丝就当面拿走哟！",
+   "english": "Wasted on country bumpkins, waa! City-sect Arichu is taking it, nyo!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "alice.young.s_narrate_steal_bold_cocky_2",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "じろじろ みて て も あげ ない にょ！ ごはんしゃん は ありちゅ の もん わぁ！",
+   "chinese": "再怎么干瞪眼也不会分给你哟！饭鲜笋归爱丽丝啦惹哇！",
+   "english": "Staring won't get it back, nyo! Mr. Food is Arichu's now, waa!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "alice.young.s_narrate_steal_bold_proud_1",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "とかいは は ほしい もの を どうどう と とる にょ！ ありちゅ、 かっこいい わぁ！",
+   "chinese": "都会派想要的东西就堂堂正正拿走哟！爱丽丝超神气的惹哇！",
+   "english": "City-sect takes what it wants openly, nyo! Arichu looks so cool, waa!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "alice.young.s_narrate_steal_bold_plain_1",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "これ、 ありちゅ が もらっていく にょ！ みて て も しょうがない わぁ！",
+   "chinese": "这个，爱丽丝就直接拿走了哟！你们看着也没用惹哇！",
+   "english": "Arichu is taking this right here, nyo! Watching won't stop me, waa!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "chen.adult.s_narrate_steal_bold_cocky_1",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "にゃふん！ おそい おそい よー！ ちぇん が め の まえ で ぜんぶ もらう よー！",
+   "chinese": "喵哼！太慢啦太慢啦哟——！橙当着你们的面全拿走哟——！",
+   "english": "Nyafun! Too slow, too slow! Chen is taking it all right in front of you!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "chen.adult.s_narrate_steal_bold_cocky_2",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "おいつける もの なら おいで よー！ わかる よー、 ちぇん の かち だ よー！",
+   "chinese": "追得上的话就来追呀哟——！瓦卡鲁哟，这局是橙赢定了哟——！",
+   "english": "Catch me if you can! I get it—Chen wins this one!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "chen.adult.s_narrate_steal_bold_proud_1",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "にゃっ、 すばやい ちぇん に は かて ない よー！ ごはんさん いただき だ よー！",
+   "chinese": "喵！根本赢不了身手飞快的橙哟——！饭先生就不客气收下啦哟——！",
+   "english": "Nya, you can't beat quick Chen! Taking Mr. Food right here!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "chen.adult.s_narrate_steal_bold_plain_1",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "わかる よー、 もう ちぇん の もの だ よー！ さっさと いただいちゃう よー！",
+   "chinese": "瓦卡鲁哟，这下全归橙了哟——！当面直接开吃啦哟——！",
+   "english": "I get it, it's Chen's now! Eating it right up!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "chen.young.s_narrate_steal_bold_cocky_1",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "にゃふん！ ぼさっと してたら とられちゃう よぅ！ わかる よぅ！",
+   "chinese": "喵哼！傻站着可就要被抢光啦哟——！瓦卡呜哟！",
+   "english": "Nyafun! Stand around and lose it all! I get it!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "chen.young.s_narrate_steal_bold_cocky_2",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "め の まえ で ぱくっと いっちゃう よぅ！ とめられる かな よぅ！",
+   "chinese": "当着面一口叼走啦哟——！你们拦得住吗哟——！",
+   "english": "Snatching it right before your eyes! Think you can stop Chen?",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "chen.young.s_narrate_steal_bold_proud_1",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "にゃーっ、 わかる よぅ！ ちぇん が いちばん はやい から ごはんしゃん もらう よぅ！",
+   "chinese": "喵——！瓦卡呜哟！橙跑得最快，饭鲜笋归橙啦哟——！",
+   "english": "Nyaa! I get it! Chen is fastest, so Mr. Food is mine!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "chen.young.s_narrate_steal_bold_plain_1",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "ちぇん が これから いただく よぅ！ そこ で みてて ね よぅ！",
+   "chinese": "橙这就当场拿走啦哟——！你们就在那儿看着吧哟——！",
+   "english": "Chen is taking this now! Just watch from over there!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "patchouli.adult.s_narrate_steal_bold_cocky_1",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "むきゅ、 まもり が あまい の に くち だけ わ！ ぱちゅりー が どうどう と いただく わ！",
+   "chinese": "姆啾，守得这么松垮还光会干瞪眼哇！帕秋莉就堂堂正正收下了哇！",
+   "english": "Mukyu, all talk and sloppy guarding, wa! Patchouli is taking it right here!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "patchouli.adult.s_narrate_steal_bold_cocky_2",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "むきゅ…… おきっぱなし の かんり が わるい の よ わ。 め の まえ で ぜんぶ ぼっしゅう わ！",
+   "chinese": "姆啾……东西放成这样是你们自己保管不善哇。我就当着面全部没收哇！",
+   "english": "Mukyu... poor storage management on your part, wa. Confiscating it before your eyes!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "patchouli.adult.s_narrate_steal_bold_proud_1",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "むきゅっ、 けいさん どおり らくらく いただき わ！ この ごはんさん は ゆうしゅう ね！",
+   "chinese": "姆啾！果然如我所料轻轻松松拿到手哇！这份饭先生真是合算哇！",
+   "english": "Mukyu, just as calculated—claimed with ease, wa! Splendid Mr. Food!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "patchouli.adult.s_narrate_steal_bold_plain_1",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "むきゅ、 みている だけ なら えんりょ なく いただく わ。 ぱちゅりー の ぶん よ わ！",
+   "chinese": "姆啾，既然你们只看着不动，那我就不客气拿走哇。归帕秋莉了哇！",
+   "english": "Mukyu, if you just watch, I'll help myself, wa. Patchouli's share now!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "patchouli.young.s_narrate_steal_bold_cocky_1",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "むきゅ、 まもれ ない なら ぱちゅ が もらう わぁ！ みて て も だめ よ ね！",
+   "chinese": "姆啾，守不住的话就归帕秋啦惹哇！光看着可没用呢！",
+   "english": "Mukyu, if you can't guard it, Pachu takes it, waa! Staring won't help, ne!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "patchouli.young.s_narrate_steal_bold_cocky_2",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "むきゅっ、 おいて ある の が わるい の よ ね！ め の まえ で たべちゃう わぁ！",
+   "chinese": "姆啾！怪你们把吃的摆得这么好拿呢！当着面吃光光惹哇！",
+   "english": "Mukyu, your fault for leaving it out, ne! Eating it right in front of you, waa!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "patchouli.young.s_narrate_steal_bold_proud_1",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "むきゅー、 ぱちゅ の あたま の ほう が うえ わぁ！ ごはんしゃん、 いただき ね！",
+   "chinese": "姆啾——还是帕秋脑子更好使惹哇！饭鲜笋就不客气收下呢！",
+   "english": "Mukyu—Pachu outsmarted you, waa! Claiming Mr. Food right here, ne!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "patchouli.young.s_narrate_steal_bold_plain_1",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "むきゅ、 こちら で ごはんしゃん を もらっていく わぁ。 とめ られ ない わ ね。",
+   "chinese": "姆啾，饭鲜笋就由我收下了惹哇。反正在场的也拦不住呢。",
+   "english": "Mukyu, taking Mr. Food over here, waa. Doubt you can stop me, ne.",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.miyo.adult.s_narrate_steal_bold_cocky_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "みょん！ そん な まもり かた で は すきだらけ みょ！ しょうめん から もらっていく みょん！",
+   "chinese": "咪呦！就凭这种守法破绽太大了妙！妖梦正面拿走妙！",
+   "english": "Myon! Guarding like that leaves wide openings, myo! Taking it head-on!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "myon.miyo.adult.s_narrate_steal_bold_cocky_2",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "みょっ！ とめる き が ある なら かかって こい みょ！ ごはんさん は いただき だ みょん！",
+   "chinese": "咪呦！有胆量拦就放马过来妙！饭先生妖梦就笑纳了妙！",
+   "english": "Myon! Step up if you want to stop me, myo! Mr. Food is mine!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "myon.miyo.adult.s_narrate_steal_bold_proud_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "みょん！ どうどう と かつぐ の が つわもの みょ！ この ごはんさん、 みょん の もの みょん！",
+   "chinese": "咪呦！当面堂堂正正搬走才叫真威风妙！这份饭先生归妖梦了妙！",
+   "english": "Myon! Taking it openly is the bold way, myo! Mr. Food is Myon's!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.miyo.adult.s_narrate_steal_bold_plain_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "みょん！ め の まえ だ が ごはんさん を もらう みょ！ えんりょ は いら ぬ みょん！",
+   "chinese": "咪呦！虽然就在你们眼前，但饭先生我要收下了妙！绝不客气妙！",
+   "english": "Myon! Right in front of you, I'm taking Mr. Food, myo! No holding back!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.miyo.young.s_narrate_steal_bold_cocky_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "miyo",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "みょん！ ぼんやり みて いる と ぜんぶ とられる みょ！ いただき みょ！",
+   "chinese": "咪呦！发呆干看的话可是会被全拿走的妙！我拿咯妙！",
+   "english": "Myon! Stand around staring and lose everything, myo! Taking it now!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "myon.miyo.young.s_narrate_steal_bold_cocky_2",
+   "species": "myon",
+   "age": "young",
+   "quirk": "miyo",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "みょっ！ よわっちい まもり に は まけない みょ！ ごはんしゃん もちだす みょ！",
+   "chinese": "咪呦！软绵绵的守卫可拦不住我妙！饭鲜笋带走咯妙！",
+   "english": "Myon! Weak guarding won't stop me, myo! Carrying off Mr. Food!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "myon.miyo.young.s_narrate_steal_bold_proud_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "miyo",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "みょん！ みょん が どうどう と いただいちゃう みょ！ さすが だ みょ！",
+   "chinese": "咪呦！妖梦当着面堂堂正正收下了妙！真利落妙！",
+   "english": "Myon! Myon claims it right in front of you, myo! Clean work!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.miyo.young.s_narrate_steal_bold_plain_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "miyo",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "みょん！ そこ に ある ごはんしゃん、 みょん が もらう みょ！",
+   "chinese": "咪呦！摆在那儿的饭鲜笋，妖梦就收下了妙！",
+   "english": "Myon! That Mr. Food right there belongs to Myon now, myo!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.kinbao.adult.s_narrate_steal_bold_cocky_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "ちーんぽ！ おどろいて こごえて る ばあい か よ！ ごはんさん は ようむ が ぜんぶ もらう よ！",
+   "chinese": "金寶！光顾着发愣可护不住存粮哦！饭先生全归妖梦收下了哦！",
+   "english": "Chinpo! Freezing up won't save your stash! Youmu is taking all of Mr. Food!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "myon.kinbao.adult.s_narrate_steal_bold_cocky_2",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "ちーんぽ！ ほしけりゃ ちから で とりかえして みろ よ！ め の まえ で くって やる よ！",
+   "chinese": "金寶！想要的话就凭本事抢回去啊哦！当着你的面直接吃掉哦！",
+   "english": "Chinpo! Take it back by force if you want it! Eating it right before your eyes!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "myon.kinbao.adult.s_narrate_steal_bold_proud_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "ちーんぽ！ この ようむ の いきおい に かなう はず が ない よ！ らくしょう の ごちそう よ！",
+   "chinese": "金寶！就凭你们怎么挡得住妖梦的架势哦！轻轻松松的大餐到手哦！",
+   "english": "Chinpo! None of you can match Youmu's nerve! An easy feast!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.kinbao.adult.s_narrate_steal_bold_plain_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "ちーんぽ！ ようむ が いま から どうどう と いただく よ！ じゃま する な よ！",
+   "chinese": "金寶！妖梦现在就堂堂正正拿走了哦！别挡路哦！",
+   "english": "Chinpo! Youmu is taking this openly right now! Stay out of the way!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.kinbao.young.s_narrate_steal_bold_cocky_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "kinbao",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "ちーんぽ！ みてる だけ じゃ ごはんしゃん は まもれ ない よぅ！",
+   "chinese": "金寶！光干看着可守不住饭鲜笋哦！",
+   "english": "Chinpo! Just watching won't guard Mr. Food!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "myon.kinbao.young.s_narrate_steal_bold_cocky_2",
+   "species": "myon",
+   "age": "young",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "ちーんぽ！ ようむ の まえ で おどおど する から もらっちゃう よぅ！",
+   "chinese": "金寶！谁叫你们在妖梦面前畏畏缩缩，那我可拿走啦哦！",
+   "english": "Chinpo! You flinched in front of Youmu, so I'm taking it!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "myon.kinbao.young.s_narrate_steal_bold_proud_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "kinbao",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "ちーんぽ！ ようむ が どうどう と もちだす よぅ！ すごい だろ よぅ！",
+   "chinese": "金寶！妖梦堂堂正正当面拿走了哦！厉害吧哦！",
+   "english": "Chinpo! Youmu is taking it openly! Pretty great, huh!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.kinbao.young.s_narrate_steal_bold_plain_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "kinbao",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "ちーんぽ！ この ごはんしゃん は ようむ が いただく よぅ！",
+   "chinese": "金寶！这份饭鲜笋归妖梦收下啦哦！",
+   "english": "Chinpo! This Mr. Food goes to Youmu now!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "remilia.adult.s_narrate_steal_bold_cocky_1",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "うー、 ざこ ども が みて いる なか で いただく の が さいこう な のだ！ もらっていく のだ！",
+   "chinese": "呜——在你们这些弱油面前大摇大摆拿走才最痛快咚！归本蕾米莉亚了咚！",
+   "english": "Uu—taking it right in front of weaklings feels the best, don! It's mine!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "remilia.adult.s_narrate_steal_bold_cocky_2",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "うー、 くやしい なら ほえて みろ のだ！ この れみりあ が め の まえ で たいらげて やる のだ！",
+   "chinese": "呜——不服气就尽管叫两声咚！本蕾米莉亚偏要当着你们的面吃光咚！",
+   "english": "Uu—bark all you want if you're sore, don! Remilia will eat it right before you!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "remilia.adult.s_narrate_steal_bold_proud_1",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "うー、 おおもの の この れみりあ に かなう はず が ない のだ！ さしだす が いい のだ！",
+   "chinese": "呜——怎可能赢过本大姐头蕾米莉亚咚！乖乖看着收走就好咚！",
+   "english": "Uu—none of you can match the great Remilia, don! Just watch me take it!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "remilia.adult.s_narrate_steal_bold_plain_1",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "うー、 この たくわえ は れみりあ が いただく のだ！ じゃま は ゆるさ ぬ のだ！",
+   "chinese": "呜——这堆存粮本蕾米莉亚收下了咚！休想拦着咚！",
+   "english": "Uu—Remilia claims this stash right here, don! No interference allowed!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "remilia.young.s_narrate_steal_bold_cocky_1",
+   "species": "remilia",
+   "age": "young",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "うー、 よわっちい くせ に にらむ な なのだ！ れみりゃ が ぜんぶ とっちゃう なのだ！",
+   "chinese": "呜——明明弱得很还敢瞪着看咚！蕾米莉亚全都要拿走咚！",
+   "english": "Uu—don't glare when you're weaklings, don! Remirya is taking it all!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "remilia.young.s_narrate_steal_bold_cocky_2",
+   "species": "remilia",
+   "age": "young",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "うー、 め の まえ で もらって やる なのだ！ ざんねん だった な なのだ！",
+   "chinese": "呜——偏要当着你的面拿走咚！可惜没护住吧咚！",
+   "english": "Uu—taking it right before your eyes, don! Too bad for you!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "remilia.young.s_narrate_steal_bold_proud_1",
+   "species": "remilia",
+   "age": "young",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "うー、 れみりゃ こそ いちばん えらい なのだ！ ごはんしゃん も とうぜん れみりゃ の なのだ！",
+   "chinese": "呜——蕾米莉亚才是最神气的咚！饭鲜笋理所当然归蕾米莉亚咚！",
+   "english": "Uu—Remirya is the grandest around, don! Mr. Food is rightly mine!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "remilia.young.s_narrate_steal_bold_plain_1",
+   "species": "remilia",
+   "age": "young",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "うー、 この ごはんしゃん は れみりゃ が もらう なのだ！ みて なさい なのだ！",
+   "chinese": "呜——这份饭鲜笋蕾米莉亚拿走了咚！看好咯咚！",
+   "english": "Uu—Remirya is taking this Mr. Food, don! Just watch!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "flandre.adult.s_narrate_steal_bold_cocky_1",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "うー、 じっと みて て くれる の ね！ じゃあ め の まえ で もらっちゃう よ！",
+   "chinese": "呜——原来你在好好看着呀呢！那芙兰就当着你的面拿走咯哦！",
+   "english": "Uu—you're watching right at me, ne! Then Flandre's taking it right in front of you!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "flandre.adult.s_narrate_steal_bold_cocky_2",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "うー、 おにごっこ だ ね！ つかまえ られ たら かえして あげる よ！",
+   "chinese": "呜——来玩抓迷藏呀呢！要是追得上芙兰，再还给你哦！",
+   "english": "Uu—it's a game of tag, ne! Catch Flandre if you want it back!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "flandre.adult.s_narrate_steal_bold_proud_1",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "うー、 ふらん の ほう が ずっと はやい よ！ ごはんさん もらっちゃった ね！",
+   "chinese": "呜——芙兰比你们快多啦哦！饭先生轻轻松松拿到手呢！",
+   "english": "Uu—Flandre is way faster than you! Snagged Mr. Food right away!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "flandre.adult.s_narrate_steal_bold_plain_1",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "うー、 これ ふらん が たべちゃう よ！ みて て も いい ね！",
+   "chinese": "呜——这个芙兰直接吃掉咯哦！你们看着也没关系呢！",
+   "english": "Uu—Flandre is eating this right now! Go ahead and watch!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "flandre.young.s_narrate_steal_bold_cocky_1",
+   "species": "flandre",
+   "age": "young",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "うー、 みて る だけ なら ふりゃん が とっちゃう よぅ！ あそび み たい だ ね よぅ！",
+   "chinese": "呜——光看着的话，芙兰可就全抓走啦哦！像在玩游戏一样哦！",
+   "english": "Uu—if you just stare, Furyan is grabbing it! Feels like a game!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "flandre.young.s_narrate_steal_bold_cocky_2",
+   "species": "flandre",
+   "age": "young",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "うー、 くやしい かお し て おもしろい よぅ！ ごはんしゃん ばいばい よぅ！",
+   "chinese": "呜——摆出不甘心的样子真好玩哦！跟饭鲜笋说拜拜吧哦！",
+   "english": "Uu—your grumpy face is so funny! Say bye-bye to Mr. Food!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "flandre.young.s_narrate_steal_bold_proud_1",
+   "species": "flandre",
+   "age": "young",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "うー、 ふりゃん が どうどう と いっとうしょう よぅ！ おいしい よぅ！",
+   "chinese": "呜——芙兰堂堂正正抢到第一名啦哦！真香真好吃哦！",
+   "english": "Uu—Furyan openly wins first prize! So tasty!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "flandre.young.s_narrate_steal_bold_plain_1",
+   "species": "flandre",
+   "age": "young",
+   "events": [
+    "narrate_steal_bold"
+   ],
+   "japanese": "うー、 ふりゃん いま から これ もらっていく よぅ！",
+   "chinese": "呜——芙兰现在就把这个拿走咯哦！",
+   "english": "Uu—Furyan is taking this right now!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: bold open stealing in front of residents or bystanders; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "reimu.adult.s_addr_band_boss_cocky_1",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "おやぶん！ うまい はなし が ある なら さっさと いこう よ！",
+   "chinese": "老大！要是有好油水可捞就快上吧哦！",
+   "english": "Boss! If there's easy pickings ahead, let's move, yo!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "reimu.adult.s_addr_band_boss_proud_1",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "おやぶん、 れいむ も ついて いく ね！ いっしょ に ひとやま あてよう よ！",
+   "chinese": "老大，灵梦也跟上来了呢！咱们一起大干一票吧哦！",
+   "english": "Boss, Reimu's right behind you! Let's score big together, yo!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "reimu.adult.s_addr_band_boss_timid_1",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "おやぶん、 まわり を みはって る よ…… いま の ところ だいじょうぶ ね。",
+   "chinese": "老大，我盯着周围呢哦……眼下看着还挺稳妥的呢。",
+   "english": "Boss, keeping watch around us, yo... looks clear for now.",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "reimu.adult.s_addr_band_boss_plain_1",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "おやぶん！ こっち の じゅんび は いい よ、 つぎ は どこ へ いく ね？",
+   "chinese": "老大！这边准备好了哦，接下来往哪边走呢？",
+   "english": "Boss! Ready over here, yo—where are we heading next?",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "reimu.young.s_addr_band_boss_cocky_1",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "おやぶん！ いい もの みつけたら れいみゅ に も わけまえ ちょーだい にぇ！",
+   "chinese": "老大！找着好东西可别忘了分灵梦一份捏！",
+   "english": "Boss! If we spot good loot, save Reimyu a cut, nye!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "reimu.young.s_addr_band_boss_proud_1",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "おやぶん、 まって た ぢゃよ！ れいみゅ も いっしょ に おしいる にぇ！",
+   "chinese": "老大，等你多时了惹哟！灵梦也跟着一起冲上去捏！",
+   "english": "Boss, been waiting, jayo! Reimyu's charging right with you, nye!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "reimu.young.s_addr_band_boss_timid_1",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "おやぶん…… あたり の ようす、 みてる ぢゃよ。 あいず まって る にぇ。",
+   "chinese": "老大……我帮着盯风呢惹哟。等着你发话捏。",
+   "english": "Boss... watching the area, jayo. Waiting on your signal, nye.",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "reimu.young.s_addr_band_boss_plain_1",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "おやぶん！ れいみゅ も すぐ そば に いる ぢゃよ！",
+   "chinese": "老大！灵梦就在你旁边跟着惹哟！",
+   "english": "Boss! Reimyu's right beside you, jayo!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.adult.s_addr_band_boss_cocky_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "おやぶん！ ぐずぐず して ない で さき に しかける ぜ！ まりさ が ついてる のぜ！",
+   "chinese": "老大！别磨蹭了，赶紧动手贼！魔理沙给你压阵贼！",
+   "english": "Boss! Quit stalling and hit 'em already, ze! Marisa's got your back!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "marisa.adult.s_addr_band_boss_proud_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "おやぶん、 いく なら いま だ ぜ！ おれたち の でばん だ のぜ！",
+   "chinese": "老大，要干就趁现在贼！该咱们这帮出场了贼！",
+   "english": "Boss, now's the time, ze! Our crew's turn to shine!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.adult.s_addr_band_boss_timid_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "おやぶん、 そと の けはい は さぐった ぜ。 ぬけめ なく いく のぜ。",
+   "chinese": "老大，外头动静我都盯过了贼。咱们稳着点走贼。",
+   "english": "Boss, scouted the noise outside, ze. Let's move sharp.",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "marisa.adult.s_addr_band_boss_plain_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "おう、 おやぶん！ つぎ の めあて は きまった か のぜ？",
+   "chinese": "喂，老大！下一个目标定好了吗贼？",
+   "english": "Hey, Boss! Got our next target picked out, ze?",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.young.s_addr_band_boss_cocky_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "おやぶん！ まりちゃ に まかせろ だじぇ、 ひとあばれ しに いく のじぇ！",
+   "chinese": "老大！交给魔理沙就对了嗒杰，走着去大闹一场惹杰！",
+   "english": "Boss! Leave it to Maricha, daje—let's go raise a ruckus, je!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "marisa.young.s_addr_band_boss_proud_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "おやぶん！ うしろ は まりちゃ が かためてる のじぇ！ いつでも いける だじぇ！",
+   "chinese": "老大！后头由魔理沙罩着呢惹杰！随时能出发嗒杰！",
+   "english": "Boss! Maricha's holding the rear, je! Ready to roll anytime, daje!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "marisa.young.s_addr_band_boss_timid_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "おやぶん、 あっち の みち も みておく のじぇ。 き を ぬか ない だじぇ。",
+   "chinese": "老大，那边岔路窝也盯紧着惹杰。不敢大意嗒杰。",
+   "english": "Boss, keeping eyes on that side path too, je. Staying alert, daje.",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "marisa.young.s_addr_band_boss_plain_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "おやぶん！ まりちゃ、 ここ に いる のじぇ！",
+   "chinese": "老大！魔理沙在这边跟着呢惹杰！",
+   "english": "Boss! Maricha's right here, je!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "alice.adult.s_addr_band_boss_cocky_1",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "おやぶん！ いなかもの など けちらして やる わ、 とっとと いく ね！",
+   "chinese": "老大！那些乡下油一脚踢开就行了哇，咱们痛痛快快上呢！",
+   "english": "Boss! Let's brush those bumpkins aside, wa—get moving already!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "alice.adult.s_addr_band_boss_proud_1",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "おやぶん、 とかいは の ありす が そば に いる わ！ つぎ の てはず は どう する ね？",
+   "chinese": "老大，都会派的爱丽丝就在你身边压阵哇！下一步怎么动手呢？",
+   "english": "Boss, city-sect Alice is right beside you, wa! What's our next move?",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "alice.adult.s_addr_band_boss_timid_1",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "おやぶん、 あたり の ようす は みて おいた わ…… すき を みて うごこう ね。",
+   "chinese": "老大，周围动静我都看在眼里了哇……抓准空档再动身呢。",
+   "english": "Boss, I've checked the surroundings, wa... let's pick our opening.",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "alice.adult.s_addr_band_boss_plain_1",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "おやぶん！ ありす も おくれて ない わ、 いつでも こえ を かけて ね。",
+   "chinese": "老大！爱丽丝可没掉队哇，随时招呼一声就行呢。",
+   "english": "Boss! Alice hasn't fallen behind, wa—call out whenever you're ready.",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "alice.young.s_addr_band_boss_cocky_1",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "おやぶん！ いなか の たくわえ くらい ひとひねり わぁ！ はやく いく にょ！",
+   "chinese": "老大！这点乡下存粮还不是一捏就到手惹哇！快冲吧哟！",
+   "english": "Boss! Country stashes are a cinch, waa! Let's go already, nyo!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "alice.young.s_addr_band_boss_proud_1",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "おやぶん！ ありちゅ の でばん も ある にょ？ ばっちり まかせる わぁ！",
+   "chinese": "老大！也有爱丽丝出手的份吗哟？包在我身上惹哇！",
+   "english": "Boss! Is it Arichu's turn too, nyo? Count on me, waa!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "alice.young.s_addr_band_boss_timid_1",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "おやぶん、 へん な けはい は ない にょ…… そろそろ どう する わぁ？",
+   "chinese": "老大，没看到什么奇怪的动静哟……咱们接下来怎么办惹哇？",
+   "english": "Boss, no weird signs around, nyo... what's the call, waa?",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "alice.young.s_addr_band_boss_plain_1",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "おやぶん！ ありちゅ も こっち で まって る にょ！",
+   "chinese": "老大！爱丽丝也在这边候着呢哟！",
+   "english": "Boss! Arichu's waiting right here too, nyo!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "chen.adult.s_addr_band_boss_cocky_1",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "にゃっ、 おやぶん！ ちぇん が さき に とびこんで やる よー！ わかる よー！",
+   "chinese": "喵！老大！让橙先冲进去搅场哟——！瓦卡鲁哟！",
+   "english": "Nya, Boss! Chen'll dash in first! I get it!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "chen.adult.s_addr_band_boss_proud_1",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "おやぶん！ ちぇん、 ばっちり みはって る よー！ いつでも いける よー！",
+   "chinese": "老大！橙望风可精神啦哟——！随时都能跟上哟——！",
+   "english": "Boss! Chen's keeping sharp lookout! Ready anytime!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "chen.adult.s_addr_band_boss_timid_1",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "おやぶん、 あっち の かど に だれ か いた よー…… き を つけて いく よー。",
+   "chinese": "老大，那边拐角好像有动静哟——……小心点过去哟——。",
+   "english": "Boss, heard something round that corner... watch out going in.",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "chen.adult.s_addr_band_boss_plain_1",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "おやぶん！ ちぇん も いっしょ に はしる よー！ わかる よー！",
+   "chinese": "老大！橙也跟着一块儿跑哟——！瓦卡鲁哟！",
+   "english": "Boss! Chen's running right with you! I get it!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "chen.young.s_addr_band_boss_cocky_1",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "にゃふん！ おやぶん、 さきばしって いい か よぅ？ とめる な よぅ！",
+   "chinese": "喵哼！老大，橙先窜上去抢头功行不行呀哟——？别拦着哦哟——！",
+   "english": "Nyafun! Boss, can Chen charge ahead first? Don't hold me back!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "chen.young.s_addr_band_boss_proud_1",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "おやぶん！ わかる よぅ、 いま から いく ん だ ね よぅ！",
+   "chinese": "老大！瓦卡呜哟，这就准备动手对吧哟——！",
+   "english": "Boss! I get it—we're moving out right now!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "chen.young.s_addr_band_boss_timid_1",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "おやぶん、 こっち は まだ しずか だ よぅ…… ついて いく よぅ。",
+   "chinese": "老大，这边暂时挺安静的哟——……橙紧跟着你哟——。",
+   "english": "Boss, still quiet on this side... sticking close behind you.",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "chen.young.s_addr_band_boss_plain_1",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "おやぶん！ ちぇん、 ここ に いる よぅ！",
+   "chinese": "老大！橙就在这儿哟——！",
+   "english": "Boss! Chen's right here!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "patchouli.adult.s_addr_band_boss_cocky_1",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "むきゅ、 おやぶん。 あいて の たくわえ、 いただき どき わ。 さっさと いただく わ！",
+   "chinese": "姆啾，老大。对方那点存粮正适合下手哇。赶紧收过来吧哇！",
+   "english": "Mukyu, Boss. Their stash is ripe for the taking, wa. Let's grab it!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "patchouli.adult.s_addr_band_boss_proud_1",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "むきゅっ、 おやぶん。 まわり の ぬけみち は かぞえて おいた わ！ いつでも いける わ！",
+   "chinese": "姆啾！老大，周围几条退路帕秋莉都算好了哇！随时能动哇！",
+   "english": "Mukyu, Boss. Counted every escape path already, wa! Ready whenever!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "patchouli.adult.s_addr_band_boss_timid_1",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "むきゅ…… おやぶん、 ひきどき も みきわめ ながら いく わ。",
+   "chinese": "姆啾……老大，咱们一边看清退路一边行事哇。",
+   "english": "Mukyu... Boss, keep an eye on when to pull back as we go, wa.",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "patchouli.adult.s_addr_band_boss_plain_1",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "むきゅ、 おやぶん。 ぱちゅりー も こっち に そなえて おる わ。",
+   "chinese": "姆啾，老大。帕秋莉这边也盯着场子准备好了哇。",
+   "english": "Mukyu, Boss. Patchouli is ready over here too, wa.",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "patchouli.young.s_addr_band_boss_cocky_1",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "むきゅ、 おやぶん！ ぱちゅ の けいさん どおり やれば まるもうけ わぁ！",
+   "chinese": "姆啾，老大！照帕秋算好的走肯定稳赚一票惹哇！",
+   "english": "Mukyu, Boss! Follow Pachu's plan and we sweep the lot, waa!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "patchouli.young.s_addr_band_boss_proud_1",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "むきゅっ、 おやぶん！ ぱちゅ も かしこく てつだう ね！",
+   "chinese": "姆啾！老大！帕秋也机灵地帮着把风呢！",
+   "english": "Mukyu, Boss! Pachu will help out sharp and smart, ne!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "patchouli.young.s_addr_band_boss_timid_1",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "むきゅ…… おやぶん、 やばい やつ が いない か みて おく ね。",
+   "chinese": "姆啾……老大，我盯着附近有没有不好惹的油呢。",
+   "english": "Mukyu... Boss, keeping watch for any tough ones around, ne.",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "patchouli.young.s_addr_band_boss_plain_1",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "むきゅ、 おやぶん。 ぱちゅ は いつでも ついていく わぁ。",
+   "chinese": "姆啾，老大。帕秋随时跟着你走惹哇。",
+   "english": "Mukyu, Boss. Pachu's ready to follow anytime, waa.",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.miyo.adult.s_addr_band_boss_cocky_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "みょん！ おやぶん！ まえ の じゃまもの は みょん が けちらす みょ！",
+   "chinese": "咪呦！老大！前头挡道的交给妖梦冲散就行妙！",
+   "english": "Myon! Boss! Myon will scatter whoever blocks the front, myo!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "myon.miyo.adult.s_addr_band_boss_proud_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "みょん！ おやぶん の しり は みょん が まもる みょん！ どこ へ でも いく みょ！",
+   "chinese": "咪呦！老大背后有妖梦顶着妙！指哪儿咱们上哪儿妙！",
+   "english": "Myon! Myon watches your back, Boss! Going wherever you lead, myo!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.miyo.adult.s_addr_band_boss_timid_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "みょん…… おやぶん、 むこう の けはい に き を くばって おる みょ。",
+   "chinese": "咪呦……老大，妖梦一直警觉着对面那头的动静妙。",
+   "english": "Myon... Boss, keeping sharp tabs on the sounds over there, myo.",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.miyo.adult.s_addr_band_boss_plain_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "みょん！ おやぶん、 みょん の でばん か みょん？",
+   "chinese": "咪呦！老大，该妖梦上了吗妙？",
+   "english": "Myon! Boss, is it Myon's turn, myon?",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.miyo.young.s_addr_band_boss_cocky_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "miyo",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "みょん！ おやぶん！ ぼうさん は もった みょ、 いつでも あばれる みょ！",
+   "chinese": "咪呦！老大！木棍先生抓稳啦妙，随时都能开干妙！",
+   "english": "Myon! Boss! Got Mr. Stick ready, myo—ready to brawl anytime!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "myon.miyo.young.s_addr_band_boss_proud_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "miyo",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "みょん！ おやぶん と なら どんな ところ も こわく ない みょ！",
+   "chinese": "咪呦！跟着老大冲，哪儿都不怵妙！",
+   "english": "Myon! With you, Boss, no place is scary, myo!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.miyo.young.s_addr_band_boss_timid_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "miyo",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "みょん…… おやぶん、 しまり の わるい ばしょ は ない か みる みょ。",
+   "chinese": "咪呦……老大，我盯着周围有没有漏风的地方妙。",
+   "english": "Myon... Boss, checking around for any blind spots, myo.",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.miyo.young.s_addr_band_boss_plain_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "miyo",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "みょん！ おやぶん、 みょん も ついてく みょ！",
+   "chinese": "咪呦！老大，妖梦也跟紧着呢妙！",
+   "english": "Myon! Boss, Myon's following right along, myo!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.kinbao.adult.s_addr_band_boss_cocky_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "ちーんぽ！ おやぶん！ だれ が でて こよう と この ようむ が ぶっとばす よ！",
+   "chinese": "金寶！老大！不管谁敢冒头，妖梦一并顶回去哦！",
+   "english": "Chinpo! Boss! Whoever steps out, Youmu will knock 'em flat!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "myon.kinbao.adult.s_addr_band_boss_proud_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "ちーんぽ！ おやぶん、 きょう も でっかく かせぐ よ！ さき に たつ よ！",
+   "chinese": "金寶！老大，今天也狠狠捞一笔哦！妖梦打头阵哦！",
+   "english": "Chinpo! Boss, let's score big today too! Taking point!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.kinbao.adult.s_addr_band_boss_timid_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "ちーんぽ…… おやぶん、 うしろ から くる やつ が いない か みはる よ。",
+   "chinese": "金寶……老大，我盯着后头免得被摸过来哦。",
+   "english": "Chinpo... Boss, watching behind us so nobody sneaks up.",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.kinbao.adult.s_addr_band_boss_plain_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "ちーんぽ！ おやぶん、 さあ どう する よ？",
+   "chinese": "金寶！老大，这回怎么干哦？",
+   "english": "Chinpo! Boss, what's the play?",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.kinbao.young.s_addr_band_boss_cocky_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "kinbao",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "ちーんぽ！ おやぶん、 はやく しかけよう よぅ！ うずうず する よぅ！",
+   "chinese": "金寶！老大，快点动手吧哦！浑身都发痒了哦！",
+   "english": "Chinpo! Boss, let's get moving already! Itching for action!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "myon.kinbao.young.s_addr_band_boss_proud_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "kinbao",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "ちーんぽ！ おやぶん の うしろ は ようむ が もりたてる よぅ！",
+   "chinese": "金寶！老大的阵脚由妖梦撑起来哦！",
+   "english": "Chinpo! Youmu's backing you up right behind, Boss!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "myon.kinbao.young.s_addr_band_boss_timid_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "kinbao",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "ちーんぽ…… おやぶん、 あっち の かげ に き を つける よぅ。",
+   "chinese": "金寶……老大，那边暗影处我帮着留神呢哦。",
+   "english": "Chinpo... Boss, keeping an eye on the shadows over there.",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "myon.kinbao.young.s_addr_band_boss_plain_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "kinbao",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "ちーんぽ！ おやぶん、 ようむ は じゅんび できた よぅ！",
+   "chinese": "金寶！老大，妖梦已经准备妥当啦哦！",
+   "english": "Chinpo! Boss, Youmu's all set!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "remilia.adult.s_addr_band_boss_cocky_1",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "うー、 おやぶん！ ざこ ども の たくわえ、 ひとまとめ に かりとる のだ！",
+   "chinese": "呜——老大！把那群弱油的存粮一锅端了吧咚！",
+   "english": "Uu—Boss! Let's sweep up those weaklings' stash in one go, don!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "remilia.adult.s_addr_band_boss_proud_1",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "うー、 おやぶん！ この れみりあ が いれば どんな むれ も おそれ ぬ のだ！",
+   "chinese": "呜——老大！有本蕾米莉亚跟着，哪窝敢拦咱们咚！",
+   "english": "Uu—Boss! With Remilia here, no pack can stand against us, don!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "remilia.adult.s_addr_band_boss_timid_1",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "うー、 おやぶん…… まわり の うごき に ぬかり は ない よう みている のだ。",
+   "chinese": "呜——老大……四周的动静我盯着，省得被钻空子咚。",
+   "english": "Uu—Boss... keeping eyes on movement around us so nothing slips past, don.",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "remilia.adult.s_addr_band_boss_plain_1",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "うー、 おやぶん！ つぎ の えもの は どこ な のだ？",
+   "chinese": "呜——老大！下一趟猎物在哪头咚？",
+   "english": "Uu—Boss! Where's our next quarry, don?",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "remilia.young.s_addr_band_boss_cocky_1",
+   "species": "remilia",
+   "age": "young",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "うー、 おやぶん！ どけ どけ って さき に しかける なのだ！",
+   "chinese": "呜——老大！直接吼一声让它们滚开，先扑上去抢咚！",
+   "english": "Uu—Boss! Shove right in and take the first bite, don!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "remilia.young.s_addr_band_boss_proud_1",
+   "species": "remilia",
+   "age": "young",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "うー、 おやぶん！ れみりゃ も いちばん に つっこむ なのだ！",
+   "chinese": "呜——老大！蕾米莉亚也要冲在最前头咚！",
+   "english": "Uu—Boss! Remirya is charging up front too, don!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "remilia.young.s_addr_band_boss_timid_1",
+   "species": "remilia",
+   "age": "young",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "うー、 おやぶん…… こっち がわ は れみりゃ が みてる なのだ。",
+   "chinese": "呜——老大……这一侧由蕾米莉亚盯着呢咚。",
+   "english": "Uu—Boss... Remirya's watching this flank, don.",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "remilia.young.s_addr_band_boss_plain_1",
+   "species": "remilia",
+   "age": "young",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "うー、 おやぶん！ れみりゃ は いつでも いける なのだ！",
+   "chinese": "呜——老大！蕾米莉亚随时可以动身咚！",
+   "english": "Uu—Boss! Remirya's ready whenever you say, don!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "flandre.adult.s_addr_band_boss_cocky_1",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "うー、 おやぶん！ こんど は どの おうち を めちゃくちゃ に して くる ね？",
+   "chinese": "呜——老大！这回咱们去把哪家的窝搅个底朝天呀呢？",
+   "english": "Uu—Boss! Whose den are we tearing upside down this time, ne?",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "flandre.adult.s_addr_band_boss_proud_1",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "うー、 おやぶん！ ふらん に まかせたら おもしろく なる よ！",
+   "chinese": "呜——老大！交给芙兰绝对热闹得不得了哦！",
+   "english": "Uu—Boss! Let Flandre loose and things'll get real lively!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "flandre.adult.s_addr_band_boss_timid_1",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "うー、 おやぶん、 へんな やつ が ちかづいたら すぐ いって ね！",
+   "chinese": "呜——老大，要是有奇怪的油凑近，马上招呼芙兰哦！",
+   "english": "Uu—Boss, tell Flandre right away if anyone weird gets close, ne!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "flandre.adult.s_addr_band_boss_plain_1",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "うー、 おやぶん！ つぎ の あそび ば は どこ よ？",
+   "chinese": "呜——老大！下一个热闹场子在哪儿呀哦？",
+   "english": "Uu—Boss! Where's the next fun spot?",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "flandre.young.s_addr_band_boss_cocky_1",
+   "species": "flandre",
+   "age": "young",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "うー、 おやぶん！ はやく あばれ に いこう よぅ！",
+   "chinese": "呜——老大！快点出发大闹一场吧哦！",
+   "english": "Uu—Boss! Let's go raise a storm right now!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "cocky"
+  },
+  {
+   "id": "flandre.young.s_addr_band_boss_proud_1",
+   "species": "flandre",
+   "age": "young",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "うー、 おやぶん！ ふりゃん が いちばん に ついてく よぅ！",
+   "chinese": "呜——老大！芙兰跑第一紧跟着你哦！",
+   "english": "Uu—Boss! Furyan is right behind you in first place!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "proud"
+  },
+  {
+   "id": "flandre.young.s_addr_band_boss_timid_1",
+   "species": "flandre",
+   "age": "young",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "うー、 おやぶん…… あっち に だれ か いる か みてる よぅ。",
+   "chinese": "呜——老大……芙兰盯着那边有没有别的油呢哦。",
+   "english": "Uu—Boss... Furyan's checking if anyone's over there.",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "timid"
+  },
+  {
+   "id": "flandre.young.s_addr_band_boss_plain_1",
+   "species": "flandre",
+   "age": "young",
+   "events": [
+    "addr_band_boss"
+   ],
+   "japanese": "うー、 おやぶん！ ふりゃん、 ここ だ よぅ！",
+   "chinese": "呜——老大！芙兰在这儿呢哦！",
+   "english": "Uu—Boss! Furyan's right here!",
+   "origin": "project-original",
+   "basis": "wp-lines-bandit: rough gang address to band boss; project-original",
+   "variant": "plain"
   }
  ]
 }
