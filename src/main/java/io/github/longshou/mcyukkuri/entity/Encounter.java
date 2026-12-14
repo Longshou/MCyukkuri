@@ -408,7 +408,8 @@ public final class Encounter {
             // a rough wake opens angry into its shout), and a body about to speak its wake line does not flash a 3-tick blocked-lane line first.
             boolean gentle = wake == WakeMath.Style.GENTLE, rough = wake == WakeMath.Style.ROUGH;
             String style = gentle ? "plain" : yielder.speechStyle();
-            String face = gentle ? "closed_smile" : rough ? "angry" : style.equals("timid") ? "surprise" : style.equals("proud") ? "down_angry" : asleep ? "confused_small" : "pursed";
+            // Stepping aside is a small thing: a timid yielder looks uneasy, never startled (rule 2: mild notices, no onset face).
+            String face = gentle ? "closed_smile" : rough ? "angry" : style.equals("timid") ? "confused_small" : style.equals("proud") ? "down_angry" : asleep ? "confused_small" : "pursed";
             String line = gentle || rough ? "" : asleep ? "lane_blocked_sleep" : "lane_blocked";
             beat(yielder, yielderNav, "yielder", "yield_notice", face, line, FaceTier.Tier.MEDIUM, style);
         } else {

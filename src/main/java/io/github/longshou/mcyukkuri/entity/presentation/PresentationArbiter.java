@@ -19,6 +19,7 @@ import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import io.github.longshou.mcyukkuri.motor.action.Pin;
 import io.github.longshou.mcyukkuri.motor.surface.Occupancy;
+import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.settlement.BanditLook;
 import io.github.longshou.mcyukkuri.social.BondLevels;
 import io.github.longshou.mcyukkuri.social.EcologyPresentation;
@@ -511,7 +512,7 @@ public final class PresentationArbiter {
             return physicalFace(from("row", e.offering().giveMoment(),
                     Moments.face(e.offering().giveMoment(), Math.max(0, e.level().getGameTime() - start) / 20f, e.offering().giveStartFace())));
         String reaction=felt(e,state.reactionFace());
-        if(!reaction.isEmpty()&&!angerOnFlight(e,reaction))return reaction(reaction);
+        if(!reaction.isEmpty()&&!angerOnFlight(e,reaction))return comfort(e,reaction(reaction));
         if(e.body().dying())return physical("death");
         String leakFace=e.mind().leakFace();
         if(!leakFace.isEmpty())return physicalFace(from("leak","",leakFace));
@@ -533,7 +534,7 @@ public final class PresentationArbiter {
         // A body chilled through shivers in its face from the second half of its exposure on, until it curls and freezes (T2).
         if(e.life().temperature().shivering())return physical("chilled");
         String linger=felt(e,state.lingerFace());
-        if(!linger.isEmpty()&&!angerOnFlight(e,linger))return from("linger",state.reactionEvent(),linger);
+        if(!linger.isEmpty()&&!angerOnFlight(e,linger))return comfort(e,from("linger",state.reactionEvent(),linger));
         if (source.equals("water_distress")) {
             var phase = e.waterDistress().airbornePlunge() ? WaterDistress.Phase.IMPACT : e.waterDistress().phase();
             String water = StateOverrides.waterState(phase.name());
@@ -546,7 +547,7 @@ public final class PresentationArbiter {
         if (!source.equals(EMOTION_GOAL) && !source.equals("panic")) {
             String rest = StateOverrides.face("rest");
             String mood = e.mind().face(rest);
-            if (!mood.equals(rest) && !angerOnFlight(e, mood)) return from("mood", "", mood);
+            if (!mood.equals(rest) && !angerOnFlight(e, mood)) return comfort(e, from("mood", "", mood));
         }
         // What the body is doing right now keeps its own face; hunger, tiredness and mild injury do not repaint it.
         if (e.life().grippingFood()) return physical("mouth.grip");
@@ -554,7 +555,7 @@ public final class PresentationArbiter {
         if (!activity.isEmpty()) {
             // A predator pursuing prey keeps its own hunt/tease face (angry_stare -> playful open_smile) without FaceGate clamping it to a gentle closed_smile.
             if (e.predator().hunting() && e.predator().pursuing()) exempt = true;
-            return from("activity", e.getBehaviorId(), activity);
+            return comfort(e, from("activity", e.getBehaviorId(), activity));
         }
         // Danger and contact keep their reaction faces; ordinary clips use the existing dry presets.
         // A drained body still chews its meal: the drain shows in its posture, the meal in its face.
@@ -566,20 +567,14 @@ public final class PresentationArbiter {
         if(e.body().weak()||e.settlement().society().dejected())return baseline("weak");
         // A predator's hunger and fatigue are the hunt's own drivers, never tears (PredatorLife#huntFace); only real exhaustion drowses it.
         if (!e.life().isSleeping() && e.life().weakness() >= YukkuriLife.WEAKNESS_WARNING
-                && (e.life().energy() <= 25 || !e.getVariant().isPredator())) {
-            if (e.life().energy() <= 25) return baseline("tired.sleepy");
-            // E1/E5: hunger or fatigue alone never brings a band member to tears; only a real hurt does (its own rough look
-            // stands otherwise). The weaker body still shows its condition through the droop, not a crying face.
-            boolean hurt = e.body().healthRatio() < .85f;
-            if (BanditLook.restCondition(e) == null || hurt) return baseline("tired.teary");
-        }
+                && (e.life().energy() <= 25 || !e.getVariant().isPredator())) return baseline(weaknessBaseline(e));
         switch(e.getBehaviorId()){
             case Behaviors.TOILET,Behaviors.GROUND_TOILET,Behaviors.BOAT_TOILET,Behaviors.TOILET_ACCIDENT,
                  Behaviors.FIRST_TOILET_ASSIST,Behaviors.FIRST_TOILET_WAIT,Behaviors.FIRST_TOILET_STIMULATED->{clip=e.getBehaviorId();start=e.getBehaviorStartTick();}
         }
         if (!e.getMomentId().isEmpty() && clip.equals(e.getAnimationId())) {
             String selected = Moments.face(e.getMomentId(), (e.level().getGameTime()-e.getAnimationStartTick())/20f, "");
-            if (!selected.isEmpty()) return from("moment", e.getMomentId(), EcologyPresentation.expression(e, selected));
+            if (!selected.isEmpty()) return comfort(e, from("moment", e.getMomentId(), EcologyPresentation.expression(e, selected)));
         }
         // A fading course is only the quiet background: a row or clip that paints a face of its own keeps it.
         String quiet = e.mind().fadingFace();
@@ -587,8 +582,48 @@ public final class PresentationArbiter {
         boolean fades = quiet != null && row.equals(StateOverrides.face("rest"));
         String fallback = fades ? quiet : row;
         String sampled = ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,fallback);
-        return !sampled.equals(fallback) ? from("clip", clip, sampled)
+        String shown = !sampled.equals(fallback) ? from("clip", clip, sampled)
                 : fades ? from("course", "", sampled) : from("presenter", e.getBehaviorId(), sampled);
+        return comfort(e, shown);
+    }
+
+    /**
+     * Rule 3: the baseline face of a weak body past the warning band: drowsy at low energy, tearful only for a real hurt (health),
+     * else a dry tired face - fatigue, wetness or hunger alone never bring tears (E1, E5). The single map for every body, also read
+     * by the hunger activity face.
+     */
+    public static String weaknessBaseline(YukkuriEntity e) {
+        return BodyStateRules.weaknessState(e.life().energy() <= 25, e.body().healthRatio() < .85f);
+    }
+
+    /** Rule 1: a body wet in rain past its tolerance, actually cold or frightened lets no comfort face (joy) paint over its state. */
+    public static boolean comfortBlocked(YukkuriEntity e) {
+        return !exposureBand(e).isEmpty();
+    }
+
+    /** The stat and age band of the exposure state of a body ("" when it is comfortable): bold adult endures, cold shivers, young/timid/frightened are afraid, others only look concerned. */
+    private static String exposureBand(YukkuriEntity e) {
+        var life = e.life();
+        var feeling = e.mind().feeling();
+        boolean cold = life.temperature().cold();
+        boolean soaked = life.rainOnBody() && life.wetPastTolerance();
+        boolean frightened = e.isPanicking() || feeling.kind() == EmotionCourse.Kind.TERROR && !feeling.fading();
+        var personality = e.life().personality();
+        return BodyStateRules.exposureBand(!e.isBaby(), personality.boldness(), personality.temperament().is(Gate.TIMID),
+                cold, soaked, frightened);
+    }
+
+    /**
+     * Rule 1: body state outranks comfort (G1). A joyful face about to be shown by an activity, course, row, clip or the presenter is
+     * replaced by the body's exposure face while it is wet in rain past its tolerance, cold or frightened; actual work clips (E3),
+     * fighting and hits (E5/E12) already sit above this and keep their own faces.
+     */
+    private String comfort(YukkuriEntity e, String face) {
+        if (face.isEmpty() || FaceMood.of(face) != FaceMood.JOY || e.fighting() || e.fightsOn()) return face;
+        String band = exposureBand(e);
+        if (band.isEmpty() || PresentationFit.work(PresentationFit.RULES, e.getAnimationId())) return face;
+        feeds = false;
+        return from("state", "exposure.damp", StateOverrides.activity("exposure.damp", band));
     }
 
     /**
@@ -601,7 +636,7 @@ public final class PresentationArbiter {
     private String breathless(YukkuriEntity e) {
         if (e.isPanicking()) return from("state", "panic", e.panicFace());
         String mood = e.mind().feeling().moodFace();
-        if (mood != null && !angerOnFlight(e, mood)) return from("mood", "", mood);
+        if (mood != null && !angerOnFlight(e, mood)) return comfort(e, from("mood", "", mood));
         // The pant and its exertion are body states, not feelings: they are not remembered as a low (T1), so a later good thing still shows.
         feeds = false;
         if (e.life().grippingFood()) return physical("mouth.grip");
@@ -1006,6 +1041,11 @@ public final class PresentationArbiter {
      */
     private static YukkuriAction hatRiderAction(PresentationAccess state, PlacedHatEntity hat, String behavior) {
         var e = state.owner();
+        // Rule 6: a captain (adult) resting on the placed hat never falls into the young-only cradle or brim play: the motor poses,
+        // labour and the child play above stay as they are; the supported rest of an adult is the hull's seated drift when the form
+        // has it, else the plain standing rest.
+        if (!e.isBaby()) return ExpressionClips.hasClip(e.subspecies().assetId(), YukkuriAction.BOAT_DRIFT.id())
+                ? YukkuriAction.BOAT_DRIFT : YukkuriAction.IDLE;
         // A supported mother's delivery keeps the same clip and phase as on land; riding only supplies the hull tilt.
         if (behavior.equals(Behaviors.LABOR)) return e.family().cabinBirth() ? YukkuriAction.BOAT_LABOR : YukkuriAction.LABOR;
         if (behavior.equals(Behaviors.POSTPARTUM)) return EcologyPresentation.action(behavior);

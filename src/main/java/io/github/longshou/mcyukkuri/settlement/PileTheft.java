@@ -85,8 +85,12 @@ public final class PileTheft {
             }
             if (pile.food() >= stock) return true;
             String band = keeper.life().personality().temperament().is(Gate.BOLDISH) ? "bold" : pile.food() == 0 ? "low" : "";
-            boolean shown = Performances.play(keeper, "sad.den_raided_after", Facts.of("").band(band));
-            GameplayLog.event(keeper, "settlement", "den raid loss inspected pile={} stock={} shown={}", site, pile.food(), shown);
+            // A fresh loss during a running fright is arbitrated with the course once (face and pose): the course's stage face and
+            // its own pose own the moment, so a separate LONG row does not fight the easing course with a second face and clip.
+            boolean course = keeper.mind().feeling().kind() != null;
+            boolean shown = !course && Performances.play(keeper, "sad.den_raided_after", Facts.of("").band(band));
+            GameplayLog.event(keeper, "settlement", "den raid loss inspected pile={} stock={} shown={} arbitrated={}", site, pile.food(), shown,
+                    course ? "course" : "row");
             return true;
         }
     }

@@ -16,9 +16,14 @@
     "means": "tags of a feeling the world forces at once (a fright, a blow, a leak): a face with one of them may replace any face at once and may enter any intensity directly"
   },
   "min_hold": {
-    "means": "ticks a face of this intensity stays before a face of another family replaces it, unless the new face is sudden (FACE-MOTION.md rule 1 is the 10-tick floor); where it is shown, a face that has already shown `from` ticks keeps showing until then (a shorter flash is not stretched into a readable one)",
+    "means": "ticks a face of this intensity stays before a face of another family replaces it, unless the new face is sudden (FACE-MOTION.md rule 1 is the 10-tick floor every shown face keeps, even under a fresh beat; a physical state is the only face that may cut it shorter); where it is shown, a face that has already shown `from` ticks keeps showing until then",
     "ticks": {"0": 10, "1": 10, "2": 20, "3": 30, "4": 30},
-    "from": 3
+    "from": 0
+  },
+  "onset": {
+    "means": "faces carrying one of these tags are onsets: shown by a reaction or a performance row they last at most `ticks` before the reaction hands the face over to the running course's stage face or back to the face before it (rule 2)",
+    "tags": ["startle"],
+    "ticks": 15
   },
   "rise": {
     "means": "a face may enter the extreme only from a face at least one level below it, within the window (cold -> shivering cold -> frozen, not plain -> frozen); a sudden face is exempt",
@@ -30,7 +35,7 @@
     "hold": 40
   },
   "cross": {
-    "means": "between a positive and a negative face where either is at least `from`, within `window` ticks, a bridge face must have shown: mixed or neutral pole, or either side's family, at most `bridge_max`, held at least `bridge_hold` ticks (cry <-> laugh must pass a calmer face); a negative face that is sudden may follow a positive one at once",
+    "means": "between a positive and a negative face where either is at least `from`, or leaving any negative face (including a state face without tears) for a positive one, within `window` ticks since that face was last seen, a bridge face must have shown: mixed or neutral pole, or either side's family, at most `bridge_max`, held at least `bridge_hold` ticks (cry <-> laugh must pass a calmer face); a negative face that is sudden may follow a positive one at once",
     "from": 3,
     "window": 200,
     "bridge_max": 2,

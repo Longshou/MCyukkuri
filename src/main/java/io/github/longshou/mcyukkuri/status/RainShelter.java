@@ -22,8 +22,8 @@ public final class RainShelter {
         return (float) (TIMID + (BOLD - TIMID) * later * notice);
     }
 
-    /** Worried face at the first drops: a timid body tears up, a bold one only looks up. */
-    public static String face(int boldness) { return boldness < 40 ? "teary" : "neutral"; }
+    /** Worried face at the first drops: a timid body only looks uneasy, a bold one looks up; wetness alone brings no tears (E1, rule 3). */
+    public static String face(int boldness) { return boldness < 40 ? "confused_small" : "neutral"; }
 
     /** The one short line spoken when a body turns for cover. */
     public static String line() { return "rain_run"; }
