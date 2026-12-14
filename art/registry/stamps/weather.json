@@ -77,10 +77,10 @@
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli/ReviewProps.java": "1c4725fef30960498465f4ca4826db00504cae4d",
     "standards/yukkuri-library/body-standard/features/marisa-single-braid/check_runtime_clearance.py": "f82c85418875a03bb3692ba45d5138bdfe52212e",
     "standards/yukkuri-library/interactions/braid-water-rescue/author.py": "8c75d72815692d574414af8bfe7bad8ff6735268",
-    "standards/yukkuri-library/motions/variants/contact-safe/author.py": "09440fc380d45490c05de661bfdf38d1e0ec187f",
+    "standards/yukkuri-library/motions/variants/contact-safe/author.py": "22bc32c4140218a223b4206bb50d75c322b0a3b2",
     "standards/yukkuri-library/motions/variants/contact-safe/braid_chain.py": "cc4afdcad5f7e8c52363047d43d9507609b7b4e1",
     "standards/yukkuri-library/motions/variants/lore/aquatic_tools.py": "4e6cf97279d8dae97eae5eb3cf0933b0de269608",
-    "standards/yukkuri-library/motions/variants/lore/author.py": "d18c62394d3be3fdc3a0144005a47691f3ed15bc",
+    "standards/yukkuri-library/motions/variants/lore/author.py": "31affde8574f315088d8fac2d957d39a1e11edb0",
     "standards/yukkuri-library/motions/variants/lore/braid_keys.py": "e0ed040203b9906177838e1e7d89234a02b3b4c2",
     "standards/yukkuri-library/motions/variants/lore/carry_hold_preview.py": "ad5c78bdf1d40cbe93cc18783c525e529d78315e",
     "standards/yukkuri-library/motions/variants/lore/hat.py": "8743db01ac57aeac076d35fc79b491912e964f48",
@@ -88,7 +88,7 @@
   },
   "inputs": {
     "files": {
-      "standards/yukkuri-library/motions/variants/lore/README.md": "c764a2f691768a12c359f51396ecfdab3c6001e3",
+      "standards/yukkuri-library/motions/variants/lore/README.md": "cc7d3e6719ea7d5aae0eaeece127dcbdc59d6611",
       "standards/yukkuri-library/motions/variants/lore/aquatic_family_preview.py": "cc92e0fecd1219310cf4f76761e0c347391ae428",
       "standards/yukkuri-library/motions/variants/lore/aquatic_paddle_preview.py": "a7e649f7e4bca107d307c888a26aa98720eca6a7",
       "standards/yukkuri-library/motions/variants/lore/aquatic_strokes_preview.py": "a19a079a3221ba1bae56aa5004427290bcdfc21c",
@@ -200,7 +200,7 @@
     "placement-fit": "107c74b3244c1a37"
   },
   "input_slices": {
-    "lore_recipe_slice": "a0a87befc975411d80f83be799ae552f28533a8e9374e7fa66527c13715646ef",
+    "lore_recipe_slice": "26a2262082ce43fa926a04cea1726ddddd1a3ead6962806aa0a13db60808a91f",
     "texture_names": "7faff2c3ff77e264b3c55e690eaa628070eda525949a27be0bc2da049b28582d"
   },
   "output_slices": {
