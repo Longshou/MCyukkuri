@@ -722,9 +722,11 @@ def _raid_tears(window, trace):
 
 
 def _stand_tears(window, trace):
+    """The boss comes in battered (half health, the stat the puff contest needs): its own real hurt weakness may tear it up
+    for the whole scene (E1/E5). The followers keep their rough look until the puff bout's fright may truly tip them."""
     contest = re.search(r't=(\d+)[^\n]*contest begin prize=den_food', window)
-    return _band_tears(window, trace, {name: _STAND_TXT[name] for name in ('raider', 'mate', 'fed')},
-                       {'raider': int(contest[1])} if contest else {})
+    allowed = {'raider': 0, 'mate': int(contest[1]), 'fed': int(contest[1])} if contest else {'raider': 0}
+    return _band_tears(window, trace, {name: _STAND_TXT[name] for name in ('raider', 'mate', 'fed')}, allowed)
 
 
 def _raid_den(items):

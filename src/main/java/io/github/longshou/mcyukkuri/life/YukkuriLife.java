@@ -3004,6 +3004,9 @@ public final class YukkuriLife {
     }
     // ==== home and paths ====
     public void stopGoal() {
+        // A bout that took the body is about the raid's own mouthful: the raid waits for the verdict, so the out-puffed thief
+        // still has its loot to put down and its keeper's prize can settle. The goal ticks again when the bout ends.
+        if (task == Task.RAID && entity.groupInteraction().active()) return;
         accountEnvironmentalWake();
         if(task==Task.SLEEP&&sleepTicks>=20)GameplayLog.limited(entity,"sleep","stop",200,
                 "stopped source=life ticks={} energy={} nutrition={} panic={} water={} rain={}", () -> new Object[]{
