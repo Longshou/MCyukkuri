@@ -216,6 +216,8 @@ public final class HomeTerritoryGoal extends Goal implements MotorOwner {
 
     @Override public boolean canUse() {
         long now = body.level().getGameTime();
+        // A bout already owns this body (a keeper's puff over its heap): the territory warning must not talk over it.
+        if (body.groupInteraction().active()) return false;
         if (now < scanAt || !available() || !body.onGround()) return false;
         scanAt = now + 10;
         if (offence != null && offence.pile && !pileOffenceLive()) offence = null;
@@ -244,7 +246,7 @@ public final class HomeTerritoryGoal extends Goal implements MotorOwner {
 
     @Override public boolean canContinueToUse() {
         var current = home();
-        return active && available() && current != null && current.site.equals(home.site)
+        return active && !body.groupInteraction().active() && available() && current != null && current.site.equals(home.site)
                 && present(home, intruder) && elapsed < (nestVisit ? (aside != null ? NEST_VISIT : LOOK + PUFF + 1) : VISIT)
                 && !(intruder instanceof YukkuriEntity peer && (SocialDisposition.caringContact(body, peer) || FamilyNest.sameNest(body, peer)));
     }
