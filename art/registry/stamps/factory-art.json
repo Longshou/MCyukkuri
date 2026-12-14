@@ -47,9 +47,9 @@
   ],
   "reads": {
     "files": {
-      "src/main/resources/assets/mcyukkuri/lang/en_us.json": "3e48a0a3f51919185ea244f8a9a2ef4daebd436a",
-      "src/main/resources/assets/mcyukkuri/lang/ja_jp.json": "5b8b2c5f4f5c5f1f559316d41aa266342b2a3bad",
-      "src/main/resources/assets/mcyukkuri/lang/zh_cn.json": "53b9846ebf6da4d699b832d07840c9a96cdfc7d7"
+      "src/main/resources/assets/mcyukkuri/lang/en_us.json": "e07ea15aeeb50ac043fa4069abaa7dca684bf269",
+      "src/main/resources/assets/mcyukkuri/lang/ja_jp.json": "1fb6b412fb8d8105ed9479246b1ae0534d435410",
+      "src/main/resources/assets/mcyukkuri/lang/zh_cn.json": "8118fdde1b7a41da0470d9db1b15b480230f42f2"
     }
   },
   "listed": {
@@ -67,7 +67,7 @@
     "src/main/resources/assets/mcyukkuri/sounds/voice": "6a8c26d5fb4a",
     "src/main/resources/assets/mcyukkuri/sounds/voice/native": "e380b3be7138",
     "src/main/resources/assets/mcyukkuri/sounds/voice/native112": "d89dedb5c3fe",
-    "src/main/resources/assets/mcyukkuri/sounds/voice/original": "fb62b95e5879",
+    "src/main/resources/assets/mcyukkuri/sounds/voice/original": "5f4373ec7da7",
     "src/main/resources/assets/mcyukkuri/textures": "e94c6208c418",
     "src/main/resources/assets/mcyukkuri/textures/block": "5066ab3e5242",
     "src/main/resources/assets/mcyukkuri/textures/effects": "0a26722fc80a",
