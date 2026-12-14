@@ -28,11 +28,11 @@
     "src/main/resources/assets/mcyukkuri/yukkuri": "22bd7990c18f"
   },
   "producers": {
-    "alice-appearance": "10422eb05eec8de4",
+    "alice-appearance": "73a29ae580ea6a4b",
     "placement-fit": "107c74b3244c1a37",
     "predator-assets": "50ab2422e35fbf65",
-    "rare-forms": "77c9001fe6b59055",
-    "subspecies": "c6395debc0f46b12"
+    "rare-forms": "46231af90f8d22b1",
+    "subspecies": "6fd007a711f8ee93"
   },
   "ledger": {
     "path": "art/props/junk-headwear/provenance.json",

@@ -24,7 +24,7 @@
     "scripts/presentation_fit.py": "ed604f0f5e708db54a9299d0b782b5f1c0c21450",
     "scripts/preview_inventory.py": "19837579ed7046667940a9caff0aaf084b8526f9",
     "scripts/review_models.py": "213f5f99fdbb5a5a61db8668bfd09e1574b3e556",
-    "scripts/runtime_face_library.py": "b49a04b4032bdb95205958533d15c61951d53978",
+    "scripts/runtime_face_library.py": "d67e4e90230e8f93c663f0ed0127c1ee98090933",
     "scripts/runtime_model_fingerprint.py": "320cfae24a39848a22bbfc64704da4e00d2c772a",
     "src/main/java/io/github/longshou/mcyukkuri/body/BodyConstants.java": "a427da588d1cd2c6b85d785fb71ec730ab4c6951",
     "src/main/java/io/github/longshou/mcyukkuri/body/BodyWound.java": "1c40f2e3344b2eeacf7fc1d7b763afa939fcb933",
@@ -113,8 +113,8 @@
   "ledger": {
     "path": "art/props/care-facilities/provenance.json",
     "kind": "provenance",
-    "blob": "4dc99475776ec75db5a36e97d6e3344461f58958",
-    "inputs_digest": "fb10418a83ea7e7b282e368232ce0f312ddf97c6da525d719c3fa80c70290842",
+    "blob": "cd8e412b66900a0421dd3d784c78e9e81c888838",
+    "inputs_digest": "0d4ed184a6ac0670879daa76613bf447837ec70290a8c669cba033b1513ce505",
     "outputs_digest": "b9149537396ba1b47e79e24423861f6862dc864847210581dc45e04a9cf596b4"
   }
 }

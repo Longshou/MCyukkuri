@@ -28,10 +28,23 @@
     "files": {}
   },
   "read_patterns": [
+    "art/source/remains/",
     "standards/yukkuri-library/drafts/remains/"
   ],
   "reads": {
     "buckets": {
+      "art/source/remains/shared/": "7adbb5819d9b17e031e3fd99f2837d473353623d537d9e30d217d72a7196508d",
+      "art/source/remains/textures/alice/": "be5bf0af400eed1fef639e99784361a85e4308c445a589c1c591e89fee1ebf65",
+      "art/source/remains/textures/chen/": "31612fc10d68cc139495247ed2ae1964132dba0c985d6af2c78287bb79def5e9",
+      "art/source/remains/textures/flandre/": "f5215bfd221c1b3cc2883a594af027cbe38437f331f469f463382bf83c6e26ee",
+      "art/source/remains/textures/marisa/": "76687146a25f599ba6f2bdb7c632a5d594dfb287b47c4aa0c727dc28423bd0c2",
+      "art/source/remains/textures/marisa_tsumuri/": "5e60681d041be568515f3581ebd24b844837a966b9381f20dae1801ce18558a1",
+      "art/source/remains/textures/patchouli/": "15ac5fc176d67977ce54f62b192739816e57c8307a8f45e0c62ac5bb3e932c63",
+      "art/source/remains/textures/reimu/": "209c5b0fed45dea7f45c4964afaba27bab805e31b89849a01875c451152f17a8",
+      "art/source/remains/textures/reimu_deibu/": "b73416c19bea152004d586a569079691ae748cdb17d1b337e34012042d545348",
+      "art/source/remains/textures/reimu_wasa/": "78c1e696075aeb0bad4b225bd3d84afb6680a2e770c524daea57eeefe9bc29fd",
+      "art/source/remains/textures/reimu_wasa_deibu/": "28235cf6199562fab458b0a8c92c5ff3ece2ae360ffd753c2e03f71b312ef397",
+      "art/source/remains/textures/remilia/": "19f597281101ee41c41e1a6d7ce121f14d3c4a291c3b4af2bbbff26505587e7c",
       "standards/yukkuri-library/drafts/remains/": "2a037cfa5f7f71d310aad57d27ed7f8345c5d4f7848d32ef0904e1dcfe95806e",
       "standards/yukkuri-library/drafts/remains/assembled/": "b6b64e6042f3e624e319357d1faf6723bc0ae9cd2353fd2d2f3054452ecbc530",
       "standards/yukkuri-library/drafts/remains/assembled/alice/": "e1924fa2b060a2f531c062a2038620851731586590fe94ed3efdf61ac460b011",

@@ -63,7 +63,7 @@ REVIEW_STYLE = (
     'table{border-collapse:collapse}td,th{padding:6px 14px;text-align:center}'
     'th{font-weight:normal;color:#555}td.n{font-weight:bold;text-align:right}'
     'img{image-rendering:pixelated;display:block}video{display:block;max-width:100%}'
-    '.item-q{font-size:17px;margin:12px 0 4px}'
+    '.item-q{font-size:17px;margin:12px 0 4px;white-space:pre-line}'
     '.timeline{margin:8px 0 0;padding-left:20px;color:#555;font-size:14px;text-align:left}'
 )
 REVIEW_BG = '#f2ede4'

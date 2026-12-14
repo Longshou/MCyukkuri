@@ -23,7 +23,7 @@
     "scripts/presentation_fit.py": "ed604f0f5e708db54a9299d0b782b5f1c0c21450",
     "scripts/preview_inventory.py": "19837579ed7046667940a9caff0aaf084b8526f9",
     "scripts/review_models.py": "213f5f99fdbb5a5a61db8668bfd09e1574b3e556",
-    "scripts/runtime_face_library.py": "b49a04b4032bdb95205958533d15c61951d53978",
+    "scripts/runtime_face_library.py": "d67e4e90230e8f93c663f0ed0127c1ee98090933",
     "src/main/java/io/github/longshou/mcyukkuri/body/BodyConstants.java": "a427da588d1cd2c6b85d785fb71ec730ab4c6951",
     "src/main/java/io/github/longshou/mcyukkuri/body/BodyWound.java": "1c40f2e3344b2eeacf7fc1d7b763afa939fcb933",
     "src/main/java/io/github/longshou/mcyukkuri/body/HairParts.java": "bc53245443d1b1b89c4d8f2179b3dfd17dc85d74",
@@ -150,7 +150,7 @@
       "src/main/resources/assets/mcyukkuri/textures/": "6c97c7daa171822a74e347e98e72b389a713b0bb414b719ea03891bae10d1a8e",
       "standards/yukkuri-library/": "83292a53b29775ec5319a5cfaa4ec5b99d535caa67df9b03ae1ad91dd7dc8e25",
       "standards/yukkuri-library/ecology/house-yukkuri/": "efcc23c62c615c81d2721ef10993c9dc28f22301a64eb0c55804318a57cd5041",
-      "standards/yukkuri-library/expressions/": "71e9a16c2adf5b5ef7f2b96f9d42b21e0cc76098797aeb4f17fc0b7deabe97a9",
+      "standards/yukkuri-library/expressions/": "6d9c50f59104bd3abb3cf30465aa0a8b787408b665253c69544d16c3e5a4b2e3",
       "standards/yukkuri-library/expressions/presets/": "17f9984a206fcfd233d38b8ad5c6f1470a1b62e294aeb7e1e3721d2787c94965",
       "standards/yukkuri-library/provenance/": "9e713e1144cc84885cb2419b1b1350b7b38aa0818d74a0ada648c8199ad40f4d"
     }
@@ -162,6 +162,6 @@
     "kind": "subspecies_textures",
     "blob": "4a59648108a6b6cb33eddfa9a6208e5809f879cf",
     "inputs_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "outputs_digest": "1a30c7f4c0d7e80b3e35e38986057394435650ff8adfa0b40541e9e5535a3f02"
+    "outputs_digest": "61c318e2720d9fdb4d76116afccb50d43c6886dc6bb96cd3ee846d294d58ddea"
   }
 }

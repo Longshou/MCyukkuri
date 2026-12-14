@@ -18,7 +18,7 @@
       "src/main/resources/assets/mcyukkuri/yukkuri/": "03e32b4bd311e42ac1b962a5a7a09fbce565e13ec75da0615fc6916cdd0938e1",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "5d92362f92f0d52200c56f7742b7f5b656824f5e0256085f5a7671511e845216",
       "standards/yukkuri-library/drafts/body-marks/hair-wounds/": "8669ae2f6a41b3ffd6b2703dde26cdc0eb1cff832240e6f12f9bc8cfa5f81ccf",
-      "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/": "502f3519c953288e9e9040513be04758a31cd4e747c525ee0ff7c53d72af1f7a"
+      "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/": "12c96f3cf63b11f0410f2531b4a8ba088c62d8143f4ed371465b959c451e26c8"
     }
   },
   "outputs": {
@@ -93,12 +93,12 @@
     "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/species/remilia": "a1a2d96ba6c0"
   },
   "producers": {
-    "alice-appearance": "10422eb05eec8de4",
+    "alice-appearance": "73a29ae580ea6a4b",
     "placement-fit": "107c74b3244c1a37",
     "predator-assets": "50ab2422e35fbf65",
-    "rare-forms": "77c9001fe6b59055",
-    "source:standards/yukkuri-library/drafts/body-marks/hair-wounds/build.py": "30124cc71fff8571",
-    "subspecies": "c6395debc0f46b12"
+    "rare-forms": "46231af90f8d22b1",
+    "source:standards/yukkuri-library/drafts/body-marks/hair-wounds/build.py": "ccb931f8c534b4a6",
+    "subspecies": "6fd007a711f8ee93"
   },
   "ledger": {
     "path": "art/source/hair-wounds/manifest.json",
