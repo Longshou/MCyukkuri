@@ -734,15 +734,14 @@ def _stand_tears(window, trace):
     return _band_tears(window, trace, {name: _STAND_TXT[name] for name in ('raider', 'mate', 'fed')}, allowed)
 
 
-def _raid_den(items, beds=((-1, -4), (1, -4), (-1, -5), (1, -5))):
+def _raid_den(items):
     """The den, its heap just inside the opening (``items`` are the portions) and the bare approach the raiders cross."""
     stock = ','.join(f'{{Slot:{i}b,id:"minecraft:{item}",count:1}}' for i, item in enumerate(items))
-    bed_cells = ','.join(_den_cell(dx, dz) for dx, dz in beds)
     return [
         # An open apron lets a fleeing thief pass the carrier. The roof and both earth banks stay intact.
         box(-2, 0, 0, 2, 3, 0, 'minecraft:air'),
         block(0, 0, -1, f'mcyukkuri:forest_burrow[facing=south]{{Condition:100,Lining:4,Branches:3,'
-              f'NaturalBeds:[L;{bed_cells}],NaturalPile:{_den_cell(-1, -2)},'
+              f'NaturalBeds:[L;{_den_cell(-1, -4)},{_den_cell(1, -4)},{_den_cell(-1, -5)},{_den_cell(1, -5)}],NaturalPile:{_den_cell(-1, -2)},'
               f'NaturalPileStand:{_den_cell(0, -2)},Pile:{_den_cell(-1, -2)}}}'),
         block(-1, 0, -2, f'mcyukkuri:forage_pile{{Owner:{_den_cell(0, -1)},Approach:3,Items:[{stock}]}}'),
         box(-15, 0, -7, 17, 0, 23, 'minecraft:air', 'replace minecraft:short_grass'),
@@ -805,11 +804,11 @@ add('den_raid_stand', 'den', '匪帮劫粮，胆大的住户噗咕落败', '匪�
     '住户先吓一跳、缩回去认输发抖；苹果留在老大嘴里，它跑出洞外吃完得意，两只跟班叫好后随营地大摇大摆离开；住户随后回看空粮堆，难过。'
     '若住户明显更大、更胆大，比拼由住户赢（见 `ContestOddsTest`）；胆小住户的退缩见 `den_raid`。',
     '约半分钟', [
-        # The host sleeps on the southern bed beside the doorway so the woken keeper faces into the den and the escaping boss
-        # faces it from the opening: both followers waiting at the front stay in the boss's sight while the puff bout runs.
-        *_raid_den(('apple',), beds=((-1, -1), (1, -1), (-1, -4), (1, -4))),
-        yk('reimu', -1, -1, 'host', uuid=_STAND['host'], label='住户·胆大', nutrition=100, energy=32, rest_wait=0, boldness=60, friendliness=45,
-           yaw=270, kin=kin_of(Mother=_STAND_MOTHER)),
+        # The host sleeps on its deep bed; the escaping boss turns south for its rally while the woken keeper holds the den,
+        # so both followers waiting at the front stay in the boss's sight when the puff bout opens.
+        *_raid_den(('apple',)),
+        yk('reimu', -1, -4, 'host', uuid=_STAND['host'], label='住户·胆大', nutrition=100, energy=32, rest_wait=0, boldness=60, friendliness=45, yaw=0,
+           kin=kin_of(Mother=_STAND_MOTHER)),
         yk('reimu', 0, 7, 'raider', uuid=_STAND['raider'], label='匪帮·老大', nutrition=40, energy=100, boldness=76, friendliness=20,
            self_control=30, intelligence=55, picky=40, lead=True, also=('band',)),
         # Both followers are hungry enough to answer the rally, so they run in and wait by the heap as the boss's crew.
