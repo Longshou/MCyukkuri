@@ -283,7 +283,7 @@ class FacePartsCheckTests(unittest.TestCase):
             self.assertTrue(matches, f'STD_PARTS[{name!r}] ({prefix}) does not resolve to any catalog entry')
 
         fp_map = cfp.face_parts(ROOT)
-        self.assertEqual(len(fp_map), 90)
+        self.assertEqual(len(fp_map), 89)
         for fid, slots in fp_map.items():
             self.assertEqual(set(slots), {'eye', 'brow', 'blush', 'tear', 'mouth', 'effect'})
             for slot, pid in slots.items():

@@ -519,6 +519,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         return id.isEmpty() || Moments.clip(id).equals(getAnimationId()) ? id : "";
     }
     public void setMoment(String id) { sync().moment(id); }
+    public long getExpressionStartTick() { return sync().getExpressionStartTick(); }
     public String getExpressionId() { return sync().getExpressionId(); }
     @Override public long leakTraceAt() { return sync().leakTraceAt(); }
     public void syncLeakTrace(long at) { sync().leakTrace(at); }

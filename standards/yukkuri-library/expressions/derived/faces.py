@@ -6,7 +6,8 @@ eye replaced by a flat lid line in the eye's own darkest colour). The teary atla
 taken from the same model's neutral atlas; geometry is unchanged (teary has no expression patch).
 
 afraid: the teary face's worried brows with the surprise atlas's wide eyes, each given a small dark pupil at its centre
-(shrunken pupils), a trembling downturned mouth, and no tears.
+(shrunken pupils), an open gasp that closes to a trembling lip, and no tears.
+squeezed_sob: the spilled-tear frown with a downturned open mouth.
 
 Excited-leak faces (the manga look the user picked: huge round glossy eyes, a small open mouth, a hatched blush), each
 eye redrawn as one big round wet eye in the model's own outline, iris, lower-reflection and catch-light colours, the
@@ -101,21 +102,45 @@ def pupil(image, box, scale):
             if px[x, y][3] >= 128: px[x, y] = dark
 
 
-# Tense upper lip and a wavering lower edge. Keep this fear mouth free of fangs.
+# Startled intake of breath. The tongue sits below the dark recess and the canines.
 FEAR = draw_grid([
     '..............',
-    '..............',
-    '....WW..WW....',
-    '...WMMWWMMW...',
-    '..WMMMMMMMMW..',
-    '..WMMMSSMMMW..',
-    '..WSWWWWMSSW..',
-    '...W....WWW...',
-    '..............',
-    '..............',
+    '.....AAAA.....',
+    '...AAMMMMAA...',
+    '..AMMMMMMMMA..',
+    '..AMMMMMMMMA..',
+    '..AMMMMMMMMA..',
+    '..AMTTTTTTMA..',
+    '..ATLLTTTTTA..',
+    '...AATTTTAA...',
+    '.....AAAA.....',
     '..............',
     '..............',
 ])
+SOB = draw_grid([
+    '..............',
+    '..............',
+    '..............',
+    '.....AAAA.....',
+    '...AAMMMMAA...',
+    '..AMMMMMMMMA..',
+    '..AMMTTTTMMA..',
+    '..ATTLTTTTTA..',
+    '..ATAAAAAATA..',
+    '...A......A...',
+    '..............',
+    '..............',
+])
+
+
+def open_mouth(grid, predator, y):
+    if not predator:
+        return grid
+    mouth = grid.copy()
+    for x, tip in ((3, 3), (9, 10)):
+        mouth.paste(MOUTH_TEETH, (x, y, x+2, y+1))
+        mouth.putpixel((tip, y+1), MOUTH_TEETH)
+    return mouth
 
 
 def big_eye(image, source, box):
@@ -262,8 +287,16 @@ def outputs():
         afraid = teary.copy()
         for name in CLEARED: afraid.paste(neutral.crop(found[name]), found[name][:2])
         for name in EYES: afraid.paste(surprise.crop(found[name]), found[name][:2]); pupil(afraid, found[name], teary.width/256)
-        afraid.paste(FEAR.resize((box[2]-box[0], box[3]-box[1]), Image.Resampling.NEAREST), box[:2])
+        held = afraid.copy()
+        held.paste(Image.open(folder/'endure.png').crop(box), box[:2])
+        faces['afraid_b'] = held
+        predator = folder.name in ('remilia', 'flandre')
+        size = box[2]-box[0], box[3]-box[1]
+        afraid.paste(open_mouth(FEAR, predator, 3).resize(size, Image.Resampling.NEAREST), box[:2])
         faces['afraid'] = afraid
+        sob = Image.open(folder/'squeezed_frown_b.png').convert('RGBA')
+        sob.paste(open_mouth(SOB, predator, 5).resize(size, Image.Resampling.NEAREST), box[:2])
+        faces['squeezed_sob'] = sob
         atlases = {n: Image.open(folder/f'{n}.png').convert('RGBA') for n in ('neutral', 'teary', 'surprise', 'flushed_smile')
                    if (folder/f'{n}.png').is_file()}
         cells = boxes(model, teary.width, True)
@@ -274,14 +307,16 @@ def outputs():
             data = io.BytesIO(); out.save(data, format='PNG'); data = data.getvalue()
             target = folder/f'{face}.png'; files[target] = data
             records[folder.name][face] = {'runtime': target.relative_to(ROOT).as_posix(), 'sha256': hashlib.sha256(data).hexdigest()}
-        records[folder.name]['from'] = {n: hashlib.sha256((folder/f'{n}.png').read_bytes()).hexdigest() for n in ('teary', 'neutral', 'surprise', 'flushed_smile', 'ashamed')
+        records[folder.name]['from'] = {n: hashlib.sha256((folder/f'{n}.png').read_bytes()).hexdigest() for n in ('teary', 'neutral', 'surprise', 'flushed_smile', 'ashamed', 'endure', 'squeezed_frown_b')
                                          if (folder/f'{n}.png').is_file()}
     marks = {}
     for path, image in ((WET, wet_edge()), (PUDDLE, puddle())):
         data = io.BytesIO(); image.save(data, format='PNG'); files[path] = data.getvalue()
         marks[path.stem] = {'runtime': path.relative_to(ROOT).as_posix(), 'sha256': hashlib.sha256(data.getvalue()).hexdigest()}
     manifest = {'status': 'pending_user_review', 'origin': 'project design', 'recipe': {'sad': 'teary atlas, tear and mouth-effect cells from neutral, slight frown from ashamed, top quarter of each eye under a flat lid line',
-                           'afraid': 'teary atlas, tear and mouth-effect cells from neutral, eyes from surprise with a small dark pupil, trembling downturned mouth',
+                           'afraid': 'teary atlas, tear and mouth-effect cells from neutral, eyes from surprise with a small dark pupil, open gasp with tongue and predator canines',
+                           'afraid_b': 'same startled eyes, trembling closed mouth from endure',
+                           'squeezed_sob': 'squeezed_frown_b with a downturned open mouth',
                            'leak_startle': 'neutral atlas, surprise brows, flushed_smile blush, big round wet eyes in the neutral eye colours, a small round open mouth, the first spurt',
                            'leak_flow': 'neutral atlas, teary brows and welling tears, flushed_smile blush, big round wet eyes, a wide open mouth with the tongue, one stream from the mamu site on the centre line (none where the mamu site lies below the decal: bean, house, deibu)',
                            'leak_wet': 'textures/props/body_wounds, sole projection: a small outlined pale wet edge at the front base under the stream, worn with leak_flow and kept with its stream until it dries',
@@ -298,4 +333,4 @@ if __name__ == '__main__':
     for path, data in files.items():
         if args.check: assert path.is_file() and path.read_bytes() == data, 'Outdated: '+str(path)
         else: path.write_bytes(data)
-    print(f'sad, afraid and leak faces for {(len(files)-3)//(2+len(LEAK))} models, the wet edge and the puddle '+('verified' if args.check else 'written'))
+    print(f'sad, afraid, sob and leak faces for {(len(files)-3)//(4+len(LEAK))} models, the wet edge and the puddle '+('verified' if args.check else 'written'))

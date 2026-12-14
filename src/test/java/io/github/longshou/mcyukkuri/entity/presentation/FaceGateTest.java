@@ -143,7 +143,7 @@ class FaceGateTest {
         var gate = new FaceGate();
         show(gate, "cry", 0, ATTACHED);
         assertNotEquals("closed_smile", show(gate, "closed_smile", 1, ATTACHED));
-        for (var plain : new String[] {"sleep", "yawn", "neutral", "chewing_closed", "pursed"})
+        for (var plain : new String[] {"sleep", "yawn", "neutral", "mouth_full", "pursed"})
             assertEquals(plain, show(gate, plain, 2, ATTACHED), plain);
     }
 

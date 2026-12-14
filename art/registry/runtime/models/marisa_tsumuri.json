@@ -148,14 +148,6 @@
       "sha256": "5da6f39d653a2dbe21f0c092f83c38082f085300d369ac938ef6f284d394e3d5",
       "mature_face": false
     },
-    "chewing_closed": {
-      "source": "standards/yukkuri-library/assembled/marisa_tsumuri/textures/chewing_closed.png",
-      "source_sha256": "85b9bdff7d249c1ab2debb87ee0cefcefb039a96f34fd4ac4cea95e247772289",
-      "snapshot": "art/source/rounded-runtime/marisa_tsumuri/textures/chewing_closed.png",
-      "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/marisa_tsumuri/chewing_closed.png",
-      "sha256": "85b9bdff7d249c1ab2debb87ee0cefcefb039a96f34fd4ac4cea95e247772289",
-      "mature_face": false
-    },
     "satisfied": {
       "source": "standards/yukkuri-library/assembled/marisa_tsumuri/textures/satisfied.png",
       "source_sha256": "d7ebcfe9b1d2f4b10b246f57d5b234e9f7b2e957a8a4ccd47f16c2b0142cfa15",

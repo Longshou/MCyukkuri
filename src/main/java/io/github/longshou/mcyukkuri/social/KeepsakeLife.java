@@ -602,7 +602,7 @@ public final class KeepsakeLife implements MotorOwner {
                     res -> GameplayLog.event(entity, "keepsake", "answer speech decision=flee event={} spoken={}", spokenEvent, res.spoken()));
         } else if (decision.equals("puff_back")) {
             // LONG replaces the robbed LONG hold and blocks PeerDefense.start()'s SHORT generic puff line so the doll-snatch retort speaks.
-            face = "cheek_puff";
+            face = "puff_open";
             line = "doll_snatch_defy";
             String spokenEvent = line;
             entity.showWithDeferredLine(YukkuriAction.PUFF, YukkuriAction.PUFF.durationTicks(), face, spokenEvent, FaceTier.Tier.LONG, 2,

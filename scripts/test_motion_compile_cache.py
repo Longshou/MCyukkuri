@@ -168,8 +168,7 @@ def integration():
     def digest(root):
         return hashlib.sha256((root/'src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json').read_bytes()).hexdigest()
     def outputs(root):
-        files = ['src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json',
-                 *[p.relative_to(root).as_posix() for p in (root/'src/main/resources/assets/mcyukkuri/textures/entity').glob('*/cheek_puff.png')]]
+        files = ['src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json']
         return {p: hashlib.sha256((root/p).read_bytes()).hexdigest() for p in files}
     run(baseline, 'origin-full')
     run(baseline, 'origin-check', '--check')

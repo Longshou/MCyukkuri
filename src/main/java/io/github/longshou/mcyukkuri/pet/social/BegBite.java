@@ -272,7 +272,7 @@ public final class BegBite {
     private void guard(Scene scene, YukkuriEntity stray, YukkuriEntity pet) {
         human = null;
         pose(scene, Beat.GUARD, pet, pet.life().personality().temperament().is(Gate.PATIENT) ? STAND_GROUND : PUFF,
-                SocialDisposition.selfEsteem(pet) >= 50 ? "cheek_puff" : "pursed", "beg_refuse", 2);
+                SocialDisposition.selfEsteem(pet) >= 50 ? "puff_open" : "pursed", "beg_refuse", 2);
         Performances.play(stray, "sad.stray_snubbed", Facts.of(""));
     }
 

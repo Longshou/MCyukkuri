@@ -58,9 +58,9 @@ public final class NestComfort {
         /** An anxious one sinking into a soft roll. */
         SOOTHED(null, "closed_smile", "mood_ok", 30),
         /** Beneath it, but it lies down: a sulky twist with puffed cheeks first (no one to threaten, so no puff: M1). */
-        GRUMBLE(YukkuriAction.SULK, "cheek_puff", "mood_bad", 0),
+        GRUMBLE(YukkuriAction.SULK, "puff_open", "mood_bad", 0),
         /** Far beneath it: it sulks and will not lie down yet. */
-        REFUSE(YukkuriAction.SULK, "cheek_puff", "request_sulk", 0),
+        REFUSE(YukkuriAction.SULK, "puff_open", "request_sulk", 0),
         /** Back after refusing: it gives in with a sulk and lies down. */
         GIVE_IN(YukkuriAction.DROOP, "look_down", "mood_bad", 0),
         /** Too fine for how little it thinks of itself: it looks round, ill at ease, then lies down small. */

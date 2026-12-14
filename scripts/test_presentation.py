@@ -387,7 +387,7 @@ class ClipGate(unittest.TestCase):
 
     def test_a_negative_face_the_clip_does_not_carry_swaps_to_its_else(self):
         fits, faces, tags, poles = self.tables()
-        self.assertEqual(C.clip_swaps(fits, faces, tags, poles, 'puff', 'cheek_puff'), 'puff')
+        self.assertEqual(C.clip_swaps(fits, faces, tags, poles, 'puff', 'puff_open'), 'puff')
         self.assertEqual(C.clip_swaps(fits, faces, tags, poles, 'puff', 'hmph'), 'sulk')
         self.assertEqual(C.clip_swaps(fits, faces, tags, poles, 'sing', 'cry'), 'idle')
         # A plain or glad face never changes the clip; an unclassified face keeps it.

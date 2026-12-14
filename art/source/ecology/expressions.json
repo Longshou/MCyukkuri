@@ -3,12 +3,11 @@
   "expressions": [
     "closed_smile",
     "chewing",
-    "chewing_closed",
     "satisfied",
     "open_smile"
   ],
   "standard_confirmation": "standards/yukkuri-library/provenance/standard-expressions.json",
-  "standard_confirmation_sha256": "1b83e45f440ee8dc1169425e7844a9f46ea8cb8f3c90c59e478e63708bb9117a",
+  "standard_confirmation_sha256": "687e77ec410c7fa17668c8dc07f871504bcc093512ba9e2c676fc40c214f3206",
   "entities": {
     "reimu": {
       "model": "src/main/resources/assets/mcyukkuri/yukkuri/reimu.json",
@@ -25,12 +24,6 @@
           "snapshot": "art/source/ecology/textures/reimu/chewing.png",
           "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/reimu/chewing.png",
           "sha256": "891e338183663a384624e3eee343993596ec534a67b142cc6b3d4f8617c6a8bd"
-        },
-        "chewing_closed": {
-          "source": "standards/yukkuri-library/assembled/reimu/textures/chewing_closed.png",
-          "snapshot": "art/source/ecology/textures/reimu/chewing_closed.png",
-          "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/reimu/chewing_closed.png",
-          "sha256": "a5a86e78ed48cbd971eb8d3a2e98f77b83d31de2e1d2f21be30c2ec3d2c14297"
         },
         "satisfied": {
           "source": "standards/yukkuri-library/assembled/reimu/textures/satisfied.png",
@@ -62,12 +55,6 @@
           "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/marisa/chewing.png",
           "sha256": "a39445b24cecfd133b1ef01eed254fc342084dc98156206e0f79ae27a11c4030"
         },
-        "chewing_closed": {
-          "source": "standards/yukkuri-library/assembled/marisa/textures/chewing_closed.png",
-          "snapshot": "art/source/ecology/textures/marisa/chewing_closed.png",
-          "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/marisa/chewing_closed.png",
-          "sha256": "dd524894a8779d720d3cbfe3e054485376ee22863fdfe30f194bb871d177ee89"
-        },
         "satisfied": {
           "source": "standards/yukkuri-library/assembled/marisa/textures/satisfied.png",
           "snapshot": "art/source/ecology/textures/marisa/satisfied.png",
@@ -97,12 +84,6 @@
           "snapshot": "art/source/ecology/textures/alice/chewing.png",
           "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/alice/chewing.png",
           "sha256": "4865fd3e5df41f00a7de8f0e2bc862fbab72689d078efa1bc9897cc36422af8f"
-        },
-        "chewing_closed": {
-          "source": "standards/yukkuri-library/assembled/alice/textures/chewing_closed.png",
-          "snapshot": "art/source/ecology/textures/alice/chewing_closed.png",
-          "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/alice/chewing_closed.png",
-          "sha256": "9effe854ba0fd8683e80dbbcba21db50cd42d7139a2f633a380e84142cf6d942"
         },
         "satisfied": {
           "source": "standards/yukkuri-library/assembled/alice/textures/satisfied.png",
@@ -134,12 +115,6 @@
           "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/chen/chewing.png",
           "sha256": "6ce76d13e7e1228bab4d8a739843c23ae9636b88227177cfeaf54aad8e59a504"
         },
-        "chewing_closed": {
-          "source": "standards/yukkuri-library/assembled/chen/textures/chewing_closed.png",
-          "snapshot": "art/source/ecology/textures/chen/chewing_closed.png",
-          "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/chen/chewing_closed.png",
-          "sha256": "85b80d8bcad20c7ea3a36d5ad6734a8df3d391e5de290c6058120452fc3206ec"
-        },
         "satisfied": {
           "source": "standards/yukkuri-library/assembled/chen/textures/satisfied.png",
           "snapshot": "art/source/ecology/textures/chen/satisfied.png",
@@ -169,12 +144,6 @@
           "snapshot": "art/source/ecology/textures/patchouli/chewing.png",
           "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/chewing.png",
           "sha256": "4c766ae9c3ead2072e5d682d97bde09333086205520921c8661ecf67102e996d"
-        },
-        "chewing_closed": {
-          "source": "standards/yukkuri-library/assembled/patchouli/textures/chewing_closed.png",
-          "snapshot": "art/source/ecology/textures/patchouli/chewing_closed.png",
-          "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/chewing_closed.png",
-          "sha256": "d9fe617b5d3eaad61146e5cb9a656a054acf1192f3c165bd103e24e9e897ed1b"
         },
         "satisfied": {
           "source": "standards/yukkuri-library/assembled/patchouli/textures/satisfied.png",
@@ -206,12 +175,6 @@
           "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/house_reimu/chewing.png",
           "sha256": "891e338183663a384624e3eee343993596ec534a67b142cc6b3d4f8617c6a8bd"
         },
-        "chewing_closed": {
-          "source": "standards/yukkuri-library/assembled/reimu/textures/chewing_closed.png",
-          "snapshot": "art/source/ecology/textures/house_reimu/chewing_closed.png",
-          "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/house_reimu/chewing_closed.png",
-          "sha256": "bd48d654b7c533632390566ca782175d57176865627447d5490224555871ce1e"
-        },
         "satisfied": {
           "source": "standards/yukkuri-library/assembled/reimu/textures/satisfied.png",
           "snapshot": "art/source/ecology/textures/house_reimu/satisfied.png",
@@ -241,12 +204,6 @@
           "snapshot": "art/source/ecology/textures/house_marisa/chewing.png",
           "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/house_marisa/chewing.png",
           "sha256": "a39445b24cecfd133b1ef01eed254fc342084dc98156206e0f79ae27a11c4030"
-        },
-        "chewing_closed": {
-          "source": "standards/yukkuri-library/assembled/marisa/textures/chewing_closed.png",
-          "snapshot": "art/source/ecology/textures/house_marisa/chewing_closed.png",
-          "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/house_marisa/chewing_closed.png",
-          "sha256": "830a0b837af81c46448a3943366e84512e14d06564979086161886888887e157"
         },
         "satisfied": {
           "source": "standards/yukkuri-library/assembled/marisa/textures/satisfied.png",

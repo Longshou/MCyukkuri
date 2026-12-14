@@ -829,8 +829,6 @@ def _extract_ledger(snap, ledger_path, kind):
                 continue
             if 'model' in rec and _is_sha256(rec.get('sha256')):
                 inputs[rec['model']] = rec['sha256']
-            if 'texture' in rec and _is_sha256(rec.get('texture_sha256')):
-                outputs[rec['texture']] = rec['texture_sha256']
     elif kind == 'body_wounds':
         if 'source' in data and _is_sha256(data.get('source_sha256')):
             inputs[data['source']] = data['source_sha256']
@@ -1018,7 +1016,7 @@ def _row_slices(root, row, snap):
         return in_slices, out_slices
 
     if ident == 'motion-corrections':
-        # The motion exporter copies puff_open and checks available expression PNG names.
+        # The motion exporter checks available expression PNG names.
         from motion_compile_cache import fingerprint as cache_fp
         tex_names = [p for p in snap.files_under(ASSETS + '/textures/entity/') if p.endswith('.png')]
         in_slices['texture_names'] = cache_fp(tex_names)
@@ -1109,7 +1107,7 @@ def _extra_outputs(root, row, snap, outputs_map):
                     f'{ASSETS}/yukkuri_props/accessory_{form}.json']
             for p in snap.files_under(f'{ASSETS}/textures/entity/{form}/'):
                 stem = Path(p).stem
-                if stem not in ('sad', 'afraid', 'cheek_puff', 'leak_startle', 'leak_flow') and not stem.startswith('remains_'):
+                if stem not in ('sad', 'afraid', 'afraid_b', 'squeezed_sob', 'leak_startle', 'leak_flow') and not stem.startswith('remains_'):
                     out.append(p)
         return sorted({p for p in out if snap.blob(p) is not None})
     if ident == 'factory-art':
@@ -1360,10 +1358,6 @@ def _compute_stamp(root, row, snap, outputs_map=None, trace=None, recorded=None)
             if p in excluded_exact or any(p.startswith(pref) for pref in excluded_prefixes):
                 continue
             input_paths.append(p)
-    if ident == 'motion-corrections':
-        for p in snap.match_pattern(f'{ASSETS}/textures/entity/*/puff_open.png'):
-            if p not in excluded_exact:
-                input_paths.append(p)
 
     in_slices, out_slices = _row_slices(root, row, snap)
 

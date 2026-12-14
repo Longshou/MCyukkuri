@@ -138,7 +138,7 @@ def face_atlas(ident, expression, boxes):
     spec, folder = body_sources(ident)
     if spec is None:
         return predator_face_atlas(ident, expression, boxes)
-    if expression == 'dry_dead':
+    if expression in ('dry_dead', 'ashamed'):
         runtime = ASSETS / 'textures/entity' / ident / f'{expression}.png'
         if runtime.is_file():
             return Image.open(runtime).convert('RGBA'), runtime
@@ -222,13 +222,13 @@ def face_adapt(atlas, boxes, spec, skin, ident):
                 part = part.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
             atlas.paste(part, box[:2])
         elif paint == 'glaze':
-            # Frost-blue crosses stay legible where a glazed pupil looked like a living cold face.
+            # Still, half-open lids. A pale iris without a catchlight under the frost.
             part = Image.new('RGBA', (15, 12))
             d = ImageDraw.Draw(part)
-            for left, right in ((3, 11), (11, 3)):
-                d.line([(left, 3), (right, 11)], fill=(174, 206, 224, 255), width=3)
-            for left, right in ((3, 11), (11, 3)):
-                d.line([(left, 3), (right, 11)], fill=(67, 83, 106, 255))
+            d.rounded_rectangle((3, 5, 11, 9), radius=2, fill=(221, 232, 233, 255), outline=(105, 122, 140, 255))
+            d.ellipse((5, 4, 9, 8), fill=(142, 164, 181, 255))
+            d.line((3, 4, 11, 4), fill=(0, 0, 0, 0))
+            d.line((2, 5, 12, 5), fill=(67, 77, 94, 255))
             atlas.paste(part.resize((w, h), Image.Resampling.NEAREST), box[:2])
 
 

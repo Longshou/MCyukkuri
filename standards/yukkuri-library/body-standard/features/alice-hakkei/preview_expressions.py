@@ -25,7 +25,7 @@ def main():
         preset = json.loads((LIB / presets[path.stem]).read_text(encoding='utf-8'))
         entries.append((path.stem, preset['label'], path))
     runtime = ROOT / 'src/main/resources/assets/mcyukkuri/textures/entity/alice'
-    for name, label in [('breeding_period', '状态：普通'), ('state_recover', '状态：恢复'), ('cheek_puff', '鼓颊')]:
+    for name, label in [('breeding_period', '状态：普通'), ('state_recover', '状态：恢复'), ('puff_open', '鼓颊')]:
         entries.append((name, label, runtime / (name + '.png')))
     for name, _, path in entries:
         (out / (name + '.texture')).write_bytes(Image.open(path).convert('RGBA').tobytes())

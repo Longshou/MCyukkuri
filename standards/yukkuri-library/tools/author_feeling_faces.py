@@ -49,9 +49,9 @@ ART = {
                  '...ABBBCCCCA...', '...ABBBCBCCA...', '...ABBBCCCCA...', '...ABBBCCCCA...', '....ABBCCCA....',
                  '.....AEEEA.....', '......AAA......'],
     # Both pupils glance the same way beneath a lowered lid. Keep the small reflected glint.
-    'eye_peek': ['...............', '...............', '...............', '.....AAAAAA....',
-                 '...AABBBCCCA...', '...ABBBBCBCA...', '...ABBBCCCCA...', '...ABBBCCCCA...',
-                 '...ABBBCCCCA...', '....ABBEEEA....', '.....AAAAA.....', '...............'],
+    'eye_peek': ['...............', '...............', '.....AAAAAA....', '...AABBBCCCA...',
+                 '..ABBBBBCBBCA..', '..ABBBBCCCCCA..', '..ABBBCCCCCCA..', '..ABBBCCCCCCA..',
+                 '...ABBCCCCCA...', '....ABBEEEA....', '.....AAAAA.....', '...............'],
     # Shy / ashamed downcast eye: soft rounded 9x10 neutral-style top and bottom curve, looking gently downward.
     'eye_shy_down': ['...............', '...............', '.....AAAAA.....', '....ABBBBBA....', '...ABBBBBBBA...',
                      '...ABCCCCCBA...', '...ACBBCCCCA...', '...ACCCCCCCA...', '...ACCCCCCCA...', '...ACCCCCCDA...',
@@ -159,7 +159,7 @@ FACES = {
     'frozen': ('cold', '冻僵', '睡眠 / 生理',
                {'face_eye_left': 'squeeze_eye_l', 'face_eye_right': 'squeeze_eye_r',
                 'face_blush_left': 'no_blush', 'face_blush_right': 'no_blush'},
-               'existing-part composition (donors: cold, squeezed_frown, pressed_hidden): squeezed > < eyes, worried lowered brows, static glistening lower-eyelid tear sheen, cute wavy shivering mouth (no teeth), pale blushless cheeks'),
+               'existing-part composition (donors: cold, squeezed_frown): squeezed > < eyes, worried lowered brows, static glistening lower-eyelid tear sheen, cute wavy shivering mouth (no teeth), pale blushless cheeks'),
     # The edge of breaking: `teary` with the focus gone. Brows, blush and tear pool are teary's own, so alternating the two
     # reads as the eyes glazing over and the mouth going slack, not as a new face. The B frame is teary_b's spilled tear.
     'glazed_teary': ('teary', '失神含泪', '哭泣', {**GLAZED},
@@ -183,7 +183,7 @@ for ident, (label, note) in GLARES.items():
 
 # id: (donor presets, review note)
 EXISTING_COMPOSITION = {
-    'frozen': (('cold', 'squeezed_frown', 'pressed_hidden'),
+    'frozen': (('cold', 'squeezed_frown'),
                'pipeline slot accepted; r3 existing-part composition pending user look-page review (wp-cold-stiff-r3)'),
     'glazed_teary': (('teary', 'dull', 'sukkiri_dazed'),
                      'pipeline slot accepted; existing-part composition pending user look-page review (wp-sweet-art)'),

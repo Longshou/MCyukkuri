@@ -27,7 +27,7 @@
     "face_brow_right": "expressions/parts/7b11ed6965bd64548cc5.png",
     "face_blush_right": "expressions/parts/bd95916065ebe3bd678c.png",
     "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
-    "face_mouth": "expressions/parts/0363b89bde0df0c65311.png",
+    "face_mouth": "expressions/parts/708e076d353ebfc0c5f1.png",
     "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
   },
   "sources": [
@@ -45,6 +45,11 @@
   "review_code": "N053",
   "origin": "new",
   "review_pair": null,
+  "review_decision": {
+    "status": "accepted",
+    "date": "2026-12-09",
+    "note": "用户拍板将睁眼抿嘴的旧嘴型换成闭眼噗咕（puff）同款暖褐嘴零件与偏移。"
+  },
   "geometry_offsets": {
     "face_mouth": {
       "position": [
@@ -58,10 +63,5 @@
         1
       ]
     }
-  },
-  "review_decision": {
-    "status": "accepted",
-    "date": "2026-12-09",
-    "note": "用户拍板将睁眼抿嘴的旧嘴型换成闭眼噗咕（puff）同款暖褐嘴零件与偏移。"
   }
 }

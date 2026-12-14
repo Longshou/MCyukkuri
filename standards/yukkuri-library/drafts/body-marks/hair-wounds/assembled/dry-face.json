@@ -204,6 +204,210 @@
         ]
       }
     },
+    "dry-face-reimu-afraid_b-1.png": {
+      "model": "reimu",
+      "expression": "afraid_b",
+      "grade": 1,
+      "scope": "whole_body",
+      "boxes": {
+        "face_eye_left": [
+          58,
+          0,
+          73,
+          12
+        ],
+        "face_eye_right": [
+          73,
+          0,
+          88,
+          12
+        ],
+        "face_brow_left": [
+          102,
+          0,
+          119,
+          6
+        ],
+        "face_brow_right": [
+          102,
+          6,
+          119,
+          12
+        ],
+        "face_mouth": [
+          0,
+          0,
+          28,
+          24
+        ],
+        "face_blush_left": [
+          88,
+          11,
+          98,
+          17
+        ],
+        "face_blush_right": [
+          58,
+          12,
+          68,
+          18
+        ],
+        "face_tear_left": [
+          28,
+          0,
+          43,
+          16
+        ],
+        "face_tear_right": [
+          43,
+          0,
+          58,
+          16
+        ],
+        "face_effect_mouth": [
+          88,
+          0,
+          102,
+          11
+        ]
+      }
+    },
+    "dry-face-reimu-afraid_b-2.png": {
+      "model": "reimu",
+      "expression": "afraid_b",
+      "grade": 2,
+      "scope": "whole_body",
+      "boxes": {
+        "face_eye_left": [
+          58,
+          0,
+          73,
+          12
+        ],
+        "face_eye_right": [
+          73,
+          0,
+          88,
+          12
+        ],
+        "face_brow_left": [
+          102,
+          0,
+          119,
+          6
+        ],
+        "face_brow_right": [
+          102,
+          6,
+          119,
+          12
+        ],
+        "face_mouth": [
+          0,
+          0,
+          28,
+          24
+        ],
+        "face_blush_left": [
+          88,
+          11,
+          98,
+          17
+        ],
+        "face_blush_right": [
+          58,
+          12,
+          68,
+          18
+        ],
+        "face_tear_left": [
+          28,
+          0,
+          43,
+          16
+        ],
+        "face_tear_right": [
+          43,
+          0,
+          58,
+          16
+        ],
+        "face_effect_mouth": [
+          88,
+          0,
+          102,
+          11
+        ]
+      }
+    },
+    "dry-face-reimu-afraid_b-3.png": {
+      "model": "reimu",
+      "expression": "afraid_b",
+      "grade": 3,
+      "scope": "whole_body",
+      "boxes": {
+        "face_eye_left": [
+          58,
+          0,
+          73,
+          12
+        ],
+        "face_eye_right": [
+          73,
+          0,
+          88,
+          12
+        ],
+        "face_brow_left": [
+          102,
+          0,
+          119,
+          6
+        ],
+        "face_brow_right": [
+          102,
+          6,
+          119,
+          12
+        ],
+        "face_mouth": [
+          0,
+          0,
+          28,
+          24
+        ],
+        "face_blush_left": [
+          88,
+          11,
+          98,
+          17
+        ],
+        "face_blush_right": [
+          58,
+          12,
+          68,
+          18
+        ],
+        "face_tear_left": [
+          28,
+          0,
+          43,
+          16
+        ],
+        "face_tear_right": [
+          43,
+          0,
+          58,
+          16
+        ],
+        "face_effect_mouth": [
+          88,
+          0,
+          102,
+          11
+        ]
+      }
+    },
     "dry-face-reimu-angry-1.png": {
       "model": "reimu",
       "expression": "angry",
@@ -2448,210 +2652,6 @@
         ]
       }
     },
-    "dry-face-reimu-cheek_puff-1.png": {
-      "model": "reimu",
-      "expression": "cheek_puff",
-      "grade": 1,
-      "scope": "whole_body",
-      "boxes": {
-        "face_eye_left": [
-          58,
-          0,
-          73,
-          12
-        ],
-        "face_eye_right": [
-          73,
-          0,
-          88,
-          12
-        ],
-        "face_brow_left": [
-          102,
-          0,
-          119,
-          6
-        ],
-        "face_brow_right": [
-          102,
-          6,
-          119,
-          12
-        ],
-        "face_mouth": [
-          0,
-          0,
-          28,
-          24
-        ],
-        "face_blush_left": [
-          88,
-          11,
-          98,
-          17
-        ],
-        "face_blush_right": [
-          58,
-          12,
-          68,
-          18
-        ],
-        "face_tear_left": [
-          28,
-          0,
-          43,
-          16
-        ],
-        "face_tear_right": [
-          43,
-          0,
-          58,
-          16
-        ],
-        "face_effect_mouth": [
-          88,
-          0,
-          102,
-          11
-        ]
-      }
-    },
-    "dry-face-reimu-cheek_puff-2.png": {
-      "model": "reimu",
-      "expression": "cheek_puff",
-      "grade": 2,
-      "scope": "whole_body",
-      "boxes": {
-        "face_eye_left": [
-          58,
-          0,
-          73,
-          12
-        ],
-        "face_eye_right": [
-          73,
-          0,
-          88,
-          12
-        ],
-        "face_brow_left": [
-          102,
-          0,
-          119,
-          6
-        ],
-        "face_brow_right": [
-          102,
-          6,
-          119,
-          12
-        ],
-        "face_mouth": [
-          0,
-          0,
-          28,
-          24
-        ],
-        "face_blush_left": [
-          88,
-          11,
-          98,
-          17
-        ],
-        "face_blush_right": [
-          58,
-          12,
-          68,
-          18
-        ],
-        "face_tear_left": [
-          28,
-          0,
-          43,
-          16
-        ],
-        "face_tear_right": [
-          43,
-          0,
-          58,
-          16
-        ],
-        "face_effect_mouth": [
-          88,
-          0,
-          102,
-          11
-        ]
-      }
-    },
-    "dry-face-reimu-cheek_puff-3.png": {
-      "model": "reimu",
-      "expression": "cheek_puff",
-      "grade": 3,
-      "scope": "whole_body",
-      "boxes": {
-        "face_eye_left": [
-          58,
-          0,
-          73,
-          12
-        ],
-        "face_eye_right": [
-          73,
-          0,
-          88,
-          12
-        ],
-        "face_brow_left": [
-          102,
-          0,
-          119,
-          6
-        ],
-        "face_brow_right": [
-          102,
-          6,
-          119,
-          12
-        ],
-        "face_mouth": [
-          0,
-          0,
-          28,
-          24
-        ],
-        "face_blush_left": [
-          88,
-          11,
-          98,
-          17
-        ],
-        "face_blush_right": [
-          58,
-          12,
-          68,
-          18
-        ],
-        "face_tear_left": [
-          28,
-          0,
-          43,
-          16
-        ],
-        "face_tear_right": [
-          43,
-          0,
-          58,
-          16
-        ],
-        "face_effect_mouth": [
-          88,
-          0,
-          102,
-          11
-        ]
-      }
-    },
     "dry-face-reimu-chewing-1.png": {
       "model": "reimu",
       "expression": "chewing",
@@ -2791,210 +2791,6 @@
     "dry-face-reimu-chewing-3.png": {
       "model": "reimu",
       "expression": "chewing",
-      "grade": 3,
-      "scope": "whole_body",
-      "boxes": {
-        "face_eye_left": [
-          58,
-          0,
-          73,
-          12
-        ],
-        "face_eye_right": [
-          73,
-          0,
-          88,
-          12
-        ],
-        "face_brow_left": [
-          102,
-          0,
-          119,
-          6
-        ],
-        "face_brow_right": [
-          102,
-          6,
-          119,
-          12
-        ],
-        "face_mouth": [
-          0,
-          0,
-          28,
-          24
-        ],
-        "face_blush_left": [
-          88,
-          11,
-          98,
-          17
-        ],
-        "face_blush_right": [
-          58,
-          12,
-          68,
-          18
-        ],
-        "face_tear_left": [
-          28,
-          0,
-          43,
-          16
-        ],
-        "face_tear_right": [
-          43,
-          0,
-          58,
-          16
-        ],
-        "face_effect_mouth": [
-          88,
-          0,
-          102,
-          11
-        ]
-      }
-    },
-    "dry-face-reimu-chewing_closed-1.png": {
-      "model": "reimu",
-      "expression": "chewing_closed",
-      "grade": 1,
-      "scope": "whole_body",
-      "boxes": {
-        "face_eye_left": [
-          58,
-          0,
-          73,
-          12
-        ],
-        "face_eye_right": [
-          73,
-          0,
-          88,
-          12
-        ],
-        "face_brow_left": [
-          102,
-          0,
-          119,
-          6
-        ],
-        "face_brow_right": [
-          102,
-          6,
-          119,
-          12
-        ],
-        "face_mouth": [
-          0,
-          0,
-          28,
-          24
-        ],
-        "face_blush_left": [
-          88,
-          11,
-          98,
-          17
-        ],
-        "face_blush_right": [
-          58,
-          12,
-          68,
-          18
-        ],
-        "face_tear_left": [
-          28,
-          0,
-          43,
-          16
-        ],
-        "face_tear_right": [
-          43,
-          0,
-          58,
-          16
-        ],
-        "face_effect_mouth": [
-          88,
-          0,
-          102,
-          11
-        ]
-      }
-    },
-    "dry-face-reimu-chewing_closed-2.png": {
-      "model": "reimu",
-      "expression": "chewing_closed",
-      "grade": 2,
-      "scope": "whole_body",
-      "boxes": {
-        "face_eye_left": [
-          58,
-          0,
-          73,
-          12
-        ],
-        "face_eye_right": [
-          73,
-          0,
-          88,
-          12
-        ],
-        "face_brow_left": [
-          102,
-          0,
-          119,
-          6
-        ],
-        "face_brow_right": [
-          102,
-          6,
-          119,
-          12
-        ],
-        "face_mouth": [
-          0,
-          0,
-          28,
-          24
-        ],
-        "face_blush_left": [
-          88,
-          11,
-          98,
-          17
-        ],
-        "face_blush_right": [
-          58,
-          12,
-          68,
-          18
-        ],
-        "face_tear_left": [
-          28,
-          0,
-          43,
-          16
-        ],
-        "face_tear_right": [
-          43,
-          0,
-          58,
-          16
-        ],
-        "face_effect_mouth": [
-          88,
-          0,
-          102,
-          11
-        ]
-      }
-    },
-    "dry-face-reimu-chewing_closed-3.png": {
-      "model": "reimu",
-      "expression": "chewing_closed",
       "grade": 3,
       "scope": "whole_body",
       "boxes": {
@@ -14484,210 +14280,6 @@
         ]
       }
     },
-    "dry-face-reimu-pressed_hidden-1.png": {
-      "model": "reimu",
-      "expression": "pressed_hidden",
-      "grade": 1,
-      "scope": "whole_body",
-      "boxes": {
-        "face_eye_left": [
-          58,
-          0,
-          73,
-          12
-        ],
-        "face_eye_right": [
-          73,
-          0,
-          88,
-          12
-        ],
-        "face_brow_left": [
-          102,
-          0,
-          119,
-          6
-        ],
-        "face_brow_right": [
-          102,
-          6,
-          119,
-          12
-        ],
-        "face_mouth": [
-          0,
-          0,
-          28,
-          24
-        ],
-        "face_blush_left": [
-          88,
-          11,
-          98,
-          17
-        ],
-        "face_blush_right": [
-          58,
-          12,
-          68,
-          18
-        ],
-        "face_tear_left": [
-          28,
-          0,
-          43,
-          16
-        ],
-        "face_tear_right": [
-          43,
-          0,
-          58,
-          16
-        ],
-        "face_effect_mouth": [
-          88,
-          0,
-          102,
-          11
-        ]
-      }
-    },
-    "dry-face-reimu-pressed_hidden-2.png": {
-      "model": "reimu",
-      "expression": "pressed_hidden",
-      "grade": 2,
-      "scope": "whole_body",
-      "boxes": {
-        "face_eye_left": [
-          58,
-          0,
-          73,
-          12
-        ],
-        "face_eye_right": [
-          73,
-          0,
-          88,
-          12
-        ],
-        "face_brow_left": [
-          102,
-          0,
-          119,
-          6
-        ],
-        "face_brow_right": [
-          102,
-          6,
-          119,
-          12
-        ],
-        "face_mouth": [
-          0,
-          0,
-          28,
-          24
-        ],
-        "face_blush_left": [
-          88,
-          11,
-          98,
-          17
-        ],
-        "face_blush_right": [
-          58,
-          12,
-          68,
-          18
-        ],
-        "face_tear_left": [
-          28,
-          0,
-          43,
-          16
-        ],
-        "face_tear_right": [
-          43,
-          0,
-          58,
-          16
-        ],
-        "face_effect_mouth": [
-          88,
-          0,
-          102,
-          11
-        ]
-      }
-    },
-    "dry-face-reimu-pressed_hidden-3.png": {
-      "model": "reimu",
-      "expression": "pressed_hidden",
-      "grade": 3,
-      "scope": "whole_body",
-      "boxes": {
-        "face_eye_left": [
-          58,
-          0,
-          73,
-          12
-        ],
-        "face_eye_right": [
-          73,
-          0,
-          88,
-          12
-        ],
-        "face_brow_left": [
-          102,
-          0,
-          119,
-          6
-        ],
-        "face_brow_right": [
-          102,
-          6,
-          119,
-          12
-        ],
-        "face_mouth": [
-          0,
-          0,
-          28,
-          24
-        ],
-        "face_blush_left": [
-          88,
-          11,
-          98,
-          17
-        ],
-        "face_blush_right": [
-          58,
-          12,
-          68,
-          18
-        ],
-        "face_tear_left": [
-          28,
-          0,
-          43,
-          16
-        ],
-        "face_tear_right": [
-          43,
-          0,
-          58,
-          16
-        ],
-        "face_effect_mouth": [
-          88,
-          0,
-          102,
-          11
-        ]
-      }
-    },
     "dry-face-reimu-pressed_teary-1.png": {
       "model": "reimu",
       "expression": "pressed_teary",
@@ -21420,6 +21012,210 @@
         ]
       }
     },
+    "dry-face-reimu-squeezed_sob-1.png": {
+      "model": "reimu",
+      "expression": "squeezed_sob",
+      "grade": 1,
+      "scope": "whole_body",
+      "boxes": {
+        "face_eye_left": [
+          58,
+          0,
+          73,
+          12
+        ],
+        "face_eye_right": [
+          73,
+          0,
+          88,
+          12
+        ],
+        "face_brow_left": [
+          102,
+          0,
+          119,
+          6
+        ],
+        "face_brow_right": [
+          102,
+          6,
+          119,
+          12
+        ],
+        "face_mouth": [
+          0,
+          0,
+          28,
+          24
+        ],
+        "face_blush_left": [
+          88,
+          11,
+          98,
+          17
+        ],
+        "face_blush_right": [
+          58,
+          12,
+          68,
+          18
+        ],
+        "face_tear_left": [
+          28,
+          0,
+          43,
+          16
+        ],
+        "face_tear_right": [
+          43,
+          0,
+          58,
+          16
+        ],
+        "face_effect_mouth": [
+          88,
+          0,
+          102,
+          11
+        ]
+      }
+    },
+    "dry-face-reimu-squeezed_sob-2.png": {
+      "model": "reimu",
+      "expression": "squeezed_sob",
+      "grade": 2,
+      "scope": "whole_body",
+      "boxes": {
+        "face_eye_left": [
+          58,
+          0,
+          73,
+          12
+        ],
+        "face_eye_right": [
+          73,
+          0,
+          88,
+          12
+        ],
+        "face_brow_left": [
+          102,
+          0,
+          119,
+          6
+        ],
+        "face_brow_right": [
+          102,
+          6,
+          119,
+          12
+        ],
+        "face_mouth": [
+          0,
+          0,
+          28,
+          24
+        ],
+        "face_blush_left": [
+          88,
+          11,
+          98,
+          17
+        ],
+        "face_blush_right": [
+          58,
+          12,
+          68,
+          18
+        ],
+        "face_tear_left": [
+          28,
+          0,
+          43,
+          16
+        ],
+        "face_tear_right": [
+          43,
+          0,
+          58,
+          16
+        ],
+        "face_effect_mouth": [
+          88,
+          0,
+          102,
+          11
+        ]
+      }
+    },
+    "dry-face-reimu-squeezed_sob-3.png": {
+      "model": "reimu",
+      "expression": "squeezed_sob",
+      "grade": 3,
+      "scope": "whole_body",
+      "boxes": {
+        "face_eye_left": [
+          58,
+          0,
+          73,
+          12
+        ],
+        "face_eye_right": [
+          73,
+          0,
+          88,
+          12
+        ],
+        "face_brow_left": [
+          102,
+          0,
+          119,
+          6
+        ],
+        "face_brow_right": [
+          102,
+          6,
+          119,
+          12
+        ],
+        "face_mouth": [
+          0,
+          0,
+          28,
+          24
+        ],
+        "face_blush_left": [
+          88,
+          11,
+          98,
+          17
+        ],
+        "face_blush_right": [
+          58,
+          12,
+          68,
+          18
+        ],
+        "face_tear_left": [
+          28,
+          0,
+          43,
+          16
+        ],
+        "face_tear_right": [
+          43,
+          0,
+          58,
+          16
+        ],
+        "face_effect_mouth": [
+          88,
+          0,
+          102,
+          11
+        ]
+      }
+    },
     "dry-face-reimu-sukkiri_dazed-1.png": {
       "model": "reimu",
       "expression": "sukkiri_dazed",
@@ -26724,6 +26520,210 @@
         ]
       }
     },
+    "dry-face-marisa-afraid_b-1.png": {
+      "model": "marisa",
+      "expression": "afraid_b",
+      "grade": 1,
+      "scope": "whole_body",
+      "boxes": {
+        "face_eye_left": [
+          58,
+          0,
+          73,
+          12
+        ],
+        "face_eye_right": [
+          73,
+          0,
+          88,
+          12
+        ],
+        "face_brow_left": [
+          102,
+          0,
+          119,
+          6
+        ],
+        "face_brow_right": [
+          102,
+          6,
+          119,
+          12
+        ],
+        "face_mouth": [
+          0,
+          0,
+          28,
+          24
+        ],
+        "face_blush_left": [
+          88,
+          11,
+          98,
+          17
+        ],
+        "face_blush_right": [
+          58,
+          12,
+          68,
+          18
+        ],
+        "face_tear_left": [
+          28,
+          0,
+          43,
+          16
+        ],
+        "face_tear_right": [
+          43,
+          0,
+          58,
+          16
+        ],
+        "face_effect_mouth": [
+          88,
+          0,
+          102,
+          11
+        ]
+      }
+    },
+    "dry-face-marisa-afraid_b-2.png": {
+      "model": "marisa",
+      "expression": "afraid_b",
+      "grade": 2,
+      "scope": "whole_body",
+      "boxes": {
+        "face_eye_left": [
+          58,
+          0,
+          73,
+          12
+        ],
+        "face_eye_right": [
+          73,
+          0,
+          88,
+          12
+        ],
+        "face_brow_left": [
+          102,
+          0,
+          119,
+          6
+        ],
+        "face_brow_right": [
+          102,
+          6,
+          119,
+          12
+        ],
+        "face_mouth": [
+          0,
+          0,
+          28,
+          24
+        ],
+        "face_blush_left": [
+          88,
+          11,
+          98,
+          17
+        ],
+        "face_blush_right": [
+          58,
+          12,
+          68,
+          18
+        ],
+        "face_tear_left": [
+          28,
+          0,
+          43,
+          16
+        ],
+        "face_tear_right": [
+          43,
+          0,
+          58,
+          16
+        ],
+        "face_effect_mouth": [
+          88,
+          0,
+          102,
+          11
+        ]
+      }
+    },
+    "dry-face-marisa-afraid_b-3.png": {
+      "model": "marisa",
+      "expression": "afraid_b",
+      "grade": 3,
+      "scope": "whole_body",
+      "boxes": {
+        "face_eye_left": [
+          58,
+          0,
+          73,
+          12
+        ],
+        "face_eye_right": [
+          73,
+          0,
+          88,
+          12
+        ],
+        "face_brow_left": [
+          102,
+          0,
+          119,
+          6
+        ],
+        "face_brow_right": [
+          102,
+          6,
+          119,
+          12
+        ],
+        "face_mouth": [
+          0,
+          0,
+          28,
+          24
+        ],
+        "face_blush_left": [
+          88,
+          11,
+          98,
+          17
+        ],
+        "face_blush_right": [
+          58,
+          12,
+          68,
+          18
+        ],
+        "face_tear_left": [
+          28,
+          0,
+          43,
+          16
+        ],
+        "face_tear_right": [
+          43,
+          0,
+          58,
+          16
+        ],
+        "face_effect_mouth": [
+          88,
+          0,
+          102,
+          11
+        ]
+      }
+    },
     "dry-face-marisa-angry-1.png": {
       "model": "marisa",
       "expression": "angry",
@@ -28968,210 +28968,6 @@
         ]
       }
     },
-    "dry-face-marisa-cheek_puff-1.png": {
-      "model": "marisa",
-      "expression": "cheek_puff",
-      "grade": 1,
-      "scope": "whole_body",
-      "boxes": {
-        "face_eye_left": [
-          58,
-          0,
-          73,
-          12
-        ],
-        "face_eye_right": [
-          73,
-          0,
-          88,
-          12
-        ],
-        "face_brow_left": [
-          102,
-          0,
-          119,
-          6
-        ],
-        "face_brow_right": [
-          102,
-          6,
-          119,
-          12
-        ],
-        "face_mouth": [
-          0,
-          0,
-          28,
-          24
-        ],
-        "face_blush_left": [
-          88,
-          11,
-          98,
-          17
-        ],
-        "face_blush_right": [
-          58,
-          12,
-          68,
-          18
-        ],
-        "face_tear_left": [
-          28,
-          0,
-          43,
-          16
-        ],
-        "face_tear_right": [
-          43,
-          0,
-          58,
-          16
-        ],
-        "face_effect_mouth": [
-          88,
-          0,
-          102,
-          11
-        ]
-      }
-    },
-    "dry-face-marisa-cheek_puff-2.png": {
-      "model": "marisa",
-      "expression": "cheek_puff",
-      "grade": 2,
-      "scope": "whole_body",
-      "boxes": {
-        "face_eye_left": [
-          58,
-          0,
-          73,
-          12
-        ],
-        "face_eye_right": [
-          73,
-          0,
-          88,
-          12
-        ],
-        "face_brow_left": [
-          102,
-          0,
-          119,
-          6
-        ],
-        "face_brow_right": [
-          102,
-          6,
-          119,
-          12
-        ],
-        "face_mouth": [
-          0,
-          0,
-          28,
-          24
-        ],
-        "face_blush_left": [
-          88,
-          11,
-          98,
-          17
-        ],
-        "face_blush_right": [
-          58,
-          12,
-          68,
-          18
-        ],
-        "face_tear_left": [
-          28,
-          0,
-          43,
-          16
-        ],
-        "face_tear_right": [
-          43,
-          0,
-          58,
-          16
-        ],
-        "face_effect_mouth": [
-          88,
-          0,
-          102,
-          11
-        ]
-      }
-    },
-    "dry-face-marisa-cheek_puff-3.png": {
-      "model": "marisa",
-      "expression": "cheek_puff",
-      "grade": 3,
-      "scope": "whole_body",
-      "boxes": {
-        "face_eye_left": [
-          58,
-          0,
-          73,
-          12
-        ],
-        "face_eye_right": [
-          73,
-          0,
-          88,
-          12
-        ],
-        "face_brow_left": [
-          102,
-          0,
-          119,
-          6
-        ],
-        "face_brow_right": [
-          102,
-          6,
-          119,
-          12
-        ],
-        "face_mouth": [
-          0,
-          0,
-          28,
-          24
-        ],
-        "face_blush_left": [
-          88,
-          11,
-          98,
-          17
-        ],
-        "face_blush_right": [
-          58,
-          12,
-          68,
-          18
-        ],
-        "face_tear_left": [
-          28,
-          0,
-          43,
-          16
-        ],
-        "face_tear_right": [
-          43,
-          0,
-          58,
-          16
-        ],
-        "face_effect_mouth": [
-          88,
-          0,
-          102,
-          11
-        ]
-      }
-    },
     "dry-face-marisa-chewing-1.png": {
       "model": "marisa",
       "expression": "chewing",
@@ -29311,210 +29107,6 @@
     "dry-face-marisa-chewing-3.png": {
       "model": "marisa",
       "expression": "chewing",
-      "grade": 3,
-      "scope": "whole_body",
-      "boxes": {
-        "face_eye_left": [
-          58,
-          0,
-          73,
-          12
-        ],
-        "face_eye_right": [
-          73,
-          0,
-          88,
-          12
-        ],
-        "face_brow_left": [
-          102,
-          0,
-          119,
-          6
-        ],
-        "face_brow_right": [
-          102,
-          6,
-          119,
-          12
-        ],
-        "face_mouth": [
-          0,
-          0,
-          28,
-          24
-        ],
-        "face_blush_left": [
-          88,
-          11,
-          98,
-          17
-        ],
-        "face_blush_right": [
-          58,
-          12,
-          68,
-          18
-        ],
-        "face_tear_left": [
-          28,
-          0,
-          43,
-          16
-        ],
-        "face_tear_right": [
-          43,
-          0,
-          58,
-          16
-        ],
-        "face_effect_mouth": [
-          88,
-          0,
-          102,
-          11
-        ]
-      }
-    },
-    "dry-face-marisa-chewing_closed-1.png": {
-      "model": "marisa",
-      "expression": "chewing_closed",
-      "grade": 1,
-      "scope": "whole_body",
-      "boxes": {
-        "face_eye_left": [
-          58,
-          0,
-          73,
-          12
-        ],
-        "face_eye_right": [
-          73,
-          0,
-          88,
-          12
-        ],
-        "face_brow_left": [
-          102,
-          0,
-          119,
-          6
-        ],
-        "face_brow_right": [
-          102,
-          6,
-          119,
-          12
-        ],
-        "face_mouth": [
-          0,
-          0,
-          28,
-          24
-        ],
-        "face_blush_left": [
-          88,
-          11,
-          98,
-          17
-        ],
-        "face_blush_right": [
-          58,
-          12,
-          68,
-          18
-        ],
-        "face_tear_left": [
-          28,
-          0,
-          43,
-          16
-        ],
-        "face_tear_right": [
-          43,
-          0,
-          58,
-          16
-        ],
-        "face_effect_mouth": [
-          88,
-          0,
-          102,
-          11
-        ]
-      }
-    },
-    "dry-face-marisa-chewing_closed-2.png": {
-      "model": "marisa",
-      "expression": "chewing_closed",
-      "grade": 2,
-      "scope": "whole_body",
-      "boxes": {
-        "face_eye_left": [
-          58,
-          0,
-          73,
-          12
-        ],
-        "face_eye_right": [
-          73,
-          0,
-          88,
-          12
-        ],
-        "face_brow_left": [
-          102,
-          0,
-          119,
-          6
-        ],
-        "face_brow_right": [
-          102,
-          6,
-          119,
-          12
-        ],
-        "face_mouth": [
-          0,
-          0,
-          28,
-          24
-        ],
-        "face_blush_left": [
-          88,
-          11,
-          98,
-          17
-        ],
-        "face_blush_right": [
-          58,
-          12,
-          68,
-          18
-        ],
-        "face_tear_left": [
-          28,
-          0,
-          43,
-          16
-        ],
-        "face_tear_right": [
-          43,
-          0,
-          58,
-          16
-        ],
-        "face_effect_mouth": [
-          88,
-          0,
-          102,
-          11
-        ]
-      }
-    },
-    "dry-face-marisa-chewing_closed-3.png": {
-      "model": "marisa",
-      "expression": "chewing_closed",
       "grade": 3,
       "scope": "whole_body",
       "boxes": {
@@ -41004,210 +40596,6 @@
         ]
       }
     },
-    "dry-face-marisa-pressed_hidden-1.png": {
-      "model": "marisa",
-      "expression": "pressed_hidden",
-      "grade": 1,
-      "scope": "whole_body",
-      "boxes": {
-        "face_eye_left": [
-          58,
-          0,
-          73,
-          12
-        ],
-        "face_eye_right": [
-          73,
-          0,
-          88,
-          12
-        ],
-        "face_brow_left": [
-          102,
-          0,
-          119,
-          6
-        ],
-        "face_brow_right": [
-          102,
-          6,
-          119,
-          12
-        ],
-        "face_mouth": [
-          0,
-          0,
-          28,
-          24
-        ],
-        "face_blush_left": [
-          88,
-          11,
-          98,
-          17
-        ],
-        "face_blush_right": [
-          58,
-          12,
-          68,
-          18
-        ],
-        "face_tear_left": [
-          28,
-          0,
-          43,
-          16
-        ],
-        "face_tear_right": [
-          43,
-          0,
-          58,
-          16
-        ],
-        "face_effect_mouth": [
-          88,
-          0,
-          102,
-          11
-        ]
-      }
-    },
-    "dry-face-marisa-pressed_hidden-2.png": {
-      "model": "marisa",
-      "expression": "pressed_hidden",
-      "grade": 2,
-      "scope": "whole_body",
-      "boxes": {
-        "face_eye_left": [
-          58,
-          0,
-          73,
-          12
-        ],
-        "face_eye_right": [
-          73,
-          0,
-          88,
-          12
-        ],
-        "face_brow_left": [
-          102,
-          0,
-          119,
-          6
-        ],
-        "face_brow_right": [
-          102,
-          6,
-          119,
-          12
-        ],
-        "face_mouth": [
-          0,
-          0,
-          28,
-          24
-        ],
-        "face_blush_left": [
-          88,
-          11,
-          98,
-          17
-        ],
-        "face_blush_right": [
-          58,
-          12,
-          68,
-          18
-        ],
-        "face_tear_left": [
-          28,
-          0,
-          43,
-          16
-        ],
-        "face_tear_right": [
-          43,
-          0,
-          58,
-          16
-        ],
-        "face_effect_mouth": [
-          88,
-          0,
-          102,
-          11
-        ]
-      }
-    },
-    "dry-face-marisa-pressed_hidden-3.png": {
-      "model": "marisa",
-      "expression": "pressed_hidden",
-      "grade": 3,
-      "scope": "whole_body",
-      "boxes": {
-        "face_eye_left": [
-          58,
-          0,
-          73,
-          12
-        ],
-        "face_eye_right": [
-          73,
-          0,
-          88,
-          12
-        ],
-        "face_brow_left": [
-          102,
-          0,
-          119,
-          6
-        ],
-        "face_brow_right": [
-          102,
-          6,
-          119,
-          12
-        ],
-        "face_mouth": [
-          0,
-          0,
-          28,
-          24
-        ],
-        "face_blush_left": [
-          88,
-          11,
-          98,
-          17
-        ],
-        "face_blush_right": [
-          58,
-          12,
-          68,
-          18
-        ],
-        "face_tear_left": [
-          28,
-          0,
-          43,
-          16
-        ],
-        "face_tear_right": [
-          43,
-          0,
-          58,
-          16
-        ],
-        "face_effect_mouth": [
-          88,
-          0,
-          102,
-          11
-        ]
-      }
-    },
     "dry-face-marisa-pressed_teary-1.png": {
       "model": "marisa",
       "expression": "pressed_teary",
@@ -47875,6 +47263,210 @@
     "dry-face-marisa-squeezed_frown_b-3.png": {
       "model": "marisa",
       "expression": "squeezed_frown_b",
+      "grade": 3,
+      "scope": "whole_body",
+      "boxes": {
+        "face_eye_left": [
+          58,
+          0,
+          73,
+          12
+        ],
+        "face_eye_right": [
+          73,
+          0,
+          88,
+          12
+        ],
+        "face_brow_left": [
+          102,
+          0,
+          119,
+          6
+        ],
+        "face_brow_right": [
+          102,
+          6,
+          119,
+          12
+        ],
+        "face_mouth": [
+          0,
+          0,
+          28,
+          24
+        ],
+        "face_blush_left": [
+          88,
+          11,
+          98,
+          17
+        ],
+        "face_blush_right": [
+          58,
+          12,
+          68,
+          18
+        ],
+        "face_tear_left": [
+          28,
+          0,
+          43,
+          16
+        ],
+        "face_tear_right": [
+          43,
+          0,
+          58,
+          16
+        ],
+        "face_effect_mouth": [
+          88,
+          0,
+          102,
+          11
+        ]
+      }
+    },
+    "dry-face-marisa-squeezed_sob-1.png": {
+      "model": "marisa",
+      "expression": "squeezed_sob",
+      "grade": 1,
+      "scope": "whole_body",
+      "boxes": {
+        "face_eye_left": [
+          58,
+          0,
+          73,
+          12
+        ],
+        "face_eye_right": [
+          73,
+          0,
+          88,
+          12
+        ],
+        "face_brow_left": [
+          102,
+          0,
+          119,
+          6
+        ],
+        "face_brow_right": [
+          102,
+          6,
+          119,
+          12
+        ],
+        "face_mouth": [
+          0,
+          0,
+          28,
+          24
+        ],
+        "face_blush_left": [
+          88,
+          11,
+          98,
+          17
+        ],
+        "face_blush_right": [
+          58,
+          12,
+          68,
+          18
+        ],
+        "face_tear_left": [
+          28,
+          0,
+          43,
+          16
+        ],
+        "face_tear_right": [
+          43,
+          0,
+          58,
+          16
+        ],
+        "face_effect_mouth": [
+          88,
+          0,
+          102,
+          11
+        ]
+      }
+    },
+    "dry-face-marisa-squeezed_sob-2.png": {
+      "model": "marisa",
+      "expression": "squeezed_sob",
+      "grade": 2,
+      "scope": "whole_body",
+      "boxes": {
+        "face_eye_left": [
+          58,
+          0,
+          73,
+          12
+        ],
+        "face_eye_right": [
+          73,
+          0,
+          88,
+          12
+        ],
+        "face_brow_left": [
+          102,
+          0,
+          119,
+          6
+        ],
+        "face_brow_right": [
+          102,
+          6,
+          119,
+          12
+        ],
+        "face_mouth": [
+          0,
+          0,
+          28,
+          24
+        ],
+        "face_blush_left": [
+          88,
+          11,
+          98,
+          17
+        ],
+        "face_blush_right": [
+          58,
+          12,
+          68,
+          18
+        ],
+        "face_tear_left": [
+          28,
+          0,
+          43,
+          16
+        ],
+        "face_tear_right": [
+          43,
+          0,
+          58,
+          16
+        ],
+        "face_effect_mouth": [
+          88,
+          0,
+          102,
+          11
+        ]
+      }
+    },
+    "dry-face-marisa-squeezed_sob-3.png": {
+      "model": "marisa",
+      "expression": "squeezed_sob",
       "grade": 3,
       "scope": "whole_body",
       "boxes": {

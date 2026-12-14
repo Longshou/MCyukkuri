@@ -62,7 +62,6 @@ def outputs():
     runtime = ASSETS / 'textures/entity/alice'
     selection = read(LIB / 'expressions/runtime.json')['models']['alice']
     standard_faces = {entry['id'] for entry in read(LIB / 'provenance/standard-expressions.json')['entries']}
-    standard_faces.add('chewing_closed')  # The face library aliases this slot to mouth_full.
     for target in sorted(runtime.glob('*.png')):
         if target.stem in standard_faces and target.stem not in selection['existing_textures']:
             continue  # Composed for the runtime UVs by the shared face library.
@@ -72,9 +71,6 @@ def outputs():
             source = DRAFT / (name + '.png')
         if source.exists():
             files[target] = content(source)
-        elif name == 'cheek_puff':
-            # This atlas has a separately authored mouth. Keep it and recolour the eyes.
-            files[target] = png(target.read_bytes())
         elif target.stem in selection['legacy_faces'] or target.stem.startswith('remains_'):
             # Derived emotions and remains have their own exporters. Their source
             # atlases already use Alice's palette; this exporter does not own them.
@@ -122,27 +118,20 @@ def outputs():
 
     # Keep existing provenance dependency hashes current without changing their
     # acceptance states or re-exporting any unrelated models.
-    for name in ('art/source/motion-corrections/manifest.json',
-                 'art/props/care-facilities/provenance.json'):
-        path = ROOT / name
-        data = read(path)
-        def refresh(value):
-            if isinstance(value, dict):
-                for key, item in value.items():
-                    if isinstance(item, str) and len(item) == 64 and ROOT / key in files:
-                        value[key] = sha(ROOT / key)
-                    elif isinstance(item, (dict, list)):
-                        refresh(item)
-            elif isinstance(value, list):
-                for item in value:
+    path = ROOT / 'art/props/care-facilities/provenance.json'
+    data = read(path)
+    def refresh(value):
+        if isinstance(value, dict):
+            for key, item in value.items():
+                if isinstance(item, str) and len(item) == 64 and ROOT / key in files:
+                    value[key] = sha(ROOT / key)
+                elif isinstance(item, (dict, list)):
                     refresh(item)
-        refresh(data)
-        if 'models' in data and 'alice' in data['models']:
-            item = data['models']['alice']
-            item['texture_sha256'] = sha(runtime / 'cheek_puff.png')
-            for expr in item.get('expression_source_sha256', {}):
-                item['expression_source_sha256'][expr] = sha(runtime / (expr + '.png'))
-        save(path, data)
+        elif isinstance(value, list):
+            for item in value:
+                refresh(item)
+    refresh(data)
+    save(path, data)
     return files
 
 

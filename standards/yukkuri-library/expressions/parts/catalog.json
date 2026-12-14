@@ -600,27 +600,6 @@
    ],
    "desc": "pinched double-line closed eye creases angled inward; reads as weak wincing close to death"
   },
-  "eye.closed_straight": {
-   "slot": "eye",
-   "files": [
-    "172ce6bc01a6ad8b9c0f",
-    "172ce6bc01a6ad8b9c0f"
-   ],
-   "fits": [
-    "dazed"
-   ],
-   "intensity": [
-    2,
-    2
-   ],
-   "forbid": [
-    "delight",
-    "eager",
-    "playful",
-    "rapture"
-   ],
-   "desc": "straight horizontal 1 px closed-eye lines (- -); reads as shut tight or stunned"
-  },
   "eye.dead_concentric": {
    "slot": "eye",
    "files": [
@@ -943,26 +922,11 @@
    ],
    "desc": "softly half-lidded round brown eyes with flat upper lids; reads as mild distaste"
   },
-  "eye.alarm": {
-   "slot": "eye",
-   "files": [
-    "22e31355f40062df7ac1",
-    "22e31355f40062df7ac1"
-   ],
-   "fits": [
-    "hold"
-   ],
-   "intensity": [
-    0,
-    0
-   ],
-   "desc": "wide eyes with contracted pupils during urgent mouth carry"
-  },
   "eye.peek": {
    "slot": "eye",
    "files": [
-    "bea300aeddf35be6e8d8",
-    "bea300aeddf35be6e8d8"
+    "a041d06f06aa5b24e31c",
+    "a041d06f06aa5b24e31c"
    ],
    "fits": [
     "bashful"
@@ -1998,6 +1962,7 @@
    ],
    "fits": [
     "threat",
+    "indignant",
     "wronged"
    ],
    "intensity": [
@@ -2020,7 +1985,7 @@
   "mouth.pursed": {
    "slot": "mouth",
    "files": [
-    "0363b89bde0df0c65311"
+    "708e076d353ebfc0c5f1"
    ],
    "fits": [
     "effort",
@@ -2320,28 +2285,6 @@
     "relief"
    ],
    "desc": "1 px warm-brown wavering closed line (~); reads as shivering, restrained endurance or timid distress"
-  },
-  "mouth.wavy_tight": {
-   "slot": "mouth",
-   "files": [
-    "f78fee7ffc06167b9580"
-   ],
-   "fits": [
-    "dazed"
-   ],
-   "intensity": [
-    2,
-    2
-   ],
-   "forbid": [
-    "asleep",
-    "delight",
-    "eager",
-    "glad",
-    "playful",
-    "rapture"
-   ],
-   "desc": "shallow tremble of tightly shut lips under restraint"
   },
   "mouth.wide_ecstatic_grin": {
    "slot": "mouth",

@@ -81,7 +81,7 @@ async function createPartner(scene, data, spec) {
         },
         sample(seconds) {
             const sample = sampleTimeline(track, clips, seconds, 'auto');
-            const face = textureFace(data, model, sample.face, seconds);
+            const face = textureFace(data, sample.face, seconds, sample.faceSeconds);
             const payload = {id, action: sample.clip, time: sample.time, intensity: sample.intensity, expression: face, scale};
             return {payload, map: texture(face)};
         },
@@ -171,7 +171,7 @@ async function playEntry(data, entry) {
         const {puddleAt, width} = leak.beat;
         const after = entry.steps[2];
         const {outlet, surfaceMark} = await pose({op: 'render', id, action: after.clip, time: 0, intensity: after.intensity,
-            expression: textureFace(data, actor, leak.faces[2], puddleAt / 20), scale: actor.scale,
+            expression: textureFace(data, leak.faces[2], puddleAt / 20, 0), scale: actor.scale,
             outlet: proportions.outlet, leakAge: 0, vertexFormat: 'float32le'});
         const floor = await pose({op: 'floorEffect', reason: 'excited_leak', amount: width, sourceId: 1,
             scale: actor.scale * proportions.modelScale, tick: puddleAt,
@@ -200,7 +200,7 @@ async function playEntry(data, entry) {
         const impact = track.find(step => step.scratch);
         const sample = sampleTimeline(track, clips, impact.start, 'auto');
         const {surfaceMark} = await pose({op: 'render', id, action: sample.clip, time: sample.time,
-            expression: textureFace(data, actor, sample.face, impact.start), scale: actor.scale,
+            expression: textureFace(data, sample.face, impact.start, sample.faceSeconds), scale: actor.scale,
             scratch: sample.scratch}, true);
         await marks.texture(surfaceMark.texture);
     }
@@ -233,7 +233,7 @@ async function playEntry(data, entry) {
     let playing = false, pending = false, dirty = true, revision = 0;
     async function drawFrame(seconds, elapsed, version) {
         const sample = sampleTimeline(track, clips, seconds, expression);
-        const face = textureFace(data, actor, sample.face, seconds);
+        const face = textureFace(data, sample.face, seconds, sample.faceSeconds);
         const tick = Math.floor(seconds * 20);
         const alpha = leak && (leak.traceOpacity[tick - leak.beat.puddleAt] ?? 0);
         const payload = {op: 'render', id, action: sample.clip, time: sample.time,

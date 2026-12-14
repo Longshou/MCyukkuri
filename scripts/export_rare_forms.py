@@ -9,7 +9,7 @@ A derived form keeps its base's vertex count and part order, so every base entry
 over under the form's id with the form's own model hash; only data of parts the recipe changed is rebuilt.
 Per-model motion corrections, placement fit, hat interactions and badge mounts belong to their own exporters,
 which cover every runtime model including these forms.
-Derived sad/afraid faces, cheek_puff, birth poses and fitted operation props also belong to their dedicated exporters.
+Derived emotions, birth poses and fitted operation props also belong to their dedicated exporters.
 Run it after any exporter that rewrites the shared presentation files (it only touches its own keys).
 Writes the snapshot art/source/rare-forms-runtime/, yukkuri_presentation/hat_seat.json and the 'rare_forms' record in
 art/runtime-sources.json.
@@ -209,7 +209,7 @@ def outputs():
         files[ASSETS / 'yukkuri' / (form + '.json')] = data
         files[SNAPSHOT / form / 'runtime.model.json'] = data
         for png in sorted((folder / 'textures').glob('*.png')):
-            if png.stem not in ('sad','afraid','cheek_puff'):
+            if png.stem not in ('sad','afraid','afraid_b','squeezed_sob'):
                 files[ASSETS / 'textures/entity' / form / png.name] = png.read_bytes()
             files[SNAPSHOT / form / 'textures' / png.name] = png.read_bytes()
         # Wound surface: base skin (unchanged body), this model's hash, envelope rebuilt for the changed parts.

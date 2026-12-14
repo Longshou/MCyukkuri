@@ -4,8 +4,8 @@
   "path": "standards/yukkuri-library/expressions/derived/faces.py",
   "args": [],
   "code": {
-    "standards/yukkuri-library/expressions/derived/faces.py": "a6cf93e8452311e81fa5c66d2391fdbcff41c11e",
-    "standards/yukkuri-library/tools/face_palette.py": "e243012becf74b4364929c7bc9dc068e14c3ba51"
+    "standards/yukkuri-library/expressions/derived/faces.py": "402261b8310feaa9c1caf0eef0006e4c9c4c928b",
+    "standards/yukkuri-library/tools/face_palette.py": "ac8ebd05afa922cf8394bd4ca5ec71714937e79e"
   },
   "inputs": {
     "files": {
@@ -81,8 +81,8 @@
   "ledger": {
     "path": "standards/yukkuri-library/expressions/derived/manifest.json",
     "kind": "derived_faces",
-    "blob": "8bf0156debf21b1fa95b5409dbc4877051811051",
-    "inputs_digest": "81572263fa1a63104001d59be4f25d4d89b831da9bf6e8e2edeb664d1d862417",
-    "outputs_digest": "708db554b9b47a9bbca369109f2c427e1f8dbb913297a6e9fba761753b571415"
+    "blob": "2d063d2fde5518f2264f4b2deb399a4d470295fe",
+    "inputs_digest": "d1679891d9a0bedc6ef54b3bc12c48489c2b581b283e23309606d2a83fe5f110",
+    "outputs_digest": "2c0f3726f6b9de67beda07337e006aac9498b6e99543a6ce66ab6ead5777d0fa"
   }
 }

@@ -147,15 +147,6 @@
       "width": 256,
       "height": 256
     },
-    "chewing_closed": {
-      "source": "standards/yukkuri-library/subspecies/deficient/rounded-reimu/inputs/standards/yukkuri-library/assembled/reimu/textures/chewing_closed.png",
-      "sha256": "e1949c5b67dd65f2205017359d915d4f5cb3271ec0974217a7c9e922da6861a5",
-      "source_sha256": "e1949c5b67dd65f2205017359d915d4f5cb3271ec0974217a7c9e922da6861a5",
-      "snapshot": "art/source/subspecies-runtime/reimu_face/textures/chewing_closed.png",
-      "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/reimu_face/chewing_closed.png",
-      "width": 256,
-      "height": 256
-    },
     "satisfied": {
       "source": "standards/yukkuri-library/subspecies/deficient/rounded-reimu/inputs/standards/yukkuri-library/assembled/reimu/textures/satisfied.png",
       "sha256": "b89f146f286e6dfc0feb03d602205b0decf416b8d025359e16032d8bbe8eb54d",

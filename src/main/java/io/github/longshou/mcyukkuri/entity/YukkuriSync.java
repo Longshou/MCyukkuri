@@ -172,6 +172,8 @@ final class YukkuriSync {
     void moment(String id) { owner.getEntityData().set(MOMENT, id); }
     String getAnimationId() { return owner.getEntityData().get(ANIMATION); }
     long getAnimationStartTick() { return owner.getEntityData().get(ANIMATION_START); }
+    private long expressionStartTick;
+    long getExpressionStartTick() { return expressionStartTick; }
     String getExpressionId() { return owner.getEntityData().get(EXPRESSION); }
     long leakTraceAt() { return owner.getEntityData().get(LEAK_TRACE_AT); }
     void leakTrace(long at) { owner.getEntityData().set(LEAK_TRACE_AT, at); }
@@ -557,6 +559,7 @@ final class YukkuriSync {
         builder.define(COLD_STIFF_START,0L);
     }
     void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        if (EXPRESSION.equals(key)) expressionStartTick = owner.level().getGameTime();
         if(BROOD_PROGRESS.equals(key)&&owner.level().isClientSide){
             long now=owner.level().getGameTime();
             float next=broodProgress();

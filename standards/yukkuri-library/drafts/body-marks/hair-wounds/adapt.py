@@ -17,7 +17,7 @@ from species import registry, LABELS, ASSETS
 from dry_face import face_boxes, apply_style
 
 HERE=build.HERE;ROOT=build.ROOT;OUT=HERE/'assembled/species';WORK=build.WORK/'species'
-CAT=registry();MODELS=CAT['models'];KINDS=build.KINDS
+KINDS=build.KINDS
 
 def encoded(obj):return (json.dumps(obj,ensure_ascii=False,indent=2)+'\n').encode()
 def put(path,data,check):build.write_or_check(path,data,check)
@@ -188,6 +188,10 @@ def main():
     ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--node',default='node');ap.add_argument('--check',action='store_true');ap.add_argument('--preview',action='store_true');ap.add_argument('--preview-root',type=Path,default=ROOT);ap.add_argument('--models',nargs='*');ap.add_argument('--workers',type=int,default=4)
     ap.add_argument('--faces',type=lambda v:v.split(','),help='comma-separated expressions: redraw only their dry atlases and their manifest output hashes')
     args=ap.parse_args();WORK.mkdir(parents=True,exist_ok=True);OUT.mkdir(parents=True,exist_ok=True)
+    global CAT, MODELS
+    # A face-only redraw uses the selected grades and atlas sizes, without rebuilding the wound meshes.
+    CAT=json.loads((HERE/'species.json').read_text(encoding='utf-8')) if args.faces else registry()
+    MODELS=CAT['models']
     if args.faces:
         written=[p for name in (args.models or list(MODELS)) for p in faces_only(name,args)]
         manifest=json.loads((OUT/'manifest.json').read_text(encoding='utf-8'))

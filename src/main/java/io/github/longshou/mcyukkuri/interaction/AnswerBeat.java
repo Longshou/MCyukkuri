@@ -155,7 +155,7 @@ public record AnswerBeat(String face, String variant, String event, String inter
         if (reason.equals("fear")) {
             if (s.dread() >= OwnerFear.PLEAD_DREAD || s.obedience() >= PLIABLE_OBEDIENCE)
                 return new AnswerBeat("teary_frown", "tremble_apology", event, interim, tier);
-            if (s.boldness() >= 60 && s.dread() < OwnerFear.SHRINK_DREAD) return new AnswerBeat("cheek_puff", "defiant", event, interim, tier);
+            if (s.boldness() >= 60 && s.dread() < OwnerFear.SHRINK_DREAD) return new AnswerBeat("puff_open", "defiant", event, interim, tier);
             return new AnswerBeat("surprise", "flinch", event, interim, tier);
         }
         if (s.drowsy()) return new AnswerBeat(escalated ? "waking" : "sleepy", "slow_turn", event, interim, tier);
@@ -163,7 +163,7 @@ public record AnswerBeat(String face, String variant, String event, String inter
         if (invite || reason.equals("leisure")) {
             if (s.obedience() >= DEFIANT_OBEDIENCE) return new AnswerBeat("closed_smile", "polite_decline", event, interim, tier);
             if (s.selfControl() >= COOL_SELF_CONTROL) return new AnswerBeat("hmph", "cool_decline", event, interim, tier);
-            return new AnswerBeat("cheek_puff", "pushback", event, interim, tier);
+            return new AnswerBeat("puff_open", "pushback", event, interim, tier);
         }
         return new AnswerBeat("surprise", "busy", event, interim, tier);
     }
