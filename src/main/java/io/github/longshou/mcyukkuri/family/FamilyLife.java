@@ -1486,6 +1486,8 @@ public final class FamilyLife {
         activeAttendee.begin(centre);target=centre;task=Task.ATTEND;taskTicks=0;return true;
     }
     public boolean attending() { return task==Task.ATTEND; }
+    /** This body's own previous-tick lost state, for its own reunion beat (KinAbsence); never another body's evidence. */
+    boolean selfLostLastTick() { return separation.selfLostLastTick(); }
     private boolean freeForFamily() {
         return !entity.dailyLife().active()&&!entity.isPanicking()&&!entity.isCommandPlaying()&&!urgentNeed()&&entity.life().mealTicks()==0&&!awaitingLanding;
     }

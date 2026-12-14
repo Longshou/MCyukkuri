@@ -18,8 +18,8 @@ public final class KinReunion {
                 && (!expeditionActive || expeditionSeparated);
     }
 
-    /** A body greets a returning kin with joy.kin_return unless grieving, or a dependent child lost on the previous tick (its lost->found tick plays joy.family_reunion instead). */
-    public static boolean greetsReturn(boolean grieving, boolean adult, boolean subadult, boolean childLost) {
-        return !grieving && (adult || subadult || !childLost);
+    /** A body greets a returning kin with joy.kin_return unless grieving, or a dependent child that was lost on the previous tick of its own state (its lost->found tick plays joy.family_reunion instead). */
+    public static boolean greetsReturn(boolean grieving, boolean adult, boolean subadult, boolean selfLostLastTick) {
+        return !grieving && (adult || subadult || !selfLostLastTick);
     }
 }
