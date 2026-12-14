@@ -76,9 +76,6 @@ final class FamilySeparation {
         return true;
     }
 
-    /** No caregiver of this child is near it (in the child's own sense) and it is not in its home. */
-    boolean lost(){return lost;}
-
     Set<UUID> sightedChildren(){return Set.copyOf(childSightings.keySet());}
 
     Vec3 lastSeen(YukkuriEntity child) {
@@ -117,6 +114,12 @@ final class FamilySeparation {
         var fresh=sightedAt.get(child.getUUID());
         if(fresh==null||o.level().getGameTime()-fresh>HeadcountMath.grace(e.life().personality().intelligence()))return false;
         return e.distanceToSqr(Vec3.atBottomCenterOf(at.pos()))<=64;
+    }
+    /** Her own reasons a dependant is not missing: the test that stops her missing-child clock, and gates her land search. */
+    boolean accountedFor(YukkuriEntity child){
+        var e=o.entity();
+        return child.family().awaitingLanding()||child.isPassenger()||child.predator().practisingFirstFlight()
+                ||near(e,child)||knownNear(e,child)||atHome(child);
     }
     boolean searchingAllowed(YukkuriEntity child){return !glassDismissals.contains(child.getUUID());}
     void dismissAtGlass(YukkuriEntity child,String reason){
@@ -217,7 +220,7 @@ final class FamilySeparation {
                     ||!searchingAllowed(child))continue;
             if(o.caresFor(child)&&child.childhood().shouldStayWithParents())observeChild(child);
             if(!e.getUUID().equals(record.mother))continue;
-            if(child.family().awaitingLanding()||child.isPassenger()||child.predator().practisingFirstFlight()||near(e,child)||inGlassSight(e,child)||knownNear(e,child)||atHome(child)){
+            if(accountedFor(child)){
                 searching.remove(id);
                 // Sharing a home can settle the absence clock through a wall. It cannot reset an unanswered call.
                 if(e.hasLineOfSight(child))o.call().found(id);
