@@ -30,20 +30,20 @@
   "reads": {
     "files": {
       "standards/yukkuri-library/presentation/placement-fit/recipe.json": "f03de3ebefb9e89a5e1ca5b3fcff535f94f6b6e3",
-      "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_longtail/derived.json": "7a57abd35515aa90141c8fbce0761f0ba2500732",
-      "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_roundtail/derived.json": "242649c16ef707e6d12f40ea89b99cfb6944d121",
-      "standards/yukkuri-library/subspecies/rare-forms/assembled/marisa_kotatsu/derived.json": "b405ca055dcf047d23aedb1b06daf49ca186972c",
-      "standards/yukkuri-library/subspecies/rare-forms/assembled/myon/derived.json": "6095243a349f028c86e1e5ed6707a851b392c395",
-      "standards/yukkuri-library/subspecies/rare-forms/assembled/myon_redeye/derived.json": "94a2992954d699c02472e13485edbdffd9525736",
+      "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_longtail/derived.json": "27956b640e0c4d20155016fe29f62943ddfe6f75",
+      "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_roundtail/derived.json": "dffea75b246967dde56e8d7674ffa44c0040ba68",
+      "standards/yukkuri-library/subspecies/rare-forms/assembled/marisa_kotatsu/derived.json": "9c6935a3fd0c23112246a11f1fb0825b7c2a220c",
+      "standards/yukkuri-library/subspecies/rare-forms/assembled/myon/derived.json": "12e009a5ae5c9204ef9116fd7e1bde9595a9ff8c",
+      "standards/yukkuri-library/subspecies/rare-forms/assembled/myon_redeye/derived.json": "bda069ded98bc783a903147465c621d1d795b558",
       "standards/yukkuri-library/subspecies/rare-forms/recipe.json": "f079c4da7ff8bd6465a7f3c2ebbd0880a2379a0c"
     }
   },
   "listed": {},
   "producers": {
     "alice-appearance": "10422eb05eec8de4",
-    "predator-assets": "b9edbf276651e404",
-    "rare-forms": "8f3125183e6e6e74",
-    "subspecies": "d780b4b78cf01e51"
+    "predator-assets": "50ab2422e35fbf65",
+    "rare-forms": "77c9001fe6b59055",
+    "subspecies": "c6395debc0f46b12"
   },
   "ledger": {
     "path": "art/source/placement-fit/manifest.json",

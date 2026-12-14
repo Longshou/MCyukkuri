@@ -5,7 +5,7 @@ states, activities, ladder rungs and Java sites it reaches.
 Read-only over the existing scanners (check_face_parts.face_parts, face_catalog_data, asset_index, presentation_fit);
 it adds no scanner of its own. Meaning contracts live in standards/yukkuri-library/expressions/parts/catalog.json
 (art.md). Derived faces are slot-aware: afraid copies only surprise's eyes, leak_startle only its brows, cheek_puff copies
-puff_open, chewing_closed copies mouth_full, sad takes teary's atlas with neutral's tear cells, and leak_flow takes teary's
+puff_open, chewing_closed copies mouth_full, sad takes teary's eyes and ashamed's mouth, and leak_flow takes teary's
 brows and tears with neutral's eye colours and flushed_smile's blush.
 
     <py> scripts/face_part_impact.py <part|hash|face> [...] [--changed REV] [--ast]
@@ -36,7 +36,7 @@ DERIVED_SLOTS = {
     'chewing_closed': {'mouth_full': ['eye', 'brow', 'blush', 'tear', 'mouth', 'effect']},
     'leak_flow': {'teary': ['brow', 'tear'], 'neutral': ['eye'], 'flushed_smile': ['blush']},
     'leak_startle': {'surprise': ['brow'], 'neutral': ['eye', 'tear', 'effect'], 'flushed_smile': ['blush']},
-    'sad': {'teary': ['eye', 'brow', 'mouth', 'blush'], 'neutral': ['tear', 'effect']},
+    'sad': {'teary': ['eye', 'brow', 'blush'], 'ashamed': ['mouth'], 'neutral': ['tear', 'effect']},
 }
 HIGH_REFS = 25          # rows + entries + clips + states + activities + clip fallbacks + ladders + Java sites
 HIGH_FACES = 5          # a part used by this many faces is a broad change

@@ -5,14 +5,14 @@
   "recipe": {
     "source": "tools/author_face_redraw.py",
     "base": "neutral",
-    "note": "user-selected C (含食偏腮, 2026-12-08) with warm-brown soft small mouth: standard neutral eyes, 1px #48352e soft arch brows y=3..4, mirrored standard #f4bda4 blushes, 14x12 1px warm-brown #805044 food-bulge lip at y=2..6"
+    "note": "Open eyes, soft sloping brows and a closed lip meeting the inside edge of one rounded cheek"
   },
   "parts": {
     "face_eye_left": "expressions/parts/d126c585f0291a16309c.png",
     "face_eye_right": "expressions/parts/d126c585f0291a16309c.png",
-    "face_brow_left": "expressions/parts/9130e65ac17f97e8f4f2.png",
-    "face_brow_right": "expressions/parts/7b11ed6965bd64548cc5.png",
-    "face_mouth": "expressions/parts/561e125e609865e0cd1c.png",
+    "face_brow_left": "expressions/parts/e77797ddf6d06dfc532d.png",
+    "face_brow_right": "expressions/parts/2209438ee68cdc39944a.png",
+    "face_mouth": "expressions/parts/75895f20439994b493f3.png",
     "face_blush_left": "expressions/parts/83cd598f7e2b72f72b9b.png",
     "face_blush_right": "expressions/parts/bd95916065ebe3bd678c.png",
     "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
@@ -21,7 +21,7 @@
   },
   "sources": [],
   "status": "accepted",
-  "art": "Project design; user-approved neutral mouth-full cheek-bulge face with warm-brown soft mouth (C, 2026-12-09)",
+  "art": "Project design; the former mouth_full_worried face for ordinary chewing and carrying",
   "aliases": [],
   "origin": "project design",
   "review_pair": null,

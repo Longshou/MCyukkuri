@@ -44,7 +44,7 @@
       "blush_fade": 1.0, "overlay": "damp"
     },
     "frozen": {
-      "label": "冻死", "face": "cold", "face_code": "N060 霜瞳",
+      "label": "冻死", "face": "cold", "face_code": "N060 霜色叉眼", "tears": "clear", "mouth_from": "dead_tongue",
       "scale": [1.0, 0.92, 1.0], "roll": 0,
       "skin": {"toward": [206, 224, 242], "amount": 0.4}, "hair": {"toward": [222, 236, 250], "amount": 0.16},
       "accessory": {"toward": [222, 236, 250], "amount": 0.14}, "blush_fade": 1.0, "overlay": "frost", "face_paint": "glaze"

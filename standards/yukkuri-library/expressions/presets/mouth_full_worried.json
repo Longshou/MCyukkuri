@@ -3,16 +3,16 @@
   "label": "焦急含食",
   "group": "动作表情",
   "recipe": {
-    "source": "mouth_full + teary worried brows",
+    "source": "tools/author_face_unify.py",
     "base": "mouth_full",
-    "note": "Standard neutral eyes, worried brows, mirrored standard blushes and mouth.cheek_worried"
+    "note": "Wide eyes with small pupils, raised inner brows and a tight downturned lip against one full cheek"
   },
   "parts": {
-    "face_eye_left": "expressions/parts/d126c585f0291a16309c.png",
-    "face_eye_right": "expressions/parts/d126c585f0291a16309c.png",
-    "face_brow_left": "expressions/parts/e77797ddf6d06dfc532d.png",
-    "face_brow_right": "expressions/parts/2209438ee68cdc39944a.png",
-    "face_mouth": "expressions/parts/75895f20439994b493f3.png",
+    "face_eye_left": "expressions/parts/22e31355f40062df7ac1.png",
+    "face_eye_right": "expressions/parts/22e31355f40062df7ac1.png",
+    "face_brow_left": "expressions/parts/524929e12e945740e4cd.png",
+    "face_brow_right": "expressions/parts/c12277f033612721d930.png",
+    "face_mouth": "expressions/parts/3d51d48b06158fddbe70.png",
     "face_blush_left": "expressions/parts/83cd598f7e2b72f72b9b.png",
     "face_blush_right": "expressions/parts/bd95916065ebe3bd678c.png",
     "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",

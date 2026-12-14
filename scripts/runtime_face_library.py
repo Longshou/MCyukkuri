@@ -132,8 +132,15 @@ def outputs(bases=False):
             if 'texture_source' in row:
                 files[ASSETS/'textures/entity'/ident/(name+'.png')] = (ROOT/row['texture_source']/(name+'.png')).read_bytes()
             elif name not in row['existing_textures']:
-                composed = compose_preset(model, preset, ROOT/row['neutral_source'], common)
-                buf = io.BytesIO(); composed[0].save(buf,format='PNG')
+                if name == 'angry' and 'angry_source' in row:
+                    # Keep the form's own eyes, brows and cheeks around the shared open scowl.
+                    atlas = Image.open(ROOT/row['angry_source']).convert('RGBA')
+                    mouth = Image.open(LIB/preset['parts']['face_mouth'])
+                    atlas.paste(mouth.resize((28,24), Image.Resampling.NEAREST), (0,0))
+                else:
+                    composed = compose_preset(model, preset, ROOT/row['neutral_source'], common)
+                    atlas = composed[0]
+                buf = io.BytesIO(); atlas.save(buf,format='PNG')
                 files[ASSETS/'textures/entity'/ident/(name+'.png')] = buf.getvalue()
             in_model = name in model.get('expression_patches', {})
             changed = in_model and preset_bake_changed(ident, preset)

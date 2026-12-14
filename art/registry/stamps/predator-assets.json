@@ -11,10 +11,10 @@
   },
   "inputs": {
     "buckets": {
-      "standards/yukkuri-library/subspecies/predator/": "61809807abab3f6d623446d00f29aea0cc1a39a652d8708886bba5d548793d91",
-      "standards/yukkuri-library/subspecies/predator/assembled/flandre/": "bac82d560460ab0ec885a8eed58ad70e2a0d5d39af5c152a80796950a438074a",
+      "standards/yukkuri-library/subspecies/predator/": "f8834a9801c9b7998490395e03dcb55b5cf373567b4d733aa7444d8ddcf3dea5",
+      "standards/yukkuri-library/subspecies/predator/assembled/flandre/": "ffc5a9bc6ffb9244a6dc696e4e7c582915326330170d5763dd5771b19e5daf5b",
       "standards/yukkuri-library/subspecies/predator/assembled/predator_remilia/": "8cbf5f0c895a10d1f7956ad7ea352160b8804a437e1cafdea115464dabd38405",
-      "standards/yukkuri-library/subspecies/predator/assembled/remilia/": "b89471514feae8b3307e6c8dc981eac445e04545f44796a0d7d7f3029e4882de"
+      "standards/yukkuri-library/subspecies/predator/assembled/remilia/": "019081ffc9f14cebcced8b520b5659871f45790e608aa2a645553890ca6675c1"
     }
   },
   "outputs": {
@@ -40,7 +40,7 @@
       "standards/yukkuri-library/ecology/house-yukkuri/config.json": "ac59ed426a17b3dbdce9bb1c09be0a453662e27b",
       "standards/yukkuri-library/ecology/house-yukkuri/mesh_geometry.py": "a3b2b286f4c6a4326b5f28c278b126e7b4973edf",
       "standards/yukkuri-library/geometry.py": "3003d74495ddd26a33f6f51d3313c02d2626f85e",
-      "standards/yukkuri-library/tools/face_palette.py": "6712237755fa9f1ecb339aeb83108d7d28ec5046"
+      "standards/yukkuri-library/tools/face_palette.py": "e243012becf74b4364929c7bc9dc068e14c3ba51"
     }
   },
   "listed": {},
@@ -48,8 +48,8 @@
   "ledger": {
     "path": "art/source/predator-runtime/provenance.json",
     "kind": "predator",
-    "blob": "bf6ab88ceaca153bf714b2e0f075fe9fd78be13d",
-    "inputs_digest": "ebd21912ef7f11fec6969eae6f9d178c997cb1570b1a4d1ab3cf727af9d0c426",
-    "outputs_digest": "8e10e780b42c94219ff7adafe482db47f86a27c92ad2ebc2fdaf0cd77dd8a5e4"
+    "blob": "d71291ff0dc6a222a2b60ac2b5a59dcee1236930",
+    "inputs_digest": "55439a9a1946ef8ab4d5e92d83745273ab704194731b2d8d3805ceddb0787494",
+    "outputs_digest": "d7ccf58ac15f54ba366ff817aefeac4579a9182b491625da0d8a20b276a96cff"
   }
 }

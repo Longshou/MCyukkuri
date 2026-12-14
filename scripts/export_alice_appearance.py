@@ -62,6 +62,7 @@ def outputs():
     runtime = ASSETS / 'textures/entity/alice'
     selection = read(LIB / 'expressions/runtime.json')['models']['alice']
     standard_faces = {entry['id'] for entry in read(LIB / 'provenance/standard-expressions.json')['entries']}
+    standard_faces.add('chewing_closed')  # The face library aliases this slot to mouth_full.
     for target in sorted(runtime.glob('*.png')):
         if target.stem in standard_faces and target.stem not in selection['existing_textures']:
             continue  # Composed for the runtime UVs by the shared face library.

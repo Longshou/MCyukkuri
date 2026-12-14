@@ -32,13 +32,13 @@ def export_textures(ident, base, textures, resolution, stage=False, check=False)
     records={}
     for expr in expressions:
         source=textures/(expr+'.png')
-        if expr in ECOLOGY_EXPRESSIONS:
-            if expr=='chewing_closed':
-                source=(ROOT/selection['retained_textures']['chewing']).with_name('chewing_closed.png')
-                preset_id='mouth_full'
-            else:
-                source=ROOT/selection['retained_textures'][expr]
-                preset_id=expr
+        if expr in ('angry','chewing_closed'):
+            # The bean shares the house atlas. Both slots now come from the composed face library.
+            source=ASSETS/'textures/entity'/('house_'+base)/(expr+'.png')
+        elif expr in ECOLOGY_EXPRESSIONS:
+            source=ROOT/selection['retained_textures'][expr]
+        if expr in ECOLOGY_EXPRESSIONS or expr=='angry':
+            preset_id='mouth_full' if expr=='chewing_closed' else expr
             preset=read(LIB/'expressions/presets'/(preset_id+'.json'))
             assert preset['status']=='accepted' and not preset.get('geometry_offsets'), preset_id
             assert preset_id in approved, 'Unapproved expression: '+preset_id

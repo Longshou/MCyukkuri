@@ -90,7 +90,7 @@
     "angry": {
       "source": "standards/yukkuri-library/subspecies/predator/assembled/flandre/textures/angry.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/flandre/angry.png",
-      "sha256": "10d50dcc1680b380f02b900f2ec1636c4b22bc8fc3d1e4d0eced87859f1919b4"
+      "sha256": "2f4dbf4b03d63ee2d33de3e13eca4aceb25f07b202c44a772d842d3cb3c2b4fa"
     },
     "surprise": {
       "source": "standards/yukkuri-library/subspecies/predator/assembled/flandre/textures/surprise.png",

@@ -4,55 +4,55 @@
   "models": {
     "reimu": {
       "runtime_sha256": "ff1c178218ec22d3a631ecbf08c6b05090f0f4b595a43d3a2993ab0d83579328",
-      "surface_sha256": "899bfe5dacfb2591ce959d80ba27eea2b0f792d02a81689b4eddf7a93d560044",
+      "surface_sha256": "ef0b5ff0d2ed558fe82228ed32df515215b049081b8061e5eb0d16b2641bfcc3",
       "skin_vertices": 50124,
       "total_vertices": 100716
     },
     "marisa": {
       "runtime_sha256": "1b8f63ce2d969681b78dd720f3460d4080a1ac25e2814184e4409783293b8a6a",
-      "surface_sha256": "59f954963ed1ff86f35248038024845981eb2d5085e3aa213b4fd64200c46597",
+      "surface_sha256": "f6cc5d22a31b64888cfb66a4ae13021026a6d27417f0711942d678e9b37d413c",
       "skin_vertices": 50124,
       "total_vertices": 100716
     },
     "chen": {
       "runtime_sha256": "6551a28236b6f49b2d6f2f808b2d28625883f568638b9d4bf3ff4abcc5f7c97c",
-      "surface_sha256": "a359d5475433b886f751da406f6e68ffa361ac0262971d3e928a5b51d17df169",
+      "surface_sha256": "75d37e40832ac97c404b4d8a18bcd3d0c3a4c94bf0f3d29df910edf245179e0e",
       "skin_vertices": 50124,
       "total_vertices": 100716
     },
     "alice": {
       "runtime_sha256": "ed910f0dda1f36271f1395335a1300e275c28095d189795e390c9236543d2331",
-      "surface_sha256": "aa3c64e6a2986376d0212c8f3fbfbacbf68f7b1e92f3b82f1d7fa834f67f8047",
+      "surface_sha256": "32c89641213ccd68d324aa130348b4a0543342902035f38417c99dd1d7e782a2",
       "skin_vertices": 50124,
       "total_vertices": 100716
     },
     "patchouli": {
       "runtime_sha256": "1d0d4a32c730cf980c7a6900692b2d9b70af7c292ce21809108ce92a4200eeeb",
-      "surface_sha256": "dfc0b0b0b50a9d7e0e6a547b86a1693fa5425c5986f43a16725595dc3a563795",
+      "surface_sha256": "89666ad4b0dc55f130283cf9ad8711370e4f9e0fc34132241449dd8e59a71e78",
       "skin_vertices": 50124,
       "total_vertices": 100716
     },
     "marisa_tsumuri": {
       "runtime_sha256": "7ea5a3bc7a06acd761678179a6965dccc89e6dc22d059de27988cd721eb4a023",
-      "surface_sha256": "80f4ec5d693d2f9a6a880ebcd917d5512d885585c0011cc7d59443155b1d6221",
+      "surface_sha256": "640d86a2df0d8783ba187f26a32f62f223baed70a38935e9d96c5bc3c4f8dfff",
       "skin_vertices": 50124,
       "total_vertices": 100716
     },
     "reimu_wasa": {
       "runtime_sha256": "d3c6170d883c410348f6f81bdcb0bfcfefea02e49c11ab59c6944ba359d17b2b",
-      "surface_sha256": "adc83bfb45f88e87578e2c5b93d46204ce219c9fcf4733f18cc4004bcc33b8db",
+      "surface_sha256": "712d8f7722dd130c76bc47e0e24e962e6592ca8c268b161cdb73ad621ca6893e",
       "skin_vertices": 50124,
       "total_vertices": 100716
     },
     "reimu_deibu": {
       "runtime_sha256": "f194c93968bf2042f8fa0ea9bd4ed2554b6cf32ea8feb62c0544755cfa1bec20",
-      "surface_sha256": "db0eb1f24d41250aa2d12ae123b8f2e96d44f14739ec6566ae8d3d286266b788",
+      "surface_sha256": "562ab57186551f4f9c53b54bb02b237540147b2232d4f06c9a1bcb37de264e53",
       "skin_vertices": 50124,
       "total_vertices": 75744
     },
     "reimu_wasa_deibu": {
       "runtime_sha256": "3e2b5981b263337ac5d457261ed21c52ffe2e2572b46b5682bd4b4fb132ce6fa",
-      "surface_sha256": "c730a29dcb54e5130d3e465370b2b85b2588cfa495d18b1c1faf7cbb5805b362",
+      "surface_sha256": "d6677c05a5053a65c9a31a183760dbac0671dd1325936533a77ce35514ef54fa",
       "skin_vertices": 50124,
       "total_vertices": 100716
     }

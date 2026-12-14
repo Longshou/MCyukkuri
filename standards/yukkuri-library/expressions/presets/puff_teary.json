@@ -5,7 +5,7 @@
   "recipe": {
     "eyes": "accepted-E3-PUFF",
     "brows": "hurt-and-tense",
-    "mouth": "trembling-pursed-lips",
+    "mouth": "mouth.puff",
     "tears": "fitted-to-approved-closed-eye-edge",
     "blush": "normal",
     "effect": "none"
@@ -14,31 +14,17 @@
     "puff-cheeks"
   ],
   "geometry_offsets": {
-    "face_eye_left": {
-      "position": [
-        0,
-        1.219,
-        0
-      ]
-    },
-    "face_eye_right": {
-      "position": [
-        0,
-        1.219,
-        0
-      ]
-    },
     "face_tear_left": {
       "position": [
         0,
-        2.809,
+        1.59,
         0
       ]
     },
     "face_tear_right": {
       "position": [
         0,
-        2.809,
+        1.59,
         0
       ]
     }
@@ -52,7 +38,7 @@
     "face_brow_right": "expressions/parts/76defdc561158725ec85.png",
     "face_blush_right": "expressions/parts/bd95916065ebe3bd678c.png",
     "face_tear_right": "expressions/parts/06eca0f0c6d1fc7d3dba.png",
-    "face_mouth": "expressions/parts/8fc2dfed79c35378c4bd.png",
+    "face_mouth": "expressions/parts/79524c304e1e9684cdaa.png",
     "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
   },
   "sources": [

@@ -196,8 +196,7 @@ def face_pass(atlas, boxes, skin, blush_fade, ink_fade=0.0):
 
 
 def face_adapt(atlas, boxes, spec, skin, ident):
-    """Small authored changes on the accepted face: sunken slit eyes, glazed pupils, cleared tears, a borrowed slack mouth."""
-    px = atlas.load()
+    """Adapt the eyes, tears and slack mouth to the cause of death."""
     paint = spec.get('face_paint')
     if spec.get('mouth_from'):
         donor, _ = face_atlas(ident, spec['mouth_from'], boxes)
@@ -223,12 +222,14 @@ def face_adapt(atlas, boxes, spec, skin, ident):
                 part = part.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
             atlas.paste(part, box[:2])
         elif paint == 'glaze':
-            # Frozen eyes: the dark pupil turns a filmed, icy grey-blue.
-            for y in range(box[1], box[3]):
-                for x in range(box[0], box[2]):
-                    r, g, b, a = px[x, y]
-                    if a and r + g + b < 330:
-                        px[x, y] = (round(r + (150 - r) * .5), round(g + (172 - g) * .5), round(b + (196 - b) * .5), a)
+            # Frost-blue crosses stay legible where a glazed pupil looked like a living cold face.
+            part = Image.new('RGBA', (15, 12))
+            d = ImageDraw.Draw(part)
+            for left, right in ((3, 11), (11, 3)):
+                d.line([(left, 3), (right, 11)], fill=(174, 206, 224, 255), width=3)
+            for left, right in ((3, 11), (11, 3)):
+                d.line([(left, 3), (right, 11)], fill=(67, 83, 106, 255))
+            atlas.paste(part.resize((w, h), Image.Resampling.NEAREST), box[:2])
 
 
 def author_atlas(ident, spec, model, layers, boxes):

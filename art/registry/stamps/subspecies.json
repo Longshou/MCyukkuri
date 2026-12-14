@@ -12,7 +12,7 @@
     "scripts/check_face_parts.py": "a3129c527ad425a239030fd54eb4fbf60a147736",
     "scripts/check_face_registry.py": "26a27a35eb51b4e4584df665642d55a1cf397d08",
     "scripts/export_ecology_expressions.py": "15b9599ddeace2abe272102b049823c7ee2868f5",
-    "scripts/export_subspecies.py": "8cc0f1a875faf3682d9d614927440825541ba53f",
+    "scripts/export_subspecies.py": "fecb61f20a4b7430c42bac2af857d01a01065d8e",
     "scripts/face_catalog_data.py": "54e141e05b7b9482652626d3df7284dc70f713e5",
     "scripts/face_usage.py": "9de5201e8bf26eeb3d739afcaca7313241db84e2",
     "scripts/pose_check.py": "1ea68fe29f44c0b1c820c3cc896195d3ff7d7204",
@@ -108,12 +108,10 @@
   },
   "read_patterns": [
     "art/source/ecology/textures/house_marisa/chewing.png",
-    "art/source/ecology/textures/house_marisa/chewing_closed.png",
     "art/source/ecology/textures/house_marisa/closed_smile.png",
     "art/source/ecology/textures/house_marisa/open_smile.png",
     "art/source/ecology/textures/house_marisa/satisfied.png",
     "art/source/ecology/textures/house_reimu/chewing.png",
-    "art/source/ecology/textures/house_reimu/chewing_closed.png",
     "art/source/ecology/textures/house_reimu/closed_smile.png",
     "art/source/ecology/textures/house_reimu/open_smile.png",
     "art/source/ecology/textures/house_reimu/satisfied.png",
@@ -121,8 +119,13 @@
     "art/source/standard-runtime/reimu/",
     "art/source/subspecies-runtime/marisa_bean/",
     "art/source/subspecies-runtime/reimu_bean/",
+    "src/main/resources/assets/mcyukkuri/textures/entity/house_marisa/angry.png",
+    "src/main/resources/assets/mcyukkuri/textures/entity/house_marisa/chewing_closed.png",
+    "src/main/resources/assets/mcyukkuri/textures/entity/house_reimu/angry.png",
+    "src/main/resources/assets/mcyukkuri/textures/entity/house_reimu/chewing_closed.png",
     "standards/yukkuri-library/ecology/house-yukkuri/config.json",
     "standards/yukkuri-library/ecology/house-yukkuri/mesh_geometry.py",
+    "standards/yukkuri-library/expressions/presets/angry.json",
     "standards/yukkuri-library/expressions/presets/chewing.json",
     "standards/yukkuri-library/expressions/presets/closed_smile.json",
     "standards/yukkuri-library/expressions/presets/mouth_full.json",
@@ -134,21 +137,22 @@
   ],
   "reads": {
     "buckets": {
-      "art/source/ecology/textures/house_marisa/": "379f4793c3f5f6e37452f76e7408cf55299325426094e499882a887352a0aefa",
-      "art/source/ecology/textures/house_reimu/": "645873427924736986b8d8e34b889acffe857a3e75fd1441e60be3fa22ad2733",
+      "art/source/ecology/textures/house_marisa/": "96803f9ba83522e851f4a347b2747fab5aec43dfc9a24e5271a141f1c1215711",
+      "art/source/ecology/textures/house_reimu/": "44162f9520f92c5c8d0f1fdd2bc4013d51416330b6488867a9e90aea31fb6d34",
       "art/source/standard-runtime/marisa/": "88bf656f85963659a59b48fa1555058f2bbade557800b2e4da48729915da87ad",
       "art/source/standard-runtime/marisa/textures/": "d2db11144ee264893a50f85b492bb11373a8a899bbdc888516a7f255b257ad8d",
       "art/source/standard-runtime/reimu/": "67940a799caeb315e03a9fa11c536b02dd615e453965a606b0da7c9f097fe96a",
       "art/source/standard-runtime/reimu/textures/": "c6d3b1836a90cf0855ff26350ba393be047a8ff5aaa99574f97270dd7108718b",
       "art/source/subspecies-runtime/marisa_bean/": "9b05b3c740091185b89f2d92cac4f4184f019756b108f9a635dde5b51b6d680a",
-      "art/source/subspecies-runtime/marisa_bean/textures/": "3cea14639c34ba4da8bdd19d8a267bb5e932831b344bc4b63151476d11503f2b",
+      "art/source/subspecies-runtime/marisa_bean/textures/": "f53d816a831b056f1bf416fb769e6247f31d8ac09aee85685818832cfc0290fa",
       "art/source/subspecies-runtime/reimu_bean/": "3a9800510a55d1a294ed3d19dcb9858ed68429e7d98a6ba67df4a0c7dab37d7f",
-      "art/source/subspecies-runtime/reimu_bean/textures/": "4da04db2228725378b75ef38ab9aee150b259f5da71cd62127bdb85b760fd180",
+      "art/source/subspecies-runtime/reimu_bean/textures/": "bfb6ddefef828c4dd55d8210653e5d403c53c546f13f885075333912b52665f0",
+      "src/main/resources/assets/mcyukkuri/textures/": "6c97c7daa171822a74e347e98e72b389a713b0bb414b719ea03891bae10d1a8e",
       "standards/yukkuri-library/": "83292a53b29775ec5319a5cfaa4ec5b99d535caa67df9b03ae1ad91dd7dc8e25",
       "standards/yukkuri-library/ecology/house-yukkuri/": "efcc23c62c615c81d2721ef10993c9dc28f22301a64eb0c55804318a57cd5041",
-      "standards/yukkuri-library/expressions/": "1fd3c150367bf89c035a77a68d80ef1e1d58343fe97b28de9fc8ef411c1cf4f5",
-      "standards/yukkuri-library/expressions/presets/": "428d344b0070e6c39681be94c499b3460609ced1701d4af63d119d261e1dfb0f",
-      "standards/yukkuri-library/provenance/": "2e27776571ae9785f5dfda5b64c761b174aeb70c9eb975c9ce835c2039a51a2b"
+      "standards/yukkuri-library/expressions/": "71e9a16c2adf5b5ef7f2b96f9d42b21e0cc76098797aeb4f17fc0b7deabe97a9",
+      "standards/yukkuri-library/expressions/presets/": "17f9984a206fcfd233d38b8ad5c6f1470a1b62e294aeb7e1e3721d2787c94965",
+      "standards/yukkuri-library/provenance/": "9e713e1144cc84885cb2419b1b1350b7b38aa0818d74a0ada648c8199ad40f4d"
     }
   },
   "listed": {},
@@ -156,8 +160,8 @@
   "ledger": {
     "path": "art/source/subspecies-runtime/manifest.json",
     "kind": "subspecies_textures",
-    "blob": "6d9c4313d969c25c8ded742fdd416e1d8e79e765",
+    "blob": "4a59648108a6b6cb33eddfa9a6208e5809f879cf",
     "inputs_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "outputs_digest": "8215d0ba07f8201363dc573d87b05e3fd041abe7112701a406b4c5b58bdd02aa"
+    "outputs_digest": "1a30c7f4c0d7e80b3e35e38986057394435650ff8adfa0b40541e9e5535a3f02"
   }
 }
