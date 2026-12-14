@@ -15,7 +15,7 @@
     "scripts/pose_client.py": "8d299431b59265a469c0e144cbb9c19b42159950",
     "scripts/pose_worker.cjs": "d7cd9dfe6a28b51376198f9533ef10c74dd9280d",
     "scripts/presentation_atoms_data.py": "650fc070c0023ae32f991a6af69223afb95bfcc2",
-    "scripts/presentation_fit.py": "796b6b7e07b9a51a09b04cdb56e9e930697d897d",
+    "scripts/presentation_fit.py": "1aaa9ceb0d955ac570898c8ba624cca0bbb7ddc1",
     "scripts/preview_inventory.py": "19837579ed7046667940a9caff0aaf084b8526f9",
     "scripts/review_models.py": "213f5f99fdbb5a5a61db8668bfd09e1574b3e556",
     "src/main/java/io/github/longshou/mcyukkuri/body/BodyConstants.java": "a427da588d1cd2c6b85d785fb71ec730ab4c6951",
@@ -116,18 +116,18 @@
       "standards/yukkuri-library/motions/variants/lore/recipe.json": "b8dd769d0e9f43e70d9e0694cf30fe42ce608fbe",
       "standards/yukkuri-library/presentation/emotions.json": "a9be5129e55d56326f643b00acc240ef79ad6d8d",
       "standards/yukkuri-library/presentation/holds.json": "1eb97563ee33e5d70b47e8da694a71ca49ba9a07",
-      "standards/yukkuri-library/presentation/moments.json": "d152b550314ab590af46f8e06df9745413ec2879",
-      "standards/yukkuri-library/presentation/names.json": "b94f87d6920f8866d9d4c86d6f60308cdd58bff7",
-      "standards/yukkuri-library/presentation/state_overrides.json": "480f37972be42413a4536d6a66ff0958f23eb60a",
-      "standards/yukkuri-library/presentation/transitions.json": "7160be855078c53d4cbcf997e9471fc8a56ee105"
+      "standards/yukkuri-library/presentation/moments.json": "b5e2c29073db355a5761a67b75a0f972f6b9e725",
+      "standards/yukkuri-library/presentation/names.json": "7dd7ede2aaa2a696101c16d42782aedd9ff6fb01",
+      "standards/yukkuri-library/presentation/state_overrides.json": "16a7341c132f4d79ae2a6b587257fa22ac0c13d8",
+      "standards/yukkuri-library/presentation/transitions.json": "04e0523d677543867351412466161c21ca91d938"
     }
   },
   "outputs": {
     "files": {
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/holds.json": "e20c33d4ad22322c7ae726fc5def2e465119819a",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/moments.json": "c5107b2bddecd346c43dbfb2bc35d6dffaff1f61",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/presentation_fit.json": "1d916803529b7d80024519c9cc6c4c36423d6be3",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/state_overrides.json": "058ba7bb67bff9110db355c124b9c6bcf7b33bbc"
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/moments.json": "b045b1597de428d67b1229f71c9c126a0e510137",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/presentation_fit.json": "93b832d3a43046bb6e69082274ad719718b36add",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/state_overrides.json": "0da6dc8e2b0f88f11e56283b244c55f4b65b9541"
     }
   },
   "read_patterns": [
@@ -180,10 +180,10 @@
       "standards/yukkuri-library/motions/variants/lore/recipe.json": "b8dd769d0e9f43e70d9e0694cf30fe42ce608fbe",
       "standards/yukkuri-library/presentation/emotions.json": "a9be5129e55d56326f643b00acc240ef79ad6d8d",
       "standards/yukkuri-library/presentation/holds.json": "1eb97563ee33e5d70b47e8da694a71ca49ba9a07",
-      "standards/yukkuri-library/presentation/moments.json": "d152b550314ab590af46f8e06df9745413ec2879",
-      "standards/yukkuri-library/presentation/names.json": "b94f87d6920f8866d9d4c86d6f60308cdd58bff7",
-      "standards/yukkuri-library/presentation/state_overrides.json": "480f37972be42413a4536d6a66ff0958f23eb60a",
-      "standards/yukkuri-library/presentation/transitions.json": "7160be855078c53d4cbcf997e9471fc8a56ee105"
+      "standards/yukkuri-library/presentation/moments.json": "b5e2c29073db355a5761a67b75a0f972f6b9e725",
+      "standards/yukkuri-library/presentation/names.json": "7dd7ede2aaa2a696101c16d42782aedd9ff6fb01",
+      "standards/yukkuri-library/presentation/state_overrides.json": "16a7341c132f4d79ae2a6b587257fa22ac0c13d8",
+      "standards/yukkuri-library/presentation/transitions.json": "04e0523d677543867351412466161c21ca91d938"
     }
   },
   "listed": {

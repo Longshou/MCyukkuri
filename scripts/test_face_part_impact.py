@@ -49,7 +49,7 @@ class UsageMapTests(unittest.TestCase):
         self.assertEqual(face['counts']['entries'], 73)
         self.assertEqual(face['counts']['clips'], 19)
         self.assertEqual(face['counts']['states'], 5)
-        self.assertGreaterEqual(face['counts']['java_sites'], 48)
+        self.assertGreaterEqual(face['counts']['java_sites'], 46)
         self.assertEqual([tuple(x) for x in face['derived_dependents']], [('afraid', 'eye'), ('leak_startle', 'brow')])
         mouth = face['parts']['mouth']
         self.assertEqual(self.usage['parts'][mouth]['derived_faces'], [])

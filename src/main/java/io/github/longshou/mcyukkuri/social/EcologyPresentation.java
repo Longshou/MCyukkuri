@@ -9,7 +9,9 @@ import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriVariant;
 import io.github.longshou.mcyukkuri.entity.presentation.Moments;
+import io.github.longshou.mcyukkuri.entity.presentation.PresentationArbiter;
 import io.github.longshou.mcyukkuri.entity.presentation.PresentationFit;
+import io.github.longshou.mcyukkuri.entity.presentation.StateOverrides;
 
 /** Physical conditions keep priority; authored clips and faces live in the moment table. */
 public final class EcologyPresentation {
@@ -115,7 +117,7 @@ public final class EcologyPresentation {
                 : HungerFace.resolve(state);
         // Yield when the resolved face already matches the arbiter's baseline(feeds=false), so starvation/fatigue leaves no FaceGate low.
         if (e.life().weakness() >= YukkuriLife.WEAKNESS_WARNING) {
-            String baseline = e.life().energy() <= HungerFace.LOW_ENERGY ? HungerFace.tired() : HungerFace.worst();
+            String baseline = StateOverrides.face(PresentationArbiter.weaknessBaseline(e));
             if (face.equals(baseline)) return "";
         }
         return face;

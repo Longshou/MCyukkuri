@@ -668,14 +668,16 @@ public final class Contest {
                 loser.mind().add(10, "contest_attack");
                 YukkuriSocial.quarrelled(winner, loser);
                 var lp = loser.life().personality();
-                String loserFace = ContestOdds.contestLoserFace(lp.boldness(), lp.selfControl(), lp.friendliness());
                 loser.fleeFrom(winner);
-                // A bold body runs with a grudge at a peer, not the terror a monster leaves: the fright it just raised gives
-                // way to its anger at the one that beat it (fightBack clears that onset terror and starts the rage).
-                if (ContestOdds.defiant(lp.boldness()) && !winner.profile().dangerToYukkuri())
-                    loser.mind().feeling().fightBack(winner.getUUID());
+                // Align defeat words, flight and aftermath at the verdict (S1, T5, T6): the flight raises the loser's fright course,
+                // and the verdict beat shows that course's own stage face for its words (a bold one startled then afraid, a timid one
+                // horrified); no anger course is started here, so the flight never hides a rage under a fright face and a lingering
+                // light wound is never repainted as a sulk.
+                var feeling = loser.mind().feeling();
+                String loserFace = feeling.moodFace();
+                if (loserFace == null) loserFace = ContestOdds.contestLoserFace(lp.boldness(), lp.selfControl(), lp.friendliness());
                 deferredBeat(loser, YukkuriAction.FLEE, "contest_lost", loserFace, "contest_lost", FaceTier.Tier.LONG,
-                        loserFace.equals("teary") ? "timid" : "proud");
+                        FaceMood.lineStyle(loserFace));
                 claim("smug");
             }
         }

@@ -393,13 +393,13 @@ public final class EmotionCourse {
 
     /**
      * The face of the running behaviour row, changed to the individual's own where the row paints the stage's usual fright (the shaken
-     * rows are authored once for everyone): a bold one is startled and wary where a timid one is teary.
+     * rows are authored once for everyone): a bold one is startled and wary where a timid one is teary. The row's own authored face
+     * never holds over the course: each stage (onset, peak, easing, fading) paints its face as the course advances (rule T2).
      */
     public String personal(String behavior, String rowFace) {
         if (kind != Kind.TERROR || !Behaviors.SHAKEN.equals(behavior) && !Behaviors.SHAKEN_WARY.equals(behavior)) return rowFace;
-        Stage s = shownStage();
-        boolean stageLook = rowFace.equals(CourseFaces.face(kind, s, 0)) || rowFace.equals(CourseFaces.face(kind, s, 1));
-        return stageLook ? personalFace(s) : rowFace;
+        String stageFace = personalFace(shownStage());
+        return stageFace == null ? rowFace : stageFace;
     }
 
     /** The course is in its last stage: its face yields to what the body is doing and is shown only where nothing else paints one. */
