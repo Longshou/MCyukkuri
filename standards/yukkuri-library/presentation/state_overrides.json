@@ -6,7 +6,7 @@
     "seizure": {"priority": 20, "face": "non_yukkuri_rave", "bypass": true},
     "operation.hat_remove": {"priority": 30, "face": "teary", "bypass": true},
     "operation.hat_return": {"priority": 31, "face": "closed_smile", "bypass": true},
-    "operation.fixed": {"priority": 32, "face": "pressed_teary", "bypass": true},
+    "operation.fixed": {"priority": 32, "face": "squeezed_frown", "bypass": true},
     "operation.wrapped": {"priority": 33, "face": "open_cry", "bypass": true},
     "operation.vibrate": {"priority": 34, "face": "surprise", "bypass": true},
     "operation.grip": {"priority": 35, "face": "pressed_cry", "bypass": true},

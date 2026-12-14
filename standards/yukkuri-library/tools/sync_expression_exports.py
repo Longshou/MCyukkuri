@@ -99,7 +99,7 @@ def refresh(ids, thumbnails_only=False):
     for filename in ['catalog-data.json', 'catalog-data.js']:
         path = R / filename
         source = path.read_text(encoding='utf-8')
-        data = json.loads(source if filename.endswith('.json') else source.removeprefix('const CATALOG=').rstrip(';'))
+        data = json.loads(source if filename.endswith('.json') else source.removeprefix('const CATALOG=').rstrip(';\n'))
         for id, p in presets.items():
             if id in data['expressions']:
                 data['expressions'][id]['status'] = p['status']

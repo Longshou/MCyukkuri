@@ -117,6 +117,20 @@ FEAR = draw_grid([
     '..............',
     '..............',
 ])
+FANGED_FEAR = draw_grid([
+    '..............',
+    '....AAAAAA....',
+    '..AAMMMMMMAA..',
+    '.ABBBBMMBBBBA.',
+    '.AMBBBMMBBBMA.',
+    '.AMMBBMMBBMMA.',
+    '.AMMBMMMMBMMA.',
+    '.AMMTTTTTTMMA.',
+    '..ATLLTTTTTA..',
+    '...AATTTTAA...',
+    '.....AAAA.....',
+    '..............',
+])
 SOB = draw_grid([
     '..............',
     '..............',
@@ -131,16 +145,10 @@ SOB = draw_grid([
     '..............',
     '..............',
 ])
-
-
-def open_mouth(grid, predator, y):
-    if not predator:
-        return grid
-    mouth = grid.copy()
-    for x, tip in ((3, 3), (9, 10)):
-        mouth.paste(MOUTH_TEETH, (x, y, x+2, y+1))
-        mouth.putpixel((tip, y+1), MOUTH_TEETH)
-    return mouth
+FANGED_SOB = SOB.copy()
+for x, tip in ((3, 3), (9, 10)):
+    FANGED_SOB.paste(MOUTH_TEETH, (x, 5, x+2, 6))
+    FANGED_SOB.putpixel((tip, 6), MOUTH_TEETH)
 
 
 def big_eye(image, source, box):
@@ -292,10 +300,10 @@ def outputs():
         faces['afraid_b'] = held
         predator = folder.name in ('remilia', 'flandre')
         size = box[2]-box[0], box[3]-box[1]
-        afraid.paste(open_mouth(FEAR, predator, 3).resize(size, Image.Resampling.NEAREST), box[:2])
+        afraid.paste((FANGED_FEAR if predator else FEAR).resize(size, Image.Resampling.NEAREST), box[:2])
         faces['afraid'] = afraid
         sob = Image.open(folder/'squeezed_frown_b.png').convert('RGBA')
-        sob.paste(open_mouth(SOB, predator, 5).resize(size, Image.Resampling.NEAREST), box[:2])
+        sob.paste((FANGED_SOB if predator else SOB).resize(size, Image.Resampling.NEAREST), box[:2])
         faces['squeezed_sob'] = sob
         atlases = {n: Image.open(folder/f'{n}.png').convert('RGBA') for n in ('neutral', 'teary', 'surprise', 'flushed_smile')
                    if (folder/f'{n}.png').is_file()}

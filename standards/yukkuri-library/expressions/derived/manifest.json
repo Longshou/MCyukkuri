@@ -12,7 +12,7 @@
     "leak_puddle": "textures/effects, 32x32 top-down: a small outlined pale ground puddle left where the stream ends"
   },
   "builder": "standards/yukkuri-library/expressions/derived/faces.py",
-  "builder_sha256": "df4d615ccd0f6df6663dc42e3e8894a6db9664363d8dded8932ea846c3515001",
+  "builder_sha256": "c0009f0023cfaf3fec2bc8afbfe443cfcc5055b4171407e75484520daeb37320",
   "models": {
     "alice": {
       "sad": {
@@ -165,7 +165,7 @@
       },
       "afraid": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/flandre/afraid.png",
-        "sha256": "44ca1f76e677f1df26853e34c6c26761def02cd734d28bd0c04367d0ad8adcf7"
+        "sha256": "92068da3b72d4401a54769791a7920f45f873d95ad3c135563b8e3632dd3f78b"
       },
       "squeezed_sob": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/flandre/squeezed_sob.png",
@@ -830,7 +830,7 @@
       },
       "afraid": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/remilia/afraid.png",
-        "sha256": "fa6cd5da1adfd3e47b11551548ef0d30d5bef014e2e8de03ba88b5c90eae0dd0"
+        "sha256": "1d4ef955330bc86859574c033bc68f305ea5a1a50ca64c5afbd3063d8072e664"
       },
       "squeezed_sob": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/remilia/squeezed_sob.png",
