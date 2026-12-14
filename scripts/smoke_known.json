@@ -274,11 +274,11 @@
       "since": "e4f6c66cb"
     },
     {
-      "id": "41",
+      "id": "44",
       "scene": "arc_naive",
       "signature": "^(?:missing /uuid=3c415262-68d1-81ab-7fbc-50131d4954e1 \\.\\*arc spoke=sukkiri_naive|missing /disqualified cause=naive_introduction \\.\\*parent=(?:3c415262-68d1-81ab-7fbc-50131d4954e1|5292e5c8-1079-2d84-514e-2820b226a3a3) \\.\\*observed=40/|Expected sukkiri_naive, then both naive_introduction parent records and \\['unauthorized_found'\\]; got |parent standings \\['silver', 'bronze', 'none'\\], expected \\['none', 'none', 'none'\\]|forbidden line .*disqualified cause=babies .*evidence=babies .*observed=40 witness_parent=3c415262-68d1-81ab-7fbc-50131d4954e1)",
       "check": null,
-      "todo": "arc_naive：主线既有的 badge 失格判定竞态（原因未修）：主人没在同一眼看见亲代和当面介绍的幼体时，要么没开口说 sukkiri_naive，要么把两人判成 disqualified cause=babies、缺 naive_introduction。主线 eecadf583 0/5（其中 2/5 同样没开口）、d38c2f253 1/5 都复现（colab-20261215-055029-133d、colab-20261215-052935-2784）；分支 10602cec8 3/5，两者同类。",
+      "todo": "arc_naive：wp-pres-faces（eecadf583）回归（主线 4/5→0/5）：主人没在同一眼看见亲代和当面介绍的幼体时，要么没开口说 sukkiri_naive，要么把两人判成 disqualified cause=babies、缺 naive_introduction；修复包 wp-fix-arc-naive 已开。",
       "since": "d38c2f253"
     }
   ]
