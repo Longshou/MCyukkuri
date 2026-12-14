@@ -229,9 +229,8 @@ final class DenRaid implements MotorOwner {
         if (!(level().hasChunkAt(den) && level().getBlockEntity(den) instanceof ShelterBlockEntity shelter))
             return end("den_gone");
         if (waiting) {
-            if (!otherRaidLive()) return end("crew_done");
-            SurfaceApproach.halt(body);
-            face(Vec3.atCenterOf(shelter.entrance()));
+            if (RaidCrew.watchOver(otherRaidLive(), now, routeUntil)) return end("crew_done");
+            waitByDen(shelter);
             return true;
         }
         if (now >= routeUntil) return end("route_timeout");
@@ -262,10 +261,9 @@ final class DenRaid implements MotorOwner {
             if (!crew) return end("den_empty");
             // The scout already took the last portion: the crew stands by the den for its stand-off instead of calling it a defeat.
             waiting = true;
-            GameplayLog.event(body, "settlement", "den raid crew wait den={}", den.toShortString());
-            if (!otherRaidLive()) return end("crew_done");
-            SurfaceApproach.halt(body);
-            face(Vec3.atCenterOf(shelter.entrance()));
+            GameplayLog.event(body, "settlement", "den raid crew wait den={} deadline={}", den.toShortString(), routeUntil);
+            if (RaidCrew.watchOver(otherRaidLive(), now, routeUntil)) return end("crew_done");
+            waitByDen(shelter);
             return true;
         }
         lastStand = pile.standPoint(body);
@@ -418,6 +416,19 @@ final class DenRaid implements MotorOwner {
         snatch = null;
     }
 
+    /** The crew waits at the two stands flanking the den mouth, facing the entrance and the stand-off inside. */
+    private void waitByDen(ShelterBlockEntity shelter) {
+        var entrance = shelter.entrance();
+        var facing = shelter.facing();
+        var side = facing.getClockWise();
+        boolean left = (body.getUUID().getLeastSignificantBits() & 1L) == 0;
+        var stand = entrance.relative(facing, 1).relative(left ? side : side.getOpposite(), 1);
+        var route = SurfaceApproach.walkResult(body, Vec3.atBottomCenterOf(stand), null, 1.2);
+        if (route == SurfaceApproach.Result.MOVING || route == SurfaceApproach.Result.WAITING) return;
+        SurfaceApproach.halt(body);
+        face(Vec3.atCenterOf(entrance));
+    }
+
     /** Another member of the band is still on this raid (the scout in its stand-off, escape or meal). */
     private boolean otherRaidLive() {
         var group = body.settlement().group();
@@ -436,22 +447,22 @@ final class DenRaid implements MotorOwner {
         int defenders = visibleDefenders();
         int guardCap = guard == null ? 0 : Contest.puffCap(guard, body, prize);
         int thiefCap = guard == null ? 0 : Contest.puffCap(body, guard, prize);
-        boolean outmatched = guard == null || guardCap > thiefCap || defenders > 1 + crew;
-        GameplayLog.event(body, "settlement", "den raid warning den={} guard={} outmatched={} puff={}/{} defenders={} crew={}",
-                den.toShortString(), guard == null ? "none" : guard.getUUID(), outmatched, guardCap, thiefCap, defenders, crew);
+        boolean outmatched = guard == null || RaidCrew.outmatched(guardCap > thiefCap, defenders, crew, body.skills().cap());
+        GameplayLog.event(body, "settlement", "den raid warning den={} guard={} outmatched={} puff={}/{} defenders={} crew={} cap={}",
+                den.toShortString(), guard == null ? "none" : guard.getUUID(), outmatched, guardCap, thiefCap, defenders, crew, body.skills().cap());
         if (!outmatched) return true;
         if (!body.life().avoidsField(den)) failure("driven_off");
         return carryUntil != 0;
     }
 
-    /** Living adult yukkuri of the den, seen by the thief now, that stand as its defenders (owners or inside the shelter). */
+    /** Living adult yukkuri of the den seen by the thief now that stand as its defenders: owners, or bodies actually inside the shelter's own cells. */
     private int visibleDefenders() {
         if (!(level().getBlockEntity(den) instanceof ShelterBlockEntity shelter)) return 0;
         var group = body.settlement().groupId();
         return level().getEntitiesOfClass(YukkuriEntity.class, new AABB(den).inflate(SIGHT, 4, SIGHT),
                 y -> y != body && y.isAlive() && y.family().adult()
                         && (group == null || !group.equals(y.settlement().groupId()))
-                        && (shelter.owns(y.getUUID()) || shelter.interior().inflate(2).contains(y.position()))
+                        && (shelter.owns(y.getUUID()) || shelter.contains(y.blockPosition()))
                         && Senses.sees(body, y)).size();
     }
 
