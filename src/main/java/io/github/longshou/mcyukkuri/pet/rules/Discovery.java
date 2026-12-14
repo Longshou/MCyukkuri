@@ -211,6 +211,10 @@ public final class Discovery {
     }
 
     private boolean hasListener(YukkuriEntity parent, ServerLevel level) {
+        // The owner the pet walked up to is still right there even if they glanced away for the tick it began to speak.
+        var owner = parent.pet().owner();
+        if (owner != null && level.getEntity(owner) instanceof LivingEntity judge && judge.isAlive() && !judge.isSpectator()
+                && !judge.isSleeping() && parent.distanceToSqr(judge) <= 256 && parent.pet().ownedBy(owner)) return true;
         for (int id : heard) {
             if (level.getEntity(id) instanceof LivingEntity judge && judge.isAlive() && !judge.isSpectator() && !judge.isSleeping()
                     && parent.distanceToSqr(judge) <= 256 && (parent.pet().ownedBy(judge.getUUID())
