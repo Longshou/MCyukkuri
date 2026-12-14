@@ -43,6 +43,10 @@ public interface HatSurface {
     default List<SeatTarget> restSpots(PlacedHatEntity hat, YukkuriEntity body, int limit) { return List.of(); }
     /** The places a body comes to rest on the brim, in seat order: the one set every brim arrival (seat, hop leg or landing, carry put down) uses. */
     default List<Vec3> hopStops(PlacedHatEntity hat, YukkuriEntity body) { return List.of(); }
+    /** Free brim places a young plays from; the round hull also reads its worn hat against the captain and the other riders. */
+    default List<SeatTarget> playSeats(PlacedHatEntity hat, YukkuriEntity body, int limit) {
+        return hat.places(body, SeatTarget.Kind.BRIM, limit);
+    }
     default List<Vec3> hollowPlaces(PlacedHatEntity hat, FamilyData.BirthKind kind, FamilyData.Child child) { return hat.cavityPlaces(kind, child); }
     default ContactResolver.Contact contact(PlacedHatEntity hat, YukkuriEntity body, Vec3 spot, Vec3 feet) {
         return ContactResolver.landFree(body, hat, spot, feet);

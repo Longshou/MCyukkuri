@@ -327,6 +327,16 @@ def build_pack(world):
     spawn_windows = {s.id: s.env['spawn_window'] for s in museum_scenarios.S if 'spawn_window' in s.env}
     reset_spawning = ['gamerule doMobSpawning false', *(f'schedule clear {NS}:scn/{sid}_spawning_{phase}'
                       for sid in spawn_windows for phase in ('start', 'end'))]
+    # Pending late commands and retries of every scene end on any scene start (its field's clear), not only those of the field being
+    # cleared: a retry chain left running in another field can fire inside the next scene (e.g. a pond strike scheduling a weather
+    # clear for a different scene). Holds, go and smoke commands stay with the field they were started in; the global weather and
+    # time timers are cancelled with them.
+    cancel_late = []
+    for scenario in museum_scenarios.S:
+        if scenario.late:
+            cancel_late.append(f'schedule clear {NS}:scn/{scenario.id}_late')
+            for ri, retry in enumerate(r for r in scenario.late if not isinstance(r, str)):
+                cancel_late += [f'schedule clear {NS}:scn/{scenario.id}_retry{ri}_{k}' for k in range(retry.tries)]
     for f in FIELDS:
         fn(f'field/{f.id}/terrain', f.terrain())
         bx1, by1, bz1, bx2, by2, bz2 = f.clear_box()
@@ -335,14 +345,10 @@ def build_pack(world):
             cancel += [f'schedule clear {NS}:smoke/{scenario.id}/{i}'
                        for i, _ in enumerate((scenario.smoke or {}).get('commands', ()))]
             cancel += [f'schedule clear {NS}:scn/{scenario.id}_{step}' for step in ('hold3', 'hold2', 'hold1', 'go')]
-            if scenario.late:
-                cancel.append(f'schedule clear {NS}:scn/{scenario.id}_late')
-                for ri, retry in enumerate(r for r in scenario.late if not isinstance(r, str)):
-                    cancel += [f'schedule clear {NS}:scn/{scenario.id}_retry{ri}_{k}' for k in range(retry.tries)]
         # Java retains every UUID that visited the field, even after capture, death or unloading.
         clear_entities = f'yukkuri clear {bx1} {by1} {bz1} {bx2} {by2} {bz2} {field_mark(f)}'
         cancel_timers = [f'schedule clear {NS}:{name}' for name in UTIL_TIMERS]
-        sweep = [f'function {NS}:util/speed_1x', 'gamerule randomTickSpeed 3'] + cancel_random_ticks + reset_spawning + cancel + cancel_timers + [clear_entities,
+        sweep = [f'function {NS}:util/speed_1x', 'gamerule randomTickSpeed 3'] + cancel_random_ticks + reset_spawning + cancel + cancel_late + cancel_timers + [clear_entities,
                  f'function {NS}:field/{f.id}/terrain',
                  f'yukkuri clear {bx1} {by1} {bz1} {bx2} {by2} {bz2}']  # Remove drops from rebuilt containers without resetting twice.
         if f.id == 'village':
