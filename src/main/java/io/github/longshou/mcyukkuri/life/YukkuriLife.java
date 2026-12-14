@@ -767,6 +767,12 @@ public final class YukkuriLife {
         if (task == Task.NONE && denRaid.join(site)) task = Task.RAID;
     }
     boolean drivenFromRaid() { return task == Task.RAID && denRaid.drivenOff(); }
+    /** The den's keeper out-puffed this thief: its mouthful lies where it stood and it runs from {@code guard}. */
+    public void raidRepelled(UUID guard) {
+        if (task == Task.RAID && ((ServerLevel) entity.level()).getEntity(guard) instanceof YukkuriEntity keeper) denRaid.repelled(keeper);
+    }
+    /** The thief out-puffed its keeper: the escape with the mouthful starts afresh after the stand-off. */
+    public void raidHeld() { if (task == Task.RAID) denRaid.held(); }
     public String braidMealClip() { return meal.braidClip(); }
     public long braidMealStart() { return meal.braidStart(); }
     public boolean braidHasFood() { return meal.braidHasFood(); }
@@ -2998,6 +3004,9 @@ public final class YukkuriLife {
     }
     // ==== home and paths ====
     public void stopGoal() {
+        // A bout that took the body is about the raid's own mouthful: the raid waits for the verdict, so the out-puffed thief
+        // still has its loot to put down and its keeper's prize can settle. The goal ticks again when the bout ends.
+        if (task == Task.RAID && entity.groupInteraction().active()) return;
         accountEnvironmentalWake();
         if(task==Task.SLEEP&&sleepTicks>=20)GameplayLog.limited(entity,"sleep","stop",200,
                 "stopped source=life ticks={} energy={} nutrition={} panic={} water={} rain={}", () -> new Object[]{

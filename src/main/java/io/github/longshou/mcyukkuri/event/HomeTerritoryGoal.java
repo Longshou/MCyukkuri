@@ -216,6 +216,8 @@ public final class HomeTerritoryGoal extends Goal implements MotorOwner {
 
     @Override public boolean canUse() {
         long now = body.level().getGameTime();
+        // A bout already owns this body (a keeper's puff over its heap): the territory warning must not talk over it.
+        if (body.groupInteraction().active()) return false;
         if (now < scanAt || !available() || !body.onGround()) return false;
         scanAt = now + 10;
         if (offence != null && offence.pile && !pileOffenceLive()) offence = null;
@@ -244,7 +246,7 @@ public final class HomeTerritoryGoal extends Goal implements MotorOwner {
 
     @Override public boolean canContinueToUse() {
         var current = home();
-        return active && available() && current != null && current.site.equals(home.site)
+        return active && !body.groupInteraction().active() && available() && current != null && current.site.equals(home.site)
                 && present(home, intruder) && elapsed < (nestVisit ? (aside != null ? NEST_VISIT : LOOK + PUFF + 1) : VISIT)
                 && !(intruder instanceof YukkuriEntity peer && (SocialDisposition.caringContact(body, peer) || FamilyNest.sameNest(body, peer)));
     }
@@ -447,7 +449,10 @@ public final class HomeTerritoryGoal extends Goal implements MotorOwner {
         if (!pileMode && !nestVisit && !yielded && elapsed >= LOOK && intruder.isAlive() && !nearHome(home, intruder)
                 && home.equals(home()) && nearHome(home, body) && body.family().adult())
             HomeClaim.declareHome(body, home.site);
-        if (offence != null && offence.actor == intruder) offence = null;
+        // An interruption before the look became a warning (an unrelated bout took the body) answered nothing: the same
+        // visitor is a fresh encounter when the body is free again, instead of being suppressed for the rest of the visit.
+        if (elapsed < LOOK) intruder = null;
+        else if (offence != null && offence.actor == intruder) offence = null;
         body.motor().cancel(this, "territory_ended");
         SurfaceApproach.stopWalking(body);
         active = false; pileMode = false; ram = null; child = null; aside = null;

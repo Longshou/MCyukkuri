@@ -249,15 +249,20 @@ public final class MouthOccupancy {
 
     /** Release one real stack at a time so a later refusal cannot repeat an already accepted drop. */
     public boolean releaseItems(Purpose purpose, int delay) {
-        while (!items(purpose).isEmpty()) {
-            var stack = stack(purpose);
-            var dropped = purpose == Purpose.PAPER ? releasePaperAtFeet(stack, delay) : ItemContact.releaseSupported(owner, stack, delay);
-            if (dropped == null) return false;
-            takeFirst(purpose);
-            GameplayLog.event(owner, "body", "mouth drop item={} count={} purpose={} drop={}", stack.getItem(),
-                    stack.getCount(), purpose, dropped.getUUID());
-        }
+        while (!items(purpose).isEmpty()) if (releaseFirst(purpose, delay) == null) return false;
         return true;
+    }
+
+    /** The first real held stack put on the ground, or null when there is none or the world refuses it. */
+    public ItemEntity releaseFirst(Purpose purpose, int delay) {
+        if (items(purpose).isEmpty()) return null;
+        var stack = stack(purpose);
+        var dropped = purpose == Purpose.PAPER ? releasePaperAtFeet(stack, delay) : ItemContact.releaseSupported(owner, stack, delay);
+        if (dropped == null) return null;
+        takeFirst(purpose);
+        GameplayLog.event(owner, "body", "mouth drop item={} count={} purpose={} drop={}", stack.getItem(),
+                stack.getCount(), purpose, dropped.getUUID());
+        return dropped;
     }
 
     /** A failed bedding placement gives up at the body's actual support, away from the mouth placement point. */

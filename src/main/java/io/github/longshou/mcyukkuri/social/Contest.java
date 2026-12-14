@@ -77,6 +77,8 @@ public final class Contest {
         String winLine();
         /** The verdict: the winner takes it the way an uncontested arrival would, the loser gives way and goes on. */
         void settle(YukkuriEntity body, boolean won, UUID rival);
+        /** A prize whose two sides can only measure themselves by the size of a puff (a den's food against its thief). */
+        default boolean puffOnly() { return false; }
     }
 
     private final YukkuriEntity first, second;
@@ -184,7 +186,7 @@ public final class Contest {
         YukkuriEntity higher = gap > 0 || gap == 0 && first.getUUID().compareTo(second.getUUID()) > 0 ? first : second;
         YukkuriEntity lower = higher == first ? second : first;
         boolean gentle = gentle(lower, higher, prize, relations);
-        Level level = ContestOdds.level(gap, heat, mayPush, fit, gentle);
+        Level level = prize.puffOnly() ? Level.PUFF_DECIDE : ContestOdds.level(gap, heat, mayPush, fit, gentle);
         // A yield goes to the needier body; the sumo's shove pushes with might, so its verdict must follow the same comparison.
         boolean firstWins = switch (level) {
             case POLITE_YIELD, COMPLAIN_YIELD -> higher == first;

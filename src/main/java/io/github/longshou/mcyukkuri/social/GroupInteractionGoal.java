@@ -141,6 +141,10 @@ public final class GroupInteractionGoal extends Goal {
     public boolean contest(YukkuriEntity rival, Contest.Prize prize) {
         if(rival.level()!=entity.level()||cooldown>0||rival.groupInteraction().cooldown>0||active()||rival.groupInteraction().active()
                 ||!contestant(entity)||!contestant(rival))return false;
+        // The bout must be runnable where the pair stands: an out-of-reach or out-of-sight rival would take both cooldowns and
+        // then fail the running bout's own validity before either side puffed.
+        if(entity.distanceToSqr(rival)>36||entity.isPassenger()||rival.isPassenger()
+                ||!entity.hasLineOfSight(rival)||entity.body().dying()||rival.body().dying())return false;
         boolean mayPush=Contest.mayPush(entity,rival);
         if(!reserve(rival,Kind.CONTEST))return false;
         bout.contest=Contest.begin(entity,rival,prize,mayPush);

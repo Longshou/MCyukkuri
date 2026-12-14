@@ -134,6 +134,8 @@ public final class EcologyPresentation {
                 : e.dailyLife().affectionNeed() >= 80 && fallback.equals("neutral") ? condition("lonely")
                 // A roaming band's members, calm and with nothing else on their faces, wear their own rough look instead of the plain one.
                 : fallback.equals("neutral") && BanditLook.restCondition(e) != null ? condition(BanditLook.restCondition(e)) : fallback;
+        // A band member hurrying to cover from the first drops is braced, not weeping; real fright and hurt come through other layers.
+        if (expression.equals("teary") && e.getBehaviorId().equals(Behaviors.RAIN_RUN) && BanditLook.restCondition(e) != null) expression = "braced_glare";
         return e.profile().dangerToYukkuri() ? Moments.predatorFace(expression) : e.mind().feeling().personal(e.getBehaviorId(), expression);
     }
     private EcologyPresentation() {}
