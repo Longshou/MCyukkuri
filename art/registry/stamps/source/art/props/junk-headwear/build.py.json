@@ -28,11 +28,11 @@
     "src/main/resources/assets/mcyukkuri/yukkuri": "22bd7990c18f"
   },
   "producers": {
-    "alice-appearance": "cd492ba87d4cb086",
+    "alice-appearance": "10422eb05eec8de4",
     "placement-fit": "107c74b3244c1a37",
-    "predator-assets": "36e0c7c79aef429b",
-    "rare-forms": "cc08a223225a1ae2",
-    "subspecies": "b18bef3b5d5950de"
+    "predator-assets": "b9edbf276651e404",
+    "rare-forms": "8f3125183e6e6e74",
+    "subspecies": "d780b4b78cf01e51"
   },
   "ledger": {
     "path": "art/props/junk-headwear/provenance.json",

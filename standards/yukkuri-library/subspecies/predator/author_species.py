@@ -1,8 +1,7 @@
 """Author both predator species (Remilia and Flandre) from the approved predator-redesign recipe.
 
 Owns remilia/flandre geometry, pixel-art swatches, ruby eyes, E10/E13 fanged mouths, numeric clips and BBModels.
-All non-curated mouths (including all E13 continuous mouths, derived afraid and remains) are generated directly from
-the live shared parts via fang_tile() so no predator face keeps a stale disconnected or white-box mouth.
+Only mouth parts with visible interiors take canines. The bite has its own authored mouth tile.
 """
 from pathlib import Path
 import base64
@@ -247,92 +246,50 @@ def recolor_ruby_eyes(atlas, eye_boxes, pal):
                 px[x0 + cx, y0 + cy] = outline if is_edge else (mid if cy >= h * 0.63 else iris)
 
 
-def fang_tile(tile):
-    """Overlay crisp 14x12 predator canines onto any shared mouth part (open or closed).
+def open_mouths():
+    """Atlas composition preserves the pixels, including those of legacy files named by a different hash."""
+    folder = LIB / 'expressions/parts'
+    parts = read(folder / 'catalog.json')['parts']
+    return {Image.open(folder / (stem + '.png')).convert('RGBA').tobytes()
+            for name, part in parts.items() if parts[part.get('frame_of', name)].get('open')
+            for stem in part['files']}
 
-    Idempotent when MOUTH_TEETH is already present. Open lips receive ivory canines clipped inside
-    the upper cavity corners; closed single-ink lips tuck two symmetric canines below the main
-    horizontal lip stroke (anchoring cleanly on cheek-crease mouths such as cheek_skew and mouth_full).
-    """
-    tile = tile.copy().convert('RGBA')
+
+def fang_tile(tile):
+    """Clip ivory canines to the upper corners of the visible cavity."""
     px = tile.load()
-    box = tile.getbbox()
-    if not box:
-        return tile
-    if any(c == fp.MOUTH_TEETH for _, c in (tile.getcolors(4096) or [])):
-        return tile
-    left, top, right, bottom = box
+    left, top, right, bottom = tile.getbbox()
     fill = {fp.MOUTH_CAVITY, fp.MOUTH_TONGUE, fp.MOUTH_SOFT_FILL, fp.MOUTH_TONGUE_HI, fp.MOUTH_DRY_MID}
     center = (left + right) // 2
-
-    if any(px[x, y] in fill for y in range(top, bottom) for x in range(left, right)):
-        best = None
-        for y in range(top, bottom):
-            l_in = [x for x in range(left, center) if px[x, y] in fill]
-            r_in = [x for x in range(right - 1, center - 1, -1) if px[x, y] in fill]
-            if not (l_in and r_in):
-                continue
-            lx, rx = l_in[0], r_in[0]
-            if best is None:
-                best = (y, lx, rx, l_in, r_in)
-            if rx - lx >= 2:
-                best = (y, lx, rx, l_in, r_in)
-                break
-        if best is not None:
-            y, lx, rx, l_in, r_in = best
-            px[lx, y] = fp.MOUTH_TEETH
-            px[rx, y] = fp.MOUTH_TEETH
-            l_big = len(l_in) >= 3 and y + 1 < bottom and px[lx, y + 1] in fill
-            r_big = len(r_in) >= 3 and y + 1 < bottom and px[rx, y + 1] in fill
-            if l_big and r_big and (rx - lx) >= 4:
-                px[lx + 1, y] = px[lx, y + 1] = fp.MOUTH_TEETH
-                px[rx - 1, y] = px[rx, y + 1] = fp.MOUTH_TEETH
-            return tile
-        for sign in (-1, 1):
-            half = range(left, center) if sign < 0 else range(right - 1, center - 1, -1)
-            for y in range(top, bottom):
-                inside = [x for x in half if px[x, y] in fill]
-                if inside:
-                    px[inside[0], y] = fp.MOUTH_TEETH
-                    break
-        return tile
-
-    row_counts = {y: sum(1 for x in range(left, right) if px[x, y][3]) for y in range(top, bottom)}
-    lip_row = max(row_counts, key=lambda y: (row_counts[y], -y))
-    col_span = {}
-    for x in range(left, right):
-        ys = [y for y in range(top, bottom) if px[x, y][3]]
-        if ys:
-            col_span[x] = (ys[0], ys[-1])
-    crease_xs = {x for x, (y0, y1) in col_span.items()
-                 if y1 - y0 >= 3 and (y0 <= lip_row - 2 or y1 >= lip_row + 2)}
-    lip_xs = sorted(x for x in col_span if x not in crease_xs)
-    if len(lip_xs) < 4:
-        lip_xs = sorted(col_span)
-    l_left, l_right = lip_xs[0], lip_xs[-1] + 1
-    l_width = l_right - l_left
-
-    if l_width <= 4:
-        tooth_cols = [(-1, l_left), (1, l_right - 1)]
-    elif crease_xs:
-        tooth_cols = [(-1, l_left + 1), (1, l_right - 1)]
-    else:
-        tooth_cols = [(-1, l_left + 1), (1, l_right - 2)]
-
-    for sign, x in tooth_cols:
-        stroke = [y for y in range(top, bottom) if px[x, y][3] and (not crease_xs or abs(y - lip_row) <= 1)]
-        if not stroke:
-            stroke = [y for y in range(top, bottom) if px[x, y][3]]
-        if not stroke:
+    best = None
+    for y in range(top, bottom):
+        l_in = [x for x in range(left, center) if px[x, y] in fill]
+        r_in = [x for x in range(right - 1, center - 1, -1) if px[x, y] in fill]
+        if not (l_in and r_in):
             continue
-        y = min(stroke[-1] + 1, tile.height - 2)
-        ink = px[x, stroke[-1]]
-        if ink == fp.MOUTH_TEETH:
-            ink = fp.MOUTH_OPEN_INK
-        px[x, y] = fp.MOUTH_TEETH
-        px[x, y + 1] = ink
-        if 0 <= x + sign < tile.width and not px[x + sign, y][3]:
-            px[x + sign, y] = ink
+        lx, rx = l_in[0], r_in[0]
+        if best is None:
+            best = (y, lx, rx, l_in, r_in)
+        if rx - lx >= 2:
+            best = (y, lx, rx, l_in, r_in)
+            break
+    if best is not None:
+        y, lx, rx, l_in, r_in = best
+        px[lx, y] = fp.MOUTH_TEETH
+        px[rx, y] = fp.MOUTH_TEETH
+        l_big = len(l_in) >= 3 and y + 1 < bottom and px[lx, y + 1] in fill
+        r_big = len(r_in) >= 3 and y + 1 < bottom and px[rx, y + 1] in fill
+        if l_big and r_big and (rx - lx) >= 4:
+            px[lx + 1, y] = px[lx, y + 1] = fp.MOUTH_TEETH
+            px[rx - 1, y] = px[rx, y + 1] = fp.MOUTH_TEETH
+        return tile
+    for sign in (-1, 1):
+        half = range(left, center) if sign < 0 else range(right - 1, center - 1, -1)
+        for y in range(top, bottom):
+            inside = [x for x in half if px[x, y] in fill]
+            if inside:
+                px[inside[0], y] = fp.MOUTH_TEETH
+                break
     return tile
 
 
@@ -352,23 +309,21 @@ def variant_recipe(shared, ident):
         label=variant['label'],
         wing_type=variant['wing_type'],
         fang_mouths=mouths,
+        open_parts=open_mouths(),
         palette=shared['palette'] | variant['palette'],
         wing=shared['wing'] | variant['wing'],
     )
 
 
 def style_mouth_box(atlas, mouth_box, recipe, preset_id=None):
-    """Apply curated predator open mouth (by preset_id or canonical shared-part RGBA hash) or fang_tile()."""
-    if preset_id and preset_id in recipe['fang_mouths']:
-        tile = fp.draw_grid(recipe['fang_mouths'][preset_id])
-    else:
-        raw = atlas.crop(mouth_box).resize(fp.SLOT_SIZES['face_mouth'], Image.Resampling.NEAREST)
-        raw_sha = hashlib.sha256(raw.tobytes()).hexdigest()[:16]
-        override_name = recipe.get('open_mouth_part_map', {}).get(raw_sha)
-        if override_name and override_name in recipe['fang_mouths']:
-            tile = fp.draw_grid(recipe['fang_mouths'][override_name])
-        else:
-            tile = fang_tile(raw)
+    """Only a shared open mouth can be replaced with a curated tile or receive inset fangs."""
+    raw = atlas.crop(mouth_box).resize(fp.SLOT_SIZES['face_mouth'], Image.Resampling.NEAREST)
+    if raw.tobytes() not in recipe['open_parts']:
+        return atlas
+    raw_sha = hashlib.sha256(raw.tobytes()).hexdigest()[:16]
+    mouths = recipe['fang_mouths']
+    name = preset_id if preset_id in mouths else recipe['open_mouth_part_map'].get(raw_sha)
+    tile = fp.draw_grid(mouths[name]) if name else fang_tile(raw)
     if tile.size != fp.SLOT_SIZES['face_mouth'] or any(
         c[3] and c not in fp.ALLOWED_MOUTH_COLORS for _, c in (tile.getcolors(4096) or [])
     ):
@@ -380,7 +335,7 @@ def style_mouth_box(atlas, mouth_box, recipe, preset_id=None):
 
 
 def apply_fangs(atlas, ident):
-    """Apply predator fangs directly onto the runtime mouth box (used by derived/faces.py and remains/build.py)."""
+    """Style the shared mouth on a remains atlas."""
     shared = read(HERE / 'species.json')
     if ident not in shared['variants']:
         return atlas
@@ -1316,7 +1271,12 @@ def compose_assembled_atlas(base_atlas, preset_id, recipe, face_boxes, preset_in
             if slot.startswith('face_blush_'):
                 blush_expected[slot] = crop.tobytes()
 
-    style_mouth_box(atlas, face_boxes['face_mouth'], recipe, preset_id=preset_id)
+    box = face_boxes['face_mouth']
+    if preset_id == 'biting':
+        bite = fp.draw_grid(recipe['fang_mouths'][preset_id])
+        atlas.paste(bite.resize((box[2]-box[0], box[3]-box[1]), Image.Resampling.NEAREST), box[:2])
+    else:
+        style_mouth_box(atlas, box, recipe, preset_id=preset_id)
     recolor_ruby_eyes(atlas, [face_boxes['face_eye_left'], face_boxes['face_eye_right']], recipe['palette'])
     atlas = fp.recolor_brows(atlas, recipe['id'])
 

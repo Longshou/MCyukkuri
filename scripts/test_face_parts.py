@@ -283,11 +283,23 @@ class FacePartsCheckTests(unittest.TestCase):
             self.assertTrue(matches, f'STD_PARTS[{name!r}] ({prefix}) does not resolve to any catalog entry')
 
         fp_map = cfp.face_parts(ROOT)
-        self.assertEqual(len(fp_map), 88)
+        self.assertEqual(len(fp_map), 90)
         for fid, slots in fp_map.items():
             self.assertEqual(set(slots), {'eye', 'brow', 'blush', 'tear', 'mouth', 'effect'})
             for slot, pid in slots.items():
                 self.assertIsNotNone(pid, f'{fid}:{slot} unresolved in catalog')
+
+    def test_open_flag_requires_a_mouth_and_boolean(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            lib, _ = make_clean_fixture(root)
+            path = lib / 'expressions/parts/catalog.json'
+            catalog = cfp.load_catalog(lib)
+            catalog['parts']['eye.open']['open'] = True
+            catalog['parts']['mouth.neutral']['open'] = 'yes'
+            path.write_text(json.dumps(catalog), encoding='utf-8')
+            errors = [f['subject'] for f in cfp.run(root) if f['rule'] == 'catalog-schema']
+            self.assertCountEqual(errors, ['eye.open', 'mouth.neutral'])
 
     def test_round5_case_a_endure_clenched_mouth(self):
         with tempfile.TemporaryDirectory() as td:

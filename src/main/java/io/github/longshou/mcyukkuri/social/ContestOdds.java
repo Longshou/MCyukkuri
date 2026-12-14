@@ -169,13 +169,29 @@ public final class ContestOdds {
         return energy < FIGHT_ENERGY || healthRatio <= FIGHT_HEALTH - .1;
     }
 
-    /** How a body that is out-puffed shows it, and how it then gives way: worn out, frightened (timid or afraid of the rival), or a bold body's harsh or plain sulk. */
-    public enum Yield { WINDED, AFRAID, HARSH, SULK }
+    /**
+     * The widest a body's footprint grows at puff size {@code size} (1..{@link #PUFF_SIZES}): the puff clip's peak scale (1.14) at each
+     * row's intensity (0.70, 1.15, 1.65, 2.20 in {@code anger_contest_puff_1..4}), the same factor the model shows (1.10 to 1.31).
+     */
+    public static double puffScale(int size) {
+        return 1 + .14 * PUFF_INTENSITY[size - 1];
+    }
 
-    public static Yield puffYield(boolean winded, int boldness, int friendliness, int selfControl, int fearOfRival) {
-        if (winded) return Yield.WINDED;
-        if (!defiant(boldness) || fearOfRival >= 15) return Yield.AFRAID;
-        return selfControl < 50 || friendliness < 45 ? Yield.HARSH : Yield.SULK;
+    private static final double[] PUFF_INTENSITY = {.70, 1.15, 1.65, 2.20};
+
+    /** The centre distance at which two bodies, each swollen to its own biggest puff, still stand clear of each other by {@link #PUFF_ROOM}. */
+    public static double puffStand(double widthA, int capA, double widthB, int capB) {
+        return (widthA * puffScale(capA) + widthB * puffScale(capB)) * .5 + PUFF_ROOM;
+    }
+
+    /** The clear air kept between two swollen bodies (hair, ribbons and the brim stand a little beyond the body). */
+    static final double PUFF_ROOM = .15;
+
+    /** How a body that is out-puffed gives way: worn out (it pants), or cowed by the bigger puff (every other body; a bold one only words it more proudly). */
+    public enum Yield { WINDED, AFRAID }
+
+    public static Yield puffYield(boolean winded) {
+        return winded ? Yield.WINDED : Yield.AFRAID;
     }
 
     /** Whether a body is sound enough to trade real blows without nearing the give-up line. */

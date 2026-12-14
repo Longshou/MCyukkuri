@@ -89,9 +89,14 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     Encounter encounter;
     private Entity waitFor;
     private boolean holding;
-    /** Back on its own walk after giving way: the body turns on the spot first ({@link #aim}); the ticks it has been turning. */
+    /** Back on its own walk after giving way, or newly off a planted face-off ({@link #armFaceFirst}): the body turns on the
+     *  spot first ({@link #aim}); the ticks it has been turning. */
     private boolean faceFirst;
     private int faceFirstTicks;
+    /** Set by {@link #armFaceFirst} when a planted stance (a contest face-off) ends; consumed by the very next fresh route
+     *  within {@link #FACE_FIRST_ARM_WINDOW} ticks, so a stale arm never reaches an unrelated later walk. */
+    private long faceFirstArmedAt = Long.MIN_VALUE;
+    private static final int FACE_FIRST_ARM_WINDOW = 10;
     /** The body whose encounter with this one failed: not met again by encounter until their lines stop crossing. */
     Entity shunned;
     /** A walk given up for a body holding it up: not made again until the walk or that body changes ({@link #giveUp}). */
@@ -262,7 +267,13 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         // Vanilla sameAs compares nodes only, not the requested target or search accuracy.
         path=null;
         if(!super.moveTo(requested,speed)){stop();return false;}
-        if(!retreat)((YukkuriEntity)mob).resumeTrip();
+        if(!retreat){
+            ((YukkuriEntity)mob).resumeTrip();
+            // Only a route that was explicitly armed (just off a planted face-off) turns fully to its first heading before it
+            // steps; an ordinary fresh route (a chase re-issue, a changed target) keeps walking exactly as before.
+            if(faceFirstArmedAt!=Long.MIN_VALUE&&level.getGameTime()-faceFirstArmedAt<=FACE_FIRST_ARM_WINDOW){faceFirst=true;faceFirstTicks=0;}
+            faceFirstArmedAt=Long.MIN_VALUE;
+        }
         walkingTarget=requested.getTarget();walkingQuery=planned==null?query(0):planned;gaitCheckPos=null;gaitCheckTick=0;
         timeoutCachedNode=Vec3i.ZERO;timeoutTimer=0;timeoutLimit=0;lastTimeoutCheck=level.getGameTime();
         hasDelayedRecomputation=false;stalled=false;resetBlock();
@@ -271,7 +282,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
 
     @Override public void stop(){
         super.stop();gaitCheckPos=null;gaitCheckTick=0;walkingTarget=null;walkingQuery=null;hasDelayedRecomputation=false;stalled=false;resetBlock();
-        retreating=false;contactPeer=null;
+        retreating=false;contactPeer=null;faceFirst=false;faceFirstTicks=0;faceFirstArmedAt=Long.MIN_VALUE;
     }
 
     /** Rebuild the installed destination, never the last point inspected by a different goal. */
@@ -719,6 +730,11 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         if (path != null && !path.isDone()) recomputePath();
     }
 
+    /** A body just stood planted in a face-off (a contest) and is about to walk off: the very next fresh route within
+     *  {@link #FACE_FIRST_ARM_WINDOW} ticks turns fully to its heading before stepping, instead of chasing a noisy near-zero
+     *  heading while it barely moves. One-shot; stale if nothing walks it off in time. */
+    public void armFaceFirst() { faceFirstArmedAt = level.getGameTime(); }
+
     /** The walk is about {@code other}: it stands at the walk's goal (to be fed, met, carried), so the two are not meeting head-on by chance. */
     boolean walksTo(YukkuriEntity other) {
         return aimed != null && partner(footprint(other), goal(aimed), Occupancy.foot(mob.getBbWidth()));
@@ -819,7 +835,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
                     // A half turn at the body's own rate is all the turn can take: a longer one is something else holding the body's yaw.
                     faceFirst = false;
                     GameplayLog.event(walker, "move", "turn first given up ticks={} at={} toward={}", faceFirstTicks, GameplayLog.at(at), Math.round(toward));
-                } else { SurfaceApproach.turnInPlace(walker, toward); return at; }
+                } else { SurfaceApproach.faceHold(walker, toward); return at; }
             }
         }
         double clear = Occupancy.foot(mob.getBbWidth());

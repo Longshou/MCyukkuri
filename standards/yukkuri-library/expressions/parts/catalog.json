@@ -1239,6 +1239,7 @@
   },
   "mouth.snarl": {
    "slot": "mouth",
+   "open": true,
    "files": [
     "a50bbacb884a33632a90"
    ],
@@ -1284,10 +1285,9 @@
   "mouth.cheek_skew": {
    "slot": "mouth",
    "files": [
-    "e16b6982e260ec6dbfc5"
+    "61ac08875a8a39ebd765"
    ],
    "fits": [
-    "chew",
     "distaste"
    ],
    "intensity": [
@@ -1302,12 +1302,35 @@
     "rapture",
     "terror"
    ],
-   "desc": "skewed closed mouth pushed to one cheek; reads as chewing closed or grimacing at bad taste"
+   "desc": "skewed closed mouth pushed to one cheek in distaste"
   },
   "mouth.cheek_stuffed": {
    "slot": "mouth",
    "files": [
     "561e125e609865e0cd1c"
+   ],
+   "fits": [
+    "chew",
+    "hold"
+   ],
+   "intensity": [
+    0,
+    1
+   ],
+   "forbid": [
+    "dead",
+    "dying",
+    "grief",
+    "rage",
+    "rapture",
+    "terror"
+   ],
+   "desc": "closed line with curved stuffed cheek on one side; reads as holding food in the mouth"
+  },
+  "mouth.cheek_worried": {
+   "slot": "mouth",
+   "files": [
+    "75895f20439994b493f3"
    ],
    "fits": [
     "hold"
@@ -1324,10 +1347,11 @@
     "rapture",
     "terror"
    ],
-   "desc": "closed line with curved stuffed cheek on one side; reads as holding food in the mouth"
+   "desc": "closed mouth with a splayed cheek fold for worried food carry"
   },
   "mouth.chew": {
    "slot": "mouth",
+   "open": true,
    "files": [
     "d55b94fc193c02533c60"
    ],
@@ -1355,6 +1379,7 @@
   },
   "mouth.clenched_wince": {
    "slot": "mouth",
+   "open": true,
    "files": [
     "28358a070c5169ab193c"
    ],
@@ -1410,6 +1435,7 @@
   },
   "mouth.cry_tongue_out": {
    "slot": "mouth",
+   "open": true,
    "files": [
     "4641e566af1df7adbc1b"
    ],
@@ -1437,6 +1463,7 @@
   },
   "mouth.cry_wide": {
    "slot": "mouth",
+   "open": true,
    "files": [
     "a50ca66ac0280367c419"
    ],
@@ -1470,6 +1497,7 @@
   },
   "mouth.dead_tongue": {
    "slot": "mouth",
+   "open": true,
    "files": [
     "d8bf7872176635d11bb0"
    ],
@@ -1497,6 +1525,7 @@
   },
   "mouth.dry_open_hollow": {
    "slot": "mouth",
+   "open": true,
    "files": [
     "b7537052bd0ddb13d001"
    ],
@@ -1523,6 +1552,7 @@
   },
   "mouth.flat_grimace_open": {
    "slot": "mouth",
+   "open": true,
    "files": [
     "3bed1f72d308891d0f4b"
    ],
@@ -1591,6 +1621,7 @@
   },
   "mouth.frown_open_small": {
    "slot": "mouth",
+   "open": true,
    "files": [
     "b50459080fb6a93c1efd"
    ],
@@ -1618,6 +1649,7 @@
   },
   "mouth.frown_open_wide": {
    "slot": "mouth",
+   "open": true,
    "files": [
     "4d947eb5497296e9bd65"
    ],
@@ -1670,6 +1702,7 @@
   },
   "mouth.gasp_oval_wide": {
    "slot": "mouth",
+   "open": true,
    "files": [
     "8dfe7419494560173348"
    ],
@@ -1695,6 +1728,7 @@
   },
   "mouth.grimace_open_small": {
    "slot": "mouth",
+   "open": true,
    "files": [
     "60fae3ae34a17be5cde8"
    ],
@@ -1719,6 +1753,7 @@
   },
   "mouth.lap_tongue": {
    "slot": "mouth",
+   "open": true,
    "files": [
     "7bd655ae9fbc611ca66e"
    ],
@@ -1768,6 +1803,7 @@
   },
   "mouth.neutral": {
    "slot": "mouth",
+   "open": true,
    "files": [
     "a7b8b23ed01c7bf82df3"
    ],
@@ -1791,6 +1827,7 @@
   },
   "mouth.open_oval_wide": {
    "slot": "mouth",
+   "open": true,
    "files": [
     "561dbc71858458c6edf9"
    ],
@@ -1815,6 +1852,7 @@
   },
   "mouth.open_smile": {
    "slot": "mouth",
+   "open": true,
    "files": [
     "288585a94cbd62122fb1"
    ],
@@ -1851,6 +1889,7 @@
   },
   "mouth.pant_open": {
    "slot": "mouth",
+   "open": true,
    "files": [
     "242187eb63ea533a268c"
    ],
@@ -1901,11 +1940,9 @@
   "mouth.puff": {
    "slot": "mouth",
    "files": [
-    "2ac0998b079e19a52e85"
+    "79524c304e1e9684cdaa"
    ],
    "fits": [
-    "effort",
-    "hold",
     "threat"
    ],
    "intensity": [
@@ -1923,7 +1960,58 @@
     "plain",
     "playful"
    ],
-   "desc": "continuous taut arched warm-brown puffed mouth; reads as puffing threat or focused pursed effort"
+   "desc": "tight puckered lips on the closed-eye puff"
+  },
+  "mouth.puff_open": {
+   "slot": "mouth",
+   "files": [
+    "218a583d7396d0e6d8c0"
+   ],
+   "fits": [
+    "threat"
+   ],
+   "intensity": [
+    1,
+    3
+   ],
+   "forbid": [
+    "affection",
+    "asleep",
+    "content",
+    "dead",
+    "delight",
+    "dying",
+    "glad",
+    "plain",
+    "playful"
+   ],
+   "desc": "curved cheek folds bracketing a level sealed lip for an open-eyed puff"
+  },
+  "mouth.pursed": {
+   "slot": "mouth",
+   "files": [
+    "f8aab6870cbc78ff6391"
+   ],
+   "fits": [
+    "effort",
+    "hold"
+   ],
+   "intensity": [
+    1,
+    3
+   ],
+   "forbid": [
+    "affection",
+    "asleep",
+    "content",
+    "dead",
+    "delight",
+    "dying",
+    "glad",
+    "plain",
+    "playful"
+   ],
+   "desc": "short level warm-brown seam pressed shut for effort or holding on"
   },
   "mouth.small_arch_frown": {
    "slot": "mouth",
@@ -1950,6 +2038,7 @@
   },
   "mouth.small_o_pink": {
    "slot": "mouth",
+   "open": true,
    "files": [
     "d9daf979e2c947b8ee45"
    ],
@@ -1972,6 +2061,7 @@
   },
   "mouth.small_o_sleep": {
    "slot": "mouth",
+   "open": true,
    "files": [
     "bf1f31aab5850332bb60"
    ],
@@ -1997,6 +2087,7 @@
   },
   "mouth.small_oval_soft": {
    "slot": "mouth",
+   "open": true,
    "files": [
     "277652c84827edc40839"
    ],
@@ -2022,6 +2113,7 @@
   },
   "mouth.small_slack_open": {
    "slot": "mouth",
+   "open": true,
    "files": [
     "dc95ca80dc92ff1e9657"
    ],
@@ -2151,6 +2243,7 @@
   },
   "mouth.tongue_blep": {
    "slot": "mouth",
+   "open": true,
    "files": [
     "978f9587fc55c9b7eeae"
    ],
@@ -2178,7 +2271,7 @@
   "mouth.waver": {
    "slot": "mouth",
    "files": [
-    "85c45a82f88c5a8352fb"
+    "7ffad101f0d0c6fa735b"
    ],
    "fits": "*",
    "intensity": [
@@ -2221,6 +2314,7 @@
   },
   "mouth.wide_ecstatic_grin": {
    "slot": "mouth",
+   "open": true,
    "files": [
     "bfc7074f0903a6740c56"
    ],
@@ -2250,6 +2344,7 @@
   },
   "mouth.yawn_open": {
    "slot": "mouth",
+   "open": true,
    "files": [
     "b07b7d092167f46075f6"
    ],

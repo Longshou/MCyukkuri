@@ -116,18 +116,6 @@
   "side_degrees": 12,
   "shell_side_degrees": 5,
   "stretch_height": 0.12,
-  "derived_mouth_from": "reimu",
-  "blush_tint": [
-    236,
-    120,
-    132
-  ],
-  "blush_tint_weight": 0.65,
-  "blush_shine": [
-    255,
-    236,
-    226
-  ],
   "actions": [
     "puff",
     "side_bend",

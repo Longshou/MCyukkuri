@@ -154,13 +154,13 @@
     "src/main/resources/assets/mcyukkuri/textures/entity/reimu": "90bca060522b"
   },
   "producers": {
-    "alice-appearance": "cd492ba87d4cb086",
-    "ecology-expressions": "1b93cba90d854280",
-    "motion-corrections": "5e3d20ed61b29f8a",
+    "alice-appearance": "10422eb05eec8de4",
+    "ecology-expressions": "7dcbe26731f080f5",
+    "motion-corrections": "b0ad562005532f9f",
     "placement-fit": "107c74b3244c1a37",
-    "predator-assets": "36e0c7c79aef429b",
-    "rare-forms": "cc08a223225a1ae2",
-    "subspecies": "b18bef3b5d5950de"
+    "predator-assets": "b9edbf276651e404",
+    "rare-forms": "8f3125183e6e6e74",
+    "subspecies": "d780b4b78cf01e51"
   },
   "untraced": [
     "java"
@@ -168,8 +168,8 @@
   "ledger": {
     "path": "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/manifest.json",
     "kind": "hair_wounds",
-    "blob": "554fb4603797be8006bd0cd396c484e1933a6561",
-    "inputs_digest": "b1a0b04733bb97e4a76ec9fee8c33fa7b69236643a558959f173fed6a6788853",
-    "outputs_digest": "339773aaeded3a56e77c95049cbd693b26d16b59d6b2e1ed945341375de86fe8"
+    "blob": "294f0f4bcc2533f0ba9b48c214f84c9be267d6af",
+    "inputs_digest": "8a334abd9d8bc4ff4a852b73ddcdb3f85849ed014876a6a49d178eccdae5e928",
+    "outputs_digest": "2966b16e4d853563cfe8e5190ab08a8872b7a1c35932626e7accfd5a8a2398e6"
   }
 }

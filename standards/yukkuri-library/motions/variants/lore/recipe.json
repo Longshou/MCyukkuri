@@ -23,6 +23,7 @@
     "sumo": {"clips": ["sumo_ready", "sumo_shove", "sumo_push_out", "sumo_win"], "braid_follow": true},
     "offering": {"clips": ["offer_plea", "offer_split"], "braid_follow": true},
     "predator-pin": {"clips": ["pinned_struggle"], "braid_follow": true},
+    "brim-huddle": {"clips": ["kid_brim_huddle"], "braid_follow": true},
     "knockdown": {"clips": ["supine_slide", "supine_getup"]},
     "aquatic": {"clip_source": "aquatic_tools.py", "clip_field": "EXPORT_CLIPS"}
   },
@@ -86,11 +87,11 @@
       "drool",
       "neutral"
     ],
-    "chewing_closed": [
+    "mouth_full": [
       "neutral"
     ],
     "puff": [
-      "chewing_closed",
+      "pursed",
       "cry",
       "angry"
     ],
@@ -899,7 +900,7 @@
         [
           0.55,
           1.3,
-          "chewing_closed"
+          "pursed"
         ],
         [
           1.3,
@@ -928,7 +929,7 @@
         [
           0.55,
           1.05,
-          "chewing_closed"
+          "mouth_full"
         ],
         [
           1.05,
@@ -1013,7 +1014,7 @@
         [
           0,
           0.8,
-          "chewing_closed"
+          "pursed"
         ],
         [
           0.8,
@@ -1042,6 +1043,8 @@
       "requires": ["aquatic_marisa"],
       "height": 0.95,
       "width": 1.025,
+      "anchor": [-2.0, 3.0, -1.24],
+      "twist": 0.5,
       "faces": [
         [
           0,
@@ -1049,7 +1052,7 @@
           "neutral"
         ]
       ],
-      "lore": "EH22-005 braid-held stick (the real vanilla stick she picked up; yukkuri make no tools); N09 mouth-held stick is a documented alternative. Project design: the braid tuft wraps the stick's top; the power half (markers power_start..power_end) draws the lower end aft through the water, the blade in from the catch to the finish (aquatic_tools.stroke) with a small root swing (braid_sweep) and the lower braid turning after the stick, the recovery curls the tail further out (braid_raise, a share of paddle_shared.curl), lifting the stick out and swinging it forward. Body pitch -5..+1.5, roll <= 1, a shoulder yaw twist and a drive squash leading the braid by body_lead_seconds. Braid bend and the hull gate: contact-safe/README.md.",
+      "lore": "EH22-005 braid-held stick (the real vanilla stick she picked up; yukkuri make no tools); N09 mouth-held stick is a documented alternative. Project design: the braid tuft wraps the stick's top; the power half (markers power_start..power_end) draws the lower end aft through the water, the blade in from the catch to the finish (aquatic_tools.stroke) with a small root swing (braid_sweep) and the lower braid turning after the stick, the recovery curls the tail further out (braid_raise, a share of paddle_shared.curl), lifting the stick out and swinging it forward. Body pitch -5..+1.5, roll <= 1, a shoulder yaw twist (`twist` of -7..+6 degrees) and a drive squash leading the braid by body_lead_seconds; her non-braid side keeps its place through the stroke (user 12-08, PD-09: a young may huddle on the brim against it while she rows home in the rain; kid_brim_huddle): her seat slides across a little so the point `anchor` (model units from her root pivot, aquatic_tools.held_side) holds still. Braid bend and the hull gate: contact-safe/README.md.",
       "triggers": [
         "server surface route has a real stick and a waypoint"
       ],
@@ -1116,7 +1119,7 @@
           "neutral"
         ]
       ],
-      "lore": "Project design (user 2026-11-05 feedback 8: rowing without a stick the braid must really touch the water): boat_paddle's stroke with the bare braid. Seated low in the basin her braid only reaches the water beyond the brim when she leans out to her braid side (`lean` degrees of roll, her pitch scaled by `pitch_share` so the two stay within 12; `lean_out` an [x, z] shift that way and a little forward, so her rear hair stays off the basin wall) and draws the braid taut over the brim (`lean_stretch`, up to that share longer along it, as hat.py stretches it), from the catch through the pull. The tuft end follows `braid_path` as one closed curve (`braid_curve` loop): from the shared boat rest tuck out and down into the water at the catch (power_start), drawn aft under the hull's waterline (`stroke.water` hull: hull_forms, the waterline boat_paddle's blade aims under; at least half `stroke.depth` under through the whole power half) to the finish (power_end), lifted out and swung back to the rest tuck. The loop's seam (t=0) is the rest tuck with her upright, so a drift turn hands over without a jump. Markers `contact` and `stroke` are where the tuft really enters and leaves the water (aquatic_tools.stroke_gate); hull_gate keeps the braid out of the hull.",
+      "lore": "Project design (user 2026-11-05 feedback 8: rowing without a stick the braid must really touch the water): boat_paddle's stroke with the bare braid. Seated low in the basin her braid only reaches the water beyond the brim when she leans out to her braid side (`lean` degrees of roll, her pitch scaled by `pitch_share` so the two stay within 12; `lean_out` z a shift forward, so her rear hair stays off the basin wall) and draws the braid taut over the brim (`lean_stretch`, up to that share longer along it, as hat.py stretches it), from the catch through the pull. Her non-braid side holds still meanwhile (user 12-08, PD-09: a young may huddle on the brim against it while she rows home in the rain; kid_brim_huddle): she leans out over it like a hinge, her seat sliding across so that side keeps its place (`anchor`, model units from her root pivot: the point aquatic_tools.held_side keeps in place, fitted so her flank where a brim young leans moves least), her shoulder twist is `twist` of the full -7..+6 degrees, and the tuft strokes `lean_out` x out from her upright seat whatever her seat does, so the braid still reaches deep enough and clears the brim. The tuft end follows `braid_path` as one closed curve (`braid_curve` loop): from the shared boat rest tuck out and down into the water at the catch (power_start), drawn aft under the hull's waterline (`stroke.water` hull: hull_forms, the waterline boat_paddle's blade aims under; at least half `stroke.depth` under through the whole power half) to the finish (power_end), lifted out and swung back to the rest tuck. The loop's seam (t=0) is the rest tuck with her upright, so a drift turn hands over without a jump. Markers `contact` and `stroke` are where the tuft really enters and leaves the water (aquatic_tools.stroke_gate); hull_gate keeps the braid out of the hull.",
       "triggers": [
         "server surface route without a stick (Paddle, bare braid)"
       ],
@@ -1130,9 +1133,11 @@
       "lean": 10.5,
       "pitch_share": 0.1,
       "lean_out": [
-        0.2,
+        1.2,
         -1.2
       ],
+      "anchor": [-7.7, 2.5, 0.5],
+      "twist": 0.5,
       "braid_path": [
         [
           0,
@@ -1174,7 +1179,7 @@
         "tip": "braid"
       },
       "base_pose": "boat_steady",
-      "lean_stretch": 1.12
+      "lean_stretch": 1.25
     },
     "bank_beckon": {
       "label": "岸边用辫子拨水",
@@ -1318,7 +1323,7 @@
         [
           0.55,
           1.05,
-          "chewing_closed"
+          "mouth_full"
         ],
         [
           1.05,
@@ -1347,7 +1352,7 @@
         [
           0.2,
           0.4,
-          "chewing_closed"
+          "mouth_full"
         ],
         [
           0.4,
@@ -1357,7 +1362,7 @@
         [
           0.6,
           0.8,
-          "chewing_closed"
+          "mouth_full"
         ],
         [
           0.8,
@@ -1367,7 +1372,7 @@
         [
           1,
           1.2,
-          "chewing_closed"
+          "mouth_full"
         ]
       ],
       "lore": "food in the dry hat; conservative seated movement, avoiding EH22-008 dangerous overreaching",
@@ -1445,38 +1450,33 @@
       "faces": [
         [
           0,
-          0.1,
+          0.2,
           "chewing"
         ],
         [
-          0.1,
-          0.3,
-          "chewing_closed"
+          0.2,
+          0.4,
+          "mouth_full"
         ],
         [
-          0.3,
-          0.5,
+          0.4,
+          0.6,
           "chewing"
         ],
         [
-          0.5,
-          0.7,
-          "chewing_closed"
+          0.6,
+          0.8,
+          "mouth_full"
         ],
         [
-          0.7,
-          0.9,
+          0.8,
+          1,
           "chewing"
         ],
         [
-          0.9,
-          1.1,
-          "chewing_closed"
-        ],
-        [
-          1.1,
+          1,
           1.2,
-          "chewing"
+          "mouth_full"
         ]
       ],
       "lore": "むーしゃむーしゃ (L03 word form; chewing faces from the project's eating stages)",
@@ -1503,7 +1503,7 @@
       "bite_pitch": -6,
       "roll": -4,
       "end_lean": -8,
-      "faces": [[0, 0.5, "look_down"], [0.5, 1.0, "open_smile"], [1.0, 1.5, "chewing"], [1.5, 61.9, "chewing_closed"]],
+      "faces": [[0, 0.5, "look_down"], [0.5, 1.0, "open_smile"], [1.0, 1.5, "chewing"], [1.5, 61.9, "mouth_full"]],
       "mouth_comp": {"pitch": 10, "forward": 0.01, "sink": 0.02},
       "root_weight": 1.35,
       "braid_keys": [
@@ -1705,7 +1705,7 @@
       "yank_hop": 0.015,
       "end_lean": -8,
       "mouth_comp": {"pitch": 10, "forward": 0.01, "sink": 0.02},
-      "faces": [[0, 0.62, "open_smile"], [0.62, 1.7, "pursed"], [1.7, 62.5, "chewing_closed"]],
+      "faces": [[0, 0.62, "open_smile"], [0.62, 62.5, "pursed"]],
       "variants": {
         "marisa": {
           "match": ["marisa", "marisa_face", "marisa_tsumuri"],
@@ -2460,7 +2460,7 @@
         [
           0.5,
           1.0,
-          "chewing_closed"
+          "mouth_full"
         ],
         [
           1.0,
@@ -2913,7 +2913,7 @@
         [
           0,
           0.9,
-          "chewing_closed"
+          "pursed"
         ],
         [
           0.9,
@@ -4123,6 +4123,38 @@
         ]
       ]
     },
+    "boat_shelter": {
+      "label": "帽船护住孩子",
+      "duration": 7.2,
+      "loop": true,
+      "requires": ["aquatic_marisa"],
+      "height": 0.95,
+      "width": 1.03,
+      "turn": 12,
+      "look_down": -2,
+      "seat_shift": [0.4, 0.0],
+      "breath_seconds": 2.4,
+      "breath": 0.01,
+      "answer": {"start": 5.0, "down": 5.5, "hold": 6.1, "back": 6.7, "pitch": -2.5},
+      "markers": {"glance": 5.4},
+      "faces": [
+        [0, 7.2, "confused_small"]
+      ],
+      "lore": "Project design (user 12-08 on PD-09, the parent's half of kid_brim_huddle): what she plays instead of boat_drift while a young huddles on the brim at her non-braid side (model -X), between her strokes home. Seated at the stern seat she turns 12 degrees to it and looks 2 degrees down, upright, and only breathes on the young's clock (7.2 s, 2.4 s breaths); when it looks up at her (marker `glance`) she bows 2.5 degrees more to it, then back (a bow only: any turn of her body would swing the side it leans on). No bob, sway or roll, so the side it leans on stays within the breath of one place; `seat_shift` sets her 0.4 toward her braid side so that side lies where her strokes hold it (their `anchor`), and she can row on and stop again under the young. Worried face `confused_small` throughout; braid at the boat rest. Pitch stays within 5 degrees, no roll.",
+      "triggers": [
+        "rain afloat with a young huddled on her brim (kid_brim_huddle); wiring: later package"
+      ],
+      "braid_path": [
+        [
+          0,
+          "rest"
+        ],
+        [
+          7.2,
+          "rest"
+        ]
+      ]
+    },
     "boat_call": {
       "label": "帽船呼唤",
       "duration": 2.0,
@@ -5004,7 +5036,7 @@
         [
           1.1,
           2.35,
-          "chewing_closed"
+          "pursed"
         ],
         [
           2.35,
@@ -5339,7 +5371,7 @@
         [
           0.5,
           1.05,
-          "chewing_closed"
+          "pursed"
         ],
         [
           1.05,
@@ -5363,7 +5395,7 @@
         [
           0,
           0.52,
-          "chewing_closed"
+          "pursed"
         ],
         [
           0.52,
@@ -5688,7 +5720,7 @@
         [
           0.5,
           1.0,
-          "chewing_closed"
+          "pursed"
         ],
         [
           1.0,
@@ -5748,7 +5780,7 @@
         [
           0.5,
           1.0,
-          "chewing_closed"
+          "mouth_full"
         ],
         [
           1.0,
@@ -5890,7 +5922,7 @@
         [
           0.5,
           1.5,
-          "chewing_closed"
+          "pursed"
         ],
         [
           1.5,
@@ -5989,7 +6021,7 @@
         [
           1.1,
           2.1,
-          "chewing_closed"
+          "pursed"
         ],
         [
           2.1,
@@ -6115,7 +6147,7 @@
         [
           0.6,
           1.65,
-          "chewing_closed"
+          "pursed"
         ],
         [
           1.65,
@@ -6161,7 +6193,7 @@
         [
           0.8,
           1.85,
-          "chewing_closed"
+          "pursed"
         ],
         [
           1.85,
@@ -6224,7 +6256,7 @@
           "puff"
         ]
       ],
-      "lore": "Project original (water 11 ruling): the mouth bites a brim or a young's headwear and holds it with two hard backward yanks per loop (a quick heave back, squashed and widened, then a slower ease forward; about 4.2 model units of travel): righting a capsized hat, pulling a drifting young back, handing food. Species without a braid use only this. Pitch -8..-3; the biting face is puff (lips pressed shut, cheeks puffed), falling back to chewing_closed.",
+      "lore": "Project original (water 11 ruling): the mouth bites a brim or a young's headwear and holds it with two hard backward yanks per loop (a quick heave back, squashed and widened, then a slower ease forward; about 4.2 model units of travel): righting a capsized hat, pulling a drifting young back, handing food. Species without a braid use only this. Pitch -8..-3; the biting face is puff (lips pressed shut, cheeks puffed), falling back to pursed.",
       "triggers": [
         "CrewTransfer LIFT(mouth)",
         "WaterIncidents pull",
@@ -6694,7 +6726,7 @@
         [
           1.1,
           1.6,
-          "chewing_closed"
+          "pursed"
         ]
       ],
       "markers": {
@@ -7155,6 +7187,35 @@
       "side": -1,
       "triggers": [
         "weather huddle pressed (WeatherReaction HUDDLE), partner on its left"
+      ]
+    },
+    "kid_brim_huddle": {
+      "label": "帽檐依偎发抖",
+      "duration": 7.2,
+      "loop": true,
+      "requires": ["aquatic_marisa"],
+      "side": 1,
+      "roll": 9,
+      "tuck": -1,
+      "press": 0.03,
+      "widen": 0.02,
+      "breath_seconds": 2.4,
+      "breath": 0.012,
+      "shiver_hz": 6,
+      "shiver_roll": 1.1,
+      "shiver_yaw": 0.8,
+      "shiver_scale": 0.006,
+      "shudders": [[0.25, 1.15, 1.0], [2.6, 3.4, 0.7]],
+      "glance": {"start": 4.8, "up": 5.4, "hold": 6.0, "back": 6.5, "yaw": 70, "pitch": 5, "ease": 0.2},
+      "nestle": {"start": 6.4, "end": 7.05, "press": 0.02, "roll": 1.0},
+      "seat_drop": 1.4,
+      "markers": {"glance": 5.4, "settled": 7.05},
+      "faces": [
+        [0, 7.2, "cold"]
+      ],
+      "lore": "Project design (user 12-08 on PD-09: in the rain a young that does not fit in the hat boat hops onto the brim and huddles against its parent, shivering; a standalone clip). Seated on the brim beside its parent and facing the way she faces (user 12-13: not the opposite way), so on her non-braid side its braid side (model +X, `side` 1) is toward her, its braid following onto the brim between the two of them, clear of her (its worn hat's brim touches her first): it leans 9 degrees into her with its head tucked 1 degree and breathes slowly (2.4 s), its worn hat's brim against her side hair (the real posed hat and hair set the spacing; the bodies stay apart). A soft 6 Hz shiver rises only with the in-breath of the first two breaths and fades again (never a constant tremble, user 11-28: no twitching); on the third breath it turns its face 70 degrees to her (her axis lies straight off its +X side on every huddle seat) and looks up 5 degrees, still leaning, then nestles back in with a small press and one more degree of lean (markers: `glance` when it looks up at her, `settled` when it is back in the held lean; boat_shelter answers on the same clock). No root shift, so the seat never slides along the brim; the clip lands on its lowest point like rain_huddle, then sits `seat_drop` model units lower: the hull seats young HullBounds.SEAT_LIFT (0.2 hull units, 0.28 adult units) above the cloth, which is 1.4 of its own units at growth 0.2 (layout.py --huddle measures the rest and the sink at other growths). Face `cold` throughout (one face for the repeated breath and shiver). Pitch + roll stay within 11 degrees.",
+      "triggers": [
+        "rain afloat, a young that the cabin cannot take: on the brim seat beside its parent (wiring: later package)"
       ]
     },
     "cling_right": {
@@ -7874,13 +7935,8 @@
       "faces": [
         [
           0,
-          0.5,
-          "pursed"
-        ],
-        [
-          0.5,
           1.0,
-          "chewing_closed"
+          "pursed"
         ],
         [
           1.0,
@@ -7890,7 +7946,7 @@
         [
           1.5,
           61.52,
-          "chewing_closed"
+          "pursed"
         ]
       ],
       "variants": {
@@ -7920,13 +7976,8 @@
       "faces": [
         [
           0,
-          0.5,
-          "pursed"
-        ],
-        [
-          0.5,
           1.0,
-          "chewing_closed"
+          "pursed"
         ],
         [
           1.0,
@@ -7948,13 +7999,8 @@
       "faces": [
         [
           0,
-          0.5,
-          "pursed"
-        ],
-        [
-          0.5,
           1.0,
-          "chewing_closed"
+          "pursed"
         ],
         [
           1.0,
@@ -9091,6 +9137,7 @@
     "offer_plea",
     "offer_split",
     "pinned_struggle",
+    "kid_brim_huddle",
     "swagger_walk",
     "swagger_idle"
   ],

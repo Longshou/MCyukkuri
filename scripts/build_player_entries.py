@@ -83,7 +83,7 @@ def staged_performances(models):
     return [
         entry('family-feed', 'reimu', 'reimu', .20, [
             ('feed-approach', 1.8, 'waddle', 'newborn_crawl', None, 'open_smile', '亲代走近'),
-            ('feed-chew', 1.5, 'eat', 'newborn_crawl', 'chewing_closed', 'open_smile', '取食并咀嚼'),
+            ('feed-chew', 1.5, 'eat', 'newborn_crawl', 'mouth_full', 'open_smile', '取食并咀嚼'),
             ('feed-offer', 1.4, 'feed_child', 'drink', 'satisfied', 'open_smile', '近身递喂'),
             ('feed-finish', 1.4, 'nuzzle', 'joy_hop', 'happy', 'satisfied', '幼体吞咽'),
             ('feed-finish', 1.1, 'idle', 'idle', 'happy', 'satisfied', '亲子停留'),

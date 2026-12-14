@@ -435,6 +435,16 @@ public final class SurfaceApproach {
         return true;
     }
 
+    /** The same checked short step, but for a body backing away from what it must keep facing (GreetingStance's short retreat; a
+     *  contest making room for a bigger puff): the facing already set this tick is left alone, not turned toward the destination. */
+    public static boolean tryStraightStepKeepingFace(YukkuriEntity actor, Vec3 destination, double speed) {
+        if (!(actor.getNavigation() instanceof YukkuriGroundNavigation ground)
+                || !clearLastStep(actor, destination) || ground.aim(destination, true) != destination) return false;
+        ground.stop();
+        Motor.step(actor, destination, speed, false);
+        return true;
+    }
+
     /** A terrain change can put a wall through the stance a walker loaded at. Step clear of that overlap on level ground. */
     public static boolean tryStepOutOfOverlap(YukkuriEntity actor, Vec3 destination, double speed) {
         var start = actor.position();
@@ -1258,6 +1268,12 @@ public final class SurfaceApproach {
      */
     public static void turnInPlace(YukkuriEntity actor, float heading) {
         haltInput(actor);
+        faceHold(actor, heading);
+    }
+
+    /** The same turn, but for a body whose live route (a vanilla path or a direct steer) must survive the ticks spent turning:
+     *  only the look is set, navigation and velocity are left untouched so the route resumes once the turn clears. */
+    public static void faceHold(YukkuriEntity actor, float heading) {
         var from = actor.position();
         var forward = Vec3.directionFromRotation(0, Motor.turnYaw(actor, heading));
         actor.getLookControl().setLookAt(from.x + forward.x, actor.getEyeY(), from.z + forward.z, 180, 0);

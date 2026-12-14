@@ -24,7 +24,7 @@ non-standard runtime faces for binary cutout alpha):
  17. ab-parity       — A / _b animation pairs match on non-animated slots (brow, blush, eyes; plus mouth except yawn).
  18. orphan-part     — no unreferenced PNGs in expressions/parts/ and parts/index.json stays in sync.
  19. species-brow    — runtime neutral/angry atlases for the 8 hair-palette species match SPECIES_BROWS Option A.
- 20. catalog-schema  — expressions/parts/catalog.json obeys schema invariants (id, slot, files, fits, intensity, forbid, desc, frame_of).
+ 20. catalog-schema  — expressions/parts/catalog.json obeys schema invariants (id, slot, files, fits, intensity, forbid, desc, open, frame_of).
  21. uncataloged-part — every preset slot pair/hash and every expressions/parts/*.png resolves to catalog.json.
  22. stale-catalog   — every stem in catalog.json exists on disk and in parts/index.json.
  23. part-fit        — every standard A-face's tags are covered by each used part's fits contract.
@@ -75,7 +75,7 @@ NEVER_BASELINE = frozenset({
     'part-intensity',
     'part-forbidden',
 })
-A_PART_KEYS = frozenset({'slot', 'files', 'fits', 'intensity', 'forbid', 'desc'})
+A_PART_KEYS = frozenset({'slot', 'files', 'fits', 'intensity', 'forbid', 'desc', 'open'})
 B_PART_KEYS = frozenset({'slot', 'files', 'frame_of'})
 
 
@@ -188,6 +188,8 @@ def _check_catalog_and_meaning(lib, presets, registry, on_disk_stems, indexed_st
             extra = sorted(set(entry) - A_PART_KEYS)
             if extra:
                 errs.append(f'unknown field(s): {", ".join(extra)}')
+            if 'open' in entry and (slot != 'mouth' or not isinstance(entry['open'], bool)):
+                errs.append('open must be a boolean on a mouth part')
             fits = entry.get('fits')
             if fits == '*':
                 fits_set = None

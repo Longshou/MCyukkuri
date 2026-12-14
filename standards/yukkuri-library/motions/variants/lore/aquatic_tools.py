@@ -39,7 +39,7 @@ NEW_CLIPS = ('braid_cradle_lift', 'be_cradled', 'mouth_bite_hold', 'boat_thrown'
              'boat_cargo_stow', 'boat_cargo_fetch', 'boat_jettison', 'boat_rim_peek', 'braid_rescue_reach', 'braid_rescue_hold',
              'braid_rescue_settle', 'boat_board', 'boat_feed_young', 'hat_hop_up', 'boat_drift', 'boat_steady', 'kid_brim_splash',
              'kid_mimic_paddle', 'kid_hide_behind', 'bank_beckon', 'water_beckon', 'braid_head_set', 'braid_head_take', 'boat_labor',
-             'boat_paddle_braid')
+             'boat_paddle_braid', 'boat_shelter')
 # Beats were authored on these lengths; the recipe duration rescales them (boat_thrown 0.6 s, water_hat_right 1.6 s).
 AUTHORED = {'boat_thrown': 1.2, 'water_hat_right': 2.0}
 # A real item held in the braid tuft (the same vanilla stick the paddle clips row with): the hold overlay ashore, pick and place.
@@ -135,13 +135,19 @@ def state(action, t, c, height):
         u = paddle_phase(t+c['body_lead_seconds'], c); power = u < .5; q = smooth(u/.5) if power else smooth((u-.5)/.5)
         drive = bump(u/.5) if power else 0.
         s = [c['width']+.02*drive, c['height']-.03*drive, c['width']+.015*drive]
-        r = [lerp(-5, .5, q) if power else lerp(.5, -5, q), lerp(-7, 6, q) if power else lerp(6, -7, q), -.5-.5*drive]
+        r = [lerp(-5, .5, q) if power else lerp(.5, -5, q), c.get('twist', 1.)*(lerp(-7, 6, q) if power else lerp(6, -7, q)), -.5-.5*drive]
         if 'lean' in c:
             # Without a stick (boat_paddle_braid) her braid itself must reach the water beyond the brim: she rolls out to her
             # braid side by `lean` degrees (her pitch scaled by `pitch_share`, so pitch and roll together stay within 12) and
             # shifts `lean_out` that way from the catch through the pull, comes upright early in the recovery and sits as
             # boat_paddle does at the loop's seam, where a drift turn hands over.
             k = lean_share(paddle_phase(t, c)); r[0] *= c['pitch_share']; r[2] -= c['lean']*k; shift = [v*k for v in c['lean_out']]
+        if 'anchor' in c:
+            # User 12-08 (PD-09): a young huddles on the brim against her non-braid side while she rows home in the rain. That
+            # side where it leans keeps its place across the stroke (`anchor`: the point held): she leans out over it like a hinge,
+            # her seat sliding that way, and twists her shoulders `twist` of the full turn; path_tracks keeps the tuft's stroke
+            # in the water off her braid side (`lean_out` x there is how far out it strokes).
+            shift[0] = held_side(c['anchor'], s, r, c['width'])
     elif action == 'bank_beckon':
         # Ashore at the water's edge (Beckon): she turns her braid side to the water before her (yaw is free) and leans
         # sideways over the bank edge (21..24.5 deg roll, only mild residual squash height 0.90..0.86; approved tilt_max
@@ -303,6 +309,12 @@ def state(action, t, c, height):
     return s, r, lift, shift
 
 
+def held_side(a, s, r, width):
+    """The x shift (model units) that keeps the point `a` (model units from the root pivot, unscaled) where her upright seat
+    pose has it (scaled `width` across, unturned) under the root scale `s` and rotation `r`."""
+    p = np.array(a, float); return float(p[0]*width-(euler(r)@(p*np.array(s)))[0])
+
+
 def lean_share(u):
     """boat_paddle_braid's lean-out at stroke phase u (paddle_phase): full through the power half, released over the first
     40 % of the recovery, upright from there to its last quarter (the loop's seam at t=0 lies there) and leaning back in for
@@ -458,8 +470,12 @@ def path_tracks(model, action, samples, tracks, c):
     def laid(t):
         yaw = sample(own['rotation'], t)[1] if 'rotation' in own else 0.
         shift = sample(own['position'], t) if 'position' in own else [0., 0., 0.]
-        x, y, z = path_target(t, c); flat = euler([0, yaw, 0])@(np.array([x, 0., z])-[pivot[0], 0., pivot[2]])
-        world = np.array([x, y, z]) if water else np.array([flat[0]+pivot[0]+shift[0], y, flat[2]+pivot[2]+shift[2]])
+        # An `anchor`ed stroke slides her seat and twists her shoulders `twist` as far to hold her other side still; the tuft
+        # strokes where the lean, `lean_out` x and the full twist put it, not after her seat.
+        held = 'anchor' in c and 'lean' in c
+        x, y, z = path_target(t, c); flat = euler([0, yaw/c.get('twist', 1.) if held else yaw, 0])@(np.array([x, 0., z])-[pivot[0], 0., pivot[2]])
+        across = c['lean_out'][0]*lean_share(paddle_phase(t, c)) if held else shift[0]
+        world = np.array([x, y, z]) if water else np.array([flat[0]+pivot[0]+across, y, flat[2]+pivot[2]+shift[2]])
         M = palette(model, tracks, t); local = (np.linalg.inv(M[bones[chain[0]]['parent']])@np.r_[world, 1])[:3]
         taut = rest[0]+(rest-rest[0])*[1., size(t), 1.]
         joints = None

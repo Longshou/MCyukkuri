@@ -146,10 +146,10 @@
     },
     "chewing_closed": {
       "source": "standards/yukkuri-library/assembled/marisa/textures/chewing_closed.png",
-      "source_sha256": "927d4292e7640ea7edaa4dfab1103d8d388b160c54ead5d7e88d75dbea74782c",
+      "source_sha256": "dd524894a8779d720d3cbfe3e054485376ee22863fdfe30f194bb871d177ee89",
       "snapshot": "art/source/rounded-runtime/marisa/textures/chewing_closed.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/marisa/chewing_closed.png",
-      "sha256": "927d4292e7640ea7edaa4dfab1103d8d388b160c54ead5d7e88d75dbea74782c",
+      "sha256": "dd524894a8779d720d3cbfe3e054485376ee22863fdfe30f194bb871d177ee89",
       "mature_face": false
     },
     "satisfied": {
@@ -178,10 +178,10 @@
     },
     "puff": {
       "source": "standards/yukkuri-library/assembled/marisa/textures/puff.png",
-      "source_sha256": "34e3150126bbae79d88b9122674048054afb26b915c64defd836050661221c46",
+      "source_sha256": "c167d803047b734a8e121a516d2f3162df23192919e2d4d04bf924506f41524a",
       "snapshot": "art/source/rounded-runtime/marisa/textures/puff.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/marisa/puff.png",
-      "sha256": "34e3150126bbae79d88b9122674048054afb26b915c64defd836050661221c46",
+      "sha256": "c167d803047b734a8e121a516d2f3162df23192919e2d4d04bf924506f41524a",
       "mature_face": false
     }
   }

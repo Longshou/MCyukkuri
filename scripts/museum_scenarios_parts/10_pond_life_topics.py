@@ -531,6 +531,15 @@ def _boat_dance_clips(trace, who):
     return None
 
 
+def _gate_face_problem(window):
+    """E3: the face gate never presses a face down to the work face pursed: a smile held below a low falls to a calmer look."""
+    gated = re.findall(r'\[face\][^\n]* gated want=(\S+) shown=(\S+)', window)
+    print(f'FACES gate: {len(gated)} substitutions {gated[:6]}', flush=True)
+    if bad := [row for row in gated if row[1] == 'pursed']:
+        return f'the face gate pressed {bad[0][0]} to the work face pursed ({len(bad)} substitutions): {bad[:4]}'
+    return None
+
+
 def rump_dance_boat_result(window, trace):
     """The captain danced in her hull (the boat clip), let go mid-dance and her stool flew out over the rim into the water."""
     a = _uuid_text('rump_dance_boat', 'a')
@@ -548,7 +557,7 @@ def rump_dance_boat_result(window, trace):
     stool = re.search(rf'uuid={a}[^\n]* boat_toilet stool hat=\S+ at=[^\n]*? hull_distance=([\d.]+)/([\d.]+) in_water=(\w+)', after)
     if not stool or float(stool[1]) < float(stool[2]) or stool[3] != 'true':
         return f'the stool did not end in the water outside the rim: {stool and stool.group(0)}'
-    return _boat_dance_clips(trace, a) or _dance_face_problem(trace, a)
+    return _boat_dance_clips(trace, a) or _dance_face_problem(trace, a) or _gate_face_problem(window)
 
 
 pond('rump_dance_boat', '帽船上摇臀舞：脸埋帽里、屁股翘出帽沿', '帽船上摇臀舞，憋不住朝帽外拉',
@@ -1759,6 +1768,8 @@ def _puff_bout(log, won, lost, begin, verdict):
         return 'the loser puffed again after it wavered, or gave way before it wavered'
     if watch[0] != give[0]:
         return f'the winner stared at {watch[0]}, not with the loser giving way at {give[0]}'
+    if re.search(rf'\[social\][^\n]*uuid={won} [^\n]*contest puff_gap min=\S+ caps=\S+ overlap=true', log):
+        return 'the two bodies, swollen to their biggest puffs, passed through each other'
     if verdict - begin > 232:
         return f'the verdict came {verdict - begin} ticks into the bout'
     return None

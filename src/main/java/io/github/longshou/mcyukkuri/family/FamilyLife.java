@@ -200,6 +200,8 @@ public final class FamilyLife {
     public CareDecisionLedger careDecisions(){return careDecisions;}
     FamilyFeeding feeding(){return feeding;}
     KinAbsence absence(){return separation.absence();}
+    /** How long this body goes without seeing its own before it misses it (ticks): the one clock of every missing-kin search. */
+    public int absenceExpectation(){return absence().expectation();}
     /** Her count of her own children: what she perceives against what she has (fed by the aquatic life; see {@link Headcount}). */
     public Headcount headcount(){return absence().headcount();}
     public boolean kinOverdue(UUID id){return absence().overdue(id);}
@@ -2018,7 +2020,7 @@ public final class FamilyLife {
                 // Early pregnancy: home to the nest to tend the brood (the last APPROACH_LEAD ticks are LiveBirth's site beat).
                 BlockPos home=nestStand();
                 var shelter=entity.habitat().shelter();
-                if(shelter!=null&&shelter.prepareLargeBed(entity)){SurfaceApproach.halt(entity);entity.showReaction("chewing_closed","",FaceTier.Tier.SHORT);return;}
+                if(shelter!=null&&shelter.prepareLargeBed(entity)){SurfaceApproach.halt(entity);entity.showReaction("pursed","",FaceTier.Tier.SHORT);return;}
                 if(home==null){stop();return;}
                 // Her place may not stand right now (another body, a growing belly): the bed's middle, never wherever she is on its rim.
                 var resting=FamilyNest.restPosition(entity,home);

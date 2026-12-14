@@ -69,7 +69,7 @@
         "teary": {
           "source": "standards/yukkuri-library/subspecies/predator/assembled/remilia/textures/teary.png",
           "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/remilia/teary.png",
-          "sha256": "2a4d619c29d9d24249bf63606c582dfc020be3ba3945da2476fa45e07ac39953"
+          "sha256": "b94b890a459b596c193928754123d3991b91a794af9bc467e575162d2f8f1536"
         },
         "drool": {
           "source": "standards/yukkuri-library/subspecies/predator/assembled/remilia/textures/drool.png",
@@ -94,7 +94,7 @@
         "angry": {
           "source": "standards/yukkuri-library/subspecies/predator/assembled/remilia/textures/angry.png",
           "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/remilia/angry.png",
-          "sha256": "95d2855cff82b3a026538bfa5b9507b1815a5365821a41d78a74c7f53e607cae"
+          "sha256": "7e502b07e37a4baec64bd60e0a6a76cea4f918f2578c30fc58da63f2bc730c5b"
         },
         "surprise": {
           "source": "standards/yukkuri-library/subspecies/predator/assembled/remilia/textures/surprise.png",
@@ -186,7 +186,7 @@
         "teary": {
           "source": "standards/yukkuri-library/subspecies/predator/assembled/flandre/textures/teary.png",
           "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/flandre/teary.png",
-          "sha256": "c5d2eef713550e1d8a4ae418f53f920ac08de81e2e3d0e1fc22bad95e5c4b5b4"
+          "sha256": "94b0556c929f02b1435d7c9b5597dbd0b5b3052454b51664f78ae4715e46f3e8"
         },
         "drool": {
           "source": "standards/yukkuri-library/subspecies/predator/assembled/flandre/textures/drool.png",
@@ -211,7 +211,7 @@
         "angry": {
           "source": "standards/yukkuri-library/subspecies/predator/assembled/flandre/textures/angry.png",
           "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/flandre/angry.png",
-          "sha256": "2f4dbf4b03d63ee2d33de3e13eca4aceb25f07b202c44a772d842d3cb3c2b4fa"
+          "sha256": "10d50dcc1680b380f02b900f2ec1636c4b22bc8fc3d1e4d0eced87859f1919b4"
         },
         "surprise": {
           "source": "standards/yukkuri-library/subspecies/predator/assembled/flandre/textures/surprise.png",

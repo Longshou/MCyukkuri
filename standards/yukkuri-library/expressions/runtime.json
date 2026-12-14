@@ -22,13 +22,13 @@
         "squeezed_cry_tears",
         "open_drool",
         "chewing",
-        "chewing_closed",
         "satisfied",
         "sleepy"
       ],
       "legacy_faces": [
         "afraid",
         "cheek_puff",
+        "chewing_closed",
         "leak_flow",
         "leak_startle",
         "remains_burned",
@@ -61,7 +61,6 @@
         "squeezed_cry_tears": "art/source/adult-states/alice_squeezed_cry_tears.png",
         "open_drool": "art/source/adult-states/alice_open_drool.png",
         "chewing": "art/source/rounded-runtime/alice/textures/chewing.png",
-        "chewing_closed": "art/source/rounded-runtime/alice/textures/chewing_closed.png",
         "satisfied": "art/source/rounded-runtime/alice/textures/satisfied.png",
         "sleepy": "art/source/rounded-runtime/alice/textures/sleepy.png",
         "remains_burned": "art/source/remains/textures/alice/remains_burned.png",
@@ -96,13 +95,13 @@
         "surprise",
         "squeezed_cry_tears",
         "chewing",
-        "chewing_closed",
         "satisfied",
         "sleepy"
       ],
       "legacy_faces": [
         "afraid",
         "cheek_puff",
+        "chewing_closed",
         "leak_flow",
         "leak_startle",
         "remains_burned",
@@ -133,7 +132,6 @@
         "surprise": "art/source/rounded-runtime/chen/textures/surprise.png",
         "squeezed_cry_tears": "art/source/adult-states/chen_squeezed_cry_tears.png",
         "chewing": "art/source/rounded-runtime/chen/textures/chewing.png",
-        "chewing_closed": "art/source/rounded-runtime/chen/textures/chewing_closed.png",
         "satisfied": "art/source/rounded-runtime/chen/textures/satisfied.png",
         "sleepy": "art/source/rounded-runtime/chen/textures/sleepy.png",
         "remains_burned": "art/source/remains/textures/chen/remains_burned.png",
@@ -169,13 +167,13 @@
         "squeezed_cry_tears",
         "flushed_tongue",
         "chewing",
-        "chewing_closed",
         "satisfied",
         "sleepy"
       ],
       "legacy_faces": [
         "afraid",
         "cheek_puff",
+        "chewing_closed",
         "leak_flow",
         "leak_startle",
         "sad"
@@ -198,7 +196,6 @@
         "squeezed_cry_tears": "art/source/rare-forms-runtime/chen_longtail/textures/squeezed_cry_tears.png",
         "flushed_tongue": "art/source/rare-forms-runtime/chen_longtail/textures/flushed_tongue.png",
         "chewing": "art/source/rare-forms-runtime/chen_longtail/textures/chewing.png",
-        "chewing_closed": "art/source/rare-forms-runtime/chen_longtail/textures/chewing_closed.png",
         "satisfied": "art/source/rare-forms-runtime/chen_longtail/textures/satisfied.png",
         "sleepy": "art/source/rare-forms-runtime/chen_longtail/textures/sleepy.png"
       }
@@ -225,13 +222,13 @@
         "squeezed_cry_tears",
         "flushed_tongue",
         "chewing",
-        "chewing_closed",
         "satisfied",
         "sleepy"
       ],
       "legacy_faces": [
         "afraid",
         "cheek_puff",
+        "chewing_closed",
         "leak_flow",
         "leak_startle",
         "sad"
@@ -254,7 +251,6 @@
         "squeezed_cry_tears": "art/source/rare-forms-runtime/chen_longtail/textures/squeezed_cry_tears.png",
         "flushed_tongue": "art/source/rare-forms-runtime/chen_longtail/textures/flushed_tongue.png",
         "chewing": "art/source/rare-forms-runtime/chen_longtail/textures/chewing.png",
-        "chewing_closed": "art/source/rare-forms-runtime/chen_longtail/textures/chewing_closed.png",
         "satisfied": "art/source/rare-forms-runtime/chen_longtail/textures/satisfied.png",
         "sleepy": "art/source/rare-forms-runtime/chen_longtail/textures/sleepy.png"
       }
@@ -279,6 +275,7 @@
         "afraid",
         "biting",
         "cheek_puff",
+        "chewing_closed",
         "leak_flow",
         "leak_startle",
         "remains_burned",
@@ -333,13 +330,13 @@
         "angry",
         "surprise",
         "chewing",
-        "chewing_closed",
         "satisfied",
         "sleepy"
       ],
       "legacy_faces": [
         "afraid",
         "cheek_puff",
+        "chewing_closed",
         "leak_flow",
         "leak_startle",
         "sad"
@@ -358,7 +355,6 @@
         "angry": "art/source/standard-runtime/house_marisa/textures/angry.png",
         "surprise": "art/source/standard-runtime/house_marisa/textures/surprise.png",
         "chewing": "art/source/ecology/textures/house_marisa/chewing.png",
-        "chewing_closed": "art/source/ecology/textures/house_marisa/chewing_closed.png",
         "satisfied": "art/source/ecology/textures/house_marisa/satisfied.png",
         "sleepy": "art/source/standard-runtime/house_marisa/textures/sleepy.png"
       }
@@ -380,13 +376,13 @@
         "angry",
         "surprise",
         "chewing",
-        "chewing_closed",
         "satisfied",
         "sleepy"
       ],
       "legacy_faces": [
         "afraid",
         "cheek_puff",
+        "chewing_closed",
         "leak_flow",
         "leak_startle",
         "sad"
@@ -405,7 +401,6 @@
         "angry": "art/source/standard-runtime/house_reimu/textures/angry.png",
         "surprise": "art/source/standard-runtime/house_reimu/textures/surprise.png",
         "chewing": "art/source/ecology/textures/house_reimu/chewing.png",
-        "chewing_closed": "art/source/ecology/textures/house_reimu/chewing_closed.png",
         "satisfied": "art/source/ecology/textures/house_reimu/satisfied.png",
         "sleepy": "art/source/standard-runtime/house_reimu/textures/sleepy.png"
       }
@@ -430,13 +425,13 @@
         "surprise",
         "squeezed_cry_tears",
         "chewing",
-        "chewing_closed",
         "satisfied",
         "sleepy"
       ],
       "legacy_faces": [
         "afraid",
         "cheek_puff",
+        "chewing_closed",
         "leak_flow",
         "leak_startle",
         "remains_burned",
@@ -467,7 +462,6 @@
         "surprise": "art/source/rounded-runtime/marisa/textures/surprise.png",
         "squeezed_cry_tears": "art/source/adult-states/marisa_squeezed_cry_tears.png",
         "chewing": "art/source/rounded-runtime/marisa/textures/chewing.png",
-        "chewing_closed": "art/source/rounded-runtime/marisa/textures/chewing_closed.png",
         "satisfied": "art/source/rounded-runtime/marisa/textures/satisfied.png",
         "sleepy": "art/source/rounded-runtime/marisa/textures/sleepy.png",
         "remains_burned": "art/source/remains/textures/marisa/remains_burned.png",
@@ -498,13 +492,13 @@
         "angry",
         "surprise",
         "chewing",
-        "chewing_closed",
         "satisfied",
         "sleepy"
       ],
       "legacy_faces": [
         "afraid",
         "cheek_puff",
+        "chewing_closed",
         "leak_flow",
         "leak_startle",
         "sad"
@@ -523,7 +517,6 @@
         "angry": "art/source/standard-runtime/house_marisa/textures/angry.png",
         "surprise": "art/source/standard-runtime/house_marisa/textures/surprise.png",
         "chewing": "art/source/ecology/textures/house_marisa/chewing.png",
-        "chewing_closed": "art/source/ecology/textures/house_marisa/chewing_closed.png",
         "satisfied": "art/source/ecology/textures/house_marisa/satisfied.png",
         "sleepy": "art/source/standard-runtime/house_marisa/textures/sleepy.png"
       }
@@ -547,13 +540,13 @@
         "angry",
         "surprise",
         "chewing",
-        "chewing_closed",
         "satisfied",
         "sleepy"
       ],
       "legacy_faces": [
         "afraid",
         "cheek_puff",
+        "chewing_closed",
         "leak_flow",
         "leak_startle",
         "sad"
@@ -574,7 +567,6 @@
         "angry": "art/source/rounded-runtime/marisa/textures/angry.png",
         "surprise": "art/source/rounded-runtime/marisa/textures/surprise.png",
         "chewing": "art/source/rounded-runtime/marisa/textures/chewing.png",
-        "chewing_closed": "art/source/rounded-runtime/marisa/textures/chewing_closed.png",
         "satisfied": "art/source/rounded-runtime/marisa/textures/satisfied.png",
         "sleepy": "art/source/rounded-runtime/marisa/textures/sleepy.png"
       }
@@ -601,13 +593,13 @@
         "squeezed_cry_tears",
         "flushed_tongue",
         "chewing",
-        "chewing_closed",
         "satisfied",
         "sleepy"
       ],
       "legacy_faces": [
         "afraid",
         "cheek_puff",
+        "chewing_closed",
         "leak_flow",
         "leak_startle",
         "sad"
@@ -630,7 +622,6 @@
         "squeezed_cry_tears": "art/source/rare-forms-runtime/marisa_kotatsu/textures/squeezed_cry_tears.png",
         "flushed_tongue": "art/source/rare-forms-runtime/marisa_kotatsu/textures/flushed_tongue.png",
         "chewing": "art/source/rare-forms-runtime/marisa_kotatsu/textures/chewing.png",
-        "chewing_closed": "art/source/rare-forms-runtime/marisa_kotatsu/textures/chewing_closed.png",
         "satisfied": "art/source/rare-forms-runtime/marisa_kotatsu/textures/satisfied.png",
         "sleepy": "art/source/rare-forms-runtime/marisa_kotatsu/textures/sleepy.png"
       }
@@ -654,13 +645,13 @@
         "angry",
         "surprise",
         "chewing",
-        "chewing_closed",
         "satisfied",
         "sleepy"
       ],
       "legacy_faces": [
         "afraid",
         "cheek_puff",
+        "chewing_closed",
         "leak_flow",
         "leak_startle",
         "sad"
@@ -681,7 +672,6 @@
         "angry": "art/source/rounded-runtime/marisa/textures/angry.png",
         "surprise": "art/source/rounded-runtime/marisa/textures/surprise.png",
         "chewing": "art/source/rounded-runtime/marisa/textures/chewing.png",
-        "chewing_closed": "art/source/rounded-runtime/marisa/textures/chewing_closed.png",
         "satisfied": "art/source/rounded-runtime/marisa/textures/satisfied.png",
         "sleepy": "art/source/rounded-runtime/marisa/textures/sleepy.png"
       }
@@ -706,13 +696,13 @@
         "surprise",
         "squeezed_cry_tears",
         "chewing",
-        "chewing_closed",
         "satisfied",
         "sleepy"
       ],
       "legacy_faces": [
         "afraid",
         "cheek_puff",
+        "chewing_closed",
         "leak_flow",
         "leak_startle",
         "remains_burned",
@@ -743,7 +733,6 @@
         "surprise": "art/source/rounded-runtime/marisa_tsumuri/textures/surprise.png",
         "squeezed_cry_tears": "art/source/adult-states/marisa_tsumuri_squeezed_cry_tears.png",
         "chewing": "art/source/rounded-runtime/marisa_tsumuri/textures/chewing.png",
-        "chewing_closed": "art/source/rounded-runtime/marisa_tsumuri/textures/chewing_closed.png",
         "satisfied": "art/source/rounded-runtime/marisa_tsumuri/textures/satisfied.png",
         "sleepy": "art/source/rounded-runtime/marisa_tsumuri/textures/sleepy.png",
         "remains_burned": "art/source/remains/textures/marisa_tsumuri/remains_burned.png",
@@ -780,7 +769,6 @@
         "flushed_tongue",
         "open_drool",
         "chewing",
-        "chewing_closed",
         "satisfied",
         "sleepy"
       ],
@@ -788,6 +776,7 @@
         "afraid",
         "alice_agitated",
         "cheek_puff",
+        "chewing_closed",
         "leak_flow",
         "leak_startle",
         "sad",
@@ -812,7 +801,6 @@
         "flushed_tongue": "art/source/rare-forms-runtime/myon/textures/flushed_tongue.png",
         "open_drool": "art/source/rare-forms-runtime/myon/textures/open_drool.png",
         "chewing": "art/source/rare-forms-runtime/myon/textures/chewing.png",
-        "chewing_closed": "art/source/rare-forms-runtime/myon/textures/chewing_closed.png",
         "satisfied": "art/source/rare-forms-runtime/myon/textures/satisfied.png",
         "sleepy": "art/source/rare-forms-runtime/myon/textures/sleepy.png",
         "alice_agitated": "art/source/rare-forms-runtime/myon/textures/alice_agitated.png",
@@ -842,7 +830,6 @@
         "flushed_tongue",
         "open_drool",
         "chewing",
-        "chewing_closed",
         "satisfied",
         "sleepy"
       ],
@@ -850,6 +837,7 @@
         "afraid",
         "alice_agitated",
         "cheek_puff",
+        "chewing_closed",
         "leak_flow",
         "leak_startle",
         "sad",
@@ -874,7 +862,6 @@
         "flushed_tongue": "art/source/rare-forms-runtime/myon_redeye/textures/flushed_tongue.png",
         "open_drool": "art/source/rare-forms-runtime/myon/textures/open_drool.png",
         "chewing": "art/source/rare-forms-runtime/myon_redeye/textures/chewing.png",
-        "chewing_closed": "art/source/rare-forms-runtime/myon_redeye/textures/chewing_closed.png",
         "satisfied": "art/source/rare-forms-runtime/myon_redeye/textures/satisfied.png",
         "sleepy": "art/source/rare-forms-runtime/myon_redeye/textures/sleepy.png",
         "alice_agitated": "art/source/rare-forms-runtime/myon/textures/alice_agitated.png",
@@ -901,13 +888,13 @@
         "surprise",
         "squeezed_cry_tears",
         "chewing",
-        "chewing_closed",
         "satisfied",
         "sleepy"
       ],
       "legacy_faces": [
         "afraid",
         "cheek_puff",
+        "chewing_closed",
         "leak_flow",
         "leak_startle",
         "remains_burned",
@@ -938,7 +925,6 @@
         "surprise": "art/source/rounded-runtime/patchouli/textures/surprise.png",
         "squeezed_cry_tears": "art/source/adult-states/patchouli_squeezed_cry_tears.png",
         "chewing": "art/source/rounded-runtime/patchouli/textures/chewing.png",
-        "chewing_closed": "art/source/rounded-runtime/patchouli/textures/chewing_closed.png",
         "satisfied": "art/source/rounded-runtime/patchouli/textures/satisfied.png",
         "sleepy": "art/source/rounded-runtime/patchouli/textures/sleepy.png",
         "remains_burned": "art/source/remains/textures/patchouli/remains_burned.png",
@@ -972,13 +958,13 @@
         "surprise",
         "squeezed_cry_tears",
         "chewing",
-        "chewing_closed",
         "satisfied",
         "sleepy"
       ],
       "legacy_faces": [
         "afraid",
         "cheek_puff",
+        "chewing_closed",
         "leak_flow",
         "leak_startle",
         "remains_burned",
@@ -1009,7 +995,6 @@
         "surprise": "art/source/rounded-runtime/reimu/textures/surprise.png",
         "squeezed_cry_tears": "art/source/adult-states/reimu_squeezed_cry_tears.png",
         "chewing": "art/source/rounded-runtime/reimu/textures/chewing.png",
-        "chewing_closed": "art/source/rounded-runtime/reimu/textures/chewing_closed.png",
         "satisfied": "art/source/rounded-runtime/reimu/textures/satisfied.png",
         "sleepy": "art/source/rounded-runtime/reimu/textures/sleepy.png",
         "remains_burned": "art/source/remains/textures/reimu/remains_burned.png",
@@ -1040,13 +1025,13 @@
         "angry",
         "surprise",
         "chewing",
-        "chewing_closed",
         "satisfied",
         "sleepy"
       ],
       "legacy_faces": [
         "afraid",
         "cheek_puff",
+        "chewing_closed",
         "leak_flow",
         "leak_startle",
         "sad"
@@ -1065,7 +1050,6 @@
         "angry": "art/source/standard-runtime/house_reimu/textures/angry.png",
         "surprise": "art/source/standard-runtime/house_reimu/textures/surprise.png",
         "chewing": "art/source/ecology/textures/house_reimu/chewing.png",
-        "chewing_closed": "art/source/ecology/textures/house_reimu/chewing_closed.png",
         "satisfied": "art/source/ecology/textures/house_reimu/satisfied.png",
         "sleepy": "art/source/standard-runtime/house_reimu/textures/sleepy.png"
       }
@@ -1089,13 +1073,13 @@
         "angry",
         "surprise",
         "chewing",
-        "chewing_closed",
         "satisfied",
         "sleepy"
       ],
       "legacy_faces": [
         "afraid",
         "cheek_puff",
+        "chewing_closed",
         "leak_flow",
         "leak_startle",
         "remains_burned",
@@ -1125,7 +1109,6 @@
         "angry": "art/source/rounded-runtime/reimu_deibu/textures/angry.png",
         "surprise": "art/source/rounded-runtime/reimu_deibu/textures/surprise.png",
         "chewing": "art/source/rounded-runtime/reimu_deibu/textures/chewing.png",
-        "chewing_closed": "art/source/rounded-runtime/reimu_deibu/textures/chewing_closed.png",
         "satisfied": "art/source/rounded-runtime/reimu_deibu/textures/chewing.png",
         "sleepy": "art/source/rounded-runtime/reimu_deibu/textures/sleep.png",
         "remains_burned": "art/source/remains/textures/reimu_deibu/remains_burned.png",
@@ -1158,13 +1141,13 @@
         "angry",
         "surprise",
         "chewing",
-        "chewing_closed",
         "satisfied",
         "sleepy"
       ],
       "legacy_faces": [
         "afraid",
         "cheek_puff",
+        "chewing_closed",
         "leak_flow",
         "leak_startle",
         "sad"
@@ -1185,7 +1168,6 @@
         "angry": "art/source/rounded-runtime/reimu/textures/angry.png",
         "surprise": "art/source/rounded-runtime/reimu/textures/surprise.png",
         "chewing": "art/source/rounded-runtime/reimu/textures/chewing.png",
-        "chewing_closed": "art/source/rounded-runtime/reimu/textures/chewing_closed.png",
         "satisfied": "art/source/rounded-runtime/reimu/textures/satisfied.png",
         "sleepy": "art/source/rounded-runtime/reimu/textures/sleepy.png"
       }
@@ -1209,13 +1191,13 @@
         "angry",
         "surprise",
         "chewing",
-        "chewing_closed",
         "satisfied",
         "sleepy"
       ],
       "legacy_faces": [
         "afraid",
         "cheek_puff",
+        "chewing_closed",
         "leak_flow",
         "leak_startle",
         "sad"
@@ -1236,7 +1218,6 @@
         "angry": "art/source/rounded-runtime/reimu/textures/angry.png",
         "surprise": "art/source/rounded-runtime/reimu/textures/surprise.png",
         "chewing": "art/source/rounded-runtime/reimu/textures/chewing.png",
-        "chewing_closed": "art/source/rounded-runtime/reimu/textures/chewing_closed.png",
         "satisfied": "art/source/rounded-runtime/reimu/textures/satisfied.png",
         "sleepy": "art/source/rounded-runtime/reimu/textures/sleepy.png"
       }
@@ -1260,13 +1241,13 @@
         "angry",
         "surprise",
         "chewing",
-        "chewing_closed",
         "satisfied",
         "sleepy"
       ],
       "legacy_faces": [
         "afraid",
         "cheek_puff",
+        "chewing_closed",
         "leak_flow",
         "leak_startle",
         "remains_burned",
@@ -1296,7 +1277,6 @@
         "angry": "art/source/rounded-runtime/reimu/textures/angry.png",
         "surprise": "art/source/rounded-runtime/reimu/textures/surprise.png",
         "chewing": "art/source/rounded-runtime/reimu/textures/chewing.png",
-        "chewing_closed": "art/source/rounded-runtime/reimu/textures/chewing_closed.png",
         "satisfied": "art/source/rounded-runtime/reimu/textures/satisfied.png",
         "sleepy": "art/source/rounded-runtime/reimu/textures/sleepy.png",
         "remains_burned": "art/source/remains/textures/reimu_wasa/remains_burned.png",
@@ -1329,13 +1309,13 @@
         "angry",
         "surprise",
         "chewing",
-        "chewing_closed",
         "satisfied",
         "sleepy"
       ],
       "legacy_faces": [
         "afraid",
         "cheek_puff",
+        "chewing_closed",
         "leak_flow",
         "leak_startle",
         "remains_burned",
@@ -1365,7 +1345,6 @@
         "angry": "art/source/rounded-runtime/reimu_deibu/textures/angry.png",
         "surprise": "art/source/rounded-runtime/reimu_deibu/textures/surprise.png",
         "chewing": "art/source/rounded-runtime/reimu_deibu/textures/chewing.png",
-        "chewing_closed": "art/source/rounded-runtime/reimu_deibu/textures/chewing_closed.png",
         "satisfied": "art/source/rounded-runtime/reimu_deibu/textures/chewing.png",
         "sleepy": "art/source/rounded-runtime/reimu_deibu/textures/sleep.png",
         "remains_burned": "art/source/remains/textures/reimu_wasa_deibu/remains_burned.png",
@@ -1399,6 +1378,7 @@
         "afraid",
         "biting",
         "cheek_puff",
+        "chewing_closed",
         "leak_flow",
         "leak_startle",
         "remains_burned",

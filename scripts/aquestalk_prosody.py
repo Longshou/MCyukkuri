@@ -133,7 +133,7 @@ ANGRY_EVENTS = {
     'lesson_refused', 'sever_protest', 'sever_cold_scoff', 'sibling_sever_protest_elder', 'sibling_sever_protest_younger',
     'scorn_hurt', 'mold_scorn', 'mold_resist', 'hatless_jeer', 'hatless_monster',
     'hatless_sanction', 'hatless_sanction_drive', 'hatless_scorn', 'hatless_shoo',
-    'contest_faceoff', 'contest_tussle', 'human_food_demand', 'sukkiri_defiant', 'sulk_huff',
+    'contest_faceoff', 'contest_tussle', 'contest_puff', 'human_food_demand', 'sukkiri_defiant', 'sulk_huff',
     'vow_blame_parent', 'partner_blame', 'badge_mock',
     'badge_retort', 'badge_plaza_retort', 'badge_envy_snark', 'junk_indignant',
     'kanroken_draw', 'settlement_drive', 'rapem_act', 'rapem_hunt', 'rapem_buffet',
@@ -177,7 +177,7 @@ CURIOUS_EVENTS = {
     'cmd_lost', 'scold_contrast_dazed', 'soothe_dazed', 'wake_failed',
 }
 PROUD_EVENTS = {
-    'badge_proud', 'shop_sold_proud', 'contest_won_bed', 'contest_won_food',
+    'badge_proud', 'shop_sold_proud', 'contest_won_bed', 'contest_won_doll', 'contest_won_food',
     'contest_won_toy', 'sumo_win', 'home_declare', 'grown', 'exam_pass',
     'lesson_praised', 'deibu_developed', 'doll_snatch_claim',
     'ask_good_proud', 'ask_good_bluff', 'dish_guard_claim',
@@ -287,6 +287,8 @@ def classify_emotion(events, variant, japanese):
         return 'urgent'
     if ev_set & ANGRY_EVENTS or var in ('cocky', 'stray_cocky'):
         return 'angry'
+    if ev_set & {'contest_won_bed', 'contest_won_doll', 'contest_won_food', 'contest_won_toy'}:
+        return 'proud'
     if ev_set & SAD_EVENTS or var in ('timid', 'stray_timid'):
         return 'sad'
     if japanese.rstrip().endswith(('？', '?')) or (ev_set & CURIOUS_EVENTS):

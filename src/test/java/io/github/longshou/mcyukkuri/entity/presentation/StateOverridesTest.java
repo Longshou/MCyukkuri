@@ -161,7 +161,7 @@ class StateOverridesTest {
         assertFalse(StateOverrides.bypass("mouth.full_worried"));
         assertFalse(StateOverrides.bypass("mouth.open_troubled"));
         assertFalse(StateOverrides.bypass("mouth.open_calm"));
-        assertEquals("pursed", StateOverrides.face("breathless"), "out of breath is effort, never a squeezed-eye pain wince");
+        assertEquals("teary_pant", StateOverrides.face("breathless"), "a calm body out of breath shows the exhaust face, never the work face (E3)");
         // The instant of a hit (E12) outranks effort, a held reaction and every body state below the hold of a pin, and passes the gate.
         assertEquals("impact_teary", StateOverrides.face("struck.wound"));
         assertEquals("impact", StateOverrides.face("struck.knock"));

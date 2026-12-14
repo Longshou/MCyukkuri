@@ -92,8 +92,8 @@ ART = {
 # Approved parts reused by hash prefix.
 STD = dict(smug_eye_l='4e7eae754f', smug_eye_r='8ea6755ac7', smug_brow_l='4a98859cf9', smug_brow_r='b264b54ca9',
            worry_brow_l='e77797ddf6', worry_brow_r='2209438ee6', flush_l='cef8e0a1eb', flush_r='088dd556db',
-           waver='85c45a82f8', blank='fd1165af5d',
-           squeeze_eye_l='f0a73afebc', squeeze_eye_r='2fe4bd43ff', skew_mouth='e16b6982e2',
+           waver='7ffad101f0', blank='fd1165af5d',
+           squeeze_eye_l='f0a73afebc', squeeze_eye_r='2fe4bd43ff', skew_mouth='61ac08875a',
            plain_tear='d114c9609a', normal_blush_l='83cd598f7e', normal_blush_r='bd95916065', no_blush='0fa6d9dedc',
            soft_brow_l='9130e65ac1', soft_brow_r='7b11ed6965', worry_tall_l='4d217992a9', worry_tall_r='92ada608be',
            dull_eye='6b26a19b89', slack_mouth='dc95ca80dc', grin_mouth='288585a94c')

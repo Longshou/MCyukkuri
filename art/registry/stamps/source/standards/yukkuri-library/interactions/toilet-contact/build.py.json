@@ -35,22 +35,22 @@
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa.json": "92993ded5ad55f5e029ca674e6fb15295fe02a99",
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa_deibu.json": "703c46500c06183d7fc5fec9183762d62477646d",
       "src/main/resources/assets/mcyukkuri/yukkuri/remilia.json": "5411bbbf09020477d7ee08c431b68b88135f9a98",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "f68f80dc8c7f5469dbd3ed68eb52e9c3b257dbdb",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "1ff771c7072b619b64808309791aee0d1e4e29a1",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json": "811d930212ddd14621533d292b754c0c799646b9",
       "standards/yukkuri-library/interactions/toilet-contact/README.md": "b65e59c6edbdad9233857f9c992f399bef854df0",
       "standards/yukkuri-library/interactions/toilet-contact/check_reach.cjs": "0745843baaa260a4b956ac100cfb426cf765fa88",
       "standards/yukkuri-library/interactions/toilet-contact/preview.py": "81176e6b5a519fcc365af88fa55149ea67f67a71",
       "standards/yukkuri-library/interactions/toilet-contact/preview_outlet.py": "7f792173e23a10641d45872bfa65f79f4703933d",
-      "standards/yukkuri-library/interactions/toilet-contact/recipe.json": "6459c50228b1065d0cb2473ab14b145b128af06e",
+      "standards/yukkuri-library/interactions/toilet-contact/recipe.json": "de3f3d8d692defd53e8b96d4829d540de6908d64",
       "standards/yukkuri-library/interactions/toilet-contact/render.cjs": "073b9c269d12e24c4a3f044c01dc73ed5c28f595"
     }
   },
   "outputs": {
     "files": {
-      "art/source/toilet-contact/manifest.json": "a401630b0101e5bd3efc2c1e8766e278c83dd5b8",
-      "art/source/toilet-contact/recipe.json": "6459c50228b1065d0cb2473ab14b145b128af06e",
+      "art/source/toilet-contact/manifest.json": "406f755f7f351ca833e30282dabd56fe005f9d2f",
+      "art/source/toilet-contact/recipe.json": "de3f3d8d692defd53e8b96d4829d540de6908d64",
       "src/main/resources/assets/mcyukkuri/textures/entity/care_tongue.png": "5f2ef7bb8e87ec280eef72668c00a18e00024e59",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/toilet_contact.json": "011a062801bb3185b1af10e2703d98095331e69d"
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/toilet_contact.json": "8cc5991a7732d72d05a0f85b865feddfa00d5690"
     }
   },
   "read_patterns": [
@@ -86,18 +86,18 @@
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa.json": "92993ded5ad55f5e029ca674e6fb15295fe02a99",
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa_deibu.json": "703c46500c06183d7fc5fec9183762d62477646d",
       "src/main/resources/assets/mcyukkuri/yukkuri/remilia.json": "5411bbbf09020477d7ee08c431b68b88135f9a98",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "f68f80dc8c7f5469dbd3ed68eb52e9c3b257dbdb",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "1ff771c7072b619b64808309791aee0d1e4e29a1",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json": "811d930212ddd14621533d292b754c0c799646b9",
-      "standards/yukkuri-library/interactions/toilet-contact/recipe.json": "6459c50228b1065d0cb2473ab14b145b128af06e"
+      "standards/yukkuri-library/interactions/toilet-contact/recipe.json": "de3f3d8d692defd53e8b96d4829d540de6908d64"
     }
   },
   "listed": {},
   "producers": {
-    "alice-appearance": "cd492ba87d4cb086",
-    "motion-corrections": "5e3d20ed61b29f8a",
+    "alice-appearance": "10422eb05eec8de4",
+    "motion-corrections": "b0ad562005532f9f",
     "placement-fit": "107c74b3244c1a37",
-    "predator-assets": "36e0c7c79aef429b",
-    "rare-forms": "cc08a223225a1ae2",
-    "subspecies": "b18bef3b5d5950de"
+    "predator-assets": "b9edbf276651e404",
+    "rare-forms": "8f3125183e6e6e74",
+    "subspecies": "d780b4b78cf01e51"
   }
 }

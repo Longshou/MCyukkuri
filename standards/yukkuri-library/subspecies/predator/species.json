@@ -97,8 +97,7 @@
     ["surprise", 3, [".....WWWW.....","....WBMMBW....","....WMMMMW....","....WMTTMW....",".....WWWW....."]],
     ["tongue_cry tongue_cry_b", 3, [".....AAAA.....","....ABMMBA....","...ABMMMMBA...","....AMTTMA....","....ATLLTA....",".....ATTA.....","......AA......"]],
     ["dead_tongue remains_violent", 3, [".....WWWW.....","....WBMMBW....","....WMMMMW....","....WMTTMW....",".....WLTW.....",".....WTTW.....","......WW......"]],
-    ["neutral", 2, ["..WW......WW..","...WWWWWWWW...","...WBBMMBBW...","...WBSSSSBW...","....WSSSSW....",".....WWWW....."]],
-    ["angry", 3, ["....WWWWWW....","...WBBMMBBW...","..WMBMMMMBMW..","..WMMWWWWMMW..","..WWW....WWW.."]]
+    ["neutral", 2, ["..WW......WW..","...WWWWWWWW...","...WBBMMBBW...","...WBSSSSBW...","....WSSSSW....",".....WWWW....."]]
   ],
   "open_mouth_part_map": {
     "288585a94cbd6212": "open_smile",

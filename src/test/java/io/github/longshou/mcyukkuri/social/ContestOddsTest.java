@@ -266,14 +266,42 @@ class ContestOddsTest {
 
     @Test
     void aBodyThatGivesWayDoesSoByHowItIsBuilt() {
-        assertEquals(ContestOdds.Yield.WINDED, ContestOdds.puffYield(true, 95, 20, 20, 0));
-        assertEquals(ContestOdds.Yield.AFRAID, ContestOdds.puffYield(false, 30, 50, 50, 0));
-        assertEquals(ContestOdds.Yield.AFRAID, ContestOdds.puffYield(false, 90, 50, 50, 20));
-        assertEquals(ContestOdds.Yield.HARSH, ContestOdds.puffYield(false, 90, 30, 70, 0));
-        assertEquals(ContestOdds.Yield.SULK, ContestOdds.puffYield(false, 90, 60, 70, 0));
+        assertEquals(ContestOdds.Yield.WINDED, ContestOdds.puffYield(true));
+        assertEquals(ContestOdds.Yield.AFRAID, ContestOdds.puffYield(false));
         assertTrue(ContestOdds.winded(10, 1));
         assertTrue(ContestOdds.winded(90, .3));
         assertFalse(ContestOdds.winded(90, .8));
+    }
+
+    @Test
+    void twoSwollenBodiesStandApartByTheirOwnWidthsAndBiggestPuffs() {
+        double small = ContestOdds.puffStand(.6, 1, .6, 1), big = ContestOdds.puffStand(.6, 4, .6, 4);
+        assertTrue(big > small);
+        // Each body swollen to its cap (surface to surface) leaves the room clear.
+        assertEquals(ContestOdds.PUFF_ROOM, big - (.6 * ContestOdds.puffScale(4) * 2) / 2, 1e-9);
+        assertTrue(ContestOdds.puffScale(4) > ContestOdds.puffScale(3));
+        assertEquals(1.308, ContestOdds.puffScale(4), 1e-9);
+    }
+
+    @Test
+    void puffStandIsStrictlyBiggerForEveryBiggerCap() {
+        // Contest.fitCaps shrinks caps until a pair fits, and treats a distance tighter than even the smallest (1/1) pair as no
+        // pair fitting at all: that only makes sense because every bigger cap on either side needs strictly more room, never less.
+        double width = .80;
+        for (int lower = 1; lower < ContestOdds.PUFF_SIZES; lower++) {
+            assertTrue(ContestOdds.puffStand(width, lower + 1, width, 1) > ContestOdds.puffStand(width, lower, width, 1));
+            assertTrue(ContestOdds.puffStand(width, 1, width, lower + 1) > ContestOdds.puffStand(width, 1, width, lower));
+        }
+    }
+
+    @Test
+    void puffCapsAlwaysReturnsAStrictlyUnequalPair() {
+        // A tied pair never shows a real winner (S2/M10): puffCaps must always separate a tie, even at the ceiling.
+        for (int a = 1; a <= ContestOdds.PUFF_SIZES; a++)
+            for (int b = 1; b <= ContestOdds.PUFF_SIZES; b++) {
+                int[] caps = ContestOdds.puffCaps(a, b);
+                assertNotEquals(caps[0], caps[1], "puffCaps(" + a + "," + b + ") tied at " + caps[0]);
+            }
     }
 
     @Test
