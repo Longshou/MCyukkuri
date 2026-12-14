@@ -270,6 +270,9 @@ def kid_play_shelter(window):
         return 'c1 did not return to brim play after the storm passed'
 
 
+# The scripted pond strike's bolt carries this tag: the storm-clearing check reacts only to it, never to a natural or other bolt.
+_KID_STRIKE = 'kid_boat_play_strike'
+
 pond('kid_boat_play', '赤油在帽檐玩耍，打雷躲避', '赤油在帽檐玩耍，打雷躲避',
      '静水亲帽停在离岸十四格的水面，胆大的亲油坐在船长位置面朝船首，帽里没有木棍（她只能用辫子慢慢划）、有四份苹果；两只赤油都已学会短跳，个头小些的胆小那只在舱内（舱内能转身的位置只容得下它这么大）、胆大的在头顶，都已吃饱。'
      '舱内那只先跳上帽檐，辫子朝外对着水面拍水（亲油划桨时改成学划水）；头顶那只安静静坐。'
@@ -288,24 +291,25 @@ pond('kid_boat_play', '赤油在帽檐玩耍，打雷躲避', '赤油在帽檐�
      vantage=(-2, 2, -105, 16),
      late=['schedule function mcylab:util/weather_thunder 120t replace',
            # The strike retry lands the bolt once the boat has left the 8-block radius round the strike point; its twin check runs on
-           # the very same ticks right after it (TimerQueue keeps same-tick order), sees the bolt it just summoned and schedules the
-           # clear 100 ticks after the actual clap, replacing this fallback. The storm therefore outlasts the thunder whatever the
-           # captain's pace, and the sky clears well before the boat lands (a storm still raining on the shore would send the
-           # landed young under cover). The fallback only fires if no strike ever succeeds.
+           # the very same ticks right after it (TimerQueue keeps same-tick order), sees the bolt it just summoned — tagged, so an
+           # unrelated bolt can never end the storm — and schedules the clear 100 ticks after the actual clap, replacing this
+           # fallback. The storm therefore outlasts the thunder whatever the captain's pace, and the sky clears well before the boat
+           # lands (a storm still raining on the shore would send the landed young under cover). The fallback only fires if no
+           # strike ever succeeds.
            'schedule function mcylab:util/weather_clear 1100t replace',
-           Retry('execute positioned ~12 ~-1 ~ unless entity @e[distance=..8] run summon minecraft:lightning_bolt ~ ~ ~',
+           Retry(f'execute positioned ~12 ~-1 ~ unless entity @e[distance=..8] run summon minecraft:lightning_bolt ~ ~ ~ {{Tags:["{_KID_STRIKE}"]}}',
                  sel('a'), tries=16, every=50, first=300),
-           Retry('execute if entity @e[type=minecraft:lightning_bolt,distance=..96] run schedule function mcylab:util/weather_clear 100t replace',
+           Retry(f'execute if entity @e[type=minecraft:lightning_bolt,tag={_KID_STRIKE},distance=..96] run schedule function mcylab:util/weather_clear 100t replace',
                  sel('a'), tries=16, every=50, first=300)],
      note='日志：舱内赤油自己 hop 上帽檐 → [aquatic] play kind=kid_brim_splash start spot=brim reason=brim_water braid_out=true（亲油在划桨时是 kind=kid_mimic_paddle reason=captain_paddle，两者都是水上动作）'
           '→ 头顶那只 play kind=hat_cradle start spot=head reason=head_dry（静坐，不做水上动作）。'
           '第 8 秒转雷暴（起雨预警）：帽船露天，帽檐那只先按自己淋到的雨受惊，[aquatic] rain reaction（teary/rain_run）→ [choreo] beat=rain_hide（face==declared）→ 舱内还有它的空位，play return inside place=cabin reason=fear:rain 后跳回舱里缩身；亲油自己的 rain reaction（neutral/rain_run，reason=ashore）与 start id=come_ashore 同刻，头顶那只 play huddle leap（reason=fear:rain）→ play kind=kid_brim_huddle start spot=brim ... huddle，至少持续 150 tick（一整圈 7.2 秒），随后雷声里 play kind=kid_hide_behind start spot=brim reason=fear:thunder。'
-          '雨起后池塘远水真实落雷（重试从 late+300 起每 50 tick 一次，共 16 次；同一 tick 紧随其后的检查看到刚召出的落雷就在 100 tick 后转晴，最迟一次尝试后的 late+1100 兜底）：[weather] thunder clap heard via=HEARD|SAW（共享感知层）→ 躲雨改成躲雷，[choreo] beat=thunder_hide（胆小 horrified/afraid，胆大 surprise/thunder，face==declared）'
+          '雨起后池塘远水真实落雷（重试从 late+300 起每 50 tick 一次，共 16 次，召出的落雷带 kid_boat_play_strike 标签；同一 tick 紧随其后的检查只认这枚标签落雷，看到它就在 100 tick 后转晴，别处的落雷不算，最迟一次尝试后的 late+1100 兜底）：[weather] thunder clap heard via=HEARD|SAW（共享感知层）→ 躲雨改成躲雷，[choreo] beat=thunder_hide（胆小 horrified/afraid，胆大 surprise/thunder，face==declared）'
           '→ 帽檐那只舱内有空位时 play return inside place=cabin reason=fear:thunder，再 play kind=kid_hide_behind start spot=cabin；舱内无位且 head=free 时先在帽檐缩身，亲油 shelter_young → carry lowering clip=braid_head_set → seat landed place=HEAD，随后在头顶缩身。'
           '雨停转晴：头顶那只先按自己较短的雷声余量平静（happy）；舱里的胆小那只按更长的雷声余量（胆量越小越久）稍晚再平静（closed_smile）。'
           '帽船靠岸停稳后两只先后跳上岸，亲油等它们离开后跟着上岸（come_ashore result=DONE），不留下看着孩子上岸自己却划走的空档，也不为亲眼看着上岸的孩子起找娃警报。'
           '读 hat.float 的 play：各类演出开始次数、fear_* 原因次数；body.attach 看实际帽内坐标。点击赤油与点击空帽檐不同：前者问候，后者摇船；准备入座不算行为成功。' + _DESIRE_NOTE,
-     reads=[('附近落雷', 'execute positioned ~12 ~-1 ~ unless entity @e[distance=..8] run summon minecraft:lightning_bolt ~ ~ ~'),
+     reads=[('附近落雷', f'execute positioned ~12 ~-1 ~ unless entity @e[distance=..8] run summon minecraft:lightning_bolt ~ ~ ~ {{Tags:["{_KID_STRIKE}"]}}'),
             ('读舱内赤油动作与点击', f'yukkuri status {sel("c1")} raw'), ('读头顶赤油', f'yukkuri status {sel("c2")} raw'),
             ('读演出与受惊计数', f'yukkuri status {sel("a")} raw'), ('读帽子乘员', f'data get entity {_HAT} Riders')],
      capture=dict(shots=(1, 40, 2400), sequences=((40, 2400, 4),), observe=False,

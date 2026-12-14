@@ -327,18 +327,21 @@ def build_pack(world):
     spawn_windows = {s.id: s.env['spawn_window'] for s in museum_scenarios.S if 'spawn_window' in s.env}
     reset_spawning = ['gamerule doMobSpawning false', *(f'schedule clear {NS}:scn/{sid}_spawning_{phase}'
                       for sid in spawn_windows for phase in ('start', 'end'))]
+    # Every scene start runs its field's clear, so the pending chains of every scene end there, not only those of the field being
+    # cleared: a retry or late chain left running in another field can fire inside the next scene (e.g. a pond strike scheduling a
+    # weather clear for a different scene). Global timers and tick/spawn windows are cancelled the same way.
+    cancel = []
+    for scenario in museum_scenarios.S:
+        cancel += [f'schedule clear {NS}:smoke/{scenario.id}/{i}'
+                   for i, _ in enumerate((scenario.smoke or {}).get('commands', ()))]
+        cancel += [f'schedule clear {NS}:scn/{scenario.id}_{step}' for step in ('hold3', 'hold2', 'hold1', 'go')]
+        if scenario.late:
+            cancel.append(f'schedule clear {NS}:scn/{scenario.id}_late')
+            for ri, retry in enumerate(r for r in scenario.late if not isinstance(r, str)):
+                cancel += [f'schedule clear {NS}:scn/{scenario.id}_retry{ri}_{k}' for k in range(retry.tries)]
     for f in FIELDS:
         fn(f'field/{f.id}/terrain', f.terrain())
         bx1, by1, bz1, bx2, by2, bz2 = f.clear_box()
-        cancel = []
-        for scenario in f.scenarios:
-            cancel += [f'schedule clear {NS}:smoke/{scenario.id}/{i}'
-                       for i, _ in enumerate((scenario.smoke or {}).get('commands', ()))]
-            cancel += [f'schedule clear {NS}:scn/{scenario.id}_{step}' for step in ('hold3', 'hold2', 'hold1', 'go')]
-            if scenario.late:
-                cancel.append(f'schedule clear {NS}:scn/{scenario.id}_late')
-                for ri, retry in enumerate(r for r in scenario.late if not isinstance(r, str)):
-                    cancel += [f'schedule clear {NS}:scn/{scenario.id}_retry{ri}_{k}' for k in range(retry.tries)]
         # Java retains every UUID that visited the field, even after capture, death or unloading.
         clear_entities = f'yukkuri clear {bx1} {by1} {bz1} {bx2} {by2} {bz2} {field_mark(f)}'
         cancel_timers = [f'schedule clear {NS}:{name}' for name in UTIL_TIMERS]
