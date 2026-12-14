@@ -354,14 +354,11 @@ public final class ExpeditionDrive extends Goal {
         return active() && ("pickup".equals(homeward) || "treasure".equals(homeward));
     }
 
-    /** A juvenile Marisa this explorer recognizes as a possible companion (sibling or friend who would join by the join rule). */
+    /** A juvenile Marisa this explorer recognizes as a possible companion (sibling or friend, by her own sight and relation). */
     private boolean companion(YukkuriEntity peer) {
-        if (peer == body || !peer.isAlive() || !peer.getVariant().dialogueSpecies().equals("marisa")
-                || peer.family().stage() != Stage.JUVENILE || !body.life().canRecognize(peer)) return false;
-        if (peer.expedition().active() || peer.expedition().unready() != null) return false;
-        var relation = peer.life().personality().relation(body.getUUID());
-        return ExpeditionRecruit.willing(peer.life().personality().temperament(), relation.closeness(),
-                SocialDisposition.wariness(peer, relation));
+        return ExpeditionRecruit.candidate(peer == body, peer.isAlive(), peer.getVariant().dialogueSpecies().equals("marisa"),
+                peer.family().stage() == Stage.JUVENILE, body.life().canRecognize(peer),
+                body.life().personality().relation(peer.getUUID()).closeness());
     }
 
     private YukkuriEntity companion(UUID id) {

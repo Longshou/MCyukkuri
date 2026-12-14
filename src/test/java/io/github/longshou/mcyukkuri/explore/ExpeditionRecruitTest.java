@@ -57,4 +57,13 @@ class ExpeditionRecruitTest {
         assertFalse(ExpeditionRecruit.willing(timid, 15, 0), "a timid child who would stay is not recruited");
         assertFalse(ExpeditionRecruit.willing(boldCurious, -60, 0), "a hostile peer is not a companion");
     }
+
+    @Test
+    void candidatesComeFromTheRecruitersOwnSightAndRelationOnly() {
+        assertTrue(ExpeditionRecruit.candidate(false, true, true, true, true, 15), "a recognized juvenile Marisa sibling");
+        assertFalse(ExpeditionRecruit.candidate(false, true, true, true, true, -60), "a hostile peer is not a companion");
+        assertFalse(ExpeditionRecruit.candidate(false, true, true, true, false, 15), "an unrecognized peer is not a companion");
+        assertFalse(ExpeditionRecruit.candidate(false, true, true, false, true, 15), "an adult Marisa is not a juvenile companion");
+        assertFalse(ExpeditionRecruit.candidate(true, true, true, true, true, 15), "the explorer is not her own companion");
+    }
 }

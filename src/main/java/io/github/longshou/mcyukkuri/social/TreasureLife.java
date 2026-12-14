@@ -119,6 +119,8 @@ public final class TreasureLife extends Goal implements MotorOwner {
     }
     private ItemStack carried() { return entity.component(YukkuriComponents.MOUTH).stack(Purpose.FIND); }
     @Override public boolean active() { return target != null || placing || picking || !carried().isEmpty(); }
+    /** Carrying a found treasure home in the mouth (for the homecoming it announces). */
+    public boolean carryingHome() { return !carried().isEmpty() && treasure(carried()); }
     /** Held inventory and a short gaze reaction do not own this Goal's presentation. */
     @Nullable public String activity() {
         if (placing) return Behaviors.KEEPSAKE_SET;

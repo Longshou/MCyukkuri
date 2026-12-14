@@ -33,6 +33,7 @@ import io.github.longshou.mcyukkuri.motor.SideContact;
 import io.github.longshou.mcyukkuri.motor.action.Face;
 import io.github.longshou.mcyukkuri.motor.action.Hop;
 import io.github.longshou.mcyukkuri.motor.geom.ContactStandSearch;
+import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.play.PlayWant;
 import io.github.longshou.mcyukkuri.settlement.SettlementSeasons;
@@ -522,11 +523,12 @@ public final class DailyLife {
         return result;
     }
     private enum Welcome { NONE, WATCHING, STARTED }
-    /** A household member is bringing or setting down a find now: the family welcome gather handles that homecoming, not a nuzzle. */
+    /** A household member this body sees or hears is bringing a find home: the family welcome gather handles that, not a nuzzle. */
     private boolean treasureArriving() {
         return !level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(16),
                 y -> y != entity && y.isAlive() && Bonds.comfortFamily(entity, y)
-                        && (y.expedition().treasureHomecoming() || y.treasure().active())).isEmpty();
+                        && (y.expedition().treasureHomecoming() || y.treasure().carryingHome())
+                        && (entity.hasLineOfSight(y) || Senses.perceives(entity, y.getEyePosition(), null, Cue.COMPANION_CALL) != null)).isEmpty();
     }
     /** Songs and exercise are shared only with a companion close by; a far friend is for the nuzzle walk. */
     private YukkuriEntity inEarshot(YukkuriEntity companion) { return companion != null && entity.distanceToSqr(companion) <= 25 ? companion : null; }

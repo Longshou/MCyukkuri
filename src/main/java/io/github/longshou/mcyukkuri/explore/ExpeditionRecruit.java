@@ -25,6 +25,11 @@ final class ExpeditionRecruit {
                 && traits.curious() + traits.friendliness() / 100.0 > wary + traits.timid();
     }
 
+    /** Candidate from the recruiter's own sight and relation only: a recognized, non-hostile juvenile Marisa. */
+    static boolean candidate(boolean self, boolean alive, boolean marisa, boolean juvenile, boolean recognized, double closeness) {
+        return !self && alive && marisa && juvenile && recognized && closeness > BondLevels.AFFINITY_HOSTILE;
+    }
+
     /** The companion to rally: one already in earshot first, else the nearest recent sighting, ties to the fresher one. */
     static Sighting choose(List<Sighting> sightings) {
         return sightings.stream()
