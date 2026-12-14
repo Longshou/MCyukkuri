@@ -91,6 +91,13 @@ final class FamilySeparation {
         return a.level()==b.level()&&a.distanceToSqr(b)<=64&&(a.hasLineOfSight(b)||home!=null&&home==b.habitat().shelter()
                 &&inside(home,a)&&inside(home,b));
     }
+    /** Out of sight but still known where she last saw it: within the near distance of her and of that place (a bank lip between a
+     *  seated mother and the young she just watched go ashore does not make them lost). */
+    private boolean knownNear(YukkuriEntity e,YukkuriEntity child){
+        var at=childSightings.get(child.getUUID());
+        if(at==null||!at.dimension().equals(o.level().dimension()))return false;
+        return e.distanceToSqr(child)<=64&&child.distanceToSqr(Vec3.atBottomCenterOf(at.pos()))<=64;
+    }
     boolean searchingAllowed(YukkuriEntity child){return !glassDismissals.contains(child.getUUID());}
     void dismissAtGlass(YukkuriEntity child,String reason){
         var id=child.getUUID();
@@ -190,7 +197,7 @@ final class FamilySeparation {
                     ||!searchingAllowed(child))continue;
             if(o.caresFor(child)&&child.childhood().shouldStayWithParents())observeChild(child);
             if(!e.getUUID().equals(record.mother))continue;
-            if(child.family().awaitingLanding()||child.isPassenger()||child.predator().practisingFirstFlight()||near(e,child)||atHome(child)){
+            if(child.family().awaitingLanding()||child.isPassenger()||child.predator().practisingFirstFlight()||near(e,child)||knownNear(e,child)||atHome(child)){
                 searching.remove(id);
                 // Sharing a home can settle the absence clock through a wall. It cannot reset an unanswered call.
                 if(e.hasLineOfSight(child))o.call().found(id);
