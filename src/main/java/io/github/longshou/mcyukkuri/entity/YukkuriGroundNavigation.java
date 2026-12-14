@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.entity;
 
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
+import io.github.longshou.mcyukkuri.family.FamilyNest;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.motor.geom.Detour;
 import io.github.longshou.mcyukkuri.motor.geom.YieldRule;
@@ -608,6 +609,8 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     /** A hat or body a walker can meet: on the ground (not carried, not aboard), not what it rides, within a block of height {@code y} (NaN: any). */
     private static boolean meets(YukkuriEntity walker, Entity e, double y) {
         if (e instanceof PlacedHatEntity hat && !hat.blocksWalking(y)) return false;
+        // A sleeping nest-mate lies where the walker has to pass to its own place in the same bed: soft family, not an obstacle.
+        if (e instanceof YukkuriEntity peer && peer != walker && peer.life().isSleeping() && FamilyNest.sameNest(walker, peer)) return false;
         return (e instanceof PlacedHatEntity || e instanceof RemainsEntity || e instanceof YukkuriEntity) && e != walker && e.isAlive() && !e.isPassenger()
                 && walker.getVehicle() != e && !(Math.abs(e.getY() - y) >= 1);
     }

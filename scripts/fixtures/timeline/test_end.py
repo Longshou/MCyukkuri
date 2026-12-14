@@ -357,8 +357,12 @@ class EndChecks(unittest.TestCase):
                          'fewer than two distinct initial children carried home: 1')
         self.assertEqual(smoke['verify'](text.replace('cause=release', 'cause=fetch_ended', 1)),
                          f'initial carried child {children[0]} has no supported nest release')
-        self.assertEqual(smoke['verify'](text + '[family] marisa #2 carry pickup hold=brim child=' + HAT),
-                         'expected a brim grip/release pair with a constant brim-local seat')
+        pickup = '[family] marisa #2 carry pickup hold=brim child=' + HAT
+        self.assertEqual(smoke['verify'](text + pickup),
+                         f'brim child {HAT} was neither lowered by the braid nor hopped off the brim')
+        hopped = ('\n[family] marisa #2 carry put down reason=arrived_home hold=brim cause=brim_hop purpose=RETRIEVE child=' + HAT
+                  + ' nest=INSIDE_SUPPORTED\n')
+        self.assertIsNone(smoke['verify'](text + pickup + hopped))
         self.assertEqual(scenes._reimu_release_verify('[family] reimu #3 carry pickup hold=mouth child=' + HAT),
                          'expected a Reimu mouth release (carry lowering hold=mouth, then carry put down hold=mouth)')
 
