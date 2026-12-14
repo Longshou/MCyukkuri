@@ -1,0 +1,38 @@
+{
+  "format": 2,
+  "id": "braid-sweep",
+  "path": "scripts/motion_braid_sweep.py",
+  "args": [],
+  "code": {
+    "scripts/motion_braid_sweep.py": "6e6e9b062e186bb376c9a8bbf94e29a65a90a31c"
+  },
+  "inputs": {
+    "files": {
+      "src/main/resources/assets/mcyukkuri/yukkuri/marisa.json": "5746a610621b5c3c73f21d660c3100fc6f0c1306",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "344e74483d1a4f3ec4bdbe022ce302ad4f2494f7",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json": "811d930212ddd14621533d292b754c0c799646b9"
+    }
+  },
+  "outputs": {
+    "files": {
+      "src/main/resources/data/mcyukkuri/braid_sweep.json": "dc5e099906c2ec25e0e45c91df500ffe2f768243"
+    }
+  },
+  "read_patterns": [
+    "src/main/resources/assets/mcyukkuri/yukkuri/marisa.json",
+    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json",
+    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json"
+  ],
+  "reads": {
+    "files": {
+      "src/main/resources/assets/mcyukkuri/yukkuri/marisa.json": "5746a610621b5c3c73f21d660c3100fc6f0c1306",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "344e74483d1a4f3ec4bdbe022ce302ad4f2494f7",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json": "811d930212ddd14621533d292b754c0c799646b9"
+    }
+  },
+  "listed": {},
+  "producers": {
+    "motion-corrections": "7f90288af5d4ab1d",
+    "placement-fit": "107c74b3244c1a37"
+  }
+}

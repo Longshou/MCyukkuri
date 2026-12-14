@@ -193,10 +193,15 @@ assert.deepEqual(viewerRoute(''),{model:null,action:'idle',expression:'auto',aut
         target.mkdir()
         (target/'index.html').write_text('<ul><li><a href="../life-review/index.html">Existing title</a>'
                                         '<small>要你决定：Existing decision</small></li></ul>', encoding='utf-8')
-        result = self.run_cli('inbox', 'add', 'boundary', '--title', 'New title', '--url', '../boundary/index.html', '--decision', 'New decision')
+        result = self.run_cli('inbox', 'add', 'boundary', '--title', 'New title', '--url', '../boundary/index.html', '--decision', 'New decision',
+                              '--by', 'Test Model · high')
         self.assertEqual(result.returncode, 0, result.stderr)
         items = json.loads((target/'items.json').read_text(encoding='utf-8'))
         self.assertEqual(items[0], dict(id='life-review', title='Existing title', decision='Existing decision', url='../life-review/index.html', kind='art'))
+        self.assertEqual(items[1]['by'], 'Test Model · high')
+        markup = (target/'index.html').read_text(encoding='utf-8')
+        self.assertIn('<h3>New title</h3><p class="by">负责：Test Model · high</p>', markup)
+        self.assertIn('<h3>Existing title</h3><p class="decision">', markup)
         result = self.run_cli('inbox', 'remove', 'boundary')
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(len(json.loads((target/'items.json').read_text(encoding='utf-8'))), 1)
@@ -231,7 +236,7 @@ assert.deepEqual(viewerRoute(''),{model:null,action:'idle',expression:'auto',aut
         self.assertIn(other['decision'], markup)
 
         for ident, link in [('new-motion', ['--entry', 'motion-greet-reimu']),
-                            ('static-art', ['--url', '../boundary/index.html', '--look-only']),
+                            ('static-art', ['--url', '../boundary/index.html', '--look-only', '--by', 'Test Model · high']),
                             ('invalid', ['--entry', 'unknown'])]:
             result = self.run_cli('inbox', 'add', ident, '--title', ident, '--decision', 'Check', *link)
             self.assertEqual(result.returncode, 1 if ident == 'invalid' else 0, result.stderr)
@@ -256,7 +261,7 @@ assert.deepEqual(viewerRoute(''),{model:null,action:'idle',expression:'auto',aut
         (target/'items.json').write_text(json.dumps(rows), encoding='utf-8')
         self.assertEqual([infer_kind(row) for row in rows], ['art', 'playtest', 'motion', 'art'])
         result = self.run_cli('inbox', 'add', 'forced', '--title', 'F', '--decision', 'D',
-                              '--url', '../forced/index.html', '--kind', 'art')
+                              '--url', '../forced/index.html', '--kind', 'art', '--by', 'Test Model · low')
         self.assertEqual(result.returncode, 0, result.stderr)
         items = json.loads((target/'items.json').read_text(encoding='utf-8'))
         self.assertEqual([item['kind'] for item in items], ['art', 'playtest', 'motion', 'art', 'art'])
@@ -270,10 +275,54 @@ assert.deepEqual(viewerRoute(''),{model:null,action:'idle',expression:'auto',aut
         self.assertIn('target="_blank"', markup)
         self.assertIn('id="only-pending"', markup)
         self.assertIn('Misc &lt;b&gt;', markup)
+        self.assertIn('<h3>F</h3><p class="by">负责：Test Model · low</p>', markup)
+        self.assertEqual(markup.count('<p class="by">'), 1)
+        self.assertIn('<h3>Art</h3><p class="decision">', markup)
         self.assertIn('待审 <span class="pending-count">3</span> / 共 3', markup)
         self.assertIn('<b id="pending-total">4</b>', markup)
         self.assertIn('<section class="kind" id="playtest-live"', markup)
         self.assertIn('src="/preview/review/playtest.js"', markup)
+
+    def test_inbox_by_is_required_for_art_and_review_and_set_by_backfills(self):
+        target = self.out / 'inbox'
+        target.mkdir(parents=True)
+        (self.out / 'old-art').mkdir()
+        (self.out / 'old-art/index.html').write_text('<img src="pic.png">', encoding='utf-8')
+        (self.out / 'art-gen').mkdir()
+        (self.out / 'art-gen/index.html').write_text(
+            '<!doctype html><meta name="generator" content="preview.py faces"><img src="a.png">', encoding='utf-8')
+        (target / 'items.json').write_text(json.dumps([dict(
+            id='old-art', title='旧美术', decision='看', url='../old-art/index.html', kind='art')], ensure_ascii=False), encoding='utf-8')
+        # Art and review cards refuse to register without --by; look-only art and inferred art too.
+        for extra in (['--kind', 'art', '--url', '../old-art/index.html'],
+                      ['--kind', 'review', '--url', '../art-gen/index.html'],
+                      ['--url', '../art-gen/index.html', '--look-only']):
+            without = self.run_cli('inbox', 'add', 'no-by', '--title', 'T', '--decision', 'D', *extra)
+            self.assertNotEqual(without.returncode, 0, extra)
+            self.assertIn('--by', without.stderr)
+        # Optional for motion, playtest and decision cards.
+        ok = self.run_cli('inbox', 'add', 'motion-ok', '--kind', 'motion', '--title', '动作卡',
+                          '--decision', '看动作', '--url', '../art-gen/index.html')
+        self.assertEqual(ok.returncode, 0, ok.stderr)
+        items = {item['id']: item for item in json.loads((target / 'items.json').read_text(encoding='utf-8'))}
+        self.assertNotIn('by', items['old-art'])
+        self.assertNotIn('by', items['motion-ok'])
+        markup = (target / 'index.html').read_text(encoding='utf-8')
+        self.assertNotIn('class="by"', markup)
+        # set-by backfills an existing card and renders the line under its title.
+        result = self.run_cli('inbox', 'set-by', 'old-art', '用户自己的 GPT 会话')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        items = {item['id']: item for item in json.loads((target / 'items.json').read_text(encoding='utf-8'))}
+        self.assertEqual(items['old-art']['by'], '用户自己的 GPT 会话')
+        self.assertNotIn('by', items['motion-ok'])
+        markup = (target / 'index.html').read_text(encoding='utf-8')
+        self.assertIn('<h3>旧美术</h3><p class="by">负责：用户自己的 GPT 会话</p>', markup)
+        missing = self.run_cli('inbox', 'set-by', 'no-such-card', 'X · high')
+        self.assertNotEqual(missing.returncode, 0)
+        self.assertIn('Unknown inbox item', missing.stderr)
+        empty = self.run_cli('inbox', 'set-by', 'old-art', '  ')
+        self.assertNotEqual(empty.returncode, 0)
+        self.assertIn('不能为空', empty.stderr)
 
     def test_inbox_decision_and_manual_playtest_cards(self):
         target = self.out/'inbox'
@@ -464,6 +513,7 @@ assert.deepEqual(viewerRoute(''),{model:null,action:'idle',expression:'auto',aut
             'faces', 'test-faces-single',
             '--title', '单问表情页',
             '--decision', '这两张看着行不行？',
+            '--by', 'Test Model · high',
             '--pair', 'surprise|idle|neutral|surprise',
         )
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -481,11 +531,19 @@ assert.deepEqual(viewerRoute(''),{model:null,action:'idle',expression:'auto',aut
         items = json.loads((self.out / 'inbox/items.json').read_text(encoding='utf-8'))
         self.assertEqual(items[0]['id'], 'test-faces-single')
         self.assertEqual(items[0]['kind'], 'art')
+        self.assertEqual(items[0]['by'], 'Test Model · high')
         self.assertIn('每一项下面单独点', items[0]['decision'])
         inbox_html = (self.out / 'inbox/index.html').read_text(encoding='utf-8')
         self.assertIn('data-card-id="test-faces-single"', inbox_html)
         self.assertIn('data-collection="test-faces-single.1"', inbox_html)
         self.assertIn('（1 项，待审 <span class="collection-pending">1</span>）', inbox_html)
+        self.assertIn('<p class="by">负责：Test Model · high</p>', inbox_html)
+
+        no_by = self.run_cli('faces', 'test-faces-no-by', '--decision', '这两张看着行不行？',
+                             '--pair', 'surprise|idle|neutral|surprise')
+        self.assertNotEqual(no_by.returncode, 0)
+        self.assertIn('--by', no_by.stderr)
+        self.assertFalse((self.out / 'test-faces-no-by').exists())
 
         bad = self.run_cli('faces', 'test-faces-badrev', '--before-rev', 'not_a_real_git_rev_000',
                            '--pair', 'surprise|idle|surprise|surprise')
@@ -650,10 +708,10 @@ assert.deepEqual(viewerRoute(''),{model:null,action:'idle',expression:'auto',aut
             '<div data-verdict-id="item-page.2" data-kind="art" data-title="二"></div>', encoding='utf-8')
         # Normal add + remove for regular card, playtest card (with --scene), demo-* card and a per-item review page.
         for args, cid in [
-            (['add', 'plain-card', '--title', '普通卡', '--decision', '确认', '--url', '../boundary/index.html'], 'plain-card'),
+            (['add', 'plain-card', '--title', '普通卡', '--decision', '确认', '--url', '../boundary/index.html', '--by', 'Test Model · high'], 'plain-card'),
             (['add', 'scene-card', '--kind', 'playtest', '--scene', 'pile_guard', '--title', '试玩卡', '--decision', '看打招呼'], 'scene-card'),
             (['add', 'demo-greet_close', '--title', '演示卡', '--decision', '看录像', '--url', '../demo-greet_close/index.html', '--kind', 'motion'], 'demo-greet_close'),
-            (['add', 'item-page', '--title', '逐项页', '--decision', '逐项看', '--url', '../item-page/index.html', '--kind', 'art'], 'item-page'),
+            (['add', 'item-page', '--title', '逐项页', '--decision', '逐项看', '--url', '../item-page/index.html', '--kind', 'art', '--by', 'Test Model · high'], 'item-page'),
         ]:
             res = self.run_cli('inbox', *args)
             self.assertEqual(res.returncode, 0, res.stderr)
@@ -684,13 +742,14 @@ assert.deepEqual(viewerRoute(''),{model:null,action:'idle',expression:'auto',aut
                 preview.inbox(argparse.Namespace(
                     action='add', id='stale-add', title='Stale', decision='Check',
                     url='../boundary/index.html', entry=None, look_only=False,
-                    kind='art', scene=None, questions_json=None,
+                    kind='art', scene=None, questions_json=None, by='Test Model · high',
                 ))
         self.assertIn('stale-add', str(ctx.exception))
         self.assertEqual((inbox_dir / 'items.json').read_bytes(), items_before)
 
         # Deliberately broken writer on remove: card stays in stale index.html -> raises and rolls back items.json.
-        res = self.run_cli('inbox', 'add', 'stay-card', '--title', 'T', '--decision', 'D', '--url', '../boundary/index.html')
+        res = self.run_cli('inbox', 'add', 'stay-card', '--title', 'T', '--decision', 'D', '--url', '../boundary/index.html',
+                           '--by', 'Test Model · high')
         self.assertEqual(res.returncode, 0, res.stderr)
         items_with_card = (inbox_dir / 'items.json').read_bytes()
         with mock.patch.object(preview, 'OUT', self.out), mock.patch.object(preview, 'write_inbox_page', return_value=None):
@@ -755,14 +814,15 @@ assert.deepEqual(viewerRoute(''),{model:null,action:'idle',expression:'auto',aut
 
         # 5. Generated pages accepted under --kind review and mapped to art / motion.
         ok_face = self.run_cli('inbox', 'add', 'face-gen', '--kind', 'review', '--title', '脸部生成页',
-                               '--decision', '行不行', '--url', '../face-gen/index.html')
+                               '--decision', '行不行', '--url', '../face-gen/index.html', '--by', 'Test Model · high')
         self.assertEqual(ok_face.returncode, 0, ok_face.stderr)
         ok_vid = self.run_cli('inbox', 'add', 'video-gen', '--kind', 'review', '--title', '动作生成页',
-                              '--decision', '行不行', '--url', '../video-gen/index.html')
+                              '--decision', '行不行', '--url', '../video-gen/index.html', '--by', 'Test Model · high')
         self.assertEqual(ok_vid.returncode, 0, ok_vid.stderr)
         items = {item['id']: item for item in json.loads((self.out / 'inbox/items.json').read_text(encoding='utf-8'))}
         self.assertEqual(items['face-gen']['kind'], 'art')
         self.assertEqual(items['video-gen']['kind'], 'motion')
+        self.assertEqual((items['face-gen']['by'], items['video-gen']['by']), ('Test Model · high', 'Test Model · high'))
 
         # 6. Other kinds (decision, playtest, entry) remain unchanged even when linking a hand-built page.
         q_file = self.base / 'q.json'

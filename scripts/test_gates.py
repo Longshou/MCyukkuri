@@ -139,6 +139,19 @@ class LandRowTests(unittest.TestCase):
         self.assertIn('script-index', self.names(['scripts/README.md'], 'ci'))
         self.assertNotIn('script-index', self.names(['docs/TODO.md'], 'both'))
 
+    def test_braid_sweep_gate_follows_its_inputs_and_generated_file(self):
+        for path in ('src/main/resources/assets/mcyukkuri/yukkuri/marisa.json',
+                     'src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json',
+                     'src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json',
+                     'src/main/resources/data/mcyukkuri/braid_sweep.json',
+                     'scripts/motion_braid_sweep.py'):
+            self.assertIn('braid-sweep', self.names([path]))
+            self.assertIn('braid-sweep', self.names([path], 'ci'))
+        self.assertNotIn('braid-sweep', self.names(['docs/TODO.md']))
+        row = next(g for g in gates.GATES if g.name == 'braid-sweep')
+        argv, _ = gates.command_for(row, ['src/main/resources/data/mcyukkuri/braid_sweep.json'], TREE, 'origin/main', 'land')
+        self.assertEqual(argv[1:], ['scripts/motion_braid_sweep.py', '--check'])
+
 
 class StampTraceTests(unittest.TestCase):
     """export-check is selected by the input paths its stamps record, not only by the hand-kept EXPORT_SOURCES."""
