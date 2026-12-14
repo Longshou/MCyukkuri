@@ -486,6 +486,7 @@ def runtime_table(faces, tiers, moments, vocab, trans, all_forms):
                 tags={t: dict(family=f, fits=sorted(c)) for t, (f, c, _) in tags.items()}, entries=entries,
                 cites=trans['cites']['reasons'], poles=pole_of(trans), sudden=trans['sudden']['tags'], min_hold=trans['min_hold']['ticks'],
                 rise={k: trans['rise'][k] for k in ('into', 'from', 'window', 'steps', 'hold')}, hold_from=trans['min_hold']['from'],
+                onset={k: trans['onset'][k] for k in ('tags', 'ticks')},
                 cross={k: trans['cross'][k] for k in ('from', 'window', 'bridge_max', 'bridge_hold')},
                 course=dict(kinds=trans['course']['kinds'],
                             stages={s: v['opposite_max'] for s, v in trans['course']['stages'].items()}),

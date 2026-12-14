@@ -90,6 +90,7 @@ public final class Encounter {
     private float watchYaw;
     private boolean still = true, released;
     private boolean retreating, researched, stuck;
+    private final EncounterOverlap overlaps = new EncounterOverlap();
     private long checkedAt = -1, sampleTick;
     private Vec3 samplePos;
     private int keeperIdle, holds;
@@ -408,7 +409,8 @@ public final class Encounter {
             // a rough wake opens angry into its shout), and a body about to speak its wake line does not flash a 3-tick blocked-lane line first.
             boolean gentle = wake == WakeMath.Style.GENTLE, rough = wake == WakeMath.Style.ROUGH;
             String style = gentle ? "plain" : yielder.speechStyle();
-            String face = gentle ? "closed_smile" : rough ? "angry" : style.equals("timid") ? "surprise" : style.equals("proud") ? "down_angry" : asleep ? "confused_small" : "pursed";
+            // Stepping aside is a small thing: a timid yielder looks uneasy, never startled (rule 2: mild notices, no onset face).
+            String face = gentle ? "closed_smile" : rough ? "angry" : style.equals("timid") ? "confused_small" : style.equals("proud") ? "down_angry" : asleep ? "confused_small" : "pursed";
             String line = gentle || rough ? "" : asleep ? "lane_blocked_sleep" : "lane_blocked";
             beat(yielder, yielderNav, "yielder", "yield_notice", face, line, FaceTier.Tier.MEDIUM, style);
         } else {
@@ -417,9 +419,9 @@ public final class Encounter {
             // distress keeps its own face through the pass, spoken or silent.
             String style = yielder.speechStyle();
             String yielderFace = style.equals("timid") ? "confused_small" : style.equals("proud") ? "smug" : "neutral";
-            if (comfortable(yielder))
+            if (comfortable(yielder) && Senses.sees(yielder, keeper))
                 beat(yielder, yielderNav, "yielder", "yield_notice", yielderFace, "yield_way", FaceTier.Tier.MEDIUM, style);
-            if (keeper.life().personality().boldness() >= 60 && comfortable(keeper)) {
+            if (keeper.life().personality().boldness() >= 60 && comfortable(keeper) && Senses.sees(keeper, yielder)) {
                 String keeperFace = "closed_smile";
                 if (keeper.speechStyleOrder().contains("proud")) keeperFace = "smug";
                 beat(keeper, keeperNav, "keeper", "keep_notice", keeperFace, "yield_pass", FaceTier.Tier.SHORT, null);
@@ -596,6 +598,7 @@ public final class Encounter {
             }
         }
         if (stuck) return fail("stuck", "yielder_blocked");
+        if (overlaps.overlapped()) return fail("stuck", "overlap");
         return now >= deadline ? fail("timeout", "deadline") : null;
     }
 
@@ -669,6 +672,15 @@ public final class Encounter {
             else { woken = true; cause = wakeSession.keepsPlace() ? "woken_kept" : "woken"; end("passed", now); return false; }
         }
         if (phase == Phase.WATCH) {
+            if (!minor && !lock && !makesRoom()) {
+                var step = overlaps.tick(keeper.getBoundingBox().intersects(yielder.getBoundingBox()), STUCK);
+                if (step == EncounterOverlap.Step.RESEAT) {
+                    GameplayLog.event(yielder, "move", "encounter overlap reseat keeper=#{} yielder=#{}", keeper.getId(), yielder.getId());
+                    replace(now);
+                    phase = Phase.WALK;
+                    return true;
+                }
+            }
             // The head follows the keeper all the way; the body only turns as far as 90 degrees from how it arrived.
             still = false;
             SurfaceApproach.haltInput(me);

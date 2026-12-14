@@ -57,6 +57,19 @@ public final class FaceTier {
     /** A newcomer replaces the running hold only when its tier is not lower (urgent and bound ones are decided by the caller). */
     public static boolean replaces(Tier running, Tier incoming) { return incoming.compareTo(running) >= 0; }
 
+    /**
+     * Rule 4 admission of a reaction: an urgent event or an open slot takes it; while the face's own line is still sounding a plain
+     * face reaction waits (dropped, not queued; {@code row}: a performance row or a reaction that carries its own clip/motion beat,
+     * {@code waitsForTurn}: a deferred line that waits for its turn in the speech gap, both pass); otherwise the incoming tier must
+     * not be lower and a bound beat is never replaced.
+     */
+    public static boolean displaces(boolean urgent, boolean open, boolean row, boolean waitsForTurn, boolean speaking, boolean bound,
+                                    Tier running, Tier incoming) {
+        if (urgent || open) return true;
+        if (!row && !waitsForTurn && speaking) return false;
+        return !bound && replaces(running, incoming);
+    }
+
     /** How far this face's mood takes the range (0-1) from the traits (0-100): sad by attachment and weak self-control, anger by self-control, fear by boldness, joy by friendliness. */
     public static float lean(FaceMood mood, int attachment, int selfControl, int boldness, int friendliness) {
         return switch (mood) {

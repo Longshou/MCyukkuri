@@ -85,6 +85,8 @@ public final class PileTheft {
             }
             if (pile.food() >= stock) return true;
             String band = keeper.life().personality().temperament().is(Gate.BOLDISH) ? "bold" : pile.food() == 0 ? "low" : "";
+            // The fresh loss is one beat for both its face and its pose: the LONG row owns the face and its clip while it holds, and
+            // the running fear course gives way to it (rule 4 keeps the course's own shaking words from cutting the loss row short).
             boolean shown = Performances.play(keeper, "sad.den_raided_after", Facts.of("").band(band));
             GameplayLog.event(keeper, "settlement", "den raid loss inspected pile={} stock={} shown={}", site, pile.food(), shown);
             return true;

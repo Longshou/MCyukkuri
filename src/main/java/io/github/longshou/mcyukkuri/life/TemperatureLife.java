@@ -348,12 +348,13 @@ public final class TemperatureLife {
         if (!cold()) { coldComplaint = false; return; }
         if (coldComplaint || entity.life().isSleeping() || entity.isPanicking()) return;
         var parent = entity.family().coldCryParent();
-        // An addressed cry can break into ambient chatter while an ordinary complaint takes its turn.
-        if (!entity.speakCue("cold", null, parent == null ? 0 : 2)) return;
+        // Rule 4: the line and its face are one beat (coupled): the complaint row itself speaks the cold line and holds the face for it,
+        // cold and shivering; a child addressing a parent keeps the address priority floor (its line waits ahead of ambient chatter).
+        boolean shown = Performances.play(entity, "sad.cold_complaint", Facts.of("cold").priority(parent == null ? 0 : 2));
+        if (!shown) return;
         coldComplaint = true;
-        if (parent != null) Performances.play(entity, "sad.cold_complaint", Facts.of(""));
-        GameplayLog.event(entity, "temperature", "cold complaint felt={} line={} parent={}", current.felt(),
-                entity.getDialogueKey(), parent == null ? null : parent.getUUID());
+        GameplayLog.event(entity, "temperature", "cold complaint felt={} line={} parent={} shown={}", current.felt(),
+                entity.getDialogueKey(), parent == null ? null : parent.getUUID(), shown);
     }
 
     /** No offline time, pending route or remembered weather is restored. */

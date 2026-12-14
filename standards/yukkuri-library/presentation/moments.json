@@ -465,7 +465,7 @@
           "clip": "doze_off",
           "intensity": 1,
           "tempo": 1,
-          "faces": [[0, "yawn"], [0.5, "sleepy"]]
+          "faces": [[0, "sleepy"]]
         }
       ]
     },
@@ -6488,6 +6488,18 @@
         }
       ]
     },
+    "sad_idle_cold_medium": {
+      "loop": true,
+      "hold": "MEDIUM",
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "cold"]]
+        }
+      ]
+    },
     "sad_idle_distaste_grimace_medium": {
       "loop": true,
       "hold": "MEDIUM",
@@ -9235,7 +9247,7 @@
     "sad.child_missing": {"family": "sad", "cause": "separation", "tag": "sorrow", "intensity": 3, "rows": [{"row": "sad_idle_cry_medium"}]},
     "sad.child_need_toilet": {"family": "sad", "cause": "toilet", "tag": "urge", "intensity": 2, "rows": [{"row": "sad_idle_teary_short"}]},
     "sad.child_search_start": {"family": "sad", "cause": "worry_other", "tag": "lonely", "intensity": 2, "rows": [{"row": "sad_idle_teary_medium"}]},
-    "sad.cold_complaint": {"family": "sad", "cause": "cold", "tag": "chilled", "intensity": 2, "rows": [{"row": "sad_idle_cry_short"}]},
+    "sad.cold_complaint": {"family": "sad", "cause": "cold", "tag": "chilled", "intensity": 3, "rows": [{"row": "sad_idle_cold_medium"}]},
     "sad.comfort_child": {"family": "sad", "cause": "worry_other", "tag": "lonely", "intensity": 2, "rows": [{"row": "sad_idle_teary_short"}]},
     "sad.corpse_eater_unwilling": {"family": "sad", "cause": "dying", "tag": "grief", "intensity": 3, "rows": [{"when": {"band": "bold"}, "row": "sad_startle_down_angry_medium"}, {"row": "sad_startle_teary_frown_medium"}]},
     "sad.corpse_guard_drive": {"family": "sad", "cause": "confront", "tag": "threat", "intensity": 3, "rows": [{"when": {"band": "tearful"}, "row": "sad_puff_teary_puff_teary_medium_force"}, {"row": "sad_puff_puff_open_medium"}]},
@@ -9552,7 +9564,7 @@
     "body.supply_found_drool": {"family": "body", "cause": "treat", "tag": "craving", "intensity": 2, "rows": [{"row": "body_idle_open_drool_short"}]},
     "task.child_lift_tense": {"family": "task", "cause": "danger", "tag": "effort", "intensity": 1, "rows": [{"row": "task_idle_pursed_medium_force"}]},
     "anger.contest_puff_size": {"family": "anger", "cause": "confront", "tag": "threat", "intensity": 3, "rows": [{"when": {"band": "s4"}, "row": "anger_contest_puff_4"}, {"when": {"band": "s3"}, "row": "anger_contest_puff_3"}, {"when": {"band": "s2"}, "row": "anger_contest_puff_2"}, {"row": "anger_contest_puff_1"}]},
-    "fear.contest_puff_startle": {"family": "fear", "cause": "danger", "tag": "startle", "intensity": 2, "rows": [{"row": "fear_contest_startle"}]},
+    "fear.contest_puff_startle": {"family": "fear", "cause": "danger", "tag": "startle", "intensity": 3, "rows": [{"row": "fear_contest_startle"}]},
     "fear.contest_puff_waver": {"family": "fear", "cause": "danger", "tag": "fright", "intensity": 2, "rows": [{"row": "fear_contest_waver_afraid"}]},
     "sad.contest_puff_winded": {"family": "sad", "cause": "danger", "tag": "pain", "intensity": 2, "rows": [{"when": {"band": "fold"}, "row": "sad_contest_fold_winded"}, {"row": "sad_contest_waver_winded"}]},
     "fear.contest_puff_fold": {"family": "fear", "cause": "danger", "tag": "fright", "intensity": 2, "rows": [{"row": "fear_contest_fold"}]},

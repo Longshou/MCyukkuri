@@ -1488,9 +1488,9 @@ public final class FamilyLife {
         activeAttendee=chosen;
         activeAttendee.begin(centre);target=centre;task=Task.ATTEND;taskTicks=0;return true;
     }
-    /** This young has no caregiver near it (any parent counts, not only the one asking). */
-    boolean childLost() { return separation.lost(); }
     public boolean attending() { return task==Task.ATTEND; }
+    /** This body's own previous-tick lost state, for its own reunion beat (KinAbsence); never another body's evidence. */
+    boolean selfLostLastTick() { return separation.selfLostLastTick(); }
     private boolean freeForFamily() {
         return !entity.dailyLife().active()&&!entity.isPanicking()&&!entity.isCommandPlaying()&&!urgentNeed()&&entity.life().mealTicks()==0&&!awaitingLanding;
     }
@@ -1816,8 +1816,11 @@ public final class FamilyLife {
             if(pickupOnly&&(!visible||!entity.hasLineOfSight(child)||!carry.pickupWanted(child)))continue;
             if(visible&&!carry.pickupWanted(child)&&!carry.needsReunion(child)
                     &&(FamilySeparation.near(entity,child)||child.settlement().canCatchUpOnFoot()||followingOnMarch(child)))continue;
-            // A child the other parent is with is not lost, even when this parent is out of its sight.
-            if(!child.family().childLost()&&!carry.pickupWanted(child)&&!carry.needsReunion(child))continue;
+            // She misses it only by her own evidence: the test that stops her missing-child clock, a child she left meaning to return,
+            // or another parent she perceives with it. A due pickup or reunion overrides.
+            if(!carry.pickupWanted(child)&&!carry.needsReunion(child)
+                    &&(separation.accountedFor(child)||headcount().account(child.getUUID())==Headcount.Account.LEFT_RETURN
+                       ||attendedByOther(child,visible)))continue;
             var at=separation.lastSeen(child);
             if(at==null)continue;
             double distance=entity.distanceToSqr(visible?child.position():at);
@@ -1828,6 +1831,15 @@ public final class FamilyLife {
     private boolean canSearchForChild(YukkuriEntity child) {
         return ordinaryLandFree(child)&&caresFor(child)&&separation.searchingAllowed(child)&&child.childhood().shouldStayWithParents()
                 &&carry.canSearchWhileCarrying(child)&&escortsMigratingChild(child)&&!safeInSharedHome(child);
+    }
+    /** Her own evidence that another caregiver is with the child: a parent she recognizes and sees beside its perceived position, or at the place she last saw it. */
+    private boolean attendedByOther(YukkuriEntity child, boolean visible) {
+        var at=visible?child.position():separation.lastSeen(child);
+        if(at==null)return false;
+        return !level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(FAMILY_SEARCH_RANGE),
+                other->other!=entity&&other.isAlive()&&other.family().adult()&&Bonds.parentOf(other,child)
+                        &&!other.moldExile().leavesCareToResident(child)&&entity.life().canRecognize(other)&&GlassSight.sees(entity,other)
+                        &&other.distanceToSqr(at)<=64).isEmpty();
     }
     private boolean followingOnMarch(YukkuriEntity child) {
         return child.family().familyTravelling() && child.family().task == Task.FOLLOW

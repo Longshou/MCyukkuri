@@ -31,7 +31,8 @@ import net.minecraft.world.phys.Vec3;
  * family stays gathered while a cold or selfish parent's young loosen. A young left at home watches a caregiver leave alone with
  * a short beat; its greeting on the caregiver's return is {@link io.github.longshou.mcyukkuri.social.DailyLife#welcomeHome}.
  *
- * <p>The band stops short of the lost gate ({@link FamilySeparation#near}): a child held here is never a search target. The
+ * <p>The band (far at most 8 blocks) stops short of the young's lost gate ({@link KinReunion#nearby}: near within 8 blocks in
+ * sight or a caregiver present within 16 blocks): a child held here is never lost and never a search target. The
  * young's own wander is the existing {@link io.github.longshou.mcyukkuri.entity.RoamingGoal} aimed at this anchor; a parent's call
  * is the existing {@link ChildCall} beckon and the child's existing answer. Transient: a reload starts with no anchor remembered.
  */
@@ -119,7 +120,8 @@ final class FamilyTether {
         return false;
     }
 
-    /** Wider with age; curiosity and boldness widen it, timidity and attachment narrow it. Never past the lost gate. */
+    /** Wider with age; curiosity and boldness widen it, timidity and attachment narrow it. Far is clamped to 8 blocks, below both
+     *  the 8-block near band and the 16-block present distance of the young's lost gate ({@link KinReunion#nearby}). */
     private static Band band(YukkuriEntity young) {
         var family = young.family();
         int base = family.stage() == FamilyLife.Stage.BABY ? 3 : family.subadult() ? 8 : 5;

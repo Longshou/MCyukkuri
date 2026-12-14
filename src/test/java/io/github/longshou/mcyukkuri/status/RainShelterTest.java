@@ -14,7 +14,7 @@ class RainShelterTest {
     }
 
     @Test void presentationIsTheSharedRainRun() {
-        assertEquals("teary", RainShelter.face(20));
+        assertEquals("confused_small", RainShelter.face(20));
         assertEquals("neutral", RainShelter.face(75));
         assertEquals("rain_run", RainShelter.line());
     }

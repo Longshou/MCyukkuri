@@ -48,6 +48,8 @@ final class FamilySeparation {
     KinAbsence absence(){return absence;}
     boolean emergencyForaging(){return desperate&&o.stage()==FamilyLife.Stage.BABY&&o.entity().life().nutrition()<10&&!o.awaitingLanding();}
     String describe(){return "lost="+lost+" searches="+searching+" childSightings="+childSightings+" limit="+searchLimit()+" absence="+absence.describe()+" glassDismissals="+glassDismissals+" dismissed="+FamilyData.get(o.level()).dismissedChildren(o.entity().getUUID())+" emergencyFood="+emergencyForaging();}
+    /** This dependant's own previous-tick lost state, read only by its own KinAbsence for the one reunion beat. */
+    boolean selfLostLastTick(){return lost;}
 
     private void remember(UUID child,GlobalPos at) {
         childSightings.remove(child);
@@ -75,9 +77,6 @@ final class FamilySeparation {
         if(Senses.sees(parent,child))sightedAt.put(child.getUUID(),o.level().getGameTime());
         return true;
     }
-
-    /** No caregiver of this child is near it (in the child's own sense) and it is not in its home. */
-    boolean lost(){return lost;}
 
     Set<UUID> sightedChildren(){return Set.copyOf(childSightings.keySet());}
 
@@ -111,6 +110,12 @@ final class FamilySeparation {
         var fresh=sightedAt.get(child.getUUID());
         if(fresh==null||o.level().getGameTime()-fresh>HeadcountMath.grace(e.life().personality().intelligence()))return false;
         return e.distanceToSqr(Vec3.atBottomCenterOf(at.pos()))<=64;
+    }
+    /** Her own reasons a dependant is not missing: the test that stops her missing-child clock, and gates her land search. */
+    boolean accountedFor(YukkuriEntity child){
+        var e=o.entity();
+        return child.family().awaitingLanding()||child.isPassenger()||child.predator().practisingFirstFlight()
+                ||near(e,child)||knownNear(e,child)||atHome(child);
     }
     boolean searchingAllowed(YukkuriEntity child){return !glassDismissals.contains(child.getUUID());}
     void dismissAtGlass(YukkuriEntity child,String reason){
@@ -183,11 +188,11 @@ final class FamilySeparation {
                 // Its own memory only: one it last saw at (or going into) the home it stands at or near is where it is, so it is not lost.
                 expectsParent|=KinSightingMath.expectsAway(absence.gone(id),absence.placedAtHome(id),nearHome);
                 if(o.level().getEntity(id) instanceof YukkuriEntity parent&&parent.isAlive()&&!parent.body().dying()){
-                    nearby|=near(e,parent);sameNest|=FamilyNest.sameNest(e,parent);
+                    nearby|=KinReunion.nearby(near(e,parent),absence.present(id));sameNest|=FamilyNest.sameNest(e,parent);
                 }
             }
-            lost=expectsParent&&!nearby&&!atHome(e)&&!o.tether().waiting()&&!e.predator().practisingFirstFlight()
-                    && (!e.expedition().active() || e.expedition().separated());
+            lost=KinReunion.lost(expectsParent,nearby,atHome(e),o.tether().waiting(),e.predator().practisingFirstFlight(),
+                    e.expedition().active(),e.expedition().separated());
             if(lost)pressure(.2f,Math.max(60,100-.4f*p.boldness()),"lost_parent");
             else if(o.stage()==FamilyLife.Stage.BABY&&!sameNest)pressure(.07f,70-.5f*p.selfControl(),"separate_nest");
             // A child driven out of the family neither cries for her nor greets her: the turn from lost to not expecting her is no reunion.
@@ -211,7 +216,7 @@ final class FamilySeparation {
                     ||!searchingAllowed(child))continue;
             if(o.caresFor(child)&&child.childhood().shouldStayWithParents())observeChild(child);
             if(!e.getUUID().equals(record.mother))continue;
-            if(child.family().awaitingLanding()||child.isPassenger()||child.predator().practisingFirstFlight()||near(e,child)||knownNear(e,child)||atHome(child)){
+            if(accountedFor(child)){
                 searching.remove(id);
                 // Sharing a home can settle the absence clock through a wall. It cannot reset an unanswered call.
                 if(e.hasLineOfSight(child))o.call().found(id);
