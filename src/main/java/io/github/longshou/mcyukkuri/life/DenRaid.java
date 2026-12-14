@@ -22,6 +22,8 @@ import io.github.longshou.mcyukkuri.settlement.PileContact;
 import io.github.longshou.mcyukkuri.settlement.PileTheft;
 import io.github.longshou.mcyukkuri.settlement.SettlementTicker;
 import io.github.longshou.mcyukkuri.settlement.ShelterBlockEntity;
+import io.github.longshou.mcyukkuri.social.Contest;
+import io.github.longshou.mcyukkuri.social.ContestOdds;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
@@ -35,6 +37,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.EventHooks;
 
@@ -54,7 +57,7 @@ final class DenRaid implements MotorOwner {
     private long nextScan, routeUntil, watchUntil, rushAt, lastBite, carryUntil;
     private int bites;
     private Action snatch;
-    private boolean snatchDone, lootEaten, failed;
+    private boolean snatchDone, lootEaten, failed, crew, waiting;
     private String signal, victory;
     /** The crew this scout really saw with it on this raid (目击原则): a body it never perceived is no reason to dare. */
     private final Set<UUID> crewSeen = new HashSet<>();
@@ -62,6 +65,7 @@ final class DenRaid implements MotorOwner {
     DenRaid(YukkuriEntity body) { this.body = body; contact = new PileContact(body); }
 
     BlockPos den() { return den; }
+    boolean waiting() { return waiting; }
     boolean atPile() { return lastStand != null && contact.near(lastStand); }
     String watchMoment() { return watchUntil > 0 ? signal : ""; }
     @Override public boolean active() { return den != null; }
@@ -89,6 +93,8 @@ final class DenRaid implements MotorOwner {
     }
 
     boolean plan() {
+        // A band's exceptional timid follower stays behind: it neither scouts nor rushes a den.
+        if (body.life().personality().temperament().is(Gate.TIMID)) return false;
         if (now() < nextScan || !hungry(HUNGRY)) return false;
         nextScan = now() + SCAN_EVERY;
         var shelter = visibleDen();
@@ -103,9 +109,10 @@ final class DenRaid implements MotorOwner {
     }
 
     boolean join(BlockPos site) {
-        if (!hungry(GANG_HUNGRY) || body.life().avoidsField(site)) return false;
+        if (body.life().personality().temperament().is(Gate.TIMID) || !hungry(GANG_HUNGRY) || body.life().avoidsField(site)) return false;
         // Hearing the scout gives a direction to look, not knowledge of the den's occupants or stock.
         begin(site);
+        crew = true;
         rushAt = now() + FaceTier.Tier.SHORT.lo + Performances.notice(body);
         return true;
     }
@@ -116,6 +123,7 @@ final class DenRaid implements MotorOwner {
         routeUntil = now() + ROUTE_TICKS;
         bites = 0;
         failed = false;
+        crew = waiting = false;
         crewSeen.clear();
     }
 
@@ -217,10 +225,15 @@ final class DenRaid implements MotorOwner {
         if (carryUntil != 0) return escape();
         if (!body.habitat().roaming() || body.life().nutrition() >= FULL) return end("full");
         long now = now();
-        if (now >= routeUntil) return end("route_timeout");
         if (body.life().avoidsField(den)) return end("driven_off");
         if (!(level().hasChunkAt(den) && level().getBlockEntity(den) instanceof ShelterBlockEntity shelter))
             return end("den_gone");
+        if (waiting) {
+            if (RaidCrew.watchOver(otherRaidLive(), now, routeUntil)) return end("crew_done");
+            waitByDen(shelter);
+            return true;
+        }
+        if (now >= routeUntil) return end("route_timeout");
         if (body.tickCount % 10 == 0) {
             rememberCrew();
             if (droppedFood()) return end("loose_food");
@@ -244,7 +257,15 @@ final class DenRaid implements MotorOwner {
             if (route == SurfaceApproach.Result.MOVING || route == SurfaceApproach.Result.WAITING) return true;
             return end("blocked");
         }
-        if (pile.food() == 0) return end("den_empty");
+        if (pile.food() == 0) {
+            if (!crew) return end("den_empty");
+            // The scout already took the last portion: the crew stands by the den for its stand-off instead of calling it a defeat.
+            waiting = true;
+            GameplayLog.event(body, "settlement", "den raid crew wait den={} deadline={}", den.toShortString(), routeUntil);
+            if (RaidCrew.watchOver(otherRaidLive(), now, routeUntil)) return end("crew_done");
+            waitByDen(shelter);
+            return true;
+        }
         lastStand = pile.standPoint(body);
         var route = contact.approach(pile, 1.2);
         if (route == SurfaceApproach.Result.BLOCKED) return end("blocked");
@@ -395,10 +416,54 @@ final class DenRaid implements MotorOwner {
         snatch = null;
     }
 
-    boolean drivenOff() {
-        // Emptying the heap may already have ended this raid before a sleeping keeper woke.
+    /** The crew waits at the two stands flanking the den mouth, facing the entrance and the stand-off inside. */
+    private void waitByDen(ShelterBlockEntity shelter) {
+        var entrance = shelter.entrance();
+        var facing = shelter.facing();
+        var side = facing.getClockWise();
+        boolean left = (body.getUUID().getLeastSignificantBits() & 1L) == 0;
+        var stand = entrance.relative(facing, 1).relative(left ? side : side.getOpposite(), 1);
+        var route = SurfaceApproach.walkResult(body, Vec3.atBottomCenterOf(stand), null, 1.2);
+        if (route == SurfaceApproach.Result.MOVING || route == SurfaceApproach.Result.WAITING) return;
+        SurfaceApproach.halt(body);
+        face(Vec3.atCenterOf(entrance));
+    }
+
+    /** Another member of the band is still on this raid (the scout in its stand-off, escape or meal). */
+    private boolean otherRaidLive() {
+        var group = body.settlement().group();
+        if (group == null) return false;
+        return !level().getEntitiesOfClass(YukkuriEntity.class, new AABB(den).inflate(SIGHT),
+                y -> y != body && y.isAlive() && group.id.equals(y.settlement().groupId())
+                        && den.equals(y.life().raidDen()) && !y.life().waitingOnRaid()).isEmpty();
+    }
+
+    /** A keeper's warning only drives a raider off when it is really outmatched: the keeper's puff is clearly bigger than the
+     *  thief's own (crew included), or the visible defenders outnumber the thief and the crew it sees backing it. A bandit that
+     *  is not outmatched ignores the warning and keeps raiding. Returns true when the caller must not start the threat flight. */
+    boolean drivenOff(YukkuriEntity guard) {
+        var prize = ContestPrizes.denFood(den);
+        int crew = Math.min(prize.backing(body, guard), ContestOdds.CREW_CAP);
+        int defenders = visibleDefenders();
+        int guardCap = guard == null ? 0 : Contest.puffCap(guard, body, prize);
+        int thiefCap = guard == null ? 0 : Contest.puffCap(body, guard, prize);
+        boolean outmatched = guard == null || RaidCrew.outmatched(guardCap > thiefCap, defenders, crew, body.skills().cap());
+        GameplayLog.event(body, "settlement", "den raid warning den={} guard={} outmatched={} puff={}/{} defenders={} crew={} cap={}",
+                den.toShortString(), guard == null ? "none" : guard.getUUID(), outmatched, guardCap, thiefCap, defenders, crew, body.skills().cap());
+        if (!outmatched) return true;
         if (!body.life().avoidsField(den)) failure("driven_off");
         return carryUntil != 0;
+    }
+
+    /** Living adult yukkuri of the den seen by the thief now that stand as its defenders: owners, or bodies actually inside the shelter's own cells. */
+    private int visibleDefenders() {
+        if (!(level().getBlockEntity(den) instanceof ShelterBlockEntity shelter)) return 0;
+        var group = body.settlement().groupId();
+        return level().getEntitiesOfClass(YukkuriEntity.class, new AABB(den).inflate(SIGHT, 4, SIGHT),
+                y -> y != body && y.isAlive() && y.family().adult()
+                        && (group == null || !group.equals(y.settlement().groupId()))
+                        && (shelter.owns(y.getUUID()) || shelter.contains(y.blockPosition()))
+                        && Senses.sees(body, y)).size();
     }
 
     private void failure(String reason) {
@@ -433,6 +498,7 @@ final class DenRaid implements MotorOwner {
         lootEaten = false;
         lastStand = null;
         rally = null;
+        crew = waiting = false;
         crewSeen.clear();
         signal = victory = null;
         watchUntil = rushAt = carryUntil = 0;

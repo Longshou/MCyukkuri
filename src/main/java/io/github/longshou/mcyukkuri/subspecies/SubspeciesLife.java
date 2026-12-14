@@ -129,6 +129,10 @@ public final class SubspeciesLife {
      *  self-control bell, the way a wild colony lasts on coarse food (SECOND USER RULING, FG-03). Born young inherit the
      *  ordinary way; pets, shop stock and strays keep their own draw. */
     public void settlementBirth() { bornWild(true); }
+    /** A wild bandit recruited or spawned into a band: the bandit draw (bold, unfriendly) within its own form; its palate is left as it was. */
+    public void banditBirth() {
+        entity.life().personality().applyBirthProfile(BirthProfile.bandit(entity.getUUID(), entity.getVariant(), congenital != Congenital.NORMAL, kind));
+    }
     private void bornWild(boolean settlement) {
         entity.life().personality().applyBirthProfile(settlement
                 ? BirthProfile.settlement(entity.getUUID(), entity.getVariant(), congenital != Congenital.NORMAL, kind)

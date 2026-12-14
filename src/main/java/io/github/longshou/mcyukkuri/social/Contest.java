@@ -79,6 +79,8 @@ public final class Contest {
         void settle(YukkuriEntity body, boolean won, UUID rival);
         /** A prize whose two sides can only measure themselves by the size of a puff (a den's food against its thief). */
         default boolean puffOnly() { return false; }
+        /** Crewmates {@code body} sees backing it now in this contest (0 for an ordinary prize). */
+        default int backing(YukkuriEntity body, YukkuriEntity rival) { return 0; }
     }
 
     private final YukkuriEntity first, second;
@@ -142,7 +144,13 @@ public final class Contest {
 
     private static Side side(YukkuriEntity own, YukkuriEntity other, Prize prize) {
         var traits = own.life().personality();
-        return new Side(might(own), traits.boldness(), traits.friendliness(), traits.fear(other.getUUID()), prize.need(own));
+        return new Side(might(own), traits.boldness(), traits.friendliness(), traits.fear(other.getUUID()), prize.need(own),
+                prize.backing(own, other));
+    }
+
+    /** The biggest puff {@code body} could blow against {@code rival} over {@code prize} right now, crew backing included. */
+    public static int puffCap(YukkuriEntity body, YukkuriEntity rival, Prize prize) {
+        return ContestOdds.puffCap(might(body), ContestOdds.will(side(body, rival, prize)));
     }
 
     /** Whether {@code a} would win {@code prize} over {@code b} when no performance is staged: the same gap, ties broken by identity. */
@@ -168,7 +176,9 @@ public final class Contest {
 
     /** Draws the odds, the heat and the way of settling at {@code prize}; {@code mayPush} is false for a pair that must not fight. */
     static Contest begin(YukkuriEntity first, YukkuriEntity second, Prize prize, boolean mayPush) {
-        double gap = ContestOdds.gap(side(first, second, prize), side(second, first, prize));
+        var sideFirst = side(first, second, prize);
+        var sideSecond = side(second, first, prize);
+        double gap = ContestOdds.gap(sideFirst, sideSecond);
         var relations = YukkuriWorldData.get((ServerLevel) first.level());
         int importanceFirst = prize.importance(first), importanceSecond = prize.importance(second);
         int pairImportance = ContestOdds.pairImportance(importanceFirst, importanceSecond);
@@ -196,16 +206,17 @@ public final class Contest {
         double chance = ContestOdds.winChance(gap);
         double yieldGap = ContestOdds.yieldGap(heat);
         // The bigger puff wins: each body's biggest puff comes from its real body and its will, and the verdict's winner is made visibly bigger.
-        int capFirst = ContestOdds.puffCap(might(first), ContestOdds.will(side(first, second, prize)));
-        int capSecond = ContestOdds.puffCap(might(second), ContestOdds.will(side(second, first, prize)));
+        int capFirst = ContestOdds.puffCap(might(first), ContestOdds.will(sideFirst));
+        int capSecond = ContestOdds.puffCap(might(second), ContestOdds.will(sideSecond));
         int[] caps = ContestOdds.puffCaps(firstWins ? capFirst : capSecond, firstWins ? capSecond : capFirst);
         var contest = new Contest(first, second, firstWins ? first : second, prize, level, gap, heat,
                 firstWins ? caps[0] : caps[1], firstWins ? caps[1] : caps[0]);
         GameplayLog.event(first, "social",
-                "contest begin prize={} at={} level={} gap={} chance={} heat={} pairImportance={} importance={}/{} jitter={} brake={} yieldGap={} puffCaps={}/{} winner={} loser={} peer={} boldness={}/{} need={}/{} fit={}",
+                "contest begin prize={} at={} level={} gap={} chance={} heat={} pairImportance={} importance={}/{} jitter={} brake={} yieldGap={} puffCaps={}/{} crew={}/{} winner={} loser={} peer={} boldness={}/{} need={}/{} fit={}",
                 prize.kind(), prize.where(), level, Math.round(gap * 10) / 10.0, Math.round(chance * 100) / 100.0,
                 Math.round(heat * 10) / 10.0, pairImportance, importanceFirst, importanceSecond, jitter,
                 Math.round(bondBrake * 10) / 10.0, Math.round(yieldGap * 10) / 10.0, contest.puffCap[0], contest.puffCap[1],
+                Math.min(sideFirst.crew(), ContestOdds.CREW_CAP), Math.min(sideSecond.crew(), ContestOdds.CREW_CAP),
                 contest.winner.getUUID(), contest.loser.getUUID(), second.getUUID(),
                 first.life().personality().boldness(), second.life().personality().boldness(), prize.need(first), prize.need(second), fit);
         return contest;

@@ -32,9 +32,10 @@ public final class BanditLook {
         var p = e.life().personality();
         return p.boldness() + .5 * (100 - p.friendliness());
     }
-    /** The member a fresh band's march follows. */
+    /** The member a fresh band's march follows: always the boldest, the least friendly of equal-bold members breaking a tie. */
     public static UUID boss(List<YukkuriEntity> band) {
-        return band.stream().max(Comparator.comparingDouble(BanditLook::bully)).orElseThrow().getUUID();
+        return band.stream().max(Comparator.comparingInt((YukkuriEntity e) -> e.life().personality().boldness())
+                .thenComparingDouble(BanditLook::bully)).orElseThrow().getUUID();
     }
 
     /**

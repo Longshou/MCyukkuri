@@ -17,9 +17,17 @@ public final class ContestOdds {
     static final double SPREAD = 20;
     /** Points a body twice as mighty as the other gains over it. */
     static final double MIGHT_WEIGHT = 35;
+    /** Will a thief gains from each crewmate it sees backing it, capped: small per mate, never a second body's worth of boldness. */
+    public static final double CREW_WILL = 8;
+    public static final int CREW_CAP = 3;
 
-    /** One contestant: {@code need} (0..100) is how badly it wants the prize; {@code fear} is its fear of the other. */
-    public record Side(double might, int boldness, int friendliness, int fear, int need) {}
+    /** One contestant: {@code need} (0..100) is how badly it wants the prize; {@code fear} is its fear of the other;
+     *  {@code crew} is how many of its own it sees backing it now. */
+    public record Side(double might, int boldness, int friendliness, int fear, int need, int crew) {
+        public Side(double might, int boldness, int friendliness, int fear, int need) {
+            this(might, boldness, friendliness, fear, need, 0);
+        }
+    }
 
     /** Body strength: width, species might, health and what energy is left (a floor keeps a tired body a contestant). */
     public static double might(double width, double speciesMight, double healthRatio, double energy) {
@@ -31,9 +39,14 @@ public final class ContestOdds {
         return MIGHT_WEIGHT * Math.clamp(own / Math.max(.01, other) - 1, -1, 1);
     }
 
-    /** Will: boldness and need push forward; friendliness and fear of the other hold back. */
+    /** Will: boldness and need push forward; friendliness and fear of the other hold back; visible crew backing adds a small capped sum. */
     public static double will(Side side) {
-        return side.boldness + side.need * .5 - side.friendliness * .3 - side.fear * .5;
+        return side.boldness + side.need * .5 - side.friendliness * .3 - side.fear * .5 + crewBacking(side.crew);
+    }
+
+    /** The will a visible crew adds: {@link #CREW_WILL} per mate, at most {@link #CREW_CAP} mates. */
+    public static double crewBacking(int crew) {
+        return CREW_WILL * Math.clamp(crew, 0, CREW_CAP);
     }
 
     public static double score(Side own, Side other) {

@@ -11,6 +11,8 @@ public final class TraitDraw {
     private static final int SPECIES_SHIFT = 7;
     /** A generated settlement member's self-control bell sits ten points higher; the spread and clamps are the wild ones. */
     static final int SETTLEMENT_SELF_CONTROL = 10;
+    /** A roaming band skews bold and unfriendly: the same wild spread and clamps, centred twenty points bolder and fourteen less friendly. */
+    static final int BANDIT_BOLDNESS = 20, BANDIT_FRIENDLINESS = -14;
     private static final int WILD_SD = 15;
     private static final int WILD_MIN = 10;
     private static final int WILD_MAX = 90;
@@ -63,6 +65,12 @@ public final class TraitDraw {
     static int wild(long seed, int axis, int centre) {
         var random = new Random(seed ^ (AXIS_SALT * (axis + 1L)) ^ WILD_SALT);
         return Math.clamp((int) Math.round(centre + WILD_SD * random.nextGaussian()), WILD_MIN, WILD_MAX);
+    }
+
+    /** A band member's draw: the ordinary wild draw with the band's boldness and friendliness shifts. */
+    static int bandit(long seed, Trait trait, YukkuriVariant variant) {
+        int shift = trait == Trait.BOLDNESS ? BANDIT_BOLDNESS : trait == Trait.FRIENDLINESS ? BANDIT_FRIENDLINESS : 0;
+        return wild(seed, trait.ordinal(), centre(variant, trait) + shift);
     }
 
     static int unknownParent(long seed, Trait trait, YukkuriVariant childVariant) {
