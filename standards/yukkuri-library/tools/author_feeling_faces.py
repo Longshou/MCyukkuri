@@ -48,10 +48,10 @@ ART = {
     'eye_side': ['...............', '...............', '...............', '...............', '..AAAAAAAAAAA..',
                  '...ABBBCCCCA...', '...ABBBCBCCA...', '...ABBBCCCCA...', '...ABBBCCCCA...', '....ABBCCCA....',
                  '.....AEEEA.....', '......AAA......'],
-    # Both pupils look to one side, with a bright glint and a broad exposed sclera.
-    'eye_peek': ['...............', '.....AAAAAA....', '...AABBBBCCAA..', '..ABBBBBCCCCCA.',
-                 '.ABBBBCCCBBCCA.', '.ABBBCCCCBBCCA.', '.ABBBCCCCCCCCA.', '.ABBBCCCCCCCCA.',
-                 '.ABBBCCCCCCCEA.', '..ABBCCCCEEEA..', '...AABEEEEAA...', '.....AAAAA.....'],
+    # Keep the neutral eye silhouette. Both irises turn towards the same side.
+    'eye_peek': ['...............', '...............', '......AAA......', '.....BBCCA.....',
+                 '....BBBCCCA....', '...ABBBCCBCA...', '...ABBBCCCCA...', '...ABBCCCCCA...',
+                 '...ABBCCCCCA...', '....ABCCCDA....', '.....BEEEA.....', '......AAA......'],
     # Shy / ashamed downcast eye: soft rounded 9x10 neutral-style top and bottom curve, looking gently downward.
     'eye_shy_down': ['...............', '...............', '.....AAAAA.....', '....ABBBBBA....', '...ABBBBBBBA...',
                      '...ABCCCCCBA...', '...ACBBCCCCA...', '...ACCCCCCCA...', '...ACCCCCCCA...', '...ACCCCCCDA...',

@@ -470,13 +470,14 @@
     "effort",
     "fright",
     "grief",
+    "hold",
     "pain",
     "pleading",
     "sorrow",
     "startle"
    ],
    "intensity": [
-    1,
+    0,
     4
    ],
    "forbid": [
@@ -925,8 +926,8 @@
   "eye.peek": {
    "slot": "eye",
    "files": [
-    "76511805ac7d69d238ed",
-    "76511805ac7d69d238ed"
+    "44b037aba61db67056af",
+    "44b037aba61db67056af"
    ],
    "fits": [
     "bashful"
@@ -935,7 +936,7 @@
     1,
     1
    ],
-   "desc": "large eyes with both pupils turned to one side for a bashful peek"
+   "desc": "neutral-sized eyes with both pupils turned to one side for a bashful peek"
   },
   "eye.neutral": {
    "slot": "eye",
@@ -1985,7 +1986,7 @@
   "mouth.pursed": {
    "slot": "mouth",
    "files": [
-    "6292cd61a7eaca78c90f"
+    "210c101ca07dcf2270c9"
    ],
    "fits": [
     "effort",
@@ -2006,7 +2007,7 @@
     "plain",
     "playful"
    ],
-   "desc": "pinched corners and a short lower lip pressed against the seam for effort"
+   "desc": "short flat seam of tightly pressed lips for effort"
   },
   "mouth.small_arch_frown": {
    "slot": "mouth",

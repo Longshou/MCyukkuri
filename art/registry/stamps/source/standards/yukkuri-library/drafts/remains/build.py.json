@@ -6,14 +6,14 @@
   "code": {
     "standards/yukkuri-library/drafts/body-marks/hair-wounds/dry_face.py": "67be5667a130f536680b9de1365996e78699a4b8",
     "standards/yukkuri-library/drafts/remains/build.py": "2416b168d25807d43e9e9444b9bd85fcadc71b73",
-    "standards/yukkuri-library/tools/face_palette.py": "6180d7b68cb23d8d871845d8f35b1a996dce74ff"
+    "standards/yukkuri-library/tools/face_palette.py": "33ef545a686e0d9087f537c7e33482f3a4b3b0b9"
   },
   "inputs": {
     "buckets": {
       "src/main/resources/assets/mcyukkuri/yukkuri/": "03e32b4bd311e42ac1b962a5a7a09fbce565e13ec75da0615fc6916cdd0938e1",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "8dd26675d044d5ce5462722f6eb3bf9b31a1d96b9c12b717c42a21577c3b8443",
       "standards/yukkuri-library/drafts/remains/": "bd69364bc3580b8745c55b4a3da64e69589e9a4c4bbadc3cba88c65c58a8f8d4",
-      "standards/yukkuri-library/expressions/presets/": "59e3fba9bc418bdf3219f296eb96b77ef0172f2868eff9efb65cbc0d78a2d3ea"
+      "standards/yukkuri-library/expressions/presets/": "8f0eec085b29a793051878cc742f64d3611a7859ce63242fad529a2344f5e6f2"
     }
   },
   "outputs": {
@@ -212,7 +212,7 @@
       "standards/yukkuri-library/body-standard/": "8f1b37ae84f9c8df03bac76aff4e7d0bc62dc1a3072df96ef46a27c27485364b",
       "standards/yukkuri-library/drafts/remains/": "91490ac5511430e34849ed9adeb8b42427eb2a28e86eda9713c2019191661da4",
       "standards/yukkuri-library/ecology/house-yukkuri/": "b4a536879b7d3abd0a92f8933898dd609655a720e104834964e42963c85b45f9",
-      "standards/yukkuri-library/expressions/parts/": "5683a199fbc303a23dab0ca1d8a06daae53702e8f566059cb34f0a5576c93744",
+      "standards/yukkuri-library/expressions/parts/": "85a184393fb522cb47a10a31b577039da3a67f68e0be1d0d51aecbbfdcf6f545",
       "standards/yukkuri-library/expressions/presets/": "54ad9a6e69d4e1a90712aeebb0111b96d404d3dffa9da14ac7391507feae2a57",
       "standards/yukkuri-library/provenance/": "e5d5431b2d261e7da203f48d229d9f45f6089117fb7424fa0343077bdb8019c9",
       "standards/yukkuri-library/subspecies/predator/": "13aca0078a4a3332b648cdc893a9c7865782683ed8df1102cb2edb6ff8afef9d",
@@ -226,7 +226,7 @@
   "producers": {
     "alice-appearance": "ed36eeba875979f5",
     "predator-assets": "50ab2422e35fbf65",
-    "rare-forms": "b225ea54440cdc96",
+    "rare-forms": "fb68f6e03c7ef1ac",
     "subspecies": "be52e4df724f9513"
   }
 }

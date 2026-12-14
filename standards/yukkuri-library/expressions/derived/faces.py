@@ -102,33 +102,19 @@ def pupil(image, box, scale):
             if px[x, y][3] >= 128: px[x, y] = dark
 
 
-# Startled intake of breath. The tongue sits below the dark recess and the canines.
+# The two recesses under the trembling upper lip each seat one canine.
 FEAR = draw_grid([
     '..............',
-    '.....AAAA.....',
-    '...AAMMMMAA...',
-    '..AMMMMMMMMA..',
-    '..AMMMMMMMMA..',
-    '..AMMMMMMMMA..',
-    '..AMTTTTTTMA..',
-    '..ATLLTTTTTA..',
-    '...AATTTTAA...',
-    '.....AAAA.....',
+    '..............',
+    '....WW..WW....',
+    '...WMMWWMMW...',
+    '..WMMMMMMMMW..',
+    '..WMMMSSMMMW..',
+    '..WSWWWWMSSW..',
+    '...W....WWW...',
     '..............',
     '..............',
-])
-FANGED_FEAR = draw_grid([
     '..............',
-    '....AAAAAA....',
-    '..AAMMMMMMAA..',
-    '.ABBBBMMBBBBA.',
-    '.AMBBBMMBBBMA.',
-    '.AMMBBMMBBMMA.',
-    '.AMMBMMMMBMMA.',
-    '.AMMTTTTTTMMA.',
-    '..ATLLTTTTTA..',
-    '...AATTTTAA...',
-    '.....AAAA.....',
     '..............',
 ])
 SOB = draw_grid([
@@ -145,10 +131,19 @@ SOB = draw_grid([
     '..............',
     '..............',
 ])
-FANGED_SOB = SOB.copy()
-for x, tip in ((3, 3), (9, 10)):
-    FANGED_SOB.paste(MOUTH_TEETH, (x, 5, x+2, 6))
-    FANGED_SOB.putpixel((tip, 6), MOUTH_TEETH)
+
+
+def with_fangs(grid, x, y):
+    mouth = grid.copy()
+    for tip, step in ((x, 1), (grid.width-1-x, -1)):
+        mouth.putpixel((tip, y), MOUTH_TEETH)
+        mouth.putpixel((tip+step, y), MOUTH_TEETH)
+        mouth.putpixel((tip, y+1), MOUTH_TEETH)
+    return mouth
+
+
+FANGED_FEAR = with_fangs(FEAR, 4, 3)
+FANGED_SOB = with_fangs(SOB, 3, 5)
 
 
 def big_eye(image, source, box):
@@ -322,7 +317,7 @@ def outputs():
         data = io.BytesIO(); image.save(data, format='PNG'); files[path] = data.getvalue()
         marks[path.stem] = {'runtime': path.relative_to(ROOT).as_posix(), 'sha256': hashlib.sha256(data.getvalue()).hexdigest()}
     manifest = {'status': 'pending_user_review', 'origin': 'project design', 'recipe': {'sad': 'teary atlas, tear and mouth-effect cells from neutral, slight frown from ashamed, top quarter of each eye under a flat lid line',
-                           'afraid': 'teary atlas, tear and mouth-effect cells from neutral, eyes from surprise with a small dark pupil, open gasp with tongue and predator canines',
+                           'afraid': 'teary atlas, tear and mouth-effect cells from neutral, eyes from surprise with a small dark pupil, small trembling gasp with predator canines',
                            'afraid_b': 'same startled eyes, trembling closed mouth from endure',
                            'squeezed_sob': 'squeezed_frown_b with a downturned open mouth',
                            'leak_startle': 'neutral atlas, surprise brows, flushed_smile blush, big round wet eyes in the neutral eye colours, a small round open mouth, the first spurt',

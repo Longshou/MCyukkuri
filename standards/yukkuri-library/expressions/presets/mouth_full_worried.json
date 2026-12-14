@@ -5,11 +5,11 @@
   "recipe": {
     "source": "tools/author_face_unify.py",
     "base": "mouth_full",
-    "note": "Full irises as on teary, raised inner brows and a tight downturned lip against one full cheek"
+    "note": "Blank white eyes, raised inner brows and a tight downturned lip against one full cheek"
   },
   "parts": {
-    "face_eye_left": "expressions/parts/d126c585f0291a16309c.png",
-    "face_eye_right": "expressions/parts/d126c585f0291a16309c.png",
+    "face_eye_left": "expressions/parts/8b678087ea009dbded48.png",
+    "face_eye_right": "expressions/parts/8b678087ea009dbded48.png",
     "face_brow_left": "expressions/parts/524929e12e945740e4cd.png",
     "face_brow_right": "expressions/parts/c12277f033612721d930.png",
     "face_mouth": "expressions/parts/3d51d48b06158fddbe70.png",

@@ -360,11 +360,11 @@ MOUTH_ART = {
         '..............',
         '..............',
         '..............',
-        '.W..........W.',
-        '..W..WWWW..W..',
+        '..............',
+        '..............',
         '...WWWWWWWW...',
-        '..W..SSSS..W..',
-        '.W....WW....W.',
+        '..............',
+        '..............',
         '..............',
         '..............',
         '..............',
@@ -1040,7 +1040,7 @@ BLUSH_FLUSH = frozenset({
 
 # Explicit eye overrides (left, right); faces not listed keep their existing canonical eye parts.
 EYE_OVERRIDES = {
-    'mouth_full_worried': ('eye_neutral', 'eye_neutral'),
+    'mouth_full_worried': ('eye_blank', 'eye_blank'),
     # Fix #2: rounded lower eye contour
     'look_down': ('eye_down', 'eye_down'),
     'down_angry': ('eye_down', 'eye_down'),
@@ -1358,6 +1358,7 @@ def build_parts():
         ('blush_flush_l', fp.STD_PARTS['blush_flush_l']),
         ('brow_angry_strong_l', fp.STD_PARTS['brow_angry_strong_l']),
         ('eye_neutral', fp.STD_PARTS['eye_neutral']),
+        ('eye_blank', fp.STD_PARTS['eye_blank']),
         ('eye_happy', fp.STD_PARTS['eye_happy']),
         ('eye_sleep', fp.STD_PARTS['eye_sleep']),
         ('eye_smug_l', '4e7eae754f'),
