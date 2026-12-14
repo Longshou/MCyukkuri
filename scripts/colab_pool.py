@@ -14,9 +14,13 @@ worktrees on this PC, coordinated by file locks under ``<main>/.local/colab-pool
   and per-slot Xvfb displays (``:99``, ``:100``, ...), capped per VM by measured CPU/RAM/VRAM budget
   (smoke 1 slot, capture/demo 2 slots; L4 allows 2 concurrent demos or 1 capture + 1 demo; captures
   still check ``capture.lock``).
-- Machine choice: smoke defaults to reusing a warm GPU (L4/T4) when a slot is free, otherwise
-  ``highmem`` (never starting a GPU just for smoke); demos default to ``auto`` (``l4`` -> ``t4`` ->
-  ``highmem``), captures default to ``l4``.
+- Machine choice: smoke defaults to ``highmem`` and never takes a GPU slot (an explicit ``--machine
+  l4|t4`` still works); demos default to ``auto`` (``l4`` -> ``t4`` -> ``highmem``), captures default
+  to ``l4``.
+- Transport failures count as "Colab unavailable": a Colab CLI failure before the remote job has started
+  (VM ensure or setup, uploads, launch) and a result download that still fails after its chunk retries
+  raise ``ColabUnavailableError``, so callers can fall back to a local run. A remote job that ran and
+  failed is never reported that way.
 - A detached local watchdog stops each session once it has been idle for N minutes, even after
   all callers exit.
 - ``MCY_COLAB_POOL_DIR`` points the whole pool at another state directory and switches session
@@ -37,6 +41,7 @@ import re
 import secrets
 import shutil
 import signal
+import ssl
 import subprocess
 import sys
 import tarfile
@@ -64,7 +69,6 @@ MACHINES = {
     't4': ['--gpu', 'T4', '--high-mem'],
     'l4': ['--gpu', 'L4'],
 }
-GPU_MACHINES = ('l4', 't4')
 DEMO_FALLBACK_ORDER = ('l4', 't4')
 # Capacity in slot units per VM: smoke uses 1 slot, capture/demo uses 2 slots.
 # Measured: highmem = 8 vCPU / 51 GB; t4 highmem = ~51 GB + 15 GB T4; l4 = 12 vCPU / 53 GB + 23 GB L4.
@@ -99,9 +103,11 @@ DEFAULT_DEMO_CAP = {
     't4': 1,
     'l4': 2,
 }
-# Idle auto-stop window (minutes) derived from cold-setup CU break-even (~5 min highmem, ~7 min L4).
+# Idle auto-stop window (minutes). highmem bills about 0.26 CU/h, so an idle hour costs about 0.26 CU, while a
+# cold start costs a waiting agent about 6.5 min (median wall 616 s cold against 226 s warm); a long window pays.
+# GPUs bill about 2.7 CU/h, so they stay near the cold-setup CU break-even (~7 min L4).
 DEFAULT_IDLE_MINUTES = {
-    'highmem': 15.0,
+    'highmem': 60.0,
     't4': 12.0,
     'l4': 12.0,
 }
@@ -199,6 +205,36 @@ class LocalCliError(ColabUnavailableError):
 
 class AllocationNotStarted(LocalCliError):
     """``colab new`` never started, so no VM exists for the reserved name."""
+
+
+def transport_error(exc, what):
+    """Return the ``ColabUnavailableError`` for a broken Colab transport, or None for any other exception.
+
+    A non-zero CLI exit, a CLI timeout and an SSL or connection error all mean Colab could not be reached; a
+    bug in our own code is none of them and must keep its own type.
+    """
+    if isinstance(exc, ColabUnavailableError):
+        return exc
+    if isinstance(exc, subprocess.CalledProcessError):
+        tail = _short_error_line((exc.stderr or '') + '\n' + (exc.output or ''), f'exit {exc.returncode}')
+        return ColabUnavailableError(f'Colab CLI failed while {what} (rc={exc.returncode}): {tail}')
+    if isinstance(exc, subprocess.TimeoutExpired):
+        return ColabUnavailableError(f'Colab CLI timed out after {exc.timeout}s while {what}')
+    if isinstance(exc, (ssl.SSLError, ConnectionError)):
+        return ColabUnavailableError(f'Colab connection failed while {what}: {exc!r}')
+    return None
+
+
+@contextmanager
+def _transport_phase(what):
+    """Raise ``ColabUnavailableError`` for a transport failure (see ``transport_error``) inside this block."""
+    try:
+        yield
+    except Exception as exc:
+        converted = transport_error(exc, what)
+        if converted is None or converted is exc:
+            raise
+        raise converted from exc
 
 
 def is_local_launch_failure(rc):
@@ -2195,7 +2231,7 @@ def upload_pool_scripts(session_name, env=None):
                 timeout=60, env=env,
             )
             if rc != 0:
-                raise RuntimeError(f'Failed to install remote runner: {out}')
+                raise ColabUnavailableError(f'Failed to install remote runner: {out}')
     finally:
         tmp_runner.unlink(missing_ok=True)
 
@@ -2422,7 +2458,7 @@ def _build_session(kind, session_name, t_vm, tmp_cfg, *, seed_path=None, env=Non
                       file=sys.stderr, flush=True)
                 time.sleep(5)
         if rc != 0:
-            raise RuntimeError(f'Failed to stage setup config on {session_name}: {out}')
+            raise ColabUnavailableError(f'Failed to stage setup config on {session_name}: {out}')
 
         # The websocket to the VM sometimes drops during the minutes-long setup. A re-sent cell queues behind
         # a still-running one in the kernel, and the setup script returns at once when ready.json exists.
@@ -2621,20 +2657,16 @@ def ensure(kind, *, seed_path=None, env=None, create=True):
 # ---------------------------------------------------------------------------
 
 def choose_machine(job_kind, requested_machine):
-    """Apply the machine rule: smoke reuses a warm GPU (L4/T4) if free, else highmem; capture/demo prefer L4."""
+    """Apply the machine rule: smoke goes to highmem and never takes a GPU slot; capture/demo prefer L4.
+
+    An explicit machine is honoured for every job kind.
+    """
     if requested_machine and requested_machine != 'auto':
         if requested_machine not in MACHINES:
             raise ValueError(f'Unknown machine kind: {requested_machine}')
         return requested_machine
     if job_kind in ('capture', 'demo'):
         return 'l4'
-    # Smoke with 'auto': reuse an already-up GPU only if ready AND has a free slot; never start a GPU for smoke.
-    with file_lock(POOL_LOCK_PATH):
-        state = load_state()
-        reap_dead_entries(state)
-        for gpu_kind in GPU_MACHINES:
-            if any(can_take(state, sess, 'smoke') for sess in sessions_of(state, gpu_kind).values()):
-                return gpu_kind
     return 'highmem'
 
 
@@ -2709,7 +2741,7 @@ def claim_session(kind, job_kind, job_id, label, env=None):
     return claimed
 
 
-def acquire_job_slot(kind, job_kind, job_id, label, *, seed_path=None, create=True, env=None):
+def acquire_job_slot(kind, job_kind, job_id, label, *, seed_path=None, env=None):
     """Wait until a VM of ``kind`` has room for this job, then claim it in state.json.
 
     The wait loop reads state.json only: a waiter whose turn has come (as many earlier waiters as free ready
@@ -2757,7 +2789,7 @@ def acquire_job_slot(kind, job_kind, job_id, label, *, seed_path=None, create=Tr
                             save_state(state)
                     sess['was_cold'] = sess['name'] in new_sessions
                     return sess
-            elif create:
+            else:
                 new_name = create_vm_if_needed(kind, job_kind, wait_id, seed_path=seed_path, env=env)
                 if new_name:
                     new_sessions.add(new_name)
@@ -2854,7 +2886,7 @@ def acquire_job_slot_auto(job_kind, job_id, label, *, seed_path=None, env=None):
                     state = load_state()
                     state['waiters'].pop(wait_id, None)
                     save_state(state)
-                return acquire_job_slot('highmem', job_kind, job_id, label, seed_path=seed_path, create=True, env=env)
+                return acquire_job_slot('highmem', job_kind, job_id, label, seed_path=seed_path, env=env)
 
             if not announced:
                 print(f'[colab-pool] Waiting for a GPU slot (VMs {busy}; '
@@ -3127,22 +3159,14 @@ def run_pooled_job(source, job_kind, requested_machine, job_payload, stage_dir, 
     timings = {}
 
     visual_auto = job_kind in ('capture', 'demo') and (not requested_machine or requested_machine == 'auto')
-    smoke_auto = job_kind == 'smoke' and (not requested_machine or requested_machine == 'auto')
     t_ensure = time.monotonic()
-    sess = None
-    if visual_auto:
-        sess = acquire_job_slot_auto(job_kind, job_id, label, seed_path=seed_path, env=env)
-        kind = sess['kind']
-    else:
-        kind = choose_machine(job_kind, requested_machine)
-        if smoke_auto and kind in GPU_MACHINES:
-            # Never allocate or queue for a GPU just for smoke: reuse a warm GPU with a free slot, else go highmem.
-            sess = claim_session(kind, job_kind, job_id, label, env=env)
-            if sess is None:
-                kind = 'highmem'
-        if sess is None:
-            sess = acquire_job_slot(kind, job_kind, job_id, label, seed_path=seed_path,
-                                    create=not (smoke_auto and kind in GPU_MACHINES), env=env)
+    with _transport_phase(f'ensuring a Colab VM for {label}'):
+        if visual_auto:
+            sess = acquire_job_slot_auto(job_kind, job_id, label, seed_path=seed_path, env=env)
+            kind = sess['kind']
+        else:
+            kind = choose_machine(job_kind, requested_machine)
+            sess = acquire_job_slot(kind, job_kind, job_id, label, seed_path=seed_path, env=env)
     timings['ensure_s'] = round(time.monotonic() - t_ensure, 2)
     session_name = sess['name']
     display_index = int(sess.pop('display_index', 0))
@@ -3231,7 +3255,7 @@ def run_pooled_job(source, job_kind, requested_machine, job_payload, stage_dir, 
                     print(f'[colab-pool] Launch RPC hiccup ({launch_try}/3, rc={rc}); retrying...', file=sys.stderr, flush=True)
                     time.sleep(3)
             if rc != 0 or not isinstance(parsed, dict) or not parsed.get('pid'):
-                raise RuntimeError(f'Failed to launch remote job {job_id} on {session_name} (rc={rc}): {out}')
+                raise ColabUnavailableError(f'Failed to launch remote job {job_id} on {session_name} (rc={rc}): {out}')
             remote_pid = int(parsed['pid'])
         timings['upload_and_launch_s'] = round(time.monotonic() - t_up, 2)
         update_job(job_id, remote_pid=remote_pid)
@@ -3362,7 +3386,15 @@ def run_pooled_job(source, job_kind, requested_machine, job_payload, stage_dir, 
         # download succeeded, so a failed final download can still recover its finished scenes in the finally.
         # The job stays in active_jobs while this runs, so the watchdog never idle-stops its VM mid-transfer.
         t_dl = time.monotonic()
-        dl_stats = download_remote_file(session_name, f'/content/jobs/{job_id}/download.tar.gz', tar_path, env=env)
+        try:
+            dl_stats = download_remote_file(session_name, f'/content/jobs/{job_id}/download.tar.gz', tar_path, env=env)
+        except Exception as exc:  # the CLI itself broke while preparing or fetching the archive
+            converted = transport_error(exc, 'downloading the result')
+            if converted is None or converted is exc:
+                raise
+            job_finished = False  # the finally fetches the packed scenes and keeps the VM-side job dir
+            keep_remote_job = True
+            raise converted from exc
         timings['download_s'] = round(time.monotonic() - t_dl, 2)
         if dl_stats:
             timings['download_bytes'] = dl_stats['bytes']
@@ -3386,13 +3418,20 @@ def run_pooled_job(source, job_kind, requested_machine, job_payload, stage_dir, 
         else:
             job_finished = False  # the finally fetches the packed scenes and keeps the VM-side job dir
             keep_remote_job = True
-            raise RuntimeError(f'Download failed for {job_id} after chunked retries; its archive is kept on '
-                               f'{session_name} until that VM idle-stops')
+            raise ColabUnavailableError(f'Download failed for {job_id} after chunked retries; its archive is kept on '
+                                        f'{session_name} until that VM idle-stops')
 
         usage_after = get_usage(env=env)
         if usage_after.get('rate_per_hr'):
             usage_during = usage_after
         timings['job_active_s'] = round(time.monotonic() - t_job_start, 2)
+    except Exception as exc:
+        # Before the launch recorded a pid, no remote job exists: a broken Colab transport there is "Colab
+        # unavailable", so the caller may fall back to a local run. After it, the failure stays what it is.
+        converted = transport_error(exc, 'uploading and launching the job') if remote_pid is None else None
+        if converted is None or converted is exc:
+            raise
+        raise converted from exc
     finally:
         if not job_finished and remote_pid is not None:
             if job_kind == 'demo':

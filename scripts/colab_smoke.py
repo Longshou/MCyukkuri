@@ -5,8 +5,7 @@ Usage:
     <py> scripts/colab_smoke.py [--worktree PATH] [--machine auto|highmem|t4|l4] [--repeat N] [--layout] [--seed N] [--jfr] [SCENE...]
 
 Ships the committed revision of a worktree via a small git bundle (refusing dirty worktrees), reuses a warm Colab VM
-via `scripts/colab_pool.py` (`auto` reuses an already-warm GPU VM with a free slot, otherwise `highmem` ~0.26 CU/hr; never
-starts a GPU VM just for smoke), runs `scripts/smoke_museum.py` in an isolated git worktree on the VM (reusing VM-side
+via `scripts/colab_pool.py` (`auto` is `highmem` ~0.26 CU/hr and never takes a GPU slot; `--machine l4|t4` still works), runs `scripts/smoke_museum.py` in an isolated git worktree on the VM (reusing VM-side
 javac cache, no credentials uploaded), downloads `results.json`, `colab_meta.json`, `checks/*.checks.json`,
 `smoke_stdout.txt` and stripped failing scene logs into main `.local/smoke/colab-<timestamp>-<rand>/`, prints the
 same pass/fail table with KNOWN/NEW labels, and forwards the exit code. Inspect/stop VMs with `colab_pool.py status|stop`.
@@ -69,7 +68,7 @@ def main():
     parser.add_argument('--seed', type=int, help='Session seed forwarded to smoke_museum.py')
     parser.add_argument('--jfr', action='store_true', help='Record a JFR profile per scene')
     parser.add_argument('--machine', choices=MACHINE_CHOICES, default=DEFAULT_MACHINE,
-                        help=f'Colab machine shape (default: {DEFAULT_MACHINE} = reuse warm GPU if free, else highmem)')
+                        help=f'Colab machine shape (default: {DEFAULT_MACHINE} = highmem, never a GPU slot; l4/t4 only when named)')
     parser.add_argument('scenes', nargs='*', help='Scene IDs (default: all scenes with smoke metadata)')
     args = parser.parse_args()
 
