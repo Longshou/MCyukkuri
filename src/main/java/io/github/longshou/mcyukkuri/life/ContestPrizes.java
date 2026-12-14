@@ -1,6 +1,8 @@
 package io.github.longshou.mcyukkuri.life;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.mind.EmotionEvent;
+import io.github.longshou.mcyukkuri.settlement.ForagePileBlockEntity;
 import io.github.longshou.mcyukkuri.social.Contest;
 import io.github.longshou.mcyukkuri.social.ContestOdds;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
@@ -10,6 +12,9 @@ import net.minecraft.world.entity.item.ItemEntity;
 
 /** What a bed and a loose food portion are to a {@link Contest}: how badly a body wants them and what the verdict does to it. */
 public final class ContestPrizes {
+    /** What a den's food is worth to its keeper, 0..100: a larder is always worth a stand. */
+    private static final int DEN_GUARD = 55;
+
     private ContestPrizes() {}
 
     /** A free bed at its lip: wanted as much as its claimant is tired, more at night, in rain and in the cold. */
@@ -30,6 +35,32 @@ public final class ContestPrizes {
             }
             @Override public String winLine() { return "contest_won_bed"; }
             @Override public void settle(YukkuriEntity body, boolean won, UUID rival) { body.life().bedVerdict(bed, won, rival); }
+        };
+    }
+
+    /**
+     * A den's own food against the thief at its heap, decided by the size of the puff alone. The keeper defends the larder as a
+     * matter of course (a fixed pull, whatever its own hunger); the thief wants it as much as it is hungry. The thief that is out-puffed
+     * drops what it holds and runs; the one that wins leaves with it, and its keeper is left cowed.
+     */
+    public static Contest.Prize denFood(BlockPos pile) {
+        return new Contest.Prize() {
+            @Override public String kind() { return "den_food"; }
+            @Override public String where() { return pile.toString(); }
+            @Override public boolean present(YukkuriEntity probe) { return probe.level().getBlockEntity(pile) instanceof ForagePileBlockEntity; }
+            @Override public int need(YukkuriEntity body) { return body.life().raidDen() == null ? DEN_GUARD : 100 - Math.round(body.life().nutrition()); }
+            @Override public int importance(YukkuriEntity body) {
+                return body.life().raidDen() == null ? DEN_GUARD : ContestOdds.foodImportance(need(body), 4, true, false);
+            }
+            @Override public String winLine() { return "contest_won_food"; }
+            @Override public boolean puffOnly() { return true; }
+            @Override public void settle(YukkuriEntity body, boolean won, UUID rival) {
+                if (body.life().raidDen() != null) {
+                    if (won) body.life().raidHeld();
+                    else body.life().raidRepelled(rival);
+                } else if (won) body.habitat().raidRepelled(pile);
+                else body.mind().felt(EmotionEvent.FRIGHTENED);
+            }
         };
     }
 

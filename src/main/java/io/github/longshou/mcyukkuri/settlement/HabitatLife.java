@@ -9,6 +9,7 @@ import io.github.longshou.mcyukkuri.human.TownAware;
 import io.github.longshou.mcyukkuri.interaction.ItemContact;
 
 
+import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 
@@ -39,6 +40,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.EventHooks;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.social.Temperament;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /** A real resident, never a hidden duplicate: carries one resource, maintains stores and clears waste. */
@@ -61,11 +63,31 @@ public final class HabitatLife {
     private Rations.Fetch rationFetch;
     private Task task=Task.NONE;
     private PileTheft.Loss loss;
-    public boolean respondingToRaid() { return loss != null && level().getGameTime() - loss.at <= 400; }
+    /** The confrontation is fresh; a keeper frightened out of its wits by the raid keeps the loss until the fright has run its course
+     *  and it can walk back to the heap. */
+    public boolean respondingToRaid() {
+        return loss != null && (level().getGameTime() - loss.at <= 400
+                || entity.mind().feeling().kind() == EmotionCourse.Kind.TERROR && !entity.mind().feeling().fading());
+    }
     PileTheft.Loss lostFood(ForagePileBlockEntity pile, int before, UUID thief) {
         if (!respondingToRaid() || !loss.site.equals(pile.getBlockPos())) loss = new PileTheft.Loss(pile);
         loss.notice(level().getGameTime(), before, thief);
         return loss;
+    }
+    /** Until this tick the keeper that out-puffed a thief takes up what the thief put down and stocks it again. */
+    private long recoverUntil;
+    /** The exact portion the out-puffed thief released: the only food this keeper goes back for, never a substitute. */
+    private ItemEntity recoveredItem;
+    /** This keeper backed down from the raid in front of it (it edges back from the heap while the incident is fresh). */
+    public void cowed() { if (loss != null) loss.cowed.add(entity.getUUID()); }
+    public void raidRepelled(BlockPos pile) { recoverUntil = level().getGameTime() + 900; recoveredItem = null; }
+    /** The thief put this real item down at the verdict: that is what the keeper recovers. A body that takes it first leaves nothing to collect. */
+    public void lootReleased(ItemEntity item) { recoveredItem = item; }
+    public boolean recovering() { return level().getGameTime() < recoverUntil; }
+    /** Only the exact portion the out-puffed thief put down is recoverable: never another food lying nearer. */
+    private boolean recoverable(ShelterBlockEntity value, ItemEntity item) {
+        return recovering() && item != null && item == recoveredItem && item.isAlive() && !item.hasPickUpDelay()
+                && item.getItem().is(YukkuriEntity.FOOD) && value.foodSpace(item.getItem()) > 0;
     }
     public boolean witnessedRaid(BlockPos site, UUID visitor) {
         return respondingToRaid() && loss.den.equals(site) && loss.thieves.contains(visitor);
@@ -285,7 +307,8 @@ public final class HabitatLife {
         seasonal.quarrelIfNeeded(value);
     }
     private boolean ready() {
-        return entity.isAlive()&&!entity.inert()&&!entity.isPassenger()&&!entity.profile().houseBody()&&!entity.isPanicking()&&!entity.isCommandPlaying()&&!entity.operations().active()
+        // A bout owns the body: home work (including the raid-pile check) waits for it to end.
+        return !entity.groupInteraction().active() && entity.isAlive()&&!entity.inert()&&!entity.isPassenger()&&!entity.profile().houseBody()&&!entity.isPanicking()&&!entity.isCommandPlaying()&&!entity.operations().active()
                 &&!entity.family().active()&&!entity.family().awaitingLanding()
                 &&!entity.life().isSleeping()&&!entity.isInWaterOrBubble()&&!entity.isOnFire()&&entity.life().mealTicks()==0
                 &&migrationAllowsWork()&&!entity.wintering().active()
@@ -400,6 +423,16 @@ public final class HabitatLife {
             return true;
         }
         loss = null;
+        // A keeper that just out-puffed a thief takes back the very portion it dropped before anything else.
+        if (carrying().isEmpty() && freeForWork() && fitForWork() && shelter() != null && shelter().usable(entity)) {
+            var value = shelter();
+            if (recoverable(value, recoveredItem) && entity.life().reachable(recoveredItem.blockPosition(), false)) {
+                targetItem = recoveredItem;
+                task = Task.PICKUP;
+                ticks = 0;
+                return true;
+            }
+        }
         if(wait>0)return false;wait=(int)(60/entity.species().traits().chore());
         var value=shelter();boolean housed=value!=null&&value.usable(entity);
         if(!housed&&homes.relocationWanted(value)) {
@@ -460,7 +493,7 @@ public final class HabitatLife {
         if(gazing)return planHarvest(value);
         targetItem=value.wasteInside().stream().filter(item->!item.hasPickUpDelay()).findFirst().orElse(null);
         if(targetItem==null)targetItem=level().getEntitiesOfClass(ItemEntity.class,entity.getBoundingBox().inflate(10),item->item.isAlive()&&!item.hasPickUpDelay()
-                &&wantsMaterial(value,item.getItem()))
+                &&(wantsMaterial(value,item.getItem())||recoverable(value,item)))
                 .stream().sorted(Comparator.<ItemEntity>comparingDouble(entity::distanceToSqr)).limit(3)
                 .filter(item->entity.life().reachable(item.blockPosition(),false)).findFirst().orElse(null);
         if(targetItem!=null){task=Task.PICKUP;ticks=0;return true;}
@@ -640,7 +673,7 @@ public final class HabitatLife {
         } else if(task==Task.PICKUP) {
             if(targetItem==null||!targetItem.isAlive()||targetItem.hasPickUpDelay()
                     ||!(targetItem.getItem().is(ModItems.WASTE.get())&&value.contains(targetItem.blockPosition())
-                    ||wantsMaterial(value,targetItem.getItem()))){stop();return;}
+                    ||wantsMaterial(value,targetItem.getItem())||recoverable(value,targetItem))){stop();return;}
             if(approach(targetItem.blockPosition())&&entity.distanceToSqr(targetItem)<2.25) {
                 carry(targetItem.getItem().split(1));
                 GameplayLog.event(entity,"habitat","pickup item={} count=1 source={} remaining={} holder=mouth",
@@ -726,6 +759,13 @@ public final class HabitatLife {
         if(!carrying().isEmpty()){contact.reset();ticks=0;return;}
         moveLoad=false;
         if(after>before)entity.species().countStock(after);
+        if(stock&&recovering()) {
+            recoverUntil=0;
+            recoveredItem=null;
+            boolean bold=entity.life().personality().temperament().is(Temperament.Gate.BOLDISH);
+            boolean shown=Performances.play(entity,bold?"joy.doll_reclaim":"joy.rescued_joy",Facts.of(""));
+            GameplayLog.event(entity,"settlement","den raid food recovered home={} stock={} bold={} shown={}",value.getBlockPos(),after,bold,shown);
+        }
         stop();
     }
     public void interruptOnHurt() {

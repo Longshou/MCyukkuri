@@ -3,6 +3,7 @@ package io.github.longshou.mcyukkuri.mind;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
+import io.github.longshou.mcyukkuri.settlement.BanditLook;
 import net.minecraft.world.level.biome.Biome;
 
 import io.github.longshou.mcyukkuri.MCYukkuri;
@@ -478,7 +479,7 @@ public final class MindLife {
     public String face(String fallback) {
         String felt = feeling.fading() ? null : feeling.face();
         if ((felt == null && !feeling.fading() || feeling.kind() == EmotionCourse.Kind.RAGE && feeling.fading())
-                && !entity.life().hasAccessory() && entity.headwear().uneasePerMinute() > 0) return tearyFace();
+                && !entity.life().hasAccessory() && entity.headwear().uneasePerMinute() > 0 && BanditLook.restCondition(entity) == null) return tearyFace();
         if (felt != null) return felt;
         if (unease >= DISTRESS && "neutral".equals(fallback)) return tearyFace();
         return fallback;

@@ -5,6 +5,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Moments;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.entity.presentation.PresentationFit;
+import io.github.longshou.mcyukkuri.life.ContestPrizes;
 import io.github.longshou.mcyukkuri.life.Expulsion;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
@@ -40,7 +41,7 @@ public final class PileTheft {
     /** One incident per home. Keep the original deficit and every identified thief until inspection. */
     static final class Loss {
         final BlockPos site, den;
-        final Set<UUID> thieves = new HashSet<>();
+        final Set<UUID> thieves = new HashSet<>(), cowed = new HashSet<>();
         long at, awakeAt;
         private int stock;
 
@@ -62,12 +63,20 @@ public final class PileTheft {
                 SurfaceApproach.halt(keeper);
                 SurfaceApproach.face(keeper, SurfaceApproach.yaw(keeper.position(), look));
             }
+            // A cowed keeper edges back from the heap toward its den, still facing the thief, while the raid goes on.
+            if (confronting && cowed.contains(keeper.getUUID())) {
+                var away = keeper.position().subtract(Vec3.atCenterOf(site)).multiply(1, 0, 1);
+                var back = away.lengthSqr() < 16 && away.lengthSqr() > .01 ? SurfaceApproach.floor(keeper, keeper.position().add(away.normalize().scale(.6))) : null;
+                if (back != null) SurfaceApproach.tryStraightStepKeepingFace(keeper, back, .6);
+            }
             if (confronting) return false;
             // The next raider may already be at the heap, before its first bite identifies it as a thief.
             if (!level.getEntitiesOfClass(LivingEntity.class, new AABB(site).inflate(6),
                     intruder -> intruder.blockPosition().distSqr(site) <= 36
                             && (thieves.contains(intruder.getUUID()) && Senses.sees(keeper, intruder)
                             || intruder instanceof YukkuriEntity peer && keeper.life().seesRaid(peer, den))).isEmpty()) return false;
+            // A keeper that out-puffed the thief has no loss to mourn: it takes back what the thief dropped.
+            if (keeper.habitat().recovering()) return true;
             if (!(level.getBlockEntity(site) instanceof ForagePileBlockEntity pile)
                     || !den.equals(pile.owner()) || !pile.ownedBy(level, keeper)) return true;
             if (!visible) {
@@ -102,11 +111,12 @@ public final class PileTheft {
                     var loss = keeper.habitat().lostFood(pile, known, seen ? actor.getUUID() : null);
                     if (waking && Performances.play(keeper, "fear.wake_startled", Facts.of("")))
                         loss.awakeAt = loss.at + Math.max(Moments.ticks(keeper.reactionMoment()), PresentationFit.minimumHold(keeper.presentedFace()));
-                    // A second mouthful during the startle must not cut the waking beat short.
+                    // A second mouthful during the startle must not cut the waking beat short. Woken, it answers what it sees then,
+                    // not the thief it slept through.
                     if (loss.at < loss.awakeAt) {
                         PetScenes.later(keeper, (int) (loss.awakeAt - loss.at), () -> {
                             if (keeper.isAlive() && keeper.level() == level)
-                                respond(level, site, true, actor, seen, List.of(heard));
+                                respond(level, site, true, actor, seen || Senses.sees(keeper, actor), List.of(heard));
                         });
                         continue;
                     }
@@ -140,13 +150,21 @@ public final class PileTheft {
                 else {
                     boolean fights = nerve > Math.max(traits.timid(), contact.wariness());
                     if (!fights) keeper.mind().felt(EmotionEvent.FRIGHTENED);
-                    if (den && fights) {
+                    // A bold keeper puffs at the thief and the bigger puff wins the larder (the shared puff contest). A thief that cannot
+                    // stand (it is eating) is warned the old way; one already held in a stand-off by an earlier keeper is left to it.
+                    boolean stand = den && fights && thief != null && keeper.groupInteraction().contest(thief, ContestPrizes.denFood(site));
+                    if (den && fights && !stand && thief != null && thief.groupInteraction().active()) {
+                        GameplayLog.event(keeper, "settlement", "den raid stand-off already on thief={}", thief.getUUID());
+                    } else if (den && fights && !stand) {
                         boolean warned = Performances.play(keeper, "anger.den_raid_defend", Facts.of("mine").band(traits.is(Gate.BOLD) ? "harsh" : ""));
                         if (warned && thief != null && !keeper.inert()
                                 && Expulsion.perceived(thief, keeper)
                                 && (driver == null || keeper.distanceToSqr(thief) < driver.distanceToSqr(thief))) driver = keeper;
-                    } else if (den) Performances.play(keeper, "fear.den_raided", Facts.of("afraid"));
-                    keeper.mind().feeling().begin(fights ? EmotionCourse.Kind.RAGE : EmotionCourse.Kind.TERROR, .5f, actor.getUUID(), keeper.blockPosition());
+                    } else if (den && !fights) {
+                        Performances.play(keeper, "fear.den_raided", Facts.of("afraid"));
+                        keeper.habitat().cowed();
+                    }
+                    if (!stand) keeper.mind().feeling().begin(fights ? EmotionCourse.Kind.RAGE : EmotionCourse.Kind.TERROR, .5f, actor.getUUID(), keeper.blockPosition());
                     world.relate(keeper.getUUID(), actor.getUUID(), -3);
                 }
             }

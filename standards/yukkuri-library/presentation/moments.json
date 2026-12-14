@@ -3614,13 +3614,13 @@
       "loop": true,
       "steps": [
         {
-          "clip": "idle",
+          "clip": "swagger_idle",
           "intensity": 1,
           "tempo": 1,
           "faces": [
             [
               0,
-              "smug"
+              "crooked_sneer"
             ]
           ]
         }
@@ -3630,13 +3630,13 @@
       "loop": true,
       "steps": [
         {
-          "clip": "idle",
+          "clip": "swagger_idle",
           "intensity": 1,
           "tempo": 1,
           "faces": [
             [
               0,
-              "down_angry"
+              "snarl"
             ]
           ]
         }
@@ -3652,7 +3652,7 @@
           "faces": [
             [
               0,
-              "thinking"
+              "braced_glare"
             ]
           ]
         }
@@ -3668,7 +3668,7 @@
           "faces": [
             [
               0,
-              "pursed"
+              "braced_glare"
             ]
           ]
         }
@@ -5381,6 +5381,45 @@
           "intensity": 1,
           "tempo": 1,
           "faces": [[0, "angry_stare"]]
+        }
+      ]
+    },
+    "anger_stand_ground_smug_short": {
+      "loop": true,
+      "hold": "SHORT",
+      "lean": {"boldness": 0.7},
+      "steps": [
+        {
+          "clip": "stand_ground",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "crooked_sneer"]]
+        }
+      ]
+    },
+    "anger_stand_ground_snarl_short": {
+      "loop": true,
+      "hold": "SHORT",
+      "lean": {"boldness": 0.7},
+      "steps": [
+        {
+          "clip": "stand_ground",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "snarl"]]
+        }
+      ]
+    },
+    "anger_stand_ground_braced_glare_short": {
+      "loop": true,
+      "hold": "SHORT",
+      "lean": {"boldness": 0.7},
+      "steps": [
+        {
+          "clip": "stand_ground",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "braced_glare"]]
         }
       ]
     },
@@ -8317,7 +8356,7 @@
         }
       ]
     },
-    "neutral_crouch_watch_thinking_short": {
+    "neutral_crouch_watch_sneer_short": {
       "loop": true,
       "hold": "SHORT",
       "lean": {"self_control": 0.6, "boldness": -0.4},
@@ -8326,7 +8365,33 @@
           "clip": "crouch_watch",
           "intensity": 1,
           "tempo": 1,
-          "faces": [[0, "thinking"]]
+          "faces": [[0, "crooked_sneer"]]
+        }
+      ]
+    },
+    "neutral_crouch_watch_snarl_short": {
+      "loop": true,
+      "hold": "SHORT",
+      "lean": {"self_control": 0.6, "boldness": -0.4},
+      "steps": [
+        {
+          "clip": "crouch_watch",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "snarl"]]
+        }
+      ]
+    },
+    "neutral_crouch_watch_braced_glare_short": {
+      "loop": true,
+      "hold": "SHORT",
+      "lean": {"self_control": 0.6, "boldness": -0.4},
+      "steps": [
+        {
+          "clip": "crouch_watch",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "braced_glare"]]
         }
       ]
     },
@@ -9328,7 +9393,7 @@
     "anger.release_puff": {"family": "anger", "cause": "provocation", "tag": "indignant", "intensity": 2, "rows": [{"row": "anger_idle_puff_short"}]},
     "anger.basket_refuse": {"family": "anger", "cause": "refused", "tag": "indignant", "intensity": 2, "rows": [{"row": "anger_struggle_angry_short"}]},
     "anger.dose_refuse": {"family": "anger", "cause": "refused", "tag": "annoyed", "intensity": 1, "rows": [{"row": "sad_idle_cheek_puff_short"}]},
-    "anger.bandit_rally": {"family": "anger", "cause": "confront", "tag": "indignant", "intensity": 2, "rows": [{"when": {"band": "bold"}, "row": "anger_stand_ground_stare_short"}, {"row": "anger_mood_flick_angry_short"}]},
+    "anger.bandit_rally": {"family": "anger", "cause": "confront", "tag": "indignant", "intensity": 2, "rows": [{"when": {"band": "boss"}, "row": "anger_stand_ground_smug_short"}, {"when": {"band": "bold"}, "row": "anger_stand_ground_snarl_short"}, {"row": "anger_stand_ground_braced_glare_short"}]},
     "anger.den_raid_defend": {"family": "anger", "cause": "theft", "tag": "indignant", "intensity": 3, "rows": [{"when": {"band": "harsh"}, "row": "anger_stand_ground_stare_medium"}, {"row": "anger_stand_ground_angry_medium"}]},
     "anger.meal_refuse": {"family": "anger", "cause": "refused", "tag": "annoyed", "intensity": 1, "rows": [{"row": "sad_idle_cheek_puff_short"}]},
     "anger.stall_food_guard": {"family": "anger", "cause": "obstacle", "tag": "annoyed", "intensity": 1, "rows": [{"row": "sad_idle_cheek_puff_short"}]},
@@ -9454,7 +9519,7 @@
     "shy.junk_removed_lower_eyes": {"family": "shy", "cause": "shame", "tag": "ashamed", "intensity": 2, "rows": [{"row": "shy_droop_ashamed_short"}]},
     "shy.junk_mocked_lower_eyes": {"family": "shy", "cause": "shame", "tag": "ashamed", "intensity": 2, "rows": [{"row": "shy_droop_ashamed_short"}]},
     "shy.nest_walk_ashamed": {"family": "shy", "cause": "scolded", "tag": "ashamed", "intensity": 2, "rows": [{"row": "shy_idle_ashamed_short"}]},
-    "neutral.bandit_scout": {"family": "neutral", "cause": "novelty", "tag": "pondering", "intensity": 1, "rows": [{"row": "neutral_crouch_watch_thinking_short"}]},
+    "anger.bandit_scout": {"family": "anger", "cause": "theft", "tag": "indignant", "intensity": 3, "rows": [{"when": {"band": "boss"}, "row": "neutral_crouch_watch_sneer_short"}, {"when": {"band": "bold"}, "row": "neutral_crouch_watch_snarl_short"}, {"row": "neutral_crouch_watch_braced_glare_short"}]},
     "neutral.snack_refuse": {"family": "neutral", "cause": "meal", "tag": "plain", "intensity": 0, "rows": [{"row": "sad_idle_neutral_short"}]},
     "neutral.quarrel_bystander": {"family": "neutral", "cause": "wait", "tag": "plain", "intensity": 0, "rows": [{"row": "sad_idle_neutral_short"}]},
     "neutral.egg_pickup": {"family": "neutral", "cause": "work", "tag": "plain", "intensity": 0, "rows": [{"row": "sad_idle_neutral_short"}]},
