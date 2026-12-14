@@ -36,7 +36,7 @@ final class WelcomeAttendance implements TableauAttendee {
     private long answeredAt = -1;
     private Vec3 stand, anchor;
     private boolean arrived, played;
-    private long begun, playedAt;
+    private long begun, playedAt, slotAt = Long.MIN_VALUE;
     private double pull, ring;
     private final List<Vec3> unreachable = new ArrayList<>(SLOT_TRIES);
 
@@ -65,6 +65,7 @@ final class WelcomeAttendance implements TableauAttendee {
             long at = c.expedition().treasureReturnedAt();
             if (at < 0 || now - at > WINDOW) continue;
             if (c.getUUID().equals(answeredCentre) && at == answeredAt) continue;
+            if (e.expedition().sameExpedition(c)) continue;
             if (!Bonds.careOrMate(e, c) || !e.life().canRecognize(c)) continue;
             var via = Senses.perceives(e, c.getEyePosition(), null, Cue.COMPANION_CALL);
             if (via == null || !c.expedition().treasureReturnedSpoken() && via != Senses.Via.SAW) continue;
@@ -83,6 +84,7 @@ final class WelcomeAttendance implements TableauAttendee {
         stand = anchor = null;
         arrived = played = false;
         unreachable.clear();
+        slotAt = Long.MIN_VALUE;
         begun = e.level().getGameTime();
         pull = FamilyTableau.pull(e, tie(e, c), centre);
         ring = FamilyTableau.ring(e, c, pull, GAP);
@@ -98,10 +100,9 @@ final class WelcomeAttendance implements TableauAttendee {
         var c = centre();
         var e = me();
         long now = e.level().getGameTime();
-        if (c == null || e.distanceToSqr(c) > 24 * 24 || now - begun >= LIMIT
-                || now - c.expedition().treasureReturnedAt() > WINDOW) return false;
+        if (c == null || e.distanceToSqr(c) > 24 * 24 || now - begun >= LIMIT) return false;
         if (arrived && played) return e.hasReaction() || now - playedAt < 15;
-        return true;
+        return now - c.expedition().treasureReturnedAt() <= WINDOW;
     }
 
     @Override public void tick() {
@@ -117,10 +118,16 @@ final class WelcomeAttendance implements TableauAttendee {
             }
             return;
         }
-        if (stand == null || anchor.distanceTo(c.position()) > 1.5) {
+        long now = e.level().getGameTime();
+        if (stand != null && anchor.distanceTo(c.position()) > 1.5) stand = null;
+        if (stand == null && now - slotAt >= 10) {
+            slotAt = now;
             stand = FamilyTableau.slot(e, c.position(), c, ring, at -> !unreachable.contains(at));
             anchor = c.position();
-            if (stand == null) { giveUp(c, "no_slot"); return; }
+        }
+        if (stand == null) {
+            e.getLookControl().setLookAt(c, 20, 20);
+            return;
         }
         var result = SurfaceApproach.walkResult(e, stand, c, .9);
         if (result == SurfaceApproach.Result.ARRIVED) {
@@ -130,6 +137,7 @@ final class WelcomeAttendance implements TableauAttendee {
         } else if (result == SurfaceApproach.Result.BLOCKED) {
             unreachable.add(stand);
             stand = null;
+            slotAt = Long.MIN_VALUE;
             if (unreachable.size() >= SLOT_TRIES) giveUp(c, "slots_blocked");
         } else {
             e.getLookControl().setLookAt(c, 20, 20);
