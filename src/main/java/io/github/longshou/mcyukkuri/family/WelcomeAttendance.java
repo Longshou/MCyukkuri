@@ -36,7 +36,7 @@ final class WelcomeAttendance implements TableauAttendee {
     private long answeredAt = -1;
     private Vec3 stand, anchor;
     private boolean arrived, played;
-    private long begun, playedAt, slotAt = Long.MIN_VALUE;
+    private long begun, playedAt, slotAt = -1_000_000;
     private double pull, ring;
     private final List<Vec3> unreachable = new ArrayList<>(SLOT_TRIES);
 
@@ -84,7 +84,7 @@ final class WelcomeAttendance implements TableauAttendee {
         stand = anchor = null;
         arrived = played = false;
         unreachable.clear();
-        slotAt = Long.MIN_VALUE;
+        slotAt = -1_000_000;
         begun = e.level().getGameTime();
         pull = FamilyTableau.pull(e, tie(e, c), centre);
         ring = FamilyTableau.ring(e, c, pull, GAP);
@@ -137,7 +137,7 @@ final class WelcomeAttendance implements TableauAttendee {
         } else if (result == SurfaceApproach.Result.BLOCKED) {
             unreachable.add(stand);
             stand = null;
-            slotAt = Long.MIN_VALUE;
+            slotAt = -1_000_000;
             if (unreachable.size() >= SLOT_TRIES) giveUp(c, "slots_blocked");
         } else {
             e.getLookControl().setLookAt(c, 20, 20);
