@@ -724,6 +724,9 @@ def _raid_tears(window, trace):
 def _stand_tears(window, trace):
     """The boss comes in battered (half health, the stat the puff contest needs): its own real hurt weakness may tear it up
     for the whole scene (E1/E5). The followers keep their rough look until the puff bout's fright may truly tip them."""
+    # The passing run's own log is deleted with its instance; print the beats' ticks here so the smoke stdout carries them.
+    for line in re.findall(r'(?m)^.*\[(?:settlement|social)\][^\n]*(?:den raid|contest)[^\n]*$', window):
+        print(f'stand beat {line.split("]: ", 1)[-1].strip()[:240]}')
     contest = re.search(r't=(\d+)[^\n]*contest begin prize=den_food', window)
     allowed = {'raider': 0, 'mate': int(contest[1]), 'fed': int(contest[1])} if contest else {'raider': 0}
     return _band_tears(window, trace, {name: _STAND_TXT[name] for name in ('raider', 'mate', 'fed')}, allowed)
