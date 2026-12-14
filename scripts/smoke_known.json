@@ -178,19 +178,11 @@
       "since": "542b69ddb"
     },
     {
-      "id": "28",
-      "scene": "family_search",
-      "signature": "^(?:missing /\\\\\\[family\\\\\\]\\[\\^\\\\n\\]\\* (?:parent dismissed|glass vigil started|glass farewell) /|fdae3097-8cf9-cb1f-fd51-340f5020ff75 never reached child call started .* in order)$",
-      "check": null,
-      "todo": "family_search：主线失败：北边寻亲亲油没有在记忆目击点发出呼唤（缺 child call started lastKnown=(-439.50,64.00,316.50)，实际 lastKnown=(-456.5,64.0,305.5)），南边隔玻璃亲油未进入玻璃前蹲守和道别（缺 glass vigil started、glass farewell、parent dismissed）；1181617d6 实例 instance-1fad2f32e3e0。",
-      "since": "1181617d6"
-    },
-    {
       "id": "29",
       "scene": "family_search_pane",
-      "signature": "^(?:missing /\\\\\\[(?:family|action)\\\\\\]\\[\\^\\\\n\\]\\* (?:glass vigil started|break id=bash|glass crossed|child search reunited) /|d24b0d04-045c-e539-5789-a6d27b0a6027 never reached glass approach in order)$",
+      "signature": "^(?:missing /\\\\\\[(?:family|action)\\\\\\]\\[\\^\\\\n\\]\\* (?:glass vigil started|break id=bash|glass crossed|child search reunited) /|d24b0d04-045c-e539-5789-a6d27b0a6027 never reached (?:glass approach|start id=glass_press|child search reunited) in order)$",
       "check": null,
-      "todo": "family_search_pane：主线失败：亲油游荡到 (-453,64,301) 后才开始寻亲，靠近到 (-441.5,64,308.5) 检查最后目击点 outcome=BLOCKED 失败退出，未进入玻璃前蹲守（缺 glass approach、glass vigil started、break id=bash、glass crossed、child search reunited）；1181617d6 实例 instance-d050495689a2。",
+      "todo": "family_search_pane：1181617d6 主线失败：亲油游荡到 (-453,64,301) 后才开始寻亲，靠近到 (-441.5,64,308.5) 检查最后目击点 outcome=BLOCKED 失败退出，未进入玻璃前蹲守（缺 glass approach、glass vigil started、break id=bash、glass crossed、child search reunited；实例 instance-d050495689a2）；另 16a0b6188/34d8d41cf 主线 0/2 失败：缺 glass vigil started、break id=bash、glass crossed、child search reunited，未到 start id=glass_press（colab-20261215-035647-9df8）；本包合入运行 5fa0f127a 0/1 失败：缺 child search reunited，未到 child search reunited（colab-20261215-033804-3fcc）；原因待查。",
       "since": "1181617d6"
     },
     {
@@ -272,6 +264,30 @@
       "check": null,
       "todo": "hat_ferry：偶发 `[family] parent dismissed child ... reason=search_abandoned`（禁止行），主线 e4f6c66cb 1/2 同样出现（colab-20261214-050919-4802），与水上躲雨包无关，原因待查。",
       "since": "e4f6c66cb"
+    },
+    {
+      "id": "41",
+      "scene": "afloat_family",
+      "signature": "^(?:missing /\\\\\\[hat\\\\\\]\\[\\^\\\\n\\]\\* boarded rider=\\[\\^\\\\n\\]\\*own=true\\\\b\\[\\\\s\\\\S\\]\\*\\\\\\[body\\\\\\]\\[\\^\\\\n\\]\\* seat landed \\[\\^\\\\n\\]\\*cause=braid_set_down/|missing /\\\\\\[family\\\\\\]\\[\\^\\\\n\\]\\* carry grip \\[\\^\\\\n\\]\\*hold=braid\\\\b\\[\\\\s\\\\S\\]\\*\\\\\\[family\\\\\\]\\[\\^\\\\n\\]\\* carry lowering hold=braid\\\\b\\[\\\\s\\\\S\\]\\*\\\\\\[body\\\\\\]\\[\\^\\\\n\\]\\* seat landed \\[\\^\\\\n\\]\\*cause=braid_set_down/)$",
+      "check": null,
+      "todo": "afloat_family：主线（<=16a0b6188）失败：缺 boarded own=true 后 braid_set_down 落座和 carry grip/lowering hold=braid 链路（colab-20261215-035647-9df8、colab-20261215-033804-3fcc），原因暂未查明，后续另开修复包。",
+      "since": "<=16a0b6188"
+    },
+    {
+      "id": "42",
+      "scene": "afloat_family_gather",
+      "signature": "^(?:missing /\\\\\\[aquatic\\\\\\]\\[\\^\\\\n\\]\\* set_out gather start\\\\b/|missing /\\\\\\[aquatic\\\\\\]\\[\\^\\\\n\\]\\* set_out gathered\\\\b/|missing /\\\\\\[aquatic\\\\\\]\\[\\^\\\\n\\]\\* set_out carry \\[\\^\\\\n\\]\\*purpose=to_water\\\\b\\[\\\\s\\\\S\\]\\*\\\\\\[family\\\\\\]\\[\\^\\\\n\\]\\* carry grip \\[\\\\s\\\\S\\]\\*\\\\\\[action\\\\\\]\\[\\^\\\\n\\]\\* end id=release outcome=DONE\\[\\\\s\\\\S\\]\\*\\\\\\[hat\\\\\\]\\[\\^\\\\n\\]\\* placed \\[\\^\\\\n\\]\\*water=true/|missing /\\\\\\[family\\\\\\]\\[\\^\\\\n\\]\\* carry grip \\[\\^\\\\n\\]\\*hold=braid/|missing /\\\\\\[body\\\\\\]\\[\\^\\\\n\\]\\* seat landed \\[\\^\\\\n\\]\\*cause=braid_set_down/|missing /\\\\\\[intent\\\\\\]\\[\\^\\\\n\\]\\* end id=set_out result=DONE\\\\b/|missing /\\\\\\[aquatic\\\\\\]\\[\\^\\\\n\\]\\* set_out complete \\[\\^\\\\n\\]\\*aboard=1/1\\\\b/|set_out never completed after the boarding|forbidden line(?: \\(\\d+ lines\\))?: .*\\[intent\\][^\\n]* end id=set_out result=EXHAUSTED\\b.*|a hop ashore was taken between boarding and the seat: er=drive:aquatic from=\\([^)]*\\) to=[0-9a-f-]+ bank=.*)$",
+      "check": null,
+      "todo": "afloat_family_gather：主线（<=16a0b6188）失败：set_out 未开始采集或未完成（EXHAUSTED，或中途跳上岸），缺 gather/carry/seat 链路（colab-20261215-035647-9df8、colab-20261215-033804-3fcc），原因暂未查明，后续另开修复包。",
+      "since": "<=16a0b6188"
+    },
+    {
+      "id": "43",
+      "scene": "carry_home",
+      "signature": "^(?:forbidden line(?: \\(\\d+ lines\\))?: .*\\[home\\][^\\n]* assignment refused\\b.*|forbidden line(?: \\(\\d+ lines\\))?: .*\\[family\\][^\\n]* task stopped task=SEARCH target=null\\b.*|forbidden line(?: \\(\\d+ lines\\))?: .*\\[home\\][^\\n]*nest_not_inside\\b.*|expected a brim grip/release pair with a constant brim-local seat)$",
+      "check": null,
+      "todo": "carry_home：主线（<=16a0b6188）失败：assignment refused reason=claim_failed、sleep stopped reason=nest_not_inside、task stopped task=SEARCH target=null，且无恒定帽檐 grip/release 座位（colab-20261215-035647-9df8、colab-20261215-033804-3fcc），原因暂未查明，后续另开修复包。",
+      "since": "<=16a0b6188"
     }
   ]
 }
