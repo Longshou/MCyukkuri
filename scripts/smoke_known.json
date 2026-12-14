@@ -162,14 +162,6 @@
       "since": "542b69ddb"
     },
     {
-      "id": "28",
-      "scene": "family_search",
-      "signature": "^(?:missing /\\\\\\[family\\\\\\]\\[\\^\\\\n\\]\\* (?:parent dismissed|glass vigil started|glass farewell) /|fdae3097-8cf9-cb1f-fd51-340f5020ff75 never reached child call started .* in order)$",
-      "check": null,
-      "todo": "family_search：主线失败：北边寻亲亲油没有在记忆目击点发出呼唤（缺 child call started lastKnown=(-439.50,64.00,316.50)，实际 lastKnown=(-456.5,64.0,305.5)），南边隔玻璃亲油未进入玻璃前蹲守和道别（缺 glass vigil started、glass farewell、parent dismissed）；1181617d6 实例 instance-1fad2f32e3e0。",
-      "since": "1181617d6"
-    },
-    {
       "id": "29",
       "scene": "family_search_pane",
       "signature": "^(?:missing /\\\\\\[(?:family|action)\\\\\\]\\[\\^\\\\n\\]\\* (?:glass vigil started|break id=bash|glass crossed|child search reunited) /|d24b0d04-045c-e539-5789-a6d27b0a6027 never reached glass approach in order)$",
