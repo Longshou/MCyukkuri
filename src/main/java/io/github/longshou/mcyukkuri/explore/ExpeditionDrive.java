@@ -9,6 +9,7 @@ import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.YukkuriConfig;
 import io.github.longshou.mcyukkuri.motor.Motor;
 import io.github.longshou.mcyukkuri.perception.Cue;
+import io.github.longshou.mcyukkuri.perception.Hearing;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.social.BondLevels;
 import io.github.longshou.mcyukkuri.social.Bonds;
@@ -18,10 +19,13 @@ import io.github.longshou.mcyukkuri.social.Temperament;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.subspecies.SubspeciesLife.Congenital;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -39,10 +43,25 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class ExpeditionDrive extends Goal {
     private static final int SIGHT_MEMORY = 240;
+    /** Bounds of walking toward a seen/remembered companion before the rally call (ticks and blocks). */
+    private static final int APPROACH_TICKS = 300;
+    private static final double APPROACH_DISTANCE = 16;
+    /** Joins accepts a caller within 10 blocks; the call carries at least 9 blocks in the open to any ear. */
+    private static final double JOIN_REACH = 10;
+    private static final double CALL_REACH = Hearing.radius(Cue.COMPANION_CALL.loudness, 100, false, false, false, 0);
+    private static final class Recall {
+        Vec3 at;
+        long seenAt;
+        Recall(Vec3 at, long seenAt) { this.at = at; this.seenAt = seenAt; }
+    }
     private final YukkuriEntity body;
     private long nextCheck, deadline, lastSeen, answerAt, returnedAt = -1;
     private boolean returnedSpoken;
     private final Party party = new Party();
+    private final Map<UUID, Recall> sightings = new LinkedHashMap<>();
+    private UUID approachId;
+    private long approachStart;
+    private Vec3 approachFrom, approachPoint;
 
     /** Which leader this body set out with on its current excursion; empty once that excursion ends. */
     static final class Party {
@@ -57,7 +76,7 @@ public final class ExpeditionDrive extends Goal {
     private boolean catchingUp;
     private BlockPos origin, waypoint, leg;
     private Vec3 anchor;
-    private enum Opening { LOOK, HOP, PROUD, CALL }
+    private enum Opening { LOOK, HOP, PROUD, APPROACH, CALL }
     private Opening opening;
     private String homeward;
 
@@ -190,6 +209,8 @@ public final class ExpeditionDrive extends Goal {
         GameplayLog.event(body, "explore", "spark curiosity={} boredom={} origin={} waypoint={}",
                 traits().curious(), body.dailyLife().boredom(), origin, waypoint);
         opening = Opening.LOOK;
+        sightings.clear();
+        rememberCompanions();
         // Face a familiar Marisa through the invitation. Who answers is up to the witnesses at the call.
         addressee = level().getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(10),
                 peer -> peer != body && peer.isAlive() && peer.getVariant().dialogueSpecies().equals("marisa")
@@ -217,6 +238,9 @@ public final class ExpeditionDrive extends Goal {
         opening = null;
         origin = waypoint = leg = null;
         anchor = null;
+        approachId = null;
+        approachFrom = approachPoint = null;
+        sightings.clear();
     }
 
     /** The clock only ages this body's intention and sight memory, including while another goal owns movement. */
@@ -325,6 +349,98 @@ public final class ExpeditionDrive extends Goal {
         return join;
     }
 
+    /** A juvenile Marisa this explorer recognizes as a possible companion (sibling or friend, not hostile). */
+    private boolean companion(YukkuriEntity peer) {
+        return peer != body && peer.isAlive() && peer.getVariant().dialogueSpecies().equals("marisa")
+                && peer.family().stage() == Stage.JUVENILE && body.life().canRecognize(peer)
+                && body.life().personality().relation(peer.getUUID()).closeness() > BondLevels.AFFINITY_HOSTILE;
+    }
+
+    private YukkuriEntity companion(UUID id) {
+        return id != null && level().getEntity(id) instanceof YukkuriEntity peer && peer.isAlive() && companion(peer) ? peer : null;
+    }
+
+    /** Sightings in view now refresh memory; sightings past the memory window are forgotten. */
+    private void rememberCompanions() {
+        long current = now();
+        for (var peer : level().getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(16),
+                peer -> companion(peer) && Senses.sees(body, peer))) {
+            var memory = sightings.get(peer.getUUID());
+            if (memory == null) sightings.put(peer.getUUID(), new Recall(peer.position(), current));
+            else { memory.at = peer.position(); memory.seenAt = current; }
+        }
+        sightings.values().removeIf(memory -> current - memory.seenAt > ExpeditionRecruit.RECENT);
+    }
+
+    /** Within the call's open-air hearing, in line of sight and inside joins' reach: the companion hears this call. */
+    private boolean canCall(YukkuriEntity peer) {
+        double d2 = body.distanceToSqr(peer);
+        return d2 <= JOIN_REACH * JOIN_REACH && d2 <= CALL_REACH * CALL_REACH && body.hasLineOfSight(peer);
+    }
+
+    private ExpeditionRecruit.Sighting chosenSighting() {
+        long current = now();
+        var list = new ArrayList<ExpeditionRecruit.Sighting>(sightings.size());
+        for (var entry : sightings.entrySet()) {
+            var peer = companion(entry.getKey());
+            var memory = entry.getValue();
+            var at = peer != null ? peer.position() : memory.at;
+            list.add(new ExpeditionRecruit.Sighting(entry.getKey(), body.position().distanceToSqr(at), current - memory.seenAt,
+                    peer != null && canCall(peer)));
+        }
+        return ExpeditionRecruit.choose(list);
+    }
+
+    /** False when the chosen companion is already in earshot or none is remembered; true when the opening walks toward her. */
+    private boolean startApproach() {
+        rememberCompanions();
+        var pick = chosenSighting();
+        if (pick == null || pick.inCall()) return false;
+        var peer = companion(pick.id());
+        if (peer == null) return false;
+        approachId = peer.getUUID();
+        approachStart = now();
+        approachFrom = body.position();
+        approachPoint = peer.position();
+        opening = Opening.APPROACH;
+        GameplayLog.event(body, "explore", "recruit approach companion={} distance={} view={}", peer.getUUID(),
+                Math.round(body.distanceTo(peer) * 10) / 10.0, body.hasLineOfSight(peer) ? "open" : "blocked");
+        return true;
+    }
+
+    private void approachTick() {
+        var peer = companion(approachId);
+        if (peer == null) { approachGaveUp("gone", null); return; }
+        if (canCall(peer)) {
+            SurfaceApproach.stopWalking(body);
+            addressee = approachId;
+            anchor = peer.position();
+            GameplayLog.event(body, "explore", "recruit approach reached companion={} distance={} ticks={}", peer.getUUID(),
+                    Math.round(body.distanceTo(peer) * 10) / 10.0, now() - approachStart);
+            approachId = null;
+            rally();
+            return;
+        }
+        long elapsed = now() - approachStart;
+        if (elapsed >= APPROACH_TICKS) { approachGaveUp("timeout", peer); return; }
+        if (body.position().distanceTo(approachFrom) > APPROACH_DISTANCE) { approachGaveUp("too_far", peer); return; }
+        if (Senses.sees(body, peer)) approachPoint = peer.position();
+        else if (sightings.get(approachId) != null) approachPoint = sightings.get(approachId).at;
+        Motor.face(body, SurfaceApproach.yaw(body.position(), approachPoint));
+        double gap = body.distanceTo(peer);
+        if (SurfaceApproach.walkResult(body, approachPoint, peer, gap >= 7 ? 1.25 : 1.0) == SurfaceApproach.Result.BLOCKED)
+            approachGaveUp("blocked", peer);
+    }
+
+    private void approachGaveUp(String reason, YukkuriEntity peer) {
+        SurfaceApproach.stopWalking(body);
+        GameplayLog.event(body, "explore", "recruit approach gave up companion={} reason={} distance={} ticks={} walked={}",
+                approachId, reason, peer == null ? -1 : Math.round(body.distanceTo(peer) * 10) / 10.0,
+                now() - approachStart, Math.round(body.position().distanceTo(approachFrom) * 10) / 10.0);
+        approachId = null;
+        rally();
+    }
+
     private void rally() {
         opening = Opening.CALL;
         if (!Performances.play(body, "joy.explore_rally", Facts.of("explore_rally").whenSpoken(this::recruit)))
@@ -393,6 +509,8 @@ public final class ExpeditionDrive extends Goal {
     @Override public void tick() {
         if (!active()) return;
         if (opening != null) {
+            rememberCompanions();
+            if (opening == Opening.APPROACH) { approachTick(); return; }
             if (addressee != null && level().getEntity(addressee) instanceof YukkuriEntity peer && peer.isAlive() && Senses.sees(body, peer))
                 anchor = peer.position();
             Motor.face(body, SurfaceApproach.yaw(body.position(), anchor != null ? anchor : Vec3.atBottomCenterOf(waypoint)));
@@ -403,8 +521,9 @@ public final class ExpeditionDrive extends Goal {
             } else if ((opening == Opening.LOOK || opening == Opening.HOP) && traits().is(Gate.BOLDISH)) {
                 opening = Opening.PROUD;
                 Performances.play(body, "joy.explore_rally", Facts.of("").band("proud"));
-            } else if (opening != Opening.CALL) rally();
-            else {
+            } else if (opening != Opening.CALL) {
+                if (!startApproach()) rally();
+            } else {
                 opening = null;
                 // The call clip has finished. Its longer face hold must not reject the shorter departure.
                 if (body.reactionEntry().startsWith("joy.explore_rally")) body.cancelReaction();
