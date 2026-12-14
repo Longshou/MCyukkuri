@@ -180,18 +180,18 @@
     {
       "id": "28",
       "scene": "family_search",
-      "signature": "042d387e-ad76-0007-fddb-a769c2cd7e59 never reached glass answer \\.\\*spoken=true in order",
+      "signature": "^(?:missing /\\\\\\[family\\\\\\]\\[\\^\\\\n\\]\\* (?:parent dismissed|glass vigil started|glass farewell) /|fdae3097-8cf9-cb1f-fd51-340f5020ff75 never reached child call started .* in order)$",
       "check": null,
-      "todo": "family_search：隔玻璃相认时子油没说出应答（主线 0/2）。基线 F:/yukkuri/.local/smoke/colab-20261212-182616-a0bc。",
-      "since": "542b69ddb"
+      "todo": "family_search：主线失败：北边寻亲亲油没有在记忆目击点发出呼唤（缺 child call started lastKnown=(-439.50,64.00,316.50)，实际 lastKnown=(-456.5,64.0,305.5)），南边隔玻璃亲油未进入玻璃前蹲守和道别（缺 glass vigil started、glass farewell、parent dismissed）；1181617d6 实例 instance-1fad2f32e3e0。",
+      "since": "1181617d6"
     },
     {
       "id": "29",
       "scene": "family_search_pane",
-      "signature": "76309655-1ce5-3c63-96a9-57853828fcea never reached glass answer \\.\\*spoken=true in order",
+      "signature": "^(?:missing /\\\\\\[(?:family|action)\\\\\\]\\[\\^\\\\n\\]\\* (?:glass vigil started|break id=bash|glass crossed|child search reunited) /|d24b0d04-045c-e539-5789-a6d27b0a6027 never reached glass approach in order)$",
       "check": null,
-      "todo": "family_search_pane：隔玻璃板相认时子油没说出应答（主线 0/2）。基线 F:/yukkuri/.local/smoke/colab-20261212-182616-a0bc。",
-      "since": "542b69ddb"
+      "todo": "family_search_pane：主线失败：亲油游荡到 (-453,64,301) 后才开始寻亲，靠近到 (-441.5,64,308.5) 检查最后目击点 outcome=BLOCKED 失败退出，未进入玻璃前蹲守（缺 glass approach、glass vigil started、break id=bash、glass crossed、child search reunited）；1181617d6 实例 instance-d050495689a2。",
+      "since": "1181617d6"
     },
     {
       "id": "30",
