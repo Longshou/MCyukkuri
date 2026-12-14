@@ -237,6 +237,10 @@ public enum YukkuriAction {
     SUMO_SHOVE("sumo_shove"),
     SUMO_PUSH_OUT("sumo_push_out"),
     SUMO_WIN("sumo_win"),
+    // Knock-down onto the back (lore knockdown family): supine slide, one failed struggle per loop, then the roll back up.
+    SUPINE_SLIDE("supine_slide"),
+    SUPINE_STRUGGLE("supine_struggle"),
+    SUPINE_GETUP("supine_getup"),
     NOD("nod");
 
     private final String id;
@@ -262,6 +266,8 @@ public enum YukkuriAction {
     /** A clip whose body leaves the ground: the hop-run, hops and the joy jump. YukkuriSync writes every clip through one gate that plays idle in place of these for a body that cannot spring. */
     public boolean hops() { return this == HOP || this == HOP_LEG || this == HAT_HOP_UP || this == JOY_JUMP || this == RUN; }
     public static boolean sukkiri(String id) { return id.startsWith("sukkiri_"); }
+    /** The three external knock-down clips (motor/BodyRoll's supine sequence). */
+    public boolean knockdown() { return this == SUPINE_SLIDE || this == SUPINE_STRUGGLE || this == SUPINE_GETUP; }
     public static boolean sumo(String id) { return id.startsWith("sumo_"); }
     /** Sumo clips whose authored face timeline always owns the face: ready stance and winner pose. Shove and push-out yield to the pushed body's varied reaction face. */
     public static boolean sumoFixedFace(String id) { return SUMO_READY.id.equals(id) || SUMO_WIN.id.equals(id); }

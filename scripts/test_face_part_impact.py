@@ -107,6 +107,22 @@ class PreviewTests(unittest.TestCase):
             self.assertEqual(before, after)
             self.assertTrue(label.endswith(f'({after})'))
 
+    def test_preview_command_passes_by_through(self):
+        captured = {}
+
+        def fake_run(cmd, cwd=None):
+            captured['cmd'] = cmd
+            return mock.Mock(returncode=0)
+
+        with mock.patch.object(F.subprocess, 'run', fake_run), contextlib.redirect_stdout(io.StringIO()):
+            rc = F.main(['surprise', '--preview', 'face-impact-selfcheck', '--before-rev', 'origin/main',
+                         '--decision', 'Q?', '--by', 'Test Model · high'], root=ROOT)
+        self.assertEqual(rc, 0)
+        cmd = captured['cmd']
+        self.assertIn('--by', cmd)
+        self.assertEqual(cmd[cmd.index('--by') + 1], 'Test Model · high')
+        self.assertNotIn('--no-inbox', cmd)
+
     def test_real_selfcheck_preview_page(self):
         """One real --preview run into .local/previews/face-impact-selfcheck/ with --no-inbox (the tool's own page)."""
         import preview

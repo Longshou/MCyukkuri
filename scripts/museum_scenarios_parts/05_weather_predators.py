@@ -914,11 +914,72 @@ def _verify_tease_swat(window):
             first = int(landed[0])
             if not re.search(_line('motor', prey, r'body tumble started cause=predator_swat\b'), window):
                 return f'The prey survived the blunt swat at t={first} without starting a knock-tumble: {prey}'
-            settled = re.findall(_line('motor', prey, r'body tumble settled cause=predator_swat reason=(\S+) ticks=\d+ turns=([\d.]+)\b'), window)
-            if not settled:
-                return f'The prey never settled out of its swat knock-tumble: {prey}'
-            if not any(r == 'upright' and 0.5 <= float(turns) <= 3.0 for r, turns in settled):
-                return f'The swat knock-tumble did not settle upright within a realistic 0.5..3.0 turns: {prey} {settled}'
+            events = re.compile(
+                rf'\[motor\] \S+ #\d+ uuid={prey} t=(\d+) [^\n]*body '
+                r'(?:tumble started cause=predator_swat\b'
+                r'|supine slide start cause=predator_swat attempts=(\d+)\b'
+                r'|supine struggle start cause=predator_swat attempts=(\d+) failed=(\d+) ticks=(\d+)\b'
+                r'|supine getup start cause=predator_swat attempts=(\d+) failed=(\d+)\b'
+                r'|tumble settled cause=predator_swat reason=(\S+) ticks=(\d+) turns=([\d.]+)\b)')
+            sequence, slides, recovered, interrupted = {}, 0, 0, 0
+            settled = []
+            for line in window.splitlines():
+                match = events.search(line)
+                if not match:
+                    continue
+                kind = line.split(' body ', 1)[1]
+                if kind.startswith('tumble settled'):
+                    reason, turns = match.group(8), float(match.group(10))
+                    settled.append((reason, match.group(9), turns))
+                    if reason == 'upright':
+                        return f'The swat knock-down still turned the prey back to upright: {prey} {match.group(9)} ticks, {turns} turns'
+                    if reason == 'recovered' and sequence.get('stage') != 'getup':
+                        return f'The prey recovered without its supine get-up sequence: {prey}'
+                    if reason == 'recovered':
+                        if int(match.group(1)) - sequence['getup_at'] != 39:
+                            return f'The supine get-up ran {int(match.group(1)) - sequence["getup_at"]} ticks, not its 39-tick clip: {prey}'
+                        if not 0.0 < turns < 0.5:
+                            return f'The recovered swat knock-down logged {turns} turns instead of the quarter-turn onto its back: {prey}'
+                        recovered += 1
+                    elif reason in ('interrupted', 'death') and sequence:
+                        # Carried, pinned, hit to death or otherwise taken over before the get-up ends: its own clip takes over.
+                        interrupted += 1
+                    sequence = {}
+                elif kind.startswith('supine slide start'):
+                    n = int(match.group(2))
+                    if not 1 <= n <= 5:
+                        return f'The supine slide attempts fell outside 1..5: {prey} attempts={n}'
+                    slides += 1
+                    sequence = {'stage': 'slide', 'attempts': n, 'slide_at': int(match.group(1))}
+                elif kind.startswith('supine struggle start'):
+                    n, failed, ticks = int(match.group(3)), int(match.group(4)), int(match.group(5))
+                    if sequence.get('stage') != 'slide' or n != sequence.get('attempts'):
+                        return f'A supine struggle did not follow its own slide: {prey} attempts={n} {sequence}'
+                    if int(match.group(1)) - sequence['slide_at'] != 28:
+                        return f'The supine slide ran {int(match.group(1)) - sequence["slide_at"]} ticks before struggling, not its 28-tick clip: {prey}'
+                    if failed != n - 1 or ticks != 20 * failed:
+                        return f'A supine struggle logged failed={failed} ticks={ticks} for attempts={n} instead of {n - 1} failures of 20 ticks: {prey}'
+                    sequence.update(stage='struggle', struggle_at=int(match.group(1)), struggle_ticks=ticks)
+                elif kind.startswith('supine getup start'):
+                    n, failed = int(match.group(6)), int(match.group(7))
+                    tick = int(match.group(1))
+                    if sequence.get('stage') == 'slide':
+                        if sequence['attempts'] != 1 or n != 1 or failed != 0:
+                            return f'A supine get-up skipped the failed struggles its attempts asked for: {prey} attempts={n} failed={failed}'
+                        if tick - sequence['slide_at'] != 28:
+                            return f'The one-attempt supine slide ran {tick - sequence["slide_at"]} ticks before getting up, not its 28-tick clip: {prey}'
+                    elif sequence.get('stage') == 'struggle':
+                        if n != sequence['attempts'] or failed != n - 1:
+                            return f'A supine get-up did not follow its struggle count: {prey} attempts={n} failed={failed}'
+                        if tick - sequence['struggle_at'] != sequence['struggle_ticks']:
+                            return f'The supine struggle ran {tick - sequence["struggle_at"]} ticks, not the {sequence["struggle_ticks"]} its attempts asked for: {prey}'
+                    else:
+                        return f'A supine get-up started without its slide: {prey}'
+                    sequence.update(stage='getup', getup_at=tick, attempts=n)
+            if not slides:
+                return f'The swatted prey never slid supine after its knock-tumble: {prey}'
+            if not recovered and not interrupted:
+                return f'The supine prey never finished getting up or was taken over mid-sequence: {prey} {settled}'
     return _each_lane_resolved_and_fed(window, pairs)
 
 

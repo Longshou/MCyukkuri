@@ -570,8 +570,28 @@ class TeaseMovesStandApart(unittest.TestCase):
                 + f'{line}120 play nip n=2 prey_health=7.5 damage={damage} accepted=true alive=true\n')
 
     @staticmethod
-    def _swat(pred, prey, damage='1.5', body_wound='dent/dent:1', up='0.29', plea=True, plea_tick=130, tumble=True):
+    def _swat(pred, prey, damage='1.5', body_wound='dent/dent:1', up='0.29', plea=True, plea_tick=130, tumble=True,
+              attempts=2, supine=True, settle='recovered'):
         line = f'[predator] remilia #1 uuid={pred} t='
+        slide_at = 138
+        struggle_at = slide_at + 28
+        struggle_ticks = 20 * (attempts - 1)
+        getup_at = struggle_at + struggle_ticks
+        settled_turns = '0.25' if settle == 'recovered' else '1.00'
+        knockdown = ''
+        if tumble:
+            knockdown += (f'[motor] reimu #2 uuid={prey} t=130 body tumble started cause=predator_swat heading=90 speed=0.400 '
+                          f'airSpin=14.9 attempts={attempts} might=1.00 health=0.85 energy=0.80 timid=0.00 whiny=0.00 roll=0.50\n')
+            if supine:
+                knockdown += (f'[motor] reimu #2 uuid={prey} t={slide_at} body supine slide start cause=predator_swat '
+                              f'attempts={attempts} angle=90 yaw=270 speed=0.360\n')
+                if attempts > 1:
+                    knockdown += (f'[motor] reimu #2 uuid={prey} t={struggle_at} body supine struggle start cause=predator_swat '
+                                  f'attempts={attempts} failed={attempts - 1} ticks={struggle_ticks}\n')
+                knockdown += (f'[motor] reimu #2 uuid={prey} t={getup_at} body supine getup start cause=predator_swat '
+                              f'attempts={attempts} failed={attempts - 1}\n')
+            knockdown += (f'[motor] reimu #2 uuid={prey} t={getup_at + 39} body tumble settled cause=predator_swat '
+                          f'reason={settle} ticks=95 turns={settled_turns} bounces=0\n')
         return (f'{line}80 play move chosen move=SWAT swat=true pin=true lift=true last=null flavour=HAUGHTY\n'
                 + (f'[speech] reimu #2 uuid={prey} t={plea_tick} dim=minecraft:overworld pos=0, 64, 0 line event=hurt_plea line=reimu.juvenile.g2_hurt_plea '
                    'key=k until=170 voiceTier=juvenile shown=好痛\n' if plea else '')
@@ -579,9 +599,7 @@ class TeaseMovesStandApart(unittest.TestCase):
                   f'hit loss {damage}, health 8.5/10.0); wound=00000000-0000-0000-0000-000000000001 source=mob attacker={pred}\n'
                 + f'{line}130 swat impact prey=#2 uuid={prey} accepted=true damage={damage} wound=blunt health=10.0 -> 8.5 '
                   f'alive=true toss=0.62 toss_up={up} distance=0.8\n'
-                + (f'[motor] reimu #2 uuid={prey} t=130 body tumble started cause=predator_swat heading=90 speed=0.400 airSpin=28.0\n'
-                   f'[motor] reimu #2 uuid={prey} t=160 body tumble settled cause=predator_swat reason=upright ticks=30 turns=1.00 bounces=1\n'
-                   if tumble else ''))
+                + knockdown)
 
     def test_the_light_low_nip_passes(self):
         self.assertIsNone(_verify_tease_nip(self._lanes('pred_tease_nip', lambda p, q: self._nip(p, q))))
@@ -634,6 +652,27 @@ class TeaseMovesStandApart(unittest.TestCase):
 
     def test_deliberate_swat_without_knock_tumble_is_rejected(self):
         self.assertIn('knock-tumble', _verify_tease_swat(self._lanes('pred_tease_swat', lambda p, q: self._swat(p, q, tumble=False))))
+
+    def test_deliberate_swat_without_supine_slide_is_rejected(self):
+        error = _verify_tease_swat(self._lanes('pred_tease_swat', lambda p, q: self._swat(p, q, supine=False)))
+        self.assertIn('supine get-up sequence', error)
+
+    def test_deliberate_swat_settling_upright_is_rejected(self):
+        error = _verify_tease_swat(self._lanes('pred_tease_swat', lambda p, q: self._swat(p, q, settle='upright')))
+        self.assertIn('back to upright', error)
+
+    def test_deliberate_wrong_supine_struggle_count_is_rejected(self):
+        def lane(pred, prey):
+            return self._swat(pred, prey, attempts=3).replace('failed=2 ticks=40', 'failed=1 ticks=20')
+        error = _verify_tease_swat(self._lanes('pred_tease_swat', lane))
+        self.assertIn('20 ticks', error)
+
+    def test_deliberate_supine_attempts_out_of_range_is_rejected(self):
+        def lane(pred, prey):
+            return self._swat(pred, prey, attempts=1).replace('body supine slide start cause=predator_swat attempts=1',
+                                                              'body supine slide start cause=predator_swat attempts=9')
+        error = _verify_tease_swat(self._lanes('pred_tease_swat', lane))
+        self.assertIn('outside 1..5', error)
 
 
 if __name__ == '__main__':

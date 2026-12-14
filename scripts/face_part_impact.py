@@ -9,7 +9,7 @@ endure's trembling lip, squeezed_sob uses squeezed_frown's falling tears, sad ta
 and leak_flow takes teary's brows and tears with neutral's eye colours and flushed_smile's blush.
 
     <py> scripts/face_part_impact.py <part|hash|face> [...] [--changed REV] [--ast]
-    <py> scripts/face_part_impact.py <part|hash|face> [...] --preview TOPIC --before-rev REV --decision QUESTION [--no-inbox]
+    <py> scripts/face_part_impact.py <part|hash|face> [...] --preview TOPIC --before-rev REV --decision QUESTION [--no-inbox] [--by TEXT]
 """
 import argparse
 import json
@@ -497,11 +497,13 @@ def preview_usage_line(fid, usage, replaced=None, registry=None, names=None):
     return body + '；'.join(parts) + f'；共 {total} 处' + suffix + '。'
 
 
-def preview_command(root, topic, rev, decision, face_ids, no_inbox=False):
+def preview_command(root, topic, rev, decision, face_ids, no_inbox=False, by=None):
     cmd = [sys.executable, str(Path(root) / 'scripts/preview.py'), 'faces', topic,
            '--before-rev', rev, '--decision', decision]
     if no_inbox:
         cmd.append('--no-inbox')
+    if by:
+        cmd += ['--by', by]
     for fid in face_ids:
         name = AI.name_of('face', fid) or fid
         cmd += ['--pair', f'{name} ({fid})|idle|{fid}|{fid}']
@@ -517,11 +519,12 @@ def main(argv=None, root=ROOT):
     parser.add_argument('--before-rev', help='Git revision for the 改前 column (with --preview)')
     parser.add_argument('--decision', help='the question shown at the top of the preview page (with --preview)')
     parser.add_argument('--no-inbox', action='store_true', help='keep the question box off the review inbox (tool self-check)')
+    parser.add_argument('--by', help='model · effort responsible, passed to preview.py faces (required when registering an inbox card)')
     args = parser.parse_args(argv)
     if args.preview and not (args.before_rev and args.decision):
         parser.error('--preview needs --before-rev and --decision')
-    if (args.before_rev or args.decision or args.no_inbox) and not args.preview:
-        parser.error('--before-rev, --decision and --no-inbox only apply with --preview')
+    if (args.before_rev or args.decision or args.no_inbox or args.by) and not args.preview:
+        parser.error('--before-rev, --decision, --no-inbox and --by only apply with --preview')
     if not args.targets and not args.changed:
         parser.error('name a part, a hash prefix or a face, or pass --changed REV')
 
@@ -571,7 +574,7 @@ def main(argv=None, root=ROOT):
         if not faces:
             print('preview: no affected A face to compare')
             return 1
-        cmd = preview_command(root, args.preview, args.before_rev, args.decision, faces, args.no_inbox)
+        cmd = preview_command(root, args.preview, args.before_rev, args.decision, faces, args.no_inbox, args.by)
         if skipped:
             print(f'preview: {skipped} lower-referenced face(s) left out (cap {PREVIEW_CAP})')
         print('preview: ' + ' '.join(cmd), flush=True)

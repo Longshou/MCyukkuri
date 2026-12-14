@@ -49,7 +49,10 @@
     ["stretch", "伸展"],
     ["exercise_vertical", "纵向体操"],
     ["press", "挤压"],
-    ["exercise_all", "广播体操"]
+    ["exercise_all", "广播体操"],
+    ["supine_slide", "仰面倒地滑行"],
+    ["supine_struggle", "仰躺挣扎回落"],
+    ["supine_getup", "翻身站起"]
    ]
   },
   {

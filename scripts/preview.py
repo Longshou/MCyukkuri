@@ -8,12 +8,12 @@ plus local ffmpeg under `.local/tools/video-decode/` for video/capture). Run `sc
         --texture/--draft-clip] [--before REF]   # self-check only; refuses --decision
     video <topic> [--model reimu marisa] --clip C [--sequence A,B,... [--transition-ticks N --compare-snap]]
         [--before REF | --before-rev REV] [--camera X Y Z R] [--append] [--decision Q | --verdict-item "label|question"]
-        [--no-inbox]   # one verdict control per section under its question; --verdict-item replaces them with one per
-        # listed form; --append continues the numbering; supports world-motion suffixes `clip~turn|hop|walk`
-        # (pose/cli/PreviewMotion.java); writes generator meta
+        [--no-inbox] [--by "MODEL · EFFORT"]   # one verdict control per section under its question; --verdict-item replaces
+        # them with one per listed form; --append continues the numbering; supports world-motion suffixes
+        # `clip~turn|hop|walk` (pose/cli/PreviewMotion.java); writes generator meta
     faces <topic> --pair "label|clip|old_face|new_face[|time]" [--model reimu marisa] [--before-rev REV]
-        [--decision Q] [--no-inbox]   # one verdict control per pair under its question; standard before/after expression
-        # comparison page with generator meta
+        [--decision Q] [--no-inbox] [--by "MODEL · EFFORT"]   # one verdict control per pair under its question; standard
+        # before/after expression page with generator meta
     capture <topic> --source <view-dir> [--ticks A B --crop X Y W H --zoom Z] [--compare <dir>] [--decision Q]
     motion <topic> [--storyboard/--animatic/--strip/--capture/--review] [--decision Q]
     collection <topic> --source <dir> [--decision Q]
@@ -21,9 +21,10 @@ plus local ffmpeg under `.local/tools/video-decode/` for video/capture). Run `sc
     moment <ID> [--model M] [--paper-cover]   # direct live player.html?entry=<ID> link
     kit | hub   # expression/symbol usage kit or refresh live player catalog
     inbox add <ID> --title T --decision Q [--entry E | --url U] [--kind review|motion|art|decision|playtest]
-        [--look-only] [--questions-json FILE] [--scene ID]   # enforces preview.py faces|video generator meta on
-        # comparison pages, rolls `demo-*` into the demos rollup card, atomically updates & verifies index.html
-    inbox remove <ID> | inbox prune [--dry-run] | verdicts
+        [--by "MODEL · EFFORT"] [--look-only] [--questions-json FILE] [--scene ID]   # --by is required for art/review
+        # cards and shown under the title; enforces preview.py faces|video generator meta on comparison pages, rolls
+        # `demo-*` into the demos rollup card, atomically updates & verifies index.html
+    inbox set-by <ID> <BY> | inbox remove <ID> | inbox prune [--dry-run] | verdicts
         # remove an entry, remove every demo/playtest card whose current verdict is a pass (a demo's verdict stays with its
         # video; a hands-on card's carries over between identical-content runtimes) plus a per-item review card whose items
         # all pass, or dump decision choices, per-item review records, the current playtest verdicts & the latest records JSON
@@ -1480,10 +1481,24 @@ def inbox(args):
                 raise ValueError('条目须用 --url、--entry 或 --scene 提供链接。')
         kind = validate_review_page(OUT, args, kind)
         kind = kind or infer_kind(item)
+        by = (getattr(args, 'by', None) or '').strip()
+        if not by and (kind == 'art' or args.kind == 'review'):
+            raise ValueError('美术与审阅条目须用 --by "<模型> · <推理强度>" 写明负责的模型与推理强度。')
+        if by:
+            item['by'] = by
         if args.look_only or entry:
             item['tag'] = 'look-only'
         item['kind'] = kind
         items = [old for old in items if old['id'] != args.id] + [item]
+        verify = [(args.id, True)]
+    elif args.action == 'set-by':
+        by = (args.by or '').strip()
+        if not by:
+            raise ValueError('--by 不能为空。')
+        matches = [item for item in items if item['id'] == args.id]
+        if not matches:
+            raise ValueError(f'Unknown inbox item: {args.id}')
+        matches[0]['by'] = by
         verify = [(args.id, True)]
     elif args.action == 'prune':
         records = verdict_records(OUT)
@@ -1584,7 +1599,8 @@ def inbox_card(item, image):
     verdict = f'<div data-verdict-id="{ident}" data-kind="{kind}"></div>' if reviewable else ''
     link = (f'<a class="open" target="_blank" rel="noopener" href="{E(item["url"], quote=True)}">打开预览</a>'
             if item.get('url') else '')
-    return (f'<article class="card" data-card-id="{card_id}"{status}>{thumb}<h3>{E(item["title"])}</h3>'
+    by = f'<p class="by">负责：{E(item["by"])}</p>' if item.get('by') else ''
+    return (f'<article class="card" data-card-id="{card_id}"{status}>{thumb}<h3>{E(item["title"])}</h3>{by}'
             f'<p class="decision">要你决定：{E(item.get("decision", ""))}</p>'
             f'<div class="meta">{link}{badge}</div>'
             f'{verdict}</article>')
@@ -1609,7 +1625,8 @@ def decision_card(item):
             f'<textarea class="note" rows="2" maxlength="500" placeholder="备注（可选，最多 500 字）"'
             f' aria-label="第 {number} 问备注"></textarea><output class="choice" role="status"></output></div>')
     card_id = E(item['id'], quote=True)
-    return (f'<article class="card" data-card-id="{card_id}" data-decision-id="{card_id}"><h3>{E(item["title"])}</h3>'
+    by = f'<p class="by">负责：{E(item["by"])}</p>' if item.get('by') else ''
+    return (f'<article class="card" data-card-id="{card_id}" data-decision-id="{card_id}"><h3>{E(item["title"])}</h3>{by}'
             f'<div class="meta">{link}</div>{"".join(questions)}</article>')
 
 
@@ -1618,8 +1635,9 @@ def playtest_card(item):
     link = (f'<a class="open" target="_blank" rel="noopener" href="{E(item["url"], quote=True)}">打开预览</a>'
             if item.get('url') else '')
     watch = f'<p class="decision">看点：{E(item.get("decision", ""))}</p>' if item.get('decision') else ''
+    by = f'<p class="by">负责：{E(item["by"])}</p>' if item.get('by') else ''
     return (f'<article class="card" data-card-id="{E(item["id"], quote=True)}" data-manual-scene="{E(item["scene"], quote=True)}"'
-            f' data-title="{E(item["title"], quote=True)}"><h3>{E(item["title"])}</h3>'
+            f' data-title="{E(item["title"], quote=True)}"><h3>{E(item["title"])}</h3>{by}'
             f'<div class="meta"><span class="chip-new">手动登记</span>{link}</div>{watch}'
             '<div class="manual-verdict"></div></article>')
 
@@ -1729,10 +1747,11 @@ def collection_card(item):
     ids = ' '.join(item['ids'])
     thumb = f'<img class="thumb" loading="lazy" src="{E(item["thumb"], quote=True)}" alt="">' if item.get('thumb') else ''
     status = 'pending' if item['pending'] else 'pass'
+    by = f'<p class="by">负责：{E(item["by"])}</p>' if item.get('by') else ''
     return (f'<article class="card" data-card-id="{E(item["id"], quote=True)}" data-reviewable data-status="{status}" '
             f'data-collection="{E(ids, quote=True)}">{thumb}'
             f'<h3>{E(item["title"])}（{len(item["ids"])} {item.get("unit", "段")}，待审 '
-            f'<span class="collection-pending">{item["pending"]}</span>）</h3>'
+            f'<span class="collection-pending">{item["pending"]}</span>）</h3>{by}'
             f'<p class="decision">要你决定：{E(item["decision"])}</p>'
             f'<div class="meta"><a class="open" target="_blank" rel="noopener" href="{E(item["url"], quote=True)}">打开预览</a></div></article>')
 
@@ -1969,6 +1988,11 @@ def parser():
             p.add_argument('--kind', choices=sorted([*KINDS, 'review']), help='review requires a preview.py faces|video page; motion/art get pass/fail buttons; decision asks numbered questions; default inferred from url and entry')
             p.add_argument('--scene', help='with --kind playtest, list this museum scene beside the live rows')
             p.add_argument('--questions-json', help='with --kind decision, JSON file [{"q": "...", "options": [...], "recommended": 0}]')
+            p.add_argument('--by', help='model · effort responsible for the work (e.g. "GPT 6.3 Astra · high"); required for '
+                                        '--kind art and --kind review, shown on the card as 负责：<by>')
+    set_by = ib.add_parser('set-by', help='set the responsible model · effort line on an existing card')
+    set_by.add_argument('id')
+    set_by.add_argument('by', metavar='BY', help='model · effort responsible (shown under the title)')
     ib.add_parser('prune').add_argument('--dry-run', action='store_true',
                                         help='print the cards whose current verdict is a pass, change nothing')
     commands.add_parser('verdicts', help='print the latest verdict per id as JSON')
@@ -1985,6 +2009,7 @@ def parser():
                     help='one question per pair (or one page-wide question), shown above that pair\'s verdict control; '
                          'also adds to the inbox unless --no-inbox')
     fp.add_argument('--no-inbox', action='store_true', help='keep the verdict controls on the page without adding to the review inbox')
+    fp.add_argument('--by', help='model · effort responsible, shown on the inbox card (required when registering)')
     commands.add_parser('hub', help='refresh the live player and preview home')
     mp = commands.add_parser('moment',help='open a presentation data row in the live player')
     mp.add_argument('topic',type=valid_topic)
@@ -2012,6 +2037,7 @@ def parser():
                     help='one verdict control per listed form instead of one per section (repeat; a video with several '
                          'forms side by side)')
     vd.add_argument('--no-inbox', action='store_true', help='keep the verdict controls on the page without adding to the review inbox')
+    vd.add_argument('--by', help='model · effort responsible, shown on the inbox card (required when registering)')
     vd.add_argument('--model', nargs='+', default=['reimu', 'marisa'], help='one or more runtime models (default: reimu marisa)')
     vd.add_argument('--clip', nargs='+', default=['idle'],
                     help='one video per clip; CLIP@FACE shows that face, CLIP~MOTION adds a world-motion preset the hair feels '
@@ -2130,6 +2156,10 @@ def main():
             verdict_items = verdict_item_questions(getattr(args, 'verdict_item', None))
             if verdict_items and questions:
                 raise ValueError('--verdict-item replaces the per-section controls; drop --decision')
+            if (args.command in ('faces', 'video') and not getattr(args, 'no_inbox', False)
+                    and (questions or verdict_items) and not (args.by or '').strip()):
+                raise ValueError('--by "<模型> · <推理强度>" is required to register a faces/video card on the review inbox '
+                                 '(or pass --no-inbox).')
             if args.command in ('faces', 'video'):
                 args.verdict_start = 0
             appended = None
@@ -2162,6 +2192,7 @@ def main():
                        decision=ITEM_DECISION if per_item else decision_summary(questions),
                        entry=moment_entry_id(args.topic) if args.command == 'moment' else None,
                        look_only=args.command == 'viewer', scene=None, questions_json=None,
+                       by=getattr(args, 'by', None),
                        kind=('review' if args.command in ('faces', 'video')
                              else ('motion' if args.command == 'viewer' else None))))
         elif args.command == 'inbox':
