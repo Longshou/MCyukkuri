@@ -25,7 +25,7 @@ public final class SpeechAddress {
         }
     }
 
-    public enum Kin { MOTHER, FATHER, PARTNER, CHILD, ELDER_SIBLING, YOUNGER_SIBLING, LEADER }
+    public enum Kin { MOTHER, FATHER, PARTNER, CHILD, ELDER_SIBLING, YOUNGER_SIBLING, LEADER, BAND_BOSS }
 
     /** Variants gated to a specific relation or identity (never picked by arbitrary fallthrough). */
     public static final Set<String> ADDRESS_VARIANTS = Set.of("hostile", "wary", "fond", "wild", "pet", "stray");
@@ -119,6 +119,7 @@ public final class SpeechAddress {
             case ELDER_SIBLING -> "addr_sibling_elder";
             case YOUNGER_SIBLING -> "addr_sibling_younger";
             case LEADER -> "addr_leader";
+            case BAND_BOSS -> "addr_band_boss";
         };
     }
 

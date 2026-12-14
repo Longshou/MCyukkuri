@@ -161,24 +161,17 @@ public final class SpeciesLife {
         speakNarration("narrate_" + kind);
     }
 
-    /** Theft narration: a bold raider robbing in plain sight needs a bold line, and the sneaky one is not used there (the bold
-     *  open-raid line is a missing line event, so it stays silent until written); an unseen or non-bold thief keeps the sneaky line. */
+    /** Theft narration: a bold thief witnessed in the act says the bold open-theft line; an unseen or non-bold one keeps the sneaky line. */
     public void narrateTheft(boolean seen) {
-        String line = theftLine(entity, seen);
-        if (line.isEmpty()) {
-            GameplayLog.limited(entity, "speech", "theft_line_bold_open", NARRATE_COOLDOWN,
-                    "narrate steal skipped reason=no_bold_open_line bold={} seen={}", boldThief(entity), seen);
-            return;
-        }
-        speakNarration(line);
+        speakNarration(theftLine(entity, seen));
     }
 
-    /** The line event of a theft narration for this thief in this situation ("" when no fitting line exists). */
+    /** The line event of a theft narration for this thief in this situation. */
     public static String theftLine(YukkuriEntity thief, boolean seen) {
-        return seen && boldThief(thief) ? "" : "narrate_steal";
+        return seen && boldThief(thief) ? "narrate_steal_bold" : "narrate_steal";
     }
 
-    /** Whether any body outside the thief's own group saw or heard a theft at {@code site} (shared perception). */
+    /** A den raid is witnessed when any body outside the thief's own band saw or heard it (accomplices do not make a raid covert). */
     public static boolean witnessedTheft(YukkuriEntity thief, BlockPos site) {
         if (!(thief.level() instanceof ServerLevel level)) return false;
         var group = thief.settlement().groupId();
@@ -392,7 +385,8 @@ public final class SpeciesLife {
         if (id.equals(family.partner()) || speaker.getUUID().equals(other.family().partner())) return SpeechAddress.Kin.PARTNER;
         if (Bonds.parentOf(speaker, other)) return SpeechAddress.Kin.CHILD;
         var group = speaker.settlement().group();
-        if (group != null && group.kind != SettlementData.Kind.BANDITS && id.equals(group.leader)) return SpeechAddress.Kin.LEADER;
+        if (group != null && id.equals(group.leader))
+            return group.kind == SettlementData.Kind.BANDITS ? SpeechAddress.Kin.BAND_BOSS : SpeechAddress.Kin.LEADER;
         if (Bonds.careKin(speaker, other)) return siblingKin(speaker, other);
         return null;
     }

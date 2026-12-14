@@ -564,7 +564,7 @@ public final class DenSeal {
                 case FATHER -> 2;
                 case CHILD -> 3;
                 case ELDER_SIBLING, YOUNGER_SIBLING -> 4;
-                case LEADER -> 5;
+                case LEADER, BAND_BOSS -> 5;
             };
         }
 

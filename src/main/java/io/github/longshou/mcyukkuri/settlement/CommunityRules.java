@@ -70,6 +70,11 @@ public final class CommunityRules {
         return LoadedGroupMembers.minimum(level, box, LoadedGroupMembers.query(level, group.id, box, eligible), score);
     }
 
+    /** The member who actually sees a granary theft (same-group, awake, in sight, recognising), or null: the witness the rule acts on. */
+    public static YukkuriEntity granaryWitness(YukkuriEntity offender) {
+        return witness(offender, offender.settlement().group(), WITNESS_RANGE);
+    }
+
     /** An awake, recognising member scolds a witnessed theft after the portion is committed. */
     static void granaryTheft(YukkuriEntity offender, BlockPos site) {
         var level = (ServerLevel) offender.level();

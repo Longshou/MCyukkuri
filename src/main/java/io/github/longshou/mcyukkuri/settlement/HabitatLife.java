@@ -612,7 +612,7 @@ public final class HabitatLife {
             var food=pile.take(entity.life()::seeksFood);
             if(!food.isEmpty()) {
                 if(!entity.life().beginMeal(food,null,false))pile.returnFood(food);
-                else if(stealing){String line = SpeciesLife.theftLine(entity, SpeciesLife.witnessedTheft(entity, pile.getBlockPos())); Performances.play(entity, "joy.tell_steal", Facts.of(line)); CommunityRules.granaryTheft(entity,pile.getBlockPos());PileTheft.report(level(),pile,entity,before);}
+                else if(stealing){String line = SpeciesLife.theftLine(entity, CommunityRules.granaryWitness(entity) != null); Performances.play(entity, "joy.tell_steal", Facts.of(line)); CommunityRules.granaryTheft(entity,pile.getBlockPos());PileTheft.report(level(),pile,entity,before);}
                 else if(Rations.governs(entity))Rations.ateAllowance(entity);
             }
             stealing=false;stop();return;

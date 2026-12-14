@@ -3,6 +3,8 @@ package io.github.longshou.mcyukkuri.entity;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.life.NestDoorway;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
+import io.github.longshou.mcyukkuri.life.YukkuriLife;
+import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.BodyContact;
 import io.github.longshou.mcyukkuri.motor.Motor;
@@ -12,6 +14,7 @@ import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.social.WakeMath;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
+import io.github.longshou.mcyukkuri.status.ThreatReaction;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -390,7 +393,8 @@ public final class Encounter {
         GameplayLog.event(yielder, "move", "encounter begin keeper=#{} yielder=#{} place={} cost=({},{}) reason={} minor={} legs={} gap={} len={}",
                 keeper.getId(), yielder.getId(), retreating ? "none" : GameplayLog.at(legs.getLast()), format(yielderCost), format(keeperCost), reason, minor, legs.size(), format(gap), format(length));
         if (minor) {
-            beat(yielder, yielderNav, "yielder", "shift_aside", eagerness(yielder) > .5 ? "confused_small" : "neutral", "", FaceTier.Tier.SHORT, null);
+            if (comfortable(yielder))
+                beat(yielder, yielderNav, "yielder", "shift_aside", eagerness(yielder) > .5 ? "confused_small" : "neutral", "", FaceTier.Tier.SHORT, null);
         } else if (lock) {
             // A locked pair's keeper is blocking the lane (asleep, eating or standing): complain about the blocked way instead of yielding a pass.
             // The way to wake a sleeper is chosen before the notice, so the notice already fits it: a gentle waker complains mildly (plain
@@ -409,16 +413,33 @@ public final class Encounter {
             beat(yielder, yielderNav, "yielder", "yield_notice", face, line, FaceTier.Tier.MEDIUM, style);
         } else {
             // The line and its face take the speaker's own style: a meek body apologises (a mild uneasy look), a prideful one goes
-            // smug and a plain one stays plain. Stepping aside is a small thing: no startle and no work face (G3, E3).
+            // smug and a plain one stays plain. Stepping aside is a small thing: no startle and no work face (G3, E3). A body in
+            // distress keeps its own face through the pass, spoken or silent.
             String style = yielder.speechStyle();
             String yielderFace = style.equals("timid") ? "confused_small" : style.equals("proud") ? "smug" : "neutral";
-            beat(yielder, yielderNav, "yielder", "yield_notice", yielderFace, "yield_way", FaceTier.Tier.MEDIUM, style);
-            if (keeper.life().personality().boldness() >= 60) {
+            if (comfortable(yielder))
+                beat(yielder, yielderNav, "yielder", "yield_notice", yielderFace, "yield_way", FaceTier.Tier.MEDIUM, style);
+            if (keeper.life().personality().boldness() >= 60 && comfortable(keeper)) {
                 String keeperFace = "closed_smile";
                 if (keeper.speechStyleOrder().contains("proud")) keeperFace = "smug";
                 beat(keeper, keeperNav, "keeper", "keep_notice", keeperFace, "yield_pass", FaceTier.Tier.SHORT, null);
             }
         }
+    }
+
+    /** A walker free of fright, grief, pain, chill or other distress keeps its own face and voice through a routine pass. */
+    private static boolean comfortable(YukkuriEntity body) {
+        var feeling = body.mind().feeling();
+        return !body.isPanicking() && !body.fleeing() && !body.isOnFire()
+                && body.status().reactions().threat().stage() == ThreatReaction.Stage.NONE
+                && !body.mind().nonYukkuri() && body.mind().leakFace().isEmpty()
+                && !body.body().dying() && !body.body().weak() && body.aftermathDrain() == 0
+                && body.life().weakness() < YukkuriLife.WEAKNESS_WARNING
+                && !body.body().condition().needsPainExpression()
+                && body.life().spicyTicks() == 0 && !body.life().temperature().shivering()
+                && !body.waterDistress().active()
+                && (feeling.kind() == null || feeling.kind() == EmotionCourse.Kind.JOY)
+                && !body.hasReaction() && !body.faceHeld();
     }
 
     private static String format(double value) { return Double.isInfinite(value) ? "inf" : String.format(Locale.ROOT, "%.2f", value); }
