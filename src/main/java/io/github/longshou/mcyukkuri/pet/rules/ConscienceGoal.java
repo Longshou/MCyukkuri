@@ -247,7 +247,7 @@ public final class ConscienceGoal extends Goal {
         if (penance != null) return penance.lapse();
         if (brood != null) {
             if (brood.verdict() != null) return "verdict_given";
-            String blocked = broodBlock();
+            String blocked = style == ArcStyle.CONFESS ? confessBlock() : broodBlock();
             if (blocked != null) return "not_free:" + blocked;
             if (!pet.pet().ownedBy(owner.getUUID())) return "owner_changed";
             if (!owner.isAlive() || owner.level() != pet.level()) return "owner_gone";
@@ -324,6 +324,7 @@ public final class ConscienceGoal extends Goal {
                 // facing them until the speech gap is over, instead of giving the exchange up. The goal's own lapse rules still end it.
                 long free = pet.nextSpeech(2);
                 if (free > pet.level().getGameTime()) {
+                    conscience.awaitAnswer(owner);
                     pet.getLookControl().setLookAt(owner, 30, 30);
                     GameplayLog.limited(pet, "rules", "arc_wait.speech_gap", 100, "arc waiting reason=speech_gap until={} owner={}", free, owner.getUUID());
                     return;
@@ -373,6 +374,7 @@ public final class ConscienceGoal extends Goal {
     @Override public boolean requiresUpdateEveryTick() { return true; }
 
     @Override public void stop() {
+        pet.pet().conscience().endAwait();
         if (answering) {
             answering = false;
             owner = null;

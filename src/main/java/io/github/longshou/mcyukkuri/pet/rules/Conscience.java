@@ -69,6 +69,10 @@ public final class Conscience {
     private Penance penance;
     private Penance.Verdict early;
     private boolean earlyBlow;
+    /** The young whose treatment was an answer given before the penance opened, or null when the owner's own hand gave it. */
+    private YukkuriEntity earlyChild;
+    /** The owner before whom the pet stands waiting for its opening line; the owner's hand or its child's treatment is already its answer. */
+    private LivingEntity awaitingAnswer;
     private long answerHoldUntil;
     private LivingEntity answerFocus;
     /** Five seconds: after a walk-up ends without an answer (the owner looked away, the path was blocked) the pet gathers itself and tries again. */
@@ -558,6 +562,7 @@ public final class Conscience {
         secret.breach();
         catchAt = -1;
         early = null;
+        earlyChild = null;
         resetCatch();
         reactAfter = at;
         boolean watched = HumanSight.watching(pet);
@@ -744,6 +749,7 @@ public final class Conscience {
         if (!evidence.equals("confession")) {
             catchAt = now();
             early = null;
+            earlyChild = null;
             // The face is the pet's from this very tick (the song's or the chewing's face is cut); the goal takes over once the pet is free.
             Performances.play(pet, "fear.caught_rule", Facts.of(""));
             witnessDiscipline(guiltyOwner(), guilt, denied, false);
@@ -920,6 +926,7 @@ public final class Conscience {
                 pet.level().getGameTime() - catchAt, guilt.key());
         catchAt = -1;
         early = null;
+        earlyChild = null;
         resetCatch();
         pet.cancelReaction();
     }
@@ -935,14 +942,31 @@ public final class Conscience {
         catchAt = -1;
         resetCatch();
         penance = running;
-        // An owner who answered before the pet was free to freeze (it was still chewing) is answered once it has.
-        if (early != null) running.judged(early, earlyBlow);
+        awaitingAnswer = null;
+        // An owner who answered before the penance opened (it was still chewing, or standing before them waiting for its turn to speak)
+        // is answered once it has.
+        if (early != null) {
+            if (earlyChild != null) running.judgedViaChild(earlyChild, early, earlyBlow);
+            else running.judged(early, earlyBlow);
+        }
         early = null;
+        earlyChild = null;
+    }
+
+    /** The pet has reached the owner and stands before them waiting for its opening line (see ConscienceGoal). */
+    void awaitAnswer(LivingEntity owner) { awaitingAnswer = owner; }
+    void endAwait() {
+        awaitingAnswer = null;
+        if (penance == null) {
+            early = null;
+            earlyChild = null;
+        }
     }
 
     void endedPenance() {
         if (penance != null) pet.pet().waiveWelcome();
         penance = null;
+        awaitingAnswer = null;
     }
 
     /** The performance under way (also while the goal waits for the owner's hand to let go), or null. */
@@ -959,6 +983,7 @@ public final class Conscience {
         if (early == null) {
             early = verdict;
             earlyBlow = blow;
+            earlyChild = null;
         }
         return true;
     }
@@ -976,14 +1001,21 @@ public final class Conscience {
     }
 
     private void judgedViaChild(YukkuriEntity young, Penance.Verdict verdict, boolean blow) {
-        if (penance == null || penance.finished()) return;
-        boolean taken = penance.judgedViaChild(young, verdict, blow);
-        GameplayLog.event(pet, "rules", "penance child treated child={} verdict={} blow={} taken={}", young.getUUID(), verdict, blow, taken);
+        if (penance != null && !penance.finished()) {
+            boolean taken = penance.judgedViaChild(young, verdict, blow);
+            GameplayLog.event(pet, "rules", "penance child treated child={} verdict={} blow={} taken={}", young.getUUID(), verdict, blow, taken);
+            return;
+        }
+        if (awaitingAnswer == null || early != null) return;
+        early = verdict;
+        earlyBlow = blow;
+        earlyChild = young;
+        GameplayLog.event(pet, "rules", "penance child treated child={} verdict={} blow={} taken=true", young.getUUID(), verdict, blow);
     }
 
-    /** A penance to this owner is running (a catch still waiting for the pet to freeze is not one). */
+    /** A penance to this owner is running or about to open (the pet stands before the owner waiting to speak). */
     public boolean payingTo(LivingEntity actor) {
-        return penance != null && !penance.finished() && pet.pet().ownedBy(actor.getUUID());
+        return pet.pet().ownedBy(actor.getUUID()) && (penance != null && !penance.finished() || awaitingAnswer != null);
     }
 
     /**
@@ -991,7 +1023,7 @@ public final class Conscience {
      * so the generic answers (the stranger retreat, the flight or angry puff of a struck pet) stay silent.
      */
     public boolean taking(LivingEntity actor) {
-        return pet.pet().ownedBy(actor.getUUID()) && (penance != null && !penance.finished() || catchPending());
+        return pet.pet().ownedBy(actor.getUUID()) && (penance != null && !penance.finished() || catchPending() || awaitingAnswer != null);
     }
 
     /**
@@ -1020,6 +1052,8 @@ public final class Conscience {
         approachReady.clear();
         catchAt = -1;
         early = null;
+        earlyChild = null;
+        awaitingAnswer = null;
         resetCatch();
     }
 

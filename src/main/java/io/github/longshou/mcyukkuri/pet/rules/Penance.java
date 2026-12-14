@@ -233,8 +233,9 @@ public final class Penance {
         if (!reported && pending.isEmpty() && now - beatAt >= 2) report();
         long age = now - beatAt;
         // The startle is not a choice, and a struggle plays out once begun: neither takes another answer (nor does the settling after the verdict).
+        // A confession's opening bow also finishes its line before an answer already given takes effect.
         boolean playing = phase == Phase.STARTLE || phase == Phase.AFRAID || phase == Phase.TORN || phase == Phase.ACT || phase == Phase.RESOLVE
-                || phase == Phase.SETTLE;
+                || phase == Phase.SETTLE || phase == Phase.BOW;
         if (verdict != null && !playing) {
             answer();
             return;
@@ -243,7 +244,8 @@ public final class Penance {
             case STARTLE -> { if (age >= STARTLE_TICKS && (verdict != null || line.isEmpty() || spent(now, age))) { if (verdict != null) answer(); else posture(); } }
             case MUTTER -> { if (spent(now, age)) excuse(); }
             case PLEA -> { if (spent(now, age)) { if (beat.equals("apology")) apologyFollows(); else lieLow(); } }
-            case EXCUSE, VOW, BOW -> { if (spent(now, age)) lieLow(); }
+            case EXCUSE, VOW -> { if (spent(now, age)) lieLow(); }
+            case BOW -> { if (spent(now, age)) { if (verdict != null) answer(); else lieLow(); } }
             case BOAST_SHOW -> { if (spent(now, age)) boastExpect(); }
             case BOAST_EXPECT -> { if (spent(now, age)) lieLow(); }
             case WAIT -> { if (now >= waitUntil) resolve(); else if (spent(now, age)) lieLow(); }
