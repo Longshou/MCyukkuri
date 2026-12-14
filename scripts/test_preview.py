@@ -434,6 +434,15 @@ assert.deepEqual(viewerRoute(''),{model:null,action:'idle',expression:'auto',aut
         self.assertLess(first_question, first_control)
         self.assertLess(first_control, second_heading)
         self.assertLess(second_question, second_control)
+        # Each item prints where its after-face is used: between the question and the verdict control.
+        first_use = markup.index('用在：瞪圆眼睛的吃惊：')
+        second_use = markup.index('用在：咬牙忍住、眼睛上翻：')
+        self.assertLess(first_question, first_use)
+        self.assertLess(first_use, first_control)
+        self.assertLess(second_question, second_use)
+        self.assertLess(second_use, second_control)
+        self.assertIn('；共 87 处。', markup)
+        self.assertIn('；共 5 处。', markup)
         self.assertNotIn('（通过／不通过）', markup)
         self.assertIn('<th>改前</th><th>改后</th>', markup)
         self.assertIn('<td class="n">灵梦</td>', markup)
@@ -463,6 +472,11 @@ assert.deepEqual(viewerRoute(''),{model:null,action:'idle',expression:'auto',aut
         self.assertIn('<meta name="generator" content="preview.py faces">', markup)
         self.assertLess(markup.index('这两张看着行不行？'),
                         markup.index('data-verdict-id="test-faces-single.1" data-kind="art"'))
+        question = markup.index('这两张看着行不行？')
+        use = markup.index('用在：瞪圆眼睛的吃惊：')
+        control = markup.index('data-verdict-id="test-faces-single.1" data-kind="art"')
+        self.assertLess(question, use)
+        self.assertLess(use, control)
         items = json.loads((self.out / 'inbox/items.json').read_text(encoding='utf-8'))
         self.assertEqual(items[0]['id'], 'test-faces-single')
         self.assertEqual(items[0]['kind'], 'art')
@@ -477,6 +491,40 @@ assert.deepEqual(viewerRoute(''),{model:null,action:'idle',expression:'auto',aut
         self.assertNotEqual(bad.returncode, 0)
         self.assertIn('--before-rev is not a valid Git commit', bad.stderr)
         self.assertFalse((preview.SHARED / '.local/tmp/test-faces-badrev-before').exists())
+
+    def test_face_usage_line_names_rows_overrides_java_and_replacement(self):
+        import face_part_impact as FPI
+
+        usage = FPI.build_usage_map(ROOT)
+        surprise = usage['faces']['surprise']
+        line = FPI.preview_usage_line('surprise', usage)
+        self.assertTrue(line.startswith('用在：瞪圆眼睛的吃惊：'))
+        self.assertIn('生气：被陌生人套绳', line)
+        self.assertTrue(line.endswith('等；共 87 处。'), line)
+        total = (surprise['counts']['rows'] + surprise['counts']['states'] + surprise['counts']['activities']
+                 + surprise['counts']['clip_faces'] + surprise['counts']['java_sites'])
+        self.assertEqual(total, 87)
+        self.assertIn('惊吓：被拉回等；共 87 处。', line)  # eight names, then 等
+        self.assertNotIn('惊吓：乞讨时被吓一跳', line)
+
+        replaced = FPI.preview_usage_line('surprise', usage, '旧脸')
+        self.assertTrue(replaced.endswith('；共 87 处（替代原来的“旧脸”）。'), replaced)
+
+        # A face with no rows still gets its description and plain-word state override / Java uses.
+        state_only = FPI.preview_usage_line('mouth_full_worried', usage)
+        self.assertTrue(state_only.startswith('用在：瞪大眼、眉心抬高，含'))
+        self.assertIn('状态覆盖 mouth.full_worried；共 1 处。', state_only)
+        activity_only = FPI.preview_usage_line('biting', usage)
+        self.assertIn('活动覆盖 hunt.bite；共 1 处。', activity_only)
+        java_only = FPI.preview_usage_line('dying', usage)
+        self.assertIn('Java 直接调用 4 处；共 4 处。', java_only)
+        unused = FPI.preview_usage_line('remains_frozen', usage)
+        self.assertIn('没有演出行、状态覆盖或 Java 直接调用。', unused)
+
+        # Only a before-face gone from the registry is reported as replaced/merged.
+        self.assertIsNone(FPI.replacement_name('cheek_puff', 'puff_open'))
+        self.assertEqual(FPI.replacement_name('ghost_face', 'puff_open'), 'ghost_face')
+        self.assertEqual(FPI.replacement_name('ghost_face', 'puff_open', 'origin/main'), 'ghost_face')
 
     def test_video_defaults_before_rev_and_generator_meta(self):
         import preview

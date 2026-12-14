@@ -17,6 +17,7 @@ import re
 import subprocess
 import sys
 from collections import defaultdict
+from functools import lru_cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -415,6 +416,71 @@ def affected_faces(resolved, usage):
                 faces.add(ident)
             faces.update(derived for derived, _ in face['derived_dependents'])
     return sorted(faces, key=lambda fid: (-usage['faces'][fid]['total'], fid))
+
+
+PREVIEW_USES = 8
+
+
+@lru_cache(None)
+def _names_at_rev(rev):
+    result = subprocess.run(['git', 'show', f'{rev}:standards/yukkuri-library/presentation/names.json'],
+                            cwd=ROOT, capture_output=True, text=True, encoding='utf-8')
+    return json.loads(result.stdout).get('face', {}) if result.returncode == 0 else {}
+
+
+def replacement_name(old, new, rev=None):
+    """Chinese name of the removed face `new` replaced or merged (None when old is unchanged or still in the registry)."""
+    if old == new or old in D.registry():
+        return None
+    names = AI.names().get('face', {})
+    if old in names:
+        return names[old][0]
+    if rev:
+        entry = _names_at_rev(rev).get(old)
+        if entry:
+            return entry[0]
+    return old
+
+
+def preview_usage_line(fid, usage, replaced=None):
+    """The Chinese `用在：…` line of a review page item: the face's description, up to PREVIEW_USES named entries/rows
+    (or, with no rows, its state / activity / clip-fallback overrides and Java sites in plain words), the total place
+    count (rows + state overrides + Java sites) and the removed face it replaced."""
+    owner = D.registry().get(fid, {}).get('frame_of') or fid
+    face = usage['faces'].get(owner)
+    if face is None:
+        return ''
+    desc = (AI.desc_of('face', fid) or AI.desc_of('face', owner)).rstrip('。；;，,')
+    counts = face['counts']
+    total = (counts['rows'] + counts['states'] + counts['activities']
+             + counts['clip_faces'] + counts['java_sites'])
+    suffix = f'（替代原来的“{replaced}”）' if replaced else ''
+    head = f'用在：{desc}' if desc else '用在：'
+    if face['rows']:
+        labels = []
+        for kind, keys in (('entry', face['entries']), ('row', face['rows'])):
+            for key in keys:
+                name = AI.name_of(kind, key)
+                if name and name not in labels:
+                    labels.append(name)
+        shown = '、'.join(labels[:PREVIEW_USES]) + ('等' if len(labels) > PREVIEW_USES else '')
+        body = f'{head}：{shown}；共 {total} 处' if desc else f'{head}{shown}；共 {total} 处'
+        return body + suffix + '。'
+    parts = []
+    if face['states']:
+        parts.append('状态覆盖 ' + '、'.join(s.removeprefix('state:') for s in face['states']))
+    if face['activities']:
+        parts.append('活动覆盖 ' + '、'.join(a.removeprefix('activity:') for a in face['activities']))
+    if face['clip_faces']:
+        clips = [AI.name_of('clip', f.removeprefix('fallback:')) or f.removeprefix('fallback:')
+                 for f in face['clip_faces']]
+        parts.append('片段回退 ' + '、'.join(clips))
+    if face['java_sites']:
+        parts.append(f'Java 直接调用 {counts["java_sites"]} 处')
+    body = f'{head}。' if desc else head
+    if not parts:
+        return body + f'没有演出行、状态覆盖或 Java 直接调用{suffix}。'
+    return body + '；'.join(parts) + f'；共 {total} 处' + suffix + '。'
 
 
 def preview_command(root, topic, rev, decision, face_ids, no_inbox=False):
