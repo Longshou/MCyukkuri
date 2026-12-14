@@ -1014,6 +1014,17 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
 
     void setAnimation(YukkuriAction action, boolean restart) { sync().setAnimation(action, restart); }
 
+    /** BodyRoll's supine knock-down clip: holds the animation slot without the command side effects (no interrupt, no panic reset). */
+    public void holdKnockdown(YukkuriAction action) {
+        requestedAction = action;
+        setAnimation(action, true);
+    }
+
+    /** Releases the knock-down clip slot when the supine sequence ends or is interrupted. */
+    public void releaseKnockdown() {
+        if (requestedAction != null && requestedAction.knockdown()) requestedAction = null;
+    }
+
     /** The shell controller samples one existing clip; holding does not restart its inward movement. */
     public void poseShellRetraction(int frame) {
         if(level().isClientSide||!shellRetraction.hasShell()||frame<0)return;
@@ -2052,6 +2063,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     }
 
     void clearRequestedAction() { requestedAction = null; }
+    /** A hit does not cut a supine knock-down clip short: the body is still down and keeps getting up. */
+    void clearRequestedActionOnHurt() { if (requestedAction == null || !requestedAction.knockdown()) requestedAction = null; }
     void resetDeathPresentation() { sync().resetDeathPresentation(); }
 
     void resetLoadedCommands() {

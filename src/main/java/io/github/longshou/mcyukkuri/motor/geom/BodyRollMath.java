@@ -16,6 +16,12 @@ package io.github.longshou.mcyukkuri.motor.geom;
  */
 public final class BodyRollMath {
     private static final double DEG = Math.PI / 180.0;
+    /** Airborne spin drag per tick. */
+    private static final float AIR_SPIN_DECAY = 0.95f;
+    /** Readable spin ceiling (degrees/tick) so a strong swat on a small body never becomes a buzzsaw. */
+    private static final float AIR_SPIN_MAX = 26f;
+    /** Supine attempts: the successful attempt plus at most four failed ones, so a knocked body always gets up. */
+    public static final int KNOCKDOWN_MAX_ATTEMPTS = 5;
 
     private BodyRollMath() {}
 
@@ -47,12 +53,47 @@ public final class BodyRollMath {
     /** Mid-air tumble angular rate (degrees/tick) from horizontal toss speed and body diameter. */
     public static float airSpinRate(double horizontalSpeed, double bodyDiameter) {
         double d = Math.max(0.45, bodyDiameter);
-        return clamp((float) (Math.max(0.0, horizontalSpeed) * 20.0 / d), 14f, 26f);
+        return clamp((float) (Math.max(0.0, horizontalSpeed) * 20.0 / d), 14f, AIR_SPIN_MAX);
+    }
+
+    /**
+     * Starting airborne rate (degrees/tick) that arrives at a knock-down's supine angle within {@code predictedTicks}
+     * under {@link #decayAirSpin}: the geometric sum of the decaying spin covers {@code remainingDegrees}.
+     */
+    public static float knockSpinRate(float remainingDegrees, double predictedTicks) {
+        double n = Math.max(1.0, predictedTicks);
+        double sum = (1.0 - Math.pow(AIR_SPIN_DECAY, n)) / (1.0 - AIR_SPIN_DECAY);
+        return Math.min(AIR_SPIN_MAX, (float) (Math.max(0.0f, remainingDegrees) / sum));
     }
 
     /** Gentle airborne angular drag per tick so the mid-air flip feels weighted rather than motorized. */
     public static float decayAirSpin(float angularVel) {
-        return angularVel * 0.95f;
+        return angularVel * AIR_SPIN_DECAY;
+    }
+
+    /** First forward-roll angle {@code 360k + 90} (degrees, lying on the back at relative yaw 180) at or ahead of {@code angle}. */
+    public static float supineTarget(float angle) {
+        float turns = (float) Math.floor((angle - 90f) / 360f);
+        float target = 90f + 360f * turns;
+        return target < angle - 1e-3f ? target + 360f : target;
+    }
+
+    /**
+     * Positive number of get-up attempts N for one knock-down, drawn once from {@code roll} in {@code [0, 1)}.
+     * Strength (species might, 0.75..1.5 mapped to 0..1), health ratio and energy fraction give a hardiness in 0..1:
+     * {@code hardiness = .35*strength + .35*health + .30*energy}. Timid and clingy/whiny temperament add
+     * {@code softness = .5*timid + .5*whiny}. The expected failed attempts are {@code 4*(1-hardiness) + softness};
+     * a uniform draw over mean +/- 1 is rounded and clamped to 0..4, so N = failed + 1 stays in 1..5.
+     */
+    public static int knockdownAttempts(float roll, double might, double healthRatio, double energyFraction,
+                                        double timid, double whiny) {
+        double strength = Math.clamp((might - 0.75) / 0.75, 0.0, 1.0);
+        double hardiness = 0.35 * strength + 0.35 * Math.clamp(healthRatio, 0.0, 1.0)
+                + 0.30 * Math.clamp(energyFraction, 0.0, 1.0);
+        double softness = 0.5 * Math.clamp(timid, 0.0, 1.0) + 0.5 * Math.clamp(whiny, 0.0, 1.0);
+        double mean = 4.0 * (1.0 - hardiness) + softness;
+        double draw = Math.clamp(mean + (Math.clamp(roll, 0f, 1f) * 2.0 - 1.0), 0.0, KNOCKDOWN_MAX_ATTEMPTS - 1);
+        return (int) Math.round(draw) + 1;
     }
 
     /** Soft-bun ground tumble roll step (degrees/tick), combining rolling and grass skid with a readable speed cap. */
@@ -134,11 +175,12 @@ public final class BodyRollMath {
 
     /**
      * Floor lift (blocks) placing the lowest rotated vertex (model units, 16 units/block) cleanly on the ground.
-     * Blends the 0.006-block anti-z-fighting clearance smoothly to zero at upright multiples of {@code 360°}
-     * so finishing a roll produces zero vertical pop.
+     * Blends the 0.006-block anti-z-fighting clearance smoothly to zero at upright multiples of {@code 360°} and at the
+     * flat poses (90° multiples) so finishing a roll or handing over to a grounded supine clip has zero vertical pop.
      */
     public static float rollLift(float minRotatedYUnits, float forwardAngleDeg) {
-        double clear = 0.006 * Math.min(1.0, Math.abs(Math.sin(forwardAngleDeg * 0.5 * DEG)) * 4.0);
+        double clear = 0.006 * Math.min(1.0, Math.abs(Math.sin(forwardAngleDeg * 0.5 * DEG)) * 4.0)
+                * Math.min(1.0, Math.abs(Math.cos(forwardAngleDeg * DEG)) * 4.0);
         return Math.max(0f, (float) (clear - minRotatedYUnits / 16.0));
     }
 

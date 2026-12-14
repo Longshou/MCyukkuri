@@ -52,6 +52,10 @@ final class BodyRollMathTest {
             assertEquals(0f, BodyRollMath.rollLift(0f, 0f), 1e-6f);
             assertEquals(0f, BodyRollMath.rollLift(0f, 360f), 1e-6f);
             assertEquals(0f, BodyRollMath.rollLift(0f, 720f), 1e-6f);
+            // Flat poses (90° multiples) also drop the anti-z-fight clearance for a zero-pop hand-off to a grounded clip.
+            assertEquals(0f, BodyRollMath.rollLift(0f, 90f), 1e-6f);
+            assertEquals(0f, BodyRollMath.rollLift(0f, 270f), 1e-6f);
+            assertEquals(0f, BodyRollMath.rollLift(0f, 450f), 1e-6f);
             for (int deg = 10; deg < 360; deg += 15) {
                 float minY = Float.MAX_VALUE;
                 for (float[] c : corners) {
@@ -119,5 +123,52 @@ final class BodyRollMathTest {
         }
         assertEquals(1.0f, step.squash(), 0.01f);
         assertEquals(0.0f, step.velocity(), 0.01f);
+    }
+
+    @Test
+    void supineTargetIsTheQuartersTurnOntoTheBack() {
+        assertEquals(90f, BodyRollMath.supineTarget(0f), 1e-4f);
+        assertEquals(90f, BodyRollMath.supineTarget(90f), 1e-4f);
+        assertEquals(450f, BodyRollMath.supineTarget(450f), 1e-4f);
+        assertEquals(90f, BodyRollMath.supineTarget(89.99f), 1e-4f);
+        assertEquals(450f, BodyRollMath.supineTarget(91f), 1e-4f);
+    }
+
+    @Test
+    void knockSpinArrivesAtTheSupineAngleWithinTheAirTime() {
+        for (int ticks = 4; ticks <= 12; ticks++) {
+            float rate = BodyRollMath.knockSpinRate(90f, ticks);
+            assertTrue(rate > 0f && rate <= 26f, "rate " + rate + " for " + ticks + " ticks");
+            float angle = 0f, v = rate;
+            for (int i = 0; i < ticks; i++) {
+                angle += v;
+                v = BodyRollMath.decayAirSpin(v);
+            }
+            assertEquals(90f, angle, 0.05f, "ticks " + ticks);
+        }
+        // A very short air time is capped at the readable spin ceiling instead of whipping round faster.
+        assertEquals(26f, BodyRollMath.knockSpinRate(90f, 2), 1e-4f);
+        assertEquals(0f, BodyRollMath.knockSpinRate(0f, 7), 1e-6f);
+    }
+
+    @Test
+    void knockdownAttemptsSpanStatsAndStayBounded() {
+        for (int i = 0; i <= 100; i++) {
+            float roll = i / 100f;
+            // Strong, healthy and rested: at most 2 attempts (one failed try at most).
+            int strong = BodyRollMath.knockdownAttempts(roll, 1.5, 1.0, 1.0, 0.0, 0.0);
+            assertTrue(strong >= 1 && strong <= 2, "strong roll " + roll + " -> " + strong);
+            // Weak, hurt and tired: 3 to 5 attempts, never more than the hard bound.
+            int weak = BodyRollMath.knockdownAttempts(roll, 1.0, 0.30, 0.20, 0.0, 0.0);
+            assertTrue(weak >= 3 && weak <= BodyRollMath.KNOCKDOWN_MAX_ATTEMPTS, "weak roll " + roll + " -> " + weak);
+            // Very low health still ends at the hard bound.
+            int low = BodyRollMath.knockdownAttempts(roll, 1.0, 0.05, 0.0, 1.0, 1.0);
+            assertTrue(low >= 1 && low <= BodyRollMath.KNOCKDOWN_MAX_ATTEMPTS, "low roll " + roll + " -> " + low);
+        }
+        // Timid / whiny temperament never lowers the count and can add one attempt.
+        assertTrue(BodyRollMath.knockdownAttempts(0.75f, 1.0, 1.0, 1.0, 1.0, 1.0)
+                >= BodyRollMath.knockdownAttempts(0.75f, 1.0, 1.0, 1.0, 0.0, 0.0));
+        assertTrue(BodyRollMath.knockdownAttempts(0.9f, 1.0, 1.0, 1.0, 1.0, 1.0)
+                > BodyRollMath.knockdownAttempts(0.9f, 1.0, 1.0, 1.0, 0.0, 0.0));
     }
 }

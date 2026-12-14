@@ -453,7 +453,7 @@ public final class YukkuriComponents {
                 .load(300, (e, ctx) -> { if (EcologyRoutines.predator(e)) { e.predator().load(ctx.root().getCompound("YukkuriPredator")); e.setNoGravity(false); } })
                 .load(320, (e, ctx) -> e.syncAgitation())
                 .load(330, (e, ctx) -> e.syncHairLoss())
-                .interrupt(Interrupt.HURT, InterruptPhase.AFTER_ATTACK_NOTIFICATIONS, 10, (c, ctx) -> c.clearRequestedAction())
+                .interrupt(Interrupt.HURT, InterruptPhase.AFTER_ATTACK_NOTIFICATIONS, 10, (c, ctx) -> c.clearRequestedActionOnHurt())
                 .interrupt(Interrupt.BURNING, InterruptPhase.MAIN, 10, (c, ctx) -> c.clearRequestedAction())
                 .interrupt(Interrupt.DEATH, InterruptPhase.DEATH_PREPARE, 50, (c, ctx) -> c.syncAgitation())
                 .interrupt(Interrupt.DEATH, InterruptPhase.DEATH_CLEANUP, 50, (c, ctx) -> c.clearRequestedAction())
