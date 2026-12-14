@@ -82,6 +82,18 @@ class PredatorPlayMoveTest {
         }
     }
 
+    @Test void aPatientOrWarmHunterLingersLongerWatchingASwattedPrey() {
+        assertEquals(24, swatWatchTicks(20, 20));
+        assertEquals(48, swatWatchTicks(85, 85));
+        assertTrue(swatWatchTicks(85, 20) > swatWatchTicks(20, 20));
+        assertTrue(swatWatchTicks(20, 85) > swatWatchTicks(20, 20));
+        for (int control = 0; control <= 100; control += 5)
+            for (int friendly = 0; friendly <= 100; friendly += 5) {
+                int ticks = swatWatchTicks(control, friendly);
+                assertTrue(ticks >= 24 && ticks <= 48, "swat watch " + ticks + " outside 24..48");
+            }
+    }
+
     private static double[] choiceWeights(Flavour flavour, Move last, boolean swatFeasible, boolean pinFeasible, boolean liftFeasible,
                                           int boldness, int friendliness, int selfControl, double satiety) {
         double[] weights = new double[Move.values().length];

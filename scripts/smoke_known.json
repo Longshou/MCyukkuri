@@ -280,6 +280,14 @@
       "check": null,
       "todo": "arc_naive：wp-pres-faces（eecadf583）回归（主线 4/5→0/5）：主人没在同一眼看见亲代和当面介绍的幼体时，要么没开口说 sukkiri_naive，要么把两人判成 disqualified cause=babies、缺 naive_introduction；修复包 wp-fix-arc-naive 已开。",
       "since": "d38c2f253"
+    },
+    {
+      "id": "45",
+      "scene": "pred_tease_pin",
+      "signature": "^The pin never landed on its own child: [0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "check": null,
+      "todo": "pred_tease_pin：主线既有问题（主线 eecadf583 与分支 84f1d92d1 用同一随机种子 7959445672758107528 复现同一失败：捕食种首趟偶尔从共享底重里选中拍打，后续数次飞扑按住都因 TARGET_MOVED／TOO_FAR 没落地，缺 `pounce land ... reason=contact`；不是本包改动引起）。",
+      "since": null
     }
   ]
 }
