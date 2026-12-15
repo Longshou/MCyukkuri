@@ -48,7 +48,7 @@ import net.minecraft.world.level.pathfinder.Path;
  * "hatless remains as a sweet". Everything below is project design built on that:
  * <ul>
  * <li>Avoid: any idle individual walks out of remains' smell once it exceeds what it bears (the gradient and tolerance are in
- *     {@link RemainsRot}: kin and mourners bear more, a rotten body outstinks every tolerance; what an observer smells is
+ *     {@link RemainsRot}: kin and mourners bear more, a rotten body outstinks every tolerance, yet kin of the dead stay put while they still mourn it; what an observer smells is
  *     {@link RemainsRot#reeks}); the wish to leave grows with the excess, which sets how far, how fast and how soon it looks again.
  *     The unease itself is in {@code MindLife.surroundings}. One that was starving
  *     enough to consider a body and turned it down looks at it for about a second first, or plays the reaction once in place if there is no way out.</li>
@@ -447,7 +447,9 @@ public final class Cannibalism extends Goal {
         // Who eats has been decided above, so hunger no longer keeps it from leaving the smell; a body it just refused is looked at first.
         if (smellWait == 0) {
             // What it feels is the smell above what it bears (tolerance of kin and mourners included): see body/RemainsRot.
-            var smelt = RemainsRot.worst(RemainsRot.sources(entity, entity.position(), 0), entity.position());
+            var sensed = RemainsRot.worst(RemainsRot.sources(entity, entity.position(), 0), entity.position());
+            // Kin of the dead do not flinch from its smell while their own grief still holds them (mourning ends when it fades); strangers do.
+            var smelt = sensed != null && entity.mind().feeling().mourning() && relatedBody(sensed.remains()) ? null : sensed;
             var source = smelt == null ? null : smelt.remains();
             var wrap = level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(3),
                     other -> other != entity && other.isAlive() && other.leafSwaddle().smells()

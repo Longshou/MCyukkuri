@@ -177,8 +177,9 @@ _scene_end('den_family', [('mother', _DRY), ('child', _ASHORE), ('father', 'aliv
             ('mother', 'seen:forage:deposit home=')])
 _scene_end('forage', [('mother', _DRY), ('father', _DRY), ('child', _DRY)],
            [('father', 'seen:forage:begin role=FAMILY'),
-            ('mother', f'seen:family:home watch started kin={_forage_father}'),
             ('father', 'seen:forage:deposit home=.* moved=[1-9]')],
+           # The mother's watch for the father may start before or after he sets out: it is its own path, not an ordered step.
+           [('mother', f'seen:family:home watch started kin={_forage_father}')],
            [('child', 'seen:family:welcome home started')],
            [('mother', f'seen:family:feed handed to meal child={_uuid_text("forage", "child")}'),
             ('child', f'seen:meal:swallowed item=.* feeder={_uuid_text("forage", "mother")}')])
