@@ -17,16 +17,17 @@ public final class Provocation {
     private Provocation() {}
 
     /**
-     * A taunt (a gloat over what was taken) aimed at {@code victim}: only a body that saw or heard it ({@link Cue#INSULT}) answers, by its
-     * own stats ({@link PeerDefense#taunted}). Returns the answer id, or "none" when it did not perceive it or could not answer.
+     * A jeer (a gloat over what was taken) at {@code victim}: a sound, so only a body that hears it ({@link Senses#hears}, {@link Cue#INSULT})
+     * answers, and it answers as it answers a puff ({@link PeerDefense#receive}: the same eligibility, cooldown and answers by its own stats),
+     * except that a flinch or cry shows the jeer's own performance. Returns the answer id, or "none".
      */
-    public static String tauntAt(YukkuriEntity source, YukkuriEntity victim) {
+    public static String jeerAt(YukkuriEntity source, YukkuriEntity victim) {
         if (source.level().isClientSide || victim == source) return "none";
-        if (Senses.perceives(victim, source.getEyePosition(), null, Cue.INSULT) == null) {
-            GameplayLog.limited(source, "social", "taunt_unperceived", 200, "taunt not perceived target={}", victim.getUUID());
+        if (!Senses.hears(victim, source.getEyePosition(), null, Cue.INSULT)) {
+            GameplayLog.limited(source, "social", "jeer_unheard", 200, "jeer not heard target={}", victim.getUUID());
             return "none";
         }
-        return victim.groupInteraction().defense().taunted(source);
+        return victim.groupInteraction().defense().receive(source, true);
     }
 
     /** Returns the target's answer id ({@link PuffAnswer.Answer#id()}), or "none" when the target is not a yukkuri, did not perceive the puff or could not answer. */
@@ -36,6 +37,6 @@ public final class Provocation {
             GameplayLog.limited(source, "social", "puff_unperceived", 200, "puff not perceived target={}", target.getUUID());
             return "none";
         }
-        return victim.groupInteraction().defense().receive(source);
+        return victim.groupInteraction().defense().receive(source, false);
     }
 }

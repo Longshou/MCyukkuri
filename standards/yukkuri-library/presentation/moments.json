@@ -8092,6 +8092,46 @@
         }
       ]
     },
+    "sad_look_around_blank_frown_medium": {
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {"attachment": 0.6, "self_control": -0.4},
+      "steps": [
+        {
+          "clip": "look_around",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "blank_frown"]]
+        }
+      ]
+    },
+    "anger_sulk_down_angry_short": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {"self_control": -1},
+      "steps": [
+        {
+          "clip": "sulk",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "down_angry"]]
+        }
+      ]
+    },
+    "sad_droop_blank_frown_medium_t80": {
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {"attachment": 0.6, "self_control": -0.4},
+      "ticks": 80,
+      "steps": [
+        {
+          "clip": "droop",
+          "intensity": 1,
+          "tempo": 0.7,
+          "faces": [[0, "blank_frown"]]
+        }
+      ]
+    },
     "fear_press_hide_face_afraid_short": {
       "loop": false,
       "hold": "SHORT",
@@ -9701,8 +9741,9 @@
     "fear.contest_puff_waver": {"family": "fear", "cause": "danger", "tag": "fright", "intensity": 2, "rows": [{"row": "fear_contest_waver_afraid"}]},
     "sad.contest_puff_winded": {"family": "sad", "cause": "danger", "tag": "pain", "intensity": 2, "rows": [{"when": {"band": "fold"}, "row": "sad_contest_fold_winded"}, {"row": "sad_contest_waver_winded"}]},
     "fear.contest_puff_fold": {"family": "fear", "cause": "danger", "tag": "fright", "intensity": 2, "rows": [{"row": "fear_contest_fold"}]},
-    "fear.peak_beat": {"family": "fear", "cause": "danger", "tag": "dread", "intensity": 2, "rows": [{"when": {"band": "flinch"}, "row": "fear_explore_danger"}, {"when": {"band": "flinch_timid"}, "row": "fear_explore_danger_timid"}, {"when": {"band": "peek"}, "row": "fear_look_around_look_down_medium"}, {"when": {"band": "peek_timid"}, "row": "sad_look_around_teary_medium"}, {"when": {"band": "press"}, "row": "fear_press_hide_face_afraid_short"}, {"when": {"band": "well"}, "row": "fear_shy_side_teary_short"}, {"row": "fear_tremble_teary_short"}]},
-    "sad.peak_beat": {"family": "sad", "cause": "loss", "tag": "sorrow", "intensity": 2, "rows": [{"when": {"band": "shiver"}, "row": "sad_tremble_teary_short"}, {"when": {"band": "well"}, "row": "sad_hide_face_teary_medium_t80"}, {"row": "sad_look_around_teary_medium"}]},
+    "fear.peak_beat": {"family": "fear", "cause": "danger", "tag": "dread", "intensity": 2, "rows": [{"when": {"band": "flinch"}, "row": "fear_explore_danger"}, {"when": {"band": "flinch_timid"}, "row": "fear_explore_danger_timid"}, {"when": {"band": "peek"}, "row": "fear_look_around_look_down_medium"}, {"when": {"band": "peek_timid"}, "row": "sad_look_around_teary_medium"}, {"when": {"band": "press"}, "row": "fear_press_hide_face_afraid_short"}, {"when": {"band": "well"}, "row": "fear_shy_side_teary_short"}, {"when": {"band": "shiver_dry"}, "row": "fear_tremble_afraid_short_t40"}, {"row": "fear_tremble_teary_short"}]},
+    "sad.peak_beat": {"family": "sad", "cause": "loss", "tag": "sorrow", "intensity": 2, "rows": [{"when": {"band": "shiver"}, "row": "sad_tremble_teary_short"}, {"when": {"band": "well"}, "row": "sad_hide_face_teary_medium_t80"}, {"when": {"band": "look_dry"}, "row": "sad_look_around_blank_frown_medium"}, {"when": {"band": "sigh"}, "row": "sad_droop_blank_frown_medium_t80"}, {"row": "sad_look_around_teary_medium"}]},
+    "anger.peak_beat": {"family": "anger", "cause": "theft", "tag": "indignant", "intensity": 2, "rows": [{"when": {"band": "huff"}, "row": "anger_puff_angry_short_t60"}, {"when": {"band": "glare"}, "row": "anger_stand_ground_stare_short"}, {"row": "anger_sulk_down_angry_short"}]},
     "fear.taunt_flinch": {"family": "fear", "cause": "danger", "tag": "fright", "intensity": 2, "rows": [{"when": {"band": "tearful"}, "row": "fear_taunt_hide_teary_force"}, {"row": "fear_taunt_flinch_horrified_force"}]},
     "task.contest_puff_watch": {"family": "task", "cause": "obstacle", "tag": "effort", "intensity": 1, "rows": [{"row": "task_contest_watch"}]},
     "task.contest_shove": {"family": "task", "cause": "obstacle", "tag": "effort", "intensity": 1, "rows": [{"row": "task_idle_pursed_medium_force"}]},

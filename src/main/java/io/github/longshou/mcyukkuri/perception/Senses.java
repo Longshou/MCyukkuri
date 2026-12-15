@@ -134,14 +134,29 @@ public final class Senses {
     public static Via perceives(YukkuriEntity body, Vec3 at, BlockPos accept, Cue cue) {
         if (!body.isAlive() || body.body().dying()) return null;
         if (sees(body, at, accept, cue.need)) return Via.SAW;
+        return hears(body, at, accept, cue) ? Via.HEARD : null;
+    }
+
+    /**
+     * Whether this body hears a cue made at {@code at}, by sound alone (sight is never asked: a body that could see the source but is
+     * hard of hearing, or behind glass, does not hear). The one hearing check for a sound that must be heard to be answered.
+     */
+    public static boolean hears(YukkuriEntity body, Vec3 at, BlockPos accept, Cue cue) {
+        if (!body.isAlive() || body.body().dying()) return false;
         boolean asleep = !awake(body);
-        if (asleep && !cue.loud) return null; // a mild sound does not wake a sleeper, so it cannot be answered in its sleep
+        if (asleep && !cue.loud) return false; // a mild sound does not wake a sleeper, so it cannot be answered in its sleep
         var personality = body.life().personality();
         boolean salient = felt(body, cue.need), panicking = body.isPanicking();
         double distance = body.distanceToSqr(at);
-        if (!Hearing.audible(Hearing.radius(cue.loudness, personality.boldness(), salient, asleep, panicking, 0), distance)) return null;
+        if (!Hearing.audible(Hearing.radius(cue.loudness, personality.boldness(), salient, asleep, panicking, 0), distance)) return false;
         int layers = layers(body.level(), at, accept, body);
-        return Hearing.audible(Hearing.radius(cue.loudness, personality.boldness(), salient, asleep, panicking, layers), distance) ? Via.HEARD : null;
+        return Hearing.audible(Hearing.radius(cue.loudness, personality.boldness(), salient, asleep, panicking, layers), distance);
+    }
+
+    /** Every yukkuri within the longest carry of the cue (any ear), for the caller to ask {@link #hears} of each. */
+    public static List<YukkuriEntity> withinReach(ServerLevel level, Vec3 at, Cue cue, YukkuriEntity initiator) {
+        double reach = Math.max(SEARCH, Hearing.radius(cue.loudness, 0, cue.need != null, false, false, 0));
+        return level.getEntitiesOfClass(YukkuriEntity.class, new AABB(at, at).inflate(reach), y -> y != initiator);
     }
 
     /** Every body that saw or heard the cue, each with how. One call at the moment of the event. */
