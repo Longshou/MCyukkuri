@@ -99,12 +99,13 @@ def main():
         source=source,
         job_kind='smoke',
         requested_machine=args.machine,
+        # No 'repeat' key when unset: a warm pool runner uploaded before the smoke tiers reads job.get('repeat', 1).
         job_payload={
             'scenes': args.scenes,
-            'repeat': args.repeat,
             'layout': args.layout,
             'seed': args.seed,
             'jfr': args.jfr,
+            **({'repeat': args.repeat} if args.repeat is not None else {}),
         },
         stage_dir=out_dir,
         extract_to=out_dir,
