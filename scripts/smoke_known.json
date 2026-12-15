@@ -162,14 +162,6 @@
       "since": "542b69ddb"
     },
     {
-      "id": "29",
-      "scene": "family_search_pane",
-      "signature": "^(?:missing /\\\\\\[(?:family|action)\\\\\\]\\[\\^\\\\n\\]\\* (?:glass vigil started|break id=bash|glass crossed|child search reunited) /|d24b0d04-045c-e539-5789-a6d27b0a6027 never reached (?:glass approach|start id=glass_press|child search reunited) in order|76309655-1ce5-3c63-96a9-57853828fcea never reached glass child at stand in order)$",
-      "check": null,
-      "todo": "family_search_pane：1181617d6 主线失败：亲油游荡到 (-453,64,301) 后才开始寻亲，靠近到 (-441.5,64,308.5) 检查最后目击点 outcome=BLOCKED 失败退出，未进入玻璃前蹲守（缺 glass approach、glass vigil started、break id=bash、glass crossed、child search reunited；实例 instance-d050495689a2）；另 16a0b6188/34d8d41cf 主线 0/2 失败：缺 glass vigil started、break id=bash、glass crossed、child search reunited，未到 start id=glass_press（colab-20261215-035647-9df8）；本包合入运行 5fa0f127a 0/1 失败：缺 child search reunited，未到 child search reunited（colab-20261215-033804-3fcc）；合入运行 e3a3ff5d4 0/1 失败：未到 glass child at stand（76309655...，主线同样 0/2，colab-20261215-055720-3c4e）；原因待查。",
-      "since": "1181617d6"
-    },
-    {
       "id": "30",
       "scene": "widow_repair",
       "signature": "missing /\\\\\\[family\\\\\\].*(?:partnership formed .*allowWidow=true|courtship beat=(?:beat_build|beat_su|beat_su_again|beat_release) line=heat_relief_[123] .*fatherSpoke=true motherSpoke=true|courtship release (?:tail )?partner=.*droplets=(?:8 hearts=2|4)|courtship contact ended .*conceived=true)",
