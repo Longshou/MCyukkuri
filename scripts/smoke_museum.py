@@ -721,6 +721,32 @@ def sprint_build(st, step=200, limit=30):
         server.sprint(st, step)
 
 
+def run_scenes(scenes, session_seed, rerun, stop, start):
+    """The runs of one session: every scene in order (repeats included), then, with ``rerun``, more runs of each scene that
+    failed PATH only (``smoke_tiers.pending_reruns``) until it has two passes or two failures. ``start(scene, index, seed)``
+    begins one run and returns its future; a rerun takes the next run index, so its seed (``run_seed``) and log are new."""
+    futures = []
+    for index, scene in enumerate(scenes, 1):
+        reason = stop() if stop else None
+        if reason:
+            print(f'Stopping before {scene.id}: {reason}', flush=True)
+            break
+        futures.append(start(scene, index, run_seed(session_seed, index)))
+    results = [future.result() for future in futures]
+    while rerun:
+        pending = tiers.pending_reruns(results, dict.fromkeys(scenes))
+        if not pending:
+            break
+        futures = []
+        for scene in pending:
+            index = len(results) + len(futures) + 1
+            print(f'RERUN {scene.id}: failed its own expectations only; run {sum(run["scene"] == scene.id for run in results) + 1} '
+                  f'with a new seed (automatic, at most {tiers.MAX_RUNS} runs)', flush=True)
+            futures.append(start(scene, index, run_seed(session_seed, index)))
+        results += [future.result() for future in futures]
+    return results
+
+
 def session(source, compile_tree, builder, scenes, args, label, stop=None, rerun=False):
     """One server for ``scenes`` in order (repeats included), holding a machine-wide slot; one result per run. With
     ``rerun`` a scene that failed PATH only gets more runs on the same server and compiled tree, each with a new seed,
@@ -749,26 +775,9 @@ def session(source, compile_tree, builder, scenes, args, label, stop=None, rerun
                 for field in {builder.BY_ID[scene.field] for scene in scenes}:
                     load_field(st, field, builder.FEET)
                 return [check_layout(st, builder, scene) for scene in scenes]
-            futures = []
             with ThreadPoolExecutor(max_workers=1) as pool:
-                for index, scene in enumerate(scenes, 1):
-                    reason = stop() if stop else None
-                    if reason:
-                        print(f'Stopping before {scene.id}: {reason}', flush=True)
-                        break
-                    futures.append(run_scene(st, scene, builder, index, run_seed(args.seed, index), pool, args.jfr))
-                results = [future.result() for future in futures]
-                while rerun:
-                    pending = tiers.pending_reruns(results, dict.fromkeys(scenes))
-                    if not pending:
-                        break
-                    futures = []
-                    for scene in pending:
-                        index = len(results) + len(futures) + 1
-                        print(f'RERUN {scene.id}: failed its own expectations only; run {sum(run["scene"] == scene.id for run in results) + 1} '
-                              f'with a new seed (automatic, at most {tiers.MAX_RUNS} runs)', flush=True)
-                        futures.append(run_scene(st, scene, builder, index, run_seed(args.seed, index), pool, args.jfr))
-                    results += [future.result() for future in futures]
+                results = run_scenes(scenes, args.seed, rerun, stop,
+                                     lambda scene, index, seed: run_scene(st, scene, builder, index, seed, pool, args.jfr))
             return results
         finally:
             server.stop(st)

@@ -1,13 +1,17 @@
 """The two tiers of a smoke run: the FLOOR/PATH split, the two-of-three rerun decision, the FLAKY / MAIN-FLAKY / KNOWN / NEW
 verdict and the scene table the runner prints; no game."""
 import unittest
-from types import SimpleNamespace
 
 import smoke_known
 import smoke_museum
 import smoke_tiers as tiers
 
 FATE = 'fate death: yukkuri_reimu cause=starve'
+class Scene:
+    def __init__(self, id):
+        self.id = id
+
+
 MISSING = 'missing /\\[family\\][^\\n]* glass farewell /'
 LEDGER = [dict(id='7', scene='toy_contest', signature='glass farewell', todo='x')]
 
@@ -75,7 +79,7 @@ class RerunDecision(unittest.TestCase):
         self.assertFalse(tiers.needs_rerun([tiers.PATH, '', tiers.PATH]))
 
     def test_the_real_decision_drives_every_sequence_to_two_passes_or_two_failures(self):
-        scene = SimpleNamespace(id='toy_contest')
+        scene = Scene('toy_contest')
         for script, runs_made, label in (([PATH_FAIL, PASS, PASS], 3, 'FLAKY'), ([PATH_FAIL, PATH_FAIL], 2, 'PATH'),
                                          ([PATH_FAIL, PASS, PATH_FAIL], 3, 'PATH'), ([PASS], 1, 'PASS'),
                                          ([FLOOR_FAIL], 1, 'FLOOR')):
@@ -133,6 +137,54 @@ class Verdict(unittest.TestCase):
         verdict = self.judge([PATH_FAIL, FLOOR_FAIL])
         self.assertEqual(verdict['tier'], 'FLOOR')
         self.assertEqual(verdict['failures'], [(FATE, FATE)])
+
+
+class RunScenes(unittest.TestCase):
+    """smoke_museum.run_scenes, the session's real run-and-rerun loop, with scripted runs instead of a server."""
+
+    def drive(self, scripts, rerun=True, scenes=None):
+        scenes = scenes or [Scene(name) for name in scripts]
+        started = []
+
+        class Done:
+            def __init__(self, value):
+                self.value = value
+
+            def result(self):
+                return self.value
+
+        def start(scene, index, seed):
+            made = sum(item[0] == scene.id for item in started)
+            started.append((scene.id, index, seed))
+            return Done({**scripts[scene.id][made], 'scene': scene.id, 'index': index, 'seed': seed, 'checks': {}})
+        return smoke_museum.run_scenes(scenes, 99, rerun, None, start), started
+
+    def test_each_scene_runs_until_two_passes_or_two_failures_and_a_floor_failure_never_reruns(self):
+        scripts = dict(
+            clean=[PASS], flaky=[PATH_FAIL, PASS, PASS], broken=[PATH_FAIL, PATH_FAIL], mixed=[PATH_FAIL, PASS, PATH_FAIL],
+            floor=[FLOOR_FAIL])
+        results, started = self.drive(scripts)
+        counts = {name: sum(item[0] == name for item in started) for name in scripts}
+        self.assertEqual(counts, dict(clean=1, flaky=3, broken=2, mixed=3, floor=1))
+        self.assertEqual(len({seed for _, _, seed in started}), len(started), 'every run, rerun included, has its own seed')
+        self.assertEqual([index for _, index, _ in started], list(range(1, len(started) + 1)))
+        table = smoke_museum.tally(results, [], True, None)
+        self.assertEqual({name: row['label'] for name, row in table.items()},
+                         dict(clean='', flaky='FLAKY', broken='NEW', mixed='NEW', floor='NEW'))
+        self.assertEqual(smoke_known.exit_code(table.values()), 1)
+
+    def test_a_repeat_series_is_not_rerun(self):
+        scripts = dict(s=[PATH_FAIL, PASS, PASS])
+        scene = Scene('s')
+        results, started = self.drive(scripts, rerun=False, scenes=[scene, scene, scene])
+        self.assertEqual(len(started), 3)
+        self.assertEqual(smoke_museum.tally(results, [], False, None)['s']['label'], 'NEW')
+
+    def test_main_flaky_scene_does_not_close_the_gate(self):
+        results, _ = self.drive(dict(s=[PATH_FAIL, PATH_FAIL]))
+        table = smoke_museum.tally(results, [], True, lambda scene, reasons: (1, 5))
+        self.assertEqual(table['s']['label'], 'MAIN-FLAKY(1/5)')
+        self.assertEqual(smoke_known.exit_code(table.values()), 0)
 
 
 class Table(unittest.TestCase):
