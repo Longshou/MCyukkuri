@@ -50,6 +50,7 @@ import java.util.UUID;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.phys.Vec3;
@@ -507,7 +508,7 @@ final class AquaticGoal extends Goal {
     }
 
     /** The young is aboard her hull or on its way there (a boarding in flight is the hull's own business, not a child left behind). */
-    private static boolean boarding(net.minecraft.world.entity.Entity e, PlacedHatEntity hat) {
+    private static boolean boarding(Entity e, PlacedHatEntity hat) {
         return e instanceof YukkuriEntity y && (y.getVehicle() == hat || Drive.running(y, DOMAIN) instanceof Follow f && f.boards());
     }
 
@@ -747,7 +748,7 @@ final class AquaticGoal extends Goal {
         boolean parentPaddling = parent.motor().current() instanceof Paddle;
         Object world = body.getVehicle() == hat ? List.of(hat.getUUID(), PlayAboard.place(body, hat), hat.getPassengers().size(), parentOn, parentPaddling)
                 : on ? List.of(hat.getUUID(), "head", parentOn) : List.of(cell(hat), body.blockPosition(), parentOn);
-        if (on && parentOn && body.family().stage() == FamilyLife.Stage.BABY) play(out, hat, world, running != null && running.intent() instanceof Ashore);
+        if (on && parentOn && body.family().stage() == FamilyLife.Stage.BABY) play(out, hat, world);
         if (on) BoatToilet.offer(out, body, hat);
         // At night a young in the hold sleeps once the hull lies still and its body is ready (the parent moors first, then lies down herself).
         // The night is part of what a failed rest was read from, as in the parent's own desire: without it a young that could not lie down
@@ -795,13 +796,9 @@ final class AquaticGoal extends Goal {
         }
     }
 
-    private void play(List<Desire> out, PlacedHatEntity hat, Object world, boolean parentLanding) {
+    private void play(List<Desire> out, PlacedHatEntity hat, Object world) {
         String fear = fear(hat);
-        // The hat is no roof, so a young in the rain hides only while its parent stays on the water; when she turns for the bank it
-        // follows her ashore (follow_ashore) instead of crouching on a hull she is leaving. A head rider the cabin cannot take
-        // still huddles on the brim beside her as she rows, and one huddled there keeps to it until she lands (BrimHuddle).
-        boolean huddles = PlayAboard.huddles(body, hat, fear);
-        if (fear.equals("rain") && parentLanding && !huddles) return;
+        if (PlayAboard.leavesWithParent(body, hat, fear)) return;
         if (!fear.equals("none")) {
             out.add(new Desire("hide_aboard", PlayAboard.number("hide_want"), 0, true, List.of(world, fear),
                     () -> "fear=" + fear, () -> PlayAboard.shrink(body, hat, () -> fear(hat))));
