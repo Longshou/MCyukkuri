@@ -76,7 +76,7 @@ final class FamilySeparation {
         remember(child.getUUID(),GlobalPos.of(o.level().dimension(),child.blockPosition()));
         // The separation memory counts the child as lately seen only through the shared perception; a sight through glass or
         // round a corner that she is not looking along still serves the ordinary land search, not this grace.
-        if(Senses.sees(parent,child)){
+        if(Senses.sees(parent,child)||glassSeen(child)){
             sightedAt.put(child.getUUID(),o.level().getGameTime());
             if(GlassSight.glassBetween(parent,parent.getEyePosition(),child)!=null)behindGlass.add(child.getUUID());else behindGlass.remove(child.getUUID());
         }
@@ -100,13 +100,15 @@ final class FamilySeparation {
                 .filter(id->FamilyData.get(o.level()).acknowledgesChild(o.entity().getUUID(),id)).count();
         return Math.clamp(2400+60*p.friendliness()+40*p.selfControl()+20*p.boldness()-600*(int)Math.max(0,children-1),1200,14400);
     }
-    /** The one sight source of the glass pen: she perceives the child through her own senses (range and view cone) across one glass
-     *  layer. Both "I know where it is" (its part of {@link #accountedForNow}) and {@link #glassReunionDue} read this, so a child she
+    /** Within 8 blocks a child in plain sight counts as with her whatever way she faces ({@link #near}); across glass the same reach holds. */
+    private static final double NEAR_SQR=64;
+    /** The one sight source of the glass pen: across one glass layer, the child beside her (within 8 blocks, as {@link #near}) or in
+     *  her own senses (range and view cone). Both "I know where it is" (its part of {@link #accountedForNow}) and {@link #glassReunionDue} read this, so a child she
      *  is drawn to is always one she knows the place of; a glance away is covered by the bounded remembered sighting ({@link #knownNear}). */
     private boolean glassSeen(YukkuriEntity child){
         var e=o.entity();
-        return e.level()==child.level()&&e.life().canRecognize(child)&&Senses.sees(e,child)
-                &&GlassSight.glassBetween(e,e.getEyePosition(),child)!=null;
+        return e.level()==child.level()&&e.life().canRecognize(child)&&GlassSight.glassBetween(e,e.getEyePosition(),child)!=null
+                &&(e.distanceToSqr(child)<=NEAR_SQR||Senses.sees(e,child));
     }
     /** The child is behind glass by her own perception: seen across it now, or seen across it a moment ago (a glance away, within the
      *  headcount grace and near where she saw it). Always part of "I know where it is": {@link #glassSeen} is a term of {@link #accountedForNow},
@@ -126,7 +128,6 @@ final class FamilySeparation {
     boolean glassReunionDue(YukkuriEntity child){
         if(!searchingAllowed(child)||!glassKnown(child))return false;
         double urgency=glassUrgency(child);
-        GameplayLog.limited(o.entity(),"family","glass.dbg",20,"DBG glass urgency={} distance={} apartTicks={} seen={} reachable={}",urgency,o.entity().distanceTo(child),glassApart.getOrDefault(child.getUUID(),0),glassSeen(child),o.entity().life().reachable(child.blockPosition(),false));
         if(!GlassReunionMath.due(urgency)||o.entity().life().reachable(child.blockPosition(),false))return false;
         GameplayLog.limited(o.entity(),"family","glass.pull",200,"glass pull child={} urgency={} distance={} apartTicks={}",child.getUUID(),urgency,o.entity().distanceTo(child),glassApart.getOrDefault(child.getUUID(),0));
         return true;
@@ -272,7 +273,6 @@ final class FamilySeparation {
             int elapsed=searching.merge(id,20,Integer::sum);
             // A slave is kept in the pit and cannot go to the child: that worry stays at 不安 with its other pit pressures.
             pressure(.12f,o.entity().settlement().society().slave()?MindLife.UNEASY:o.entity().mind().breakpoint()-10,"missing_child");
-            if(elapsed==20)GameplayLog.event(e,"family","DBGCLOCK recognize={} sees={} glass={} los={} dist={} childPos={} eye={} childEye={} awaiting={} yaw={} scale={}",e.life().canRecognize(child),Senses.sees(e,child),GlassSight.glassBetween(e,e.getEyePosition(),child)!=null,e.hasLineOfSight(child),e.distanceTo(child),child.position(),e.getEyePosition(),child.getEyePosition(),child.family().awaitingLanding(),e.getYRot(),child.getBbHeight());
             if(elapsed==20){Performances.play(e, "sad.child_search_start", Facts.of("wait_family"));GameplayLog.event(e,"family","child search clock started child={} limit={}",id,searchLimit());}
             if(elapsed>=searchLimit()&&!o.glass().tracks(child)&&GlassSight.glassBetween(e,e.getEyePosition(),child)==null){
                 Bonds.sever(o.level(),e.getUUID(),e,child,"search_abandoned");searching.remove(id);
