@@ -64,6 +64,9 @@ def judge_returned(out_dir, run_info, rerun):
         issues = smoke_known.issues(Path(run_info['source']) / 'scripts/smoke_known.json')
         table = smoke_museum.tally(runs, issues, rerun, lookup)
         rc = smoke_known.exit_code(table.values())
+        if data.get('aborted'):  # a server error stopped the session: the table is judged, the exit stays fatal
+            print(f'SESSION ABORTED on the VM: {data["aborted"]}', flush=True)
+            rc = rc or 1
     if runs:
         smoke_flakes.ingest(path, 'colab', run_info['source'])
     return table, rc

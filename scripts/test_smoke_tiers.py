@@ -2,6 +2,7 @@
 verdict and the scene table the runner prints; no game."""
 import unittest
 
+import smoke_flakes as flakes
 import smoke_known
 import smoke_museum
 import smoke_tiers as tiers
@@ -184,6 +185,34 @@ class RunScenes(unittest.TestCase):
         table = smoke_museum.tally(results, [], True, None)
         self.assertEqual({name: row['label'] for name, row in table.items()},
                          dict(clean='', flaky='FLAKY', broken='NEW', mixed='NEW', floor='NEW'))
+        self.assertEqual(smoke_known.exit_code(table.values()), 1)
+
+    def test_a_server_error_on_the_second_scene_keeps_the_first_and_records_the_second_as_floor(self):
+        class Done:
+            def __init__(self, value):
+                self.value = value
+
+            def result(self):
+                return self.value
+
+        first, second = Scene('first'), Scene('second')
+
+        def start(scene, index, seed):
+            if scene is second:
+                raise TimeoutError('Timed out waiting for MCYSMOKE_FIELD_READY_0')
+            return Done({**PASS, 'scene': scene.id, 'index': index, 'seed': seed, 'checks': {}})
+        with self.assertRaises(smoke_museum.SessionAborted) as caught:
+            smoke_museum.run_scenes([first, second], 99, True, None, start)
+        runs = caught.exception.runs
+        self.assertIsInstance(caught.exception.error, TimeoutError)
+        self.assertEqual([(run['scene'], run['passed'], tiers.run_tier(run)) for run in runs],
+                         [('first', True, ''), ('second', False, tiers.FLOOR)])
+        rows = flakes.rows_from_runs(runs, 'c', 's', 'r.json')
+        self.assertEqual([(row['scene'], row['passed'], row['tier']) for row in rows],
+                         [('first', True, ''), ('second', False, 'FLOOR')])
+        self.assertTrue(rows[1]['reasons'][0].startswith('session aborted'))
+        table = smoke_museum.tally(runs, [], True, lambda scene, reasons: self.fail('FLOOR must not ask main'))
+        self.assertEqual((table['first']['label'], table['second']['label']), ('', 'NEW'))
         self.assertEqual(smoke_known.exit_code(table.values()), 1)
 
     def test_a_repeat_series_is_not_rerun(self):

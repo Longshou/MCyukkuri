@@ -21,7 +21,7 @@ FLOOR_CHECKS = frozenset({'ORPHAN', 'SPAWN', 'FATE', 'LEDGER', 'PROGRESS'})
 
 def classify_reason(reason):
     """The tier of a failure reason key, for runs recorded before the tier was stored with the failure."""
-    return FLOOR if reason.startswith('fate ') or reason == 'empty log' or reason in FLOOR_CHECKS else PATH
+    return FLOOR if reason.startswith(('fate ', 'session aborted')) or reason == 'empty log' or reason in FLOOR_CHECKS else PATH
 
 
 def run_tier(run):

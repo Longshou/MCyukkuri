@@ -721,29 +721,72 @@ def sprint_build(st, step=200, limit=30):
         server.sprint(st, step)
 
 
+class SessionAborted(RuntimeError):
+    """A setup or RCON error that stopped a session after some scenes had finished: ``runs`` are the completed runs plus
+    one FLOOR failure for the scene that was being attempted, so the caller can still judge, record and ledger them."""
+
+    def __init__(self, runs, error):
+        super().__init__(str(error))
+        self.runs, self.error = runs, error
+
+
+def aborted_run(scene, index, seed, error):
+    """The FLOOR failure of a scene whose run the server error cut short."""
+    reason = f'session aborted: {type(error).__name__}'
+    text = f'{reason}: {error}'
+    return dict(scene=scene.id, index=index, log='', passed=False, seed=seed, rerun='', observations='', checks={},
+                reasons=[reason], problems=[text], failures=[[reason, text, tiers.FLOOR]], aborted=str(error))
+
+
 def run_scenes(scenes, session_seed, rerun, stop, start):
     """The runs of one session: every scene in order (repeats included), then, with ``rerun``, more runs of each scene that
     failed PATH only (``smoke_tiers.pending_reruns``) until it has two passes or two failures. ``start(scene, index, seed)``
-    begins one run and returns its future; a rerun takes the next run index, so its seed (``run_seed``) and log are new."""
-    futures = []
+    begins one run and returns its future; a rerun takes the next run index, so its seed (``run_seed``) and log are new.
+    A server error raises ``SessionAborted`` carrying every run completed so far and a FLOOR run for the attempted scene."""
+    results = []
+
+    def collect(futures):
+        """Finish ``futures`` (scene, index, seed, future) into ``results``; on an error keep what finished and abort."""
+        for position, (scene, index, seed, future) in enumerate(futures):
+            try:
+                results.append(future.result())
+            except Exception as error:
+                for _, _, _, later in futures[position + 1:]:
+                    try:
+                        results.append(later.result())
+                    except Exception:
+                        pass
+                results.append(aborted_run(scene, index, seed, error))
+                raise SessionAborted(results, error) from error
+
+    def launch(batch):
+        futures = []
+        for scene, index in batch:
+            seed = run_seed(session_seed, index)
+            try:
+                futures.append((scene, index, seed, start(scene, index, seed)))
+            except Exception as error:
+                collect(futures)  # an earlier scene's own failure is reported first
+                results.append(aborted_run(scene, index, seed, error))
+                raise SessionAborted(results, error) from error
+        collect(futures)
+
+    batch = []
     for index, scene in enumerate(scenes, 1):
         reason = stop() if stop else None
         if reason:
             print(f'Stopping before {scene.id}: {reason}', flush=True)
             break
-        futures.append(start(scene, index, run_seed(session_seed, index)))
-    results = [future.result() for future in futures]
+        batch.append((scene, index))
+    launch(batch)
     while rerun:
         pending = tiers.pending_reruns(results, dict.fromkeys(scenes))
         if not pending:
             break
-        futures = []
         for scene in pending:
-            index = len(results) + len(futures) + 1
             print(f'RERUN {scene.id}: failed its own expectations only; run {sum(run["scene"] == scene.id for run in results) + 1} '
                   f'with a new seed (automatic, at most {tiers.MAX_RUNS} runs)', flush=True)
-            futures.append(start(scene, index, run_seed(session_seed, index)))
-        results += [future.result() for future in futures]
+        launch([(scene, len(results) + position + 1) for position, scene in enumerate(pending)])
     return results
 
 
@@ -824,11 +867,11 @@ def print_table(table, title):
         print(f'  FLAKY: {flaky}; MAIN-FLAKY: {main_flaky}; Known failures: {known} scene(s); NEW failures: {new} scene(s)', flush=True)
 
 
-def record_runs(source, commit, dirty, repeat, table, results):
+def record_runs(source, commit, dirty, repeat, table, results, aborted=None):
     RESULTS.mkdir(parents=True, exist_ok=True)
     record = RESULTS / f'{commit}-{time.strftime("%Y%m%d-%H%M%S")}-{secrets.token_hex(3)}.json'
     record.write_text(json.dumps(dict(commit=commit, dirty=dirty, source=str(source), checker=fate.CHECKER, repeat=repeat,
-                                      scenes=table, runs=results), indent=2, ensure_ascii=False), encoding='utf-8')
+                                      scenes=table, runs=results, aborted=None if aborted is None else str(aborted)), indent=2, ensure_ascii=False), encoding='utf-8')
     print(f'Results written to {record}', flush=True)
     smoke_flakes.append(smoke_flakes.rows_from_runs(results, commit, source, record, dirty), dedupe=True)
 
@@ -904,12 +947,18 @@ def baseline(commit, ids, args, stop=None):
             scenes = [available[sid] for turn in range(max(need.values(), default=0)) for sid in need if need[sid] > turn]
             for scene in scenes:
                 fate.check_allowances(scene.smoke.get('allow_fate', ()))
-            results = session(tree, True, builder, scenes, args, f'baseline {commit[:9]}', stop) if scenes else []
+            aborted = None
+            try:
+                results = session(tree, True, builder, scenes, args, f'baseline {commit[:9]}', stop) if scenes else []
+            except SessionAborted as abort:
+                results, aborted = abort.runs, abort.error
         finally:
             shutil.rmtree(tree)
         table = tally(results, smoke_known.issues())
         if results:
-            record_runs(tree, commit, False, args.repeat, table, results)
+            record_runs(tree, commit, False, args.repeat, table, results, aborted)
+        if aborted is not None:
+            raise aborted  # the cached baseline keeps only its earlier counts
         for sid, row in table.items():
             if have(sid):
                 old = data['scenes'][sid]
@@ -1005,8 +1054,13 @@ def main():
         baselines = baseline_rows(git(source, 'rev-parse', '--verify', '--quiet', 'origin/main'))
     except subprocess.CalledProcessError:  # a Colab job's tree can carry no main ref
         baselines = {}
-    results = session(source, args.worktree is not None, builder, [scene for _ in range(args.repeat) for scene in selected],
-                      args, label, rerun=rerun)
+    aborted = None
+    try:
+        results = session(source, args.worktree is not None, builder, [scene for _ in range(args.repeat) for scene in selected],
+                          args, label, rerun=rerun)
+    except SessionAborted as abort:  # keep what finished and the attempted scene's FLOOR failure, then still fail fatally
+        results, aborted = abort.runs, abort.error
+        print(f'SESSION ABORTED: {aborted}; judging the {len(results)} run(s) recorded so far', flush=True)
     # The ledger is read before this invocation's own runs are appended, so a run never excuses itself as main's flake.
     table = tally(results, ledger, rerun, smoke_flakes.MainLookup())
     print_table(table, f'Results {commit[:9]}{" with uncommitted changes" if dirty else ""} (fate checker {fate.CHECKER}):')
@@ -1016,7 +1070,9 @@ def main():
         for entry_id in smoke_known.fixed(ledger, sid, row['passed'] == row['runs'], row['checks']):
             print(f'FIXED?({entry_id}) {sid}: passed without this known failure; delete the entry if it stays fixed',
                   flush=True)
-    record_runs(source, commit, dirty, args.repeat, table, results)
+    record_runs(source, commit, dirty, args.repeat, table, results, aborted)
+    if aborted is not None:
+        raise aborted
     comparison_ok = compare(source, args, table) if args.compare else True
     return smoke_known.exit_code(table.values(), args.strict) if comparison_ok else 1
 
