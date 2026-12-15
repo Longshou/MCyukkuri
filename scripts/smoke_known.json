@@ -272,6 +272,14 @@
       "check": null,
       "todo": "den_family：母油出生点离遗体 2.6–2.8 格已在 FamilyTableau 站位 0.7 格内，哀悼接近同一 tick 以 arrived 结束，距离没有缩短，检查要求严格缩短（colab-20261215-124126-9332 run 6，复跑 run 3）；走的是 EmotionCourse.GriefFocus，与尸臭回避无关。",
       "since": null
+    },
+    {
+      "id": "49",
+      "scene": "hat_headcount",
+      "signature": "^missing /\\\\\\[aquatic\\\\\\]\\[\\^\\\\n\\]\\*uuid=(?:2c7b2e1c-7e34-4bfa-42fc-8b3784ca92ea|486fcb3e-0a05-af79-5946-764a1e2b456a) \\[\\^\\\\n\\]\\* set_out complete/$",
+      "check": null,
+      "todo": "主线 784ac20cd 与水上登陆分支同用会话种子 4242，各通过 5/6（colab-20261215-125541-8e8b 第 6 局、colab-20261215-124728-06a4 第 2 局）。两位亲油的 set_out 等幼体登船满 300 tick 后以 EXHAUSTED NO_PROGRESS 结束，缺 set_out complete。主线幼体在亲油结束出航后 18 tick 才登船。",
+      "since": "784ac20cd"
     }
   ]
 }
