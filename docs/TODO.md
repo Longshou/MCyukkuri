@@ -110,7 +110,7 @@
 
 - 情绪渐进平复与演出衔接（CL-06，FM-32 `birth_family_ring`、FM-33 `birth_family_ring_near`）：部分接入。11-29：「需要梳理过一遍现在的内容，之前说的情绪渐进平复 演出前后衔接等 感觉没有全部做好」（CL-06 无答可接受）。缺口：反应与活动脸先后未冒烟。修法（d802f1bb2、87223d7d2、9ea3294f0）：`EmotionCourse` 起因解除与闭眼平复链、`FamilyTableau` 分娩围圈与临终围观、过渡基线 106→12。
 
-- 走散寻亲（`family_search`、`family_search_pane`）：部分接入（`wp-family-search-r5` 待合入）。亲油按自己的目击与记忆决定寻找（有目击宽限，幼体在别家照看下不算走失）、玻璃前轮流呼唤与应答、撞碎玻璃板后团聚；`family_search` 已通过，合入卡在偶发守卫场景，`birth_family_ring_near` 修法进行中。
+- 走散寻亲（`family_search`、`family_search_pane`）：已接入待试玩（12-15 `wp-family-search-r5`）。亲油按自己的目击与记忆决定寻找（有目击宽限，幼体在别家照看下不算走失）、玻璃前轮流呼唤与应答、撞碎玻璃板后团聚。修法：寻亲判断改走共享感知层的玻璃视线与亲油自己的记忆（`FamilySearchPolicy`、`GlassVigil`），安慰接触即算团聚（`wp-family-search-r5`）→ 冒烟 `family_search` 3/3、`family_search_pane` 1/3（已知 29：孩子未站到位就被救出，时机问题）。
 
 - 严寒低温僵直与复温（FG-22 `cold_stiff_negative`、FG-23 `cold_stiff_mined`、FG-24 `cold_stiff_witness`）：已接入待试玩（11-27 裁决[设定差异](../wiki/hakkei-reference/lore/conflicts.md#用户已裁决的边界2026-11-27) R5；设计 `.local/refactor/designs/cold-stiff.md`）。严寒致死前短时方块化僵直（挖碎无遗体，拾起温暖复温）。12-08：「缺乏过度，衔接突兀。明明有受冻的表情和发抖动作等不使用。从挨冻到冻僵冰封中间应该有递进关系，跳跃过大。」「没看出伴侣悲痛的演出，直接逃跑了。」「没看出来暖处不冻僵在哪 演示没有看出」。修法（ea7544824）：受冻递进、目击先悲痛再逃；`ColdStiffness` 并入 `inert()`、冰壳与三段片段（84b2d26cf、e7674be43、74f20ea26）。
 
