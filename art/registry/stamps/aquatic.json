@@ -79,7 +79,7 @@
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli/ReviewProps.java": "1c4725fef30960498465f4ca4826db00504cae4d",
     "standards/yukkuri-library/body-standard/features/marisa-single-braid/check_runtime_clearance.py": "f82c85418875a03bb3692ba45d5138bdfe52212e",
     "standards/yukkuri-library/interactions/braid-water-rescue/author.py": "8c75d72815692d574414af8bfe7bad8ff6735268",
-    "standards/yukkuri-library/motions/variants/contact-safe/author.py": "afc1313979dde5449e91f87d748ce30f8576a0a2",
+    "standards/yukkuri-library/motions/variants/contact-safe/author.py": "bd2d7bf22cb8095d13a537f82053b588b3785249",
     "standards/yukkuri-library/motions/variants/contact-safe/braid_chain.py": "cc4afdcad5f7e8c52363047d43d9507609b7b4e1",
     "standards/yukkuri-library/motions/variants/lore/aquatic_tools.py": "4e6cf97279d8dae97eae5eb3cf0933b0de269608",
     "standards/yukkuri-library/motions/variants/lore/author.py": "821e268831592d424ec82b73839a9666a7bc0d59",
@@ -146,7 +146,7 @@
   ],
   "reads": {
     "files": {
-      "scripts/export_motion_corrections.py": "5cd9d967ae08cea687fa8ad7f4f27f48cc6c963a",
+      "scripts/export_motion_corrections.py": "0b7150964210efd5b43abb0cdf65bb20529e172b",
       "src/main/resources/assets/mcyukkuri/textures/entity/alice/neutral.png": "d85a217e14a27d44bebd1c83e444d3114fb680bb",
       "src/main/resources/assets/mcyukkuri/textures/entity/chen/neutral.png": "efaf9ce874b5b00f1c2e98604f8ff933db211d82",
       "src/main/resources/assets/mcyukkuri/textures/entity/chen_longtail/neutral.png": "0c0968c25003e6f9faddb68d480e11e8058e40e0",
@@ -248,6 +248,6 @@
     "texture_names": "05c3e54b0a077701f4cca4ddaba312ecd573ae5baf53885f64164da905ad2400"
   },
   "output_slices": {
-    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "dbe59f3e64d3b7b4e46b6b52029e6db478bf4777e69de9ce8d29b6a872c00cea"
+    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "9820961ac3db4ae65092c3981e5623ed70c033f1fe220bd532f1bc368a4ed26e"
   }
 }

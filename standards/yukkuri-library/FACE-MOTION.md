@@ -35,7 +35,7 @@
 
 ## 已踩过的坑
 
-- [方块鼓腮试模](drafts/cheek-model/README.md)在完全鼓起时避开了灵梦的发饰，`puff_teary` 中途回缩到约 1.2 秒时，发饰下沿却碰到腮帮外侧。把最外一级的后缘往前收，保留正面宽度。含泪噗咕还会换成 `impact_teary` 和 `side_teary`，斜侧面要一起看泪池下缘。
+- 噗咕沿用身体整体膨胀的动作。单独鼓起的腮部在回缩时容易下移，斜侧面能看到它与身体分离。核对 `puff`、`puff_open`、`puff_teary` 时要看完整的吸气、保持和回落过程。
 
 - 受惊 `afraid` 先张嘴 10 tick，再停在闭嘴发颤的 `afraid_b`。这类只在起始张嘴的脸用注册表的 `hold_last`，按本次连续显示的时间换帧，不能按世界时钟循环。缩身 `behavior_cower` 用 `cower` 片段，先挤眼抿嘴 `squeezed_frown`，再张嘴抽泣 `squeezed_sob`，不改原来的落泪帧。
 

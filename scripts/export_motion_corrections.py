@@ -97,8 +97,8 @@ def main():
         return
     if only and not args.update_only:
         return
-    manifest = {'status': 'pending_user_review', 'geometry_modified': False, 'runtime_morph_geometry_modified': True,
-                'geometry_note': 'Puff clips add paired cheek caps to the root swell.',
+    manifest = {'status': 'pending_user_review', 'geometry_modified': False, 'runtime_morph_geometry_modified': False,
+                'geometry_note': 'The whole-body puff is a root transform clip.',
                 'recipe': rel(SOURCE/'recipe.json'), 'recipe_sha256': sha(SOURCE/'recipe.json'),
                 'author': rel(SOURCE/'author.py'), 'author_sha256': sha(SOURCE/'author.py'),
                 'braid_chain': rel(SOURCE/'braid_chain.py'), 'braid_chain_sha256': sha(SOURCE/'braid_chain.py'),

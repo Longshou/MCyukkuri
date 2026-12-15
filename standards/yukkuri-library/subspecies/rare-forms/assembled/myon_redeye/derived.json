@@ -10,7 +10,7 @@
   "status": "pending_confirmation",
   "basis": "wiki species/myon L05《赤い眼のみょん》：红眼个体遭群落迷信；DEVELOPMENT_PLAN 4.2 红眼作为稀有外观",
   "operations": {
-    "recoloured_eye_pixels": 7200
+    "recoloured_eye_pixels": 7210
   },
   "textures": {
     "afraid": "79a8057ea3102e351d66f537cde00566f1b804ac63a0e5b66f8233f9f569870a",
@@ -71,7 +71,7 @@
     "licking": "fe2597981757f956629428236d2a12bb93065d57d7dfe6755a826db06239abc0",
     "look_down": "8ffcd6d29c82d01d36722f1a947800376f91556d21a81bed90c2b7120f5d3396",
     "mouth_full": "c810df5fbd0ce5a423f88352a873a2965a8e1cf55f60f77003e66290730ab2b6",
-    "mouth_full_worried": "9dff6c2ff4e5b276293d24f35af3cd518917a1da58b5c5ce487f657d544d05dd",
+    "mouth_full_worried": "c128b55e09bba75ee0e5dad8cef746e5c312134b49db7d166d4549874ce35433",
     "neutral": "8d391a083eb936277858eb5b5b9c7402864e5a54263a779ab331c2bce72ce85c",
     "non_yukkuri_rave": "e975699e91b47fb134d059f1738aa200c47d035da0ed8a54f6fed7bf9f4eb2aa",
     "old_dead": "96aa67c667f4a232130a087753a111e3b88ef65dc5d1cf67b103f5d291d757d6",
@@ -87,10 +87,10 @@
     "puff": "f5b1b5843465ba3e0a46689b4934f76760a7658f735b7e6e1743218e1e3ee1c4",
     "puff_open": "cb86b62f4351ad3b91fce9a33f4513bd842d1b576edd26d5b348e1896b837fc6",
     "puff_teary": "821a4dbfaa6e2136ae05a1c7ba79f4f85c70cb5f670c4131825c8654fcc33e31",
-    "pursed": "6596e9132b2550a4ad571f59f6a4794cedc35e3afc59519d05c0199fa0fe45c2",
+    "pursed": "a7f4196ad0aaf2401ec4d870d0b0de64583c18a2edc177046b81c56a1e5df48e",
     "sad": "6575c728a58d3be8dc54f85301bc9d85278d0d25c2c021b9aca06f0971211d14",
     "satisfied": "8c0cc8341d2b9b053e0bc0f327adb09bf65ffb6f29d6c1f81bf20127c1161246",
-    "shy_peek": "116af9dbc9dc669371c792b57852dad09487918929787c96c806ed62dc39e26c",
+    "shy_peek": "5ae4e9b70f84af33e89c28e3d2ddde06d286119415a2931128cb565dd641751a",
     "side_teary": "701576167d29222d6f408752d5cb0d93437ad2766df22a31d1eaf45d4e6236c4",
     "side_teary_b": "2b87c99ea4615f62ceff9d8aab298917d625373f21453a3db309c9be0c3fe716",
     "sleep": "04dbd7007813bb200a4ec75aa5580edc7b68623858df8d34cc64c318f1b35ad5",

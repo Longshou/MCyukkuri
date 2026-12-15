@@ -5,14 +5,14 @@
   "recipe": {
     "source": "tools/author_face_unify.py",
     "base": "mouth_full",
-    "note": "Blank white eyes, raised inner brows and a tight downturned lip against one full cheek"
+    "note": "Blank white eyes and raised inner brows above the same closed lip as mouth_full"
   },
   "parts": {
     "face_eye_left": "expressions/parts/8b678087ea009dbded48.png",
     "face_eye_right": "expressions/parts/8b678087ea009dbded48.png",
     "face_brow_left": "expressions/parts/524929e12e945740e4cd.png",
     "face_brow_right": "expressions/parts/c12277f033612721d930.png",
-    "face_mouth": "expressions/parts/3d51d48b06158fddbe70.png",
+    "face_mouth": "expressions/parts/75895f20439994b493f3.png",
     "face_blush_left": "expressions/parts/83cd598f7e2b72f72b9b.png",
     "face_blush_right": "expressions/parts/bd95916065ebe3bd678c.png",
     "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
@@ -27,7 +27,7 @@
   "review_pair": null,
   "review_decision": {
     "status": "accepted",
-    "date": "2026-12-10",
-    "note": "WT-26 用户明确要求危急含着孩子时换用焦急眉，复用 mouth_full 嘴与 teary 焦急眉"
+    "date": "2026-12-16",
+    "note": "用户通过第六轮焦急含食，沿用普通含食的嘴，保留白眼和焦急眉。"
   }
 }

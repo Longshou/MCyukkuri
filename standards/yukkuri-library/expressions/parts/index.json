@@ -95,6 +95,14 @@
     ],
     "sha256": "1890bec72eaae44508bfb49d94c048e186fc38a6271be559f0edfa743aa980bc"
   },
+  "1defe93861b6c9d7cc80": {
+    "path": "expressions/parts/1defe93861b6c9d7cc80.png",
+    "size": [
+      14,
+      12
+    ],
+    "sha256": "299964c6805a696d62ee55ba56f079767eeeca472daaa811bdd9c7f879cbd014"
+  },
   "1ee8538b4107938458f7": {
     "path": "expressions/parts/1ee8538b4107938458f7.png",
     "size": [
@@ -102,14 +110,6 @@
       16
     ],
     "sha256": "27fcda7c2f69f62b43402eaab055f4c9dd7d43686cdfb422073294c6b13a0131"
-  },
-  "210c101ca07dcf2270c9": {
-    "path": "expressions/parts/210c101ca07dcf2270c9.png",
-    "size": [
-      14,
-      12
-    ],
-    "sha256": "a4bdbbfcd4f42b732aa685f282c1ff018cb45de5d59ccd509b3d505f489b7698"
   },
   "2209438ee68cdc39944a": {
     "path": "expressions/parts/2209438ee68cdc39944a.png",
@@ -287,14 +287,6 @@
     ],
     "sha256": "2f3614e98641cf1cf7d6fd51beb398273a9758b2fdac888e0a91992d022b189c"
   },
-  "3d51d48b06158fddbe70": {
-    "path": "expressions/parts/3d51d48b06158fddbe70.png",
-    "size": [
-      14,
-      12
-    ],
-    "sha256": "00d268a8bc1c25f67397a526d423bd36fe185fc69d4445b28b13b2c6fdf17ad8"
-  },
   "3d8720d5010ffa20faa7": {
     "path": "expressions/parts/3d8720d5010ffa20faa7.png",
     "size": [
@@ -342,14 +334,6 @@
       12
     ],
     "sha256": "6c88d1771a9bf796cc3835a48030c807234d8dc7c5c1892ce7dee441ee2e53b7"
-  },
-  "44b037aba61db67056af": {
-    "path": "expressions/parts/44b037aba61db67056af.png",
-    "size": [
-      15,
-      12
-    ],
-    "sha256": "43b3702d7a0b20793acc8c2f8cef3a718ca033d2eb3f6c7e87b2338eb96a89a1"
   },
   "4556ba6094eb038a55de": {
     "path": "expressions/parts/4556ba6094eb038a55de.png",
@@ -550,6 +534,14 @@
       12
     ],
     "sha256": "6b26a19b89ebe71df2d3d5d9683c3efd3e5ede1573f598a7e5a4be42cd6488eb"
+  },
+  "6d15efbba2592d0edceb": {
+    "path": "expressions/parts/6d15efbba2592d0edceb.png",
+    "size": [
+      15,
+      12
+    ],
+    "sha256": "4a2332e189b90858685028e1c7344c6618836abbf4a4b56d86b179132bfd4466"
   },
   "6eeb830953629eed09c1": {
     "path": "expressions/parts/6eeb830953629eed09c1.png",

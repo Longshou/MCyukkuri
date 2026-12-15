@@ -8,8 +8,8 @@
     "note": "bashful peek: sidelong glance, relaxed brows, deep cheek flush, small gentle smile"
   },
   "parts": {
-    "face_eye_left": "expressions/parts/44b037aba61db67056af.png",
-    "face_eye_right": "expressions/parts/44b037aba61db67056af.png",
+    "face_eye_left": "expressions/parts/6d15efbba2592d0edceb.png",
+    "face_eye_right": "expressions/parts/6d15efbba2592d0edceb.png",
     "face_brow_left": "expressions/parts/9130e65ac17f97e8f4f2.png",
     "face_brow_right": "expressions/parts/7b11ed6965bd64548cc5.png",
     "face_mouth": "expressions/parts/cb8fddacf473eceb78cd.png",
@@ -27,6 +27,6 @@
   "review_pair": null,
   "review_decision": {
     "status": "accepted",
-    "date": "2026-11-16"
+    "date": "2026-12-16"
   }
 }

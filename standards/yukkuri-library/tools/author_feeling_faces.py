@@ -49,9 +49,9 @@ ART = {
                  '...ABBBCCCCA...', '...ABBBCBCCA...', '...ABBBCCCCA...', '...ABBBCCCCA...', '....ABBCCCA....',
                  '.....AEEEA.....', '......AAA......'],
     # Keep the neutral eye silhouette. Both irises turn towards the same side.
-    'eye_peek': ['...............', '...............', '......AAA......', '.....BBCCA.....',
-                 '....BBBCCCA....', '...ABBBCCBCA...', '...ABBBCCCCA...', '...ABBCCCCCA...',
-                 '...ABBCCCCCA...', '....ABCCCDA....', '.....BEEEA.....', '......AAA......'],
+    'eye_peek': ['...............', '...............', '......AAA......', '.....ACCCA.....',
+                 '....ACCBBCA....', '...ABBCCBBCA...', '...ABBCCCCCA...', '...ABBCCCCCA...',
+                 '...ABCCCCCCA...', '....ACCCCDA....', '.....EEEEA.....', '......AAA......'],
     # Shy / ashamed downcast eye: soft rounded 9x10 neutral-style top and bottom curve, looking gently downward.
     'eye_shy_down': ['...............', '...............', '.....AAAAA.....', '....ABBBBBA....', '...ABBBBBBBA...',
                      '...ABCCCCCBA...', '...ACBBCCCCA...', '...ACCCCCCCA...', '...ACCCCCCCA...', '...ACCCCCCDA...',
@@ -226,7 +226,7 @@ def outputs():
             recipe = dict(source='tools/author_feeling_faces.py', base=base, note=note)
             art_note = 'Project design; drawn on the standard part grid'
             decision = (dict(status='accepted', note='WT-32 standard slot, pending user review')
-                        if ident in GLARES else dict(status='accepted', date='2026-11-16'))
+                        if ident in GLARES else dict(status='accepted', date='2026-12-16' if ident == 'shy_peek' else '2026-11-16'))
         preset = dict(id=ident, label=label, group=group, recipe=recipe, parts=chosen, sources=[],
                       status='accepted', art=art_note, aliases=[], origin='project design', review_pair=None,
                       review_decision=decision)

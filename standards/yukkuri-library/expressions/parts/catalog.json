@@ -926,8 +926,8 @@
   "eye.peek": {
    "slot": "eye",
    "files": [
-    "44b037aba61db67056af",
-    "44b037aba61db67056af"
+    "6d15efbba2592d0edceb",
+    "6d15efbba2592d0edceb"
    ],
    "fits": [
     "bashful"
@@ -1345,28 +1345,6 @@
     "terror"
    ],
    "desc": "sealed lip ending against a single curved cheek for holding or tasting food"
-  },
-  "mouth.cheek_worried": {
-   "slot": "mouth",
-   "files": [
-    "3d51d48b06158fddbe70"
-   ],
-   "fits": [
-    "hold"
-   ],
-   "intensity": [
-    0,
-    0
-   ],
-   "forbid": [
-    "dead",
-    "dying",
-    "grief",
-    "rage",
-    "rapture",
-    "terror"
-   ],
-   "desc": "downturned lip braced against a full cheek during urgent carry"
   },
   "mouth.chew": {
    "slot": "mouth",
@@ -1986,7 +1964,7 @@
   "mouth.pursed": {
    "slot": "mouth",
    "files": [
-    "210c101ca07dcf2270c9"
+    "1defe93861b6c9d7cc80"
    ],
    "fits": [
     "effort",
@@ -2007,7 +1985,7 @@
     "plain",
     "playful"
    ],
-   "desc": "short flat seam of tightly pressed lips for effort"
+   "desc": "short double bend where the lips press together for effort"
   },
   "mouth.small_arch_frown": {
    "slot": "mouth",

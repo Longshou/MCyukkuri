@@ -377,7 +377,7 @@
       "code": "N053",
       "label": "睁眼抿嘴",
       "preset": "expressions/presets/pursed.json",
-      "note": "replaced old pursed mouth with closed-eye puff mouth part (6f9e17f8ec, #805044) and puff face_mouth geometry_offsets per user decision (2026-12-09)"
+      "note": "用户通过短折线抿嘴，保留原嘴部偏移（face-mouths-r6，2026-12-16）"
     },
     {
       "id": "chewing",
@@ -593,7 +593,8 @@
       "id": "shy_peek",
       "code": "F07",
       "label": "害羞偷看",
-      "preset": "expressions/presets/shy_peek.json"
+      "preset": "expressions/presets/shy_peek.json",
+      "note": "用户通过侧边眼白和独立高光的偷看眼神（face-mouths-r6，2026-12-16）"
     },
     {
       "id": "distaste_grimace",
@@ -656,7 +657,7 @@
       "code": "F18",
       "label": "焦急含食",
       "preset": "expressions/presets/mouth_full_worried.json",
-      "note": "WT-26 worried-brow variant of mouth_full (brow.worry_calm e77797ddf6/2209438ee6 + mouth.cheek_stuffed 75895f2043, 2026-12-10)"
+      "note": "用户通过白眼、焦急眉与普通含食共用的闭嘴部件（face-mouths-r6，2026-12-16）"
     },
     {
       "id": "crooked_sneer",
@@ -859,7 +860,7 @@
     "expressions/presets/puff.json": "e3c611bbd9010388a61ce4bb135f2dbb84f7cd71798b0600761d49ea09f38a9c",
     "expressions/presets/puff_open.json": "9d4f8b005a324ac039008e7daf112dc6a3478332439dd9affea0341fcabf8c8e",
     "expressions/presets/puff_teary.json": "1e776fe893c5ba77d3ca954e75f9baaf1eebf81ba86f6242edea2cd8681260fe",
-    "expressions/presets/pursed.json": "bd45b50f95f425ca3ea0fe76c5ef030cbec021e4b92e1651f286ceac2b3bf9d5",
+    "expressions/presets/pursed.json": "b6fb4720a4ea834d892b29c30e037e6dff774ed98d16d00f0025527090fd81a1",
     "expressions/presets/satisfied.json": "fcb716ecf4c70cbbbbbc298261b1f2d3d20bd9aa6578d38af56620c2656faac9",
     "expressions/presets/side_teary.json": "55d34686d9e425eb4b8d7544e32a29189660bca16245fe950fb5230692765af3",
     "expressions/presets/side_teary_b.json": "0d51f21f4ed3a577c190ea04d6a4934c41f8edcc0d27dde4e6ed5c855db33920",
@@ -954,7 +955,7 @@
     "expressions/parts/42bd732f490457809141.png": "b01de433830da9376f93c46beb660557df38a1f135d1c1d429efa740d907bd73",
     "expressions/parts/a0d5c43f4c6629d15b18.png": "29e18554f9ec426d4415876a82783858c7761fc3cefbaaf6b0a670e12ad78414",
     "expressions/parts/659797c3c8ce97f821cb.png": "2ca38efe23abe1f8432553c5059d20f4633b1f3780582a3f5860e910ea6ba26b",
-    "expressions/thumbnails/pursed.png": "acef0aabe15f89fe61c017982dbaa70ed48484bcaae3e98bb949a6000a8fd246"
+    "expressions/thumbnails/pursed.png": "f6455c8930f1f94126e1da04e39f9afd1520447073da1f02a18bc12008f1529c"
   },
   "exports": {
     "assembled/alice/index.html": "b961aa40dc7b51ea1276104cc88fdd30d6da16908d3a04c186f82269316c17a3",
@@ -1521,7 +1522,7 @@
     "expressions/thumbnails/puff.png": "25d23702f1bc668c2a67d0c59dd259db9b394a3c7b03ef75904393e88358291e",
     "expressions/thumbnails/puff_open.png": "4e91c1d2c0aca68bde1f126aacb462824f49c50feafd9655a92278554884e876",
     "expressions/thumbnails/puff_teary.png": "795bfc5d20265c47d581e1399ac36eabce30326e131785e6f8b1bff4854b60b5",
-    "expressions/thumbnails/pursed.png": "acef0aabe15f89fe61c017982dbaa70ed48484bcaae3e98bb949a6000a8fd246",
+    "expressions/thumbnails/pursed.png": "f6455c8930f1f94126e1da04e39f9afd1520447073da1f02a18bc12008f1529c",
     "expressions/thumbnails/satisfied.png": "b222dcc1dbd8db2fdd8c59bf401485b547924b44a483c23d9f87f2e71ecd1283",
     "expressions/thumbnails/side_teary.png": "621f7e72a7bda61beb9429b756c3b4a866bbc4a52551667aefa5ee11663e86b6",
     "expressions/thumbnails/side_teary_b.png": "74c42ba1fbfc395ade2cbf02935aba999894ef77682780f7cf15893f6162327d",
@@ -1561,7 +1562,11 @@
   ],
   "baseline": "archive/expression-standard-2026-09-12/before.json",
   "file_sha256": {
-    "expressions/presets/mouth_full_worried.json": "7bd2f4904afc669d2ba85cbd626cb71e217b0ba0effaf82f7936ac523e15db16",
-    "expressions/thumbnails/mouth_full_worried.png": "c8bab2e2ff683aa1c8c1fbb5653c41a274a6006d5cfd2c50bc7eff5a3b8c58da"
+    "expressions/parts/1defe93861b6c9d7cc80.png": "299964c6805a696d62ee55ba56f079767eeeca472daaa811bdd9c7f879cbd014",
+    "expressions/parts/6d15efbba2592d0edceb.png": "4a2332e189b90858685028e1c7344c6618836abbf4a4b56d86b179132bfd4466",
+    "expressions/presets/mouth_full_worried.json": "fb6240f2eeadf3cdce23ae75fc451bf186bc375687c56206c90ecbe78d5fea20",
+    "expressions/presets/shy_peek.json": "7d0c1e9906485fe1805afa6dfbe707998e838e26099763a45be0aa1b8ea946c4",
+    "expressions/thumbnails/mouth_full_worried.png": "07b4210b62eee25201305f3553ebaecb5264c50bd84fbf3146a13de857e6aace",
+    "expressions/thumbnails/shy_peek.png": "6084a28fb0dd5769e06a0eda0663876375fb9a5d969387119e38b44518ad837a"
   }
 }
