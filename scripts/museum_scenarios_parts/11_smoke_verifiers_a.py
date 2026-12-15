@@ -1211,10 +1211,12 @@ def _den_family_verify(log):
         return f'den family: expected one approach ending, saw {end}'
     result, remaining_text, yaw_error_text = end[0][1]
     remaining, yaw_error = float(remaining_text), float(yaw_error_text)
-    # FamilyTableau.slot holds the current spot when within 1 block of the target ring (0.4 + 0.4 + 0.3 + (1 - pull) * 1.4
-    # for two adults; +0.02 covers the 2-decimal log rounding of pull), so GriefFocus can end "arrived" on the same tick.
-    arrival_range = 1.1 + (1 - pull) * 1.4 + 1.02
-    closed = (0 <= remaining < distance) or (result == 'arrived' and 0 <= remaining <= distance <= arrival_range)
+    # FamilyTableau.slot holds within 1 block of the ring: half of each 0.8-wide adult, a 0.3 gap, and the pull offset.
+    # The logged pull rounds to hundredths (at most 0.005 * 1.4 blocks), with a little room for float body widths.
+    ring = 0.4 + 0.4 + 0.3 + (1 - pull) * 1.4
+    # GriefFocus can log the arrival after the mother finishes turning in place.
+    held = result == 'arrived' and remaining == distance and abs(distance - ring) <= 1.007001
+    closed = (0 <= remaining < distance) or held
     if not (closed and yaw_error <= 15):
         return f'den family: mother went from {distance} to {remaining} blocks with final yaw error {yaw_error}'
     # The family tableau (family/FamilyTableau): only a pull of 0.35 or more walks to the body.
@@ -1223,9 +1225,10 @@ def _den_family_verify(log):
 
     outings = events(mother, 'forage', r'begin role=FAMILY phase=OUT\b')
     departures = [tick for tick, _ in outings if tick > death_tick]
-    if any(tick < death_tick for tick, _ in outings):
-        # The same outing can resume at OUT, GATHER or BACK when grief pauses it mid-trip.
-        departures += [tick for tick, _ in events(mother, 'forage', r'goal active phase=(?:OUT|GATHER|BACK)\b') if tick > death_tick]
+    before_death = {tick for tick, _ in outings if tick < death_tick}
+    # ForageTrip logs elapsed from the start of this outing, including time spent paused by grief.
+    resumes = events(mother, 'forage', r'goal active phase=(?:OUT|GATHER|BACK) reason=\S+ carried=\d+ elapsed=(\d+)\b')
+    departures += [tick for tick, (elapsed,) in resumes if tick > death_tick and tick - int(elapsed) in before_death]
     departures.sort()
     if not departures:
         return 'den family: mother did not start or resume an outing after father death'

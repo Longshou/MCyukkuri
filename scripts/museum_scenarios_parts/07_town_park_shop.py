@@ -511,9 +511,8 @@ add('bully_strike', 'park', '蛮横的成体魔理沙欺负孩子灵梦（无布
     reads=[('读魔理沙', f'yukkuri status {sel("bully_thief")} raw'),
            ('读小灵梦', f'yukkuri status {sel("bully_victim")} raw')])
 
-# A compact 3x3 interior fenced patch centred on (8, 9): GroupInteractionGoal.space() admits a bout only on the centre
-# cell, where every standing point lies within 0.71 blocks of the diamond at (8.5, 9.5) — well inside the 0.975-block
-# mouth reach (ContactGeometry.inMouthReach) regardless of approach angle or cooldown roaming.
+# GroupInteractionGoal.space() allows bouts to start only in the centre cell of the 3x3 pen. Both actors therefore
+# start the bout within 0.71 blocks of the diamond at (8.5, 9.5), inside the adult's 0.975-block mouth reach.
 _TREASURE_PEN = [
     box(-2, 0, 3, 18, 3, 15, 'minecraft:air'),
     box(6, 0, 7, 10, 0, 7, 'minecraft:oak_fence'),
@@ -534,7 +533,7 @@ add('treasure_bully', 'park', '蛮横的魔理沙抢走小灵梦手里的钻石'
         yk('reimu', 8.28, 9, 'treasure_victim', uuid=uid('treasure_bully', 'treasure_victim'),
            stage='child', boldness=40, friendliness=60, self_control=70, yaw=90,
            label='小灵梦', extra=_SNATCH_CALM),
-        # The diamond lies flat between them at the centre of the 3x3 pen, within mouth reach from every bout stand.
+        # The diamond lies flat between them, within mouth reach from the bout's starting cell.
         kept_treasure('minecraft:diamond', 8.5, 9.5, uid('treasure_bully', 'treasure_victim')),
         f'yukkuri scenario relate {sel("treasure_thief")} {sel("treasure_victim")} -40',
     ], env=DAY, spot='pavilion', vantage=(8, 16, 180, 23),
