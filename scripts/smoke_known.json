@@ -264,6 +264,22 @@
       "check": null,
       "todo": "arc_lie：主线 35a28106d 1/3（colab 12-15 07:1x），与 arc_naive（#44）同为 wp-pres-faces（eecadf583）之后主人没在同一眼看见亲代与幼体、判定缺 lie_exposed；修复包 wp-fix-arc-naive 一并处理。",
       "since": "eecadf583"
+    },
+    {
+      "id": "47",
+      "scene": "den_family",
+      "signature": "^den family: no positive deposit from the mother after her departure$",
+      "check": null,
+      "todo": "den_family：场景开始时母油的外出已在归途（BACK），死亡打断后恢复并在哀悼期内交粮，检查只认死亡后的 OUT/GATHER 恢复，把之后的 sole_caregiver 外出当作出发却没等到交粮（colab-20261215-124126-9332 run 4 与同种子复跑均失败）；与尸臭回避无关（母油哀悼期内没有 AVOID）。",
+      "since": null
+    },
+    {
+      "id": "48",
+      "scene": "den_family",
+      "signature": "^den family: mother went from \\S+ to \\S+ blocks with final yaw error \\S+$",
+      "check": null,
+      "todo": "den_family：母油出生点离遗体 2.6–2.8 格已在 FamilyTableau 站位 0.7 格内，哀悼接近同一 tick 以 arrived 结束，距离没有缩短，检查要求严格缩短（colab-20261215-124126-9332 run 6，复跑 run 3）；走的是 EmotionCourse.GriefFocus，与尸臭回避无关。",
+      "since": null
     }
   ]
 }
