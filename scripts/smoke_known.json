@@ -242,14 +242,6 @@
       "since": "3406c230e"
     },
     {
-      "id": "40",
-      "scene": "hat_ferry",
-      "signature": "parent dismissed child=",
-      "check": null,
-      "todo": "hat_ferry：偶发 `[family] parent dismissed child ... reason=search_abandoned`（禁止行），主线 e4f6c66cb 1/2 同样出现（colab-20261214-050919-4802），与水上躲雨包无关，原因待查。",
-      "since": "e4f6c66cb"
-    },
-    {
       "id": "45",
       "scene": "pred_tease_pin",
       "signature": "^The pin never landed on its own child: [0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
