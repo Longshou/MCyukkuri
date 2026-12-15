@@ -350,7 +350,7 @@ add('family_search_pane', 'family', '走散亲子：撞碎玻璃板后重逢', '
         box(-2, 0, 3, 1, 1, 3, 'minecraft:iron_bars'),
         # The parent can drift a little while waiting for its first kin scan. Keep the child visible across that approach.
         box(-1, 0, 3, 1, 1, 3, 'minecraft:glass_pane'),
-        yk('marisa', 0, 7, 'pane_parent', uuid=_fsp['parent'], label='撞玻璃板的亲油', yaw=180, boldness=100, lead=True, **pair_ready()),
+        yk('marisa', 0, 9, 'pane_parent', uuid=_fsp['parent'], label='撞玻璃板的亲油', yaw=180, boldness=100, lead=True, **pair_ready()),
         yk('marisa', 0, 0, 'pane_child', uuid=_fsp['child'], label='窗内的子油', stage='child', boldness=0,
            kin=f'Mother:{uuid_nbt(_fsp["parent"])}', **pair_ready())],
     env=DAY, spot='hurt_kin', vantage=(0, 12, 180),

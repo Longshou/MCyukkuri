@@ -1371,6 +1371,10 @@ def arc_confession(log, trace, mother):
     ending = re.search(rf'uuid={mother} t=(\d+) [^\n]*penance end outcome=withdrew entrance=CONFESSION rule=secret_brood\b', log)
     if not ending or int(ending[1]) > int(end[1]):
         return f'The penance must end with withdrew inside the scene window by {end[1]}, got {ending and ending.groups()}'
+    # Guilt comes first: her calm child in the glass pen neither starts a lost-child clock nor draws her to the pane before the penance ends.
+    early = re.search(rf'uuid={mother} t=(\d+) [^\n]*(?:child search clock started|glass approach|glass vigil started)', log)
+    if early and int(early[1]) <= int(ending[1]):
+        return f'The mother turned to her penned child before the penance ended at {ending[1]}: {early[0][-60:]}'
     if beats[-1][1] != 'settle' or beats[-1][0] > int(end[1]):
         return f'The closing reaction (settle beat) must fall inside the scene window by {end[1]}, got {beats[-1][:2]}'
     shown = {row['st'].get('animation') for row in states if admit <= row['t'] <= withdraw}
@@ -1549,9 +1553,10 @@ for sid, title, description, traits, child_pos in (
         smoke.update(expect=[rf'uuid={mother_id} .*arc style={style}', rf'uuid={mother_id} .*arc spoke={line}\b',
                              *(rf'disqualified cause={cause} .*parent={_uuid_text(sid, role)} .*observed=40' for role in ('mother', 'father'))],
                      forbid=[rf'disqualified cause=(?!{cause}\b)', r'penance abandoned',
-                             *([r'arc cooldown', rf'uuid={mother_id} [^\n]*child search clock started'] if confess else []),
-                             # The glass pen holds her calm child in sight: guilt (the RULES duty) comes first, she never goes to the pane.
-                             *([rf'uuid={mother_id} [^\n]*(?:glass approach|glass vigil started)'] if sid == 'arc_confess' else [])],
+                             *([r'arc cooldown'] if confess else []),
+                             # The pen scene keeps these two for the confession itself (checked up to the penance end in arc_confession): once
+                             # she has withdrawn she wanders and may lose the pen's one-layer glass line, which starts an ordinary search.
+                             *([rf'uuid={mother_id} [^\n]*child search clock started'] if confess and sid != 'arc_confess' else [])],
                      verify=lambda log, line=line, cause=cause, mother=mother_id: arc_response(log, line, cause, mother))
         if confess:
             # The observer keeps facing the mother while she gets ready to come (as a player watching her would), so the
