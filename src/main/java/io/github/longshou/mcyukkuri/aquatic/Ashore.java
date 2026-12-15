@@ -733,6 +733,8 @@ final class Ashore implements Intent {
         if (purpose == Purpose.CALL) {
             owner.family().endBeckon();
             var child = callChild();
+            // the child she collected is counted before her next decision, not ticks later (the count runs every few ticks)
+            if (result == IntentRunner.Result.DONE) owner.family().headcount().refresh();
             GameplayLog.event(owner, "aquatic", "fetch ended result={} child={} aboard={} distance={}", result, calling,
                     child != null && child.isPassenger(), child == null ? -1 : Math.round(owner.distanceTo(child)));
             return;

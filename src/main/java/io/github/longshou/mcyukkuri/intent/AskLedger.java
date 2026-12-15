@@ -89,6 +89,21 @@ public final class AskLedger {
         return d != null && d.accepted() && !i.ended.containsKey(helper);
     }
 
+    /** It accepted, and its run ended without saving the faller (it ran out of ways, was lost or cut off): the incident may still be open,
+     *  so a new run is offered. Whether the facts changed is the drive's own failure check, so the same attempt is never repeated. */
+    public boolean retryable(String incident, UUID helper) {
+        var i = open.get(incident);
+        var d = i == null ? null : i.decided.get(helper);
+        var result = i == null ? null : i.ended.get(helper);
+        return d != null && d.accepted() && ("EXHAUSTED".equals(result) || "LOST".equals(result) || "INTERRUPTED".equals(result));
+    }
+
+    /** A new run of an accepted ask begins after an unsuccessful one: its end is told again. */
+    public void resumed(String incident, UUID helper) {
+        var i = find(incident);
+        if (i != null) i.ended.remove(helper);
+    }
+
     /** Accepted helpers with a decision still open for this incident. */
     public List<UUID> helpers(String incident) {
         var i = open.get(incident);
