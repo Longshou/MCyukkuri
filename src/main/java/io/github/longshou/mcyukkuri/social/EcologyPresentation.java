@@ -87,9 +87,15 @@ public final class EcologyPresentation {
                 perceived, e.forage().searchTicks(), e.forage().fruitlessSearch(), life.personality().temperament());
     }
 
+    /** The band look a body on a den raid wears instead of any hunger face (it is raiding the larder, not begging for it). */
+    private static String raidFace(YukkuriEntity e) {
+        return e.life().raidDen() == null ? "" : bandRestFace(e);
+    }
+
     /** Single hunger/food-search face resolver shared by search, idle-hungry and the HUNGER need tell. */
     public static String hungerFace(YukkuriEntity e) {
-        return HungerFace.resolve(hungerState(e));
+        String raid = raidFace(e);
+        return raid.isEmpty() ? HungerFace.resolve(hungerState(e)) : raid;
     }
 
     /**
@@ -102,6 +108,10 @@ public final class EcologyPresentation {
         boolean beg = Behaviors.FORAGE_BEG.equals(behavior) || Behaviors.FORAGE_BEG_TIMID.equals(behavior)
                 || Behaviors.FORAGE_BEG_WEARY.equals(behavior) || Behaviors.FORAGE_BEG_GIVEUP.equals(behavior);
         if (!beg && !Behaviors.FORAGE_SEEK.equals(behavior) && !Behaviors.SEEK_FOOD.equals(behavior)) return "";
+        // A raider on a den raid wears its band's fierce look while it charges and grabs, never the hungry drool of a beggar;
+        // this rides over the need tell and every other hunger-face fallback so no layer can repaint it.
+        String raid = raidFace(e);
+        if (!raid.isEmpty()) return raid;
         if (e.life().isSleeping() || e.life().mealTicks() > 0 || e.isInWaterOrBubble()
                 || e.isPanicking() || e.hurtTime > 0 || e.reactingTo("need_tell")
                 || e.life().constipated() && e.life().bowel() >= 70) return "";
@@ -111,15 +121,10 @@ public final class EcologyPresentation {
             long start = id.equals(e.getMomentId()) ? e.getAnimationStartTick() : e.getBehaviorStartTick();
             return Moments.face(id, Math.max(0, e.level().getGameTime() - start) / 20f, HungerFace.worst());
         }
-        // A raider on a den raid wears its band's fierce look while it charges and grabs, never the hungry drool of a beggar.
-        if (e.life().raidDen() != null) {
-            String look = bandRestFace(e);
-            if (!look.isEmpty()) return look;
-        }
         var state = hungerState(e);
         String face = Behaviors.FORAGE_SEEK.equals(behavior)
                 ? e.forage().heldFace(state, e.level().getGameTime())
-                : HungerFace.resolve(state);
+                : hungerFace(e);
         // Yield when the resolved face already matches the arbiter's baseline(feeds=false), so starvation/fatigue leaves no FaceGate low.
         if (e.life().weakness() >= YukkuriLife.WEAKNESS_WARNING) {
             String baseline = StateOverrides.face(PresentationArbiter.weaknessBaseline(e));

@@ -787,7 +787,8 @@ final class LifeMeal {
                         && !harmful && !line.isEmpty()) {
                     eater.speakCue(line, line.equals("fed") ? "plain" : null);
                 }
-                if (!harmful && !grass && !waste && !unhappy && !guilty && !chastened)
+                // Stolen food is gloated over at the meal's finish (bandit smug), never shown with the sweet hearts of a glad feeding.
+                if (!harmful && !grass && !waste && !unhappy && !guilty && !chastened && !banditMeal)
                     o.level().sendParticles(ParticleTypes.HEART, eater.getX(), eater.getY()+eater.getBbHeight(), eater.getZ(), 3, .1, .05, .1, 0);
                 if (bowlMeal) { bowlMeal = false; eater.pet().routineCompleted(Ability.FOOD_GUARD); }
                 }

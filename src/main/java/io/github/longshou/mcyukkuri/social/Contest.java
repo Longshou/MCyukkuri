@@ -89,6 +89,8 @@ public final class Contest {
         default void abandoned(YukkuriEntity first, YukkuriEntity second) {}
         /** The line event a puffer speaks at its puff beat. */
         default String contestLine(YukkuriEntity speaker) { return "contest_puff"; }
+        /** The semantic row family a puffer's own puff size beat wears; a raid thief wears its band's fierce puff face. */
+        default String puffEntry(YukkuriEntity body) { return "anger.contest_puff_size"; }
     }
 
     private final YukkuriEntity first, second;
@@ -454,9 +456,19 @@ public final class Contest {
         boolean grew = size > puffSize[idx(body)];
         puffSize[idx(body)] = size;
         var facts = lineFacts(body, speaks ? prize.contestLine(body) : "").band("s" + size);
-        boolean shown = perform(body, "contest_puff", Performances.face("anger.contest_puff_size", facts), facts,
-                Performances.play(body, "anger.contest_puff_size", facts, wait(body, facts.line())));
+        boolean shown = perform(body, "contest_puff", Performances.face(puffEntry(body), facts), facts,
+                playPuff(body, puffEntry(body), facts, wait(body, facts.line())));
         if (shown) body.publishReactionStart(YukkuriAction.PUFF, grew);
+    }
+
+    private String puffEntry(YukkuriEntity body) { return prize.puffEntry(body); }
+
+    /** Plays the raid thief's fierce puff entry or the ordinary puff size entry, each as a literal request. */
+    private static boolean playPuff(YukkuriEntity body, String entry, Facts facts, int delay) {
+        return switch (entry) {
+            case "anger.contest_puff_raid_size" -> Performances.play(body, "anger.contest_puff_raid_size", facts, delay);
+            default -> Performances.play(body, "anger.contest_puff_size", facts, delay);
+        };
     }
 
     /** A body that cannot pay for another puff is the one worn out: it wavers now, and loses the win if it held it. */
@@ -490,7 +502,7 @@ public final class Contest {
         }
         // The winner keeps its puff at its full size and watches the other waver.
         var held = Facts.of("").band("s" + puffSize[idx(winner)]);
-        perform(winner, "contest_puff_hold", Performances.face("anger.contest_puff_size", held), held, Performances.play(winner, "anger.contest_puff_size", held));
+        perform(winner, "contest_puff_hold", Performances.face(puffEntry(winner), held), held, playPuff(winner, puffEntry(winner), held, 0));
         GameplayLog.event(winner, "social", "contest waver loser={} manner={} sizes={}/{} unease={}", loser.getUUID(), manner, puffSize[idx(winner)], puffSize[idx(loser)],
                 Math.round(unease * 100) / 100.0);
     }

@@ -7957,6 +7957,60 @@
         }
       ]
     },
+    "anger_contest_puff_raid_1": {
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {"self_control": -1},
+      "steps": [
+        {
+          "clip": "puff",
+          "intensity": 0.7,
+          "tempo": 1,
+          "faces": [[0, "snarl"]]
+        }
+      ]
+    },
+    "anger_contest_puff_raid_2": {
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {"self_control": -1},
+      "steps": [
+        {
+          "clip": "puff",
+          "intensity": 1.15,
+          "tempo": 1,
+          "faces": [[0, "snarl"]]
+        }
+      ]
+    },
+    "anger_contest_puff_raid_3": {
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {"self_control": -1},
+      "steps": [
+        {
+          "clip": "puff",
+          "intensity": 1.65,
+          "tempo": 1,
+          "faces": [[0, "snarl"]],
+          "emote": "anger"
+        }
+      ]
+    },
+    "anger_contest_puff_raid_4": {
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {"self_control": -1},
+      "steps": [
+        {
+          "clip": "puff",
+          "intensity": 2.2,
+          "tempo": 1,
+          "faces": [[0, "snarl"]],
+          "emote": "anger"
+        }
+      ]
+    },
     "fear_contest_startle": {
       "loop": false,
       "hold": "MEDIUM",
@@ -9598,6 +9652,7 @@
     "body.supply_found_drool": {"family": "body", "cause": "treat", "tag": "craving", "intensity": 2, "rows": [{"row": "body_idle_open_drool_short"}]},
     "task.child_lift_tense": {"family": "task", "cause": "danger", "tag": "effort", "intensity": 1, "rows": [{"row": "task_idle_pursed_medium_force"}]},
     "anger.contest_puff_size": {"family": "anger", "cause": "confront", "tag": "threat", "intensity": 3, "rows": [{"when": {"band": "s4"}, "row": "anger_contest_puff_4"}, {"when": {"band": "s3"}, "row": "anger_contest_puff_3"}, {"when": {"band": "s2"}, "row": "anger_contest_puff_2"}, {"row": "anger_contest_puff_1"}]},
+    "anger.contest_puff_raid_size": {"family": "anger", "cause": "confront", "tag": "threat", "intensity": 3, "rows": [{"when": {"band": "s4"}, "row": "anger_contest_puff_raid_4"}, {"when": {"band": "s3"}, "row": "anger_contest_puff_raid_3"}, {"when": {"band": "s2"}, "row": "anger_contest_puff_raid_2"}, {"row": "anger_contest_puff_raid_1"}]},
     "fear.contest_puff_startle": {"family": "fear", "cause": "danger", "tag": "startle", "intensity": 3, "rows": [{"row": "fear_contest_startle"}]},
     "fear.contest_puff_waver": {"family": "fear", "cause": "danger", "tag": "fright", "intensity": 2, "rows": [{"row": "fear_contest_waver_afraid"}]},
     "sad.contest_puff_winded": {"family": "sad", "cause": "danger", "tag": "pain", "intensity": 2, "rows": [{"when": {"band": "fold"}, "row": "sad_contest_fold_winded"}, {"row": "sad_contest_waver_winded"}]},

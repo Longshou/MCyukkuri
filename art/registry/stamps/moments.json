@@ -116,8 +116,8 @@
       "standards/yukkuri-library/motions/variants/lore/recipe.json": "b8dd769d0e9f43e70d9e0694cf30fe42ce608fbe",
       "standards/yukkuri-library/presentation/emotions.json": "a9be5129e55d56326f643b00acc240ef79ad6d8d",
       "standards/yukkuri-library/presentation/holds.json": "1eb97563ee33e5d70b47e8da694a71ca49ba9a07",
-      "standards/yukkuri-library/presentation/moments.json": "2d070b8b2e77a2c476751ad8e90255f763148522",
-      "standards/yukkuri-library/presentation/names.json": "8581ef3cc750d05b733784b83d3c59f90fc95957",
+      "standards/yukkuri-library/presentation/moments.json": "c3fdef8d54f85f7df8d90b7bff740812e5b54cda",
+      "standards/yukkuri-library/presentation/names.json": "faa2e69b0e8fb8d950d1eab9f6d5a736c20e0ead",
       "standards/yukkuri-library/presentation/state_overrides.json": "16a7341c132f4d79ae2a6b587257fa22ac0c13d8",
       "standards/yukkuri-library/presentation/transitions.json": "04e0523d677543867351412466161c21ca91d938"
     }
@@ -125,8 +125,8 @@
   "outputs": {
     "files": {
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/holds.json": "e20c33d4ad22322c7ae726fc5def2e465119819a",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/moments.json": "2150e5c8d94e60dc3d445b04062286146b895256",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/presentation_fit.json": "93b832d3a43046bb6e69082274ad719718b36add",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/moments.json": "e6c3026b2511e2d75fc38285823d6c4a27a8d67f",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/presentation_fit.json": "0f63e17febb09fe4bd1c2cacaf9458643e25440d",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/state_overrides.json": "0da6dc8e2b0f88f11e56283b244c55f4b65b9541"
     }
   },
@@ -180,8 +180,8 @@
       "standards/yukkuri-library/motions/variants/lore/recipe.json": "b8dd769d0e9f43e70d9e0694cf30fe42ce608fbe",
       "standards/yukkuri-library/presentation/emotions.json": "a9be5129e55d56326f643b00acc240ef79ad6d8d",
       "standards/yukkuri-library/presentation/holds.json": "1eb97563ee33e5d70b47e8da694a71ca49ba9a07",
-      "standards/yukkuri-library/presentation/moments.json": "2d070b8b2e77a2c476751ad8e90255f763148522",
-      "standards/yukkuri-library/presentation/names.json": "8581ef3cc750d05b733784b83d3c59f90fc95957",
+      "standards/yukkuri-library/presentation/moments.json": "c3fdef8d54f85f7df8d90b7bff740812e5b54cda",
+      "standards/yukkuri-library/presentation/names.json": "faa2e69b0e8fb8d950d1eab9f6d5a736c20e0ead",
       "standards/yukkuri-library/presentation/state_overrides.json": "16a7341c132f4d79ae2a6b587257fa22ac0c13d8",
       "standards/yukkuri-library/presentation/transitions.json": "04e0523d677543867351412466161c21ca91d938"
     }

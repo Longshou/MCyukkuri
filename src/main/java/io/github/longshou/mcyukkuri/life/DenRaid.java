@@ -49,6 +49,8 @@ final class DenRaid implements MotorOwner {
     // The existing snatch lunge reaches the heap at impact.
     private static final int SNATCH_TICKS = ClipMarkers.of(YukkuriAction.LUNGE_RAM.id()).ticks("impact");
     private static final Purpose LOOT = Purpose.STALL_FOOD;
+    /** An item with this pick-up delay is never picked up while it is put down for a stand-off; the verdict itself frees it. */
+    private static final int PROTECTED_DELAY = 32767;
 
     private final YukkuriEntity body;
     private final PileContact contact;
@@ -385,41 +387,66 @@ final class DenRaid implements MotorOwner {
     }
 
     /** The stand-off is won: the mouthful put down beside it is taken back into the free mouth, the escape clock starts over,
-     *  the stand-off having used up the carry time, and the crew that watched gloats. */
+     *  the stand-off having used up the carry time, and the crew that watched gloats. If the put-down portion cannot be
+     *  reclaimed (it is gone or the mouth is busy), the win still pays the raid: another real portion is taken from the den. */
     void held() {
-        reclaimStandOff();
+        boolean holding = reclaimStandOff();
+        if (!holding) holding = retakeFromDen();
+        if (!holding) GameplayLog.event(body, "settlement", "den raid standoff empty den={} mouth={}", den, mouth().purpose());
         carryUntil = now() + 300;
         for (var mate : crewSeeing()) Performances.play(mate, "joy.bandit_raid_win", band(mate, mate.mind().pick("bandit_gloat", "mine")));
     }
 
     /** The stand-off opens: the stolen mouthful held between the lips is put down on supported ground beside the thief, still
-     *  its own (pick-up blocked past the longest bout) until the verdict; the mouth is then free to puff. A world that refuses the
-     *  drop leaves it in the mouth. */
+     *  its own and untouchable until the verdict; the mouth is then free to puff. A world that refuses the drop leaves it in the mouth. */
     void standOff() {
         if (setDown != null || mouth().purpose() != LOOT) return;
-        var drop = mouth().releaseFirst(LOOT, Contest.PUFF_BOUT_TICKS + 20);
+        var drop = mouth().releaseFirst(LOOT, PROTECTED_DELAY);
         if (drop == null) {
             GameplayLog.event(body, "settlement", "den raid standoff setdown refused item={}", mouth().stack(LOOT).getItem());
             return;
         }
         setDown = drop;
         GameplayLog.event(body, "settlement", "den raid standoff setdown item={} count={} drop={} delay={} claimed={}",
-                drop.getItem().getItem(), drop.getItem().getCount(), drop.getUUID(), Contest.PUFF_BOUT_TICKS + 20, body.getUUID());
+                drop.getItem().getItem(), drop.getItem().getCount(), drop.getUUID(), PROTECTED_DELAY, body.getUUID());
     }
 
     /** The stand-off ended without a verdict: the mouthful put down is taken back into the free mouth, if it still lies there. */
     void standOffEnded() { reclaimStandOff(); }
 
-    /** Reclaims the real drop put down for a stand-off in the same tick the mouth takes it; a drop already gone stays gone. */
-    private void reclaimStandOff() {
-        if (setDown == null) return;
+    /** Reclaims the real drop put down for a stand-off in the same tick the mouth takes it; a drop already gone stays gone,
+     *  and a drop refused while the mouth is busy becomes an ordinary free drop instead of staying locked. */
+    private boolean reclaimStandOff() {
+        if (setDown == null) return false;
         var drop = setDown;
         setDown = null;
-        if (!drop.isAlive() || mouth().purpose() != null || !mouth().freeForExternalWork()) return;
+        if (!drop.isAlive()) {
+            GameplayLog.event(body, "settlement", "den raid standoff reclaim missed drop={} reason=gone", drop.getUUID());
+            return false;
+        }
+        if (mouth().purpose() != null || !mouth().freeForExternalWork()) {
+            drop.setPickUpDelay(20);
+            GameplayLog.event(body, "settlement", "den raid standoff reclaim refused drop={} mouth={}", drop.getUUID(), mouth().purpose());
+            return false;
+        }
         var stack = drop.getItem().copy();
         drop.discard();
         mouth().set(LOOT, stack);
         GameplayLog.event(body, "settlement", "den raid standoff reclaim item={} count={} drop={}", stack.getItem(), stack.getCount(), drop.getUUID());
+        return true;
+    }
+
+    /** A won stand-off whose put-down portion could not be reclaimed still takes food: the next real portion from the den pile. */
+    private boolean retakeFromDen() {
+        if (!mouth().freeForExternalWork() || !(level().getBlockEntity(den) instanceof ShelterBlockEntity shelter)) return false;
+        var pile = shelter.pile();
+        int before = pile.food();
+        var loot = pile.raid();
+        if (loot.isEmpty()) return false;
+        mouth().set(LOOT, loot);
+        GameplayLog.event(body, "settlement", "den raid standoff retake den={} item={} count={} stock={} -> {}",
+                den.toShortString(), loot.getItem(), loot.getCount(), before, pile.food());
+        return true;
     }
 
     private List<YukkuriEntity> crewSeeing() {

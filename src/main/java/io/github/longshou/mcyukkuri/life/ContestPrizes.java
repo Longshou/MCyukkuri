@@ -69,6 +69,10 @@ public final class ContestPrizes {
             @Override public String contestLine(YukkuriEntity speaker) {
                 return speaker.life().raidDen() != null ? "contest_puff_raid" : "contest_puff";
             }
+            /** A raider's puff is a bandit threat: the existing fierce snarl rides the puff clip instead of the blushing puff. */
+            @Override public String puffEntry(YukkuriEntity body) {
+                return body.life().raidDen() != null ? "anger.contest_puff_raid_size" : "anger.contest_puff_size";
+            }
             /** The thieving bandit is backed only by same-band adults it itself sees now (the shared perception layer from the
              *  thief's own eyes); a mate behind it that merely looks at it gives nothing. The keeper has none. */
             @Override public int backing(YukkuriEntity body, YukkuriEntity rival) {
