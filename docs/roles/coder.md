@@ -13,7 +13,7 @@
 
 - 玩家看得见的瑕疵必须杜绝（穿模、凭空生灭、瞬移、溺水、卡住）；表情与演出遵循[演出准则](../PERFORMANCE_RULES.md)，尽量组装“基本动作＋表情库”。
 - 试玩场景源在 `scripts/museum_*.py`：
-  - **一场一出戏**：单场景只演一件事，名称即玩家所见，最多 8 个活体；在真实对应场地布景并给清晰观察点，不重叠穿模。
+  - **一场一出戏**：单场景只演一件事，名称即玩家所见；在真实对应场地布景并给清晰观察点，不重叠穿模。
   - **真实起点**：只设初态数值与环境，不用 `NoAI`、不指定 Goal、不写死成功结果；落地后命令在召唤 2 秒后执行；看点只写代码真实行为。
   - 改动 `scripts/museum_*.py` 后跑 `<py> scripts/check_museum_pack.py` 与 `<py> scripts/smoke_museum.py --layout <场景>`。
 
@@ -26,6 +26,8 @@
 - **门禁**：`<py> scripts/gates.py --changed origin/main`（`javac_check.sh` 经 `javac_serial.py` 全机排队；稀疏工作树缺目录时先 `git sparse-checkout disable`）。
 - **冒烟**：默认走 Colab 热池 `<py> scripts/colab_smoke.py --worktree <工作树> [场景...]`，不可用时退回本机 `<py> scripts/smoke_museum.py`。同包受影响场景并入同一次调用；建议每场景 1 次、整包至多 6 次（如确需多跑，在报告说明原因即可，无需审批）。
 - **分层与不钻牛角尖**：硬卡 **FLOOR**（未声明死亡／溺水／饥饿／400 次重复拒绝、空日志、`ORPHAN`／`SPAWN` 与启用的 `FATE`／`LEDGER`／`PROGRESS`）与主角命运；`FLAKY`、`MAIN-FLAKY`、`KNOWN` 或与本包无关的既有偶发直接记入报告即可，不反复重跑调参；多结局用 `AnyOf(...)`；查历史通过率用 `<py> scripts/smoke_flakes.py --report [--days 7] [--scene ID]`。
+- **验证器**：判断“发生了什么、怎么收尾”，不卡精确时长与先后时机；卡死交给通用的无进展（`PROGRESS`）、循环（`LOOP`、同一拒绝 400 次）检查与场景总时长，单步时限只作宽松兜底。不靠改松 `expect`／`forbid` 过关，期望确实错了要给日志证据。
+- **PASS 不等于结论**：读日志确认被测个体全程的结局；偶发问题报多次的通过率，不报最好的一次。
 - **录像与试玩登记**：纯逻辑冒烟通过后，需用户看的演示直接用 `<py> scripts/colab_capture.py demo --worktree <工作树> <场景> --decision "<看什么>"` 登记到「待你查看」。
 
 ## 5. 工作守则
@@ -34,7 +36,7 @@
 - **两轮止损**：同一问题需要第 3 次提交仍未解决时停下，报告测到的问题与阻塞点，不叠补丁。
 - 禁用 `agent_guard.py` 拦截的操作（递归搜索 `.local/`、`sed -i`、`Set-Content`、按映像名杀进程、直接改主检出）；收工前停掉自启监视进程。
 - **文档与台词**：随改随更，只写当前规则、唯一归属；改文档跑 `<py> scripts/check_doc_refs.py --check`，改台词按[台词写作与配音技能](../DIALOGUE_WRITING.md)导出并跑 `check_dialogue_live.py --check` / `check_speech_corpus.py --check`。
-- 不推送、不合入、不改主检出；报告写至主检出 `F:/yukkuri/.local/refactor/reports/<包名>.md`（英文，**≤ 20 行**）：提交号、门禁／冒烟结果、关键决策、遗留问题与待办修法；最终回复不超过 10 行，末行恰为 `STATUS: DONE` 或 `STATUS: BLOCKED: <原因>`。
+- 不推送、不合入、不改主检出；报告写至主检出 `F:/yukkuri/.local/refactor/reports/<包名>.md`（英文，简短）：提交号、门禁／冒烟结果、关键决策、遗留问题与待办修法；最终回复不超过 10 行，末行恰为 `STATUS: DONE` 或 `STATUS: BLOCKED: <原因>`。
 
 ## 6. 部位占用与物品守恒
 

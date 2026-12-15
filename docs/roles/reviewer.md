@@ -11,7 +11,7 @@
   2. 本包造成的玩家一眼可见缺陷；
   3. 明显违反 [coder.md](coder.md#1-代码架构与红线) 红线的新代码。
 - 已有旧问题、内部写法偏好、或有合理解释的 PATH 变体不拦合入，记入报告即可；1–2 行小问题审查者直接修改提交并给 `APPROVE AFTER MY FIXES`。
-- 报告写至主检出 `F:/yukkuri/.local/refactor/reports/<包名>-review.md`（英文，**≤ 20 行**）：结论（`APPROVE` / `APPROVE AFTER MY FIXES` / `CHANGES NEEDED`）、复跑的检查与结果、自修项与遗留；最终回复不超过 8 行，末行恰为 `STATUS: DONE` 或 `STATUS: BLOCKED: <原因>`。仅发现可复用的新倾向时，往 `.local/refactor/model-notes/<作者模型>.md` 追加 1 句。
+- 报告写至主检出 `F:/yukkuri/.local/refactor/reports/<包名>-review.md`（英文，简短）：结论（`APPROVE` / `APPROVE AFTER MY FIXES` / `CHANGES NEEDED`）、复跑的检查与结果、自修项与遗留；最终回复不超过 8 行，末行恰为 `STATUS: DONE` 或 `STATUS: BLOCKED: <原因>`。仅发现可复用的新倾向时，往 `.local/refactor/model-notes/<作者模型>.md` 追加 1 句。
 
 ## 合入
 

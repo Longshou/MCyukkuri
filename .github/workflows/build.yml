@@ -12,6 +12,9 @@ on:
       - 'gradlew'
       - 'gradlew.bat'
       - 'scripts/package_ci_runtime.py'
+      - 'scripts/build_museum_full.py'
+      - 'scripts/museum_*.py'
+      - 'scripts/museum_scenarios_parts/**'
       - '.github/workflows/build.yml'
   pull_request:
     paths:
@@ -23,6 +26,9 @@ on:
       - 'gradlew'
       - 'gradlew.bat'
       - 'scripts/package_ci_runtime.py'
+      - 'scripts/build_museum_full.py'
+      - 'scripts/museum_*.py'
+      - 'scripts/museum_scenarios_parts/**'
       - '.github/workflows/build.yml'
   workflow_dispatch:
 
