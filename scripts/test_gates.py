@@ -62,7 +62,8 @@ class SelectionTests(unittest.TestCase):
     def test_the_real_table_keeps_todays_land_checks(self):
         names = {g.name for g in gates.GATES}
         self.assertLessEqual({'javac', 'museum-import', 'museum-pack', 'dialogue-live', 'doc-refs', 'prop-mesh',
-                              'face-fit', 'presentation', 'presentation-literal', 'face-layers', 'face-parts'}, names)
+                              'face-fit', 'presentation', 'presentation-literal', 'face-layers', 'face-parts',
+                              'asset-index', 'library-validation', 'stem-growth'}, names)
         self.assertIn('py-test-pkg', names)
 
     def test_every_python_test_gate_names_a_subject_in_git(self):
@@ -80,9 +81,11 @@ class LandRowTests(unittest.TestCase):
 
     def test_export_check_follows_export_inputs_and_not_documents(self):
         self.assertIn('export-check', self.names(['standards/yukkuri-library/presentation/names.json']))
-        self.assertIn('export-check', self.names(['src/main/java/io/github/longshou/mcyukkuri/pose/Skin.java']))
+        self.assertIn('export-check', self.names(['src/main/java/io/github/longshou/mcyukkuri/body/BodyLife.java']))
         self.assertNotIn('export-check', self.names(['standards/yukkuri-library/FACE-MOTION.md', 'docs/TODO.md']))
         self.assertNotIn('export-check', self.names(['src/main/java/io/github/longshou/mcyukkuri/entity/Encounter.java']))
+        skin = 'src/main/java/io/github/longshou/mcyukkuri/pose/Skin.java'
+        self.assertIn('face-layers', self.names([skin]))
         self.assertNotIn('export-check', self.names(['standards/yukkuri-library/presentation/names.json'], 'ci'))
 
     def test_export_sources_cover_every_export_input(self):

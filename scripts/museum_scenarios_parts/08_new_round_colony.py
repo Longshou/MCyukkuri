@@ -1340,7 +1340,7 @@ def _carry_outcome_verify(log):
 
 
 # Three real households with their nest, the babies ~8 blocks out: the RETRIEVE carry (ParentCarry.purposeFor), no march needed.
-_carry_families = [('marisa', -10, 4, 1.2), ('reimu', 0, 3, 1.0), ('chen', 10, 2, 1.0)]
+_carry_families = [('marisa', -10, 4, 1.0), ('reimu', 0, 3, 1.0), ('chen', 10, 2, 1.0)]
 _carry_lines = []
 for _kind, _fx, _n, _size in _carry_families:
     _par = uid('carry_home', _kind)
@@ -1366,18 +1366,20 @@ def _carry_verify(log):
     grips = {}
     for child, seat in re.findall(r'carry grip child=\d+ uuid=([0-9a-f-]{36})\b[^\n]*brimLocal=\(([^)]+)\)', log):
         grips.setdefault(child, set()).add(seat)
-    checked = 0
+    lowered = set()
     for match in re.finditer(r'carry lowering hold=brim child=([0-9a-f-]{36})\b[^\n]*brimLocal=\(([^)]+)\)', log):
         child, seat = match.groups()
         if child not in grips:
             continue
-        checked += 1
         if seat not in grips[child]:
             return f'brim-local seat changed for {child}: {grips[child]} -> {seat}'
         if not re.search(rf'carry put down [^\n]*hold=brim cause=release [^\n]*child={child}\b', log[match.end():]):
             return f'brim child {child} was not released after lowering'
-    if not checked and re.search(r'carry pickup hold=brim\b', log):
-        return 'expected a brim grip/release pair with a constant brim-local seat'
+        lowered.add(child)
+    hopped = set(re.findall(r'carry put down [^\n]*hold=brim cause=brim_hop [^\n]*child=([0-9a-f-]{36})\b', log))
+    picked = set(re.findall(r'carry pickup hold=brim\b[^\n]*child=([0-9a-f-]{36})\b', log))
+    for child in sorted(picked - lowered - hopped):
+        return f'brim child {child} was neither lowered by the braid nor hopped off the brim'
     return _carry_chains_verify(log) or _reimu_release_verify(log)
 
 
@@ -1391,7 +1393,10 @@ def _carry_chains_verify(log):
             if re.search(rf'carry put down [^\n]*child={child}\b[^\n]*nest=OUTSIDE\b', log):
                 return f'initial child {child} released OUTSIDE'
             if pickup:
-                if not re.search(rf'carry put down reason=\S+ [^\n]*cause=release [^\n]*child={child}\b[^\n]*nest=(?:INSIDE_SUPPORTED|PARTIAL)\b', log[pickup.end():]):
+                released = re.search(rf'carry put down reason=\S+ [^\n]*cause=release [^\n]*child={child}\b[^\n]*nest=(?:INSIDE_SUPPORTED|PARTIAL)\b', log[pickup.end():])
+                hopped = re.search(rf'carry put down reason=\S+ [^\n]*cause=brim_hop [^\n]*child={child}\b[^\n]*nest=(?:INSIDE_SUPPORTED|PARTIAL|ON_RIM)\b'
+                                   rf'[\s\S]*\[action\][^\n]*uuid={child}\b[^\n]* end id=hop outcome=DONE [^\n]*centre_support=true', log[pickup.end():])
+                if not released and not hopped:
                     return f'initial carried child {child} has no supported nest release'
                 carried.add(child)
     return f'fewer than two distinct initial children carried home: {len(carried)}' if len(carried) < 2 else None
@@ -1426,7 +1431,7 @@ def _reimu_release_verify(log):
 
 
 add('carry_home', 'family', '亲油把走远的赤油带回窝', '亲油把走远的赤油带回窝',
-    '三家各有自己的大窝，赤油在约 8 格外：魔理沙（1.2 倍，4 只）、灵梦（3 只）、橙（2 只）各自走去，先把身边够得着、承托还放得下的孩子一只只都抬起，再一起带回窝内；魔理沙用辫子托上帽檐，灵梦口含，橙两尾各托一只，到窝后一只一只放下（灵梦张嘴放出约 1.6 秒）',
+    '三家各有自己的大窝，赤油在约 8 格外：魔理沙（4 只）、灵梦（3 只）、橙（2 只）各自走去，先把身边够得着、承托还放得下的孩子一只只都抬起，再一起带回窝内；魔理沙用辫子托上帽檐，灵梦口含，橙两尾各托一只，到窝后一只一只放下（灵梦张嘴放出约 1.6 秒）',
     '约 30 秒内开始抬起', _carry_lines, env=DAY, spot='carry_home', vantage=(.5, 14, 180, 25),
     note='孩子离窝超过 4 格即触发找回（purpose=RETRIEVE）；是否接起由亲油自己的照护决定，不指定 Goal。离开前一趟抬起几只看 carry pickup 的 aboard=（橙 2；魔理沙按帽檐空间再口含一只；灵梦按口腔容量），放不下的留给下一趟。可右键问候／按互动键开轮盘、攻击被抬着的孩子（灵梦口里看不见的除外）：孩子不会因此被放下，也不会自己走；攻击亲油则每次受击掷一次摔落（概率＝伤害占最大生命的比例×（1−自制/100），日志 [family] carry hit drop chance= roll= dropped=），命中则最后抱上的一只在原处掉到地面。日志 [family] carry lift started／carry pickup hold=brim／mouth／tail_left／tail_right／carry put down。',
     reads=[('读承托状态（home.family_state 的 carry=）', 'yukkuri status @e[type=#mcylab:yukkuri,tag=scn,distance=..48] raw')],

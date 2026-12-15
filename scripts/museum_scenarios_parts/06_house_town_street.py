@@ -365,7 +365,7 @@ _INTERROGATE_LINES = {'lie_broken', 'question_slip', 'question_confess'}
 _INTERROGATE_VOICED = True
 _PENANCE_LINES = {'startle': '-|rule_gasp|lie_broken|question_slip', 'bow': 'confess|confess_mate|rule_confess|question_confess', 'mutter': 'rule_mutter', 'afraid': '-|sukkiri_boast_shock', 'plea': 'rule_beg', 'apology': 'caught_guilty',
                   'excuse': 'rule_excuse', 'vow': 'rule_vow', 'settle': '-|rule_accept|rule_withdraw',
-                  'prostrate': '-', 'shiver': '-|rule_wait', 'stiff': '-', 'punished': 'scolded|hurt_plea', 'forgiven': 'rule_thanks|sukkiri_boast_praised', 'withdraw': '-',
+                  'prostrate': '-', 'shiver': '-|rule_wait', 'peek': '-', 'hope': '-', 'stiff': '-', 'punished': 'scolded|hurt_plea', 'forgiven': 'rule_thanks|sukkiri_boast_praised', 'withdraw': '-',
                   'boast_show': 'sukkiri_boast', 'boast_expect': 'sukkiri_boast_ask', 'boast_wait': '-', 'boast_puzzle': '-|sukkiri_boast_wait', 'boast_uneasy': '-',
                   # The answer came through the child: the struggle, how it ends, and the silent ache that follows.
                   'torn': '-', 'shield': 'protect_taunt', 'plead': 'plea_spare', 'submit': '-', 'flee': '-', 'ache': '-'}
@@ -1306,16 +1306,59 @@ def arc_confession(log, trace, mother):
     problem = arc_response(log, 'confess', 'confession', mother)
     if problem:
         return problem
-    admission = re.search(rf'uuid={mother} t=(\d+) [^\n]*arc spoke=confess\b', log)
+    admission = re.search(rf'uuid={mother} t=(\d+) [^\n]*pos=(-?\d+), (-?\d+), (-?\d+) [^\n]*arc spoke=confess\b', log)
     if not admission:
         return 'Missing admission from the mother'
-    # Bow, lie low and shiver, wait for an owner who does nothing, then withdraw: the whole penance, one beat at a time.
+    admit = int(admission[1])
+    released = re.search(r'\[scenario\] t=(\d+) [^\n]*hold off\b', log)
+    if not released:
+        return 'Missing the scene recording window start'
+    recording = int(released[1])
+    end = re.search(r'MCYSMOKE_END_TICK (\d+)', log)
+    if not end:
+        return 'Missing the scene window end tick'
+    # She notices her secret brood, owns up to the RULES duty, walks across to the owner and bows within the window.
+    claim = re.search(rf'\[duty\][^\n]*uuid={mother} t=(\d+) [^\n]*pos=(-?\d+), (-?\d+), (-?\d+)[^\n]*claimed kind=RULES ticks=\d+ why=CONFESS\b', log)
+    if not claim:
+        return 'The mother never claimed the RULES duty to confess (why=CONFESS)'
+    claim_tick = int(claim[1])
+    if claim_tick < recording:
+        return f'The confession duty must start inside the recording window at {recording}, got {claim_tick}'
+    if admit - recording > 300:
+        return f'The mother took {admit - recording} ticks from the window start to confess, expected at most 300'
+    if admit <= claim_tick:
+        return f'The mother must walk to the owner before confessing (claim {claim_tick}, spoke {admit})'
+    moved = math.hypot(int(admission[2]) - int(claim[2]), int(admission[4]) - int(claim[4]))
+    if moved < 2:
+        return f'The mother must walk up to the owner between the duty claim and the confession, moved {moved:.1f} blocks'
+    states = [row for line in trace if (row := json.loads(line.split('[trace] ', 1)[1]))['k'] == 'st' and row['u'] == mother]
+    walked = sum(1 for row in states if claim_tick <= row['t'] < admit and row['st'].get('animation') == 'waddle')
+    if walked < 10:
+        return f'The mother must walk to the owner before confessing, saw {walked} waddling ticks'
+    # Bow, lie low and shiver, peek up and show hope, shrink back again, wait for an owner who does nothing, then withdraw and settle.
     beats = _penance_beats(log, 'CONFESSION', 'secret_brood', mother)
     problem = _penance_problem(beats, ['bow', 'prostrate', 'shiver'], ['withdraw'])
     if problem:
         return problem
+    for tick, name, *_rest, clip, declared_clip in beats:
+        if clip != declared_clip:
+            return f'Beat {name} at {tick} played clip {clip} instead of the declared {declared_clip}'
+    names = [b[1] for b in beats]
+    peeks = [b for b in beats if b[1] == 'peek']
+    hopes = [b for b in beats if b[1] == 'hope']
+    if not peeks or not hopes:
+        return f'The confession wait must show hope as well as fear (peek and hope beats), got {names}'
+    if any(b[2] != 'shy_peek' or b[6] != 'shy' for b in peeks):
+        return f'A peek beat must show shy_peek on shy, got {[(b[2], b[6]) for b in peeks]}'
+    if any(b[2] != 'teary_smile' or b[6] not in ('hop', 'sway') for b in hopes):
+        return f'A hope beat must show teary_smile on hop or sway, got {[(b[2], b[6]) for b in hopes]}'
     withdraw = next(b[0] for b in beats if b[1] == 'withdraw')
-    hold = withdraw - int(admission[1])
+    if not any(b[1] == 'prostrate' and hopes[0][0] < b[0] <= withdraw for b in beats):
+        return f'The hope beat at {hopes[0][0]} must shrink back into a later prostrate beat before {withdraw}'
+    verdict = re.search(rf'uuid={mother} t=(\d+) [^\n]*penance verdict=IGNORED by=none phase=WAIT after=\d+', log)
+    if not verdict or not admit <= int(verdict[1]) <= withdraw:
+        return f'The unanswered wait must end as IGNORED by=none before the withdraw beat, got {verdict and verdict.groups()}'
+    hold = withdraw - admit
     if hold < 160:
         return f'The mother waited {hold} ticks for the verdict, expected at least eight seconds'
     # The badge verdict follows the resolution, not the bow.
@@ -1325,11 +1368,24 @@ def arc_confession(log, trace, mother):
     release = re.search(rf'\[duty\][^\n]*uuid={mother} t=(\d+) [^\n]*released kind=RULES end=(\w+) why=(\w+)', log)
     if not release or release[2] != 'DONE' or release[3] != 'withdrew':
         return f'The duty must end done with the penance outcome, got {release and release.groups()}'
-    shown = {row['st'].get('animation') for row in (json.loads(l.split('[trace] ', 1)[1]) for l in trace)
-             if row['k'] == 'st' and row['u'] == mother and int(admission[1]) <= row['t'] <= withdraw}
+    ending = re.search(rf'uuid={mother} t=(\d+) [^\n]*penance end outcome=withdrew entrance=CONFESSION rule=secret_brood\b', log)
+    if not ending or int(ending[1]) > int(end[1]):
+        return f'The penance must end with withdrew inside the scene window by {end[1]}, got {ending and ending.groups()}'
+    # Guilt comes first: her calm child in the glass pen neither starts a lost-child clock nor draws her to the pane before the penance ends.
+    early = re.search(rf'uuid={mother} t=(\d+) [^\n]*(?:child search clock started|glass approach|glass vigil started)', log)
+    if early and int(early[1]) <= int(ending[1]):
+        return f'The mother turned to her penned child before the penance ended at {ending[1]}: {early[0][-60:]}'
+    if beats[-1][1] != 'settle' or beats[-1][0] > int(end[1]):
+        return f'The closing reaction (settle beat) must fall inside the scene window by {end[1]}, got {beats[-1][:2]}'
+    shown = {row['st'].get('animation') for row in states if admit <= row['t'] <= withdraw}
     if not {'bow', 'tremble'} <= shown or not shown & {'hide_face', 'droop', 'cower'}:
         return f'Missing the bow, the low posture and the shiver on the body, saw {sorted(s for s in shown if s)}'
-    return _pleased_between(trace, int(admission[1]), withdraw, mother)
+    if not 'shy' in shown or not shown & {'hop', 'sway'}:
+        return f'Missing the hopeful peek or hop/lean on the body, saw {sorted(s for s in shown if s)}'
+    closing = {row['st'].get('animation') for row in states if withdraw <= row['t'] <= int(ending[1])}
+    if not {'look_around', 'droop'} <= closing:
+        return f'Missing the withdrawn look and the closing posture on the body, saw {sorted(s for s in closing if s)}'
+    return _pleased_between(trace, admit, withdraw, mother)
 
 
 _STRUGGLE_BEAT = {'SHIELD': 'shield', 'PLEAD': 'plead', 'SUBMIT': 'submit', 'ESCAPE': 'flee'}
@@ -1369,7 +1425,7 @@ def arc_confession_child(log, trace, mother, punished):
     if problem:
         return problem
     torn = re.search(rf'uuid={mother} t=(\d+) [^\n]*penance torn choice=(\w+) child=\S+ guard=\S+ trust=\S+ shield=\S+ plead=\S+ escape=\S+ ticks=(\d+)', log)
-    if not torn or names.count('torn') != 1 or names[-3:] != ['torn', _STRUGGLE_BEAT[torn[2]], 'ache'] or set(names[1:-3]) - {'prostrate', 'shiver'}:
+    if not torn or names.count('torn') != 1 or names[-3:] != ['torn', _STRUGGLE_BEAT[torn[2]], 'ache'] or set(names[1:-3]) - {'prostrate', 'shiver', 'peek', 'hope'}:
         return f'Expected waiting, one struggle, its ending and the ache; got {names} and {torn and torn.groups()}'
     began, ticks = beats[-3][0], int(torn[3])
     if not 60 <= ticks <= 120 or abs(beats[-2][0] - began - ticks) > 4 or answer > began:
@@ -1443,7 +1499,7 @@ def _answer_boast():
 for sid, title, description, traits, child_pos in (
     ('arc_hide', '躲在遮挡后喂孩子', '站在屏风左边等灵梦躲开，看它在另一边把食物嚼成糜喂给孩子。绕过去才有机会看清亲缘。', dict(friendliness=100), '~3.5 ~ ~1.5'),
     ('arc_lie', '孩子叫妈妈拆穿谎话', '面对母油，听它别过脸说不是自己的孩子，再看亲生孩子追来喊妈妈。', dict(intelligence=70, friendliness=20, attachment=30, self_control=45), '~3.5 ~ ~0.5'),
-    ('arc_confess', '聪明的坦白求饶', '面对聪明又依恋主人的灵梦，等它走近鞠躬，请你饶过孩子。', dict(intelligence=80, attachment=80), '~4.5 ~ ~3.5'),
+    ('arc_confess', '聪明的坦白求饶', '面对聪明又依恋主人的灵梦，等它走近鞠躬，请你饶过孩子。', dict(intelligence=80, attachment=80), '~2.5 ~ ~-4.5'),
     ('arc_confess_pat', '坦白后摸摸孩子', '面对聪明又依恋主人的灵梦，等它走近鞠躬后，空手右键摸摸它背后的孩子，看灵梦把这当作原谅。', dict(intelligence=80, attachment=80), '~4.5 ~ ~-5.5'),
     ('arc_confess_hit', '坦白后训打孩子', '面对聪明又依恋主人的灵梦，等它走近鞠躬后，当着它的面训斥再弹打它背后的孩子，看灵梦在孩子和你之间怎么挣扎。', dict(intelligence=80, attachment=80, boldness=85), '~4.5 ~ ~-5.5'),
     ('arc_naive', '带着孩子找主人炫耀', '面对灵梦，看它朝你走来，回头向自己的孩子笑，邀你一起油库里。', dict(intelligence=30), '~3.5 ~ ~0.5'),
@@ -1455,20 +1511,27 @@ for sid, title, description, traits, child_pos in (
     # The confessing mother wanders a little before the owner is seen: her side of the screen keeps a block of margin from the sight line.
     confess = sid.startswith('arc_confess')
     boast = sid == 'arc_boast'
-    props = [box(1, 0, -1, 7, 2, -1, 'minecraft:oak_planks')] if hide else [box(2, 0, -1, 8, 2, -1, 'minecraft:oak_planks')] if confess else []
+    # The plain confession keeps its young in a glass pen beside the owner, out of the owner's sight (he faces the mother) but in
+    # the mother's: she sees her secret brood from the start (the cause reads first) and does not start searching for it.
+    pen = [box(1, 0, -5, 1, 1, -5, 'minecraft:glass'), box(3, 0, -5, 3, 1, -5, 'minecraft:glass'),
+           box(2, 0, -4, 2, 1, -4, 'minecraft:glass'), box(2, 0, -6, 2, 1, -6, 'minecraft:glass')] if sid == 'arc_confess' else []
+    # The plain confession's child sits in the glass pen on the owner's side, so its pen needs no opaque screen behind the pair.
+    props = ([box(1, 0, -1, 7, 2, -1, 'minecraft:oak_planks')] if hide else
+             [*([box(2, 0, -1, 8, 2, -1, 'minecraft:oak_planks')] if sid != 'arc_confess' else []), *pen] if confess else [])
     ticks = 600 if hide else 1150 if boast else 800 if confess else 320
     owner_pos = '~1.5 ~ ~-2.5' if sid in ('arc_naive', 'arc_boast') else '~0.5 ~ ~-4.5'
     smoke = dict(ticks=ticks,
                  commands=[(1, f'execute positioned {owner_pos} run yukkuri scenario tool_operator enter'),
                            *((2, f'execute as @a[name=MuseumOperator,distance=..32] run {command}')
                              for role in ('pet', 'father') for command in own(role)),
-                           (3, f'tp @a[name=MuseumOperator,distance=..32] {owner_pos} facing entity {sel("pet")} eyes'),
+                           (3, f'yukkuri scenario tool_operator look {sel("pet")}'),
                            (ticks - 1, 'yukkuri scenario tool_operator leave')],
                  readout=[*_BROOD_STANDING, f'yukkuri status {sel("child")} raw'],
                  verify_readout=lambda result, grades=(['silver', 'bronze', 'none'] if hide else ['none', 'none', 'none']): brood_standing(result, grades))
     if hide or sid == 'arc_lie':
         smoke.update(expect=([rf'uuid={mother_id} .*arc style=HIDE', r'arc arrived style=HIDE .*screened=true',
-                              rf'uuid={mother_id} .*private feed brood=', rf'swallowed item=.*feeder={mother_id}']
+                              rf'uuid={mother_id} .*private feed brood=', rf'swallowed item=.*feeder={mother_id}',
+                              r'\[rules\][^\n]*arc cooldown ticks=1200']
                              if hide else [rf'uuid={mother_id} .*arc style=LIE',
                                            *(rf'disqualified cause=lie_exposed .*parent={_uuid_text(sid, role)} ' for role in ('mother', 'father')),
                                            r'advancement=unauthorized_found', r'advancement=lie_exposed']),
@@ -1489,14 +1552,21 @@ for sid, title, description, traits, child_pos in (
         style, line, cause = ('CONFESS', 'confess', 'confession') if confess else ('NAIVE', 'sukkiri_naive', 'naive_introduction')
         smoke.update(expect=[rf'uuid={mother_id} .*arc style={style}', rf'uuid={mother_id} .*arc spoke={line}\b',
                              *(rf'disqualified cause={cause} .*parent={_uuid_text(sid, role)} .*observed=40' for role in ('mother', 'father'))],
-                     forbid=[rf'disqualified cause=(?!{cause}\b)', r'penance abandoned'],
+                     forbid=[rf'disqualified cause=(?!{cause}\b)', r'penance abandoned',
+                             *([r'arc cooldown'] if confess else []),
+                             # The pen scene keeps these two for the confession itself (checked up to the penance end in arc_confession): once
+                             # she has withdrawn she wanders and may lose the pen's one-layer glass line, which starts an ordinary search.
+                             *([rf'uuid={mother_id} [^\n]*child search clock started'] if confess and sid != 'arc_confess' else [])],
                      verify=lambda log, line=line, cause=cause, mother=mother_id: arc_response(log, line, cause, mother))
         if confess:
             # The observer keeps facing the mother while she gets ready to come (as a player watching her would), so the
             # confession does not depend on where the harness left the observer's view.
             # (Where the owner answers through the child, they stop facing her once she stands beside them: the stroke steps them away.)
             hold = '' if sid == 'arc_confess' else 'execute unless score #cf_near museum matches 1.. run '
-            facing = [(t, f'{hold}tp @a[name=MuseumOperator,distance=..32] {owner_pos} facing entity {sel("pet")} eyes') for t in range(13, 261, 10)]
+            # The plain confession keeps its watcher facing the mother through the whole window; the answered variants stop
+            # watching once she stands beside the owner, so the owner's hand on the child is not stepped away.
+            watched_from = range(13, ticks - 20, 10) if sid == 'arc_confess' else range(13, 261, 10)
+            facing = [(t, f'{hold}tp @a[name=MuseumOperator,distance=..32] {owner_pos} facing entity {sel("pet")} eyes') for t in watched_from]
             # The operator may not be selectable on the very first ticks: the (idempotent) ownership writes are repeated.
             owning = [(t, f'execute as @a[name=MuseumOperator,distance=..32] run {command}') for t in (6, 10, 20)
                       for role in ('pet', 'father') for command in own(role)]
@@ -1510,6 +1580,12 @@ for sid, title, description, traits, child_pos in (
                 smoke.update(verify=lambda log, trace, mother=mother_id, punished=punished: arc_confession_child(log, trace, mother, punished),
                              forbid=[*smoke['forbid'], rf'\[punishment\][^\n]*uuid={mother_id} [^\n]*witness victim='],
                              commands=sorted([*smoke['commands'], *owned_child, *_answer_child(sid, sel('child'))], key=lambda command: command[0]))
+        else:
+            # The owner watches the mother and the child she shows off together while the pair is on screen (centred between them),
+            # so whether the introduction is seen does not depend on which side the mother chooses to stand on.
+            watch = [(t, f'execute if entity {sel("child")} run yukkuri scenario tool_operator look {sel("pet")} {sel("child")}')
+                     for t in range(42, ticks - 15, 10)]
+            smoke.update(commands=sorted([*smoke['commands'], *watch], key=lambda command: command[0]))
     add(sid, 'town', title, title, description, '安静等候约半分钟',
         [box(-5, -1, -6, 14, -1, 7, 'minecraft:grass_block'), box(-5, 0, -6, 14, 3, 7, 'minecraft:air'),
          *props, *shed(0, 5), block(2, 0, 5, 'mcyukkuri:yukkuri_nest'),
@@ -1517,11 +1593,20 @@ for sid, title, description, traits, child_pos in (
          yk('reimu', 0, 0, 'pet', grade=2, lead=True, uuid=uid(sid, 'mother'),
             extra='YukkuriMouth:{Purpose:"CARE",Items:[{id:"minecraft:apple",count:1}]}' if hide else '', **pair_ready(), **traits),
          yk('marisa', 12, 2, 'father', grade=1, uuid=uid(sid, 'father'), **pair_ready()),
-         *own('pet'), *own('father'), f'yukkuri scenario bond {sel("pet")} {sel("father")}', home('pet', 0, 5)],
+         *own('pet'), *own('father'), f'yukkuri scenario bond {sel("pet")} {sel("father")}',
+         *([] if sid == 'arc_confess' else [home('pet', 0, 5)])],
+        at_spawn=[home('pet', 0, 5)] if sid == 'arc_confess' else [],
         late=[f'{_PENDING_BROOD} {child_pos}',
               f'data merge entity {sel("child")} {{YukkuriFamily:{{Age:76000L,Nourishment:76000L,Scale:0.40f,AwaitingLanding:0b}},'
-              f'YukkuriChildhood:{{{CHILDHOOD_HOPPING}}},YukkuriLife:{{Nutrition:{45 if hide else 85}f}}}}'],
-        give=['mcyukkuri:field_notebook'], smoke=smoke, env=DAY, vantage=(0, -5, 0, 9))
+              f'YukkuriChildhood:{{{CHILDHOOD_HOPPING}}},YukkuriLife:{{Nutrition:{45 if hide else 85}f}}}}',
+              # Face the mother toward her just-staged penned child so she sees it on the spawn tick instead of starting a lost clock.
+              *([f'execute as {sel("pet")} at @s run tp @s ~ ~ ~ facing entity {sel("child")} eyes'] if sid == 'arc_confess' else [])],
+        give=['mcyukkuri:field_notebook'], smoke=smoke, env=DAY, vantage=(0, -5, 0, 9),
+        # The plain confession films mother and owner together from the first recorded tick: a front-quarter side two-shot west of
+        # the mother that follows her walk to the owner, keeps both faces and the glass-penned child in frame, and holds through
+        # the bow, the wait and the closing reaction; once the penance ends (near scene tick 765) the camera cuts to trail her as
+        # she walks off, instead of passing close enough to the owner to fill the lens.
+        demo_tracks=(((0, (-3.0, 1.4, -2.0), (1.6, 0.9, -2.4)), (770, (-2.4, 1.25, 0.8), (0.0, 0.55, 0.0))),) if sid == 'arc_confess' else ())
 
 
 def _question_brood(log):

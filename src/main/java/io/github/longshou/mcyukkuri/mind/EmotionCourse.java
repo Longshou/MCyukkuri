@@ -47,6 +47,7 @@ import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Moments;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /**
@@ -171,6 +172,10 @@ public final class EmotionCourse {
     private long rungSince;
     private long contrastAt = Long.MIN_VALUE / 2;
     private final LineClock lineClock = new LineClock();
+    /** Ticks to the next micro-beat of a long stage (counted only by the course goal while it stands still), the last one shown and the stage it counts in (none saved: read again after a load). */
+    private int beatClock = BEAT_FIRST;
+    private String lastBeat = "";
+    private Stage beatStage;
     private final RecallClock recallClock = new RecallClock();
     private boolean running;
     /** The selector priority of the course goal that is running now: the previous stage holds the face until the next goal takes over. */
@@ -182,6 +187,7 @@ public final class EmotionCourse {
     private boolean audience;
     private long audienceRead = Long.MIN_VALUE / 2;
     private static final int AUDIENCE_TICKS = 20;
+    private static final int BEAT_FIRST = 60, BEAT_RETRY = 30;
 
     EmotionCourse(YukkuriEntity entity) { this.entity = entity; }
 
@@ -324,10 +330,11 @@ public final class EmotionCourse {
     /** The face the feeling holds it in whatever the body is doing (a meal, its own goal's row): the face gate remembers it. Null: no course. */
     public String moodFace() { return kind == null ? null : stageFace(); }
     private String personalFace(Stage s) {
-        // A weak, untargeted fright (a lost puff bout, a startle) peaks wary, not in full horror: its own onset was only afraid.
-        if (origin != EmotionEvent.CAPSIZED && kind == Kind.TERROR && (s == Stage.ONSET || s == Stage.PEAK)
+        // A weak, untargeted fright (a lost puff bout, a startle) peaks wary, not in full horror: its own onset keeps the
+        // character's onset look, its peak is only afraid and its easing stays dry.
+        if (origin != EmotionEvent.CAPSIZED && kind == Kind.TERROR && s != Stage.NONE && s != Stage.FADING
                 && strength <= FIRM_FRIGHT && about == null && !underThreat() && !entity.fighting())
-            return CourseFaces.face(Kind.TERROR, Stage.PEAK, CourseFaces.BOLD);
+            return CourseFaces.weakFright(s, lean());
         if (origin != EmotionEvent.CAPSIZED || s != Stage.PEAK) return CourseFaces.face(kind, s, shallowGrief() ? 0f : lean());
         var water = entity.waterDistress();
         boolean struggling = water.active() && water.startled() && water.phase() != WaterDistress.Phase.RECOVER;
@@ -362,7 +369,7 @@ public final class EmotionCourse {
 
     private static String loweredBrow() { return CourseFaces.face(Kind.RAGE, Stage.EASING, 0); }
 
-    /** Seeing someone is enough to glare and huff. Only an addressed interaction can issue a puff and take its answer. */
+    /** Seeing someone is enough to glare. An addressed interaction issues a puff and takes its answer. */
     private boolean hasAudience() {
         long now = entity.level().getGameTime();
         if (now - audienceRead >= AUDIENCE_TICKS) {
@@ -400,6 +407,17 @@ public final class EmotionCourse {
         if (kind != Kind.TERROR || !Behaviors.SHAKEN.equals(behavior) && !Behaviors.SHAKEN_WARY.equals(behavior)) return rowFace;
         String stageFace = personalFace(shownStage());
         return stageFace == null ? rowFace : stageFace;
+    }
+
+    /**
+     * The running course's stage face for this individual, used where a long-held face (a body state override, a moment row or a
+     * LONG reaction hold) would otherwise stay frozen while the course advances through its stages (T2/T3). "" when no course
+     * runs, the stage owns no face, or it is a joy course (a passing joy never paints over a body state).
+     */
+    public String stagedFace() {
+        if (kind == null || kind == Kind.JOY || stage() == Stage.NONE) return "";
+        String face = stageFace();
+        return face == null ? "" : face;
     }
 
     /** The course is in its last stage: its face yields to what the body is doing and is shown only where nothing else paints one. */
@@ -812,6 +830,7 @@ public final class EmotionCourse {
         if (cause != null || about == null) { about = cause; where = at; }
         griefFocus = kind == Kind.GRIEF ? new GriefFocus(false) : null;
         lineClock.begin(next, renewal);
+        if (!renewal) { beatClock = ONSET_TICKS + BEAT_FIRST; lastBeat = ""; beatStage = null; }
         recallClock.schedule(0);
         String feeling = kind.name().toLowerCase(Locale.ROOT);
         int suppressed = renewal ? GameplayLog.admit(entity, "emotion", "renew_" + feeling, ONSET_TICKS) : 0;
@@ -891,6 +910,134 @@ public final class EmotionCourse {
             else lineClock.waitForCalm();
         }
         if (now == Stage.FADING && kind == Kind.GRIEF && !disciplined() && !shallowGrief() && recallClock.due() && !recall()) recallClock.schedule(60);
+    }
+
+    /** Whether the running course keeps its body in a goal of its own that can show a beat: fright, grief, anger or a parting at a long stage. */
+    private boolean beatsKind(Stage stage) {
+        return (kind == Kind.TERROR || kind == Kind.GRIEF || kind == Kind.RAGE || kind == Kind.PARTING)
+                && (stage == Stage.PEAK || stage == Stage.EASING) && !disciplined();
+    }
+
+    /**
+     * Called by the course goal on the ticks it stands still (its own tick path; it walks home, to the remains or on a stroll
+     * elsewhere): counts down to the next micro-beat of a long stage, so the held pose is not one frozen frame.
+     */
+    private void stationaryBeat() {
+        Stage stage = stage();
+        if (!beatsKind(stage)) return;
+        if (stage != beatStage) { beatStage = stage; beatClock = Math.min(beatClock, BEAT_FIRST); }
+        if (--beatClock > 0) return;
+        beatClock = peakBeat(stage) ? PeakBeats.interval(entity.life().personality().selfControl(), entity.getRandom().nextFloat()) : BEAT_RETRY;
+    }
+
+    /** Whether the beats of this course may show tears (PERFORMANCE_RULES E1): real terror, a deep grief of an attached body, a real parting. */
+    private boolean tearsAllowed() {
+        int attachment = entity.life().personality().attachment();
+        return PeakBeats.tearsAllowed(kind, origin, strength, shallowGrief(), attachment);
+    }
+
+    /**
+     * One micro-beat inside a long stage: a flinch, a peek, a press tighter, a shiver or a welling of tears (fright); a shiver, a hidden
+     * face, a look round or a sigh (grief, parting); a glare or a turn away (anger); from the existing rows, chosen by the
+     * individual's own character ({@link PeakBeats}); dry where the feeling is mild. Waits for a calm body; true once shown.
+     */
+    private boolean peakBeat(Stage stage) {
+        if (!calm() || entity.body().condition().needsPainExpression()) return false;
+        var p = entity.life().personality();
+        float lean = lean();
+        boolean tears = tearsAllowed();
+        boolean audience = kind == Kind.RAGE && hasAudience();
+        String beat = PeakBeats.pick(kind, stage == Stage.PEAK, tears, audience, lean, p.selfControl(), lastBeat, entity.getRandom().nextFloat());
+        var facts = Facts.of("").band(PeakBeats.band(kind, beat, tears, lean));
+        String semantic = switch (kind) { case TERROR -> "fear.peak_beat"; case RAGE -> "anger.peak_beat"; default -> "sad.peak_beat"; };
+        boolean shown = switch (kind) {
+            case TERROR -> Performances.play(entity, "fear.peak_beat", facts);
+            case RAGE -> Performances.play(entity, "anger.peak_beat", facts);
+            default -> Performances.play(entity, "sad.peak_beat", facts);
+        };
+        if (!shown) return false;
+        lastBeat = beat;
+        GameplayLog.event(entity, "emotion", "course beat kind={} stage={} beat={} band={} face={} clip={} lean={} tears={}",
+                kind.name().toLowerCase(Locale.ROOT), stage.name().toLowerCase(Locale.ROOT), beat, facts.band(),
+                Moments.face(Moments.performanceRow(semantic, facts), 0f, ""), Performances.clip(semantic, facts), Math.round(lean * 100) / 100f, tears);
+        return true;
+    }
+
+    /** The micro-beats of a long stage and how the individual's numbers choose them. Pure (no entity types), so a unit test can load it. */
+    static final class PeakBeats {
+        private PeakBeats() {}
+
+        static final String[] FEAR = {"flinch", "peek", "press", "shiver", "well"}, SAD = {"shiver", "well", "look", "sigh"},
+                ANGER = {"glare", "sulk"};
+
+        static boolean tearsAllowed(Kind kind, EmotionEvent origin, float strength, boolean shallow, int attachment) {
+            return switch (kind) {
+                case TERROR -> strength > FIRM_FRIGHT;
+                case GRIEF -> attachment >= 35 && (origin == EmotionEvent.KIN_LOST && !shallow
+                        || origin == EmotionEvent.KIN_DYING || origin == EmotionEvent.SEPARATED);
+                case PARTING -> attachment >= 50;
+                default -> false;
+            };
+        }
+
+        /** Ticks to the next beat: 70 to 130 by self-control (the controlled stay still longer), plus 0 to 70 of chance. */
+        static int interval(int selfControl, float roll) { return 70 + Math.round(.6f * selfControl) + Math.round(70 * roll); }
+
+        static String[] names(Kind kind) { return kind == Kind.TERROR ? FEAR : kind == Kind.RAGE ? ANGER : SAD; }
+
+        /**
+         * The beat weights from the character ({@code lean}: fear by timidity, sadness by attachment and weak self-control, anger by a short
+         * temper; 0-1): a twitchy (low self-control) body flinches, a timid one presses tighter and wells up, a bolder one peeks to see
+         * whether it has gone; a short-tempered one glares, and one with nobody to show it to tends to turn away. Tears ({@code tears}) are only
+         * for real terror, deep grief and a real parting: elsewhere the beats are dry. At the easing only the gentle beats remain. The
+         * beat shown last is not repeated.
+         */
+        static String pick(Kind kind, boolean peak, boolean tears, boolean audience, float lean, int selfControl, String last, float roll) {
+            float steady = selfControl / 100f;
+            String[] names = names(kind);
+            float[] weight = new float[names.length];
+            for (int i = 0; i < names.length; i++) {
+                weight[i] = names[i].equals(last) ? 0 : switch (kind) {
+                    case TERROR -> switch (names[i]) {
+                        case "flinch" -> peak ? .4f + .6f * (1 - steady) : 0;
+                        case "peek" -> .25f + (1 - lean);
+                        case "press" -> peak ? 1.1f * lean : 0;
+                        case "shiver" -> .5f;
+                        default -> tears ? .1f + 1.4f * lean * (1 - steady) : 0;
+                    };
+                    case RAGE -> names[i].equals("glare") ? (audience ? .4f + .9f * lean : .2f) : (audience ? .2f : 1f);
+                    default -> switch (names[i]) {
+                        case "shiver" -> tears ? .5f : 0;
+                        case "well" -> tears ? .2f + 1.2f * lean : 0;
+                        case "look" -> .3f + .6f * (1 - lean);
+                        default -> tears ? 0 : .6f;
+                    };
+                };
+            }
+            float total = 0;
+            for (float w : weight) total += w;
+            if (total <= 0) return names[names.length - 1];
+            float at = Math.clamp(roll, 0f, .999f) * total;
+            for (int i = 0; i < names.length; i++) {
+                at -= weight[i];
+                if (at < 0 && weight[i] > 0) return names[i];
+            }
+            return names[names.length - 1];
+        }
+
+        /** The selector band of a beat: the timid flinch and peek in their own look (horrified, teary) only in real terror; dry looks and shivers otherwise. */
+        static String band(Kind kind, String beat, boolean tears, float lean) {
+            return switch (kind) {
+                case TERROR -> switch (beat) {
+                    case "flinch" -> tears && lean >= CourseFaces.STRONG ? "flinch_timid" : "flinch";
+                    case "peek" -> tears && lean >= CourseFaces.LINGERING ? "peek_timid" : "peek";
+                    case "shiver" -> tears ? "shiver" : "shiver_dry";
+                    default -> beat;
+                };
+                case RAGE -> beat;
+                default -> beat.equals("look") && !tears ? "look_dry" : beat;
+            };
+        }
     }
 
     private int interval(Stage stage) {
@@ -1271,6 +1418,8 @@ public final class EmotionCourse {
                 }
                 if (watched.result != null && yawError(y, point) <= 3) watched.reportEnd(y, point);
             }
+            // Standing still here (nothing above walks it): its stage's micro-beats count down on the goal's own tick.
+            f.stationaryBeat();
             if (f.kind == Kind.PARTING) {
                 var level = (ServerLevel)y.level();
                 if (f.about != null && level.getEntity(f.about) instanceof YukkuriEntity child && child.isAlive())

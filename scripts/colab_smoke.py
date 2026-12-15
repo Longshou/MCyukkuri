@@ -8,7 +8,9 @@ Ships the committed revision of a worktree via a small git bundle (refusing dirt
 via `scripts/colab_pool.py` (`auto` is `highmem` ~0.26 CU/hr and never takes a GPU slot; `--machine l4|t4` still works), runs `scripts/smoke_museum.py` in an isolated git worktree on the VM (reusing VM-side
 javac cache, no credentials uploaded), downloads `results.json`, `colab_meta.json`, `checks/*.checks.json`,
 `smoke_stdout.txt` and stripped failing scene logs into main `.local/smoke/colab-<timestamp>-<rand>/`, prints the
-same pass/fail table with KNOWN/NEW labels, and forwards the exit code. Inspect/stop VMs with `colab_pool.py status|stop`.
+same pass/fail table, and forwards the exit code. The returned runs are judged here, where the flake ledger lives (a PATH
+failure the VM called NEW may be MAIN-FLAKY), and appended to `.local/smoke/flake-ledger.jsonl` (see `smoke_flakes.py`);
+labels are FLAKY and MAIN-FLAKY (non-blocking), KNOWN and NEW (only NEW exits non-zero). Inspect/stop VMs with `colab_pool.py status|stop`.
 """
 import argparse
 import json
@@ -21,7 +23,10 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 import colab_pool as pool
 import headless_server as server
+import smoke_flakes
 import smoke_known
+import smoke_museum
+import smoke_tiers
 
 MACHINE_CHOICES = ('auto', *sorted(pool.MACHINES))
 DEFAULT_MACHINE = 'auto'
@@ -44,27 +49,34 @@ def validate_scenes_locally(source, scene_ids, layout):
         raise ValueError('No smoke expectations for: ' + ', '.join(sorted(unknown)))
 
 
-def reasons_text(reasons):
-    return '; '.join(f'{reason if len(reason) <= 160 else reason[:157] + "..."} ({count})'
-                     for reason, count in sorted(reasons.items(), key=lambda item: -item[1]))
-
-
-def print_table(table, title):
-    print(title, flush=True)
-    width = max([len(sid) for sid in table] + [5])
-    for sid, row in table.items():
-        print(f'  {sid:<{width}}  {row["passed"]}/{row["runs"]} passed  {row.get("label", ""):<11}  {reasons_text(row["reasons"])}'.rstrip(),
-              flush=True)
-    if any('label' in row for row in table.values()):
-        known, new = smoke_known.counts(table)
-        print(f'  Known failures: {known} scene(s); NEW failures: {new} scene(s)', flush=True)
+def judge_returned(out_dir, run_info, rerun):
+    """Judge the returned results here, where the flake ledger lives, then append their runs to it. The VM labelled them
+    without the ledger, so a PATH failure it called NEW may be MAIN-FLAKY here. Returns (scene table, exit code) or
+    (None, None) when there is no results file or an older VM tree did not record the failure tiers."""
+    path = out_dir / 'results.json'
+    if not path.is_file():
+        return None, None
+    data = json.loads(path.read_text(encoding='utf-8'))
+    runs = data.get('runs') or []
+    lookup = smoke_flakes.MainLookup()  # read before this invocation's own runs are appended
+    table = rc = None
+    if runs and all('failures' in run for run in runs if not run['passed']):
+        issues = smoke_known.issues(Path(run_info['source']) / 'scripts/smoke_known.json')
+        table = smoke_museum.tally(runs, issues, rerun, lookup)
+        rc = smoke_known.exit_code(table.values())
+        if data.get('aborted'):  # a server error stopped the session: the table is judged, the exit stays fatal
+            print(f'SESSION ABORTED on the VM: {data["aborted"]}', flush=True)
+            rc = rc or 1
+    if runs:
+        smoke_flakes.ingest(path, 'colab', run_info['source'])
+    return table, rc
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--worktree', type=Path, help='Run this worktree HEAD on Colab (must have no uncommitted changes)')
     parser.add_argument('--layout', action='store_true', help='Check the generated world of every scene instead of smoke expectations')
-    parser.add_argument('--repeat', type=int, default=1, help='Run every scene N times in one server session')
+    parser.add_argument('--repeat', type=int, help='Run every scene N times in one server session without automatic reruns')
     parser.add_argument('--seed', type=int, help='Session seed forwarded to smoke_museum.py')
     parser.add_argument('--jfr', action='store_true', help='Record a JFR profile per scene')
     parser.add_argument('--machine', choices=MACHINE_CHOICES, default=DEFAULT_MACHINE,
@@ -72,7 +84,7 @@ def main():
     parser.add_argument('scenes', nargs='*', help='Scene IDs (default: all scenes with smoke metadata)')
     args = parser.parse_args()
 
-    if args.repeat < 1 or (args.layout and args.repeat > 1):
+    if args.repeat is not None and (args.repeat < 1 or args.layout and args.repeat > 1):
         parser.error('--repeat must be >= 1; --layout takes no --repeat > 1')
 
     source = pool.require_clean_worktree(args.worktree, purpose='Colab smoke')
@@ -87,12 +99,13 @@ def main():
         source=source,
         job_kind='smoke',
         requested_machine=args.machine,
+        # No 'repeat' key when unset: a warm pool runner uploaded before the smoke tiers reads job.get('repeat', 1).
         job_payload={
             'scenes': args.scenes,
-            'repeat': args.repeat,
             'layout': args.layout,
             'seed': args.seed,
             'jfr': args.jfr,
+            **({'repeat': args.repeat} if args.repeat is not None else {}),
         },
         stage_dir=out_dir,
         extract_to=out_dir,
@@ -105,6 +118,9 @@ def main():
     smoke_rc = int(result_summary['smoke_exit_code']) if result_summary else 1
     timings = run_info['local_timings']
     usage_during = run_info['usage_during']
+    table, local_rc = judge_returned(out_dir, run_info, args.repeat is None)
+    if local_rc is not None:
+        smoke_rc = local_rc
 
     meta = {
         'commit': run_info['commit'],
@@ -127,10 +143,15 @@ def main():
     }
     (out_dir / 'colab_meta.json').write_text(json.dumps(meta, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
 
-    if result_summary and result_summary.get('results_scenes'):
-        print_table(result_summary['results_scenes'],
-                    f'Colab Results {run_info["commit"][:9]} ({run_info["machine"]}, {"cold" if run_info["was_cold"] else "warm"}, '
-                    f'fate checker {result_summary.get("checker")}):')
+    if table is None and result_summary and result_summary.get('results_scenes'):
+        table = result_summary['results_scenes']
+    if table:
+        smoke_museum.print_table(table,
+                                 f'Colab Results {run_info["commit"][:9]} ({run_info["machine"]}, {"cold" if run_info["was_cold"] else "warm"}, '
+                                 f'fate checker {result_summary.get("checker") if result_summary else None}):')
+        if all('tier' in row for row in table.values()):
+            for line in smoke_tiers.verdict_lines(table):
+                print(line, flush=True)
     print(f'Colab output saved to {out_dir}', flush=True)
     print(f'Colab wall={timings["total_wall_s"]:.1f}s ({("cold" if run_info["was_cold"] else "warm")}) '
           f'ensure={timings.get("ensure_s", 0):.1f}s exec={timings.get("exec_s", 0):.1f}s '

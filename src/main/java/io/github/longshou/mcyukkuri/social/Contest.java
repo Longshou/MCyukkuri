@@ -53,6 +53,8 @@ public final class Contest {
      */
     private static final int PUFF_FIRST = ATTACK_THREAT + 14, PUFF_EVERY = 40, PUFF_HOLD = 30, WAVER_HOLD = 40, BREAK_HOLD = 44, ROOM_BY = PUFF_FIRST - 6;
     private static final int PUFF_END = PUFF_FIRST + PUFF_EVERY * (ContestOdds.PUFF_BEATS - 1) + PUFF_HOLD + WAVER_HOLD + BREAK_HOLD;
+    /** The longest a puff bout can run, to the verdict on its last beat (ticks): a stake put down for it stays untouchable this long. */
+    public static final int PUFF_BOUT_TICKS = PUFF_END;
     /** A line that cannot start within this many ticks of its beat is left unsaid rather than talking over a neighbour. */
     private static final int LINE_WAIT = 45;
     /** One full warning beat before the first charge; a wounded or winded loser breaks off at once. */
@@ -81,6 +83,14 @@ public final class Contest {
         default boolean puffOnly() { return false; }
         /** Crewmates {@code body} sees backing it now in this contest (0 for an ordinary prize). */
         default int backing(YukkuriEntity body, YukkuriEntity rival) { return 0; }
+        /** The bout opens on its first tick: a prize whose puffer must free its mouth puts its stake down here. */
+        default void opened(YukkuriEntity first, YukkuriEntity second) {}
+        /** The bout ended without a verdict (interrupted): the prize restores whatever {@link #opened} put down. */
+        default void abandoned(YukkuriEntity first, YukkuriEntity second) {}
+        /** The line event a puffer speaks at its puff beat. */
+        default String contestLine(YukkuriEntity speaker) { return "contest_puff"; }
+        /** The semantic row family a puffer's own puff size beat wears; a raid thief wears its band's fierce puff face. */
+        default String puffEntry(YukkuriEntity body) { return "anger.contest_puff_size"; }
     }
 
     private final YukkuriEntity first, second;
@@ -219,6 +229,7 @@ public final class Contest {
                 Math.min(sideFirst.crew(), ContestOdds.CREW_CAP), Math.min(sideSecond.crew(), ContestOdds.CREW_CAP),
                 contest.winner.getUUID(), contest.loser.getUUID(), second.getUUID(),
                 first.life().personality().boldness(), second.life().personality().boldness(), prize.need(first), prize.need(second), fit);
+        prize.opened(first, second);
         return contest;
     }
 
@@ -234,6 +245,7 @@ public final class Contest {
             case PUFF_DECIDE -> puff(t);
             case ATTACK_DECIDE -> attack(t);
         }
+        if (level == Level.PUFF_DECIDE && giveAt >= 0 && t >= giveAt) watchEyes();
         if (t < endAt) return false;
         if (facingOff() && rounds == 0) {
             GameplayLog.event(first, "social", "contest no_exchange prize={} level={} peer={} distance={}",
@@ -443,10 +455,20 @@ public final class Contest {
     private void puffBeat(YukkuriEntity body, int size, boolean speaks) {
         boolean grew = size > puffSize[idx(body)];
         puffSize[idx(body)] = size;
-        var facts = lineFacts(body, speaks ? "contest_puff" : "").band("s" + size);
-        boolean shown = perform(body, "contest_puff", Performances.face("anger.contest_puff_size", facts), facts,
-                Performances.play(body, "anger.contest_puff_size", facts, wait(body, facts.line())));
+        var facts = lineFacts(body, speaks ? prize.contestLine(body) : "").band("s" + size);
+        boolean shown = perform(body, "contest_puff", Performances.face(puffEntry(body), facts), facts,
+                playPuff(body, puffEntry(body), facts, wait(body, facts.line())));
         if (shown) body.publishReactionStart(YukkuriAction.PUFF, grew);
+    }
+
+    private String puffEntry(YukkuriEntity body) { return prize.puffEntry(body); }
+
+    /** Plays the raid thief's fierce puff entry or the ordinary puff size entry, each as a literal request. */
+    private static boolean playPuff(YukkuriEntity body, String entry, Facts facts, int delay) {
+        return switch (entry) {
+            case "anger.contest_puff_raid_size" -> Performances.play(body, "anger.contest_puff_raid_size", facts, delay);
+            default -> Performances.play(body, "anger.contest_puff_size", facts, delay);
+        };
     }
 
     /** A body that cannot pay for another puff is the one worn out: it wavers now, and loses the win if it held it. */
@@ -480,7 +502,7 @@ public final class Contest {
         }
         // The winner keeps its puff at its full size and watches the other waver.
         var held = Facts.of("").band("s" + puffSize[idx(winner)]);
-        perform(winner, "contest_puff_hold", Performances.face("anger.contest_puff_size", held), held, Performances.play(winner, "anger.contest_puff_size", held));
+        perform(winner, "contest_puff_hold", Performances.face(puffEntry(winner), held), held, playPuff(winner, puffEntry(winner), held, 0));
         GameplayLog.event(winner, "social", "contest waver loser={} manner={} sizes={}/{} unease={}", loser.getUUID(), manner, puffSize[idx(winner)], puffSize[idx(loser)],
                 Math.round(unease * 100) / 100.0);
     }
@@ -490,6 +512,15 @@ public final class Contest {
         var facts = Facts.of("");
         perform(loser, "contest_shrink", Performances.face("fear.contest_puff_waver", facts), facts,
                 Performances.play(loser, "fear.contest_puff_waver", facts));
+    }
+
+    /**
+     * From the give-way through the break before the verdict both bodies keep their look on each other, so the winner's watch
+     * gaze holds across the whole handoff into the claim beat (yaw stays in the LookControl/Motor path).
+     */
+    private void watchEyes() {
+        first.getLookControl().setLookAt(second, 30, 30);
+        second.getLookControl().setLookAt(first, 30, 30);
     }
 
     /** The loser gives way in place (cowed or winded, never puffing), and the winner holds a steady stare. */
@@ -534,6 +565,7 @@ public final class Contest {
 
     /** A bout that ends before its verdict (death, panic, a command, a third body) leaves nobody puffing at thin air. */
     void abandon() {
+        if (!settled) prize.abandoned(first, second);
         if (level != Level.PUFF_DECIDE || settled) return;
         for (var body : new YukkuriEntity[]{first, second})
             if (body.isAlive() && !body.isPanicking() && body.reactionAction() == YukkuriAction.PUFF) body.cancelReaction();
@@ -547,7 +579,7 @@ public final class Contest {
     }
 
     private boolean replyFits(int t) {
-        long afterReply = loser.nextSpeech(2) + 2 + longestLine(loser, "contest_puff") + SpeechTurn.TURN_BREATH;
+        long afterReply = loser.nextSpeech(2) + 2 + longestLine(loser, prize.contestLine(loser)) + SpeechTurn.TURN_BREATH;
         return afterReply <= loser.level().getGameTime() + PUFF_EVERY + PUFF_HOLD;
     }
 
@@ -594,15 +626,11 @@ public final class Contest {
         endAt = Math.max(endAt, chargeAt + RAM.ticks("settled"));
         // The lunge is the next beat of the threat's own performance: the same tier, so its face is not dropped by the warning still held.
         beat(winner, YukkuriAction.LUNGE_RAM, "contest_attack", standoff(winner), "", FaceTier.Tier.MEDIUM);
-        // Both still clash every round (the loser keeps lunging back), but only the first charge re-asserts its own glare: once it
-        // has actually been hit, re-declaring a fresh glare would only flicker for the brief gap before the next impact interrupts
-        // it (T3). An empty face here left that gap open for the dying rage course's own fallback mood face to leak through for a
-        // few ticks instead (still under the T3 minimum); its own real parting look (the same one it settles on at the loss) closes
-        // the gap properly and reads as it reeling from the last hit, not glaring afresh.
-        var loserTraits = loser.life().personality();
-        String loserWindupFace = rounds == 0 ? standoff(loser)
-                : ContestOdds.contestLoserFace(loserTraits.boldness(), loserTraits.selfControl(), loserTraits.friendliness());
-        beat(loser, YukkuriAction.LUNGE_RAM, "contest_attack", loserWindupFace, "", FaceTier.Tier.MEDIUM);
+        // The windup beat opens one impact marker (10 ticks) before the blow lands. A different face declared here would either be
+        // held back by the 10-tick floor so the hit face cuts it short, or flood the gap with a sub-floor flash; an empty face let
+        // the rage course's fallback mood leak. Both contestants therefore keep their standoff look through every windup, and the
+        // verdict declares the loser's parting look once the exchange is really over.
+        beat(loser, YukkuriAction.LUNGE_RAM, "contest_attack", standoff(loser), "", FaceTier.Tier.MEDIUM);
         logFacing("windup");
     }
 
@@ -644,10 +672,12 @@ public final class Contest {
             case COMPLAIN_YIELD -> {
                 relations.relate(loser.getUUID(), winner.getUUID(), -2);
                 relations.relate(winner.getUUID(), loser.getUUID(), -1);
+                foodQuarrel();
                 claim("smug");
             }
             case SUMO_DECIDE -> {
                 relations.relate(loser.getUUID(), winner.getUUID(), -1);
+                foodQuarrel();
                 sumoEnd();
             }
             case PUFF_DECIDE -> {
@@ -684,6 +714,14 @@ public final class Contest {
         prize.settle(winner, true, loser.getUUID());
         prize.settle(loser, false, winner.getUUID());
         if (level == Level.ATTACK_DECIDE) GroupInteractionGoal.witnessedAttack(loser, winner);
+    }
+
+    /**
+     * A food contest that ends in anyone going without leaves both bodies the record of a quarrel (the same record a puff or an
+     * attack writes), so the existing makeup follows for a warm pair and a hostile one keeps its distance. A polite yield is no quarrel.
+     */
+    private void foodQuarrel() {
+        if ("food".equals(prize.kind())) YukkuriSocial.quarrelled(winner, loser);
     }
 
     /** The winner's claim over its smug face, for a prize taken at once rather than through the sumo's own win line. The state is

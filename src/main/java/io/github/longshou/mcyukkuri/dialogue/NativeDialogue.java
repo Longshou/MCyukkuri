@@ -240,7 +240,7 @@ public final class NativeDialogue {
                  // Treats, requests to the owner, mood, walks on the lead and the swaddle answer something the owner just did or ask for something now.
                  "snack_eat", "snack_greedy", "snack_refuse", "ask_food", "ask_water", "ask_snack", "ask_play", "ask_walk", "request_thanks", "request_sulk", "mood_good",
                  "ask_repeat_worry", "ask_repeat_fear",
-                 "human_food_ask", "human_food_demand", "food_complain", "food_delight", "food_grudge",
+                 "human_food_ask", "human_food_demand", "food_complain", "food_delight", "food_delight_bandit", "food_grudge",
                  "food_reluctant", "food_spit", "uneasy", "bitter", "glow",
                          "mood_ok", "mood_bad", "harness_tug", "walk_enjoy", "swaddle_on",
                          "lead_pet_on", "lead_hurry", "lead_alarm", "lead_relief", "lead_struggle", "lead_struggle_tired",
@@ -249,7 +249,7 @@ public final class NativeDialogue {
             // These lines answer an event as it happens.
             case "thing_san", "treasure_stolen", "narrate_steal", "narrate_flee", "narrate_hide", "doll_talk",
                  "contest_faceoff", "contest_tussle", "contest_won_food", "contest_won_bed", "contest_won_toy", "contest_lost",
-                 "contest_yield_polite", "contest_thanks", "contest_yield_complain", "contest_puff", "contest_puff_fold", "contest_threat",
+                 "contest_yield_polite", "contest_thanks", "contest_yield_complain", "contest_puff", "contest_puff_raid", "contest_puff_fold", "contest_threat",
                  "contest_won_doll",
                  "sumo_start", "sumo_win", "sumo_lose",
                  "doll_snatch_claim", "doll_stolen", "doll_snatch_defy", "doll_snatch_flee",

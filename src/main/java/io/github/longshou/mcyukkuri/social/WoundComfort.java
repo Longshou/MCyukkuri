@@ -123,6 +123,7 @@ public final class WoundComfort {
     public String interruption() { return interruption; }
     public boolean licking() { return active() && session.licker == entity; }
     public boolean receiving() { return active() && session.victim == entity; }
+    public boolean receivingFrom(YukkuriEntity licker) { return receiving() && session.licker == licker; }
     /** The ordinary goals may only drive a ground session; a hurt one shrinking away is not held still (its fright has the body). */
     public boolean groundLicking() { return licking(); }
     public boolean groundReceiving() { return receiving() && !frightened(entity); }
@@ -435,7 +436,7 @@ public final class WoundComfort {
         entity.social().stop(); victim.social().stop();
         // Everyday errands (waiting for the child, following the parent) are put down for the comforting.
         if (entity.family().yieldsToComfort()) entity.family().stop();
-        if (victim.family().yieldsToComfort()) victim.family().stop();
+        if (victim.family().yieldsToComfort()) victim.family().stopGoal();
         victim.getNavigation().stop();
         entity.setPersistenceRequired();
         GameplayLog.event(entity,"comfort","approach started; victim=#{} uuid={} cause={} wounds={} health={}",
@@ -516,7 +517,10 @@ public final class WoundComfort {
             return;
         }
         s.apart = 0;
-        if(s.contact==0)GameplayLog.event(entity,"comfort","mouth contact started; victim={} elapsed={}",victim.getUUID(),s.elapsed);
+        if(s.contact==0){
+            GameplayLog.event(entity,"comfort","mouth contact started; victim={} elapsed={}",victim.getUUID(),s.elapsed);
+            victim.family().metChildAtComfortContact(entity);
+        }
         // The young presses its face to its parent and she takes it in (the parent's receiving pose is the only clip there is: no hair wrap yet).
         if (s.kin && s.contact == 0) {
             // Pressed to her, the young stays; she takes it in, still shaken (priority 2: the two take turns).

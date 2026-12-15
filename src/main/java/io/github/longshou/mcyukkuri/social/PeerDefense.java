@@ -5,6 +5,7 @@ import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Moments;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.entity.presentation.StateOverrides;
 import io.github.longshou.mcyukkuri.life.EcologyMovement;
@@ -61,8 +62,10 @@ public final class PeerDefense extends Goal {
      * The answer to a directed puff that this body perceived ({@link Provocation#puffAt}, which owns the sight/hearing judgement).
      * Every answer is visible except mid-emergency, where the emergency is the answer (see {@link PuffAnswer}). Returns the answer it
      * gave, or "none" when the body cannot answer at all (asleep, in a procedure, riding, or a puff within its last {@link #PUFF_COOLDOWN} ticks).
+     * {@code jeer}: the provocation is a jeer ({@link Provocation#jeerAt}); everything is decided the same way, but a flinch or a cry shows the
+     * jeer's own performance (tears only in real terror, by age and self-control).
      */
-    String receive(YukkuriEntity source) {
+    String receive(YukkuriEntity source, boolean jeer) {
         long now = entity.level().getGameTime();
         if (source == null || source == entity || !source.isAlive() || source.level() != entity.level()
                 || !entity.isAlive() || entity.inert() || entity.life().isSleeping()
@@ -110,7 +113,9 @@ public final class PeerDefense extends Goal {
             case CRY, FLINCH -> {
                 entity.getLookControl().setLookAt(source, 30, 30);
                 boolean flinch = answer == PuffAnswer.Answer.FLINCH;
-                answerFace("puff_" + result, YukkuriAction.STARTLE, flinch ? "surprise" : "cry", flinch && eatingCarrion ? "corpse_eater_ashamed" : "afraid");
+                if (jeer) jeerFlinch(entity.mind().feeling().terrified()
+                        && (!flinch || entity.getRandom().nextDouble() >= Temperament.ramp(p.selfControl(), 30, 70)));
+                else answerFace("puff_" + result, YukkuriAction.STARTLE, flinch ? "surprise" : "cry", flinch && eatingCarrion ? "corpse_eater_ashamed" : "afraid");
                 // Only a body that was eating or going to eat a yukkuri's flesh is cut off from it: every other flinch is the startle alone.
                 if (flinch && entity.cannibalism().eatingFlesh()) shrinkFromFlesh(source, p.boldness());
                 return result;
@@ -155,6 +160,16 @@ public final class PeerDefense extends Goal {
             entity.beat("puff_" + result, Performances.face("anger.puff_stand", facts), facts.line());
         }
         return result;
+    }
+
+    /** The visible answer to a jeer that startles or makes it cry: the jeer's own performance, forced over any face it held. */
+    private void jeerFlinch(boolean tearful) {
+        String line = tearful ? "shaken_after" : "";
+        var facts = Facts.of(line).band(tearful ? "tearful" : "")
+                .whenSpoken(spoken -> GameplayLog.event(entity, "social", "jeer flinch line={} spoken={}", line, spoken));
+        boolean shown = Performances.play(entity, "fear.taunt_flinch", facts);
+        GameplayLog.event(entity, "social", "jeer flinch shown={} face={} clip={}", shown,
+                Moments.face(Moments.performanceRow("fear.taunt_flinch", facts), 0f, ""), Performances.clip("fear.taunt_flinch", facts));
     }
 
     /** The visible answer to a puff: forced over any face the body was holding, and logged as a beat so the shown face can be checked. */

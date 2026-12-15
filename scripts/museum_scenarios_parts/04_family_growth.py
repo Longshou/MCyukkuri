@@ -265,9 +265,11 @@ def _family_search_order(log, steps, once=(), absent=()):
         return rf'uuid={_uuid_of(actor)}[^\n]* {event}'
 
     after = 0
-    for actor, event in steps:
+    for actor, event, *optional in steps:
         found = re.search(pattern(actor, event), log[after:])
         if found is None:
+            if optional:
+                continue  # a step marked optional (a third item) may be skipped; the steps after it still have to follow in order
             return f'{_uuid_of(actor)} never reached {event} in order'
         after += found.end()
     for actor, event in once:
@@ -294,11 +296,16 @@ def _family_call_verify(log):
         (_fs['lost_child'], 'glass child at stand'),
         (full, 'glass farewell .*reason=vigil_elapsed spoken=true'),
         (full, 'parent dismissed .*reason=vigil_elapsed'),
-    ], [(full, 'glass vigil started'), (full, 'glass farewell')], [(full, 'child search reunited'), (full, 'start id=bash')])
+    ], [(full, 'glass vigil started'), (full, 'glass farewell')], [(full, 'child search reunited'), (full, 'start id=bash'), (full, 'child search clock started')])
 
 
 def _family_pane_verify(log):
     parent, child = _fsp['parent'], _fsp['child']
+    actor = rf'uuid={_uuid_of(parent)}[^\n]*'
+    # After the pane breaks, the child can wander out of sight and genuinely go missing.
+    early_clock = re.search(rf'{actor} child search clock started[^\n]*[\s\S]*{actor} break id=bash', log)
+    if early_clock:
+        return f'{_uuid_of(parent)} started a child search clock before breaking the pane'
     return _family_search_order(log, [
         (parent, 'glass approach'),
         (parent, 'start id=glass_press'),
@@ -310,7 +317,8 @@ def _family_pane_verify(log):
         (parent, 'glass pane choice .*chosen=true'),
         (parent, 'hit id=bash'),
         (parent, 'break id=bash'),
-        (parent, 'glass crossed'),
+        # The child may step into the broken opening and block the parent's walk beyond it; she still reunites after the break.
+        (parent, 'glass crossed', True),
         (parent, 'child search reunited'),
     ], [(parent, 'start id=glass_press'), (parent, 'glass vigil started'), (parent, 'break id=bash')], [(parent, 'parent dismissed')])
 
@@ -347,7 +355,7 @@ add('family_search_pane', 'family', '走散亲子：撞碎玻璃板后重逢', '
         box(-2, 0, 3, 1, 1, 3, 'minecraft:iron_bars'),
         # The parent can drift a little while waiting for its first kin scan. Keep the child visible across that approach.
         box(-1, 0, 3, 1, 1, 3, 'minecraft:glass_pane'),
-        yk('marisa', 0, 7, 'pane_parent', uuid=_fsp['parent'], label='撞玻璃板的亲油', yaw=180, boldness=100, lead=True, **pair_ready()),
+        yk('marisa', 0, 9, 'pane_parent', uuid=_fsp['parent'], label='撞玻璃板的亲油', yaw=180, boldness=100, lead=True, **pair_ready()),
         yk('marisa', 0, 0, 'pane_child', uuid=_fsp['child'], label='窗内的子油', stage='child', boldness=0,
            kin=f'Mother:{uuid_nbt(_fsp["parent"])}', **pair_ready())],
     env=DAY, spot='hurt_kin', vantage=(0, 12, 180),

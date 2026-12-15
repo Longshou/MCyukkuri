@@ -6,9 +6,11 @@ import io.github.longshou.mcyukkuri.mind.EmotionCourse.Stage;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CourseFacesTest {
     @Test void everyStageOfEveryKindShowsTheMoodOfItsKind() {
@@ -66,5 +68,16 @@ class CourseFacesTest {
         assertEquals("side_teary", CourseFaces.sorrow(.1f));
         assertEquals("teary", CourseFaces.sorrow(.6f));
         assertEquals("cry", CourseFaces.sorrow(.9f));
+    }
+
+    @Test void aWeakUntargetedFrightStartsByCharacterAndEasesDry() {
+        // Thunder or a lost puff bout: the onset keeps the onset look by character, the peak is only wary, easing has no tears.
+        assertEquals("horrified", CourseFaces.weakFright(Stage.ONSET, 1f));
+        assertEquals("surprise", CourseFaces.weakFright(Stage.ONSET, 0f));
+        assertEquals("afraid", CourseFaces.weakFright(Stage.PEAK, 1f));
+        assertEquals("afraid", CourseFaces.weakFright(Stage.PEAK, 0f));
+        assertEquals("confused_small", CourseFaces.weakFright(Stage.EASING, 1f), "the timid one does not cry at every thunder");
+        assertEquals("confused_small", CourseFaces.weakFright(Stage.EASING, 0f));
+        assertEquals("confused_small", CourseFaces.weakFright(Stage.FADING, 1f));
     }
 }

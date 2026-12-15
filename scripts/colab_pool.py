@@ -1059,7 +1059,7 @@ def run_smoke_job(job, job_dir, tree, actual, timing):
            '--worktree', str(tree), '--slots', str(job.get('vm_cap', 3))]
     if job.get('layout'):
         cmd.append('--layout')
-    elif job.get('repeat', 1) > 1:
+    elif job.get('repeat') is not None:
         cmd += ['--repeat', str(job['repeat'])]
     if job.get('seed') is not None:
         cmd += ['--seed', str(job['seed'])]
@@ -1157,7 +1157,7 @@ def run_smoke_job(job, job_dir, tree, actual, timing):
         'timing': timing,
         'smoke_exit_code': smoke_rc,
         'layout': bool(job.get('layout')),
-        'repeat': job.get('repeat', 1),
+        'repeat': job.get('repeat') or 1,
         'scenes_requested': job.get('scenes', []),
         'failed_files': failed_files,
         'results_scenes': results_data.get('scenes') if results_data else None,
@@ -1408,6 +1408,57 @@ def main():
 if __name__ == '__main__':
     main()
 '''
+
+RUNNER_HASH = hashlib.sha256(REMOTE_JOB_RUNNER.encode('utf-8')).hexdigest()[:16]
+PID_TEMP_RE = re.compile(r'^_(?:rpc|run_job|setup_cfg)_(\d+)_[^.]+\.(?:py|json)$')
+
+
+def runner_needs_update(sess):
+    return sess.get('runner_hash') != RUNNER_HASH or sess.get('runner_version', 0) < RUNNER_VERSION
+
+
+def cleanup_session_files(session_name):
+    """Best-effort removal of per-session lock files after a session stops or is dropped."""
+    for prefix in ('rpc-', 'setup-'):
+        try:
+            (POOL_DIR / f'{prefix}{session_name}.lock').unlink(missing_ok=True)
+        except OSError:
+            pass
+
+
+def prune_stale_pool_files(live_sessions, *, max_temp_age_s=3600):
+    """Remove leftover per-session lock files and dead-PID temp files in POOL_DIR."""
+    if not POOL_DIR.is_dir():
+        return 0
+    removed = 0
+    now = time.time()
+    for entry in POOL_DIR.iterdir():
+        if not entry.is_file():
+            continue
+        name = entry.name
+        if name.endswith('.lock') and (name.startswith('rpc-') or name.startswith('setup-')):
+            sess_name = name.removeprefix('rpc-').removeprefix('setup-').removesuffix('.lock')
+            if sess_name not in live_sessions:
+                try:
+                    entry.unlink(missing_ok=True)
+                    removed += 1
+                except OSError:
+                    pass
+            continue
+        match = PID_TEMP_RE.match(name)
+        if match:
+            pid = int(match.group(1))
+            try:
+                stale = server.process_started(pid) is None or (now - entry.stat().st_mtime > max_temp_age_s)
+            except OSError:
+                stale = False
+            if stale:
+                try:
+                    entry.unlink(missing_ok=True)
+                    removed += 1
+                except OSError:
+                    pass
+    return removed
 
 
 # ---------------------------------------------------------------------------
@@ -2044,6 +2095,7 @@ def stop_reason(state, kind, sess):
 
 def stop_if_due(kind, name):
     """Stop session ``name`` if it is still idle/abandoned, skipping VMs that are being set up right now."""
+    cleanup = False
     with file_lock(POOL_DIR / f'setup-{name}.lock', blocking=False) as got:
         if not got:  # this VM is in the middle of its one-time setup; look again next tick
             return
@@ -2067,6 +2119,9 @@ def stop_if_due(kind, name):
                 state['sessions'].setdefault(name, {'name': name, 'kind': kind, 'ready': False,
                                                     'created_at': 0, 'idle_since': None})
                 save_state(state)
+        cleanup = ok
+    if cleanup:
+        cleanup_session_files(name)
 
 
 def watchdog_tick():
@@ -2083,6 +2138,7 @@ def watchdog_tick():
         stop_if_due(sess['kind'], name)
     with file_lock(POOL_LOCK_PATH):
         state = load_state()
+    prune_stale_pool_files(set(state['sessions']))
     busy = bool(state['sessions'] or state['active_jobs'] or state['waiters'])
     limits = [float(s.get('idle_limit_s') or idle_seconds(s['kind'])) for s in state['sessions'].values()]
     return busy, min(limits or [idle_seconds('highmem'), idle_seconds('l4')])
@@ -2285,6 +2341,7 @@ def select_session(kind, job_kind, env=None, force_probe=False):
                 state = load_state()
                 state['sessions'].pop(sess['name'], None)
                 save_state(state)
+            cleanup_session_files(sess['name'])
             continue
         with file_lock(POOL_LOCK_PATH):
             state = load_state()
@@ -2416,8 +2473,15 @@ def create_session(kind, session_name, *, seed_path=None, env=None):
     # state record lets the watchdog stop the half-built VM. While this call runs, the per-session
     # setup lock keeps the watchdog from mistaking the half-built VM for an abandoned one.
     ensure_watchdog()
-    with file_lock(POOL_DIR / f'setup-{session_name}.lock'):
-        return _build_session(kind, session_name, t_vm, tmp_cfg, seed_path=seed_path, env=env)
+    try:
+        with file_lock(POOL_DIR / f'setup-{session_name}.lock'):
+            return _build_session(kind, session_name, t_vm, tmp_cfg, seed_path=seed_path, env=env)
+    except BaseException:
+        with file_lock(POOL_LOCK_PATH):
+            stopped = session_name not in load_state()['sessions']
+        if stopped:
+            cleanup_session_files(session_name)
+        raise
 
 
 def _build_session(kind, session_name, t_vm, tmp_cfg, *, seed_path=None, env=None):
@@ -2487,6 +2551,7 @@ def _build_session(kind, session_name, t_vm, tmp_cfg, *, seed_path=None, env=Non
             'kind': kind,
             'ready': True,
             'runner_version': RUNNER_VERSION,
+            'runner_hash': RUNNER_HASH,
             'created_at': now,
             'setup_s': setup_s,
             'vm_up_s': vm_up_s,
@@ -3201,13 +3266,14 @@ def run_pooled_job(source, job_kind, requested_machine, job_payload, stage_dir, 
     t_job_start = time.monotonic()
 
     try:
-        # 0. Upgrade /content/pool/run_job.py in place on warm VMs created with an older runner version.
-        if sess.get('runner_version', 0) < RUNNER_VERSION and not was_cold:
+        # 0. Upgrade /content/pool/run_job.py in place on warm VMs created with an older runner script.
+        if runner_needs_update(sess) and not was_cold:
             upload_pool_scripts(session_name, env=env)
             with file_lock(POOL_LOCK_PATH):
                 st = load_state()
                 if session_name in st['sessions']:
                     st['sessions'][session_name]['runner_version'] = RUNNER_VERSION
+                    st['sessions'][session_name]['runner_hash'] = RUNNER_HASH
                     save_state(st)
 
         # 1. Upload job files + launch detached remote runner under brief per-session RPC lock
@@ -3584,7 +3650,9 @@ def cmd_stop(args):
             save_state(state)
         for name in names:
             print(f'[colab-pool] Stopping tracked {kind} session {name}...', flush=True)
-            stop_session(name)
+            ok, _ = stop_session(name)
+            if ok:
+                cleanup_session_files(name)
             stopped_any = True
     if args.all:
         res = run_colab('stop', '--all', capture=True, check=False, timeout=60)
@@ -3599,8 +3667,13 @@ def cmd_stop(args):
             for kind in targets:
                 for name in live.get(kind, []):
                     print(f'[colab-pool] Stopping live {kind} session {name}...', flush=True)
-                    stop_session(name)
+                    stopped_ok, _ = stop_session(name)
+                    if stopped_ok:
+                        cleanup_session_files(name)
                     stopped_any = True
+    with file_lock(POOL_LOCK_PATH):
+        live_names = set(load_state()['sessions'])
+    prune_stale_pool_files(live_names)
     ok, raw, _ = list_sessions()
     print(f'Final `colab sessions` (ok={ok}):\n{raw}', flush=True)
     if not stopped_any:

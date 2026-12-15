@@ -1,0 +1,15 @@
+{
+  "comment": "Hot shared layers take one running package at a time; the rule lives in docs/roles/lead.md (派活, 热点共用层串行).",
+  "files": [
+    "src/main/java/io/github/longshou/mcyukkuri/dialogue/SpeechTiming.java",
+    "src/main/java/io/github/longshou/mcyukkuri/dialogue/SpeechTurn.java",
+    "src/main/java/io/github/longshou/mcyukkuri/entity/YukkuriGoals.java",
+    "src/main/java/io/github/longshou/mcyukkuri/entity/presentation/PresentationArbiter.java",
+    "src/main/java/io/github/longshou/mcyukkuri/entity/presentation/PresentationFit.java",
+    "src/main/java/io/github/longshou/mcyukkuri/family/FamilyLife.java",
+    "src/main/java/io/github/longshou/mcyukkuri/family/FamilySeparation.java",
+    "src/main/java/io/github/longshou/mcyukkuri/life/YukkuriLife.java",
+    "src/main/java/io/github/longshou/mcyukkuri/mind/EmotionCourse.java",
+    "src/main/java/io/github/longshou/mcyukkuri/predator/PredatorLife.java"
+  ]
+}

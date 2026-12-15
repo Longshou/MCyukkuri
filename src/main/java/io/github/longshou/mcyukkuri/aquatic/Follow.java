@@ -35,6 +35,9 @@ final class Follow implements Intent {
     static Follow board(YukkuriEntity young, PlacedHatEntity hat) { return new Follow(young, hat, Kind.BOARD); }
     static Follow ashore(YukkuriEntity young, PlacedHatEntity hat) { return new Follow(young, hat, Kind.ASHORE); }
 
+    /** This young is on its way aboard {@code other} (walking to its stand or hopping in). */
+    boolean boardsOn(PlacedHatEntity other) { return kind == Kind.BOARD && hat == other; }
+
     @Override public String id() { return switch (kind) { case BOARD -> "board_parent"; case ASHORE -> "follow_ashore"; }; }
     @Override public long deadline() { return started + DEADLINE; }
 

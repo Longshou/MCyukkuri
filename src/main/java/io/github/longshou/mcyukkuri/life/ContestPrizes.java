@@ -56,6 +56,23 @@ public final class ContestPrizes {
             }
             @Override public String winLine() { return "contest_won_food"; }
             @Override public boolean puffOnly() { return true; }
+            /** The thief's mouth must be free to puff: it puts its stolen mouthful down beside it before the bout. */
+            @Override public void opened(YukkuriEntity first, YukkuriEntity second) {
+                for (var body : new YukkuriEntity[]{first, second})
+                    if (body.life().raidDen() != null) body.life().raidStandOff();
+            }
+            /** A bout cut short without a verdict gives the thief back its mouthful. */
+            @Override public void abandoned(YukkuriEntity first, YukkuriEntity second) {
+                for (var body : new YukkuriEntity[]{first, second})
+                    if (body.life().raidDen() != null) body.life().raidStandOffEnded();
+            }
+            @Override public String contestLine(YukkuriEntity speaker) {
+                return speaker.life().raidDen() != null ? "contest_puff_raid" : "contest_puff";
+            }
+            /** A raider's puff is a bandit threat: the existing fierce snarl rides the puff clip instead of the blushing puff. */
+            @Override public String puffEntry(YukkuriEntity body) {
+                return body.life().raidDen() != null ? "anger.contest_puff_raid_size" : "anger.contest_puff_size";
+            }
             /** The thieving bandit is backed only by same-band adults it itself sees now (the shared perception layer from the
              *  thief's own eyes); a mate behind it that merely looks at it gives nothing. The keeper has none. */
             @Override public int backing(YukkuriEntity body, YukkuriEntity rival) {

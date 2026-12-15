@@ -135,16 +135,16 @@ add('park_recall_play', 'park', '主人天黑召回正在玩的宠物', '主人�
 add('park_slide', 'park', '滑梯：胆大油反复滑，胆小油不上去', '滑梯：胆大油反复滑，胆小油不上去',
     '滑梯与陶管北侧草坪上有两只无聊的流浪油。左前方胆大好奇的魔理沙爬上滑梯滑下、意犹未尽再来一轮；右侧胆小的灵梦不上滑梯，转去钻旁边的陶管。',
     '约 1 分钟', [
-        block(3, 0, -6, 'mcyukkuri:yukkuri_nest[facing=south]'),
-        block(7, 0, -6, 'mcyukkuri:yukkuri_nest[facing=south]'),
-        street_trial('park_slide', 'marisa', 3, -4, 'slide_bold', boldness=95, intelligence=95,
+        # The slide is the only facility in the first local scan. Covered nests keep the entrance lawn free of construction.
+        *shed(3, -11, half=1), *shed(7, -11, half=1),
+        street_trial('park_slide', 'marisa', 3, -8, 'slide_bold', boldness=95, intelligence=95,
                      adult_scale=.95, nutrition=95, energy=95, yaw=35, label='胆大好奇魔理沙',
                      extra='YukkuriDailyLife:{Boredom:95,Affection:20}'),
-        street_trial('park_slide', 'reimu', 6, -4, 'slide_timid', boldness=5, intelligence=20,
+        street_trial('park_slide', 'reimu', 6, -8, 'slide_timid', boldness=5, intelligence=20,
                      adult_scale=1.05, nutrition=95, energy=90, yaw=0, label='胆小灵梦',
                      extra='YukkuriDailyLife:{Boredom:90,Affection:20}'),
-        home('slide_bold', 3, -6), home('slide_timid', 7, -6),
-    ], env=DAY, spot='slide', vantage=(1, 6, -164, 12),
+    ], at_spawn=[home('slide_bold', 3, -11), home('slide_timid', 7, -11)],
+    env=DAY, spot='slide', vantage=(1, 6, -164, 12),
     reads=[('读魔理沙', f'yukkuri status {sel("slide_bold")} raw'),
            ('读灵梦', f'yukkuri status {sel("slide_timid")} raw')])
 
@@ -511,19 +511,30 @@ add('bully_strike', 'park', '蛮横的成体魔理沙欺负孩子灵梦（无布
     reads=[('读魔理沙', f'yukkuri status {sel("bully_thief")} raw'),
            ('读小灵梦', f'yukkuri status {sel("bully_victim")} raw')])
 
+# GroupInteractionGoal.space() allows bouts to start only in the centre cell of the 3x3 pen. Both actors therefore
+# start the bout within 0.71 blocks of the diamond at (8.5, 9.5), inside the adult's 0.975-block mouth reach.
+_TREASURE_PEN = [
+    box(-2, 0, 3, 18, 3, 15, 'minecraft:air'),
+    box(6, 0, 7, 10, 0, 7, 'minecraft:oak_fence'),
+    box(6, 0, 11, 10, 0, 11, 'minecraft:oak_fence'),
+    box(6, 0, 7, 6, 0, 11, 'minecraft:oak_fence'),
+    box(10, 0, 7, 10, 0, 11, 'minecraft:oak_fence'),
+    block(8, 0, 16, 'minecraft:stone_bricks'),
+    block(8, 1, 16, 'minecraft:stone_bricks'),
+]
 add('treasure_bully', 'park', '蛮横的魔理沙抢走小灵梦手里的钻石', '蛮横的魔理沙抢走小灵梦手里的钻石',
     '公园草坪上一小片围着木栅栏的草地，一只蛮横的成体魔理沙（友好 0、自制力 0）与不和的矮小灵梦站在里面挨在一起，'
     '灵梦脚边平放着一颗自己的钻石。看魔理沙贴上去二十次接触后推搡一下得手，钻石从地上转到魔理沙嘴里，灵梦哭丧着脸结怨。',
     '约 1 分钟', [
-        *_PEN,
-        yk('marisa', 7.45, 9, 'treasure_thief', uuid=uid('treasure_bully', 'treasure_thief'),
+        *_TREASURE_PEN,
+        yk('marisa', 7.66, 9, 'treasure_thief', uuid=uid('treasure_bully', 'treasure_thief'),
            boldness=75, friendliness=0, self_control=0, yaw=-90, lead=True,
            label='蛮横的魔理沙', extra=_SNATCH_CALM),
-        yk('reimu', 8, 9, 'treasure_victim', uuid=uid('treasure_bully', 'treasure_victim'),
+        yk('reimu', 8.28, 9, 'treasure_victim', uuid=uid('treasure_bully', 'treasure_victim'),
            stage='child', boldness=40, friendliness=60, self_control=70, yaw=90,
            label='小灵梦', extra=_SNATCH_CALM),
-        # The diamond lies flat at her feet, hers: the thief's mouth reaches it where the bout is fought.
-        kept_treasure('minecraft:diamond', 8.3, 9.5, uid('treasure_bully', 'treasure_victim')),
+        # The diamond lies flat between them, within mouth reach from the bout's starting cell.
+        kept_treasure('minecraft:diamond', 8.5, 9.5, uid('treasure_bully', 'treasure_victim')),
         f'yukkuri scenario relate {sel("treasure_thief")} {sel("treasure_victim")} -40',
     ], env=DAY, spot='pavilion', vantage=(8, 16, 180, 23),
     reads=[('读魔理沙', f'yukkuri status {sel("treasure_thief")} raw'),

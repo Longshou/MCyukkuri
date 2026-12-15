@@ -339,6 +339,15 @@ public final class Custody {
         return a.role() == Role.PLANT_STOCK && b.role() == Role.PLANT_STOCK && a.ownedBy(b.owner());
     }
 
+    /** A keeper stands behind it: owned, pending staff, or sleeping in a bed a person put down (a wild grass nest or a predator aerie is its own).
+     *  Narrower than {@link #protectedAnimal}: a stray that took food from a player is not kept. */
+    public static boolean humanKept(YukkuriEntity animal) {
+        var tag = data(animal);
+        var custody = read(tag);
+        if (custody.owner() != null || custody.hasPendingStaffRole()) return true;
+        return animal.life().hasHumanCareBed() && !releaseQueued(tag.getCompound(PENDING_RELEASE));
+    }
+
     public static boolean protectedAnimal(YukkuriEntity animal) {
         var tag = data(animal);
         var custody = read(tag);

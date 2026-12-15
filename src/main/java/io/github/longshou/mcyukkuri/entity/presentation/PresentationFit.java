@@ -298,9 +298,11 @@ public final class PresentationFit {
          * A look that has begun to read gets the base hold even within its family, the intensity hold across families.
          * An extreme reached without its step first shows the step
          * ({@code rise.steps}) for {@code rise.hold} ticks; a strong swing across poles first shows
-         * the bridge face (step_down.bridge) for {@code bridge_hold} ticks. A sudden face (a fright, a blow, a leak) passes at once; a body's
-         * physical state ({@code physical}) keeps only the rise. A face a new beat declares ({@code fresh}: a new event, so a new
-         * beat, FACE-MOTION rule 2) is not held back by the face before it. A substitution adds its misfit to {@code out}.
+         * the bridge face (step_down.bridge) for {@code bridge_hold} ticks. Every shown face keeps the readability floor whatever
+         * source asks for the next one (rows, reactions, clip faces, state overrides, sudden faces); only a physical override
+         * ({@code physical}: a hit, a freeze, a pin, a death) may take over at once. A face a new beat declares ({@code fresh}: a new
+         * event, so a new beat, FACE-MOTION rule 2) only waives the longer hold, never the floor. A substitution adds its misfit to
+         * {@code out}.
          */
         public String enforce(Rules r, String want, boolean physical, boolean fresh, long now, List<Misfit> out) {
             Face wanted = r.faces.get(want);
@@ -325,19 +327,15 @@ public final class PresentationFit {
             if (physical || want.equals(face)) return want;
             Shown last = recent.peekFirst();
             if (last.face != null) {
-                // Returning to afraid within a continuing fear is not a new startle.
-                boolean suddenIn = sudden && !(want.equals("afraid") && last.face.family.equals(wanted.family));
-                if (!suddenIn) {
-                    long held = now - last.since;
-                    int min = last.hold(r, wanted);
-                    // No face shows shorter than the readability floor unless a physical state takes over; a fresh beat only waives the longer hold.
-                    int floor = r.minHold[0];
-                    if (held < floor || !fresh && held >= r.holdFrom && held < min) {
-                        int need = held < floor ? floor : min;
-                        out.add(new Misfit("hold:" + last.id, "reason=hold enforced=" + last.id + " face=" + want + " held=" + held
-                                + " min=" + need));
-                        return last.id;
-                    }
+                long held = now - last.since;
+                int min = last.hold(r, wanted);
+                // No face shows shorter than the readability floor unless a physical override takes over; a fresh beat only waives the longer hold.
+                int floor = r.minHold[0];
+                if (held < floor || !fresh && held >= r.holdFrom && held < min) {
+                    int need = held < floor ? floor : min;
+                    out.add(new Misfit("hold:" + last.id, "reason=hold enforced=" + last.id + " face=" + want + " held=" + held
+                            + " min=" + need));
+                    return last.id;
                 }
             }
             if (sudden) return want;
@@ -454,7 +452,7 @@ public final class PresentationFit {
             if (recent.isEmpty()) return out;
             boolean sudden = r.sudden(face);
             Shown last = recent.peekFirst();
-            if (last.face != null && !sudden && now - last.since < last.hold(r, face))
+            if (last.face != null && now - last.since < last.hold(r, face))
                 out.add(new Misfit("hold:" + last.id, "reason=hold face=" + id + " after=" + last.id + " held=" + (now - last.since)
                         + " min=" + last.hold(r, face)));
             if (face.intensity >= r.riseInto && !sudden) {

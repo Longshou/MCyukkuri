@@ -54,9 +54,12 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.protocol.game.ClientboundPlayerInfoRemovePacket;
+import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
 import net.minecraft.server.PlayerAdvancements;
 import net.minecraft.server.ServerAdvancementManager;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -307,6 +310,10 @@ public final class ScenarioCommands {
                 .then(Commands.literal("tool_operator").requires(source->source.hasPermission(2))
                         .then(Commands.literal("enter").executes(context->toolOperator(context.getSource(),true)))
                         .then(Commands.literal("move").executes(context->moveToolOperator(context.getSource())))
+                        .then(Commands.literal("look").then(Commands.argument("target", EntityArgument.entity())
+                                .executes(ScenarioCommands::lookAtTarget)
+                                .then(Commands.argument("other", EntityArgument.entity())
+                                        .executes(ScenarioCommands::lookAtPair))))
                         .then(Commands.literal("select").then(Commands.argument("slot", IntegerArgumentType.integer(0, 8))
                                 .executes(ScenarioCommands::selectToolOperatorSlot)))
                         .then(Commands.literal("pick_up").then(Commands.argument("item", EntityArgument.entity())
@@ -572,11 +579,18 @@ public final class ScenarioCommands {
         if(!enter){
             if(!(current instanceof FakePlayer player))return 0;
             level.removePlayerImmediately(player,Entity.RemovalReason.DISCARDED);
+            if(capture)for(ServerPlayer viewer:level.getServer().getPlayerList().getPlayers())
+                viewer.connection.send(new ClientboundPlayerInfoRemovePacket(List.of(TOOL_OPERATOR)));
             return 1;
         }
         if(current!=null)return 0;
         var player=museumWitness(level,new GameProfile(TOOL_OPERATOR,"MuseumOperator"));
         player.setPos(source.getPosition());
+        // The client spawns another player only once its player info has arrived; the capture client must see the scripted owner.
+        if(capture){
+            var info=new ClientboundPlayerInfoUpdatePacket(ClientboundPlayerInfoUpdatePacket.Action.ADD_PLAYER,player);
+            for(ServerPlayer viewer:level.getServer().getPlayerList().getPlayers())viewer.connection.send(info);
+        }
         level.addNewPlayer(player);
         return level.getPlayerByUUID(TOOL_OPERATOR)==player?1:0;
     }
@@ -584,6 +598,27 @@ public final class ScenarioCommands {
     private static int moveToolOperator(CommandSourceStack source){
         if(source.getEntity()!=null||!(source.getLevel().getPlayerByUUID(TOOL_OPERATOR) instanceof FakePlayer player))return 0;
         player.setPos(source.getPosition());
+        return 1;
+    }
+
+    /** Aim the smoke operator at {@code target}'s eyes from its own eyes. Vanilla {@code tp ... facing entity ... eyes} pivots the pitch at
+     *  the teleported feet, so it looks level or up at a low nearby yukkuri instead of down at it. */
+    private static int lookAtTarget(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        var target = EntityArgument.getEntity(context, "target");
+        return aimToolOperator(context, target.getEyePosition());
+    }
+
+    /** Aim the smoke operator at the midpoint of two targets' eyes: a watcher keeping a parent and its child in view together. */
+    private static int lookAtPair(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        var first = EntityArgument.getEntity(context, "target");
+        var other = EntityArgument.getEntity(context, "other");
+        return aimToolOperator(context, first.getEyePosition().add(other.getEyePosition()).scale(.5));
+    }
+
+    private static int aimToolOperator(CommandContext<CommandSourceStack> context, Vec3 point) {
+        var source = context.getSource();
+        if (!(source.getLevel().getPlayerByUUID(TOOL_OPERATOR) instanceof FakePlayer player)) return 0;
+        player.lookAt(EntityAnchorArgument.Anchor.EYES, point);
         return 1;
     }
 

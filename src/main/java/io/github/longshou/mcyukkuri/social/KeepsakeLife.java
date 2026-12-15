@@ -464,14 +464,22 @@ public final class KeepsakeLife implements MotorOwner {
             cooldown = DONE_COOLDOWN;
             stop();
         } else {
-            cooldown = Contest.GLOAT_TICKS;
+            // The winner keeps facing the rival through the verdict handoff and the claim's own proud clip (T3, rule 6 yaw):
+            // holding less than that clip let it start walking mid-gesture, cutting and replaying the proud beat.
+            int hold = Math.max(Contest.GLOAT_TICKS, YukkuriAction.PROUD.durationTicks());
+            cooldown = hold;
             if (doll.isAlive() && phase == Phase.IDLE && carried().isEmpty()) {
                 claimRival = rival;
-                beginCarry(doll, Contest.GLOAT_TICKS);
+                beginCarry(doll, hold);
             }
         }
         GameplayLog.event(entity, "keepsake", "contested doll={} won={} rival={} attachment={}",
                 doll.getUUID(), won, rival, entity.life().personality().attachment());
+    }
+
+    /** Whether the winner's claim line is still waiting to start or still sounding. */
+    private boolean claimSpeaking() {
+        return entity.hasDelayedLine() || entity.speechBusyUntil() > entity.level().getGameTime();
     }
 
     /** Sets out for a doll already chosen by a contest, the walk and pick being the ordinary fetch after the gloat beat. */
@@ -688,18 +696,21 @@ public final class KeepsakeLife implements MotorOwner {
             return;
         }
         if (target == null || !target.isAlive()) { stop(); return; }
-        if (noticeTicks > 0) {
-            noticeTicks--;
+        boolean claimSpeaking = claimRival != null && claimSpeaking();
+        if (noticeTicks > 0 || claimSpeaking) {
+            if (noticeTicks > 0) noticeTicks--;
             SurfaceApproach.halt(entity);
-            if (claimRival == null) {
-                entity.getLookControl().setLookAt(target, 30, 30);
+            var rival = claimRival == null ? null : level().getEntity(claimRival);
+            if (rival instanceof YukkuriEntity body && body.isAlive()) {
+                entity.getLookControl().setLookAt(body, 30, 30);
+                if (noticeTicks == 0 && !claimSpeaking()) claimRival = null;
             } else {
-                var rival = level().getEntity(claimRival);
-                if (rival != null && rival.isAlive()) entity.getLookControl().setLookAt(rival, 30, 30);
+                entity.getLookControl().setLookAt(target, 30, 30);
                 if (noticeTicks == 0) claimRival = null;
             }
             return;
         }
+        claimRival = null;
         entity.getLookControl().setLookAt(target, 30, 30);
         if (ContactGeometry.inMouthReach(entity, target)) {
             if (!mouth().freeForExternalWork()) { stop(); return; }

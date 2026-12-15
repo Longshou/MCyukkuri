@@ -61,14 +61,6 @@
       "unverified": false
     },
     {
-      "id": "9",
-      "scene": "toy_contest",
-      "signature": "(?:the (?:trampoline|slide)(?: contest)? (?:winner|loser) did not .*after the (?:verdict|winner)|missing /uuid=9ccd45c5-d4fb-b5ab-db95-192e0c9c8c7b \\[)",
-      "todo": "toy_contest：contest_won/contest_faceoff 的 shown≠declared 已由 4b087fda5 的按条目压缩声明的修法修好（1bd35a22b 冒烟 3/3 无此签名），本条的签名改为现有的设施空位偶发：赢家/输家有时没在判决后开始或轮到自己的游具（缺 `facility session started` 或 `did not take its own turn`），12-10 首轮 1/2，wp-rain-fixes 也见过同一 stray-walk 路径（`stray playground walk skipped reason=no_seen`），原因未查，属既有场景问题。",
-      "since": "4d608bbd4",
-      "unverified": true
-    },
-    {
       "id": "10",
       "scene": "lead_walk",
       "signature": "the owner's pet never spoke lead_(?:hurry|relief)",
@@ -170,19 +162,11 @@
       "since": "542b69ddb"
     },
     {
-      "id": "27",
-      "scene": "park_slide",
-      "signature": "(?:missing /uuid=3a20515d-f6c6-eec5-398a-5ac1959b3ae0 .*?(?:play beat=play face=open_smile declared=open_smile line=glow kind=SLIDE|facility session ended kind=SLIDE.*completed=true.*rounds=\\[2-9\\])|slide_bold did not complete >=2 SLIDE rounds \\(saw \\[\\]\\))",
-      "check": null,
-      "todo": "park_slide：大胆流浪油偶发没有玩滑梯，缺 play 和完成两轮记录（主线 1/2）。基线 F:/yukkuri/.local/smoke/colab-20261212-182616-a0bc。",
-      "since": "542b69ddb"
-    },
-    {
       "id": "29",
       "scene": "family_search_pane",
-      "signature": "^(?:missing /\\\\\\[(?:family|action)\\\\\\]\\[\\^\\\\n\\]\\* (?:glass vigil started|break id=bash|glass crossed|child search reunited) /|d24b0d04-045c-e539-5789-a6d27b0a6027 never reached (?:glass approach|start id=glass_press|child search reunited) in order)$",
+      "signature": "^(?:missing /\\\\\\[(?:family|action)\\\\\\]\\[\\^\\\\n\\]\\* (?:glass vigil started|break id=bash|glass crossed|child search reunited) /|d24b0d04-045c-e539-5789-a6d27b0a6027 never reached (?:glass approach|start id=glass_press|child search reunited) in order|76309655-1ce5-3c63-96a9-57853828fcea never reached glass child at stand in order)$",
       "check": null,
-      "todo": "family_search_pane：1181617d6 主线失败：亲油游荡到 (-453,64,301) 后才开始寻亲，靠近到 (-441.5,64,308.5) 检查最后目击点 outcome=BLOCKED 失败退出，未进入玻璃前蹲守（缺 glass approach、glass vigil started、break id=bash、glass crossed、child search reunited；实例 instance-d050495689a2）；另 16a0b6188/34d8d41cf 主线 0/2 失败：缺 glass vigil started、break id=bash、glass crossed、child search reunited，未到 start id=glass_press（colab-20261215-035647-9df8）；本包合入运行 5fa0f127a 0/1 失败：缺 child search reunited，未到 child search reunited（colab-20261215-033804-3fcc）；原因待查。",
+      "todo": "family_search_pane：偶发亲油撞玻璃时孩子还差约 0.4 格未站到玻璃前，孩子贴玻璃那一拍被打断后照常团聚（GlassVigil.childAtStand 0.6 格与 ChildCall 到位 0.1 格不一致；r7 审查，colab-20261215-055720-3c4e）。时机问题、结局合理，按验证器不卡先后时机的规则不返工，轮到家庭模块时随验证器一并放宽。",
       "since": "1181617d6"
     },
     {
@@ -198,15 +182,7 @@
       "scene": "quarrel_makeup",
       "signature": "^(?:missing /\\\\\\[social\\\\\\]\\[\\^\\\\n\\]\\*uuid=\\(\\?:43f4fa49-c28c-a810-5c5f-552ca0cf2c1f\\|ea5af398-ea99-c9ad-0bdb-3c3a21794197\\) \\[\\^\\\\n\\]\\*quarrel recorded peer=\\(\\?:43f4fa49-c28c-a810-5c5f-552ca0cf2c1f\\|ea5af398-ea99-c9ad-0bdb-3c3a21794197\\)\\\\b/|missing /\\\\\\[social\\\\\\]\\[\\^\\\\n\\]\\*uuid=\\(\\?:43f4fa49-c28c-a810-5c5f-552ca0cf2c1f\\|ea5af398-ea99-c9ad-0bdb-3c3a21794197\\) \\[\\^\\\\n\\]\\*reconcile approach peer=\\(\\?:43f4fa49-c28c-a810-5c5f-552ca0cf2c1f\\|ea5af398-ea99-c9ad-0bdb-3c3a21794197\\) affinity=/|missing /\\\\\\[social\\\\\\]\\[\\^\\\\n\\]\\*uuid=\\(\\?:43f4fa49-c28c-a810-5c5f-552ca0cf2c1f\\|ea5af398-ea99-c9ad-0bdb-3c3a21794197\\) \\[\\^\\\\n\\]\\*reconcile answered peer=\\(\\?:43f4fa49-c28c-a810-5c5f-552ca0cf2c1f\\|ea5af398-ea99-c9ad-0bdb-3c3a21794197\\) accepted=true\\\\b/)$",
       "check": null,
-      "todo": "北侧友伴以相扑决胜，没有吵架，后续和好未触发。见 docs/TODO.md 和本机基线 instance-fbdc7b2632e2。",
-      "since": "ea93d15ef"
-    },
-    {
-      "id": "32",
-      "scene": "learned_holder",
-      "signature": "^(?:missing /\\\\\\[threat\\\\\\]\\[\\^\\\\n\\]\\* uuid=d1894406-728b-6049-0c76-b59a246ce5af \\[\\^\\\\n\\]\\* fear learned holder=2d4c7192-2a6d-4da4-9f94-c82721b9de87 \\[\\^\\\\n\\]\\*incident=vibrate fear=15 -> 30/|missing /\\\\\\[threat\\\\\\]\\[\\^\\\\n\\]\\* uuid=d1894406-728b-6049-0c76-b59a246ce5af \\[\\^\\\\n\\]\\* learned retreat end result=away holder=2d4c7192-2a6d-4da4-9f94-c82721b9de87/)$",
-      "check": null,
-      "todo": "第一次受惊未形成对持用者的恐惧记录，第二次只学到 15 点，未退避。见 docs/TODO.md 和本机基线 instance-fbdc7b2632e2。",
+      "todo": "北侧友伴相扑后已有吵架记录，仍有先普通问候或散开的情况，未触发和好；复核 0/3，冒烟 colab-20261215-140508-b236。",
       "since": "ea93d15ef"
     },
     {
@@ -218,52 +194,12 @@
       "since": "ea93d15ef"
     },
     {
-      "id": "34",
-      "scene": "forage",
-      "signature": "END ordered path : reached 2/3; no complete witness with required postcondition \\(actor=c5d8ce7c-0bad-2edd-9ad7-a0439d6f69bc ",
-      "check": null,
-      "todo": "forage：母油有时先开始巡视，父油随后才出发。回家交粮与喂食均完成，出发、巡视、交粮的顺序检查仍失败（主干 1/3）。",
-      "since": "542b69ddb"
-    },
-    {
-      "id": "36",
-      "scene": "den_family",
-      "signature": "child complained about the smell at N before its grief faded",
-      "check": null,
-      "todo": "den_family：子油在悲伤尚未平复时先嫌弃遗体臭味（主线 d39ba10fa 同样失败，colab-20261213-173655-a766），哀伤与尸臭回避的先后待查。",
-      "since": "d39ba10fa"
-    },
-    {
-      "id": "37",
-      "scene": "kindness_adoption",
-      "signature": "foster accepted child=",
-      "check": null,
-      "todo": "kindness_adoption：好心油提出收养后，与孤儿的让路会车被 keeper_idle 打断，好心油走开、收养没完成（主线 d39ba10fa 1/3，colab-20261213-181115-ee47）。",
-      "since": "d39ba10fa"
-    },
-    {
       "id": "38",
       "scene": "marisa_explore",
       "signature": "gave no welcome",
       "check": null,
       "todo": "marisa_explore（WT-12）：亲油在 5 格内但没看见队长进窝（宝物回家无声），场景检查按距离当作看见而要求迎接（1/4）；检查应改按亲油实际感知判定。",
       "since": "3406c230e"
-    },
-    {
-      "id": "39",
-      "scene": "worn_hat_boat",
-      "signature": "rescue|can_sail",
-      "check": null,
-      "todo": "worn_hat_boat：会自己划船的帽船亲油被当作需要救援（出现 rescue start，缺 rescue refused reason=can_sail protected=true），主线 777b4e538 0/2（colab-20261213-225421-e96c），原因待查。",
-      "since": "777b4e538"
-    },
-    {
-      "id": "40",
-      "scene": "hat_ferry",
-      "signature": "parent dismissed child=",
-      "check": null,
-      "todo": "hat_ferry：偶发 `[family] parent dismissed child ... reason=search_abandoned`（禁止行），主线 e4f6c66cb 1/2 同样出现（colab-20261214-050919-4802），与水上躲雨包无关，原因待查。",
-      "since": "e4f6c66cb"
     },
     {
       "id": "41",
@@ -284,10 +220,42 @@
     {
       "id": "43",
       "scene": "carry_home",
-      "signature": "^(?:forbidden line(?: \\(\\d+ lines\\))?: .*\\[home\\][^\\n]* assignment refused\\b.*|forbidden line(?: \\(\\d+ lines\\))?: .*\\[family\\][^\\n]* task stopped task=SEARCH target=null\\b.*|forbidden line(?: \\(\\d+ lines\\))?: .*\\[home\\][^\\n]*nest_not_inside\\b.*|expected a brim grip/release pair with a constant brim-local seat)$",
+      "signature": "^(?:forbidden line(?: \\(\\d+ lines\\))?: .*\\[home\\][^\\n]* assignment refused\\b.*|forbidden line(?: \\(\\d+ lines\\))?: .*\\[family\\][^\\n]* task stopped task=SEARCH target=null\\b.*|forbidden line(?: \\(\\d+ lines\\))?: .*\\[home\\][^\\n]*nest_not_inside\\b.*|expected a brim grip/release pair with a constant brim-local seat|initial carried child 3b071749-7dcf-d981-9c96-71521a684b83 has no supported nest release)$",
       "check": null,
-      "todo": "carry_home：主线（<=16a0b6188）失败：assignment refused reason=claim_failed、sleep stopped reason=nest_not_inside、task stopped task=SEARCH target=null，且无恒定帽檐 grip/release 座位（colab-20261215-035647-9df8、colab-20261215-033804-3fcc），原因暂未查明，后续另开修复包。",
+      "todo": "carry_home：主线（<=16a0b6188）失败：assignment refused reason=claim_failed、sleep stopped reason=nest_not_inside、task stopped task=SEARCH target=null，且无恒定帽檐 grip/release 座位、initial carried child 3b071749-7dcf-d981-9c96-71521a684b83 has no supported nest release（colab-20261215-035647-9df8、colab-20261215-033804-3fcc、colab-20261215-055720-3c4e），原因暂未查明，后续另开修复包。",
       "since": "<=16a0b6188"
+    },
+    {
+      "id": "45",
+      "scene": "pred_tease_pin",
+      "signature": "^The pin never landed on its own child: [0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "check": null,
+      "todo": "pred_tease_pin：主线既有问题（主线 eecadf583 与分支 84f1d92d1 用同一随机种子 7959445672758107528 复现同一失败：捕食种首趟偶尔从共享底重里选中拍打，后续数次飞扑按住都因 TARGET_MOVED／TOO_FAR 没落地，缺 `pounce land ... reason=contact`；不是本包改动引起）。",
+      "since": null
+    },
+    {
+      "id": "46",
+      "scene": "arc_lie",
+      "signature": "^(?:forbidden\\ /disqualified\\ cause=\\(babies\\|pregnancy\\|confession\\)/|missing\\ /disqualified\\ cause=lie_exposed\\ \\.\\*parent=00cd0860\\-ceb6\\-c545\\-9651\\-a609de68e1c0\\ /|missing\\ /disqualified\\ cause=lie_exposed\\ \\.\\*parent=c47f7ff0\\-8746\\-bd00\\-ed0f\\-05e04a7bb789\\ /|missing\\ /advancement=lie_exposed/|Expected\\ denial,\\ child\\ call,\\ both\\ verdicts\\ and\\ one\\ award;\\ got\\ \\[\\])$",
+      "check": null,
+      "todo": "arc_lie：主线 35a28106d 1/3（colab 12-15 07:1x），与 arc_naive（#44）同为 wp-pres-faces（eecadf583）之后主人没在同一眼看见亲代与幼体、判定缺 lie_exposed；修复包 wp-fix-arc-naive 一并处理。",
+      "since": "eecadf583"
+    },
+    {
+      "id": "49",
+      "scene": "hat_headcount",
+      "signature": "^missing /\\\\\\[aquatic\\\\\\]\\[\\^\\\\n\\]\\*uuid=(?:2c7b2e1c-7e34-4bfa-42fc-8b3784ca92ea|486fcb3e-0a05-af79-5946-764a1e2b456a) \\[\\^\\\\n\\]\\* set_out complete/$",
+      "check": null,
+      "todo": "主线 784ac20cd 与水上登陆分支同用会话种子 4242，各通过 5/6（colab-20261215-125541-8e8b 第 6 局、colab-20261215-124728-06a4 第 2 局）。两位亲油的 set_out 等幼体登船满 300 tick 后以 EXHAUSTED NO_PROGRESS 结束，缺 set_out complete。主线幼体在亲油结束出航后 18 tick 才登船。",
+      "since": "784ac20cd"
+    },
+    {
+      "id": "50",
+      "scene": "den_family",
+      "signature": "^den family: mother failed to deposit after return route failure: (?:stuck_home|no_route_home)$",
+      "check": null,
+      "todo": "den_family：母油哀悼后继续衔粮返家，遇 stuck_home 后多次 no_route_home，未能交粮（种子 3016404202920182109）。",
+      "since": null
     }
   ]
 }

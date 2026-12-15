@@ -380,6 +380,12 @@ public final class RoamingGoal extends Goal {
     private Playground visiblePlayground(int range) {
         var level = animal.level();
         var center = animal.blockPosition();
+        // A station this body just won is known without a look: it is the first choice (it counts as seen, wherever the gaze is).
+        var won = animal.playLife().wonStation();
+        if (won != null && Math.abs(won.getBlockPos().getX() - center.getX()) <= range && Math.abs(won.getBlockPos().getZ() - center.getZ()) <= range) {
+            double score = PlayWant.preference(animal, won, null);
+            if (score > 0) return new Playground(won, won.occupiedByOther(animal) ? score * 0.5 : score);
+        }
         Playground best = null;
         for (var pos : BlockPos.betweenClosed(center.offset(-range, -2, -range), center.offset(range, 2, range))) {
             if (!level.hasChunkAt(pos)) continue;

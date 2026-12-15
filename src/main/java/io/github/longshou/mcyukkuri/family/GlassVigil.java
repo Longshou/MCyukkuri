@@ -5,6 +5,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.life.GlassSight;
+import io.github.longshou.mcyukkuri.perception.Sight;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.motor.Action;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
@@ -51,19 +52,17 @@ final class GlassVigil implements MotorOwner {
     /** The watch shown between calls; it droops over the last seconds before the parent gives up. */
     String watch() { return deadline-family.level().getGameTime()<WEARY_TICKS ? Behaviors.GLASS_WATCH_WEARY : Behaviors.GLASS_WATCH; }
 
-    boolean start(YukkuriEntity target) {
+    void start(YukkuriEntity target) {
         var hit=GlassSight.glassBetween(parent,parent.getEyePosition(),target);
-        if (hit==null || parent.life().reachable(target.blockPosition(),false)) return false;
         child=target; glass=choosePane(hit.getBlockPos().immutable(),target);
         family.call().stop();
         SurfaceApproach.halt(parent);
         Vec3 stand=GlassSight.stand(parent,target,glass);
-        if (stand==null) { farewell("no_glass_stand"); return true; }
+        if (stand==null) { farewell("no_glass_stand"); return; }
         var normal=Direction.getNearest(stand.x-glass.getX()-.5,0,stand.z-glass.getZ()-.5);
         opening=parent.level().getBlockState(glass).is(Tags.Blocks.GLASS_PANES) ? PaneOpening.at(parent,glass,normal) : null;
         GameplayLog.event(parent,"family","glass approach child={} block={} stand={}",child.getUUID(),glass,GameplayLog.at(stand));
         run(Phase.APPROACH,new Walk(stand));
-        return true;
     }
 
     Vec3 childStand(YukkuriEntity target) { return GlassSight.stand(target,parent,glass); }
@@ -88,7 +87,7 @@ final class GlassVigil implements MotorOwner {
     }
 
     /** True while this stop owns the search. On an open route the original search takes over. */
-    boolean tick() {
+    boolean tick(Sight.Line sight) {
         long now=family.level().getGameTime();
         if (phase==Phase.FAREWELL) {
             if (now>=deadline) family.stop();
@@ -100,7 +99,7 @@ final class GlassVigil implements MotorOwner {
             release();
             return false;
         }
-        if (phase!=Phase.CROSS && parent.hasLineOfSight(child) && parent.life().reachable(child.blockPosition(),false)
+        if (phase!=Phase.CROSS && sight==Sight.Line.CLEAR && parent.life().reachable(child.blockPosition(),false)
                 && (phase!=Phase.RAM || !(parent.motor().last() instanceof Outcome.Done))) {
             GameplayLog.event(parent,"family","glass route cleared child={} block={}",child.getUUID(),glass);
             release();
@@ -125,7 +124,7 @@ final class GlassVigil implements MotorOwner {
                 }
                 case PRESS -> arrive(now);
                 case RAM_APPROACH -> run(Phase.SQUARE,new Face(Bash.squareYaw(parent,glass)));
-                case SQUARE -> run(Phase.RAM,new Bash(glass,new Bash.Damage(0,0),parent.getId()));
+                case SQUARE -> run(Phase.RAM,new Bash(glass,new Bash.Damage(0,0),parent.getId(),Bash.Scope.KIN_RESCUE));
                 case RAM -> {
                     GameplayLog.event(parent,"family","glass pane opened child={} block={}",child.getUUID(),glass);
                     run(Phase.CROSS,new Walk(Vec3.atBottomCenterOf(opening.beyond())));
@@ -176,7 +175,7 @@ final class GlassVigil implements MotorOwner {
     }
 
     private void chooseRam() {
-        var permission=Bash.allowed(parent,glass);
+        var permission=Bash.allowed(parent,glass,Bash.Scope.KIN_RESCUE);
         var state=parent.level().getBlockState(glass);
         double chance=Effort.bashChance(parent.life().personality().boldness(),BodyAbility.bashPower(parent),
                 state.getDestroySpeed(parent.level(),glass));

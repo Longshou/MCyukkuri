@@ -13,24 +13,28 @@ class BanditLookTest {
     private static final Temperament PLAIN_STRAY = new Temperament(50, 70, 55, 60, 70);
 
     @Test
-    void theBossAlwaysLooksSmugWhateverItsOwnNumbers() {
-        assertEquals("band_smug", BanditLook.faceCondition(PLAIN_STRAY, true));
-        assertEquals("band_smug", BanditLook.faceCondition(BRUISER, true));
+    void theBossSneersOnPointAndRestsSmugWhateverItsOwnNumbers() {
+        assertEquals("band_smug", BanditLook.faceCondition(PLAIN_STRAY, true, true));
+        assertEquals("band_smug", BanditLook.faceCondition(BRUISER, true, true));
+        assertEquals("band_calm_smug", BanditLook.faceCondition(PLAIN_STRAY, true, false));
     }
 
     @Test
-    void aCockyFollowerLooksSmugTooEvenWithoutBeingTheBoss() {
-        assertEquals("band_smug", BanditLook.faceCondition(COCKY_FOLLOWER, false));
+    void aBoldHarshFollowerSnarlsOnTheMarchAndRelaxesSafe() {
+        assertEquals("band_scowl", BanditLook.faceCondition(COCKY_FOLLOWER, false, true));
+        assertEquals("band_calm_smug", BanditLook.faceCondition(COCKY_FOLLOWER, false, false));
     }
 
     @Test
-    void aHarshNonCockyFollowerScowlsAndAWaryOneLooksThoughtful() {
-        assertEquals("band_scowl", BanditLook.faceCondition(BRUISER, false));
-        assertEquals("band_thinking", BanditLook.faceCondition(LOOKOUT, false));
+    void aTimidHarshFollowerNeverSnarlsAndRelaxesBored() {
+        assertEquals("band_thinking", BanditLook.faceCondition(BRUISER, false, true));
+        assertEquals("band_calm_bored", BanditLook.faceCondition(BRUISER, false, false));
+        assertEquals("band_thinking", BanditLook.faceCondition(LOOKOUT, false, true));
+        assertEquals("band_calm_bored", BanditLook.faceCondition(LOOKOUT, false, false));
     }
 
     @Test
-    void anOrdinaryStrayIsNotCockyAndKeepsTheSetMouthFallback() {
-        assertEquals("band_pursed", BanditLook.faceCondition(PLAIN_STRAY, false));
+    void anOrdinaryStrayIsNotBoldAndWearsBracedBravadoOnPoint() {
+        assertEquals("band_thinking", BanditLook.faceCondition(PLAIN_STRAY, false, true));
     }
 }

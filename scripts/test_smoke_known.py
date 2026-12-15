@@ -37,9 +37,19 @@ class Label(unittest.TestCase):
 
 
 class ExitGate(unittest.TestCase):
-    known = dict(passed=False, new=[])
-    new = dict(passed=False, new=['missing /foo/'])
-    passed = dict(passed=True, new=[])
+    known = dict(label='KNOWN(4)')
+    new = dict(label='NEW')
+    passed = dict(label='')
+    flaky = dict(label='FLAKY')
+    main_flaky = dict(label='MAIN-FLAKY(2/9)')
+
+    def test_flaky_scenes_only_close_the_gate_under_strict(self):
+        self.assertEqual(smoke_known.exit_code([self.flaky, self.passed]), 0)
+        self.assertEqual(smoke_known.exit_code([self.flaky, self.passed], strict=True), 1)
+
+    def test_main_flaky_keeps_the_gate_open_but_strict_counts_it(self):
+        self.assertEqual(smoke_known.exit_code([self.main_flaky]), 0)
+        self.assertEqual(smoke_known.exit_code([self.main_flaky], strict=True), 1)
 
     def test_known_failures_keep_the_gate_open(self):
         self.assertEqual(smoke_known.exit_code([self.known, self.passed]), 0)
@@ -148,9 +158,6 @@ class ShippedSignatures(unittest.TestCase):
 
     def test_the_documented_failures_are_known(self):
         for scene, text in (
-                ('toy_contest', r'missing /uuid=9ccd45c5-d4fb-b5ab-db95-192e0c9c8c7b [^\n]*facility session started/'),
-                ('toy_contest', 'the trampoline loser did not take its own turn after the winner'),
-                ('toy_contest', 'the slide contest winner did not start playing after the verdict'),
                 ('park_wait_switch', r'missing /uuid=3b4f4afd-d8d8-6bbe-7e35-1e7e10fa1f8a [^\n]*facility session ended kind=(?:SLIDE|CERAMIC)[^\n]*completed=true\b/'),
                 ('park_wait_switch', 'wait_impatient did not switch to and complete another free facility after wait_give_up'),
                 ('lead_walk', "the owner's pet never spoke lead_hurry"),
@@ -163,6 +170,7 @@ class ShippedSignatures(unittest.TestCase):
                 ("hat_sever_tearful", "normal: a beat showed another face than the declared one: ['give_way_notice shown=pursed declared=surprise']"),
                 ("hat_sever_tearful", "x: a beat showed another face than the declared one: ['rebuff_turn_back shown=teary_tongue declared=cry']"),
                 ('toy_contest', 'toy beat=contest_won showed pursed, declared smug'),
+                ('toy_contest', 'the slide contest winner did not start playing after the verdict'),
                 ('hatless_scorn', 'beat face mismatch actor=ab-12 beat=scorn_jeer shown=closed_smile declared=smug'),
                 ('park_wait_switch', 'wait_impatient beat wait_watch showed face=happy instead of declared=sparkle with no holder')):
             self.assertEqual(self.kind(scene, text), 'NEW', text)

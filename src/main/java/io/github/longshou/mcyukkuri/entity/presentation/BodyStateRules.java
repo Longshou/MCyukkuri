@@ -1,5 +1,7 @@
 package io.github.longshou.mcyukkuri.entity.presentation;
 
+import io.github.longshou.mcyukkuri.entity.YukkuriAction;
+
 /**
  * Pure decisions the arbiter takes from a body's real state before ranking the face sources (design presentation-priorities
  * rules 1 and 3): which exposure band a body is in (comfort faces are suppressed then) and which weakness baseline row a weak
@@ -7,6 +9,26 @@ package io.github.longshou.mcyukkuri.entity.presentation;
  */
 public final class BodyStateRules {
     private BodyStateRules() {}
+
+    /**
+     * Rule 6: the clips that only a young body on a hat brim or in the cradle plays (brim play and the cradle rest). Any other
+     * body, whatever source asked for the clip, never plays one; {@link #eligibleClip} replaces it at the one publish point.
+     */
+    public static boolean youngOnlyClip(String clip) {
+        return clip.equals(YukkuriAction.HAT_CRADLE.id()) || clip.equals(YukkuriAction.HAT_BRIM.id())
+                || clip.equals(YukkuriAction.KID_BRIM_SPLASH.id()) || clip.equals(YukkuriAction.KID_MIMIC_PADDLE.id())
+                || clip.equals(YukkuriAction.KID_HIDE_BEHIND.id()) || clip.equals(YukkuriAction.KID_BRIM_HUDDLE.id())
+                || clip.equals(YukkuriAction.BOAT_RIM_PEEK.id());
+    }
+
+    /**
+     * The clip an adult body may play in place of {@code clip}: the clip itself unless it is young-only, then the hull's
+     * supported drift when the adult is resting on a placed hat whose form has it, else the plain idle.
+     */
+    public static String eligibleClip(String clip, boolean adult, boolean onPlacedHat, boolean hasDrift) {
+        if (!adult || !youngOnlyClip(clip)) return clip;
+        return onPlacedHat && hasDrift ? YukkuriAction.BOAT_DRIFT.id() : YukkuriAction.IDLE.id();
+    }
 
     /** The band of the exposure state ("" when the body is comfortable): a bold adult endures (brave), a cold body shivers
      *  (chill), the young, the timid and the frightened are afraid (scared), any other adult only looks concerned. */
@@ -23,6 +45,40 @@ public final class BodyStateRules {
     public static String weaknessState(boolean lowEnergy, boolean hurt) {
         if (lowEnergy) return "tired.sleepy";
         return hurt ? "tired.teary" : "tired.dry";
+    }
+
+    /** Body-state override ids whose face follows the running course's stage faces instead of staying frozen across them (T2/T3). */
+    public static boolean stagesState(String state) {
+        return switch (state) {
+            case "pain", "spicy", "chilled", "exposure.damp", "aftermath.teary", "aftermath.blank", "weak",
+                 "tired.teary", "tired.dry" -> true;
+            default -> false;
+        };
+    }
+
+    /** A one-shot moment row counts as a long hold only when its authored timeline runs over this many seconds; a looping row always does. */
+    public static final float LONG_MOMENT_SECONDS = 5f;
+
+    /**
+     * Whether a moment row is a long hold: a looping row persists while its behaviour runs, a one-shot only if authored over
+     * {@link #LONG_MOMENT_SECONDS}; short beats (a yawn, a startled look) keep their own face.
+     */
+    public static boolean stagesMoment(boolean loop, float durationSeconds) {
+        return loop || durationSeconds > LONG_MOMENT_SECONDS;
+    }
+
+    /**
+     * Whether a held face may follow the running course's stage faces: only an emotion face (sad, anger, fear, joy or
+     * bittersweet) and only when its source is a long hold. Body-condition faces (sleepy, cold, bad taste, dull, plain/task)
+     * never follow a course stage (G1).
+     */
+    public static boolean stagesFace(String face, boolean longHold) {
+        if (!longHold) return false;
+        PresentationFit.Face classified = PresentationFit.RULES.faces().get(face);
+        return classified != null && switch (classified.family()) {
+            case "sad", "anger", "fear", "joy", "bittersweet" -> true;
+            default -> false;
+        };
     }
 
     /** The clip family a rider on a placed hat falls to, in the fixed order of the arbiter's rider pick (rule 6: the adult

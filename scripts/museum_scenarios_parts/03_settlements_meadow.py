@@ -488,6 +488,8 @@ add('company_visit', 'meadow', '累了的朋友招来陪伴，陌生的不来', 
 # North: a hungry, patient-less Reimu claims the apple at once beside a sated friend, a real food claim that leaves both a quarrel record;
 # both are warm, so one walks up to make up and the other answers. South: the same claim between two who hold each other in hostility
 # (affinity -60 both ways): the record exists but neither is above the hostile line, so neither approaches.
+# The north claimer starts at 38, not 30: the one apple goes to the winner, and a loser below 30 turns urgent within ~90 ticks and leaves
+# the pen to forage, so the pair never stood together again (the makeup needs the peer near, in sight and without an urgent need).
 _QUARREL = {name: uid('quarrel_makeup', name) for name in ('claimer', 'rival', 'foe_claimer', 'foe_rival')}
 add('quarrel_makeup', 'meadow', '抢食吵架后，温和的走去和好；敌对的不来', '抢食吵架后和好',
     '北边饿着的灵梦（自制极低、友善）一见脚边的苹果就护食抢下，旁边不太饿、同样自制极低的灵梦（友善）也在抢，先到嘴的护食，另一只被抢，双方各记下这次吵架。吃完后它们闲下来，温和的一方会走过去问候，'
@@ -496,7 +498,7 @@ add('quarrel_makeup', 'meadow', '抢食吵架后，温和的走去和好；敌�
     '约 1–2 分钟', [
         # North pen (6x3 inside, one gap on the far north side): the pair cannot wander out of sight of each other before one makes up.
         box(-5, 0, -10, 2, 0, -6, 'minecraft:oak_fence'), box(-4, 0, -9, 1, 0, -7, 'minecraft:air'), block(-1, 0, -10, 'minecraft:air'),
-        yk('reimu', -3, -8, 'claimer', uuid=_QUARREL['claimer'], label='饿·自制极低·友善', nutrition=30, self_control=5, friendliness=85,
+        yk('reimu', -3, -8, 'claimer', uuid=_QUARREL['claimer'], label='饿·自制极低·友善', nutrition=38, self_control=5, friendliness=85,
            attachment=70, social_wait=0, yaw=-90, lead=True),
         item('minecraft:apple', 1, -1, -8, name='apple_north'),
         yk('reimu', 0, -8, 'rival', uuid=_QUARREL['rival'], label='不太饿·自制极低·友善', nutrition=55, self_control=5, friendliness=85, attachment=70,

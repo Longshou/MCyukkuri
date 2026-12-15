@@ -55,6 +55,8 @@ final class Rescue implements Intent {
         this.faller = faller;
         this.incident = incident;
         started = helper.level().getGameTime();
+        // a new run after an unsuccessful one of the same accepted ask (the incident is still open): its end is told afresh
+        AskLedger.server().resumed(incident, helper.getUUID());
         // The one going for the faller says so before it moves (辫子救援：招呼落水的孩子).
         Performances.play(helper, "sad.braid_rescue_offer", Facts.of("braid_rescue_offer"));
         GameplayLog.event(helper, "aquatic", "rescue start faller={} incident={}", faller.getUUID(), incident);
@@ -66,6 +68,16 @@ final class Rescue implements Intent {
         if (child.childhood().canSail() && AquaticLife.selfReliant(child)) return "can_sail";
         if (AquaticLife.hat(parent) == null && !parent.life().custody().worn()) return "no_hat";
         return null;
+    }
+
+    /** What a run's reach was read from: whether she sits in her hull or stands on the bank, where that is and where the faller is (four
+     *  cells wide, so a cell boundary crossed back and forth is not a change). A new run is offered only for facts no failed run had. */
+    static List<Object> approach(YukkuriEntity helper, YukkuriEntity faller) {
+        var hat = AquaticLife.hat(helper);
+        boolean aboard = hat != null && AquaticLife.aboard(helper, hat);
+        var at = aboard ? hat.blockPosition() : helper.blockPosition();
+        var f = faller.blockPosition();
+        return List.of(aboard, at.getX() >> 2, at.getY(), at.getZ() >> 2, f.getX() >> 2, f.getY(), f.getZ() >> 2);
     }
 
     String incident() { return incident; }
@@ -200,6 +212,8 @@ final class Rescue implements Intent {
             helper.speakCue(aboard ? "braid_rescue_safe" : "braid_rescue_safe_ashore");
         }
         AskLedger.server().ended(incident, helper.getUUID(), outcome);
+        if (result == IntentRunner.Result.EXHAUSTED || result == IntentRunner.Result.LOST)
+            AskLedger.server().failedAt(incident, helper.getUUID(), approach(helper, faller));
         GameplayLog.event(helper, "aquatic", "rescue end result={} outcome={} faller={} incident={} aboard={} last={}",
                 result, outcome, faller.getUUID(), incident, aboard, helper.motor().lastDetail());
     }

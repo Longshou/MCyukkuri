@@ -1803,6 +1803,15 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         return speakCueTo(event, style, priorityFloor, null);
     }
 
+    /** Runs the effect only when this cue is spoken, including after a deferred speech turn. */
+    public void speakCueThen(String event, String style, Runnable effect) {
+        speakCueResolved(event, style, spoken -> {
+            if (!spoken) return;
+            var line = NativeDialogue.byKey(sync().getDialogueKey());
+            if (line != null && line.events().contains(event)) effect.run();
+        });
+    }
+
     public boolean speakCueTo(String event, String style, Entity listener) {
         return speakCueTo(event, style, 0, listener);
     }
@@ -2148,6 +2157,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         @Override public PresentationGoals.Running runningGoals() { return goals.runningGoals(); }
         @Override public YukkuriAction requestedAction() { return requestedAction; }
         @Override public int reactionTicks() { return reactionTicks; }
+        @Override public FaceTier.Tier reactionTier() { return faceTier; }
         @Override public String reactionEvent() { return reactionEvent; }
         @Override public String reactionExpression() { return reactionExpression; }
         @Override public String reactionMoment() { return YukkuriEntity.this.reactionMoment(); }

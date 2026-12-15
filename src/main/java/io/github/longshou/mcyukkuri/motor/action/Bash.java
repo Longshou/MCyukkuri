@@ -41,6 +41,7 @@ public final class Bash implements Action {
     private final BlockPos pane;
     private final Damage damage;
     private final int crackId;
+    private final Scope scope;
     private int ticks;
     private long startTick;
     private static final int LENGTH = RamStroke.LENGTH;
@@ -48,14 +49,18 @@ public final class Bash implements Action {
 
     public static double standOff(YukkuriEntity body) { return RamContact.of(body.assetId()).turn()*RamStroke.scale(body); }
 
-    public Bash(BlockPos pane, Damage damage, int crackId) { this.pane = pane.immutable(); this.damage=damage; this.crackId=crackId; }
+    /** Why the pane is rammed. CLAIM (taking a home site) is refused to any protected animal; KIN_RESCUE (a parent reaching its own child)
+     *  is refused only to one a keeper stands behind (owned, staff, a bed a person put down). */
+    public enum Scope { CLAIM, KIN_RESCUE }
+
+    public Bash(BlockPos pane, Damage damage, int crackId, Scope scope) { this.pane = pane.immutable(); this.damage=damage; this.crackId=crackId; this.scope=scope; }
     public BlockPos pane() { return pane; }
     public int hits() { return damage.hits(); }
     @Override public String id() { return ID; }
 
     /** Whether this actor may destroy panes; a denied permission is not a personality choice. */
-    public static Feasibility permission(YukkuriEntity body) {
-        if (!body.status().identity().free() || Custody.protectedAnimal(body))
+    public static Feasibility permission(YukkuriEntity body, Scope scope) {
+        if (!body.status().identity().free() || (scope == Scope.CLAIM ? Custody.protectedAnimal(body) : Custody.humanKept(body)))
             return Feasibility.of(Reason.NO_TOOL, 0, "protected_animal");
         if (!EventHooks.canEntityGrief((ServerLevel) body.level(), body))
             return Feasibility.of(Reason.NO_TOOL, 0, "mob_griefing_denied");
@@ -63,10 +68,10 @@ public final class Bash implements Action {
     }
 
     /** Also used during route choice: permissions are checked again on every stroke. */
-    public static Feasibility allowed(YukkuriEntity body, BlockPos pane) {
+    public static Feasibility allowed(YukkuriEntity body, BlockPos pane, Scope scope) {
         if (!body.level().getBlockState(pane).is(Tags.Blocks.GLASS_PANES))
             return Feasibility.of(Reason.NO_TOOL, 0, "not_glass_pane");
-        var permission = permission(body);
+        var permission = permission(body, scope);
         if (!permission.ok()) return permission;
         if (BodyAbility.bashPower(body) <= 0)
             return Feasibility.of(Reason.EXHAUSTED, 0, "adult_strength_required");
@@ -87,7 +92,7 @@ public final class Bash implements Action {
     }
 
     @Override public Feasibility check(YukkuriEntity body) {
-        var allowed = allowed(body, pane);
+        var allowed = allowed(body, pane, scope);
         if (!allowed.ok()) return allowed;
         var hit = RamStroke.contact(body, pane);
         var normal = Vec3.atLowerCornerOf(hit.getDirection().getNormal());

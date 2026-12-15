@@ -49,6 +49,10 @@ public final class Penance {
     static final double AUDIENCE_SQ = 24 * 24;
     /** Eight seconds for the most defiant, fifteen for the most guilty; a broken lie waits three seconds longer. */
     private static final int MIN_WAIT = 160, WAIT_SPREAD = 140, LIE_WAIT = 60;
+    /** The hopeful peek up at the owner: 1.2 s plus up to 0.8 s for attachment, cut by fear; a beat never shorter than the face floor. */
+    private static final int PEEK_TICKS = 24, PEEK_SPAN = 16;
+    /** The hopeful hop or lean after the peek: 1.2 s plus up to 0.8 s for attachment. */
+    private static final int HOPE_TICKS = 24, HOPE_SPAN = 16;
 
     private final YukkuriEntity pet;
     private final LivingEntity owner;
@@ -233,8 +237,9 @@ public final class Penance {
         if (!reported && pending.isEmpty() && now - beatAt >= 2) report();
         long age = now - beatAt;
         // The startle is not a choice, and a struggle plays out once begun: neither takes another answer (nor does the settling after the verdict).
+        // A confession's opening bow also finishes its line before an answer already given takes effect.
         boolean playing = phase == Phase.STARTLE || phase == Phase.AFRAID || phase == Phase.TORN || phase == Phase.ACT || phase == Phase.RESOLVE
-                || phase == Phase.SETTLE;
+                || phase == Phase.SETTLE || phase == Phase.BOW;
         if (verdict != null && !playing) {
             answer();
             return;
@@ -243,7 +248,8 @@ public final class Penance {
             case STARTLE -> { if (age >= STARTLE_TICKS && (verdict != null || line.isEmpty() || spent(now, age))) { if (verdict != null) answer(); else posture(); } }
             case MUTTER -> { if (spent(now, age)) excuse(); }
             case PLEA -> { if (spent(now, age)) { if (beat.equals("apology")) apologyFollows(); else lieLow(); } }
-            case EXCUSE, VOW, BOW -> { if (spent(now, age)) lieLow(); }
+            case EXCUSE, VOW -> { if (spent(now, age)) lieLow(); }
+            case BOW -> { if (spent(now, age)) { if (verdict != null) answer(); else lieLow(); } }
             case BOAST_SHOW -> { if (spent(now, age)) boastExpect(); }
             case BOAST_EXPECT -> { if (spent(now, age)) lieLow(); }
             case WAIT -> { if (now >= waitUntil) resolve(); else if (spent(now, age)) lieLow(); }
@@ -386,7 +392,14 @@ public final class Penance {
     /** A stand on the owner's side of the child where it is now (a scolded child runs, so the stand follows it). */
     private Vec3 shieldStand() {
         standFor = child.position();
-        return SurfaceApproach.beside(pet, standFor, (pet.getBbWidth() + child.getBbWidth()) / 2 + .1, child, this::inFront);
+        // The owner stands between the mother and the far-side stand as often as not: the stand keeps clear of the owner
+        // and the search routes round that body so the parent does not push into them.
+        return SurfaceApproach.beside(pet, standFor, (pet.getBbWidth() + child.getBbWidth()) / 2 + .1, owner,
+                at -> inFront(at) && !overlapsChild(at));
+    }
+
+    private boolean overlapsChild(Vec3 at) {
+        return pet.getBoundingBox().move(at.subtract(pet.position())).deflate(.005).intersects(child.getBoundingBox());
     }
 
     private void acting(long now, long age) {
@@ -396,7 +409,7 @@ public final class Penance {
         }
         if (stand != null) {
             var result = struggle == StruggleOdds.Choice.ESCAPE ? SurfaceApproach.retreatResult(pet, stand, owner, .9)
-                    : SurfaceApproach.walkResult(pet, stand, child, .9);
+                    : SurfaceApproach.walkResult(pet, stand, owner, .9);
             if (result == SurfaceApproach.Result.ARRIVED || result == SurfaceApproach.Result.BLOCKED) {
                 GameplayLog.event(pet, "rules", "penance step end result={} after={} gap={} toward={}", result, age,
                         pet.distanceTo(struggle == StruggleOdds.Choice.ESCAPE ? owner : child), struggle == StruggleOdds.Choice.ESCAPE ? "owner" : "child");
@@ -437,16 +450,26 @@ public final class Penance {
             return;
         }
         double fright = Temperament.ramp(pet.life().personality().fear(owner.getUUID()), 15, 50);
-        if (segment++ % 2 == 1) {
-            // The first shiver asks, small, whether the owner is angry (the stiff defiant one says nothing).
-            String asks = asked ? "" : "rule_wait";
-            asked = true;
-            enter(Phase.WAIT, "shiver", YukkuriAction.TREMBLE, fearful ? "horrified" : "teary_frown", asks,
-                    (int) Math.min(Math.round(24 + 26 * fright), left));
-        } else {
-            enter(Phase.WAIT, "prostrate", fearful ? YukkuriAction.COWER : guilty ? YukkuriAction.HIDE_FACE : YukkuriAction.DROOP,
+        double attached = pet.life().personality().temperament().attached();
+        switch (segment++ % 4) {
+            case 0 -> enter(Phase.WAIT, "prostrate", fearful ? YukkuriAction.COWER : guilty ? YukkuriAction.HIDE_FACE : YukkuriAction.DROOP,
                     fearful ? "horrified" : guilty ? "ashamed" : "side_teary", "",
                     (int) Math.min(Math.round(50 - 20 * fright), left));
+            case 1 -> {
+                // The first shiver asks, small, whether the owner is angry (the stiff defiant one says nothing).
+                String asks = asked ? "" : "rule_wait";
+                asked = true;
+                enter(Phase.WAIT, "shiver", YukkuriAction.TREMBLE, fearful ? "horrified" : "teary_frown", asks,
+                        (int) Math.min(Math.round(24 + 26 * fright), left));
+            }
+            case 2 -> enter(Phase.WAIT, "peek", YukkuriAction.SHY, "shy_peek", "",
+                    (int) Math.min(PEEK_TICKS + (int) Math.round(PEEK_SPAN * attached * (1 - fright)), left));
+            default -> {
+                // The hope after the peek: a small hop for the attached and unafraid, a shy lean otherwise; the next prostrate shrinks back.
+                boolean eager = !fearful && fright < .5 && attached >= .5;
+                enter(Phase.WAIT, "hope", eager ? YukkuriAction.HOP : YukkuriAction.SWAY, "teary_smile", "",
+                        (int) Math.min(HOPE_TICKS + (int) Math.round(HOPE_SPAN * attached), left));
+            }
         }
     }
 

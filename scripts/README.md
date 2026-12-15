@@ -6,7 +6,7 @@
 
 | 命令 | 用途 |
 | --- | --- |
-| `<py> scripts/pkg.py start\|land\|runtime\|status` | 包生命周期：建树、合入、等运行包、查并行包实际改动的重叠 |
+| `<py> scripts/pkg.py start\|land\|runtime\|status` | 包生命周期：建树（串行热点共用层）、合入、等运行包、查并行包重叠与热点改动 |
 | `<py> scripts/gates.py --changed origin/main` | 跑统一门禁（`--list`／`--dry-run`／`--keep-going`） |
 | `bash scripts/javac_check.sh [树] [--full]` | 纯 javac 编译与单测（经 `javac_serial.py`） |
 | `<py> scripts/export.py --check` / `--verify --jobs 3` | 全量导出印记秒检 / 重渲刷新 |
@@ -20,6 +20,7 @@
 | `<py> scripts/colab_pool.py status\|stop` | 查看 Colab 热池状态或手动停机 |
 | `<py> scripts/smoke_museum.py [--worktree P] [场景...]` | 本机冒烟（`--repeat --compare`／`--layout`） |
 | `<py> scripts/smoke_baseline.py --lookup <场景>` | 只读查 `origin/main` 缓存冒烟基线 |
+| `<py> scripts/smoke_flakes.py --report [--days 7] [--scene ID]` | 偶发台账报告：主线／分支通过率与常见原因（`--backfill` 补录） |
 | `<py> scripts/preview.py faces\|video <主题> --before-rev REV` | 生成标准改前/改后表情或动作对比页 |
 | `<py> scripts/preview.py inbox add\|remove\|set-by\|prune` / `verdicts` | 管理「待你查看」（prune 移除当前结论为通过的演示／试玩卡片与全部通过的逐项复审卡）与读用户裁决 |
 | `<py> scripts/demo_record.py` / `demo_digest.py <场景>` | 录交互演示或按 `段:秒` 出诊断摘要 |
@@ -31,7 +32,7 @@
 
 ## 包生命周期与门禁
 
-- `pkg.py` 维护本机 `.local/pkg/active.json` 防止并行包按声明 `--files` 重叠；`status` 另按各包工作树实际改动的文件（`origin/main...HEAD` 加未提交与未跟踪，排除 `export.OUTPUTS` 与印记写入的产物）对两个及以上包改过的文件打印 `overlap:`，并列出超出声明 `--files` 的改动；`land` 变基前对本包打印同样的 `overlap:` 警告，只警告不拒绝；`land` 须在主检出执行，合入 `origin/main` 时仅对 `export.OUTPUTS` 冲突自动重导解冲突，其余冲突中止交人处理；印记（`art/registry/stamps/`）冲突取 `origin/main` 一侧，不手合；跑闸门前 `land` 自己运行一次 `export.py --check`（选中 `export-check` 时，稀疏工作树先 `git sparse-checkout disable`），`STALE` 家族 `--verify --family … --jobs 3` 全量重渲，全通过就提交刷新后的印记（`Exports: refresh stamps after rebase (verify PASS)`）并再 `--check` 一次确认全清，重渲失败（真实漂移，该包须 `export.py --changed origin/main --write`）或 `MODIFIED` 则停下并点名家族。
+- `pkg.py` 维护本机 `.local/pkg/active.json` 防止并行包按声明 `--files` 重叠，并按 `scripts/hot_layers.json` 强制串行热点共用层（规则见 [lead.md](../docs/roles/lead.md#派活)「热点共用层串行」）：`start` 若发现 `--files` 覆盖了另一个活跃包已声明或其分支已改动（`origin/main...<branch>`）的热点文件，直接点名持有者拒绝，即使传入 `--overlap-ok` 也不放行；`status` 另按各包工作树实际改动的文件（`origin/main...HEAD` 加未提交与未跟踪，排除 `export.OUTPUTS` 与印记写入的产物）对两个及以上包改过的文件打印 `overlap:`、列出超出声明 `--files` 的改动，并在 `hot layers:` 下逐包列出未声明的热点文件改动以及被两个及以上活跃分支同时改动的热点文件；`land` 变基前对本包打印同样的 `overlap:` 警告，只警告不拒绝；`land` 须在主检出执行，合入 `origin/main` 时仅对 `export.OUTPUTS` 冲突自动重导解冲突，其余冲突中止交人处理；印记（`art/registry/stamps/`）冲突取 `origin/main` 一侧，不手合；跑闸门前 `land` 自己运行一次 `export.py --check`（选中 `export-check` 时，稀疏工作树先 `git sparse-checkout disable`），`STALE` 家族 `--verify --family … --jobs 3` 全量重渲，全通过就提交刷新后的印记（`Exports: refresh stamps after rebase (verify PASS)`）并再 `--check` 一次确认全清，重渲失败（真实漂移，该包须 `export.py --changed origin/main --write`）或 `MODIFIED` 则停下并点名家族。
 - `gates.py` 统一管理 `land`、`ci` 与 `both` 门禁；`export-check` 的触发除手列路径外还取各印记记录的输入文件（导出器代码闭包、打包的文件输入与读取、非目录读取模式），每树每次运行读一次；`doc-refs` 每次 land 都按整棵树跑（约 1.5 秒），改名或目标转为生成物由造成它的包当场发现；`test_*.py` 按主体触发，仅在 CI 稀疏检出验证过的测试入 `PY_TEST_CI`。默认第一个失败即停，`--keep-going` 跑完所有选中门禁并在末行汇总失败的门名。
 - `javac_check.sh` 经 `javac_serial.py` 全机排队（最多 2 并发、同树串行）；`agent_guard.py` 拦违规工具调用；`safe_edit.py` 替 `sed` 避免坏换行/编码；运行包经 `pkg.py runtime`／`update_museum_runtime.py` 安装；卡顿录 `启动动作博物馆-录制卡顿.cmd` 后用 `jfr_summary.py` 汇总。
 - `braid-sweep` 门禁在 `yukkuri/marisa.json`、`yukkuri_presentation/motion_corrections.json`、`yukkuri_presentation/placement_fit.json`、`scripts/motion_braid_sweep.py` 或生成的 `src/main/resources/data/mcyukkuri/braid_sweep.json` 变动时跑 `<py> scripts/motion_braid_sweep.py --check`；`export.py` 的 `braid-sweep` 家族同样声明该产物，冲突时自动重导。
@@ -47,7 +48,8 @@
 
 - 冒烟只作自查不算验收；默认走 Colab，本机 `smoke_museum.py` 与截图共用 `headless_server.py`、用户客户端避让、全机名额（`smoke_slots.py`）与 F: <50 GB 清理（`smoke_prune.py` 保留文档/活跃包引用的目录）。
 - 每场校验场景期望、命运门槛（`smoke_fate.py`／`smoke_checks.py`、`allow_fate` 例外）与已校准 `GATING_CHECKS`（`ORPHAN`、`SPAWN`；其余与 `smoke.end` 只报告，回归在 `scripts/fixtures/timeline/`），运行前告警相对 `origin/main` 放宽的期望。
-- 失败按 `scripts/smoke_known.json` 标 `KNOWN(<id>)` 或 `NEW`：`KNOWN` 不拦合入（`--strict` 计失败），修好即删；`NEW` 用 `smoke_baseline.py --lookup` 对照主线。
+- 两层（`smoke_tiers.py`）：FLOOR 包括命运门槛、空日志、`ORPHAN`／`SPAWN` 与场景已启用的 `FATE`／`LEDGER`／`PROGRESS`。PATH 是场景自己的期望（`expect`／`forbid`／`verify`／`END` 路径），`expect` 条目可用 `AnyOf(...)` 表示多种合法结局。PATH 失败才自动换种子重跑，2 次通过标 `FLAKY`，累计 2 次失败且主线同样失败标 `MAIN-FLAKY(过/次)`（见下）。单场景至多 3 次，显式 `--repeat` 与基线补跑不自动重跑。其余按 `scripts/smoke_known.json` 标 `KNOWN(<id>)` 或 `NEW`，FLOOR 失败只会有这两种标签。默认有 `NEW` 才因场景失败退出非零，`--strict` 对任意失败运行退出非零。
+- 偶发台账：每次冒烟（本机在写结果时，Colab 在 `colab_smoke.py` 收到结果时，并在本地重判标签）往主检出 `.local/smoke/flake-ledger.jsonl` 追加每个场景一行（时间、场景、提交、来源树、种子、是否通过、失败层、规范化原因、结果路径）。`<py> scripts/smoke_flakes.py --backfill [--days 14]` 补录 `.local/smoke/{colab-*,instance-*}/results.json` 与 `results/*.json`；`--report [--days 7] [--scene ID]` 按场景列主线提交（`origin/main` 的祖先）与分支提交的通过率及最常见原因，最差在前。`MAIN-FLAKY` 的判据：主线近 7 天在同一规范化原因上失败过，通过率低于 90% 且不少于 3 次；以 `origin/main` 的本地引用为准，先 `git fetch`。`smoke_baseline.py --lookup` 仍可只读查缓存基线。
 
 ## Colab 热池
 
@@ -201,11 +203,14 @@
 |`replay_compare.py`|Compare ordered INFO gameplay lines from…|
 |`smoke_baseline.py`|Fill the smoke baseline of the current…|
 |`smoke_checks.py`|Smoke fate gate and ten-check timeline…|
+|`smoke_expect.py`|Expectation entries of a scene's…|
 |`smoke_fate.py`|Compatibility entry point for the…|
+|`smoke_flakes.py`|The flake ledger: one line per scene run…|
 |`smoke_known.py`|The known-issue ledger of the smoke runs…|
 |`smoke_museum.py`|Run museum scene smoke expectations and…|
 |`smoke_prune.py`|Delete old smoke instances and capture…|
 |`smoke_slots.py`|Machine-wide queue for smoke servers and…|
+|`smoke_tiers.py`|The two tiers of a smoke run and what…|
 |`timeline.py`|Parse [trace] logs and pose JSONL into…|
 
 ### 截图、录像、姿态与预览
@@ -303,6 +308,10 @@
 |`test_prop_mesh_lint.py`|Negative and positive fixture tests for…|
 |`test_serve_review.py`|The review server's live playtest list…|
 |`test_smoke_end_post.py`|Deliberate-break fixtures for the END…|
+|`test_smoke_expect.py`|AnyOf: one expectation entry satisfied…|
+|`test_smoke_flakes.py`|The flake ledger: reason normalization…|
 |`test_smoke_known.py`|Deliberate fixtures for the known-issue…|
+|`test_smoke_prune.py`|Unit tests for scripts/smoke_prune.py…|
+|`test_smoke_tiers.py`|The two tiers of a smoke run…|
 |`test_wiki_fandom.py`|Offline regressions for fandom cache…|
 <!-- script-index:end -->

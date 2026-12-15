@@ -2,6 +2,8 @@ package io.github.longshou.mcyukkuri.perception;
 
 /** What a body can see, as pure intervals shifted by its stats and state; the geometry (rays, glass) lives in {@link Senses}. */
 public final class Sight {
+    public enum Line { HIDDEN, CLEAR, GLASS }
+
     /** Anything this close is seen whatever the facing. */
     public static final double NEAR = 2.5;
     /** Tolerance at the cone edge: a thing exactly side on to a ninety-degree half angle is inside. */

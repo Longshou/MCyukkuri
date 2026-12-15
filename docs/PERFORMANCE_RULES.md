@@ -1,6 +1,6 @@
 # 演出准则
 
-用户定下的表情、动作、情绪与过渡规则的唯一归属；[演出审查官](roles/performance-auditor.md)只按本页条目与[表情与动作适配技能](../standards/yukkuri-library/FACE-MOTION.md)判定，结论引用条目编号。设计理念见 [AGENTS.md](../AGENTS.md#3-设计理念)，台词规范见[台词规范](DIALOGUE_STYLE.md)，表情族、标签、程度与过渡规则的数据见[演出数据](../standards/yukkuri-library/presentation/README.md)。用户新定的规则由总负责人补进本页，编号只增不改。
+用户定下的表情、动作、情绪与过渡规则的唯一归属；实现、审查与录像验收按本页条目与[表情与动作适配技能](../standards/yukkuri-library/FACE-MOTION.md)核对，聚焦一眼可见违和、不钻细枝末节。设计理念见 [AGENTS.md](../AGENTS.md#3-设计理念)，台词规范见[台词规范](DIALOGUE_STYLE.md)，表情族、标签、程度与过渡规则的数据见[演出数据](../standards/yukkuri-library/presentation/README.md)。用户新定的规则由总负责人补进本页，编号只增不改。
 
 ## 总纲
 

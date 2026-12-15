@@ -275,8 +275,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     /** The face the hunt beat owns, before a meal yields it (what {@link #hunting} reads too). */
     private String huntFace() {
         // A playful pursuit (decided as it begins) holds the one amused fanged smile through the whole tease: the takeoff and
-        // the first low pass, the dive, the swat, the pin, the lift, the nip and the watch after it. Never the hunting stare
-        // or bite, so no angry low pins the face gate under the smile (design j7 tease-distinct, note 3).
+        // the first low pass, the dive, the swat, the pin, the lift, the nip and the watch after a nip or swat. Never the
+        // hunting stare or bite, so no angry low pins the face gate under the smile (design j7 tease-distinct, note 3).
         if (play.teasing())
             return StateOverrides.activity("hunt.tease");
         // A kill stoop holds one focused face from takeoff through the dive; only the contact bite changes it, once.
@@ -2719,7 +2719,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         passTicks++;
         Motor.flyTurnLimit(animal);   // every pass: banking out of a stoop and circling back turn gradually, never a two-tick whip
         // Prey it cannot make out is looked for where it was last seen; the head does not track the hidden body. A pull-out
-        // (WITHDRAW past its contact hold and nip watch) keeps its heading instead of turning back to look at the prey.
+        // (WITHDRAW past its contact hold and nip or swat watch) keeps its heading instead of turning back to look at the prey.
         if (pass != Pass.WITHDRAW || play.watching() || contactHold && passTicks <= CONTACT_HOLD) {
             if (PreyEyes.seen(animal, target)) animal.getLookControl().setLookAt(target, 30, 30);
             else animal.getLookControl().setLookAt(at.x, at.y, at.z, 30, 30);

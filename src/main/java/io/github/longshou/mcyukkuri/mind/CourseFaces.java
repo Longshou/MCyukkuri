@@ -81,6 +81,20 @@ final class CourseFaces {
         return other ? row.other : row.usual;
     }
 
+    /**
+     * A weak, untargeted fright (thunder, a lost puff bout, a startle): its onset keeps the character's onset look (horrified
+     * for the timid, surprise for the bold), its peak is only wary (afraid for every character) and its easing is dry
+     * (confused_small, no tears where the full fright would keep a timid body crying).
+     */
+    static String weakFright(Stage stage, float lean) {
+        return switch (stage) {
+            case ONSET -> face(Kind.TERROR, Stage.ONSET, lean);
+            case PEAK -> face(Kind.TERROR, Stage.PEAK, BOLD);
+            case EASING -> face(Kind.TERROR, Stage.EASING, BOLD);
+            default -> face(Kind.TERROR, stage, lean);
+        };
+    }
+
     private static Row row(Kind kind, Stage stage) {
         for (var row : ROWS) if (row.kind == kind && row.stage == stage) return row;
         return null;

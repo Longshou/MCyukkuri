@@ -65,6 +65,8 @@ public final class PresentationArbiter {
     private boolean struckWound, struckFierce;
     /** This tick's face is a body state or a takeover's own face: the transition rules keep only the rise for it. */
     private boolean physicalNow;
+    /** This tick's face is a physical override (a hit, a freeze, a pin, a death, an operation or a takeover): it may cut the face floor at once. */
+    private boolean overrideNow;
     /** The face shown this tick stands in for another (a held face, a rise's step, a bridge): beats wait for the face they declared. */
     private boolean bridging;
     /** The moment this tick plays changed to a new clip with an authored face, so that face is a new beat and not held back. */
@@ -86,7 +88,7 @@ public final class PresentationArbiter {
     private long lastGameTick;
     private String lastBirthBehavior;
     private String lastBirthClip;
-    private static final int WALK_HOLD = 3, STILL_HOLD = 2;
+    private static final int WALK_HOLD = 3;
     private int travelTicks, stillTicks;
     /** A route or steer is still in hand: only then does a tick of zero travel keep the walk clip (a collision bounce, not a stop). */
     private boolean travelling;
@@ -178,10 +180,23 @@ public final class PresentationArbiter {
 
     private void publish(String id, Presentation result) {
         result.publish();
-        publishMoment(id);
         var e = state.owner();
-        String want = face(id);
         long now = e.level().getGameTime();
+        if (!e.level().isClientSide && !e.isBaby()) {
+            // Rule 6: young-only clips (the cradle and brim play) never play on an adult, whichever source chose the clip.
+            String chosen = e.getAnimationId();
+            String allowed = BodyStateRules.eligibleClip(chosen, true, e.getVehicle() instanceof PlacedHatEntity,
+                    ExpressionClips.hasClip(e.subspecies().assetId(), YukkuriAction.BOAT_DRIFT.id()));
+            if (!allowed.equals(chosen)) {
+                state.animation(YukkuriAction.byId(allowed).orElseThrow());
+                GameplayLog.limited(e, "presentation", "young_only:" + chosen, 200,
+                        "young_only clip={} shown={} adult=true", chosen, allowed);
+            }
+        }
+        publishMoment(id);
+        String want = face(id);
+        if (!e.level().isClientSide) want = staged(e, want);
+        now = e.level().getGameTime();
         String clip = e.getAnimationId();
         // E3: a work clip (paddle, carry, dig...) keeps its own face; a passing smile rests while the work goes on.
         if (!e.level().isClientSide && FaceMood.of(want) == FaceMood.JOY && PresentationFit.work(PresentationFit.RULES, clip)
@@ -248,6 +263,7 @@ public final class PresentationArbiter {
                 ? StateOverrides.bypass(StateOverrides.waterState(e.waterDistress().phase().name()))
                 : StateOverrides.bypass(source);
         physicalNow = exempt || takeover;
+        overrideNow = overrideNow || takeover;
         // A face that resolves the remembered low in the body's favour (the triumph of the quarrel it was angry about) is not held back.
         // A small joy the body's own reaction asks for (a forgiven pet's closed smile) is the first step up after a hurt (T1); stronger
         // joy still climbs the ladder.
@@ -293,6 +309,31 @@ public final class PresentationArbiter {
         return null;
     }
 
+    /**
+     * Rule T2/T3: a long-held emotion face (a body state override, a long-hold moment row or a LONG reaction hold) follows the
+     * running emotion course's stage face for this individual instead of freezing while the course advances through onset, peak,
+     * easing and fading. Body-condition faces (cold, sleepy, bad taste, dull, plain/task) never restage (G1); a joy course never
+     * paints over a body state.
+     */
+    private String staged(YukkuriEntity e, String want) {
+        boolean longHold = switch (whyKind) {
+            case "state" -> BodyStateRules.stagesState(whyId);
+            case "moment" -> {
+                String moment = e.getMomentId();
+                boolean loop = Moments.loop(moment);
+                yield BodyStateRules.stagesMoment(loop, loop ? 0f : Moments.duration(moment));
+            }
+            case "reaction", "row", "linger" -> state.reactionTier() == FaceTier.Tier.LONG;
+            default -> false;
+        };
+        if (!BodyStateRules.stagesFace(want, longHold)) return want;
+        String stageFace = e.mind().feeling().stagedFace();
+        if (stageFace.isEmpty() || stageFace.equals(want)) return want;
+        GameplayLog.limited(e, "presentation", "stage:" + whyKind + ":" + whyId, 200,
+                "stage face={} shown={} source={}:{}", want, stageFace, whyKind, whyId);
+        return stageFace;
+    }
+
     // ==== fit and moments ====
     /**
      * The published face and clip after the fit rules (PresentationFit): a face exclusive to other forms shows as this form's look of
@@ -305,9 +346,11 @@ public final class PresentationArbiter {
         var out = new java.util.ArrayList<PresentationFit.Misfit>(2);
         long now = e.level().getGameTime();
         String clip = e.getAnimationId();
+        boolean override = overrideNow;
         if ((clip.equals(YukkuriAction.TREMBLE.id()) || clip.equals(YukkuriAction.COLD_SHIVER.id()))
                 && e.life().temperature().cold()) {
             physicalNow = true;
+            override = true;
             if (!PresentationFit.fits(want, clip)) want = physical("chilled");
         }
         String face = want;
@@ -338,7 +381,7 @@ public final class PresentationArbiter {
                 // is not held back to the face of the drift before it, while resuming an idle loop with no face is no beat.
                 || momentFresh && shownFace.equals(momentFace)
                 || workStart;
-        String held = fitWatch.enforce(rules, face, physicalNow, fresh, now, out);
+        String held = fitWatch.enforce(rules, face, override, fresh, now, out);
         long leadIn = fitWatch.recoilLeadIn(rules, clip);
         if (leadIn >= 0) {
             state.animation(YukkuriAction.NERVOUS);
@@ -438,17 +481,18 @@ public final class PresentationArbiter {
     /** Walks {@link FacePrecedence} top to bottom: the first source with a face wins. */
     private String face(String source){
         var e=state.owner();
-        exempt=false;feeds=true;
+        exempt=false;feeds=true;overrideNow=false;
         // A stiff body keeps its frost-rimmed closed eyes whatever else paints a face.
-        if(e.coldStiff())return physical("stiff");
+        if(e.coldStiff()){overrideNow=true;return physical("stiff");}
         // A broken (非油症) mind holds one face from onset to death, over every other source (a hold, a clip, a blow, pain, hunger, dying).
-        if(e.mind().active())return physical("seizure");
+        if(e.mind().active()){overrideNow=true;return physical("seizure");}
         // A stroke is answered by the face of the body's answer to it (a penance's thanks, a step of its recovery ladder): the gate still watches it.
         // A carried body shows its answer to a stroke or a word the same way.
         if(e.operations().active()&&(e.operations().pose()==OperationLife.Pose.RUB||e.operations().pose()==OperationLife.Pose.LIFT)
                 &&!state.reactionFace().isEmpty())return reaction(state.reactionFace());
         // A pinned body keeps its own pain, fear and sweetness faces through the normal arbiter (no forced closed-eye face).
         if(e.operations().active()&&e.operations().pose()!=OperationLife.Pose.PIN){
+            overrideNow=true;
             var pose=e.operations().pose();
             String answer=state.reactionFace();
             // Squeezed in the hand it cries, but what is done to it there (a scold, a flick, its hat pulled off) shows its own answer.
@@ -463,9 +507,9 @@ public final class PresentationArbiter {
         }
         // Held under a predator's wing, the body cries through the hold on the hold clock; no other face interrupts it.
         String pinnedState=pinnedState(e);
-        if(!pinnedState.isEmpty())return physical(pinnedState);
+        if(!pinnedState.isEmpty()){overrideNow=true;return physical(pinnedState);}
         // The instant of a hit: its own face over every reaction, effort, activity and state below (E12); stiff, broken, held and pinned bodies, above, keep theirs.
-        if(struckNow()&&!e.body().dying())return physical(struckWound&&!struckFierce?"struck.wound":"struck.knock");
+        if(struckNow()&&!e.body().dying()){overrideNow=true;return physical(struckWound&&!struckFierce?"struck.wound":"struck.knock");}
         String clip=e.getAnimationId();
         long start=e.getAnimationStartTick();
         // A body out of breath mid-fight pants through its fighting face; only a body at rest from the fight gasps teary (HD-04).
@@ -513,7 +557,7 @@ public final class PresentationArbiter {
                     Moments.face(e.offering().giveMoment(), Math.max(0, e.level().getGameTime() - start) / 20f, e.offering().giveStartFace())));
         String reaction=felt(e,state.reactionFace());
         if(!reaction.isEmpty()&&!angerOnFlight(e,reaction))return comfort(e,reaction(reaction));
-        if(e.body().dying())return physical("death");
+        if(e.body().dying()){overrideNow=true;return physical("death");}
         String leakFace=e.mind().leakFace();
         if(!leakFace.isEmpty())return physicalFace(from("leak","",leakFace));
         // Pain outranks the chase, but a body fighting on through one light wound keeps its fighting face (HD-04).
@@ -797,7 +841,7 @@ public final class PresentationArbiter {
     }
 
     private void publishOrdinary(String id, Motion motion, String behavior, Actions actions) {
-        publish(id, new Presentation(() -> ordinary(state, motion, behavior, actions, travelling && stillTicks < STILL_HOLD)));
+        publish(id, new Presentation(() -> ordinary(state, motion, behavior, actions)));
     }
 
     // ==== distress and panic ====
@@ -928,7 +972,7 @@ public final class PresentationArbiter {
 
     // ==== ordinary performance ====
     /** One common action/start/expression tail for the selected ordinary behavior. */
-    private static void ordinary(PresentationAccess state, Motion m, String behavior, Actions actions, boolean holdWalk) {
+    private void ordinary(PresentationAccess state, Motion m, String behavior, Actions actions) {
         var e = state.owner();
         var court=state.requestedAction()==null&&behavior.equals(Behaviors.PAIRING)?e.family().courtContactAction():null;
         // Contact locks its clip to the real shared clock. Commands retain their own pose.
@@ -950,20 +994,21 @@ public final class PresentationArbiter {
         YukkuriAction stationary = contested != null ? contested
                 : actions == Actions.GROUP ? EcologyPresentation.group(behavior) : stationaryAction(state, behavior, actions);
         // Decide walk/idle by actual travel: any translation on the ground shows the walk clip even when pressed against a wall/body;
-        // while still travelling (a route or steer in hand), hold the clip through STILL_HOLD ticks of zero travel against one-tick flicker;
-        // a body that has stopped shows its standing clip at once. A facility movement is not the body's walk: the facility's declared
-        // behaviour keeps its own clip for the whole movement.
+        // a walk already showing bridges only a few ticks of shuffle (GaitHysteresis.STOP_TICKS), then the standing clip shows at
+        // once with no lingering walk. A facility movement is not the body's walk: the facility's declared behaviour keeps its own
+        // clip for the whole movement.
+        boolean movingHere = m.distanceSquared() > 0.000001 && e.onGround();
+        boolean stopWalk = GaitHysteresis.showWalk(false, isWalkGait(e.getAnimationId()), stillTicks) && e.onGround()
+                && (stationary == YukkuriAction.IDLE || stationary == YukkuriAction.SWAGGER_IDLE
+                    || stationary == e.mind().feeling().idle());
         boolean showWalk = !e.coldStiff() && !e.life().isSleeping() && !e.playLife().inFacilityMovement()
                 && !e.component(YukkuriComponents.BODY_ROLL).tumbling()
                 && !behavior.equals(Behaviors.PROTECT_TAUNT)
                 && Pin.heldTicks(e) < 0 && ParentCarry.predatorHeldTicks(e) < 0 && (
                 // A shove's recoil is not the pushed body's walk: it keeps the sumo shove clip as it slides back, unless it
                 // is really steering somewhere itself.
-                m.distanceSquared() > 0.000001 && e.onGround()
-                        && !(behavior.equals(Behaviors.SUMO_PUSH) && !e.getNavigation().isInProgress())
-                // A brief stop mid-walk must not flip to the ambient emotion fallback and back (a hurt, fleeing or quarrelling
-                // body shown by EmotionCourse.idle() while travelling is still in hand gets the same grace as plain IDLE).
-                || holdWalk && (stationary == YukkuriAction.IDLE || stationary == e.mind().feeling().idle()));
+                movingHere && !(behavior.equals(Behaviors.SUMO_PUSH) && !e.getNavigation().isInProgress())
+                || stopWalk);
         YukkuriAction action = state.requestedAction() != null ? state.requestedAction()
                 : pose != null ? pose.action()
                 : HomeClaim.declaring(e) ? e.reactionAction()
@@ -971,9 +1016,11 @@ public final class PresentationArbiter {
                 : e.isInWaterOrBubble() ? waterStruggle(e)
                 // A bout's end pose plays through the loser's knock-back slide as well: the slide is the push-out.
                 : e.reactionAction() != null && e.reactionAction().sumoEnd() && !e.life().isSleeping() ? e.reactionAction()
+                // The exhaustion gasp clip belongs to a threat retreat still trying to get away (panic and the water have their
+                // own branches): an exhausted body's moving pant rides its walking clip, and a body standing still after a meal
+                // or rest keeps its ordinary stand.
                 : e.species().catchingBreath() && e.onGround() && !e.isPassenger() && m.distanceSquared() <= 0.000001
-                        && (e.species().sprintRequested() || behavior.equals(Behaviors.THREAT_RETREAT)
-                            || behavior.equals(Behaviors.IDLE) && e.mind().feeling().idle() == null)
+                        && behavior.equals(Behaviors.THREAT_RETREAT)
                 ? EcologyPresentation.catchBreath(e)
                 // The sneeze is planted: it holds only while no walk clip is due, so a body that starts walking mid-clip shows its walk.
                 : e.reactionAction() == YukkuriAction.SNEEZE_C && !showWalk && !e.life().isSleeping() && e.life().mealTicks() == 0
@@ -987,6 +1034,8 @@ public final class PresentationArbiter {
         if (action == YukkuriAction.RUMP_DANCE && e.life().custody().worn() && e.subspeciesKind().hatProp() != null)
             action = YukkuriAction.RUMP_DANCE_AQ;
         String flightAnimation = state.requestedAction() == null && pose == null ? predatorAnimation(e, actions) : null;
+        if (flightAnimation == null && state.requestedAction() == null && pose == null && !e.isPassenger() && !HomeClaim.declaring(e))
+            action = heldGait(e, action, movingHere);
         if (flightAnimation != null) {
             // The old raw flight write has the reverse order of setAnimation: ID, then start.
             if (!e.getAnimationId().equals(flightAnimation)) { state.animationId(flightAnimation); state.animationStart(e.level().getGameTime()); }
@@ -1046,7 +1095,7 @@ public final class PresentationArbiter {
                 || behavior.equals(Behaviors.FIRST_TOILET_STIMULATED);
         boolean drift = ExpressionClips.hasClip(e.subspecies().assetId(), YukkuriAction.BOAT_DRIFT.id());
         boolean brim = e.isBaby() && onBrim(hat, e);
-        return switch (BodyStateRules.hatRider(e.isBaby(), behavior.equals(Behaviors.LABOR), e.family().cabinBirth(),
+        return switch (BodyStateRules.hatRider(!e.isBaby(), behavior.equals(Behaviors.LABOR), e.family().cabinBirth(),
                 behavior.equals(Behaviors.POSTPARTUM), behavior.equals(Behaviors.HAT_WALK), e.life().isSleeping(),
                 e.life().mealTicks() > 0, toilet, state.reactionTicks() > 0, brim, drift)) {
             // A supported mother's delivery keeps the same clip and phase as on land; riding only supplies the hull tilt.
@@ -1063,7 +1112,7 @@ public final class PresentationArbiter {
                 // Seated, a joy's dance is the hull's rump dance (face down in the hollow, rear over the brim), not the standing one.
                 if (reaction == YukkuriAction.RUMP_DANCE) reaction = YukkuriAction.BOAT_RUMP_DANCE;
                 if (reaction != YukkuriAction.IDLE) yield reaction;
-                yield switch (BodyStateRules.hatRider(e.isBaby(), false, false, false, false, false, false, false, false, brim, drift)) {
+                yield switch (BodyStateRules.hatRider(!e.isBaby(), false, false, false, false, false, false, false, false, brim, drift)) {
                     case BRIM -> YukkuriAction.HAT_BRIM;
                     case CRADLE -> YukkuriAction.HAT_CRADLE;
                     case DRIFT -> YukkuriAction.BOAT_DRIFT;
@@ -1103,6 +1152,16 @@ public final class PresentationArbiter {
         String animation = e.predator().animation();
         return actions == Actions.PREDATOR || e.predatorFlying() || "predator_bite".equals(animation)
                 || Behaviors.PREDATOR_FLAP.equals(animation) ? animation : null;
+    }
+
+    /** A walk clip: the gaits that carry the body across the ground (see GaitHysteresis). */
+    private static boolean isWalkGait(String id) { return GaitHysteresis.isWalk(id); }
+
+    /** Gait-clip hysteresis: a real standstill shows idle at once; the hold damps gait toggling only while still moving. */
+    private static YukkuriAction heldGait(YukkuriEntity e, YukkuriAction want, boolean moving) {
+        String current = e.getAnimationId();
+        String held = GaitHysteresis.hold(current, want.id(), moving, e.level().getGameTime() - e.getAnimationStartTick());
+        return held.equals(want.id()) ? want : YukkuriAction.byId(held).orElse(want);
     }
 
     /** The walk, or a reaction clip that carries its own steps (YukkuriAction.walks) played in its place while travelling. */

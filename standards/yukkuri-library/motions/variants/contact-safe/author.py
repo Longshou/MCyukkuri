@@ -11,8 +11,9 @@ from the expression timeline: the angry pouting `puff` face where a model has
 that texture, the open-eyed `puff_open` face otherwise. Faces the server sets for
 injury (`expression_yield`) win over the timeline.
 
-The puff surface keeps the original body triangles and adds two beveled caps.
-The same pressure drives their travel and the blush throughout the swell.
+The puff surface keeps the original body triangles and adds two cheeks: smooth
+domes on the pilot forms, beveled caps on the others. The same pressure drives
+their travel and the blush throughout the swell.
 """
 import json, math, runpy, sys
 from pathlib import Path
@@ -71,10 +72,23 @@ def puff_faces(cfg, ident, start, duration):
 
 # ------------------------------------------------------------- cheek caps
 PREDATORS = ('remilia', 'flandre')
+# Exact model ids that show the cheek dome; the other forms keep the legacy cap until the user approves these.
+CHEEK_DOME_PILOT = ('reimu', 'marisa')
+CHEEK_REF_WIDTH = 12.80
+# One smooth half-ellipsoid per cheek, in head-width units from the blush anchor (cheek_fit): a front half that
+# swells forward and a shallow back half that tucks into the side of the head, so the dome reads as a round
+# hemisphere at 0 and 44 degrees and its outer edge widens the face outline. Its corners are shared, so the
+# renderer's position-keyed normal groups (YukkuriModel.HouseNormals and AngleNormals, RenderPose.smooth, all keyed
+# on round(rest*1e5)) shade it round; no dome corner shares a rest position with the body, so the shading stays
+# inside the dome and its junction with the face stays a clean edge. Tilted with the outer side up, the top stays
+# under the open eyes and the tear pools, the inner edge clear of the mouth, the outer edge in front of Reimu's
+# cuffs and Marisa's braid.
+CHEEK_DOME = dict(centre=(.165, -1.075, -.12), lateral=2.45, vertical=1.35, front=1.65, back=.55, tilt=8,
+                  rings=14, segments=32, bury=.06, rest_scale=.2, rest_bury=.07, blush_lift=.25, blush_gap=.05)
 
 
-def cheek_fit(ident, side):
-    """Centre at the blush on the skin plane, and cap dimensions relative to Reimu."""
+def _cheek_fit_legacy(ident, side):
+    """Legacy hand-fitted centre/size of the forms without the dome."""
     if ident.startswith('house_'):
         return (1.28, 1.69, -1.48), (.265, .27, .32)
     if ident.endswith('_bean'):
@@ -86,12 +100,47 @@ def cheek_fit(ident, side):
     return (4.05, 2.65, -4.83), (1, 1, 1)
 
 
-def cheek_surface(model, names):
-    """Paired caps A. All puff clips carry the body rigidly on root; keep its original
-    triangles in the puff surface and its regular sliced skin on every other clip."""
-    # Buried rim, widest bevel and flat seat for the blush, clockwise from the top.
-    # The contest keeps the eyes open. Tuck the top under the lower lid (y=3.08)
-    # and leave the wider teary mouth a clear channel down the middle.
+def cheek_fit(model, side):
+    """Derive cheek anchor (blush centre on front skin) and isotropic scale from head width."""
+    verts = np.array(model['vertices']).reshape(-1, 8)
+    body = model['parts'][0]
+    bpts = verts[body['start']:body['start']+body['count'], :3]
+    slot = 'left' if side > 0 else 'right'
+    blush = next(p for p in model['parts'] if p['name'] == 'face_blush_'+slot)
+    b_raw = verts[blush['start']:blush['start']+blush['count']]
+    b_front = b_raw[b_raw[:, 7] < -.15, :3]
+    b_pts = b_front if len(b_front) else b_raw[:, :3]
+    blush_cx = float(np.abs(b_pts[:, 0]).mean())
+    blush_cy = float(b_pts[:, 1].mean())
+    body_h = float(bpts[:, 1].max() - bpts[:, 1].min())
+    band = bpts[np.abs(bpts[:, 1] - blush_cy) <= max(1.0, .18*body_h)]
+    w_band = float(band[:, 0].max() - band[:, 0].min()) if len(band) else float(bpts[:, 0].max() - bpts[:, 0].min())
+    scale = w_band / CHEEK_REF_WIDTH
+    z_front = float(bpts[:, 2].min())
+    return (blush_cx, blush_cy, z_front), scale
+
+
+def _ray_front_z(tris, x, y, z_start=-12.0):
+    """Nearest +Z ray hit against triangles at (x, y); None if the ray misses."""
+    v0, v1, v2 = tris[:, 0], tris[:, 1], tris[:, 2]
+    e1, e2 = v1 - v0, v2 - v0
+    d = np.array([0.0, 0.0, 1.0])
+    h = np.cross(d, e2)
+    a = (e1 * h).sum(1)
+    m = np.abs(a) > 1e-7
+    f = np.zeros_like(a)
+    f[m] = 1.0 / a[m]
+    s = np.array([x, y, z_start]) - v0
+    u = f * (s * h).sum(1)
+    q = np.cross(s, e1)
+    v = f * (d * q).sum(1)
+    t = f * (e2 * q).sum(1)
+    hit = m & (u >= -1e-4) & (v >= -1e-4) & (u + v <= 1.0 + 1e-4) & (t > 0.0)
+    return None if not hit.any() else float(z_start + t[hit].min())
+
+
+def _cheek_surface_legacy(model, names):
+    """Legacy paired caps A retained byte-identically for non-pilot forms."""
     rings = np.array([
         [(2.18, 3.04, -4.74), (4.7, 3.12, -4.74), (5.3, 2.88, -4.49), (5.1, 1.6, -4.22),
          (3.78, .38, -4), (1.6, .38, -4), (1.4, 1.45, -4.62), (1.4, 2.73, -4.74)],
@@ -115,7 +164,7 @@ def cheek_surface(model, names):
     uv = (8.5/128, 56.5/128) if model['house'] or model['id'].endswith('_bean') else skin[0, 3:5]+.5/model['texture_size']
     # The rig names sides in model space, the cards from the front.
     for side, bone, slot in [(-1, 'puff_left', 'right'), (1, 'puff_right', 'left')]:
-        center, size = cheek_fit(model['id'], side)
+        center, size = _cheek_fit_legacy(model['id'], side)
         full = (center + (np.array(triangles)[:, ::side] - [4.05, 2.65, -4.83])*size)*[side, 1, 1]
         pivot = model['bones'][names[bone]]['pivot']
         rest = pivot + (full-pivot)*[.57, .55, .1] + [0, 0, .15*size[2]]
@@ -135,6 +184,128 @@ def cheek_surface(model, names):
         lift[:, 2] = -.65*lift[:, 1]
         cards.append(dict(part_index=i, offsets=lift.round(7).ravel().tolist()))
     corners, indices = np.unique(np.column_stack((np.vstack(surfaces), np.vstack(offsets))), axis=0, return_inverse=True)
+    surface = dict(part_index=0, bone=names['root'], vertices=corners[:, :8].round(7).ravel().tolist(),
+                   indices=indices.ravel().tolist(), offsets=corners[:, 8:].round(7).ravel().tolist())
+    return dict(puff_surface=surface, puff_offsets=cards)
+
+
+def _dome_points(centre, alpha, theta, s):
+    """Points of the cheek dome (+x side) at polar angle alpha from its front pole on meridian theta."""
+    d = CHEEK_DOME
+    depth = np.where(alpha <= np.pi/2, d['front'], d['back'])*s
+    across, up = d['lateral']*s*np.sin(alpha)*np.cos(theta), d['vertical']*s*np.sin(alpha)*np.sin(theta)
+    tilt = math.radians(d['tilt'])
+    return np.column_stack((centre[0]+across*math.cos(tilt)-up*math.sin(tilt),
+                            centre[1]+across*math.sin(tilt)+up*math.cos(tilt),
+                            centre[2]-depth*np.cos(alpha)))
+
+
+def _body_depth(body_tris, points):
+    """How deep points lie inside the convex rounded body (negative outside), from its nearest face plane."""
+    n = np.cross(body_tris[:, 1]-body_tris[:, 0], body_tris[:, 2]-body_tris[:, 0])
+    n /= np.linalg.norm(n, axis=1)[:, None]
+    return -((points[:, None]-body_tris[None, :, 0])*n[None]).sum(2).max(1)
+
+
+def _dome(body_tris, anchor, s):
+    """Full and rest triangles of the +x cheek dome, and its front apex.
+
+    A polar grid over the dome: rings from the front pole along every meridian until the meridian lies `bury` deep
+    inside the head, so the edge where the dome meets the face is the true intersection and never floats.
+    """
+    d = CHEEK_DOME
+    centre = np.array(anchor)+np.array(d['centre'])*s
+    segments, rings = d['segments'], d['rings']
+    theta = np.arange(segments)*2*np.pi/segments
+    alpha = np.linspace(0, np.pi, 721)
+    end = []
+    for th in theta:
+        depth = _body_depth(body_tris, _dome_points(centre, alpha, np.full_like(alpha, th), s))
+        assert depth[0] < 0, 'Cheek dome pole inside the head'
+        inside = np.nonzero(depth[1:] >= d['bury']*s)[0]
+        end.append(alpha[inside[0]+1] if len(inside) else np.pi)
+    grid = [_dome_points(centre, np.array(end)*i/rings, theta, s) for i in range(rings+1)]
+    tris = [(grid[0][0], grid[1][(j+1) % segments], grid[1][j]) for j in range(segments)]
+    for a, b in zip(grid[1:], grid[2:]):
+        for j in range(segments):
+            k = (j+1) % segments
+            tris += [(a[j], b[k], b[j]), (a[j], a[k], b[k])]
+    full = np.array(tris)
+    normal = np.cross(full[:, 1]-full[:, 0], full[:, 2]-full[:, 0])
+    assert (np.linalg.norm(normal, axis=1) > 1e-7).all() and ((full.mean(1)-centre)*normal).sum(1).min() > 0, 'Cheek dome winding'
+    apex = centre-[0, 0, d['front']*s]
+    # At pressure p the game draws rest + p*(full - rest): the same dome scaled by rest_scale + p*(1 - rest_scale)
+    # about a pivot behind the blush anchor, just deep enough that the rest copy is buried; the cheek grows out of
+    # the face from under the blush, so the blush (moved linearly too) stays near the growing dome. A small rest copy
+    # keeps that pivot shallow, so the outer rim sweeps inward rather than back into the cuffs.
+    k = d['rest_scale']
+    for back in np.arange(.5, 4, .05)*s:
+        pivot = np.array([anchor[0], anchor[1], apex[2]+d['front']*s+back])
+        rest = pivot+k*(full-pivot)
+        if _body_depth(body_tris, rest.reshape(-1, 3)).min() >= d['rest_bury']*s:
+            return full, rest, apex
+    raise AssertionError('Cheek dome rest copy cannot be buried')
+
+
+def _corner_normals(tris):
+    """Area-weighted normal of every corner, shared by all dome triangles meeting there."""
+    face = np.cross(tris[:, 1]-tris[:, 0], tris[:, 2]-tris[:, 0])
+    _, inverse = np.unique(tris.reshape(-1, 3).round(6), axis=0, return_inverse=True)
+    inverse = inverse.ravel()
+    sums = np.zeros((inverse.max()+1, 3))
+    np.add.at(sums, inverse, np.repeat(face, 3, axis=0))
+    sums /= np.linalg.norm(sums, axis=1)[:, None]
+    return sums[inverse].reshape(tris.shape)
+
+
+def _dome_blush(card, side, full, apex, s):
+    """Carry the blush card onto the dome front as one flat decal: centred under the apex, tangent to the dome at its
+    centre and moved just in front of the dome over the whole ink (a flat card keeps one even shade)."""
+    d = CHEEK_DOME
+    front = card[card[:, 7] < -.15, :3]
+    xs, ys = np.abs(front[:, 0]), front[:, 1]
+    centre = np.array([apex[0], apex[1]+d['blush_lift']*s])
+    shift = centre-[(xs.min()+xs.max())/2, (ys.min()+ys.max())/2]
+    step = .1*s
+    z0, zx, zy = (_ray_front_z(full, side*(centre[0]+dx), centre[1]+dy) for dx, dy in ((0, 0), (step, 0), (0, step)))
+    slope = np.array([zx-z0, zy-z0])/step
+    # The ink fills the middle 70 percent of the card's width and 50 percent of its height.
+    clear = min(0., min(_ray_front_z(full, side*u, v)-z0-slope@([u, v]-centre)
+                        for u in centre[0]+np.linspace(-.35, .35, 9)*(xs.max()-xs.min())
+                        for v in centre[1]+np.linspace(-.25, .25, 5)*(ys.max()-ys.min())))
+    offsets = np.zeros((len(card), 3))
+    for i, (x, y, z) in enumerate(card[:, :3]):
+        at = np.array([abs(x), y])+shift
+        offsets[i] = (side*shift[0], shift[1], z0+clear-d['blush_gap']*s+slope@(at-centre)-z)
+    return offsets
+
+
+def cheek_surface(model, names):
+    """Paired cheeks on puff clips: pilot forms get the smooth dome, the others keep the legacy cap."""
+    if model['id'] not in CHEEK_DOME_PILOT:
+        return _cheek_surface_legacy(model, names)
+    parts = {p['name']: i for i, p in enumerate(model['parts'])}
+    body = model['parts'][0]
+    vertices = np.array(model['vertices']).reshape(-1, 8)
+    skin = vertices[body['start']:body['start']+body['count']]
+    body_tris = skin[:, :3].reshape(-1, 3, 3)
+    surfaces = [skin]
+    offsets = [np.zeros_like(skin[:, :3])]
+    cards = []
+    uv = skin[0, 3:5]+.5/model['texture_size']
+    # The rig names sides in model space, the cards from the front.
+    for side, slot in [(-1, 'right'), (1, 'left')]:
+        anchor, s = cheek_fit(model, side)
+        mirror = (lambda t: t) if side > 0 else (lambda t: t[:, ::-1]*[-1., 1., 1.])
+        full, rest, apex = _dome(mirror(body_tris), anchor, s)
+        normal = mirror(_corner_normals(full))
+        full, rest = mirror(full), mirror(rest)
+        surfaces.append(np.column_stack((rest.reshape(-1, 3), np.tile(uv, (rest.size//3, 1)), normal.reshape(-1, 3))))
+        offsets.append((full-rest).reshape(-1, 3))
+        i = parts['face_blush_'+slot]
+        card = vertices[model['parts'][i]['start']:model['parts'][i]['start']+model['parts'][i]['count']]
+        cards.append(dict(part_index=i, offsets=_dome_blush(card, side, full, apex, s).round(7).ravel().tolist()))
+    corners, indices = np.unique(np.column_stack((np.vstack(surfaces), np.vstack(offsets))).round(7), axis=0, return_inverse=True)
     surface = dict(part_index=0, bone=names['root'], vertices=corners[:, :8].round(7).ravel().tolist(),
                    indices=indices.ravel().tolist(), offsets=corners[:, 8:].round(7).ravel().tolist())
     return dict(puff_surface=surface, puff_offsets=cards)

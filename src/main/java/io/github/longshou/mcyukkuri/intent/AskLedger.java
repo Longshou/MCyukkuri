@@ -27,6 +27,8 @@ public final class AskLedger {
         Entity body;
         final Map<UUID, Decision> decided = new LinkedHashMap<>();
         final Map<UUID, String> ended = new HashMap<>();
+        final Map<UUID, Integer> runs = new HashMap<>();
+        final Map<UUID, Set<Object>> failedFacts = new HashMap<>();
         Incident(String id, String cause, Entity body, UUID owner, long opened) { this.id = id; this.cause = cause; this.body = body; this.owner = owner; this.opened = opened; }
     }
 
@@ -89,6 +91,34 @@ public final class AskLedger {
         return d != null && d.accepted() && !i.ended.containsKey(helper);
     }
 
+    /** Runs one helper may spend on one incident, the first included. */
+    static final int RUNS = 3;
+
+    /** It accepted, and its run ended having run out of ways (EXHAUSTED or LOST), while the incident is still open: a new run is offered
+     *  only for {@code facts} (her approach and footing, the subject's place) that no earlier failed run had, and for at most {@link #RUNS}
+     *  runs in all. A run cut off (INTERRUPTED) recorded no failure and never reopens. */
+    public boolean retryable(String incident, UUID helper, Object facts) {
+        var i = open.get(incident);
+        var d = i == null ? null : i.decided.get(helper);
+        var result = i == null ? null : i.ended.get(helper);
+        return d != null && d.accepted() && ("EXHAUSTED".equals(result) || "LOST".equals(result))
+                && i.runs.getOrDefault(helper, 0) < RUNS && !i.failedFacts.getOrDefault(helper, Set.of()).contains(facts);
+    }
+
+    /** A run of an accepted ask begins (the first, or one after an unsuccessful run): its end is told again. */
+    public void resumed(String incident, UUID helper) {
+        var i = open.get(incident);
+        if (i == null) return;
+        i.ended.remove(helper);
+        i.runs.merge(helper, 1, Integer::sum);
+    }
+
+    /** The helper's run ran out of ways at {@code facts}: the same facts are not tried again in this incident. */
+    public void failedAt(String incident, UUID helper, Object facts) {
+        var i = open.get(incident);
+        if (i != null) i.failedFacts.computeIfAbsent(helper, h -> new java.util.HashSet<>()).add(facts);
+    }
+
     /** Accepted helpers with a decision still open for this incident. */
     public List<UUID> helpers(String incident) {
         var i = open.get(incident);
@@ -96,7 +126,7 @@ public final class AskLedger {
                 .map(Decision::helper).toList();
     }
 
-    /** The helper's run of the asked intent is over ({@code result}); it does not take this incident up again. */
+    /** Records the outcome of the helper's run of the asked intent. */
     public void ended(String incident, UUID helper, String result) {
         var i = find(incident);
         if (i != null) i.ended.putIfAbsent(helper, result);

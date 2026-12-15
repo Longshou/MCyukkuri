@@ -262,6 +262,46 @@ class EmotionCourseTest {
     }
 
     @Test
+    void longStageBeatsFollowTheCharacterNeverRepeatAndStayDryWhereFeelingIsMild() {
+        var rolls = new float[]{0f, .1f, .25f, .4f, .55f, .7f, .85f, .99f};
+        var timid = new java.util.HashSet<String>();
+        var bold = new java.util.HashSet<String>();
+        for (float roll : rolls) {
+            timid.add(EmotionCourse.PeakBeats.pick(Kind.TERROR, true, true, false, .85f, 20, "", roll));
+            bold.add(EmotionCourse.PeakBeats.pick(Kind.TERROR, true, true, false, .15f, 80, "", roll));
+            assertFalse(EmotionCourse.PeakBeats.pick(Kind.TERROR, true, true, false, .85f, 20, "press", roll).equals("press"));
+            assertFalse(EmotionCourse.PeakBeats.pick(Kind.GRIEF, true, true, false, .5f, 50, "well", roll).equals("well"));
+            // Mild fear and brief or cold grief never well up or tremble in tears.
+            assertFalse(EmotionCourse.PeakBeats.pick(Kind.TERROR, true, false, false, .85f, 20, "", roll).equals("well"));
+            String dry = EmotionCourse.PeakBeats.pick(Kind.GRIEF, true, false, false, .85f, 20, "", roll);
+            assertTrue(dry.equals("look") || dry.equals("sigh"), dry);
+            assertEquals("sulk", EmotionCourse.PeakBeats.pick(Kind.RAGE, true, false, true, .8f, 20, "glare", roll));
+            assertEquals("glare", EmotionCourse.PeakBeats.pick(Kind.RAGE, true, false, false, .8f, 20, "sulk", roll));
+        }
+        assertTrue(timid.contains("press") && timid.contains("well"), timid.toString());
+        assertTrue(bold.contains("peek"), bold.toString());
+        // The easing keeps only the gentle beats.
+        for (float roll : rolls) {
+            String beat = EmotionCourse.PeakBeats.pick(Kind.TERROR, false, true, false, .85f, 20, "", roll);
+            assertFalse(beat.equals("flinch") || beat.equals("press"), beat);
+        }
+        assertEquals("flinch_timid", EmotionCourse.PeakBeats.band(Kind.TERROR, "flinch", true, .85f));
+        assertEquals("flinch", EmotionCourse.PeakBeats.band(Kind.TERROR, "flinch", false, .85f));
+        assertEquals("shiver_dry", EmotionCourse.PeakBeats.band(Kind.TERROR, "shiver", false, .85f));
+        assertEquals("look_dry", EmotionCourse.PeakBeats.band(Kind.PARTING, "look", false, .5f));
+        assertTrue(EmotionCourse.PeakBeats.interval(10, 0) < EmotionCourse.PeakBeats.interval(90, 0));
+        assertTrue(EmotionCourse.PeakBeats.interval(90, 1) <= 200);
+    }
+
+    @Test
+    void anAttachedBodyTearsUpDuringDeepLossButNotAfterAnOrdinaryWrong() {
+        assertTrue(EmotionCourse.PeakBeats.tearsAllowed(Kind.GRIEF, EmotionEvent.KIN_LOST, .6f, false, 55));
+        assertFalse(EmotionCourse.PeakBeats.tearsAllowed(Kind.GRIEF, EmotionEvent.KIN_LOST, .4f, true, 55));
+        assertFalse(EmotionCourse.PeakBeats.tearsAllowed(Kind.GRIEF, EmotionEvent.KIN_LOST, .6f, false, 25));
+        assertFalse(EmotionCourse.PeakBeats.tearsAllowed(Kind.GRIEF, null, .175f, false, 55));
+    }
+
+    @Test
     void briefAndColdDeathAndCarrionAttemptEventsHavePriorityTwoAndRegisteredLines() {
         assertEquals(2, NativeDialogue.priority("kin_died_brief"));
         assertEquals(2, NativeDialogue.priority("kin_died_cold"));

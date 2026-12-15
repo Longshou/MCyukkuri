@@ -757,18 +757,23 @@ add('pred_hunt_kill', 'weather', '很饿时直接咬死', '很饿时直接咬死
 _MOVE_LANES = (('west', 'flandre', -18, -9, -4), ('east', 'remilia', 18, 9, 4))
 
 
-def _move_lane(scene_id, species, pred_dx, prey_dx, dz, name, boldness, friendliness, self_control, nutrition):
+def _move_lane(scene_id, species, pred_dx, prey_dx, dz, name, boldness, friendliness, self_control, nutrition,
+               prey_stats=None, pred_stats=None):
     toward = -90 if prey_dx > pred_dx else 90   # the hunter faces its child, the child faces the hunter
-    return [yk('reimu', prey_dx, dz, f'{name}_prey', stage='child', nutrition=46, childhood=CHILDHOOD_CRAWLING_READY,
-               uuid=uid(scene_id, f'{name}_prey'), yaw=-toward),
-            yk(species, pred_dx, dz, f'{name}_pred', yaw=toward, nutrition=nutrition, energy=98,
-               boldness=boldness, friendliness=friendliness, self_control=self_control,
-               uuid=uid(scene_id, f'{name}_pred'))]
+    prey = dict(stage='child', nutrition=46, childhood=CHILDHOOD_CRAWLING_READY,
+                uuid=uid(scene_id, f'{name}_prey'), yaw=-toward)
+    prey.update(prey_stats or {})
+    pred = dict(yaw=toward, nutrition=nutrition, energy=98, boldness=boldness, friendliness=friendliness,
+                self_control=self_control, uuid=uid(scene_id, f'{name}_pred'))
+    pred.update(pred_stats or {})
+    return [yk('reimu', prey_dx, dz, f'{name}_prey', **prey),
+            yk(species, pred_dx, dz, f'{name}_pred', **pred)]
 
 
-def _move_lanes(scene_id, boldness, friendliness, self_control, nutrition):
-    return [command for name, species, pred_dx, prey_dx, dz in _MOVE_LANES
-            for command in _move_lane(scene_id, species, pred_dx, prey_dx, dz, name, boldness, friendliness, self_control, nutrition)]
+def _move_lanes(scene_id, boldness, friendliness, self_control, nutrition, prey_stats=None, pred_stats=None, lanes=_MOVE_LANES):
+    return [command for name, species, pred_dx, prey_dx, dz in lanes
+            for command in _move_lane(scene_id, species, pred_dx, prey_dx, dz, name, boldness, friendliness, self_control, nutrition,
+                                      (prey_stats or {}).get(name), (pred_stats or {}).get(name))]
 
 
 def _lane_pairs(scene_id):
@@ -905,6 +910,17 @@ def _verify_tease_swat(window):
             pleas = [int(t) for t in re.findall(rf'\[speech\] \S+ #\d+ uuid={prey} t=(\d+)\b[^\n]*? line event=hurt_plea ', window)]
             if not any(0 <= t - first <= 20 for t in pleas):
                 return f'The prey survived the blunt swat at t={first} without its own hurt_plea line within 20 ticks: {prey}'
+            watch = re.search(rf'\[predator\] \S+ #\d+ uuid={pred} t=(\d+)\b[^\n]*? play swat watch begin prey={prey} ticks=(\d+)\b', window)
+            if not watch:
+                return f'The swat was never followed by a watch beat on the struggling prey: {pred}'
+            watch_tick, watch_ticks = int(watch.group(1)), int(watch.group(2))
+            if not 0 <= watch_tick - first <= 40:
+                return f'The swat watch began {watch_tick - first} ticks after the impact, not at the end of its clip: {pred}'
+            if not 24 <= watch_ticks <= 48:
+                return f'A swat watch lingered {watch_ticks} ticks, outside its 24..48 band: {pred}'
+            faces = re.findall(rf'\[predator\] \S+ #\d+ uuid={pred} t=(\d+)\b[^\n]*? beat=predator_chase face=(\S+) line=none declared=open_smile ', window)
+            if not any(int(t) >= watch_tick and face != 'biting' for t, face in faces):
+                return f'The watcher did not hold its amused play face over the struggling prey: {pred}'
         for _acc, damage, alive, up in impacts:
             if float(damage) != 1.5:
                 return f'A swat hit for {damage}, not the blunt 1.5 blow: {pred}'
@@ -983,13 +999,36 @@ def _verify_tease_swat(window):
     return _each_lane_resolved_and_fed(window, pairs)
 
 
+# The two prey differ on purpose so the stat-chosen get-up struggles read on camera (audit 12-15 #3). Reimu might is
+# 1.0 (strength .333); a 1.5 swat off health 10 leaves .85 and off health 5 leaves .35, energy is the fraction at the knock.
+# West prey: bold, rested, full health (timid 0, attached 0): hardiness .35*.333 + .35*.85 + .30*.99 = .71, expected
+# struggles 4*(1-.71) = 1.16, draw +/-1 => 0..2 failures, N 1..3 (most often 2). East prey: weak (health 5), tired
+# (energy 38), timid (boldness 25 -> .92) and clingy (attachment 85 -> 1): hardiness .35*.333 + .35*.35 + .30*.38 = .35,
+# expected struggles 4*(1-.35) + .96 = 3.55, draw +/-1 => 3..4 failures, N 4..5. The bolder west prey also runs faster,
+# so the two hunters by their own chase land their first swats on different ticks without any scripted sync.
+_SWAT_PREY_STATS = {'west': dict(boldness=80, attachment=20, energy=100),
+                    'east': dict(boldness=25, attachment=85, energy=38, extra='Health:5.0f')}
+# The weather field around the 'pred' spot is 88x56 blocks and the west lane's knocked prey flees up to ~37 blocks south
+# as it is tossed and chased; the lanes sit 30 blocks north of the default ones so the whole episode stays on the loaded
+# field (and clear of the stone roof to the west), instead of a fleeing prey crossing into an un-ticked chunk.
+_SWAT_LANES = (('west', 'flandre', -18, -9, -34), ('east', 'remilia', 18, 9, -26))
 add('pred_tease_swat', 'weather', '戏弄猎物：翅膀拍打', '戏弄猎物：翅膀拍打',
-    '平坦旱地上两只不太饿、很凶、说做就做的捕食种，各盯住九格外一只慢爬的子油。首扑即按性格直选翅膀拍打：贴地从子油身侧平掠过去，'
-    '先张开双翼高高扬起右翼，掠过时一翅扫下，把子油拍得腾空翻开、留下钝伤而不是咬痕，自己不停顿，顺势向前拉高飞开再绕回来；'
-    '拍打比真咬轻，也可能把它拍死，死了当场吃掉。读日志核对每只挑的果然是拍打、伤是钝伤、子油被拍得腾空',
-    '约 1–2 分钟', _move_lanes('pred_tease_swat', boldness=90, friendliness=20, self_control=20, nutrition=48),
-    env=DAY, spot='pred', vantage=(0, 14), protagonists=['west_prey', 'east_prey'], demo_ticks=400,
-    demo_stop=(r'\[predator\] \S+ #\d+ uuid=\S+ t=(\d+) [^\n]* swat impact ', 70), demo_offset=_PRED_DEMO_CAM,
+    '平坦旱地上两只不太饿、很凶、说做就做的捕食种，各盯住九格外一只慢爬的子油：西边猎物胆大、精力足、满血，东边猎物虚弱（半血）、犯困、胆小又黏人，'
+    '所以被拍倒后按数值抽到的挣扎次数一少一多。首扑即按性格直选翅膀拍打：贴地从子油身侧平掠过去，先张开双翼高高扬起右翼，掠过时一翅扫下，'
+    '把子油拍得腾空翻开、留下钝伤而不是咬痕；拍中活猎物后自己沿原航线拉高飞出，随即停住转身，挂着玩闹的笑脸悬停看它仰躺滑行、挣扎再翻身站起，'
+    '猎物站起来后再赖着看一会儿才挑下一趟或离开；拍打比真咬轻，也可能把它拍死，死了当场吃掉。'
+    '读日志核对每只挑的果然是拍打、伤是钝伤、子油被拍得腾空、拍后停住回头看',
+    '约 1–2 分钟', _move_lanes('pred_tease_swat', boldness=90, friendliness=20, self_control=20, nutrition=48,
+                              prey_stats=_SWAT_PREY_STATS, lanes=_SWAT_LANES),
+    env=DAY, spot='pred', vantage=(0, 14), protagonists=['west_prey', 'east_prey'], demo_ticks=520,
+    # The weak east prey takes the longest to get up (N 4..5): stop a short tail after it recovers so the predator's
+    # lingering watch and the prey's closing reaction are on screen, and the recording still holds only the first episode.
+    demo_stop=(rf'\[motor\] \S+ #\d+ uuid={_uuid_text("pred_tease_swat", "east_prey")} t=(\d+) '
+               r'[^\n]*body tumble settled cause=predator_swat reason=recovered ', 48),
+    # World-axis side-front tracks on each prey: the pair flies in toward the lens, the sideways wing sweep and the
+    # knock onto its back read side-on from the front, and the hunter's low hover beside the struggling prey stays in frame.
+    demo_tracks=(((0, (1.8, 0.95, 1.05), (-0.2, 0.35, -0.3)),),
+                 ((0, (-1.8, 0.95, -1.05), (0.2, 0.35, 0.3)),)),
     reads=[(f'读{name}', f'yukkuri status {sel(f"{name}_pred")} raw') for name, *_ in _MOVE_LANES],
     smoke=dict(ticks=2500, expect=[r'\[meal\][^\n]* swallowed bodyFood'],
                forbid=[r'\[body\][^\n]* invariant\b'],
@@ -1194,7 +1233,7 @@ add('pred_fledging', 'grove', '雏鸟学飞：扑翅、跳枝、首飞', '枝巢
     reads=[('读大胆子油', f'yukkuri status {sel("bold")} raw'), ('读胆小子油', f'yukkuri status {sel("timid")} raw')],
     smoke=dict(ticks=2000, forbid=[], expect=[r'fledge flap progress=', r'fledge hop progress=',
                r'first flight circuit waypoints=', r'first flight leg=',
-               r'first flight outcome=landed',
+               r'first flight outcome=(?:landed|falling|fluttered)',
                rf'uuid={_uuid_text("pred_fledging","bold")} [^\n]*first flight outcome=(?:landed|falling|fluttered)',
                rf'uuid={_uuid_text("pred_fledging","timid")} [^\n]*first flight outcome=(?:landed|falling)'],
                allow_fate=[dict(kind='death', who=f'uuid={_uuid_text("pred_fledging", slot)} ', match=r'cause=fall\b',

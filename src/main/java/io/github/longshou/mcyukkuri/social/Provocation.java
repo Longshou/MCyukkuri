@@ -16,6 +16,20 @@ import net.minecraft.world.entity.Entity;
 public final class Provocation {
     private Provocation() {}
 
+    /**
+     * A jeer (a gloat over what was taken) at {@code victim}: a sound, so only a body that hears it ({@link Senses#hears}, {@link Cue#INSULT})
+     * answers, and it answers as it answers a puff ({@link PeerDefense#receive}: the same eligibility, cooldown and answers by its own stats),
+     * except that a flinch or cry shows the jeer's own performance. Returns the answer id, or "none".
+     */
+    public static String jeerAt(YukkuriEntity source, YukkuriEntity victim) {
+        if (!Senses.hears(victim, source.getEyePosition(), null, Cue.INSULT)) {
+            GameplayLog.limited(source, "social", "jeer_unheard", 200, "jeer not heard target={}", victim.getUUID());
+            return "none";
+        }
+        GameplayLog.event(victim, "social", "jeer heard source={}", source.getUUID());
+        return victim.groupInteraction().defense().receive(source, true);
+    }
+
     /** Returns the target's answer id ({@link PuffAnswer.Answer#id()}), or "none" when the target is not a yukkuri, did not perceive the puff or could not answer. */
     public static String puffAt(YukkuriEntity source, Entity target) {
         if (source.level().isClientSide || !(target instanceof YukkuriEntity victim) || victim == source) return "none";
@@ -23,6 +37,6 @@ public final class Provocation {
             GameplayLog.limited(source, "social", "puff_unperceived", 200, "puff not perceived target={}", target.getUUID());
             return "none";
         }
-        return victim.groupInteraction().defense().receive(source);
+        return victim.groupInteraction().defense().receive(source, false);
     }
 }

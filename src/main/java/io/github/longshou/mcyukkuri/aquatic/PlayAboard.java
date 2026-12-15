@@ -220,19 +220,33 @@ final class PlayAboard implements Intent {
             String now = fear.get();
             // A worse danger (the rain's thunder, a predator) replaces this fright: the drive starts the new one at once.
             // the clap over and the rain going on: a young on its huddle seat goes back to huddling instead of staying tucked
-            if (now.equals("none") || rank(now) > rank(cause)
+            // her landing under way: the rain hide ends with it (the young follows her ashore at once, not after the drive's sustain)
+            if (now.equals("none") || rank(now) > rank(cause) || cause.equals("rain") && leavesWithParent(body, hat, now)
                     || "thunder".equals(cause) && now.equals("rain") && "brim".equals(where) && BrimHuddle.at(body, hat)) return over();
             return false;
         }, (int) number("play_deadline") + 1, act, ClipMarkers.of(act).ticks("tucked", 12), () -> false));
         return pause(act, (int) number("play_loops"));
     }
 
+    /** Her landing is under way (not a call from the water): a young hiding from rain on the hull follows her ashore instead of
+     *  crouching on a hull she is leaving, unless it huddles on the brim, which keeps to it until the hull is moored (BrimHuddle). */
+    static boolean leavesWithParent(YukkuriEntity body, PlacedHatEntity hat, String fear) {
+        if (!fear.equals("rain")) return false;
+        var running = IntentRunner.running(hat.placeCarrier());
+        return running != null && running.intent() instanceof Ashore ashore && !ashore.calling() && !huddles(body, hat);
+    }
+
+    /** A head rider that can huddle on the brim, or a rider already huddled there. */
+    private static boolean huddles(YukkuriEntity body, PlacedHatEntity hat) {
+        return !landed(hat) && (BrimHuddle.at(body, hat) || "head".equals(place(body, hat)) && BrimHuddle.wanted(body, hat));
+    }
+
     /** Her landing has brought the hull to its berth: she is about to leave it and the young with her. */
-    static boolean landed(PlacedHatEntity hat) {
+    private static boolean landed(PlacedHatEntity hat) {
         var captain = hat.placeCarrier();
-        var running = captain == null ? null : IntentRunner.running(captain);
+        var running = IntentRunner.running(captain);
         // at its berth: the hull still and a bank within reach of it, not merely stopped out on the pond for a stroke or a call
-        return running != null && running.intent() instanceof Ashore && Waters.moored(hat)
+        return running != null && running.intent() instanceof Ashore ashore && !ashore.calling() && Waters.moored(hat)
                 && !Waters.edges(captain, hat.position(), 4, false).isEmpty();
     }
 
