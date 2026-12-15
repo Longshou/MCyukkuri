@@ -1693,7 +1693,7 @@ def _explorers(scene):
 
 def _explore_trace(window, trace):
     from demo_digest import moment_line
-    from presentation_fit import cap, read
+    from presentation_fit import read
     scene = next((s for s in (_trip, _danger) if _uuid_text(s, 'captain') in window), None)
     if not scene:
         return 'no expedition captain in the log'
@@ -1704,8 +1704,6 @@ def _explore_trace(window, trace):
     # Colab's sparse checkout carries the runtime classifications and transitions.
     assets = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/mcyukkuri/yukkuri_presentation'
     rows = read(assets / 'moments.json')['moments']
-    fit = read(assets / 'presentation_fit.json')
-    tags = {name: (tag['family'], tag['fits']) for name, tag in fit['tags'].items()}
     required = {('captain', 'joy.explore_spark'), ('captain', 'joy.explore_rally'),
                 ('captain', 'joy.explore_depart'), ('scout', 'joy.explore_depart')}
     if not danger:
@@ -1769,8 +1767,6 @@ def _explore_trace(window, trace):
             continue
         step = rows[beat['row']]['steps'][0]
         expected = step['faces'][-1][1]
-        if beat['sem'] == 'joy.kin_return':
-            expected = cap(expected, fit['entries'][beat['sem']], fit['faces'], tags, fit)
         if face == expected and (step['clip'] == 'idle' or clip == step['clip']):
             seen.setdefault((actor, beat['sem']), tick)
             if actor == 'captain':
