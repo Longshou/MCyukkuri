@@ -20,6 +20,7 @@
 | `<py> scripts/colab_pool.py status\|stop` | 查看 Colab 热池状态或手动停机 |
 | `<py> scripts/smoke_museum.py [--worktree P] [场景...]` | 本机冒烟（`--repeat --compare`／`--layout`） |
 | `<py> scripts/smoke_baseline.py --lookup <场景>` | 只读查 `origin/main` 缓存冒烟基线 |
+| `<py> scripts/smoke_flakes.py --report [--days 7] [--scene ID]` | 偶发台账报告：主线／分支通过率与常见原因（`--backfill` 补录） |
 | `<py> scripts/preview.py faces\|video <主题> --before-rev REV` | 生成标准改前/改后表情或动作对比页 |
 | `<py> scripts/preview.py inbox add\|remove\|set-by\|prune` / `verdicts` | 管理「待你查看」（prune 移除当前结论为通过的演示／试玩卡片与全部通过的逐项复审卡）与读用户裁决 |
 | `<py> scripts/demo_record.py` / `demo_digest.py <场景>` | 录交互演示或按 `段:秒` 出诊断摘要 |
@@ -47,7 +48,8 @@
 
 - 冒烟只作自查不算验收；默认走 Colab，本机 `smoke_museum.py` 与截图共用 `headless_server.py`、用户客户端避让、全机名额（`smoke_slots.py`）与 F: <50 GB 清理（`smoke_prune.py` 保留文档/活跃包引用的目录）。
 - 每场校验场景期望、命运门槛（`smoke_fate.py`／`smoke_checks.py`、`allow_fate` 例外）与已校准 `GATING_CHECKS`（`ORPHAN`、`SPAWN`；其余与 `smoke.end` 只报告，回归在 `scripts/fixtures/timeline/`），运行前告警相对 `origin/main` 放宽的期望。
-- 失败按 `scripts/smoke_known.json` 标 `KNOWN(<id>)` 或 `NEW`：`KNOWN` 不拦合入（`--strict` 计失败），修好即删；`NEW` 用 `smoke_baseline.py --lookup` 对照主线。
+- 两层（`smoke_tiers.py`）：FLOOR 是命运门槛、空日志与 `GATING_CHECKS`，PATH 是场景自己的期望（`expect`／`forbid`／`verify`／`end` 路径；`expect` 条目可用 `AnyOf(...)` 表示几种合法结局，见 `smoke_expect.py`）。只在 PATH 失败的场景自动换种子重跑到 2 次通过或 2 次失败（至多 3 次；`--repeat` 与基线补跑不重跑）：2 次通过标 `FLAKY`，仍失败且主线同样失败（见下）标 `MAIN-FLAKY(过/次)`，二者不拦合入；FLOOR 失败不重跑。其余按 `scripts/smoke_known.json` 标 `KNOWN(<id>)` 或 `NEW`：`KNOWN` 不拦合入（`--strict` 计失败，连 `MAIN-FLAKY` 一并计），修好即删；退出码只在 `NEW` 时非零。
+- 偶发台账：每次冒烟（本机在写结果时，Colab 在 `colab_smoke.py` 收到结果时，并在本地重判标签）往主检出 `.local/smoke/flake-ledger.jsonl` 追加每个场景一行（时间、场景、提交、来源树、种子、是否通过、失败层、规范化原因、结果路径）。`<py> scripts/smoke_flakes.py --backfill [--days 14]` 补录 `.local/smoke/{colab-*,instance-*}/results.json` 与 `results/*.json`；`--report [--days 7] [--scene ID]` 按场景列主线提交（`origin/main` 的祖先）与分支提交的通过率及最常见原因，最差在前。`MAIN-FLAKY` 的判据：主线近 7 天在同一规范化原因上失败过，通过率低于 90% 且不少于 3 次；以 `origin/main` 的本地引用为准，先 `git fetch`。`smoke_baseline.py --lookup` 仍可只读查缓存基线。
 
 ## Colab 热池
 
@@ -201,11 +203,14 @@
 |`replay_compare.py`|Compare ordered INFO gameplay lines from…|
 |`smoke_baseline.py`|Fill the smoke baseline of the current…|
 |`smoke_checks.py`|Smoke fate gate and ten-check timeline…|
+|`smoke_expect.py`|Expectation entries of a scene's…|
 |`smoke_fate.py`|Compatibility entry point for the…|
+|`smoke_flakes.py`|The flake ledger: one line per scene run…|
 |`smoke_known.py`|The known-issue ledger of the smoke runs…|
 |`smoke_museum.py`|Run museum scene smoke expectations and…|
 |`smoke_prune.py`|Delete old smoke instances and capture…|
 |`smoke_slots.py`|Machine-wide queue for smoke servers and…|
+|`smoke_tiers.py`|The two tiers of a smoke run and what…|
 |`timeline.py`|Parse [trace] logs and pose JSONL into…|
 
 ### 截图、录像、姿态与预览
@@ -303,6 +308,9 @@
 |`test_prop_mesh_lint.py`|Negative and positive fixture tests for…|
 |`test_serve_review.py`|The review server's live playtest list…|
 |`test_smoke_end_post.py`|Deliberate-break fixtures for the END…|
+|`test_smoke_expect.py`|AnyOf: one expectation entry satisfied…|
+|`test_smoke_flakes.py`|The flake ledger: reason normalization…|
 |`test_smoke_known.py`|Deliberate fixtures for the known-issue…|
+|`test_smoke_tiers.py`|The two tiers of a smoke run…|
 |`test_wiki_fandom.py`|Offline regressions for fandom cache…|
 <!-- script-index:end -->

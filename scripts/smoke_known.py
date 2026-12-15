@@ -2,7 +2,8 @@
 """The known-issue ledger of the smoke runs: ``scripts/smoke_known.json`` records, for each pre-existing smoke
 failure, the scene, a regex for the failure line and the docs/TODO item that owns it. A smoke run labels a
 failing scene KNOWN(<id>) when every one of its failure lines matches a signature the ledger holds for that
-scene, and NEW otherwise, so a pre-existing failure needs no control run on main to be recognised."""
+scene, and NEW otherwise, so a pre-existing failure needs no control run on main to be recognised. FLAKY and MAIN-FLAKY
+(smoke_tiers/smoke_flakes) are decided before this ledger is asked."""
 import json
 import re
 from pathlib import Path
@@ -50,15 +51,24 @@ def fixed(ledger, scene, passed, checks):
     return out
 
 
-def exit_code(results, strict=False):
-    """Non-zero only for a NEW failure, or for any failure under --strict; KNOWN failures keep the gate open."""
-    return 1 if strict and any(not run['passed'] for run in results) or any(run['new'] for run in results) else 0
+def exit_code(rows, strict=False):
+    """Non-zero only for a scene labelled NEW, or under --strict for any scene that still fails (KNOWN, MAIN-FLAKY, NEW);
+    KNOWN and MAIN-FLAKY failures keep the gate open, and a FLAKY scene (two passes after a PATH failure) never closes it.
+    ``rows`` are the scene rows of ``smoke_museum.tally``."""
+    labels = [row['label'] for row in rows]
+    return 1 if any(label == 'NEW' or strict and label not in ('', 'FLAKY') for label in labels) else 0
 
 
 def counts(table):
     """(known, new) failing scenes of a result table, by the labels tally wrote."""
     return (sum(row['label'].startswith('KNOWN') for row in table.values()),
             sum(row['label'] == 'NEW' for row in table.values()))
+
+
+def counts_flaky(table):
+    """(flaky, main-flaky) scenes of a result table: the non-blocking labels of the two-tier run."""
+    return (sum(row['label'] == 'FLAKY' for row in table.values()),
+            sum(row['label'].startswith('MAIN-FLAKY') for row in table.values()))
 
 
 def baseline_note(row, reasons, checker=None):

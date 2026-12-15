@@ -37,9 +37,18 @@ class Label(unittest.TestCase):
 
 
 class ExitGate(unittest.TestCase):
-    known = dict(passed=False, new=[])
-    new = dict(passed=False, new=['missing /foo/'])
-    passed = dict(passed=True, new=[])
+    known = dict(label='KNOWN(4)')
+    new = dict(label='NEW')
+    passed = dict(label='')
+    flaky = dict(label='FLAKY')
+    main_flaky = dict(label='MAIN-FLAKY(2/9)')
+
+    def test_flaky_scenes_never_close_the_gate_even_strict(self):
+        self.assertEqual(smoke_known.exit_code([self.flaky, self.passed], strict=True), 0)
+
+    def test_main_flaky_keeps_the_gate_open_but_strict_counts_it(self):
+        self.assertEqual(smoke_known.exit_code([self.main_flaky]), 0)
+        self.assertEqual(smoke_known.exit_code([self.main_flaky], strict=True), 1)
 
     def test_known_failures_keep_the_gate_open(self):
         self.assertEqual(smoke_known.exit_code([self.known, self.passed]), 0)

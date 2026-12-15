@@ -9,8 +9,11 @@ into an isolated mod with hardlinked resources and a 2-hour class cache (`.local
 the user's museum client and machine-wide slot limit (`.local/smoke/slots/`, default 4 or `MCY_SMOKE_SLOTS`), pruning
 unreferenced >24h runs when F: free space drops below 50 GB. Uses `build_museum_full.FLAT_LAYERS`, `tick sprint`,
 and `scripts/smoke-log4j2.xml`. Compares each scene's `expect`/`forbid`/`verify`/ticks against `origin/main` (prints
-WARNING on drift), checks fate (`smoke_fate.py`) plus `GATING_CHECKS` (`ORPHAN`, `SPAWN`), labels failures `KNOWN(<id>)`
-or `NEW` from `scripts/smoke_known.json` (KNOWN passes exit code unless `--strict`), and writes `--repeat` /
+WARNING on drift), checks fate (`smoke_fate.py`) plus `GATING_CHECKS` (`ORPHAN`, `SPAWN`) as the FLOOR tier and the scene's
+own expectations as the PATH tier (`smoke_tiers.py`), reruns a scene that failed PATH only with a new seed until two passes
+(FLAKY) or two failures (at most 3 runs; not with `--repeat`), labels what still fails `MAIN-FLAKY(p/n)` (the flake ledger
+shows main failing the same way), `KNOWN(<id>)` or `NEW` from `scripts/smoke_known.json` (only NEW fails the exit code
+unless `--strict`), appends every run to `.local/smoke/flake-ledger.jsonl` (`smoke_flakes.py`), and writes `--repeat` /
 `--baseline` / `--compare` summaries under main `.local/smoke/{results,baseline}/`. `--layout` checks spawn support,
 collision and field bounds on the generated world (`*.layout.json`).
 """
@@ -41,7 +44,10 @@ import headless_server as server
 import smoke_fate as fate
 import smoke_slots as slots
 import smoke_checks
+import smoke_expect
+import smoke_flakes
 import smoke_known
+import smoke_tiers as tiers
 
 RESULTS = server.COMMON / '.local/smoke/results'
 BASELINE = server.COMMON / '.local/smoke/baseline'
@@ -334,8 +340,9 @@ def failure(smoke, window, trace=(), readout=''):
             count = f' ({len(hits)} lines)' if len(hits) > 1 else ''
             found.append((f'forbidden /{pattern}/', f'forbidden line{count}: ' + hits[0]))
     for pattern in smoke['expect']:
-        if not re.search(pattern, window):
-            found.append((f'missing /{pattern}/', f'missing /{pattern}/'))
+        problem = smoke_expect.missing(pattern, window)
+        if problem is not None:
+            found.append(problem)
     if 'verify' in smoke:
         problem = smoke['verify'](window, trace) if smoke.get('verify_trace') else smoke['verify'](window)
         if problem is not None:
@@ -360,19 +367,21 @@ def run_seed(session_seed, run_index):
 # Checks that decide the run. Calibration on main 0c830e89b (31 scenes x 20) left no false positive for these two, so a fail
 # verdict here is a scene problem. FATE stays with fate.fates above (the same death must not be counted twice), LAG measures
 # the machine load of this instrumented run and VANTAGE the scene's fixed framing: both stay report-only.
-GATING_CHECKS = frozenset({'ORPHAN', 'SPAWN'})
+GATING_CHECKS = tiers.FLOOR_CHECKS
 
 
 def gated_problems(reports, checks=GATING_CHECKS):
-    """One (check, printed text) per gating-check finding that failed, with the report's own actor and tick; the reason
-    key is the check name, so main and branch compare by check."""
+    """One (check, printed text, tier) per gating-check finding that failed, with the report's own actor and tick; the
+    reason key is the check name, so main and branch compare by check. The calibrated checks are FLOOR; a check only the
+    scene asks for (its ``gating_checks``, e.g. END paths) is that scene's own PATH."""
     return [(finding['check'],
-             f'{finding["check"]} {finding["detail"]} (actor={finding["actor"]} t={finding["t"]})')
+             f'{finding["check"]} {finding["detail"]} (actor={finding["actor"]} t={finding["t"]})',
+             tiers.FLOOR if finding['check'] in GATING_CHECKS else tiers.PATH)
             for report in reports for finding in report['findings']
             if finding['check'] in checks and finding['verdict'] == 'fail']
 
 
-def run_scene(st, scene, builder, run_index, seed, pool, jfr=False, ledger=None, baselines=None):
+def run_scene(st, scene, builder, run_index, seed, pool, jfr=False):
     """Run one scene on the server and return a future of its result: the checks of the finished window read only the copied
     log, so they run on ``pool`` (one worker, so output stays in scene order) while the next scene's setup uses the server."""
     server.run_cmd(st, 'schedule clear mcylab:observe/loop')
@@ -450,10 +459,11 @@ def run_scene(st, scene, builder, run_index, seed, pool, jfr=False, ledger=None,
                     trace.append(line)
             output.write(f'\nMCYSMOKE_END_TICK {end_tick}\n')
         window = ''.join(legacy) + f'\nMCYSMOKE_END_TICK {end_tick}\n'
-        problems = [] if nonempty else [('empty log', 'empty server log window')]
-        problems += reload_problems
-        problems += failure(scene.smoke, window, trace, readout)
-        problems += fate.fates(window, scene.smoke.get('allow_fate', ()))
+        # (reason, text, tier): FLOOR is what gates every run (empty log, fates, the calibrated checks), PATH the scene's own.
+        problems = [] if nonempty else [('empty log', 'empty server log window', tiers.FLOOR)]
+        problems += [(*problem, tiers.PATH) for problem in reload_problems]
+        problems += [(*problem, tiers.PATH) for problem in failure(scene.smoke, window, trace, readout)]
+        problems += [(*problem, tiers.FLOOR) for problem in fate.fates(window, scene.smoke.get('allow_fate', ()))]
         rerun = subprocess.list2cmdline([sys.executable, str(Path(__file__).resolve()), '--worktree',
                         str(builder.ROOT), '--seed', str(seed), scene.id])
         observations_dir = log.with_suffix('')
@@ -463,28 +473,17 @@ def run_scene(st, scene, builder, run_index, seed, pool, jfr=False, ledger=None,
         problems += gated_problems(reports, gating_checks)
         checks = {item['check']: item['verdict'] for report in reports if report.get('scene') == scene.id
                   for item in report['summary']}
-        label, known, unmatched = (smoke_known.label(ledger, scene.id, problems) if ledger is not None and problems
-                                   else ('', [], []))
-        for _, text in problems:
-            print(f'FAIL {scene.id}: {text}', flush=True)
-        if label:
-            if label == 'KNOWN':
-                print(f'KNOWN({", ".join(known)}) {scene.id}', flush=True)
-            else:
-                note = smoke_known.baseline_note((baselines or {}).get(scene.id), [reason for reason, _ in unmatched],
-                                                 fate.CHECKER)
-                more = f' (+{len(unmatched) - 1} more)' if len(unmatched) > 1 else ''
-                print(f'NEW {scene.id}' + (f': {note}' if note else '') +
-                      f'; new: {shorten(unmatched[0][1])}{more}', flush=True)
+        for _, text, tier in problems:
+            print(f'FAIL {scene.id}: [{tier} run {run_index}] {text}', flush=True)
         if not problems:
             print(f'PASS {scene.id}: {len(scene.smoke["expect"])} expected patterns; no forbidden lines; no undeclared actor fate; '
                   f'no gating check failure ({", ".join(sorted(gating_checks))})', flush=True)
         for report in (r for r in reports if r.get('scene') == scene.id):
             print(f'REPORT {scene.id}: seed={seed} ' + ' '.join(f'{r["check"]}={r["verdict"]}' for r in report['summary']), flush=True)
         return dict(scene=scene.id, index=run_index, log=str(log), passed=not problems,
-                    seed=seed, rerun=rerun, observations=str(observations_dir / 'checks.json'), label=label,
-                    known=known, new=[text for _, text in unmatched], checks=checks,
-                    reasons=list(dict.fromkeys(reason for reason, _ in problems)), problems=[text for _, text in problems])
+                    seed=seed, rerun=rerun, observations=str(observations_dir / 'checks.json'), checks=checks,
+                    reasons=list(dict.fromkeys(reason for reason, _, _ in problems)), problems=[text for _, text, _ in problems],
+                    failures=[list(problem) for problem in problems])
 
     future = pool.submit(finish)
     if jfr:
@@ -722,8 +721,10 @@ def sprint_build(st, step=200, limit=30):
         server.sprint(st, step)
 
 
-def session(source, compile_tree, builder, scenes, args, label, stop=None, ledger=None, baselines=None):
-    """One server for ``scenes`` in order (repeats included), holding a machine-wide slot; one result per run."""
+def session(source, compile_tree, builder, scenes, args, label, stop=None, rerun=False):
+    """One server for ``scenes`` in order (repeats included), holding a machine-wide slot; one result per run. With
+    ``rerun`` a scene that failed PATH only gets more runs on the same server and compiled tree, each with a new seed,
+    until it has two passes or two failures (``smoke_tiers.needs_rerun``); a FLOOR failure is never rerun."""
     instances = server.COMMON / '.local/smoke' if compile_tree else server.INSTANCES
     server.stop_stale(instances)
     run_id = secrets.token_hex(6)
@@ -755,30 +756,42 @@ def session(source, compile_tree, builder, scenes, args, label, stop=None, ledge
                     if reason:
                         print(f'Stopping before {scene.id}: {reason}', flush=True)
                         break
-                    futures.append(run_scene(st, scene, builder, index, run_seed(args.seed, index), pool, args.jfr,
-                                             ledger=ledger, baselines=baselines))
-            return [future.result() for future in futures]
+                    futures.append(run_scene(st, scene, builder, index, run_seed(args.seed, index), pool, args.jfr))
+                results = [future.result() for future in futures]
+                while rerun:
+                    pending = tiers.pending_reruns(results, dict.fromkeys(scenes))
+                    if not pending:
+                        break
+                    futures = []
+                    for scene in pending:
+                        index = len(results) + len(futures) + 1
+                        print(f'RERUN {scene.id}: failed its own expectations only; run {sum(run["scene"] == scene.id for run in results) + 1} '
+                              f'with a new seed (automatic, at most {tiers.MAX_RUNS} runs)', flush=True)
+                        futures.append(run_scene(st, scene, builder, index, run_seed(args.seed, index), pool, args.jfr))
+                    results += [future.result() for future in futures]
+            return results
         finally:
             server.stop(st)
 
 
-def tally(results):
-    """Per scene: runs, passes, the KNOWN/NEW label of its failing runs, the worst verdict of each check and,
-    for each stable failure reason, the number of runs it occurred in."""
+def tally(results, ledger=None, rerun=False, main_lookup=None):
+    """Per scene: runs, passes, the scene's verdict (``smoke_tiers.judge``: tier PASS/FLAKY/PATH/FLOOR and label ''/FLAKY/
+    MAIN-FLAKY(p/n)/KNOWN(ids)/NEW), the worst verdict of each check and, for each stable failure reason, the number of
+    runs it occurred in. ``rerun`` says the runs came with automatic PATH reruns (so two passes clear a scene)."""
     table = {}
     for run in results:
         row = table.setdefault(run['scene'], dict(runs=0, passed=0, reasons={}, known=[], label='', checks={}))
         row['runs'] += 1
         row['passed'] += run['passed']
-        if run['label']:
-            row['known'] += [known for known in run['known'] if known not in row['known']]
-            row['label'] = 'NEW' if run['label'] == 'NEW' or row['label'] == 'NEW' else 'KNOWN'
         for check, verdict in run['checks'].items():
             if smoke_checks.RANK[verdict] > smoke_checks.RANK[row['checks'].get(check, 'pass')]:
                 row['checks'][check] = verdict
         for reason in run['reasons']:
             row['reasons'][reason] = row['reasons'].get(reason, 0) + 1
-    for row in table.values():
+    for sid, row in table.items():
+        verdict = tiers.judge(sid, [run for run in results if run['scene'] == sid], ledger, rerun, main_lookup)
+        row.update(tier=verdict['tier'], label=verdict['label'], known=verdict['known'], unmatched=verdict['unmatched'],
+                   flaky=verdict['flaky'], failures=verdict['failures'])
         if row['label'] == 'KNOWN':
             row['label'] += '(' + ', '.join(row['known']) + ')'
     return table
@@ -798,7 +811,8 @@ def print_table(table, title):
               flush=True)
     if any('label' in row for row in table.values()):
         known, new = smoke_known.counts(table)
-        print(f'  Known failures: {known} scene(s); NEW failures: {new} scene(s)', flush=True)
+        flaky, main_flaky = smoke_known.counts_flaky(table)
+        print(f'  FLAKY: {flaky}; MAIN-FLAKY: {main_flaky}; Known failures: {known} scene(s); NEW failures: {new} scene(s)', flush=True)
 
 
 @contextmanager
@@ -872,11 +886,10 @@ def baseline(commit, ids, args, stop=None):
             scenes = [available[sid] for turn in range(max(need.values(), default=0)) for sid in need if need[sid] > turn]
             for scene in scenes:
                 fate.check_allowances(scene.smoke.get('allow_fate', ()))
-            results = (session(tree, True, builder, scenes, args, f'baseline {commit[:9]}', stop,
-                               ledger=smoke_known.issues()) if scenes else [])
+            results = session(tree, True, builder, scenes, args, f'baseline {commit[:9]}', stop) if scenes else []
         finally:
             shutil.rmtree(tree)
-        for sid, row in tally(results).items():
+        for sid, row in tally(results, smoke_known.issues()).items():
             if have(sid):
                 old = data['scenes'][sid]
                 row = dict(runs=old['runs'] + row['runs'], passed=old['passed'] + row['passed'],
@@ -968,10 +981,14 @@ def main():
         baselines = baseline_rows(git(source, 'rev-parse', '--verify', '--quiet', 'origin/main'))
     except subprocess.CalledProcessError:  # a Colab job's tree can carry no main ref
         baselines = {}
+    rerun = args.repeat == 1  # --repeat measures a pass rate: every run counts, none is retried
     results = session(source, args.worktree is not None, builder, [scene for _ in range(args.repeat) for scene in selected],
-                      args, label, ledger=ledger, baselines=baselines)
-    table = tally(results)
+                      args, label, rerun=rerun)
+    # The ledger is read before this invocation's own runs are appended, so a run never excuses itself as main's flake.
+    table = tally(results, ledger, rerun, smoke_flakes.MainLookup())
     print_table(table, f'Results {commit[:9]}{" with uncommitted changes" if dirty else ""} (fate checker {fate.CHECKER}):')
+    for line in tiers.verdict_lines(table, baselines, fate.CHECKER):
+        print(line, flush=True)
     for sid, row in table.items():
         for entry_id in smoke_known.fixed(ledger, sid, row['passed'] == row['runs'], row['checks']):
             print(f'FIXED?({entry_id}) {sid}: passed without this known failure; delete the entry if it stays fixed',
@@ -981,8 +998,12 @@ def main():
     record.write_text(json.dumps(dict(commit=commit, dirty=dirty, source=str(source), checker=fate.CHECKER, repeat=args.repeat,
                                       scenes=table, runs=results), indent=2, ensure_ascii=False), encoding='utf-8')
     print(f'Results written to {record}', flush=True)
+    try:
+        smoke_flakes.append(smoke_flakes.rows_from_runs(results, commit, source, record, dirty), dedupe=False)
+    except OSError as error:  # the ledger is bookkeeping: a locked file must not fail the smoke
+        print(f'WARNING flake ledger not written: {error}', flush=True)
     comparison_ok = compare(source, args, table) if args.compare else True
-    return smoke_known.exit_code(results, args.strict) if comparison_ok else 1
+    return smoke_known.exit_code(table.values(), args.strict) if comparison_ok else 1
 
 
 if __name__ == '__main__':

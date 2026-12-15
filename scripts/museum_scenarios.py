@@ -20,6 +20,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 from museum_dsl import (yk, yk_on_nest, human, item, doll, kept_treasure, block, large_nest, box, shed, furniture, home, sel, sel_all, tag, say, uid, uuid_nbt, family, remains, aquatic_spawn, _text, scene_label_nbt)  # noqa: E402
 from museum_fields import FIELDS, BY_ID, FEET, den  # noqa: E402
+from smoke_expect import AnyOf  # noqa: E402,F401  (for the scene parts: one expect entry met by any of several patterns)
 
 # Scene numbers: the field's code and a two-digit index (``PD-03``), so a visitor can name a scene out loud. The file is the
 # registry of them: its ``numbers`` entries are appended in field order and are never reordered or renumbered, so a scene
@@ -71,7 +72,7 @@ class Scenario:
         self.sub = sub                 # name of the plot cleared before this scenario (default: the whole field)
         self.vantage = vantage         # (dx, dz[, yaw[, pitch[, dy]]]), using terrain height unless dy is given
         self.reads = list(reads)       # (caption, command) readouts that belong to this scenario
-        self.smoke = smoke             # optional {ticks, expect, forbid}; runner only, never emitted into the pack
+        self.smoke = smoke             # optional {ticks, expect (patterns or AnyOf), forbid}; runner only, never emitted into the pack
         # Scenario tags (the yk name) of the individuals the scene is about, most important first: a recorded demo follows them
         # (up to two at once, side by side) and no one else; empty = the demo picks from the scene's lead and its scripted actors
         self.protagonists = tuple(protagonists)
