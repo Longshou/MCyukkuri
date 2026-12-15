@@ -194,14 +194,6 @@
       "since": "ea93d15ef"
     },
     {
-      "id": "38",
-      "scene": "marisa_explore",
-      "signature": "gave no welcome",
-      "check": null,
-      "todo": "marisa_explore（WT-12）：亲油在 5 格内但没看见队长进窝（宝物回家无声），场景检查按距离当作看见而要求迎接（1/4）；检查应改按亲油实际感知判定。",
-      "since": "3406c230e"
-    },
-    {
       "id": "41",
       "scene": "afloat_family",
       "signature": "^(?:missing /\\\\\\[hat\\\\\\]\\[\\^\\\\n\\]\\* boarded rider=\\[\\^\\\\n\\]\\*own=true\\\\b\\[\\\\s\\\\S\\]\\*\\\\\\[body\\\\\\]\\[\\^\\\\n\\]\\* seat landed \\[\\^\\\\n\\]\\*cause=braid_set_down/|missing /\\\\\\[family\\\\\\]\\[\\^\\\\n\\]\\* carry grip \\[\\^\\\\n\\]\\*hold=braid\\\\b\\[\\\\s\\\\S\\]\\*\\\\\\[family\\\\\\]\\[\\^\\\\n\\]\\* carry lowering hold=braid\\\\b\\[\\\\s\\\\S\\]\\*\\\\\\[body\\\\\\]\\[\\^\\\\n\\]\\* seat landed \\[\\^\\\\n\\]\\*cause=braid_set_down/)$",
