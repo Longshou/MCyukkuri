@@ -223,7 +223,7 @@ public final class PresentationFit {
          * A look that has begun to read gets the base hold even within its family, the intensity hold across families.
          * An extreme reached without its step first shows the step
          * ({@code rise.steps}) for {@code rise.hold} ticks; a strong swing across poles first shows
-         * the bridge face (step_down.bridge) for {@code bridge_hold} ticks. Every shown face keeps the readability floor whatever
+         * the bridge face ({@code cross.bridge}) for {@code bridge_hold} ticks. Every shown face keeps the readability floor whatever
          * source asks for the next one (rows, reactions, clip faces, state overrides, sudden faces); only a physical override
          * ({@code physical}: a hit, a freeze, a pin, a death) may take over at once. A face a new beat declares ({@code fresh}: a new
          * event, so a new beat, FACE-MOTION rule 2) only waives the longer hold, never the floor. A substitution adds its misfit to

@@ -1356,7 +1356,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public String presentedFace() { return reactionTicks > 0 && !reactionExpression.isEmpty() ? reactionExpression : getExpressionId(); }
     /** Whether the face gate would let the body show {@code face} now (nothing remembered or held in a low that is above it yet). */
     public boolean canShowFace(String face) { return presentation.shownFace(face).equals(face); }
-    /** The face {@link #presentedFace} becomes after the face gate (a joy held down to its rung); the motion carries this one. */
+    /** The face the gate would allow for {@link #presentedFace} now, such as a joy held down to its rung. */
     public String shownFace() { return presentation.shownFace(presentedFace()); }
 
     /** A live hold, a running emotion course or a presentation rule whose own face is the one shown, for a beat that asked for {@code declared}: its source, tier (none for a course stage or rule) and face; null when none of them shows {@code shown}. */

@@ -284,10 +284,7 @@ public final class PresentationArbiter {
                 || PresentationFit.firstStep(PresentationFit.RULES, want) && want.equals(e.presentedFace()));
     }
 
-    /**
-     * The face the gate lets a running reaction show for {@code want} (nothing remembered): what a clip must carry, since the motion
-     * follows the face actually shown, not the one asked for ({@link io.github.longshou.mcyukkuri.entity.YukkuriSync}).
-     */
+    /** The face the gate would let a running reaction show for {@code want}, without updating the gate. */
     public String shownFace(String want) {
         var e = state.owner();
         long now = e.level().getGameTime();
