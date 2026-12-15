@@ -1829,14 +1829,22 @@ public final class FamilyLife {
         return ordinaryLandFree(child)&&caresFor(child)&&separation.searchingAllowed(child)&&child.childhood().shouldStayWithParents()
                 &&carry.canSearchWhileCarrying(child)&&escortsMigratingChild(child)&&!safeInSharedHome(child);
     }
-    /** Her own evidence that another caregiver is with the child: a parent she recognizes and sees beside its perceived position, or at the place she last saw it. */
+    /** Her own evidence that another caregiver is with the child: a parent she recognizes and sees beside its perceived position, or at the place she last saw it (currently or in her fresh memory). */
     private boolean attendedByOther(YukkuriEntity child, boolean visible) {
         var at=visible?child.position():separation.lastSeen(child);
         if(at==null)return false;
         return !level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(FAMILY_SEARCH_RANGE),
                 other->other!=entity&&other.isAlive()&&other.family().adult()&&Bonds.parentOf(other,child)
-                        &&!other.moldExile().leavesCareToResident(child)&&entity.life().canRecognize(other)&&GlassSight.sees(entity,other)
+                        &&!other.moldExile().leavesCareToResident(child)&&entity.life().canRecognize(other)
+                        &&(GlassSight.sees(entity,other)||rememberedWith(other,at))
                         &&other.distanceToSqr(at)<=64).isEmpty();
+    }
+    /** The other parent's place from her own fresh first-hand memory (the headcount grace), within the child's last perceived place. */
+    private boolean rememberedWith(YukkuriEntity other, Vec3 at) {
+        var id=other.getUUID();
+        var seen=absence().lastSeen(id);
+        return seen!=null&&absence().away(id)<=HeadcountMath.grace(entity.life().personality().intelligence())
+                &&Vec3.atBottomCenterOf(seen).distanceToSqr(at)<=64;
     }
     private boolean followingOnMarch(YukkuriEntity child) {
         return child.family().familyTravelling() && child.family().task == Task.FOLLOW

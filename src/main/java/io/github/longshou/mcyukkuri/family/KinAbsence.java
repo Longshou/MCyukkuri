@@ -110,6 +110,14 @@ final class KinAbsence {
                 && (body().hasLineOfSight(peer) || FamilySeparation.near(body(), peer));
     }
 
+    /** Keep the place of a companion this body is perceiving now (attending a mother in labour) fresh in its first-hand memory. */
+    void sighted(YukkuriEntity peer) {
+        if (peer == null) return;
+        var memory = new Memory(peer.blockPosition(), dimension());
+        memory.at = peer.position();
+        kin.put(peer.getUUID(), memory);
+    }
+
     String describe() {
         return kin.entrySet().stream().map(e -> e.getKey() + "=" + e.getValue().phase + "/" + e.getValue().away
                 + (e.getValue().confirmed ? "/confirmed" : "")).toList() + " expected=" + expectation();
