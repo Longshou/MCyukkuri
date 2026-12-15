@@ -2035,6 +2035,19 @@ _toy_c = _uuid_text('toy_contest', 'c')
 _toy_d = _uuid_text('toy_contest', 'd')
 
 
+def _won_station_played(log, winner, verdict_at, required=True):
+    """The winner played the very station it won: its first session after the verdict is of the kind the contest log names, so
+    the next pick did not take it somewhere else its gaze happened to score higher."""
+    won = re.search(rf"\[play\][^\n]* uuid={winner} t=(\d+) [^\n]*contested station won kind=(\w+)", log)
+    if not won:
+        return "the contest winner logged no won station" if required else None
+    first = re.search(rf"\[play\][^\n]* uuid={winner} t=(\d+) [^\n]*facility session started kind=(\w+)",
+                      log[log.find(won.group(0)):])
+    if first and first.group(2) != won.group(2):
+        return f"the winner played {first.group(2)} after winning {won.group(2)}"
+    return None
+
+
 def _verify_toy_contest(log):
     """The trampoline pair sumo over it: the winner plays first, the loser gives it way and takes its own turn after. The pair by the
     slide settles by a complaining yield instead: the bolder body plays, the one that complained lets the station be."""
@@ -2046,6 +2059,9 @@ def _verify_toy_contest(log):
     first = [t for t in started[won] if t > verdict_at]
     if not first:
         return 'the trampoline winner did not start playing after the verdict'
+    error = _won_station_played(log, won, verdict_at)
+    if error:
+        return error
     if [t for t in started[lost] if t <= verdict_at]:
         return 'the trampoline loser started a session before the verdict'
     later = [t for t in started[lost] if t > verdict_at]
@@ -2059,6 +2075,9 @@ def _verify_toy_contest(log):
     _, slide_at, slide_won, slide_lost = facts
     if not [t for t in re.findall(rf'\[play\][^\n]* uuid={slide_won} t=(\d+) [^\n]*facility session started kind=SLIDE', log) if int(t) > slide_at]:
         return 'the slide contest winner did not start playing after the verdict'
+    error = _won_station_played(log, slide_won, slide_at)
+    if error:
+        return error
     if not re.search(rf'\[play\][^\n]* uuid={slide_lost} [^\n]*contested station yielded [^\n]*rival={slide_won}\b', log):
         return 'the slide contest loser did not give the slide way'
 

@@ -1097,6 +1097,10 @@ def _park_slide_verify(window):
             return f'slide_bold missed beat {req} (saw {sorted(names)})'
     if re.search(rf'uuid={timid} [^\n]*facility session started kind=SLIDE\b', window):
         return 'slide_timid started a SLIDE session'
+    for who in (bold, timid):
+        error = _won_station_played(window, who, 0, required=False)
+        if error:
+            return error
     timid_beats = re.findall(
         rf'uuid={timid} [^\n]*play beat=(\S+) face=(\S+) declared=(\S+) line=(\S+)', window)
     for beat, shown, declared, _ in timid_beats:

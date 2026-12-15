@@ -58,6 +58,9 @@ public final class PlayLife {
     private final Map<BlockPos, Integer> refusedAt = new HashMap<>();
     private PlayBlockEntity facility, waitingFor;
     private BlockPos lastFacility;
+    /** The station this body last won in a contest and the game time its win counts until (see {@link StationWin}). */
+    private PlayBlockEntity wonStation;
+    private long wonUntil;
     private List<Vec3> route = List.of();
     private List<Vec3> interiorLocal = List.of();
     private Vec3 waitStand, lastPos;
@@ -272,6 +275,17 @@ public final class PlayLife {
         }
         if (scored.isEmpty()) return false;
         scored.sort(Comparator.comparingDouble(Scored::score).reversed());
+        // A station this body just won comes first, ahead of what its gaze happens to score highest.
+        var won = wonStation();
+        boolean wonFirst = false;
+        if (won != null) {
+            for (int i = 0; i < scored.size(); i++) {
+                if (scored.get(i).facility() != won) continue;
+                scored.addFirst(scored.remove(i));
+                wonFirst = true;
+                break;
+            }
+        }
         // If the strongly preferred top facility is occupied (and not yet gave-up), watch and wait for it first;
         // once wait patience expires (gaveUp), the next tick falls through to the best free alternative.
         var top = scored.getFirst();
@@ -279,7 +293,7 @@ public final class PlayLife {
             double bestFreeScore = scored.stream()
                     .filter(s -> !s.facility().occupiedByOther(entity))
                     .mapToDouble(Scored::score).findFirst().orElse(0.0);
-            if (top.score() > bestFreeScore + 0.12 && beginWait(top.facility())) return true;
+            if ((wonFirst || top.score() > bestFreeScore + 0.12) && beginWait(top.facility())) return true;
         }
         // First pass: start the highest-scoring free facility.
         for (var entry : scored) {
@@ -328,8 +342,26 @@ public final class PlayLife {
     public void contested(PlayBlockEntity target, boolean won, UUID rival) {
         cooldown = won ? Contest.GLOAT_TICKS : LOSS_COOLDOWN;
         if (!won) rememberSkip(gaveUp, target.getBlockPos());
+        if (won) {
+            wonStation = target;
+            wonUntil = StationWin.until(entity.level().getGameTime(), Contest.GLOAT_TICKS);
+        }
         GameplayLog.event(entity, "play", "contested station {} kind={} at={} rival={} boredom={}", won ? "won" : "yielded",
                 target.kind(), target.getBlockPos(), rival, entity.dailyLife().boredom());
+    }
+
+    /**
+     * The station this body just won, while the win still counts: it is the first choice of the next pick (and counts as seen, since
+     * the body knows where the thing it won is) but is not reserved. A third body may take it, then the ordinary wait budget applies;
+     * the loser and others keep their ordinary access. Null once played, given up, unwanted or out of time.
+     */
+    public PlayBlockEntity wonStation() {
+        if (wonStation == null) return null;
+        boolean present = !wonStation.isRemoved() && wonStation.getLevel() == entity.level();
+        if (StationWin.carries(entity.level().getGameTime(), wonUntil, present, present && PlayWant.wants(entity, wonStation),
+                present && skipped(gaveUp, wonStation.getBlockPos()))) return wonStation;
+        wonStation = null;
+        return null;
     }
 
     /** Stand beside an occupied facility and watch the player on it without reserving the facility. */
@@ -577,6 +609,7 @@ public final class PlayLife {
         if (!target.reserve(entity)) return refuse("occupied");
         entity.social().stop();
         facility = target;
+        wonStation = null;
         interiorLocal = local;
         route = points;
         elapsed = waypoint = bounces = rounds = stalled = 0;

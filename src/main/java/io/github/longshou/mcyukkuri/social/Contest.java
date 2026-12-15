@@ -672,10 +672,12 @@ public final class Contest {
             case COMPLAIN_YIELD -> {
                 relations.relate(loser.getUUID(), winner.getUUID(), -2);
                 relations.relate(winner.getUUID(), loser.getUUID(), -1);
+                foodQuarrel();
                 claim("smug");
             }
             case SUMO_DECIDE -> {
                 relations.relate(loser.getUUID(), winner.getUUID(), -1);
+                foodQuarrel();
                 sumoEnd();
             }
             case PUFF_DECIDE -> {
@@ -712,6 +714,14 @@ public final class Contest {
         prize.settle(winner, true, loser.getUUID());
         prize.settle(loser, false, winner.getUUID());
         if (level == Level.ATTACK_DECIDE) GroupInteractionGoal.witnessedAttack(loser, winner);
+    }
+
+    /**
+     * A food contest that ends in anyone going without leaves both bodies the record of a quarrel (the same record a puff or an
+     * attack writes), so the existing makeup follows for a warm pair and a hostile one keeps its distance. A polite yield is no quarrel.
+     */
+    private void foodQuarrel() {
+        if ("food".equals(prize.kind())) YukkuriSocial.quarrelled(winner, loser);
     }
 
     /** The winner's claim over its smug face, for a prize taken at once rather than through the sumo's own win line. The state is
