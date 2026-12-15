@@ -70,7 +70,33 @@ if(updateOnly){
  }
  old.exporter_sha256=manifest.exporter_sha256;result=previous;manifest=old;
 }
-const text=JSON.stringify(result)+'\n';
+function dumpFit(data){
+ // One line per top-level key, model field and part, so edits to different models or parts merge cleanly.
+ const lines=['{'],top=Object.entries(data);
+ top.forEach(([key,value],i)=>{
+  const comma=i<top.length-1?',':'';
+  if(key!=='models'){lines.push(' '+JSON.stringify(key)+':'+JSON.stringify(value)+comma);return;}
+  lines.push(' "models":{');
+  const models=Object.entries(value);
+  models.forEach(([id,model],j)=>{
+   lines.push('  '+JSON.stringify(id)+':{');
+   const fields=Object.entries(model);
+   fields.forEach(([name,field],k)=>{
+    const fieldComma=k<fields.length-1?',':'';
+    if(name==='parts'&&Array.isArray(field)){
+     lines.push('   "parts":[');
+     field.forEach((part,n)=>lines.push('    '+JSON.stringify(part)+(n<field.length-1?',':'')));
+     lines.push('   ]'+fieldComma);
+    }else lines.push('   '+JSON.stringify(name)+':'+JSON.stringify(field)+fieldComma);
+   });
+   lines.push('  }'+(j<models.length-1?',':''));
+  });
+  lines.push(' }'+comma);
+ });
+ lines.push('}');
+ return lines.join('\n')+'\n';
+}
+const text=dumpFit(result);
 if(out){fs.mkdirSync(path.dirname(path.resolve(root,out)),{recursive:true});fs.writeFileSync(path.resolve(root,out),text);console.log('Trial written to '+out);}
 else if(check){
  if(only&&!updateOnly)throw Error('--check covers the whole recipe');

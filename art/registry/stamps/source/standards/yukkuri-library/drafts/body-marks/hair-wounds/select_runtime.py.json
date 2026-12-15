@@ -16,9 +16,9 @@
   "inputs": {
     "buckets": {
       "src/main/resources/assets/mcyukkuri/yukkuri/": "03e32b4bd311e42ac1b962a5a7a09fbce565e13ec75da0615fc6916cdd0938e1",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "5d92362f92f0d52200c56f7742b7f5b656824f5e0256085f5a7671511e845216",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "7f8305cea3a4e3f2c026dd7cde730f88d7daaedbc4deef7905579d5e8388c3fd",
       "standards/yukkuri-library/drafts/body-marks/hair-wounds/": "59727d80a9db3f1dc498a74c76bb3c996c9fa7501fb319c64963c534cffa4a43",
-      "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/": "5591473e2bc8e0f75cc376e7c6e41900e76a1dff688a4f7cb592bf73ef886573"
+      "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/": "5a6fbbef60e362c913d659ace1d07b2ac1882f60ec850a1d21dacd711182bffc"
     }
   },
   "outputs": {
@@ -61,7 +61,7 @@
   "reads": {
     "buckets": {
       "src/main/resources/assets/mcyukkuri/yukkuri/": "03e32b4bd311e42ac1b962a5a7a09fbce565e13ec75da0615fc6916cdd0938e1",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "5d92362f92f0d52200c56f7742b7f5b656824f5e0256085f5a7671511e845216",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "7f8305cea3a4e3f2c026dd7cde730f88d7daaedbc4deef7905579d5e8388c3fd",
       "standards/yukkuri-library/drafts/body-marks/hair-wounds/": "a9c9209941f4d6b6a15ae89a59a6ecba5c1d15eeccc9b4651ebcf1789c51b65e",
       "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/": "3d17f9769ded953774bce6f7e5f619137e5414c6f60721745ca9d4b515917339"
     }
@@ -94,7 +94,7 @@
   },
   "producers": {
     "alice-appearance": "ed36eeba875979f5",
-    "placement-fit": "107c74b3244c1a37",
+    "placement-fit": "88a25bc94a98688d",
     "predator-assets": "50ab2422e35fbf65",
     "rare-forms": "fb68f6e03c7ef1ac",
     "source:standards/yukkuri-library/drafts/body-marks/hair-wounds/build.py": "9f63a32fad7d2ad5",

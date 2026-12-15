@@ -4,7 +4,7 @@
   "path": "scripts/export_placement_fit.cjs",
   "args": [],
   "code": {
-    "scripts/export_placement_fit.cjs": "6a72e16831c09df8d8b7ea86ee2763d8e777d746",
+    "scripts/export_placement_fit.cjs": "fda3a60925525f291485864a9b4b255f8cc05283",
     "standards/yukkuri-library/presentation/placement-fit/author.cjs": "742f9cded575339a93c90df414f901ff81e777a4"
   },
   "inputs": {
@@ -48,8 +48,8 @@
   "ledger": {
     "path": "art/source/placement-fit/manifest.json",
     "kind": "placement_fit",
-    "blob": "7e1b423e10b133fb2e75bbfb27ee5c9b1744af33",
+    "blob": "b32a8da9a39e8e68f4b758f811ecbbc338de896a",
     "inputs_digest": "a33712f4e6df730ed9a8621192fe53e9a54de65805e8e4a9b4c1f5ad0ce04e22",
-    "outputs_digest": "5d92362f92f0d52200c56f7742b7f5b656824f5e0256085f5a7671511e845216"
+    "outputs_digest": "7f8305cea3a4e3f2c026dd7cde730f88d7daaedbc4deef7905579d5e8388c3fd"
   }
 }
