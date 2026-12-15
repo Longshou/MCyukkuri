@@ -22,11 +22,11 @@ public final class Provocation {
      * except that a flinch or cry shows the jeer's own performance. Returns the answer id, or "none".
      */
     public static String jeerAt(YukkuriEntity source, YukkuriEntity victim) {
-        if (source.level().isClientSide || victim == source) return "none";
         if (!Senses.hears(victim, source.getEyePosition(), null, Cue.INSULT)) {
             GameplayLog.limited(source, "social", "jeer_unheard", 200, "jeer not heard target={}", victim.getUUID());
             return "none";
         }
+        GameplayLog.event(victim, "social", "jeer heard source={}", source.getUUID());
         return victim.groupInteraction().defense().receive(source, true);
     }
 

@@ -63,7 +63,7 @@ public final class PeerDefense extends Goal {
      * Every answer is visible except mid-emergency, where the emergency is the answer (see {@link PuffAnswer}). Returns the answer it
      * gave, or "none" when the body cannot answer at all (asleep, in a procedure, riding, or a puff within its last {@link #PUFF_COOLDOWN} ticks).
      * {@code jeer}: the provocation is a jeer ({@link Provocation#jeerAt}); everything is decided the same way, but a flinch or a cry shows the
-     * jeer's own performance (tears only for a baby or a body already in real terror, and then by low self-control).
+     * jeer's own performance (tears only in real terror, by age and self-control).
      */
     String receive(YukkuriEntity source, boolean jeer) {
         long now = entity.level().getGameTime();
@@ -113,7 +113,8 @@ public final class PeerDefense extends Goal {
             case CRY, FLINCH -> {
                 entity.getLookControl().setLookAt(source, 30, 30);
                 boolean flinch = answer == PuffAnswer.Answer.FLINCH;
-                if (jeer) jeerFlinch(!flinch || entity.mind().feeling().terrified() && entity.getRandom().nextDouble() >= Temperament.ramp(p.selfControl(), 30, 70));
+                if (jeer) jeerFlinch(entity.mind().feeling().terrified()
+                        && (!flinch || entity.getRandom().nextDouble() >= Temperament.ramp(p.selfControl(), 30, 70)));
                 else answerFace("puff_" + result, YukkuriAction.STARTLE, flinch ? "surprise" : "cry", flinch && eatingCarrion ? "corpse_eater_ashamed" : "afraid");
                 // Only a body that was eating or going to eat a yukkuri's flesh is cut off from it: every other flinch is the startle alone.
                 if (flinch && entity.cannibalism().eatingFlesh()) shrinkFromFlesh(source, p.boldness());

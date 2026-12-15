@@ -99,8 +99,10 @@ public final class PileTheft {
      * answer as they answer a puff ({@link Provocation#jeerAt}): by their own stats, the defiant puff back, the rest flinch.
      */
     public static void gloated(YukkuriEntity thief, BlockPos den) {
-        if (den == null || !(thief.level() instanceof ServerLevel level) || !level.hasChunkAt(den)
-                || !(level.getBlockEntity(den) instanceof ShelterBlockEntity shelter) || shelter.pile() == null) return;
+        var level = (ServerLevel) thief.level();
+        GameplayLog.event(thief, "settlement", "den raid jeer line=food_delight_bandit spoken=true den={}", den);
+        if (!level.hasChunkAt(den) || !(level.getBlockEntity(den) instanceof ShelterBlockEntity shelter)
+                || shelter.pile() == null) return;
         var pile = shelter.pile();
         for (var keeper : Senses.withinReach(level, thief.getEyePosition(), Cue.INSULT, thief)) {
             if (!pile.ownedBy(level, keeper)) continue;

@@ -275,8 +275,8 @@ class EmotionCourseTest {
             assertFalse(EmotionCourse.PeakBeats.pick(Kind.TERROR, true, false, false, .85f, 20, "", roll).equals("well"));
             String dry = EmotionCourse.PeakBeats.pick(Kind.GRIEF, true, false, false, .85f, 20, "", roll);
             assertTrue(dry.equals("look") || dry.equals("sigh"), dry);
-            // Anger with nobody to show it to never huffs at anyone.
-            assertFalse(EmotionCourse.PeakBeats.pick(Kind.RAGE, true, false, false, .8f, 20, "", roll).equals("huff"));
+            assertEquals("sulk", EmotionCourse.PeakBeats.pick(Kind.RAGE, true, false, true, .8f, 20, "glare", roll));
+            assertEquals("glare", EmotionCourse.PeakBeats.pick(Kind.RAGE, true, false, false, .8f, 20, "sulk", roll));
         }
         assertTrue(timid.contains("press") && timid.contains("well"), timid.toString());
         assertTrue(bold.contains("peek"), bold.toString());
@@ -291,6 +291,14 @@ class EmotionCourseTest {
         assertEquals("look_dry", EmotionCourse.PeakBeats.band(Kind.PARTING, "look", false, .5f));
         assertTrue(EmotionCourse.PeakBeats.interval(10, 0) < EmotionCourse.PeakBeats.interval(90, 0));
         assertTrue(EmotionCourse.PeakBeats.interval(90, 1) <= 200);
+    }
+
+    @Test
+    void anAttachedBodyTearsUpDuringDeepLossButNotAfterAnOrdinaryWrong() {
+        assertTrue(EmotionCourse.PeakBeats.tearsAllowed(Kind.GRIEF, EmotionEvent.KIN_LOST, .6f, false, 55));
+        assertFalse(EmotionCourse.PeakBeats.tearsAllowed(Kind.GRIEF, EmotionEvent.KIN_LOST, .4f, true, 55));
+        assertFalse(EmotionCourse.PeakBeats.tearsAllowed(Kind.GRIEF, EmotionEvent.KIN_LOST, .6f, false, 25));
+        assertFalse(EmotionCourse.PeakBeats.tearsAllowed(Kind.GRIEF, null, .175f, false, 55));
     }
 
     @Test

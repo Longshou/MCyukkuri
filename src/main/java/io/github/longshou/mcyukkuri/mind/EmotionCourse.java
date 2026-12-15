@@ -369,7 +369,7 @@ public final class EmotionCourse {
 
     private static String loweredBrow() { return CourseFaces.face(Kind.RAGE, Stage.EASING, 0); }
 
-    /** Seeing someone is enough to glare and huff. Only an addressed interaction can issue a puff and take its answer. */
+    /** Seeing someone is enough to glare. An addressed interaction issues a puff and takes its answer. */
     private boolean hasAudience() {
         long now = entity.level().getGameTime();
         if (now - audienceRead >= AUDIENCE_TICKS) {
@@ -933,17 +933,12 @@ public final class EmotionCourse {
     /** Whether the beats of this course may show tears (PERFORMANCE_RULES E1): real terror, a deep grief of an attached body, a real parting. */
     private boolean tearsAllowed() {
         int attachment = entity.life().personality().attachment();
-        return switch (kind) {
-            case TERROR -> strength > FIRM_FRIGHT;
-            case GRIEF -> !shallowGrief() && attachment >= 35;
-            case PARTING -> attachment >= 50;
-            default -> false;
-        };
+        return PeakBeats.tearsAllowed(kind, origin, strength, shallowGrief(), attachment);
     }
 
     /**
      * One micro-beat inside a long stage: a flinch, a peek, a press tighter, a shiver or a welling of tears (fright); a shiver, a hidden
-     * face, a look round or a sigh (grief, parting); a huff, a glare or a turn away (anger); from the existing rows, chosen by the
+     * face, a look round or a sigh (grief, parting); a glare or a turn away (anger); from the existing rows, chosen by the
      * individual's own character ({@link PeakBeats}); dry where the feeling is mild. Waits for a calm body; true once shown.
      */
     private boolean peakBeat(Stage stage) {
@@ -973,7 +968,17 @@ public final class EmotionCourse {
         private PeakBeats() {}
 
         static final String[] FEAR = {"flinch", "peek", "press", "shiver", "well"}, SAD = {"shiver", "well", "look", "sigh"},
-                ANGER = {"huff", "glare", "sulk"};
+                ANGER = {"glare", "sulk"};
+
+        static boolean tearsAllowed(Kind kind, EmotionEvent origin, float strength, boolean shallow, int attachment) {
+            return switch (kind) {
+                case TERROR -> strength > FIRM_FRIGHT;
+                case GRIEF -> attachment >= 35 && (origin == EmotionEvent.KIN_LOST && !shallow
+                        || origin == EmotionEvent.KIN_DYING || origin == EmotionEvent.SEPARATED);
+                case PARTING -> attachment >= 50;
+                default -> false;
+            };
+        }
 
         /** Ticks to the next beat: 70 to 130 by self-control (the controlled stay still longer), plus 0 to 70 of chance. */
         static int interval(int selfControl, float roll) { return 70 + Math.round(.6f * selfControl) + Math.round(70 * roll); }
@@ -983,7 +988,7 @@ public final class EmotionCourse {
         /**
          * The beat weights from the character ({@code lean}: fear by timidity, sadness by attachment and weak self-control, anger by a short
          * temper; 0-1): a twitchy (low self-control) body flinches, a timid one presses tighter and wells up, a bolder one peeks to see
-         * whether it has gone; a short-tempered one huffs, and one with nobody to show it to turns away. Tears ({@code tears}) are only
+         * whether it has gone; a short-tempered one glares, and one with nobody to show it to tends to turn away. Tears ({@code tears}) are only
          * for real terror, deep grief and a real parting: elsewhere the beats are dry. At the easing only the gentle beats remain. The
          * beat shown last is not repeated.
          */
@@ -1000,11 +1005,7 @@ public final class EmotionCourse {
                         case "shiver" -> .5f;
                         default -> tears ? .1f + 1.4f * lean * (1 - steady) : 0;
                     };
-                    case RAGE -> switch (names[i]) {
-                        case "huff" -> peak && audience ? .3f + .9f * lean : 0;
-                        case "glare" -> audience ? .7f : .2f;
-                        default -> audience ? .2f : 1f;
-                    };
+                    case RAGE -> names[i].equals("glare") ? (audience ? .4f + .9f * lean : .2f) : (audience ? .2f : 1f);
                     default -> switch (names[i]) {
                         case "shiver" -> tears ? .5f : 0;
                         case "well" -> tears ? .2f + 1.2f * lean : 0;

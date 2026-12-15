@@ -787,8 +787,10 @@ final class LifeMeal {
                             : eater.showAmbient(face, "", waste || grass && !liked && !unhappy || preparedMeal ? 100 : SWALLOW_TICKS))
                         && !harmful && !line.isEmpty()) {
                     // The jeer is heard by the pile's keepers when it really plays (a deferred line plays later), who answer by their own stats.
-                    var den = banditMeal && line.equals("food_delight_bandit") ? o.raidDen() : null;
-                    eater.speakCueThen(line, line.equals("fed") ? "plain" : null, den == null ? null : played -> { if (played) PileTheft.gloated(eater, den); });
+                    if (line.equals("food_delight_bandit")) {
+                        var den = o.raidDen();
+                        eater.speakCueThen(line, null, () -> PileTheft.gloated(eater, den));
+                    } else eater.speakCue(line, line.equals("fed") ? "plain" : null);
                 }
                 // Stolen food is gloated over at the meal's finish (bandit smug), never shown with the sweet hearts of a glad feeding.
                 if (!harmful && !grass && !waste && !unhappy && !guilty && !chastened && !banditMeal)
