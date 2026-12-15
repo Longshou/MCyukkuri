@@ -797,8 +797,7 @@ final class AquaticGoal extends Goal {
         // stands (the hop's own search reports why) instead of failing the same jump over and over.
         if (body.getVehicle() == hat && AquaticLife.jumper(body)
                 && (AquaticLife.ashore(parent) && !(running != null && running.intent() instanceof SetOut)
-                // (her landing at the bank she means to land on: the one she paddles on from is no reason to step off)
-                || running != null && running.intent() instanceof Ashore ashore && !ashore.calling() && ashore.bankWanted(hat))
+                || running != null && running.intent() instanceof Ashore ashore && !ashore.calling())
                 && Waters.moored(hat)) {
             var exit = Waters.brimAshore(hat, body);
             if (exit != null) out.add(Desire.of("follow_ashore", num("follow", 65), List.of(world, exit), why, () -> Follow.ashore(body, hat)));
