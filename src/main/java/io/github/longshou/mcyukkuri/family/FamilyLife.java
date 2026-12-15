@@ -1624,6 +1624,7 @@ public final class FamilyLife {
     }
 
     private boolean startLandChildSearch(YukkuriEntity child) {
+        GameplayLog.event(entity,"family","DBG startLand child={} mayTake={} holds={}",child.getUUID(),entity.duty().mayTake(Kind.SEARCH),entity.duty().describe());
         if(!entity.duty().mayTake(Kind.SEARCH))return false;
         boolean coldCry = call.hearsColdCry(child);
         if (coldCry) {
@@ -1809,6 +1810,7 @@ public final class FamilyLife {
             GameplayLog.limited(entity,"family","dbg.cand",30,"DBG cand child={} exploring={}",child.getUUID(),child.family().exploring());
             if(child.family().exploring()&&!child.life().hasUrgentNeed())continue;
             boolean visible=separation.observeChild(child);
+            GameplayLog.limited(entity,"family","dbg.gate",30,"DBG gate visible={} near={} catchUp={} march={} acc={} due={} left={} attended={} pickup={} reunion={}",visible,FamilySeparation.near(entity,child),child.settlement().canCatchUpOnFoot(),followingOnMarch(child),separation.accountedForSearch(child,entity.duty().holds(Kind.WATCH)),separation.glassReunionDue(child),headcount().account(child.getUUID()),attendedByOther(child,visible),carry.pickupWanted(child),carry.needsReunion(child));
             if (!pickupOnly && !reached(child) && call.hearsColdCry(child)) return child;
             if(pickupOnly&&(!visible||!entity.hasLineOfSight(child)||!carry.pickupWanted(child)))continue;
             if(visible&&!carry.pickupWanted(child)&&!carry.needsReunion(child)
@@ -1822,7 +1824,7 @@ public final class FamilyLife {
                        ||headcount().account(child.getUUID())==Headcount.Account.LEFT_RETURN
                        ||attendedByOther(child,visible)))continue;
             var at=separation.lastSeen(child);
-            GameplayLog.limited(entity,"family","dbg.glass",30,"DBG child={} visible={} at={} pickupOnly={}",child.getUUID(),visible,at,pickupOnly);
+            GameplayLog.limited(entity,"family","dbg.glass",30,"DBG child={} visible={} at={} pickupOnly={} due={} accounted={} apart={}",child.getUUID(),visible,at,pickupOnly,separation.glassReunionDue(child),separation.accountedForSearch(child,entity.duty().holds(Kind.WATCH)),separation.describe());
             if(at==null)continue;
             double distance=entity.distanceToSqr(visible?child.position():at);
             if(distance<best){closest=child;best=distance;}
