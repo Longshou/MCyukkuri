@@ -6,6 +6,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
+import io.github.longshou.mcyukkuri.life.BehaviorContinuity;
 import io.github.longshou.mcyukkuri.life.GlassSight;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.pet.PetPrivileges;
@@ -190,7 +191,9 @@ public final class Discovery {
 
     public void tick(YukkuriEntity parent) {
         var level = (ServerLevel) parent.level();
-        if (exchange != null && (exchange.verdict() != null || parent.pet().conscience().endangered()
+        // A spoken exchange ends for real danger or harm, not for an ordinary performance clip (e.g. a badge beat starting on the speaker):
+        // command-played clips are not danger here (BehaviorContinuity.danger).
+        if (exchange != null && (exchange.verdict() != null || parent.hurtTime > 0 || BehaviorContinuity.danger(parent)
                 || spokeAt >= 0 && (level.getGameTime() - spokeAt >= window(style) || !hasListener(parent, level)))) abandon(parent);
         if (parent.tickCount % 20 == 0) {
             var cases = PetPrivileges.get(level).conduct().cases(parent.getUUID());

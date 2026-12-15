@@ -1505,7 +1505,7 @@ for sid, title, description, traits, child_pos in (
                  commands=[(1, f'execute positioned {owner_pos} run yukkuri scenario tool_operator enter'),
                            *((2, f'execute as @a[name=MuseumOperator,distance=..32] run {command}')
                              for role in ('pet', 'father') for command in own(role)),
-                           (3, f'tp @a[name=MuseumOperator,distance=..32] {owner_pos} facing entity {sel("pet")} eyes'),
+                           (3, f'yukkuri scenario tool_operator look {sel("pet")}'),
                            (ticks - 1, 'yukkuri scenario tool_operator leave')],
                  readout=[*_BROOD_STANDING, f'yukkuri status {sel("child")} raw'],
                  verify_readout=lambda result, grades=(['silver', 'bronze', 'none'] if hide else ['none', 'none', 'none']): brood_standing(result, grades))
@@ -1558,6 +1558,12 @@ for sid, title, description, traits, child_pos in (
                 smoke.update(verify=lambda log, trace, mother=mother_id, punished=punished: arc_confession_child(log, trace, mother, punished),
                              forbid=[*smoke['forbid'], rf'\[punishment\][^\n]*uuid={mother_id} [^\n]*witness victim='],
                              commands=sorted([*smoke['commands'], *owned_child, *_answer_child(sid, sel('child'))], key=lambda command: command[0]))
+        else:
+            # The owner watches the mother and the child she shows off together while the pair is on screen (centred between them),
+            # so whether the introduction is seen does not depend on which side the mother chooses to stand on.
+            watch = [(t, f'execute if entity {sel("child")} run yukkuri scenario tool_operator look {sel("pet")} {sel("child")}')
+                     for t in range(42, ticks - 15, 10)]
+            smoke.update(commands=sorted([*smoke['commands'], *watch], key=lambda command: command[0]))
     add(sid, 'town', title, title, description, '安静等候约半分钟',
         [box(-5, -1, -6, 14, -1, 7, 'minecraft:grass_block'), box(-5, 0, -6, 14, 3, 7, 'minecraft:air'),
          *props, *shed(0, 5), block(2, 0, 5, 'mcyukkuri:yukkuri_nest'),

@@ -88,7 +88,7 @@ public final class PresentationArbiter {
     private long lastGameTick;
     private String lastBirthBehavior;
     private String lastBirthClip;
-    private static final int WALK_HOLD = 3, STILL_HOLD = 2;
+    private static final int WALK_HOLD = 3;
     private int travelTicks, stillTicks;
     /** A route or steer is still in hand: only then does a tick of zero travel keep the walk clip (a collision bounce, not a stop). */
     private boolean travelling;
@@ -841,7 +841,7 @@ public final class PresentationArbiter {
     }
 
     private void publishOrdinary(String id, Motion motion, String behavior, Actions actions) {
-        publish(id, new Presentation(() -> ordinary(state, motion, behavior, actions, travelling && stillTicks < STILL_HOLD)));
+        publish(id, new Presentation(() -> ordinary(state, motion, behavior, actions)));
     }
 
     // ==== distress and panic ====
@@ -972,7 +972,7 @@ public final class PresentationArbiter {
 
     // ==== ordinary performance ====
     /** One common action/start/expression tail for the selected ordinary behavior. */
-    private static void ordinary(PresentationAccess state, Motion m, String behavior, Actions actions, boolean holdWalk) {
+    private void ordinary(PresentationAccess state, Motion m, String behavior, Actions actions) {
         var e = state.owner();
         var court=state.requestedAction()==null&&behavior.equals(Behaviors.PAIRING)?e.family().courtContactAction():null;
         // Contact locks its clip to the real shared clock. Commands retain their own pose.
@@ -994,20 +994,21 @@ public final class PresentationArbiter {
         YukkuriAction stationary = contested != null ? contested
                 : actions == Actions.GROUP ? EcologyPresentation.group(behavior) : stationaryAction(state, behavior, actions);
         // Decide walk/idle by actual travel: any translation on the ground shows the walk clip even when pressed against a wall/body;
-        // while still travelling (a route or steer in hand), hold the clip through STILL_HOLD ticks of zero travel against one-tick flicker;
-        // a body that has stopped shows its standing clip at once. A facility movement is not the body's walk: the facility's declared
-        // behaviour keeps its own clip for the whole movement.
+        // a walk already showing bridges only a few ticks of shuffle (GaitHysteresis.STOP_TICKS), then the standing clip shows at
+        // once with no lingering walk. A facility movement is not the body's walk: the facility's declared behaviour keeps its own
+        // clip for the whole movement.
+        boolean movingHere = m.distanceSquared() > 0.000001 && e.onGround();
+        boolean stopWalk = GaitHysteresis.showWalk(false, isWalkGait(e.getAnimationId()), stillTicks) && e.onGround()
+                && (stationary == YukkuriAction.IDLE || stationary == YukkuriAction.SWAGGER_IDLE
+                    || stationary == e.mind().feeling().idle());
         boolean showWalk = !e.coldStiff() && !e.life().isSleeping() && !e.playLife().inFacilityMovement()
                 && !e.component(YukkuriComponents.BODY_ROLL).tumbling()
                 && !behavior.equals(Behaviors.PROTECT_TAUNT)
                 && Pin.heldTicks(e) < 0 && ParentCarry.predatorHeldTicks(e) < 0 && (
                 // A shove's recoil is not the pushed body's walk: it keeps the sumo shove clip as it slides back, unless it
                 // is really steering somewhere itself.
-                m.distanceSquared() > 0.000001 && e.onGround()
-                        && !(behavior.equals(Behaviors.SUMO_PUSH) && !e.getNavigation().isInProgress())
-                // A brief stop mid-walk must not flip to the ambient emotion fallback and back (a hurt, fleeing or quarrelling
-                // body shown by EmotionCourse.idle() while travelling is still in hand gets the same grace as plain IDLE).
-                || holdWalk && (stationary == YukkuriAction.IDLE || stationary == e.mind().feeling().idle()));
+                movingHere && !(behavior.equals(Behaviors.SUMO_PUSH) && !e.getNavigation().isInProgress())
+                || stopWalk);
         YukkuriAction action = state.requestedAction() != null ? state.requestedAction()
                 : pose != null ? pose.action()
                 : HomeClaim.declaring(e) ? e.reactionAction()
@@ -1015,9 +1016,11 @@ public final class PresentationArbiter {
                 : e.isInWaterOrBubble() ? waterStruggle(e)
                 // A bout's end pose plays through the loser's knock-back slide as well: the slide is the push-out.
                 : e.reactionAction() != null && e.reactionAction().sumoEnd() && !e.life().isSleeping() ? e.reactionAction()
+                // The exhaustion gasp clip belongs to a threat retreat still trying to get away (panic and the water have their
+                // own branches): an exhausted body's moving pant rides its walking clip, and a body standing still after a meal
+                // or rest keeps its ordinary stand.
                 : e.species().catchingBreath() && e.onGround() && !e.isPassenger() && m.distanceSquared() <= 0.000001
-                        && (e.species().sprintRequested() || behavior.equals(Behaviors.THREAT_RETREAT)
-                            || behavior.equals(Behaviors.IDLE) && e.mind().feeling().idle() == null)
+                        && behavior.equals(Behaviors.THREAT_RETREAT)
                 ? EcologyPresentation.catchBreath(e)
                 // The sneeze is planted: it holds only while no walk clip is due, so a body that starts walking mid-clip shows its walk.
                 : e.reactionAction() == YukkuriAction.SNEEZE_C && !showWalk && !e.life().isSleeping() && e.life().mealTicks() == 0
@@ -1031,6 +1034,8 @@ public final class PresentationArbiter {
         if (action == YukkuriAction.RUMP_DANCE && e.life().custody().worn() && e.subspeciesKind().hatProp() != null)
             action = YukkuriAction.RUMP_DANCE_AQ;
         String flightAnimation = state.requestedAction() == null && pose == null ? predatorAnimation(e, actions) : null;
+        if (flightAnimation == null && state.requestedAction() == null && pose == null && !e.isPassenger() && !HomeClaim.declaring(e))
+            action = heldGait(e, action, movingHere);
         if (flightAnimation != null) {
             // The old raw flight write has the reverse order of setAnimation: ID, then start.
             if (!e.getAnimationId().equals(flightAnimation)) { state.animationId(flightAnimation); state.animationStart(e.level().getGameTime()); }
@@ -1147,6 +1152,16 @@ public final class PresentationArbiter {
         String animation = e.predator().animation();
         return actions == Actions.PREDATOR || e.predatorFlying() || "predator_bite".equals(animation)
                 || Behaviors.PREDATOR_FLAP.equals(animation) ? animation : null;
+    }
+
+    /** A walk clip: the gaits that carry the body across the ground (see GaitHysteresis). */
+    private static boolean isWalkGait(String id) { return GaitHysteresis.isWalk(id); }
+
+    /** Gait-clip hysteresis: a real standstill shows idle at once; the hold damps gait toggling only while still moving. */
+    private static YukkuriAction heldGait(YukkuriEntity e, YukkuriAction want, boolean moving) {
+        String current = e.getAnimationId();
+        String held = GaitHysteresis.hold(current, want.id(), moving, e.level().getGameTime() - e.getAnimationStartTick());
+        return held.equals(want.id()) ? want : YukkuriAction.byId(held).orElse(want);
     }
 
     /** The walk, or a reaction clip that carries its own steps (YukkuriAction.walks) played in its place while travelling. */

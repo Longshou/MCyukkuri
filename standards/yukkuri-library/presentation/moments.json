@@ -389,6 +389,22 @@
         }
       ]
     },
+    "behavior_meal_bandit": {
+      "loop": false,
+      "steps": [
+        {
+          "clip": "swagger_idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "smug"
+            ]
+          ]
+        }
+      ]
+    },
     "behavior_meal_grudge": {
       "loop": false,
       "steps": [
@@ -3658,7 +3674,7 @@
         }
       ]
     },
-    "condition_band_pursed": {
+    "condition_band_calm_smug": {
       "loop": true,
       "steps": [
         {
@@ -3668,7 +3684,23 @@
           "faces": [
             [
               0,
-              "braced_glare"
+              "smug"
+            ]
+          ]
+        }
+      ]
+    },
+    "condition_band_calm_bored": {
+      "loop": true,
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "dull"
             ]
           ]
         }
@@ -8731,6 +8763,7 @@
     "receive_mash": "behavior_receive_mash",
     "meal_finish": "behavior_meal_finish",
     "meal_delight": "behavior_meal_delight",
+    "meal_bandit": "behavior_meal_bandit",
     "meal_grudge": "behavior_meal_grudge",
     "meal_reluctant": "behavior_meal_reluctant",
     "meal_content": "behavior_meal_content",
@@ -8979,7 +9012,8 @@
     "band_smug": "condition_band_smug",
     "band_scowl": "condition_band_scowl",
     "band_thinking": "condition_band_thinking",
-    "band_pursed": "condition_band_pursed"
+    "band_calm_smug": "condition_band_calm_smug",
+    "band_calm_bored": "condition_band_calm_bored"
   },
   "predator_faces": {
     "closed_smile": "happy",
