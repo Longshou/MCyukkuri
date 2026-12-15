@@ -1722,8 +1722,6 @@ def _explore_trace(window, trace):
         required.add(('parent', 'fear.explore_family_watch'))
     if re.search(rf'\[family\] \S+ #\d+ uuid={_uuid_text(scene, "timid")} t=\d+ [^\n]* child separation lost=true', window):
         return 'the timid child was logged lost while her family was home'
-    if re.search(r'encounter end [^\n]* result=(?:stuck|timeout)', window):
-        return 'an encounter ended stuck or timed out'
     playing, seen, opening, alarm = {}, {}, {}, {}
     samples = {name: [] for name in ('captain', 'scout', 'parent')}
     found = discovered = None

@@ -328,11 +328,11 @@ public final class TreasureLife extends Goal implements MotorOwner {
                 elapsed = 1;
             }
             if (SurfaceApproach.walkResult(entity, spot.stand(), null, 1.0) == SurfaceApproach.Result.BLOCKED) {
-                // Every stand lies past the home's one-cell way in: held up short of it, it is the way that is plugged, not this stand.
-                // Another stand would be the same walk, so it asks whoever stands in the way to make room and waits (the 400-tick budget).
+                // A body standing in the home's one-cell way in plugs the way, not this stand: another stand would be the same walk, so
+                // it asks that body to make room and waits (the 400-tick budget). Held up short of the way in with nobody in it, it waits;
+                // already inside with nobody in it, the stand itself is the trouble and the next place round the bed is tried.
                 var home = Homes.of(entity);
-                if (home != null && !inside(home)) askWayIn(home);
-                else nextStand();
+                if (home == null || !askWayIn(home) && inside(home)) nextStand();
             }
             return;
         }
@@ -394,8 +394,9 @@ public final class TreasureLife extends Goal implements MotorOwner {
      * A body standing in the home's one-cell way in (the mouth and the doorway cell behind it) is asked by the shared
      * {@link Encounter#makeRoom} to step in beside the lane, far enough from where it stood that a walk it held up is no longer
      * refused ({@link YieldRule#refusalLifted}). One that cannot (asleep, in a paired contact, no free stand) is waited for.
+     * Returns whether a body was asked.
      */
-    private void askWayIn(ShelterBlockEntity home) {
+    private boolean askWayIn(ShelterBlockEntity home) {
         var lane = new AABB(home.getBlockPos()).minmax(new AABB(home.entrance()));
         var inward = Vec3.atLowerCornerOf(home.facing().getOpposite().getNormal());
         var doorway = Vec3.atBottomCenterOf(home.getBlockPos());
@@ -405,9 +406,10 @@ public final class TreasureLife extends Goal implements MotorOwner {
             if (Encounter.makeRoom(occupant, entity, doorway, inward, at -> !occupant.getBoundingBox().move(at.subtract(stood)).intersects(lane)
                     && YieldRule.refusalLifted(true, true, at.distanceTo(stood), clearance))) {
                 GameplayLog.event(entity, "treasure", "way in asked occupant={} at={}", occupant.getUUID(), GameplayLog.at(stood));
-                return;
+                return true;
             }
         }
+        return false;
     }
 
     private static TreasureSpots.Point plan(Vec3 at) { return new TreasureSpots.Point(at.x, at.z); }
