@@ -1596,6 +1596,19 @@ public final class FamilyLife {
         return false;
     }
     /** An urgent need puts family aside, except a dependent young's hunger: that keeps it with its parents, who feed it or find food with it. */
+    private long glassDueChecked=-100;
+    private boolean glassDue;
+    /** A dependant she sees behind glass pulls her to the pane (read-only, rechecked every 10 ticks): the ordinary-life goals that
+     *  would start before the family goal does leave her where she stands, so the vigil starts when the child is first seen. */
+    public boolean glassReunionDue() {
+        long now=level().getGameTime();
+        if(now-glassDueChecked<10)return glassDue;
+        glassDueChecked=now;
+        glassDue=adult()&&ordinaryLandFree(entity)&&entity.duty().mayTake(Kind.SEARCH)&&separation.sightedChildren().stream().anyMatch(id->
+                level().getEntity(id) instanceof YukkuriEntity child&&canSearchForChild(child)&&separation.glassReunionDue(child)
+                        &&headcount().account(id)!=Headcount.Account.LEFT_RETURN&&!attendedByOther(child,separation.observeChild(child)));
+        return glassDue;
+    }
     private boolean urgentNeed(){
         var life=entity.life();
         if(!life.hasUrgentNeed())return false;
@@ -1624,7 +1637,6 @@ public final class FamilyLife {
     }
 
     private boolean startLandChildSearch(YukkuriEntity child) {
-        GameplayLog.event(entity,"family","DBG startLand child={} mayTake={} holds={}",child.getUUID(),entity.duty().mayTake(Kind.SEARCH),entity.duty().describe());
         if(!entity.duty().mayTake(Kind.SEARCH))return false;
         boolean coldCry = call.hearsColdCry(child);
         if (coldCry) {
@@ -1798,7 +1810,6 @@ public final class FamilyLife {
     /** The new mutual search is only for ordinary land families that can all move freely; independent young are never recalled.
      *  A child near in the separation sense is watched, not searched: the search starts beyond it and ends at {@link #reached}. */
     private YukkuriEntity closestSeparatedDependentChild(boolean pickupOnly) {
-        GameplayLog.limited(entity,"family","dbg.enter",30,"DBG enter pickupOnly={} ordinaryFree={} sighted={}",pickupOnly,ordinaryLandFree(entity),separation.sightedChildren());
         var candidates=new LinkedHashSet<>(level().getEntitiesOfClass(YukkuriEntity.class,
                 entity.getBoundingBox().inflate(FAMILY_SEARCH_RANGE),this::canSearchForChild));
         for(var id:separation.sightedChildren())
@@ -1807,10 +1818,8 @@ public final class FamilyLife {
         YukkuriEntity closest=null;
         double best=FAMILY_SEARCH_RANGE*FAMILY_SEARCH_RANGE;
         for(var child:candidates) {
-            GameplayLog.limited(entity,"family","dbg.cand",30,"DBG cand child={} exploring={}",child.getUUID(),child.family().exploring());
             if(child.family().exploring()&&!child.life().hasUrgentNeed())continue;
             boolean visible=separation.observeChild(child);
-            GameplayLog.limited(entity,"family","dbg.gate",30,"DBG gate visible={} near={} catchUp={} march={} acc={} due={} left={} attended={} pickup={} reunion={}",visible,FamilySeparation.near(entity,child),child.settlement().canCatchUpOnFoot(),followingOnMarch(child),separation.accountedForSearch(child,entity.duty().holds(Kind.WATCH)),separation.glassReunionDue(child),headcount().account(child.getUUID()),attendedByOther(child,visible),carry.pickupWanted(child),carry.needsReunion(child));
             if (!pickupOnly && !reached(child) && call.hearsColdCry(child)) return child;
             if(pickupOnly&&(!visible||!entity.hasLineOfSight(child)||!carry.pickupWanted(child)))continue;
             if(visible&&!carry.pickupWanted(child)&&!carry.needsReunion(child)
@@ -1824,7 +1833,6 @@ public final class FamilyLife {
                        ||headcount().account(child.getUUID())==Headcount.Account.LEFT_RETURN
                        ||attendedByOther(child,visible)))continue;
             var at=separation.lastSeen(child);
-            GameplayLog.limited(entity,"family","dbg.glass",30,"DBG child={} visible={} at={} pickupOnly={} due={} accounted={} apart={}",child.getUUID(),visible,at,pickupOnly,separation.glassReunionDue(child),separation.accountedForSearch(child,entity.duty().holds(Kind.WATCH)),separation.describe());
             if(at==null)continue;
             double distance=entity.distanceToSqr(visible?child.position():at);
             if(distance<best){closest=child;best=distance;}

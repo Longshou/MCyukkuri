@@ -238,7 +238,7 @@ final class YukkuriGoals {
             { setFlags(delegate.getFlags()); }
             @Override public boolean canUse() {
                 return !(walks && owner.pet().care().walk().towed()) && !(basic && (owner.duty().claimed() || owner.family().claimHomeWatch()
-                        || owner.family().stockedChildMealDue())) && delegate.canUse();
+                        || owner.family().stockedChildMealDue() || owner.family().glassReunionDue())) && delegate.canUse();
             }
             @Override public boolean canContinueToUse() { return !(walks && owner.pet().care().walk().towed()) && delegate.canContinueToUse(); }
             @Override public boolean isInterruptable() { return delegate.isInterruptable(); }
