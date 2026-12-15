@@ -48,5 +48,7 @@ class AskLedgerTest {
         assertTrue(ledger.retryable(other, second));
         ledger.settle(other, "safe");
         assertFalse(ledger.retryable(other, second));
+        ledger.resumed(other, second);
+        assertTrue(ledger.outcome(second).endsWith("/LOST"));
     }
 }

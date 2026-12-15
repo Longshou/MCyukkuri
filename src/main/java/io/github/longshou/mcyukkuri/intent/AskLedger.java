@@ -100,7 +100,7 @@ public final class AskLedger {
 
     /** A new run of an accepted ask begins after an unsuccessful one: its end is told again. */
     public void resumed(String incident, UUID helper) {
-        var i = find(incident);
+        var i = open.get(incident);
         if (i != null) i.ended.remove(helper);
     }
 
@@ -111,7 +111,7 @@ public final class AskLedger {
                 .map(Decision::helper).toList();
     }
 
-    /** The helper's run of the asked intent is over ({@code result}); it does not take this incident up again. */
+    /** Records the outcome of the helper's run of the asked intent. */
     public void ended(String incident, UUID helper, String result) {
         var i = find(incident);
         if (i != null) i.ended.putIfAbsent(helper, result);
