@@ -86,7 +86,8 @@ class PoolCase(unittest.TestCase):
 
 def ready_vm(name, verified_ago=400):
     now = time.time()
-    return {'name': name, 'kind': 'l4', 'ready': True, 'created_at': now - 3000, 'idle_since': now - 400,
+    return {'name': name, 'kind': 'l4', 'ready': True, 'runner_version': pool.RUNNER_VERSION,
+            'runner_hash': pool.RUNNER_HASH, 'created_at': now - 3000, 'idle_since': now - 400,
             'idle_limit_s': 720, 'last_verified_at': now - verified_ago}
 
 
@@ -320,7 +321,7 @@ class DemoRecoveryTests(PoolCase):
         real_sleep = time.sleep
         with patch.object(pool, 'git', fake_git), \
                 patch.object(pool, 'choose_machine', lambda kind, machine: 'l4'), \
-                patch.object(pool, 'acquire_job_slot', lambda *a, **k: {'name': 'mcy-tpool-l4-a', 'ready': True, 'runner_version': pool.RUNNER_VERSION}), \
+                patch.object(pool, 'acquire_job_slot', lambda *a, **k: {'name': 'mcy-tpool-l4-a', 'ready': True, 'runner_version': pool.RUNNER_VERSION, 'runner_hash': pool.RUNNER_HASH}), \
                 patch.object(pool, 'get_usage', lambda env=None: {'balance': None, 'rate_per_hr': None, 'raw': ''}), \
                 patch.object(pool, 'update_job', lambda *a, **k: None), \
                 patch.object(pool, 'mark_verified', lambda *a, **k: None), \
@@ -374,7 +375,7 @@ class DemoRecoveryTests(PoolCase):
         live_topics = []
         with patch.object(pool, 'git', fake_git), \
                 patch.object(pool, 'choose_machine', lambda kind, machine: 'l4'), \
-                patch.object(pool, 'acquire_job_slot', lambda *a, **k: {'name': 'mcy-tpool-l4-a', 'ready': True, 'runner_version': pool.RUNNER_VERSION}), \
+                patch.object(pool, 'acquire_job_slot', lambda *a, **k: {'name': 'mcy-tpool-l4-a', 'ready': True, 'runner_version': pool.RUNNER_VERSION, 'runner_hash': pool.RUNNER_HASH}), \
                 patch.object(pool, 'list_sessions', lambda env=None: (True, 'mcy-tpool-l4-a\tRUNNING', {'l4': ['mcy-tpool-l4-a']})), \
                 patch.object(pool, 'get_usage', lambda env=None: {'balance': None, 'rate_per_hr': None, 'raw': ''}), \
                 patch.object(pool, 'update_job', lambda *a, **k: None), \
@@ -406,7 +407,7 @@ class DemoRecoveryTests(PoolCase):
 
         with patch.object(pool, 'git', fake_git), \
                 patch.object(pool, 'choose_machine', lambda kind, machine: 'l4'), \
-                patch.object(pool, 'acquire_job_slot', lambda *a, **k: {'name': 'mcy-tpool-l4-gone', 'ready': True, 'runner_version': pool.RUNNER_VERSION}), \
+                patch.object(pool, 'acquire_job_slot', lambda *a, **k: {'name': 'mcy-tpool-l4-gone', 'ready': True, 'runner_version': pool.RUNNER_VERSION, 'runner_hash': pool.RUNNER_HASH}), \
                 patch.object(pool, 'list_sessions', lambda env=None: (True, '', {})), \
                 patch.object(pool, 'get_usage', lambda env=None: {'balance': None, 'rate_per_hr': None, 'raw': ''}), \
                 patch.object(pool, 'update_job', lambda *a, **k: None), \
@@ -663,7 +664,7 @@ class TransportFallbackTests(PoolCase):
         patches = [
             patch.object(pool, 'git', fake_git_for_smoke),
             patch.object(pool, 'acquire_job_slot',
-                         lambda *a, **k: {'name': 'mcy-tpool-highmem-a', 'ready': True, 'runner_version': pool.RUNNER_VERSION}),
+                         lambda *a, **k: {'name': 'mcy-tpool-highmem-a', 'ready': True, 'runner_version': pool.RUNNER_VERSION, 'runner_hash': pool.RUNNER_HASH}),
             patch.object(pool, 'get_usage', lambda env=None: {'balance': None, 'rate_per_hr': None, 'raw': ''}),
             patch.object(pool, 'update_job', lambda *a, **k: None),
             patch.object(pool, 'mark_verified', lambda *a, **k: None),
@@ -919,6 +920,82 @@ class AllocationTests(PoolCase):
             with self.assertRaises(KeyboardInterrupt):
                 pool.acquire_job_slot_auto('demo', 'job-auto-3', 'auto-queue')
         self.assertGreaterEqual(len(sleeps), 2)
+
+
+class RunnerHashAndPoolHygieneTests(PoolCase):
+    def test_runner_hash_change_triggers_warm_vm_reupload(self):
+        vm = ready_vm('mcy-tpool-highmem-a')
+        vm['kind'] = 'highmem'
+        vm['runner_hash'] = '0000000000000000'
+        self.seed([vm])
+        uploads = []
+
+        def fake_exec(session_name, code, timeout=60, env=None, stream=False):
+            if 'pid_file' in code:
+                return 0, '', {'pid': 6161}
+            if 'b64' in code:
+                return 0, '', {'offset': 0, 'b64': '', 'done': {'exit_code': 0}, 'alive': False, 'partial': []}
+            if 'split_for_download' in code:
+                return serve_manifest(code, remote_tars(self.root, {'download.tar.gz': {'colab_result.json': b'{"smoke_exit_code": 0}'}}))
+            return 0, '', {'ok': True}
+
+        def fake_run_colab(*args, capture=False, check=True, env=None, timeout=None):
+            if args[0] == 'download':
+                tar_path = remote_tars(self.root, {'download.tar.gz': {'colab_result.json': b'{"smoke_exit_code": 0}'}})['download.tar.gz']
+                Path(args[4]).write_bytes(tar_path.read_bytes())
+            return subprocess.CompletedProcess(args, 0, '', '')
+
+        def fake_git(tree, *command):
+            return '0' if command[:1] == ('rev-list',) else 'e' * 40
+
+        common_patches = [
+            patch.object(pool, 'git', fake_git),
+            patch.object(pool, 'get_usage', lambda env=None: {'balance': None, 'rate_per_hr': None, 'raw': ''}),
+            patch.object(pool, 'exec_snippet', fake_exec),
+            patch.object(pool, 'run_colab', fake_run_colab),
+            patch.object(pool, 'upload_pool_scripts', lambda s, env=None: uploads.append(s)),
+        ]
+        with contextlib.ExitStack() as stack:
+            for p in common_patches:
+                stack.enter_context(p)
+            pool.run_pooled_job(self.root / 'source', 'smoke', 'highmem', {'scenes': ['x']},
+                                self.root / 'stage', extract_to=self.root / 'extract1', timeout=30.0, label='hash-1')
+        self.assertEqual(uploads, ['mcy-tpool-highmem-a'])
+        saved = self.state()['sessions']['mcy-tpool-highmem-a']
+        self.assertEqual(saved['runner_hash'], pool.RUNNER_HASH)
+
+        # Second run sees matching runner_hash and skips re-upload.
+        uploads.clear()
+        with contextlib.ExitStack() as stack:
+            for p in common_patches:
+                stack.enter_context(p)
+            pool.run_pooled_job(self.root / 'source', 'smoke', 'highmem', {'scenes': ['x']},
+                                self.root / 'stage2', extract_to=self.root / 'extract2', timeout=30.0, label='hash-2')
+        self.assertEqual(uploads, [])
+
+    def test_prune_stale_pool_files_removes_dead_locks_and_temps_keeps_live(self):
+        pdir = pool.POOL_DIR
+        pdir.mkdir(parents=True, exist_ok=True)
+        for keep in ('state.json', 'pool.lock', 'watchdog.lock', 'watchdog.log',
+                     'rpc-live-vm.lock', 'setup-live-vm.lock'):
+            (pdir / keep).write_text('keep\n', encoding='utf-8')
+        dead_rpc = pdir / 'rpc-dead-vm.lock'
+        dead_setup = pdir / 'setup-dead-vm.lock'
+        dead_tmp = pdir / '_rpc_999999_deadbeef.py'
+        dead_run = pdir / '_run_job_999999_cafebabe.py'
+        live_tmp = pdir / f'_rpc_{os.getpid()}_12345678.py'
+        for f in (dead_rpc, dead_setup, dead_tmp, dead_run, live_tmp):
+            f.write_text('x\n', encoding='utf-8')
+
+        with patch.object(pool.server, 'process_started', lambda pid: 12345 if pid == os.getpid() else None):
+            removed = pool.prune_stale_pool_files({'live-vm'})
+
+        self.assertEqual(removed, 4)
+        for gone in (dead_rpc, dead_setup, dead_tmp, dead_run):
+            self.assertFalse(gone.exists(), gone.name)
+        for kept in ('state.json', 'pool.lock', 'watchdog.lock', 'watchdog.log',
+                     'rpc-live-vm.lock', 'setup-live-vm.lock', live_tmp.name):
+            self.assertTrue((pdir / kept).exists(), kept)
 
 
 if __name__ == '__main__':

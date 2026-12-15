@@ -248,19 +248,18 @@ def cmd_start(args):
         git(MAIN, 'worktree', 'add', '-b', name, str(wt), 'origin/main')
     brief = MAIN / '.local/refactor/briefs' / f'{name}.md'
     if not args.docs and not brief.exists():
-        art = ('Art / motion: role file `docs/roles/art.md` (storyboard or concept from the image liaison first, visual review by '
-               'another agent, previews under `.local/previews/`).\n') if args.art else ''
+        art = ('Art / motion: role file `docs/roles/art.md` (self-check offline, then register previews via '
+               '`preview.py faces|video|viewer` under `.local/previews/`).\n') if args.art else ''
         brief.parent.mkdir(parents=True, exist_ok=True)
         brief.write_text(
             f'# {name} — {args.title}\n\n'
-            f'Worktree `F:/yukkuri/.worktrees/{name}`. Role: (TODO: coder / art / ...). Read `F:/yukkuri/AGENTS.md`, your role file under `docs/roles/` and the model notes in `.local/refactor/model-notes/`.\n'
+            f'Worktree `F:/yukkuri/.worktrees/{name}`. Role: (TODO: coder / art). Read `F:/yukkuri/AGENTS.md`, `docs/roles/<role>.md` and `.local/refactor/model-notes/`.\n'
             f'Owner files: {args.files}\n'
             f'{art}\n'
             '## Goal\n\n(TODO)\n\n'
             '## User words\n\n(TODO: verbatim acceptance wording)\n\n'
-            '## Hard gates (fail the package)\n\n- (TODO: deaths, drownings, new loops, ...)\n\n'
-            '## Reported only\n\n- (TODO)\n\n'
-            '## Scenes\n\n- (TODO: scene IDs and where to find them)\n', encoding='utf-8', newline='\n')
+            '## Hard gates\n\n- (TODO: FLOOR / deaths / loops / conservation)\n\n'
+            '## Scenes\n\n- (TODO: scene IDs)\n', encoding='utf-8', newline='\n')
         print(f'brief skeleton: {brief}')
     entries[name] = {'title': args.title, 'files': args.files, 'started': time.strftime('%Y-%m-%dT%H:%M'),
                      'kind': 'docs' if args.docs else 'code' if args.code else 'art' if args.art else 'full'}

@@ -51,3 +51,4 @@
 - **赌气／抱怨／拒绝台词过短**：赌气（`sulk`）或抱怨不能只有一个「哼」或单字拟声，要写出符合当下处境与性格的完整心情。
 - **改了日文未重录或漏改映射**：改动 `japanese` 后必须用 `--ids-json` 重跑 `build_aquestalk_dialogue.py` 再导出；新增事件忘记在 `situation.json.events[]` 登记或忘记从 `status/Reactions` 等调用点接回，会导致 `check_speech_corpus.py` 或 `check_dialogue_live.py` 报错。
 - **破坏既有格式或覆盖手改文件**：禁止用 `scripts/build_speech_tiers.py` 覆写 `speech-tiers.json`，也不要把整份 `situation.json` 重新格式化。
+- **核对从代码出发、不硬借错句**：梳理或修改台词时从代码调用点追到语料，不从台词表反推；缺合适台词保持安静，不硬借语境不符的现成句；映射问题修在共用层，不在单个场景打补丁。

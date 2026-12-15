@@ -1203,14 +1203,21 @@ def _den_family_verify(log):
     focus = events(mother, 'emotion', r'mourn focus target=remains distance=(\S+) approach=true pull=(\S+) yawError=(\S+)')
     if len(focus) != 1:
         return f'den family: expected one maternal approach to the remains, saw {focus}'
-    distance, _, yaw_error = map(float, focus[0][1])
+    distance, pull, yaw_error = map(float, focus[0][1])
     if not (0 < distance <= 6 and yaw_error <= 15):
         return f'den family: maternal approach started at {distance} blocks with yaw error {yaw_error}'
-    end = events(mother, 'emotion', r'mourn approach ended result=(?:arrived|blocked|timeout) distance=(\S+) yawError=(\S+)')
+    end = events(mother, 'emotion', r'mourn approach ended result=(arrived|blocked|timeout) distance=(\S+) yawError=(\S+)')
     if len(end) != 1:
         return f'den family: expected one approach ending, saw {end}'
-    remaining, yaw_error = map(float, end[0][1])
-    if not (0 <= remaining < distance and yaw_error <= 15):
+    result, remaining_text, yaw_error_text = end[0][1]
+    remaining, yaw_error = float(remaining_text), float(yaw_error_text)
+    # FamilyTableau.slot holds within 1 block of the ring: half of each 0.8-wide adult, a 0.3 gap, and the pull offset.
+    # The logged pull rounds to hundredths (at most 0.005 * 1.4 blocks), with a little room for float body widths.
+    ring = 0.4 + 0.4 + 0.3 + (1 - pull) * 1.4
+    # GriefFocus can log the arrival after the mother finishes turning in place.
+    held = result == 'arrived' and remaining == distance and abs(distance - ring) <= 1.007001
+    closed = (0 <= remaining < distance) or held
+    if not (closed and yaw_error <= 15):
         return f'den family: mother went from {distance} to {remaining} blocks with final yaw error {yaw_error}'
     # The family tableau (family/FamilyTableau): only a pull of 0.35 or more walks to the body.
     if any(float(m[1]) < .35 for m in re.finditer(r'\[emotion\][^\n]* mourn focus [^\n]* approach=true pull=(\S+)', log)):
@@ -1218,9 +1225,10 @@ def _den_family_verify(log):
 
     outings = events(mother, 'forage', r'begin role=FAMILY phase=OUT\b')
     departures = [tick for tick, _ in outings if tick > death_tick]
-    if any(tick < death_tick for tick, _ in outings):
-        # The same outing can resume gathering if she already reached the food when grief paused it.
-        departures += [tick for tick, _ in events(mother, 'forage', r'goal active phase=(?:OUT|GATHER)\b') if tick > death_tick]
+    before_death = {tick for tick, _ in outings if tick < death_tick}
+    # ForageTrip logs elapsed from the start of this outing, including time spent paused by grief.
+    resumes = events(mother, 'forage', r'goal active phase=(?:OUT|GATHER|BACK) reason=\S+ carried=\d+ elapsed=(\d+)\b')
+    departures += [tick for tick, (elapsed,) in resumes if tick > death_tick and tick - int(elapsed) in before_death]
     departures.sort()
     if not departures:
         return 'den family: mother did not start or resume an outing after father death'
@@ -1231,15 +1239,20 @@ def _den_family_verify(log):
 
     deposits = events(mother, 'forage', rf'deposit home={re.escape(homes[0])} moved=[1-9]\d*\b')
     if not any(tick > departures[0] for tick, _ in deposits):
+        returns = events(mother, 'forage', r'end ok=false phase=BACK reason=(stuck_home|no_route_home) role=FAMILY gathered=\d+ carried=[1-9]\d*\b')
+        route_failures = [reason for tick, (reason,) in returns if tick > departures[0]]
+        if route_failures:
+            return f'den family: mother failed to deposit after return route failure: {route_failures[-1]}'
         return 'den family: no positive deposit from the mother after her departure'
     if not any(tick > death_tick for tick, _ in events(child, 'meal', r'swallowed item=\S+')):
         return 'den family: child did not eat after father death'
-    # The young grieves its father before it complains about the corpse smell: the complaint may only start after the
-    # course fades (mind/EmotionCourse.mourning() is false from there on).
+    # The child may smell the remains before recognizing its father. The immunity lasts from grief onset until fading.
+    onset = [tick for tick, _ in events(child, 'emotion', rf'course begun kind=grief [^\n]*\babout={father}\b')]
     complaints = [tick for tick, _ in events(child, 'cannibal', r'started mode=AVOID\b')]
     faded = [tick for tick, _ in events(child, 'emotion', r'course stage kind=grief stage=fading\b')]
-    if complaints and (not faded or complaints[0] < faded[0]):
-        return f'den family: child complained about the smell at {complaints[0]} before its grief faded at {faded}'
+    for tick in complaints:
+        if any(start <= tick and not any(start <= end <= tick for end in faded) for start in onset):
+            return f'den family: child complained about the smell at {tick} during grief'
     return None
 
 

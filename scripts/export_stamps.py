@@ -27,12 +27,6 @@ TEXT_FINGERPRINT_EXTS = {'.json', '.py', '.bbmodel'}
 CODE_EXTS = {'.py', '.cjs', '.mjs', '.js', '.java'}
 BUCKET_LIMIT = 64
 
-READONLY_ROWS = {
-    'library-validation', 'prop-mesh-lint', 'face-fit', 'presentation-data',
-    'asset-index', 'presentation-literal', 'face-layer-lint',
-    'source:art/props/family-life/stem_growth.py',
-}
-
 # Rows whose scripts dynamically load modules/scripts that static AST/regex scans miss.
 EXTRA_CODE = {
     'human-world': (
@@ -1070,8 +1064,6 @@ def _row_slices(root, row, snap):
 def _extra_outputs(root, row, snap, outputs_map):
     """Non-ledger output file paths owned by this row."""
     ident = row['id']
-    if ident in READONLY_ROWS:
-        return []
     if row['path'] == LORE + '/author.py':
         cfg = snap.read_json(LORE + '/recipe.json') or {}
         sel = cfg.get('export_families', {}).get(ident, {})

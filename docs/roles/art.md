@@ -1,48 +1,28 @@
 # 美术与动作制作者
 
-适用于模型、贴图、道具、动作片段与表情的制作者。通用规则见 [AGENTS.md](../../AGENTS.md)；造型与动作约束（无脖子圆球、俯仰与横滚合计约 12°）见[制作约定](../../standards/yukkuri-library/AGENTS.md)；动作接进玩法代码时同样遵守 [coder.md](coder.md) 的红线；碰辫子或其他种族发束的动作、接触与持物按[辫子动作制作技能](../../standards/yukkuri-library/BRAID.md)做，并把新经验补回该页；给动作片段、演出行写表情或选脸按[表情与动作适配技能](../../standards/yukkuri-library/FACE-MOTION.md)做，并把新经验补回该页。
+适用于模型、贴图、道具、动作片段与表情；通用原则见 [AGENTS.md](../../AGENTS.md)，造型约束见[制作约定](../../standards/yukkuri-library/AGENTS.md)，辫子动作见[辫子制作](../../standards/yukkuri-library/BRAID.md)，动作选脸见[表情与动作适配技能](../../standards/yukkuri-library/FACE-MOTION.md)；接入玩法代码时同步遵守 [coder.md](coder.md)。
 
 ## 复用与资源
 
-- 模型精修以实际观看效果为准。先对照 Wiki、设定与原版，找出影响角色辨识、轮廓或材质的具体问题。同机位比较后，只保留能看出改善的改动。主动修正原版和候选里看得见的问题，可按设定自由补充能突出角色特点的细节。换发型或头饰时，从低机位检查佩戴处在静止和动作中的贴合，兼顾猫耳等相邻部位。
-
-- 新做或替换美术前先在[素材目录](../../art/CATALOG.md)按类查现有素材，并查 `.local/previews/`（含 Codex 试画页 `codex-image-trial/`）与 `.local/refactor/reports/` 里已做过的探索；能复用就复用（在代码里变化尺寸、覆盖或配色），新增素材在 `art/catalog.json` 归类后重建目录。
-- 打包资源只在 `src/main/resources/`，模组声明模板在 `src/main/templates/`；参考图、预览和标准素材库不复制进运行资源。
-- `standards/yukkuri-library/` 是制作源，`art/source/` 是游戏选用快照，`art/runtime-sources.json` 登记对应关系。改模型先改制作源再导出，换用素材同步登记。
-- 专用道具使用符合含义的美术，需替换的占位登记在[待办](../TODO.md#玩法待办)。新做的方块、模型、物品与现有物品风格一致，不用过于现代的物件，优先原版 Minecraft 的建筑与道具。原版方块拼不出像样的家具或摆设（长椅、摊位、垃圾桶这类）时，直接做专用方块或模型，不用简陋的拼装体。
-- 油库里没有手，只能嘴叼、推、压、堆（有辫子的种族加上辫子）；油库里做出的东西不得有绳结、捆扎、缝制或削制的工具痕迹，捡来的材料保持原样。
+- 先查[素材目录](../../art/CATALOG.md)与 `.local/previews/` 避免重做，能复用则复用；改模型改制作源（`standards/yukkuri-library/`）并导出至 `art/`／`src/main/resources/`，不手改生成输出，参考图不打进运行包。
+- 油库里没有手，造物不带绳结、缝制或工具痕迹；专用物件风格与现有方块／物品一致。
 
 ## 道具网格硬规则
 
-- 贴图采样不落纹素边界：面在某一轴收缩为常数时 UV 取纹素中心（k+0.5），不取整数；整数 UV 只用于跨纹素渐变的端点。
-- 同一平面不叠面：同向或反向共面且面积重叠的面只留一张；相邻部件至少错开 0.05 单位，单面薄片只画一份并由无背面剔除渲染显示背面。
-- 地面与邻格边界不贴面：放在地面的方块不生成 y=0 朝下的底面，也不在外轮廓邻格平面贴面；盒子开口不得留在可见缝隙处。
-- 脸部槽位分层：表情的眼、眉、嘴、腮红、泪、嘴部效果在同一曲面上，墨迹重叠只靠 `Skin.java` 的 `FACE_LAYERS` 分层（眉与嘴最底，其上依次眼、腮红、泪、嘴部效果）；新增槽位或改几何偏移、部件贴图后跑 `scripts/check_face_layers.py --check`（见[脚本说明](../../scripts/README.md)）。
-- 脸部部件统一标准：全库表情的五官部件遵循 `standards/yukkuri-library/tools/face_palette.py` 的唯一色板与规则，由 `scripts/check_face_parts.py` 把关——全部像素仅用 `alpha ∈ {0, 255}`（游戏用 `entityCutoutNoCull`，半透明会被画成实色）；眉毛 1 像素无 2×2 块、落于避开刘海的 `17×6` 下带 `y ∈ [2, 5]`、左右镜像无几何偏移，平静眉用短小微斜无双端下弯造型、担心眉用单调斜线（不与闭眼弧同形），按情绪分平和／生气大哭两档并由 `character_appearance.py` 按各种族主发色同色系加深重着色；腮红统一一套 `7×3`（17 px）左右镜像椭圆、零 `geometry_offsets`，分普通桃色 `#f4bda4`、开心粉 `#edada6`、害羞深红 `#e4867e`/`#d46c68` 与无腮红；嘴部画在 `14×12` 网格、1 像素描边，柔和的小嘴用暖褐 `#805044`（同旧版普通、噗咕、生气），大张嘴用深褐 `#48352e`；眼泪统一带描边青色实色泪 `#97bac7`/`#bee0e4`/`#fff8e9`；口水统一细青色 `#71999d`/`#d8f5f1` 无深褐描边；闭眼微笑统一 1 像素细弧，紧闭挤眼统一上下等粗 1 像素对称折线，情绪大眼保持 `11×11` 并补全描边。部件身份与语义契约登记在 `standards/yukkuri-library/expressions/parts/catalog.json`（可读 ID、`fits`／`intensity`／`forbid`，不可写进基线）。替换、重画、新增或复用部件，或改动表情注册表 `tags`／`intensity` 前，先在完整（非 `--code`）工作树运行 `<py> scripts/face_part_impact.py <部件|哈希前缀|表情>` 看清影响的行、语义 ID、片段、状态、梯子、Java 调用点与派生表情；交接前通过 `scripts/check_face_parts.py --check`，并用 `<py> scripts/face_part_impact.py --changed origin/main --preview <主题> --before-rev origin/main --decision <要用户决定什么>` 生成灵梦＋魔理沙改前／改后页。
+- 贴图采样取纹素中心（k+0.5），不落整数边界（跨纹素渐变端点除外）；不叠面，相邻部件至少错开 0.05 单位；地面方块不画朝下 y=0 底面、不在邻格平面贴面。
+- 脸部槽位叠层只靠 `Skin.java` 的 `FACE_LAYERS`，改后跑 `<py> scripts/check_face_layers.py --check`。
+- 脸部五官部件统一遵循 `standards/yukkuri-library/tools/face_palette.py`（纯 `alpha` 0 或 255、1 像素无 2×2 眉毛、统一腮红与唇线），身份契约记在 `standards/yukkuri-library/expressions/parts/catalog.json`；改动前跑 `<py> scripts/face_part_impact.py <部件|表情>`，交接前跑 `<py> scripts/check_face_parts.py --check`。
 
 ## 方向先行
 
-- 先定结构、数值和素材清单，再制作；最后只给用户看一张当前预览，不给用户看量尺表。
-- 分镜与概念先行：新动作先出 8 格分镜（以本项目模型为参考，只作意图：节拍、弧线、节奏；长度、角度、接触来自真实模型与检查），新道具、贴图、物件先出概念图或四视图定方向。分镜与概念图由生图专员交付到 `.local/generated-images/<主题>/`，经美术裁定后才用（规则见 [image-liaison.md](image-liaison.md)）；制作者只用交付物，按 `handoff.md` 与裁定意见避开不能照搬的地方，`<图>.sent/` 里是实际发出的参考；缺交付物就在报告里向总负责人要，不自己跑生图。
-- 先粗后细：新动作或新行为先做能跑的粗版，尽早截图（或录像）对照用户原话审过方向，再细化；不要做完全部细节才第一次看画面。中间轮次用离线渲染条与网页预览迭代；游戏内截图（`capture_museum.py`／`capture_review.py`）只在最后一轮做，确认真实场景里的接触、遮挡与观察点。造型、表情、外观等审美类改动：概念图认可后先在一个代表形态的真实模型上出粗样，美术裁定代理认可再铺到全部形态与片段。
-- 用户先认可再铺开：要改多个形态、牵动大量导出文件的改动（如头发、辫子、身体比例），第一轮只改一个代表形态的制作源，出模型和几段基本动作（待机、走、最容易暴露问题的那段）的预览，登记“待你查看”，停手等用户认可；不重导其他形态、不改下游文件。用户认可后再全量铺开与导出；不认可就按备注改粗样，不铺开。
-- 替换已在用的美术：先在同一场景、同一视角出新旧对比预览（静图或录像），美术裁定代理看过决定换才替换。
-- 成批调整先规划：成批改表情或动作前，逐条列出每处保留、调整或替换什么及理由；表达情绪所需的表情不为检查器指标删除、合并或替换，只调时长与过渡。
-- 只做玩家实际看得到的视角：预览与自查只覆盖物件在游戏里真实出现的方式（手持、物品栏、展示框、掉落物、放置后的方块），不为玩家看不到的角度（如不能放置的物品的俯视）出图或修细节。
+- **先粗后细**：新模型与动作先出粗版，离线自查结构与接触再细化；**多形态改动先改 1 个代表形态**，登记「待你查看」获用户通过后再全量铺开。
+- 替换已在用的美术须出同视角新旧对比，先获用户通过再替换；只做玩家实际看得到的视角细节。
 
-## 交付与审图
+## 交付与检查
 
-- 白天模式（见 [lead.md](lead.md#派活) 演出把关）：本节的美术裁定、另一代理审图与 `capture_review.py` 改由用户在「待你查看」判定，制作者自己的离线渲染自查照做。
-
-- 美术裁定：概念图、分镜、新旧对比与美术取舍由美术裁定代理（[art-arbiter.md](art-arbiter.md)）裁定，不再等用户；用户试玩认可仍是完成标准。动作类包合入前，被测场景的录像交美术裁定代理看，它点头才合入。
-- 可见动作的交付：真实片段的离线渲染条与分镜节拍并排；`scripts/capture_museum.py` 截图联系表按实际大小看接触、穿模和观察点可读性，并由另一个代理对照用户原话审图后才能合入。每轮出图由另一个代理独立审图，作者自评不能代替。一条命令出审图：`<py> .local/tools/capture_review.py --worktree <工作树> <场景> --criteria <用户原话或文件> [--beats 节拍文件]`（截图后由视觉模型按全分辨率帧对照原话与固定检查，默认 DeepSeek，`MCY_VISION_MODEL` 可改；写 `.local/reports/capture-review/`；身体／动作问题退出 1，取景问题单列，审核错误退出 2）。
-- 给用户看的动作预览只用直接播放或录像：正对模型的机位，片段按实际速度连续播放；不给用户看拼帧、渲染条或联系表（那些只作自查）。新旧对比页同时播放的运行模型不超过两个，要并排更多就改成录像，页面须流畅可看。
-- 给用户看的表情或动作改前／改后对比页只能用 `<py> scripts/preview.py faces|video`（默认灵梦＋魔理沙、支持 `--before-rev` 与 `--decision`）生成，不得手写对比页；表情对比页每一项的判定控件上方会印出 `用在：…`，写明该表情的描述、使用它的演出行／语义条目、全部使用处数与它替代的旧脸。
-- 新预览用 `<py> scripts/preview.py`（用法见[脚本说明](../../scripts/README.md)）输出 `.local/previews/<主题>/` 并自动登记总入口；新动作以 `viewer <主题> --model <形态> --clip <片段> --decision <要用户决定什么>` 生成一个打开即播放的真实运行模型链接交给用户，并登记待查看。其他需用户决定的预览也带 `--decision`。登记美术、建模、表情与动作卡片时用 `--by "<模型> · <推理强度>"` 写明负责的模型与推理强度（`preview.py faces|video --by` 与 `face_part_impact.py --preview --by` 会传入卡片的 `负责：…` 一行）。同主题只留当前预览，不删制作输入、当前模型或原始参考图。改模型后出一张当前预览并贴在回复中。
-
-## 命令与文件
-
-- 动作包只用仓库命令（`export.py motion`、`preview.py`、`pose_check.py`、`capture_review.py`、`safe_edit.py`）；`export.py motion` 导出后执行身体硬错误门槛，`--check` 对现有导出执行同样门槛，检查范围与缺证据处理见[脚本说明](../../scripts/README.md)。命令做不到的步骤补成命令选项，不写一次性脚本。生成脚本和模板留在原制作目录。认可集合和文件指纹由制作源登记保存。
-- 生成文件冲突先合并制作源（动作源 motions／variants／lore／recipe.json、author.py、motion_corrections.json；语言按键、台词按行 ID 合并）再重建受影响输出，不手工合并生成文件。
-- 目录与文件用稳定英文 ID 命名，不用“最终版／新版2”；当前导出放 `assembled/`，待确认方案放 `drafts/<主题>/`，被替代方案直接删除、不设 `archive/`；同包脚本留包内，跨目录脚本放 `scripts/` 并登记其 README；`standards/yukkuri-v1/` 仍被读取。
-- 报告、提交与范围同 [coder.md](coder.md#5-工作守则) 的工作守则。
+- 废除多余的生图／裁定中间关卡：作者通过离线渲染条、`export.py motion` 与 `pose_check.py` 自查无穿模、浮空与硬错误后，**直接登记到「待你查看」由用户判定**。
+- 动作包使用 `<py> scripts/export.py motion <片段> --beats F --model M [--contact TOL]` 与 `scripts/export.py --changed origin/main --write`，合并前确保 `export.py --check` 与 `gates.py --changed origin/main` 全通过；生成文件冲突只合并制作源再重导。
+- **登记命令**（必须用标准生成器，带 `--decision` 与 `--by "<模型> · <推理强度>"`）：
+  - 表情／部件对比：`<py> scripts/preview.py faces <主题> --before-rev origin/main --decision "<看什么>" --by "<模型> · <推理强度>"`（或 `face_part_impact.py --changed origin/main --preview <主题> --before-rev origin/main --decision ... --by ...`）
+  - 动作对比或预览：`<py> scripts/preview.py video <主题> ... --decision "<看什么>" --by ...` 或 `preview.py viewer <主题> --model <形态> --clip <片段> --decision "<看什么>"`
+- 报告与范围同 [coder.md](coder.md#5-工作守则)。

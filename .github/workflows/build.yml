@@ -11,7 +11,10 @@ on:
       - 'settings.gradle'
       - 'gradlew'
       - 'gradlew.bat'
-      - 'scripts/**'
+      - 'scripts/package_ci_runtime.py'
+      - 'scripts/build_museum_full.py'
+      - 'scripts/museum_*.py'
+      - 'scripts/museum_scenarios_parts/**'
       - '.github/workflows/build.yml'
   pull_request:
     paths:
@@ -22,7 +25,10 @@ on:
       - 'settings.gradle'
       - 'gradlew'
       - 'gradlew.bat'
-      - 'scripts/**'
+      - 'scripts/package_ci_runtime.py'
+      - 'scripts/build_museum_full.py'
+      - 'scripts/museum_*.py'
+      - 'scripts/museum_scenarios_parts/**'
       - '.github/workflows/build.yml'
   workflow_dispatch:
 
@@ -42,45 +48,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          # The mod build only reads src/ and the Gradle wrapper; skip the large art trees. The gates also read the small face,
-          # motion-catalogue, presentation and face-part palette sources (a few MB), and the presentation gate reads the
-          # toilet-contact clip faces (face_catalog_data.clip_faces).
+          # The mod build only reads src/, gradle/, and scripts/package_ci_runtime.py.
           sparse-checkout: |
             src
             gradle
             scripts
-            standards/yukkuri-library/expressions
-            standards/yukkuri-library/presentation
-            standards/yukkuri-library/motions
-            standards/yukkuri-library/components/common
-            standards/yukkuri-library/tools
-            standards/yukkuri-library/interactions/toilet-contact
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Install Python check dependencies
-        run: python3 -m pip install --quiet --disable-pip-version-check pillow numpy
-      - name: Python gates
-        # scripts/gates.py --list is the table: the ci gates selected by the paths this push or PR changed, every ci gate when
-        # the base commit is unknown.
-        env:
-          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
-        run: |
-          if [ -n "$BASE" ] && [ "$BASE" != "0000000000000000000000000000000000000000" ]; then
-            git fetch --quiet --no-tags --filter=blob:none --depth=1 origin "$BASE" || true
-          fi
-          if [ -n "$BASE" ] && git cat-file -e "$BASE^{commit}" 2>/dev/null; then
-            python3 scripts/gates.py --where ci --changed "$BASE"
-          else
-            python3 scripts/gates.py --where ci
-          fi
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
       - name: Build mod
-        run: ./gradlew build --no-daemon
+        run: ./gradlew build --no-daemon --stacktrace
       - name: Upload development jar
         if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4

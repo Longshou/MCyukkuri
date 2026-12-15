@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.intent;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Function;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -9,8 +10,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** An accepted ask whose run ran out of ways is offered again, bounded, only for facts no failed run had; success, refusal and cut-off runs never are. */
 class AskLedgerTest {
+    @SuppressWarnings("rawtypes")
+    private static final Function NO_INTENT = body -> null;
+
+    @SuppressWarnings("unchecked")
     private static Ask ask(UUID requester, UUID helper, String incident) {
-        return new Ask(requester, helper, body -> null, incident);
+        return new Ask(requester, helper, NO_INTENT, incident);
     }
 
     private static final Object HERE = List.of("here"), THERE = List.of("there"), FAR = List.of("far");
