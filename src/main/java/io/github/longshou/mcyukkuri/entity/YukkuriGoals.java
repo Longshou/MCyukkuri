@@ -238,9 +238,12 @@ final class YukkuriGoals {
             { setFlags(delegate.getFlags()); }
             @Override public boolean canUse() {
                 return !(walks && owner.pet().care().walk().towed()) && !(basic && (owner.duty().claimed() || owner.family().claimHomeWatch()
-                        || owner.family().stockedChildMealDue() || owner.family().glassReunionDue())) && delegate.canUse();
+                        || owner.family().stockedChildMealDue() || owner.family().glassSearchDue())) && delegate.canUse();
             }
-            @Override public boolean canContinueToUse() { return !(walks && owner.pet().care().walk().towed()) && delegate.canContinueToUse(); }
+            @Override public boolean canContinueToUse() {
+                return !(walks && owner.pet().care().walk().towed()) && !(basic && owner.family().glassSearchDue())
+                        && delegate.canContinueToUse();
+            }
             @Override public boolean isInterruptable() { return delegate.isInterruptable(); }
             @Override public boolean requiresUpdateEveryTick() { return delegate.requiresUpdateEveryTick(); }
             @Override public void start() { delegate.start(); }
@@ -587,7 +590,7 @@ final class YukkuriGoals {
         @Override public boolean canContinueToUse() { return !owner.family().prioritizesBirth()&&!owner.family().attending()&&(!WildEvents.reserved(owner)||owner.life().hasUrgentNeed())&&owner.family().canContinue(); }
         @Override public boolean requiresUpdateEveryTick() { return true; }
         @Override public void tick() { owner.family().tickGoal(); }
-        @Override public void stop() { owner.family().stop(); }
+        @Override public void stop() { owner.family().stopGoal(); }
     }
     /** The mate or older young of a labouring mother: the family errand ATTEND, run above the ordinary family goal and the habitat upkeep. */
     private final class AttendGoal extends Goal {

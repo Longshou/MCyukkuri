@@ -1,8 +1,8 @@
 package io.github.longshou.mcyukkuri.family;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.life.GlassSight;
 import io.github.longshou.mcyukkuri.perception.Senses;
+import io.github.longshou.mcyukkuri.perception.Sight;
 import io.github.longshou.mcyukkuri.mind.MindLife;
 import io.github.longshou.mcyukkuri.settlement.ShelterBlockEntity;
 import io.github.longshou.mcyukkuri.shop.ShopRegistry;
@@ -26,14 +26,14 @@ import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /** Loaded server time, independent of goal interruptions. Genealogy remains in FamilyData. */
 final class FamilySeparation {
+    enum Reunion { SIGHT, COMFORT_CONTACT, HEADCOUNT }
+
     private final FamilyLife o;
     private final KinAbsence absence;
     private final Map<UUID,Integer> searching=new HashMap<>();
     private final Set<UUID> glassDismissals=new HashSet<>();
     /** Loaded ticks each dependant has been in her sight behind glass with no route to it (transient; any parent counts the time). */
     private final Map<UUID,Integer> glassApart=new HashMap<>();
-    /** Children whose last perceived sighting (the one {@link #sightedAt} dates) was across glass; transient, like the grace it rides on. */
-    private final Set<UUID> behindGlass=new HashSet<>();
     // Keep the eight most recently seen dependants (project design), across interruptions and chunk unloads.
     private static final int CHILD_SIGHTINGS=8;
     private final Map<UUID,GlobalPos> childSightings=new LinkedHashMap<>();
@@ -53,34 +53,33 @@ final class FamilySeparation {
     boolean emergencyForaging(){return desperate&&o.stage()==FamilyLife.Stage.BABY&&o.entity().life().nutrition()<10&&!o.awaitingLanding();}
     String describe(){return "lost="+lost+" searches="+searching+" childSightings="+childSightings+" limit="+searchLimit()+" absence="+absence.describe()+" glassDismissals="+glassDismissals+" glassApart="+glassApart+" dismissed="+FamilyData.get(o.level()).dismissedChildren(o.entity().getUUID())+" emergencyFood="+emergencyForaging();}
 
-    private void remember(UUID child,GlobalPos at) {
-        childSightings.remove(child);
-        childSightings.put(child,at);
+    private void remember(YukkuriEntity child) {
+        var id=child.getUUID();
+        childSightings.remove(id);
+        childSightings.put(id,GlobalPos.of(o.level().dimension(),child.blockPosition()));
+        sightedAt.put(id,o.level().getGameTime());
         if(childSightings.size()>CHILD_SIGHTINGS){
             var old=childSightings.keySet().iterator().next();
-            childSightings.remove(old);
-            sightedAt.remove(old);
+            forget(old);
         }
     }
 
-    void heardChild(YukkuriEntity child) {
-        remember(child.getUUID(), GlobalPos.of(o.level().dimension(), child.blockPosition()));
-        sightedAt.put(child.getUUID(),o.level().getGameTime());
+    private void forget(UUID child) {
+        childSightings.remove(child);
+        sightedAt.remove(child);
     }
 
-    boolean observeChild(YukkuriEntity child) {
+    void heardChild(YukkuriEntity child) { remember(child); }
+
+    private Sight.Line sightOf(YukkuriEntity child) {
         var parent=o.entity();
-        if(parent.level()!=child.level()||parent.life().isSleeping()||parent.isPassenger()
-                ||parent.distanceToSqr(child)>=FamilyLife.FAMILY_SEARCH_RANGE*FamilyLife.FAMILY_SEARCH_RANGE
-                ||!parent.life().canRecognize(child)||!GlassSight.sees(parent,child))return false;
-        remember(child.getUUID(),GlobalPos.of(o.level().dimension(),child.blockPosition()));
-        // The separation memory counts the child as lately seen only through the shared perception; a sight through glass or
-        // round a corner that she is not looking along still serves the ordinary land search, not this grace.
-        if(Senses.sees(parent,child)||glassSeen(child)){
-            sightedAt.put(child.getUUID(),o.level().getGameTime());
-            if(GlassSight.glassBetween(parent,parent.getEyePosition(),child)!=null)behindGlass.add(child.getUUID());else behindGlass.remove(child.getUUID());
-        }
-        return true;
+        return !parent.isPassenger()&&parent.life().canRecognize(child) ? Senses.sight(parent,child,null) : Sight.Line.HIDDEN;
+    }
+
+    Sight.Line observeChild(YukkuriEntity child) {
+        var sight=sightOf(child);
+        if(sight!=Sight.Line.HIDDEN)remember(child);
+        return sight;
     }
 
     Set<UUID> sightedChildren(){return Set.copyOf(childSightings.keySet());}
@@ -92,29 +91,13 @@ final class FamilySeparation {
         return o.entity().distanceToSqr(point)<FamilyLife.FAMILY_SEARCH_RANGE*FamilyLife.FAMILY_SEARCH_RANGE ? point : null;
     }
 
-    void searchedLastSight(YukkuriEntity child){childSightings.remove(child.getUUID());}
+    void searchedLastSight(YukkuriEntity child){forget(child.getUUID());}
     private int searchLimit(){
         var p=o.entity().life().personality();
         long children=FamilyData.get(o.level()).children(o.entity().getUUID()).stream()
                 .filter(id->FamilyData.get(o.level()).person(id).status==FamilyData.Status.ALIVE)
                 .filter(id->FamilyData.get(o.level()).acknowledgesChild(o.entity().getUUID(),id)).count();
         return Math.clamp(2400+60*p.friendliness()+40*p.selfControl()+20*p.boldness()-600*(int)Math.max(0,children-1),1200,14400);
-    }
-    /** Within 8 blocks a child in plain sight counts as with her whatever way she faces ({@link #near}); across glass the same reach holds. */
-    private static final double NEAR_SQR=64;
-    /** The one sight source of the glass pen: across one glass layer, the child beside her (within 8 blocks, as {@link #near}) or in
-     *  her own senses (range and view cone). Both "I know where it is" (its part of {@link #accountedForNow}) and {@link #glassReunionDue} read this, so a child she
-     *  is drawn to is always one she knows the place of; a glance away is covered by the bounded remembered sighting ({@link #knownNear}). */
-    private boolean glassSeen(YukkuriEntity child){
-        var e=o.entity();
-        return e.level()==child.level()&&e.life().canRecognize(child)&&GlassSight.glassBetween(e,e.getEyePosition(),child)!=null
-                &&(e.distanceToSqr(child)<=NEAR_SQR||Senses.sees(e,child));
-    }
-    /** The child is behind glass by her own perception: seen across it now, or seen across it a moment ago (a glance away, within the
-     *  headcount grace and near where she saw it). Always part of "I know where it is": {@link #glassSeen} is a term of {@link #accountedForNow},
-     *  the remembered sighting is {@link #knownNear}. */
-    private boolean glassKnown(YukkuriEntity child){
-        return glassSeen(child)||behindGlass.contains(child.getUUID())&&knownNear(o.entity(),child);
     }
     /** Her pull to a child she sees behind glass: how far, how distressed and how long apart it is, moved by her own temperament. */
     private double glassUrgency(YukkuriEntity child){
@@ -123,14 +106,10 @@ final class FamilySeparation {
         return GlassReunionMath.urgency(e.distanceTo(child),distress,glassApart.getOrDefault(child.getUUID(),0),
                 p.attachment(),p.friendliness(),p.selfControl());
     }
-    /** Fact B, apart from "not lost": the child is seen across glass, she has no route to it, and her pull has reached the start
-     *  threshold. Implies {@link #accountedFor} by construction ({@link #glassKnown} is built from two of its terms); gates the search that becomes a vigil. */
-    boolean glassReunionDue(YukkuriEntity child){
-        if(!searchingAllowed(child)||!glassKnown(child))return false;
-        double urgency=glassUrgency(child);
-        if(!GlassReunionMath.due(urgency)||o.entity().life().reachable(child.blockPosition(),false))return false;
-        GameplayLog.limited(o.entity(),"family","glass.pull",200,"glass pull child={} urgency={} distance={} apartTicks={}",child.getUUID(),urgency,o.entity().distanceTo(child),glassApart.getOrDefault(child.getUUID(),0));
-        return true;
+    /** The same evidence admits an initial search or a vigil reached during an existing search. */
+    FamilySearchPolicy.Admission admission(YukkuriEntity child,Sight.Line sight,boolean holdsWatch){
+        return FamilySearchPolicy.admission(sight,holdsWatch,inCurrentCompany(child,sight),knownNear(o.entity(),child),
+                ()->glassUrgency(child),()->o.entity().life().reachable(child.blockPosition(),false));
     }
     /** Within 8 blocks and in sight, or both inside the same home (its walls and floors break sight, not the family). */
     static boolean near(YukkuriEntity a,YukkuriEntity b){
@@ -149,21 +128,19 @@ final class FamilySeparation {
         return e.distanceToSqr(Vec3.atBottomCenterOf(at.pos()))<=64;
     }
     /** Her own reasons a dependant is not missing: the test that stops her missing-child clock. */
-    boolean accountedFor(YukkuriEntity child){ return accountedForNow(child)||knownNear(o.entity(),child); }
+    private boolean accountedFor(YukkuriEntity child,Sight.Line sight){
+        return sight==Sight.Line.GLASS||inCurrentCompany(child,sight)||knownNear(o.entity(),child);
+    }
     /** Her own reasons a dependant is with her now, without the remembered-sighting grace that only pauses the clock. */
-    boolean accountedForNow(YukkuriEntity child){
+    private boolean inCurrentCompany(YukkuriEntity child,Sight.Line sight){
         var e=o.entity();
         return child.family().awaitingLanding()||child.isPassenger()||child.predator().practisingFirstFlight()
-                ||near(e,child)||glassSeen(child)||atHome(child);
-    }
-    /** The land-search start gate: the sighting grace holds for a fresh search, not for replacing a held home watch. */
-    boolean accountedForSearch(YukkuriEntity child, boolean holdsWatch){
-        return FamilySearchPolicy.accountedFor(holdsWatch, accountedForNow(child), knownNear(o.entity(),child));
+                ||sight==Sight.Line.CLEAR&&e.distanceToSqr(child)<=64||atHome(child);
     }
     boolean searchingAllowed(YukkuriEntity child){return !glassDismissals.contains(child.getUUID());}
     void dismissAtGlass(YukkuriEntity child,String reason){
         var id=child.getUUID();
-        searching.remove(id);glassApart.remove(id);behindGlass.remove(id);glassDismissals.add(id);childSightings.remove(id);
+        searching.remove(id);glassApart.remove(id);glassDismissals.add(id);forget(id);
         GameplayLog.event(o.entity(),"family","parent dismissed child={} reason={} child_recognition=retained",id,reason);
     }
     /** Within the reach of a young's own comfort band of its home's door. */
@@ -186,12 +163,15 @@ final class FamilySeparation {
     private void pressure(float perSecond,float ceiling,String cause){
         o.entity().mind().add(Math.max(0,Math.min(perSecond,ceiling-o.entity().mind().unease())),cause);
     }
-    /** The parent reached the child it searched for (FamilyLife.reached): the one place the reunion is greeted and logged. */
-    void reunited(YukkuriEntity child){
+    /** The parent found its child during search or headcount. Comfort already owns the receiving pose. */
+    void reunited(YukkuriEntity child,Reunion via){
         var e=o.entity();
+        if(via!=Reunion.HEADCOUNT)remember(child);
         searching.remove(child.getUUID());o.call().found(child.getUUID());
-        Performances.play(e, "joy.child_found", Facts.of("caregiver"));BirthStaging.affection(e);
-        GameplayLog.event(e,"family","child search reunited child={} distance={}",child.getUUID(),Math.round(e.distanceTo(child)*100)/100.0);
+        if(via!=Reunion.COMFORT_CONTACT)Performances.play(e, "joy.child_found", Facts.of("caregiver"));
+        BirthStaging.affection(e);
+        GameplayLog.event(e,"family","child search reunited child={} distance={} via={}",child.getUUID(),
+                Math.round(e.distanceTo(child)*100)/100.0,via);
     }
     void tick(){
         if(o.entity().tickCount%20!=0)return;
@@ -200,8 +180,7 @@ final class FamilySeparation {
         glassDismissals.removeIf(id->{
             var record=data.person(id);
             if(record!=null&&record.status==FamilyData.Status.DEAD)return true;
-            if(!(o.level().getEntity(id) instanceof YukkuriEntity child)||!e.hasLineOfSight(child)
-                    ||e.distanceToSqr(child)>FamilyLife.FAMILY_SEARCH_RANGE*FamilyLife.FAMILY_SEARCH_RANGE
+            if(!(o.level().getEntity(id) instanceof YukkuriEntity child)||sightOf(child)!=Sight.Line.CLEAR
                     ||!e.life().reachable(child.blockPosition(),false))return false;
             GameplayLog.event(e,"family","glass search reopened child={} reason=clear_route",id);
             return true;
@@ -257,15 +236,16 @@ final class FamilySeparation {
             if(record==null||!data.acknowledgesChild(e.getUUID(),id))continue;
             if(!(o.level().getEntity(id) instanceof YukkuriEntity child)||!child.isAlive()||child.family().adult()||child.family().subadult()
                     ||!searchingAllowed(child))continue;
-            if(o.caresFor(child)&&child.childhood().shouldStayWithParents())observeChild(child);
-            // Either parent counts the time a child is kept apart behind glass.
-            if(glassKnown(child)&&!e.life().reachable(child.blockPosition(),false))glassApart.merge(id,20,Integer::sum);
-            else glassApart.remove(id);
+            var sight=sightOf(child);
+            if(sight!=Sight.Line.HIDDEN&&o.caresFor(child)&&child.childhood().shouldStayWithParents())remember(child);
+            // Either parent counts witnessed time apart. A remembered sighting can only pause the count.
+            if(sight==Sight.Line.GLASS&&!e.life().reachable(child.blockPosition(),false))glassApart.merge(id,20,Integer::sum);
+            else if(sight!=Sight.Line.HIDDEN||!knownNear(e,child))glassApart.remove(id);
             if(!e.getUUID().equals(record.mother))continue;
-            if(accountedFor(child)){
+            if(accountedFor(child,sight)){
                 searching.remove(id);
                 // Sharing a home can settle the absence clock through a wall. It cannot reset an unanswered call.
-                if(e.hasLineOfSight(child))o.call().found(id);
+                if(sight==Sight.Line.CLEAR)o.call().found(id);
                 continue;
             }
             // She left it on purpose and means to come back (and told it to wait): it is not lost, so no clock runs and no unease for it.
@@ -274,7 +254,7 @@ final class FamilySeparation {
             // A slave is kept in the pit and cannot go to the child: that worry stays at 不安 with its other pit pressures.
             pressure(.12f,o.entity().settlement().society().slave()?MindLife.UNEASY:o.entity().mind().breakpoint()-10,"missing_child");
             if(elapsed==20){Performances.play(e, "sad.child_search_start", Facts.of("wait_family"));GameplayLog.event(e,"family","child search clock started child={} limit={}",id,searchLimit());}
-            if(elapsed>=searchLimit()&&!o.glass().tracks(child)&&GlassSight.glassBetween(e,e.getEyePosition(),child)==null){
+            if(elapsed>=searchLimit()&&!o.glass().tracks(child)){
                 Bonds.sever(o.level(),e.getUUID(),e,child,"search_abandoned");searching.remove(id);
                 Performances.play(e, "sad.search_abandoned", Facts.of(""));BirthStaging.caption(e,"搜寻太久，母油放弃寻找；断亲是双方的，孩子也不再认母油");
                 if(o.target()==child&&o.task()==FamilyLife.Task.SEARCH)o.stop();

@@ -750,6 +750,7 @@ public final class YukkuriLife {
     public long ageTicks() { return ageTicks; }
     public GlobalPos home(){ return home.home(); }
     public boolean naturalHome(){ return home.naturalHome(); }
+    public boolean hasHumanCareBed(){ return home.hasHumanCareBed(); }
     public ItemStack mouth(){ return meal.mouth(); }
     /** A non-item mouthful taken from a living body or remains. */
     public BodyFood.Bite mouthBodyFood() { return meal.mouthBodyFood(); }

@@ -37,9 +37,11 @@ final class LifeHome {
 
     private GlobalPos home;
     private boolean naturalHome;
+    private boolean humanCareBed;
     GlobalPos home() { return home; }
 
     boolean naturalHome() { return naturalHome; }
+    boolean hasHumanCareBed() { return humanCareBed; }
 
     boolean dryStand(BlockPos pos) {
         if(!o.level().hasChunkAt(pos))return false;
@@ -111,7 +113,8 @@ final class LifeHome {
         var wild=ShelterBlock.shelter(o.level(),selected.pos());
         if(wild!=null&&!(o.level().getBlockEntity(selected.pos()) instanceof CareBlockEntity))return o.entity().habitat().choose(wild);
         if (!(o.level().getBlockEntity(selected.pos()) instanceof CareBlockEntity care) || care.kind() != CareBlock.Kind.NEST) return false;
-        if (o.level().getBlockState(selected.pos()).is(ModBlocks.PREDATOR_NEST.get()) && !o.homeProvider().acceptsPredatorNest()) return false;
+        var bed=o.level().getBlockState(selected.pos());
+        if (bed.is(ModBlocks.PREDATOR_NEST.get()) && !o.homeProvider().acceptsPredatorNest()) return false;
         Vec3 stand = entrance(selected.pos());
         if (stand == null) {
             GameplayLog.limited(o.entity(),"home","no_nest_approach",200,
@@ -136,6 +139,7 @@ final class LifeHome {
         if(previous!=null&&!previous.equals(selected))releaseHome(false);
         o.entity().habitat().release();
         home = selected; naturalHome = false; o.deferHomeMaintenance(); o.entity().setPersistenceRequired();
+        humanCareBed = bed.getBlock() instanceof PetNestBlock || bed.is(ModBlocks.LARGE_NEST.get());
         if (!selected.equals(previous)) {
             GameplayLog.event(o.entity(),"home","assigned kind=care old={} home={}",previous,home);
             if (care.canopyNest() && o.entity().family().adult()) {
@@ -179,7 +183,7 @@ final class LifeHome {
             if (level != null && level.getBlockEntity(home.pos()) instanceof CareBlockEntity care) care.release(o.entity().getUUID());
         }
         if(log&&home!=null)GameplayLog.event(o.entity(),"home","released home={} natural={}",home,naturalHome);
-        home = null; naturalHome = false;
+        home = null; naturalHome = false; humanCareBed = false;
     }
 
     BlockPos homeStand() {
@@ -393,7 +397,7 @@ final class LifeHome {
         });
         tag.put("FailedBedOpenings",failed);
         tag.putLong("NestSearchAfter", nextNestSearch); if (home != null) { tag.putString("HomeDimension", home.dimension().location().toString()); tag.putLong("HomePos",
-            home.pos().asLong()); tag.putBoolean("NaturalHome", naturalHome); } }
+            home.pos().asLong()); tag.putBoolean("NaturalHome", naturalHome); tag.putBoolean("HumanCareBed",humanCareBed); } }
     void load(CompoundTag tag) {
         approaches.until.clear();
         for (var raw : tag.getList("FailedBedOpenings",net.minecraft.nbt.Tag.TAG_COMPOUND)) {
@@ -405,6 +409,7 @@ final class LifeHome {
         ResourceLocation dimension = ResourceLocation.tryParse(tag.getString("HomeDimension"));
         if (dimension!=null && tag.contains("HomePos")) home=GlobalPos.of(ResourceKey.create(Registries.DIMENSION,dimension),BlockPos.of(tag.getLong("HomePos")));
         naturalHome=tag.getBoolean("NaturalHome");
+        humanCareBed=home!=null&&tag.getBoolean("HumanCareBed");
     }
 
 }

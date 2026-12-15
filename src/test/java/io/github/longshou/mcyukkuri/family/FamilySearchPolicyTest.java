@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.family;
 
+import io.github.longshou.mcyukkuri.perception.Sight;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -16,11 +17,33 @@ class FamilySearchPolicyTest {
     }
 
     @Test
-    void glassSightIsPartOfTheCurrentCompany() {
-        // the glass-reunion gate (FamilySeparation.glassReunionDue) needs a child she sees behind glass, and that sight is part
-        // of the current company: what pulls her to the pane is always a child she knows the place of, never a lost one
-        assertTrue(FamilySearchPolicy.accountedFor(false, true, false));
-        assertTrue(FamilySearchPolicy.accountedFor(true, true, false));
+    void searchCandidateAndActiveSearchRequireTheSameGlassPull() {
+        var dues = FamilySearchPolicy.admission(Sight.Line.GLASS, false, false, false,
+                () -> GlassReunionMath.urgency(9, 0, 0, 60, 70, 70), () -> false);
+        assertTrue(dues.warrantsSearch());
+        assertTrue(dues.startsVigil());
+
+        var calm = FamilySearchPolicy.admission(Sight.Line.GLASS, false, false, false,
+                () -> GlassReunionMath.urgency(5.15, 0, 0, 80, 70, 70), () -> fail("calm child should not need a route check"));
+        assertFalse(calm.warrantsSearch());
+        assertFalse(calm.startsVigil());
+
+        var reachable = FamilySearchPolicy.admission(Sight.Line.GLASS, true, false, false, () -> 1, () -> true);
+        assertFalse(reachable.warrantsSearch());
+        assertFalse(reachable.startsVigil());
+    }
+
+    @Test
+    void anUnseenChildCanBeSearchedForButCannotStartAVigil() {
+        var remembered = FamilySearchPolicy.admission(Sight.Line.HIDDEN, false, false, true,
+                () -> fail("no live distress from memory"), () -> fail("no route to an unseen child"));
+        assertFalse(remembered.warrantsSearch());
+        assertFalse(remembered.startsVigil());
+
+        var missing = FamilySearchPolicy.admission(Sight.Line.HIDDEN, false, false, false,
+                () -> fail("no live distress for a missing child"), () -> fail("no route to an unseen child"));
+        assertTrue(missing.warrantsSearch());
+        assertFalse(missing.startsVigil());
     }
 
     @Test

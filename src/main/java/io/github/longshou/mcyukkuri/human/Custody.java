@@ -4,7 +4,6 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
-import io.github.longshou.mcyukkuri.registry.ModBlocks;
 import io.github.longshou.mcyukkuri.settlement.SettlementData;
 import io.github.longshou.mcyukkuri.shop.ShopRegistry;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
@@ -346,11 +345,7 @@ public final class Custody {
         var tag = data(animal);
         var custody = read(tag);
         if (custody.owner() != null || custody.hasPendingStaffRole()) return true;
-        var home = animal.life().home();
-        if (home == null || animal.life().naturalHome() || releaseQueued(tag.getCompound(PENDING_RELEASE))
-                || !animal.level().isLoaded(home.pos())) return false;
-        var bed = animal.level().getBlockState(home.pos());
-        return !bed.is(ModBlocks.LARGE_WILD_NEST.get()) && !bed.is(ModBlocks.PREDATOR_NEST.get());
+        return animal.life().hasHumanCareBed() && !releaseQueued(tag.getCompound(PENDING_RELEASE));
     }
 
     public static boolean protectedAnimal(YukkuriEntity animal) {

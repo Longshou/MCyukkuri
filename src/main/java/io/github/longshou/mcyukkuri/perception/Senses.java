@@ -65,7 +65,14 @@ public final class Senses {
     public static boolean sees(YukkuriEntity body, Entity target) { return sees(body, target, null); }
 
     public static boolean sees(YukkuriEntity body, Entity target, Cue.Need need) {
-        return inView(body, target.getBoundingBox().getCenter(), need) && GlassSight.sees(body, target);
+        return sight(body, target, need) != Sight.Line.HIDDEN;
+    }
+
+    /** The same entity sight used by {@link #sees}, with the intervening glass distinguished from a clear ray. */
+    public static Sight.Line sight(YukkuriEntity body, Entity target, Cue.Need need) {
+        if (body.level() != target.level() || !inView(body, target.getBoundingBox().getCenter(), need)) return Sight.Line.HIDDEN;
+        if (body.hasLineOfSight(target)) return Sight.Line.CLEAR;
+        return GlassSight.glassBetween(body, body.getEyePosition(), target) != null ? Sight.Line.GLASS : Sight.Line.HIDDEN;
     }
 
     /** A fixture or water cell seen now. */
