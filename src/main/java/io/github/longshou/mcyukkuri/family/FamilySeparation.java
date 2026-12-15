@@ -272,6 +272,7 @@ final class FamilySeparation {
             int elapsed=searching.merge(id,20,Integer::sum);
             // A slave is kept in the pit and cannot go to the child: that worry stays at 不安 with its other pit pressures.
             pressure(.12f,o.entity().settlement().society().slave()?MindLife.UNEASY:o.entity().mind().breakpoint()-10,"missing_child");
+            if(elapsed==20)GameplayLog.event(e,"family","DBGCLOCK recognize={} sees={} glass={} los={} dist={} childPos={} eye={} childEye={} awaiting={} yaw={} scale={}",e.life().canRecognize(child),Senses.sees(e,child),GlassSight.glassBetween(e,e.getEyePosition(),child)!=null,e.hasLineOfSight(child),e.distanceTo(child),child.position(),e.getEyePosition(),child.getEyePosition(),child.family().awaitingLanding(),e.getYRot(),child.getBbHeight());
             if(elapsed==20){Performances.play(e, "sad.child_search_start", Facts.of("wait_family"));GameplayLog.event(e,"family","child search clock started child={} limit={}",id,searchLimit());}
             if(elapsed>=searchLimit()&&!o.glass().tracks(child)&&GlassSight.glassBetween(e,e.getEyePosition(),child)==null){
                 Bonds.sever(o.level(),e.getUUID(),e,child,"search_abandoned");searching.remove(id);

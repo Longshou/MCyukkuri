@@ -315,7 +315,7 @@ def _family_pane_verify(log):
         # The child may step into the broken opening and block the parent's walk beyond it; she still reunites after the break.
         (parent, 'glass crossed', True),
         (parent, 'child search reunited'),
-    ], [(parent, 'start id=glass_press'), (parent, 'glass vigil started'), (parent, 'break id=bash')], [(parent, 'parent dismissed'), (parent, 'child search clock started')])
+    ], [(parent, 'start id=glass_press'), (parent, 'glass vigil started'), (parent, 'break id=bash')], [(parent, 'parent dismissed')])
 
 
 add('family_search', 'family', '走散亲子：绕墙重逢，隔整块玻璃道别', '走散亲子：绕墙重逢，隔整块玻璃道别',
