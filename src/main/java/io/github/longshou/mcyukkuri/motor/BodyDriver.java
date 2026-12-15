@@ -63,7 +63,7 @@ public final class BodyDriver {
     private String interruptedWhy = "";
     private String settled = "";
     private byte attachKind = -1;
-    /** The action a startle holds still ({@link #flinch}; null: the body had none) and the flinch's first and last tick. */
+    /** The action a startle holds still ({@link #flinch}) and the flinch's first and last tick. */
     private Action flinched;
     private long flinchStart, flinchEnd;
 
@@ -261,19 +261,20 @@ public final class BodyDriver {
 
     /**
      * A startle (YukkuriEntity#flinch): the current action holds still for {@code ticks}, then goes on where it was; any new action
-     * ends the flinch at once (the fright may send the body elsewhere). An uninterruptible or airborne stretch is not held and not
-     * flinched; a body with no action only flinches.
+     * ends the flinch at once (the fright may send the body elsewhere). Returns whether an action was held: none runs, or an
+     * uninterruptible or airborne stretch finishes as it is.
      */
-    public void flinch(int ticks) {
-        if (current != null && (!current.interruptible() || current.airborne())) return;
+    public boolean flinch(int ticks) {
+        if (current == null || !current.interruptible() || current.airborne()) return false;
         flinched = current;
         flinchStart = now();
         flinchEnd = flinchStart + ticks;
-        if (current != null) GameplayLog.event(body, "action", "paused id={} owner={} for={} why=flinch", current.id(), owner.ownerId(), ticks);
+        GameplayLog.event(body, "action", "paused id={} owner={} for={} why=flinch", current.id(), owner.ownerId(), ticks);
+        return true;
     }
 
-    /** A startle holds this body still now (the action it paused, or none, is still the current one). */
-    public boolean flinching() { return now() < flinchEnd && current == flinched; }
+    /** A startle holds this body's action still now. */
+    public boolean flinching() { return flinched != null && current == flinched && now() < flinchEnd; }
 
     /** The tick the running flinch began. */
     public long flinchStart() { return flinchStart; }

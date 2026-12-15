@@ -79,6 +79,8 @@ public final class PlayLife {
     private int lastElapsed;
     private String refused, stopReason;
     private Beat pendingBeat;
+    /** The face published last, for a beat replaced while it waited for its face to settle. */
+    private String lastShown = "";
     private double lastDistance = Double.MAX_VALUE;
     private boolean completed, springing, peakVoiced, playVoiced, waitWatching, waitFaced, waitImpatient, waitImpatientRefused;
 
@@ -152,9 +154,14 @@ public final class PlayLife {
 
     /** Logs each play beat with the actual face published by {@code PresentationArbiter}, once no transition rule stands in for it. */
     public void observeFace(String shown, boolean bridging) {
+        lastShown = shown;
         if (pendingBeat == null || bridging && entity.level().getGameTime() - pendingBeat.at() < BEAT_WAIT) return;
         var beat = pendingBeat;
         pendingBeat = null;
+        logBeat(beat, shown);
+    }
+
+    private void logBeat(Beat beat, String shown) {
         GameplayLog.event(entity, "play",
                 "play beat={} face={} line={} kind={} clip={} rounds={} bounces={} energy={} boredom={} unease={}",
                 beat.name(), shown, beat.line(), beat.kind() == null ? "NONE" : beat.kind(),
@@ -184,7 +191,13 @@ public final class PlayLife {
     private void emitBeat(String name, String face, String line, FaceRules.Tier tier, PlayBlock.Kind kind) {
         entity.forceReaction(face, "", tier);
         if (!"none".equals(line)) entity.speakCue(line);
-        pendingBeat = new Beat(name, line, kind, entity.level().getGameTime());
+        queueBeat(new Beat(name, line, kind, entity.level().getGameTime()));
+    }
+
+    /** Queues a beat; one still waiting for its face is logged with the face shown first, never dropped. */
+    private void queueBeat(Beat beat) {
+        if (pendingBeat != null) logBeat(pendingBeat, lastShown);
+        pendingBeat = beat;
     }
 
     private void rememberSkip(Map<BlockPos, Integer> map, BlockPos pos) {
@@ -487,7 +500,7 @@ public final class PlayLife {
             var beat = WaitImpatience.perform(entity);
             if (beat != null) {
                 waitImpatient = true;
-                pendingBeat = new Beat("wait_impatient", beat.line(), waitingFor.kind(), entity.level().getGameTime());
+                queueBeat(new Beat("wait_impatient", beat.line(), waitingFor.kind(), entity.level().getGameTime()));
             } else {
                 waitImpatientRefused = true;
             }

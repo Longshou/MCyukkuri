@@ -186,9 +186,9 @@ public final class PresentationArbiter {
                         "young_only clip={} shown={} adult=true", chosen, allowed);
             }
         }
-        // A startled body flinches while its action holds still (YukkuriEntity#flinch); one walking on by itself does not.
+        // A startled body flinches while its action holds still (YukkuriEntity#flinch); a reaction playing its own clip keeps it.
         if (!e.level().isClientSide && (id.startsWith("goal.") || id.startsWith("state.")) && e.motor().flinching()
-                && !(travelTicks > 0 && e.onGround())) {
+                && e.reactionAction() == null && state.reactionMoment().isEmpty()) {
             state.animation(YukkuriAction.STARTLE);
             state.animationStart(e.motor().flinchStart());
         }

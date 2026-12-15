@@ -1340,21 +1340,20 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     int struckBeat(boolean wound) { return presentation.struck(wound); }
 
     /**
-     * A fright it saw or heard (the shared perception, through a fresh fright in its mind): it flinches with the startle clip while
-     * its current action holds still for a span of its own character (the timid longer, holds.json {@code flinch}), then goes on or
-     * yields to whatever the fright makes it do. Whatever it holds stays held. Only a body standing on the ground or on a host
-     * flinches: not asleep, held, carried, in water, in the air, broken or past feeling.
+     * A fright it saw or heard (the shared perception, through a fresh fright in its mind) interrupts what it is doing: its current
+     * action holds still for a span of its own character (the timid longer, holds.json {@code flinch}) while it flinches with the
+     * startle clip, then goes on or yields to whatever the fright makes it do. Whatever it holds stays held. Only a body standing on
+     * the ground or on a host flinches: not asleep, held, carried, in water, in the air, already fleeing, broken or past feeling.
      */
     public void flinch() {
         var at = Attach.of(this);
         boolean standing = at instanceof AttachState.OnHost || at instanceof AttachState.Free free && !free.inWater() && onGround();
         if (level().isClientSide || !standing || life.isSleeping() || coldStiff() || mind.active() || body().dying()
-                || operations().active() || predatorFlying()) return;
+                || operations().active() || predatorFlying() || isPanicking() || fleeing()) return;
         var p = life.personality();
         int span = FaceRules.flinchSpan(FaceRules.lean(FaceRules.Mood.FEAR, p.attachment(), p.selfControl(), p.boldness(), p.friendliness()),
                 getUUID().hashCode());
-        motor().flinch(span);
-        GameplayLog.event(this, "presentation", "flinch span={} action={}", span, motor().current() == null ? "none" : motor().current().id());
+        if (motor().flinch(span)) GameplayLog.event(this, "presentation", "flinch span={} action={}", span, motor().current().id());
     }
     /** A very good meal lifts the face the body may show for a while (see PresentationArbiter#relish). */
     public void relish(float cause) { presentation.relish(cause); }

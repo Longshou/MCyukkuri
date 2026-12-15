@@ -289,7 +289,7 @@ public final class MindLife {
         if (entity.level().isClientSide) return;
         long now = entity.level().getGameTime();
         var spike = spike(event);
-        if (spike != null && factor >= .5f) spike(event, spike, now);
+        if (spike != null && factor >= .5f) leak.spike(spike, now);
         if (event.resolves() != null) feeling.resolve(event.resolves());
         var eventCourse = event.course;
         if (eventCourse != null && !entity.life().isSleeping() && factor > 0) {
@@ -308,13 +308,11 @@ public final class MindLife {
     }
     private void triggerSpike(EmotionEvent event, ExcitedLeak.Stimulus spike, UUID actor, long now) {
         // A fresh strong stimulus is independent of unease's shared fright bucket. This body's last such act spaces it.
-        if (spike != null && (math.since(now, event.byActor() ? actor : null, event.bucket) >= event.cooldown || spike == ExcitedLeak.Stimulus.PREDATOR))
-            spike(event, spike, now);
-    }
-    /** A fresh strong stimulus: the leak may come, and a fright it saw or heard makes the body flinch (YukkuriEntity#flinch). */
-    private void spike(EmotionEvent event, ExcitedLeak.Stimulus spike, long now) {
-        leak.spike(spike, now);
-        if (event.channel == Sweetness.Channel.TERROR) entity.flinch();
+        if (spike == null) return;
+        boolean fresh = math.since(now, event.byActor() ? actor : null, event.bucket) >= event.cooldown;
+        if (fresh || spike == ExcitedLeak.Stimulus.PREDATOR) leak.spike(spike, now);
+        // A fresh fright it saw or heard interrupts what it is doing (YukkuriEntity#flinch); a repeat inside the cooldown does not.
+        if (fresh && event.channel == Sweetness.Channel.TERROR) entity.flinch();
     }
     /**
      * {@code fightBack}: the wound landed on a body fighting on, so its anger at the attacker answers it instead of a fright. An acute cause
