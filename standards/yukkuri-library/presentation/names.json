@@ -1090,6 +1090,8 @@
  "fear_contest_startle": ["比拼受惊一弹", "看到对方鼓得更大，吓得弹起一下"],
  "fear_contest_waver_afraid": ["比拼发怵", "受惊之后害怕地缩着发抖冒汗"],
  "sad_contest_waver_winded": ["比拼喘气", "鼓不动了，喘着气动摇冒汗"],
+ "fear_taunt_flinch_horrified_force": ["听到嘲讽惊跳", "被嘲讽声吓得惊跳，盖过正在停留的表情"],
+ "fear_taunt_hide_teary_force": ["听到嘲讽掩面含泪", "被嘲讽声吓得掩面含泪，盖过正在停留的表情"],
  "fear_press_hide_face_afraid_short": ["惊恐捂脸缩紧", "吓得把脸压进身体里，缩得更紧，带冷汗"],
  "fear_contest_fold": ["吓得缩起让步", "被对方的气势压倒，缩起身子让步"],
  "sad_contest_fold_winded": ["累得垂头让步", "喘着气垂下头让步"],
