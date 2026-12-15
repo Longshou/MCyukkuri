@@ -2179,6 +2179,8 @@ public final class FamilyLife {
         if(task==Task.WATCH_CHILD)call.endBeckon();
         if(task==Task.SEARCH&&target!=null&&!carry.lifting()){
             if(target.getVehicle()==entity||safeInSharedHome(target))entity.duty().release(Kind.SEARCH,End.DONE,"child_safe");
+            // Another need (a wound to tend, the child coming to comfort her) took the search at the very moment she stood within reach of it: the search is done.
+            else if(target.isAlive()&&reached(target)){separation.reunited(target);entity.duty().release(Kind.SEARCH,End.DONE,"child_reunited");}
             else if(!target.isAlive()||!caresFor(target)||!separation.searchingAllowed(target))
                 entity.duty().release(Kind.SEARCH,End.FAILED,"search_target_lost");
             SurfaceApproach.halt(entity);
