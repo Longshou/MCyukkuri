@@ -1,6 +1,6 @@
 package io.github.longshou.mcyukkuri.social;
 
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
@@ -923,7 +923,7 @@ public final class YukkuriSocial implements MotorOwner {
                             relations.relate(peer.getUUID(), entity.getUUID(), 1);
                     }
                     else if (!BadgeSocial.greeting(entity, peer)) {
-                        entity.showReaction(peerGreetingFace(peer), bond.closeness() >= BondLevels.AFFINITY_CLOSE ? "known_peer" : "peer", FaceTier.Tier.MEDIUM);
+                        entity.showReaction(peerGreetingFace(peer), bond.closeness() >= BondLevels.AFFINITY_CLOSE ? "known_peer" : "peer", FaceRules.Tier.MEDIUM);
                         relations.relate(entity.getUUID(), peer.getUUID(), 2);
                         // A greeting is met by the other party: otherwise bonds only grow one way and mutual affinity for nuzzling stalls.
                         if (peer.life().canRecognize(entity) && relations.affinity(peer.getUUID(), entity.getUUID()) >= BondLevels.AFFINITY_NEUTRAL)
@@ -1203,7 +1203,7 @@ public final class YukkuriSocial implements MotorOwner {
     }
     public void startGreeting(YukkuriEntity peer, String why) {
         greetingBody("greet");
-        entity.showReaction(peerGreetingFace(peer), "apology".equals(why) ? "quarrel_apology" : "hello", FaceTier.Tier.MEDIUM);
+        entity.showReaction(peerGreetingFace(peer), "apology".equals(why) ? "quarrel_apology" : "hello", FaceRules.Tier.MEDIUM);
         logGreet(peer, why);
     }
     private String peerGreetingFace(YukkuriEntity peer) {
@@ -1219,7 +1219,7 @@ public final class YukkuriSocial implements MotorOwner {
     public void answerGreeting(YukkuriEntity peer, String clip, String why) {
         greetingBody(clip);
         entity.getLookControl().setLookAt(peer, 30, 30);
-        entity.showReaction(peerGreetingFace(peer), "apology".equals(why) ? "quarrel_apology_answered" : "hello", FaceTier.Tier.MEDIUM);
+        entity.showReaction(peerGreetingFace(peer), "apology".equals(why) ? "quarrel_apology_answered" : "hello", FaceRules.Tier.MEDIUM);
         noteContact(peer);
         GameplayLog.limited(entity, "social", "answer." + peer.getUUID(), 200,
                 "greet answer from={} to={} why={} answer={}", entity.getUUID(), peer.getUUID(), why, clip);

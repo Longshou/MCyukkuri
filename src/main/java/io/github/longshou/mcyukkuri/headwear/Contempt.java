@@ -1,7 +1,7 @@
 package io.github.longshou.mcyukkuri.headwear;
 
 import io.github.longshou.mcyukkuri.dialogue.ReactionSpeech;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.social.Bonds;
@@ -176,9 +176,9 @@ public final class Contempt {
         var taunt = ScornLadder.choose(rounds, profile, thirdParty, observer.getRandom().nextDouble(),
                 target.headwear().lastScornEvent(), observer.headwear().lastPairScornEvent(target));
         boolean shown = taunt.clip() != null
-                ? observer.showReaction(taunt.clip(), taunt.face(), taunt.event(), taunt.clip().durationTicks(), FaceTier.Tier.MEDIUM)
-                : observer.showReaction(taunt.face(), taunt.event(), taunt.quietSnub() ? FaceTier.Tier.SHORT : FaceTier.Tier.MEDIUM);
-        if (shown) observer.beat(taunt.beat(), taunt.face(), taunt.event());
+                ? observer.showReaction(taunt.clip(), taunt.face(), taunt.event(), taunt.clip().durationTicks(), FaceRules.Tier.MEDIUM)
+                : observer.showReaction(taunt.face(), taunt.event(), taunt.quietSnub() ? FaceRules.Tier.SHORT : FaceRules.Tier.MEDIUM);
+        if (shown) observer.beat(taunt.beat(), taunt.event());
         observer.headwear().recordScorn(target, rounds, taunt.event());
         if (!taunt.event().isEmpty()) target.headwear().recordTargetScornEvent(taunt.event());
         // The scorned one answers by its own nature (flee, puff back, answer or go numb), and thinks less of the scorner in turn.
@@ -234,17 +234,17 @@ public final class Contempt {
         if (outcome.kind() == ScornLadder.TargetKind.LEAVE) {
             if (!sameTick) {
                 // The hurt is what it shows while it goes: one forced face through the flight, as a departure's walk-out holds its own.
-                target.forceReaction(outcome.face(), "", FaceTier.Tier.MEDIUM);
-                target.beat(outcome.beat(), outcome.face(), "");
+                target.forceReaction(outcome.face(), "", FaceRules.Tier.MEDIUM);
+                target.beat(outcome.beat(), "");
             }
             if (fleeRequested) target.fleeFrom(source);
         } else if (!sameTick && !target.groupInteraction().defense().active() && !target.fleeing()) {
             boolean shown = outcome.clip() != null
-                    ? target.showReaction(outcome.clip(), outcome.face(), outcome.event(), outcome.clip().durationTicks(), FaceTier.Tier.MEDIUM)
-                    : target.showReaction(outcome.face(), outcome.event(), FaceTier.Tier.ofTicks(80));
+                    ? target.showReaction(outcome.clip(), outcome.face(), outcome.event(), outcome.clip().durationTicks(), FaceRules.Tier.MEDIUM)
+                    : target.showReaction(outcome.face(), outcome.event(), FaceRules.Tier.ofTicks(80));
             if (shown) {
                 if (!outcome.event().isEmpty()) target.getLookControl().setLookAt(source, 30, 30);
-                target.beat(outcome.beat(), outcome.face(), outcome.event());
+                target.beat(outcome.beat(), outcome.event());
             }
         }
         // An insult weighs less than being driven from a home (.5); a bold one fumes, a meek one is hurt and sad.
@@ -263,7 +263,7 @@ public final class Contempt {
         boolean sameGroup = SettlementSociety.sameGroup(source, target);
         boolean pitPressure = scorned && sameGroup;
         if (pitPressure) target.mind().addSlavePressure(unease, cause); else target.mind().add(unease, cause);
-        if (!target.groupInteraction().defense().active() && !target.fleeing() && target.showReaction(face, "", FaceTier.Tier.ofTicks(ticks))) {
+        if (!target.groupInteraction().defense().active() && !target.fleeing() && target.showReaction(face, "", FaceRules.Tier.ofTicks(ticks))) {
             if (!scorned || target.getRandom().nextInt(3) == 0) {
                 target.getLookControl().setLookAt(source, 30, 30);
                 target.speak(ReactionSpeech.contempt(sameGroup));

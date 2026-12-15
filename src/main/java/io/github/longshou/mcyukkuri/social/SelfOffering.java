@@ -1,6 +1,6 @@
 package io.github.longshou.mcyukkuri.social;
 
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.mind.GriefMath;
 import io.github.longshou.mcyukkuri.mind.Sweetness;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
@@ -218,16 +218,16 @@ public final class SelfOffering extends Goal {
             var splitClip = ClipMarkers.of(YukkuriAction.OFFER_SPLIT.id());
             if (!crackFired && animElapsed >= splitClip.ticks("crack", 30)) {
                 crackFired = true;
-                entity.beat("self_offer_crack", "impact_teary", "");
+                entity.beat("self_offer_crack", "");
                 var rec = recipientEntity();
                 if (rec != null && !rec.body().dying() && rec.distanceToSqr(entity) <= 144) {
                     Performances.play(rec, "sad.offering_child_crack", Facts.of(""));
-                    rec.beat("self_offer_child_crack", "blank_cry", "");
+                    rec.beat("self_offer_child_crack", "");
                 }
             }
             if (!splitBeatLogged && animElapsed >= splitClip.ticks("split", 44)) {
                 splitBeatLogged = true;
-                entity.beat("self_offer_split", "dying_closed", "");
+                entity.beat("self_offer_split", "");
             }
         }
     }
@@ -284,7 +284,7 @@ public final class SelfOffering extends Goal {
     @Override public void start() {
         if (phase == Phase.GIVE) return;
         entity.life().interrupt(); entity.social().stop();
-        entity.beat("self_offer_approach", "teary", "");
+        entity.beat("self_offer_approach", "");
         GameplayLog.event(entity, "offering", "approach recipient={} nutrition={} recipientNutrition={} carried={} group={}",
                 child.getUUID(), entity.life().nutrition(), child.life().nutrition(), entity.habitat().carrying().getCount(),
                 entity.settlement().groupId());
@@ -304,7 +304,7 @@ public final class SelfOffering extends Goal {
         if (!desperate(child) || rescued || remedy) {
             EcologyMovement.halt(entity);
             boolean shown = Performances.play(entity, "joy.rescued_joy", Facts.of("offer_spared"));
-            entity.beat("self_offer_spared", "happy", "offer_spared");
+            entity.beat("self_offer_spared", "offer_spared");
             lastReason = !desperate(child) ? "spared (recipient no longer desperate)"
                     : rescued ? "spared (care already started)" : "spared (food available)";
             GameplayLog.event(entity, "offering", "spared recipient={} line=offer_spared shown={} nutrition={} phase={} elapsed={} reason={}",
@@ -328,18 +328,18 @@ public final class SelfOffering extends Goal {
             child.life().interrupt();
             double c = composure();
             String askFace = CannibalDrive.offerAskFace(c);
-            boolean shown = entity.showReaction(askFace, "offer_ask", FaceTier.Tier.SHORT);
-            entity.beat("self_offer_ask", askFace, "offer_ask");
+            boolean shown = entity.showReaction(askFace, "offer_ask", FaceRules.Tier.SHORT);
+            entity.beat("self_offer_ask", "offer_ask");
             GameplayLog.event(entity, "offering", "phase=ASK recipient={} line=offer_ask shown={} face={} composure={} askTicks={} elapsed={}",
                     recipient, shown, askFace, String.format(Locale.ROOT, "%.2f", c), askTicks, elapsed);
             if (!skipsWeepingRefusal(child)) {
                 childRefused = true;
                 Performances.play(child, "sad.offering_child_refused", Facts.of("offer_refuse"));
-                child.beat("self_offer_child_ask", "teary", "offer_refuse");
+                child.beat("self_offer_child_ask", "offer_refuse");
             } else {
                 childRefused = false;
                 Performances.play(child, "sad.offering_child_asks", Facts.of(""));
-                child.beat("self_offer_child_ask", "teary_frown", "");
+                child.beat("self_offer_child_ask", "");
             }
             float askMag = GriefMath.offerAskMag(child.mind().deathMag(entity.getUUID(), entity.family().partner()));
             if (askMag > 0) child.mind().impulse(Sweetness.Channel.LOSS, askMag, null, "offering",
@@ -363,16 +363,16 @@ public final class SelfOffering extends Goal {
             phase = Phase.INSIST; phaseTicks = 0; lastReason = "insist";
             double c = composure();
             String insistFace = CannibalDrive.offerInsistStartFace(c);
-            boolean shown = entity.showReaction(insistFace, "offer_insist", FaceTier.Tier.SHORT);
-            entity.beat("self_offer_insist", insistFace, "offer_insist");
+            boolean shown = entity.showReaction(insistFace, "offer_insist", FaceRules.Tier.SHORT);
+            entity.beat("self_offer_insist", "offer_insist");
             GameplayLog.event(entity, "offering", "phase=INSIST recipient={} line=offer_insist shown={} face={} composure={} elapsed={}",
                     recipient, shown, insistFace, String.format(Locale.ROOT, "%.2f", c), elapsed);
             if (childRefused) {
                 Performances.play(child, "sad.offering_child_insist", Facts.of("offer_refuse"));
-                child.beat("self_offer_child_insist", "blank_cry", "offer_refuse");
+                child.beat("self_offer_child_insist", "offer_refuse");
             } else {
                 Performances.play(child, "sad.offering_child_asks", Facts.of(""));
-                child.beat("self_offer_child_insist", "teary_frown", "");
+                child.beat("self_offer_child_insist", "");
             }
             float insistMag = GriefMath.offerInsistMag(child.mind().deathMag(entity.getUUID(), entity.family().partner()));
             if (insistMag > 0) child.mind().impulse(Sweetness.Channel.LOSS, insistMag, null, "offering",
@@ -380,8 +380,8 @@ public final class SelfOffering extends Goal {
         } else if (phase == Phase.INSIST) {
             if (phaseTicks == INSIST_CRY_TICK) {
                 String midFace = CannibalDrive.offerInsistMidFace(composure());
-                entity.showReaction(midFace, "", FaceTier.Tier.SHORT);
-                entity.beat("self_offer_insist_cry", midFace, "");
+                entity.showReaction(midFace, "", FaceRules.Tier.SHORT);
+                entity.beat("self_offer_insist_cry", "");
             }
             if (phaseTicks == WAVER_TICK && !waverRolled && childRefused) {
                 waverRolled = true;
@@ -392,7 +392,7 @@ public final class SelfOffering extends Goal {
                         recipient, Math.round(pWaver * 1000) / 1000.0, Math.round(roll * 1000) / 1000.0, wavered);
                 if (wavered) {
                     boolean shown = Performances.play(entity, "sad.offering_hesitate", Facts.of("offer_hesitate"));
-                    entity.beat("self_offer_hesitate", "blank_cry", "offer_hesitate");
+                    entity.beat("self_offer_hesitate", "offer_hesitate");
                     GameplayLog.event(entity, "offering", "phase=HESITATE recipient={} line=offer_hesitate shown={} elapsed={}",
                             recipient, shown, elapsed);
                     lastReason = "wavered";
@@ -412,7 +412,7 @@ public final class SelfOffering extends Goal {
         double c = composure();
         String giveFace = CannibalDrive.offerGiveFace(c);
         entity.body().damageCore("offering");
-        entity.beat("self_offer_give", giveFace, "offer_give");
+        entity.beat("self_offer_give", "offer_give");
         GameplayLog.event(entity, "offering", "phase=GIVE recipient={} line=offer_give shown={} face={} composure={} dying={} recipientNutrition={} elapsed={}",
                 recipient, giveShown, giveFace, String.format(Locale.ROOT, "%.2f", c), entity.body().dying(), child.life().nutrition(), elapsed);
     }
@@ -443,7 +443,7 @@ public final class SelfOffering extends Goal {
         emitCall();
         double c = composure();
         String giveFace = CannibalDrive.offerGiveFace(c);
-        entity.beat("self_offer_give", giveFace, "offer_give");
+        entity.beat("self_offer_give", "offer_give");
         GameplayLog.event(entity, "offering", "dedicated recipient={} face={} composure={} recipientNutrition={} dying={}",
                 recipient, giveFace, String.format(Locale.ROOT, "%.2f", c), target.life().nutrition(), entity.body().dying());
         return true;

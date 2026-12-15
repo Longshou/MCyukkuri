@@ -1,6 +1,5 @@
 package io.github.longshou.mcyukkuri.human;
 
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.random.ModRandom;
 
 import io.github.longshou.mcyukkuri.entity.SceneHold;

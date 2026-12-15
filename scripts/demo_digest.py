@@ -251,7 +251,7 @@ class Repo:
 
 
 def lean(weights, traits):
-    """FaceTier.lean of a row: .5 plus each named trait's weight times its distance from 50 (0-100 traits)."""
+    """FaceRules.lean of a row: .5 plus each named trait's weight times its distance from 50 (0-100 traits)."""
     return round(.5 + sum(w * (traits[k] - 50) / 100 for k, w in weights.items()), 3)
 
 
@@ -395,7 +395,7 @@ class Digest:
                     profile = self.t.get('profiles', {}).get(uid)
                     if profile and row.get('lean'):
                         value = lean(row['lean'], profile['traits'])
-                        # FaceTier.hold before its +-10% per-individual jitter.
+                        # FaceRules.hold before its +-10% per-individual jitter.
                         out['hold'].update(lean=value, ticks=round(tier['lo'] + (tier['hi'] - tier['lo']) * min(max(value, 0), 1)))
             elif kind in ('reaction', 'linger'):
                 # The reaction's own line carries the stack of the code that showed it; else the event id's literals.
@@ -491,14 +491,7 @@ class Digest:
                             kind='perform', sem=p['sem'], row=p['row'], shown=p['shown'], when=self.repo.when(p['sem'], p['row']),
                             loc={k: v for k, v in dict(sem=self.repo.sem_loc(p['sem']), row=self.repo.row_loc(p['row']),
                                                        call=call_frames(p['at'])[:2]).items() if v}))
-        for c in self.t.get('choreo', ()):
-            if c['face'] == c['declared']:
-                continue
-            tick = c['scene_tick']
-            out.append(dict(pos=self.clock.pos(tick), s=self.clock.at(tick)[2], tick=tick, actor=self.letters.get(c['actor']),
-                            kind='beat', beat=c['beat'], face=c['face'], declared=c['declared'], line=c['line'],
-                            loc={'call': call_frames(c.get('at', []))[:2]} if c.get('at') else {}))
-        order = {'player': 0, 'perform': 1, 'course': 2, 'face': 3, 'beat': 4, 'say': 5}
+        order = {'player': 0, 'perform': 1, 'course': 2, 'face': 3, 'say': 4}
         out.sort(key=lambda e: (e['tick'], order[e['kind']], e['actor'] or ''))
         return out
 
@@ -711,12 +704,10 @@ def moment_line(m):
     elif m['kind'] == 'course':
         bits = [f'course {m["verb"]} {m["course"]}' + (f'.{m["stage"]}' if m.get('stage') else '')]
         bits += [f'{k}={m[k]}' for k in ('strength', 'length', 'cause', 'by', 'from', 'to') if m.get(k) is not None]
-    elif m['kind'] == 'perform':
+    else:
         bits = [f'perform {m["sem"]} -> {m["row"]} shown={str(m["shown"]).lower()}']
         if m.get('when'):
             bits.append('when=' + ','.join(f'{k}:{v}' for k, v in m['when'].items()))
-    else:
-        bits = [f'beat {m["beat"]} face={m["face"]} declared={m["declared"]} line={m["line"]}']
     loc = {k: v for k, v in m.get('loc', {}).items() if not (k == 'clip' and m.get('clip') in BASE_CLIPS)}
     loc = loc_text(loc, m.get('guess'))
     return f'{head} ' + ' '.join(bits) + (f' | {loc}' if loc else '')

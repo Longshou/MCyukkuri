@@ -1,10 +1,10 @@
 package io.github.longshou.mcyukkuri.settlement;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Moments;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
-import io.github.longshou.mcyukkuri.entity.presentation.PresentationFit;
 import io.github.longshou.mcyukkuri.life.ContestPrizes;
 import io.github.longshou.mcyukkuri.life.Expulsion;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
@@ -130,7 +130,7 @@ public final class PileTheft {
                     int known = heard.via() == Senses.Via.SAW ? before : 1;
                     var loss = keeper.habitat().lostFood(pile, known, seen ? actor.getUUID() : null);
                     if (waking && Performances.play(keeper, "fear.wake_startled", Facts.of("")))
-                        loss.awakeAt = loss.at + Math.max(Moments.ticks(keeper.reactionMoment()), PresentationFit.minimumHold(keeper.presentedFace()));
+                        loss.awakeAt = loss.at + Math.max(Moments.ticks(keeper.reactionMoment()), FaceRules.minimumHold(keeper.presentedFace()));
                     // A second mouthful during the startle must not cut the waking beat short. Woken, it answers what it sees then,
                     // not the thief it slept through.
                     if (loss.at < loss.awakeAt) {

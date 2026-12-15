@@ -1,6 +1,6 @@
 package io.github.longshou.mcyukkuri.mind;
 
-import io.github.longshou.mcyukkuri.entity.presentation.FaceMood;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse.Kind;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse.Stage;
 import org.junit.jupiter.api.Test;
@@ -18,16 +18,16 @@ class CourseFacesTest {
             for (float lean : new float[]{0, .5f, 1}) {
                 String face = CourseFaces.face(kind, stage, lean);
                 if (face == null) continue;
-                FaceMood mood = FaceMood.of(face);
-                FaceMood expected = switch (kind) {
-                    case GRIEF, PARTING -> FaceMood.SAD;
-                    case TERROR -> FaceMood.FEAR;
-                    case RAGE -> FaceMood.ANGRY;
-                    case JOY -> FaceMood.JOY;
+                FaceRules.Mood mood = FaceRules.Mood.of(face);
+                FaceRules.Mood expected = switch (kind) {
+                    case GRIEF, PARTING -> FaceRules.Mood.SAD;
+                    case TERROR -> FaceRules.Mood.FEAR;
+                    case RAGE -> FaceRules.Mood.ANGRY;
+                    case JOY -> FaceRules.Mood.JOY;
                 };
                 // The last stages are mild and may be plain faces (pursed, confused_small, hmph), never another mood.
                 if (stage == Stage.PEAK || stage == Stage.ONSET) assertEquals(expected, mood, kind + " " + stage + " " + face);
-                else assertNotEquals(FaceMood.BITTERSWEET, mood, face);
+                else assertNotEquals(FaceRules.Mood.BITTERSWEET, mood, face);
             }
     }
 
@@ -61,7 +61,7 @@ class CourseFacesTest {
         assertNull(CourseFaces.face(Kind.JOY, Stage.FADING, .5f));
         assertNull(CourseFaces.face(Kind.PARTING, Stage.FADING, .5f));
         assertNull(CourseFaces.face(Kind.GRIEF, Stage.NONE, .5f));
-        assertEquals(FaceMood.JOY, FaceMood.of(CourseFaces.TAIL));
+        assertEquals(FaceRules.Mood.JOY, FaceRules.Mood.of(CourseFaces.TAIL));
     }
 
     @Test void sorrowGoesFromRestrainedToOpenlyCrying() {

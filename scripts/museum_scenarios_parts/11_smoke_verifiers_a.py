@@ -57,11 +57,11 @@ _dead_who = rf'uuid=(?:{_dead_logs[0]}|{_dead_logs[1]})\b'
 _encounter_smoke('street_dead_end', 2200, _dead_logs, [
     rf'\[move\][^\n]*{_dead_who}[^\n]* encounter begin keeper=#\d+ yielder=#\d+ place=\S+ cost=\(\S+,\S+\) reason=nearer_place minor=false ',
     rf'\[move\][^\n]*{_dead_who}[^\n]* encounter end keeper=#\d+ yielder=#\d+ result=passed ',
-    # The impatient yielder (self_control 10) stands waiting in the room mouth: one beat, non-puff face shown or a logged holder's.
-    rf'\[move\][^\n]*{_dead_who}[^\n]* encounter beat role=yielder beat=wait_impatient face=\w+ declared=down_angry (?:held_by=\S+ held_tier=\S+ held_face=\w+ )?line=wait_impatient clip=mood_flick '],
+    # The impatient yielder (self_control 10) stands waiting in the room mouth: one beat, its non-puff face shown.
+    rf'\[move\][^\n]*{_dead_who}[^\n]* encounter beat role=yielder beat=wait_impatient face=\w+ line=wait_impatient clip=mood_flick '],
     forbid=[rf'\[move\][^\n]*{_dead_who}[^\n]* encounter begin [^\n]* reason=(?:no_place|dead_end) ',
             rf'\[move\][^\n]*{_dead_who}[^\n]* encounter end [^\n]* result=no_place',
-            rf'\[move\][^\n]*{_dead_who}[^\n]* beat=wait_impatient [^\n]*(?:face=puff|declared=puff|line=request_sulk)'])
+            rf'\[move\][^\n]*{_dead_who}[^\n]* beat=wait_impatient [^\n]*(?:face=puff|line=request_sulk)'])
 
 
 def _encounter_verify(base_ticks, per_block, min_len=0, max_holds=1, who=None):
@@ -104,10 +104,8 @@ def _encounter_verify(base_ticks, per_block, min_len=0, max_holds=1, who=None):
         if not began:
             return 'no encounter began'
         impatience_by_pair = {}
-        for m in re.finditer(r'encounter beat role=(\w+) beat=wait_impatient face=(\w+) declared=(\w+)(?: held_by=(\S+) held_tier=\S+ held_face=\w+)? line=(\w+) clip=\w+ keeper=#(\d+) yielder=#(\d+)', window):
-            role, shown, declared, held_by, _, keeper, yielder = m.groups()
-            if shown != declared and not held_by:
-                return f'wait_impatient ({role}) showed face={shown} instead of declared={declared} with no holder'
+        for m in re.finditer(r'encounter beat role=(\w+) beat=wait_impatient face=\w+ line=\w+ clip=\w+ keeper=#(\d+) yielder=#(\d+)', window):
+            role, keeper, yielder = m.groups()
             key = (keeper, yielder, role)
             impatience_by_pair[key] = impatience_by_pair.get(key, 0) + 1
             if impatience_by_pair[key] > 1:
@@ -146,7 +144,7 @@ _smoke(_lock_lane, 2500, [
     rf'\[social\][^\n]*uuid={_lane_walker} [^\n]* wake choice style=NONE drive=\S+ roughness=\S+ sleeper=#\d+ sleeper_uuid={_lane_sleeper} sleeper_energy=\S+',
     rf'\[move\][^\n]*uuid={_lane_walker} [^\n]* encounter beat role=yielder beat=yield_notice face=\w+ line=lane_blocked_sleep ',
     rf'\[move\][^\n]*uuid={_lane_walker} [^\n]* encounter end keeper=#\d+ yielder=#\d+ result=passed cause=placed ',
-    rf'\[choreo\][^\n]*uuid={_lane_walker} [^\n]* beat=yield_giveup face=\w+ line=lane_giveup declared=\w+',
+    rf'\[choreo\][^\n]*uuid={_lane_walker} [^\n]* beat=yield_giveup face=\w+ line=lane_giveup\b',
     rf'\[move\][^\n]*uuid={_lane_walker} [^\n]* encounter sulk speech tick=\d+ [^\n]* event=lane_giveup [^\n]* spoken=true',
     rf'\[move\][^\n]*uuid={_lane_walker} [^\n]* gave up walk target=\S+ blocker=#\d+ '],
     forbid=[rf'\[move\][^\n]*{_lane_who}[^\n]* encounter end [^\n]* result=(?:stuck|timeout|aborted|no_place)\b',
@@ -180,12 +178,11 @@ def _lock_verify(window, trace):
         return f'resolved {int(end[1]) - blocked[0]} ticks after the first blocked window (> 130)'
     if int(begin[1]) - blocked[0] > 70:
         return f'the pair was decided {int(begin[1]) - blocked[0]} ticks after the first blocked window (> 70)'
-    face = re.search(rf'uuid={_lane_walker} [^\n]* encounter face role=yielder beat=yield_notice declared=(\w+) shown=(\w+) line=(\w+) ', window)
-    if not face or face[1] != face[2] or face[3] not in ('lane_blocked_sleep', 'lane_blocked'):
-        return f'the yield_notice beat did not show the face/line it declared ({face and face.groups()})'
-    huff = re.search(rf'\[choreo\][^\n]*uuid={_lane_walker} [^\n]* beat=yield_giveup face=(\w+) line=lane_giveup declared=(\w+)', window)
-    if not huff or huff[1] != huff[2]:
-        return f'the give-up sulk did not show the face it declared ({huff and huff.groups()})'
+    face = re.search(rf'uuid={_lane_walker} [^\n]* encounter face role=yielder beat=yield_notice shown=\w+ line=(\w+) ', window)
+    if not face or face[1] not in ('lane_blocked_sleep', 'lane_blocked'):
+        return f'the yield_notice beat did not show its face with its line ({face and face.groups()})'
+    if not re.search(rf'\[choreo\][^\n]*uuid={_lane_walker} [^\n]* beat=yield_giveup face=\w+ line=lane_giveup\b', window):
+        return 'the give-up sulk never showed its face'
     sulk = re.search(rf'uuid={_lane_walker} [^\n]* encounter sulk speech tick=(\d+)[^\n]* holdEnd=(\d+) spoken=(\w+)', window)
     if not sulk or sulk[3] != 'true':
         return f'the give-up sulk line was not spoken ({sulk and sulk.groups()})'
@@ -304,22 +301,7 @@ for _scene, _verify in (('street_corridor', _encounter_verify(50, 25, who=_corri
 _doll_marisa = _uuid_text(_doll_carry, 'doll_marisa')
 _doll_reimu = _uuid_text(_doll_carry, 'doll_reimu')
 _KEEPSAKE_BEAT_RE = re.compile(
-    r'\[keepsake\][^\n]*uuid=([0-9a-f-]{36}) t=(\d+)[^\n]*beat=(\w+) shown=(\w+) declared=(\w+)'
-    r'(?: held_by=(\S+)(?: tier=(\w+))? held_face=(\w+))? line=(\w+) where=(\w+) dolls=(\d+)(.*)')
-
-
-def _keepsake_beat_problem(beat, shown, declared, held_by, tier, held_face):
-    """A beat shows what it declared, unless a logged live hold or course stage owns the shown face: then shown must be its own face."""
-    if shown == declared:
-        return None
-    if not held_by:
-        return f'face mismatch on {beat}: shown={shown} declared={declared}'
-    if held_face != shown:
-        return (f'face mismatch on {beat}: shown={shown} declared={declared} '
-                f'held_by={held_by} tier={tier} held_face={held_face}')
-    if tier is not None and tier not in ('SHORT', 'MEDIUM', 'LONG'):
-        return f'{beat}: held_by={held_by} with an unknown tier={tier}'
-    return None
+    r'\[keepsake\][^\n]*uuid=([0-9a-f-]{36}) t=(\d+)[^\n]*beat=(\w+) shown=(\w+) line=(\w+) where=(\w+) dolls=(\d+)(.*)')
 
 
 def _keepsake_set_down_problem(tail):
@@ -343,10 +325,7 @@ def _verify_doll_carry(window):
     pick_tick = None
     set_tick = None
     for m in beats:
-        u, t, beat, shown, declared, held_by, tier, held_face, line, where, dolls, tail = m.groups()
-        problem = _keepsake_beat_problem(beat, shown, declared, held_by, tier, held_face)
-        if problem:
-            return problem
+        u, t, beat, shown, line, where, dolls, tail = m.groups()
         if int(dolls) != 1:
             return f'doll conservation broken on {beat}: dolls={dolls}'
         if u == _doll_reimu and beat in ('notice', 'pick_up', 'carry', 'set_down'):
@@ -375,10 +354,10 @@ def _verify_doll_carry(window):
 
 
 _smoke(_doll_carry, 1200, [
-    rf'\[keepsake\][^\n]*uuid={_doll_marisa} [^\n]*beat=notice shown=happy declared=happy line=toy where=ground dolls=1\b',
-    rf'\[keepsake\][^\n]*uuid={_doll_marisa} [^\n]*beat=pick_up shown=happy declared=happy line=mine where=mouth dolls=1\b',
-    rf'\[keepsake\][^\n]*uuid={_doll_marisa} [^\n]*beat=carry shown=\w+ declared=\w+ line=none where=mouth dolls=1\b',
-    rf'\[keepsake\][^\n]*uuid={_doll_marisa} [^\n]*beat=set_down shown=satisfied declared=satisfied line=thing_san where=bed dolls=1\b',
+    rf'\[keepsake\][^\n]*uuid={_doll_marisa} [^\n]*beat=notice shown=happy line=toy where=ground dolls=1\b',
+    rf'\[keepsake\][^\n]*uuid={_doll_marisa} [^\n]*beat=pick_up shown=happy line=mine where=mouth dolls=1\b',
+    rf'\[keepsake\][^\n]*uuid={_doll_marisa} [^\n]*beat=carry shown=\w+ line=none where=mouth dolls=1\b',
+    rf'\[keepsake\][^\n]*uuid={_doll_marisa} [^\n]*beat=set_down shown=satisfied line=thing_san where=bed dolls=1\b',
 ])
 next(s for s in S if s.id == _doll_carry).smoke.update(verify=_verify_doll_carry)
 
@@ -389,10 +368,7 @@ _int_hungry = _uuid_text(_doll_interrupt, 'int_hungry')
 def _verify_doll_interrupt(window):
     beats = list(_KEEPSAKE_BEAT_RE.finditer(window))
     for m in beats:
-        _, _, beat, shown, declared, held_by, tier, held_face, _, _, dolls, tail = m.groups()
-        problem = _keepsake_beat_problem(beat, shown, declared, held_by, tier, held_face)
-        if problem:
-            return problem
+        _, _, beat, shown, _, _, dolls, tail = m.groups()
         if int(dolls) != 2:
             return f'doll conservation broken on {beat}: dolls={dolls}'
         if beat == 'set_down':
@@ -442,10 +418,7 @@ def _verify_doll_comfort_sleep(window):
     done_ok = False
     sleep_ok = False
     for m in beats:
-        u, t, beat, shown, declared, held_by, tier, held_face, line, where, dolls, tail = m.groups()
-        problem = _keepsake_beat_problem(beat, shown, declared, held_by, tier, held_face)
-        if problem:
-            return problem
+        u, t, beat, shown, line, where, dolls, tail = m.groups()
         if int(dolls) != 2:
             return f'doll conservation broken on {beat}: dolls={dolls}'
         if u == _bold_reimu:
@@ -494,10 +467,10 @@ def _verify_doll_comfort_sleep(window):
 
 _smoke(_doll_comfort, 1600, [
     # The lonely condition face (teary) pins the gate low, so the ask's eager open_smile is published as the plain first step (T1).
-    rf'\[keepsake\][^\n]*uuid={_comfort_reimu} [^\n]*beat=ask shown=neutral declared=open_smile(?: held_by=\S+ held_face=\w+)? line=want_nuzzle where=ground dolls=2\b',
-    rf'\[keepsake\][^\n]*uuid={_comfort_reimu} [^\n]*beat=rub shown=closed_smile declared=closed_smile line=nuzzle where=ground dolls=2\b',
-    rf'\[keepsake\][^\n]*uuid={_comfort_reimu} [^\n]*beat=done shown=satisfied declared=satisfied line=nuzzle_done where=ground dolls=2 comfort=\d+->\d+\b',
-    rf'\[keepsake\][^\n]*uuid={_comfort_reimu} [^\n]*beat=sleep shown=sleep declared=sleep line=sleep where=(?:ground|bed) dolls=2\b',
+    rf'\[keepsake\][^\n]*uuid={_comfort_reimu} [^\n]*beat=ask shown=neutral line=want_nuzzle where=ground dolls=2\b',
+    rf'\[keepsake\][^\n]*uuid={_comfort_reimu} [^\n]*beat=rub shown=closed_smile line=nuzzle where=ground dolls=2\b',
+    rf'\[keepsake\][^\n]*uuid={_comfort_reimu} [^\n]*beat=done shown=satisfied line=nuzzle_done where=ground dolls=2 comfort=\d+->\d+\b',
+    rf'\[keepsake\][^\n]*uuid={_comfort_reimu} [^\n]*beat=sleep shown=sleep line=sleep where=(?:ground|bed) dolls=2\b',
     rf'\[daily\][^\n]*uuid={_paired_marisa} [^\n]*session reserved kind=NUZZLE companion={_paired_peer}\b',
 ])
 next(s for s in S if s.id == _doll_comfort).smoke.update(verify=_verify_doll_comfort_sleep)
@@ -514,10 +487,7 @@ def _verify_doll_talk(window):
     by_actor = {_talk_reimu: [], _dull_marisa: []}
     holds = {}
     for m in beats:
-        u, t, beat, shown, declared, held_by, tier, held_face, line, where, dolls, tail = m.groups()
-        problem = _keepsake_beat_problem(beat, shown, declared, held_by, tier, held_face)
-        if problem:
-            return problem
+        u, t, beat, shown, line, where, dolls, tail = m.groups()
         if int(dolls) != 3:
             return f'doll conservation broken on {beat}: dolls={dolls}'
         if u == _clever_marisa and beat in ('address', 'offer', 'eat_on'):
@@ -548,12 +518,12 @@ def _verify_doll_talk(window):
 
 
 _smoke(_doll_talk, 1200, [
-    rf'\[keepsake\][^\n]*uuid={_talk_reimu} [^\n]*beat=address shown=closed_smile declared=closed_smile line=doll_talk where=ground dolls=3\b',
-    rf'\[keepsake\][^\n]*uuid={_talk_reimu} [^\n]*beat=offer shown=open_smile declared=open_smile line=share where=mouth dolls=3 hold=\d+ food=1\b',
-    rf'\[keepsake\][^\n]*uuid={_talk_reimu} [^\n]*beat=eat_on shown=satisfied declared=satisfied line=none where=mouth dolls=3 food=1\b',
-    rf'\[keepsake\][^\n]*uuid={_dull_marisa} [^\n]*beat=address shown=closed_smile declared=closed_smile line=doll_talk where=ground dolls=3\b',
-    rf'\[keepsake\][^\n]*uuid={_dull_marisa} [^\n]*beat=offer shown=open_smile declared=open_smile line=share where=mouth dolls=3 hold=\d+ food=1\b',
-    rf'\[keepsake\][^\n]*uuid={_dull_marisa} [^\n]*beat=eat_on shown=satisfied declared=satisfied line=none where=mouth dolls=3 food=1\b',
+    rf'\[keepsake\][^\n]*uuid={_talk_reimu} [^\n]*beat=address shown=closed_smile line=doll_talk where=ground dolls=3\b',
+    rf'\[keepsake\][^\n]*uuid={_talk_reimu} [^\n]*beat=offer shown=open_smile line=share where=mouth dolls=3 hold=\d+ food=1\b',
+    rf'\[keepsake\][^\n]*uuid={_talk_reimu} [^\n]*beat=eat_on shown=satisfied line=none where=mouth dolls=3 food=1\b',
+    rf'\[keepsake\][^\n]*uuid={_dull_marisa} [^\n]*beat=address shown=closed_smile line=doll_talk where=ground dolls=3\b',
+    rf'\[keepsake\][^\n]*uuid={_dull_marisa} [^\n]*beat=offer shown=open_smile line=share where=mouth dolls=3 hold=\d+ food=1\b',
+    rf'\[keepsake\][^\n]*uuid={_dull_marisa} [^\n]*beat=eat_on shown=satisfied line=none where=mouth dolls=3 food=1\b',
 ])
 next(s for s in S if s.id == _doll_talk).smoke.update(verify=_verify_doll_talk)
 
@@ -567,10 +537,7 @@ def _verify_doll_comfort_friend(window):
         return 'no [keepsake] beat lines logged'
     rubs, dones = [], []
     for m in beats:
-        u, t, beat, shown, declared, held_by, tier, held_face, line, where, dolls, tail = m.groups()
-        problem = _keepsake_beat_problem(beat, shown, declared, held_by, tier, held_face)
-        if problem:
-            return problem
+        u, t, beat, shown, line, where, dolls, tail = m.groups()
         if int(dolls) != 1:
             return f'doll conservation broken on {beat}: dolls={dolls}'
         if u != _friend_reimu:
@@ -605,8 +572,8 @@ def _verify_doll_comfort_friend(window):
 
 
 _smoke(_friend_scene, 540, [
-    rf'\[keepsake\][^\n]*uuid={_friend_reimu} [^\n]*beat=ask shown=open_smile declared=open_smile line=want_nuzzle where=ground dolls=1\b',
-    rf'\[keepsake\][^\n]*uuid={_friend_reimu} [^\n]*beat=rub shown=closed_smile declared=closed_smile line=nuzzle where=ground dolls=1\b',
+    rf'\[keepsake\][^\n]*uuid={_friend_reimu} [^\n]*beat=ask shown=open_smile line=want_nuzzle where=ground dolls=1\b',
+    rf'\[keepsake\][^\n]*uuid={_friend_reimu} [^\n]*beat=rub shown=closed_smile line=nuzzle where=ground dolls=1\b',
     rf'\[daily\][^\n]*uuid={_friend_reimu} [^\n]*doll comfort interrupted friend={_friend_marisa} contactTicks=\d+ affectionNeed=\d+ handedOver=true\b',
     rf'\[daily\][^\n]*uuid={_friend_reimu} [^\n]*greet face turn to={_friend_marisa} ',
 ])
@@ -651,7 +618,7 @@ def _verify_doll_snatch(window):
     """Both lanes: the taker claims and takes the doll it may not take in its mouth, and the robbed body shows the reaction of its
     own temper and answers by its own nature. The bold child's puff is answered by a puff back that interrupts the carry, so that
     taker puts the doll down where it stands (and may take it home later, its own business); the timid child flees and its taker
-    carries the doll home to the nest. One claim and one grab each, each face as declared or as the logged hold that refused it, doll count 2 throughout, and the pair's own
+    carries the doll home to the nest. One claim and one grab each, each with the face it showed, doll count 2 throughout, and the pair's own
     numbers start the bout at the first scan after the start hold."""
     beats = list(_KEEPSAKE_BEAT_RE.finditer(window))
     if not beats:
@@ -662,17 +629,14 @@ def _verify_doll_snatch(window):
         return 'no hold release line to time the claim'
     released = max(releases)
     for m in beats:
-        u, _, beat, shown, declared, held_by, tier, held_face, _, _, dolls, _ = m.groups()
-        problem = _keepsake_beat_problem(beat, shown, declared, held_by, tier, held_face)
-        if problem:
-            return f'{u}: {problem}'
+        _, _, beat, _, _, _, dolls, _ = m.groups()
         if int(dolls) != 2:
             return f'doll conservation broken on {beat}: dolls={dolls}'
 
     def lane(thief, victim, robbed_face, decision, answer_face, answer_line, homeward):
         # (tick, beat, face, line, where, tail); every beat once, so a second grab would show here too.
-        mine = [(int(m[2]), m[3], m[4], m[9], m[10], m[12]) for m in beats if m[1] == thief]
-        theirs = [(int(m[2]), m[3], m[4], m[9], m[10], m[12]) for m in beats if m[1] == victim]
+        mine = [(int(m[2]), m[3], m[4], m[5], m[6], m[8]) for m in beats if m[1] == thief]
+        theirs = [(int(m[2]), m[3], m[4], m[5], m[6], m[8]) for m in beats if m[1] == victim]
         for name in ('claim', 'grab'):
             rows = [r for r in mine if r[1] == name]
             if len(rows) != 1:
@@ -746,22 +710,22 @@ def _verify_doll_snatch(window):
 
 _smoke(_doll_snatch, 6400, [
     r'\[social\][^\n]*bout reserved kind=BULLY peer=',
-    rf'\[keepsake\][^\n]*uuid={_snatch_thief_a} [^\n]*beat=claim shown=smug declared=smug line=doll_snatch_claim where=peer ',
-    rf'\[keepsake\][^\n]*uuid={_snatch_thief_a} [^\n]*beat=grab shown=smug declared=smug line=none where=ground dolls=2 ',
+    rf'\[keepsake\][^\n]*uuid={_snatch_thief_a} [^\n]*beat=claim shown=smug line=doll_snatch_claim where=peer ',
+    rf'\[keepsake\][^\n]*uuid={_snatch_thief_a} [^\n]*beat=grab shown=smug line=none where=ground dolls=2 ',
     rf'\[social\][^\n]*uuid={_snatch_victim_a} [^\n]*aftermath what=doll taker={_snatch_thief_a} face=angry ',
-    rf'\[keepsake\][^\n]*uuid={_snatch_victim_a} [^\n]*beat=robbed shown=angry declared=angry line=doll_stolen where=ground ',
-    rf'\[keepsake\][^\n]*uuid={_snatch_victim_a} [^\n]*beat=answer shown=puff_open declared=puff_open line=doll_snatch_defy where=peer ',
+    rf'\[keepsake\][^\n]*uuid={_snatch_victim_a} [^\n]*beat=robbed shown=angry line=doll_stolen where=ground ',
+    rf'\[keepsake\][^\n]*uuid={_snatch_victim_a} [^\n]*beat=answer shown=puff_open line=doll_snatch_defy where=peer ',
     rf'\[keepsake\][^\n]*uuid={_snatch_victim_a} [^\n]*answer speech decision=puff_back event=doll_snatch_defy spoken=true\b',
     rf'\[body\][^\n]*uuid={_snatch_thief_a} [^\n]*mouth drop item=mcyukkuri:reimu_doll count=1 purpose=KEEPSAKE ',
     # PK-20: the puffed thief answers by its own stats at once (never ignored), and the answer shows as a puff clip, not only a face.
     rf'\[social\][^\n]*uuid={_snatch_thief_a} [^\n]*puff response=(?:puff_back|attack|flinch|flee) source={_snatch_victim_a} ',
     # PK-20 round 2: the puffed thief's answer is a shown face (forced over its smug grab hold), not only a log line.
-    rf'\[choreo\][^\n]*uuid={_snatch_thief_a} [^\n]*beat=puff_(?:puff_back|attack|flinch|flee|cry|calm) face=(\S+) line=\S+ declared=\1\b',
+    rf'\[choreo\][^\n]*uuid={_snatch_thief_a} [^\n]*beat=puff_(?:puff_back|attack|flinch|flee|cry|calm) face=\S+ line=\S+',
     rf'\[social\][^\n]*uuid={_snatch_victim_b} [^\n]*aftermath what=doll taker={_snatch_thief_b} face=teary ',
-    rf'\[keepsake\][^\n]*uuid={_snatch_victim_b} [^\n]*beat=robbed shown=teary declared=teary line=doll_stolen where=ground ',
-    rf'\[keepsake\][^\n]*uuid={_snatch_victim_b} [^\n]*beat=answer shown=surprise declared=surprise line=doll_snatch_flee where=peer dolls=2 decision=flee',
+    rf'\[keepsake\][^\n]*uuid={_snatch_victim_b} [^\n]*beat=robbed shown=teary line=doll_stolen where=ground ',
+    rf'\[keepsake\][^\n]*uuid={_snatch_victim_b} [^\n]*beat=answer shown=surprise line=doll_snatch_flee where=peer dolls=2 decision=flee',
     rf'\[keepsake\][^\n]*uuid={_snatch_victim_b} [^\n]*answer speech decision=flee event=doll_snatch_flee spoken=true\b',
-    rf'\[keepsake\][^\n]*uuid={_snatch_thief_b} [^\n]*beat=set_down shown=satisfied declared=satisfied line=thing_san where=bed ',
+    rf'\[keepsake\][^\n]*uuid={_snatch_thief_b} [^\n]*beat=set_down shown=satisfied line=thing_san where=bed ',
 ], forbid=[r'\[social\][^\n]*bully strike peer=', r'\[social\][^\n]*self defense strike '])
 next(s for s in S if s.id == _doll_snatch).smoke.update(verify=_verify_doll_snatch)
 
@@ -778,11 +742,6 @@ def _verify_doll_take(window):
     beats = list(_KEEPSAKE_BEAT_RE.finditer(window))
     if not beats:
         return 'no [keepsake] beat lines logged'
-    for m in beats:
-        u, _, beat, shown, declared, held_by, tier, held_face, _, _, _, _ = m.groups()
-        problem = _keepsake_beat_problem(beat, shown, declared, held_by, tier, held_face)
-        if problem:
-            return f'{u}: {problem}'
     seen = {}
     for m in beats:
         seen.setdefault(m[1], []).append(m)
@@ -793,23 +752,23 @@ def _verify_doll_take(window):
         _take_stray: [('pickup_taken', 'angry', 'treasure_stolen', 'ground', 0)],
     }
     for who, want in expect.items():
-        got = [(m[3], m[4], m[9], m[10], int(m[11])) for m in seen.get(who, ())]
+        got = [(m[3], m[4], m[5], m[6], int(m[7])) for m in seen.get(who, ())]
         if got != want:
             return f'{who}: beats {got}, expected {want}'
         for m in seen[who]:
-            if m[3] == 'pickup_missed' and not re.search(r'\bat=\([-0-9.]+,[-0-9.]+,[-0-9.]+\)', m[12]):
-                return f'{who}: pickup_missed does not name where it looked: {m[12]}'
-            if m[3].startswith('pickup_') and m[3] != 'pickup_missed' and f'player={_TOOL_OPERATOR}' not in m[12]:
-                return f'{who}: {m[3]} does not name the player who took it: {m[12]}'
+            if m[3] == 'pickup_missed' and not re.search(r'\bat=\([-0-9.]+,[-0-9.]+,[-0-9.]+\)', m[8]):
+                return f'{who}: pickup_missed does not name where it looked: {m[8]}'
+            if m[3].startswith('pickup_') and m[3] != 'pickup_missed' and f'player={_TOOL_OPERATOR}' not in m[8]:
+                return f'{who}: {m[3]} does not name the player who took it: {m[8]}'
 
 
 _smoke(_doll_take, 1200, [
-    rf'\[keepsake\][^\n]*uuid={_take_sleep_a} [^\n]*beat=sleep shown=sleep declared=sleep line=sleep where=ground ',
-    rf'\[keepsake\][^\n]*uuid={_take_sleep_b} [^\n]*beat=sleep shown=sleep declared=sleep line=sleep where=ground ',
-    rf'\[keepsake\][^\n]*uuid={_take_sleep_a} [^\n]*beat=pickup_missed shown=sad declared=sad line=none where=ground dolls=0 ',
-    rf'\[keepsake\][^\n]*uuid={_take_sleep_b} [^\n]*beat=pickup_missed shown=confused declared=confused line=none where=ground dolls=0 ',
-    rf'\[keepsake\][^\n]*uuid={_take_owner} [^\n]*beat=pickup_owner shown=teary declared=teary line=none where=ground dolls=1 ',
-    rf'\[keepsake\][^\n]*uuid={_take_stray} [^\n]*beat=pickup_taken shown=angry declared=angry line=treasure_stolen where=ground dolls=0 ',
+    rf'\[keepsake\][^\n]*uuid={_take_sleep_a} [^\n]*beat=sleep shown=sleep line=sleep where=ground ',
+    rf'\[keepsake\][^\n]*uuid={_take_sleep_b} [^\n]*beat=sleep shown=sleep line=sleep where=ground ',
+    rf'\[keepsake\][^\n]*uuid={_take_sleep_a} [^\n]*beat=pickup_missed shown=sad line=none where=ground dolls=0 ',
+    rf'\[keepsake\][^\n]*uuid={_take_sleep_b} [^\n]*beat=pickup_missed shown=confused line=none where=ground dolls=0 ',
+    rf'\[keepsake\][^\n]*uuid={_take_owner} [^\n]*beat=pickup_owner shown=teary line=none where=ground dolls=1 ',
+    rf'\[keepsake\][^\n]*uuid={_take_stray} [^\n]*beat=pickup_taken shown=angry line=treasure_stolen where=ground dolls=0 ',
 ], forbid=[rf'\[keepsake\][^\n]*uuid={_take_owner} [^\n]*line=treasure_stolen'])
 _take_commands = [(100, 'execute positioned ~2.6 ~ ~6.5 run yukkuri scenario tool_operator enter'),
                   *((101, f'execute as @p[name=MuseumOperator,distance=..48] run {line}') for line in own('take_owner'))]
@@ -946,8 +905,7 @@ _smoke('sacrifice', 1200, [r'\[grief\][^\n]* protection diverted [^\n]*response=
 # it, picks a refuge by her own look at the ground (open ground away from the hunter, or the grass clump), runs there, sets it down and
 # stays low beside it until the danger is out of her senses; the hunter's real strikes may end it.
 _SACRIFICE_FLIGHT_FORBID = [r'\[family\][^\n]* carry flight refuge none\b', r'\[family\][^\n]* carry set down started reason=no_home\b',
-                            r'\[family\][^\n]* carry put down forced\b', r'\[family\][^\n]* cause=carry_release_blocked\b',
-                            r'\[family\][^\n]* beat=\w+ face=(\w+) declared=(?!\1\b)']
+                            r'\[family\][^\n]* carry put down forced\b', r'\[family\][^\n]* cause=carry_release_blocked\b']
 _SACRIFICE_FLIGHT_OPEN = [r'\[predator\] remilia [^\n]* prey selected target=',
                           r'\[family\][^\n]*carry flight choice [^\n]*gather=true',
                           r'\[family\][^\n]*carry pickup hold=\w+ purpose=PROTECT\b']
@@ -1013,8 +971,8 @@ _smoke('pred_range', 1800, [r'\[predator\] flandre [^\n]* prey selected [^\n]* d
                             r'\[predator\] flandre [^\n]* prey bite [^\n]* alive=false',
                             r'\[predator\] flandre [^\n]* remains feeding via=(?:eat_pause|scavenge) [^\n]* accepted=true',
                             r'\[predator\][^\n]* beat=predator_chase face=(?:angry_stare|down_angry|angry) line=none',
-                            r'\[predator\][^\n]* beat=predator_dive face=(\w+) line=none declared=\1 ',
-                            r'\[predator\][^\n]* beat=predator_feed face=(\w+) line=none declared=\1 '],
+                            r'\[predator\][^\n]* beat=predator_dive face=\w+ line=none ',
+                            r'\[predator\][^\n]* beat=predator_feed face=\w+ line=none '],
        forbid=_HUNT_NOT_TEARY)
 next(s for s in S if s.id == 'pred_range').smoke.update(
     verify=_range_pursuit, verify_trace=True,
@@ -1640,17 +1598,15 @@ _SUMO_PUSHED_FACES = {'ashamed', 'surprise', 'teary_pant', 'angry'}
 
 
 def _verify_marisa_sumo(window):
-    """All three pairs complete sumo, pushed-back faces vary across the four allowed expressions with shown==declared and no
+    """All three pairs complete sumo, pushed-back faces vary across the four allowed expressions with no
     consecutive duplicates per subject, and winner/loser speak their sumo lines."""
     done = re.findall(r'\[social\][^\n]* sumo completed winner=([\w-]+) loser=([\w-]+) [^\n]*loserFace=(\w+)', window)
     if len(done) < 3:
         return f'expected at least 3 completed sumo bouts, saw {len(done)}'
-    beats = re.findall(r'\[choreo\][^\n]*uuid=([\w-]+) [^\n]*beat=(sumo_(?:pushed_back|push_out|win)) face=(\w+) line=(\w+) declared=(\w+)', window)
+    beats = re.findall(r'\[choreo\][^\n]*uuid=([\w-]+) [^\n]*beat=(sumo_(?:pushed_back|push_out|win)) face=(\w+) line=(\w+)', window)
     pushed_faces = []
     per_actor = {}
-    for who, beat, shown, line, declared in beats:
-        if shown != declared:
-            return f'{who} {beat} showed {shown}, declared {declared}'
+    for who, beat, shown, line in beats:
         if beat in ('sumo_pushed_back', 'sumo_push_out'):
             if shown not in _SUMO_PUSHED_FACES:
                 return f'{who} {beat} used unexpected pushed face {shown}'

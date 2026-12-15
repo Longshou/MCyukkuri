@@ -1,6 +1,6 @@
 package io.github.longshou.mcyukkuri.entity;
 
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.life.NestDoorway;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.YukkuriLife;
@@ -58,7 +58,7 @@ public final class Encounter {
     /** The way to a passing place: waypoints (the last is the stand) and their length. */
     public record Place(List<Vec3> legs, double length) {}
     private record Found(Place place, Vec3 farthest, double farthestLength) {}
-    private record ImpatienceBeat(String declared, String line, int waited, int budget) {}
+    private record ImpatienceBeat(String line, int waited, int budget) {}
     private enum Phase { NOTICE, WAKE, WALK, WATCH }
 
     private final YukkuriEntity keeper, yielder;
@@ -96,7 +96,7 @@ public final class Encounter {
     private int keeperIdle, holds;
     private long keeperTick;
     private Vec3 keeperAt;
-    private String pendingBeatRole, pendingBeatName, pendingBeatDeclared, pendingBeatLine;
+    private String pendingBeatRole, pendingBeatName, pendingBeatLine;
     private YukkuriEntity pendingBeatBody;
     private int noticeSpeechSeq = -1;
     /** A notice this encounter showed: released when the exchange is over so the body's own state shows next. */
@@ -395,7 +395,7 @@ public final class Encounter {
                 keeper.getId(), yielder.getId(), retreating ? "none" : GameplayLog.at(legs.getLast()), format(yielderCost), format(keeperCost), reason, minor, legs.size(), format(gap), format(length));
         if (minor) {
             if (comfortable(yielder))
-                beat(yielder, yielderNav, "yielder", "shift_aside", eagerness(yielder) > .5 ? "confused_small" : "neutral", "", FaceTier.Tier.SHORT, null);
+                beat(yielder, yielderNav, "yielder", "shift_aside", eagerness(yielder) > .5 ? "confused_small" : "neutral", "", FaceRules.Tier.SHORT, null);
         } else if (lock) {
             // A locked pair's keeper is blocking the lane (asleep, eating or standing): complain about the blocked way instead of yielding a pass.
             // The way to wake a sleeper is chosen before the notice, so the notice already fits it: a gentle waker complains mildly (plain
@@ -412,7 +412,7 @@ public final class Encounter {
             // Stepping aside is a small thing: a timid yielder looks uneasy, never startled (rule 2: mild notices, no onset face).
             String face = gentle ? "closed_smile" : rough ? "angry" : style.equals("timid") ? "confused_small" : style.equals("proud") ? "down_angry" : asleep ? "confused_small" : "pursed";
             String line = gentle || rough ? "" : asleep ? "lane_blocked_sleep" : "lane_blocked";
-            beat(yielder, yielderNav, "yielder", "yield_notice", face, line, FaceTier.Tier.MEDIUM, style);
+            beat(yielder, yielderNav, "yielder", "yield_notice", face, line, FaceRules.Tier.MEDIUM, style);
         } else {
             // The line and its face take the speaker's own style: a meek body apologises (a mild uneasy look), a prideful one goes
             // smug and a plain one stays plain. Stepping aside is a small thing: no startle and no work face (G3, E3). A body in
@@ -420,11 +420,11 @@ public final class Encounter {
             String style = yielder.speechStyle();
             String yielderFace = style.equals("timid") ? "confused_small" : style.equals("proud") ? "smug" : "neutral";
             if (comfortable(yielder) && Senses.sees(yielder, keeper))
-                beat(yielder, yielderNav, "yielder", "yield_notice", yielderFace, "yield_way", FaceTier.Tier.MEDIUM, style);
+                beat(yielder, yielderNav, "yielder", "yield_notice", yielderFace, "yield_way", FaceRules.Tier.MEDIUM, style);
             if (keeper.life().personality().boldness() >= 60 && comfortable(keeper) && Senses.sees(keeper, yielder)) {
                 String keeperFace = "closed_smile";
                 if (keeper.speechStyleOrder().contains("proud")) keeperFace = "smug";
-                beat(keeper, keeperNav, "keeper", "keep_notice", keeperFace, "yield_pass", FaceTier.Tier.SHORT, null);
+                beat(keeper, keeperNav, "keeper", "keep_notice", keeperFace, "yield_pass", FaceRules.Tier.SHORT, null);
             }
         }
     }
@@ -447,7 +447,7 @@ public final class Encounter {
     private static String format(double value) { return Double.isInfinite(value) ? "inf" : String.format(Locale.ROOT, "%.2f", value); }
 
     /** One visible beat: the face, and its line when the speaker's own gap after its last line allows (a busy street does not repeat it). */
-    private void beat(YukkuriEntity body, YukkuriGroundNavigation nav, String role, String name, String face, String line, FaceTier.Tier tier, String style) {
+    private void beat(YukkuriEntity body, YukkuriGroundNavigation nav, String role, String name, String face, String line, FaceRules.Tier tier, String style) {
         int before = body.speechSequence();
         boolean speak = !line.isEmpty() && body.quiet();
         boolean shown = body.showReaction(face, speak ? line : "", tier, null, style);
@@ -459,14 +459,12 @@ public final class Encounter {
             pendingBeatBody = body;
             pendingBeatRole = role;
             pendingBeatName = name;
-            pendingBeatDeclared = face;
             pendingBeatLine = speak ? line : "none";
         }
     }
 
-    /** The face the queued encounter beat declared for {@code body}: a new beat is a new event, so the arbiter does not hold
-     *  it behind the face before it. Empty for the other party and when no beat waits. */
-    String pendingDeclared(YukkuriEntity body) { return body == pendingBeatBody ? pendingBeatDeclared : ""; }
+    /** An encounter beat of {@code body} waits for its face: a new event, so the arbiter does not hold it behind the face before it. */
+    boolean beatPending(YukkuriEntity body) { return body == pendingBeatBody; }
 
     /** Drop only a notice still showing. A fight cuts it short even before the usual reading time. */
     private void releaseNotices(long now) {
@@ -479,8 +477,8 @@ public final class Encounter {
     /** Logs the actual face published by {@code PresentationArbiter} on the queued encounter beat. */
     void observeFace(YukkuriEntity body, String shown) {
         if (pendingBeatBody != null && body == pendingBeatBody) {
-            GameplayLog.event(body, "move", "encounter face role={} beat={} declared={} shown={} line={} keeper=#{} yielder=#{} reason={}",
-                    pendingBeatRole, pendingBeatName, pendingBeatDeclared, shown, pendingBeatLine, keeper.getId(), yielder.getId(), reason);
+            GameplayLog.event(body, "move", "encounter face role={} beat={} shown={} line={} keeper=#{} yielder=#{} reason={}",
+                    pendingBeatRole, pendingBeatName, shown, pendingBeatLine, keeper.getId(), yielder.getId(), reason);
             pendingBeatBody = null;
         }
         observeImpatience(body, shown, yielderWait);
@@ -493,17 +491,9 @@ public final class Encounter {
         side.beat = null;
         // The clip is read from the body: what really started, not what was asked for.
         String clip = body.getAnimationId();
-        var holder = shown.equals(beat.declared()) ? null : body.faceHold(shown, beat.declared());
-        if (holder != null) {
-            GameplayLog.event(body, "move",
-                    "encounter beat role={} beat=wait_impatient face={} declared={} held_by={} held_tier={} held_face={} line={} clip={} keeper=#{} yielder=#{} reason={} waited={}/{}",
-                    side.role, shown, beat.declared(), holder.source(), holder.tier() == null ? "none" : holder.tier(), holder.face(),
-                    beat.line(), clip, keeper.getId(), yielder.getId(), reason, beat.waited(), beat.budget());
-        } else {
-            GameplayLog.event(body, "move",
-                    "encounter beat role={} beat=wait_impatient face={} declared={} line={} clip={} keeper=#{} yielder=#{} reason={} waited={}/{}",
-                    side.role, shown, beat.declared(), beat.line(), clip, keeper.getId(), yielder.getId(), reason, beat.waited(), beat.budget());
-        }
+        GameplayLog.event(body, "move",
+                "encounter beat role={} beat=wait_impatient face={} line={} clip={} keeper=#{} yielder=#{} reason={} waited={}/{}",
+                side.role, shown, beat.line(), clip, keeper.getId(), yielder.getId(), reason, beat.waited(), beat.budget());
     }
 
     /**
@@ -533,7 +523,7 @@ public final class Encounter {
         var beat = WaitImpatience.perform(side.body);
         if (beat == null) { side.refused = true; return; }
         side.played = true;
-        side.beat = new ImpatienceBeat(beat.face(), beat.line(), side.waited, side.budget());
+        side.beat = new ImpatienceBeat(beat.line(), side.waited, side.budget());
     }
 
     private void logDropped(Impatience side) {
@@ -634,10 +624,10 @@ public final class Encounter {
         // The droop clip carries only sulk, sad, shy, sleepy and confusion faces: a pursed (task) face under it was swapped for the water-gasp clip and its landing face.
         String face = style.equals("timid") ? "confused_small" : "hmph";
         YukkuriAction clip = style.equals("proud") ? YukkuriAction.MOOD_FLICK : style.equals("timid") ? YukkuriAction.DROOP : YukkuriAction.SULK;
-        if (!yielder.showWithDeferredLine(clip, clip.durationTicks(), face, "lane_giveup", FaceTier.Tier.LONG, 2, style, said ->
+        if (!yielder.showWithDeferredLine(clip, clip.durationTicks(), face, "lane_giveup", FaceRules.Tier.LONG, 2, style, said ->
                 GameplayLog.event(yielder, "move", "encounter sulk speech tick={} beat=yield_giveup event=lane_giveup face={} holdEnd={} spoken={}",
                         said.tick() < 0 ? "none" : said.tick(), face, said.holdEnd(), said.spoken()))) return;
-        yielder.beat("yield_giveup", face, "lane_giveup");
+        yielder.beat("yield_giveup", "lane_giveup");
     }
 
     /** Nowhere to pass behind the yielder: the other body, whose way back is the open side, yields in one new encounter. */

@@ -4,7 +4,7 @@ Per Java file it counts five kinds (the same scan the preview page `preview.py p
   face        a reaction call (showReaction, forceReaction, holdReaction, showAmbient, startReaction, struckReaction, ...) whose face
               argument is a literal or a constant
   tick        such a call with an integer tick count or a numeric constant
-  tier        such a call with a literal `FaceTier.Tier.X`
+  tier        such a call with a literal `FaceRules.Tier.X`
   face-chain  a face id literal returned by a face provider, or written in the arbiter's own chain (outside the reaction calls)
   action      a `YukkuriAction` constant that carries a number (clip length and loop belong to the clip data)
 New code has none of them; `scripts/presentation_unified_allow.json` holds the counts that exist today and may only go down.

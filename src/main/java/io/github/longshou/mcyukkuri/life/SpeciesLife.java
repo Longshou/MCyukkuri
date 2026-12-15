@@ -1,6 +1,6 @@
 package io.github.longshou.mcyukkuri.life;
 
-import io.github.longshou.mcyukkuri.entity.presentation.FaceMood;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
@@ -221,7 +221,7 @@ public final class SpeciesLife {
     private boolean canGreet() {
         var feeling = entity.mind().feeling().kind();
         if (entity.waterDistress().active() || feeling == EmotionCourse.Kind.GRIEF || feeling == EmotionCourse.Kind.PARTING) return false;
-        return switch (FaceMood.of(entity.shownFace())) {
+        return switch (FaceRules.Mood.of(entity.shownFace())) {
             case SAD, FEAR, BITTERSWEET -> false;
             default -> true;
         };

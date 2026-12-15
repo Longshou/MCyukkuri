@@ -849,7 +849,7 @@
  "condition_band_scowl": ["状态：匪帮皱眉", "胆大凶悍的跟班行军或盯目标时怒目低吼"],
  "condition_band_thinking": ["状态：匪帮思索", "跟班行军或盯目标时强撑凶相"],
  "condition_band_calm_smug": ["状态：匪帮得意放松", "老大或胆大的跟班没有目标、安稳歇息时得意放松"],
- "condition_band_calm_bored": ["状态：匪帮无聊", "较胆小的跟班没有目标、安稳歇息时半垂眼皮放空无聊"],
+ "condition_band_calm_bored": ["状态：匪帮闲歇", "较胆小的跟班没有目标、安稳歇息时歪着头想事情"],
  "fallback_idle": ["兜底：待机", "找不到演出时站着不动"],
  "fallback_group": ["兜底：群体鼓腮", "群体演出找不到时鼓腮"],
  "wet_relief": ["湿透后缓过来", "撑地含泪、甩水后吃惊、终于满足放松"],

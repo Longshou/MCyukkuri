@@ -41,10 +41,10 @@ import net.minecraft.world.damagesource.DamageTypes;
  * <p>MAP (sections in file order; list them with {@code grep -n '// ==== '}):
  * <pre>
  * state               - fields and the Beat queue, constructor
- * beats and tick      - relish, the settled gate, note/noteLast, tick
- * publishing          - settled, publish, gated, temper, resolved, shownFace
- * fit and moments     - enforced, fit, traceWhy, reaction, carriedState, publishMoment
- * face precedence     - face, declared, felt, reacting, angerOnFlight, debugSnapshot
+ * beats and tick      - relish, the settled gate, struck, note/noteLast, tick
+ * publishing          - settled, publish, shown, temper, resolved, shownFace, staged
+ * fit and moments     - fit, traceWhy, reaction, carriedState, publishMoment
+ * face precedence     - face, comfort, breathless, reacting, angerOnFlight, debugSnapshot
  * ordinary layers     - PersistentLayer, presentOrdinary, continuing poses, publishOrdinary
  * distress and panic  - waterStruggle/waterDistress, pinnedState, panic, predator flight, shell, agitation
  * ordinary performance - ordinary, hatRiderAction, onBrim
@@ -55,33 +55,28 @@ public final class PresentationArbiter {
     // ==== state ====
     private static final String EMOTION_GOAL = "goal." + PresentationGoals.EMOTION.id();
     private final PresentationAccess state;
-    /** Server only: what the body recently felt, and how far above it a face may rise (FaceGate); {@link #face} sets how the face it returned counts. */
-    private final FaceGate gate = new FaceGate();
-    /** Server only: the recent faces and clips the `[presentation] fit` rules judge the next one against (PresentationFit). */
+    /** Server only: what the body recently felt and the faces it recently showed (FaceRules); {@link #face} sets how the face it returned counts. */
+    private final FaceRules.Gate gate = new FaceRules.Gate();
+    /** Server only: the face and clip the `[presentation] fit` trace judges (PresentationFit). */
     private final PresentationFit.Watch fitWatch = new PresentationFit.Watch();
+    /** This tick's face passes the ceiling (a body state, a takeover's own face) / is a feeling to remember as a low. */
     private boolean exempt, feeds;
     /** Server only: until when the body shows the face of the hit it just took ({@link #struck}), and whether that hit wounded it. */
     private long struckUntil;
     private boolean struckWound, struckFierce;
-    /** This tick's face is a body state or a takeover's own face: the transition rules keep only the rise for it. */
-    private boolean physicalNow;
     /** This tick's face is a physical override (a hit, a freeze, a pin, a death, an operation or a takeover): it may cut the face floor at once. */
     private boolean overrideNow;
-    /** The face shown this tick stands in for another (a held face, a rise's step, a bridge): beats wait for the face they declared. */
+    /** A transition rule stands in for this tick's face (a held face, a rise's step, a bridge): beats wait for it to settle. */
     private boolean bridging;
     /** The moment this tick plays changed to a new clip with an authored face, so that face is a new beat and not held back. */
     private boolean momentFresh;
-    /** A performed beat waits at most this long for its declared face before it is logged with the face shown. */
+    /** A performed beat waits at most this long for the face to settle before it is logged with the face shown. */
     private static final int BEAT_WAIT = 60;
     /** What picked the face {@link #face} returned: the kind of source and its id (observation only; the trace records it on change). */
     private String whyKind = "", whyId = "";
     private String tracedWhy = "";
-    /** The face the gate or the transition rules substituted for this tick's requested face (null: none). */
-    private Substitution substituted;
-    /** The face this tick's precedence asked for before any substitution (for a body state that outranks a beat). */
-    private String wantedFace = "";
-    /** The rule of the last substitution {@link #enforced} made ("" when it left the face alone). */
-    private String enforcedRule = "";
+    /** The face the precedence asked for last tick, before the rules (a fighter's glare after its hurt flash). */
+    private String lastWant = "";
     // Observation only, never loaded or used by gameplay. Serialization shares the D4 view gate.
     private String lastSource;
     private int lastEntityTick;
@@ -93,10 +88,8 @@ public final class PresentationArbiter {
     /** A route or steer is still in hand: only then does a tick of zero travel keep the walk clip (a collision bounce, not a stop). */
     private boolean travelling;
 
-    /** A performed beat awaiting the next published face, so its log line can carry the face that was really shown. */
-    private record Beat(String name, String face, String line, long at) {}
-    /** The requested face this tick and the face a rule showed instead (the gate, a hold, a rise's step, a bridge). */
-    private record Substitution(String requested, String shown, String rule) {}
+    /** A performed beat awaiting the next settled face, so its log line carries the face that was really shown. */
+    private record Beat(String name, String line, long at) {}
     private final java.util.ArrayDeque<Beat> noted = new java.util.ArrayDeque<>();
 
     public PresentationArbiter(PresentationAccess state) { this.state = state; }
@@ -106,14 +99,14 @@ public final class PresentationArbiter {
     public void relish(float cause) {
         var e = state.owner();
         var p = e.life().personality();
-        gate.boost(cause, e.level().getGameTime(), new FaceGate.Temper(p.attachment(), p.selfControl(), e.mind().unease()));
+        gate.boost(cause, e.level().getGameTime(), new FaceRules.Temper(p.attachment(), p.selfControl(), e.mind().unease()));
     }
 
     /** A step of the recovery ladder (mind/EmotionCourse): the low the gate remembers rises to the rung the body has just left. */
     public void settled(String face) {
         var e = state.owner();
         var p = e.life().personality();
-        gate.lift(face, e.level().getGameTime(), new FaceGate.Temper(p.attachment(), p.selfControl(), e.mind().unease()));
+        gate.lift(face, e.level().getGameTime(), new FaceRules.Temper(p.attachment(), p.selfControl(), e.mind().unease()));
     }
 
     /**
@@ -127,7 +120,7 @@ public final class PresentationArbiter {
         var p = e.life().personality();
         long now = e.level().getGameTime();
         boolean fierce = e.fightsOn();
-        int span = FaceTier.struckBeat(FaceTier.lean(fierce ? FaceMood.FEAR : FaceMood.SAD,
+        int span = FaceRules.struckSpan(FaceRules.lean(fierce ? FaceRules.Mood.FEAR : FaceRules.Mood.SAD,
                 p.attachment(), p.selfControl(), p.boldness(), p.friendliness()), e.getUUID().hashCode());
         struckWound = wound || now < struckUntil && struckWound;
         struckFierce = fierce;
@@ -137,17 +130,17 @@ public final class PresentationArbiter {
 
     private boolean struckNow() { return state.owner().level().getGameTime() < struckUntil; }
 
-    /** Records one beat of a performance (declared face and line event); the next published frame logs it with the face actually shown. */
-    public void note(String name, String face, String line) {
-        if (noted.size() < 8) noted.add(new Beat(name, face, line.isEmpty() ? "none" : line, state.owner().level().getGameTime()));
+    /** Records one beat of a performance (its line event): a new event, logged with the face shown once that face has settled. */
+    public void note(String name, String line) {
+        if (noted.size() < 8) noted.add(new Beat(name, line.isEmpty() ? "none" : line, state.owner().level().getGameTime()));
     }
 
     /**
      * The last beat of a stiff body that leaves the world this tick (a shell shattered, a lift into the basket): no later frame would log it,
-     * so it is logged now with the face the body still shows against the stiff face it declares.
+     * so it is logged now with the face the body still shows.
      */
     public void noteLast(String name, String line) {
-        GameplayLog.event(state.owner(), "choreo", "beat={} face={} line={} declared={}", name, face("last"), line.isEmpty() ? "none" : line, StateOverrides.face("stiff"));
+        GameplayLog.event(state.owner(), "choreo", "beat={} face={} line={}", name, face("last"), line.isEmpty() ? "none" : line);
     }
 
     /** Publishes the controls already advanced by the entity; no gameplay clocks or navigation writes. */
@@ -193,30 +186,33 @@ public final class PresentationArbiter {
                         "young_only clip={} shown={} adult=true", chosen, allowed);
             }
         }
+        // A startled body flinches while its action holds still (YukkuriEntity#flinch); one walking on by itself does not.
+        if (!e.level().isClientSide && (id.startsWith("goal.") || id.startsWith("state.")) && e.motor().flinching()
+                && !(travelTicks > 0 && e.onGround())) {
+            state.animation(YukkuriAction.STARTLE);
+            state.animationStart(e.motor().flinchStart());
+        }
         publishMoment(id);
         String want = face(id);
         if (!e.level().isClientSide) want = staged(e, want);
         now = e.level().getGameTime();
         String clip = e.getAnimationId();
         // E3: a work clip (paddle, carry, dig...) keeps its own face; a passing smile rests while the work goes on.
-        if (!e.level().isClientSide && FaceMood.of(want) == FaceMood.JOY && PresentationFit.work(PresentationFit.RULES, clip)
+        if (!e.level().isClientSide && FaceRules.Mood.of(want) == FaceRules.Mood.JOY && PresentationFit.work(PresentationFit.RULES, clip)
                 && !whyKind.equals("clip")) {
             want = ExpressionClips.sample(e.subspecies().assetId(), clip, Math.max(0, now - e.getAnimationStartTick()) / 20f,
                     StateOverrides.face("rest"));
             whyKind = "clip";
             whyId = clip;
         }
-        String gatedWant = e.level().isClientSide ? want : gated(id, want);
-        String shown = e.level().isClientSide ? want : enforced(e, gatedWant);
-        wantedFace = want;
-        substituted = shown.equals(want) ? null
-                : new Substitution(want, shown, !gatedWant.equals(want) ? "gate" : enforcedRule);
+        String shown = e.level().isClientSide ? want : shown(id, want);
+        lastWant = want;
         state.expression(shown);
         if (e.level().isClientSide) return;
         fit(e, shown);
         if (TraceRecorder.mode() != TraceRecorder.Mode.OFF) traceWhy(e, want, shown);
         e.predator().observeFace(shown);
-        e.playLife().observeFace(shown);
+        e.playLife().observeFace(shown, bridging);
         e.keepsake().observeFace(shown, bridging);
         e.life().observeUrge(shown);
         e.status().reactions().weather().observeFace(shown);
@@ -226,10 +222,7 @@ public final class PresentationArbiter {
         if (e.getNavigation() instanceof YukkuriGroundNavigation nav) nav.observeFace(shown);
         for (var beat = noted.peek(); beat != null && (!bridging || now - beat.at() >= BEAT_WAIT); beat = noted.peek()) {
             noted.poll();
-            String declared = beat.face();
-            YukkuriEntity.FaceHold holder = shown.equals(declared) ? null : e.faceHold(shown, declared);
-            GameplayLog.event(e, "choreo", "beat={} face={} line={} declared={}{}", beat.name(), shown, beat.line(), declared,
-                    holder == null ? "" : " held_by=" + holder.source() + " held_face=" + holder.face());
+            GameplayLog.event(e, "choreo", "beat={} face={} line={}", beat.name(), shown, beat.line());
         }
         e.family().carry().observeFace(shown, bridging);
         e.pet().observeFace(shown);
@@ -249,11 +242,13 @@ public final class PresentationArbiter {
     }
 
     /**
-     * The one entry gate of the published face (FaceGate): a face that would leap far above the low the body has just been in is
-     * replaced by the nearest rung of its ladder. Physical states pass untouched (and still feed the memory), as do the takeover
-     * presenters of flight, shell and agitation and the distress of the water; the course it is held in feeds the memory every tick.
+     * The face published for {@code asked} (FaceRules): held under the ceiling of the low the body has just been in, a face that has
+     * begun to read finishes its hold, an extreme shows its step and a swing across the poles a bridge first. Physical states pass the
+     * ceiling (and still feed the memory), as do the takeover presenters of flight, shell and agitation and the distress of the water,
+     * which may also cut the floor; the course the body is held in feeds the memory every tick. A ceiling logs `[face] gated`, a
+     * transition rule `[presentation] fit enforced`; a one-shot gesture started again too soon keeps its finished pose.
      */
-    private String gated(String source, String want) {
+    private String shown(String source, String asked) {
         var e = state.owner();
         long now = e.level().getGameTime();
         var temper = temper(e);
@@ -262,26 +257,68 @@ public final class PresentationArbiter {
         boolean takeover = source.equals("water_distress")
                 ? StateOverrides.bypass(StateOverrides.waterState(e.waterDistress().phase().name()))
                 : StateOverrides.bypass(source);
-        physicalNow = exempt || takeover;
         overrideNow = overrideNow || takeover;
-        // A face that resolves the remembered low in the body's favour (the triumph of the quarrel it was angry about) is not held back.
-        // A small joy the body's own reaction asks for (a forgiven pet's closed smile) is the first step up after a hurt (T1); stronger
-        // joy still climbs the ladder.
-        String shown = gate.limit(want, feeds, physicalNow || resolved(e, want, now, temper), now, temper);
-        if (!shown.equals(want))
-            GameplayLog.limited(e, "face", "gated", 40, "gated want={} shown={} low={} ceiling={}",
-                    () -> new Object[]{want, shown, Math.round(gate.low(now, temper) * 100) / 100f, Math.round(gate.ceiling(now, temper) * 100) / 100f});
-        return shown;
+        String clip = e.getAnimationId();
+        // A body shivering with cold shows the cold on its trembling clip.
+        boolean chilled = (clip.equals(YukkuriAction.TREMBLE.id()) || clip.equals(YukkuriAction.COLD_SHIVER.id())) && e.life().temperature().cold();
+        if (chilled) overrideNow = true;
+        String want = chilled && !PresentationFit.fits(asked, clip) ? physical("chilled") : asked;
+        String last = gate.lastFace();
+        // A smile from before does not carry over onto a work clip (E3): its own plain face starts as a new beat.
+        boolean workStart = PresentationFit.work(PresentationFit.RULES, clip) && last != null && FaceRules.Mood.of(last) == FaceRules.Mood.JOY;
+        String row = state.reactionMoment();
+        // Only a moment whose own authored face is the one asked for starts a new beat; resuming an idle loop without one is no beat.
+        String momentFace = e.getMomentId().isEmpty() ? ""
+                : Moments.face(e.getMomentId(), Math.max(0, now - e.getAnimationStartTick()) / 20f, "");
+        // A fighter answering a blow resumes its glare when the hurt flash ends. A bout has its own charge beats.
+        boolean answering = !struckNow() && FaceRules.Mood.of(want) == FaceRules.Mood.ANGRY
+                && tradingBlows(e) && lastWant.equals(StateOverrides.face("struck.wound"));
+        // A new event is a new beat (FACE-MOTION rule 2), so the longer hold of the face before it does not apply: a row's one-shot or a
+        // clip that cannot carry the face before, a beat waiting for its face (a performance's, a keepsake's, the weather's, an
+        // encounter's), a moment's own authored face on its new clip (the dance's smile, not an idle loop resumed), a work clip's start.
+        boolean fresh = !row.isEmpty() && clip.equals(Moments.clip(row)) && want.equals(state.reactionFace())
+                && (e.getAnimationStartTick() == now && !Moments.loop(row) || !PresentationFit.carries(last, clip))
+                || answering || !noted.isEmpty() || e.keepsake().beatPending() || e.status().reactions().weather().beatPending()
+                || e.getNavigation() instanceof YukkuriGroundNavigation nav && nav.beatPending()
+                || momentFresh && want.equals(momentFace)
+                || workStart;
+        // A face that resolves the remembered low in the body's favour (the triumph of the quarrel it was angry about) passes the
+        // ceiling, as does a small joy the body's own reaction asks for (a forgiven pet's closed smile): the first step up after a hurt
+        // (T1); stronger joy still climbs the ladder.
+        var shown = gate.show(want, new FaceRules.Ask(feeds, exempt || takeover || resolved(e, want, now, temper), overrideNow, fresh),
+                now, temper);
+        if (!shown.ceiling().equals(want))
+            GameplayLog.limited(e, "face", "gated", 40, "gated want={} shown={} low={} ceiling={}", () -> new Object[]{want,
+                    shown.ceiling(), Math.round(gate.low(now, temper) * 100) / 100f, Math.round(gate.ceiling(now, temper) * 100) / 100f});
+        if (!shown.detail().isEmpty())
+            GameplayLog.limited(e, "presentation", "enforced:" + shown.rule() + ":" + want, 200, "fit enforced reason={} rule={} {}",
+                    shown.rule(), PresentationFit.RULES.cites().get(shown.rule()), shown.detail());
+        bridging = !shown.rule().isEmpty() && !shown.rule().equals("gate");
+        long pair = gate.pairSince();
+        if (pair >= 0 && clip.equals(YukkuriAction.STARTLE.id())) {
+            // A cold body opens its eyes in a worried pose before the recoil starts.
+            state.animation(YukkuriAction.NERVOUS);
+            state.animationStart(pair);
+            clip = e.getAnimationId();
+        }
+        var out = new java.util.ArrayList<PresentationFit.Misfit>(1);
+        long start = e.getAnimationStartTick();
+        long shownStart = fitWatch.repeatStart(PresentationFit.RULES, clip, start, now,
+                YukkuriAction.byId(clip).map(YukkuriAction::durationTicks).orElse(0), out);
+        if (shownStart != start) state.animationStart(shownStart);
+        for (var misfit : out)
+            GameplayLog.limited(e, "presentation", "enforced:" + misfit.key(), 200, "fit enforced {}", PresentationFit.line(PresentationFit.RULES, misfit));
+        return shown.face();
     }
 
-    private FaceGate.Temper temper(YukkuriEntity e) {
+    private FaceRules.Temper temper(YukkuriEntity e) {
         var p = e.life().personality();
-        return new FaceGate.Temper(p.attachment(), p.selfControl(), e.mind().unease());
+        return new FaceRules.Temper(p.attachment(), p.selfControl(), e.mind().unease());
     }
 
-    private boolean resolved(YukkuriEntity e, String want, long now, FaceGate.Temper temper) {
-        return gate.low(now, temper) < 1 && (PresentationFit.resolves(PresentationFit.RULES, gate.lowMood().name(), want)
-                || PresentationFit.firstStep(PresentationFit.RULES, want) && want.equals(e.presentedFace()));
+    private boolean resolved(YukkuriEntity e, String want, long now, FaceRules.Temper temper) {
+        return gate.low(now, temper) < 1 && (FaceRules.resolves(gate.lowMood(), want)
+                || FaceRules.firstStep(want) && want.equals(e.presentedFace()));
     }
 
     /** The face the gate would let a running reaction show for {@code want}, without updating the gate. */
@@ -290,20 +327,6 @@ public final class PresentationArbiter {
         long now = e.level().getGameTime();
         var temper = temper(e);
         return resolved(e, want, now, temper) ? want : gate.peek(want, now, temper);
-    }
-
-    /**
-     * The rule that showed {@code shown} in place of the {@code declared} face this tick (the gate, a hold, a rise's step
-     * or a bridge); null when the requested face was the one published, or when the substitution was of another face.
-     */
-    public YukkuriEntity.FaceHold substitutedFor(String shown, String declared) {
-        var sub = substituted;
-        if (sub != null && sub.shown().equals(shown) && sub.requested().equals(declared))
-            return new YukkuriEntity.FaceHold(sub.rule(), null, shown);
-        // A body state (pain, dying, hunger...) outranks a performance's own face (G1): it is what the body really shows.
-        if ("state".equals(whyKind) && shown.equals(wantedFace))
-            return new YukkuriEntity.FaceHold("state:" + whyId, null, shown);
-        return null;
     }
 
     /**
@@ -320,7 +343,7 @@ public final class PresentationArbiter {
                 boolean loop = Moments.loop(moment);
                 yield BodyStateRules.stagesMoment(loop, loop ? 0f : Moments.duration(moment));
             }
-            case "reaction", "row", "linger" -> state.reactionTier() == FaceTier.Tier.LONG;
+            case "reaction", "row", "linger" -> state.reactionTier() == FaceRules.Tier.LONG;
             default -> false;
         };
         if (!BodyStateRules.stagesFace(want, longHold)) return want;
@@ -333,79 +356,14 @@ public final class PresentationArbiter {
 
     // ==== fit and moments ====
     /**
-     * The published face and clip after the fit rules (PresentationFit): a face exclusive to other forms shows as this form's look of
-     * it, a face does not replace one that has begun to read before its hold, an extreme shows its step first and a swing across poles
-     * a calmer face first; a one-shot gesture started again too soon keeps its finished pose. Each substitution logs
-     * `[presentation] fit enforced`.
-     */
-    private String enforced(YukkuriEntity e, String want) {
-        var rules = PresentationFit.RULES;
-        var out = new java.util.ArrayList<PresentationFit.Misfit>(2);
-        long now = e.level().getGameTime();
-        String clip = e.getAnimationId();
-        boolean override = overrideNow;
-        if ((clip.equals(YukkuriAction.TREMBLE.id()) || clip.equals(YukkuriAction.COLD_SHIVER.id()))
-                && e.life().temperature().cold()) {
-            physicalNow = true;
-            override = true;
-            if (!PresentationFit.fits(want, clip)) want = physical("chilled");
-        }
-        String face = want;
-        // A face a beat just declared is a new event: the hold of the face before it does not apply.
-        String shownFace = face;
-        String keepsake = e.keepsake().pendingDeclared();
-        String weather = e.status().reactions().weather().pendingDeclared();
-        String encounter = e.getNavigation() instanceof YukkuriGroundNavigation nav ? nav.pendingDeclared() : "";
-        // A smile from before does not carry over onto a work clip (E3): its own plain face starts as a new beat.
-        boolean workStart = PresentationFit.work(rules, clip) && fitWatch.lastFace() != null
-                && FaceMood.of(fitWatch.lastFace()) == FaceMood.JOY;
-        // A one-shot declares its face at preparation. A loop can keep only a compatible previous face.
-        String row = state.reactionMoment();
-        // Only a moment whose own authored face is the one asked for starts a new beat; resuming an idle loop without one is no beat.
-        String momentFace = e.getMomentId().isEmpty() ? ""
-                : Moments.face(e.getMomentId(), Math.max(0, now - e.getAnimationStartTick()) / 20f, "");
-        // A fighter answering a blow resumes its glare when the hurt flash ends. A bout has its own charge beats.
-        boolean answering = !struckNow() && FaceMood.of(shownFace) == FaceMood.ANGRY
-                && tradingBlows(e) && wantedFace.equals(StateOverrides.face("struck.wound"));
-        boolean fresh = (!row.isEmpty() && clip.equals(Moments.clip(row)) && shownFace.equals(state.reactionFace())
-                && (e.getAnimationStartTick() == now && !Moments.loop(row) || !fitWatch.canCarry(rules, clip)))
-                || answering
-                || !keepsake.isEmpty() && keepsake.equals(shownFace)
-                || !weather.isEmpty() && weather.equals(shownFace)
-                || !encounter.isEmpty() && encounter.equals(shownFace)
-                || (!noted.isEmpty() && noted.stream().anyMatch(b -> b.face().equals(shownFace)))
-                // A moment that changed to a new clip whose authored face is the one asked for declares a new beat: the dance's smile
-                // is not held back to the face of the drift before it, while resuming an idle loop with no face is no beat.
-                || momentFresh && shownFace.equals(momentFace)
-                || workStart;
-        String held = fitWatch.enforce(rules, face, override, fresh, now, out);
-        long leadIn = fitWatch.recoilLeadIn(rules, clip);
-        if (leadIn >= 0) {
-            state.animation(YukkuriAction.NERVOUS);
-            state.animationStart(leadIn);
-            clip = e.getAnimationId();
-        }
-        bridging = !held.equals(face);
-        var last = out.isEmpty() ? null : out.get(out.size() - 1);
-        enforcedRule = !bridging ? "" : last == null ? "bridge" : last.key().substring(0, last.key().indexOf(':'));
-        long start = e.getAnimationStartTick();
-        long shownStart = fitWatch.repeatStart(rules, clip, start, now,
-                YukkuriAction.byId(clip).map(YukkuriAction::durationTicks).orElse(0), out);
-        if (shownStart != start) state.animationStart(shownStart);
-        for (var misfit : out)
-            GameplayLog.limited(e, "presentation", "enforced:" + misfit.key(), 200, "fit enforced {}", PresentationFit.line(rules, misfit));
-        return held;
-    }
-
-    /**
      * The `[presentation] fit` trace of the published face and clip (PresentationFit): its exclusivity, the emotion course it is shown
-     * in and the transition rules against the faces before it, after the substitutions of {@link #enforced}.
+     * in and whether the clip carries it.
      */
     private void fit(YukkuriEntity e, String shown) {
         var course = e.mind().feeling();
         var stage = course.stage();
         for (var misfit : fitWatch.observe(PresentationFit.RULES, shown, e.getAnimationId(), e.getAnimationStartTick(), e.assetId(), !e.isBaby(),
-                course.kind() == null ? null : course.kind().name(), stage.name(), e.level().getGameTime()))
+                course.kind() == null ? null : course.kind().name(), stage.name()))
             GameplayLog.limited(e, "presentation", misfit.key(), 200, "fit {}", PresentationFit.line(PresentationFit.RULES, misfit));
     }
 
@@ -475,7 +433,12 @@ public final class PresentationArbiter {
     }
 
     // ==== face precedence ====
-    /** Walks {@link FacePrecedence} top to bottom: the first source with a face wins. */
+    /**
+     * The one order in which the sources of a face compete, top to bottom; the first source with a face wins: a physical operation or
+     * hold, a hit, the authored faces of a playing clip, a running reaction, dying, a leak, pain, a lingering reaction face, water
+     * distress, the emotion course or mind, what the body is doing (an activity), an aftermath, weakness, the resting face. A decorative
+     * reaction (an ambient flourish) offers its face only while no activity face is declared (YukkuriEntity#showAmbient).
+     */
     private String face(String source){
         var e=state.owner();
         exempt=false;feeds=true;overrideNow=false;
@@ -515,10 +478,11 @@ public final class PresentationArbiter {
                 && (YukkuriAction.WATER_GASP.id().equals(clip) || e.predatorFlying() && e.species().sprintRequested()
                     || e.onGround() && YukkuriAction.RUN.id().equals(clip)))
             return breathless(e); // Out of breath is a background body state: it never repaints the fright, grief or joy the body is in.
-        if(YukkuriAction.sukkiri(clip)&&!e.body().dying())
-            return physicalFace(from("clip",clip,ExpressionClips.sukkiri(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f)));
+        // The climax and its daze are the body's own state: their authored faces follow each other as drawn.
+        if(YukkuriAction.sukkiri(clip)&&!e.body().dying()){overrideNow=true;
+            return physicalFace(from("clip",clip,ExpressionClips.sukkiri(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f)));}
         // Only ready and win lock the authored sumo face; shove and push-out let the pushed-back body show its varied reaction face (the pusher still gets smug from group_sumo_push).
-        // A contest's sumo is its own bout: its declared standoff face (focused for a friendly sumo, a glare for a fierce one)
+        // A contest's sumo is its own bout: its own standoff face (focused for a friendly sumo, a glare for a fierce one)
         // outranks the ready clip's playful grin instead of being repainted by it.
         if(YukkuriAction.sumoFixedFace(clip)&&!e.body().dying()
                 &&!(YukkuriAction.SUMO_READY.id().equals(clip)&&e.groupInteraction().contestRival()!=null))
@@ -548,7 +512,7 @@ public final class PresentationArbiter {
         if (HomeClaim.declaring(e) && clip.equals(e.reactionAction().id()))
             return from("clip", clip, ExpressionClips.sample(e.assetId(), clip, (e.level().getGameTime()-start)/20f, StateOverrides.clipFace(clip)));
         if(e.getBehaviorId().equals(Behaviors.ALICE_WATCH)||e.getBehaviorId().equals(Behaviors.ALICE_APPROACH))return from("activity",e.getBehaviorId(),e.getExpressionId());
-        // F14 self-offering GIVE / dedicate(): stat-chosen moment row is the single face authority, exempt from FaceGate and overriding poison/hurt/dying.
+        // F14 self-offering GIVE / dedicate(): stat-chosen moment row is the single face authority, exempt from FaceRules and overriding poison/hurt/dying.
         if (Behaviors.SELF_OFFER_GIVE.equals(e.getBehaviorId()))
             return physicalFace(from("row", e.offering().giveMoment(),
                     Moments.face(e.offering().giveMoment(), Math.max(0, e.level().getGameTime() - start) / 20f, e.offering().giveStartFace())));
@@ -594,7 +558,7 @@ public final class PresentationArbiter {
         if (e.life().grippingFood()) return physical("mouth.grip");
         String activity = e.activityFace();
         if (!activity.isEmpty()) {
-            // A predator pursuing prey keeps its own hunt/tease face (angry_stare -> playful open_smile) without FaceGate clamping it to a gentle closed_smile.
+            // A predator pursuing prey keeps its own hunt/tease face (angry_stare -> playful open_smile) without FaceRules clamping it to a gentle closed_smile.
             if (e.predator().hunting() && e.predator().pursuing()) exempt = true;
             return comfort(e, from("activity", e.getBehaviorId(), activity));
         }
@@ -660,7 +624,7 @@ public final class PresentationArbiter {
      * fighting and hits (E5/E12) already sit above this and keep their own faces.
      */
     private String comfort(YukkuriEntity e, String face) {
-        if (face.isEmpty() || FaceMood.of(face) != FaceMood.JOY || e.fighting() || e.fightsOn()) return face;
+        if (face.isEmpty() || FaceRules.Mood.of(face) != FaceRules.Mood.JOY || e.fighting() || e.fightsOn()) return face;
         String band = exposureBand(e);
         if (band.isEmpty() || PresentationFit.work(PresentationFit.RULES, e.getAnimationId())) return face;
         feeds = false;
@@ -704,7 +668,7 @@ public final class PresentationArbiter {
 
     /** A body bolting or in a threat response never wears an angry face (HD-04): a held angry-stare or puff beat yields to the fright. */
     private static boolean angerOnFlight(YukkuriEntity e,String face){
-        return e.fleeing()&&FaceMood.of(face)==FaceMood.ANGRY;
+        return e.fleeing()&&FaceRules.Mood.of(face)==FaceRules.Mood.ANGRY;
     }
 
     /**

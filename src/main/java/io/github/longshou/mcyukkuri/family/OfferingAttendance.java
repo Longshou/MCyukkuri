@@ -210,7 +210,7 @@ final class OfferingAttendance implements TableauAttendee {
                 pleaded = true;
                 boolean shown = Performances.play(e, "sad.offer_witness_plea",
                         Facts.of("offer_witness_plea").band(timid ? "devoted_timid" : "devoted"));
-                e.beat("offer_witness_plea", "blank_cry", "offer_witness_plea");
+                e.beat("offer_witness_plea", "offer_witness_plea");
                 GameplayLog.event(e, "offering", "witness plea parent={} line=offer_witness_plea shown={} pull={}",
                         parent, shown, Math.round(pull * 100) / 100.0);
                 return;

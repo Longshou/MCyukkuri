@@ -1,6 +1,6 @@
 package io.github.longshou.mcyukkuri.social;
 
-import io.github.longshou.mcyukkuri.entity.presentation.FaceMood;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.pet.PetScenes;
 import io.github.longshou.mcyukkuri.pet.rules.HouseRule;
 import io.github.longshou.mcyukkuri.pet.rules.RulesMath.Choice;
@@ -393,7 +393,7 @@ public final class DailyLife {
         if (kind == Kind.NUZZLE && !welcome) entity.speak("want_nuzzle");
         if (kind == Kind.NUZZLE && companion instanceof PlacedDollEntity) {
             Performances.play(entity, "joy.invite_play", Facts.of(""));
-            entity.keepsake().emitExternalBeat("ask", "open_smile", "want_nuzzle", "ground", false, "");
+            entity.keepsake().emitExternalBeat("ask", "want_nuzzle", "ground", false, "");
         }
         if (kind == Kind.NUZZLE) entity.life().personality().decided("seek_companion");
         GameplayLog.limited(entity,"daily","started."+kind,1200,
@@ -810,7 +810,7 @@ public final class DailyLife {
                 leader.speak(current.kind == Kind.NUZZLE ? "nuzzle" : current.kind == Kind.SING ? "song" : "exercise");
             if (current.kind == Kind.NUZZLE && current.companion instanceof PlacedDollEntity) {
                 Performances.play(leader, "joy.quiet_sit", Facts.of(""));
-                leader.keepsake().emitExternalBeat("rub", "closed_smile", "nuzzle", "ground", false, "");
+                leader.keepsake().emitExternalBeat("rub", "nuzzle", "ground", false, "");
             }
             if (current.rule != null && leader.pet().ownedBy(current.ruleOwner) && !leader.pet().conscience().breach(current.rule))
                 current.ruleOwner = null;
@@ -837,7 +837,7 @@ public final class DailyLife {
         if (current.kind == Kind.DANCE) current.show.finished();
         else complete(current.leader, current.kind, dollCompanion ? 15 : 35);
         if (dollCompanion) {
-            current.leader.keepsake().emitExternalBeat("done", "satisfied", "nuzzle_done", "ground", false,
+            current.leader.keepsake().emitExternalBeat("done", "nuzzle_done", "ground", false,
                     "comfort=" + affectionBefore + "->" + current.leader.dailyLife().affection);
         }
         if (current.kind == Kind.NUZZLE && current.companion instanceof Player player)
@@ -890,7 +890,7 @@ public final class DailyLife {
                 || e.body().condition().needsPainExpression() || e.life().spicyTicks() > 0) return false;
         if (!e.life().isSleeping() && e.life().weakness() >= YukkuriLife.WEAKNESS_WARNING) return false;
         String face = e.getExpressionId();
-        return FaceMood.valence(face) >= 0 && !"pursed".equals(face);
+        return FaceRules.valence(face) >= 0 && !"pursed".equals(face);
     }
     public void stop() { stop(true); }
     private void stop(boolean log) {

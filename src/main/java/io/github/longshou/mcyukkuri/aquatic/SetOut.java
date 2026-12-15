@@ -383,7 +383,7 @@ final class SetOut implements Intent, FamilyRendezvous {
         // A look at the hull and the child is a careful, not a sad one: no tears on a ferry load.
         var facts = Facts.of("load_hesitate").band(t.attached() >= .5 ? "attached" : "detached");
         Performances.play(owner, "fear.load_hesitate", facts);
-        owner.beat("load_hesitate", Performances.face("fear.load_hesitate", facts), "load_hesitate");
+        owner.beat("load_hesitate", "load_hesitate");
         return List.of(() -> new Step.Wait(() -> {
                     owner.getLookControl().setLookAt(hat, 30, 30);
                     return owner.level().getGameTime() >= half;

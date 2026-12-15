@@ -9,7 +9,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.WaitImpatienceRule;
  * the individual's patience ({@link WaitImpatienceRule}). Used by both {@code PlayLife} waiting and {@link Encounter} lane waits.
  */
 public final class WaitImpatience {
-    public record Performed(String face, String line) {}
+    public record Performed(String line) {}
 
     private WaitImpatience() {}
 
@@ -25,6 +25,6 @@ public final class WaitImpatience {
         if (!Performances.play(entity, "anger.wait_impatient", facts)) return null;
         String line = band.equals("patient") ? "wait_quiet" : "wait_impatient";
         boolean spoken = entity.speakCue(line);
-        return new Performed(Performances.face("anger.wait_impatient", facts), spoken ? line : "none");
+        return new Performed(spoken ? line : "none");
     }
 }

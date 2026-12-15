@@ -1,7 +1,7 @@
 package io.github.longshou.mcyukkuri.interaction;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.social.OwnerFear;
 
 /**
@@ -11,10 +11,10 @@ import io.github.longshou.mcyukkuri.social.OwnerFear;
  * the pet and show the beat. {@code event} is the dialogue event of the designed line, {@code interim} an existing event
  * spoken until that event has lines.
  */
-public record AnswerBeat(String face, String variant, String event, String interim, FaceTier.Tier tier,
+public record AnswerBeat(String face, String variant, String event, String interim, FaceRules.Tier tier,
                          YukkuriAction clip, int clipTicks) {
     /** Face-only beat without a dedicated reaction clip. */
-    public AnswerBeat(String face, String variant, String event, String interim, FaceTier.Tier tier) {
+    public AnswerBeat(String face, String variant, String event, String interim, FaceRules.Tier tier) {
         this(face, variant, event, interim, tier, null, 0);
     }
 
@@ -137,7 +137,7 @@ public record AnswerBeat(String face, String variant, String event, String inter
     /** The beat for an accepted verbal click; {@code harsh} for a scold or a stern question, {@code escalated} from the second click of a run. */
     public static AnswerBeat ack(Stats s, boolean harsh, boolean escalated) {
         // Always a notice: the answer that follows the click must be able to replace it.
-        var tier = FaceTier.Tier.SHORT;
+        var tier = FaceRules.Tier.SHORT;
         if (s.dread() >= OwnerFear.SHRINK_DREAD) return new AnswerBeat(escalated ? "teary_frown" : "surprise", "stiffen", "", "", tier);
         if (s.drowsy()) return new AnswerBeat(escalated ? "waking" : "sleepy", "half_wake", "", "", tier);
         if (s.boldness() >= LOOKS_UP || s.attachment() >= LOOKS_UP) {
@@ -149,7 +149,7 @@ public record AnswerBeat(String face, String variant, String event, String inter
 
     /** The answer to a refusal from the pet's own state ({@code fear}, {@code occupied}, {@code leisure}); {@code invite} for sing, exercise, lie down, show rump. */
     public static AnswerBeat refusal(String reason, boolean invite, Stats s, boolean escalated) {
-        var tier = escalated ? FaceTier.Tier.MEDIUM : FaceTier.Tier.SHORT;
+        var tier = escalated ? FaceRules.Tier.MEDIUM : FaceRules.Tier.SHORT;
         String event = invite ? "invite_refuse" : reason.equals("fear") ? "afraid" : "busy";
         String interim = invite ? (reason.equals("fear") ? "afraid" : reason.equals("leisure") ? "refuse" : "busy") : event;
         if (reason.equals("fear")) {
@@ -190,19 +190,19 @@ public record AnswerBeat(String face, String variant, String event, String inter
         boolean deep = praiseDeepened(s, fBefore);
 
         if (s.dread() >= dreadCut) {
-            return new AnswerBeat("teary_smile", "relieved", "pet_praised", "caregiver", FaceTier.Tier.MEDIUM,
+            return new AnswerBeat("teary_smile", "relieved", "pet_praised", "caregiver", FaceRules.Tier.MEDIUM,
                     YukkuriAction.BOW, deep ? 52 : 30);
         }
         if (s.boldness() >= boldCut && s.attachment() < attCut) {
-            return new AnswerBeat(deep ? "sparkle" : "smug", "proud", "pet_praised", "caregiver", FaceTier.Tier.MEDIUM,
+            return new AnswerBeat(deep ? "sparkle" : "smug", "proud", "pet_praised", "caregiver", FaceRules.Tier.MEDIUM,
                     YukkuriAction.PROUD, deep ? 60 : 40);
         }
         if (s.attachment() >= attCut) {
-            return new AnswerBeat(deep ? "sparkle" : "happy", "glad", "pet_praised", "caregiver", FaceTier.Tier.MEDIUM,
+            return new AnswerBeat(deep ? "sparkle" : "happy", "glad", "pet_praised", "caregiver", FaceRules.Tier.MEDIUM,
                     YukkuriAction.JOY_HOP, deep ? 60 : 40);
         }
         String face = deep ? closedIfMouthFull("flushed_smile", mouthFull) : "closed_smile";
-        return new AnswerBeat(face, "shy", "pet_praised", "caregiver", FaceTier.Tier.MEDIUM,
+        return new AnswerBeat(face, "shy", "pet_praised", "caregiver", FaceRules.Tier.MEDIUM,
                 YukkuriAction.SHY, deep ? 60 : 40);
     }
 

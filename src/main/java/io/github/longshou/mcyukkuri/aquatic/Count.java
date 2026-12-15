@@ -119,9 +119,9 @@ final class Count implements Intent {
         boolean farewell = owner.reactingTo("") && EmotionCourse.onsetFace(EmotionCourse.Kind.PARTING).equals(owner.presentedFace());
         if (farewell || feeling.kind() == EmotionCourse.Kind.PARTING && !feeling.fading()) {
             if (Performances.play(owner, "sad.child_search_start", facts))
-                owner.beat("notice_young", Performances.face("sad.child_search_start", facts), facts.line());
+                owner.beat("notice_young", facts.line());
         } else if (Performances.play(owner, "fear.young_missing_notice", facts)) {
-            owner.beat("notice_young", Performances.face("fear.young_missing_notice", facts), facts.line());
+            owner.beat("notice_young", facts.line());
         }
         stage = basis == Headcount.Basis.CRY ? Stage.DECIDE : Stage.CALL;
         long until = owner.level().getGameTime() + REACT_TICKS;

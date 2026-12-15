@@ -6,10 +6,11 @@
 
 Checks:
   faces    every face of the registry except a B frame has a `family` and a `rung` (a `situation` is optional); the vocabulary is the
-           registry's own `families` / `situations`; a B frame has none. Java reads `family` and `rung` (FaceMood: the mood of a face
+           registry's own `families` / `situations`; a B frame has none. Java reads `family` and `rung` (FaceRules: the mood of a face
            off the plain rung, its valence). No two faces look exactly alike (eye, brow and mouth image and geometry) except the pairs
            in the baseline.
-  holds    presentation/holds.json has three ascending, disjoint bands and a calming window (the exporter checks the runtime copy).
+  holds    presentation/holds.json has three ascending, disjoint bands, a calming window and the hit and flinch bands (the
+           exporter checks the runtime copy).
   clips    every clip of the lore recipe resolves `requires` (own, or its `base` chain's) to known recipe groups; `base` exists,
            has no cycle and is available to at least the forms that have the clip (requires of the base is a subset); every form has
            exactly the clips whose tags it has (none missing, none stray).
@@ -23,7 +24,8 @@ Checks:
   entries  every face of the rows a performance entry selects keeps transitions.json `entry` (no stronger than the entry on its
            default row, no tears for a cause they do not fit): the runtime shows the authored face, so a breach fails here.
 ladders  presentation/transitions.json `ladders` (calming, gate, course, hunger) name registry faces and keep the transition rules
-         (scripts/presentation_fit.py); check_face_fit.py --calming checks their eye rule. Java holds no ladder.
+         (scripts/presentation_fit.py, the same swings FaceRules bridges where the face is shown); check_face_fit.py --calming checks
+         their eye rule. Java holds no ladder.
 """
 import argparse
 import fnmatch

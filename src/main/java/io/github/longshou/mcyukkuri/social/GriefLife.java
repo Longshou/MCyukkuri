@@ -1,6 +1,6 @@
 package io.github.longshou.mcyukkuri.social;
 
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.mind.GriefMath;
@@ -103,7 +103,7 @@ public final class GriefLife {
         if ("offering".equals(cause) || dying.offering().dedicate()) {
             // "Please eat me": the offering line replaces the ordinary last words; the other kin still grieve.
             String giveFace = dying.offering().giveStartFace();
-            dying.forceReaction(giveFace, "offer_give", FaceTier.Tier.ofTicks(ticks));
+            dying.forceReaction(giveFace, "offer_give", FaceRules.Tier.ofTicks(ticks));
             boolean shown = dying.reactingTo("offer_give");
             dying.offering().markGiveShown(shown);
             if (!"offering".equals(cause)) {

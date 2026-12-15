@@ -1,6 +1,6 @@
 package io.github.longshou.mcyukkuri.social;
 
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.entity.presentation.StateOverrides;
@@ -603,7 +603,7 @@ public final class Cannibalism extends Goal {
             // What it saw, said at once: the face is forced over a mourning face (the tie to the dead is why it steps in).
             var seen = Facts.of("corpse_eater_seen").band(guardAttacks ? "harsh" : "plain");
             Performances.play(entity, "anger.corpse_guard_seen", seen);
-            entity.beat("corpse_guard_seen", Performances.face("anger.corpse_guard_seen", seen), "corpse_eater_seen");
+            entity.beat("corpse_guard_seen", "corpse_eater_seen");
         } else if (mode == Mode.WITNESS) witnessOpens();
         GameplayLog.limited(entity, "cannibal", "start." + mode, 200, "started mode={} body={} prey={} nutrition={}",
                 mode, body == null ? null : body.getUUID(), prey == null ? null : prey.getUUID(), entity.life().nutrition());
@@ -659,7 +659,7 @@ public final class Cannibalism extends Goal {
                 var facts = Facts.of("stench").band(band);
                 Performances.play(entity, "sad.carrion_flinch", facts);
                 String face = Performances.face("sad.carrion_flinch", facts);
-                entity.beat("carrion_stench_flinch", face, "stench");
+                entity.beat("carrion_stench_flinch", "stench");
                 GameplayLog.event(entity, "cannibal", "stench_flinch body={} distance={} excess={} desire={} ticks={} face={} action={}",
                         body.getUUID(), entity.position().distanceTo(body.position()), excess, desire, flinchTicks, face, Performances.clip("sad.carrion_flinch", facts));
                 return;
@@ -678,7 +678,7 @@ public final class Cannibalism extends Goal {
             var facts = Facts.of("").band(band);
             Performances.play(entity, "sad.carrion_probe", facts);
             String sniffFace = Performances.face("sad.carrion_probe", facts);
-            entity.beat("carrion_probe_sniff", sniffFace, "");
+            entity.beat("carrion_probe_sniff", "");
             GameplayLog.event(entity, "cannibal", "probe_start body={} distance={} excess={} desire={} duration={} face={} action={}",
                     body.getUUID(), entity.position().distanceTo(body.position()), excess, desire, probeTotal, sniffFace, Performances.clip("sad.carrion_probe", facts));
         }
@@ -688,7 +688,7 @@ public final class Cannibalism extends Goal {
                 probeCueSent = true;
                 biteClock = Math.max(biteClock, 20);
                 Performances.play(entity, "disgust.carrion_tempt", Facts.of("corpse_eater_tempt"));
-                entity.beat("carrion_probe_attempt", "bad_taste_small", "corpse_eater_tempt");
+                entity.beat("carrion_probe_attempt", "corpse_eater_tempt");
                 GameplayLog.event(entity, "cannibal", "probe_attempt body={} distance={} excess={} probeElapsed={} biteIn={}",
                         body.getUUID(), entity.position().distanceTo(body.position()), excess, probeElapsed, biteClock);
                 emitAttemptCue(false);
@@ -753,7 +753,7 @@ public final class Cannibalism extends Goal {
             running = true;
             var walk = Facts.of("stench").band(tearful ? "tearful" : "plain");
             Performances.play(entity, "sad.carrion_stench_walk", walk);
-            entity.beat("carrion_stench_retreat", Performances.face("sad.carrion_stench_walk", walk), "stench");
+            entity.beat("carrion_stench_retreat", "stench");
             SurfaceApproach.startRetreat(entity, away, avoidSpeed);
             away = entity.getNavigation().getPath();
             GameplayLog.limited(entity, "cannibal", "start." + mode, 200, "started mode={} body={} prey={} nutrition={}",
@@ -762,7 +762,7 @@ public final class Cannibalism extends Goal {
         }
         var walk = Facts.of("stench").band(tearful ? "tearful" : "plain");
         Performances.play(entity, "sad.carrion_stench_walk", walk);
-        entity.beat("carrion_stench_retreat", Performances.face("sad.carrion_stench_walk", walk), "stench");
+        entity.beat("carrion_stench_retreat", "stench");
         smellWait = Math.max(smellWait, stench == null ? SMELL_WAIT : RemainsRot.leaveWait(desire));
     }
 
@@ -828,7 +828,7 @@ public final class Cannibalism extends Goal {
             wept = true;
             var facts = Facts.of("offer_refuse_corpse");
             boolean shown = Performances.play(entity, "sad.offer_refuse_corpse", facts);
-            entity.beat("offer_refuse_corpse", Performances.face("sad.offer_refuse_corpse", facts), "offer_refuse_corpse");
+            entity.beat("offer_refuse_corpse", "offer_refuse_corpse");
             GameplayLog.event(entity, "offering", "phase=REFUSE line=offer_refuse_corpse shown={} body={}", shown, body.getUUID());
         } else if (!entity.hasReaction()) {
             Performances.play(entity, "sad.offer_refuse_corpse", Facts.of(""));
@@ -853,7 +853,7 @@ public final class Cannibalism extends Goal {
         var facts = Facts.of("corpse_eater_unwilling").band(bold ? "bold" : "timid");
         Performances.play(entity, "sad.corpse_eater_unwilling", facts);
         String face = Performances.face("sad.corpse_eater_unwilling", facts);
-        entity.beat("corpse_witness", face, "corpse_eater_unwilling");
+        entity.beat("corpse_witness", "corpse_eater_unwilling");
         // A block of recoil from what it sees, then it stands and stares.
         var route = entity.status().reactions().threat().flight().retreatRoute(prey.position(), 1);
         boolean back = route != null && SurfaceApproach.startRetreat(entity, route, 1);
@@ -898,7 +898,7 @@ public final class Cannibalism extends Goal {
         String line = puffs % 2 == 1 ? "corpse_guard_drive" : "";
         var facts = Facts.of(line).band(tearful ? "tearful" : "plain");
         Performances.play(entity, "sad.corpse_guard_drive", facts);
-        entity.beat("corpse_guard_puff", Performances.face("sad.corpse_guard_drive", facts), line);
+        entity.beat("corpse_guard_puff", line);
         entity.life().spendEnergy(1);
         String answer = Provocation.puffAt(entity, prey);
         GameplayLog.event(entity, "cannibal", "guard puff n={} eater={} answer={} tearful={} eaterDistance={}",
@@ -935,7 +935,7 @@ public final class Cannibalism extends Goal {
         String line = strikes == 1 ? "corpse_guard_drive" : "";
         var blow = Facts.of(line);
         Performances.play(entity, "anger.corpse_guard_strike", blow);
-        entity.beat("corpse_guard_strike", Performances.face("anger.corpse_guard_strike", blow), line);
+        entity.beat("corpse_guard_strike", line);
         float before = prey.getHealth();
         boolean accepted = prey.hurt(entity.damageSources().mobAttack(entity), 1);
         if (accepted) {
@@ -958,7 +958,7 @@ public final class Cannibalism extends Goal {
         if (blocked == FIERCE_AT) {
             var fiercePuff = Facts.of("");
             Performances.play(entity, "anger.corpse_guard_chase", fiercePuff);
-            entity.beat("corpse_guard_puff", Performances.face("anger.corpse_guard_chase", fiercePuff), "");
+            entity.beat("corpse_guard_puff", "");
             Provocation.puffAt(entity, prey);
         }
         if (distance < 4) { entity.getMoveControl().setWantedPosition(prey.getX(), prey.getY(), prey.getZ(), 1.25); return; }
@@ -985,8 +985,8 @@ public final class Cannibalism extends Goal {
         }
     }
     private void say(String face, String line) {
-        entity.forceReaction(face, line, FaceTier.Tier.MEDIUM);
-        entity.beat("corpse_guard_end", face, line);
+        entity.forceReaction(face, line, FaceRules.Tier.MEDIUM);
+        entity.beat("corpse_guard_end", line);
     }
     private void hunt() {
         entity.getLookControl().setLookAt(prey, 30, 30);

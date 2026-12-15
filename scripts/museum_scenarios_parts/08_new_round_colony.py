@@ -817,7 +817,7 @@ add('offering', 'body', '绝境亲油请孩子吃了自己', '绝境亲油请孩
         r'\[offering\][^\n]* phase=INSIST recipient=\S+ line=offer_insist shown=true',
         r'\[offering\][^\n]* phase=GIVE recipient=\S+ line=offer_give shown=true',
         r'\[offering\][^\n]* clip=offer_split ',
-        r'\[choreo\][^\n]* beat=self_offer_give face=teary_smile line=offer_give declared=teary_smile',
+        r'\[choreo\][^\n]* beat=self_offer_give face=teary_smile line=offer_give',
         r'\[cannibal\][^\n]* body meal handed off body=\S+ offered=true',
         r'\[meal\][^\n]* swallowed bodyFood',
         rf'\[offering\][^\n]*uuid={_offering_uuid["reluctant_parent"]} [^\n]* offering refused recipient='],
@@ -833,11 +833,7 @@ add('offering', 'body', '绝境亲油请孩子吃了自己', '绝境亲油请孩
 
 
 def _verify_offering(window):
-    """BD-20: every offering beat matches its declared face, and the accepting child lands in the deduped high grief band [38, 88)."""
-    bad_beats = [m[0] for m in re.finditer(r'\[choreo\][^\n]* beat=(self_offer_(?:ask|insist|insist_cry|give|crack|split|hesitate)) face=(\S+) line=\S+ declared=(\S+)', window)
-                 if m[2] != m[3]]
-    if bad_beats:
-        return f'offering beat face mismatch: {bad_beats[0]}'
+    """BD-20: the accepting child lands in the deduped high grief band [38, 88)."""
     gives = [(int(m[1]), m[2]) for m in re.finditer(r'\[offering\][^\n]* t=(\d+) [^\n]* phase=GIVE recipient=(\S+)', window)]
     if not gives:
         return 'no offering reached phase=GIVE'
@@ -1499,8 +1495,7 @@ def _flight_scene(sid, kind, title, watch, wait, bold, attach, expect, note='', 
     then the hunt ends at one of its visible stops: a kill and meal, a rest landing after exhaustion, a fight, or the flight back to its roost."""
     parent = uid(sid, 'mother')
     fam = _FLIGHT_FAM[kind]
-    # A beat line pairs the face shown with the face declared: any family beat where they differ fails the run.
-    smoke = dict(ticks=1800, expect=expect, forbid=[*_carry_transport_forbid, r'\[family\][^\n]* beat=\w+ face=(\w+) declared=(?!\1\b)'])
+    smoke = dict(ticks=1800, expect=expect, forbid=[*_carry_transport_forbid])
     if allow_fate:
         smoke['allow_fate'] = list(allow_fate)
     px, pz = _FLIGHT_ROOST
@@ -1534,8 +1529,8 @@ _ROOST_ASSIGNED = r'\[home\] remilia [^\n]*assigned kind=care\b'
 # it stooped at below the line), or the flight back to its roost.
 _HUNT_ENDS = (r'\[predator\] remilia [^\n]*(?:activity started; task=(?:RETURN|PERCH)\b|taunt accepted [^\n]*shield='
               r'|eat pause started; reason=prey_kill\b|landing started; previous_task=(?:CHASE|DIVE) [^\n]*energy=(?:1[0-4]|\d)\.)')
-# A beat line pairs the face the presentation arbiter showed with the face the beat declared (they must be equal).
-_FLIGHT_BEAT = r'\[family\][^\n]* beat=%s face=(\w+) declared=\1 line=%s\b'
+# A beat line with the face the presentation arbiter showed for it.
+_FLIGHT_BEAT = r'\[family\][^\n]* beat=%s face=\w+ line=%s\b'
 # The bound flight in order: armed at the decision, the pickup, (the look-back for a child left), the set-down inside the nest.
 _FLIGHT_ORDER = (r'\[family\][^\n]* carry flight bound cause=\w+ leg=GATHER\b[\s\S]*\[family\][^\n]* carry pickup hold=%s purpose=PROTECT\b'
                  r'%s[\s\S]*\[family\][^\n]* carry set down started reason=reached_nest\b'

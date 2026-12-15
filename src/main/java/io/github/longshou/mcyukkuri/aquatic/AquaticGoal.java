@@ -2,7 +2,7 @@ package io.github.longshou.mcyukkuri.aquatic;
 
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.entity.presentation.PresentationGoals;
@@ -430,8 +430,8 @@ final class AquaticGoal extends Goal {
             } else if (soaked && pull == weather) {
                 // the rain she has taken is what turns her: the same worried face and line her young show on the brim, then the bank
                 String face = RainShelter.face(personality.boldness()), line = RainShelter.line();
-                body.forceReaction(face, line, FaceTier.Tier.MEDIUM);
-                body.beat("rain_hide", face, line);
+                body.forceReaction(face, line, FaceRules.Tier.MEDIUM);
+                body.beat("rain_hide", line);
                 GameplayLog.event(body, "aquatic", "rain reaction face={} line={} wetness={} boldness={} hat={} reason=ashore",
                         face, line, Math.round(life.wetness()), personality.boldness(), hat.getUUID());
             }

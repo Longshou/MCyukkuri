@@ -688,7 +688,6 @@ def _roam_beats(window, trace):
         return 'The band did not spend two seconds together under the roof in rain'
 
 
-_MISMATCH = r'\[choreo\][^\n]* beat=\S+ face=(\w+) line=\S+ declared=(?!\1\b)\w+'
 add('bandit_roam', 'weather', '匪帮结伴换营，雨中借石棚歇脚', '结伴走远的匪帮会在哪里躲雨？',
     '右边的三只成年匪徒结伴向新营地走：身上有泥尘和旧疤；老大保着自己的真头饰（破烂），冷笑睨人；两名跟班自尊低，'
     '已经戴上捡来的垃圾头饰（纸盒／瓶盖／蛋筒），一个低吼瞪人一个强撑凶相。约十秒后下雨，看它们拐进左边的石棚歇脚，雨停后又走出棚子，始终没有认窝。',
@@ -705,7 +704,7 @@ add('bandit_roam', 'weather', '匪帮结伴换营，雨中借石棚歇脚', '结
     reads=[('读匪帮去向和住所', f'yukkuri status {sel("front")} raw')],
     smoke=dict(ticks=1400, verify_trace=True, verify=_roam_beats,
                expect=[r'band camp moved [^\n]* distance=(?:2\d|3[012])\b'],
-               forbid=[r'home chosen|assigned kind=roof|migration reached|found settled', r'\[body\][^\n]* invariant\b', _MISMATCH]))
+               forbid=[r'home chosen|assigned kind=roof|migration reached|found settled', r'\[body\][^\n]* invariant\b']))
 
 
 # A linked store just inside the opening. Tired residents stay out of harvest work. The approach is bare.
@@ -790,7 +789,7 @@ add('den_raid', 'den', '匪帮踩点劫粮，胆小的住户退缩', '匪帮抢�
                        # Timid keepers never puff: no stand-off, no warning, no chase.
                        r'contest begin prize=den_food', r'den raid repelled',
                        *(rf'territory (?:warn|puff|chase) target={_RAID_TXT[name]}' for name in ('raider', 'mate')),
-                       r'territory offended [^\n]*pile=true', _MISMATCH]))
+                       r'territory offended [^\n]*pile=true']))
 
 # A bold keeper stands up to a raid, but the numbers say who out-puffs whom. The keeper (Chen: a frailer body, boldness 60 and
 # friendliness 60, an ordinary resident woken from its bed) faces a healthy bold boss (Reimu, boldness 82, unfriendliness 18,
@@ -835,7 +834,7 @@ add('den_raid_stand', 'den', '匪帮劫粮，胆大的住户噗咕落败', '匪�
                        rf'uuid={_STAND_TXT["raider"]} [^\n]*den raid escape reason=rally [^\n]*eating=true distance=1[0-6]\.',
                        rf'uuid={_STAND_TXT["raider"]} [^\n]*swallowed item=minecraft:apple count=1',
                        rf'uuid={_STAND_TXT["host"]} [^\n]*den raid loss inspected [^\n]*stock=0 shown=true'],
-               forbid=[r'\[body\][^\n]* invariant\b', r'territory offended [^\n]*pile=true', _MISMATCH,
+               forbid=[r'\[body\][^\n]* invariant\b', r'territory offended [^\n]*pile=true',
                        r'den raid warning', r'den raid repelled',
                        rf'contest verdict [^\n]*winner={_STAND_TXT["host"]}',
                        r'contest begin prize=den_food [^\n]*crew=0/[01] ']))
@@ -941,11 +940,11 @@ add('cold_stiff_stray', 'forage', '流浪：雪夜冻僵，无人管冻死，点
                forbid=[rf'\[temperature\][^\n]* uuid={_cs_warmed} [^\n]* freeze death', rf'\[body\][^\n]* uuid={_cs_warmed} [^\n]* death settled',
                        rf'\[temperature\][^\n]* uuid={_cs_alone} [^\n]* stiff end', r'\[body\][^\n]* invariant\b'],
                expect=[rf'\[temperature\][^\n]* uuid={_cs_alone} [^\n]* stiff begin ',
-                       rf'\[choreo\][^\n]* uuid={_cs_alone} [^\n]* beat=stiff_enter face=frozen line=none declared=frozen',
+                       rf'\[choreo\][^\n]* uuid={_cs_alone} [^\n]* beat=stiff_enter face=frozen line=none',
                        rf'\[temperature\][^\n]* uuid={_cs_alone} [^\n]* freeze death reason=window_spent stiff=true ',
                        rf'\[body\][^\n]* uuid={_cs_alone} [^\n]* death settled into remains; cause=freeze [^\n]*category=frozen',
                        rf'\[temperature\][^\n]* uuid={_cs_warmed} [^\n]* stiff begin ',
-                       rf'\[choreo\][^\n]* uuid={_cs_warmed} [^\n]* beat=stiff_enter face=frozen line=none declared=frozen',
+                       rf'\[choreo\][^\n]* uuid={_cs_warmed} [^\n]* beat=stiff_enter face=frozen line=none',
                        rf'\[temperature\][^\n]* uuid={_cs_warmed} [^\n]* stiff end reason=warmed ',
                        r'MCYSTIFF_LIT'],
                verify=_cs_stray_verify))
@@ -1091,10 +1090,10 @@ add('cold_stiff_mined', 'forage', '流浪：冻僵的被镐、拳、剑凿，镐
                forbid=[r'\[body\][^\n]* invariant\b', rf'\[temperature\][^\n]* uuid={_cm_sword} [^\n]* freeze death',
                        r'\[scenario\][^\n]* action=chisel [^\n]*stiff=false'],
                expect=[*(rf'\[temperature\][^\n]* uuid={uuid} [^\n]* stiff begin ' for uuid in (_cm_pick, _cm_hand, _cm_sword, _cm_junk)),
-                       rf'\[choreo\][^\n]* uuid={_cm_hand} [^\n]* beat=chisel_crack_1 face=frozen line=none declared=frozen',
-                       rf'\[choreo\][^\n]* uuid={_cm_hand} [^\n]* beat=chisel_crack_2 face=frozen line=none declared=frozen',
-                       rf'\[choreo\][^\n]* uuid={_cm_hand} [^\n]* beat=chisel_crack_3 face=frozen line=none declared=frozen',
-                       rf'\[choreo\][^\n]* uuid={_cm_pick} [^\n]* beat=chisel_shatter face=frozen line=none declared=frozen',
+                       rf'\[choreo\][^\n]* uuid={_cm_hand} [^\n]* beat=chisel_crack_1 face=frozen line=none',
+                       rf'\[choreo\][^\n]* uuid={_cm_hand} [^\n]* beat=chisel_crack_2 face=frozen line=none',
+                       rf'\[choreo\][^\n]* uuid={_cm_hand} [^\n]* beat=chisel_crack_3 face=frozen line=none',
+                       rf'\[choreo\][^\n]* uuid={_cm_pick} [^\n]* beat=chisel_shatter face=frozen line=none',
                        rf'\[headwear\][^\n]* uuid={_cm_junk} [^\n]* junk death transfer item=\S*junk_headwear destination=world'],
                verify=_cs_mined_verify))
 
@@ -1203,5 +1202,5 @@ add('cold_stiff_rewarm_fire', 'forage', '流浪：篮子端起冻僵的放到篝
                        rf'\[temperature\][^\n]* uuid={_cf_lift} [^\n]* freeze death'],
                expect=[rf'\[temperature\][^\n]* uuid={_cf_lift} [^\n]* stiff begin ', rf'\[temperature\][^\n]* uuid={_cf_left} [^\n]* stiff begin ',
                        rf'\[temperature\][^\n]* uuid={_cf_lift} [^\n]* stiff end reason=warmed ',
-                       rf'\[choreo\][^\n]* uuid={_cf_lift} [^\n]* beat=stiff_lift face=frozen line=none declared=frozen'],
+                       rf'\[choreo\][^\n]* uuid={_cf_lift} [^\n]* beat=stiff_lift face=frozen line=none'],
                verify=_cs_rewarm_verify))

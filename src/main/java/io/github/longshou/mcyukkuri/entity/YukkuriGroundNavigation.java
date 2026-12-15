@@ -683,11 +683,11 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     /** True while an encounter is open on this body: it owns the face (a beat of its own shows) until it ends. */
     public boolean encountering() { return encounter != null; }
 
-    /** Forwards the arbiter's actual published face so an active encounter can log declared vs shown. */
+    /** Forwards the arbiter's actual published face so an active encounter logs the face its beat showed. */
     public void observeFace(String shown) { if (encounter != null) encounter.observeFace((YukkuriEntity) mob, shown); }
 
-    /** The face the queued encounter beat declared for this body, so the arbiter shows a new beat's face at once. */
-    public String pendingDeclared() { return encounter == null ? "" : encounter.pendingDeclared((YukkuriEntity) mob); }
+    /** An encounter beat of this body waits for its face, so the arbiter shows a new beat's face at once. */
+    public boolean beatPending() { return encounter != null && encounter.beatPending((YukkuriEntity) mob); }
 
     /** A walk's Walk watchdog window restarts when the encounter decided how the pair passes. */
     void restarted() { replans++; }
@@ -1170,7 +1170,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
             String face = Performances.face("fear.give_way_notice", lookFacts);
             // A body a peer has just woken already showed how it takes it: no second, startled-looking notice over its answer.
             boolean shown = !blocker.life().wokenByPeer() && !blocker.hasReaction() && Performances.play(blocker, "fear.give_way_notice", lookFacts);
-            if (shown) blocker.beat("give_way_notice", face, "");
+            if (shown) blocker.beat("give_way_notice", "");
             GameplayLog.event(blocker, "move", "action=give_way_notice walker={} walker_type={} beat=notice face={} line=none person={} deference={}",
                     walker.getUUID(), walker.getType(), shown ? face : "none", person, deference);
         }

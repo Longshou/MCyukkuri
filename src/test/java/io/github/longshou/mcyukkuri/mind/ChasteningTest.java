@@ -5,8 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonParser;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceGate;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceMood;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -22,7 +21,7 @@ class ChasteningTest {
     @Test void theLadderIsCryToHappyInRisingValence() {
         assertEquals(List.of("cry", "side_teary", "teary_smile", "closed_smile", "open_smile", "happy"), LADDER);
         for (int i = 1; i < LADDER.size(); i++)
-            assertTrue(FaceMood.valence(LADDER.get(i)) > FaceMood.valence(LADDER.get(i - 1)), LADDER.get(i));
+            assertTrue(FaceRules.valence(LADDER.get(i)) > FaceRules.valence(LADDER.get(i - 1)), LADDER.get(i));
     }
 
     @Test void aStepNeverSkipsNorReversesNorPassesTheTop() {
@@ -55,7 +54,7 @@ class ChasteningTest {
     }
 
     @Test void theHoldOfARungFollowsTheRecoveryAndIsAlwaysReadable() {
-        int fastest = Chastening.hold(FaceGate.recovery(0, 100, 0)), usual = Chastening.hold(1), slowest = Chastening.hold(FaceGate.recovery(100, 0, 100));
+        int fastest = Chastening.hold(FaceRules.recovery(0, 100, 0)), usual = Chastening.hold(1), slowest = Chastening.hold(FaceRules.recovery(100, 0, 100));
         assertTrue(fastest >= 10, "at least the half second a face needs: " + fastest);
         assertTrue(fastest < usual && usual < slowest, fastest + " " + usual + " " + slowest);
         assertEquals(Chastening.HOLD, usual);
@@ -94,15 +93,15 @@ class ChasteningTest {
     }
 
     @Test void theAftermathLengthComesFromStrengthAndCharacter() {
-        float clinging = FaceGate.recovery(95, 10, 0), bold = FaceGate.recovery(20, 70, 0), timid = FaceGate.recovery(40, 50, 0);
+        float clinging = FaceRules.recovery(95, 10, 0), bold = FaceRules.recovery(20, 70, 0), timid = FaceRules.recovery(40, 50, 0);
         for (float power : new float[] {.3f, .35f, .5f, .8f, 1}) {
             assertTrue(Chastening.length(power, clinging) >= 1.5f * 1.1f / .9f * Chastening.length(power, bold),
                     "the clinging, impulsive pet stays low at least half again as long, past the +-10% of each course");
             assertTrue(Chastening.length(power, clinging) > Chastening.length(power, timid));
         }
         assertTrue(Chastening.length(.8f, 1) > Chastening.length(.35f, 1));
-        assertTrue(Chastening.length(0, FaceGate.recovery(0, 100, 0)) >= 290, "within the course clamp: " + Chastening.length(0, .49f));
-        assertTrue(Chastening.length(1, FaceGate.recovery(100, 0, 100)) <= 24000 / 1.1f);
+        assertTrue(Chastening.length(0, FaceRules.recovery(0, 100, 0)) >= 290, "within the course clamp: " + Chastening.length(0, .49f));
+        assertTrue(Chastening.length(1, FaceRules.recovery(100, 0, 100)) <= 24000 / 1.1f);
         assertTrue(Chastening.tail(.8, 1) > Chastening.tail(.1, 1), "the more it dreads its owner, the longer the cautious tail");
     }
 

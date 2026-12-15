@@ -5,9 +5,7 @@ import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.RemainsEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceGate;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceMood;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.event.HomeClaim;
 import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.family.FamilyNest;
@@ -382,17 +380,17 @@ public final class EmotionCourse {
         return audience;
     }
 
-    /** The reading of the individual's own character for this kind's mood (FaceTier.lean), which picks between a stage's looks. */
+    /** The reading of the individual's own character for this kind's mood (FaceRules.lean), which picks between a stage's looks. */
     private float lean() { return lean(kind); }
     private float lean(Kind of) {
         var p = entity.life().personality();
         var mood = switch (of) {
-            case GRIEF, PARTING -> FaceMood.SAD;
-            case TERROR -> FaceMood.FEAR;
-            case RAGE -> FaceMood.ANGRY;
-            case JOY -> FaceMood.JOY;
+            case GRIEF, PARTING -> FaceRules.Mood.SAD;
+            case TERROR -> FaceRules.Mood.FEAR;
+            case RAGE -> FaceRules.Mood.ANGRY;
+            case JOY -> FaceRules.Mood.JOY;
         };
-        return FaceTier.lean(mood, p.attachment(), p.selfControl(), p.boldness(), p.friendliness());
+        return FaceRules.lean(mood, p.attachment(), p.selfControl(), p.boldness(), p.friendliness());
     }
 
     /** How this individual's sorrow shows when kin die in its sight or it waits for kin it lost: restrained, tearful or openly crying. */
@@ -656,7 +654,7 @@ public final class EmotionCourse {
         rung = cowed ? Math.min(before, entry) : entry;
         rungSince = entity.level().getGameTime();
         if (face != null && !entity.life().justWoken()) {
-            entity.forceReaction(clip, face, line, FaceTier.Tier.MEDIUM);
+            entity.forceReaction(clip, face, line, FaceRules.Tier.MEDIUM);
             if (contrast) contrastAt = entity.level().getGameTime();
         }
         GameplayLog.event(entity, "course", "disciplined beat={} act={} face={} kind={} rung={} strength={} length={} shrink={} dread={} by={}",
@@ -710,7 +708,7 @@ public final class EmotionCourse {
 
     /**
      * A stroke, praise or a treat during the aftermath: one rung up the recovery ladder at most, and only once the rung it is on has
-     * shown for its minimum (FaceGate-style recovery: the clinging, impulsive and uneasy hold longer). The first kindness in the low
+     * shown for its minimum (FaceRules-style recovery: the clinging, impulsive and uneasy hold longer). The first kindness in the low
      * meets a dazed pause before the tears thin; the top rung ends the course. Returns the face it now shows, or null when no aftermath
      * takes the kindness.
      */
@@ -723,7 +721,7 @@ public final class EmotionCourse {
         if (next == rung) {
             GameplayLog.limited(entity, "course", "soothe_held", 40, "soothe held rung={} held={} min={} by={}",
                     () -> new Object[]{from, now - rungSince, min, how});
-            if (how.shows) entity.showReaction(from, "", FaceTier.Tier.SHORT);
+            if (how.shows) entity.showReaction(from, "", FaceRules.Tier.SHORT);
             return from;
         }
         String to = CourseFaces.LADDER.get(next);
@@ -749,8 +747,8 @@ public final class EmotionCourse {
                 case 4 -> "";
                 default -> "soothe_recovered";
             };
-            if (next == 1) entity.forceReaction(CourseFaces.DAZED, "soothe_dazed", FaceTier.Tier.MEDIUM);
-            else entity.forceReaction(clip, to, line, FaceTier.Tier.MEDIUM);
+            if (next == 1) entity.forceReaction(CourseFaces.DAZED, "soothe_dazed", FaceRules.Tier.MEDIUM);
+            else entity.forceReaction(clip, to, line, FaceRules.Tier.MEDIUM);
         }
         if (next == CourseFaces.LADDER.size() - 1) {
             GameplayLog.event(entity, "emotion", "course ended kind={} length={} about={} by=kindness", kind.name().toLowerCase(Locale.ROOT), length, about);
@@ -759,10 +757,10 @@ public final class EmotionCourse {
         return to;
     }
 
-    /** {@link FaceGate#recovery} of this individual now. */
+    /** {@link FaceRules#recovery} of this individual now. */
     private float recovery() {
         var p = entity.life().personality();
-        return FaceGate.recovery(p.attachment(), p.selfControl(), entity.mind().unease());
+        return FaceRules.recovery(p.attachment(), p.selfControl(), entity.mind().unease());
     }
 
     /** Start a course of {@code next} at strength 0-1. A weaker kind does not replace a stronger one before it fades. */
@@ -853,7 +851,7 @@ public final class EmotionCourse {
         float worry = ramp(unease, 35, 80);
         return switch (kind) {
             case GRIEF -> (shallow ? GriefBand.briefLength(strength) : lerp(2400, 12000, strength))
-                    * FaceGate.recovery(p.attachment(), p.selfControl(), unease) * (dependants ? .7f : 1);
+                    * FaceRules.recovery(p.attachment(), p.selfControl(), unease) * (dependants ? .7f : 1);
             case TERROR -> lerp(600, 3600, strength) * (1.35f - .7f * bold) * (1.2f - .4f * self) * (1 + .4f * worry);
             case RAGE -> lerp(400, 2400, strength) * (1.4f - .8f * self) * (1.2f - .4f * friendly);
             case JOY -> lerp(400, 2400, strength) * (.7f + .6f * friendly) * (1 - .4f * worry);
@@ -1059,7 +1057,7 @@ public final class EmotionCourse {
         if (disciplined()) {
             if (stage != Stage.PEAK && stage != Stage.EASING) return true;
             if (!calm()) return false;
-            return entity.showReaction(stageFace(), stage == Stage.PEAK ? "chastened_sob" : "chastened_sniff", FaceTier.Tier.MEDIUM);
+            return entity.showReaction(stageFace(), stage == Stage.PEAK ? "chastened_sob" : "chastened_sniff", FaceRules.Tier.MEDIUM);
         }
         if (stage != Stage.PEAK && (stage != Stage.EASING || kind == Kind.PARTING)) return true;
         if (kind == Kind.PARTING && !partedFromAbout(16)) return false;
@@ -1096,7 +1094,7 @@ public final class EmotionCourse {
         if (event.isEmpty()) return true;
         // A line a running hold turned away was not said: it asks again when the body is calm, instead of spending its clock.
         return entity.showReaction(event.equals("mourn_sob") || event.equals("mourn_sob_cold") ? "cry" : stageFace(), event,
-                FaceTier.Tier.MEDIUM, null, kind == Kind.TERROR ? terrorStyle() : null);
+                FaceRules.Tier.MEDIUM, null, kind == Kind.TERROR ? terrorStyle() : null);
     }
 
     /** "Has it gone?" asks after a threat; fear of one's own mold, burn or wound has none, so only the shaking is spoken. */

@@ -85,7 +85,7 @@ COURSE_RE = re.compile(r'course (begun|renewed|stage|ended|resolved) kind=(\w+)(
 COURSE_FIELD_RE = re.compile(r'\b(strength|length|cause|by)=(\S+)')
 LADDER_RE = re.compile(r'face_step from=(\S+) to=(\S+) by=(\S+)')
 FALLBACK_RE = re.compile(r'presentation_fallback semantic=(\S+) row=(\S+) form=(\S+) target=(\S+)')
-CHOREO_RE = re.compile(r'beat=(\S+) face=(\S+) line=(\S+) declared=(\S+)')
+CHOREO_RE = re.compile(r'beat=(\S+) face=(\S+) line=(\S+)')
 
 EXTRA_ACTIONS = {
     'leash': '拴绳',
@@ -644,7 +644,7 @@ def build_timeline(log_lines, frames, labels, scene_meta=None):
             if cat == 'choreo':
                 if m := CHOREO_RE.match(msg):
                     choreo.append(dict(tick=t, scene_tick=t - start_gt, actor=uid, beat=m[1], face=m[2], line=m[3],
-                                       declared=m[4], _key=(uid, t, cat, msg)))
+                                       _key=(uid, t, cat, msg)))
                 continue
 
             if cat == 'interaction':

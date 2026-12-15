@@ -4,7 +4,7 @@ import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
@@ -121,7 +121,7 @@ final class DenRaid implements MotorOwner {
         // Hearing the scout gives a direction to look, not knowledge of the den's occupants or stock.
         begin(site);
         crew = true;
-        rushAt = now() + FaceTier.Tier.SHORT.lo + Performances.notice(body);
+        rushAt = now() + FaceRules.Tier.SHORT.lo + Performances.notice(body);
         return true;
     }
 
@@ -197,7 +197,7 @@ final class DenRaid implements MotorOwner {
         signal = body.reactionMoment();
         watchUntil = 0;
         // Give the signal its short hold before walking takes over the clip.
-        rushAt = now() + FaceTier.Tier.SHORT.lo;
+        rushAt = now() + FaceRules.Tier.SHORT.lo;
         for (var witness : Senses.witnesses(level(), body.getEyePosition(), null, Cue.COMPANION_CALL, body)) {
             var mate = witness.body();
             if (mate.distanceToSqr(body) <= GANG * GANG && body.settlement().groupId().equals(mate.settlement().groupId()))

@@ -14,7 +14,7 @@ import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 public final class SeveranceReaction {
     private SeveranceReaction() {}
 
-    /** One beat of the severed child's opening response: beat id for [choreo], declared face, optional clip, dialogue event id. */
+    /** One beat of the severed child's opening response: beat id for [choreo], its face, optional clip, dialogue event id. */
     public record ChildBeat(String beat, String face, YukkuriAction clip, String line) {}
 
     /** How a witnessing sibling takes the severance, chosen from its own five traits. None of its faces is ever a plain smile. */

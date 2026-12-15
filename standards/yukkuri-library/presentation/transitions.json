@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "note": "Transition rules between shown faces (presentation/README.md, 过渡与强度): no sharp swing between strong feelings of opposite poles without a calmer bridge, no leap into an extreme from far below, a face held long enough to read, an emotion course's stage limiting the opposite pole. Read by scripts/check_presentation.py (ladders and data rows) and, exported into the runtime presentation_fit.json, by PresentationFit (where the face is shown it holds by rise.steps, min_hold and the bridge, never replacing what a row authored, and logs `[presentation] fit enforced`; what still misfits is traced as `[presentation] fit`). Intensities and tags are the faces' own (expressions/registry.json, vocabulary presentation/emotions.json). `ladders` are the face ladders (calming, the gate's rungs and floors, the course stages and recovery, scolds, hunger) read by FaceMood, FaceGate, CourseFaces and HungerFace through the runtime presentation_fit.json; check_presentation.py checks that every face is in the registry and every ladder step against the rules here.",
+  "note": "Transition rules between shown faces (presentation/README.md, 过渡与强度): no sharp swing between strong feelings of opposite poles without a calmer bridge, no leap into an extreme from far below, a face held long enough to read, an emotion course's stage limiting the opposite pole. Read by scripts/check_presentation.py (ladders and data rows) and, exported into the runtime presentation_fit.json, by FaceRules (where the face is shown it holds by rise.steps, min_hold, cross.pairs and the bridge, never replacing what a row authored, and logs `[presentation] fit enforced`; what the clip or course still misfits is traced as `[presentation] fit` by PresentationFit). Intensities and tags are the faces' own (expressions/registry.json, vocabulary presentation/emotions.json). `ladders` are the face ladders (calming, the gate's rungs and floors, the course stages and recovery, scolds, hunger) read by FaceRules, CourseFaces and HungerFace through the runtime presentation_fit.json; check_presentation.py checks that every face is in the registry and every ladder step against the rules here.",
   "cites": {
     "means": "the docs/PERFORMANCE_RULES.md entry each `[presentation] fit` reason checks, printed on the line as rule=<id> so the performance auditor and a fixer read the same rule",
     "reasons": {"scope": "E2", "cause": "E1/G3", "course": "T1/E7", "hold": "T3", "rise": "T2", "cross": "T1", "clip": "M1/M2/E3", "repeat": "M3"}
@@ -9,7 +9,8 @@
     "positive": ["joy"],
     "negative": ["sad", "anger", "fear", "disgust"],
     "mixed": ["bittersweet"],
-    "neutral": ["neutral", "task", "body", "vacant", "shy"]
+    "neutral": ["neutral", "task", "body", "shy"],
+    "vacant": ["vacant"]
   },
   "sudden": {
     "tags": ["startle", "fright", "terror", "surprise", "pain", "urge", "dazed"],
@@ -35,15 +36,18 @@
     "hold": 40
   },
   "cross": {
-    "means": "between a positive and a negative face where either is at least `from`, or leaving any negative face (including a state face without tears) for a positive one, within `window` ticks since that face was last seen, a bridge face must have shown: mixed or neutral pole, or either side's family, at most `bridge_max`, held at least `bridge_hold` ticks (cry <-> laugh must pass a calmer face); a negative face that is sudden may follow a positive one at once; where it is shown, a swing without one first shows `bridge` for `bridge_hold` ticks",
+    "means": "between a positive and a negative face where either is at least `from`, or leaving a face of the first pole of an `exits` pair for a face of the second at any strength (any negative face, a state face without tears too, for a positive one; a smile for a blank vacant look: user 12-16 bandit_roam, smile to blank), within `window` ticks since that face was last seen, a bridge face must have shown: mixed or neutral pole, or either side's family, at most `bridge_max`, held at least `bridge_hold` ticks (cry <-> laugh must pass a calmer face); a negative face that is sudden may follow a positive one at once; where it is shown, a swing without one first shows `bridge` for `bridge_hold` ticks",
     "from": 3,
     "window": 200,
     "bridge_max": 2,
     "bridge_hold": 20,
-    "bridge": "neutral"
+    "bridge": "neutral",
+    "exits": [["negative", "positive"], ["positive", "vacant"]],
+    "pairs": {"cold>surprise": "confused_small", "cold>neutral": "confused_small", "surprise>neutral": "confused_small"},
+    "pairs_means": "`from>to` faces whose eyes cannot jump straight (a shiver and a startle, either and rest): where it is shown, the named face opens the eyes partway between them for the 10-tick floor"
   },
   "gate": {
-    "means": "FaceGate keeps a face from leaping far above the low the body was just in; a face with one of these tags is not held back by a low of this mood (FaceMood), because it is that feeling resolved in the body's favour: the triumph of the quarrel it was angry about",
+    "means": "FaceRules keeps a face from leaping far above the low the body was just in; a face with one of these tags is not held back by a low of this mood (the face's family), because it is that feeling resolved in the body's favour: the triumph of the quarrel it was angry about",
     "resolves": {"ANGRY": ["gloat", "pride"]},
     "first_step": {"means": "after a hurt a good thing first shows plain or a small joy (PERFORMANCE_RULES T1): a face of this family at or below this intensity that the body's own reaction asks for passes the gate as the first step up; a stronger one still climbs the ladder", "family": "joy", "intensity": 1}
   },

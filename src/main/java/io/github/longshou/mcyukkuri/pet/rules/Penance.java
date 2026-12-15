@@ -74,7 +74,7 @@ public final class Penance {
     private Vec3 stand, standFor;
     private long settledAt;
     private String outcome = "";
-    // The beat on show: its declared clip, face and line, and when it started.
+    // The beat on show: its clip, face and line, and when it started.
     private String beat = "", face = "", line = "";
     // The line of the beat on show, waiting for the shared speech clock (empty once spoken or dropped), and when the beat's line started.
     private String pending = "";
@@ -517,7 +517,7 @@ public final class Penance {
         beatTicks = RESOLVE_TICKS;
     }
 
-    /** The beat shows once the owner's hand has let go (a stroke is a 40-tick contact, a blow a flinch), so the shown face is the declared one. */
+    /** The beat shows once the owner's hand has let go (a stroke is a 40-tick contact, a blow a flinch), so the beat shows its own face. */
     private void resolving(long now, long age) {
         if (!shown) {
             if ((pet.operations().active() || pet.hurtTime > 0) && age < CONTACT_PATIENCE) return;
@@ -605,11 +605,11 @@ public final class Penance {
         }
     }
 
-    /** One line per beat with the face and clip really shown a moment after they were declared. */
+    /** One line per beat with the face and clip really shown a moment after it began, and the clip the beat asked for. */
     private void report() {
         reported = true;
-        GameplayLog.event(pet, "rules", "penance beat={} face={} declared={} line={} spoke={} clip={} declaredClip={} entrance={} rule={} focus={}",
-                beat, pet.getExpressionId(), face, line.isEmpty() ? "-" : line, voiced, pet.getAnimationId(), clip.id(), entrance, rule,
+        GameplayLog.event(pet, "rules", "penance beat={} face={} line={} spoke={} clip={} declaredClip={} entrance={} rule={} focus={}",
+                beat, pet.getExpressionId(), line.isEmpty() ? "-" : line, voiced, pet.getAnimationId(), clip.id(), entrance, rule,
                 focus(now() - beatAt) == child ? "child" : "owner");
     }
 

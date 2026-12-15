@@ -4,7 +4,7 @@ import io.github.longshou.mcyukkuri.dialogue.ReactionSpeech;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.family.DrivenOut;
@@ -228,16 +228,16 @@ final class LeaveBehind implements Intent {
         // Her verdict look holds now; the rescue chatter still running as she turns would otherwise swallow the line (Encounter.sulk).
         // The clock consumes the first tick immediately. Keep the bow through the last tick before the order.
         int clipTicks = memo.verdict == Verdict.DRIVE_TEARFUL ? beat + 1 : beat;
-        parent.showWithDeferredLine(clip, clipTicks, face, line, FaceTier.Tier.LONG, SAY_PRIORITY, said ->
+        parent.showWithDeferredLine(clip, clipTicks, face, line, FaceRules.Tier.LONG, SAY_PRIORITY, said ->
                 GameplayLog.event(parent, "family", "overload verdict speech tick={} beat=verdict event={} face={} holdEnd={} spoken={}",
                         said.tick() < 0 ? "none" : said.tick(), line, face, said.holdEnd(), said.spoken()));
-        parent.beat("verdict", face, line);
+        parent.beat("verdict", line);
         if (!memo.ferry && memo.verdict != Verdict.KEEP) {
             if (!child.isInWaterOrBubble() && !child.isPassenger() && !child.body().dying() && !child.life().isSleeping()) {
                 var ct = child.life().personality().temperament();
                 String listen = SeveranceReaction.childListenFace(ct, ct.is(Temperament.Gate.PROTESTS_EXILE), Ousting.answer(ct));
                 child.getLookControl().setLookAt(parent, 30, 30);
-                child.forceReaction(listen, "", FaceTier.Tier.MEDIUM);
+                child.forceReaction(listen, "", FaceRules.Tier.MEDIUM);
             }
             DrivenOut.witnessVerdict(parent, child, beat);
         }
@@ -311,14 +311,14 @@ final class LeaveBehind implements Intent {
         boolean shown;
         if (!line.isEmpty())
             shown = child.showWithDeferredLine(answer.clip(), answer.clip() == null ? 0 : answer.clip().durationTicks(), answer.face(), line,
-                    FaceTier.Tier.MEDIUM, SAY_PRIORITY, said ->
+                    FaceRules.Tier.MEDIUM, SAY_PRIORITY, said ->
                     GameplayLog.event(child, "family", "overload left ashore answer speech tick={} event={} holdEnd={} spoken={}",
                             said.tick() < 0 ? "none" : said.tick(), line, said.holdEnd(), said.spoken()));
         else if (answer.clip() != null && !child.isInWaterOrBubble())
-            shown = child.showReaction(answer.clip(), answer.face(), "", answer.clip().durationTicks(), FaceTier.Tier.MEDIUM);
-        else shown = child.showReaction(answer.face(), "", FaceTier.Tier.MEDIUM);
+            shown = child.showReaction(answer.clip(), answer.face(), "", answer.clip().durationTicks(), FaceRules.Tier.MEDIUM);
+        else shown = child.showReaction(answer.face(), "", FaceRules.Tier.MEDIUM);
         child.getLookControl().setLookAt(parent, 30, 30);
-        child.beat("left_ashore_answer", answer.face(), shown ? line : "");
+        child.beat("left_ashore_answer", shown ? line : "");
         child.family().toldToWait(parent, memo.coldParent);
         GameplayLog.event(child, "family", "overload left ashore child answers parent={} answer={}", parent.getUUID(), answer);
     }
@@ -453,9 +453,9 @@ final class LeaveBehind implements Intent {
                             var push = new Push(sib);
                             var feasible = push.check(parent);
                             if (feasible.ok()) {
-                                parent.forceReaction(answer.face(), "", FaceTier.Tier.LONG);
+                                parent.forceReaction(answer.face(), "", FaceRules.Tier.LONG);
                                 boolean spoken = parent.speakCue(line, SeveranceReaction.speechStyle(t), SAY_PRIORITY);
-                                parent.beat(answer.beat(), answer.face(), spoken ? line : "");
+                                parent.beat(answer.beat(), spoken ? line : "");
                                 GameplayLog.event(parent, "family", "overload answers interceding sibling={} answer={} kin={} pushed=true",
                                         sib.getUUID(), answer, kin);
                                 return new Step.Do(push);
@@ -467,10 +467,10 @@ final class LeaveBehind implements Intent {
                             GameplayLog.event(parent, "family", "overload answers interceding sibling={} answer={} kin={}",
                                     sib.getUUID(), answer, kin);
                         }
-                        if (clip != null) parent.forceReaction(clip, answer.face(), "", FaceTier.Tier.LONG);
-                        else parent.forceReaction(answer.face(), "", FaceTier.Tier.LONG);
+                        if (clip != null) parent.forceReaction(clip, answer.face(), "", FaceRules.Tier.LONG);
+                        else parent.forceReaction(answer.face(), "", FaceRules.Tier.LONG);
                         boolean spoken = parent.speakCue(line, SeveranceReaction.speechStyle(t), SAY_PRIORITY);
-                        parent.beat(answer.beat(), answer.face(), spoken ? line : "");
+                        parent.beat(answer.beat(), spoken ? line : "");
                         int hold = answer == ParentStepInAnswer.SOOTHE ? SOOTHE_HOLD : IGNORE_HOLD;
                         holdEnd[0] = parent.level().getGameTime() + hold;
                         return new Step.Wait(() -> {
@@ -494,7 +494,7 @@ final class LeaveBehind implements Intent {
                     // The shove is a beat of her verdict state: LONG, so it replaces the verdict's hold and renews it.
                     var rebuff = Facts.of("");
                     if (Performances.play(parent, "anger.rebuff_shove", rebuff))
-                        parent.beat("rebuff_shove", Performances.face("anger.rebuff_shove", rebuff), "");
+                        parent.beat("rebuff_shove", "");
                     GameplayLog.event(parent, "family", "overload rebuffs pleader child={} how=shove", child.getUUID());
                     var centre = parent.position();
                     return new Step.Do(new Push(child, () -> SHOVE - child.position().subtract(centre).horizontalDistance()));
@@ -514,7 +514,7 @@ final class LeaveBehind implements Intent {
                         turnedBack = true;
                         var rebuff = Facts.of("");
                         if (Performances.play(parent, "sad.rebuff_child", rebuff))
-                            parent.beat("rebuff_turn_back", Performances.face("sad.rebuff_child", rebuff), "");
+                            parent.beat("rebuff_turn_back", "");
                         GameplayLog.event(parent, "family", "overload rebuffs pleader child={} how=turn_back", child.getUUID());
                         toward[0] = SurfaceApproach.yaw(parent.position(), child.position());
                         nudgeUntil[0] = parent.level().getGameTime() + NUDGE_BEAT_TICKS;

@@ -3,7 +3,7 @@ package io.github.longshou.mcyukkuri.mind;
 /**
  * The numbers of a discipline aftermath (docs/FEATURES.md 管教余波), pure: how a scold, slight or blow from its owner opens on this
  * individual, how strong and how long the course it leaves is, where its recovery ladder ({@link CourseFaces#LADDER}) starts and how
- * long each rung holds before a kindness may lift it one rung. {@code recovery} is FaceGate.recovery (.49 carefree to 2.37 clinging,
+ * long each rung holds before a kindness may lift it one rung. {@code recovery} is FaceRules.recovery (.49 carefree to 2.37 clinging,
  * impulsive and uneasy).
  */
 final class Chastening {

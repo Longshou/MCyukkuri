@@ -3,7 +3,7 @@ package io.github.longshou.mcyukkuri.social;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Moments;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
@@ -75,7 +75,7 @@ public final class PeerDefense extends Goal {
             // face only displaces what may be displaced, so repeated puffs cannot strip a pain, danger or bound face.
             if (!active() && !entity.predator().hunting()) {
                 entity.getLookControl().setLookAt(source, 30, 30);
-                if (Performances.play(entity, "fear.puff_glance", Facts.of(""))) entity.beat("puff_glance", Performances.face("fear.puff_glance", Facts.of("")), "");
+                if (Performances.play(entity, "fear.puff_glance", Facts.of(""))) entity.beat("puff_glance", "");
             }
             return "none";
         }
@@ -133,7 +133,7 @@ public final class PeerDefense extends Goal {
                     entity.getLookControl().setLookAt(source, 30, 30);
                     var facts = Facts.of("").band(entity.cannibalism().guardAttacks() ? "harsh" : "plain");
                     Performances.play(entity, "anger.puff_guard_answer", facts);
-                    entity.beat("puff_" + result, Performances.face("anger.puff_guard_answer", facts), "");
+                    entity.beat("puff_" + result, "");
                     return result;
                 }
             }
@@ -153,11 +153,11 @@ public final class PeerDefense extends Goal {
         if (puffBack) {
             var facts = Facts.of(eatingCarrion ? "corpse_eater_defiant" : "puff");
             Performances.play(entity, "anger.puff_answer", facts);
-            entity.beat("puff_" + result, Performances.face("anger.puff_answer", facts), facts.line());
+            entity.beat("puff_" + result, facts.line());
         } else {
             var facts = Facts.of(eatingCarrion ? "corpse_eater_defiant" : "").band(fierceAttacker() ? "harsh" : "plain");
             Performances.play(entity, "anger.puff_stand", facts);
-            entity.beat("puff_" + result, Performances.face("anger.puff_stand", facts), facts.line());
+            entity.beat("puff_" + result, facts.line());
         }
         return result;
     }
@@ -174,9 +174,9 @@ public final class PeerDefense extends Goal {
 
     /** The visible answer to a puff: forced over any face the body was holding, and logged as a beat so the shown face can be checked. */
     private void answerFace(String beat, YukkuriAction action, String face, String line) {
-        if (action == null) entity.forceReaction(face, line, FaceTier.Tier.SHORT);
-        else entity.forceReaction(action, face, line, FaceTier.Tier.SHORT);
-        entity.beat(beat, face, line);
+        if (action == null) entity.forceReaction(face, line, FaceRules.Tier.SHORT);
+        else entity.forceReaction(action, face, line, FaceRules.Tier.SHORT);
+        entity.beat(beat, line);
     }
 
     /** A true emergency is its own visible answer (a hunt beat in progress keeps its hunt face and speaks no startle line); nothing else outranks a puff. */
@@ -227,7 +227,7 @@ public final class PeerDefense extends Goal {
             entity.mind().feeling().fightBack(aggressor.getUUID());
             var counter = Facts.of("").band(fierceAttacker() ? "harsh" : "plain");
             Performances.play(entity, "anger.defense_counter", counter);
-            entity.beat("defense_counter", Performances.face("anger.defense_counter", counter), "");
+            entity.beat("defense_counter", "");
         } else stop();
         GameplayLog.limited(entity, "social", "defense_" + decision, 40,
                 "self defense decision={} attacker={} health={}/{} energy={} boldness={} fear={} ownPower={} attackerPower={} score={}", () -> new Object[]{

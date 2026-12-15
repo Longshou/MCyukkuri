@@ -1,6 +1,6 @@
 package io.github.longshou.mcyukkuri.mind;
 
-import io.github.longshou.mcyukkuri.entity.presentation.FaceLadders;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse.Kind;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse.Stage;
 import java.util.ArrayList;
@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * The faces of an emotion course stage, and how the individual's own character picks between them. Pure data: no entity types.
- * {@code lean} is the 0-1 reading of the mood's trait (FaceTier.lean: sad by attachment and weak self-control, fear by timidity,
+ * {@code lean} is the 0-1 reading of the mood's trait (FaceRules.lean: sad by attachment and weak self-control, fear by timidity,
  * anger by a short temper, joy by friendliness). Each row is {@code ROW(kind, stage, usual face, other face, cut)}: from {@code cut}
  * up (a negative cut: down to its size) the individual shows the other face. scripts/check_face_fit.py reads these rows, so any two faces
  * that can follow each other (one stage to the next, the last to {@link #TAIL}) must keep the eye rule or pass a closed-eye face.
@@ -22,14 +22,14 @@ final class CourseFaces {
     static final float STRONG = .7f, LINGERING = .55f, BOLD = .3f;
 
     /** The one-step look a course ends on, when its last stage paints a face, instead of snapping from that face to neutral. */
-    static final String TAIL = FaceLadders.face("course_tail");
+    static final String TAIL = FaceRules.ladderFace("course_tail");
 
     /** The stage rows of the registry ladders ({@code course_rows} of transitions.json): kind, stage, usual face, other face (or none). */
     private static final Row[] ROWS = rows();
 
     private static Row[] rows() {
         var out = new ArrayList<Row>();
-        for (var item : FaceLadders.node("course_rows").getAsJsonArray()) {
+        for (var item : FaceRules.ladder("course_rows").getAsJsonArray()) {
             var row = item.getAsJsonArray();
             var kind = Kind.valueOf(row.get(0).getAsString());
             var stage = Stage.valueOf(row.get(1).getAsString());
@@ -45,25 +45,25 @@ final class CourseFaces {
      * kindness at most ({@code recovery}). scripts/check_face_fit.py reads it: every adjacent pair keeps the eye rule or passes a
      * closed-eye face.
      */
-    static final List<String> LADDER = FaceLadders.list("recovery");
+    static final List<String> LADDER = FaceRules.ladderList("recovery");
 
     /**
      * The face a scold in a row opens with: the first by character (brows pressed down to endure it, or shrinking teary), the second
      * breaks down crying, the third and every later one is the flattened sob. Each follows the one before within the eye rule.
      */
     static String scolded(int beat, boolean shrinks) {
-        var scold = FaceLadders.object("scold");
+        var scold = FaceRules.ladderObject("scold");
         return scold.get(beat <= 1 ? shrinks ? "shrink" : "brace" : beat == 2 ? "break" : "sob").getAsString();
     }
 
     /** The blow that lands on a pet still cowed by a scold: it bursts into a wail instead of starting the fright again. */
-    static final String CRY_OUT = FaceLadders.face("cry_out");
+    static final String CRY_OUT = FaceRules.ladderFace("cry_out");
 
     /** A scold on a body that was just happy: a dazed blank (it does not understand) or a dawning shame (it does). */
-    static String contrast(boolean understands) { return FaceLadders.object("contrast").get(understands ? "understands" : "blank").getAsString(); }
+    static String contrast(boolean understands) { return FaceRules.ladderObject("contrast").get(understands ? "understands" : "blank").getAsString(); }
 
     /** The first kindness in the low: it freezes, not sure what this means, before the ladder starts to climb. */
-    static final String DAZED = FaceLadders.face("dazed");
+    static final String DAZED = FaceRules.ladderFace("dazed");
 
     /** The face a trigger's own reaction opens a course with (its onset). */
     static String onset(Kind kind) {
@@ -110,7 +110,7 @@ final class CourseFaces {
 
     /** How sorrow shows on an individual that grieves a death in sight, or waits for kin it lost: restrained, tearful or openly crying. */
     static String sorrow(float lean) {
-        var sorrow = FaceLadders.list("sorrow");
+        var sorrow = FaceRules.ladderList("sorrow");
         return sorrow.get(lean >= STRONG ? 0 : lean >= LINGERING ? 1 : 2);
     }
 }

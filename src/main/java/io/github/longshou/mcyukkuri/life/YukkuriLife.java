@@ -1679,21 +1679,21 @@ public final class YukkuriLife {
         sayUrge("leak");
         entity.mind().wetLeak();
     }
-    /** One log line per beat of the toilet performance with the face the arbiter finally showed next to the declared one. */
+    /** One log line per beat of the toilet performance with the face the arbiter showed for it. */
     public void observeUrge(String shown) {
-        String beat, declared, line;
+        String beat, line;
         // The release tick still counts its toilet ticks: the relief reaction is the beat the body actually shows.
-        if (entity.reactingTo("toilet_done")) { beat = "relief"; declared = "happy"; line = "toilet_done"; }
-        else if (walkingToToilet()) { beat = leaked ? "leak" : "urge"; declared = urgeFace(); line = urgeLine; }
-        else if (toiletTicks > 0) { beat = toiletAccident ? "accident" : "strain"; declared = toiletAccident ? "teary" : "pursed"; line = ""; }
+        if (entity.reactingTo("toilet_done")) { beat = "relief"; line = "toilet_done"; }
+        else if (walkingToToilet()) { beat = leaked ? "leak" : "urge"; line = urgeLine; }
+        else if (toiletTicks > 0) { beat = toiletAccident ? "accident" : "strain"; line = ""; }
         else { shownUrge = ""; urgeLine = ""; return; }
         long traceAt = entity.leakTraceAt();
         boolean skin = traceAt >= 0 && ExcitedLeak.opacity(shown, true, entity.level().getGameTime() - traceAt) > 0;
         String key = beat + "/" + shown + "/" + urgeStage + "/" + line + "/" + skin;
         if (key.equals(shownUrge)) return;
         shownUrge = key;
-        GameplayLog.event(entity, "needs", "beat={} face={} declared={} line={} kind={} pressure={} self_control={} adult={} skin={}",
-                beat, shown, declared, line.isEmpty() ? "none" : line, toiletKind, toiletKind == null ? 0 : toiletNeeds.pressure(toiletKind),
+        GameplayLog.event(entity, "needs", "beat={} face={} line={} kind={} pressure={} self_control={} adult={} skin={}",
+                beat, shown, line.isEmpty() ? "none" : line, toiletKind, toiletKind == null ? 0 : toiletNeeds.pressure(toiletKind),
                 personality.selfControl(), entity.family().adult(), skin ? "flow" : "none");
     }
 
@@ -2693,10 +2693,8 @@ public final class YukkuriLife {
         begPhase = BegPhase.HOLD;
         begPhaseTicks = 0;
         String line = HungryBeg.holdEvent(begStance, entity.pet().ownedBy(player.getUUID()), seeksOfferedFood(player));
-        String declared = begStance == HungryBeg.Stance.TIMID ? "side_teary"
-                : begStance == HungryBeg.Stance.WEARY ? "teary_sleep" : "teary";
         entity.speakCueTo(line, null, player);
-        entity.beat("forage_beg", declared, line);
+        entity.beat("forage_beg", line);
         GameplayLog.event(entity, "forage", "hungry beg hold player={} stance={} line={} dist={} nutrition={}",
                 begPlayer, begStance, line, Math.round(entity.distanceTo(player) * 10) / 10.0, nutrition);
     }
@@ -2708,7 +2706,7 @@ public final class YukkuriLife {
         Player player = begPlayer == null ? null : level().getPlayerByUUID(begPlayer);
         String line = HungryBeg.giveUpEvent();
         entity.speakCueTo(line, null, player);
-        entity.beat("forage_beg_giveup", "side_teary", line);
+        entity.beat("forage_beg_giveup", line);
         GameplayLog.event(entity, "forage", "hungry beg gave up player={} stance={} reason={} line={} nutrition={}",
                 begPlayer, begStance, reason, line, nutrition);
     }

@@ -20,7 +20,8 @@ TIERS = LIB/'motions/tiers.json'
 FACE_KEYS = ('tags', 'intensity', 'scope', 'reads_as')
 READS_VERDICTS = {'series', 'acceptable', 'redraw'}
 STAGES = ('ONSET', 'PEAK', 'EASING', 'FADING')
-# The reasons of the runtime `[presentation] fit` trace (PresentationFit); transitions.json `cites` maps each to its rule entry.
+# The reasons of the runtime `[presentation] fit` lines (FaceRules enforces hold/rise/cross, PresentationFit traces the rest);
+# transitions.json `cites` maps each to its rule entry.
 REASONS = ('scope', 'cause', 'course', 'hold', 'rise', 'cross', 'clip', 'repeat')
 
 
@@ -374,6 +375,13 @@ def transition_problems(trans, faces, vocab):
     bridge = faces.get(trans['cross'].get('bridge'))
     if bridge is None or 'tags' not in bridge or bridge.get('scope') or bridge.get('situation') or poles.get(bridge['family']) != 'neutral':
         found.append('transitions.json cross.bridge must be a classified face of the neutral pole with no scope or situation')
+    for pair in trans['cross']['exits']:
+        if len(pair) != 2 or any(pole not in trans['poles'] for pole in pair) or pair[0] == pair[1]:
+            found.append(f'transitions.json cross.exits: {pair} must name two different poles')
+    for pair, step in trans['cross']['pairs'].items():
+        ends = pair.split('>')
+        if len(ends) != 2 or any(f not in faces or faces[f].get('frame_of') for f in ends + [step]):
+            found.append(f'transitions.json cross.pairs: {pair} -> {step} must join registry faces')
     classified0 = classified_faces(faces, vocab)
     for extreme, step in trans['rise'].get('steps', {}).items():
         a, b = classified0.get(extreme), classified0.get(step)
@@ -411,14 +419,17 @@ def transition_problems(trans, faces, vocab):
                 if top_now is not None and level(f) is not None and level(f) > top_now:
                     found.append(f'ladder course {kind}: {f} rises above the stage before it')
     cross = trans['cross']
+    exits = {tuple(pair) for pair in cross['exits']}
     for name in ('recovery', 'gate_upper'):
         ladder = trans['ladders'][name]
         for i, a in enumerate(ladder):
             for j in range(i+1, len(ladder)):
                 b = ladder[j]
-                if level(a) is None or level(b) is None or {pole(a), pole(b)} != {'positive', 'negative'}:
+                if level(a) is None or level(b) is None:
                     continue
-                if max(level(a), level(b)) < cross['from']:
+                # The same swing FaceRules bridges where the face is shown: strong across the poles, or an exit pair at any strength.
+                strong = {pole(a), pole(b)} == {'positive', 'negative'} and max(level(a), level(b)) >= cross['from']
+                if not strong and (pole(a), pole(b)) not in exits:
                     continue
                 between = ladder[i+1:j]
                 if not any(pole(f) in ('neutral', 'mixed') and level(f) is not None and level(f) <= cross['bridge_max'] for f in between):
@@ -459,7 +470,7 @@ def runtime_table(faces, tiers, moments, vocab, trans, all_forms):
     situations = {face: row['situation'] for face, row in faces.items() if row.get('situation') and not row.get('frame_of')}
     causes = {s: e['cause'] for s, e in moments['performances'].items() if 'cause' in e}
     # 'motions', not 'clips': motions/check_tiers.py reads every runtime 'clips' object as exported tracks.
-    # The ladder faces: the faces off the plain rung (and the mixed face), by family and rung; FaceMood reads them with `ladders`.
+    # The ladder faces: the faces off the plain rung (and the mixed face), by family and rung; FaceRules reads them with `ladders`.
     rungs = {face: [row['family'], row['rung']] for face, row in faces.items()
              if not row.get('frame_of') and (row['rung'] != 0 or row['family'] == 'bittersweet')}
     return dict(format=1, faces=out_faces, rungs=rungs, ladders=trans['ladders'], situations=situations, motions=out_clips,
@@ -467,8 +478,8 @@ def runtime_table(faces, tiers, moments, vocab, trans, all_forms):
                 cites=trans['cites']['reasons'], poles=pole_of(trans), sudden=trans['sudden']['tags'], min_hold=trans['min_hold']['ticks'],
                 rise={k: trans['rise'][k] for k in ('into', 'from', 'window', 'steps', 'hold')}, hold_from=trans['min_hold']['from'],
                 onset={k: trans['onset'][k] for k in ('tags', 'ticks')},
-                cross={k: trans['cross'][k] for k in ('from', 'window', 'bridge_max', 'bridge_hold')},
+                cross={k: trans['cross'][k] for k in ('from', 'window', 'bridge_max', 'bridge_hold', 'bridge', 'exits', 'pairs')},
                 course=dict(kinds=trans['course']['kinds'],
                             stages={s: v['opposite_max'] for s, v in trans['course']['stages'].items()}),
-                bridge=trans['cross']['bridge'], gate_resolves=trans['gate']['resolves'],
+                gate_resolves=trans['gate']['resolves'],
                 gate_first_step={k: trans['gate']['first_step'][k] for k in ('family', 'intensity')})

@@ -1,6 +1,6 @@
 package io.github.longshou.mcyukkuri.social;
 
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 
 import io.github.longshou.mcyukkuri.status.GameplayLog;
@@ -520,7 +520,7 @@ public final class TreasureLife extends Goal implements MotorOwner {
     /** The loss itself, the same whether the taker was seen or not: stress and the face of its own temper. */
     private void grieve(@Nullable Player thief) {
         entity.mind().add(15, thief == null ? "treasure_missed" : "treasure_taken");
-        entity.showReaction(EmotionCourse.onsetFace(entity.mind().feeling().wrongedKind()), "treasure_stolen", FaceTier.Tier.LONG);
+        entity.showReaction(EmotionCourse.onsetFace(entity.mind().feeling().wrongedKind()), "treasure_stolen", FaceRules.Tier.LONG);
     }
 
     /** The place of a treasure it did not see taken is in view again: it is gone, and it grieves for it. */
@@ -537,7 +537,7 @@ public final class TreasureLife extends Goal implements MotorOwner {
         victim.mind().add(15, "treasure_stolen");
         String face = EmotionCourse.onsetFace(victim.mind().feeling().wrongedKind());
         String line = "doll".equals(what) ? "doll_stolen" : "treasure_stolen";
-        victim.showReaction(face, line, FaceTier.Tier.LONG);
+        victim.showReaction(face, line, FaceRules.Tier.LONG);
         victim.mind().feeling().robbed(thief.getUUID(), .7f);
         if (victim.level() instanceof ServerLevel level) YukkuriWorldData.get(level).relate(victim.getUUID(), thief.getUUID(), -12);
         GameplayLog.event(victim, "social", "aftermath what={} taker={} face={} closeness={}",

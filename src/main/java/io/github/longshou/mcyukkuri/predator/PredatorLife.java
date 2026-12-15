@@ -269,7 +269,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     public String activityFace() {
         String face = huntFace();
         // Yield to LifeMeal's own chew/swallow/relish faces while a bite is actually in the mouth (mealTicks>0): otherwise this
-        // activity face keeps strongFace() true and the arbiter drops those faces as a decorative ambient (FacePrecedence).
+        // activity face keeps strongFace() true and the arbiter drops those faces as a decorative ambient.
         return (task == Task.SCAVENGE || task == Task.EAT) && animal.life().mealTicks() > 0 ? "" : face;
     }
     /** The face the hunt beat owns, before a meal yields it (what {@link #hunting} reads too). */
@@ -312,14 +312,13 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     }
     /** Logs each hunt beat once with the face the arbiter finally showed; the hunter speaks no line. */
     public void observeFace(String shown) {
-        String face = activityFace();
-        if (face.isEmpty()) { shownBeat = ""; return; }
+        if (activityFace().isEmpty()) { shownBeat = ""; return; }
         String beat = pass == Pass.WITHDRAW && thwarted && (task == Task.CHASE || task == Task.TAKEOFF) ? "thwarted" : activity();
         String key = beat + "/" + shown;
         if (key.equals(shownBeat)) return;
         shownBeat = key;
-        GameplayLog.event(animal, "predator", "beat={} face={} line=none declared={} boldness={} nutrition={} health={}/{}",
-                beat, shown, face, animal.life().personality().boldness(), animal.life().nutrition(), animal.getHealth(), animal.getMaxHealth());
+        GameplayLog.event(animal, "predator", "beat={} face={} line=none boldness={} nutrition={} health={}/{}",
+                beat, shown, animal.life().personality().boldness(), animal.life().nutrition(), animal.getHealth(), animal.getMaxHealth());
     }
     public String animation() {
         if (task == Task.WARN || task == Task.YIELD_TERRITORY) return Behaviors.PREDATOR_FLAP;

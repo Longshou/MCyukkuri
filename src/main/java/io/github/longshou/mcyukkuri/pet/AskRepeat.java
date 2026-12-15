@@ -28,7 +28,7 @@ public final class AskRepeat {
     public record Subject(double caring, double timid, double patient, int closeness, double tie,
                           double dread, float unease, boolean chastened, boolean exposed) {}
 
-    /** Chosen branch, timed clip, declared face, dialogue event and whether the repeat is heavy. */
+    /** Chosen branch, timed clip, face, dialogue event and whether the repeat is heavy. */
     public record Reply(Kind kind, YukkuriAction clip, String face, String event, boolean heavy) {
         public static final Reply PLAIN = new Reply(Kind.PLAIN, null, "", "", false);
     }

@@ -1,6 +1,6 @@
 package io.github.longshou.mcyukkuri.life;
 
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.pet.rules.HouseRule;
 
 import io.github.longshou.mcyukkuri.cognition.Ability;
@@ -250,7 +250,7 @@ final class LifeMeal {
             inspecting = kind;
             inspectTicks = 0;
             Performances.play(o.entity(), "neutral.food_inspect", Facts.of("").band(
-                    FaceTier.Tier.ofTicks(pause) == FaceTier.Tier.MEDIUM ? "long" : ""));
+                    FaceRules.Tier.ofTicks(pause) == FaceRules.Tier.MEDIUM ? "long" : ""));
             GameplayLog.event(o.entity(), "meal", "strange_food_pause item={} ticks={} nutrition={} timid={} clever={}",
                     kind, pause, o.nutrition(), traits.timid(), traits.clever());
         }
@@ -537,7 +537,7 @@ final class LifeMeal {
         else switch (mealVerdict) {
             case SAVOUR, PLAIN -> {
                 // The claim already announced this meal. Its real first bite now owns the authored chewing faces.
-                if (o.entity().releaseReaction("contest_won_food")) o.entity().beat("take_food", "chewing", "");
+                if (o.entity().releaseReaction("contest_won_food")) o.entity().beat("take_food", "");
                 // A raider eating stolen food keeps the chewing faces and gloats when it swallows, never the soft gladness of a fed pet.
                 else if (o.raidDen() == null) Performances.play(o.entity(), "joy.food_received", Facts.of("take_food"));
             }
@@ -603,7 +603,7 @@ final class LifeMeal {
         dollOfferTarget = doll;
         var offer = Facts.of("");
         Performances.play(donor, "joy.offer_bite", offer);
-        donor.keepsake().emitExternalBeat("offer", Performances.face("joy.offer_bite", offer), "share", "mouth", true,
+        donor.keepsake().emitExternalBeat("offer", "share", "mouth", true,
                 "hold=" + hold + " food=" + mouth().getCount());
     }
 
@@ -660,7 +660,7 @@ final class LifeMeal {
                     dollOfferTicks = 0;
                     dollOfferTarget = null;
                     Performances.play(o.entity(), "joy.meal_content", Facts.of(""));
-                    o.entity().keepsake().emitExternalBeat("eat_on", "satisfied", "none", "mouth", false,
+                    o.entity().keepsake().emitExternalBeat("eat_on", "none", "mouth", false,
                             "food=" + mouth().getCount());
                 }
                 return true;
@@ -783,7 +783,7 @@ final class LifeMeal {
                         : treat != null ? treat
                         : liked && fedLine.equals("fed") ? "food_delight" : fedLine;
                 if (!coughing() && (!eater.body().sick() || !harmful)
-                        && (harmful ? eater.showReaction(face, line, FaceTier.Tier.MEDIUM)
+                        && (harmful ? eater.showReaction(face, line, FaceRules.Tier.MEDIUM)
                             : eater.showAmbient(face, "", waste || grass && !liked && !unhappy || preparedMeal ? 100 : SWALLOW_TICKS))
                         && !harmful && !line.isEmpty()) {
                     // The jeer is heard by the pile's keepers when it really plays (a deferred line plays later), who answer by their own stats.

@@ -4,7 +4,7 @@ import io.github.longshou.mcyukkuri.dialogue.ReactionSpeech;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.family.FamilyData;
@@ -225,7 +225,7 @@ public final class Departure {
             if (!listened && ticks == 1 && terms.severance() && !terms.repeat()) {
                 listened = true;
                 String face = SeveranceReaction.childListenFace(entity.life().personality().temperament(), resists, answer);
-                entity.forceReaction(face, "", FaceTier.Tier.MEDIUM);
+                entity.forceReaction(face, "", FaceRules.Tier.MEDIUM);
             }
             ticks--;
             return Status.RUNNING;
@@ -259,7 +259,7 @@ public final class Departure {
             // The look back keeps the walk's tearful face (a long hold: the turn's own face must not drop to the default mid-walk).
             Performances.play(entity, "sad.look_back", Facts.of(""));
             boolean spoken = !line.isEmpty() && entity.speakCue(line, style, SAY_PRIORITY);
-            entity.beat("look_back", "teary", spoken ? line : "");
+            entity.beat("look_back", spoken ? line : "");
             GameplayLog.event(entity, terms.category(), "{} looked back left={} out={}", terms.label(), lookBacks, Math.round(out * 100) / 100.0);
             return Status.RUNNING;
         }
@@ -271,7 +271,7 @@ public final class Departure {
             var mutter = Facts.of("");
             Performances.play(entity, "anger.depart_mutter", mutter);
             boolean spoken = entity.speakCue("sever_cold_mutter", style, SAY_PRIORITY);
-            entity.beat("sulk_mutter", Performances.face("anger.depart_mutter", mutter), spoken ? "sever_cold_mutter" : "");
+            entity.beat("sulk_mutter", spoken ? "sever_cold_mutter" : "");
             GameplayLog.event(entity, terms.category(), "{} sulk muttered out={}", terms.label(), Math.round(out * 100) / 100.0);
         }
         int clear = clearRange();
@@ -301,18 +301,18 @@ public final class Departure {
             if (ticks == 1) {
                 var open = SeveranceReaction.childOpening(t, resists, pleads, answer);
                 String line = resists && terms.resistLine() != null ? terms.resistLine() : open.line();
-                FaceTier.Tier tier = answer == Answer.SHRUG ? FaceTier.Tier.LONG : FaceTier.Tier.MEDIUM;
+                FaceRules.Tier tier = answer == Answer.SHRUG ? FaceRules.Tier.LONG : FaceRules.Tier.MEDIUM;
                 playBeat(open.beat(), open.clip(), open.face(), line, tier, SeveranceReaction.speechStyle(t));
             } else if (shockTicks > 0 && ticks == shockTicks + 1) {
                 var follow = SeveranceReaction.childFollow(t, pleads);
-                playBeat(follow.beat(), follow.clip(), follow.face(), follow.line(), FaceTier.Tier.MEDIUM, SeveranceReaction.speechStyle(t));
+                playBeat(follow.beat(), follow.clip(), follow.face(), follow.line(), FaceRules.Tier.MEDIUM, SeveranceReaction.speechStyle(t));
             }
         } else if (ticks == 1 && !terms.repeat()) {
             String line = resists ? terms.resistLine() == null ? "" : terms.resistLine() : pleads ? "mold_plea" : "";
             // One medium beat; a line longer than the beat keeps the face to its end, and the turn waits for the line (see tick).
             var facts = Facts.of(line).band(resists ? "resists" : "pleads");
             if (Performances.play(entity, "sad.scold_resist", facts))
-                entity.beat(resists ? "resist" : pleads ? "plead" : "stare", Performances.face("sad.scold_resist", facts), line);
+                entity.beat(resists ? "resist" : pleads ? "plead" : "stare", line);
         }
         if (pleads && terms.approach() && driver != null && !rebuffed && ticks >= shockTicks + APPROACH_AFTER) stepUp(driver);
         // While a bold sibling is actively stepping in and pleading, hold before turning so the parent can answer it (bounded: never a veto).
@@ -323,11 +323,11 @@ public final class Departure {
         }
     }
 
-    private void playBeat(String beat, YukkuriAction clip, String face, String line, FaceTier.Tier tier, String style) {
+    private void playBeat(String beat, YukkuriAction clip, String face, String line, FaceRules.Tier tier, String style) {
         if (clip != null) entity.forceReaction(clip, face, "", tier);
         else entity.forceReaction(face, "", tier);
         boolean spoken = !line.isEmpty() && entity.speakCue(line, style, SAY_PRIORITY);
-        entity.beat(beat, face, spoken ? line : "");
+        entity.beat(beat, spoken ? line : "");
     }
 
     /** A pleader goes up to the one driving it, as close as her mouth reaches, and stays there until she answers. */
@@ -383,9 +383,9 @@ public final class Departure {
             case SHRUG -> { Performances.play(entity, "anger.depart_shrug", facts); yield Performances.face("anger.depart_shrug", facts); }
         };
         boolean spoken = !line.isEmpty() && entity.speakCue(line, style, SAY_PRIORITY);
-        entity.beat("turn_away", face, spoken ? line : "");
+        entity.beat("turn_away", spoken ? line : "");
         // The walk out starts on this one hold (no renewal loop): log the beat the scene checks for its face.
-        entity.beat("walk_out", face, "");
+        entity.beat("walk_out", "");
         GameplayLog.event(entity, terms.category(), "{} answer={} fumes={}", terms.label(), answer, answer == Answer.CURSE);
         terms.onTurn().accept(answer);
     }
@@ -458,8 +458,8 @@ public final class Departure {
     public static void parting(YukkuriEntity stays, YukkuriEntity leaving) {
         stays.mind().feeling().parted(leaving.getUUID(), leaving.blockPosition());
         String face = EmotionCourse.onsetFace(EmotionCourse.Kind.PARTING);
-        stays.forceReaction(face, "", FaceTier.Tier.MEDIUM);
-        stays.beat("parting_begins", face, "");
+        stays.forceReaction(face, "", FaceRules.Tier.MEDIUM);
+        stays.beat("parting_begins", "");
     }
 
     private boolean nextRetreat() {

@@ -6,7 +6,6 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -15,10 +14,10 @@ import java.util.Set;
 
 /**
  * Whether a shown face or clip fits the body showing it, read from {@code presentation_fit.json} (exported from the vocabulary
- * {@code presentation/emotions.json}, the transition rules {@code presentation/transitions.json}, the faces' tags and intensity and the
- * clips' fit classes), and the hold, rise and bridge of {@link Watch#enforce}. A performance row's own face timeline and clip play as
- * authored: whether they fit their clip and entry is checked once at export (scripts/check_presentation.py), never replaced here. Pure:
- * the arbiter owns one {@link Watch} per body and logs what it returns.
+ * {@code presentation/emotions.json}, the faces' tags and intensity and the clips' fit classes). A performance row's own face timeline
+ * and clip play as authored: whether they fit their clip and entry is checked once at export (scripts/check_presentation.py), never
+ * replaced here; how a face may follow the faces before it is {@link FaceRules}. Pure: the arbiter owns one {@link Watch} per body and
+ * logs what it returns.
  */
 public final class PresentationFit {
     /** A classified face: its family, meaning tags, intensity (0-4), the forms or stage it is exclusive to (null: any) and its body
@@ -31,19 +30,12 @@ public final class PresentationFit {
     public record Clip(String fit, Map<String, Set<String>> families, int low, int high, int carry, int repeat, String situation,
                        Set<String> forms, String stage) {}
 
-    /** The whole table. {@code causes} maps a performance entry to the cause it answers (moments.json performances); {@code minHold}
-     *  is indexed by intensity; {@code course} maps an emotion course stage to the highest intensity a face of the opposite pole may
+    /** The whole table. {@code causes} maps a performance entry to the cause it answers (moments.json performances); {@code poles}
+     *  places every family; {@code course} maps an emotion course stage to the highest intensity a face of the opposite pole may
      *  show then (-1: none); {@code cites} names the docs/PERFORMANCE_RULES.md entry of each reason. */
     public record Rules(Map<String, Face> faces, Map<String, String> situations, Map<String, Clip> clips, Map<String, String> tagFamily,
-                        Map<String, Set<String>> tagFits, Map<String, String> causes, Map<String, String> poles, Set<String> sudden,
-                        int[] minHold, int holdFrom, int riseInto, int riseFrom, int riseWindow, Map<String, String> riseSteps, int riseHold,
-                        int crossFrom, int crossWindow, int bridgeMax, int bridgeHold, Map<String, String> courseKinds,
-                        Map<String, Integer> course, Map<String, String> cites,
-                        String bridge, Map<String, Set<String>> gateResolves,
-                        String firstStepFamily, int firstStepIntensity, Set<String> onsetTags, int onsetTicks) {
-        boolean sudden(Face face) { return face.tags.stream().anyMatch(sudden::contains); }
-        /** An onset face (transitions.json onset): the startle of a reaction, shown for a short opening only. */
-        boolean onset(Face face) { return face.tags.stream().anyMatch(onsetTags::contains); }
+                        Map<String, Set<String>> tagFits, Map<String, String> causes, Map<String, String> poles,
+                        Map<String, String> courseKinds, Map<String, Integer> course, Map<String, String> cites) {
         /** The pole of a face's family (transitions.json places every family). */
         String pole(Face face) { return poles.get(face.family); }
         /** Whether one of the face's tags may be shown for this cause. */
@@ -65,8 +57,6 @@ public final class PresentationFit {
         return fits(RULES, face, RULES.faces.get(face), RULES.clips.get(clip));
     }
 
-    public static int minimumHold(String face) { return RULES.minHold[RULES.faces.get(face).intensity]; }
-
     private PresentationFit() {}
 
     /** Whether a face may ride on a clip: its family carries one of the face's tags at its intensity, the face is the clip's own
@@ -81,30 +71,9 @@ public final class PresentationFit {
         return face.intensity <= clip.carry;
     }
 
-    /**
-     * Whether {@code faceId} resolves a low of {@code mood} in the body's favour (transitions.json gate.resolves: the triumph of the
-     * quarrel it was angry about), so the face gate does not hold it back.
-     */
-    public static boolean resolves(Rules r, String mood, String faceId) {
-        Face face = r.faces.get(faceId);
-        Set<String> tags = r.gateResolves.get(mood);
-        return face != null && tags != null && face.tags.stream().anyMatch(tags::contains);
-    }
-
-    /** Whether {@code faceId} resolves the low that {@code fromFaceId}'s family left: the quarrel it was angry about won. */
-    public static boolean resolvesFrom(Rules r, String fromFaceId, String faceId) {
-        Face from = r.faces.get(fromFaceId);
-        if (from == null) return false;
-        // The mood comes from the face's own family (a plain-rung face has no FaceMood rung): anger resolved by its win is not bridged.
-        String mood = from.family.equals(FaceMood.SAD.name().toLowerCase(java.util.Locale.ROOT)) ? FaceMood.SAD.name()
-                : switch (from.family) {
-                    case "anger" -> "ANGRY";
-                    case "fear" -> "FEAR";
-                    case "joy" -> "JOY";
-                    case "bittersweet" -> "BITTERSWEET";
-                    default -> "NEUTRAL";
-                };
-        return resolves(r, mood, faceId);
+    /** Whether a face shown before may stay on {@code clip}: a classified face must fit it (an unclassified one is not judged). */
+    public static boolean carries(String face, String clip) {
+        return face == null || !RULES.faces.containsKey(face) || fits(face, clip);
     }
 
     /** Whether {@code clipId} is a work clip (E3: its own face rests, a passing smile or tear does not paint over it). */
@@ -113,35 +82,10 @@ public final class PresentationFit {
         return clip != null && "work".equals(clip.fit());
     }
 
-    /**
-     * Whether {@code faceId} is the first step up after a hurt (transitions.json gate.first_step, T1: a good thing first shows plain or a
-     * small joy): a face of that family no stronger than that intensity, which the gate lets through when the body's own reaction asks
-     * for it.
-     */
-    public static boolean firstStep(Rules r, String faceId) {
-        Face face = r.faces.get(faceId);
-        return face != null && face.family.equals(r.firstStepFamily) && face.intensity <= r.firstStepIntensity;
-    }
-
     /** Whether {@code faceId} shows a bad feeling (a face of the negative pole: sad, angry, afraid, disgusted). */
     public static boolean troubled(Rules r, String faceId) {
         Face face = r.faces.get(faceId);
         return face != null && "negative".equals(r.pole(face));
-    }
-
-    /** Whether {@code faceId} is an onset face (tagged in transitions.json onset): a reaction shows it only a short opening (rule 2). */
-    public static boolean onset(Rules r, String faceId) {
-        Face face = r.faces.get(faceId);
-        return face != null && r.onset(face);
-    }
-
-    /**
-     * Rule 2: the face a reaction still offers after {@code elapsed} ticks. An onset face (surprise, startle) is offered only for its
-     * short opening (transitions.json onset.ticks, 10-20 ticks); after that it offers nothing (""), so the arbiter hands over to the
-     * running course's sustained stage face or back to the face before it. Any other face is offered as it is.
-     */
-    public static String afterOnset(Rules r, String faceId, long elapsed) {
-        return onset(r, faceId) && elapsed > r.onsetTicks() ? "" : faceId;
     }
 
     /**
@@ -175,136 +119,14 @@ public final class PresentationFit {
     }
 
     /**
-     * One body's recent faces and clips. {@link #observe} is called with what the body shows each tick; it answers only when the face
+     * One body's shown face and clip. {@link #observe} is called with what the body shows each tick; it answers only when the face
      * or the clip (or a restart of the clip) changed, so a held face is judged once.
      */
     public static final class Watch {
-        private static final class Shown {
-            final String id;
-            final Face face;
-            final long since;
-            /** The last tick the face was still shown: the history window counts from here, not from a long hold's start. */
-            long lastSeen;
-            Shown(String id, Face face, long since) { this.id = id; this.face = face; this.since = since; this.lastSeen = since; }
-            int hold(Rules r, Face next) {
-                return r.minHold[face.family.equals(next.family) ? 0 : face.intensity];
-            }
-        }
-        private static final int KEEP = 8;
-        /** Newest first; the faces shown within the longest rule window. */
-        private final ArrayDeque<Shown> recent = new ArrayDeque<>();
         private String face, clip;
         private long clipStart = Long.MIN_VALUE;
         /** The last start shown of each clip that must not repeat soon ({@link #repeatStart}). */
         private final Map<String, Long> played = new HashMap<>();
-        /** A calmer face shown before {@code to} until {@code until} (a rise's step or a bridge between poles). */
-        private record Bridge(String to, String face, long until) {}
-        private Bridge bridge;
-
-        /** The face shown before this tick (null: none yet). */
-        public String lastFace() {
-            Shown last = recent.peekFirst();
-            return last == null ? null : last.id;
-        }
-
-        /** A held face cannot follow a new gesture across an incompatible change of motion. */
-        public boolean canCarry(Rules r, String nextClip) {
-            Shown last = recent.peekFirst();
-            return last == null || last.face == null || fits(r, last.id, last.face, r.clips.get(nextClip));
-        }
-
-        /** A cold body opens its eyes in a worried pose before the recoil starts. */
-        public long recoilLeadIn(Rules r, String clip) {
-            return clip.equals("startle") && bridge != null && bridge.face.equals("confused_small")
-                    ? bridge.until - r.minHold[0] : -1;
-        }
-
-        /**
-         * A look that has begun to read gets the base hold even within its family, the intensity hold across families.
-         * An extreme reached without its step first shows the step
-         * ({@code rise.steps}) for {@code rise.hold} ticks; a strong swing across poles first shows
-         * the bridge face ({@code cross.bridge}) for {@code bridge_hold} ticks. Every shown face keeps the readability floor whatever
-         * source asks for the next one (rows, reactions, clip faces, state overrides, sudden faces); only a physical override
-         * ({@code physical}: a hit, a freeze, a pin, a death) may take over at once. A face a new beat declares ({@code fresh}: a new
-         * event, so a new beat, FACE-MOTION rule 2) only waives the longer hold, never the floor. A substitution adds its misfit to
-         * {@code out}.
-         */
-        public String enforce(Rules r, String want, boolean physical, boolean fresh, long now, List<Misfit> out) {
-            Face wanted = r.faces.get(want);
-            if (bridge != null) {
-                if (bridge.to.equals(want) && now < bridge.until) return bridge.face;
-                bridge = null;
-            }
-            if (wanted == null || recent.isEmpty()) return want;
-            boolean sudden = r.sudden(wanted);
-            String step = r.riseSteps.get(want);
-            if (step != null && !sudden && strongest(r, now) < r.riseFrom) {
-                bridge = new Bridge(want, step, now + r.riseHold);
-                out.add(new Misfit("rise:" + want, "reason=rise enforced=" + step + " face=" + want + " hold=" + r.riseHold));
-                return step;
-            }
-            // Let the eyes open partway between a shiver and a startle. Either eases before returning to rest.
-            if (face.equals("cold") && want.equals("surprise")
-                    || (face.equals("cold") || face.equals("surprise")) && want.equals("neutral")) {
-                bridge = new Bridge(want, "confused_small", now + r.minHold[0]);
-                return bridge.face;
-            }
-            if (physical || want.equals(face)) return want;
-            Shown last = recent.peekFirst();
-            if (last.face != null) {
-                long held = now - last.since;
-                int min = last.hold(r, wanted);
-                // No face shows shorter than the readability floor unless a physical override takes over; a fresh beat only waives the longer hold.
-                int floor = r.minHold[0];
-                if (held < floor || !fresh && held >= r.holdFrom && held < min) {
-                    int need = held < floor ? floor : min;
-                    out.add(new Misfit("hold:" + last.id, "reason=hold enforced=" + last.id + " face=" + want + " held=" + held
-                            + " min=" + need));
-                    return last.id;
-                }
-            }
-            if (sudden) return want;
-            String left = swing(r, want, wanted, now);
-            if (left != null) {
-                bridge = new Bridge(want, r.bridge, now + r.bridgeHold);
-                out.add(new Misfit("cross:" + left + ">" + want, "reason=cross enforced=" + r.bridge + " face=" + want + " after=" + left));
-                return r.bridge;
-            }
-            return want;
-        }
-
-        /** The strongest face shown within the rise window (-1: none). */
-        private int strongest(Rules r, long now) {
-            int most = -1;
-            // The face still shown counts however long it has been shown: a shiver held past the window is still the step below the freeze.
-            boolean current = true;
-            for (var s : recent) {
-                if (s.face != null && (current || now - s.since <= r.riseWindow)) most = Math.max(most, s.face.intensity);
-                current = false;
-            }
-            return most;
-        }
-
-        /** The strong face of the other pole {@code face} would swing from with no bridge between (null: none). */
-        private String swing(Rules r, String wantedId, Face face, long now) {
-            String pole = r.pole(face);
-            if (!pole.equals("positive") && !pole.equals("negative")) return null;
-            long end = now;
-            for (var s : recent) {
-                if (s.face == null || now - s.lastSeen > r.crossWindow) return null;
-                String other = r.pole(s.face);
-                boolean opposite = !other.equals(pole) && (other.equals("positive") || other.equals("negative"));
-                // A strong swing, or any negative face (a tearful eye or a state face) giving way to a positive one, needs the bridge.
-                boolean exitNegative = other.equals("negative") && pole.equals("positive");
-                if (opposite && (Math.max(s.face.intensity, face.intensity) >= r.crossFrom || exitNegative)
-                        && !resolvesFrom(r, s.id, wantedId)) return s.id;
-                boolean calm = s.face.intensity <= r.bridgeMax && (!other.equals("positive") && !other.equals("negative")
-                        || s.face.family.equals(face.family));
-                if (calm && end - s.since >= r.bridgeHold) return null;
-                end = s.since;
-            }
-            return null;
-        }
 
         /**
          * The start tick to show a clip from: a one-shot gesture that must not repeat soon ({@code repeat}) and is started again inside
@@ -330,12 +152,8 @@ public final class PresentationFit {
          * {@code clipStart} the tick the clip last started (a restart of the same clip counts as a new play).
          */
         public List<Misfit> observe(Rules r, String faceId, String clipId, long clipStart, String form, boolean adult, String course,
-                                    String stage, long now) {
+                                    String stage) {
             boolean newFace = !faceId.equals(face), newClip = !clipId.equals(clip) || clipStart != this.clipStart;
-            if (!newFace) {
-                Shown newest = recent.peekFirst();
-                if (newest != null) newest.lastSeen = now;
-            }
             if (!newFace && !newClip) return List.of();
             var out = new ArrayList<Misfit>();
             Face shown = r.faces.get(faceId);
@@ -343,17 +161,11 @@ public final class PresentationFit {
             if (newFace && shown != null) {
                 out.addAll(scope(shown, faceId, "face", form, adult));
                 out.addAll(course(r, faceId, shown, course, stage));
-                out.addAll(transition(r, faceId, shown, now));
             }
             if (newClip && playing != null) out.addAll(scope(playing.forms, playing.stage, clipId, "clip", form, adult));
             if (shown != null && playing != null && !fits(r, faceId, shown, playing))
                 out.add(new Misfit("clip:" + faceId + "/" + clipId, "reason=clip face=" + faceId + " clip=" + clipId + " fit=" + playing.fit
                         + " family=" + shown.family + " intensity=" + shown.intensity));
-            if (newFace) {
-                recent.addFirst(new Shown(faceId, shown, now));
-                long window = Math.max(r.riseWindow, r.crossWindow);
-                while (recent.size() > KEEP || recent.size() > 1 && now - recent.peekLast().lastSeen > window) recent.removeLast();
-            }
             face = faceId;
             clip = clipId;
             this.clipStart = clipStart;
@@ -369,46 +181,6 @@ public final class PresentationFit {
             if (!opposite || face.intensity <= most) return List.of();
             return List.of(new Misfit("course:" + id, "reason=course face=" + id + " family=" + face.family + " intensity=" + face.intensity
                     + " course=" + course + " stage=" + stage + " max=" + most));
-        }
-
-        /** Hold, rise and cross against the faces shown before this one (newest first in {@link #recent}). */
-        private List<Misfit> transition(Rules r, String id, Face face, long now) {
-            var out = new ArrayList<Misfit>();
-            if (recent.isEmpty()) return out;
-            boolean sudden = r.sudden(face);
-            Shown last = recent.peekFirst();
-            if (last.face != null && now - last.since < last.hold(r, face))
-                out.add(new Misfit("hold:" + last.id, "reason=hold face=" + id + " after=" + last.id + " held=" + (now - last.since)
-                        + " min=" + last.hold(r, face)));
-            if (face.intensity >= r.riseInto && !sudden) {
-                int before = strongest(r, now);
-                if (before < r.riseFrom)
-                    out.add(new Misfit("rise:" + id, "reason=rise face=" + id + " intensity=" + face.intensity + " from=" + Math.max(before, 0)
-                            + " need=" + r.riseFrom));
-            }
-            String pole = r.pole(face);
-            if (pole.equals("positive") || pole.equals("negative") && !sudden) {
-                // Walk back from the newest: a calm enough face held long enough between is a bridge; a strong face of the other pole
-                // before any bridge is the swing.
-                long end = now;
-                for (var s : recent) {
-                    if (s.face == null || now - s.lastSeen > r.crossWindow) break;
-                    String other = r.pole(s.face);
-                    boolean opposite = !other.equals(pole) && (other.equals("positive") || other.equals("negative"));
-                    boolean exitNegative = other.equals("negative") && pole.equals("positive");
-                    if (opposite && (Math.max(s.face.intensity, face.intensity) >= r.crossFrom || exitNegative)
-                            && !resolvesFrom(r, s.id, id)) {
-                        out.add(new Misfit("cross:" + s.id + ">" + id, "reason=cross face=" + id + " after=" + s.id + " gap="
-                                + (now - s.since) + " bridge=none"));
-                        break;
-                    }
-                    boolean calm = s.face.intensity <= r.bridgeMax && (!other.equals("positive") && !other.equals("negative")
-                            || s.face.family.equals(face.family));
-                    if (calm && end - s.since >= r.bridgeHold) break;
-                    end = s.since;
-                }
-            }
-            return out;
         }
     }
 
@@ -450,29 +222,12 @@ public final class PresentationFit {
             tagFamily.put(e.getKey(), t.get("family").getAsString());
             tagFits.put(e.getKey(), Set.copyOf(strings(t.getAsJsonArray("fits"))));
         }
-        var hold = root.getAsJsonObject("min_hold");
-        int[] minHold = new int[5];
-        for (int i = 0; i < minHold.length; i++) minHold[i] = hold.get(Integer.toString(i)).getAsInt();
-        var rise = root.getAsJsonObject("rise");
-        var cross = root.getAsJsonObject("cross");
         var course = root.getAsJsonObject("course");
         var stages = new HashMap<String, Integer>();
         for (var e : course.getAsJsonObject("stages").entrySet()) stages.put(e.getKey(), e.getValue().getAsInt());
         return new Rules(Map.copyOf(faces), stringMap(root.getAsJsonObject("situations")), Map.copyOf(clips), Map.copyOf(tagFamily),
                 Map.copyOf(tagFits), stringMap(root.getAsJsonObject("causes")), stringMap(root.getAsJsonObject("poles")),
-                Set.copyOf(strings(root.getAsJsonArray("sudden"))), minHold, root.get("hold_from").getAsInt(), rise.get("into").getAsInt(),
-                rise.get("from").getAsInt(), rise.get("window").getAsInt(), stringMap(rise.getAsJsonObject("steps")), rise.get("hold").getAsInt(),
-                cross.get("from").getAsInt(), cross.get("window").getAsInt(), cross.get("bridge_max").getAsInt(),
-                cross.get("bridge_hold").getAsInt(), stringMap(course.getAsJsonObject("kinds")), Map.copyOf(stages),
-                stringMap(root.getAsJsonObject("cites")), root.get("bridge").getAsString(), resolvesOf(root.getAsJsonObject("gate_resolves")),
-                root.getAsJsonObject("gate_first_step").get("family").getAsString(), root.getAsJsonObject("gate_first_step").get("intensity").getAsInt(),
-                Set.copyOf(strings(root.getAsJsonObject("onset").getAsJsonArray("tags"))), root.getAsJsonObject("onset").get("ticks").getAsInt());
-    }
-
-    private static Map<String, Set<String>> resolvesOf(JsonObject object) {
-        var out = new HashMap<String, Set<String>>();
-        for (var e : object.entrySet()) out.put(e.getKey(), Set.copyOf(strings(e.getValue().getAsJsonArray())));
-        return Map.copyOf(out);
+                stringMap(course.getAsJsonObject("kinds")), Map.copyOf(stages), stringMap(root.getAsJsonObject("cites")));
     }
 
     private static List<String> strings(JsonArray array) {

@@ -2,7 +2,7 @@ package io.github.longshou.mcyukkuri.aquatic;
 
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
@@ -270,13 +270,13 @@ final class PlayAboard implements Intent {
         int boldness = body.life().personality().boldness();
         if ("thunder".equals(cause)) {
             String face = ThunderFear.hideFace(boldness), line = ThunderFear.hideLine(boldness);
-            body.forceReaction(face, line, FaceTier.Tier.LONG);
-            body.beat("thunder_hide", face, line);
+            body.forceReaction(face, line, FaceRules.Tier.LONG);
+            body.beat("thunder_hide", line);
             hideEvent = line;
         } else if ("rain".equals(cause)) {
             String face = RainShelter.face(boldness), line = RainShelter.line();
-            body.forceReaction(face, line, FaceTier.Tier.MEDIUM);
-            body.beat("rain_hide", face, line);
+            body.forceReaction(face, line, FaceRules.Tier.MEDIUM);
+            body.beat("rain_hide", line);
             GameplayLog.event(body, "aquatic", "rain reaction face={} line={} wetness={} boldness={} hat={}",
                     face, line, Math.round(body.life().wetness()), boldness, hat.getUUID());
         }
@@ -347,8 +347,8 @@ final class PlayAboard implements Intent {
         int wait = feeling.subduedLeft();
         if (wait > 0) { PetScenes.later(body, wait, this::calmWhenSettled); return; }
         String calm = ThunderFear.calmFace(body.life().personality().boldness());
-        body.forceReaction(calm, "", FaceTier.Tier.SHORT);
-        body.beat("thunder_calm", calm, "");
+        body.forceReaction(calm, "", FaceRules.Tier.SHORT);
+        body.beat("thunder_calm", "");
     }
 
     /** Real water just outside the brim's own edge in this young's outward direction, at the level of its place: a water act needs the

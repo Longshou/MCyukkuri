@@ -3,7 +3,7 @@ package io.github.longshou.mcyukkuri.pet;
 import io.github.longshou.mcyukkuri.cognition.Ability;
 import io.github.longshou.mcyukkuri.cognition.SkillMath.Attempt;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.interaction.CareAction;
 import io.github.longshou.mcyukkuri.life.CareBlock;
@@ -126,7 +126,7 @@ public final class PetLessons {
                 case "hungry" -> "hungry";
                 case "tired" -> "sleepy";
                 default -> "lesson_refused";
-            }, FaceTier.Tier.SHORT);
+            }, FaceRules.Tier.SHORT);
             player.displayClientMessage(Component.translatable("pet.mcyukkuri.lesson.refuse." + reason), true); return false;
         }
         // A button press is the actual lesson request.

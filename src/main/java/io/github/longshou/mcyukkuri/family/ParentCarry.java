@@ -270,7 +270,7 @@ public final class ParentCarry {
     private UUID decidedFor;
     private long decidedAt = Long.MIN_VALUE / 2;
     /** The last shown beat waiting for the face the presentation arbiter publishes (log only). */
-    private String beatName, beatFace, beatLine;
+    private String beatName, beatLine;
     private long beatAt;
     private Release settingDown;
     /** The last set-down of one of her children that failed, whoever ran it; an ended intent's handoff inherits it. */
@@ -1858,12 +1858,12 @@ public final class ParentCarry {
         String line = calls ? "protect_child_worry" : "protect_child_flee";
         var left = walkers.stream().min(Comparator.comparingDouble(carrier::distanceToSqr)).get();
         long hesitation = tooClose(threat) ? 0 : CALL_BASE_TICKS + attachment / CALL_PER_ATTACHMENT;
-        // A give-up beat (FaceTier.Tier.MEDIUM): the one this performance means to show, not a leftover alarm "surprise" the
+        // A give-up beat (FaceRules.Tier.MEDIUM): the one this performance means to show, not a leftover alarm "surprise" the
         // same tier running underneath it. A legitimately refused repeat (a fresh struck reaction holds the face bound) must
-        // not claim a face that never reaches the screen, so the beat is only declared when showReaction actually shows it.
+        // not log a beat that never reaches the screen, so the beat is only noted when the performance actually shows it.
         var call = Facts.of(line).band(calls ? "calling" : "silent");
         if (Performances.play(carrier, "sad.leave_child_call", call))
-            { beatName = "abandon_look"; beatFace = Performances.face("sad.leave_child_call", call); beatLine = line; beatAt = carrier.level().getGameTime(); }
+            { beatName = "abandon_look"; beatLine = line; beatAt = carrier.level().getGameTime(); }
         GameplayLog.event(carrier, "family", "carry flight leaves child={} left={} aboard={} attachment={} hold={} line={}",
                 left.getUUID(), walkers.size(), ours().size(), attachment, hesitation, line);
         if (hesitation == 0) { closeGather(); return false; }
@@ -2164,11 +2164,11 @@ public final class ParentCarry {
         carrier.status().reactions().threat().resume();
     }
 
-    /** Presentation hook: logs the face actually shown for the last flight beat once any min-hold bridge finishes (declared and shown side by side). */
+    /** Presentation hook: logs the face actually shown for the last flight beat once any transition rule standing in for it has finished. */
     public void observeFace(String shown, boolean bridging) {
         if (beatName == null) return;
         if (bridging && carrier.level().getGameTime() - beatAt < BEAT_WAIT) return;
-        GameplayLog.event(carrier, "family", "beat={} face={} declared={} line={}", beatName, shown, beatFace, beatLine);
+        GameplayLog.event(carrier, "family", "beat={} face={} line={}", beatName, shown, beatLine);
         beatName = null;
     }
 
@@ -2277,13 +2277,13 @@ public final class ParentCarry {
         boolean strained = load(carrier, child, hold, true) >= STRAIN_LOAD;
         // Only an ordinary lift is glad: a flight with the young is no time for "so happy", and effort is not a refusal.
         boolean fleeing = purpose == Purpose.PROTECT;
-        // A flight pickup is as real a beat of this performance as the look-back (FaceTier.Tier.MEDIUM): it must show over
-        // the same-tier alarm "surprise" still running underneath it, and only declares what it actually shows.
+        // A flight pickup is as real a beat of this performance as the look-back (FaceRules.Tier.MEDIUM): it must show over
+        // the same-tier alarm "surprise" still running underneath it, and is only noted when it actually shows.
         var pickup = !strained && !fleeing ? Facts.of("gentle")
                 : Facts.of("").band(strained ? (fleeing ? "strained_flee" : "strained") : (fleeing ? "flee" : "calm"));
         boolean shown = !strained && !fleeing ? Performances.play(carrier, "joy.parent_lift", pickup)
                 : Performances.play(carrier, "sad.pickup_under_load", pickup);
-        if (fleeing && shown) { beatName = "pickup"; beatFace = Performances.face("sad.pickup_under_load", pickup); beatLine = "none"; beatAt = carrier.level().getGameTime(); }
+        if (fleeing && shown) { beatName = "pickup"; beatLine = "none"; beatAt = carrier.level().getGameTime(); }
         if (child.getUUID().equals(flightTarget)) { flightTarget = null; reachFacing = false; }
         if (strained) GameplayLog.event(carrier, "family", "carry strain hold={} child={} load={}", hold.key(),
                 child.getUUID(), load(carrier, child, hold, true));

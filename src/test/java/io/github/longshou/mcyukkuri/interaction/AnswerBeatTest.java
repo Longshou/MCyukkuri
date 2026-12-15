@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import com.google.gson.JsonParser;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.mind.Sweetness;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -38,7 +38,7 @@ class AnswerBeatTest {
             var first = AnswerBeat.ack(s, false, false);
             var again = AnswerBeat.ack(s, false, true);
             assertNotEquals(first.face(), again.face());
-            assertEquals(FaceTier.Tier.SHORT, again.tier());
+            assertEquals(FaceRules.Tier.SHORT, again.tier());
         }
     }
 
@@ -55,8 +55,8 @@ class AnswerBeatTest {
     @Test void aPlainRefusalKeepsItsExistingEventAndEscalatesToAMediumFace() {
         assertEquals("afraid", AnswerBeat.refusal("fear", false, stats(0, 20, 50, 20, 50, false, false), false).event());
         assertEquals("busy", AnswerBeat.refusal("occupied", false, stats(0, 20, 50, 20, 50, false, false), false).event());
-        assertEquals(FaceTier.Tier.SHORT, AnswerBeat.refusal("occupied", false, stats(0, 20, 50, 20, 50, false, false), false).tier());
-        assertEquals(FaceTier.Tier.MEDIUM, AnswerBeat.refusal("occupied", false, stats(0, 20, 50, 20, 50, false, false), true).tier());
+        assertEquals(FaceRules.Tier.SHORT, AnswerBeat.refusal("occupied", false, stats(0, 20, 50, 20, 50, false, false), false).tier());
+        assertEquals(FaceRules.Tier.MEDIUM, AnswerBeat.refusal("occupied", false, stats(0, 20, 50, 20, 50, false, false), true).tier());
     }
 
     @Test void praiseIsPetPraisedWithAFaceAndClipByTheNumbers() {

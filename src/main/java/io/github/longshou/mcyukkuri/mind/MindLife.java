@@ -1,6 +1,6 @@
 package io.github.longshou.mcyukkuri.mind;
 
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.settlement.BanditLook;
@@ -289,7 +289,7 @@ public final class MindLife {
         if (entity.level().isClientSide) return;
         long now = entity.level().getGameTime();
         var spike = spike(event);
-        if (spike != null && factor >= .5f) leak.spike(spike, now);
+        if (spike != null && factor >= .5f) spike(event, spike, now);
         if (event.resolves() != null) feeling.resolve(event.resolves());
         var eventCourse = event.course;
         if (eventCourse != null && !entity.life().isSleeping() && factor > 0) {
@@ -309,7 +309,12 @@ public final class MindLife {
     private void triggerSpike(EmotionEvent event, ExcitedLeak.Stimulus spike, UUID actor, long now) {
         // A fresh strong stimulus is independent of unease's shared fright bucket. This body's last such act spaces it.
         if (spike != null && (math.since(now, event.byActor() ? actor : null, event.bucket) >= event.cooldown || spike == ExcitedLeak.Stimulus.PREDATOR))
-            leak.spike(spike, now);
+            spike(event, spike, now);
+    }
+    /** A fresh strong stimulus: the leak may come, and a fright it saw or heard makes the body flinch (YukkuriEntity#flinch). */
+    private void spike(EmotionEvent event, ExcitedLeak.Stimulus spike, long now) {
+        leak.spike(spike, now);
+        if (event.channel == Sweetness.Channel.TERROR) entity.flinch();
     }
     /**
      * {@code fightBack}: the wound landed on a body fighting on, so its anger at the attacker answers it instead of a fright. An acute cause
@@ -419,7 +424,7 @@ public final class MindLife {
         if (nonYukkuri() || entity.life().isSleeping() || entity.body().dying()) return;
         String line = pick("betrayed", "");
         if (feeling.contrastSince(betrayedAt)) { if (!line.isEmpty()) entity.speak(line); }
-        else entity.forceReaction(CourseFaces.contrast(Chastening.understands(entity.life().personality().intelligence())), line, FaceTier.Tier.MEDIUM);
+        else entity.forceReaction(CourseFaces.contrast(Chastening.understands(entity.life().personality().intelligence())), line, FaceRules.Tier.MEDIUM);
         GameplayLog.event(entity, "mind", "betrayed hope={} actor={}", round(betrayedHope), actor);
     }
     /** Predators never sweeten; the young sweeten faster than the adult yardstick and a big body slower. */
@@ -596,7 +601,7 @@ public final class MindLife {
             moanClock = 18 + entity.getRandom().nextInt(18); // every 1.5-3 minutes
             // On the edge it mutters to itself with a glazed look instead of the ordinary moan.
             String line = edge() ? pick("edge_mutter", "uneasy") : pick("uneasy", "mood_bad");
-            if (entity.showReaction(tearyFace(), line, FaceTier.Tier.MEDIUM) && edge())
+            if (entity.showReaction(tearyFace(), line, FaceRules.Tier.MEDIUM) && edge())
                 GameplayLog.event(entity, "mind", "edge mutter face={} line={} unease={} B={}", tearyFace(), line, round(unease), round(breakpoint()));
         } else if (!nonYukkuri() && unease >= UNEASY && unease < DISTRESS && --moanClock <= 0 && calm()) {
             moanClock = 36 + entity.getRandom().nextInt(36);

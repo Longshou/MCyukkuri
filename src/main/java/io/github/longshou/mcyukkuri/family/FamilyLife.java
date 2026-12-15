@@ -1,6 +1,6 @@
 package io.github.longshou.mcyukkuri.family;
 
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.pet.PetScenes;
@@ -2071,7 +2071,7 @@ public final class FamilyLife {
                 // Early pregnancy: home to the nest to tend the brood (the last APPROACH_LEAD ticks are LiveBirth's site beat).
                 BlockPos home=nestStand();
                 var shelter=entity.habitat().shelter();
-                if(shelter!=null&&shelter.prepareLargeBed(entity)){SurfaceApproach.halt(entity);entity.showReaction("pursed","",FaceTier.Tier.SHORT);return;}
+                if(shelter!=null&&shelter.prepareLargeBed(entity)){SurfaceApproach.halt(entity);entity.showReaction("pursed","",FaceRules.Tier.SHORT);return;}
                 if(home==null){stop();return;}
                 // Her place may not stand right now (another body, a growing belly): the bed's middle, never wherever she is on its rim.
                 var resting=FamilyNest.restPosition(entity,home);

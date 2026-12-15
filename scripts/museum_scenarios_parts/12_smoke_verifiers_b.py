@@ -23,17 +23,13 @@ def _hatless_scorn_verify(window):
     if not snub_by_round5:
         return 'expected at least one quiet snub or boredom beat by round 5'
     beats = list(re.finditer(
-        r'\[choreo\] \w+ #\d+ uuid=(\S+) [^\n]* beat=(scorn_\w+|scorned_\w+|sanction_\w+|defense_counter) face=(\S+) line=(\S+) declared=(\S+)'
-        r'(?: held_by=(\S+) held_face=(\w+))?',
+        r'\[choreo\] \w+ #\d+ uuid=(\S+) [^\n]* beat=(scorn_\w+|scorned_\w+|sanction_\w+|defense_counter) face=(\S+) line=(\S+)',
         window))
     if not beats:
         return 'no scorn/scorned/sanction choreo beats logged'
     saw_stare = False
     for b in beats:
-        actor, beat, face, _, declared, held_by, held_face = b.groups()
-        if face != declared and not (held_by and held_face == face):
-            return f'beat face mismatch actor={actor} beat={beat} shown={face} declared={declared} held_by={held_by}'
-        if face == 'angry_stare':
+        if b[3] == 'angry_stare':
             saw_stare = True
     if not saw_stare:
         return 'no harsh scorn/sanction/defense beat showed the harsh stare (angry_stare)'
@@ -620,7 +616,7 @@ def _street_give_way_verify(window):
 
 _smoke('street_give_way', 300, [
     rf'\[move\][^\n]*uuid={_uuid_text("street_give_way", "reimu")} [^\n]* action=give_way_notice [^\n]* person=true [^\n]*deference=0\.8\d*',
-    rf'\[choreo\][^\n]*uuid={_uuid_text("street_give_way", "reimu")} [^\n]* beat=give_way_notice face=surprise line=none declared=surprise',
+    rf'\[choreo\][^\n]*uuid={_uuid_text("street_give_way", "reimu")} [^\n]* beat=give_way_notice face=surprise line=none\b',
     rf'\[move\][^\n]*uuid={_uuid_text("street_give_way", "reimu")} [^\n]* action=give_way [^\n]*walker_type=[^\n]*caretaker_brother',
     rf'\[move\][^\n]*uuid={_uuid_text("street_give_way", "reimu")} [^\n]* action=give_way_done [^\n]*distance=0\.[4-7]\d* gap=0\.[3-5]\d* max_step=0\.[0-2]\d*',
     rf'\[move\][^\n]*uuid={_uuid_text("street_give_way", "marisa")} [^\n]* action=give_way_refused [^\n]* cause=awe ',
@@ -786,10 +782,7 @@ def _ring_stray_fates(window):
                 return f'{name} stood at the ring and never saw the badge'
     if not arrived and not re.search(r'\[badge\][^\n]*plaza ring_walk ', window):
         return 'no stray reached the ring'
-    beats = list(re.finditer(r'\[badge\][^\n]*t=(\d+) [^\n]*beat=(plaza_\w+) face=(\S+) declared=(\S+) line=(\S+)', window))
-    for b in beats:
-        if b[3] != b[4]:
-            return f'plaza beat {b[2]} showed face={b[3]} instead of declared={b[4]}'
+    beats = list(re.finditer(r'\[badge\][^\n]*t=(\d+) [^\n]*beat=(plaza_\w+) face=(\S+) line=(\S+)', window))
     if not beats:
         return 'no plaza reaction beat fired'
     if int(beats[0][1]) - start > 400:
@@ -838,11 +831,11 @@ def _confiscate_fates(window):
     for name, (style, f1, f2, f3) in expected.items():
         actor = _uuid_text(_CONF, name)
         for beat, want in (('confiscate_cause', f1), ('confiscate_react', f2), ('confiscate_end', f3)):
-            m = re.search(rf'\[badge\][^\n]*uuid={actor} [^\n]*beat={beat} face=(\S+) declared=(\S+) line=(\S+) clip=(\S+) style={style}\b', window)
+            m = re.search(rf'\[badge\][^\n]*uuid={actor} [^\n]*beat={beat} face=(\S+) line=(\S+) clip=(\S+) style={style}\b', window)
             if not m:
                 return f'{name} missing {beat} for style={style}'
-            if m[1] != m[2] or m[1] != want:
-                return f'{name} {beat} showed face={m[1]} declared={m[2]} (expected {want})'
+            if m[1] != want:
+                return f'{name} {beat} showed face={m[1]} (expected {want})'
 
 
 next(s for s in S if s.id == _CONF).smoke = dict(ticks=600, verify=_confiscate_fates, commands=[
@@ -909,20 +902,13 @@ def _bench_sit_check(window):
 
 
 def _play_beats(window, actor, with_kind=False):
-    """The actor's play beats as (beat, shown, declared, line[, kind, clip]); a face a hold put on the beat (held_face equal to the
-    shown face) counts as the declared one, as the other beat checks here do."""
-    out = []
+    """The actor's play beats as (beat, shown face, line[, kind, clip])."""
     tail = r' line=(\S+) kind=(\S+) clip=(\S+)' if with_kind else r' line=(\S+)'
-    for m in re.finditer(rf'uuid={actor} [^\n]*play beat=(\S+) face=(\S+) declared=(\S+)(?: held_by=\S+ held_tier=\S+ held_face=(\S+))?'
-                         + tail, window):
-        beat, shown, declared, held_face, line, *details = m.groups()
-        row = (beat, shown, shown if held_face == shown else declared, line)
-        out.append(row + tuple(details))
-    return out
+    return [m.groups() for m in re.finditer(rf'uuid={actor} [^\n]*play beat=(\S+) face=(\S+)' + tail, window)]
 
 
 def _park_play_pet_fates(window):
-    """Both pets choose facilities by stat, play >=2 sessions/facilities, sustain real bounces, match declared faces, and leave after wants end."""
+    """Both pets choose facilities by stat, play >=2 sessions/facilities, sustain real bounces, and leave after wants end."""
     at_stand = re.search(r'action=outing_park_wait stand=(\([^\n]+\))', window)
     left = re.search(r'action=outing_park_leave stand=(\([^\n]+\)) gap=([\d.]+)', window)
     turn = re.search(r'action=outing_turn reason=(park_done|park_time)\b', window)
@@ -951,9 +937,6 @@ def _park_play_pet_fates(window):
         beats = _play_beats(window, actor)
         if not beats:
             return f'{name} logged no play beats'
-        for beat, shown, declared, _ in beats:
-            if shown != declared:
-                return f'{name} beat {beat} showed face={shown} instead of declared={declared}'
         beat_names = {b[0] for b in beats}
         if name == 'outing_bold':
             if sessions[0][1] not in ('TRAMPOLINE', 'SLIDE'):
@@ -970,7 +953,7 @@ def _park_play_pet_fates(window):
                 for req in ('mount', 'bounce', 'peak'):
                     if req not in beat_names:
                         return f'{name} missed trampoline beat {req} (saw {sorted(beat_names)})'
-                if not any(b[0] == 'peak' and b[3] == 'glow' for b in beats):
+                if not any(b[0] == 'peak' and b[2] == 'glow' for b in beats):
                     return f'{name} peak beat did not voice glow'
                 if not any(b[0].startswith('stop_') or b[0] == 'had_enough' for b in beats):
                     return f'{name} missed need-driven stop beat'
@@ -988,7 +971,7 @@ def _park_play_pet_fates(window):
 
 
 def _park_stray_verify(window):
-    """Both bored strays see the playground through Senses, pick facilities by stats, sustain play of the kind chosen, and match declared faces."""
+    """Both bored strays see the playground through Senses, pick facilities by stats, and sustain play of the kind chosen."""
     bold_id = _uuid_text('park_stray_play', 'stray_bold')
     timid_id = _uuid_text('park_stray_play', 'stray_timid')
     for name, actor, walk_expected, session_expected in (
@@ -1005,9 +988,6 @@ def _park_stray_verify(window):
         beats = _play_beats(window, actor)
         if not beats:
             return f'{name} logged no play beats'
-        for beat, shown, declared, _ in beats:
-            if shown != declared:
-                return f'{name} beat {beat} showed face={shown} instead of declared={declared}'
         beat_names = {b[0] for b in beats}
         if name == 'stray_bold':
             if 'TRAMPOLINE' in completed_kinds:
@@ -1020,7 +1000,7 @@ def _park_stray_verify(window):
                 for req in ('mount', 'peak', 'had_enough'):
                     if req not in beat_names:
                         return f'{name} missed beat {req} (saw {sorted(beat_names)})'
-                if not any(b[0] == 'peak' and b[3] == 'glow' for b in beats):
+                if not any(b[0] == 'peak' and b[2] == 'glow' for b in beats):
                     return f'{name} peak beat did not voice glow'
             else:
                 slide_rounds = sum(int(m[2]) for m in sessions if m[1] == 'SLIDE')
@@ -1029,7 +1009,7 @@ def _park_stray_verify(window):
                 for req in ('choose_facility', 'play', 'had_enough'):
                     if req not in beat_names:
                         return f'{name} missed beat {req} (saw {sorted(beat_names)})'
-                if not any(b[0] == 'play' and b[3] == 'glow' for b in beats):
+                if not any(b[0] == 'play' and b[2] == 'glow' for b in beats):
                     return f'{name} bold slide play beat did not voice glow'
         else:
             if 'TRAMPOLINE' in completed_kinds:
@@ -1046,12 +1026,8 @@ def _park_wait_switch_verify(window):
     """Impatient waiter watches occupied trampoline, gives up past patience with hmph/mood_bad, then plays another free toy."""
     waiter = _uuid_text('park_wait_switch', 'wait_impatient')
     beats = []
-    for m in re.finditer(rf'uuid={waiter} [^\n]*play beat=(\S+) face=(\S+) declared=(\S+)(?: held_by=(\S+) held_tier=\S+ held_face=\S+)? line=(\S+) kind=(\S+)', window):
-        beat, shown, declared, held_by, line, kind = m.groups()
-        # A beat shows what it declared, or a logged holder owns the shown face.
-        if shown != declared and not held_by:
-            return f'wait_impatient beat {beat} showed face={shown} instead of declared={declared} with no holder'
-        beats.append((beat, shown, declared, line, kind))
+    for m in re.finditer(rf'uuid={waiter} [^\n]*play beat=(\S+) face=(\S+) line=(\S+) kind=(\S+)', window):
+        beats.append(m.groups())
     if not beats:
         return 'wait_impatient logged no play beats'
     names = [b[0] for b in beats]
@@ -1061,12 +1037,12 @@ def _park_wait_switch_verify(window):
         return f'wait_impatient fired {names.count("wait_impatient")} times (expected 1): {names}'
     if not (names.index('wait_watch') < names.index('wait_impatient') < names.index('wait_give_up')):
         return f'wait_impatient beat order wrong (saw {names})'
-    # The beat's own face is what the scene asserts; the generic check above already accepts a logged T3 hold standing in for it.
+    # The face shown once it settled (a beat waits while a transition rule stands in for it) is what the scene asserts.
     impatient = next(b for b in beats if b[0] == 'wait_impatient')
-    if impatient[2] != 'down_angry' or impatient[3] != 'wait_impatient':
+    if impatient[1] != 'down_angry' or impatient[2] != 'wait_impatient':
         return f'wait_impatient impatience beat had unexpected face/line: {impatient}'
     give_up = next(b for b in beats if b[0] == 'wait_give_up')
-    if give_up[2] != 'hmph' or give_up[3] != 'mood_bad':
+    if give_up[1] != 'hmph' or give_up[2] != 'mood_bad':
         return f'wait_impatient wait_give_up had unexpected face/line: {give_up}'
     give_up_match = re.search(rf'uuid={waiter} [^\n]*play beat=wait_give_up\b', window)
     switched = re.search(rf'uuid={waiter} [^\n]*facility session ended kind=(SLIDE|CERAMIC)[^\n]*completed=true\b', window)
@@ -1076,21 +1052,18 @@ def _park_wait_switch_verify(window):
 
 
 def _park_recall_verify(window):
-    """Owner calls a playing pet home on dusk; pet logs called_home (surprise == surprise) and returns home on lead."""
+    """Owner calls a playing pet home on dusk; pet logs called_home with its surprise face and returns home on lead."""
     pet = _uuid_text('park_recall_play', 'recall_bold')
     beats = _play_beats(window, pet)
     if not beats:
         return 'recall_bold logged no play beats'
-    for beat, shown, declared, _ in beats:
-        if shown != declared:
-            return f'recall_bold beat {beat} showed face={shown} instead of declared={declared}'
     if not any(b[0] == 'called_home' and b[1] == 'surprise' for b in beats):
         return f'recall_bold did not log called_home with surprise face (saw {beats})'
     return _verify_outing_pace(window)
 
 
 def _park_slide_verify(window):
-    """Bold curious stray completes >=2 slide rounds with matching faces and slide clips; timid stray stays off the slide."""
+    """Bold curious stray completes >=2 slide rounds with its slide clips; timid stray stays off the slide."""
     bold = _uuid_text('park_slide', 'slide_bold')
     timid = _uuid_text('park_slide', 'slide_timid')
     bold_sessions = [int(m[1]) for m in re.finditer(
@@ -1100,9 +1073,6 @@ def _park_slide_verify(window):
     bold_beats = _play_beats(window, bold, True)
     if not bold_beats:
         return 'slide_bold logged no play beats'
-    for beat, shown, declared, _, _, _ in bold_beats:
-        if shown != declared:
-            return f'slide_bold beat {beat} showed face={shown} instead of declared={declared}'
     names = {b[0] for b in bold_beats}
     for req in ('choose_facility', 'play', 'go_again', 'had_enough'):
         if req not in names:
@@ -1113,15 +1083,11 @@ def _park_slide_verify(window):
         error = _won_station_played(window, who)
         if error:
             return error
-    timid_beats = _play_beats(window, timid)
-    for beat, shown, declared, _ in timid_beats:
-        if shown != declared:
-            return f'slide_timid beat {beat} showed face={shown} instead of declared={declared}'
     return None
 
 
 def _park_tube_verify(window):
-    """Timid stray completes >=2 ceramic tube rounds on the park field with matching faces."""
+    """Timid stray completes >=2 ceramic tube rounds on the park field."""
     timid = _uuid_text('park_tube', 'tube_timid')
     sessions = [int(m[1]) for m in re.finditer(
         rf'uuid={timid} [^\n]*facility session ended kind=CERAMIC[^\n]*completed=true[^\n]*rounds=(\d+)', window)]
@@ -1130,9 +1096,6 @@ def _park_tube_verify(window):
     beats = _play_beats(window, timid)
     if not beats:
         return 'tube_timid logged no play beats'
-    for beat, shown, declared, _ in beats:
-        if shown != declared:
-            return f'tube_timid beat {beat} showed face={shown} instead of declared={declared}'
     names = {b[0] for b in beats}
     for req in ('choose_facility', 'play', 'go_again', 'had_enough'):
         if req not in names:
@@ -1165,9 +1128,6 @@ def _park_trampoline_contrast_verify(window):
         beats = _play_beats(window, actor)
         if not beats:
             return f'{name} logged no play beats'
-        for beat, shown, declared, _ in beats:
-            if shown != declared:
-                return f'{name} beat {beat} showed face={shown} instead of declared={declared}'
         rebounds = [tuple(map(float, m.groups())) for m in re.finditer(
             rf'uuid={actor} [^\n]*trampoline rebound weight=([\d.]+) fitness=[\d.]+ energy=([\d.]+)'
             r' young=false impact=[\d.]+ speed=[\d.]+ height=([\d.]+)', window)]
@@ -1243,7 +1203,7 @@ _smoke('park_recall_play', 2400, [
 next(s for s in S if s.id == 'park_recall_play').smoke.update(verify=_park_recall_verify)
 _smoke('park_slide', 1800, [
     rf'uuid={_uuid_text("park_slide", "slide_bold")} [^\n]*facility session started kind=SLIDE\b',
-    rf'uuid={_uuid_text("park_slide", "slide_bold")} [^\n]*play beat=play face=open_smile declared=open_smile line=glow kind=SLIDE\b',
+    rf'uuid={_uuid_text("park_slide", "slide_bold")} [^\n]*play beat=play face=open_smile line=glow kind=SLIDE\b',
     rf'uuid={_uuid_text("park_slide", "slide_bold")} [^\n]*play beat=go_again\b',
     rf'uuid={_uuid_text("park_slide", "slide_bold")} [^\n]*facility session ended kind=SLIDE[^\n]*completed=true[^\n]*rounds=[2-9]\b',
     rf'uuid={_uuid_text("park_slide", "slide_bold")} [^\n]*play beat=had_enough\b',
@@ -1254,7 +1214,7 @@ _smoke('park_slide', 1800, [
 next(s for s in S if s.id == 'park_slide').smoke.update(verify=_park_slide_verify)
 _smoke('park_tube', 1800, [
     rf'uuid={_uuid_text("park_tube", "tube_timid")} [^\n]*facility session started kind=CERAMIC\b',
-    rf'uuid={_uuid_text("park_tube", "tube_timid")} [^\n]*play beat=play face=happy declared=happy line=none kind=CERAMIC\b',
+    rf'uuid={_uuid_text("park_tube", "tube_timid")} [^\n]*play beat=play face=happy line=none kind=CERAMIC\b',
     rf'uuid={_uuid_text("park_tube", "tube_timid")} [^\n]*play beat=go_again\b',
     rf'uuid={_uuid_text("park_tube", "tube_timid")} [^\n]*facility session ended kind=CERAMIC[^\n]*completed=true[^\n]*rounds=[2-9]\b',
     rf'uuid={_uuid_text("park_tube", "tube_timid")} [^\n]*play beat=had_enough\b',

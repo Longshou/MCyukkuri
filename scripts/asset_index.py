@@ -42,7 +42,7 @@ ASSET_KINDS = ('face', 'clip', 'row', 'entry', 'showcase')
 REFERENCE_FORMS = ('reimu', 'marisa', 'alice', 'patchouli', 'chen', 'myon', 'flandre', 'remilia')
 LATIN = re.compile(r'[A-Za-z]')
 # Log fields that name a presentation id in a scenario's smoke expectations or notes.
-SCENE_FIELDS = re.compile(r'\b(face|shown|declared|held_face|from|to|clip|beat|behavior|expression)(?:=|: )\\?\(?\??(?::)?([a-z][a-z0-9_]+(?:\|[a-z][a-z0-9_]+)*)')
+SCENE_FIELDS = re.compile(r'\b(face|shown|from|to|clip|beat|behavior|expression)(?:=|: )\\?\(?\??(?::)?([a-z][a-z0-9_]+(?:\|[a-z][a-z0-9_]+)*)')
 
 
 def read(path):

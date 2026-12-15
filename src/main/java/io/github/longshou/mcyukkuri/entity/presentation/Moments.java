@@ -56,8 +56,8 @@ public final class Moments {
     public static float lean(String id, String face, int attachment, int selfControl, int boldness, int friendliness) {
         var lean = row(id).getAsJsonObject("lean");
         return lean == null
-                ? FaceTier.lean(FaceMood.of(face), attachment, selfControl, boldness, friendliness)
-                : FaceTier.lean(lean, attachment, selfControl, boldness, friendliness);
+                ? FaceRules.lean(FaceRules.Mood.of(face), attachment, selfControl, boldness, friendliness)
+                : FaceRules.lean(lean, attachment, selfControl, boldness, friendliness);
     }
     /** Whether a row plays a clip that loops: it then stays for the hold instead of its clip length. */
     public static boolean loop(String id) { return row(id).get("loop").getAsBoolean(); }

@@ -239,7 +239,7 @@ public final class TemperatureLife {
         level().playSound(null, entity.blockPosition(), SoundType.GLASS.getPlaceSound(), SoundSource.NEUTRAL, .65f, 1.25f);
         GameplayLog.event(entity, "temperature", "stiff begin felt={} deficit={} exposure={} window={} share={} ageRate={} nutrition={} health={}",
                 current.felt(), deficit, coldExposure(), stiffLeft, share, ageRate(), entity.life().nutrition(), entity.getHealth());
-        entity.beat("stiff_enter", "frozen", "");
+        entity.beat("stiff_enter", "");
     }
 
     /** The window drains in the cold, refills in the warm; fire thaws at once. Nothing else of the body advances. */
@@ -286,7 +286,7 @@ public final class TemperatureLife {
         life.applyEnvironment(0, 0, Math.round(ColdStiffness.THAW_ENERGY));
         GameplayLog.event(entity, "temperature", "stiff end reason={} felt={} window={} exposure={} nutrition={} energy={}",
                 reason, current.felt(), window, coldExposure(), life.nutrition(), life.energy());
-        if (thawTicks > 0) entity.beat("stiff_thaw", "frozen", "");
+        if (thawTicks > 0) entity.beat("stiff_thaw", "");
     }
 
     /** The window ran out (or a body that could not stiffen chilled through): the cold kills it and it leaves frozen remains. */
@@ -329,7 +329,7 @@ public final class TemperatureLife {
         }
         level().sendParticles(ice, at.x, at.y, at.z, 6 + 6 * crack(), width, height, width, .05);
         level().playSound(null, entity.blockPosition(), SoundType.GLASS.getHitSound(), SoundSource.NEUTRAL, 1, .8f + .1f * crack());
-        if (crack() > before) entity.beat("chisel_crack_" + crack(), "frozen", "");
+        if (crack() > before) entity.beat("chisel_crack_" + crack(), "");
     }
 
     /** The shell goes to pieces: no corpse (the carried items fall where it stood), the ordinary death for everything else. */

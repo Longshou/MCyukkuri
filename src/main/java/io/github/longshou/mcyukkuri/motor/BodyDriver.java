@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.motor;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.component.SyncSlot;
+import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.YukkuriLife;
 import io.github.longshou.mcyukkuri.motor.action.Grab;
 import io.github.longshou.mcyukkuri.motor.action.Release;
@@ -62,6 +63,9 @@ public final class BodyDriver {
     private String interruptedWhy = "";
     private String settled = "";
     private byte attachKind = -1;
+    /** The action a startle holds still ({@link #flinch}; null: the body had none) and the flinch's first and last tick. */
+    private Action flinched;
+    private long flinchStart, flinchEnd;
 
     public BodyDriver(YukkuriEntity body) {
         this.body = body;
@@ -219,6 +223,17 @@ public final class BodyDriver {
             abortNow("owner_inactive");
             return TravelMode.PASS;
         }
+        if (action == flinched) {
+            long tick = now();
+            if (tick < flinchEnd) {
+                // Startled: it holds still where it is, its own progress unjudged, and goes on after.
+                SurfaceApproach.haltInput(body);
+                windowStart = tick;
+                return TravelMode.PASS;
+            }
+            flinched = null;
+            GameplayLog.event(body, "action", "resumed id={} after={}", action.id(), tick - flinchStart);
+        }
         Progress progress = action.tick(body);
         if (progress instanceof Outcome outcome) {
             finish(outcome);
@@ -243,6 +258,25 @@ public final class BodyDriver {
         }
         return running.travel();
     }
+
+    /**
+     * A startle (YukkuriEntity#flinch): the current action holds still for {@code ticks}, then goes on where it was; any new action
+     * ends the flinch at once (the fright may send the body elsewhere). An uninterruptible or airborne stretch is not held and not
+     * flinched; a body with no action only flinches.
+     */
+    public void flinch(int ticks) {
+        if (current != null && (!current.interruptible() || current.airborne())) return;
+        flinched = current;
+        flinchStart = now();
+        flinchEnd = flinchStart + ticks;
+        if (current != null) GameplayLog.event(body, "action", "paused id={} owner={} for={} why=flinch", current.id(), owner.ownerId(), ticks);
+    }
+
+    /** A startle holds this body still now (the action it paused, or none, is still the current one). */
+    public boolean flinching() { return now() < flinchEnd && current == flinched; }
+
+    /** The tick the running flinch began. */
+    public long flinchStart() { return flinchStart; }
 
     /** The interrupt bridge: stop now if interruptible, otherwise finish the short physical stretch; a real completion remains Done. */
     public void interrupt(String why) {
@@ -299,6 +333,10 @@ public final class BodyDriver {
 
     private void start(Action action, MotorOwner candidate) {
         long tick = now();
+        if (tick < flinchEnd && flinched != null)
+            GameplayLog.event(body, "action", "flinch yields id={} to={} after={}", flinched.id(), action.id(), tick - flinchStart);
+        flinched = null;
+        flinchEnd = 0;
         current = action;
         owner = candidate;
         lastTick = tick;

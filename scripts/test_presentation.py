@@ -209,7 +209,7 @@ class JavaLiterals(unittest.TestCase):
                 self.clear()
 
     def test_literal_face_tick_and_tier_counted(self):
-        found = self.scan({'x/A.java': 'class A { void f(){ e.showReaction("afraid", "afraid", FaceTier.Tier.SHORT);\n'
+        found = self.scan({'x/A.java': 'class A { void f(){ e.showReaction("afraid", "afraid", FaceRules.Tier.SHORT);\n'
                                        ' e.holdReaction("teary", "x", 40); } }'})
         counts = found['src/main/java/io/github/longshou/mcyukkuri/x/A.java']
         self.assertEqual((counts['face'], counts['tier'], counts['tick']), (2, 1, 1))

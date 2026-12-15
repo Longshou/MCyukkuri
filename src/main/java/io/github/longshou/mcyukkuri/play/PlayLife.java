@@ -4,7 +4,7 @@ import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.WaitImpatience;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.entity.presentation.StateOverrides;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
@@ -51,7 +51,9 @@ public final class PlayLife {
     /** A walk that ends within three blocks of the owner is not routed round the owner's body (its stand lies beside it). */
     private static final double OWNER_BERTH_SQR = 9;
 
-    private record Beat(String name, String declared, String line, PlayBlock.Kind kind) {}
+    private record Beat(String name, String line, PlayBlock.Kind kind, long at) {}
+    /** A beat waits this long for its face to settle before it is logged with the face shown (the arbiter's own wait). */
+    private static final int BEAT_WAIT = 60;
 
     private final YukkuriEntity entity;
     private final Map<BlockPos, Integer> gaveUp = new HashMap<>();
@@ -148,26 +150,16 @@ public final class PlayLife {
     /** The face of the watch at a facility's queue: a body this bored looks eager, the rest only stare. */
     private String waitWatchFace() { return StateOverrides.activity("play.wait_watch", entity.dailyLife().boredom() >= 75 ? "bored" : ""); }
 
-    /** Logs each play beat on the same tick with the actual face published by {@code PresentationArbiter}. */
-    public void observeFace(String shown) {
-        if (pendingBeat == null) return;
+    /** Logs each play beat with the actual face published by {@code PresentationArbiter}, once no transition rule stands in for it. */
+    public void observeFace(String shown, boolean bridging) {
+        if (pendingBeat == null || bridging && entity.level().getGameTime() - pendingBeat.at() < BEAT_WAIT) return;
         var beat = pendingBeat;
         pendingBeat = null;
-        var holder = shown.equals(beat.declared()) ? null : entity.faceHold(shown, beat.declared());
-        if (holder != null) {
-            GameplayLog.event(entity, "play",
-                    "play beat={} face={} declared={} held_by={} held_tier={} held_face={} line={} kind={} clip={} rounds={} bounces={} energy={} boredom={} unease={}",
-                    beat.name(), shown, beat.declared(), holder.source(), holder.tier() == null ? "none" : holder.tier(), holder.face(),
-                    beat.line(), beat.kind() == null ? "NONE" : beat.kind(),
-                    entity.getAnimationId(), rounds, bounces,
-                    entity.life().energy(), entity.dailyLife().boredom(), entity.mind().unease());
-        } else {
-            GameplayLog.event(entity, "play",
-                    "play beat={} face={} declared={} line={} kind={} clip={} rounds={} bounces={} energy={} boredom={} unease={}",
-                    beat.name(), shown, beat.declared(), beat.line(), beat.kind() == null ? "NONE" : beat.kind(),
-                    entity.getAnimationId(), rounds, bounces,
-                    entity.life().energy(), entity.dailyLife().boredom(), entity.mind().unease());
-        }
+        GameplayLog.event(entity, "play",
+                "play beat={} face={} line={} kind={} clip={} rounds={} bounces={} energy={} boredom={} unease={}",
+                beat.name(), shown, beat.line(), beat.kind() == null ? "NONE" : beat.kind(),
+                entity.getAnimationId(), rounds, bounces,
+                entity.life().energy(), entity.dailyLife().boredom(), entity.mind().unease());
     }
     public String activity() {
         if (!active()) return Behaviors.IDLE;
@@ -189,10 +181,10 @@ public final class PlayLife {
 
     /** The face first, so the line spoken over it extends its hold (the face never drops to the default before the words end). A beat is
      *  the performance's own next frame: it replaces its own previous beat whatever the tier. */
-    private void emitBeat(String name, String declaredFace, String line, FaceTier.Tier tier, PlayBlock.Kind kind) {
-        entity.forceReaction(declaredFace, "", tier);
+    private void emitBeat(String name, String face, String line, FaceRules.Tier tier, PlayBlock.Kind kind) {
+        entity.forceReaction(face, "", tier);
         if (!"none".equals(line)) entity.speakCue(line);
-        pendingBeat = new Beat(name, declaredFace, line, kind);
+        pendingBeat = new Beat(name, line, kind, entity.level().getGameTime());
     }
 
     private void rememberSkip(Map<BlockPos, Integer> map, BlockPos pos) {
@@ -440,7 +432,7 @@ public final class PlayLife {
 
     private void tickWait() {
         if (entity.outing().onOuting() && entity.outing().calledByOwner()) {
-            emitBeat("called_home", "surprise", "none", FaceTier.Tier.SHORT, waitingFor.kind());
+            emitBeat("called_home", "surprise", "none", FaceRules.Tier.SHORT, waitingFor.kind());
             stopWait("called");
             return;
         }
@@ -480,14 +472,14 @@ public final class PlayLife {
             waitWatching = true;
             String face = waitWatchFace();
             String line = entity.life().personality().temperament().patient() >= Temperament.TOP35 ? "wait_turn" : "none";
-            emitBeat("wait_watch", face, line, FaceTier.Tier.SHORT, waitingFor.kind());
+            emitBeat("wait_watch", face, line, FaceRules.Tier.SHORT, waitingFor.kind());
         }
         if (++waitTicks >= waitLimit) {
             double patient = entity.life().personality().temperament().patient();
             if (!waitImpatient && waitImpatientRefused) {
                 GameplayLog.event(entity, "play", "play beat=wait_impatient dropped=held kind={} waited={}/{}", waitingFor.kind(), waitTicks, waitLimit);
             }
-            emitBeat("wait_give_up", patient < Temperament.LOW35 ? "hmph" : "dull", "mood_bad", FaceTier.Tier.MEDIUM, waitingFor.kind());
+            emitBeat("wait_give_up", patient < Temperament.LOW35 ? "hmph" : "dull", "mood_bad", FaceRules.Tier.MEDIUM, waitingFor.kind());
             rememberSkip(gaveUp, waitingFor.getBlockPos());
             stopWait("patience");
         } else if (!waitImpatient && waitTicks >= WaitImpatience.triggerTick(entity, waitLimit)) {
@@ -495,7 +487,7 @@ public final class PlayLife {
             var beat = WaitImpatience.perform(entity);
             if (beat != null) {
                 waitImpatient = true;
-                pendingBeat = new Beat("wait_impatient", beat.face(), beat.line(), waitingFor.kind());
+                pendingBeat = new Beat("wait_impatient", beat.line(), waitingFor.kind(), entity.level().getGameTime());
             } else {
                 waitImpatientRefused = true;
             }
@@ -632,7 +624,7 @@ public final class PlayLife {
         String chooseFace = target.kind() == PlayBlock.Kind.POOL && hurt ? "teary"
                 : entity.dailyLife().boredom() >= 60 ? "sparkle" : "happy";
         String chooseLine = target.kind() == PlayBlock.Kind.POOL && hurt ? "none" : firstOrNew ? "toy" : "none";
-        emitBeat("choose_facility", chooseFace, chooseLine, FaceTier.Tier.SHORT, target.kind());
+        emitBeat("choose_facility", chooseFace, chooseLine, FaceRules.Tier.SHORT, target.kind());
         GameplayLog.event(entity, "play", "facility session started kind={} at={} energy={} boredom={}",
                 target.kind(), target.getBlockPos(), entity.life().energy(), entity.dailyLife().boredom());
         return true;
@@ -708,7 +700,7 @@ public final class PlayLife {
         };
         String line = "scared".equals(reason) ? "uneasy" : "none";
         String beat = "called".equals(reason) ? "called_home" : "stop_" + reason;
-        emitBeat(beat, face, line, FaceTier.Tier.SHORT, PlayBlock.Kind.TRAMPOLINE);
+        emitBeat(beat, face, line, FaceRules.Tier.SHORT, PlayBlock.Kind.TRAMPOLINE);
     }
 
     void trampolineBounced() {
@@ -724,9 +716,9 @@ public final class PlayLife {
         } else if (bounces == 3 && !peakVoiced) {
             peakVoiced = true;
             String peakFace = entity.life().personality().temperament().is(Temperament.Gate.BOLD) ? "open_smile" : "happy";
-            emitBeat("peak", peakFace, "glow", FaceTier.Tier.SHORT, PlayBlock.Kind.TRAMPOLINE);
+            emitBeat("peak", peakFace, "glow", FaceRules.Tier.SHORT, PlayBlock.Kind.TRAMPOLINE);
         } else {
-            emitBeat("bounce", "happy", "none", FaceTier.Tier.SHORT, PlayBlock.Kind.TRAMPOLINE);
+            emitBeat("bounce", "happy", "none", FaceRules.Tier.SHORT, PlayBlock.Kind.TRAMPOLINE);
         }
     }
 
@@ -751,7 +743,7 @@ public final class PlayLife {
         if (waiting()) { tickWait(); return; }
         if (active() && entity.outing().onOuting() && entity.outing().calledByOwner() && !springing) {
             stopReason = "called";
-            emitBeat("called_home", "surprise", "none", FaceTier.Tier.SHORT, facility.kind());
+            emitBeat("called_home", "surprise", "none", FaceRules.Tier.SHORT, facility.kind());
             stop();
             return;
         }
@@ -794,7 +786,7 @@ public final class PlayLife {
                     peakVoiced = false;
                     TrampolineMotion.hop(entity);
                     String mountFace = entity.life().personality().temperament().timid() >= Temperament.TOP35 ? "confused" : "happy";
-                    emitBeat("mount", mountFace, "none", FaceTier.Tier.SHORT, PlayBlock.Kind.TRAMPOLINE);
+                    emitBeat("mount", mountFace, "none", FaceRules.Tier.SHORT, PlayBlock.Kind.TRAMPOLINE);
                 }
                 return;
             }
@@ -807,10 +799,10 @@ public final class PlayLife {
         if (!playVoiced && facility.kind() == PlayBlock.Kind.SLIDE && rel == 6) {
             playVoiced = true;
             boolean bold = entity.life().personality().temperament().is(Temperament.Gate.BOLD);
-            emitBeat("play", bold ? "open_smile" : "happy", bold ? "glow" : "none", FaceTier.Tier.SHORT, PlayBlock.Kind.SLIDE);
+            emitBeat("play", bold ? "open_smile" : "happy", bold ? "glow" : "none", FaceRules.Tier.SHORT, PlayBlock.Kind.SLIDE);
         } else if (!playVoiced && facility.kind() == PlayBlock.Kind.CERAMIC && rel == 2) {
             playVoiced = true;
-            emitBeat("play", "happy", "none", FaceTier.Tier.SHORT, PlayBlock.Kind.CERAMIC);
+            emitBeat("play", "happy", "none", FaceRules.Tier.SHORT, PlayBlock.Kind.CERAMIC);
         }
         double arriveDist = waypoint <= entryAt ? .45 : .22;
         // A peer may settle on the few centimetres of the exit aside: the body stands where it is rather than pressing on.
@@ -886,10 +878,10 @@ public final class PlayLife {
             gaveUp.clear();
             if (!PlayWant.wants(entity) || "enough".equals(stopReason) || "tired".equals(stopReason)) {
                 String face = PlayWant.tired(entity) || "tired".equals(stopReason) ? "sleepy" : "satisfied";
-                emitBeat("had_enough", face, "none", FaceTier.Tier.MEDIUM, kind);
+                emitBeat("had_enough", face, "none", FaceRules.Tier.MEDIUM, kind);
             } else {
                 String dismountFace = "scared".equals(stopReason) ? "teary" : "happy";
-                emitBeat("dismount", dismountFace, "none", FaceTier.Tier.MEDIUM, kind);
+                emitBeat("dismount", dismountFace, "none", FaceRules.Tier.MEDIUM, kind);
             }
             stop();
             return;
@@ -914,7 +906,7 @@ public final class PlayLife {
             lastPos = entity.position();
             stalled = 0;
             playVoiced = false;
-            emitBeat("go_again", "sparkle", "toy", FaceTier.Tier.SHORT, kind);
+            emitBeat("go_again", "sparkle", "toy", FaceRules.Tier.SHORT, kind);
             var start = route.getFirst();
             entity.getNavigation().moveTo(start.x, start.y, start.z, .9);
             return;
@@ -923,9 +915,9 @@ public final class PlayLife {
         gaveUp.clear();
         if (kind == PlayBlock.Kind.POOL || !PlayWant.wants(entity)) {
             String face = PlayWant.tired(entity) ? "sleepy" : "satisfied";
-            emitBeat("had_enough", face, "none", FaceTier.Tier.MEDIUM, kind);
+            emitBeat("had_enough", face, "none", FaceRules.Tier.MEDIUM, kind);
         } else {
-            emitBeat("dismount", "happy", "none", FaceTier.Tier.SHORT, kind);
+            emitBeat("dismount", "happy", "none", FaceRules.Tier.SHORT, kind);
         }
         stop();
     }
@@ -950,7 +942,7 @@ public final class PlayLife {
             soakHealth = entity.getHealth(); soakWounds = entity.body().wounds().size();
             soakJuice = facility.juice(); soakUnease = entity.mind().unease();
             if (soakRule != null) entity.pet().conscience().breach(soakRule);
-            emitBeat("play", "closed_smile", "none", FaceTier.Tier.SHORT, PlayBlock.Kind.POOL);
+            emitBeat("play", "closed_smile", "none", FaceRules.Tier.SHORT, PlayBlock.Kind.POOL);
             GameplayLog.event(entity, "play", "tub soak started at={} juice={} health={}/{} wounds={} hygiene={} hurt={} unease={}",
                     facility.getBlockPos(), soakJuice, entity.getHealth(), entity.getMaxHealth(), soakWounds,
                     entity.life().hygiene(), soakHurt, soakUnease);
@@ -984,7 +976,7 @@ public final class PlayLife {
             if (soaking() && soakTicks > 0 && soakTicks < JuiceTub.SOAK_TICKS) soakEnded(false);
             if (log && entity.outing().onOuting() && entity.outing().calledByOwner() && stopReason == null) {
                 stopReason = "called";
-                emitBeat("called_home", "surprise", "none", FaceTier.Tier.SHORT, facility.kind());
+                emitBeat("called_home", "surprise", "none", FaceRules.Tier.SHORT, facility.kind());
             }
             facility.release(entity);
             if (log) {

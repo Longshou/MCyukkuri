@@ -3,7 +3,7 @@ package io.github.longshou.mcyukkuri.family;
 import io.github.longshou.mcyukkuri.dialogue.SpeechAddress;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.life.SpeciesLife;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.mind.Ousting.Answer;
@@ -248,9 +248,9 @@ public final class DrivenOut extends Goal implements MotorOwner {
         stepInAfterDone = false;
         stepInAsideMoved = false;
         int clipTicks = after.clip() == null ? 0 : Math.max(40, after.clip().durationTicks());
-        boolean armed = entity.showWithDeferredLine(after.clip(), clipTicks, after.face(), after.line(), FaceTier.Tier.LONG, SAY_PRIORITY, said -> {
+        boolean armed = entity.showWithDeferredLine(after.clip(), clipTicks, after.face(), after.line(), FaceRules.Tier.LONG, SAY_PRIORITY, said -> {
             stepInAfterDone = true;
-            entity.beat(after.beat(), after.face(), said.spoken() ? after.line() : "");
+            entity.beat(after.beat(), said.spoken() ? after.line() : "");
             GameplayLog.event(entity, "family", "driven out sibling stepin answered answer={} tick={} event={} spoken={}",
                     answer, said.tick() < 0 ? "none" : said.tick(), after.line(), said.spoken());
         });
@@ -359,8 +359,8 @@ public final class DrivenOut extends Goal implements MotorOwner {
             }
             var stance = SeveranceReaction.siblingStance(t);
             sibling.getLookControl().setLookAt(parent, 30, 30);
-            sibling.forceReaction(stance.verdictFace(), "", FaceTier.Tier.LONG);
-            sibling.beat("sibling_verdict", stance.verdictFace(), "");
+            sibling.forceReaction(stance.verdictFace(), "", FaceRules.Tier.LONG);
+            sibling.beat("sibling_verdict", "");
             watch(sibling, parent, child, stance.verdictFace(), now + verdictTicks + 20);
             GameplayLog.event(sibling, "family", "driven out sibling witnessed verdict child={} stance={} via={}",
                     child.getUUID(), stance, via);
@@ -411,8 +411,8 @@ public final class DrivenOut extends Goal implements MotorOwner {
             if (via == null) continue;
             var stance = SeveranceReaction.siblingStance(sibling.life().personality().temperament());
             sibling.getLookControl().setLookAt(child, 30, 30);
-            sibling.forceReaction(stance.rebuffFace(), "", FaceTier.Tier.LONG);
-            sibling.beat("sibling_rebuff", stance.rebuffFace(), "");
+            sibling.forceReaction(stance.rebuffFace(), "", FaceRules.Tier.LONG);
+            sibling.beat("sibling_rebuff", "");
             watch(sibling, parent, child, stance.rebuffFace(), now);
         }
     }
@@ -439,8 +439,8 @@ public final class DrivenOut extends Goal implements MotorOwner {
             sibling.getLookControl().setLookAt(entity, 30, 30);
             watch(sibling, parent, entity, face, now);
             // Its line follows the one leaving on the shared speech clock (the turn's own line would otherwise swallow it).
-            sibling.showWithDeferredLine(clip, clipTicks, face, line, FaceTier.Tier.LONG, SAY_PRIORITY, said -> {
-                sibling.beat("sibling_cry", face, said.spoken() ? line : "");
+            sibling.showWithDeferredLine(clip, clipTicks, face, line, FaceRules.Tier.LONG, SAY_PRIORITY, said -> {
+                sibling.beat("sibling_cry", said.spoken() ? line : "");
                 GameplayLog.event(sibling, "family", "driven out sibling cry tick={} event={} stance={} holdEnd={} spoken={}",
                         said.tick() < 0 ? "none" : said.tick(), line, stance, said.holdEnd(), said.spoken());
             });
@@ -460,7 +460,7 @@ public final class DrivenOut extends Goal implements MotorOwner {
             entity.getLookControl().setLookAt(target, 30, 30);
             // One stance for the whole severance, topped up as its hold lapses: an ordinary beat, so the child's turn and the sibling's
             // own reaction (a clip or a LONG beat) still replace it, and no bound hold can swallow them.
-            if (watchFace != null) entity.showReaction(watchFace, "", FaceTier.Tier.MEDIUM);
+            if (watchFace != null) entity.showReaction(watchFace, "", FaceRules.Tier.MEDIUM);
             return;
         }
         // A terminal tick can end the order before the selector clears this goal.
@@ -499,8 +499,8 @@ public final class DrivenOut extends Goal implements MotorOwner {
                     GameplayLog.event(sibling, "family", "driven out sibling parts child={} stance={}", entity.getUUID(), stance);
                 } else {
                     String face = stance.detachedAfterFace();
-                    sibling.forceReaction(face, "", FaceTier.Tier.MEDIUM);
-                    sibling.beat("sibling_part_detached", face, "");
+                    sibling.forceReaction(face, "", FaceRules.Tier.MEDIUM);
+                    sibling.beat("sibling_part_detached", "");
                     GameplayLog.event(sibling, "family", "driven out sibling detached child={} stance={}", entity.getUUID(), stance);
                 }
             }
@@ -527,7 +527,7 @@ public final class DrivenOut extends Goal implements MotorOwner {
                 SurfaceApproach.stopWalking(entity);
                 entity.getLookControl().setLookAt(parent, 30, 30);
                 if (stepInAction == null) stepInDeadline = now + STEPIN_WALK_CAP;
-                if (watchFace != null) entity.showReaction(watchFace, "", FaceTier.Tier.MEDIUM);
+                if (watchFace != null) entity.showReaction(watchFace, "", FaceRules.Tier.MEDIUM);
                 return;
             }
             if (now > stepInDeadline) { endStepIn("walk_timeout"); return; }
@@ -556,7 +556,7 @@ public final class DrivenOut extends Goal implements MotorOwner {
                 if (!entity.motor().run(this, walk)) { endStepIn("walk_refused"); return; }
                 stepInAction = walk;
             }
-            if (watchFace != null) entity.showReaction(watchFace, "", FaceTier.Tier.MEDIUM);
+            if (watchFace != null) entity.showReaction(watchFace, "", FaceRules.Tier.MEDIUM);
             return;
         }
         if (stepIn == StepIn.PLEADING) {
@@ -568,20 +568,20 @@ public final class DrivenOut extends Goal implements MotorOwner {
                     var t = entity.life().personality().temperament();
                     var beat = SeveranceReaction.siblingStepInPlea(t);
                     watchFace = beat.face();
-                    entity.forceReaction(beat.clip(), beat.face(), "", FaceTier.Tier.LONG);
+                    entity.forceReaction(beat.clip(), beat.face(), "", FaceRules.Tier.LONG);
                     var kin = SpeciesLife.siblingKin(entity, child);
                     String line = SpeechAddress.sibling(beat.line(), kin);
                     boolean spoken = entity.speakCue(line, SeveranceReaction.speechStyle(t), SAY_PRIORITY);
-                    entity.beat(beat.beat(), beat.face(), spoken ? line : "");
+                    entity.beat(beat.beat(), spoken ? line : "");
                     pleaSpokenAt = now;
                     stepInDeadline = now + STEPIN_PLEA_CAP;
                     GameplayLog.event(entity, "family", "driven out sibling stepped in child={} parent={} distance={} clip={} spoken={} kin={}",
                             child.getUUID(), parent.getUUID(), Math.round(entity.distanceTo(parent) * 100) / 100.0, beat.clip().id(), spoken, kin);
                 } else if (watchFace != null) {
-                    entity.showReaction(watchFace, "", FaceTier.Tier.MEDIUM);
+                    entity.showReaction(watchFace, "", FaceRules.Tier.MEDIUM);
                 }
             } else if (watchFace != null) {
-                entity.showReaction(watchFace, "", FaceTier.Tier.MEDIUM);
+                entity.showReaction(watchFace, "", FaceRules.Tier.MEDIUM);
             }
             return;
         }
@@ -609,7 +609,7 @@ public final class DrivenOut extends Goal implements MotorOwner {
                 SurfaceApproach.stopWalking(entity);
                 entity.getLookControl().setLookAt(parent, 30, 30);
             }
-            if (watchFace != null) entity.showReaction(watchFace, "", FaceTier.Tier.MEDIUM);
+            if (watchFace != null) entity.showReaction(watchFace, "", FaceRules.Tier.MEDIUM);
         }
     }
 

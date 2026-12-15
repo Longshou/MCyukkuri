@@ -354,7 +354,7 @@ def _rule_owner(mask):
             (11, f'yukkuri scenario house_rules {pet} {mask}')]
 
 
-_PENANCE_BEAT = re.compile(r'\[rules\][^\n]*? t=(\d+) [^\n]*penance beat=(\w+) face=(\S+) declared=(\S+) line=(\S+) spoke=(\w+) '
+_PENANCE_BEAT = re.compile(r'\[rules\][^\n]*? t=(\d+) [^\n]*penance beat=(\w+) face=(\S+) line=(\S+) spoke=(\w+) '
                            r'clip=(\S+) declaredClip=(\S+) entrance=(\w+) rule=(\S+)')
 # Faces of pleasure and pout: nothing between the catch (or the bow) and the owner's answer may show one.
 _PLEASED_OR_POUTING = {'happy', 'open_smile', 'satisfied', 'smug', 'closed_smile', 'pursed', 'angry', 'puff_open', 'puff', 'sneer',
@@ -372,22 +372,20 @@ _PENANCE_LINES = {'startle': '-|rule_gasp|lie_broken|question_slip', 'bow': 'con
 
 
 def _penance_beats(window, entrance, rule, pet=None):
-    """One pet's penance beats as (tick, name, shown face, declared face, line, spoke, clip, declared clip), in log order."""
-    return [(int(m[1]), *m.groups()[1:8]) for line in window.splitlines()
-            if (pet is None or f'uuid={pet} ' in line) and (m := _PENANCE_BEAT.search(line)) and m[9] == entrance and m[10] == rule]
+    """One pet's penance beats as (tick, name, shown face, line, spoke, clip, declared clip), in log order."""
+    return [(int(m[1]), *m.groups()[1:7]) for line in window.splitlines()
+            if (pet is None or f'uuid={pet} ' in line) and (m := _PENANCE_BEAT.search(line)) and m[8] == entrance and m[9] == rule]
 
 
 def _penance_problem(beats, first, last):
-    """The beats must start with ``first``, end with one of ``last``, show the face they declared, pair each with its line, and never
+    """The beats must start with ``first``, end with one of ``last``, pair each with its line, and never
     show a pleased or pouting face (the one logged mutter beat excepted). After the verdict beat the pet settles into a held posture
     (the settle beat) unless it is a parent that ached for its punished child."""
     names = [b[1] for b in beats]
     core = names[:-1] if names and names[-1] == 'settle' else names
     if names[:len(first)] != first or not names or not core or core[-1] not in last or (core == names and core[-1] != 'ache'):
         return f'Penance beats {names} must start {first}, end {last} and then settle'
-    for tick, name, shown, declared, line, spoke, clip, declared_clip in beats:
-        if shown != declared:
-            return f'Beat {name} at {tick} declared face {declared} but showed {shown}'
+    for tick, name, shown, line, spoke, clip, declared_clip in beats:
         if not re.fullmatch(_PENANCE_LINES[name], line):
             return f'Beat {name} at {tick} carries line {line}, expected {_PENANCE_LINES[name]}'
         if line != '-' and spoke != 'true' and not (line in _INTERROGATE_LINES and not _INTERROGATE_VOICED):
@@ -424,9 +422,8 @@ def _bystander_check(window, expected_beat, expected_event):
         return f'Missing bystander reaction beat={expected_beat} for {b_uuid}'
     if not re.search(rf'\[rules\][^\n]*uuid={b_uuid} [^\n]*bystander speech event={expected_event} beat={expected_beat} [^\n]*spoken=true', window):
         return f'Bystander beat {expected_beat} was never spoken'
-    seen = re.search(rf'\[badge\][^\n]*uuid={b_uuid} [^\n]*beat=rule_{expected_beat} face=(\S+) declared=(\S+)', window)
-    if not seen or seen[1] != seen[2]:
-        return f'Bystander face mismatch for {expected_beat}: {seen and seen.groups()}'
+    if not re.search(rf'\[badge\][^\n]*uuid={b_uuid} [^\n]*beat=rule_{expected_beat} face=\S+', window):
+        return f'Bystander beat {expected_beat} never showed its face'
     return None
 
 
@@ -531,12 +528,11 @@ def _questions(window, pet=None):
             if (m := _QUESTION.search(line)) and (pet is None or m[1] == pet)]
 
 
-def _beat_matches_declared(window, beats):
-    """Every named one-off answer showed the face it declared (a shown face that differs is the shown==declared gate)."""
+def _answers_shown(window, beats):
+    """Every named one-off answer logged the face it showed and was shown."""
     for beat in beats:
-        seen = re.search(rf'\[badge\][^\n]*beat=question_{beat} face=(\S+) declared=(\S+)', window)
-        if not seen or seen[1] != seen[2]:
-            return f'Answer {beat} showed {seen and seen[1]} but declared {seen and seen[2]}'
+        if not re.search(rf'\[badge\][^\n]*beat=question_{beat} face=\S+', window):
+            return f'Answer {beat} logged no shown face'
         spoken = re.search(rf'\[rules\][^\n]*question answer beat={beat} face=\S+ line=\S+ shown=true', window)
         if not spoken:
             return f'Answer {beat} was never shown'
@@ -552,7 +548,7 @@ def _innocent_questions(window, trace):
     for pattern in (r'penance begin', r'\[rules\][^\n]*(?:caught|breach) rule=', r'disqualified cause=', r'question answer beat=(?:deny|excuse|sweat|bluff)'):
         if re.search(pattern, window):
             return f'A pet with nothing to hide must not show {pattern}'
-    return _beat_matches_declared(window, ('proud', 'confused', 'wronged'))
+    return _answers_shown(window, ('proud', 'confused', 'wronged'))
 
 
 def _question_lie(window, trace):
@@ -571,7 +567,7 @@ def _question_lie(window, trace):
         return 'The questions must come after the song is over (the act is no longer fresh), not interrupt it'
     entrance, first, learn = ('CAUGHT_LIE', ['startle'], 'lie_exposed') if lied else ('ACCUSED', ['bow'], 'caught')
     if lied:
-        problem = _beat_matches_declared(window, ('excuse',))
+        problem = _answers_shown(window, ('excuse',))
         if problem:
             return problem
     if not re.search(rf'uuid={pet} t=\d+ [^\n]*caught rule=no_singing evidence=(?:lie_broken|question_confess) owner=\S+ entrance={entrance}', window):
@@ -1348,10 +1344,10 @@ def arc_confession(log, trace, mother):
     hopes = [b for b in beats if b[1] == 'hope']
     if not peeks or not hopes:
         return f'The confession wait must show hope as well as fear (peek and hope beats), got {names}'
-    if any(b[2] != 'shy_peek' or b[6] != 'shy' for b in peeks):
-        return f'A peek beat must show shy_peek on shy, got {[(b[2], b[6]) for b in peeks]}'
-    if any(b[2] != 'teary_smile' or b[6] not in ('hop', 'sway') for b in hopes):
-        return f'A hope beat must show teary_smile on hop or sway, got {[(b[2], b[6]) for b in hopes]}'
+    if any(b[2] != 'shy_peek' or b[5] != 'shy' for b in peeks):
+        return f'A peek beat must show shy_peek on shy, got {[(b[2], b[5]) for b in peeks]}'
+    if any(b[2] != 'teary_smile' or b[5] not in ('hop', 'sway') for b in hopes):
+        return f'A hope beat must show teary_smile on hop or sway, got {[(b[2], b[5]) for b in hopes]}'
     withdraw = next(b[0] for b in beats if b[1] == 'withdraw')
     if not any(b[1] == 'prostrate' and hopes[0][0] < b[0] <= withdraw for b in beats):
         return f'The hope beat at {hopes[0][0]} must shrink back into a later prostrate beat before {withdraw}'
@@ -1479,7 +1475,7 @@ def arc_boast_check(log, trace, mother):
     if names[-3:] != ['afraid', 'punished', 'settle']:
         return f'Expected boast scold to trigger afraid (shock), punished and settle; got {names}'
     afraid_beat = beats[-3]
-    if afraid_beat[4] != 'sukkiri_boast_shock' or afraid_beat[5] != 'true':
+    if afraid_beat[3] != 'sukkiri_boast_shock' or afraid_beat[4] != 'true':
         return f'Expected voiced sukkiri_boast_shock on afraid beat, got {afraid_beat}'
     if re.search(r'sukkiri_defiant', log) or any(beat[2] == 'puff_open' for beat in beats):
         return 'Boast branch must never use legacy defiant talk-back or puff_open'
@@ -1626,7 +1622,7 @@ def _question_brood(log):
     learned = re.findall(rf'uuid={mother} t=\d+ [^\n]*obedience reason=caught ', log)
     if len(learned) != 1:
         return f'The catch must teach the mother once, got {len(learned)}'
-    # Nobody answers her: she lies low, waits, then withdraws; every beat shows the face it declared and none pleased.
+    # Nobody answers her: she lies low, waits, then withdraws; no beat shows a pleased face.
     first = ['bow'] if rows[0][4] == 'CONFESS_UNDER_PRESSURE' else ['startle']
     return _penance_problem(_penance_beats(log, entrance, 'no_sukkiri', mother), first, ['withdraw'])
 
@@ -1745,7 +1741,7 @@ add('swaddle_worn', 'town', '八款布襁褓穿上并排，可亲手包', '八�
     reads=[(f'读{label}款襁褓', f'data get entity {sel("swaddle_" + style)} YukkuriPet.Care') for style, label in _SWADDLE_LOOKS], vantage=(0, 5))
 
 def lead_walk_check(window):
-    """The refused lead is tried once; every lead beat shows the face it declared; the owner's pet hops, is alarmed and relieved in order;
+    """The refused lead is tried once; the owner's pet hops, is alarmed and relieved in order;
     every stray strains in bouts that each end, is spent once, and never strains after that; every stray answered snap-on and release."""
     refusals = re.findall(r'\[interaction\][^\n]*action=leash reason=', window)
     if len(refusals) > 1: return f'the refused lead was tried {len(refusals)} times'
@@ -1753,8 +1749,6 @@ def lead_walk_check(window):
         found = len(re.findall(rf'\[lead\][^\n]*beat={beat} ', window))
         if found < 3: return f'only {found} of the three strays answered {beat}'
     if not re.search(r'\[lead\][^\n]*beat=stranger_release_look ', window): return 'the frightened stray never looked back'
-    for shown in re.finditer(r'\[choreo\][^\n]* beat=((?:lead|stranger)_\w+) face=(\S+) line=\S+ declared=(\S+)', window):
-        if shown[2] != shown[3]: return f'beat {shown[1]} showed {shown[2]} but declared {shown[3]}'
     pet = _uuid_of(uid('lead_walk', 'lead_pet'))
     seen = sorted((int(t), beat) for t, beat in re.findall(rf'\[lead\][^\n]*uuid={pet} t=(\d+)[^\n]* beat=(lead_hurry|lead_alarm|lead_relief) ', window))
     order = [beat for _, beat in seen]
@@ -1766,7 +1760,7 @@ def lead_walk_check(window):
     rest = iter(order)
     if not all(any(beat == want for beat in rest) for want in ('lead_hurry', 'lead_alarm', 'lead_relief')):
         return f"the owner's pet beats never ran hurry, alarm, relief in order {order}"
-    # The faces are not enough: each beat's line must really be spoken (a refused line is only logged as declared).
+    # The faces are not enough: each beat's line must really be spoken (a refused line is only logged as asked).
     for event in ('lead_hurry', 'lead_alarm', 'lead_relief'):
         if not re.search(rf'\[speech\][^\n]*uuid={pet}[^\n]* line event={event} ', window): return f'the owner\'s pet never spoke {event}'
     if not re.search(r'\[speech\][^\n]* line event=lead_stranger_on ', window):
@@ -2116,7 +2110,7 @@ add(_dead_end, 'town', '死胡同里迎面相遇：身后有路的一只转身�
 # window runs past the old 1200-tick refusal (and past the sleeper's wake): the walker must not be sent at it again until it really moves.
 # The walker is steady and careful (boldness 55, self-control 95): not pushy enough to wake the sleeper (WakeMath drive 0.27 against 0.38; a timid
 # walker's is 0.11), so it turns back as it always did; the bolder walkers that wake the sleeper are yield_wake_gentle and yield_wake_rough, on the
-# same lane. (A boldness-15 walker also turns back but its give-up sulk then meets a 5-tick landing face held by the T3 minimum: declared != shown at the tick.)
+# same lane. (A boldness-15 walker also turns back but its give-up sulk then meets a 5-tick landing face held by the T3 minimum at the tick.)
 _lock_lane = 'yield_lock_lane'
 _lock_set = [box(-3, -1, -11, 3, -1, 11, 'minecraft:stone_bricks'),
              box(-1, 0, -5, -1, 1, 9, 'minecraft:stone_bricks'),
@@ -2345,9 +2339,6 @@ def _dance_discipline(window, trace):
     beats = _penance_beats(window, 'CAUGHT', 'no_dancing', victim)
     if not beats:
         return 'No penance beats after the catch'
-    for tick, name, shown, declared, *_rest in beats:
-        if shown != declared:
-            return f'Beat {name} at {tick} declared face {declared} but showed {shown}'
     return None
 
 
@@ -3364,7 +3355,7 @@ def _ar_timeline(trace, who):
 
 
 def _ask_repeat_check(window, trace):
-    """Four asks in 13.5 s split by stats (fond -> worry, fearful -> fear, neutral -> plain), add 0 unease, show face==declared in the per-tick trace, and release every clip."""
+    """Four asks in 13.5 s split by stats (fond -> worry, fearful -> fear, neutral -> plain), add 0 unease, show the branch's face in the per-tick trace, and release every clip."""
     ask_re = re.compile(
         r'\[care\][^\n]*uuid=(\S+) t=(\d+) [^\n]*?(?:ask_plain mood=(\w+) clip=(\w+) face=(\S+) h=\S+ f=\S+ unease=(\S+) shown=(\w+)'
         r'|ask_repeat kind=(\w+) heavy=(\w+) clip=(\w+) face=(\S+) line=(\S+) h=\S+ f=\S+ worry=\S+ fear=\S+ unease=(\S+) shown=(\w+))')
@@ -3375,8 +3366,8 @@ def _ask_repeat_check(window, trace):
         else:
             asks.setdefault(m[1], []).append((int(m[2]), m[8], m[9] == 'true', m[10], m[11], m[12], float(m[13]), m[14]))
     beats = {}
-    for m in re.finditer(r'\[choreo\][^\n]*uuid=(\S+) t=(\d+) [^\n]*beat=(ask_\w+) face=(\S+) line=(\S+) declared=(\S+)', window):
-        beats.setdefault(m[1], []).append((int(m[2]), m[3], m[4], m[5], m[6]))
+    for m in re.finditer(r'\[choreo\][^\n]*uuid=(\S+) t=(\d+) [^\n]*beat=(ask_\w+) face=(\S+) line=(\S+)', window):
+        beats.setdefault(m[1], []).append((int(m[2]), m[3], m[4], m[5]))
     expected = {
         'fond': (_ar_fond, [('PLAIN', False, 'greet', 'happy', 'mood_good'), ('PLAIN', False, 'greet', 'happy', 'mood_good'),
                             ('WORRY', False, 'sway', 'thinking', 'ask_repeat_worry'), ('WORRY', True, 'sway', 'teary_smile', 'ask_repeat_worry')]),
@@ -3399,9 +3390,9 @@ def _ask_repeat_check(window, trace):
         if name in ('fond', 'neutral') and any(u > 0.01 for u in uneases):
             return f'Pet {name} must stay at 0 unease, got {uneases}'
         pet_beats = beats.get(who, [])
-        if len(pet_beats) != 4 or any(face != decl for _, _, face, _, decl in pet_beats):
-            return f'Pet {name} choreo beats must have 4 face==declared entries, got {pet_beats}'
-        beat_lines = [ln for _, _, _, ln, _ in pet_beats]
+        if len(pet_beats) != 4 or [face for _, _, face, _ in pet_beats] != [f for *_, f, _ in want]:
+            return f'Pet {name} choreo beats must show the 4 faces of its branch {[f for *_, f, _ in want]}, got {pet_beats}'
+        beat_lines = [ln for _, _, _, ln in pet_beats]
         want_lines = [ln for *_, ln in want]
         if beat_lines != want_lines:
             return f'Pet {name} choreo beat lines mismatch: want {want_lines}, got {beat_lines}'

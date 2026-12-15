@@ -2,7 +2,7 @@ package io.github.longshou.mcyukkuri.interaction;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.interaction.WheelWaitMath.AfterQuestion;
 import io.github.longshou.mcyukkuri.interaction.WheelWaitMath.Beat;
 import io.github.longshou.mcyukkuri.interaction.WheelWaitMath.Closing;
@@ -202,7 +202,7 @@ public final class WheelWait {
         long now = body.level().getGameTime();
         if (body.isCommandPlaying()) body.playAction("idle");
         String face = WheelWaitMath.openingFace(subject);
-        if (!face.isEmpty()) body.showReaction(face, "", FaceTier.Tier.SHORT);
+        if (!face.isEmpty()) body.showReaction(face, "", FaceRules.Tier.SHORT);
         GameplayLog.event(body, "interaction", "wheel_wait attending after={} deferred={} player={}",
                 now - beganAt, deferred.isEmpty() ? "none" : deferred, playerId);
     }
@@ -235,7 +235,7 @@ public final class WheelWait {
             phase = Phase.QUESTIONED;
             var beat = WheelWaitMath.questionBeat(subject);
             boolean shown = body.showReaction(beat.clip(), beat.face(), beat.line(),
-                    beat.clip().durationTicks(), FaceTier.Tier.SHORT, p);
+                    beat.clip().durationTicks(), FaceRules.Tier.SHORT, p);
             GameplayLog.event(body, "interaction",
                     "wheel_wait phase=question role={} waited={} face={} clip={} line={} shown={} player={}",
                     subject.role(), waited, beat.face(), beat.clip().id(), beat.line(), shown, playerId);
@@ -258,7 +258,7 @@ public final class WheelWait {
         if (WheelWaitMath.afterQuestion(subject) == AfterQuestion.WANDER_OFF) {
             var beat = WheelWaitMath.leaveBeat(subject);
             int hesitate = Math.max(30, beat.clip().durationTicks());
-            boolean shown = body.showReaction(beat.clip(), beat.face(), beat.line(), hesitate, FaceTier.Tier.SHORT, p);
+            boolean shown = body.showReaction(beat.clip(), beat.face(), beat.line(), hesitate, FaceRules.Tier.SHORT, p);
             int ask = WheelWaitMath.departureDistance(subject);
             departureStand = null;
             for (int d = ask; d >= 2 && departureStand == null; d--)
@@ -299,7 +299,7 @@ public final class WheelWait {
             departureStarted = true;
             var beat = WheelWaitMath.leaveBeat(subject);
             boolean shown = body.showReaction(YukkuriAction.WALK_LOOK_BACK, beat.face(), "",
-                    Math.max(40, beat.clip().durationTicks()), FaceTier.Tier.SHORT, p);
+                    Math.max(40, beat.clip().durationTicks()), FaceRules.Tier.SHORT, p);
             GameplayLog.event(body, "interaction", "wheel_wait leaving stand={} face={} shown={} player={}",
                     GameplayLog.at(departureStand), beat.face().isEmpty() ? "rest" : beat.face(), shown, playerId);
         }
@@ -326,7 +326,7 @@ public final class WheelWait {
         var beat = WheelWaitMath.closingBeat(subject, when);
         int ticks = Math.max(30, beat.clip().durationTicks());
         var p = player();
-        boolean shown = body.showReaction(beat.clip(), beat.face(), beat.line(), ticks, FaceTier.Tier.SHORT, p);
+        boolean shown = body.showReaction(beat.clip(), beat.face(), beat.line(), ticks, FaceRules.Tier.SHORT, p);
         GameplayLog.event(body, "interaction",
                 "wheel_wait closing kind={} face={} clip={} ticks={} shown={} reason={} waited={} player={}",
                 when, beat.face().isEmpty() ? "rest" : beat.face(), beat.clip().id(), ticks, shown, reason, waited, playerId);

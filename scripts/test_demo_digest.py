@@ -58,9 +58,9 @@ def sourced_log():
         st(70, A, 'neutral', 'idle'), st(70, B, 'neutral', 'idle'),
         trace(START + 70, A, 'fs', **{'from': 'presenter', 'id': 'idle', 'face': 'neutral'}),
         # 100: a semantic performance (row, its call site) -> droop with teary; the line comes with it.
-        trace(START + 100, A, 'pf', sem='fear.cower', row='fear_tremble_teary_short', shown=True,
+        trace(START + 100, A, 'pf', sem='fear.cower', row='fear_tremble_afraid_short', shown=True,
               facts=dict(line='rule_yield', stage='adult', state='', band='', witnessed=None, relation='', capability=[]), at=at),
-        trace(START + 100, A, 'fs', **{'from': 'row', 'id': 'fear_tremble_teary_short', 'face': 'teary'}),
+        trace(START + 100, A, 'fs', **{'from': 'row', 'id': 'fear_tremble_afraid_short', 'face': 'teary'}),
         st(100, A, 'teary', 'droop'),
         speech(A, START + 100, 'rule_yield', START + 160),
         trace(START + 100, A, 'ev', cat='speech', msg='line event=rule_yield line=reimu.adult.rule_yield key=dialogue.mcyukkuri.'
@@ -144,7 +144,7 @@ class DigestTests(unittest.TestCase):
 
     def test_row_moment_carries_semantic_when_hold_and_call_site(self):
         m = next(m for m in self.digest['moments'] if m['kind'] == 'face' and m['tick'] == 100 and m['actor'] == 'A')
-        self.assertEqual((m['from'], m['id'], m['sem'], m['event']), ('row', 'fear_tremble_teary_short', 'fear.cower', 'rule_yield'))
+        self.assertEqual((m['from'], m['id'], m['sem'], m['event']), ('row', 'fear_tremble_afraid_short', 'fear.cower', 'rule_yield'))
         self.assertEqual(m['clip_start'], 'start')
         self.assertIsNone(m['when'])  # the unconditional row
         self.assertEqual(m['hold']['tier'], 'SHORT')

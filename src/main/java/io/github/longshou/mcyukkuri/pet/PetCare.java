@@ -1,6 +1,6 @@
 package io.github.longshou.mcyukkuri.pet;
 
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
 import io.github.longshou.mcyukkuri.mind.Sweetness;
@@ -253,8 +253,8 @@ public final class PetCare {
             String line = repeat.event();
             // Timed clip via MindLife.perform: releases back to idle after the clip's own duration; adds 0 unease.
             animal.mind().perform(repeat.clip().id(), repeat.clip().durationTicks());
-            boolean shown = animal.showReaction(repeat.face(), line, FaceTier.Tier.MEDIUM);
-            if (shown) animal.beat("ask_repeat_" + repeat.kind().name().toLowerCase(Locale.ROOT), repeat.face(), line);
+            boolean shown = animal.showReaction(repeat.face(), line, FaceRules.Tier.MEDIUM);
+            if (shown) animal.beat("ask_repeat_" + repeat.kind().name().toLowerCase(Locale.ROOT), line);
             GameplayLog.event(animal, "care", "ask_repeat kind={} heavy={} clip={} face={} line={} h={} f={} worry={} fear={} unease={} shown={} player={}",
                     repeat.kind(), repeat.heavy(), repeat.clip().id(), repeat.face(), line,
                     round2(damp.hBefore()), round2(damp.fBefore()), round2(AskRepeat.worryScore(subject)), round2(AskRepeat.fearScore(subject)),
@@ -269,8 +269,8 @@ public final class PetCare {
         var clip = bad ? YukkuriAction.DROOP : good ? YukkuriAction.GREET : YukkuriAction.LOOK_AROUND;
         animal.mind().perform(clip.id(), clip.durationTicks());
         boolean shown = good ? Performances.play(animal, "joy.mood_answer", Facts.of("mood_" + mood))
-                : animal.showReaction(face, "mood_" + mood, FaceTier.Tier.MEDIUM);
-        if (shown) animal.beat("ask_plain", face, "mood_" + mood);
+                : animal.showReaction(face, "mood_" + mood, FaceRules.Tier.MEDIUM);
+        if (shown) animal.beat("ask_plain", "mood_" + mood);
         GameplayLog.event(animal, "care", "ask_plain mood={} clip={} face={} h={} f={} unease={} shown={} player={}",
                 mood, clip.id(), face, round2(damp.hBefore()), round2(damp.fBefore()), round2(animal.mind().unease()), shown, owner);
         if (fresh && temperament.is(Gate.CLEVER)) player.displayClientMessage(Component.translatable("pet.mcyukkuri.ask.mood." + mood, animal.getDisplayName()), true);

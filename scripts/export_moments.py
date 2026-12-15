@@ -1,5 +1,5 @@
 """Export presentation rows, the face hold bands (holds.json), the body-state overrides and the fit table (presentation_fit.json:
-face tags and intensity, clip fit classes, entry causes and the transition rules, read by PresentationFit); --check validates
+face tags and intensity, clip fit classes, entry causes and the transition rules, read by PresentationFit and FaceRules); --check validates
 references and byte-for-byte freshness."""
 import argparse
 import json
@@ -142,9 +142,10 @@ def validate_holds(data):
         if band['tail'] <= 0:
             raise ValueError(f'holds {name}: tail must be positive')
         previous = band['hi']
-    struck = data['struck']
-    if not 10 <= struck['lo'] < struck['hi']:
-        raise ValueError('holds struck: lo must be at least the 10-tick floor a face needs to read, below hi')
+    for name in ('struck', 'flinch'):
+        band = data[name]
+        if not 10 <= band['lo'] < band['hi']:
+            raise ValueError(f'holds {name}: lo must be at least the 10-tick floor a face needs to read, below hi')
     fade = data['fade']
     if not 0 < fade['share'] <= 1 or not 0 < fade['min'] <= fade['max']:
         raise ValueError('holds fade: share in (0,1], 0 < min <= max')

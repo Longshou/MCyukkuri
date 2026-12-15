@@ -3,7 +3,7 @@ package io.github.longshou.mcyukkuri.pet.rules;
 import io.github.longshou.mcyukkuri.badge.BadgeConduct;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.interaction.WheelWait;
@@ -322,7 +322,7 @@ public final class Conscience {
         pet.getLookControl().setLookAt(owner, 30, 30);
         var lineDone = new boolean[1];
         boolean shown = pet.showWithDeferredLine(beat.action(), beat.ticks(), beat.face(), line,
-                FaceTier.Tier.ofTicks(beat.ticks()), 2, said -> {
+                FaceRules.Tier.ofTicks(beat.ticks()), 2, said -> {
                     lineDone[0] = true;
                     GameplayLog.event(pet, "rules", "rule reaction speech beat={} event={} tick={} holdEnd={} spoken={}",
                             beat.name(), line, said.tick() < 0 ? "none" : said.tick(), said.holdEnd(), said.spoken());
@@ -338,7 +338,7 @@ public final class Conscience {
             }
             return;
         }
-        pet.pet().expectBeat("rule_" + beat.name(), beat.face(), beat.event(), beat.name());
+        pet.pet().expectBeat("rule_" + beat.name(), beat.event(), beat.name());
         GameplayLog.event(pet, "rules", "rule reaction rule={} change={} beat={} face={} line={} shown=true waited={}",
                 answer.rule().key(), answer.change(), beat.name(), beat.face(), beat.event(), waited);
         var glance = answer.partner();
@@ -396,7 +396,7 @@ public final class Conscience {
         holdRuleAnswer(focus, beat.ticks() + 15);
         pet.getLookControl().setLookAt(focus, 30, 30);
         boolean shown = pet.showWithDeferredLine(beat.action(), beat.ticks(), beat.face(), line,
-                FaceTier.Tier.ofTicks(beat.ticks()), 2, said -> GameplayLog.event(pet, "rules",
+                FaceRules.Tier.ofTicks(beat.ticks()), 2, said -> GameplayLog.event(pet, "rules",
                         "rule witness speech beat={} event={} tick={} holdEnd={} spoken={} target={}",
                         beat.name(), line, said.tick() < 0 ? "none" : said.tick(), said.holdEnd(), said.spoken(), target.getUUID()));
         if (!shown) {
@@ -410,7 +410,7 @@ public final class Conscience {
             }
             return;
         }
-        pet.pet().expectBeat("rule_" + beat.name(), beat.face(), beat.event(), beat.name());
+        pet.pet().expectBeat("rule_" + beat.name(), beat.event(), beat.name());
         GameplayLog.event(pet, "rules", "rule witness rule={} change={} beat={} face={} line={} shown=true target={}",
                 rule.key(), change, beat.name(), beat.face(), beat.event(), target.getUUID());
         if (beat.toward()) {
@@ -430,7 +430,7 @@ public final class Conscience {
         LivingEntity focus = look != null && look.isAlive() ? look : owner;
         if (focus != null) pet.getLookControl().setLookAt(focus, 30, 30);
         String line = BadgeSocial.reactionLine(pet, beat.event(), owner);
-        boolean shown = pet.showWithDeferredLine(beat.action(), beat.ticks(), beat.face(), line, FaceTier.Tier.SHORT, 2,
+        boolean shown = pet.showWithDeferredLine(beat.action(), beat.ticks(), beat.face(), line, FaceRules.Tier.SHORT, 2,
                 said -> GameplayLog.event(pet, "rules", "hold speech rule={} beat={} event={} spoken={}",
                         rule.key(), beat.name(), line, said.spoken()));
         GameplayLog.event(pet, "rules", "hold reaction rule={} beat={} face={} line={} shown={}",
@@ -511,7 +511,7 @@ public final class Conscience {
         holdRuleAnswer(firstFocus, beat.ticks() + 15);
         pet.getLookControl().setLookAt(firstFocus, 30, 30);
         boolean shown = pet.showWithDeferredLine(beat.action(), beat.ticks(), beat.face(), line,
-                FaceTier.Tier.ofTicks(beat.ticks()), 2, said -> GameplayLog.event(pet, "rules",
+                FaceRules.Tier.ofTicks(beat.ticks()), 2, said -> GameplayLog.event(pet, "rules",
                         "bystander speech event={} beat={} line={} tick={} holdEnd={} spoken={} target={}",
                         eventName, beat.name(), line, said.tick() < 0 ? "none" : said.tick(), said.holdEnd(), said.spoken(), target.getUUID()));
         if (!shown) {
@@ -525,7 +525,7 @@ public final class Conscience {
             }
             return;
         }
-        pet.pet().expectBeat("rule_" + beat.name(), beat.face(), beat.event(), beat.name());
+        pet.pet().expectBeat("rule_" + beat.name(), beat.event(), beat.name());
         GameplayLog.event(pet, "rules", "bystander reaction event={} rule={} beat={} face={} line={} shown=true target={}",
                 eventName, rule == null ? "-" : rule.key(), beat.name(), beat.face(), beat.event(), target.getUUID());
         if (beat.toward() && firstFocus != owner) {
@@ -882,7 +882,7 @@ public final class Conscience {
         holdRuleAnswer(owner, reply.ticks() + 20);
         pet.getLookControl().setLookAt(owner, 30, 30);
         String line = BadgeSocial.reactionLine(pet, reply.event(), owner);
-        boolean shown = pet.showWithDeferredLine(reply.clip(), reply.ticks(), reply.face(), line, FaceTier.Tier.ofTicks(reply.ticks()), 2,
+        boolean shown = pet.showWithDeferredLine(reply.clip(), reply.ticks(), reply.face(), line, FaceRules.Tier.ofTicks(reply.ticks()), 2,
                 said -> GameplayLog.event(pet, "rules", "question speech beat={} event={} tick={} holdEnd={} spoken={}",
                         reply.name(), line, said.tick() < 0 ? "none" : said.tick(), said.holdEnd(), said.spoken()));
         if (!shown && waited < ANSWER_PATIENCE) {
@@ -890,7 +890,7 @@ public final class Conscience {
             return;
         }
         GameplayLog.event(pet, "interrogation", "answer latency={} beat={} shown={}", now() - askedAt, reply.name(), shown);
-        if (shown) pet.pet().expectBeat("question_" + reply.name(), reply.face(), reply.event(), reply.name());
+        if (shown) pet.pet().expectBeat("question_" + reply.name(), reply.event(), reply.name());
         GameplayLog.event(pet, "rules", "question answer beat={} face={} line={} shown={} waited={} owner={}",
                 reply.name(), reply.face(), reply.event(), shown, waited, owner.getUUID());
     }

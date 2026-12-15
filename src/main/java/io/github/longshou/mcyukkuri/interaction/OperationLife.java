@@ -1,6 +1,6 @@
 package io.github.longshou.mcyukkuri.interaction;
 
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
@@ -246,8 +246,8 @@ public final class OperationLife {
                 p.boldness(), p.selfControl(), entity.body().weak(), pinElapsed));
         if (outcome.relief() > 0) entity.mind().add(-outcome.relief(), "pin_removed");
         var clip = YukkuriAction.byId(outcome.clip()).orElse(null);
-        if (clip != null) entity.showReaction(clip, outcome.face(), outcome.line(), clip.durationTicks(), FaceTier.Tier.MEDIUM, actor);
-        else entity.showReaction(outcome.face(), outcome.line(), FaceTier.Tier.MEDIUM, actor);
+        if (clip != null) entity.showReaction(clip, outcome.face(), outcome.line(), clip.durationTicks(), FaceRules.Tier.MEDIUM, actor);
+        else entity.showReaction(outcome.face(), outcome.line(), FaceRules.Tier.MEDIUM, actor);
         GameplayLog.event(entity,"interaction","pin extracted; actor={} reaction={} face={} line={} relief={}",
                 actor.getUUID(),outcome.kind(),outcome.face(),outcome.line().isEmpty()?"none":outcome.line(),outcome.relief());
     }
@@ -503,17 +503,17 @@ public final class OperationLife {
         }
         rubFollow = null;
         if (carried) {
-            if (entity.showReaction(beat.face(), beat.line(), FaceTier.Tier.MEDIUM, player))
-                entity.beat("pet_rub_" + beat.branch(), beat.face(), beat.line());
+            if (entity.showReaction(beat.face(), beat.line(), FaceRules.Tier.MEDIUM, player))
+                entity.beat("pet_rub_" + beat.branch(), beat.line());
         } else if (beat.hasWarning()) {
             // +1 tick so reactionTicks stays >0 on the tick Pose.RUB hands over to the follow-up clip with no 1-tick gap.
-            if (entity.showReaction(beat.warnClip(), beat.warnFace(), "", beat.warnTicks() + 1, FaceTier.Tier.MEDIUM, player)) {
+            if (entity.showReaction(beat.warnClip(), beat.warnFace(), "", beat.warnTicks() + 1, FaceRules.Tier.MEDIUM, player)) {
                 rubFollow = beat;
-                entity.beat("pet_rub_warn_" + beat.branch(), beat.warnFace(), "");
+                entity.beat("pet_rub_warn_" + beat.branch(), "");
             }
         } else {
-            if (entity.showReaction(beat.clip(), beat.face(), beat.line(), beat.clipTicks(), FaceTier.Tier.MEDIUM, player))
-                entity.beat("pet_rub_" + beat.branch(), beat.face(), beat.line());
+            if (entity.showReaction(beat.clip(), beat.face(), beat.line(), beat.clipTicks(), FaceRules.Tier.MEDIUM, player))
+                entity.beat("pet_rub_" + beat.branch(), beat.line());
         }
         GameplayLog.event(entity, "interaction",
                 "rub beat branch={} face={} clip={} warn={} f={} factor={} dread={} att={} bold={} crouch={} can_melt={} melted={} beauty_hat={} mouth_full={} player={}",
@@ -526,7 +526,7 @@ public final class OperationLife {
     private void praiseKindness(Player player, float fBefore){
         if(entity.mind().feeling().soothed(EmotionCourse.Kindness.PRAISE)!=null)return;
         var beat=WheelAnswers.praised(player,entity,fBefore);
-        if(WheelAnswers.show(entity,beat,player))entity.beat("pet_praised_"+beat.variant(),beat.face(),WheelAnswers.lineFor(beat));
+        if(WheelAnswers.show(entity,beat,player))entity.beat("pet_praised_"+beat.variant(),WheelAnswers.lineFor(beat));
     }
     private static float round2(double value){return Math.round(value*100)/100f;}
     private void stroked(Player player){
@@ -658,7 +658,7 @@ public final class OperationLife {
             boolean calm = calmInBox();
             if (!calm) entity.mind().felt(EmotionEvent.FRIGHTENED);
             if (calm) Performances.play(entity, "body.box_calm", Facts.of("").band(
-                    FaceTier.Tier.ofTicks(Math.min(remaining, BOX_BEAT)) == FaceTier.Tier.MEDIUM ? "medium" : "short").to(actor));
+                    FaceRules.Tier.ofTicks(Math.min(remaining, BOX_BEAT)) == FaceRules.Tier.MEDIUM ? "medium" : "short").to(actor));
             else Performances.play(entity, elapsed / BOX_BEAT % 2 == 0 ? "fear.boxed_shock" : "fear.boxed_cry", Facts.of("afraid").to(actor));
         }
         if(pose==Pose.ASSIST){
@@ -679,8 +679,8 @@ public final class OperationLife {
             if(rubFollow!=null&&elapsed==rubFollow.warnTicks()){
                 var follow=rubFollow;
                 rubFollow=null;
-                if(entity.showReaction(follow.clip(),follow.face(),follow.line(),follow.clipTicks(),FaceTier.Tier.MEDIUM,actor))
-                    entity.beat("pet_rub_"+follow.branch(),follow.face(),follow.line());
+                if(entity.showReaction(follow.clip(),follow.face(),follow.line(),follow.clipTicks(),FaceRules.Tier.MEDIUM,actor))
+                    entity.beat("pet_rub_"+follow.branch(),follow.line());
             }
             if(elapsed==30)stroked((Player)actor);
         }

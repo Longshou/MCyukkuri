@@ -3,7 +3,7 @@ package io.github.longshou.mcyukkuri.family;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriVariant;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.headwear.HatGeometry;
 import io.github.longshou.mcyukkuri.headwear.HatProp;
 import io.github.longshou.mcyukkuri.headwear.HatScale;
@@ -361,7 +361,7 @@ final class LiveBirth extends Choreography {
             return;
         }
         int index=LiveBirthGeometry.cycleIndex(delivery),strain=LiveBirthGeometry.strain(index),cycle=(int)LiveBirthGeometry.cycleTick(delivery);
-        if(cycle==0||cycle==strain+36)m.showReaction("pursed","birth",FaceTier.Tier.SHORT);
+        if(cycle==0||cycle==strain+36)m.showReaction("pursed","birth",FaceRules.Tier.SHORT);
         if(cycle==strain+8)BirthStaging.push(m,.9f);
         if(cycle==strain+46)BirthStaging.push(m,.8f);
         if(cycle==strain+LiveBirthGeometry.EMERGENCE+10&&index>0)BirthStaging.sweat(m);

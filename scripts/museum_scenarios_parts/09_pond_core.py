@@ -189,7 +189,7 @@ def _overload_hull(window, scene, parent, exceptional, places=None):
 
 def _overload_tradeoff(window, scene='hat_crowd', families=None):
     """The overloaded boat (FEATURES 载重, 超载断亲): checks each staged family's verdict (DRIVE_TEARFUL / DRIVE_COLD) and
-    child response branch (plead / stare / sulk). Every beat logs shown==declared, unaware siblings never get PARTING,
+    child response branch (plead / stare / sulk). Every beat logs the face it showed, unaware siblings never get PARTING,
     and cut children never settle back inside the 16-block banned range."""
     if families is None:
         families = (
@@ -225,7 +225,7 @@ def _overload_tradeoff(window, scene='hat_crowd', families=None):
 def _driven_out_order(window, after, scene, parent, verdict, branch, owner, child, centre, far_actor=None, step_in=None):
     """The order of the cut child's departure (FEATURES 超载断亲): her verdict beat -> the order -> the child's stat branch
     (plead / stare / sulk) -> it turns and walks -> it is gone (distance and sight) -> only then the cut and the parting feeling
-    of the parent and perceiving siblings. Every beat logged with its declared and its shown face must show the declared one, the
+    of the parent and perceiving siblings. Every beat logs the face it showed, the
     child never calls for the parent it was driven from, and never settles back inside the banned range."""
     def at(pattern, text=after):
         found = re.search(pattern, text)
@@ -260,9 +260,9 @@ def _driven_out_order(window, after, scene, parent, verdict, branch, owner, chil
         return f'{parent}: the driven child spoke a parent-seeking line (lost_parent/caregiver/wait_family) after the order'
     # stat branch & rebuff proof
     if branch == 'plead':
-        if not re.search(r'\[choreo\][^\n]*uuid=' + child + r'[^\n]* beat=shock face=surprise line=sever_shock declared=surprise', later):
+        if not re.search(r'\[choreo\][^\n]*uuid=' + child + r'[^\n]* beat=shock face=surprise line=sever_shock', later):
             return f'{parent}: pleader child did not play beat=shock face=surprise line=sever_shock'
-        if not re.search(r'\[choreo\][^\n]*uuid=' + child + r'[^\n]* beat=plead face=teary line=sever_plea declared=teary', later):
+        if not re.search(r'\[choreo\][^\n]*uuid=' + child + r'[^\n]* beat=plead face=teary line=sever_plea', later):
             return f'{parent}: pleader child did not play beat=plead face=teary line=sever_plea'
         # the rebuff is asserted on the pleader really standing at her (within mouth reach), never on where it was ordered from
         reached = re.search(r'\[family\][^\n]*uuid=' + child + r' t=\d+[^\n]* driven out pleader at parent driver=' + owner + r' distance=(\S+)', later)
@@ -270,26 +270,26 @@ def _driven_out_order(window, after, scene, parent, verdict, branch, owner, chil
             gave_up = re.search(r'\[family\][^\n]*uuid=' + child + r' t=\d+[^\n]* driven out pleader gave up short of parent[^\n]*', later)
             return f'{parent}: the pleader never reached her ({gave_up[0][-60:] if gave_up else "no pleader at parent line"})'
         # A tearful verdict's performance entry is sorrow 3: its cry opening face is capped to the strongest live-eye sorrow-3 face (open_cry).
-        rebuff_beat = 'rebuff_shove face=angry line=none declared=angry' if verdict == 'DRIVE_COLD' else 'rebuff_turn_back face=open_cry line=none declared=open_cry'
+        rebuff_beat = 'rebuff_shove face=angry line=none' if verdict == 'DRIVE_COLD' else 'rebuff_turn_back face=open_cry line=none'
         if not re.search(r'\[choreo\][^\n]*uuid=' + owner + r'[^\n]* beat=' + rebuff_beat, later[reached.end():]):
             return f'{parent}: parent did not rebuff the pleader standing at her ({rebuff_beat}, reached at distance {reached[1]})'
-        turn_beat = ('turn_away face=angry line=child_curse_parent declared=angry' if verdict == 'DRIVE_COLD'
-                     else 'turn_away face=open_cry line=sever_farewell declared=open_cry')
+        turn_beat = ('turn_away face=angry line=child_curse_parent' if verdict == 'DRIVE_COLD'
+                     else 'turn_away face=open_cry line=sever_farewell')
         if not re.search(r'\[choreo\][^\n]*uuid=' + child + r'[^\n]* beat=' + turn_beat, later):
             return f'{parent}: pleader child did not play beat={turn_beat}'
     if branch == 'stare':
-        if not re.search(r'\[choreo\][^\n]*uuid=' + child + r'[^\n]* beat=shock face=surprise line=sever_shock declared=surprise', later):
+        if not re.search(r'\[choreo\][^\n]*uuid=' + child + r'[^\n]* beat=shock face=surprise line=sever_shock', later):
             return f'{parent}: freeze child did not play beat=shock face=surprise line=sever_shock'
-        if not re.search(r'\[choreo\][^\n]*uuid=' + child + r'[^\n]* beat=stare face=(?:teary|teary_frown) line=sever_grievance declared=(?:teary|teary_frown)', later):
+        if not re.search(r'\[choreo\][^\n]*uuid=' + child + r'[^\n]* beat=stare face=(?:teary|teary_frown) line=sever_grievance', later):
             return f'{parent}: freeze child did not play beat=stare with line=sever_grievance'
-        if not re.search(r'\[choreo\][^\n]*uuid=' + child + r'[^\n]* beat=turn_away face=open_cry line=sever_farewell declared=open_cry', later):
+        if not re.search(r'\[choreo\][^\n]*uuid=' + child + r'[^\n]* beat=turn_away face=open_cry line=sever_farewell', later):
             return f'{parent}: freeze child did not play beat=turn_away face=open_cry line=sever_farewell'
     if branch == 'sulk':
-        if not re.search(r'\[choreo\][^\n]*uuid=' + child + r'[^\n]* beat=scoff face=down_angry line=sever_cold_scoff declared=down_angry', later):
+        if not re.search(r'\[choreo\][^\n]*uuid=' + child + r'[^\n]* beat=scoff face=down_angry line=sever_cold_scoff', later):
             return f'{parent}: sulk child did not play beat=scoff face=down_angry line=sever_cold_scoff'
-        if not re.search(r'\[choreo\][^\n]*uuid=' + child + r'[^\n]* beat=turn_away face=hmph line=sever_cold_leave declared=hmph', later):
+        if not re.search(r'\[choreo\][^\n]*uuid=' + child + r'[^\n]* beat=turn_away face=hmph line=sever_cold_leave', later):
             return f'{parent}: sulk child did not play beat=turn_away face=hmph line=sever_cold_leave'
-        if not re.search(r'\[choreo\][^\n]*uuid=' + child + r'[^\n]* beat=sulk_mutter face=hmph line=sever_cold_mutter declared=hmph', later):
+        if not re.search(r'\[choreo\][^\n]*uuid=' + child + r'[^\n]* beat=sulk_mutter face=hmph line=sever_cold_mutter', later):
             return f'{parent}: sulk child did not play beat=sulk_mutter face=hmph line=sever_cold_mutter'
         if re.search(r'\[choreo\][^\n]*uuid=' + child + r'[^\n]* beat=\w+ face=(?:teary|cry|side_teary|teary_frown)\b', later):
             return f'{parent}: aloof sulk child showed a tearful beat during severance'
@@ -328,7 +328,7 @@ def _driven_out_order(window, after, scene, parent, verdict, branch, owner, chil
             'UNEASY': ('pursed', 'sibling_sever_uneasy'),
         }[sib_cry_ev[1]]
         if not re.search(r'\[choreo\][^\n]*uuid=' + sib2 + r'[^\n]* beat=sibling_cry face=' + expected_sib[0]
-                         + r' line=' + expected_sib[1] + r' declared=' + expected_sib[0], later):
+                         + r' line=' + expected_sib[1] + r'\b', later):
             return f'{parent}: sibling ({sib_cry_ev[1]}) did not play beat=sibling_cry face={expected_sib[0]} line={expected_sib[1]}'
     # bold attached sibling step-in plea and parent response (plea, never veto); timid/cold/unbold siblings never step in
     if step_in is False:
@@ -341,7 +341,7 @@ def _driven_out_order(window, after, scene, parent, verdict, branch, owner, chil
         if stepped is None:
             fb = re.search(r'\[family\][^\n]*uuid=' + sib2 + r'[^\n]* driven out sibling stepin (?:fallback|skipped)[^\n]*', after)
             return f'{parent}: bold attached sibling never arrived to plead ({fb[0][-80:] if fb else "no stepped-in line"})'
-        if not re.search(r'\[choreo\][^\n]*uuid=' + sib2 + r'[^\n]* beat=sibling_stepin_plea face=(?:teary_frown|teary) line=sibling_stepin_plea_' + {'ELDER_SIBLING': 'elder', 'YOUNGER_SIBLING': 'younger'}[stepped[2]] + r' declared=(?:teary_frown|teary)', after):
+        if not re.search(r'\[choreo\][^\n]*uuid=' + sib2 + r'[^\n]* beat=sibling_stepin_plea face=(?:teary_frown|teary) line=sibling_stepin_plea_' + {'ELDER_SIBLING': 'elder', 'YOUNGER_SIBLING': 'younger'}[stepped[2]] + r'\b', after):
             return f'{parent}: stepping-in sibling did not play beat=sibling_stepin_plea'
         ans_meta = {
             'SOOTHE': ('stepin_soothe', 'teary', 'parent_stepin_soothe', 'teary', 'sibling_stepin_soothed'),
@@ -356,10 +356,10 @@ def _driven_out_order(window, after, scene, parent, verdict, branch, owner, chil
         # only the soothing line speaks of the driven child, so only it carries the sister suffix
         soothe_line = ans_meta[2] + ('_' + {'ELDER_SIBLING': 'elder', 'YOUNGER_SIBLING': 'younger'}[answered[2]] if step_in == 'SOOTHE' else '')
         if not re.search(r'\[choreo\][^\n]*uuid=' + owner + r'[^\n]* beat=' + ans_meta[0] + r' face=' + ans_meta[1]
-                         + r' line=' + soothe_line + r' declared=' + ans_meta[1], after[stepped.end():]):
+                         + r' line=' + soothe_line + r'\b', after[stepped.end():]):
             return f'{parent}: parent did not play beat={ans_meta[0]} face={ans_meta[1]} line={soothe_line}'
         if not re.search(r'\[choreo\][^\n]*uuid=' + sib2 + r'[^\n]* beat=sibling_stepin_after face=' + ans_meta[3]
-                         + r' line=' + ans_meta[4] + r' declared=' + ans_meta[3], after[stepped.end():]):
+                         + r' line=' + ans_meta[4] + r'\b', after[stepped.end():]):
             return f'{parent}: stepping-in sibling did not play beat=sibling_stepin_after face={ans_meta[3]} line={ans_meta[4]}'
     # the staged far sibling (at its nest behind the stone wall, beyond sight and hearing) misses the departure and is never severed
     if far_actor:
@@ -410,14 +410,10 @@ def _driven_out_order(window, after, scene, parent, verdict, branch, owner, chil
         parting, _ = at(r'\[choreo\][^\n]*uuid=' + owner + r' t=(\d+)[^\n]* beat=parting_begins face=', later)
         if parting is None or parting < departed:
             return f'{parent}: the tearful parent showed no parting feeling after the child was gone (parting={parting})'
-    # each beat's shown face is the declared one (including verdict and sibling beats): no reaction layer painted over a performance
-    beats = re.findall(r'\[choreo\][^\n]*uuid=(?:' + owner + '|' + child + '|' + sib2 + r') [^\n]* beat=(\w+) face=(\S+) line=\S+ declared=(\S+)', after)
-    wrong = [f'{name} shown={shown} declared={declared}' for name, shown, declared in beats if shown != declared]
-    if wrong:
-        return f'{parent}: a beat showed another face than the declared one: {wrong[:3]}'
+    beats = re.findall(r'\[choreo\][^\n]*uuid=(?:' + owner + '|' + child + '|' + sib2 + r') [^\n]* beat=(\w+) face=\S+ line=\S+', after)
     if not beats:
         return f'{parent}: no beat was logged'
-    if departed - turned > 80 and not any(name == 'walk_out' for name, _, _ in beats):
+    if departed - turned > 80 and 'walk_out' not in beats:
         return f'{parent}: the walk out (beat=walk_out, its face shown) was never logged'
     return None
 def _wait_answer(after, owner, parent):

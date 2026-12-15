@@ -2,7 +2,7 @@ package io.github.longshou.mcyukkuri.pet;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.geom.LeadPace;
@@ -110,7 +110,7 @@ final class LeadFollow {
             if (free() && distance <= comfort) {
                 boolean scaredOn = scared(owner);
                 boolean warm = !scaredOn && (personality.attachment() >= 55 || personality.friendliness() >= 60);
-                if (scaredOn) beat("lead_pet_on", null, "surprise", "lead_pet_on", FaceTier.Tier.SHORT, distance, comfort);
+                if (scaredOn) beat("lead_pet_on", null, "surprise", "lead_pet_on", FaceRules.Tier.SHORT, distance, comfort);
                 else if (warm) beat("lead_pet_on", warm && !BodyAbility.cannotSpring(animal) && animal.childhood().canJump()
                         ? "joy.lead_pet_on_leap" : "joy.lead_pet_on", "lead_pet_on", distance, comfort);
                 else beat("lead_pet_on", "joy.lead_pet_on_bond", "lead_pet_on", distance, comfort);
@@ -131,7 +131,7 @@ final class LeadFollow {
         double taut = LeadPace.tautAt(personality.boldness(), comfort, LeadPace.ELASTIC);
         if (!hurried && distance < taut && now - hurryAt >= HURRY_GAP) {
             String face = !hopping ? "teary_pant" : scared ? "afraid" : "surprise";
-            if (beat("lead_hurry", null, face, "lead_hurry", FaceTier.Tier.MEDIUM, distance, comfort)) {
+            if (beat("lead_hurry", null, face, "lead_hurry", FaceRules.Tier.MEDIUM, distance, comfort)) {
                 hurried = shown = true;
                 hurryAt = now;
             }
@@ -139,7 +139,7 @@ final class LeadFollow {
         boolean sustainedPull = alarmed && distance >= SUSTAINED_PULL_DISTANCE;
         if ((!alarmed || sustainedPull) && distance >= taut && now - alarmAt >= ALARM_GAP && (!hurried || now - hurryAt >= HURRY_HOLD)) {
             String face = !hopping ? "teary_pant" : scared ? "horrified" : "afraid";
-            if (beat("lead_alarm", null, face, "lead_alarm", FaceTier.Tier.MEDIUM, distance, comfort)) {
+            if (beat("lead_alarm", null, face, "lead_alarm", FaceRules.Tier.MEDIUM, distance, comfort)) {
                 alarmed = shown = hurried = true;
                 alarmAt = now;
             }
@@ -150,7 +150,7 @@ final class LeadFollow {
     private boolean relief(Player owner, double distance) {
         var personality = animal.life().personality();
         if (scared(owner) || personality.attachment() >= 50)
-            return beat("lead_relief", null, "teary_smile", "lead_relief", FaceTier.Tier.MEDIUM, distance, 0);
+            return beat("lead_relief", null, "teary_smile", "lead_relief", FaceRules.Tier.MEDIUM, distance, 0);
         return beat("lead_relief", "joy.lead_relief", "lead_relief", distance, 0);
     }
 
@@ -173,20 +173,20 @@ final class LeadFollow {
         if (!ok) return false;
         noteOwnLine(said);
         String face = Performances.face(performance, Facts.of(line));
-        animal.beat(name, face, line);
+        animal.beat(name, line);
         GameplayLog.event(animal, "lead", "beat={} face={} line={} spoken={} distance={} comfort={} energy={} hop={}", name, face, line, animal.speechSequence() != said,
                 String.format("%.2f", distance), String.format("%.2f", comfort), animal.life().energy(), hopping);
         return true;
     }
 
-    private boolean beat(String name, YukkuriAction clip, String face, String line, FaceTier.Tier tier, double distance, double comfort) {
+    private boolean beat(String name, YukkuriAction clip, String face, String line, FaceRules.Tier tier, double distance, double comfort) {
         int said = animal.speechSequence();
         clearOwnLine();
         boolean ok = clip == null ? animal.showReaction(face, line, tier)
                 : animal.showReaction(clip, face, line, clip.durationTicks(), tier);
         if (!ok) return false;
         noteOwnLine(said);
-        animal.beat(name, face, line);
+        animal.beat(name, line);
         GameplayLog.event(animal, "lead", "beat={} face={} line={} spoken={} distance={} comfort={} energy={} hop={}", name, face, line, animal.speechSequence() != said,
                 String.format("%.2f", distance), String.format("%.2f", comfort), animal.life().energy(), hopping);
         return true;
@@ -198,7 +198,7 @@ final class LeadFollow {
         long now = animal.level().getGameTime();
         if (BodyAbility.frail(animal)) {
             if (boutEnd != 0) endBout("exhausted");
-            if (struggled && !spentSaid && beat("lead_spent", YukkuriAction.DROOP, "teary_pant", "lead_spent", FaceTier.Tier.MEDIUM, animal.distanceTo(holder), 0))
+            if (struggled && !spentSaid && beat("lead_spent", YukkuriAction.DROOP, "teary_pant", "lead_spent", FaceRules.Tier.MEDIUM, animal.distanceTo(holder), 0))
                 spentSaid = true;
             return;
         }
@@ -233,9 +233,9 @@ final class LeadFollow {
         // Only once its own earlier leash line has finished and rested: the first bout starts inside the snap-on answer, which it
         // must not cut.
         if (now >= animal.speechEnd() + 20) clearOwnLine();
-        if (!animal.showReaction(YukkuriAction.STRUGGLE, face, line, ticks, FaceTier.Tier.MEDIUM, null, style)) return;
+        if (!animal.showReaction(YukkuriAction.STRUGGLE, face, line, ticks, FaceRules.Tier.MEDIUM, null, style)) return;
         noteOwnLine(said);
-        animal.beat("lead_struggle", face, line);
+        animal.beat("lead_struggle", line);
         double elastic = LeadPace.ELASTIC;
         // Always a visible pull outward from where it stands, still short of the elastic start.
         double reach = Math.min(Math.max(LeadPace.boutReach(reserve, elastic), distance + .6), elastic - .3);

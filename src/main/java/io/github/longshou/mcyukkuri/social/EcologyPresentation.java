@@ -125,7 +125,7 @@ public final class EcologyPresentation {
         String face = Behaviors.FORAGE_SEEK.equals(behavior)
                 ? e.forage().heldFace(state, e.level().getGameTime())
                 : hungerFace(e);
-        // Yield when the resolved face already matches the arbiter's baseline(feeds=false), so starvation/fatigue leaves no FaceGate low.
+        // Yield when the resolved face already matches the arbiter's baseline(feeds=false), so starvation/fatigue leaves no FaceRules low.
         if (e.life().weakness() >= YukkuriLife.WEAKNESS_WARNING) {
             String baseline = StateOverrides.face(PresentationArbiter.weaknessBaseline(e));
             if (face.equals(baseline)) return "";

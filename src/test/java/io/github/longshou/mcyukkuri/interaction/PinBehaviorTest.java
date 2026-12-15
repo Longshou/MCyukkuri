@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import io.github.longshou.mcyukkuri.entity.presentation.FaceMood;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -60,7 +60,7 @@ final class PinBehaviorTest {
 
         for (var outcome : List.of(hurt, stoicHurt, fearful, trusted, neutralRelief)) {
             assertNotEquals("squeezed_frown", outcome.face(), "never force the restraint-frame face");
-            assertNotEquals(FaceMood.NEUTRAL, FaceMood.of(outcome.face()), "face must exist in FaceMood: " + outcome.face());
+            assertNotEquals(FaceRules.Mood.NEUTRAL, FaceRules.Mood.of(outcome.face()), "face must exist in FaceRules.Mood: " + outcome.face());
         }
     }
 }

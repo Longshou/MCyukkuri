@@ -3,7 +3,6 @@ package io.github.longshou.mcyukkuri.settlement;
 import static io.github.longshou.mcyukkuri.motor.MouthOccupancy.Purpose.HABITAT;
 
 import io.github.longshou.mcyukkuri.body.MouthPlacement;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.human.TownAware;
 
 import io.github.longshou.mcyukkuri.interaction.ItemContact;

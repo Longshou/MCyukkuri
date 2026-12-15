@@ -1,7 +1,7 @@
 package io.github.longshou.mcyukkuri.mind;
 
 import io.github.longshou.mcyukkuri.dialogue.NativeDialogue;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceGate;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse.GriefBand;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse.Kind;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse.LineClock;
@@ -244,7 +244,7 @@ class EmotionCourseTest {
 
         // BD-17 mate_brief (c=0.415, att=55, sc=40, unease=15): ~41 s (well inside 20-50 s, not ~5 min).
         float briefC = Bonds.Closeness.of(Lost.PARTNER, false, 10, 20, 55);
-        float briefTicks = GriefBand.briefLength(briefC) * FaceGate.recovery(55, 40, 15);
+        float briefTicks = GriefBand.briefLength(briefC) * FaceRules.recovery(55, 40, 15);
         assertTrue(briefTicks >= 400f && briefTicks <= 1000f, "mate_brief grief ticks in 20-50s: " + briefTicks);
 
         // Deep grief keeps the pre-existing course length lerp(2400, 12000, strength): last_words mate (0.573) ~ 7900 ticks, never the brief curve.

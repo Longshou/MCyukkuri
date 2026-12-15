@@ -13,7 +13,7 @@ import java.util.List;
 /**
  * The whole-block overrides a body state paints over its ordinary presentation: each state names the face it shows
  * (aquatic bodies read {@code aquatic_face}), the clip it owns, its precedence and whether the face bypasses
- * {@link FaceGate}. The data is {@code presentation/state_overrides.json}; the arbiter carries no face literal of
+ * {@link FaceRules}. The data is {@code presentation/state_overrides.json}; the arbiter carries no face literal of
  * these states. Also the fallback face of a clip whose data carries no span for a beat.
  */
 public final class StateOverrides {
@@ -56,7 +56,7 @@ public final class StateOverrides {
         return row.has("clip") ? row.get("clip").getAsString() : "";
     }
 
-    /** Whether the state's face passes {@link FaceGate} untouched; a source that is not a state (a goal, an ordinary layer) does not. */
+    /** Whether the state's face passes {@link FaceRules} untouched; a source that is not a state (a goal, an ordinary layer) does not. */
     public static boolean bypass(String source) {
         return STATES.has(source) && STATES.getAsJsonObject(source).get("bypass").getAsBoolean();
     }

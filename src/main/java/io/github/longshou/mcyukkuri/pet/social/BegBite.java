@@ -1,6 +1,6 @@
 package io.github.longshou.mcyukkuri.pet.social;
 
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
@@ -240,7 +240,7 @@ public final class BegBite {
                     }
                     walk(scene, Beat.LEAVE, away(stray, pet, Math.max(distance * 2.3, stray.distanceTo(pet) + distance)));
                     stray.showReaction(YukkuriAction.WALK_LOOK_BACK, departureFace(), "",
-                            ClipMarkers.of(YukkuriAction.WALK_LOOK_BACK.id()).length(), FaceTier.Tier.ofTicks(ClipMarkers.of(YukkuriAction.WALK_LOOK_BACK.id()).length()));
+                            ClipMarkers.of(YukkuriAction.WALK_LOOK_BACK.id()).length(), FaceRules.Tier.ofTicks(ClipMarkers.of(YukkuriAction.WALK_LOOK_BACK.id()).length()));
                 }
             }
             case LEAVE -> {
@@ -445,7 +445,7 @@ public final class BegBite {
     private void pose(Scene scene, Beat next, YukkuriEntity actor, YukkuriAction clip, String face, String line, int repeats) {
         setBeat(scene, next);
         duration = ClipMarkers.of(clip.id()).length() * repeats;
-        if (actor.showReaction(clip, face, "", duration, FaceTier.Tier.ofTicks(duration)) && !line.isEmpty()) actor.speakCue(line);
+        if (actor.showReaction(clip, face, "", duration, FaceRules.Tier.ofTicks(duration)) && !line.isEmpty()) actor.speakCue(line);
     }
 
     private void walk(Scene scene, Beat next, Vec3 target) {

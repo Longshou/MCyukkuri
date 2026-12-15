@@ -1,6 +1,5 @@
 package io.github.longshou.mcyukkuri.life;
 
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.family.PentUpMath;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;

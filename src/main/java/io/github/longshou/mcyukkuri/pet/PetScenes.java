@@ -1,6 +1,6 @@
 package io.github.longshou.mcyukkuri.pet;
 
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.dialogue.NativeDialogue;
 import io.github.longshou.mcyukkuri.dialogue.SpeechAddress;
@@ -45,7 +45,7 @@ public final class PetScenes {
     /** True when the face and clip were taken (a more urgent reaction can refuse them). */
     public static boolean act(YukkuriEntity y, YukkuriAction action, String face, String event, int ticks, Entity look) {
         if (look != null) y.getLookControl().setLookAt(look, 30, 30);
-        if (!y.showReaction(action, face, "", ticks, FaceTier.Tier.ofTicks(ticks))) return false;
+        if (!y.showReaction(action, face, "", ticks, FaceRules.Tier.ofTicks(ticks))) return false;
         if (!event.isEmpty()) y.speakCueTo(BadgeSocial.reactionLine(y, event, look), null, look);
         return true;
     }
@@ -53,7 +53,7 @@ public final class PetScenes {
     /** Report only intelligible words actually delivered, including when a speaker can only babble. */
     public static boolean say(YukkuriEntity y, YukkuriAction action, String face, String event, Entity look) {
         if (look != null) y.getLookControl().setLookAt(look, 30, 30);
-        if (!y.showReaction(action, face, "", action.durationTicks(), FaceTier.Tier.ofTicks(action.durationTicks()))
+        if (!y.showReaction(action, face, "", action.durationTicks(), FaceRules.Tier.ofTicks(action.durationTicks()))
                 || !y.speakCueTo(BadgeSocial.reactionLine(y, event, look), null, 2, look)) return false;
         var line = NativeDialogue.byKey(y.getDialogueKey());
         return line != null && (line.events().contains(event)
@@ -62,16 +62,16 @@ public final class PetScenes {
 
     /** Action + face + line in one go; a looping action is ended after ticks, and the animal keeps glancing at look (may be null) meanwhile. */
     public static void act(YukkuriEntity y, String action, String face, String event, int ticks, Entity look) {
-        act(y, action, face, event, ticks, look, FaceTier.Tier.ofTicks(ticks));
+        act(y, action, face, event, ticks, look, FaceRules.Tier.ofTicks(ticks));
     }
 
     /** As above with the face's hold tier given: a beat the player has just caused claims the face at least as firmly as the ambient hold it answers. */
-    public static void act(YukkuriEntity y, String action, String face, String event, int ticks, Entity look, FaceTier.Tier tier) {
+    public static void act(YukkuriEntity y, String action, String face, String event, int ticks, Entity look, FaceRules.Tier tier) {
         act(y, action, face, event, ticks, look, tier, null);
     }
 
     /** As above, picking the line in {@code style} when non-null so each branch's line matches its face. */
-    public static void act(YukkuriEntity y, String action, String face, String event, int ticks, Entity look, FaceTier.Tier tier, String style) {
+    public static void act(YukkuriEntity y, String action, String face, String event, int ticks, Entity look, FaceRules.Tier tier, String style) {
         if (!(y.level() instanceof ServerLevel level) || !y.isAlive()) return;
         if (look != null) y.getLookControl().setLookAt(look, 30, 30);
         boolean played = action != null && y.playAction(action);
@@ -148,8 +148,8 @@ public final class PetScenes {
         }
         // Beat 1 (Cause): brief startle on the moment the badge is taken. The three beats are the answer to the player's act, so they
         // hold at MEDIUM like the other owner-facing answers (ask, praise, treat) and displace a lingering yield or fright hold.
-        act(y, "startle", "surprise", "", 14, actor, FaceTier.Tier.MEDIUM);
-        y.pet().expectBeat("confiscate_cause", "surprise", "none", style);
+        act(y, "startle", "surprise", "", 14, actor, FaceRules.Tier.MEDIUM);
+        y.pet().expectBeat("confiscate_cause", "none", style);
         final String finalStyle = style;
         final String fReactAction = reactAction, fReactFace = reactFace, fReactLine = reactLine, fReactStyle = reactStyle;
         final String fEndAction = endAction, fEndFace = endFace, fEndLine = endLine;
@@ -159,14 +159,14 @@ public final class PetScenes {
             if (!y.isAlive() || y.isRemoved() || y.hurtTime > 0 || y.isPanicking()) return;
             if (finalStyle.equals("stray_run"))
                 y.mind().feeling().begin(EmotionCourse.Kind.GRIEF, .5f, actor == null ? null : actor.getUUID(), y.blockPosition());
-            act(y, fReactAction, fReactFace, fReactLine, 45, actor, FaceTier.Tier.MEDIUM, fReactStyle);
-            y.pet().expectBeat("confiscate_react", fReactFace, fReactLine, finalStyle);
+            act(y, fReactAction, fReactFace, fReactLine, 45, actor, FaceRules.Tier.MEDIUM, fReactStyle);
+            y.pet().expectBeat("confiscate_react", fReactLine, finalStyle);
         });
         // Beat 3 (Ending): sulk / droop / cower, or turn round and walk/run away for a stray.
         later(y, 57, () -> {
             if (!y.isAlive() || y.isRemoved() || y.hurtTime > 0 || y.isPanicking()) return;
-            act(y, fEndAction, fEndFace, fEndLine, 40, fStepAway ? null : actor, FaceTier.Tier.MEDIUM);
-            y.pet().expectBeat("confiscate_end", fEndFace, fEndLine, finalStyle);
+            act(y, fEndAction, fEndFace, fEndLine, 40, fStepAway ? null : actor, FaceRules.Tier.MEDIUM);
+            y.pet().expectBeat("confiscate_end", fEndLine, finalStyle);
             if (fStepAway && actor != null && actor.isAlive() && y.distanceToSqr(actor) <= 144) {
                 Vec3 away = y.position().subtract(actor.position()).multiply(1, 0, 1);
                 away = away.lengthSqr() < .01 ? new Vec3(1, 0, 0) : away.normalize();

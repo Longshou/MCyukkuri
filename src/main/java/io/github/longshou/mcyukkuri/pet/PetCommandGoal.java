@@ -2,7 +2,7 @@ package io.github.longshou.mcyukkuri.pet;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.cognition.Ability;
@@ -138,7 +138,7 @@ public final class PetCommandGoal extends Goal {
             case WARY -> "teary";
             case AFRAID -> "afraid";
         };
-        pet.showReaction(face, "", FaceTier.Tier.SHORT);
+        pet.showReaction(face, "", FaceRules.Tier.SHORT);
         pet.getLookControl().setLookAt(owner, 30, 30);
     }
 

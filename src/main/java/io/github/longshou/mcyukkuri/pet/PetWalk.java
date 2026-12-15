@@ -212,7 +212,7 @@ public final class PetWalk {
         if (!Performances.play(animal, "anger.stranger_lead_on", facts)) return false;
         follow.noteOwnLine(said);
         String face = Performances.face("anger.stranger_lead_on", facts);
-        animal.beat("stranger_leashed", face, line);
+        animal.beat("stranger_leashed", line);
         GameplayLog.event(animal, "lead", "beat=stranger_leashed face={} line={} fear={} timid={} bold={} friendly={} holder={}",
                 face, line, fear, traits.is(Gate.TIMID), traits.is(Gate.BOLDISH), friendly, holder.getUUID());
         return true;
@@ -278,7 +278,7 @@ public final class PetWalk {
         if (!Performances.play(animal, "anger.stranger_lead_off", facts)) return false;
         follow.noteOwnLine(said);
         String face = Performances.face("anger.stranger_lead_off", facts);
-        animal.beat("stranger_released", face, line);
+        animal.beat("stranger_released", line);
         GameplayLog.event(animal, "lead", "beat=stranger_released face={} line={} leave={}", face, line, strangerLeave);
         return true;
     }
@@ -290,7 +290,7 @@ public final class PetWalk {
         var facts = Facts.of("lead_stranger_look");
         if (!Performances.play(animal, "sad.stranger_look", facts)) return;
         String face = Performances.face("sad.stranger_look", facts);
-        animal.beat("stranger_release_look", face, "lead_stranger_look");
+        animal.beat("stranger_release_look", "lead_stranger_look");
         GameplayLog.event(animal, "lead", "beat=stranger_release_look face={} line={}", face, "lead_stranger_look");
     }
 

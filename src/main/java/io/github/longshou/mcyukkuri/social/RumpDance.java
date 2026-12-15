@@ -81,7 +81,7 @@ public final class RumpDance {
 
     /**
      * The body and mind the dance reads, one flag per setting fact that keeps it out of the dance. {@code gloomy}: the dance's own face is
-     * above what the body's recent low (a cry, a fright, a hit) lets it show yet (FaceGate), so a free dance neither starts nor goes on in
+     * above what the body's recent low (a cry, a fright, a hit) lets it show yet (FaceRules), so a free dance neither starts nor goes on in
      * a face the gate would turn into pursed lips: it waits until the body can smile, and ends when a new low takes that from it.
      */
     public record Facts(boolean hatless, boolean bald, boolean hurt, boolean weakOrFrail, boolean footBurned, boolean subdued,

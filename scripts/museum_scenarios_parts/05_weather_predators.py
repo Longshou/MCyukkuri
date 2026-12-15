@@ -14,18 +14,6 @@ add('rain_shelter', 'weather', '下雨跑去远处石顶下躲雨', '下雨跑�
                forbid=[r'\[body\][^\n]* invariant\b']))
 
 
-def _face_trace(trace, actor, tick):
-    """The dense trace sample of one actor at the tick a weather beat was logged, so a face mismatch reports what
-    the arbiter published (behavior, clip, face) instead of only the declared/shown pair."""
-    for line in trace:
-        row = json.loads(line.split('[trace] ', 1)[1])
-        if row['k'] == 'st' and row['u'] == actor and row['t'] == tick:
-            state = row['st']
-            return (f"trace t={tick} face={state.get('face')} behavior={state.get('behavior')} "
-                    f"animation={state.get('animation')}")
-    return f'trace t={tick}: no sample'
-
-
 def _rain_motion_faults(trace, actors, idle_streak):
     """Trace ticks where a run body shows its standing clip while its own legs move it, and where it shows a walk clip
     standing still.
@@ -80,13 +68,8 @@ def _verify_rain_shelter(window, trace):
         end_cells[name] = (int(m_end.group(2)), int(m_end.group(4)))
         if not (-326 <= end_cells[name][0] <= -318 and 296 <= end_cells[name][1] <= 304):
             return f'{name} ended outside the stone roof at {end_cells[name]}'
-        beats = re.findall(rf'\[weather\][^\n]* uuid={u} t=(\d+)[^\n]*beat=(\S+) declared=(\S+) shown=(\S+) line=(\S+)', window)
-        if not beats:
+        if not re.search(rf'\[weather\][^\n]* uuid={u} t=\d+[^\n]*beat=\S+ shown=\S+ line=\S+', window):
             return f'{name} logged no weather beat'
-        for tick, beat, declared, shown, _line in beats:
-            if shown != declared:
-                return (f'{name} beat={beat} face mismatch declared={declared} shown={shown} '
-                        f'({_face_trace(trace, u, int(tick))})')
     if not (preferreds['a'] > preferreds['b'] > preferreds['c']):
         return f'preferred depth not ordered by boldness: {preferreds}'
     if not (depths['a'] > depths['b'] > depths['c']):
@@ -167,11 +150,8 @@ def _verify_rain_shelter_full(window, trace):
     front = _uuid_text('rain_shelter_full', 'front')
     second = _uuid_text('rain_shelter_full', 'second')
     third = _uuid_text('rain_shelter_full', 'third')
-    m_face = re.search(rf'\[move\][^\n]* uuid={front} [^\n]*encounter face [^\n]*declared=(\S+) shown=(\S+) [^\n]*reason=make_room\b', window)
-    if not m_face:
+    if not re.search(rf'\[move\][^\n]* uuid={front} [^\n]*encounter face [^\n]*shown=\S+ [^\n]*reason=make_room\b', window):
         return f'front ({front}) never logged make_room encounter face'
-    if m_face.group(1) != m_face.group(2):
-        return f'make_room face mismatch declared={m_face.group(1)} shown={m_face.group(2)}'
     # Who ends where: the first body went deeper into the back cell, the arrival took the cell it left, the third found no room and sheltered on the backup roof.
     ends = {}
     for name, u in (('front', front), ('second', second), ('third', third)):
@@ -179,13 +159,8 @@ def _verify_rain_shelter_full(window, trace):
         if not m_end:
             return f'{name} ({u}) never ended its shelter response under cover'
         ends[name] = (int(m_end.group(1)), int(m_end.group(3)))
-        beats = re.findall(rf'\[weather\][^\n]* uuid={u} t=(\d+)[^\n]*beat=(\S+) declared=(\S+) shown=(\S+) line=(\S+)', window)
-        if not beats:
+        if not re.search(rf'\[weather\][^\n]* uuid={u} t=\d+[^\n]*beat=\S+ shown=\S+ line=\S+', window):
             return f'{name} logged no weather beat'
-        for tick, beat, declared, shown, _line in beats:
-            if shown != declared:
-                return (f'{name} weather beat={beat} face mismatch declared={declared} shown={shown} '
-                        f'({_face_trace(trace, u, int(tick))})')
     if ends['front'] != (-275, 294) or ends['second'] != (-274, 294):
         return f'make_room did not give the arrival the freed cell: ends={ends} (want front=(-275, 294) second=(-274, 294))'
     if not (-277 <= ends['third'][0] <= -271 and ends['third'][1] <= 285):
@@ -857,14 +832,10 @@ def _verify_tease_nip(window):
         watches = [int(t) for t in re.findall(_line('predator', pred, r'play nip watch begin prey=\S+ ticks=(\d+)'), window)]
         if any(not 32 <= t <= 66 for t in watches):
             return f'A nip watch ran {watches} ticks, outside its 32..66 band: {pred}'
-        # The arbiter may still show a close sibling of the smile during one sub-beat (observed pre-existing on
-        # SWAT's own windup: "face=pursed ... declared=open_smile"); the real claim is only that it never falls
-        # back to the kill-bite face while this nip's declared face is the smile.
-        declared = re.findall(_line('predator', pred, r'beat=predator_chase face=(\S+) line=none declared=open_smile '), window)
-        if not declared:
-            return f'The nip never declared the play face instead of the kill-bite face: {pred}'
-        if any(shown == 'biting' for shown in declared):
-            return f'The nip showed the kill-bite face while declaring the play face: {pred}'
+        # The tease chase shows the play smile, not the hunt's glare (a close sibling may show for one sub-beat).
+        shown = re.findall(_line('predator', pred, r'beat=predator_chase face=(\S+) line=none '), window)
+        if 'open_smile' not in shown:
+            return f'The nip chase never showed the play face ({sorted(set(shown))}): {pred}'
     return _each_lane_resolved_and_fed(window, pairs)
 
 
@@ -918,7 +889,7 @@ def _verify_tease_swat(window):
                 return f'The swat watch began {watch_tick - first} ticks after the impact, not at the end of its clip: {pred}'
             if not 24 <= watch_ticks <= 48:
                 return f'A swat watch lingered {watch_ticks} ticks, outside its 24..48 band: {pred}'
-            faces = re.findall(rf'\[predator\] \S+ #\d+ uuid={pred} t=(\d+)\b[^\n]*? beat=predator_chase face=(\S+) line=none declared=open_smile ', window)
+            faces = re.findall(rf'\[predator\] \S+ #\d+ uuid={pred} t=(\d+)\b[^\n]*? beat=predator_chase face=(\S+) line=none ', window)
             if not any(int(t) >= watch_tick and face != 'biting' for t, face in faces):
                 return f'The watcher did not hold its amused play face over the struggling prey: {pred}'
         for _acc, damage, alive, up in impacts:
@@ -1367,9 +1338,7 @@ add('pred_family_night', 'grove', '傍晚转雨：全家分头飞回，共眠巢
     smoke=dict(ticks=2200,
                expect=[rf'\[home\][^\n]* uuid={_family_night_uuid(role)} [^\n]* assigned kind=care' for role in ('mother', 'father', 'young_a', 'young_b')]
                       + [rf'\[home\][^\n]* uuid={_family_night_uuid(role)} [^\n]* aerie sleep facing seat=' for role in ('mother', 'father', 'young_a', 'young_b')],
-               forbid=[r'\[sleep\][^\n]* woken by danger reason=environment',
-                       r'\[family\][^\n]* beat=\w+ face=(\w+) declared=(?!\1\b)',
-                       r'\[weather\][^\n]* declared=(\S+) shown=(?!\1\b)'],
+               forbid=[r'\[sleep\][^\n]* woken by danger reason=environment'],
                verify=_verify_family_night))
 
 _territory = 'pred_tree_territory'

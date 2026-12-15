@@ -243,7 +243,7 @@ public final class Sanction extends Goal {
             String declareLine = reason.equals("monster") ? "hatless_monster" : hatlessReason() ? "hatless_sanction" : "settlement_drive";
             var declare = Facts.of(declareLine);
             if (Performances.play(entity, "anger.sanction_declare", declare))
-                entity.beat("sanction_declare", Performances.face("anger.sanction_declare", declare), declareLine);
+                entity.beat("sanction_declare", declareLine);
             // The anger starts with the declaration and carries through the acts (a huff about the accused, below being scorned).
             entity.mind().feeling().begin(EmotionCourse.Kind.RAGE, .3f, target.getUUID(), entity.blockPosition());
             Provocation.puffAt(entity, target);
@@ -313,7 +313,7 @@ public final class Sanction extends Goal {
         String line = hatlessReason() ? "hatless_sanction_drive" : "settlement_drive";
         var drive = Facts.of(line);
         if (Performances.play(entity, "anger.sanction_drive", drive))
-            entity.beat("sanction_drive", Performances.face("anger.sanction_drive", drive), line);
+            entity.beat("sanction_drive", line);
         boolean resisted = target.respondToBullying(entity);
         target.mind().add(3, "drive_off_attempt");
         PunishmentReaction.peer(target, entity, "drive_off", false);

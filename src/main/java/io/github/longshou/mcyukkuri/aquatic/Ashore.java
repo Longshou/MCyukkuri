@@ -394,7 +394,7 @@ final class Ashore implements Intent {
             owner.family().beginBeckon(child);
             var facts = Facts.of("care_ashore");
             Performances.play(owner, "joy.call_aboard", facts);
-            owner.beat("land_care", Performances.face("joy.call_aboard", facts), "caregiver");
+            owner.beat("land_care", "caregiver");
         }
         if (caredEnough()) {
             if (!careDone) {
@@ -465,7 +465,7 @@ final class Ashore implements Intent {
             String face = Performances.face(attached ? "joy.call_aboard" : "neutral.call_aboard", facts);
             if (attached) Performances.play(owner, "joy.call_aboard", facts);
             else Performances.play(owner, "neutral.call_aboard", facts);
-            owner.beat("fetch_call", face, "call_aboard");
+            owner.beat("fetch_call", "call_aboard");
             GameplayLog.event(owner, "aquatic", "fetch call child={} at={} distance={} patience={} face={}", child.getUUID(),
                     GameplayLog.at(Vec3.atCenterOf(child.blockPosition())), Math.round(owner.distanceTo(child)), callUntil - now, face);
         }

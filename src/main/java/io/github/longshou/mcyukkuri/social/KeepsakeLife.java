@@ -5,7 +5,7 @@ import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.entity.presentation.StateOverrides;
 import io.github.longshou.mcyukkuri.event.WildEvents;
 import io.github.longshou.mcyukkuri.family.FamilyLife;
@@ -70,12 +70,12 @@ public final class KeepsakeLife implements MotorOwner {
     private static final double PEER_GUARD_RANGE = 6.0;
     private static final int ANSWER_DELAY = 30;
     private static final int LEAVE_DELAY = 45;
-    /** A beat waits this long for the face it declared to be published before it is logged with the face shown (the arbiter's own wait). */
+    /** A beat waits this long for its face to settle before it is logged with the face shown (the arbiter's own wait). */
     private static final int BEAT_WAIT = 60;
     private static final double RIM_DROP_GAP = 0.32;
     private static final double SET_DOWN_MAX_RIM_DIST = 1.2;
 
-    private record Beat(String name, String declared, String line, String where, String detail, long at) {}
+    private record Beat(String name, String line, String where, String detail, long at) {}
     private record DropSpot(Vec3 stand, Vec3 dropPoint) {}
 
     private final YukkuriEntity entity;
@@ -95,9 +95,8 @@ public final class KeepsakeLife implements MotorOwner {
     private PlacedDollEntity snatchItem;
     private YukkuriEntity robbed;
     private int leaveWait;
-    /** The other side of a grabbed keepsake: who took it, the face it was robbed with, and when it answers. */
+    /** The other side of a grabbed keepsake: who took it, and when it answers. */
     private YukkuriEntity snatchThief;
-    private String robbedFace = "";
     private int answerWait;
     /** A keepsake the body did not see or hear taken; it looks for it once it is awake. */
     private BlockPos missedAt;
@@ -130,35 +129,31 @@ public final class KeepsakeLife implements MotorOwner {
     private ItemStack carried() { return mouth().stack(Purpose.KEEPSAKE); }
     private ServerLevel level() { return (ServerLevel) entity.level(); }
 
-    /** The face the keepsake beat waiting for its log declared ("" when none): a new beat, so no T3 hold by the face before it. */
-    public String pendingDeclared() { return pendingBeat == null ? "" : pendingBeat.declared(); }
+    /** A keepsake beat waits for its face: a new beat, so the face asked for now is not held back by the hold of the one before. */
+    public boolean beatPending() { return pendingBeat != null; }
 
     /**
-     * Logs each keepsake beat with the actual face published by {@code PresentationArbiter}, and the hold that refused its own face
-     * when one did. A beat whose declared face the transition rules still stand in for (the arbiter's {@code bridging}) waits, as the
-     * arbiter's own beats do, so the line names the beat's face when that face is really on screen.
+     * Logs each keepsake beat with the actual face published by {@code PresentationArbiter}. A beat whose face a transition rule still
+     * stands in for (the arbiter's {@code bridging}) waits, as the arbiter's own beats do, so the line names the face it settles on.
      */
     public void observeFace(String shown, boolean bridging) {
         lastShown = shown;
         if (pendingBeat == null) return;
         var beat = pendingBeat;
-        if (bridging && !shown.equals(beat.declared()) && level().getGameTime() - beat.at() < BEAT_WAIT) return;
+        if (bridging && level().getGameTime() - beat.at() < BEAT_WAIT) return;
         pendingBeat = null;
         logBeat(beat, shown);
     }
 
-    /** One beat line: the face really shown against the face it declared, and the hold that owns it when the two differ. */
+    /** One beat line with the face really shown. */
     private void logBeat(Beat beat, String shown) {
-        var hold = shown.equals(beat.declared()) ? null : entity.faceHold(shown, beat.declared());
-        String held = hold == null ? "" : " held_by=" + hold.source()
-                + (hold.tier() == null ? "" : " tier=" + hold.tier()) + " held_face=" + hold.face();
         int dolls = Keepsakes.countNearbyDolls(level(), entity.position(), 32);
         if (beat.detail().isEmpty()) {
-            GameplayLog.event(entity, "keepsake", "beat={} shown={} declared={}{} line={} where={} dolls={}",
-                    beat.name(), shown, beat.declared(), held, beat.line(), beat.where(), dolls);
+            GameplayLog.event(entity, "keepsake", "beat={} shown={} line={} where={} dolls={}",
+                    beat.name(), shown, beat.line(), beat.where(), dolls);
         } else {
-            GameplayLog.event(entity, "keepsake", "beat={} shown={} declared={}{} line={} where={} dolls={} {}",
-                    beat.name(), shown, beat.declared(), held, beat.line(), beat.where(), dolls, beat.detail());
+            GameplayLog.event(entity, "keepsake", "beat={} shown={} line={} where={} dolls={} {}",
+                    beat.name(), shown, beat.line(), beat.where(), dolls, beat.detail());
         }
     }
 
@@ -168,23 +163,23 @@ public final class KeepsakeLife implements MotorOwner {
         pendingBeat = beat;
     }
 
-    private void emitBeat(String name, String declaredFace, String line, String where, int holdTicks, String detail) {
-        if (holdTicks > 0) entity.showReaction(declaredFace, "", FaceTier.Tier.ofTicks(holdTicks));
+    private void emitBeat(String name, String face, String line, String where, int holdTicks, String detail) {
+        if (holdTicks > 0) entity.showReaction(face, "", FaceRules.Tier.ofTicks(holdTicks));
         if (!"none".equals(line)) entity.speakCue(line);
-        setPendingBeat(new Beat(name, declaredFace, line, where, detail, level().getGameTime()));
+        setPendingBeat(new Beat(name, line, where, detail, level().getGameTime()));
     }
 
     /** A beat whose face the player must see: it ends any running hold instead of being refused by the last one. */
-    private void emitForcedBeat(String name, String declaredFace, String line, String where, int holdTicks, String detail) {
-        if (holdTicks > 0) entity.forceReaction(declaredFace, "", FaceTier.Tier.ofTicks(holdTicks));
+    private void emitForcedBeat(String name, String face, String line, String where, int holdTicks, String detail) {
+        if (holdTicks > 0) entity.forceReaction(face, "", FaceRules.Tier.ofTicks(holdTicks));
         if (!"none".equals(line)) entity.speakCue(line);
-        setPendingBeat(new Beat(name, declaredFace, line, where, detail, level().getGameTime()));
+        setPendingBeat(new Beat(name, line, where, detail, level().getGameTime()));
     }
 
-    /** Shared beat logger for DailyLife doll nuzzle, LifeMeal held-out bite, and sleep-entry beats. */
-    public void emitExternalBeat(String name, String declaredFace, String line, String where, boolean speak, String detail) {
+    /** Shared beat logger for DailyLife doll nuzzle, LifeMeal held-out bite, and sleep-entry beats (their own faces show by their own sources). */
+    public void emitExternalBeat(String name, String line, String where, boolean speak, String detail) {
         if (speak && !"none".equals(line)) entity.speakCue(line);
-        setPendingBeat(new Beat(name, declaredFace, line, where, detail, level().getGameTime()));
+        setPendingBeat(new Beat(name, line, where, detail, level().getGameTime()));
     }
 
     private boolean bodyEligible(boolean allowDailyActive) {
@@ -327,7 +322,7 @@ public final class KeepsakeLife implements MotorOwner {
         entity.getLookControl().setLookAt(best, 30, 30);
         var notice = Facts.of("toy");
         Performances.play(entity, "joy.treasure_found", notice);
-        emitExternalBeat("notice", Performances.face("joy.treasure_found", notice), "toy", "ground", false, "");
+        emitExternalBeat("notice", "toy", "ground", false, "");
         return true;
     }
 
@@ -505,7 +500,7 @@ public final class KeepsakeLife implements MotorOwner {
         Performances.play(entity, "joy.doll_reclaim", Facts.of("doll_snatch_claim"));
         victim.mind().felt(EmotionEvent.FRIGHTENED);
         Performances.play(victim, "fear.doll_snatched", Facts.of(""));
-        setPendingBeat(new Beat("claim", "smug", "doll_snatch_claim", "peer", "victim=" + victim.getUUID(), level().getGameTime()));
+        setPendingBeat(new Beat("claim", "doll_snatch_claim", "peer", "victim=" + victim.getUUID(), level().getGameTime()));
     }
 
     /**
@@ -575,7 +570,7 @@ public final class KeepsakeLife implements MotorOwner {
 
     /** The doll has changed holders: the victim's shared theft aftermath, then the taker's own smug beat as it walks off. */
     private void grabbed(YukkuriEntity victim, String where) {
-        String face = TreasureLife.aftermath(entity, victim, "doll");
+        TreasureLife.aftermath(entity, victim, "doll");
         phase = Phase.CARRY_OFF;
         elapsed = 0;
         noticeTicks = 0;
@@ -588,15 +583,14 @@ public final class KeepsakeLife implements MotorOwner {
         robbed = null;
         leaveWait = LEAVE_DELAY;
         emitBeat("grab", "smug", "none", where, 100, "victim=" + victim.getUUID());
-        victim.keepsake().robbedBy(entity, face, where);
+        victim.keepsake().robbedBy(entity, where);
     }
 
     /** The body was robbed of a keepsake it kept; it answers the taker after its own visible reaction has run. */
-    public void robbedBy(YukkuriEntity thief, String face, String where) {
-        robbedFace = face;
+    public void robbedBy(YukkuriEntity thief, String where) {
         snatchThief = thief;
         answerWait = ANSWER_DELAY;
-        setPendingBeat(new Beat("robbed", face, "doll_stolen", where, "", level().getGameTime()));
+        setPendingBeat(new Beat("robbed", "doll_stolen", where, "", level().getGameTime()));
     }
 
     /** The robbed body's own answer, decided by {@link PeerDefense} from its esteem, wariness, size and fighting ability. */
@@ -606,28 +600,26 @@ public final class KeepsakeLife implements MotorOwner {
         if (thief == null || !thief.isAlive()) return;
         String decision = Provocation.puffAt(thief, entity);
         if (decision.equals("none")) return;
-        String face = robbedFace;
         String line = "none";
         if (decision.equals("flee")) {
             // LONG replaces the robbed LONG hold so the panic face publishes cleanly and the fleeing cry speaks right after doll_stolen.
-            face = entity.panicFace();
+            String face = entity.panicFace();
             line = "doll_snatch_flee";
             String spokenEvent = line;
-            entity.showWithDeferredLine(null, 0, face, spokenEvent, FaceTier.Tier.LONG, 2,
+            entity.showWithDeferredLine(null, 0, face, spokenEvent, FaceRules.Tier.LONG, 2,
                     res -> GameplayLog.event(entity, "keepsake", "answer speech decision=flee event={} spoken={}", spokenEvent, res.spoken()));
         } else if (decision.equals("puff_back")) {
             // LONG replaces the robbed LONG hold and blocks PeerDefense.start()'s SHORT generic puff line so the doll-snatch retort speaks.
-            face = "puff_open";
+            String face = "puff_open";
             line = "doll_snatch_defy";
             String spokenEvent = line;
-            entity.showWithDeferredLine(YukkuriAction.PUFF, YukkuriAction.PUFF.durationTicks(), face, spokenEvent, FaceTier.Tier.LONG, 2,
+            entity.showWithDeferredLine(YukkuriAction.PUFF, YukkuriAction.PUFF.durationTicks(), face, spokenEvent, FaceRules.Tier.LONG, 2,
                     res -> GameplayLog.event(entity, "keepsake", "answer speech decision=puff_back event={} spoken={}", spokenEvent, res.spoken()));
         } else if (decision.equals("flinch") || decision.equals("cry")) {
             // PeerDefense.receive already showed the startle (a cry face for a young body) and spoke its "afraid".
-            face = decision.equals("cry") ? "cry" : "surprise";
             line = "afraid";
-        } else if (decision.equals("calm")) face = "neutral";
-        setPendingBeat(new Beat("answer", face, line, "peer", "decision=" + decision, level().getGameTime()));
+        }
+        setPendingBeat(new Beat("answer", line, "peer", "decision=" + decision, level().getGameTime()));
     }
 
     /** The taker walks away with the doll it claimed. */
@@ -667,8 +659,8 @@ public final class KeepsakeLife implements MotorOwner {
             entity.mind().add(15, "treasure_taken");
             entity.mind().feeling().robbed(player.getUUID(), .5f);
         }
-        if (!entity.showReaction(face, line, FaceTier.Tier.MEDIUM)) return;
-        setPendingBeat(new Beat(owner ? "pickup_owner" : "pickup_taken", face, line.isEmpty() ? "none" : line, "ground",
+        if (!entity.showReaction(face, line, FaceRules.Tier.MEDIUM)) return;
+        setPendingBeat(new Beat(owner ? "pickup_owner" : "pickup_taken", line.isEmpty() ? "none" : line, "ground",
                 "player=" + player.getUUID(), level().getGameTime()));
     }
 
@@ -891,7 +883,7 @@ public final class KeepsakeLife implements MotorOwner {
                 float targetYaw = SurfaceApproach.yaw(entity.position(), doll.position());
                 float yawDiff = Math.abs(Mth.wrapDegrees(targetYaw - entity.yBodyRot));
                 String detail = String.format(Locale.ROOT, "dollDist=%.2f yawDiff=%.1f", dist, yawDiff);
-                emitExternalBeat("sleep", "sleep", "sleep", where, false, detail);
+                emitExternalBeat("sleep", "sleep", where, false, detail);
             }
             return;
         }
@@ -1007,7 +999,6 @@ public final class KeepsakeLife implements MotorOwner {
         snatchThief = null;
         leaveWait = 0;
         answerWait = 0;
-        robbedFace = "";
         missedAt = null;
     }
 

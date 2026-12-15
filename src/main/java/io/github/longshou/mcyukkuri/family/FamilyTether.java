@@ -2,7 +2,7 @@ package io.github.longshou.mcyukkuri.family;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.family.FamilyLife.Leash;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
@@ -406,11 +406,11 @@ final class FamilyTether {
                 || traits.is(Temperament.Gate.TIMID) || traits.is(Temperament.Gate.ATTACHED) ? "teary" : "open_smile";
         double distance = round(Math.sqrt(e.distanceToSqr(parent)));
         boolean shown = e.showWithDeferredLine(YukkuriAction.GREET, YukkuriAction.GREET.durationTicks(),
-                face, "wait_family", FaceTier.Tier.MEDIUM, 2,
+                face, "wait_family", FaceRules.Tier.MEDIUM, 2,
                 result -> GameplayLog.event(e, "family",
                         "tether young watches a caregiver leave parent={} distance={} face={} spoken={}",
                         id, distance, face, result.spoken()));
-        if (shown) e.beat("tether_see_off", face, "wait_family");
+        if (shown) e.beat("tether_see_off", "wait_family");
         else GameplayLog.event(e, "family",
                 "tether young watches a caregiver leave parent={} distance={} face=none spoken=false",
                 id, distance);

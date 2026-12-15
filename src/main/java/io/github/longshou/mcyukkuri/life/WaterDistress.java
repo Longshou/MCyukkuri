@@ -105,9 +105,8 @@ public final class WaterDistress {
     public void observePresentation(String clip, long start, String shown){
         if(impactLogged||impactClip==YukkuriAction.WATER_PLUNGE||!impactClip.id().equals(clip))return;
         impactLogged=true;
-        String declared=entity.profile().aquatic()?"surprise":"horrified";
-        GameplayLog.event(entity,"water","thrown clip={} start={} face={} declared={} phase={} ticks={}",
-                clip,start,shown,declared,airbornePlunge()?"FALLING":phase.name(),impactLength());
+        GameplayLog.event(entity,"water","thrown clip={} start={} face={} phase={} ticks={}",
+                clip,start,shown,airbornePlunge()?"FALLING":phase.name(),impactLength());
     }
     public boolean airbornePlunge(){return pendingPlunge>0&&!entity.isInWaterOrBubble()&&!entity.onGround()
             &&!entity.family().flying();}

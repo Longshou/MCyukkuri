@@ -1,7 +1,7 @@
 package io.github.longshou.mcyukkuri.social;
 
 import com.google.gson.JsonObject;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceLadders;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.life.HungerDrive;
 import io.github.longshou.mcyukkuri.life.NeedWarnings;
 import java.util.List;
@@ -36,8 +36,8 @@ public final class HungerFace {
     private static final double[] STAGE_MIDS = {0.48, 0.68, 0.87};
     private static final double SHIFT_SPAN = 0.22;
     /** The hunger ladder of the registry data ({@code hunger} of transitions.json): the stage faces from mild to worst, the searching looks. */
-    private static final JsonObject HUNGER = FaceLadders.object("hunger");
-    private static final List<String> STAGES = FaceLadders.strings(HUNGER.getAsJsonArray("stages"));
+    private static final JsonObject HUNGER = FaceRules.ladderObject("hunger");
+    private static final List<String> STAGES = FaceRules.strings(HUNGER.getAsJsonArray("stages"));
     private static final JsonObject LOOK = HUNGER.getAsJsonObject("look");
     /** The face of a body that perceives food, and of a body with no energy left. */
     private static final String PERCEIVED = HUNGER.get("perceived").getAsString(), TIRED = HUNGER.get("tired").getAsString();

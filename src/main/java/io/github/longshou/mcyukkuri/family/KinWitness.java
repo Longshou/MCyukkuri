@@ -3,7 +3,7 @@ package io.github.longshou.mcyukkuri.family;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.headwear.Recognition;
 import io.github.longshou.mcyukkuri.interaction.OperationLife;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
@@ -159,7 +159,7 @@ public final class KinWitness extends Goal implements MotorOwner {
         GameplayLog.event(body, "kin", "witness parent={} child={} act=grip reaction={} stage=1 owned={} attachment={} boldness={} dread={} nerve={} mobile={} by={}",
                 body.getId(), young.getUUID(), id(chosen), owned, p.attachment(), p.boldness(), round(dread), round(nerve), mobile, person.getUUID());
         body.getLookControl().setLookAt(young, 30, 30);
-        body.forceReaction(face(chosen, 1), line(chosen, 1), FaceTier.Tier.MEDIUM);
+        body.forceReaction(face(chosen, 1), line(chosen, 1), FaceRules.Tier.MEDIUM);
         if (!mobile) return;
         stop();
         phase = Phase.PLEAD; kin = young; actor = person; reaction = chosen; stage = 1; shoves = 0;
@@ -185,7 +185,7 @@ public final class KinWitness extends Goal implements MotorOwner {
         nextBeat = body.level().getGameTime();
         GameplayLog.event(body, "kin", "witness parent={} child={} act={} reaction={} stage={} by={}", body.getId(), young.getUUID(),
                 act.name().toLowerCase(Locale.ROOT), id(reaction), stage, person.getUUID());
-        body.forceReaction(face(reaction, stage), line(reaction, stage), FaceTier.Tier.MEDIUM);
+        body.forceReaction(face(reaction, stage), line(reaction, stage), FaceRules.Tier.MEDIUM);
     }
 
     private void released(String via) {

@@ -1,8 +1,7 @@
 package io.github.longshou.mcyukkuri.social;
 
 import io.github.longshou.mcyukkuri.dialogue.ReactionSpeech;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceMood;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.pet.PetScenes;
@@ -297,7 +296,7 @@ public final class GroupInteractionGoal extends Goal {
             return;
         }
         if(current.kind==Kind.PROTECT) {
-            stop();Provocation.puffAt(entity, peer);entity.showReaction("neutral","known_peer",FaceTier.Tier.MEDIUM);
+            stop();Provocation.puffAt(entity, peer);entity.showReaction("neutral","known_peer",FaceRules.Tier.MEDIUM);
             GameplayLog.event(entity, "social", "protection puff directed attacker={} protected={}",
                     peer.getUUID(), current.protectedPeer == null ? null : current.protectedPeer.getUUID());
             return;
@@ -312,8 +311,8 @@ public final class GroupInteractionGoal extends Goal {
             var pp = pushed.life().personality();
             String pushedFace = ContestOdds.sumoPushedFace(pp.boldness(), pp.selfControl(), current.lastPushedFace, pushed.getRandom().nextDouble());
             current.lastPushedFace = pushedFace;
-            pushed.forceReaction(pushedFace, "", FaceTier.Tier.SHORT);
-            pushed.beat("sumo_pushed_back", pushedFace, "");
+            pushed.forceReaction(pushedFace, "", FaceRules.Tier.SHORT);
+            pushed.beat("sumo_pushed_back", "");
             GameplayLog.event(pushed, "social", "sumo pushed_back face={} contact={} pusher={}",
                     pushedFace, current.contactTicks, pusher.getUUID());
             return;
@@ -323,12 +322,12 @@ public final class GroupInteractionGoal extends Goal {
         String endFace = ContestOdds.sumoPushedFace(lp.boldness(), lp.selfControl(), current.lastPushedFace, loser.getRandom().nextDouble());
         current.lastPushedFace = endFace;
         stop();
-        winner.beat("sumo_win", "open_smile", "sumo_win");
-        winner.showWithDeferredLine(YukkuriAction.SUMO_WIN, YukkuriAction.SUMO_WIN.durationTicks(), "smug", "sumo_win", FaceTier.Tier.MEDIUM, 2,
+        winner.beat("sumo_win", "sumo_win");
+        winner.showWithDeferredLine(YukkuriAction.SUMO_WIN, YukkuriAction.SUMO_WIN.durationTicks(), "smug", "sumo_win", FaceRules.Tier.MEDIUM, 2,
                 res -> GameplayLog.event(winner, "social", "sumo speech role=winner event=sumo_win spoken={}", res.spoken()));
-        loser.beat("sumo_push_out", endFace, "sumo_lose");
-        String loserStyle = FaceMood.lineStyle(endFace);
-        loser.showWithDeferredLine(YukkuriAction.SUMO_PUSH_OUT, YukkuriAction.SUMO_PUSH_OUT.durationTicks(), endFace, "sumo_lose", FaceTier.Tier.MEDIUM, 2, loserStyle,
+        loser.beat("sumo_push_out", "sumo_lose");
+        String loserStyle = FaceRules.Mood.lineStyle(endFace);
+        loser.showWithDeferredLine(YukkuriAction.SUMO_PUSH_OUT, YukkuriAction.SUMO_PUSH_OUT.durationTicks(), endFace, "sumo_lose", FaceRules.Tier.MEDIUM, 2, loserStyle,
                 res -> GameplayLog.event(loser, "social", "sumo speech role=loser event=sumo_lose spoken={}", res.spoken()));
         var relations=YukkuriWorldData.get(level());relations.relate(entity.getUUID(),peer.getUUID(),1);relations.relate(peer.getUUID(),entity.getUUID(),1);
         entity.life().personality().experienced(Trait.FRIENDLINESS, 1, "sumo");
@@ -350,7 +349,7 @@ public final class GroupInteractionGoal extends Goal {
 
     /** Let one short reaction cover the flurry, even when both the wound and the blow were visible. */
     public static void noticeScuffle(YukkuriEntity witness, YukkuriEntity attacker, EmotionEvent event) {
-        boolean fresh = witness.mind().sinceWitnessShock() > FaceTier.Tier.SHORT.hi;
+        boolean fresh = witness.mind().sinceWitnessShock() > FaceRules.Tier.SHORT.hi;
         witness.mind().witnessedScuffle(event, attacker.getUUID());
         if (!fresh) return;
         var traits = witness.life().personality().temperament();

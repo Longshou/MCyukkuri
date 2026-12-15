@@ -64,7 +64,7 @@ public final class Taste {
         return nutritionBefore < 30 ? delta - 1 : delta;
     }
 
-    /** How far one swallowed serving lifts the face a grieving or frightened body may show (entity/presentation/FaceGate): only good food does. */
+    /** How far one swallowed serving lifts the face a grieving or frightened body may show (entity/presentation/FaceRules): only good food does. */
     public static float relish(Grade grade) {
         return switch (grade) {
             case COARSE, ORDINARY -> 0;

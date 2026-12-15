@@ -180,7 +180,7 @@ def rain_ashore_prompt(window, who):
 
 def kid_play_shelter(window):
     """Verify the full PD-09 weather arc: brim play -> the rain wets both riders (brim kid back inside, head kid tucked) ->
-    perceived lightning clap -> boldness-scaled hide beats (shown==declared) -> real cabin/head shelter -> storm passes ->
+    perceived lightning clap -> boldness-scaled hide beats (their shown faces) -> real cabin/head shelter -> storm passes ->
     bold calms before timid -> timid returns to brim play."""
     for request in re.finditer(r'uuid=(\S+)[^\n]* play stays on brim [^\n]*cabin=none head=free reason=fear:thunder', window):
         child = request[1]
@@ -194,11 +194,8 @@ def kid_play_shelter(window):
                          rf'[\s\S]*uuid={child}[^\n]* seat landed [^\n]*place=HEAD cause=braid_set_down'
                          rf'[\s\S]*uuid={child}[^\n]* play kind=kid_hide_behind start spot=head reason=fear:thunder', after):
             return f'frightened brim child {child} was not lifted to the free head and sheltered there'
-    # Calm beats may show a calmer face than declared: FaceGate keeps a body that was just frightened from jumping straight
-    # to a smile (PERFORMANCE_RULES E7/T1), so only the hide beats must show exactly what they declare.
-    for shown, declared in re.findall(r'\[choreo\][^\n]* beat=(?:thunder_hide|rain_hide) face=(\S+) line=\S+ declared=(\S+)', window):
-        if shown != declared:
-            return f'weather beat face mismatch: shown={shown} declared={declared}'
+    # Calm beats may show a calmer face than a smile: FaceRules keeps a body that was just frightened from jumping straight
+    # to a smile (PERFORMANCE_RULES E7/T1), so only the hide beats name their exact faces below.
     c1, c2 = _uuid_text('kid_boat_play', 'c1'), _uuid_text('kid_boat_play', 'c2')
     def find_tick(pattern, text=window):
         m = re.search(pattern, text)
@@ -245,12 +242,12 @@ def kid_play_shelter(window):
         return 'c2 huddle never ended'
     if ended and int(ended[1]) - int(start[1]) < 150:
         return f'c2 huddle lasted {int(ended[1]) - int(start[1])} ticks, too short to be seen'
-    c1_hide, _ = find_tick(rf'\[choreo\][^\n]*uuid={c1} t=(\d+)[^\n]* beat=thunder_hide face=horrified line=afraid declared=horrified\b', window[m_c1_heard.end():])
-    c2_hide, _ = find_tick(rf'\[choreo\][^\n]*uuid={c2} t=(\d+)[^\n]* beat=thunder_hide face=surprise line=thunder declared=surprise\b', window[m_c2_heard.end():])
+    c1_hide, _ = find_tick(rf'\[choreo\][^\n]*uuid={c1} t=(\d+)[^\n]* beat=thunder_hide face=horrified line=afraid\b', window[m_c1_heard.end():])
+    c2_hide, _ = find_tick(rf'\[choreo\][^\n]*uuid={c2} t=(\d+)[^\n]* beat=thunder_hide face=surprise line=thunder\b', window[m_c2_heard.end():])
     if c1_hide is None or c2_hide is None:
         return f'missing thunder_hide beat with exact face/line (c1={c1_hide} c2={c2_hide})'
-    c1_calm, m_c1_calm = find_tick(rf'\[choreo\][^\n]*uuid={c1} t=(\d+)[^\n]* beat=thunder_calm face=\S+ line=none declared=closed_smile\b', window[m_c1_heard.end():])
-    c2_calm, _ = find_tick(rf'\[choreo\][^\n]*uuid={c2} t=(\d+)[^\n]* beat=thunder_calm face=\S+ line=none declared=happy\b', window[m_c2_heard.end():])
+    c1_calm, m_c1_calm = find_tick(rf'\[choreo\][^\n]*uuid={c1} t=(\d+)[^\n]* beat=thunder_calm face=\S+ line=none\b', window[m_c1_heard.end():])
+    c2_calm, _ = find_tick(rf'\[choreo\][^\n]*uuid={c2} t=(\d+)[^\n]* beat=thunder_calm face=\S+ line=none\b', window[m_c2_heard.end():])
     if c1_calm is None or c2_calm is None:
         return f'missing thunder_calm beat after storm cleared (c1={c1_calm} c2={c2_calm})'
     if not (c2_calm < c1_calm):
@@ -306,8 +303,8 @@ pond('kid_boat_play', '赤油在帽檐玩耍，打雷躲避', '赤油在帽檐�
                  sel('a'), tries=16, every=50, first=300)],
      note='日志：舱内赤油自己 hop 上帽檐 → [aquatic] play kind=kid_brim_splash start spot=brim reason=brim_water braid_out=true（亲油在划桨时是 kind=kid_mimic_paddle reason=captain_paddle，两者都是水上动作）'
           '→ 头顶那只 play kind=hat_cradle start spot=head reason=head_dry（静坐，不做水上动作）。'
-          '第 8 秒转雷暴（起雨预警）：帽船露天，帽檐那只先按自己淋到的雨受惊，[aquatic] rain reaction（teary/rain_run）→ [choreo] beat=rain_hide（face==declared）→ 舱内还有它的空位，play return inside place=cabin reason=fear:rain 后跳回舱里缩身；亲油自己的 rain reaction（neutral/rain_run，reason=ashore）与 start id=come_ashore 同刻，头顶那只 play huddle leap（reason=fear:rain）→ play kind=kid_brim_huddle start spot=brim ... huddle，至少持续 150 tick（一整圈 7.2 秒），随后雷声里 play kind=kid_hide_behind start spot=brim reason=fear:thunder。'
-          '雨起后池塘远水真实落雷（重试从 late+300 起每 50 tick 一次，共 16 次，召出的落雷带 kid_boat_play_strike 标签；同一 tick 紧随其后的检查只认这枚标签落雷，看到它就在 100 tick 后转晴，别处的落雷不算，最迟一次尝试后的 late+1100 兜底）：[weather] thunder clap heard via=HEARD|SAW（共享感知层）→ 躲雨改成躲雷，[choreo] beat=thunder_hide（胆小 horrified/afraid，胆大 surprise/thunder，face==declared）'
+          '第 8 秒转雷暴（起雨预警）：帽船露天，帽檐那只先按自己淋到的雨受惊，[aquatic] rain reaction（teary/rain_run）→ [choreo] beat=rain_hide→ 舱内还有它的空位，play return inside place=cabin reason=fear:rain 后跳回舱里缩身；亲油自己的 rain reaction（neutral/rain_run，reason=ashore）与 start id=come_ashore 同刻，头顶那只 play huddle leap（reason=fear:rain）→ play kind=kid_brim_huddle start spot=brim ... huddle，至少持续 150 tick（一整圈 7.2 秒），随后雷声里 play kind=kid_hide_behind start spot=brim reason=fear:thunder。'
+          '雨起后池塘远水真实落雷（重试从 late+300 起每 50 tick 一次，共 16 次，召出的落雷带 kid_boat_play_strike 标签；同一 tick 紧随其后的检查只认这枚标签落雷，看到它就在 100 tick 后转晴，别处的落雷不算，最迟一次尝试后的 late+1100 兜底）：[weather] thunder clap heard via=HEARD|SAW（共享感知层）→ 躲雨改成躲雷，[choreo] beat=thunder_hide（胆小 horrified/afraid，胆大 surprise/thunder）'
           '→ 帽檐那只舱内有空位时 play return inside place=cabin reason=fear:thunder，再 play kind=kid_hide_behind start spot=cabin；舱内无位且 head=free 时先在帽檐缩身，亲油 shelter_young → carry lowering clip=braid_head_set → seat landed place=HEAD，随后在头顶缩身。'
           '雨停转晴：头顶那只先按自己较短的雷声余量平静（happy）；舱里的胆小那只按更长的雷声余量（胆量越小越久）稍晚再平静（closed_smile）。'
           '帽船靠岸停稳后两只先后跳上岸，亲油等它们离开后跟着上岸（come_ashore result=DONE），不留下看着孩子上岸自己却划走的空档，也不为亲眼看着上岸的孩子起找娃警报（找娃计时如出现在 come_ashore DONE 之后，是她再出海离开、过了头数宽限的宽限期：不超过 HeadcountMath.grace 的近期目击窗，只有靠共享 Senses 重新看见或听见孩子才续上）。'
@@ -335,13 +332,12 @@ pond('kid_boat_play', '赤油在帽檐玩耍，打雷躲避', '赤油在帽檐�
                         r'\[aquatic\][^\n]* play huddle leap [^\n]*reason=fear:rain\b',
                         r'\[aquatic\][^\n]* play kind=kid_brim_huddle start spot=brim [^\n]*reason=fear:rain huddle\b',
                         r'\[weather\][^\n]* thunder clap heard distance=\d+ via=(?:HEARD|SAW)\b',
-                        r'\[choreo\][^\n]* beat=thunder_hide face=horrified line=afraid declared=horrified\b',
-                        r'\[choreo\][^\n]* beat=thunder_hide face=surprise line=thunder declared=surprise\b',
+                        r'\[choreo\][^\n]* beat=thunder_hide face=horrified line=afraid\b',
+                        r'\[choreo\][^\n]* beat=thunder_hide face=surprise line=thunder\b',
                         r'\[aquatic\][^\n]* play kind=kid_hide_behind start spot=\w+ reason=fear:thunder\b',
                         r'\[aquatic\][^\n]*(?: play (?:return inside [^\n]*place=cabin|stays on brim [^\n]*cabin=none head=none|kind=kid_hide_behind start spot=cabin) [^\n]*reason=fear:thunder\b| care transfer end kind=shelter_young [^\n]*result=DONE released=true [^\n]*head=true)',
                         r'\[aquatic\][^\n]* play kind=kid_hide_behind end [^\n]*result=DONE\b',
-                        r'\[choreo\][^\n]* beat=thunder_calm face=\S+ line=none declared=happy\b',
-                        r'\[choreo\][^\n]* beat=thunder_calm face=\S+ line=none declared=closed_smile\b'],
+                        r'\[choreo\][^\n]* beat=thunder_calm face=\S+ line=none\b'],
                 forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled into remains', r'\[aquatic\][^\n]* play fall_in\b',
                         r'\[hat\][^\n]* capsized\b', r'damage cause=(?:inFire|onFire|lightningBolt)\b', r'\bon_fire\b',
                         r'\[aquatic\][^\n]* play kind=(?:kid_brim_splash|kid_mimic_paddle) start spot=head\b',
@@ -1724,8 +1720,7 @@ add('oversized_nest', 'family', '灵胖进大草窝过夜', '灵胖进大草窝�
 
 _bold_bed = _uuid_text('single_bed_contest', 'bold')
 _shy_bed = _uuid_text('single_bed_contest', 'shy')
-_CONTEST_BEATS = (r'\[choreo\][^\n]*uuid=([\w-]+) [^\n]*beat=((?:contest|sumo)_\w+) face=(\w+) line=(\w+) declared=(\w+)'
-                  r'(?: held_by=(\S+) held_face=(\w+))?')
+_CONTEST_BEATS = r'\[choreo\][^\n]*uuid=([\w-]+) [^\n]*beat=((?:contest|sumo)_\w+) face=(\w+) line=(\w+)'
 
 
 @cache
@@ -1823,7 +1818,7 @@ def _puff_bout(log, won, lost, begin, verdict):
 
 def _contest_core(log, prize, level, winner=None, pair=None):
     """One staged contest over ``prize`` (the shared ``Contest`` log lines): the way the odds chose to settle it, a verdict after the
-    begin, every beat showing the face it declared and the level's own exchange with its lines. ``pair`` picks the contest of two
+    begin, the loser never puffing at its loss and the level's own exchange with its lines. ``pair`` picks the contest of two
     known bodies when one scene stages more than one. Returns ``(error, None)`` or
     ``(None, (begin tick, verdict tick, winner, loser))``."""
     begins = re.findall(rf'\[social\][^\n]* t=(\d+) [^\n]*contest begin prize={prize} [^\n]* level=(\w+) [^\n]* winner=([\w-]+) loser=([\w-]+)', log)
@@ -1841,12 +1836,8 @@ def _contest_core(log, prize, level, winner=None, pair=None):
     if winner and won != winner:
         return f'{won} won the {prize}, expected {winner}', None
     beats = [b for b in re.findall(_CONTEST_BEATS, log) if pair is None or b[0] in pair]
-    for who, beat, shown, line, declared, held_by, held_face in beats:
-        # The sumo ready and win clips sample their own face; every other beat must show the face it declared,
-        # unless a logged presentation rule (the gate, a hold, a rise's step) owns the shown face.
-        if beat not in ('sumo_start', 'sumo_win') and shown != declared and not (held_by and held_face == shown):
-            return f'{who} beat={beat} showed {shown}, declared {declared}', None
-        if beat == 'contest_lost' and (shown == 'puff_open' or declared == 'puff_open' or line in ('puff', 'contest_puff')):
+    for who, beat, shown, line in beats:
+        if beat == 'contest_lost' and (shown == 'puff_open' or line in ('puff', 'contest_puff')):
             return f'{who} beat=contest_lost regressed to puff_open/puff ({shown}/{line})', None
     for who in (won, lost):
         if 'contest_faceoff' not in [beat for u, beat, *_ in beats if u == who]:

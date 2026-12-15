@@ -451,7 +451,7 @@ class CarrionG6SceneAndVerifier(unittest.TestCase):
                 trace.append(st(m, 300, (bx + 1.0, bz - 1.0), anim='bereaved', face='cry'))
             lines.append(f'[cannibal] reimu #3 uuid={e} t=310 dim=minecraft:overworld pos=0 decision=carrion_accepted target={body_id} score=40.5 threshold=35.0')
             lines.append(f'[cannibal] reimu #3 uuid={e} t=390 dim=minecraft:overworld pos=0 stench_flinch body={body_id} distance=4.1 excess=0.35 desire=0.23 ticks=22 face=distaste action=shake')
-            lines.append(f'[choreo] reimu #3 uuid={e} t=390 dim=minecraft:overworld pos=0 beat=carrion_stench_flinch face=distaste line=stench declared=distaste')
+            lines.append(f'[choreo] reimu #3 uuid={e} t=390 dim=minecraft:overworld pos=0 beat=carrion_stench_flinch face=distaste line=stench')
             lines.append(f'[cannibal] reimu #3 uuid={e} t=500 dim=minecraft:overworld pos=0 probe_attempt body={body_id} distance=1.35 excess=1.25 probeElapsed=15 biteIn=20')
             lines.append(f'[cannibal] reimu #3 uuid={e} t=500 dim=minecraft:overworld pos=0 carrion cue emitted kind=probe body={body_id} distance=1.35 witnesses=1 alerted=1')
             lines.append(f'[cannibal] chen #2 uuid={m} t=501 dim=minecraft:overworld pos=0 started mode={mode} body={body_id} prey={e} nutrition=2.0')
@@ -565,7 +565,7 @@ class TeaseMovesStandApart(unittest.TestCase):
         return ((f'{line}10 nip pass low prey={prey} height={height} lead=1.2 distance=9\n' if low else '')
                 + f'{line}40 play nip n=1 prey_health=8.75 damage={damage} accepted=true alive=true\n'
                 + f'{line}40 play nip watch begin prey={prey} ticks={watch}\n'
-                + f'{line}45 beat=predator_chase face=open_smile line=none declared=open_smile boldness=38\n'
+                + f'{line}45 beat=predator_chase face=open_smile line=none boldness=38\n'
                 + f'{line}82 play move chosen move=NIP swat=true pin=true lift=true last=NIP flavour=INNOCENT\n'
                 + f'{line}120 play nip n=2 prey_health=7.5 damage={damage} accepted=true alive=true\n')
 
@@ -600,7 +600,7 @@ class TeaseMovesStandApart(unittest.TestCase):
                 + f'{line}130 swat impact prey=#2 uuid={prey} accepted=true damage={damage} wound=blunt health=10.0 -> 8.5 '
                   f'alive=true toss=0.62 toss_up={up} distance=0.8\n'
                 + ((f'{line}145 play swat watch begin prey={prey} ticks={watch}\n'
-                    + f'{line}148 beat=predator_chase face={watch_face} line=none declared=open_smile boldness=90\n')
+                    + f'{line}148 beat=predator_chase face={watch_face} line=none boldness=90\n')
                    if watch is not None else '')
                 + knockdown)
 
