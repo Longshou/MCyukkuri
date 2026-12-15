@@ -5049,35 +5049,9 @@
         }
       ]
     },
-    "fear_tremble_teary_short": {
-      "loop": true,
-      "hold": "SHORT",
-      "lean": {"attachment": 0.6, "self_control": -0.4},
-      "steps": [
-        {
-          "clip": "tremble",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "teary"]]
-        }
-      ]
-    },
     "fear_tremble_teary_medium": {
       "loop": true,
       "hold": "MEDIUM",
-      "lean": {"attachment": 0.6, "self_control": -0.4},
-      "steps": [
-        {
-          "clip": "tremble",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "teary"]]
-        }
-      ]
-    },
-    "fear_tremble_teary_long": {
-      "loop": true,
-      "hold": "LONG",
       "lean": {"attachment": 0.6, "self_control": -0.4},
       "steps": [
         {
@@ -5101,20 +5075,6 @@
         }
       ]
     },
-    "fear_tremble_surprise_short_bound": {
-      "loop": true,
-      "hold": "SHORT",
-      "lean": {"boldness": -1},
-      "bound": true,
-      "steps": [
-        {
-          "clip": "tremble",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "surprise"]]
-        }
-      ]
-    },
     "fear_tremble_surprise_medium": {
       "loop": true,
       "hold": "MEDIUM",
@@ -5125,19 +5085,6 @@
           "intensity": 1,
           "tempo": 1,
           "faces": [[0, "surprise"]]
-        }
-      ]
-    },
-    "fear_tremble_cry_medium": {
-      "loop": true,
-      "hold": "MEDIUM",
-      "lean": {"attachment": 0.6, "self_control": -0.4},
-      "steps": [
-        {
-          "clip": "tremble",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "cry"]]
         }
       ]
     },
@@ -5307,32 +5254,6 @@
           "intensity": 1,
           "tempo": 1,
           "faces": [[0, "impact_teary"]]
-        }
-      ]
-    },
-    "fear_shy_side_teary_short": {
-      "loop": true,
-      "hold": "SHORT",
-      "lean": {"attachment": 0.6, "self_control": -0.4},
-      "steps": [
-        {
-          "clip": "shy",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "side_teary"]]
-        }
-      ]
-    },
-    "fear_droop_cry_medium": {
-      "loop": true,
-      "hold": "MEDIUM",
-      "lean": {"attachment": 0.6, "self_control": -0.4},
-      "steps": [
-        {
-          "clip": "droop",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "cry"]]
         }
       ]
     },
@@ -5585,19 +5506,6 @@
         }
       ]
     },
-    "joy_greet_happy_short": {
-      "loop": false,
-      "hold": "SHORT",
-      "lean": {"friendliness": 1},
-      "steps": [
-        {
-          "clip": "greet",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "happy"]]
-        }
-      ]
-    },
     "joy_idle_closed_smile_medium": {
       "loop": true,
       "hold": "MEDIUM",
@@ -5650,48 +5558,6 @@
         }
       ]
     },
-    "joy_idle_happy_medium_d12": {
-      "loop": true,
-      "hold": "MEDIUM",
-      "lean": {"friendliness": 1},
-      "delay": 12,
-      "steps": [
-        {
-          "clip": "idle",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "happy"]]
-        }
-      ]
-    },
-    "joy_idle_happy_medium_d18": {
-      "loop": true,
-      "hold": "MEDIUM",
-      "lean": {"friendliness": 1},
-      "delay": 18,
-      "steps": [
-        {
-          "clip": "idle",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "happy"]]
-        }
-      ]
-    },
-    "joy_idle_happy_medium_d24": {
-      "loop": true,
-      "hold": "MEDIUM",
-      "lean": {"friendliness": 1},
-      "delay": 24,
-      "steps": [
-        {
-          "clip": "idle",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "happy"]]
-        }
-      ]
-    },
     "joy_idle_happy_medium_t100_amb": {
       "loop": false,
       "hold": "MEDIUM",
@@ -5711,21 +5577,6 @@
       "loop": true,
       "hold": "SHORT",
       "lean": {"friendliness": 1},
-      "steps": [
-        {
-          "clip": "idle",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "happy"]]
-        }
-      ]
-    },
-    "joy_idle_happy_short_t60_amb": {
-      "loop": false,
-      "hold": "SHORT",
-      "lean": {"friendliness": 1},
-      "ticks": 60,
-      "decorative": true,
       "steps": [
         {
           "clip": "idle",
@@ -5815,36 +5666,6 @@
         }
       ]
     },
-    "joy_idle_sparkle_medium_t100_amb": {
-      "loop": false,
-      "hold": "MEDIUM",
-      "lean": {"friendliness": 1},
-      "ticks": 100,
-      "decorative": true,
-      "steps": [
-        {
-          "clip": "idle",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "sparkle"]]
-        }
-      ]
-    },
-    "joy_idle_sparkle_short_t60_amb": {
-      "loop": false,
-      "hold": "SHORT",
-      "lean": {"friendliness": 1},
-      "ticks": 60,
-      "decorative": true,
-      "steps": [
-        {
-          "clip": "idle",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "sparkle"]]
-        }
-      ]
-    },
     "joy_idle_sparkle_short_t8_amb": {
       "loop": false,
       "hold": "SHORT",
@@ -5854,35 +5675,6 @@
       "steps": [
         {
           "clip": "idle",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "sparkle"]]
-        }
-      ]
-    },
-    "joy_joy_hop_happy_short": {
-      "loop": false,
-      "hold": "SHORT",
-      "lean": {"friendliness": 1},
-      "steps": [
-        {
-          "clip": "joy_hop",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "happy"]]
-        }
-      ]
-    },
-    "joy_joy_jump_sparkle_short_t32_amb_cue": {
-      "loop": false,
-      "hold": "SHORT",
-      "lean": {"friendliness": 1},
-      "ticks": 32,
-      "decorative": true,
-      "cue": true,
-      "steps": [
-        {
-          "clip": "joy_jump",
           "intensity": 1,
           "tempo": 1,
           "faces": [[0, "sparkle"]]
@@ -5899,60 +5691,6 @@
           "intensity": 1,
           "tempo": 1,
           "faces": [[0, "closed_smile"]]
-        }
-      ]
-    },
-    "joy_mood_flutter_happy_short_t40": {
-      "loop": false,
-      "hold": "SHORT",
-      "lean": {"friendliness": 1},
-      "ticks": 40,
-      "steps": [
-        {
-          "clip": "mood_flutter",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "happy"]]
-        }
-      ]
-    },
-    "joy_mood_flutter_happy_short_t60": {
-      "loop": false,
-      "hold": "SHORT",
-      "lean": {"friendliness": 1},
-      "ticks": 60,
-      "steps": [
-        {
-          "clip": "mood_flutter",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "happy"]]
-        }
-      ]
-    },
-    "joy_offer_bite_happy_short": {
-      "loop": false,
-      "hold": "SHORT",
-      "lean": {"friendliness": 1},
-      "steps": [
-        {
-          "clip": "offer_bite",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "happy"]]
-        }
-      ]
-    },
-    "joy_proud_happy_short": {
-      "loop": false,
-      "hold": "SHORT",
-      "lean": {"friendliness": 1},
-      "steps": [
-        {
-          "clip": "proud",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "happy"]]
         }
       ]
     },
@@ -5994,20 +5732,6 @@
           "intensity": 1,
           "tempo": 1,
           "faces": [[0, "flushed_smile"]]
-        }
-      ]
-    },
-    "joy_sway_happy_short_t60": {
-      "loop": false,
-      "hold": "SHORT",
-      "lean": {"friendliness": 1},
-      "ticks": 60,
-      "steps": [
-        {
-          "clip": "sway",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "happy"]]
         }
       ]
     },
@@ -6205,20 +5929,6 @@
         }
       ]
     },
-    "sad_cough_mukyu_teary_medium_t80": {
-      "loop": false,
-      "hold": "MEDIUM",
-      "lean": {"attachment": 0.6, "self_control": -0.4},
-      "ticks": 80,
-      "steps": [
-        {
-          "clip": "cough_mukyu",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "teary"]]
-        }
-      ]
-    },
     "sad_default": {
       "loop": true,
       "hold": "SHORT",
@@ -6229,48 +5939,6 @@
           "intensity": 1,
           "tempo": 1,
           "faces": [[0, "teary"]]
-        }
-      ]
-    },
-    "sad_droop_blank_cry_medium_t100": {
-      "loop": false,
-      "hold": "MEDIUM",
-      "lean": {"attachment": 0.6, "self_control": -0.4},
-      "ticks": 100,
-      "steps": [
-        {
-          "clip": "droop",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "blank_cry"]]
-        }
-      ]
-    },
-    "sad_droop_blank_cry_medium_t80": {
-      "loop": false,
-      "hold": "MEDIUM",
-      "lean": {"attachment": 0.6, "self_control": -0.4},
-      "ticks": 80,
-      "steps": [
-        {
-          "clip": "droop",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "blank_cry"]]
-        }
-      ]
-    },
-    "sad_droop_cry_medium_t100": {
-      "loop": false,
-      "hold": "MEDIUM",
-      "lean": {"attachment": 0.6, "self_control": -0.4},
-      "ticks": 100,
-      "steps": [
-        {
-          "clip": "droop",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "cry"]]
         }
       ]
     },
@@ -6395,57 +6063,12 @@
         }
       ]
     },
-    "sad_idle_blank_cry_medium_t100_d20": {
-      "loop": false,
-      "hold": "MEDIUM",
-      "lean": {"attachment": 0.6, "self_control": -0.4},
-      "ticks": 100,
-      "delay": 20,
-      "steps": [
-        {
-          "clip": "idle",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "blank_cry"]]
-        }
-      ]
-    },
-    "sad_idle_blank_cry_medium_t70_d30": {
-      "loop": false,
-      "hold": "MEDIUM",
-      "lean": {"attachment": 0.6, "self_control": -0.4},
-      "ticks": 70,
-      "delay": 30,
-      "steps": [
-        {
-          "clip": "idle",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "blank_cry"]]
-        }
-      ]
-    },
     "sad_idle_blank_cry_medium_t80_d1": {
       "loop": false,
       "hold": "MEDIUM",
       "lean": {"attachment": 0.6, "self_control": -0.4},
       "ticks": 80,
       "delay": 1,
-      "steps": [
-        {
-          "clip": "idle",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "blank_cry"]]
-        }
-      ]
-    },
-    "sad_idle_blank_cry_medium_t80_d20": {
-      "loop": false,
-      "hold": "MEDIUM",
-      "lean": {"attachment": 0.6, "self_control": -0.4},
-      "ticks": 80,
-      "delay": 20,
       "steps": [
         {
           "clip": "idle",
@@ -6478,19 +6101,6 @@
           "intensity": 1,
           "tempo": 1,
           "faces": [[0, "puff_open"]]
-        }
-      ]
-    },
-    "sad_idle_cry_long": {
-      "loop": true,
-      "hold": "LONG",
-      "lean": {"attachment": 0.6, "self_control": -0.4},
-      "steps": [
-        {
-          "clip": "idle",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "cry"]]
         }
       ]
     },
@@ -6529,18 +6139,6 @@
           "intensity": 1,
           "tempo": 1,
           "faces": [[0, "cold"]]
-        }
-      ]
-    },
-    "sad_idle_distaste_grimace_medium": {
-      "loop": true,
-      "hold": "MEDIUM",
-      "steps": [
-        {
-          "clip": "idle",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "distaste_grimace"]]
         }
       ]
     },
@@ -6614,19 +6212,6 @@
           "intensity": 1,
           "tempo": 1,
           "faces": [[0, "neutral"]]
-        }
-      ]
-    },
-    "sad_idle_puff_teary_medium": {
-      "loop": true,
-      "hold": "MEDIUM",
-      "lean": {"attachment": 0.6, "self_control": -0.4},
-      "steps": [
-        {
-          "clip": "idle",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "puff_teary"]]
         }
       ]
     },
@@ -6719,21 +6304,6 @@
         }
       ]
     },
-    "sad_idle_surprise_medium_t80_d12": {
-      "loop": false,
-      "hold": "MEDIUM",
-      "lean": {"boldness": -1},
-      "ticks": 80,
-      "delay": 12,
-      "steps": [
-        {
-          "clip": "idle",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "surprise"]]
-        }
-      ]
-    },
     "sad_idle_surprise_short": {
       "loop": true,
       "hold": "SHORT",
@@ -6744,19 +6314,6 @@
           "intensity": 1,
           "tempo": 1,
           "faces": [[0, "surprise"]]
-        }
-      ]
-    },
-    "sad_idle_teary_frown_short": {
-      "loop": true,
-      "hold": "SHORT",
-      "lean": {"attachment": 0.6, "self_control": -0.4},
-      "steps": [
-        {
-          "clip": "idle",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "teary_frown"]]
         }
       ]
     },
@@ -6811,69 +6368,10 @@
         }
       ]
     },
-    "sad_idle_teary_medium_d24": {
-      "loop": true,
-      "hold": "MEDIUM",
-      "lean": {"attachment": 0.6, "self_control": -0.4},
-      "delay": 24,
-      "steps": [
-        {
-          "clip": "idle",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "teary"]]
-        }
-      ]
-    },
-    "sad_idle_teary_medium_t100_amb": {
-      "loop": false,
-      "hold": "MEDIUM",
-      "lean": {"attachment": 0.6, "self_control": -0.4},
-      "ticks": 100,
-      "decorative": true,
-      "steps": [
-        {
-          "clip": "idle",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "teary"]]
-        }
-      ]
-    },
-    "sad_idle_teary_medium_t80_d12": {
-      "loop": false,
-      "hold": "MEDIUM",
-      "lean": {"attachment": 0.6, "self_control": -0.4},
-      "ticks": 80,
-      "delay": 12,
-      "steps": [
-        {
-          "clip": "idle",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "teary"]]
-        }
-      ]
-    },
     "sad_idle_teary_short": {
       "loop": true,
       "hold": "SHORT",
       "lean": {"attachment": 0.6, "self_control": -0.4},
-      "steps": [
-        {
-          "clip": "idle",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "teary"]]
-        }
-      ]
-    },
-    "sad_idle_teary_short_t8_amb": {
-      "loop": false,
-      "hold": "SHORT",
-      "lean": {"attachment": 0.6, "self_control": -0.4},
-      "ticks": 8,
-      "decorative": true,
       "steps": [
         {
           "clip": "idle",
@@ -6937,59 +6435,6 @@
         }
       ]
     },
-    "sad_mood_droop_teary_short_t40": {
-      "loop": false,
-      "hold": "SHORT",
-      "lean": {"attachment": 0.6, "self_control": -0.4},
-      "ticks": 40,
-      "steps": [
-        {
-          "clip": "mood_droop",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "teary"]]
-        }
-      ]
-    },
-    "sad_mood_droop_teary_short_t60": {
-      "loop": false,
-      "hold": "SHORT",
-      "lean": {"attachment": 0.6, "self_control": -0.4},
-      "ticks": 60,
-      "steps": [
-        {
-          "clip": "mood_droop",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "teary"]]
-        }
-      ]
-    },
-    "sad_nervous_distaste_grimace_short": {
-      "loop": false,
-      "hold": "SHORT",
-      "steps": [
-        {
-          "clip": "nervous",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "distaste_grimace"]]
-        }
-      ]
-    },
-    "sad_nervous_squeezed_frown_short": {
-      "loop": false,
-      "hold": "SHORT",
-      "lean": {"attachment": 0.6, "self_control": -0.4},
-      "steps": [
-        {
-          "clip": "nervous",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "squeezed_frown"]]
-        }
-      ]
-    },
     "sad_puff_puff_open_medium": {
       "loop": false,
       "hold": "MEDIUM",
@@ -7029,32 +6474,6 @@
         }
       ]
     },
-    "sad_shake_squeezed_frown_medium": {
-      "loop": false,
-      "hold": "MEDIUM",
-      "lean": {"attachment": 0.6, "self_control": -0.4},
-      "steps": [
-        {
-          "clip": "shake",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "squeezed_frown"]]
-        }
-      ]
-    },
-    "sad_shake_squeezed_frown_short": {
-      "loop": false,
-      "hold": "SHORT",
-      "lean": {"attachment": 0.6, "self_control": -0.4},
-      "steps": [
-        {
-          "clip": "shake",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "squeezed_frown"]]
-        }
-      ]
-    },
     "sad_shake_squeezed_frown_short_t60": {
       "loop": false,
       "hold": "SHORT",
@@ -7066,19 +6485,6 @@
           "intensity": 1,
           "tempo": 1,
           "faces": [[0, "squeezed_frown"]]
-        }
-      ]
-    },
-    "sad_shy_side_teary_short": {
-      "loop": false,
-      "hold": "SHORT",
-      "lean": {"attachment": 0.6, "self_control": -0.4},
-      "steps": [
-        {
-          "clip": "shy",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "side_teary"]]
         }
       ]
     },
@@ -7133,33 +6539,6 @@
           "intensity": 1,
           "tempo": 1,
           "faces": [[0, "impact_teary"]]
-        }
-      ]
-    },
-    "sad_startle_squeezed_frown_medium": {
-      "loop": false,
-      "hold": "MEDIUM",
-      "lean": {"attachment": 0.6, "self_control": -0.4},
-      "steps": [
-        {
-          "clip": "startle",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "squeezed_frown"]]
-        }
-      ]
-    },
-    "sad_startle_teary_frown_medium": {
-      "loop": false,
-      "hold": "MEDIUM",
-      "lean": {"attachment": 0.6, "self_control": -0.4},
-      "force": true,
-      "steps": [
-        {
-          "clip": "startle",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "teary_frown"]]
         }
       ]
     },
@@ -7257,20 +6636,6 @@
         }
       ]
     },
-    "sad_idle_blank_cry_medium_force": {
-      "loop": true,
-      "hold": "MEDIUM",
-      "lean": {"attachment": 0.6, "self_control": -0.4},
-      "force": true,
-      "steps": [
-        {
-          "clip": "idle",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "blank_cry"]]
-        }
-      ]
-    },
     "sad_puff_teary_puff_teary_medium_force": {
       "loop": false,
       "hold": "MEDIUM",
@@ -7282,20 +6647,6 @@
           "intensity": 1,
           "tempo": 1,
           "faces": [[0, "puff_teary"]]
-        }
-      ]
-    },
-    "sad_idle_cry_long_force": {
-      "loop": true,
-      "hold": "LONG",
-      "lean": {"attachment": 0.6, "self_control": -0.4},
-      "force": true,
-      "steps": [
-        {
-          "clip": "idle",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "cry"]]
         }
       ]
     },
@@ -7406,20 +6757,6 @@
         }
       ]
     },
-    "anger_mood_flick_fierce_short_t60": {
-      "loop": false,
-      "hold": "SHORT",
-      "lean": {"self_control": -1},
-      "ticks": 60,
-      "steps": [
-        {
-          "clip": "mood_flick",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "angry_stare"]]
-        }
-      ]
-    },
     "anger_idle_puff_short": {
       "loop": true,
       "hold": "SHORT",
@@ -7485,20 +6822,6 @@
           "intensity": 1,
           "tempo": 1,
           "faces": [[0, "puff_open"]]
-        }
-      ]
-    },
-    "anger_beg_teary_pant_medium_t80": {
-      "loop": false,
-      "hold": "MEDIUM",
-      "lean": {"attachment": 0.6, "self_control": -0.4},
-      "ticks": 80,
-      "steps": [
-        {
-          "clip": "beg",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "teary_pant"]]
         }
       ]
     },
@@ -7568,20 +6891,6 @@
           "intensity": 1,
           "tempo": 1,
           "faces": [[0, "open_smile"]]
-        }
-      ]
-    },
-    "anger_sulk_puff_open_medium_t100": {
-      "loop": false,
-      "hold": "MEDIUM",
-      "lean": {"self_control": -1},
-      "ticks": 100,
-      "steps": [
-        {
-          "clip": "sulk",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "puff_open"]]
         }
       ]
     },
@@ -7670,20 +6979,6 @@
       "hold": "SHORT",
       "lean": {"self_control": -1},
       "ticks": 50,
-      "steps": [
-        {
-          "clip": "mood_flick",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "angry"]]
-        }
-      ]
-    },
-    "anger_mood_flick_angry_short_t40": {
-      "loop": false,
-      "hold": "SHORT",
-      "lean": {"self_control": -1},
-      "ticks": 40,
       "steps": [
         {
           "clip": "mood_flick",
@@ -7861,48 +7156,6 @@
         }
       ]
     },
-    "anger_startle_teary_frown_short_force": {
-      "loop": false,
-      "hold": "SHORT",
-      "lean": {"attachment": 0.6, "self_control": -0.4},
-      "force": true,
-      "steps": [
-        {
-          "clip": "startle",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "teary_frown"]]
-        }
-      ]
-    },
-    "anger_idle_teary_frown_medium_force": {
-      "loop": true,
-      "hold": "MEDIUM",
-      "lean": {"attachment": 0.6, "self_control": -0.4},
-      "force": true,
-      "steps": [
-        {
-          "clip": "idle",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "teary_frown"]]
-        }
-      ]
-    },
-    "anger_puff_puff_open_medium_t40": {
-      "loop": false,
-      "hold": "MEDIUM",
-      "lean": {"self_control": -1},
-      "ticks": 40,
-      "steps": [
-        {
-          "clip": "puff",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "puff_open"]]
-        }
-      ]
-    },
     "anger_contest_puff_1": {
       "loop": false,
       "hold": "MEDIUM",
@@ -8060,35 +7313,6 @@
           "tempo": 1,
           "faces": [[0, "afraid"]],
           "emote": "sweat"
-        }
-      ]
-    },
-    "fear_taunt_flinch_horrified_force": {
-      "loop": false,
-      "hold": "SHORT",
-      "lean": {"boldness": -1},
-      "force": true,
-      "steps": [
-        {
-          "clip": "startle",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "horrified"]]
-        }
-      ]
-    },
-    "fear_taunt_hide_teary_force": {
-      "loop": false,
-      "hold": "MEDIUM",
-      "lean": {"attachment": 0.6, "self_control": -0.4},
-      "force": true,
-      "ticks": 80,
-      "steps": [
-        {
-          "clip": "hide_face",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "teary"]]
         }
       ]
     },
@@ -8871,6 +8095,1524 @@
           "faces": [[0, "teary_smile"]]
         }
       ]
+    },
+    "fear_tremble_afraid_short": {
+      "loop": true,
+      "hold": "SHORT",
+      "lean": {
+        "attachment": 0.6,
+        "self_control": -0.4
+      },
+      "steps": [
+        {
+          "clip": "tremble",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "afraid"
+            ]
+          ]
+        }
+      ]
+    },
+    "fear_tremble_afraid_medium": {
+      "loop": true,
+      "hold": "MEDIUM",
+      "lean": {
+        "boldness": -1
+      },
+      "steps": [
+        {
+          "clip": "tremble",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "afraid"
+            ]
+          ]
+        }
+      ]
+    },
+    "fear_tremble_afraid_long": {
+      "loop": true,
+      "hold": "LONG",
+      "lean": {
+        "attachment": 0.6,
+        "self_control": -0.4
+      },
+      "steps": [
+        {
+          "clip": "tremble",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "afraid"
+            ]
+          ]
+        }
+      ]
+    },
+    "fear_tremble_confused_small_short_bound": {
+      "loop": true,
+      "hold": "SHORT",
+      "lean": {
+        "boldness": -1
+      },
+      "bound": true,
+      "steps": [
+        {
+          "clip": "tremble",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "confused_small"
+            ]
+          ]
+        }
+      ]
+    },
+    "fear_droop_confused_small_medium": {
+      "loop": true,
+      "hold": "MEDIUM",
+      "lean": {
+        "attachment": 0.6,
+        "self_control": -0.4
+      },
+      "steps": [
+        {
+          "clip": "droop",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "confused_small"
+            ]
+          ]
+        }
+      ]
+    },
+    "fear_tremble_confused_small_medium": {
+      "loop": true,
+      "hold": "MEDIUM",
+      "lean": {
+        "boldness": -1
+      },
+      "steps": [
+        {
+          "clip": "tremble",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "confused_small"
+            ]
+          ]
+        }
+      ]
+    },
+    "fear_tremble_confused_small_short": {
+      "loop": true,
+      "hold": "SHORT",
+      "lean": {
+        "boldness": -1
+      },
+      "steps": [
+        {
+          "clip": "tremble",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "confused_small"
+            ]
+          ]
+        }
+      ]
+    },
+    "fear_startle_afraid_short": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {
+        "boldness": -1
+      },
+      "steps": [
+        {
+          "clip": "startle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "afraid"
+            ]
+          ]
+        }
+      ]
+    },
+    "joy_idle_closed_smile_medium_d18": {
+      "loop": true,
+      "hold": "MEDIUM",
+      "lean": {
+        "friendliness": 1
+      },
+      "delay": 18,
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "closed_smile"
+            ]
+          ]
+        }
+      ]
+    },
+    "joy_idle_open_smile_medium": {
+      "loop": true,
+      "hold": "MEDIUM",
+      "lean": {
+        "friendliness": 1
+      },
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "open_smile"
+            ]
+          ]
+        }
+      ]
+    },
+    "joy_greet_open_smile_short": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {
+        "friendliness": 1
+      },
+      "steps": [
+        {
+          "clip": "greet",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "open_smile"
+            ]
+          ]
+        }
+      ]
+    },
+    "joy_idle_smug_medium_t100_amb": {
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {
+        "friendliness": 1
+      },
+      "ticks": 100,
+      "decorative": true,
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "smug"
+            ]
+          ]
+        }
+      ]
+    },
+    "joy_mood_flutter_closed_smile_short_t40": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {
+        "friendliness": 1
+      },
+      "ticks": 40,
+      "steps": [
+        {
+          "clip": "mood_flutter",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "closed_smile"
+            ]
+          ]
+        }
+      ]
+    },
+    "joy_idle_closed_smile_medium_d24": {
+      "loop": true,
+      "hold": "MEDIUM",
+      "lean": {
+        "friendliness": 1
+      },
+      "delay": 24,
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "closed_smile"
+            ]
+          ]
+        }
+      ]
+    },
+    "joy_idle_closed_smile_medium_d12": {
+      "loop": true,
+      "hold": "MEDIUM",
+      "lean": {
+        "friendliness": 1
+      },
+      "delay": 12,
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "closed_smile"
+            ]
+          ]
+        }
+      ]
+    },
+    "joy_mood_flutter_closed_smile_short_t60": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {
+        "friendliness": 1
+      },
+      "ticks": 60,
+      "steps": [
+        {
+          "clip": "mood_flutter",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "closed_smile"
+            ]
+          ]
+        }
+      ]
+    },
+    "joy_mood_flutter_open_smile_short_t60": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {
+        "friendliness": 1
+      },
+      "ticks": 60,
+      "steps": [
+        {
+          "clip": "mood_flutter",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "open_smile"
+            ]
+          ]
+        }
+      ]
+    },
+    "joy_proud_smug_short": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {
+        "friendliness": 1
+      },
+      "steps": [
+        {
+          "clip": "proud",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "smug"
+            ]
+          ]
+        }
+      ]
+    },
+    "joy_sway_closed_smile_short_t60": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {
+        "friendliness": 1
+      },
+      "ticks": 60,
+      "steps": [
+        {
+          "clip": "sway",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "closed_smile"
+            ]
+          ]
+        }
+      ]
+    },
+    "joy_offer_bite_open_smile_short": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {
+        "friendliness": 1
+      },
+      "steps": [
+        {
+          "clip": "offer_bite",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "open_smile"
+            ]
+          ]
+        }
+      ]
+    },
+    "joy_joy_jump_happy_short_t32_amb_cue": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {
+        "friendliness": 1
+      },
+      "ticks": 32,
+      "decorative": true,
+      "cue": true,
+      "steps": [
+        {
+          "clip": "joy_jump",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "happy"
+            ]
+          ]
+        }
+      ]
+    },
+    "joy_idle_open_smile_short_t60_amb": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {
+        "friendliness": 1
+      },
+      "ticks": 60,
+      "decorative": true,
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "open_smile"
+            ]
+          ]
+        }
+      ]
+    },
+    "joy_idle_closed_smile_medium_t100_amb": {
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {
+        "friendliness": 1
+      },
+      "ticks": 100,
+      "decorative": true,
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "closed_smile"
+            ]
+          ]
+        }
+      ]
+    },
+    "joy_idle_shy_peek_short": {
+      "loop": true,
+      "hold": "SHORT",
+      "lean": {
+        "friendliness": 0
+      },
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "shy_peek"
+            ]
+          ]
+        }
+      ]
+    },
+    "joy_idle_smug_short_t60_amb": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {
+        "friendliness": 1
+      },
+      "ticks": 60,
+      "decorative": true,
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "smug"
+            ]
+          ]
+        }
+      ]
+    },
+    "sad_idle_open_cry_long": {
+      "loop": true,
+      "hold": "LONG",
+      "lean": {
+        "attachment": 0.6,
+        "self_control": -0.4
+      },
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "open_cry"
+            ]
+          ]
+        }
+      ]
+    },
+    "sad_idle_squeezed_cry_tears_long": {
+      "loop": true,
+      "hold": "LONG",
+      "lean": {
+        "attachment": 0.6,
+        "self_control": -0.4
+      },
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "squeezed_cry_tears"
+            ]
+          ]
+        }
+      ]
+    },
+    "sad_idle_ashamed_medium": {
+      "loop": true,
+      "hold": "MEDIUM",
+      "lean": {
+        "attachment": 0.6,
+        "self_control": -0.4
+      },
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "ashamed"
+            ]
+          ]
+        }
+      ]
+    },
+    "sad_idle_blank_frown_short": {
+      "loop": true,
+      "hold": "SHORT",
+      "lean": {
+        "attachment": 0.6,
+        "self_control": -0.4
+      },
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "blank_frown"
+            ]
+          ]
+        }
+      ]
+    },
+    "sad_tremble_blank_frown_short": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {
+        "attachment": 0.6,
+        "self_control": -0.4
+      },
+      "steps": [
+        {
+          "clip": "tremble",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "blank_frown"
+            ]
+          ]
+        }
+      ]
+    },
+    "sad_hide_face_blank_frown_medium_t80": {
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {
+        "attachment": 0.6,
+        "self_control": -0.4
+      },
+      "ticks": 80,
+      "steps": [
+        {
+          "clip": "hide_face",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "blank_frown"
+            ]
+          ]
+        }
+      ]
+    },
+    "sad_idle_squeezed_frown_medium": {
+      "loop": true,
+      "hold": "MEDIUM",
+      "lean": {
+        "attachment": 0.6,
+        "self_control": -0.4
+      },
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "squeezed_frown"
+            ]
+          ]
+        }
+      ]
+    },
+    "sad_shake_bad_taste_small_medium": {
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {
+        "attachment": 0.6,
+        "self_control": -0.4
+      },
+      "steps": [
+        {
+          "clip": "shake",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "bad_taste_small"
+            ]
+          ]
+        }
+      ]
+    },
+    "sad_idle_distaste_medium": {
+      "loop": true,
+      "hold": "MEDIUM",
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "distaste"
+            ]
+          ]
+        }
+      ]
+    },
+    "sad_droop_open_cry_medium_t100": {
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {
+        "attachment": 0.6,
+        "self_control": -0.4
+      },
+      "ticks": 100,
+      "steps": [
+        {
+          "clip": "droop",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "open_cry"
+            ]
+          ]
+        }
+      ]
+    },
+    "sad_idle_side_teary_medium": {
+      "loop": true,
+      "hold": "MEDIUM",
+      "lean": {
+        "attachment": 0.6,
+        "self_control": -0.4
+      },
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "side_teary"
+            ]
+          ]
+        }
+      ]
+    },
+    "sad_idle_open_cry_medium_t80_d20": {
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {
+        "attachment": 0.6,
+        "self_control": -0.4
+      },
+      "ticks": 80,
+      "delay": 20,
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "open_cry"
+            ]
+          ]
+        }
+      ]
+    },
+    "sad_idle_open_cry_short": {
+      "loop": true,
+      "hold": "SHORT",
+      "lean": {
+        "attachment": 0.6,
+        "self_control": -0.4
+      },
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "open_cry"
+            ]
+          ]
+        }
+      ]
+    },
+    "sad_idle_squeezed_cry_tears_medium": {
+      "loop": true,
+      "hold": "MEDIUM",
+      "lean": {
+        "attachment": 0.6,
+        "self_control": -0.4
+      },
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "squeezed_cry_tears"
+            ]
+          ]
+        }
+      ]
+    },
+    "sad_cough_mukyu_squeezed_frown_medium_t80": {
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {
+        "attachment": 0.6,
+        "self_control": -0.4
+      },
+      "ticks": 80,
+      "steps": [
+        {
+          "clip": "cough_mukyu",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "squeezed_frown"
+            ]
+          ]
+        }
+      ]
+    },
+    "sad_idle_down_angry_short": {
+      "loop": true,
+      "hold": "SHORT",
+      "lean": {
+        "attachment": 0.6,
+        "self_control": -0.4
+      },
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "down_angry"
+            ]
+          ]
+        }
+      ]
+    },
+    "sad_idle_open_cry_medium_t100_d20": {
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {
+        "attachment": 0.6,
+        "self_control": -0.4
+      },
+      "ticks": 100,
+      "delay": 20,
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "open_cry"
+            ]
+          ]
+        }
+      ]
+    },
+    "sad_droop_open_cry_medium_t80": {
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {
+        "attachment": 0.6,
+        "self_control": -0.4
+      },
+      "ticks": 80,
+      "steps": [
+        {
+          "clip": "droop",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "open_cry"
+            ]
+          ]
+        }
+      ]
+    },
+    "sad_idle_open_cry_medium_t70_d30": {
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {
+        "attachment": 0.6,
+        "self_control": -0.4
+      },
+      "ticks": 70,
+      "delay": 30,
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "open_cry"
+            ]
+          ]
+        }
+      ]
+    },
+    "sad_idle_confused_small_medium_d24": {
+      "loop": true,
+      "hold": "MEDIUM",
+      "lean": {
+        "attachment": 0.6,
+        "self_control": -0.4
+      },
+      "delay": 24,
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "confused_small"
+            ]
+          ]
+        }
+      ]
+    },
+    "sad_mood_droop_confused_small_short_t60": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {
+        "attachment": 0.6,
+        "self_control": -0.4
+      },
+      "ticks": 60,
+      "steps": [
+        {
+          "clip": "mood_droop",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "confused_small"
+            ]
+          ]
+        }
+      ]
+    },
+    "sad_idle_squeezed_frown_short": {
+      "loop": true,
+      "hold": "SHORT",
+      "lean": {
+        "attachment": 0.6,
+        "self_control": -0.4
+      },
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "squeezed_frown"
+            ]
+          ]
+        }
+      ]
+    },
+    "sad_idle_open_cry_long_force": {
+      "loop": true,
+      "hold": "LONG",
+      "lean": {
+        "attachment": 0.6,
+        "self_control": -0.4
+      },
+      "force": true,
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "open_cry"
+            ]
+          ]
+        }
+      ]
+    },
+    "sad_idle_confused_small_medium_t80_d12": {
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {
+        "attachment": 0.6,
+        "self_control": -0.4
+      },
+      "ticks": 80,
+      "delay": 12,
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "confused_small"
+            ]
+          ]
+        }
+      ]
+    },
+    "sad_idle_squeezed_cry_tears_medium_force": {
+      "loop": true,
+      "hold": "MEDIUM",
+      "lean": {
+        "attachment": 0.6,
+        "self_control": -0.4
+      },
+      "force": true,
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "squeezed_cry_tears"
+            ]
+          ]
+        }
+      ]
+    },
+    "sad_idle_envy_medium": {
+      "loop": true,
+      "hold": "MEDIUM",
+      "lean": {
+        "self_control": -1
+      },
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "envy"
+            ]
+          ]
+        }
+      ]
+    },
+    "sad_idle_crooked_sneer_short": {
+      "loop": true,
+      "hold": "SHORT",
+      "lean": {
+        "self_control": -1
+      },
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "crooked_sneer"
+            ]
+          ]
+        }
+      ]
+    },
+    "anger_puff_angry_short": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {
+        "self_control": -1
+      },
+      "steps": [
+        {
+          "clip": "puff",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "angry"
+            ]
+          ]
+        }
+      ]
+    },
+    "anger_mood_flick_fierce_short_t60_crooked_sneer": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {
+        "self_control": -1
+      },
+      "ticks": 60,
+      "steps": [
+        {
+          "clip": "mood_flick",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "crooked_sneer"
+            ]
+          ]
+        }
+      ]
+    },
+    "anger_sulk_down_angry_medium_t100": {
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {
+        "self_control": -1
+      },
+      "ticks": 100,
+      "steps": [
+        {
+          "clip": "sulk",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "down_angry"
+            ]
+          ]
+        }
+      ]
+    },
+    "sad_idle_confused_small_medium": {
+      "loop": true,
+      "hold": "MEDIUM",
+      "lean": {
+        "self_control": -1
+      },
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "confused_small"
+            ]
+          ]
+        }
+      ]
+    },
+    "sad_idle_afraid_medium": {
+      "loop": true,
+      "hold": "MEDIUM",
+      "lean": {
+        "attachment": 0.6,
+        "self_control": -0.4
+      },
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "afraid"
+            ]
+          ]
+        }
+      ]
+    },
+    "sad_look_around_afraid_medium": {
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {
+        "attachment": 0.6,
+        "self_control": -0.4
+      },
+      "steps": [
+        {
+          "clip": "look_around",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "afraid"
+            ]
+          ]
+        }
+      ]
+    },
+    "fear_taunt_hide_afraid_force": {
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {
+        "attachment": 0.6,
+        "self_control": -0.4
+      },
+      "force": true,
+      "ticks": 80,
+      "steps": [
+        {
+          "clip": "hide_face",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "afraid"
+            ]
+          ]
+        }
+      ]
+    },
+    "fear_taunt_flinch_afraid_force": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {
+        "boldness": -1
+      },
+      "force": true,
+      "steps": [
+        {
+          "clip": "startle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "afraid"
+            ]
+          ]
+        }
+      ]
+    },
+    "sad_idle_distaste_short": {
+      "loop": true,
+      "hold": "SHORT",
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "distaste"
+            ]
+          ]
+        }
+      ]
+    },
+    "sad_idle_distaste_short_t8_amb": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {
+        "attachment": 0.6,
+        "self_control": -0.4
+      },
+      "ticks": 8,
+      "decorative": true,
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "distaste"
+            ]
+          ]
+        }
+      ]
+    },
+    "sad_idle_distaste_medium_t100_amb": {
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {
+        "attachment": 0.6,
+        "self_control": -0.4
+      },
+      "ticks": 100,
+      "decorative": true,
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "distaste"
+            ]
+          ]
+        }
+      ]
+    },
+    "sad_shake_distaste_short": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {
+        "attachment": 0.6,
+        "self_control": -0.4
+      },
+      "steps": [
+        {
+          "clip": "shake",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "distaste"
+            ]
+          ]
+        }
+      ]
+    },
+    "sad_nervous_horrified_short": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {
+        "attachment": 0.6,
+        "self_control": -0.4
+      },
+      "steps": [
+        {
+          "clip": "nervous",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "horrified"
+            ]
+          ]
+        }
+      ]
+    },
+    "sad_idle_distaste_short_from_nervous": {
+      "loop": false,
+      "hold": "SHORT",
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "distaste"
+            ]
+          ]
+        }
+      ]
+    },
+    "sad_startle_horrified_medium": {
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {
+        "attachment": 0.6,
+        "self_control": -0.4
+      },
+      "force": true,
+      "steps": [
+        {
+          "clip": "startle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "horrified"
+            ]
+          ]
+        }
+      ]
+    },
+    "sad_tremble_look_down_short": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {
+        "attachment": 0.6,
+        "self_control": -0.4
+      },
+      "steps": [
+        {
+          "clip": "tremble",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "look_down"
+            ]
+          ]
+        }
+      ]
+    },
+    "sad_mood_droop_confused_small_short_t40": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {
+        "attachment": 0.6,
+        "self_control": -0.4
+      },
+      "ticks": 40,
+      "steps": [
+        {
+          "clip": "mood_droop",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "confused_small"
+            ]
+          ]
+        }
+      ]
+    },
+    "anger_sulk_envy_medium_t40": {
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {
+        "self_control": -1
+      },
+      "ticks": 40,
+      "steps": [
+        {
+          "clip": "sulk",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "envy"
+            ]
+          ]
+        }
+      ]
+    },
+    "anger_idle_angry_short_force_from_startle": {
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {
+        "attachment": 0.6,
+        "self_control": -0.4
+      },
+      "force": true,
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "angry"
+            ]
+          ]
+        }
+      ]
+    },
+    "sad_startle_horrified_medium_from_startle": {
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {
+        "attachment": 0.6,
+        "self_control": -0.4
+      },
+      "steps": [
+        {
+          "clip": "startle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "horrified"
+            ]
+          ]
+        }
+      ]
     }
   },
   "behaviors": {
@@ -9209,60 +9951,60 @@
       "family": "fear", "cause": "sudden", "tag": "startle", "intensity": 2,
       "rows": [
         {"when": {"stage": "adult"}, "row": "fear_startle_surprise_short"},
-        {"row": "fear_tremble_teary_short"}
+        {"row": "fear_tremble_afraid_short"}
       ]
     },
-    "fear.hair_cut": {"family": "fear", "cause": "danger", "tag": "fright", "intensity": 2, "rows": [{"row": "fear_tremble_surprise_medium"}]},
-    "fear.collapse": {"family": "fear", "cause": "danger", "tag": "terror", "intensity": 3, "rows": [{"row": "fear_tremble_cry_medium"}]},
-    "fear.territory_yield": {"family": "fear", "cause": "danger", "tag": "dread", "intensity": 2, "rows": [{"row": "fear_tremble_teary_short"}]},
-    "fear.aftermath": {"family": "fear", "cause": "danger", "tag": "fright", "intensity": 3, "rows": [{"row": "fear_tremble_teary_long"}]},
-    "fear.hurt_newborn": {"family": "fear", "cause": "worry_other", "tag": "worry", "intensity": 2, "rows": [{"row": "fear_tremble_surprise_short_bound"}]},
+    "fear.hair_cut": {"family": "fear", "cause": "danger", "tag": "fright", "intensity": 2, "rows": [{"row": "fear_tremble_afraid_medium"}]},
+    "fear.collapse": {"family": "fear", "cause": "danger", "tag": "terror", "intensity": 3, "rows": [{"row": "fear_tremble_horrified_medium"}]},
+    "fear.territory_yield": {"family": "fear", "cause": "danger", "tag": "dread", "intensity": 2, "rows": [{"row": "fear_tremble_afraid_short"}]},
+    "fear.aftermath": {"family": "fear", "cause": "danger", "tag": "fright", "intensity": 3, "rows": [{"row": "fear_tremble_afraid_long"}]},
+    "fear.hurt_newborn": {"family": "fear", "cause": "worry_other", "tag": "worry", "intensity": 2, "rows": [{"row": "fear_tremble_confused_small_short_bound"}]},
     "fear.newborn_hurt_turn": {"family": "fear", "cause": "worry_other", "tag": "worry", "intensity": 3, "rows": [{"row": "fear_tremble_surprise_short"}]},
-    "fear.owner_dislike": {"family": "fear", "cause": "scolded", "tag": "startle", "intensity": 2, "rows": [{"row": "fear_tremble_surprise_medium"}]},
+    "fear.owner_dislike": {"family": "fear", "cause": "scolded", "tag": "startle", "intensity": 2, "rows": [{"row": "fear_tremble_afraid_medium"}]},
     "fear.boxed_shock": {"family": "fear", "cause": "danger", "tag": "terror", "intensity": 3, "rows": [{"row": "fear_tremble_horrified_medium"}]},
     "fear.boxed_cry": {"family": "fear", "cause": "danger", "tag": "pleading", "intensity": 3, "rows": [{"row": "fear_tremble_pin_cry_medium"}]},
-    "fear.treatment_refused": {"family": "fear", "cause": "danger", "tag": "fright", "intensity": 2, "rows": [{"row": "fear_tremble_surprise_short"}]},
+    "fear.treatment_refused": {"family": "fear", "cause": "danger", "tag": "fright", "intensity": 2, "rows": [{"row": "fear_tremble_afraid_short"}]},
     "fear.den_raided": {"family": "fear", "cause": "theft", "tag": "fright", "intensity": 3, "rows": [{"row": "fear_tremble_teary_medium"}]},
-    "fear.lost_parent": {"family": "fear", "cause": "separation", "tag": "worry", "intensity": 2, "rows": [{"row": "fear_droop_cry_medium"}]},
+    "fear.lost_parent": {"family": "fear", "cause": "separation", "tag": "worry", "intensity": 2, "rows": [{"row": "fear_droop_confused_small_medium"}]},
     "fear.grabbed": {"family": "fear", "cause": "danger", "tag": "terror", "intensity": 3, "rows": [{"row": "fear_tremble_surprise_medium"}]},
     "fear.predator_near": {"family": "fear", "cause": "danger", "tag": "fright", "intensity": 3, "rows": [{"row": "fear_tremble_surprise_medium"}]},
     "fear.struck": {"family": "fear", "cause": "hurt", "tag": "startle", "intensity": 3, "rows": [{"row": "fear_startle_impact_teary_short"}]},
     "fear.myon_draw": {"family": "fear", "cause": "danger", "tag": "fright", "intensity": 2, "rows": [{"row": "fear_tremble_angry_short"}]},
-    "fear.den_sealed": {"family": "fear", "cause": "danger", "tag": "fright", "intensity": 2, "rows": [{"row": "fear_tremble_teary_short"}]},
-    "fear.leader_news": {"family": "fear", "cause": "loss", "tag": "uneasy", "intensity": 1, "rows": [{"row": "fear_tremble_surprise_medium"}]},
-    "fear.omen": {"family": "fear", "cause": "danger", "tag": "uneasy", "intensity": 1, "rows": [{"row": "fear_tremble_surprise_short"}]},
-    "fear.bout": {"family": "fear", "cause": "danger", "tag": "fright", "intensity": 2, "rows": [{"row": "fear_tremble_surprise_medium"}]},
-    "fear.witnessed_attack": {"family": "fear", "cause": "danger", "tag": "fright", "intensity": 2, "rows": [{"when": {"relation": "kin"}, "row": "fear_tremble_surprise_medium"}, {"when": {"relation": "friend"}, "row": "fear_tremble_surprise_medium"}, {"row": "fear_startle_surprise_short"}]},
-    "fear.hook_rescue": {"family": "fear", "cause": "worry_other", "tag": "worry", "intensity": 2, "rows": [{"row": "fear_tremble_teary_short"}]},
-    "fear.tool_seen": {"family": "fear", "cause": "danger", "tag": "dread", "intensity": 2, "rows": [{"row": "fear_shy_side_teary_short"}]},
-    "fear.peer_retreat": {"family": "fear", "cause": "danger", "tag": "uneasy", "intensity": 1, "rows": [{"row": "fear_tremble_surprise_medium"}]},
-    "fear.human_retreat": {"family": "fear", "cause": "danger", "tag": "fright", "intensity": 2, "rows": [{"row": "fear_tremble_surprise_medium"}]},
-    "fear.cower": {"family": "fear", "cause": "danger", "tag": "dread", "intensity": 2, "rows": [{"row": "fear_tremble_teary_short"}]},
+    "fear.den_sealed": {"family": "fear", "cause": "danger", "tag": "fright", "intensity": 2, "rows": [{"row": "fear_tremble_afraid_short"}]},
+    "fear.leader_news": {"family": "fear", "cause": "loss", "tag": "uneasy", "intensity": 1, "rows": [{"row": "fear_tremble_confused_small_medium"}]},
+    "fear.omen": {"family": "fear", "cause": "danger", "tag": "uneasy", "intensity": 1, "rows": [{"row": "fear_tremble_confused_small_short"}]},
+    "fear.bout": {"family": "fear", "cause": "danger", "tag": "fright", "intensity": 2, "rows": [{"row": "fear_tremble_afraid_medium"}]},
+    "fear.witnessed_attack": {"family": "fear", "cause": "danger", "tag": "fright", "intensity": 2, "rows": [{"when": {"relation": "kin"}, "row": "fear_tremble_surprise_medium"}, {"when": {"relation": "friend"}, "row": "fear_tremble_surprise_medium"}, {"row": "fear_startle_afraid_short"}]},
+    "fear.hook_rescue": {"family": "fear", "cause": "worry_other", "tag": "worry", "intensity": 2, "rows": [{"row": "fear_tremble_confused_small_short"}]},
+    "fear.tool_seen": {"family": "fear", "cause": "danger", "tag": "dread", "intensity": 2, "rows": [{"row": "fear_tremble_afraid_short"}]},
+    "fear.peer_retreat": {"family": "fear", "cause": "danger", "tag": "uneasy", "intensity": 1, "rows": [{"row": "fear_tremble_confused_small_medium"}]},
+    "fear.human_retreat": {"family": "fear", "cause": "danger", "tag": "fright", "intensity": 2, "rows": [{"row": "fear_tremble_afraid_medium"}]},
+    "fear.cower": {"family": "fear", "cause": "danger", "tag": "dread", "intensity": 2, "rows": [{"row": "fear_tremble_afraid_short"}]},
     "joy.bandit_raid_win": {"family": "joy", "cause": "contest_win", "tag": "gloat", "intensity": 3, "rows": [{"when": {"band": "bold"}, "row": "joy_proud_smug_medium"}, {"row": "joy_joy_hop_smug_medium"}]},
-    "joy.expecting_father": {"family": "joy", "cause": "birth", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_happy_medium_d18"}]},
-    "joy.expecting_mother": {"family": "joy", "cause": "birth", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.expecting_father": {"family": "joy", "cause": "birth", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_closed_smile_medium_d18"}]},
+    "joy.expecting_mother": {"family": "joy", "cause": "birth", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_closed_smile_medium"}]},
     "joy.call_aboard": {"family": "joy", "cause": "affection", "tag": "affection", "intensity": 1, "rows": [{"row": "joy_idle_closed_smile_short"}]},
-    "joy.badge_thanks": {"family": "joy", "cause": "affection", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_happy_medium"}]},
-    "joy.badge_praise": {"family": "joy", "cause": "praise", "tag": "pride", "intensity": 2, "rows": [{"row": "joy_idle_happy_medium"}]},
-    "joy.beg_greeting": {"family": "joy", "cause": "affection", "tag": "glad", "intensity": 2, "rows": [{"when": {"band": "low"}, "row": "joy_bow_happy_short"}, {"row": "joy_greet_happy_short"}]},
+    "joy.badge_thanks": {"family": "joy", "cause": "affection", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_open_smile_medium"}]},
+    "joy.badge_praise": {"family": "joy", "cause": "praise", "tag": "pride", "intensity": 2, "rows": [{"row": "joy_idle_smug_medium"}]},
+    "joy.beg_greeting": {"family": "joy", "cause": "affection", "tag": "glad", "intensity": 2, "rows": [{"when": {"band": "low"}, "row": "joy_bow_happy_short"}, {"row": "joy_greet_open_smile_short"}]},
     "joy.beg_shared": {"family": "joy", "cause": "affection", "tag": "content", "intensity": 1, "rows": [{"row": "joy_turn_closed_smile_short"}]},
-    "joy.greet_newborn": {"family": "joy", "cause": "birth", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_happy_medium"}]},
-    "joy.healed_light": {"family": "joy", "cause": "hurt", "tag": "relief", "intensity": 2, "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.greet_newborn": {"family": "joy", "cause": "birth", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_closed_smile_medium"}]},
+    "joy.healed_light": {"family": "joy", "cause": "affection", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_closed_smile_medium"}]},
     "joy.care_accept": {"family": "joy", "cause": "affection", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_closed_smile_medium"}]},
-    "joy.care_accept_answer": {"family": "joy", "cause": "affection", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_happy_medium"}]},
-    "joy.care_answer": {"family": "joy", "cause": "affection", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_happy_short"}]},
+    "joy.care_accept_answer": {"family": "joy", "cause": "affection", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_open_smile_medium"}]},
+    "joy.care_answer": {"family": "joy", "cause": "affection", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_closed_smile_short"}]},
     "joy.care_nuzzle": {"family": "joy", "cause": "affection", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_closed_smile_short"}]},
     "joy.carrier_basket_enter": {"family": "joy", "cause": "affection", "tag": "content", "intensity": 1, "rows": [{"row": "joy_idle_closed_smile_short"}]},
-    "joy.hunt_back": {"family": "joy", "cause": "achievement", "tag": "pride", "intensity": 2, "rows": [{"row": "joy_idle_happy_medium"}]},
-    "joy.hunt_call": {"family": "joy", "cause": "meal", "tag": "eager", "intensity": 2, "rows": [{"row": "joy_idle_happy_medium"}]},
-    "joy.hunt_join": {"family": "joy", "cause": "meal", "tag": "eager", "intensity": 2, "rows": [{"row": "joy_idle_happy_short"}]},
+    "joy.hunt_back": {"family": "joy", "cause": "achievement", "tag": "pride", "intensity": 2, "rows": [{"row": "joy_idle_smug_medium"}]},
+    "joy.hunt_call": {"family": "joy", "cause": "meal", "tag": "eager", "intensity": 2, "rows": [{"row": "joy_idle_open_smile_medium"}]},
+    "joy.hunt_join": {"family": "joy", "cause": "meal", "tag": "eager", "intensity": 2, "rows": [{"row": "joy_idle_open_smile_short"}]},
     "joy.mood_turn": {"family": "joy", "cause": "rest", "tag": "settled", "intensity": 1, "rows": [{"when": {"band": "closing"}, "row": "joy_idle_satisfied_medium"}, {"row": "joy_idle_satisfied_short"}]},
-    "joy.match_intro": {"family": "joy", "cause": "pairing", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_happy_medium"}]},
-    "joy.meet_peer": {"family": "joy", "cause": "play", "tag": "glad", "intensity": 1, "rows": [{"row": "joy_idle_happy_short"}]},
+    "joy.match_intro": {"family": "joy", "cause": "pairing", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_closed_smile_medium"}]},
+    "joy.meet_peer": {"family": "joy", "cause": "play", "tag": "glad", "intensity": 1, "rows": [{"row": "joy_idle_closed_smile_short"}]},
     "joy.quiet_sit": {"family": "joy", "cause": "affection", "tag": "content", "intensity": 1, "rows": [{"row": "joy_idle_closed_smile_short"}]},
     "joy.invite_play": {"family": "joy", "cause": "play", "tag": "eager", "intensity": 2, "rows": [{"row": "joy_idle_open_smile_short"}]},
     "joy.play_content": {"family": "joy", "cause": "rest", "tag": "content", "intensity": 1, "rows": [{"row": "joy_idle_satisfied_short"}]},
-    "joy.seal_heard": {"family": "joy", "cause": "greeting", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_happy_short"}]},
+    "joy.seal_heard": {"family": "joy", "cause": "greeting", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_open_smile_short"}]},
     "joy.worry_to_joy": {"family": "joy", "cause": "worry_other", "tag": "relief", "intensity": 2, "rows": [{"row": "joy_rump_dance_open_smile_medium_t96"}]},
     "joy.heart_content": {"family": "joy", "cause": "loss", "tag": "tearful_smile", "intensity": 2, "rows": [{"row": "joy_proud_satisfied_medium_t80"}]},
     "joy.exam_greeting": {"family": "joy", "cause": "greeting", "tag": "glad", "intensity": 1, "rows": [{"when": {"band": "shy"}, "row": "joy_shy_flushed_smile_short"}, {"row": "joy_bow_closed_smile_short"}]},
@@ -9271,194 +10013,194 @@
     "joy.explore_depart": {"family": "joy", "cause": "achievement", "tag": "pride", "intensity": 2, "rows": [{"when": {"band": "bold"}, "row": "joy_explore_depart_bold"}, {"row": "joy_explore_depart"}]},
     "joy.explore_return": {"family": "joy", "cause": "achievement", "tag": "pride", "intensity": 3, "rows": [{"when": {"band": "proud"}, "row": "joy_explore_return_proud"}, {"row": "joy_explore_return"}]},
     "joy.kin_feed": {"family": "joy", "cause": "affection", "tag": "affection", "intensity": 1, "rows": [{"row": "joy_idle_closed_smile_short"}]},
-    "joy.family_share": {"family": "joy", "cause": "affection", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_happy_medium"}]},
-    "joy.meet_kin": {"family": "joy", "cause": "birth", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_happy_short"}]},
+    "joy.family_share": {"family": "joy", "cause": "affection", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_closed_smile_medium"}]},
+    "joy.meet_kin": {"family": "joy", "cause": "birth", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_closed_smile_short"}]},
     "joy.comfort_nuzzle": {"family": "joy", "cause": "affection", "tag": "affection", "intensity": 1, "rows": [{"row": "joy_idle_closed_smile_short"}]},
-    "joy.home_match": {"family": "joy", "cause": "pairing", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_happy_medium"}]},
-    "joy.child_grown": {"family": "joy", "cause": "achievement", "tag": "pride", "intensity": 2, "rows": [{"row": "joy_idle_happy_medium_t100_amb"}]},
-    "joy.family_together": {"family": "joy", "cause": "birth", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_mood_flutter_happy_short_t40"}]},
-    "joy.newborn_land": {"family": "joy", "cause": "birth", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_happy_medium_d24"}]},
-    "joy.family_nuzzle": {"family": "joy", "cause": "affection", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_happy_short"}]},
+    "joy.home_match": {"family": "joy", "cause": "pairing", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_closed_smile_medium"}]},
+    "joy.child_grown": {"family": "joy", "cause": "achievement", "tag": "pride", "intensity": 2, "rows": [{"row": "joy_idle_smug_medium_t100_amb"}]},
+    "joy.family_together": {"family": "joy", "cause": "birth", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_mood_flutter_closed_smile_short_t40"}]},
+    "joy.newborn_land": {"family": "joy", "cause": "birth", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_closed_smile_medium_d24"}]},
+    "joy.family_nuzzle": {"family": "joy", "cause": "affection", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_closed_smile_short"}]},
     "joy.home_glad": {"family": "joy", "cause": "birth", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_open_smile_short"}]},
-    "joy.family_reunion": {"family": "joy", "cause": "reunion", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_happy_medium"}]},
-    "joy.child_found": {"family": "joy", "cause": "reunion", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_happy_medium"}]},
-    "joy.farewell_bless": {"family": "joy", "cause": "separation", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_happy_short"}]},
+    "joy.family_reunion": {"family": "joy", "cause": "reunion", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_closed_smile_medium"}]},
+    "joy.child_found": {"family": "joy", "cause": "reunion", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_closed_smile_medium"}]},
+    "joy.farewell_bless": {"family": "joy", "cause": "separation", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_closed_smile_short"}]},
     "joy.farewell_close": {"family": "joy", "cause": "separation", "tag": "affection", "intensity": 2, "rows": [{"when": {"band": "long"}, "row": "joy_idle_closed_smile_medium"}, {"row": "joy_idle_closed_smile_short"}]},
-    "joy.farewell_comfort": {"family": "joy", "cause": "separation", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_happy_medium_d12"}]},
-    "joy.farewell_go": {"family": "joy", "cause": "separation", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_happy_short"}]},
-    "joy.farewell_look_back": {"family": "joy", "cause": "separation", "tag": "affection", "intensity": 2, "rows": [{"when": {"band": "long"}, "row": "joy_idle_happy_medium"}, {"row": "joy_idle_happy_short"}]},
-    "joy.farewell_say": {"family": "joy", "cause": "separation", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_happy_short"}]},
-    "joy.first_sail_hello": {"family": "joy", "cause": "achievement", "tag": "pride", "intensity": 2, "rows": [{"row": "joy_idle_happy_short"}]},
-    "joy.forage_smooth": {"family": "joy", "cause": "achievement", "tag": "content", "intensity": 2, "rows": [{"row": "joy_idle_happy_short"}]},
-    "joy.hunt_harvest": {"family": "joy", "cause": "achievement", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_happy_short"}]},
+    "joy.farewell_comfort": {"family": "joy", "cause": "separation", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_closed_smile_medium_d12"}]},
+    "joy.farewell_go": {"family": "joy", "cause": "separation", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_closed_smile_short"}]},
+    "joy.farewell_look_back": {"family": "joy", "cause": "separation", "tag": "affection", "intensity": 2, "rows": [{"when": {"band": "long"}, "row": "joy_idle_happy_medium"}, {"row": "joy_idle_closed_smile_short"}]},
+    "joy.farewell_say": {"family": "joy", "cause": "separation", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_closed_smile_short"}]},
+    "joy.first_sail_hello": {"family": "joy", "cause": "achievement", "tag": "pride", "intensity": 2, "rows": [{"row": "joy_idle_smug_short"}]},
+    "joy.forage_smooth": {"family": "joy", "cause": "achievement", "tag": "content", "intensity": 2, "rows": [{"row": "joy_idle_closed_smile_short"}]},
+    "joy.hunt_harvest": {"family": "joy", "cause": "achievement", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_open_smile_short"}]},
     "joy.shelter_found": {"family": "joy", "cause": "rest", "tag": "content", "intensity": 1, "rows": [{"row": "joy_idle_closed_smile_short"}]},
-    "joy.cards_share": {"family": "joy", "cause": "affection", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.cards_share": {"family": "joy", "cause": "affection", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_open_smile_medium"}]},
     "joy.sumo_start": {"family": "joy", "cause": "play", "tag": "playful", "intensity": 2, "rows": [{"row": "joy_idle_smug_short"}]},
-    "joy.shelter_claim": {"family": "joy", "cause": "achievement", "tag": "pride", "intensity": 2, "rows": [{"row": "joy_idle_happy_medium"}]},
-    "joy.shelter_extend": {"family": "joy", "cause": "achievement", "tag": "content", "intensity": 1, "rows": [{"row": "joy_idle_happy_short"}]},
-    "joy.shelter_recognize": {"family": "joy", "cause": "achievement", "tag": "content", "intensity": 2, "rows": [{"row": "joy_idle_happy_medium"}]},
-    "joy.neighbor_peace": {"family": "joy", "cause": "achievement", "tag": "content", "intensity": 2, "rows": [{"row": "joy_idle_happy_short"}]},
-    "joy.tell_steal": {"family": "joy", "cause": "meal", "tag": "glad", "intensity": 1, "rows": [{"row": "joy_idle_happy_short"}]},
-    "joy.season_share": {"family": "joy", "cause": "affection", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_happy_medium"}]},
-    "joy.jewel_joy": {"family": "joy", "cause": "achievement", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_happy_short"}]},
+    "joy.shelter_claim": {"family": "joy", "cause": "achievement", "tag": "pride", "intensity": 2, "rows": [{"row": "joy_idle_smug_medium"}]},
+    "joy.shelter_extend": {"family": "joy", "cause": "achievement", "tag": "content", "intensity": 1, "rows": [{"row": "joy_idle_closed_smile_short"}]},
+    "joy.shelter_recognize": {"family": "joy", "cause": "achievement", "tag": "content", "intensity": 2, "rows": [{"row": "joy_idle_closed_smile_medium"}]},
+    "joy.neighbor_peace": {"family": "joy", "cause": "achievement", "tag": "content", "intensity": 2, "rows": [{"row": "joy_idle_closed_smile_short"}]},
+    "joy.tell_steal": {"family": "joy", "cause": "meal", "tag": "glad", "intensity": 1, "rows": [{"row": "joy_idle_closed_smile_short"}]},
+    "joy.season_share": {"family": "joy", "cause": "affection", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_open_smile_medium"}]},
+    "joy.jewel_joy": {"family": "joy", "cause": "achievement", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_open_smile_short"}]},
     "joy.jewel_returned": {"family": "joy", "cause": "reunion", "tag": "delight", "intensity": 3, "rows": [{"row": "joy_idle_happy_medium"}]},
     "joy.declare_home": {"family": "joy", "cause": "achievement", "tag": "pride", "intensity": 2, "rows": [{"when": {"band": "timid"}, "row": "joy_home_declare_timid_smug_medium"}, {"when": {"band": "proud"}, "row": "joy_home_declare_proud_smug_medium"}, {"row": "joy_home_declare_smug_medium"}]},
-    "joy.home_accepted": {"family": "joy", "cause": "achievement", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_happy_medium"}]},
-    "joy.egg_moved": {"family": "joy", "cause": "achievement", "tag": "content", "intensity": 1, "rows": [{"row": "joy_idle_happy_medium"}]},
-    "joy.food_stored": {"family": "joy", "cause": "achievement", "tag": "content", "intensity": 1, "rows": [{"row": "joy_idle_happy_short"}]},
-    "joy.listen_house": {"family": "joy", "cause": "birth", "tag": "affection", "intensity": 1, "rows": [{"row": "joy_idle_happy_medium"}]},
-    "joy.houseware_pickup": {"family": "joy", "cause": "achievement", "tag": "content", "intensity": 1, "rows": [{"row": "joy_idle_happy_short"}]},
-    "joy.egg_hatched": {"family": "joy", "cause": "birth", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_happy_medium"}]},
-    "joy.home_egg_hatched": {"family": "joy", "cause": "birth", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_happy_medium"}]},
-    "joy.egg_laid": {"family": "joy", "cause": "birth", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_happy_medium"}]},
-    "joy.human_gentle": {"family": "joy", "cause": "affection", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_happy_medium"}]},
-    "joy.human_greeting": {"family": "joy", "cause": "greeting", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_happy_medium"}]},
-    "joy.human_company": {"family": "joy", "cause": "affection", "tag": "glad", "intensity": 1, "rows": [{"row": "joy_mood_flutter_happy_short_t60"}]},
-    "joy.street_joy": {"family": "joy", "cause": "affection", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_mood_flutter_happy_short_t60"}]},
+    "joy.home_accepted": {"family": "joy", "cause": "achievement", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_open_smile_medium"}]},
+    "joy.egg_moved": {"family": "joy", "cause": "achievement", "tag": "content", "intensity": 1, "rows": [{"row": "joy_idle_closed_smile_medium"}]},
+    "joy.food_stored": {"family": "joy", "cause": "achievement", "tag": "content", "intensity": 1, "rows": [{"row": "joy_idle_closed_smile_short"}]},
+    "joy.listen_house": {"family": "joy", "cause": "birth", "tag": "affection", "intensity": 1, "rows": [{"row": "joy_idle_closed_smile_medium"}]},
+    "joy.houseware_pickup": {"family": "joy", "cause": "achievement", "tag": "content", "intensity": 1, "rows": [{"row": "joy_idle_closed_smile_short"}]},
+    "joy.egg_hatched": {"family": "joy", "cause": "birth", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_open_smile_medium"}]},
+    "joy.home_egg_hatched": {"family": "joy", "cause": "birth", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_closed_smile_medium"}]},
+    "joy.egg_laid": {"family": "joy", "cause": "birth", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_closed_smile_medium"}]},
+    "joy.human_gentle": {"family": "joy", "cause": "affection", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_open_smile_medium"}]},
+    "joy.human_greeting": {"family": "joy", "cause": "greeting", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_open_smile_medium"}]},
+    "joy.human_company": {"family": "joy", "cause": "affection", "tag": "glad", "intensity": 1, "rows": [{"row": "joy_mood_flutter_closed_smile_short_t60"}]},
+    "joy.street_joy": {"family": "joy", "cause": "affection", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_mood_flutter_open_smile_short_t60"}]},
     "joy.old_jewel_glad": {"family": "joy", "cause": "treat", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_bow_closed_smile_short"}]},
-    "joy.old_jewel_joy": {"family": "joy", "cause": "achievement", "tag": "pride", "intensity": 2, "rows": [{"row": "joy_proud_happy_short"}]},
+    "joy.old_jewel_joy": {"family": "joy", "cause": "achievement", "tag": "pride", "intensity": 2, "rows": [{"row": "joy_proud_smug_short"}]},
     "joy.doll_reclaim": {"family": "joy", "cause": "dominate", "tag": "gloat", "intensity": 2, "rows": [{"row": "joy_idle_smug_medium"}]},
-    "joy.guard_keepsake": {"family": "joy", "cause": "affection", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_sway_happy_short_t60"}]},
-    "joy.kin_return": {"family": "joy", "cause": "reunion", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.guard_keepsake": {"family": "joy", "cause": "affection", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_sway_closed_smile_short_t60"}]},
+    "joy.kin_return": {"family": "joy", "cause": "reunion", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_closed_smile_medium"}]},
     "joy.kin_lift_calm": {"family": "joy", "cause": "affection", "tag": "content", "intensity": 1, "rows": [{"row": "joy_idle_closed_smile_medium"}]},
     "joy.carton_look_back": {"family": "joy", "cause": "affection", "tag": "glad", "intensity": 1, "rows": [{"row": "joy_look_around_closed_smile_medium"}]},
     "joy.helped_glad": {"family": "joy", "cause": "affection", "tag": "glad", "intensity": 1, "rows": [{"row": "joy_idle_closed_smile_short"}]},
-    "joy.kindness_received": {"family": "joy", "cause": "affection", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_offer_bite_happy_short"}]},
-    "joy.lead_pet_on": {"family": "joy", "cause": "affection", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_happy_short"}]},
+    "joy.kindness_received": {"family": "joy", "cause": "affection", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_offer_bite_open_smile_short"}]},
+    "joy.lead_pet_on": {"family": "joy", "cause": "affection", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_open_smile_short"}]},
     "joy.lead_pet_on_bond": {"family": "joy", "cause": "affection", "tag": "affection", "intensity": 1, "rows": [{"row": "joy_idle_closed_smile_short"}]},
-    "joy.lead_pet_on_leap": {"family": "joy", "cause": "affection", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_joy_hop_happy_short"}]},
-    "joy.lead_relief": {"family": "joy", "cause": "reunion", "tag": "relief", "intensity": 1, "rows": [{"row": "joy_idle_happy_medium"}]},
-    "joy.succession_hello": {"family": "joy", "cause": "greeting", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_happy_short"}]},
-    "joy.leaf_swaddle": {"family": "joy", "cause": "affection", "tag": "content", "intensity": 2, "rows": [{"row": "joy_idle_happy_medium"}]},
-    "joy.lesson_learned": {"family": "joy", "cause": "achievement", "tag": "delight", "intensity": 3, "rows": [{"row": "joy_joy_jump_sparkle_short_t32_amb_cue"}]},
-    "joy.lesson_wait_learned": {"family": "joy", "cause": "achievement", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_happy_short"}]},
+    "joy.lead_pet_on_leap": {"family": "joy", "cause": "affection", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_explore_depart_bold"}]},
+    "joy.lead_relief": {"family": "joy", "cause": "reunion", "tag": "relief", "intensity": 1, "rows": [{"row": "joy_idle_closed_smile_medium"}]},
+    "joy.succession_hello": {"family": "joy", "cause": "greeting", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_open_smile_short"}]},
+    "joy.leaf_swaddle": {"family": "joy", "cause": "affection", "tag": "content", "intensity": 2, "rows": [{"row": "joy_idle_closed_smile_medium"}]},
+    "joy.lesson_learned": {"family": "joy", "cause": "achievement", "tag": "delight", "intensity": 3, "rows": [{"row": "joy_joy_jump_happy_short_t32_amb_cue"}]},
+    "joy.lesson_wait_learned": {"family": "joy", "cause": "achievement", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_open_smile_short"}]},
     "joy.jewel_restored": {"family": "joy", "cause": "reunion", "tag": "delight", "intensity": 3, "rows": [{"row": "joy_idle_happy_medium"}]},
-    "joy.meal_joy": {"family": "joy", "cause": "meal", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_happy_short_t60_amb"}]},
-    "joy.offer_bite": {"family": "joy", "cause": "affection", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_offer_bite_happy_short"}]},
-    "joy.receive_mash": {"family": "joy", "cause": "meal", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_happy_short"}]},
+    "joy.meal_joy": {"family": "joy", "cause": "meal", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_open_smile_short_t60_amb"}]},
+    "joy.offer_bite": {"family": "joy", "cause": "affection", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_offer_bite_open_smile_short"}]},
+    "joy.receive_mash": {"family": "joy", "cause": "meal", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_open_smile_short"}]},
     "joy.meal_content": {"family": "joy", "cause": "meal", "tag": "content", "intensity": 1, "rows": [{"row": "joy_idle_satisfied_short"}]},
-    "joy.meal_share": {"family": "joy", "cause": "affection", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_happy_medium"}]},
-    "joy.food_notice": {"family": "joy", "cause": "meal", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_happy_short_t60_amb"}]},
-    "joy.food_received": {"family": "joy", "cause": "meal", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_happy_short"}]},
-    "joy.birth_done": {"family": "joy", "cause": "birth", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.meal_share": {"family": "joy", "cause": "affection", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_closed_smile_medium"}]},
+    "joy.food_notice": {"family": "joy", "cause": "meal", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_open_smile_short_t60_amb"}]},
+    "joy.food_received": {"family": "joy", "cause": "meal", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_open_smile_short"}]},
+    "joy.birth_done": {"family": "joy", "cause": "birth", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_closed_smile_medium"}]},
     "joy.birth_rest": {"family": "joy", "cause": "birth", "tag": "affection", "intensity": 1, "rows": [{"row": "joy_idle_closed_smile_short"}]},
-    "joy.meal_swallow": {"family": "joy", "cause": "meal", "tag": "content", "intensity": 2, "rows": [{"when": {"state": "swallow"}, "row": "joy_idle_happy_short_t8_amb"}, {"row": "joy_idle_happy_medium_t100_amb"}]},
-    "joy.meal_tasty": {"family": "joy", "cause": "treat", "tag": "delight", "intensity": 3, "rows": [{"when": {"state": "swallow"}, "row": "joy_idle_sparkle_short_t8_amb"}, {"row": "joy_idle_sparkle_medium_t100_amb"}]},
-    "joy.migrant_hello": {"family": "joy", "cause": "greeting", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.meal_swallow": {"family": "joy", "cause": "meal", "tag": "content", "intensity": 2, "rows": [{"when": {"state": "swallow"}, "row": "joy_idle_happy_short_t8_amb"}, {"row": "joy_idle_closed_smile_medium_t100_amb"}]},
+    "joy.meal_tasty": {"family": "joy", "cause": "treat", "tag": "delight", "intensity": 3, "rows": [{"when": {"state": "swallow"}, "row": "joy_idle_sparkle_short_t8_amb"}, {"row": "joy_idle_happy_medium_t100_amb"}]},
+    "joy.migrant_hello": {"family": "joy", "cause": "greeting", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_open_smile_medium"}]},
     "joy.sweet_found": {"family": "joy", "cause": "treat", "tag": "delight", "intensity": 3, "rows": [{"row": "joy_idle_happy_short"}]},
-    "joy.name_intro": {"family": "joy", "cause": "greeting", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_happy_medium"}]},
-    "joy.await_caress": {"family": "joy", "cause": "birth", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.name_intro": {"family": "joy", "cause": "greeting", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_open_smile_medium"}]},
+    "joy.await_caress": {"family": "joy", "cause": "birth", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_closed_smile_medium"}]},
     "joy.feel_valued": {"family": "joy", "cause": "praise", "tag": "pride", "intensity": 2, "rows": [{"row": "joy_idle_smug_short"}]},
-    "joy.owner_welcome": {"family": "joy", "cause": "reunion", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_happy_short"}]},
-    "joy.parent_lift": {"family": "joy", "cause": "affection", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_happy_short"}]},
-    "joy.training_praise": {"family": "joy", "cause": "praise", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_happy_medium"}]},
-    "joy.mood_answer": {"family": "joy", "cause": "greeting", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_happy_medium"}]},
-    "joy.swaddled": {"family": "joy", "cause": "affection", "tag": "content", "intensity": 2, "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.owner_welcome": {"family": "joy", "cause": "reunion", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_open_smile_short"}]},
+    "joy.parent_lift": {"family": "joy", "cause": "affection", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_open_smile_short"}]},
+    "joy.training_praise": {"family": "joy", "cause": "praise", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_open_smile_medium"}]},
+    "joy.mood_answer": {"family": "joy", "cause": "greeting", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_open_smile_medium"}]},
+    "joy.swaddled": {"family": "joy", "cause": "affection", "tag": "content", "intensity": 2, "rows": [{"row": "joy_idle_closed_smile_medium"}]},
     "joy.independent_joy": {"family": "joy", "cause": "achievement", "tag": "pride", "intensity": 2, "rows": [{"row": "joy_idle_smug_medium"}]},
     "joy.owner_reunion": {"family": "joy", "cause": "reunion", "tag": "delight", "intensity": 3, "rows": [{"row": "joy_idle_happy_medium"}]},
-    "joy.request_thanks": {"family": "joy", "cause": "affection", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_happy_medium"}]},
-    "joy.supply_found": {"family": "joy", "cause": "meal", "tag": "glad", "intensity": 2, "rows": [{"when": {"band": "pressing"}, "row": "joy_idle_closed_smile_short"}, {"row": "joy_idle_happy_short"}]},
-    "joy.walk_joy": {"family": "joy", "cause": "play", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_happy_medium"}]},
-    "joy.kotatsu_warm": {"family": "joy", "cause": "rest", "tag": "content", "intensity": 2, "rows": [{"row": "joy_idle_happy_short"}]},
-    "joy.ration_get": {"family": "joy", "cause": "meal", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_happy_short"}]},
-    "joy.ration_give": {"family": "joy", "cause": "affection", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_happy_medium"}]},
-    "joy.shy_rump": {"family": "joy", "cause": "attention", "tag": "bashful", "intensity": 1, "rows": [{"row": "joy_idle_flushed_smile_short"}]},
-    "joy.known_rump": {"family": "joy", "cause": "play", "tag": "playful", "intensity": 2, "rows": [{"row": "joy_idle_happy_short"}]},
-    "joy.rescued_joy": {"family": "joy", "cause": "worry_other", "tag": "relief", "intensity": 2, "rows": [{"row": "joy_idle_happy_medium"}]},
-    "joy.settlement_hello": {"family": "joy", "cause": "greeting", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_happy_short"}]},
-    "joy.settlement_peer": {"family": "joy", "cause": "greeting", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.request_thanks": {"family": "joy", "cause": "affection", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_open_smile_medium"}]},
+    "joy.supply_found": {"family": "joy", "cause": "meal", "tag": "glad", "intensity": 2, "rows": [{"when": {"band": "pressing"}, "row": "joy_idle_closed_smile_short"}, {"row": "joy_idle_open_smile_short"}]},
+    "joy.walk_joy": {"family": "joy", "cause": "play", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_open_smile_medium"}]},
+    "joy.kotatsu_warm": {"family": "joy", "cause": "rest", "tag": "content", "intensity": 2, "rows": [{"row": "joy_idle_closed_smile_short"}]},
+    "joy.ration_get": {"family": "joy", "cause": "meal", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_open_smile_short"}]},
+    "joy.ration_give": {"family": "joy", "cause": "affection", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_open_smile_medium"}]},
+    "joy.shy_rump": {"family": "joy", "cause": "attention", "tag": "bashful", "intensity": 1, "rows": [{"row": "joy_idle_shy_peek_short"}]},
+    "joy.known_rump": {"family": "joy", "cause": "play", "tag": "playful", "intensity": 2, "rows": [{"row": "joy_idle_open_smile_short"}]},
+    "joy.rescued_joy": {"family": "joy", "cause": "worry_other", "tag": "relief", "intensity": 2, "rows": [{"row": "bittersweet_idle_teary_smile_medium"}]},
+    "joy.settlement_hello": {"family": "joy", "cause": "greeting", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_open_smile_short"}]},
+    "joy.settlement_peer": {"family": "joy", "cause": "greeting", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_open_smile_medium"}]},
     "joy.shard_gathered": {"family": "joy", "cause": "achievement", "tag": "delight", "intensity": 3, "rows": [{"row": "joy_idle_happy_medium"}]},
-    "joy.shop_chosen": {"family": "joy", "cause": "praise", "tag": "glad", "intensity": 2, "rows": [{"when": {"band": "guarded"}, "row": "joy_idle_flushed_smile_short"}, {"row": "joy_idle_happy_short"}]},
-    "joy.date_fond": {"family": "joy", "cause": "affection", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.shop_chosen": {"family": "joy", "cause": "praise", "tag": "glad", "intensity": 2, "rows": [{"when": {"band": "guarded"}, "row": "joy_idle_flushed_smile_short"}, {"row": "joy_idle_open_smile_short"}]},
+    "joy.date_fond": {"family": "joy", "cause": "affection", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_closed_smile_medium"}]},
     "joy.date_meet": {"family": "joy", "cause": "greeting", "tag": "glad", "intensity": 1, "rows": [{"row": "joy_idle_closed_smile_medium"}]},
-    "joy.date_expect": {"family": "joy", "cause": "treat", "tag": "eager", "intensity": 2, "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.date_expect": {"family": "joy", "cause": "treat", "tag": "eager", "intensity": 2, "rows": [{"row": "joy_idle_open_smile_medium"}]},
     "joy.date_hello": {"family": "joy", "cause": "greeting", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_open_smile_short"}]},
     "joy.date_proud": {"family": "joy", "cause": "achievement", "tag": "pride", "intensity": 2, "rows": [{"row": "joy_idle_smug_medium"}]},
     "joy.sold_bow": {"family": "joy", "cause": "greeting", "tag": "glad", "intensity": 1, "rows": [{"when": {"band": "wary"}, "row": "joy_idle_flushed_smile_short"}, {"row": "joy_idle_closed_smile_short"}]},
     "joy.sold_proud": {"family": "joy", "cause": "praise", "tag": "pride", "intensity": 2, "rows": [{"row": "joy_idle_smug_medium"}]},
-    "joy.skill_shine": {"family": "joy", "cause": "achievement", "tag": "pride", "intensity": 2, "rows": [{"row": "joy_idle_sparkle_short_t60_amb"}]},
+    "joy.skill_shine": {"family": "joy", "cause": "achievement", "tag": "pride", "intensity": 2, "rows": [{"row": "joy_idle_smug_short_t60_amb"}]},
     "joy.chiller_glad": {"family": "joy", "cause": "rest", "tag": "content", "intensity": 1, "rows": [{"row": "joy_idle_closed_smile_medium"}]},
-    "joy.study_answer": {"family": "joy", "cause": "achievement", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_happy_medium"}]},
-    "joy.toilet_done": {"family": "joy", "cause": "toilet", "tag": "relief", "intensity": 2, "rows": [{"row": "joy_idle_happy_short"}]},
+    "joy.study_answer": {"family": "joy", "cause": "achievement", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_open_smile_medium"}]},
+    "joy.toilet_done": {"family": "joy", "cause": "toilet", "tag": "relief", "intensity": 2, "rows": [{"row": "joy_idle_closed_smile_short"}]},
     "joy.treasure_found": {"family": "joy", "cause": "treat", "tag": "delight", "intensity": 3, "rows": [{"row": "joy_idle_happy_short"}]},
-    "joy.good_thing_found": {"family": "joy", "cause": "achievement", "tag": "pride", "intensity": 2, "rows": [{"row": "joy_idle_happy_medium"}]},
-    "joy.wild_kin": {"family": "joy", "cause": "affection", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_happy_medium"}]},
-    "joy.wild_greeting": {"family": "joy", "cause": "greeting", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.good_thing_found": {"family": "joy", "cause": "achievement", "tag": "pride", "intensity": 2, "rows": [{"row": "joy_idle_smug_medium"}]},
+    "joy.wild_kin": {"family": "joy", "cause": "affection", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_closed_smile_medium"}]},
+    "joy.wild_greeting": {"family": "joy", "cause": "greeting", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_open_smile_medium"}]},
     "joy.lick_wound": {"family": "joy", "cause": "affection", "tag": "content", "intensity": 1, "rows": [{"row": "joy_idle_closed_smile_short"}]},
     "joy.thank_help": {"family": "joy", "cause": "affection", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_bow_closed_smile_short"}]},
     "joy.thaw_warm": {"family": "joy", "cause": "rest", "tag": "content", "intensity": 1, "rows": [{"row": "joy_idle_satisfied_medium"}]},
-    "joy.toilet_relief": {"family": "joy", "cause": "toilet", "tag": "relief", "intensity": 2, "rows": [{"row": "joy_idle_happy_short"}]},
-    "joy.wash_joy": {"family": "joy", "cause": "affection", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_happy_short"}]},
-    "joy.play_together": {"family": "joy", "cause": "play", "tag": "playful", "intensity": 2, "rows": [{"row": "joy_idle_happy_short"}]},
-    "joy.toy_joy": {"family": "joy", "cause": "play", "tag": "playful", "intensity": 2, "rows": [{"row": "joy_idle_happy_medium"}]},
+    "joy.toilet_relief": {"family": "joy", "cause": "toilet", "tag": "relief", "intensity": 2, "rows": [{"row": "joy_idle_closed_smile_short"}]},
+    "joy.wash_joy": {"family": "joy", "cause": "affection", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_open_smile_short"}]},
+    "joy.play_together": {"family": "joy", "cause": "play", "tag": "playful", "intensity": 2, "rows": [{"row": "joy_idle_open_smile_short"}]},
+    "joy.toy_joy": {"family": "joy", "cause": "play", "tag": "playful", "intensity": 2, "rows": [{"row": "joy_idle_open_smile_medium"}]},
     "sad.den_raided_after": {"family": "sad", "cause": "theft", "tag": "wronged", "intensity": 2, "rows": [{"when": {"band": "bold"}, "row": "sad_look_around_down_angry_long"}, {"when": {"band": "low"}, "row": "sad_droop_teary_long"}, {"row": "sad_droop_side_teary_long"}]},
-    "sad.accessory_lost": {"family": "sad", "cause": "loss", "tag": "sorrow", "intensity": 3, "rows": [{"row": "sad_idle_cry_long"}]},
-    "sad.accessory_snatched": {"family": "sad", "cause": "theft", "tag": "wronged", "intensity": 3, "rows": [{"row": "sad_idle_cry_long"}]},
+    "sad.accessory_lost": {"family": "sad", "cause": "loss", "tag": "sorrow", "intensity": 3, "rows": [{"row": "sad_idle_open_cry_long"}]},
+    "sad.accessory_snatched": {"family": "sad", "cause": "theft", "tag": "wronged", "intensity": 3, "rows": [{"row": "sad_idle_squeezed_cry_tears_long"}]},
     "sad.accessory_unreachable": {"family": "sad", "cause": "loss", "tag": "sorrow", "intensity": 2, "rows": [{"row": "sad_idle_side_teary_short"}]},
-    "sad.apology_tears": {"family": "sad", "cause": "shame", "tag": "ashamed", "intensity": 2, "rows": [{"row": "sad_idle_teary_medium"}]},
+    "sad.apology_tears": {"family": "sad", "cause": "shame", "tag": "ashamed", "intensity": 2, "rows": [{"row": "sad_idle_ashamed_medium"}]},
     "sad.await_caregiver": {"family": "sad", "cause": "wait", "tag": "lonely", "intensity": 2, "rows": [{"row": "sad_idle_teary_medium"}]},
-    "sad.basket_enter_guarded": {"family": "sad", "cause": "danger", "tag": "pleading", "intensity": 2, "rows": [{"row": "sad_idle_teary_short"}]},
-    "sad.basket_refuse_guarded": {"family": "sad", "cause": "danger", "tag": "pleading", "intensity": 2, "rows": [{"row": "sad_tremble_teary_short"}]},
-    "sad.bed_yielded": {"family": "sad", "cause": "yield", "tag": "downcast", "intensity": 1, "rows": [{"when": {"band": "wary"}, "row": "sad_idle_teary_short"}, {"row": "sad_idle_puff_open_short"}]},
-    "sad.beg_help": {"family": "sad", "cause": "danger", "tag": "pleading", "intensity": 2, "rows": [{"row": "sad_hide_face_teary_medium_t80"}]},
+    "sad.basket_enter_guarded": {"family": "sad", "cause": "danger", "tag": "pleading", "intensity": 2, "rows": [{"row": "sad_idle_blank_frown_short"}]},
+    "sad.basket_refuse_guarded": {"family": "sad", "cause": "danger", "tag": "pleading", "intensity": 2, "rows": [{"row": "sad_tremble_blank_frown_short"}]},
+    "sad.bed_yielded": {"family": "sad", "cause": "yield", "tag": "downcast", "intensity": 1, "rows": [{"when": {"band": "wary"}, "row": "sad_idle_neutral_short"}, {"row": "sad_idle_neutral_short"}]},
+    "sad.beg_help": {"family": "sad", "cause": "danger", "tag": "pleading", "intensity": 2, "rows": [{"row": "sad_hide_face_blank_frown_medium_t80"}]},
     "sad.beg_human_food": {"family": "sad", "cause": "hunger", "tag": "pleading", "intensity": 2, "rows": [{"row": "sad_beg_teary_short_t60"}]},
     "sad.beg_plea_keep": {"family": "sad", "cause": "separation", "tag": "pleading", "intensity": 2, "rows": [{"row": "sad_idle_teary_short"}]},
     "sad.beg_plead_again": {"family": "sad", "cause": "hunger", "tag": "pleading", "intensity": 2, "rows": [{"row": "sad_idle_teary_medium"}]},
-    "sad.birth_attachment_delayed": {"family": "sad", "cause": "birth", "tag": "pain", "intensity": 2, "rows": [{"row": "sad_idle_teary_medium"}]},
-    "sad.birth_nervous": {"family": "sad", "cause": "birth", "tag": "uneasy", "intensity": 1, "rows": [{"row": "sad_idle_teary_short"}]},
-    "sad.bitter_swallow": {"family": "sad", "cause": "bad_food", "tag": "downcast", "intensity": 1, "rows": [{"when": {"state": "swallow"}, "row": "sad_idle_teary_short_t8_amb"}, {"row": "sad_idle_teary_medium_t100_amb"}]},
-    "sad.braid_rescue_offer": {"family": "sad", "cause": "worry_other", "tag": "lonely", "intensity": 2, "rows": [{"row": "sad_idle_teary_short"}]},
+    "sad.birth_attachment_delayed": {"family": "sad", "cause": "birth", "tag": "pain", "intensity": 2, "rows": [{"row": "sad_idle_squeezed_frown_medium"}]},
+    "sad.birth_nervous": {"family": "sad", "cause": "birth", "tag": "uneasy", "intensity": 1, "rows": [{"row": "fear_idle_confused_small_short"}]},
+    "sad.bitter_swallow": {"family": "sad", "cause": "bad_food", "tag": "downcast", "intensity": 1, "rows": [{"when": {"state": "swallow"}, "row": "sad_idle_distaste_short_t8_amb"}, {"row": "sad_idle_distaste_medium_t100_amb"}]},
+    "sad.braid_rescue_offer": {"family": "sad", "cause": "worry_other", "tag": "lonely", "intensity": 2, "rows": [{"row": "sad_idle_side_teary_short"}]},
     "sad.bullied_hatless": {"family": "sad", "cause": "dominate", "tag": "wronged", "intensity": 2, "rows": [{"row": "sad_idle_teary_medium"}]},
-    "sad.care_approach_failed": {"family": "sad", "cause": "obstacle", "tag": "downcast", "intensity": 1, "rows": [{"row": "sad_mood_droop_teary_short_t60"}]},
-    "sad.carrion_flinch": {"family": "sad", "cause": "bad_food", "tag": "revulsion", "intensity": 2, "rows": [{"when": {"band": "high"}, "row": "sad_startle_squeezed_frown_medium"}, {"when": {"band": "mid"}, "row": "sad_shake_squeezed_frown_medium"}, {"row": "sad_shake_distaste_medium"}]},
-    "sad.carrion_probe": {"family": "sad", "cause": "bad_food", "tag": "downcast", "intensity": 1, "rows": [{"when": {"band": "high"}, "row": "sad_shake_squeezed_frown_short"}, {"when": {"band": "mid"}, "row": "sad_nervous_squeezed_frown_short"}, {"row": "sad_nervous_distaste_grimace_short"}]},
-    "sad.carrion_stench_walk": {"family": "sad", "cause": "bad_food", "tag": "downcast", "intensity": 1, "rows": [{"when": {"band": "tearful"}, "row": "sad_idle_teary_medium"}, {"row": "sad_idle_distaste_grimace_medium"}]},
+    "sad.care_approach_failed": {"family": "sad", "cause": "obstacle", "tag": "downcast", "intensity": 1, "rows": [{"row": "sad_mood_droop_confused_small_short_t60"}]},
+    "sad.carrion_flinch": {"family": "sad", "cause": "bad_food", "tag": "revulsion", "intensity": 2, "rows": [{"when": {"band": "high"}, "row": "sad_startle_horrified_medium_from_startle"}, {"when": {"band": "mid"}, "row": "sad_shake_bad_taste_small_medium"}, {"row": "sad_shake_distaste_medium"}]},
+    "sad.carrion_probe": {"family": "sad", "cause": "bad_food", "tag": "downcast", "intensity": 1, "rows": [{"when": {"band": "high"}, "row": "sad_shake_distaste_short"}, {"when": {"band": "mid"}, "row": "sad_nervous_horrified_short"}, {"row": "sad_idle_distaste_short_from_nervous"}]},
+    "sad.carrion_stench_walk": {"family": "sad", "cause": "bad_food", "tag": "downcast", "intensity": 1, "rows": [{"when": {"band": "tearful"}, "row": "sad_idle_distaste_medium"}, {"row": "sad_idle_distaste_medium"}]},
     "sad.child_hungry": {"family": "sad", "cause": "hunger", "tag": "pleading", "intensity": 2, "rows": [{"row": "sad_idle_teary_short"}]},
-    "sad.child_lost": {"family": "sad", "cause": "separation", "tag": "sorrow", "intensity": 3, "rows": [{"row": "sad_idle_cry_medium"}]},
-    "sad.child_lost_plea": {"family": "sad", "cause": "separation", "tag": "pleading", "intensity": 3, "rows": [{"row": "sad_droop_cry_medium_t100"}]},
-    "sad.child_missing": {"family": "sad", "cause": "separation", "tag": "sorrow", "intensity": 3, "rows": [{"row": "sad_idle_cry_medium"}]},
-    "sad.child_need_toilet": {"family": "sad", "cause": "toilet", "tag": "urge", "intensity": 2, "rows": [{"row": "sad_idle_teary_short"}]},
-    "sad.child_search_start": {"family": "sad", "cause": "worry_other", "tag": "lonely", "intensity": 2, "rows": [{"row": "sad_idle_teary_medium"}]},
+    "sad.child_lost": {"family": "sad", "cause": "separation", "tag": "sorrow", "intensity": 3, "rows": [{"row": "sad_idle_tongue_cry_medium"}]},
+    "sad.child_lost_plea": {"family": "sad", "cause": "separation", "tag": "pleading", "intensity": 3, "rows": [{"row": "sad_droop_open_cry_medium_t100"}]},
+    "sad.child_missing": {"family": "sad", "cause": "separation", "tag": "sorrow", "intensity": 3, "rows": [{"row": "sad_idle_tongue_cry_medium"}]},
+    "sad.child_need_toilet": {"family": "sad", "cause": "toilet", "tag": "urge", "intensity": 2, "rows": [{"row": "fear_idle_pursed_short"}]},
+    "sad.child_search_start": {"family": "sad", "cause": "worry_other", "tag": "lonely", "intensity": 2, "rows": [{"row": "sad_idle_side_teary_medium"}]},
     "sad.cold_complaint": {"family": "sad", "cause": "cold", "tag": "chilled", "intensity": 3, "rows": [{"row": "sad_idle_cold_medium"}]},
-    "sad.comfort_child": {"family": "sad", "cause": "worry_other", "tag": "lonely", "intensity": 2, "rows": [{"row": "sad_idle_teary_short"}]},
-    "sad.corpse_eater_unwilling": {"family": "sad", "cause": "dying", "tag": "grief", "intensity": 3, "rows": [{"when": {"band": "bold"}, "row": "sad_startle_down_angry_medium"}, {"row": "sad_startle_teary_frown_medium"}]},
+    "sad.comfort_child": {"family": "sad", "cause": "worry_other", "tag": "lonely", "intensity": 2, "rows": [{"row": "sad_idle_side_teary_short"}]},
+    "sad.corpse_eater_unwilling": {"family": "sad", "cause": "dying", "tag": "grief", "intensity": 3, "rows": [{"when": {"band": "bold"}, "row": "sad_startle_down_angry_medium"}, {"row": "sad_startle_horrified_medium"}]},
     "sad.corpse_guard_drive": {"family": "sad", "cause": "confront", "tag": "threat", "intensity": 3, "rows": [{"when": {"band": "tearful"}, "row": "sad_puff_teary_puff_teary_medium_force"}, {"row": "sad_puff_puff_open_medium"}]},
-    "sad.date_refused": {"family": "sad", "cause": "refused", "tag": "downcast", "intensity": 1, "rows": [{"row": "sad_idle_teary_medium"}]},
-    "sad.den_call": {"family": "sad", "cause": "wait", "tag": "lonely", "intensity": 1, "rows": [{"row": "sad_idle_teary_short"}]},
-    "sad.dish_gave_up": {"family": "sad", "cause": "obstacle", "tag": "downcast", "intensity": 1, "rows": [{"when": {"band": "wary"}, "row": "sad_idle_teary_short"}, {"row": "sad_idle_neutral_short"}]},
-    "sad.dish_wait": {"family": "sad", "cause": "obstacle", "tag": "downcast", "intensity": 1, "rows": [{"when": {"band": "wary"}, "row": "sad_idle_teary_medium"}, {"when": {"band": "boldish"}, "row": "sad_idle_puff_open_medium"}, {"row": "sad_idle_neutral_medium"}]},
+    "sad.date_refused": {"family": "sad", "cause": "refused", "tag": "downcast", "intensity": 1, "rows": [{"row": "fear_idle_look_down_medium"}]},
+    "sad.den_call": {"family": "sad", "cause": "wait", "tag": "lonely", "intensity": 1, "rows": [{"row": "sad_idle_neutral_short"}]},
+    "sad.dish_gave_up": {"family": "sad", "cause": "obstacle", "tag": "downcast", "intensity": 1, "rows": [{"when": {"band": "wary"}, "row": "sad_idle_endure_short"}, {"row": "sad_idle_neutral_short"}]},
+    "sad.dish_wait": {"family": "sad", "cause": "obstacle", "tag": "downcast", "intensity": 1, "rows": [{"when": {"band": "wary"}, "row": "sad_idle_endure_medium"}, {"when": {"band": "boldish"}, "row": "sad_idle_puff_open_medium"}, {"row": "sad_idle_neutral_medium"}]},
     "sad.distress_stage": {"family": "sad", "rows": [{"row": "sad_idle_teary_medium"}]},
     "sad.driven_off": {"family": "sad", "cause": "refused", "tag": "wronged", "intensity": 2, "rows": [{"row": "sad_idle_teary_medium"}]},
     "sad.dying": {"family": "sad", "cause": "dying", "tag": "despair", "intensity": 4, "rows": [{"row": "sad_idle_blank_cry_medium"}]},
     "sad.dying_last_words": {"family": "sad", "cause": "dying", "tag": "grief", "intensity": 4, "rows": [{"row": "sad_idle_blank_cry_medium_t80_d1"}]},
     "sad.eat_kin": {"family": "sad", "cause": "loss", "tag": "grief", "intensity": 3, "rows": [{"row": "sad_idle_teary_medium"}]},
     "sad.exile_appeal": {"family": "sad", "cause": "separation", "tag": "pleading", "intensity": 2, "rows": [{"row": "sad_idle_teary_short"}]},
-    "sad.exile_child_cry": {"family": "sad", "cause": "separation", "tag": "grief", "intensity": 3, "rows": [{"row": "sad_idle_blank_cry_medium_t80_d20"}]},
-    "sad.exile_push_child_cry": {"family": "sad", "cause": "separation", "tag": "sorrow", "intensity": 3, "rows": [{"row": "sad_idle_cry_short"}]},
+    "sad.exile_child_cry": {"family": "sad", "cause": "separation", "tag": "grief", "intensity": 3, "rows": [{"row": "sad_idle_open_cry_medium_t80_d20"}]},
+    "sad.exile_push_child_cry": {"family": "sad", "cause": "separation", "tag": "sorrow", "intensity": 3, "rows": [{"row": "sad_idle_open_cry_short"}]},
     "sad.exile_return_plea": {"family": "sad", "cause": "separation", "tag": "pleading", "intensity": 2, "rows": [{"row": "sad_idle_teary_short"}]},
     "sad.exile_watch_droop": {"family": "sad", "cause": "separation", "tag": "sorrow", "intensity": 2, "rows": [{"row": "sad_mood_droop_teary_medium_t80"}]},
-    "sad.exile_watch_fond": {"family": "sad", "cause": "separation", "tag": "sorrow", "intensity": 2, "rows": [{"row": "sad_idle_puff_teary_medium"}]},
-    "sad.exile_watch_plain": {"family": "sad", "cause": "separation", "tag": "lonely", "intensity": 1, "rows": [{"row": "sad_mood_droop_teary_short_t40"}]},
-    "sad.family_captured": {"family": "sad", "cause": "loss", "tag": "grief", "intensity": 3, "rows": [{"row": "sad_idle_cry_medium"}]},
+    "sad.exile_watch_fond": {"family": "sad", "cause": "separation", "tag": "sorrow", "intensity": 2, "rows": [{"row": "sad_idle_teary_medium"}]},
+    "sad.exile_watch_plain": {"family": "sad", "cause": "separation", "tag": "lonely", "intensity": 1, "rows": [{"row": "sad_mood_droop_confused_small_short_t40"}]},
+    "sad.family_captured": {"family": "sad", "cause": "loss", "tag": "grief", "intensity": 3, "rows": [{"row": "sad_idle_tongue_cry_medium"}]},
     "sad.famine": {"family": "sad", "cause": "hunger", "tag": "sorrow", "intensity": 2, "rows": [{"row": "sad_idle_teary_medium"}]},
     "sad.farewell_cry": {"family": "sad", "cause": "separation", "tag": "sorrow", "intensity": 2, "rows": [{"row": "sad_idle_teary_short"}]},
-    "sad.flour_craving": {"family": "sad", "cause": "illness", "tag": "pain", "intensity": 2, "rows": [{"row": "sad_idle_teary_medium"}]},
-    "sad.food_refused": {"family": "sad", "cause": "refused", "tag": "wronged", "intensity": 3, "rows": [{"row": "sad_idle_cry_medium"}]},
-    "sad.food_reluctant": {"family": "sad", "cause": "bad_food", "tag": "downcast", "intensity": 1, "rows": [{"row": "sad_idle_teary_frown_short"}]},
-    "sad.forage_gave_up": {"family": "sad", "cause": "refused", "tag": "downcast", "intensity": 1, "rows": [{"row": "sad_idle_side_teary_short"}]},
+    "sad.flour_craving": {"family": "sad", "cause": "illness", "tag": "pain", "intensity": 2, "rows": [{"row": "sad_idle_squeezed_frown_medium"}]},
+    "sad.food_refused": {"family": "sad", "cause": "refused", "tag": "wronged", "intensity": 3, "rows": [{"row": "sad_idle_squeezed_cry_tears_medium"}]},
+    "sad.food_reluctant": {"family": "sad", "cause": "bad_food", "tag": "downcast", "intensity": 1, "rows": [{"row": "sad_idle_distaste_short"}]},
+    "sad.forage_gave_up": {"family": "sad", "cause": "refused", "tag": "downcast", "intensity": 1, "rows": [{"row": "fear_idle_look_down_short"}]},
     "sad.forage_hungry": {"family": "sad", "cause": "hunger", "tag": "sorrow", "intensity": 2, "rows": [{"row": "sad_idle_teary_short"}]},
     "sad.former_owner_lament": {"family": "sad", "cause": "separation", "tag": "sorrow", "intensity": 3, "rows": [{"when": {"band": "attached"}, "row": "sad_idle_cry_medium"}, {"row": "sad_idle_neutral_medium"}]},
     "sad.glass_farewell": {"family": "sad", "cause": "separation", "tag": "sorrow", "intensity": 3, "rows": [{"row": "sad_idle_teary_medium_force"}]},
     "sad.grief_recall": {"family": "sad", "cause": "loss", "tag": "sorrow", "intensity": 2, "rows": [{"row": "sad_idle_teary_medium"}]},
-    "sad.gulp_sick": {"family": "sad", "cause": "illness", "tag": "pain", "intensity": 2, "rows": [{"row": "sad_cough_mukyu_teary_medium_t80"}]},
-    "sad.harness_tug": {"family": "sad", "cause": "obstacle", "tag": "downcast", "intensity": 1, "rows": [{"row": "sad_idle_teary_medium"}]},
-    "sad.hat_load_heavy": {"family": "sad", "cause": "worry_other", "tag": "worry", "intensity": 2, "rows": [{"row": "sad_idle_teary_short"}]},
-    "sad.heat_unmet": {"family": "sad", "cause": "wait", "tag": "lonely", "intensity": 1, "rows": [{"row": "sad_idle_endure_medium"}]},
+    "sad.gulp_sick": {"family": "sad", "cause": "illness", "tag": "pain", "intensity": 2, "rows": [{"row": "sad_cough_mukyu_squeezed_frown_medium_t80"}]},
+    "sad.harness_tug": {"family": "sad", "cause": "obstacle", "tag": "downcast", "intensity": 1, "rows": [{"row": "sad_idle_neutral_medium"}]},
+    "sad.hat_load_heavy": {"family": "sad", "cause": "worry_other", "tag": "worry", "intensity": 2, "rows": [{"row": "fear_idle_confused_small_short"}]},
+    "sad.heat_unmet": {"family": "sad", "cause": "wait", "tag": "lonely", "intensity": 1, "rows": [{"row": "sad_idle_neutral_medium"}]},
     "sad.home_farewell": {"family": "sad", "cause": "separation", "tag": "sorrow", "intensity": 2, "rows": [{"row": "sad_idle_teary_medium"}]},
-    "sad.house_hungry": {"family": "sad", "cause": "hunger", "tag": "downcast", "intensity": 1, "rows": [{"row": "sad_idle_teary_short"}]},
-    "sad.hull_overloaded": {"family": "sad", "cause": "danger", "tag": "pleading", "intensity": 2, "rows": [{"row": "sad_idle_teary_short"}]},
-    "sad.infant_starvation": {"family": "sad", "cause": "hunger", "tag": "pleading", "intensity": 3, "rows": [{"when": {"band": "desperate"}, "row": "sad_idle_teary_medium"}, {"row": "sad_idle_cry_medium"}]},
-    "sad.jealous_gave_up": {"family": "sad", "cause": "rival_gain", "tag": "envy", "intensity": 1, "rows": [{"row": "sad_idle_side_teary_short"}]},
+    "sad.house_hungry": {"family": "sad", "cause": "hunger", "tag": "downcast", "intensity": 1, "rows": [{"row": "fear_idle_look_down_short"}]},
+    "sad.hull_overloaded": {"family": "sad", "cause": "danger", "tag": "pleading", "intensity": 2, "rows": [{"row": "sad_idle_blank_frown_short"}]},
+    "sad.infant_starvation": {"family": "sad", "cause": "hunger", "tag": "pleading", "intensity": 3, "rows": [{"when": {"band": "desperate"}, "row": "sad_idle_teary_medium"}, {"row": "sad_idle_tongue_cry_medium"}]},
+    "sad.jealous_gave_up": {"family": "sad", "cause": "rival_gain", "tag": "envy", "intensity": 1, "rows": [{"row": "sad_idle_down_angry_short"}]},
     "sad.junk_gift_slave": {"family": "sad", "cause": "dominate", "tag": "wronged", "intensity": 2, "rows": [{"row": "sad_tremble_teary_short"}]},
     "sad.junk_mock_wince": {"family": "sad", "cause": "provocation", "tag": "wronged", "intensity": 2, "rows": [{"row": "sad_idle_teary_short"}]},
     "sad.junk_refused_meek": {"family": "sad", "cause": "refused", "tag": "wronged", "intensity": 2, "rows": [{"row": "sad_tremble_teary_short"}]},
@@ -9466,121 +10208,121 @@
     "sad.kin_died_brief": {"family": "sad", "cause": "loss", "tag": "sorrow", "intensity": 2, "rows": [{"row": "sad_mood_droop_side_teary_short"}]},
     "sad.explore_member_dead": {"family": "sad", "cause": "loss", "tag": "grief", "intensity": 3, "rows": [{"when": {"relation": "friend"}, "row": "sad_explore_member_dead_friend"}, {"row": "sad_explore_member_dead"}]},
     "sad.kin_gone": {"family": "sad", "cause": "separation", "tag": "sorrow", "intensity": 3, "rows": [{"when": {"stage": "young"}, "row": "sad_idle_cry_medium"}, {"row": "sad_idle_teary_medium"}]},
-    "sad.land_beside_child": {"family": "sad", "cause": "worry_other", "tag": "lonely", "intensity": 1, "rows": [{"row": "sad_idle_teary_short"}]},
+    "sad.land_beside_child": {"family": "sad", "cause": "worry_other", "tag": "lonely", "intensity": 1, "rows": [{"row": "fear_idle_confused_small_short"}]},
     "sad.lead_taunt": {"family": "sad", "cause": "provocation", "tag": "wronged", "intensity": 3, "rows": [{"row": "sad_puff_teary_puff_teary_medium"}]},
     "sad.leader_news": {"family": "sad", "cause": "loss", "tag": "sorrow", "intensity": 2, "rows": [{"row": "sad_idle_teary_medium"}]},
-    "sad.leak": {"family": "sad", "cause": "mishap", "tag": "downcast", "intensity": 1, "rows": [{"row": "sad_idle_teary_medium"}]},
+    "sad.leak": {"family": "sad", "cause": "mishap", "tag": "sheepish", "intensity": 2, "rows": [{"row": "sad_idle_ashamed_medium"}]},
     "sad.leave_child_call": {"family": "sad", "cause": "separation", "tag": "sorrow", "intensity": 3, "rows": [{"when": {"band": "calling"}, "row": "sad_idle_teary_medium"}, {"row": "sad_idle_surprise_medium"}]},
-    "sad.lesson_refused": {"family": "sad", "cause": "refused", "tag": "downcast", "intensity": 1, "rows": [{"row": "sad_idle_teary_short"}]},
+    "sad.lesson_refused": {"family": "sad", "cause": "refused", "tag": "downcast", "intensity": 1, "rows": [{"row": "fear_idle_look_down_short"}]},
     "sad.look_back": {"family": "sad", "cause": "separation", "tag": "sorrow", "intensity": 2, "rows": [{"row": "sad_idle_teary_long"}]},
-    "sad.migrate_agree": {"family": "sad", "cause": "rule", "tag": "downcast", "intensity": 1, "rows": [{"row": "sad_idle_teary_medium"}]},
-    "sad.migrate_discuss": {"family": "sad", "cause": "rule", "tag": "downcast", "intensity": 1, "rows": [{"row": "sad_idle_teary_medium"}]},
-    "sad.migrate_pack": {"family": "sad", "cause": "work", "tag": "effort", "intensity": 1, "rows": [{"row": "sad_idle_teary_short"}]},
-    "sad.migrate_wait_family": {"family": "sad", "cause": "wait", "tag": "downcast", "intensity": 1, "rows": [{"row": "sad_idle_teary_medium"}]},
+    "sad.migrate_agree": {"family": "sad", "cause": "rule", "tag": "downcast", "intensity": 1, "rows": [{"row": "fear_idle_look_down_medium"}]},
+    "sad.migrate_discuss": {"family": "sad", "cause": "rule", "tag": "downcast", "intensity": 1, "rows": [{"row": "fear_idle_look_down_medium"}]},
+    "sad.migrate_pack": {"family": "sad", "cause": "work", "tag": "effort", "intensity": 1, "rows": [{"row": "fear_idle_pursed_short"}]},
+    "sad.migrate_wait_family": {"family": "sad", "cause": "wait", "tag": "downcast", "intensity": 1, "rows": [{"row": "sad_idle_neutral_medium"}]},
     "sad.mold_itch": {"family": "sad", "cause": "illness", "tag": "pain", "intensity": 2, "rows": [{"row": "sad_shake_squeezed_frown_short_t60"}]},
-    "sad.mold_partial_relief": {"family": "sad", "cause": "illness", "tag": "pain", "intensity": 2, "rows": [{"row": "sad_idle_teary_medium"}]},
-    "sad.name_break": {"family": "sad", "cause": "scolded", "tag": "wronged", "intensity": 3, "rows": [{"row": "sad_idle_cry_medium"}]},
-    "sad.need_care": {"family": "sad", "cause": "toilet", "tag": "urge", "intensity": 2, "rows": [{"row": "sad_idle_teary_short"}]},
-    "sad.nest_yield": {"family": "sad", "cause": "yield", "tag": "downcast", "intensity": 1, "rows": [{"row": "sad_shy_side_teary_short"}]},
-    "sad.newborn_dropped": {"family": "sad", "cause": "hurt", "tag": "pain", "intensity": 3, "rows": [{"row": "sad_idle_cry_long"}]},
+    "sad.mold_partial_relief": {"family": "sad", "cause": "illness", "tag": "pain", "intensity": 2, "rows": [{"row": "sad_idle_squeezed_frown_medium"}]},
+    "sad.name_break": {"family": "sad", "cause": "scolded", "tag": "wronged", "intensity": 3, "rows": [{"row": "sad_idle_squeezed_cry_tears_medium"}]},
+    "sad.need_care": {"family": "sad", "cause": "toilet", "tag": "urge", "intensity": 2, "rows": [{"row": "fear_idle_pursed_short"}]},
+    "sad.nest_yield": {"family": "sad", "cause": "yield", "tag": "downcast", "intensity": 1, "rows": [{"row": "sad_idle_neutral_short"}]},
+    "sad.newborn_dropped": {"family": "sad", "cause": "hurt", "tag": "pain", "intensity": 3, "rows": [{"row": "sad_idle_squeezed_cry_tears_long"}]},
     "sad.offer_eat_kin": {"family": "sad", "cause": "loss", "tag": "grief", "intensity": 3, "rows": [{"row": "sad_idle_teary_medium"}]},
-    "sad.offer_grief": {"family": "sad", "cause": "loss", "tag": "grief", "intensity": 3, "rows": [{"row": "sad_idle_blank_cry_medium_t100_d20"}]},
+    "sad.offer_grief": {"family": "sad", "cause": "loss", "tag": "grief", "intensity": 3, "rows": [{"row": "sad_idle_open_cry_medium_t100_d20"}]},
     "sad.offer_onlooker": {"family": "sad", "cause": "loss", "tag": "sorrow", "intensity": 2, "rows": [{"when": {"band": "devoted_timid"}, "row": "sad_tremble_teary_medium_t80"}, {"when": {"band": "devoted"}, "row": "sad_droop_teary_medium_t80"}, {"row": "sad_droop_teary_frown_medium_t80"}]},
-    "sad.offer_refuse_corpse": {"family": "sad", "cause": "loss", "tag": "grief", "intensity": 3, "rows": [{"row": "sad_droop_blank_cry_medium_t100"}]},
-    "sad.offer_witness_plea": {"family": "sad", "cause": "worry_other", "tag": "pleading", "intensity": 3, "rows": [{"when": {"band": "devoted_timid"}, "row": "sad_tremble_blank_cry_medium_t80"}, {"row": "sad_droop_blank_cry_medium_t80"}]},
-    "sad.offering_child_asks": {"family": "sad", "cause": "worry_other", "tag": "pleading", "intensity": 2, "rows": [{"row": "sad_idle_teary_frown_short"}]},
+    "sad.offer_refuse_corpse": {"family": "sad", "cause": "loss", "tag": "grief", "intensity": 3, "rows": [{"row": "sad_droop_open_cry_medium_t100"}]},
+    "sad.offer_witness_plea": {"family": "sad", "cause": "worry_other", "tag": "pleading", "intensity": 3, "rows": [{"when": {"band": "devoted_timid"}, "row": "sad_tremble_blank_cry_medium_t80"}, {"row": "sad_droop_open_cry_medium_t80"}]},
+    "sad.offering_child_asks": {"family": "sad", "cause": "worry_other", "tag": "pleading", "intensity": 2, "rows": [{"row": "sad_idle_blank_frown_short"}]},
     "sad.offering_child_crack": {"family": "sad", "cause": "loss", "tag": "grief", "intensity": 4, "rows": [{"row": "sad_startle_blank_cry_short"}]},
-    "sad.offering_child_insist": {"family": "sad", "cause": "worry_other", "tag": "pleading", "intensity": 3, "rows": [{"row": "sad_idle_blank_cry_medium_t70_d30"}]},
-    "sad.offering_child_refused": {"family": "sad", "cause": "worry_other", "tag": "worry", "intensity": 2, "rows": [{"row": "sad_idle_teary_medium_d24"}]},
-    "sad.offering_hesitate": {"family": "sad", "cause": "separation", "tag": "sorrow", "intensity": 3, "rows": [{"row": "sad_droop_blank_cry_medium_t100"}]},
-    "sad.offering_meeting_failed": {"family": "sad", "cause": "worry_other", "tag": "worry", "intensity": 2, "rows": [{"row": "sad_mood_droop_teary_short_t60"}]},
+    "sad.offering_child_insist": {"family": "sad", "cause": "worry_other", "tag": "pleading", "intensity": 3, "rows": [{"row": "sad_idle_open_cry_medium_t70_d30"}]},
+    "sad.offering_child_refused": {"family": "sad", "cause": "worry_other", "tag": "worry", "intensity": 2, "rows": [{"row": "sad_idle_confused_small_medium_d24"}]},
+    "sad.offering_hesitate": {"family": "sad", "cause": "separation", "tag": "sorrow", "intensity": 3, "rows": [{"row": "sad_droop_open_cry_medium_t100"}]},
+    "sad.offering_meeting_failed": {"family": "sad", "cause": "worry_other", "tag": "worry", "intensity": 2, "rows": [{"row": "sad_mood_droop_confused_small_short_t60"}]},
     "sad.owner_abandoned": {"family": "sad", "cause": "separation", "tag": "sorrow", "intensity": 3, "rows": [{"row": "sad_idle_teary_medium"}]},
     "sad.owner_died": {"family": "sad", "cause": "loss", "tag": "grief", "intensity": 3, "rows": [{"row": "sad_idle_teary_medium"}]},
-    "sad.owner_hesitation": {"family": "sad", "cause": "greeting", "tag": "uneasy", "intensity": 1, "rows": [{"row": "sad_idle_side_teary_short"}]},
-    "sad.owner_return_declined": {"family": "sad", "cause": "greeting", "tag": "uneasy", "intensity": 1, "rows": [{"row": "sad_idle_side_teary_short"}]},
-    "sad.owner_return_gave_up": {"family": "sad", "cause": "obstacle", "tag": "downcast", "intensity": 1, "rows": [{"row": "sad_idle_side_teary_short"}]},
-    "sad.pane_bash": {"family": "sad", "cause": "hurt", "tag": "pain", "intensity": 2, "rows": [{"row": "sad_idle_teary_short"}]},
-    "sad.parting_sob": {"family": "sad", "cause": "separation", "tag": "sorrow", "intensity": 3, "rows": [{"row": "sad_idle_cry_long_force"}]},
+    "sad.owner_hesitation": {"family": "sad", "cause": "greeting", "tag": "uneasy", "intensity": 1, "rows": [{"row": "fear_idle_confused_small_short"}]},
+    "sad.owner_return_declined": {"family": "sad", "cause": "greeting", "tag": "uneasy", "intensity": 1, "rows": [{"row": "fear_idle_confused_small_short"}]},
+    "sad.owner_return_gave_up": {"family": "sad", "cause": "obstacle", "tag": "downcast", "intensity": 1, "rows": [{"row": "sad_idle_neutral_short"}]},
+    "sad.pane_bash": {"family": "sad", "cause": "hurt", "tag": "pain", "intensity": 2, "rows": [{"row": "sad_idle_squeezed_frown_short"}]},
+    "sad.parting_sob": {"family": "sad", "cause": "separation", "tag": "sorrow", "intensity": 3, "rows": [{"row": "sad_idle_open_cry_long_force"}]},
     "sad.peer_greeting_refused": {"family": "sad", "cause": "refused", "tag": "downcast", "intensity": 1, "rows": [{"when": {"band": "wary"}, "row": "sad_idle_teary_short"}, {"when": {"band": "defiant"}, "row": "sad_idle_angry_short"}, {"row": "sad_idle_neutral_short"}]},
-    "sad.pickup_under_load": {"family": "sad", "cause": "danger", "tag": "uneasy", "intensity": 1, "rows": [{"when": {"band": "strained"}, "row": "sad_idle_endure_short"}, {"when": {"band": "strained_flee"}, "row": "sad_idle_endure_medium"}, {"when": {"band": "flee"}, "row": "fear_idle_horrified_medium"}, {"row": "sad_idle_surprise_short"}]},
-    "sad.pit_heap_unreachable": {"family": "sad", "cause": "obstacle", "tag": "downcast", "intensity": 1, "rows": [{"row": "sad_idle_teary_short"}]},
+    "sad.pickup_under_load": {"family": "sad", "cause": "danger", "tag": "uneasy", "intensity": 1, "rows": [{"when": {"band": "strained"}, "row": "sad_idle_endure_short"}, {"when": {"band": "strained_flee"}, "row": "sad_idle_endure_medium"}, {"when": {"band": "flee"}, "row": "fear_idle_horrified_medium"}, {"row": "fear_idle_confused_small_short"}]},
+    "sad.pit_heap_unreachable": {"family": "sad", "cause": "obstacle", "tag": "downcast", "intensity": 1, "rows": [{"row": "sad_idle_neutral_short"}]},
     "sad.pit_mockery": {"family": "sad", "cause": "dominate", "tag": "wronged", "intensity": 2, "rows": [{"row": "sad_idle_teary_medium"}]},
     "sad.plea_declined": {"family": "sad", "cause": "refused", "tag": "wronged", "intensity": 2, "rows": [{"row": "sad_idle_teary_medium"}]},
-    "sad.plea_sad": {"family": "sad", "cause": "separation", "tag": "sorrow", "intensity": 2, "rows": [{"row": "sad_idle_cry_short"}]},
-    "sad.poisoned": {"family": "sad", "cause": "hurt", "tag": "pain", "intensity": 3, "rows": [{"row": "sad_idle_teary_medium"}]},
-    "sad.protect_child_flee": {"family": "sad", "cause": "danger", "tag": "pleading", "intensity": 2, "rows": [{"row": "sad_tremble_teary_short"}]},
-    "sad.protect_child_worry": {"family": "sad", "cause": "worry_other", "tag": "worry", "intensity": 2, "rows": [{"when": {"band": "caring"}, "row": "sad_idle_teary_medium_t80_d12"}, {"row": "sad_idle_surprise_medium_t80_d12"}]},
+    "sad.plea_sad": {"family": "sad", "cause": "separation", "tag": "sorrow", "intensity": 2, "rows": [{"row": "sad_default"}]},
+    "sad.poisoned": {"family": "sad", "cause": "hurt", "tag": "pain", "intensity": 3, "rows": [{"row": "sad_idle_squeezed_frown_medium"}]},
+    "sad.protect_child_flee": {"family": "sad", "cause": "danger", "tag": "pleading", "intensity": 2, "rows": [{"row": "sad_tremble_blank_frown_short"}]},
+    "sad.protect_child_worry": {"family": "sad", "cause": "worry_other", "tag": "worry", "intensity": 2, "rows": [{"when": {"band": "caring"}, "row": "sad_idle_confused_small_medium_t80_d12"}, {"row": "sad_idle_confused_small_medium_t80_d12"}]},
     "sad.protect_taunt": {"family": "sad", "cause": "confront", "tag": "threat", "intensity": 3, "rows": [{"row": "sad_idle_puff_teary_short"}]},
     "sad.quarrel_child_hungry": {"family": "sad", "cause": "hunger", "tag": "sorrow", "intensity": 2, "rows": [{"row": "sad_idle_teary_short"}]},
-    "sad.quarrel_wait": {"family": "sad", "cause": "wait", "tag": "downcast", "intensity": 1, "rows": [{"row": "sad_idle_teary_medium"}]},
+    "sad.quarrel_wait": {"family": "sad", "cause": "wait", "tag": "downcast", "intensity": 1, "rows": [{"row": "sad_idle_neutral_medium"}]},
     "sad.rebuff_child": {"family": "sad", "cause": "separation", "tag": "sorrow", "intensity": 3, "rows": [{"when": {"band": "wait"}, "row": "sad_droop_teary_long"}, {"when": {"band": "farewell"}, "row": "sad_mood_droop_teary_frown_long"}, {"row": "sad_turn_away_tearful_long"}]},
-    "sad.released_from_hand": {"family": "sad", "cause": "sudden", "tag": "startle", "intensity": 2, "rows": [{"row": "sad_idle_teary_short"}]},
+    "sad.released_from_hand": {"family": "sad", "cause": "sudden", "tag": "startle", "intensity": 2, "rows": [{"row": "fear_default"}]},
     "sad.rotor_plea": {"family": "sad", "cause": "hurt", "tag": "pleading", "intensity": 3, "rows": [{"when": {"band": "sharp"}, "row": "sad_idle_tongue_cry_medium"}, {"row": "sad_idle_sukkiri_squeeze_medium"}]},
-    "sad.rule_blocked": {"family": "sad", "cause": "rule", "tag": "downcast", "intensity": 1, "rows": [{"row": "sad_idle_teary_medium"}]},
+    "sad.rule_blocked": {"family": "sad", "cause": "rule", "tag": "downcast", "intensity": 1, "rows": [{"row": "fear_idle_look_down_medium"}]},
     "sad.scold_resist": {"family": "sad", "cause": "scolded", "tag": "wronged", "intensity": 2, "rows": [{"when": {"band": "resists"}, "row": "sad_idle_angry_medium"}, {"row": "sad_idle_teary_medium"}]},
     "sad.scolded_cower": {"family": "sad", "cause": "scolded", "tag": "pleading", "intensity": 3, "rows": [{"when": {"band": "plead"}, "row": "sad_beg_cry_medium_t60"}, {"row": "sad_tremble_teary_medium_t60"}]},
-    "sad.scramble_strain": {"family": "sad", "cause": "obstacle", "tag": "downcast", "intensity": 1, "rows": [{"row": "sad_idle_puff_teary_medium"}]},
+    "sad.scramble_strain": {"family": "sad", "cause": "obstacle", "tag": "downcast", "intensity": 1, "rows": [{"row": "sad_idle_neutral_medium"}]},
     "sad.search_abandoned": {"family": "sad", "cause": "separation", "tag": "sorrow", "intensity": 3, "rows": [{"row": "sad_idle_teary_medium"}]},
-    "sad.search_child": {"family": "sad", "cause": "worry_other", "tag": "lonely", "intensity": 2, "rows": [{"row": "sad_idle_teary_medium"}]},
+    "sad.search_child": {"family": "sad", "cause": "worry_other", "tag": "lonely", "intensity": 2, "rows": [{"row": "sad_idle_side_teary_medium"}]},
     "sad.search_gave_up": {"family": "sad", "cause": "separation", "tag": "sorrow", "intensity": 2, "rows": [{"when": {"band": "attached"}, "row": "sad_idle_teary_medium"}, {"row": "sad_idle_hmph_medium"}]},
     "sad.search_lost_parent": {"family": "sad", "cause": "separation", "tag": "lonely", "intensity": 2, "rows": [{"row": "sad_idle_teary_medium"}]},
     "sad.settlement_hurt": {"family": "sad", "cause": "refused", "tag": "wronged", "intensity": 2, "rows": [{"row": "sad_idle_teary_medium"}]},
     "sad.shard_partial": {"family": "sad", "cause": "loss", "tag": "sorrow", "intensity": 2, "rows": [{"row": "sad_idle_teary_medium"}]},
-    "sad.shop_sold_sad": {"family": "sad", "cause": "separation", "tag": "grief", "intensity": 3, "rows": [{"row": "sad_idle_cry_medium"}]},
-    "sad.sob_as_child_leaves": {"family": "sad", "cause": "separation", "tag": "sorrow", "intensity": 3, "rows": [{"row": "sad_idle_cry_medium"}]},
-    "sad.soiled_wrap": {"family": "sad", "cause": "mishap", "tag": "sheepish", "intensity": 1, "rows": [{"row": "sad_idle_teary_short"}]},
-    "sad.sole_burned": {"family": "sad", "cause": "hurt", "tag": "pain", "intensity": 3, "rows": [{"row": "sad_idle_cry_medium"}]},
-    "sad.stench_refused": {"family": "sad", "cause": "bad_food", "tag": "downcast", "intensity": 1, "rows": [{"row": "sad_idle_teary_medium"}]},
-    "sad.stench_retreat": {"family": "sad", "cause": "bad_food", "tag": "downcast", "intensity": 1, "rows": [{"when": {"band": "tearful"}, "row": "sad_idle_teary_medium"}, {"row": "sad_idle_pursed_medium"}]},
-    "sad.sterilized": {"family": "sad", "cause": "hurt", "tag": "pain", "intensity": 3, "rows": [{"row": "sad_idle_blank_cry_medium_force"}]},
-    "sad.stranger_look": {"family": "sad", "cause": "danger", "tag": "pleading", "intensity": 2, "rows": [{"row": "sad_look_around_teary_medium"}]},
+    "sad.shop_sold_sad": {"family": "sad", "cause": "separation", "tag": "grief", "intensity": 3, "rows": [{"row": "sad_idle_tongue_cry_medium"}]},
+    "sad.sob_as_child_leaves": {"family": "sad", "cause": "separation", "tag": "sorrow", "intensity": 3, "rows": [{"row": "sad_idle_tongue_cry_medium"}]},
+    "sad.soiled_wrap": {"family": "sad", "cause": "mishap", "tag": "sheepish", "intensity": 2, "rows": [{"row": "shy_default"}]},
+    "sad.sole_burned": {"family": "sad", "cause": "hurt", "tag": "pain", "intensity": 3, "rows": [{"row": "sad_idle_squeezed_cry_tears_medium"}]},
+    "sad.stench_refused": {"family": "sad", "cause": "bad_food", "tag": "downcast", "intensity": 1, "rows": [{"row": "sad_idle_distaste_medium"}]},
+    "sad.stench_retreat": {"family": "sad", "cause": "bad_food", "tag": "downcast", "intensity": 1, "rows": [{"when": {"band": "tearful"}, "row": "sad_idle_distaste_medium"}, {"row": "sad_idle_pursed_medium"}]},
+    "sad.sterilized": {"family": "sad", "cause": "hurt", "tag": "pain", "intensity": 3, "rows": [{"row": "sad_idle_squeezed_cry_tears_medium_force"}]},
+    "sad.stranger_look": {"family": "sad", "cause": "danger", "tag": "pleading", "intensity": 2, "rows": [{"row": "sad_look_around_blank_frown_medium"}]},
     "sad.stray_snubbed": {"family": "sad", "cause": "refused", "tag": "wronged", "intensity": 2, "rows": [{"row": "sad_shy_teary_frown_short"}]},
-    "sad.street_warning": {"family": "sad", "cause": "worry_other", "tag": "lonely", "intensity": 1, "rows": [{"when": {"band": "wary"}, "row": "sad_idle_teary_short"}, {"row": "sad_idle_surprise_short"}]},
+    "sad.street_warning": {"family": "sad", "cause": "worry_other", "tag": "lonely", "intensity": 1, "rows": [{"when": {"band": "wary"}, "row": "sad_idle_side_teary_short"}, {"row": "fear_idle_confused_small_short"}]},
     "sad.struck_plea": {"family": "sad", "cause": "hurt", "tag": "pleading", "intensity": 3, "rows": [{"row": "sad_startle_impact_teary_medium"}]},
-    "sad.swaddle_retention": {"family": "sad", "cause": "hurt", "tag": "pain", "intensity": 2, "rows": [{"row": "sad_idle_teary_medium"}]},
-    "sad.toilet_accident": {"family": "sad", "cause": "mishap", "tag": "downcast", "intensity": 1, "rows": [{"row": "sad_idle_teary_short"}]},
-    "sad.wait_child": {"family": "sad", "cause": "wait", "tag": "lonely", "intensity": 1, "rows": [{"row": "sad_idle_teary_medium"}]},
-    "sad.wash_refused_guarded": {"family": "sad", "cause": "refused", "tag": "downcast", "intensity": 1, "rows": [{"row": "sad_tremble_teary_short"}]},
-    "sad.water_self_rescue": {"family": "sad", "cause": "danger", "tag": "pleading", "intensity": 2, "rows": [{"row": "sad_idle_teary_short"}]},
-    "sad.water_watch": {"family": "sad", "cause": "worry_other", "tag": "lonely", "intensity": 2, "rows": [{"when": {"band": "attached"}, "row": "sad_idle_teary_short"}, {"row": "sad_idle_flick_dull_short"}]},
-    "sad.winter_quarrel": {"family": "sad", "cause": "confront", "tag": "indignant", "intensity": 2, "rows": [{"when": {"band": "weaker"}, "row": "sad_idle_teary_medium"}, {"row": "sad_idle_angry_medium"}]},
+    "sad.swaddle_retention": {"family": "sad", "cause": "hurt", "tag": "pain", "intensity": 2, "rows": [{"row": "sad_idle_squeezed_frown_medium"}]},
+    "sad.toilet_accident": {"family": "sad", "cause": "mishap", "tag": "sheepish", "intensity": 2, "rows": [{"row": "shy_default"}]},
+    "sad.wait_child": {"family": "sad", "cause": "wait", "tag": "lonely", "intensity": 1, "rows": [{"row": "sad_idle_neutral_medium"}]},
+    "sad.wash_refused_guarded": {"family": "sad", "cause": "refused", "tag": "downcast", "intensity": 1, "rows": [{"row": "sad_tremble_look_down_short"}]},
+    "sad.water_self_rescue": {"family": "sad", "cause": "danger", "tag": "pleading", "intensity": 2, "rows": [{"row": "sad_idle_blank_frown_short"}]},
+    "sad.water_watch": {"family": "sad", "cause": "worry_other", "tag": "lonely", "intensity": 2, "rows": [{"when": {"band": "attached"}, "row": "sad_idle_side_teary_short"}, {"row": "sad_idle_flick_dull_short"}]},
+    "sad.winter_quarrel": {"family": "sad", "cause": "confront", "tag": "indignant", "intensity": 2, "rows": [{"when": {"band": "weaker"}, "row": "sad_idle_angry_medium"}, {"row": "sad_idle_angry_medium"}]},
     "sad.wound_ache": {"family": "sad", "cause": "hurt", "tag": "pain", "intensity": 2, "rows": [{"row": "sad_idle_endure_medium"}]},
-    "sad.wound_leak": {"family": "sad", "cause": "hurt", "tag": "pain", "intensity": 2, "rows": [{"row": "sad_idle_teary_short"}]},
-    "sad.wound_licked": {"family": "sad", "cause": "worry_other", "tag": "lonely", "intensity": 1, "rows": [{"row": "sad_idle_teary_short"}]},
-    "sad.wrap_overflow": {"family": "sad", "cause": "mishap", "tag": "sheepish", "intensity": 1, "rows": [{"row": "sad_idle_teary_medium"}]},
-    "sad.wrap_soiled": {"family": "sad", "cause": "mishap", "tag": "sheepish", "intensity": 1, "rows": [{"row": "sad_idle_teary_medium"}]},
+    "sad.wound_leak": {"family": "sad", "cause": "hurt", "tag": "pain", "intensity": 2, "rows": [{"row": "sad_idle_squeezed_frown_short"}]},
+    "sad.wound_licked": {"family": "sad", "cause": "worry_other", "tag": "lonely", "intensity": 1, "rows": [{"row": "fear_idle_confused_small_short"}]},
+    "sad.wrap_overflow": {"family": "sad", "cause": "mishap", "tag": "sheepish", "intensity": 2, "rows": [{"row": "sad_idle_ashamed_medium"}]},
+    "sad.wrap_soiled": {"family": "sad", "cause": "mishap", "tag": "sheepish", "intensity": 2, "rows": [{"row": "sad_idle_ashamed_medium"}]},
     "sad.name_recoil": {"family": "sad", "cause": "provocation", "tag": "wronged", "intensity": 2, "rows": [{"when": {"band": "broken"}, "row": "sad_idle_teary_medium"}, {"row": "sad_idle_angry_medium"}]},
-    "sad.study_unsure": {"family": "sad", "cause": "obstacle", "tag": "downcast", "intensity": 1, "rows": [{"when": {"band": "missing"}, "row": "sad_idle_teary_medium"}, {"row": "sad_idle_confused_medium"}]},
-    "sad.lead_turn": {"family": "sad", "cause": "wait", "tag": "downcast", "intensity": 1, "rows": [{"when": {"band": "waiting"}, "row": "sad_idle_neutral_medium"}, {"row": "sad_idle_teary_medium"}]},
+    "sad.study_unsure": {"family": "sad", "cause": "obstacle", "tag": "downcast", "intensity": 1, "rows": [{"when": {"band": "missing"}, "row": "sad_idle_endure_medium"}, {"row": "sad_idle_confused_medium"}]},
+    "sad.lead_turn": {"family": "sad", "cause": "wait", "tag": "downcast", "intensity": 1, "rows": [{"when": {"band": "waiting"}, "row": "sad_idle_neutral_medium"}, {"row": "sad_idle_neutral_medium"}]},
     "sad.shelter_decision": {"family": "sad", "cause": "separation", "tag": "sorrow", "intensity": 2, "rows": [{"when": {"band": "willing"}, "row": "sad_look_around_neutral_medium"}, {"row": "sad_droop_teary_medium_t80"}]},
     "sad.beg_food": {"family": "sad", "cause": "hunger", "tag": "pleading", "intensity": 2, "rows": [{"when": {"band": "demand"}, "row": "sad_idle_puff_open_medium"}, {"row": "sad_idle_teary_medium"}]},
-    "anger.hat_stores_refuse": {"family": "anger", "cause": "obstacle", "tag": "annoyed", "intensity": 1, "rows": [{"row": "sad_idle_puff_open_short"}]},
+    "anger.hat_stores_refuse": {"family": "anger", "cause": "obstacle", "tag": "annoyed", "intensity": 1, "rows": [{"row": "sad_idle_neutral_short"}]},
     "anger.rebuff_shove": {"family": "anger", "cause": "obstacle", "tag": "impatient", "intensity": 2, "rows": [{"row": "anger_idle_angry_long"}]},
     "anger.kin_died_cold": {"family": "anger", "rows": [{"when": {"band": "sour"}, "row": "anger_sulk_distaste_short_force"}, {"row": "anger_sulk_hmph_short_force"}]},
-    "anger.food_refuse": {"family": "anger", "cause": "bad_food", "tag": "annoyed", "intensity": 1, "rows": [{"row": "sad_idle_puff_open_short"}]},
+    "anger.food_refuse": {"family": "anger", "cause": "bad_food", "tag": "annoyed", "intensity": 1, "rows": [{"row": "sad_idle_distaste_short"}]},
     "anger.nest_mine": {"family": "anger", "cause": "confront", "tag": "indignant", "intensity": 2, "rows": [{"row": "sad_idle_angry_medium"}]},
     "anger.quarrel_mine": {"family": "anger", "cause": "confront", "tag": "indignant", "intensity": 2, "rows": [{"row": "sad_idle_angry_short"}]},
     "anger.ousted_shrug": {"family": "anger", "cause": "contest_loss", "tag": "sulk", "intensity": 1, "rows": [{"row": "anger_idle_hmph_short"}]},
     "anger.curse_stamp": {"family": "anger", "cause": "theft", "tag": "indignant", "intensity": 3, "rows": [{"row": "anger_stamp_angry_short_bound_d1"}]},
     "anger.territory_warn": {"family": "anger", "cause": "confront", "tag": "indignant", "intensity": 2, "rows": [{"row": "sad_idle_angry_short"}]},
     "anger.territory_puff": {"family": "anger", "cause": "confront", "tag": "threat", "intensity": 3, "rows": [{"row": "anger_puff_puff_open_short"}]},
-    "anger.newborn_jealous": {"family": "anger", "cause": "rival_gain", "tag": "envy", "intensity": 2, "rows": [{"row": "sad_idle_puff_open_medium"}]},
-    "fear.newborn_curious": {"family": "fear", "cause": "novelty", "tag": "surprise", "intensity": 1, "rows": [{"row": "sad_idle_surprise_medium"}]},
-    "anger.care_refused": {"family": "anger", "cause": "obstacle", "tag": "annoyed", "intensity": 1, "rows": [{"row": "sad_idle_angry_medium"}]},
-    "anger.junk_mock": {"family": "anger", "cause": "dominate", "tag": "contempt", "intensity": 2, "rows": [{"row": "sad_idle_puff_open_short"}]},
-    "anger.junk_refuse": {"family": "anger", "cause": "provocation", "tag": "indignant", "intensity": 2, "rows": [{"row": "anger_puff_puff_open_short"}]},
-    "anger.junk_remove": {"family": "anger", "cause": "provocation", "tag": "indignant", "intensity": 2, "rows": [{"row": "anger_puff_puff_open_short"}]},
+    "anger.newborn_jealous": {"family": "anger", "cause": "rival_gain", "tag": "envy", "intensity": 2, "rows": [{"row": "sad_idle_envy_medium"}]},
+    "fear.newborn_curious": {"family": "fear", "cause": "novelty", "tag": "surprise", "intensity": 1, "rows": [{"row": "sad_idle_confused_medium"}]},
+    "anger.care_refused": {"family": "anger", "cause": "obstacle", "tag": "annoyed", "intensity": 1, "rows": [{"row": "sad_idle_neutral_medium"}]},
+    "anger.junk_mock": {"family": "anger", "cause": "dominate", "tag": "contempt", "intensity": 2, "rows": [{"row": "sad_idle_crooked_sneer_short"}]},
+    "anger.junk_refuse": {"family": "anger", "cause": "provocation", "tag": "indignant", "intensity": 2, "rows": [{"row": "anger_puff_angry_short"}]},
+    "anger.junk_remove": {"family": "anger", "cause": "provocation", "tag": "indignant", "intensity": 2, "rows": [{"row": "anger_puff_angry_short"}]},
     "anger.sanction_declare": {"family": "anger", "cause": "dominate", "tag": "threat", "intensity": 3, "rows": [{"row": "anger_idle_fierce_medium"}]},
     "anger.sanction_act": {"family": "anger", "cause": "dominate", "tag": "indignant", "intensity": 3, "rows": [{"row": "anger_idle_fierce_short"}]},
     "anger.sanction_drive": {"family": "anger", "cause": "dominate", "tag": "threat", "intensity": 3, "rows": [{"row": "anger_idle_fierce_medium"}]},
-    "anger.sanction_done": {"family": "anger", "cause": "dominate", "tag": "contempt", "intensity": 2, "rows": [{"row": "anger_mood_flick_fierce_short_t60"}]},
-    "anger.release_puff": {"family": "anger", "cause": "provocation", "tag": "indignant", "intensity": 2, "rows": [{"row": "anger_idle_puff_short"}]},
+    "anger.sanction_done": {"family": "anger", "cause": "dominate", "tag": "contempt", "intensity": 2, "rows": [{"row": "anger_mood_flick_fierce_short_t60_crooked_sneer"}]},
+    "anger.release_puff": {"family": "anger", "cause": "provocation", "tag": "indignant", "intensity": 2, "rows": [{"row": "sad_idle_angry_short"}]},
     "anger.basket_refuse": {"family": "anger", "cause": "refused", "tag": "indignant", "intensity": 2, "rows": [{"row": "anger_struggle_angry_short"}]},
-    "anger.dose_refuse": {"family": "anger", "cause": "refused", "tag": "annoyed", "intensity": 1, "rows": [{"row": "sad_idle_puff_open_short"}]},
+    "anger.dose_refuse": {"family": "anger", "cause": "refused", "tag": "annoyed", "intensity": 1, "rows": [{"row": "sad_idle_down_angry_short"}]},
     "anger.bandit_rally": {"family": "anger", "cause": "confront", "tag": "indignant", "intensity": 2, "rows": [{"when": {"band": "boss"}, "row": "anger_stand_ground_smug_short"}, {"when": {"band": "bold"}, "row": "anger_stand_ground_snarl_short"}, {"row": "anger_stand_ground_braced_glare_short"}]},
     "anger.den_raid_defend": {"family": "anger", "cause": "theft", "tag": "indignant", "intensity": 3, "rows": [{"when": {"band": "harsh"}, "row": "anger_stand_ground_stare_medium"}, {"row": "anger_stand_ground_angry_medium"}]},
-    "anger.meal_refuse": {"family": "anger", "cause": "refused", "tag": "annoyed", "intensity": 1, "rows": [{"row": "sad_idle_puff_open_short"}]},
-    "anger.stall_food_guard": {"family": "anger", "cause": "obstacle", "tag": "annoyed", "intensity": 1, "rows": [{"row": "sad_idle_puff_open_short"}]},
+    "anger.meal_refuse": {"family": "anger", "cause": "refused", "tag": "annoyed", "intensity": 1, "rows": [{"row": "sad_idle_down_angry_short"}]},
+    "anger.stall_food_guard": {"family": "anger", "cause": "obstacle", "tag": "annoyed", "intensity": 1, "rows": [{"row": "sad_idle_neutral_short"}]},
     "anger.wake_grumpy": {"family": "anger", "cause": "tired", "tag": "annoyed", "intensity": 1, "rows": [{"row": "anger_idle_down_angry_medium_force"}]},
     "anger.wake_peer_grumpy": {"family": "anger", "cause": "refused", "tag": "sulk", "intensity": 1, "rows": [{"row": "anger_mood_flick_down_angry_medium"}]},
     "anger.wake_stay": {"family": "anger", "cause": "refused", "tag": "sulk", "intensity": 1, "rows": [{"row": "anger_sulk_hmph_short_force"}]},
@@ -9593,8 +10335,8 @@
     "sad.wake_failed": {"family": "sad", "cause": "refused", "tag": "downcast", "intensity": 1, "rows": [{"row": "sad_idle_confused_medium"}]},
     "anger.wash_refuse": {"family": "anger", "cause": "refused", "tag": "indignant", "intensity": 2, "rows": [{"row": "anger_struggle_angry_short"}]},
     "anger.dish_guard": {"family": "anger", "cause": "confront", "tag": "threat", "intensity": 3, "rows": [{"row": "anger_puff_angry_short_t60"}]},
-    "anger.request_voice": {"family": "anger", "cause": "wait", "tag": "impatient", "intensity": 2, "rows": [{"when": {"band": "demand"}, "row": "anger_stamp_puff_open_medium_t80"}, {"when": {"band": "thirsty"}, "row": "anger_beg_teary_pant_medium_t80"}, {"when": {"band": "water"}, "row": "anger_beg_pursed_medium_t80"}, {"when": {"band": "wary"}, "row": "anger_beg_teary_medium_t80"}, {"when": {"band": "insist"}, "row": "anger_beg_puff_open_medium_t80"}, {"when": {"band": "food"}, "row": "anger_beg_teary_medium_t80"}, {"when": {"band": "walk"}, "row": "anger_beg_happy_medium_t80"}, {"row": "anger_beg_open_smile_medium_t80"}]},
-    "anger.request_sulk": {"family": "anger", "cause": "refused", "tag": "sulk", "intensity": 2, "rows": [{"row": "anger_sulk_puff_open_medium_t100"}]},
+    "anger.request_voice": {"family": "anger", "cause": "wait", "tag": "impatient", "intensity": 2, "rows": [{"when": {"band": "demand"}, "row": "anger_stamp_puff_open_medium_t80"}, {"when": {"band": "thirsty"}, "row": "anger_beg_teary_medium_t80"}, {"when": {"band": "water"}, "row": "anger_beg_pursed_medium_t80"}, {"when": {"band": "wary"}, "row": "anger_beg_teary_medium_t80"}, {"when": {"band": "insist"}, "row": "anger_beg_puff_open_medium_t80"}, {"when": {"band": "food"}, "row": "anger_beg_teary_medium_t80"}, {"when": {"band": "walk"}, "row": "anger_beg_happy_medium_t80"}, {"row": "anger_beg_open_smile_medium_t80"}]},
+    "anger.request_sulk": {"family": "anger", "cause": "refused", "tag": "sulk", "intensity": 2, "rows": [{"row": "anger_sulk_down_angry_medium_t100"}]},
     "anger.stranger_lead_on": {"family": "anger", "cause": "danger", "tag": "fright", "intensity": 3, "rows": [{"when": {"band": "scared"}, "row": "anger_startle_horrified_short_t40"}, {"when": {"band": "bold"}, "row": "anger_puff_fierce_short"}, {"row": "anger_startle_surprise_short_t40"}]},
     "anger.stranger_lead_off": {"family": "anger", "cause": "danger", "tag": "relief", "intensity": 2, "rows": [{"when": {"band": "fled"}, "row": "anger_flee_horrified_medium"}, {"when": {"band": "flick"}, "row": "anger_mood_flick_hmph_medium_t40"}, {"row": "anger_look_around_teary_smile_medium"}]},
     "anger.home_claim": {"family": "anger", "cause": "confront", "tag": "indignant", "intensity": 2, "rows": [{"row": "sad_idle_angry_medium"}]},
@@ -9611,7 +10353,7 @@
     "anger.mold_drive_puff": {"family": "anger", "cause": "dominate", "tag": "threat", "intensity": 3, "rows": [{"row": "anger_idle_puff_short"}]},
     "anger.role_drive": {"family": "anger", "cause": "dominate", "tag": "contempt", "intensity": 2, "rows": [{"row": "sad_idle_angry_medium"}]},
     "anger.pit_order": {"family": "anger", "cause": "dominate", "tag": "contempt", "intensity": 2, "rows": [{"row": "sad_idle_angry_medium"}]},
-    "anger.corpse_guard_seen": {"family": "anger", "cause": "confront", "tag": "indignant", "intensity": 3, "rows": [{"when": {"band": "harsh"}, "row": "anger_idle_fierce_medium_force"}, {"row": "anger_idle_teary_frown_medium_force"}]},
+    "anger.corpse_guard_seen": {"family": "anger", "cause": "confront", "tag": "indignant", "intensity": 3, "rows": [{"when": {"band": "harsh"}, "row": "anger_idle_fierce_medium_force"}, {"row": "anger_idle_angry_medium_force"}]},
     "anger.corpse_guard_strike": {"family": "anger", "cause": "confront", "tag": "threat", "intensity": 3, "rows": [{"row": "anger_lunge_ram_fierce_medium_force"}]},
     "anger.corpse_guard_chase": {"family": "anger", "cause": "confront", "tag": "threat", "intensity": 3, "rows": [{"row": "anger_puff_fierce_short_force"}]},
     "anger.depart_mutter": {"family": "anger", "cause": "refused", "tag": "sulk", "intensity": 2, "rows": [{"row": "anger_idle_hmph_long_force"}]},
@@ -9622,12 +10364,12 @@
     "anger.defense_strike": {"family": "anger", "cause": "confront", "tag": "indignant", "intensity": 3, "rows": [{"when": {"band": "harsh"}, "row": "anger_idle_fierce_short_force"}, {"row": "anger_idle_angry_short_force"}]},
     "anger.puff_answer": {"family": "anger", "cause": "provocation", "tag": "threat", "intensity": 3, "rows": [{"row": "anger_puff_puff_open_short_force"}]},
     "anger.puff_stand": {"family": "anger", "cause": "confront", "tag": "indignant", "intensity": 2, "rows": [{"when": {"band": "harsh"}, "row": "anger_idle_fierce_short_force"}, {"row": "anger_idle_angry_short_force"}]},
-    "anger.puff_guard_answer": {"family": "anger", "cause": "confront", "tag": "indignant", "intensity": 2, "rows": [{"when": {"band": "harsh"}, "row": "anger_startle_fierce_short_force"}, {"row": "anger_startle_teary_frown_short_force"}]},
+    "anger.puff_guard_answer": {"family": "anger", "cause": "confront", "tag": "indignant", "intensity": 2, "rows": [{"when": {"band": "harsh"}, "row": "anger_startle_fierce_short_force"}, {"row": "anger_idle_angry_short_force_from_startle"}]},
     "anger.protect_taunt": {"family": "anger", "cause": "confront", "tag": "threat", "intensity": 3, "rows": [{"row": "sad_idle_puff_open_short"}]},
     "anger.protect_angered": {"family": "anger", "cause": "provocation", "tag": "indignant", "intensity": 3, "rows": [{"row": "sad_idle_angry_short"}]},
-    "anger.jealous_puff": {"family": "anger", "cause": "rival_gain", "tag": "envy", "intensity": 2, "rows": [{"row": "anger_puff_puff_open_medium_t40"}]},
-    "anger.human_retreat": {"family": "anger", "cause": "danger", "tag": "uneasy", "intensity": 1, "rows": [{"row": "sad_idle_angry_medium"}]},
-    "anger.human_cower": {"family": "anger", "cause": "danger", "tag": "uneasy", "intensity": 1, "rows": [{"row": "anger_mood_flick_angry_short_t40"}]},
+    "anger.jealous_puff": {"family": "anger", "cause": "rival_gain", "tag": "envy", "intensity": 2, "rows": [{"row": "anger_sulk_envy_medium_t40"}]},
+    "anger.human_retreat": {"family": "anger", "cause": "danger", "tag": "uneasy", "intensity": 1, "rows": [{"row": "sad_idle_confused_small_medium"}]},
+    "anger.human_cower": {"family": "anger", "cause": "danger", "tag": "uneasy", "intensity": 1, "rows": [{"row": "fear_idle_confused_small_short"}]},
     "anger.wait_impatient": {"family": "anger", "cause": "wait", "tag": "impatient", "intensity": 1, "rows": [{"when": {"band": "impatient"}, "row": "anger_mood_flick_down_angry_medium"}, {"when": {"band": "restless"}, "row": "anger_look_around_hmph_medium"}, {"row": "anger_look_around_pursed_medium"}]},
     "fear.young_missing_notice": {"family": "fear", "cause": "danger", "tag": "uneasy", "intensity": 1, "rows": [{"when": {"band": "detached"}, "row": "sad_idle_surprise_medium"}, {"row": "fear_idle_look_down_medium"}]},
     "fear.search_family": {"family": "fear", "cause": "sudden", "tag": "startle", "intensity": 3, "rows": [{"row": "sad_idle_surprise_short"}]},
@@ -9691,13 +10433,13 @@
     "fear.approach_blocked": {"family": "fear", "cause": "sudden", "tag": "startle", "intensity": 3, "rows": [{"row": "sad_idle_surprise_short"}]},
     "fear.human_watch": {"family": "fear", "cause": "sudden", "tag": "startle", "intensity": 3, "rows": [{"row": "sad_idle_surprise_short"}]},
     "fear.human_greeting_wary": {"family": "fear", "cause": "sudden", "tag": "startle", "intensity": 3, "rows": [{"row": "sad_idle_surprise_medium"}]},
-    "fear.learned_witness": {"family": "fear", "cause": "danger", "tag": "fright", "intensity": 2, "rows": [{"when": {"band": "newborn"}, "row": "sad_idle_cry_short"}, {"when": {"band": "weak"}, "row": "sad_default"}, {"when": {"band": "terrified"}, "row": "fear_idle_horrified_short"}, {"when": {"band": "panic"}, "row": "sad_idle_surprise_short"}, {"row": "fear_default"}]},
+    "fear.learned_witness": {"family": "fear", "cause": "danger", "tag": "fright", "intensity": 2, "rows": [{"when": {"band": "newborn"}, "row": "sad_idle_cry_short"}, {"when": {"band": "weak"}, "row": "fear_default"}, {"when": {"band": "terrified"}, "row": "fear_idle_horrified_short"}, {"when": {"band": "panic"}, "row": "sad_idle_surprise_short"}, {"row": "fear_default"}]},
     "fear.learned_cue_owner": {"family": "fear", "cause": "danger", "tag": "fright", "intensity": 2, "rows": [{"row": "fear_tremble_afraid_short_t20"}]},
     "fear.learned_cue": {"family": "fear", "cause": "danger", "tag": "fright", "intensity": 2, "rows": [{"row": "fear_default"}]},
     "fear.learned_nest_settle": {"family": "fear", "cause": "danger", "tag": "fright", "intensity": 2, "rows": [{"row": "fear_tremble_afraid_short_t40"}]},
     "fear.watch_startle": {"family": "fear", "cause": "danger", "tag": "startle", "intensity": 3, "rows": [{"row": "fear_startle_surprise_short"}]},
-    "fear.alarm_notice": {"family": "fear", "cause": "danger", "tag": "fright", "intensity": 3, "rows": [{"when": {"band": "newborn"}, "row": "sad_idle_cry_short"}, {"when": {"band": "weak"}, "row": "sad_default"}, {"when": {"band": "terrified"}, "row": "fear_idle_horrified_short"}, {"row": "sad_idle_surprise_short"}]},
-    "fear.alarm_flight": {"family": "fear", "cause": "danger", "tag": "fright", "intensity": 3, "rows": [{"when": {"band": "newborn"}, "row": "sad_idle_cry_medium"}, {"when": {"band": "weak"}, "row": "sad_idle_teary_medium"}, {"when": {"band": "terrified"}, "row": "fear_idle_horrified_medium"}, {"row": "sad_idle_surprise_medium"}]},
+    "fear.alarm_notice": {"family": "fear", "cause": "danger", "tag": "fright", "intensity": 3, "rows": [{"when": {"band": "newborn"}, "row": "sad_idle_cry_short"}, {"when": {"band": "weak"}, "row": "fear_default"}, {"when": {"band": "terrified"}, "row": "fear_idle_horrified_short"}, {"row": "sad_idle_surprise_short"}]},
+    "fear.alarm_flight": {"family": "fear", "cause": "danger", "tag": "fright", "intensity": 3, "rows": [{"when": {"band": "newborn"}, "row": "sad_idle_cry_medium"}, {"when": {"band": "weak"}, "row": "sad_idle_afraid_medium"}, {"when": {"band": "terrified"}, "row": "fear_idle_horrified_medium"}, {"row": "sad_idle_surprise_medium"}]},
     "fear.thunder_clap": {"family": "fear", "cause": "storm", "tag": "fright", "intensity": 3, "rows": [{"row": "sad_idle_surprise_short"}]},
     "fear.give_way_notice": {"family": "fear", "cause": "danger", "tag": "startle", "intensity": 3, "rows": [{"when": {"band": "plain"}, "row": "fear_idle_pursed_short_t12_amb"}, {"row": "fear_idle_surprise_short_t12_amb"}]},
     "shy.junk_removed_lower_eyes": {"family": "shy", "cause": "shame", "tag": "ashamed", "intensity": 2, "rows": [{"row": "shy_droop_ashamed_short"}]},
@@ -9741,10 +10483,10 @@
     "fear.contest_puff_waver": {"family": "fear", "cause": "danger", "tag": "fright", "intensity": 2, "rows": [{"row": "fear_contest_waver_afraid"}]},
     "sad.contest_puff_winded": {"family": "sad", "cause": "danger", "tag": "pain", "intensity": 2, "rows": [{"when": {"band": "fold"}, "row": "sad_contest_fold_winded"}, {"row": "sad_contest_waver_winded"}]},
     "fear.contest_puff_fold": {"family": "fear", "cause": "danger", "tag": "fright", "intensity": 2, "rows": [{"row": "fear_contest_fold"}]},
-    "fear.peak_beat": {"family": "fear", "cause": "danger", "tag": "dread", "intensity": 2, "rows": [{"when": {"band": "flinch"}, "row": "fear_explore_danger"}, {"when": {"band": "flinch_timid"}, "row": "fear_explore_danger_timid"}, {"when": {"band": "peek"}, "row": "fear_look_around_look_down_medium"}, {"when": {"band": "peek_timid"}, "row": "sad_look_around_teary_medium"}, {"when": {"band": "press"}, "row": "fear_press_hide_face_afraid_short"}, {"when": {"band": "well"}, "row": "fear_shy_side_teary_short"}, {"when": {"band": "shiver_dry"}, "row": "fear_tremble_afraid_short_t40"}, {"row": "fear_tremble_teary_short"}]},
+    "fear.peak_beat": {"family": "fear", "cause": "danger", "tag": "dread", "intensity": 2, "rows": [{"when": {"band": "flinch"}, "row": "fear_explore_danger"}, {"when": {"band": "flinch_timid"}, "row": "fear_explore_danger_timid"}, {"when": {"band": "peek"}, "row": "fear_look_around_look_down_medium"}, {"when": {"band": "peek_timid"}, "row": "sad_look_around_afraid_medium"}, {"when": {"band": "press"}, "row": "fear_press_hide_face_afraid_short"}, {"when": {"band": "well"}, "row": "fear_tremble_afraid_short"}, {"when": {"band": "shiver_dry"}, "row": "fear_tremble_afraid_short_t40"}, {"row": "fear_tremble_afraid_short"}]},
     "sad.peak_beat": {"family": "sad", "cause": "loss", "tag": "sorrow", "intensity": 2, "rows": [{"when": {"band": "shiver"}, "row": "sad_tremble_teary_short"}, {"when": {"band": "well"}, "row": "sad_hide_face_teary_medium_t80"}, {"when": {"band": "look_dry"}, "row": "sad_look_around_blank_frown_medium"}, {"when": {"band": "sigh"}, "row": "sad_droop_blank_frown_medium_t80"}, {"row": "sad_look_around_teary_medium"}]},
     "anger.peak_beat": {"family": "anger", "cause": "theft", "tag": "indignant", "intensity": 2, "rows": [{"when": {"band": "glare"}, "row": "anger_stand_ground_stare_short"}, {"row": "anger_sulk_down_angry_short"}]},
-    "fear.taunt_flinch": {"family": "fear", "cause": "danger", "tag": "fright", "intensity": 2, "rows": [{"when": {"band": "tearful"}, "row": "fear_taunt_hide_teary_force"}, {"row": "fear_taunt_flinch_horrified_force"}]},
+    "fear.taunt_flinch": {"family": "fear", "cause": "danger", "tag": "fright", "intensity": 2, "rows": [{"when": {"band": "tearful"}, "row": "fear_taunt_hide_afraid_force"}, {"row": "fear_taunt_flinch_afraid_force"}]},
     "task.contest_puff_watch": {"family": "task", "cause": "obstacle", "tag": "effort", "intensity": 1, "rows": [{"row": "task_contest_watch"}]},
     "task.contest_shove": {"family": "task", "cause": "obstacle", "tag": "effort", "intensity": 1, "rows": [{"row": "task_idle_pursed_medium_force"}]},
     "task.dirt_snub": {"family": "task", "cause": "obstacle", "tag": "effort", "intensity": 1, "rows": [{"row": "fear_idle_pursed_short"}]},

@@ -150,8 +150,7 @@ def resolved_fit(row, vocab):
     spec = vocab['motion_fit']['classes'][row['fit']]
     families = {f: set(t) for f, t in (row.get('families') or spec['families']).items()}
     return dict(fit=row['fit'], families=families, intensity=row.get('intensity', spec['intensity']), carry=spec.get('carry', -1),
-                repeat=row.get('repeat', spec.get('repeat', 0)), situation=spec.get('situation'), scope={**spec.get('scope', {}), **row.get('scope', {})},
-                other=row.get('else'))
+                repeat=row.get('repeat', spec.get('repeat', 0)), situation=spec.get('situation'), scope={**spec.get('scope', {}), **row.get('scope', {})})
 
 
 def clip_classes(tiers, vocab):
@@ -227,35 +226,25 @@ def row_findings(moments, faces, fits, vocab, form_clips):
     return sorted(set(misfits)), sorted(set(scoped)), unclassified
 
 
-def cap(face_id, entry, classified, tags, trans):
-    """The face shown for face_id while the entry runs: the Python twin of PresentationFit.cap (transitions.json step_down)."""
+def entry_break(face_id, entry, classified, tags, trans, chosen):
+    """Why face_id may not show in a row the entry selects (transitions.json `entry`), or None: on the entry's default row a face
+    stronger than its intensity (a row a fact chose is that individual's own feeling, at any intensity), on any row a crying face
+    for a cause none of its tags fits. The runtime shows the authored face, so the data is fixed here."""
     face = classified.get(face_id)
     if face is None:
-        return face_id
-    step = trans['step_down']
-    cries = lambda f: f['family'] in step['tears']['families'] and f['intensity'] >= step['tears']['from']
-    fits = lambda f: any(entry['cause'] in tags[t][1] for t in f['tags'])
-    if face['intensity'] <= entry['intensity'] and not (cries(face) and not fits(face)):
-        return face_id
-    most = min(face['intensity'], entry['intensity'])
-    best = None
-    for order, (cid, c) in enumerate(classified.items()):
-        if c.get('scope') or c['intensity'] > most or cries(c) and not fits(c):
-            continue
-        tag = entry['tag'] in c['tags']
-        if c.get('situation'):
-            rank = 3 if tag else 4
-        else:
-            rank = 0 if tag else 4 if not fits(c) else 1 if c['family'] == face['family'] else 2 if c['family'] == tags[entry['tag']][0] else 4
-        key = (rank, -c['intensity'], -len(set(c['tags']) & set(face['tags'])), order)
-        if rank < 4 and (best is None or key < best[0]):
-            best = (key, cid)
-    return best[1] if best else step['floor']
+        return None
+    tears = trans['entry']['tears']
+    if face['family'] in tears['families'] and face['intensity'] >= tears['from'] and not any(entry['cause'] in tags[t][1] for t in face['tags']):
+        return f'cries ({face_id}) for the cause {entry["cause"]}, which none of its tags fits'
+    if not chosen and face['intensity'] > entry['intensity']:
+        return f'shows {face_id} (intensity {face["intensity"]}) above the entry intensity {entry["intensity"]}'
+    return None
 
 
 def entry_findings(moments, faces, vocab, trans=None):
     """(problems, unclassified entries, misfits). An entry names a known cause, a tag that fits it and an intensity in the tag's
-    range; misfit: the first face of a row the entry selects carries no tag that fits the entry's cause."""
+    range, and every face of the rows it selects keeps the entry rule (entry_break); misfit: the first face of a row the entry selects
+    carries no tag that fits the entry's cause."""
     tags = tag_table(vocab)
     classified = classified_faces(faces, vocab)
     found, unclassified, misfits = [], [], []
@@ -282,12 +271,10 @@ def entry_findings(moments, faces, vocab, trans=None):
         for spec in entry['rows']:
             steps = moments['moments'][spec['row']]['steps']
             first = next((f for s in steps for _, f in s['faces']), None)
-            # A row a fact chose is that individual's own feeling: only its tears are held to the cause (PresentationFit.feeling).
-            felt = entry if 'when' not in spec else dict(entry, intensity=4)
-            # The runtime steps a too strong or wrongly crying face down (PresentationFit.cap, logged `fit enforced`): only a face
-            # it leaves standing is a misfit here.
-            if cap(first, felt, classified, tags, trans or transitions()) != first:
-                continue
+            for face_id in dict.fromkeys(f for s in steps for _, f in s['faces']):
+                why = entry_break(face_id, entry, classified, tags, trans or transitions(), 'when' in spec)
+                if why:
+                    found.append(f'{where}: row {spec["row"]} {why}')
             face = classified.get(first)
             if face is not None and not any(cause in tags[t][1] for t in face['tags']):
                 misfits.append(f'entry {semantic}: row {spec["row"]} opens with face {first}, which does not fit the cause {cause}')
@@ -383,15 +370,10 @@ def transition_problems(trans, faces, vocab):
     first = trans.get('gate', {}).get('first_step')
     if not isinstance(first, dict) or first.get('family') not in families or not isinstance(first.get('intensity'), int):
         found.append('transitions.json gate.first_step needs a known family and an intensity')
-    step = trans.get('step_down')
-    if not isinstance(step, dict) or {'tears', 'floor', 'bridge'} - set(step):
-        found.append('transitions.json step_down needs tears, floor and bridge')
-    else:
-        found += [f'transitions.json step_down.tears: unknown family {f}' for f in step['tears']['families'] if f not in families]
-        for key in ('floor', 'bridge'):
-            face = faces.get(step[key])
-            if face is None or 'tags' not in face or face.get('scope') or face.get('situation') or poles.get(face['family']) != 'neutral':
-                found.append(f'transitions.json step_down.{key} must be a classified face of the neutral pole with no scope or situation')
+    found += [f'transitions.json entry.tears: unknown family {f}' for f in trans['entry']['tears']['families'] if f not in families]
+    bridge = faces.get(trans['cross'].get('bridge'))
+    if bridge is None or 'tags' not in bridge or bridge.get('scope') or bridge.get('situation') or poles.get(bridge['family']) != 'neutral':
+        found.append('transitions.json cross.bridge must be a classified face of the neutral pole with no scope or situation')
     classified0 = classified_faces(faces, vocab)
     for extreme, step in trans['rise'].get('steps', {}).items():
         a, b = classified0.get(extreme), classified0.get(step)
@@ -473,22 +455,20 @@ def runtime_table(faces, tiers, moments, vocab, trans, all_forms):
             spec['forms'] = sorted(scope_forms(fit['scope'], vocab, all_forms))
         if 'stage' in fit['scope']:
             spec['stage'] = fit['scope']['stage']
-        if fit['other']:
-            spec['else'] = fit['other']
         out_clips[clip] = spec
     situations = {face: row['situation'] for face, row in faces.items() if row.get('situation') and not row.get('frame_of')}
-    entries = {s: dict(cause=e['cause'], tag=e['tag'], intensity=e['intensity']) for s, e in moments['performances'].items() if 'cause' in e}
+    causes = {s: e['cause'] for s, e in moments['performances'].items() if 'cause' in e}
     # 'motions', not 'clips': motions/check_tiers.py reads every runtime 'clips' object as exported tracks.
     # The ladder faces: the faces off the plain rung (and the mixed face), by family and rung; FaceMood reads them with `ladders`.
     rungs = {face: [row['family'], row['rung']] for face, row in faces.items()
              if not row.get('frame_of') and (row['rung'] != 0 or row['family'] == 'bittersweet')}
     return dict(format=1, faces=out_faces, rungs=rungs, ladders=trans['ladders'], situations=situations, motions=out_clips,
-                tags={t: dict(family=f, fits=sorted(c)) for t, (f, c, _) in tags.items()}, entries=entries,
+                tags={t: dict(family=f, fits=sorted(c)) for t, (f, c, _) in tags.items()}, causes=causes,
                 cites=trans['cites']['reasons'], poles=pole_of(trans), sudden=trans['sudden']['tags'], min_hold=trans['min_hold']['ticks'],
                 rise={k: trans['rise'][k] for k in ('into', 'from', 'window', 'steps', 'hold')}, hold_from=trans['min_hold']['from'],
                 onset={k: trans['onset'][k] for k in ('tags', 'ticks')},
                 cross={k: trans['cross'][k] for k in ('from', 'window', 'bridge_max', 'bridge_hold')},
                 course=dict(kinds=trans['course']['kinds'],
                             stages={s: v['opposite_max'] for s, v in trans['course']['stages'].items()}),
-                step_down={k: trans['step_down'][k] for k in ('tears', 'floor', 'bridge')}, gate_resolves=trans['gate']['resolves'],
+                bridge=trans['cross']['bridge'], gate_resolves=trans['gate']['resolves'],
                 gate_first_step={k: trans['gate']['first_step'][k] for k in ('family', 'intensity')})

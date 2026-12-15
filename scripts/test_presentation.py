@@ -252,16 +252,17 @@ class Classification(unittest.TestCase):
         cls.moments = D.moments()
         cls.forms = P.form_clips()
 
-    def test_cap_steps_down_like_the_runtime(self):
-        """The gate's twin of PresentationFit.cap gives the faces PresentationFitTest expects of the Java one."""
+    def test_an_entry_row_keeps_the_entry_rule(self):
+        """The runtime shows the authored face, so a face stronger than the entry or a cry its cause does not fit fails here."""
         faces = F.classified_faces(registry()['faces'], self.vocab)
         tags, trans = F.tag_table(self.vocab), F.transitions()
-        cases = [('teary', ('yield', 'downcast', 1), 'neutral'), ('side_teary', ('rival_gain', 'envy', 2), 'envy'),
-                 ('happy', ('greeting', 'glad', 2), 'open_smile'), ('cry', ('loss', 'grief', 4), 'cry'),
-                 ('cry', ('loss', 'sorrow', 2), 'teary'), ('closed_smile', ('yield', 'downcast', 1), 'closed_smile'),
-                 ('cry', ('cold', 'chilled', 3), 'cold')]
-        for face, (cause, tag, level), want in cases:
-            self.assertEqual(F.cap(face, dict(cause=cause, tag=tag, intensity=level), faces, tags, trans), want, (face, cause, tag, level))
+        yield_ = dict(cause='yield', tag='downcast', intensity=1)
+        self.assertIn('cries', F.entry_break('teary', yield_, faces, tags, trans, chosen=True), 'giving way does not cry (E1)')
+        self.assertIsNone(F.entry_break('neutral', yield_, faces, tags, trans, chosen=False))
+        self.assertIn('above the entry intensity 2', F.entry_break('happy', dict(cause='greeting', tag='glad', intensity=2), faces, tags, trans, chosen=False))
+        self.assertIsNone(F.entry_break('happy', dict(cause='greeting', tag='glad', intensity=2), faces, tags, trans, chosen=True),
+                          "a row a fact chose is the individual's own feeling")
+        self.assertIsNone(F.entry_break('cry', dict(cause='loss', tag='grief', intensity=4), faces, tags, trans, chosen=False))
 
     def gate(self, doc=None, tiers=None, moments=None):
         hard, soft, java = C.classification(doc or registry(), tiers or copy.deepcopy(self.tiers),
@@ -332,13 +333,13 @@ class Classification(unittest.TestCase):
 
     def test_an_entry_opening_with_a_face_that_misfits_its_cause_fails(self):
         moments = copy.deepcopy(self.moments)
-        # A laugh for a danger: no stronger than the entry and no tears, so the runtime leaves it standing and the gate names it.
+        # A laugh for a danger: no stronger than the entry and no tears, but a cause it does not fit.
         moments['performances']['joy.meet_peer'].update(cause='danger', tag='terror', intensity=4)
         found = self.gate(moments=moments)
         self.assertTrue(any('entry_misfits: entry joy.meet_peer:' in p and 'does not fit the cause danger' in p for p in found))
-        # A laugh stronger than the entry is stepped down at runtime (fit enforced), so it is no gate finding.
-        moments['performances']['joy.meet_peer'].update(cause='play', tag='glad', intensity=1)
-        self.assertFalse(any('entry_misfits: entry joy.meet_peer:' in p for p in self.gate(moments=moments)))
+        # A laugh stronger than the entry is shown as authored, so the gate fails it outright.
+        moments['performances']['joy.meet_peer'].update(cause='play', tag='glad', intensity=0)
+        self.assertTrue(any(p.startswith('entry joy.meet_peer: row ') and 'above the entry intensity 0' in p for p in self.gate(moments=moments)))
 
     def test_a_java_literal_of_an_exclusive_face_counts(self):
         java = F.java_scope_literals(registry()['faces'], self.tiers, self.vocab)
@@ -374,72 +375,6 @@ class Classification(unittest.TestCase):
         allow['data']['classes']['unclassified_faces'] = ['cry']
         _, _, refused = C.shrunk_classes(allow, soft, java, opened=True)
         self.assertEqual(refused, [])
-
-
-class ClipGate(unittest.TestCase):
-    """The runtime clip gate (PresentationFit.clipFor): an authored clip may not be swapped silently."""
-
-    def tables(self):
-        vocab = F.vocabulary()
-        registry_faces = F.classified_faces(registry()['faces'], vocab)
-        return (F.clip_classes({'clips': D.tiers()}, vocab)[0], registry_faces, F.tag_table(vocab),
-                F.pole_of(F.transitions()))
-
-    def test_a_negative_face_the_clip_does_not_carry_swaps_to_its_else(self):
-        fits, faces, tags, poles = self.tables()
-        self.assertEqual(C.clip_swaps(fits, faces, tags, poles, 'puff', 'puff_open'), 'puff')
-        self.assertEqual(C.clip_swaps(fits, faces, tags, poles, 'puff', 'hmph'), 'sulk')
-        self.assertEqual(C.clip_swaps(fits, faces, tags, poles, 'sing', 'cry'), 'idle')
-        # A plain or glad face never changes the clip; an unclassified face keeps it.
-        self.assertEqual(C.clip_swaps(fits, faces, tags, poles, 'sing', 'happy'), 'sing')
-        self.assertEqual(C.clip_swaps(fits, faces, tags, poles, 'sing', 'no_such_face'), 'sing')
-
-    def test_a_moment_row_face_the_clip_replaces_is_flagged(self):
-        moments = copy.deepcopy(D.moments())
-        moments['moments']['behavior_fume']['steps'][0]['faces'] = [[0, 'hmph']]
-        self.assertIn('row behavior_fume: the authored clip puff would be replaced by sulk for face hmph',
-                      C.clip_swap_problems(moments=moments, java=False))
-
-    def test_a_java_call_that_names_a_clip_and_a_face_is_flagged(self):
-        files = {'entity/YukkuriAction.java': 'enum YukkuriAction {\n  IDLE("idle"),\n  SING("sing");\n}',
-                 'x/A.java': 'class A { void f(YukkuriEntity y){ PetScenes.act(y, YukkuriAction.SING, "cry", "", 40, null); } }'}
-        found = self.scan(files)
-        self.assertIn('src/main/java/io/github/longshou/mcyukkuri/x/A.java:1 act: the authored clip sing would be replaced '
-                      'by idle for face cry', found)
-
-    def test_the_current_tree_authors_no_replaced_clip(self):
-        self.assertEqual(C.clip_swap_problems(), [])
-
-    @staticmethod
-    def scan(files):
-        """The Java scan reads D.JAVA; point it at a fixture tree and put the real one back (as JavaLiterals.scan)."""
-        saved = (D.ROOT, D.JAVA, D.PKG)
-        for name in ('java_files', 'java_text', 'java_lines', 'blank_lines', 'blank_comments', 'constants', 'reaction_sites',
-                     'java_literals'):
-            if hasattr(getattr(D, name), 'cache_clear'):
-                getattr(D, name).cache_clear()
-        C.action_ids.cache_clear()
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            pkg = root/'src/main/java/io/github/longshou/mcyukkuri'
-            for name, text in files.items():
-                (pkg/name).parent.mkdir(parents=True, exist_ok=True)
-                (pkg/name).write_text(text, encoding='utf-8')
-            D.ROOT, D.JAVA, D.PKG = root, root/'src/main/java', pkg
-            for name in ('java_files', 'java_text', 'java_lines', 'blank_lines', 'blank_comments', 'constants', 'reaction_sites',
-                         'java_literals'):
-                if hasattr(getattr(D, name), 'cache_clear'):
-                    getattr(D, name).cache_clear()
-            C.action_ids.cache_clear()
-            try:
-                return C.clip_swap_problems(java=True, moments={'moments': {}, 'performances': {}, 'families': {}})
-            finally:
-                D.ROOT, D.JAVA, D.PKG = saved
-                for name in ('java_files', 'java_text', 'java_lines', 'blank_lines', 'blank_comments', 'constants',
-                             'reaction_sites', 'java_literals'):
-                    if hasattr(getattr(D, name), 'cache_clear'):
-                        getattr(D, name).cache_clear()
-                C.action_ids.cache_clear()
 
 
 if __name__ == '__main__':

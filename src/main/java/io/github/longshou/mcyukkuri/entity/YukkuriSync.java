@@ -6,8 +6,6 @@ import io.github.longshou.mcyukkuri.body.BodyWound;
 import io.github.longshou.mcyukkuri.body.WoundTags;
 import io.github.longshou.mcyukkuri.entity.YukkuriSyncState.Field;
 import io.github.longshou.mcyukkuri.entity.component.SyncSlot;
-import io.github.longshou.mcyukkuri.entity.presentation.ExpressionClips;
-import io.github.longshou.mcyukkuri.entity.presentation.PresentationFit;
 import io.github.longshou.mcyukkuri.entity.presentation.StateOverrides;
 import io.github.longshou.mcyukkuri.family.ChildhoodLife;
 import io.github.longshou.mcyukkuri.family.FamilyData;
@@ -386,23 +384,13 @@ final class YukkuriSync {
                 was,now,brood==null?null:brood.id,brood==null?0:brood.unborn(),owner.life().nutrition(),owner.life().energy());
     }
     /**
-     * The one gate every written clip passes (behaviour, requested action, greeting, stance): a clip whose motion does not carry the face
-     * the body shows (the face after the face gate, not the one asked for) gives way to its fit's other clip (PresentationFit#clipFor: a
-     * sulk is not a puff, a worried body does not sing, a joy held down to a plain face does not hop), and
-     * a body that cannot spring plays idle in place of a hop clip.
+     * The one gate every written clip passes (behaviour, requested action, greeting, stance): only what the body can do changes the
+     * clip (a predator never puffs, a body that cannot spring plays idle in place of a hop clip); the clip a row or caller wrote is
+     * otherwise the clip shown, whatever face goes with it.
      */
     private String clipFor(String id) {
         // A predator never puffs (user 12-13): its threat is its wings and stare, so a puff clip asked of it plays as standing still.
         if (owner.getVariant().isPredator() && YukkuriAction.puffClip(id)) id = YukkuriAction.IDLE.id();
-        if (!owner.level().isClientSide) {
-            String wanted = owner.presentedFace(), face = owner.shownFace();
-            String fitting = PresentationFit.clipFor(PresentationFit.RULES, id, face, !face.equals(wanted));
-            if (!fitting.equals(id) && ExpressionClips.hasClip(owner.assetId(), fitting)) {
-                GameplayLog.limited(owner, "presentation", "enforced:clip:" + face + "/" + id, 200,
-                        "fit enforced reason=clip rule={} enforced={} clip={} face={}", PresentationFit.RULES.cites().get("clip"), fitting, id, face);
-                id = fitting;
-            }
-        }
         var action = YukkuriAction.byId(id);
         if (owner.level().isClientSide || action.isEmpty() || !action.get().hops() || !BodyAbility.cannotSpring(owner)) return id;
         GameplayLog.limited(owner, "body", "frail_clip", 100, "frail body withholds hop beat=frail_clip clip={} behavior={} face={} line={} energy={} nutrition={} health={}",

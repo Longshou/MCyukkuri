@@ -17,8 +17,8 @@ class PerformanceTest(unittest.TestCase):
             (lambda d: d['performances']['fear.hull_rocked']['rows'][0]['when'].__setitem__('stage', 'elder'), 'unknown stage'),
             (lambda d: d['performances']['fear.hull_rocked']['rows'][0]['when'].__setitem__('witnessed', 'yes'), 'witnessed must be a boolean'),
             (lambda d: d['performances']['fear.cower']['rows'][-1].__setitem__('row', 'missing_row'), 'unknown row'),
-            (lambda d: d['moments']['fear_tremble_teary_short'].__setitem__('hold', 'TINY'), 'needs a hold tier'),
-            (lambda d: d['moments']['fear_tremble_teary_short']['steps'].append(copy.deepcopy(d['moments']['fear_tremble_teary_short']['steps'][0])), 'must play one clip'),
+            (lambda d: d['moments']['fear_tremble_afraid_short'].__setitem__('hold', 'TINY'), 'needs a hold tier'),
+            (lambda d: d['moments']['fear_tremble_afraid_short']['steps'].append(copy.deepcopy(d['moments']['fear_tremble_afraid_short']['steps'][0])), 'must play one clip'),
         ]
         for change, message in cases:
             with self.subTest(message=message):
@@ -36,7 +36,7 @@ class PerformanceTest(unittest.TestCase):
             ({'boldness': None}, 'lean weight must be a number')]:
             with self.subTest(lean=lean):
                 doc = copy.deepcopy(read(SOURCE))
-                doc['moments']['fear_tremble_teary_short']['lean'] = lean
+                doc['moments']['fear_tremble_afraid_short']['lean'] = lean
                 with self.assertRaisesRegex(ValueError, message):
                     validate(doc)
                 print('Rejected:', message)

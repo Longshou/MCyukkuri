@@ -16,6 +16,12 @@ import org.junit.jupiter.api.Test;
 class PresentationFitTest {
     private static final Rules R = PresentationFit.RULES;
 
+    /** A crying face (transitions.json entry.tears: the sad and bittersweet families from intensity 2 up). */
+    private static boolean cries(String face) {
+        var f = R.faces().get(face);
+        return (f.family().equals("sad") || f.family().equals("bittersweet")) && f.intensity() >= 2;
+    }
+
     private static List<String> reasons(List<Misfit> misfits) {
         return misfits.stream().map(m -> m.text().split(" ")[0]).toList();
     }
@@ -87,33 +93,18 @@ class PresentationFitTest {
         assertTrue(reasons(new Watch().observe(R, "sukkiri_grin", "idle", 0, "reimu", false, null, "NONE", 0)).contains("reason=scope"));
     }
 
-    private static Rules withEntries(Map<String, PresentationFit.Entry> entries) {
-        return new Rules(R.faces(), R.situations(), R.clips(), R.tagFamily(), R.tagFits(), entries, R.poles(), R.sudden(), R.minHold(),
+    private static Rules withCauses(Map<String, String> causes) {
+        return new Rules(R.faces(), R.situations(), R.clips(), R.tagFamily(), R.tagFits(), causes, R.poles(), R.sudden(), R.minHold(),
                 R.holdFrom(), R.riseInto(), R.riseFrom(), R.riseWindow(), R.riseSteps(), R.riseHold(), R.crossFrom(), R.crossWindow(),
-                R.bridgeMax(), R.bridgeHold(), R.courseKinds(), R.course(), R.cites(), R.tearFamilies(), R.tearsFrom(), R.floor(), R.bridge(),
+                R.bridgeMax(), R.bridgeHold(), R.courseKinds(), R.course(), R.cites(), R.bridge(),
                 R.gateResolves(), R.firstStepFamily(), R.firstStepIntensity(), R.onsetTags(), R.onsetTicks());
     }
 
     @Test void anEntryOpensWithAFaceThatFitsItsCause() {
-        var r = withEntries(Map.of("sad.street_warning", new PresentationFit.Entry("yield", "downcast", 1)));
+        var r = withCauses(Map.of("sad.street_warning", "yield"));
         assertTrue(reasons(PresentationFit.entry(r, "sad.street_warning", "row", "cry", "idle", "reimu", true)).contains("reason=cause"),
                 "nobody cries for giving way");
         assertTrue(PresentationFit.entry(r, "sad.street_warning", "row", "neutral", "idle", "reimu", true).isEmpty());
-    }
-
-    @Test void aFaceStepsDownToWhatTheEntrySaysIsFelt() {
-        var yield = new PresentationFit.Entry("yield", "downcast", 1);
-        assertEquals("neutral", PresentationFit.cap(R, "teary", yield), "giving way does not cry (E1)");
-        assertEquals("neutral", PresentationFit.cap(R, "neutral", yield));
-        assertEquals("envy", PresentationFit.cap(R, "side_teary", new PresentationFit.Entry("rival_gain", "envy", 2)),
-                "envy at a housemate's permission is envy, not tears");
-        assertEquals("open_smile", PresentationFit.cap(R, "happy", new PresentationFit.Entry("greeting", "glad", 2)), "a glad hello does not beam");
-        assertEquals("cry", PresentationFit.cap(R, "cry", new PresentationFit.Entry("loss", "grief", 4)), "a real loss keeps its wail");
-        assertEquals("open_cry", PresentationFit.cap(R, "cry", new PresentationFit.Entry("loss", "sorrow", 3)),
-                "intensity-3 sorrow cries openly, never the spicy teary_tongue or vacant glazed_teary");
-        assertEquals("teary", PresentationFit.cap(R, "cry", new PresentationFit.Entry("loss", "sorrow", 2)), "a smaller loss cries less");
-        assertEquals("closed_smile", PresentationFit.cap(R, "closed_smile", yield), "a face as mild as the entry stays");
-        assertEquals("cold", PresentationFit.cap(R, "cry", new PresentationFit.Entry("cold", "chilled", 3)), "a cold complaint shivers, it does not wail");
     }
 
     @Test void theTriumphOfAQuarrelIsNotHeldBackByItsAnger() {
@@ -127,24 +118,6 @@ class PresentationFitTest {
         assertTrue(PresentationFit.firstStep(R, "satisfied"));
         assertFalse(PresentationFit.firstStep(R, "happy"), "a stronger joy still climbs the ladder");
         assertFalse(PresentationFit.firstStep(R, "pursed"), "only the joy family");
-    }
-
-    @Test void aJoyClipDoesNotPlayOverAFaceTheGateHeldDown() {
-        assertEquals("joy_hop", PresentationFit.clipFor(R, "joy_hop", "pursed"), "asked for, the face alone does not stop a hop");
-        assertEquals("idle", PresentationFit.clipFor(R, "joy_hop", "pursed", true), "a joy held down to the work face does not hop (FACE-MOTION #5)");
-        assertEquals("joy_hop", PresentationFit.clipFor(R, "joy_hop", "closed_smile", true), "a held-down joy that still reads as joy keeps its hop");
-    }
-
-    @Test void aClipThatCannotCarryTheFaceGivesWay() {
-        assertEquals("puff", PresentationFit.clipFor(R, "puff", "puff_open"), "puff_open is a threat display (M1)");
-        assertEquals("sulk", PresentationFit.clipFor(R, "puff", "hmph"), "a sulk is not a puff (M1)");
-        assertEquals("puff", PresentationFit.clipFor(R, "puff", "puff"));
-        assertEquals("puff", PresentationFit.clipFor(R, "puff", "smug"), "no swap where the other clip cannot carry it either");
-        assertEquals("idle", PresentationFit.clipFor(R, "sing", "confused_small"), "a worried body does not sing (M2)");
-        assertEquals("sing", PresentationFit.clipFor(R, "sing", "closed_smile"));
-        assertEquals("sing", PresentationFit.clipFor(R, "sing", "neutral"), "a plain face is the one the song is about to paint over");
-        assertEquals("sing", PresentationFit.clipFor(R, "sing", "happy"), "a glad face never stops a song");
-        assertEquals("droop", PresentationFit.clipFor(R, "droop", "happy"), "a clip with no other clip stays");
     }
 
     @Test void hungerCannotHoldOverAWatchedOrConfrontingPose() {
@@ -271,7 +244,7 @@ class PresentationFitTest {
         assertEquals("tired.sleepy", BodyStateRules.weaknessState(true, true), "low energy always drowses");
         assertEquals("teary", StateOverrides.face("tired.teary"));
         assertEquals("confused_small", StateOverrides.face("tired.dry"), "the dry baseline is a no-tear face");
-        assertFalse(PresentationFit.RULES.cries(R.faces().get(StateOverrides.face("tired.dry"))), "the dry baseline never cries");
+        assertFalse(cries(StateOverrides.face("tired.dry")), "the dry baseline never cries");
     }
 
     @Test void rule1_exposureBandSplitsByStatsAndAge() {
@@ -293,7 +266,7 @@ class PresentationFitTest {
             assertFalse(FaceMood.of(face) == FaceMood.JOY, "exposure " + band + " is never a comfort face: " + face);
         }
         assertEquals("confused_small", StateOverrides.activity("exposure.damp", ""), "the closing row is the concerned adult");
-        assertFalse(PresentationFit.RULES.cries(R.faces().get("cold")) && FaceMood.of("cold") == FaceMood.JOY);
+        assertFalse(cries("cold") && FaceMood.of("cold") == FaceMood.JOY);
     }
 
     @Test void rule4_reactionsWaitWhileTheirLineSounds() {

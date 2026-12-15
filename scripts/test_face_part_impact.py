@@ -45,8 +45,8 @@ class UsageMapTests(unittest.TestCase):
     def test_surprise_blast_radius_is_high_and_slot_aware(self):
         face = self.usage['faces']['surprise']
         self.assertTrue(face['high'])
-        self.assertEqual(face['counts']['rows'], 32)
-        self.assertEqual(face['counts']['entries'], 73)
+        self.assertEqual(face['counts']['rows'], 30)
+        self.assertEqual(face['counts']['entries'], 61)
         self.assertEqual(face['counts']['clips'], 19)
         self.assertEqual(face['counts']['states'], 5)
         self.assertGreaterEqual(face['counts']['java_sites'], 46)
@@ -56,7 +56,7 @@ class UsageMapTests(unittest.TestCase):
 
         rc, out = run_tool('surprise')
         self.assertEqual(rc, 0)
-        self.assertIn('BLAST RADIUS [HIGH]: 1 face | 32 rows | 73 entries | 19 clips | 5 states', out)
+        self.assertIn('BLAST RADIUS [HIGH]: 1 face | 30 rows | 61 entries | 19 clips | 5 states', out)
         self.assertIn('WARNING: HIGH BLAST RADIUS', out)
         self.assertIn('derived dependents  afraid:eye, leak_startle:brow', out)
         self.assertIn(f'  mouth: {mouth}', out)
@@ -65,7 +65,7 @@ class UsageMapTests(unittest.TestCase):
         rc, out = run_tool('endure')
         self.assertEqual(rc, 0)
         for expected in ('activity:toilet.urge', 'ladder:scold.brace',
-                         'sad.heat_unmet', 'sad.pickup_under_load', 'sad.wound_ache'):
+                         'sad.dish_wait', 'sad.pickup_under_load', 'sad.wound_ache'):
             self.assertIn(expected, out)
 
     def test_shared_brow_tile_reports_both_parts(self):

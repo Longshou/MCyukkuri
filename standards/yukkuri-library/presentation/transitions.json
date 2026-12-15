@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "note": "Transition rules between shown faces (presentation/README.md, 过渡与强度): no sharp swing between strong feelings of opposite poles without a calmer bridge, no leap into an extreme from far below, a face held long enough to read, an emotion course's stage limiting the opposite pole. Read by scripts/check_presentation.py (ladders and data rows) and, exported into the runtime presentation_fit.json, by PresentationFit (where the face is shown it substitutes by step_down, rise.steps, min_hold and the bridge, and logs `[presentation] fit enforced`; what still misfits is traced as `[presentation] fit`). Intensities and tags are the faces' own (expressions/registry.json, vocabulary presentation/emotions.json). `ladders` are the face ladders (calming, the gate's rungs and floors, the course stages and recovery, scolds, hunger) read by FaceMood, FaceGate, CourseFaces and HungerFace through the runtime presentation_fit.json; check_presentation.py checks that every face is in the registry and every ladder step against the rules here.",
+  "note": "Transition rules between shown faces (presentation/README.md, 过渡与强度): no sharp swing between strong feelings of opposite poles without a calmer bridge, no leap into an extreme from far below, a face held long enough to read, an emotion course's stage limiting the opposite pole. Read by scripts/check_presentation.py (ladders and data rows) and, exported into the runtime presentation_fit.json, by PresentationFit (where the face is shown it holds by rise.steps, min_hold and the bridge, never replacing what a row authored, and logs `[presentation] fit enforced`; what still misfits is traced as `[presentation] fit`). Intensities and tags are the faces' own (expressions/registry.json, vocabulary presentation/emotions.json). `ladders` are the face ladders (calming, the gate's rungs and floors, the course stages and recovery, scolds, hunger) read by FaceMood, FaceGate, CourseFaces and HungerFace through the runtime presentation_fit.json; check_presentation.py checks that every face is in the registry and every ladder step against the rules here.",
   "cites": {
     "means": "the docs/PERFORMANCE_RULES.md entry each `[presentation] fit` reason checks, printed on the line as rule=<id> so the performance auditor and a fixer read the same rule",
     "reasons": {"scope": "E2", "cause": "E1/G3", "course": "T1/E7", "hold": "T3", "rise": "T2", "cross": "T1", "clip": "M1/M2/E3", "repeat": "M3"}
@@ -35,22 +35,21 @@
     "hold": 40
   },
   "cross": {
-    "means": "between a positive and a negative face where either is at least `from`, or leaving any negative face (including a state face without tears) for a positive one, within `window` ticks since that face was last seen, a bridge face must have shown: mixed or neutral pole, or either side's family, at most `bridge_max`, held at least `bridge_hold` ticks (cry <-> laugh must pass a calmer face); a negative face that is sudden may follow a positive one at once",
+    "means": "between a positive and a negative face where either is at least `from`, or leaving any negative face (including a state face without tears) for a positive one, within `window` ticks since that face was last seen, a bridge face must have shown: mixed or neutral pole, or either side's family, at most `bridge_max`, held at least `bridge_hold` ticks (cry <-> laugh must pass a calmer face); a negative face that is sudden may follow a positive one at once; where it is shown, a swing without one first shows `bridge` for `bridge_hold` ticks",
     "from": 3,
     "window": 200,
     "bridge_max": 2,
-    "bridge_hold": 20
+    "bridge_hold": 20,
+    "bridge": "neutral"
   },
   "gate": {
     "means": "FaceGate keeps a face from leaping far above the low the body was just in; a face with one of these tags is not held back by a low of this mood (FaceMood), because it is that feeling resolved in the body's favour: the triumph of the quarrel it was angry about",
     "resolves": {"ANGRY": ["gloat", "pride"]},
     "first_step": {"means": "after a hurt a good thing first shows plain or a small joy (PERFORMANCE_RULES T1): a face of this family at or below this intensity that the body's own reaction asks for passes the gate as the first step up; a stronger one still climbs the ladder", "family": "joy", "intensity": 1}
   },
-  "step_down": {
-    "means": "how a face that breaks a rule is replaced where it is shown (PresentationFit, `[presentation] fit enforced`): a face stronger than what the performance entry says is felt (its intensity), or a crying face for a cause none of its tags fits, steps down to the strongest face no stronger than both that carries the entry's tag, else one of its own family whose tags fit the cause, else `floor`; a face of `tears.families` from intensity `tears.from` cries (emotions.json sad levels); a leap into the extreme first shows its step (rise.steps) and a swing across poles first shows `bridge`",
-    "tears": {"families": ["sad", "bittersweet"], "from": 2},
-    "floor": "neutral",
-    "bridge": "neutral"
+  "entry": {
+    "means": "what a performance entry (moments.json performances: cause, tag, intensity) lets the rows it selects show, checked once by scripts/check_presentation.py and never replaced at runtime (the authored face is the shown face): every face of its default row is no stronger than the entry's intensity (a row a fact chose by `when` is that individual's own feeling and may be stronger), and a crying face (`tears`: these families from this intensity up) only for a cause one of its tags fits",
+    "tears": {"families": ["sad", "bittersweet"], "from": 2}
   },
   "course": {
     "means": "while an emotion course (mind/EmotionCourse) runs, a shown face of the opposite pole to the course's family may be at most `opposite_max` of its stage (-1: none at all); faces of the neutral and mixed poles always fit",

@@ -29,7 +29,7 @@ public final class Performances {
         String row = Moments.performanceRow(semantic, facts);
         if (!ExpressionClips.hasClip(body.assetId(), Moments.clip(row))) fallback(body, semantic, row, family);
         fit(body, semantic, row, family);
-        boolean shown = body.showPerformance(feeling(semantic, row), row, face(semantic, facts), facts.line(), facts.listener(),
+        boolean shown = body.showPerformance(semantic, row, face(semantic, facts), facts.line(), facts.listener(),
                 facts.onSpoken(), facts.priority(), speechDelay);
         TraceRecorder.performed(body, semantic, row, facts, shown);
         return shown;
@@ -69,14 +69,9 @@ public final class Performances {
         return YukkuriWorldData.get(level).affinity(body.getUUID(), party.getUUID()) >= BondLevels.AFFINITY_ATTACHED ? "friend" : "";
     }
 
-    /**
-     * The face the same facts select, for a beat or a log that names the face the performance declares before it may be refused: the
-     * row's opening face, stepped down to what the entry says is felt ({@link PresentationFit#cap}).
-     */
+    /** The face the same facts select, for a beat or a log that names the face the performance declares: the row's opening face as authored. */
     public static String face(String semantic, Facts facts) {
-        String row = Moments.performanceRow(semantic, facts);
-        return PresentationFit.cap(PresentationFit.RULES, Moments.face(row, 0, Moments.familyFace(Moments.performanceFamily(semantic))),
-                PresentationFit.feeling(PresentationFit.RULES, feeling(semantic, row)));
+        return Moments.face(Moments.performanceRow(semantic, facts), 0, Moments.familyFace(Moments.performanceFamily(semantic)));
     }
 
     /** The clip the same facts select, for a beat or a log that names the action the performance declares before it may be refused. */
@@ -84,23 +79,9 @@ public final class Performances {
         return Moments.clip(Moments.performanceRow(semantic, facts));
     }
 
-    /**
-     * The feeling key of a selected row ({@link PresentationFit#feeling}): the entry's classification describes its default row; a row a
-     * fact chose ({@code when}: a scared, a bold, a fled individual) is that individual's own feeling, so only its tears are checked.
-     */
-    private static String feeling(String semantic, String row) {
-        return row.equals(Moments.performanceDefault(semantic)) ? semantic : semantic + PresentationFit.CHOSEN;
-    }
-
     /** The `[presentation] fit` trace of the selected row against the entry's cause and the body's form and stage: log only. */
     private static void fit(YukkuriEntity body, String semantic, String row, String family) {
-        String authored = Moments.face(row, 0, Moments.familyFace(family));
-        var entry = PresentationFit.feeling(PresentationFit.RULES, feeling(semantic, row));
-        String shown = PresentationFit.cap(PresentationFit.RULES, authored, entry);
-        if (!shown.equals(authored))
-            GameplayLog.limited(body, "presentation", "cap:" + semantic, 200, "fit enforced reason=cause rule={} semantic={} row={} face={} shown={} entry={}",
-                    PresentationFit.RULES.cites().get("cause"), semantic, row, authored, shown, entry);
-        for (var misfit : PresentationFit.entry(PresentationFit.RULES, semantic, row, shown,
+        for (var misfit : PresentationFit.entry(PresentationFit.RULES, semantic, row, Moments.face(row, 0, Moments.familyFace(family)),
                 Moments.clip(row), body.assetId(), !body.isBaby()))
             GameplayLog.limited(body, "presentation", misfit.key(), 200, "fit {}", PresentationFit.line(PresentationFit.RULES, misfit));
     }

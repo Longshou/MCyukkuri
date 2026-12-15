@@ -226,7 +226,7 @@ public final class PresentationArbiter {
         if (e.getNavigation() instanceof YukkuriGroundNavigation nav) nav.observeFace(shown);
         for (var beat = noted.peek(); beat != null && (!bridging || now - beat.at() >= BEAT_WAIT); beat = noted.peek()) {
             noted.poll();
-            String declared = declared(e, beat.face());
+            String declared = beat.face();
             YukkuriEntity.FaceHold holder = shown.equals(declared) ? null : e.faceHold(shown, declared);
             GameplayLog.event(e, "choreo", "beat={} face={} line={} declared={}{}", beat.name(), shown, beat.line(), declared,
                     holder == null ? "" : " held_by=" + holder.source() + " held_face=" + holder.face());
@@ -373,10 +373,10 @@ public final class PresentationArbiter {
         boolean fresh = (!row.isEmpty() && clip.equals(Moments.clip(row)) && shownFace.equals(state.reactionFace())
                 && (e.getAnimationStartTick() == now && !Moments.loop(row) || !fitWatch.canCarry(rules, clip)))
                 || answering
-                || (!keepsake.isEmpty() && declared(e, keepsake).equals(shownFace))
-                || (!weather.isEmpty() && declared(e, weather).equals(shownFace))
-                || (!encounter.isEmpty() && declared(e, encounter).equals(shownFace))
-                || (!noted.isEmpty() && noted.stream().anyMatch(b -> declared(e, b.face()).equals(shownFace)))
+                || !keepsake.isEmpty() && keepsake.equals(shownFace)
+                || !weather.isEmpty() && weather.equals(shownFace)
+                || !encounter.isEmpty() && encounter.equals(shownFace)
+                || (!noted.isEmpty() && noted.stream().anyMatch(b -> b.face().equals(shownFace)))
                 // A moment that changed to a new clip whose authored face is the one asked for declares a new beat: the dance's smile
                 // is not held back to the face of the drift before it, while resuming an idle loop with no face is no beat.
                 || momentFresh && shownFace.equals(momentFace)
@@ -555,7 +555,7 @@ public final class PresentationArbiter {
         if (Behaviors.SELF_OFFER_GIVE.equals(e.getBehaviorId()))
             return physicalFace(from("row", e.offering().giveMoment(),
                     Moments.face(e.offering().giveMoment(), Math.max(0, e.level().getGameTime() - start) / 20f, e.offering().giveStartFace())));
-        String reaction=felt(e,state.reactionFace());
+        String reaction=state.reactionFace();
         if(!reaction.isEmpty()&&!angerOnFlight(e,reaction))return comfort(e,reaction(reaction));
         if(e.body().dying()){overrideNow=true;return physical("death");}
         String leakFace=e.mind().leakFace();
@@ -577,7 +577,7 @@ public final class PresentationArbiter {
         if(e.life().spicyTicks()>0)return physical("spicy");
         // A body chilled through shivers in its face from the second half of its exposure on, until it curls and freezes (T2).
         if(e.life().temperature().shivering())return physical("chilled");
-        String linger=felt(e,state.lingerFace());
+        String linger=state.lingerFace();
         if(!linger.isEmpty()&&!angerOnFlight(e,linger))return comfort(e,from("linger",state.reactionEvent(),linger));
         if (source.equals("water_distress")) {
             var phase = e.waterDistress().airbornePlunge() ? WaterDistress.Phase.IMPACT : e.waterDistress().phase();
@@ -697,28 +697,6 @@ public final class PresentationArbiter {
         var source = e.getLastDamageSource();
         return source != null && source.is(DamageTypes.MOB_ATTACK) && source.getDirectEntity() instanceof YukkuriEntity peer
                 && opponent.equals(peer.getUUID());
-    }
-
-    /** A beat's declared face as this body shows it: no stronger than the running entry says is felt. */
-    private String declared(YukkuriEntity e, String face) {
-        String semantic = state.reactionEntry();
-        if (!semantic.isEmpty()) face = PresentationFit.cap(PresentationFit.RULES, face, PresentationFit.feeling(PresentationFit.RULES, semantic));
-        return face;
-    }
-
-    /**
-     * A face of the reaction a performance entry chose, or of the hold it leaves, no stronger than what the entry says is felt
-     * (PresentationFit#cap): a row that wails over a lane given way shows the step it may.
-     */
-    private String felt(YukkuriEntity e, String face) {
-        String semantic = state.reactionEntry();
-        if (face.isEmpty() || semantic.isEmpty()) return face;
-        var entry = PresentationFit.feeling(PresentationFit.RULES, semantic);
-        String shown = PresentationFit.cap(PresentationFit.RULES, face, entry);
-        if (!shown.equals(face))
-            GameplayLog.limited(e, "presentation", "cap:" + semantic + "/" + face, 200, "fit enforced reason=cause rule={} semantic={} face={} shown={} entry={}",
-                    PresentationFit.RULES.cites().get("cause"), semantic, face, shown, entry);
-        return shown;
     }
 
     /** Whether a reaction face (or the hold it leaves) is what the body shows now, over any background state of the body. */

@@ -21,7 +21,7 @@
     "scripts/pose_client.py": "8d299431b59265a469c0e144cbb9c19b42159950",
     "scripts/pose_worker.cjs": "d7cd9dfe6a28b51376198f9533ef10c74dd9280d",
     "scripts/presentation_atoms_data.py": "650fc070c0023ae32f991a6af69223afb95bfcc2",
-    "scripts/presentation_fit.py": "1aaa9ceb0d955ac570898c8ba624cca0bbb7ddc1",
+    "scripts/presentation_fit.py": "2cc2d3495f0ae6f94754af393df3be751f832862",
     "scripts/preview_inventory.py": "19837579ed7046667940a9caff0aaf084b8526f9",
     "scripts/review_models.py": "213f5f99fdbb5a5a61db8668bfd09e1574b3e556",
     "scripts/runtime_face_library.py": "993a60c36f1a8a21b0d77008e5fc62d1dcf9b9a0",
