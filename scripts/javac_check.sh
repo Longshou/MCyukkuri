@@ -134,12 +134,13 @@ if [ -d "$W/src/test/java" ] && [ "$RC" = 0 ]; then
   # Tests run WITHOUT Minecraft on the classpath, like CI: a test that loads a Minecraft class fails here too.
   RC=$TRC
   if [ "$TRC" = 0 ]; then
+  (cd "$OUT-test" && find . -name '*.class' ! -name '*$*' | sed 's#^\./##; s#\.class$##; s#/#.#g' | while read -r c; do printf -- '-c\n%s\n' "$c"; done) > "$OUT.tclasses"
   "$JAVA" -Xmx3g -jar "$(mp "$JUNIT")" execute -cp "$(mp "$CLASSES");$(mp "$OUT-test");$(mp "$GSON");$(mp "$JOML");$(mp "$W/src/main/resources");$(mp "$W/src/test/resources")" \
-    --select-package io.github.longshou.mcyukkuri \
-    --details=tree --disable-banner --disable-ansi-colors 2>&1 | grep -aE "tests (successful|failed|found)|✘|\[X\]|expected|Exception" | head -30
+    @"$(mp "$OUT.tclasses")" \
+    --details=tree --disable-banner --disable-ansi-colors 2>&1 | grep -aE "tests (successful|failed|found)|✘|\[X\]|expected|Exception|Error|ClassNotFound|NoClassDefFound|LinkageError" | head -30
   RC=${PIPESTATUS[0]}
   fi
 fi
-rm -rf "$OUT" "$OUT-test" "$OUT.args" "$OUT.src" "$OUT.tsrc"
+rm -rf "$OUT" "$OUT-test" "$OUT.args" "$OUT.src" "$OUT.tsrc" "$OUT.tclasses"
 echo "javac exit=$RC"
 exit "$RC"

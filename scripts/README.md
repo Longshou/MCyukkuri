@@ -311,6 +311,7 @@
 |`test_smoke_expect.py`|AnyOf: one expectation entry satisfied…|
 |`test_smoke_flakes.py`|The flake ledger: reason normalization…|
 |`test_smoke_known.py`|Deliberate fixtures for the known-issue…|
+|`test_smoke_prune.py`|Unit tests for scripts/smoke_prune.py…|
 |`test_smoke_tiers.py`|The two tiers of a smoke run…|
 |`test_wiki_fandom.py`|Offline regressions for fandom cache…|
 <!-- script-index:end -->

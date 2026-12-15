@@ -67,16 +67,12 @@ BRAID_SWEEP_SOURCES = ('src/main/resources/assets/mcyukkuri/yukkuri/marisa.json'
                        'scripts/motion_braid_sweep.py')
 # The trees, exporters and hand-written Java of export.py's table (`export.table()` sources); test_gates checks the list
 # still covers every source. The gate is also selected by the exact input paths the stamps record (stamp_inputs), because
-# exporters hash Java and scripts the table does not name: pose_check compiles pose/ and motor/ sources, asset-index scans
-# src/main/java, and exporters import preview and script modules.
+# exporters hash Java and scripts the table does not name: pose_check compiles pose/ and motor/ sources and exporters
+# import preview and script modules.
 EXPORT_SOURCES = ('standards/', 'art/', 'wiki/hakkei-reference/', 'wiki/art-references/', 'preview/review/pose.js', 'scripts/export*',
-                  'scripts/asset_index.py', 'scripts/build_ecology_audio.py', 'scripts/build_player_entries.py',
-                  'scripts/check_architecture.py', 'scripts/check_face_fit.py', 'scripts/check_face_layers.py',
-                  'scripts/check_face_parts.py', 'scripts/check_presentation.py', 'scripts/check_prop_meshes.py',
-                  'scripts/face_fit_allow.json', 'scripts/face_parts_allow.json', 'scripts/motion_braid_sweep.py',
-                  'scripts/motion_compile_cache.py', 'scripts/placement_fit.py', 'scripts/presentation_fit.py',
-                  'scripts/presentation_unified_allow.json',
-                  'scripts/prop_mesh_allow.json', 'scripts/rounded_wound_surface.cjs',
+                  'scripts/build_ecology_audio.py', 'scripts/check_face_parts.py', 'scripts/face_parts_allow.json',
+                  'scripts/motion_braid_sweep.py', 'scripts/motion_compile_cache.py', 'scripts/placement_fit.py',
+                  'scripts/presentation_fit.py', 'scripts/rounded_wound_surface.cjs',
                   'src/main/java/io/github/longshou/mcyukkuri/body/BodyCavity.java',
                   'src/main/java/io/github/longshou/mcyukkuri/body/BodyLife.java',
                   'src/main/java/io/github/longshou/mcyukkuri/body/BodySigns.java',
@@ -84,11 +80,18 @@ EXPORT_SOURCES = ('standards/', 'art/', 'wiki/hakkei-reference/', 'wiki/art-refe
                   'src/main/java/io/github/longshou/mcyukkuri/body/InjuryModel.java',
                   'src/main/java/io/github/longshou/mcyukkuri/client/ShelterRenderer.java',
                   'src/main/java/io/github/longshou/mcyukkuri/interaction/OperationLife.java',
-                  'src/main/java/io/github/longshou/mcyukkuri/pose/Skin.java',
                   'src/main/resources/assets/mcyukkuri/sounds/voice/', 'src/main/resources/assets/mcyukkuri/textures/emote/',
                   'src/main/resources/assets/mcyukkuri/textures/entity/', 'src/main/resources/assets/mcyukkuri/textures/props/',
                   'src/main/resources/assets/mcyukkuri/yukkuri/', 'src/main/resources/assets/mcyukkuri/yukkuri_presentation/',
                   'src/main/resources/assets/mcyukkuri/yukkuri_props/')
+ASSET_INDEX_SOURCES = ('standards/yukkuri-library/presentation/', 'standards/yukkuri-library/expressions/registry.json',
+                       'standards/yukkuri-library/motions/variants/lore/recipe.json', 'standards/yukkuri-library/motions/tiers.json',
+                       'src/main/resources/assets/mcyukkuri/yukkuri/', 'src/main/resources/assets/mcyukkuri/yukkuri_presentation/',
+                       'src/main/resources/assets/mcyukkuri/textures/emote/emotes.json', 'scripts/asset_index.py',
+                       'scripts/build_player_entries.py', 'scripts/museum_scenarios.py')
+STEM_GROWTH_SOURCES = ('art/props/family-life/', 'standards/yukkuri-v1/components/common/stem.json',
+                       'standards/yukkuri-v1/profiles/growth.json', 'standards/yukkuri-library/drafts/remains/recipe.json',
+                       'standards/yukkuri-library/interactions/marisa-hat-vessel/geometry.json')
 
 
 @dataclass(frozen=True)
@@ -144,6 +147,15 @@ GATES = (
          'the face-part palette, stroke, size, mirroring and alpha standard'),
     Gate('braid-sweep', BRAID_SWEEP_SOURCES, ('{py}', 'scripts/motion_braid_sweep.py', '--check'), 'both',
          'the generated Marisa braid sweep matches its model, motion-correction and placement-fit inputs'),
+    Gate('asset-index', ASSET_INDEX_SOURCES, ('{py}', 'scripts/asset_index.py', '--check'), 'land',
+         'every face, clip, presentation row, entry and showcase is named once in names.json with no dangling reference',
+         ignore=('**/*.md',)),
+    Gate('library-validation', ('standards/yukkuri-library/',), ('{py}', 'standards/yukkuri-library/validate.py', '--check'), 'land',
+         'library source reuse, reference-only composition, coverage and character atlas bindings',
+         ignore=('**/*.md',), needs=('standards/yukkuri-library/body-standard', 'standards/yukkuri-library/provenance')),
+    Gate('stem-growth', STEM_GROWTH_SOURCES, ('{py}', 'art/props/family-life/stem_growth.py', '--check'), 'land',
+         'growing and withered stem geometry clearance check',
+         ignore=('**/*.md',), needs=('art/props/family-life', 'standards/yukkuri-v1')),
     Gate('export-check', EXPORT_SOURCES, ('{py}', 'scripts/export.py', '--check'), 'land',
          'every exported output still matches the stamp of its exporter, inputs and arguments (about 8 s); land runs it itself and re-verifies STALE stamps',
          ignore=('**/*.md',), needs=('art/source', 'standards/yukkuri-library/body-standard'), traces=True),
@@ -179,13 +191,13 @@ PY_TEST_EXTRA = {
     'test_motion_diff.py': ('scripts/motion_gate.py',),
     'test_smoke_known.py': ('scripts/smoke_checks.py',),
 }
-# CI runs only the tests listed here: each passed on a sparse checkout (src, scripts and the small standards dirs build.yml
+# CI runs only the tests listed here: each passed on a sparse checkout (src, scripts and the small standards dirs python-gates.yml
 # fetches) and has no Windows path, Blender, game runtime, built workbench or machine-local tool. A new test defaults to
 # land only; add it here after running it in such a checkout.
 PY_TEST_CI = ('test_build_script_index.py', 'test_capture_readout.py', 'test_face_layers.py', 'test_face_parts.py',
               'test_gates.py', 'test_moments.py', 'test_motion_diff.py', 'test_museum_scenarios.py',
               'test_presentation.py', 'test_prop_mesh_lint.py', 'test_smoke_end_post.py', 'test_smoke_known.py',
-              'test_wiki_fandom.py')
+              'test_smoke_prune.py', 'test_wiki_fandom.py')
 PY_TEST_OFF = {
     'test_player.py': 'needs the preview workbench built by scripts/build_preview_hub.py',
     'test_preview_hub.py': 'needs the preview workbench built by scripts/build_preview_hub.py',

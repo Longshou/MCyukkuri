@@ -30,7 +30,7 @@ import subprocess
 import sys
 import time
 from export_registry import load as read, save as write, shared_checkout
-from export_stamps import (READONLY_ROWS, RepoSnapshot, STAMP_DIR, check_stamp, load_trace,
+from export_stamps import (RepoSnapshot, STAMP_DIR, check_stamp, load_trace,
                            stamp_path, trace_environment, trace_folder, write_stamp)
 import headless_server as server
 
@@ -48,7 +48,6 @@ def exporter(ident, path, sources, deps=(), check=('--check',), args=(), note=''
 
 
 TABLE = [
-    exporter('library-validation', 'standards/yukkuri-library/validate.py', ['standards/yukkuri-library/']),
     exporter('rounded', 'scripts/export_rounded_runtime.py', ['standards/yukkuri-library/body-standard/'], check=None),
     exporter('placement-fit', 'scripts/export_placement_fit.cjs', ['standards/yukkuri-library/presentation/placement-fit/', 'src/main/resources/assets/mcyukkuri/yukkuri/', 'standards/yukkuri-library/subspecies/rare-forms/recipe.json']),
     exporter('motion-corrections', 'scripts/export_motion_corrections.py', ['standards/yukkuri-library/motions/', 'art/source/motion-corrections/',
@@ -121,34 +120,6 @@ TABLE = [
         'src/main/resources/assets/mcyukkuri/textures/emote/emotes.json'], ['ecology-expressions']),
     exporter('ecology-audio', 'scripts/build_ecology_audio.py', ['art/audio/ecology/']),
     exporter('house-ecology', 'art/source/house-ecology-presentation/build.mjs', ['art/source/house-ecology-presentation/']),
-    exporter('prop-mesh-lint', 'scripts/check_prop_meshes.py', [
-        'src/main/resources/assets/mcyukkuri/yukkuri_props/', 'src/main/resources/assets/mcyukkuri/textures/props/',
-        'scripts/prop_mesh_allow.json',
-    ], check=(), args=('--check',), note='Read-only mesh lint for UV boundaries, coplanar overlaps and ground/neighbour planes.'),
-    exporter('face-fit', 'scripts/check_face_fit.py', [
-        'standards/yukkuri-library/motions/variants/lore/recipe.json', 'standards/yukkuri-library/interactions/toilet-contact/recipe.json',
-        'standards/yukkuri-library/presentation/moments.json', 'standards/yukkuri-library/presentation/expressions.json',
-        'standards/yukkuri-library/expressions/', 'standards/yukkuri-library/components/common/face.json', 'scripts/face_fit_allow.json',
-    ], check=(), args=('--check',), note='Read-only face timing and eye-anchor lint for clip and presentation face timelines (FACE-MOTION.md).'),
-    exporter('presentation-data', 'scripts/check_presentation.py', [
-        'standards/yukkuri-library/presentation/', 'standards/yukkuri-library/expressions/registry.json',
-        'standards/yukkuri-library/motions/variants/lore/recipe.json', 'src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json',
-        'standards/yukkuri-library/motions/tiers.json', 'src/main/java/', 'scripts/presentation_unified_allow.json', 'scripts/presentation_fit.py',
-    ], check=(), args=('--check',), note='Read-only presentation atom check: face family/rung, clip requires/base, hold bands, selector reachability, coverage by tier and the classification gate (presentation/README.md).'),
-    exporter('asset-index', 'scripts/asset_index.py', [
-        'standards/yukkuri-library/presentation/', 'standards/yukkuri-library/expressions/registry.json',
-        'standards/yukkuri-library/motions/variants/lore/recipe.json', 'standards/yukkuri-library/motions/tiers.json',
-        'src/main/resources/assets/mcyukkuri/yukkuri/', 'src/main/resources/assets/mcyukkuri/yukkuri_presentation/',
-        'src/main/resources/assets/mcyukkuri/textures/emote/emotes.json', 'src/main/java/', 'scripts/build_player_entries.py',
-    ], check=(), args=('--check',), note='Read-only asset index: every face, clip, presentation row, entry and showcase named once in presentation/names.json, no dangling reference.'),
-    exporter('presentation-literal', 'scripts/check_architecture.py', [
-        'src/main/java/', 'scripts/presentation_unified_allow.json',
-    ], check=(), args=('--only', 'presentation-literal', '--check'), note='Read-only: Java writes no new face, tick count or tier into a reaction call, face provider or YukkuriAction constant.'),
-    exporter('face-layer-lint', 'scripts/check_face_layers.py', [
-        'src/main/resources/assets/mcyukkuri/yukkuri/', 'src/main/resources/assets/mcyukkuri/textures/entity/',
-        'src/main/resources/assets/mcyukkuri/yukkuri_presentation/face_library.json',
-        'src/main/java/io/github/longshou/mcyukkuri/pose/Skin.java',
-    ], check=(), args=('--check',), note='Read-only lint: no two face slots of an expression draw ink on one depth (eye/tear z-fighting).'),
 ]
 
 # Package-local authoring commands: kept in their source directories. These have no
@@ -210,15 +181,6 @@ TABLE += [exporter('source:'+p, p, [Path(p).parent.as_posix()+'/']) for p in [
       ('wear', 'supplies', 'large_nests')],
     'standards/yukkuri-library/drafts/body-marks/hair-wounds/select_runtime.py',
 ]]
-# The growing stem and the stem kept on remains: read-only clearance check of their shared geometry.
-STEM_GROWTH = 'art/props/family-life/stem_growth.py'
-TABLE.append(exporter('source:'+STEM_GROWTH, STEM_GROWTH, ['art/props/family-life/', 'standards/yukkuri-v1/components/common/stem.json',
-             'standards/yukkuri-v1/profiles/growth.json',
-             'standards/yukkuri-library/drafts/remains/recipe.json', 'src/main/resources/assets/mcyukkuri/yukkuri/',
-             'src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json',
-             'standards/yukkuri-library/motions/variants/lore/preview.py',
-             'standards/yukkuri-library/interactions/marisa-hat-vessel/geometry.json'],
-             note='Clearance check only; writes nothing.'))
 # Menu and shop GUI atlas: its grade chips read the locked badge palettes.
 SHOP_UI = 'art/props/ui/author_shop_ui.py'
 TABLE.append(exporter('source:'+SHOP_UI, SHOP_UI, ['art/props/ui/', 'art/props/badges/author_badges.py', 'art/props/badges/badge_handbook.png'],
@@ -249,8 +211,8 @@ LORE_EXPORTED = (PRESENTATION_ROOT+'motion_corrections.json', PRESENTATION_ROOT+
                  'art/source/motion-corrections/manifest.json')
 # Generated files each exporter writes, relative to the repository root; a trailing '/' covers a directory.
 # `export.py` owns this map so `pkg.py land` can tell an exporter-written conflict (take main's side, re-run these
-# and stage the fresh output) from a hand-edited one (stop). Authoring commands without a read-only check and the
-# read-only linters write nothing they own here; their conflicts, and every source file, still stop the landing for a person.
+# and stage the fresh output) from a hand-edited one (stop). Authoring commands without a read-only check write nothing
+# they own here; their conflicts, and every source file, still stop the landing for a person.
 OUTPUTS = {
     'registries': ('art/runtime-sources.json', 'art/catalog.json'),
     'rounded': ('art/source/rounded-runtime/', ASSET_ROOT+'yukkuri/', ASSET_ROOT+'textures/entity/',
@@ -360,16 +322,6 @@ SOURCE_ORDER = {
     'placement-fit': ['standards/yukkuri-library/body-standard/build.py'],
     'motion-corrections': ['standards/yukkuri-library/interactions/marisa-hat-vessel/build.py',
                            'standards/yukkuri-library/interactions/aquatic-marisa-hat/export.py'],
-    'prop-mesh-lint': [
-        'standards/yukkuri-library/drafts/playgrounds/build.py',
-        'standards/yukkuri-library/drafts/care-props/build.py',
-        'standards/yukkuri-library/drafts/care-expansion/build.py',
-        'standards/yukkuri-library/drafts/consumables/build.py',
-        'standards/yukkuri-library/drafts/care-props/large_nests.py',
-        'standards/yukkuri-library/ecology/wild-shelters/build.py',
-        'art/props/junk-headwear/build.py',
-        'art/props/predators/build.py',
-    ],
 }
 for row in TABLE:
     row['after'] = ['source:'+p for p in SOURCE_ORDER.get(row['id'], [])]
@@ -533,10 +485,6 @@ def table():
             row['auto'] = False  # historical recipe refuses the selected rounded models
         if row['id'] == 'ecology-audio':
             row['pythonpath'] = '.local/python-audio'
-        if row['id'] == 'prop-mesh-lint':
-            row['after'] += ['peripheral-assets', 'living-assets', 'family-assets', 'house-assets']
-        if row['id'] == 'face-layer-lint':
-            row['after'] += MODEL_OWNERS+['ecology-expressions']
         if row['id'] in INPUT_LEDGERS:
             row['input_ledger'] = INPUT_LEDGERS[row['id']]
             row['sources'] += list(read(ROOT/row['input_ledger'])['inputs'])
@@ -664,14 +612,13 @@ def town_authors(directory):
 
 def run(row, check, logs):
     start = time.monotonic()
-    effective_check = check or row['id'] in READONLY_ROWS
     if check and row['check'] is None:
         status, detail = 'NO CHECK', row['note'] or 'Exporter has no read-only check.'
     elif not (ROOT/row['path']).is_file():
         status, detail = 'MISSING', row['path']
     else:
         command = [sys.executable if row['path'].endswith('.py') else 'node', row['path'], *row['args']]
-        if effective_check and row['check']:
+        if check and row['check']:
             command += list(row['check'])
         logs.mkdir(parents=True, exist_ok=True)
         log = logs/(re.sub(r'[^a-zA-Z0-9_-]', '_', row['id'])+'.log')
@@ -861,11 +808,9 @@ def main():
             if result['status'] == 'PASS':
                 _stamp_after_pass(rows, row, snap, logs, stamped)
         else:
-            is_readonly_row = row['id'] in READONLY_ROWS
-            before = None if is_readonly_row else prepare_export(ROOT)
+            before = prepare_export(ROOT)
             result = run(row, False, logs)
-            if not is_readonly_row:
-                finish_export(ROOT, before)
+            finish_export(ROOT, before)
             if result['status'] == 'PASS':
                 snap.refresh()
                 _stamp_after_pass(rows, row, snap, logs, stamped)
