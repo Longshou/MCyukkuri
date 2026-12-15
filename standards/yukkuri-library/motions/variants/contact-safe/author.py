@@ -21,6 +21,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import braid_chain
 
 LIBRARY = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(LIBRARY))
+from motion_library import align, sample, sequence, splice
 TEXTURES = LIBRARY.parents[1]/'src/main/resources/assets/mcyukkuri/textures/entity'
 
 
@@ -93,17 +95,8 @@ def state(action, t, duration, cfg, height, angle, shape='standard'):
         else:
             s = math.sin(math.pi*(q-.8)/.2)**2
             scale = [1+.06*s, 1-.09*s, 1+.035*s]
-    elif action == 'exercise_all':
-        if t < 2.4:
-            return state('exercise_vertical', t, 2.4, cfg, height, angle)
-        if t < 4.8:
-            return state('side_bend', t-2.4, 2.4, cfg, height, angle)
-        if t < 7.2:
-            rotation[1] = 18*math.sin(2*math.pi*(t-4.8)/2.4)**3
-        elif t < 10.4:
-            return state('hop', (t-7.2) % cfg['hop_seconds'], cfg['hop_seconds'], cfg, height, angle)
-        elif t < 13.6:
-            return state('puff', t-10.4, cfg['exercise_all_puff_seconds'], cfg, height, angle, shape)
+    elif action == 'twist':
+        rotation[1] = 18*math.sin(2*math.pi*t/duration)**3
     return scale, rotation, lift
 
 
@@ -166,6 +159,23 @@ def support_points(model, folded=()):
     return np.unique(np.array(points), axis=0)
 
 
+def tracks(channels):
+    return [{'bone': b, 'channel': ch, 'keys': k} for (b, ch), k in channels.items()]
+
+
+def close_loops(model, clips):
+    """Close the final tracks, including inherited model loops only when they need an override."""
+    for name, clip in (model['clips'] | clips).items():
+        if not clip['loop']: continue
+        tracks = []
+        for tr in clip['tracks']:
+            keys = tr['keys']
+            closed = align(keys, keys[0][1:], clip['duration'])
+            tracks.append(tr if closed is keys else dict(tr, keys=closed))
+        if tracks != clip['tracks']:
+            clips[name] = dict(clip, tracks=tracks)
+
+
 def compile_revision(model, cfg, cache=None):
     names = {b['name']: i for i, b in enumerate(model['bones'])}
     root = names['root']; pivot = model['bones'][root]['pivot']
@@ -198,6 +208,19 @@ def compile_revision(model, cfg, cache=None):
     if cfg.get('lore'):
         lore_cfg = json.loads((LIBRARY/cfg['lore']).read_text(encoding='utf-8'))
         lore = runpy.run_path(str((LIBRARY/cfg['lore']).parent/'author.py'))
+
+    def body_tracks(action, duration):
+        step = cfg['puff']['sample_seconds'] if action == 'puff' else cfg['sample_seconds']
+        count = math.ceil(duration/step)
+        keys = {c: [] for c in ['position', 'rotation', 'scale']}
+        times = [duration*i/count for i in range(count+1)]
+        for t in times:
+            scale, rot, lift = state(action, t, duration, cfg, height, angle, shape)
+            pos_ = [0, ground(scale, rot)+lift, 0]
+            for c, value in (('position', pos_), ('rotation', rot), ('scale', scale)):
+                keys[c].append([round(t, 8), *[round(x, 7) for x in value]])
+        return times, [{'bone': root, 'channel': ch, 'keys': k} for ch, k in keys.items()]
+
     result = {}
     for action in cfg['actions']:
         if cache:
@@ -209,17 +232,8 @@ def compile_revision(model, cfg, cache=None):
                 result[action] = saved
                 continue
         duration = {'hop': cfg['hop_seconds'], 'puff': cfg['puff_seconds']}.get(action) or model['clips'][action]['duration']
-        step = cfg['puff']['sample_seconds'] if action == 'puff' else cfg['sample_seconds']
-        count = math.ceil(duration/step)
-        keys = {c: [] for c in ['position', 'rotation', 'scale']}
-        times = [duration*i/count for i in range(count+1)]
-        for t in times:
-            scale, rot, lift = state(action, t, duration, cfg, height, angle, shape)
-            pos_ = [0, ground(scale, rot)+lift, 0]
-            for c, value in [('position', pos_), ('rotation', rot), ('scale', scale)]:
-                keys[c].append([round(t, 8), *[round(x, 7) for x in value]])
-        clip = {'duration': duration, 'loop': model['clips'][action]['loop'],
-                'tracks': [{'bone': root, 'channel': c, 'keys': k} for c, k in keys.items()]}
+        times, curves = body_tracks(action, duration)
+        clip = {'duration': duration, 'loop': model['clips'][action]['loop'], 'tracks': curves}
         if action == 'puff' and lore and cfg['puff'].get('hair_chain_keys'):
             hc = cfg['puff']['hair_chain_keys']
             if model['id'] not in hc.get('exclude', ()) and lore['appendage_group'](model, 'hand_right')[1] == 'braid_chain':
@@ -234,9 +248,8 @@ def compile_revision(model, cfg, cache=None):
                 lore['appendage_gate'](model, 'puff', times, clip['tracks'], c_hc, height, lore['TOOLS']['palette'])
         elif action == 'puff' and lore and cfg['puff'].get('display'):
             clip['tracks'] += lore['flourish_tracks'](model, 'puff', times, lore_cfg, {'display': cfg['puff']['display']})
-        if action in ('puff', 'exercise_all'):
-            start, span = (0, duration) if action == 'puff' else (10.4, cfg['exercise_all_puff_seconds'])
-            clip['expression_spans'] = puff_faces(cfg, model['id'], start, span)
+        if action == 'puff':
+            clip['expression_spans'] = puff_faces(cfg, model['id'], 0, duration)
             clip['expression_yield'] = cfg['puff']['expression_yield']
         result[action] = clip
         if cache:
@@ -251,6 +264,32 @@ def compile_revision(model, cfg, cache=None):
             lore['BRAID_KEYS']['authored'](lore['variant'](lore['resolve'](lore_cfg['clips'], a), model['id']))
             or 'hair_chain_keys' in lore['variant'](lore['resolve'](lore_cfg['clips'], a), model['id']))
         cfg = dict(cfg, braid_follow=dict(cfg['braid_follow'], actions=[a for a in cfg['braid_follow']['actions']+lore_cfg['braid_follow'] if a not in owned and not keyed(a)]))
+    rest = {(t['bone'], t['channel']): t['keys'][0][1:] for t in model['clips']['idle']['tracks']}
+    for name, recipe in cfg['sequences'].items():
+        parts, faces, yields = [], [], []
+        start = 0
+        for action, span, gap in sequence(recipe['sequence']):
+            if span and (action in cfg['actions'] or action in ('twist', 'idle')):
+                build = lambda: body_tracks(action, span)[1]
+                curves = cache.memo('segment', action, span, build) if cache else build()
+                channels = {(root, t['channel']): t['keys'] for t in curves}
+                if action == 'puff':
+                    faces.extend(puff_faces(cfg, model['id'], start, span))
+                    yields.extend(cfg['puff']['expression_yield'])
+            else:
+                source = result.get(action) or model['clips'][action]
+                span = span or source['duration']
+                rate = span/source['duration']
+                channels = {(t['bone'], t['channel']): [[round(x*rate, 8), *v] for x, *v in t['keys']] for t in source['tracks']}
+                # A standalone clip may hold its last face long past its duration.
+                faces.extend([round(start+a*rate, 6), round(start+min(span, b*rate), 6), f]
+                             for a, b, f in source.get('expression_spans', ()) if a < source['duration'])
+                yields.extend(source.get('expression_yield', ()))
+            parts.append((span, gap, channels))
+            start = round(start+span+gap, 8)
+        result[name] = dict(duration=start, loop=recipe['loop'], tracks=tracks(splice(parts, recipe['loop'], rest)))
+        if faces:
+            result[name].update(expression_spans=faces, expression_yield=list(dict.fromkeys(yields)))
     if cache:
         # Each follow consumes exactly one clip; preserve the original list order
         # (including repeated actions) and the single final update of result.
@@ -266,6 +305,7 @@ def compile_revision(model, cfg, cache=None):
     else:
         result.update(braid_follow(model, cfg, result))
         result = finish_chain(model, cfg, result, owned)
+    close_loops(model, result)
     return {'bone_names': [b['name'] for b in model['bones']], 'clips': result,
             'body_height': height, 'hop_height': height*cfg['hop_height_body_ratio']}
 
@@ -298,6 +338,32 @@ def finish_chain(model, cfg, clips, owned):
 
 
 # ---------------------------------------------------- single braid follow (v8)
+def euler(r):
+    x, y, z = np.radians(r)
+    cx, sx, cy, sy, cz, sz = np.cos(x), np.sin(x), np.cos(y), np.sin(y), np.cos(z), np.sin(z)
+    return np.array([[cz*cy, cz*sy*sx-sz*cx, cz*sy*cx+sz*sx], [sz*cy, sz*sy*sx+cz*cx, sz*sy*cx-cz*sx], [-sy, cy*sx, cy*cx]])
+
+
+def frame(model, clip, t):
+    pose = {}
+    for tr in clip['tracks']:
+        pose.setdefault(tr['bone'], {})[tr['channel']] = sample(tr['keys'], t)
+    mats = []
+    for i, b in enumerate(model['bones']):
+        p = pose.get(i, {}); m = np.eye(4); s = np.array(p.get('scale', [1, 1, 1]))
+        m[:3, :3] = euler(p.get('rotation', [0, 0, 0]))*s; pv = np.array(b['pivot'])
+        m[:3, 3] = pv+np.array(p.get('position', [0, 0, 0]))-m[:3, :3]@pv
+        mats.append(mats[b['parent']]@m if b['parent'] >= 0 else m)
+    return pose, np.array(mats)
+
+
+def held(values, k, loop):
+    v = np.array(values); m = len(v)
+    idx = lambda j: j % (m-1) if loop else min(max(j, 0), m-1)
+    peak = np.array([max(v[idx(j+o)] for o in range(-k, k+1)) for j in range(m)])
+    return [float(np.mean([peak[idx(j+o)] for o in range(-k, k+1)])) for j in range(m)]
+
+
 def braid_follow(model, cfg, corrected=None):
     """Base clips plus rotation tracks for Marisa's single braid (hand_right).
 
@@ -328,31 +394,6 @@ def braid_follow(model, cfg, corrected=None):
     tri = np.arange(skin['start'], skin['start']+skin['count']).reshape(-1, 3)
     points = np.unique(np.round(V[braid], 4), axis=0)
 
-    def euler(r):
-        x, y, z = np.radians(r)
-        cx, sx, cy, sy, cz, sz = np.cos(x), np.sin(x), np.cos(y), np.sin(y), np.cos(z), np.sin(z)
-        return np.array([[cz*cy, cz*sy*sx-sz*cx, cz*sy*cx+sz*sx], [sz*cy, sz*sy*sx+cz*cx, sz*sy*cx-cz*sx], [-sy, cy*sx, cy*cx]])
-
-    def value(keys, t):
-        if t <= keys[0][0]: return keys[0][1:]
-        for a, b in zip(keys, keys[1:]):
-            if t <= b[0]:
-                q = (t-a[0])/(b[0]-a[0]) if b[0] > a[0] else 0
-                return [x+(y-x)*q for x, y in zip(a[1:], b[1:])]
-        return keys[-1][1:]
-
-    def frame(clip, t):
-        pose = {}
-        for tr in clip['tracks']:
-            pose.setdefault(tr['bone'], {})[tr['channel']] = value(tr['keys'], t)
-        mats = []
-        for i, b in enumerate(model['bones']):
-            p = pose.get(i, {}); m = np.eye(4); s = np.array(p.get('scale', [1, 1, 1]))
-            m[:3, :3] = euler(p.get('rotation', [0, 0, 0]))*s; pv = np.array(b['pivot'])
-            m[:3, 3] = pv+np.array(p.get('position', [0, 0, 0]))-m[:3, :3]@pv
-            mats.append(mats[b['parent']]@m if b['parent'] >= 0 else m)
-        return pose, np.array(mats)
-
     def skin_at(mats):
         hv = np.c_[V, np.ones(len(V))]; a, b, q = W[:, 0].astype(int), W[:, 1].astype(int), W[:, 2:3]
         pa = np.einsum('nij,nj->ni', mats[a], hv)[:, :3]; pb = np.einsum('nij,nj->ni', mats[b], hv)[:, :3]
@@ -368,7 +409,7 @@ def braid_follow(model, cfg, corrected=None):
         R = euler([0, y, z]); local = (points-pivot)@R.T+pivot
         return (mats[parent]@np.c_[local, np.ones(len(local))].T).T[:, :3]
 
-    rest_pose, rest_mats = frame(model['clips']['idle'], 0)
+    rest_pose, rest_mats = frame(model, model['clips']['idle'], 0)
     rest_skin = skin_at(rest_mats); probe = (rest_skin[:, 1]-rest_skin[:, 0]).sum(0)
     # Orient faces outward once, from the rest pose.
     nn = np.cross(rest_skin[:, 1]-rest_skin[:, 0], rest_skin[:, 2]-rest_skin[:, 0]); cc = rest_skin.mean(1)
@@ -384,7 +425,7 @@ def braid_follow(model, cfg, corrected=None):
         count = math.ceil(clip['duration']/spec['sample_seconds']); times = [clip['duration']*i/count for i in range(count+1)]
         ys, zs = [], []
         for t in times:
-            pose, mats = frame(clip, t)
+            pose, mats = frame(model, clip, t)
             twist = [pose.get(i, {}).get('rotation', [0, 0, 0])[1] for i, y in slices if span[0] <= y <= span[1]]
             y = float(np.mean(twist)) if twist else 0.0
             T = skin_at(mats); z = 0.0
@@ -398,14 +439,8 @@ def braid_follow(model, cfg, corrected=None):
         # The splay is held while the lagging braid chain (braid_chain.follow) passes the same twist.
         chain = braid_chain.chain(names); lag = braid_chain.phase(cfg['braid_chain'], len(chain)-1) if chain else 0
         k = max(1, round((spec['smooth_seconds']+lag)/spec['sample_seconds']))
-        def held(values):
-            v = np.array(values); m = len(v)
-            idx = lambda j: j % (m-1) if clip['loop'] else min(max(j, 0), m-1)
-            peak = np.array([max(v[idx(j+o)] for o in range(-k, k+1)) for j in range(m)])
-            return [float(np.mean([peak[idx(j+o)] for o in range(-k, k+1)])) for j in range(m)]
-        zs = held(zs)
+        zs = held(zs, k, clip['loop'])
         keys = [[round(t, 8), 0, round(y, 5), round(z, 5)] for t, y, z in zip(times, ys, zs)]
-        if clip['loop']: keys[-1][2:] = keys[0][2:]
         out[action] = dict(clip, tracks=[tr for tr in clip['tracks'] if tr['bone'] != hand]+[{'bone': hand, 'channel': 'rotation', 'keys': keys}])
     return out
 
@@ -423,19 +458,6 @@ def _hair_follow(model, cfg, corrected=None):
     actions = cfg.get('braid_follow', {}).get('actions', [])
     if not hf or not actions or model.get('house'):
         return {}
-
-    def euler(r):
-        x, y, z = np.radians(r)
-        cx, sx, cy, sy, cz, sz = math.cos(x), math.sin(x), math.cos(y), math.sin(y), math.cos(z), math.sin(z)
-        return np.array([[cz*cy, cz*sy*sx-sz*cx, cz*sy*cx+sz*sx], [sz*cy, sz*sy*sx+cz*cx, sz*sy*cx-cz*sx], [-sy, cy*sx, cy*cx]])
-
-    def value(keys, t):
-        if t <= keys[0][0]: return keys[0][1:]
-        for a, b in zip(keys, keys[1:]):
-            if t <= b[0]:
-                q = (t-a[0])/(b[0]-a[0]) if b[0] > a[0] else 0
-                return [x+(y-x)*q for x, y in zip(a[1:], b[1:])]
-        return keys[-1][1:]
 
     def skin_meta(T):
         A, B, C = T[:, 0], T[:, 1], T[:, 2]
@@ -549,23 +571,11 @@ def _hair_follow(model, cfg, corrected=None):
     wa_skin, wb_skin, wq_skin = prep['wa_skin'], prep['wb_skin'], prep['wq_skin']
     rest_ctr, rest_n, root_idx, root_pivot, slices = prep['rest_ctr'], prep['rest_n'], prep['root'], prep['root_pivot'], prep['slices']
 
-    def frame_full(clip, t):
-        pose = {}
-        for tr in clip['tracks']:
-            pose.setdefault(tr['bone'], {})[tr['channel']] = value(tr['keys'], t)
-        mats = []
-        for i, b in enumerate(model['bones']):
-            p = pose.get(i, {}); m = np.eye(4); s = np.array(p.get('scale', [1, 1, 1]))
-            m[:3, :3] = euler(p.get('rotation', [0, 0, 0]))*s; pv = np.array(b['pivot'])
-            m[:3, 3] = pv+np.array(p.get('position', [0, 0, 0]))-m[:3, :3]@pv
-            mats.append(mats[b['parent']]@m if b['parent'] >= 0 else m)
-        return pose, np.array(mats)
-
     def frame_root_only(clip, t):
         p = {}
         for tr in clip['tracks']:
             if tr['bone'] == root_idx:
-                p[tr['channel']] = value(tr['keys'], t)
+                p[tr['channel']] = sample(tr['keys'], t)
         m = np.eye(4); s = np.array(p.get('scale', [1, 1, 1]))
         m[:3, :3] = euler(p.get('rotation', [0, 0, 0]))*s
         m[:3, 3] = root_pivot + np.array(p.get('position', [0, 0, 0])) - m[:3, :3]@root_pivot
@@ -628,7 +638,7 @@ def _hair_follow(model, cfg, corrected=None):
         if root_only:
             root_mats = [frame_root_only(clip, t) for t in times]
         else:
-            frames = [frame_full(clip, t) for t in times]
+            frames = [frame(model, clip, t) for t in times]
             skins = [skin_meta(skin_at(mats)) for _, mats in frames]
         new_tracks = []
         replaced_bones = set()
@@ -703,24 +713,17 @@ def _hair_follow(model, cfg, corrected=None):
             if max(zs) < 1 and max(abs(v) for v in ys) < 1 and max(drapes) < 1:
                 continue
             k = max(1, round((hf['smooth_seconds']+sinfo['lag'])/hf['sample_seconds']))
-            def held(values):
-                v = np.array(values); m = len(v)
-                idx = lambda j: j % (m-1) if clip['loop'] else min(max(j, 0), m-1)
-                peak = np.array([max(v[idx(j+o)] for o in range(-k, k+1)) for j in range(m)])
-                return [float(np.mean([peak[idx(j+o)] for o in range(-k, k+1)])) for j in range(m)]
-            zs = held(zs)
+            zs = held(zs, k, clip['loop'])
             keys = [[round(t, 8), 0, round(y, 5), round(side*z, 5)] for t, y, z in zip(times, ys, zs)]
-            if clip['loop']: keys[-1][2:] = keys[0][2:]
             replaced_bones.add(sinfo['hand'])
             new_tracks.append({'bone': sinfo['hand'], 'channel': 'rotation', 'keys': keys})
             if max(drapes) >= 1.0:
-                drapes = held(drapes)
+                drapes = held(drapes, k, clip['loop'])
                 for bid, w in zip(sinfo['drape_ids'], drape_weights):
                     if drape_axis == 'x':
                         dkeys = [[round(t, 8), round(d*w, 5), 0, 0] for t, d in zip(times, drapes)]
                     else:
                         dkeys = [[round(t, 8), 0, 0, round(side*d*w, 5)] for t, d in zip(times, drapes)]
-                    if clip['loop']: dkeys[-1][1:] = dkeys[0][1:]
                     replaced_bones.add(bid)
                     new_tracks.append({'bone': bid, 'channel': 'rotation', 'keys': dkeys})
         if new_tracks:

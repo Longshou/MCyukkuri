@@ -282,26 +282,14 @@ def _archive_git_rev(rev, work_dir, models=None, flag='--before'):
         raise ValueError(f'{flag} is not a valid Git commit: {rev}')
     commit = result.stdout.strip()
     assets_prefix = 'src/main/resources/assets/mcyukkuri'
-    candidates = [
-        f'{assets_prefix}/yukkuri',
-        f'{assets_prefix}/yukkuri_presentation',
-        f'{assets_prefix}/yukkuri_props',
-        f'{assets_prefix}/textures/block',
-        f'{assets_prefix}/textures/misc',
-        f'{assets_prefix}/textures/props',
-        'standards/yukkuri-library/runtime/render.js',
-    ]
+    folders = ['yukkuri', 'yukkuri_presentation', 'yukkuri_props', 'textures/block', 'textures/misc', 'textures/props']
     if models:
-        candidates.extend(f'{assets_prefix}/textures/entity/{m}' for m in dict.fromkeys(models) if m)
+        folders.extend(f'textures/entity/{m}' for m in dict.fromkeys(models) if m)
     else:
-        candidates.append(f'{assets_prefix}/textures/entity')
-    existing = [
-        line.strip()
-        for line in subprocess.check_output(
-            ['git', 'ls-tree', '--name-only', commit, '--', *candidates],
-            cwd=ROOT, text=True).splitlines()
-        if line.strip()
-    ]
+        folders.append('textures/entity')
+    candidates = [f'{assets_prefix}/{folder}' for folder in folders] + ['standards/yukkuri-library/runtime/render.js']
+    existing = subprocess.check_output(['git', 'ls-tree', '--name-only', commit, '--', *candidates],
+                                       cwd=ROOT, text=True).splitlines()
     if not existing:
         raise ValueError(f'{flag} {rev} contains no renderer assets')
     archive = work_dir / 'source.tar'
@@ -317,16 +305,11 @@ def _archive_git_rev(rev, work_dir, models=None, flag='--before'):
 
 @contextmanager
 def before_rev_checkout(rev, topic, models=None):
-    """Extract renderer inputs at `rev` into SHARED/.local/tmp/<topic>-before/ and always remove it after rendering."""
-    work = SHARED / '.local/tmp' / f'{topic}-before'
-    work.parent.mkdir(parents=True, exist_ok=True)
-    if work.exists():
-        shutil.rmtree(work)
-    work.mkdir()
-    try:
-        yield _archive_git_rev(rev, work, models=models, flag='--before-rev')
-    finally:
-        shutil.rmtree(work, ignore_errors=True)
+    """Keep each comparison's renderer inputs local to its worktree."""
+    tmp = ROOT/'.local/tmp'
+    tmp.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=tmp, prefix=f'{topic}-before-') as work:
+        yield _archive_git_rev(rev, Path(work), models=models, flag='--before-rev')
 
 
 def before_checkout(value, stage, models=None):
@@ -590,7 +573,7 @@ def video(args, stage):
     questions = item_questions(getattr(args, 'decision', None))
     items = verdict_item_questions(getattr(args, 'verdict_item', None))
     start = getattr(args, 'verdict_start', 0)
-    models = args.model if isinstance(args.model, list) else [args.model]
+    models = [name for group in args.model for name in group.split(',')]
     multi = len(models) > 1
     views = getattr(args, 'view', None) or [[0, 10]]
     sequences = getattr(args, 'sequence', None)
@@ -612,6 +595,20 @@ def video(args, stage):
 
     def video_tag(path):
         return f'<video autoplay loop muted controls preload="metadata" src="{E(path, quote=True)}"></video>'
+
+    def options(model, clip, view, **overrides):
+        return argparse.Namespace(**dict(vars(args), model=model, clip=clip, view=view, prop=None,
+                                         face_preset=None, texture=None, paper_cover=False, **overrides))
+
+    def comparison(old, new, labels=None, titles=('改前', '改后')):
+        frames = []
+        for i, (left, right) in enumerate(zip(old, new)):
+            suffix = f' · {labels[i]}' if labels else ''
+            pair = Image.new('RGB', (args.size[0]*2, args.size[1]))
+            pair.paste(compose(left, titles[0]+suffix), (0, 0))
+            pair.paste(compose(right, titles[1]+suffix), (args.size[0], 0))
+            frames.append(pair)
+        return frames
 
     with before_ctx as before_root:
         body = ''
@@ -651,17 +648,8 @@ def video(args, stage):
                             win_sec = transition_ticks / 20.0
                             for i in range(count):
                                 t = i / args.fps
-                                if args.face:
-                                    face = args.face
-                                else:
-                                    face = 'neutral'
-                                    for a, b, f in spans:
-                                        if a <= t < b:
-                                            face = f
-                                            break
-                                    else:
-                                        if spans and t >= spans[-1][0]:
-                                            face = spans[-1][2]
+                                fallback = spans[-1][2] if spans and t >= spans[-1][0] else 'neutral'
+                                face = args.face or next((f for a, b, f in spans if a <= t < b), fallback)
                                 times.append(t)
                                 clip_schedule.append(cid)
                                 if prev_end and win_sec > 0 and t < win_sec:
@@ -670,14 +658,10 @@ def video(args, stage):
                                     blend_schedule.append(None)
                                 frame_labels.append(f'{cid} · {face}')
                             prev_end = (cid, (count - 1) / args.fps)
-                            if args.face:
-                                span_text = f'{offset:.2f}–{offset+seconds:.2f}s {args.face}'
-                            elif spans:
-                                parts = [f'{offset+max(0.0, a):.2f}–{offset+min(seconds, b):.2f}s {f}'
-                                         for a, b, f in spans if min(seconds, b) > max(0.0, a) + 1e-6]
-                                span_text = ' → '.join(parts) if parts else f'{offset:.2f}–{offset+seconds:.2f}s neutral'
-                            else:
-                                span_text = f'{offset:.2f}–{offset+seconds:.2f}s neutral'
+                            parts = [f'{offset+max(0.0, a):.2f}–{offset+min(seconds, b):.2f}s {f}'
+                                     for a, b, f in spans if min(seconds, b) > max(0.0, a) + 1e-6]
+                            span_text = (f'{offset:.2f}–{offset+seconds:.2f}s {args.face or "neutral"}'
+                                         if args.face or not parts else ' → '.join(parts))
                             timeline_rows.append(f'<li><strong>{E(cid)}</strong> ({offset:.2f}–{offset+seconds:.2f}s, {seconds:g}s)：{E(span_text)}</li>')
                             offset += seconds
                         ice_schedule = None
@@ -692,49 +676,29 @@ def video(args, stage):
                                     ice_schedule.append(dict(growth=g, crack=getattr(args, 'ice_crack', 0)))
                                 else:
                                     ice_schedule.append(None)
-                        opts = argparse.Namespace(model=model, prop=None, clip=clip_names[0], clip_schedule=clip_schedule,
-                                                  blend_schedule=blend_schedule if any(blend_schedule) else None,
-                                                  partner=None, face=args.face, draft_clip=None, face_preset=None, texture=None,
-                                                  paper_cover=False, leash_loop=getattr(args, 'leash_loop', False),
-                                                  ice_shell=getattr(args, 'ice_shell', False),
-                                                  ice_crack=getattr(args, 'ice_crack', 0),
-                                                  ice_growth=getattr(args, 'ice_growth', 1.0),
-                                                  ice_schedule=ice_schedule,
-                                                  hat_prop=getattr(args, 'hat_prop', None),
-                                                  hat_form=getattr(args, 'hat_form', 'aquatic_marisa'),
-                                                  hull=getattr(args, 'hull', None),
-                                                  hull_rock=getattr(args, 'hull_rock', False),
-                                                  scale=getattr(args, 'scale', None), size=args.size, view=view, node=args.node)
+                        opts = options(model, clip_names[0], view, clip_schedule=clip_schedule,
+                                       blend_schedule=blend_schedule if any(blend_schedule) else None,
+                                       ice_schedule=ice_schedule, partner=None, camera=None, draft_clip=None,
+                                       before_clip=None, before_face=None)
                         raw_frames = render_strip(opts, stage, times)
-                        has_before = False
-                        if before_root:
+                        before_steps = None
+                        if before_root and not compare_snap:
                             try:
                                 before_steps = {cid: resolved_clip(before_root, model, cid) for cid in clip_names}
-                                has_before = True
                             except ValueError:
-                                has_before = False
+                                pass
                         if compare_snap:
                             snap_frames = render_strip(argparse.Namespace(**{**vars(opts), 'blend_schedule': None}), stage, times, unyielded=True)
-                            frames = []
-                            for old_frame, new_frame, label in zip(snap_frames, raw_frames, frame_labels):
-                                pair = Image.new('RGB', (args.size[0]*2, args.size[1]))
-                                pair.paste(compose(old_frame, f'改前（直弹） · {label}'), (0, 0))
-                                pair.paste(compose(new_frame, f'改后（{transition_ticks}t过渡） · {label}'), (args.size[0], 0))
-                                frames.append(pair)
+                            frames = comparison(snap_frames, raw_frames, frame_labels, ('改前（直弹）', f'改后（{transition_ticks}t过渡）'))
                             col_before = True
-                        elif has_before:
+                        elif before_steps:
                             old_times = [
                                 (t % before_steps[cid]['duration'] if before_steps[cid].get('loop') else min(t, before_steps[cid]['duration']))
                                 for t, cid in zip(times, clip_schedule)
                             ]
                             old_frames = render_strip(argparse.Namespace(**{**vars(opts), 'before': str(before_root)}),
                                                       stage, old_times, before=True)
-                            frames = []
-                            for old_frame, new_frame, label in zip(old_frames, raw_frames, frame_labels):
-                                pair = Image.new('RGB', (args.size[0]*2, args.size[1]))
-                                pair.paste(compose(old_frame, f'改前 · {label}'), (0, 0))
-                                pair.paste(compose(new_frame, f'改后 · {label}'), (args.size[0], 0))
-                                frames.append(pair)
+                            frames = comparison(old_frames, raw_frames, frame_labels)
                             col_before = True
                         else:
                             frames = [compose(frame, label) for frame, label in zip(raw_frames, frame_labels)]
@@ -791,32 +755,14 @@ def video(args, stage):
                     times = [i/args.fps for i in range(count)]
                     nd = cur_clip['duration']
                     new_times = [t % nd if cur_clip.get('loop') else min(t, nd) for t in times]
-                    opts = argparse.Namespace(model=model, prop=None, clip=clip, partner=getattr(args, 'partner', None), face=face_override,
-                                              partner_offset=getattr(args, 'partner_offset', None), partner_clip=getattr(args, 'partner_clip', None),
-                                              partner_scale=getattr(args, 'partner_scale', None), hull_rock=getattr(args, 'hull_rock', False),
-                                              before_clip=before_clip_id, before_face=getattr(args, 'before_face', None),
-                                              draft_clip=args.draft_clip, face_preset=None, texture=None, paper_cover=False,
-                                              leash_loop=getattr(args, 'leash_loop', False),
-                                              ice_shell=getattr(args, 'ice_shell', False),
-                                              ice_crack=getattr(args, 'ice_crack', 0),
-                                              ice_growth=getattr(args, 'ice_growth', 1.0),
-                                              scale=getattr(args, 'scale', None),
-                                              hat_prop=getattr(args, 'hat_prop', None), hat_form=getattr(args, 'hat_form', None),
-                                              hull=getattr(args, 'hull', None),
-                                              motion=motion or None, clocks=times if motion else None, camera=args.camera,
-                                              size=args.size, view=view, node=args.node)
+                    opts = options(model, clip, view, face=face_override, before_clip=before_clip_id,
+                                   motion=motion or None, clocks=times if motion else None)
                     frames = render_strip(opts, stage, new_times)
                     if has_before:
                         bd = before_clip['duration']
                         old_times = [t % bd if before_clip.get('loop') else min(t, bd) for t in times]
                         old = render_strip(argparse.Namespace(**{**vars(opts), 'before': str(before_root)}), stage, old_times, before=True)
-                        pairs = []
-                        for old_frame, new_frame in zip(old, frames):
-                            pair = Image.new('RGB', (args.size[0]*2, args.size[1]))
-                            pair.paste(compose(old_frame, '改前'), (0, 0))
-                            pair.paste(compose(new_frame, '改后'), (args.size[0], 0))
-                            pairs.append(pair)
-                        frames = pairs
+                        frames = comparison(old, frames)
                         col_before = True
                     else:
                         frames = [compose(frame, '改后' if before_root else '') for frame in frames]
@@ -2000,7 +1946,7 @@ def parser():
     fp.add_argument('topic', type=valid_topic)
     fp.add_argument('--pair', action='append', required=True, metavar='LABEL|CLIP|BEFORE|AFTER[|TIME]')
     fp.add_argument('--model', nargs='+', default=['reimu', 'marisa'])
-    fp.add_argument('--before-rev', help='Git revision for the 改前 column (extracted into .local/tmp/<topic>-before and deleted after)')
+    fp.add_argument('--before-rev', help='Git revision for the 改前 column')
     fp.add_argument('--size', type=int, nargs=2, default=[180, 180])
     fp.add_argument('--view', type=float, nargs=2, default=[0, 5], metavar=('AZ', 'EL'))
     fp.add_argument('--node', default='node')
@@ -2038,7 +1984,7 @@ def parser():
                          'forms side by side)')
     vd.add_argument('--no-inbox', action='store_true', help='keep the verdict controls on the page without adding to the review inbox')
     vd.add_argument('--by', help='model · effort responsible, shown on the inbox card (required when registering)')
-    vd.add_argument('--model', nargs='+', default=['reimu', 'marisa'], help='one or more runtime models (default: reimu marisa)')
+    vd.add_argument('--model', nargs='+', default=['reimu', 'marisa'], help='runtime models separated by spaces or commas (default: reimu marisa)')
     vd.add_argument('--clip', nargs='+', default=['idle'],
                     help='one video per clip; CLIP@FACE shows that face, CLIP~MOTION adds a world-motion preset the hair feels '
                          '(turn, hop, walk)')
@@ -2049,7 +1995,7 @@ def parser():
     vd.add_argument('--compare-snap', action='store_true',
                     help='with --sequence and --transition-ticks, place the unblended snap beside the blended release')
     vd.add_argument('--before', help='before checkout path or Git ref, played beside the current clip')
-    vd.add_argument('--before-rev', help='Git revision for the 改前 side (extracted into .local/tmp/<topic>-before and deleted after)')
+    vd.add_argument('--before-rev', help='Git revision for the 改前 side')
     vd.add_argument('--before-clip', help='clip id to play on --before when replacing a placeholder clip')
     vd.add_argument('--before-face', help='face id to show on --before when replacing a placeholder face')
     vd.add_argument('--face', help='runtime expression id')

@@ -60,7 +60,7 @@ def main():
     # are hashed per clip in lore_author.fingerprints (author.py clip functions, hat.py, braid_keys.py and
     # the aquatic clip poses); only the aquatic_tools helpers every track pass reaches stay in this scope.
     per_clip = {LORE/name for name in ('author.py', 'hat.py', 'aquatic_tools.py', 'braid_keys.py')}
-    compiler_inputs = [SOURCE/'author.py', SOURCE/'braid_chain.py', *per_clip,
+    compiler_inputs = [SOURCE/'author.py', SOURCE/'braid_chain.py', SOURCE.parents[2]/'motion_library.py', *per_clip,
                        Path(__file__), ROOT/'scripts/motion_compile_cache.py', Path(placement_fit.__file__),
                        ROOT/'standards/yukkuri-library/body-standard/features/marisa-single-braid/check_runtime_clearance.py',
                        VESSEL, *AQUATIC_INPUTS, PRESENTATION/'hat_vessel.json', PRESENTATION/'living.json']

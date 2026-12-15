@@ -421,19 +421,15 @@ assert.deepEqual(viewerRoute(''),{model:null,action:'idle',expression:'auto',aut
         self.assert_rejected(self.run_cli('video', 'boundary', '--model', 'reimu',
                                           '--sequence', 'water_plunge,no_such_clip'),
                              'Unknown clip reimu/no_such_clip')
-        result = self.run_cli('video', 'boundary', '--model', 'reimu', 'chen',
+        result = self.run_cli('video', 'boundary', '--model', 'reimu,chen',
                               '--sequence', 'water_plunge,water_gasp',
                               '--sequence', 'water_plunge,water_flail_tail',
                               '--fps', '10', '--size', '96', '96')
         self.assertEqual(result.returncode, 0, result.stderr)
         page_html = (self.topic/'index.html').read_text(encoding='utf-8')
-        self.assertIn('reimu-seq1.mp4', page_html)
+        for label in ('reimu-seq1.mp4', 'chen-seq1.mp4', 'chen-seq2.mp4', 'water_plunge', 'teary_pant', 'water_flail_tail'):
+            self.assertIn(label, page_html)
         self.assertNotIn('reimu-seq2.mp4', page_html)
-        self.assertIn('chen-seq1.mp4', page_html)
-        self.assertIn('chen-seq2.mp4', page_html)
-        self.assertIn('water_plunge', page_html)
-        self.assertIn('teary_pant', page_html)
-        self.assertIn('water_flail_tail', page_html)
         probe = subprocess.run([str(ffmpeg_path()), '-hide_banner', '-i', str(self.topic/'reimu-seq1.mp4')],
                                capture_output=True, text=True)
         self.assertIn('Duration: 00:00:02.20', probe.stderr)
@@ -450,56 +446,39 @@ assert.deepEqual(viewerRoute(''),{model:null,action:'idle',expression:'auto',aut
         self.assertEqual(page.read_bytes(), before)
         self.assertFalse((target/'items.json').exists())
 
+    def before_rev_page(self, command, *args):
+        topic = f'test-{command}-rev'
+        result = self.run_cli(command, topic, '--before-rev', 'b6df1f19d', '--no-inbox', *args)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse(list((ROOT/'.local/tmp').glob(f'{topic}-before-*')))
+        output = self.out/topic
+        markup = (output/'index.html').read_text(encoding='utf-8')
+        self.assertIn(f'<meta name="generator" content="preview.py {command}">', markup)
+        for name in ('灵梦', '魔理沙'):
+            self.assertIn(f'<td class="n">{name}</td>', markup)
+        return output, markup
+
     def test_faces_review_layout_before_rev_and_cleanup(self):
         from PIL import ImageChops
-        import preview
-
-        topic = 'test-faces-rev'
-        result = self.run_cli(
-            'faces', topic,
-            '--before-rev', 'b6df1f19d',
-            '--title', '脸部对比自检',
-            '--decision', '第一问：吃惊睁眼可以吗？（通过／不通过）',
-            '--decision', '第二问：白眼忍耐可以吗？',
-            '--no-inbox',
-            '--pair', 'surprise|idle|surprise|surprise',
-            '--pair', 'endure|idle|endure|endure',
-        )
-        self.assertEqual(result.returncode, 0, result.stderr)
-        out_dir = self.out / topic
-        markup = (out_dir / 'index.html').read_text(encoding='utf-8')
-        self.assertIn('<meta name="generator" content="preview.py faces">', markup)
+        out_dir, markup = self.before_rev_page(
+            'faces', '--title', '脸部对比自检', '--decision', '第一问：吃惊睁眼可以吗？（通过／不通过）',
+            '--decision', '第二问：白眼忍耐可以吗？', '--pair', 'surprise|idle|surprise|surprise',
+            '--pair', 'endure|idle|endure|endure')
         self.assertIn('<link rel="stylesheet" href="/preview/review/verdicts.css">', markup)
         self.assertIn('<script type="module" src="/preview/review/verdicts.js"></script>', markup)
         self.assertNotIn('<div class="ask"><ol>', markup)
-        self.assertIn('<h2>1. 受惊逃跑</h2>', markup)
-        self.assertIn('<h2>2. 白眼忍耐</h2>', markup)
-        # Each pair carries its own verdict control, with its question directly above it.
-        first_question = markup.index('第一问：吃惊睁眼可以吗？')
-        first_control = markup.index('data-verdict-id="test-faces-rev.1" data-kind="art" data-title="1. 受惊逃跑"')
-        second_heading = markup.index('<h2>2. 白眼忍耐</h2>')
-        second_question = markup.index('第二问：白眼忍耐可以吗？')
-        second_control = markup.index('data-verdict-id="test-faces-rev.2" data-kind="art" data-title="2. 白眼忍耐"')
-        self.assertLess(first_question, first_control)
-        self.assertLess(first_control, second_heading)
-        self.assertLess(second_question, second_control)
-        # Each item prints where its after-face is used: between the question and the verdict control.
-        first_use = markup.index('<p class="use"', first_question)
-        second_use = markup.index('<p class="use"', first_use + 1)
-        self.assertIn('>用在：', markup[first_use:first_use + 120])
-        self.assertIn('>用在：', markup[second_use:second_use + 120])
-        self.assertLess(first_question, first_use)
-        self.assertLess(first_use, first_control)
-        self.assertLess(second_question, second_use)
-        self.assertLess(second_use, second_control)
+        self.assertLess(markup.index('<h2>1. 受惊逃跑</h2>'), markup.index('<h2>2. 白眼忍耐</h2>'))
+        # The question, usage note and verdict must belong to the same numbered section.
+        for i, (title, question) in enumerate([('受惊逃跑', '第一问：吃惊睁眼可以吗？'), ('白眼忍耐', '第二问：白眼忍耐可以吗？')], 1):
+            section = markup.split(f'<h2>{i}. {title}</h2>')[1].split('<h2>')[0]
+            use = section.index('<p class="use"')
+            self.assertIn('>用在：', section[use:use + 120])
+            self.assertLess(section.index(question), use)
+            self.assertLess(use, section.index(f'data-verdict-id="test-faces-rev.{i}" data-kind="art" data-title="{i}. {title}"'))
         self.assertNotIn('（通过／不通过）', markup)
         self.assertIn('<th>改前</th><th>改后</th>', markup)
-        self.assertIn('<td class="n">灵梦</td>', markup)
-        self.assertIn('<td class="n">魔理沙</td>', markup)
         self.assertNotIn('remilia', markup)
         self.assertNotIn('蕾米莉亚', markup)
-        # Verify the temporary extracted before-rev directory was deleted after rendering.
-        self.assertFalse((preview.SHARED / '.local/tmp' / f'{topic}-before').exists())
         # Verify before (b6df1f19d) and after (working tree with face-parts redraw) actually differ in pixels.
         b_img = Image.open(out_dir / 'pair-2-reimu-before.png')
         a_img = Image.open(out_dir / 'pair-2-reimu-after.png')
@@ -507,8 +486,6 @@ assert.deepEqual(viewerRoute(''),{model:null,action:'idle',expression:'auto',aut
         self.assertFalse((self.out / 'inbox').exists())
 
     def test_faces_single_decision_inbox_and_invalid_before_rev(self):
-        import preview
-
         result = self.run_cli(
             'faces', 'test-faces-single',
             '--title', '单问表情页',
@@ -549,7 +526,7 @@ assert.deepEqual(viewerRoute(''),{model:null,action:'idle',expression:'auto',aut
                            '--pair', 'surprise|idle|surprise|surprise')
         self.assertNotEqual(bad.returncode, 0)
         self.assertIn('--before-rev is not a valid Git commit', bad.stderr)
-        self.assertFalse((preview.SHARED / '.local/tmp/test-faces-badrev-before').exists())
+        self.assertFalse(list((ROOT/'.local/tmp').glob('test-faces-badrev-before-*')))
 
     def test_face_usage_line_names_rows_overrides_java_and_replacement(self):
         import face_part_impact as FPI
@@ -600,31 +577,15 @@ assert.deepEqual(viewerRoute(''),{model:null,action:'idle',expression:'auto',aut
         self.assertEqual(FPI.replacement_name('ghost_face', 'face_b', registry=registry, names=names), 'ghost_face')
 
     def test_video_defaults_before_rev_and_generator_meta(self):
-        import preview
-
-        topic = 'test-video-rev'
-        result = self.run_cli(
-            'video', topic,
-            '--before-rev', 'b6df1f19d',
-            '--clip', 'idle',
-            '--fps', '6', '--size', '96', '96',
-            '--title', '动作改前改后自检',
-            '--decision', '待机动作看着自然吗？',
-            '--no-inbox',
-        )
-        self.assertEqual(result.returncode, 0, result.stderr)
-        out_dir = self.out / topic
-        markup = (out_dir / 'index.html').read_text(encoding='utf-8')
-        self.assertIn('<meta name="generator" content="preview.py video">', markup)
+        out_dir, markup = self.before_rev_page(
+            'video', '--clip', 'idle', '--fps', '6', '--size', '96', '96',
+            '--title', '动作改前改后自检', '--decision', '待机动作看着自然吗？')
         self.assertNotIn('<div class="ask">', markup)
         self.assertLess(markup.index('待机动作看着自然吗？'),
                         markup.index('data-verdict-id="test-video-rev.1" data-kind="motion" data-title="1. 待机"'))
-        self.assertIn('<td class="n">灵梦</td>', markup)
-        self.assertIn('<td class="n">魔理沙</td>', markup)
         self.assertIn('<th>改前 ｜ 改后</th>', markup)
-        self.assertTrue((out_dir / 'reimu-idle.mp4').is_file())
-        self.assertTrue((out_dir / 'marisa-idle.mp4').is_file())
-        self.assertFalse((preview.SHARED / '.local/tmp' / f'{topic}-before').exists())
+        for name in ('reimu', 'marisa'):
+            self.assertTrue((out_dir/f'{name}-idle.mp4').is_file())
 
         both = self.run_cli('video', 'test-video-both', '--before', 'b6df1f19d', '--before-rev', 'b6df1f19d')
         self.assertNotEqual(both.returncode, 0)

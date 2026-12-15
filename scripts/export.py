@@ -55,7 +55,7 @@ TABLE = [
              'standards/yukkuri-library/interactions/aquatic-marisa-hat/', 'standards/yukkuri-library/interactions/toilet-contact/recipe.json',
              'standards/yukkuri-library/expressions/registry.json',
              'standards/yukkuri-library/body-standard/features/marisa-single-braid/check_runtime_clearance.py',
-             'scripts/motion_compile_cache.py', 'scripts/placement_fit.py', 'scripts/motion_layout.py',
+             'scripts/motion_compile_cache.py', 'scripts/placement_fit.py', 'scripts/motion_layout.py', 'standards/yukkuri-library/motion_library.py',
              'src/main/resources/assets/mcyukkuri/yukkuri/', 'src/main/resources/assets/mcyukkuri/textures/entity/',
              'src/main/resources/assets/mcyukkuri/yukkuri_props/aquatic_basin_hat.json',
              'src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json',
@@ -841,6 +841,8 @@ def motion(args, rows):
     # The later clip revisions replace lore clips of the same name (motion_gate.exported), so their builders own these names.
     members = {'source:'+TOILET+'/build.py': read(ROOT/TOILET/'recipe.json')['clips'],
                'house-ecology': read(ROOT/'art/source/house-ecology-presentation/recipe.json')['clips'], **members}
+    index = read(ROOT/LORE/'../../index.json')
+    members['motion-corrections'] = index['base'] | index['composite'] | read(ROOT/LORE/'../contact-safe/recipe.json')['sequences']
     # Predator flight and perch clips are authored with the species, then copied into the runtime models.
     members['predator-assets'] = [c for c in read(ROOT/'standards/yukkuri-library/subspecies/predator/assembled/remilia/animation-rig.json')['clips']
                                   if c.startswith('predator_')]

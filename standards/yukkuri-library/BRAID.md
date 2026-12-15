@@ -47,7 +47,7 @@
 
 - 根骨的摆动作为行波沿骨链传下：每节比上一节晚 `lag_seconds`，相对上一节弯曲不超过 `max_bend_degrees`，两者按 [根, 尾] 渐变（根硬滞后短、尾软滞后长，魔理沙发尾共晚约 0.32 秒）；偏离竖直时每节下垂 `sag_degrees`（支持逐节数组）。魔理沙参数在 `contact-safe/recipe.json` 的 `braid_chain`（保持逐字节基准不变）；其余多骨链由 `braid_chain.all_chains` 自动发现，按 `hair_chain_profiles`（`front_lock`、`ponytail`、`tail`）在 `contact-safe/author.py:finish_chain` 中统一跑行波滞后与重力下垂（含 `be_cradled`、`mouth_bite_hold` 等）；灵梦鬓发与帕秋莉长脸颊发不在片段里做滞后，跟随由游戏内发束物理补上（见「客户端绘制」）。
 - 受力窗口 `load`（`start`／`end`／`ramp`／`tension`）让辫子在拉水时收直，出水后放开。
-- 一次性片段在最后 `settle_seconds` 内收回滞后；静止与保持姿势不产生滞后。
+- 一次性片段在最后 `settle_seconds` 内收回滞后，静止与保持姿势不产生滞后。循环片段按周期采样滞后，整条骨链生成后由[动作编译器](motions/variants/contact-safe/README.md#鼓腮与体操)统一闭合首尾。
 - `braid_follow`（`contact-safe`）另求最小外摆角：魔理沙辫子不比静止多进皮肤 0.02 以上、辫梢离地至少 0.03，外摆上限 30°；非魔理沙垂发走同一入口内的 `_hair_follow`（参数在 `hair_follow`），跳过片段已手写旋转轨道的骨头以防覆盖情绪／手势；对贴地低帽檐的帕秋莉通过 `model_caps` 把根骨上限压在 `12°` 并通过 `floor_drape_axis: "x"` 把蹲压（`brace`／`press`）避地弯折沿前向（`+X`）下放到 `lock_1..4`（总顺弯上限 `86°`），保持原地向前自然弯曲、不向两侧外张；对蕾米／芙兰把根骨上限压在 `14°` 防穿荷叶帽边。
 - 片段自己已摆了中间节的，跟随保留原样；带 `braid_keys` 或 `braid_path` 的片段不进跟随。
 - 帽檐依偎（`kid_brim_huddle`）的子油与亲油朝同一方向，坐在她无辫一侧，于是自己的辫子一侧（`+X`）朝她、向她靠；辫子只跟随，垂在两只之间的帽檐上，不被夹住：最先碰到她的是它戴着的帽檐，辫子离她至少 0.22、离帽面与水面至少 0.06（`layout.py --huddle`）。

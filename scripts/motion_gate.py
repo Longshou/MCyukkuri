@@ -3,44 +3,27 @@
 Composes `root` and `body_motion` in game ZYX order and checks whole-body tilt against the 12-degree default
 from standards/yukkuri-library/AGENTS.md (overridable only per clip via `parameters.tilt_max` with `tilt_why`).
 Samples every exported keyframe and inter-key Euler midpoint (including loop tails). Runs Marisa `braid_*`
-continuity checks via `braid_keys.py` (printing SKIPPED on models without braid bones) and reports loop-seam
-mismatches via `loop_seam` (report-only for known offenders until fixed). On request (`export.py motion --contact TOL`)
+continuity checks via `braid_keys.py` (printing SKIPPED on models without braid bones). On request (`export.py motion --contact TOL`)
 `contact_gate` checks the root-driven lowest point between keys, where the game's per-channel interpolation can lift a
 rolling body off the floor or sink it.
 """
-import importlib.util
 import math
 import runpy
+import sys
+from pathlib import Path
 
 import numpy as np
 
 from export_registry import load
+LIBRARY = Path(__file__).resolve().parents[1]/'standards/yukkuri-library'
+sys.path[:0] = [str(LIBRARY), str(LIBRARY/'motions/variants/contact-safe')]
+from motion_library import D, sample
+from braid_chain import euler
 
 # standards/yukkuri-library/AGENTS.md: the whole body's pitch and roll together stay about 12 degrees.
 # PoseChecks.tilt applies it to the composed root up axis; a clip that leans further on purpose declares
 # parameters.tilt_max with a one-line tilt_why in its authoring source, and the exporters carry both into runtime.
 TILT_MAX = 12
-LOOP_EPS = 1e-7
-
-
-def loop_seam(clip, bones, eps=LOOP_EPS):
-    """Offenders where a looping clip's last key does not return to its first key.
-
-    TODO loop-seam: report-only while the exported loops have known offenders
-    (cold_shiver, sukkiri_held_loop, sukkiri_mamu_loop, water_hat_grip). Fail the
-    gate once those seams are fixed.
-    """
-    if not clip.get('loop'):
-        return []
-    # Clips.Track applies tracks in list order, so a repeated (bone, channel) keeps the last.
-    tracks = {(bones[track['bone']], track['channel']): track['keys'] for track in clip['tracks']}
-    offenders = []
-    for (bone, channel), keys in tracks.items():
-        first, last = keys[0], keys[-1]
-        delta = max(abs(a - b) for a, b in zip(first[1:], last[1:]))
-        if not delta <= eps:
-            offenders.append(f'{bone}/{channel} first={first[0]:g}s last={last[0]:g}s delta={delta:g}')
-    return offenders
 
 
 def exported(root, model, name):
@@ -69,42 +52,17 @@ def check_body(root, model, name, data, clip, idle):
     # a lean authored on either one is what the budget limits.
     spine = [i for i, b in enumerate(data['bones']) if b['name'] in ('root', 'body_motion')]
 
-    def rotation_keys(bone):
-        tracks = [t for t in clip['tracks'] if t['bone'] == bone and t['channel'] == 'rotation']
-        defaults = [t for t in idle['tracks'] if t['bone'] == bone and t['channel'] == 'rotation']
-        return tracks[-1]['keys'] if tracks else defaults[-1]['keys'][:1] if defaults else [[0, 0, 0, 0]]
-
-    keys = {bone: rotation_keys(bone) for bone in spine}
-
-    # Clips.Track linearly interpolates Euler channels; Compose applies them as Rz*Ry*Rx, so the
-    # visible lean is that composed up axis' angle to the world's. Summing the channels is wrong
-    # once yaw is large: a yawed pose can carry big pitch/roll channels and still lean little.
-    def rotation(bone, t):
-        samples = keys[bone]
-        a, b = samples[0], samples[-1]
-        for x, y in zip(samples, samples[1:]):
-            if t <= y[0]:
-                a, b = x, y
-                break
-        q = 0 if a[0] == b[0] else min(1, max(0, (t-a[0])/(b[0]-a[0])))
-        return [x+(y-x)*q for x, y in zip(a[1:], b[1:])]
-
-    def matrix(angles):
-        x, y, z = (math.radians(v) for v in angles)
-        cx, sx, cy, sy, cz, sz = math.cos(x), math.sin(x), math.cos(y), math.sin(y), math.cos(z), math.sin(z)
-        return [[cz*cy, cz*sy*sx-sz*cx, cz*sy*cx+sz*sx],
-                [sz*cy, sz*sy*sx+cz*cx, sz*sy*cx-cz*sx],
-                [-sy, cy*sx, cy*cx]]
-
-    def composed(t):
-        m = [[1., 0., 0.], [0., 1., 0.], [0., 0., 1.]]
-        for bone in spine:
-            n = matrix(rotation(bone, t))
-            m = [[sum(m[i][k]*n[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
-        return m
+    keys = {bone: [[0, 0, 0, 0]] for bone in spine}
+    for source, at_rest in ((idle, True), (clip, False)):
+        for tr in source['tracks']:
+            if tr['channel'] == 'rotation' and tr['bone'] in keys:
+                keys[tr['bone']] = tr['keys'][:1] if at_rest else tr['keys']
 
     def tilt(t):
-        return math.degrees(math.acos(max(-1., min(1., composed(t)[1][1]))))
+        m = np.eye(3)
+        for bone in spine:
+            m = m @ euler(sample(keys[bone], t))
+        return math.degrees(math.acos(max(-1., min(1., m[1, 1]))))
 
     # Sample every key span like braid_keys.continuity: the composed angle is not convex, so a
     # yaw swing between two keys can lean further than either key.
@@ -120,23 +78,19 @@ def check_body(root, model, name, data, clip, idle):
     for t in sorted(times):
         value = tilt(t)
         if value > limit and not math.isclose(value, limit, rel_tol=0, abs_tol=1e-9):
-            lean = '; '.join(f'{data["bones"][bone]["name"]} pitch={rotation(bone, t)[0]:g}, '
-                             f'yaw={rotation(bone, t)[1]:g}, roll={rotation(bone, t)[2]:g}' for bone in spine)
+            lean = '; '.join(f'{data["bones"][bone]["name"]} pitch={x:g}, yaw={y:g}, roll={z:g}'
+                             for bone in spine for x, y, z in [sample(keys[bone], t)])
             failures.append(f'{name}/{model} t={t:g}s tilt={value:.2f} deg > {limit:g} ({lean})')
     print(f'{name}/{model}: whole-clip tilt {"FAIL" if failures else "PASS"} ({len(times)} samples, limit {limit:g} deg)', flush=True)
     if model == 'marisa' and name.startswith('braid_') and any(b['name'] == 'hand_right_braid_1' for b in data['bones']):
         path = root/'standards/yukkuri-library/motions/variants/lore/braid_keys.py'
-        spec = importlib.util.spec_from_file_location('motion_braid_keys', path)
-        checker = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(checker)
+        continuity = runpy.run_path(str(path))['continuity']
         try:
-            checker.continuity(data, name, clip['tracks'])
+            continuity(data, name, clip['tracks'])
         except ValueError as error:
             failures.append(f'{name}/{model}: continuity FAIL {error}')
     else:
         print(f'{name}/{model}: continuity SKIPPED (requires Marisa braid_* clip with braid bones)', flush=True)
-    for seam in loop_seam(clip, [bone['name'] for bone in data['bones']]):
-        print(f'{name}/{model}: loop seam REPORT-ONLY {seam}', flush=True)
     for failure in failures:
         print('FAIL '+failure, flush=True)
     return bool(failures)
@@ -169,25 +123,10 @@ def check_contact(name, model, points, pivot, clip, r, tolerance):
     floor = float(points[:, 1].min())
     points = points-np.array(pivot)
     channels = {t['channel']: t['keys'] for t in clip['tracks'] if t['bone'] == r}
-    rest = {'position': [0., 0., 0.], 'rotation': [0., 0., 0.], 'scale': [1., 1., 1.]}
-
-    def sample(keys, t):
-        if keys is None:
-            return None
-        a, b = keys[0], keys[-1]
-        for x, y in zip(keys, keys[1:]):
-            if t <= y[0]:
-                a, b = x, y
-                break
-        q = 0 if a[0] == b[0] else min(1, max(0, (t-a[0])/(b[0]-a[0])))
-        return [u+(v-u)*q for u, v in zip(a[1:], b[1:])]
 
     def height(t):
-        pos, rot, scale = (sample(channels.get(ch), t) or rest[ch] for ch in ('position', 'rotation', 'scale'))
-        x, y, z = (math.radians(v) for v in rot)
-        cx, sx, cy, sy, cz, sz = math.cos(x), math.sin(x), math.cos(y), math.sin(y), math.cos(z), math.sin(z)
-        row = [sz*cy*scale[0], (sz*sy*sx+cz*cx)*scale[1], (sz*sy*cx-cz*sx)*scale[2]]
-        return pivot[1]+pos[1]+float((points@np.array(row)).min())-floor
+        pos, rot, scale = (sample(channels[ch], t) if ch in channels else D[ch] for ch in ('position', 'rotation', 'scale'))
+        return pivot[1]+pos[1]+float((points @ (euler(rot)[1]*scale)).min())-floor
 
     times = sorted({k[0] for keys in channels.values() for k in keys})
     heights = {t: height(t) for t in times}

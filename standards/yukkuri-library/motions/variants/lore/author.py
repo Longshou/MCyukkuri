@@ -316,8 +316,6 @@ def apply_rump_braid_follow(model, samples, tracks, c, height):
         if tr['bone'] == bi and tr['channel'] == 'rotation':
             for k in tr['keys']:
                 k[2] = round(k[2] + amp * dance_sway(k[0], c), 5)
-            if c.get('loop') and tr['keys']:
-                tr['keys'][-1][1:] = tr['keys'][0][1:]
             break
 
 
@@ -2342,9 +2340,6 @@ def hair_chain_tracks(model, samples, c, cfg):
                 above = world
                 last[b] = bc.to_euler(local, last.get(b))
                 rows[b].append([round(t, 8), *[round(v, 5) for v in last[b]]])
-        if loop:
-            for b in chain:
-                rows[b][-1][1:] = rows[b][0][1:]
         for b in chain:
             tracks.append({'bone': b, 'channel': 'rotation', 'keys': rows[b]})
     return tracks
@@ -2796,7 +2791,6 @@ def headwear_press_tracks(model, samples, c):
     if not hp:
         return []
     names = {b['name']: i for i, b in enumerate(model['bones'])}
-    d, loop = c['duration'], c['loop']
     tracks = []
     for bone, spec in hp.items():
         if bone not in names:
@@ -2808,10 +2802,8 @@ def headwear_press_tracks(model, samples, c):
             slack_v, press_v = spec[ch]['slack'], spec[ch]['press']
             rows = []
             for t in samples:
-                p = pinned_press(t, d)
+                p = pinned_press(t, c['duration'])
                 rows.append([round(t, 8), *[round(lerp(a, b, p), 5) for a, b in zip(slack_v, press_v)]])
-            if loop:
-                rows[-1][1:] = rows[0][1:]
             tracks.append({'bone': bi, 'channel': ch, 'keys': rows})
     return tracks
 
@@ -2963,12 +2955,8 @@ def predator_wing_tracks(model, action, samples, c, height=9.6):
                               round(ca * wx + sa * (wz - rd_origin_z) - wx, 5),
                               0.0,
                               round(-sa * wx + ca * (wz - rd_origin_z) + rd_origin_z - wz, 5)])
-            if loop:
-                pkeys[-1][1:] = pkeys[0][1:]
             tracks.append({'bone': bi, 'channel': 'position', 'keys': pkeys})
         keys = [[round(t, 8), *[round(v, 5) for v in wing_rot(t, sign, slice_amp_y)]] for t in samples]
-        if loop:
-            keys[-1][1:] = keys[0][1:]
         tracks.append({'bone': bi, 'channel': 'rotation', 'keys': keys})
         for idx_c in range(4):
             cname = f'predator_crystal_{side}_{idx_c}'
@@ -2996,8 +2984,6 @@ def predator_wing_tracks(model, action, samples, c, height=9.6):
                 else:
                     ang = max(-6.5, min(6.5, swing * scale_c * fade))
                 ckeys.append([round(t, 8), 0.0, 0.0, round(ang, 5)])
-            if loop:
-                ckeys[-1][1:] = ckeys[0][1:]
             tracks.append({'bone': names[cname], 'channel': 'rotation', 'keys': ckeys})
     return tracks
 
@@ -3197,7 +3183,7 @@ def export_family(family, prune_only=False, check=False):
     manifest=ROOT/'art/source/motion-corrections/manifest.json'
     cfg=json.loads((here/'recipe.json').read_text(encoding='utf-8'))
     contact_cfg=json.loads((here.parent/'contact-safe/recipe.json').read_text(encoding='utf-8'))
-    authored_names=set(cfg['clips']) | set(contact_cfg['actions']) | set(contact_cfg['braid_follow']['actions'])
+    authored_names=set(cfg['clips']) | set(contact_cfg['actions']) | set(contact_cfg['sequences']) | set(contact_cfg['braid_follow']['actions'])
     selection=cfg['export_families'][family]
     follows=selection.get('braid_follow',False)
     include_birth=selection.get('birth_pose',False)
@@ -3209,9 +3195,9 @@ def export_family(family, prune_only=False, check=False):
     payload['revision']=RUNTIME_REVISION
     birth_poses={'format':1,'units':'model_pixels','ticks_per_second':20,'variants':{}}
     for ident,revision in payload['models'].items():
-        revision['clips']={name:clip for name,clip in revision['clips'].items() if name in authored_names}
-        if prune_only: continue
         model=placement_fit.fitted(ROOT/f'src/main/resources/assets/mcyukkuri/yukkuri/{ident}.json',fits)
+        revision['clips']={name:clip for name,clip in revision['clips'].items() if name in authored_names or name in model['clips']}
+        if prune_only: continue
         root=next(i for i,bone in enumerate(model['bones']) if bone['name']=='root')
         pivot=np.array(model['bones'][root]['pivot']);raw=np.array(model['vertices']).reshape(-1,8)
         points=contact_author['support_points'](model);floor=float(points[:,1].min())
@@ -3242,6 +3228,7 @@ def export_family(family, prune_only=False, check=False):
                 if name not in revision['bone_names']:revision['bone_names'].append(name)
                 track['bone']=revision['bone_names'].index(name)
         revision['clips'].update(authored)
+        contact_author['close_loops'](model,revision['clips'])
         print('Exported selected lore clips:',ident,flush=True)
     if include_birth:
         write(resource.parent/'live_birth_pose.json',json.dumps(birth_poses,ensure_ascii=False,separators=(',',':'))+'\n')

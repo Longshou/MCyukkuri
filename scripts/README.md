@@ -298,7 +298,7 @@
 |`test_library_validation.py`|Negative controls for the rounded source…|
 |`test_moments.py`|Negative reference checks…|
 |`test_motion_compile_cache.py`|Motion cache negative controls and…|
-|`test_motion_diff.py`|Exact motion diff and loop-seam negative…|
+|`test_motion_diff.py`|Exact motion diff and splice tests…|
 |`test_museum_scenarios.py`|Deliberate-break log fixtures for museum…|
 |`test_pkg.py`|pkg.py local package registry and…|
 |`test_player.py`|Headless live player checks.|

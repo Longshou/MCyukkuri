@@ -4,7 +4,9 @@
 
 ## 鼓腮与体操
 
-`puff` 曲线由 `puff_seconds`（2.8 秒）和 `taiso_puff_seconds`（3.2 秒）控制：吸气轻微压缩，鼓起到标准体型的约 1.14 倍，保持期加入小幅呼吸与颤动，随后泄气并平滑回落。完整体操按配方中的伸展、侧倾、转体、跳动、鼓腮、恢复片段编排；最高跳点约为身体高度的 38%，伸展不超过 12%。采样步长为 0.02 秒以保留高频颤动，其余动作使用 0.04 秒。落地补偿保持身体最低点贴地；支撑点由 `support_part` 统一给出（lore 导出与 `motion_gate.contact_gate` 共用），不含解剖部件、鼓腮与贴花卡片：脸部槽位与臀部、后部标记是贴在弧面上的平面卡片，矩形带透明角伸出皮肤，会把身体垫离地面。
+运行版在 [recipe.json](recipe.json) 的 `sequences` 写一行，如 `"exercise_all": {"loop": true, "sequence": "exercise_vertical=2.4 → side_bend=2.4 → twist=2.4 → hop → hop → hop → hop → puff=3.2 → idle=0.4"}`。直接写 `hop → bow` 就按原时长接续，`=秒数` 指定该段时长，两个片段间单写秒数可留出额外过渡时间（见[库版体操](../../composite/exercise_all.json)）。各骨骼通道在前段末尾平滑接到后段起姿，缺少的通道用静止姿态，循环末帧回到首姿。单片段参数预设仍用 [lore 的 base](../lore/README.md#制作与导出)。
+
+单次鼓腮由 `puff_seconds` 控制。吸气轻微压缩，鼓起到标准体型的约 1.14 倍，保持期加入小幅呼吸与颤动，随后泄气并平滑回落。鼓腮每 0.02 秒采样，其余体操每 0.04 秒采样，最高跳点约为身体高度的 38%，伸展不超过 12%。落地补偿用 `support_part` 的支撑点（与 lore 导出和 `motion_gate.contact_gate` 共用），排除解剖部件与贴花卡片，避免透明卡角垫高身体。
 
 表情由 `expression_spans` 编排，进入鼓腮阶段切换至 `puff`（缺少时使用 `puff_open`），泄气阶段转入 `puff_open`，受伤哭脸优先。
 
@@ -18,4 +20,4 @@
 
 圆弧解算把向前、向下的合向量投影到目标弦的法平面；目标在正前、正后附近时弯曲面连续。`braid_cradle_lift` 保留原发尾路径，用同一解算重新烘焙骨链，并在合拢前与松开后渐变回原动作；`braid_rescue.json` 保存接触几何及解算源指纹，实际动作在 `motion_corrections.json`。
 
-更新动作源或配方后，从仓库根目录运行 `python scripts/export_motion_corrections.py`；局部试验可用 `--only id,... --trial <目录>`，只核对现有输出用 `--check`。导出检查入口见 [脚本说明](../../../../../scripts/README.md)。
+按[脚本说明](../../../../../scripts/README.md)导出后，运行 `<py> scripts/preview.py video motion-seams-r1 --before-rev origin/main --model reimu,marisa --clip exercise_all` 即可看同视角新旧对比。
