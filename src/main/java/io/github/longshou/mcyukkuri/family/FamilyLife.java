@@ -1604,9 +1604,10 @@ public final class FamilyLife {
         long now=level().getGameTime();
         if(now-glassDueChecked<10)return glassDue;
         glassDueChecked=now;
-        glassDue=adult()&&ordinaryLandFree(entity)&&entity.duty().mayTake(Kind.SEARCH)&&separation.sightedChildren().stream().anyMatch(id->
-                level().getEntity(id) instanceof YukkuriEntity child&&canSearchForChild(child)&&separation.glassReunionDue(child)
-                        &&headcount().account(id)!=Headcount.Account.LEFT_RETURN&&!attendedByOther(child,separation.observeChild(child)));
+        glassDue=adult()&&ordinaryLandFree(entity)&&entity.duty().mayTake(Kind.SEARCH)
+                &&level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(FAMILY_SEARCH_RANGE),child->
+                        canSearchForChild(child)&&separation.glassReunionDue(child)&&headcount().account(child.getUUID())!=Headcount.Account.LEFT_RETURN
+                                &&!attendedByOther(child,true)).size()>0;
         return glassDue;
     }
     private boolean urgentNeed(){
