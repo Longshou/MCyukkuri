@@ -200,6 +200,9 @@ final class Ashore implements Intent {
                 && careDone;
     }
 
+    /** The young this call is for, while it is alive. */
+    YukkuriEntity callee() { return callChild(); }
+
     /** The young a call is for, while it is alive; null once it is gone (or for any other errand). */
     private YukkuriEntity callChild() {
         return calling != null && owner.level() instanceof ServerLevel level
@@ -525,7 +528,7 @@ final class Ashore implements Intent {
 
     /** The bank her hop reaches from here is the one she means to land on: she has no bank in mind, it lies by the food or the child she
      *  is going to, or no other untried bank in reach lies nearer to it. Otherwise she paddles on to the bank she wants. */
-    private boolean bankWanted(PlacedHatEntity hat) {
+    boolean bankWanted(PlacedHatEntity hat) {
         if (toward == null) return true;
         var exit = Waters.brimAshore(hat, owner);
         if (exit == null) return true;

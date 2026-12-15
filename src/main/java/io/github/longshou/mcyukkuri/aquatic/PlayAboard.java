@@ -233,7 +233,9 @@ final class PlayAboard implements Intent {
     static boolean leavesWithParent(YukkuriEntity body, PlacedHatEntity hat, String fear) {
         if (!fear.equals("rain")) return false;
         var running = IntentRunner.running(hat.placeCarrier());
-        return running != null && running.intent() instanceof Ashore ashore && !ashore.calling() && !huddles(body, hat);
+        // the berth she means to land on, and a way off this young really has from it: until then the hide is its rain response
+        return running != null && running.intent() instanceof Ashore ashore && !ashore.calling() && !huddles(body, hat)
+                && AquaticLife.jumper(body) && ashore.bankWanted(hat) && Waters.brimAshore(hat, body) != null;
     }
 
     /** A head rider that can huddle on the brim, or a rider already huddled there. */
@@ -247,7 +249,7 @@ final class PlayAboard implements Intent {
         var running = IntentRunner.running(captain);
         // at its berth: the hull still and a bank within reach of it, not merely stopped out on the pond for a stroke or a call
         return running != null && running.intent() instanceof Ashore ashore && !ashore.calling() && Waters.moored(hat)
-                && !Waters.edges(captain, hat.position(), 4, false).isEmpty();
+                && !Waters.edges(captain, hat.position(), 4, false).isEmpty() && ashore.bankWanted(hat);
     }
 
     /** How urgent a hide cause is: a worse one replaces the hide that answers a lesser one, a lesser never interrupts it. */
