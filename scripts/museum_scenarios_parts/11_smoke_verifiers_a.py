@@ -1242,12 +1242,13 @@ def _den_family_verify(log):
         return 'den family: no positive deposit from the mother after her departure'
     if not any(tick > death_tick for tick, _ in events(child, 'meal', r'swallowed item=\S+')):
         return 'den family: child did not eat after father death'
-    # The young grieves its father before it complains about the corpse smell: the complaint may only start after the
-    # course fades (mind/EmotionCourse.mourning() is false from there on).
+    # The child may smell the remains before recognizing its father. The immunity lasts from grief onset until fading.
+    onset = [tick for tick, _ in events(child, 'emotion', rf'course begun kind=grief [^\n]*\babout={father}\b')]
     complaints = [tick for tick, _ in events(child, 'cannibal', r'started mode=AVOID\b')]
     faded = [tick for tick, _ in events(child, 'emotion', r'course stage kind=grief stage=fading\b')]
-    if complaints and (not faded or complaints[0] < faded[0]):
-        return f'den family: child complained about the smell at {complaints[0]} before its grief faded at {faded}'
+    for tick in complaints:
+        if any(start <= tick and not any(start <= end <= tick for end in faded) for start in onset):
+            return f'den family: child complained about the smell at {tick} during grief'
     return None
 
 
