@@ -528,7 +528,7 @@ public final class DailyLife {
         return !level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(16),
                 y -> y != entity && y.isAlive() && Bonds.comfortFamily(entity, y)
                         && (y.expedition().treasureHomecoming() || y.treasure().carryingHome())
-                        && (entity.hasLineOfSight(y) || Senses.perceives(entity, y.getEyePosition(), null, Cue.COMPANION_CALL) != null)).isEmpty();
+                        && Senses.perceives(entity, y.getEyePosition(), null, Cue.COMPANION_CALL) != null).isEmpty();
     }
     /** Songs and exercise are shared only with a companion close by; a far friend is for the nuzzle walk. */
     private YukkuriEntity inEarshot(YukkuriEntity companion) { return companion != null && entity.distanceToSqr(companion) <= 25 ? companion : null; }
