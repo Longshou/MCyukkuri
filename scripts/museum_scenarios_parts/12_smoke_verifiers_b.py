@@ -912,11 +912,12 @@ def _play_beats(window, actor, with_kind=False):
     """The actor's play beats as (beat, shown, declared, line[, kind, clip]); a face a hold put on the beat (held_face equal to the
     shown face) counts as the declared one, as the other beat checks here do."""
     out = []
+    tail = r' line=(\S+) kind=(\S+) clip=(\S+)' if with_kind else r' line=(\S+)'
     for m in re.finditer(rf'uuid={actor} [^\n]*play beat=(\S+) face=(\S+) declared=(\S+)(?: held_by=\S+ held_tier=\S+ held_face=(\S+))?'
-                         r' line=(\S+)(?: kind=(\S+) clip=(\S+))?', window):
-        beat, shown, declared, held_face, line, kind, clip = m.groups()
+                         + tail, window):
+        beat, shown, declared, held_face, line, *details = m.groups()
         row = (beat, shown, shown if held_face == shown else declared, line)
-        out.append(row + (kind, clip) if with_kind else row)
+        out.append(row + tuple(details))
     return out
 
 
@@ -1109,7 +1110,7 @@ def _park_slide_verify(window):
     if re.search(rf'uuid={timid} [^\n]*facility session started kind=SLIDE\b', window):
         return 'slide_timid started a SLIDE session'
     for who in (bold, timid):
-        error = _won_station_played(window, who, 0, required=False)
+        error = _won_station_played(window, who)
         if error:
             return error
     timid_beats = _play_beats(window, timid)

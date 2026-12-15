@@ -6,7 +6,7 @@ package io.github.longshou.mcyukkuri.play;
  * give-up rules still apply. No Minecraft or entity types: unit-tested directly.
  */
 public final class StationWin {
-    /** Ticks after the gloat ends during which the win still counts (a walk back to the station plus its entry). */
+    /** Upper bound after gloating: habitat work can hold the body for 400 ticks before it can walk back to the station. */
     public static final int CARRY_AFTER_GLOAT = 600;
 
     private StationWin() {}
@@ -16,8 +16,8 @@ public final class StationWin {
         return now + gloatTicks + CARRY_AFTER_GLOAT;
     }
 
-    /** Whether the won station is still the first choice: in time, and still present, wanted and not given up on. */
-    public static boolean carries(long now, long until, boolean present, boolean wanted, boolean givenUp) {
-        return present && wanted && !givenUp && now <= until;
+    /** Whether the station is still wanted and available to try within the win's window. */
+    public static boolean carries(long now, long until, boolean present, boolean wanted, boolean skipped) {
+        return present && wanted && !skipped && now <= until;
     }
 }

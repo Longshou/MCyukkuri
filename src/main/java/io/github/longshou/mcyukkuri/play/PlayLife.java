@@ -243,7 +243,7 @@ public final class PlayLife {
         }
         // The station this body just won is known wherever it stands, beyond the scan box too.
         var won = wonStation();
-        if (won != null && !candidates.contains(won)) candidates.add(won);
+        if (day && won != null && !candidates.contains(won)) candidates.add(won);
         return chooseAndStart(candidates);
     }
 
@@ -356,13 +356,16 @@ public final class PlayLife {
     /**
      * The station this body just won, while the win still counts: it is the first choice of the next pick (and counts as seen, since
      * the body knows where the thing it won is) but is not reserved. A third body may take it, then the ordinary wait budget applies;
-     * the loser and others keep their ordinary access. Null once played, given up, unwanted or out of time.
+     * the loser and others keep their ordinary access. Null once played, refused, given up, unwanted or out of time.
      */
     public PlayBlockEntity wonStation() {
         if (wonStation == null) return null;
         boolean present = !wonStation.isRemoved() && wonStation.getLevel() == entity.level();
-        if (StationWin.carries(entity.level().getGameTime(), wonUntil, present, present && PlayWant.wants(entity, wonStation),
-                present && skipped(gaveUp, wonStation.getBlockPos()))) return wonStation;
+        var pos = wonStation.getBlockPos();
+        boolean skipped = present && (skipped(gaveUp, pos) || skipped(refusedAt, pos));
+        if (StationWin.carries(entity.level().getGameTime(), wonUntil, present, present && PlayWant.wants(entity, wonStation), skipped)) {
+            return wonStation;
+        }
         wonStation = null;
         return null;
     }

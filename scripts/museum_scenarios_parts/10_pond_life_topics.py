@@ -2035,17 +2035,20 @@ _toy_c = _uuid_text('toy_contest', 'c')
 _toy_d = _uuid_text('toy_contest', 'd')
 
 
-def _won_station_played(log, winner, verdict_at, required=True):
-    """The winner played the very station it won: its first session after the verdict is of the kind the contest log names, so
-    the next pick did not take it somewhere else its gaze happened to score higher."""
-    won = re.search(rf"\[play\][^\n]* uuid={winner} t=(\d+) [^\n]*contested station won kind=(\w+)", log)
-    if not won:
-        return "the contest winner logged no won station" if required else None
-    first = re.search(rf"\[play\][^\n]* uuid={winner} t=(\d+) [^\n]*facility session started kind=(\w+)",
-                      log[log.find(won.group(0)):])
-    if first and first.group(2) != won.group(2):
-        return f"the winner played {first.group(2)} after winning {won.group(2)}"
-    return None
+def _won_station_played(log, winner, verdict_at=None):
+    """Check the winner's first session after each applicable win against the won station's kind and position."""
+    actor = rf'\[play\][^\n]* uuid={winner} t=(\d+) [^\n]*'
+    wins = list(re.finditer(actor + r'contested station won kind=(\w+) at=([^\n]+?) rival=', log))
+    if verdict_at is not None:
+        wins = [won for won in wins if int(won[1]) == verdict_at]
+        if not wins:
+            return 'the contest winner logged no won station at the verdict'
+    for won in wins:
+        first = re.search(actor + r'facility session started kind=(\w+) at=([^\n]+?) energy=', log[won.end():])
+        if not first:
+            return f'the winner did not start playing after winning {won[2]} at {won[3]}'
+        if (first[2], first[3]) != (won[2], won[3]):
+            return f'the winner played {first[2]} at {first[3]} after winning {won[2]} at {won[3]}'
 
 
 def _verify_toy_contest(log):
