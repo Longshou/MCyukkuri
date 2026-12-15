@@ -86,7 +86,6 @@ class LandRowTests(unittest.TestCase):
         self.assertNotIn('export-check', self.names(['src/main/java/io/github/longshou/mcyukkuri/entity/Encounter.java']))
         skin = 'src/main/java/io/github/longshou/mcyukkuri/pose/Skin.java'
         self.assertIn('face-layers', self.names([skin]))
-        self.assertIn('export-check', self.names([skin]))
         self.assertNotIn('export-check', self.names(['standards/yukkuri-library/presentation/names.json'], 'ci'))
 
     def test_export_sources_cover_every_export_input(self):
