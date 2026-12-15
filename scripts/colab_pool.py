@@ -1059,7 +1059,7 @@ def run_smoke_job(job, job_dir, tree, actual, timing):
            '--worktree', str(tree), '--slots', str(job.get('vm_cap', 3))]
     if job.get('layout'):
         cmd.append('--layout')
-    elif job.get('repeat', 1) > 1:
+    elif job.get('repeat') is not None:
         cmd += ['--repeat', str(job['repeat'])]
     if job.get('seed') is not None:
         cmd += ['--seed', str(job['seed'])]
@@ -1157,7 +1157,7 @@ def run_smoke_job(job, job_dir, tree, actual, timing):
         'timing': timing,
         'smoke_exit_code': smoke_rc,
         'layout': bool(job.get('layout')),
-        'repeat': job.get('repeat', 1),
+        'repeat': job.get('repeat') or 1,
         'scenes_requested': job.get('scenes', []),
         'failed_files': failed_files,
         'results_scenes': results_data.get('scenes') if results_data else None,

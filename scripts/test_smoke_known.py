@@ -43,8 +43,9 @@ class ExitGate(unittest.TestCase):
     flaky = dict(label='FLAKY')
     main_flaky = dict(label='MAIN-FLAKY(2/9)')
 
-    def test_flaky_scenes_never_close_the_gate_even_strict(self):
-        self.assertEqual(smoke_known.exit_code([self.flaky, self.passed], strict=True), 0)
+    def test_flaky_scenes_only_close_the_gate_under_strict(self):
+        self.assertEqual(smoke_known.exit_code([self.flaky, self.passed]), 0)
+        self.assertEqual(smoke_known.exit_code([self.flaky, self.passed], strict=True), 1)
 
     def test_main_flaky_keeps_the_gate_open_but_strict_counts_it(self):
         self.assertEqual(smoke_known.exit_code([self.main_flaky]), 0)

@@ -40,7 +40,7 @@ class TierSplit(unittest.TestCase):
 
     def test_runs_recorded_without_failure_tiers_are_classified_by_reason(self):
         old = lambda *reasons: dict(scene='s', passed=False, reasons=list(reasons), problems=list(reasons))
-        for reason in (FATE, 'fate loop: x', 'empty log', 'ORPHAN', 'SPAWN'):
+        for reason in (FATE, 'fate loop: x', 'empty log', 'ORPHAN', 'SPAWN', 'LEDGER', 'FATE', 'PROGRESS'):
             self.assertEqual(tiers.run_tier(old(reason)), tiers.FLOOR, reason)
         for reason in (MISSING, 'forbidden /x/', 'END', 'verify said no'):
             self.assertEqual(tiers.run_tier(old(reason)), tiers.PATH, reason)
@@ -49,10 +49,14 @@ class TierSplit(unittest.TestCase):
         smoke = dict(expect=['never seen'], forbid=[], ticks=1)
         self.assertEqual([reason for reason, _ in smoke_museum.failure(smoke, 'some window\n')], ['missing /never seen/'])
         finding = lambda check: dict(check=check, verdict='fail', detail='d', actor='a', t=1)
-        report = dict(findings=[finding('ORPHAN'), finding('END'), finding('SPAWN')])
-        got = smoke_museum.gated_problems([report], smoke_museum.GATING_CHECKS | {'END'})
-        self.assertEqual([(reason, tier) for reason, _, tier in got],
-                         [('ORPHAN', tiers.FLOOR), ('END', tiers.PATH), ('SPAWN', tiers.FLOOR)])
+        report = dict(findings=[finding(check) for check in ('ORPHAN', 'END', 'SPAWN', 'LEDGER', 'FATE', 'PROGRESS',
+                                                              'LAG', 'VANTAGE', 'PRESENTATION', 'LOOP')])
+        self.assertEqual([reason for reason, _, _ in smoke_museum.gated_problems([report])], ['ORPHAN', 'SPAWN'])
+        got = smoke_museum.gated_problems([report], smoke_museum.GATING_CHECKS | {'END', 'LEDGER', 'FATE', 'PROGRESS'})
+        self.assertEqual([(reason, tier) for reason, _, tier in got], [
+            ('ORPHAN', tiers.FLOOR), ('END', tiers.PATH), ('SPAWN', tiers.FLOOR), ('LEDGER', tiers.FLOOR),
+            ('FATE', tiers.FLOOR), ('PROGRESS', tiers.FLOOR),
+        ])
 
 
 class RerunDecision(unittest.TestCase):
@@ -127,16 +131,25 @@ class Verdict(unittest.TestCase):
         other = run('toy_contest', ('missing /other/', tiers.PATH))
         self.assertEqual(self.judge([other, other], main=lambda scene, reasons: None)['label'], 'NEW')
 
+    def test_main_flaky_requires_two_path_failures_from_automatic_reruns(self):
+        def main(scene, reasons):
+            self.fail('MAIN-FLAKY lookup before two automatic-run failures')
+
+        self.assertEqual(self.judge([PATH_FAIL], main=main)['label'], 'KNOWN')
+        self.assertEqual(self.judge([PATH_FAIL, PATH_FAIL], rerun=False, main=main)['label'], 'KNOWN')
+
     def test_main_never_excuses_a_floor_failure(self):
         def main(scene, reasons):
             raise AssertionError('a FLOOR failure must not ask the ledger')
         verdict = self.judge([FLOOR_FAIL], main=main)
         self.assertEqual((verdict['tier'], verdict['label']), ('FLOOR', 'NEW'))
 
-    def test_a_floor_failure_after_a_path_failure_is_judged_on_the_floor_failure_alone(self):
-        verdict = self.judge([PATH_FAIL, FLOOR_FAIL])
+    def test_a_known_floor_failure_does_not_hide_an_earlier_new_path_failure(self):
+        known_fate = dict(id='12', scene='toy_contest', signature='cause=starve', todo='x')
+        verdict = tiers.judge('toy_contest', [PATH_FAIL, FLOOR_FAIL], [known_fate])
         self.assertEqual(verdict['tier'], 'FLOOR')
-        self.assertEqual(verdict['failures'], [(FATE, FATE)])
+        self.assertEqual(verdict['label'], 'NEW')
+        self.assertEqual(verdict['unmatched'], [(MISSING, MISSING)])
 
 
 class RunScenes(unittest.TestCase):
@@ -197,7 +210,7 @@ class Table(unittest.TestCase):
         self.assertEqual((table['toy_contest']['passed'], table['toy_contest']['runs'], table['toy_contest']['label']),
                          (2, 3, 'FLAKY'))
         self.assertEqual(smoke_known.exit_code(table.values()), 0)
-        self.assertEqual(smoke_known.exit_code(table.values(), strict=True), 0)
+        self.assertEqual(smoke_known.exit_code(table.values(), strict=True), 1)
         self.assertEqual(smoke_known.counts_flaky(table), (1, 0))
 
     def test_a_new_scene_closes_the_gate_and_reads_loudly(self):

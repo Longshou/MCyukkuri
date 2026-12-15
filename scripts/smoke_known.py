@@ -52,11 +52,8 @@ def fixed(ledger, scene, passed, checks):
 
 
 def exit_code(rows, strict=False):
-    """Non-zero only for a scene labelled NEW, or under --strict for any scene that still fails (KNOWN, MAIN-FLAKY, NEW);
-    KNOWN and MAIN-FLAKY failures keep the gate open, and a FLAKY scene (two passes after a PATH failure) never closes it.
-    ``rows`` are the scene rows of ``smoke_museum.tally``."""
-    labels = [row['label'] for row in rows]
-    return 1 if any(label == 'NEW' or strict and label not in ('', 'FLAKY') for label in labels) else 0
+    """Non-zero for a NEW scene, or under --strict for any failed run. Rows come from ``smoke_museum.tally``."""
+    return int(any(row['label'] == 'NEW' or strict and row['label'] != '' for row in rows))
 
 
 def counts(table):

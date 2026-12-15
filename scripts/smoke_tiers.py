@@ -2,9 +2,9 @@
 """The two tiers of a smoke run and what they decide.
 
 FLOOR is the set of checks that gate every run whatever the scene says: an undeclared death, drowning, suffocation,
-starvation or one refusal repeated 400 times (``smoke_checks.fates``), an empty log, and the calibrated ``ORPHAN`` and
-``SPAWN`` checks (``smoke_museum.GATING_CHECKS``). PATH is the scene's own expectation: ``expect``, ``forbid``,
-``verify``, ordered ``end`` paths and any extra ``gating_checks`` the scene asks for. A run records which tier failed.
+starvation or one refusal repeated 400 times (``smoke_checks.fates``), an empty log, the calibrated ``ORPHAN`` and
+``SPAWN`` checks, and ``FATE``, ``LEDGER`` and ``PROGRESS`` where the scene already gates on them. PATH is the scene's
+own expectation: ``expect``, ``forbid``, ``verify``, and ordered ``END`` paths. A run records which tier failed.
 
 A scene that fails PATH only is rerun with a new seed until it has two passes or two failures (at most three runs). Two
 passes make it FLAKY (non-blocking); a FLOOR failure is never rerun and never excused as flaky. A scene still failing PATH
@@ -16,7 +16,7 @@ FLOOR, PATH = 'FLOOR', 'PATH'
 MAX_RUNS = 3
 PASSES_TO_CLEAR = 2
 FAILURES_TO_FAIL = 2
-FLOOR_CHECKS = frozenset({'ORPHAN', 'SPAWN'})
+FLOOR_CHECKS = frozenset({'ORPHAN', 'SPAWN', 'FATE', 'LEDGER', 'PROGRESS'})
 
 
 def classify_reason(reason):
@@ -63,11 +63,11 @@ def verdict(tiers, rerun=True):
     return PATH
 
 
-def failures_of(runs, tier):
-    """Distinct (reason, text) failures of the failing runs; FLOOR looks only at the runs that failed the floor."""
+def failures_of(runs):
+    """Distinct (reason, text) failures across all the runs of a scene."""
     out = []
     for run in runs:
-        if run['passed'] or (tier == FLOOR and run_tier(run) != FLOOR):
+        if run['passed']:
             continue
         for reason, text, _ in run.get('failures', [(r, t, classify_reason(r)) for r, t in zip(run['reasons'], run['problems'])]):
             if (reason, text) not in out:
@@ -86,11 +86,11 @@ def judge(scene, runs, ledger, rerun=True, main_lookup=None):
     if tier == 'PASS':
         return out
     if tier == 'FLAKY':
-        out.update(label='FLAKY', flaky=failures_of(runs, PATH))
+        out.update(label='FLAKY', flaky=failures_of(runs))
         return out
-    failures = failures_of(runs, tier)
+    failures = failures_of(runs)
     out['failures'] = failures
-    if tier == PATH and main_lookup is not None:
+    if tier == PATH and rerun and tiers.count(PATH) >= FAILURES_TO_FAIL and main_lookup is not None:
         main = main_lookup(scene, [reason for reason, _ in failures])
         if main is not None:
             out['label'] = f'MAIN-FLAKY({main[0]}/{main[1]})'

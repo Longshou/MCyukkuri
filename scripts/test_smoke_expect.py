@@ -1,4 +1,5 @@
 """AnyOf: one expectation entry satisfied by any of several patterns; no game."""
+import json
 import re
 import unittest
 
@@ -30,9 +31,11 @@ class AnyOfExpectation(unittest.TestCase):
         self.assertIsNone(smoke_expect.missing(grouped, 'b'))
         self.assertIsNotNone(smoke_expect.missing(AnyOf('^x$', '^y$'), 'xy'))
 
-    def test_it_is_a_pattern_string_for_every_other_reader(self):
-        self.assertIsInstance(self.ending, str)
-        self.assertEqual(self.ending, r'(?:\[pair\] .* kept the toy)|(?:\[pair\] .* gave the toy away)')
+    def test_alternatives_keep_their_own_flags_and_capture_groups(self):
+        ending = AnyOf(r'(?i)^(?P<word>toy) \1$', r'^(?P<word>cap) \1$')
+        self.assertIsNone(smoke_expect.missing(ending, 'TOY toy'))
+        self.assertIsNone(smoke_expect.missing(ending, 'cap cap'))
+        self.assertIsNotNone(smoke_expect.missing(ending, 'CAP cap'))
 
     def test_one_pattern_or_a_bad_one_is_refused(self):
         for bad in ((), ('a',), ('a', ''), ('a', '('), ('a', 3)):
@@ -49,10 +52,12 @@ class AnyOfExpectation(unittest.TestCase):
         import museum_scenarios
         self.assertIs(museum_scenarios.AnyOf, AnyOf)
 
-    def test_the_spec_comparison_against_main_sees_it_as_the_same_string(self):
+    def test_the_spec_comparison_against_main_sees_the_same_regex_alternatives(self):
         spec = smoke_museum.smoke_spec(dict(expect=[self.ending], forbid=[], ticks=5))
-        self.assertEqual(spec['expect'], [str(self.ending)])
-        self.assertEqual(smoke_museum.smoke_differences(spec, dict(spec, expect=[str(self.ending)])), [])
+        main = dict(spec, expect=json.loads(json.dumps([self.ending])))
+        self.assertEqual(spec['expect'], [list(self.ending)])
+        self.assertEqual(smoke_museum.smoke_differences(spec, main), [])
+        self.assertTrue(smoke_museum.smoke_differences(spec, dict(main, expect=['other'])))
 
 
 if __name__ == '__main__':

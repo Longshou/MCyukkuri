@@ -22,6 +22,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from playtest_list import ROOT, PLAY_DIR, sessions  # noqa: E402
 import smoke_checks
+import smoke_expect
 import timeline
 
 GAME_LOGS = ROOT / '.local/experimental-map/museum/logs'
@@ -120,8 +121,9 @@ def summarise(window, scene):
     if expects:
         out.append('- 场景自带断言行（场景源码 smoke.expect）：')
         text = '\n'.join(l for _, l in server)
-        for pat in expects:
-            hit = re.search(pat, text)
+        for expectation in expects:
+            hit = smoke_expect.match(expectation, text)
+            pat = str(expectation)
             shown = pat if len(pat) <= 90 else pat[:90] + '…'
             first = f'；首条 {clip(hit[0].split(chr(10))[0])}' if hit and '[\\s\\S]' not in pat else ''
             out.append(f'  - `{shown}` ' + ('本窗口出现' + first if hit else '本窗口没有'))

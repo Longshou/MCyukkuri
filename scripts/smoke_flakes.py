@@ -34,7 +34,7 @@ MAIN_DAYS, MAIN_MIN_RUNS, MAIN_MAX_RATE = 7, 3, 0.9
 
 def normalize(reason):
     """A failure reason as the ledger stores and compares it."""
-    return smoke_checks.signature(reason)[:200]
+    return smoke_checks.signature(reason)
 
 
 def rows_from_runs(runs, commit, source, results, dirty=False, where='local', when=None):
@@ -47,22 +47,29 @@ def rows_from_runs(runs, commit, source, results, dirty=False, where='local', wh
             for run in runs]
 
 
-def read(path=LEDGER):
-    if not Path(path).is_file():
+def _read(path):
+    if not path.is_file():
         return []
-    return [json.loads(line) for line in Path(path).read_text(encoding='utf-8').splitlines() if line.strip()]
+    with path.open(encoding='utf-8') as source:
+        return [json.loads(line) for line in source if line.strip()]
+
+
+@server.instance_lock('MCyukkuriFlakeLedger')
+def read(path=LEDGER):
+    return _read(Path(path))
 
 
 def key(row):
     return (row['results'], row['scene'], row['run'])
 
 
+@server.instance_lock('MCyukkuriFlakeLedger')
 def append(rows, path=LEDGER, dedupe=False):
     """Append rows in one write; with ``dedupe`` skip rows whose (results file, scene, run) the ledger already has.
     Returns the number written."""
     path = Path(path)
     if dedupe:
-        have = {key(row) for row in read(path)}
+        have = {key(row) for row in _read(path)}
         rows = [row for row in rows if key(row) not in have]
     if rows:
         path.parent.mkdir(parents=True, exist_ok=True)

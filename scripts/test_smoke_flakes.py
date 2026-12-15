@@ -2,8 +2,10 @@
 import json
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 from pathlib import Path
+from threading import Barrier
 
 import smoke_flakes as flakes
 import smoke_tiers as tiers
@@ -33,9 +35,6 @@ class Normalize(unittest.TestCase):
         self.assertNotIn('4821', flakes.normalize(reason))
         self.assertNotIn('1f2e3d4c', flakes.normalize(reason))
 
-    def test_a_reason_is_cut_to_two_hundred_characters(self):
-        self.assertEqual(len(flakes.normalize('x' * 500)), 200)
-
     def test_a_ledger_line_holds_the_normalized_reasons_the_tier_and_the_results_path(self):
         failing = dict(scene='s', index=2, passed=False, seed=77, reasons=['missing /a 12/', 'fate death: x cause=starve'],
                        problems=['t', 'u'], failures=[['missing /a 12/', 't', 'PATH'], ['fate death: x cause=starve', 'u', 'FLOOR']])
@@ -59,6 +58,21 @@ class Ledger(unittest.TestCase):
             self.assertEqual(len(path.read_text(encoding='utf-8').splitlines()), 4)
             self.assertEqual(flakes.read(path)[1]['passed'], False)
             self.assertEqual(json.loads(path.read_text(encoding='utf-8').splitlines()[0])['scene'], 'toy_contest')
+
+    def test_parallel_ingests_preserve_complete_rows_and_deduplicate(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'ledger.jsonl'
+            ready = Barrier(2)
+
+            def ingest(source):
+                own = row(False, results=source, reasons=['单独的结果\u2028' * 1000])
+                shared = row(True)
+                ready.wait()
+                return flakes.append([own, shared], path, dedupe=True)
+
+            with ThreadPoolExecutor(2) as pool:
+                self.assertEqual(sorted(pool.map(ingest, ('first.json', 'second.json'))), [1, 2])
+            self.assertEqual({entry['results'] for entry in flakes.read(path)}, {'r.json', 'first.json', 'second.json'})
 
 
 class MainFlaky(unittest.TestCase):
@@ -105,6 +119,18 @@ class MainFlaky(unittest.TestCase):
             lookup._commits = MAIN
             verdict = tiers.judge('toy_contest', [failing, dict(failing, index=2)], [], True, lookup)
         self.assertEqual(verdict['label'], 'MAIN-FLAKY(1/4)')
+
+    def test_a_branch_regression_on_a_passing_main_stays_new(self):
+        failing = dict(scene='toy_contest', index=1, passed=False, reasons=[SEEN], problems=[SEEN],
+                       failures=[[SEEN, SEEN, 'PATH']])
+        main = main_rows(4, 0) + [row(False, commit='branch', reasons=[SEEN])]
+        lookup = lambda scene, reasons: flakes.main_flaky(main, scene, reasons, NOW, MAIN)
+        verdict = tiers.judge('toy_contest', [failing, dict(failing, index=2)], [], True, lookup)
+        self.assertEqual(verdict['label'], 'NEW')
+
+    def test_distinct_reasons_with_a_long_common_prefix_do_not_match(self):
+        prefix = 'missing /' + 'x' * 210
+        self.assertIsNone(self.ask(main_rows(1, 3, reasons=[prefix + 'old/']), reasons=[prefix + 'new/']))
 
 
 class Report(unittest.TestCase):
