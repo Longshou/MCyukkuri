@@ -301,6 +301,11 @@ def _family_call_verify(log):
 
 def _family_pane_verify(log):
     parent, child = _fsp['parent'], _fsp['child']
+    actor = rf'uuid={_uuid_of(parent)}[^\n]*'
+    # After the pane breaks, the child can wander out of sight and genuinely go missing.
+    early_clock = re.search(rf'{actor} child search clock started[^\n]*[\s\S]*{actor} break id=bash', log)
+    if early_clock:
+        return f'{_uuid_of(parent)} started a child search clock before breaking the pane'
     return _family_search_order(log, [
         (parent, 'glass approach'),
         (parent, 'start id=glass_press'),
