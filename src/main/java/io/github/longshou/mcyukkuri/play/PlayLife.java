@@ -241,6 +241,9 @@ public final class PlayLife {
                 candidates.add(found);
             }
         }
+        // The station this body just won is known wherever it stands, beyond the scan box too.
+        var won = wonStation();
+        if (won != null && !candidates.contains(won)) candidates.add(won);
         return chooseAndStart(candidates);
     }
 

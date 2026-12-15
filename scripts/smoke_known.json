@@ -61,14 +61,6 @@
       "unverified": false
     },
     {
-      "id": "9",
-      "scene": "toy_contest",
-      "signature": "(?:the (?:trampoline|slide)(?: contest)? (?:winner|loser) did not .*after the (?:verdict|winner)|missing /uuid=9ccd45c5-d4fb-b5ab-db95-192e0c9c8c7b \\[)",
-      "todo": "toy_contest：contest_won/contest_faceoff 的 shown≠declared 已由 4b087fda5 的按条目压缩声明的修法修好（1bd35a22b 冒烟 3/3 无此签名），本条的签名改为现有的设施空位偶发：赢家/输家有时没在判决后开始或轮到自己的游具（缺 `facility session started` 或 `did not take its own turn`），12-10 首轮 1/2，wp-rain-fixes 也见过同一 stray-walk 路径（`stray playground walk skipped reason=no_seen`），原因未查，属既有场景问题。",
-      "since": "4d608bbd4",
-      "unverified": true
-    },
-    {
       "id": "10",
       "scene": "lead_walk",
       "signature": "the owner's pet never spoke lead_(?:hurry|relief)",
@@ -170,14 +162,6 @@
       "since": "542b69ddb"
     },
     {
-      "id": "27",
-      "scene": "park_slide",
-      "signature": "(?:missing /uuid=3a20515d-f6c6-eec5-398a-5ac1959b3ae0 .*?(?:play beat=play face=open_smile declared=open_smile line=glow kind=SLIDE|facility session ended kind=SLIDE.*completed=true.*rounds=\\[2-9\\])|slide_bold did not complete >=2 SLIDE rounds \\(saw \\[\\]\\))",
-      "check": null,
-      "todo": "park_slide：大胆流浪油偶发没有玩滑梯，缺 play 和完成两轮记录（主线 1/2）。基线 F:/yukkuri/.local/smoke/colab-20261212-182616-a0bc。",
-      "since": "542b69ddb"
-    },
-    {
       "id": "28",
       "scene": "family_search",
       "signature": "^(?:missing /\\\\\\[family\\\\\\]\\[\\^\\\\n\\]\\* (?:parent dismissed|glass vigil started|glass farewell) /|fdae3097-8cf9-cb1f-fd51-340f5020ff75 never reached child call started .* in order)$",
@@ -200,14 +184,6 @@
       "check": null,
       "todo": "widow_repair：丧偶后没有再结伴，缺求偶四拍、高潮、收尾和受孕记录（主线 0/2）。基线 F:/yukkuri/.local/smoke/colab-20261212-182616-a0bc。",
       "since": "542b69ddb"
-    },
-    {
-      "id": "31",
-      "scene": "quarrel_makeup",
-      "signature": "^(?:missing /\\\\\\[social\\\\\\]\\[\\^\\\\n\\]\\*uuid=\\(\\?:43f4fa49-c28c-a810-5c5f-552ca0cf2c1f\\|ea5af398-ea99-c9ad-0bdb-3c3a21794197\\) \\[\\^\\\\n\\]\\*quarrel recorded peer=\\(\\?:43f4fa49-c28c-a810-5c5f-552ca0cf2c1f\\|ea5af398-ea99-c9ad-0bdb-3c3a21794197\\)\\\\b/|missing /\\\\\\[social\\\\\\]\\[\\^\\\\n\\]\\*uuid=\\(\\?:43f4fa49-c28c-a810-5c5f-552ca0cf2c1f\\|ea5af398-ea99-c9ad-0bdb-3c3a21794197\\) \\[\\^\\\\n\\]\\*reconcile approach peer=\\(\\?:43f4fa49-c28c-a810-5c5f-552ca0cf2c1f\\|ea5af398-ea99-c9ad-0bdb-3c3a21794197\\) affinity=/|missing /\\\\\\[social\\\\\\]\\[\\^\\\\n\\]\\*uuid=\\(\\?:43f4fa49-c28c-a810-5c5f-552ca0cf2c1f\\|ea5af398-ea99-c9ad-0bdb-3c3a21794197\\) \\[\\^\\\\n\\]\\*reconcile answered peer=\\(\\?:43f4fa49-c28c-a810-5c5f-552ca0cf2c1f\\|ea5af398-ea99-c9ad-0bdb-3c3a21794197\\) accepted=true\\\\b/)$",
-      "check": null,
-      "todo": "北侧友伴以相扑决胜，没有吵架，后续和好未触发。见 docs/TODO.md 和本机基线 instance-fbdc7b2632e2。",
-      "since": "ea93d15ef"
     },
     {
       "id": "32",

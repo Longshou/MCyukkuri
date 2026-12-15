@@ -908,6 +908,18 @@ def _bench_sit_check(window):
     return None
 
 
+def _play_beats(window, actor, with_kind=False):
+    """The actor's play beats as (beat, shown, declared, line[, kind, clip]); a face a hold put on the beat (held_face equal to the
+    shown face) counts as the declared one, as the other beat checks here do."""
+    out = []
+    for m in re.finditer(rf'uuid={actor} [^\n]*play beat=(\S+) face=(\S+) declared=(\S+)(?: held_by=\S+ held_tier=\S+ held_face=(\S+))?'
+                         r' line=(\S+)(?: kind=(\S+) clip=(\S+))?', window):
+        beat, shown, declared, held_face, line, kind, clip = m.groups()
+        row = (beat, shown, shown if held_face == shown else declared, line)
+        out.append(row + (kind, clip) if with_kind else row)
+    return out
+
+
 def _park_play_pet_fates(window):
     """Both pets choose facilities by stat, play >=2 sessions/facilities, sustain real bounces, match declared faces, and leave after wants end."""
     at_stand = re.search(r'action=outing_park_wait stand=(\([^\n]+\))', window)
@@ -935,7 +947,7 @@ def _park_play_pet_fates(window):
         first_kinds[name] = sessions[0][1]
         if total_rounds < 2 and len(sessions) < 2 and len(kinds) < 2:
             return f'{name} played too little: sessions={len(sessions)} rounds={total_rounds} kinds={sorted(kinds)}'
-        beats = re.findall(rf'uuid={actor} [^\n]*play beat=(\S+) face=(\S+) declared=(\S+) line=(\S+)', window)
+        beats = _play_beats(window, actor)
         if not beats:
             return f'{name} logged no play beats'
         for beat, shown, declared, _ in beats:
@@ -989,7 +1001,7 @@ def _park_stray_verify(window):
         completed_kinds = [m[1] for m in sessions]
         if not sessions or not any(k in session_expected for k in completed_kinds):
             return f'{name} did not complete a session on {session_expected} (saw {completed_kinds or "none"})'
-        beats = re.findall(rf'uuid={actor} [^\n]*play beat=(\S+) face=(\S+) declared=(\S+) line=(\S+)', window)
+        beats = _play_beats(window, actor)
         if not beats:
             return f'{name} logged no play beats'
         for beat, shown, declared, _ in beats:
@@ -1065,7 +1077,7 @@ def _park_wait_switch_verify(window):
 def _park_recall_verify(window):
     """Owner calls a playing pet home on dusk; pet logs called_home (surprise == surprise) and returns home on lead."""
     pet = _uuid_text('park_recall_play', 'recall_bold')
-    beats = re.findall(rf'uuid={pet} [^\n]*play beat=(\S+) face=(\S+) declared=(\S+) line=(\S+)', window)
+    beats = _play_beats(window, pet)
     if not beats:
         return 'recall_bold logged no play beats'
     for beat, shown, declared, _ in beats:
@@ -1084,8 +1096,7 @@ def _park_slide_verify(window):
         rf'uuid={bold} [^\n]*facility session ended kind=SLIDE[^\n]*completed=true[^\n]*rounds=(\d+)', window)]
     if not bold_sessions or sum(bold_sessions) < 2:
         return f'slide_bold did not complete >=2 SLIDE rounds (saw {bold_sessions})'
-    bold_beats = re.findall(
-        rf'uuid={bold} [^\n]*play beat=(\S+) face=(\S+) declared=(\S+) line=(\S+) kind=(\S+) clip=(\S+)', window)
+    bold_beats = _play_beats(window, bold, True)
     if not bold_beats:
         return 'slide_bold logged no play beats'
     for beat, shown, declared, _, _, _ in bold_beats:
@@ -1101,8 +1112,7 @@ def _park_slide_verify(window):
         error = _won_station_played(window, who, 0, required=False)
         if error:
             return error
-    timid_beats = re.findall(
-        rf'uuid={timid} [^\n]*play beat=(\S+) face=(\S+) declared=(\S+) line=(\S+)', window)
+    timid_beats = _play_beats(window, timid)
     for beat, shown, declared, _ in timid_beats:
         if shown != declared:
             return f'slide_timid beat {beat} showed face={shown} instead of declared={declared}'
@@ -1116,8 +1126,7 @@ def _park_tube_verify(window):
         rf'uuid={timid} [^\n]*facility session ended kind=CERAMIC[^\n]*completed=true[^\n]*rounds=(\d+)', window)]
     if not sessions or sum(sessions) < 2:
         return f'tube_timid did not complete >=2 CERAMIC rounds (saw {sessions})'
-    beats = re.findall(
-        rf'uuid={timid} [^\n]*play beat=(\S+) face=(\S+) declared=(\S+) line=(\S+)', window)
+    beats = _play_beats(window, timid)
     if not beats:
         return 'tube_timid logged no play beats'
     for beat, shown, declared, _ in beats:
@@ -1152,7 +1161,7 @@ def _park_trampoline_contrast_verify(window):
     timid = _uuid_text('park_trampoline_contrast', 'tramp_timid')
     stats = {}
     for name, actor in (('tramp_bold', bold), ('tramp_timid', timid)):
-        beats = re.findall(rf'uuid={actor} [^\n]*play beat=(\S+) face=(\S+) declared=(\S+) line=(\S+)', window)
+        beats = _play_beats(window, actor)
         if not beats:
             return f'{name} logged no play beats'
         for beat, shown, declared, _ in beats:
