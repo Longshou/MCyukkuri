@@ -180,8 +180,7 @@ _scene_end('forage', [('mother', _DRY), ('father', _DRY), ('child', _DRY)],
             ('father', 'seen:forage:deposit home=.* moved=[1-9]')],
            # The mother's watch for the father may start before or after he sets out: it is its own path, not an ordered step.
            [('mother', f'seen:family:home watch started kin={_forage_father}')],
-           # Any resident family member (child or partner) may welcome the returning forager home (DailyLife.welcomeHome).
-           [('actors', rf'seen:family:welcome home started member=(?:{_forage_father}|{_uuid_text("forage", "mother")})\b')],
+           [('child', 'seen:family:welcome home started')],
            [('mother', f'seen:family:feed handed to meal child={_uuid_text("forage", "child")}'),
             ('child', f'seen:meal:swallowed item=.* feeder={_uuid_text("forage", "mother")}')])
 _scene_end('family_absence', [('absent', 'alive=false'), ('stayer', _DRY), ('older', _DRY), ('baby', _DRY)],
