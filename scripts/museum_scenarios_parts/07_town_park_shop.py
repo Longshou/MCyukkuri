@@ -135,16 +135,16 @@ add('park_recall_play', 'park', '主人天黑召回正在玩的宠物', '主人�
 add('park_slide', 'park', '滑梯：胆大油反复滑，胆小油不上去', '滑梯：胆大油反复滑，胆小油不上去',
     '滑梯与陶管北侧草坪上有两只无聊的流浪油。左前方胆大好奇的魔理沙爬上滑梯滑下、意犹未尽再来一轮；右侧胆小的灵梦不上滑梯，转去钻旁边的陶管。',
     '约 1 分钟', [
-        block(3, 0, -6, 'mcyukkuri:yukkuri_nest[facing=south]'),
-        block(7, 0, -6, 'mcyukkuri:yukkuri_nest[facing=south]'),
-        street_trial('park_slide', 'marisa', 3, -4, 'slide_bold', boldness=95, intelligence=95,
+        # The slide is the only facility in the first local scan. Covered nests keep the entrance lawn free of construction.
+        *shed(3, -11, half=1), *shed(7, -11, half=1),
+        street_trial('park_slide', 'marisa', 3, -8, 'slide_bold', boldness=95, intelligence=95,
                      adult_scale=.95, nutrition=95, energy=95, yaw=35, label='胆大好奇魔理沙',
                      extra='YukkuriDailyLife:{Boredom:95,Affection:20}'),
-        street_trial('park_slide', 'reimu', 6, -4, 'slide_timid', boldness=5, intelligence=20,
+        street_trial('park_slide', 'reimu', 6, -8, 'slide_timid', boldness=5, intelligence=20,
                      adult_scale=1.05, nutrition=95, energy=90, yaw=0, label='胆小灵梦',
                      extra='YukkuriDailyLife:{Boredom:90,Affection:20}'),
-        home('slide_bold', 3, -6), home('slide_timid', 7, -6),
-    ], env=DAY, spot='slide', vantage=(1, 6, -164, 12),
+    ], at_spawn=[home('slide_bold', 3, -11), home('slide_timid', 7, -11)],
+    env=DAY, spot='slide', vantage=(1, 6, -164, 12),
     reads=[('读魔理沙', f'yukkuri status {sel("slide_bold")} raw'),
            ('读灵梦', f'yukkuri status {sel("slide_timid")} raw')])
 

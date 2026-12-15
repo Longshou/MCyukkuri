@@ -241,9 +241,9 @@ public final class PlayLife {
                 candidates.add(found);
             }
         }
-        // The station this body just won is known wherever it stands, beyond the scan box too.
+        // A distant win stays the first choice of the ordinary playground walk. Admit it once the local scan reaches it.
         var won = wonStation();
-        if (day && won != null && !candidates.contains(won)) candidates.add(won);
+        if (day && won != null && !candidates.contains(won)) return false;
         return chooseAndStart(candidates);
     }
 
