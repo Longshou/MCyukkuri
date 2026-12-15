@@ -4,6 +4,8 @@
 
 | 入口 | 用途 |
 | --- | --- |
+| [嘴型与偷看眼神](face-mouths/pilot.py) | 灵梦、魔理沙试画。抿嘴用短折线表现上下唇压紧，受惊时舌面连成一片，焦急含食沿用普通含食的嘴，偷看的眼白收在侧边。运行 `<py> standards/yukkuri-library/drafts/face-mouths/pilot.py --no-inbox` 生成 `face-mouths-r6` 对比页。 |
+| [鼓腮试模](cheek-model/README.md) | 灵梦、魔理沙的方块鼓腮与早期灵梦试模 |
 | [身体纹样](body-marks/README.md) | 伤口与身体标记制作源 |
 | [照料扩展](care-expansion/README.md) | 照料设施与物品草稿 |
 | [冷冻收容柜](cold-storage/README.md) | 冷冻收容设施草稿 |

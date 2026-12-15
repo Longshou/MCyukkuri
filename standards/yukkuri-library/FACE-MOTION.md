@@ -35,6 +35,8 @@
 
 ## 已踩过的坑
 
+- [方块鼓腮试模](drafts/cheek-model/README.md)在完全鼓起时避开了灵梦的发饰，`puff_teary` 中途回缩到约 1.2 秒时，发饰下沿却碰到腮帮外侧。把最外一级的后缘往前收，保留正面宽度。含泪噗咕还会换成 `impact_teary` 和 `side_teary`，斜侧面要一起看泪池下缘。
+
 - 受惊 `afraid` 先张嘴 10 tick，再停在闭嘴发颤的 `afraid_b`。这类只在起始张嘴的脸用注册表的 `hold_last`，按本次连续显示的时间换帧，不能按世界时钟循环。缩身 `behavior_cower` 用 `cower` 片段，先挤眼抿嘴 `squeezed_frown`，再张嘴抽泣 `squeezed_sob`，不改原来的落泪帧。
 
 - 歪嘴冷笑 `crooked_sneer`、怒目低吼 `snarl`、强撑凶相 `braced_glare` 用斜眼睑压出凶相，保留至少 8 像素眼高，直接接 `surprise` 的眼高差至多 0.795。平时冷笑 `sneer` 的眼高只有 7 像素，直切会跳。口持时不用张嘴的 `snarl`，否则渲染器会换成含泪脸。
