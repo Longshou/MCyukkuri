@@ -6,7 +6,9 @@ Active packages live locally in `.local/pkg/active.json` (not committed). Every 
 
 Subcommands:
     start <name> --title TEXT --files PATHS [--art] [--code] [--docs] [--overlap-ok]
-        Requires a clean main checkout (`pull --ff-only`), rejects overlapping `--files` unless `--overlap-ok`,
+        Requires a clean main checkout (`pull --ff-only`), refuses any hot shared layer (`scripts/hot_layers.json`)
+        already declared by another active package or changed on another active package's branch
+        (`origin/main...<branch>`) even with `--overlap-ok`, rejects other overlapping `--files` unless `--overlap-ok`,
         creates `.worktrees/<name>` from `origin/main` (`--code` sparse checkout omitting large `art/source/` &
         `standards/yukkuri-library/`; `--docs` sparse checkout of docs/wiki/scripts/Java, no brief skeleton), and
         writes `.local/refactor/briefs/<name>.md` when absent.
@@ -25,9 +27,10 @@ Subcommands:
     status
         Prints the active package registry (worktree, branch, ahead/dirty counts, report STATUS, kind/title/files), the
         non-generated files each package with a worktree changed, an `overlap:` line for every such file two or more
-        packages changed, the changes outside a package's `--files`, plus inconsistencies (missing worktree,
-        unregistered worktree, DONE-not-landed). `land` prints the same `overlap:` warning for the landing package
-        before rebasing (a warning only).
+        packages changed, the changes outside a package's `--files`, a `hot layers:` section listing undeclared hot-file
+        changes per active package and any hot file changed by two or more active branches, plus inconsistencies
+        (missing worktree, unregistered worktree, DONE-not-landed). `land` prints the same `overlap:` warning for the
+        landing package before rebasing (a warning only).
 """
 import argparse
 import json
@@ -48,6 +51,7 @@ import smoke_prune  # noqa: E402
 import update_museum_runtime as installer  # noqa: E402  (Build run matching shared with the installer)
 
 MAIN = server.COMMON
+HOT_LAYERS = HERE / 'hot_layers.json'
 PUSH_ATTEMPTS = 5
 # A rebase can leave export stamps STALE while every output is still correct (the inputs' or an exporter's code hash
 # moved); land re-verifies those families and commits the refreshed stamps with this message.
@@ -119,7 +123,43 @@ def save_registry(entries):
 
 
 def owner_files(files):
-    return [part.strip().strip('`') for part in files.split(',') if part.strip().strip('`')]
+    out = []
+    for part in files.split(','):
+        cleaned = part.strip().strip('`').replace('\\', '/').removeprefix('./')
+        if cleaned:
+            out.append(cleaned)
+    return out
+
+
+def load_hot_layers(path=HOT_LAYERS):
+    """Repo-relative paths of the serialized hot shared layers (rule in docs/roles/lead.md)."""
+    data = json.loads(Path(path).read_text(encoding='utf-8'))
+    files = data.get('files')
+    if not isinstance(files, list) or not all(isinstance(item, str) and item for item in files):
+        raise Fail(f'{path}: expected a list of non-empty paths under "files"')
+    return tuple(dict.fromkeys(files))
+
+
+def declared_hot_files(files, hot_files):
+    """Hot files covered by a package's declared `--files` (exact path, directory prefix or glob)."""
+    owners = owner_files(files)
+    return [hot for hot in hot_files if any(path_overlap(hot, owner) for owner in owners)]
+
+
+def branch_diff_files(branch):
+    """Paths committed on `branch` since its merge base with `origin/main`, or empty when the branch does not exist."""
+    if subprocess.run(['git', 'rev-parse', '--verify', '--quiet', f'refs/heads/{branch}'],
+                      cwd=MAIN, capture_output=True).returncode != 0:
+        return set()
+    return {path for path in git(MAIN, 'diff', '--name-only', f'origin/main...{branch}').splitlines() if path}
+
+
+def active_changed_files(name, trees):
+    """Files changed by an active package: its branch diff from origin/main, plus dirty/untracked edits if checked out."""
+    wt = worktree_path(name)
+    if name in trees and wt.is_dir():
+        return changed_files(wt)
+    return branch_diff_files(trees.get(name, name))
 
 
 def path_overlap(a, b):
@@ -137,6 +177,39 @@ def path_overlap(a, b):
         elif path.startswith(pattern + '/'):
             return True
     return False
+
+
+def check_hot_layers(name, files, entries, trees=None, hot_files=None):
+    """Refuse a package whose `--files` covers a hot shared layer already declared or changed by another active package.
+    Hot files are serialized (docs/roles/lead.md) and are never bypassed by `--overlap-ok`."""
+    hot_files = load_hot_layers() if hot_files is None else hot_files
+    wanted = declared_hot_files(files, hot_files)
+    if not wanted:
+        return
+    trees = worktrees() if trees is None else trees
+    others = [other for other in sorted(set(entries) | set(trees)) if other != name]
+    declared_by_other = {
+        other: set(declared_hot_files(entries[other].get('files', ''), wanted))
+        for other in others if other in entries
+    }
+    changed_by_other = {other: active_changed_files(other, trees) for other in others}
+    clashes = []
+    for hot in wanted:
+        holders = []
+        for other in others:
+            declared = hot in declared_by_other.get(other, ())
+            changed = hot in changed_by_other[other]
+            if declared and changed:
+                holders.append(f'{other} (declared, changed on branch)')
+            elif declared:
+                holders.append(f'{other} (declared)')
+            elif changed:
+                holders.append(f'{other} (changed on branch)')
+        if holders:
+            clashes.append(f'{hot} -> {", ".join(holders)}')
+    if clashes:
+        raise Fail(f'{name}: hot shared layer(s) already held by active package(s): ' + '; '.join(clashes)
+                   + '; hot shared layers are serialized (never --overlap-ok)')
 
 
 def check_overlap(name, files, entries):
@@ -163,6 +236,7 @@ def cmd_start(args):
     entries = load_registry()
     if name in entries:
         raise Fail(f'{registry_path()} already registers {name}')
+    check_hot_layers(name, args.files, entries)
     if not args.overlap_ok:
         check_overlap(name, args.files, entries)
     patterns = DOCS_SPARSE if args.docs else SPARSE if args.code else ()
@@ -300,6 +374,30 @@ def outside_files(files, declared):
     """Changed paths the package's declared `--files` do not cover."""
     owners = owner_files(declared)
     return [path for path in files if not any(path_overlap(path, owner) for owner in owners)]
+
+
+def hot_layer_lines(entries, raw_by_name, hot_files=None):
+    """Lines for `status`'s `hot layers:` section: per active package, hot files its branch changes without declaring
+    them, plus any hot file changed by two or more active branches."""
+    hot_files = load_hot_layers() if hot_files is None else hot_files
+    hot_set = set(hot_files)
+    lines = []
+    holders = {}
+    for name in sorted(raw_by_name):
+        changed_hot = sorted(path for path in raw_by_name[name] if path in hot_set)
+        if not changed_hot:
+            continue
+        for path in changed_hot:
+            holders.setdefault(path, []).append(name)
+        entry = entries.get(name)
+        declared = set(declared_hot_files(entry.get('files', ''), changed_hot)) if entry else set()
+        undeclared = [path for path in changed_hot if path not in declared]
+        if undeclared:
+            lines.append(f'{name}: undeclared: {", ".join(undeclared)}')
+    for path, names in sorted(holders.items()):
+        if len(names) > 1:
+            lines.append(f'conflict: {path} ({", ".join(sorted(names))})')
+    return lines
 
 
 def warn_overlaps(name, tree, entries):
@@ -804,6 +902,7 @@ def cmd_status(args):
     trees = worktrees()
     problems = []
     files_by_name = {}
+    raw_by_name = {}
     for name in sorted(set(entries) | set(trees)):
         info = []
         entry = entries.get(name)
@@ -812,10 +911,12 @@ def cmd_status(args):
             ahead = git(wt, 'rev-list', '--count', 'origin/main..HEAD')
             dirty = len(git(wt, 'status', '--porcelain').splitlines())
             info.append(f'worktree=yes branch={trees[name]} ahead={ahead} dirty={dirty}')
-            files_by_name[name] = package_files(wt)
+            raw_by_name[name] = changed_files(wt)
+            files_by_name[name] = sorted(path for path in raw_by_name[name] if not is_generated(path))
         else:
             info.append('worktree=no')
             ahead = '0'
+            raw_by_name[name] = branch_diff_files(name)
         report = report_status(name)
         info.append(f'report={report or "none"}')
         if entry:
@@ -836,6 +937,10 @@ def cmd_status(args):
             problems.append(f'{name}: report DONE but not landed (ahead={ahead})')
     for line in overlap_lines(files_by_name):
         print(line)
+    hot_lines = hot_layer_lines(entries, raw_by_name)
+    print('hot layers:' if hot_lines else 'hot layers: none')
+    for line in hot_lines:
+        print(f'  {line}')
     print('inconsistencies:' if problems else 'inconsistencies: none')
     for problem in problems:
         print(f'  {problem}')
@@ -851,7 +956,8 @@ def main():
     p.add_argument('--art', action='store_true', help='art/motion package: brief points at docs/roles/art.md')
     p.add_argument('--code', action='store_true', help='sparse worktree without standards/yukkuri-library/ and art/source/')
     p.add_argument('--docs', action='store_true', help='sparse docs-only worktree (docs, wiki, markdown, the doc checker and its inputs); no brief')
-    p.add_argument('--overlap-ok', action='store_true', help='register even though the owner files overlap another active package')
+    p.add_argument('--overlap-ok', action='store_true',
+                   help='register even though non-hot owner files overlap another active package (hot shared layers in scripts/hot_layers.json are never overlap-ok)')
     p.set_defaults(run=cmd_start)
     p = sub.add_parser('land', help='rebase, check, smoke, push, fast-forward main, remove worktree, drop the local entry')
     p.add_argument('name')
@@ -865,7 +971,7 @@ def main():
     p.add_argument('--appear-timeout', type=int, default=600)
     p.add_argument('--dry-run', action='store_true', help='stop before fast-forwarding and installing')
     p.set_defaults(run=cmd_runtime)
-    p = sub.add_parser('status', help='one line per package plus inconsistencies')
+    p = sub.add_parser('status', help='one line per package, overlaps, hot layers and inconsistencies')
     p.set_defaults(run=cmd_status)
     args = parser.parse_args()
     if args.command == 'land':

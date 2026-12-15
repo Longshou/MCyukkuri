@@ -228,6 +228,131 @@ class OverlapStatusTests(RepoTest):
         self.assertNotIn('outside --files:', text)
 
 
+class HotLayerTests(RepoTest):
+    EMOTION = 'src/main/java/io/github/longshou/mcyukkuri/mind/EmotionCourse.java'
+    FAMILY_DIR = 'src/main/java/io/github/longshou/mcyukkuri/family/'
+    FAMILY_LIFE = 'src/main/java/io/github/longshou/mcyukkuri/family/FamilyLife.java'
+    HEADCOUNT = 'src/main/java/io/github/longshou/mcyukkuri/family/Headcount.java'
+    GOALS = 'src/main/java/io/github/longshou/mcyukkuri/entity/YukkuriGoals.java'
+    LIFE = 'src/main/java/io/github/longshou/mcyukkuri/life/YukkuriLife.java'
+    PREDATOR = 'src/main/java/io/github/longshou/mcyukkuri/predator/PredatorLife.java'
+    SPEECH_TURN = 'src/main/java/io/github/longshou/mcyukkuri/dialogue/SpeechTurn.java'
+    SPEECH_TIMING = 'src/main/java/io/github/longshou/mcyukkuri/dialogue/SpeechTiming.java'
+
+    def branch(self, name):
+        path = self.main/'.worktrees'/name
+        run(self.main, 'worktree', 'add', '-q', '-b', name, str(path), 'origin/main')
+        return path
+
+    def register(self, packages):
+        write(self.main/'.local/pkg/active.json', json.dumps({
+            name: {'title': name, 'files': files, 'started': '2026-12-15T12:00', 'kind': 'code'}
+            for name, files in packages.items()}) + '\n')
+
+    def status(self):
+        with patch.object(pkg, 'MAIN', self.main), contextlib.redirect_stdout(io.StringIO()) as out:
+            pkg.cmd_status(argparse.Namespace())
+        return out.getvalue()
+
+    def test_hot_layers_config_lists_existing_repo_files(self):
+        raw = json.loads(pkg.HOT_LAYERS.read_text(encoding='utf-8'))
+        self.assertIn('lead.md', raw.get('comment', ''))
+        hot = pkg.load_hot_layers()
+        self.assertEqual(len(hot), 10)
+        repo_root = Path(__file__).resolve().parents[1]
+        for rel in hot:
+            self.assertTrue((repo_root / rel).is_file(), f'missing hot file: {rel}')
+        for expected in (self.EMOTION, self.FAMILY_LIFE, self.GOALS, self.LIFE,
+                         self.PREDATOR, self.SPEECH_TURN, self.SPEECH_TIMING):
+            self.assertIn(expected, hot)
+
+    def test_start_refuses_declared_hot_file_overlap_even_with_overlap_ok(self):
+        self.register({'wp-holder': f'{self.EMOTION}, scripts/other.py', 'wp-family': self.FAMILY_DIR})
+        for overlap_ok in (False, True):
+            with self.assertRaises(pkg.Fail) as caught:
+                self.start('wp-new', self.EMOTION, overlap_ok=overlap_ok)
+            msg = str(caught.exception)
+            self.assertIn(self.EMOTION, msg)
+            self.assertIn('wp-holder', msg)
+            self.assertIn('never --overlap-ok', msg)
+            self.assertFalse((self.main/'.worktrees/wp-new').exists())
+            self.assertEqual(run(self.main, 'branch', '--list', 'wp-new'), '')
+            self.assertNotIn('wp-new', (self.main/'.local/pkg/active.json').read_text(encoding='utf-8'))
+        # A directory declaration covering a hot file also blocks start --overlap-ok for that hot file,
+        # while a non-hot file inside the same directory still honors --overlap-ok.
+        with self.assertRaises(pkg.Fail) as caught:
+            self.start('wp-fam-hot', self.FAMILY_LIFE, overlap_ok=True)
+        self.assertIn(self.FAMILY_LIFE, str(caught.exception))
+        self.assertIn('wp-family', str(caught.exception))
+        output = self.start('wp-fam-nonhot', self.HEADCOUNT, overlap_ok=True)
+        self.assertIn('registered wp-fam-nonhot', output)
+
+    def test_start_refuses_hot_file_changed_on_another_active_branch_even_with_overlap_ok(self):
+        self.register({'wp-holder': 'scripts/other.py'})
+        holder = self.branch('wp-holder')
+        commit(holder, 'touch hot file undeclared', self.PREDATOR, 'changed\n')
+        for overlap_ok in (False, True):
+            with self.assertRaises(pkg.Fail) as caught:
+                self.start('wp-new', self.PREDATOR, overlap_ok=overlap_ok)
+            msg = str(caught.exception)
+            self.assertIn(self.PREDATOR, msg)
+            self.assertIn('wp-holder', msg)
+            self.assertIn('changed on branch', msg)
+            self.assertFalse((self.main/'.worktrees/wp-new').exists())
+            self.assertEqual(run(self.main, 'branch', '--list', 'wp-new'), '')
+        # A different, unheld hot file can still start.
+        output = self.start('wp-other-hot', self.SPEECH_TURN)
+        self.assertIn('registered wp-other-hot', output)
+
+    def test_start_refuses_hot_file_changed_on_branch_without_worktree(self):
+        self.register({'wp-branch-only': 'scripts/other.py'})
+        wt = self.branch('wp-branch-only')
+        commit(wt, 'touch speech timing', self.SPEECH_TIMING, 'changed\n')
+        run(self.main, 'worktree', 'remove', '--force', str(wt))
+        with self.assertRaises(pkg.Fail) as caught:
+            self.start('wp-new', self.SPEECH_TIMING, overlap_ok=True)
+        msg = str(caught.exception)
+        self.assertIn(self.SPEECH_TIMING, msg)
+        self.assertIn('wp-branch-only', msg)
+        self.assertIn('changed on branch', msg)
+        hot_section = self.status().split('hot layers:\n', 1)[1].split('inconsistencies:', 1)[0]
+        self.assertIn(f'  wp-branch-only: undeclared: {self.SPEECH_TIMING}\n', hot_section)
+
+    def test_status_lists_undeclared_hot_changes_and_multi_branch_conflicts(self):
+        self.register({
+            'wp-a': self.EMOTION,
+            'wp-b': 'scripts/b.py',
+            'wp-c': 'scripts/c.py',
+        })
+        a = self.branch('wp-a')
+        commit(a, 'declared emotion', self.EMOTION, 'a\n')
+        commit(a, 'undeclared life', self.LIFE, 'a\n')
+        b = self.branch('wp-b')
+        commit(b, 'undeclared emotion', self.EMOTION, 'b\n')
+        c = self.branch('wp-c')
+        commit(c, 'non-hot c', 'scripts/c.py', 'c\n')
+        text = self.status()
+        hot_section = text.split('hot layers:\n', 1)[1].split('inconsistencies:', 1)[0]
+        self.assertIn(f'  wp-a: undeclared: {self.LIFE}\n', hot_section)
+        self.assertNotIn(f'wp-a: undeclared: {self.EMOTION}', hot_section)
+        self.assertIn(f'  wp-b: undeclared: {self.EMOTION}\n', hot_section)
+        self.assertIn(f'  conflict: {self.EMOTION} (wp-a, wp-b)\n', hot_section)
+        self.assertNotIn(f'conflict: {self.LIFE}', hot_section)
+        self.assertNotIn('wp-c', hot_section)
+
+    def test_status_reports_hot_layers_none_when_declared_single_branch_even_after_main_moves(self):
+        self.register({'wp-a': self.GOALS})
+        a = self.branch('wp-a')
+        commit(a, 'declared goals', self.GOALS, 'a\n')
+        # Move origin/main on a different hot file after wp-a forked; three-dot diff must not blame wp-a.
+        other = self.clone('other')
+        commit(other, 'main predator edit', self.PREDATOR, 'main\n')
+        run(other, 'push', '-q', 'origin', 'HEAD:main')
+        text = self.status()
+        self.assertIn('hot layers: none\n', text)
+        self.assertNotIn(self.PREDATOR, text)
+
+
 class LandOverlapTests(RepoTest):
     def test_land_prints_the_overlap_warning_for_itself_before_rebasing(self):
         packages = {'wp-a': 'scripts/shared.py', 'wp-b': 'scripts/b.py', 'wp-c': 'docs/c.md'}
