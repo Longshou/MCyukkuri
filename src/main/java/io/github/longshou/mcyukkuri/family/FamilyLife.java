@@ -1797,6 +1797,7 @@ public final class FamilyLife {
     /** The new mutual search is only for ordinary land families that can all move freely; independent young are never recalled.
      *  A child near in the separation sense is watched, not searched: the search starts beyond it and ends at {@link #reached}. */
     private YukkuriEntity closestSeparatedDependentChild(boolean pickupOnly) {
+        GameplayLog.limited(entity,"family","dbg.enter",30,"DBG enter pickupOnly={} ordinaryFree={} sighted={}",pickupOnly,ordinaryLandFree(entity),separation.sightedChildren());
         var candidates=new LinkedHashSet<>(level().getEntitiesOfClass(YukkuriEntity.class,
                 entity.getBoundingBox().inflate(FAMILY_SEARCH_RANGE),this::canSearchForChild));
         for(var id:separation.sightedChildren())
@@ -1805,6 +1806,7 @@ public final class FamilyLife {
         YukkuriEntity closest=null;
         double best=FAMILY_SEARCH_RANGE*FAMILY_SEARCH_RANGE;
         for(var child:candidates) {
+            GameplayLog.limited(entity,"family","dbg.cand",30,"DBG cand child={} exploring={}",child.getUUID(),child.family().exploring());
             if(child.family().exploring()&&!child.life().hasUrgentNeed())continue;
             boolean visible=separation.observeChild(child);
             if (!pickupOnly && !reached(child) && call.hearsColdCry(child)) return child;
@@ -1820,6 +1822,7 @@ public final class FamilyLife {
                        ||headcount().account(child.getUUID())==Headcount.Account.LEFT_RETURN
                        ||attendedByOther(child,visible)))continue;
             var at=separation.lastSeen(child);
+            GameplayLog.limited(entity,"family","dbg.glass",30,"DBG child={} visible={} at={} pickupOnly={}",child.getUUID(),visible,at,pickupOnly);
             if(at==null)continue;
             double distance=entity.distanceToSqr(visible?child.position():at);
             if(distance<best){closest=child;best=distance;}
