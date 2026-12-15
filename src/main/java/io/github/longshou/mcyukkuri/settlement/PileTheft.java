@@ -95,14 +95,14 @@ public final class PileTheft {
     }
 
     /**
-     * A thief jeering aloud over the food it took from a den: the pile's keepers that perceive it ({@link Cue#TAUNT}, so only those
+     * A thief jeering aloud over the food it took from a den: the pile's keepers that perceive it ({@link Cue#INSULT}, so only those
      * within earshot) answer by their own stats ({@link Provocation#tauntAt}): the defiant puff back, the rest flinch or well up.
      */
     public static void gloated(YukkuriEntity thief, BlockPos den) {
         if (den == null || !(thief.level() instanceof ServerLevel level) || !level.hasChunkAt(den)
                 || !(level.getBlockEntity(den) instanceof ShelterBlockEntity shelter) || shelter.pile() == null) return;
         var pile = shelter.pile();
-        for (var heard : Senses.witnesses(level, thief.getEyePosition(), null, Cue.TAUNT, thief)) {
+        for (var heard : Senses.witnesses(level, thief.getEyePosition(), null, Cue.INSULT, thief)) {
             var keeper = heard.body();
             if (!pile.ownedBy(level, keeper)) continue;
             String answer = Provocation.tauntAt(thief, keeper);

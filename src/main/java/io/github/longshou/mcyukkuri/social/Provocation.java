@@ -17,12 +17,12 @@ public final class Provocation {
     private Provocation() {}
 
     /**
-     * A taunt (a gloat over what was taken) aimed at {@code victim}: only a body that saw or heard it ({@link Cue#TAUNT}) answers, by its
+     * A taunt (a gloat over what was taken) aimed at {@code victim}: only a body that saw or heard it ({@link Cue#INSULT}) answers, by its
      * own stats ({@link PeerDefense#taunted}). Returns the answer id, or "none" when it did not perceive it or could not answer.
      */
     public static String tauntAt(YukkuriEntity source, YukkuriEntity victim) {
         if (source.level().isClientSide || victim == source) return "none";
-        if (Senses.perceives(victim, source.getEyePosition(), null, Cue.TAUNT) == null) {
+        if (Senses.perceives(victim, source.getEyePosition(), null, Cue.INSULT) == null) {
             GameplayLog.limited(source, "social", "taunt_unperceived", 200, "taunt not perceived target={}", victim.getUUID());
             return "none";
         }
