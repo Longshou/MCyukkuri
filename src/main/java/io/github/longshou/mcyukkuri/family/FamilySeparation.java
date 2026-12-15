@@ -96,6 +96,12 @@ final class FamilySeparation {
                 .filter(id->FamilyData.get(o.level()).acknowledgesChild(o.entity().getUUID(),id)).count();
         return Math.clamp(2400+60*p.friendliness()+40*p.selfControl()+20*p.boldness()-600*(int)Math.max(0,children-1),1200,14400);
     }
+    /** Seen across one glass wall within the family search range: a child in a glass pen is not a lost child, even when the
+     *  parent has turned away from the pen. */
+    private static boolean inGlassSight(YukkuriEntity a,YukkuriEntity b){
+        return a.level()==b.level()&&a.distanceToSqr(b)<=FamilyLife.FAMILY_SEARCH_RANGE*FamilyLife.FAMILY_SEARCH_RANGE
+                &&GlassSight.glassBetween(a,a.getEyePosition(),b)!=null;
+    }
     /** Within 8 blocks and in sight, or both inside the same home (its walls and floors break sight, not the family). */
     static boolean near(YukkuriEntity a,YukkuriEntity b){
         var home=a.habitat().shelter();
@@ -211,7 +217,7 @@ final class FamilySeparation {
                     ||!searchingAllowed(child))continue;
             if(o.caresFor(child)&&child.childhood().shouldStayWithParents())observeChild(child);
             if(!e.getUUID().equals(record.mother))continue;
-            if(child.family().awaitingLanding()||child.isPassenger()||child.predator().practisingFirstFlight()||near(e,child)||knownNear(e,child)||atHome(child)){
+            if(child.family().awaitingLanding()||child.isPassenger()||child.predator().practisingFirstFlight()||near(e,child)||inGlassSight(e,child)||knownNear(e,child)||atHome(child)){
                 searching.remove(id);
                 // Sharing a home can settle the absence clock through a wall. It cannot reset an unanswered call.
                 if(e.hasLineOfSight(child))o.call().found(id);

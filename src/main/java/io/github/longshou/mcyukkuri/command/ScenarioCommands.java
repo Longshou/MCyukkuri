@@ -54,9 +54,12 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.protocol.game.ClientboundPlayerInfoRemovePacket;
+import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
 import net.minecraft.server.PlayerAdvancements;
 import net.minecraft.server.ServerAdvancementManager;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -576,11 +579,18 @@ public final class ScenarioCommands {
         if(!enter){
             if(!(current instanceof FakePlayer player))return 0;
             level.removePlayerImmediately(player,Entity.RemovalReason.DISCARDED);
+            if(capture)for(ServerPlayer viewer:level.getServer().getPlayerList().getPlayers())
+                viewer.connection.send(new ClientboundPlayerInfoRemovePacket(List.of(TOOL_OPERATOR)));
             return 1;
         }
         if(current!=null)return 0;
         var player=museumWitness(level,new GameProfile(TOOL_OPERATOR,"MuseumOperator"));
         player.setPos(source.getPosition());
+        // The client spawns another player only once its player info has arrived; the capture client must see the scripted owner.
+        if(capture){
+            var info=new ClientboundPlayerInfoUpdatePacket(ClientboundPlayerInfoUpdatePacket.Action.ADD_PLAYER,player);
+            for(ServerPlayer viewer:level.getServer().getPlayerList().getPlayers())viewer.connection.send(info);
+        }
         level.addNewPlayer(player);
         return level.getPlayerByUUID(TOOL_OPERATOR)==player?1:0;
     }

@@ -49,6 +49,10 @@ public final class Penance {
     static final double AUDIENCE_SQ = 24 * 24;
     /** Eight seconds for the most defiant, fifteen for the most guilty; a broken lie waits three seconds longer. */
     private static final int MIN_WAIT = 160, WAIT_SPREAD = 140, LIE_WAIT = 60;
+    /** The hopeful peek up at the owner: 1.2 s plus up to 0.8 s for attachment, cut by fear; a beat never shorter than the face floor. */
+    private static final int PEEK_TICKS = 24, PEEK_SPAN = 16;
+    /** The hopeful hop or lean after the peek: 1.2 s plus up to 0.8 s for attachment. */
+    private static final int HOPE_TICKS = 24, HOPE_SPAN = 16;
 
     private final YukkuriEntity pet;
     private final LivingEntity owner;
@@ -446,16 +450,26 @@ public final class Penance {
             return;
         }
         double fright = Temperament.ramp(pet.life().personality().fear(owner.getUUID()), 15, 50);
-        if (segment++ % 2 == 1) {
-            // The first shiver asks, small, whether the owner is angry (the stiff defiant one says nothing).
-            String asks = asked ? "" : "rule_wait";
-            asked = true;
-            enter(Phase.WAIT, "shiver", YukkuriAction.TREMBLE, fearful ? "horrified" : "teary_frown", asks,
-                    (int) Math.min(Math.round(24 + 26 * fright), left));
-        } else {
-            enter(Phase.WAIT, "prostrate", fearful ? YukkuriAction.COWER : guilty ? YukkuriAction.HIDE_FACE : YukkuriAction.DROOP,
+        double attached = pet.life().personality().temperament().attached();
+        switch (segment++ % 4) {
+            case 0 -> enter(Phase.WAIT, "prostrate", fearful ? YukkuriAction.COWER : guilty ? YukkuriAction.HIDE_FACE : YukkuriAction.DROOP,
                     fearful ? "horrified" : guilty ? "ashamed" : "side_teary", "",
                     (int) Math.min(Math.round(50 - 20 * fright), left));
+            case 1 -> {
+                // The first shiver asks, small, whether the owner is angry (the stiff defiant one says nothing).
+                String asks = asked ? "" : "rule_wait";
+                asked = true;
+                enter(Phase.WAIT, "shiver", YukkuriAction.TREMBLE, fearful ? "horrified" : "teary_frown", asks,
+                        (int) Math.min(Math.round(24 + 26 * fright), left));
+            }
+            case 2 -> enter(Phase.WAIT, "peek", YukkuriAction.SHY, "shy_peek", "",
+                    (int) Math.min(PEEK_TICKS + (int) Math.round(PEEK_SPAN * attached * (1 - fright)), left));
+            default -> {
+                // The hope after the peek: a small hop for the attached and unafraid, a shy lean otherwise; the next prostrate shrinks back.
+                boolean eager = !fearful && fright < .5 && attached >= .5;
+                enter(Phase.WAIT, "hope", eager ? YukkuriAction.HOP : YukkuriAction.SWAY, "teary_smile", "",
+                        (int) Math.min(HOPE_TICKS + (int) Math.round(HOPE_SPAN * attached), left));
+            }
         }
     }
 
