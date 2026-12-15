@@ -3186,6 +3186,7 @@ def export_family(family, prune_only=False, check=False):
     import hashlib,sys
     sys.path.insert(0,str(ROOT/'scripts'))
     import placement_fit
+    from motion_layout import dump_resource
     def write(path, text):
         if check:
             assert path.read_text(encoding='utf-8') == text, f'Stale export: {path.relative_to(ROOT)}'
@@ -3244,7 +3245,7 @@ def export_family(family, prune_only=False, check=False):
         print('Exported selected lore clips:',ident,flush=True)
     if include_birth:
         write(resource.parent/'live_birth_pose.json',json.dumps(birth_poses,ensure_ascii=False,separators=(',',':'))+'\n')
-    write(resource,json.dumps(payload,ensure_ascii=False,separators=(',',':'))+'\n')
+    write(resource,dump_resource(payload))
     if include_side_profile:
         write(resource.parent/'side_profile.json',runpy.run_path(str(here/'side_profile.py'))['build']())
     entry=json.loads(manifest.read_text(encoding='utf-8'))

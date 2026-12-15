@@ -55,7 +55,7 @@ TABLE = [
              'standards/yukkuri-library/interactions/aquatic-marisa-hat/', 'standards/yukkuri-library/interactions/toilet-contact/recipe.json',
              'standards/yukkuri-library/expressions/registry.json',
              'standards/yukkuri-library/body-standard/features/marisa-single-braid/check_runtime_clearance.py',
-             'scripts/motion_compile_cache.py', 'scripts/placement_fit.py',
+             'scripts/motion_compile_cache.py', 'scripts/placement_fit.py', 'scripts/motion_layout.py',
              'src/main/resources/assets/mcyukkuri/yukkuri/', 'src/main/resources/assets/mcyukkuri/textures/entity/',
              'src/main/resources/assets/mcyukkuri/yukkuri_props/aquatic_basin_hat.json',
              'src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json',

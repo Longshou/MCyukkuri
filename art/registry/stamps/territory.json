@@ -8,6 +8,7 @@
   ],
   "code": {
     "scripts/motion_compile_cache.py": "a5588410f5b58374f912ea70e760294d74b33d96",
+    "scripts/motion_layout.py": "9342240194d930c6b3758191b279a66219c14f1a",
     "scripts/placement_fit.py": "4c481f1df7285f6dcf14caa40ed5f632b0b14ce2",
     "scripts/pose_check.py": "1ea68fe29f44c0b1c820c3cc896195d3ff7d7204",
     "scripts/pose_client.cjs": "d652229fc017a7b51354d07c66d652adf54e1d9f",
@@ -81,7 +82,7 @@
     "standards/yukkuri-library/motions/variants/contact-safe/author.py": "afc1313979dde5449e91f87d748ce30f8576a0a2",
     "standards/yukkuri-library/motions/variants/contact-safe/braid_chain.py": "cc4afdcad5f7e8c52363047d43d9507609b7b4e1",
     "standards/yukkuri-library/motions/variants/lore/aquatic_tools.py": "4e6cf97279d8dae97eae5eb3cf0933b0de269608",
-    "standards/yukkuri-library/motions/variants/lore/author.py": "5d340ffea03a4c432c9eb229f4fec9019efb6538",
+    "standards/yukkuri-library/motions/variants/lore/author.py": "821e268831592d424ec82b73839a9666a7bc0d59",
     "standards/yukkuri-library/motions/variants/lore/braid_keys.py": "e0ed040203b9906177838e1e7d89234a02b3b4c2",
     "standards/yukkuri-library/motions/variants/lore/carry_hold_preview.py": "ad5c78bdf1d40cbe93cc18783c525e529d78315e",
     "standards/yukkuri-library/motions/variants/lore/hat.py": "8743db01ac57aeac076d35fc79b491912e964f48",
@@ -145,7 +146,7 @@
   ],
   "reads": {
     "files": {
-      "scripts/export_motion_corrections.py": "9f8c422e88e270046ffc848468d4fdc3742c3033",
+      "scripts/export_motion_corrections.py": "5cd9d967ae08cea687fa8ad7f4f27f48cc6c963a",
       "src/main/resources/assets/mcyukkuri/textures/entity/alice/neutral.png": "d85a217e14a27d44bebd1c83e444d3114fb680bb",
       "src/main/resources/assets/mcyukkuri/textures/entity/chen/neutral.png": "efaf9ce874b5b00f1c2e98604f8ff933db211d82",
       "src/main/resources/assets/mcyukkuri/textures/entity/chen_longtail/neutral.png": "0c0968c25003e6f9faddb68d480e11e8058e40e0",
@@ -193,11 +194,11 @@
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa.json": "92993ded5ad55f5e029ca674e6fb15295fe02a99",
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa_deibu.json": "703c46500c06183d7fc5fec9183762d62477646d",
       "src/main/resources/assets/mcyukkuri/yukkuri/remilia.json": "5411bbbf09020477d7ee08c431b68b88135f9a98",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/braid_rescue.json": "247dc00e381b512ea7ed3db42f75b7d636307c16",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/braid_rescue.json": "9038320c1fe505af3634fd4f59dbb196e6f92681",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/hat_vessel.json": "79cd86563971d12084fe05928934ab823684e1b2",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/hull_bounds/aquatic_basin_hat_turned.json": "aec24e39e00500f94eb310d72ffc8aa552c05c07",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/living.json": "60a8b738140ff5d4ec3b5cfffb237ee0304840fe",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json": "811d930212ddd14621533d292b754c0c799646b9",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json": "ef928ea2257faa575fc8f7b40c4fb36c0bf90f4f",
       "src/main/resources/assets/mcyukkuri/yukkuri_props/aquatic_basin_hat.json": "865589648913dfa4e13ec421ab0028074fa2b78e",
       "standards/yukkuri-library/expressions/registry.json": "45dec377a605d89422a3faa86c8e8942f67f9ace",
       "standards/yukkuri-library/interactions/braid-water-rescue/recipe.json": "2fa9118e2b0dc29029b972e4abecc53d215c9420",
@@ -237,7 +238,7 @@
     "src/main/resources/assets/mcyukkuri/yukkuri": "22bd7990c18f"
   },
   "producers": {
-    "placement-fit": "107c74b3244c1a37"
+    "placement-fit": "88a25bc94a98688d"
   },
   "untraced": [
     "java"

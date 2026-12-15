@@ -150,6 +150,7 @@
 |`motion_compile_cache.py`|Disposable content-addressed motion…|
 |`motion_diff.py`|Exact per-clip diff of the exported…|
 |`motion_gate.py`|Hard authored-body checks on exported…|
+|`motion_layout.py`|Stable line layout for…|
 |`myon_speech_lines.py`|Myon (Youmu) full speech library and the…|
 |`placement_fit.py`|Splice the placement fit into a runtime…|
 |`rounded_wound_surface.cjs`|Continuous rounded skin adapter.|

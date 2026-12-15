@@ -6,7 +6,7 @@
   "author": "standards/yukkuri-library/presentation/placement-fit/author.cjs",
   "author_sha256": "fd45ae79844f5b3033206e096eac00c2e0ad1e299f71acde07553e5f1fb55981",
   "exporter": "scripts/export_placement_fit.cjs",
-  "exporter_sha256": "f6ec1bcaedd23fee0ec00a72d6525e5e9d8484152a7efafd7864ec44ab1d6fab",
+  "exporter_sha256": "80e1891cb2ed09efd4d9cbf90339fa358090dbdd656c16dff08822cf3d886607",
   "runtime": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json",
   "models": {
     "reimu": {
@@ -1857,5 +1857,5 @@
       ]
     }
   },
-  "runtime_sha256": "f50547aa06f3682c6dc60ee903785951f4bf97e544485e5d4ab2c74109c006ea"
+  "runtime_sha256": "34feb25ec1d9106b5e26f99200e26bfa2dda7b5a5bb7372e031cb657a6cce067"
 }

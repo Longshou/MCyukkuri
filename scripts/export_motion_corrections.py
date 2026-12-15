@@ -8,6 +8,7 @@ resource and the source manifest.
 from pathlib import Path
 import argparse, hashlib, json, runpy
 import placement_fit
+from motion_layout import dump_resource
 from motion_compile_cache import MotionCache
 import headless_server as server
 
@@ -40,7 +41,7 @@ def main():
     parser.add_argument('--fit', help='placement fit resource to author against (default: the runtime one)')
     parser.add_argument('--full', action='store_true', help='Recompile every stage, ignoring cached results')
     args = parser.parse_args()
-    source_files = [SOURCE/'recipe.json', SOURCE/'author.py', SOURCE/'braid_chain.py', LORE/'recipe.json', LORE/'author.py', LORE/'aquatic_tools.py', LORE/'hat.py', VESSEL, Path(__file__), *AQUATIC_INPUTS]
+    source_files = [SOURCE/'recipe.json', SOURCE/'author.py', SOURCE/'braid_chain.py', LORE/'recipe.json', LORE/'author.py', LORE/'aquatic_tools.py', LORE/'hat.py', VESSEL, Path(__file__), ROOT/'scripts/motion_layout.py', *AQUATIC_INPUTS]
     source_hashes = {path: sha(path) for path in source_files}
     cfg = json.loads((SOURCE/'recipe.json').read_text(encoding='utf-8'))
     compile_revision = runpy.run_path(str(SOURCE/'author.py'))['compile_revision']
@@ -89,7 +90,7 @@ def main():
     print(f'motion cache: {sum(c.misses for c in caches)} recompiled, {sum(c.hits for c in caches)} reused'
           + (f', {skipped} skipped (write refused)' if skipped else ''), flush=True)
     assert all(sha(path) == fingerprint for path, fingerprint in source_hashes.items()), 'Motion source changed during export; rerun from the current source'
-    payload = json.dumps({'format': 2, 'revision': resource_revision, 'models': models}, separators=(',', ':'), ensure_ascii=False)+'\n'
+    payload = dump_resource({'format': 2, 'revision': resource_revision, 'models': models})
     if args.trial:
         trial = Path(args.trial); trial.mkdir(parents=True, exist_ok=True)
         (trial/'motion_corrections.json').write_text(payload, encoding='utf-8', newline='\n')
@@ -120,7 +121,7 @@ def main():
     if args.update_only:
         previous = json.loads(OUTPUT.read_text(encoding='utf-8'))
         previous['models'].update(models)
-        payload = json.dumps(previous, separators=(',', ':'), ensure_ascii=False)+'\n'
+        payload = dump_resource(previous)
         preserved = json.loads(MANIFEST.read_text(encoding='utf-8'))
         preserved['models'].update(inputs)
         preserved.update(exporter=manifest['exporter'], exporter_sha256=manifest['exporter_sha256'],
