@@ -15,6 +15,7 @@ import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.pet.PetScenes;
 import io.github.longshou.mcyukkuri.social.BondLevels;
+import io.github.longshou.mcyukkuri.social.Provocation;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
@@ -90,6 +91,22 @@ public final class PileTheft {
             boolean shown = Performances.play(keeper, "sad.den_raided_after", Facts.of("").band(band));
             GameplayLog.event(keeper, "settlement", "den raid loss inspected pile={} stock={} shown={}", site, pile.food(), shown);
             return true;
+        }
+    }
+
+    /**
+     * A thief jeering aloud over the food it took from a den: the pile's keepers that perceive it ({@link Cue#TAUNT}, so only those
+     * within earshot) answer by their own stats ({@link Provocation#tauntAt}): the defiant puff back, the rest flinch or well up.
+     */
+    public static void gloated(YukkuriEntity thief, BlockPos den) {
+        if (den == null || !(thief.level() instanceof ServerLevel level) || !level.hasChunkAt(den)
+                || !(level.getBlockEntity(den) instanceof ShelterBlockEntity shelter) || shelter.pile() == null) return;
+        var pile = shelter.pile();
+        for (var heard : Senses.witnesses(level, thief.getEyePosition(), null, Cue.TAUNT, thief)) {
+            var keeper = heard.body();
+            if (!pile.ownedBy(level, keeper)) continue;
+            String answer = Provocation.tauntAt(thief, keeper);
+            GameplayLog.event(keeper, "settlement", "den raid taunt heard via={} answer={} thief={}", heard.via(), answer, thief.getUUID());
         }
     }
 

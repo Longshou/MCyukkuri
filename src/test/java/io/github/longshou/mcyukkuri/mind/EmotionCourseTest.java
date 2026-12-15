@@ -262,6 +262,30 @@ class EmotionCourseTest {
     }
 
     @Test
+    void longStageBeatsFollowTheCharacterAndNeverRepeat() {
+        var rolls = new float[]{0f, .1f, .25f, .4f, .55f, .7f, .85f, .99f};
+        var timid = new java.util.HashSet<String>();
+        var bold = new java.util.HashSet<String>();
+        for (float roll : rolls) {
+            timid.add(EmotionCourse.PeakBeats.pick(true, true, .85f, 20, "", roll));
+            bold.add(EmotionCourse.PeakBeats.pick(true, true, .15f, 80, "", roll));
+            assertFalse(EmotionCourse.PeakBeats.pick(true, true, .85f, 20, "press", roll).equals("press"));
+            assertFalse(EmotionCourse.PeakBeats.pick(false, true, .5f, 50, "well", roll).equals("well"));
+        }
+        assertTrue(timid.contains("press") && timid.contains("well"), timid.toString());
+        assertTrue(bold.contains("peek"), bold.toString());
+        // The easing keeps only the gentle beats.
+        for (float roll : rolls) {
+            String beat = EmotionCourse.PeakBeats.pick(true, false, .85f, 20, "", roll);
+            assertFalse(beat.equals("flinch") || beat.equals("press"), beat);
+        }
+        assertEquals("flinch_timid", EmotionCourse.PeakBeats.band(true, "flinch", .85f));
+        assertEquals("flinch", EmotionCourse.PeakBeats.band(true, "flinch", .3f));
+        assertTrue(EmotionCourse.PeakBeats.interval(10, 0) < EmotionCourse.PeakBeats.interval(90, 0));
+        assertTrue(EmotionCourse.PeakBeats.interval(90, 1) <= 200);
+    }
+
+    @Test
     void briefAndColdDeathAndCarrionAttemptEventsHavePriorityTwoAndRegisteredLines() {
         assertEquals(2, NativeDialogue.priority("kin_died_brief"));
         assertEquals(2, NativeDialogue.priority("kin_died_cold"));

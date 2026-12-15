@@ -16,6 +16,19 @@ import net.minecraft.world.entity.Entity;
 public final class Provocation {
     private Provocation() {}
 
+    /**
+     * A taunt (a gloat over what was taken) aimed at {@code victim}: only a body that saw or heard it ({@link Cue#TAUNT}) answers, by its
+     * own stats ({@link PeerDefense#taunted}). Returns the answer id, or "none" when it did not perceive it or could not answer.
+     */
+    public static String tauntAt(YukkuriEntity source, YukkuriEntity victim) {
+        if (source.level().isClientSide || victim == source) return "none";
+        if (Senses.perceives(victim, source.getEyePosition(), null, Cue.TAUNT) == null) {
+            GameplayLog.limited(source, "social", "taunt_unperceived", 200, "taunt not perceived target={}", victim.getUUID());
+            return "none";
+        }
+        return victim.groupInteraction().defense().taunted(source);
+    }
+
     /** Returns the target's answer id ({@link PuffAnswer.Answer#id()}), or "none" when the target is not a yukkuri, did not perceive the puff or could not answer. */
     public static String puffAt(YukkuriEntity source, Entity target) {
         if (source.level().isClientSide || !(target instanceof YukkuriEntity victim) || victim == source) return "none";

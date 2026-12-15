@@ -158,6 +158,35 @@ public final class PeerDefense extends Goal {
     }
 
     /** The visible answer to a puff: forced over any face the body was holding, and logged as a beat so the shown face can be checked. */
+    /**
+     * The answer to a taunt this body heard ({@link Provocation#tauntAt}): the defiance a puff would meet ({@link PuffAnswer#defiance}) decides.
+     * A defiant body takes it as a puff and answers as one (puff back or stand its ground, see {@link #receive}); the rest flinch. A flinch
+     * is a visible beat, forced over a held face: a low self-control body wells up and whimpers its shaken line, a composed one only starts. Returns the
+     * answer, or "none" when the body cannot answer (asleep, mid-emergency, riding).
+     */
+    String taunted(YukkuriEntity source) {
+        if (source == null || source == entity || !source.isAlive() || source.level() != entity.level() || !entity.isAlive()
+                || entity.inert() || entity.life().isSleeping() || entity.isPassenger() || emergency()) return "none";
+        var p = entity.life().personality();
+        var bond = p.relation(source.getUUID());
+        double size = Math.clamp(entity.getBbWidth() / Math.max(.01, source.getBbWidth()) - 1, -1, 1);
+        double wariness = SocialDisposition.wariness(entity, bond);
+        double confidence = SocialDisposition.confidence(SocialDisposition.selfEsteem(entity)) * (1 - wariness);
+        double defiance = PuffAnswer.defiance(p.boldness(), confidence, size, wariness, 0);
+        boolean defiant = defiance >= PuffAnswer.DEFIANT_AT;
+        boolean tearful = !defiant && entity.getRandom().nextDouble() >= Temperament.ramp(p.selfControl(), 30, 70);
+        GameplayLog.event(entity, "social", "taunt response={} source={} boldness={} selfControl={} defiance={} wariness={} tearful={}",
+                defiant ? "defy" : "flinch", source.getUUID(), p.boldness(), p.selfControl(), defiance, wariness, tearful);
+        if (defiant) return receive(source);
+        String line = tearful ? "shaken_after" : "";
+        var facts = Facts.of(line).band(tearful ? "tearful" : "")
+                .whenSpoken(spoken -> GameplayLog.event(entity, "social", "taunt flinch line={} spoken={}", line, spoken));
+        boolean shown = Performances.play(entity, "fear.taunt_flinch", facts);
+        GameplayLog.event(entity, "social", "taunt flinch shown={} face={} clip={}", shown, Performances.face("fear.taunt_flinch", facts),
+                Performances.clip("fear.taunt_flinch", facts));
+        return "flinch";
+    }
+
     private void answerFace(String beat, YukkuriAction action, String face, String line) {
         if (action == null) entity.forceReaction(face, line, FaceTier.Tier.SHORT);
         else entity.forceReaction(action, face, line, FaceTier.Tier.SHORT);

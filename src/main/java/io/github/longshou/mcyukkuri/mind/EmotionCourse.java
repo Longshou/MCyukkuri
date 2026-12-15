@@ -171,6 +171,9 @@ public final class EmotionCourse {
     private long rungSince;
     private long contrastAt = Long.MIN_VALUE / 2;
     private final LineClock lineClock = new LineClock();
+    /** Ticks to the next micro-beat of a long stage held by the course goal, and the last one shown (neither saved: read again after a load). */
+    private int beatClock = BEAT_FIRST;
+    private String lastBeat = "";
     private final RecallClock recallClock = new RecallClock();
     private boolean running;
     /** The selector priority of the course goal that is running now: the previous stage holds the face until the next goal takes over. */
@@ -182,6 +185,7 @@ public final class EmotionCourse {
     private boolean audience;
     private long audienceRead = Long.MIN_VALUE / 2;
     private static final int AUDIENCE_TICKS = 20;
+    private static final int BEAT_FIRST = 60, BEAT_RETRY = 30;
 
     EmotionCourse(YukkuriEntity entity) { this.entity = entity; }
 
@@ -824,6 +828,7 @@ public final class EmotionCourse {
         if (cause != null || about == null) { about = cause; where = at; }
         griefFocus = kind == Kind.GRIEF ? new GriefFocus(false) : null;
         lineClock.begin(next, renewal);
+        if (!renewal) { beatClock = ONSET_TICKS + BEAT_FIRST; lastBeat = ""; }
         recallClock.schedule(0);
         String feeling = kind.name().toLowerCase(Locale.ROOT);
         int suppressed = renewal ? GameplayLog.admit(entity, "emotion", "renew_" + feeling, ONSET_TICKS) : 0;
@@ -902,7 +907,90 @@ public final class EmotionCourse {
             if (voice(now)) lineClock.scheduleNext(kind, now, interval(now));
             else lineClock.waitForCalm();
         }
+        if (now != before) beatClock = Math.min(beatClock, BEAT_FIRST);
+        if (holdsBody(now) && --beatClock <= 0) {
+            boolean shown = peakBeat(now);
+            beatClock = shown ? PeakBeats.interval(entity.life().personality().selfControl(), entity.getRandom().nextFloat()) : BEAT_RETRY;
+        }
         if (now == Stage.FADING && kind == Kind.GRIEF && !disciplined() && !shallowGrief() && recallClock.due() && !recall()) recallClock.schedule(60);
+    }
+
+    /** Whether the course goal is holding the body in a long fright or grief (not a discipline aftermath: that body goes on living). */
+    private boolean holdsBody(Stage stage) {
+        return (kind == Kind.TERROR || kind == Kind.GRIEF) && (stage == Stage.PEAK || stage == Stage.EASING)
+                && running && goalPriority() != 0;
+    }
+
+    /**
+     * One micro-beat inside a long stage, so the held pose is not one frozen frame: a flinch, a peek, a press tighter, a shiver or a
+     * welling of tears from the existing fear and sadness rows, chosen by the individual's own character ({@link PeakBeats}). Waits
+     * for a calm body (no reaction, no line running); true once shown.
+     */
+    private boolean peakBeat(Stage stage) {
+        if (!calm() || entity.body().condition().needsPainExpression()) return false;
+        var p = entity.life().personality();
+        float lean = lean();
+        boolean fear = kind == Kind.TERROR;
+        String beat = PeakBeats.pick(fear, stage == Stage.PEAK, lean, p.selfControl(), lastBeat, entity.getRandom().nextFloat());
+        var facts = Facts.of("").band(PeakBeats.band(fear, beat, lean));
+        String semantic = fear ? "fear.peak_beat" : "sad.peak_beat";
+        boolean shown = fear ? Performances.play(entity, "fear.peak_beat", facts) : Performances.play(entity, "sad.peak_beat", facts);
+        if (!shown) return false;
+        lastBeat = beat;
+        GameplayLog.event(entity, "emotion", "course beat kind={} stage={} beat={} band={} face={} clip={} lean={}",
+                kind.name().toLowerCase(Locale.ROOT), stage.name().toLowerCase(Locale.ROOT), beat, facts.band(),
+                Performances.face(semantic, facts), Performances.clip(semantic, facts), Math.round(lean * 100) / 100f);
+        return true;
+    }
+
+    /** The micro-beats of a long stage and how the individual's numbers choose them. Pure (no entity types), so a unit test can load it. */
+    static final class PeakBeats {
+        private PeakBeats() {}
+
+        static final String[] FEAR = {"flinch", "peek", "press", "shiver", "well"}, SAD = {"shiver", "well", "look"};
+
+        /** Ticks to the next beat: 70 to 130 by self-control (the controlled stay still longer), plus 0 to 70 of chance. */
+        static int interval(int selfControl, float roll) { return 70 + Math.round(.6f * selfControl) + Math.round(70 * roll); }
+
+        /**
+         * The beat weights from the character ({@code lean}: fear by timidity, sadness by attachment and weak self-control; 0-1): a twitchy
+         * (low self-control) body flinches, a timid one presses tighter and wells up, a bolder one peeks to see whether it has gone.
+         * At the easing only the gentle beats remain. The beat shown last is not repeated.
+         */
+        static String pick(boolean fear, boolean peak, float lean, int selfControl, String last, float roll) {
+            float steady = selfControl / 100f;
+            String[] names = fear ? FEAR : SAD;
+            float[] weight = new float[names.length];
+            for (int i = 0; i < names.length; i++) {
+                weight[i] = names[i].equals(last) ? 0 : switch (names[i]) {
+                    case "flinch" -> peak ? .4f + .6f * (1 - steady) : 0;
+                    case "peek" -> .25f + (1 - lean);
+                    case "press" -> peak ? 1.1f * lean : 0;
+                    case "shiver" -> .5f;
+                    case "well" -> fear ? .1f + 1.4f * lean * (1 - steady) : .2f + 1.2f * lean;
+                    default -> .3f + .6f * (1 - lean);
+                };
+            }
+            float total = 0;
+            for (float w : weight) total += w;
+            if (total <= 0) return names[0];
+            float at = Math.clamp(roll, 0f, .999f) * total;
+            for (int i = 0; i < names.length; i++) {
+                at -= weight[i];
+                if (at < 0 && weight[i] > 0) return names[i];
+            }
+            return names[names.length - 1];
+        }
+
+        /** The selector band of a beat: the timid flinch and peek in their own look (horrified, teary), the rest keep their name. */
+        static String band(boolean fear, String beat, float lean) {
+            if (!fear) return beat;
+            return switch (beat) {
+                case "flinch" -> lean >= CourseFaces.STRONG ? "flinch_timid" : "flinch";
+                case "peek" -> lean >= CourseFaces.LINGERING ? "peek_timid" : "peek";
+                default -> beat;
+            };
+        }
     }
 
     private int interval(Stage stage) {
