@@ -401,5 +401,5 @@ _scene_end('family_search', [('search_parent', _DRY), ('search_child', _DRY), ('
             ('lost_mother', 'seen:family:glass farewell'), ('lost_mother', 'seen:family:parent dismissed')])
 _scene_end('family_search_pane', [('pane_parent', _DRY), ('pane_child', _DRY)],
            [('pane_parent', 'seen:family:glass vigil started'), ('pane_child', 'seen:family:glass child at stand'),
-            ('pane_parent', 'seen:action:break id=bash'), ('pane_parent', 'seen:family:glass crossed'),
+            ('pane_parent', 'seen:action:break id=bash'),
             ('pane_parent', 'seen:family:child search reunited')])

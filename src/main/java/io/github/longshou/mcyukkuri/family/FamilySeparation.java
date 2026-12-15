@@ -124,8 +124,12 @@ final class FamilySeparation {
     /** Fact B, apart from "not lost": the child is seen across glass, she has no route to it, and her pull has reached the start
      *  threshold. Implies {@link #accountedFor} by construction ({@link #glassKnown} is built from two of its terms); gates the search that becomes a vigil. */
     boolean glassReunionDue(YukkuriEntity child){
-        return searchingAllowed(child)&&glassKnown(child)&&GlassReunionMath.due(glassUrgency(child))
-                &&!o.entity().life().reachable(child.blockPosition(),false);
+        if(!searchingAllowed(child)||!glassKnown(child))return false;
+        double urgency=glassUrgency(child);
+        GameplayLog.limited(o.entity(),"family","glass.dbg",20,"DBG glass urgency={} distance={} apartTicks={} seen={} reachable={}",urgency,o.entity().distanceTo(child),glassApart.getOrDefault(child.getUUID(),0),glassSeen(child),o.entity().life().reachable(child.blockPosition(),false));
+        if(!GlassReunionMath.due(urgency)||o.entity().life().reachable(child.blockPosition(),false))return false;
+        GameplayLog.limited(o.entity(),"family","glass.pull",200,"glass pull child={} urgency={} distance={} apartTicks={}",child.getUUID(),urgency,o.entity().distanceTo(child),glassApart.getOrDefault(child.getUUID(),0));
+        return true;
     }
     /** Within 8 blocks and in sight, or both inside the same home (its walls and floors break sight, not the family). */
     static boolean near(YukkuriEntity a,YukkuriEntity b){

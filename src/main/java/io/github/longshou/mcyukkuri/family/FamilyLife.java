@@ -1493,6 +1493,7 @@ public final class FamilyLife {
     private boolean searchDue() { return adult()&&entity.duty().mayTake(Kind.SEARCH)&&closestSeparatedDependentChild(false)!=null; }
     // ==== goal hub ====
     public boolean canUse() {
+        GameplayLog.limited(entity,"family","dbg.canuse",20,"DBG canUse free={} task={} wait={}",freeForFamily(),task,wait);
         if(!freeForFamily())return false;
         if(task!=Task.NONE)return true;
         if(comfortTicks>0&&adult()){task=Task.COMFORT;taskTicks=0;return true;}
@@ -1821,6 +1822,7 @@ public final class FamilyLife {
         for(var child:candidates) {
             if(child.family().exploring()&&!child.life().hasUrgentNeed())continue;
             boolean visible=separation.observeChild(child);
+            GameplayLog.limited(entity,"family","dbg.gate",20,"DBG gate visible={} near={} catchUp={} acc={} due={} attended={} dueGate={}",visible,FamilySeparation.near(entity,child),child.settlement().canCatchUpOnFoot(),separation.accountedForSearch(child,entity.duty().holds(Kind.WATCH)),separation.glassReunionDue(child),attendedByOther(child,visible),glassReunionDue());
             if (!pickupOnly && !reached(child) && call.hearsColdCry(child)) return child;
             if(pickupOnly&&(!visible||!entity.hasLineOfSight(child)||!carry.pickupWanted(child)))continue;
             if(visible&&!carry.pickupWanted(child)&&!carry.needsReunion(child)

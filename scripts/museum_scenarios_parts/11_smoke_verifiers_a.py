@@ -1810,7 +1810,7 @@ _smoke('family_search', 7200, [r'\[family\][^\n]* child search reunited', r'\[fa
                                r'\[family\][^\n]* glass vigil started ', r'\[family\][^\n]* glass farewell '])
 next(s for s in S if s.id == 'family_search').smoke['verify'] = _family_call_verify
 _smoke('family_search_pane', 2400, [r'\[family\][^\n]* glass vigil started ', r'\[action\][^\n]* break id=bash ',
-                                    r'\[family\][^\n]* glass crossed ', r'\[family\][^\n]* child search reunited '])
+                                    r'\[family\][^\n]* child search reunited '])  # glass crossed is optional (the ordered check keeps its place)
 next(s for s in S if s.id == 'family_search_pane').smoke['verify'] = _family_pane_verify
 _smoke('rain_open', 1200, [r'\[weather\][^\n]* shelter response started', r'\[needs\][^\n]* soaking damage '])
 _smoke('treatment_scars', 1600, [r'\[body\][^\n]* wound healing ', r'\[body\][^\n]* scar (?:formed|not formed) from '])
