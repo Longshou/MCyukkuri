@@ -1549,7 +1549,9 @@ for sid, title, description, traits, child_pos in (
         smoke.update(expect=[rf'uuid={mother_id} .*arc style={style}', rf'uuid={mother_id} .*arc spoke={line}\b',
                              *(rf'disqualified cause={cause} .*parent={_uuid_text(sid, role)} .*observed=40' for role in ('mother', 'father'))],
                      forbid=[rf'disqualified cause=(?!{cause}\b)', r'penance abandoned',
-                             *([r'arc cooldown', r'child search clock started'] if confess else [])],
+                             *([r'arc cooldown', rf'uuid={mother_id} [^\n]*child search clock started'] if confess else []),
+                             # The glass pen holds her calm child in sight: guilt (the RULES duty) comes first, she never goes to the pane.
+                             *([rf'uuid={mother_id} [^\n]*(?:glass approach|glass vigil started)'] if sid == 'arc_confess' else [])],
                      verify=lambda log, line=line, cause=cause, mother=mother_id: arc_response(log, line, cause, mother))
         if confess:
             # The observer keeps facing the mother while she gets ready to come (as a player watching her would), so the

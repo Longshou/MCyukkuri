@@ -125,7 +125,7 @@ final class GlassVigil implements MotorOwner {
                 }
                 case PRESS -> arrive(now);
                 case RAM_APPROACH -> run(Phase.SQUARE,new Face(Bash.squareYaw(parent,glass)));
-                case SQUARE -> run(Phase.RAM,new Bash(glass,new Bash.Damage(0,0),parent.getId()));
+                case SQUARE -> run(Phase.RAM,new Bash(glass,new Bash.Damage(0,0),parent.getId(),Bash.Scope.KIN_RESCUE));
                 case RAM -> {
                     GameplayLog.event(parent,"family","glass pane opened child={} block={}",child.getUUID(),glass);
                     run(Phase.CROSS,new Walk(Vec3.atBottomCenterOf(opening.beyond())));
@@ -176,7 +176,7 @@ final class GlassVigil implements MotorOwner {
     }
 
     private void chooseRam() {
-        var permission=Bash.allowed(parent,glass);
+        var permission=Bash.allowed(parent,glass,Bash.Scope.KIN_RESCUE);
         var state=parent.level().getBlockState(glass);
         double chance=Effort.bashChance(parent.life().personality().boldness(),BodyAbility.bashPower(parent),
                 state.getDestroySpeed(parent.level(),glass));

@@ -16,6 +16,14 @@ class FamilySearchPolicyTest {
     }
 
     @Test
+    void glassSightIsPartOfTheCurrentCompany() {
+        // the glass-reunion gate (FamilySeparation.glassReunionDue) needs a child she sees behind glass, and that sight is part
+        // of the current company: what pulls her to the pane is always a child she knows the place of, never a lost one
+        assertTrue(FamilySearchPolicy.accountedFor(false, true, false));
+        assertTrue(FamilySearchPolicy.accountedFor(true, true, false));
+    }
+
+    @Test
     void heldWatchIsReplacedBySearchForAMissingChild() {
         // a parent holding a home watch does not wait out the grace: a child out of her current company starts the search
         assertFalse(FamilySearchPolicy.accountedFor(true, false, false));

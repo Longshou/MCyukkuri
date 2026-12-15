@@ -1813,9 +1813,10 @@ public final class FamilyLife {
                     &&(FamilySeparation.near(entity,child)||child.settlement().canCatchUpOnFoot()||followingOnMarch(child)))continue;
             // She misses it only by her own evidence: the current-company test (the remembered-sighting grace holds for a fresh
             // search, not for replacing a held home watch), a child she left meaning to return, or another parent she perceives
-            // with it. A due pickup or reunion overrides.
+            // with it. A due pickup or reunion overrides, and so does a child she sees behind glass that pulls her to the pane
+            // (known where it is, not lost, but out of reach: the search that follows is the vigil at the glass).
             if(!carry.pickupWanted(child)&&!carry.needsReunion(child)
-                    &&(separation.accountedForSearch(child,entity.duty().holds(Kind.WATCH))
+                    &&(separation.accountedForSearch(child,entity.duty().holds(Kind.WATCH))&&!separation.glassReunionDue(child)
                        ||headcount().account(child.getUUID())==Headcount.Account.LEFT_RETURN
                        ||attendedByOther(child,visible)))continue;
             var at=separation.lastSeen(child);

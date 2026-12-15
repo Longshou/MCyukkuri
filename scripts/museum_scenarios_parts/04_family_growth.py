@@ -265,9 +265,11 @@ def _family_search_order(log, steps, once=(), absent=()):
         return rf'uuid={_uuid_of(actor)}[^\n]* {event}'
 
     after = 0
-    for actor, event in steps:
+    for actor, event, *optional in steps:
         found = re.search(pattern(actor, event), log[after:])
         if found is None:
+            if optional:
+                continue  # a step marked optional (a third item) may be skipped; the steps after it still have to follow in order
             return f'{_uuid_of(actor)} never reached {event} in order'
         after += found.end()
     for actor, event in once:
@@ -294,7 +296,7 @@ def _family_call_verify(log):
         (_fs['lost_child'], 'glass child at stand'),
         (full, 'glass farewell .*reason=vigil_elapsed spoken=true'),
         (full, 'parent dismissed .*reason=vigil_elapsed'),
-    ], [(full, 'glass vigil started'), (full, 'glass farewell')], [(full, 'child search reunited'), (full, 'start id=bash')])
+    ], [(full, 'glass vigil started'), (full, 'glass farewell')], [(full, 'child search reunited'), (full, 'start id=bash'), (full, 'child search clock started')])
 
 
 def _family_pane_verify(log):
@@ -310,9 +312,10 @@ def _family_pane_verify(log):
         (parent, 'glass pane choice .*chosen=true'),
         (parent, 'hit id=bash'),
         (parent, 'break id=bash'),
-        (parent, 'glass crossed'),
+        # The child may step into the broken opening and block the parent's walk beyond it; she still reunites after the break.
+        (parent, 'glass crossed', True),
         (parent, 'child search reunited'),
-    ], [(parent, 'start id=glass_press'), (parent, 'glass vigil started'), (parent, 'break id=bash')], [(parent, 'parent dismissed')])
+    ], [(parent, 'start id=glass_press'), (parent, 'glass vigil started'), (parent, 'break id=bash')], [(parent, 'parent dismissed'), (parent, 'child search clock started')])
 
 
 add('family_search', 'family', '走散亲子：绕墙重逢，隔整块玻璃道别', '走散亲子：绕墙重逢，隔整块玻璃道别',

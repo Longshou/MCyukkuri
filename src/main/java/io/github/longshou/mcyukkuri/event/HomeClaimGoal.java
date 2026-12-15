@@ -55,7 +55,7 @@ public final class HomeClaimGoal extends Goal implements MotorOwner {
         var claim=HomeClaim.of(entity);
         if (claim==null || !HomeClaim.mayAct(entity)) return false;
         if (!claim.id.equals(consideredClaim)) { consideredClaim=claim.id; paneChoices.clear(); }
-        if (!claim.occupation && cooldown<=0 && !entity.motor().heldByOther(ownerId()) && Bash.permission(entity).ok()) {
+        if (!claim.occupation && cooldown<=0 && !entity.motor().heldByOther(ownerId()) && Bash.permission(entity,Bash.Scope.CLAIM).ok()) {
             boolean entering=claim.stage==HomeClaimData.Stage.GATHER && !entity.life().reachable(claim.site.pos(),false);
             boolean exiting=claim.stage==HomeClaimData.Stage.ENCLOSED || claim.stage==HomeClaimData.Stage.COLLAPSING;
             if (entering || exiting) {
@@ -63,7 +63,7 @@ public final class HomeClaimGoal extends Goal implements MotorOwner {
                 for (var candidate:PaneOpening.find(entity,claim.site.pos(),exiting,entering)) {
                     Boolean previous=paneChoices.get(candidate.pane());
                     if (Boolean.FALSE.equals(previous)) continue;
-                    var permission=Bash.allowed(entity,candidate.pane());
+                    var permission=Bash.allowed(entity,candidate.pane(),Bash.Scope.CLAIM);
                     double chance=Effort.bashChance(entity.life().personality().boldness(),BodyAbility.bashPower(entity),
                             entity.level().getBlockState(candidate.pane()).getDestroySpeed(entity.level(),candidate.pane()));
                     boolean chosen=permission.ok() && (Boolean.TRUE.equals(previous) || entity.getRandom().nextDouble()<chance);
@@ -116,7 +116,7 @@ public final class HomeClaimGoal extends Goal implements MotorOwner {
             next=new Face(Bash.squareYaw(entity,opening.pane()));
         } else if (action instanceof Face) next=new Bash(opening.pane(),
                 HomeClaim.of(entity).panes.computeIfAbsent(opening.pane(),ignored -> new Bash.Damage(0,0)),
-                HomeClaim.of(entity).paneDisplayId(opening.pane()));
+                HomeClaim.of(entity).paneDisplayId(opening.pane()),Bash.Scope.CLAIM);
         else {
             next=new Walk(Vec3.atBottomCenterOf(opening.beyond()));
         }

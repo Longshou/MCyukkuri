@@ -4,6 +4,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
+import io.github.longshou.mcyukkuri.registry.ModBlocks;
 import io.github.longshou.mcyukkuri.settlement.SettlementData;
 import io.github.longshou.mcyukkuri.shop.ShopRegistry;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
@@ -337,6 +338,19 @@ public final class Custody {
         var a = view(first);
         var b = view(second);
         return a.role() == Role.PLANT_STOCK && b.role() == Role.PLANT_STOCK && a.ownedBy(b.owner());
+    }
+
+    /** A keeper stands behind it: owned, pending staff, or sleeping in a bed a person put down (a wild grass nest or a predator aerie is its own).
+     *  Narrower than {@link #protectedAnimal}: a stray that took food from a player is not kept. */
+    public static boolean humanKept(YukkuriEntity animal) {
+        var tag = data(animal);
+        var custody = read(tag);
+        if (custody.owner() != null || custody.hasPendingStaffRole()) return true;
+        var home = animal.life().home();
+        if (home == null || animal.life().naturalHome() || releaseQueued(tag.getCompound(PENDING_RELEASE))
+                || !animal.level().isLoaded(home.pos())) return false;
+        var bed = animal.level().getBlockState(home.pos());
+        return !bed.is(ModBlocks.LARGE_WILD_NEST.get()) && !bed.is(ModBlocks.PREDATOR_NEST.get());
     }
 
     public static boolean protectedAnimal(YukkuriEntity animal) {
