@@ -232,6 +232,14 @@
       "check": null,
       "todo": "主线 784ac20cd 与水上登陆分支同用会话种子 4242，各通过 5/6（colab-20261215-125541-8e8b 第 6 局、colab-20261215-124728-06a4 第 2 局）。两位亲油的 set_out 等幼体登船满 300 tick 后以 EXHAUSTED NO_PROGRESS 结束，缺 set_out complete。主线幼体在亲油结束出航后 18 tick 才登船。",
       "since": "784ac20cd"
+    },
+    {
+      "id": "50",
+      "scene": "den_family",
+      "signature": "^den family: mother failed to deposit after return route failure: (?:stuck_home|no_route_home)$",
+      "check": null,
+      "todo": "den_family：母油哀悼后继续衔粮返家，遇 stuck_home 后多次 no_route_home，未能交粮（种子 3016404202920182109）。",
+      "since": null
     }
   ]
 }

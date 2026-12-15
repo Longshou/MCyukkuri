@@ -1239,6 +1239,10 @@ def _den_family_verify(log):
 
     deposits = events(mother, 'forage', rf'deposit home={re.escape(homes[0])} moved=[1-9]\d*\b')
     if not any(tick > departures[0] for tick, _ in deposits):
+        returns = events(mother, 'forage', r'end ok=false phase=BACK reason=(stuck_home|no_route_home) role=FAMILY gathered=\d+ carried=[1-9]\d*\b')
+        route_failures = [reason for tick, (reason,) in returns if tick > departures[0]]
+        if route_failures:
+            return f'den family: mother failed to deposit after return route failure: {route_failures[-1]}'
         return 'den family: no positive deposit from the mother after her departure'
     if not any(tick > death_tick for tick, _ in events(child, 'meal', r'swallowed item=\S+')):
         return 'den family: child did not eat after father death'
