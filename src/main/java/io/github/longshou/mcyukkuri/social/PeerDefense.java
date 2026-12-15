@@ -5,6 +5,7 @@ import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceTier;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Moments;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.entity.presentation.StateOverrides;
 import io.github.longshou.mcyukkuri.life.EcologyMovement;
@@ -182,7 +183,7 @@ public final class PeerDefense extends Goal {
         var facts = Facts.of(line).band(tearful ? "tearful" : "")
                 .whenSpoken(spoken -> GameplayLog.event(entity, "social", "taunt flinch line={} spoken={}", line, spoken));
         boolean shown = Performances.play(entity, "fear.taunt_flinch", facts);
-        GameplayLog.event(entity, "social", "taunt flinch shown={} face={} clip={}", shown, Performances.face("fear.taunt_flinch", facts),
+        GameplayLog.event(entity, "social", "taunt flinch shown={} face={} clip={}", shown, Moments.face(Moments.performanceRow("fear.taunt_flinch", facts), 0f, ""),
                 Performances.clip("fear.taunt_flinch", facts));
         return "flinch";
     }

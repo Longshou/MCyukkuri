@@ -61,8 +61,8 @@ public enum Cue {
     CARRION_ATTEMPT(6, null, false),
     /** A body shouting a sleeper awake as it rams it on the spot (entity/PeerWake): loud, so it reaches a sleeper at arm's length. */
     WAKE_SHOUT(12, null, true),
-    /** A body gloating or jeering aloud at those it wronged: a shout, heard within twelve blocks (halved through walls), never wakes a sleeper. */
-    TAUNT(12, null, false),
+    /** A body gloating or jeering aloud at those it wronged: a shout, heard within eighteen blocks (halved through walls), never wakes a sleeper. */
+    TAUNT(18, null, false),
     THUNDER(96, null, true);
 
     public enum Need { WATER, FOOD, PLAY }

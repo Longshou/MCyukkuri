@@ -47,6 +47,7 @@ import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Moments;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /**
@@ -939,7 +940,7 @@ public final class EmotionCourse {
         lastBeat = beat;
         GameplayLog.event(entity, "emotion", "course beat kind={} stage={} beat={} band={} face={} clip={} lean={}",
                 kind.name().toLowerCase(Locale.ROOT), stage.name().toLowerCase(Locale.ROOT), beat, facts.band(),
-                Performances.face(semantic, facts), Performances.clip(semantic, facts), Math.round(lean * 100) / 100f);
+                Moments.face(Moments.performanceRow(semantic, facts), 0f, ""), Performances.clip(semantic, facts), Math.round(lean * 100) / 100f);
         return true;
     }
 
