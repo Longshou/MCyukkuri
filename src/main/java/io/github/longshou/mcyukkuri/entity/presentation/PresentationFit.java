@@ -31,11 +31,9 @@ public final class PresentationFit {
                        Set<String> forms, String stage) {}
 
     /** The whole table. {@code causes} maps a performance entry to the cause it answers (moments.json performances); {@code poles}
-     *  places every family; {@code course} maps an emotion course stage to the highest intensity a face of the opposite pole may
-     *  show then (-1: none); {@code cites} names the docs/PERFORMANCE_RULES.md entry of each reason. */
+     *  places every family; {@code cites} names the docs/PERFORMANCE_RULES.md entry of each reason. */
     public record Rules(Map<String, Face> faces, Map<String, String> situations, Map<String, Clip> clips, Map<String, String> tagFamily,
-                        Map<String, Set<String>> tagFits, Map<String, String> causes, Map<String, String> poles,
-                        Map<String, String> courseKinds, Map<String, Integer> course, Map<String, String> cites) {
+                        Map<String, Set<String>> tagFits, Map<String, String> causes, Map<String, String> poles, Map<String, String> cites) {
         /** The pole of a face's family (transitions.json places every family). */
         String pole(Face face) { return poles.get(face.family); }
         /** Whether one of the face's tags may be shown for this cause. */
@@ -147,21 +145,14 @@ public final class PresentationFit {
             return start;
         }
 
-        /**
-         * The misfits of what changed: {@code course} and {@code stage} are the body's emotion course (null or NONE: none runs),
-         * {@code clipStart} the tick the clip last started (a restart of the same clip counts as a new play).
-         */
-        public List<Misfit> observe(Rules r, String faceId, String clipId, long clipStart, String form, boolean adult, String course,
-                                    String stage) {
+        /** The misfits of what changed: {@code clipStart} is the tick the clip last started (a restart of the same clip counts as a new play). */
+        public List<Misfit> observe(Rules r, String faceId, String clipId, long clipStart, String form, boolean adult) {
             boolean newFace = !faceId.equals(face), newClip = !clipId.equals(clip) || clipStart != this.clipStart;
             if (!newFace && !newClip) return List.of();
             var out = new ArrayList<Misfit>();
             Face shown = r.faces.get(faceId);
             Clip playing = r.clips.get(clipId);
-            if (newFace && shown != null) {
-                out.addAll(scope(shown, faceId, "face", form, adult));
-                out.addAll(course(r, faceId, shown, course, stage));
-            }
+            if (newFace && shown != null) out.addAll(scope(shown, faceId, "face", form, adult));
             if (newClip && playing != null) out.addAll(scope(playing.forms, playing.stage, clipId, "clip", form, adult));
             if (shown != null && playing != null && !fits(r, faceId, shown, playing))
                 out.add(new Misfit("clip:" + faceId + "/" + clipId, "reason=clip face=" + faceId + " clip=" + clipId + " fit=" + playing.fit
@@ -172,16 +163,6 @@ public final class PresentationFit {
             return out;
         }
 
-        private static List<Misfit> course(Rules r, String id, Face face, String course, String stage) {
-            if (course == null || stage == null || !r.course.containsKey(stage)) return List.of();
-            String family = r.courseKinds.get(course);
-            String pole = r.poles.get(family), own = r.pole(face);
-            boolean opposite = pole.equals("positive") && own.equals("negative") || pole.equals("negative") && own.equals("positive");
-            int most = r.course.get(stage);
-            if (!opposite || face.intensity <= most) return List.of();
-            return List.of(new Misfit("course:" + id, "reason=course face=" + id + " family=" + face.family + " intensity=" + face.intensity
-                    + " course=" + course + " stage=" + stage + " max=" + most));
-        }
     }
 
     // ---- the table ------------------------------------------------------------------------------------------------------------------
@@ -222,12 +203,9 @@ public final class PresentationFit {
             tagFamily.put(e.getKey(), t.get("family").getAsString());
             tagFits.put(e.getKey(), Set.copyOf(strings(t.getAsJsonArray("fits"))));
         }
-        var course = root.getAsJsonObject("course");
-        var stages = new HashMap<String, Integer>();
-        for (var e : course.getAsJsonObject("stages").entrySet()) stages.put(e.getKey(), e.getValue().getAsInt());
         return new Rules(Map.copyOf(faces), stringMap(root.getAsJsonObject("situations")), Map.copyOf(clips), Map.copyOf(tagFamily),
                 Map.copyOf(tagFits), stringMap(root.getAsJsonObject("causes")), stringMap(root.getAsJsonObject("poles")),
-                stringMap(course.getAsJsonObject("kinds")), Map.copyOf(stages), stringMap(root.getAsJsonObject("cites")));
+                stringMap(root.getAsJsonObject("cites")));
     }
 
     private static List<String> strings(JsonArray array) {

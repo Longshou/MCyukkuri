@@ -37,7 +37,20 @@ public final class Moments {
         return value == null ? expression : value.getAsString();
     }
     public static JsonObject row(String id) { return DATA.getAsJsonObject("moments").getAsJsonObject(id); }
-    public static String clip(String id) { return row(id).getAsJsonArray("steps").get(0).getAsJsonObject().get("clip").getAsString(); }
+    /** The clip the row plays: its own first step's, after any lead-in. */
+    public static String clip(String id) { return row(id).getAsJsonArray("steps").get(lead(id)).getAsJsonObject().get("clip").getAsString(); }
+    /**
+     * The one-shot steps a row opens with before its own (the export-generated crossing lead-in of a performance row, FaceRules#lead;
+     * presentation/README.md 过渡规则): 0 for an authored row. The lead runs once on the row's own clock, then the row plays as authored.
+     */
+    public static int lead(String id) { var value = row(id).get("lead"); return value == null ? 0 : value.getAsInt(); }
+    /** Ticks the row's lead-in stands before the row itself (0: none). */
+    public static int leadTicks(String id) {
+        var steps = row(id).getAsJsonArray("steps");
+        float seconds = 0;
+        for (int i = 0; i < lead(id); i++) seconds += duration(steps.get(i).getAsJsonObject());
+        return Math.round(seconds * 20);
+    }
     /** The family of a semantic performance id. */
     public static String performanceFamily(String semantic) {
         return DATA.getAsJsonObject("performances").getAsJsonObject(semantic).get("family").getAsString();
@@ -106,18 +119,26 @@ public final class Moments {
     }
     public static Frame frame(String id, float elapsed) {
         var row = row(id);
-        float total = duration(id);
-        float start = row.get("loop").getAsBoolean() ? (float)Math.floor(Math.max(0, elapsed)/total)*total : 0;
-        float time = row.get("loop").getAsBoolean() ? Math.max(0, elapsed)-start : Math.clamp(elapsed, 0, total);
         var steps = row.getAsJsonArray("steps");
-        for (int i = 0; i < steps.size(); i++) {
+        int lead = lead(id);
+        float opening = 0;
+        for (int i = 0; i < lead; i++) opening += duration(steps.get(i).getAsJsonObject());
+        if (elapsed < opening) return frame(steps, 0, Math.max(0, elapsed), 0);
+        float total = duration(id) - opening;
+        float start = row.get("loop").getAsBoolean() ? (float)Math.floor((elapsed - opening)/total)*total : 0;
+        float time = row.get("loop").getAsBoolean() ? elapsed - opening - start : Math.clamp(elapsed - opening, 0, total);
+        return frame(steps, lead, time, opening + start);
+    }
+    /** The step of {@code steps} from {@code first} on that {@code time} falls in, the frame starting at {@code start}. */
+    private static Frame frame(com.google.gson.JsonArray steps, int first, float time, float start) {
+        for (int i = first; i < steps.size(); i++) {
             var step = steps.get(i).getAsJsonObject();
             float length = duration(step);
             if (time < length || i == steps.size()-1) return new Frame(step, i, time, start);
             time -= length;
             start += length;
         }
-        throw new IllegalStateException("Empty moment " + id);
+        throw new IllegalStateException("Empty moment");
     }
     public static String face(String id, float elapsed, String fallback) {
         return frame(id, elapsed).face(fallback);

@@ -221,7 +221,7 @@ public final class SpeciesLife {
     private boolean canGreet() {
         var feeling = entity.mind().feeling().kind();
         if (entity.waterDistress().active() || feeling == EmotionCourse.Kind.GRIEF || feeling == EmotionCourse.Kind.PARTING) return false;
-        return switch (FaceRules.Mood.of(entity.shownFace())) {
+        return switch (FaceRules.Mood.of(entity.getExpressionId())) {
             case SAD, FEAR, BITTERSWEET -> false;
             default -> true;
         };

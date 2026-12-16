@@ -22,31 +22,4 @@ class BodyStateRulesTest {
         assertEquals("waddle", BodyStateRules.eligibleClip("waddle", true, true, true));
         assertEquals("boat_drift", BodyStateRules.eligibleClip("boat_drift", true, true, true));
     }
-
-    @Test void bodyStateOverridesFollowTheCourseStages() {
-        for (String state : new String[]{"pain", "spicy", "chilled", "exposure.damp", "weak", "tired.teary", "tired.dry",
-                "aftermath.teary", "aftermath.blank"})
-            assertTrue(BodyStateRules.stagesState(state), state);
-        for (String state : new String[]{"struck.wound", "struck.knock", "death", "stiff", "seizure", "mouth.grip", "rest",
-                "tired.sleepy", "chilled_unknown"})
-            assertFalse(BodyStateRules.stagesState(state), state);
-    }
-
-    @Test void onlyLongHeldEmotionFacesFollowACourseStage() {
-        // Emotion faces may restage, body-condition faces never (G1).
-        for (String face : new String[]{"cry", "teary", "confused_small", "afraid", "horrified", "smug", "happy"})
-            assertTrue(BodyStateRules.stagesFace(face, true), face);
-        for (String face : new String[]{"sleepy", "yawn", "bad_taste_small", "dull", "cold", "neutral", "pursed", "unknown_face"})
-            assertFalse(BodyStateRules.stagesFace(face, true), face);
-        // A short hold never restages, even an emotion face.
-        assertFalse(BodyStateRules.stagesFace("teary", false));
-        assertFalse(BodyStateRules.stagesFace("afraid", false));
-    }
-
-    @Test void onlyLongMomentHoldsRestage() {
-        assertTrue(BodyStateRules.stagesMoment(true, 1f), "a looping behaviour moment persists while the behaviour runs");
-        assertFalse(BodyStateRules.stagesMoment(false, 3.4f), "a short one-shot moment (wake/yawn) keeps its face");
-        assertFalse(BodyStateRules.stagesMoment(false, 5f));
-        assertTrue(BodyStateRules.stagesMoment(false, 6.6f), "a one-shot moment authored over ~5 s is a long hold");
-    }
 }

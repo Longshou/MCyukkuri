@@ -9,7 +9,7 @@ Every rule holds at zero; a finding is fixed in the data (or the rule is wrong a
             spelling and A/_b frames; every face Java, a clip span, a row or the hair wounds emit is registered, and every registered
             face is emitted or says why it is `reserved` (the Java scan runs scripts/FaceUsage.java on the project JDK).
   faces     every A face has a `family` and a `rung` (-1..1), an optional `situation` of the registry's vocabulary; a B frame has none.
-  holds     presentation/holds.json: three ascending disjoint bands, the calming window, the hit and flinch bands.
+  holds     presentation/holds.json: three ascending disjoint bands, the hit and flinch bands.
   clips     every lore clip resolves `requires` (own or through its `base` chain) to recipe groups; every form has exactly the clips
             its tags allow.
   coverage  presentation/coverage.json tiers: every full form plays every row it can request, every aquatic form every aquatic row.
@@ -23,8 +23,8 @@ Every rule holds at zero; a finding is fixed in the data (or the rule is wrong a
             only those bodies play, and Java names it only inside the packages its scope lists; the ladders keep the transition rules.
   face fit  clip and row face timelines (lore and toilet-contact recipes, the predator rig, presentation/expressions.json and
             moments.json) keep a MIN_SPAN hold, at most MAX_RATE changes a second, and no eye jump (anchor MAX_ANCHOR, height
-            MAX_SIZE) between two open-eyed faces; the runtime ladders of transitions.json (calming, gate, course, recovery, hunger)
-            keep the same eye rule.
+            MAX_SIZE) between two open-eyed faces; the runtime ladders of transitions.json (course, recovery, hunger) and the generated
+            crossing lead-ins keep the same eye rule.
   actions   YukkuriAction carries no clip length or loop (ClipMarkers reads them from the clip data).
 """
 import argparse
@@ -549,15 +549,18 @@ def findings(t):
 
 
 def ladder_pairs():
-    """[(ladder, face, next face)] of presentation/transitions.json `ladders`: calming chains, the gate's rungs and floors, the course
-    stages every character can pick, the recovery and hunger ladders. Java reads them exported (presentation_fit.json)."""
-    ladders = F.transitions()['ladders']
+    """[(ladder, face, next face)] of presentation/transitions.json `ladders`: the course stages every character can pick, the recovery
+    and hunger ladders, and every generated crossing lead-in into the face it reaches. Java reads them exported (presentation_fit.json)."""
+    trans = F.transitions()
+    ladders = trans['ladders']
     pairs = []
-    for row in ladders['calming']:
-        for chain in [row['steps']] + ([row['long']] if 'long' in row else []):
-            pairs += [('calming', face, chain[0]) for face in row['faces']] + [('calming', a, b) for a, b in zip(chain, chain[1:])]
-    upper = ladders['gate_upper']
-    pairs += [('gate', a, b) for a, b in zip(upper, upper[1:])] + [('gate', floor, upper[0]) for floor in ladders['gate_floor'].values()]
+    faces = read(LIB/'expressions/registry.json')['faces']
+    eye = F.eye_bridges(faces, F.vocabulary(), trans)[0]
+    lead_of, lead_faces = F.leads(faces, F.vocabulary(), trans, eye)
+    for target, per in lead_of.items():
+        for ident in set(per.values()):
+            chain = [face for face, _ in lead_faces[ident]] + [target]
+            pairs += [('lead ' + ident, a, b) for a, b in zip(chain, chain[1:])]
     rows = {}
     for kind, stage, usual, other in ladders['course_rows']:
         rows.setdefault(kind, {})[stage] = [usual]+([] if other is None else [other])

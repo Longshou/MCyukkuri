@@ -1,5 +1,6 @@
 """Export presentation rows, the face hold bands (holds.json), the body-state overrides and the fit table (presentation_fit.json:
-face tags and intensity, clip fit classes, entry causes and the transition rules, read by PresentationFit and FaceRules); --check validates
+face tags and intensity, clip fit classes, entry causes, the transition rules and the mood response, read by PresentationFit, FaceRules
+and MindMood); the runtime rows add the generated crossing lead-ins of every performance row (`lead_variants`); --check validates
 references and byte-for-byte freshness."""
 import argparse
 import json
@@ -19,6 +20,8 @@ STATE_TARGET = ASSETS/'yukkuri_presentation/state_overrides.json'
 FIT_TARGET = ASSETS/'yukkuri_presentation/presentation_fit.json'
 RECIPE = ROOT/'standards/yukkuri-library/motions/variants/lore/recipe.json'
 FACT_KEYS = ('stage', 'state', 'band', 'witnessed', 'relation', 'capability')
+# The derived fact a performance row variant is chosen by: the crossing lead-in the admission asked for (FaceRules.lead).
+LEAD_FACT = 'lead'
 STAGES = ('young', 'adult')
 HOLD_TIERS = ('SHORT', 'MEDIUM', 'LONG')
 LEAN_TRAITS = ('attachment', 'self_control', 'boldness', 'friendliness')
@@ -70,7 +73,8 @@ def validate_performances(data):
                 raise ValueError(f'performances/{semantic}: row {spec["row"]} must play one clip')
 
 
-def validate(data):
+def runtime_clips():
+    """Every clip the runtime models and the motion corrections carry, by name."""
     clips = {}
     for path in (ASSETS/'yukkuri').glob('*.json'):
         model = read(path)
@@ -78,6 +82,11 @@ def validate(data):
         clips.update(model.get('behavior_clips', {}))
     for model in read(ASSETS/'yukkuri_presentation/motion_corrections.json')['models'].values():
         clips.update(model['clips'])
+    return clips
+
+
+def validate(data):
+    clips = runtime_clips()
     emotes = {r['id'] for r in read(ASSETS/'textures/emote/emotes.json')['emotes']}
     usage = {}
     for ident, row in data['moments'].items():
@@ -133,7 +142,7 @@ def validate(data):
 
 
 def validate_holds(data):
-    """Three bands in ascending order that do not overlap, each with a tail; a calming window that can be clamped."""
+    """Three bands in ascending order that do not overlap, each with a tail; the hit and flinch bands above the reading floor."""
     previous = 0
     for name in ('SHORT', 'MEDIUM', 'LONG'):
         band = data['tiers'][name]
@@ -146,10 +155,46 @@ def validate_holds(data):
         band = data[name]
         if not 10 <= band['lo'] < band['hi']:
             raise ValueError(f'holds {name}: lo must be at least the 10-tick floor a face needs to read, below hi')
-    fade = data['fade']
-    if not 0 < fade['share'] <= 1 or not 0 < fade['min'] <= fade['max']:
-        raise ValueError('holds fade: share in (0,1], 0 < min <= max')
     return data
+
+
+def opening_face(row, family_face):
+    """The face a row shows at its first tick (Performances.face): its first step's face at 0, else its family's face."""
+    face = family_face
+    for at, ident in row['steps'][0]['faces']:
+        if at <= 0:
+            face = ident
+    return face
+
+
+def lead_variants(data, fit, clips):
+    """The runtime rows and performance entries with the crossing lead-ins (presentation/README.md 过渡规则): for each performance row
+    whose opening face a crossing can reach (presentation_fit.json cross.leads), a variant `<row>~<lead>` whose first step (`lead`: 1, the
+    one-shot steps before the row) shows the lead's faces on the idle clip for their ticks, then the row's own steps exactly as authored,
+    selected by the derived fact `lead` just before the row it varies (the row's own facts still choose which row)."""
+    moments = dict(data['moments'])
+    lead_of, lead_faces = fit['cross']['leads'], fit['cross']['lead_faces']
+    idle = clips['idle']['duration']
+    performances = {}
+    for semantic, entry in data['performances'].items():
+        family_face = data['families'][entry['family']]['face']
+        rows = []
+        for spec in entry['rows']:
+            row = data['moments'][spec['row']]
+            for ident in sorted(set(lead_of.get(opening_face(row, family_face), {}).values())):
+                variant = f'{spec["row"]}~{ident}'
+                if variant not in moments:
+                    seconds, faces = 0, []
+                    for face, ticks in lead_faces[ident]:
+                        faces.append([round(seconds, 4), face])
+                        seconds += ticks/20
+                    lead = dict(clip='idle', tempo=round(idle/seconds, 6), intensity=1, faces=faces)
+                    moments[variant] = {**row, 'lead': 1, 'steps': [lead] + row['steps'],
+                                        **({'ticks': row['ticks'] + round(seconds*20)} if 'ticks' in row else {})}
+                rows.append({'when': {**spec.get('when', {}), LEAD_FACT: ident}, 'row': variant})
+            rows.append(spec)
+        performances[semantic] = {**entry, 'rows': rows}
+    return moments, performances
 
 
 def unnamed(table):
@@ -172,18 +217,19 @@ def main():
     args = parser.parse_args()
     data = validate(read(SOURCE))
     data['clip_bases'] = clip_bases()
-    emit(TARGET, {**data, 'moments': unnamed(data['moments']), 'performances': unnamed(data['performances'])}, args.check)
-    holds = validate_holds(read(HOLDS_SOURCE))
-    emit(HOLDS_TARGET, {**holds, 'tiers': unnamed(holds['tiers'])}, args.check)
-    states = read(STATE_SOURCE)
-    emit(STATE_TARGET, states, args.check)
     # The classification and transition rules the runtime `[presentation] fit` trace reads (presentation_fit.py).
     import presentation_atoms_data as P
     import presentation_fit as F
     fit = F.runtime_table(read(F.LIB/'expressions/registry.json')['faces'], read(F.TIERS), data, F.vocabulary(), F.transitions(),
                           sorted(P.form_clips()))
+    moments, performances = lead_variants(data, fit, runtime_clips())
+    emit(TARGET, {**data, 'moments': unnamed(moments), 'performances': unnamed(performances)}, args.check)
+    holds = validate_holds(read(HOLDS_SOURCE))
+    emit(HOLDS_TARGET, {**holds, 'tiers': unnamed(holds['tiers'])}, args.check)
+    states = read(STATE_SOURCE)
+    emit(STATE_TARGET, states, args.check)
     emit(FIT_TARGET, fit, args.check)
-    print(f'Moments: {len(data["moments"])} rows, the hold bands, {len(states["states"])} body states and the fit table '
+    print(f'Moments: {len(data["moments"])} rows and {len(moments) - len(data["moments"])} lead-ins, the hold bands, {len(states["states"])} body states and the fit table '
           f'({len(fit["faces"])} faces, {len(fit["motions"])} clips) ' + ('verified' if args.check else 'exported'))
 
 

@@ -288,15 +288,18 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     private boolean reactionDecorative;
     /**
      * The hold behind the face of the last signal reaction (the arbiter's LINGER rank, see {@link FaceRules}): the face stays until
-     * {@code holdEnd} (the tier hold, floored by the line spoken over it), then calms through {@code calming} for {@code fadeLen}
-     * ticks, ending at {@code fadeEnd}. A bound performance (its clip owns the length) is replaced by nothing but pain and danger.
+     * {@code holdEnd} (the tier hold, floored by the line spoken over it); after it the body's own background face shows, kept within
+     * its mood (mind/MindMood). A bound performance (its clip owns the length) is replaced by nothing but pain and danger.
      */
     private FaceRules.Tier faceTier = FaceRules.Tier.SHORT;
     private boolean faceBound;
-    private long holdEnd, fadeEnd;
-    private int fadeLen;
+    private long holdEnd;
     private String holdFace = "";
-    private List<String> calming = List.of();
+    /**
+     * The lead-in this reaction opened with (FaceRules#lead): its faces stand first, on the reaction's own clock from its start, then
+     * its own face; part of the one admitted reaction, ending with it (empty: it opened as authored).
+     */
+    private List<FaceRules.Lead> reactionLead = List.of();
     /** Whether it was asleep or dying on the last tick: a hold ends when either begins. */
     private boolean faceQuiet;
     private record DelayedCue(String event, YukkuriAction action, String style, java.util.function.Consumer<Boolean> result, boolean owner) {}
@@ -1076,7 +1079,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         if (!firstReactionTick && reactionTicks > 0 && --reactionTicks == 0 && reactionAfter != null) {
             var follow = reactionAfter;
             var event = reactionEvent;
-            holdEnd = fadeEnd = 0; // the clip it followed is over: its follow-up is shown over its own hold
+            holdEnd = 0; // the clip it followed is over: its follow-up is shown over its own hold
             faceBound = false;
             showReaction(follow, reactionExpression, "");
             setAnimation(follow, true);
@@ -1190,7 +1193,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
                     Math.round(closeness * 100) / 100f, Math.round(mag * 10) / 10f, lost);
             return;
         }
-        startReaction("surprise", "birth_lost", 100, FaceRules.Tier.MEDIUM, 100);
+        startReaction("surprise", "birth_lost", 100, FaceRules.Tier.MEDIUM, 100, presentation.lead("surprise"));
         faceBound = true;
         float mag = mind.deathMag(lost, lostPartner);
         if (mag > 0) mind.felt(loss, mag, lost == null ? null : GriefMath.kinLossId(lost));
@@ -1330,8 +1333,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         return reactionTicks == 1 && reactionAction == clip && reactionAfter == null
                 && reactionStartedAt != level().getGameTime();
     }
-    /** A reaction face is still being held or calming down (not an ambient need tell): an ambient cue must wait for it to finish. */
-    public boolean faceHeld() { return !reactionDecorative && level().getGameTime() < fadeEnd; }
+    /** A reaction face is still being held (not an ambient need tell): an ambient cue must wait for it to finish. */
+    public boolean faceHeld() { return !reactionDecorative && level().getGameTime() < holdEnd; }
     /** Logs one beat of a performance (its line event, {@code ""} for none) with the face the body really shows for it. */
     public void beat(String name, String line) { presentation.note(name, line); }
     /** The last beat of a stiff body that leaves the world this tick (see PresentationArbiter#noteLast). */
@@ -1355,10 +1358,10 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
                 getUUID().hashCode());
         if (motor().flinch(span)) GameplayLog.event(this, "presentation", "flinch span={} action={}", span, motor().current().id());
     }
-    /** A very good meal lifts the face the body may show for a while (see PresentationArbiter#relish). */
-    public void relish(float cause) { presentation.relish(cause); }
-    /** A step of the recovery ladder: the face gate's remembered low rises to the rung it leaves. */
-    public void faceSettled(String face) { presentation.settled(face); }
+    /** A very good meal pulls the mood up for a while and speeds its climb out of a low (mind/MindMood#relish). */
+    public void relish(float cause) { mind.mood().relish(cause); }
+    /** The lead-in a beat opening on {@code face} needs before it starts ("": it opens as authored; PresentationArbiter#lead). */
+    public String crossingLead(String face) { return presentation.lead(face); }
     private YukkuriAction reactionAction, reactionAfter;
     private long reactionStartedAt = -1;
     public YukkuriAction reactionAction() { return reactionTicks > 0 ? reactionAction : null; }
@@ -1371,19 +1374,35 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public String presentedFace() { return reactionTicks > 0 && !reactionExpression.isEmpty() ? reactionExpression : getExpressionId(); }
     /** The face the body really shows when {@code face} is requested (a predator never shows a puffed-cheek face). */
     public String visibleFace(String face) { return sync().visible(face); }
-    /** Whether the face gate would let the body show {@code face} now (nothing remembered or held in a low that is above it yet). */
-    public boolean canShowFace(String face) { return presentation.shownFace(face).equals(face); }
-    /** The face the gate would allow for {@link #presentedFace} now, such as a joy held down to its rung. */
-    public String shownFace() { return presentation.shownFace(presentedFace()); }
+    /** Whether a beat opening on {@code face} could start now as authored: no crossing to bridge and within the mood's reach. */
+    public boolean canShowFace(String face) { return presentation.admits(face); }
 
     /** The reaction slot's own face, when the precedence order would show it (an ambient one yields to a declared activity face or a real water distress). */
     private String reactionFace() {
         if (reactionTicks <= 0 || reactionExpression.isEmpty()
                 || reactionDecorative && strongFace()) return "";
-        if (reactionMoment.isEmpty()) return onsetHandover(reactionExpression);
+        if (reactionMoment.isEmpty()) return onsetHandover(leadFace(reactionExpression));
         String clip = Moments.clip(reactionMoment);
-        float elapsed = clip.equals(getAnimationId()) ? Math.max(0, level().getGameTime()-getAnimationStartTick())/20f : 0;
+        long now = level().getGameTime();
+        // A row's lead-in runs on the reaction's own clock (its clip restarted with it); an authored row follows the clip it plays.
+        float elapsed = Moments.lead(reactionMoment) > 0 ? Math.max(0, now - reactionStartedAt)/20f
+                : clip.equals(getAnimationId()) ? Math.max(0, now-getAnimationStartTick())/20f : 0;
         return onsetHandover(Moments.face(reactionMoment, elapsed, reactionExpression));
+    }
+
+    /** The tick the moment {@code id} started: a row with a lead-in on its reaction's clock, any other on its clip's. */
+    public long momentStart(String id) {
+        return reactionTicks > 0 && id.equals(reactionMoment) && Moments.lead(id) > 0 ? reactionStartedAt : getAnimationStartTick();
+    }
+
+    /** The face of the reaction's lead-in while it stands ({@link #reactionLead}), else {@code face}. */
+    private String leadFace(String face) {
+        long at = level().getGameTime() - reactionStartedAt;
+        for (var step : reactionLead) {
+            if (at < step.ticks()) return step.face();
+            at -= step.ticks();
+        }
+        return face;
     }
 
     /**
@@ -1400,15 +1419,10 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     /** A face the body's real state declares over an ambient flourish: what it is doing right now, or the water it is in. */
     private boolean strongFace() { return !activityFace().isEmpty() || waterDistress().active(); }
 
-    /** The face a finished hold calms through, before an emotion course takes the face back. */
+    /** The face a finished reaction still holds until its hold ends; after it the background face shows, within the body's mood. */
     private String lingerFace() {
-        long now = level().getGameTime();
-        if (reactionTicks > 0 || now >= fadeEnd) return "";
-        if (now < holdEnd) return onsetHandover(holdFace);
-        // A running emotion course takes over from the hold without a calming of its own (its stage face, or the face of its own
-        // goal's behaviour row); a fading one is only a quiet background. At peak terror the cower row owns the face.
-        if (mind.feeling().kind() != null && !mind.feeling().fading()) return "";
-        return calming.get(Math.min(calming.size() - 1, (int) ((now - holdEnd) * calming.size() / fadeLen)));
+        if (reactionTicks > 0 || level().getGameTime() >= holdEnd) return "";
+        return onsetHandover(leadFace(holdFace));
     }
 
     /** A new walk or a successful arrival ends any complaint still waiting for a gap in speech. */
@@ -1431,10 +1445,11 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         reactionAction = reactionAfter = null;
     }
 
-    /** The hold and its calming end now, and nothing guards the next face. */
+    /** The hold ends now, and nothing guards the next face. */
     private void endFaceHold() {
-        holdEnd = fadeEnd = 0;
+        holdEnd = 0;
         holdFace = "";
+        reactionLead = List.of();
         faceBound = false;
         if (reactionTicks > 0) reactionExpression = "";
     }
@@ -1476,7 +1491,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     /** A clip reaction whose line is picked in {@code style} when non-null and addressed to {@code listener}. */
     public boolean showReaction(YukkuriAction action, String expression, String dialogue, int clipTicks, FaceRules.Tier tier, Entity listener, String style) {
         if (level().isClientSide || !displaces(tier, urgent(dialogue), true)) return false;
-        startReaction(expression, dialogue, clipTicks, tier, personalHold(tier, expression));
+        startReaction(expression, dialogue, clipTicks, tier, personalHold(tier, expression), presentation.lead(expression));
         speakInternal(reactionEvent, speechTier(), style, 0, true, null, humanRelation(listener));
         reactionAction = action;
         return true;
@@ -1495,7 +1510,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
      * declared, and its face yields if one is declared later. Returns whether it was published.
      */
     public boolean showAmbient(String expression, String dialogue, int ticks) {
-        if (ambientDropped(expression)) return false;
+        if (ambientDropped(expression) || !presentation.admits(expression)) return false;
         if (level().isClientSide || !displaces(FaceRules.Tier.ofTicks(ticks), urgent(dialogue))) return false;
         startReaction(expression, dialogue, ticks);
         speak(reactionEvent);
@@ -1505,14 +1520,15 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
 
     /** As {@link #showAmbient(String, String, int)}, as a clip with a timed line at its start. */
     public boolean showAmbientCue(YukkuriAction action, String expression, String event) {
-        if (ambientDropped(expression) || level().isClientSide
+        if (ambientDropped(expression) || !presentation.admits(expression) || level().isClientSide
                 || !displaces(FaceRules.Tier.ofTicks(action.durationTicks()), urgent(event), true)) return false;
         showReactionCue(action, expression, event);
         decorate();
         return true;
     }
 
-    /** A decorative reaction never repaints a declared activity face or a real water distress and never replaces a signal reaction that is still running. */
+    /** A decorative reaction never repaints a declared activity face or a real water distress and never replaces a signal reaction that is
+     *  still running; one that would need a lead-in to open (a crossing, or out of the mood's reach) is a refused flourish and adds nothing. */
     private boolean ambientDropped(String expression) {
         boolean signalRunning = reactionTicks > 0 && !reactionDecorative;
         if (!signalRunning && !strongFace()) return false;
@@ -1551,11 +1567,12 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public void forceReaction(String expression, String dialogue, FaceRules.Tier tier, Entity listener, String style) {
         if (level().isClientSide) return;
         int hold = personalHold(tier, expression);
-        startReaction(expression, dialogue, hold, tier, hold);
+        startReaction(expression, dialogue, hold, tier, hold, presentation.lead(expression));
         speakInternal(reactionEvent, speechTier(), style, 0, true, null, humanRelation(listener));
     }
     /** A selected presentation row: a looped clip stays for the individual's hold, a one-shot clip plays its length and the face holds
-     *  the row's tier; the line is the separate dialogue event and the row is the authority the arbiter shows. */
+     *  the row's tier; the line is the separate dialogue event and the row is the authority the arbiter shows. A row already admitted
+     *  with its lead-in (Performances#play) plays it first on its own clock, its clip restarted with it, and holds the lead's ticks longer. */
     public boolean showPerformance(String semantic, String moment, String face, String dialogue, Entity listener,
                                    java.util.function.Consumer<Boolean> onSpoken, int priorityFloor, int speechDelay) {
         if (level().isClientSide) return false;
@@ -1564,18 +1581,17 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         var tier = FaceRules.Tier.valueOf(Moments.hold(moment));
         if (!Moments.force(moment) && !displaces(tier, urgent(dialogue), true)) return false;
         int ticks = Moments.ticks(moment);
-        int hold = decorative ? ticks : personalHold(tier, face, moment);
+        int lead = Moments.leadTicks(moment);
+        int hold = decorative ? ticks : personalHold(tier, face, moment) + lead;
         if (!decorative) ticks = Moments.ticks(moment, Moments.loop(moment) ? hold : ticks);
-        startReaction(face, dialogue, ticks, tier, hold);
-        // Once a one-shot row has played, the hold goes on in the face it ended on (not snapping back to its opening one) and calms from there.
-        if (!decorative && !Moments.loop(moment)) {
-            String closing = Moments.face(moment, Moments.duration(moment), face);
-            if (!closing.equals(face)) { holdFace = closing; calming = FaceRules.calming(closing, tier); fadeLen = calming.isEmpty() ? 0 : FaceRules.fade(Math.max(ticks, hold)); fadeEnd = holdEnd + fadeLen; }
-        }
+        startReaction(face, dialogue, ticks, tier, hold, List.of());
+        // Once a one-shot row has played, the hold goes on in the face it ended on (not snapping back to its opening one).
+        if (!decorative && !Moments.loop(moment)) holdFace = Moments.face(moment, Moments.duration(moment), face);
         reactionMoment = moment;
         reactionEntry = semantic;
         if (!Moments.clip(moment).equals(YukkuriAction.IDLE.id()))
             reactionAction = YukkuriAction.byId(Moments.clip(moment)).orElse(YukkuriAction.IDLE);
+        if (lead > 0 && reactionAction != null) setAnimation(reactionAction, true);
         String after = Moments.after(moment);
         if (!after.isEmpty()) {
             reactionStartedAt = level().getGameTime();
@@ -1619,20 +1635,30 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
 
     public void struckReaction(YukkuriAction action, String face, String line, int ticks, Entity attacker) {
         reactionStartedAt = level().getGameTime();
-        startReaction(face, line, ticks, FaceRules.Tier.ofTicks(ticks), ticks);
+        startReaction(face, line, ticks, FaceRules.Tier.ofTicks(ticks), ticks, List.of());
         speakInternal(line, speechTier(), null, NativeDialogue.priority("wounded"), true, null, humanRelation(attacker));
         reactionAction = action;
         faceBound = true;
         setAnimation(action, true);
     }
 
-    /** A reaction of a literal length: its face holds exactly that long (plus the line floor and the calming), in the tier that length sits in. */
+    /** A reaction of a literal length: its face holds exactly that long (plus the line floor), in the tier that length sits in. */
     private void startReaction(String expression, String dialogue, int ticks) {
-        startReaction(expression, dialogue, ticks, FaceRules.Tier.ofTicks(ticks), ticks);
+        startReaction(expression, dialogue, ticks, FaceRules.Tier.ofTicks(ticks), ticks, presentation.lead(expression));
     }
 
-    /** The one place a reaction and its face hold begin: the reaction rank shows {@code ticks}, the hold (at least as long) goes on in LINGER, then calms. */
-    private void startReaction(String expression, String dialogue, int ticks, FaceRules.Tier tier, int hold) {
+    /**
+     * The one place a reaction and its face hold begin: the reaction rank shows {@code ticks}, the hold (at least as long) goes on in
+     * LINGER. A reaction admitted with a lead-in ({@code lead}, FaceRules#lead: a crossing from the side the body last showed) shows the
+     * lead's faces first on its own clock while its clip and line start at once, and holds the lead's ticks longer.
+     */
+    private void startReaction(String expression, String dialogue, int ticks, FaceRules.Tier tier, int hold, String lead) {
+        startReaction(expression, dialogue, ticks, tier, hold, FaceRules.leadFaces(lead));
+        if (!lead.isEmpty()) GameplayLog.limited(this, "presentation", "lead:" + expression, 40, "lead reaction face={} event={} lead={} {}",
+                expression, reactionEvent, lead, mind.mood().describe());
+    }
+
+    private void startReaction(String expression, String dialogue, int ticks, FaceRules.Tier tier, int hold, List<FaceRules.Lead> lead) {
         dropTurnSpeech();
         reactionStartedAt = level().getGameTime();
         reactionAction = reactionAfter = null;
@@ -1641,10 +1667,10 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         reactionTicks = ticks; reactionExpression = expression; reactionEvent = dialogue == null ? "" : dialogue;
         reactionDecorative = false;
         faceTier = tier; faceBound = false; holdFace = expression;
-        holdEnd = level().getGameTime() + Math.max(ticks, hold);
-        calming = FaceRules.calming(expression, tier);
-        fadeLen = calming.isEmpty() ? 0 : FaceRules.fade(Math.max(ticks, hold));
-        fadeEnd = holdEnd + fadeLen;
+        reactionLead = lead;
+        int leadTicks = 0;
+        for (var step : lead) leadTicks += step.ticks();
+        holdEnd = level().getGameTime() + Math.max(ticks, hold) + leadTicks;
     }
 
     /** The tier's hold for this individual: its range shifted by the traits the face's mood leans on, +-10% by its own hash. */
@@ -1665,7 +1691,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     private void decorate() {
         reactionDecorative = true;
         faceTier = FaceRules.Tier.SHORT;
-        holdEnd = fadeEnd = 0;
+        holdEnd = 0;
     }
 
     /**
@@ -1702,7 +1728,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public void forceReaction(YukkuriAction action, String expression, String dialogue, FaceRules.Tier tier) {
         if (level().isClientSide) return;
         int hold = personalHold(tier, expression);
-        startReaction(expression, dialogue, action.durationTicks(), tier, hold);
+        startReaction(expression, dialogue, action.durationTicks(), tier, hold, presentation.lead(expression));
         speak(reactionEvent);
         reactionAction = action;
     }
@@ -1710,7 +1736,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
      *  flip back and forth. */
     public void holdReaction(String expression, String dialogue, int ticks) {
         if (level().isClientSide || faceBound && (reactionTicks > 0 || level().getGameTime() < holdEnd)) return;
-        startReaction(expression, dialogue, ticks, FaceRules.Tier.ofTicks(ticks), ticks);
+        startReaction(expression, dialogue, ticks, FaceRules.Tier.ofTicks(ticks), ticks, presentation.lead(expression));
         faceBound = true;
         speak(reactionEvent);
     }
@@ -1719,7 +1745,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public boolean holdReaction(YukkuriAction action, String expression, String dialogue, int ticks) {
         if (level().isClientSide) return false;
         cancelReaction();
-        startReaction(expression, dialogue, ticks, FaceRules.Tier.ofTicks(ticks), ticks);
+        startReaction(expression, dialogue, ticks, FaceRules.Tier.ofTicks(ticks), ticks, presentation.lead(expression));
         boolean voiced = speakCue(reactionEvent, null, 2);
         reactionAction = action;
         faceBound = true;
@@ -1872,10 +1898,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     }
 
     private void extendHoldForTurn(long now, long dueTick) {
-        if (!reactionDecorative && !holdFace.isEmpty() && holdEnd > now && holdEnd < dueTick + 10) {
-            holdEnd = dueTick + 10;
-            fadeEnd = holdEnd + fadeLen;
-        }
+        if (!reactionDecorative && !holdFace.isEmpty() && holdEnd > now && holdEnd < dueTick + 10) holdEnd = dueTick + 10;
     }
 
     /** Ordinary speech takes turns locally; only urgent lines (wounds, fright, loss) bypass the gap after the last line. A retry is
@@ -1983,15 +2006,9 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
 
     private void showSpeech(String event, String key, String tier, long now) {
         dropTurnSpeech();
-        // A beat's face holds at least until the line spoken over it has finished and its tail (LINGER rank); a line spoken while it
-        // calms keeps the calmer face to the same end instead of bringing the hot one back.
-        if (!reactionDecorative && !holdFace.isEmpty()) {
-            long end = speechTiming.end() + faceTier.tail(), nowTick = level().getGameTime();
-            if (nowTick < holdEnd || reactionTicks > 0) {
-                holdEnd = Math.max(holdEnd, end);
-                fadeEnd = holdEnd + fadeLen;
-            } else if (nowTick < fadeEnd) fadeEnd = Math.max(fadeEnd, end);
-        }
+        // A beat's face holds at least until the line spoken over it has finished and its tail (LINGER rank).
+        if (!reactionDecorative && !holdFace.isEmpty() && (level().getGameTime() < holdEnd || reactionTicks > 0))
+            holdEnd = Math.max(holdEnd, speechTiming.end() + faceTier.tail());
         recentSpeech.remove(key);
         if (recentSpeech.size() == SPEECH_MEMORY) recentSpeech.removeFirst();
         recentSpeech.add(key);

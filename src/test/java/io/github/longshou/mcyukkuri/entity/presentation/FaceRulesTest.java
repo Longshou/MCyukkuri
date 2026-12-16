@@ -2,7 +2,7 @@ package io.github.longshou.mcyukkuri.entity.presentation;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -10,12 +10,8 @@ import com.google.gson.JsonParser;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceRules.Ask;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceRules.Gate;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceRules.Mood;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceRules.Temper;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceRules.Tier;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.HashSet;
+import io.github.longshou.mcyukkuri.mind.MindMood;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -106,37 +102,6 @@ class FaceRulesTest {
         assertTrue(FaceRules.replaces(Tier.LONG, Tier.LONG));
     }
 
-    @Test void theCalmingWindowIsClamped() {
-        assertEquals(20, FaceRules.fade(30));
-        assertEquals(40, FaceRules.fade(100));
-        assertEquals(100, FaceRules.fade(320));
-    }
-
-    @Test void calmingNeverCrossesTheMoodAndEveryFaceExistsOnEveryModel() throws Exception {
-        List<String> faces = new ArrayList<>();
-        try (var in = FaceRulesTest.class.getResourceAsStream("/assets/mcyukkuri/yukkuri_presentation/face_library.json")) {
-            var root = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
-            for (var face : root.getAsJsonArray("faces")) faces.add(face.getAsString());
-            var models = root.getAsJsonObject("models");
-            for (var tier : Tier.values()) for (var face : faces) for (var calmer : FaceRules.calming(face, tier)) {
-                assertNotEquals(FaceRules.Mood.NEUTRAL, FaceRules.Mood.of(calmer), calmer);
-                assertEquals(FaceRules.Mood.of(face), FaceRules.Mood.of(calmer), face + " calms into " + calmer);
-                for (var model : models.entrySet()) {
-                    boolean has = false;
-                    for (var id : model.getValue().getAsJsonObject().getAsJsonArray("selectable")) has |= id.getAsString().equals(calmer);
-                    assertTrue(has, model.getKey() + " lacks " + calmer);
-                }
-            }
-        }
-    }
-
-    @Test void angerSulksOnlyAfterALongHold() {
-        assertEquals(List.of("down_angry"), FaceRules.calming("angry", Tier.MEDIUM));
-        assertEquals(List.of("down_angry", "hmph"), FaceRules.calming("angry", Tier.LONG));
-        assertTrue(FaceRules.calming("hmph", Tier.LONG).isEmpty());
-        assertTrue(FaceRules.calming("teary_smile", Tier.LONG).isEmpty(), "the mixed face has no calming path");
-        assertEquals(FaceRules.Mood.BITTERSWEET, FaceRules.Mood.of("teary_smile"));
-    }
 
     @Test void aStartleFlinchesInItsOwnBandTheTimidLonger() {
         for (int seed : new int[] {0, 1, 12345, 0xFFFF, -77}) {
@@ -152,260 +117,106 @@ class FaceRulesTest {
                 "a timid body holds still longer than a bold one");
     }
 
-    // ---- the ceiling of one body (T1) ----
+    // ---- admission of a beat before it starts (presentation/README.md 过渡规则) ----
 
-    /** The usual temper; a clinging, impulsive one (slowest to recover); a detached, composed one (fastest), per the F 6.1 ruling. */
-    private static final Temper TYPICAL = new Temper(50, 50, 0), ATTACHED = new Temper(90, 10, 0), CAREFREE = new Temper(5, 95, 0);
-
-    /** A felt face asked through the ceiling alone: a physical takeover's ask skips the hold and the bridge. */
-    private static String show(Gate gate, String want, long now, Temper t) { return gate.show(want, new Ask(true, false, true, false, FaceRules.sudden(null, want)), now, t).face(); }
-
-    private static String ask(Gate gate, String want, boolean feeds, boolean exempt, long now, Temper t) {
-        return gate.show(want, new Ask(feeds, exempt, true, false, FaceRules.sudden(null, want)), now, t).face();
+    /** A mood at {@code comfort} and {@code activation}, low about {@code low} (null: never low). */
+    static MindMood mood(float comfort, float activation, String low) {
+        var mood = new MindMood();
+        mood.restore(comfort, activation, low);
+        return mood;
     }
 
-    /** The first tick at which a requested smile is let through after the body cried at tick 0. */
-    private static long passes(Temper t, String want) {
-        var gate = new Gate();
-        show(gate, "cry", 0, t);
-        for (long now = 1; now < 6000; now++) if (show(gate, want, now, t).equals(want)) return now;
-        return Long.MAX_VALUE;
-    }
+    private static final MindMood CONTENT = mood(.2f, .3f, null);
 
-    /** How far a treat raises the ceiling of a body that has just cried. */
-    private static float lift(Temper t) {
-        var plain = new Gate();
-        show(plain, "cry", 0, t);
-        var fed = new Gate();
-        show(fed, "cry", 0, t);
-        fed.boost(.4f, 1, t);
-        return fed.ceiling(2, t) - plain.ceiling(2, t);
-    }
-
-    @Test void aBodyThatFeltNothingShowsWhatItWants() {
-        var gate = new Gate();
-        for (var face : new String[] {"happy", "sparkle", "smug", "closed_smile", "neutral", "teary"}) assertEquals(face, show(gate, face, 10, TYPICAL));
-    }
-
-    @Test void peekShowsWhatTheCeilingWouldWithoutRemembering() {
-        var gate = new Gate();
-        show(gate, "cry", 0, TYPICAL);
-        var asked = new Gate();
-        show(asked, "cry", 0, TYPICAL);
-        assertEquals(ask(asked, "happy", false, false, 1, TYPICAL), gate.peek("happy", 1, TYPICAL));
-        assertEquals("neutral", gate.peek("neutral", 1, TYPICAL), "a plain face passes");
-        assertEquals("happy", new Gate().peek("happy", 1, TYPICAL), "nothing remembered: every face passes");
-    }
-
-    @Test void aCryIsNotFollowedByBeaming() {
-        var gate = new Gate();
-        show(gate, "cry", 100, TYPICAL);
-        String shown = show(gate, "happy", 101, TYPICAL);
-        assertNotEquals("happy", shown);
-        assertTrue(FaceRules.valence(shown) < 0, "a plain or sad face, not a smile: " + shown);
-    }
-
-    @Test void theCeilingRisesWithTimeUntilTheSmileComes() {
-        long closed = passes(TYPICAL, "closed_smile"), happy = passes(TYPICAL, "happy");
-        assertTrue(closed > 100 && closed < happy, closed + " then " + happy);
-        assertTrue(happy < 6000, "it recovers");
-    }
-
-    @Test void theAttachedAndImpulsiveRecoverSlowerThanTheCarefree() {
-        assertTrue(passes(ATTACHED, "closed_smile") > passes(TYPICAL, "closed_smile"));
-        assertTrue(passes(TYPICAL, "closed_smile") > passes(CAREFREE, "closed_smile"));
-        assertTrue(passes(CAREFREE, "happy") < passes(ATTACHED, "happy"), "the carefree beam sooner than the attached");
-    }
-
-    @Test void selfControlShortensTheRecoveryAndAttachmentAndUneaseLengthenIt() {
-        assertTrue(passes(new Temper(50, 90, 0), "closed_smile") < passes(new Temper(50, 10, 0), "closed_smile"), "self-control shortens");
-        assertTrue(passes(new Temper(90, 50, 0), "closed_smile") > passes(new Temper(10, 50, 0), "closed_smile"), "attachment lengthens");
-        assertTrue(Math.abs(FaceRules.recovery(50, 50, 0) - 1) < 1e-6, "the usual temper recovers in the usual time");
-        assertTrue(Math.abs(FaceRules.recovery(0, 100, 0) - FaceRules.FASTEST) < 1e-6 && Math.abs(FaceRules.recovery(100, 0, 100) - FaceRules.SLOWEST) < 1e-6);
-        assertTrue(passes(new Temper(50, 50, 90), "closed_smile") > passes(TYPICAL, "closed_smile"), "an uneasy body is slower than a calm one");
-    }
-
-    @Test void aLadderStepLiftsTheLowSoTheNextRungShowsAtOnce() {
-        var gate = new Gate();
-        show(gate, "cry", 0, ATTACHED);
-        assertNotEquals("closed_smile", show(gate, "closed_smile", 1, ATTACHED));
-        gate.lift("teary_smile", 2, ATTACHED);
-        assertEquals("closed_smile", show(gate, "closed_smile", 3, ATTACHED));
-        gate.lift("closed_smile", 4, ATTACHED);
-        assertEquals("open_smile", show(gate, "open_smile", 5, ATTACHED));
-        gate.lift("open_smile", 6, ATTACHED);
-        assertEquals("happy", show(gate, "happy", 7, ATTACHED));
-        gate.lift("cry", 8, ATTACHED);
-        assertEquals("happy", show(gate, "happy", 9, ATTACHED), "a lift never lowers the memory");
-    }
-
-    @Test void theLadderRisesOneRungAtATimeAndEachRungHolds() {
-        var gate = new Gate();
-        show(gate, "cry", 0, TYPICAL);
-        float last = -2;
-        String rung = null;
-        long since = 0;
-        var seen = new HashSet<String>();
-        for (long now = 1; now < 3000; now++) {
-            String shown = show(gate, "happy", now, TYPICAL);
-            float v = FaceRules.valence(shown);
-            assertTrue(v >= last, "never back down while nothing new lowers it: " + shown + " at " + now);
-            if (!shown.equals(rung)) {
-                assertTrue(rung == null || now - since >= FaceRules.RUNG_HOLD, "a rung holds its minimum: " + rung + " " + (now - since));
-                rung = shown;
-                since = now;
-            }
-            last = v;
-            seen.add(shown);
-        }
-        assertTrue(seen.size() >= 3, "it passes through the rungs: " + seen);
-        assertEquals("happy", show(gate, "happy", 3000, TYPICAL), "and ends on the face it wanted");
-    }
-
-    @Test void onlyUpwardJumpsAreLimited() {
-        var gate = new Gate();
-        show(gate, "closed_smile", 0, TYPICAL);
-        assertEquals("cry", show(gate, "cry", 1, TYPICAL));
-        assertEquals("horrified", show(gate, "horrified", 2, TYPICAL));
-    }
-
-    @Test void aDampedSmileFallsToAPlainFaceNotTheWorkFace() {
-        var gate = new Gate();
-        show(gate, "teary", 0, TYPICAL);
-        assertEquals("neutral", show(gate, "closed_smile", 1, TYPICAL), "the nearest calmer look, never pursed (E3)");
-        assertEquals("neutral", gate.peek("closed_smile", 1, TYPICAL));
-    }
-
-    @Test void aPlainFaceAlwaysPassesEvenWhileTheCeilingActs() {
-        var gate = new Gate();
-        show(gate, "cry", 0, ATTACHED);
-        assertNotEquals("closed_smile", show(gate, "closed_smile", 1, ATTACHED));
-        for (var plain : new String[] {"sleep", "yawn", "neutral", "mouth_full", "pursed"})
-            assertEquals(plain, show(gate, plain, 2, ATTACHED), plain);
-    }
-
-    @Test void aPhysicalStatePassesAndStillFeedsTheMemory() {
-        var gate = new Gate();
-        assertEquals("cry", ask(gate, "cry", true, true, 0, TYPICAL));
-        assertEquals("happy", ask(gate, "happy", true, true, 1, TYPICAL), "exempt faces pass");
-        assertNotEquals("happy", show(gate, "happy", 2, TYPICAL), "the memory of the pain stays");
-    }
-
-    @Test void aBodyStateOrAPantIsNotAFeeling() {
-        var hungry = new Gate();
-        ask(hungry, "teary", false, false, 0, TYPICAL);
-        assertEquals("happy", show(hungry, "happy", 1, TYPICAL), "a hungry face leaves no low");
-        var panting = new Gate();
-        assertEquals("teary_pant", ask(panting, "teary_pant", false, true, 0, TYPICAL), "a calm body out of breath shows the exhaust face");
-        assertEquals("happy", show(panting, "happy", 1, TYPICAL), "the pant is a body state and leaves no low (T1)");
-    }
-
-    @Test void veryGoodFoodLiftsTheCeilingForAWhileLessForTheComposed() {
-        var plain = new Gate();
-        show(plain, "teary", 0, TYPICAL);
-        String without = show(plain, "happy", 5, TYPICAL);
-        var fed = new Gate();
-        show(fed, "teary", 0, TYPICAL);
-        fed.boost(.4f, 4, TYPICAL);
-        String with = show(fed, "happy", 5, TYPICAL);
-        assertTrue(FaceRules.valence(with) > FaceRules.valence(without), with + " over " + without);
-        var composed = new Temper(50, 100, 0);
-        assertTrue(lift(composed) < lift(TYPICAL) && lift(TYPICAL) < lift(new Temper(50, 0, 0)), "less for the self-controlled");
-        assertEquals("happy", show(fed, "happy", 4 + FaceRules.BOOST_TICKS + 4000, TYPICAL), "and it wears off into the normal recovery");
-    }
-
-    @Test void theMemoryNeverSinksBelowItsCapAndTheCeilingStaysInRange() {
-        var gate = new Gate();
-        show(gate, "cry", 0, ATTACHED);
-        assertTrue(gate.low(0, ATTACHED) >= FaceRules.LOW_CAP - 1e-6);
-        for (var t : new Temper[] {TYPICAL, ATTACHED, CAREFREE}) {
-            assertTrue(gate.ceiling(0, t) <= 1 && gate.ceiling(0, t) > -1);
-            assertEquals(1f, gate.ceiling(1_000_000, t));
-        }
-    }
-
-    @Test void theLowMoodPicksTheLowestRung() {
-        var angry = new Gate();
-        var slowest = new Temper(100, 0, 100);
-        show(angry, "angry_stare", 0, slowest);
-        assertEquals("hmph", show(angry, "happy", 1, slowest), "the angry stare is a shallower low than the mildest to recover cannot rise from at once");
-        var afraid = new Gate();
-        show(afraid, "horrified", 0, ATTACHED);
-        assertEquals("confused_small", show(afraid, "happy", 1, ATTACHED));
-        var sad = new Gate();
-        show(sad, "cry", 0, ATTACHED);
-        assertEquals("side_teary", show(sad, "happy", 1, ATTACHED));
-    }
-
-    @Test void theTriumphOfAQuarrelAndAFirstSmallJoyAreNamed() {
-        assertTrue(FaceRules.resolves(Mood.ANGRY, "smug"), "the winner of the quarrel it was angry about may gloat");
-        assertFalse(FaceRules.resolves(Mood.SAD, "smug"), "a cry is not resolved by a gloat");
-        assertFalse(FaceRules.resolves(Mood.ANGRY, "happy"));
-        assertTrue(FaceRules.firstStep("closed_smile"), "a forgiven pet's closed smile is the first step up (T1)");
-        assertTrue(FaceRules.firstStep("satisfied"));
-        assertFalse(FaceRules.firstStep("happy"), "a stronger joy still climbs the ladder");
-        assertFalse(FaceRules.firstStep("pursed"), "only the joy family");
-    }
-
-    @Test void everyRungIsAnExistingFaceOfEveryModelAndTheLadderRises() throws Exception {
-        var ladder = new HashSet<>(FaceRules.UPPER);
-        ladder.addAll(FaceRules.FLOOR.values());
-        ladder.add(StateOverrides.face("seizure"));
-        try (var in = FaceRulesTest.class.getResourceAsStream("/assets/mcyukkuri/yukkuri_presentation/face_library.json")) {
-            var root = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
-            for (var model : root.getAsJsonObject("models").entrySet()) {
-                var selectable = new HashSet<String>();
-                for (var id : model.getValue().getAsJsonObject().getAsJsonArray("selectable")) selectable.add(id.getAsString());
-                for (var rung : ladder) assertTrue(selectable.contains(rung), model.getKey() + " lacks " + rung);
-            }
-        }
-        float last = -1;
-        for (var face : FaceRules.UPPER) {
-            assertTrue(FaceRules.valence(face) >= last, face);
-            last = FaceRules.valence(face);
-        }
-        for (var floor : FaceRules.FLOOR.values()) assertTrue(FaceRules.valence(floor) <= FaceRules.valence(FaceRules.UPPER.getFirst()), floor);
-        String held = StateOverrides.face("seizure");
-        assertEquals(Mood.NEUTRAL, Mood.of(held), "the broken mind's held face reads as no mood: never a smile, never a rung");
-        assertEquals(0f, FaceRules.valence(held));
-        assertTrue(FaceRules.calming(held, Tier.LONG).isEmpty());
-    }
-
-    // ---- the transitions where the face is shown (T1, T2, T3) ----
-
-    /** A face shown as it is (nothing else on the ceiling): the history the transition rules judge the next face against. */
+    /** The faces shown as they are, 40 ticks apart (a beat each): the record the next one is judged against. */
     private static Gate shown(String... faces) {
         var gate = new Gate();
-        for (int i = 0; i < faces.length; i++) gate.show(faces[i], new Ask(false, true, true, false, false), i * 40L, TYPICAL);
+        for (int i = 0; i < faces.length; i++) gate.show(faces[i], new Ask(false, false, true, false, ""), i * 40L, CONTENT);
         return gate;
     }
 
-    /** The face shown for {@code want} at {@code now}: {@code override} a physical takeover, {@code fresh} a new beat. */
+    /** The background face shown for {@code want} at {@code now}: {@code override} a physical takeover, {@code fresh} a new beat. */
     private static FaceRules.Shown next(Gate gate, String want, boolean override, boolean fresh, long now) {
-        return gate.show(want, new Ask(false, true, override, fresh, FaceRules.sudden(null, want)), now, TYPICAL);
+        return gate.show(want, new Ask(false, override, false, fresh, ""), now, CONTENT);
     }
 
-    @Test void theExtremeShowsItsStepFirstEvenForAPhysicalState() {
-        var gate = shown("neutral");
-        var step = next(gate, "frozen", true, false, 40);
-        assertEquals("cold", step.face(), "plain to frozen shivers first (T2)");
-        assertEquals("rise", step.rule());
-        assertEquals("cold", next(gate, "frozen", true, false, 60).face());
-        assertEquals("frozen", next(gate, "frozen", true, false, 40 + FaceRules.RISE_HOLD).face());
-        var longShiver = shown("cold");
-        assertEquals("frozen", next(longShiver, "frozen", true, false, FaceRules.RISE_WINDOW + 500).face(), "a long shiver is still the step");
+    @Test void aBeatCrossingFromTheSideLastShownOpensOnItsRoute() {
+        // User 12-16: 不会从极端情绪变成另一个极端情绪; the crossing shows the in-between step, carried by the row itself.
+        assertEquals("confused_small+teary", FaceRules.lead("cry", shown("happy"), CONTENT, 40, false), "a smile reaches tears through worry");
+        assertEquals("confused_small", FaceRules.lead("teary", shown("happy"), CONTENT, 40, false));
+        assertEquals("confused_small", FaceRules.lead("afraid", shown("happy"), CONTENT, 40, false));
+        assertEquals("", FaceRules.lead("confused_small", shown("happy"), CONTENT, 40, false), "worry is its own first step");
+        var low = mood(-.8f, 2, "sad");
+        assertEquals("teary_smile", FaceRules.lead("closed_smile", shown("cry"), low, 40, false), "a cry reaches a smile through a tearful one");
+        assertEquals("teary_smile+closed_smile", FaceRules.lead("happy", shown("cry"), low, 40, false));
+        assertEquals("neutral+closed_smile", FaceRules.lead("happy", shown("afraid"), low, 40, false), "a fright settles plainly first");
+        assertEquals("blank_confused", FaceRules.lead("dull", shown("happy"), CONTENT, 40, false), "a smile goes blank through a blank look");
+        assertEquals("", FaceRules.lead("surprise", shown("happy"), CONTENT, 40, false), "a startle is itself the in-between step");
+        assertEquals("", FaceRules.lead("smug", shown("angry"), CONTENT, 40, false), "the quarrel won is no crossing");
+    }
+
+    @Test void aBeatOutOfTheMoodsReachOpensOnTheRouteOfItsLow() {
+        // No smile was shown, but the body is still deep in a sorrow: a good thing first shows the tearful smile (T1).
+        assertEquals("teary_smile+closed_smile", FaceRules.lead("happy", shown("neutral"), mood(-.7f, 1, "sad"), 40, false));
+        assertEquals("teary_smile", FaceRules.lead("closed_smile", shown("neutral"), mood(-.7f, 1, "sad"), 40, false));
+        assertEquals("", FaceRules.lead("closed_smile", shown("neutral"), mood(0, 1, "sad"), 40, false), "back at zero a small smile opens");
+        // A content body does not wail at once: the wail comes through worry and tears.
+        assertEquals("confused_small+teary", FaceRules.lead("cry", shown("neutral"), mood(.6f, .5f, null), 40, false));
+        assertEquals("", FaceRules.lead("teary", shown("neutral"), mood(-.5f, 2, "sad"), 40, false), "already low, tears are in reach");
+        assertEquals("", FaceRules.lead("happy", shown("neutral"), mood(-.3f, 1, null), 40, false), "a gloomy rest is no low to climb");
+    }
+
+    @Test void aBodyInAPhysicalStatePlaysItsBeatAsAuthored() {
+        // P1 review: the dying body's last words were lost behind a lead-in; the state owns the face, the row plays at once.
+        assertEquals("", FaceRules.lead("blank_cry", shown("happy"), CONTENT, 40, true));
+        assertEquals("confused_small+teary", FaceRules.lead("blank_cry", shown("happy"), CONTENT, 40, false));
+    }
+
+    @Test void aCrossingIsHistoryOnceACalmFaceHasReadOrTheWindowPassed() {
+        var gate = shown("cry");
+        var low = mood(-.1f, 1, "sad");
+        assertEquals("sad", gate.crossedFrom("happy", 40));
+        for (long t = 40; t < 40 + FaceRules.BRIDGE_HOLD; t++) next(gate, "neutral", false, false, t);
+        assertNull(gate.crossedFrom("happy", 40 + FaceRules.BRIDGE_HOLD), "the plain face read for the bridge's hold");
+        assertEquals("", FaceRules.lead("closed_smile", gate, low, 40 + FaceRules.BRIDGE_HOLD, false));
+        assertNull(shown("cry").crossedFrom("happy", 40 + FaceRules.CROSS_WINDOW + 1), "outside the window the swing is history");
+        assertNull(shown("cry").crossedFrom("afraid", 41), "two faces of one side are no crossing");
+    }
+
+    // ---- the background face where it is shown ----
+
+    @Test void aBeatsFaceIsPublishedAsAuthored() {
+        // The face of an admitted row or reaction is never replaced: not by the floor, a bridge, the mood's reach or an eye bridge.
+        var gate = shown("happy");
+        var beat = new Ask(false, false, true, false, "");
+        assertEquals("cry", gate.show("cry", beat, 41, mood(.8f, 0, null)).face(), "within the floor, across the poles, out of reach");
+        assertEquals("", gate.show("cry", beat, 42, mood(.8f, 0, null)).rule());
+        assertEquals("surprise", shown("cold").show("surprise", beat, 41, CONTENT).face(), "no eye bridge inside a beat");
+    }
+
+    @Test void aBackgroundCrossingShowsThePlainBridgeFirst() {
+        var swing = shown("cry");
+        var bridged = next(swing, "happy", false, false, 40);
+        assertEquals(FaceRules.BRIDGE, bridged.face(), "a cry calms before a laugh (T1)");
+        assertEquals("cross", bridged.rule());
+        for (long t = 41; t < 40 + FaceRules.BRIDGE_HOLD; t++) assertEquals(FaceRules.BRIDGE, next(swing, "happy", false, false, t).face());
+        assertEquals("happy", next(swing, "happy", false, false, 40 + FaceRules.BRIDGE_HOLD).face());
+        assertEquals("happy", next(shown("cry", "teary_smile"), "happy", false, false, 80).face(), "the tearful smile is the bridge");
+        assertEquals(FaceRules.BRIDGE, next(shown("happy"), "teary", false, false, 40).face(), "a smile does not drop into tears either");
+        assertEquals("smug", next(shown("angry"), "smug", false, false, 41).face(), "the quarrel won is not bridged");
+        assertEquals(FaceRules.BRIDGE, next(shown("closed_smile"), "dull", false, false, 41).face(), "a smile settles before a blank look");
+        assertEquals("closed_smile", next(shown("dull"), "closed_smile", false, false, 41).face(), "out of the blank look needs no step");
+        assertEquals("dull", next(shown("closed_smile"), "dull", true, false, 41).face(), "a physical state takes over at once");
     }
 
     @Test void aFaceThatHasBegunToReadFinishesItsHold() {
         var held = shown("angry");
         assertEquals("angry", next(held, "teary", false, false, 5).face(), "a face that has begun to read finishes its hold (T3)");
         assertEquals("hold", next(held, "teary", false, false, 6).rule());
-        assertEquals("angry", next(held, "surprise", false, false, 7).face(), "a fright waits for the floor too");
-        assertEquals("angry", next(held, "teary", false, true, 9).face(), "a fresh beat keeps the 10-tick floor");
+        assertEquals("angry", next(held, "teary", false, true, 9).face(), "a fresh background beat keeps the 10-tick floor");
         assertEquals("teary", next(held, "teary", false, true, 10).face(), "after the floor the new beat passes");
         var flash = shown("angry");
-        assertEquals("angry", next(flash, "teary", false, false, 1).face(), "a 1-tick flash is held to the readable floor");
-        assertEquals("angry", next(flash, "teary", false, false, 19).face(), "the intensity-2 hold still runs to 20 ticks");
+        assertEquals("angry", next(flash, "teary", false, false, 19).face(), "the intensity-2 hold runs to 20 ticks");
         assertEquals("teary", next(flash, "teary", false, false, 20).face());
         for (String[] pair : List.of(new String[]{"angry", "down_angry"}, new String[]{"happy", "satisfied"},
                 new String[]{"hmph", "angry"}, new String[]{"horrified", "afraid"}, new String[]{"confused_small", "afraid"})) {
@@ -413,64 +224,56 @@ class FaceRulesTest {
             assertEquals(pair[0], next(same, pair[1], false, false, 7).face(), "same-family changes still read: " + pair[0]);
             assertEquals(pair[1], next(same, pair[1], false, false, 10).face());
         }
-        var hurt = shown("angry");
-        assertEquals("impact_teary", next(hurt, "impact_teary", true, false, 1).face(), "a hit shows at once (E12)");
-    }
-
-    @Test void oppositePolesAndExitsPassTheBridge() {
-        var swing = shown("cry");
-        var bridged = next(swing, "happy", false, false, 40);
-        assertEquals(FaceRules.BRIDGE, bridged.face(), "a cry calms before a laugh (T1)");
-        assertEquals("cross", bridged.rule());
-        assertEquals("happy", next(swing, "happy", false, false, 40 + FaceRules.BRIDGE_HOLD).face());
-        assertEquals("happy", next(shown("cry", "teary_smile"), "happy", false, false, 80).face(), "the tearful smile is the bridge");
-        assertEquals("surprise", next(shown("happy"), "surprise", false, false, 40).face(), "a fright may follow joy at once");
-        assertEquals("happy", next(shown("cry"), "happy", false, false, 400).face(), "outside the window the swing is history");
-        assertEquals("neutral", next(shown("teary"), "closed_smile", false, false, 41).face(), "leaving a tear for any smile passes the bridge");
-        assertEquals("neutral", next(shown("confused_small"), "closed_smile", false, false, 41).face(), "any negative state face ends through it");
-        assertEquals("smug", next(shown("angry"), "smug", false, false, 41).face(), "the quarrel won is not bridged");
-    }
-
-    @Test void aSmileSettlesBeforeABlankLook() {
-        // User 12-16 (bandit_roam): a smile dropped straight to the blank vacant look; it settles through the plain face first.
-        var smile = shown("closed_smile");
-        assertEquals(FaceRules.BRIDGE, next(smile, "dull", false, false, 41).face());
-        assertEquals("dull", next(smile, "dull", false, false, 41 + FaceRules.BRIDGE_HOLD).face());
-        assertEquals("closed_smile", next(shown("dull"), "closed_smile", false, false, 41).face(), "coming out of the blank look needs no step");
-        assertEquals("dull", next(shown("closed_smile"), "dull", true, false, 41).face(), "a physical state takes over at once");
-    }
-
-    @Test void aLongHeldFaceStillCountsAsHistoryWhenItEnds() {
-        // pa-1215a: teary held 25 s in sunshine, then closed_smile: the swing used to age out by its start tick and jump in one frame.
-        var gate = new Gate();
-        for (int t = 0; t <= 500; t++) gate.show("teary", new Ask(false, true, true, false, false), t, TYPICAL);
-        assertEquals("neutral", next(gate, "closed_smile", false, false, 501).face(), "the history window counts from the face's last tick");
+        assertEquals("impact_teary", next(shown("angry"), "impact_teary", true, false, 1).face(), "a hit shows at once (E12)");
     }
 
     @Test void theEyesOpenPartwayBetweenAShiverAndAStartle() {
         var thunder = shown("cold");
-        for (int t = 100; t < 110; t++) {
-            assertEquals("neutral", next(thunder, "surprise", false, false, t).face(), "the generated eye bridge between the two");
-            assertEquals(100, thunder.pairSince(), "the recoil waits for the eyes");
-        }
+        for (int t = 100; t < 110; t++) assertEquals("neutral", next(thunder, "surprise", false, false, t).face(), "the generated eye bridge");
         assertEquals("surprise", next(thunder, "surprise", false, false, 110).face());
-        assertEquals(-1, thunder.pairSince());
     }
 
-    @Test void aSuddenEventComesFromTheEventNotASecondaryTagOfItsFace() {
-        assertFalse(FaceRules.sudden(null, "cry"), "the pain on a cry does not make a grief sudden");
-        assertFalse(FaceRules.sudden("sorrow", "cry"), "a separation is not a blow");
-        assertTrue(FaceRules.sudden("pain", "impact_teary"));
-        assertTrue(FaceRules.sudden(null, "surprise"), "a face with no entry is its own leading tag");
-        assertEquals("neutral", next(shown("happy"), "cry", false, false, 40).face(), "a grief after a smile is not a jump");
-        assertEquals("cry", shown("happy").show("cry", new Ask(false, true, false, false, true), 40, TYPICAL).face(), "a blow may be");
+    @Test void aBackgroundSmileWaitsForTheMoodToClimbBack() {
+        // T1: after a strong low the smile an idle clip asks for shows plain until comfort has climbed back, then the smile itself.
+        var gate = shown("neutral");
+        var deep = mood(-.8f, 1, "sad");
+        var reached = gate.show("closed_smile", new Ask(false, false, false, false, ""), 100, deep);
+        assertEquals("neutral", reached.face(), "nearest the smile within reach");
+        assertEquals("reach", reached.rule());
+        assertEquals("closed_smile", gate.show("closed_smile", new Ask(false, false, false, false, ""), 200, mood(0, 1, "sad")).face());
+        assertEquals("closed_smile", shown("neutral").show("closed_smile", new Ask(true, false, false, false, ""), 100, deep).face(),
+                "a body state or a takeover's own face is not held to the mood");
     }
 
-    @Test void aNewBeatStillKeepsTheFloorAndAWonQuarrelIsNotBridged() {
-        // pa-1215a: satisfied -> crooked_sneer(1 tick) -> smug: smug is a fresh beat but cannot cut the face before the floor.
-        var gate = shown("crooked_sneer");
-        for (int t = 1; t < 10; t++) assertEquals("crooked_sneer", next(gate, "smug", false, true, t).face(), "held at tick " + t);
-        assertEquals("smug", next(gate, "smug", false, true, 10).face());
+    @Test void aFreshStimulusLetsAStrongFrightOpenWithoutComfortHavingMoved() {
+        // User 12-16: a sudden event raises activation at once and never flips comfort at once.
+        var calm = mood(.1f, .3f, null);
+        assertEquals("confused_small", FaceRules.lead("horrified", shown("neutral"), calm, 40, false), "a calm body worries first");
+        var startled = mood(.1f, 3, null);
+        assertEquals("", FaceRules.lead("horrified", shown("neutral"), startled, 40, false), "the activation of a real fright admits it");
+        assertEquals("confused_small", FaceRules.lead("horrified", shown("happy"), startled, 40, false), "a smile still crosses through worry");
+    }
+
+    @Test void anAuthoredTimelineIsJudgedAtItsOpeningOnly() {
+        // P1 review: the crossing used to put neutral into the middle of the authored home-claim sneer. Once a clip's own face has shown,
+        // its later faces play as authored.
+        var gate = shown("happy");
+        var opening = new Ask(false, false, false, false, "clip:home_declare:100");
+        assertEquals("smug", gate.show("smug", opening, 140, CONTENT).face());
+        for (long t = 141; t < 160; t++) gate.show("smug", opening, t, CONTENT);
+        assertEquals("sneer", gate.show("sneer", opening, 160, CONTENT).face(), "the authored sneer, not a bridge");
+        assertEquals(FaceRules.BRIDGE, shown("happy").show("sneer", new Ask(false, false, false, false, "clip:home_declare:100"), 41, CONTENT).face(),
+                "a timeline that opens across the poles is bridged before it shows");
+    }
+
+    @Test void theLeadsAreRoutesOfCalmFacesWithNoEyeJump() {
+        for (var lead : new String[] {"confused_small+teary", "teary_smile+closed_smile", "neutral+closed_smile", "blank_confused"}) {
+            var faces = FaceRules.leadFaces(lead);
+            assertFalse(faces.isEmpty(), lead);
+            for (var step : faces) assertTrue(step.ticks() >= 10, "every lead face reads: " + lead);
+        }
+        assertEquals(FaceRules.BRIDGE_HOLD, FaceRules.leadFaces("teary_smile").getFirst().ticks());
+        assertTrue(FaceRules.leadFaces("").isEmpty());
     }
 
     @Test void hungerCannotHoldOverAWatchedOrConfrontingPose() {
@@ -481,6 +284,7 @@ class FaceRulesTest {
             assertTrue(PresentationFit.fits(pair[1], pair[0]));
         }
     }
+
 
     @Test void anOnsetFaceLastsOnlyAShortOpening() {
         assertTrue(FaceRules.onset("surprise"), "surprise is an onset face");

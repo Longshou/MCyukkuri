@@ -114,11 +114,17 @@ public final class MindLife {
     private final Sweetness math = new Sweetness();
     private final ExcitedLeakState leak;
     private final EmotionCourse feeling;
+    /** Comfort and activation (user 12-16 好受程度、激动程度): the one authority of how far a feeling may show now; saved. */
+    private final MindMood mood = new MindMood();
+    /** The comfort band last logged (`[mind] mood`), so a band change is one line. Transient. */
+    private int moodBand;
 
     public MindLife(YukkuriEntity entity) { this.entity = entity; leak = new ExcitedLeakState(entity); feeling = new EmotionCourse(entity); }
 
     /** The course of the current strong feeling (grief, fright, anger, joy) and its stages. */
     public EmotionCourse feeling() { return feeling; }
+    /** The two mood numbers (MindMood): the face admission (FaceRules) and the status read them. */
+    public MindMood mood() { return mood; }
 
     // ---- reads ----------------------------------------------------------------------------------------------------
     public float unease() { return unease; }
@@ -256,6 +262,7 @@ public final class MindLife {
     }
     /** A real wound on the body, graded by health {@code loss}. One still fighting on answers it with anger instead of taking fright (YukkuriEntity#fightsOn). */
     public void wounded(boolean fightingOn, Entity attacker, float loss) {
+        mood.spike(SPIKE);
         UUID actor = attacker == null ? null : attacker.getUUID();
         String eventId = EmotionEvent.woundEventId(PunishmentReaction.isHuman(attacker), actor, entity.level().getGameTime());
         felt(EmotionEvent.WOUND_DISTRESS, EmotionEvent.woundMagnitude(loss), eventId, false, null, 100, fightingOn, actor);
@@ -310,7 +317,11 @@ public final class MindLife {
         // A fresh strong stimulus is independent of unease's shared fright bucket. This body's last such act spaces it.
         if (spike == null) return;
         boolean fresh = math.since(now, event.byActor() ? actor : null, event.bucket) >= event.cooldown;
-        if (fresh || spike == ExcitedLeak.Stimulus.PREDATOR) leak.spike(spike, now);
+        if (fresh || spike == ExcitedLeak.Stimulus.PREDATOR) {
+            leak.spike(spike, now);
+            // A fresh fright raises activation at once; comfort still falls at its own speed (design §3).
+            mood.spike(spike == ExcitedLeak.Stimulus.PREDATOR ? 4 : SPIKE);
+        }
         // A fresh fright it saw or heard interrupts what it is doing (YukkuriEntity#flinch); a repeat inside the cooldown does not.
         if (fresh && event.channel == Sweetness.Channel.TERROR) entity.flinch();
     }
@@ -518,6 +529,7 @@ public final class MindLife {
         releaseAction();
         if (betrayer != null) betrayed();
         feeling.tick(comforted(), entity.woundComfort().kinWarmth());
+        moodTick();
         if (nonYukkuri()) courseTick();
         else if (preventionRemaining() == 0 && unease >= breakpoint()) { if ((breakingTicks += 1) >= ONSET_TICKS) begin(); }
         else breakingTicks = 0;
@@ -534,6 +546,47 @@ public final class MindLife {
             reported = now;
         }
     }
+
+    /** The activation a fresh fright, blow or leak raises the mood to at once (a predator's: the top). */
+    private static final float SPIKE = 3;
+
+    /**
+     * One step of the mood (design §2): the causes it feels now, each once and sampled live (no copy of any of them is kept): the course
+     * it is in, dying and pain, flight and a threat in view, cold, rain past its tolerance, hunger and unease pull it down; comfort, sleep
+     * and a good meal soothe and its joy pulls it up. A change of comfort band is logged once.
+     */
+    private void moodTick() {
+        var pulls = new MindMood.Pulls();
+        float course = feeling.pull();
+        if (feeling.kind() == EmotionCourse.Kind.JOY) pulls.positive(course);
+        else if (course > 0) pulls.negative(course, feeling.family());
+        var body = entity.body();
+        var life = entity.life();
+        if (body.dying()) pulls.acute(1, "sad");
+        else if (body.condition().needsPainExpression()) pulls.acute(Math.max(PAIN, 1 - body.healthRatio()), "sad");
+        if (entity.isPanicking() || entity.fleeing() || entity.status().reactions().threat().stage() != ThreatReaction.Stage.NONE)
+            pulls.acute(DANGER, "fear");
+        if (life.temperature().shivering()) pulls.negative(SHIVER, "fear");
+        else if (life.temperature().cold()) pulls.negative(CHILL, "fear");
+        if (life.rainOnBody() && life.wetPastTolerance()) pulls.negative(SOAKED, "fear");
+        if (life.nutrition() < 10) pulls.negative(STARVING, "sad");
+        else if (life.nutrition() < 25) pulls.negative(HUNGRY, "sad");
+        if (unease > UNEASY) pulls.negative(UNEASE * Math.min(1, (unease - UNEASY) / (100 - UNEASY)), "fear");
+        if (comforted()) pulls.positive(COMFORT).soothing();
+        if (life.isSleeping()) pulls.soothing();
+        var p = life.personality();
+        mood.advance(pulls, new MindMood.Traits(p.boldness(), p.selfControl(), p.attachment(), p.friendliness(), unease, entity.isBaby(),
+                entity.getUUID().hashCode()));
+        int band = mood.comfort() < -.6f ? -2 : mood.comfort() < -.2f ? -1 : mood.comfort() > .4f ? 1 : 0;
+        if (band != moodBand) {
+            moodBand = band;
+            GameplayLog.limited(entity, "mind", "mood", 20, "mood band={} {}", band, mood.describe());
+        }
+    }
+
+    /** The weights (0-1) of the live pulls: a pain's least, a danger in view, shivering and plain cold, soaked, starving and hungry, unease at its worst, a comforting touch. */
+    private static final float PAIN = .3f, DANGER = .7f, SHIVER = .5f, CHILL = .3f, SOAKED = .5f, STARVING = .35f, HUNGRY = .2f, UNEASE = .6f,
+            COMFORT = .5f;
 
     private void sample() {
         causes.clear();
@@ -805,6 +858,9 @@ public final class MindLife {
         if (saved.reliever() != null) tag.putUUID("HopeReliever", saved.reliever());
         feeling.save(tag);
         leak.save(tag);
+        tag.putFloat("Comfort", mood.comfort());
+        tag.putFloat("Activation", mood.activation());
+        if (mood.low() != null) tag.putString("MoodLow", mood.low());
         return tag;
     }
     /** {@code pet}: the old PetLife tag, whose Stress seeds unease once for saves written before the mind existed. */
@@ -825,6 +881,7 @@ public final class MindLife {
         rigid = true; poseTicks = 0;
         feeling.load(tag);
         leak.load(tag);
+        mood.restore(tag.getFloat("Comfort"), tag.getFloat("Activation"), tag.getString("MoodLow"));
     }
 
     /**

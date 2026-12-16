@@ -132,6 +132,14 @@ public final class EmotionCourse {
 
         Stage presentation() { return this == ONSET ? PEAK : this; }
 
+        /** The mood pull of a course of {@code strength} at {@code elapsed} of {@code length} ticks: full through onset and peak, then
+         *  tapering evenly to nothing at its end ({@link EmotionCourse#pull}). */
+        static float pull(float strength, int elapsed, int length) {
+            if (elapsed < ONSET_TICKS) return strength;
+            float fraction = (elapsed - ONSET_TICKS) / (float) Math.max(1, length - ONSET_TICKS);
+            return fraction < PEAK_END ? strength : strength * Math.clamp((1 - fraction) / (1 - PEAK_END), 0f, 1f);
+        }
+
         /** Only the ebb of an untargeted scare can yield early to an actual family separation. */
         boolean yieldsToSeverance(Kind kind, EmotionEvent origin, UUID about, boolean danger) {
             return this == EASING && kind == Kind.TERROR && (origin == null || origin == EmotionEvent.CAPSIZED)
@@ -413,14 +421,19 @@ public final class EmotionCourse {
     }
 
     /**
-     * The running course's stage face for this individual, used where a long-held face (a body state override or a behaviour moment
-     * row) would otherwise stay frozen while the course advances through its stages (T2/T3). "" when no course
-     * runs, the stage owns no face, or it is a joy course (a passing joy never paints over a body state).
+     * The one pull this course gives the mood (mind/MindMood, design §5): its strength in full through its onset and peak, tapering
+     * evenly to nothing at its end, so a course that fades lets the mood climb back by itself. 0 when none runs.
      */
-    public String stagedFace() {
-        if (kind == null || kind == Kind.JOY || stage() == Stage.NONE) return "";
-        String face = stageFace();
-        return face == null ? "" : face;
+    public float pull() { return kind == null ? 0 : Stage.pull(strength, elapsed, length); }
+
+    /** The feeling of the running course for the mood: sad for a grief or a parting, fear, anger or joy; null when none runs. */
+    public String family() {
+        return kind == null ? null : switch (kind) {
+            case GRIEF, PARTING -> "sad";
+            case TERROR -> "fear";
+            case RAGE -> "anger";
+            case JOY -> "joy";
+        };
     }
 
     /** The course is in its last stage: its face yields to what the body is doing and is shown only where nothing else paints one. */
@@ -731,7 +744,6 @@ public final class EmotionCourse {
             return from;
         }
         String to = CourseFaces.LADDER.get(next);
-        entity.faceSettled(from);
         GameplayLog.event(entity, "course", "face_step from={} to={} by={} held={} min={} kind={}", from, to, how, now - rungSince, min,
                 kind.name().toLowerCase(Locale.ROOT));
         rung = next;

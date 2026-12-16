@@ -104,6 +104,8 @@ public enum StatusKey {
     UNEASE_CAUSES("mood", "unease_causes", 0, y -> y.mind().causesText(), null),
     /** The course of the current strong feeling (mind/EmotionCourse): kind, stage, strength and progress. */
     FEELING("mood", "feeling", 0, y -> y.mind().feeling().describe(), null),
+    /** Comfort (-1..1) and activation (0..4) of the mood (mind/MindMood) and the feeling it is low about: read only. */
+    COMFORT("mood", "comfort", 0, y -> y.mind().mood().describe(), null),
     NAMINGS("mood", "namings", 0, y -> y.mind().namings(), null),
     AFFECTION_NEED("mood", "affection_need", 10, y -> y.dailyLife().affectionNeed(), null),
     // ---- species profile (worldview package 4) -----------------------------------------------------------------

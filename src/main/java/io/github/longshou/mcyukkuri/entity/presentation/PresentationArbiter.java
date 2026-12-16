@@ -41,8 +41,8 @@ import net.minecraft.world.damagesource.DamageTypes;
  * <p>MAP (sections in file order; list them with {@code grep -n '// ==== '}):
  * <pre>
  * state               - fields and the Beat queue, constructor
- * beats and tick      - relish, the settled gate, struck, note/noteLast, tick
- * publishing          - settled, publish, shown, temper, resolved, shownFace, staged
+ * beats and tick      - admission (lead, admits), struck, note/noteLast, tick
+ * publishing          - settled, publish, shown
  * fit and moments     - fit, traceWhy, reaction, carriedState, publishMoment
  * face precedence     - face, comfort, breathless, reacting, angerOnFlight, debugSnapshot
  * ordinary layers     - PersistentLayer, presentOrdinary, continuing poses, publishOrdinary
@@ -55,18 +55,18 @@ public final class PresentationArbiter {
     // ==== state ====
     private static final String EMOTION_GOAL = "goal." + PresentationGoals.EMOTION.id();
     private final PresentationAccess state;
-    /** Server only: what the body recently felt and the faces it recently showed (FaceRules); {@link #face} sets how the face it returned counts. */
+    /** Server only: the faces the body showed (FaceRules): a beat is admitted against it before it starts, a background face passes it. */
     private final FaceRules.Gate gate = new FaceRules.Gate();
     /** Server only: the face and clip the `[presentation] fit` trace judges (PresentationFit). */
     private final PresentationFit.Watch fitWatch = new PresentationFit.Watch();
-    /** This tick's face passes the ceiling (a body state, a takeover's own face) / is a feeling to remember as a low. */
-    private boolean exempt, feeds;
+    /** This tick's face is a body state or a takeover's own face: it is not held to the mood's reach. */
+    private boolean exempt;
     /** Server only: until when the body shows the face of the hit it just took ({@link #struck}), and whether that hit wounded it. */
     private long struckUntil;
     private boolean struckWound, struckFierce;
     /** This tick's face is a physical override (a hit, a freeze, a pin, a death, an operation or a takeover): it may cut the face floor at once. */
     private boolean overrideNow;
-    /** A transition rule stands in for this tick's face (a held face, a rise's step, a bridge): beats wait for it to settle. */
+    /** A transition rule stands in for this tick's background face (a held face, a bridge, the mood's reach): beats wait for it to settle. */
     private boolean bridging;
     /** The moment this tick plays changed to a new clip with an authored face, so that face is a new beat and not held back. */
     private boolean momentFresh;
@@ -95,19 +95,20 @@ public final class PresentationArbiter {
     public PresentationArbiter(PresentationAccess state) { this.state = state; }
 
     // ==== beats and tick ====
-    /** A meal it finds very good lifts what it may show for a while (cause: the food's relish, see Taste#relish). */
-    public void relish(float cause) {
+    /**
+     * The lead-in a beat (a row or a reaction) opening on {@code face} needs now ("": it opens as authored), decided once before it
+     * starts (FaceRules#lead) against the faces this body showed and its mood. A body in a physical state (dying, frozen, seized, held,
+     * operated on, struck) plays it as authored: the state already owns its face.
+     */
+    public String lead(String face) {
         var e = state.owner();
-        var p = e.life().personality();
-        gate.boost(cause, e.level().getGameTime(), new FaceRules.Temper(p.attachment(), p.selfControl(), e.mind().unease()));
+        boolean physical = e.body().dying() || e.coldStiff() || e.mind().active() || e.operations().active() || struckNow()
+                || !pinnedState(e).isEmpty();
+        return FaceRules.lead(e.visibleFace(face), gate, e.mind().mood(), e.level().getGameTime(), physical);
     }
 
-    /** A step of the recovery ladder (mind/EmotionCourse): the low the gate remembers rises to the rung the body has just left. */
-    public void settled(String face) {
-        var e = state.owner();
-        var p = e.life().personality();
-        gate.lift(face, e.level().getGameTime(), new FaceRules.Temper(p.attachment(), p.selfControl(), e.mind().unease()));
-    }
+    /** Whether a beat opening on {@code face} could start now as authored, with no lead-in (a dance waits for its smile to be ready). */
+    public boolean admits(String face) { return lead(face).isEmpty() && FaceRules.reaches(face, state.owner().mind().mood()); }
 
     /**
      * The instant any body takes a hit (YukkuriDamage, the one door of every blow, bite, ram, bout and falling thing): it shows the
@@ -194,7 +195,6 @@ public final class PresentationArbiter {
         }
         publishMoment(id);
         String want = face(id);
-        if (!e.level().isClientSide) want = staged(e, want);
         now = e.level().getGameTime();
         String clip = e.getAnimationId();
         // E3: a work clip (paddle, carry, dig...) keeps its own face; a passing smile rests while the work goes on.
@@ -242,18 +242,16 @@ public final class PresentationArbiter {
     }
 
     /**
-     * The face published for {@code asked} (FaceRules): held under the ceiling of the low the body has just been in, a face that has
-     * begun to read finishes its hold, an extreme shows its step and a swing across the poles a bridge first. Physical states pass the
-     * ceiling (and still feed the memory), as do the takeover presenters of flight, shell and agitation and the distress of the water,
-     * which may also cut the floor; the course the body is held in feeds the memory every tick. A ceiling logs `[face] gated`, a
-     * transition rule `[presentation] fit enforced`; a one-shot gesture started again too soon keeps its finished pose.
+     * The face published for {@code asked} (FaceRules): the face of an admitted beat (a row, a reaction or the hold it leaves) and a
+     * physical takeover show as they are; any other face is kept within the body's mood (out of reach it falls to the nearest resting
+     * face), a crossing first shows the plain bridge, a face that has begun to read keeps its floor and an eye that cannot jump passes its
+     * bridge. Physical states and the takeover presenters of flight, shell, agitation and the water are exempt from the mood's reach; a
+     * takeover may also cut the floor. A transition rule logs `[presentation] fit enforced`; a one-shot gesture started again too soon
+     * keeps its finished pose.
      */
     private String shown(String source, String asked) {
         var e = state.owner();
         long now = e.level().getGameTime();
-        var temper = temper(e);
-        String held = e.mind().feeling().moodFace();
-        if (held != null) gate.feed(held, now, temper);
         boolean takeover = source.equals("water_distress")
                 ? StateOverrides.bypass(StateOverrides.waterState(e.waterDistress().phase().name()))
                 : StateOverrides.bypass(source);
@@ -267,44 +265,28 @@ public final class PresentationArbiter {
         String last = gate.lastFace();
         // A smile from before does not carry over onto a work clip (E3): its own plain face starts as a new beat.
         boolean workStart = PresentationFit.work(PresentationFit.RULES, clip) && last != null && FaceRules.Mood.of(last) == FaceRules.Mood.JOY;
-        String row = state.reactionMoment();
         // Only a moment whose own authored face is the one asked for starts a new beat; resuming an idle loop without one is no beat.
         String momentFace = e.getMomentId().isEmpty() ? ""
                 : Moments.face(e.getMomentId(), Math.max(0, now - e.getAnimationStartTick()) / 20f, "");
         // A fighter answering a blow resumes its glare when the hurt flash ends. A bout has its own charge beats.
         boolean answering = !struckNow() && FaceRules.Mood.of(want) == FaceRules.Mood.ANGRY
                 && tradingBlows(e) && lastWant.equals(StateOverrides.face("struck.wound"));
-        // A new event is a new beat (FACE-MOTION rule 2), so the longer hold of the face before it does not apply: a row's one-shot or a
-        // clip that cannot carry the face before, a beat waiting for its face (a performance's, a keepsake's, the weather's, an
-        // encounter's), a moment's own authored face on its new clip (the dance's smile, not an idle loop resumed), a work clip's start.
-        boolean fresh = !row.isEmpty() && clip.equals(Moments.clip(row)) && want.equals(state.reactionFace())
-                && (e.getAnimationStartTick() == now && !Moments.loop(row) || !PresentationFit.carries(last, clip))
-                || answering || !noted.isEmpty() || e.keepsake().beatPending() || e.status().reactions().weather().beatPending()
+        // The face of a row or reaction (or the hold it leaves) was admitted before it started: it plays as authored.
+        boolean beat = whyKind.equals("row") || whyKind.equals("reaction") || whyKind.equals("linger");
+        // A new background event is a new beat (FACE-MOTION rule 2), so the longer hold of the face before it does not apply: a beat
+        // waiting for its face (a performance's, a keepsake's, the weather's, an encounter's), a moment's own authored face on its new
+        // clip (the dance's smile, not an idle loop resumed), a work clip's start, a fighter's answer.
+        boolean fresh = answering || !noted.isEmpty() || e.keepsake().beatPending() || e.status().reactions().weather().beatPending()
                 || e.getNavigation() instanceof YukkuriGroundNavigation nav && nav.beatPending()
                 || momentFresh && want.equals(momentFace)
                 || workStart;
-        // A face that resolves the remembered low in the body's favour (the triumph of the quarrel it was angry about) passes the
-        // ceiling, as does a small joy the body's own reaction asks for (a forgiven pet's closed smile): the first step up after a hurt
-        // (T1); stronger joy still climbs the ladder.
-        // Sudden is the event's own nature: a performance entry's tag while its row is what shows, else the face's leading tag.
-        boolean entryFace = !row.isEmpty() && want.equals(state.reactionFace());
-        boolean sudden = FaceRules.sudden(entryFace ? Moments.performanceTag(e.reactionEntry()) : null, want);
-        var shown = gate.show(want, new FaceRules.Ask(feeds, exempt || takeover || resolved(e, want, now, temper), overrideNow, fresh, sudden),
-                now, temper);
-        if (!shown.ceiling().equals(want))
-            GameplayLog.limited(e, "face", "gated", 40, "gated want={} shown={} low={} ceiling={}", () -> new Object[]{want,
-                    shown.ceiling(), Math.round(gate.low(now, temper) * 100) / 100f, Math.round(gate.ceiling(now, temper) * 100) / 100f});
+        // A clip's or a moment row's authored face timeline is judged at its opening only; once its face shows it plays as authored.
+        String timeline = whyKind.equals("clip") || whyKind.equals("moment") ? whyKind + ":" + whyId + ":" + e.getAnimationStartTick() : "";
+        var shown = gate.show(want, new FaceRules.Ask(exempt || takeover, overrideNow, beat, fresh, timeline), now, e.mind().mood());
         if (!shown.detail().isEmpty())
             GameplayLog.limited(e, "presentation", "enforced:" + shown.rule() + ":" + want, 200, "fit enforced reason={} rule={} {}",
                     shown.rule(), PresentationFit.RULES.cites().get(shown.rule()), shown.detail());
-        bridging = !shown.rule().isEmpty() && !shown.rule().equals("gate");
-        long pair = gate.pairSince();
-        if (pair >= 0 && clip.equals(YukkuriAction.STARTLE.id())) {
-            // A cold body opens its eyes in a worried pose before the recoil starts.
-            state.animation(YukkuriAction.NERVOUS);
-            state.animationStart(pair);
-            clip = e.getAnimationId();
-        }
+        bridging = !shown.rule().isEmpty();
         var out = new java.util.ArrayList<PresentationFit.Misfit>(1);
         long start = e.getAnimationStartTick();
         long shownStart = fitWatch.repeatStart(PresentationFit.RULES, clip, start, now,
@@ -315,59 +297,10 @@ public final class PresentationArbiter {
         return shown.face();
     }
 
-    private FaceRules.Temper temper(YukkuriEntity e) {
-        var p = e.life().personality();
-        return new FaceRules.Temper(p.attachment(), p.selfControl(), e.mind().unease());
-    }
-
-    private boolean resolved(YukkuriEntity e, String want, long now, FaceRules.Temper temper) {
-        return gate.low(now, temper) < 1 && (FaceRules.resolves(gate.lowMood(), want)
-                || FaceRules.firstStep(want) && want.equals(e.presentedFace()));
-    }
-
-    /** The face the gate would let a running reaction show for {@code want}, without updating the gate. */
-    public String shownFace(String want) {
-        var e = state.owner();
-        long now = e.level().getGameTime();
-        var temper = temper(e);
-        return resolved(e, want, now, temper) ? want : gate.peek(want, now, temper);
-    }
-
-    /**
-     * Rule T2/T3: a long-held emotion face nothing authored asks for (a body state override or a long-hold behaviour moment row)
-     * follows the running emotion course's stage face for this individual instead of freezing while the course advances through
-     * onset, peak, easing and fading. The face a reaction or a performance row asks for is the face shown: it never restages.
-     * Body-condition faces (cold, sleepy, bad taste, dull, plain/task) never restage (G1); a joy course never paints over a body
-     * state.
-     */
-    private String staged(YukkuriEntity e, String want) {
-        boolean longHold = switch (whyKind) {
-            case "state" -> BodyStateRules.stagesState(whyId);
-            case "moment" -> {
-                String moment = e.getMomentId();
-                boolean loop = Moments.loop(moment);
-                yield BodyStateRules.stagesMoment(loop, loop ? 0f : Moments.duration(moment));
-            }
-            default -> false;
-        };
-        if (!BodyStateRules.stagesFace(want, longHold)) return want;
-        String stageFace = e.mind().feeling().stagedFace();
-        if (stageFace.isEmpty() || stageFace.equals(want)) return want;
-        GameplayLog.limited(e, "presentation", "stage:" + whyKind + ":" + whyId, 200,
-                "stage face={} shown={} source={}:{}", want, stageFace, whyKind, whyId);
-        return stageFace;
-    }
-
     // ==== fit and moments ====
-    /**
-     * The `[presentation] fit` trace of the published face and clip (PresentationFit): its exclusivity, the emotion course it is shown
-     * in and whether the clip carries it.
-     */
+    /** The `[presentation] fit` trace of the published face and clip (PresentationFit): its exclusivity and whether the clip carries it. */
     private void fit(YukkuriEntity e, String shown) {
-        var course = e.mind().feeling();
-        var stage = course.stage();
-        for (var misfit : fitWatch.observe(PresentationFit.RULES, shown, e.getAnimationId(), e.getAnimationStartTick(), e.assetId(), !e.isBaby(),
-                course.kind() == null ? null : course.kind().name(), stage.name()))
+        for (var misfit : fitWatch.observe(PresentationFit.RULES, shown, e.getAnimationId(), e.getAnimationStartTick(), e.assetId(), !e.isBaby()))
             GameplayLog.limited(e, "presentation", misfit.key(), 200, "fit {}", PresentationFit.line(PresentationFit.RULES, misfit));
     }
 
@@ -396,10 +329,10 @@ public final class PresentationArbiter {
         return row.isEmpty() ? from("reaction", state.reactionEvent(), face) : from("row", row, face);
     }
 
-    /** A physical state's own face: the table says whether the gate lets it through whatever the memory holds. */
+    /** A physical state's own face: the table says whether it is exempt from the mood's reach. */
     private String physical(String state) { exempt = StateOverrides.bypass(state); return from("state", state, StateOverrides.face(state)); }
 
-    /** A face value already chosen by the body (a leak, a mind hold, a clip's authored span): exempt from the gate. */
+    /** A face value already chosen by the body (a leak, a mind hold, a clip's authored span): exempt from the mood's reach. */
     private String physicalFace(String face) { exempt = true; return face; }
 
     /** The state of a body held in the hand with no answer showing: crying or pleading from a pet that dreads its owner, uneasy from a wary
@@ -409,8 +342,8 @@ public final class PresentationArbiter {
         return StateOverrides.carriedState(e.pet().ownedBy(holder), SocialDisposition.ownerDread(e, holder), e.mind().unease(), SocialDisposition.ownerTie(e));
     }
 
-    /** The face of a state of the body (hunger, weakness), not of a feeling: it is not remembered as a low. */
-    private String baseline(String state) { feeds = false; return from("state", state, StateOverrides.face(state)); }
+    /** The face of a state of the body (hunger, weakness), not of a feeling: its mood is the mood's own business (MindLife pulls). */
+    private String baseline(String state) { return from("state", state, StateOverrides.face(state)); }
 
     private void publishMoment(String source) {
         var e = state.owner();
@@ -427,9 +360,10 @@ public final class PresentationArbiter {
         }
         boolean changed = !id.equals(e.getMomentId());
         e.setMoment(id);
-        long start = e.getAnimationStartTick(), now = e.level().getGameTime();
-        momentFresh = changed && !id.isEmpty() && !Moments.face(id, Math.max(0, now - start) / 20f, "").isEmpty();
+        momentFresh = false;
         if (id.isEmpty()) return;
+        long start = e.momentStart(id), now = e.level().getGameTime();
+        momentFresh = changed && !Moments.face(id, Math.max(0, now - start) / 20f, "").isEmpty();
         var frame = Moments.frame(id, (now-start)/20f);
         var previous = Moments.frame(id, (now-start-1)/20f);
         if (changed || frame.index() != previous.index() || frame.start() != previous.start())
@@ -445,7 +379,7 @@ public final class PresentationArbiter {
      */
     private String face(String source){
         var e=state.owner();
-        exempt=false;feeds=true;overrideNow=false;
+        exempt=false;overrideNow=false;
         // A stiff body keeps its frost-rimmed closed eyes whatever else paints a face.
         if(e.coldStiff()){overrideNow=true;return physical("stiff");}
         // A broken (非油症) mind holds one face from onset to death, over every other source (a hold, a clip, a blow, pain, hunger, dying).
@@ -639,7 +573,8 @@ public final class PresentationArbiter {
         if (!(FaceRules.Mood.of(face) == FaceRules.Mood.JOY || danger && BodyStateRules.calm(face))) return face;
         String band = exposureBand(e);
         if (band.isEmpty()) return face;
-        feeds = false;
+        // The exposure face is the body's danger itself, not a feeling waiting on the mood (rain is deadly): it is not held to the reach.
+        exempt = true;
         return from("state", "exposure.damp", StateOverrides.activity("exposure.damp", band));
     }
 
@@ -647,15 +582,13 @@ public final class PresentationArbiter {
      * The face of a body out of breath: the pant is a background body state, so the face it wears is the one its current feeling
      * already gives it (a frightened runner gasps on its panic or terror face, a mourner on its sorrow), and a body feeling nothing
      * keeps the mouth's own grip while it carries, else shows the state table's exhaust face (teary_pant, the registry face tagged
-     * exhausted). The work face is never a fallback (E3): it stays with the body that really exerts itself. The pant and the grip
-     * are not feelings and are not remembered by the face gate (T1). A fleeing body keeps its fright over an angry look (HD-04).
+     * exhausted). The work face is never a fallback (E3): it stays with the body that really exerts itself. A fleeing body keeps its
+     * fright over an angry look (HD-04).
      */
     private String breathless(YukkuriEntity e) {
         if (e.isPanicking()) return from("state", "panic", e.panicFace());
         String mood = e.mind().feeling().moodFace();
         if (mood != null && !angerOnFlight(e, mood)) return comfort(e, from("mood", "", mood));
-        // The pant and its exertion are body states, not feelings: they are not remembered as a low (T1), so a later good thing still shows.
-        feeds = false;
         if (e.life().grippingFood()) return physical("mouth.grip");
         // A calm band member out of breath keeps its rough look: fatigue alone never pulls it into a crying face (E1/E5).
         String rest = BanditLook.restCondition(e);

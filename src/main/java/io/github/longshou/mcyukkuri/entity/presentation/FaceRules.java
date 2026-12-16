@@ -4,13 +4,12 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import io.github.longshou.mcyukkuri.mind.MindMood;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -19,12 +18,16 @@ import java.util.Set;
 
 /**
  * The one table a face passes after its source chose it, read from the exported data and writing no face, tick or tier of its own:
- * the moods and rungs of the faces and their ladders ({@code rungs}/{@code ladders} of presentation_fit.json, from the registry and
- * transitions.json), how long a reaction's face holds ({@code holds.json}: the tiers, the hit and the flinch) and the transition rules
- * ({@code min_hold}, {@code rise}, {@code cross}, {@code onset}, {@code gate} of transitions.json). A body owns one {@link Gate}: the low
- * it recently felt and the faces it recently showed; {@link Gate#show} is the only step between the face a source asked for and the
- * face the arbiter publishes. The face's family, tags and intensity are the classification of {@link PresentationFit}. Pure: no
- * entity types.
+ * the moods and rungs of the faces and the course ladders ({@code rungs}/{@code ladders} of presentation_fit.json, from the registry and
+ * transitions.json), how long a reaction's face holds ({@code holds.json}: the tiers, the hit and the flinch), the crossing rules and their
+ * generated lead-ins ({@code cross}) and the mood's reach ({@code response.reach}, {@code response.faces}).
+ *
+ * <p>Two decisions live here (presentation/README.md 过渡规则). {@link #lead} admits a beat (a row, a reaction) before it starts: from
+ * the side the body last showed and its mood (mind/MindMood) it opens on its authored face, or on the export-generated lead-in that
+ * carries the crossing inside the beat itself; nothing is inserted into a beat once it plays. {@link Gate#show} publishes every other
+ * face (an activity, a course stage, an idle clip): out of the mood's reach it falls to the nearest resting face, a crossing first shows
+ * the plain bridge, a face that has begun to read keeps its floor and two faces whose eyes cannot jump pass their generated eye bridge.
+ * The face's family, tags and intensity are the classification of {@link PresentationFit}. Pure: no entity types.
  */
 public final class FaceRules {
     private FaceRules() {}
@@ -32,7 +35,7 @@ public final class FaceRules {
     // ==== the table ====
     private static final JsonObject FIT = read("presentation_fit.json"), HOLDS = read("holds.json");
     private static final JsonObject LADDERS = FIT.getAsJsonObject("ladders"), RUNGS = FIT.getAsJsonObject("rungs");
-    private static final JsonObject RISE = FIT.getAsJsonObject("rise"), CROSS = FIT.getAsJsonObject("cross");
+    private static final JsonObject CROSS = FIT.getAsJsonObject("cross"), RESPONSE = FIT.getAsJsonObject("response");
 
     /** Ticks a face of each intensity stays before a face of another family replaces it; [0] is the floor every face keeps. */
     static final int[] MIN_HOLD = new int[5];
@@ -41,27 +44,28 @@ public final class FaceRules {
     }
     /** A face that has shown this long already keeps its intensity hold (0: from its first tick). */
     static final int HOLD_FROM = FIT.get("hold_from").getAsInt();
-    /** An extreme with a step ({@code steps}) needs a face of at least {@code from} within the window, else its step shows first. */
-    static final int RISE_FROM = RISE.get("from").getAsInt(),
-            RISE_WINDOW = RISE.get("window").getAsInt(), RISE_HOLD = RISE.get("hold").getAsInt();
-    static final Map<String, String> RISE_STEPS = stringMap(RISE.getAsJsonObject("steps"));
-    /** A swing across the poles at this strength, or leaving a pole of an {@code exits} pair for the other, shows the bridge first. */
-    static final int CROSS_FROM = CROSS.get("from").getAsInt(), CROSS_WINDOW = CROSS.get("window").getAsInt(),
-            BRIDGE_MAX = CROSS.get("bridge_max").getAsInt();
-    /** How long the bridge face stands between the two poles. */
+    /** A crossing counts within this many ticks since the side it leaves was last seen; the plain bridge and every lead face stand this long. */
+    static final int CROSS_WINDOW = CROSS.get("window").getAsInt(), BRIDGE_MAX = CROSS.get("bridge_max").getAsInt();
     public static final int BRIDGE_HOLD = CROSS.get("bridge_hold").getAsInt();
     static final String BRIDGE = CROSS.get("bridge").getAsString();
-    /** "from>to" pole pairs a face leaves only through the bridge, whatever their strength. */
+    /** "pole>pole" pairs a face leaves only through a readable intermediate. */
     private static final Set<String> EXITS = exits(CROSS.getAsJsonArray("exits"));
-    /** "from>to" face pairs whose eyes cannot jump: the named face shows between them for the floor (generated from the face geometry at export). */
+    /** By family left: the tags of a face that resolves it in the body's favour (the triumph of the quarrel it was angry about). */
+    private static final Map<String, Set<String>> RESOLVES = setMap(CROSS.getAsJsonObject("resolves"));
+    /** "from>to" face pairs whose eyes cannot jump: the named face shows between them for the floor (generated from the face geometry). */
     private static final Map<String, String> EYES = stringMap(CROSS.getAsJsonObject("eye"));
-    private static final Set<String> SUDDEN = Set.copyOf(strings(FIT.getAsJsonArray("sudden")));
+    /** By face reached, then family left: the id of the lead-in a beat opening on that face shows first (generated at export). */
+    private static final Map<String, Map<String, String>> LEADS = leads(CROSS.getAsJsonObject("leads"));
+    /** By lead id: its faces and their ticks. */
+    private static final Map<String, List<Lead>> LEAD_FACES = leadFaces(CROSS.getAsJsonObject("lead_faces"));
+    /** A face of rung r opens while sign(r) * comfort + margin (+ activation per level of A below zero) >= |r| * slope (response.reach). */
+    private static final float SLOPE = RESPONSE.getAsJsonObject("reach").get("slope").getAsFloat(),
+            ACTIVATION = RESPONSE.getAsJsonObject("reach").get("activation").getAsFloat();
+    /** By family: the resting faces a background face out of the mood's reach falls to (response.faces). */
+    private static final Map<String, List<String>> REST = listMap(RESPONSE.getAsJsonObject("faces"));
     private static final Set<String> ONSET_TAGS = Set.copyOf(strings(FIT.getAsJsonObject("onset").getAsJsonArray("tags")));
     /** How long a reaction shows an onset face (rule 2). */
     public static final int ONSET_TICKS = FIT.getAsJsonObject("onset").get("ticks").getAsInt();
-    private static final Map<String, Set<String>> RESOLVES = setMap(FIT.getAsJsonObject("gate_resolves"));
-    private static final String FIRST_STEP_FAMILY = FIT.getAsJsonObject("gate_first_step").get("family").getAsString();
-    private static final int FIRST_STEP_INTENSITY = FIT.getAsJsonObject("gate_first_step").get("intensity").getAsInt();
 
     private static JsonObject read(String file) {
         try (var stream = FaceRules.class.getResourceAsStream("/assets/mcyukkuri/yukkuri_presentation/" + file)) {
@@ -70,11 +74,14 @@ public final class FaceRules {
         } catch (IOException failure) { throw new UncheckedIOException(failure); }
     }
 
+    /** The mood response ranges (transitions.json response) MindMood moves by. */
+    public static JsonObject response() { return RESPONSE; }
+
     // ==== moods, rungs and ladders ====
     /** The mood of a face: the registry family of a face off the plain rung (and of the mixed face); every other face is plain. */
     public enum Mood {
         SAD, ANGRY, FEAR, JOY,
-        /** The one authored mixed face (teary_smile): a leaver's farewell, a vow, a grief closing. It has no calming path. */
+        /** The one authored mixed face (teary_smile): a leaver's farewell, a vow, a grief closing. */
         BITTERSWEET,
         NEUTRAL;
 
@@ -111,7 +118,7 @@ public final class FaceRules {
         return row == null ? 0f : row.get(1).getAsFloat();
     }
 
-    /** A ladder node of transitions.json (calming, the gate's rungs, the course stages, scolds, hunger...). */
+    /** A ladder node of transitions.json (the course stages and recovery, scolds, hunger...). */
     public static JsonElement ladder(String name) {
         var node = LADDERS.get(name);
         if (node == null) throw new IllegalStateException("No face ladder " + name);
@@ -123,32 +130,6 @@ public final class FaceRules {
     public static List<String> ladderList(String name) { return strings(ladder(name).getAsJsonArray()); }
 
     public static String ladderFace(String name) { return ladder(name).getAsString(); }
-
-    private record Calming(List<String> faces, List<String> steps, List<String> extended) {}
-
-    private static final List<Calming> CALMING = calmingRows();
-
-    private static List<Calming> calmingRows() {
-        var rows = new ArrayList<Calming>();
-        for (var item : ladder("calming").getAsJsonArray()) {
-            var row = item.getAsJsonObject();
-            rows.add(new Calming(strings(row.getAsJsonArray("faces")), strings(row.getAsJsonArray("steps")),
-                    row.has("long") ? strings(row.getAsJsonArray("long")) : null));
-        }
-        return List.copyOf(rows);
-    }
-
-    /**
-     * The faces a hold calms through after it ends, in order (empty: none): never out of the mood of the face it follows, so a hold
-     * that ends shows no mixed look. Anger passes a lowered brow and, after a LONG hold, a sulk.
-     */
-    public static List<String> calming(String face, Tier tier) {
-        for (var row : CALMING) {
-            if (!row.faces.contains(face)) continue;
-            return tier == Tier.LONG && row.extended != null ? row.extended : row.steps;
-        }
-        return List.of();
-    }
 
     // ==== how long a face holds ====
     /** The hold tier of an incidental performance's face: its band, moved inside by the individual's character. */
@@ -243,12 +224,6 @@ public final class FaceRules {
     /** The face holds at least until its line has ended and the tail after it. */
     public static long holdEnd(long start, int hold, long lineEnd, Tier tier) { return Math.max(start + hold, lineEnd + tier.tail()); }
 
-    /** The calming window after a hold of {@code hold} ticks. */
-    public static int fade(int hold) {
-        var fade = HOLDS.getAsJsonObject("fade");
-        return Math.clamp(Math.round(fade.get("share").getAsFloat() * hold), fade.get("min").getAsInt(), fade.get("max").getAsInt());
-    }
-
     /** The hold a face of this intensity keeps against another family (min_hold). */
     public static int minimumHold(String face) { return MIN_HOLD[PresentationFit.RULES.faces().get(face).intensity()]; }
 
@@ -258,30 +233,19 @@ public final class FaceRules {
      * face before it. Any other face is offered as it is.
      */
     public static String afterOnset(String face, long elapsed) {
-        var classified = PresentationFit.RULES.faces().get(face);
-        return classified != null && tagged(classified, ONSET_TAGS) && elapsed > ONSET_TICKS ? "" : face;
+        return onset(face) && elapsed > ONSET_TICKS ? "" : face;
     }
 
-    /**
-     * Whether the event behind a face is sudden (transitions.json sudden): the tag of the performance entry that asked for it, else the
-     * face's leading tag. A secondary tag never makes it so (the pain on a cry does not let a grief jump straight to crying).
-     */
-    public static boolean sudden(String entryTag, String face) {
-        if (entryTag != null) return SUDDEN.contains(entryTag);
-        var classified = PresentationFit.RULES.faces().get(face);
-        return classified != null && !classified.tags().isEmpty() && SUDDEN.contains(classified.tags().get(0));
-    }
-
-    /** Whether {@code face} is an onset face (transitions.json onset). */
+    /** Whether {@code face} is an onset face (transitions.json onset): a startle, itself the in-between step of a sudden event. */
     static boolean onset(String face) {
         var classified = PresentationFit.RULES.faces().get(face);
-        return classified != null && tagged(classified, ONSET_TAGS);
+        return classified != null && classified.tags().stream().anyMatch(ONSET_TAGS::contains);
     }
 
     /**
      * How long this individual takes to get over a hurt, as a factor on the usual time (user ruling on F 6.1): attachment and unease
-     * lengthen it, self-control shortens it, so the carefree (detached, calm) recover fastest. .49 to 2.37. Shared by the face ceiling
-     * and the length of a grief or of a discipline aftermath (mind/EmotionCourse).
+     * lengthen it, self-control shortens it, so the carefree (detached, calm) recover fastest. .49 to 2.37. Shared by the mood's climb
+     * out of a low (mind/MindMood) and the length of a grief or of a discipline aftermath (mind/EmotionCourse).
      */
     public static float recovery(int attachment, int selfControl, float unease) {
         float worry = Math.clamp((unease - 35) / 45f, 0f, 1f);
@@ -289,262 +253,187 @@ public final class FaceRules {
     }
 
     /** The range of {@link #recovery}: a detached, fully self-controlled, calm body and a clinging, impulsive, uneasy one. */
-    static final float FASTEST = .7f * .7f, SLOWEST = 1.3f * 1.3f * 1.4f;
+    public static final float FASTEST = .7f * .7f, SLOWEST = 1.3f * 1.3f * 1.4f;
 
-    /**
-     * What the individual's own character gives the gate: attachment (0-100), self-control (0-100) and unease (0-100). Carefree is the
-     * quick end of {@link #recovery}; it widens the first jump and shortens the recovery.
-     */
-    public record Temper(int attachment, int selfControl, float unease) {
-        public float recovery() { return FaceRules.recovery(attachment, selfControl, unease); }
-        /** 1 at the fastest recovery, .5 at the usual (1), 0 at the slowest. */
-        float carefree() {
-            float r = recovery();
-            return r <= 1 ? .5f + .5f * (1 - r) / (1 - FASTEST) : .5f - .5f * Math.min(1, (r - 1) / (SLOWEST - 1));
-        }
-        /** The rise allowed at once above the low: .4 for the slowest to recover up to 1 for the carefree. */
-        float jump() { return .4f + .6f * carefree(); }
-        /** Valence per tick: the whole scale in 600 ticks for the carefree, 1800 for the slowest. */
-        float rise() { return 1.5f / (600 + 1200 * (1 - carefree())); }
-    }
+    // ==== crossings and reach ====
+    /** One face of a lead-in and the ticks it stands. */
+    public record Lead(String face, int ticks) {}
 
-    /** Whether {@code face} resolves a low of {@code mood} in the body's favour (gate.resolves: the triumph of the quarrel it was angry about). */
-    public static boolean resolves(Mood mood, String face) {
+    /** The pole of a face's family (positive, negative, mixed, neutral, vacant; "" unclassified). */
+    static String pole(String face) {
         var classified = PresentationFit.RULES.faces().get(face);
-        var tags = RESOLVES.get(mood.name());
-        return classified != null && tags != null && tagged(classified, tags);
+        return classified == null ? "" : PresentationFit.RULES.poles().get(classified.family());
     }
 
-    /** Whether {@code face} is the first step up after a hurt (gate.first_step, T1: a good thing first shows plain or a small joy). */
-    public static boolean firstStep(String face) {
+    private static String family(String face) {
         var classified = PresentationFit.RULES.faces().get(face);
-        return classified != null && classified.family().equals(FIRST_STEP_FAMILY) && classified.intensity() <= FIRST_STEP_INTENSITY;
+        return classified == null ? "" : classified.family();
     }
-
-    // ==== the gate of one body ====
-    /** The rungs above the mood's own lowest one, in rising valence ({@code gate_upper}); the first is the plain face. */
-    static final List<String> UPPER = ladderList("gate_upper");
-    /** The lowest rung by the mood of the remembered low: sad, angry, afraid ({@code gate_floor}). */
-    static final Map<Mood, String> FLOOR = floors();
-
-    private static Map<Mood, String> floors() {
-        var out = new EnumMap<Mood, String>(Mood.class);
-        for (var entry : ladderObject("gate_floor").entrySet()) out.put(Mood.valueOf(entry.getKey()), entry.getValue().getAsString());
-        return Map.copyOf(out);
-    }
-
-    /** A face this low or lower is a low the memory keeps; the memory never sinks below {@link #LOW_CAP}. */
-    static final float FEEDS_FROM = -.35f, LOW_CAP = -.8f;
-    /** A requested face from here up is held under the ceiling; a plain face (sleep, yawn, neutral, chewing) always passes. */
-    static final float LIMITS_FROM = .25f;
-    /** Ticks a rung of the ceiling and a remembered boost hold. */
-    static final int RUNG_HOLD = 10, BOOST_TICKS = 200;
-    private static final int KEEP = 8;
 
     /**
-     * What one face request carries besides the face: {@code feeds} (it is a feeling to remember as a low; a hunger or tiredness face
-     * is not), {@code exempt} (it passes the ceiling: a physical state, or the low resolved in its favour), {@code override} (a physical
-     * takeover: a hit, a freeze, a pin, a death; it may cut the floor and skip the bridge) and {@code fresh} (a new beat, FACE-MOTION
-     * rule 2: it waives the longer hold, never the floor) and {@code sudden} (the event itself is a fright, a blow or a leak, see
-     * {@link #sudden}: it may enter any intensity or cross the poles at once).
+     * Whether {@code face} is within the mood's reach: a face of rung r opens while sign(r) * comfort + margin >= |r| * slope (a face on
+     * the plain rung always does), so a smile waits for comfort to climb back and a wail for it to fall; quieter faces reach further. A
+     * face below zero reaches further by the body's activation: a fresh fright or blow raised it at once, so the strong reaction it
+     * calls for opens without comfort having moved yet (user 12-16: activation at once, comfort never flips at once).
      */
-    public record Ask(boolean feeds, boolean exempt, boolean override, boolean fresh, boolean sudden) {}
-
-    /** The face to publish; {@code ceiling} is the face after the ceiling alone; {@code rule} names what stood in (gate, rise, hold, pair, cross; "" none) and {@code detail} its log fields. */
-    public record Shown(String face, String ceiling, String rule, String detail) {}
+    public static boolean reaches(String face, MindMood mood) {
+        float r = valence(face);
+        if (r == 0) return true;
+        float reach = Math.signum(r) * mood.comfort() + mood.margin(r > 0) + (r < 0 ? ACTIVATION * mood.activation() : 0);
+        return reach >= Math.abs(r) * SLOPE;
+    }
 
     /**
-     * One body's face memory: the lowest {@link #valence} it recently showed or was held in by a course (the ceiling rises from there
-     * as {@code low + jump + elapsed * rise}; only upward jumps are limited, a fright or a pain passes at once) and the faces it showed
-     * (a face that has begun to read finishes its hold, an extreme shows its step first, a swing across the poles a bridge first).
+     * The lead-in a beat (a row or a reaction) opening on {@code face} needs before it starts ("": it opens as authored), decided once,
+     * before it starts (presentation/README.md 过渡规则): an onset face is itself the in-between step; otherwise a beat that would cross
+     * from the side the body last showed takes the lead-in for the family it leaves, and one out of the mood's reach takes the lead-in
+     * from the feeling the mood is low about (a smile) or from contentment (a wail), unless that lead is only the plain bridge (a body
+     * that showed nothing across has no plain face to pass). A face its own first step (no lead) opens as it is, and so does every beat
+     * of a body in a {@code physical} state (dying, frozen, seized, held, struck): the state owns its face.
+     */
+    public static String lead(String face, Gate gate, MindMood mood, long now, boolean physical) {
+        if (physical || onset(face)) return "";
+        var per = LEADS.get(face);
+        if (per == null) return "";
+        String crossed = gate.crossedFrom(face, now);
+        if (crossed != null) return per.getOrDefault(crossed, "");
+        if (reaches(face, mood)) return "";
+        String lead = per.getOrDefault(valence(face) > 0 ? mood.low() == null ? "" : mood.low() : "joy", "");
+        return lead.equals(BRIDGE) ? "" : lead;
+    }
+
+    /** The faces of a lead-in (empty for ""). */
+    public static List<Lead> leadFaces(String lead) { return lead.isEmpty() ? List.of() : LEAD_FACES.get(lead); }
+
+    /** What one face request carries besides the face: {@code exempt} (a physical state or a takeover's own face: it is not held to the
+     *  mood's reach), {@code override} (a physical takeover: a hit, a freeze, a pin, a death; it shows at once), {@code beat} (the face of an
+     *  admitted row or reaction, or the hold it leaves: it plays as authored), {@code fresh} (a new background beat, FACE-MOTION rule 2:
+     *  it waives the longer hold, never the floor) and {@code timeline} (the identity of the authored face timeline of a clip or a
+     *  moment row the face is sampled from, "" none: once its face has shown, the rest of it plays as authored). */
+    public record Ask(boolean exempt, boolean override, boolean beat, boolean fresh, String timeline) {}
+
+    /** The face to publish; {@code rule} names what stood in (reach, cross, hold, pair; "" none) and {@code detail} its log fields. */
+    public record Shown(String face, String rule, String detail) {}
+
+    /**
+     * One body's record of what it showed: the face shown last and since when, and the last face of a side an exit leaves (a smile, a
+     * tear or fright, a blank stare) with the tick it was last seen and since when calm faces have shown after it. Nothing requested and
+     * nothing waiting is kept: the next beat is admitted against this record before it starts ({@link FaceRules#lead}).
      */
     public static final class Gate {
-        /** 1: nothing remembered (every face passes). */
-        private float low = 1;
-        private long lowTick;
-        private Mood lowMood = Mood.SAD;
-        private float boost;
-        private long boostEnd;
-        private String rung;
-        private long rungSince;
-
-        private static final class Seen {
-            final String id;
-            final PresentationFit.Face face;
-            final long since;
-            /** The last tick the face was still shown: the history window counts from here, not from a long hold's start. */
-            long lastSeen;
-            Seen(String id, PresentationFit.Face face, long since) { this.id = id; this.face = face; this.since = since; this.lastSeen = since; }
-        }
-        /** Newest first; the faces shown within the longest rule window. */
-        private final ArrayDeque<Seen> recent = new ArrayDeque<>();
-        /** A face shown before {@code to} until {@code until}: a rise's step, a pair's eye step or the bridge between poles. */
-        private record Step(String to, String face, long until, String rule) {}
-        private Step step;
-
-        private float level(long now, Temper t) { return Math.min(1, low + (now - lowTick) * t.rise()); }
-
-        /** The highest valence a face may show now. */
-        public float ceiling(long now, Temper t) { return Math.min(1, level(now, t) + t.jump() + (now < boostEnd ? boost : 0)); }
-
-        /** The mood of the remembered low (sad, angry, afraid). */
-        public Mood lowMood() { return lowMood; }
-
-        /** The remembered low as it has risen by now. */
-        public float low(long now, Temper t) { return level(now, t); }
-
-        /** Remembers a face the body shows or is held in: a low one pins the memory and restarts its rise. */
-        public void feed(String face, long now, Temper t) {
-            float v = valence(face);
-            if (v > FEEDS_FROM) return;
-            v = Math.max(v, LOW_CAP);
-            float now0 = level(now, t);
-            if (v < now0) lowMood = Mood.of(face);
-            low = Math.min(now0, v);
-            lowTick = now;
-        }
-
-        /** A real relief raises the remembered low to {@code face}'s valence (never lowers it): a course's recovery rung lifts it. */
-        public void lift(String face, long now, Temper t) {
-            float v = valence(face);
-            if (level(now, t) >= v) return;
-            low = v;
-            lowTick = now;
-        }
-
-        /** A very good thing (food of a grade) lifts the ceiling for a while, less for a self-controlled body; the stronger of two holds. */
-        public void boost(float cause, long now, Temper t) {
-            float lift = cause * (1 - .5f * t.selfControl() / 100f);
-            if (now >= boostEnd || lift > boost) { boost = lift; boostEnd = now + BOOST_TICKS; }
-        }
-
-        /** The face the ceiling lets {@code want} show now, asked without remembering or holding anything. */
-        public String peek(String want, long now, Temper t) {
-            float v = valence(want);
-            return v < LIMITS_FROM || v <= ceiling(now, t) ? want : rungUnder(ceiling(now, t));
-        }
+        private String last;
+        private long since;
+        private String polar;
+        private long polarSeen, calmSince = -1;
+        /** The authored clip or moment timeline whose face is showing (null: none): its later faces are not judged again. */
+        private String admitted;
 
         /** The face shown last (null: none yet). */
-        public String lastFace() {
-            var last = recent.peekFirst();
-            return last == null ? null : last.id;
-        }
+        public String lastFace() { return last; }
 
-        /** The tick a pair's eye step began, while it shows (-1: none): a cold body opens its eyes before the recoil starts. */
-        public long pairSince() { return step != null && step.rule.equals("pair") ? step.until - MIN_HOLD[0] : -1; }
+        /**
+         * The family of the face a change to {@code face} would cross from now (null: none): the last face of a side whose exit pair leads
+         * to {@code face}'s pole, seen within the window, with no calm face read for the bridge's hold since, unless {@code face} resolves
+         * that feeling in the body's favour.
+         */
+        public String crossedFrom(String face, long now) {
+            if (polar == null || now - polarSeen > CROSS_WINDOW || calmSince >= 0 && now - calmSince >= BRIDGE_HOLD) return null;
+            var wanted = PresentationFit.RULES.faces().get(face);
+            if (wanted == null || !EXITS.contains(pole(polar) + ">" + pole(face))) return null;
+            var resolved = RESOLVES.get(family(polar));
+            if (resolved != null && wanted.tags().stream().anyMatch(resolved::contains)) return null;
+            return family(polar);
+        }
 
         /** The face to publish for {@code want} now, and records it as shown. */
-        public Shown show(String want, Ask ask, long now, Temper t) {
-            if (ask.feeds) feed(want, now, t);
-            if (ask.exempt) rung = null;
-            String capped = ask.exempt ? want : ceilinged(want, now, t);
-            Shown shown = transition(capped, ask.override, ask.fresh, ask.sudden, now);
-            if (shown == null) shown = new Shown(capped, capped, capped.equals(want) ? "" : "gate", "");
-            seen(shown.face, now);
-            return shown;
-        }
-
-        private String ceilinged(String want, long now, Temper t) {
-            float v = valence(want), ceiling = ceiling(now, t);
-            if (v < LIMITS_FROM || v <= ceiling) { rung = null; return want; }
-            String next = rungUnder(ceiling);
-            if (rung != null && !rung.equals(next) && now - rungSince < RUNG_HOLD) return rung;
-            if (!next.equals(rung)) { rung = next; rungSince = now; }
-            return next;
-        }
-
-        /** The highest rung not above the ceiling; the mood's own lowest when even the first is above it. */
-        private String rungUnder(float ceiling) {
-            String out = FLOOR.getOrDefault(lowMood, FLOOR.get(Mood.SAD));
-            for (var face : UPPER) if (valence(face) <= ceiling) out = face;
-            return out;
-        }
-
-        /** The transition rules on the capped face; null when the face shows as it is. */
-        private Shown transition(String want, boolean override, boolean fresh, boolean sudden, long now) {
-            if (step != null) {
-                if (step.to.equals(want) && now < step.until) return new Shown(step.face, want, step.rule, "");
-                step = null;
-            }
-            var wanted = PresentationFit.RULES.faces().get(want);
-            var last = recent.peekFirst();
-            if (wanted == null || last == null) return null;
-            String rise = RISE_STEPS.get(want);
-            if (rise != null && !sudden && strongest(now) < RISE_FROM)
-                return stepTo(want, rise, now + RISE_HOLD, "rise", "enforced=" + rise + " face=" + want + " hold=" + RISE_HOLD);
-            // The eyes cannot jump between these two (a shiver and a startle, either and rest): the pair's face shows for the floor.
-            String pair = EYES.get(last.id + ">" + want);
-            if (pair != null) return stepTo(want, pair, now + MIN_HOLD[0], "pair", "");
-            if (override || want.equals(last.id)) return null;
-            if (last.face != null) {
-                long held = now - last.since;
-                int min = MIN_HOLD[last.face.family().equals(wanted.family()) ? 0 : last.face.intensity()];
-                // No face shows shorter than the floor unless a physical override takes over; a fresh beat only waives the longer hold.
-                if (held < MIN_HOLD[0] || !fresh && held >= HOLD_FROM && held < min) {
-                    int need = held < MIN_HOLD[0] ? MIN_HOLD[0] : min;
-                    return new Shown(last.id, want, "hold", "enforced=" + last.id + " face=" + want + " held=" + held + " min=" + need);
+        public Shown show(String want, Ask ask, long now, MindMood mood) {
+            String face = want, rule = "", detail = "";
+            boolean authored = ask.beat() || !ask.timeline().isEmpty() && ask.timeline().equals(admitted);
+            if (!ask.override() && !authored) {
+                if (!ask.exempt() && valence(want) > 0 && !reaches(want, mood)) {
+                    face = rest(want, mood, now);
+                    rule = "reach";
+                    detail = "enforced=" + face + " face=" + want + " " + mood.describe();
+                }
+                String crossed = crossedFrom(face, now);
+                if (crossed != null) {
+                    detail = "enforced=" + BRIDGE + " face=" + face + " after=" + polar;
+                    face = BRIDGE;
+                    rule = "cross";
+                }
+                if (last != null && !face.equals(last)) {
+                    int need = need(face, ask.fresh(), now);
+                    if (need > 0) {
+                        detail = "enforced=" + last + " face=" + face + " held=" + (now - since) + " min=" + need;
+                        face = last;
+                        rule = "hold";
+                    } else if (EYES.containsKey(last + ">" + face)) {
+                        face = EYES.get(last + ">" + face);
+                        rule = "pair";
+                        detail = "";
+                    }
                 }
             }
-            String left = swing(want, wanted, sudden, now);
-            if (left == null) return null;
-            return stepTo(want, BRIDGE, now + BRIDGE_HOLD, "cross", "enforced=" + BRIDGE + " face=" + want + " after=" + left);
+            seen(face, now);
+            if (ask.timeline().isEmpty()) admitted = null;
+            else if (face.equals(want)) admitted = ask.timeline();
+            return new Shown(face, rule, detail);
         }
 
-        private Shown stepTo(String want, String face, long until, String rule, String detail) {
-            step = new Step(want, face, until, rule);
-            return new Shown(face, want, rule, detail);
-        }
-
-        /** The strongest face shown within the rise window (-1: none); the face still shown counts however long it has been shown. */
-        private int strongest(long now) {
-            int most = -1;
-            boolean current = true;
-            for (var s : recent) {
-                if (s.face != null && (current || now - s.since <= RISE_WINDOW)) most = Math.max(most, s.face.intensity());
-                current = false;
-            }
-            return most;
+        /** The hold the last face still needs before {@code face} replaces it (0: none): the floor always, the intensity hold unless fresh. */
+        private int need(String face, boolean fresh, long now) {
+            var shown = PresentationFit.RULES.faces().get(last);
+            var wanted = PresentationFit.RULES.faces().get(face);
+            if (shown == null || wanted == null) return 0;
+            long held = now - since;
+            int min = MIN_HOLD[shown.family().equals(wanted.family()) ? 0 : shown.intensity()];
+            if (held < MIN_HOLD[0]) return MIN_HOLD[0];
+            return !fresh && held >= HOLD_FROM && held < min ? min : 0;
         }
 
         /**
-         * The face of the other pole {@code face} would swing from with no bridge between (null: none): a strong swing across the
-         * poles (a sudden face, a fright or a pain, may make that one at once), or leaving a pole of an {@code exits} pair for the
-         * other at any strength, unless the new face resolves the quarrel of the old face's family or a calm enough face held long
-         * enough stood between.
+         * The resting face a background smile out of reach falls to: of the smile's family, of the feeling the mood is low about while
+         * comfort is below zero, or plain; the one within reach and not crossing that is nearest the smile's rung, keeping the one shown
+         * when it is nearly as near (no flicker between two), else the plain bridge.
          */
-        private String swing(String wantedId, PresentationFit.Face face, boolean sudden, long now) {
-            String pole = pole(face);
-            long end = now;
-            for (var s : recent) {
-                if (s.face == null || now - s.lastSeen > CROSS_WINDOW) return null;
-                String other = pole(s.face);
-                boolean across = !sudden && polar(pole) && polar(other) && !other.equals(pole)
-                        && Math.max(s.face.intensity(), face.intensity()) >= CROSS_FROM;
-                if ((across || EXITS.contains(other + ">" + pole)) && !resolves(Mood.ofFamily(s.face.family()), wantedId)) return s.id;
-                boolean calm = s.face.intensity() <= BRIDGE_MAX
-                        && (other.equals("neutral") || other.equals("mixed") || s.face.family().equals(face.family()));
-                if (calm && end - s.since >= BRIDGE_HOLD) return null;
-                end = s.since;
+        private String rest(String want, MindMood mood, long now) {
+            var candidates = new ArrayList<String>(REST.getOrDefault(family(want), List.of()));
+            if (mood.comfort() < 0 && mood.low() != null) candidates.addAll(REST.getOrDefault(mood.low(), List.of()));
+            candidates.add(BRIDGE);
+            float v = valence(want);
+            String best = null;
+            float bestGap = Float.MAX_VALUE;
+            for (var face : candidates) {
+                if (!reaches(face, mood) || crossedFrom(face, now) != null) continue;
+                float gap = Math.abs(valence(face) - v);
+                if (gap < bestGap) { best = face; bestGap = gap; }
             }
-            return null;
+            if (last != null && candidates.contains(last) && reaches(last, mood) && crossedFrom(last, now) == null
+                    && Math.abs(valence(last) - v) <= bestGap + .1f) return last;
+            return best == null ? BRIDGE : best;
         }
 
         private void seen(String face, long now) {
-            var newest = recent.peekFirst();
-            if (newest != null && newest.id.equals(face)) { newest.lastSeen = now; return; }
-            recent.addFirst(new Seen(face, PresentationFit.RULES.faces().get(face), now));
-            long window = Math.max(RISE_WINDOW, CROSS_WINDOW);
-            while (recent.size() > KEEP || recent.size() > 1 && now - recent.peekLast().lastSeen > window) recent.removeLast();
+            if (!face.equals(last)) { last = face; since = now; }
+            String pole = pole(face);
+            if (pole.equals("positive") || pole.equals("negative") || pole.equals("vacant")) {
+                polar = face;
+                polarSeen = now;
+                calmSince = -1;
+            } else if (calm(face)) {
+                if (calmSince < 0) calmSince = now;
+            } else calmSince = -1;
         }
     }
 
-    private static String pole(PresentationFit.Face face) { return PresentationFit.RULES.poles().get(face.family()); }
-
-    private static boolean polar(String pole) { return pole.equals("positive") || pole.equals("negative"); }
+    /** A face that reads as the calm between two sides: of the neutral or mixed pole, at most the bridge's strength. */
+    private static boolean calm(String face) {
+        var classified = PresentationFit.RULES.faces().get(face);
+        String pole = pole(face);
+        return classified != null && classified.intensity() <= BRIDGE_MAX && (pole.equals("neutral") || pole.equals("mixed"));
+    }
 
     // ==== helpers ====
-    private static boolean tagged(PresentationFit.Face face, Set<String> tags) { return face.tags().stream().anyMatch(tags::contains); }
-
     public static List<String> strings(JsonArray array) {
         var out = new ArrayList<String>(array.size());
         for (var item : array) out.add(item.getAsString());
@@ -560,6 +449,29 @@ public final class FaceRules {
     private static Map<String, Set<String>> setMap(JsonObject object) {
         var out = new HashMap<String, Set<String>>();
         for (var e : object.entrySet()) out.put(e.getKey(), Set.copyOf(strings(e.getValue().getAsJsonArray())));
+        return Map.copyOf(out);
+    }
+
+    private static Map<String, List<String>> listMap(JsonObject object) {
+        var out = new HashMap<String, List<String>>();
+        for (var e : object.entrySet()) out.put(e.getKey(), strings(e.getValue().getAsJsonArray()));
+        return Map.copyOf(out);
+    }
+
+    private static Map<String, Map<String, String>> leads(JsonObject object) {
+        var out = new HashMap<String, Map<String, String>>();
+        for (var e : object.entrySet()) out.put(e.getKey(), stringMap(e.getValue().getAsJsonObject()));
+        return Map.copyOf(out);
+    }
+
+    private static Map<String, List<Lead>> leadFaces(JsonObject object) {
+        var out = new HashMap<String, List<Lead>>();
+        for (var e : object.entrySet()) {
+            var faces = new ArrayList<Lead>();
+            for (var step : e.getValue().getAsJsonArray())
+                faces.add(new Lead(step.getAsJsonArray().get(0).getAsString(), step.getAsJsonArray().get(1).getAsInt()));
+            out.put(e.getKey(), List.copyOf(faces));
+        }
         return Map.copyOf(out);
     }
 

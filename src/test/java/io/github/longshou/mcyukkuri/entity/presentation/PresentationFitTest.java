@@ -41,13 +41,6 @@ class PresentationFitTest {
         assertTrue(PresentationFit.fits(R, "closed_smile", R.faces().get("closed_smile"), R.clips().get("sing")));
     }
 
-    @Test void anEmotionCourseLimitsTheOppositePole() {
-        var watch = new Watch();
-        assertTrue(reasons(watch.observe(R, "happy", "idle", 0, "reimu", true, "GRIEF", "PEAK")).contains("reason=course"));
-        assertFalse(reasons(new Watch().observe(R, "closed_smile", "idle", 0, "reimu", true, "GRIEF", "FADING")).contains("reason=course"));
-        assertFalse(reasons(new Watch().observe(R, "teary", "idle", 0, "reimu", true, "GRIEF", "PEAK")).contains("reason=course"));
-    }
-
     @Test void aOneShotDropStartedAgainSoonKeepsItsFinishedPose() {
         var watch = new Watch();
         var out = new java.util.ArrayList<Misfit>();
@@ -60,14 +53,13 @@ class PresentationFitTest {
     }
 
     @Test void anExclusiveFaceStaysWithItsForms() {
-        assertTrue(reasons(new Watch().observe(R, "biting", "idle", 0, "reimu", true, null, "NONE")).contains("reason=scope"));
-        assertFalse(reasons(new Watch().observe(R, "biting", "idle", 0, "remilia", true, null, "NONE")).contains("reason=scope"));
-        assertTrue(reasons(new Watch().observe(R, "sukkiri_grin", "idle", 0, "reimu", false, null, "NONE")).contains("reason=scope"));
+        assertTrue(reasons(new Watch().observe(R, "biting", "idle", 0, "reimu", true)).contains("reason=scope"));
+        assertFalse(reasons(new Watch().observe(R, "biting", "idle", 0, "remilia", true)).contains("reason=scope"));
+        assertTrue(reasons(new Watch().observe(R, "sukkiri_grin", "idle", 0, "reimu", false)).contains("reason=scope"));
     }
 
     private static Rules withCauses(Map<String, String> causes) {
-        return new Rules(R.faces(), R.situations(), R.clips(), R.tagFamily(), R.tagFits(), causes, R.poles(), R.courseKinds(), R.course(),
-                R.cites());
+        return new Rules(R.faces(), R.situations(), R.clips(), R.tagFamily(), R.tagFits(), causes, R.poles(), R.cites());
     }
 
     @Test void anEntryOpensWithAFaceThatFitsItsCause() {
@@ -79,9 +71,9 @@ class PresentationFitTest {
 
     @Test void aHeldFaceIsJudgedOnce() {
         var watch = new Watch();
-        watch.observe(R, "neutral", "idle", 0, "reimu", true, null, "NONE");
-        assertFalse(watch.observe(R, "angry", "tremble", 0, "reimu", true, null, "NONE").isEmpty(), "trembling is fear or cold");
-        assertTrue(watch.observe(R, "angry", "tremble", 0, "reimu", true, null, "NONE").isEmpty());
+        watch.observe(R, "neutral", "idle", 0, "reimu", true);
+        assertFalse(watch.observe(R, "angry", "tremble", 0, "reimu", true).isEmpty(), "trembling is fear or cold");
+        assertTrue(watch.observe(R, "angry", "tremble", 0, "reimu", true).isEmpty());
     }
 
     @Test void aLineCitesTheRuleItsReasonChecks() {

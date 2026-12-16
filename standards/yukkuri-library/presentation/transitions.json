@@ -1,9 +1,9 @@
 {
   "format": 1,
-  "note": "Transition rules between shown faces (presentation/README.md, 过渡与强度): no sharp swing between strong feelings of opposite poles without a calmer bridge, no leap into an extreme from far below, a face held long enough to read, an emotion course's stage limiting the opposite pole. Read by scripts/check_presentation.py (ladders and data rows) and, exported into the runtime presentation_fit.json, by FaceRules (where the face is shown it holds by rise.steps, min_hold, cross.eye (the generated eye bridges) and the bridge, never replacing what a row authored, and logs `[presentation] fit enforced`; what the clip or course still misfits is traced as `[presentation] fit` by PresentationFit). Intensities and tags are the faces' own (expressions/registry.json, vocabulary presentation/emotions.json). `ladders` are the face ladders (calming, the gate's rungs and floors, the course stages and recovery, scolds, hunger) read by FaceRules, CourseFaces and HungerFace through the runtime presentation_fit.json; check_presentation.py checks that every face is in the registry and every ladder step against the rules here.",
+  "note": "Transition rules between shown faces and the movement of the two mood numbers (presentation/README.md, 过渡规则). Read by scripts/check_presentation.py (ladders and data rows) and, exported into the runtime presentation_fit.json, by FaceRules and mind/MindMood: `response` moves each individual's comfort and activation, `cross` decides before a beat starts whether it may open on its authored face or needs its export-generated lead-in (`routes`, the generated eye bridges), and where a background face is shown a face held long enough to read (`min_hold`), the plain bridge between poles and the eye bridges. Intensities and tags are the faces' own (expressions/registry.json, vocabulary presentation/emotions.json). `ladders` are the face ladders of the course stages and their recovery, scolds and hunger read by CourseFaces and HungerFace; check_presentation.py checks that every face is in the registry and every ladder step against the rules here.",
   "cites": {
     "means": "the docs/PERFORMANCE_RULES.md entry each `[presentation] fit` reason checks, printed on the line as rule=<id> so the performance auditor and a fixer read the same rule",
-    "reasons": {"scope": "E2", "cause": "E1/G3", "course": "T1/E7", "hold": "T3", "rise": "T2", "cross": "T1", "clip": "M1/M2/E3", "repeat": "M3"}
+    "reasons": {"scope": "E2", "cause": "E1/G3", "hold": "T3", "reach": "T1/E7", "cross": "T1", "clip": "M1/M2/E3", "repeat": "M3"}
   },
   "poles": {
     "positive": ["joy"],
@@ -12,12 +12,8 @@
     "neutral": ["neutral", "task", "body", "shy"],
     "vacant": ["vacant"]
   },
-  "sudden": {
-    "tags": ["startle", "fright", "terror", "surprise", "pain", "urge", "dazed"],
-    "means": "tags of a feeling the world forces at once (a fright, a blow, a leak): a face with one of them may replace any face at once and may enter any intensity directly"
-  },
   "min_hold": {
-    "means": "ticks a face of this intensity stays before a face of another family replaces it, unless the new face is sudden (FACE-MOTION.md rule 1 is the 10-tick floor every shown face keeps, even under a fresh beat; a physical state is the only face that may cut it shorter); where it is shown, a face that has already shown `from` ticks keeps showing until then",
+    "means": "ticks a background face of this intensity stays before a face of another family replaces it (FACE-MOTION.md rule 1 is the 10-tick floor every background face keeps); a new beat (a row, a reaction) and a physical state start at once, since they were admitted before they started; where it is shown, a face that has already shown `from` ticks keeps showing until then",
     "ticks": {"0": 10, "1": 10, "2": 20, "3": 30, "4": 30},
     "from": 0
   },
@@ -26,56 +22,43 @@
     "tags": ["startle"],
     "ticks": 15
   },
-  "rise": {
-    "means": "a face may enter the extreme only from a face at least one level below it, within the window (cold -> shivering cold -> frozen, not plain -> frozen); a sudden face is exempt",
-    "into": 4,
-    "from": 3,
-    "window": 200,
-    "steps": {"frozen": "cold", "blank_cry": "open_cry", "sparkle": "happy"},
-    "steps_means": "where it is shown, an extreme face reached without its step first shows the step (a face of its family one level below) for `hold` ticks: shivering cold before frozen stiff",
-    "hold": 40
-  },
   "cross": {
-    "means": "between a positive and a negative face where either is at least `from`, or leaving a face of the first pole of an `exits` pair for a face of the second at any strength (any negative face, a state face without tears too, for a positive one; a smile for a blank vacant look: user 12-16 bandit_roam, smile to blank), within `window` ticks since that face was last seen, a bridge face must have shown: mixed or neutral pole, or either side's family, at most `bridge_max`, held at least `bridge_hold` ticks (cry <-> laugh must pass a calmer face); a negative face that is sudden may follow a positive one at once; where it is shown, a swing without one first shows `bridge` for `bridge_hold` ticks",
-    "from": 3,
+    "means": "leaving a face of the first pole of an `exits` pair for a face of the second (smile to tears or fright, tears or fright to a smile, either to a blank vacant look: user 12-16 不会从极端情绪变成另一个极端情绪, bandit_roam 从笑脸到无神), within `window` ticks since that face was last seen, a readable intermediate must show first. A row or a reaction is admitted before it starts (FaceRules.lead): it opens on its authored face, or on its lead-in, the export-generated variant of the row whose first step shows the `routes` faces of the family reached (each `bridge_hold` ticks, eye bridges between them generated from the face geometry); nothing is inserted into a beat once it plays. A background face (an activity, a course stage, an idle clip) that would cross shows `bridge` until a face of the neutral or mixed pole, or of either side's family, at most `bridge_max`, has shown `bridge_hold` ticks. An onset face (a startle) is itself the in-between step and opens at once; a face whose tag `resolves` the anger it follows (the triumph of the quarrel) is no crossing.",
+    "exits": [["positive", "negative"], ["negative", "positive"], ["positive", "vacant"], ["negative", "vacant"]],
     "window": 200,
     "bridge_max": 2,
     "bridge_hold": 20,
     "bridge": "neutral",
-    "exits": [["negative", "positive"], ["positive", "vacant"]],
+    "resolves": {"anger": ["gloat", "pride"]},
+    "routes": {
+      "joy": {"sad": ["teary_smile", "closed_smile"], "bittersweet": ["closed_smile"], "*": ["neutral", "closed_smile"]},
+      "sad": {"*": ["confused_small", "teary"]},
+      "fear": {"*": ["confused_small"]},
+      "anger": {"*": ["neutral"]},
+      "disgust": {"*": ["neutral"]},
+      "vacant": {"*": ["blank_confused"]}
+    },
+    "routes_means": "by the family of the face reached, then the family left (`*`: any other): the faces a crossing passes on its way, in order; a face of the reached face's own family no weaker than it is dropped, so a mild face is its own first step (a smile reaches a sorrow through worry and tears, a cry reaches a smile through a tearful smile, a smile or a fright reaches a dull stare through a blank look)",
     "eye_means": "导出按脸的几何生成眼位桥接表（presentation_fit.json 的 cross.eye），前后两段都须通过 check_presentation.py 的眼位检查。例如从发颤 cold 转到受惊 surprise 时，先显示平常脸 neutral 10 刻。"
   },
-  "gate": {
-    "means": "FaceRules keeps a face from leaping far above the low the body was just in; a face with one of these tags is not held back by a low of this mood (the face's family), because it is that feeling resolved in the body's favour: the triumph of the quarrel it was angry about",
-    "resolves": {"ANGRY": ["gloat", "pride"]},
-    "first_step": {"means": "after a hurt a good thing first shows plain or a small joy (PERFORMANCE_RULES T1): a face of this family at or below this intensity that the body's own reaction asks for passes the gate as the first step up; a stronger one still climbs the ladder", "family": "joy", "intensity": 1}
+  "response": {
+    "means": "how each individual's two mood numbers move (mind/MindMood, user 12-16 好受程度与激动程度): comfort C in [-1, 1] on the scale of the faces' `rung`, activation A in [0, 4] on the scale of their `intensity`. Every range is [one end, other end] and the individual's traits place it inside the range (continuous ramps, plus 10 percent by its own hash). `fall`: C per second toward a lower target (the young, timid and impulsive at the fast end); `recover`: seconds C takes from -0.9 back to 0 with nothing to help (the carefree at the quick end, FaceRules.recovery; boldness shortens the way out of a fright); `soothe`: how many times faster it climbs while comforted, asleep or after a good meal (the impulsive more); `settle`: C per second toward a target at or above zero; `excite`: A per second up; `calm`: A per second down (the bold and self-controlled quicker); `rest`: where C and A drift with no cause (friendliness raises C, unease lowers it; the young rest more alert); `reach`: a beat opening on a face of rung r is admitted as authored while sign(r)*C + margin (+ `activation` per level of A for a face below zero) >= |r|*slope: the quieter the face the easier, the carefree reach further up, the timid, impulsive and young further down, and a fresh stimulus that raised A at once lets a strong fright or cry open without C having moved; a background face above zero needs the same reach, one below zero shows at once (falling is fast); `relish`: ticks a good meal keeps pulling up; `faces`: the resting faces a background face out of reach falls to, by family (the nearest to what was asked, `neutral` always reachable)",
+    "fall": [0.6, 1.5],
+    "recover": [30, 90],
+    "soothe": [3, 5],
+    "settle": [0.35, 0.75],
+    "excite": [1, 2],
+    "calm": [0.15, 0.4],
+    "rest": {"comfort": [-0.2, 0.2], "activation": [0.2, 0.5]},
+    "reach": {"slope": 0.5, "margin": [0.35, 0.55], "activation": 0.1},
+    "relish": 400,
+    "faces": {"sad": ["side_teary", "teary"], "fear": ["confused_small", "afraid"], "anger": ["hmph", "down_angry"], "joy": ["satisfied", "closed_smile"], "neutral": ["neutral"]}
   },
   "entry": {
     "means": "what a performance entry (moments.json performances: cause, tag, intensity) lets the rows it selects show, checked once by scripts/check_presentation.py and never replaced at runtime (the authored face is the shown face): every face of its default row is no stronger than the entry's intensity (a row a fact chose by `when` is that individual's own feeling and may be stronger), and a crying face (`tears`: these families from this intensity up) only for a cause one of its tags fits",
     "tears": {"families": ["sad", "bittersweet"], "from": 2}
   },
-  "course": {
-    "means": "while an emotion course (mind/EmotionCourse) runs, a shown face of the opposite pole to the course's family may be at most `opposite_max` of its stage (-1: none at all); faces of the neutral and mixed poles always fit",
-    "kinds": {"GRIEF": "sad", "PARTING": "sad", "TERROR": "fear", "RAGE": "anger", "JOY": "joy"},
-    "stages": {
-      "ONSET": {"opposite_max": -1},
-      "PEAK": {"opposite_max": -1},
-      "EASING": {"opposite_max": 0},
-      "FADING": {"opposite_max": 1}
-    }
-  },
   "ladders": {
-    "calming": [
-      {"faces": ["cry", "teary", "open_cry", "pressed_cry", "pressed_teary", "blank_cry", "blank_frown", "teary_frown", "teary_pant", "teary_tongue", "squeezed_cry_tears", "squeezed_frown", "squeezed_sob", "impact_teary"], "steps": ["side_teary"]},
-      {"faces": ["pin_cry", "tongue_cry"], "steps": ["teary", "side_teary"]},
-      {"faces": ["puff_teary"], "steps": ["impact_teary", "side_teary"]},
-      {"faces": ["puff"], "steps": ["puff_open", "down_angry"], "long": ["puff_open", "down_angry", "hmph"]},
-      {"faces": ["angry", "angry_stare", "puff_open"], "steps": ["down_angry"], "long": ["down_angry", "hmph"]},
-      {"faces": ["horrified", "afraid", "surprise"], "steps": ["confused_small"]},
-      {"faces": ["happy", "open_smile", "sparkle"], "steps": ["closed_smile"]}
-    ],
-    "gate_upper": ["neutral", "satisfied", "closed_smile", "open_smile", "happy"],
-    "gate_floor": {"SAD": "side_teary", "ANGRY": "hmph", "FEAR": "confused_small"},
     "course_rows": [
       ["GRIEF", "PEAK", "teary", "cry"],
       ["GRIEF", "EASING", "side_teary", "teary"],

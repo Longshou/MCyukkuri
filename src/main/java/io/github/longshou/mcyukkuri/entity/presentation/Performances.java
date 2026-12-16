@@ -13,8 +13,11 @@ import net.minecraft.server.level.ServerLevel;
 
 /**
  * The one entry of a performance: the body, a semantic id and its facts. The selector (simply {@code moments.json}) picks the row;
- * Java writes no face, clip, tick or tier. A form that cannot play the row's clip descends the fallback chain (clip base, then the
- * family's default row, then idle with the family's face); in this package the chain is only recorded, so nothing visible changes.
+ * Java writes no face, clip, tick or tier. The row is admitted before it starts (FaceRules#lead, presentation/README.md 过渡规则): when
+ * its opening face would cross from the side the body last showed, or lies out of its mood's reach, the export-generated variant of the
+ * same row that opens with the crossing's lead-in plays instead, line, clip and effects starting together. A form that cannot play the
+ * row's clip descends the fallback chain (clip base, then the family's default row, then idle with the family's face); in this package
+ * the chain is only recorded, so nothing visible changes.
  */
 public final class Performances {
     private static final Set<String> FALLBACKS = ConcurrentHashMap.newKeySet();
@@ -26,7 +29,11 @@ public final class Performances {
     /** Show the reaction immediately even when the listener needs a moment to answer aloud. */
     public static boolean play(YukkuriEntity body, String semantic, Facts facts, int speechDelay) {
         String family = Moments.performanceFamily(semantic);
-        String row = Moments.performanceRow(semantic, facts);
+        String authored = Moments.performanceRow(semantic, facts);
+        String lead = body.crossingLead(Moments.face(authored, 0, Moments.familyFace(family)));
+        String row = lead.isEmpty() ? authored : Moments.performanceRow(semantic, facts.lead(lead));
+        if (!lead.isEmpty()) GameplayLog.limited(body, "presentation", "lead:" + semantic, 40, "lead semantic={} row={} lead={} {}",
+                semantic, row, lead, body.mind().mood().describe());
         if (!ExpressionClips.hasClip(body.assetId(), Moments.clip(row))) fallback(body, semantic, row, family);
         fit(body, semantic, row, family);
         boolean shown = body.showPerformance(semantic, row, face(semantic, facts), facts.line(), facts.listener(),
