@@ -1886,7 +1886,8 @@ def _contest_core(log, prize, level, winner=None, pair=None):
         error = _puff_bout(log, won, lost, int(begins[0][0]), int(verdicts[0][0]))
         if error:
             return error, None
-        said = [line for line in (line_of(lost, 'contest_startle'), line_of(lost, 'contest_lost')) if line not in (None, 'none')]
+        said = [line for line in (line_of(lost, 'contest_falter'), line_of(lost, 'contest_startle'), line_of(lost, 'contest_lost'))
+                if line not in (None, 'none')]
         if not has(lost, 'contest_lost') or len(said) != 1 or said[0] not in ('contest_yield_complain', 'contest_puff_fold'):
             return f'the loser never gave way with exactly one line: {said}', None
         if not has(won, 'contest_won') or line_of(won, 'contest_won') != win_event:
