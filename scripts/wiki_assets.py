@@ -1,7 +1,7 @@
 """The expression / motion / performance part of the wiki, rendered from the asset index (`asset_index.py`): the category pages,
 the entity pages, the cards the rest of the wiki embeds, the index entry page and the artist worklists.
 
-Every label comes from the name table (`presentation/names.json`) through the index; an internal id is shown only as small grey
+Every label comes from the names beside their definitions (`asset_index.names()`) through the index; an internal id is shown only as small grey
 secondary text (`class="aid"`) or inside <code>, which is what `asset_index.py --check --pages` holds the generated pages to.
 The page shell (`render_page`, navigation, home) stays in `build_wiki_pages.py`.
 """
@@ -662,17 +662,17 @@ def build_index_page(data):
         ('放映室组合', n['showcases'], W().cat_href('motions', to_wiki) + '#sec-shows'),
     ]
     stat_html = ''.join(f'<a class="chip-card" href="{href(u)}"><strong>{E(k)}</strong><small>{v} 项</small></a>' for k, v, u in stats)
-    facts = (f'<ul class="clean-list"><li>名称表登记 {n["named"]} 个名称，全部中文，同类不重名。</li>'
+    facts = (f'<ul class="clean-list"><li>登记 {n["named"]} 个名称，全部中文，同类不重名。</li>'
              f'<li>自动推出的关系 {n["relations"]} 条，其中代码位置 {n["code_sites"]} 处，关联到 {n["scenes_linked"]} 个试玩场景。</li>'
              f'<li>待办：孤儿表情 {n["orphan_faces"]}、孤儿片段 {n["orphan_clips"]}、无形态片段 {n["formless_clips"]}、悬空引用 {n["dangling"]}、'
              f'未出图 {n["unrendered"]}、图过期 {n["stale_pictures"]}、名称副本不一致 {n["name_copies"]}。'
              f'<a href="{href(to_wiki + "cat/asset-worklists.html")}">查看清单</a></li></ul>')
     how = ('<ul class="clean-list">'
-           '<li>名称只在一张表里写：<code>standards/yukkuri-library/presentation/names.json</code>，每个编号一个中文名加一句中文说明；命名规则见同目录的说明文件。</li>'
+           '<li>名称写在定义编号的那一项的 <code>name</code> 字段：每个编号一个中文名加一句中文说明；位置与命名规则见 <code>standards/yukkuri-library/presentation/README.md</code> 的“命名”。</li>'
            '<li>其余全部在生成时从数据和代码推出：表情注册表、各形态的动作片段、世界观配方、演出数据、提示符号表、Java 源码扫描与试玩场景。</li>'
            '<li>图：同一个离线渲染器、同一机位（正面）、同一尺寸与底色，参考形态灵梦；灵梦没有的用固定顺序里第一个有的形态，图下注明。'
            '表情一张（双帧各一张），动作片段四个关键帧，演出行用它的片段和表情显示。</li>'
-           '<li>检查：<code>asset_index.py --check</code> 在缺名、重名、名称带字母、表里有已删编号、悬空引用或页面露出未翻译编号时报错。</li></ul>')
+           '<li>检查：<code>asset_index.py --check</code> 在缺名、重名、名称带字母、悬空引用或页面露出未翻译编号时报错。</li></ul>')
     tag_forms = {t: [f for f in ix['forms'] if t in f['tags']] for t in ix['vocab']['tag']}
     tier_forms = {t: [f for f in ix['forms'] if (f['aquatic'] if t == 'aquatic' else f['tier'] == t)] for t in ix['vocab']['tier']}
     hold_extra = lambda k, v: f'{v.get("lo", "")}–{v.get("hi", "")} 刻，{cnt(lambda r: r["hold"] == k, rows)} 行'

@@ -4,7 +4,7 @@ Sources (zero hand-maintained duplicate lists):
 - `build_review_catalog.catalog()` (24 runtime models, clips, textures, 38k audio lines)
 - `build_preview_library.build()` (76 items & blocks, 385 museum scenarios, categories)
 - `build_player_entries.write_entries()` (featured/moment/clip live player entries)
-- `asset_index.build()` (faces, clips, presentation rows, names from `presentation/names.json`; their pages in `wiki_assets.py`)
+- `asset_index.build()` (faces, clips, presentation rows and the names beside their definitions; their pages in `wiki_assets.py`)
 - `museum_scenarios` & `museum_fields` (scenario watch notes, NBT actors/items, museum fields)
 - `preview/hub/categories.json` (Wiki tree, topic archive regex rules, species-item links)
 - Non-recursive top-level scan of `<out>/` for `demo-*` recordings, specialist tools, and one-off topic pages.
@@ -451,7 +451,7 @@ def build_data_model(catalog, library, entries_data, out):
         items.append(rec)
         items_by_id[ident] = rec
 
-    # --- 4–6. Faces, clips and performances: the asset index (asset_index.py, names from presentation/names.json) ---
+    # --- 4–6. Faces, clips and performances: the asset index (asset_index.py, names beside their definitions) ---
     entries_by_id = {e['id']: e for e in entries_data['entries']}
     asset_index = AI.attach_images(AI.build([e for e in entries_data['entries'] if AI.is_showcase(e)]), out)
     faces, clips, performances = WA.records(asset_index, models_by_id, entries_by_id)

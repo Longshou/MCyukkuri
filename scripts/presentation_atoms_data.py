@@ -40,8 +40,8 @@ def group_members(spec, all_forms):
     return {f for f in only if not any(fnmatch.fnmatch(f, p) for p in spec.get('except', []))}
 
 
-# Display names of the capability groups come from the asset index's name table.
-GROUP_LABEL = {tag: row[0] for tag, row in D.read(D.LIB/'presentation/names.json')['tag'].items()}
+# Display names of the capability groups: motions/tiers.json `groups` names each group of the lore recipe.
+GROUP_LABEL = {tag: row['name'][0] for tag, row in D.read(D.LIB/'motions/tiers.json')['groups'].items()}
 
 
 def capability_groups():

@@ -52,7 +52,6 @@ for _p in (Path(__file__).resolve().parent, LIB / 'tools'):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 import face_palette as fp  # noqa: E402
-import presentation_fit as pf  # noqa: E402
 
 # Animation pairs whose mouth legitimately animates between A and _b.
 MOUTH_ANIMATED_PAIRS = frozenset({'yawn'})
@@ -119,9 +118,8 @@ def face_parts(root=ROOT):
 
 
 def _valid_tags(lib):
-    vocab_path = Path(lib) / 'presentation/emotions.json'
-    vocab = read(vocab_path) if vocab_path.is_file() else pf.vocabulary()
-    return set(pf.tag_table(vocab))
+    """The meaning tags of the registry `families` (the vocabulary a part's `fits` names)."""
+    return {tag for family in read(Path(lib) / 'expressions/registry.json')['families'].values() for tag in family['tags']}
 
 
 def _check_catalog_and_meaning(lib, presets, registry, on_disk_stems, indexed_stems, add):

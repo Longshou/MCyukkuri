@@ -30,7 +30,7 @@ if str(ROOT / 'scripts') not in sys.path:
 JAVA = 'src/main/java/io/github/longshou/mcyukkuri/'
 LIB = 'standards/yukkuri-library/'
 MOMENTS = LIB + 'presentation/moments.json'
-NAMES = LIB + 'presentation/names.json'
+TIERS = LIB + 'motions/tiers.json'
 STATES = LIB + 'presentation/state_overrides.json'
 HOLDS = LIB + 'presentation/holds.json'
 REGISTRY = LIB + 'expressions/registry.json'
@@ -149,7 +149,10 @@ class Repo:
 
     @cached_property
     def names(self):
-        return self.json(NAMES)
+        """{kind: {id: [name, description]}} of the faces and clips, each read beside its definition (registry, motion catalogue)."""
+        tiers = self.json(TIERS)
+        return dict(face={face: row['name'] for face, row in self.faces.items() if 'name' in row},
+                    clip={clip: row['name'] for clip, row in {**tiers['clips'], **tiers['runtime_clips']}.items()})
 
     @cached_property
     def faces(self):

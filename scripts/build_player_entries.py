@@ -1,6 +1,7 @@
 """Build live player entries from packaged models, moments, props and sounds.
 
-Titles come from `standards/yukkuri-library/presentation/names.json`. Entries support `held` (`mesh`, `joint`:
+A showcase's title is in `SHOWCASES`; a row's or a clip's sits beside its definition (`asset_index.names()`). Entries support
+`held` (`mesh`, `joint`:
 `mouth` or `item`), `hat` (`mesh`, `form` from `hat_vessel.json`, `damage` 0..3), and `partner` (`model`, `clip`,
 `scale`, or synchronized two-actor `steps` with `stance` rules solved by the shared Java pose core).
 """
@@ -10,12 +11,31 @@ from math import ceil
 from build_review_catalog import ASSETS, ROOT, read
 from face_usage import resolve
 
-# Every title (showcase, presentation row, clip) comes from the one name table of the asset index.
-NAMES = read(ROOT/'standards/yukkuri-library/presentation/names.json')
+# The showcases this file defines (MOMENTS, ATTACHMENT_MOMENTS, staged_performances, strike_scratches): one Chinese name and a one-line
+# description each (presentation/README.md 命名).
+SHOWCASES = {
+    'leak': ('受惊漏尿', '猛然受惊、开始漏尿、事后含泪'),
+    'wet_relief': ('湿透后缓过来', '湿透后撑地、甩掉身上的水、终于放松'),
+    'rain_huddle': ('雨中蜷缩', '缩起身体避雨'),
+    'cower': ('畏缩', '缩着身子发抖'),
+    'wake_stretch': ('醒来伸懒腰', '从睡梦中醒来，打哈欠并伸展'),
+    'fright_vomit': ('受惊吐馅', '受惊后吐出馅料'),
+    'held_kanroken': ('叼着棍剑走动', '妖梦叼着棍剑走'),
+    'worn_damaged_hat': ('戴着破帽摇头', '魔理沙戴着破了的帽子摇头'),
+    'peer_nuzzle': ('并排贴脸蹭', '两只并排贴着脸蹭'),
+    'family-feed': ('林缘育幼：亲代递喂', '亲代走近、咀嚼、递喂，幼体吞咽后亲子停留'),
+    'adult-pairing': ('普通配对', '双方回应、并排蹭脸、绕到身后配对，分开后的反应'),
+    'alice-rapem': ('爱丽丝袭击', '爱丽丝宣言、追击、从后方压制，分离后各自恢复'),
+    'strike_scratches': ('受击后的擦伤', '受击后脸颊与头发留下擦伤'),
+}
 
 
 def title(kind, ident):
-    return NAMES[kind][ident][0]
+    """The Chinese title of a showcase, a presentation row or a clip."""
+    if kind == 'showcase':
+        return SHOWCASES[ident][0]
+    import asset_index
+    return asset_index.names()[kind][ident][0]
 
 
 # Captions describe the moments; packaged tracks supply the body and face cues.

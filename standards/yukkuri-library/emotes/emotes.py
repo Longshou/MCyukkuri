@@ -8,7 +8,8 @@ symbols to keep them easy to read: sparkle and idea are covered by exclaim, stea
 
 Outputs: `assembled/<id>.png` (one icon), `assembled/atlas.png` (3x3 cells of 16 px, row-major in ICONS order) and
 `assembled/emotes.json` (id, meaning, suggested use, atlas cell); the atlas and the registry are copied to the runtime
-folder `textures/emote/`. Generated files are never edited by hand.
+folder `textures/emote/`. Generated files are never edited by hand. `name` is the cue's Chinese name and one-line description for the
+asset index and the wiki (presentation/README.md 命名); it is not exported.
 
     python standards/yukkuri-library/emotes/emotes.py [--check]
 """
@@ -24,7 +25,7 @@ SIZE, COLUMNS = 16, 3
 OUTLINE = (27, 21, 48)
 
 ICONS = [
-    dict(id='sweat', meaning='冷汗、慌张、尴尬', use='被拒绝、搬不动、做错事、受惊后松一口气',
+    dict(id='sweat', name=('冷汗', '慌张、尴尬，或受惊后松一口气'), meaning='冷汗、慌张、尴尬', use='被拒绝、搬不动、做错事、受惊后松一口气',
          palette=dict(B=(58, 155, 240), L=(198, 236, 255), D=(28, 104, 196)),
          rows=['................',
                '................',
@@ -42,7 +43,7 @@ ICONS = [
                '......BBBB......',
                '................',
                '................']),
-    dict(id='anger', meaning='生气、不满', use='被抢食物、被打扰、争地盘、被冒犯、气呼呼跺脚、拒绝后赌气',
+    dict(id='anger', name=('怒气', '生气、不满、被冒犯'), meaning='生气、不满', use='被抢食物、被打扰、争地盘、被冒犯、气呼呼跺脚、拒绝后赌气',
          palette=dict(R=(238, 43, 43), D=(168, 20, 28)),
          rows=['................',
                '.....R....R.....',
@@ -60,7 +61,7 @@ ICONS = [
                '....RR....RR....',
                '.....R....R.....',
                '................']),
-    dict(id='zzz', meaning='睡觉、困倦', use='入睡、打盹、冬眠',
+    dict(id='zzz', name=('睡意', '入睡、打盹、冬眠'), meaning='睡觉、困倦', use='入睡、打盹、冬眠',
          palette=dict(W=(255, 255, 255), P=(160, 206, 255)),
          rows=['................',
                '................',
@@ -78,7 +79,7 @@ ICONS = [
                '..PPPP..........',
                '................',
                '................']),
-    dict(id='exclaim', meaning='吃惊、发现', use='发现食物或天敌、受惊、注意到玩家、收到宝物、想到办法',
+    dict(id='exclaim', name=('感叹号', '吃惊、发现了什么'), meaning='吃惊、发现', use='发现食物或天敌、受惊、注意到玩家、收到宝物、想到办法',
          palette=dict(Y=(255, 214, 58), O=(240, 90, 30)),
          rows=['................',
                '................',
@@ -96,7 +97,7 @@ ICONS = [
                '......OOOO......',
                '................',
                '................']),
-    dict(id='question', meaning='疑惑、不明白', use='找不到东西、目标消失、看见陌生物品',
+    dict(id='question', name=('问号', '疑惑、找不到、看不懂'), meaning='疑惑、不明白', use='找不到东西、目标消失、看见陌生物品',
          palette=dict(C=(64, 214, 240), D=(30, 128, 214)),
          rows=['................',
                '................',
@@ -114,7 +115,7 @@ ICONS = [
                '.......DD.......',
                '................',
                '................']),
-    dict(id='note', meaning='开心、哼歌', use='吃饱、玩耍、散步、唱歌',
+    dict(id='note', name=('音符', '开心、哼歌、玩耍'), meaning='开心、哼歌', use='吃饱、玩耍、散步、唱歌',
          palette=dict(P=(255, 92, 138), O=(255, 140, 42), M=(96, 62, 128)),
          rows=['................',
                '................',
@@ -132,7 +133,7 @@ ICONS = [
                '...PP...........',
                '................',
                '................']),
-    dict(id='heart', meaning='喜欢、亲近、恋爱', use='贴贴、求偶、亲子相聚、收到礼物',
+    dict(id='heart', name=('爱心', '喜欢、亲近、求偶、亲子相聚'), meaning='喜欢、亲近、恋爱', use='贴贴、求偶、亲子相聚、收到礼物',
          palette=dict(R=(238, 43, 59), W=(255, 255, 255), D=(168, 18, 42)),
          rows=['................',
                '................',
@@ -150,7 +151,7 @@ ICONS = [
                '................',
                '................',
                '................']),
-    dict(id='gloom', meaning='沮丧、失落', use='失去家或孩子、被拒绝求偶、挨饿',
+    dict(id='gloom', name=('阴云', '沮丧、失落、被拒绝'), meaning='沮丧、失落', use='失去家或孩子、被拒绝求偶、挨饿',
          palette=dict(G=(72, 52, 196), V=(132, 112, 238)),
          rows=['................',
                '................',
@@ -168,7 +169,7 @@ ICONS = [
                '................',
                '................',
                '................']),
-    dict(id='shiver', meaning='发冷、害怕发抖', use='受冻、淋雨、看见天敌、挨骂',
+    dict(id='shiver', name=('发抖线', '发冷或害怕得发抖'), meaning='发冷、害怕发抖', use='受冻、淋雨、看见天敌、挨骂',
          palette=dict(L=(143, 212, 255), B=(61, 143, 224)),
          rows=['................',
                '................',

@@ -113,7 +113,6 @@ TABLE = [
     exporter('runtime-models', 'scripts/export_runtime_models.py', ['art/source/standard-runtime/'], check=None, note='Legacy seven-model recipe; refuses current rounded selections.'),
     exporter('moments', 'scripts/export_moments.py', ['standards/yukkuri-library/presentation/moments.json', 'standards/yukkuri-library/presentation/holds.json', 'standards/yukkuri-library/presentation/state_overrides.json', LORE+'/recipe.json',
         'standards/yukkuri-library/presentation/emotions.json', 'standards/yukkuri-library/presentation/transitions.json',
-        'standards/yukkuri-library/presentation/names.json',
         'standards/yukkuri-library/expressions/registry.json', 'standards/yukkuri-library/motions/tiers.json', 'scripts/presentation_fit.py',
         'src/main/resources/assets/mcyukkuri/yukkuri/', 'src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json',
         'src/main/resources/assets/mcyukkuri/yukkuri_presentation/face_library.json',

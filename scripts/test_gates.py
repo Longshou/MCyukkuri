@@ -80,13 +80,13 @@ class LandRowTests(unittest.TestCase):
         return {g.name for g in gates.select(paths, where)}
 
     def test_export_check_follows_export_inputs_and_not_documents(self):
-        self.assertIn('export-check', self.names(['standards/yukkuri-library/presentation/names.json']))
+        self.assertIn('export-check', self.names(['standards/yukkuri-library/presentation/moments.json']))
         self.assertIn('export-check', self.names(['src/main/java/io/github/longshou/mcyukkuri/body/BodyLife.java']))
         self.assertNotIn('export-check', self.names(['standards/yukkuri-library/FACE-MOTION.md', 'docs/TODO.md']))
         self.assertNotIn('export-check', self.names(['src/main/java/io/github/longshou/mcyukkuri/entity/Encounter.java']))
         skin = 'src/main/java/io/github/longshou/mcyukkuri/pose/Skin.java'
         self.assertIn('face-layers', self.names([skin]))
-        self.assertNotIn('export-check', self.names(['standards/yukkuri-library/presentation/names.json'], 'ci'))
+        self.assertNotIn('export-check', self.names(['standards/yukkuri-library/presentation/moments.json'], 'ci'))
 
     def test_export_sources_cover_every_export_input(self):
         import export
@@ -121,7 +121,7 @@ class LandRowTests(unittest.TestCase):
         self.assertEqual(argv, [sys.executable, 'scripts/check_doc_refs.py', '--check'])
 
     def test_face_part_sources_include_the_emotion_vocabulary(self):
-        self.assertIn('face-parts', self.names(['standards/yukkuri-library/presentation/emotions.json']))
+        self.assertIn('face-parts', self.names(['standards/yukkuri-library/expressions/registry.json']))
         self.assertNotIn('face-parts', self.names(['src/main/java/io/github/longshou/mcyukkuri/entity/Encounter.java']))
 
     def test_python_test_gates_for_the_helper_tests(self):

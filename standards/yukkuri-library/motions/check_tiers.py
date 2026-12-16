@@ -198,7 +198,8 @@ def fit_problems(clips, vocabulary=None, markers=None):
     """The emotion-fit fields of each clip (presentation/emotions.json `fields.clip`): a known fit class, a narrowing that stays inside
     the class, a scope of the vocabulary's shape, face nodes that name start, end or one of the clip's own markers, and a time that is
     fixed or a [min, max] range. A clip without `fit` is the gate's business (scripts/check_presentation.py), not a shape error."""
-    vocabulary = vocabulary or load_json(ROOT / "standards/yukkuri-library/presentation/emotions.json")
+    vocabulary = vocabulary or {**load_json(ROOT / "standards/yukkuri-library/presentation/emotions.json"),
+                                "families": load_json(ROOT / "standards/yukkuri-library/expressions/registry.json")["families"]}
     if markers is None:
         lore = load_json(ROOT / "standards/yukkuri-library/motions/variants/lore/recipe.json")["clips"]
         markers = {clip: set(row.get("markers", {})) for clip, row in lore.items()}

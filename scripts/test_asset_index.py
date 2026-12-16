@@ -62,7 +62,7 @@ class NameCheckTests(unittest.TestCase):
 
     def test_stale_id_fails(self):
         ix, table = tiny_index(face={'happy': ['笑', '一'], 'gone': ['走了', '删掉的']}, clip={'hop': ['跳跃', '跳']}, row={'r1': ['问候', '笑']})
-        self.assertTrue(any('face gone: named in names.json but no such id' in p for p in self.problems(ix, table)))
+        self.assertTrue(any('face gone: named but no such id' in p for p in self.problems(ix, table)))
 
     def test_dangling_reference_fails_but_export_fallback_is_reported_only(self):
         ix, table = tiny_index(face={'happy': ['笑', '一']}, clip={'hop': ['跳跃', '跳']}, row={'r1': ['问候', '笑']})

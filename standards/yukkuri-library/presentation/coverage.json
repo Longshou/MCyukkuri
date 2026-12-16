@@ -1,6 +1,11 @@
 {
   "format": 1,
   "note": "Who has to be able to play what (user ruling 12-07). full: every form that is not listed under basic must play every presentation row whose clips' requires tags the form has. basic: house and deficient forms need only the shared base clips (clips whose requires is just all) and the family default rows; every other row reaches them through the fallback chain (clip base, family default row, idle with the family face) and is not a gap. aquatic: actions whose requires names one of these tags are asked of the forms that have the tag only, so other forms never request them. Checked by scripts/check_presentation.py, which also holds full to the recipe group breeding.",
+  "tiers": {
+    "full": {"name": ["完整覆盖", "能请求的每一行都要能直接播放"]},
+    "basic": {"name": ["基础覆盖", "家油与缩减体型只要求共享基础动作与族默认行，其余走回退链"]},
+    "aquatic": {"name": ["水生专属", "水生专属动作只要求水生形态"]}
+  },
   "basic_forms": ["house_*", "*_sparse", "*_face", "*_bean"],
   "aquatic_tags": ["aquatic_marisa"]
 }

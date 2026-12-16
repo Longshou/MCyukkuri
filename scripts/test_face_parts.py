@@ -133,6 +133,7 @@ def make_clean_fixture(base: Path):
         'presets': {'neutral': 'expressions/presets/neutral.json', 'neutral_b': 'expressions/presets/neutral_b.json'}
     }), encoding='utf-8')
     (lib / 'expressions/registry.json').write_text(json.dumps({
+        'families': {'neutral': {'tags': {'plain': {}}}},
         'faces': {
             'neutral': {'kind': 'standard', 'family': 'neutral', 'tags': ['plain'], 'intensity': 0, 'frame_ticks': [20, 10]},
             'neutral_b': {'kind': 'standard', 'frame_of': 'neutral'},
@@ -165,12 +166,11 @@ def make_clean_fixture(base: Path):
 
 
 def copy_repo_expressions(base: Path):
-    """Copy the real expressions/ tree, emotions.json, and face_parts_allow.json into a temp root."""
+    """Copy the real expressions/ tree (the registry carries the meaning tags) and face_parts_allow.json into a temp root."""
     src_lib = ROOT / 'standards/yukkuri-library'
     dst_lib = base / 'standards/yukkuri-library'
     shutil.copytree(src_lib / 'expressions', dst_lib / 'expressions')
     (dst_lib / 'presentation').mkdir(parents=True)
-    shutil.copy2(src_lib / 'presentation/emotions.json', dst_lib / 'presentation/emotions.json')
     (base / 'scripts').mkdir(parents=True)
     shutil.copy2(ROOT / 'scripts/face_parts_allow.json', base / 'scripts/face_parts_allow.json')
     return dst_lib

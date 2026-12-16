@@ -16,7 +16,8 @@ Every rule holds at zero; a finding is fixed in the data (or the rule is wrong a
   selector  every semantic id is passed by a literal `Performances.play` call, every such literal is an id, each id ends with an
             unconditional row, and the exported runtime moments carry every id and row.
   states    presentation/state_overrides.json faces and clips are selectable / playable on the forms of their tier; priorities ascend.
-  classes   every A face, clip and semantic id is classified in the vocabulary (presentation/emotions.json); a row's faces fit its
+  classes   every A face, clip and semantic id is classified in the vocabulary (the registry `families` with their meaning tags,
+            presentation/emotions.json); a row's faces fit its
             clips (motions/tiers.json `fit`); some row of each entry opens with a face that fits the entry's cause (the others are
             the individual's own feeling); every row keeps transitions.json `entry`; a forms- or stage-scoped face or clip stays in rows
             only those bodies play, and Java names it only inside the packages its scope lists; the ladders keep the transition rules.
@@ -416,8 +417,6 @@ def classification(doc=None, tiers=None, moments=None, form_clips=None):
     found += [f'clip {i}: not classified (motions/tiers.json fit)' for i in clips_open]
     found += [f'entry {i}: not classified (cause, tag, intensity)' for i in entries_open]
     found += [f'row {i}: a face or clip of it is not classified' for i in rows_open]
-    if set(vocab['families']) != set(doc['families']):
-        found.append(f'emotions.json families differ from the registry families: {sorted(set(vocab["families"]) ^ set(doc["families"]))}')
     found += [f'{file} names the forms-scoped {ident} {n} times outside the packages its scope lists'
               for file, ids in sorted(F.java_scope_literals(faces, tiers, vocab).items()) for ident, n in ids.items()]
     return found

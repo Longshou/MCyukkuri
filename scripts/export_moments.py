@@ -152,6 +152,11 @@ def validate_holds(data):
     return data
 
 
+def unnamed(table):
+    """A table of objects without their display `name` (the asset index reads names from the source; the game never shows them)."""
+    return {key: {k: v for k, v in row.items() if k != 'name'} for key, row in table.items()}
+
+
 def emit(path, data, check):
     encoded = (json.dumps(data, ensure_ascii=False, separators=(',', ':'))+'\n').encode('utf-8')
     if check:
@@ -167,8 +172,9 @@ def main():
     args = parser.parse_args()
     data = validate(read(SOURCE))
     data['clip_bases'] = clip_bases()
-    emit(TARGET, data, args.check)
-    emit(HOLDS_TARGET, validate_holds(read(HOLDS_SOURCE)), args.check)
+    emit(TARGET, {**data, 'moments': unnamed(data['moments']), 'performances': unnamed(data['performances'])}, args.check)
+    holds = validate_holds(read(HOLDS_SOURCE))
+    emit(HOLDS_TARGET, {**holds, 'tiers': unnamed(holds['tiers'])}, args.check)
     states = read(STATE_SOURCE)
     emit(STATE_TARGET, states, args.check)
     # The classification and transition rules the runtime `[presentation] fit` trace reads (presentation_fit.py).

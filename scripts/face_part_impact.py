@@ -423,9 +423,11 @@ PREVIEW_USES = 8
 
 @lru_cache(None)
 def _names_at_rev(rev):
-    result = subprocess.run(['git', 'show', f'{rev}:standards/yukkuri-library/presentation/names.json'],
+    """{face: [name, description]} of the registry at `rev` (a face's name sits in its registry row)."""
+    result = subprocess.run(['git', 'show', f'{rev}:standards/yukkuri-library/expressions/registry.json'],
                             cwd=ROOT, capture_output=True, text=True, encoding='utf-8')
-    return json.loads(result.stdout).get('face', {}) if result.returncode == 0 else {}
+    faces = json.loads(result.stdout)['faces'] if result.returncode == 0 else {}
+    return {face: row['name'] for face, row in faces.items() if 'name' in row}
 
 
 def replacement_name(old, new, rev=None, registry=None, names=None, rev_faces=None):

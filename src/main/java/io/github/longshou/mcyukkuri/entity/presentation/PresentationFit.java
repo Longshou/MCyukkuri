@@ -13,8 +13,8 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Whether a shown face or clip fits the body showing it, read from {@code presentation_fit.json} (exported from the vocabulary
- * {@code presentation/emotions.json}, the faces' tags and intensity and the clips' fit classes). A performance row's own face timeline
+ * Whether a shown face or clip fits the body showing it, read from {@code presentation_fit.json} (exported from the vocabulary: the
+ * face registry's {@code families} and {@code presentation/emotions.json}; the faces' tags and intensity and the clips' fit classes). A performance row's own face timeline
  * and clip play as authored: whether they fit their clip and entry is checked once at export (scripts/check_presentation.py), never
  * replaced here; how a face may follow the faces before it is {@link FaceRules}. Pure: the arbiter owns one {@link Watch} per body and
  * logs what it returns.

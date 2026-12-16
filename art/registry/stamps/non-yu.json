@@ -138,7 +138,6 @@
     "src/main/resources/assets/mcyukkuri/yukkuri_presentation/living.json",
     "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json",
     "src/main/resources/assets/mcyukkuri/yukkuri_props/aquatic_basin_hat.json",
-    "standards/yukkuri-library/expressions/registry.json",
     "standards/yukkuri-library/interactions/braid-water-rescue/recipe.json",
     "standards/yukkuri-library/interactions/marisa-hat-vessel/geometry.json",
     "standards/yukkuri-library/interactions/toilet-contact/recipe.json",
@@ -201,7 +200,6 @@
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/living.json": "60a8b738140ff5d4ec3b5cfffb237ee0304840fe",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json": "ef928ea2257faa575fc8f7b40c4fb36c0bf90f4f",
       "src/main/resources/assets/mcyukkuri/yukkuri_props/aquatic_basin_hat.json": "865589648913dfa4e13ec421ab0028074fa2b78e",
-      "standards/yukkuri-library/expressions/registry.json": "b73dc8ac6e4e38f907ae1c183953887435690974",
       "standards/yukkuri-library/interactions/braid-water-rescue/recipe.json": "2fa9118e2b0dc29029b972e4abecc53d215c9420",
       "standards/yukkuri-library/interactions/marisa-hat-vessel/geometry.json": "1f4b7b475cb252df57c785a7716e15849cdd3526",
       "standards/yukkuri-library/interactions/toilet-contact/recipe.json": "de3f3d8d692defd53e8b96d4829d540de6908d64",
@@ -210,9 +208,6 @@
     }
   },
   "listed": {
-    "src/main/java/io/github/longshou/mcyukkuri/pose": "242f75351638",
-    "src/main/java/io/github/longshou/mcyukkuri/pose/check": "549e32ae5161",
-    "src/main/java/io/github/longshou/mcyukkuri/pose/cli": "0750f9b189c0",
     "src/main/resources/assets/mcyukkuri/textures/entity/alice": "2aeee51cd659",
     "src/main/resources/assets/mcyukkuri/textures/entity/chen": "c77741782d6d",
     "src/main/resources/assets/mcyukkuri/textures/entity/chen_longtail": "9ae509d34057",
@@ -242,9 +237,6 @@
   "producers": {
     "placement-fit": "88a25bc94a98688d"
   },
-  "untraced": [
-    "java"
-  ],
   "input_slices": {
     "lore_recipe_slice": "995a72f871a0d95a579919493b068e75cc047802e2448ccee752d6683ad7ed25",
     "texture_names": "05c3e54b0a077701f4cca4ddaba312ecd573ae5baf53885f64164da905ad2400"

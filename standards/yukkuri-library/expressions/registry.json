@@ -1,36 +1,175 @@
 {
   "format": 1,
-  "note": "Face registry. kind: standard (preset + approval in provenance/standard-expressions.json), derived, adult, corpse, domain. models: only for faces not selectable everywhere. frame_ticks: A frame owner of an A/_b animation, ticks per frame; frame_of: the B frame. open_mouth: swapped for teary_frown while the mouth holds an item. reserved: why a face with no emitter stays. family: what the face expresses (families below); situation: the body condition the face is shown in, absent for a face any body may show (situations below); rung: where the face sits on the one scale of how good it looks to feel, -1 (a wail) to 1 (beaming), 0 plain; a B frame (frame_of) has none and follows its A frame. Java reads family and rung (FaceMood: a face off the plain rung takes its family's mood, the rung is its valence for the FaceGate ceiling); the calming, gate and course ladders are presentation/transitions.json `ladders`. tags (1-3 meaning tags, the first of the face's own family), intensity (0-4, how strong the face reads), scope (exclusive to forms or a stage) and reads_as (a blind reading in another family, for art review) follow the vocabulary presentation/emotions.json (presentation/README.md 组装模型). Checked by scripts/check_presentation.py.",
+  "note": "Face registry. name: the Chinese name and one-line description shown by the asset index, the wiki and the player (A frames; every id of `families`, their `tags`, `situations` and `kinds` names itself the same way). kind: one of `kinds`. models: only for faces not selectable everywhere. frame_ticks: A frame owner of an A/_b animation, ticks per frame; frame_of: the B frame. open_mouth: swapped for teary_frown while the mouth holds an item. reserved: why a face with no emitter stays. family: what the face expresses (families below); situation: the body condition the face is shown in, absent for a face any body may show (situations below); rung: where the face sits on the one scale of how good it looks to feel, -1 (a wail) to 1 (beaming), 0 plain; a B frame (frame_of) has none and follows its A frame. Java reads family and rung (FaceMood: a face off the plain rung takes its family's mood, the rung is its valence for the FaceGate ceiling); the calming, gate and course ladders are presentation/transitions.json `ladders`. tags (1-3 meaning tags, the first of the face's own family; the meaning tags are defined per family in `families`: means, the causes they fit and their intensity range), intensity (0-4, how strong the face reads), scope (exclusive to forms or a stage) and reads_as (a blind reading in another family, for art review) follow the vocabulary of `families` and presentation/emotions.json (presentation/README.md 组装模型). Checked by scripts/check_presentation.py.",
   "timing_basis": "项目设计：frame_ticks 逐帧给出时长（tick），与 frames 一一对应。含泪脸 A 帧是泪盈眼眶的停留，B 帧是泪溢出、泪珠顺脸颊流下的短帧：哭喊类 20/10，含泪类 28/12，睡中与虚弱 36/14，发冷 30/12；口水 24/16，哈欠 16/16，睡眠 20/20；激动漏尿流出时三帧各 4（身前尿线的高光逐帧下移），之后 30/10（底部挂着的最后一滴落下）。受惊先张嘴 10 tick，达到可读下限后停在闭嘴帧（hold_last），其余逐帧循环。",
   "families": {
-    "neutral": "neutral, thinking, a plain face",
-    "joy": "delight, satisfaction, pride",
-    "bittersweet": "the one mixed face: tears and a smile",
-    "sad": "sorrow, crying, pain with tears",
-    "anger": "anger, sulk, contempt, envy",
-    "fear": "fright, startle, confusion",
-    "shy": "shame and shyness",
-    "disgust": "distaste, bad taste, loathing",
-    "body": "the body speaking: sleep, yawn, drool, cold",
-    "task": "the face of an act in progress: chewing, licking, drinking, biting",
-    "vacant": "no expression: dazed, dying, dead"
+    "neutral": {
+      "name": ["平常", "不带情绪的普通神态与思考"],
+      "means": "no feeling dominates; the body is plain, attentive or thinking",
+      "levels": {"0": "plain", "1": "attentive or thinking"},
+      "tags": {
+        "plain": {"name": ["平静", "没有任何情绪流露"], "means": "no feeling shows", "fits": ["rest", "work", "meal", "wait", "obstacle", "greeting", "yield"], "intensity": [0, 0]},
+        "attentive": {"name": ["留意", "注意到或在听某件事，还没有判断"], "means": "noticing or listening to something, a mild interest, no judgement yet", "fits": ["novelty", "greeting", "rule", "wait", "sudden", "attention"], "intensity": [0, 1]},
+        "pondering": {"name": ["思考", "在想办法或拿主意"], "means": "working something out or deciding what to do", "fits": ["novelty", "refused", "rule", "obstacle", "wait"], "intensity": [0, 1]},
+        "composed": {"name": ["镇定", "压力下刻意保持冷静，如聪明的宠物被噗咕也不动摇"], "means": "deliberately calm under pressure (a clever pet unmoved by a puff, a stoic under a scold)", "fits": ["provocation", "scolded", "danger", "rule", "contest_loss"], "intensity": [1, 1]},
+        "settled": {"name": ["平复", "情绪或状态过去后回落"], "means": "a feeling or state has passed and the body settles back", "fits": ["rest", "reunion", "pairing", "toilet"], "intensity": [0, 1]}
+      }
+    },
+    "joy": {
+      "name": ["喜悦", "开心、满足、得意与亲昵"],
+      "means": "a good feeling: comfort, gladness, love, fun, pride",
+      "levels": {"1": "a small, quiet smile", "2": "an open, friendly smile", "3": "laughing, beaming", "4": "rapture, sparkling eyes"},
+      "tags": {
+        "content": {"name": ["满足", "安静的满足与舒适：吃饱、暖和、安全、做完事"], "means": "quiet satisfaction and comfort: a full belly, warmth, safety, a job done", "fits": ["rest", "meal", "affection", "achievement", "toilet"], "intensity": [1, 2]},
+        "glad": {"name": ["高兴", "日常友好的高兴：打招呼、小小的好事"], "means": "friendly everyday gladness: a hello, a small good thing", "fits": ["greeting", "meal", "praise", "play", "affection", "achievement", "reunion", "birth", "treat"], "intensity": [1, 2]},
+        "delight": {"name": ["欢喜", "带动全身的强烈开心：大笑、欢跳"], "means": "strong happiness that takes the body: laughter, a joyful hop", "fits": ["reunion", "treat", "play", "praise", "achievement", "contest_win", "affection"], "intensity": [3, 4]},
+        "eager": {"name": ["期待", "期待好事到来，眼里放光"], "means": "looking forward to something good about to come: sparkling, expectant eyes", "fits": ["treat", "play", "novelty", "greeting", "meal"], "intensity": [2, 4]},
+        "affection": {"name": ["亲爱", "对亲油、伴侣、孩子或主人的温柔爱意"], "means": "tender love toward kin, a mate, a child or the owner", "fits": ["affection", "greeting", "reunion", "pairing", "birth", "separation"], "intensity": [1, 3]},
+        "playful": {"name": ["嬉闹", "玩耍的心情：闹着玩、游戏较量、跳舞"], "means": "play mood: teasing in fun, a game contest, a dance", "fits": ["play", "contest_win", "greeting"], "intensity": [1, 3]},
+        "pride": {"name": ["自豪", "对自己的成就、所有物或地位满意"], "means": "pleased with itself: its own achievement, possession or status", "fits": ["achievement", "contest_win", "praise", "play"], "intensity": [2, 3]},
+        "gloat": {"name": ["得意欺压", "对输家或弱者摆出的优越得意，嚣张者惯常如此"], "means": "smug superiority over another: lording it over a loser or a weaker one; habitual for arrogant individuals", "fits": ["dominate", "contest_win", "rival_gain"], "intensity": [2, 3], "habitual": ["arrogant"]},
+        "relief": {"name": ["安心", "担心或危险过去，松一口气"], "means": "a worry or danger has passed; letting the breath out", "fits": ["reunion", "worry_other", "danger", "toilet", "hurt"], "intensity": [1, 2]},
+        "rapture": {"name": ["素鸡立狂喜", "成体配对状态中的亢奋"], "means": "the elation of the adult pair state", "fits": ["pairing"], "intensity": [3, 4], "scope": "adult"}
+      }
+    },
+    "bittersweet": {
+      "name": ["苦乐", "含泪而笑、悲喜交杂"],
+      "means": "the one mixed feeling: tears and a smile at once",
+      "levels": {"2": "a smile with tears in the eyes", "3": "smiling while the tears fall"},
+      "tags": {
+        "tearful_smile": {"name": ["含泪而笑", "流着泪笑：告别祝福、立誓、悲伤收尾、被训后获原谅"], "means": "smiling through tears: a farewell blessing, a vow, a grief closing, forgiveness after a scold, relief once a danger lets go", "fits": ["separation", "loss", "scolded", "reunion", "affection", "danger"], "intensity": [2, 3]},
+        "brave_smile": {"name": ["强撑笑", "自己伤心或害怕，却笑着安慰别人"], "means": "smiling to reassure someone else while itself sad or afraid (consoling kin, offering itself)", "fits": ["worry_other", "dying", "loss", "separation"], "intensity": [2, 3]}
+      }
+    },
+    "sad": {
+      "name": ["悲伤", "委屈、哭泣与带泪的疼痛"],
+      "means": "a bad feeling of loss, hurt or being wronged; tears only for real hurt, loss, separation or grief",
+      "levels": {"1": "downcast, no tears", "2": "tearful, holding the tears in", "3": "crying", "4": "wailing, a broken cry"},
+      "tags": {
+        "downcast": {"name": ["低落", "失望或小挫折，低头不流泪"], "means": "disappointment or a small letdown; head down, no tears", "fits": ["refused", "contest_loss", "rule", "wait", "mishap", "obstacle", "yield", "hunger", "bad_food"], "intensity": [1, 1]},
+        "wronged": {"name": ["委屈", "被不公对待：挨骂、挨打、被抢、被拒，憋着要哭"], "means": "treated unfairly: scolded, struck, robbed or refused; a hurt pout that may well up", "fits": ["scolded", "theft", "refused", "dominate", "provocation"], "intensity": [2, 3]},
+        "sorrow": {"name": ["伤心", "真正的伤心并流泪：失去东西、分别、久饿"], "means": "real sadness with tears: a thing lost, a parting, a long hunger", "fits": ["loss", "separation", "hunger", "wait", "illness"], "intensity": [2, 3]},
+        "grief": {"name": ["悲恸", "为死亡或失去亲油痛哭，失去的高峰"], "means": "crying over a death or a kin lost; the peak of a loss", "fits": ["loss", "separation", "dying"], "intensity": [3, 4]},
+        "pain": {"name": ["疼痛", "身体疼痛带出的眼泪：受伤、挨打、烫伤、被按被挤"], "means": "tears from bodily pain: a wound, a blow, a burn, being pinned or squeezed", "fits": ["hurt", "scolded", "danger", "illness", "birth"], "intensity": [2, 4]},
+        "pleading": {"name": ["哀求", "哀求帮助、饶恕或放开"], "means": "begging for help, mercy or to be let go, for itself or for one it cares about", "fits": ["danger", "scolded", "hunger", "wait", "separation", "hurt", "worry_other"], "intensity": [2, 4]},
+        "lonely": {"name": ["寂寞", "想念亲油或主人，觉得被丢下"], "means": "missing kin or the owner; feeling left alone", "fits": ["wait", "separation", "worry_other"], "intensity": [1, 2]},
+        "despair": {"name": ["绝望", "希望破灭，身体放弃"], "means": "hope is gone; the body gives up", "fits": ["dying", "loss", "danger"], "intensity": [4, 4]}
+      }
+    },
+    "anger": {
+      "name": ["生气", "生气、赌气、鄙视与嫉妒"],
+      "means": "a hostile feeling toward someone or something: displeasure, sulking, contempt, envy, threat, rage",
+      "levels": {"1": "annoyed, a pout or a grumble", "2": "openly angry, a frown and a glare", "3": "a threat display (puff, a fierce stare)", "4": "rage, attacking"},
+      "tags": {
+        "annoyed": {"name": ["不耐烦", "对小麻烦的轻微不满与嘟囔"], "means": "mild displeasure: a grumble at a nuisance", "fits": ["obstacle", "wait", "refused", "bad_food", "provocation", "tired"], "intensity": [1, 1]},
+        "impatient": {"name": ["急躁", "对挡路或迟迟不来的事焦躁"], "means": "frustration at an obstacle or a delay that does not end", "fits": ["obstacle", "wait", "work"], "intensity": [1, 2]},
+        "sulk": {"name": ["赌气", "被拒或输后撅嘴扭头、不理人，不是寂寞也不是担心"], "means": "pouting and turning away; refusing to engage after a refusal or a loss (not loneliness, not worry)", "fits": ["refused", "scolded", "contest_loss", "rule", "rival_gain", "theft", "wait", "tired", "loss"], "intensity": [1, 2]},
+        "indignant": {"name": ["气愤", "对冲着自己或自己东西的错事公开生气"], "means": "open anger at a wrong done to it or its own", "fits": ["theft", "provocation", "confront", "refused", "rule", "scolded", "dominate", "obstacle"], "intensity": [2, 3]},
+        "contempt": {"name": ["鄙视", "看不起对方：嘲讽、讥笑，嚣张者惯常如此"], "means": "looking down on another: scorn, mockery; habitual for arrogant individuals", "fits": ["dominate", "contest_win", "provocation"], "intensity": [2, 2], "habitual": ["arrogant"]},
+        "envy": {"name": ["眼红", "想要别人有的东西，贪看而不流泪"], "means": "wanting what another has; a covetous stare, not tears", "fits": ["rival_gain", "treat"], "intensity": [1, 2]},
+        "threat": {"name": ["威吓", "逼对方退让的威胁示威，如噗咕与凶狠瞪视；嚣张者惯常使用，对主人使用的只有素质非常低劣的宠物"], "means": "a threat display to make another back down: puff (噗咕), a fierce stare; a strong signal in the yukkuri world, not a way to sulk; habitual for arrogant individuals, toward the owner only from very low-quality pets", "fits": ["confront", "provocation", "theft", "dominate", "danger"], "intensity": [3, 4], "habitual": ["arrogant"], "toward_owner": "low_quality_pet"},
+        "rage": {"name": ["暴怒", "打斗或攻击中的狂怒"], "means": "fury in a fight or an attack", "fits": ["confront", "theft", "dominate", "provocation"], "intensity": [4, 4]}
+      }
+    },
+    "fear": {
+      "name": ["惊吓", "受惊、慌乱与困惑"],
+      "means": "a feeling of threat or not knowing: unease, worry for others, startle, fright, terror, confusion",
+      "levels": {"1": "uneasy or puzzled", "2": "frightened or worried, eyes wide", "3": "terrified, trembling", "4": "panic, horror"},
+      "tags": {
+        "uneasy": {"name": ["不安", "对自身或环境隐约不安、警惕"], "means": "a vague unease about itself, the place or what is coming; wary (bad news, labour ahead, a greeting it dreads, an empty stomach)", "fits": ["novelty", "danger", "storm", "cold", "wait", "rule", "obstacle", "loss", "birth", "greeting", "hunger"], "intensity": [1, 1]},
+        "worry": {"name": ["担心", "担心陷入麻烦或走失的亲油、伴侣或主人，强度不高时不流泪"], "means": "concern for someone else (kin, mate, owner) who is in trouble or missing; a worried brow, no tears below strong", "fits": ["worry_other", "wait", "separation"], "intensity": [1, 3]},
+        "surprise": {"name": ["吃惊", "意料之外，还没判断好坏"], "means": "something unexpected, not yet judged good or bad", "fits": ["sudden", "novelty", "rule", "reunion", "treat"], "intensity": [1, 2]},
+        "startle": {"name": ["受惊", "突发事件那一瞬，还没弄明白，很短"], "means": "the instant of a sudden event, before it is understood; short", "fits": ["sudden", "danger", "hurt", "mishap", "scolded", "worry_other"], "intensity": [2, 3]},
+        "confusion": {"name": ["困惑", "不明白发生了什么或别人要什么"], "means": "not understanding what happens or what is wanted", "fits": ["rule", "scolded", "novelty", "refused", "sudden"], "intensity": [1, 1]},
+        "fright": {"name": ["害怕", "害怕眼前冲着自己的危险"], "means": "fear of a present danger to itself", "fits": ["danger", "theft", "scolded", "storm", "sudden", "hurt"], "intensity": [2, 3]},
+        "dread": {"name": ["畏惧", "害怕将要到来的惩罚或已知危险，缩着身子"], "means": "fear of a punishment or a known danger that is coming; cowering", "fits": ["scolded", "rule", "danger", "storm"], "intensity": [2, 3]},
+        "terror": {"name": ["惊恐", "压倒性的恐惧：被攻击、被抓、目睹死亡、恐慌"], "means": "overwhelming fear: attacked, grabbed, a death seen, panic", "fits": ["danger", "hurt", "loss", "sudden"], "intensity": [3, 4]}
+      }
+    },
+    "shy": {
+      "name": ["害羞", "害羞与羞愧"],
+      "means": "a feeling about being seen: shyness, embarrassment, shame",
+      "levels": {"1": "bashful", "2": "embarrassed, flushed", "3": "deeply ashamed"},
+      "tags": {
+        "bashful": {"name": ["害羞", "被注视、夸奖或求爱时害羞"], "means": "shy under attention, praise or courtship", "fits": ["attention", "praise", "greeting", "pairing", "affection"], "intensity": [1, 2]},
+        "sheepish": {"name": ["尴尬", "小失误被看见的难为情"], "means": "embarrassed by a small mishap others saw", "fits": ["mishap", "contest_loss", "refused"], "intensity": [1, 2]},
+        "ashamed": {"name": ["羞愧", "知道自己做错或辜负了谁，后悔"], "means": "knows it did wrong or failed someone; regret", "fits": ["shame", "scolded", "mishap"], "intensity": [2, 3]}
+      }
+    },
+    "disgust": {
+      "name": ["厌恶", "嫌弃、难吃与反感"],
+      "means": "a feeling of rejection toward a taste, a smell or a thing",
+      "levels": {"1": "mild distaste", "2": "clear dislike", "3": "revulsion"},
+      "tags": {
+        "distaste": {"name": ["嫌弃", "难吃或不想要的东西"], "means": "a bad taste or a thing it does not want", "fits": ["bad_food", "meal", "illness"], "intensity": [1, 2]},
+        "revulsion": {"name": ["憎恶", "恶臭、尸体、污物或禁忌食物带来的强烈反感"], "means": "loathing: a stench, a corpse, filth, a forbidden food", "fits": ["bad_food", "dying", "illness", "toilet"], "intensity": [2, 3]}
+      }
+    },
+    "body": {
+      "name": ["生理", "身体自己在说话：睡、哈欠、口水、发冷"],
+      "means": "the body speaking for itself: sleep, hunger, cold, an urge, strain; intensity is how strongly the state holds",
+      "levels": {"1": "a light state (drowsy, peckish, chilly)", "2": "a clear state (asleep, drooling, cold)", "3": "a strong state (shivering hard, straining)", "4": "the state takes over (frozen stiff, a leak)"},
+      "tags": {
+        "sleepy": {"name": ["困倦", "犯困、打哈欠、刚睡醒"], "means": "drowsy, yawning, waking up", "fits": ["tired", "rest"], "intensity": [1, 2]},
+        "asleep": {"name": ["熟睡", "正在睡觉"], "means": "sleeping", "fits": ["tired", "rest"], "intensity": [2, 2]},
+        "craving": {"name": ["嘴馋", "饿了或闻到食物流口水"], "means": "hunger or a smell of food makes it drool", "fits": ["hunger", "treat", "meal"], "intensity": [1, 2]},
+        "chilled": {"name": ["受冻", "冷得发抖，冻僵之前的一步"], "means": "cold that makes it shiver; the step before frozen", "fits": ["cold", "storm"], "intensity": [2, 3]},
+        "frozen": {"name": ["冻僵", "冻得僵住"], "means": "frozen stiff", "fits": ["cold"], "intensity": [4, 4]},
+        "urge": {"name": ["尿意", "尿急、漏尿与解手后的放松"], "means": "a toilet urge, a leak, relief", "fits": ["toilet", "sudden"], "intensity": [2, 4]},
+        "strain": {"name": ["使劲", "身体本身的用力：分娩、重推、死撑"], "means": "the effort of the body itself: labor, a heavy push, holding on", "fits": ["birth", "work", "toilet", "danger"], "intensity": [2, 3]},
+        "unwell": {"name": ["不适", "生病、恶心、咳嗽、喷嚏"], "means": "sickness, nausea, a cough, a sneeze", "fits": ["illness", "bad_food"], "intensity": [1, 3]},
+        "exhausted": {"name": ["力竭", "用力、追赶或落水后上气不接下气"], "means": "out of breath after an effort, a chase or water", "fits": ["danger", "work", "tired"], "intensity": [2, 3]}
+      }
+    },
+    "task": {
+      "name": ["动作脸", "正在做某件事时的脸：咀嚼、舔、喝、咬"],
+      "means": "the face of an act in progress; carries no feeling of its own",
+      "levels": {"0": "the act alone", "1": "the act with effort", "2": "the act at full effort"},
+      "tags": {
+        "chew": {"name": ["咀嚼", "咀嚼或吞咽"], "means": "chewing or swallowing", "fits": ["meal", "treat"], "intensity": [0, 1]},
+        "drink": {"name": ["饮水", "喝水或舔水"], "means": "drinking or lapping", "fits": ["meal"], "intensity": [0, 0]},
+        "lick": {"name": ["舔舐", "舔东西或舔对方"], "means": "licking something or someone", "fits": ["meal", "affection", "hurt"], "intensity": [0, 0]},
+        "bite": {"name": ["捕咬", "咬住或叼住猎物"], "means": "biting or holding prey", "fits": ["work", "danger"], "intensity": [1, 2], "scope": "predator"},
+        "effort": {"name": ["专注用力", "专心地推、搬、划、落地或撑住"], "means": "a focused push, carry, paddle, landing or brace, or holding it in until the toilet", "fits": ["work", "obstacle", "danger", "birth", "toilet"], "intensity": [1, 2]},
+        "hold": {"name": ["嘴里叼着", "嘴正忙着叼东西"], "means": "the mouth is busy holding something", "fits": ["work", "meal"], "intensity": [0, 1]}
+      }
+    },
+    "vacant": {
+      "name": ["失神", "没有表情：呆滞、濒死、死亡、破碎"],
+      "means": "no expression: the mind is stunned, broken or gone",
+      "levels": {"0": "a dead body", "2": "dazed", "3": "broken", "4": "dying"},
+      "tags": {
+        "dazed": {"name": ["发懵", "挨打、受惊或配对后愣住、脸上空白"], "means": "stunned and blank after a blow, a shock or the pair state", "fits": ["hurt", "sudden", "pairing", "scolded", "loss"], "intensity": [2, 2]},
+        "broken": {"name": ["崩溃", "心智破碎：表情破碎、非油症"], "means": "the mind breaks: a shattered face, the non-yukkuri syndrome", "fits": ["loss", "illness", "danger"], "intensity": [3, 4]},
+        "dying": {"name": ["垂死", "接近死亡"], "means": "close to death", "fits": ["dying"], "intensity": [4, 4]},
+        "dead": {"name": ["死去", "遗体或遗骸"], "means": "a dead body or remains", "fits": ["dying"], "intensity": [0, 0]}
+      }
+    }
   },
   "situations": {
-    "pinned": "held down or pinned by something",
-    "held": "squeezed or pressed in a grip or against a pane",
-    "struck": "just hit",
-    "dying": "close to death",
-    "dead": "dead body, remains",
-    "stiff": "frozen stiff",
-    "cold": "shivering with cold",
-    "sleep": "asleep",
-    "spicy": "mouth burning from spicy food",
-    "syndrome": "non-yukkuri syndrome",
-    "sukkiri": "the adult pair state (sukkiri)",
-    "adult": "adult-state faces other than sukkiri"
+    "pinned": {"name": ["被按住", "被东西按住动弹不得"], "means": "held down or pinned by something"},
+    "held": {"name": ["被挤压", "被握在手里或贴在玻璃上挤着"], "means": "squeezed or pressed in a grip or against a pane"},
+    "struck": {"name": ["刚受击", "刚挨了一下"], "means": "just hit"},
+    "dying": {"name": ["濒死", "接近死亡"], "means": "close to death"},
+    "dead": {"name": ["遗体", "已经死去的身体与遗骸"], "means": "dead body, remains"},
+    "stiff": {"name": ["冻僵", "冻得僵住"], "means": "frozen stiff"},
+    "cold": {"name": ["发冷", "冷得发抖"], "means": "shivering with cold"},
+    "sleep": {"name": ["睡着", "正在睡觉"], "means": "asleep"},
+    "spicy": {"name": ["吃辣", "吃到超辣食物嘴里发烫"], "means": "mouth burning from spicy food"},
+    "syndrome": {"name": ["非油症", "非油症发作"], "means": "non-yukkuri syndrome"},
+    "sukkiri": {"name": ["素鸡立", "成体配对进行中与事后"], "means": "the adult pair state (sukkiri)"},
+    "adult": {"name": ["成年状态", "成年个体特有的状态"], "means": "adult-state faces other than sukkiri"}
+  },
+  "kinds": {
+    "standard": {"name": ["标准表情", "有预设与认可记录的标准表情"], "means": "a preset with its approval in provenance/standard-expressions.json"},
+    "derived": {"name": ["派生表情", "由其他表情的部件合成"], "means": "composed from the parts of other faces (expressions/derived/faces.py)"},
+    "adult": {"name": ["成年状态表情", "成年状态专用的表情"], "means": "a face of the adult states only"},
+    "corpse": {"name": ["遗骸表情", "按死因区分的遗骸外观"], "means": "the remains of a body, by cause of death"},
+    "domain": {"name": ["专属表情", "只给部分种族使用"], "means": "exclusive to some forms (`models`)"}
   },
   "faces": {
     "neutral": {
+      "name": ["普通", "不带情绪的默认脸"],
       "kind": "standard",
       "family": "neutral",
       "rung": 0,
@@ -48,6 +187,7 @@
       }
     },
     "open_smile": {
+      "name": ["睁眼笑", "睁着眼的轻快笑脸"],
       "kind": "standard",
       "family": "joy",
       "rung": 0.6,
@@ -58,6 +198,7 @@
       "intensity": 2
     },
     "happy": {
+      "name": ["闭眼大笑", "眯眼张嘴的开怀大笑"],
       "kind": "standard",
       "family": "joy",
       "rung": 0.9,
@@ -67,6 +208,7 @@
       "intensity": 3
     },
     "closed_smile": {
+      "name": ["闭口微笑", "闭着嘴的温和微笑"],
       "kind": "standard",
       "family": "joy",
       "rung": 0.35,
@@ -78,6 +220,7 @@
       "intensity": 1
     },
     "smug": {
+      "name": ["得意", "扬眉的得意神情"],
       "kind": "standard",
       "family": "joy",
       "rung": 0.6,
@@ -88,6 +231,7 @@
       "intensity": 2
     },
     "cry": {
+      "name": ["闭眼哭喊", "紧闭双眼张嘴大哭，泪水双帧流下"],
       "kind": "standard",
       "family": "sad",
       "rung": -1.0,
@@ -106,6 +250,7 @@
       "frame_of": "cry"
     },
     "teary": {
+      "name": ["含泪", "眼眶含泪、强忍着不哭"],
       "kind": "standard",
       "family": "sad",
       "rung": -0.6,
@@ -124,6 +269,7 @@
       "frame_of": "teary"
     },
     "drool": {
+      "name": ["闭眼流口水", "闭眼睡着流口水，口水双帧滴落"],
       "kind": "standard",
       "family": "body",
       "rung": 0,
@@ -142,6 +288,7 @@
       "frame_of": "drool"
     },
     "confused": {
+      "name": ["困惑张嘴", "不明所以、张着嘴发愣"],
       "kind": "standard",
       "family": "fear",
       "rung": 0,
@@ -151,6 +298,7 @@
       "intensity": 1
     },
     "confused_small": {
+      "name": ["困惑小嘴", "有点不安的困惑，嘴很小"],
       "kind": "standard",
       "family": "fear",
       "rung": -0.3,
@@ -162,6 +310,7 @@
       "intensity": 1
     },
     "blank_confused": {
+      "name": ["困惑白眼", "眼神失焦的茫然困惑"],
       "kind": "standard",
       "family": "fear",
       "rung": 0,
@@ -171,6 +320,7 @@
       "intensity": 1
     },
     "teary_smile": {
+      "name": ["含泪笑", "眼含泪水却笑着"],
       "kind": "standard",
       "family": "bittersweet",
       "rung": 0,
@@ -189,6 +339,7 @@
       "frame_of": "teary_smile"
     },
     "yawn": {
+      "name": ["打哈欠", "张大嘴打哈欠，眼角带泪"],
       "kind": "standard",
       "family": "body",
       "rung": 0,
@@ -214,6 +365,7 @@
       "frame_of": "yawn"
     },
     "sleep": {
+      "name": ["睡眠", "闭眼熟睡"],
       "kind": "standard",
       "family": "body",
       "situation": "sleep",
@@ -232,6 +384,7 @@
       "frame_of": "sleep"
     },
     "teary_sleep": {
+      "name": ["含泪睡眠", "带着泪睡着"],
       "kind": "standard",
       "family": "body",
       "situation": "sleep",
@@ -259,6 +412,7 @@
       "frame_of": "teary_sleep"
     },
     "squeezed_frown": {
+      "name": ["挤眼哭丧", "挤着眼、嘴角下垂的哭丧脸"],
       "kind": "standard",
       "family": "sad",
       "rung": -0.8,
@@ -277,6 +431,7 @@
       "frame_of": "squeezed_frown"
     },
     "waking": {
+      "name": ["刚睡醒", "半睁眼的迷糊醒来"],
       "kind": "standard",
       "family": "body",
       "rung": 0,
@@ -294,6 +449,7 @@
       }
     },
     "puff": {
+      "name": ["闭眼噗咕", "闭眼鼓起脸颊生闷气"],
       "kind": "standard",
       "family": "anger",
       "rung": -0.4,
@@ -312,6 +468,7 @@
       }
     },
     "angry": {
+      "name": ["生气", "皱眉瞪眼"],
       "kind": "standard",
       "family": "anger",
       "rung": -0.5,
@@ -321,6 +478,7 @@
       "intensity": 2
     },
     "puff_open": {
+      "name": ["睁眼噗咕", "睁着眼鼓腮瞪人"],
       "kind": "standard",
       "family": "anger",
       "rung": -0.4,
@@ -331,6 +489,7 @@
       "intensity": 3
     },
     "puff_teary": {
+      "name": ["含泪噗咕", "含着泪鼓腮硬撑"],
       "kind": "standard",
       "family": "sad",
       "rung": -0.8,
@@ -341,6 +500,7 @@
       "intensity": 3
     },
     "surprise": {
+      "name": ["吃惊睁眼", "瞪圆眼睛的吃惊"],
       "kind": "standard",
       "family": "fear",
       "rung": -0.3,
@@ -351,6 +511,7 @@
       "intensity": 3
     },
     "look_down": {
+      "name": ["低头困惑", "低头看着下方不知所措"],
       "kind": "standard",
       "family": "fear",
       "rung": 0,
@@ -361,6 +522,7 @@
       "intensity": 1
     },
     "pin_cry": {
+      "name": ["灰瞳哭喊", "被按住时瞳孔发灰地哭喊"],
       "kind": "standard",
       "family": "sad",
       "situation": "pinned",
@@ -381,6 +543,7 @@
       "frame_of": "pin_cry"
     },
     "tongue_cry": {
+      "name": ["灰瞳伸舌哭喊", "被按住时伸着舌头哭喊"],
       "kind": "standard",
       "family": "sad",
       "situation": "syndrome",
@@ -410,6 +573,7 @@
       "frame_of": "tongue_cry"
     },
     "dead_tongue": {
+      "name": ["失神垂舌", "死去时舌头垂出"],
       "kind": "standard",
       "family": "vacant",
       "situation": "dead",
@@ -429,6 +593,7 @@
       }
     },
     "blank_cry": {
+      "name": ["白眼哭喊", "翻着白眼嚎哭"],
       "kind": "standard",
       "family": "sad",
       "rung": -1.0,
@@ -456,6 +621,7 @@
       "frame_of": "blank_cry"
     },
     "squeezed_cry_tears": {
+      "name": ["挤眼喊叫含泪", "挤眼张嘴喊叫，眼里带泪"],
       "kind": "standard",
       "family": "sad",
       "rung": -0.8,
@@ -475,6 +641,7 @@
       }
     },
     "teary_pant": {
+      "name": ["含泪喘嘴", "含泪张嘴喘气"],
       "kind": "standard",
       "family": "sad",
       "rung": -0.6,
@@ -493,6 +660,7 @@
       "frame_of": "teary_pant"
     },
     "dull": {
+      "name": ["呆滞半垂", "半垂眼皮的无高光放空，无腮红小平嘴"],
       "kind": "standard",
       "family": "vacant",
       "rung": 0,
@@ -502,6 +670,7 @@
       "intensity": 2
     },
     "flushed_smile": {
+      "name": ["潮红闭眼笑", "脸红闭眼的害羞笑"],
       "kind": "standard",
       "family": "joy",
       "rung": 0,
@@ -513,6 +682,7 @@
       "intensity": 3
     },
     "flushed_tongue": {
+      "name": ["潮红闭眼伸舌", "脸红闭眼吐着舌头"],
       "kind": "standard",
       "family": "joy",
       "rung": 0,
@@ -523,6 +693,7 @@
       "intensity": 3
     },
     "teary_tongue": {
+      "name": ["含泪伸舌", "含泪吐着舌头"],
       "kind": "standard",
       "family": "sad",
       "situation": "spicy",
@@ -541,6 +712,7 @@
       "frame_of": "teary_tongue"
     },
     "endure": {
+      "name": ["白眼忍耐", "咬牙忍住、眼睛上翻"],
       "kind": "standard",
       "family": "sad",
       "rung": 0,
@@ -559,6 +731,7 @@
       }
     },
     "horrified": {
+      "name": ["嫌恶惊惧", "又怕又嫌恶地往后缩"],
       "kind": "standard",
       "family": "fear",
       "rung": -0.8,
@@ -586,6 +759,7 @@
       "frame_of": "horrified"
     },
     "side_teary": {
+      "name": ["垂眼哭丧", "眼睛斜垂、含泪委屈"],
       "kind": "standard",
       "family": "sad",
       "rung": -0.3,
@@ -605,6 +779,7 @@
       "frame_of": "side_teary"
     },
     "down_angry": {
+      "name": ["低头生气", "低着头闷闷地生气"],
       "kind": "standard",
       "family": "anger",
       "rung": -0.3,
@@ -622,6 +797,7 @@
       }
     },
     "dry_dead": {
+      "name": ["干枯失神", "干枯而死的遗体脸"],
       "kind": "standard",
       "family": "vacant",
       "situation": "dead",
@@ -641,6 +817,7 @@
       }
     },
     "squashed": {
+      "name": ["压扁失神", "被压扁的遗体脸"],
       "kind": "standard",
       "family": "vacant",
       "situation": "dead",
@@ -652,6 +829,7 @@
       "intensity": 0
     },
     "teary_frown": {
+      "name": ["睁眼哭丧", "睁眼含泪、嘴角下垂"],
       "kind": "standard",
       "family": "sad",
       "rung": -0.6,
@@ -670,6 +848,7 @@
       "frame_of": "teary_frown"
     },
     "open_drool": {
+      "name": ["睁眼流口水", "睁着眼流口水，馋或发呆"],
       "kind": "standard",
       "family": "body",
       "rung": 0,
@@ -687,6 +866,7 @@
       "frame_of": "open_drool"
     },
     "landing": {
+      "name": ["挤眼抿嘴", "落地或用力时挤眼抿嘴"],
       "kind": "standard",
       "family": "sad",
       "rung": 0,
@@ -696,6 +876,7 @@
       "intensity": 2
     },
     "open_cry": {
+      "name": ["睁眼哭喊", "睁着眼张嘴大哭"],
       "kind": "standard",
       "family": "sad",
       "rung": -1.0,
@@ -716,6 +897,7 @@
       "frame_of": "open_cry"
     },
     "pursed": {
+      "name": ["睁眼抿嘴", "睁眼抿嘴，憋着或叼着东西"],
       "kind": "standard",
       "family": "task",
       "rung": 0,
@@ -734,6 +916,7 @@
       }
     },
     "chewing": {
+      "name": ["咀嚼张嘴", "咀嚼中张嘴的一拍"],
       "kind": "standard",
       "family": "task",
       "rung": 0,
@@ -751,6 +934,7 @@
       }
     },
     "bad_taste_small": {
+      "name": ["难吃缩嘴", "吃到难吃的东西缩起嘴"],
       "kind": "standard",
       "family": "disgust",
       "rung": 0,
@@ -768,6 +952,7 @@
       }
     },
     "bad_taste_closed": {
+      "name": ["难吃闭嘴", "难吃得闭眼闭嘴硬咽"],
       "kind": "standard",
       "family": "disgust",
       "rung": 0,
@@ -785,6 +970,7 @@
       }
     },
     "angry_stare": {
+      "name": ["不满凝视", "不满地盯着对方"],
       "kind": "standard",
       "family": "anger",
       "rung": -0.5,
@@ -794,6 +980,7 @@
       "intensity": 3
     },
     "blank_happy": {
+      "name": ["白眼张嘴", "翻白眼张嘴的空洞笑"],
       "kind": "standard",
       "family": "vacant",
       "rung": 0,
@@ -812,6 +999,7 @@
       }
     },
     "cold": {
+      "name": ["寒冷发颤", "冻得发抖、牙齿打颤"],
       "kind": "standard",
       "family": "body",
       "situation": "cold",
@@ -838,6 +1026,7 @@
       "frame_of": "cold"
     },
     "pressed_teary": {
+      "name": ["挤脸含泪", "脸被挤压时含泪"],
       "kind": "standard",
       "family": "sad",
       "situation": "held",
@@ -857,6 +1046,7 @@
       }
     },
     "pressed_cry": {
+      "name": ["挤脸哭喊", "脸被挤压时哭喊"],
       "kind": "standard",
       "family": "sad",
       "situation": "held",
@@ -877,6 +1067,7 @@
       }
     },
     "licking": {
+      "name": ["闭眼吐舌", "闭眼伸舌舔东西"],
       "kind": "standard",
       "family": "task",
       "rung": 0,
@@ -895,6 +1086,7 @@
       }
     },
     "dying": {
+      "name": ["垂瞳含泪", "濒死时瞳孔下垂、含着泪"],
       "kind": "standard",
       "family": "vacant",
       "situation": "dying",
@@ -922,6 +1114,7 @@
       "frame_of": "dying"
     },
     "old_dead": {
+      "name": ["闭眼平嘴", "安详死去的遗体脸"],
       "kind": "standard",
       "family": "vacant",
       "situation": "dead",
@@ -940,6 +1133,7 @@
       }
     },
     "dying_blank": {
+      "name": ["白眼喘嘴", "濒死时翻白眼张嘴喘"],
       "kind": "standard",
       "family": "vacant",
       "situation": "dying",
@@ -959,6 +1153,7 @@
       }
     },
     "dying_closed": {
+      "name": ["虚弱闭眼", "虚弱到睁不开眼"],
       "kind": "standard",
       "family": "vacant",
       "situation": "dying",
@@ -986,6 +1181,7 @@
       "frame_of": "dying_closed"
     },
     "satisfied": {
+      "name": ["满足闭眼", "吃饱或做完后满足地闭眼"],
       "kind": "standard",
       "family": "joy",
       "rung": 0.3,
@@ -995,6 +1191,7 @@
       "intensity": 1
     },
     "blank_frown": {
+      "name": ["白眼哭丧", "眼神空洞、嘴角下垂"],
       "kind": "standard",
       "family": "sad",
       "rung": -0.5,
@@ -1005,6 +1202,7 @@
       "intensity": 2
     },
     "impact": {
+      "name": ["受击挤眼", "刚挨打时挤紧眼睛"],
       "kind": "standard",
       "family": "anger",
       "rung": 0,
@@ -1014,6 +1212,7 @@
       "intensity": 3
     },
     "impact_teary": {
+      "name": ["受击挤眼含泪", "刚挨打时挤眼含泪"],
       "kind": "standard",
       "family": "sad",
       "situation": "struck",
@@ -1033,6 +1232,7 @@
       }
     },
     "flick_dull": {
+      "name": ["受击失神", "被弹了一下后眼神发直"],
       "kind": "standard",
       "family": "vacant",
       "situation": "struck",
@@ -1043,6 +1243,7 @@
       "intensity": 2
     },
     "sleepy": {
+      "name": ["困倦", "眼皮打架"],
       "kind": "standard",
       "family": "body",
       "rung": 0,
@@ -1060,6 +1261,7 @@
       }
     },
     "sukkiri_squeeze": {
+      "name": ["潮红挤眼喊", "配对中脸红挤眼喊"],
       "kind": "standard",
       "family": "sad",
       "situation": "sukkiri",
@@ -1083,6 +1285,7 @@
       }
     },
     "sukkiri_dazed": {
+      "name": ["事后失神", "配对后神情恍惚"],
       "kind": "standard",
       "family": "vacant",
       "situation": "sukkiri",
@@ -1104,6 +1307,7 @@
       }
     },
     "sukkiri_smug": {
+      "name": ["潮红得意", "配对后脸红得意"],
       "kind": "standard",
       "family": "joy",
       "situation": "sukkiri",
@@ -1117,6 +1321,7 @@
       }
     },
     "sukkiri_grin": {
+      "name": ["翻白眼咧嘴笑", "配对中翻着白眼咧嘴"],
       "kind": "standard",
       "family": "joy",
       "situation": "sukkiri",
@@ -1130,6 +1335,7 @@
       }
     },
     "sukkiri_manic": {
+      "name": ["癫狂咧嘴笑", "癫狂地咧嘴大笑"],
       "kind": "standard",
       "family": "joy",
       "situation": "sukkiri",
@@ -1151,6 +1357,7 @@
       }
     },
     "sukkiri_tender": {
+      "name": ["温柔满足", "配对后温柔满足"],
       "kind": "standard",
       "family": "joy",
       "situation": "sukkiri",
@@ -1165,6 +1372,7 @@
       }
     },
     "sneer": {
+      "name": ["嘲讽", "斜眼嘲讽"],
       "kind": "standard",
       "family": "anger",
       "rung": 0,
@@ -1182,6 +1390,7 @@
       }
     },
     "envy": {
+      "name": ["眼红", "嫉妒地盯着"],
       "kind": "standard",
       "family": "anger",
       "rung": 0,
@@ -1191,6 +1400,7 @@
       "intensity": 2
     },
     "hmph": {
+      "name": ["撇嘴不理", "撇嘴扭头不理人"],
       "kind": "standard",
       "family": "anger",
       "rung": -0.3,
@@ -1200,6 +1410,7 @@
       "intensity": 1
     },
     "ashamed": {
+      "name": ["羞愧", "做错事后的羞愧"],
       "kind": "standard",
       "family": "shy",
       "rung": -0.3,
@@ -1217,6 +1428,7 @@
       }
     },
     "sparkle": {
+      "name": ["闪亮眼", "眼里放光的期待与狂喜"],
       "kind": "standard",
       "family": "joy",
       "rung": 0.9,
@@ -1227,6 +1439,7 @@
       "intensity": 4
     },
     "drink_lap": {
+      "name": ["饮水舔舐", "伸舌舔水"],
       "kind": "standard",
       "family": "task",
       "rung": 0,
@@ -1244,6 +1457,7 @@
       }
     },
     "thinking": {
+      "name": ["思考", "歪着头想事情"],
       "kind": "standard",
       "family": "neutral",
       "rung": 0,
@@ -1253,6 +1467,7 @@
       "intensity": 1
     },
     "shy_peek": {
+      "name": ["害羞偷看", "害羞地偷瞄"],
       "kind": "standard",
       "family": "shy",
       "rung": 0,
@@ -1270,6 +1485,7 @@
       }
     },
     "distaste_grimace": {
+      "name": ["嫌难吃皱脸", "皱起脸嫌难吃"],
       "kind": "standard",
       "family": "disgust",
       "rung": 0,
@@ -1287,6 +1503,7 @@
       }
     },
     "distaste_bleh": {
+      "name": ["嫌难吃摇头", "嫌难吃地吐舌摇头"],
       "kind": "standard",
       "family": "disgust",
       "rung": 0,
@@ -1304,6 +1521,7 @@
       }
     },
     "distaste": {
+      "name": ["轻度嫌弃", "微微嫌弃"],
       "kind": "standard",
       "family": "disgust",
       "rung": 0,
@@ -1321,6 +1539,7 @@
       }
     },
     "frozen": {
+      "name": ["冻僵", "冻僵定格"],
       "kind": "standard",
       "family": "body",
       "situation": "stiff",
@@ -1339,6 +1558,7 @@
       }
     },
     "glazed_teary": {
+      "name": ["失神含泪", "眼神发直、含着泪"],
       "kind": "standard",
       "family": "sad",
       "situation": "syndrome",
@@ -1357,6 +1577,7 @@
       "frame_of": "glazed_teary"
     },
     "non_yukkuri_rave": {
+      "name": ["失神发狂", "非油症发作时的狂乱"],
       "kind": "standard",
       "family": "vacant",
       "situation": "syndrome",
@@ -1367,6 +1588,7 @@
       "intensity": 3
     },
     "hollow_smile": {
+      "name": ["失神微笑", "眼睛失去高光却带着微笑，用于非油症与受重冲击后的精神失常癫狂"],
       "kind": "standard",
       "family": "vacant",
       "rung": 0,
@@ -1377,6 +1599,7 @@
       "intensity": 3
     },
     "mouth_full": {
+      "name": ["含食鼓腮", "平静睁眼配单侧鼓腮圆弧平嘴，嘴里含满食物"],
       "kind": "standard",
       "family": "task",
       "rung": 0,
@@ -1386,6 +1609,7 @@
       "intensity": 0
     },
     "mouth_full_worried": {
+      "name": ["焦急含食", "瞪大眼、眉心抬高，含着孩子或食物逃跑时嘴角绷紧下垂"],
       "kind": "standard",
       "family": "task",
       "rung": 0,
@@ -1396,6 +1620,7 @@
       "intensity": 0
     },
     "crooked_sneer": {
+      "name": ["歪嘴冷笑", "斜眼睨人，单侧嘴角上挑，带着挑衅的轻蔑"],
       "kind": "standard",
       "family": "anger",
       "rung": 0,
@@ -1407,6 +1632,7 @@
       "intensity": 2
     },
     "snarl": {
+      "name": ["怒目低吼", "压低眼角逼视，嘴角扯向一侧，低吼威吓"],
       "kind": "standard",
       "family": "anger",
       "rung": -0.3,
@@ -1419,6 +1645,7 @@
       "intensity": 3
     },
     "braced_glare": {
+      "name": ["强撑凶相", "瞪眼强装凶悍，绷紧的嘴唇在一侧微微打颤"],
       "kind": "standard",
       "family": "anger",
       "rung": -0.2,
@@ -1434,6 +1661,7 @@
       "builder": "standards/yukkuri-library/expressions/derived/faces.py"
     },
     "squeezed_sob": {
+      "name": ["挤眼抽泣", "挤眼落泪，张嘴抽泣"],
       "kind": "derived",
       "family": "sad",
       "rung": -0.8,
@@ -1443,6 +1671,7 @@
       "builder": "standards/yukkuri-library/expressions/derived/faces.py"
     },
     "afraid": {
+      "name": ["害怕", "受惊张嘴，随后闭嘴发颤"],
       "frame_ticks": [10, 10],
       "hold_last": true,
       "open_mouth": true,
@@ -1483,6 +1712,7 @@
       "intensity": 2
     },
     "sad": {
+      "name": ["伤心", "垂下眼睑，嘴角微垂，无泪"],
       "kind": "derived",
       "family": "sad",
       "rung": 0,
@@ -1519,6 +1749,7 @@
       "intensity": 2
     },
     "leak_flow": {
+      "name": ["漏尿中", "脸红睁大湿眼、张嘴吐舌，身前一道尿线"],
       "kind": "derived",
       "family": "body",
       "rung": 0,
@@ -1555,6 +1786,7 @@
       "intensity": 4
     },
     "leak_startle": {
+      "name": ["漏尿受惊", "受惊瞬间脸红睁大湿眼、小圆嘴，漏出第一股"],
       "kind": "derived",
       "family": "fear",
       "rung": 0,
@@ -1592,6 +1824,7 @@
       "intensity": 3
     },
     "alice_agitated": {
+      "name": ["焦躁", "成年状态下焦躁不安，旧美术保留"],
       "kind": "adult",
       "family": "fear",
       "situation": "adult",
@@ -1610,6 +1843,7 @@
       }
     },
     "state_recover": {
+      "name": ["平复", "成年状态过后平复下来"],
       "kind": "adult",
       "family": "neutral",
       "situation": "adult",
@@ -1629,6 +1863,7 @@
       }
     },
     "biting": {
+      "name": ["张口捕咬", "捕食种张口咬住猎物"],
       "kind": "domain",
       "family": "task",
       "rung": 0,
@@ -1645,6 +1880,7 @@
       }
     },
     "remains_burned": {
+      "name": ["烧焦遗骸", "被烧死的遗骸"],
       "kind": "corpse",
       "family": "vacant",
       "situation": "dead",
@@ -1669,6 +1905,7 @@
       "intensity": 0
     },
     "remains_crushed": {
+      "name": ["压碎遗骸", "被压碎的遗骸"],
       "kind": "corpse",
       "family": "vacant",
       "situation": "dead",
@@ -1693,6 +1930,7 @@
       "intensity": 0
     },
     "remains_dissolving": {
+      "name": ["溶化遗骸", "泡水溶化中的遗骸"],
       "kind": "corpse",
       "family": "vacant",
       "situation": "dead",
@@ -1717,6 +1955,7 @@
       "intensity": 0
     },
     "remains_drowned": {
+      "name": ["溺死遗骸", "溺死的遗骸"],
       "kind": "corpse",
       "family": "vacant",
       "situation": "dead",
@@ -1741,6 +1980,7 @@
       "intensity": 0
     },
     "remains_frozen": {
+      "name": ["冻死遗骸", "冻死的遗骸"],
       "kind": "corpse",
       "family": "vacant",
       "situation": "dead",
@@ -1765,6 +2005,7 @@
       "intensity": 0
     },
     "remains_natural": {
+      "name": ["寿终遗骸", "自然老死的遗骸"],
       "kind": "corpse",
       "family": "vacant",
       "situation": "dead",
@@ -1789,6 +2030,7 @@
       "intensity": 0
     },
     "remains_sick": {
+      "name": ["病死遗骸", "病死的遗骸"],
       "kind": "corpse",
       "family": "vacant",
       "situation": "dead",
@@ -1813,6 +2055,7 @@
       "intensity": 0
     },
     "remains_starved": {
+      "name": ["饿死遗骸", "饿死的遗骸"],
       "kind": "corpse",
       "family": "vacant",
       "situation": "dead",
@@ -1837,6 +2080,7 @@
       "intensity": 0
     },
     "remains_violent": {
+      "name": ["横死遗骸", "被打死的遗骸"],
       "kind": "corpse",
       "family": "vacant",
       "situation": "dead",

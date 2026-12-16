@@ -46,7 +46,6 @@ FACE_LAYER_SOURCES = ('src/main/resources/assets/mcyukkuri/yukkuri/', 'src/main/
                       'scripts/check_face_layers.py')
 # The face-part standard reads the preset sources, the palette they are checked against and the runtime atlases.
 FACE_PARTS_SOURCES = ('standards/yukkuri-library/expressions/', 'standards/yukkuri-library/tools/face_palette.py',
-                      'standards/yukkuri-library/presentation/emotions.json',
                       'src/main/resources/assets/mcyukkuri/textures/entity/', 'src/main/resources/assets/mcyukkuri/yukkuri/',
                       'scripts/check_face_parts.py', 'scripts/face_parts_allow.json')
 # Exported runtime data the pure Java unit tests load from their classpath; a change must rerun them (the MomentTest
@@ -87,8 +86,8 @@ EXPORT_SOURCES = ('standards/', 'art/', 'wiki/hakkei-reference/', 'wiki/art-refe
 ASSET_INDEX_SOURCES = ('standards/yukkuri-library/presentation/', 'standards/yukkuri-library/expressions/registry.json',
                        'standards/yukkuri-library/motions/variants/lore/recipe.json', 'standards/yukkuri-library/motions/tiers.json',
                        'src/main/resources/assets/mcyukkuri/yukkuri/', 'src/main/resources/assets/mcyukkuri/yukkuri_presentation/',
-                       'src/main/resources/assets/mcyukkuri/textures/emote/emotes.json', 'scripts/asset_index.py',
-                       'scripts/build_player_entries.py', 'scripts/museum_scenarios.py')
+                       'src/main/resources/assets/mcyukkuri/textures/emote/emotes.json', 'standards/yukkuri-library/emotes/emotes.py',
+                       'scripts/asset_index.py', 'scripts/build_player_entries.py', 'scripts/museum_scenarios.py')
 STEM_GROWTH_SOURCES = ('art/props/family-life/', 'standards/yukkuri-v1/components/common/stem.json',
                        'standards/yukkuri-v1/profiles/growth.json', 'standards/yukkuri-library/drafts/remains/recipe.json',
                        'standards/yukkuri-library/interactions/marisa-hat-vessel/geometry.json')
@@ -146,7 +145,8 @@ GATES = (
     Gate('braid-sweep', BRAID_SWEEP_SOURCES, ('{py}', 'scripts/motion_braid_sweep.py', '--check'), 'both',
          'the generated Marisa braid sweep matches its model, motion-correction and placement-fit inputs'),
     Gate('asset-index', ASSET_INDEX_SOURCES, ('{py}', 'scripts/asset_index.py', '--check'), 'land',
-         'every face, clip, presentation row, entry and showcase is named once in names.json with no dangling reference',
+         'every face, clip, presentation row, entry, showcase and vocabulary id carries its one Chinese name beside its definition, '
+         'names are unique per kind, and the index has no dangling reference',
          ignore=('**/*.md',)),
     Gate('library-validation', ('standards/yukkuri-library/',), ('{py}', 'standards/yukkuri-library/validate.py', '--check'), 'land',
          'library source reuse, reference-only composition, coverage and character atlas bindings',

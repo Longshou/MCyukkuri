@@ -1,7 +1,8 @@
 """The classification layer of assembled presentation, shared by check_presentation.py and export_moments.py (presentation/README.md,
-组装模型). Pure reads: the vocabulary (presentation/emotions.json), the transition rules (presentation/transitions.json), the faces'
-tags and intensity (expressions/registry.json), the clips' fit (motions/tiers.json) and the performance entries' cause
-(presentation/moments.json). Every finding is a string that names its ids.
+组装模型). Pure reads: the vocabulary (the emotion families and their meaning tags of expressions/registry.json `families`, the
+rest in presentation/emotions.json), the transition rules (presentation/transitions.json), the faces' tags and intensity
+(expressions/registry.json), the clips' fit (motions/tiers.json) and the performance entries' cause (presentation/moments.json).
+Every finding is a string that names its ids.
 """
 import json
 import re
@@ -29,7 +30,8 @@ def read(path):
 
 @lru_cache(None)
 def vocabulary():
-    return read(VOCABULARY)
+    """presentation/emotions.json with the face registry's `families`: each family's meaning tags sit beside the faces that carry them."""
+    return {**read(VOCABULARY), 'families': read(LIB/'expressions/registry.json')['families']}
 
 
 @lru_cache(None)

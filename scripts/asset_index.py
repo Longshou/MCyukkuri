@@ -1,13 +1,14 @@
 """The asset index: every face, clip, presentation row and their small atoms (family, situation, hold, cue, capability tag, coverage
 tier) with one Chinese name, both-direction relations, uniform pictures and artist worklists. Read-only over the sources.
 
-    <py> scripts/asset_index.py --check            # names complete and unique, no dangling reference; exit 1 on a problem
+    <py> scripts/asset_index.py --check            # every id named, names unique, no dangling reference; exit 1 on a problem
     <py> scripts/asset_index.py --report           # counts and worklist sizes
     <py> scripts/asset_index.py --render [--force] # draw missing or stale pictures into <previews>/wiki/media/index/
     <py> scripts/asset_index.py --json FILE        # write the index JSON (the wiki build writes <previews>/wiki/data/asset-index.json)
 
-Only the names are hand-written: `standards/yukkuri-library/presentation/names.json` (`kind -> id -> [name, description]`). Everything
-else is derived at build time from the face registry, the clip data of the runtime models and the lore recipe, the presentation data
+Only the names are hand-written, each beside the id it names as `name: [name, description]` (presentation/README.md 命名; the
+`names()` sources below). Everything else is derived at build time from the face registry, the clip data of the runtime models and
+the lore recipe, the presentation data
 (`moments.json`, `holds.json`, `coverage.json`, `expressions.json`), the emote table, a text scan of the Java sources (reaction calls,
 face literals, `YukkuriAction` uses, `Performances.play`) and the museum scenarios (log fields their smoke expectations name).
 Pages: `wiki_assets.py` renders the expression / motion / performance parts of the wiki from the same dict.
@@ -32,13 +33,47 @@ import presentation_atoms_data as P
 ROOT = D.ROOT
 LIB = D.LIB
 ASSETS = D.ASSETS
-NAMES = LIB/'presentation/names.json'
 PRESENTATION = ASSETS/'yukkuri_presentation'
 
-# Kinds named in the table. Vocabulary kinds first, then the assets.
+# Kinds named in the index. Vocabulary kinds first, then the assets.
 VOCAB = ('kind', 'family', 'situation', 'face_kind', 'motion_family', 'motion_tier', 'row_kind', 'hold', 'cue', 'tag', 'tier',
          'emotion_tag', 'cause', 'intensity', 'scope', 'motion_fit')
 ASSET_KINDS = ('face', 'clip', 'row', 'entry', 'showcase')
+# The vocabulary this index defines itself: the kinds, the row kinds it derives (build) and its fallback motion family and tier for a
+# clip the motion catalogue gives none.
+KIND_NAMES = {
+    'face': ('表情', '一张脸：眼、眉、嘴、泪与腮红的组合，双帧脸的第二帧随第一帧'),
+    'clip': ('动作片段', '一段身体动作，长度、循环与标记点由片段数据给出'),
+    'row': ('演出行', '把动作片段、节奏、表情时间线与提示排成步骤的一段演出'),
+    'entry': ('演出入口', '代码请求的语义编号，按当时的事实选出一条演出行'),
+    'showcase': ('放映室组合', '只在放映室里组合播放的演示，不是游戏数据行'),
+    'family': ('情绪族', '一张脸表达的情绪大类'),
+    'situation': ('身体情境', '只有身体处在某种处境时才显示的脸'),
+    'face_kind': ('表情来源', '表情是标准认可、派生合成、成年状态、遗骸还是种族专属'),
+    'motion_family': ('动作族', '动作片段按用途分的大类'),
+    'motion_tier': ('动作分级', '基本、组合、专用或未分级'),
+    'row_kind': ('演出行类别', '演出行由谁请求：行为、反应、群体、身体状态、入口或兜底'),
+    'hold': ('停留档', '演出脸停留多久的三档范围'),
+    'cue': ('提示符号', '头顶出现的情绪符号'),
+    'tag': ('能力标签', '片段要求的身体结构或身份，决定哪些形态能做'),
+    'tier': ('覆盖级', '某类形态要能直接播放哪些演出'),
+    'emotion_tag': ('含义标签', '情绪族内更细的情绪含义，写明适合哪些起因'),
+    'cause': ('起因', '个体此刻遇到了什么，含义标签按它判断是否贴切'),
+    'intensity': ('强度', '情绪有多强的五级刻度，与好受程度的梯子档位分开'),
+    'scope': ('专属范围', '表情或动作只给哪些形态、成长阶段、行为或性格使用'),
+    'motion_fit': ('动作情绪适配', '一段动作能承载哪些情绪与强度'),
+}
+ROW_KIND_NAMES = {
+    'behavior': ('行为演出', '某个行为进行中时播放'),
+    'reaction': ('反应演出', '对白事件触发的短反应'),
+    'group': ('群体演出', '两只以上个体一起做'),
+    'condition': ('状态演出', '身体状态成立时优先显示'),
+    'entry': ('入口选用', '由演出入口按事实选中'),
+    'family': ('族默认', '情绪族的默认演出，回退链的落点'),
+    'fallback': ('兜底', '找不到演出时的最后兜底'),
+    'standalone': ('独立演出', '由代码或放映室直接点名'),
+}
+FALLBACK_NAMES = dict(motion_family={'other': ('未分类', '分级表没有登记用途的运行片段')}, motion_tier={'runtime': ('未分级', '运行模型里有、分级表未登记')})
 REFERENCE_FORMS = ('reimu', 'marisa', 'alice', 'patchouli', 'chen', 'myon', 'flandre', 'remilia')
 LATIN = re.compile(r'[A-Za-z]')
 # Log fields that name a presentation id in a scenario's smoke expectations or notes.
@@ -49,10 +84,38 @@ def read(path):
     return json.loads(Path(path).read_text(encoding='utf-8'))
 
 
+def named(rows):
+    """{id: (name, description)} of the definitions in `rows` that carry a `name`."""
+    return {i: tuple(row['name']) for i, row in rows.items() if 'name' in row}
+
+
 @lru_cache(None)
 def names():
-    """{kind: {id: (name, description)}} from the name table."""
-    return {kind: {i: tuple(v) for i, v in rows.items()} for kind, rows in read(NAMES).items() if kind not in ('format', 'note')}
+    """{kind: {id: (name, description)}}, each read beside its definition: the face registry (faces, families and their meaning
+    tags, situations, kinds), motions/tiers.json (clips and the runtime-only clips, families, tiers, capability groups),
+    moments.json (rows, entries), holds.json, coverage.json, emotions.json (causes, intensity, scopes, fit classes), the emote
+    source and the showcase table of build_player_entries.py."""
+    import runpy
+    import build_player_entries
+    reg = read(LIB/'expressions/registry.json')
+    tiers = read(LIB/'motions/tiers.json')
+    vocab = read(LIB/'presentation/emotions.json')
+    moments = D.moments()
+    scopes = vocab['scopes']
+    icons = runpy.run_path(str(LIB/'emotes/emotes.py'))['ICONS']
+    return dict(kind=dict(KIND_NAMES), row_kind=dict(ROW_KIND_NAMES),
+                face=named({f: row for f, row in reg['faces'].items() if not row.get('frame_of')}), family=named(reg['families']),
+                emotion_tag={t: v for spec in reg['families'].values() for t, v in named(spec['tags']).items()},
+                situation=named(reg['situations']), face_kind=named(reg['kinds']),
+                clip=named(tiers['clips']) | named(tiers['runtime_clips']),
+                motion_family=named(tiers['families']) | FALLBACK_NAMES['motion_family'],
+                motion_tier=named(tiers['tier_rule']) | FALLBACK_NAMES['motion_tier'], tag=named(tiers['groups']),
+                row=named(moments['moments']), entry=named(moments['performances']),
+                hold=named(read(LIB/'presentation/holds.json')['tiers']), tier=named(read(LIB/'presentation/coverage.json')['tiers']),
+                cause=named(vocab['causes']), intensity=named(vocab['intensity']),
+                scope=named(scopes['forms']) | named(scopes['stage']) | named(scopes['temper']),
+                motion_fit=named(vocab['motion_fit']['classes']), cue={i['id']: tuple(i['name']) for i in icons},
+                showcase=dict(build_player_entries.SHOWCASES))
 
 
 def name_of(kind, ident):
@@ -523,10 +586,10 @@ def worklists(ix):
 
 
 def emotion_vocab_ids(kind):
-    """The ids of a kind of the emotion vocabulary (presentation/emotions.json)."""
+    """The ids of a kind of the emotion vocabulary (the registry's families and their tags, presentation/emotions.json)."""
     doc = read(LIB/'presentation/emotions.json')
     if kind == 'emotion_tag':
-        return {t for f in doc['families'].values() for t in f['tags']}
+        return {t for f in read(LIB/'expressions/registry.json')['families'].values() for t in f['tags']}
     if kind == 'cause':
         return set(doc['causes'])
     if kind == 'intensity':
@@ -601,16 +664,16 @@ def counts(ix):
 
 def name_problems(ix):
     """Missing names, stale ids, Latin letters and duplicate names within a kind."""
-    found = [f'{u["kind"]} {u["id"]}: no name or no description in names.json' for u in ix['worklists']['unnamed']]
+    found = [f'{u["kind"]} {u["id"]}: no name or no description beside its definition' for u in ix['worklists']['unnamed']]
     live = dict(face=set(ix['faces']), clip=set(ix['clips']), row=set(ix['rows']), entry=set(ix['entries']), showcase=set(ix['showcases']))
     for kind in VOCAB:
         live[kind] = vocab_ids(ix, kind)
     for kind, table in names().items():
         if kind not in live:
-            found.append(f'names.json: unknown kind {kind!r}')
+            found.append(f'names: unknown kind {kind!r}')
             continue
         for i in sorted(set(table) - live[kind]):
-            found.append(f'{kind} {i}: named in names.json but no such id (stale)')
+            found.append(f'{kind} {i}: named but no such id (stale)')
         seen = defaultdict(list)
         for i, (name, desc) in table.items():
             if LATIN.search(name):
