@@ -270,7 +270,8 @@ final class PlayAboard implements Intent {
         int boldness = body.life().personality().boldness();
         if ("thunder".equals(cause)) {
             String face = ThunderFear.hideFace(boldness), line = ThunderFear.hideLine(boldness);
-            body.forceReaction(face, line, FaceRules.Tier.LONG);
+            // Only the startle has its own face. The fright course shows the peak and easing while the child stays tucked.
+            body.forceReaction(face, line, FaceRules.Tier.SHORT);
             body.beat("thunder_hide", line);
             hideEvent = line;
         } else if ("rain".equals(cause)) {
