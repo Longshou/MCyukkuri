@@ -17,6 +17,7 @@ import io.github.longshou.mcyukkuri.entity.RemainsEntity;
 import io.github.longshou.mcyukkuri.rare.MyonLife;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.life.PlacedDollEntity;
+import io.github.longshou.mcyukkuri.play.RollingToyEntity;
 import io.github.longshou.mcyukkuri.social.PlacedTreasureEntity;
 import java.util.EnumMap;
 import java.util.Map;
@@ -40,6 +41,11 @@ public final class ModEntities {
             TYPES.register("placed_treasure", () -> EntityType.Builder.<PlacedTreasureEntity>of(
                     PlacedTreasureEntity::new, MobCategory.MISC)
                     .sized(.45f, .12f).clientTrackingRange(8).updateInterval(20).build(MCYukkuri.id("placed_treasure").toString()));
+    /** A round toy (yarn ball or glass marble) that physically rolls along the ground and is picked up on right-click. */
+    public static final DeferredHolder<EntityType<?>, EntityType<RollingToyEntity>> ROLLING_TOY =
+            TYPES.register("rolling_toy", () -> EntityType.Builder.<RollingToyEntity>of(
+                    RollingToyEntity::new, MobCategory.MISC)
+                    .sized(.4f, .4f).clientTrackingRange(8).updateInterval(1).build(MCYukkuri.id("rolling_toy").toString()));
     // Body bounds at 16 model units per block; hats and ribbons are visual accessories.
     public static final DeferredHolder<EntityType<?>,EntityType<RemainsEntity>> REMAINS=TYPES.register("yukkuri_remains",
             ()->EntityType.Builder.<RemainsEntity>of(RemainsEntity::new,MobCategory.MISC)

@@ -21,6 +21,7 @@ import io.github.longshou.mcyukkuri.headwear.JunkHeadwear;
 import io.github.longshou.mcyukkuri.headwear.HeadTop;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.life.PlacedDollEntity;
+import io.github.longshou.mcyukkuri.play.RollingToyEntity;
 import io.github.longshou.mcyukkuri.social.PlacedTreasureEntity;
 import io.github.longshou.mcyukkuri.intent.Conductor;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
@@ -433,7 +434,7 @@ public final class TraceRecorder {
             }
         }
         for (Entity item : entities) {
-            if (!(item instanceof ItemEntity || item instanceof PlacedDollEntity || item instanceof PlacedTreasureEntity) || selected.containsKey(item.getUUID())) continue;
+            if (!(item instanceof ItemEntity || item instanceof PlacedDollEntity || item instanceof PlacedTreasureEntity || item instanceof RollingToyEntity) || selected.containsKey(item.getUUID())) continue;
             if (current != null && current.box() != null && current.box().contains(item.position())) {
                 selected.put(item.getUUID(), current);
                 continue;
@@ -459,6 +460,7 @@ public final class TraceRecorder {
             else if (entity instanceof PlacedHatEntity hat) sampleSimple(hat, cache, placedHatState(hat));
             else if (entity instanceof PlacedDollEntity doll) sampleSimple(doll, cache, placedDollState(doll));
             else if (entity instanceof PlacedTreasureEntity treasure) sampleSimple(treasure, cache, placedTreasureState(treasure));
+            else if (entity instanceof RollingToyEntity toy) sampleSimple(toy, cache, rollingToyState(toy));
             else if (entity instanceof ItemEntity item) sampleSimple(item, cache, itemState(item));
         }
 
@@ -850,6 +852,14 @@ public final class TraceRecorder {
         out.addProperty("item", BuiltInRegistries.ITEM.getKey(entity.item().getItem()).toString());
         out.addProperty("n", entity.item().getCount());
         out.addProperty("owner", String.valueOf(entity.owner()));
+        return out;
+    }
+
+    private static JsonObject rollingToyState(RollingToyEntity entity) {
+        JsonObject out = new JsonObject();
+        out.add("p", vec(entity.position()));
+        out.addProperty("item", BuiltInRegistries.ITEM.getKey(entity.toy().getItem()).toString());
+        out.addProperty("n", entity.toy().getCount());
         return out;
     }
 

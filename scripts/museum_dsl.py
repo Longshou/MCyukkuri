@@ -222,6 +222,12 @@ def doll(item_id, dx, dz, name='doll', *, dy=0, yaw=180):
             f'{{Tags:["{SCN}","{tag(name)}"],Rotation:[{float(yaw)}f,0f],Item:{{id:"{item_id}",count:1}}}}')
 
 
+def rolling_toy(item_id, dx, dz, name='toy', *, dy=0):
+    """A round toy (yarn ball or glass marble) set in the world: rolls with inertia when pushed and is picked up on right-click."""
+    return (f'summon mcyukkuri:rolling_toy ~{dx + .5} ~{dy} ~{dz + .5} '
+            f'{{Tags:["{SCN}","{tag(name)}"],Item:{{id:"{item_id}",count:1}}}}')
+
+
 def kept_treasure(item_id, dx, dz, owner, name='treasure', *, yaw=180):
     """One kept treasure lying flat on the ground, belonging to owner (a uid list); a hand click pops it out."""
     return (f'summon mcyukkuri:placed_treasure ~{dx} ~ ~{dz} {{Tags:["{SCN}","{tag(name)}"],Rotation:[{float(yaw)}f,0f],'

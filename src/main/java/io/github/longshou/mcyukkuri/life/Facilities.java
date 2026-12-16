@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.life;
 
 import io.github.longshou.mcyukkuri.MCYukkuri;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.play.RollingToyItem;
 import io.github.longshou.mcyukkuri.registry.ModItems;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -24,7 +25,7 @@ public final class Facilities {
     private static final List<String> DOLLS = List.of("reimu_doll","marisa_doll");
     public static final Map<String,DeferredItem<? extends Item>> ITEMS=new LinkedHashMap<>();
     static {
-        for(String name:TOYS)ITEMS.put(name,ITEM_TYPES.registerSimpleItem(name,new Item.Properties().stacksTo(16)));
+        for(String name:TOYS)ITEMS.put(name,ITEM_TYPES.registerItem(name,RollingToyItem::new,new Item.Properties().stacksTo(16)));
         for(String name:DOLLS)ITEMS.put(name,ITEM_TYPES.registerItem(name,DollItem::new,new Item.Properties().stacksTo(16)));
     }
     public static void register(IEventBus bus) {

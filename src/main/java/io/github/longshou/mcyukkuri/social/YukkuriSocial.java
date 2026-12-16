@@ -17,7 +17,6 @@ import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.headwear.Recognition;
 import io.github.longshou.mcyukkuri.item.AccessoryItem;
 import io.github.longshou.mcyukkuri.item.OperationToolItem;
-import io.github.longshou.mcyukkuri.life.Facilities;
 import io.github.longshou.mcyukkuri.life.EcologyMovement;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.pet.rules.Penance;
@@ -32,11 +31,14 @@ import io.github.longshou.mcyukkuri.motor.ContactGeometry;
 import io.github.longshou.mcyukkuri.motor.MotorOwner;
 import io.github.longshou.mcyukkuri.motor.Outcome;
 import io.github.longshou.mcyukkuri.motor.action.Face;
+import io.github.longshou.mcyukkuri.motor.action.NudgeToy;
 import io.github.longshou.mcyukkuri.motor.action.StepIn;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.perception.Sight;
 import io.github.longshou.mcyukkuri.play.PlayWant;
+import io.github.longshou.mcyukkuri.play.RollingToyEntity;
+import io.github.longshou.mcyukkuri.play.RollingToyPhysics;
 import io.github.longshou.mcyukkuri.settlement.SettlementSociety;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.cognition.Ability;
@@ -112,7 +114,7 @@ public final class YukkuriSocial implements MotorOwner {
     private final Set<BlockPos> triedStands = new HashSet<>();
     private record ContactWait(int until, long lastInteraction) {}
     private final Map<UUID, ContactWait> contactWaits = new HashMap<>();
-    private int toyContact, toyTouches;
+    private int toyContact, toyTouches, toyPushWait, toyUnreachable, toyOutOfSight;
     private PetStudy.Exercise exercise;
     private int greetClicks;
     private long greetUntil;
@@ -296,19 +298,23 @@ public final class YukkuriSocial implements MotorOwner {
     public UUID observedGreeting() {
         return (humanContact() || task == Task.PEER) && greeted && !retreat ? target.getUUID() : null;
     }
-    @Override public String ownerId() { return "social:accessory"; }
+    @Override public String ownerId() { return task == Task.TOY ? "social:toy" : "social:accessory"; }
     public boolean ownsBodyInWater() { return task == Task.ACCESSORY && entity.profile().aquatic(); }
     public int toyTouches() { return toyTouches; }
-    public boolean beginPlay(ItemEntity toy) {
-        if(!entity.childhood().canExercise()||entity.level().isClientSide||toy.level()!=entity.level()||!toy.isAlive()||!Facilities.toy(toy.getItem())
-                ||entity.distanceToSqr(toy)>36||!entity.hasLineOfSight(toy)||entity.isPanicking()||entity.life().hasUrgentNeed()
-                ||entity.isCommandPlaying()||entity.dailyLife().active()||entity.operations().active()||(entity.groupInteraction().active()||
-                        entity.playLife().active())||entity.life().mealTicks()>0)return false;
-        var lease=toy.getPersistentData();long now=entity.level().getGameTime();
-        if(lease.hasUUID("YukkuriPlayOwner")&&!lease.getUUID("YukkuriPlayOwner").equals(entity.getUUID())&&lease.getLong("YukkuriPlayUntil")>now)return false;
-        stop();task=Task.TOY;target=toy;duration=180+personality().selfControl();elapsed=toyContact=toyTouches=0;
-        lease.putUUID("YukkuriPlayOwner",entity.getUUID());lease.putLong("YukkuriPlayUntil",now+duration+40);
-        GameplayLog.limited(entity,"social","toy.started",1200,"toy session started toy={} item={} duration={}",toy.getUUID(),toy.getItem().getItem(),duration);
+    public boolean playingWith(Entity toy) { return task == Task.TOY && target == toy; }
+    public boolean beginPlay(RollingToyEntity toy) {
+        if (!entity.childhood().canExercise() || entity.level().isClientSide || toy.level() != entity.level()
+                || !toy.isAlive() || toy.toy().isEmpty() || toy.isInWaterOrBubble()
+                || entity.distanceToSqr(toy) > 14 * 14 || !Senses.sees(entity, toy, Cue.Need.PLAY)
+                || !PlayWant.bodyReady(entity, false, false) || PlayWant.tired(entity)
+                || entity.dailyLife().active() || entity.playLife().active()) return false;
+        stop();
+        task = Task.TOY;
+        target = toy;
+        duration = 600 + personality().selfControl() * 2;
+        elapsed = toyContact = toyTouches = toyPushWait = toyUnreachable = toyOutOfSight = 0;
+        GameplayLog.limited(entity, "social", "toy.started", 1200, "toy session started toy={} item={} duration={}",
+                toy.getUUID(), toy.toy().getItem(), duration);
         return true;
     }
     // ==== tick, save and talk ====
@@ -482,9 +488,9 @@ public final class YukkuriSocial implements MotorOwner {
             if (target != null) { approachPeer("morning"); return true; }
         }
         if (PlayWant.wants(entity)) {
-            double sight = Sight.range(personality().intelligence(), true);
-            var toy = level.getEntitiesOfClass(ItemEntity.class, entity.getBoundingBox().inflate(sight, 3, sight),
-                    item -> item.isAlive() && Facilities.toy(item.getItem()) && Senses.sees(entity, item, Cue.Need.PLAY))
+            double sight = Math.min(14, Sight.range(personality().intelligence(), true));
+            var toy = level.getEntitiesOfClass(RollingToyEntity.class, entity.getBoundingBox().inflate(sight, 3, sight),
+                    t -> t.isAlive() && !t.toy().isEmpty() && !t.isInWaterOrBubble() && Senses.sees(entity, t, Cue.Need.PLAY))
                     .stream().min(Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
             if (toy != null && beginPlay(toy)) return true;
         }
@@ -708,6 +714,17 @@ public final class YukkuriSocial implements MotorOwner {
         if (task == Task.OWNER_RETURN) return entity.pet().canWelcomeOwner() && target.isAlive()
                 && target.level() == entity.level() && entity.pet().nearReturningOwner((LivingEntity) target)
                 && !(target instanceof Player player && player.isSpectator()) && !urgent();
+        if (task == Task.TOY) {
+            return target instanceof RollingToyEntity toy && toy.isAlive() && toy.level() == entity.level()
+                    && !toy.toy().isEmpty() && !toy.isInWaterOrBubble()
+                    && entity.distanceToSqr(toy) < 16 * 16
+                    && (toyOutOfSight <= 20 || Senses.sees(entity, toy, Cue.Need.PLAY))
+                    && PlayWant.bodyReady(entity, false, true) && !PlayWant.tired(entity)
+                    && entity.mind().unease() < PlayWant.scareCeiling(entity)
+                    && !entity.dailyLife().active() && !entity.playLife().active()
+                    && (entity.motor().owner() == this && entity.motor().current() instanceof NudgeToy
+                            || elapsed < duration && entity.dailyLife().boredom() > PlayWant.boredomFloor(entity));
+        }
         return task != Task.NONE && target != null && target.isAlive() && target.level() == entity.level()
                 && !attachedTo(target)
                 && (task == Task.ACCESSORY || walkingUpToHuman() || entity.hasLineOfSight(target)) && !entity.dailyLife().active() && !entity.life().isSleeping()
@@ -772,29 +789,8 @@ public final class YukkuriSocial implements MotorOwner {
             }
             return;
         }
-        if(task==Task.TOY&&target instanceof ItemEntity toy) {
-            var lease=toy.getPersistentData();
-            if(!Facilities.toy(toy.getItem())||!lease.hasUUID("YukkuriPlayOwner")||!lease.getUUID("YukkuriPlayOwner").equals(entity.getUUID())
-                    ||!entity.hasLineOfSight(toy)||!entity.life().dryStand(toy.blockPosition())||entity.operations().active()||
-                            (entity.groupInteraction().active()||entity.playLife().active())){stop();return;}
-            double reach=(entity.getBbWidth()+toy.getBbWidth())*.5+.2;
-            if(entity.distanceToSqr(toy)>reach*reach) {
-                toyContact=0;
-                // A toy within the same step needs direct contact movement. Creating a path first can fail
-                // while the freshly spawned entity is settling onto the floor and cancel the whole play session.
-                if(entity.distanceToSqr(toy)<1){entity.getNavigation().stop();entity.getMoveControl().setWantedPosition(toy.getX(),entity.getY(),toy.getZ(),.8);}
-                else if(elapsed%10==1&&!entity.life().navigate(toy.blockPosition(),1,false))stop();
-            } else {
-                entity.getNavigation().stop();toyContact++;
-                if(toyContact>=12&&toy.getDeltaMovement().horizontalDistanceSqr()<.005) {
-                    if(!entity.life().spendEnergy(1)){stop();return;}
-                    var direction=toy.position().subtract(entity.position()).multiply(1,0,1).normalize();if(direction.lengthSqr()<.01)direction=new Vec3(1,0,0);
-                    if(!entity.life().dryStand(BlockPos.containing(toy.position().add(direction.scale(.8))))){stop();return;}
-                    toy.setDeltaMovement(direction.scale(.14).add(0,.06,0));toy.hurtMarked=true;toyContact=0;toyTouches++;
-                    if(toyTouches==1){entity.dailyLife().entertained(15);}
-                    entity.mind().felt(EmotionEvent.PLAYED); Performances.play(entity, "joy.play_together", Facts.of(toyTouches==1?"toy":"")); // asks to join once, on the first touch
-                }
-            }
+        if (task == Task.TOY && target instanceof RollingToyEntity toy) {
+            tickToyPlay(toy);
             return;
         }
         if(task==Task.ACCESSORY&&target instanceof ItemEntity item){
@@ -1317,6 +1313,105 @@ public final class YukkuriSocial implements MotorOwner {
     private boolean visitor(Entity other) {
         return (other instanceof Player || other instanceof HumanNpc) && entity.pet().isPet() && !entity.pet().ownedBy(other.getUUID());
     }
+    // ==== rolling toy play ====
+    private void tickToyPlay(RollingToyEntity toy) {
+        if (Senses.sees(entity, toy, Cue.Need.PLAY)) toyOutOfSight = 0;
+        else toyOutOfSight++;
+        if (entity.motor().owner() == this && entity.motor().current() instanceof NudgeToy) return;
+        if (toyPushWait > 0) toyPushWait--;
+        double dist = entity.position().subtract(toy.position()).horizontalDistance();
+        double dy = Math.abs(entity.getY() - toy.getY());
+        double touchReach = (entity.getBbWidth() + toy.getBbWidth()) * .5 + .22;
+        if (dist <= touchReach && dy < .7 && entity.onGround()) {
+            toyContact++;
+            toyUnreachable = 0;
+            if (toyPushWait <= 0 && !toy.isMovingAwayFast(entity)) {
+                Vec3 dir = chooseToyPushDirection(toy);
+                if (dir == null) { stop(); return; }
+                entity.motor().run(this, new NudgeToy(toy, () -> applyToyPush(toy, dir)));
+            } else {
+                SurfaceApproach.halt(entity);
+            }
+            return;
+        }
+        if (toyPushWait > 0) {
+            SurfaceApproach.halt(entity);
+            return;
+        }
+        Vec3 dest = SurfaceApproach.floor(entity, toy.position());
+        if (dest == null) {
+            double beside = (entity.getBbWidth() + toy.getBbWidth()) * .5 + .08;
+            dest = SurfaceApproach.beside(entity, toy.position(), beside, at -> true);
+        }
+        if (dest == null) {
+            if (++toyUnreachable >= 20) stop();
+            else SurfaceApproach.halt(entity);
+            return;
+        }
+        double pace = toy.isRolling() && !BodyAbility.cannotSpring(entity) ? 1.15 : 1.0;
+        if (SurfaceApproach.walkToContact(entity, dest, null, pace) == SurfaceApproach.Result.BLOCKED) {
+            if (++toyUnreachable >= 20) stop();
+        } else {
+            toyUnreachable = 0;
+        }
+    }
+
+    private boolean applyToyPush(RollingToyEntity toy, Vec3 planned) {
+        if (!toy.isAlive() || toy.level() != entity.level() || toy.isInWaterOrBubble()) return false;
+        if (!entity.life().spendEnergy(1)) { stop(); return false; }
+        Vec3 dir = chooseToyPushDirection(toy);
+        if (dir == null) dir = planned;
+        double speed = RollingToyPhysics.yukkuriPushSpeed(
+                BodyAbility.of(entity).walkSpeed(), entity.species().traits().might(),
+                entity.growthScale() * entity.getScale(), toy.kind());
+        toy.push(entity, "yukkuri", dir, speed);
+        toyTouches++;
+        toyPushWait = 6;
+        entity.dailyLife().entertained(4);
+        entity.mind().felt(EmotionEvent.PLAYED);
+        Performances.play(entity, "joy.play_together", Facts.of(toyTouches == 1 ? "toy" : ""));
+        return true;
+    }
+
+    /** Picks a clear dry direction for the ball: straight away when open, otherwise the clearest lane away from walls and own body. */
+    private Vec3 chooseToyPushDirection(RollingToyEntity toy) {
+        Vec3 away = toy.position().subtract(entity.position()).multiply(1, 0, 1);
+        away = away.lengthSqr() < 1e-4 ? Vec3.directionFromRotation(0, entity.yBodyRot) : away.normalize();
+        if (toyRunwayClear(toy, away) >= 1.4) return away;
+        int sign = (entity.tickCount & 1) == 0 ? 1 : -1;
+        double[] angles = { 0, 35 * sign, -35 * sign, 75 * sign, -75 * sign, 110 * sign, -110 * sign, 145 * sign, -145 * sign };
+        Vec3 best = null;
+        double bestClear = 0;
+        for (double deg : angles) {
+            double rad = Math.toRadians(deg);
+            double c = Math.cos(rad), s = Math.sin(rad);
+            Vec3 candidate = new Vec3(away.x * c - away.z * s, 0, away.x * s + away.z * c);
+            double clear = toyRunwayClear(toy, candidate);
+            if (clear > bestClear) {
+                bestClear = clear;
+                best = candidate;
+            }
+        }
+        return bestClear >= .45 ? best : null;
+    }
+
+    private double toyRunwayClear(RollingToyEntity toy, Vec3 dir) {
+        var level = entity.level();
+        var bodyBox = entity.getBoundingBox().inflate(toy.radius() * .5);
+        double[] probes = { .45, .9, 1.5, 2.2, 3.0 };
+        double clear = 0;
+        for (double d : probes) {
+            Vec3 at = toy.position().add(dir.scale(d));
+            var ballBox = toy.getBoundingBox().move(dir.x * d, .02, dir.z * d);
+            if (!level.noCollision(toy, ballBox) || bodyBox.intersects(ballBox)) break;
+            BlockPos cell = BlockPos.containing(at.x, at.y + .05, at.z);
+            BlockPos below = BlockPos.containing(at.x, at.y - .15, at.z);
+            if (!level.getFluidState(cell).isEmpty() || !level.getFluidState(below).isEmpty()) break;
+            if (level.getBlockState(below).getCollisionShape(level, below).isEmpty()) break;
+            clear = d;
+        }
+        return clear;
+    }
     // ==== stop ====
     public void stop() {
         entity.motor().cancel(this,"social_stop");
@@ -1325,11 +1420,9 @@ public final class YukkuriSocial implements MotorOwner {
         if(humanContact()||task==Task.PEER)GameplayLog.limited(entity,"social","contact.ended",200,
                 "social contact ended target={} greeted={} retreat={} elapsed={}/{} phase={}", () -> new Object[]{
                     target.getUUID(),greeted,retreat,elapsed,duration,contactPhase()});
-        if(task==Task.TOY)GameplayLog.limited(entity,"social","toy.stopped",1200,
+        if (task == Task.TOY) GameplayLog.limited(entity, "social", "toy.stopped", 1200,
                 "toy session stopped toy={} elapsed={} contactTicks={} touches={}",
-                target==null?null:target.getUUID(),elapsed,toyContact,toyTouches);
-        if(task==Task.TOY&&target instanceof ItemEntity toy){var lease=toy.getPersistentData();if(lease.hasUUID("YukkuriPlayOwner")&&
-                lease.getUUID("YukkuriPlayOwner").equals(entity.getUUID())){lease.remove("YukkuriPlayOwner");lease.remove("YukkuriPlayUntil");}}
+                target == null ? null : target.getUUID(), elapsed, toyContact, toyTouches);
         if (task == Task.ACCESSORY) accessoryRetry = entity.tickCount + (accessoryFailed ? ACCESSORY_GIVE_UP : ACCESSORY_RESUME);
         accessoryFailed = false;
         if (task != Task.NONE) entity.life().deferSocial(600);
@@ -1345,6 +1438,7 @@ public final class YukkuriSocial implements MotorOwner {
         humanEscapeStand = null;
         returnClip = null;
         welcomePhase = ContactPhase.APPROACH;
+        toyPushWait = toyUnreachable = toyOutOfSight = 0;
         triedStands.clear();
         entity.getNavigation().stop();
     }

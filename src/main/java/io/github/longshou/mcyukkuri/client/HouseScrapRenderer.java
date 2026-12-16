@@ -30,7 +30,10 @@ public final class HouseScrapRenderer extends ItemEntityRenderer {
         if(last!=null&&last.tick()==entity.tickCount)return last.rotation();
         Quaternionf rotation=last==null?new Quaternionf():new Quaternionf(last.rotation());
         double dx=entity.getX()-entity.xo,dz=entity.getZ()-entity.zo,distance=Math.sqrt(dx*dx+dz*dz);
-        if(distance>1e-6)rotation.rotateAxis((float)(distance/radius),(float)(dz/distance),0,(float)(-dx/distance));
+        if(distance>1e-6){
+            var delta=new Quaternionf().fromAxisAngleRad((float)(dz/distance),0,(float)(-dx/distance),(float)(distance/radius));
+            rotation.premul(delta);
+        }
         rotation.normalize();
         ROLLS.put(entity,new Roll(rotation,entity.tickCount));
         return rotation;
@@ -50,7 +53,7 @@ public final class HouseScrapRenderer extends ItemEntityRenderer {
             if(Facilities.rollingToy(entity.getItem())){
                 // A round toy spins about its centre, which rests one radius above the ground.
                 float radius=PropModels.height(name)/2;
-                PropModels.center(name,pose,false);pose.translate(0,radius,0);pose.mulPose(roll(entity,radius));
+                pose.translate(0,radius,0);pose.mulPose(roll(entity,radius));PropModels.center(name,pose,false);
             }
             else PropModels.center(name,pose,true);
             PropModels.render(name,Integer.MAX_VALUE,pose,buffers,light,OverlayTexture.NO_OVERLAY);

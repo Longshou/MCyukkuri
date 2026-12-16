@@ -1104,7 +1104,7 @@ def _park_tube_verify(window):
 
 
 def _park_rolling_toys_verify(window):
-    """Playful strays nudge and roll the yarn ball and glass marble; low-drive stray logs no toy session."""
+    """Playful strays chase and push rolling toys on ice vs sand; ice rolls farther than sand; low-drive stray does not play."""
     low = _uuid_text('park_rolling_toys', 'toy_low_drive')
     if re.search(rf'uuid={low} [^\n]*toy session started\b', window):
         return 'toy_low_drive started a toy session'
@@ -1114,8 +1114,16 @@ def _park_rolling_toys_verify(window):
             return f'{name} did not start a toy session on {expected_item}'
         touches = [int(m[1]) for m in re.finditer(
             rf'uuid={actor} [^\n]*toy session stopped [^\n]*touches=(\d+)', window)]
-        if not touches or max(touches) < 1:
-            return f'{name} did not nudge/roll its toy (touches={touches})'
+        if not touches or max(touches) < 2:
+            return f'{name} did not chase and push its toy repeatedly (touches={touches})'
+    ice_rolls = [float(m[1]) for m in re.finditer(
+        r'rolling toy rolled item=[^\s]*yarn_ball by=yukkuri surface=ICE [^\n]*distance=([\d.]+)', window)]
+    sand_rolls = [float(m[1]) for m in re.finditer(
+        r'rolling toy rolled item=[^\s]*glass_marble by=yukkuri surface=SOFT [^\n]*distance=([\d.]+)', window)]
+    if len(ice_rolls) < 2 or len(sand_rolls) < 2:
+        return f'expected >=2 completed rolls on each surface (ice={ice_rolls}, sand={sand_rolls})'
+    if max(ice_rolls) < 2.5 or max(sand_rolls) < 0.35 or max(ice_rolls) <= max(sand_rolls) * 1.8:
+        return f'ice did not outroll sand clearly (ice={ice_rolls}, sand={sand_rolls})'
     return None
 
 
@@ -1222,9 +1230,11 @@ _smoke('park_tube', 1800, [
 next(s for s in S if s.id == 'park_tube').smoke.update(verify=_park_tube_verify)
 _smoke('park_rolling_toys', 1400, [
     rf'uuid={_uuid_text("park_rolling_toys", "toy_playful_a")} [^\n]*toy session started [^\n]*yarn_ball\b',
-    rf'uuid={_uuid_text("park_rolling_toys", "toy_playful_a")} [^\n]*toy session stopped [^\n]*touches=[1-9]\d*\b',
+    rf'uuid={_uuid_text("park_rolling_toys", "toy_playful_a")} [^\n]*toy session stopped [^\n]*touches=[2-9]\d*\b',
     rf'uuid={_uuid_text("park_rolling_toys", "toy_playful_b")} [^\n]*toy session started [^\n]*glass_marble\b',
-    rf'uuid={_uuid_text("park_rolling_toys", "toy_playful_b")} [^\n]*toy session stopped [^\n]*touches=[1-9]\d*\b',
+    rf'uuid={_uuid_text("park_rolling_toys", "toy_playful_b")} [^\n]*toy session stopped [^\n]*touches=[2-9]\d*\b',
+    r'rolling toy rolled item=[^\s]*yarn_ball by=yukkuri surface=ICE\b',
+    r'rolling toy rolled item=[^\s]*glass_marble by=yukkuri surface=SOFT\b',
 ], forbid=[
     rf'uuid={_uuid_text("park_rolling_toys", "toy_low_drive")} [^\n]*toy session started\b',
     r'facility route stalled', r'\[body\][^\n]*accepted damage cause=fall\b',

@@ -7,17 +7,19 @@ import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.cognition.Ability;
 import io.github.longshou.mcyukkuri.family.FamilyNest;
+import io.github.longshou.mcyukkuri.life.Facilities;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.pet.CommandMath.Arrival;
 import io.github.longshou.mcyukkuri.pet.CommandMath.Command;
 import io.github.longshou.mcyukkuri.perception.Senses;
-import io.github.longshou.mcyukkuri.registry.ModItems;
+import io.github.longshou.mcyukkuri.play.RollingToyEntity;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.Comparator;
 import java.util.EnumSet;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -44,7 +46,7 @@ public final class PetCommandGoal extends Goal {
     private long begun, startedAt, commandBegan, lureAt, lookingUntil;
     private int wait, dwell, lookbacks;
     private boolean trailing, distracted, fidgeted, restless, hopOk, scolded, settled, facingWall;
-    private ItemEntity lure;
+    private Entity lure;
     private Vec3 anchor;
     /** The farthest a staying pet has been pushed from where it was told to stay. */
     private double drift;
@@ -225,7 +227,7 @@ public final class PetCommandGoal extends Goal {
                 distracted = true;
                 dwell = CommandMath.dwellTicks(traits.selfControl());
                 beat(YukkuriAction.LOOK_AROUND, "happy", "cmd_follow_distracted");
-                GameplayLog.event(pet, "command", "follow distracted by={} dwell={} chance={} distance={}", lure.getItem().getItem(), dwell,
+                GameplayLog.event(pet, "command", "follow distracted by={} dwell={} chance={} distance={}", lureLabel(lure), dwell,
                         CommandMath.distraction(pet.pet().obedience(), traits.selfControl()), Math.round(distance * 10) / 10.0);
                 return;
             }
@@ -246,11 +248,22 @@ public final class PetCommandGoal extends Goal {
         pet.getLookControl().setLookAt(owner, 30, 30);
     }
 
-    private ItemEntity nearestLure() {
+    private static Object lureLabel(Entity lure) {
+        if (lure instanceof RollingToyEntity toy) return toy.toy().getItem();
+        if (lure instanceof ItemEntity item) return item.getItem().getItem();
+        return lure.getType();
+    }
+
+    private Entity nearestLure() {
         var box = pet.getBoundingBox().inflate(CommandMath.LURE_RANGE);
-        return pet.level().getEntitiesOfClass(ItemEntity.class, box, item -> item.isAlive() && !item.getItem().isEmpty()
-                        && (item.getItem().is(YukkuriEntity.FOOD) || item.getItem().is(ModItems.TOY.get())) && Senses.sees(pet, item))
+        Entity best = pet.level().getEntitiesOfClass(ItemEntity.class, box, item -> item.isAlive() && !item.getItem().isEmpty()
+                        && (item.getItem().is(YukkuriEntity.FOOD) || Facilities.toy(item.getItem())) && Senses.sees(pet, item))
                 .stream().min(Comparator.comparingDouble(pet::distanceToSqr)).orElse(null);
+        RollingToyEntity toy = pet.level().getEntitiesOfClass(RollingToyEntity.class, box,
+                        t -> t.isAlive() && !t.toy().isEmpty() && Senses.sees(pet, t))
+                .stream().min(Comparator.comparingDouble(pet::distanceToSqr)).orElse(null);
+        if (toy != null && (best == null || pet.distanceToSqr(toy) < pet.distanceToSqr(best))) best = toy;
+        return best;
     }
 
     // stay

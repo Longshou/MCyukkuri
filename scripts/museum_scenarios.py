@@ -18,7 +18,7 @@ from itertools import pairwise
 from pathlib import Path
 
 sys.dont_write_bytecode = True
-from museum_dsl import (yk, yk_on_nest, human, item, doll, kept_treasure, block, large_nest, box, shed, furniture, home, sel, sel_all, tag, say, uid, uuid_nbt, family, remains, aquatic_spawn, _text, scene_label_nbt)  # noqa: E402
+from museum_dsl import (yk, yk_on_nest, human, item, doll, rolling_toy, kept_treasure, block, large_nest, box, shed, furniture, home, sel, sel_all, tag, say, uid, uuid_nbt, family, remains, aquatic_spawn, _text, scene_label_nbt)  # noqa: E402
 from museum_fields import FIELDS, BY_ID, FEET, den  # noqa: E402
 from smoke_expect import AnyOf  # noqa: E402,F401  (for the scene parts: one expect entry met by any of several patterns)
 
