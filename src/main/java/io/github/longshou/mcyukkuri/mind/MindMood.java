@@ -118,14 +118,17 @@ public final class MindMood {
     public float activation() { return activation; }
     /** The feeling of the low C is in or climbing out of (sad, fear, anger), or null. */
     public String low() { return low; }
-    /** How far past C a face may open now: above zero ({@code up}) or below. */
-    public float margin(boolean up) { return up ? marginUp : marginDown; }
+    /** How far past C a face may open now: above zero ({@code up}) or below. A good meal's pull (Taste#relish) lifts the reach up while it lasts. */
+    public float margin(boolean up) { return up ? marginUp + mealPull() : marginDown; }
+
+    /** The good meal's pull left now (0-1): what the target of C takes in as the meal, and how far it widens the reach up. */
+    private float mealPull() { return relishLeft > 0 ? relish * relishLeft / RELISH : 0; }
 
     /** One active tick: C and A move toward the target of {@code pulls} at this individual's speeds. */
     public void advance(Pulls pulls, Traits t) {
         marginUp = t.marginUp();
         marginDown = t.marginDown();
-        float meal = relishLeft > 0 ? relish * relishLeft / RELISH : 0;
+        float meal = mealPull();
         if (relishLeft > 0) relishLeft--;
         float n = pulls.negative, p = Math.max(pulls.positive, meal);
         float targetC = pulls.acute ? -n : Math.clamp(p - n + t.restComfort() * (1 - Math.max(p, n)), -1f, 1f);

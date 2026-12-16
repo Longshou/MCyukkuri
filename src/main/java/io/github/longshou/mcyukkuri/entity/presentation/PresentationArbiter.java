@@ -110,6 +110,9 @@ public final class PresentationArbiter {
     /** Whether a beat opening on {@code face} could start now as authored, with no lead-in (a dance waits for its smile to be ready). */
     public boolean admits(String face) { return lead(face).isEmpty() && FaceRules.reaches(face, state.owner().mind().mood()); }
 
+    /** The gladdest face of a glad beat opening on {@code want} that this body admits now ({@link FaceRules#glad}); {@code want} itself when it admits it. */
+    public String gladFace(String want) { return FaceRules.glad(want, this::admits); }
+
     /**
      * The instant any body takes a hit (YukkuriDamage, the one door of every blow, bite, ram, bout and falling thing): it shows the
      * face of the hit for a span of its own (a wincing, attached or uncontrolled body longer), over every other face and state but a

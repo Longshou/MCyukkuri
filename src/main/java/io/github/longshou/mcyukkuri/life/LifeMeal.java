@@ -776,24 +776,31 @@ final class LifeMeal {
                         : chastenedFace != null ? chastenedFace
                         : guarded ? "teary" : grass && !liked ? "teary"
                         : defiant || banditMeal ? "smug" : grateful ? "closed_smile" : liked ? "sparkle" : "happy";
+                // A plain glad swallow shows the gladdest face this body admits now: a low body shows a small content or tearful smile, not
+                // the delight it cannot reach (FaceRules#glad); a carefree one, or one that found the food exceptionally good, still does.
+                boolean glad = chastenedFace == null && (face.equals("sparkle") || face.equals("happy"));
+                if (glad) face = eater.gladFace(face);
+                boolean softened = glad && !face.equals(liked ? "sparkle" : "happy");
                 // A tearful swallow only sniffs a small "tasty" through its tears; a treat keeps its line.
                 String line = guilty ? "" : chastened && finishFace.equals("pursed") ? "meal_chastened_sigh" : harmful ? "hurt" : waste ? "bitter" : reluctant ? "food_reluctant" : grudging ? "food_grudge"
                         : guarded || defiant ? "" : grass && !liked ? "bitter"
                         : banditMeal && pleasant && fedLine.equals("fed") ? "food_delight_bandit"
                         : treat != null ? treat
                         : liked && fedLine.equals("fed") ? "food_delight" : fedLine;
-                if (!coughing() && (!eater.body().sick() || !harmful)
+                // Never the delight line over a quieter face: a small content smile says the plain line, a tearful one nothing.
+                if (softened) line = face.equals("closed_smile") ? fedLine : "";
+                boolean shown = !coughing() && (!eater.body().sick() || !harmful)
                         && (harmful ? eater.showReaction(face, line, FaceRules.Tier.MEDIUM)
-                            : eater.showAmbient(face, "", waste || grass && !liked && !unhappy || preparedMeal ? 100 : SWALLOW_TICKS))
-                        && !harmful && !line.isEmpty()) {
+                            : eater.showAmbient(face, "", waste || grass && !liked && !unhappy || preparedMeal ? 100 : SWALLOW_TICKS));
+                if (shown && !harmful && !line.isEmpty()) {
                     // The jeer is heard by the pile's keepers when it really plays (a deferred line plays later), who answer by their own stats.
                     if (line.equals("food_delight_bandit")) {
                         var den = o.raidDen();
                         eater.speakCueThen(line, null, () -> PileTheft.gloated(eater, den));
                     } else eater.speakCue(line, line.equals("fed") ? "plain" : null);
                 }
-                // Stolen food is gloated over at the meal's finish (bandit smug), never shown with the sweet hearts of a glad feeding.
-                if (!harmful && !grass && !waste && !unhappy && !guilty && !chastened && !banditMeal)
+                // Stolen food is gloated over at the meal's finish (bandit smug), never shown with the sweet hearts of a glad feeding; hearts only over a glad smile that really shows.
+                if (!harmful && !grass && !waste && !unhappy && !guilty && !chastened && !banditMeal && (!glad || shown && FaceRules.valence(face) > 0))
                     o.level().sendParticles(ParticleTypes.HEART, eater.getX(), eater.getY()+eater.getBbHeight(), eater.getZ(), 3, .1, .05, .1, 0);
                 if (bowlMeal) { bowlMeal = false; eater.pet().routineCompleted(Ability.FOOD_GUARD); }
                 }

@@ -201,7 +201,7 @@
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/living.json": "60a8b738140ff5d4ec3b5cfffb237ee0304840fe",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json": "ef928ea2257faa575fc8f7b40c4fb36c0bf90f4f",
       "src/main/resources/assets/mcyukkuri/yukkuri_props/aquatic_basin_hat.json": "865589648913dfa4e13ec421ab0028074fa2b78e",
-      "standards/yukkuri-library/expressions/registry.json": "a5869cfa65c262c5f871c63a1281fad853c1539b",
+      "standards/yukkuri-library/expressions/registry.json": "a95d005a32689c1b6f3653428c3c086eb1e508fd",
       "standards/yukkuri-library/interactions/braid-water-rescue/recipe.json": "2fa9118e2b0dc29029b972e4abecc53d215c9420",
       "standards/yukkuri-library/interactions/marisa-hat-vessel/geometry.json": "1f4b7b475cb252df57c785a7716e15849cdd3526",
       "standards/yukkuri-library/interactions/toilet-contact/recipe.json": "de3f3d8d692defd53e8b96d4829d540de6908d64",
@@ -210,6 +210,9 @@
     }
   },
   "listed": {
+    "src/main/java/io/github/longshou/mcyukkuri/pose": "242f75351638",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/check": "549e32ae5161",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/cli": "0750f9b189c0",
     "src/main/resources/assets/mcyukkuri/textures/entity/alice": "2aeee51cd659",
     "src/main/resources/assets/mcyukkuri/textures/entity/chen": "c77741782d6d",
     "src/main/resources/assets/mcyukkuri/textures/entity/chen_longtail": "9ae509d34057",
@@ -239,6 +242,10 @@
   "producers": {
     "placement-fit": "88a25bc94a98688d"
   },
+  "untraced": [
+    "java",
+    "javac"
+  ],
   "input_slices": {
     "lore_recipe_slice": "bebaa9f11d67d8bc98318c84b27216d05c7db50304dd40f4310da69c7caf0c6a",
     "texture_names": "05c3e54b0a077701f4cca4ddaba312ecd573ae5baf53885f64164da905ad2400"

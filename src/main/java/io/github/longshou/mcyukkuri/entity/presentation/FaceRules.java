@@ -15,6 +15,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 
 /**
  * The one table a face passes after its source chose it, read from the exported data and writing no face, tick or tier of its own:
@@ -63,6 +64,8 @@ public final class FaceRules {
             ACTIVATION = RESPONSE.getAsJsonObject("reach").get("activation").getAsFloat();
     /** By family: the resting faces a background face out of the mood's reach falls to (response.faces). */
     private static final Map<String, List<String>> REST = listMap(RESPONSE.getAsJsonObject("faces"));
+    /** The quieter smiles a glad beat steps down through when the smile it asked for is not admitted, gladdest first (response.glad). */
+    private static final List<String> GLAD = strings(RESPONSE.getAsJsonArray("glad"));
     private static final Set<String> ONSET_TAGS = Set.copyOf(strings(FIT.getAsJsonObject("onset").getAsJsonArray("tags")));
     /** How long a reaction shows an onset face (rule 2). */
     public static final int ONSET_TICKS = FIT.getAsJsonObject("onset").get("ticks").getAsInt();
@@ -300,6 +303,23 @@ public final class FaceRules {
         if (reaches(face, mood)) return "";
         String lead = per.getOrDefault(valence(face) > 0 ? mood.low() == null ? "" : mood.low() : "joy", "");
         return lead.equals(BRIDGE) ? "" : lead;
+    }
+
+    /**
+     * The gladdest face of a glad beat this body admits now: {@code want} when {@code admits} says so, else the first quieter smile of
+     * response.glad (below {@code want}) it admits, the last of them when none is (a face on the plain rung needs no reach). A face
+     * that is no smile is returned as it is. One notion for every glad beat: a performance row's {@code mood} fact and the item swallow.
+     */
+    public static String glad(String want, Predicate<String> admits) {
+        float rung = valence(want);
+        if (rung <= 0 || admits.test(want)) return want;
+        String last = want;
+        for (String face : GLAD) {
+            if (valence(face) >= rung) continue;
+            last = face;
+            if (admits.test(face)) return face;
+        }
+        return last;
     }
 
     /** The faces of a lead-in (empty for ""). */

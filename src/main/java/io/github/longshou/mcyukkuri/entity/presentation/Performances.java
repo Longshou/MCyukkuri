@@ -29,6 +29,10 @@ public final class Performances {
     /** Show the reaction immediately even when the listener needs a moment to answer aloud. */
     public static boolean play(YukkuriEntity body, String semantic, Facts facts, int speechDelay) {
         String family = Moments.performanceFamily(semantic);
+        String opening = Moments.face(Moments.performanceRow(semantic, facts), 0, Moments.familyFace(family));
+        // A glad opening this body does not admit is answered by the entry's quieter authored row (the mood fact), chosen before the lead is computed.
+        String quieter = body.gladFace(opening);
+        if (!quieter.equals(opening)) facts = facts.mood(quieter);
         String authored = Moments.performanceRow(semantic, facts);
         String lead = body.crossingLead(Moments.face(authored, 0, Moments.familyFace(family)));
         if (!lead.isEmpty() && Moments.decorative(authored)) {

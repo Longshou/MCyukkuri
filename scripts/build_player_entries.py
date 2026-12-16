@@ -11,7 +11,7 @@ from math import ceil
 from build_review_catalog import ASSETS, ROOT, read
 from face_usage import resolve
 
-# The showcases this file defines (MOMENTS, ATTACHMENT_MOMENTS, staged_performances, strike_scratches, emotion_regulation_showcase):
+# The showcases this file defines (MOMENTS, ATTACHMENT_MOMENTS, staged_performances, strike_scratches, emotion_regulation_showcase, meal_mood_showcase):
 # one Chinese name and a one-line description each (presentation/README.md 命名).
 SHOWCASES = {
     'leak': ('受惊漏尿', '猛然受惊、开始漏尿、事后含泪'),
@@ -27,6 +27,7 @@ SHOWCASES = {
     'adult-pairing': ('普通配对', '双方回应、并排蹭脸、绕到身后配对，分开后的反应'),
     'alice-rapem': ('爱丽丝袭击', '爱丽丝宣言、追击、从后方压制，分离后各自恢复'),
     'strike_scratches': ('受击后的擦伤', '受击后脸颊与头发留下擦伤'),
+    'meal_mood_showcase': ('丧亲后吃到好吃的：三只', '同一份好食物，深陷丧亲的、快平复的、没心没肺的各吃一口，咽下时各露出自己收得下的脸，`GladFaceTest` 逐拍核实'),
     'cross_showcase': ('情绪管理六段：胆大与胆小', '六段情绪变化里胆大（左）与胆小（右）每张脸的真实停留，`EmotionWalkthroughTest` 逐拍核实'),
 }
 
@@ -198,6 +199,45 @@ def emotion_regulation_showcase():
                  loop=False, model='marisa', steps=steps, partner=dict(model='reimu', scale=1, loop=False, steps=peer_steps))]
 
 
+# The three eaters of wp-emotion-meal (user 11-29: 丧亲之后进食，吃到好吃的应该是比较平淡或者比较开心，不应该欣喜若狂), quoted from
+# GladFaceTest.theThreeEatersOfThePreviewCardQuotedByTheShowcase: a face and its ticks per phase, the same liked food (a fine bite).
+MEAL_EATERS = (
+    ('深陷丧亲', [('teary', 20), ('teary_smile', 20), ('side_teary', 100)]),
+    ('快平复', [('neutral', 20), ('closed_smile', 8), ('satisfied', 60), ('neutral', 52)]),
+    ('没心没肺', [('neutral', 20), ('sparkle', 8), ('satisfied', 60), ('neutral', 52)]),
+)
+
+
+def meal_mood_showcase():
+    """Package wp-emotion-meal: one page, the three eaters two at a time (the player draws two bodies): Marisa on the left and Reimu on
+    the right, deep grief with near rest, near rest with carefree, deep grief with carefree, each face with its real stay. Static
+    `court-greet` stance, `idle` clip: a face-only showcase. A caption changes whenever either face does and names both eaters."""
+    import asset_index
+    names = asset_index.names()['face']
+    steps, peer_steps = [], []
+    for left, right in ((0, 1), (1, 2), (0, 2)):
+        (left_name, left_phases), (right_name, right_phases) = MEAL_EATERS[left], MEAL_EATERS[right]
+
+        def at(phases, tick):
+            start = 0
+            for face, ticks in phases:
+                if tick < start + ticks:
+                    return face
+                start += ticks
+            return phases[-1][0]
+
+        total = sum(t for _, t in left_phases)
+        assert total == sum(t for _, t in right_phases)
+        cuts = sorted({0, total, *[sum(t for _, t in p[:i]) for p in (left_phases, right_phases) for i in range(len(p))]})
+        for a, b in zip(cuts, cuts[1:]):
+            face, peer = at(left_phases, a), at(right_phases, a)
+            caption = f'{left_name}：{names[face][0]}｜{right_name}：{names[peer][0]}'
+            steps.append(dict(clip='idle', duration=round((b - a) / 20, 2), tempo=1, faces=[[0, face]], stance='court-greet', caption=caption))
+            peer_steps.append(dict(clip='idle', duration=round((b - a) / 20, 2), tempo=1, faces=[[0, peer]]))
+    return [dict(id='meal_mood_showcase', title=title('showcase', 'meal_mood_showcase'), category='performances', tag='look-only',
+                 loop=False, model='marisa', steps=steps, partner=dict(model='reimu', scale=1, loop=False, steps=peer_steps))]
+
+
 def moment_entry_id(ident):
     if ident == 'excited_leak':
         return 'leak'
@@ -250,6 +290,7 @@ def build_entries(catalog, items):
         entries.append(dict(id=ident, category='performances', tag='look-only', title=title('showcase', ident), **{**moment, **row}))
     entries.extend(staged_performances(models))
     entries.extend(emotion_regulation_showcase())
+    entries.extend(meal_mood_showcase())
 
     # Aim below the eyes on the cheek, then at the shipped hair-wound sample site.
     hair_site = read(ASSETS/'yukkuri_presentation/hair_wounds.json')['models']['reimu']['sample_sites']['hair']

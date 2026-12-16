@@ -19,7 +19,7 @@ STATE_SOURCE = ROOT/'standards/yukkuri-library/presentation/state_overrides.json
 STATE_TARGET = ASSETS/'yukkuri_presentation/state_overrides.json'
 FIT_TARGET = ASSETS/'yukkuri_presentation/presentation_fit.json'
 RECIPE = ROOT/'standards/yukkuri-library/motions/variants/lore/recipe.json'
-FACT_KEYS = ('stage', 'state', 'band', 'witnessed', 'relation', 'capability')
+FACT_KEYS = ('stage', 'state', 'band', 'witnessed', 'relation', 'capability', 'mood')
 # The derived fact a performance row variant is chosen by: the crossing lead-in the admission asked for (FaceRules.lead).
 LEAD_FACT = 'lead'
 STAGES = ('young', 'adult')

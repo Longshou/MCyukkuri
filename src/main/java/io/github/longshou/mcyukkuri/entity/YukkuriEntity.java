@@ -1362,6 +1362,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public void relish(float cause) { mind.mood().relish(cause); }
     /** The lead-in a beat opening on {@code face} needs before it starts ("": it opens as authored; PresentationArbiter#lead). */
     public String crossingLead(String face) { return presentation.lead(face); }
+    /** The gladdest face a glad beat opening on {@code want} may show now: {@code want}, or a quieter smile the mood admits (PresentationArbiter#gladFace). */
+    public String gladFace(String want) { return presentation.gladFace(want); }
     private YukkuriAction reactionAction, reactionAfter;
     private long reactionStartedAt = -1;
     public YukkuriAction reactionAction() { return reactionTicks > 0 ? reactionAction : null; }
