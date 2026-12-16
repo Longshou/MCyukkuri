@@ -34,7 +34,7 @@
 ## 与用户协作
 
 - 用户说“探索”只出方向与候选；已提出的需求、修复与台词直接做并交成品，不登记方案等批。
-- **直交用户验收**：逻辑／底线自查通过后直接用 `colab_capture.py demo [--worktree <树>] <场景> --decision "<看什么>"` 或 `preview.py faces|video <主题> ... --decision ... --by ...` 登记到「待你查看」（`scripts/serve_review.py --port 8767`，回复只给卡片名）并照常合入不等结论（替换在用美术与多形态铺开须先等用户通过代表形态）。
+- **直交用户验收**：逻辑／底线自查通过后直接用 `colab_capture.py demo [--worktree <树>] <场景> --decision "<看什么>"` 或 `preview.py faces|video <主题> ... --decision ... --by ...` 登记到「待你查看」（`scripts/serve_review.py --port 8767`，回复只给卡片名）并照常合入不等结论（替换在用美术与多形态铺开须先等用户通过代表形态）。只看个体动作、表情或表情过渡的，用放映室直接播放（`preview.py moment`、并排条目、`faces`/`video`），不录场景；场景录像只用于整段场景行为链的验收，运行时是否照规则走由代理用冒烟日志自查（用户 12-16：「如果不是直接验收整个场景 这种个体动作和表情 能不能直接播放的？提高效率」）。
 - 接手与每次回复前运行 `<py> scripts/preview.py verdicts` 与 `<py> scripts/preview.py inbox prune`，按用户结论处置并自动清理通过卡片与对应待办。
 - 只在用户从未提过的新增内容或重大取舍时，在回复里用白话附推荐直接问。
 
