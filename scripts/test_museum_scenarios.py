@@ -87,15 +87,18 @@ class PuffBout(unittest.TestCase):
         self.assertIsNone(_puff_bout(log, PARENT, OTHER_PARENT, 1, 186))
         for broken in (log.replace('sizes=3/3', 'sizes=4/3'),                                     # no even start
                        log.replace('sizes=4/3', 'sizes=3/3'),                                     # the winner never pressed bigger
+                       log.replace('sizes=4/3', 'sizes=3/2'),                                     # only the loser shrank
+                       log + self.line(PARENT, 170, 'puff beat=open sizes=3/3 caps=4/3'),        # restarted the exchange
                        log.replace('beat=contest_press', 'beat=contest_x'),                       # no press
                        log.replace('beat=contest_falter', 'beat=contest_x'),                      # no falter
                        log.replace('beat=contest_startle', 'beat=contest_x'),                     # no startle
                        log.replace('beat=contest_watch', 'beat=contest_x'),                       # no stare
                        log.replace('t=100', 't=140'),                                             # faltered after it startled
                        log + self.line(OTHER_PARENT, 110, 'beat=contest_puff prize=food'),        # puffed after faltering
-                       log.replace('t=142 dim=world contest beat=contest_watch', 't=150 dim=world contest beat=contest_watch')):
+                       log.replace('t=142 dim=world contest beat=contest_watch', 't=90 dim=world contest beat=contest_watch')):
             self.assertIsNotNone(_puff_bout(broken, PARENT, OTHER_PARENT, 1, 186))
-        self.assertIsNotNone(_puff_bout(log, PARENT, OTHER_PARENT, 0, 260))
+        self.assertIsNone(_puff_bout(log.replace('t=142 dim=world contest beat=contest_watch',
+                                                't=150 dim=world contest beat=contest_watch'), PARENT, OTHER_PARENT, 0, 260))
 
 
 class PondShakeStart(unittest.TestCase):

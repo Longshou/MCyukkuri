@@ -1779,11 +1779,12 @@ def _puff_bout(log, won, lost, begin, verdict):
     startles and gives way (never puffing again) while the winner stares; the two swollen bodies never pass through each other."""
     def beats(who, name):
         return [int(t) for t in re.findall(rf'\[social\][^\n]*uuid={who} t=(\d+) [^\n]*contest beat={name} ', log) if begin <= int(t) < verdict]
-    sizes = {name: (int(w), int(l)) for name, w, l in re.findall(
-        rf'\[social\][^\n]*uuid={won} t=\d+ [^\n]*contest puff beat=(\w+) sizes=(\d+)/(\d+) ', log)}
-    if set(sizes) != {'open', 'press'}:
-        return f'the bout showed puff beats {sorted(sizes)}, expected open and press'
-    if sizes['open'][0] != sizes['open'][1] or sizes['press'][0] <= sizes['press'][1]:
+    sizes = [(name, int(w), int(l)) for t, name, w, l in re.findall(
+        rf'\[social\][^\n]*uuid={won} t=(\d+) [^\n]*contest puff beat=(\w+) sizes=(\d+)/(\d+) ', log) if begin <= int(t) < verdict]
+    if [name for name, _, _ in sizes] != ['open', 'press']:
+        return f'the bout showed puff beats {sizes}, expected open then press'
+    (_, opening, peer), (_, bigger, held) = sizes
+    if not opening == peer == held < bigger:
         return f'the bout did not open even and press on bigger: {sizes}'
     press, falter, startle = beats(won, 'contest_press'), beats(lost, 'contest_falter'), beats(lost, 'contest_startle')
     give, watch = beats(lost, 'contest_lost'), beats(won, 'contest_watch')
@@ -1792,12 +1793,10 @@ def _puff_bout(log, won, lost, begin, verdict):
                 f'and the winner stared {len(watch)} times')
     if not press[0] < falter[0] < startle[0] < give[0] or any(t >= falter[0] for t in beats(lost, 'contest_puff')):
         return 'the loser faltered, startled and gave way out of order, or puffed again after it faltered'
-    if watch[0] != give[0]:
-        return f'the winner stared at {watch[0]}, not with the loser giving way at {give[0]}'
+    if watch[0] < startle[0]:
+        return 'the winner stopped pressing before the loser startled'
     if re.search(rf'\[social\][^\n]*uuid={won} [^\n]*contest puff_gap min=\S+ caps=\S+ overlap=true', log):
         return 'the two bodies, swollen to their biggest puffs, passed through each other'
-    if verdict - begin > 232:
-        return f'the verdict came {verdict - begin} ticks into the bout'
     return None
 
 

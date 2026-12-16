@@ -269,12 +269,14 @@ public final class Contest {
     /** The first face of the bout, shown even over a reaction the approach left running; a puff bout's winner calls out its challenge. */
     private void opening(YukkuriEntity body, String face) {
         body.getLookControl().setLookAt(body == first ? second : first, 30, 30);
-        String line = level == Level.PUFF_DECIDE && body == winner ? prize.contestLine(body) : "";
+        String challenge = level == Level.PUFF_DECIDE && body == winner ? prize.contestLine(body) : "";
+        // The approach may still own the turn. The glare ends at the opening puff, before the MEDIUM hold can expire.
+        String line = wait(body, challenge) < PUFF_AT - 1 ? challenge : "";
         body.beat("contest_faceoff", line);
         // Both fighters hold their ground through the warning, including the one listening in silence.
         body.forceReaction(face, "", level == Level.ATTACK_DECIDE || level == Level.PUFF_DECIDE ? FaceRules.Tier.MEDIUM : FaceRules.Tier.SHORT);
-        if (!line.isEmpty()) body.speakResolved(line, spoken -> GameplayLog.event(body, "social",
-                "contest speech prize={} role={} event={} spoken={}", prize.kind(), role(body), line, spoken));
+        if (!line.isEmpty()) body.showWithDeferredLine(null, 0, face, line, FaceRules.Tier.MEDIUM, 2, res -> GameplayLog.event(body,
+                "social", "contest speech prize={} role={} event={} spoken={}", prize.kind(), role(body), line, res.spoken()));
         GameplayLog.event(body, "social", "contest beat={} prize={} role={} face={} line={} accepted=true",
                 "contest_faceoff", prize.kind(), role(body), face, line.isEmpty() ? "none" : line);
     }
