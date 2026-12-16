@@ -171,7 +171,8 @@ def lead_variants(data, fit, clips):
     """The runtime rows and performance entries with the crossing lead-ins (presentation/README.md 过渡规则): for each performance row
     whose opening face a crossing can reach (presentation_fit.json cross.leads), a variant `<row>~<lead>` whose first step (`lead`: 1, the
     one-shot steps before the row) shows the lead's faces on the idle clip for their ticks, then the row's own steps exactly as authored,
-    selected by the derived fact `lead` just before the row it varies (the row's own facts still choose which row)."""
+    selected by the derived fact `lead` just before the row it varies (the row's own facts still choose which row). A decorative row gets
+    none: a flourish that would need one is refused."""
     moments = dict(data['moments'])
     lead_of, lead_faces = fit['cross']['leads'], fit['cross']['lead_faces']
     idle = clips['idle']['duration']
@@ -181,7 +182,9 @@ def lead_variants(data, fit, clips):
         rows = []
         for spec in entry['rows']:
             row = data['moments'][spec['row']]
-            for ident in sorted(set(lead_of.get(opening_face(row, family_face), {}).values())):
+            # A decorative flourish that would need a lead-in is refused, never led in (Performances.play).
+            leads = () if row.get('decorative') else sorted(set(lead_of.get(opening_face(row, family_face), {}).values()))
+            for ident in leads:
                 variant = f'{spec["row"]}~{ident}'
                 if variant not in moments:
                     seconds, faces = 0, []

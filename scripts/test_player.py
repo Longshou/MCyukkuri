@@ -232,6 +232,8 @@ class PlayerTests(unittest.TestCase):
         by_id = {entry['id']: entry for entry in entries}
         authored = read(ASSETS/'yukkuri_presentation/moments.json')['moments']
         for ident, row in authored.items():
+            if row.get('lead'):
+                continue  # a generated crossing lead-in plays its row, it is no entry of its own
             entry = by_id[moment_entry_id(ident)]
             self.assertEqual(entry['moment'], ident)
             self.assertEqual(entry['tag'], 'look-only')

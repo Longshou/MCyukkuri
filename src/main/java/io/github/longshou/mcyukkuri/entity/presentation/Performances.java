@@ -31,6 +31,13 @@ public final class Performances {
         String family = Moments.performanceFamily(semantic);
         String authored = Moments.performanceRow(semantic, facts);
         String lead = body.crossingLead(Moments.face(authored, 0, Moments.familyFace(family)));
+        if (!lead.isEmpty() && Moments.decorative(authored)) {
+            // A flourish that would need a lead-in to open is a refused cosmetic request: it is not shown and adds nothing.
+            GameplayLog.limited(body, "presentation", "lead_refused:" + semantic, 200, "lead refused semantic={} row={} lead={} {}",
+                    semantic, authored, lead, body.mind().mood().describe());
+            TraceRecorder.performed(body, semantic, authored, facts, false);
+            return false;
+        }
         String row = lead.isEmpty() ? authored : Moments.performanceRow(semantic, facts.lead(lead));
         if (!lead.isEmpty()) GameplayLog.limited(body, "presentation", "lead:" + semantic, 40, "lead semantic={} row={} lead={} {}",
                 semantic, row, lead, body.mind().mood().describe());

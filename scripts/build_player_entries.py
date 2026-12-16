@@ -262,7 +262,8 @@ def build_entries(catalog, items):
     ]))
 
     for source, row in authored.items():
-        if source in MOMENT_ALIASES:
+        # A generated crossing lead-in (`lead`, export_moments.lead_variants) is its row played after a few faces, not a row of its own.
+        if source in MOMENT_ALIASES or row.get('lead'):
             continue
         variants = compatible_models(models, faces, row['steps'],
                                      [row['condition_face']] if 'condition_face' in row else ())

@@ -7,7 +7,7 @@
     "scripts/FaceUsage.java": "bf5615efd57da84ad7af59c95d229aeadc394702",
     "scripts/build_review_catalog.py": "a78aa9ef49d9328bd75914cd0c0c79431737ac44",
     "scripts/check_presentation.py": "c0aa80e08fd4b8b7a10bc3d874504bf724be4a73",
-    "scripts/export_moments.py": "53ac17dc3b9d1037cc65ca9db8b6ac231e62069e",
+    "scripts/export_moments.py": "e6241c2a038dbf36bf032f99b3a60ecaff4e20d8",
     "scripts/face_catalog_data.py": "333ebe7765de14a46fa9043b56ebaec0d346e136",
     "scripts/face_usage.py": "9de5201e8bf26eeb3d739afcaca7313241db84e2",
     "scripts/pose_check.py": "1ea68fe29f44c0b1c820c3cc896195d3ff7d7204",
@@ -124,7 +124,7 @@
   "outputs": {
     "files": {
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/holds.json": "edd5ca6e618a254e5e70c73912f515cb661ab4e1",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/moments.json": "564f7fee289f296c946ecf4d22000c72bbb10ef8",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/moments.json": "4e60a17eb3f0010c24655cbef8c4300a8fe8b5fe",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/presentation_fit.json": "f11dac78e9fbbb706a4ca58e060550b0f59bbc8b",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/state_overrides.json": "93a227cd4b284ebe90f89d5299587fee32100d64"
     }
