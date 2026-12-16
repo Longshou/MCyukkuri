@@ -165,16 +165,12 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     private static final int CALM_HOLD = 60;
     private UUID tendedChild;
     private long tendedAt;
-    /** Active carry-home target, personality-shaped pre-lift pause, motor action outcome, and abort reason if landed early. */
+    /** Active carry-home / guard target, personality-shaped pre-lift pause, motor action outcome, and periodic feasibility recheck tick. */
     private YukkuriEntity carryChild;
     private int carryPauseTicks;
     private Action carryAction;
     private Outcome carryActionOutcome;
-    private String carryAbortReason;
-    /** Snapshot of the real world state that refused a carry-home attempt; retried only when a blocking condition changes. */
-    private record CarryBlock(String reason, BlockPos pad, BlockPos childCell, BlockPos parentCell,
-            int nestOccupants, boolean hurt, boolean lowEnergy, boolean mouthBusy, long checkedAt) {}
-    private final Map<UUID, CarryBlock> carryBlocks = new HashMap<>();
+    private long nextCarryCheck;
     private final MotorOwner carryOwner = new MotorOwner() {
         @Override public String ownerId() { return "predator_carry_young"; }
         @Override public boolean active() { return task == Task.CARRY_YOUNG; }
@@ -211,6 +207,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     private static final int WITHDRAW_CLEARANCE_SQR = 256;
     private static final double ARMED_PREY_PENALTY = 60;
     private Vec3 landingAvoid;
+    private BlockPos landingAvoidPad;
     /** Combat (true) is a continuous defensive fight that never feeds or depends on hunger; predation (false) is bite, then eat. */
     private boolean retaliation;
     Pass pass = Pass.APPROACH;
@@ -284,6 +281,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             case FIRST_FLIGHT, BROOD_FLIGHT, DELIVER, VISIT_YOUNG, SEARCH_YOUNG -> Behaviors.PREDATOR_FLY;
             case CARRY_YOUNG -> animal.motorAction().equals(Grab.ID) ? Behaviors.CARRY_LIFT
                     : animal.predatorFlying() ? Behaviors.PREDATOR_RETURN : Behaviors.CAREGIVER;
+            case GUARD_YOUNG -> animal.predatorFlying() ? Behaviors.PREDATOR_FLY : Behaviors.CAREGIVER;
             case FOUND -> nestBuild.activity();
             default -> Behaviors.IDLE;
         };
@@ -652,6 +650,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if (!animal.blockPosition().equals(lastDryStand) && dryLanded()) lastDryStand = animal.blockPosition();
         if (animal.predatorFlying() && !active()) {
             if (dryLanded() || !canSustainFlight()) animal.setPredatorFlying(false);
+            else if (animal.family().carry().ownsRider() && broodPad() != null) landOffNest(broodPad());
             else land();
         }
         if (animal.predatorFlying() && !canSustainFlight()) {
@@ -801,28 +800,32 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             task = Task.DELIVER;
             return true;
         }
+        if (animal.family().carry().ownsRider()) {
+            var pad = broodPad();
+            if (canSustainFlight() && (animal.predatorFlying()
+                    || pad != null && standOf(animal.blockPosition()).equals(pad) && hasAirExit())) {
+                landOffNest(pad);
+                return true;
+            }
+            return false;
+        }
         var heldYoung = carriedYoung();
         if (heldYoung != null) {
             var pad = broodPad();
-            var landing = pad != null ? nestCarryLanding(pad, heldYoung) : null;
-            if (pad != null && canSustainFlight() && !Task.CARRY_YOUNG.needsLanding(animal.life().energy())
-                    && hasAirExit() && landing != null && canFlyToFeet(landing)) {
+            boolean cared = animal.family().caresFor(heldYoung) && heldYoung.childhood().nestling();
+            var landing = cared && pad != null ? nestCarryLanding(pad, heldYoung) : null;
+            if (landing != null && canSustainFlight() && !Task.CARRY_YOUNG.needsLanding(animal.life().energy())
+                    && !parentHurtForCarry() && hasAirExit() && canFlyToFeet(landing)) {
                 carryChild = heldYoung;
                 carryPauseTicks = 0;
                 destination = landing;
                 carryAction = null;
                 carryActionOutcome = null;
-                carryAbortReason = null;
                 task = Task.CARRY_YOUNG;
                 return true;
             }
-            if (animal.predatorFlying() && canSustainFlight()) {
-                carryAbortReason = "carry_resumed_unable";
-                land();
-                return true;
-            }
-            animal.family().carry().finish(heldYoung, "carry_resumed_unable");
-            return false;
+            handOffCarriedYoung(heldYoung, cared ? "carry_resumed_unable" : "care_ended", pad);
+            return task == Task.LAND;
         }
         if (familyMealDue()) return false;
         var pad = broodPad();
@@ -835,7 +838,10 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             task = Task.VISIT_YOUNG;
             return true;
         }
-        if (pad != null && !grounded.isEmpty() && chooseCarryYoung(pad, grounded)) return true;
+        if (pad != null && !grounded.isEmpty()) {
+            int care = chooseCarryYoung(pad, grounded);
+            if (care != 0) return care > 0;
+        }
         if (missedYoung != null && hasAirExit() && !Task.SEARCH_YOUNG.needsLanding(animal.life().energy()) && beginYoungSearch()) return true;
         if (cooldown == 0 && chooseTerritoryWarning()) return true;
         // A hungry hunter eats the kill at hand before it flies back to its roost: the meal the hunt was for is never skipped.
@@ -867,11 +873,6 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         // If even an available meal would lose, skip the food searches. Otherwise let a real target compete.
         boolean seekFood = !FoundingFrame.chooseWork(pressure, animal.life().nutrition(), true);
         if (seekFood && chooseFeeding()) return true;
-        if (!grounded.isEmpty() && (animal.distanceToSqr(grounded.getFirst()) <= 4
-                || animal.distanceToSqr(grounded.getFirst()) <= 36 && carryBlocks.containsKey(grounded.getFirst().getUUID()))) {
-            animal.getLookControl().setLookAt(grounded.getFirst(), 20, 20);
-            return false;
-        }
         if (seekFood && wantsHunt() && restrain()) { cooldown = 20; return false; }
         if (pressure > 0) { task = Task.FOUND; return true; }
         if (animal.onGround()) {
@@ -1379,7 +1380,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         var pad = broodPad();
         if (pad != null && young.childhood().nestling() && young.onGround() && !young.isPassenger()
                 && !young.isInWaterOrBubble() && young.getY() < pad.getY() - 2
-                && !young.predator().canFlyHome(pad) && !carryBlocked(young, pad) && carryRefusal(young, pad) == null) {
+                && !young.predator().canFlyHome(pad)) {
             tendedChild = null;
             return false;
         }
@@ -1388,11 +1389,11 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         return false;
     }
 
-    /** A young of this parent currently riding in her mouth (never a play-held prey). */
+    /** A passenger with an explicit non-play hold record not yet owned by {@link ParentCarry} (resumes from HOLDS on reload). */
     private YukkuriEntity carriedYoung() {
         for (var passenger : animal.getPassengers())
             if (passenger instanceof YukkuriEntity child && !ParentCarry.isPredatorHold(animal, child)
-                    && animal.family().caresFor(child))
+                    && !ParentCarry.keeps(animal, child) && ParentCarry.hasHoldRecord(animal, child))
                 return child;
         return null;
     }
@@ -1413,36 +1414,44 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         return !animal.childhood().nestling() || hold() > 1 && !wingsTiring(perch);
     }
 
-    /** After tending settles, carry a grounded chick that cannot fly home back to the aerie; a chick that can fly follows on its own wings. */
-    private boolean chooseCarryYoung(BlockPos pad, List<YukkuriEntity> grounded) {
-        if (!animal.onGround() || CanopySite.tree(level().getBlockState(animal.blockPosition().below()))) return false;
+    /** After tending settles, carry a grounded flightless chick home, guard it on the ground when carry is refused, or return
+     *  when it can fly home itself. Returns 1 if a task started, -1 to hold here for comfort/rest, 0 otherwise. */
+    private int chooseCarryYoung(BlockPos pad, List<YukkuriEntity> grounded) {
+        boolean onGround = animal.onGround() && !CanopySite.tree(level().getBlockState(animal.blockPosition().below()));
         for (var child : grounded) {
             boolean attended = Long.valueOf(child.childhood().fellAt()).equals(tended.get(child.getUUID()));
-            boolean besideCalmed = animal.distanceToSqr(child) <= 16 && calmed(child) && !animal.woundComfort().kinToComfort();
-            if (!attended && !besideCalmed) continue;
+            boolean beside = onGround && animal.distanceToSqr(child) <= 16;
+            if (!attended && !beside) continue;
             if (child.predator().canFlyHome(pad)) {
-                carryBlocks.remove(child.getUUID());
                 GameplayLog.limited(animal, "predator", "fallen_can_fly_" + child.getUUID(), 200,
                         "fallen young can fly home; returning child={} pad={}", child.getUUID(), pad);
-                return admitReturn(pad);
+                return !atHome(pad) && admitReturn(pad) ? 1 : 0;
             }
-            if (carryBlocked(child, pad)) continue;
-            String problem = carryRefusal(child, pad);
-            if (problem != null) {
-                refuseCarry(child, pad, problem);
-                continue;
+            if (animal.woundComfort().active() || animal.woundComfort().kinToComfort() || animal.life().wantsRest())
+                return -1;
+            if (beside && calmed(child)) {
+                long now = level().getGameTime();
+                String problem = now < nextCarryCheck ? "cooldown" : carryRefusal(child, pad);
+                if (problem == null) {
+                    var p = animal.life().personality();
+                    carryChild = child;
+                    carryPauseTicks = PredatorFlight.carryDelay(p.attachment(), p.selfControl());
+                    destination = nestCarryLanding(pad, child);
+                    carryAction = null;
+                    carryActionOutcome = null;
+                    task = Task.CARRY_YOUNG;
+                    return 1;
+                }
+                if (now >= nextCarryCheck) logCarryRefused(child, pad, problem);
+                nextCarryCheck = Math.max(nextCarryCheck, now + 40);
             }
-            var p = animal.life().personality();
             carryChild = child;
-            carryPauseTicks = PredatorFlight.carryDelay(p.attachment(), p.selfControl());
-            destination = nestCarryLanding(pad, child);
             carryAction = null;
             carryActionOutcome = null;
-            carryAbortReason = null;
-            task = Task.CARRY_YOUNG;
-            return true;
+            task = Task.GUARD_YOUNG;
+            return 1;
         }
-        return false;
+        return 0;
     }
 
     private boolean parentHurtForCarry() {
@@ -1450,6 +1459,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 || animal.getHealth() < animal.getMaxHealth() * .5f;
     }
 
+    /** Real feasibility of lifting and carrying {@code child} back to {@code pad} (reuses Grab and Release checks). */
     private String carryRefusal(YukkuriEntity child, BlockPos pad) {
         if (parentHurtForCarry()) return "parent_hurt";
         if (Task.CARRY_YOUNG.needsLanding(animal.life().energy())) return "low_energy";
@@ -1459,56 +1469,128 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         var landing = nestCarryLanding(pad, child);
         if (landing == null) return "nest_occupied";
         if (!canFlyToFeet(landing)) return "no_flight_route";
-        if (!ContactGeometry.inMouthReach(animal, child) && new Grab(child).contactStand(animal) == null) return "no_contact_stand";
+        var grab = new Grab(child);
+        var check = grab.check(animal);
+        if (!check.ok() && check.reason() != Reason.NO_CONTACT) return "grab_refused:" + check.detail();
+        var stand = check.ok() ? animal.position() : grab.contactStand(animal);
+        if (stand == null || !check.ok() && !SurfaceApproach.at(animal, stand) && !SurfaceApproach.canApproach(animal, stand))
+            return "no_contact_stand";
+        if (!ParentCarry.mouthSeatable(animal, child, stand, SurfaceApproach.yaw(stand, child.position())))
+            return "mouth_seat_blocked";
         return null;
     }
 
-    private int nestOccupantHash(BlockPos pad) {
-        if (pad == null || !(level().getBlockEntity(pad) instanceof CareBlockEntity care) || care.kind() != CareBlock.Kind.NEST) return 0;
-        int hash = 1;
-        for (var entity : level().getEntities(animal, care.footprint(),
-                e -> e.isAlive() && !e.isSpectator() && !animal.hasPassenger(e) && (e instanceof LivingEntity || e instanceof RemainsEntity))) {
-            hash = 31 * hash + Objects.hash(entity.getId(), Math.round(entity.getX() * 4), Math.round(entity.getZ() * 4));
-        }
-        return hash;
-    }
-
-    private boolean carryBlocked(YukkuriEntity child, BlockPos pad) {
-        var block = carryBlocks.get(child.getUUID());
-        if (block == null) return false;
-        long now = level().getGameTime();
-        if (now - block.checkedAt() < 40) return true;
-        boolean changed = !pad.equals(block.pad())
-                || !child.blockPosition().equals(block.childCell())
-                || !animal.blockPosition().equals(block.parentCell())
-                || nestOccupantHash(pad) != block.nestOccupants()
-                || parentHurtForCarry() != block.hurt()
-                || Task.CARRY_YOUNG.needsLanding(animal.life().energy()) != block.lowEnergy()
-                || (ParentCarry.capacityProblem(animal, child) != null) != block.mouthBusy();
-        if (!changed) {
-            carryBlocks.put(child.getUUID(), new CarryBlock(block.reason(), block.pad(), block.childCell(), block.parentCell(),
-                    block.nestOccupants(), block.hurt(), block.lowEnergy(), block.mouthBusy(), now));
-            return true;
-        }
-        carryBlocks.remove(child.getUUID());
-        return false;
-    }
-
-    private void refuseCarry(YukkuriEntity child, BlockPos pad, String reason) {
-        long now = level().getGameTime();
-        carryBlocks.put(child.getUUID(), new CarryBlock(reason, pad.immutable(), child.blockPosition().immutable(),
-                animal.blockPosition().immutable(), nestOccupantHash(pad), parentHurtForCarry(),
-                Task.CARRY_YOUNG.needsLanding(animal.life().energy()), ParentCarry.capacityProblem(animal, child) != null, now));
+    private void logCarryRefused(YukkuriEntity child, BlockPos pad, String reason) {
         GameplayLog.limited(animal, "predator", "carry_young_refused_" + child.getUUID() + "_" + reason, 200,
                 "carry young refused child={} reason={} pad={} energy={} health={}/{}",
                 child.getUUID(), reason, pad, animal.life().energy(), animal.getHealth(), animal.getMaxHealth());
     }
 
-    /** A supported stand on the 2x2 aerie that leaves room to set {@code child} down inside the aerie hollow. */
+    private void enterGuardYoung(YukkuriEntity child, BlockPos pad, String reason) {
+        if (child != null && pad != null) logCarryRefused(child, pad, reason);
+        nextCarryCheck = level().getGameTime() + 40;
+        carryChild = child;
+        carryPauseTicks = 0;
+        carryAction = null;
+        carryActionOutcome = null;
+        task = Task.GUARD_YOUNG;
+        ticks = 0;
+    }
+
+    /** Hands a held young exclusively to {@link ParentCarry}'s set-down goal and lands off any refused aerie onto ground. */
+    private void handOffCarriedYoung(YukkuriEntity child, String reason, BlockPos avoidPad) {
+        if (child != null && child.getVehicle() == animal)
+            animal.family().carry().finish(child, reason);
+        nextCarryCheck = level().getGameTime() + 40;
+        carryChild = null;
+        carryPauseTicks = 0;
+        carryAction = null;
+        carryActionOutcome = null;
+        if (avoidPad != null && (animal.predatorFlying() || standOf(animal.blockPosition()).equals(avoidPad)) && canSustainFlight()) {
+            landOffNest(avoidPad);
+            return;
+        }
+        if (animal.predatorFlying() && canSustainFlight()) {
+            land();
+            return;
+        }
+        stop();
+    }
+
+    /** Stays beside a grounded flightless chick while carrying home is refused, and returns to pickup once feasible. */
+    private void guardYoung() {
+        var pad = broodPad();
+        if (pad == null || carryChild == null || !carryChild.isAlive() || carryChild.isPassenger()
+                || !carryChild.childhood().nestling() || carryChild.isInWaterOrBubble()
+                || carryChild.getY() >= pad.getY() - 2
+                || CanopySite.tree(level().getBlockState(carryChild.blockPosition().below()))
+                || !animal.family().caresFor(carryChild)) {
+            stop();
+            return;
+        }
+        if (carryChild.predator().canFlyHome(pad)) {
+            GameplayLog.limited(animal, "predator", "fallen_can_fly_" + carryChild.getUUID(), 200,
+                    "fallen young can fly home; returning child={} pad={}", carryChild.getUUID(), pad);
+            stop();
+            return;
+        }
+        boolean onGround = !animal.predatorFlying() && animal.onGround()
+                && !CanopySite.tree(level().getBlockState(animal.blockPosition().below()));
+        if (!animal.predatorFlying() && (familyMealDue() || animal.woundComfort().active()
+                || animal.woundComfort().kinToComfort() || animal.life().wantsRest())) {
+            stop();
+            return;
+        }
+        if (animal.predatorFlying() || !onGround || Math.abs(animal.getY() - carryChild.getY()) > 1.5) {
+            var feet = groundStand(carryChild, at -> true);
+            if (animal.predatorFlying()) {
+                if (Task.VISIT_YOUNG.needsLanding(animal.life().energy()) || feet == null) { land(); return; }
+                if (landingState(true, SurfaceApproach.at(animal, feet)) == ShelfApproach.Landing.TOUCHDOWN) {
+                    animal.setPredatorFlying(false);
+                    SurfaceApproach.halt(animal);
+                } else flyToFeet(feet, true);
+                return;
+            }
+            if (feet != null && !Task.VISIT_YOUNG.needsLanding(animal.life().energy())
+                    && hasAirExit() && canFlyToFeet(feet)) {
+                destination = feet;
+                beginFlight();
+                if (task == Task.GUARD_YOUNG && animal.predatorFlying()) flyToFeet(feet, true);
+                return;
+            }
+            SurfaceApproach.halt(animal);
+            animal.getLookControl().setLookAt(carryChild, 20, 20);
+            return;
+        }
+        if (animal.distanceToSqr(carryChild) > 6.25) {
+            var feet = groundStand(carryChild, at -> true);
+            SurfaceApproach.walkAround(animal, feet != null ? feet : carryChild.position(), carryChild, 1.0);
+            animal.getLookControl().setLookAt(carryChild, 20, 20);
+            return;
+        }
+        SurfaceApproach.halt(animal);
+        Motor.face(animal, SurfaceApproach.yaw(animal.position(), carryChild.position()));
+        animal.getLookControl().setLookAt(carryChild, 20, 20);
+        long now = level().getGameTime();
+        if (calmed(carryChild) && now >= nextCarryCheck) {
+            nextCarryCheck = now + 40;
+            String problem = carryRefusal(carryChild, pad);
+            if (problem == null) {
+                destination = nestCarryLanding(pad, carryChild);
+                carryPauseTicks = 0;
+                carryAction = null;
+                carryActionOutcome = null;
+                task = Task.CARRY_YOUNG;
+                ticks = 0;
+                return;
+            }
+            logCarryRefused(carryChild, pad, problem);
+        }
+    }
+
+    /** A supported stand on the 2x2 aerie admitted by {@link Release#admitsInsideNestAt} (including its turn sweep). */
     private Vec3 nestCarryLanding(BlockPos pad, YukkuriEntity child) {
         if (pad == null || !(level().getBlockEntity(pad) instanceof CareBlockEntity care) || care.kind() != CareBlock.Kind.NEST) return null;
-        var bed = BedContainer.of(child, pad);
-        if (bed == null) return null;
         var candidates = new ArrayList<Vec3>(10);
         var own = nestLanding(care, null);
         if (own != null) candidates.add(own);
@@ -1519,25 +1601,11 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             candidates.add(floor.add(off[0], 0, off[1]));
         for (var stand : candidates) {
             if (!freeStand(stand) || !canDepart(stand)) continue;
-            if (hasNestDropSpot(bed, child, stand)) return stand;
+            float arrivalYaw = animal.position().subtract(stand).horizontalDistanceSqr() > .25
+                    ? SurfaceApproach.yaw(animal.position(), stand) : animal.bodyYaw();
+            if (Release.admitsInsideNestAt(animal, child, pad, stand, arrivalYaw)) return stand;
         }
         return null;
-    }
-
-    private boolean hasNestDropSpot(BedContainer bed, YukkuriEntity child, Vec3 stand) {
-        double natural = ParentCarry.groundPoint(animal, child, 0).subtract(animal.position()).horizontalDistance();
-        var carrierBox = bodyAt(stand);
-        for (int i = 0; i < 16; i++) {
-            double angle = i * (2 * Math.PI / 16);
-            var at = new Vec3(stand.x + Math.cos(angle) * natural, bed.floorY(), stand.z + Math.sin(angle) * natural);
-            var plane = bed.toPlane(at);
-            if (!bed.standsInside(plane.x, plane.z)) continue;
-            var childBox = child.getDimensions(child.getPose()).makeBoundingBox(at);
-            if (childBox.intersects(carrierBox) || !SurfaceApproach.supportedGround(child, at)) continue;
-            if (level().getEntitiesOfClass(YukkuriEntity.class, childBox.deflate(.005),
-                    other -> other != child && other != animal && !animal.hasPassenger(other)).isEmpty()) return true;
-        }
-        return false;
     }
 
     private void carryYoung() {
@@ -1547,7 +1615,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             carryAction = null;
             carryActionOutcome = null;
             if (carryChild != null && carryChild.getVehicle() != animal) {
-                carryBlocks.remove(carryChild.getUUID());
+                nextCarryCheck = 0;
                 var bed = pad == null ? null : BedContainer.of(carryChild, pad);
                 var occupancy = bed == null ? null : Occupancy.at(bed, carryChild.position(), carryChild.getBbWidth(),
                         SurfaceApproach.supportedGround(carryChild, carryChild.position()));
@@ -1557,22 +1625,20 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 stop();
                 return;
             }
-            if (carryChild != null && pad != null) refuseCarry(carryChild, pad, "nest_release_blocked:" + result.label());
-            carryAbortReason = "nest_release_blocked";
-            animal.setPredatorFlying(true);
-            land();
+            if (carryChild != null && pad != null) logCarryRefused(carryChild, pad, "nest_release_blocked:" + result.label());
+            handOffCarriedYoung(carryChild, "nest_release_blocked", pad);
             return;
         }
         if (carryChild == null) carryChild = carriedYoung();
         if (carryChild == null || !carryChild.isAlive()) { stop(); return; }
+        boolean holding = carryChild.getVehicle() == animal;
         if (parentHurtForCarry()) {
-            if (pad != null) refuseCarry(carryChild, pad, "parent_hurt");
-            carryAbortReason = "parent_hurt";
-            if (animal.predatorFlying()) land(); else stop();
+            if (holding) handOffCarriedYoung(carryChild, "parent_hurt", pad);
+            else enterGuardYoung(carryChild, pad, "parent_hurt");
             return;
         }
-        boolean holding = carryChild.getVehicle() == animal;
         if (!holding) {
+            if (animal.predatorFlying()) { land(); return; }
             if (carryChild.isPassenger() || !carryChild.childhood().nestling() || carryChild.isInWaterOrBubble() || pad == null) {
                 stop(); return;
             }
@@ -1585,8 +1651,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 String detail = carryActionOutcome.label();
                 carryAction = null;
                 carryActionOutcome = null;
-                refuseCarry(carryChild, pad, "grab_failed:" + detail);
-                stop(); return;
+                enterGuardYoung(carryChild, pad, "grab_failed:" + detail);
+                return;
             }
             if (animal.woundComfort().active() || animal.woundComfort().kinToComfort()) { stop(); return; }
             if (!calmed(carryChild) || carryPauseTicks > 0) {
@@ -1609,22 +1675,20 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                     return;
                 }
                 if (animal.motor().refusedBusy()) return;
-                refuseCarry(carryChild, pad, "grab_start_refused");
-                stop(); return;
+                enterGuardYoung(carryChild, pad, "grab_start_refused");
+                return;
             }
             if (check.reason() == Reason.NO_CONTACT) {
                 var stand = grab.contactStand(animal);
-                if (stand == null) { refuseCarry(carryChild, pad, "no_contact_stand"); stop(); return; }
+                if (stand == null) { enterGuardYoung(carryChild, pad, "no_contact_stand"); return; }
                 SurfaceApproach.walkAround(animal, stand, carryChild, 1.0);
                 animal.getLookControl().setLookAt(carryChild, 30, 30);
-                if (SurfaceApproach.lastResult(animal, stand) == SurfaceApproach.Result.BLOCKED) {
-                    refuseCarry(carryChild, pad, "contact_stand_blocked");
-                    stop();
-                }
+                if (SurfaceApproach.lastResult(animal, stand) == SurfaceApproach.Result.BLOCKED)
+                    enterGuardYoung(carryChild, pad, "contact_stand_blocked");
                 return;
             }
-            refuseCarry(carryChild, pad, "grab_refused:" + check.detail());
-            stop(); return;
+            enterGuardYoung(carryChild, pad, "grab_refused:" + check.detail());
+            return;
         }
         // Holding the young in the mouth: finish any remaining Grab lift ticks before takeoff.
         if (animal.motor().current() instanceof Grab) return;
@@ -1640,9 +1704,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             animal.setPersistenceRequired();
             carryChild.setPersistenceRequired();
         }
-        if (pad == null || !canSustainFlight()) {
-            carryAbortReason = pad == null ? "nest_gone" : "cannot_fly";
-            if (animal.predatorFlying()) land(); else stop();
+        if (pad == null || !canSustainFlight() || !animal.family().caresFor(carryChild) || !carryChild.childhood().nestling()) {
+            handOffCarriedYoung(carryChild, pad == null ? "nest_gone" : !canSustainFlight() ? "cannot_fly" : "care_ended", pad);
             return;
         }
         if (animal.motor().current() instanceof Release rel && rel.child() == carryChild) return;
@@ -1652,18 +1715,17 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             if (destination == null || !standOf(BlockPos.containing(destination)).equals(pad) || !freeStand(destination)) {
                 destination = nestCarryLanding(pad, carryChild);
                 if (destination == null) {
-                    refuseCarry(carryChild, pad, "nest_occupied");
-                    carryAbortReason = "nest_occupied";
-                    if (animal.predatorFlying()) land(); else stop();
+                    logCarryRefused(carryChild, pad, "nest_occupied");
+                    handOffCarriedYoung(carryChild, "nest_occupied", pad);
                     return;
                 }
             }
             if (!animal.predatorFlying()) {
                 if (!hasAirExit() || !canFlyToFeet(destination)) {
                     String why = !hasAirExit() ? "no_air_exit" : "no_flight_route";
-                    refuseCarry(carryChild, pad, why);
-                    carryAbortReason = why;
-                    stop(); return;
+                    logCarryRefused(carryChild, pad, why);
+                    handOffCarriedYoung(carryChild, why, null);
+                    return;
                 }
                 GameplayLog.event(animal, "predator", "carry young takeoff child={} pad={} landing={} energy={}",
                         carryChild.getUUID(), pad, destination, animal.life().energy());
@@ -1675,9 +1737,9 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             if (admission == ShelfApproach.Landing.REPICK) {
                 destination = nestCarryLanding(pad, carryChild);
                 if (destination == null) {
-                    refuseCarry(carryChild, pad, "nest_occupied");
-                    carryAbortReason = "nest_occupied";
-                    land(); return;
+                    logCarryRefused(carryChild, pad, "nest_occupied");
+                    handOffCarriedYoung(carryChild, "nest_occupied", pad);
+                    return;
                 }
                 flyToFeet(destination, true);
                 return;
@@ -1701,10 +1763,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if (animal.motor().run(carryOwner, release)) return;
         if (animal.motor().refusedBusy()) return;
         String why = animal.motor().last() != null ? animal.motor().last().label() : "release_refused";
-        refuseCarry(carryChild, pad, "nest_release_blocked:" + why);
-        carryAbortReason = "nest_release_blocked";
-        animal.setPredatorFlying(true);
-        land();
+        logCarryRefused(carryChild, pad, "nest_release_blocked:" + why);
+        handOffCarriedYoung(carryChild, "nest_release_blocked", pad);
     }
 
     private boolean carryingPrey() { return animal.family().carrying().is(ModItems.REMAINS.get()); }
@@ -2200,7 +2260,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 retaliation,animal.life().nutrition(),animal.life().energy(),destination);
         if (task == Task.SCAVENGE && animal.childhood().nestling()) return;
         if (task == Task.CLEAR_PAD && dryLanded() && SurfaceApproach.at(animal, destination)) return;
-        if (task != Task.FOUND && task != Task.EAT && task != Task.PROWL && task != Task.CARRY_YOUNG
+        if (task != Task.FOUND && task != Task.EAT && task != Task.PROWL && task != Task.CARRY_YOUNG && task != Task.GUARD_YOUNG
                 && (task != Task.SCAVENGE || CanopySite.tree(level().getBlockState(animal.blockPosition().below()))
                 || (corpse != null ? corpse.getY() : food.getY()) > animal.getY() + 1))
             beginFlight();
@@ -2264,8 +2324,10 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 GameplayLog.limited(animal, "predator", "takeoff_enclosed", 200, "takeoff refused reason=no_open_side stand={}", pos);
                 if (task == Task.VISIT_YOUNG) rememberBlockedVisit("no_open_side");
                 if (task == Task.CARRY_YOUNG) {
-                    if (carryChild != null && broodPad() != null) refuseCarry(carryChild, broodPad(), "no_open_side");
-                    carryAbortReason = "no_open_side";
+                    var held = carriedYoung();
+                    if (held != null) { handOffCarriedYoung(held, "no_open_side", null); return; }
+                    enterGuardYoung(carryChild, broodPad(), "no_open_side");
+                    return;
                 }
                 stop(); return;
             }
@@ -2397,8 +2459,12 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         else if (!task.pursuit()) {
             if (task == Task.VISIT_YOUNG) rememberBlockedVisit("no_flight_route");
             if (task == Task.CARRY_YOUNG) {
-                if (carryChild != null && broodPad() != null) refuseCarry(carryChild, broodPad(), "no_flight_route");
-                carryAbortReason = "no_flight_route";
+                var held = carriedYoung();
+                if (held != null) {
+                    if (broodPad() != null) logCarryRefused(held, broodPad(), "no_flight_route");
+                    handOffCarriedYoung(held, "no_flight_route", broodPad());
+                    return;
+                }
             }
             land();
         }
@@ -2554,17 +2620,23 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         double distance = delta.length();
         return distance <= FLIGHT_PATH_SEGMENT ? goal : from.add(delta.scale(FLIGHT_PATH_SEGMENT / distance));
     }
-    private void land() { land(null); }
+    private void land() { land(null, task == Task.LAND ? landingAvoidPad : null); }
     /** @param avoid the beaten fighter lands well away from the one that beat it (see {@link #withdraw}) */
-    private void land(Vec3 avoid) {
+    private void land(Vec3 avoid) { land(avoid, null); }
+    /** Flies off a refused aerie onto supported ground beside the nest (never re-landing on {@code pad}). */
+    private void landOffNest(BlockPos pad) {
+        land(null, pad == null ? null : pad.immutable());
+        if (task == Task.LAND && !animal.predatorFlying()) beginFlight();
+    }
+    private void land(Vec3 avoid, BlockPos avoidPad) {
         endPadPush();
         if(task!=Task.LAND)GameplayLog.event(animal,"predator","landing started; previous_task={} prey={} elapsed={} energy={}",
                 task,prey==null?"none":prey.getUUID(),ticks,animal.life().energy());
-        if (task != Task.LAND || avoid != null && !avoid.equals(landingAvoid)) {
+        if (task != Task.LAND || avoid != null && !avoid.equals(landingAvoid) || !Objects.equals(avoidPad, landingAvoidPad)) {
             visiting = null;
             landingStand = null;
             refusedStands.clear();
-            nextLandingSearch = 0; landingSearchRadius = avoid == null ? 8 : 24; landingAvoid = avoid;
+            nextLandingSearch = 0; landingSearchRadius = avoid == null ? 8 : 24; landingAvoid = avoid; landingAvoidPad = avoidPad;
             animal.getNavigation().stop();
             if (animal.predatorFlying() && !dryLanded()) directFlight(animal.position().add(0, .8, 0), .85);
         }
@@ -2572,7 +2644,12 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if (level().getGameTime() < nextLandingSearch) return;
         nextLandingSearch = level().getGameTime() + 40;
         int searchedRadius = landingSearchRadius;
-        Landing landing = findDryLanding(animal.blockPosition(), searchedRadius, landingStand);
+        BlockPos center = landingAvoidPad == null ? animal.blockPosition()
+                : landingAvoidPad.atY(CanopySite.groundY(level(), landingAvoidPad));
+        Landing landing = landingAvoidPad == null
+                ? findDryLanding(center, searchedRadius, landingStand)
+                : findDryLanding(center, searchedRadius, landingStand,
+                        feet -> !CanopySite.tree(level().getBlockState(BlockPos.containing(feet).below())));
         landingSearchRadius = Math.min(32, landingSearchRadius * 2);
         landingStand = landing == null ? null : landing.stand();
         destination = landing == null ? null : landing.feet();
@@ -2600,7 +2677,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         animal.life().wakeForDanger("fall");
         GameplayLog.event(animal, "predator", "fall recovery distance={}", animal.fallDistance);
         animal.setPredatorFlying(true);
-        land();
+        if (animal.family().carry().ownsRider() && broodPad() != null) landOffNest(broodPad());
+        else land();
     }
     /** Below its retreat ratio the beaten fighter leaves by air, not by dropping next to the one that beat it. */
     public boolean canWithdrawByAir() {
@@ -2714,7 +2792,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                     if (!level().hasChunkAt(p) || !level().getWorldBorder().isWithinBounds(p)) continue;
                     for (var map : LANDING_SURFACES) {
                         var surface = level().getHeightmapPos(map, p);
-                        if (Math.abs(surface.getY() - animal.getY()) <= 16 && animal.life().dryStand(surface)) candidates.add(surface);
+                        if ((Math.abs(surface.getY() - animal.getY()) <= 16 || Math.abs(surface.getY() - center.getY()) <= 8)
+                                && animal.life().dryStand(surface)) candidates.add(surface);
                     }
                 }
             }
@@ -2725,6 +2804,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         ordered.removeAll(refusedStands);
         // A beaten fighter does not come down at the victor's feet: those stands are not candidates for this landing.
         if (landingAvoid != null) ordered.removeIf(p -> Vec3.atCenterOf(p).distanceToSqr(landingAvoid) <= WITHDRAW_CLEARANCE_SQR);
+        if (landingAvoidPad != null) ordered.removeIf(p -> standOf(p).equals(landingAvoidPad));
         ordered.sort(Comparator.comparingDouble(p -> p.distSqr(center) + animal.distanceToSqr(Vec3.atBottomCenterOf(p)) * .1));
         int routeChecks = 0;
         for (BlockPos stand : ordered) {
@@ -2753,7 +2833,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             drivenFrom = null;
         }
         if (ticks % 10 == 0 && switch (task) {
-                case NONE, VISIT_YOUNG, CARRY_YOUNG, DELIVER, LAND, BROOD_FLIGHT, FOUND, FIRST_FLIGHT, BRANCH_HOP -> false;
+                case NONE, VISIT_YOUNG, CARRY_YOUNG, GUARD_YOUNG, DELIVER, LAND, BROOD_FLIGHT, FOUND, FIRST_FLIGHT, BRANCH_HOP -> false;
                 default -> visitDue();
             }) {
             GameplayLog.event(animal, "predator", "fallen young perceived; dropping task={} elapsed={}", task, ticks);
@@ -2768,11 +2848,17 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         }
         if (task.needsLanding(animal.life().energy()) && !finishing()) {
             if (task == Task.SEARCH_YOUNG) endYoungSearch();
-            if (task == Task.CARRY_YOUNG) {
-                if (carryChild != null && broodPad() != null) refuseCarry(carryChild, broodPad(), "low_energy");
-                carryAbortReason = "low_energy";
-            }
             takeoffExit = null;
+            if (task == Task.CARRY_YOUNG) {
+                var held = carriedYoung();
+                if (held != null) {
+                    if (broodPad() != null) logCarryRefused(held, broodPad(), "low_energy");
+                    handOffCarriedYoung(held, "low_energy", broodPad());
+                    return;
+                }
+                enterGuardYoung(carryChild, broodPad(), "low_energy");
+                return;
+            }
             landAvoidingFoe();
             return;
         }
@@ -2782,8 +2868,12 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                     takeoffExit = null;
                     if (task == Task.VISIT_YOUNG) rememberBlockedVisit("takeoff_blocked");
                     if (task == Task.CARRY_YOUNG) {
-                        if (carryChild != null && broodPad() != null) refuseCarry(carryChild, broodPad(), "takeoff_blocked");
-                        carryAbortReason = "takeoff_blocked";
+                        var held = carriedYoung();
+                        if (held != null) {
+                            if (broodPad() != null) logCarryRefused(held, broodPad(), "takeoff_blocked");
+                            handOffCarriedYoung(held, "takeoff_blocked", broodPad());
+                            return;
+                        }
                     }
                     if (task == Task.FIRST_FLIGHT) stop(); else land();
                 } else directFlight(takeoffExit, 1);
@@ -2815,6 +2905,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             return;
         }
         if (task == Task.CARRY_YOUNG) { carryYoung(); return; }
+        if (task == Task.GUARD_YOUNG) { guardYoung(); return; }
         if (task == Task.BROOD_FLIGHT) {
             destination = animal.family().canopyBirth().stand();
             if (!freeStand(destination)) { stop(); return; }
@@ -3339,19 +3430,21 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         firstFlightLegTicks = 0;
         wingsTired = false;
         if (task == Task.FOUND) nestBuild.stop();
+        if (task == Task.CARRY_YOUNG) {
+            var held = carriedYoung();
+            if (held != null) animal.family().carry().finish(held, "carry_interrupted");
+        }
         if (animal.predatorFlying() && !dryLanded() && canSustainFlight()) {
             cancelNestSearch();
-            if (task == Task.CARRY_YOUNG && carryAbortReason == null) carryAbortReason = "carry_interrupted";
-            if (task != Task.LAND) { pendingRest = 0; restTicks = 0; eatRemains = null; landAvoidingFoe(); }
+            if (task != Task.LAND) {
+                pendingRest = 0; restTicks = 0; eatRemains = null;
+                if (task == Task.CARRY_YOUNG && broodPad() != null) landOffNest(broodPad());
+                else landAvoidingFoe();
+            }
             return;
-        }
-        if (task == Task.CARRY_YOUNG || task == Task.LAND) {
-            var held = carriedYoung();
-            if (held != null) animal.family().carry().finish(held, carryAbortReason != null ? carryAbortReason : "carry_interrupted");
         }
         carryChild = null;
         carryPauseTicks = 0;
-        carryAbortReason = null;
         if(task!=Task.NONE)GameplayLog.event(animal,"predator","activity stopped; task={} prey={} elapsed={} health={}/{} energy={}",
                 task,prey==null?"none":prey.getUUID(),ticks,animal.getHealth(),animal.getMaxHealth(),animal.life().energy());
         if (task == Task.LAND && animal.onGround()) {
@@ -3360,6 +3453,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 animal.setPanicTicks(0);
         }
         landingAvoid = null;
+        landingAvoidPad = null;
         refusedStands.clear();
         cancelNestSearch();
         mode(false, "stopped");

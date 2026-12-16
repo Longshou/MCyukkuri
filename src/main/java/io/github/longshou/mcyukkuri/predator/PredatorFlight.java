@@ -19,7 +19,7 @@ final class PredatorFlight {
      *  allowed down to this line and no further (PredatorLife.stillHunting). */
     static final int REST_ENERGY = 15;
     enum Task {
-        NONE, TAKEOFF, CHASE, DIVE, SCAVENGE, RETURN, LAND, PATROL, EAT, FOUND, PERCH, FLAP, BRANCH_HOP, FIRST_FLIGHT, BROOD_FLIGHT, DELIVER, VISIT_YOUNG, CARRY_YOUNG, SEARCH_YOUNG,
+        NONE, TAKEOFF, CHASE, DIVE, SCAVENGE, RETURN, LAND, PATROL, EAT, FOUND, PERCH, FLAP, BRANCH_HOP, FIRST_FLIGHT, BROOD_FLIGHT, DELIVER, VISIT_YOUNG, CARRY_YOUNG, GUARD_YOUNG, SEARCH_YOUNG,
         WARN, THREAT_APPROACH, THREAT_DIVE, YIELD_TERRITORY, CLEAR_PAD,
         /** A hungry hunter too spent to pounce walks slowly on the ground looking for prey or fresh remains, one leg to a nearby spot (a slow leg may outlast the task clock). */
         PROWL;
@@ -33,7 +33,7 @@ final class PredatorFlight {
         }
         boolean pursuit() { return this==TAKEOFF || this==CHASE || this==DIVE; }
         boolean timedOut(int ticks) {
-            if (this==NONE || this==LAND || this==FOUND || this==PERCH || this==PROWL) return false;
+            if (this==NONE || this==LAND || this==FOUND || this==PERCH || this==PROWL || this==GUARD_YOUNG) return false;
             return ticks>(this==FIRST_FLIGHT?FIRST_FLIGHT_LIMIT:pursuit()?1200:OTHER_TASK_LIMIT);
         }
     }

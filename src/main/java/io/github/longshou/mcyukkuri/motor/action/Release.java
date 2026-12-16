@@ -137,6 +137,20 @@ public final class Release implements Action, MotorOwner {
         return release;
     }
 
+    /** Whether {@code carrier} standing at {@code stand} (facing {@code startYaw}) can turn in place and lower {@code child}
+     *  inside {@code nest} under the same room and mouth-turn sweep rules as {@link #insideNest}. */
+    public static boolean admitsInsideNestAt(YukkuriEntity carrier, YukkuriEntity child, BlockPos nest, Vec3 stand, float startYaw) {
+        var release = insideNest(child, nest);
+        var bed = BedContainer.of(child, nest);
+        if (bed == null || !SurfaceApproach.supportedGround(carrier, stand)) return false;
+        var exit = release.cushionExit(carrier);
+        double reach = ParentCarry.groundPoint(carrier, child, 0).subtract(carrier.position()).horizontalDistance() + .03;
+        var pad = release.pad(carrier, bed, exit);
+        for (var at : release.nestTurnable(carrier, bed, pad, stand, startYaw, reach, exit))
+            if (release.room(carrier, stand, startYaw, release.facing(carrier, stand, at), at, 0).ok()) return true;
+        return false;
+    }
+
     @Override public String id() { return ID; }
     @Override public SurfaceHost host() { return destination; }
     @Override public String startDetail() {
@@ -282,18 +296,8 @@ public final class Release implements Action, MotorOwner {
         for (int pass = bed == null ? 1 : 0; pass < passes; pass++) {
             String where = pass == 0 ? "nest" : bed == null ? "ground" : "outside";
             var pad = pass == 0 ? pad(carrier, bed, exit) : null;
-            var turnable = new ArrayList<Vec3>();
-            if (pass == 0) {
-                if (nestOnly) for (int i = 0; i < BEARINGS; i++) {
-                    float yaw = carrier.bodyYaw() + (i + 1) / 2 * (i % 2 == 0 ? 1 : -1) * 360f / BEARINGS;
-                    var raw = ParentCarry.groundPoint(carrier, child, yaw);
-                    var at = new Vec3(raw.x, bed.floorY(), raw.z);
-                    var plane = bed.toPlane(at);
-                    if (!turnable.contains(at) && bed.standsInside(plane.x, plane.z) && open(carrier, at, exit)) turnable.add(at);
-                }
-                for (var at : pad) if (at.subtract(here).horizontalDistance() <= reach && !turnable.contains(at)) turnable.add(at);
-                turnable.sort(Comparator.comparingDouble(at -> Math.abs(Mth.wrapDegrees(facing(carrier, here, at) - carrier.bodyYaw()))));
-            } else for (int i = 0; i < BEARINGS; i++) {
+            var turnable = pass == 0 ? nestTurnable(carrier, bed, pad, here, carrier.bodyYaw(), reach, exit) : new ArrayList<Vec3>();
+            if (pass != 0) for (int i = 0; i < BEARINGS; i++) {
                 float yaw = carrier.bodyYaw() + (i + 1) / 2 * (i % 2 == 0 ? 1 : -1) * 360f / BEARINGS;
                 var at = floorUnder(ParentCarry.groundPoint(carrier, child, yaw));
                 if (at != null && !turnable.contains(at) && !onPad(bed, at) && open(carrier, at, exit)) turnable.add(at);
@@ -322,6 +326,22 @@ public final class Release implements Action, MotorOwner {
                     child.getUUID(), nest, here, pad.size(), refused, nestOnly ? "none" : "outside");
         }
         return exhausted(carrier, "no_supported_release_spot");
+    }
+
+    /** In-place turn candidates on {@code bed} from {@code stand}, smallest turn from {@code startYaw} first. */
+    private List<Vec3> nestTurnable(YukkuriEntity carrier, BedContainer bed, List<Vec3> pad, Vec3 stand, float startYaw, double reach, AABB exit) {
+        var turnable = new ArrayList<Vec3>();
+        var shift = stand.subtract(carrier.position());
+        if (nestOnly) for (int i = 0; i < BEARINGS; i++) {
+            float yaw = startYaw + (i + 1) / 2 * (i % 2 == 0 ? 1 : -1) * 360f / BEARINGS;
+            var raw = ParentCarry.groundPoint(carrier, child, yaw).add(shift);
+            var at = new Vec3(raw.x, bed.floorY(), raw.z);
+            var plane = bed.toPlane(at);
+            if (!turnable.contains(at) && bed.standsInside(plane.x, plane.z) && open(carrier, at, exit)) turnable.add(at);
+        }
+        for (var at : pad) if (at.subtract(stand).horizontalDistance() <= reach && !turnable.contains(at)) turnable.add(at);
+        turnable.sort(Comparator.comparingDouble(at -> Math.abs(Mth.wrapDegrees(facing(carrier, stand, at) - startYaw))));
+        return turnable;
     }
 
     /** A resident bringing a child to a one-body cushion leaves room for its ordinary step across the low lip. */
@@ -456,7 +476,10 @@ public final class Release implements Action, MotorOwner {
     /** The one admission test of a candidate, planned and re-run at her real pose: the same geometry the lowering then closes on. */
     private Feasibility room(YukkuriEntity carrier, Vec3 stand, float yaw, Vec3 at) {
         // A stand she still walks to is reached within the walk's arrival tolerance: her body must clear the child from anywhere in it.
-        double arrival = stand.equals(carrier.position()) ? 0 : SurfaceApproach.ARRIVAL;
+        return room(carrier, stand, carrier.bodyYaw(), yaw, at, stand.equals(carrier.position()) ? 0 : SurfaceApproach.ARRIVAL);
+    }
+
+    private Feasibility room(YukkuriEntity carrier, Vec3 stand, float fromYaw, float yaw, Vec3 at, double arrival) {
         if (child.getDimensions(child.getPose()).makeBoundingBox(at)
                 .intersects(carrier.getBoundingBox().move(stand.subtract(carrier.position())).inflate(arrival, 0, arrival)))
             return Feasibility.of(Reason.NO_ROOM, 0, "carrier_body");
@@ -468,7 +491,7 @@ public final class Release implements Action, MotorOwner {
         var space = space(carrier, at);
         if (!space.ok()) return space;
         if (NestDoorway.rimAt(carrier, stand) != null) return Feasibility.of(Reason.NO_ROOM, 0, "stand_in_rim_band");
-        if (!clearTurn(carrier, stand, yaw)) return Feasibility.of(Reason.NO_ROOM, 0, "mouth_turn_blocked");
+        if (!clearTurn(carrier, stand, fromYaw, yaw)) return Feasibility.of(Reason.NO_ROOM, 0, "mouth_turn_blocked");
         var hold = ParentCarry.hold(carrier, child);
         if (hold == Hold.BRIM && !ParentCarry.brimLevel(stand, at)) return Feasibility.of(Reason.NO_ROOM, 0, "brim_release_off_level");
         if (hold == Hold.BRIM && !ParentCarry.clearLowering(carrier, child, stand, yaw, at)
@@ -478,11 +501,11 @@ public final class Release implements Action, MotorOwner {
     }
 
     /** A mouth child keeps a place through the whole turn, seated as the passenger update seats it. */
-    private boolean clearTurn(YukkuriEntity carrier, Vec3 stand, float yaw) {
+    private boolean clearTurn(YukkuriEntity carrier, Vec3 stand, float fromYaw, float yaw) {
         if (ParentCarry.hold(carrier, child) != Hold.MOUTH) return true;
-        float span = Mth.wrapDegrees(yaw - carrier.bodyYaw());
+        float span = Mth.wrapDegrees(yaw - fromYaw);
         for (int i = 0, steps = Math.max(1, Mth.ceil(Math.abs(span) / 5)); i <= steps; i++)
-            if (!ParentCarry.mouthSeatable(carrier, child, stand, carrier.bodyYaw() + span * i / steps)) return false;
+            if (!ParentCarry.mouthSeatable(carrier, child, stand, fromYaw + span * i / steps)) return false;
         return true;
     }
 
@@ -608,7 +631,7 @@ public final class Release implements Action, MotorOwner {
             if (!(progress instanceof Outcome.Done)) return progress;
             approach = null;
             // She is there: a turn blocked from the yaw she arrived with leaves the stand usable for another endpoint.
-            if (!clearTurn(carrier, carrier.position(), facing)) return retarget(carrier, Outcome.of(Reason.NO_ROOM, 0, "mouth_turn_blocked"), false);
+            if (!clearTurn(carrier, carrier.position(), carrier.bodyYaw(), facing)) return retarget(carrier, Outcome.of(Reason.NO_ROOM, 0, "mouth_turn_blocked"), false);
             turn = new Face(facing);
             turn.start(carrier);
         }

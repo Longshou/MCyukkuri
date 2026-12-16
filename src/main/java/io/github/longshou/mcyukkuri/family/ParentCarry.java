@@ -302,6 +302,13 @@ public final class ParentCarry {
     private static Hold holdOf(CompoundTag e) { return e.contains("H") ? Hold.values()[Math.clamp(e.getByte("H"), 0, Hold.values().length - 1)] : Hold.MOUTH; }
     /** How this carrier holds this child (a passenger without a record hangs in the mouth). */
     public static Hold hold(YukkuriView carrier, YukkuriView child) { return holdOf(entry(carrier, child.getUUID())); }
+    /** Whether this carrier has an explicit hold record for {@code child} in {@link #HOLDS}. */
+    public static boolean hasHoldRecord(YukkuriView carrier, YukkuriView child) { return entry(carrier, child.getUUID()).contains("H"); }
+    /** A completed saved hold (not a live pre-mount Grab plan), so reload always re-attaches a recorded rider. */
+    private static boolean savedHold(YukkuriView carrier, YukkuriView child) {
+        var e = entry(carrier, child.getUUID());
+        return e.contains("H") && !e.contains("I");
+    }
     /** Whether this record is a predator's play hold (a live prey at the lips), not a family carry. */
     public static boolean isPredatorHold(YukkuriView carrier, YukkuriView prey) { return entry(carrier, prey.getUUID()).getBoolean("P"); }
     /** The predator whose mouth holds this body for play, or null. */
@@ -1345,7 +1352,7 @@ public final class ParentCarry {
     /** Vanilla passenger acceptance uses the same carry capacity and operation rules. */
     public static boolean canSeat(YukkuriEntity carrier, Entity passenger) {
         return passenger instanceof YukkuriEntity child && (isPredatorHold(carrier, child) || hold(carrier, child) == Hold.HEAD
-                || capacityProblem(carrier, child) == null)
+                || savedHold(carrier, child) || capacityProblem(carrier, child) == null)
                 && !carrier.operations().active() && !child.operations().active();
     }
 
@@ -2341,9 +2348,15 @@ public final class ParentCarry {
     /** The riders this carry looks after: lifted by its own pick-up (and kept so over a reload), or found with no record at all. */
     private List<YukkuriEntity> ours() {
         var out = new ArrayList<YukkuriEntity>();
-        for (var child : riders()) { var e = entry(carrier, child.getUUID()); if (!e.contains("H") || e.getBoolean("C")) out.add(child); }
+        for (var child : riders()) {
+            var e = entry(carrier, child.getUUID());
+            if (!e.getBoolean("P") && (!e.contains("H") || e.getBoolean("C"))) out.add(child);
+        }
         return out;
     }
+
+    /** True while this shared set-down owner holds at least one rider exclusively. */
+    public boolean ownsRider() { return !ours().isEmpty(); }
 
     /** Drops records of bodies no longer held (released elsewhere, gone, a Grab that did not mount); the Grab still lifting keeps its own. */
     private void prune() {
@@ -2363,7 +2376,7 @@ public final class ParentCarry {
         walkTo = null;
         walkHome = null;
         failedHome = null;
-        giveUp = null;
+        giveUp = carrier.profile().dangerToYukkuri() ? "predator_set_down" : null;
         GameplayLog.event(carrier, "family", "carry resumed hold={} purpose={} child={}", hold(carrier, child).key(), purpose, child.getUUID());
         if (purpose == Purpose.RETRIEVE && !carrier.profile().dangerToYukkuri()) carrier.family().beginCarry();
     }
@@ -2496,6 +2509,7 @@ public final class ParentCarry {
      *  the hull. */
     private BlockPos setDownHome(YukkuriEntity child) {
         if (carrier.getVehicle() instanceof SurfaceHost) return null;
+        if (carrier.profile().dangerToYukkuri() && giveUp != null) return null;
         if (purpose == Purpose.NEST_RIM) return rimNest;
         if (purpose == Purpose.MIGRATE) return null;
         var home = destination(child);

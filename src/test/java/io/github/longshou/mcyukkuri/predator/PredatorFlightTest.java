@@ -96,6 +96,8 @@ class PredatorFlightTest {
             assertTrue(task.needsLanding(14.99));
         }
         assertFalse(PredatorFlight.Task.LAND.needsLanding(10));
+        assertFalse(PredatorFlight.Task.GUARD_YOUNG.needsLanding(10));
+        assertFalse(PredatorFlight.Task.GUARD_YOUNG.timedOut(2000));
     }
     @Test void anEarlyFlightRefusalBlocksTheSameVisitUntilItsDeadline() {
         var refused = new DeadlineMap<PredatorFlight.Visit>();
