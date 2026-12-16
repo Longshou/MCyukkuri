@@ -29,16 +29,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 HERE = Path(__file__).resolve().parent
 
-# Sources of face timelines and of the face geometry the checker reads; a change runs scripts/check_face_fit.py before landing.
-FACE_FIT_SOURCES = ('standards/yukkuri-library/motions/', 'standards/yukkuri-library/presentation/', 'standards/yukkuri-library/expressions/',
-                    'standards/yukkuri-library/interactions/toilet-contact/', 'standards/yukkuri-library/components/common/face.json',
-                    'scripts/check_face_fit.py', 'scripts/face_fit_allow.json')
-# Presentation atoms (face family/rung, clip requires/base, hold bands, coverage by tier) and the classification gate; any Java
-# change is in: new code may not name an exclusive face.
-PRESENTATION_SOURCES = ('standards/yukkuri-library/presentation/', 'standards/yukkuri-library/expressions/registry.json',
-                        'standards/yukkuri-library/motions/variants/lore/recipe.json', 'standards/yukkuri-library/motions/tiers.json',
-                        'src/main/java/', 'scripts/check_presentation.py', 'scripts/presentation_fit.py',
-                        'scripts/presentation_literal.py', 'scripts/presentation_unified_allow.json')
+# The one presentation checker (scripts/check_presentation.py): face timelines and the face geometry they are measured with, the
+# face registry against its files and emitters, the presentation atoms and classification; any Java change is in (Java emits faces,
+# requests semantic ids and may not name an exclusive face).
+PRESENTATION_SOURCES = ('standards/yukkuri-library/presentation/', 'standards/yukkuri-library/expressions/', 'standards/yukkuri-library/motions/',
+                        'standards/yukkuri-library/interactions/toilet-contact/', 'standards/yukkuri-library/components/common/face.json',
+                        'standards/yukkuri-library/body-standard/recipe.json', 'standards/yukkuri-library/provenance/standard-expressions.json',
+                        'standards/yukkuri-library/subspecies/predator/assembled/remilia/animation-rig.json', 'src/main/java/',
+                        'src/main/resources/assets/mcyukkuri/textures/entity/', 'src/main/resources/assets/mcyukkuri/yukkuri_presentation/',
+                        'scripts/check_presentation.py', 'scripts/presentation_fit.py', 'scripts/face_catalog_data.py',
+                        'scripts/presentation_atoms_data.py', 'scripts/face_usage.py', 'scripts/FaceUsage.java')
 # Runtime face cards, expression textures and the renderer's layer table; a change runs scripts/check_face_layers.py before landing.
 FACE_LAYER_SOURCES = ('src/main/resources/assets/mcyukkuri/yukkuri/', 'src/main/resources/assets/mcyukkuri/textures/entity/',
                       'src/main/resources/assets/mcyukkuri/yukkuri_presentation/face_library.json',
@@ -71,7 +71,7 @@ BRAID_SWEEP_SOURCES = ('src/main/resources/assets/mcyukkuri/yukkuri/marisa.json'
 # import preview and script modules.
 EXPORT_SOURCES = ('standards/', 'art/', 'wiki/hakkei-reference/', 'wiki/art-references/', 'preview/review/pose.js', 'scripts/export*',
                   'scripts/build_ecology_audio.py', 'scripts/check_face_parts.py', 'scripts/face_parts_allow.json',
-                  'scripts/motion_braid_sweep.py', 'scripts/motion_compile_cache.py', 'scripts/placement_fit.py',
+                  'scripts/motion_braid_sweep.py', 'scripts/motion_compile_cache.py', 'scripts/motion_layout.py', 'scripts/placement_fit.py',
                   'scripts/presentation_fit.py', 'scripts/rounded_wound_surface.cjs',
                   'src/main/java/io/github/longshou/mcyukkuri/body/BodyCavity.java',
                   'src/main/java/io/github/longshou/mcyukkuri/body/BodyLife.java',
@@ -134,13 +134,11 @@ GATES = (
          'prop meshes do not flicker (UV shrinkage, coplanar faces, ground planes)',
          full_triggers=('scripts/check_prop_meshes.py', 'scripts/prop_mesh_allow.json'),
          full_cmd=('{py}', 'scripts/check_prop_meshes.py', '--check', '--all')),
-    Gate('face-fit', FACE_FIT_SOURCES, ('{py}', 'scripts/check_face_fit.py', '--check'), 'land',
-         'clip and presentation face timelines keep their hold, switch rate and eye anchor'),
-    Gate('presentation', PRESENTATION_SOURCES, ('{py}', 'scripts/check_presentation.py', '--check'), 'both',
-         'presentation atoms, selector reachability, coverage and the classification gate'),
-    Gate('presentation-literal', ('src/main/java/', 'scripts/presentation_literal.py', 'scripts/presentation_unified_allow.json'),
-         ('{py}', 'scripts/check_architecture.py', '--only', 'presentation-literal', '--check'), 'both',
-         'Java writes no new face, tick count or tier into a reaction call or face provider'),
+    Gate('presentation', PRESENTATION_SOURCES, ('{py}', 'scripts/check_presentation.py', '--check'), 'land',
+         'face timing (FACE-MOTION.md), the face registry and its emitters, presentation atoms, selector reachability, coverage and '
+         'classification, every rule at zero; land only: it reads the body standard, the predator rig and runs the project JDK',
+         ignore=('**/*.md',), needs=('standards/yukkuri-library/body-standard/recipe.json', 'standards/yukkuri-library/provenance',
+                                     'standards/yukkuri-library/subspecies/predator/assembled/remilia/animation-rig.json')),
     Gate('face-layers', FACE_LAYER_SOURCES, ('{py}', 'scripts/check_face_layers.py', '--check'), 'both',
          'no two face slots draw ink on one depth (z-fighting)'),
     Gate('face-parts', FACE_PARTS_SOURCES, ('{py}', 'scripts/check_face_parts.py', '--check'), 'both',
@@ -166,7 +164,6 @@ GATES = (
 # reason --list prints; `off` keeps it out of both. A failing test that reaches land stops the landing.
 PY_TEST_SUBJECT = {
     'test_expression_geometry.py': 'scripts/runtime_face_library.py',
-    'test_face_fit.py': 'scripts/check_face_fit.py',
     'test_face_layers.py': 'scripts/check_face_layers.py',
     'test_face_parts.py': 'scripts/check_face_parts.py',
     'test_library_validation.py': 'standards/yukkuri-library/validate.py',
@@ -180,10 +177,9 @@ PY_TEST_SUBJECT = {
 PY_TEST_EXTRA = {
     'test_expression_geometry.py': ('standards/yukkuri-library/body-standard/expression_geometry.py',
                                    'standards/yukkuri-library/character_appearance.py'),
-    'test_face_fit.py': ('scripts/face_fit_allow.json',),
     'test_face_parts.py': ('standards/yukkuri-library/tools/face_palette.py', 'scripts/face_parts_allow.json'),
     'test_preview_hub.py': ('scripts/preview.py',),
-    'test_presentation.py': ('scripts/presentation_atoms_data.py', 'scripts/presentation_fit.py', 'scripts/presentation_literal.py'),
+    'test_presentation.py': ('scripts/presentation_atoms_data.py', 'scripts/presentation_fit.py', 'scripts/face_catalog_data.py'),
     'test_smoke_end_post.py': ('scripts/museum_scenarios.py',),
     'test_museum_scenarios.py': ('scripts/museum_dsl.py', 'scripts/museum_fields.py'),
     'test_face_part_impact.py': ('scripts/asset_index.py', 'scripts/check_face_parts.py', 'scripts/face_catalog_data.py',
@@ -196,7 +192,7 @@ PY_TEST_EXTRA = {
 # land only; add it here after running it in such a checkout.
 PY_TEST_CI = ('test_build_script_index.py', 'test_capture_readout.py', 'test_face_layers.py', 'test_face_parts.py',
               'test_gates.py', 'test_moments.py', 'test_motion_diff.py', 'test_museum_scenarios.py',
-              'test_presentation.py', 'test_prop_mesh_lint.py', 'test_smoke_end_post.py', 'test_smoke_known.py',
+              'test_prop_mesh_lint.py', 'test_smoke_end_post.py', 'test_smoke_known.py',
               'test_smoke_prune.py', 'test_wiki_fandom.py')
 PY_TEST_OFF = {
     'test_player.py': 'needs the preview workbench built by scripts/build_preview_hub.py',

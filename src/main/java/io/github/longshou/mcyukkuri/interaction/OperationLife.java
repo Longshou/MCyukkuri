@@ -701,7 +701,8 @@ public final class OperationLife {
             if(table==null)moveTo(anchor);
             if(pose==Pose.VIBRATE&&elapsed%20==0){entity.family().stimulate();entity.life().spendNutrition(.5f);}
             if (pose == Pose.VIBRATE && elapsed == ROTOR_PLEA)
-                Performances.play(entity, "sad.rotor_plea", Facts.of("").band(entity.life().personality().temperament().is(Gate.SHARP) ? "sharp" : "calm"));
+                Performances.play(entity, "sad.rotor_plea", Facts.of("").band(entity.life().personality().temperament().is(Gate.SHARP) ? "sharp" : "calm")
+                        .stage(entity.family().adult() ? "adult" : "young"));
         }else if(pose==Pose.ROLL){
             var forward=entity.position().subtract(actor.position()).multiply(1,0,1);
             if(forward.lengthSqr()<1e-6)forward=actor.getLookAngle().multiply(1,0,1);

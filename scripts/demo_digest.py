@@ -190,7 +190,7 @@ class Repo:
     @cached_property
     def clip_faces(self):
         """{clip: faces its own authored timeline paints} from the lore recipe (a flash there is the clip's data, not a seam)."""
-        from check_face_fit import resolve_clip
+        from check_presentation import resolve_clip
         clips = self.json(CLIP_SOURCES[0])['clips']
         return {name: {span[2] for span in resolve_clip(clips, name).get('faces', ())} for name in clips}
 
@@ -497,7 +497,8 @@ class Digest:
 
     # -- flags --
     def flags(self, moments):
-        from check_face_fit import MAX_ANCHOR, MAX_SIZE, MIN_SPAN, anchor_shift, closed, merged
+        from check_presentation import MAX_ANCHOR, MAX_SIZE, MIN_SPAN, merged
+        from face_catalog_data import anchor_shift, closed
         repo, out = self.repo, []
         by_tick = {(m['actor'], m['tick']): m for m in moments if m['kind'] == 'face'}
 

@@ -2,14 +2,13 @@
 """Read-only advisory Java architecture checker (Python 3.10+, stdlib only).
 
 Usage:
-    <py> scripts/check_architecture.py [--check] [--only presentation-literal] [--write-baseline] [--root DIR] [--json]
+    <py> scripts/check_architecture.py [--check] [--root DIR] [--json]
 
 Scans `src/main/java/**/*.java` only (never `.worktrees`, `.local`, resources or docs; no Git/Java/Gradle/network).
 Checks `CLIENT_COMPONENT`, `PERSISTENT_DATA`, `SPECIES_FLAG`, `INLINE_FQN`, plus three refactor guards:
 `BODY_WRITE` (writes to entity position/velocity/rotation/riding outside `motor/`), `BASE_IMPORTS_DLC` (`aquatic`
 imports outside `aquatic/`/`client/aquatic/`/`registry/`), and `GEOM_PURE` (`net.minecraft` in `motor/geom/`).
-`--only presentation-literal` runs `presentation_literal.py` against `scripts/presentation_unified_allow.json` (used
-as a gate in `scripts/gates.py`). `scripts/architecture_exceptions.json` locks permitted sites by normalized token
+`scripts/architecture_exceptions.json` locks permitted sites by normalized token
 SHA-256 and count (no blanket directory/class waivers). Exit codes: 0 clean, 1 violation/drift, 2 coverage/parse error.
 """
 from __future__ import annotations
@@ -588,30 +587,8 @@ def check(root: Path, data: dict) -> tuple[list[Finding], int, int]:
     return sorted(remaining, key=lambda f: (f.path, f.line, f.column, f.rule, f.message)), len(sources), len(approved)
 
 
-def presentation_literals(write: bool) -> list[Finding]:
-    """Rule presentation-literal: per-file counts of presentation values Java writes itself against the baseline in
-    scripts/presentation_unified_allow.json (only down; new code has none). Scans the checkout this script lives in."""
-    import presentation_literal as literal
-    counts = literal.scan()
-    allow = literal.load()
-    above = literal.above(counts, allow["java"])
-    if write:
-        if above:
-            raise CoverageError("refusing to raise the presentation-literal baseline: " + ", ".join(f"{f} {k} {n}" for f, k, n, _ in above))
-        allow["java"] = counts
-        literal.save(allow)
-        return []
-    return [Finding(file, 1, 1, "PRESENTATION_LITERAL",
-                    f"{n} {kind} presentation literal(s), the baseline allows {cap}: pass a semantic id and facts, not a face, tick count or tier",
-                    subject=kind) for file, kind, n, cap in above]
-
-
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--only", choices=["presentation-literal"],
-                        help="run only this rule (it always scans this checkout, not --root)")
-    parser.add_argument("--write-baseline", action="store_true",
-                        help="with --only presentation-literal: tighten scripts/presentation_unified_allow.json (never raises it)")
     parser.add_argument("--check", action="store_true", help="explicit read-only mode (also the default)")
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1],
                         help="repository root; scans only src/main/java")
@@ -620,12 +597,8 @@ def main() -> int:
     try:
         # Permissions always come from this tool's sibling, not an arbitrary
         # target tree's unreviewed config. There is no baseline/update command.
-        if args.only:
-            findings, files, approved = presentation_literals(args.write_baseline), 0, 0
-        else:
-            data = json.loads(Path(__file__).with_name("architecture_exceptions.json").read_text(encoding="utf-8-sig"))
-            findings, files, approved = check(args.root.resolve(), data)
-            findings = sorted(findings + presentation_literals(False), key=lambda f: (f.path, f.line, f.column, f.rule, f.message))
+        data = json.loads(Path(__file__).with_name("architecture_exceptions.json").read_text(encoding="utf-8-sig"))
+        findings, files, approved = check(args.root.resolve(), data)
         status = 2 if any(f.coverage for f in findings) else 1 if findings else 0
         if args.json:
             from dataclasses import asdict

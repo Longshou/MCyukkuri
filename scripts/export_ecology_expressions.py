@@ -6,8 +6,8 @@ Usage:
 Reads `standards/yukkuri-library/expressions/runtime.json` and `registry.json` (`frame_ticks`, `frame_of`,
 `open_mouth`) via `runtime_face_library.py`. When adding a new standard face, run `--bases` first, rebuild
 rare forms (`export.py --family source:standards/yukkuri-library/subspecies/rare-forms/build.py --family rare-forms`),
-then run full export. `--check` also runs `face_usage.py` (`FaceUsage.java` AST scan + runtime `expression_spans`),
-`check_face_registry.py` and `check_face_parts.py`.
+then run full export. `--check` also runs `face_usage.py` (`FaceUsage.java` AST scan + runtime `expression_spans`) for the
+library coverage and `check_face_parts.py`; the registry rules are the presentation gate's (`check_presentation.py`).
 """
 import argparse
 
@@ -32,9 +32,6 @@ def main():
     if args.check:
         check_coverage(json.loads(metadata.read_text(encoding='utf-8')),usage)
     if args.check:
-        from check_face_registry import problems
-        found = problems(usage)
-        assert not found, 'Face registry: ' + '; '.join(found[:12])
         from check_face_parts import problems as part_problems
         bad_parts = part_problems()
         assert not bad_parts, 'Face parts: ' + '; '.join(bad_parts[:12])

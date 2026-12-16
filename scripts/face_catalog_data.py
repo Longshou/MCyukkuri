@@ -1,5 +1,5 @@
-"""Data side of the presentation scans shared by the asset index (`asset_index.py`), `check_presentation.py` and the literal baseline
-(`presentation_literal.py`): reads the sources of truth and scans the Java emitters as text. Read-only; no HTML here.
+"""Data side of the presentation scans shared by the asset index (`asset_index.py`) and `check_presentation.py`: reads the sources of
+truth, measures the face presets (eye ink, look) and scans the Java emitters as text. Read-only; no HTML here.
 
 Sources: `expressions/registry.json`, `presentation/{moments,expressions}.json`, lore and toilet-contact recipes, `motions/tiers.json`,
 the runtime `face_library.json` and `motion_corrections.json`, and the Java sources under `src/main/java` (text scan; never `.local/`).
@@ -468,9 +468,92 @@ def dynamic_uses(ids):
     return {f for f in ids if f.startswith('remains_') and (f'{f}.png' in assets or built and f[len('remains_'):] in causes)}
 
 
+# ---- face geometry: what a viewer reads of a face (check_presentation.py's face-fit rules, the asset index's near faces) ------------
+
+CLOSED_HEIGHT = 1.4  # model units: an eye ink lower than this is a closed or squinted eye
+
+
+def base_face(face):
+    """A/_b animation frames are one face."""
+    return registry().get(face, {}).get('frame_of', face)
+
+
+@lru_cache(None)
+def eye(face):
+    """Eye ink of one face in model units: [(cx, cy, w, h) left, (cx, cy, w, h) right]; None when a face has no preset."""
+    from PIL import Image
+    import numpy as np
+    path = LIB/f'expressions/presets/{base_face(face)}.json'
+    if not path.is_file():
+        return None
+    preset = read(path)
+    scale = read(LIB/'body-standard/recipe.json')['face_scale']
+    boxes = {e['name']: e for e in read(LIB/'components/common/face.json')['elements']}
+    out = []
+    for name in ('face_eye_left', 'face_eye_right'):
+        box = boxes[name]
+        bw, bh = box['to'][0]-box['from'][0], box['to'][1]-box['from'][1]
+        alpha = np.array(Image.open(LIB/preset['parts'][name]).convert('RGBA'))[:, :, 3] > 40
+        h, w = alpha.shape
+        ys, xs = np.nonzero(alpha)
+        if not len(xs):
+            out.append((0.0, 0.0, 0.0, 0.0)); continue
+        off = preset.get('geometry_offsets', {}).get(name, {})
+        sx, sy = off.get('scale', [1, 1, 1])[:2]
+        px, py = off.get('position', [0, 0, 0])[:2]
+        cx = ((xs.mean()+.5)/w-.5)*bw*sx+px*scale[0]
+        cy = (.5-(ys.mean()+.5)/h)*bh*sy+py*scale[1]
+        out.append((float(cx), float(cy), float((xs.max()-xs.min()+1)/w*bw*sx), float((ys.max()-ys.min()+1)/h*bh*sy)))
+    return out
+
+
+@lru_cache(None)
+def look(face):
+    """What a viewer reads as the expression: eye, brow and mouth images and their geometry. Blush, tear and effect parts are left
+    out (they follow the face and never read as a change of expression by themselves)."""
+    path = LIB/f'expressions/presets/{base_face(face)}.json'
+    if not path.is_file():
+        return face
+    preset = read(path)
+    names = ('face_eye_left', 'face_eye_right', 'face_brow_left', 'face_brow_right', 'face_mouth')
+    return json.dumps([[preset['parts'].get(n) for n in names],
+                       [preset.get('geometry_offsets', {}).get(n) for n in names]], sort_keys=True)
+
+
+def closed(face):
+    """A face with a shut eye (both shut, or one shut as in waking): an eye jump through it reads as the eyes opening or a blink."""
+    e = eye(face)
+    return e is None or min(h for *_, h in e) < CLOSED_HEIGHT
+
+
+def anchor_shift(a, b):
+    """(largest eye-anchor move, largest eye-height change) between two faces, in model units."""
+    ea, eb = eye(a), eye(b)
+    if ea is None or eb is None:
+        return 0.0, 0.0
+    shift = max(((p[0]-q[0])**2+(p[1]-q[1])**2)**.5 for p, q in zip(ea, eb))
+    size = max(abs(p[3]-q[3]) for p, q in zip(ea, eb))
+    return shift, size
+
+
+def tear_look(face):
+    """The tear layers of a preset: tears are part of what a viewer reads, so a teary face is not its dry twin."""
+    preset = read(LIB/f'expressions/presets/{face}.json')
+    names = ('face_tear_left', 'face_tear_right')
+    return json.dumps([[preset['parts'].get(n) for n in names], [preset.get('geometry_offsets', {}).get(n) for n in names]], sort_keys=True)
+
+
+def identical_pairs():
+    """[[a, b]] of faces that look exactly alike (eye, brow, mouth and tear image and geometry; blush and effects follow the face)."""
+    by_look = defaultdict(list)
+    for face, row in registry().items():
+        if not row.get('frame_of') and (LIB/f'expressions/presets/{face}.json').is_file():
+            by_look[look(face) + tear_look(face)].append(face)
+    return sorted(sorted(group)[i:i+2] for group in by_look.values() for i in range(0, len(group)-1))
+
+
 def near_faces():
     """face id -> other faces that read the same: identical eye/brow/mouth look, or the same brows and mouth with eyes within 0.1."""
-    import check_face_fit as fit
     reg = registry()
     base = [f for f in reg if not reg[f].get('frame_of') and (LIB/f'expressions/presets/{f}.json').is_file()]
     parts = {}
@@ -481,11 +564,11 @@ def near_faces():
     out = defaultdict(list)
     for i, a in enumerate(base):
         for b in base[i+1:]:
-            if fit.look(a) == fit.look(b):
+            if look(a) == look(b):
                 out[a].append((b, '完全相同')); out[b].append((a, '完全相同')); continue
             if parts[a] != parts[b]:
                 continue
-            shift, size = fit.anchor_shift(a, b)
+            shift, size = anchor_shift(a, b)
             if shift <= .1 and size <= .1:
                 out[a].append((b, '眉嘴相同眼位近')); out[b].append((a, '眉嘴相同眼位近'))
     return out

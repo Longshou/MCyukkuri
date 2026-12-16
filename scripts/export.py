@@ -868,8 +868,8 @@ def motion(args, rows):
             if result['status'] != 'PASS':
                 return 1
     failed = 0
-    # Faces ride on the clips: a new or edited timeline must meet FACE-MOTION.md (the baseline holds the old offenders).
-    if subprocess.run([sys.executable, 'scripts/check_face_fit.py', '--check'], cwd=ROOT).returncode:
+    # Faces ride on the clips: every timeline must meet FACE-MOTION.md (the presentation checker holds the face-fit rules).
+    if subprocess.run([sys.executable, 'scripts/check_presentation.py', '--check'], cwd=ROOT).returncode:
         failed = 1
     from motion_gate import body_gate, contact_gate
     for clip, model in product(args.clips, args.model):

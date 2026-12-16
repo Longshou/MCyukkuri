@@ -1,9 +1,7 @@
-"""The classification layer of assembled presentation, shared by check_presentation.py, import_presentation_classes.py and
-export_moments.py (presentation/README.md, 组装模型). Pure reads: the vocabulary (presentation/emotions.json), the transition rules
-(presentation/transitions.json), the faces' tags and intensity (expressions/registry.json), the clips' fit (motions/tiers.json) and the
-performance entries' cause (presentation/moments.json).
-
-Every finding is a stable string that names its ids, so a baseline can hold the ones that exist and refuse new ones.
+"""The classification layer of assembled presentation, shared by check_presentation.py and export_moments.py (presentation/README.md,
+组装模型). Pure reads: the vocabulary (presentation/emotions.json), the transition rules (presentation/transitions.json), the faces'
+tags and intensity (expressions/registry.json), the clips' fit (motions/tiers.json) and the performance entries' cause
+(presentation/moments.json). Every finding is a string that names its ids.
 """
 import json
 import re
@@ -244,8 +242,9 @@ def entry_break(face_id, entry, classified, tags, trans, chosen):
 
 def entry_findings(moments, faces, vocab, trans=None):
     """(problems, unclassified entries, misfits). An entry names a known cause, a tag that fits it and an intensity in the tag's
-    range, and every face of the rows it selects keeps the entry rule (entry_break); misfit: the first face of a row the entry selects
-    carries no tag that fits the entry's cause."""
+    range, and every face of the rows it selects keeps the entry rule (entry_break); misfit: no row the entry selects opens with a
+    face that carries a tag fitting the entry's cause. The rows of one event differ by the individual (an unattached one stays plain,
+    a bold one glares), so one row showing the cause's feeling is enough; each row's faces still fit its clips (row_findings)."""
     tags = tag_table(vocab)
     classified = classified_faces(faces, vocab)
     found, unclassified, misfits = [], [], []
@@ -269,16 +268,17 @@ def entry_findings(moments, faces, vocab, trans=None):
             found.append(f'{where}: tag {tag} does not fit the cause {cause}')
         if isinstance(level, bool) or not isinstance(level, int) or not tags[tag][2][0] <= level <= tags[tag][2][1]:
             found.append(f'{where}: intensity {level!r} is outside {tag} {tags[tag][2]}')
+        openers = []
         for spec in entry['rows']:
             steps = moments['moments'][spec['row']]['steps']
-            first = next((f for s in steps for _, f in s['faces']), None)
+            openers.append(next((f for s in steps for _, f in s['faces']), None))
             for face_id in dict.fromkeys(f for s in steps for _, f in s['faces']):
                 why = entry_break(face_id, entry, classified, tags, trans or transitions(), 'when' in spec)
                 if why:
                     found.append(f'{where}: row {spec["row"]} {why}')
-            face = classified.get(first)
-            if face is not None and not any(cause in tags[t][1] for t in face['tags']):
-                misfits.append(f'entry {semantic}: row {spec["row"]} opens with face {first}, which does not fit the cause {cause}')
+        judged = [f for f in openers if f in classified]
+        if judged and not any(cause in tags[t][1] for f in judged for t in classified[f]['tags']):
+            misfits.append(f'entry {semantic}: no row opens with a face that fits the cause {cause} ({", ".join(dict.fromkeys(judged))})')
     return found, unclassified, sorted(set(misfits))
 
 

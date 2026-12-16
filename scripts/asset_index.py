@@ -382,7 +382,7 @@ def build(player_entries=None):
     emotes = {e['id']: e for e in read(ASSETS/'textures/emote/emotes.json')['emotes']}
     index = dict(format=1, vocab=vocab, forms=[{k: v for k, v in f.items() if k != 'clips'} | dict(clips=len(f['clips'])) for f in form_rows],
                  faces=faces, clips=clips, rows=rows, entries=entries, showcases=showcases,
-                 cues=sorted(emotes), predator_faces=pred, identical=[list(p) for p in CP.identical_pairs()])
+                 cues=sorted(emotes), predator_faces=pred, identical=[list(p) for p in D.identical_pairs()])
     index['worklists'] = worklists(index)
     index['counts'] = counts(index)
     return index

@@ -62,7 +62,6 @@ EXACT_GROUP = {
     'export.py': '统一导出与资源生成',
     'facility_outline.py': '统一导出与资源生成',
     'furniture_placement.py': '统一导出与资源生成',
-    'import_presentation_classes.py': '统一导出与资源生成',
     'motion_compile_cache.py': '统一导出与资源生成',
     'motion_diff.py': '统一导出与资源生成',
     'motion_gate.py': '统一导出与资源生成',

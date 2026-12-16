@@ -145,7 +145,6 @@
 |`export_wound_surfaces.cjs`|Runtime adapter: selected R3.1 union…|
 |`facility_outline.py`|Coarse per-cell selection silhouettes of…|
 |`furniture_placement.py`|Shared joined block states for authored…|
-|`import_presentation_classes.py`|Merge a presentation classification…|
 |`motion_braid_sweep.py`|Write the captain-relative Marisa braid…|
 |`motion_compile_cache.py`|Disposable content-addressed motion…|
 |`motion_diff.py`|Exact per-clip diff of the exported…|
@@ -171,14 +170,12 @@
 |`check_architecture.py`|Read-only advisory Java architecture…|
 |`check_dialogue_live.py`|Find dead dialogue events and verify…|
 |`check_doc_refs.py`|Read-only dead-reference checks for the…|
-|`check_face_fit.py`|Read-only check that faces inside motion…|
 |`check_face_layers.py`|Read-only lint: no two face slots may…|
 |`check_face_parts.py`|Read-only lint: enforce the unified…|
-|`check_face_registry.py`|Read-only face registry check…|
 |`check_museum_pack.py`|Offline cross-check of the playground…|
 |`check_pose_consumers.cjs`|Compare the migrated consumers with a…|
 |`check_pose_consumers.py`|Compare authoring pose consumers against…|
-|`check_presentation.py`|Read-only data-side checks of the…|
+|`check_presentation.py`|The one presentation checker…|
 |`check_prop_meshes.py`|Read-only lint for baked prop meshes…|
 |`check_render_orientation.cjs`|Check the offline camera against a…|
 |`check_speech_corpus.py`|Validate the axis-split authoring corpus…|
@@ -188,7 +185,6 @@
 |`face_usage.py`|Source-level emitted face coverage…|
 |`presentation_atoms_data.py`|Forms and capability groups of the…|
 |`presentation_fit.py`|The classification layer of assembled…|
-|`presentation_literal.py`|The presentation-literal scan…|
 |`verify_placement_fit.cjs`|Placement fit regression and previews.|
 
 ### 冒烟、时间线与 Colab
@@ -290,7 +286,6 @@
 |`test_demo_record.py`|Offline unit tests for demo_record.py…|
 |`test_export.py`|Pipeline negative controls and a real…|
 |`test_expression_geometry.py`|Expression geometry-offset contract…|
-|`test_face_fit.py`|Negative and positive fixture tests for…|
 |`test_face_layers.py`|Negative and positive tests for…|
 |`test_face_part_impact.py`|Tests for scripts/face_part_impact.py…|
 |`test_face_parts.py`|Negative-control unit tests for…|

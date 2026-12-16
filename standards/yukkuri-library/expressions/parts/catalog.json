@@ -141,7 +141,8 @@
     "pain",
     "pleading",
     "threat",
-    "wronged"
+    "wronged",
+    "strain"
    ],
    "intensity": [
     3,
@@ -1942,7 +1943,8 @@
    "fits": [
     "threat",
     "indignant",
-    "wronged"
+    "wronged",
+    "strain"
    ],
    "intensity": [
     1,

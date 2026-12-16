@@ -1,16 +1,16 @@
 # 表情与动作适配技能
 
-凡新做或修改动作片段（`faces`）、演出行（`moments.json`）、`presentation/expressions.json` 里的表情时间线，或给某段动作选脸的包，开工前读本页，收工前跑[检查器](#3-检查)，把新经验补进[已踩过的坑](#已踩过的坑)。脸的含义标签与强度、动作的情绪适配类、专属范围和过渡规则（极端情绪之间须经桥接脸、强度不可越级跳入极端）的唯一归属是[组装模型](presentation/README.md#组装模型)；选脸时先查脸的标签是否适合片段的适配类与个体遇到的起因，`check_presentation.py --check` 会拦下新的不符。表情本身的造型与认可见 [STANDARD-EXPRESSIONS.md](STANDARD-EXPRESSIONS.md)，通用约束见[制作约定](AGENTS.md)，流程见[美术与动作制作者](../../docs/roles/art.md)。游戏里反应脸的保持、降级与过渡由 `FaceRules`（Java）管，本页只管制作源里写进片段的脸。数值以 `scripts/check_face_fit.py` 顶部常量为准，本页与源冲突时以源为准并当场改正本页。
+凡新做或修改动作片段（`faces`）、演出行（`moments.json`）、`presentation/expressions.json` 里的表情时间线，或给某段动作选脸的包，开工前读本页，收工前跑[检查器](#3-检查)，把新经验补进[已踩过的坑](#已踩过的坑)。脸的含义标签与强度、动作的情绪适配类、专属范围和过渡规则（极端情绪之间须经桥接脸、强度不可越级跳入极端）的唯一归属是[组装模型](presentation/README.md#组装模型)；选脸时先查脸的标签是否适合片段的适配类与个体遇到的起因，`check_presentation.py --check` 会拦下新的不符。表情本身的造型与认可见 [STANDARD-EXPRESSIONS.md](STANDARD-EXPRESSIONS.md)，通用约束见[制作约定](AGENTS.md)，流程见[美术与动作制作者](../../docs/roles/art.md)。游戏里反应脸的保持、降级与过渡由 `FaceRules`（Java）管，本页只管制作源里写进片段的脸。数值以 `scripts/check_presentation.py` 顶部常量为准，本页与源冲突时以源为准并当场改正本页。
 
 ## 1. 规则
 
 1. **一张脸至少停留 0.5 秒（10 tick）。** 观众读不出更短的脸，只觉得闪。表情按“看起来”算：眼、眉、嘴的图和几何都相同的相邻脸是同一张脸（腮红、泪、效果层不算）；循环片段首尾相接的同一张脸算一段。0.25 秒内的闭眼脸夹在同一张脸中间是眨眼，不算切换（咀嚼循环里的闭眼帧同理）。
 2. **一拍至多一次情绪变化。** 一个片段或一个演出步内每秒切换不超过 1.5 次（循环含首尾衔接）；起因变了（新的事件、新的接触）才是新的一拍，按新的一拍写。
-3. **相邻两张脸眼睛不跳。** 两只眼的墨迹中心位移不超过 0.45 模型单位、墨迹高度变化不超过 0.9，除非两张脸之间有闭眼脸（眨眼、闭眼）当过渡，或是有意的转视线（视线脸本身位移小，不用靠跳）。闭眼噗咕 `puff` 的眼睛整体上移约 1.2 单位，`puff_open`、`puff_teary` 用普通眼位，含泪帧的泪池随眼下移。
+3. **相邻两张脸眼睛不跳。** 两只眼的墨迹中心位移不超过 0.45 模型单位、墨迹高度变化不超过 0.9，除非两张脸之间有闭眼脸（眨眼、闭眼；一只眼还闭着的 `waking`、`sleepy` 也算，接睁大眼就是醒来睁眼）当过渡，或是有意的转视线（视线脸本身位移小，不用靠跳）。闭眼噗咕 `puff` 的眼睛整体上移约 1.2 单位，`puff_open`、`puff_teary` 用普通眼位，含泪帧的泪池随眼下移。
 4. **重复动作整段只用一张脸。** 推、撞、挣、跺这类循环让节奏由身体表达，脸整段保持；要变就最多变一次，并落在一个身体节点上（出力的顶点、结束后的回正）。
 5. **脸与身体阶段、真实状态相符。** 脸跟着身体的这一拍（预备、发力、收尾）走，不超前也不拖尾；脸只表达个体此刻真实的状态，受伤、窒息、尿急等身体状态脸由服务端优先（片段的 `expression_yield`），片段不假装没事。玩闹类动作（相扑、追逐）用得意、笑，不用凶脸。这一条没有自动检查，由作者对着片段逐拍核对，审图时重点看。
 6. **脸只在亲眼看到的片段里写。** 看不到的拍不写脸；段与段之间的衔接靠上一段的结束脸与下一段的起始脸眼位相近。
-7. **新反应走数据装配。** 新增或改版一段反应表情，先把脸、片段、停留档做成原子，再写演出行（`moments.json`）、语义 ID（`performances`），由 `Performances.play(身体, 语义 ID, 事实)` 请求；Java 只传语义 ID 与事实，不写脸、片段、时长或档位字面量，检查器会拦新字面量。
+7. **新反应走数据装配。** 新增或改版一段反应表情，先把脸、片段、停留档做成原子，再写演出行（`moments.json`）、语义 ID（`performances`），由 `Performances.play(身体, 语义 ID, 事实)` 请求；Java 只传语义 ID 与事实，不写脸、片段、时长或档位字面量（检查器只拦 Java 写专属形态的脸或片段）。
 
 ## 2. 阈值从哪来
 
@@ -21,16 +21,15 @@
 ## 3. 检查
 
 ```
-<py> scripts/check_face_fit.py --check [--all | --changed REV]   # 超出基线即非零退出
-<py> scripts/check_face_fit.py --list                            # 全部发现，最差的在前
-<py> scripts/check_face_fit.py --transitions sumo_shove          # 某片段或演出行的每段停留与相邻脸眼位指标
+<py> scripts/check_presentation.py --check                       # 任何发现即非零退出（没有基线）
+<py> scripts/check_presentation.py --transitions sumo_shove      # 某片段或演出行的每段停留与相邻脸眼位指标
 ```
 
-- 读的来源：lore `recipe.json` 的片段 `faces`（`base` 预设已展开）、`interactions/toilet-contact/recipe.json`、`presentation/moments.json` 步的 `faces`、`presentation/expressions.json`。演出行里与片段自带脸完全相同的步不重复报，改片段时同提交改这些行。
-- 运行时脸不在时间线里，也按同一眼位规则检查且无基线：`presentation/transitions.json` 的 `ladders`（Java 经运行时 `presentation_fit.json` 读取）里的平静回落每对相邻脸，脸闸梯子（`gate_upper` 相邻两级与各情绪的最低一级到第一级），每个情绪过程相邻阶段（高峰→缓和→淡去→收尾）所有性格可选的脸，恢复梯子与饥饿梯子的相邻两级；`--calming` 只跑这一项，`--check` 一并跑。新增或改这些梯子要保证每对相邻脸眼位位移≤0.45、眼高变化≤0.9，或经一张闭眼脸（如鼓腮闭眼的 `puff`、闭眼含泪的 `impact_teary`）过渡。
-- 基线 `scripts/face_fit_allow.json` 记录既有违规的每条时间线每类数量，只降不升；新做或修改的时间线必须干净，改好后用 `--write-baseline` 收紧。
+- 读的来源：lore `recipe.json` 的片段 `faces`（`base` 预设已展开）、`interactions/toilet-contact/recipe.json`、捕食种 `expression_spans`、`presentation/moments.json` 步的 `faces`（步长按游戏的片段时长）、`presentation/expressions.json`。演出行里与片段自带脸完全相同的步不重复报，改片段时同提交改这些行。
+- 运行时脸不在时间线里，也按同一眼位规则检查：`presentation/transitions.json` 的 `ladders`（Java 经运行时 `presentation_fit.json` 读取）里的平静回落每对相邻脸，脸闸梯子（`gate_upper` 相邻两级与各情绪的最低一级到第一级），每个情绪过程相邻阶段（高峰→缓和→淡去→收尾）所有性格可选的脸，恢复梯子与饥饿梯子的相邻两级。新增或改这些梯子要保证每对相邻脸眼位位移≤0.45、眼高变化≤0.9，或经一张闭眼脸（如鼓腮闭眼的 `puff`、闭眼含泪的 `impact_teary`）过渡。
+- 每条规则都在零：发现就改数据，规则错了就改检查器，不记基线。
 - 改动某张脸用的部件或注册表 `tags`／`intensity` 属[美术与动作制作者](../../docs/roles/art.md)的工作：先跑 `scripts/face_part_impact.py` 看影响范围，交接前跑 `scripts/check_face_parts.py --check`。
-- `scripts/export.py`（`face-fit`）与 `scripts/pkg.py land`（脸或动作源改动时）自动调用。
+- `scripts/export.py motion` 与门禁 `presentation`（`scripts/gates.py`，脸、动作源或 Java 改动时）自动调用。
 - 改了 `faces` 要重新导出：`<py> scripts/export.py --family motion-corrections --family moments --family ecology-expressions`（动作导出约 8～30 分钟，放后台）。
 
 ## 已踩过的坑
@@ -53,7 +52,7 @@
 - 如厕片段换入 `impact_teary` 后眼部出现线段式闪烁，不是时间线问题：它的泪卡纵向拉长盖住眯眼，各槽位烘焙在同一深度，眼与泪墨迹互相 z-fighting（`teary` 等含泪脸同样存在，只是重叠小）。现由渲染按 `Skin.java` 的 `FACE_LAYERS` 给每个槽位分层，`scripts/check_face_layers.py` 把关；选脸时片段帧里看到细线闪动，先跑它。
 - 制裁接近与宣告都用 `puff_open`，不在一拍里从生气切到闭眼噗咕再切到睁眼噗咕。闭眼噗咕回落时先睁眼，已睁眼时直接转 `down_angry`。
 - 低温冻僵解冻（`cold_thaw`）初稿计划用 `frozen → waking → blank_confused → cold`，但 `waking` 一只眼已睁开不算闭眼（切到 `blank_confused` 眼高差 2.12），且 `blank_confused → cold` 眼高差 1.06 超出 0.9；改为抖霜段保持闭眼 `frozen`，睁眼愣神改 `confused_small` 再回 `cold`（眼位差 0.02、眼高差 0.795），三拍零跳变。
-- 成批修如厕（`toilet*`）、`labor`、`puff_teary`、`behavior_mold_sorrow`、`behavior_window_envy`、`doze_off`、`wake` 与各演出行时，不删减表达情绪的表情：进出 `puff` 族插真正闭眼的 `impact`／`impact_teary`／`hmph`（`puff_open` 是睁眼脸，不能当闭眼过渡），`surprise` 与眯眼哭喊 `cry` 眼高差 1.06 超限时，不拿睁眼哭喊 `open_cry` 顶替 `cry`（眼型不同、力度不同），而是 `surprise → open_cry → cry` 逐级收眼，原脸全留；循环首尾衔接做不到逐级时让脸钟长于循环、末段停在 `teary`；`waking`／`sleepy` 接 `surprise` 的一次性睁眼是醒来本身，保留原脸并入基线，不换成 `confused_small`，1 秒重复循环的演出行拆成两步循环给足每张脸 ≥0.5 秒停留。
+- 成批修如厕（`toilet*`）、`labor`、`puff_teary`、`behavior_mold_sorrow`、`behavior_window_envy`、`doze_off`、`wake` 与各演出行时，不删减表达情绪的表情：进出 `puff` 族插真正闭眼的 `impact`／`impact_teary`／`hmph`（`puff_open` 是睁眼脸，不能当闭眼过渡），`surprise` 与眯眼哭喊 `cry` 眼高差 1.06 超限时，不拿睁眼哭喊 `open_cry` 顶替 `cry`（眼型不同、力度不同），而是 `surprise → open_cry → cry` 逐级收眼，原脸全留；循环首尾衔接做不到逐级时让脸钟长于循环、末段停在 `teary`；`waking`／`sleepy` 接 `surprise` 的一次性睁眼是醒来本身，保留原脸（检查器把一只眼闭着的脸算作过渡），不换成 `confused_small`，1 秒重复循环的演出行拆成两步循环给足每张脸 ≥0.5 秒停留。
 - 片段、演出行自带的笑脸（划桨 `closed_smile`、进食的 `happy` 等）不知道个体刚经历过什么：运行时由脸闸（`FaceRules`）在发布处按个体的低点把过高的脸换成梯子上的低一级，片段和演出行的时间线一概不改、不删脸；某脸要进梯子，须先在注册表给它 `family` 与 `rung`，梯子相邻两级过眼位规则（`--calming`）。
 - `eat` 每轮 1.2 秒，`mouth_full`（睁眼含食）与 `chewing`（闭眼张嘴）每 0.2 秒交替一次，闭眼拍跨循环边界也要完整。非进食用力时用 `pursed`。
 - 干活／划水／拨水类循环片段不用微笑或咀嚼脸：`bank_beckon`、`water_beckon`、`boat_paddle`、`boat_paddle_braid` 曾套用 `closed_smile / mouth_full / closed_smile`，观感像在笑或嚼东西而非干活；按第 4 条改为整段保持一张脸。用户 12-11 定规（演出准则 E3）：真正的划船／划水用普通脸，`boat_paddle`、`boat_paddle_braid` 用 `neutral`；干活与拨水片段（`bank_beckon`、`water_beckon`）用抿嘴专注脸 `pursed`，学的仿划（`kid_mimic_paddle`）保留 `pursed`。
@@ -65,15 +64,15 @@
 
 ## 补充规则
 
-每个碰脸时间线的包在此补一条新经验，并同提交更新基线。
+每个碰脸时间线的包在此补一条新经验。
 
 - 用现成部件拼要与某张脸交替的新脸时，让新眼睛落在那张脸的眼睛范围内：`glazed_teary`（濒溃时与 `teary` 交替）借 `dull` 的失焦眼，原偏移（0.82×1.04）比 `teary` 的眼顶高 0.57 并压住担心眉；改为 0.82×0.9、下移 0.28 后，与 `teary`、`blank_confused` 的眼位差 0.06～0.10、眼高差 0.03～0.29，交替时只有瞳孔失焦与嘴的变化。离线预览要带表情库的几何补丁（`face_library.json` 的 `expression_patches`），否则看到的是未缩放的眼睛。
 - 非油症发作保持脸 `non_yukkuri_rave` 沿用 `glazed_teary` 相同的失神眼与几何偏移（0.82×0.9、下移 0.28），从濒溃转发作眼位跳变为 0；不设 `open_mouth: true`（避免渲染器在口持等路径替换成 `teary_frown`），`seize_tremble` 与 `seize_rigid` 两段循环整段只保持这一张脸。
 - 寻食与饥饿行（`behavior_forage_seek`、`behavior_seek_food`、`condition_hungry`）清空写死的闭眼流口水 `drool`，改由 `social/HungerFace` 在运行时按状态选睁眼序列（`look_down`/`neutral`/`thinking` → `confused_small` → `teary_frown` → `teary`，真见食物切 `open_drool`），相邻睁眼脸眼位位移 ≤0.08、眼高差 0，渐进换段保持 ≥10 tick。
 - 献身演出（`offer_split`／`behavior_self_offer_*`）按亲油的镇定度数值分流表情（`CannibalDrive.offerComposure`，由对孩子的依恋／好感、自制、胆量三条重叠区间合成）：镇定深爱者从哀求起即用 `teary_smile`（含泪笑），中等镇定者在坚持后半段略微落回 `teary` 再于递上时稳回 `teary_smile`，胆小或绝望者全程保持哭脸（`teary → cry`）。`behavior_self_offer_ask`／`insist` 清空写死时间线由 `SelfOffering` 运行时选脸并经 `activityFace()` 保持；非循环片段 `offer_split` 在 `lore/recipe.json` 留空 `faces: []`，由 `behavior_self_offer_give`（`teary_smile → impact_teary → dying_closed`）与 `behavior_self_offer_give_cry`（`cry → impact_teary → dying_closed`）两条演出行独占三拍时间线，所有相邻脸眼位位移 ≤0.036、眼高差 ≤0.795，进出闭眼零跳变。
-- 捕食种戏弄片段（`predator_tease_drop`／`swat`／`pin`）弃用歪嘴冷笑 `sneer` 与闭嘴 `smug`，整段各持一张天真残忍风格的宽眼张嘴笑脸（三段都用 `open_smile`；拍打不用星星眼 `sparkle`，过犹不及）并统一带 `expression_yield: ["cry"]`（由 `export_predator_assets.py` 写入运行模型、`check_face_fit.py` 一并检查捕食种 `expression_spans`）；同时 `character_appearance.apply_style` 为捕食种的合成表情补上红瞳，仅给有可见口腔的张嘴部件（`expressions/parts/catalog.json` 的 `open`）添虎牙，使 `open_smile` 等非内置贴图在 1× 下也能清晰看见双虎牙与红瞳；`YukkuriModel` 读取 `expression_yield` 为字符串数组而非布尔值。
+- 捕食种戏弄片段（`predator_tease_drop`／`swat`／`pin`）弃用歪嘴冷笑 `sneer` 与闭嘴 `smug`，整段各持一张天真残忍风格的宽眼张嘴笑脸（三段都用 `open_smile`；拍打不用星星眼 `sparkle`，过犹不及）并统一带 `expression_yield: ["cry"]`（由 `export_predator_assets.py` 写入运行模型、`check_presentation.py` 一并检查捕食种 `expression_spans`）；同时 `character_appearance.apply_style` 为捕食种的合成表情补上红瞳，仅给有可见口腔的张嘴部件（`expressions/parts/catalog.json` 的 `open`）添虎牙，使 `open_smile` 等非内置贴图在 1× 下也能清晰看见双虎牙与红瞳；`YukkuriModel` 读取 `expression_yield` 为字符串数组而非布尔值。
 - 捕食种覆翼压制（`predator_mantle_pounce`／`predator_mantle`／`predator_mantle_lift`）延续戏弄口径，三段全程保持红瞳双虎牙的天真残忍笑脸 `open_smile` 并带 `expression_yield: ["cry"]`，衔接处眼位跳变为 0；猎物被压挣扎循环（`pinned_struggle`，2.4 秒）整段保持 `pin_cry`（自带 A/`_b` 帧动画，全 24 形态贴图齐备，与 `PresentationArbiter.pinnedFace()` 一致），不夹插闭眼或短切。
-- 通用日常片段按盲看与状态口径收口：巡视／守望（`look_around`、`crouch_watch` 及同步演出行）改整段 `thinking` 代替 `neutral/confused/surprise` 交替；帽船休憩（`hat_cradle`、`boat_drift`）统一整段 `closed_smile`、`hat_brim` 留空交还本体状态、非进食干活／筑巢／搬运／扶帽／登船／仿划统一整段 `pursed` 禁用 `mouth_full` 与无因泪脸；`sing` 整段 `satisfied`、`sway` 整段 `closed_smile`；非哀伤的 `droop`、温和受挫与 `nervous` 改无泪 `confused_small`（`sulk` 改 `hmph`、`beg` 改 `ashamed`、`sumo_push_out` 改 `landing → ashamed` 回退）；找暖／烤火／受寒演出行用 `cold` 衔接 `cold_thaw`（`frozen 0.6s → confused_small 1.2s → cold 1.8s`）；救援收尾 `braid_rescue_settle` 在 `release` 节点转 `teary_smile`。基线 `face_fit_allow.json` 收紧至 2 条（仅保留 `first_wake` 与 `reaction_newborn`）。
+- 通用日常片段按盲看与状态口径收口：巡视／守望（`look_around`、`crouch_watch` 及同步演出行）改整段 `thinking` 代替 `neutral/confused/surprise` 交替；帽船休憩（`hat_cradle`、`boat_drift`）统一整段 `closed_smile`、`hat_brim` 留空交还本体状态、非进食干活／筑巢／搬运／扶帽／登船／仿划统一整段 `pursed` 禁用 `mouth_full` 与无因泪脸；`sing` 整段 `satisfied`、`sway` 整段 `closed_smile`；非哀伤的 `droop`、温和受挫与 `nervous` 改无泪 `confused_small`（`sulk` 改 `hmph`、`beg` 改 `ashamed`、`sumo_push_out` 改 `landing → ashamed` 回退）；找暖／烤火／受寒演出行用 `cold` 衔接 `cold_thaw`（`frozen 0.6s → confused_small 1.2s → cold 1.8s`）；救援收尾 `braid_rescue_settle` 在 `release` 节点转 `teary_smile`。
 - 捕食种轻咬（`predator_tease_nip`）与新版侧掠拍打（`predator_tease_swat`，1.2 秒）同其他戏弄片段一样整段一张 `open_smile` 并带 `expression_yield: ["cry"]`，弹开后的左右歪头靠身体偏航与横滚表达，不换脸。片段里的笑脸在游戏里曾被脸闸压成 `pursed`：戏弄要到第一口咬中才定，之前的起飞与俯冲是狩猎怒视 `angry_stare`（valence -0.5）把低谷钉住。修法不动梯子与片段，改在行为源头：是否玩耍在起飞时就定，整场戏弄追猎从起飞就是同一张笑脸，不经过怒视，低谷不再出现。玩耍时限用尽后的收尾俯冲同样保持笑脸到咬杀那一口（`biting` 属任务族，不算跨族跳变），不再从 `open_smile` 直跳狩猎怒视（录像摘要曾标 family-jump，且怒视低谷又把之后进食的开心脸压成 `pursed`）；只有被反击或被护崽挑衅转入真战斗才用怒视。
 - 片段的 `faces` 只有仲裁器读这段片段时才显示：帽船取货（`boat_cargo_fetch`）原先没有仲裁分支，写进片段的脸从未出现，玩家看到的是活动脸。补分支并登记 `clip_faces` 后，咬取前用张嘴 `chewing`、咬取后抿嘴 `pursed`（各 0.5 秒，眼位差 0.16）；脸须随真实状态变化的拍（口含 2 份起改 `mouth_full`）由仲裁器在 `ClipMarkers` 的咬取标记后按口部记录选，不写进时间线。
 - 写脸时先对片段的适配类：运行时不按脸换片段，演出行写的片段与脸原样播放，脸不合片段适配类的行由 `scripts/check_presentation.py` 拦下（噗咕配生闷气或眼红的脸要直接写甩头 `sulk`）。`puff_open` 表达威吓和愤懑，保留 `threat`、`indignant` 标签；`threat_display` 收 `indignant` 与 `contempt`，噗咕可带生气或嘲讽的脸；`behavior_window_envy` 的噗咕段按第 4 条整段一张 `puff_open`，眼红留给后面的 `ignore` 步。
@@ -87,4 +86,5 @@
 - `work` 类片段（`boat_paddle`、`boat_paddle_braid` 等，E3）自带 neutral/pursed 脸：仲裁器在 work 片段上不发布 `joy` 族脸，课程结束的 `satisfied` 余韵退回片段自己的 neutral，划船时不笑，也就不会和随后的哭脸形成跨极跳。
 - `Await.holding` 按 `holdTick` 时刻定格（`Await.pose()` 的刻偏移），`kid_hide_behind` 的 `tucked`(0.6s) 停在 `teary` 段而非 `surprise` 最后一刻；帽檐依偎 `body.brim_huddle` 条目强度为 3，与 `cold`(强度 3) 相符。
 - 意图交接（`Drive.start`）当刻推进新意图的第一步，不在两段意图之间空一拍让 `hatRiderAction` 把成年船长/乘员画成 `hat_cradle`/`hat_brim`；`ChildCall` 的回应跳落地当刻结束回答，`hop` 后不再重播一帧 `boat_answer_call`。叼起布偶前先等待说的台词说完（`hasDelayedLine()`／`speechBusyUntil()`），不在满嘴布偶时念长句。
+- 抿嘴 `pursed` 是干活、专注的脸，不在甩头、扭开、垂头这类生气或赌气片段里当闷气脸：饭后闹别扭 `behavior_meal_grudge`、抱怨饭菜 `reaction_food_complain` 整段 `hmph`，橱窗前赌气 `behavior_window_sulk` 的垂头延续前一拍的 `teary`，橱窗前神气 `behavior_window_proud` 扭开那拍用 `hmph`（闭眼笑不配扭开）。用力时的闭眼鼓腮 `puff` 与抽报纸那一拽的 `squeezed_cry_tears` 在注册表里另记 `strain` 标签，能配分娩、干活片段。
 - 表情发布处的优先级（`PresentationArbiter`、`PresentationFit.Watch`、`BodyStateRules`）：①身体状态压过舒适脸：淋雨超过耐受、真冷或受惊时，任何来源的笑脸都换成 `state_overrides.json` 的 `exposure.damp` 状态脸（胆大成年 `endure`、受冷 `cold`、幼体/胆小/受惊 `afraid`、其余 `confused_small`），受伤、搏斗、干活与受击照旧，雨冷中不起需全程笑脸的摇臀舞；②起势脸只停短开段：`transitions.json` 的 `onset` 标签（`surprise`、`leak_startle`）由反应或演出行显示 `ticks`（15 tick），随后交还当前情绪过程的阶段脸或之前的脸，让路用 `confused_small`/`neutral` 不用 `surprise`；③眼泪要有起因：虚弱基线 `BodyStateRules.weaknessState` 低精力 `tired.sleepy`、真受伤（生命 <85%）`tired.teary`、其余无泪 `tired.dry`（`confused_small`），首次淋雨的 `RainShelter.face` 不落泪；④台词占脸：脸自己的台词还在播时，纯表情反应被丢弃不排队，演出行、带片段的反应和等开口空位的延迟台词照常，`sad.cold_complaint` 由 `sad_idle_cold_medium`（强度 3、脸 `cold`）自说台词并保留对父母说话的优先级 2，`behavior_sleep_enter` 整段 `sleepy`；⑤过渡有桥：每张脸至少停 10 tick，任何来源（演出行、反应、片段自带脸、状态覆盖、突发脸）都受 10 tick 下限约束，只有物理覆盖（受击、冻僵、抽搐、被按住、死亡、操作与接管）可立即顶替；新拍只免较长保持，任何负面脸转正面都经 `neutral` 20 tick，历史窗口按脸最后可见的 tick 计，`gate.resolves` 按脸自身情绪族判定；⑥长持脸随阶段：长持的情绪脸（状态覆盖如 `pain`、长持 moment 行（循环或单次超过约 5 秒）与 `LONG` 反应持脸）在情绪过程进行时按当前阶段取本人的阶段脸（由 `EmotionCourse.stagedFace` 给出，`onset → peak → easing → fading` 随阶段变化）；只限情绪族脸，身体状态脸（`sleepy`、`cold`、`bad_taste_small`、`dull`、普通／干活脸）一律不随阶段改写，快乐过程不覆盖身体状态；威弱的无对象惊恐（雷声、输掉的噗咕）起始脸按胆量取 `horrified`/`surprise`，高峰一律 `afraid`，缓和为无泪 `confused_small`；⑦幼体专用片段（`hat_cradle`、帽檐玩耍）在发布处对成年个体一律替换（帽上歇息用 `boat_drift`，其余 `idle`），不依赖调用方；⑧胜者注视：让路后到判决前双方保持对视（`Contest.watchEyes`），判决到胜利宣言片段与台词期间胜者持续看向对手（不超过宣言本身时长），宣言片段完整播完才移开视线走向奖品，进攻赛败者的蓄力 Beat 保持其对峙脸不在命中前闪出短脸。

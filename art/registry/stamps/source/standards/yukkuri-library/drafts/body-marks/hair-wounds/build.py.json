@@ -11,7 +11,7 @@
     "src/main/java/io/github/longshou/mcyukkuri/body/BodyLife.java": "bd4e23c5446b4302614cd170fc5817a975c537b9",
     "src/main/java/io/github/longshou/mcyukkuri/body/BodySigns.java": "3656c223adb622ca9b22869fa700f919646c4346",
     "src/main/java/io/github/longshou/mcyukkuri/body/InjuryModel.java": "a2e75fecb1f7aeba2c7ecdee8bec797c0594a466",
-    "src/main/java/io/github/longshou/mcyukkuri/interaction/OperationLife.java": "d82d43880ff787f9705e393c8467edf344c03edd",
+    "src/main/java/io/github/longshou/mcyukkuri/interaction/OperationLife.java": "2d129d7fb30947ac5962a241fc595d29e79cad75",
     "standards/yukkuri-library/body-standard/features/deibu-mature/author.py": "9a52956c4b4368c2ceb189cb9ede86ab198c2848",
     "standards/yukkuri-library/drafts/body-marks/cavity.cjs": "a7c34199e860a4ab6ce539dd43b739a6188483eb",
     "standards/yukkuri-library/drafts/body-marks/export_wounds.py": "a599d13ebbca17a18d067c07f0f004cfbe58c37f",
@@ -102,14 +102,13 @@
     "subspecies": "be52e4df724f9513"
   },
   "untraced": [
-    "java",
-    "javac"
+    "java"
   ],
   "ledger": {
     "path": "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/manifest.json",
     "kind": "hair_wounds",
-    "blob": "a4206c5f2c8d540a02292db1dc3986d7b8270441",
-    "inputs_digest": "0ec25cdbcfc91f631a2fb018e01c47db9d5571a965281498cb6a177558d6f44c",
+    "blob": "b86495f160aa968c4e58be293759839acbac69ff",
+    "inputs_digest": "53342b331508f231545ec69ddc11ab139ee5b3dab0fdca721c05b3b30afe9986",
     "outputs_digest": "48226f25683ef354865e53598c5635f8f5aef004c25e312cc5d8df4d8c7c806f"
   }
 }

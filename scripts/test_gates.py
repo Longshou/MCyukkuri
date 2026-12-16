@@ -62,7 +62,7 @@ class SelectionTests(unittest.TestCase):
     def test_the_real_table_keeps_todays_land_checks(self):
         names = {g.name for g in gates.GATES}
         self.assertLessEqual({'javac', 'museum-import', 'museum-pack', 'dialogue-live', 'doc-refs', 'prop-mesh',
-                              'face-fit', 'presentation', 'presentation-literal', 'face-layers', 'face-parts',
+                              'presentation', 'face-layers', 'face-parts',
                               'asset-index', 'library-validation', 'stem-growth'}, names)
         self.assertIn('py-test-pkg', names)
 

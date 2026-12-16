@@ -1,31 +1,30 @@
-"""Read-only data-side checks of the presentation atoms (design: presentation-atoms, section 5), with the coverage report by tier.
+"""The one presentation checker: face timing (FACE-MOTION.md), the face registry, the presentation atoms and the Java literals they own.
 
-    python scripts/check_presentation.py --check           # exit 1 on a problem above the baseline
-    python scripts/check_presentation.py --report          # the coverage tiers and the clip counts, no exit code
-    python scripts/check_presentation.py --write-baseline  # tighten the identical-face baseline (it may only shrink)
+    python scripts/check_presentation.py --check                 # exit 1 on any problem (there is no baseline)
+    python scripts/check_presentation.py --report                # coverage tiers, classification counts, blind readings
+    python scripts/check_presentation.py --transitions ID ...    # spans and eye metrics of one clip or row (source:id or id)
 
-Checks:
-  faces    every face of the registry except a B frame has a `family` and a `rung` (a `situation` is optional); the vocabulary is the
-           registry's own `families` / `situations`; a B frame has none. Java reads `family` and `rung` (FaceRules: the mood of a face
-           off the plain rung, its valence). No two faces look exactly alike (eye, brow and mouth image and geometry) except the pairs
-           in the baseline.
-  holds    presentation/holds.json has three ascending, disjoint bands, a calming window and the hit and flinch bands (the
-           exporter checks the runtime copy).
-  clips    every clip of the lore recipe resolves `requires` (own, or its `base` chain's) to known recipe groups; `base` exists,
-           has no cycle and is available to at least the forms that have the clip (requires of the base is a subset); every form has
-           exactly the clips whose tags it has (none missing, none stray).
-  coverage presentation/coverage.json tiers: the full forms are the recipe group `breeding`; every full form can play every row it
-           can request; every aquatic form can play every aquatic row. A row a basic form cannot play directly is reported as a
-           fallback row, not a gap.
-  selector every semantic id is passed by a literal `Performances.play` call and every such literal names a semantic id; each id
-           ends with an unconditional row, so the selector finds a row for every combination of facts.
-  states   presentation/state_overrides.json: every state face and clip fallback is a registry face the forms of its coverage tier
-           can select, every state clip is a recipe clip those forms can play, and the priorities ascend in file order.
-  entries  every face of the rows a performance entry selects keeps transitions.json `entry` (no stronger than the entry on its
-           default row, no tears for a cause they do not fit): the runtime shows the authored face, so a breach fails here.
-ladders  presentation/transitions.json `ladders` (calming, gate, course, hunger) name registry faces and keep the transition rules
-         (scripts/presentation_fit.py, the same swings FaceRules bridges where the face is shown); check_face_fit.py --calming checks
-         their eye rule. Java holds no ladder.
+Every rule holds at zero; a finding is fixed in the data (or the rule is wrong and changes here), never recorded.
+  registry  expressions/registry.json against presets, approvals, thumbnails, runtime textures and the generated face library; id
+            spelling and A/_b frames; every face Java, a clip span, a row or the hair wounds emit is registered, and every registered
+            face is emitted or says why it is `reserved` (the Java scan runs scripts/FaceUsage.java on the project JDK).
+  faces     every A face has a `family` and a `rung` (-1..1), an optional `situation` of the registry's vocabulary; a B frame has none.
+  holds     presentation/holds.json: three ascending disjoint bands, the calming window, the hit and flinch bands.
+  clips     every lore clip resolves `requires` (own or through its `base` chain) to recipe groups; every form has exactly the clips
+            its tags allow.
+  coverage  presentation/coverage.json tiers: every full form plays every row it can request, every aquatic form every aquatic row.
+  selector  every semantic id is passed by a literal `Performances.play` call, every such literal is an id, each id ends with an
+            unconditional row, and the exported runtime moments carry every id and row.
+  states    presentation/state_overrides.json faces and clips are selectable / playable on the forms of their tier; priorities ascend.
+  classes   every A face, clip and semantic id is classified in the vocabulary (presentation/emotions.json); a row's faces fit its
+            clips (motions/tiers.json `fit`); some row of each entry opens with a face that fits the entry's cause (the others are
+            the individual's own feeling); every row keeps transitions.json `entry`; a forms- or stage-scoped face or clip stays in rows
+            only those bodies play, and Java names it only inside the packages its scope lists; the ladders keep the transition rules.
+  face fit  clip and row face timelines (lore and toilet-contact recipes, the predator rig, presentation/expressions.json and
+            moments.json) keep a MIN_SPAN hold, at most MAX_RATE changes a second, and no eye jump (anchor MAX_ANCHOR, height
+            MAX_SIZE) between two open-eyed faces; the runtime ladders of transitions.json (calming, gate, course, recovery, hunger)
+            keep the same eye rule.
+  actions   YukkuriAction carries no clip length or loop (ClipMarkers reads them from the clip data).
 """
 import argparse
 import fnmatch
@@ -36,30 +35,96 @@ from collections import Counter, defaultdict
 from functools import lru_cache
 from pathlib import Path
 
-import check_face_fit as fit
 import face_catalog_data as D
 import presentation_atoms_data as P
 import presentation_fit as F
-import presentation_literal as L
 
+ROOT = D.ROOT
 LIB = D.LIB
+ASSETS = D.ASSETS
 PRESENTATION = LIB/'presentation'
+
+# FACE-MOTION.md section 2 explains each number.
+MIN_SPAN = 0.5      # seconds a face must be visible; the tier floor (SHORT 30 ticks = 1.5 s) is for reactions, a clip beat is shorter
+MAX_RATE = 1.5      # face changes per second over a whole loop or row
+MAX_ANCHOR = 0.45   # model units; the eye box is 3.75 x 3.18 and an open eye ink 2.25 x 2.65
+MAX_SIZE = 0.9      # model units of eye ink height change
+BLINK = 0.25        # seconds; a closed-eye span this short between two spans of one look is a blink, not a face change
 
 
 def read(path):
     return json.loads(Path(path).read_text(encoding='utf-8'))
 
 
-def face_problems(doc=None):
-    """Problems of the face atoms; the arguments let a test feed a broken registry."""
-    doc = doc or read(LIB/'expressions/registry.json')
-    faces = doc['faces']
+# ---- the registry ----------------------------------------------------------------------------------------------------------------
+
+NAME = re.compile(r'^[a-z][a-z0-9]*(_[a-z0-9]+)*$')
+# N-01: model names and age words never appear in a face id; one legacy id is allowed.
+FORBIDDEN = {'reimu', 'marisa', 'alice', 'chen', 'flandre', 'remilia', 'patchouli', 'myon', 'adult', 'child', 'young', 'baby'}
+LEGACY = {'alice_agitated'}
+# Atlases of the remains entity, not expressions.
+NOT_FACES = {'remains_offered', 'remains_retained', 'remains_stem_fruit'}
+
+
+def registry_problems(usage=None):
+    """The registry against its files and emitters; `usage` is face_usage.emitted_faces() ({face: sources}), None skips the emitters."""
+    registry = read(LIB/'expressions/registry.json')['faces']
+    approved = {e['id'] for e in read(LIB/'provenance/standard-expressions.json')['entries']}
+    index = read(LIB/'expressions/index.json')
+    library = read(ASSETS/'yukkuri_presentation/face_library.json')
     found = []
-    for face, row in faces.items():
+    standard = {i for i, row in registry.items() if row['kind'] == 'standard'}
+    for label, ids in (('approved entries', approved), ('index presets', set(index['presets']))):
+        found += [f'registry standard faces and {label} differ: {i}' for i in sorted(standard ^ ids)]
+    for i in sorted(standard):
+        if not (LIB/f'expressions/presets/{i}.json').is_file():
+            found.append(f'{i}: no preset file')
+        if not (LIB/f'expressions/thumbnails/{i}.png').is_file():
+            found.append(f'{i}: no thumbnail')
+    found += [f'{i}: preset file without registry row' for i in sorted({p.stem for p in (LIB/'expressions/presets').glob('*.json')} - standard)]
+    found += [f'index.json still has {i}' for i in sorted(set(index) & {'aliases', 'effects', 'effect_aliases'})]
+    if library.get('aliases') or any(m.get('face_aliases') for m in library['models'].values()):
+        found.append('face library still carries aliases')
+    for model, row in library['models'].items():
+        expected = sorted(i for i, r in registry.items() if model in r.get('models', [model]))
+        if row['selectable'] != expected:
+            found.append(f'{model}: selectable differs from the registry: {sorted(set(row["selectable"]) ^ set(expected))}')
+        found += [f'{model}/{i}: no runtime texture' for i in row['selectable'] if not (ASSETS/'textures/entity'/model/f'{i}.png').is_file()]
+        found += [f'{model}/{p.stem}: texture without registry row' for p in (ASSETS/'textures/entity'/model).glob('*.png')
+                  if p.stem not in registry and p.stem not in NOT_FACES]
+    for i, row in registry.items():
+        if not NAME.match(i) or '__' in i:
+            found.append(f'{i}: bad id')
+        if set(i.split('_')) & FORBIDDEN and i not in LEGACY:
+            found.append(f'{i}: forbidden word in id')
         if row.get('frame_of'):
-            for key in ('family', 'situation', 'rung'):
-                if key in row:
-                    found.append(f'{face}: a B frame follows its A frame and has no {key}')
+            a = registry.get(row['frame_of'])
+            if not i.endswith('_b') or a is None or 'frame_ticks' not in a:
+                found.append(f'{i}: frame_of needs an A frame with frame_ticks')
+        if 'frame_ticks' in row and i + '_b' not in registry:
+            found.append(f'{i}: frame_ticks without a _b frame')
+        if i.endswith('_b') and 'frame_of' not in row:
+            found.append(f'{i}: _b face without frame_of')
+    if usage is not None:
+        hair = {f for grades in read(ASSETS/'yukkuri_presentation/hair_wounds.json')['dry_faces'].values() for ids in grades.values() for f in ids}
+        found += [f'hair_wounds dry face not registered: {i}' for i in sorted(hair - set(registry))]
+        for i, sources in sorted(usage.items()):
+            if i not in registry:
+                found.append(f'emitted but not registered: {i} ({sorted(sources)[0]})')
+            elif 'frame_of' in registry[i]:
+                found.append(f'{i}: a B frame is emitted directly ({sorted(sources)[0]})')
+        found += [f'{i}: no emitter and no reserved reason' for i, row in sorted(registry.items())
+                  if i not in usage and 'frame_of' not in row and i not in hair and not row.get('reserved')]
+    return found
+
+
+def face_problems(doc=None):
+    """Problems of the face atoms Java reads (FaceRules: the mood of a face off the plain rung, its valence); a test feeds a broken doc."""
+    doc = doc or read(LIB/'expressions/registry.json')
+    found = []
+    for face, row in doc['faces'].items():
+        if row.get('frame_of'):
+            found += [f'{face}: a B frame follows its A frame and has no {key}' for key in ('family', 'situation', 'rung') if key in row]
             continue
         if row.get('family') not in doc['families']:
             found.append(f'{face}: family {row.get("family")!r} is not one of the registry families')
@@ -69,23 +134,6 @@ def face_problems(doc=None):
         if isinstance(rung, bool) or not isinstance(rung, (int, float)) or not -1 <= rung <= 1:
             found.append(f'{face}: rung {rung!r} must be a number from -1 to 1')
     return found
-
-
-def tear_look(face):
-    """The tear layers of a preset: tears are part of what a viewer reads, so a teary face is not its dry twin."""
-    preset = read(LIB/f'expressions/presets/{face}.json')
-    names = ('face_tear_left', 'face_tear_right')
-    return json.dumps([[preset['parts'].get(n) for n in names], [preset.get('geometry_offsets', {}).get(n) for n in names]], sort_keys=True)
-
-
-def identical_pairs():
-    """[[a, b]] of faces that look exactly alike (eye, brow, mouth and tear image and geometry; blush and effects follow the face);
-    a B frame is its A frame's."""
-    by_look = defaultdict(list)
-    for face, row in read(LIB/'expressions/registry.json')['faces'].items():
-        if not row.get('frame_of') and (LIB/f'expressions/presets/{face}.json').is_file():
-            by_look[fit.look(face) + tear_look(face)].append(face)
-    return sorted(sorted(group)[i:i+2] for group in by_look.values() for i in range(0, len(group)-1))
 
 
 def hold_problems():
@@ -163,6 +211,30 @@ def selector_problems(doc=None, requested=None):
     return found
 
 
+def runtime_problems():
+    """Every semantic id Java requests and every row it can select exists in the exported runtime moments: the game reads that
+    file, so a source-only entry or row (or a stale export) would leave `Performances.play` without a row."""
+    path = ASSETS/'yukkuri_presentation/moments.json'
+    if not path.is_file():
+        return [f'{path}: the exported runtime moments are missing']
+    runtime = read(path)
+    data = D.moments()
+    found = []
+    for semantic in sorted(set(requested_ids())):
+        entry = data['performances'].get(semantic)
+        if entry is None:
+            continue  # selector_problems reports the missing source entry
+        if semantic not in runtime.get('performances', {}):
+            found.append(f'{semantic}: requested by Java but not in the exported runtime performances')
+            continue
+        found += [f'{semantic}: row {spec["row"]} is not in the exported runtime moments' for spec in entry['rows']
+                  if spec['row'] not in runtime.get('moments', {})]
+    for semantic, entry in sorted(runtime.get('performances', {}).items()):
+        found += [f'{semantic}: exported row {spec["row"]} is not in the exported runtime moments' for spec in entry['rows']
+                  if spec['row'] not in runtime.get('moments', {})]
+    return found
+
+
 # ---- clips and coverage --------------------------------------------------------------------------------------------------------
 
 def tags_of(clips, name, seen=()):
@@ -195,9 +267,7 @@ def clip_problems(recipe, form_tags=None, form_clips=None):
         else:
             if 'requires' not in at:
                 found.append(f'{name}: no requires (own or through its base chain)')
-        for tag in tags_of(clips, name):
-            if tag not in groups:
-                found.append(f'{name}: requires {tag!r}, which is not a recipe group')
+        found += [f'{name}: requires {tag!r}, which is not a recipe group' for tag in tags_of(clips, name) if tag not in groups]
     for form, tags in (form_tags or {}).items():
         for name, row in clips.items():
             if 'library_only' in row:
@@ -208,13 +278,6 @@ def clip_problems(recipe, form_tags=None, form_clips=None):
             if not allowed and name in form_clips[form]:
                 found.append(f'{form}: has {name} without the tags {sorted(tags_of(clips, name) - tags)}')
     return found
-
-
-def unshared_bases(recipe, form_tags):
-    """{clip: base} for a clip some form has but whose `base` that form lacks: the base cannot stand in for it there."""
-    clips = recipe['clips']
-    return {name: row['base'] for name, row in clips.items() if row.get('base') in clips
-            and any(tags_of(clips, name) <= tags and not tags_of(clips, row['base']) <= tags for tags in form_tags.values())}
 
 
 @lru_cache(None)
@@ -336,14 +399,8 @@ def state_override_problems(doc=None):
 
 # ---- classification (presentation/emotions.json, transitions.json) ----------------------------------------------------------------
 
-# A row is unclassified while one of its faces or clips is: a new row on an unclassified clip fails even when the clip is in the baseline.
-CLASS_KEYS = ('unclassified_faces', 'unclassified_clips', 'unclassified_entries', 'unclassified_rows', 'row_misfits', 'entry_misfits',
-              'scope_rows')
-
-
 def classification(doc=None, tiers=None, moments=None, form_clips=None):
-    """(hard problems, {baseline key: findings}, {file: count} of Java literals of a forms-scoped face or clip). The arguments let a
-    test feed broken data."""
+    """Every classification problem; the arguments let a test feed broken data."""
     vocab, trans = F.vocabulary(), F.transitions()
     doc = doc or read(LIB/'expressions/registry.json')
     tiers = tiers or read(F.TIERS)
@@ -354,124 +411,207 @@ def classification(doc=None, tiers=None, moments=None, form_clips=None):
     fits, clips_open = F.clip_classes(tiers, vocab)
     misfits, scoped, rows_open = F.row_findings(moments, faces, fits, vocab, form_clips)
     entry_found, entries_open, entry_misfits = F.entry_findings(moments, faces, vocab)
-    found += entry_found + F.transition_problems(trans, faces, vocab)
+    found += entry_found + F.transition_problems(trans, faces, vocab) + misfits + scoped + entry_misfits
+    found += [f'face {i}: not classified (tags, intensity)' for i in faces_open]
+    found += [f'clip {i}: not classified (motions/tiers.json fit)' for i in clips_open]
+    found += [f'entry {i}: not classified (cause, tag, intensity)' for i in entries_open]
+    found += [f'row {i}: a face or clip of it is not classified' for i in rows_open]
     if set(vocab['families']) != set(doc['families']):
         found.append(f'emotions.json families differ from the registry families: {sorted(set(vocab["families"]) ^ set(doc["families"]))}')
-    soft = dict(unclassified_faces=faces_open, unclassified_clips=clips_open, unclassified_entries=entries_open,
-                unclassified_rows=rows_open, row_misfits=misfits, entry_misfits=entry_misfits, scope_rows=scoped)
-    return found, soft, F.java_scope_literals(faces, tiers, vocab)
-
-
-def class_gate(allow, soft, java):
-    """Findings above the baseline: a new unclassified item, a new misfit or scope finding, a file with more literals."""
-    base = allow['data'].get('classes', {})
-    found = []
-    for key in CLASS_KEYS:
-        found += [f'{key}: {item}' for item in soft[key] if item not in base.get(key, [])]
-    allowed = allow['data'].get('scope_java', {})
-    found += [f'scope_java: {file} names the forms-scoped {ident} {n} times (baseline {allowed.get(file, {}).get(ident, 0)})'
-              for file, ids in sorted(java.items()) for ident, n in ids.items() if n > allowed.get(file, {}).get(ident, 0)]
+    found += [f'{file} names the forms-scoped {ident} {n} times outside the packages its scope lists'
+              for file, ids in sorted(F.java_scope_literals(faces, tiers, vocab).items()) for ident, n in ids.items()]
     return found
 
 
-def shrunk_classes(allow, soft, java, opened=False):
-    """The classification baseline after an import or a fix: only what is still found stays. A category the baseline no longer
-    holds is strict (a rule that reached zero is locked; any finding is a problem, never written back). With `opened`, a misfit
-    or scope finding that names an id the old baseline held as unclassified may enter (classifying it is what reveals it);
-    nothing else may grow."""
-    if 'classes' not in allow['data']:
-        # The first baseline of the classification gate holds everything found when the gate was introduced.
-        return {key: sorted(soft[key]) for key in CLASS_KEYS if soft[key]}, dict(sorted(java.items())), []
-    base = allow['data']['classes']
-    was_open = set(base.get('unclassified_faces', [])) | set(base.get('unclassified_clips', [])) | set(base.get('unclassified_entries', []))
-    out, refused = {}, []
-    for key in CLASS_KEYS:
-        keep = []
-        for item in soft[key]:
-            if item in base.get(key, []):
-                keep.append(item)
-            elif opened and not key.startswith('unclassified') and set(re.findall(r'\b(?:face|clip|entry) ([\w.]+)', item)) & was_open:
-                keep.append(item)
+# ---- face fit (FACE-MOTION.md) --------------------------------------------------------------------------------------------------
+
+class Timeline:
+    def __init__(self, source, ident, duration, loop, spans, covers=True):
+        self.source, self.ident, self.duration, self.loop = source, ident, duration, loop
+        self.spans = spans          # [[start, end, face]] sorted
+        self.covers = covers        # False: gaps fall back to the body's own face, so only listed neighbours count
+
+    def key(self):
+        return f'{self.source}:{self.ident}'
+
+
+def merged(spans, loop):
+    """Neighbours with the same look (and a loop's last and first span) become one run; returns [[start, end, first face]]."""
+    spans = [[a, b, D.base_face(face)] for a, b, face in spans]
+    n = len(spans)
+    for i in range(0 if loop else 1, n if loop else n-1):   # a blink belongs to the look around it
+        a, b, face = spans[i]
+        if n > 2 and b-a <= BLINK+1e-6 and D.closed(face) and D.look(spans[i-1][2]) == D.look(spans[(i+1) % n][2]):
+            spans[i][2] = spans[i-1][2]
+    out = []
+    for a, b, face in spans:
+        if out and D.look(out[-1][2]) == D.look(face) and abs(out[-1][1]-a) < 1e-6:
+            out[-1][1] = b
+        else:
+            out.append([a, b, face])
+    wrapped = loop and len(out) > 1 and D.look(out[0][2]) == D.look(out[-1][2])
+    return out, wrapped
+
+
+def wraps(t):
+    """A loop whose faces end with the motion loop restarts its faces with it; a longer face clock (a performance that outlasts
+    the motion loop) never wraps."""
+    return t.loop and t.spans[-1][1] <= t.duration*1.01+1e-6
+
+
+def lengths(t):
+    """The timeline as looks held: ([[start, end, first face]], [seconds each is visible]); a wrapped loop joins its last and first run."""
+    out, joined = merged(t.spans, wraps(t))
+    sizes = [b-a for a, b, _ in out]
+    if joined:
+        sizes[0] += sizes.pop()
+        out = out[:-1]
+    return out, sizes
+
+
+def resolve_clip(clips, name):
+    entry = clips[name]
+    if 'base' not in entry:
+        return entry
+    return {**resolve_clip(clips, entry['base']), **{k: v for k, v in entry.items() if k != 'base'}}
+
+
+def clip_timelines():
+    """The face timelines of the clips: the lore recipe (with `base` resolved), the toilet-contact recipe, the predator rig and the
+    face overlays of presentation/expressions.json (which leave gaps to the body's own face)."""
+    clips = P.recipe()['clips']
+    out = [Timeline('clip', name, row['duration'], row.get('loop', False), [list(s) for s in row['faces']])
+           for name in clips for row in [resolve_clip(clips, name)] if row.get('faces')]
+    out += [Timeline('toilet', name, row['duration_ticks']/20, row.get('loop', False), [list(s) for s in row['faces']])
+            for name, row in read(LIB/'interactions/toilet-contact/recipe.json')['clips'].items() if row.get('faces')]
+    out += [Timeline('predator', name, row['duration'], row.get('loop', False), [list(s) for s in row['expression_spans']])
+            for name, row in read(LIB/'subspecies/predator/assembled/remilia/animation-rig.json')['clips'].items()
+            if name.startswith('predator_') and row.get('expression_spans')]
+    known = {t.ident: t for t in out}
+    for name, rows in read(PRESENTATION/'expressions.json').items():
+        own = known.get(name)
+        out.append(Timeline('expressions', name, own.duration if own else max(r['to'] for r in rows), own.loop if own else False,
+                            [[r['from'], r['to'], r['expression']] for r in rows], covers=False))
+    return out
+
+
+def moment_timelines():
+    """The face timelines of the presentation rows; a step whose faces are its clip's own (at tempo 1) is the clip's finding."""
+    clips = P.recipe()['clips']
+    out = []
+    for row in D.moment_rows():
+        spans, covered = [], True
+        for step in row['steps']:
+            own = resolve_clip(clips, step['clip']).get('faces') if step['clip'] in clips else None
+            faces = step['faces']
+            if not faces:
+                covered = False
+            elif own and step['tempo'] == 1 and [[a, face] for a, _, face in own] == [[a, f] for a, f in faces]:
+                covered = False
             else:
-                refused.append(f'{key}: {item}')
-        if keep:
-            out[key] = sorted(keep)
-    allowed = allow['data'].get('scope_java', {})
-    scope_java = {}
-    for file, ids in sorted(java.items()):
-        for ident, n in ids.items():
-            had = allowed.get(file, {}).get(ident, 0)
-            if n > had and not (opened and ident in was_open):
-                refused.append(f'scope_java: {file} {ident}')
-            scope_java.setdefault(file, {})[ident] = n
-    return out, scope_java, refused
+                spans += [[step['start']+at, step['start']+(faces[i+1][0] if i+1 < len(faces) else step['seconds']), face]
+                          for i, (at, face) in enumerate(faces)]
+        if spans:
+            out.append(Timeline('moment', row['id'], row['seconds'], row['loop'], spans, covers=covered and spans[0][0] == 0))
+    return out
 
 
-def runtime_problems():
-    """Every semantic id Java requests and every row it can select exists in the exported runtime moments: the game reads that
-    file, so a source-only entry or row (or a stale export) would leave `Performances.play` without a row."""
-    path = D.ASSETS/'yukkuri_presentation/moments.json'
-    if not path.is_file():
-        return [f'{path}: the exported runtime moments are missing']
-    runtime = read(path)
-    data, requested = D.moments(), requested_ids()
-    found = []
-    for semantic in sorted(set(requested)):
-        entry = data['performances'].get(semantic)
-        if entry is None:
-            continue  # selector_problems reports the missing source entry
-        if semantic not in runtime.get('performances', {}):
-            found.append(f'{semantic}: requested by Java but not in the exported runtime performances')
-            continue
-        for spec in entry['rows']:
-            if spec['row'] not in runtime.get('moments', {}):
-                found.append(f'{semantic}: row {spec["row"]} is not in the exported runtime moments')
-    for semantic, entry in sorted(runtime.get('performances', {}).items()):
-        for spec in entry['rows']:
-            if spec['row'] not in runtime.get('moments', {}):
-                found.append(f'{semantic}: exported row {spec["row"]} is not in the exported runtime moments')
+def eye_findings(x, y):
+    """The eye rule between two adjacent faces: [(kind, excess, detail)]; a shut eye on either side bridges any jump."""
+    if D.closed(x) or D.closed(y):
+        return []
+    shift, size = D.anchor_shift(x, y)
+    if shift > MAX_ANCHOR:
+        return [('eye-jump', shift-MAX_ANCHOR, f'{x} -> {y} anchor {shift:.2f}')]
+    if size > MAX_SIZE:
+        return [('eye-size', size-MAX_SIZE, f'{x} -> {y} size {size:.2f}')]
+    return []
+
+
+def findings(t):
+    """[(kind, excess, detail)] of one timeline."""
+    out = []
+    spans, sizes = lengths(t)
+    # A face id the registry does not know is shown as the neutral fallback by the exporter, silently.
+    out += [('unknown-face', 100, f'{face} at {a:.2f}') for a, _, face in spans if face not in D.registry()]
+    if len(spans) < 2:
+        return out
+    wrap = wraps(t)
+    out += [('short-span', MIN_SPAN-size, f'{face} {size:.2f}s at {a:.2f}') for (a, b, face), size in zip(spans, sizes)
+            if size < MIN_SPAN-1e-6]
+    changes = len(spans)-1+(1 if wrap else 0)
+    window = t.duration if wrap else spans[-1][0]+min(sizes[-1], 1.0)-spans[0][0]
+    if window > 0 and changes/window > MAX_RATE+1e-6:
+        out.append(('switch-rate', changes/window-MAX_RATE, f'{changes} changes in {window:.2f}s'))
+    pairs = list(zip(spans, spans[1:])) + ([(spans[-1], spans[0])] if wrap else [])
+    for (_, _, x), (_, _, y) in pairs:
+        out += eye_findings(x, y)
+    return out
+
+
+def ladder_pairs():
+    """[(ladder, face, next face)] of presentation/transitions.json `ladders`: calming chains, the gate's rungs and floors, the course
+    stages every character can pick, the recovery and hunger ladders. Java reads them exported (presentation_fit.json)."""
+    ladders = F.transitions()['ladders']
+    pairs = []
+    for row in ladders['calming']:
+        for chain in [row['steps']] + ([row['long']] if 'long' in row else []):
+            pairs += [('calming', face, chain[0]) for face in row['faces']] + [('calming', a, b) for a, b in zip(chain, chain[1:])]
+    upper = ladders['gate_upper']
+    pairs += [('gate', a, b) for a, b in zip(upper, upper[1:])] + [('gate', floor, upper[0]) for floor in ladders['gate_floor'].values()]
+    rows = {}
+    for kind, stage, usual, other in ladders['course_rows']:
+        rows.setdefault(kind, {})[stage] = [usual]+([] if other is None else [other])
+    for kind, stages in rows.items():
+        order = [stages[st] for st in F.STAGES if st in stages] + ([[ladders['course_tail']]] if 'FADING' in stages else [])
+        for now, nxt in zip(order, order[1:]):
+            pairs += [('course ' + kind, a, b) for a in now for b in nxt if a != b]
+    for name, ladder in (('course ladder', ladders['recovery']), ('hunger', ladders['hunger']['stages'])):
+        pairs += [(name, a, b) for a, b in zip(ladder, ladder[1:])]
+    return pairs
+
+
+def face_fit_problems():
+    found = [f'{t.key()}: {kind} {detail}' for t in clip_timelines() + moment_timelines() for kind, _, detail in findings(t)]
+    found += [f'ladder {source}: {detail}' for source, x, y in ladder_pairs() for _, _, detail in eye_findings(x, y)]
     return found
 
 
-def problems(allow):
-    found = face_problems() + hold_problems() + state_override_problems() + selector_problems() + runtime_problems()
-    hard, soft, java = classification()
-    found += hard + class_gate(allow, soft, java)
-    pairs = identical_pairs()
-    found += [f'faces {a} and {b} look exactly alike: keep one (the baseline lists the pairs that still exist)'
-              for a, b in pairs if [a, b] not in allow['data']['identical_faces']]
+def print_transitions(wanted):
+    for t in clip_timelines() + moment_timelines():
+        if t.key() in wanted or t.ident in wanted:
+            spans, sizes = lengths(t)
+            print(f'{t.key()} duration={t.duration} loop={t.loop} covers={t.covers}')
+            for (a, b, face), size in zip(spans, sizes):
+                e = D.eye(face)
+                print(f'  {a:6.2f}-{b:6.2f} held {size:5.2f}s {face:<16} eye {e[0][0]:+.2f},{e[0][1]:+.2f} h{e[0][3]:.2f}' if e else f'  {face} (no preset)')
+            for (_, _, x), (_, _, y) in zip(spans, spans[1:]):
+                shift, size = D.anchor_shift(x, y)
+                print(f'  {x} -> {y}: anchor/size {shift:.2f}/{size:.2f} closed={D.closed(x) or D.closed(y)}')
+            for kind, _, detail in findings(t):
+                print('  FINDING', kind, detail)
+
+
+# ---- Java ----------------------------------------------------------------------------------------------------------------------
+
+ACTION_WITH_NUMBER = re.compile(r'\n\s+[A-Z][A-Z0-9_]*\(\s*"\w+"\s*,\s*[\d.]+')
+
+
+def action_problems():
+    """YukkuriAction names clips only: their length and loop are the clip data's (ClipMarkers)."""
+    text = D.java_text(D.PKG/'entity/YukkuriAction.java')
+    return [f'YukkuriAction.java: {n} constants carry a number; the clip data owns length and loop'
+            for n in [len(ACTION_WITH_NUMBER.findall(text))] if n]
+
+
+# ---- the whole check -----------------------------------------------------------------------------------------------------------
+
+def problems():
+    from face_usage import emitted_faces
     _, tags = forms_and_tags()
-    found += clip_problems(P.recipe(), tags, P.form_clips())
-    bases = unshared_bases(P.recipe(), tags)
-    found += [f'{name}: its base {base} is missing on some form that has the clip, so it cannot stand in there'
-              for name, base in sorted(bases.items()) if name not in allow['data']['unshared_bases']]
-    found += coverage()['gaps']
-    return found, pairs, bases, soft, java
-
-
-def print_classes(soft, java):
-    faces = read(LIB/'expressions/registry.json')['faces']
-    a_faces = [f for f, row in faces.items() if not row.get('frame_of')]
-    tiers = read(F.TIERS)['clips']
-    entries = D.moments()['performances']
-    rows = D.moments()['moments']
-    _, _, open_rows = F.row_findings(D.moments(), faces, F.clip_classes(read(F.TIERS), F.vocabulary())[0], F.vocabulary(), P.form_clips())
-    print(f'classified: faces {len(a_faces) - len(soft["unclassified_faces"])}/{len(a_faces)}, '
-          f'clips {len(tiers) - len(soft["unclassified_clips"])}/{len(tiers)}, '
-          f'entries {len(entries) - len(soft["unclassified_entries"])}/{len(entries)}, '
-          f'rows (all faces and clips classified) {len(rows) - len(open_rows)}/{len(rows)}')
-    print(f'findings: {len(soft["row_misfits"])} row misfits, {len(soft["entry_misfits"])} entry misfits, '
-          f'{len(soft["scope_rows"])} rows outside a scope, {sum(n for ids in java.values() for n in ids.values())} Java literals of a forms-scoped id in {len(java)} files')
-    tag_family = {t: spec[0] for t, spec in F.tag_table(F.vocabulary()).items()}
-    refile = sorted(s for s, e in entries.items() if e.get('tag') in tag_family and tag_family[e['tag']] != e['family'])
-    if refile:
-        print(f'{len(refile)} entries carry a tag of another family than their own (to refile): {", ".join(refile[:20])}')
-    reads = {f: row['reads_as'] for f, row in faces.items() if 'reads_as' in row}
-    if reads:
-        judged = {v: sorted(f for f, row in reads.items() if row['verdict'] == v) for v in ('series', 'acceptable', 'redraw')}
-        print(f'{len(reads)} faces blind-read as another family than their own: {len(judged["series"])} judged in their series, '
-              f'{len(judged["acceptable"])} acceptable in their uses, {len(judged["redraw"])} for art to redraw: '
-              + ', '.join(f'{f} ({reads[f]["blind"]}; {reads[f]["why"]})' for f in judged['redraw']))
+    return (registry_problems(emitted_faces()) + face_problems() + hold_problems() + state_override_problems() + selector_problems()
+            + runtime_problems() + classification() + clip_problems(P.recipe(), tags, P.form_clips()) + coverage()['gaps']
+            + face_fit_problems() + action_problems())
 
 
 def print_report(report):
@@ -487,49 +627,36 @@ def print_report(report):
     limited = [c for c in clips if tags_of(clips, c) - {'all'}]
     based = [c for c in limited if 'base' in clips[c]]
     print(f'clips: {len(clips)} in the recipe, {len(limited)} need a tag beyond all, {len(based)} of those name a base fallback')
+    faces = read(LIB/'expressions/registry.json')['faces']
+    entries = D.moments()['performances']
+    tag_family = {t: spec[0] for t, spec in F.tag_table(F.vocabulary()).items()}
+    refile = sorted(s for s, e in entries.items() if e.get('tag') in tag_family and tag_family[e['tag']] != e['family'])
+    if refile:
+        print(f'{len(refile)} entries carry a tag of another family than their own (to refile): {", ".join(refile[:20])}')
+    reads = {f: row['reads_as'] for f, row in faces.items() if 'reads_as' in row}
+    if reads:
+        judged = {v: sorted(f for f, row in reads.items() if row['verdict'] == v) for v in ('series', 'acceptable', 'redraw')}
+        print(f'{len(reads)} faces blind-read as another family than their own: {len(judged["series"])} judged in their series, '
+              f'{len(judged["acceptable"])} acceptable in their uses, {len(judged["redraw"])} for art to redraw: '
+              + ', '.join(f'{f} ({reads[f]["blind"]}; {reads[f]["why"]})' for f in judged['redraw']))
 
 
 def main(argv=None):
     sys.stdout.reconfigure(encoding='utf-8')
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--check', action='store_true', help='Exit 1 on a problem above the baseline.')
-    ap.add_argument('--report', action='store_true', help='Print the coverage tiers.')
-    ap.add_argument('--write-baseline', action='store_true',
-                    help='Tighten the baselines (never adds a pair, a base or a classification finding).')
-    ap.add_argument('--shrink-classes', action='store_true',
-                    help='After an import: drop what is now classified, admit only findings that name a formerly unclassified id.')
+    ap.add_argument('--check', action='store_true', help='Exit 1 on any problem.')
+    ap.add_argument('--report', action='store_true', help='Print the coverage tiers, the refile list and the blind readings.')
+    ap.add_argument('--transitions', nargs='+', metavar='ID', help='Print spans and per-pair eye metrics of these clips or rows.')
     args = ap.parse_args(argv)
-    allow = L.load()
-    found, pairs, bases, soft, java = problems(allow)
-    if args.write_baseline or args.shrink_classes:
-        grown = [p for p in pairs if p not in allow['data']['identical_faces']] + [b for b in bases if b not in allow['data']['unshared_bases']]
-        classes, scope_java, refused = shrunk_classes(allow, soft, java, opened=args.shrink_classes)
-        if grown or refused:
-            print(f'refusing to add to the baseline: {grown + refused}')
-            return 1
-        allow['data'].update(identical_faces=pairs, unshared_bases=sorted(bases), classes=classes)
-        if scope_java:
-            allow['data']['scope_java'] = scope_java
-        else:
-            allow['data'].pop('scope_java', None)
-        L.save(allow)
-        print(f'Wrote baseline: {len(pairs)} identical face pairs, {len(bases)} clips with an unshared base, '
-              + ', '.join(f'{len(v)} {k}' for k, v in classes.items()) + f', {sum(n for ids in scope_java.values() for n in ids.values())} scoped Java literals')
+    if args.transitions:
+        print_transitions(set(args.transitions))
         return 0
     if args.report:
         print_report(coverage())
-        print_classes(soft, java)
+    found = problems()
     for line in found:
         print('FAIL', line)
-    stale = [p for p in allow['data']['identical_faces'] if p not in pairs] + [b for b in allow['data']['unshared_bases'] if b not in bases]
-    base = allow['data'].get('classes', {})
-    stale += [f'{key}: {item}' for key in CLASS_KEYS for item in base.get(key, []) if item not in soft[key]]
-    stale += [f'scope_java: {file} {ident}' for file, ids in allow['data'].get('scope_java', {}).items()
-              for ident, n in ids.items() if java.get(file, {}).get(ident, 0) < n]
-    if stale:
-        print(f'baseline can be lowered: {len(stale)} entries are fixed (--write-baseline): {stale[:8]}')
-    print(f'presentation data: {len(found)} problems, {len(pairs)} identical face pairs and {len(bases)} unshared bases '
-          f'(baseline {len(allow["data"]["identical_faces"])} and {len(allow["data"]["unshared_bases"])})')
+    print(f'presentation: {len(found)} problems')
     return 1 if (args.check and found) else 0
 
 
