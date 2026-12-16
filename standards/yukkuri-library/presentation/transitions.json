@@ -43,7 +43,7 @@
     "bridge_hold": 20,
     "bridge": "neutral",
     "exits": [["negative", "positive"], ["positive", "vacant"]],
-    "eye_means": "the eyes between any two faces that cannot jump straight (a shiver and a startle, either and rest, and every other pair the eye rule of check_presentation.py rejects) are bridged by a face generated at export from the face geometry (presentation_fit.json cross.eye, both legs checked): where it is shown, that face opens the eyes partway between them for the 10-tick floor"
+    "eye_means": "导出按脸的几何生成眼位桥接表（presentation_fit.json 的 cross.eye），前后两段都须通过 check_presentation.py 的眼位检查。例如从发颤 cold 转到受惊 surprise 时，先显示平常脸 neutral 10 刻。"
   },
   "gate": {
     "means": "FaceRules keeps a face from leaping far above the low the body was just in; a face with one of these tags is not held back by a low of this mood (the face's family), because it is that feeling resolved in the body's favour: the triumph of the quarrel it was angry about",
