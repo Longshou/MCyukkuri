@@ -24,5 +24,6 @@
 - 动作包使用 `<py> scripts/export.py motion <片段> --beats F --model M [--contact TOL]` 与 `scripts/export.py --changed origin/main --write`，合并前确保 `export.py --check` 与 `gates.py --changed origin/main` 全通过；生成文件冲突只合并制作源再重导。
 - **登记命令**（必须用标准生成器，带 `--decision` 与 `--by "<模型> · <推理强度>"`）：
   - 表情／部件对比：`<py> scripts/preview.py faces <主题> --before-rev origin/main --decision "<看什么>" --by "<模型> · <推理强度>"`（或 `face_part_impact.py --changed origin/main --preview <主题> --before-rev origin/main --decision ... --by ...`）
+  - 用户逐项通过后，负责铺开的美术包在同一提交把[表情注册表](../../standards/yukkuri-library/expressions/registry.json)中对应帧的 `approved` 更新为审阅项编号 `card`（如 `face-mouths-r6.1`）和用户所见版本的制作源提交号 `rev`。
   - 动作对比或预览：`<py> scripts/preview.py video <主题> ... --decision "<看什么>" --by ...` 或 `preview.py viewer <主题> --model <形态> --clip <片段> --decision "<看什么>"`
 - 报告与范围同 [coder.md](coder.md#5-工作守则)。
