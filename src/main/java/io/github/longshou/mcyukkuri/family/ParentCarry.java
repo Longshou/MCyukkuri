@@ -1352,7 +1352,7 @@ public final class ParentCarry {
     /** Vanilla passenger acceptance uses the same carry capacity and operation rules. */
     public static boolean canSeat(YukkuriEntity carrier, Entity passenger) {
         return passenger instanceof YukkuriEntity child && (isPredatorHold(carrier, child) || hold(carrier, child) == Hold.HEAD
-                || savedHold(carrier, child) || capacityProblem(carrier, child) == null)
+                || carrier.profile().dangerToYukkuri() && savedHold(carrier, child) || capacityProblem(carrier, child) == null)
                 && !carrier.operations().active() && !child.operations().active();
     }
 
@@ -2265,22 +2265,11 @@ public final class ParentCarry {
     /** The physical Grab completion owns this handoff even if the initiating family search has stopped. */
     public static void pickupCompleted(YukkuriEntity carrier, YukkuriEntity child) {
         var carry = carrier.family().carry();
-        if (child.getUUID().equals(carry.lifting)) carry.aboard(child);
-        else if (carrier.profile().dangerToYukkuri()) {
-            var e = entry(carrier, child.getUUID());
-            if (e.contains("I") || e.contains("L")) {
-                var next = e.copy();
-                next.remove("I");
-                next.remove("L");
-                write(carrier, child.getUUID(), next);
-            }
-        }
-    }
-
-    private void aboard(YukkuriEntity child) {
-        // From here the carry looks after this child ({@code C}); a body another intent lifted (the hat unload) stays that intent's.
+        boolean familyLift = child.getUUID().equals(carry.lifting);
+        if (!familyLift && !carrier.profile().dangerToYukkuri()) return;
+        // Predator flight owns the same physical pickup until it explicitly hands the rider to finish().
         var e = entry(carrier, child.getUUID()).copy();
-        e.putBoolean("C", true);
+        if (familyLift) e.putBoolean("C", true);
         e.remove("I");
         e.remove("L");
         write(carrier, child.getUUID(), e);
@@ -2292,6 +2281,10 @@ public final class ParentCarry {
         carrier.setPersistenceRequired();
         child.setPersistenceRequired();
         child.fallDistance = 0;
+        if (familyLift) carry.aboard(child);
+    }
+
+    private void aboard(YukkuriEntity child) {
         lifting = null;
         // The purpose already started with the Grab; only a carry that lost it meanwhile begins it here.
         if (purpose == null) begin(null, child);
@@ -2427,6 +2420,8 @@ public final class ParentCarry {
         if (carrier.motorAction().equals(Hop.ID) || carrier.predatorFlying()) return null;
         var all = ours();
         if (all.isEmpty() || lifting != null || carrier.isPassenger() && giveUp == null) return null;
+        // A reloaded fallback may still be perched on the refused aerie, with its flight flag cleared.
+        if (carrier.profile().dangerToYukkuri() && carrier.predator().needsSetDownFlight()) return null;
         // Brim young come down nearest the brim edge first, so each walks to the braid past free spots only.
         all.sort(Comparator.comparingDouble(child -> hold(carrier, child) == Hold.BRIM && brimSeat(carrier, child) != null
                 ? edge().distance(brimPoint(carrier, child, 0)) : 0));
