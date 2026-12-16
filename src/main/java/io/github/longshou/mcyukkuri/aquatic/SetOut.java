@@ -88,6 +88,8 @@ final class SetOut implements Intent, FamilyRendezvous {
     private final Set<BlockPos> shores = new HashSet<>();
     /** End of the one bounded boarding wait afloat, or zero before she starts waiting aboard. */
     private long boardWaitUntil;
+    /** End of the one bounded grace for an awaited young already on its way aboard (walking to the stand or mid-hop), or zero. */
+    private long boardingUntil;
     /** End of the one gather call, or zero when no gather wait is running. */
     private long gatherUntil;
     /** The young the shared family call runs for now, or null when no call does. */
@@ -218,6 +220,12 @@ final class SetOut implements Intent, FamilyRendezvous {
         var all = new ArrayList<>(headcount.withHer());
         for (var child : away) if (!all.contains(child)) all.add(child);
         return all.contains(y) && !away.contains(y) && !AquaticGoal.hullTakes(owner, all);
+    }
+
+    /** An awaited young not yet settled or excused that is actively walking to the bank stand or hopping onto this hull. */
+    private boolean boarding(YukkuriEntity y, PlacedHatEntity hat) {
+        return !hat.settled(y) && staying(y) == null
+                && Drive.running(y, AquaticGoal.DOMAIN) instanceof Follow f && f.boardsOn(hat);
     }
 
     /** A young she sees or remembers getting ready to convoy, within the bounded wait that starts when she first sees one. */
@@ -385,11 +393,23 @@ final class SetOut implements Intent, FamilyRendezvous {
             return List.of(() -> new Step.Wait(() -> satisfied() || !dependentAshore(hat).isEmpty()
                     || owner.level().getGameTime() >= boardWaitUntil, (int) left + 20, Behaviors.BOAT_DRIFT));
         }
+        var awaited = awaitedYoung(hat);
+        // Never pull the hull out from under an awaited child already on its way aboard (walking to the stand or mid-hop):
+        // one bounded grace covers its active boarding intent.
+        if (awaited.stream().anyMatch(y -> boarding(y, hat))) {
+            if (boardingUntil == 0) boardingUntil = now + WAIT_YOUNG;
+            if (now < boardingUntil) {
+                long left = Math.max(1, boardingUntil - now);
+                return List.of(() -> new Step.Wait(() -> satisfied() || !dependentAshore(hat).isEmpty()
+                        || awaitedYoung(hat).stream().noneMatch(y -> boarding(y, hat))
+                        || owner.level().getGameTime() >= boardingUntil, (int) left + 20, Behaviors.BOAT_DRIFT));
+            }
+        }
         // The boarding wait elapsed: if a remembered nearby child dropped out of sight, count it once before setting out.
         var count = checkpoint();
         if (count != null) return count;
         if (owner.family().headcount().seekingAny()) return null;
-        var awaited = awaitedYoung(hat);
+        awaited = awaitedYoung(hat);
         for (var y : awaited)
             if (!AquaticLife.aboard(y, hat) && staying(y) == null) excused.put(y.getUUID(), "did_not_board");
         if (awaited.stream().anyMatch(y -> expecting(y, hat))) {
