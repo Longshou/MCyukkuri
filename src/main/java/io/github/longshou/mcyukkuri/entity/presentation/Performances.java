@@ -35,7 +35,7 @@ public final class Performances {
         if (!lead.isEmpty()) GameplayLog.limited(body, "presentation", "lead:" + semantic, 40, "lead semantic={} row={} lead={} {}",
                 semantic, row, lead, body.mind().mood().describe());
         if (!ExpressionClips.hasClip(body.assetId(), Moments.clip(row))) fallback(body, semantic, row, family);
-        fit(body, semantic, row, family);
+        fit(body, semantic, authored, family);
         boolean shown = body.showPerformance(semantic, row, face(semantic, facts), facts.line(), facts.listener(),
                 facts.onSpoken(), facts.priority(), speechDelay);
         TraceRecorder.performed(body, semantic, row, facts, shown);
