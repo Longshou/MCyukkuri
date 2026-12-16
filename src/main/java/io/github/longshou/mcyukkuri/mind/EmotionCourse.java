@@ -408,8 +408,8 @@ public final class EmotionCourse {
     }
 
     /**
-     * The running course's stage face for this individual, used where a long-held face (a body state override, a moment row or a
-     * LONG reaction hold) would otherwise stay frozen while the course advances through its stages (T2/T3). "" when no course
+     * The running course's stage face for this individual, used where a long-held face (a body state override or a behaviour moment
+     * row) would otherwise stay frozen while the course advances through its stages (T2/T3). "" when no course
      * runs, the stage owns no face, or it is a joy course (a passing joy never paints over a body state).
      */
     public String stagedFace() {

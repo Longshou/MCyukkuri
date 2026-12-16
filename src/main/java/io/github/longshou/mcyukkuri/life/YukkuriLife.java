@@ -1639,9 +1639,9 @@ public final class YukkuriLife {
         return planned;
     }
 
-    /** A performance beat: the urge line is not held back by a neighbour's quiet gap. */
-    /** The urge announcements are performance lines (priority 2); the leak is an involuntary accident and outranks the urge line it follows, so the quiet gap does not drop it. */
-    private void sayUrge(String event) { if (entity.speakCue(event, null, event.equals("leak") ? 3 : 2)) urgeLine = event; }
+    /** The urge announcements are performance lines (priority 2), not held back by a neighbour's quiet gap; the leak line ranks 3 by its own event
+     *  (an involuntary accident), so it breaks in on the urge line it follows. */
+    private void sayUrge(String event) { if (entity.speakCue(event, null, 2)) urgeLine = event; }
     /** How hard the hold is: the real pressure picks the band, a young body one band harder. */
     private int urgeStage() {
         float pressure = toiletNeeds.pressure(toiletKind);

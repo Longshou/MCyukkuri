@@ -9,9 +9,9 @@ import java.util.List;
 /**
  * The faces of an emotion course stage, and how the individual's own character picks between them. Pure data: no entity types.
  * {@code lean} is the 0-1 reading of the mood's trait (FaceRules.lean: sad by attachment and weak self-control, fear by timidity,
- * anger by a short temper, joy by friendliness). Each row is {@code ROW(kind, stage, usual face, other face, cut)}: from {@code cut}
- * up (a negative cut: down to its size) the individual shows the other face. scripts/check_face_fit.py reads these rows, so any two faces
- * that can follow each other (one stage to the next, the last to {@link #TAIL}) must keep the eye rule or pass a closed-eye face.
+ * anger by a short temper, joy by friendliness). From {@code cut} up (a negative cut: down to its size) the individual shows
+ * the other face. scripts/check_presentation.py checks the course rows in transitions.json. Adjacent stages, including the
+ * transition to {@link #TAIL}, must keep the eye rule or pass a closed-eye face.
  */
 final class CourseFaces {
     private CourseFaces() {}
@@ -42,7 +42,7 @@ final class CourseFaces {
 
     /**
      * The recovery ladder of a discipline aftermath (F 6.1: cry, side sob, small teary smile / shy closed smile, full joy), one rung per
-     * kindness at most ({@code recovery}). scripts/check_face_fit.py reads it: every adjacent pair keeps the eye rule or passes a
+     * kindness at most ({@code recovery}). scripts/check_presentation.py checks that every adjacent pair keeps the eye rule or passes a
      * closed-eye face.
      */
     static final List<String> LADDER = FaceRules.ladderList("recovery");

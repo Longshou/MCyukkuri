@@ -169,7 +169,7 @@ public final class NativeDialogue {
                     "braid_rescue_offer", "braid_rescue_grip", "braid_rescue_mouth_grip",
                     "self_rescue_hat", "self_rescue_hat_seek", "self_rescue_grip",
                     "self_rescue_climb", "self_rescue_slip", "hat_drifting", "hat_out_of_reach", "hurt",
-                    "sole_burned" -> 3; // sole_burned: the hot-foot cry must not be cut by the same hit's wounded
+                    "sole_burned", "leak" -> 3; // sole_burned: the hot-foot cry must not be cut by the same hit's wounded; leak: the involuntary accident outranks the urge line it follows
             // The stroke's answer (gentle) and the nuzzle are performance lines, not chatter.
             case "gentle", "nuzzle", "airborne", "fed", "predator_meal_tasty", "returned_accessory", "treated", "treated_owner", "newborn", "hatched", "awake", "lesson_learned",
                     "family_alarm_calm", "braid_rescue_safe", "braid_rescue_safe_ashore", "self_rescue_safe", "hat_recovered",

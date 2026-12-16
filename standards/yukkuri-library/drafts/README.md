@@ -4,7 +4,6 @@
 
 | 入口 | 用途 |
 | --- | --- |
-| [受惊瞬间](face-mouths/pilot.py) | 灵梦、魔理沙与蕾米莉亚试画。用全身和近景对照舌面与上唇下的两颗虎牙。运行 `<py> standards/yukkuri-library/drafts/face-mouths/pilot.py --no-inbox` 生成 `face-afraid-r7` 对比页。 |
 | [鼓腮试模](cheek-model/README.md) | 已暂停 |
 | [身体纹样](body-marks/README.md) | 伤口与身体标记制作源 |
 | [照料扩展](care-expansion/README.md) | 照料设施与物品草稿 |

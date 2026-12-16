@@ -1,4 +1,4 @@
-"""Derived `sad` and `afraid` face atlases for every runtime model (project design; pending user approval).
+"""Derived face atlases for every runtime model (project design).
 
 sad: the model's own teary face without the welling tears, with ashamed's slight frown and its own eyes
 and blush, so each species keeps its colours and face shapes, with heavy half-lowered lids (the top quarter of each
@@ -102,16 +102,16 @@ def pupil(image, box, scale):
             if px[x, y][3] >= 128: px[x, y] = dark
 
 
-# The two recesses under the trembling upper lip each seat one canine.
+# The tongue meets the lower lip, leaving a dark gap below each canine.
 FEAR = draw_grid([
     '..............',
     '..............',
     '....WW..WW....',
     '...WMMWWMMW...',
     '..WMMMMMMMMW..',
-    '..WMMMSSMMMW..',
-    '..WSWWWWMSSW..',
-    '...W....WWW...',
+    '..WMMTTTTMMW..',
+    '..WMTTTTTTMW..',
+    '...WWWWWWWW...',
     '..............',
     '..............',
     '..............',
@@ -317,7 +317,7 @@ def outputs():
         data = io.BytesIO(); image.save(data, format='PNG'); files[path] = data.getvalue()
         marks[path.stem] = {'runtime': path.relative_to(ROOT).as_posix(), 'sha256': hashlib.sha256(data.getvalue()).hexdigest()}
     manifest = {'status': 'pending_user_review', 'origin': 'project design', 'recipe': {'sad': 'teary atlas, tear and mouth-effect cells from neutral, slight frown from ashamed, top quarter of each eye under a flat lid line',
-                           'afraid': 'teary atlas, tear and mouth-effect cells from neutral, eyes from surprise with a small dark pupil, small trembling gasp with predator canines',
+                           'afraid': 'teary atlas, tear and mouth-effect cells from neutral, eyes from surprise with a small dark pupil, tongue against the lower lip and one predator canine under each upper lip peak (face-afraid-r7, approved 2026-12-16)',
                            'afraid_b': 'same startled eyes, trembling closed mouth from endure',
                            'squeezed_sob': 'squeezed_frown_b with a downturned open mouth',
                            'leak_startle': 'neutral atlas, surprise brows, flushed_smile blush, big round wet eyes in the neutral eye colours, a small round open mouth, the first spurt',
