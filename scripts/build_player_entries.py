@@ -11,8 +11,8 @@ from math import ceil
 from build_review_catalog import ASSETS, ROOT, read
 from face_usage import resolve
 
-# The showcases this file defines (MOMENTS, ATTACHMENT_MOMENTS, staged_performances, strike_scratches): one Chinese name and a one-line
-# description each (presentation/README.md 命名).
+# The showcases this file defines (MOMENTS, ATTACHMENT_MOMENTS, staged_performances, strike_scratches, emotion_regulation_showcase):
+# one Chinese name and a one-line description each (presentation/README.md 命名).
 SHOWCASES = {
     'leak': ('受惊漏尿', '猛然受惊、开始漏尿、事后含泪'),
     'wet_relief': ('湿透后缓过来', '湿透后撑地、甩掉身上的水、终于放松'),
@@ -27,6 +27,7 @@ SHOWCASES = {
     'adult-pairing': ('普通配对', '双方回应、并排蹭脸、绕到身后配对，分开后的反应'),
     'alice-rapem': ('爱丽丝袭击', '爱丽丝宣言、追击、从后方压制，分离后各自恢复'),
     'strike_scratches': ('受击后的擦伤', '受击后脸颊与头发留下擦伤'),
+    'cross_showcase': ('情绪管理六段：胆大与胆小', '六段情绪变化里胆大（左）与胆小（右）每张脸的真实停留，`EmotionWalkthroughTest` 逐拍核实'),
 }
 
 
@@ -133,6 +134,70 @@ def staged_performances(models):
     ]
 
 
+# The six walkthroughs of emotion regulation P2 (user 12-16; design emotion-regulation §5), quoted phase for phase from
+# EmotionWalkthroughTest.theShowcaseQuotesTheseTrajectories (not hand-picked): (title, bold phases, timid phases), each phase a face and
+# its ticks. The last phase of a story is where the face stays; it is shown for LAST_HOLD seconds.
+WALKTHROUGHS = (
+    ('笑着看孩子受伤', [('happy', 20), ('surprise', 100), ('afraid', 138), ('confused_small', 362)],
+     [('happy', 20), ('surprise', 16), ('horrified', 357), ('teary', 227)]),
+    ('平静时一声雷', [('neutral', 20), ('surprise', 100), ('afraid', 84), ('confused_small', 249), ('neutral', 167)],
+     [('neutral', 20), ('surprise', 16), ('horrified', 84), ('afraid', 174), ('confused_small', 326)]),
+    ('哭着被亲油安慰', [('teary', 20), ('neutral', 10), ('teary_smile', 20), ('closed_smile', 47), ('neutral', 12), ('satisfied', 10),
+                     ('closed_smile', 511)],
+     [('teary', 20), ('neutral', 10), ('teary_smile', 20), ('closed_smile', 47), ('neutral', 53), ('satisfied', 10), ('closed_smile', 470)]),
+    ('噗咕比拼输了', [('puff_open', 40), ('braced_glare', 40), ('surprise', 12), ('afraid', 79), ('neutral', 421)],
+     [('puff_open', 20), ('braced_glare', 40), ('surprise', 12), ('afraid', 121), ('neutral', 379)]),
+    ('满足时慢慢冻僵', [('satisfied', 20), ('neutral', 20), ('endure', 20), ('cold', 100), ('neutral', 10), ('endure', 290), ('neutral', 10),
+                     ('cold', 790), ('frozen', 100)],
+     [('satisfied', 20), ('neutral', 20), ('afraid', 20), ('cold', 100), ('afraid', 300), ('cold', 800), ('frozen', 100)]),
+    ('开心时被弹得发懵', [('happy', 20), ('blank_confused', 20), ('flick_dull', 45), ('neutral', 82), ('satisfied', 228), ('happy', 25)],
+     [('happy', 20), ('blank_confused', 20), ('flick_dull', 45), ('neutral', 211), ('satisfied', 124)]),
+)
+LAST_HOLD = 3
+
+
+def emotion_regulation_showcase():
+    """Package wp-emotion-p2 (user 12-16: 不会从极端情绪变成另一个极端情绪; bold and timid visibly differ): one page, the six walkthroughs
+    back to back, the bold Marisa on the left and the timid Reimu on the right, each with its own face steps and their real durations
+    (a story's last face stays LAST_HOLD seconds). Static `court-greet` stance, `idle` clip throughout: a face-only showcase. A caption
+    changes whenever either face does and names both faces and how long each stands."""
+    import asset_index
+    names = asset_index.names()['face']
+    ordinal = '一二三四五六'
+    steps, peer_steps = [], []
+
+    def seconds(ticks):
+        return round(ticks / 20, 2)
+
+    for number, (story, bold, timid) in enumerate(WALKTHROUGHS):
+        bold = [list(phase) for phase in bold]
+        timid = [list(phase) for phase in timid]
+        for phases in (bold, timid):
+            phases[-1][1] = LAST_HOLD * 20
+        total = max(sum(t for _, t in bold), sum(t for _, t in timid))
+        for phases in (bold, timid):
+            phases[-1][1] += total - sum(t for _, t in phases)
+        peer_steps += [dict(clip='idle', duration=seconds(t), tempo=1, faces=[[0, face]]) for face, t in timid]
+
+        def at(phases, tick):
+            start = 0
+            for i, (face, t) in enumerate(phases):
+                if tick < start + t:
+                    return face, '此后保持' if i == len(phases) - 1 else f'{seconds(t)} 秒'
+                start += t
+            return phases[-1][0], '此后保持'
+
+        cuts = sorted({0, total, *[sum(t for _, t in bold[:i]) for i in range(len(bold))],
+                       *[sum(t for _, t in timid[:i]) for i in range(len(timid))]})
+        for a, b in zip(cuts, cuts[1:]):
+            face, own = at(bold, a)
+            peer, peer_own = at(timid, a)
+            caption = f'第{ordinal[number]}段 {story} —— 胆大：{names[face][0]}（{own}）｜胆小：{names[peer][0]}（{peer_own}）'
+            steps.append(dict(clip='idle', duration=seconds(b - a), tempo=1, faces=[[0, face]], stance='court-greet', caption=caption))
+    return [dict(id='cross_showcase', title=title('showcase', 'cross_showcase'), category='performances', tag='look-only',
+                 loop=False, model='marisa', steps=steps, partner=dict(model='reimu', scale=1, loop=False, steps=peer_steps))]
+
+
 def moment_entry_id(ident):
     if ident == 'excited_leak':
         return 'leak'
@@ -184,6 +249,7 @@ def build_entries(catalog, items):
         moment = authored[row['moment']] if 'moment' in row else {}
         entries.append(dict(id=ident, category='performances', tag='look-only', title=title('showcase', ident), **{**moment, **row}))
     entries.extend(staged_performances(models))
+    entries.extend(emotion_regulation_showcase())
 
     # Aim below the eyes on the cheek, then at the shipped hair-wound sample site.
     hair_site = read(ASSETS/'yukkuri_presentation/hair_wounds.json')['models']['reimu']['sample_sites']['hair']
