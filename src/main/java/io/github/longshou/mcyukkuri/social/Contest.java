@@ -40,9 +40,9 @@ public final class Contest {
     /** The opening glare starts on tick one, published by tick two. Let its bridge finish before the warning. */
     private static final int ATTACK_THREAT = 2 + FaceRules.BRIDGE_HOLD;
     /**
-     * The puff bout's one sequence. The winner calls out its challenge as the glare begins; through the glare each body takes one
+     * The puff bout's one sequence. The winner calls out its challenge during the glare; through the glare each body takes one
      * spacing move (it turns to face the other, then steps straight back still facing it) until the two stand clear of each other's
-     * biggest puff, by {@code ROOM_BY}. At {@code PUFF_AT} both puff at once at the loser's size; {@code PRESS} later the winner swells
+     * biggest puff, by {@code ROOM_BY}. At {@code puffAt} both puff at once at the loser's size; {@code PRESS} later the winner swells
      * on to its own bigger size. The loser holds by its own nerve ({@link ContestOdds#nerve}), then falters for {@code FALTER_HOLD}
      * (its puff sags under a forced glare, its words come, half a step back), startles at the bigger puff and gives way cowed for
      * {@code BREAK_HOLD} while the winner lets its puff go and stares. Three lines share the bout (the challenge, the loser's words,
@@ -100,8 +100,8 @@ public final class Contest {
     private final Vec3[] stand = new Vec3[2];
     private final int[] standBy = new int[2], puffCap = new int[2];
     private double minGap = Double.MAX_VALUE;
-    /** The loser's beats, set by its own nerve: it falters, startles at the bigger puff, then gives way. */
-    private final int falterAt, startleAt, foldAt;
+    /** The even puff and the loser's beats, set by its own nerve: it falters, startles at the bigger puff, then gives way. */
+    private final int puffAt, falterAt, startleAt, foldAt;
     private boolean settled;
 
     private Contest(YukkuriEntity first, YukkuriEntity second, YukkuriEntity winner, Prize prize, Level level, double gap,
@@ -109,7 +109,11 @@ public final class Contest {
         this.first = first; this.second = second; this.winner = winner; this.loser = winner == first ? second : first;
         this.prize = prize; this.level = level; this.gap = gap; this.heat = heat;
         puffCap[0] = capFirst; puffCap[1] = capSecond;
-        falterAt = PUFF_AT + PRESS + nerve;
+        // An approach line can still own the winner's turn. Keep the glare through the challenge, leaving the usual
+        // warning-to-puff interval. Never wait beyond the guaranteed face hold or cut into the loser's turn.
+        int delay = level == Level.PUFF_DECIDE ? wait(winner, prize.contestLine(winner)) : 0;
+        puffAt = delay < FaceRules.Tier.MEDIUM.lo ? PUFF_AT + Math.max(0, delay - ATTACK_THREAT) : PUFF_AT;
+        falterAt = puffAt + PRESS + nerve;
         startleAt = falterAt + FALTER_HOLD;
         foldAt = startleAt + ClipMarkers.of(YukkuriAction.STARTLE.id()).length();
         endAt = switch (level) {
@@ -120,6 +124,9 @@ public final class Contest {
             case ATTACK_DECIDE -> ATTACK_FIRST + ATTACK_EVERY * (ATTACK_ROUNDS - 1) + VERDICT_LAG;
         };
     }
+
+    /** A contest has its own finite clock, including the winner's speech gap during the glare. */
+    int endAt() { return endAt; }
 
     /** Whether this contest is settled by sumo, whose landed ready and push moments then play. */
     boolean sumo() { return level == Level.SUMO_DECIDE; }
@@ -270,8 +277,8 @@ public final class Contest {
     private void opening(YukkuriEntity body, String face) {
         body.getLookControl().setLookAt(body == first ? second : first, 30, 30);
         String challenge = level == Level.PUFF_DECIDE && body == winner ? prize.contestLine(body) : "";
-        // The approach may still own the turn. The glare ends at the opening puff, before the MEDIUM hold can expire.
-        String line = wait(body, challenge) < PUFF_AT - 1 ? challenge : "";
+        // Check the actual slot again at face-off. A new speaker can have taken the turn since the bout was drawn.
+        String line = wait(body, challenge) < puffAt - 1 ? challenge : "";
         body.beat("contest_faceoff", line);
         // Both fighters hold their ground through the warning, including the one listening in silence.
         body.forceReaction(face, "", level == Level.ATTACK_DECIDE || level == Level.PUFF_DECIDE ? FaceRules.Tier.MEDIUM : FaceRules.Tier.SHORT);
@@ -413,9 +420,9 @@ public final class Contest {
     private void puff(int t) {
         if (t == 1) planRoom();
         if (t == ROOM_BY) fitCaps();
-        if (t >= PUFF_AT) minGap = Math.min(minGap, clearAir());
-        if (t == PUFF_AT) open();
-        else if (t == PUFF_AT + PRESS) press();
+        if (t >= puffAt) minGap = Math.min(minGap, clearAir());
+        if (t == puffAt) open();
+        else if (t == puffAt + PRESS) press();
         else if (t == falterAt) falter();
         else if (t == startleAt) startle();
         else if (t == foldAt) fold();

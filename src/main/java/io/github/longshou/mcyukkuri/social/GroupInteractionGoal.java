@@ -228,7 +228,8 @@ public final class GroupInteractionGoal extends Goal {
     }
     private boolean valid() {
         if(active()&&level().getGameTime()-bout.created>=STALE)return false;
-        if(!active()||bout.first.isPassenger()||bout.second.isPassenger()||!live(bout.first)||!live(bout.second)||bout.first.distanceToSqr(bout.second)>36||bout.ticks>=240)return false;
+        if(!active()||bout.first.isPassenger()||bout.second.isPassenger()||!live(bout.first)||!live(bout.second)||bout.first.distanceToSqr(bout.second)>36)return false;
+        if(bout.ticks >= (bout.contest == null ? 240 : bout.contest.endAt()))return false;
         if (bout.kind == Kind.BULLY && (SettlementSociety.sparesHatlessBlame(bout.first, bout.second)
                 || SettlementSociety.sparesHatlessBlame(bout.second, bout.first))) return false;
         if(bout.protectedPeer!=null&&(!bout.protectedPeer.isAlive()||bout.protectedPeer.isRemoved()||bout.protectedPeer.level()!=entity.level()
