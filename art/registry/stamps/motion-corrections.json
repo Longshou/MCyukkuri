@@ -186,9 +186,9 @@
   "ledger": {
     "path": "art/source/motion-corrections/manifest.json",
     "kind": "motion_corrections",
-    "blob": "fd48ec6e0083208710f86e643bff699f8e172de7",
-    "inputs_digest": "604ff9ca5583ebc8a02d868f4f00490ebc718384fdef8087413e22c88f0ee10f",
-    "outputs_digest": "0b4318d5e3290a53eec0ab4c5530cb6ad7780919331edecb56ecc7bc0b761dc9"
+    "blob": "3bde0e139d95bf502d1276bc448994713bf9d674",
+    "inputs_digest": "ba081e03c22bc25eb884d6d878dd97becab954f43d7501c25a07dca79a5b1d26",
+    "outputs_digest": "52e2a6688ea3385d13751be826405326d91201475f2ded40e4b06bbc8c8233f3"
   },
   "input_slices": {
     "texture_names": "05c3e54b0a077701f4cca4ddaba312ecd573ae5baf53885f64164da905ad2400"

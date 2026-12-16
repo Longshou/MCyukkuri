@@ -275,7 +275,7 @@ final class PlayAboard implements Intent {
             body.beat("thunder_hide", line);
             hideEvent = line;
         } else if ("rain".equals(cause)) {
-            String face = RainShelter.face(boldness), line = RainShelter.line();
+            String face = RainShelter.face(body), line = RainShelter.line();
             body.forceReaction(face, line, FaceRules.Tier.MEDIUM);
             body.beat("rain_hide", line);
             GameplayLog.event(body, "aquatic", "rain reaction face={} line={} wetness={} boldness={} hat={}",

@@ -40,6 +40,17 @@ public final class BodyStateRules {
         return "concern";
     }
 
+    /**
+     * A face that rests on comfort: a smile, a plain or thinking face, or the work face (pursed). A body in danger (wet in rain
+     * past its tolerance, or frightened) lets none of them paint over its state: rain is deadly to a yukkuri, so even a paddler
+     * or a porter shows it, not its calm work face.
+     */
+    public static boolean calm(String face) {
+        if (FaceRules.Mood.of(face) == FaceRules.Mood.JOY) return true;
+        PresentationFit.Face classified = PresentationFit.RULES.faces().get(face);
+        return classified != null && classified.family().equals("neutral") || face.equals("pursed");
+    }
+
     /** The weakness baseline state of a body past the warning band: drowsy at low energy, tearful only for a real hurt, else
      *  the dry tired baseline (fatigue, wetness or hunger alone never bring tears, E1/E5). */
     public static String weaknessState(boolean lowEnergy, boolean hurt) {

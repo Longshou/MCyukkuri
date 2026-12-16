@@ -1,6 +1,10 @@
 package io.github.longshou.mcyukkuri.status;
 
+import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.entity.presentation.BodyStateRules;
+import io.github.longshou.mcyukkuri.entity.presentation.StateOverrides;
 import io.github.longshou.mcyukkuri.perception.Sight;
+import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 
 /**
  * Pure stat-scaled intervals and presentation choices for going under cover from rain. Rain wets a body every 20 ticks;
@@ -22,8 +26,20 @@ public final class RainShelter {
         return (float) (TIMID + (BOLD - TIMID) * later * notice);
     }
 
-    /** Worried face at the first drops: a timid body only looks uneasy, a bold one looks up; wetness alone brings no tears (E1, rule 3). */
-    public static String face(int boldness) { return boldness < 40 ? "confused_small" : "neutral"; }
+    /**
+     * The face of a body turning for cover: rain is deadly to a yukkuri, so none looks calm. It is the exposure face of the body's own
+     * band: a bold adult tenses and bears it, an ordinary adult looks worried, the young and the timid are afraid; wetness alone
+     * brings no tears (E1, rule 3).
+     */
+    public static String face(boolean adult, int boldness, boolean timid) {
+        return StateOverrides.activity("exposure.damp", BodyStateRules.exposureBand(adult, boldness, timid, false, true, false));
+    }
+
+    /** {@link #face(boolean, int, boolean)} of this body. */
+    public static String face(YukkuriEntity y) {
+        var personality = y.life().personality();
+        return face(!y.isBaby(), personality.boldness(), personality.temperament().is(Gate.TIMID));
+    }
 
     /** The one short line spoken when a body turns for cover. */
     public static String line() { return "rain_run"; }
