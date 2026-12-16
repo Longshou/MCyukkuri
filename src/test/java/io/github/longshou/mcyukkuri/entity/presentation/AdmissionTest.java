@@ -133,6 +133,16 @@ class AdmissionTest {
         }
     }
 
+    @Test void clipSpansBeginOnTheRenderedStepAfterTheLead() {
+        String row = "joy_home_declare_smug_medium~teary_smile+closed_smile";
+        int lead = Moments.leadTicks(row);
+        for (int tick = 0; tick < lead; tick++)
+            assertEquals(Moments.face(row, tick / 20f, ""), Moments.clipFace(row, "reimu", tick, ""), "lead at " + tick);
+        for (int tick = 0; tick < 128; tick++)
+            assertEquals(ExpressionClips.authored("reimu", "home_declare", tick / 20f),
+                    Moments.clipFace(row, "reimu", lead + tick, "neutral"), "declaration at " + tick);
+    }
+
     private static final Pattern WAITING = Pattern.compile("(?i)pending|destination|queue|deferred|callback|runnable|waiting|step|parked");
 
     @Test void noPendingDestinationRunnableOrCallbackIsKept() {

@@ -262,7 +262,6 @@ public final class MindLife {
     }
     /** A real wound on the body, graded by health {@code loss}. One still fighting on answers it with anger instead of taking fright (YukkuriEntity#fightsOn). */
     public void wounded(boolean fightingOn, Entity attacker, float loss) {
-        mood.spike(SPIKE);
         UUID actor = attacker == null ? null : attacker.getUUID();
         String eventId = EmotionEvent.woundEventId(PunishmentReaction.isHuman(attacker), actor, entity.level().getGameTime());
         felt(EmotionEvent.WOUND_DISTRESS, EmotionEvent.woundMagnitude(loss), eventId, false, null, 100, fightingOn, actor);
@@ -295,8 +294,8 @@ public final class MindLife {
     public void feltScaled(EmotionEvent event, float factor, UUID actor, String eventId) {
         if (entity.level().isClientSide) return;
         long now = entity.level().getGameTime();
-        var spike = spike(event);
-        if (spike != null && factor >= .5f) leak.spike(spike, now);
+        var stimulus = spike(event);
+        if (stimulus != null && factor >= .5f) spike(stimulus);
         if (event.resolves() != null) feeling.resolve(event.resolves());
         var eventCourse = event.course;
         if (eventCourse != null && !entity.life().isSleeping() && factor > 0) {
@@ -313,15 +312,15 @@ public final class MindLife {
     private void felt(EmotionEvent event, boolean slavePressure, ExcitedLeak.Stimulus spike, float ceiling, boolean fightBack, UUID actor) {
         felt(event, Math.abs(event.delta), null, slavePressure, spike, ceiling, fightBack, actor);
     }
-    private void triggerSpike(EmotionEvent event, ExcitedLeak.Stimulus spike, UUID actor, long now) {
+    private void triggerSpike(EmotionEvent event, ExcitedLeak.Stimulus stimulus, UUID actor, long now) {
         // A fresh strong stimulus is independent of unease's shared fright bucket. This body's last such act spaces it.
-        if (spike == null) return;
-        boolean fresh = math.since(now, event.byActor() ? actor : null, event.bucket) >= event.cooldown;
-        if (fresh || spike == ExcitedLeak.Stimulus.PREDATOR) {
-            leak.spike(spike, now);
-            // A fresh fright raises activation at once; comfort still falls at its own speed (design §3).
-            mood.spike(spike == ExcitedLeak.Stimulus.PREDATOR ? 4 : SPIKE);
+        if (stimulus == null) {
+            // Seeing the wound alone is a shock even when there is no leak reflex.
+            if (event == EmotionEvent.WITNESSED_WOUND && sinceWitnessShock() >= event.cooldown) startle();
+            return;
         }
+        boolean fresh = math.since(now, event.byActor() ? actor : null, event.bucket) >= event.cooldown;
+        if (fresh || stimulus == ExcitedLeak.Stimulus.PREDATOR) spike(stimulus);
         // A fresh fright it saw or heard interrupts what it is doing (YukkuriEntity#flinch); a repeat inside the cooldown does not.
         if (fresh && event.channel == Sweetness.Channel.TERROR) entity.flinch();
     }
@@ -440,9 +439,15 @@ public final class MindLife {
     private float size() { return entity.getVariant().isPredator() ? 0 : Sweetness.size(BodyFood.capacity(entity)); }
     private static float round(float value) { return Math.round(value * 100) / 100f; }
 
-    /** Stimuli that do not write unease (for example the start of a fall). */
+    /** A sudden impact or sight raises activation at once. Comfort still falls at its own speed. */
+    public void startle() { startle(SPIKE); }
+    private void startle(float level) { if (!entity.inert()) mood.spike(level); }
+
+    /** The shared reflex, including stimuli that do not write unease (for example the start of a fall). */
     public void spike(ExcitedLeak.Stimulus stimulus) {
-        if (!entity.level().isClientSide) leak.spike(stimulus, entity.level().getGameTime());
+        if (entity.level().isClientSide) return;
+        leak.spike(stimulus, entity.level().getGameTime());
+        startle(stimulus == ExcitedLeak.Stimulus.PREDATOR ? 4 : SPIKE);
     }
 
     /** A real urine release on another path (the toilet trips) leaves the same skin-drawn flow the startle leak uses. */

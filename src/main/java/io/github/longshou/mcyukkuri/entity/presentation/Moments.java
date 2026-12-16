@@ -143,5 +143,12 @@ public final class Moments {
     public static String face(String id, float elapsed, String fallback) {
         return frame(id, elapsed).face(fallback);
     }
+    /** A clip with its own expression spans (e.g. the home declaration) starts on the same step as the rendered motion. */
+    static String clipFace(String id, String asset, long tick, String fallback) {
+        var current = frame(id, tick / 20f);
+        // Subtract whole lead ticks before converting to seconds so e.g. 2.8 - 2.0 hits the 0.8 s span on time.
+        return current.index() < lead(id) ? current.face(fallback)
+                : ExpressionClips.sample(asset, current.clip(), (tick - Math.round(current.start() * 20)) / 20f * current.tempo(), fallback);
+    }
     private Moments() {}
 }

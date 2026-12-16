@@ -363,6 +363,8 @@ public final class PresentationArbiter {
         momentFresh = false;
         if (id.isEmpty()) return;
         long start = e.momentStart(id), now = e.level().getGameTime();
+        // A lead can start on a clip already playing (even idle). The client samples the row on this same clock.
+        if (start != e.getAnimationStartTick()) state.animationStart(start);
         momentFresh = changed && !Moments.face(id, Math.max(0, now - start) / 20f, "").isEmpty();
         var frame = Moments.frame(id, (now-start)/20f);
         var previous = Moments.frame(id, (now-start-1)/20f);
@@ -371,6 +373,16 @@ public final class PresentationArbiter {
     }
 
     // ==== face precedence ====
+    /** An admitted row keeps its lead and its clip's spans together. Standalone clips use the animation clock directly. */
+    private String clipFace(String clip, long start) {
+        var e = state.owner();
+        String row = state.reactionMoment(), fallback = StateOverrides.clipFace(clip);
+        long now = e.level().getGameTime();
+        if (!row.isEmpty() && clip.equals(Moments.clip(row)))
+            return from("row", row, Moments.clipFace(row, e.assetId(), Math.max(0, now - e.momentStart(row)), fallback));
+        return from("clip", clip, ExpressionClips.sample(e.assetId(), clip, Math.max(0, now - start) / 20f, fallback));
+    }
+
     /**
      * The one order in which the sources of a face compete, top to bottom; the first source with a face wins: a physical operation or
      * hold, a hit, the authored faces of a playing clip, a running reaction, dying, a leak, pain, a lingering reaction face, water
@@ -425,14 +437,9 @@ public final class PresentationArbiter {
         if(YukkuriAction.sumoFixedFace(clip)&&!e.body().dying()
                 &&!(YukkuriAction.SUMO_READY.id().equals(clip)&&e.groupInteraction().contestRival()!=null))
             return from("clip",clip,ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,StateOverrides.clipFace(clip)));
-        if(YukkuriAction.COUGH_MUKYU.id().equals(clip))
-            return physicalFace(from("clip",clip,ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,StateOverrides.clipFace(clip))));
-        if(YukkuriAction.SNEEZE_C.id().equals(clip))
-            return physicalFace(from("clip",clip,ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,StateOverrides.clipFace(clip))));
-        if((YukkuriAction.COLD_THAW.id().equals(clip)||YukkuriAction.COLD_CURL.id().equals(clip))&&!e.body().dying())
-            return physicalFace(from("clip",clip,ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,StateOverrides.clipFace(clip))));
-        if(YukkuriAction.STAMP.id().equals(clip))
-            return physicalFace(from("clip",clip,ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,StateOverrides.clipFace(clip))));
+        if(YukkuriAction.COUGH_MUKYU.id().equals(clip) || YukkuriAction.SNEEZE_C.id().equals(clip) || YukkuriAction.STAMP.id().equals(clip)
+                || (YukkuriAction.COLD_THAW.id().equals(clip) || YukkuriAction.COLD_CURL.id().equals(clip)) && !e.body().dying())
+            return physicalFace(clipFace(clip, start));
         if(YukkuriAction.BOAT_CARGO_FETCH.id().equals(clip)&&!e.body().dying()){
             // Open mouth at the bite; after it the cheeks show what is really inside: two or more portions are the full-mouth face, one is a plain carry.
             long elapsed=Math.max(0,e.level().getGameTime()-start);
@@ -442,13 +449,13 @@ public final class PresentationArbiter {
             return physicalFace(from("clip",clip,face));
         }
         if(YukkuriAction.REJECT_OR_SPIT.id().equals(clip)||YukkuriAction.SPIT_ALONE.id().equals(clip))
-            return physicalFace(from("clip",clip,ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,StateOverrides.clipFace(clip))));
+            return physicalFace(clipFace(clip, start));
         if (clip.equals(e.life().braidMealClip()))
             return from("clip", clip, ExpressionClips.sample(e.assetId(), clip, (e.level().getGameTime()-start)/20f, StateOverrides.clipFace(clip)));
         if (clip.equals(Behaviors.BIN_SNIFF) || clip.equals(Behaviors.BIN_NOSE_IN) || clip.equals(YukkuriAction.BIN_NOSE_IN_TAIL.id()))
             return from("clip", clip, ExpressionClips.sample(e.assetId(), clip, (e.level().getGameTime()-start)/20f, StateOverrides.clipFace(clip)));
         if (HomeClaim.declaring(e) && clip.equals(e.reactionAction().id()))
-            return from("clip", clip, ExpressionClips.sample(e.assetId(), clip, (e.level().getGameTime()-start)/20f, StateOverrides.clipFace(clip)));
+            return clipFace(clip, start);
         if(e.getBehaviorId().equals(Behaviors.ALICE_WATCH)||e.getBehaviorId().equals(Behaviors.ALICE_APPROACH))return from("activity",e.getBehaviorId(),e.getExpressionId());
         // F14 self-offering GIVE / dedicate(): stat-chosen moment row is the single face authority, exempt from FaceRules and overriding poison/hurt/dying.
         if (Behaviors.SELF_OFFER_GIVE.equals(e.getBehaviorId()))

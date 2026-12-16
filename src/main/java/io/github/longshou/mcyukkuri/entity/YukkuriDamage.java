@@ -74,6 +74,8 @@ final class YukkuriDamage {
             if(accepted && source.is(DamageTypes.HOT_FLOOR))owner.life().hotFloor().burned();
             boolean physicalHit=accepted&&transaction.hit.physical()&&!YukkuriLife.isWaterDamage(source);
             boolean notify=physicalHit&&owner.isAlive();
+            // One activation spike for the impact, including a knock that leaves no wound.
+            if (notify) owner.mind().startle();
             // A bout blow belongs to the bout: it still hurts and shows, but it must not tear down the fighters' running goals,
             // which is the contest that delivers it (the contest itself decides when the loser has had enough).
             boolean breaks=notify&&kind!=BodyHit.Kind.BOUT;

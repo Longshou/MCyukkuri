@@ -15,7 +15,7 @@ public interface PresentationAccess {
     String reactionMoment();
     /** The face the REACTION rank offers now ("" when none, or a decorative reaction yielding to a declared activity face). */
     String reactionFace();
-    /** The held or calming face of a finished reaction ("" when none; see {@link FaceRules}). */
+    /** The held face of a finished reaction ("" when none; see {@link FaceRules}). */
     String lingerFace();
     void behavior(String behavior);
     void animation(YukkuriAction action);
