@@ -489,7 +489,7 @@ public final class PresentationArbiter {
             var phase = e.waterDistress().airbornePlunge() ? WaterDistress.Phase.IMPACT : e.waterDistress().phase();
             String water = StateOverrides.waterState(phase.name());
             String waterFace = StateOverrides.waterFace(e.profile().aquatic(), phase.name(), e.waterDistress().startled());
-            if (e.profile().aquatic()) return from("state", water, waterFace);
+            if (e.profile().aquatic() || suppressesClipFace(e, clip)) return from("state", water, waterFace);
             return from("state", water, ExpressionClips.sample(e.subspecies().assetId(), clip,
                     Math.max(0, e.level().getGameTime() - start) / 20f, waterFace));
         }
