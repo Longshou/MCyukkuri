@@ -91,7 +91,7 @@ class Holds(unittest.TestCase):
     def test_current_bands_pass(self):
         self.assertEqual(C.hold_problems(), [])
 
-    def test_overlapping_bands_and_bad_fade_rejected(self):
+    def test_overlapping_bands_and_a_hit_under_the_floor_rejected(self):
         import export_moments
         good = C.read(C.PRESENTATION/'holds.json')
         bad = copy.deepcopy(good)
@@ -99,7 +99,7 @@ class Holds(unittest.TestCase):
         with self.assertRaises(ValueError):
             export_moments.validate_holds(bad)
         bad = copy.deepcopy(good)
-        bad['fade']['min'] = 200
+        bad['struck']['lo'] = 5
         with self.assertRaises(ValueError):
             export_moments.validate_holds(bad)
 
@@ -349,19 +349,31 @@ class Classification(unittest.TestCase):
 
     def test_a_ladder_names_only_registry_faces(self):
         trans = copy.deepcopy(F.transitions())
-        trans['ladders']['gate_upper'].insert(0, 'no_such_face')
+        trans['ladders']['recovery'].insert(0, 'no_such_face')
         trans['ladders']['hunger']['look']['other'] = 'cry_b'
         found = F.transition_problems(trans, registry()['faces'], self.vocab)
         self.assertTrue(any('no_such_face is not a face' in p for p in found))
         self.assertTrue(any('cry_b is not a face' in p for p in found))
 
-    def test_a_ladder_that_rises_or_swings_without_a_bridge_is_flagged(self):
+    def test_a_ladder_that_swings_without_a_bridge_or_a_bad_route_is_flagged(self):
         trans = copy.deepcopy(F.transitions())
-        trans['ladders']['calming'][0]['steps'] = ['happy']
         trans['ladders']['recovery'] = ['cry', 'happy']
+        trans['cross']['routes']['sad']['*'] = ['confused_small', 'cry']
         found = F.transition_problems(trans, registry()['faces'], self.vocab)
-        self.assertTrue(any('ladder calming: cry -> happy changes pole' in p for p in found))
         self.assertTrue(any('ladder recovery: cry -> happy crosses poles' in p for p in found))
+        self.assertTrue(any('cross.routes.sad: cry must be' in p for p in found), found)
+
+    def test_a_crossing_lead_passes_its_route_below_the_face_it_reaches(self):
+        faces = registry()['faces']
+        trans = F.transitions()
+        lead_of, lead_faces = F.leads(faces, self.vocab, trans, F.eye_bridges(faces, self.vocab, trans)[0])
+        self.assertEqual(lead_of['cry']['joy'], 'confused_small+teary', 'a smile reaches a wail through worry and tears')
+        self.assertEqual(lead_of['teary']['joy'], 'confused_small', 'a face of the route no weaker than the face reached is dropped')
+        self.assertNotIn('joy', lead_of.get('confused_small', {}), 'worry is its own first step')
+        self.assertEqual(lead_of['happy']['sad'], 'teary_smile+closed_smile', 'a cry reaches a laugh through a tearful smile')
+        self.assertNotIn('anger', lead_of['smug'], 'the triumph of the quarrel is no crossing')
+        self.assertNotIn('surprise', lead_of, 'a startle is itself the in-between step')
+        self.assertEqual(lead_faces['confused_small+teary'], [['confused_small', 20], ['teary', 20]])
 
 
 def kinds(duration, loop, spans):
