@@ -9,6 +9,7 @@ import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -66,6 +67,8 @@ public final class Headcount {
         /** Since she left it, she has been apart from it once (out of its company or away from where she left it): only then is being
          *  with it again a reunion. A child told to wait beside her is not "found" while she has not gone anywhere. */
         boolean apart;
+        /** Where she told this unaccounted child to stay on the bank during a ferry trip (transient), or null. */
+        BlockPos toldStayAt;
     }
 
     private static final int MAX = 16, SEEN_NOW = 12, CRY_KEPT = 900;
@@ -189,6 +192,7 @@ public final class Headcount {
         }
         // it rides her hull (or her): only when every expected dependent is aboard with it has the hull carried it with the whole
         // family (ridden while a sibling waits elsewhere, or while another has not boarded yet, the hull-full refusal still stands)
+        if (contact) kid.toldStayAt = null;
         if (contact && e.isPassenger()) {
             if (allExpectedAboard) kid.fullSize = 0;
             kid.lefts = 0;
@@ -358,13 +362,30 @@ public final class Headcount {
         return null;
     }
 
-    /** Whether she perceives this child now (contact, sight, paddling alongside) or remembers it nearby (within her headcount grace
-     *  or shared {@link CompanionMemory} within {@code nearRange} blocks of where she last saw it; never reads an unseen live position). */
+    /** Whether she perceives this child right now (physical contact, sight via {@link Senses}, or hearing it paddle alongside). */
+    public boolean perceivesNow(YukkuriEntity child) {
+        var e = body();
+        return contact(e, child) || Senses.sees(e, child) || paddlingAlong(e, child);
+    }
+
+    /** Her alive loaded dependents she perceives right now, nearest first (never an unseen child). */
+    public List<YukkuriEntity> perceivedNow() {
+        var e = body();
+        var out = new ArrayList<YukkuriEntity>();
+        for (var child : dependents()) if (perceivesNow(child)) out.add(child);
+        out.sort(Comparator.comparingDouble(e::distanceToSqr));
+        return out;
+    }
+
+    /** Whether she perceives this child now or remembers it within {@code nearRange} blocks of where she last saw it
+     *  (within her headcount grace or shared {@link CompanionMemory}; never reads an unseen child's live position). */
     public boolean awareNear(YukkuriEntity child, double nearRange) {
         var e = body();
-        if (contact(e, child) || Senses.sees(e, child) || paddlingAlong(e, child)) return true;
-        if (counted(child.getUUID(), now())) return true;
+        if (perceivesNow(child)) return true;
         double rangeSq = nearRange * nearRange;
+        var kid = kids.get(child.getUUID());
+        if (counted(child.getUUID(), now()) && kid != null && kid.seen != null
+                && e.position().distanceToSqr(Vec3.atCenterOf(kid.seen)) <= rangeSq) return true;
         for (var entry : e.component(YukkuriComponents.COMPANION_MEMORY).all(CompanionMemory.Relation.CHILD))
             if (entry.id().equals(child.getUUID())) return e.position().distanceToSqr(entry.lastPos()) <= rangeSq;
         return false;
@@ -376,6 +397,21 @@ public final class Headcount {
         var out = new ArrayList<YukkuriEntity>();
         for (var child : dependents()) if (awareNear(child, nearRange)) out.add(child);
         return out;
+    }
+
+    /** Remembers that she told this child to wait on the bank at {@code at}; returns true the first time for this bank. */
+    public boolean tellStay(UUID id, BlockPos at) {
+        var kid = kid(id);
+        if (kid.toldStayAt != null && kid.toldStayAt.distSqr(at) <= APART_SQ) return false;
+        kid.toldStayAt = at;
+        return true;
+    }
+
+    /** Whether she told this unaccounted child to wait on this bank (her own memory against her own position, never the child's live position). */
+    public boolean stayingHere(UUID id) {
+        var kid = kids.get(id);
+        return kid != null && kid.account == Account.NONE && kid.toldStayAt != null
+                && body().blockPosition().distSqr(kid.toldStayAt) <= APART_SQ;
     }
 
     /** Whether she decided to go and find this child. */
@@ -426,6 +462,7 @@ public final class Headcount {
         kid.tried = 0;
         kid.seek = !atHome;
         kid.cryAt = -1;
+        kid.toldStayAt = null;
         GameplayLog.event(body(), "family", "headcount settled child={} how={} at={}", id, atHome ? "at_home" : "answered", at);
     }
 
@@ -438,6 +475,7 @@ public final class Headcount {
         kid.leftAt = now();
         kid.seek = false;
         kid.cryAt = -1;
+        kid.toldStayAt = null;
         if ("hull_full".equals(reason)) {
             kid.fullSize = size;
             kid.lefts++;
@@ -459,6 +497,7 @@ public final class Headcount {
         kid.account = Account.NONE;
         kid.tried = 0;
         kid.seek = false;
+        kid.toldStayAt = null;
         GameplayLog.event(body(), "family", "headcount settled child={} how=reunited at={}", id, kid.seen);
     }
 
@@ -466,6 +505,7 @@ public final class Headcount {
         kid.account = Account.NONE;
         kid.tried = 0;
         kid.seek = false;
+        kid.toldStayAt = null;
         GameplayLog.event(body(), "family", "headcount reopened child={} cause={}", id, cause);
     }
 

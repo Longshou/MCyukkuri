@@ -162,7 +162,7 @@
 
 - 争抢后挖窝（`food_contest`）：部分接入。`3307a4c71` 两只都转入挖窝后，胜者曾连续六次停步、再起步。检查施工与碰撞时的走位，和争食期间的让行分开处理。
 
-- 出航清点（`hat_headcount`）：已接入待试玩。`542b69ddb` 第三家的亲油与两只幼油已上船并划走，却因未感知的远处幼油仍被计入等待而超时。修法（`wp-headcount-perceived`）：`AquaticLife.young` 改为真实球距、`Headcount.awareNear`/`perceivedNear` 按感知与近处伴随记忆筛选、`Count` 缺位置即改放弃、`SetOut` 登船等待改为有界完成并给正在登船的幼油一次宽限，三家均按感知清点且恰好结算一次出航（已删 `smoke_known.json` #49）。
+- 出航清点（`hat_headcount`）：已接入待试玩。`542b69ddb` 第三家的亲油与两只幼油已上船并划走，却因未感知的远处幼油仍被计入等待而超时。修法（`wp-headcount-perceived`）：`Headcount` 区分此刻感知（`perceivesNow`/`perceivedNow`）与记忆位置（`awareNear`/`perceivedNear`/`stayingHere`），`Count` 缺位置改放弃、`SetOut` 岸上集合与装船只用此刻感知、清点与搜寻交接未完不结算完成，登船等待改为有界完成并给正在登船的感知幼油一次宽限，三家均按感知清点且恰好结算一次出航（已删 `smoke_known.json` #49）。
 
 - 帽檐起跳与船上休息（`kid_sails_family`、`hat_sever_cold`、`hat_sever_tearful`）：部分接入。`542b69ddb` 幼油起跳前随船反复转向，体力耗尽后仍在船上找陆地床位。成体请求船上休息后巡航抢先恢复。需验证起跳能对准、疲劳时实际入睡并恢复体力。
 

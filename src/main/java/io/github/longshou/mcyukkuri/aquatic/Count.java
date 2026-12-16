@@ -41,14 +41,20 @@ final class Count implements Intent {
     private final UUID target;
     private final Headcount.Basis basis;
     private final DoubleSupplier pressure;
+    private final Runnable onEnd;
     private final long started;
     private Stage stage;
 
     Count(YukkuriEntity owner, UUID target, Headcount.Basis basis, DoubleSupplier pressure) {
+        this(owner, target, basis, pressure, () -> {});
+    }
+
+    Count(YukkuriEntity owner, UUID target, Headcount.Basis basis, DoubleSupplier pressure, Runnable onEnd) {
         this.owner = owner;
         this.target = target;
         this.basis = basis;
         this.pressure = pressure;
+        this.onEnd = onEnd;
         started = owner.level().getGameTime();
         // the child she has already decided to go to is not looked for round the corner again
         stage = basis == Headcount.Basis.SEEK ? Stage.DECIDE : Stage.LOOK;
@@ -65,6 +71,7 @@ final class Count implements Intent {
         // a search that began and was cut short (no way to the place, the walk refused) is looked at no more: she goes on
         if (result != IntentRunner.Result.DONE && result != IntentRunner.Result.INTERRUPTED && stage == Stage.WALKED && headcount().unresolved(target))
             giveUp();
+        onEnd.run();
     }
 
     private Headcount headcount() { return owner.family().headcount(); }
