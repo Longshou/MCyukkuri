@@ -118,7 +118,7 @@ final class Count implements Intent {
         // A stronger recent fright can keep the course slot while the silent farewell is still on her face.
         boolean farewell = owner.reactingTo("") && EmotionCourse.onsetFace(EmotionCourse.Kind.PARTING).equals(owner.presentedFace());
         if (farewell || feeling.kind() == EmotionCourse.Kind.PARTING && !feeling.fading()) {
-            if (Performances.play(owner, "sad.child_search_start", facts))
+            if (Performances.play(owner, "sad.search_child", facts))
                 owner.beat("notice_young", facts.line());
         } else if (Performances.play(owner, "fear.young_missing_notice", facts)) {
             owner.beat("notice_young", facts.line());
