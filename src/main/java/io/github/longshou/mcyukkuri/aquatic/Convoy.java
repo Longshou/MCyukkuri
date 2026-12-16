@@ -132,9 +132,11 @@ final class Convoy implements Intent {
             GameplayLog.event(young, "aquatic", "convoy start mode=convoy parent={} parent_hat={} leash={} from={}", parent.getUUID(), parentHat.getUUID(),
                     String.format(Locale.ROOT, "%.1f", ConvoyChoice.leash(young.life().personality().boldness())), AquaticLife.aboard(young, own) ? "own_hat" : "bank");
             // it tells her it is coming along on its own hat (she reacts only if she sees or hears the call via Senses)
-            young.speakCue("convoy_call");
-            if (Senses.perceives(parent, young.getEyePosition(), null, Cue.COMPANION_CALL) != null)
-                parent.family().headcount().heardConvoy(young, parentHat.getUUID());
+            young.speakCueThen("convoy_call", null, () -> {
+                if (young.level() == parent.level() && AquaticLife.hat(parent) == parentHat
+                        && Senses.perceives(parent, young.getEyePosition(), null, Cue.COMPANION_CALL) != null)
+                    parent.family().headcount().heardConvoy(young, parentHat.getUUID());
+            });
         }
         if (!AquaticLife.aboard(young, own)) {
             // On the bank: its hat set on the water beside the family's berth and hopped onto, as in its first voyage (SetOut's own launch).

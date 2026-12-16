@@ -456,12 +456,13 @@ final class SetOut implements Intent, FamilyRendezvous {
         var facts = Facts.of("load_hesitate").band(t.attached() >= .5 ? "attached" : "detached");
         Performances.play(owner, "fear.load_hesitate", facts);
         owner.beat("load_hesitate", "load_hesitate");
+        var lookAt = child.getEyePosition();
         return List.of(() -> new Step.Wait(() -> {
                     owner.getLookControl().setLookAt(hat, 30, 30);
                     return owner.level().getGameTime() >= half;
                 }, ticks + 20, Behaviors.CALL_LISTEN),
                 () -> new Step.Wait(() -> {
-                    owner.getLookControl().setLookAt(child, 30, 30);
+                    owner.getLookControl().setLookAt(lookAt.x, lookAt.y, lookAt.z, 30, 30);
                     return owner.level().getGameTime() >= end;
                 }, ticks + 20, Behaviors.CALL_LISTEN));
     }
@@ -561,7 +562,8 @@ final class SetOut implements Intent, FamilyRendezvous {
                     long until = owner.level().getGameTime() + WAIT_YOUNG;
                     return grab.check(owner).ok() ? null : new Step.Wait(() -> grab.check(owner).ok() || owner.level().getGameTime() >= until,
                             WAIT_YOUNG + 1, null);
-                }, new Plan.Approach<>(() -> grab.check(owner), () -> grab.nextContactStand(owner),
+                }, new Plan.Approach<>(() -> grab.check(owner),
+                        () -> owner.family().headcount().perceivesNow(child) ? grab.nextContactStand(owner) : null,
                         stand -> new Step.Do(Walk.stand(stand, 1, SurfaceApproach.ARRIVAL))),
                 () -> {
                     var ready = grab.check(owner);

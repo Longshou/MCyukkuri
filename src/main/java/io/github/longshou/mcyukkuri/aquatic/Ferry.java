@@ -108,16 +108,21 @@ final class Ferry {
      *  of reach, her place taken) she works on getting aboard herself first and lifts nothing. No step is started on a stand
      *  its own admission refuses, and no failed step is run again. */
     static List<Supplier<Step>> loadFromBank(YukkuriEntity carrier, PlacedHatEntity hat, YukkuriEntity child, Beckoning beckoning) {
-        if (AquaticLife.aboard(carrier, hat))
-            return BraidFetch.withinReach(carrier, child) ? BraidFetch.steps(carrier, child, hat)
-                    : List.<Supplier<Step>>of(() -> boardHop(carrier, hat, child, beckoning));
-        if (!reachingStops(carrier, hat, child).isEmpty()) return boardNear(carrier, hat, child, beckoning);
+        boolean aboard = AquaticLife.aboard(carrier, hat);
+        if (aboard && BraidFetch.withinReach(carrier, child)) return BraidFetch.steps(carrier, child, hat);
+        var stops = reachingStops(carrier, hat, child);
+        if (aboard) {
+            var seen = child.position();
+            return List.of(() -> boardHop(carrier, hat, child, beckoning, stops, seen));
+        }
+        if (!stops.isEmpty()) return boardNear(carrier, hat, child, beckoning, stops);
         // She does not lift a young she could only set down again: with no way aboard now (the hull out of reach, her place taken)
         // she works on getting aboard herself first.
         if (!canBoard(carrier, hat)) return hopAboard(carrier, hat, beckoning);
         var steps = new ArrayList<Supplier<Step>>();
         var grab = new Grab(child, hat);
-        steps.add(new Plan.Approach<>(() -> grab.check(carrier), () -> grab.nextContactStand(carrier),
+        steps.add(new Plan.Approach<>(() -> grab.check(carrier),
+                () -> carrier.family().headcount().perceivesNow(child) ? grab.nextContactStand(carrier) : null,
                 stand -> act(Walk.around(stand, child))));
         steps.add(() -> act(grab));
         var board = hopAboard(carrier, hat, beckoning);
@@ -271,7 +276,9 @@ final class Ferry {
 
     /** Board to work a young from the hull: walk to the boarding stand, face it, then hop where the braid reaches the young from —
      *  chosen where she stands, so its own hop admission is the one read. */
-    static List<Supplier<Step>> boardNear(YukkuriEntity body, PlacedHatEntity hat, YukkuriEntity child, Beckoning beckoning) {
+    private static List<Supplier<Step>> boardNear(YukkuriEntity body, PlacedHatEntity hat, YukkuriEntity child, Beckoning beckoning,
+                                                  List<Vec3> stops) {
+        var seen = child.position();
         var edge = Waters.beside(hat, body);
         var stand = edge == null ? null : Waters.boardingStand(edge, body);
         return List.of(() -> stand == null || SurfaceApproach.arrived(body, stand) ? null : act(new Walk(stand)),
@@ -279,13 +286,17 @@ final class Ferry {
                     float yaw = SurfaceApproach.yaw(body.position(), hat.position());
                     return Math.abs(Mth.wrapDegrees(yaw - body.yBodyRot)) > Face.FACE_ARRIVED ? act(new Face(yaw)) : null;
                 },
-                () -> boardHop(body, hat, child, beckoning));
+                // Turning toward the hull can put the child behind her. Keep the observed aim until she sees it again.
+                () -> body.family().headcount().perceivesNow(child)
+                        ? boardHop(body, hat, child, beckoning, reachingStops(body, hat, child), child.position())
+                        : boardHop(body, hat, child, beckoning, stops, seen));
     }
 
     /** One boarding hop: the nearest brim place the braid reaches the young from whose own hop is admitted here, else her own
      *  seat, else her entrance place. */
-    private static Step boardHop(YukkuriEntity body, PlacedHatEntity hat, YukkuriEntity child, Beckoning beckoning) {
-        for (var stop : reachingStops(body, hat, child)) {
+    private static Step boardHop(YukkuriEntity body, PlacedHatEntity hat, YukkuriEntity child, Beckoning beckoning,
+                                 List<Vec3> stops, Vec3 seen) {
+        for (var stop : stops) {
             var hop = new Hop(hat, stop);
             if (hop.check(body).ok()) return boardingHop(body, hop, hat);
         }
@@ -295,7 +306,7 @@ final class Ferry {
             var hop = new Hop(hat, seat.local());
             if (hop.check(body).ok()) return boardingHop(body, hop, hat);
         }
-        var entrance = Hop.ontoBrim(hat, child.position());
+        var entrance = Hop.ontoBrim(hat, seen);
         var available = entrance.check(body);
         if (available.ok()) return boardingHop(body, entrance, hat);
         if (beckoning != null && available.reason() == Reason.TOO_FAR) {
