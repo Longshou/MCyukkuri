@@ -606,27 +606,35 @@ public final class PresentationArbiter {
         return !exposureBand(e).isEmpty();
     }
 
+    /** Wet in rain past this body's own tolerance. */
+    private static boolean soaked(YukkuriEntity e) {
+        return e.life().rainOnBody() && e.life().wetPastTolerance();
+    }
+
+    private static boolean frightened(YukkuriEntity e) {
+        var feeling = e.mind().feeling();
+        return e.isPanicking() || feeling.kind() == EmotionCourse.Kind.TERROR && !feeling.fading();
+    }
+
     /** The stat and age band of the exposure state of a body ("" when it is comfortable): bold adult endures, cold shivers, young/timid/frightened are afraid, others only look concerned. */
     private static String exposureBand(YukkuriEntity e) {
-        var life = e.life();
-        var feeling = e.mind().feeling();
-        boolean cold = life.temperature().cold();
-        boolean soaked = life.rainOnBody() && life.wetPastTolerance();
-        boolean frightened = e.isPanicking() || feeling.kind() == EmotionCourse.Kind.TERROR && !feeling.fading();
         var personality = e.life().personality();
         return BodyStateRules.exposureBand(!e.isBaby(), personality.boldness(), personality.temperament().is(Gate.TIMID),
-                cold, soaked, frightened);
+                e.life().temperature().cold(), soaked(e), frightened(e));
     }
 
     /**
-     * Rule 1: body state outranks comfort (G1). A joyful face about to be shown by an activity, course, row, clip or the presenter is
-     * replaced by the body's exposure face while it is wet in rain past its tolerance, cold or frightened; actual work clips (E3),
-     * fighting and hits (E5/E12) already sit above this and keep their own faces.
+     * Rule 1: body state outranks comfort (G1). A comfort face about to be shown by an activity, course, row, clip or the presenter
+     * (a smile, and while the body is in danger also a plain or work face) is replaced by the body's exposure face while it is
+     * wet in rain past its tolerance, cold or frightened. Rain is deadly to a yukkuri: a paddler or a porter in it shows it
+     * instead of its calm work face; cold alone only drives out smiles. Fighting and hits already sit above this.
      */
     private String comfort(YukkuriEntity e, String face) {
-        if (face.isEmpty() || FaceRules.Mood.of(face) != FaceRules.Mood.JOY || e.fighting() || e.fightsOn()) return face;
+        if (face.isEmpty() || e.fighting() || e.fightsOn()) return face;
+        boolean danger = soaked(e) || frightened(e);
+        if (!(FaceRules.Mood.of(face) == FaceRules.Mood.JOY || danger && BodyStateRules.calm(face))) return face;
         String band = exposureBand(e);
-        if (band.isEmpty() || PresentationFit.work(PresentationFit.RULES, e.getAnimationId())) return face;
+        if (band.isEmpty()) return face;
         feeds = false;
         return from("state", "exposure.damp", StateOverrides.activity("exposure.damp", band));
     }

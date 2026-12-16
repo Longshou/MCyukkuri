@@ -14,8 +14,10 @@ class RainShelterTest {
     }
 
     @Test void presentationIsTheSharedRainRun() {
-        assertEquals("confused_small", RainShelter.face(20));
-        assertEquals("neutral", RainShelter.face(75));
+        assertEquals("endure", RainShelter.face(true, 75, false), "a bold adult tenses against the rain, never a calm face");
+        assertEquals("confused_small", RainShelter.face(true, 50, false), "an ordinary adult looks worried");
+        assertEquals("afraid", RainShelter.face(true, 20, false), "a timid body is afraid");
+        assertEquals("afraid", RainShelter.face(false, 90, false), "a young body is afraid in the rain");
         assertEquals("rain_run", RainShelter.line());
     }
 }

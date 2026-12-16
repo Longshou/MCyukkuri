@@ -429,7 +429,7 @@ final class AquaticGoal extends Goal {
                         String.format(Locale.ROOT, "%.3f", read.limit()), hat.getPassengers().size() - 1);
             } else if (soaked && pull == weather) {
                 // the rain she has taken is what turns her: the same worried face and line her young show on the brim, then the bank
-                String face = RainShelter.face(personality.boldness()), line = RainShelter.line();
+                String face = RainShelter.face(body), line = RainShelter.line();
                 body.forceReaction(face, line, FaceRules.Tier.MEDIUM);
                 body.beat("rain_hide", line);
                 GameplayLog.event(body, "aquatic", "rain reaction face={} line={} wetness={} boldness={} hat={} reason=ashore",

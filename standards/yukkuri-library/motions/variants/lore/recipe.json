@@ -2872,28 +2872,8 @@
       "faces": [
         [
           0,
-          0.5,
-          "teary"
-        ],
-        [
-          0.5,
-          1.3,
-          "cry"
-        ],
-        [
-          1.3,
-          1.8,
-          "teary"
-        ],
-        [
-          1.8,
-          2.7,
-          "cry"
-        ],
-        [
-          2.7,
           63.2,
-          "teary"
+          "confused_small"
         ]
       ],
       "lore": "A parent who has lost sight of her dependent child stops, gathers, then stretches up and toward the child's last-known place calling three times, the last the longest; she then listens (look_around) and, unanswered, droops (project design, user 2026-11-07 life presentation).",
@@ -4814,18 +4794,8 @@
         ],
         [
           0.5,
-          1.0,
-          "open_cry"
-        ],
-        [
-          1.0,
-          1.5,
-          "cry"
-        ],
-        [
-          1.5,
           61,
-          "teary"
+          "confused_small"
         ]
       ],
       "lore": "A child's real staggered response to its parent's heard alarm; its own hat then follows the existing physical return route.",

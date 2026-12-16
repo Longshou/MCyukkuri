@@ -2,13 +2,14 @@
 """Usage map and blast radius of a face part or face: which faces, presentation rows, performance entries, clips, body
 states, activities, ladder rungs and Java sites it reaches.
 
-Read-only over the existing scanners (check_face_parts.face_parts, face_catalog_data, asset_index, presentation_fit);
-it adds no scanner of its own. Meaning contracts live in standards/yukkuri-library/expressions/parts/catalog.json
+Reports use the existing scanners (check_face_parts.face_parts, face_catalog_data, asset_index, presentation_fit).
+Meaning contracts live in standards/yukkuri-library/expressions/parts/catalog.json
 (art.md). Derived faces are slot-aware: afraid copies only surprise's eyes, leak_startle only its brows, afraid_b adds
 endure's trembling lip, squeezed_sob uses squeezed_frown's falling tears, sad takes teary's eyes and ashamed's mouth,
 and leak_flow takes teary's brows and tears with neutral's eye colours and flushed_smile's blush.
 
     <py> scripts/face_part_impact.py <part|hash|face> [...] [--changed REV] [--ast]
+    <py> scripts/face_part_impact.py --restore FACE
     <py> scripts/face_part_impact.py <part|hash|face> [...] --preview TOPIC --before-rev REV --decision QUESTION [--no-inbox] [--by TEXT]
 """
 import argparse
@@ -515,9 +516,124 @@ def preview_command(root, topic, rev, decision, face_ids, no_inbox=False, by=Non
     return cmd
 
 
+def restore_preset(lib, face, source):
+    """Bring back the preset and its content-addressed parts, keeping other faces' bindings."""
+    expressions = lib / 'expressions'
+    path = lib / read(expressions / 'index.json')['presets'][face]
+    data = source(path)
+    preset = json.loads(data)
+    parts = set(preset['parts'].values())
+    replaced = set(read(path)['parts'].values()) - parts if path.exists() else set()
+    for other in (expressions / 'presets').glob('*.json'):
+        if other != path:
+            replaced.difference_update(read(other)['parts'].values())
+
+    files = {lib / rel: source(lib / rel) for rel in parts}
+    files[path] = data
+    removed = {Path(rel).stem for rel in replaced}
+
+    index = expressions / 'parts/index.json'
+    entries, old_entries = read(index), json.loads(source(index))
+    for stem in removed:
+        entries.pop(stem, None)
+    for stem in sorted({Path(rel).stem for rel in parts}):
+        entries[stem] = old_entries[stem]
+
+    catalog = expressions / 'parts/catalog.json'
+    current, old = read(catalog), json.loads(source(catalog))
+    current['parts'] = {k: v for k, v in current['parts'].items() if removed.isdisjoint(v['files'])}
+    bindings = C.catalog_bindings(old)
+    for slot in sorted(C.preset_slot_stems(preset).items() - C.catalog_bindings(current).keys()):
+        key = bindings[slot]
+        if key in current['parts']:
+            raise ValueError(f'{key} now binds different parts used by another face')
+        current['parts'][key] = old['parts'][key]
+
+    provenance = lib / 'provenance/standard-expressions.json'
+    hashes, reviewed = read(provenance), json.loads(source(provenance))
+    refs = parts | {path.relative_to(lib).as_posix(), f'expressions/thumbnails/{face}.png'}
+    for key in ('files', 'file_sha256'):
+        recorded = reviewed.get(key, {})
+        for rel in replaced | (refs - recorded.keys()):
+            hashes[key].pop(rel, None)
+        hashes[key].update({k: v for k, v in recorded.items() if k in refs})
+
+    for target, obj, indent in ((index, entries, 2), (catalog, current, 1), (provenance, hashes, 2)):
+        files[target] = (json.dumps(obj, ensure_ascii=False, indent=indent) + '\n').encode()
+    for target, blob in files.items():
+        if not target.exists() or target.read_bytes() != blob:
+            target.write_bytes(blob)
+    for rel in replaced:
+        (expressions / 'parts' / Path(rel).name).unlink(missing_ok=True)
+
+
+def restore_approved(root, face):
+    lib = root / 'standards/yukkuri-library'
+    row = read(lib / 'expressions/registry.json')['faces'].get(face, {})
+    if 'approved' not in row:
+        raise ValueError(f'{face}: no approved review recorded')
+    approved = row['approved']
+
+    @lru_cache(None)
+    def source(path):
+        spec = approved['rev'] + ':' + path.relative_to(root).as_posix()
+        return subprocess.check_output(['git', 'show', spec], cwd=root)
+
+    def restore_block(path, pattern):
+        # The shared builders also contain other faces approved in different rounds.
+        block = re.compile(pattern, re.MULTILINE | re.DOTALL)
+        text = path.read_text(encoding='utf-8')
+        old, now = block.search(source(path).decode()), block.search(text)
+        if not old or not now:
+            raise ValueError(f'{face}: cannot locate the recipe in {path}')
+        if now.group() != old.group():
+            path.write_bytes((text[:now.start()] + old.group() + text[now.end():]).encode())
+
+    def run(script, *args):
+        subprocess.run([sys.executable, script, *args], cwd=root, check=True)
+
+    print(f"Restoring {face} from {approved['card']} ({approved['rev']})", flush=True)
+    if row['kind'] == 'standard':
+        restore_preset(lib, face, source)
+        run(lib / 'tools/sync_expression_exports.py', '--thumbnails-only', face)
+        run('scripts/export_ecology_expressions.py', '--bases')
+    else:
+        builder = root / row['builder']
+        if row['kind'] == 'corpse':
+            name = face.removeprefix('remains_')
+            restore_block(builder.with_name('recipe.json'), rf'^    "{name}": \{{.*?^    \}}')
+            paint = json.loads(source(builder.with_name('recipe.json')))['forms'][name].get('face_paint')
+            if paint:
+                restore_block(builder, rf"^        elif paint == '{paint}':.*?(?=\n        elif |\n\n)")
+            run(builder)
+            run(builder.with_name('export.py'))
+            return
+        if face in ('afraid', 'squeezed_sob'):
+            grid = 'FEAR' if face == 'afraid' else 'SOB'
+            restore_block(builder, rf'^{grid} = draw_grid\(.*?^\]\)')
+            if f'FANGED_{grid} ='.encode() in source(builder):
+                restore_block(builder, rf'^FANGED_{grid} = [^\n]+')
+        elif face == 'sad':
+            restore_block(builder, r'^LID = [^\n]+')
+            restore_block(builder, r'^def lower_lid\(.*?(?=\n\n)')
+            restore_block(builder, r"^        sad = .*?^        faces\['sad'\] = sad")
+        elif face == 'afraid_b':
+            restore_block(builder, r"^        held = .*?^        faces\['afraid_b'\] = held")
+        else:
+            raise ValueError(f'{face}: unknown derived recipe')
+        run(builder)
+    # Rare forms take their textures from the freshly exported base atlases.
+    run(lib / 'subspecies/rare-forms/build.py')
+    run('scripts/export_rare_forms.py')
+    if row['kind'] == 'standard':
+        run('scripts/export_ecology_expressions.py')
+        run(lib / 'expressions/derived/faces.py')
+
+
 def main(argv=None, root=ROOT):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('targets', nargs='*', help='part id, hex stem/prefix (6+ chars) or face id')
+    parser.add_argument('--restore', metavar='FACE', help='restore the reviewed sources and re-export atlases for every form')
     parser.add_argument('--changed', metavar='REV', help='also report every part and face changed against REV')
     parser.add_argument('--ast', action='store_true', help='add the interprocedural Java emitter scan (about a minute, needs the repo JDK)')
     parser.add_argument('--preview', metavar='TOPIC', help='build the before/after preview page with scripts/preview.py faces')
@@ -526,6 +642,12 @@ def main(argv=None, root=ROOT):
     parser.add_argument('--no-inbox', action='store_true', help='keep the question box off the review inbox (tool self-check)')
     parser.add_argument('--by', help='model · effort responsible, passed to preview.py faces (required when registering an inbox card)')
     args = parser.parse_args(argv)
+    if args.restore:
+        try:
+            restore_approved(Path(root), args.restore)
+        except ValueError as error:
+            parser.error(str(error))
+        return 0
     if args.preview and not (args.before_rev and args.decision):
         parser.error('--preview needs --before-rev and --decision')
     if (args.before_rev or args.decision or args.no_inbox or args.by) and not args.preview:

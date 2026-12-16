@@ -2109,23 +2109,14 @@
       ]
     },
     "behavior_call_child": {
-      "name": ["呼唤孩子", "哭着呼唤走散的孩子，头顶问号"],
+      "name": ["呼唤孩子", "担心地呼唤走散的孩子，头顶问号"],
       "loop": false,
       "steps": [
         {
           "clip": "call_child",
           "intensity": 1,
           "tempo": 1,
-          "faces": [
-            [
-              0,
-              "cry"
-            ],
-            [
-              2.7,
-              "teary"
-            ]
-          ],
+          "faces": [[0, "confused_small"]],
           "emote": "question"
         }
       ]
@@ -2160,7 +2151,7 @@
       ]
     },
     "behavior_call_unanswered": {
-      "name": ["呼唤无人应", "没有回应，垂头哭出来"],
+      "name": ["呼唤无人应", "没有回应，垂头失落"],
       "loop": true,
       "steps": [
         {
@@ -2177,31 +2168,14 @@
       ]
     },
     "behavior_answer_call": {
-      "name": ["哭着回应呼唤", "听见呼唤吃一惊，哭着回应"],
+      "name": ["回应呼唤", "听见呼唤吃一惊，担心地回应"],
       "loop": false,
       "steps": [
         {
           "clip": "boat_answer_call",
           "intensity": 1,
           "tempo": 0.5,
-          "faces": [
-            [
-              0,
-              "surprise"
-            ],
-            [
-              0.5,
-              "open_cry"
-            ],
-            [
-              1.0,
-              "cry"
-            ],
-            [
-              1.5,
-              "teary"
-            ]
-          ]
+          "faces": [[0, "surprise"], [0.5, "confused_small"]]
         }
       ]
     },
@@ -7891,6 +7865,20 @@
         }
       ]
     },
+    "fear_idle_confused_small_medium": {
+      "name": ["微微不安（中）", "眉头微皱，不安地担心着"],
+      "loop": true,
+      "hold": "MEDIUM",
+      "lean": {"boldness": -1},
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "confused_small"]]
+        }
+      ]
+    },
     "fear_idle_confused_small_short": {
       "name": ["微微不安（短）", "眉头微皱，有些不安"],
       "loop": true,
@@ -10623,7 +10611,7 @@
     "sad.child_lost_plea": {"name": ["悲伤：孩子的哭求", "「悲伤：孩子的哭求」：按个体的悲伤程度停留"], "family": "sad", "cause": "separation", "tag": "pleading", "intensity": 3, "rows": [{"row": "sad_droop_open_cry_medium_t100"}]},
     "sad.child_missing": {"name": ["悲伤：孩子失踪", "「悲伤：孩子失踪」：按个体的悲伤程度停留"], "family": "sad", "cause": "separation", "tag": "sorrow", "intensity": 3, "rows": [{"row": "sad_idle_tongue_cry_medium"}]},
     "sad.child_need_toilet": {"name": ["悲伤：幼体尿急", "「悲伤：幼体尿急」：按个体的悲伤程度停留"], "family": "sad", "cause": "toilet", "tag": "urge", "intensity": 2, "rows": [{"row": "fear_idle_pursed_short"}]},
-    "sad.child_search_start": {"name": ["悲伤：开始寻子", "「悲伤：开始寻子」：按个体的悲伤程度停留"], "family": "sad", "cause": "worry_other", "tag": "lonely", "intensity": 2, "rows": [{"row": "sad_idle_side_teary_medium"}]},
+    "sad.child_search_start": {"name": ["悲伤：开始寻子", "「悲伤：开始寻子」：按个体的悲伤程度停留"], "family": "sad", "cause": "worry_other", "tag": "worry", "intensity": 1, "rows": [{"row": "fear_idle_confused_small_medium"}]},
     "sad.cold_complaint": {"name": ["悲伤：寒冷哭诉", "「悲伤：寒冷哭诉」：按个体的悲伤程度停留"], "family": "sad", "cause": "cold", "tag": "chilled", "intensity": 3, "rows": [{"row": "sad_idle_cold_medium"}]},
     "sad.comfort_child": {"name": ["悲伤：安抚孩子", "「悲伤：安抚孩子」：按个体的悲伤程度停留"], "family": "sad", "cause": "worry_other", "tag": "lonely", "intensity": 2, "rows": [{"row": "sad_idle_side_teary_short"}]},
     "sad.corpse_eater_unwilling": {"name": ["悲伤：目睹食尸", "「悲伤：目睹食尸」：按个体的悲伤程度停留"], "family": "sad", "cause": "dying", "tag": "grief", "intensity": 3, "rows": [{"when": {"band": "bold"}, "row": "anger_mood_flick_down_angry_medium"}, {"row": "sad_startle_horrified_medium"}]},
