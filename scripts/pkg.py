@@ -64,7 +64,7 @@ STATUS_LINE = re.compile(r'^(\S+): (PASS|STALE|MODIFIED|FAIL|MISSING|BLOCKED|NO 
 SPARSE = ('/*', '!/standards/yukkuri-library/*', '/standards/yukkuri-library/presentation/**', '/standards/yukkuri-library/expressions/**',
           '/standards/yukkuri-library/motions/**', '/standards/yukkuri-library/provenance/**',
           '/standards/yukkuri-library/interactions/toilet-contact/recipe.json', '/standards/yukkuri-library/components/common/face.json',
-          '/standards/yukkuri-library/body-standard/recipe.json',
+          '/standards/yukkuri-library/body-standard/recipe.json', '/standards/yukkuri-library/emotes/emotes.py',
           '/standards/yukkuri-library/subspecies/predator/assembled/remilia/animation-rig.json', '!/art/source/')
 # `start --docs` is the lead's TODO and doc lane: the docs, the markdown they link to, and the inputs the doc checker reads
 # (scripts/check_doc_refs.py itself, the scene registries, and the Java sources whose identifiers the docs name), plus what

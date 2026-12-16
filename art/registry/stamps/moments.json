@@ -113,9 +113,9 @@
       "standards/yukkuri-library/expressions/registry.json": "ce152baf8ff16764123d6bd9fc61e2e526888a9b",
       "standards/yukkuri-library/motions/tiers.json": "c68ec81e8ffd4f93ef79b85dc37c4abacd7f73d6",
       "standards/yukkuri-library/motions/variants/lore/recipe.json": "b8dd769d0e9f43e70d9e0694cf30fe42ce608fbe",
-      "standards/yukkuri-library/presentation/emotions.json": "eeaf50b2b1e16abe2d582d697e8bfb4927fb2a5e",
+      "standards/yukkuri-library/presentation/emotions.json": "93d72c30ce935728773c56ef267f23e6aa5cc9cb",
       "standards/yukkuri-library/presentation/holds.json": "7e14974a7c347f228fb9f80bf1b4949cdc9b3b85",
-      "standards/yukkuri-library/presentation/moments.json": "3801cd7dafd6871c77ea6888595f45e21d767a60",
+      "standards/yukkuri-library/presentation/moments.json": "2463804f740db6dff79414e84630ed5d0c6a9b63",
       "standards/yukkuri-library/presentation/state_overrides.json": "1867df99a5fd9f97dec973c45e3b6e1a1a293d79",
       "standards/yukkuri-library/presentation/transitions.json": "c0260646ad1caa9e8c74cb160820b70c14dee8b8"
     }
@@ -175,9 +175,9 @@
       "standards/yukkuri-library/expressions/registry.json": "ce152baf8ff16764123d6bd9fc61e2e526888a9b",
       "standards/yukkuri-library/motions/tiers.json": "c68ec81e8ffd4f93ef79b85dc37c4abacd7f73d6",
       "standards/yukkuri-library/motions/variants/lore/recipe.json": "b8dd769d0e9f43e70d9e0694cf30fe42ce608fbe",
-      "standards/yukkuri-library/presentation/emotions.json": "eeaf50b2b1e16abe2d582d697e8bfb4927fb2a5e",
+      "standards/yukkuri-library/presentation/emotions.json": "93d72c30ce935728773c56ef267f23e6aa5cc9cb",
       "standards/yukkuri-library/presentation/holds.json": "7e14974a7c347f228fb9f80bf1b4949cdc9b3b85",
-      "standards/yukkuri-library/presentation/moments.json": "3801cd7dafd6871c77ea6888595f45e21d767a60",
+      "standards/yukkuri-library/presentation/moments.json": "2463804f740db6dff79414e84630ed5d0c6a9b63",
       "standards/yukkuri-library/presentation/state_overrides.json": "1867df99a5fd9f97dec973c45e3b6e1a1a293d79",
       "standards/yukkuri-library/presentation/transitions.json": "c0260646ad1caa9e8c74cb160820b70c14dee8b8"
     }

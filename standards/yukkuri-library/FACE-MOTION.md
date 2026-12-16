@@ -51,7 +51,7 @@
 - 缺素材的脸会按片段的 `face_fallback` 退到别的脸（如 `puff`→`pursed`/`cry`/`angry`）：检查器按预设本身算，新增回退链时核对退到的脸眼位是否相近。
 - 如厕片段换入 `impact_teary` 后眼部出现线段式闪烁，不是时间线问题：它的泪卡纵向拉长盖住眯眼，各槽位烘焙在同一深度，眼与泪墨迹互相 z-fighting（`teary` 等含泪脸同样存在，只是重叠小）。现由渲染按 `Skin.java` 的 `FACE_LAYERS` 给每个槽位分层，`scripts/check_face_layers.py` 把关；选脸时片段帧里看到细线闪动，先跑它。
 - 制裁接近与宣告都用 `puff_open`，不在一拍里从生气切到闭眼噗咕再切到睁眼噗咕。闭眼噗咕回落时先睁眼，已睁眼时直接转 `down_angry`。
-- 低温冻僵解冻（`cold_thaw`）初稿计划用 `frozen → waking → blank_confused → cold`，但 `waking` 一只眼已睁开不算闭眼（切到 `blank_confused` 眼高差 2.12），且 `blank_confused → cold` 眼高差 1.06 超出 0.9；改为抖霜段保持闭眼 `frozen`，睁眼愣神改 `confused_small` 再回 `cold`（眼位差 0.02、眼高差 0.795），三拍零跳变。
+- 低温冻僵解冻（`cold_thaw`）时抖霜段保持闭眼 `frozen`，睁眼愣神用 `confused_small` 再回 `cold`（眼位差 0.02、眼高差 0.795）。若用 `blank_confused`，转到 `cold` 时眼高差 1.06，超出 0.9。
 - 成批修如厕（`toilet*`）、`labor`、`puff_teary`、`behavior_mold_sorrow`、`behavior_window_envy`、`doze_off`、`wake` 与各演出行时，不删减表达情绪的表情：进出 `puff` 族插真正闭眼的 `impact`／`impact_teary`／`hmph`（`puff_open` 是睁眼脸，不能当闭眼过渡），`surprise` 与眯眼哭喊 `cry` 眼高差 1.06 超限时，不拿睁眼哭喊 `open_cry` 顶替 `cry`（眼型不同、力度不同），而是 `surprise → open_cry → cry` 逐级收眼，原脸全留；循环首尾衔接做不到逐级时让脸钟长于循环、末段停在 `teary`；`waking`／`sleepy` 接 `surprise` 的一次性睁眼是醒来本身，保留原脸（检查器把一只眼闭着的脸算作过渡），不换成 `confused_small`，1 秒重复循环的演出行拆成两步循环给足每张脸 ≥0.5 秒停留。
 - 片段、演出行自带的笑脸（划桨 `closed_smile`、进食的 `happy` 等）不知道个体刚经历过什么：运行时由脸闸（`FaceRules`）在发布处按个体的低点把过高的脸换成梯子上的低一级，片段和演出行的时间线一概不改、不删脸；某脸要进梯子，须先在注册表给它 `family` 与 `rung`，梯子相邻两级过眼位规则（`--calming`）。
 - `eat` 每轮 1.2 秒，`mouth_full`（睁眼含食）与 `chewing`（闭眼张嘴）每 0.2 秒交替一次，闭眼拍跨循环边界也要完整。非进食用力时用 `pursed`。

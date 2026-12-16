@@ -422,7 +422,7 @@
       ]
     },
     "behavior_meal_grudge": {
-      "name": ["饭后闹别扭", "抿嘴撇头闹别扭，冒冷汗"],
+      "name": ["饭后闹别扭", "撇嘴扭头闹别扭，冒冷汗"],
       "loop": false,
       "steps": [
         {
@@ -4236,7 +4236,7 @@
       ]
     },
     "behavior_window_sulk": {
-      "name": ["橱窗前赌气", "含泪扭头不理，再抿嘴低落"],
+      "name": ["橱窗前赌气", "含泪扭头不理，低下头时眼里仍带着泪"],
       "loop": true,
       "steps": [
         {
@@ -10459,7 +10459,7 @@
     "fear.grabbed": {"name": ["惊吓：被抓住", "被抓起来时吃惊发抖"], "family": "fear", "cause": "danger", "tag": "terror", "intensity": 3, "rows": [{"row": "fear_tremble_surprise_medium"}]},
     "fear.predator_near": {"name": ["惊吓：捕食种靠近", "看到捕食种靠近时吃惊发抖"], "family": "fear", "cause": "danger", "tag": "fright", "intensity": 3, "rows": [{"row": "fear_tremble_surprise_medium"}]},
     "fear.struck": {"name": ["惊吓：挨打", "挨打时挤眼含泪一缩"], "family": "fear", "cause": "hurt", "tag": "startle", "intensity": 3, "rows": [{"row": "fear_startle_impact_teary_short"}]},
-    "fear.myon_draw": {"name": ["惊吓：妖梦拔剑", "妖梦拔剑时又怕又气地发抖"], "family": "fear", "cause": "danger", "tag": "fright", "intensity": 2, "rows": [{"row": "fear_tremble_afraid_short"}]},
+    "fear.myon_draw": {"name": ["惊吓：妖梦遇敌", "妖梦没带棍剑，遇敌时吓得发抖"], "family": "fear", "cause": "danger", "tag": "fright", "intensity": 2, "rows": [{"row": "fear_tremble_afraid_short"}]},
     "fear.den_sealed": {"name": ["惊吓：洞口被封", "洞口被封时害怕发抖"], "family": "fear", "cause": "danger", "tag": "fright", "intensity": 2, "rows": [{"row": "fear_tremble_afraid_short"}]},
     "fear.leader_news": {"name": ["惊吓：首领带来坏消息", "听到首领的坏消息时吃惊发抖"], "family": "fear", "cause": "loss", "tag": "uneasy", "intensity": 1, "rows": [{"row": "fear_tremble_confused_small_medium"}]},
     "fear.omen": {"name": ["惊吓：不祥预兆", "察觉不祥预兆时吃惊发抖"], "family": "fear", "cause": "danger", "tag": "uneasy", "intensity": 1, "rows": [{"row": "fear_tremble_confused_small_short"}]},

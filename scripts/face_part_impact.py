@@ -427,6 +427,9 @@ def _names_at_rev(rev):
     result = subprocess.run(['git', 'show', f'{rev}:standards/yukkuri-library/expressions/registry.json'],
                             cwd=ROOT, capture_output=True, text=True, encoding='utf-8')
     faces = json.loads(result.stdout)['faces'] if result.returncode == 0 else {}
+    if faces and not any('name' in row for row in faces.values()):  # A before-image may predate inline names.
+        table = subprocess.run(['git', 'show', f'{rev}:standards/yukkuri-library/presentation/names.json'], cwd=ROOT, capture_output=True)
+        return json.loads(table.stdout)['face'] if table.returncode == 0 else {}
     return {face: row['name'] for face, row in faces.items() if 'name' in row}
 
 
