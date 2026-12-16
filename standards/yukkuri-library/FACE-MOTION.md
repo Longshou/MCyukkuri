@@ -29,6 +29,7 @@
 - 运行时脸不在时间线里，也按同一眼位规则检查：`presentation/transitions.json` 的 `ladders`（Java 经运行时 `presentation_fit.json` 读取）里的平静回落每对相邻脸，脸闸梯子（`gate_upper` 相邻两级与各情绪的最低一级到第一级），每个情绪过程相邻阶段（高峰→缓和→淡去→收尾）所有性格可选的脸，恢复梯子与饥饿梯子的相邻两级。新增或改这些梯子要保证每对相邻脸眼位位移≤0.45、眼高变化≤0.9，或经一张闭眼脸（如鼓腮闭眼的 `puff`、闭眼含泪的 `impact_teary`）过渡。
 - 每条规则都在零：发现就改数据，规则错了就改检查器，不记基线。
 - 改动某张脸用的部件或注册表 `tags`／`intensity` 属[美术与动作制作者](../../docs/roles/art.md)的工作：先跑 `scripts/face_part_impact.py` 看影响范围，交接前跑 `scripts/check_face_parts.py --check`。
+- 铺开时按[交付与检查](../../docs/roles/art.md#交付与检查)登记通过版本。用 `<py> scripts/face_part_impact.py --restore <表情帧 ID>` 恢复该帧上次通过的制作源并重新导出各形态贴图。
 - `scripts/export.py motion` 与门禁 `presentation`（`scripts/gates.py`，脸、动作源或 Java 改动时）自动调用。
 - 改了 `faces` 要重新导出：`<py> scripts/export.py --family motion-corrections --family moments --family ecology-expressions`（动作导出约 8～30 分钟，放后台）。
 

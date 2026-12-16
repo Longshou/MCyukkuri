@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "note": "Face registry. name: the Chinese name and one-line description shown by the asset index, the wiki and the player (A frames; every id of `families`, their `tags`, `situations` and `kinds` names itself the same way). kind: one of `kinds`. models: only for faces not selectable everywhere. frame_ticks: A frame owner of an A/_b animation, ticks per frame; frame_of: the B frame. open_mouth: swapped for teary_frown while the mouth holds an item. reserved: why a face with no emitter stays. family: what the face expresses (families below); situation: the body condition the face is shown in, absent for a face any body may show (situations below); rung: where the face sits on the one scale of how good it looks to feel, -1 (a wail) to 1 (beaming), 0 plain; a B frame (frame_of) has none and follows its A frame. Java reads family and rung (FaceMood: a face off the plain rung takes its family's mood, the rung is its valence for the FaceGate ceiling); the calming, gate and course ladders are presentation/transitions.json `ladders`. tags (1-3 meaning tags, the first of the face's own family; the meaning tags are defined per family in `families`: means, the causes they fit and their intensity range), intensity (0-4, how strong the face reads), scope (exclusive to forms or a stage) and reads_as (a blind reading in another family, for art review) follow the vocabulary of `families` and presentation/emotions.json (presentation/README.md 组装模型). Checked by scripts/check_presentation.py.",
+  "note": "Face registry. name: the Chinese name and one-line description shown by the asset index, the wiki and the player (A frames; every id of `families`, their `tags`, `situations` and `kinds` names itself the same way). approved (optional, per reviewed frame): card is the last passing review card id, rev is the Git commit containing the reviewed face sources. kind: one of `kinds`. models: only for faces not selectable everywhere. frame_ticks: A frame owner of an A/_b animation, ticks per frame; frame_of: the B frame. open_mouth: swapped for teary_frown while the mouth holds an item. reserved: why a face with no emitter stays. family: what the face expresses (families below); situation: the body condition the face is shown in, absent for a face any body may show (situations below); rung: where the face sits on the one scale of how good it looks to feel, -1 (a wail) to 1 (beaming), 0 plain; a B frame (frame_of) has none and follows its A frame. Java reads family and rung (FaceMood: a face off the plain rung takes its family's mood, the rung is its valence for the FaceGate ceiling); the calming, gate and course ladders are presentation/transitions.json `ladders`. tags (1-3 meaning tags, the first of the face's own family; the meaning tags are defined per family in `families`: means, the causes they fit and their intensity range), intensity (0-4, how strong the face reads), scope (exclusive to forms or a stage) and reads_as (a blind reading in another family, for art review) follow the vocabulary of `families` and presentation/emotions.json (presentation/README.md 组装模型). Checked by scripts/check_presentation.py.",
   "timing_basis": "项目设计：frame_ticks 逐帧给出时长（tick），与 frames 一一对应。含泪脸 A 帧是泪盈眼眶的停留，B 帧是泪溢出、泪珠顺脸颊流下的短帧：哭喊类 20/10，含泪类 28/12，睡中与虚弱 36/14，发冷 30/12；口水 24/16，哈欠 16/16，睡眠 20/20；激动漏尿流出时三帧各 4（身前尿线的高光逐帧下移），之后 30/10（底部挂着的最后一滴落下）。受惊先张嘴 10 tick，达到可读下限后停在闭嘴帧（hold_last），其余逐帧循环。",
   "families": {
     "neutral": {
@@ -209,6 +209,7 @@
     },
     "closed_smile": {
       "name": ["闭口微笑", "闭着嘴的温和微笑"],
+      "approved": {"card": "face-mouths-r2.22", "rev": "235e928166f18f33252032b6e7dfca095492923f"},
       "kind": "standard",
       "family": "joy",
       "rung": 0.35,
@@ -221,6 +222,7 @@
     },
     "smug": {
       "name": ["得意", "扬眉的得意神情"],
+      "approved": {"card": "face-mouths-r2.34", "rev": "235e928166f18f33252032b6e7dfca095492923f"},
       "kind": "standard",
       "family": "joy",
       "rung": 0.6,
@@ -251,6 +253,7 @@
     },
     "teary": {
       "name": ["含泪", "眼眶含泪、强忍着不哭"],
+      "approved": {"card": "face-mouths-r2.40", "rev": "235e928166f18f33252032b6e7dfca095492923f"},
       "kind": "standard",
       "family": "sad",
       "rung": -0.6,
@@ -265,6 +268,7 @@
       "intensity": 2
     },
     "teary_b": {
+      "approved": {"card": "face-mouths-r2.41", "rev": "235e928166f18f33252032b6e7dfca095492923f"},
       "kind": "standard",
       "frame_of": "teary"
     },
@@ -299,6 +303,7 @@
     },
     "confused_small": {
       "name": ["困惑小嘴", "有点不安的困惑，嘴很小"],
+      "approved": {"card": "face-mouths-r2.23", "rev": "235e928166f18f33252032b6e7dfca095492923f"},
       "kind": "standard",
       "family": "fear",
       "rung": -0.3,
@@ -311,6 +316,7 @@
     },
     "blank_confused": {
       "name": ["困惑白眼", "眼神失焦的茫然困惑"],
+      "approved": {"card": "face-mouths-r2.21", "rev": "235e928166f18f33252032b6e7dfca095492923f"},
       "kind": "standard",
       "family": "fear",
       "rung": 0,
@@ -413,6 +419,7 @@
     },
     "squeezed_frown": {
       "name": ["挤眼哭丧", "挤着眼、嘴角下垂的哭丧脸"],
+      "approved": {"card": "face-mouths-r4.5", "rev": "8a7d7836e80514ef5198123bc6d98989ac04cb2f"},
       "kind": "standard",
       "family": "sad",
       "rung": -0.8,
@@ -427,6 +434,7 @@
       "intensity": 2
     },
     "squeezed_frown_b": {
+      "approved": {"card": "face-mouths-r3.18", "rev": "bbac9da9b0fd9b65e57a37fb79b46c598a372ae5"},
       "kind": "standard",
       "frame_of": "squeezed_frown"
     },
@@ -450,6 +458,7 @@
     },
     "puff": {
       "name": ["闭眼噗咕", "闭眼鼓起脸颊生闷气"],
+      "approved": {"card": "face-mouths-r2.1", "rev": "235e928166f18f33252032b6e7dfca095492923f"},
       "kind": "standard",
       "family": "anger",
       "rung": -0.4,
@@ -469,6 +478,7 @@
     },
     "angry": {
       "name": ["生气", "皱眉瞪眼"],
+      "approved": {"card": "face-mouths-r3.13", "rev": "bbac9da9b0fd9b65e57a37fb79b46c598a372ae5"},
       "kind": "standard",
       "family": "anger",
       "rung": -0.5,
@@ -479,6 +489,7 @@
     },
     "puff_open": {
       "name": ["睁眼噗咕", "睁着眼鼓腮瞪人"],
+      "approved": {"card": "face-mouths-r4.2", "rev": "8a7d7836e80514ef5198123bc6d98989ac04cb2f"},
       "kind": "standard",
       "family": "anger",
       "rung": -0.4,
@@ -490,6 +501,7 @@
     },
     "puff_teary": {
       "name": ["含泪噗咕", "含着泪鼓腮硬撑"],
+      "approved": {"card": "face-mouths-r3.15", "rev": "bbac9da9b0fd9b65e57a37fb79b46c598a372ae5"},
       "kind": "standard",
       "family": "sad",
       "rung": -0.8,
@@ -512,6 +524,7 @@
     },
     "look_down": {
       "name": ["低头困惑", "低头看着下方不知所措"],
+      "approved": {"card": "face-mouths-r3.14", "rev": "bbac9da9b0fd9b65e57a37fb79b46c598a372ae5"},
       "kind": "standard",
       "family": "fear",
       "rung": 0,
@@ -661,6 +674,7 @@
     },
     "dull": {
       "name": ["呆滞半垂", "半垂眼皮的无高光放空，无腮红小平嘴"],
+      "approved": {"card": "face-mouths-r2.26", "rev": "235e928166f18f33252032b6e7dfca095492923f"},
       "kind": "standard",
       "family": "vacant",
       "rung": 0,
@@ -713,6 +727,7 @@
     },
     "endure": {
       "name": ["白眼忍耐", "咬牙忍住、眼睛上翻"],
+      "approved": {"card": "face-mouths-r2.9", "rev": "235e928166f18f33252032b6e7dfca095492923f"},
       "kind": "standard",
       "family": "sad",
       "rung": 0,
@@ -780,6 +795,7 @@
     },
     "down_angry": {
       "name": ["低头生气", "低着头闷闷地生气"],
+      "approved": {"card": "face-mouths-r2.25", "rev": "235e928166f18f33252032b6e7dfca095492923f"},
       "kind": "standard",
       "family": "anger",
       "rung": -0.3,
@@ -867,6 +883,7 @@
     },
     "landing": {
       "name": ["挤眼抿嘴", "落地或用力时挤眼抿嘴"],
+      "approved": {"card": "face-mouths-r2.29", "rev": "235e928166f18f33252032b6e7dfca095492923f"},
       "kind": "standard",
       "family": "sad",
       "rung": 0,
@@ -898,6 +915,7 @@
     },
     "pursed": {
       "name": ["睁眼抿嘴", "睁眼抿嘴，憋着或叼着东西"],
+      "approved": {"card": "face-mouths-r6.1", "rev": "5c7bd32b298288d4532cfc60aa0a63be2755ef55"},
       "kind": "standard",
       "family": "task",
       "rung": 0,
@@ -953,6 +971,7 @@
     },
     "bad_taste_closed": {
       "name": ["难吃闭嘴", "难吃得闭眼闭嘴硬咽"],
+      "approved": {"card": "face-mouths-r3.11", "rev": "bbac9da9b0fd9b65e57a37fb79b46c598a372ae5"},
       "kind": "standard",
       "family": "disgust",
       "rung": 0,
@@ -971,6 +990,7 @@
     },
     "angry_stare": {
       "name": ["不满凝视", "不满地盯着对方"],
+      "approved": {"card": "face-mouths-r2.20", "rev": "235e928166f18f33252032b6e7dfca095492923f"},
       "kind": "standard",
       "family": "anger",
       "rung": -0.5,
@@ -1000,6 +1020,7 @@
     },
     "cold": {
       "name": ["寒冷发颤", "冻得发抖、牙齿打颤"],
+      "approved": {"card": "face-mouths-r2.6", "rev": "235e928166f18f33252032b6e7dfca095492923f"},
       "kind": "standard",
       "family": "body",
       "situation": "cold",
@@ -1022,11 +1043,13 @@
       }
     },
     "cold_b": {
+      "approved": {"card": "face-mouths-r2.7", "rev": "235e928166f18f33252032b6e7dfca095492923f"},
       "kind": "standard",
       "frame_of": "cold"
     },
     "pressed_teary": {
       "name": ["挤脸含泪", "脸被挤压时含泪"],
+      "approved": {"card": "face-mouths-r2.31", "rev": "235e928166f18f33252032b6e7dfca095492923f"},
       "kind": "standard",
       "family": "sad",
       "situation": "held",
@@ -1115,6 +1138,7 @@
     },
     "old_dead": {
       "name": ["闭眼平嘴", "安详死去的遗体脸"],
+      "approved": {"card": "face-mouths-r2.15", "rev": "235e928166f18f33252032b6e7dfca095492923f"},
       "kind": "standard",
       "family": "vacant",
       "situation": "dead",
@@ -1308,6 +1332,7 @@
     },
     "sukkiri_smug": {
       "name": ["潮红得意", "配对后脸红得意"],
+      "approved": {"card": "face-mouths-r2.38", "rev": "235e928166f18f33252032b6e7dfca095492923f"},
       "kind": "standard",
       "family": "joy",
       "situation": "sukkiri",
@@ -1358,6 +1383,7 @@
     },
     "sukkiri_tender": {
       "name": ["温柔满足", "配对后温柔满足"],
+      "approved": {"card": "face-mouths-r2.39", "rev": "235e928166f18f33252032b6e7dfca095492923f"},
       "kind": "standard",
       "family": "joy",
       "situation": "sukkiri",
@@ -1373,6 +1399,7 @@
     },
     "sneer": {
       "name": ["嘲讽", "斜眼嘲讽"],
+      "approved": {"card": "face-mouths-r2.35", "rev": "235e928166f18f33252032b6e7dfca095492923f"},
       "kind": "standard",
       "family": "anger",
       "rung": 0,
@@ -1391,6 +1418,7 @@
     },
     "envy": {
       "name": ["眼红", "嫉妒地盯着"],
+      "approved": {"card": "face-mouths-r2.27", "rev": "235e928166f18f33252032b6e7dfca095492923f"},
       "kind": "standard",
       "family": "anger",
       "rung": 0,
@@ -1401,6 +1429,7 @@
     },
     "hmph": {
       "name": ["撇嘴不理", "撇嘴扭头不理人"],
+      "approved": {"card": "face-mouths-r2.28", "rev": "235e928166f18f33252032b6e7dfca095492923f"},
       "kind": "standard",
       "family": "anger",
       "rung": -0.3,
@@ -1411,6 +1440,7 @@
     },
     "ashamed": {
       "name": ["羞愧", "做错事后的羞愧"],
+      "approved": {"card": "face-mouths-r3.5", "rev": "bbac9da9b0fd9b65e57a37fb79b46c598a372ae5"},
       "kind": "standard",
       "family": "shy",
       "rung": -0.3,
@@ -1458,6 +1488,7 @@
     },
     "thinking": {
       "name": ["思考", "歪着头想事情"],
+      "approved": {"card": "face-mouths-r2.42", "rev": "235e928166f18f33252032b6e7dfca095492923f"},
       "kind": "standard",
       "family": "neutral",
       "rung": 0,
@@ -1468,6 +1499,7 @@
     },
     "shy_peek": {
       "name": ["害羞偷看", "害羞地偷瞄"],
+      "approved": {"card": "face-mouths-r6.4", "rev": "5c7bd32b298288d4532cfc60aa0a63be2755ef55"},
       "kind": "standard",
       "family": "shy",
       "rung": 0,
@@ -1504,6 +1536,7 @@
     },
     "distaste_bleh": {
       "name": ["嫌难吃摇头", "嫌难吃地吐舌摇头"],
+      "approved": {"card": "face-mouths-r3.12", "rev": "bbac9da9b0fd9b65e57a37fb79b46c598a372ae5"},
       "kind": "standard",
       "family": "disgust",
       "rung": 0,
@@ -1522,6 +1555,7 @@
     },
     "distaste": {
       "name": ["轻度嫌弃", "微微嫌弃"],
+      "approved": {"card": "face-mouths-r2.24", "rev": "235e928166f18f33252032b6e7dfca095492923f"},
       "kind": "standard",
       "family": "disgust",
       "rung": 0,
@@ -1540,6 +1574,7 @@
     },
     "frozen": {
       "name": ["冻僵", "冻僵定格"],
+      "approved": {"card": "face-mouths-r2.8", "rev": "235e928166f18f33252032b6e7dfca095492923f"},
       "kind": "standard",
       "family": "body",
       "situation": "stiff",
@@ -1600,6 +1635,7 @@
     },
     "mouth_full": {
       "name": ["含食鼓腮", "平静睁眼配单侧鼓腮圆弧平嘴，嘴里含满食物"],
+      "approved": {"card": "face-mouths-r4.6", "rev": "8a7d7836e80514ef5198123bc6d98989ac04cb2f"},
       "kind": "standard",
       "family": "task",
       "rung": 0,
@@ -1610,6 +1646,7 @@
     },
     "mouth_full_worried": {
       "name": ["焦急含食", "瞪大眼、眉心抬高，含着孩子或食物逃跑时嘴角绷紧下垂"],
+      "approved": {"card": "face-mouths-r6.3", "rev": "5c7bd32b298288d4532cfc60aa0a63be2755ef55"},
       "kind": "standard",
       "family": "task",
       "rung": 0,
@@ -1621,6 +1658,7 @@
     },
     "crooked_sneer": {
       "name": ["歪嘴冷笑", "斜眼睨人，单侧嘴角上挑，带着挑衅的轻蔑"],
+      "approved": {"card": "wp-face-bandit.1", "rev": "ebfcb7055525cddd9493da33ba8d19bbcc40cd05"},
       "kind": "standard",
       "family": "anger",
       "rung": 0,
@@ -1633,6 +1671,7 @@
     },
     "snarl": {
       "name": ["怒目低吼", "压低眼角逼视，嘴角扯向一侧，低吼威吓"],
+      "approved": {"card": "wp-face-bandit.2", "rev": "ebfcb7055525cddd9493da33ba8d19bbcc40cd05"},
       "kind": "standard",
       "family": "anger",
       "rung": -0.3,
@@ -1646,6 +1685,7 @@
     },
     "braced_glare": {
       "name": ["强撑凶相", "瞪眼强装凶悍，绷紧的嘴唇在一侧微微打颤"],
+      "approved": {"card": "wp-face-bandit.3", "rev": "c2c4830e1e99647c42126c35a976cea73de48ce5"},
       "kind": "standard",
       "family": "anger",
       "rung": -0.2,
@@ -1656,12 +1696,14 @@
       "intensity": 2
     },
     "afraid_b": {
+      "approved": {"card": "face-mouths-r4.4", "rev": "8a7d7836e80514ef5198123bc6d98989ac04cb2f"},
       "kind": "derived",
       "frame_of": "afraid",
       "builder": "standards/yukkuri-library/expressions/derived/faces.py"
     },
     "squeezed_sob": {
       "name": ["挤眼抽泣", "挤眼落泪，张嘴抽泣"],
+      "approved": {"card": "face-mouths-r4.10", "rev": "8a7d7836e80514ef5198123bc6d98989ac04cb2f"},
       "kind": "derived",
       "family": "sad",
       "rung": -0.8,
@@ -1672,6 +1714,7 @@
     },
     "afraid": {
       "name": ["害怕", "受惊张嘴，随后闭嘴发颤"],
+      "approved": {"card": "face-afraid-r7.2", "rev": "9ce64dc160087a1ae6130740ee7f5e185fc067d9"},
       "frame_ticks": [10, 10],
       "hold_last": true,
       "open_mouth": true,
@@ -1713,6 +1756,7 @@
     },
     "sad": {
       "name": ["伤心", "垂下眼睑，嘴角微垂，无泪"],
+      "approved": {"card": "face-mouths-r3.19", "rev": "bbac9da9b0fd9b65e57a37fb79b46c598a372ae5"},
       "kind": "derived",
       "family": "sad",
       "rung": 0,
@@ -1981,6 +2025,7 @@
     },
     "remains_frozen": {
       "name": ["冻死遗骸", "冻死的遗骸"],
+      "approved": {"card": "face-mouths-r4.8", "rev": "8a7d7836e80514ef5198123bc6d98989ac04cb2f"},
       "kind": "corpse",
       "family": "vacant",
       "situation": "dead",
