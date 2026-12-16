@@ -171,7 +171,7 @@
 
 - 主线冒烟偶发：未做。`treasure_bully` 2/3；`arc_lie` 约 1/3（已知 46）；`pred_tease_pin` 偶发按住落空（已知 45）；`afloat_family_ashore`；均为主线既有，待查。
 
-- 选脸遗留（`hat_sever_cold`）：`doll_snatch`、`hat_sever_freeze`、`family_flight_*`、`need_tell` 已修（冒烟通过）。`hat_sever_cold` 仍败（main 同败）：求情手足在帽上（`driven out sibling stepin skipped reason=aboard`），验证“上前求情”不成立，与选脸无关；要么场景把手足摆在岸上，要么验证认可在船上的手足。
+- 选脸遗留（`hat_sever_cold`）：部分接入。`doll_snatch`、`hat_sever_freeze`、`family_flight_*`、`need_tell` 已修（冒烟通过）。`hat_sever_cold` 仍败（main 同败）：求情手足在帽上（`driven out sibling stepin skipped reason=aboard`），验证“上前求情”不成立，与选脸无关；要么场景把手足摆在岸上，要么验证认可在船上的手足。
 
 - 台词仲裁（`lead_walk`、`arc_lie`、`rule_song_sneak` 偶发）：未做。暂停分支 `wp-arb-a1-speech`：每句台词只有一个明确结局、被拒或推迟都留日志；设计在本机 `.local/refactor/designs/arbitration-1215.md`。挡住当前模块时再接。
 
