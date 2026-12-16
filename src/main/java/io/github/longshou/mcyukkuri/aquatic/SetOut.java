@@ -35,6 +35,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -85,7 +86,8 @@ final class SetOut implements Intent, FamilyRendezvous {
     private final Set<UUID> toldStay = new HashSet<>();
     /** The far shores she already walked to this setting out (the berth was still none there): not chosen again. */
     private final Set<BlockPos> shores = new HashSet<>();
-    private int calls;
+    /** End of the one bounded boarding wait afloat, or zero before she starts waiting aboard. */
+    private long boardWaitUntil;
     /** End of the one gather call, or zero when no gather wait is running. */
     private long gatherUntil;
     /** The young the shared family call runs for now, or null when no call does. */
@@ -139,27 +141,42 @@ final class SetOut implements Intent, FamilyRendezvous {
 
     @Override public boolean satisfied() {
         var hat = AquaticLife.hat(owner);
-        return AquaticLife.afloat(hat) && hat.settled(owner) && AquaticLife.carried(owner) == null
-                && AquaticLife.young(owner).stream().allMatch(y -> hat.settled(y) || staying(y) != null)
-                && AquaticLife.young(owner).stream().noneMatch(y -> expecting(y, hat))
-                // the count aboard is part of setting out: a child she cannot account for is dealt with before she goes
-                && countedAboard;
+        if (!AquaticLife.afloat(hat) || !hat.settled(owner) || AquaticLife.carried(owner) != null || !countedAboard) return false;
+        var awaited = awaitedYoung(hat);
+        return awaited.stream().allMatch(y -> hat.settled(y) || staying(y) != null)
+                && awaited.stream().noneMatch(y -> expecting(y, hat));
+    }
+
+    /** Her young she perceives now or remembers being nearby, omitting any already left for good or confirmed at home
+     *  (shared perception layer + headcount; never an unperceived far-away child). */
+    private List<YukkuriEntity> awaitedYoung(PlacedHatEntity hat) {
+        var headcount = owner.family().headcount();
+        var seen = new LinkedHashSet<YukkuriEntity>();
+        for (var y : AquaticLife.young(owner))
+            if (AquaticLife.aboard(y, hat) || headcount.awareNear(y, AquaticLife.FAMILY_RANGE) && !settledAway(headcount, y)) seen.add(y);
+        for (var y : headcount.perceivedNear(AquaticLife.FAMILY_RANGE))
+            if (AquaticLife.aboard(y, hat) || !settledAway(headcount, y)) seen.add(y);
+        return List.copyOf(seen);
+    }
+
+    /** Already accounted for elsewhere by her headcount (left for good or confirmed at home): no longer awaited on this departure. */
+    private static boolean settledAway(Headcount headcount, YukkuriEntity y) {
+        var account = headcount.account(y.getUUID());
+        return account == Headcount.Account.LEFT_FINAL || account == Headcount.Account.HOME;
     }
 
     /** Why this young stays ashore now, or null. */
     private String staying(YukkuriEntity y) {
-        if (tagsAlong(y)) return null;
         // a young that sails and chose its own hat alongside is on the water beside her, not left: she sees it paddling
         var hat = AquaticLife.hat(owner);
         if (hat != null && Convoy.alongside(y, hat)) return "convoy";
         var own = ownReason(y);
         if (own != null) return own;
-        return y.life().isSleeping() ? "asleep" : y.isInWaterOrBubble() ? "in_water" : excused.get(y.getUUID());
-    }
-
-    /** A newborn baby that stays with its parents rides with her (a carry, not a gather). */
-    private static boolean tagsAlong(YukkuriEntity y) {
-        return y.family().stage() == FamilyLife.Stage.BABY && y.childhood().isNewborn() && y.childhood().shouldStayWithParents();
+        if (Senses.sees(owner, y) || owner.family().headcount().counted(y.getUUID())) {
+            if (y.life().isSleeping()) return "asleep";
+            if (y.isInWaterOrBubble()) return "in_water";
+        }
+        return excused.get(y.getUUID());
     }
 
     /** The reasons that are hers: her own hull and load rule and what she decided or recorded herself, none read from the state of a
@@ -188,7 +205,8 @@ final class SetOut implements Intent, FamilyRendezvous {
         // one she decided to go and find stays where it is until she does; one she left on purpose is not gathered again
         if (headcount.seeking(y.getUUID())) return "searching";
         var account = headcount.account(y.getUUID());
-        return account == Headcount.Account.LEFT_RETURN || account == Headcount.Account.LEFT_FINAL ? "left" : null;
+        return account == Headcount.Account.HOME ? "at_home"
+                : account == Headcount.Account.LEFT_RETURN || account == Headcount.Account.LEFT_FINAL ? "left" : null;
     }
 
     /** She stands on safe dry ground in fair weather while a child she left meaning to return for is away across the water, and her
@@ -202,10 +220,9 @@ final class SetOut implements Intent, FamilyRendezvous {
         return all.contains(y) && !away.contains(y) && !AquaticGoal.hullTakes(owner, all);
     }
 
-    /** A young she sees getting ready to convoy, within the bounded wait that starts when she first sees one (her count comes from what
-     *  she sees: her own sight, or a sighting her headcount still holds). */
+    /** A young she sees or remembers getting ready to convoy, within the bounded wait that starts when she first sees one. */
     private boolean expecting(YukkuriEntity y, PlacedHatEntity hat) {
-        if (!Convoy.preparing(y, hat) || !Senses.sees(owner, y) && !owner.family().headcount().counted(y.getUUID())) return false;
+        if (!Convoy.preparing(y, hat) || !owner.family().headcount().awareNear(y, AquaticLife.FAMILY_RANGE)) return false;
         long now = owner.level().getGameTime();
         if (convoyUntil == 0) convoyUntil = now + WAIT_YOUNG;
         return now < convoyUntil;
@@ -222,10 +239,10 @@ final class SetOut implements Intent, FamilyRendezvous {
         headcount.refresh();
         // a child she knows why it is not coming from her own hull rule and memory is not a missing one; a child asleep or in the water
         // she has seen is counted anyway, and one she has not seen is not read
-        var known = owner.level().getEntitiesOfClass(YukkuriEntity.class, owner.getBoundingBox().inflate(AquaticLife.FAMILY_RANGE),
-                y -> y.isAlive() && owner.family().caresFor(y) && !tagsAlong(y) && (ownReason(y) != null || excused.containsKey(y.getUUID()))).stream()
-                .map(YukkuriEntity::getUUID).toList();
-        var due = headcount.atDeparture(known::contains);
+        var knownLocal = new HashSet<UUID>();
+        for (var y : awaitedYoung(AquaticLife.hat(owner)))
+            if (ownReason(y) != null) knownLocal.add(y.getUUID());
+        var due = headcount.atDeparture(id -> headcount.seeking(id) || excused.containsKey(id) || toldStay.contains(id) || knownLocal.contains(id));
         if (due == null) return null;
         counts++;
         return List.of(() -> new Step.Sub(new Count(owner, due.child(), due.basis(), pressure)));
@@ -246,7 +263,7 @@ final class SetOut implements Intent, FamilyRendezvous {
         if (result != IntentRunner.Result.DONE) return;
         var hat = AquaticLife.hat(owner);
         var stayed = new LinkedHashMap<UUID, String>();
-        var young = AquaticLife.young(owner);
+        var young = awaitedYoung(hat);
         for (var y : young) if (!AquaticLife.aboard(y, hat)) stayed.put(y.getUUID(), String.valueOf(staying(y)));
         GameplayLog.event(owner, "aquatic", "set_out complete hat={} aboard={}/{} children={}", hat.getUUID(), young.size() - stayed.size(),
                 young.size(), young.stream().filter(y -> !stayed.containsKey(y.getUUID())).map(YukkuriEntity::getUUID).toList());
@@ -357,12 +374,30 @@ final class SetOut implements Intent, FamilyRendezvous {
         if (!countedAboard) {
             var count = checkpoint();
             if (count != null) return count;
+            if (owner.family().headcount().seekingAny()) return null;
             countedAboard = true;
+            if (satisfied()) return List.of(() -> new Step.Wait(() -> true, 1, null));
         }
-        // a second call means the first went unanswered: those not aboard by now stay
-        if (calls++ > 0) for (var y : AquaticLife.young(owner))
+        long now = owner.level().getGameTime();
+        if (boardWaitUntil == 0) boardWaitUntil = now + WAIT_YOUNG;
+        if (now < boardWaitUntil) {
+            long left = Math.max(1, boardWaitUntil - now);
+            return List.of(() -> new Step.Wait(() -> satisfied() || !dependentAshore(hat).isEmpty()
+                    || owner.level().getGameTime() >= boardWaitUntil, (int) left + 20, Behaviors.BOAT_DRIFT));
+        }
+        // The boarding wait elapsed: if a remembered nearby child dropped out of sight, count it once before setting out.
+        var count = checkpoint();
+        if (count != null) return count;
+        if (owner.family().headcount().seekingAny()) return null;
+        var awaited = awaitedYoung(hat);
+        for (var y : awaited)
             if (!AquaticLife.aboard(y, hat) && staying(y) == null) excused.put(y.getUUID(), "did_not_board");
-        return List.of(() -> new Step.Wait(() -> satisfied() || !dependentAshore(hat).isEmpty(), WAIT_YOUNG, Behaviors.BOAT_DRIFT));
+        if (awaited.stream().anyMatch(y -> expecting(y, hat))) {
+            long left = Math.max(1, convoyUntil - now);
+            return List.of(() -> new Step.Wait(() -> satisfied() || owner.level().getGameTime() >= convoyUntil,
+                    (int) left + 20, Behaviors.BOAT_DRIFT));
+        }
+        return List.of(() -> new Step.Wait(this::satisfied, 60, Behaviors.BOAT_DRIFT));
     }
 
     /** A careful parent (clever, timid) hesitates before she takes the last child aboard when her read of the hull with it is just under
@@ -536,7 +571,9 @@ final class SetOut implements Intent, FamilyRendezvous {
 
     /** Her nearest young ashore that cannot get aboard by itself: it cannot hop, or its own hop aboard just failed. */
     private List<YukkuriEntity> dependentAshore(PlacedHatEntity hat) {
-        return AquaticLife.young(owner).stream().filter(y -> (!AquaticLife.jumper(y) || Drive.failed(y, "board_parent"))
+        var headcount = owner.family().headcount();
+        return AquaticLife.young(owner).stream().filter(y -> (hat == null || headcount.awareNear(y, AquaticLife.FAMILY_RANGE))
+                && (!AquaticLife.jumper(y) || Drive.failed(y, "board_parent"))
                 && AquaticLife.ashore(y) && staying(y) == null && !AquaticLife.aboard(y, hat)).toList();
     }
 

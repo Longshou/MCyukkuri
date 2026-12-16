@@ -166,6 +166,7 @@ final class Count implements Intent {
             // stands where she is and calls on; the next decision cannot be a wait again
             case WAIT -> call(headcount().lastSeen(target), decision.waitTicks(), Stage.DECIDE);
             case SEARCH -> {
+                if (headcount().lastSeen(target) == null) yield leaveBehind();
                 headcount().seek(target);
                 yield afloat() ? done() : search();
             }

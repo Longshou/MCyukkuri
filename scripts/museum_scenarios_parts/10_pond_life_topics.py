@@ -839,8 +839,8 @@ def _headcount_households(window):
             return f'{parent}: walked to look for a child she decided to wait for or leave'
         if re.search(head + r'reopened child=' + kid, window):
             return f'{parent}: the account of the far child was reopened with no evidence from it'
-        if len(re.findall(r'\[aquatic\][^\n]*uuid=' + owner + r' [^\n]* set_out complete', window)) > 1:
-            return f'{parent}: set out more than once'
+        if len(re.findall(r'\[aquatic\][^\n]*uuid=' + owner + r' [^\n]* set_out complete', window)) != 1:
+            return f'{parent}: departure must settle once'
         if len(re.findall(r'\[family\][^\n]*uuid=' + owner + r' [^\n]* carry lift started[^\n]*purpose=RETRIEVE', window)) > 1:
             return f'{parent}: carried a child home more than once'
     owner = _uuid_text(sid, 'c')
@@ -848,6 +848,10 @@ def _headcount_households(window):
         return 'c: no tally of three expected, two perceived, counting one'
     if re.search(r'\[family\][^\n]*uuid=' + owner + r' [^\n]* headcount noticed [^\n]*basis=departure', window):
         return 'c: noticed a gap in a family she cannot count'
+    if len(re.findall(r'\[aquatic\][^\n]*uuid=' + owner + r' [^\n]* set_out complete', window)) != 1:
+        return 'c: departure must settle once'
+    if len(re.findall(r'\[family\][^\n]*uuid=' + owner + r' [^\n]* carry lift started[^\n]*purpose=RETRIEVE', window)) > 1:
+        return 'c: carried a child home more than once'
     return None
 
 
@@ -883,7 +887,7 @@ pond('hat_headcount', '出航前清点：少了一个，等、找还是放弃', 
      smoke=dict(ticks=6000,
                 expect=[rf'\[family\][^\n]*uuid={_uuid_text("hat_headcount", who)} [^\n]* headcount noticed missing=\[[^\]]*{_uuid_text("hat_headcount", kid)}[^\]]*\] basis=departure'
                         for who, kid in (('a', 'a2'), ('b', 'b2'))]
-                       + [rf'\[aquatic\][^\n]*uuid={_uuid_text("hat_headcount", who)} [^\n]* set_out complete' for who in ('a', 'b')],
+                       + [rf'\[aquatic\][^\n]*uuid={_uuid_text("hat_headcount", who)} [^\n]* set_out complete' for who in ('a', 'b', 'c')],
                 forbid=[r'\[body\][^\n]* invariant\b', r'\[needs\][^\n]* starvation damage accepted=true',
                         rf'\[family\][^\n]*uuid={_uuid_text("hat_headcount", "c")} [^\n]* headcount noticed [^\n]*basis=departure'],
                 verify=_headcount_households,

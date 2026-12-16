@@ -106,7 +106,8 @@ public final class AquaticLife {
         var kept = YOUNG.get(parent);
         if (kept != null && kept.tick() == now) return kept.list();
         var out = new ArrayList<>(parent.level().getEntitiesOfClass(YukkuriEntity.class, parent.getBoundingBox().inflate(FAMILY_RANGE),
-                y -> y != parent && y.isAlive() && !y.family().adult() && parent.family().careParentOf(y)));
+                y -> y != parent && y.isAlive() && !y.family().adult() && parent.family().careParentOf(y)
+                        && parent.distanceToSqr(y) <= FAMILY_RANGE * FAMILY_RANGE));
         out.sort(Comparator.comparingDouble(parent::distanceToSqr));
         var list = List.copyOf(out);
         YOUNG.put(parent, new Young(now, list));

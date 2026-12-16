@@ -1,8 +1,10 @@
 package io.github.longshou.mcyukkuri.family;
 
+import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.family.HeadcountMath.Choice;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
+import io.github.longshou.mcyukkuri.perception.CompanionMemory;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
@@ -347,16 +349,45 @@ public final class Headcount {
         return kid == null ? Account.NONE : kid.account;
     }
 
-    /** Where she last saw or heard it, or null. */
+    /** Where she last saw or heard it (headcount memory, else shared {@link CompanionMemory}), or null. */
     public BlockPos lastSeen(UUID id) {
         var kid = kids.get(id);
-        return kid == null ? null : kid.seen;
+        if (kid != null && kid.seen != null) return kid.seen;
+        for (var entry : body().component(YukkuriComponents.COMPANION_MEMORY).all(CompanionMemory.Relation.CHILD))
+            if (entry.id().equals(id)) return BlockPos.containing(entry.lastPos());
+        return null;
+    }
+
+    /** Whether she perceives this child now (contact, sight, paddling alongside) or remembers it nearby (within her headcount grace
+     *  or shared {@link CompanionMemory} within {@code nearRange} blocks of where she last saw it; never reads an unseen live position). */
+    public boolean awareNear(YukkuriEntity child, double nearRange) {
+        var e = body();
+        if (contact(e, child) || Senses.sees(e, child) || paddlingAlong(e, child)) return true;
+        if (counted(child.getUUID(), now())) return true;
+        double rangeSq = nearRange * nearRange;
+        for (var entry : e.component(YukkuriComponents.COMPANION_MEMORY).all(CompanionMemory.Relation.CHILD))
+            if (entry.id().equals(child.getUUID())) return e.position().distanceToSqr(entry.lastPos()) <= rangeSq;
+        return false;
+    }
+
+    /** Her alive loaded dependents she perceives now or remembers being within {@code nearRange} blocks of her, without scanning unseen
+     *  children in the world. */
+    public List<YukkuriEntity> perceivedNear(double nearRange) {
+        var out = new ArrayList<YukkuriEntity>();
+        for (var child : dependents()) if (awareNear(child, nearRange)) out.add(child);
+        return out;
     }
 
     /** Whether she decided to go and find this child. */
     public boolean seeking(UUID id) {
         var kid = kids.get(id);
         return kid != null && kid.seek;
+    }
+
+    /** Whether she has already decided to go and find at least one child. */
+    public boolean seekingAny() {
+        for (var kid : kids.values()) if (kid.seek) return true;
+        return false;
     }
 
     /** Whether this child is one she keeps with her: at her side while counted, or left on purpose (nobody else carries it home). */
