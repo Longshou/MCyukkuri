@@ -1326,9 +1326,8 @@ public final class YukkuriSocial implements MotorOwner {
             toyContact++;
             toyUnreachable = 0;
             if (toyPushWait <= 0 && !toy.isMovingAwayFast(entity)) {
-                Vec3 dir = chooseToyPushDirection(toy);
-                if (dir == null) { stop(); return; }
-                entity.motor().run(this, new NudgeToy(toy, () -> applyToyPush(toy, dir)));
+                if (chooseToyPushDirection(toy) == null
+                        || !entity.motor().run(this, new NudgeToy(toy, () -> applyToyPush(toy)))) stop();
             } else {
                 SurfaceApproach.halt(entity);
             }
@@ -1357,11 +1356,10 @@ public final class YukkuriSocial implements MotorOwner {
         }
     }
 
-    private boolean applyToyPush(RollingToyEntity toy, Vec3 planned) {
+    private boolean applyToyPush(RollingToyEntity toy) {
         if (!toy.isAlive() || toy.level() != entity.level() || toy.isInWaterOrBubble()) return false;
-        if (!entity.life().spendEnergy(1)) { stop(); return false; }
         Vec3 dir = chooseToyPushDirection(toy);
-        if (dir == null) dir = planned;
+        if (dir == null || !entity.life().spendEnergy(1)) return false;
         double speed = RollingToyPhysics.yukkuriPushSpeed(
                 BodyAbility.of(entity).walkSpeed(), entity.species().traits().might(),
                 entity.growthScale() * entity.getScale(), toy.kind());
@@ -1376,6 +1374,7 @@ public final class YukkuriSocial implements MotorOwner {
 
     /** Picks a clear dry direction for the ball: straight away when open, otherwise the clearest lane away from walls and own body. */
     private Vec3 chooseToyPushDirection(RollingToyEntity toy) {
+        if (Senses.sight(entity, toy, Cue.Need.PLAY) != Sight.Line.CLEAR) return null;
         Vec3 away = toy.position().subtract(entity.position()).multiply(1, 0, 1);
         away = away.lengthSqr() < 1e-4 ? Vec3.directionFromRotation(0, entity.yBodyRot) : away.normalize();
         if (toyRunwayClear(toy, away) >= 1.4) return away;

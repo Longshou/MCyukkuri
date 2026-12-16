@@ -1230,9 +1230,9 @@ _smoke('park_tube', 1800, [
 next(s for s in S if s.id == 'park_tube').smoke.update(verify=_park_tube_verify)
 _smoke('park_rolling_toys', 1400, [
     rf'uuid={_uuid_text("park_rolling_toys", "toy_playful_a")} [^\n]*toy session started [^\n]*yarn_ball\b',
-    rf'uuid={_uuid_text("park_rolling_toys", "toy_playful_a")} [^\n]*toy session stopped [^\n]*touches=[2-9]\d*\b',
+    rf'uuid={_uuid_text("park_rolling_toys", "toy_playful_a")} [^\n]*toy session stopped [^\n]*touches=(?:[2-9]|\d{{2,}})\b',
     rf'uuid={_uuid_text("park_rolling_toys", "toy_playful_b")} [^\n]*toy session started [^\n]*glass_marble\b',
-    rf'uuid={_uuid_text("park_rolling_toys", "toy_playful_b")} [^\n]*toy session stopped [^\n]*touches=[2-9]\d*\b',
+    rf'uuid={_uuid_text("park_rolling_toys", "toy_playful_b")} [^\n]*toy session stopped [^\n]*touches=(?:[2-9]|\d{{2,}})\b',
     r'rolling toy rolled item=[^\s]*yarn_ball by=yukkuri surface=ICE\b',
     r'rolling toy rolled item=[^\s]*glass_marble by=yukkuri surface=SOFT\b',
 ], forbid=[

@@ -69,7 +69,10 @@ public final class RollingToyEntity extends Entity {
     private final Quaternionf prevRoll = new Quaternionf();
     private final Quaternionf currRoll = new Quaternionf();
 
-    public RollingToyEntity(EntityType<? extends RollingToyEntity> type, Level level) { super(type, level); }
+    public RollingToyEntity(EntityType<? extends RollingToyEntity> type, Level level) {
+        super(type, level);
+        blocksBuilding = true;
+    }
 
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder) { builder.define(TOY, ItemStack.EMPTY); }
 
@@ -163,7 +166,10 @@ public final class RollingToyEntity extends Entity {
         var stack = toy().copy();
         if (stack.isEmpty()) return false;
         var item = stack.getItem();
-        if (!player.getInventory().add(stack)) return false;
+        var inventory = player.getInventory();
+        // Creative Inventory.add reports success even when it deletes an item that did not fit.
+        if (player.hasInfiniteMaterials() && inventory.getFreeSlot() < 0 && inventory.getSlotWithRemainingSpace(stack) < 0) return false;
+        if (!inventory.add(stack)) return false;
         var at = position();
         finishRoll("picked_up");
         discard();
@@ -356,8 +362,9 @@ public final class RollingToyEntity extends Entity {
             move(MoverType.SELF, new Vec3(contact.nx() * sep, 0, contact.nz() * sep));
 
             if (body instanceof Player player) {
-                if (now >= bumpCooldown.getOrDefault(player.getUUID(), 0L)) {
-                    Vec3 known = player.getKnownMovement();
+                Vec3 known = player.getKnownMovement();
+                if (known.x * contact.nx() + known.z * contact.nz() > 0
+                        && now >= bumpCooldown.getOrDefault(player.getUUID(), 0L)) {
                     var dir = RollingToyPhysics.pushDirection(contact.nx(), contact.nz(), known.x, known.z);
                     double speed = RollingToyPhysics.playerBumpSpeed(known.horizontalDistance(), kind());
                     push(player, "player", new Vec3(dir.x(), 0, dir.z()), speed);
@@ -450,6 +457,7 @@ public final class RollingToyEntity extends Entity {
         if (entity == null) return null;
         entity.setPos(at.x, at.y, at.z);
         entity.toy(stack.copyWithCount(1));
+        if (!level.getWorldBorder().isWithinBounds(entity.getBoundingBox()) || !level.noCollision(entity)) return null;
         if (velocity != null && velocity.lengthSqr() > 1e-8) {
             var clamped = RollingToyPhysics.clampSpeed(velocity.x, velocity.z);
             entity.setDeltaMovement(clamped.x(), Mth.clamp(velocity.y, -0.5, 0.35), clamped.z());
