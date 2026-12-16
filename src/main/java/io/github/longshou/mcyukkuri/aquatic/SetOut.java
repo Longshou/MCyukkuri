@@ -239,9 +239,12 @@ final class SetOut implements Intent, FamilyRendezvous {
                 && Drive.running(y, AquaticGoal.DOMAIN) instanceof Follow f && f.boardsOn(hat);
     }
 
-    /** A young she perceives now getting ready to convoy, within the bounded wait that starts when she first sees one. */
+    /** A young she perceives preparing its own hat, or recently heard announce its convoy call for this hull, within one bounded wait. */
     private boolean expecting(YukkuriEntity y, PlacedHatEntity hat) {
-        if (!owner.family().headcount().perceivesNow(y) || !Convoy.preparing(y, hat)) return false;
+        var headcount = owner.family().headcount();
+        boolean perceived = headcount.perceivesNow(y);
+        if (perceived && Convoy.alongside(y, hat)) return false;
+        if (!(perceived && Convoy.preparing(y, hat)) && !headcount.heardConvoyFor(y.getUUID(), hat.getUUID())) return false;
         long now = owner.level().getGameTime();
         if (convoyUntil == 0) convoyUntil = now + WAIT_YOUNG;
         return now < convoyUntil;

@@ -69,9 +69,12 @@ public final class Headcount {
         boolean apart;
         /** Where she told this unaccounted child to stay on the bank during a ferry trip (transient), or null. */
         BlockPos toldStayAt;
+        /** Her hat UUID when she last heard this child call out that it is convoying on its own hat, and when (transient). */
+        UUID convoyHat;
+        long convoyAt = -1;
     }
 
-    private static final int MAX = 16, SEEN_NOW = 12, CRY_KEPT = 900;
+    private static final int MAX = 16, SEEN_NOW = 12, CRY_KEPT = 900, CONVOY_HEARD = 600;
     /** Squared distance from where she left a child beyond which she has gone away from it (well past "at her side"). */
     private static final int APART_SQ = 8 * 8;
     /** How long after leaving a child her full hull refused she waits before she sets out for the same refusal again (ticks). */
@@ -192,7 +195,7 @@ public final class Headcount {
         }
         // it rides her hull (or her): only when every expected dependent is aboard with it has the hull carried it with the whole
         // family (ridden while a sibling waits elsewhere, or while another has not boarded yet, the hull-full refusal still stands)
-        if (contact) kid.toldStayAt = null;
+        if (contact) { kid.toldStayAt = null; kid.convoyHat = null; }
         if (contact && e.isPassenger()) {
             if (allExpectedAboard) kid.fullSize = 0;
             kid.lefts = 0;
@@ -414,6 +417,23 @@ public final class Headcount {
                 && body().blockPosition().distSqr(kid.toldStayAt) <= APART_SQ;
     }
 
+    /** She heard this child announce it is preparing its own hat to convoy alongside {@code hatId} (via {@link Senses}; hearing counts as seeing). */
+    public void heardConvoy(YukkuriEntity child, UUID hatId) {
+        long now = now();
+        var kid = kid(child.getUUID());
+        kid.seen = child.blockPosition();
+        kid.tick = now;
+        kid.near = true;
+        kid.convoyHat = hatId;
+        kid.convoyAt = now;
+    }
+
+    /** Whether she recently heard this child announce it is preparing to convoy alongside {@code hatId}. */
+    public boolean heardConvoyFor(UUID id, UUID hatId) {
+        var kid = kids.get(id);
+        return kid != null && hatId.equals(kid.convoyHat) && kid.convoyAt >= 0 && now() - kid.convoyAt <= CONVOY_HEARD;
+    }
+
     /** Whether she decided to go and find this child. */
     public boolean seeking(UUID id) {
         var kid = kids.get(id);
@@ -463,6 +483,7 @@ public final class Headcount {
         kid.seek = !atHome;
         kid.cryAt = -1;
         kid.toldStayAt = null;
+        kid.convoyHat = null;
         GameplayLog.event(body(), "family", "headcount settled child={} how={} at={}", id, atHome ? "at_home" : "answered", at);
     }
 
@@ -476,6 +497,7 @@ public final class Headcount {
         kid.seek = false;
         kid.cryAt = -1;
         kid.toldStayAt = null;
+        kid.convoyHat = null;
         if ("hull_full".equals(reason)) {
             kid.fullSize = size;
             kid.lefts++;
@@ -498,6 +520,7 @@ public final class Headcount {
         kid.tried = 0;
         kid.seek = false;
         kid.toldStayAt = null;
+        kid.convoyHat = null;
         GameplayLog.event(body(), "family", "headcount settled child={} how=reunited at={}", id, kid.seen);
     }
 
@@ -506,6 +529,7 @@ public final class Headcount {
         kid.tried = 0;
         kid.seek = false;
         kid.toldStayAt = null;
+        kid.convoyHat = null;
         GameplayLog.event(body(), "family", "headcount reopened child={} cause={}", id, cause);
     }
 
