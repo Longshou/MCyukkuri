@@ -50,7 +50,8 @@ import org.joml.Quaternionf;
 public final class RollingToyEntity extends Entity {
     private static final EntityDataAccessor<ItemStack> TOY =
             SynchedEntityData.defineId(RollingToyEntity.class, EntityDataSerializers.ITEM_STACK);
-    private static final int BUMP_COOLDOWN_TICKS = 4;
+    private static final int PLAYER_BUMP_COOLDOWN_TICKS = 5;
+    private static final int LIVING_BUMP_COOLDOWN_TICKS = 14;
 
     private final Map<UUID, Long> bumpCooldown = new HashMap<>();
     private boolean rollActive;
@@ -190,7 +191,10 @@ public final class RollingToyEntity extends Entity {
         rollDistance = 0;
         rollTicks = 0;
         rollStopCause = "friction";
-        if (pusher != null) bumpCooldown.put(pusher.getUUID(), level().getGameTime() + BUMP_COOLDOWN_TICKS);
+        if (pusher != null) {
+            int cd = pusher instanceof Player ? PLAYER_BUMP_COOLDOWN_TICKS : LIVING_BUMP_COOLDOWN_TICKS;
+            bumpCooldown.put(pusher.getUUID(), level().getGameTime() + cd);
+        }
         playPushSound();
         GameplayLog.event(this, "play", "rolling toy pushed item={} by={} pusher={} speed={} surface={} block={} at={}",
                 toy().getItem(), by, pusher == null ? "none" : pusher.getUUID(),
@@ -224,15 +228,15 @@ public final class RollingToyEntity extends Entity {
             return;
         }
 
-        // 1. Gravity or water damping.
+        // 1. Gravity or water damping (always press slightly downward on dry ground so sub-steps preserve onGround()).
         Vec3 vel = getDeltaMovement();
         if (isInWater()) {
             double vy = kind() == ToyKind.YARN_BALL ? Math.min(0.03, vel.y + 0.015) : Math.max(-0.04, vel.y - 0.01);
             vel = new Vec3(vel.x * RollingToyPhysics.WATER_DRAG, vy, vel.z * RollingToyPhysics.WATER_DRAG);
-        } else if (!onGround()) {
-            vel = new Vec3(vel.x * RollingToyPhysics.AIR_DRAG,
-                    Math.max(-0.8, vel.y - RollingToyPhysics.GRAVITY),
-                    vel.z * RollingToyPhysics.AIR_DRAG);
+        } else {
+            double hDrag = onGround() ? 1.0 : RollingToyPhysics.AIR_DRAG;
+            double vy = Math.max(-0.8, vel.y - RollingToyPhysics.GRAVITY);
+            vel = new Vec3(vel.x * hDrag, vy, vel.z * hDrag);
         }
 
         // 2. Sub-stepped movement so the ball stops against blocks and never tunnels through walls or bodies.
@@ -240,29 +244,31 @@ public final class RollingToyEntity extends Entity {
         int steps = RollingToyPhysics.substeps(vel.x, vel.z, kind().radius());
         boolean hitWall = false;
         boolean hitBody = false;
+        boolean grounded = false;
         for (int i = 0; i < steps; i++) {
             double stepX = vel.x / steps;
             double stepY = vel.y / steps;
             double stepZ = vel.z / steps;
             Vec3 before = position();
             move(MoverType.SELF, new Vec3(stepX, stepY, stepZ));
+            if (onGround()) grounded = true;
             Vec3 actual = position().subtract(before);
             boolean blockedX = Math.abs(stepX) > 1e-5 && Math.abs(actual.x - stepX) > 1e-4;
             boolean blockedZ = Math.abs(stepZ) > 1e-5 && Math.abs(actual.z - stepZ) > 1e-4;
             if (blockedX || blockedZ) {
                 var afterWall = RollingToyPhysics.resolveWallHit(vel.x, vel.z, blockedX, blockedZ);
-                vel = new Vec3(afterWall.x(), onGround() ? 0 : vel.y, afterWall.z());
+                vel = new Vec3(afterWall.x(), vel.y, afterWall.z());
                 hitWall = true;
             }
-            if (onGround() && vel.y < 0) vel = new Vec3(vel.x, 0, vel.z);
             setDeltaMovement(vel);
             boolean bodyTouched = resolveEntityContacts();
             vel = getDeltaMovement();
             if (bodyTouched) hitBody = true;
         }
+        if (grounded && vel.y < 0) vel = new Vec3(vel.x, 0, vel.z);
 
         // 3. Ground rolling resistance according to the surface under the ball.
-        if (onGround() && !isInWater()) {
+        if (grounded && !isInWater()) {
             var groundPos = groundPos();
             var state = level().getBlockState(groundPos);
             float vanillaFriction = state.getFriction(level(), groundPos, this);
@@ -274,7 +280,7 @@ public final class RollingToyEntity extends Entity {
             }
             var slowed = RollingToyPhysics.applyGroundFriction(vel.x, vel.z, vanillaFriction, speedFactor, surface, kind());
             vel = new Vec3(slowed.x(), 0, slowed.z());
-        } else if (Math.hypot(vel.x, vel.z) <= RollingToyPhysics.STOP_SPEED && onGround()) {
+        } else if (grounded && Math.hypot(vel.x, vel.z) <= RollingToyPhysics.STOP_SPEED) {
             vel = new Vec3(0, 0, 0);
         }
         setDeltaMovement(vel);
@@ -287,7 +293,7 @@ public final class RollingToyEntity extends Entity {
             rollTicks++;
             if (hitWall) rollStopCause = "wall";
             else if (hitBody) rollStopCause = "body";
-            if (onGround() && vel.horizontalDistance() <= RollingToyPhysics.STOP_SPEED) {
+            if (grounded && vel.horizontalDistance() <= RollingToyPhysics.STOP_SPEED) {
                 setDeltaMovement(0, 0, 0);
                 finishRoll(rollStopCause);
             }
@@ -375,8 +381,10 @@ public final class RollingToyEntity extends Entity {
                 } else if (bodySpeed > 0.015 && vel.horizontalDistance() < 0.08
                         && now >= bumpCooldown.getOrDefault(body.getUUID(), 0L)) {
                     var dir = RollingToyPhysics.pushDirection(contact.nx(), contact.nz(), known.x, known.z);
-                    double bump = Math.clamp(bodySpeed * 1.3 * kind().pushFactor(), 0.12, 0.24);
-                    push(body, "bump", new Vec3(dir.x(), 0, dir.z()), bump);
+                    if (level().noCollision(this, getBoundingBox().move(dir.x() * 0.15, 0.02, dir.z() * 0.15))) {
+                        double bump = Math.clamp(bodySpeed * 1.3 * kind().pushFactor(), 0.12, 0.24);
+                        push(body, "bump", new Vec3(dir.x(), 0, dir.z()), bump);
+                    }
                 }
             }
         }

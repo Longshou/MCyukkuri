@@ -1342,6 +1342,7 @@ public final class YukkuriSocial implements MotorOwner {
         if (dest == null) {
             double beside = (entity.getBbWidth() + toy.getBbWidth()) * .5 + .08;
             dest = SurfaceApproach.beside(entity, toy.position(), beside, at -> true);
+            if (dest == null) dest = SurfaceApproach.beside(entity, toy.position(), beside + .14, at -> true);
         }
         if (dest == null) {
             if (++toyUnreachable >= 20) stop();
@@ -1379,7 +1380,8 @@ public final class YukkuriSocial implements MotorOwner {
         away = away.lengthSqr() < 1e-4 ? Vec3.directionFromRotation(0, entity.yBodyRot) : away.normalize();
         if (toyRunwayClear(toy, away) >= 1.4) return away;
         int sign = (entity.tickCount & 1) == 0 ? 1 : -1;
-        double[] angles = { 0, 35 * sign, -35 * sign, 75 * sign, -75 * sign, 110 * sign, -110 * sign, 145 * sign, -145 * sign };
+        double[] angles = { 0, 35 * sign, -35 * sign, 70 * sign, -70 * sign, 95 * sign, -95 * sign,
+                120 * sign, -120 * sign, 145 * sign, -145 * sign };
         Vec3 best = null;
         double bestClear = 0;
         for (double deg : angles) {
@@ -1392,18 +1394,20 @@ public final class YukkuriSocial implements MotorOwner {
                 best = candidate;
             }
         }
-        return bestClear >= .45 ? best : null;
+        return bestClear >= .30 ? best : null;
     }
 
     private double toyRunwayClear(RollingToyEntity toy, Vec3 dir) {
         var level = entity.level();
-        var bodyBox = entity.getBoundingBox().inflate(toy.radius() * .5);
-        double[] probes = { .45, .9, 1.5, 2.2, 3.0 };
+        Vec3 toSelf = entity.position().subtract(toy.position()).multiply(1, 0, 1);
+        if (toSelf.lengthSqr() > 1e-4 && dir.dot(toSelf.normalize()) > 0.65) return 0;
+        var coreBox = entity.getBoundingBox().deflate(.08);
+        double[] probes = { .30, .65, 1.2, 2.0, 3.0 };
         double clear = 0;
         for (double d : probes) {
             Vec3 at = toy.position().add(dir.scale(d));
             var ballBox = toy.getBoundingBox().move(dir.x * d, .02, dir.z * d);
-            if (!level.noCollision(toy, ballBox) || bodyBox.intersects(ballBox)) break;
+            if (!level.noCollision(toy, ballBox) || coreBox.intersects(ballBox)) break;
             BlockPos cell = BlockPos.containing(at.x, at.y + .05, at.z);
             BlockPos below = BlockPos.containing(at.x, at.y - .15, at.z);
             if (!level.getFluidState(cell).isEmpty() || !level.getFluidState(below).isEmpty()) break;
