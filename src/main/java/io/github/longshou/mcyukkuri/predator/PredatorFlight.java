@@ -19,14 +19,14 @@ final class PredatorFlight {
      *  allowed down to this line and no further (PredatorLife.stillHunting). */
     static final int REST_ENERGY = 15;
     enum Task {
-        NONE, TAKEOFF, CHASE, DIVE, SCAVENGE, RETURN, LAND, PATROL, EAT, FOUND, PERCH, FLAP, BRANCH_HOP, FIRST_FLIGHT, BROOD_FLIGHT, DELIVER, VISIT_YOUNG, SEARCH_YOUNG,
+        NONE, TAKEOFF, CHASE, DIVE, SCAVENGE, RETURN, LAND, PATROL, EAT, FOUND, PERCH, FLAP, BRANCH_HOP, FIRST_FLIGHT, BROOD_FLIGHT, DELIVER, VISIT_YOUNG, CARRY_YOUNG, SEARCH_YOUNG,
         WARN, THREAT_APPROACH, THREAT_DIVE, YIELD_TERRITORY, CLEAR_PAD,
         /** A hungry hunter too spent to pounce walks slowly on the ground looking for prey or fresh remains, one leg to a nearby spot (a slow leg may outlast the task clock). */
         PROWL;
 
         boolean needsLanding(double energy) {
             return energy < REST_ENERGY && switch (this) {
-                case TAKEOFF, CHASE, DIVE, SCAVENGE, RETURN, PATROL, BROOD_FLIGHT, DELIVER, VISIT_YOUNG, SEARCH_YOUNG,
+                case TAKEOFF, CHASE, DIVE, SCAVENGE, RETURN, PATROL, BROOD_FLIGHT, DELIVER, VISIT_YOUNG, CARRY_YOUNG, SEARCH_YOUNG,
                         THREAT_APPROACH, THREAT_DIVE, CLEAR_PAD -> true;
                 default -> false;
             };
@@ -54,6 +54,19 @@ final class PredatorFlight {
         // An early failure waits out this attempt. A timed-out attempt gives the same route a full pause.
         int wait = Task.VISIT_YOUNG.timedOut(elapsed) ? OTHER_TASK_LIMIT : OTHER_TASK_LIMIT - elapsed + 1;
         return now + wait;
+    }
+
+    /** Ticks a parent lingers beside a calmed fallen chick before lifting it home: personality shapes timing
+     *  (more attached lifts sooner, more self-controlled lingers longer), never whether it happens (20..80 ticks). */
+    static int carryDelay(int attachment, int selfControl) {
+        double urgency = Math.clamp(attachment, 0, 100) / 100.0;
+        double patience = Math.clamp(selfControl, 0, 100) / 100.0;
+        return (int) Math.round(20 + 60 * Math.clamp(.5 * (1 - urgency) + .5 * patience, 0, 1));
+    }
+
+    /** Highest Y needed by a body standing at {@code feetY}, including any headwear taller than the body itself. */
+    static double headroomTop(double feetY, double bodyHeight, double headHeight) {
+        return feetY + Math.max(bodyHeight, headHeight);
     }
 
     /** The horizontal heading that seeds a pull-out arc: prefer the recorded stoop approach heading so braking or

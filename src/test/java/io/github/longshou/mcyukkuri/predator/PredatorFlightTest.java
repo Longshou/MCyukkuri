@@ -91,7 +91,7 @@ class PredatorFlightTest {
 
     @Test void familyFlightsLandOnTheSameReserveAsPatrol() {
         for (var task : new PredatorFlight.Task[]{PredatorFlight.Task.DELIVER,PredatorFlight.Task.VISIT_YOUNG,
-                PredatorFlight.Task.BROOD_FLIGHT,PredatorFlight.Task.PATROL,PredatorFlight.Task.RETURN}) {
+                PredatorFlight.Task.CARRY_YOUNG,PredatorFlight.Task.BROOD_FLIGHT,PredatorFlight.Task.PATROL,PredatorFlight.Task.RETURN}) {
             assertFalse(task.needsLanding(15));
             assertTrue(task.needsLanding(14.99));
         }
@@ -217,5 +217,28 @@ class PredatorFlightTest {
         assertEquals(1.47, PredatorFlight.wingCost(.53, 1), 1e-9);
         assertTrue(PredatorFlight.wingCost(.3, .6) > PredatorFlight.wingCost(.8, .6));
         assertTrue(PredatorFlight.wingCost(.5, .9) > PredatorFlight.wingCost(.5, .2));
+    }
+
+    @Test void carryDelayIsShapedByPersonalityWithinABoundedWindow() {
+        assertEquals(20, PredatorFlight.carryDelay(100, 0));
+        assertEquals(80, PredatorFlight.carryDelay(0, 100));
+        assertTrue(PredatorFlight.carryDelay(90, 50) < PredatorFlight.carryDelay(20, 50),
+                "higher attachment lifts the calmed chick sooner");
+        assertTrue(PredatorFlight.carryDelay(50, 90) > PredatorFlight.carryDelay(50, 20),
+                "higher self-control lingers longer beside the calmed chick");
+        for (int a : new int[]{0, 30, 70, 100}) for (int c : new int[]{0, 30, 70, 100}) {
+            int delay = PredatorFlight.carryDelay(a, c);
+            assertTrue(delay >= 20 && delay <= 80, "carry delay out of range: " + delay);
+        }
+    }
+
+    @Test void canopyHeadroomIncludesWornBonnetAbovePlatformTop() {
+        double aeriePadY = 7 + 3.0 / 16.0;
+        double bodyHeight = 0.60, bonnetHeight = 0.872;
+        // Bare body height stops below y=8, while the worn bonnet reaches into cell.above() (y=8).
+        assertTrue(PredatorFlight.headroomTop(aeriePadY, bodyHeight, bodyHeight) < 8.0);
+        assertTrue(PredatorFlight.headroomTop(aeriePadY, bodyHeight, bonnetHeight) > 8.0);
+        // On a flat branch at y=7.0, a 1-block clearance still fits the worn bonnet.
+        assertTrue(PredatorFlight.headroomTop(7.0, bodyHeight, bonnetHeight) < 8.0);
     }
 }

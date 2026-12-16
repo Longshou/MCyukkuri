@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.predator;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.headwear.HeadTop;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.registry.ModBlocks;
 import java.util.ArrayList;
@@ -14,6 +15,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -49,7 +51,7 @@ record CanopySite(BlockPos cell, Vec3 pad, Vec3 stand, int height, double cover,
         var clearing = new ArrayList<BlockPos>(2);
         if (initialSpawn && clearable(state)) clearing.add(cell.immutable());
         var above = cell.above();
-        var box = body.getBoundingBox().move(pad.subtract(body.position()));
+        var box = headroomBox(body, pad);
         if (initialSpawn && box.maxY > above.getY() && clearable(level.getBlockState(above))) clearing.add(above);
         if (!body.life().covered(clearing.contains(above) ? above.above() : above)) return null;
         if (clearing.isEmpty()) {
@@ -90,8 +92,14 @@ record CanopySite(BlockPos cell, Vec3 pad, Vec3 stand, int height, double cover,
                 && !state.getValue(LeavesBlock.PERSISTENT) && state.getFluidState().isEmpty();
     }
 
+    /** Body footprint extended vertically to the highest worn headwear (same {@link HeadTop#height} source as BedContainer). */
+    static AABB headroomBox(YukkuriEntity body, Vec3 feet) {
+        var box = body.getBoundingBox().move(feet.subtract(body.position()));
+        return box.setMaxY(PredatorFlight.headroomTop(feet.y, body.getBbHeight(), HeadTop.height(body)));
+    }
+
     static boolean clearBody(ServerLevel level, YukkuriEntity body, Vec3 feet) {
-        return level.noCollision(body, body.getBoundingBox().move(feet.subtract(body.position())));
+        return level.noCollision(body, headroomBox(body, feet));
     }
 
     /** Heightmap finds exposed terrain, but a branch of logs also counts. Look below the tree in that column. */

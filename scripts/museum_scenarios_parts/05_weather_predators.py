@@ -1261,8 +1261,8 @@ add('pred_birth', 'grove', '捕食种在树冠上胎生', '蕾米莉亚在枝巢
                expect=[r'\[family\][^\n]* delivery labor started [^\n]*kind=LIVE', r'\[family\][^\n]* birth landed '],
                verify=_verify_predator_birth, readout=[f'yukkuri status {sel("mother")} raw']))
 
-add('pred_fall_tend', 'grove', '落地的雏鸟：亲油飞到树下照料', '树下的赤油被亲油飞来照料',
-    '七格高的枝巢上蕾米莉亚守着巢，一只赤油从枝上失足（初态在树下近处上方六格，真的摔下来；枝条挡住亲油的视线，她只靠听见它摔后的哭叫发觉）。看亲油看见后飞下树、落在它身旁、露出心疼的表情',
+add('pred_fall_tend', 'grove', '落地的雏鸟：亲油飞下照料并叼回巢', '树下的赤油被亲油飞来照料并叼回巢',
+    '七格高的枝巢上蕾米莉亚守着巢，一只尚不能飞回巢的赤油从枝上失足（初态在树下近处上方六格，真的摔下来；枝条挡住亲油的视线，她只靠听见它摔后的哭叫发觉）。看亲油飞下树、落在它身旁安抚并舔伤，平复后把孩子叼起飞回枝巢稳稳放下',
     '约一分钟', [box(-1, 7, -1, 1, 8, 1, 'minecraft:air'), box(-2, 7, 1, 0, 10, 3, 'minecraft:air'),  # the south side stays open for her take-off
                  box(-1, 6, 0, 1, 6, 0, 'minecraft:oak_log[axis=x]'),
                  *large_nest(0, 0, 'mcyukkuri:predator_nest', dy=7),
@@ -1274,11 +1274,15 @@ add('pred_fall_tend', 'grove', '落地的雏鸟：亲油飞到树下照料', '�
                     childhood='WingPractice:0.1d')],
     spot='spawn', vantage=(7, 8, 145, 2), env={'time': 'dawn'},
     reads=[('读亲油', f'yukkuri status {sel("mother")} raw'), ('读落地赤油', f'yukkuri status {sel("fallen")} raw')],
-    smoke=dict(ticks=1500, forbid=[],
+    smoke=dict(ticks=1500, forbid=[r'\[family\][^\n]* carry put down forced\b'],
                expect=[rf'\[threat\] remilia [^\n]* uuid={_uuid_text("pred_fall_tend", "fallen")} [^\n]* struck stance=STAY cause=fall',
                        rf'\[predator\] remilia [^\n]* uuid={_uuid_text("pred_fall_tend", "mother")} [^\n]* fallen young perceived; going child={_uuid_text("pred_fall_tend", "fallen")}',
                        rf'\[predator\] remilia [^\n]* uuid={_uuid_text("pred_fall_tend", "mother")} [^\n]* landed beside grounded young child={_uuid_text("pred_fall_tend", "fallen")}\b',
-                       rf'\[predator\] remilia [^\n]* uuid={_uuid_text("pred_fall_tend", "mother")} [^\n]* tending done child={_uuid_text("pred_fall_tend", "fallen")}\b']))
+                       rf'\[predator\] remilia [^\n]* uuid={_uuid_text("pred_fall_tend", "mother")} [^\n]* tending done child={_uuid_text("pred_fall_tend", "fallen")}\b',
+                       rf'\[predator\] remilia [^\n]* uuid={_uuid_text("pred_fall_tend", "mother")} [^\n]* carry young lift started child={_uuid_text("pred_fall_tend", "fallen")}\b',
+                       rf'\[predator\] remilia [^\n]* uuid={_uuid_text("pred_fall_tend", "mother")} [^\n]* carry young takeoff child={_uuid_text("pred_fall_tend", "fallen")}\b',
+                       rf'\[predator\] remilia [^\n]* uuid={_uuid_text("pred_fall_tend", "mother")} [^\n]* carry young landed at nest child={_uuid_text("pred_fall_tend", "fallen")}\b',
+                       rf'\[predator\] remilia [^\n]* uuid={_uuid_text("pred_fall_tend", "mother")} [^\n]* carry young delivered child={_uuid_text("pred_fall_tend", "fallen")} [^\n]* occupancy=INSIDE_SUPPORTED\b']))
 
 
 def _family_night_uuid(role):

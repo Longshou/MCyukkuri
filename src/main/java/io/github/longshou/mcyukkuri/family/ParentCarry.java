@@ -477,9 +477,10 @@ public final class ParentCarry {
     public static boolean riding(YukkuriEntity carrier, Entity child) { return child instanceof YukkuriEntity && carrier.hasPassenger(child); }
     /** The carry looks after this rider (it lifted it itself, or took it over): a hit draws for it instead of letting it go. */
     public static boolean keeps(YukkuriEntity carrier, YukkuriEntity child) { return entry(carrier, child.getUUID()).getBoolean("C"); }
-    /** This young rides in a parent's carry (it lifted it itself, or took it over): it cannot bolt, so a fright pulse does not make it try. */
+    /** This young rides in a parent's carry (family carry or a predator carrying its own young): it cannot bolt, so a fright pulse does not make it try. */
     public static boolean carriedByParent(YukkuriEntity child) {
-        return child.getVehicle() instanceof YukkuriEntity carrier && riding(carrier, child) && keeps(carrier, child);
+        return child.getVehicle() instanceof YukkuriEntity carrier && riding(carrier, child)
+                && (keeps(carrier, child) || !isPredatorHold(carrier, child) && carrier.family().caresFor(child));
     }
     /** This young is held in a Reimu's mouth, where it is not drawn. */
     public static boolean hiddenInMouth(YukkuriEntity child) {
@@ -1262,7 +1263,7 @@ public final class ParentCarry {
         if (!carrier.isAlive() || !child.isAlive()) return "dead";
         if (carrier.level() != child.level()) return "level";
         if (!carrier.family().adult() || child.family().adult()) return "stage";
-        if (carrier.profile().houseBody() || carrier.profile().dangerToYukkuri()) return "carrier_kind";
+        if (carrier.profile().houseBody()) return "carrier_kind";
         // A carrier standing on a host (her own boat) holds as on the ground; one carried or riding anything else does not.
         if (carrier.isPassenger() && !(carrier.getVehicle() instanceof SurfaceHost)) return "carrier_boarded";
         if (child.isVehicle()) return "child_carrying";
@@ -1356,10 +1357,18 @@ public final class ParentCarry {
     /** Structural ability only (size, form, a free hold); the child waits for such a carrier instead of walking off. */
     public boolean capable(YukkuriEntity child) { return capacityProblem(carrier, child) == null; }
 
+    /** Dry, free young that can stand still for a parent's Grab (includes predator young, unlike land-only FamilyLife search). */
+    private static boolean pickupFree(YukkuriEntity child) {
+        var family = child.family();
+        return child.isAlive() && !child.inert() && !child.profile().houseBody()
+                && !child.isInWaterOrBubble() && !child.isPassenger() && !child.isCommandPlaying()
+                && !child.operations().active() && !family.awaitingLanding() && !family.laboring() && !family.birthDuty();
+    }
+
     /** A dry child stops its own movement while its parent's accepted Grab is reaching for it, and while it lies low beside a parent
      *  hiding with it from a danger (a young keeps still as its mother does; a blow on it frees it). */
     public static boolean bracingForPickup(YukkuriEntity child) {
-        if (!(child.level() instanceof ServerLevel level) || child.family().adult() || !FamilyLife.ordinaryLandFree(child)
+        if (!(child.level() instanceof ServerLevel level) || child.family().adult() || !pickupFree(child)
                 || child.isOnFire() || child.hurtTime > 0) return false;
         for (var id : child.family().caregiverIds())
             if (id != null && level.getEntity(id) instanceof YukkuriEntity parent) {
@@ -2249,6 +2258,15 @@ public final class ParentCarry {
     public static void pickupCompleted(YukkuriEntity carrier, YukkuriEntity child) {
         var carry = carrier.family().carry();
         if (child.getUUID().equals(carry.lifting)) carry.aboard(child);
+        else {
+            var e = entry(carrier, child.getUUID());
+            if (e.contains("I") || e.contains("L")) {
+                var next = e.copy();
+                next.remove("I");
+                next.remove("L");
+                write(carrier, child.getUUID(), next);
+            }
+        }
     }
 
     private void aboard(YukkuriEntity child) {
@@ -2316,7 +2334,7 @@ public final class ParentCarry {
             String childHard = !child.isAlive() ? "died" : child.operations().active() ? "operation" : null;
             if (childHard != null) child.motor().interrupt(childHard);
         }
-        if (!ours.isEmpty() && purpose != Purpose.MIGRATE && !carrier.isPanicking()) carrier.family().beginCarry();
+        if (!ours.isEmpty() && purpose != Purpose.MIGRATE && !carrier.isPanicking() && !carrier.profile().dangerToYukkuri()) carrier.family().beginCarry();
     }
 
     /** The riders this carry looks after: lifted by its own pick-up (and kept so over a reload), or found with no record at all. */
@@ -2346,7 +2364,7 @@ public final class ParentCarry {
         failedHome = null;
         giveUp = null;
         GameplayLog.event(carrier, "family", "carry resumed hold={} purpose={} child={}", hold(carrier, child).key(), purpose, child.getUUID());
-        if (purpose == Purpose.RETRIEVE) carrier.family().beginCarry();
+        if (purpose == Purpose.RETRIEVE && !carrier.profile().dangerToYukkuri()) carrier.family().beginCarry();
     }
 
     /** Ordinary reasons that end the whole carry: the carrier's own state, or the shared destination rule. */
@@ -2391,8 +2409,8 @@ public final class ParentCarry {
     }
 
     private Map.Entry<YukkuriEntity, String> requestedSetDown() {
-        // A running jump holds the child: the crouch, the flight and its landing offer no place to lower it.
-        if (carrier.motorAction().equals(Hop.ID)) return null;
+        // A running jump or airborne predator flight holds the child: wait for landing before lowering it.
+        if (carrier.motorAction().equals(Hop.ID) || carrier.predatorFlying()) return null;
         var all = ours();
         if (all.isEmpty() || lifting != null || carrier.isPassenger() && giveUp == null) return null;
         // Brim young come down nearest the brim edge first, so each walks to the braid past free spots only.

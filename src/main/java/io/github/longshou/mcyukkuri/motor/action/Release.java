@@ -79,7 +79,7 @@ public final class Release implements Action, MotorOwner {
     private Walk approach;
     private final SurfaceHost destination;
     private SeatTarget seat;
-    private boolean released, cabinOnly, counted;
+    private boolean released, cabinOnly, counted, nestOnly;
     private BlockPos nest;
     private Vec3 endpoint, stand;
     private String placement;
@@ -127,6 +127,13 @@ public final class Release implements Action, MotorOwner {
     public static Release atNest(YukkuriEntity child, BlockPos nest) {
         var release = new Release(child);
         release.nest = nest;
+        return release;
+    }
+
+    /** A set-down inside {@code nest} only (e.g. a canopy aerie): never falls back to ground outside the nest. */
+    public static Release insideNest(YukkuriEntity child, BlockPos nest) {
+        var release = atNest(child, nest);
+        release.nestOnly = true;
         return release;
     }
 
@@ -264,18 +271,27 @@ public final class Release implements Action, MotorOwner {
     private Feasibility plan(YukkuriEntity carrier) {
         refused.clear();
         var bed = BedContainer.of(child, nest);
+        if (nestOnly && bed == null) return exhausted(carrier, "nest_missing");
         var exit = bed == null ? null : cushionExit(carrier);
         var here = carrier.position();
         // Her hold's own let-go distance; an endpoint up to the contact slack beyond it is still in reach.
         double natural = ParentCarry.groundPoint(carrier, child, 0).subtract(here).horizontalDistance(), reach = natural + .03;
         boolean turnHere = SurfaceApproach.supportedGround(carrier, here);
         int routes = 0;
-        for (int pass = bed == null ? 1 : 0; pass < 2; pass++) {
+        int passes = nestOnly && bed != null ? 1 : 2;
+        for (int pass = bed == null ? 1 : 0; pass < passes; pass++) {
             String where = pass == 0 ? "nest" : bed == null ? "ground" : "outside";
             var pad = pass == 0 ? pad(carrier, bed, exit) : null;
             var turnable = new ArrayList<Vec3>();
             if (pass == 0) {
-                for (var at : pad) if (at.subtract(here).horizontalDistance() <= reach) turnable.add(at);
+                for (int i = 0; i < BEARINGS; i++) {
+                    float yaw = carrier.bodyYaw() + (i + 1) / 2 * (i % 2 == 0 ? 1 : -1) * 360f / BEARINGS;
+                    var raw = ParentCarry.groundPoint(carrier, child, yaw);
+                    var at = new Vec3(raw.x, bed.floorY(), raw.z);
+                    var plane = bed.toPlane(at);
+                    if (!turnable.contains(at) && bed.standsInside(plane.x, plane.z) && open(carrier, at, exit)) turnable.add(at);
+                }
+                for (var at : pad) if (at.subtract(here).horizontalDistance() <= reach && !turnable.contains(at)) turnable.add(at);
                 turnable.sort(Comparator.comparingDouble(at -> Math.abs(Mth.wrapDegrees(facing(carrier, here, at) - carrier.bodyYaw()))));
             } else for (int i = 0; i < BEARINGS; i++) {
                 float yaw = carrier.bodyYaw() + (i + 1) / 2 * (i % 2 == 0 ? 1 : -1) * 360f / BEARINGS;
@@ -302,8 +318,8 @@ public final class Release implements Action, MotorOwner {
                 }
             }
             if (pass == 0) GameplayLog.limited(carrier, "family", "release.nest_refused." + child.getUUID(), 200,
-                    "carry release nest refused child={} nest={} from={} free={} refused={} next=outside",
-                    child.getUUID(), nest, here, pad.size(), refused);
+                    "carry release nest refused child={} nest={} from={} free={} refused={} next={}",
+                    child.getUUID(), nest, here, pad.size(), refused, nestOnly ? "none" : "outside");
         }
         return exhausted(carrier, "no_supported_release_spot");
     }
