@@ -199,7 +199,7 @@ public final class PresentationArbiter {
         String clip = e.getAnimationId();
         // E3: a work clip (paddle, carry, dig...) keeps its own face; a passing smile rests while the work goes on.
         if (!e.level().isClientSide && FaceRules.Mood.of(want) == FaceRules.Mood.JOY && PresentationFit.work(PresentationFit.RULES, clip)
-                && !whyKind.equals("clip")) {
+                && !whyKind.equals("clip") && !suppressesClipFace(e, clip)) {
             want = ExpressionClips.sample(e.subspecies().assetId(), clip, Math.max(0, now - e.getAnimationStartTick()) / 20f,
                     StateOverrides.face("rest"));
             whyKind = "clip";
@@ -531,7 +531,8 @@ public final class PresentationArbiter {
         String row = e.getExpressionId();
         boolean fades = quiet != null && row.equals(StateOverrides.face("rest"));
         String fallback = fades ? quiet : row;
-        String sampled = ExpressionClips.sample(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,fallback);
+        String sampled = suppressesClipFace(e, clip) ? fallback
+                : ExpressionClips.sample(e.subspecies().assetId(), clip, Math.max(0, e.level().getGameTime() - start) / 20f, fallback);
         String shown = !sampled.equals(fallback) ? from("clip", clip, sampled)
                 : fades ? from("course", "", sampled) : from("presenter", e.getBehaviorId(), sampled);
         return comfort(e, shown);
@@ -1025,6 +1026,13 @@ public final class PresentationArbiter {
     }
 
     // ==== actions and walk ====
+    /** Whether the running (or just-ended) motor action supplies {@code clip} as body motion only and suppresses its clip face. */
+    private static boolean suppressesClipFace(YukkuriEntity e, String clip) {
+        var current = e.motor().current();
+        var pose = current == null ? e.motor().endedPose() : current.pose();
+        return !pose.clipFace() && clip.equals(pose.clip());
+    }
+
     /** The running motor action's own clip as a known action; the single source of action clips and phases. */
     private record ActionPose(YukkuriAction action, long startTick) {}
     private static ActionPose actionPose(YukkuriEntity e) {

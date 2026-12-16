@@ -3524,7 +3524,7 @@
       ]
     },
     "behavior_rain_run": {
-      "name": ["冒雨跑", "含泪冒雨跑"],
+      "name": ["冒雨跑", "冒雨赶路，淋透后按状态显露不适"],
       "loop": true,
       "steps": [
         {
@@ -3534,7 +3534,7 @@
           "faces": [
             [
               0,
-              "teary"
+              "pursed"
             ]
           ]
         }

@@ -73,7 +73,7 @@ public final class NudgeToy implements Action {
         return new Running(end - t, TravelMode.PASS);
     }
 
-    @Override public MotionPose pose() { return new MotionPose(YukkuriAction.PUSH.id(), startTick, false); }
+    @Override public MotionPose pose() { return new MotionPose(YukkuriAction.PUSH.id(), startTick, false, false); }
 
     @Override public String startDetail() { return "toy=" + toy.getUUID(); }
 

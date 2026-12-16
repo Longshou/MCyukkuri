@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.longshou.mcyukkuri.motor.MotionPose;
 import org.junit.jupiter.api.Test;
 
 /** Rule 6 at clip eligibility: young-only clips never play on an adult from any source. */
@@ -21,5 +22,19 @@ class BodyStateRulesTest {
             assertFalse(BodyStateRules.youngOnlyClip(clip), clip);
         assertEquals("waddle", BodyStateRules.eligibleClip("waddle", true, true, true));
         assertEquals("boat_drift", BodyStateRules.eligibleClip("boat_drift", true, true, true));
+    }
+
+    @Test void rainRunStartsDryAndYieldsToExposureWhenSoaked() {
+        String face = Moments.face("behavior_rain_run", 0f, "neutral");
+        assertEquals("pursed", face, "hurrying from the first drops never forces tears");
+        assertTrue(BodyStateRules.calm(face), "soaked runners let exposure.damp override the hurrying face by personality");
+    }
+
+    @Test void motionPoseDefaultsToClipFaceAndSupportsBodyOnlyReuse() {
+        var normal = new MotionPose("push", 10L, false);
+        assertTrue(normal.clipFace());
+        var bodyOnly = new MotionPose("push", 10L, false, false);
+        assertFalse(bodyOnly.clipFace());
+        assertEquals("push", bodyOnly.clip());
     }
 }
