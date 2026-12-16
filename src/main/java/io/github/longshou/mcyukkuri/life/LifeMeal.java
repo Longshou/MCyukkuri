@@ -779,7 +779,11 @@ final class LifeMeal {
                 // A plain glad swallow shows the gladdest face this body admits now: a low body shows a small content or tearful smile, not
                 // the delight it cannot reach (FaceRules#glad); a carefree one, or one that found the food exceptionally good, still does.
                 boolean glad = chastenedFace == null && (face.equals("sparkle") || face.equals("happy"));
-                if (glad) face = eater.gladFace(face);
+                if (glad) {
+                    // The receipt's crossing can outlast chewing. Yield its look, keeping its voice and any intervening reaction.
+                    eater.releaseReaction(preparedMeal ? "receive_mash" : "take_food");
+                    face = eater.gladFace(face);
+                }
                 boolean softened = glad && !face.equals(liked ? "sparkle" : "happy");
                 // A tearful swallow only sniffs a small "tasty" through its tears; a treat keeps its line.
                 String line = guilty ? "" : chastened && finishFace.equals("pursed") ? "meal_chastened_sigh" : harmful ? "hurt" : waste ? "bitter" : reluctant ? "food_reluctant" : grudging ? "food_grudge"
