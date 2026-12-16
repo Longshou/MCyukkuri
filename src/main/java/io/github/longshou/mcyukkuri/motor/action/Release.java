@@ -284,7 +284,7 @@ public final class Release implements Action, MotorOwner {
             var pad = pass == 0 ? pad(carrier, bed, exit) : null;
             var turnable = new ArrayList<Vec3>();
             if (pass == 0) {
-                for (int i = 0; i < BEARINGS; i++) {
+                if (nestOnly) for (int i = 0; i < BEARINGS; i++) {
                     float yaw = carrier.bodyYaw() + (i + 1) / 2 * (i % 2 == 0 ? 1 : -1) * 360f / BEARINGS;
                     var raw = ParentCarry.groundPoint(carrier, child, yaw);
                     var at = new Vec3(raw.x, bed.floorY(), raw.z);

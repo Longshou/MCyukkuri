@@ -480,7 +480,8 @@ public final class ParentCarry {
     /** This young rides in a parent's carry (family carry or a predator carrying its own young): it cannot bolt, so a fright pulse does not make it try. */
     public static boolean carriedByParent(YukkuriEntity child) {
         return child.getVehicle() instanceof YukkuriEntity carrier && riding(carrier, child)
-                && (keeps(carrier, child) || !isPredatorHold(carrier, child) && carrier.family().caresFor(child));
+                && (keeps(carrier, child) || carrier.profile().dangerToYukkuri()
+                        && !isPredatorHold(carrier, child) && carrier.family().caresFor(child));
     }
     /** This young is held in a Reimu's mouth, where it is not drawn. */
     public static boolean hiddenInMouth(YukkuriEntity child) {
@@ -1263,7 +1264,7 @@ public final class ParentCarry {
         if (!carrier.isAlive() || !child.isAlive()) return "dead";
         if (carrier.level() != child.level()) return "level";
         if (!carrier.family().adult() || child.family().adult()) return "stage";
-        if (carrier.profile().houseBody()) return "carrier_kind";
+        if (carrier.profile().houseBody() || carrier.profile().dangerToYukkuri() && !carrier.family().caresFor(child)) return "carrier_kind";
         // A carrier standing on a host (her own boat) holds as on the ground; one carried or riding anything else does not.
         if (carrier.isPassenger() && !(carrier.getVehicle() instanceof SurfaceHost)) return "carrier_boarded";
         if (child.isVehicle()) return "child_carrying";
@@ -2258,7 +2259,7 @@ public final class ParentCarry {
     public static void pickupCompleted(YukkuriEntity carrier, YukkuriEntity child) {
         var carry = carrier.family().carry();
         if (child.getUUID().equals(carry.lifting)) carry.aboard(child);
-        else {
+        else if (carrier.profile().dangerToYukkuri()) {
             var e = entry(carrier, child.getUUID());
             if (e.contains("I") || e.contains("L")) {
                 var next = e.copy();
