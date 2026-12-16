@@ -4,7 +4,7 @@
   "path": "standards/yukkuri-library/expressions/derived/faces.py",
   "args": [],
   "code": {
-    "standards/yukkuri-library/expressions/derived/faces.py": "e07c67a49e64b084a20342748697cc645454239d",
+    "standards/yukkuri-library/expressions/derived/faces.py": "34c615f7636fd360d56d2c5be7997b4dd48de2fa",
     "standards/yukkuri-library/tools/face_palette.py": "8db4a83fb9f98a149d0c53db7162da92a7d13614"
   },
   "inputs": {
@@ -81,8 +81,8 @@
   "ledger": {
     "path": "standards/yukkuri-library/expressions/derived/manifest.json",
     "kind": "derived_faces",
-    "blob": "371f92a3ad71c5ebaa7f7d306a230884e8640f12",
+    "blob": "01276eb1c96ed6e5000a4ca3c2861d71935521a6",
     "inputs_digest": "d1679891d9a0bedc6ef54b3bc12c48489c2b581b283e23309606d2a83fe5f110",
-    "outputs_digest": "7f2671f7d9040818ab7765a58d9d6d241cb2a625ece0bb2bfae28bbae1c7d2a3"
+    "outputs_digest": "bf884122cb5c5fbf5728aad5b6ff2f7bd71d15b3b5bb837d7bc8bae5368741d9"
   }
 }

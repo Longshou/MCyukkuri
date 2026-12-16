@@ -37,7 +37,7 @@
 
 - 噗咕沿用身体整体膨胀的动作。单独鼓起的腮部在回缩时容易下移，斜侧面能看到它与身体分离。核对 `puff`、`puff_open`、`puff_teary` 时要看完整的吸气、保持和回落过程。
 
-- 受惊 `afraid` 先张嘴 10 tick，再停在闭嘴发颤的 `afraid_b`。这类只在起始张嘴的脸用注册表的 `hold_last`，按本次连续显示的时间换帧，不能按世界时钟循环。缩身 `behavior_cower` 用 `cower` 片段，先挤眼抿嘴 `squeezed_frown`，再张嘴抽泣 `squeezed_sob`，不改原来的落泪帧。
+- 受惊 `afraid` 先张嘴 10 tick，再停在闭嘴发颤的 `afraid_b`。[派生配方](expressions/derived/faces.py)里，张嘴帧的舌面贴着下唇，捕食种的两颗虎牙各在一个上唇峰下，牙尖与舌面之间留出深色口腔。闭嘴帧沿用 `endure` 的嘴。这类只在起始张嘴的脸用注册表的 `hold_last`，按本次连续显示的时间换帧，不能按世界时钟循环。缩身 `behavior_cower` 用 `cower` 片段，先挤眼抿嘴 `squeezed_frown`，再张嘴抽泣 `squeezed_sob`，不改原来的落泪帧。
 
 - 歪嘴冷笑 `crooked_sneer`、怒目低吼 `snarl`、强撑凶相 `braced_glare` 用斜眼睑压出凶相，保留至少 8 像素眼高，直接接 `surprise` 的眼高差至多 0.795。平时冷笑 `sneer` 的眼高只有 7 像素，直切会跳。口持时不用张嘴的 `snarl`，否则渲染器会换成含泪脸。
 - 从含泪脸切到强撑凶相时，圆眼配双弯嘴仍像在委屈。压厚上眼睑、收窄瞳孔，嘴抿平，只在一侧嘴角留一像素的折点表现紧张。
