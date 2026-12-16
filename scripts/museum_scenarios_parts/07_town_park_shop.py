@@ -986,8 +986,8 @@ def _verify_need_tell(window):
             return f'{actor}: the stand-alone tell must be gone'
         if re.search(r'\[status\]' + subject + r' behavior\.animation: (?:\w+ -> nervous)\b', window):
             return f'{actor}: a shake clip was shown as an urge cue'
-        if actor == 'trained' and not any(b[1] == 'relief' and b[2] == 'happy' and b[5] == 'flow' for b in beats):
-            return f'{actor}: no relief beat with happy face carrying the skin flow'
+        if actor == 'trained' and not any(b[1] == 'relief' and b[2] == 'closed_smile' and b[5] == 'flow' for b in beats):
+            return f'{actor}: no relief beat with closed_smile carrying the skin flow'
         if actor == 'untrained' and any(b[5] == 'flow' for b in beats):
             return f'{actor}: a stool-only release must not show the urine flow'
     leaks = re.findall(r'\[needs\][^\n]*uuid=' + _uuid_text('need_tell', 'leaker') + r' t=(\d+) [^\n]*toilet leak on the way', window)
@@ -1022,7 +1022,7 @@ add('need_tell', 'meadow', '尿急与便急：表情台词后立刻行动', '尿
            ('读右栏尿意', f'data get entity {sel("leaker")} YukkuriLife.Urine')],
     smoke=dict(ticks=900, expect=[r'\[needs\][^\n]* beat=urge face=\w+ line=need_toilet',
                                   r'\[needs\][^\n]* beat=leak[^\n]*skin=flow\b',
-                                  r'\[needs\][^\n]* beat=relief face=happy[^\n]*skin=flow\b'],
+                                  r'\[needs\][^\n]* beat=relief face=closed_smile[^\n]*skin=flow\b'],
                forbid=[r'\[body\][^\n]* death settled\b', r'\[needs\][^\n]* tell need=(?:URINE|STOOL)\b'], verify=_verify_need_tell))
 
 

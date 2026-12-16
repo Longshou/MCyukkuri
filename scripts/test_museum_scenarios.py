@@ -607,6 +607,15 @@ class TeaseMovesStandApart(unittest.TestCase):
     def test_the_light_low_nip_passes(self):
         self.assertIsNone(_verify_tease_nip(self._lanes('pred_tease_nip', lambda p, q: self._nip(p, q))))
 
+    def test_nip_rejects_a_bite_face_only_during_play(self):
+        def lane(pred, prey):
+            line = f'[predator] flandre #1 uuid={pred} t='
+            return (self._nip(pred, prey) + f'{line}140 play ended reason=budget nips=2 ticks=130\n'
+                    + f'{line}150 beat=predator_chase face=biting line=none boldness=38\n')
+        log = self._lanes('pred_tease_nip', lane)
+        self.assertIsNone(_verify_tease_nip(log))
+        self.assertIn('biting', _verify_tease_nip(re.sub(r'.* play ended .*', '', log)))
+
     def test_deliberate_kill_bite_nip_is_rejected(self):
         self.assertIn('1.25', _verify_tease_nip(self._lanes('pred_tease_nip', lambda p, q: self._nip(p, q, damage='2.5'))))
 

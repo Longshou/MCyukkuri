@@ -804,6 +804,12 @@ def _allow_play_kill(scene_id):
             for name, *_ in _MOVE_LANES]
 
 
+def _tease_chase_faces(window, pred):
+    # Each lane's finishing bite belongs to the hunt after its own play ends.
+    play = re.split(_line('predator', pred, 'play ended '), window, maxsplit=1)[0]
+    return re.findall(rf'\[predator\] \S+ #\d+ uuid={pred} t=(\d+)\b[^\n]*? beat=predator_chase face=(\S+) line=none ', play)
+
+
 def _verify_tease_nip(window):
     """NIP's own corner: as low a boldness as a hunter can be and still hunt at all (boldness=36, just clear of
     Temperament.Gate.TIMID's 35 cutoff), friendly, low self-control, close to its own floor; with those numbers a first
@@ -833,9 +839,9 @@ def _verify_tease_nip(window):
         if any(not 32 <= t <= 66 for t in watches):
             return f'A nip watch ran {watches} ticks, outside its 32..66 band: {pred}'
         # The tease chase shows the play smile, not the hunt's glare (a close sibling may show for one sub-beat).
-        shown = re.findall(_line('predator', pred, r'beat=predator_chase face=(\S+) line=none '), window)
-        if 'open_smile' not in shown:
-            return f'The nip chase never showed the play face ({sorted(set(shown))}): {pred}'
+        shown = {face for _, face in _tease_chase_faces(window, pred)}
+        if 'open_smile' not in shown or 'biting' in shown:
+            return f'The nip chase must show open_smile and avoid biting (saw {sorted(shown)}): {pred}'
     return _each_lane_resolved_and_fed(window, pairs)
 
 
@@ -889,7 +895,7 @@ def _verify_tease_swat(window):
                 return f'The swat watch began {watch_tick - first} ticks after the impact, not at the end of its clip: {pred}'
             if not 24 <= watch_ticks <= 48:
                 return f'A swat watch lingered {watch_ticks} ticks, outside its 24..48 band: {pred}'
-            faces = re.findall(rf'\[predator\] \S+ #\d+ uuid={pred} t=(\d+)\b[^\n]*? beat=predator_chase face=(\S+) line=none ', window)
+            faces = _tease_chase_faces(window, pred)
             if not any(int(t) >= watch_tick and face != 'biting' for t, face in faces):
                 return f'The watcher did not hold its amused play face over the struggling prey: {pred}'
         for _acc, damage, alive, up in impacts:

@@ -58,7 +58,7 @@ _encounter_smoke('street_dead_end', 2200, _dead_logs, [
     rf'\[move\][^\n]*{_dead_who}[^\n]* encounter begin keeper=#\d+ yielder=#\d+ place=\S+ cost=\(\S+,\S+\) reason=nearer_place minor=false ',
     rf'\[move\][^\n]*{_dead_who}[^\n]* encounter end keeper=#\d+ yielder=#\d+ result=passed ',
     # The impatient yielder (self_control 10) stands waiting in the room mouth: one beat, its non-puff face shown.
-    rf'\[move\][^\n]*{_dead_who}[^\n]* encounter beat role=yielder beat=wait_impatient face=\w+ line=wait_impatient clip=mood_flick '],
+    rf'\[move\][^\n]*{_dead_who}[^\n]* encounter beat role=yielder beat=wait_impatient face=down_angry line=wait_impatient clip=mood_flick '],
     forbid=[rf'\[move\][^\n]*{_dead_who}[^\n]* encounter begin [^\n]* reason=(?:no_place|dead_end) ',
             rf'\[move\][^\n]*{_dead_who}[^\n]* encounter end [^\n]* result=no_place',
             rf'\[move\][^\n]*{_dead_who}[^\n]* beat=wait_impatient [^\n]*(?:face=puff|line=request_sulk)'])
