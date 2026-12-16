@@ -40,16 +40,19 @@ public final class Contest {
     /** The opening glare starts on tick one, published by tick two. Let its bridge finish before the warning. */
     private static final int ATTACK_THREAT = 2 + FaceRules.BRIDGE_HOLD;
     /**
-     * The puff bout's one sequence. Through the glare each body takes one spacing move (it turns to face the other, then steps straight
-     * back still facing it) until the two stand clear of each other's biggest puff, by {@code ROOM_BY}. At {@code PUFF_AT} both puff at
-     * once at the loser's size, the winner calling out; {@code PRESS} later the winner swells on to its own bigger size. The loser holds
-     * by its own nerve ({@link ContestOdds#nerve}), then falters for {@code FALTER_HOLD} (its puff sags under a forced glare, half a
-     * step back), startles at the bigger puff and gives way cowed with its words for {@code BREAK_HOLD} (the winner's claim follows
-     * them) while the winner lets its puff go and stares.
+     * The puff bout's one sequence. The winner calls out its challenge as the glare begins; through the glare each body takes one
+     * spacing move (it turns to face the other, then steps straight back still facing it) until the two stand clear of each other's
+     * biggest puff, by {@code ROOM_BY}. At {@code PUFF_AT} both puff at once at the loser's size; {@code PRESS} later the winner swells
+     * on to its own bigger size. The loser holds by its own nerve ({@link ContestOdds#nerve}), then falters for {@code FALTER_HOLD}
+     * (its puff sags under a forced glare, its words come, half a step back), startles at the bigger puff and gives way cowed for
+     * {@code BREAK_HOLD} while the winner lets its puff go and stares. Three lines share the bout (the challenge, the loser's words,
+     * the claim after the verdict), so the challenge comes before the puffs and the give-way lasts long enough for the loser's words to
+     * end before the claim, which must come before a food winner reaches for its prize.
      */
-    private static final int PUFF_AT = ATTACK_THREAT + 14, ROOM_BY = PUFF_AT - 6, PRESS = 40, FALTER_HOLD = 30, BREAK_HOLD = 44;
-    /** A line that cannot start within this many ticks of its beat is left unsaid rather than talking over a neighbour. */
-    private static final int LINE_WAIT = 45;
+    private static final int PUFF_AT = ATTACK_THREAT + 14, ROOM_BY = PUFF_AT - 6, PRESS = 40, FALTER_HOLD = 40, BREAK_HOLD = 60;
+    /** The loser's words must start while its falter still plays (a later cue would die with the clip): otherwise they are left unsaid
+     *  rather than talking over a neighbour. */
+    private static final int LINE_WAIT = FALTER_HOLD - 2;
     /** One full warning beat before the first charge; a wounded or winded loser breaks off at once. */
     private static final int ATTACK_EVERY = 30, ATTACK_FIRST = ATTACK_THREAT + ATTACK_EVERY, ATTACK_ROUNDS = 3;
     private static final ClipMarkers.Clip RAM = ClipMarkers.of(YukkuriAction.LUNGE_RAM.id());
@@ -258,19 +261,22 @@ public final class Contest {
             case COMPLAIN_YIELD -> { winnerFace = "angry"; loserFace = "pursed"; }
             default -> { winnerFace = standoff(winner); loserFace = standoff(loser); }
         }
-        // The face-off is silent and forced: a greeting or a yield of the approach must not hide the first look of the bout.
+        // The face-off is forced: a greeting or a yield of the approach must not hide the first look of the bout.
         opening(winner, winnerFace);
         opening(loser, loserFace);
     }
 
-    /** The first face of the bout, shown even over a reaction the approach left running. */
+    /** The first face of the bout, shown even over a reaction the approach left running; a puff bout's winner calls out its challenge. */
     private void opening(YukkuriEntity body, String face) {
         body.getLookControl().setLookAt(body == first ? second : first, 30, 30);
-        body.beat("contest_faceoff", "");
+        String line = level == Level.PUFF_DECIDE && body == winner ? prize.contestLine(body) : "";
+        body.beat("contest_faceoff", line);
         // Both fighters hold their ground through the warning, including the one listening in silence.
         body.forceReaction(face, "", level == Level.ATTACK_DECIDE || level == Level.PUFF_DECIDE ? FaceRules.Tier.MEDIUM : FaceRules.Tier.SHORT);
-        GameplayLog.event(body, "social", "contest beat={} prize={} role={} face={} line=none accepted=true",
-                "contest_faceoff", prize.kind(), body == winner ? "winner" : "loser", face);
+        if (!line.isEmpty()) body.speakResolved(line, spoken -> GameplayLog.event(body, "social",
+                "contest speech prize={} role={} event={} spoken={}", prize.kind(), role(body), line, spoken));
+        GameplayLog.event(body, "social", "contest beat={} prize={} role={} face={} line={} accepted=true",
+                "contest_faceoff", prize.kind(), role(body), face, line.isEmpty() ? "none" : line);
     }
 
     private void polite(int t) {
@@ -413,12 +419,12 @@ public final class Contest {
         else if (t == foldAt) fold();
     }
 
-    /** Both puff at once at the loser's size, an even start, the winner calling out its challenge; each clip starts afresh. */
+    /** Both puff at once at the loser's size, an even start; each clip starts afresh. */
     private void open() {
         rounds = 1;
         int even = puffCap[idx(loser)];
-        puffAt(winner, even, prize.contestLine(winner), true);
-        puffAt(loser, even, "", true);
+        puffAt(winner, even, true);
+        puffAt(loser, even, true);
         logFacing("puff");
         GameplayLog.event(winner, "social", "contest puff beat=open sizes={}/{} caps={}/{}", even, even,
                 puffCap[idx(winner)], puffCap[idx(loser)]);
@@ -426,16 +432,16 @@ public final class Contest {
 
     /** The winner swells on to its own bigger size over the same running puff (the clip keeps its clock; the change in size eases). */
     private void press() {
-        puffAt(winner, puffCap[idx(winner)], "", false);
+        puffAt(winner, puffCap[idx(winner)], false);
         GameplayLog.event(winner, "social", "contest puff beat=press sizes={}/{} caps={}/{}", puffCap[idx(winner)],
                 puffCap[idx(loser)], puffCap[idx(winner)], puffCap[idx(loser)]);
     }
 
     /** One body puffs at {@code size}: the opening puff starts its clip, the press only changes the size of the one running. */
-    private void puffAt(YukkuriEntity body, int size, String line, boolean opening) {
-        var facts = lineFacts(body, line).band("s" + size);
+    private void puffAt(YukkuriEntity body, int size, boolean opening) {
+        var facts = Facts.of("").band("s" + size);
         boolean shown = perform(body, opening ? "contest_puff" : "contest_press", Performances.face(puffEntry(body), facts), facts,
-                playPuff(body, puffEntry(body), facts, wait(body, facts.line())));
+                playPuff(body, puffEntry(body), facts, 0));
         if (shown && opening) body.publishReactionStart(YukkuriAction.PUFF, true);
     }
 
@@ -449,11 +455,12 @@ public final class Contest {
         };
     }
 
-    /** The loser's nerve gives: its puff sags under a forced glare and sweat, and it edges half a step back, still facing the winner. */
+    /** The loser's nerve gives: its puff sags under a forced glare and sweat, its words come (they run on through the startle and the
+     *  give-way, ahead of the winner's claim), and it edges half a step back, still facing the winner. */
     private void falter() {
-        var facts = Facts.of("");
+        var facts = lineFacts(loser, "contest_puff_fold");
         perform(loser, "contest_falter", Performances.face("anger.contest_puff_falter", facts), facts,
-                Performances.play(loser, "anger.contest_puff_falter", facts));
+                Performances.play(loser, "anger.contest_puff_falter", facts, wait(loser, facts.line())));
         var traits = loser.life().personality();
         double back = ContestOdds.falterStep(traits.boldness(), traits.fear(winner.getUUID()));
         int i = idx(loser);
@@ -470,15 +477,13 @@ public final class Contest {
                 Performances.play(loser, "fear.contest_puff_startle", facts));
     }
 
-    /** The loser gives way cowed with its words (once the winner's challenge is over; the claim follows them); the winner lets its
-     *  puff go and holds a steady stare until the verdict. */
+    /** The loser gives way cowed; the winner lets its puff go and holds a steady stare until the verdict. */
     private void fold() {
-        var facts = lineFacts(loser, "contest_puff_fold");
+        var facts = Facts.of("");
         boolean shown = perform(loser, "contest_lost", Performances.face("fear.contest_puff_fold", facts), facts,
-                Performances.play(loser, "fear.contest_puff_fold", facts, wait(loser, facts.line())));
-        var watch = Facts.of("");
-        perform(winner, "contest_watch", Performances.face("task.contest_puff_watch", watch), watch,
-                Performances.play(winner, "task.contest_puff_watch", watch));
+                Performances.play(loser, "fear.contest_puff_fold", facts));
+        perform(winner, "contest_watch", Performances.face("task.contest_puff_watch", facts), facts,
+                Performances.play(winner, "task.contest_puff_watch", facts));
         GameplayLog.event(winner, "social", "contest give_way loser={} accepted={}", loser.getUUID(), shown);
     }
 

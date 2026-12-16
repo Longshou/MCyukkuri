@@ -162,9 +162,9 @@ public final class ContestOdds {
         return loser < PUFF_SIZES ? new int[]{loser + 1, loser} : new int[]{PUFF_SIZES, PUFF_SIZES - 1};
     }
 
-    /** How long (ticks) the one out-puffed keeps its puff up against the bigger one before its nerve gives: a hesitant body at once,
-     *  a bold, needy one up to two seconds. */
-    public static final int NERVE_MIN = 10, NERVE_MAX = 40;
+    /** How long (ticks) the one out-puffed keeps its puff up against the bigger one before its nerve gives: a hesitant body a second,
+     *  a bold, needy one two seconds. */
+    public static final int NERVE_MIN = 20, NERVE_MAX = 40;
 
     public static int nerve(double will) {
         return NERVE_MIN + (int) Math.round((NERVE_MAX - NERVE_MIN) * SocialDisposition.ramp(will, WILL_HESITANT, WILL_FULL));
