@@ -9,8 +9,6 @@ public interface PresentationAccess {
     PresentationGoals.Running runningGoals();
     YukkuriAction requestedAction();
     int reactionTicks();
-    /** The hold tier of the running reaction or of the face it left (a LONG face is a long hold, see FaceRules). */
-    FaceRules.Tier reactionTier();
     String reactionEvent();
     String reactionExpression();
     /** The row a semantic performance selected for the running reaction ("" when the dialogue event chooses it). */

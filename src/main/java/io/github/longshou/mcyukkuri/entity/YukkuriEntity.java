@@ -2157,7 +2157,6 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         @Override public PresentationGoals.Running runningGoals() { return goals.runningGoals(); }
         @Override public YukkuriAction requestedAction() { return requestedAction; }
         @Override public int reactionTicks() { return reactionTicks; }
-        @Override public FaceRules.Tier reactionTier() { return faceTier; }
         @Override public String reactionEvent() { return reactionEvent; }
         @Override public String reactionExpression() { return reactionExpression; }
         @Override public String reactionMoment() { return YukkuriEntity.this.reactionMoment(); }

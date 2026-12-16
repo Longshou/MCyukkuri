@@ -1507,7 +1507,9 @@ def _flight_scene(sid, kind, title, watch, wait, bold, attach, expect, note='', 
             box(px, 0, pz, px + 1, 7, pz + 1, 'minecraft:oak_log'),
             *large_nest(px, pz, 'mcyukkuri:predator_nest', dy=8),
             block(px - 1, 7, pz, 'minecraft:oak_log[axis=x]'),
-            box(px - 1, 9, pz - 1, px + 1, 9, pz + 1, 'minecraft:oak_leaves[persistent=true]'),
+            # The canopy only edges over the aerie's north-west cell (as in the other aerie scenes): leaves one block over the whole
+            # platform leave no room for the predator's bonnet, so the roost claim is refused (no_supported_body_space).
+            box(px - 1, 9, pz - 1, px, 9, pz, 'minecraft:oak_leaves[persistent=true]'),
             yk(kind, 0, mother_z, 'mother', uuid=parent, yaw=0, lead=True, boldness=bold, attachment=attach, **({'fam': fam} if fam else {})),
             *[yk(kind, x, z, name, stage='baby', uuid=uid(sid, name),
                  kin=kin_of(Mother=parent), childhood=CHILDHOOD_HOPPING)
