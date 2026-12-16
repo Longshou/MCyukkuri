@@ -1294,8 +1294,11 @@ public final class YukkuriModel {
         frame.sample(drawn, pose, rootBone());
         adultTime = frame.seconds();
         sampledTime = drawn.time(adultTime);
-        if (momentFrame != null && !adultStatePose && selected.equals(momentFrame.clip()))
-            Intensity.apply(pose, defaultPose, momentFrame.intensity());
+        float intensity = 1;
+        if (momentFrame != null && !adultStatePose && selected.equals(momentFrame.clip())) {
+            intensity = momentFrame.intensity();
+            Intensity.apply(pose, defaultPose, intensity);
+        }
         if (selected.equals("house_carry") && action.equals("waddle")) {
             // Walking owns the body; the carry clip retains the two closed locks.
             sampledClip = "waddle";
@@ -1303,6 +1306,7 @@ public final class YukkuriModel {
             drawn.sample(elapsed, pose);
             sampledTime = drawn.time(elapsed);
             tempo = 1;
+            intensity = 1;
         }
         float[] envelope = puffEnvelopes.get(sampledClip);
         puffAmount = envelope != null && puffSurface != null ? puffEnvelope(envelope, sampledTime) : 0;
@@ -1330,7 +1334,7 @@ public final class YukkuriModel {
                     && hatDamageDraw.level() == 0 && hatDamageDraw.fit() == 1 && puffAmount == 0;
             trial = measure && PoseNeighbors.complete && fitted.keepPuff(false) && hatScale == 1;
             boolean external = constrained || near && !trial;
-            bridge.sample(mode, sampledClip, drawn.loop, sampledTime * 20, tempo, (double)tick + partial, puffAmount, fitted, external);
+            bridge.sample(mode, sampledClip, drawn.loop, sampledTime * 20, tempo, intensity, (double)tick + partial, puffAmount, fitted, external);
             bridgeWeight = bridge.weight;
             bridgeFrom = bridge.fromClip;
             if (!allowPuff) bridge.puff = 0;

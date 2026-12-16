@@ -238,39 +238,25 @@ class ContestOddsTest {
     }
 
     @Test
-    void eachBodyClimbsToItsCapByTheLastPuffBeatAndNeverShrinks() {
-        for (int cap = 1; cap <= ContestOdds.PUFF_SIZES; cap++) {
-            int previous = 0;
-            for (int beat = 1; beat <= ContestOdds.PUFF_BEATS + 2; beat++) {
-                int size = ContestOdds.puffSize(cap, beat);
-                assertTrue(size >= previous && size <= cap && size >= 1);
-                previous = size;
-            }
-            assertEquals(cap, ContestOdds.puffSize(cap, ContestOdds.PUFF_BEATS));
+    void theOutPuffedHoldsOnLongerWhenBoldAndNeedyAndAlwaysWithinTheBout() {
+        assertTrue(ContestOdds.nerve(30) < ContestOdds.nerve(90));
+        for (double will = -60; will <= 160; will += 5) {
+            int nerve = ContestOdds.nerve(will);
+            assertTrue(nerve >= ContestOdds.NERVE_MIN && nerve <= ContestOdds.NERVE_MAX, "will " + will + " nerve " + nerve);
         }
-        assertEquals(2, ContestOdds.puffSize(4, 1));
-        assertEquals(1, ContestOdds.puffSize(3, 1));
+        assertEquals(ContestOdds.NERVE_MIN, ContestOdds.nerve(0));
+        assertEquals(ContestOdds.NERVE_MAX, ContestOdds.nerve(200));
     }
 
     @Test
-    void theOutPuffedWaverSoonerWhenTimidOrAfraidAndLaterWhenBoldAndNeedy() {
-        double timid = ContestOdds.waverAt(30), bold = ContestOdds.waverAt(120);
-        assertTrue(timid < bold);
-        assertTrue(ContestOdds.puffUnease(1, 20, 40) > ContestOdds.puffUnease(1, 90, 0));
-        assertEquals(0, ContestOdds.puffUnease(0, 20, 40), 1e-9);
-        assertTrue(ContestOdds.puffUnease(2, 50, 0) > ContestOdds.puffUnease(1, 50, 0));
-        // A timid body that is one size behind from the first beat wavers after it; a bold, needy one outlasts it but not the last beat.
-        assertTrue(ContestOdds.puffUnease(1, 20, 40) >= timid);
-        assertTrue(ContestOdds.puffUnease(1, 90, 0) < bold);
-    }
-
-    @Test
-    void aBodyThatGivesWayDoesSoByHowItIsBuilt() {
-        assertEquals(ContestOdds.Yield.WINDED, ContestOdds.puffYield(true));
-        assertEquals(ContestOdds.Yield.AFRAID, ContestOdds.puffYield(false));
-        assertTrue(ContestOdds.winded(10, 1));
-        assertTrue(ContestOdds.winded(90, .3));
-        assertFalse(ContestOdds.winded(90, .8));
+    void aTimidOrAfraidFaltererGivesMoreGroundThanABoldOne() {
+        assertTrue(ContestOdds.falterStep(20, 0) > ContestOdds.falterStep(90, 0));
+        assertTrue(ContestOdds.falterStep(90, 50) > ContestOdds.falterStep(90, 0));
+        for (int b = 0; b <= 100; b += 10)
+            for (int f = 0; f <= 100; f += 10) {
+                double step = ContestOdds.falterStep(b, f);
+                assertTrue(step >= .12 && step <= .30, b + "/" + f + " " + step);
+            }
     }
 
     @Test

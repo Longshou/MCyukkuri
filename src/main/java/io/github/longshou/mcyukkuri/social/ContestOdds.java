@@ -141,8 +141,8 @@ public final class ContestOdds {
     }
 
     // ==== the puff bout: the bigger puff wins ====
-    /** The four visible puff sizes, smallest first (the four rows of {@code anger.contest_puff_size}); a puff bout shows at most three puff beats. */
-    public static final int PUFF_SIZES = 4, PUFF_BEATS = 3;
+    /** The four visible puff sizes, smallest first (the four rows of {@code anger.contest_puff_size}). */
+    public static final int PUFF_SIZES = 4;
     /** The might of a sound, strong adult (a healthy Marisa) that fills the body scale, and the will range of the effort scale (a hesitant body to a bold, needy one). */
     static final double FULL_MIGHT = .85, WILL_HESITANT = 20, WILL_FULL = 110;
 
@@ -162,24 +162,18 @@ public final class ContestOdds {
         return loser < PUFF_SIZES ? new int[]{loser + 1, loser} : new int[]{PUFF_SIZES, PUFF_SIZES - 1};
     }
 
-    /** The size shown at puff beat {@code beat} (1..{@link #PUFF_BEATS}, held after): each body climbs a size a beat and reaches its cap by the last beat. */
-    public static int puffSize(int cap, int beat) {
-        return Math.min(cap, Math.max(1, cap - PUFF_BEATS + Math.min(beat, PUFF_BEATS)));
+    /** How long (ticks) the one out-puffed keeps its puff up against the bigger one before its nerve gives: a hesitant body at once,
+     *  a bold, needy one up to two seconds. */
+    public static final int NERVE_MIN = 10, NERVE_MAX = 40;
+
+    public static int nerve(double will) {
+        return NERVE_MIN + (int) Math.round((NERVE_MAX - NERVE_MIN) * SocialDisposition.ramp(will, WILL_HESITANT, WILL_FULL));
     }
 
-    /** What one beat of being out-puffed by {@code lead} sizes adds to a body's unease: a timid body, or one that fears the rival, takes it harder. */
-    public static double puffUnease(int lead, int boldness, int fearOfRival) {
-        return lead * .5 * (.8 + .6 * SocialDisposition.ramp(fearOfRival, 0, 60) + .5 * (1 - boldness / 100.0));
-    }
-
-    /** The unease at which a body that sees a bigger puff stops puffing and wavers: a bold, needy body holds on for more beats. */
-    public static double waverAt(double will) {
-        return .6 + 1.4 * SocialDisposition.ramp(will, WILL_HESITANT, WILL_FULL);
-    }
-
-    /** A body too worn to keep puffing or too hurt to push: it pants when it gives way. */
-    public static boolean winded(double energy, double healthRatio) {
-        return energy < FIGHT_ENERGY || healthRatio <= FIGHT_HEALTH - .1;
+    /** How far (blocks) the faltering body edges back from the bigger puff: a timid body, or one that fears the rival, gives more ground. */
+    public static double falterStep(int boldness, int fearOfRival) {
+        double shrink = Math.max(1 - Math.clamp(boldness, 0, 100) / 100.0, SocialDisposition.ramp(fearOfRival, 0, 60));
+        return .12 + .18 * shrink;
     }
 
     /**
@@ -199,13 +193,6 @@ public final class ContestOdds {
 
     /** The clear air kept between two swollen bodies (hair, ribbons and the brim stand a little beyond the body). */
     static final double PUFF_ROOM = .15;
-
-    /** How a body that is out-puffed gives way: worn out (it pants), or cowed by the bigger puff (every other body; a bold one only words it more proudly). */
-    public enum Yield { WINDED, AFRAID }
-
-    public static Yield puffYield(boolean winded) {
-        return winded ? Yield.WINDED : Yield.AFRAID;
-    }
 
     /** Whether a body is sound enough to trade real blows without nearing the give-up line. */
     public static boolean fitToFight(double health, double maxHealth, double energy) {

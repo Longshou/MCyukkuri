@@ -1736,35 +1736,20 @@ def _contest_facing(log, won, lost, start, end, attack):
     """Each actual pair of poses needs its own contact sample. Recoil must follow the windup, never lead it."""
     actor = rf'\[social\][^\n]*uuid={won} t=(\d+) [^\n]*contest '
     samples = re.findall(actor + rf'facing phase=(\w+) peer={lost} errors=(\S+)/(\S+) tolerance=(\S+) distance=(\S+) reach=(\S+)'
-                         r'(?: clips=(\w+)/(\w+) starts=(\d+)/(\d+)(?: sizes=(\d+)/(\d+))?)?', log)
+                         r'(?: clips=(\w+)/(\w+) starts=(\d+)/(\d+))?', log)
     observed = []
-    held = [None, None]  # each body's puff start and size: only a bigger size swells the clip afresh, the same size is held
-    sizes_before = [0, 0]
-    for tick, phase, a, b, tolerance, distance, reach, clip_a, clip_b, start_a, start_b, size_a, size_b in samples:
+    for tick, phase, a, b, tolerance, distance, reach, clip_a, clip_b, start_a, start_b in samples:
         if start <= int(tick) < end:
-            if not attack and phase == 'puff_skipped':
-                continue  # no beat was played; a real puff still needs its own aligned sample below
             if not (0 <= float(a) <= float(tolerance) and 0 <= float(b) <= float(tolerance)):
                 return f'{phase} at {tick} was off axis: {a}/{b} degrees'
             if attack and not 0 < float(distance) <= float(reach):
                 return f'{phase} at {tick} was out of reach: {distance}/{reach}'
             if not start_a:
                 return f'{phase} at {tick}: log lacks published clip starts, unable to verify synchronization'
-            if attack:
-                expected_clip = 'lunge_ram'
-                expected_start = int(tick) - (_contest_impact_ticks() if phase == 'impact' else 0)
-            else:
-                expected_clip = 'puff'
-                if not size_a:
-                    return f'{phase} at {tick}: log lacks the puff sizes'
-                expected = []
-                for i, size in enumerate((int(size_a), int(size_b))):
-                    if size > sizes_before[i]:
-                        held[i] = int(tick)
-                    sizes_before[i] = max(sizes_before[i], size)
-                    expected.append(held[i])
-            if attack:
-                expected = [expected_start, expected_start]
+            # A charge's clip starts at its windup; both puffs start afresh together at the opening puff.
+            expected_clip = 'lunge_ram' if attack else 'puff'
+            expected_start = int(tick) - (_contest_impact_ticks() if phase == 'impact' else 0)
+            expected = [expected_start, expected_start]
             if clip_a != expected_clip or clip_b != expected_clip or int(start_a) != expected[0] or int(start_b) != expected[1]:
                 return f'{phase} at {tick}: expected paired {expected_clip} at {expected}, saw {clip_a}@{start_a}/{clip_b}@{start_b}'
             observed.append((int(tick), phase))
@@ -1790,23 +1775,23 @@ def _contest_facing(log, won, lost, start, end, attack):
 
 
 def _puff_bout(log, won, lost, begin, verdict):
-    """The puff bout is a visible contest of sizes: both swell beat by beat, the winner never smaller, the one out-puffed wavers
-    (never puffing again), gives way, and the winner holds a stare before the verdict. At most three puff beats, a verdict by tick 230."""
+    """The puff bout's one sequence: both open at one even size, the winner presses on to a bigger one, then the loser falters,
+    startles and gives way (never puffing again) while the winner stares; the two swollen bodies never pass through each other."""
     def beats(who, name):
         return [int(t) for t in re.findall(rf'\[social\][^\n]*uuid={who} t=(\d+) [^\n]*contest beat={name} ', log) if begin <= int(t) < verdict]
-    sizes = [(int(n), int(w), int(l)) for n, w, l in re.findall(
-        rf'\[social\][^\n]*uuid={won} t=\d+ [^\n]*contest puff beat=(\d+) sizes=(\d+)/(\d+) ', log)]
-    if not sizes or len(sizes) > 3:
-        return f'the bout showed {len(sizes)} puff beats, expected 1 to 3'
-    if any(w < l for _, w, l in sizes) or sizes[-1][1] <= sizes[-1][2]:
-        return f'the winner was not visibly the bigger puffer: {sizes}'
-    if [w for _, w, _ in sizes] != sorted(w for _, w, _ in sizes):
-        return f'the winner shrank its puff: {sizes}'
-    waver, give, watch = beats(lost, 'contest_waver'), beats(lost, 'contest_lost'), beats(won, 'contest_watch')
-    if not waver or not give or not watch:
-        return f'the loser wavered {len(waver)}, gave way {len(give)} and the winner stared {len(watch)} times'
-    if not waver[0] < give[0] or any(t >= waver[0] for t in beats(lost, 'contest_puff')):
-        return 'the loser puffed again after it wavered, or gave way before it wavered'
+    sizes = {name: (int(w), int(l)) for name, w, l in re.findall(
+        rf'\[social\][^\n]*uuid={won} t=\d+ [^\n]*contest puff beat=(\w+) sizes=(\d+)/(\d+) ', log)}
+    if set(sizes) != {'open', 'press'}:
+        return f'the bout showed puff beats {sorted(sizes)}, expected open and press'
+    if sizes['open'][0] != sizes['open'][1] or sizes['press'][0] <= sizes['press'][1]:
+        return f'the bout did not open even and press on bigger: {sizes}'
+    press, falter, startle = beats(won, 'contest_press'), beats(lost, 'contest_falter'), beats(lost, 'contest_startle')
+    give, watch = beats(lost, 'contest_lost'), beats(won, 'contest_watch')
+    if not press or not falter or not startle or not give or not watch:
+        return (f'the winner pressed {len(press)}, the loser faltered {len(falter)}, startled {len(startle)}, gave way {len(give)} '
+                f'and the winner stared {len(watch)} times')
+    if not press[0] < falter[0] < startle[0] < give[0] or any(t >= falter[0] for t in beats(lost, 'contest_puff')):
+        return 'the loser faltered, startled and gave way out of order, or puffed again after it faltered'
     if watch[0] != give[0]:
         return f'the winner stared at {watch[0]}, not with the loser giving way at {give[0]}'
     if re.search(rf'\[social\][^\n]*uuid={won} [^\n]*contest puff_gap min=\S+ caps=\S+ overlap=true', log):
@@ -1901,7 +1886,7 @@ def _contest_core(log, prize, level, winner=None, pair=None):
         error = _puff_bout(log, won, lost, int(begins[0][0]), int(verdicts[0][0]))
         if error:
             return error, None
-        said = [line for line in (line_of(lost, 'contest_waver'), line_of(lost, 'contest_lost')) if line not in (None, 'none')]
+        said = [line for line in (line_of(lost, 'contest_startle'), line_of(lost, 'contest_lost')) if line not in (None, 'none')]
         if not has(lost, 'contest_lost') or len(said) != 1 or said[0] not in ('contest_yield_complain', 'contest_puff_fold'):
             return f'the loser never gave way with exactly one line: {said}', None
         if not has(won, 'contest_won') or line_of(won, 'contest_won') != win_event:

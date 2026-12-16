@@ -93,7 +93,7 @@ final class PoseBridge {
         boolean contactFit, releaseAll;
         private long lastSeen;
         private double changed;
-        private float window, contactTick, fromPuff;
+        private float window, contactTick, fromPuff, intensity = 1;
         String fromClip;
         float weight, puff;
         final ContactBounds bounds = new ContactBounds();
@@ -111,26 +111,30 @@ final class PoseBridge {
             if (!fit.takeContactFrame(rig, last)) weight = 1;
         }
 
-        void sample(Mode mode, String incoming, boolean loop, float sampleTicks, float tempo, double now, float incomingPuff,
-                    ClipBlend fit, boolean external) {
-            if (!incoming.equals(clip)) {
+        void sample(Mode mode, String incoming, boolean loop, float sampleTicks, float tempo, float intensity, double now,
+                    float incomingPuff, ClipBlend fit, boolean external) {
+            // The same clip played at another size (a moment row's intensity: a puff swelling bigger or sagging) is a change too.
+            boolean resized = incoming.equals(clip) && intensity != this.intensity;
+            if (!incoming.equals(clip) || resized) {
                 fromClip = clip;
                 changed = now;
                 window = 0;
                 contactFit = false;
                 releaseAll = false;
                 boolean dance = danceRelease(clip, incoming);
-                // A fresh packet can be a tick or two late. Further into the clip, join its live clock.
-                if (clip != null && mode == Mode.BLEND && (sampleTicks <= 3 || dance)) {
+                // A fresh packet can be a tick or two late. Further into the clip, join its live clock; a resized clip eases from
+                // the drawn pose wherever its clock stands.
+                if (clip != null && mode == Mode.BLEND && (sampleTicks <= 3 || dance || resized)) {
                     contactTick = firstContactTick(incoming, clip);
                     releaseAll = dance;
-                    // Reactions start quickly, loops settle, and a finished action or cut-off rump dance gets a longer release.
-                    window = Math.min(releaseAll ? 8 : !loop ? 3 : looping ? 6 : 8, (contactTick - sampleTicks) / tempo);
+                    // Reactions start quickly, loops settle, and a finished action, a cut-off rump dance or a resize gets a longer release.
+                    window = Math.min(releaseAll || resized ? 8 : !loop ? 3 : looping ? 6 : 8, (contactTick - sampleTicks) / tempo);
                     System.arraycopy(last, 0, from, 0, last.length);
                     fromPuff = puff;
                 }
                 clip = incoming;
                 looping = loop;
+                this.intensity = intensity;
             }
             if (mode == Mode.RECORD || sampleTicks >= contactTick) { window = 0; releaseAll = false; }
             weight = window > 0 ? Clips.smooth((float)((now - changed) / window)) : 1;

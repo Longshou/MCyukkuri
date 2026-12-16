@@ -413,11 +413,17 @@ public final class GroupInteractionGoal extends Goal {
             var stand = SurfaceApproach.beside(entity, peer, contact - .10, .25, contact);
             if (stand != null && SurfaceApproach.walkResult(entity, stand, peer, .8) != SurfaceApproach.Result.BLOCKED) return;
         }
-        // Two puffers make room for each other's biggest puff first: back off along the line of centres, still facing the
-        // rival (a checked straight step that never re-faces toward where it steps, the same pattern a short greeting retreat uses).
-        if (contest.backsOff(entity)) {
+        // A puffer's one move (the spacing for both biggest puffs, or the faltering loser's half step back): it turns to face the
+        // rival first, then steps straight to its stand still facing it; a refused step ends the move where it stands.
+        var to = contest.moveTo(entity);
+        if (to != null) {
             SurfaceApproach.face(entity, bearing);
-            if (SurfaceApproach.tryStraightStepKeepingFace(entity, contest.roomAt(entity), .8)) return;
+            if (!Contest.facing(entity, peer)) {
+                SurfaceApproach.stopWalking(entity);
+                return;
+            }
+            if (SurfaceApproach.tryStraightStepKeepingFace(entity, to, .8)) return;
+            contest.planted(entity);
         }
         // Cancel walking but leave real recoil intact, facing the body that pushed.
         SurfaceApproach.stopWalking(entity);

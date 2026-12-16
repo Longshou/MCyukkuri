@@ -30,11 +30,10 @@ class ContestApple(unittest.TestCase):
 
 
 class ContestFacing(unittest.TestCase):
-    def sample(self, tick, phase, starts='40/40', sizes='1/1'):
+    def sample(self, tick, phase, starts='40/40'):
         clip = 'puff' if phase.startswith('puff') else 'lunge_ram'
-        tail = f' sizes={sizes}' if clip == 'puff' else ''
         return (f'[social] marisa #1 uuid={PARENT} t={tick} dim=world contest facing phase={phase} '
-                f'peer={OTHER_PARENT} errors=1.0/2.0 tolerance=3.0 distance=1.1 reach=1.2 clips={clip}/{clip} starts={starts}{tail}\n')
+                f'peer={OTHER_PARENT} errors=1.0/2.0 tolerance=3.0 distance=1.1 reach=1.2 clips={clip}/{clip} starts={starts}\n')
 
     def test_each_charge_requires_mutual_alignment_and_a_later_real_hit(self):
         actor = f'[social] marisa #1 uuid={PARENT}'
@@ -60,24 +59,14 @@ class ContestFacing(unittest.TestCase):
         return (f'[social] reimu #1 uuid={PARENT} t={tick} dim=world contest beat=contest_puff prize=food\n'
                 f'[social] reimu #2 uuid={OTHER_PARENT} t={tick} dim=world contest beat=contest_puff prize=food\n')
 
-    def test_puffs_face_the_partner_and_swell_only_when_a_body_blows_bigger(self):
-        log = self.sample(40, 'puff', '40/40', '2/1').replace('distance=1.1', 'distance=3.0') + self.beats(40)
+    def test_the_opening_puffs_face_the_partner_and_start_together(self):
+        log = self.sample(40, 'puff', '40/40').replace('distance=1.1', 'distance=3.0') + self.beats(40)
         self.assertIsNone(_contest_facing(log, PARENT, OTHER_PARENT, 1, 60, False))
-        # Beat two: the winner grows (a fresh clip start), the loser holds its size (its clip goes on from beat one).
-        second = self.sample(80, 'puff', '80/40', '3/1') + self.beats(80)
-        self.assertIsNone(_contest_facing(log + second, PARENT, OTHER_PARENT, 1, 90, False))
-        for drift in ('40/40', '80/80', '81/40'):
-            self.assertIsNotNone(_contest_facing(log + second.replace('80/40', drift), PARENT, OTHER_PARENT, 1, 90, False))
-        # The same size is held: restarting the clip anyway, or never swelling it, is a failure.
-        held = self.sample(80, 'puff', '40/40', '2/1') + self.beats(80)
-        self.assertIsNone(_contest_facing(log + held, PARENT, OTHER_PARENT, 1, 90, False))
-        self.assertIsNotNone(_contest_facing(log + held.replace('40/40', '80/80'), PARENT, OTHER_PARENT, 1, 90, False))
-        skipped = self.sample(5, 'puff_skipped').replace('1.0/2.0', '90.0/90.0')
-        self.assertIsNone(_contest_facing(skipped + log, PARENT, OTHER_PARENT, 1, 60, False))
-        old = log.replace(' sizes=2/1', '')
-        self.assertIn('lacks the puff sizes', _contest_facing(old, PARENT, OTHER_PARENT, 1, 60, False))
-        for broken in (skipped, log.replace('phase=puff', 'phase=puff_skipped'),
-                       log.replace('1.0/2.0', '1.0/180.0'), log.replace('phase=puff', 'phase=windup')):
+        old = log.replace(' clips=puff/puff starts=40/40', '')
+        self.assertIn('lacks published clip starts', _contest_facing(old, PARENT, OTHER_PARENT, 1, 60, False))
+        for broken in (log.replace('starts=40/40', 'starts=40/39'), log.replace('clips=puff/puff', 'clips=puff/idle'),
+                       log.replace('1.0/2.0', '1.0/180.0'), log.replace('phase=puff', 'phase=windup'),
+                       log.replace(f'{OTHER_PARENT} t=40', f'{OTHER_PARENT} t=41')):
             self.assertIsNotNone(_contest_facing(broken, PARENT, OTHER_PARENT, 1, 60, False))
 
 
@@ -86,21 +75,26 @@ class PuffBout(unittest.TestCase):
         return f'[social] reimu #1 uuid={who} t={tick} dim=world contest {text}\n'
 
     def log(self):
-        return (self.line(PARENT, 76, 'puff beat=1 sizes=2/1 caps=4/3 unease=0.5 waverAt=1.8')
-                + self.line(PARENT, 116, 'puff beat=2 sizes=3/2 caps=4/3 unease=1.0 waverAt=1.8')
-                + self.line(OTHER_PARENT, 156, 'beat=contest_waver prize=food') + self.line(PARENT, 156, 'beat=contest_puff_hold prize=food')
-                + self.line(OTHER_PARENT, 196, 'beat=contest_lost prize=food') + self.line(PARENT, 196, 'beat=contest_watch prize=food'))
+        return (self.line(PARENT, 36, 'puff beat=open sizes=3/3 caps=4/3') + self.line(PARENT, 36, 'beat=contest_puff prize=food')
+                + self.line(OTHER_PARENT, 36, 'beat=contest_puff prize=food')
+                + self.line(PARENT, 76, 'puff beat=press sizes=4/3 caps=4/3') + self.line(PARENT, 76, 'beat=contest_press prize=food')
+                + self.line(OTHER_PARENT, 100, 'beat=contest_falter prize=food')
+                + self.line(OTHER_PARENT, 130, 'beat=contest_startle prize=food')
+                + self.line(OTHER_PARENT, 142, 'beat=contest_lost prize=food') + self.line(PARENT, 142, 'beat=contest_watch prize=food'))
 
-    def test_a_visible_contest_of_sizes_passes_and_each_shortcut_fails(self):
+    def test_an_even_puff_a_press_and_a_falter_pass_and_each_shortcut_fails(self):
         log = self.log()
-        self.assertIsNone(_puff_bout(log, PARENT, OTHER_PARENT, 36, 230))
-        for broken in (log.replace('sizes=3/2', 'sizes=3/3', 1).replace('sizes=2/1', 'sizes=3/3'),   # the winner never bigger
-                       log.replace('sizes=2/1', 'sizes=4/1'),                                    # the winner shrank
-                       log.replace('beat=contest_waver', 'beat=contest_x'),                        # no waver
-                       log.replace('beat=contest_watch', 'beat=contest_x'),                        # no stare
-                       log + self.line(OTHER_PARENT, 160, 'beat=contest_puff prize=food'),         # puffed after wavering
-                       log.replace('t=196', 't=200', 1)):                                          # stare off the give-way
-            self.assertIsNotNone(_puff_bout(broken, PARENT, OTHER_PARENT, 36, 230))
+        self.assertIsNone(_puff_bout(log, PARENT, OTHER_PARENT, 1, 186))
+        for broken in (log.replace('sizes=3/3', 'sizes=4/3'),                                     # no even start
+                       log.replace('sizes=4/3', 'sizes=3/3'),                                     # the winner never pressed bigger
+                       log.replace('beat=contest_press', 'beat=contest_x'),                       # no press
+                       log.replace('beat=contest_falter', 'beat=contest_x'),                      # no falter
+                       log.replace('beat=contest_startle', 'beat=contest_x'),                     # no startle
+                       log.replace('beat=contest_watch', 'beat=contest_x'),                       # no stare
+                       log.replace('t=100', 't=140'),                                             # faltered after it startled
+                       log + self.line(OTHER_PARENT, 110, 'beat=contest_puff prize=food'),        # puffed after faltering
+                       log.replace('t=142 dim=world contest beat=contest_watch', 't=150 dim=world contest beat=contest_watch')):
+            self.assertIsNotNone(_puff_bout(broken, PARENT, OTHER_PARENT, 1, 186))
         self.assertIsNotNone(_puff_bout(log, PARENT, OTHER_PARENT, 0, 260))
 
 

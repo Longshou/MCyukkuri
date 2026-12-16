@@ -19,7 +19,7 @@ class PoseBridgeTest {
 
     private void draw(String clip, boolean loop, double now, float position) {
         rig[0][0] = position;
-        state.sample(BLEND, clip, loop, 0, 1, now, 0, fit, false);
+        state.sample(BLEND, clip, loop, 0, 1, 1, now, 0, fit, false);
     }
 
     private void window(String from, boolean fromLoop, String to, boolean toLoop, int ticks) {
@@ -42,27 +42,27 @@ class PoseBridgeTest {
     @Test void authoritativeContactCapsRemainingTimeAtTheDrawnTempo() {
         draw("idle", true, 0, 0);
         // boat_paddle first touches at clip tick 4. Joined at tick 2 at double tempo, it has one game tick left.
-        state.sample(BLEND, "boat_paddle", true, 2, 2, 10, 0, fit, false);
-        state.sample(BLEND, "boat_paddle", true, 3, 2, 10.5, 0, fit, false);
+        state.sample(BLEND, "boat_paddle", true, 2, 2, 1, 10, 0, fit, false);
+        state.sample(BLEND, "boat_paddle", true, 3, 2, 1, 10.5, 0, fit, false);
         assertEquals(.5f, state.weight);
-        state.sample(BLEND, "boat_paddle", true, 4, 2, 11, 0, fit, false);
+        state.sample(BLEND, "boat_paddle", true, 4, 2, 1, 11, 0, fit, false);
         assertEquals(1, state.weight);
-        state.sample(BLEND, "mouth_bite_hold", true, 0, 1, 12, 0, fit, false);
+        state.sample(BLEND, "mouth_bite_hold", true, 0, 1, 1, 12, 0, fit, false);
         assertEquals(1, state.weight);
     }
 
     @Test void interruptedBridgeStartsFromTheLastBlendedClipLayer() {
         draw("idle", true, 0, 0);
         rig[0][3] = 170;
-        state.sample(BLEND, "idle", true, 0, 1, 0, 1, fit, false);
+        state.sample(BLEND, "idle", true, 0, 1, 1, 0, 1, fit, false);
         for (double now : new double[]{1, 4, 4}) {
             rig[0][3] = -170;
-            state.sample(BLEND, "waddle", true, 0, 1, now, 0, fit, false);
+            state.sample(BLEND, "waddle", true, 0, 1, 1, now, 0, fit, false);
         }
         assertEquals(180, rig[0][3]);
         assertEquals(.5f, state.puff);
         rig[0][3] = 10; // An overlay writes this after recording.
-        state.sample(BLEND, "bow", false, 0, 1, 5, 1, fit, false);
+        state.sample(BLEND, "bow", false, 0, 1, 1, 5, 1, fit, false);
         assertEquals("waddle", state.fromClip);
         assertEquals(180, rig[0][3]);
         assertEquals(.5f, state.puff);
@@ -72,7 +72,7 @@ class PoseBridgeTest {
         for (String side : new String[]{"snuggle_left", "snuggle_right"}) {
             draw("greet", false, 0, 1);
             rig[0][0] = 4;
-            state.sample(BLEND, side, true, 2.68f, 1, 1, 0, fit, false);
+            state.sample(BLEND, side, true, 2.68f, 1, 1, 1, 0, fit, false);
             assertEquals(1, state.weight);
             assertEquals(4, rig[0][0]);
             draw("idle", true, 2, 9);
@@ -94,7 +94,7 @@ class PoseBridgeTest {
         draw("idle", true, 0, 2);
         draw("waddle", true, 1, 8);
         rig[0][0] = 5;
-        state.sample(RECORD, "waddle", true, 1, 1, 2, 0, fit, false);
+        state.sample(RECORD, "waddle", true, 1, 1, 1, 2, 0, fit, false);
         assertEquals(1, state.weight);
         draw("bow", false, 3, 9);
         assertEquals(5, rig[0][0]);
@@ -107,26 +107,26 @@ class PoseBridgeTest {
                 new Skin.Binding[]{new Skin.Binding(0, 0, 0)}, parts);
         draw("run", true, 0, 4);
         rig[0][0] = 1;
-        state.sample(BLEND, "waddle", true, 0, 1, 1, 0, hat, false);
+        state.sample(BLEND, "waddle", true, 0, 1, 1, 1, 0, hat, false);
         assertEquals(4, rig[0][0]);
         state.takeContactFrame(hat);
         assertEquals(1, state.weight);
         assertEquals(1, rig[0][0]);
-        state.sample(BLEND, "waddle", true, 1, 1, 2, 0, hat, false);
+        state.sample(BLEND, "waddle", true, 1, 1, 1, 2, 0, hat, false);
         assertEquals(1, rig[0][0]);
-        state.sample(BLEND, "idle", true, 0, 1, 5, 0, hat, false);
+        state.sample(BLEND, "idle", true, 0, 1, 1, 5, 0, hat, false);
         rig[0][0] = 5;
-        state.sample(BLEND, "idle", true, 1, 1, 8, 0, hat, false);
+        state.sample(BLEND, "idle", true, 1, 1, 1, 8, 0, hat, false);
         assertEquals(3, rig[0][0]);
     }
 
     @Test void lateJoinsCutAndAClockRestartDoesNotCreateAChange() {
         draw("idle", true, 0, 0);
-        state.sample(BLEND, "waddle", true, 3, 1, 2, 0, fit, false);
+        state.sample(BLEND, "waddle", true, 3, 1, 1, 2, 0, fit, false);
         assertEquals(0, state.weight);
-        state.sample(BLEND, "bow", false, 3.01f, 1, 3, 0, fit, false);
+        state.sample(BLEND, "bow", false, 3.01f, 1, 1, 3, 0, fit, false);
         assertEquals(1, state.weight);
-        state.sample(BLEND, "bow", false, 0, 1, 4, 0, fit, false);
+        state.sample(BLEND, "bow", false, 0, 1, 1, 4, 0, fit, false);
         assertEquals(1, state.weight);
         assertEquals("waddle", state.fromClip);
     }
@@ -156,13 +156,13 @@ class PoseBridgeTest {
             boolean fromLoop = !"boat_rump_dance".equals(pair[0]);
             two[0][3] = -37; two[0][6] = 1.06f; two[0][7] = 0.92f; two[0][8] = 1.08f;
             two[1][4] = 14;
-            bridge.sample(BLEND, pair[0], fromLoop, 40, 1, 100, 0, fitted, true);
+            bridge.sample(BLEND, pair[0], fromLoop, 40, 1, 1, 100, 0, fitted, true);
             assertEquals(1, bridge.weight);
 
             // Child climbs on mid-dance: external is true (passenger/vehicle) and even a late rest sample still releases over 8 ticks.
             two[0][3] = 0; two[0][6] = 1; two[0][7] = 1; two[0][8] = 1;
             two[1][4] = 0;
-            bridge.sample(BLEND, pair[1], true, 5, 1, 101, 0, fitted, true);
+            bridge.sample(BLEND, pair[1], true, 5, 1, 1, 101, 0, fitted, true);
             assertEquals(0, bridge.weight);
             assertTrue(bridge.releaseAll);
             assertFalse(bridge.contactFit);
@@ -172,7 +172,7 @@ class PoseBridgeTest {
             // Halfway (4 of 8 ticks): smoothstep(0.5) == 0.5 on both rigid body_motion (pitch + scale) and slice yaw.
             two[0][3] = 0; two[0][6] = 1; two[0][7] = 1; two[0][8] = 1;
             two[1][4] = 0;
-            bridge.sample(BLEND, pair[1], true, 9, 1, 105, 0, fitted, true);
+            bridge.sample(BLEND, pair[1], true, 9, 1, 1, 105, 0, fitted, true);
             assertEquals(0.5f, bridge.weight, 1e-4f);
             assertEquals(-18.5f, two[0][3], 1e-4f);
             assertEquals(1.03f, two[0][6], 1e-4f);
@@ -181,7 +181,7 @@ class PoseBridgeTest {
             // Complete at 8 ticks: back at upright rest and releaseAll cleared.
             two[0][3] = 0; two[0][6] = 1; two[0][7] = 1; two[0][8] = 1;
             two[1][4] = 0;
-            bridge.sample(BLEND, pair[1], true, 13, 1, 109, 0, fitted, true);
+            bridge.sample(BLEND, pair[1], true, 13, 1, 1, 109, 0, fitted, true);
             assertEquals(1, bridge.weight);
             assertFalse(bridge.releaseAll);
             assertEquals(0, two[0][3], 1e-4f);
@@ -190,14 +190,57 @@ class PoseBridgeTest {
 
         // Urgent RECORD mode still cancels a sit-back blend immediately.
         two[0][3] = -37;
-        bridge.sample(BLEND, "boat_rump_dance", false, 40, 1, 200, 0, fitted, true);
+        bridge.sample(BLEND, "boat_rump_dance", false, 40, 1, 1, 200, 0, fitted, true);
         two[0][3] = 0;
-        bridge.sample(BLEND, "hat_cradle", true, 0, 1, 201, 0, fitted, true);
+        bridge.sample(BLEND, "hat_cradle", true, 0, 1, 1, 201, 0, fitted, true);
         assertTrue(bridge.releaseAll);
         two[0][3] = 0;
-        bridge.sample(RECORD, "hat_cradle", true, 1, 1, 202, 0, fitted, true);
+        bridge.sample(RECORD, "hat_cradle", true, 1, 1, 1, 202, 0, fitted, true);
         assertEquals(1, bridge.weight);
         assertFalse(bridge.releaseAll);
         assertEquals(0, two[0][3], 1e-4f);
+    }
+
+    @Test void theSameClipPlayedBiggerEasesFromTheDrawnPoseWhereverItsClockStands() {
+        rig[0][6] = 1.1f;
+        state.sample(BLEND, "puff", true, 40, 1, 1, 0, 0, fit, false);
+        rig[0][6] = 1.3f;
+        state.sample(BLEND, "puff", true, 60, 1, 1.5f, 1, 0, fit, false);
+        assertEquals(0, state.weight);
+        assertEquals(1.1f, rig[0][6], 1e-6f);
+        rig[0][6] = 1.3f;
+        state.sample(BLEND, "puff", true, 64, 1, 1.5f, 5, 0, fit, false);
+        assertEquals(.5f, state.weight, 1e-6f);
+        assertEquals(1.2f, rig[0][6], 1e-6f);
+        rig[0][6] = 1.3f;
+        state.sample(BLEND, "puff", true, 68, 1, 1.5f, 9, 0, fit, false);
+        assertEquals(1, state.weight);
+        assertEquals(1.3f, rig[0][6], 1e-6f);
+        // The same size played on is no change, wherever its clock goes.
+        state.sample(BLEND, "puff", true, 0, 1, 1.5f, 10, 0, fit, false);
+        assertEquals(1, state.weight);
+    }
+
+    @Test void aWholeBodySwellEasesOnTheFittedAssemblyFrameWhileTheFittedPartsTakeTheIncomingPose() {
+        // A root frame above a body surface and a loose lock: the root is the rigid frame of the whole fitted assembly.
+        var bones = new Rig.Bone[]{new Rig.Bone("root", -1, 0, 0, 0), new Rig.Bone("body_stretch", 0, 0, 1, 0),
+                new Rig.Bone("hair", 0, 0, 2, 0)};
+        var parts = JsonParser.parseString("""
+                [{"name":"rounded_body_surface","start":0,"count":1},{"name":"back_hair","start":1,"count":1}]""").getAsJsonArray();
+        var fitted = new ClipBlend(bones, new Skin.Binding[]{new Skin.Binding(1, 0, 0), new Skin.Binding(2, 0, 0)}, parts);
+        float[][] three = {new float[9], new float[9], new float[9]};
+        var bridge = new PoseBridge.State(null, three);
+        for (float[] bone : three) java.util.Arrays.fill(bone, 6, 9, 1);
+        three[0][6] = 1.3f; three[0][7] = 1.2f; three[0][8] = 1.3f; three[1][3] = 10;
+        bridge.sample(BLEND, "puff", true, 40, 1, 1, 0, 0, fitted, false);
+        three[0][6] = 1; three[0][7] = 1; three[0][8] = 1; three[1][3] = 0;
+        bridge.sample(BLEND, "startle", false, 0, 1, 1, 1, 0, fitted, false);
+        three[0][6] = 1; three[0][7] = 1; three[0][8] = 1; three[1][3] = 0;
+        bridge.sample(BLEND, "startle", false, 1, 1, 1, 2.5, 0, fitted, false);
+        assertEquals(.5f, bridge.weight, 1e-6f);
+        assertEquals(1.15f, three[0][6], 1e-6f);
+        assertEquals(1.1f, three[0][7], 1e-6f);
+        // The fitted body part takes its incoming pose at once, so the loose lock never passes through it mid-blend.
+        assertEquals(0, three[1][3], 1e-6f);
     }
 }

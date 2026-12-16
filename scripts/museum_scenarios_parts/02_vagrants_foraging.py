@@ -829,7 +829,7 @@ add('den_raid_stand', 'den', '匪帮劫粮，胆大的住户噗咕落败', '匪�
                        rf'contest verdict prize=den_food [^\n]*winner={_STAND_TXT["raider"]} loser={_STAND_TXT["host"]}',
                        rf'uuid={_STAND_TXT["mate"]} [^\n]*den raid crew wait ',
                        rf'uuid={_STAND_TXT["fed"]} [^\n]*den raid crew wait ',
-                       rf'uuid={_STAND_TXT["host"]} [^\n]*contest beat=contest_shrink [^\n]*role=loser',
+                       rf'uuid={_STAND_TXT["host"]} [^\n]*contest beat=contest_falter [^\n]*role=loser',
                        rf'uuid={_STAND_TXT["host"]} [^\n]*contest beat=contest_lost [^\n]*role=loser',
                        rf'uuid={_STAND_TXT["raider"]} [^\n]*den raid escape reason=rally [^\n]*eating=true distance=1[0-6]\.',
                        rf'uuid={_STAND_TXT["raider"]} [^\n]*swallowed item=minecraft:apple count=1',

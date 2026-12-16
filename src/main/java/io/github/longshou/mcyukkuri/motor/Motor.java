@@ -228,11 +228,13 @@ public final class Motor {
         return step(body, to, speed, true);
     }
 
-    /** The same step can keep facing a contact partner when making room. */
+    /** The same step can keep facing a contact partner when making room: the move control is then given no destination of its
+     *  own, since it turns the body toward whatever it is told to walk to (a step back would swing the body away every tick). */
     public static boolean step(YukkuriEntity body, Vec3 to, double speed, boolean faceStep) {
         var delta=to.subtract(body.position()).multiply(1,0,1);double distance=delta.length();
         body.markDriven();
-        body.getMoveControl().setWantedPosition(to.x,to.y,to.z,0);body.setSpeed(0);
+        var wanted=faceStep?to:body.position();
+        body.getMoveControl().setWantedPosition(wanted.x,wanted.y,wanted.z,0);body.setSpeed(0);
         double pace=BodyAbility.of(body).walkSpeed()*BodyAbility.carrying(body)*speed*body.species().stride(speed);
         var v=limitHorizontal(distance > pace ? delta.scale(pace / distance) : delta);
         body.motor().propulsion(v.x, 0, v.z, Math.min(pace, Gait.HUMAN_WALK));

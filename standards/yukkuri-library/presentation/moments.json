@@ -7509,7 +7509,7 @@
         {
           "clip": "puff",
           "intensity": 0.7,
-          "tempo": 1,
+          "tempo": 0.35,
           "faces": [[0, "puff_open"]]
         }
       ]
@@ -7523,7 +7523,7 @@
         {
           "clip": "puff",
           "intensity": 1.15,
-          "tempo": 1,
+          "tempo": 0.35,
           "faces": [[0, "puff_open"]]
         }
       ]
@@ -7537,7 +7537,7 @@
         {
           "clip": "puff",
           "intensity": 1.65,
-          "tempo": 1,
+          "tempo": 0.35,
           "faces": [[0, "puff_open"]],
           "emote": "anger"
         }
@@ -7552,7 +7552,7 @@
         {
           "clip": "puff",
           "intensity": 2.2,
-          "tempo": 1,
+          "tempo": 0.35,
           "faces": [[0, "puff_open"]],
           "emote": "anger"
         }
@@ -7567,7 +7567,7 @@
         {
           "clip": "puff",
           "intensity": 0.7,
-          "tempo": 1,
+          "tempo": 0.35,
           "faces": [[0, "snarl"]]
         }
       ]
@@ -7581,7 +7581,7 @@
         {
           "clip": "puff",
           "intensity": 1.15,
-          "tempo": 1,
+          "tempo": 0.35,
           "faces": [[0, "snarl"]]
         }
       ]
@@ -7595,7 +7595,7 @@
         {
           "clip": "puff",
           "intensity": 1.65,
-          "tempo": 1,
+          "tempo": 0.35,
           "faces": [[0, "snarl"]],
           "emote": "anger"
         }
@@ -7610,9 +7610,23 @@
         {
           "clip": "puff",
           "intensity": 2.2,
-          "tempo": 1,
+          "tempo": 0.35,
           "faces": [[0, "snarl"]],
           "emote": "anger"
+        }
+      ]
+    },
+    "anger_contest_puff_falter": {
+      "name": ["噗咕比拼：露怯", "被对方鼓得更大压住，腮帮泄下去，强撑着瞪眼冒汗"],
+      "loop": false,
+      "hold": "MEDIUM",
+      "steps": [
+        {
+          "clip": "puff",
+          "intensity": 0.45,
+          "tempo": 0.35,
+          "faces": [[0, "braced_glare"]],
+          "emote": "sweat"
         }
       ]
     },
@@ -7626,34 +7640,6 @@
           "intensity": 1,
           "tempo": 1,
           "faces": [[0, "surprise"]],
-          "emote": "sweat"
-        }
-      ]
-    },
-    "fear_contest_waver_afraid": {
-      "name": ["比拼发怵", "受惊之后害怕地缩着发抖冒汗"],
-      "loop": true,
-      "hold": "MEDIUM",
-      "steps": [
-        {
-          "clip": "nervous",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "afraid"]],
-          "emote": "sweat"
-        }
-      ]
-    },
-    "sad_contest_waver_winded": {
-      "name": ["比拼喘气", "鼓不动了，喘着气动摇冒汗"],
-      "loop": true,
-      "hold": "MEDIUM",
-      "steps": [
-        {
-          "clip": "nervous",
-          "intensity": 1,
-          "tempo": 0.9,
-          "faces": [[0, "teary_pant"]],
           "emote": "sweat"
         }
       ]
@@ -7728,19 +7714,6 @@
           "tempo": 1,
           "faces": [[0, "afraid"]],
           "emote": "sweat"
-        }
-      ]
-    },
-    "sad_contest_fold_winded": {
-      "name": ["累得垂头让步", "喘着气垂下头让步"],
-      "loop": true,
-      "hold": "LONG",
-      "steps": [
-        {
-          "clip": "droop",
-          "intensity": 1,
-          "tempo": 0.9,
-          "faces": [[0, "teary_pant"]]
         }
       ]
     },
@@ -10969,9 +10942,8 @@
     "task.child_lift_tense": {"name": ["任务：孩子被拎起", "「孩子被拎起」：看着陌生人拎起孩子，抿嘴紧张"], "family": "task", "cause": "danger", "tag": "effort", "intensity": 1, "rows": [{"row": "task_idle_pursed_medium_force"}]},
     "anger.contest_puff_size": {"name": ["生气：噗咕比拼", "「噗咕比拼」：噗咕比拼里按这一轮鼓到的大小鼓腮"], "family": "anger", "cause": "confront", "tag": "threat", "intensity": 3, "rows": [{"when": {"band": "s4"}, "row": "anger_contest_puff_4"}, {"when": {"band": "s3"}, "row": "anger_contest_puff_3"}, {"when": {"band": "s2"}, "row": "anger_contest_puff_2"}, {"row": "anger_contest_puff_1"}]},
     "anger.contest_puff_raid_size": {"name": ["生气：匪帮噗咕比拼", "「匪帮噗咕比拼」：匪徒比拼里按这一轮鼓到的大小怒目鼓腮"], "family": "anger", "cause": "confront", "tag": "threat", "intensity": 3, "rows": [{"when": {"band": "s4"}, "row": "anger_contest_puff_raid_4"}, {"when": {"band": "s3"}, "row": "anger_contest_puff_raid_3"}, {"when": {"band": "s2"}, "row": "anger_contest_puff_raid_2"}, {"row": "anger_contest_puff_raid_1"}]},
+    "anger.contest_puff_falter": {"name": ["生气：比拼露怯", "「比拼露怯」：被对方鼓得更大压住，噗咕泄下去强撑着瞪眼"], "family": "anger", "cause": "confront", "tag": "indignant", "intensity": 2, "rows": [{"row": "anger_contest_puff_falter"}]},
     "fear.contest_puff_startle": {"name": ["惊吓：比拼受惊", "「比拼受惊」：看到对方鼓得比自己大，吓得弹起"], "family": "fear", "cause": "danger", "tag": "startle", "intensity": 3, "rows": [{"row": "fear_contest_startle"}]},
-    "fear.contest_puff_waver": {"name": ["惊吓：比拼动摇", "「比拼动摇」：看到对方鼓得比自己大，发怵动摇"], "family": "fear", "cause": "danger", "tag": "fright", "intensity": 2, "rows": [{"row": "fear_contest_waver_afraid"}]},
-    "sad.contest_puff_winded": {"name": ["难过：比拼喘气", "「比拼喘气」：鼓不动了，喘着气动摇、垂头让步"], "family": "sad", "cause": "danger", "tag": "pain", "intensity": 2, "rows": [{"when": {"band": "fold"}, "row": "sad_contest_fold_winded"}, {"row": "sad_contest_waver_winded"}]},
     "fear.contest_puff_fold": {"name": ["惊吓：比拼让步", "「比拼让步」：被对方的气势压倒，吓得缩起让步"], "family": "fear", "cause": "danger", "tag": "fright", "intensity": 2, "rows": [{"row": "fear_contest_fold"}]},
     "fear.peak_beat": {"name": ["惊吓：长惊中的小动作", "「惊吓：长惊中的小动作」：长时间受惊里穿插的惊跳、张望、缩紧、发抖、害怕，按个体的胆量与自制选择"], "family": "fear", "cause": "danger", "tag": "dread", "intensity": 2, "rows": [{"when": {"band": "flinch"}, "row": "fear_explore_danger"}, {"when": {"band": "flinch_timid"}, "row": "fear_explore_danger_timid"}, {"when": {"band": "peek"}, "row": "fear_look_around_look_down_medium"}, {"when": {"band": "peek_timid"}, "row": "sad_look_around_afraid_medium"}, {"when": {"band": "press"}, "row": "fear_press_hide_face_afraid_short"}, {"when": {"band": "well"}, "row": "fear_tremble_afraid_short"}, {"when": {"band": "shiver_dry"}, "row": "fear_tremble_afraid_short_t40"}, {"row": "fear_tremble_afraid_short"}]},
     "sad.peak_beat": {"name": ["悲伤：长悲中的小动作", "「悲伤：长悲中的小动作」：长时间悲伤里穿插的发抖、捂脸含泪、张望，按个体的依恋与自制选择"], "family": "sad", "cause": "loss", "tag": "sorrow", "intensity": 2, "rows": [{"when": {"band": "shiver"}, "row": "sad_tremble_teary_short"}, {"when": {"band": "well"}, "row": "sad_hide_face_teary_medium_t80"}, {"when": {"band": "look_dry"}, "row": "sad_look_around_blank_frown_medium"}, {"when": {"band": "sigh"}, "row": "sad_droop_blank_frown_medium_t80"}, {"row": "sad_look_around_teary_medium"}]},

@@ -37,8 +37,8 @@ public final class ClipBlend {
             }
             if (part.has("feature_bone")) common = attach(bones, part.get("feature_bone").getAsInt(), common);
         }
-        // Translation and rotation of the whole assembly leave its internal clearance intact.
-        // The outermost moving frame can rotate even when its incoming scale is anisotropic.
+        // Translation, rotation and scale of the whole assembly leave its internal clearance intact.
+        // The outermost moving frame can rotate and scale even when its incoming scale is anisotropic.
         if (common != bones.length)
             for (int i = common; i >= 0; i = bones[i].parent) channels[i] = RIGID;
     }
@@ -57,10 +57,12 @@ public final class ClipBlend {
         for (int i = 0; i < pose.length; i++) {
             int n = !hasLooseParts && !external ? FREE : channels[i];
             if (n == RIGID) {
-                // Below a nonuniform parent a local rotation would shear the fitted shape.
+                // The whole fitted assembly hangs below this frame, so easing its translation, rotation and scale (a whole-body puff)
+                // moves every fitted part by one map and keeps their clearance. Below a nonuniform parent a local rotation would
+                // shear the fitted shape.
                 if (external) n = PINNED;
-                else if (!uniform) n = 3;
-                uniform &= pose[i][6] == pose[i][7] && pose[i][6] == pose[i][8];
+                else n = uniform ? FREE : 3;
+                uniform &= uniformScale(pose[i], 0) && uniformScale(from, i * 9);
             }
             eased[i] = channels[i] == FREE ? 0 : (byte)n;
             if (eased[i] > 0) System.arraycopy(pose[i], 0, incoming, i * 9, n);
@@ -75,6 +77,10 @@ public final class ClipBlend {
             }
         }
         return changed;
+    }
+
+    private static boolean uniformScale(float[] channels, int at) {
+        return channels[at + 6] == channels[at + 7] && channels[at + 6] == channels[at + 8];
     }
 
     /** Blends every bone channel from {@code from} into {@code pose}, used when releasing a cut-off rump dance back to upright rest. */
