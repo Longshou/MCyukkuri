@@ -1369,6 +1369,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public String reactionEntry() { return reactionEntry; }
     /** The face the body shows or is about to show: a running reaction's own face, else the face published last. */
     public String presentedFace() { return reactionTicks > 0 && !reactionExpression.isEmpty() ? reactionExpression : getExpressionId(); }
+    /** The face the body really shows when {@code face} is requested (a predator never shows a puffed-cheek face). */
+    public String visibleFace(String face) { return sync().visible(face); }
     /** Whether the face gate would let the body show {@code face} now (nothing remembered or held in a low that is above it yet). */
     public boolean canShowFace(String face) { return presentation.shownFace(face).equals(face); }
     /** The face the gate would allow for {@link #presentedFace} now, such as a joy held down to its rung. */

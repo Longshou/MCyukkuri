@@ -158,10 +158,10 @@ class FaceRulesTest {
     private static final Temper TYPICAL = new Temper(50, 50, 0), ATTACHED = new Temper(90, 10, 0), CAREFREE = new Temper(5, 95, 0);
 
     /** A felt face asked through the ceiling alone: a physical takeover's ask skips the hold and the bridge. */
-    private static String show(Gate gate, String want, long now, Temper t) { return gate.show(want, new Ask(true, false, true, false), now, t).face(); }
+    private static String show(Gate gate, String want, long now, Temper t) { return gate.show(want, new Ask(true, false, true, false, FaceRules.sudden(null, want)), now, t).face(); }
 
     private static String ask(Gate gate, String want, boolean feeds, boolean exempt, long now, Temper t) {
-        return gate.show(want, new Ask(feeds, exempt, true, false), now, t).face();
+        return gate.show(want, new Ask(feeds, exempt, true, false, FaceRules.sudden(null, want)), now, t).face();
     }
 
     /** The first tick at which a requested smile is let through after the body cried at tick 0. */
@@ -376,13 +376,13 @@ class FaceRulesTest {
     /** A face shown as it is (nothing else on the ceiling): the history the transition rules judge the next face against. */
     private static Gate shown(String... faces) {
         var gate = new Gate();
-        for (int i = 0; i < faces.length; i++) gate.show(faces[i], new Ask(false, true, true, false), i * 40L, TYPICAL);
+        for (int i = 0; i < faces.length; i++) gate.show(faces[i], new Ask(false, true, true, false, false), i * 40L, TYPICAL);
         return gate;
     }
 
     /** The face shown for {@code want} at {@code now}: {@code override} a physical takeover, {@code fresh} a new beat. */
     private static FaceRules.Shown next(Gate gate, String want, boolean override, boolean fresh, long now) {
-        return gate.show(want, new Ask(false, true, override, fresh), now, TYPICAL);
+        return gate.show(want, new Ask(false, true, override, fresh, FaceRules.sudden(null, want)), now, TYPICAL);
     }
 
     @Test void theExtremeShowsItsStepFirstEvenForAPhysicalState() {
@@ -443,24 +443,27 @@ class FaceRulesTest {
     @Test void aLongHeldFaceStillCountsAsHistoryWhenItEnds() {
         // pa-1215a: teary held 25 s in sunshine, then closed_smile: the swing used to age out by its start tick and jump in one frame.
         var gate = new Gate();
-        for (int t = 0; t <= 500; t++) gate.show("teary", new Ask(false, true, true, false), t, TYPICAL);
+        for (int t = 0; t <= 500; t++) gate.show("teary", new Ask(false, true, true, false, false), t, TYPICAL);
         assertEquals("neutral", next(gate, "closed_smile", false, false, 501).face(), "the history window counts from the face's last tick");
     }
 
     @Test void theEyesOpenPartwayBetweenAShiverAndAStartle() {
         var thunder = shown("cold");
         for (int t = 100; t < 110; t++) {
-            assertEquals("confused_small", next(thunder, "surprise", false, false, t).face());
+            assertEquals("neutral", next(thunder, "surprise", false, false, t).face(), "the generated eye bridge between the two");
             assertEquals(100, thunder.pairSince(), "the recoil waits for the eyes");
         }
         assertEquals("surprise", next(thunder, "surprise", false, false, 110).face());
         assertEquals(-1, thunder.pairSince());
-        for (String from : new String[]{"cold", "surprise"}) {
-            var rest = shown(from);
-            assertEquals("confused_small", next(rest, "neutral", false, false, 100).face());
-            assertEquals("confused_small", next(rest, "neutral", false, false, 109).face());
-            assertEquals("neutral", next(rest, "neutral", false, false, 110).face());
-        }
+    }
+
+    @Test void aSuddenEventComesFromTheEventNotASecondaryTagOfItsFace() {
+        assertFalse(FaceRules.sudden(null, "cry"), "the pain on a cry does not make a grief sudden");
+        assertFalse(FaceRules.sudden("sorrow", "cry"), "a separation is not a blow");
+        assertTrue(FaceRules.sudden("pain", "impact_teary"));
+        assertTrue(FaceRules.sudden(null, "surprise"), "a face with no entry is its own leading tag");
+        assertEquals("neutral", next(shown("happy"), "cry", false, false, 40).face(), "a grief after a smile is not a jump");
+        assertEquals("cry", shown("happy").show("cry", new Ask(false, true, false, false, true), 40, TYPICAL).face(), "a blow may be");
     }
 
     @Test void aNewBeatStillKeepsTheFloorAndAWonQuarrelIsNotBridged() {

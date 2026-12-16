@@ -262,7 +262,8 @@ public final class PresentationArbiter {
         // A body shivering with cold shows the cold on its trembling clip.
         boolean chilled = (clip.equals(YukkuriAction.TREMBLE.id()) || clip.equals(YukkuriAction.COLD_SHIVER.id())) && e.life().temperature().cold();
         if (chilled) overrideNow = true;
-        String want = chilled && !PresentationFit.fits(asked, clip) ? physical("chilled") : asked;
+        // The history records the face the body really shows (a predator's puffed face is already its stare here), not the request.
+        String want = e.visibleFace(chilled && !PresentationFit.fits(asked, clip) ? physical("chilled") : asked);
         String last = gate.lastFace();
         // A smile from before does not carry over onto a work clip (E3): its own plain face starts as a new beat.
         boolean workStart = PresentationFit.work(PresentationFit.RULES, clip) && last != null && FaceRules.Mood.of(last) == FaceRules.Mood.JOY;
@@ -285,7 +286,10 @@ public final class PresentationArbiter {
         // A face that resolves the remembered low in the body's favour (the triumph of the quarrel it was angry about) passes the
         // ceiling, as does a small joy the body's own reaction asks for (a forgiven pet's closed smile): the first step up after a hurt
         // (T1); stronger joy still climbs the ladder.
-        var shown = gate.show(want, new FaceRules.Ask(feeds, exempt || takeover || resolved(e, want, now, temper), overrideNow, fresh),
+        // Sudden is the event's own nature: a performance entry's tag while its row is what shows, else the face's leading tag.
+        boolean entryFace = !row.isEmpty() && want.equals(state.reactionFace());
+        boolean sudden = FaceRules.sudden(entryFace ? Moments.performanceTag(e.reactionEntry()) : null, want);
+        var shown = gate.show(want, new FaceRules.Ask(feeds, exempt || takeover || resolved(e, want, now, temper), overrideNow, fresh, sudden),
                 now, temper);
         if (!shown.ceiling().equals(want))
             GameplayLog.limited(e, "face", "gated", 40, "gated want={} shown={} low={} ceiling={}", () -> new Object[]{want,

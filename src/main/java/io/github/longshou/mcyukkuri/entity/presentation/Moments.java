@@ -42,6 +42,10 @@ public final class Moments {
     public static String performanceFamily(String semantic) {
         return DATA.getAsJsonObject("performances").getAsJsonObject(semantic).get("family").getAsString();
     }
+    /** The tag of a performance entry: the kind of event it answers. */
+    public static String performanceTag(String semantic) {
+        return DATA.getAsJsonObject("performances").getAsJsonObject(semantic).get("tag").getAsString();
+    }
     /** The row a semantic id and the body's facts select: the first row whose {@code when} it matches, else the unconditional one. */
     public static String performanceRow(String semantic, Facts facts) {
         for (var value : DATA.getAsJsonObject("performances").getAsJsonObject(semantic).getAsJsonArray("rows")) {

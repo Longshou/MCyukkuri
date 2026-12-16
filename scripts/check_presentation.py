@@ -570,6 +570,18 @@ def ladder_pairs():
     return pairs
 
 
+def eye_bridge_problems():
+    """The generated eye bridges (presentation_fit.eye_bridges): both legs of each pass the eye rule, and a measured pair with no bridge
+    face only ever involves a state of the body (a situation face, which a physical takeover enters and leaves)."""
+    faces = read(LIB/'expressions/registry.json')['faces']
+    bridges, _, unbridged = F.eye_bridges(faces, F.vocabulary(), F.transitions())
+    found = [f'eye bridge {pair} -> {via}: a leg jumps' for pair, via in bridges.items()
+             for a, b in [pair.split('>')] if eye_findings(a, via) or eye_findings(via, b)]
+    found += [f'eye pair {pair} has no bridge face and neither is a state of the body' for pair in unbridged
+              if not any(faces[f].get('situation') for f in pair.split('>'))]
+    return found
+
+
 def face_fit_problems():
     found = [f'{t.key()}: {kind} {detail}' for t in clip_timelines() + moment_timelines() for kind, _, detail in findings(t)]
     found += [f'ladder {source}: {detail}' for source, x, y in ladder_pairs() for _, _, detail in eye_findings(x, y)]
@@ -610,7 +622,7 @@ def problems():
     _, tags = forms_and_tags()
     return (registry_problems(emitted_faces()) + face_problems() + hold_problems() + state_override_problems() + selector_problems()
             + runtime_problems() + classification() + clip_problems(P.recipe(), tags, P.form_clips()) + coverage()['gaps']
-            + face_fit_problems() + action_problems())
+            + face_fit_problems() + eye_bridge_problems() + action_problems())
 
 
 def print_report(report):
@@ -632,6 +644,9 @@ def print_report(report):
     refile = sorted(s for s, e in entries.items() if e.get('tag') in tag_family and tag_family[e['tag']] != e['family'])
     if refile:
         print(f'{len(refile)} entries carry a tag of another family than their own (to refile): {", ".join(refile[:20])}')
+    _, unmeasured, unbridged = F.eye_bridges(faces, F.vocabulary(), F.transitions())
+    print(f'{len(unmeasured)} faces have no ink metrics (no eye bridge is generated for them): {", ".join(unmeasured)}; '
+          f'{len(unbridged)} measured pairs have no bridge face: {", ".join(unbridged)}')
     reads = {f: row['reads_as'] for f, row in faces.items() if 'reads_as' in row}
     if reads:
         judged = {v: sorted(f for f, row in reads.items() if row['verdict'] == v) for v in ('series', 'acceptable', 'redraw')}

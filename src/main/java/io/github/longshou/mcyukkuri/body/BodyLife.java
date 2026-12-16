@@ -25,6 +25,7 @@ import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.mind.Naming;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.mind.ExcitedLeak;
 import io.github.longshou.mcyukkuri.motor.MouthOccupancy.Purpose;
 import io.github.longshou.mcyukkuri.settlement.ShelterBlockEntity;
@@ -473,7 +474,8 @@ public final class BodyLife {
         if(lastWitness!=Long.MIN_VALUE&&now-lastWitness<200)return;
         lastWitness=now;
         for(var witness:level.getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(8),other->other!=entity&&other!=attacker&&other.isAlive()
-                &&!other.life().isSleeping()&&other.distanceToSqr(entity)<=64&&other.hasLineOfSight(entity))){
+                &&!other.life().isSleeping()&&other.distanceToSqr(entity)<=64
+                &&Senses.sees(other,entity))){
             if (attacker instanceof YukkuriEntity peer && GlassSight.sees(witness, peer)
                     && GroupInteractionGoal.casualWitness(witness, entity, peer)) {
                 GroupInteractionGoal.noticeScuffle(witness, peer, EmotionEvent.WITNESSED_WOUND);

@@ -8,7 +8,7 @@ def _smoke(sid, ticks, expect, forbid=(), readout=()):
 _smoke('body_mold', 360, [
     rf'uuid={_uuid_text("body_mold", "mold0")} [^\n]*line event=mold_self_aware\b',
     rf'uuid={_uuid_text("body_mold", "mold0")} [^\n]*course begun kind=terror strength=0\.3 length=\d+ about=null\b',
-    rf'uuid={_uuid_text("body_mold", "mold0")} [^\n]*course goal behavior kind=terror stage=(?:onset|peak) behavior=shaken\b',
+    rf'uuid={_uuid_text("body_mold", "mold0")} [^\n]*course goal behavior kind=terror stage=(?:onset|peak) behavior=shaken(?:_weak)?\b',
     rf'uuid={_uuid_text("body_mold", "mold1")} [^\n]*line event=mold_itch\b',
 ], forbid=[rf'uuid={_uuid_text("body_mold", "mold1")} [^\n]*course (?:begun|renewed) kind=terror\b'])
 

@@ -53,8 +53,8 @@ public final class FaceRules {
     static final String BRIDGE = CROSS.get("bridge").getAsString();
     /** "from>to" pole pairs a face leaves only through the bridge, whatever their strength. */
     private static final Set<String> EXITS = exits(CROSS.getAsJsonArray("exits"));
-    /** "from>to" face pairs whose eyes cannot jump: the named face shows between them for the floor. */
-    private static final Map<String, String> PAIRS = stringMap(CROSS.getAsJsonObject("pairs"));
+    /** "from>to" face pairs whose eyes cannot jump: the named face shows between them for the floor (generated from the face geometry at export). */
+    private static final Map<String, String> EYES = stringMap(CROSS.getAsJsonObject("eye"));
     private static final Set<String> SUDDEN = Set.copyOf(strings(FIT.getAsJsonArray("sudden")));
     private static final Set<String> ONSET_TAGS = Set.copyOf(strings(FIT.getAsJsonObject("onset").getAsJsonArray("tags")));
     /** How long a reaction shows an onset face (rule 2). */
@@ -262,6 +262,16 @@ public final class FaceRules {
         return classified != null && tagged(classified, ONSET_TAGS) && elapsed > ONSET_TICKS ? "" : face;
     }
 
+    /**
+     * Whether the event behind a face is sudden (transitions.json sudden): the tag of the performance entry that asked for it, else the
+     * face's leading tag. A secondary tag never makes it so (the pain on a cry does not let a grief jump straight to crying).
+     */
+    public static boolean sudden(String entryTag, String face) {
+        if (entryTag != null) return SUDDEN.contains(entryTag);
+        var classified = PresentationFit.RULES.faces().get(face);
+        return classified != null && !classified.tags().isEmpty() && SUDDEN.contains(classified.tags().get(0));
+    }
+
     /** Whether {@code face} is an onset face (transitions.json onset). */
     static boolean onset(String face) {
         var classified = PresentationFit.RULES.faces().get(face);
@@ -335,9 +345,10 @@ public final class FaceRules {
      * What one face request carries besides the face: {@code feeds} (it is a feeling to remember as a low; a hunger or tiredness face
      * is not), {@code exempt} (it passes the ceiling: a physical state, or the low resolved in its favour), {@code override} (a physical
      * takeover: a hit, a freeze, a pin, a death; it may cut the floor and skip the bridge) and {@code fresh} (a new beat, FACE-MOTION
-     * rule 2: it waives the longer hold, never the floor).
+     * rule 2: it waives the longer hold, never the floor) and {@code sudden} (the event itself is a fright, a blow or a leak, see
+     * {@link #sudden}: it may enter any intensity or cross the poles at once).
      */
-    public record Ask(boolean feeds, boolean exempt, boolean override, boolean fresh) {}
+    public record Ask(boolean feeds, boolean exempt, boolean override, boolean fresh, boolean sudden) {}
 
     /** The face to publish; {@code ceiling} is the face after the ceiling alone; {@code rule} names what stood in (gate, rise, hold, pair, cross; "" none) and {@code detail} its log fields. */
     public record Shown(String face, String ceiling, String rule, String detail) {}
@@ -427,7 +438,7 @@ public final class FaceRules {
             if (ask.feeds) feed(want, now, t);
             if (ask.exempt) rung = null;
             String capped = ask.exempt ? want : ceilinged(want, now, t);
-            Shown shown = transition(capped, ask.override, ask.fresh, now);
+            Shown shown = transition(capped, ask.override, ask.fresh, ask.sudden, now);
             if (shown == null) shown = new Shown(capped, capped, capped.equals(want) ? "" : "gate", "");
             seen(shown.face, now);
             return shown;
@@ -450,7 +461,7 @@ public final class FaceRules {
         }
 
         /** The transition rules on the capped face; null when the face shows as it is. */
-        private Shown transition(String want, boolean override, boolean fresh, long now) {
+        private Shown transition(String want, boolean override, boolean fresh, boolean sudden, long now) {
             if (step != null) {
                 if (step.to.equals(want) && now < step.until) return new Shown(step.face, want, step.rule, "");
                 step = null;
@@ -458,12 +469,11 @@ public final class FaceRules {
             var wanted = PresentationFit.RULES.faces().get(want);
             var last = recent.peekFirst();
             if (wanted == null || last == null) return null;
-            boolean sudden = tagged(wanted, SUDDEN);
             String rise = RISE_STEPS.get(want);
             if (rise != null && !sudden && strongest(now) < RISE_FROM)
                 return stepTo(want, rise, now + RISE_HOLD, "rise", "enforced=" + rise + " face=" + want + " hold=" + RISE_HOLD);
             // The eyes cannot jump between these two (a shiver and a startle, either and rest): the pair's face shows for the floor.
-            String pair = PAIRS.get(last.id + ">" + want);
+            String pair = EYES.get(last.id + ">" + want);
             if (pair != null) return stepTo(want, pair, now + MIN_HOLD[0], "pair", "");
             if (override || want.equals(last.id)) return null;
             if (last.face != null) {

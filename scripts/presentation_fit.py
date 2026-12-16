@@ -380,10 +380,6 @@ def transition_problems(trans, faces, vocab):
     for pair in trans['cross']['exits']:
         if len(pair) != 2 or any(pole not in trans['poles'] for pole in pair) or pair[0] == pair[1]:
             found.append(f'transitions.json cross.exits: {pair} must name two different poles')
-    for pair, step in trans['cross']['pairs'].items():
-        ends = pair.split('>')
-        if len(ends) != 2 or any(f not in faces or faces[f].get('frame_of') for f in ends + [step]):
-            found.append(f'transitions.json cross.pairs: {pair} -> {step} must join registry faces')
     classified0 = classified_faces(faces, vocab)
     for extreme, step in trans['rise'].get('steps', {}).items():
         a, b = classified0.get(extreme), classified0.get(step)
@@ -441,6 +437,41 @@ def transition_problems(trans, faces, vocab):
 
 # ---- runtime table -----------------------------------------------------------------------------------------------------------------
 
+def eye_bridges(faces, vocab, trans):
+    """The eye bridges the runtime shows between two faces whose eyes cannot jump straight (check_presentation's eye rule), computed
+    from the face geometry: ({"a>b": c}, unmeasured, unbridged). c is the calmest face (lowest intensity, then the smallest jump) that
+    reads as plain (the neutral, shy or mixed families, or a family of either end), at most `bridge_max`, with no scope or situation,
+    and both legs a>c and c>b pass the rule. Faces with no ink metrics (derived faces without a preset, leaks, remains) cannot be
+    measured, so they get no bridge and are listed; a measured pair with no bridge face is listed too (the check wants those to be
+    states of the body only)."""
+    import check_presentation as C   # the eye metrics live there; it imports this module
+    classified = classified_faces(faces, vocab)
+    names = [f for f, row in faces.items() if not row.get('frame_of')]
+    unmeasured = sorted(f for f in names if D.eye(f) is None)
+    seen = [f for f in names if D.eye(f) is not None and not D.closed(f)]
+    pool = [f for f in seen if f in classified and classified[f]['intensity'] <= trans['cross']['bridge_max']
+            and not classified[f].get('scope') and not faces[f].get('situation')]
+    plain = ('neutral', 'shy', 'bittersweet')
+
+    def jump(a, c):
+        shift, size = D.anchor_shift(a, c)
+        return max(shift/C.MAX_ANCHOR, size/C.MAX_SIZE)
+
+    bridges, unbridged = {}, []
+    for a in seen:
+        for b in seen:
+            if a == b or not C.eye_findings(a, b):
+                continue
+            ends = {faces[a]['family'], faces[b]['family']}
+            options = [c for c in pool if c not in (a, b) and (faces[c]['family'] in plain or faces[c]['family'] in ends)
+                       and not C.eye_findings(a, c) and not C.eye_findings(c, b)]
+            if options:
+                bridges[f'{a}>{b}'] = min(options, key=lambda c: (classified[c]['intensity'], max(jump(a, c), jump(c, b)), c))
+            else:
+                unbridged.append(f'{a}>{b}')
+    return bridges, unmeasured, unbridged
+
+
 def runtime_table(faces, tiers, moments, vocab, trans, all_forms):
     """The compact table the runtime trace reads (yukkuri_presentation/presentation_fit.json)."""
     tags = tag_table(vocab)
@@ -480,7 +511,8 @@ def runtime_table(faces, tiers, moments, vocab, trans, all_forms):
                 cites=trans['cites']['reasons'], poles=pole_of(trans), sudden=trans['sudden']['tags'], min_hold=trans['min_hold']['ticks'],
                 rise={k: trans['rise'][k] for k in ('into', 'from', 'window', 'steps', 'hold')}, hold_from=trans['min_hold']['from'],
                 onset={k: trans['onset'][k] for k in ('tags', 'ticks')},
-                cross={k: trans['cross'][k] for k in ('from', 'window', 'bridge_max', 'bridge_hold', 'bridge', 'exits', 'pairs')},
+                cross={**{k: trans['cross'][k] for k in ('from', 'window', 'bridge_max', 'bridge_hold', 'bridge', 'exits')},
+                       **dict(zip(('eye', 'unmeasured', 'unbridged'), eye_bridges(faces, vocab, trans)))},
                 course=dict(kinds=trans['course']['kinds'],
                             stages={s: v['opposite_max'] for s, v in trans['course']['stages'].items()}),
                 gate_resolves=trans['gate']['resolves'],

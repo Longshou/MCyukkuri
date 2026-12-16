@@ -327,12 +327,16 @@ public final class EmotionCourse {
     }
     /** The face the feeling holds it in whatever the body is doing (a meal, its own goal's row): the face gate remembers it. Null: no course. */
     public String moodFace() { return kind == null ? null : stageFace(); }
+    /** A weak, untargeted fright (a lost puff bout, a startle): no cause for tears, so its behaviour rows are the dry ones. */
+    private boolean weakFright() {
+        return origin != EmotionEvent.CAPSIZED && kind == Kind.TERROR && strength <= FIRM_FRIGHT && about == null && !underThreat()
+                && !entity.fighting();
+    }
+
     private String personalFace(Stage s) {
         // A weak, untargeted fright (a lost puff bout, a startle) peaks wary, not in full horror: its own onset keeps the
         // character's onset look, its peak is only afraid and its easing stays dry.
-        if (origin != EmotionEvent.CAPSIZED && kind == Kind.TERROR && s != Stage.NONE && s != Stage.FADING
-                && strength <= FIRM_FRIGHT && about == null && !underThreat() && !entity.fighting())
-            return CourseFaces.weakFright(s, lean());
+        if (s != Stage.NONE && s != Stage.FADING && weakFright()) return CourseFaces.weakFright(s, lean());
         if (origin != EmotionEvent.CAPSIZED || s != Stage.PEAK) return CourseFaces.face(kind, s, shallowGrief() ? 0f : lean());
         var water = entity.waterDistress();
         boolean struggling = water.active() && water.startled() && water.phase() != WaterDistress.Phase.RECOVER;
@@ -402,7 +406,8 @@ public final class EmotionCourse {
      * never holds over the course: each stage (onset, peak, easing, fading) paints its face as the course advances (rule T2).
      */
     public String personal(String behavior, String rowFace) {
-        if (kind != Kind.TERROR || !Behaviors.SHAKEN.equals(behavior) && !Behaviors.SHAKEN_WARY.equals(behavior)) return rowFace;
+        if (kind != Kind.TERROR || !Behaviors.SHAKEN.equals(behavior) && !Behaviors.SHAKEN_WARY.equals(behavior)
+                && !Behaviors.SHAKEN_WEAK.equals(behavior) && !Behaviors.SHAKEN_WARY_WEAK.equals(behavior)) return rowFace;
         String stageFace = personalFace(shownStage());
         return stageFace == null ? rowFace : stageFace;
     }
@@ -445,7 +450,8 @@ public final class EmotionCourse {
         boolean peak = s.presentation() == Stage.PEAK;
         return switch (kind) {
             case GRIEF -> peak ? Behaviors.MOURN : entity.hasReaction() ? null : Behaviors.MOURN_LISTLESS;
-            case TERROR -> peak ? Behaviors.SHAKEN : Behaviors.SHAKEN_WARY;
+            case TERROR -> weakFright() ? peak ? Behaviors.SHAKEN_WEAK : Behaviors.SHAKEN_WARY_WEAK
+                    : peak ? Behaviors.SHAKEN : Behaviors.SHAKEN_WARY;
             case RAGE -> null; // The idle sulk leaves directed threats to the interaction that owns them.
             case JOY -> null;
             case PARTING -> partedFromAbout() ? Behaviors.PARTING_GAZE : null;
@@ -1152,14 +1158,15 @@ public final class EmotionCourse {
         boolean aching = origin != null && origin.channel == Sweetness.Channel.PAIN && entity.getHealth() < entity.getMaxHealth();
         GameplayLog.event(entity, "emotion", "course ended kind={} length={} about={} tail={}", kind.name().toLowerCase(Locale.ROOT), length, about,
                 !tail ? "none" : aching ? "ache" : "settled");
+        var ended = kind;
         clear();
-        // A course whose last stage paints a face ends on one step (the closing vow's face, the ache of a wound, or a relieved breath)
-        // instead of snapping from it.
+        // A course whose last stage paints a face ends on one step only when it has a closing meaning (the closing vow, the ache of a
+        // wound, a closing word): a timer alone earns no relieved smile, the fading face just yields to the resting one.
         if (tail && calm()) {
-            if (closing != null && kind == Kind.GRIEF)
+            if (closing != null && ended == Kind.GRIEF)
                 Performances.play(entity, "bittersweet.grief_closing", Facts.of(closing));
             else if (aching) Performances.play(entity, "sad.wound_ache", Facts.of(""));
-            else Performances.play(entity, "joy.mood_turn", Facts.of(closing == null ? "" : closing).band(closing == null ? "" : "closing"));
+            else if (closing != null) Performances.play(entity, "joy.mood_turn", Facts.of(closing).band("closing"));
         }
     }
 

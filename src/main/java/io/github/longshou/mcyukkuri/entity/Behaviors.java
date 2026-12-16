@@ -121,7 +121,7 @@ public final class Behaviors {
             INDEPENDENCE_ANSWER = "independence_answer", INDEPENDENCE_SOB = "independence_sob";
     /** A strong feeling's own goal (mind/EmotionCourse): grief at its peak and easing, the shaking after danger, a fuming sulk. */
     public static final String MOURN = "mourn", MOURN_LISTLESS = "mourn_listless", PARTING_GAZE = "parting_gaze",
-            SHAKEN = "shaken", SHAKEN_WARY = "shaken_wary",
+            SHAKEN = "shaken", SHAKEN_WARY = "shaken_wary", SHAKEN_WEAK = "shaken_weak", SHAKEN_WARY_WEAK = "shaken_wary_weak",
             FUME = "fume";
     /** Driving out a moldy member (settlement/MoldExile): the residents' notice, warning, sorrow and scorn; the sick one's plea or
      *  protest, its walk away and its looks back. */

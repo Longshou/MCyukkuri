@@ -803,6 +803,8 @@
   "activity.mcyukkuri.parting_gaze": "子の巣立ちを見送る",
   "activity.mcyukkuri.shaken": "まだ震えている",
   "activity.mcyukkuri.shaken_wary": "びくびくしている",
+  "activity.mcyukkuri.shaken_weak": "少し震えている",
+  "activity.mcyukkuri.shaken_wary_weak": "ちょっと警戒している",
   "activity.mcyukkuri.fume": "ぷくーっと怒る",
   "activity.mcyukkuri.mold_notice": "かびに気づく",
   "activity.mcyukkuri.mold_warn": "かびのゆっくりに警告",

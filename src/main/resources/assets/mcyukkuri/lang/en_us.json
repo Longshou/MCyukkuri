@@ -1454,6 +1454,8 @@
   "activity.mcyukkuri.parting_gaze": "Watching the child go",
   "activity.mcyukkuri.shaken": "Still shaken",
   "activity.mcyukkuri.shaken_wary": "On edge",
+  "activity.mcyukkuri.shaken_weak": "Slightly shaken",
+  "activity.mcyukkuri.shaken_wary_weak": "A little wary",
   "activity.mcyukkuri.fume": "Fuming",
   "activity.mcyukkuri.mold_notice": "Noticing mould",
   "activity.mcyukkuri.mold_warn": "Warning a moldy one off",
