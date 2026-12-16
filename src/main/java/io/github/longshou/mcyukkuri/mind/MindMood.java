@@ -24,6 +24,8 @@ public final class MindMood {
     static final int RELISH = RESPONSE.get("relish").getAsInt();
     /** The depth {@code recover} is measured from: seconds from here back to 0. */
     static final float DEEP = .9f;
+    /** How near its resting point comfort counts as back there. */
+    private static final float REST_NEAR = .05f;
 
     private static float[] range(String key) { return range(RESPONSE, key); }
 
@@ -132,7 +134,8 @@ public final class MindMood {
         if (targetC < comfort) comfort -= Math.min(comfort - targetC, t.fall());
         else if (comfort < 0) comfort += Math.min(targetC - comfort, t.recover(low) * (pulls.soothing || meal > 0 ? t.soothe() : 1));
         else comfort += Math.min(targetC - comfort, t.settle());
-        if (comfort >= 0 && n == 0) low = null;
+        // Back at its own resting point with nothing pulling it down, it is no longer low about anything (a gloomy rest is no low).
+        if (n == 0 && comfort >= Math.min(0, t.restComfort()) - REST_NEAR) low = null;
         activation += targetA > activation ? Math.min(targetA - activation, t.excite()) : -Math.min(activation - targetA, t.calm());
     }
 

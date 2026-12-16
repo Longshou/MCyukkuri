@@ -577,7 +577,8 @@ public final class MindLife {
         var p = life.personality();
         mood.advance(pulls, new MindMood.Traits(p.boldness(), p.selfControl(), p.attachment(), p.friendliness(), unease, entity.isBaby(),
                 entity.getUUID().hashCode()));
-        int band = mood.comfort() < -.6f ? -2 : mood.comfort() < -.2f ? -1 : mood.comfort() > .4f ? 1 : 0;
+        // Bands outside every resting point (-0.2..0.2), so a body at rest never flickers between two.
+        int band = mood.comfort() < -.6f ? -2 : mood.comfort() < -.25f ? -1 : mood.comfort() > .4f ? 1 : 0;
         if (band != moodBand) {
             moodBand = band;
             GameplayLog.limited(entity, "mind", "mood", 20, "mood band={} {}", band, mood.describe());
