@@ -171,7 +171,7 @@
 
 - 主线冒烟偶发：未做。`treasure_bully` 2/3；`arc_lie` 约 1/3（已知 46）；`pred_tease_pin` 偶发按住落空（已知 45）；`afloat_family_ashore`；均为主线既有，待查。
 
-- 选脸遗留（`doll_snatch`、`hat_sever_cold`、`hat_sever_freeze`、`family_flight_home`、`family_flight_hat`、`family_flight_timid`、`need_tell`）：未做。12-16 第一模块冒烟对照 main 同样失败：`PresentationArbiter.staged()` 把长反应或演出行的脸改成恐惧进程的脸（`doll_snatch` 被抢、`hat_sever_*` 断亲）；`family_flight_*` 捕食种栖枝 `assigned kind=care` 缺失；`need_tell` 漏尿提示被拒、节拍停在 `need_toilet_urine`。第一模块第 3 项后再看。
+- 选脸遗留（`hat_sever_cold`）：`doll_snatch`、`hat_sever_freeze`、`family_flight_*`、`need_tell` 已修（冒烟通过）。`hat_sever_cold` 仍败（main 同败）：求情手足在帽上（`driven out sibling stepin skipped reason=aboard`），验证“上前求情”不成立，与选脸无关；要么场景把手足摆在岸上，要么验证认可在船上的手足。
 
 - 台词仲裁（`lead_walk`、`arc_lie`、`rule_song_sneak` 偶发）：未做。暂停分支 `wp-arb-a1-speech`：每句台词只有一个明确结局、被拒或推迟都留日志；设计在本机 `.local/refactor/designs/arbitration-1215.md`。挡住当前模块时再接。
 
