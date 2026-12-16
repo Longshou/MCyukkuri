@@ -1996,8 +1996,8 @@ def _contest_apple(log, verdict_at, won, lost):
 
 add('food_contest', 'forage', '两个同样饿的成油争一个苹果', '两个同样饿的成油争一个苹果',
     '街中间地上只有一个苹果，两个同样饿的流浪成油（营养 38 与 44）从两侧走来。看它们先看一眼苹果，再在苹果旁面对面对峙：谁也不让，'
-    '站定怒视后原地一轮轮鼓腮，一轮比一轮鼓得大，各鼓到自己的极限；看到对方鼓得比自己大的一只先发怵动摇（不安、害怕或喘气冒汗），泄气认输，不再噗咕；'
-    '鼓得更大的一只稳稳盯住它，再挺身得意认下苹果吃掉，输的按性格吓得缩起、赌气或哼声让开，不碰这个苹果，转身走远。',
+    '站定怒视，离得太近的各退一步站开；两只同时鼓起同样大，其中一只接着越鼓越大，另一只撑一会儿就露怯：腮帮泄下去、强撑着瞪眼冒汗、'
+    '往后挪半步，随后吓得一弹、缩起让开，说出认输的话，不再噗咕；鼓得更大的一只泄了气稳稳盯住它，再挺身得意认下苹果吃掉，输的不碰这个苹果，转身走远。',
     '约 40 秒', [
         item('minecraft:apple', 1, 0, 0, name='contest_apple'),
         street_stray('food_contest', 'reimu', -3, 0, 'a', nutrition=38, boldness=85, yaw=-90, label='甲', lead=True),
@@ -2111,32 +2111,33 @@ def _verify_doll_contest(log):
 
 add('doll_contest', 'park', '两对成油争两只无主布偶', '两对成油争两只无主布偶',
     '凉亭南面草坪上放着两只无主的魔理沙布偶。西边一对同样依恋布偶、脾气都冲但不至于动真格：都想要同一只，同时动身去叼，'
-    '面对面站定，原地一轮轮鼓腮比谁鼓得更大，看到对方更大的一只先发怵动摇、泄气让开，鼓得更大的一只稳稳盯住它再得意叼走布偶。东边一对脾气更凶：同样争同一只，先低声警告，再短促冲撞至多三轮，'
+    '面对面站定（离得太近的各退一步），同时鼓起，鼓得更大的一只接着越鼓越大，另一只撑一会儿就露怯：腮帮泄下去、强撑着瞪眼冒汗、往后挪半步，'
+    '随后吓得一弹、缩起让开；鼓得更大的一只泄了气稳稳盯住它，再得意叼走布偶。东边一对脾气更凶：同样争同一只，先低声警告，再短促冲撞至多三轮，'
     '输的掉血后逃走，赢的叼走布偶。两只布偶各归一只。',
     '约 1 分钟', [
         # Clear the two tufts in the side view of the east pair.
-        box(13, 0, 9, 13, 0, 9, 'minecraft:air', 'replace minecraft:short_grass'),
-        box(14, 0, 8, 14, 0, 8, 'minecraft:air', 'replace minecraft:short_grass'),
+        box(15, 0, 9, 15, 0, 9, 'minecraft:air', 'replace minecraft:short_grass'),
+        box(16, 0, 8, 16, 0, 8, 'minecraft:air', 'replace minecraft:short_grass'),
         doll('mcyukkuri:marisa_doll', 5, 9, 'puff_doll'),
-        doll('mcyukkuri:marisa_doll', 15, 9, 'hot_doll'),
+        doll('mcyukkuri:marisa_doll', 17, 9, 'hot_doll'),
         yk('marisa', 3, 8, 'calm_a', uuid=uid('doll_contest', 'calm_a'), boldness=90, friendliness=20, self_control=20,
            attachment=85, nutrition=90, energy=95, yaw=-90, label='气鼓鼓的魔理沙', lead=True,
            extra='YukkuriDailyLife:{Boredom:44}'),
         yk('marisa', 3, 10, 'calm_b', uuid=uid('doll_contest', 'calm_b'), boldness=90, friendliness=20, self_control=20,
            attachment=85, nutrition=90, energy=95, yaw=-90, label='气鼓鼓的魔理沙',
            extra='YukkuriDailyLife:{Boredom:44}'),
-        yk('marisa', 13, 8, 'fierce_a', uuid=uid('doll_contest', 'fierce_a'), boldness=100, friendliness=0, self_control=0,
+        yk('marisa', 15, 8, 'fierce_a', uuid=uid('doll_contest', 'fierce_a'), boldness=100, friendliness=0, self_control=0,
            attachment=85, nutrition=90, energy=95, yaw=-90, label='凶悍的魔理沙',
            extra='YukkuriDailyLife:{Boredom:44}'),
-        yk('marisa', 13, 10, 'fierce_b', uuid=uid('doll_contest', 'fierce_b'), boldness=100, friendliness=0, self_control=0,
+        yk('marisa', 15, 10, 'fierce_b', uuid=uid('doll_contest', 'fierce_b'), boldness=100, friendliness=0, self_control=0,
            attachment=85, nutrition=90, energy=95, yaw=-90, label='凶悍的魔理沙',
            extra='YukkuriDailyLife:{Boredom:44}'),
         *shed(1, 12, half=1),
         *shed(5, 12, half=1),
-        *shed(11, 12, half=1),
-        *shed(15, 12, half=1),
-    ], at_spawn=[home('calm_a', 1, 12), home('calm_b', 5, 12), home('fierce_a', 11, 12), home('fierce_b', 15, 12)],
-    env=DAY, spot='pavilion', vantage=(6, 17, 180, 13), protagonists=['calm_a', 'fierce_a'], demo_ticks=800,
+        *shed(13, 12, half=1),
+        *shed(17, 12, half=1),
+    ], at_spawn=[home('calm_a', 1, 12), home('calm_b', 5, 12), home('fierce_a', 13, 12), home('fierce_b', 17, 12)],
+    env=DAY, spot='pavilion', vantage=(7, 17, 180, 13), protagonists=['calm_a', 'fierce_a'], demo_ticks=800,
     demo_offset=(-1.90, 0.80, 0.52),
     reads=[('读西边一对', f'yukkuri status {sel("calm_a")} raw'), ('读东边一对', f'yukkuri status {sel("fierce_a")} raw')],
     smoke=dict(ticks=1600,

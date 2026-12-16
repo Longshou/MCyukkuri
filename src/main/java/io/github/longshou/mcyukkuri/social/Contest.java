@@ -43,9 +43,9 @@ public final class Contest {
      * The puff bout's one sequence. Through the glare each body takes one spacing move (it turns to face the other, then steps straight
      * back still facing it) until the two stand clear of each other's biggest puff, by {@code ROOM_BY}. At {@code PUFF_AT} both puff at
      * once at the loser's size, the winner calling out; {@code PRESS} later the winner swells on to its own bigger size. The loser holds
-     * by its own nerve ({@link ContestOdds#nerve}), then falters for {@code FALTER_HOLD} (its puff sags under a forced glare, its
-     * words come, half a step back), startles at the bigger puff and gives way cowed for {@code BREAK_HOLD} (long enough for its line before the
-     * winner's claim) while the winner lets its puff go and stares.
+     * by its own nerve ({@link ContestOdds#nerve}), then falters for {@code FALTER_HOLD} (its puff sags under a forced glare, half a
+     * step back), startles at the bigger puff and gives way cowed with its words for {@code BREAK_HOLD} (the winner's claim follows
+     * them) while the winner lets its puff go and stares.
      */
     private static final int PUFF_AT = ATTACK_THREAT + 14, ROOM_BY = PUFF_AT - 6, PRESS = 40, FALTER_HOLD = 30, BREAK_HOLD = 44;
     /** A line that cannot start within this many ticks of its beat is left unsaid rather than talking over a neighbour. */
@@ -449,12 +449,11 @@ public final class Contest {
         };
     }
 
-    /** The loser's nerve gives: its puff sags under a forced glare and sweat, its words come (before the winner's claim, through
-     *  the startle and the give-way), and it edges half a step back, still facing the winner. */
+    /** The loser's nerve gives: its puff sags under a forced glare and sweat, and it edges half a step back, still facing the winner. */
     private void falter() {
-        var facts = lineFacts(loser, "contest_puff_fold");
+        var facts = Facts.of("");
         perform(loser, "contest_falter", Performances.face("anger.contest_puff_falter", facts), facts,
-                Performances.play(loser, "anger.contest_puff_falter", facts, wait(loser, facts.line())));
+                Performances.play(loser, "anger.contest_puff_falter", facts));
         var traits = loser.life().personality();
         double back = ContestOdds.falterStep(traits.boldness(), traits.fear(winner.getUUID()));
         int i = idx(loser);
@@ -471,13 +470,15 @@ public final class Contest {
                 Performances.play(loser, "fear.contest_puff_startle", facts));
     }
 
-    /** The loser gives way cowed; the winner lets its puff go and holds a steady stare until the verdict. */
+    /** The loser gives way cowed with its words (once the winner's challenge is over; the claim follows them); the winner lets its
+     *  puff go and holds a steady stare until the verdict. */
     private void fold() {
-        var facts = Facts.of("");
+        var facts = lineFacts(loser, "contest_puff_fold");
         boolean shown = perform(loser, "contest_lost", Performances.face("fear.contest_puff_fold", facts), facts,
-                Performances.play(loser, "fear.contest_puff_fold", facts));
-        perform(winner, "contest_watch", Performances.face("task.contest_puff_watch", facts), facts,
-                Performances.play(winner, "task.contest_puff_watch", facts));
+                Performances.play(loser, "fear.contest_puff_fold", facts, wait(loser, facts.line())));
+        var watch = Facts.of("");
+        perform(winner, "contest_watch", Performances.face("task.contest_puff_watch", watch), watch,
+                Performances.play(winner, "task.contest_puff_watch", watch));
         GameplayLog.event(winner, "social", "contest give_way loser={} accepted={}", loser.getUUID(), shown);
     }
 
