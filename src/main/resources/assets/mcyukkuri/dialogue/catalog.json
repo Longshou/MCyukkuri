@@ -385078,7 +385078,7 @@
     "events": [
       "food_delight_bandit"
     ],
-    "ticks": 126,
+    "ticks": 102,
     "sound": "voice.original.reimu.adult.s_food_delight_bandit_cocky_1",
     "variant": "cocky"
   },
@@ -385091,7 +385091,7 @@
     "events": [
       "food_delight_bandit"
     ],
-    "ticks": 118,
+    "ticks": 101,
     "sound": "voice.original.reimu.adult.s_food_delight_bandit_cocky_2",
     "variant": "cocky"
   },
@@ -385104,7 +385104,7 @@
     "events": [
       "food_delight_bandit"
     ],
-    "ticks": 135,
+    "ticks": 119,
     "sound": "voice.original.reimu.adult.s_food_delight_bandit_proud_1",
     "variant": "proud"
   },
@@ -385117,7 +385117,7 @@
     "events": [
       "food_delight_bandit"
     ],
-    "ticks": 110,
+    "ticks": 103,
     "sound": "voice.original.reimu.adult.s_food_delight_bandit_plain_1",
     "variant": "plain"
   },
@@ -385130,7 +385130,7 @@
     "events": [
       "food_delight_bandit"
     ],
-    "ticks": 96,
+    "ticks": 89,
     "sound": "voice.original.reimu.young.s_food_delight_bandit_cocky_1",
     "variant": "cocky"
   },
@@ -385143,7 +385143,7 @@
     "events": [
       "food_delight_bandit"
     ],
-    "ticks": 89,
+    "ticks": 79,
     "sound": "voice.original.reimu.young.s_food_delight_bandit_cocky_2",
     "variant": "cocky"
   },
@@ -385156,7 +385156,7 @@
     "events": [
       "food_delight_bandit"
     ],
-    "ticks": 89,
+    "ticks": 97,
     "sound": "voice.original.reimu.young.s_food_delight_bandit_proud_1",
     "variant": "proud"
   },
@@ -385182,7 +385182,7 @@
     "events": [
       "food_delight_bandit"
     ],
-    "ticks": 103,
+    "ticks": 86,
     "sound": "voice.original.marisa.adult.s_food_delight_bandit_cocky_1",
     "variant": "cocky"
   },
@@ -385195,7 +385195,7 @@
     "events": [
       "food_delight_bandit"
     ],
-    "ticks": 115,
+    "ticks": 119,
     "sound": "voice.original.marisa.adult.s_food_delight_bandit_cocky_2",
     "variant": "cocky"
   },
@@ -385208,7 +385208,7 @@
     "events": [
       "food_delight_bandit"
     ],
-    "ticks": 116,
+    "ticks": 112,
     "sound": "voice.original.marisa.adult.s_food_delight_bandit_proud_1",
     "variant": "proud"
   },
@@ -385234,7 +385234,7 @@
     "events": [
       "food_delight_bandit"
     ],
-    "ticks": 78,
+    "ticks": 70,
     "sound": "voice.original.marisa.young.s_food_delight_bandit_cocky_1",
     "variant": "cocky"
   },
@@ -385247,7 +385247,7 @@
     "events": [
       "food_delight_bandit"
     ],
-    "ticks": 85,
+    "ticks": 90,
     "sound": "voice.original.marisa.young.s_food_delight_bandit_cocky_2",
     "variant": "cocky"
   },
@@ -385286,7 +385286,7 @@
     "events": [
       "food_delight_bandit"
     ],
-    "ticks": 124,
+    "ticks": 114,
     "sound": "voice.original.alice.adult.s_food_delight_bandit_cocky_1",
     "variant": "cocky"
   },
@@ -385299,7 +385299,7 @@
     "events": [
       "food_delight_bandit"
     ],
-    "ticks": 108,
+    "ticks": 109,
     "sound": "voice.original.alice.adult.s_food_delight_bandit_cocky_2",
     "variant": "cocky"
   },
@@ -385338,7 +385338,7 @@
     "events": [
       "food_delight_bandit"
     ],
-    "ticks": 87,
+    "ticks": 89,
     "sound": "voice.original.alice.young.s_food_delight_bandit_cocky_1",
     "variant": "cocky"
   },
@@ -385351,7 +385351,7 @@
     "events": [
       "food_delight_bandit"
     ],
-    "ticks": 76,
+    "ticks": 84,
     "sound": "voice.original.alice.young.s_food_delight_bandit_cocky_2",
     "variant": "cocky"
   },
@@ -385364,7 +385364,7 @@
     "events": [
       "food_delight_bandit"
     ],
-    "ticks": 79,
+    "ticks": 84,
     "sound": "voice.original.alice.young.s_food_delight_bandit_proud_1",
     "variant": "proud"
   },
@@ -385390,7 +385390,7 @@
     "events": [
       "food_delight_bandit"
     ],
-    "ticks": 84,
+    "ticks": 87,
     "sound": "voice.original.chen.adult.s_food_delight_bandit_cocky_1",
     "variant": "cocky"
   },
@@ -385403,7 +385403,7 @@
     "events": [
       "food_delight_bandit"
     ],
-    "ticks": 88,
+    "ticks": 83,
     "sound": "voice.original.chen.adult.s_food_delight_bandit_cocky_2",
     "variant": "cocky"
   },
@@ -385442,7 +385442,7 @@
     "events": [
       "food_delight_bandit"
     ],
-    "ticks": 66,
+    "ticks": 73,
     "sound": "voice.original.chen.young.s_food_delight_bandit_cocky_1",
     "variant": "cocky"
   },
@@ -385494,7 +385494,7 @@
     "events": [
       "food_delight_bandit"
     ],
-    "ticks": 119,
+    "ticks": 116,
     "sound": "voice.original.patchouli.adult.s_food_delight_bandit_cocky_1",
     "variant": "cocky"
   },
@@ -385507,7 +385507,7 @@
     "events": [
       "food_delight_bandit"
     ],
-    "ticks": 102,
+    "ticks": 88,
     "sound": "voice.original.patchouli.adult.s_food_delight_bandit_cocky_2",
     "variant": "cocky"
   },
@@ -385533,7 +385533,7 @@
     "events": [
       "food_delight_bandit"
     ],
-    "ticks": 107,
+    "ticks": 109,
     "sound": "voice.original.patchouli.adult.s_food_delight_bandit_plain_1",
     "variant": "plain"
   },
@@ -385546,7 +385546,7 @@
     "events": [
       "food_delight_bandit"
     ],
-    "ticks": 81,
+    "ticks": 89,
     "sound": "voice.original.patchouli.young.s_food_delight_bandit_cocky_1",
     "variant": "cocky"
   },
@@ -385559,7 +385559,7 @@
     "events": [
       "food_delight_bandit"
     ],
-    "ticks": 77,
+    "ticks": 83,
     "sound": "voice.original.patchouli.young.s_food_delight_bandit_cocky_2",
     "variant": "cocky"
   },
@@ -385598,7 +385598,7 @@
     "events": [
       "food_delight_bandit"
     ],
-    "ticks": 112,
+    "ticks": 106,
     "sound": "voice.original.myon.miyo.adult.s_food_delight_bandit_cocky_1",
     "quirk": "miyo",
     "variant": "cocky"
@@ -385612,7 +385612,7 @@
     "events": [
       "food_delight_bandit"
     ],
-    "ticks": 113,
+    "ticks": 105,
     "sound": "voice.original.myon.miyo.adult.s_food_delight_bandit_cocky_2",
     "quirk": "miyo",
     "variant": "cocky"
@@ -385626,7 +385626,7 @@
     "events": [
       "food_delight_bandit"
     ],
-    "ticks": 123,
+    "ticks": 105,
     "sound": "voice.original.myon.miyo.adult.s_food_delight_bandit_proud_1",
     "quirk": "miyo",
     "variant": "proud"
@@ -385654,7 +385654,7 @@
     "events": [
       "food_delight_bandit"
     ],
-    "ticks": 79,
+    "ticks": 80,
     "sound": "voice.original.myon.miyo.young.s_food_delight_bandit_cocky_1",
     "quirk": "miyo",
     "variant": "cocky"
@@ -385668,7 +385668,7 @@
     "events": [
       "food_delight_bandit"
     ],
-    "ticks": 80,
+    "ticks": 85,
     "sound": "voice.original.myon.miyo.young.s_food_delight_bandit_cocky_2",
     "quirk": "miyo",
     "variant": "cocky"
@@ -385710,7 +385710,7 @@
     "events": [
       "food_delight_bandit"
     ],
-    "ticks": 113,
+    "ticks": 109,
     "sound": "voice.original.myon.kinbao.adult.s_food_delight_bandit_cocky_1",
     "quirk": "kinbao",
     "variant": "cocky"
@@ -385724,7 +385724,7 @@
     "events": [
       "food_delight_bandit"
     ],
-    "ticks": 120,
+    "ticks": 121,
     "sound": "voice.original.myon.kinbao.adult.s_food_delight_bandit_cocky_2",
     "quirk": "kinbao",
     "variant": "cocky"
@@ -385752,7 +385752,7 @@
     "events": [
       "food_delight_bandit"
     ],
-    "ticks": 120,
+    "ticks": 117,
     "sound": "voice.original.myon.kinbao.adult.s_food_delight_bandit_plain_1",
     "quirk": "kinbao",
     "variant": "plain"
@@ -385766,7 +385766,7 @@
     "events": [
       "food_delight_bandit"
     ],
-    "ticks": 94,
+    "ticks": 86,
     "sound": "voice.original.myon.kinbao.young.s_food_delight_bandit_cocky_1",
     "quirk": "kinbao",
     "variant": "cocky"
@@ -385822,7 +385822,7 @@
     "events": [
       "food_delight_bandit"
     ],
-    "ticks": 144,
+    "ticks": 130,
     "sound": "voice.original.remilia.adult.s_food_delight_bandit_cocky_1",
     "variant": "cocky"
   },
@@ -385835,7 +385835,7 @@
     "events": [
       "food_delight_bandit"
     ],
-    "ticks": 153,
+    "ticks": 139,
     "sound": "voice.original.remilia.adult.s_food_delight_bandit_cocky_2",
     "variant": "cocky"
   },
@@ -385861,7 +385861,7 @@
     "events": [
       "food_delight_bandit"
     ],
-    "ticks": 152,
+    "ticks": 142,
     "sound": "voice.original.remilia.adult.s_food_delight_bandit_plain_1",
     "variant": "plain"
   },
@@ -385874,7 +385874,7 @@
     "events": [
       "food_delight_bandit"
     ],
-    "ticks": 99,
+    "ticks": 106,
     "sound": "voice.original.remilia.young.s_food_delight_bandit_cocky_1",
     "variant": "cocky"
   },
@@ -385887,7 +385887,7 @@
     "events": [
       "food_delight_bandit"
     ],
-    "ticks": 99,
+    "ticks": 104,
     "sound": "voice.original.remilia.young.s_food_delight_bandit_cocky_2",
     "variant": "cocky"
   },
@@ -385913,7 +385913,7 @@
     "events": [
       "food_delight_bandit"
     ],
-    "ticks": 101,
+    "ticks": 100,
     "sound": "voice.original.remilia.young.s_food_delight_bandit_plain_1",
     "variant": "plain"
   },
@@ -385926,7 +385926,7 @@
     "events": [
       "food_delight_bandit"
     ],
-    "ticks": 100,
+    "ticks": 93,
     "sound": "voice.original.flandre.adult.s_food_delight_bandit_cocky_1",
     "variant": "cocky"
   },
@@ -385939,7 +385939,7 @@
     "events": [
       "food_delight_bandit"
     ],
-    "ticks": 98,
+    "ticks": 92,
     "sound": "voice.original.flandre.adult.s_food_delight_bandit_cocky_2",
     "variant": "cocky"
   },
@@ -385965,7 +385965,7 @@
     "events": [
       "food_delight_bandit"
     ],
-    "ticks": 100,
+    "ticks": 98,
     "sound": "voice.original.flandre.adult.s_food_delight_bandit_plain_1",
     "variant": "plain"
   },
@@ -385991,7 +385991,7 @@
     "events": [
       "food_delight_bandit"
     ],
-    "ticks": 82,
+    "ticks": 80,
     "sound": "voice.original.flandre.young.s_food_delight_bandit_cocky_2",
     "variant": "cocky"
   },
@@ -386017,7 +386017,7 @@
     "events": [
       "food_delight_bandit"
     ],
-    "ticks": 78,
+    "ticks": 77,
     "sound": "voice.original.flandre.young.s_food_delight_bandit_plain_1",
     "variant": "plain"
   },

@@ -390508,11 +390508,11 @@
    "events": [
     "food_delight_bandit"
    ],
-   "japanese": "むーしゃ むーしゃ…… うまぁっ！ よその すみか から とった ごはんさん、 みてる まえ で くう と かくべつ よ！",
-   "chinese": "嚼嚼……真香哦！从别的油窝里抢来的饭先生，当着住户的面吃进嘴里最痛快呢！",
-   "english": "Munch munch... so good! Eating Mr. Food snatched from another's den right while the owners watch tastes unbeatable, yo!",
+   "japanese": "むーしゃ むーしゃ…… うまぁっ！ よそ から ぶんどった ごはんさん は ひとあじ ちがう よ！",
+   "chinese": "嚼嚼……真香哦！从别处抢来的饭先生吃进嘴里，滋味就是格外痛快呢！",
+   "english": "Munch munch... so good! Snatched Mr. Food from elsewhere hits way sweeter, yo!",
    "origin": "project-original",
-   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "basis": "wp-bandit-meal-lines: bandit eating raided food anywhere; project-original",
    "variant": "cocky"
   },
   {
@@ -390522,11 +390522,11 @@
    "events": [
     "food_delight_bandit"
    ],
-   "japanese": "あはっ、 なきそう な かお で みて て いい ね！ この あまあま な くちあたり、 れいむ の もの よ！",
-   "chinese": "啊哈，尽管哭丧着脸在旁边干看着吧呢！这口甜滋滋的滋味，全让灵梦吃下肚了哦！",
-   "english": "Aha, go ahead and stare with that teary face, ne! Every sweet bite belongs in Reimu's belly now, yo!",
+   "japanese": "あはっ、 だれ が ためた か しらない けど、 この あまあま は ぜんぶ れいむ の もの よ！",
+   "chinese": "啊哈，管它是哪只攒的呢，这口甜滋滋的滋味全归灵梦吃下肚啦哦！",
+   "english": "Aha, don't care who saved it—every sweet bite belongs to Reimu now, yo!",
    "origin": "project-original",
-   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "basis": "wp-bandit-meal-lines: bandit eating raided food anywhere; project-original",
    "variant": "cocky"
   },
   {
@@ -390536,11 +390536,11 @@
    "events": [
     "food_delight_bandit"
    ],
-   "japanese": "ふんっ、 よわっちい もちぬし を けちらして かみしめる ごちそう は さいこう ね！ もう ひとくち いく よ！",
-   "chinese": "哼，把软蛋屋主踩在脚下细嚼的大餐最过瘾呢！灵梦还要再来一口哦！",
-   "english": "Hmph, savoring a feast after brushing off weak owners is the best, ne! Going in for another bite, yo!",
+   "japanese": "ふんっ、 ちから で もぎとって かみしめる ごちそう は さいこう ね！ もう ひとくち いく よ！",
+   "chinese": "哼，凭本事抢到手慢慢嚼的大餐最过瘾呢！灵梦还要再来一口哦！",
+   "english": "Hmph, savoring a feast taken by force is the best, ne! Going in for another bite, yo!",
    "origin": "project-original",
-   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "basis": "wp-bandit-meal-lines: bandit eating raided food anywhere; project-original",
    "variant": "proud"
   },
   {
@@ -390550,11 +390550,11 @@
    "events": [
     "food_delight_bandit"
    ],
-   "japanese": "うん、 いい あじ ね！ すみか の たくわえ、 この ば で もりもり いただいちゃう よ！",
-   "chinese": "嗯，味道真不错呢！这窝里的存粮，灵梦就当场大口享用了哦！",
-   "english": "Mmm, great flavor, ne! Reimu's digging right into this den's stash on the spot, yo!",
+   "japanese": "うん、 いい あじ ね！ ぶんどった ごはんさん、 もりもり いただいちゃう よ！",
+   "chinese": "嗯，味道真不错呢！抢来的这口存粮，灵梦就不客气大口享用了哦！",
+   "english": "Mmm, great flavor, ne! Reimu's digging right into these raided spoils, yo!",
    "origin": "project-original",
-   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "basis": "wp-bandit-meal-lines: bandit eating raided food anywhere; project-original",
    "variant": "plain"
   },
   {
@@ -390564,11 +390564,11 @@
    "events": [
     "food_delight_bandit"
    ],
-   "japanese": "むーちゃ むーちゃ…… あまぁい ぢゃよ！ もちぬし の まえ で たべる ごはんしゃん、 たまらない にぇ！",
-   "chinese": "吧唧吧唧……搞甜搞甜惹哟！当着屋主的面啃抢来的饭鲜笋真爽歪歪捏！",
-   "english": "Nom nom... swee-swee, jayo! Munching Mr. Food right in front of the owner is the best, nye!",
+   "japanese": "むーちゃ むーちゃ…… あまぁい ぢゃよ！ ただ で いただいた ごはんしゃん、 たまらない にぇ！",
+   "chinese": "吧唧吧唧……搞甜搞甜惹哟！白白抢来的饭鲜笋嚼着真爽歪歪捏！",
+   "english": "Nom nom... swee-swee, jayo! Free raided Mr. Food tastes unbeatable, nye!",
    "origin": "project-original",
-   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "basis": "wp-bandit-meal-lines: bandit eating raided food anywhere; project-original",
    "variant": "cocky"
   },
   {
@@ -390578,11 +390578,11 @@
    "events": [
     "food_delight_bandit"
    ],
-   "japanese": "えへへ、 よだれ たらして みてて も あげない ぢゃよ！ れいみゅ の おくち で とろける にぇ！",
-   "chinese": "嘿嘿，就算看着流口水也一口不分给你惹哟！在灵梦嘴里都化开啦捏！",
-   "english": "Hehe, even if you drool watching, none for you, jayo! Melting right in Reimyu's mouth, nye!",
+   "japanese": "えへへ、 だれ に も わたさ ない ぢゃよ！ れいみゅ の おくち で とろける にぇ！",
+   "chinese": "嘿嘿，谁也别想从灵梦嘴里分一口惹哟！全都化在嘴里啦捏！",
+   "english": "Hehe, nobody's getting a single crumb, jayo! Melting right in Reimyu's mouth, nye!",
    "origin": "project-original",
-   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "basis": "wp-bandit-meal-lines: bandit eating raided food anywhere; project-original",
    "variant": "cocky"
   },
   {
@@ -390592,11 +390592,11 @@
    "events": [
     "food_delight_bandit"
    ],
-   "japanese": "うまい ぢゃよ！ おうち の まえ で どうどう と かみしめる の、 つよい しょうこ にぇ！",
-   "chinese": "真香惹哟！就在窝门口堂堂正正大嚼一通，才叫本事硬捏！",
-   "english": "So good, jayo! Chowing down right at the den entrance proves how tough I am, nye!",
+   "japanese": "うまい ぢゃよ！ ぶんどった ごはんしゃん を どうどう と かみしめる の、 つよい しょうこ にぇ！",
+   "chinese": "真香惹哟！抢到嘴里的饭鲜笋堂堂正正大嚼一通，才叫本事硬捏！",
+   "english": "So good, jayo! Chowing down on raided Mr. Food proves how tough I am, nye!",
    "origin": "project-original",
-   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "basis": "wp-bandit-meal-lines: bandit eating raided food anywhere; project-original",
    "variant": "proud"
   },
   {
@@ -390620,11 +390620,11 @@
    "events": [
     "food_delight_bandit"
    ],
-   "japanese": "うめえ ぜ！ じゅうにん が ぐずぐず してる すき に くらう めし は さいこう の あじ だ のぜ！",
-   "chinese": "太香了贼！趁着住户干瞪眼、当场嚼进嘴里的粮食才最够味贼！",
-   "english": "Damn tasty, ze! Chowing down right while the residents stand helpless tastes incredible, noze!",
+   "japanese": "うめえ ぜ！ よそ から さらって くう めし は さいこう の あじ だ のぜ！",
+   "chinese": "太香了贼！从别处劫来塞进嘴里的粮食才最够味贼！",
+   "english": "Damn tasty, ze! Grub raided from elsewhere tastes unbeatable, noze!",
    "origin": "project-original",
-   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "basis": "wp-bandit-meal-lines: bandit eating raided food anywhere; project-original",
    "variant": "cocky"
   },
   {
@@ -390634,11 +390634,11 @@
    "events": [
     "food_delight_bandit"
    ],
-   "japanese": "がはは！ くやしい かお が いい おかず に なる ぜ！ この まりさ さま の まんぷく たいむ だ のぜ！",
-   "chinese": "嘎哈哈！你们这副不甘心的衰样正好下饭贼！现在是魔理沙大爷的饱餐时间贼！",
-   "english": "Gahaha! Your bitter faces make the best seasoning, ze! Time for Marisa-sama to feast, noze!",
+   "japanese": "がはは！ ぶんどった ごはんさん は いい におい だ ぜ！ この まりさ さま の まんぷく たいむ だ のぜ！",
+   "chinese": "嘎哈哈！抢到手的饭先生可真够香贼！现在是魔理沙大爷的饱餐时间贼！",
+   "english": "Gahaha! This snatched Mr. Food smells awesome, ze! Time for Marisa-sama to feast, noze!",
    "origin": "project-original",
-   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "basis": "wp-bandit-meal-lines: bandit eating raided food anywhere; project-original",
    "variant": "cocky"
   },
   {
@@ -390648,11 +390648,11 @@
    "events": [
     "food_delight_bandit"
    ],
-   "japanese": "かった もの だけ が あじわえる うまさ だ ぜ！ おまえら の ぶん まで ぜんぶ くって やる のぜ！",
-   "chinese": "只有赢家才配尝到的好滋味贼！连你们那份魔理沙一并嚼光贼！",
-   "english": "A flavor only winners get to taste, ze! Marisa's eating your share too, noze!",
+   "japanese": "かった もの だけ が あじわえる うまさ だ ぜ！ ひとくち も のこさず くって やる のぜ！",
+   "chinese": "只有赢家才配尝到的好滋味贼！一口不剩全给嚼光贼！",
+   "english": "A flavor only winners get to taste, ze! Not leaving a single crumb behind, noze!",
    "origin": "project-original",
-   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "basis": "wp-bandit-meal-lines: bandit eating raided food anywhere; project-original",
    "variant": "proud"
   },
   {
@@ -390676,11 +390676,11 @@
    "events": [
     "food_delight_bandit"
    ],
-   "japanese": "うまぁい だじぇ！ おうち の もちぬし が みて て も しった こと じゃ ない のじぇ！",
-   "chinese": "香喷喷嗒杰！屋主就在旁边盯着又怎样，照样大口啃惹杰！",
-   "english": "So yummy, daje! Don't care a bit if the owner's watching, Maricha eats anyway, je!",
+   "japanese": "うまぁい だじぇ！ だれ が ためた もの でも くった もん がち のじぇ！",
+   "chinese": "香喷喷嗒杰！管它是哪只攒的，进了彭彭才算赢惹杰！",
+   "english": "So yummy, daje! Doesn't matter who saved it—whoever eats it wins, je!",
    "origin": "project-original",
-   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "basis": "wp-bandit-meal-lines: bandit eating raided food anywhere; project-original",
    "variant": "cocky"
   },
   {
@@ -390690,11 +390690,11 @@
    "events": [
     "food_delight_bandit"
    ],
-   "japanese": "えっへん、 なきがお を み ながら くう と にばい おいしい だじぇ！ ざまあみろ のじぇ！",
-   "chinese": "哼哼，看着苦主哭鼻子下饭香翻倍嗒杰！活该只能看着惹杰！",
-   "english": "Hehe, eating while watching you sniffle tastes twice as good, daje! Serves you right, je!",
+   "japanese": "えっへん、 まるごと ぶんどって くう と にばい おいしい だじぇ！ まりちゃ の てがら のじぇ！",
+   "chinese": "哼哼，整口抢过来嚼着吃香翻倍嗒杰！这可是魔理沙的战果惹杰！",
+   "english": "Hehe, snatching it whole tastes twice as good, daje! Maricha's big score, je!",
    "origin": "project-original",
-   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "basis": "wp-bandit-meal-lines: bandit eating raided food anywhere; project-original",
    "variant": "cocky"
   },
   {
@@ -390732,11 +390732,11 @@
    "events": [
     "food_delight_bandit"
    ],
-   "japanese": "ふふっ、 いなかもの が なきべそ を かく なか で いただく ごちそう は かくべつ わ！ とかいは の たしなみ ね！",
-   "chinese": "呵呵，听着乡下油抽鼻子，慢条斯理品尝的美味才格调满满哇！这就是都会派的享乐呢！",
-   "english": "Hehe, savoring a meal while country bumpkins sniffle nearby is exquisite, wa! Pure city-style refinement, ne!",
+   "japanese": "ふふっ、 いなかもの の たくわえ を いただいて あげる の も とかいは の たしなみ わ！ かくべつ ね！",
+   "chinese": "呵呵，替乡下油消化掉这点存粮，也算都会派的雅兴哇！味道格外不错呢！",
+   "english": "Hehe, relieving bumpkins of their stash is pure city-style refinement, wa! Exquisite, ne!",
    "origin": "project-original",
-   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "basis": "wp-bandit-meal-lines: bandit eating raided food anywhere; project-original",
    "variant": "cocky"
   },
   {
@@ -390746,11 +390746,11 @@
    "events": [
     "food_delight_bandit"
    ],
-   "japanese": "あら、 じっと みつめられて も かえさ ない わ！ もう ありす の くち の なか です もの ね！",
-   "chinese": "哎呀，盯得再死我也不会吐出来哇！都进到爱丽丝嘴里嚼碎啦呢！",
-   "english": "Oh my, staring won't bring it back, wa! It's already melting in Alice's mouth, ne!",
+   "japanese": "あら、 あと から くやしがって も かえさ ない わ！ もう ありす の くち の なか です もの ね！",
+   "chinese": "哎呀，事后再后悔也别想让爱丽丝吐出来哇！全都嚼碎吞进肚里啦呢！",
+   "english": "Oh my, regrets later won't bring it back, wa! Already chewed up in Alice's mouth, ne!",
    "origin": "project-original",
-   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "basis": "wp-bandit-meal-lines: bandit eating raided food anywhere; project-original",
    "variant": "cocky"
   },
   {
@@ -390760,11 +390760,11 @@
    "events": [
     "food_delight_bandit"
    ],
-   "japanese": "じょうひん な ありす の した に こそ ふさわしい あじ わ！ あなたたち に は もったいない ごちそう ね！",
-   "chinese": "只有讲究体面的爱丽丝才配品出这滋味哇！留给你们糟蹋太可惜呢！",
-   "english": "A flavor truly worthy of refined Alice's palate, wa! Far too good to waste on you lot, ne!",
+   "japanese": "じょうひん な ありす の した に こそ ふさわしい あじ わ！ いなかもの に は もったいない ごちそう ね！",
+   "chinese": "只有讲究体面的爱丽丝才配品出这滋味哇！留给乡下油糟蹋太可惜呢！",
+   "english": "A flavor worthy of refined Alice's palate, wa! Far too fine to waste on bumpkins, ne!",
    "origin": "project-original",
-   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "basis": "wp-bandit-meal-lines: bandit eating raided food anywhere; project-original",
    "variant": "proud"
   },
   {
@@ -390788,11 +390788,11 @@
    "events": [
     "food_delight_bandit"
    ],
-   "japanese": "おほほ、 うらやましく て なきそう わぁ！ ありちゅ の ほう が おいしく たべられる にょ！",
-   "chinese": "哦呵呵，羡慕得快哭出来了吧哇！还是爱丽丝吃起来才够体面哟！",
-   "english": "Ohoho, jealous enough to cry, waa! Arichu knows how to enjoy it better, nyo!",
+   "japanese": "おほほ、 いい もの は とかいは の もの わぁ！ ありちゅ の ほう が おいしく たべられる にょ！",
+   "chinese": "哦呵呵，好东西当然归都会派享用哇！还是爱丽丝吃起来才够体面哟！",
+   "english": "Ohoho, fine food belongs to city-style, waa! Arichu knows how to savor it better, nyo!",
    "origin": "project-original",
-   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "basis": "wp-bandit-meal-lines: bandit eating raided food anywhere; project-original",
    "variant": "cocky"
   },
   {
@@ -390802,11 +390802,11 @@
    "events": [
     "food_delight_bandit"
    ],
-   "japanese": "みてる だけ で がまん しろ わぁ！ とかいは の おくち に ぜんぶ はいる にょ！",
-   "chinese": "只能干看着忍着吧哇！全都进了都会派爱丽丝的嘴里咯哟！",
-   "english": "Just watch and deal with it, waa! Going straight into city-style Arichu's mouth, nyo!",
+   "japanese": "おほほ、 ごはんしゃん は いただき わぁ！ とかいは の おくち に ぜんぶ はいる にょ！",
+   "chinese": "哦呵呵，饭鲜笋爱丽丝笑纳啦哇！全都进了都会派的嘴里咯哟！",
+   "english": "Ohoho, taking Mr. Food right away, waa! Going straight into city-style Arichu's mouth, nyo!",
    "origin": "project-original",
-   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "basis": "wp-bandit-meal-lines: bandit eating raided food anywhere; project-original",
    "variant": "cocky"
   },
   {
@@ -390816,11 +390816,11 @@
    "events": [
     "food_delight_bandit"
    ],
-   "japanese": "あまあま わぁ！ よわい もちぬし に は だせない ぜいたく な あじ にょ！",
-   "chinese": "好甜好甜哇！弱油屋主可尝不到这份豪华享受哟！",
-   "english": "Swee-swee, waa! A fancy treat weak owners don't deserve, nyo!",
+   "japanese": "あまあま わぁ！ よわい ゆっくり に は もったいない ぜいたく な あじ にょ！",
+   "chinese": "好甜好甜哇！留给弱油太可惜的豪华滋味哟！",
+   "english": "Swee-swee, waa! A fancy treat weaklings don't deserve, nyo!",
    "origin": "project-original",
-   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "basis": "wp-bandit-meal-lines: bandit eating raided food anywhere; project-original",
    "variant": "proud"
   },
   {
@@ -390844,11 +390844,11 @@
    "events": [
     "food_delight_bandit"
    ],
-   "japanese": "にゃはは！ ぽかん と してる ま に くち の なか だ よー！ あまく て たまらない よー！",
-   "chinese": "喵哈哈！趁你们呆住的工夫已经吞进嘴里啦哟——！甜滋滋得受不了哟——！",
-   "english": "Nyahaha! Already in Chen's mouth while you stood gaping, yoo! Too sweet to resist, yoo!",
+   "japanese": "にゃはは！ きづいた とき に は もう くち の なか だ よー！ あまく て たまらない よー！",
+   "chinese": "喵哈哈！等回过神早吞进橙嘴里啦哟——！甜滋滋得受不了哟——！",
+   "english": "Nyahaha! Already down Chen's hatch before anyone blinks, yoo! Too sweet to resist, yoo!",
    "origin": "project-original",
-   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "basis": "wp-bandit-meal-lines: bandit eating raided food anywhere; project-original",
    "variant": "cocky"
   },
   {
@@ -390858,11 +390858,11 @@
    "events": [
     "food_delight_bandit"
    ],
-   "japanese": "しゃーっ！ にらんで も むだ だ よー！ すみか の うまい ところ は ちぇん が かみしめる よー！",
-   "chinese": "嘶——！干瞪眼也咬不到橙一口哟——！窝里最香的口粮全由橙细细嚼啦哟——！",
-   "english": "Hisss! Glaring won't help, yoo! Chen's savoring the tastiest bit of your den, yoo!",
+   "japanese": "しゃーっ！ だれ に も とめられ ない よー！ うまい ところ は ちぇん が かみしめる よー！",
+   "chinese": "嘶——！谁也拦不住橙哟——！最香的口粮全由橙细细嚼啦哟——！",
+   "english": "Hisss! Nobody can stop Chen now, yoo! Chen's savoring the tastiest bites, yoo!",
    "origin": "project-original",
-   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "basis": "wp-bandit-meal-lines: bandit eating raided food anywhere; project-original",
    "variant": "cocky"
   },
   {
@@ -390886,11 +390886,11 @@
    "events": [
     "food_delight_bandit"
    ],
-   "japanese": "むーしゃ むーしゃ…… うまぁい よー！ こっち の たくわえ、 なかなか いける よー！",
-   "chinese": "嚼嚼……真够味哟——！这窝囤的存粮嚼着挺带劲哟——！",
-   "english": "Munch munch... so tasty, yoo! This den's stash really hits the mark, yoo!",
+   "japanese": "むーしゃ むーしゃ…… うまぁい よー！ さらった たくわえ、 なかなか いける よー！",
+   "chinese": "嚼嚼……真够味哟——！劫来的存粮嚼着挺带劲哟——！",
+   "english": "Munch munch... so tasty, yoo! These raided stores really hit the mark, yoo!",
    "origin": "project-original",
-   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "basis": "wp-bandit-meal-lines: bandit eating raided food anywhere; project-original",
    "variant": "plain"
   },
   {
@@ -390900,11 +390900,11 @@
    "events": [
     "food_delight_bandit"
    ],
-   "japanese": "にゃふん！ はやい もん がち だ よぅ！ め の まえ で ぺろり と くっちゃう よぅ！",
-   "chinese": "喵哼！手快有手慢无哟——！当着你们的面一口气嚼光光哟——！",
-   "english": "Nyafun! Finders keepers, yoo! Gobbling it all up right in front of you, yoo!",
+   "japanese": "にゃふん！ はやい もん がち だ よぅ！ ひとくち も のこさず ぺろり と くっちゃう よぅ！",
+   "chinese": "喵哼！手快有手慢无哟——！一口不留全给嚼光光哟——！",
+   "english": "Nyafun! Finders keepers, yoo! Gobbling every last bite, yoo!",
    "origin": "project-original",
-   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "basis": "wp-bandit-meal-lines: bandit eating raided food anywhere; project-original",
    "variant": "cocky"
   },
   {
@@ -390914,11 +390914,11 @@
    "events": [
     "food_delight_bandit"
    ],
-   "japanese": "おいしく て ほっぺ が おちそう だ よぅ！ もちぬし は みてる だけ に して おけ よぅ！",
-   "chinese": "好吃得腮帮都要掉下来了哟——！屋主就乖乖在旁边干看着吧哟——！",
-   "english": "So good my cheeks could melt, yoo! Owners just sit back and watch, yoo!",
+   "japanese": "おいしく て ほっぺ が おちそう だ よぅ！ ちぇん の て に はいったら もう おしまい よぅ！",
+   "chinese": "好吃得腮帮都要掉下来了哟——！落到橙嘴里可就别想拿回去哟——！",
+   "english": "So good my cheeks could melt, yoo! Once Chen grabs it, it's gone for good, yoo!",
    "origin": "project-original",
-   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "basis": "wp-bandit-meal-lines: bandit eating raided food anywhere; project-original",
    "variant": "cocky"
   },
   {
@@ -390956,11 +390956,11 @@
    "events": [
     "food_delight_bandit"
    ],
-   "japanese": "むきゅ、 ざんねん な がら もう かみくだいて しまった わ。 じゅうにん の まえ で あじわう と ゆかい わ！",
-   "chinese": "姆啾，遗憾得很，已经进了帕秋莉嘴里嚼碎了哇。在苦主眼前品尝分外愉快哇！",
-   "english": "Mukyu, too bad—it's already chewed up, wa. Tasting it right before the residents is delightfully amusing, wa!",
+   "japanese": "むきゅ、 ざんねん な がら もう かみくだいて しまった わ。 ひとあし さき に あじわう と ゆかい わ！",
+   "chinese": "姆啾，遗憾得很，已经进了帕秋莉嘴里嚼碎了哇。抢先一步细细品尝分外愉快哇！",
+   "english": "Mukyu, too bad—already chewed up, wa. Savoring the spoils first is delightfully amusing, wa!",
    "origin": "project-original",
-   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "basis": "wp-bandit-meal-lines: bandit eating raided food anywhere; project-original",
    "variant": "cocky"
   },
   {
@@ -390970,11 +390970,11 @@
    "events": [
     "food_delight_bandit"
    ],
-   "japanese": "むきゅっ、 ほぞ を かむ すがた を ながめ ながら いただく ごはんさん は なおさら あまい わ！",
-   "chinese": "姆啾，看着你们干着急又无可奈何的样子，嘴里的饭先生格外香甜哇！",
-   "english": "Mukyu, Mr. Food tastes twice as sweet while watching you stew in regret, wa!",
+   "japanese": "むきゅっ、 ひと てま も かけず に いただく ごはんさん は なおさら あまい わ！",
+   "chinese": "姆啾，不费吹灰之力就能享用的饭先生，吃起来格外香甜哇！",
+   "english": "Mukyu, Mr. Food acquired with zero labor tastes twice as sweet, wa!",
    "origin": "project-original",
-   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "basis": "wp-bandit-meal-lines: bandit eating raided food anywhere; project-original",
    "variant": "cocky"
   },
   {
@@ -390998,11 +390998,11 @@
    "events": [
     "food_delight_bandit"
    ],
-   "japanese": "むきゅ、 たくわえ の ひんしつ は まずまず わ。 この ば で いただかせて もらう わ。",
-   "chinese": "姆啾，这批存粮的成色倒还不赖哇。那帕秋莉就在这儿受用了哇。",
-   "english": "Mukyu, acceptable stock quality, wa. Patchouli will dine on it right here, wa.",
+   "japanese": "むきゅ、 たくわえ の ひんしつ は まずまず わ。 えんりょ なく いただかせて もらう わ。",
+   "chinese": "姆啾，这批存粮的成色倒还不赖哇。那帕秋莉就不客气受用了哇。",
+   "english": "Mukyu, acceptable stock quality, wa. Patchouli will dine on it without holding back, wa.",
    "origin": "project-original",
-   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "basis": "wp-bandit-meal-lines: bandit eating raided food anywhere; project-original",
    "variant": "plain"
   },
   {
@@ -391012,11 +391012,11 @@
    "events": [
     "food_delight_bandit"
    ],
-   "japanese": "むきゅ、 みる だけ で くやしい わぁ！ ぱちゅ の おなか が いっぱい に なる にょ！",
-   "chinese": "姆啾，只能干看着是不是特憋屈哇！全都填进帕秋的彭彭里了哟！",
-   "english": "Mukyu, frustrates you just to watch, waa! Filling up Pachu's belly right now, nyo!",
+   "japanese": "むきゅ、 よそ の ごはんしゃん が いちばん わぁ！ ぱちゅ の おなか が いっぱい に なる にょ！",
+   "chinese": "姆啾，不用自己攒的饭鲜笋最香了哇！全都填进帕秋的彭彭里了哟！",
+   "english": "Mukyu, someone else's Mr. Food is the best, waa! Filling up Pachu's belly right now, nyo!",
    "origin": "project-original",
-   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "basis": "wp-bandit-meal-lines: bandit eating raided food anywhere; project-original",
    "variant": "cocky"
   },
   {
@@ -391026,11 +391026,11 @@
    "events": [
     "food_delight_bandit"
    ],
-   "japanese": "むきゅっ、 とりかえす まえ に もう おいしい ところ は ぜんぶ のみこんだ わぁ！",
-   "chinese": "姆啾，等你们想抢回去之前，最香的部分早就被吞光啦哇！",
-   "english": "Mukyu, swallowed all the best bites before you could even try, waa!",
+   "japanese": "むきゅっ、 だれ も とりかえせ ない うち に おいしい ところ は ぜんぶ のみこんだ わぁ！",
+   "chinese": "姆啾，谁也别想抢回去，最香的部分早就被帕秋吞光啦哇！",
+   "english": "Mukyu, swallowed all the best bites before anyone could take them back, waa!",
    "origin": "project-original",
-   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "basis": "wp-bandit-meal-lines: bandit eating raided food anywhere; project-original",
    "variant": "cocky"
   },
   {
@@ -391069,11 +391069,11 @@
    "events": [
     "food_delight_bandit"
    ],
-   "japanese": "みょん！ かちとった ごはんさん を もちぬし の まぢか で くう の が いちばん うまい みょ！",
-   "chinese": "咪呦！把抢到手的饭先生当着屋主的近前大口嚼下，这才最过瘾妙！",
-   "english": "Myon! Feasting on hard-won Mr. Food right under the owner's nose tastes best, myo!",
+   "japanese": "みょん！ ちから で かちとった ごはんさん を かみしめる の が いちばん うまい みょ！",
+   "chinese": "咪呦！把凭本事抢到手的饭先生大口嚼下，这才最过瘾妙！",
+   "english": "Myon! Feasting on Mr. Food won by strength tastes best of all, myo!",
    "origin": "project-original",
-   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "basis": "wp-bandit-meal-lines: bandit eating raided food anywhere; project-original",
    "variant": "cocky"
   },
   {
@@ -391084,11 +391084,11 @@
    "events": [
     "food_delight_bandit"
    ],
-   "japanese": "みょっ！ にらむ だけ で て が だせ ぬ と は なさけない みょ！ ぜんぶ かみくだいて やる みょん！",
-   "chinese": "咪呦！只会干瞪眼连拦都不敢拦真没用妙！妖梦全给你们嚼碎吞了妙！",
-   "english": "Myo! Staring without daring to swing is pitiful, myo! Chewing every last bite, myon!",
+   "japanese": "みょっ！ ゆるい まもり な の が わるい みょ！ ぜんぶ みょん が かみくだいて やる みょん！",
+   "chinese": "咪呦！谁让守卫太松懈呢真没用妙！妖梦全给嚼碎吞下肚了妙！",
+   "english": "Myo! Weak guards only have themselves to blame, myo! Myon's chewing every last bite, myon!",
    "origin": "project-original",
-   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "basis": "wp-bandit-meal-lines: bandit eating raided food anywhere; project-original",
    "variant": "cocky"
   },
   {
@@ -391099,11 +391099,11 @@
    "events": [
     "food_delight_bandit"
    ],
-   "japanese": "みょん！ しょうぶ の のち に いただく たくわえ は あじ が こい みょ！ みょん の ほまれ みょん！",
-   "chinese": "咪呦！拼赢之后吃进嘴的存粮滋味真醇厚妙！这是妖梦的战果妙！",
-   "english": "Myon! Stash savored after winning the standoff has rich flavor, myo! Myon's spoils, myon!",
+   "japanese": "みょん！ て に いれた たくわえ は あじ が こい みょ！ みょん の てがら みょん！",
+   "chinese": "咪呦！凭本事抢到手的存粮滋味真醇厚妙！这是妖梦的战果妙！",
+   "english": "Myon! Raided stores have such rich flavor, myo! Myon's spoils, myon!",
    "origin": "project-original",
-   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "basis": "wp-bandit-meal-lines: bandit eating raided food anywhere; project-original",
    "variant": "proud"
   },
   {
@@ -391129,11 +391129,11 @@
    "events": [
     "food_delight_bandit"
    ],
-   "japanese": "みょん！ まけた かお を み ながら もぐもぐ する の、 ゆかい だ みょ！",
-   "chinese": "咪呦！看着手下败将的衰样嚼着吃，痛快极了妙！",
-   "english": "Myon! Munching while watching the losers' faces feels great, myo!",
+   "japanese": "みょん！ かちとった ごはんしゃん を もぐもぐ する の、 ゆかい だ みょ！",
+   "chinese": "咪呦！嚼着自己抢来的饭鲜笋，真是痛快极了妙！",
+   "english": "Myon! Munching on Mr. Food I took myself feels great, myo!",
    "origin": "project-original",
-   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "basis": "wp-bandit-meal-lines: bandit eating raided food anywhere; project-original",
    "variant": "cocky"
   },
   {
@@ -391144,11 +391144,11 @@
    "events": [
     "food_delight_bandit"
    ],
-   "japanese": "みょっ！ おいしい ところ は みょん が ぜんぶ くっちゃう みょん！ みて おれ みょ！",
-   "chinese": "咪呦！最香的尖货全归妖梦嚼光咯妙！好好看着妙！",
-   "english": "Myo! Myon's gobbling all the best bits, myon! Watch close, myo!",
+   "japanese": "みょっ！ おいしい ところ は みょん が ぜんぶ くっちゃう みょん！ もんく なし だ みょ！",
+   "chinese": "咪呦！最香的尖货全归妖梦嚼光咯妙！谁也管不着妙！",
+   "english": "Myo! Myon's gobbling all the best bits, myon! Fair and square, myo!",
    "origin": "project-original",
-   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "basis": "wp-bandit-meal-lines: bandit eating raided food anywhere; project-original",
    "variant": "cocky"
   },
   {
@@ -391189,11 +391189,11 @@
    "events": [
     "food_delight_bandit"
    ],
-   "japanese": "ちーんぽ！ おまえら の まえ で ぐちゃぐちゃ かみくだいて くう めし が いちばん うめえ よ！",
-   "chinese": "金寶！就在你们眼皮底下吧唧吧唧嚼碎吞掉才最爽哦！",
-   "english": "Chinpo! Chowing down loud right under your noses tastes way better, yo!",
+   "japanese": "ちーんぽ！ むしりとって ぐちゃぐちゃ かみくだいて くう めし が いちばん うめえ よ！",
+   "chinese": "金寶！硬抢过来吧唧吧唧嚼碎吞掉的粮食才最爽哦！",
+   "english": "Chinpo! Chowing down loud on grub ripped straight from a stash tastes best, yo!",
    "origin": "project-original",
-   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "basis": "wp-bandit-meal-lines: bandit eating raided food anywhere; project-original",
    "variant": "cocky"
   },
   {
@@ -391204,11 +391204,11 @@
    "events": [
     "food_delight_bandit"
    ],
-   "japanese": "ちーんぽ！ くやしかったら くち の なか から とりかえして みろ よ！ もう はら の なか だ よ！",
-   "chinese": "金寶！不服气来我嘴里抢回去啊哦！已经全进彭彭里了哦！",
-   "english": "Chinpo! Mad? Try pulling it out of my mouth, yo! Already down the hatch!",
+   "japanese": "ちーんぽ！ くち の なか に はいったら もう こっち の もん だ よ！ まるごと はら の なか だ よ！",
+   "chinese": "金寶！进了妖梦嘴里可就归大爷了哦！已经全吞进彭彭里了哦！",
+   "english": "Chinpo! Once it's in Youmu's mouth, it's hers for keeps, yo! Already down the hatch!",
    "origin": "project-original",
-   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "basis": "wp-bandit-meal-lines: bandit eating raided food anywhere; project-original",
    "variant": "cocky"
   },
   {
@@ -391234,11 +391234,11 @@
    "events": [
     "food_delight_bandit"
    ],
-   "japanese": "ちーんぽ！ こいつ は かなり うめえ よ！ すみか ごと まんぷく に させて もらう よ！",
+   "japanese": "ちーんぽ！ こいつ は かなり うめえ よ！ まるごと まんぷく に させて もらう よ！",
    "chinese": "金寶！这批存粮还真香得很哦！直接吃个肚圆再说哦！",
-   "english": "Chinpo! This stuff's actually really good, yo! Filling right up on the spot!",
+   "english": "Chinpo! This stuff's actually really good, yo! Filling right up on the loot!",
    "origin": "project-original",
-   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "basis": "wp-bandit-meal-lines: bandit eating raided food anywhere; project-original",
    "variant": "plain"
   },
   {
@@ -391249,11 +391249,11 @@
    "events": [
     "food_delight_bandit"
    ],
-   "japanese": "ちーんぽ！ ほそぼそ みて て も ひとくち も わけて やら ねえ だよぅ！ うまぁい よぅ！",
-   "chinese": "金寶！瞅得再紧一口也不分给你们哦！香死啦哦！",
-   "english": "Chinpo! Stare all you want, not sharing one bite, yoo! So good!",
+   "japanese": "ちーんぽ！ だれ に も ひとくち も わけて やら ねえ だよぅ！ うまぁい よぅ！",
+   "chinese": "金寶！一口也不会分给别油的哦！香死啦哦！",
+   "english": "Chinpo! Not sharing one single bite with nobody, yoo! So good!",
    "origin": "project-original",
-   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "basis": "wp-bandit-meal-lines: bandit eating raided food anywhere; project-original",
    "variant": "cocky"
   },
   {
@@ -391264,11 +391264,11 @@
    "events": [
     "food_delight_bandit"
    ],
-   "japanese": "ちーんぽ！ よわっちい もちぬし が ためた えさ、 かわりに ぜんぶ くって やる よぅ！",
-   "chinese": "金寶！弱油屋主辛辛苦苦攒的粮，窝替你们全造光啦哦！",
-   "english": "Chinpo! Eating all the food you weak owners hoarded for ya, yoo!",
+   "japanese": "ちーんぽ！ よわっちい ゆっくり が ためた えさ、 かわりに ぜんぶ くって やる よぅ！",
+   "chinese": "金寶！弱油辛辛苦苦攒的粮，窝大摇大摆全造光啦哦！",
+   "english": "Chinpo! Gobbling up all the grub some weakling hoarded, yoo!",
    "origin": "project-original",
-   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "basis": "wp-bandit-meal-lines: bandit eating raided food anywhere; project-original",
    "variant": "cocky"
   },
   {
@@ -391308,11 +391308,11 @@
    "events": [
     "food_delight_bandit"
    ],
-   "japanese": "うー、 ざこ ども が ふるえる なか で あじわう ほうしゅ の あじ は こたえられ ぬ のだ！ うまい のだ！",
-   "chinese": "呜——看着弱油们瑟瑟发抖，当场品尝的战利品真是美味绝伦咚！真香咚！",
-   "english": "Uu—tasting spoils while weaklings tremble nearby is intoxicating, don! Delicious, don!",
+   "japanese": "うー、 ざこ ども から ぶんどった ほうしゅ の あじ は こたえられ ぬ のだ！ うまい のだ！",
+   "chinese": "呜——从弱油手里夺来的战利品真是美味绝伦咚！真香咚！",
+   "english": "Uu—spoils snatched from weaklings taste intoxicating, don! Delicious, don!",
    "origin": "project-original",
-   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "basis": "wp-bandit-meal-lines: bandit eating raided food anywhere; project-original",
    "variant": "cocky"
   },
   {
@@ -391322,11 +391322,11 @@
    "events": [
     "food_delight_bandit"
    ],
-   "japanese": "うー、 ほお を ぬらして ながめる が いい のだ！ おまえら の ごはんさん は すべて れみりあ の もの な のだ！",
-   "chinese": "呜——尽管挂着泪水干看着吧咚！你们的饭先生全归本蕾米莉亚吃下肚了咚！",
-   "english": "Uu—weep and watch all you want, don! Your Mr. Food is all inside Remilia now, don!",
+   "japanese": "うー、 よそ の ごはんさん は すべて れみりあ の もの な のだ！ ひとくち で ぺろり な のだ！",
+   "chinese": "呜——别处的饭先生全归本蕾米莉亚吃下肚了咚！一口吞得干干净净咚！",
+   "english": "Uu—everyone else's Mr. Food belongs inside Remilia now, don! Gone in a gulp, don!",
    "origin": "project-original",
-   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "basis": "wp-bandit-meal-lines: bandit eating raided food anywhere; project-original",
    "variant": "cocky"
   },
   {
@@ -391350,11 +391350,11 @@
    "events": [
     "food_delight_bandit"
    ],
-   "japanese": "うー、 なかなかの あじ な のだ！ この すみか の たくわえ、 たしか に うけとった のだ！",
-   "chinese": "呜——滋味相当不错咚！这窝里的存粮，本蕾米莉亚确实收下享用了咚！",
-   "english": "Uu—quite a fine taste, don! Remilia gladly accepts and enjoys this den's stash, don!",
+   "japanese": "うー、 なかなかの あじ な のだ！ よそ の たくわえ、 たしか に うけとった のだ！",
+   "chinese": "呜——滋味相当不错咚！别处攒的存粮，本蕾米莉亚确实收下享用了咚！",
+   "english": "Uu—quite a fine taste, don! Remilia gladly claims and enjoys these raided stores, don!",
    "origin": "project-original",
-   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "basis": "wp-bandit-meal-lines: bandit eating raided food anywhere; project-original",
    "variant": "plain"
   },
   {
@@ -391364,11 +391364,11 @@
    "events": [
     "food_delight_bandit"
    ],
-   "japanese": "うー、 ないて みて ても かえさ ぬ なのだ！ れみりゃ が ぺろり と くっちゃう どん！",
-   "chinese": "呜——哭着干看也别想拿回去咚！蕾米莉亚一口气全吃光光咚！",
-   "english": "Uu—cry all you want, you're not getting it back, nanoda! Remirya's eating it all, don!",
+   "japanese": "うー、 あと から ほしがって も かえさ ぬ なのだ！ れみりゃ が ぺろり と くっちゃう どん！",
+   "chinese": "呜——事后再想要也别想拿回去咚！蕾米莉亚一口气全吃光光咚！",
+   "english": "Uu—want it back later all you want, no chance, nanoda! Remirya's eating it all, don!",
    "origin": "project-original",
-   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "basis": "wp-bandit-meal-lines: bandit eating raided food anywhere; project-original",
    "variant": "cocky"
   },
   {
@@ -391378,11 +391378,11 @@
    "events": [
     "food_delight_bandit"
    ],
-   "japanese": "うー、 ざこ の たくわえ なのに おいしい なのだ！ め の まえ で たべて やる どん！",
-   "chinese": "呜——弱油攒的东西居然还挺香甜咚！偏要当着你们的面大嚼特嚼咚！",
-   "english": "Uu—tasty stuff for a weakling's stash, nanoda! Eating it right in your face, don!",
+   "japanese": "うー、 ざこ の たくわえ なのに おいしい なのだ！ れみりゃ が ぜんぶ たべて やる どん！",
+   "chinese": "呜——弱油攒的东西居然还挺香甜咚！本蕾米莉亚全都要大嚼特嚼咚！",
+   "english": "Uu—tasty stuff for a weakling's stash, nanoda! Remirya's gobbling every bit, don!",
    "origin": "project-original",
-   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "basis": "wp-bandit-meal-lines: bandit eating raided food anywhere; project-original",
    "variant": "cocky"
   },
   {
@@ -391406,11 +391406,11 @@
    "events": [
     "food_delight_bandit"
    ],
-   "japanese": "うー、 あまい なのだ！ おうち の ごはんしゃん、 おいしく もらった どん！",
-   "chinese": "呜——好甜咚！窝里的饭鲜笋，蕾米莉亚就痛快吃下啦咚！",
-   "english": "Uu—so sweet, nanoda! Happily eating the den's Mr. Food, don!",
+   "japanese": "うー、 あまい なのだ！ よそ の ごはんしゃん、 おいしく もらった どん！",
+   "chinese": "呜——好甜咚！抢来的饭鲜笋，蕾米莉亚就痛快吃下啦咚！",
+   "english": "Uu—so sweet, nanoda! Happily eating someone else's Mr. Food, don!",
    "origin": "project-original",
-   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "basis": "wp-bandit-meal-lines: bandit eating raided food anywhere; project-original",
    "variant": "plain"
   },
   {
@@ -391420,11 +391420,11 @@
    "events": [
     "food_delight_bandit"
    ],
-   "japanese": "うー、 なきがお の もちぬし が みて る なか で もぐもぐ する の、 とっても たのしい ね！ あまあま よ！",
-   "chinese": "呜——被哭丧着脸的屋主盯着嚼东西，简直太有趣啦呢！甜得不得了哦！",
-   "english": "Uu—munching while the weeping owner watches is super fun, ne! So sweet, yo!",
+   "japanese": "うー、 ぶんどった おかし みたいに もぐもぐ する の、 とっても たのしい ね！ あまあま よ！",
+   "chinese": "呜——像抢到新点心一样大口嚼东西，简直太有趣啦呢！甜得不得了哦！",
+   "english": "Uu—munching on raided treats like it's a game is super fun, ne! So sweet, yo!",
    "origin": "project-original",
-   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "basis": "wp-bandit-meal-lines: bandit eating raided food anywhere; project-original",
    "variant": "cocky"
   },
   {
@@ -391434,11 +391434,11 @@
    "events": [
     "food_delight_bandit"
    ],
-   "japanese": "うー、 ほらほら、 おうち の ごはんさん が どんどん なくなっちゃう よ！ おいしく て とまらない ね！",
-   "chinese": "呜——快看快看，窝里的饭先生一口接一口没掉啦哦！香得根本停不下来呢！",
-   "english": "Uu—look, look, the den's Mr. Food is disappearing bite by bite, yo! Too yummy to stop, ne!",
+   "japanese": "うー、 いただき の ごはんさん が どんどん なくなっちゃう よ！ おいしく て とまらない ね！",
+   "chinese": "呜——抢来的饭先生一口接一口没掉啦哦！香得根本停不下来呢！",
+   "english": "Uu—this pilfered Mr. Food is disappearing bite by bite, yo! Too yummy to stop, ne!",
    "origin": "project-original",
-   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "basis": "wp-bandit-meal-lines: bandit eating raided food anywhere; project-original",
    "variant": "cocky"
   },
   {
@@ -391462,11 +391462,11 @@
    "events": [
     "food_delight_bandit"
    ],
-   "japanese": "うー、 もぐもぐ…… とろけそう に あまい よ！ すみか の たべもの、 おいしい ね！",
-   "chinese": "呜——嚼嚼……甜得都要化掉啦哦！这窝藏的吃的真香呀呢！",
-   "english": "Uu—munch munch... meltingly sweet, yo! This den's food is delicious, ne!",
+   "japanese": "うー、 もぐもぐ…… とろけそう に あまい よ！ よそ の たべもの、 おいしい ね！",
+   "chinese": "呜——嚼嚼……甜得都要化掉啦哦！别油藏的吃的真香呀呢！",
+   "english": "Uu—munch munch... meltingly sweet, yo! Stolen food tastes delicious, ne!",
    "origin": "project-original",
-   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "basis": "wp-bandit-meal-lines: bandit eating raided food anywhere; project-original",
    "variant": "plain"
   },
   {
@@ -391476,11 +391476,11 @@
    "events": [
     "food_delight_bandit"
    ],
-   "japanese": "うー、 みてて も ひとくち も やら ない よぅ！ ふりゃん が ぜんぶ かみくだく にぇ！",
-   "chinese": "呜——盯得再牢一口也不分给你哦！芙兰全都要嚼进嘴里咯捏！",
-   "english": "Uu—stare all you want, not giving you one bite, yoo! Furyan's chewing it all up, nye!",
+   "japanese": "うー、 だれ に も ひとくち も やら ない よぅ！ ふりゃん が ぜんぶ かみくだく にぇ！",
+   "chinese": "呜——一口也不会分给别的油哦！芙兰全都要嚼进嘴里咯捏！",
+   "english": "Uu—not giving anyone a single bite, yoo! Furyan's chewing it all up, nye!",
    "origin": "project-original",
-   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "basis": "wp-bandit-meal-lines: bandit eating raided food anywhere; project-original",
    "variant": "cocky"
   },
   {
@@ -391490,11 +391490,11 @@
    "events": [
     "food_delight_bandit"
    ],
-   "japanese": "うー、 くやしがってる かお が おもしろい よぅ！ ごはんしゃん が いっぱい くち に はいる にぇ！",
-   "chinese": "呜——气鼓鼓又干瞪眼的样子好好玩哦！饭鲜笋大口大口全进嘴啦捏！",
-   "english": "Uu—that frustrated face is hilarious, yoo! Shoving Mr. Food right in, nye!",
+   "japanese": "うー、 とった ごはんしゃん を かみくだく の おもしろい よぅ！ いっぱい くち に はいる にぇ！",
+   "chinese": "呜——嚼着抢来的饭鲜笋好好玩哦！大口大口全进嘴啦捏！",
+   "english": "Uu—chewing up raided Mr. Food is so much fun, yoo! Shoving it right in, nye!",
    "origin": "project-original",
-   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "basis": "wp-bandit-meal-lines: bandit eating raided food anywhere; project-original",
    "variant": "cocky"
   },
   {
@@ -391505,10 +391505,10 @@
     "food_delight_bandit"
    ],
    "japanese": "うー、 ふりゃん が いちばん つよい から おいしい の ひとりじめ だ よぅ！ たのしい にぇ！",
-   "chinese": "呜——因为芙兰最凶，好吃的全归我独占啦哦！好玩极了捏！",
-   "english": "Uu—Furyan's the strongest, so all the yummy treats are mine alone, yoo! So fun, nye!",
+   "chinese": "呜——因为芙兰最凶，好吃的全归芙兰独占啦哦！好玩极了捏！",
+   "english": "Uu—Furyan's the strongest, so all the yummy treats are Furyan's alone, yoo! So fun, nye!",
    "origin": "project-original",
-   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "basis": "wp-bandit-meal-lines: bandit eating raided food anywhere; project-original",
    "variant": "proud"
   },
   {
@@ -391518,11 +391518,11 @@
    "events": [
     "food_delight_bandit"
    ],
-   "japanese": "うー、 あまあま だ よぅ！ おうち の たべもの、 いっぱい たべちゃう にぇ！",
-   "chinese": "呜——搞甜搞甜的哦！把窝里的吃的统统吃进彭彭里捏！",
-   "english": "Uu—swee-swee, yoo! Eating loads of the den's food right now, nye!",
+   "japanese": "うー、 あまあま だ よぅ！ よそ の たべもの、 いっぱい たべちゃう にぇ！",
+   "chinese": "呜——搞甜搞甜的哦！把抢来的吃的统统吃进彭彭里捏！",
+   "english": "Uu—swee-swee, yoo! Eating loads of this raided food right now, nye!",
    "origin": "project-original",
-   "basis": "wp-lines-raid: bandit eating raided food in front of residents; project-original",
+   "basis": "wp-bandit-meal-lines: bandit eating raided food anywhere; project-original",
    "variant": "plain"
   }
  ]

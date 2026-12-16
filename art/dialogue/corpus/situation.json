@@ -597,7 +597,7 @@
     {"id":"narrate_steal_bold","event":"narrate_steal_bold","zh":"胆大抢匪或小偷当着住户或旁观者的面大摇大摆抢拿或吃掉存粮","ja":"気の大きい盗賊が住人や見ている油の目の前で堂々と食料を奪う・食べる","en":"Bold bandit or thief openly taking or eating stored food in front of residents or bystanders","basis":["P"],"status":"rule","axis_refs":["common.narrate_own_action","common.food_san"]},
     {"id":"addr_band_boss","event":"addr_band_boss","zh":"匪帮成体用粗野的黑帮口吻招呼或响应自家老大","ja":"盗賊団の成体が親分に荒っぽく呼びかける","en":"Adult band member addressing or rallying its band boss in rough gang speech","basis":["P"],"status":"rule","axis_refs":["common.third_person_self"]},
     {"id":"contest_puff_raid","event":"contest_puff_raid","zh":"匪帮闯洞劫粮时对护食住户鼓脸威吓并强索交出存粮","ja":"盗賊が巣へ押し入り、食料を守る住人にぷくーと凄んでよこせと迫る","en":"A raider puffs threateningly at a den resident guarding its food, demanding the stash be handed over","basis":["P"],"status":"rule","axis_refs":["common.puff","common.food_san"]},
-    {"id":"food_delight_bandit","event":"food_delight_bandit","zh":"匪帮当着被抢住户的面嚼着刚劫来的食物得意嘲弄","ja":"盗賊が奪ったばかりの食料を住人の目の前でほおばり得意げにあざ笑う","en":"A bandit smugly savors freshly raided food right in front of the den residents","basis":["P"],"status":"rule","axis_refs":["common.boast_meal","common.food_san"]}
+    {"id":"food_delight_bandit","event":"food_delight_bandit","zh":"匪帮嚼着抢来的食物得意自夸","ja":"盗賊が奪った食料をほおばって得意げに自慢する","en":"A bandit smugly savors raided food and boasts over the spoils","basis":["P"],"status":"rule","axis_refs":["common.boast_meal","common.food_san"]}
   ],
   "lines": [
     {"id":"hello.fixed","event":"hello","zh":"油库里洗跌一跌捏！","ja":"ゆっくりしていってね！","en":"Take it easy!","basis":["D01"],"status":"ready","common_ref":"common.welcome_take_it_easy"},
