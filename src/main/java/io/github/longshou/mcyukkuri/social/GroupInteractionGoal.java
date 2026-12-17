@@ -125,9 +125,8 @@ public final class GroupInteractionGoal extends Goal {
     }
     private static boolean sumoEligible(YukkuriEntity e) {
         var family = e.family();
-        var brood = family.brood();
-        boolean pregnant = brood != null && !brood.cancelled && !brood.complete();
-        return ContestOdds.sumoEligible(family.adult(), e.life().faltering(), family.tendsUnweaned(), pregnant);
+        return ContestOdds.sumoEligible(family.adult(), e.life().faltering(), family.tendsUnweaned(),
+                family.pregnant(), e.groupInteraction().active());
     }
     public boolean challenge(YukkuriEntity peer) {
         if(peer==entity||peer.level()!=entity.level()||cooldown>0||peer.groupInteraction().cooldown>0||active()||peer.groupInteraction().active()

@@ -257,11 +257,8 @@ public final class ContestOdds {
         return selfControl < 50 || friendliness < 45 ? "down_angry" : "hmph";
     }
 
-    /**
-     * Whether a body is eligible for a leisure sumo bout: must be a steady adult not tending unweaned young at home
-     * and not carrying an active pregnancy/brood (keeps nursing mothers from leaving their babies to play sumo).
-     */
-    public static boolean sumoEligible(boolean adult, boolean faltering, boolean tendingUnweaned, boolean pregnant) {
-        return adult && !faltering && !tendingUnweaned && !pregnant;
+    /** Only entry requires steady footing. Each shove costs energy, and a running bout has its own fatigue limit. */
+    public static boolean sumoEligible(boolean adult, boolean faltering, boolean tendingUnweaned, boolean pregnant, boolean inBout) {
+        return adult && (inBout || !faltering) && !tendingUnweaned && !pregnant;
     }
 }

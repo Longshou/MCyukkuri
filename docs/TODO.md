@@ -122,7 +122,7 @@
 
 - 大家庭窝位溢出：未做。1.2 倍亲油带 4 只戴帽幼油进大窝时 `CareBlockEntity.claim` 返回 `NO_SPACE_TONIGHT`，油库里没有捕食种那样的窝边溢出睡眠（`PredatorLife.needsRoost` 仅捕食种），只能睡窝外或反复重试；需补普通油库里的溢出睡法与场景（见 `wp-fix-afloat-carry` 报告）。
 
-- 哺乳期离巢相扑（`marisa_sumo`、`marisa_explore`）：已接入待试玩。`marisa_explore` 布景曾出现哺乳母油丢下幼油去和邻居相扑。修法（wp-nursing-sumo-guard）：`ContestOdds.sumoEligible` 与 `GroupInteractionGoal.challenge` 排除照料未断奶幼油（`FamilyLife.tendsUnweaned`）或孕期的成体（含进行中 `Kind.SUMO` 有效性复核），资源争抢 `Kind.CONTEST` 不受影响。
+- 哺乳期离巢相扑（`marisa_sumo`、`marisa_explore`）：已接入待试玩。`marisa_explore` 布景曾出现哺乳母油丢下幼油去和邻居相扑。修法（wp-nursing-sumo-guard）：`ContestOdds.sumoEligible` 与 `GroupInteractionGoal.challenge` 排除照料未断奶幼油（`FamilyLife.tendsUnweaned`）或孕期（`FamilyLife.pregnant`，不含已产入窝的蛋）的成体，进行中 `Kind.SUMO` 也复核双方的照料与孕期状态，体力仍按原有局中规则判断，资源争抢 `Kind.CONTEST` 不受影响。
 
 ### 加工所
 

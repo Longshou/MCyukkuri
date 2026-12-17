@@ -356,11 +356,18 @@ class ContestOddsTest {
     }
 
     @Test
-    void nursingOrPregnantParentsDoNotEnterLeisureSumo() {
-        assertTrue(ContestOdds.sumoEligible(true, false, false, false));
-        assertFalse(ContestOdds.sumoEligible(false, false, false, false));
-        assertFalse(ContestOdds.sumoEligible(true, true, false, false));
-        assertFalse(ContestOdds.sumoEligible(true, false, true, false));
-        assertFalse(ContestOdds.sumoEligible(true, false, false, true));
+    void nursingOrPregnantParentsCannotStartOrContinueLeisureSumo() {
+        for (boolean inBout : new boolean[]{false, true}) {
+            assertTrue(ContestOdds.sumoEligible(true, false, false, false, inBout));
+            assertFalse(ContestOdds.sumoEligible(false, false, false, false, inBout));
+            assertFalse(ContestOdds.sumoEligible(true, false, true, false, inBout));
+            assertFalse(ContestOdds.sumoEligible(true, false, false, true, inBout));
+        }
+    }
+
+    @Test
+    void falteringBlocksEntryButDoesNotEndSumoAfterAShove() {
+        assertFalse(ContestOdds.sumoEligible(true, true, false, false, false));
+        assertTrue(ContestOdds.sumoEligible(true, true, false, false, true));
     }
 }

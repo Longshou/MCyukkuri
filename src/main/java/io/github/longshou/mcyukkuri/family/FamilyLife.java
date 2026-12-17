@@ -753,6 +753,11 @@ public final class FamilyLife {
         var result=gestation==null||entity.level().isClientSide?null:FamilyData.get(level()).brood(gestation);
         return result!=null&&result.detachedHolder==null?result:null;
     }
+    /** A house clutch is already in the nest even while its mother still tracks the brood. */
+    public boolean pregnant() { return pregnant(brood()); }
+    private static boolean pregnant(FamilyData.Brood brood) {
+        return brood!=null&&!brood.cancelled&&!brood.complete()&&brood.kind!=FamilyData.BirthKind.EGG;
+    }
     public boolean sterile(){return sterile||!entity.subspecies().canReproduce();}
     public int stimulation(){return stimulation;}
     public boolean stimulate(){
@@ -832,7 +837,7 @@ public final class FamilyLife {
             if(entity.playLife().active())entity.playLife().stop();
         }
         var brood=brood();
-        boolean expecting=brood!=null&&!brood.cancelled&&!brood.complete()&&brood.kind!=FamilyData.BirthKind.EGG;
+        boolean expecting=pregnant(brood);
         // Labour wakes a sleeping mother (a night pregnancy used to wait until morning, or for ever in a hat).
         if(expecting&&brood.elapsed>=brood.duration-60&&entity.life().isSleeping())entity.life().interrupt();
         // An expecting mother shows it at a glance: a stem on her head or a swelling belly, and a small heart now and then.
@@ -1509,7 +1514,7 @@ public final class FamilyLife {
         if(wait>0&&!owesFamilyDuty()&&!stockedChildMealDue()&&!glassSearchDue())return false;wait=40;
         var pregnancy=brood();
         // Early pregnancy: home to tend the brood; the last APPROACH_LEAD ticks belong to the birth's own beats.
-        if(pregnancy!=null&&!pregnancy.cancelled&&!pregnancy.complete()&&pregnancy.kind!=FamilyData.BirthKind.EGG&&!entity.getVariant().isPredator()&&!birth.active()
+        if(pregnant(pregnancy)&&!entity.getVariant().isPredator()&&!birth.active()
                 &&!entity.duty().holds(Kind.EXAM)&&!entity.pet().discovery().leavesNest(entity,pregnancy)) { task=Task.BROOD;taskTicks=0;return true; }
         if(!adult()) {
             var foster = fosterParent();
