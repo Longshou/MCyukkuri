@@ -63,4 +63,14 @@ public final class YieldRule {
     public static boolean refusalLifted(boolean present, boolean alive, double moved, double clearance) {
         return !present || !alive || moved > Math.min(STAYED, clearance);
     }
+
+    /**
+     * Whether a walker's detour and route obstacle scan should skip {@code other} as its yielding partner: only while
+     * {@code other} is the body waited for AND is still actively clearing out of the way (not yet stopped at its passing
+     * place). Once the yielder has settled to watch, the keeper treats it as an ordinary standing body so a corner turn
+     * steers cleanly around it instead of pressing into it until {@code keeper_stalled} (SP-13).
+     */
+    public static boolean exemptFromDetour(boolean isWaitFor, boolean encounterActive, boolean yielderClearing) {
+        return isWaitFor && encounterActive && yielderClearing;
+    }
 }
