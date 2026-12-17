@@ -943,6 +943,8 @@ _smoke('sacrifice_hide', 2400, [*_SACRIFICE_FLIGHT_OPEN, r'\[family\][^\n]*carry
                                 r'\[family\][^\n]*carry set down started reason=reached_nest\b',
                                 r'\[family\][^\n]*carry flight hide begun kind=cover\b[^\n]*young_covered=[1-9]',
                                 r'\[family\][^\n]*carry flight bound end reason=(?:hid_out|found|danger_gone) leg=HIDE\b',
+                                r'\[predator\] remilia [^\n]* search begun spot=',
+                                r'\[predator\] remilia [^\n]* search given up spot=',
                                 rf'\[threat\][^\n]*uuid={_uuid_text("sacrifice_hide", "parent")} [^\n]*family alarm settled\b'],
        forbid=[*_SACRIFICE_FLIGHT_FORBID,
                rf'\[predator\] remilia [^\n]* prey selected target={_HIDE_BABY} [^\n]* covered=true'])

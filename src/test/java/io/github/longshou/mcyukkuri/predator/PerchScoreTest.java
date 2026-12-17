@@ -50,4 +50,12 @@ class PerchScoreTest {
         assertEquals(360, PerchScore.lostAfter(100));
         assertTrue(PerchScore.lostAfter(80) > PerchScore.lostAfter(30));
     }
+
+    @Test
+    void searchLastsLongerForBoldHungryRestedHunters() {
+        int base = PerchScore.searchTicks(50, 30, 60, 80);
+        assertTrue(PerchScore.searchTicks(90, 30, 60, 80) > base);
+        assertTrue(PerchScore.searchTicks(50, 5, 60, 80) > base);
+        assertTrue(PerchScore.searchTicks(50, 30, 60, 30) < base);
+    }
 }

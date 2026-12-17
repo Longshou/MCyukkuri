@@ -216,6 +216,9 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     /** Where the hunter last made out its prey: prey hidden in cover that it cannot make out ({@link PreyEyes#seen}) is looked for there, not where it really stands. */
     private Vec3 madeOut;
     private YukkuriEntity madeOutPrey;
+    /** Where a pursued prey was last made out when the pursuit ended with it alive (carried off, gone into cover, lost): the hunter searches there until {@code searchUntil}. */
+    private Vec3 searchSpot;
+    private long searchUntil;
     /** Stoops since the last landed bite that pulled away without one; each one moves the next approach to the other side. */
     int missedStoops;
     private String restReason = "";
@@ -864,6 +867,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         boolean seekFood = !FoundingFrame.chooseWork(pressure, animal.life().nutrition(), true);
         if (seekFood && chooseFeeding()) return true;
         if (seekFood && wantsHunt() && restrain()) { cooldown = 20; return false; }
+        if (chooseSearch()) return true;
         if (pressure > 0) { task = Task.FOUND; return true; }
         if (animal.onGround()) {
             var nestWork = nestBuild.surveyAdmission().chooseWork(this::chooseLeftovers);
@@ -896,6 +900,40 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
      * search of the ground around it, one leg at a time (see {@link #prowl}). Not while it is about to lie down (spent), not in the
      * air or the water.
      */
+    /** A pursuit that ended with its prey alive and last made out somewhere (carried off, gone into cover, lost) leaves a place to search. */
+    private void beginSearch(boolean killed) {
+        searchSpot = null;
+        if (killed || retaliation || prey == null || !prey.isAlive() || madeOutPrey != prey || madeOut == null) return;
+        var spot = SurfaceApproach.restingFloor(animal, madeOut);
+        if (spot == null) return;
+        var me = animal.life();
+        searchSpot = spot;
+        searchUntil = level().getGameTime() + PerchScore.searchTicks(me.personality().trait(Trait.BOLDNESS), me.nutrition(), huntLine(), me.energy())
+                + (long) (animal.position().subtract(spot).horizontalDistance() * 15);
+        GameplayLog.event(animal, "predator", "search begun spot={} prey={} for={} nutrition={} energy={}",
+                spot, prey.getUUID(), searchUntil - level().getGameTime(), me.nutrition(), me.energy());
+    }
+    /** Walks the last-seen place and the ground just around it, leg by leg (see {@link #prowl}); the prowl's own look for prey is the ordinary sight, so cover and body size still decide who is found. */
+    private boolean chooseSearch() {
+        if (searchSpot == null) return false;
+        if (level().getGameTime() >= searchUntil || !hungry() || order() == Order.RETURN || spent()) {
+            GameplayLog.event(animal, "predator", "search given up spot={} nutrition={} energy={}", searchSpot, animal.life().nutrition(), animal.life().energy());
+            searchSpot = null;
+            return false;
+        }
+        if (!dryLanded()) return false;
+        Vec3 leg = null;
+        double reach = animal.position().subtract(searchSpot).horizontalDistance() > 4 ? 0 : 3;
+        for (int tries = 0; tries < 6 && leg == null; tries++) {
+            var at = searchSpot.add((animal.getRandom().nextDouble() - .5) * 2 * reach, 0, (animal.getRandom().nextDouble() - .5) * 2 * reach);
+            var feet = SurfaceApproach.restingFloor(animal, at);
+            if (feet != null && SurfaceApproach.canApproach(animal, feet)) leg = feet;
+        }
+        if (leg == null) { cooldown = 20; return false; }
+        destination = leg; prowlPause = 0;
+        task = Task.PROWL;
+        return true;
+    }
     private boolean chooseProwl() {
         if (!hungry() || order() == Order.RETURN || !dryLanded() || spent() && animal.life().wantsRest()) return false;
         var spot = spent() ? prowlRestSpot() : LandRandomPos.getPos(animal, PROWL_RADIUS, 3);
@@ -2887,6 +2925,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 // A playful hunt ends here too; the end is logged before the pursuit line so a leak death between nips
                 // (the prey died of its wounds, not the last hit) still reads play ended -> pursuit ended -> meal.
                 boolean killed = !retaliation && prey != null && !prey.isAlive() && !lost;
+                beginSearch(killed);
                 play.endPlay(killed ? "killed" : "ended");
                 GameplayLog.event(animal,"predator","pursuit ended; prey={} prey_alive={} lost={} retaliation={} energy={} nutrition={} health={}",
                         prey==null?"none":prey.getUUID(),prey!=null&&prey.isAlive(),lost,retaliation,animal.life().energy(),animal.life().nutrition(),animal.getHealth());

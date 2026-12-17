@@ -24,6 +24,13 @@ final class PerchScore {
         return 160 + 2 * Math.clamp(boldness, 0, 100);
     }
 
+    /** How long a hunter that lost sight of living prey keeps searching where it last made it out: patient (bold) and hungrier hunters stay longer, a tiring one gives up sooner. */
+    static int searchTicks(int boldness, double nutrition, double huntLine, double energy) {
+        double hunger = huntLine <= 0 ? 0 : Math.clamp((huntLine - nutrition) / huntLine, 0, 1);
+        double fit = Math.clamp(energy / 100, .3, 1);
+        return (int) ((300 + 4 * Math.clamp(boldness, 0, 100)) * (.6 + .8 * hunger) * fit);
+    }
+
     static double huntThreshold(int boldness, boolean midday) {
         int ordinary = 45 + boldness / 5;
         return midday ? ordinary - (18 - .12 * boldness) : ordinary;
