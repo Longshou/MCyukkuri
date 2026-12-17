@@ -26,6 +26,21 @@ class BedSpaceTest {
                 "non-brim headwear of the same size still needs its full radius");
         assertFalse(fits(floor,west,eastUpper), "a floating block has no side face that presses the brim");
     }
+    @Test void softWornHeadwearYieldsToSideWallsWhileRigidAndJunkKeepClearance(){
+        assertTrue(BedSpace.yieldsToSideWall(true,false,false));
+        assertFalse(BedSpace.yieldsToSideWall(false,false,false));
+        assertFalse(BedSpace.yieldsToSideWall(true,true,false));
+        assertFalse(BedSpace.yieldsToSideWall(true,false,true));
+        var back=new BedSpace.Box(-1,0,.5,1,1,1);
+        var west=new BedSpace.Box(-1,0,-1,-.5,1,1);
+        var east=new BedSpace.Box(.5,0,-1,1,1,1);
+        assertTrue(BedSpace.fits(List.of(floor,back,west,east),0,0,.8,.6,.6863,.52,.95,
+                BedSpace.yieldsToSideWall(true,false,false)));
+        assertFalse(BedSpace.fits(List.of(floor,back,west,east),0,0,.8,.6,.6863,.52,.95,
+                BedSpace.yieldsToSideWall(true,true,false)));
+        assertFalse(BedSpace.fits(List.of(floor,back,west,east),0,0,.8,.6,.6863,.52,.95,
+                BedSpace.yieldsToSideWall(true,false,true)));
+    }
     @Test void arrivalRechecksWholeSoleAndOverheadAtTheActualFeet(){
         var pad=new BedSpace.Box(-.45,-1,-1,.45,0,1);
         var ledge=new BedSpace.Box(.73,.8,-1,1,1,1);

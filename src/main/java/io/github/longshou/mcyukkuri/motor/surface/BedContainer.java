@@ -9,8 +9,8 @@ import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.motor.geom.FloorShape;
 import io.github.longshou.mcyukkuri.motor.geom.OccupancyMath;
 import io.github.longshou.mcyukkuri.motor.geom.BedSpace;
-import io.github.longshou.mcyukkuri.headwear.HatGeometry;
 import io.github.longshou.mcyukkuri.headwear.HeadTop;
+import io.github.longshou.mcyukkuri.subspecies.SubspeciesLife;
 import java.util.ArrayList;
 import java.util.List;
 import io.github.longshou.mcyukkuri.settlement.ShelterBlock;
@@ -88,7 +88,7 @@ public final class BedContainer implements Container {
                 Occupancy.foot(body.getBbWidth()), floor, floorY, rimY);
     }
 
-    /** Test floor support, the body and overhead headwear clearance at the proposed feet. Side walls press the brim. */
+    /** Test floor support, the body and overhead headwear clearance at the proposed feet. Side walls press soft worn headwear. */
     public boolean standsInside(double x,double z){
         return Occupancy.at(this,new Vec3(centre.x+x,floorY,centre.z+z),body.getBbWidth(),true)==Occupancy.INSIDE_SUPPORTED;
     }
@@ -96,7 +96,9 @@ public final class BedContainer implements Container {
     boolean spaceFits(double x,double z){
         if(space==null){
             reach=HeadTop.reach(body);brim=HeadTop.brimBottom(body);top=HeadTop.height(body);
-            yieldingBrim=body.life().hasAccessory() && HatGeometry.brim(body)!=null;
+            var form=body.subspeciesKind();
+            yieldingBrim=BedSpace.yieldsToSideWall(body.life().hasAccessory(), body.life().custody().junk()!=null,
+                    form==SubspeciesLife.Kind.SHELL_MARISA || form==SubspeciesLife.Kind.KOTATSU_MARISA);
             double half=((FloorShape.RoundedRect)floor).half()+reach;
             // Clearance is measured from the ground the feet really stand on, under any collision-less bedding.
             double ground=floorY-bedding;

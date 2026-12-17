@@ -23,6 +23,11 @@ public final class BedSpace {
         }
     }
 
+    /** Original cloth/felt headwear folds against side walls; rigid junk hats and shelled/kotatsu forms keep full clearance. */
+    public static boolean yieldsToSideWall(boolean hasAccessory, boolean hasJunk, boolean rigidForm) {
+        return hasAccessory && !hasJunk && !rigidForm;
+    }
+
     public static boolean fits(List<Box> boxes,double x,double z,double width,double height,double reach,double brim,double top,boolean yieldingBrim) {
         double r=width*.5;
         List<Rect> unsupported=List.of(new Rect(x-r,z-r,x+r,z+r));

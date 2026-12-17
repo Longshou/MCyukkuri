@@ -85,14 +85,6 @@
       "unverified": true
     },
     {
-      "id": "15",
-      "scene": "nest_grades",
-      "signature": "missing /.*bed settle verdict=(?:refuse|give_in)",
-      "todo": "nest_grades：主线失败，缺 bed settle verdict=refuse／give_in 记录（原因未查）。",
-      "since": null,
-      "unverified": true
-    },
-    {
       "id": "16",
       "scene": null,
       "signature": null,
