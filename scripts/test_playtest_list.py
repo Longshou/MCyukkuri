@@ -187,7 +187,8 @@ class SplitTests(unittest.TestCase):
             previews = Path(tmp)
             (previews/'demo-den_raid').mkdir()
             (previews/'demo-den_raid/digest.json').write_text('{}', encoding='utf-8')
-            needed = playtest_list.demo_needed(head, previews)
+            with mock.patch.object(playtest_list, 'demo_scenes', return_value=['den_raid']):
+                needed = playtest_list.demo_needed(head, previews)
         self.assertIn('den_raid', needed)
 
 
