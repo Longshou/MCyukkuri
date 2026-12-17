@@ -666,8 +666,15 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     /** Whether this walker is standing still for the body it waits for right now. */
     boolean holding() { return holding; }
 
-    /** The body this walker's line crosses in a running encounter (or the one whose encounter it waits out): not steered round, held at while close on its line. */
+    /** The yielder this walker waits for while it clears the line, including a third party's encounter. */
     void waitFor(Entity other) { if (waitFor != other) holding = false; waitFor = other; }
+
+    /** A dead-end handover can turn a third party's yielder into the keeper before this walker checks again. */
+    private Encounter waitedYield() {
+        return waitFor instanceof YukkuriEntity other && other.isAlive()
+                && other.directNavigation() instanceof YukkuriGroundNavigation peer
+                && peer.encounter != null && peer.encounter.yielder() == other ? peer.encounter : null;
+    }
 
     /** The speed the walk asked for last (the yielder gives way at the pace it was hurrying at). */
     double requestedSpeed() { return Math.max(speedModifier, mob.getMoveControl().getSpeedModifier()); }
@@ -774,13 +781,15 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     private boolean holds(YukkuriEntity walker) {
         if (yielding()) return true;
         if (waitFor == null) return false;
-        if (!(waitFor instanceof YukkuriEntity other) || !other.isAlive() || !(other.directNavigation() instanceof YukkuriGroundNavigation peer) || peer.encounter == null) {
+        var pass = waitedYield();
+        if (pass == null) {
             waitFor(null);
             return false;
         }
         // Only a yielder standing still on the way is walked into: one walking away or settled at its place is no reason to stop (a keeper
         // that then does not come is judged by the encounter).
-        if (!peer.encounter.yielderStill()) { holding = false; return false; }
+        if (!pass.yielderStill()) { holding = false; return false; }
+        var other = pass.yielder();
         Vec3 heading = heading(), offset = other.position().subtract(walker.position()).multiply(1, 0, 1);
         double along = heading == null ? 0 : offset.dot(heading);
         double side = heading == null ? 0 : Math.abs(offset.subtract(heading.scale(along)).length());
@@ -812,10 +821,8 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     /** True while {@code other} is the yielder we wait for and it is still actively clearing out of the way (not yet settled in WATCH). */
     private boolean clearingForUs(Entity other) {
         if (other != waitFor) return false;
-        boolean active = other instanceof YukkuriEntity y && y.isAlive()
-                && y.directNavigation() instanceof YukkuriGroundNavigation peer && peer.encounter != null;
-        boolean clearing = active && ((YukkuriGroundNavigation) ((YukkuriEntity) other).directNavigation()).encounter.yielderClearing();
-        return YieldRule.exemptFromDetour(true, active, clearing);
+        var pass = waitedYield();
+        return pass != null && pass.yielderClearing();
     }
 
     /** What a search plans round: hats, standing bodies but the goal's partner, and the blockers it was held up by lately (solid). */

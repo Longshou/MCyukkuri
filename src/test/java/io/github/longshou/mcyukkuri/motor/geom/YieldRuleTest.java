@@ -84,9 +84,8 @@ class YieldRuleTest {
     }
 
     @Test void detour_skips_the_yielder_only_while_it_is_still_clearing() {
-        assertTrue(YieldRule.exemptFromDetour(true, true, true));
-        assertFalse(YieldRule.exemptFromDetour(true, true, false));
-        assertFalse(YieldRule.exemptFromDetour(true, false, true));
-        assertFalse(YieldRule.exemptFromDetour(false, true, true));
+        assertTrue(YieldRule.exemptFromDetour(false, false)); // Includes walking to a replacement stand.
+        assertFalse(YieldRule.exemptFromDetour(true, false)); // Watching the keeper pass.
+        assertFalse(YieldRule.exemptFromDetour(false, true)); // A minor veer ends without watching.
     }
 }
