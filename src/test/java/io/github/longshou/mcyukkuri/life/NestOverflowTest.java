@@ -16,15 +16,21 @@ class NestOverflowTest {
 
     @Test void overflowSpotRequiresClearanceOutsideRimAndWithinBesideReach() {
         // Adjacent cell centre beside a 2x2 nest at centre (1, 1) is (-0.5, 0.5): dx=-1.5, dz=-0.5.
-        assertTrue(NestOverflow.isOverflowSpot(-0.5, 0.5, 1.0, 1.0, 0.88, true));
+        assertTrue(NestOverflow.isOverflowSpot(-1.5, 0, -0.5, 0.88, true));
         // Even a 1.2x adult (width 0.96, half 0.48) clears the rim at 1.50 > 1.49.
-        assertTrue(NestOverflow.isOverflowSpot(-0.5, 0.5, 1.0, 1.0, 0.96, true));
+        assertTrue(NestOverflow.isOverflowSpot(-1.5, 0, -0.5, 0.96, true));
         // A body still touching the nest rim or inside the 2x2 footprint is rejected.
-        assertFalse(NestOverflow.isOverflowSpot(-0.5, 0.5, 1.0, 1.0, 0.88, false));
-        assertFalse(NestOverflow.isOverflowSpot(0.5, 0.5, 1.0, 1.0, 0.40, true));
-        assertFalse(NestOverflow.isOverflowSpot(-0.3, 0.5, 1.0, 1.0, 0.88, true));
+        assertFalse(NestOverflow.isOverflowSpot(-1.5, 0, -0.5, 0.88, false));
+        assertFalse(NestOverflow.isOverflowSpot(-0.5, 0, -0.5, 0.40, true));
+        assertFalse(NestOverflow.isOverflowSpot(-1.3, 0, -0.5, 0.88, true));
         // Too far from the nest centre does not count as beside-nest overflow.
-        assertFalse(NestOverflow.isOverflowSpot(-3.5, 1.0, 1.0, 1.0, 0.40, true));
+        assertFalse(NestOverflow.isOverflowSpot(-4.5, 0, 0, 0.40, true));
+    }
+
+    @Test void overflowSleepStaysWithinTheFamilyHomeRadiusOnUnevenGround() {
+        assertTrue(NestOverflow.isOverflowSpot(2.5, 0, 1.5, 0.88, true));
+        assertFalse(NestOverflow.isOverflowSpot(2.5, 1, 1.5, 0.88, true));
+        assertFalse(NestOverflow.isOverflowSpot(3, 0, 0, 0.88, true));
     }
 
     @Test void coveredSpotBesideEntranceOutranksOpenOrFartherSpots() {

@@ -1528,7 +1528,8 @@ public final class YukkuriLife {
             // A slave kept in the waste pit has no bed to go to: it sleeps where it is once it cannot go on (energy 10 or less).
             targetBlock = penned || ParentCarry.awaitsCarrier(entity) ? null : homeStand();
             if (targetBlock != null && entity.family().prepareHomeCarry()) return false;
-            if (targetBlock != null && isNestOverflow(targetBlock)) {
+            boolean overflow = targetBlock != null && isNestOverflow(targetBlock);
+            if (overflow) {
                 var overflowNest = FamilyNest.care(entity);
                 if (FamilyNest.onOverflowSpot(entity, overflowNest) && !level().isRainingAt(entity.blockPosition())
                         && quietSite(entity.blockPosition())) {
@@ -1546,7 +1547,7 @@ public final class YukkuriLife {
             boolean shared = nestOccupancy != null && FamilyNest.shared(entity,targetBlock);
             boolean atPlace = shared && nestOccupancy == Occupancy.INSIDE_SUPPORTED && FamilyNest.atPlace(entity,targetBlock);
             boolean dependentAtHome = entity.childhood().shouldStayWithParents() && nestOccupancy == Occupancy.INSIDE_SUPPORTED && (!shared || atPlace);
-            boolean bedRefused = targetBlock != null && !mayReturnToBed(targetBlock) && !dependentAtHome;
+            boolean bedRefused = targetBlock != null && (overflow || !mayReturnToBed(targetBlock)) && !dependentAtHome;
             if (bedRefused) targetBlock = null;
             if (targetBlock != null && !dependentAtHome && ( (shared ? !atPlace : entity.distanceToSqr(Vec3.atBottomCenterOf(targetBlock)) > .16) || !restable(entity.blockPosition())
                     || nestOccupancy != null && nestOccupancy != Occupancy.INSIDE_SUPPORTED)) {
@@ -1849,7 +1850,7 @@ public final class YukkuriLife {
                             task = Task.NONE; targetBlock = null; overflowSpot = null; planWait = 0;
                         }
                         return;
-                    } else if (FamilyNest.crowdedOverflowSpot(entity, overflowSpot)
+                    } else if (SurfaceApproach.arrived(entity, overflowSpot) || FamilyNest.crowdedOverflowSpot(entity, overflowSpot)
                             || SurfaceApproach.walkResult(entity, overflowSpot, null, 1.0) == SurfaceApproach.Result.BLOCKED) {
                         stopGoal(); homeWait = 0; return;
                     } else {

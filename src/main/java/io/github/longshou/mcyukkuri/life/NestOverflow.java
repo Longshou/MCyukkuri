@@ -6,7 +6,7 @@ package io.github.longshou.mcyukkuri.life;
  * keeps residency at the family address and rests on dry ground beside the nest rim instead of wandering homeless.
  */
 public final class NestOverflow {
-    /** Max horizontal distance from a 2x2 nest's centre for an overflow stand or at-nest check. */
+    /** Distance from a 2x2 nest's centre used by both overflow stands and the family's at-nest check. */
     public static final double BESIDE_REACH = 3.0;
     private static final double LARGE_HALF = 1.0;
     private static final double RIM_MARGIN = .01;
@@ -23,14 +23,12 @@ public final class NestOverflow {
     }
 
     /**
-     * Whether a horizontal spot is strictly outside the 2x2 nest's footprint (with body half-width clearance) and
-     * close enough to count as resting beside the family nest.
+     * Offsets from the nest centre must clear the footprint horizontally and stay within the family's
+     * at-nest distance even on uneven ground.
      */
-    public static boolean isOverflowSpot(double spotX, double spotZ, double centreX, double centreZ,
-            double bodyWidth, boolean outsideNest) {
+    public static boolean isOverflowSpot(double dx, double dy, double dz, double bodyWidth, boolean outsideNest) {
         if (!outsideNest || bodyWidth <= 0) return false;
-        double dx = spotX - centreX, dz = spotZ - centreZ;
-        if (dx * dx + dz * dz > BESIDE_REACH * BESIDE_REACH) return false;
+        if (dx * dx + dy * dy + dz * dz >= BESIDE_REACH * BESIDE_REACH) return false;
         double clear = LARGE_HALF + bodyWidth * .5 + RIM_MARGIN;
         return Math.abs(dx) >= clear || Math.abs(dz) >= clear;
     }

@@ -90,7 +90,7 @@ public final class FamilyNest {
         var container = BedContainer.of(e, nest.getBlockPos());
         boolean outside = !nest.footprint().intersects(e.getBoundingBox())
                 && (container == null || Occupancy.of(e, container) == Occupancy.OUTSIDE);
-        return NestOverflow.isOverflowSpot(pos.x, pos.z, centre.x, centre.z, e.getBbWidth(), outside)
+        return NestOverflow.isOverflowSpot(pos.x - centre.x, pos.y - centre.y, pos.z - centre.z, e.getBbWidth(), outside)
                 && SurfaceApproach.supportedGround(e, pos) && !crowdedOverflowSpot(e, pos);
     }
     /** Best dry, reachable beside-nest stand strictly outside {@code nest}'s rim (covered ground preferred). */
@@ -111,13 +111,16 @@ public final class FamilyNest {
             if (dx >= 0 && dx <= 1 && dz >= 0 && dz <= 1) continue;
             for (int dy = -1; dy <= 1; dy++) {
                 var cell = nw.offset(dx, dy, dz);
-                if (!level.hasChunkAt(cell) || !allowed.test(cell)) continue;
+                if (!level.hasChunkAt(cell)) continue;
                 var spot = SurfaceApproach.restingFloor(e, Vec3.atBottomCenterOf(cell));
-                if (spot == null) continue;
+                // The current stand already failed the sleep or shelter check. Walking there again cannot move us.
+                if (spot == null || SurfaceApproach.arrived(e, spot)) continue;
+                cell = BlockPos.containing(spot);
+                if (!allowed.test(cell)) continue;
                 var movedBox = e.getBoundingBox().move(spot.subtract(e.position()));
                 boolean outside = !footprint.intersects(movedBox)
                         && (container == null || Occupancy.at(container, spot, e.getBbWidth(), true) == Occupancy.OUTSIDE);
-                if (!NestOverflow.isOverflowSpot(spot.x, spot.z, centre.x, centre.z, e.getBbWidth(), outside)) continue;
+                if (!NestOverflow.isOverflowSpot(spot.x - centre.x, spot.y - centre.y, spot.z - centre.z, e.getBbWidth(), outside)) continue;
                 if (crowdedOverflowSpot(e, spot)) continue;
                 double cost = NestOverflow.spotCost(preferredCover.test(cell), spot.x, spot.z,
                         entranceX, entranceZ, centre.x, centre.z, e.getX(), e.getZ());
