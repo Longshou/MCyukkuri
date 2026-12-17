@@ -109,6 +109,45 @@ class Progress(unittest.TestCase):
         ended = grief(100) + [record('ch', 100, key='mood.feeling', a='grief stage=peak strength=0.18 elapsed=80/3583 about=x', b='none')]
         self.assertIn('fail', self.verdicts(ended))
 
+    def test_chunk_paused_entity_with_frozen_tick_count_does_not_trigger_progress(self):
+        # Entity crosses a force-loaded chunk border: world tick advances 3431t, entity tickCount stays frozen.
+        paused = [state(t, tc=120, v=[-0.12, 0, 0], int={'id': 'flee'}) for t in range(3432)]
+        self.assertFalse(self.verdicts([], paused))
+
+    def test_ticking_stuck_entity_with_advancing_tick_count_still_fails(self):
+        stuck = [state(t, tc=100 + t, int={'id': 'travel'}) for t in range(1202)]
+        self.assertIn('fail', self.verdicts([], stuck))
+        suspect = [state(t, tc=100 + t, int={'id': 'travel'}) for t in range(601)]
+        self.assertEqual(self.verdicts([], suspect), {'suspect'})
+
+    def test_pause_mid_interval_counts_only_simulated_entity_ticks(self):
+        # 200 simulated ticks, 2000 paused ticks, 200 simulated ticks -> 400 simulated ticks (< 600): pass.
+        rows = ([state(t, tc=100 + t, int={'id': 'travel'}) for t in range(200)]
+                + [state(200 + i, tc=300, int={'id': 'travel'}) for i in range(2000)]
+                + [state(2200 + i, tc=300 + i, int={'id': 'travel'}) for i in range(200)])
+        self.assertFalse(self.verdicts([], rows))
+        # Resuming past 600 simulated ticks still flags suspect, and past 1200 flags fail.
+        rows += [state(2400 + i, tc=500 + i, int={'id': 'travel'}) for i in range(250)]
+        self.assertEqual(self.verdicts([], rows), {'suspect'})
+        rows += [state(2650 + i, tc=750 + i, int={'id': 'travel'}) for i in range(600)]
+        self.assertIn('fail', self.verdicts([], rows))
+
+    def test_pause_after_suspect_does_not_spam_or_escalate_to_fail(self):
+        rows = ([state(t, tc=t, int={'id': 'travel'}) for t in range(601)]
+                + [state(601 + i, tc=600, int={'id': 'travel'}) for i in range(1000)])
+        findings = checks.progress(timeline.states(rows), [])
+        self.assertEqual([f['verdict'] for f in findings], ['suspect'])
+        self.assertEqual(findings[0]['t'], 600)
+
+    def test_tc_validated_by_timeline_schema(self):
+        bad = state(0, tc='not-a-number')
+        with self.assertRaises(ValueError):
+            timeline.validate(bad)
+        bad_bool = state(0, tc=True)
+        with self.assertRaises(ValueError):
+            timeline.validate(bad_bool)
+        timeline.validate(state(0, tc=42))
+
 
 def ride(snap=0.0, vp=True, veh=CART, steps=8):
     rows = []

@@ -52,7 +52,7 @@ def validate(row):
     for key in ('hc', 'vc'):
         if s.get(key) is not None and type(s[key]) is not bool:
             raise ValueError(f'{key} must be boolean or null')
-    for key in ('waitElapsed', 'contactProgress', 'careChewTicks', 'dailyContactTicks',
+    for key in ('tc', 'waitElapsed', 'contactProgress', 'careChewTicks', 'dailyContactTicks',
                 'thermalRestTicks', 'dailyGreetingWait', 'defenseWait', 'step', 'scale'):
         if s.get(key) is not None and (type(s[key]) not in (int, float) or not math.isfinite(s[key])):
             raise ValueError(f'{key} must be finite numeric or null')

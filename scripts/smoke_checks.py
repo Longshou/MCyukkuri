@@ -310,9 +310,15 @@ def progress(rows, records=()):
             out.append(result('PROGRESS', 'no-evidence', 'need position, intent, goals, action, phase, holders and needs', samples[-1]))
             continue
         anchor = valid[0]
+        prev = valid[0]
         for row in valid[1:]:
             s, a = row['state'], anchor['state']
+            ps = prev['state']
+            prev = row
             if s.get('alive') is False or s.get('hp', 1) <= 0:
+                anchor = row
+                continue
+            if known(s, 'tc') and ((known(a, 'tc') and s['tc'] < a['tc']) or (known(ps, 'tc') and s['tc'] < ps['tc'])):
                 anchor = row
                 continue
             action = s['act'] or {}
@@ -323,12 +329,17 @@ def progress(rows, records=()):
                     or (action.get('deadline') is not None and row['t'] <= action['deadline'])):
                 anchor = row
                 continue
+            # Entity tickCount stops advancing when the entity enters a non-ticking border chunk.
+            # Count only simulated entity ticks so chunk-paused actors do not trigger PROGRESS,
+            # while actively ticking stuck actors keep their full check.
+            if known(ps, 'tc') and known(s, 'tc') and s['tc'] == ps['tc']:
+                continue
             # A newly entered short action cannot retroactively shorten the
             # interval that belonged to its preceding goal/action.
             anchor_action = a['act'] or {}
             window = max(5 * action['win'] if action.get('win') else 600,
                          5 * anchor_action['win'] if anchor_action.get('win') else 600)
-            age = row['t'] - anchor['t']
+            age = s['tc'] - a['tc'] if known(a, 'tc') and known(s, 'tc') else row['t'] - anchor['t']
             if age >= window:
                 out.append(result('PROGRESS', band(age, window, 2 * window), 'no observed progress', row, duration=age, window=window))
         # Dense stop/go and yaw reversal cycles, in rolling 100-tick windows (5 seconds).
@@ -349,6 +360,7 @@ def progress(rows, records=()):
                           and 0 <= b['state']['defenseWait'] < a['state']['defenseWait'])
             if (b['t'] - a['t'] != 1 or not active_work(b['state']) or work_changed(a['state'], b['state'])
                     or recovering or wait_advanced(a, b) or course_advanced(a, b)
+                    or (known(a['state'], 'tc') and known(b['state'], 'tc') and b['state']['tc'] <= a['state']['tc'])
                     or a['state'].get('veh') != b['state'].get('veh')
                     or bisect_right(contact_ticks[actor], b['t']) > bisect_right(contact_ticks[actor], a['t'])
                     or b['state'].get('alive') is False or b['state'].get('hp', 1) <= 0):

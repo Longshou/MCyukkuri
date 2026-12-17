@@ -526,7 +526,10 @@ public final class TraceRecorder {
                 cache.emitted = full;
                 cache.lastPositionTick = now;
             } else {
-                if (!delta.isEmpty()) emit(entity, cache.window, "st", delta);
+                if (!delta.isEmpty()) {
+                    if (!positionDue && !Objects.equals(full.get("tc"), cache.emitted.get("tc"))) delta.add("tc", full.get("tc"));
+                    emit(entity, cache.window, "st", delta);
+                }
                 for (String key : delta.keySet()) cache.emitted.add(key, delta.get(key));
                 if (positionDue) cache.lastPositionTick = now;
             }
@@ -534,6 +537,7 @@ public final class TraceRecorder {
         cache.previousLight = cheap.deepCopy();
         cache.previousLight.add("p", vec(position));
         cache.previousLight.add("v", vec(velocity));
+        cache.previousLight.addProperty("tc", entity.tickCount);
         cache.previousLightTick = now;
         cache.lastPosition = position;
         cache.lastVelocity = velocity;
@@ -609,6 +613,7 @@ public final class TraceRecorder {
 
     private static JsonObject yukkuriState(YukkuriEntity entity) {
         JsonObject out = new JsonObject();
+        out.addProperty("tc", entity.tickCount);
         Vec3 position = entity.position();
         out.add("p", vec(position));
         out.add("v", vec(entity.getDeltaMovement()));
