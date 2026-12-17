@@ -1754,7 +1754,9 @@ def _explore_trace(window, trace):
             del playing[actor]
     if required - seen.keys():
         return f'missing face and clip for {sorted(required - seen.keys())}'
-    poses = ('joy_explore_spark', 'joy_explore_spark_high', 'joy_explore_rally_proud', 'joy_explore_rally')
+    # The bold step is a strut or a beam by the captain's own cockiness.
+    chest = 'joy_explore_rally_proud' if 'joy_explore_rally_proud' in opening else 'joy_explore_rally_beaming'
+    poses = ('joy_explore_spark', 'joy_explore_spark_high', chest, 'joy_explore_rally')
     if not all(row in opening for row in poses) or any(opening[a] >= opening[b] for a, b in zip(poses, poses[1:])):
         return f'expected look, hop, proud and call in order, saw {opening}'
     call = opening[poses[-1]]
