@@ -268,7 +268,7 @@ add('learned_holder', 'body', '目击工具后躲开持用者', '目击工具后
     '在个体面前使用转子，间隔十秒再让它看见一次。空手靠近目击者也会引起退避。封闭隔间里的对照可以走动，始终看不到工具接触。可把食物放在离持用者八格以外，观察极饿时恢复觅食。',
     '站在目标前使用转子，读旁观者的对象关系', [
         yk('reimu',0,0,'target',label='工具接触对象',lead=True),
-        yk('reimu',2,1,'witness',label='看得见的旁观者',boldness=0,uuid=uid('learned_holder','witness')),
+        yk('reimu',2,1,'witness',label='看得见的旁观者',yaw=103,boldness=0,uuid=uid('learned_holder','witness')),
         box(-8,-1,-1,-4,3,3,'minecraft:stone','hollow'),
         block(-6,3,1,'minecraft:sea_lantern'),
         yk('reimu',-6,1,'screened',label='隔墙对照',boldness=0,uuid=uid('learned_holder','screened')),

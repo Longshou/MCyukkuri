@@ -1191,7 +1191,7 @@ add('widow_repair', 'meadow', '原伴侣死后才肯和新候选配对', '原伴
         box(-3, 0, 0, -3, 0, 3, 'minecraft:stone_slab[type=top]'), box(0, 0, 0, 0, 0, 3, 'minecraft:stone_slab[type=top]'),
         box(1, 0, -1, 1, 0, 5, 'minecraft:stone_slab[type=top]'),
         box(-3, 3, -1, 0, 3, 4, 'minecraft:oak_planks'), *large_nest(-2, 0, 'mcyukkuri:large_wild_nest'),
-        yk('reimu', 4, 2, 'widow', lead=True, uuid=_widow, label='待再配对者', boldness=15, attachment=90,
+        yk('reimu', 4, 2, 'widow', lead=True, uuid=_widow, label='待再配对者', boldness=15, friendliness=40, attachment=25,
            kin=f'SexDrive:{_WIDOW_HEAT}', extra=pairing_permission(_new_partner), **pair_ready()),
         # A fresh UUID allows restarting this scene after the ledger has recorded the previous original partner's death.
         yk('marisa', -2, 3, 'old_partner', label='原伴侣', boldness=15, attachment=90,
@@ -1201,7 +1201,6 @@ add('widow_repair', 'meadow', '原伴侣死后才肯和新候选配对', '原伴
         f'data modify entity {sel("widow")} YukkuriFamily.Partner set from entity {sel("old_partner")} UUID',
         *own('widow'), *own('old_partner'), *own('new_partner'),
         f'yukkuri scenario bond {sel("widow")} {sel("new_partner")}',
-        f'yukkuri scenario bond {sel("widow")} {sel("old_partner")}',
         home('widow', 3, 0), home('old_partner', -2, 0), home('new_partner', 4, 4),
         widow_death_prompt()], env=DAY,
     give=['mcyukkuri:yukkuri_carrier 1', 'minecraft:apple 16'],
