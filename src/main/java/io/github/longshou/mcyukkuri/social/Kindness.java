@@ -95,10 +95,6 @@ public final class Kindness extends Goal {
         return body.getNavigation() instanceof YukkuriGroundNavigation g && g.encountering();
     }
 
-    private static boolean available(YukkuriEntity body) {
-        return available(body, false);
-    }
-
     private static boolean available(YukkuriEntity body, boolean allowEncounter) {
         var identity = body.status().identity();
         return body.isAlive() && !body.isRemoved() && !body.life().isSleeping() && !body.isPassenger()
@@ -259,8 +255,10 @@ public final class Kindness extends Goal {
         if (!mealSwallowed || mealDonor == null || giver.life().mealTicks() != 0
                 || relations().affinity(giver.getUUID(), candidate.getUUID()) <= 0)
             return false;
+        boolean continuing = of(candidate).running && of(candidate).helping(giver);
         var best = level().getEntitiesOfClass(YukkuriEntity.class, giver.getBoundingBox().inflate(8), other ->
-                of(other).ready() && of(other).peer(giver) && other.family().canAdopt(giver)
+                of(other).ready(continuing && other == candidate) && of(other).peer(giver, continuing && other == candidate)
+                        && other.family().canAdopt(giver)
                         && other.life().personality().temperament().is(Gate.WARM)
                         && (other == candidate || of(other).cooldown == 0)
                         && relations().fear(giver.getUUID(), other.getUUID()) < 30
