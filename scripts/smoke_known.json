@@ -138,28 +138,12 @@
       "since": "bbef4b896"
     },
     {
-      "id": "26",
-      "scene": "park_stray_play",
-      "signature": "stray_bold missed beat had_enough \\(saw \\['bounce', 'mount', 'peak', 'stop_tired'\\]\\)",
-      "check": null,
-      "todo": "park_stray_play：大胆流浪油蹦到疲倦，以 stop_tired 收尾，缺 had_enough（主线 0/2）。基线 F:/yukkuri/.local/smoke/colab-20261212-182616-a0bc。",
-      "since": "542b69ddb"
-    },
-    {
       "id": "29",
       "scene": "family_search_pane",
       "signature": "^(?:missing /\\\\\\[(?:family|action)\\\\\\]\\[\\^\\\\n\\]\\* (?:glass vigil started|break id=bash|glass crossed|child search reunited) /|d24b0d04-045c-e539-5789-a6d27b0a6027 never reached (?:glass approach|start id=glass_press|child search reunited) in order|76309655-1ce5-3c63-96a9-57853828fcea never reached glass child at stand in order)$",
       "check": null,
       "todo": "family_search_pane：偶发亲油撞玻璃时孩子还差约 0.4 格未站到玻璃前，孩子贴玻璃那一拍被打断后照常团聚（GlassVigil.childAtStand 0.6 格与 ChildCall 到位 0.1 格不一致；r7 审查，colab-20261215-055720-3c4e）。时机问题、结局合理，按验证器不卡先后时机的规则不返工，轮到家庭模块时随验证器一并放宽。",
       "since": "1181617d6"
-    },
-    {
-      "id": "30",
-      "scene": "widow_repair",
-      "signature": "missing /\\\\\\[family\\\\\\].*(?:partnership formed .*allowWidow=true|courtship beat=(?:beat_build|beat_su|beat_su_again|beat_release) line=heat_relief_[123] .*fatherSpoke=true motherSpoke=true|courtship release (?:tail )?partner=.*droplets=(?:8 hearts=2|4)|courtship contact ended .*conceived=true)",
-      "check": null,
-      "todo": "widow_repair：丧偶后没有再结伴，缺求偶四拍、高潮、收尾和受孕记录（主线 0/2）。基线 F:/yukkuri/.local/smoke/colab-20261212-182616-a0bc。",
-      "since": "542b69ddb"
     },
     {
       "id": "45",

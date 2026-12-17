@@ -151,7 +151,7 @@
 
 已知的既有冒烟失败按场景、失败签名与条目号登记在 [scripts/smoke_known.json](../scripts/smoke_known.json)；冒烟据此把失败标为 `KNOWN(<条目号>)` 或 `NEW`，修好即删条目。
 
-- 和好、目击与陪伴（`quarrel_makeup`、`learned_holder`、`company_visit`）：部分接入。和好与普通问候共用一次掷骰，优先在向外扩展 10 格的范围内寻找看得见的和好对象，普通问候跳过仍记得的吵架对象。陪伴按同伴当前位置找站位，到位后相向，已起步的访问可继续通过会车处，会车外连续受阻 40 刻放弃。`quarrel_makeup`、`company_visit` 在 b6e3b1a208 各通过 1/1，已删 `smoke_known.json` #31、#33。`learned_holder` 截至 12-18 近七天主线仅通过 1/7，目击者首次受惊未记住持用者、再次目击未退避，待另包查。
+- 和好、目击与陪伴（`quarrel_makeup`、`learned_holder`、`company_visit`）：已接入待试玩。和好与普通问候共用一次掷骰，优先在向外扩展 10 格的范围内寻找看得见的和好对象，普通问候跳过仍记得的吵架对象。陪伴按同伴当前位置找站位，到位后相向，已起步的访问可继续通过会车处，会车外连续受阻 40 刻放弃。`quarrel_makeup`、`company_visit` 在 b6e3b1a208 各通过 1/1，已删 `smoke_known.json` #31、#33；`learned_holder` 补齐两轮点击前旁观者朝向（原布景在 46 刻自由游荡后背向持用者，仅听见未看见），在 `wp-learned-holder-widow` 通过 1/1。
 
 - 争抢后的物品与游玩（`doll_contest`、`toy_contest`）：部分接入。`e50ff1482` 胜者在床边放布偶才 6 刻就被探索打断，布偶仍在床边。另一场的滑梯胜者到达滑梯后首段路被挡，开玩却没滑完一轮。核对非紧急分心能否等到放下物品，以及滑梯首段能否通行，检查实际收尾。
 
