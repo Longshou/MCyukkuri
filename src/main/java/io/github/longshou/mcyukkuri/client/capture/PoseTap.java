@@ -49,7 +49,10 @@ public final class PoseTap {
         for (float x : value.get(new float[16])) a.add((double)x);
         return a;
     }
-    public static boolean active() { return ENABLED && writer != null && !guiRender; }
+    /** Rows only: a demo needs each frame's game time, not mesh evidence, so it skips the geometry work (and its checks). */
+    private static boolean rowsOnly;
+    private static boolean sampling() { return ENABLED && writer != null && !guiRender; }
+    public static boolean active() { return sampling() && !rowsOnly; }
     /** GUI geometry lives in screen space and must not replace a world pose sample. */
     public static void inGui(Runnable render) {
         boolean previous = guiRender;
@@ -61,14 +64,21 @@ public final class PoseTap {
         }
     }
     public static JsonObject previous(String uuid){return PREVIOUS.get(uuid);}
-    public static void begin(Path directory) {
+    public static void begin(Path directory, boolean rowsOnly) {
         PoseTap.directory=directory;
+        PoseTap.rowsOnly=rowsOnly;
         try { writer = Files.newBufferedWriter(directory.resolve("pose.jsonl")); }
         catch (IOException e) { throw new UncheckedIOException(e); }
         run = directory.getParent().getFileName().toString(); window = directory.getFileName().toString();
         frame = 0; timedFrame=-1;clockStart=System.nanoTime();CURRENT.clear(); PREVIOUS.clear(); EVIDENCE_WRITES.clear();
     }
     public static void model(YukkuriView entity, YukkuriModel model, boolean accessory, int hairLoss, float weight, String from) {
+        if (rowsOnly && sampling()) {
+            var row = new JsonObject();
+            row.addProperty("k", "pose");
+            CURRENT.put(entity.getUUID().toString(), row);
+            return;
+        }
         if (!active()) return;
         long since = CaptureProfile.now();
         try {
@@ -96,6 +106,15 @@ public final class PoseTap {
         return new Matrix4f().translation((float)p.x * 16, (float)p.y * 16, (float)p.z * 16).scale(16);
     }
     public static void body(YukkuriView entity, Matrix4f start, Matrix4f drawn, float partial) {
+        if (rowsOnly && sampling()) {
+            String uuid = entity.getUUID().toString();
+            var row = CURRENT.get(uuid);
+            if (row == null) return;
+            envelope(row, uuid, entity.level().getGameTime(), entity.level().dimension().location().toString(), partial);
+            row.addProperty("model", entity.assetId());
+            row.addProperty("phase", entity.getBehaviorId());
+            return;
+        }
         if (!active()) return;
         long since = CaptureProfile.now();
         try {
@@ -295,14 +314,14 @@ public final class PoseTap {
         while (EVIDENCE_WRITES.size() > MAX_PENDING_WRITES) EVIDENCE_WRITES.remove(0).join();
     }
     public static void finishFrame(boolean shot) {
-        if (!active()) return;
+        if (!sampling()) return;
         pruneCompletedWrites();
         try {
             for (var entry : CURRENT.entrySet()) {
                 var f=entry.getValue();var output=new JsonObject();
                 for(var field:f.entrySet())if(!List.of("meshes","skin_points","pairs").contains(field.getKey())&&(shot||!List.of("bones","skin").contains(field.getKey())))output.add(field.getKey(),field.getValue());
                 if(output.has("sup")){var sup=output.getAsJsonObject("sup").deepCopy();sup.remove("mesh");output.add("sup",sup);}
-                if(shot){
+                if(shot&&!rowsOnly){
                     String evidence="pose-"+frame+"-"+entry.getKey()+".json.gz";
                     Path target=directory.resolve(evidence);
                     JsonObject snapshot=f;

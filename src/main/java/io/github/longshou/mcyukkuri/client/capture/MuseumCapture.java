@@ -81,7 +81,7 @@ public final class MuseumCapture {
     private static int stepFrames;
     // Second protagonist (settings.follow_extra): after each primary shot the camera shows it for a few render frames, one more
     // image is saved into <scene>/b/, and the camera goes back; the pair is matched by the requested tick.
-    private static final int SETTLE_FRAMES = 3;
+    private static final int SETTLE_FRAMES = 1;
     private static final List<Frame> FRAMES_B = new ArrayList<>();
     private static CompletableFuture<Integer> follow2;
     private static int followId2 = -1;
@@ -276,7 +276,7 @@ public final class MuseumCapture {
         CaptureProfile.begin();
         try {
             Files.createDirectory(ROOT.resolve(scene.id));
-            PoseTap.begin(ROOT.resolve(scene.id));
+            PoseTap.begin(ROOT.resolve(scene.id), scene.settings != null && scene.settings.has("pose_rows_only"));
         } catch (IOException ex) {
             throw new UncheckedIOException(ex);
         }

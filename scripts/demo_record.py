@@ -1740,6 +1740,7 @@ def record_client_batch(source, builder, batch_specs, args,
             elif settings.get('follow') and args.follow_offset is not None:
                 settings['offset'] = list(spec['offset'])
             settings['sample_window'] = True
+            settings['pose_rows_only'] = True   # a demo reads game time from pose rows, never mesh evidence
             ticks = list(range(spec['first'], spec['last'] + 1, spec['step']))
             entries.append((spec['scene'], spec['view_id'], settings, ticks))
         instance, _ = cap.prepare_capture_run(
