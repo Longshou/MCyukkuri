@@ -4,6 +4,7 @@
 
 | 入口 | 用途 |
 | --- | --- |
+| [候选五官](face-parts/parts/catalog.json)与[组合表情](face-parts/presets/) | 围产守候、初见新生儿、追上主人和游具等位的六张草稿。预设里的部件路径从标准素材库根目录算起，共用部件直接引用正式源。 |
 | [鼓腮试模](cheek-model/README.md) | 已暂停 |
 | [身体纹样](body-marks/README.md) | 伤口与身体标记制作源 |
 | [照料扩展](care-expansion/README.md) | 照料设施与物品草稿 |
