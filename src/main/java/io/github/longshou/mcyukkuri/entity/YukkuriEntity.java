@@ -1575,7 +1575,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public boolean showReaction(String expression, String dialogue, FaceRules.Tier tier, Entity listener, String style) {
         if (level().isClientSide || !displaces(tier, urgent(dialogue))) return false;
         // Topping up an active face-only reaction with the same face extends its hold without restarting its admit-time lead-in.
-        if ((dialogue == null || dialogue.isEmpty()) && reactionAction == null && reactionMoment.isEmpty()
+        if ((dialogue == null || dialogue.isEmpty()) && reactionEvent.isEmpty()
+                && reactionAction == null && reactionAfter == null && reactionMoment.isEmpty()
                 && !reactionDecorative && expression != null && expression.equals(holdFace)
                 && (reactionTicks > 0 || level().getGameTime() < holdEnd)) {
             int hold = personalHold(tier, expression);
