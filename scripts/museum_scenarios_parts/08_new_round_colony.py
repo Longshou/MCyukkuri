@@ -875,7 +875,7 @@ add('sacrifice', 'weather', '亲油引开捕食种保护孩子', '亲油引开�
 # aerie has no client mesh yet (Missing prop: large_predator_nest crashes a client that renders it).
 # carry: energy 31 just clears the line a new hunt needs (30); the baby sits in front of the mother, so it is the quarry; lifted into her
 # mouth it is no prey, the dash ends, and the hunter (now under 30) can only prowl on foot while she runs far west out of its sight.
-# hide: the hunter starts 34 blocks east (energy 42: enough to fly in, spent after its dash); it picks the baby in the open at once (slow
+# hide: the hunter starts 34 blocks east (energy 45: enough to fly in and hunt while searching); it picks the baby in the open at once (slow
 # child) and flies in, but the mother's alarm sends her into the fern patch with the baby before it arrives. A baby (.10 tall) sinks 5.7 times
 # deeper than full cover in a .85 fern and is made out from about a block, the mother (.53) only 1.1 times deeper (about 4 blocks for a hunter
 # of grade 1 against her craft grade 3): the hunter flies to the last place it saw them, cannot make out the baby, and lands and prowls.

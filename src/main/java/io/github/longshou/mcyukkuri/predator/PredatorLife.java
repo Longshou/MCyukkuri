@@ -950,8 +950,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     private boolean chooseSearch() {
         if (searchSpot == null || !dryLanded()) return false;
         Vec3 leg = null;
-        double reach = animal.position().subtract(searchSpot).horizontalDistance() > 4 ? 0 : 3;
         for (int tries = 0; tries < 6 && leg == null; tries++) {
+            double reach = tries == 0 && animal.position().subtract(searchSpot).horizontalDistance() > 4 ? 0 : 3;
             var at = searchSpot.add((animal.getRandom().nextDouble() - .5) * 2 * reach, 0, (animal.getRandom().nextDouble() - .5) * 2 * reach);
             var feet = SurfaceApproach.restingFloor(animal, at);
             if (feet != null && SurfaceApproach.canApproach(animal, feet)) leg = feet;
@@ -2221,7 +2221,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if (task != Task.EAT) restTicks = 0; // a meal begun while choosing keeps its clock
         if (task != Task.LAND) pendingRest = 0;
         contactHold = false; withdrawGoal = null; flightGoal = null;
-        if (task == Task.TAKEOFF && prey != null && !retaliation) play.intendPlay();
+        if (task == Task.TAKEOFF && prey != null && !retaliation) { aim(prey); play.intendPlay(); }
         animal.life().interrupt(); animal.social().stop(); animal.groupInteraction().stop(); animal.playLife().stop();
         if (task == Task.FLAP) { animal.getNavigation().stop(); return; }
         if (task == Task.WARN) {
@@ -3200,7 +3200,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     }
     /** The point the hunter flies at: its prey where it stands while it makes the prey out, else where it last did. */
     private Vec3 aim(YukkuriEntity target) {
-        if (madeOutPrey != target || PreyEyes.seen(animal, target)) { madeOutPrey = target; madeOut = target.position(); }
+        if (madeOutPrey != target || animal.hasLineOfSight(target) && PreyEyes.seen(animal, target)) { madeOutPrey = target; madeOut = target.position(); }
         return madeOut;
     }
     /** Chase and attack as repeated runs: climb above the target, stoop, bite once, pull away, circle back. */
