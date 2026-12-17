@@ -444,6 +444,8 @@ final class PredatorPlay {
                 life.directFlight(aim, 1.4);
                 return;
             }
+            // A cover miss can withdraw before the clip ends. Keep the run-in heading for that exit too.
+            life.stoopHeading = skimHeading;
             swatTicks = 0; swatHit = false;
             GameplayLog.event(animal, "predator", "swat windup prey={} distance={} clip={} impact={} follow={} side_gap={} rise={}",
                     target.getUUID(), animal.distanceTo(target), SWAT_CLIP, impact, follow,
@@ -465,7 +467,6 @@ final class PredatorPlay {
             life.directFlight(life.withdrawGoal, 1.5);
         }
         if (++swatTicks >= clip.length()) {
-            life.stoopHeading = line;
             swatTicks = -1; swatHit = false; playMove = null; skimHeading = null;
             life.contactHold = false; life.withdrawGoal = null;
             life.phase(Task.CHASE);
@@ -499,19 +500,21 @@ final class PredatorPlay {
         beginPlayClock(PredatorPlayMove.Move.SWAT);
         playNips++;
         float before = target.getHealth();
+        double beforeY = target.getDeltaMovement().y;
         boolean accepted = target.hurtBlow(life.level().damageSources().mobAttack(animal), SWAT_DAMAGE);
         boolean goesOn = target.isAlive() && !target.body().dying();
         double tossHoriz = 0, tossUp = 0;
         boolean knocked = false;
         if (goesOn) {
-            knocked = BodyAbility.swatKnocksDown(animal, target, animal.getRandom().nextDouble());
+            Vec3 sweep = line.add(life.flatUnit(apart).scale(.8));
+            Vec3 toss = BodyAbility.swatKnocksDown(animal, target, animal.getRandom().nextDouble())
+                    ? target.component(YukkuriComponents.BODY_ROLL).startKnockTumble(animal, sweep, "predator_swat") : null;
+            knocked = toss != null;
             if (knocked) {
-                Vec3 toss = Motor.toss(animal, target, line.add(life.flatUnit(apart).scale(.8)), "predator_swat");
-                tossHoriz = Math.sqrt(toss.horizontalDistanceSqr());
+                tossHoriz = toss.horizontalDistance();
                 tossUp = toss.y;
-                target.component(YukkuriComponents.BODY_ROLL).startKnockTumble(toss, "predator_swat");
             } else {
-                tossHoriz = Motor.shove(animal, target, "predator_swat");
+                tossHoriz = Motor.shove(animal, target, sweep, beforeY, "predator_swat");
             }
             // When accepted, hurtBlow -> ThreatReaction.struck -> StruckResponse owns the single sad.struck_plea/hurt_plea
             // reaction (audit #8a); only an unaccepted hit needs a fallback startle.
@@ -521,7 +524,6 @@ final class PredatorPlay {
                 target.getId(), target.getUUID(), accepted, SWAT_DAMAGE, before, target.getHealth(), target.isAlive(),
                 tossHoriz, tossUp, Math.sqrt(apart.horizontalDistanceSqr()), knocked);
         if (goesOn) return false;
-        life.stoopHeading = line;
         swatTicks = -1; swatHit = false; playMove = null; skimHeading = null; life.withdrawGoal = null;
         life.phase(Task.CHASE);
         endPlay("killed");

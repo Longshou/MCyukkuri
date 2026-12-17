@@ -866,13 +866,22 @@ def _verify_tease_swat(window):
         err = _first_choice_is(window, pred, 'SWAT')
         if err:
             return err
-        impacts = re.findall(_line('predator', pred, rf'swat impact prey=#\d+ uuid={prey} accepted=(true|false) '
-                                   r'damage=([\d.]+) wound=\S+ [^\n]* alive=(true|false) toss=\S+ toss_up=([-\d.]+) '),
-                             window)
+        if re.search(_line('predator', pred, r'play swat watch begin\b'), window):
+            return f'The predator still hovered in a swat watch after swatting: {pred}'
+        impacts = re.findall(rf'\[predator\] \S+ #\d+ uuid={pred} t=(\d+)\b[^\n]*? swat impact prey=#\d+ uuid={prey} '
+                             r'accepted=(true|false) damage=([\d.]+) wound=(\S+) [^\n]* alive=(true|false) '
+                             r'toss=\S+ toss_up=([-\d.]+) distance=\S+ knocked=(true|false)\b', window)
         if not impacts:
             return f'The wing swat never landed an impact: {pred}'
-        if not any(acc == 'true' for acc, *_ in impacts):
+        if not any(acc == 'true' for _, acc, *_ in impacts):
             return f'No wing swat impact was accepted by the prey: {pred}'
+        for _, _, damage, wound, alive, up, knocked in impacts:
+            if float(damage) != 1.5 or wound != 'blunt':
+                return f'A swat hit for {damage} ({wound}), not the blunt 1.5 blow: {pred}'
+            if alive == 'true' and (float(up) <= 0 or knocked != 'true'):
+                return f'A swat that left the prey alive did not throw it up off its feet: {pred}'
+            if alive == 'false' and (float(up) != 0 or knocked != 'false'):
+                return f'A killing swat threw its dead prey: {pred}'
         # Assert the prey's own [body] wound line records a blunt dent (not a bite tear) for the 1.5 blow (review #3).
         if not re.search(_line('body', prey,
                                r'wound (?:(?:placed|deepened) dent/dent:\d+|unchanged after hit dent/dent) '
@@ -880,26 +889,16 @@ def _verify_tease_swat(window):
             return f'The prey never logged its own blunt 1.5 dent wound: {prey}'
         # A blow the prey survives hurts it audibly: its own hurt_plea line (the shared StruckResponse blow branch) within
         # 20 ticks of that swat impact, not any later plea from a finishing bite or a pin (round 3 review #4).
-        landed = re.findall(rf'\[predator\] \S+ #\d+ uuid={pred} t=(\d+)\b[^\n]*? swat impact prey=#\d+ uuid={prey} accepted=true '
-                            r'damage=[\d.]+ wound=\S+ [^\n]* alive=true ', window)
+        landed = [int(t) for t, acc, _, _, alive, _, _ in impacts if acc == alive == 'true']
         if landed:
-            first = int(landed[0])
+            first = landed[0]
             pleas = [int(t) for t in re.findall(rf'\[speech\] \S+ #\d+ uuid={prey} t=(\d+)\b[^\n]*? line event=hurt_plea ', window)]
             if not any(0 <= t - first <= 20 for t in pleas):
                 return f'The prey survived the blunt swat at t={first} without its own hurt_plea line within 20 ticks: {prey}'
-            if re.search(_line('predator', pred, r'play swat watch begin\b'), window):
-                return f'The predator still hovered in a dumb swat watch after swatting: {pred}'
             faces = _tease_chase_faces(window, pred)
-            if not any(int(t) >= first and face != 'biting' for t, face in faces):
+            if next((face for t, face in faces if int(t) >= first), None) != 'open_smile':
                 return f'The hunter did not hold its amused play face while banking out after the swat: {pred}'
-        for _acc, damage, alive, up in impacts:
-            if float(damage) != 1.5:
-                return f'A swat hit for {damage}, not the blunt 1.5 blow: {pred}'
-            if alive == 'true' and float(up) <= 0:
-                return f'A swat that left the prey alive did not throw it up off its feet: {pred}'
-        if landed:
-            first = int(landed[0])
-            if not re.search(_line('motor', prey, r'body tumble started cause=predator_swat\b'), window):
+            if not re.search(rf'\[motor\] \S+ #\d+ uuid={prey} t={first}\b[^\n]* body tumble started cause=predator_swat\b', window):
                 return f'The prey survived the blunt swat at t={first} without starting a knock-tumble: {prey}'
             events = re.compile(
                 rf'\[motor\] \S+ #\d+ uuid={prey} t=(\d+) [^\n]*body '
@@ -997,7 +996,7 @@ add('pred_tease_swat', 'weather', '戏弄猎物：翅膀拍打', '戏弄猎物�
     demo_stop=(rf'\[motor\] \S+ #\d+ uuid={_uuid_text("pred_tease_swat", "east_prey")} t=(\d+) '
                r'[^\n]*body tumble settled cause=predator_swat reason=(?:recovered|interrupted|death) ', 60),
     # World-axis side-front tracks on each prey: the pair flies in toward the lens, the sideways wing sweep and the
-    # knock onto its back read side-on from the front, and the hunter's low hover beside the struggling prey stays in frame.
+    # knock onto its back read side-on from the front as the hunter banks away.
     demo_tracks=(((0, (1.8, 0.95, 1.05), (-0.2, 0.35, -0.3)),),
                  ((0, (-1.8, 0.95, -1.05), (0.2, 0.35, 0.3)),)),
     reads=[(f'读{name}', f'yukkuri status {sel(f"{name}_pred")} raw') for name, *_ in _MOVE_LANES],

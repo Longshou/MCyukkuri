@@ -876,10 +876,10 @@ add('sacrifice', 'weather', '亲油引开捕食种保护孩子', '亲油引开�
 # carry: energy 31 just clears the line a new hunt needs (30); the baby sits in front of the mother, so it is the quarry; lifted into her
 # mouth it is no prey, the dash ends, and the hunter (now under 30) can only prowl on foot while she runs far west out of its sight.
 # hide: the hunter starts 15 blocks east (inside the mother's 16-block sight at release, energy 45: enough to fly in and search); it picks the baby
-# in the open at once (slow child) and takes off, while the mother's immediate alarm picks up the baby and slips into the fern patch right behind them
-# before the hunter arrives. A baby (.10 tall) sinks 5.7 times deeper than full cover in a .85 fern and is made out from about a block, the mother (.53)
-# only 1.1 times deeper (about 4 blocks for a hunter of grade 1 against her craft grade 3): the hunter lands, walks to where it last saw them, searches
-# around the ferns without making out the baby, and gives up and leaves.
+# in the open and takes off. The mother sounds the alarm, picks up the baby and slips into the ferns.
+# The .85 fern fully hides the baby but only partly conceals the .60 mother. A still mother is visible
+# within 4.8 blocks (hunting grade 1, survival grade 3), so the search may turn into a chase of the mother.
+# The baby remains much harder to spot.
 def _protect_hunter(scene, energy, dx=12):
     return yk('remilia', dx, 0, 'predator', uuid=uid(scene, 'predator'), yaw=90, label='饥饿的捕食种',
               nutrition=30, energy=energy, boldness=40, intelligence=20)
@@ -902,8 +902,8 @@ add('sacrifice_carry', 'weather', '亲油带着赤油转移', '亲油带着赤�
 _HIDE_GRASS = [box(-19, 0, -8, -3, 0, 8, 'minecraft:fern')]
 _hide_parent = uid('sacrifice_hide', 'parent')
 add('sacrifice_hide', 'weather', '亲油带赤油躲进草丛', '亲油带赤油躲进草丛',
-    '和“亲油带着赤油转移”同一家、同一只捕食种，但蕾米莉亚从 15 格外扑来，赤油在亲油身后，西边紧邻一大片蕨草丛。亲油一看见它就喊警报、含起赤油钻进蕨丛深处放下，母子低伏不动，赶在它到来之前躲好。同一片蕨：赤油（0.10 格高）沉得很深，捕食种要走到约 1 格内才发现；成体亲油只比完全遮住深一点点，约 4 格内就被发现。捕食种追丢后落地走到最后目击处附近搜寻，找不到躲在蕨丛里的赤油，按自身数值搜完后放弃离开；只要她还看得见或刚看见捕食种就一直躲着（耐心用完就按数值再带孩子往深处走），捕食种离开她的感知后才起身，惊吓过了高峰才说“安全了”。孩子丢下母亲独自留在草里时也不乱走，要等亲油回来。读 [predator] prey selected（赤油在草里时从未被选中）、search begun／given up、carry flight refuge kind=cover、hide begun 与 bound end（danger_gone／found／hid_out）、[threat] family alarm settled',
-    '约 1 秒开始接抱，约 3 秒躲进草丛，捕食种在附近搜寻一阵后放弃离开，约 40–60 秒时说安全了', [
+    '和“亲油带着赤油转移”同一家、同一只捕食种，但蕾米莉亚从 15 格外扑来，赤油在亲油身后，西边紧邻一大片蕨草丛。亲油一看见它就喊警报、含起赤油钻进蕨丛深处放下，母子低伏不动，赶在它到来之前躲好。捕食种追丢后落地到最后目击处附近搜寻。赤油藏得深，约 1 格内才会被发现，静伏的亲油却在约 4.8 格内就会被看见。捕食种可能搜完离开，也可能转追亲油，扑下时还可能因遮蔽而扑空。没被发现时，亲油只要还看得见或刚看见捕食种就一直躲着（耐心用完就按数值再带孩子往深处走），捕食种离开她的感知后才起身，惊吓过了高峰才说“安全了”。孩子丢下母亲独自留在草里时也不乱走，要等亲油回来。读 [predator] prey selected（赤油在草里时从未被选中）、search begun／given up、carry flight refuge kind=cover、hide begun 与 bound end（danger_gone／found／hid_out）、[threat] family alarm settled',
+    '开场接抱后躲进草丛，观察捕食种会不会发现亲油，以及母子何时解除警报', [
         *_HIDE_GRASS,
         yk('reimu', 0, 0, 'parent', uuid=_hide_parent, yaw=-90, lead=True, label='亲油', boldness=40, attachment=90, intelligence=90, self_control=70, **pair_ready()),
         yk('reimu', -0.8, 0.6, 'baby', stage='baby', uuid=uid('sacrifice_hide', 'baby'), yaw=-90, label='赤油',
@@ -912,7 +912,7 @@ add('sacrifice_hide', 'weather', '亲油带赤油躲进草丛', '亲油带赤油
     env=DAY, spot='pred', vantage=(-8, 24), protagonists=('parent', 'baby'), demo_ticks=1400,
     demo_stop=(rf'\[threat\] \S+ #\d+ uuid={_uuid_text("sacrifice_hide", "parent")} t=(\d+) [^\n]* family alarm settled\b', 80),
     capture=dict(offset=(-0.6, 1.35, 2.0)),
-    note='待验证：体型×草高的隐蔽对比。同一片蕨（PreyEyes.margin／concealment），赤油沉得深、只在约 1 格内被发现，亲油约 4 格内被发现；躲藏只按亲油自己的感知结束，不看捕食种的内部状态。',
+    note='待验证：体型×草高的隐蔽对比。同一片蕨（PreyEyes.margin／concealment），赤油沉得深、只在约 1 格内被发现，静伏的亲油约 4.8 格内被发现；躲藏只按亲油自己的感知结束，不看捕食种的内部状态。',
     reads=[('读亲油的携带', f'yukkuri status {sel("parent")} raw'), ('读捕食种', f'yukkuri status {sel("predator")} raw')])
 
 _lure_parent, _lure_child = uid('sacrifice_lure', 'parent'), uid('sacrifice_lure', 'child')

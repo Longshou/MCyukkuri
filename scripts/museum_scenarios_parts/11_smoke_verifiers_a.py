@@ -934,19 +934,23 @@ def _hidden_baby_unfound(window):
     if not begun:
         return 'The baby was never set down covered'
     start, x, z = int(begun[1]), float(begun[2]), float(begun[3])
-    near = [int(t) for t, px, pz in re.findall(r'\[predator\] remilia #\d+ uuid=\S+ t=(\d+) dim=\S+ pos=(-?\d+), \d+, (-?\d+) ', window[begun.end():])
+    window = window[begun.end():]
+    near = [int(t) for t, px, pz in re.findall(r'\[predator\] remilia #\d+ uuid=\S+ t=(\d+) dim=\S+ pos=(-?\d+), \d+, (-?\d+) ', window)
             if int(t) >= start and math.dist((x, z), (float(px), float(pz))) <= 8]
     if not near or max(near) - min(near) < 60:
         return 'The hunter did not stay within 8 blocks of the covered baby for 3 s'
     gave_up = re.search(r'\[predator\] remilia [^\n]* search given up spot=', window)
-    settled = re.search(rf'\[threat\][^\n]*uuid={_HIDE_PARENT} [^\n]*family alarm settled\b', window)
-    if gave_up and settled:
+    settled = re.compile(rf'\[threat\][^\n]*uuid={_HIDE_PARENT} [^\n]*family alarm settled\b')
+    if gave_up and settled.search(window):
         return None
     mother_seen = re.search(rf'\[predator\] remilia [^\n]* prey selected target={_HIDE_PARENT} [^\n]* covered=true', window)
-    mother_found = re.search(r'\[family\][^\n]*carry flight bound end reason=found leg=HIDE\b', window)
-    mother_evaded = re.search(rf'\[predator\] remilia [^\n]* stoop cover_missed prey={_HIDE_PARENT}\b', window)
-    if mother_seen and (mother_found or mother_evaded or settled):
-        return None
+    if mother_seen:
+        pursuit = window[mother_seen.end():]
+        mother_found = re.search(r'\[family\][^\n]*carry flight bound end reason=found leg=HIDE\b', pursuit)
+        mother_evaded = re.search(rf'\[predator\] remilia [^\n]* stoop cover_missed prey={_HIDE_PARENT}\b', pursuit)
+        if mother_found or mother_evaded or settled.search(pursuit):
+            return None
+        return 'The hunter spotted the mother in cover but the encounter never resolved'
     if not gave_up:
         return 'The hunter neither gave up searching nor spotted the larger mother in cover'
     return 'The hunter gave up searching, but the parent never settled the family alarm'

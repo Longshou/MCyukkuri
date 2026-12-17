@@ -243,23 +243,23 @@ public final class Motor {
         return SurfaceApproach.at(body,to);
     }
 
-    /** A real horizontal shove away from {@code from}, keeping the target's fall; returns the step it applied. */
-    public static double shove(YukkuriEntity from, YukkuriEntity target, String cause) {
-        Vec3 away = target.position().subtract(from.position()).multiply(1, 0, 1);
-        away = away.lengthSqr() < 1e-6 ? from.getLookAngle().multiply(1, 0, -1) : away.normalize();
-        double speed = BodyAbility.shoveSpeed(from, target);
-        velocity(target, new Vec3(away.x * speed, target.getDeltaMovement().y, away.z * speed), cause);
-        return speed;
+    /** Keep the target's vertical motion from before damage applied vanilla knockback. */
+    public static double shove(YukkuriEntity from, YukkuriEntity target, Vec3 heading, double beforeY, String cause) {
+        Vec3 step = shoveStep(from, target, heading);
+        velocity(target, step.add(0, beforeY, 0), cause);
+        return step.horizontalDistance();
     }
 
-    /** A real blow that throws {@code target} off its feet along the horizontal {@code heading}: the shove's step plus the
-     *  upward launch of {@link BodyAbility#tossLift}; vanilla gravity and collision then fly and land it. Returns the launch. */
-    public static Vec3 toss(YukkuriEntity from, YukkuriEntity target, Vec3 heading, String cause) {
+    private static Vec3 shoveStep(YukkuriEntity from, YukkuriEntity target, Vec3 heading) {
         Vec3 flat = heading.multiply(1, 0, 1);
         flat = flat.lengthSqr() < 1e-6 ? target.position().subtract(from.position()).multiply(1, 0, 1) : flat;
         flat = flat.lengthSqr() < 1e-6 ? from.getLookAngle().multiply(1, 0, 1) : flat;
-        double speed = BodyAbility.shoveSpeed(from, target);
-        Vec3 launch = flat.normalize().scale(speed).add(0, BodyAbility.tossLift(from, target), 0);
+        return flat.normalize().scale(BodyAbility.shoveSpeed(from, target));
+    }
+
+    /** The same horizontal step with an upward launch. Vanilla gravity and collision then fly and land it. */
+    static Vec3 toss(YukkuriEntity from, YukkuriEntity target, Vec3 heading, String cause) {
+        Vec3 launch = shoveStep(from, target, heading).add(0, BodyAbility.tossLift(from, target), 0);
         takeoff(target, launch, cause);
         return launch;
     }

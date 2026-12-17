@@ -303,7 +303,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     /** The face the hunt beat owns, before a meal yields it (what {@link #hunting} reads too). */
     private String huntFace() {
         // A playful pursuit (decided as it begins) holds the one amused fanged smile through the whole tease: the takeoff and
-        // the first low pass, the dive, the swat, the pin, the lift, the nip and the watch after a nip or swat. Never the
+        // the first low pass, the dive, the swat, the pin, the lift, the nip and the watch after a nip. Never the
         // hunting stare or bite, so no angry low pins the face gate under the smile (design j7 tease-distinct, note 3).
         if (play.teasing())
             return StateOverrides.activity("hunt.tease");

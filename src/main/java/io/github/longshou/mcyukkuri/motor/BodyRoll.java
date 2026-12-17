@@ -87,16 +87,18 @@ public final class BodyRoll {
     public float heading() { return heading; }
 
     /**
-     * Begin an external knock-down along the horizontal component of {@code launch}: airborne tumble toward the supine
+     * Launch only if the body can still tumble at contact. Returns the actual launch or null if refused.
+     * Begin an external knock-down along the sweep: airborne tumble toward the supine
      * pose, a grounded settle that finishes the visible turn and body yaw, then the supine slide, stat-chosen struggle
      * cycles and get-up. The attempt count N is drawn once here and never re-rolled during the sequence.
      */
-    public void startKnockTumble(Vec3 launch, String cause) {
-        if (entity.level().isClientSide || !entity.isAlive() || entity.body().dying()) return;
-        if (entity.isInWaterOrBubble() || entity.isPassenger()) return;
+    public Vec3 startKnockTumble(YukkuriEntity from, Vec3 sweep, String cause) {
+        if (entity.level().isClientSide || !entity.isAlive() || entity.body().dying()) return null;
+        if (entity.isInWaterOrBubble() || entity.isPassenger()) return null;
+        Vec3 launch = Motor.toss(from, entity, sweep, cause);
         if (mode == Mode.SUPINE) entity.releaseKnockdown();
         boolean continuing = mode != Mode.NONE && mode != Mode.OPERATION;
-        double horiz = launch == null ? 0.0 : Math.hypot(launch.x, launch.z);
+        double horiz = launch.horizontalDistance();
         float nextHeading = horiz > 1e-4 ? BodyRollMath.headingYaw(launch.x, launch.z) : entity.getYRot();
         this.mode = Mode.KNOCK_TUMBLE;
         this.knockOrigin = true;
@@ -114,7 +116,7 @@ public final class BodyRoll {
         double timid = temperament.timid();
         double whiny = temperament.attached();
         this.attempts = BodyRollMath.knockdownAttempts(roll, might, health, energy, timid, whiny);
-        double airTicks = launch != null && launch.y > 0 ? Math.max(1.0, Math.ceil(Ballistic.airTicks(launch.y, 0))) : 6.0;
+        double airTicks = Math.max(1.0, Math.ceil(Ballistic.airTicks(launch.y, 0)));
         this.angularVel = this.settleTarget > this.angle
                 ? BodyRollMath.knockSpinRate(this.settleTarget - this.angle, airTicks) : 0f;
         this.rollSpeed = Math.min(0.38, Math.max(0.14, horiz * 0.45));
@@ -137,6 +139,7 @@ public final class BodyRoll {
                 String.format(Locale.ROOT, "%.2f", energy), String.format(Locale.ROOT, "%.2f", timid),
                 String.format(Locale.ROOT, "%.2f", whiny), String.format(Locale.ROOT, "%.2f", roll));
         sync();
+        return launch;
     }
 
     /** Drive one tick of player-operated rolling ({@code OperationLife.Pose.ROLL}) along world heading {@code headingYaw}. */

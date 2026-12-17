@@ -544,6 +544,20 @@ class CarrionG6SceneAndVerifier(unittest.TestCase):
         self.assertIn('< 4.0', _verify_carrion(log, near_cold))
 
 
+class HiddenBaby(unittest.TestCase):
+    def test_only_the_current_encounter_can_resolve_the_search(self):
+        parent = _uuid_text('sacrifice_hide', 'parent')
+        hunter = f'[predator] remilia #2 uuid={_uuid_text("sacrifice_hide", "predator")} t='
+        hide = (f'[family] reimu #1 uuid={parent} t=50 dim=world carry flight hide begun kind=cover at=(0,64,0) young_covered=1\n'
+                f'{hunter}60 dim=world pos=4, 64, 0 search begun spot=(0,64,0)\n')
+        seen = f'{hunter}130 dim=world pos=3, 64, 0 prey selected target={parent} stage=ADULT covered=true\n'
+        verify = next(s for s in S if s.id == 'sacrifice_hide').smoke['verify']
+        for end in (f'{hunter}140 dim=world pos=2, 64, 0 stoop cover_missed prey={parent}\n',
+                    f'[threat] reimu #1 uuid={parent} t=140 dim=world family alarm settled role=PARENT\n'):
+            self.assertIsNone(verify(hide + seen + end))
+            self.assertIsNotNone(verify(end.replace('t=140', 't=10') + hide + seen))
+
+
 class TeaseMovesStandApart(unittest.TestCase):
     """Deliberate breaks for the nip and swat checks (user 12-08: both read too much like the hunting attack)."""
 
@@ -662,10 +676,21 @@ class TeaseMovesStandApart(unittest.TestCase):
         self.assertIn('knock-tumble', _verify_tease_swat(self._lanes('pred_tease_swat', lambda p, q: self._swat(p, q, tumble=False))))
 
     def test_deliberate_swat_watch_hover_is_rejected(self):
-        self.assertIn('dumb swat watch', _verify_tease_swat(self._lanes('pred_tease_swat', lambda p, q: self._swat(p, q, watch='32'))))
+        self.assertIn('swat watch', _verify_tease_swat(self._lanes('pred_tease_swat', lambda p, q: self._swat(p, q, watch='32'))))
 
     def test_deliberate_swat_pullout_on_the_bite_face_is_rejected(self):
         self.assertIn('amused play face', _verify_tease_swat(self._lanes('pred_tease_swat', lambda p, q: self._swat(p, q, watch_face='biting'))))
+
+    def test_later_smile_cannot_mask_an_angry_swat_pullout(self):
+        def lane(pred, prey):
+            return (self._swat(pred, prey, watch_face='angry_stare')
+                    + f'[predator] remilia #1 uuid={pred} t=250 beat=predator_chase face=open_smile line=none boldness=90\n')
+        self.assertIn('amused play face', _verify_tease_swat(self._lanes('pred_tease_swat', lane)))
+
+    def test_swat_requires_its_own_knockdown(self):
+        log = self._lanes('pred_tease_swat', self._swat)
+        self.assertIn('throw it up', _verify_tease_swat(log.replace('knocked=true', 'knocked=false')))
+        self.assertIn('knock-tumble', _verify_tease_swat(log.replace('t=130 body tumble', 't=230 body tumble')))
 
     def test_deliberate_swat_without_supine_slide_is_rejected(self):
         error = _verify_tease_swat(self._lanes('pred_tease_swat', lambda p, q: self._swat(p, q, supine=False)))
