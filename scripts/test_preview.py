@@ -242,7 +242,14 @@ assert.deepEqual(viewerRoute(''),{model:null,action:'idle',expression:'auto',aut
             self.assertEqual(result.returncode, 1 if ident == 'invalid' else 0, result.stderr)
         markup = (target/'index.html').read_text(encoding='utf-8')
         self.assertIn('../player.html?entry=motion-greet-reimu', markup)
-        self.assertEqual(markup.count('data-verdict-id="motion-greet-reimu"'), 2)
+        # A player card is judged under its own card id, never the entry id, so `inbox prune` finds the verdict.
+        self.assertEqual(markup.count('data-verdict-id="new-motion"'), 1)
+        self.assertNotIn('data-verdict-id="motion-greet-reimu"', markup)
+        import preview
+        records = {'new-motion': dict(id='new-motion', verdict='pass', ts='2026-12-17T01:00:00.000+00:00')}
+        card = next(i for i in json.loads((target/'items.json').read_text(encoding='utf-8')) if i['id'] == 'new-motion')
+        self.assertTrue(preview.passed_card(self.out, card, records))
+        self.assertFalse(preview.passed_card(self.out, card, {}))
         self.assertIn('data-verdict-id="static-art"', markup)
         self.assertNotIn('data-verdict-id="playtest"', markup)
 
@@ -643,6 +650,8 @@ assert.deepEqual(viewerRoute(''),{model:null,action:'idle',expression:'auto',aut
         self.assertIn('data-verdict-id="demo-rain_life"', demos)
         index = (target / 'index.html').read_text(encoding='utf-8')
         self.assertIn('data-collection="playtest.greet_close.abcdef012 demo-pile_guard demo-rain_life"', index)
+        # The page lists the ids it counts as waiting, so verdicts.js can tell a stale record from a new one.
+        self.assertIn('data-collection-pending="playtest.greet_close.abcdef012 demo-pile_guard demo-rain_life"', index)
         self.assertIn('待审 <span class="collection-pending">3</span>', index)
 
     def test_manual_playtest_card_stays_out_for_a_watch_only_scene(self):
@@ -657,6 +666,15 @@ assert.deepEqual(viewerRoute(''),{model:null,action:'idle',expression:'auto',aut
         self.assertNotIn('data-manual-scene="greet_close"', index)
         self.assertNotIn('data-card-id="pt-watch"', index)
         self.assertIn('data-manual-scene="pile_guard"', index)
+
+    def test_adding_a_watch_only_scene_card_is_kept_as_the_demo_request(self):
+        result = self.run_cli('inbox', 'add', 'pt-watch', '--kind', 'playtest', '--scene', 'greet_close',
+                              '--title', '只看', '--decision', '看')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('request for demo-greet_close', result.stdout)
+        items = json.loads((self.out/'inbox/items.json').read_text(encoding='utf-8'))
+        self.assertEqual([item['id'] for item in items], ['pt-watch'])
+        self.assertNotIn('data-card-id="pt-watch"', (self.out/'inbox/index.html').read_text(encoding='utf-8'))
 
     def test_inbox_verifies_add_remove_and_catches_stale_index(self):
         import argparse

@@ -1369,7 +1369,11 @@ def verify_inbox_card(target, card_id, expect_present, items):
             raise RuntimeError(f'Inbox index verification failed: removed demo card {card_id!r} still present in {index_path} or {demos_path}.')
     else:
         present = marker in markup
-        if expect_present and not present:
+        listed = next((item for item in items if item['id'] == card_id), None)
+        if expect_present and listed and not shown(listed):
+            # A watch-only scene's manual card is the request for its demo; the demo in the collection carries the accept.
+            print(f'inbox: {card_id} is kept as the request for demo-{listed["scene"]}; a watch-only scene is accepted from its demo, so no manual card is shown.')
+        elif expect_present and not present:
             raise RuntimeError(f'Inbox index verification failed: added card {card_id!r} not found in {index_path}.')
         if not expect_present and present:
             raise RuntimeError(f'Inbox index verification failed: removed card {card_id!r} still present in {index_path}.')
@@ -1567,7 +1571,7 @@ def thumbnail(out, item, entries):
 def inbox_card(item, image):
     kind = item['kind']
     card_id = E(item['id'], quote=True)
-    ident = E(item.get('entry', item['id']), quote=True)
+    ident = card_id
     thumb = f'<img class="thumb" loading="lazy" src="{E(image, quote=True)}" alt="">' if image else ''
     if item.get('video'):
         thumb = f'<video class="thumb" controls preload="metadata" src="{E(item["video"], quote=True)}"></video>'
@@ -1700,8 +1704,8 @@ def passed_card(out, item, records):
 
     if not is_demo(item) and not item.get('scene') and (item.get('kind') or infer_kind(item)) in REVIEWABLE:
         ids = page_item_ids(out, item)
-        if ids:
-            return all(records.get(ident) and records[ident]['verdict'] == 'pass' for ident in ids)
+        if ids or item.get('entry'):  # a player card is judged under its own card id
+            return all(records.get(ident) and records[ident]['verdict'] == 'pass' for ident in ids or [item['id']])
     if is_demo(item):
         record = demo_record(out, item['id'], records)
     else:
@@ -1727,7 +1731,7 @@ def collection_card(item):
     status = 'pending' if item['pending'] else 'pass'
     by = f'<p class="by">负责：{E(item["by"])}</p>' if item.get('by') else ''
     return (f'<article class="card" data-card-id="{E(item["id"], quote=True)}" data-reviewable data-status="{status}" '
-            f'data-collection="{E(ids, quote=True)}">{thumb}'
+            f'data-collection="{E(ids, quote=True)}" data-collection-pending="{E(" ".join(item["waiting"]), quote=True)}">{thumb}'
             f'<h3>{E(item["title"])}（{len(item["ids"])} {item.get("unit", "段")}，待审 '
             f'<span class="collection-pending">{item["pending"]}</span>）</h3>{by}'
             f'<p class="decision">要你决定：{E(item["decision"])}</p>'
@@ -1812,8 +1816,10 @@ def write_inbox_page(target, items, entries=()):
 
         accepting = playtest_list.demo_scenes()
         pending, thumb = write_demo_collection(out, demos, records, accepting)
+        tokens = {item['id']: demo_token(out, item['id'], records, accepting) for item in demos}
         items.append(dict(id=COLLECTION, kind='motion', collection=True, pending=pending, thumb=thumb,
-                          ids=[demo_token(out, item['id'], records, accepting) for item in demos],
+                          ids=list(tokens.values()),
+                          waiting=[tokens[item['id']] for item in demos if demo_record(out, item['id'], records) is None],
                           url=f'../{COLLECTION}/index.html', title='动作待审合集',
                           decision='逐段看录像，每段点通过或不通过（不通过时写哪里不对）'))
     else:
@@ -1833,8 +1839,8 @@ def write_inbox_page(target, items, entries=()):
             # A review page with per-item controls counts its items, not one whole-card verdict.
             ids = page_item_ids(out, item)
             if ids:
-                pending_items = sum(1 for ident in ids if ident not in records)
-                return collection_card(dict(item, ids=ids, pending=pending_items, unit='项'))
+                waiting = [ident for ident in ids if ident not in records]
+                return collection_card(dict(item, ids=ids, pending=len(waiting), waiting=waiting, unit='项'))
             return inbox_card(dict(item, kind=kind), thumbnail(out, item, entries))
 
         cards = (''.join(decision_card(item) for item in group) if kind == 'decision'

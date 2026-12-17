@@ -147,15 +147,27 @@ const mounted = new Map();
 const POLL_MS = 5000;
 
 const recordIn = (records, id) => (Object.hasOwn(records, id) ? records[id] : undefined);
-// A card the server resolved carries the id of the record that judges it now (empty while it waits); every other card
-// looks up its own verdict id.
-const lookupId = target => target.dataset.verdictLookupId ?? target.dataset.verdictId;
+// The records as of the first read: the server rendered every card against them, so a record that is still the same one
+// has already been judged stale (or absent) by the server and keeps the card waiting; only a newer one counts.
+let firstSeen = null;
+const isNew = (records, id) => (records[id]?.ts ?? '') > (firstSeen[id] ?? '');
+const noteFirstSeen = records => { firstSeen ??= Object.fromEntries(Object.entries(records).map(([id, r]) => [id, r.ts ?? ''])); };
+// A card the server resolved carries the id of the record that judges it now (empty while it waits); a verdict saved
+// afterwards (here or in another tab) lands under the card's own verdict id, so the newest of the two decides.
+function recordFor(records, target) {
+    const lookup = target.dataset.verdictLookupId;
+    const resolved = recordIn(records, lookup ?? target.dataset.verdictId);
+    const own = lookup !== undefined && isNew(records, target.dataset.verdictId) ? records[target.dataset.verdictId] : undefined;
+    return own && (!resolved || own.ts > resolved.ts) ? own : resolved;
+}
 const collections = () => document.querySelectorAll('[data-collection]');
 
 // A collection card (the demo collection on the inbox) has no verdict of its own: it counts the ids it folds in that have none.
 function updateCollections(records) {
     for (const card of collections()) {
-        const pending = card.dataset.collection.split(' ').filter(id => !recordIn(records, id)).length;
+        // The server lists the ids it counts as waiting; one waits until it gets a record newer than the first read.
+        const waiting = new Set(card.dataset.collectionPending.split(' '));
+        const pending = card.dataset.collection.split(' ').filter(id => waiting.has(id) && !isNew(records, id)).length;
         card.dataset.status = pending ? 'pending' : 'pass';
         for (const node of card.querySelectorAll('.collection-pending')) node.textContent = pending;
         recount(card);
@@ -166,8 +178,9 @@ export async function mountVerdicts(targets) {
     if (!targets.length && !collections().length) return;
     try {
         const records = await api('/verdicts');
+        noteFirstSeen(records);
         for (const target of targets) {
-            mounted.set(target, showControls(target, recordIn(records, lookupId(target)),
+            mounted.set(target, showControls(target, recordFor(records, target),
                 record => updateCard(target, record)));
         }
         updateCollections(records);
@@ -185,8 +198,9 @@ async function refreshVerdicts() {
     } catch {
         return; // The server is briefly unreachable; the next poll retries.
     }
+    noteFirstSeen(records);
     for (const [target, setRecord] of mounted) {
-        setRecord(recordIn(records, lookupId(target)));
+        setRecord(recordFor(records, target));
     }
     updateCollections(records);
 }
