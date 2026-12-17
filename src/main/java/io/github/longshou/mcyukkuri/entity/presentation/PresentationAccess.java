@@ -17,6 +17,8 @@ public interface PresentationAccess {
     String reactionFace();
     /** The held face of a finished reaction ("" when none; see {@link FaceRules}). */
     String lingerFace();
+    /** Whether the running reaction or row is still inside its admit-time lead-in before its own face begins. */
+    boolean inLead();
     void behavior(String behavior);
     void animation(YukkuriAction action);
     void animationId(String animation);

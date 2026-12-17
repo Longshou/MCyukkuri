@@ -289,7 +289,8 @@ public final class PresentationArbiter {
         if (!shown.detail().isEmpty())
             GameplayLog.limited(e, "presentation", "enforced:" + shown.rule() + ":" + want, 200, "fit enforced reason={} rule={} {}",
                     shown.rule(), PresentationFit.RULES.cites().get(shown.rule()), shown.detail());
-        bridging = !shown.rule().isEmpty();
+        boolean leading = (whyKind.equals("row") || whyKind.equals("reaction") || whyKind.equals("linger")) && state.inLead();
+        bridging = !shown.rule().isEmpty() || leading;
         var out = new java.util.ArrayList<PresentationFit.Misfit>(1);
         long start = e.getAnimationStartTick();
         long shownStart = fitWatch.repeatStart(PresentationFit.RULES, clip, start, now,

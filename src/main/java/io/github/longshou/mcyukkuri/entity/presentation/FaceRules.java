@@ -295,7 +295,7 @@ public final class FaceRules {
      * of a body in a {@code physical} state (dying, frozen, seized, held, struck): the state owns its face.
      */
     public static String lead(String face, Gate gate, MindMood mood, long now, boolean physical) {
-        if (physical || onset(face)) return "";
+        if (physical || onset(face) || face.equals(gate.lastFace())) return "";
         var per = LEADS.get(face);
         if (per == null) return "";
         String crossed = gate.crossedFrom(face, now);

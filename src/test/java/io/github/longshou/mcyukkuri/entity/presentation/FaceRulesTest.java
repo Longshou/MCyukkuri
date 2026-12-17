@@ -297,4 +297,11 @@ class FaceRulesTest {
         assertEquals("", FaceRules.afterOnset("surprise", FaceRules.ONSET_TICKS + 1), "an onset never holds for seconds");
         assertEquals("afraid", FaceRules.afterOnset("afraid", 500), "a sustained reaction face keeps its hold");
     }
+
+    @Test void faceAlreadyShownDoesNotJumpBackIntoLeadIn() {
+        var calm = mood(.1f, .5f, null);
+        assertEquals("confused_small+teary", FaceRules.lead("cry", shown("neutral"), calm, 40, false));
+        assertEquals("", FaceRules.lead("cry", shown("cry"), calm, 40, false),
+                "a body already crying never jumps backwards into confused_small+teary to continue crying");
+    }
 }

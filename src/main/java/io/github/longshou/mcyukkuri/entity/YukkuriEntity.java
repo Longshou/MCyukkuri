@@ -1413,6 +1413,21 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         return face;
     }
 
+    /** Whether the active reaction, linger hold, or moment row is still inside its admit-time lead-in before its own face begins. */
+    private boolean inLead() {
+        if (reactionStartedAt < 0) return false;
+        long at = level().getGameTime() - reactionStartedAt;
+        if (at < 0) return false;
+        if (!reactionMoment.isEmpty() && reactionTicks > 0) {
+            int lead = Moments.leadTicks(reactionMoment);
+            return lead > 0 && at < lead;
+        }
+        if (reactionTicks <= 0 && level().getGameTime() >= holdEnd) return false;
+        int lead = 0;
+        for (var step : reactionLead) lead += step.ticks();
+        return lead > 0 && at < lead;
+    }
+
     /**
      * Rule 2: an onset face (transitions.json onset: surprise, startle) shown by a reaction lasts only its short opening (10-20 ticks);
      * after that the slot offers nothing, so the arbiter hands over to the running course's sustained stage face or back to the face
@@ -1559,6 +1574,17 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     /** A reaction whose line is picked in {@code style} when non-null and addressed to {@code listener}. */
     public boolean showReaction(String expression, String dialogue, FaceRules.Tier tier, Entity listener, String style) {
         if (level().isClientSide || !displaces(tier, urgent(dialogue))) return false;
+        // Topping up an active face-only reaction with the same face extends its hold without restarting its admit-time lead-in.
+        if ((dialogue == null || dialogue.isEmpty()) && reactionAction == null && reactionMoment.isEmpty()
+                && !reactionDecorative && expression != null && expression.equals(holdFace)
+                && (reactionTicks > 0 || level().getGameTime() < holdEnd)) {
+            int hold = personalHold(tier, expression);
+            reactionExpression = expression;
+            reactionTicks = Math.max(reactionTicks, hold);
+            faceTier = tier;
+            holdEnd = Math.max(holdEnd, level().getGameTime() + hold);
+            return true;
+        }
         forceReaction(expression, dialogue, tier, listener, style);
         return true;
     }
@@ -2189,6 +2215,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         @Override public String reactionMoment() { return YukkuriEntity.this.reactionMoment(); }
         @Override public String reactionFace() { return YukkuriEntity.this.reactionFace(); }
         @Override public String lingerFace() { return YukkuriEntity.this.lingerFace(); }
+        @Override public boolean inLead() { return YukkuriEntity.this.inLead(); }
         @Override public void behavior(String behavior) { setBehavior(behavior); }
         @Override public void animation(YukkuriAction action) { setAnimation(action, false); }
         @Override public void animationId(String animation) { sync().animationId(animation); }

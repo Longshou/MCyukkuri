@@ -307,13 +307,14 @@ public final class GroupInteractionGoal extends Goal {
                     peer.getUUID(), current.protectedPeer == null ? null : current.protectedPeer.getUUID());
             return;
         }
-        if(current.contactTicks%20!=0)return;
+        // Match Contest.SUMO_SHOVE_EVERY (28 ticks) so a pushed-back face shows cleanly past a 20-tick lead-in before the next shove.
+        if(current.contactTicks%28!=0)return;
         if(!entity.life().spendEnergy(2)||!peer.life().spendEnergy(2)){stop();return;}
         boolean firstStronger=Contest.might(entity)>=Contest.might(peer);
         var pusher=firstStronger?entity:peer;
         var pushed=firstStronger?peer:entity;
         shove(pushed,pusher);
-        if(current.contactTicks<80) {
+        if(current.contactTicks<112) {
             var pp = pushed.life().personality();
             String pushedFace = ContestOdds.sumoPushedFace(pp.boldness(), pp.selfControl(), current.lastPushedFace, pushed.getRandom().nextDouble());
             current.lastPushedFace = pushedFace;
