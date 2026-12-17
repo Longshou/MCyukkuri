@@ -395,7 +395,10 @@ final class Courtship {
         int climaxTick=contactTick-courtLoopTicks;
         var beat=SukkiriTimeline.beatAt(climaxTick);
         if(beat!=null) {
-            boolean fatherSpoke=father.speakCue(beat.line),motherSpoke=mother.speakCue(beat.line);
+            // The four climax gasps are timed to the clip (0, 30, 52, 70 ticks) as a duet: each beat supersedes the previous breath and speaks together without neighbour turn deferral.
+            if(!father.quiet())father.interruptSpeech();
+            if(!mother.quiet())mother.interruptSpeech();
+            boolean fatherSpoke=father.speakCue(beat.line,null,2),motherSpoke=mother.speakCue(beat.line,null,2);
             GameplayLog.event(o.entity(),"family","courtship beat={} line={} partner={} tick={} climaxTick={} fatherSpoke={} motherSpoke={}",
                     beat.marker,beat.line,peer.getUUID(),contactTick,climaxTick,fatherSpoke,motherSpoke);
             if(beat==SukkiriTimeline.Beat.RELEASE) {

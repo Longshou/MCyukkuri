@@ -2041,6 +2041,7 @@ _smoke('learned_holder', 500, [
     rf'\[threat\][^\n]* uuid={_uuid_text("learned_holder","witness")} [^\n]* learned retreat end result=away holder={_fear_holder}',
 ], forbid=[r'\[body\][^\n]* death settled',rf'\[threat\][^\n]* uuid={_uuid_text("learned_holder","screened")} [^\n]* fear learned'])
 next(s for s in S if s.id == 'learned_holder').smoke['commands'] = [
+    (43, f'execute at {sel("target")} run tp {sel("witness")} ~2 ~ ~1 facing entity {sel("target")} eyes'),
     (44, f'execute at {sel("target")} positioned ~ ~ ~1 run yukkuri scenario tool_operator enter'),
     (46, f'execute at {sel("target")} positioned ~ ~ ~1 run yukkuri scenario tool_click {sel("target")} vibrate'),
     (47, 'yukkuri scenario tool_operator leave'),
