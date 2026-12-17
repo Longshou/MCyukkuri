@@ -897,17 +897,17 @@ add('sacrifice_carry', 'weather', '亲油带着赤油转移', '亲油带着赤�
     note='待验证：新场景，尚未在游戏里实测。没有窝也没有草时亲油不把赤油就地丢下，朝远离捕食种的方向带着孩子跑远，放下后守在身旁；“安全了”的台词要等她的惊吓过了高峰才说。',
     reads=[('读亲油的携带', f'yukkuri status {sel("parent")} raw'), ('读捕食种', f'yukkuri status {sel("predator")} raw')])
 
-# A 17 x 13 patch of 1-block-tall ferns right behind the family (west, away from the hunter): real PreyEyes cover without 2-block tall-grass camera occlusion.
-_HIDE_GRASS = [box(-18, 0, -6, -2, 0, 6, 'minecraft:fern')]
+# A 17 x 17 patch of 1-block-tall ferns behind the family (west, away from the hunter): real PreyEyes cover without 2-block tall-grass camera occlusion.
+_HIDE_GRASS = [box(-20, 0, -8, -4, 0, 8, 'minecraft:fern')]
 _hide_parent = uid('sacrifice_hide', 'parent')
 add('sacrifice_hide', 'weather', '亲油带赤油躲进草丛', '亲油带赤油躲进草丛',
-    '和“亲油带着赤油转移”同一家、同一只捕食种，但蕾米莉亚从 34 格外飞来，赤油在亲油身后，西边紧邻一大片蕨草丛。亲油看见它飞来就喊警报、含起赤油钻进蕨丛深处放下，母子低伏不动，赶在它飞到之前躲好。同一片蕨：赤油（0.10 格高）沉得很深，捕食种要走到约 1 格内才发现；成体亲油只比完全遮住深一点点，约 4 格内就被发现。捕食种飞到它们最后出现的地方，找不到赤油，落地徘徊、歇下；体力不够再扑。只要她还看得见或刚看见捕食种就一直躲着（耐心用完就按数值再带孩子往深处走），捕食种离开她的感知后才起身，惊吓过了高峰才说“安全了”。孩子丢下母亲独自留在草里时也不乱走，要等亲油回来。读 [predator] prey selected（赤油在草里时从未被选中）、carry flight refuge kind=cover、hide begun 与 bound end（danger_gone／found／hid_out）、[threat] family alarm settled',
-    '约 2 秒开始接抱，约 5 秒躲进草丛，约 1 分钟时说安全了', [
+    '和“亲油带着赤油转移”同一家、同一只捕食种，但蕾米莉亚从 34 格外飞来，赤油在亲油身后，西边紧邻一大片蕨草丛。亲油看见它飞来就喊警报、含起赤油钻进蕨丛深处放下，母子低伏不动，赶在它飞到之前躲好。同一片蕨：赤油（0.10 格高）沉得很深，捕食种要走到约 1 格内才发现；成体亲油只比完全遮住深一点点，约 4 格内就被发现。捕食种飞到它们最后出现的地方，落地在附近搜寻却找不到躲在蕨丛里的赤油，按自身数值搜完后放弃离开；只要她还看得见或刚看见捕食种就一直躲着（耐心用完就按数值再带孩子往深处走），捕食种离开她的感知后才起身，惊吓过了高峰才说“安全了”。孩子丢下母亲独自留在草里时也不乱走，要等亲油回来。读 [predator] prey selected（赤油在草里时从未被选中）、search begun／given up、carry flight refuge kind=cover、hide begun 与 bound end（danger_gone／found／hid_out）、[threat] family alarm settled',
+    '约 2 秒开始接抱，约 5 秒躲进草丛，捕食种在附近搜寻一阵后放弃离开，约 1 分钟时说安全了', [
         *_HIDE_GRASS,
-        yk('reimu', 0, 0, 'parent', uuid=_hide_parent, yaw=-90, lead=True, label='亲油', boldness=40, attachment=90, intelligence=90, **pair_ready()),
+        yk('reimu', 0, 0, 'parent', uuid=_hide_parent, yaw=-90, lead=True, label='亲油', boldness=40, attachment=90, intelligence=90, self_control=70, **pair_ready()),
         yk('reimu', -0.8, 0.6, 'baby', stage='baby', uuid=uid('sacrifice_hide', 'baby'), yaw=-90, label='赤油',
            kin=kin_of(Mother=_hide_parent), childhood=CHILDHOOD_HOPPING),
-        _protect_hunter('sacrifice_hide', 42, 34)],
+        _protect_hunter('sacrifice_hide', 45, 34)],
     env=DAY, spot='pred', vantage=(-8, 24), protagonists=('parent', 'baby'),
     capture=dict(offset=(-0.6, 1.35, 2.0)),
     note='待验证：体型×草高的隐蔽对比。同一片蕨（PreyEyes.margin／concealment），赤油沉得深、只在约 1 格内被发现，亲油约 4 格内被发现；躲藏只按亲油自己的感知结束，不看捕食种的内部状态。',

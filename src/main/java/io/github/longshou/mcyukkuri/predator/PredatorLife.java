@@ -861,6 +861,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         }
         double pressure = animal.onGround() ? nestBuild.framePressure() : 0;
         if (cooldown > 0 && pressure == 0) return false;
+        var gaveUp = expireSearch();
         if (animal.life().energy() < 20) return chooseProwl();
         if (chooseLeftovers()) return true;
         // If even an available meal would lose, skip the food searches. Otherwise let a real target compete.
@@ -868,6 +869,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if (seekFood && chooseFeeding()) return true;
         if (seekFood && wantsHunt() && restrain()) { cooldown = 20; return false; }
         if (chooseSearch()) return true;
+        if (gaveUp != null && leaveSearch(gaveUp)) return true;
         if (pressure > 0) { task = Task.FOUND; return true; }
         if (animal.onGround()) {
             var nestWork = nestBuild.surveyAdmission().chooseWork(this::chooseLeftovers);
@@ -913,15 +915,31 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         GameplayLog.event(animal, "predator", "search begun spot={} prey={} for={} nutrition={} energy={}",
                 spot, prey.getUUID(), searchUntil - level().getGameTime(), me.nutrition(), me.energy());
     }
+    /** Clears the remembered search spot once the hunter's own patience, hunger, order or stamina gives out; returns the abandoned spot. */
+    private Vec3 expireSearch() {
+        if (searchSpot == null) return null;
+        if (level().getGameTime() < searchUntil && hungry() && order() != Order.RETURN && !spent()) return null;
+        var left = searchSpot;
+        searchSpot = null;
+        GameplayLog.event(animal, "predator", "search given up spot={} nutrition={} energy={}",
+                left, animal.life().nutrition(), animal.life().energy());
+        return left;
+    }
+    /** After giving up an empty search, a grounded hunter that will not fly off on patrol moves away from the empty patch instead of circling it. */
+    private boolean leaveSearch(Vec3 left) {
+        if (!hungry() || order() == Order.RETURN || !dryLanded() || spent() && animal.life().wantsRest()) return false;
+        if (patrolWait == 0 && animal.family().adult() && animal.life().energy() > 45 && !level().isNight() && !level().isRaining())
+            return false;
+        var away = LandRandomPos.getPosAway(animal, PROWL_RADIUS * 2, 3, left);
+        if (away == null) away = LandRandomPos.getPosAway(animal, PROWL_RADIUS, 3, left);
+        if (away == null) return false;
+        destination = away; prowlPause = 0;
+        task = Task.PROWL;
+        return true;
+    }
     /** Walks the last-seen place and the ground just around it, leg by leg (see {@link #prowl}); the prowl's own look for prey is the ordinary sight, so cover and body size still decide who is found. */
     private boolean chooseSearch() {
-        if (searchSpot == null) return false;
-        if (level().getGameTime() >= searchUntil || !hungry() || order() == Order.RETURN || spent()) {
-            GameplayLog.event(animal, "predator", "search given up spot={} nutrition={} energy={}", searchSpot, animal.life().nutrition(), animal.life().energy());
-            searchSpot = null;
-            return false;
-        }
-        if (!dryLanded()) return false;
+        if (searchSpot == null || !dryLanded()) return false;
         Vec3 leg = null;
         double reach = animal.position().subtract(searchSpot).horizontalDistance() > 4 ? 0 : 3;
         for (int tries = 0; tries < 6 && leg == null; tries++) {
@@ -2187,6 +2205,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     }
     private void start() {
         if (task != Task.CLEAR_PAD) endPadPush();
+        if (task != Task.PROWL && task != Task.LAND) searchSpot = null;
         ticks = 0; pass = Pass.APPROACH; passTicks = 0; lastHit = -SWOOP_GAP; hits = 0; unseenTicks = 0; missedStoops = 0; madeOutPrey = null;
         play.reset();
         stoopHeading = null;
