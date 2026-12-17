@@ -1655,10 +1655,9 @@ add('storm_cower', 'weather', '雷暴：胆小的缩成一团，淋雨的跑进�
                forbid=[r'\[body\][^\n]* invariant\b']))
 
 def _explorers(scene):
-    # The party is juvenile Marisas only, the captain too. The dangerous walk is two small children (neither has a mother to lose).
-    # The walk home with a find is two teens (still juvenile; a small child with her mother out of sight is judged lost at once, which
-    # would be the scene's main event). The timid one stays home as a small child beside the mother, inside the den.
-    stage = 'teen' if scene == 'marisa_explore' else 'child'
+    # The party is small juvenile (子油) Marisas only, the captain too; subadults no longer set out. The timid one stays home as a small
+    # child beside the mother, inside the den.
+    stage = 'child'
     # The family lives in the den: the captain and her sibling scout stand just outside its door (the doorway faces the trail), the mother
     # is inside beside her sleeping baby. The dangerous walk's pair stands in the open as before.
     cx, cz = (-19, 2) if scene == 'marisa_explore' else (-12, 1)

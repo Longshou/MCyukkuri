@@ -26,7 +26,7 @@ public final class YukkuriConfig {
             SHARE_COOLDOWN, ASSEMBLY_TICKS, WINTER_QUARREL_PENALTY;
     public static final ModConfigSpec.BooleanValue HOME_CLAIMS, HOME_CLAIM_ENCLOSURE;
     public static final ModConfigSpec.IntValue HOME_CLAIM_CHANCE, HOME_CLAIM_REGION_COOLDOWN, HOME_CLAIM_SETTLE_TICKS;
-    public static final ModConfigSpec.IntValue BANDIT_CHANCE, COLLAPSE_ONE_IN, BIOME_EXPEDITION_ONE_IN;
+    public static final ModConfigSpec.IntValue BANDIT_CHANCE, COLLAPSE_ONE_IN;
     public static final ModConfigSpec.BooleanValue BADGE_SOCIAL, BADGE_SNATCH, BADGE_HOME_CLAIM;
     public static final ModConfigSpec.IntValue BADGE_REFILL_TICKS, BADGE_CAPACITY, BADGE_OBSERVER_COOLDOWN, BADGE_PAIR_COOLDOWN, BADGE_TARGET_COOLDOWN,
             BADGE_TARGET_PER_DAY, BADGE_WORLD_REFILL_TICKS, BADGE_WORLD_CAPACITY;
@@ -118,7 +118,6 @@ public final class YukkuriConfig {
         builder.pop().push("group_events");
         BANDIT_CHANCE = builder.comment("Percent of natural discoveries (after the forest and family ranges) that become a wandering bandit band.").defineInRange("banditChance", 10, 0, 20);
         COLLAPSE_ONE_IN = builder.comment("A crowded natural burrow soaked by long rain collapses with chance 1/N per 100-tick check.").defineInRange("burrowCollapseOneIn", 200, 1, 100000);
-        BIOME_EXPEDITION_ONE_IN = builder.comment("A Marisa captain's expedition seeks a different biome with chance 1/N.").defineInRange("biomeExpeditionOneIn", 3, 1, 100);
         builder.pop().push("badge_social");
         BADGE_SOCIAL = builder.comment("Enable badge sightings and social reactions with their shared visible-reaction budget.")
                 .define("enabled",

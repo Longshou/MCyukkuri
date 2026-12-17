@@ -6,7 +6,6 @@ import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.family.FamilyLife.Stage;
 import io.github.longshou.mcyukkuri.life.BehaviorContinuity;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
-import io.github.longshou.mcyukkuri.life.YukkuriConfig;
 import io.github.longshou.mcyukkuri.motor.Motor;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Hearing;
@@ -29,7 +28,6 @@ import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -37,8 +35,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * One juvenile Marisa's longer stroll; a party is only juveniles (the captain too). Only the caller chooses a destination. A companion
- * knows the call and its last sight of her. A juvenile still in her parents' care (not yet subadult) keeps to the 24–48 block walk; the
- * 48–84 block biome walk is for the subadult stretch of the juvenile stage.
+ * knows the call and its last sight of her. Only the juvenile stage starts or joins a party (a subadult
+ * no longer does); one who grows past it mid-trip finishes the trip.
  */
 public final class ExpeditionDrive extends Goal {
     private static final int SIGHT_MEMORY = 240;
@@ -106,10 +104,10 @@ public final class ExpeditionDrive extends Goal {
                 + " anchor=" + anchor + " homeward=" + homeward;
     }
 
-    /** First try the horizon she is looking at, then neighbouring headings. The biome roll only changes the search radius. */
-    private BlockPos destination(boolean far) {
+    /** First try the horizon she is looking at, then neighbouring headings. */
+    private BlockPos destination() {
         var here = body.blockPosition();
-        int near = far ? 48 : 24, limit = far ? 84 : 48;
+        int near = 24, limit = 48;
         for (int i = 0; i < 12; i++) {
             double yaw = Math.toRadians(body.getYRot() + i * 30);
             int distance = near + body.getRandom().nextInt(limit - near + 1);
@@ -117,8 +115,7 @@ public final class ExpeditionDrive extends Goal {
             if (!level().hasChunkAt(point)) continue;
             var goal = level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, point);
             double range = goal.distSqr(here);
-            if (range < near * near || range > limit * limit || !body.life().dryStand(goal)
-                    || far && level().getBiome(here).equals(level().getBiome(goal))) continue;
+            if (range < near * near || range > limit * limit || !body.life().dryStand(goal)) continue;
             if (body.life().dryTravelPath(Set.of(goal)) != null) return goal;
         }
         return null;
@@ -155,7 +152,7 @@ public final class ExpeditionDrive extends Goal {
 
     /** What keeps this body from joining or starting an expedition right now, or null when it is ready. */
     private String unready() {
-        if (!explorer()) return "not_explorer";
+        if (!explorer() || body.family().subadult()) return "not_explorer";
         var busy = busy();
         if (busy != null) return busy;
         if (body.family().tendsUnweaned()) return "tends_unweaned";
@@ -180,10 +177,7 @@ public final class ExpeditionDrive extends Goal {
         pressure += rate;
         if (pressure < 1) return false;
         pressure = 0;
-        boolean far = body.family().subadult()
-                && body.getRandom().nextInt(YukkuriConfig.BIOME_EXPEDITION_ONE_IN.get()) == 0;
-        waypoint = far ? destination(true) : null;
-        if (waypoint == null) waypoint = destination(false);
+        waypoint = destination();
         if (waypoint == null) {
             GameplayLog.limited(body, "explore", "no_route", 1200, "no dry destination from={}", body.blockPosition());
             return false;
@@ -357,7 +351,7 @@ public final class ExpeditionDrive extends Goal {
     /** A juvenile Marisa this explorer recognizes as a possible companion (sibling or friend, by her own sight and relation). */
     private boolean companion(YukkuriEntity peer) {
         return ExpeditionRecruit.candidate(peer == body, peer.isAlive(), peer.getVariant().dialogueSpecies().equals("marisa"),
-                peer.family().stage() == Stage.JUVENILE, body.life().canRecognize(peer),
+                peer.family().stage() == Stage.JUVENILE && !peer.family().subadult(), body.life().canRecognize(peer),
                 body.life().personality().relation(peer.getUUID()).closeness());
     }
 
@@ -619,13 +613,6 @@ public final class ExpeditionDrive extends Goal {
             String line = "treasure".equals(homeward) ? "" : "explore_return";
             if (!leading() || !Performances.play(body, "joy.explore_return", Facts.of(line).band("proud").whenSpoken(this::welcome)))
                 welcome(false);
-            if ("waypoint".equals(homeward) && origin.distSqr(waypoint) >= 48 * 48
-                    && !level().getBiome(waypoint).equals(level().getBiome(origin)))
-                level().getBiome(waypoint).unwrapKey().ifPresent(key -> {
-                    var name = Component.translatable("biome." + key.location().getNamespace() + "." + key.location().getPath());
-                    for (var player : level().players()) if (player.distanceToSqr(body) <= 24 * 24)
-                        player.displayClientMessage(Component.translatable("event.mcyukkuri.biome_expedition", name), false);
-                });
         }
         body.dailyLife().entertained(20);
         end("home");
