@@ -254,4 +254,26 @@ class CannibalDriveTest {
         assertTrue(CannibalDrive.guard(modMate, 50, 50, 15, 50, 10, 60, false, 0).willing());
         assertFalse(CannibalDrive.guard(modMate, 50, 50, 15, 50, 10, 60, true, 20).willing());
     }
+
+    @Test
+    void guardFlightSafetyPreservesRealAttackAndSecondAttackerFlight() {
+        float flee = PeerDefense.FLEE_HEALTH;
+        // Pure sight-panic caused solely by the dangerous eater itself still lets guard will be weighed.
+        assertTrue(CannibalDrive.guardFlightAllows(true, true, false, 1f, flee, false, false, false, false));
+        // Second attacker B hitting or scaring the mate before guard starts preserves flight from B.
+        assertFalse(CannibalDrive.guardFlightAllows(true, true, false, 1f, flee, false, true, true, false));
+        assertFalse(CannibalDrive.guardFlightAllows(true, true, false, 1f, flee, false, false, true, false));
+        // Second attacker B hitting a running bold guard cancels guard so FleeGoal flees B.
+        assertFalse(CannibalDrive.guardFlightAllows(true, true, false, .8f, flee, false, true, true, true));
+        // Dangerous eater A hitting a running bold guard allows fighting on while healthy, but stops a protest guard or pre-guard start.
+        assertTrue(CannibalDrive.guardFlightAllows(true, true, false, .8f, flee, true, false, false, true));
+        assertFalse(CannibalDrive.guardFlightAllows(true, true, false, .8f, flee, true, false, false, false));
+        assertFalse(CannibalDrive.guardFlightAllows(true, false, false, .8f, flee, true, false, false, false));
+        // Low-health calm body never protests in front of a dangerous eater, and a pinned body never guards.
+        assertFalse(CannibalDrive.guardFlightAllows(true, false, false, .30f, flee, false, false, false, false));
+        assertFalse(CannibalDrive.guardFlightAllows(true, false, true, 1f, flee, false, false, false, false));
+        // Ordinary yukkuri eater keeps standard non-panicking eligibility.
+        assertTrue(CannibalDrive.guardFlightAllows(false, false, false, .30f, flee, false, false, false, false));
+        assertFalse(CannibalDrive.guardFlightAllows(false, true, false, 1f, flee, false, false, false, false));
+    }
 }

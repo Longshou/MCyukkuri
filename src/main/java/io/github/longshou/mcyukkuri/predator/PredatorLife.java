@@ -3015,6 +3015,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                         feeding.setItem(stack.copy());
                         GameplayLog.event(animal,"predator","remains feeding carried; remains={} portions={} remaining={} -> {} nutrition={}",
                                 feeding.getUUID(),bite.portions(),before,CorpseFood.remaining(FillingResource.data(stack)),animal.life().nutrition());
+                        Cannibalism.notifyCarrionAttempt(animal, feeding, true);
                     }
                 }
                 stop();

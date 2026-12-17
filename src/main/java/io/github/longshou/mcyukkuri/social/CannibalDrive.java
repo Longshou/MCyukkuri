@@ -126,6 +126,23 @@ record CannibalDrive(double score, double threshold) {
         return combatFit && boldness - fear * .5 + powerDifference >= threshold;
     }
 
+    /**
+     * Whether a body may start or continue a corpse guard given its current flight and damage state.
+     * Pure sight-panic caused solely by the dangerous corpse eater itself does not hard-veto guarding,
+     * whereas being pinned, low health against a dangerous eater, any recent physical blow before starting
+     * (or from a third-party attacker during guard), or fleeing another threat always preserves flight.
+     */
+    static boolean guardFlightAllows(boolean dangerous, boolean panicking, boolean pinned, float healthRatio,
+                                     float fleeHealth, boolean struckByEater, boolean struckByOther,
+                                     boolean fleeingOther, boolean boldRunningGuard) {
+        if (pinned) return false;
+        if (dangerous && healthRatio <= fleeHealth) return false;
+        if (struckByOther || fleeingOther) return false;
+        if (dangerous && !boldRunningGuard && struckByEater) return false;
+        if (!panicking) return true;
+        return dangerous && (boldRunningGuard || !struckByEater);
+    }
+
     /** How long a timid guard keeps protesting before it gives up: 480 ticks, up to 720 for a devoted, self-controlled one (shorter than the 900 of the whole guard). */
     static int persistence(int attachment, int selfControl) {
         return (int) Math.round(480 + 240 * Temperament.ramp(attachment + selfControl, 60, 180));
