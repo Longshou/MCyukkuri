@@ -1,0 +1,28 @@
+{
+  "id": "annoyed",
+  "label": "不乐意",
+  "group": "生气 / 鼓脸",
+  "recipe": {
+    "source": "drafts/face-parts",
+    "brow": "pinched_calm",
+    "eye": "neutral",
+    "mouth": "pout_arc",
+    "blush": "normal",
+    "tear": "none",
+    "effect": "none"
+  },
+  "parts": {
+    "face_eye_left": "expressions/parts/d126c585f0291a16309c.png",
+    "face_eye_right": "expressions/parts/d126c585f0291a16309c.png",
+    "face_brow_left": "drafts/face-parts/parts/d9538eb8c1fd77101f4f.png",
+    "face_brow_right": "drafts/face-parts/parts/67d7f6c3c596d8a0b42a.png",
+    "face_blush_left": "expressions/parts/83cd598f7e2b72f72b9b.png",
+    "face_blush_right": "expressions/parts/bd95916065ebe3bd678c.png",
+    "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
+    "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
+    "face_mouth": "expressions/parts/e842a57bdac1176470f7.png",
+    "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
+  },
+  "status": "draft",
+  "origin": "project design"
+}

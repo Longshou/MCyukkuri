@@ -1,0 +1,28 @@
+{
+  "id": "lonely",
+  "label": "落寞",
+  "group": "悲伤",
+  "recipe": {
+    "source": "drafts/face-parts",
+    "brow": "worry_calm",
+    "eye": "side_glance_soft",
+    "mouth": "flat_short",
+    "blush": "normal",
+    "tear": "none",
+    "effect": "none"
+  },
+  "parts": {
+    "face_eye_left": "expressions/parts/424633bb8aeea30d2868.png",
+    "face_eye_right": "expressions/parts/3115438e035105eb74e6.png",
+    "face_brow_left": "expressions/parts/e77797ddf6d06dfc532d.png",
+    "face_brow_right": "expressions/parts/2209438ee68cdc39944a.png",
+    "face_blush_left": "expressions/parts/83cd598f7e2b72f72b9b.png",
+    "face_blush_right": "expressions/parts/bd95916065ebe3bd678c.png",
+    "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
+    "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
+    "face_mouth": "expressions/parts/7454961f2ae5874b432a.png",
+    "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
+  },
+  "status": "draft",
+  "origin": "project design"
+}
