@@ -153,7 +153,7 @@
 
 - 和好、目击与陪伴（`quarrel_makeup`、`learned_holder`、`company_visit`）：已接入待试玩。和好与普通问候共用一次掷骰，优先在向外扩展 10 格的范围内寻找看得见的和好对象，普通问候跳过仍记得的吵架对象。陪伴按同伴当前位置找站位，到位后相向，已起步的访问可继续通过会车处，会车外连续受阻 40 刻放弃。`quarrel_makeup`、`company_visit` 在 b6e3b1a208 各通过 1/1，已删 `smoke_known.json` #31、#33；`learned_holder` 补齐两轮点击前旁观者朝向（原布景在 46 刻自由游荡后背向持用者，仅听见未看见），在 `wp-learned-holder-widow` 通过 1/1。
 
-- 争抢后的物品与游玩（`doll_contest`、`toy_contest`）：已接入待试玩。`KeepsakeGoal` 与 `TreasureLife` 在口叼取放动作（`picking`/`placing`）期间拒绝非紧急打断（仍即时响应危险与家规抓包），`PlayWant.bodyReady` 排除正叼布偶者以防途中掉偶；`PlayLife` 进场遇非游玩同伴挡路时先请让行并给足退让窗口，再判不可达；`toy_contest` 改配带顶窝棚以防流浪搭窝抢路；两个场景验证器同步补齐「布偶床边落位 `set_down`」与「滑梯完整滑完 `completed=true`」实际收尾核对（`wp-contest-finish`：`toy_contest`/`doll_contest`/`doll_carry_interrupt`/`park_slide` 各 1/1）。
+- 争抢后的物品与游玩（`doll_contest`、`toy_contest`）：已接入待试玩。叼取和放下布偶、宝物时，普通分心等动作结束，危险和急需仍可打断，家规抓包仍可打断布偶动作。水中放不下的宝物仍留在嘴里，移到新的干地后再放下。叼布偶途中不开始游玩。游具进场受阻时请挡路的非游玩同伴让行，等重新寻路，持续受阻则放弃。`toy_contest` 配带顶窝棚，避免流浪搭窝挡路。验证器核对两名胜者叼起各自争到的布偶并在床边实际落位，以及滑梯胜者在赢得的首场游玩中滑完一轮。
 
 - 长语音与短争抢的衔接：未做。静态审查发现，部分种族的长语音在两轮噗咕中可能占满取食前的时间，或使抱怨句超过动作时长。需用最长语音验证，不为说话拖延正常进食。
 

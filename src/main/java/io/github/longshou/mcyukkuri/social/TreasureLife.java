@@ -151,11 +151,14 @@ public final class TreasureLife extends Goal implements MotorOwner {
         return "held=" + count() + " eligible=" + eligible() + " home=" + (homePos() != null) + " scan=" + scanWait + " cooldown=" + cooldown
                 + " carrying=" + !carried().isEmpty() + " target=" + (target != null);
     }
+    private boolean mustStop() {
+        return BehaviorContinuity.emergency(entity) || entity.life().isSleeping() || entity.life().hasUrgentNeed();
+    }
+
     private boolean eligible() {
-        return entity.isAlive() && !entity.inert() && !entity.isPanicking() && !entity.isCommandPlaying()
-                && !entity.profile().houseBody() && !entity.pet().isPet() && !entity.life().isSleeping() && !entity.life().hasUrgentNeed()
+        return !mustStop() && !entity.inert() && !entity.profile().houseBody() && !entity.pet().isPet()
                 && !entity.operations().active() && !entity.groupInteraction().active() && !entity.dailyLife().active()
-                && !entity.playLife().active() && !entity.family().active() && !entity.isInWaterOrBubble()
+                && !entity.playLife().active() && !entity.family().active()
                 && !WildEvents.reserved(entity) && entity.life().activity().equals(Behaviors.IDLE);
     }
     private BlockPos homePos() {
@@ -167,6 +170,9 @@ public final class TreasureLife extends Goal implements MotorOwner {
     public void clock() {
         if (entity.level().isClientSide) return;
         if (cooldown > 0) cooldown--;
+        // Water can refuse a drop. On dry ground an urgent need still prevents the treasure goal from starting.
+        if (!picking && !placing && !carried().isEmpty() && entity.onGround() && !entity.isInWaterOrBubble()
+                && (blockedDropAt != null || mustStop())) releaseFind();
         if (entity.expedition().seeking()) scanWait = Math.min(scanWait, 10);
         if (scanWait > 0) scanWait--;
         if (missedAt != null && Senses.awake(entity) && Senses.sees(entity, Vec3.atCenterOf(missedAt), (BlockPos) null, null)) discovered();
@@ -180,7 +186,7 @@ public final class TreasureLife extends Goal implements MotorOwner {
     }
 
     @Override public boolean canUse() {
-        if (!carried().isEmpty()) return eligible() && !entity.blockPosition().equals(blockedDropAt);
+        if (!carried().isEmpty()) return blockedDropAt == null && eligible();
         boolean looking = entity.expedition().seeking();
         if (entity.expedition().active() ? !looking : !entity.family().adult()) return false;
         if (scanWait > 0 || !eligible() || !mouthFree()
@@ -225,14 +231,14 @@ public final class TreasureLife extends Goal implements MotorOwner {
     /** This individual is walking to this loose piece right now; a resident's tidy-up leaves it to them. */
     public boolean hunting(ItemEntity piece) { return target == piece; }
 
-    @Override public boolean isInterruptable() { return BehaviorContinuity.emergency(entity) || !(picking || placing); }
+    @Override public boolean isInterruptable() { return !(picking || placing) || mustStop(); }
     @Override public void start() { closestHome = Double.POSITIVE_INFINITY; }
 
     @Override public boolean canContinueToUse() {
-        if (!entity.isAlive() || entity.isPanicking() || entity.life().isSleeping()) return false;
+        if (mustStop()) return false;
         if (placing || picking) return true;
         if (elapsed > 400) return false;
-        return !carried().isEmpty() && !entity.blockPosition().equals(blockedDropAt) || target != null && target.isAlive()
+        return !carried().isEmpty() && blockedDropAt == null || target != null && target.isAlive()
                 && (treasure(target.getItem()) || JunkHeadwear.isItem(target.getItem()) && wantsJunk());
     }
     @Override public boolean requiresUpdateEveryTick() { return true; }
@@ -256,7 +262,6 @@ public final class TreasureLife extends Goal implements MotorOwner {
             return;
         }
         var carried = carried();
-        if (!carried.isEmpty() && blockedDropAt != null) { stop(); return; }
         if (carried.isEmpty()) {
             if (target == null) return;
             if (announce) {
@@ -471,6 +476,11 @@ public final class TreasureLife extends Goal implements MotorOwner {
         placing = false;
         placeAction = null;
         spot = null; aim = null; standIdx = 0;
+        releaseFind();
+        target = null; elapsed = 0; SurfaceApproach.stopWalking(entity);
+    }
+
+    private void releaseFind() {
         // A find that could not be taken home is put down where the individual stands, never destroyed.
         if (!carried().isEmpty() && entity.isAlive() && !entity.level().isClientSide && !entity.blockPosition().equals(blockedDropAt)) {
             if (entity.component(YukkuriComponents.MOUTH).releaseItems(Purpose.FIND, 40)) {
@@ -479,7 +489,6 @@ public final class TreasureLife extends Goal implements MotorOwner {
             }
             else blockedDropAt = entity.blockPosition();
         }
-        target = null; elapsed = 0; SurfaceApproach.stopWalking(entity);
     }
 
     /** A player sneaking in reaches into the nest and takes every treasure lying there. Returns how many were taken. */

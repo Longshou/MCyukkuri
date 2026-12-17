@@ -2015,7 +2015,7 @@ _toy_c = _uuid_text('toy_contest', 'c')
 _toy_d = _uuid_text('toy_contest', 'd')
 
 
-def _won_station_played(log, winner, verdict_at=None):
+def _won_station_played(log, winner, verdict_at=None, *, finish_slide=False):
     """Check the winner's first session after each applicable win against the won station's kind and position."""
     actor = rf'\[play\][^\n]* uuid={winner} t=(\d+) [^\n]*'
     wins = list(re.finditer(actor + r'contested station won kind=(\w+) at=([^\n]+?) rival=', log))
@@ -2024,11 +2024,18 @@ def _won_station_played(log, winner, verdict_at=None):
         if not wins:
             return 'the contest winner logged no won station at the verdict'
     for won in wins:
-        first = re.search(actor + r'facility session started kind=(\w+) at=([^\n]+?) energy=', log[won.end():])
+        after = log[won.end():]
+        first = re.search(actor + r'facility session started kind=(\w+) at=([^\n]+?) energy=', after)
         if not first:
             return f'the winner did not start playing after winning {won[2]} at {won[3]}'
         if (first[2], first[3]) != (won[2], won[3]):
             return f'the winner played {first[2]} at {first[3]} after winning {won[2]} at {won[3]}'
+        if finish_slide:
+            if first[2] != 'SLIDE' or int(first[1]) <= int(won[1]):
+                return 'the slide contest winner did not start playing after the verdict'
+            end = re.search(actor + r'facility session ended kind=(\w+) at=([^\n]+?) completed=(\w+)', after[first.end():])
+            if not end or (end[2], end[3], end[4]) != ('SLIDE', first[3], 'true'):
+                return 'the slide contest winner did not finish a full round in the won session'
 
 
 def _verify_toy_contest(log):
@@ -2056,11 +2063,7 @@ def _verify_toy_contest(log):
     if error:
         return error
     _, slide_at, slide_won, slide_lost = facts
-    if not [t for t in re.findall(rf'\[play\][^\n]* uuid={slide_won} t=(\d+) [^\n]*facility session started kind=SLIDE', log) if int(t) > slide_at]:
-        return 'the slide contest winner did not start playing after the verdict'
-    if not [t for t in re.findall(rf'\[play\][^\n]* uuid={slide_won} t=(\d+) [^\n]*facility session ended kind=SLIDE [^\n]*completed=true\b', log) if int(t) > slide_at]:
-        return 'the slide contest winner did not finish a full slide round after the verdict'
-    error = _won_station_played(log, slide_won, slide_at)
+    error = _won_station_played(log, slide_won, slide_at, finish_slide=True)
     if error:
         return error
     if not re.search(rf'\[play\][^\n]* uuid={slide_lost} [^\n]*contested station yielded [^\n]*rival={slide_won}\b', log):
@@ -2073,7 +2076,7 @@ add('toy_contest', 'park', '两个无聊的成油争一个游具', '两个无聊
     '胆小的抱怨着让开。',
     '约 1 分半钟', [
         # Covered nests keep the four actors housed so vagrant nest construction does not pull winners off the approach lawn.
-        *shed(-5, -8, half=1), *shed(-1, -8, half=1), *shed(6, -16, half=1), *shed(11, -17, half=1),
+        *shed(-5, -8, half=1), *shed(-1, -8, half=1), *shed(7, -16, half=1), *shed(11, -17, half=1),
         street_trial('toy_contest', 'marisa', -.7, -3, 'a', boldness=85, intelligence=70, adult_scale=.9, nutrition=95, energy=100, yaw=0,
                      label='甲', lead=True, extra='YukkuriDailyLife:{Boredom:98,Affection:20}'),
         street_trial('toy_contest', 'marisa', .7, -3, 'b', boldness=85, intelligence=70, adult_scale=.9, nutrition=95, energy=96, yaw=0,
@@ -2085,7 +2088,7 @@ add('toy_contest', 'park', '两个无聊的成油争一个游具', '两个无聊
         street_trial('toy_contest', 'marisa', 9, -9, 'd', boldness=10, friendliness=30, intelligence=70, adult_scale=.9,
                      nutrition=90, energy=90, yaw=0, label='丁',
                      extra='YukkuriDailyLife:{Boredom:70}'),
-    ], at_spawn=[home('a', -5, -8), home('b', -1, -8), home('c', 6, -16), home('d', 11, -17)],
+    ], at_spawn=[home('a', -5, -8), home('b', -1, -8), home('c', 7, -16), home('d', 11, -17)],
     env=DAY, spot='trampoline', vantage=(6, 6, 180, 18), protagonists=['a', 'b'],
     reads=[('读甲', f'yukkuri status {sel("a")} raw'), ('读乙', f'yukkuri status {sel("b")} raw'),
            ('读丙', f'yukkuri status {sel("c")} raw'), ('读丁', f'yukkuri status {sel("d")} raw')],
@@ -2106,12 +2109,23 @@ def _verify_doll_contest(log):
         error, facts = _contest_core(log, 'doll', level, pair=pair)
         if error:
             return f'the {label} doll contest: {error}'
-        _, _, won, lost = facts
-        for who, victory in ((won, 'true'), (lost, 'false')):
-            if not re.search(rf'\[keepsake\][^\n]*uuid={who} [^\n]*contested doll=[\w-]+ won={victory} rival=', log):
+        _, verdict_at, won, lost = facts
+        doll = None
+        for who, victory, rival in ((won, 'true', lost), (lost, 'false', won)):
+            result = re.search(rf'\[keepsake\][^\n]*uuid={who} t={verdict_at} [^\n]*contested doll=([\w-]+) won={victory} rival={rival}\b', log)
+            if not result or doll and result[1] != doll:
                 return f'{who} did not settle the {label} doll contest as won={victory}'
-        if not re.search(rf'\[keepsake\][^\n]*uuid={won} [^\n]*beat=set_down [^\n]*where=bed\b', log):
+            doll = result[1]
+        beats = (m for m in _KEEPSAKE_BEAT_RE.finditer(log) if m[1] == won and int(m[2]) > verdict_at
+                 and m[3] in ('pick_up', 'set_down'))
+        pick, drop = next(beats, None), next(beats, None)
+        if not pick or pick[3] != 'pick_up' or f'doll={doll}' not in pick[8]:
+            return f'the {label} winner did not pick up the contested doll'
+        if not drop or drop[3] != 'set_down' or drop[6] != 'bed':
             return f'the {label} doll contest winner {won} did not finish setting the doll down beside its bed'
+        problem = _keepsake_set_down_problem(drop[8])
+        if problem:
+            return f'the {label} doll contest: {problem}'
 
 
 add('doll_contest', 'park', '两对成油争两只无主布偶', '两对成油争两只无主布偶',

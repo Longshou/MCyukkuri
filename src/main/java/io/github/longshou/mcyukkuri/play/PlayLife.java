@@ -27,7 +27,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /** Interruptible physical routes driven by {@link PlayWant} and {@link PlayMotion}. No route teleports or advances unloaded. */
@@ -834,9 +833,7 @@ public final class PlayLife {
             rel = waypoint - interiorAt;
             distance = target.subtract(entity.position()).horizontalDistance();
         }
-        if (entity.horizontalCollision || entity.motor().contact.pushedThisTick(entity.level().getGameTime()) || stalled >= 5) {
-            askToYield(target);
-        }
+        boolean crowded = entity.horizontalCollision || entity.motor().contact.pushedThisTick(entity.level().getGameTime()) || stalled >= 5;
         // Approach phase (up to the standoff in front of the mouth): walk via ground navigation around the shell, giving the
         // escorting owner's body a berth (ground navigation plans round yukkuri bodies only). The mouth and the interior are the body's
         // own gait below, which turns first and steps up a lip. Progress is measured by actual displacement so curving round a
@@ -848,25 +845,20 @@ public final class PlayLife {
             } else {
                 ++stalled;
             }
+            boolean wasBlocked = SurfaceApproach.lastResult(entity, target) == SurfaceApproach.Result.BLOCKED;
             var res = SurfaceApproach.walkResult(entity, target, routeAroundOwner(target), 1.0);
-            int approachLimit = BodyAbility.of(entity).walkSpeed() < 0.06 ? 50 : APPROACH_STALL_TICKS;
-            if (res == SurfaceApproach.Result.BLOCKED) {
-                // A non-playing peer standing on the approach lane or standoff gets a chance to step aside before the facility is refused.
-                boolean peerInWay = askToYield(target);
-                if (!peerInWay || stalled > Math.max(approachLimit, 50)) {
-                    rememberSkip(refusedAt, facility.getBlockPos());
-                    stopReason = "unreachable";
-                    stop();
-                }
-                return;
-            }
-            if (stalled > approachLimit) {
+            boolean blocked = res == SurfaceApproach.Result.BLOCKED;
+            boolean peerInWay = (blocked || crowded) && askToYield(target);
+            // SurfaceApproach caches a refusal while the peer steps aside. Allow its replan even after the lane clears.
+            int approachLimit = blocked || BodyAbility.of(entity).walkSpeed() < 0.06 ? 50 : APPROACH_STALL_TICKS;
+            if (blocked && !wasBlocked && !peerInWay || stalled > approachLimit) {
                 rememberSkip(refusedAt, facility.getBlockPos());
                 stopReason = "unreachable";
                 stop();
             }
             return;
         }
+        if (crowded) askToYield(target);
         if (distance < lastDistance - .015) { stalled = 0; lastDistance = distance; }
         else ++stalled;
         // Interior phase (from the mouth through the authored facility route): turn first and drive with body gait.
@@ -948,15 +940,15 @@ public final class PlayLife {
 
     /** Pushing against a non-playing body on or beside the facility: ask it to step aside so the route stays clear. */
     private boolean askToYield(Vec3 target) {
-        var line = target.subtract(entity.position()).multiply(1, 0, 1);
-        var ahead = line.lengthSqr() < 1e-6
-                ? entity.getBoundingBox().inflate(.5, .25, .5)
-                : entity.getBoundingBox().expandTowards(line.normalize().scale(.9)).inflate(.35, .25, .35);
-        var atTarget = new AABB(target.x - .7, target.y - .25, target.z - .7, target.x + .7, target.y + 1.0, target.z + .7);
+        var line = target.subtract(entity.position());
+        if (line.horizontalDistanceSqr() < 1e-6) return false;
+        var ahead = entity.getBoundingBox().expandTowards(line.normalize().scale(.9)).inflate(.35, .25, .35);
+        var atTarget = entity.getBoundingBox().move(line).inflate(SurfaceApproach.BODY_CLEARANCE);
         boolean peerInWay = false;
         for (var other : entity.level().getEntitiesOfClass(YukkuriEntity.class, ahead.minmax(atTarget),
-                o -> o != entity && !o.playLife().active()
-                        && (o.getBoundingBox().intersects(ahead) || o.getBoundingBox().intersects(atTarget)))) {
+                o -> o != entity && o.isAlive() && !o.playLife().active()
+                        && (o.getBoundingBox().intersects(ahead) || o.getBoundingBox().intersects(atTarget))
+                        && SurfaceApproach.crossesBody(entity, entity.position(), target, o.getBoundingBox()))) {
             peerInWay = true;
             YukkuriGroundNavigation.giveWay(other, entity, target);
         }

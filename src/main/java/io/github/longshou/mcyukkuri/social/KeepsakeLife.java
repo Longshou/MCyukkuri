@@ -673,11 +673,11 @@ public final class KeepsakeLife implements MotorOwner {
             if (entity.motor().owner() == this && entity.motor().current() != null) return;
             picking = false;
             if (!carried().isEmpty()) {
-                target = null;
                 elapsed = 0;
                 carryTicks = 0;
                 carryLogged = false;
-                emitBeat("pick_up", "happy", "mine", "mouth", PICK_FACE_TICKS, "");
+                emitBeat("pick_up", "happy", "mine", "mouth", PICK_FACE_TICKS, "doll=" + target.getUUID());
+                target = null;
                 entity.mind().feeling().resolve(EmotionEvent.TREASURE_STOLEN); // the doll it was robbed of is back in its mouth
                 return;
             }
@@ -766,7 +766,9 @@ public final class KeepsakeLife implements MotorOwner {
         if (placing) {
             if (entity.motor().owner() == this && entity.motor().current() != null) return;
             placing = false;
-            if (carried().isEmpty()) {
+            // An alarm or theft can empty the mouth before the clip releases the doll.
+            Entity drop = placeAction.released();
+            if (drop != null) {
                 if (!carryLogged) {
                     carryLogged = true;
                     emitBeat("carry", carryFace(), "none", "mouth", 0, "");
@@ -774,7 +776,6 @@ public final class KeepsakeLife implements MotorOwner {
                 String face = entity.life().personality().attachment() >= 60 ? "satisfied" : "closed_smile";
                 String line = entity.family().stage() == FamilyLife.Stage.BABY ? "toy" : "thing_san";
                 // The evidence is the item that actually left her mouth: its own spot decides the rim distance and the hollow.
-                Entity drop = placeAction.released();
                 double rimDist = Keepsakes.rimDistance(drop.position(), bed.getBlockPos(), NestDoorway.shape(bed).reach(), bed.centre());
                 boolean hollow = NestDoorway.at(entity, drop.position()) != null;
                 String detail = String.format(Locale.ROOT, "item=%s at=%s bed=%s bedDist=%.2f hollow=%s",
