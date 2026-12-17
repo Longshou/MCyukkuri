@@ -1656,16 +1656,16 @@ add('storm_cower', 'weather', '雷暴：胆小的缩成一团，淋雨的跑进�
 
 def _explorers(scene):
     # The party is small juvenile (子油) Marisas only, the captain too; subadults no longer set out. The timid one stays home as a small
-    # child beside the mother, inside the den. The two explorers are not hers: a small child whose mother is out of sight is judged lost at once,
-    # which would be the scene's main event.
+    # child beside the mother, inside the den.
     stage = 'child'
     # The family lives in the den: the captain and her sibling scout stand just outside its door (the doorway faces the trail), the mother
     # is inside beside her sleeping baby. The dangerous walk's pair stands in the open as before.
     cx, cz = (-19, 2) if scene == 'marisa_explore' else (-12, 1)
+    mother = kin_of(Mother=uid(scene, 'parent')) if scene == 'marisa_explore' else ''
     return [yk('marisa', cx, cz, 'captain', uuid=uid(scene, 'captain'), lead=True, label='队长', yaw=-90, stage=stage,
-               boldness=85, intelligence=75,
+               boldness=85, intelligence=75, kin=mother,
                self_control=92, extra='YukkuriDailyLife:{Boredom:98,Affection:10}', **pair_ready()),
-            yk('marisa', cx + 2 if scene == 'marisa_explore' else cx + 1, 2 if scene == 'marisa_explore' else 0, 'scout', uuid=uid(scene, 'scout'), label='好奇的魔理沙', yaw=90, stage=stage,
+            yk('marisa', cx + 2 if scene == 'marisa_explore' else cx + 1, 2 if scene == 'marisa_explore' else 0, 'scout', kin=mother, uuid=uid(scene, 'scout'), label='好奇的魔理沙', yaw=90, stage=stage,
                boldness=75, intelligence=80, self_control=92, **pair_ready())]
 
 
