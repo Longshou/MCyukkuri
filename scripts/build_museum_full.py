@@ -403,7 +403,7 @@ def build_pack(world):
         # A scene that must open on a start already under way (a body sitting, resting) tags that body scn_free, so it keeps its AI through the countdown.
         # The release selects by tag, not by box: a held body that physics pushed out of the box is still released.
         held = f'@e[type=!player,tag=!scn_free,x={bx1},y={by1},z={bz1},dx={bx2 - bx1},dy={by2 - by1},dz={bz2 - bz1}]'
-        release = []
+        release = [f'execute positioned {ax}.0 {FEET} {az}.0 run {line}' for line in s.release_lines]
         if s.late:
             release.append(f'schedule function {NS}:scn/{s.id}_late 40t replace')
         for windows, base, phase in ((random_tick_windows, 'random_ticks', 'start'), (spawn_windows, 'spawning', 'start')):

@@ -714,5 +714,13 @@ class TeaseMovesStandApart(unittest.TestCase):
         self.assertIn('outside 1..5', error)
 
 
+class MarisaSumoSetup(unittest.TestCase):
+    def test_marisa_sumo_runs_at_hold_release_before_pairs_wander_apart(self):
+        scene = next(s for s in S if s.id == 'marisa_sumo')
+        self.assertEqual(len(scene.release_lines), 3)
+        self.assertTrue(all(line.startswith('yukkuri scenario sumo ') for line in scene.release_lines))
+        self.assertFalse(any(isinstance(line, str) and line.startswith('yukkuri scenario sumo ') for line in scene.late))
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)

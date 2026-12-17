@@ -35,8 +35,9 @@ CHILDHOOD_HOPPING = 'Version:2,Newborn:1b,Landed:1b,FirstMealDone:1b,FirstToilet
 OWNED = 'NeoForgeData.HumanCommerce'
 # A subadult in the fixed age interval, ready to live independently.
 TEEN_FAMILY = ('Version:2,Initialized:1b,Stage:"JUVENILE",Age:276000L,Nourishment:276000L,Maturity:336000L,Lifespan:1056000L,AdultScale:1f,Scale:0.72f')
-LATE_COMMANDS = ('yukkuri scenario home', 'yukkuri scenario twigs', 'yukkuri scenario birth', 'yukkuri scenario eggs', 'yukkuri scenario afloat',
-                 'yukkuri scenario sumo')
+LATE_COMMANDS = ('yukkuri scenario home', 'yukkuri scenario twigs', 'yukkuri scenario birth', 'yukkuri scenario eggs', 'yukkuri scenario afloat')
+# Commands that only need the summoned bodies already grounded: run immediately on start-hold release before free roam separates pairs.
+RELEASE_COMMANDS = ('yukkuri scenario sumo',)
 PENDING = '修复中'     # a scenario whose helper behaviour is not wired in yet: the sign says so, the button and terrain stay
 # A rider crushed into a block is never a pond outcome: whichever scene has a young on a hat brim, its smoke window forbids the death.
 _POND_SMOKE_FORBID = r'\[body\][^\n]* death settled [^\n]*cause=inWall\b'
@@ -62,10 +63,13 @@ class Scenario:
         # settings that need the individuals to stand on the ground (a conception, a boat, a landing-dependent survey) run two seconds after the start hold is released;
         # `at_spawn` is only for commands that need no grounded body (a home works on a just-summoned one)
         deferred = [i for i, line in enumerate(self.lines) if line.startswith(LATE_COMMANDS)]
+        on_release = [i for i, line in enumerate(self.lines) if line.startswith(RELEASE_COMMANDS)]
         self.late_lines = [self.lines[i] for i in deferred]
+        self.release_lines = [self.lines[i] for i in on_release]
         # ``at_spawn``: commands run in the same tick as the summons, so the setting is in force before the first plan
         # (a home a scene gives its bodies, which would otherwise first head for the nearest free nest)
-        self.lines = [line for i, line in enumerate(self.lines) if i not in deferred] + surface_demo_lines(sid, at_spawn)
+        skip = set(deferred) | set(on_release)
+        self.lines = [line for i, line in enumerate(self.lines) if i not in skip] + surface_demo_lines(sid, at_spawn)
         f = BY_ID[field]
         self.anchor = f.spots[spot] if spot else f.anchor
         self.plot = f.plot_rect(*self.anchor)
