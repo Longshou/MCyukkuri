@@ -529,10 +529,8 @@ public final class AgitationLife {
         int climaxTick=phaseTicks-actLoopTicks;
         var beat=SukkiriTimeline.beatAt(climaxTick);
         if (beat != null) {
-            // The four climax gasps are timed to the clip (0, 30, 52, 70 ticks): each beat supersedes the previous breath and speaks without neighbour turn deferral.
-            if (!entity.quiet()) entity.interruptSpeech();
             GameplayLog.event(entity,"agitation","finale beat={} line={} admitted={} ticks={} climaxTick={}",
-                    beat.marker,beat.line,entity.speakCue(beat.line,null,2),phaseTicks,climaxTick);
+                    beat.marker,beat.line,entity.speakSynchronizedCue(beat.line),phaseTicks,climaxTick);
             if (beat == SukkiriTimeline.Beat.BUILD) target.speakCue("rapem_victim_climax");
             if (beat == SukkiriTimeline.Beat.RELEASE && entity.level() instanceof ServerLevel level) {
                 ReproductionEffects.release(level,entity,target);

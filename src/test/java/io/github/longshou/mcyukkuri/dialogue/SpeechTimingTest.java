@@ -29,6 +29,21 @@ class SpeechTimingTest {
         assertFalse(timing.admit(50, 40, 2, false));
     }
 
+    @Test void synchronizedBreathsShareTheClipButNeverCutAnUrgentCry() {
+        var timing = new SpeechTiming();
+        for (int tick : new int[] {0, 30, 52, 70}) {
+            assertTrue(SpeechMode.SYNCHRONIZED.canSpeak(timing, tick, 2, false));
+            timing.begin(tick, 45, 2);
+        }
+        assertFalse(SpeechMode.NORMAL.canSpeak(timing, 100, 2, false));
+        assertFalse(SpeechMode.DEFERRED.canSpeak(timing, 115, 2, false));
+        assertTrue(SpeechMode.SYNCHRONIZED.canSpeak(timing, 115, 2, false));
+        assertTrue(timing.admit(120, 45, 3, true));
+        assertFalse(SpeechMode.SYNCHRONIZED.canSpeak(timing, 120, 2, false));
+        assertFalse(SpeechMode.SYNCHRONIZED.canSpeak(timing, 164, 2, false));
+        assertEquals(165, timing.end());
+    }
+
     @Test void anUrgentLineOfAHigherPriorityBreaksIn() {
         var running = new SpeechTiming();
         assertTrue(running.admit(0, 100, 2, false));
