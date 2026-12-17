@@ -255,7 +255,7 @@ public final class Cannibalism extends Goal {
     private boolean eligibleForGuard(LivingEntity candidate, boolean dangerous, boolean boldRunningGuard) {
         if (!eligibleBase()) return false;
         var hurtBy = entity.getLastHurtByMob();
-        boolean fleeingOther = entity.isPanicking() && hurtBy != null && hurtBy != candidate;
+        boolean fleeingOther = entity.isPanicking() && (hurtBy != candidate || entity.isOnFire());
         return CannibalDrive.guardFlightAllows(dangerous, entity.isPanicking(), Pin.predatorHeld(entity) != null,
                 entity.body().healthRatio(), PeerDefense.FLEE_HEALTH, struckBy(candidate), struckByOther(candidate),
                 fleeingOther, boldRunningGuard);
@@ -1156,7 +1156,7 @@ public final class Cannibalism extends Goal {
         var target = targetEntity();
         var watched = watchedBody();
         var hurtBy = entity.getLastHurtByMob();
-        boolean fleeingOther = entity.isPanicking() && hurtBy != null && hurtBy != target;
+        boolean fleeingOther = entity.isPanicking() && (hurtBy != target || entity.isOnFire());
         if (wasRunning && (mode == Mode.HUNT || mode == Mode.GUARD) && target != null && target.isAlive()
                 && !fleeingOther && !struckByOther(target)
                 && (!combatFit() || mode == Mode.GUARD && "yielded".equals(guardEnd) && isDangerousEater(target))) {
