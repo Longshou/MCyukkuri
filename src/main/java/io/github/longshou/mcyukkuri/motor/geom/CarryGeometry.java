@@ -25,7 +25,7 @@ public final class CarryGeometry {
     /**
      * Peak model-unit height for {@link #transfer}: above the destination by the child's height, and when lifting a body off
      * the carrier's head ({@code fromHead}), clear of {@code bodyTop} even if a walk/idle squash dipped {@code fromY} slightly
-     * below the static body box top. Capped near a baby's height so the lift stays natural and fits under a one-block ceiling.
+     * below the static body box top. Only the extra lift is capped. Callers check ceiling clearance at the actual scale.
      */
     public static double transferHeight(double fromY, double toY, double childHeight, boolean fromHead, double bodyTop) {
         double base = Math.max(fromY, toY + childHeight);
