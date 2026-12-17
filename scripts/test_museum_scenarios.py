@@ -568,7 +568,7 @@ class TeaseMovesStandApart(unittest.TestCase):
 
     @staticmethod
     def _swat(pred, prey, damage='1.5', body_wound='dent/dent:1', up='0.29', plea=True, plea_tick=130, tumble=True,
-              attempts=2, supine=True, settle='recovered', watch='24', watch_face='open_smile'):
+              attempts=2, supine=True, settle='recovered', watch=None, watch_face='open_smile'):
         line = f'[predator] remilia #1 uuid={pred} t='
         slide_at = 138
         struggle_at = slide_at + 28
@@ -595,10 +595,9 @@ class TeaseMovesStandApart(unittest.TestCase):
                 + f'[body] reimu #2 uuid={prey} t=130 wound placed {body_wound} on side (points 0.0->{damage}, '
                   f'hit loss {damage}, health 8.5/10.0); wound=00000000-0000-0000-0000-000000000001 source=mob attacker={pred}\n'
                 + f'{line}130 swat impact prey=#2 uuid={prey} accepted=true damage={damage} wound=blunt health=10.0 -> 8.5 '
-                  f'alive=true toss=0.62 toss_up={up} distance=0.8\n'
-                + ((f'{line}145 play swat watch begin prey={prey} ticks={watch}\n'
-                    + f'{line}148 beat=predator_chase face={watch_face} line=none boldness=90\n')
-                   if watch is not None else '')
+                  f'alive=true toss=0.62 toss_up={up} distance=0.8 knocked=true\n'
+                + (f'{line}145 play swat watch begin prey={prey} ticks={watch}\n' if watch is not None else '')
+                + f'{line}148 beat=predator_chase face={watch_face} line=none boldness=90\n'
                 + knockdown)
 
     def test_the_light_low_nip_passes(self):
@@ -662,13 +661,10 @@ class TeaseMovesStandApart(unittest.TestCase):
     def test_deliberate_swat_without_knock_tumble_is_rejected(self):
         self.assertIn('knock-tumble', _verify_tease_swat(self._lanes('pred_tease_swat', lambda p, q: self._swat(p, q, tumble=False))))
 
-    def test_deliberate_swat_without_watch_is_rejected(self):
-        self.assertIn('watch beat', _verify_tease_swat(self._lanes('pred_tease_swat', lambda p, q: self._swat(p, q, watch=None))))
+    def test_deliberate_swat_watch_hover_is_rejected(self):
+        self.assertIn('dumb swat watch', _verify_tease_swat(self._lanes('pred_tease_swat', lambda p, q: self._swat(p, q, watch='32'))))
 
-    def test_deliberate_short_swat_watch_is_rejected(self):
-        self.assertIn('24..48', _verify_tease_swat(self._lanes('pred_tease_swat', lambda p, q: self._swat(p, q, watch='10'))))
-
-    def test_deliberate_swat_watch_on_the_bite_face_is_rejected(self):
+    def test_deliberate_swat_pullout_on_the_bite_face_is_rejected(self):
         self.assertIn('amused play face', _verify_tease_swat(self._lanes('pred_tease_swat', lambda p, q: self._swat(p, q, watch_face='biting'))))
 
     def test_deliberate_swat_without_supine_slide_is_rejected(self):

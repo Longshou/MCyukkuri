@@ -6,6 +6,7 @@ import io.github.longshou.mcyukkuri.family.GrowthSize;
 import io.github.longshou.mcyukkuri.motor.geom.AbilityMath;
 import io.github.longshou.mcyukkuri.motor.geom.ArcSolver;
 import io.github.longshou.mcyukkuri.motor.geom.Ballistic;
+import io.github.longshou.mcyukkuri.motor.geom.BodyRollMath;
 import io.github.longshou.mcyukkuri.motor.geom.Gait;
 import java.util.Locale;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -146,12 +147,14 @@ public record BodyAbility(boolean canJump, double hopHeight, double hopReach, do
                 ? ability.walkSpeed() * ability.scale() * ability.grip() * body.species().traits().might() : 0;
     }
 
+    private static double bodyMass(YukkuriEntity body) {
+        return body.getBbWidth() * body.getBbWidth() * body.getBbHeight();
+    }
+
     /** The horizontal step a shove from {@code body} leaves on {@code peer}: the shover's own pace lifted by its
      *  mass ratio to the peer (half to twice) and its species' might, so a light prey skids further than a heavy one. */
     public static double shoveSpeed(YukkuriEntity body, YukkuriEntity peer) {
-        double mass = body.getBbWidth() * body.getBbWidth() * body.getBbHeight();
-        double peerMass = peer.getBbWidth() * peer.getBbWidth() * peer.getBbHeight();
-        double ratio = Math.clamp(mass / Math.max(1E-6, peerMass), .5, 2);
+        double ratio = Math.clamp(bodyMass(body) / Math.max(1E-6, bodyMass(peer)), .5, 2);
         return of(body).walkSpeed() * (5 + 3 * ratio) * body.species().traits().might();
     }
 
@@ -159,10 +162,21 @@ public record BodyAbility(boolean canJump, double hopHeight, double hopReach, do
      *  half a block, higher the lighter the peer is against {@code body} (the same half-to-twice mass ratio as
      *  {@link #shoveSpeed}) and the mightier {@code body}'s species; visibly airborne, always far under the 3-block fall line. */
     public static double tossLift(YukkuriEntity body, YukkuriEntity peer) {
-        double mass = body.getBbWidth() * body.getBbWidth() * body.getBbHeight();
-        double peerMass = peer.getBbWidth() * peer.getBbWidth() * peer.getBbHeight();
-        double ratio = Math.clamp(mass / Math.max(1E-6, peerMass), .5, 2);
+        double ratio = Math.clamp(bodyMass(body) / Math.max(1E-6, bodyMass(peer)), .5, 2);
         return Ballistic.launchFor((.25 + .25 * (ratio - .5) / 1.5) * body.species().traits().might());
+    }
+
+    /** Probability {@code [0, 1]} that a wing swat from {@code hunter} flips {@code target} supine (size-gap gated:
+     *  similar-sized adults stay on their feet with a blunt shove; much smaller prey tumble onto their back). */
+    public static double swatKnockdownChance(YukkuriEntity hunter, YukkuriEntity target) {
+        return BodyRollMath.swatKnockdownChance(bodyMass(hunter), bodyMass(target),
+                hunter.species().traits().might(), target.species().traits().might(), target.body().healthRatio());
+    }
+
+    /** Whether a wing swat from {@code hunter} knocks {@code target} supine for a draw {@code roll} in {@code [0, 1)}. */
+    public static boolean swatKnocksDown(YukkuriEntity hunter, YukkuriEntity target, double roll) {
+        double chance = swatKnockdownChance(hunter, target);
+        return chance > 0 && roll < chance;
     }
 
     /** Holding a body scales Walk and Swim by {@code 1 - .5 * heldWidth / carrierWidth}. */

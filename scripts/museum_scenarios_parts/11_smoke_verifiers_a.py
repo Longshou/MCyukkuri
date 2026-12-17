@@ -920,9 +920,9 @@ _smoke('sacrifice_carry', 1800, [*_SACRIFICE_FLIGHT_OPEN, r'\[family\][^\n]*carr
                                  rf'\[threat\][^\n]*uuid={_uuid_text("sacrifice_carry", "parent")} [^\n]*family alarm settled\b'],
        forbid=[*_SACRIFICE_FLIGHT_FORBID, rf'\[predator\] remilia [^\n]*(?:prey bite|combat strike) target=#\d+ uuid={_CARRY_FAMILY}\b',
                r'\[predator\] remilia [^\n]* play nip n='])
-# hide: the hunter flies in from 34 blocks; the mother's alarm takes the family into the fern patch before it arrives, the baby lies covered
-# there (sunk 5.7 times deeper than full cover), the hunter comes within a few blocks of it for some seconds and never makes it out
-# (no covered pick of the baby), and the mother settles the family alarm once the danger has left her senses.
+# hide: the hunter starts 15 blocks east (inside the mother's 16-block sight); the mother's immediate alarm takes the family into the fern patch
+# right behind them before it arrives, the baby lies covered there (sunk 5.7 times deeper than full cover), the hunter searches within 8 blocks of it
+# for at least 3 s and never makes it out (no covered pick of the baby), and same-sized adults are never knocked supine by a swat.
 _HIDE_PARENT, _HIDE_BABY = _uuid_text('sacrifice_hide', 'parent'), _uuid_text('sacrifice_hide', 'baby')
 
 
@@ -957,7 +957,8 @@ _smoke('sacrifice_hide', 2400, [*_SACRIFICE_FLIGHT_OPEN, r'\[family\][^\n]*carry
                                 r'\[family\][^\n]*carry flight bound end reason=(?:hid_out|found|danger_gone) leg=HIDE\b',
                                 r'\[predator\] remilia [^\n]* search begun spot='],
        forbid=[*_SACRIFICE_FLIGHT_FORBID,
-               rf'\[predator\] remilia [^\n]* prey selected target={_HIDE_BABY} [^\n]* covered=true'])
+               rf'\[predator\] remilia [^\n]* prey selected target={_HIDE_BABY} [^\n]* covered=true',
+               rf'\[motor\][^\n]*uuid={_HIDE_PARENT}\b[^\n]*body tumble started cause=predator_swat\b'])
 next(s for s in S if s.id == 'sacrifice_hide').smoke['verify'] = _hidden_baby_unfound
 # lure: once she has drawn the hunter onto herself she leads it away: no carry choice of hers runs again for that danger (round 2 fired
 # leaves-child calls and ran her back onto the child), and she never comes back within 1.5 blocks of the child while it chases her.

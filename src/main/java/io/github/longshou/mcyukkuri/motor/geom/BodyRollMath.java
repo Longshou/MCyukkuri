@@ -22,6 +22,11 @@ public final class BodyRollMath {
     private static final float AIR_SPIN_MAX = 26f;
     /** Supine attempts: the successful attempt plus at most four failed ones, so a knocked body always gets up. */
     public static final int KNOCKDOWN_MAX_ATTEMPTS = 5;
+    /** Effective mass*might ratio band for a wing swat to flip a prey off its feet: at or below the floor (similar-sized
+     *  adults) the swat only shoves horizontally; at or above the ceiling (e.g. adult vs child/baby) it always knocks down. */
+    public static final double SWAT_KNOCKDOWN_RATIO_MIN = 2.0;
+    public static final double SWAT_KNOCKDOWN_RATIO_FULL = 4.0;
+    private static final double SWAT_KNOCKDOWN_WOUND_LIFT = 0.20;
 
     private BodyRollMath() {}
 
@@ -94,6 +99,25 @@ public final class BodyRollMath {
         double mean = 4.0 * (1.0 - hardiness) + softness;
         double draw = Math.clamp(mean + (Math.clamp(roll, 0f, 1f) * 2.0 - 1.0), 0.0, KNOCKDOWN_MAX_ATTEMPTS - 1);
         return (int) Math.round(draw) + 1;
+    }
+
+    /**
+     * Probability {@code [0, 1]} that a wing swat knocks {@code target} off its feet into a supine tumble (user 12-18:
+     * only a clear size gap knocks a body down; non-swat hits never call knock-tumble). Uses the might-weighted mass
+     * ratio {@code (hunterMass * hunterMight) / (targetMass * targetMight)}: at or below
+     * {@link #SWAT_KNOCKDOWN_RATIO_MIN} (similar-sized adults, including a standard adult vs a 0.8 small adult) the
+     * chance is always {@code 0}; at or above {@link #SWAT_KNOCKDOWN_RATIO_FULL} (adult vs baby/child/young juvenile)
+     * it is always {@code 1}; between them it ramps linearly and is lifted slightly when the prey is already wounded.
+     */
+    public static double swatKnockdownChance(double hunterMass, double targetMass,
+                                             double hunterMight, double targetMight, double targetHealthRatio) {
+        if (hunterMass <= 0.0 || targetMass <= 0.0 || hunterMight <= 0.0 || targetMight <= 0.0) return 0.0;
+        double ratio = (hunterMass * hunterMight) / Math.max(1e-6, targetMass * targetMight);
+        if (ratio <= SWAT_KNOCKDOWN_RATIO_MIN) return 0.0;
+        if (ratio >= SWAT_KNOCKDOWN_RATIO_FULL) return 1.0;
+        double base = (ratio - SWAT_KNOCKDOWN_RATIO_MIN) / (SWAT_KNOCKDOWN_RATIO_FULL - SWAT_KNOCKDOWN_RATIO_MIN);
+        double wound = SWAT_KNOCKDOWN_WOUND_LIFT * (1.0 - Math.clamp(targetHealthRatio, 0.0, 1.0));
+        return Math.clamp(base + wound, 0.0, 1.0);
     }
 
     /** Soft-bun ground tumble roll step (degrees/tick), combining rolling and grass skid with a readable speed cap. */

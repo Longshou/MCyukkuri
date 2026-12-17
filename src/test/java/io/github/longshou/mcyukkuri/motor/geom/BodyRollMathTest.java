@@ -171,4 +171,34 @@ final class BodyRollMathTest {
         assertTrue(BodyRollMath.knockdownAttempts(0.9f, 1.0, 1.0, 1.0, 1.0, 1.0)
                 > BodyRollMath.knockdownAttempts(0.9f, 1.0, 1.0, 1.0, 0.0, 0.0));
     }
+
+    @Test
+    void swatKnockdownRequiresClearSizeGap() {
+        double adult = 0.72 * 0.72 * 0.74;
+        double smallAdult = adult * Math.pow(0.80, 3);  // ratio ~1.95
+        double teen = adult * Math.pow(0.72, 3);        // ratio ~2.68
+        double child = adult * Math.pow(0.40, 3);       // ratio ~15.6
+        double baby = adult * Math.pow(0.18, 3);        // ratio ~171.5
+        double deibu = adult * Math.pow(1.50, 3);
+
+        // Same-sized or close adults and larger targets are never knocked supine, even when badly hurt.
+        assertEquals(0.0, BodyRollMath.swatKnockdownChance(adult, adult, 1.0, 1.0, 1.0), 1e-9);
+        assertEquals(0.0, BodyRollMath.swatKnockdownChance(adult, adult, 1.0, 1.0, 0.05), 1e-9);
+        assertEquals(0.0, BodyRollMath.swatKnockdownChance(adult, smallAdult, 1.0, 1.0, 0.1), 1e-9);
+        assertEquals(0.0, BodyRollMath.swatKnockdownChance(adult, deibu, 1.0, 1.0, 0.1), 1e-9);
+
+        // Much smaller prey (child, baby) are always knocked down.
+        assertEquals(1.0, BodyRollMath.swatKnockdownChance(adult, child, 1.0, 1.0, 1.0), 1e-9);
+        assertEquals(1.0, BodyRollMath.swatKnockdownChance(adult, baby, 1.0, 1.0, 1.0), 1e-9);
+
+        // Intermediate size gap (e.g. adult vs older juvenile) falls smoothly inside (0, 1) and rises when wounded.
+        double healthyTeen = BodyRollMath.swatKnockdownChance(adult, teen, 1.0, 1.0, 1.0);
+        double hurtTeen = BodyRollMath.swatKnockdownChance(adult, teen, 1.0, 1.0, 0.2);
+        assertTrue(healthyTeen > 0.0 && healthyTeen < 1.0, "teen chance " + healthyTeen);
+        assertTrue(hurtTeen > healthyTeen && hurtTeen <= 1.0, "hurt " + hurtTeen + " <= healthy " + healthyTeen);
+
+        // Invalid non-positive inputs safely return 0.
+        assertEquals(0.0, BodyRollMath.swatKnockdownChance(0.0, child, 1.0, 1.0, 1.0), 1e-9);
+        assertEquals(0.0, BodyRollMath.swatKnockdownChance(adult, 0.0, 1.0, 1.0, 1.0), 1e-9);
+    }
 }

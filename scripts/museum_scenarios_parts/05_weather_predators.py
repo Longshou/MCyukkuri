@@ -887,17 +887,11 @@ def _verify_tease_swat(window):
             pleas = [int(t) for t in re.findall(rf'\[speech\] \S+ #\d+ uuid={prey} t=(\d+)\b[^\n]*? line event=hurt_plea ', window)]
             if not any(0 <= t - first <= 20 for t in pleas):
                 return f'The prey survived the blunt swat at t={first} without its own hurt_plea line within 20 ticks: {prey}'
-            watch = re.search(rf'\[predator\] \S+ #\d+ uuid={pred} t=(\d+)\b[^\n]*? play swat watch begin prey={prey} ticks=(\d+)\b', window)
-            if not watch:
-                return f'The swat was never followed by a watch beat on the struggling prey: {pred}'
-            watch_tick, watch_ticks = int(watch.group(1)), int(watch.group(2))
-            if not 0 <= watch_tick - first <= 40:
-                return f'The swat watch began {watch_tick - first} ticks after the impact, not at the end of its clip: {pred}'
-            if not 24 <= watch_ticks <= 48:
-                return f'A swat watch lingered {watch_ticks} ticks, outside its 24..48 band: {pred}'
+            if re.search(_line('predator', pred, r'play swat watch begin\b'), window):
+                return f'The predator still hovered in a dumb swat watch after swatting: {pred}'
             faces = _tease_chase_faces(window, pred)
-            if not any(int(t) >= watch_tick and face != 'biting' for t, face in faces):
-                return f'The watcher did not hold its amused play face over the struggling prey: {pred}'
+            if not any(int(t) >= first and face != 'biting' for t, face in faces):
+                return f'The hunter did not hold its amused play face while banking out after the swat: {pred}'
         for _acc, damage, alive, up in impacts:
             if float(damage) != 1.5:
                 return f'A swat hit for {damage}, not the blunt 1.5 blow: {pred}'
@@ -992,16 +986,16 @@ _SWAT_LANES = (('west', 'flandre', -18, -9, -34), ('east', 'remilia', 18, 9, -26
 add('pred_tease_swat', 'weather', '戏弄猎物：翅膀拍打', '戏弄猎物：翅膀拍打',
     '平坦旱地上两只不太饿、很凶、说做就做的捕食种，各盯住九格外一只慢爬的子油：西边猎物胆大、精力足、满血，东边猎物虚弱（半血）、犯困、胆小又黏人，'
     '所以被拍倒后按数值抽到的挣扎次数一少一多。首扑即按性格直选翅膀拍打：贴地从子油身侧平掠过去，先张开双翼高高扬起右翼，掠过时一翅扫下，'
-    '把子油拍得腾空翻开、留下钝伤而不是咬痕；拍中活猎物后自己沿原航线拉高飞出，随即停住转身，挂着玩闹的笑脸悬停看它仰躺滑行、挣扎再翻身站起，'
-    '猎物站起来后再赖着看一会儿才挑下一趟或离开；拍打比真咬轻，也可能把它拍死，死了当场吃掉。'
-    '读日志核对每只挑的果然是拍打、伤是钝伤、子油被拍得腾空、拍后停住回头看',
+    '把子油拍得腾空翻开、留下钝伤而不是咬痕（仅体型差距够大才击倒，同体型只会推开）；拍中后沿原航线顺势拉高、宽弧盘旋再扑，不再停在原地傻等猎物爬起；'
+    '拍打比真咬轻，也可能把它拍死，死了当场吃掉。'
+    '读日志核对每只挑的果然是拍打、伤是钝伤、子油被拍得腾空翻倒且捕食种不悬停傻等',
     '约 1–2 分钟', _move_lanes('pred_tease_swat', boldness=90, friendliness=20, self_control=20, nutrition=48,
                               prey_stats=_SWAT_PREY_STATS, lanes=_SWAT_LANES),
     env=DAY, spot='pred', vantage=(0, 14), protagonists=['west_prey', 'east_prey'], demo_ticks=520,
-    # The weak east prey takes the longest to get up (N 4..5): stop a short tail after it recovers so the predator's
-    # lingering watch and the prey's closing reaction are on screen, and the recording still holds only the first episode.
+    # The weak east prey takes longer to struggle up (N 4..5), so the predator may bank around and press again before it
+    # rises: stop a short tail after the east prey's knock-tumble settles (recovered, interrupted by the next pass, or killed).
     demo_stop=(rf'\[motor\] \S+ #\d+ uuid={_uuid_text("pred_tease_swat", "east_prey")} t=(\d+) '
-               r'[^\n]*body tumble settled cause=predator_swat reason=recovered ', 48),
+               r'[^\n]*body tumble settled cause=predator_swat reason=(?:recovered|interrupted|death) ', 60),
     # World-axis side-front tracks on each prey: the pair flies in toward the lens, the sideways wing sweep and the
     # knock onto its back read side-on from the front, and the hunter's low hover beside the struggling prey stays in frame.
     demo_tracks=(((0, (1.8, 0.95, 1.05), (-0.2, 0.35, -0.3)),),
