@@ -113,6 +113,9 @@ public final class PoseTap {
             envelope(row, uuid, entity.level().getGameTime(), entity.level().dimension().location().toString(), partial);
             row.addProperty("model", entity.assetId());
             row.addProperty("phase", entity.getBehaviorId());
+            var forward = origin(entity, partial).mul(new Matrix4f(start).invert()).mul(drawn).scale(1 / 16f)
+                    .transformDirection(new Vector3f(0, 0, -1));
+            row.addProperty("yaw", Math.toDegrees(Math.atan2(-forward.x, forward.z)));
             return;
         }
         if (!active()) return;
