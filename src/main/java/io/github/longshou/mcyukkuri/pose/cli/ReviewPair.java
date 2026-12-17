@@ -75,6 +75,8 @@ final class ReviewPair {
         double tangent=ContactStand.tangent(first.width(),second.width(),0,1);
         return switch(kind) {
             case "court-greet" -> free(0,PI,0,tangent*2,0,null);
+            // Face-comparison showcases: both bodies face the camera, the first one beside the second, on the left of a frontal camera.
+            case "side-by-side" -> free(-PI/2,0,0,ContactStand.tangent(first.width(),second.width(),1,0)*1.1,0,null);
             case "court-aside" -> free(PI/2*progress,PI*(1-progress),0,
                     interpolate(tangent*2,rubStand(0),progress),0,null);
             case "court-rear" -> free(PI/2*(1+progress),PI/2*(float)Math.sin(PI*progress),0,

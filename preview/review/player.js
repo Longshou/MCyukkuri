@@ -231,7 +231,9 @@ async function playEntry(data, entry) {
     const texture = actorTexture(actor);
     const focus = new THREE.Vector3();
 
-    let azimuth = .45, elevation = .15;
+    // Face-comparison showcases stand both bodies side by side facing the camera: look at them head-on at eye height.
+    const sideBySide = Boolean(entry.steps?.length) && entry.steps.every(step => step.stance === 'side-by-side');
+    let azimuth = sideBySide ? 0 : .45, elevation = sideBySide ? 0 : .15;
     let expression = 'auto', time = 0, elapsed = 0, lastTime, previous = performance.now();
     let playing = false, pending = false, dirty = true, revision = 0;
     async function drawFrame(seconds, elapsed, version) {
@@ -313,10 +315,10 @@ async function playEntry(data, entry) {
     const bounds = new THREE.Box3().setFromObject(mesh);
     for (const prop of [held, hat]) if (prop) bounds.expandByObject(prop.group);
     if (partner) bounds.expandByObject(partner.group);
-    const top = Math.max(bounds.max.y, emoteHeight + emoteSize);
+    const top = sideBySide ? bounds.max.y : Math.max(bounds.max.y, emoteHeight + emoteSize);
     const centerY = (bounds.min.y + top) / 2;
     bounds.getCenter(focus);
-    const span = Math.max((top - bounds.min.y) * .77, 4);
+    const span = Math.max((top - bounds.min.y) * (sideBySide ? .6 : .77), 4);
     const radius = Math.hypot(bounds.max.x - focus.x, bounds.max.z - focus.z);
     const zoom = $('zoom');
     function resize() {

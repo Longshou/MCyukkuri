@@ -160,7 +160,7 @@ LAST_HOLD = 3
 def emotion_regulation_showcase():
     """Package wp-emotion-p2 (user 12-16: 不会从极端情绪变成另一个极端情绪; bold and timid visibly differ): one page, the six walkthroughs
     back to back, the bold Marisa on the left and the timid Reimu on the right, each with its own face steps and their real durations
-    (a story's last face stays LAST_HOLD seconds). Static `court-greet` stance, `idle` clip throughout: a face-only showcase. A caption
+    (a story's last face stays LAST_HOLD seconds). Static `side-by-side` stance (both face the camera), `idle` clip throughout: a face-only showcase. A caption
     changes whenever either face does and names both faces and how long each stands."""
     import asset_index
     names = asset_index.names()['face']
@@ -194,7 +194,7 @@ def emotion_regulation_showcase():
             face, own = at(bold, a)
             peer, peer_own = at(timid, a)
             caption = f'第{ordinal[number]}段 {story} —— 胆大：{names[face][0]}（{own}）｜胆小：{names[peer][0]}（{peer_own}）'
-            steps.append(dict(clip='idle', duration=seconds(b - a), tempo=1, faces=[[0, face]], stance='court-greet', caption=caption))
+            steps.append(dict(clip='idle', duration=seconds(b - a), tempo=1, faces=[[0, face]], stance='side-by-side', caption=caption))
     return [dict(id='cross_showcase', title=title('showcase', 'cross_showcase'), category='performances', tag='look-only',
                  loop=False, model='marisa', steps=steps, partner=dict(model='reimu', scale=1, loop=False, steps=peer_steps))]
 
@@ -211,7 +211,7 @@ MEAL_EATERS = (
 def meal_mood_showcase():
     """Package wp-emotion-meal: one page, the three eaters two at a time (the player draws two bodies): Marisa on the left and Reimu on
     the right, deep grief with near rest, near rest with carefree, deep grief with carefree, each face with its real stay. Static
-    `court-greet` stance, `idle` clip: a face-only showcase. A caption changes whenever either face does and names both eaters."""
+    `side-by-side` stance, `idle` clip: a face-only showcase. A caption changes whenever either face does and names both eaters."""
     import asset_index
     names = asset_index.names()['face']
     steps, peer_steps = [], []
@@ -232,7 +232,7 @@ def meal_mood_showcase():
         for a, b in zip(cuts, cuts[1:]):
             face, peer = at(left_phases, a), at(right_phases, a)
             caption = f'{left_name}：{names[face][0]}｜{right_name}：{names[peer][0]}'
-            steps.append(dict(clip='idle', duration=round((b - a) / 20, 2), tempo=1, faces=[[0, face]], stance='court-greet', caption=caption))
+            steps.append(dict(clip='idle', duration=round((b - a) / 20, 2), tempo=1, faces=[[0, face]], stance='side-by-side', caption=caption))
             peer_steps.append(dict(clip='idle', duration=round((b - a) / 20, 2), tempo=1, faces=[[0, peer]]))
     return [dict(id='meal_mood_showcase', title=title('showcase', 'meal_mood_showcase'), category='performances', tag='look-only',
                  loop=False, model='marisa', steps=steps, partner=dict(model='reimu', scale=1, loop=False, steps=peer_steps))]
