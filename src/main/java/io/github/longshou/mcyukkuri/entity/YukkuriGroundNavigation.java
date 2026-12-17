@@ -809,6 +809,15 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         return !o.solid() && contactPeer != null && contactPeer.equals(o.entity().getUUID()) && o.box().gap(goal.x, goal.z) < clear + CONTACT;
     }
 
+    /** True while {@code other} is the yielder we wait for and it is still actively clearing out of the way (not yet settled in WATCH). */
+    private boolean clearingForUs(Entity other) {
+        if (other != waitFor) return false;
+        boolean active = other instanceof YukkuriEntity y && y.isAlive()
+                && y.directNavigation() instanceof YukkuriGroundNavigation peer && peer.encounter != null;
+        boolean clearing = active && ((YukkuriGroundNavigation) ((YukkuriEntity) other).directNavigation()).encounter.yielderClearing();
+        return YieldRule.exemptFromDetour(true, active, clearing);
+    }
+
     /** What a search plans round: hats, standing bodies but the goal's partner, and the blockers it was held up by lately (solid). */
     private List<Footing> planned(Set<BlockPos> targets) {
         solidPlanned = 0;
@@ -820,7 +829,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         double clear = Occupancy.foot(mob.getBbWidth());
         var out = new ArrayList<Footing>();
         for (var o : obstacles(walker, area.inflate(2), Double.NaN, false, end))
-            if (o.solid() || !moving(o.entity()) && !partner(o, end, clear) && o.entity() != waitFor) footing(out, o, o.solid(), at, end, clear);
+            if (o.solid() || !moving(o.entity()) && !partner(o, end, clear) && !clearingForUs(o.entity())) footing(out, o, o.solid(), at, end, clear);
         long now = level.getGameTime();
         blockers.values().removeIf(s -> s.until() <= now);
         for (var s : blockers.values()) footing(out, s.obstacle(), true, at, end, clear);
@@ -862,7 +871,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         var end = moving ? goal(to) : to;
         var boxes = new ArrayList<Detour.Box>();
         for (var e : near()) {
-            if (!meets(walker, e, at.y, end) || e == waitFor) continue;
+            if (!meets(walker, e, at.y, end) || clearingForUs(e)) continue;
             var o = footprint(e);
             if (o.solid() || !moving(e) && !partner(o, end, clear)) boxes.add(o.box());
         }

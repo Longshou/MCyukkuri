@@ -540,6 +540,8 @@ public final class Encounter {
     boolean drives() { return !released; }
     /** The yielder is standing in place on the way (noticing, turning), not walking away or settled: the keeper must not walk into it. */
     boolean yielderStill() { return still && !released; }
+    /** The yielder is still clearing the way (noticing, waking, or walking to its passing stand), not yet stopped in WATCH. */
+    boolean yielderClearing() { return phase != Phase.WATCH && !released; }
     void holdStarted() { holds++; }
 
     /** Called by each of the two navigations every tick. True when {@code me} is the yielder and drove itself: its route's own step is skipped. */

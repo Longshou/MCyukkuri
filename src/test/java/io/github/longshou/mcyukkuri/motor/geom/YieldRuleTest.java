@@ -82,4 +82,11 @@ class YieldRuleTest {
         assertTrue(YieldRule.refusalLifted(true, true, .48, .288));
         assertFalse(YieldRule.refusalLifted(true, true, .25, .288));
     }
+
+    @Test void detour_skips_the_yielder_only_while_it_is_still_clearing() {
+        assertTrue(YieldRule.exemptFromDetour(true, true, true));
+        assertFalse(YieldRule.exemptFromDetour(true, true, false));
+        assertFalse(YieldRule.exemptFromDetour(true, false, true));
+        assertFalse(YieldRule.exemptFromDetour(false, true, true));
+    }
 }
