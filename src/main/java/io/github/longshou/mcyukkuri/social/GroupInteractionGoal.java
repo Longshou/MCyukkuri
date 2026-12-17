@@ -123,10 +123,15 @@ public final class GroupInteractionGoal extends Goal {
     private static boolean challengeSpace(YukkuriEntity e) {
         return !e.isPassenger()&&space(e);
     }
+    private static boolean sumoEligible(YukkuriEntity e) {
+        var family = e.family();
+        var brood = family.brood();
+        boolean pregnant = brood != null && !brood.cancelled && !brood.complete();
+        return ContestOdds.sumoEligible(family.adult(), e.life().faltering(), family.tendsUnweaned(), pregnant);
+    }
     public boolean challenge(YukkuriEntity peer) {
         if(peer==entity||peer.level()!=entity.level()||cooldown>0||peer.groupInteraction().cooldown>0||active()||peer.groupInteraction().active()
-                ||!available(entity)||!available(peer)||!entity.family().adult()||!peer.family().adult()
-                ||entity.life().faltering()||peer.life().faltering()
+                ||!available(entity)||!available(peer)||!sumoEligible(entity)||!sumoEligible(peer)
                 ||entity.distanceToSqr(peer)>16||!entity.hasLineOfSight(peer)||!challengeSpace(entity)||!challengeSpace(peer))return false;
         var relations=YukkuriWorldData.get(level());
         if(relations.affinity(entity.getUUID(),peer.getUUID())<BondLevels.AFFINITY_ACQUAINTED||relations.affinity(peer.getUUID(),entity.getUUID())<BondLevels.AFFINITY_ACQUAINTED)return false;
@@ -230,6 +235,7 @@ public final class GroupInteractionGoal extends Goal {
         if(active()&&level().getGameTime()-bout.created>=STALE)return false;
         if(!active()||bout.first.isPassenger()||bout.second.isPassenger()||!live(bout.first)||!live(bout.second)||bout.first.distanceToSqr(bout.second)>36)return false;
         if(bout.ticks >= (bout.contest == null ? 240 : bout.contest.endAt()))return false;
+        if (bout.kind == Kind.SUMO && (!sumoEligible(bout.first) || !sumoEligible(bout.second))) return false;
         if (bout.kind == Kind.BULLY && (SettlementSociety.sparesHatlessBlame(bout.first, bout.second)
                 || SettlementSociety.sparesHatlessBlame(bout.second, bout.first))) return false;
         if(bout.protectedPeer!=null&&(!bout.protectedPeer.isAlive()||bout.protectedPeer.isRemoved()||bout.protectedPeer.level()!=entity.level()
