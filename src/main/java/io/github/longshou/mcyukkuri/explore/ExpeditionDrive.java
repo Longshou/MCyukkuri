@@ -140,7 +140,7 @@ public final class ExpeditionDrive extends Goal {
         if (body.family().carryingOrLifting()) return "carrying_young";
         if (body.life().hasUrgentNeed()) return "urgent_need";
         if (body.life().mealTicks() != 0) return "eating";
-        if (body.family().active()) return "family_task";
+        if (body.family().active() && !body.family().errand()) return "family_task";
         if (body.operations().active()) return "operation";
         if (body.duty().claimed()) return "duty";
         if (BehaviorContinuity.emergency(body)) return "emergency";
@@ -193,6 +193,7 @@ public final class ExpeditionDrive extends Goal {
         returnedAt = -1;
         returnedSpoken = false;
         origin = body.blockPosition();
+        body.family().leaveErrand(); // a passive family errand (stay home, follow) gives way to a trip she chose
         deadline = now() + 4600; // the former long trip budget includes time given over to errands and flight
         homeward = null;
         pressure = 0;
