@@ -120,7 +120,7 @@
 
 - 护尸（BD-17 `carrion`、`carrion_predator`）：已接入待试玩。12-07 `f5b85409e`：「BD17 这些场景触发条件太苛刻了 这里留个todo 其他生物来食用尸体的时候也有类似护尸反应」。修法（wp-carrion-other-eaters）：抽共享入口 `Cannibalism.notifyCarrionAttempt` 并将护尸／见证目标放宽到任意 `LivingEntity` 食尸者；捕食种食尸（`PredatorLife`）与喂雏取肉（`FamilyFeeding`）同发 `Cue.CARRION_ATTEMPT`；`CannibalDrive.guard` 与 `CannibalDrive.guardAttacks` 对危险食尸者按胆量与恐惧加重畏惧惩罚并抬高肉搏门槛（中等胆量深哀伴侣守尸含泪连噗、极大胆深哀伴侣勇敢迎前并承受真实反击、低亲密／胆小退避或逃离；捕食种不噗咕回击）；新增场景 `carrion_predator`。
 
-- 大家庭窝位溢出：未做。1.2 倍亲油带 4 只戴帽幼油进大窝时 `CareBlockEntity.claim` 返回 `NO_SPACE_TONIGHT`，油库里没有捕食种那样的窝边溢出睡眠（`PredatorLife.needsRoost` 仅捕食种），只能睡窝外或反复重试；需补普通油库里的溢出睡法与场景（见 `wp-fix-afloat-carry` 报告）。
+- 大家庭窝位溢出（FM-34 `nest_overflow`、`night_sleep`）：已接入待试玩。1.2 倍亲油与伴侣及多只幼油共用大窝时，此前 `CareBlockEntity.claim` 返回 `NO_SPACE_TONIGHT` 仍未记入居民且 `LifeHome.assignHome` 当作 `claim_failed` 拒绝对方住址，普通油库里也缺少窝边溢出睡眠，导致溢出成员无家游荡、误触发归家守望或驱赶。修法（wp-nest-overflow-sleep）：`NestOverflow` 定义仅已有居民的共享大窝才在无垫面位时保留住址（`overflow=true`）与窝边安全睡点规则（优先棚下、严格在窝沿外且避开同伴）；`FamilyNest.atAssignedNest`/`restPosition`/`overflowSpot` 与 `YukkuriLife` 接入普通油库里窝边溢出睡眠与雨天回棚，新增 `nest_overflow` 场景并删 `smoke_known.json` #8。
 
 - 哺乳期离巢相扑（`marisa_sumo`、`marisa_explore`）：已接入待试玩。`marisa_explore` 布景曾出现哺乳母油丢下幼油去和邻居相扑。修法（wp-nursing-sumo-guard）：`ContestOdds.sumoEligible` 与 `GroupInteractionGoal.challenge` 排除照料未断奶幼油（`FamilyLife.tendsUnweaned`）或孕期（`FamilyLife.pregnant`，不含已产入窝的蛋）的成体，进行中 `Kind.SUMO` 也复核双方的照料与孕期状态，体力仍按原有局中规则判断，资源争抢 `Kind.CONTEST` 不受影响。
 

@@ -452,6 +452,58 @@ add('night_sleep', 'family', '夜里睡到天亮，惊扰才醒', '夜里睡到�
                readout=[f'yukkuri status {sel("mother")} raw'], verify=_night_sleep_verify),
     reads=[('读一家四口的睡眠与精力', f'yukkuri status @e[tag=scn,distance=..48] raw')])
 
+_overflow_ids = {name: uid('nest_overflow', name) for name in ('mother', 'father', 'b0', 'b1', 'b2', 'b3')}
+
+
+def _nest_overflow_verify(log):
+    """A full large family nest admits overflow residency without losing the address, puts admitted members inside
+    the nest and overflow members on dry ground beside the rim, and lets them sleep until rested_dawn."""
+    if not re.search(r'\[home\][^\n]*assigned kind=care[^\n]*overflow=true\b', log):
+        return 'no overflow family member kept residency on the full large nest'
+    overflow_actors = set(re.findall(
+        r'\[home\] \w+ #\d+ uuid=(\S+)[^\n]*nest overflow sleep nest=[^\n]*reason=no_space_tonight\b', log))
+    if not overflow_actors:
+        return 'no overflow family member settled into beside-nest overflow sleep'
+    inside = set(re.findall(
+        r'\[sleep\] \w+ #\d+ uuid=(\S+)[^\n]*begin source=life occupancy=INSIDE_SUPPORTED[^\n]*reason=rest_time\b', log))
+    beside = set(re.findall(
+        r'\[sleep\] \w+ #\d+ uuid=(\S+)[^\n]*begin source=life occupancy=none[^\n]*reason=rest_time\b', log))
+    if not inside:
+        return 'nobody slept inside the large nest at night'
+    if not (beside & overflow_actors):
+        return 'no overflow member began night sleep beside the nest'
+    woken = set(re.findall(
+        r'\[sleep\] \w+ #\d+ uuid=(\S+)[^\n]*end source=life cause=rested_dawn night=false\b', log))
+    if not (inside & woken):
+        return 'no inside-nest sleeper woke rested at dawn'
+    missing_overflow = (beside & overflow_actors) - woken
+    if missing_overflow:
+        return f'{len(missing_overflow)} overflow sleeper(s) never woke rested at dawn: {sorted(missing_overflow)}'
+    return None
+
+
+add('nest_overflow', 'family', '大家庭大窝坐满，多出的成员睡在窝边', '大家庭大窝溢出睡窝边',
+    '1.2 倍亲油与伴侣加四只赤油共用一只大窝（顶棚下）：先占到垫面的成员进窝睡，大窝坐满后多出的家庭成员不再被拒住址或游荡触发驱赶，而是保留家址并走到棚下大窝边缘外干燥空地睡到天亮（日志 overflow=true、nest overflow sleep、cause=rested_dawn）',
+    '整夜约2分钟，天亮后自动醒', [*shed(0, 0, half=4), *large_nest(0, 0, 'mcyukkuri:large_yukkuri_nest'),
+    yk('reimu', -1, -.5, 'mother', uuid=_overflow_ids['mother'], adult_scale=1.2, energy=100, nutrition=100, rest_wait=60, lead=True),
+    yk('marisa', 2, 2, 'father', uuid=_overflow_ids['father'], adult_scale=1.0, energy=100, nutrition=100, rest_wait=60),
+    f'yukkuri scenario bond {sel("mother")} {sel("father")}',
+    *[yk('reimu', x, z, f'b{i}', stage='baby', uuid=_overflow_ids[f'b{i}'], energy=100, nutrition=100, rest_wait=60,
+         kin=f'Mother:{uuid_nbt(_overflow_ids["mother"])},Father:{uuid_nbt(_overflow_ids["father"])}')
+      for i, (x, z) in enumerate([(-1.2, 2.0), (-.2, 2.2), (.8, 2.2), (1.8, 1.8)])],
+    *[home(name, 0, 0) for name in _overflow_ids]],
+    env={'time': 'night'}, spot='pet_birth', vantage=(0, -7, 0, 10),
+    late=['schedule function mcylab:util/time_dawn 2400t replace'],
+    smoke=dict(ticks=3000,
+               expect=[r'\[home\][^\n]*assigned kind=care[^\n]*overflow=true\b',
+                       r'\[home\][^\n]*nest overflow sleep nest=[^\n]*reason=no_space_tonight\b',
+                       r'\[sleep\] [^\n]*begin source=life occupancy=INSIDE_SUPPORTED\b',
+                       r'\[sleep\] [^\n]*end source=life cause=rested_dawn night=false'],
+               forbid=[r'\[home\][^\n]*assignment refused reason=claim_failed\b',
+                       r'\[sleep\] [^\n]*end source=life cause=rested night=true'],
+               verify=_nest_overflow_verify),
+    reads=[('读大家庭睡眠与溢出', f'yukkuri status @e[tag=scn,distance=..48] raw')])
+
 # Four owned pets, one bed each under one roof; the beds stand against stone bricks, so their rolls flatten on those sides and
 # the one whose north side is walled turns its entrance east. Night makes all four go to bed at once (rest time).
 _GRADE_BEDS = [('proud', 'mcyukkuri:straw_nest', -5, 1, [(-6, 1)]), ('plain', 'mcyukkuri:yukkuri_nest', -2, 1, []),

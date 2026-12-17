@@ -53,14 +53,6 @@
       "unverified": false
     },
     {
-      "id": "8",
-      "scene": "night_sleep",
-      "signature": "[1-9]\\d* sleeper\\(s\\) never woke from the night sleep",
-      "todo": "night_sleep：一只幼崽挤不进共享地面窝（nest claim refused no_supported_body_space，occupants=3），半在窝上睡、天亮被母亲叼走（结果 colab-20261208-040641-9c45）。",
-      "since": null,
-      "unverified": false
-    },
-    {
       "id": "10",
       "scene": "lead_walk",
       "signature": "the owner's pet never spoke lead_(?:hurry|relief)",

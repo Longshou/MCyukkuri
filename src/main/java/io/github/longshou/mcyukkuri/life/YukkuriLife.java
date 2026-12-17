@@ -205,6 +205,8 @@ public final class YukkuriLife {
     private BedRouteRefusal refusedBed;
     private record FailedBoarding(BlockPos bed, Vec3 from, Vec3 stand, UUID blocker, boolean clearStep) {}
     private FailedBoarding failedBoarding;
+    /** Dry stand beside an occupied shared large nest when this resident has no floor slot tonight (NO_SPACE_TONIGHT). */
+    private Vec3 overflowSpot;
     private int pursuitTicks, queueTicks, queueBudget, winterNeedCheckAt;
     /** Approach budget of the current drink or food walk in ticks: a base plus what the walk needs at a walking pace (the planned route
      *  once the stand is chosen, the straight distance before). */
@@ -1393,7 +1395,13 @@ public final class YukkuriLife {
         if (rainOutside() && !covered(entity.blockPosition()) && nutrition >= 30 && !entity.settlement().underway()
                 && !ParentCarry.awaitsCarrier(entity) && !yieldsToComfort()) {
             targetBlock = homeStand();
-            if (targetBlock != null && covered(targetBlock) && mayReturnToBed(targetBlock)) { task = Task.HOME; pursuitTicks = 0; return true; }
+            if (targetBlock != null && isNestOverflow(targetBlock)) {
+                var spot = findOverflowSpot(FamilyNest.care(entity), true);
+                if (spot != null) { overflowSpot = spot; task = Task.HOME; pursuitTicks = 0; return true; }
+                targetBlock = null;
+            } else if (targetBlock != null && covered(targetBlock) && mayReturnToBed(targetBlock)) {
+                task = Task.HOME; pursuitTicks = 0; return true;
+            }
         }
         // A full bowel must not be starved by a permanently stocked food bowl.
         if (toiletPressure() >= 70 && planToilet()) return true;
@@ -1519,8 +1527,22 @@ public final class YukkuriLife {
             }
             // A slave kept in the waste pit has no bed to go to: it sleeps where it is once it cannot go on (energy 10 or less).
             targetBlock = penned || ParentCarry.awaitsCarrier(entity) ? null : homeStand();
-            var nestOccupancy = targetBlock == null ? null : FamilyNest.bedOccupancy(entity, targetBlock);
             if (targetBlock != null && entity.family().prepareHomeCarry()) return false;
+            if (targetBlock != null && isNestOverflow(targetBlock)) {
+                var overflowNest = FamilyNest.care(entity);
+                if (FamilyNest.onOverflowSpot(entity, overflowNest) && !level().isRainingAt(entity.blockPosition())
+                        && quietSite(entity.blockPosition())) {
+                    SurfaceApproach.halt(entity);
+                    SurfaceApproach.face(entity, SurfaceApproach.yaw(entity.position(), overflowNest.centre()));
+                    GameplayLog.event(entity, "home", "nest overflow sleep nest={} at={} reason=no_space_tonight",
+                            overflowNest.getBlockPos(), GameplayLog.at(entity.position()));
+                    targetBlock = null; overflowSpot = null; task = Task.SLEEP; resetSleep(); return true;
+                }
+                if (yieldsToComfort()) { stopGoal(); return false; }
+                var spot = findOverflowSpot(overflowNest, false);
+                if (spot != null) { overflowSpot = spot; task = Task.HOME; pursuitTicks = 0; return true; }
+            }
+            var nestOccupancy = targetBlock == null ? null : FamilyNest.bedOccupancy(entity, targetBlock);
             boolean shared = nestOccupancy != null && FamilyNest.shared(entity,targetBlock);
             boolean atPlace = shared && nestOccupancy == Occupancy.INSIDE_SUPPORTED && FamilyNest.atPlace(entity,targetBlock);
             boolean dependentAtHome = entity.childhood().shouldStayWithParents() && nestOccupancy == Occupancy.INSIDE_SUPPORTED && (!shared || atPlace);
@@ -1806,6 +1828,34 @@ public final class YukkuriLife {
             case WINTER_FOOD -> { if (!entity.wintering().tickMeal()) stopGoal(); }
             case HOME -> {
                 boolean passing = entity.getNavigation() instanceof YukkuriGroundNavigation g && g.encountering();
+                if (overflowSpot != null) {
+                    var care = FamilyNest.care(entity);
+                    var spotCell = BlockPos.containing(overflowSpot);
+                    if (targetBlock == null || care == null || !care.getBlockPos().equals(targetBlock) || !care.largeNest() || care.canopyNest()
+                            || nutrition < 30 && !passing || pursuitTicks > 400 && !passing
+                            || level().isRainingAt(spotCell) || !quietSite(spotCell)) {
+                        stopGoal(); homeWait = 0; return;
+                    }
+                    if (care.hasRestingPlace(entity.getUUID())) {
+                        overflowSpot = null;
+                    } else if (SurfaceApproach.at(entity, overflowSpot) && FamilyNest.onOverflowSpot(entity, care)) {
+                        SurfaceApproach.halt(entity);
+                        SurfaceApproach.face(entity, SurfaceApproach.yaw(entity.position(), care.centre()));
+                        if (wantsOrdinarySleep()) {
+                            GameplayLog.event(entity, "home", "nest overflow sleep nest={} at={} reason=no_space_tonight",
+                                    targetBlock, GameplayLog.at(entity.position()));
+                            targetBlock = null; overflowSpot = null; task = Task.SLEEP; resetSleep();
+                        } else {
+                            task = Task.NONE; targetBlock = null; overflowSpot = null; planWait = 0;
+                        }
+                        return;
+                    } else if (FamilyNest.crowdedOverflowSpot(entity, overflowSpot)
+                            || SurfaceApproach.walkResult(entity, overflowSpot, null, 1.0) == SurfaceApproach.Result.BLOCKED) {
+                        stopGoal(); homeWait = 0; return;
+                    } else {
+                        return;
+                    }
+                }
                 if (targetBlock == null || !restable(targetBlock) || nutrition < 30 && !passing) { stopGoal(); homeWait = 0; return; }
                 var nestOccupancy = FamilyNest.bedOccupancy(entity, targetBlock);
                 boolean inside = nestOccupancy == null || nestOccupancy == Occupancy.INSIDE_SUPPORTED;
@@ -3024,8 +3074,21 @@ public final class YukkuriLife {
         endFoodBeg(false);
         resetDishGuardState();
         foodRoute = null;
+        overflowSpot = null;
         task = Task.NONE; targetFood = null; targetBlock = null; toiletPitCell = null; pitEdgeTicks = 0; resetSleep(); toiletTicks = drinkTicks = 0; planWait = 30;
         entity.getNavigation().stop();
+    }
+
+    private boolean isNestOverflow(BlockPos bed) {
+        var care = FamilyNest.care(entity);
+        return care != null && care.getBlockPos().equals(bed) && care.largeNest() && !care.canopyNest()
+                && !care.hasRestingPlace(entity.getUUID());
+    }
+
+    private Vec3 findOverflowSpot(CareBlockEntity care, boolean requireCover) {
+        return FamilyNest.overflowSpot(entity, care,
+                pos -> quietSite(pos) && !level().isRainingAt(pos) && (!requireCover || covered(pos)),
+                this::covered);
     }
 
     public boolean dryStand(BlockPos pos){ return home.dryStand(pos); }

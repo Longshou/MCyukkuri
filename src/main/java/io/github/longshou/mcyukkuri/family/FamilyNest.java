@@ -4,6 +4,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.life.CareBlock;
 import io.github.longshou.mcyukkuri.life.CareBlockEntity;
 import io.github.longshou.mcyukkuri.life.NestLayout;
+import io.github.longshou.mcyukkuri.life.NestOverflow;
 import io.github.longshou.mcyukkuri.life.NestResting;
 import io.github.longshou.mcyukkuri.life.LargeNestBlock;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
@@ -43,7 +44,8 @@ public final class FamilyNest {
     public static boolean atAssignedNest(YukkuriEntity e){
         var c=care(e);var wild=c==null?e.habitat().shelter():null;
         BlockPos pos=c!=null?c.getBlockPos():wild!=null?wild.bed(e.getUUID()):null;
-        return pos!=null&&e.distanceToSqr(c!=null?c.centre():Vec3.atBottomCenterOf(pos))<2.25&&!e.isInWaterOrBubble()&&!e.isOnFire();
+        double reach=c!=null&&c.largeNest()&&!c.hasRestingPlace(e.getUUID())?NestOverflow.BESIDE_REACH:1.5;
+        return pos!=null&&e.distanceToSqr(c!=null?c.centre():Vec3.atBottomCenterOf(pos))<reach*reach&&!e.isInWaterOrBubble()&&!e.isOnFire();
     }
     /** The resident's own bed, only while its feet overlap the bedding or its rim. */
     public static BlockPos occupiedBed(YukkuriEntity e) {
@@ -77,7 +79,59 @@ public final class FamilyNest {
         return spot!=null&&SurfaceApproach.at(e,spot);
     }
     public static Vec3 restPosition(YukkuriEntity e,CareBlockEntity c){
+        if(c.largeNest()&&!c.hasRestingPlace(e.getUUID()))return null;
         return SurfaceApproach.restingFloor(e,c.centre().add(c.restOffset(e.getUUID())));
+    }
+    /** Whether {@code e} already stands on a dry, clear, unoccupied beside-nest overflow spot for {@code nest}. */
+    public static boolean onOverflowSpot(YukkuriEntity e, CareBlockEntity nest) {
+        if (nest == null || !nest.largeNest() || nest.canopyNest() || !e.onGround() || e.isInWaterOrBubble()) return false;
+        var pos = e.position();
+        var centre = nest.centre();
+        var container = BedContainer.of(e, nest.getBlockPos());
+        boolean outside = !nest.footprint().intersects(e.getBoundingBox())
+                && (container == null || Occupancy.of(e, container) == Occupancy.OUTSIDE);
+        return NestOverflow.isOverflowSpot(pos.x, pos.z, centre.x, centre.z, e.getBbWidth(), outside)
+                && SurfaceApproach.supportedGround(e, pos) && !crowdedOverflowSpot(e, pos);
+    }
+    /** Best dry, reachable beside-nest stand strictly outside {@code nest}'s rim (covered ground preferred). */
+    public static Vec3 overflowSpot(YukkuriEntity e, CareBlockEntity nest,
+            java.util.function.Predicate<BlockPos> allowed, java.util.function.Predicate<BlockPos> preferredCover) {
+        if (nest == null || !nest.largeNest() || nest.canopyNest()) return null;
+        var level = e.level();
+        var nw = nest.northWest();
+        var centre = nest.centre();
+        var entrance = nest.entrance();
+        double entranceX = centre.x + entrance.getStepX() * 1.5;
+        double entranceZ = centre.z + entrance.getStepZ() * 1.5;
+        var footprint = nest.footprint();
+        var container = BedContainer.of(e, nest.getBlockPos());
+        Vec3 best = null;
+        double bestCost = Double.POSITIVE_INFINITY;
+        for (int dx = -2; dx <= 3; dx++) for (int dz = -2; dz <= 3; dz++) {
+            if (dx >= 0 && dx <= 1 && dz >= 0 && dz <= 1) continue;
+            for (int dy = -1; dy <= 1; dy++) {
+                var cell = nw.offset(dx, dy, dz);
+                if (!level.hasChunkAt(cell) || !allowed.test(cell)) continue;
+                var spot = SurfaceApproach.restingFloor(e, Vec3.atBottomCenterOf(cell));
+                if (spot == null) continue;
+                var movedBox = e.getBoundingBox().move(spot.subtract(e.position()));
+                boolean outside = !footprint.intersects(movedBox)
+                        && (container == null || Occupancy.at(container, spot, e.getBbWidth(), true) == Occupancy.OUTSIDE);
+                if (!NestOverflow.isOverflowSpot(spot.x, spot.z, centre.x, centre.z, e.getBbWidth(), outside)) continue;
+                if (crowdedOverflowSpot(e, spot)) continue;
+                double cost = NestOverflow.spotCost(preferredCover.test(cell), spot.x, spot.z,
+                        entranceX, entranceZ, centre.x, centre.z, e.getX(), e.getZ());
+                if (cost >= bestCost || !SurfaceApproach.canApproach(e, spot)) continue;
+                bestCost = cost;
+                best = spot;
+            }
+        }
+        return best;
+    }
+    public static boolean crowdedOverflowSpot(YukkuriEntity e, Vec3 spot) {
+        var box = e.getBoundingBox().move(spot.subtract(e.position())).inflate(.1, 0, .1);
+        return !e.level().getEntitiesOfClass(YukkuriEntity.class, box,
+                other -> other != e && other.isAlive() && !other.isPassenger()).isEmpty();
     }
     /** The floor in the middle of this bed (its 2x2 corner or its block centre), even where the body would not fully stand. */
     public static Vec3 bedMiddle(YukkuriEntity e,BlockPos bed){
@@ -210,7 +264,8 @@ public final class FamilyNest {
                 if (join && shared.canClaim(e) && e.life().assignHome(mate.life().home())) c = shared;
             }
         }
-        if(c!=null){
+        // An overflow resident already asleep beside its large nest skips per-tick floor re-claims until it wakes.
+        if(c!=null&&(!e.life().isSleeping()||c.hasRestingPlace(e.getUUID()))){
             var result=c.claim(e.getUUID());
             if(result==CareBlockEntity.Claim.REFUSED){
                 // claim() may already have turned a grown child out and given it a new bed; only an address still on this nest is released here.

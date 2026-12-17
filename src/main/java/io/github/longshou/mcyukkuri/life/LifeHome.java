@@ -132,7 +132,9 @@ final class LifeHome {
             return false;
         }
         var previous=home;
-        if (care.claim(o.entity().getUUID()) != CareBlockEntity.Claim.ADMITTED) {
+        var claim = care.claim(o.entity().getUUID());
+        boolean overflowAdmitted = claim == CareBlockEntity.Claim.NO_SPACE_TONIGHT && care.largeNest() && care.owns(o.entity().getUUID());
+        if (claim != CareBlockEntity.Claim.ADMITTED && !overflowAdmitted) {
             GameplayLog.limited(o.entity(),"home","claim_refused",200,"assignment refused reason=claim_failed old={} target={}",previous,selected);
             return false;
         }
@@ -141,7 +143,7 @@ final class LifeHome {
         home = selected; naturalHome = false; o.deferHomeMaintenance(); o.entity().setPersistenceRequired();
         humanCareBed = bed.getBlock() instanceof PetNestBlock || bed.is(ModBlocks.LARGE_NEST.get());
         if (!selected.equals(previous)) {
-            GameplayLog.event(o.entity(),"home","assigned kind=care old={} home={}",previous,home);
+            GameplayLog.event(o.entity(),"home","assigned kind=care old={} home={} overflow={}",previous,home,overflowAdmitted);
             if (care.canopyNest() && o.entity().family().adult()) {
                 var partner = o.entity().family().mutualPartner();
                 if (partner != null && o.level().getEntity(partner) instanceof YukkuriEntity mate

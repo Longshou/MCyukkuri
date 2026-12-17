@@ -190,12 +190,21 @@ public final class CareBlockEntity extends BlockEntity implements Container {
         if(!canClaim(entity))return Claim.REFUSED;
         residents.keySet().removeIf(member->{var person=FamilyData.get(server).person(member);return person!=null&&person.status!=FamilyData.Status.ALIVE;});
         resting.keySet().retainAll(residents.keySet());
-        var place=supportedPlace(entity);
-        if(place==null){GameplayLog.limited(entity,"home","nest_no_body_space",200,"nest claim refused reason=no_supported_body_space nest={} block={} bodyWidth={} occupants={}", () -> new Object[]{
-                    worldPosition,blockId(),entity.getBbWidth(),residents.size()});
-            return Claim.NO_SPACE_TONIGHT;}
-        if(!place.equals(resting.put(id,place)))changed();
         int stage=NestOccupancy.stage(entity);
+        var place=supportedPlace(entity);
+        if(place==null){
+            GameplayLog.limited(entity,"home","nest_no_body_space",200,"nest claim refused reason=no_supported_body_space nest={} block={} bodyWidth={} occupants={}", () -> new Object[]{
+                    worldPosition,blockId(),entity.getBbWidth(),residents.size()});
+            // A shared large nest that already holds residents still admits an eligible family member's residency
+            // without a floor slot tonight so it keeps its home address and rests beside the nest instead of wandering homeless.
+            if(NestOverflow.allowsOverflowResidency(largeNest(),residents.size())){
+                boolean removedSeat=resting.remove(id)!=null;
+                Integer previous=residents.put(id,stage);
+                if(removedSeat||previous==null||previous!=stage)changed();
+            }
+            return Claim.NO_SPACE_TONIGHT;
+        }
+        if(!place.equals(resting.put(id,place)))changed();
         Integer previous=residents.put(id,stage);if(previous==null||previous!=stage)changed();return Claim.ADMITTED;
     }
     public NestLayout.Place supportedPlace(YukkuriEntity entity) {
