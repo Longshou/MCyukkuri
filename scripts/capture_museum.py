@@ -44,7 +44,7 @@ server = smoke.server
 SCREENS = ('care', 'care_busy', 'care_inspect', 'care_observe', 'care_lineage', 'cutter',
            'human', 'shop', 'exam', 'badge', 'keeper', 'magnifier')
 # Generous wall seconds per game tick of the lockstep capture (the client steps one tick per frame), for client timeouts only.
-LOCKSTEP_TICK_S = 0.5
+LOCKSTEP_TICK_S = 0.8
 
 
 @contextmanager

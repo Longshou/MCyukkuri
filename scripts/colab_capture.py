@@ -51,10 +51,11 @@ CAPTURE_SCREENS = (
 
 # Calibrated after eliminating unused capture_readout/contact_sheet, amortizing client+museum boot across batches,
 # and replacing disk PNG round-trip with piped rawvideo ffmpeg (~4-6x faster encode). The job clock starts at the
-# first recording, so base is margin for first boot + encode drain; the client steps one tick per frame (lockstep).
+# first recording, so base is margin for first boot + encode drain; the client steps one tick per frame (lockstep) at a
+# measured 0.55-0.6s/tick (busier scenes read toward the top of that), with margin for the VM's own hiccups.
 DEMO_BASE_S = 600
 DEMO_SCENE_S = 240
-DEMO_TICK_S = 0.5
+DEMO_TICK_S = 0.8
 
 
 def demo_timeout(ticks, *, machine=None):
