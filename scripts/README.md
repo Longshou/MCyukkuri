@@ -22,6 +22,7 @@
 | `<py> scripts/smoke_baseline.py --lookup <场景>` | 只读查 `origin/main` 缓存冒烟基线 |
 | `<py> scripts/smoke_flakes.py --report [--days 7] [--scene ID]` | 偶发台账报告：主线／分支通过率与常见原因（`--backfill` 补录） |
 | `<py> scripts/preview.py faces\|video <主题> --before-rev REV` | 生成标准改前/改后表情或动作对比页 |
+| `<py> scripts/preview.py inbox video <卡片ID> [--fps 30]` | 重渲染放映室卡片的流畅 MP4（`inbox add --entry`／`moment --decision` 登记时自动渲染，`--no-video` 跳过） |
 | `<py> scripts/preview.py inbox add\|remove\|set-by\|prune` / `verdicts` | 管理「待你查看」（prune 移除当前结论为通过的演示／试玩卡片与全部通过的逐项复审卡）与读用户裁决 |
 | `<py> scripts/demo_record.py` / `demo_digest.py <场景>` | 录交互演示或按 `段:秒` 出诊断摘要 |
 | `<py> scripts/playtest_list.py` / `feedback_intake.py` | 生成待试玩清单与归档试玩日志 |
@@ -64,6 +65,7 @@
 ## 预览与待你查看
 
 - `preview.py` 生成专项页到主检出 `.local/previews/<主题>/`，`build_preview_hub.py` 与 `asset_index.py` 生成百科工作台，`serve_review.py --port 8767`（或 `打开待你查看.cmd` -> `start_review.ps1`／`stop_review.ps1`）提供本机服务（见[预览说明](../preview/README.md)）。
+- 放映室视频：`scripts/player_video.mjs` 用无窗口 Chrome（`puppeteer-core` 在共用的 `.local/tools/player-render/`，`npm install puppeteer-core` 装一次，用本机已装 Chrome，不下载 Chromium）加载 `player.html?entry=…&record=1`，按固定帧时刻调 `window.__record.seek(t)`（播放页确定性定格，不靠 rAF 时钟）逐帧截图并经管道交给本地 ffmpeg，编成 30 fps 恒定帧率 H.264 `yuv420p` `+faststart` MP4，并按播放页实际规则混入条目的台词配音。进程均为低于正常优先级，写到 `.local/previews/player-video/<条目>.mp4`；卡片先显示该视频，旁边链接「在 3D 放映室打开」进交互播放页。渲染读 `MCYUKKURI_PLAYER_BASE`（默认 `REVIEW_BASE`）所指服务的播放页，所以该服务须已含这版 `player.js`。`serve_review.py` 对 JSON／JS／HTML／CSS 在客户端接受时 gzip（按 mtime 缓存，媒体 Range 不受影响），`entries.json` 不再每次开页传 21 MB。
 - 卡片负责的模型与推理强度：`preview.py inbox add --by "<模型> · <推理强度>"`（如 `"Gemini neon · xhigh"`）存入条目并在卡片标题下渲染 `负责：<by>`；`--kind art`、`--kind review` 及归为美术的 `--look-only` 卡片必填，`motion`／`playtest`／`decision` 可选，旧卡无此字段照旧渲染。`preview.py` 的 `faces|video --by`（登记到收件箱时）与 `face_part_impact.py --preview --by` 透传到卡片；`inbox set-by <id> <by>` 给已有卡片补写或改正这一行。
 - 表情/动作对比页须由 `preview.py faces|video` 生成，`inbox add` 拒收缺生成器 `<meta>` 的手写页；每个对照项自带 `<主题>.<编号>` 裁决控件，问题在控件上方（`--append` 续编号，`--verdict-item` 按并列形态逐项列出），收件箱据此把该页折叠为逐项合集卡，全部通过才由 `inbox prune` 移除；`demo-*` 录像折叠为「动作待审合集」卡，纯观看场景通过即按试玩通过处置。
 - 实时 3D 与几何检查经 `pose_check.py`／`pose_client.*`／`pose_worker.cjs` 调共享 Java 核心（[姿态检查接口](../src/main/java/io/github/longshou/mcyukkuri/pose/check/README.md)）；`capture_museum.py` 与 `capture_review.py` 仅作自查不进收件箱。
@@ -297,6 +299,7 @@
 |`test_museum_scenarios.py`|Deliberate-break log fixtures for museum…|
 |`test_pkg.py`|pkg.py local package registry and…|
 |`test_player.py`|Headless live player checks.|
+|`test_player_video.py`|Offline checks of the 放映室 video…|
 |`test_playtest_list.py`|The playtest list: appearance items stay…|
 |`test_presentation.py`|Negative and positive fixture tests for…|
 |`test_preview.py`|Offline CLI boundary checks…|

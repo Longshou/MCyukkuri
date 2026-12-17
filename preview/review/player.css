@@ -36,3 +36,11 @@ input[type="range"] { accent-color: var(--accent); max-width: 100%; }
 body.embed .topbar, body.embed h1, body.embed #detail { display: none; }
 body.embed main { width: 100%; margin: 0; padding: .4rem; }
 body.embed #stage { height: clamp(14rem, 58dvh, 26rem); }
+/* Record mode (scripts/player_video.mjs): the stage and its caption fill a fixed 1280x720 frame, nothing else shows. */
+body.record { background: #e7eee8; overflow: hidden; }
+body.record .topbar, body.record h1, body.record #detail, body.record .controls, body.record #status,
+body.record #media, body.record #verdict { display: none; }
+body.record main { position: fixed; top: 0; left: 0; width: 1280px; height: 720px; margin: 0; padding: 0; }
+body.record #stage { position: absolute; top: 0; left: 0; right: 0; bottom: 3.4rem; height: auto; border: 0; border-radius: 0; }
+body.record #caption { position: absolute; left: 0; right: 0; bottom: 0; height: 3.4rem; margin: 0; box-sizing: border-box; overflow: hidden; }
+body.record #caption[hidden] { display: block; visibility: hidden; }

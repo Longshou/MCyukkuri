@@ -48,7 +48,7 @@ class PreviewBoundaryTests(unittest.TestCase):
 
     def test_moment_opens_live_player_with_paper(self):
         result = self.run_cli('moment', 'excited_leak', '--model', 'marisa', '--paper-cover',
-                              '--decision', 'Check the paper cover')
+                              '--decision', 'Check the paper cover', '--no-video')
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn('player.html?entry=leak&paper=1&model=marisa', result.stdout)
         topic = self.out/'excited_leak'
@@ -235,7 +235,7 @@ assert.deepEqual(viewerRoute(''),{model:null,action:'idle',expression:'auto',aut
         self.assertIn('localhost:9000/boundary/viewer.html', markup)
         self.assertIn(other['decision'], markup)
 
-        for ident, link in [('new-motion', ['--entry', 'motion-greet-reimu']),
+        for ident, link in [('new-motion', ['--entry', 'motion-greet-reimu', '--no-video']),
                             ('static-art', ['--url', '../boundary/index.html', '--look-only', '--by', 'Test Model · high']),
                             ('invalid', ['--entry', 'unknown'])]:
             result = self.run_cli('inbox', 'add', ident, '--title', ident, '--decision', 'Check', *link)
@@ -798,7 +798,7 @@ assert.deepEqual(viewerRoute(''),{model:null,action:'idle',expression:'auto',aut
             dict(id='motion-greet-reimu', category='performances', model='reimu', clip='greet', tag='look-only')
         ])), encoding='utf-8')
         ok_entry = self.run_cli('inbox', 'add', 'entry-ok', '--title', '放映室', '--decision', '看动作',
-                                '--entry', 'motion-greet-reimu')
+                                '--entry', 'motion-greet-reimu', '--no-video')
         self.assertEqual(ok_entry.returncode, 0, ok_entry.stderr)
 
 

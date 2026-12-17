@@ -20,10 +20,11 @@ plus local ffmpeg under `.local/tools/video-decode/` for video/capture). Run `sc
     viewer <topic> --model M --clip C [--expression E] [--decision Q]   # live 3D snapshot link
     moment <ID> [--model M] [--paper-cover]   # direct live player.html?entry=<ID> link
     kit | hub   # expression/symbol usage kit or refresh live player catalog
-    inbox add <ID> --title T --decision Q [--entry E | --url U] [--kind review|motion|art|decision|playtest]
+    inbox add <ID> --title T --decision Q [--entry E [--no-video] | --url U] [--kind review|motion|art|decision|playtest]
         [--by "MODEL · EFFORT"] [--look-only] [--questions-json FILE] [--scene ID]   # --by is required for art/review
         # cards and shown under the title; enforces preview.py faces|video generator meta on comparison pages, rolls
         # `demo-*` into the demos rollup card, atomically updates & verifies index.html
+    inbox video <ID> [--fps N]   # (re)render a player card's smooth MP4 (scripts/player_video.mjs; add --entry does it too)
     inbox set-by <ID> <BY> | inbox remove <ID> | inbox prune [--dry-run] | verdicts
         # remove an entry, remove every demo/playtest card whose current verdict is a pass (a demo's verdict stays with its
         # video; a hands-on card's carries over between identical-content runtimes) plus a per-item review card whose items
@@ -1382,6 +1383,27 @@ def verify_inbox_card(target, card_id, expect_present, items):
         raise RuntimeError(f'Inbox index verification failed: items.json cards missing from {index_path}: {", ".join(missing)}')
 
 
+def render_player_video(entry, fps=30):
+    """Render a player entry to OUT/player-video/<entry>.mp4 with scripts/player_video.mjs (headless Chrome driving the live
+    player page of the review server, frames piped to ffmpeg) and return its inbox-relative URL."""
+    node = shutil.which('node')
+    if not node:
+        raise ValueError('node not found on PATH')
+    target = OUT/'player-video'/f'{entry}.mp4'
+    scratch = ROOT/'.local/tmp'
+    scratch.mkdir(parents=True, exist_ok=True)
+    below_normal = getattr(subprocess, 'BELOW_NORMAL_PRIORITY_CLASS', 0)
+    result = subprocess.run(
+        [node, str(ROOT/'scripts/player_video.mjs'), '--base', os.environ.get('MCYUKKURI_PLAYER_BASE', REVIEW_BASE),
+         '--entry', entry, '--out', str(target), '--ffmpeg', str(ffmpeg_path()), '--fps', str(fps),
+         '--tools', str(SHARED/'.local/tools/player-render'), '--tmp', str(scratch)],
+        text=True, encoding='utf-8', capture_output=True, creationflags=below_normal)
+    if result.returncode:
+        raise ValueError(f'player video for {entry} failed: {result.stderr.strip()[-600:]}')
+    print(result.stdout.strip())
+    return f'../player-video/{entry}.mp4'
+
+
 def inbox(args):
     target = OUT/'inbox'
     target.mkdir(parents=True, exist_ok=True)
@@ -1406,6 +1428,8 @@ def inbox(args):
                        for row in read(OUT/'entries.json')['entries']):
                 raise ValueError(f'Unknown look-only player entry: {entry}')
             item.update(url=args.url or '../player.html?'+urlencode({'entry': entry}), entry=entry)
+            if not getattr(args, 'no_video', False):
+                item['video'] = render_player_video(entry, getattr(args, 'fps', 30))
         if args.scene is not None:
             if kind not in (None, 'playtest'):
                 raise ValueError('--scene 只用于试玩条目。')
@@ -1436,6 +1460,12 @@ def inbox(args):
             item['tag'] = 'look-only'
         item['kind'] = kind
         items = [old for old in items if old['id'] != args.id] + [item]
+        verify = [(args.id, True)]
+    elif args.action == 'video':
+        matches = [item for item in items if item['id'] == args.id and item.get('entry')]
+        if not matches:
+            raise ValueError(f'Unknown player card: {args.id}')
+        matches[0]['video'] = render_player_video(matches[0]['entry'], args.fps)
         verify = [(args.id, True)]
     elif args.action == 'set-by':
         by = (args.by or '').strip()
@@ -1539,12 +1569,14 @@ def inbox_card(item, image):
     card_id = E(item['id'], quote=True)
     ident = E(item.get('entry', item['id']), quote=True)
     thumb = f'<img class="thumb" loading="lazy" src="{E(image, quote=True)}" alt="">' if image else ''
+    if item.get('video'):
+        thumb = f'<video class="thumb" controls preload="metadata" src="{E(item["video"], quote=True)}"></video>'
     reviewable = kind in REVIEWABLE
     status = ' data-reviewable data-status="pending"' if reviewable else ''
     badge = '<span class="badge">待审</span>' if reviewable else ''
     verdict = f'<div data-verdict-id="{ident}" data-kind="{kind}"></div>' if reviewable else ''
-    link = (f'<a class="open" target="_blank" rel="noopener" href="{E(item["url"], quote=True)}">打开预览</a>'
-            if item.get('url') else '')
+    link = (f'<a class="open" target="_blank" rel="noopener" href="{E(item["url"], quote=True)}">'
+            f'{"在 3D 放映室打开" if item.get("video") else "打开预览"}</a>' if item.get('url') else '')
     by = f'<p class="by">负责：{E(item["by"])}</p>' if item.get('by') else ''
     return (f'<article class="card" data-card-id="{card_id}"{status}>{thumb}<h3>{E(item["title"])}</h3>{by}'
             f'<p class="decision">要你决定：{E(item.get("decision", ""))}</p>'
@@ -1932,10 +1964,15 @@ def parser():
             link.add_argument('--entry', help='live player entry id for look-only review')
             p.add_argument('--look-only', action='store_true', help='mark a static page as an art item with verdict buttons')
             p.add_argument('--kind', choices=sorted([*KINDS, 'review']), help='review requires a preview.py faces|video page; motion/art get pass/fail buttons; decision asks numbered questions; default inferred from url and entry')
+            p.add_argument('--no-video', action='store_true', help='with --entry, skip rendering the smooth MP4')
+            p.add_argument('--fps', type=int, default=30, help='with --entry, frame rate of the rendered MP4')
             p.add_argument('--scene', help='with --kind playtest, list this museum scene beside the live rows')
             p.add_argument('--questions-json', help='with --kind decision, JSON file [{"q": "...", "options": [...], "recommended": 0}]')
             p.add_argument('--by', help='model · effort responsible for the work (e.g. "GPT 6.3 Astra · high"); required for '
                                         '--kind art and --kind review, shown on the card as 负责：<by>')
+    rv = ib.add_parser('video', help='(re)render the smooth MP4 of an existing player card')
+    rv.add_argument('id')
+    rv.add_argument('--fps', type=int, default=30)
     set_by = ib.add_parser('set-by', help='set the responsible model · effort line on an existing card')
     set_by.add_argument('id')
     set_by.add_argument('by', metavar='BY', help='model · effort responsible (shown under the title)')
@@ -1963,6 +2000,7 @@ def parser():
     mp.add_argument('--paper-cover', action='store_true')
     mp.add_argument('--title')
     mp.add_argument('--decision')
+    mp.add_argument('--no-video', action='store_true', help='with --decision, skip rendering the smooth MP4')
     kp = commands.add_parser('kit',help='approved faces and base/generic runtime clips')
     kp.set_defaults(topic='kit',title='表情与基本动作目录',decision=None)
     kp.add_argument('--node',default='node')
@@ -2138,7 +2176,7 @@ def main():
                        decision=ITEM_DECISION if per_item else decision_summary(questions),
                        entry=moment_entry_id(args.topic) if args.command == 'moment' else None,
                        look_only=args.command == 'viewer', scene=None, questions_json=None,
-                       by=getattr(args, 'by', None),
+                       by=getattr(args, 'by', None), no_video=getattr(args, 'no_video', False),
                        kind=('review' if args.command in ('faces', 'video')
                              else ('motion' if args.command == 'viewer' else None))))
         elif args.command == 'inbox':

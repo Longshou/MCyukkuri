@@ -13,6 +13,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qsl, quote, unquote, urlencode, urlsplit
 import argparse
+import gzip
 from base64 import b64decode
 import importlib
 import json
@@ -26,6 +27,26 @@ from review_models import register_runtime
 import review_verdicts
 
 RANGE = re.compile(r'bytes=(\d*)-(\d*)')
+GZIP_SUFFIXES = ('.json', '.js', '.mjs', '.html', '.css')
+_GZIPPED = {}
+
+
+def accepts_gzip(header):
+    for part in (header or '').split(','):
+        name, _, params = part.partition(';')
+        if name.strip() == 'gzip':
+            return params.replace(' ', '') != 'q=0'
+    return False
+
+
+def gzipped_file(target):
+    """The gzip bytes of a text asset, recomputed only when its mtime or size changes (entries.json is 21 MB raw)."""
+    st = target.stat()
+    stamp = (st.st_mtime_ns, st.st_size)
+    cached = _GZIPPED.get(target)
+    if not cached or cached[0] != stamp:
+        cached = _GZIPPED[target] = (stamp, gzip.compress(target.read_bytes(), 6))
+    return cached[1]
 
 POSE_LOCK=Lock()
 CATALOG_LOCK=Lock()
@@ -88,6 +109,9 @@ class Handler(SimpleHTTPRequestHandler):
     def respond(self, body, status=200, content_type='application/json', headers=()):
         self.send_response(status)
         self.send_header('Content-Type', content_type)
+        if content_type == 'application/json' and len(body) > 1024 and accepts_gzip(self.headers.get('Accept-Encoding')):
+            body = gzip.compress(body, 6)
+            headers = (*headers, ('Content-Encoding', 'gzip'), ('Vary', 'Accept-Encoding'))
         self.send_header('Content-Length', str(len(body)))
         for name, value in headers:
             self.send_header(name, value)
@@ -213,13 +237,22 @@ class Handler(SimpleHTTPRequestHandler):
     def send_head(self):
         # GET and HEAD must check the same file that the static handler opens.
         target = Path(self.translate_path(self.path)).resolve()
-        allowed = [ROOT / p for p in ('.local/previews', 'preview', 'src/main/resources/assets', 'art', 'standards', 'docs')]
-        private = ROOT / '.local/previews'
+        allowed = [(ROOT / p).resolve() for p in ('.local/previews', 'preview', 'src/main/resources/assets', 'art', 'standards', 'docs')]
+        private = (ROOT / '.local/previews').resolve()
         if (not any(target.is_relative_to(base) for base in allowed) or not target.is_file()
                 or target.is_relative_to(private) and target.relative_to(private).parts[0].startswith('_')):
             self.send_error(404);return
         if (span := RANGE.fullmatch(self.headers.get('Range', '').strip())) and (part := self.send_range(target, span)):
             return part
+        if target.suffix in GZIP_SUFFIXES and accepts_gzip(self.headers.get('Accept-Encoding')):
+            body = gzipped_file(target)
+            self.send_response(200)
+            self.send_header('Content-Type', self.guess_type(str(target)))
+            self.send_header('Content-Encoding', 'gzip')
+            self.send_header('Vary', 'Accept-Encoding')
+            self.send_header('Content-Length', str(len(body)))
+            self.end_headers()
+            return BytesIO(body)
         return super().send_head()
     def send_range(self, target, span):
         # Browsers seek a <video> only when the server answers byte ranges (206); the plain static handler always sends 200.

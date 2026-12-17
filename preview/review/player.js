@@ -8,6 +8,9 @@ import {mountVerdicts} from './verdicts.js';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 if (params.get('embed') === '1') document.body.classList.add('embed');
+// ?record=1 is the deterministic mode scripts/player_video.mjs renders videos in: no interaction chrome, no rAF clock.
+const recording = params.get('record') === '1';
+if (recording) document.body.classList.add('record');
 
 async function pose(payload, packed = false) {
     const response = await fetch('/pose', {
@@ -391,6 +394,14 @@ async function playEntry(data, entry) {
     }
 
     const speed = $('speed');
+    function renderNow() {
+        camera.position.set(focus.x - 150 * Math.sin(azimuth) * Math.cos(elevation),
+            centerY + 150 * Math.sin(elevation), focus.z - 150 * Math.cos(azimuth) * Math.cos(elevation));
+        camera.lookAt(focus.x, centerY, focus.z);
+        emote.face(camera);
+        renderer.render(scene, camera);
+        dirty = false;
+    }
     function animate(now) {
         const dt = (now - previous) / 1000;
         previous = now;
@@ -413,14 +424,7 @@ async function playEntry(data, entry) {
                 $('status').textContent = '姿态读取失败。' + error.message;
             });
         }
-        if (dirty) {
-            camera.position.set(focus.x - 150 * Math.sin(azimuth) * Math.cos(elevation),
-                centerY + 150 * Math.sin(elevation), focus.z - 150 * Math.cos(azimuth) * Math.cos(elevation));
-            camera.lookAt(focus.x, centerY, focus.z);
-            emote.face(camera);
-            renderer.render(scene, camera);
-            dirty = false;
-        }
+        if (dirty) renderNow();
         requestAnimationFrame(animate);
     }
     document.addEventListener('visibilitychange', () => {
@@ -430,6 +434,18 @@ async function playEntry(data, entry) {
     $('play').disabled = timeline.disabled = false;
     setPlaying(params.get('autoplay') === '1');
     resize();
+    if (recording) {
+        // seek(t) resolves once the frame for exactly t is drawn and rendered; the voice line starts at 0 like a fresh play.
+        window.__record = {duration, speech: speech?.plan,
+            async seek(seconds) {
+                setPlaying(false);
+                seek(seconds);
+                await drawFrame(partner ? Math.floor(seconds * 20) / 20 : seconds, seconds, revision);
+                renderNow();
+                await new Promise(requestAnimationFrame);
+            }};
+        return;
+    }
     previous = performance.now();
     requestAnimationFrame(animate);
 }

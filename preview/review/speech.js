@@ -7,6 +7,7 @@ export async function loadSpeech(cue, pitch, mute) {
     let source;
 
     return {
+        plan: {url: new URL(cue.audio, location.href).href, pitch, end},
         enable() { return context.resume(); },
         caption(time) { return time < cue.duration ? cue.text : ''; },
         sync(time, playing, speed) {

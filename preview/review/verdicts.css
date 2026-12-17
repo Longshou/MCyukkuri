@@ -42,6 +42,7 @@ body.inbox { font: 16px/1.6 "Segoe UI", "Microsoft YaHei", system-ui, sans-serif
 .inbox .card[data-status="pass"] { border-left-color: #4fc08d; }
 .inbox .card[data-status="fail"] { border-left-color: #e07878; }
 .inbox .card[data-status="pending"] { border-left-color: #e0b050; }
+.inbox .card video.thumb { width: 100%; border-radius: 6px; background: #15171a; }
 .inbox .card img.thumb { width: 100%; max-height: 11rem; object-fit: contain; background: #15171a; border-radius: 6px; }
 .inbox .card h3 { margin: 0; font-size: 1.05rem; overflow-wrap: anywhere; }
 .inbox .card .decision { margin: 0; color: #c8c8cc; overflow-wrap: anywhere; }

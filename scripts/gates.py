@@ -173,12 +173,14 @@ PY_TEST_SUBJECT = {
     'test_smoke_end_post.py': 'scripts/smoke_checks.py',
     'test_preview_hub.py': 'scripts/build_preview_hub.py',
     'test_player.py': 'scripts/preview.py',
+    'test_player_video.py': 'scripts/player_video.mjs',
 }
 PY_TEST_EXTRA = {
     'test_expression_geometry.py': ('standards/yukkuri-library/body-standard/expression_geometry.py',
                                    'standards/yukkuri-library/character_appearance.py'),
     'test_face_parts.py': ('standards/yukkuri-library/tools/face_palette.py', 'scripts/face_parts_allow.json'),
     'test_preview_hub.py': ('scripts/preview.py',),
+    'test_player_video.py': ('scripts/preview.py',),
     'test_presentation.py': ('scripts/presentation_atoms_data.py', 'scripts/presentation_fit.py', 'scripts/face_catalog_data.py'),
     'test_smoke_end_post.py': ('scripts/museum_scenarios.py',),
     'test_museum_scenarios.py': ('scripts/museum_dsl.py', 'scripts/museum_fields.py'),

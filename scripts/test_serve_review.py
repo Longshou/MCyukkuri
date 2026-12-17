@@ -1,4 +1,6 @@
 """The review server's live playtest list and the verdict title field, over a real local socket (no game, no browser)."""
+from functools import partial
+import gzip
 import json
 from http.server import ThreadingHTTPServer
 import os
@@ -246,6 +248,49 @@ class CatalogReloadTests(ServerCase):
         self._bump_write(self.pdir / '02_new.py', 'add("beta", "f2", "场景乙修订")\n')
         third = self.get('/playtest')
         self.assertEqual(third['items'][0]['scenes'][0]['label'], 'TS-02 场景乙修订')
+
+
+class GzipTests(ServerCase):
+    TARGET = '/preview/review/timeline.mjs'
+
+    def setUp(self):
+        super().setUp()
+        server = ThreadingHTTPServer(('127.0.0.1', 0), partial(serve_review.Handler, directory=str(serve_review.ROOT)))
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        self.base = f'http://127.0.0.1:{server.server_port}'
+
+    def fetch(self, headers):
+        try:
+            return urlopen(Request(self.base + self.TARGET, headers=headers))
+        except HTTPError as error:
+            return error
+
+    def test_text_assets_are_gzipped_only_when_accepted(self):
+        raw = (serve_review.ROOT / 'preview/review/timeline.mjs').read_bytes()
+        with self.fetch({'Accept-Encoding': 'gzip, deflate'}) as response:
+            self.assertEqual(response.headers['Content-Encoding'], 'gzip')
+            self.assertEqual(gzip.decompress(response.read()), raw)
+        for refusal in ({}, {'Accept-Encoding': 'identity'}, {'Accept-Encoding': 'gzip;q=0'}):
+            with self.fetch(refusal) as response:
+                self.assertIsNone(response.headers['Content-Encoding'])
+                self.assertEqual(response.read(), raw)
+
+    def test_range_requests_stay_uncompressed(self):
+        with self.fetch({'Accept-Encoding': 'gzip', 'Range': 'bytes=0-9'}) as response:
+            self.assertEqual(response.status, 206)
+            self.assertIsNone(response.headers['Content-Encoding'])
+            self.assertEqual(len(response.read()), 10)
+
+    def test_compressed_bytes_are_cached_by_mtime(self):
+        target = serve_review.ROOT / 'preview/review/timeline.mjs'
+        self.assertIs(serve_review.gzipped_file(target), serve_review.gzipped_file(target))
+
+    def test_media_is_never_gzipped(self):
+        self.assertFalse(serve_review.accepts_gzip(None))
+        self.assertTrue(serve_review.accepts_gzip('br, gzip;q=0.8'))
+        self.assertNotIn('.mp4', serve_review.GZIP_SUFFIXES)
 
 
 if __name__ == '__main__':
