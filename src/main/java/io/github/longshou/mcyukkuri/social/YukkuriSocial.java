@@ -278,7 +278,7 @@ public final class YukkuriSocial implements MotorOwner {
         if (quarrelUntil <= entity.level().getGameTime()) { quarrelPeer = null; return null; }
         if (!personality().temperament().is(Gate.WARM)) return null;
         var relations = YukkuriWorldData.get((ServerLevel) entity.level());
-        return entity.level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(6), peer -> peer.getUUID().equals(quarrelPeer)
+        return entity.level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(10), peer -> peer.getUUID().equals(quarrelPeer)
                 && peer.isAlive() && !peer.inert() && !peer.isPanicking() && !peer.life().isSleeping() && !peer.life().hasUrgentNeed()
                 && !peer.dailyLife().active() && !peer.social().active() && !WildEvents.reserved(peer)
                 && contactReady(peer) && WildEvents.recognizes(entity, peer) && entity.hasLineOfSight(peer)
@@ -494,21 +494,22 @@ public final class YukkuriSocial implements MotorOwner {
                     .stream().min(Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
             if (toy != null && beginPlay(toy)) return true;
         }
-        if (quarrelPeer != null && entity.getRandom().nextFloat() < personality().companionshipProbability()) {
-            target = quarrelToMend();
-            // One attempt per real quarrel: asked or not, the record is spent, so a refusal cannot repeat.
-            if (target != null) {
-                quarrelPeer = null;
-                GameplayLog.event(entity, "social", "reconcile approach peer={} affinity={}", target.getUUID(),
-                        YukkuriWorldData.get((ServerLevel) level).affinity(entity.getUUID(), target.getUUID()));
-                approachPeer("reconcile");
-                return true;
-            }
-        }
         if (entity.getRandom().nextFloat() < personality().companionshipProbability()) {
+            if (quarrelPeer != null) {
+                target = quarrelToMend();
+                // One attempt per real quarrel: asked or not, the record is spent, so a refusal cannot repeat.
+                if (target != null) {
+                    quarrelPeer = null;
+                    GameplayLog.event(entity, "social", "reconcile approach peer={} affinity={}", target.getUUID(),
+                            YukkuriWorldData.get((ServerLevel) level).affinity(entity.getUUID(), target.getUUID()));
+                    approachPeer("reconcile");
+                    return true;
+                }
+            }
             target = level.getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(5), peer -> peer != entity && peer.isAlive()
                     && !peer.inert() && !peer.isPanicking() && !peer.life().isSleeping() && !peer.life().hasUrgentNeed()
                     && !peer.dailyLife().active() && !peer.social().active() && !WildEvents.reserved(peer)
+                    && !remembersQuarrelWith(peer)
                     && contactReady(peer) && personality().trust(peer.getUUID()) >= 0
                     && !SettlementSociety.avoids(entity,peer) && entity.hasLineOfSight(peer)
                     && (!Recognition.unrecognizedHatless(entity, peer) || entity.headwear().readyForHatlessContact(peer)))

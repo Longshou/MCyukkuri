@@ -42,7 +42,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /** One response owner for voluntary, non-kin help. Food transfers through mouth occupancy. */
 public final class Kindness extends Goal {
-    private static final int CUE = 20, RECEIVER_REST = 2400, GIVER_REST = 1200, ATTEMPT = 1200;
+    private static final int CUE = 20, RECEIVER_REST = 2400, GIVER_REST = 1200, ATTEMPT = 1200, BLOCKED_LIMIT = 40;
     private enum Act { BITE, COMPANY, ADOPT }
     private enum Decision { GIVE, IGNORE, REFUSE }
     public record ShelterOffer(ShelterBlockEntity carton, YukkuriEntity local, boolean ready) {}
@@ -52,11 +52,11 @@ public final class Kindness extends Goal {
     private YukkuriEntity guest;
     private Act act;
     private ForagePileBlockEntity pile;
-    private Vec3 stand, guestAt, companyAt;
+    private Vec3 companyAt;
     private ShelterBlockEntity carton;
     private Vec3 gestureStand;
     private int lookBackAt, gestureDeadline;
-    private int ticks, contact, cooldown, received, nextScan, visited;
+    private int ticks, contact, blockedTicks, cooldown, received, nextScan, visited;
     private UUID mealDonor;
     private boolean running, finished, mealSwallowed;
 
@@ -91,19 +91,31 @@ public final class Kindness extends Goal {
         }
     }
 
+    private static boolean encountering(YukkuriEntity body) {
+        return body.getNavigation() instanceof YukkuriGroundNavigation g && g.encountering();
+    }
+
     private static boolean available(YukkuriEntity body) {
+        return available(body, false);
+    }
+
+    private static boolean available(YukkuriEntity body, boolean allowEncounter) {
         var identity = body.status().identity();
         return body.isAlive() && !body.isRemoved() && !body.life().isSleeping() && !body.isPassenger()
                 && !WildEvents.reserved(body) && !body.isInWaterOrBubble() && !body.isOnFire() && !body.isPanicking() && !body.isCommandPlaying()
                 && !body.operations().active() && body.hurtTime == 0 && !body.profile().houseBody()
                 && !body.profile().dangerToYukkuri() && !body.settlement().society().slave()
                 && (identity.free() || identity == Identity.PET) && !ExamSession.running(body)
-                && !(body.getNavigation() instanceof YukkuriGroundNavigation g && g.encountering());
+                && (allowEncounter || !encountering(body));
     }
 
     private boolean ready() {
+        return ready(false);
+    }
+
+    private boolean ready(boolean allowEncounter) {
         var body = giver.body().condition();
-        return available(giver) && !giver.inert() && (giver.family().adult() || giver.family().subadult())
+        return available(giver, allowEncounter) && !giver.inert() && (giver.family().adult() || giver.family().subadult())
                 && giver.life().nutrition() >= 50 && !giver.life().faltering() && !giver.life().wantsFatigueRest()
                 && !giver.life().wokenByPeer() && received <= GIVER_REST
                 && body.readyForAffection() && body.mold() == 0 && !body.sick() && !body.dying()
@@ -122,7 +134,11 @@ public final class Kindness extends Goal {
     }
 
     private boolean peer(YukkuriEntity target) {
-        if (target == giver || target.level() != giver.level() || !available(target) || !withinPetRange(target.position())
+        return peer(target, false);
+    }
+
+    private boolean peer(YukkuriEntity target, boolean allowEncounter) {
+        if (target == giver || target.level() != giver.level() || !available(target, allowEncounter) || !withinPetRange(target.position())
                 || target.profile().aquatic() != giver.profile().aquatic() || target.groupInteraction().defense().active()
                 || target.groupInteraction().active() || Bonds.careKin(giver, target)
                 || target.family().isActiveFoster(giver) || giver.family().isActiveFoster(target)
@@ -257,7 +273,7 @@ public final class Kindness extends Goal {
     @Override public void start() {
         running = true;
         ticks = 0;
-        guestAt = guest.position();
+        blockedTicks = 0;
         giver.getLookControl().setLookAt(guest, 30, 30);
         if (act == Act.BITE && giver.family().canAdopt(guest))
             giver.social().startGreeting(guest, "foster");
@@ -266,13 +282,14 @@ public final class Kindness extends Goal {
     }
 
     private boolean valid() {
-        if (act == null || !ready() || !peer(guest) || giver.distanceToSqr(guest) > 12 * 12) return false;
+        // Stay out of active lane-pass encounters before starting, but let an already-running visit pass through a doorway encounter.
+        if (act == null || !ready(running) || !peer(guest, running) || giver.distanceToSqr(guest) > 12 * 12) return false;
         if (relations().fear(guest.getUUID(), giver.getUUID()) >= (act == Act.ADOPT ? 30 : 25)) return false;
         if (giver.life().mealTicks() > 0) return false;
         return switch (act) {
             case BITE -> hungry(guest) && (pile != null || giver.component(YukkuriComponents.MOUTH).purpose() == Purpose.KINDNESS);
             case COMPANY -> needsCompany(guest) && !bandMarching(giver) && !bandMarching(guest)
-                    && guest.distanceToSqr(companyAt == null ? guestAt : companyAt) <= 2.25;
+                    && (companyAt == null || guest.distanceToSqr(companyAt) <= 2.25);
             case ADOPT -> giver.family().canAdopt(guest) && of(guest).prefersFoster(giver);
         };
     }
@@ -299,18 +316,32 @@ public final class Kindness extends Goal {
             }
             return;
         }
-        if (guest.distanceToSqr(guestAt) > .09) { guestAt = guest.position(); stand = null; }
-        if (giver.distanceToSqr(guest) <= 2.25) FamilyFeedingContact.faceEachOther(giver, guest);
         if (!FamilyFeedingContact.mouthsMeet(giver, guest)) {
             if (act == Act.COMPANY && contact >= CUE) { finished = true; return; }
             if (contact > 0 && act == Act.BITE) Performances.play(giver, "joy.helped_glad", Facts.of(""));
             contact = 0;
-            if (stand == null) stand = FamilyFeedingContact.approachSpot(giver, guest);
-            if (stand == null || !withinPetRange(stand)
-                    || SurfaceApproach.walkResult(giver, stand, guest, .85) == SurfaceApproach.Result.BLOCKED) finished = true;
+            // Resolve a live stand against the guest's current box (like WoundComfort) so a small guest step
+            // never turns a cached stand into an overlap inside crossesBody, and face only once on the stand.
+            var spot = FamilyFeedingContact.approachSpot(giver, guest);
+            if (spot == null || !withinPetRange(spot)) {
+                SurfaceApproach.halt(giver);
+                if (!encountering(giver) && ++blockedTicks >= BLOCKED_LIMIT) finished = true;
+                return;
+            }
+            var walking = SurfaceApproach.walkResult(giver, spot, guest, .85);
+            if (walking == SurfaceApproach.Result.ARRIVED) {
+                blockedTicks = 0;
+                FamilyFeedingContact.faceEachOther(giver, guest);
+            } else if (walking == SurfaceApproach.Result.BLOCKED) {
+                if (!encountering(giver) && ++blockedTicks >= BLOCKED_LIMIT) finished = true;
+            } else {
+                blockedTicks = 0;
+            }
             return;
         }
+        blockedTicks = 0;
         SurfaceApproach.halt(giver);
+        FamilyFeedingContact.faceEachOther(giver, guest);
         var clip = ClipMarkers.of(YukkuriAction.OFFER_BITE.id());
         if (contact++ == 0 && act == Act.BITE)
             Performances.play(giver, "joy.kindness_received", Facts.of(""));
@@ -471,9 +502,9 @@ public final class Kindness extends Goal {
         if (act == Act.COMPANY && companyAt != null) of(guest).visited = RECEIVER_REST;
         if (running) SurfaceApproach.halt(giver);
         running = finished = false;
-        guest = null; pile = null; act = null; stand = null; guestAt = null; companyAt = null;
+        guest = null; pile = null; act = null; companyAt = null;
         carton = null; gestureStand = null; lookBackAt = gestureDeadline = 0;
-        ticks = contact = 0;
+        ticks = contact = blockedTicks = 0;
         pileContact.reset();
     }
 }

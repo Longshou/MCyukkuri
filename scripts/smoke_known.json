@@ -178,46 +178,6 @@
       "since": "542b69ddb"
     },
     {
-      "id": "31",
-      "scene": "quarrel_makeup",
-      "signature": "^(?:missing /\\\\\\[social\\\\\\]\\[\\^\\\\n\\]\\*uuid=\\(\\?:43f4fa49-c28c-a810-5c5f-552ca0cf2c1f\\|ea5af398-ea99-c9ad-0bdb-3c3a21794197\\) \\[\\^\\\\n\\]\\*quarrel recorded peer=\\(\\?:43f4fa49-c28c-a810-5c5f-552ca0cf2c1f\\|ea5af398-ea99-c9ad-0bdb-3c3a21794197\\)\\\\b/|missing /\\\\\\[social\\\\\\]\\[\\^\\\\n\\]\\*uuid=\\(\\?:43f4fa49-c28c-a810-5c5f-552ca0cf2c1f\\|ea5af398-ea99-c9ad-0bdb-3c3a21794197\\) \\[\\^\\\\n\\]\\*reconcile approach peer=\\(\\?:43f4fa49-c28c-a810-5c5f-552ca0cf2c1f\\|ea5af398-ea99-c9ad-0bdb-3c3a21794197\\) affinity=/|missing /\\\\\\[social\\\\\\]\\[\\^\\\\n\\]\\*uuid=\\(\\?:43f4fa49-c28c-a810-5c5f-552ca0cf2c1f\\|ea5af398-ea99-c9ad-0bdb-3c3a21794197\\) \\[\\^\\\\n\\]\\*reconcile answered peer=\\(\\?:43f4fa49-c28c-a810-5c5f-552ca0cf2c1f\\|ea5af398-ea99-c9ad-0bdb-3c3a21794197\\) accepted=true\\\\b/)$",
-      "check": null,
-      "todo": "北侧友伴相扑后已有吵架记录，仍有先普通问候或散开的情况，未触发和好；复核 0/3，冒烟 colab-20261215-140508-b236。",
-      "since": "ea93d15ef"
-    },
-    {
-      "id": "33",
-      "scene": "company_visit",
-      "signature": "^(?:missing /\\\\\\[kindness\\\\\\]\\[\\^\\\\n\\]\\*uuid=9c37187e-b12b-145d-a3e8-fb4e7e269f3f \\[\\^\\\\n\\]\\*kept company peer=34b2f680-8218-64d2-a9d4-0e2ed4cf2290\\\\b/)$",
-      "check": null,
-      "todo": "朋友发出陪伴提议，靠近途中失去可达路径，未见面。 见 docs/TODO.md 和本机基线 instance-fbdc7b2632e2。",
-      "since": "ea93d15ef"
-    },
-    {
-      "id": "41",
-      "scene": "afloat_family",
-      "signature": "^(?:missing /\\\\\\[hat\\\\\\]\\[\\^\\\\n\\]\\* boarded rider=\\[\\^\\\\n\\]\\*own=true\\\\b\\[\\\\s\\\\S\\]\\*\\\\\\[body\\\\\\]\\[\\^\\\\n\\]\\* seat landed \\[\\^\\\\n\\]\\*cause=braid_set_down/|missing /\\\\\\[family\\\\\\]\\[\\^\\\\n\\]\\* carry grip \\[\\^\\\\n\\]\\*hold=braid\\\\b\\[\\\\s\\\\S\\]\\*\\\\\\[family\\\\\\]\\[\\^\\\\n\\]\\* carry lowering hold=braid\\\\b\\[\\\\s\\\\S\\]\\*\\\\\\[body\\\\\\]\\[\\^\\\\n\\]\\* seat landed \\[\\^\\\\n\\]\\*cause=braid_set_down/)$",
-      "check": null,
-      "todo": "afloat_family：主线（<=16a0b6188）失败：缺 boarded own=true 后 braid_set_down 落座和 carry grip/lowering hold=braid 链路（colab-20261215-035647-9df8、colab-20261215-033804-3fcc），原因暂未查明，后续另开修复包。",
-      "since": "<=16a0b6188"
-    },
-    {
-      "id": "42",
-      "scene": "afloat_family_gather",
-      "signature": "^(?:missing /\\\\\\[aquatic\\\\\\]\\[\\^\\\\n\\]\\* set_out gather start\\\\b/|missing /\\\\\\[aquatic\\\\\\]\\[\\^\\\\n\\]\\* set_out gathered\\\\b/|missing /\\\\\\[aquatic\\\\\\]\\[\\^\\\\n\\]\\* set_out carry \\[\\^\\\\n\\]\\*purpose=to_water\\\\b\\[\\\\s\\\\S\\]\\*\\\\\\[family\\\\\\]\\[\\^\\\\n\\]\\* carry grip \\[\\\\s\\\\S\\]\\*\\\\\\[action\\\\\\]\\[\\^\\\\n\\]\\* end id=release outcome=DONE\\[\\\\s\\\\S\\]\\*\\\\\\[hat\\\\\\]\\[\\^\\\\n\\]\\* placed \\[\\^\\\\n\\]\\*water=true/|missing /\\\\\\[family\\\\\\]\\[\\^\\\\n\\]\\* carry grip \\[\\^\\\\n\\]\\*hold=braid/|missing /\\\\\\[body\\\\\\]\\[\\^\\\\n\\]\\* seat landed \\[\\^\\\\n\\]\\*cause=braid_set_down/|missing /\\\\\\[intent\\\\\\]\\[\\^\\\\n\\]\\* end id=set_out result=DONE\\\\b/|missing /\\\\\\[aquatic\\\\\\]\\[\\^\\\\n\\]\\* set_out complete \\[\\^\\\\n\\]\\*aboard=1/1\\\\b/|set_out never completed after the boarding|forbidden line(?: \\(\\d+ lines\\))?: .*\\[intent\\][^\\n]* end id=set_out result=EXHAUSTED\\b.*|a hop ashore was taken between boarding and the seat: er=drive:aquatic from=\\([^)]*\\) to=[0-9a-f-]+ bank=.*)$",
-      "check": null,
-      "todo": "afloat_family_gather：主线（<=16a0b6188）失败：set_out 未开始采集或未完成（EXHAUSTED，或中途跳上岸），缺 gather/carry/seat 链路（colab-20261215-035647-9df8、colab-20261215-033804-3fcc），原因暂未查明，后续另开修复包。",
-      "since": "<=16a0b6188"
-    },
-    {
-      "id": "43",
-      "scene": "carry_home",
-      "signature": "^(?:forbidden line(?: \\(\\d+ lines\\))?: .*\\[home\\][^\\n]* assignment refused\\b.*|forbidden line(?: \\(\\d+ lines\\))?: .*\\[family\\][^\\n]* task stopped task=SEARCH target=null\\b.*|forbidden line(?: \\(\\d+ lines\\))?: .*\\[home\\][^\\n]*nest_not_inside\\b.*|expected a brim grip/release pair with a constant brim-local seat|initial carried child 3b071749-7dcf-d981-9c96-71521a684b83 has no supported nest release)$",
-      "check": null,
-      "todo": "carry_home：主线（<=16a0b6188）失败：assignment refused reason=claim_failed、sleep stopped reason=nest_not_inside、task stopped task=SEARCH target=null，且无恒定帽檐 grip/release 座位、initial carried child 3b071749-7dcf-d981-9c96-71521a684b83 has no supported nest release（colab-20261215-035647-9df8、colab-20261215-033804-3fcc、colab-20261215-055720-3c4e），原因暂未查明，后续另开修复包。",
-      "since": "<=16a0b6188"
-    },
-    {
       "id": "45",
       "scene": "pred_tease_pin",
       "signature": "^The pin never landed on its own child: [0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
