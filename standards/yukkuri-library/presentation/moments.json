@@ -5397,7 +5397,7 @@
           "clip": "crouch_watch",
           "intensity": 1,
           "tempo": 1,
-          "faces": [[0, "confused_small"]]
+          "faces": [[0, "concerned"]]
         }
       ]
     },
@@ -5411,7 +5411,7 @@
           "clip": "walk_look_back",
           "intensity": 1,
           "tempo": 1,
-          "faces": [[0, "look_down"]]
+          "faces": [[0, "fond_look"]]
         }
       ]
     },
@@ -5971,6 +5971,34 @@
         }
       ]
     },
+    "joy_idle_relieved_medium": {
+      "name": ["松了口气", "闭眼长舒一口气，停留一拍"],
+      "loop": true,
+      "hold": "MEDIUM",
+      "lean": {"friendliness": 1},
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "relieved"]]
+        }
+      ]
+    },
+    "joy_idle_sparkle_long": {
+      "name": ["满怀期待", "眼里放光地期待着，停留一阵"],
+      "loop": true,
+      "hold": "LONG",
+      "lean": {"friendliness": 0.6, "boldness": 0.4},
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "sparkle"]]
+        }
+      ]
+    },
     "joy_idle_satisfied_short": {
       "name": ["满意一瞬", "满足地眯眼，短短一瞬"],
       "loop": true,
@@ -6164,6 +6192,20 @@
         }
       ]
     },
+    "joy_explore_rally_beaming": {
+      "name": ["自豪挺胸", "招伴前自豪地笑着挺起胸膛"],
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {"boldness": 0.7, "self_control": -0.3},
+      "steps": [
+        {
+          "clip": "proud",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "proud_beam"]]
+        }
+      ]
+    },
     "joy_explore_rally_proud": {
       "name": ["神气挺胸", "招伴前得意地挺起胸膛"],
       "loop": false,
@@ -6217,6 +6259,20 @@
           "intensity": 1,
           "tempo": 1,
           "faces": [[0, "closed_smile"]]
+        }
+      ]
+    },
+    "joy_explore_return_beaming": {
+      "name": ["自豪归来笑", "队长回到家门口，笑着挺胸，自豪地汇报"],
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {"boldness": 0.7, "friendliness": 0.3},
+      "steps": [
+        {
+          "clip": "proud",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "proud_beam"]]
         }
       ]
     },
@@ -6587,6 +6643,74 @@
           "intensity": 1,
           "tempo": 1,
           "faces": [[0, "neutral"]]
+        }
+      ]
+    },
+    "fear_idle_anxious_wait_long": {
+      "name": ["焦急干等", "眉头拧紧、嘴唇发颤地站着干等"],
+      "loop": true,
+      "hold": "LONG",
+      "lean": {"self_control": -1},
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "anxious_wait"]]
+        }
+      ]
+    },
+    "fear_idle_concerned_long": {
+      "name": ["低头担心", "低着头担心着，停留一阵"],
+      "loop": true,
+      "hold": "LONG",
+      "lean": {"attachment": 0.7, "boldness": -0.3},
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "concerned"]]
+        }
+      ]
+    },
+    "fear_idle_curious_medium": {
+      "name": ["好奇打量", "微抬眉毛好奇地打量，停留一拍"],
+      "loop": true,
+      "hold": "MEDIUM",
+      "lean": {"boldness": 0.7},
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "curious"]]
+        }
+      ]
+    },
+    "anger_idle_annoyed_short": {
+      "name": ["不乐意（短）", "压着眉头不情愿地站着"],
+      "loop": true,
+      "hold": "SHORT",
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "annoyed"]]
+        }
+      ]
+    },
+    "anger_idle_annoyed_medium": {
+      "name": ["不乐意（中）", "压着眉头不情愿地站着，停留一拍"],
+      "loop": true,
+      "hold": "MEDIUM",
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "annoyed"]]
         }
       ]
     },
@@ -7199,7 +7323,7 @@
         }
       ]
     },
-    "anger_idle_down_angry_medium_force": {
+    "anger_idle_grumpy_wake_medium_force": {
       "name": ["惺忪恼火", "刚醒来的恼火模样，不被其他反应顶掉"],
       "loop": true,
       "hold": "MEDIUM",
@@ -7210,7 +7334,7 @@
           "clip": "idle",
           "intensity": 1,
           "tempo": 1,
-          "faces": [[0, "down_angry"]]
+          "faces": [[0, "grumpy_wake"]]
         }
       ]
     },
@@ -7799,8 +7923,8 @@
         }
       ]
     },
-    "anger_look_around_hmph_medium": {
-      "name": ["张望闷哼", "边张望边哼气"],
+    "anger_look_around_impatient_medium": {
+      "name": ["张望催促", "边张望边等得不耐烦"],
       "loop": false,
       "hold": "MEDIUM",
       "lean": {"self_control": -1},
@@ -7809,7 +7933,7 @@
           "clip": "look_around",
           "intensity": 1,
           "tempo": 1,
-          "faces": [[0, "hmph"]]
+          "faces": [[0, "impatient"]]
         }
       ]
     },
@@ -10543,9 +10667,9 @@
     "joy.heart_content": {"name": ["喜悦：心满意足", "「心满意足」：露出满足闭眼，按个体停留"], "family": "joy", "cause": "achievement", "tag": "content", "intensity": 2, "rows": [{"row": "joy_proud_satisfied_medium_t80"}]},
     "joy.exam_greeting": {"name": ["喜悦：考试问好", "「考试问好」：露出潮红闭眼笑或闭口微笑，按个体停留"], "family": "joy", "cause": "greeting", "tag": "glad", "intensity": 1, "rows": [{"when": {"band": "shy"}, "row": "joy_shy_flushed_smile_short"}, {"row": "joy_bow_closed_smile_short"}]},
     "joy.explore_spark": {"name": ["起意探险", "向远处张望，好奇心旺的还会兴奋地跳起来"], "family": "joy", "cause": "play", "tag": "eager", "intensity": 3, "rows": [{"when": {"band": "high"}, "row": "joy_explore_spark_high"}, {"row": "joy_explore_spark"}]},
-    "joy.explore_rally": {"name": ["招呼队友", "大胆的先挺胸，随后笑着招呼身边的魔理沙"], "family": "joy", "cause": "achievement", "tag": "pride", "intensity": 3, "rows": [{"when": {"band": "proud"}, "row": "joy_explore_rally_proud"}, {"row": "joy_explore_rally"}]},
+    "joy.explore_rally": {"name": ["招呼队友", "大胆的先挺胸，随后笑着招呼身边的魔理沙"], "family": "joy", "cause": "achievement", "tag": "pride", "intensity": 3, "rows": [{"when": {"band": "proud"}, "row": "joy_explore_rally_proud"}, {"when": {"band": "beaming"}, "row": "joy_explore_rally_beaming"}, {"row": "joy_explore_rally"}]},
     "joy.explore_depart": {"name": ["探险出发", "队长神气地带路，队友欢跳或点头应声"], "family": "joy", "cause": "achievement", "tag": "pride", "intensity": 2, "rows": [{"when": {"band": "bold"}, "row": "joy_explore_depart_bold"}, {"row": "joy_explore_depart"}]},
-    "joy.explore_return": {"name": ["探险归来", "平安到家后，队长挺胸夸耀，队友欢跳"], "family": "joy", "cause": "achievement", "tag": "pride", "intensity": 3, "rows": [{"when": {"band": "proud"}, "row": "joy_explore_return_proud"}, {"row": "joy_explore_return"}]},
+    "joy.explore_return": {"name": ["探险归来", "平安到家后，队长挺胸夸耀，队友欢跳"], "family": "joy", "cause": "achievement", "tag": "pride", "intensity": 3, "rows": [{"when": {"band": "proud"}, "row": "joy_explore_return_proud"}, {"when": {"band": "beaming"}, "row": "joy_explore_return_beaming"}, {"row": "joy_explore_return"}]},
     "joy.kin_feed": {"name": ["喜悦：亲油喂食", "「亲油喂食」：露出闭口微笑，按个体停留"], "family": "joy", "cause": "affection", "tag": "affection", "intensity": 1, "rows": [{"row": "joy_idle_closed_smile_short"}]},
     "joy.family_share": {"name": ["喜悦：家人分食", "「家人分食」：露出闭口微笑，按个体停留"], "family": "joy", "cause": "affection", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_closed_smile_medium"}]},
     "joy.meet_kin": {"name": ["喜悦：见到亲人", "「见到亲人」：露出闭口微笑，按个体停留"], "family": "joy", "cause": "birth", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_closed_smile_short"}]},
@@ -10603,7 +10727,7 @@
     "joy.lead_pet_on": {"name": ["喜悦：跟主人上路", "「跟主人上路」：露出睁眼笑，按个体停留"], "family": "joy", "cause": "affection", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_open_smile_short"}]},
     "joy.lead_pet_on_bond": {"name": ["喜悦：贴主人身边", "「贴主人身边」：露出闭口微笑，按个体停留"], "family": "joy", "cause": "affection", "tag": "affection", "intensity": 1, "rows": [{"row": "joy_idle_closed_smile_short"}]},
     "joy.lead_pet_on_leap": {"name": ["喜悦：雀跃跟行", "「雀跃跟行」：露出睁眼笑，按个体停留"], "family": "joy", "cause": "affection", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_explore_depart_bold"}]},
-    "joy.lead_relief": {"name": ["喜悦：松一口气", "「松一口气」：露出闭口微笑，按个体停留"], "family": "joy", "cause": "reunion", "tag": "relief", "intensity": 1, "rows": [{"row": "joy_idle_closed_smile_medium"}]},
+    "joy.lead_relief": {"name": ["喜悦：松一口气", "「松一口气」：露出松口气的脸，按个体停留"], "family": "joy", "cause": "reunion", "tag": "relief", "intensity": 1, "rows": [{"row": "joy_idle_relieved_medium"}]},
     "joy.succession_hello": {"name": ["喜悦：继任问好", "「继任问好」：露出睁眼笑，按个体停留"], "family": "joy", "cause": "greeting", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_open_smile_short"}]},
     "joy.leaf_swaddle": {"name": ["喜悦：包好襁褓", "「包好襁褓」：露出闭口微笑，按个体停留"], "family": "joy", "cause": "affection", "tag": "content", "intensity": 2, "rows": [{"row": "joy_idle_closed_smile_medium"}]},
     "joy.lesson_learned": {"name": ["喜悦：学会本领", "「学会本领」：露出闭眼大笑，按个体停留"], "family": "joy", "cause": "achievement", "tag": "delight", "intensity": 3, "rows": [{"row": "joy_joy_jump_happy_short_t32_amb_cue"}]},
@@ -10830,7 +10954,7 @@
     "sad.lead_turn": {"name": ["悲伤：牵引转身", "「悲伤：牵引转身」：按个体的悲伤程度停留"], "family": "sad", "cause": "wait", "tag": "downcast", "intensity": 1, "rows": [{"when": {"band": "waiting"}, "row": "sad_idle_neutral_medium"}, {"row": "sad_idle_neutral_medium"}]},
     "sad.shelter_decision": {"name": ["悲伤：弃箱决定", "「悲伤：弃箱决定」：按个体的悲伤程度停留"], "family": "sad", "cause": "separation", "tag": "sorrow", "intensity": 2, "rows": [{"when": {"band": "willing"}, "row": "sad_look_around_neutral_medium"}, {"row": "sad_droop_teary_medium_t80"}]},
     "sad.beg_food": {"name": ["悲伤：讨食", "「悲伤：讨食」：按个体的悲伤程度停留"], "family": "sad", "cause": "hunger", "tag": "pleading", "intensity": 2, "rows": [{"when": {"band": "demand"}, "row": "sad_idle_puff_open_medium"}, {"row": "sad_idle_teary_medium"}]},
-    "anger.hat_stores_refuse": {"name": ["生气：帽舱塞不下", "「生气：帽舱塞不下」：按个体的生气程度停留"], "family": "anger", "cause": "obstacle", "tag": "annoyed", "intensity": 1, "rows": [{"row": "sad_idle_neutral_short"}]},
+    "anger.hat_stores_refuse": {"name": ["生气：帽舱塞不下", "「生气：帽舱塞不下」：按个体的生气程度停留"], "family": "anger", "cause": "obstacle", "tag": "annoyed", "intensity": 1, "rows": [{"row": "anger_idle_annoyed_short"}]},
     "anger.rebuff_shove": {"name": ["生气：推开扑来的孩子", "「生气：推开扑来的孩子」：按个体的生气程度停留"], "family": "anger", "cause": "obstacle", "tag": "impatient", "intensity": 2, "rows": [{"row": "anger_idle_angry_long"}]},
     "anger.kin_died_cold": {"name": ["生气：对亲人死讯冷漠", "「生气：对亲人死讯冷漠」：按个体的生气程度停留"], "family": "anger", "cause": "loss", "tag": "sulk", "intensity": 1, "rows": [{"when": {"band": "sour"}, "row": "anger_sulk_distaste_short_force"}, {"row": "anger_sulk_hmph_short_force"}]},
     "anger.food_refuse": {"name": ["生气：拒绝喂食", "「生气：拒绝喂食」：按个体的生气程度停留"], "family": "anger", "cause": "bad_food", "tag": "annoyed", "intensity": 1, "rows": [{"row": "sad_idle_distaste_short"}]},
@@ -10841,8 +10965,8 @@
     "anger.territory_warn": {"name": ["生气：领地警告", "「生气：领地警告」：按个体的生气程度停留"], "family": "anger", "cause": "confront", "tag": "indignant", "intensity": 2, "rows": [{"row": "sad_idle_angry_short"}]},
     "anger.territory_puff": {"name": ["生气：领地鼓腮", "「生气：领地鼓腮」：按个体的生气程度停留"], "family": "anger", "cause": "confront", "tag": "threat", "intensity": 3, "rows": [{"row": "anger_puff_puff_open_short"}]},
     "anger.newborn_jealous": {"name": ["生气：嫉妒新生儿", "「生气：嫉妒新生儿」：按个体的生气程度停留"], "family": "anger", "cause": "rival_gain", "tag": "envy", "intensity": 2, "rows": [{"row": "sad_idle_envy_medium"}]},
-    "fear.newborn_curious": {"name": ["惊吓：好奇打量新生儿", "「惊吓：好奇打量新生儿」：按个体的惊吓程度停留"], "family": "fear", "cause": "novelty", "tag": "surprise", "intensity": 1, "rows": [{"row": "sad_idle_confused_medium"}]},
-    "anger.care_refused": {"name": ["生气：拒绝照料", "「普通：拒绝照料」：按个体的普通程度停留"], "family": "anger", "cause": "obstacle", "tag": "annoyed", "intensity": 1, "rows": [{"row": "sad_idle_neutral_medium"}]},
+    "neutral.newborn_curious": {"name": ["平常：好奇打量新生儿", "「好奇打量新生儿」：微抬眉毛，按个体停留"], "family": "neutral", "cause": "novelty", "tag": "attentive", "intensity": 1, "rows": [{"row": "fear_idle_curious_medium"}]},
+    "anger.care_refused": {"name": ["生气：拒绝照料", "「生气：拒绝照料」：按个体的生气程度停留"], "family": "anger", "cause": "obstacle", "tag": "annoyed", "intensity": 1, "rows": [{"row": "anger_idle_annoyed_medium"}]},
     "anger.junk_mock": {"name": ["生气：嘲笑破头饰", "「生气：嘲笑破头饰」：按个体的生气程度停留"], "family": "anger", "cause": "dominate", "tag": "contempt", "intensity": 2, "rows": [{"row": "sad_idle_crooked_sneer_short"}]},
     "anger.junk_refuse": {"name": ["生气：拒绝破头饰", "「生气：拒绝破头饰」：按个体的生气程度停留"], "family": "anger", "cause": "provocation", "tag": "indignant", "intensity": 2, "rows": [{"row": "anger_puff_angry_short"}]},
     "anger.junk_remove": {"name": ["生气：摘下破头饰", "「生气：摘下破头饰」：按个体的生气程度停留"], "family": "anger", "cause": "provocation", "tag": "indignant", "intensity": 2, "rows": [{"row": "anger_puff_angry_short"}]},
@@ -10856,8 +10980,8 @@
     "anger.bandit_rally": {"name": ["生气：招呼同伙抢粮", "匪徒踩点后示意附近的同伙上前"], "family": "anger", "cause": "confront", "tag": "indignant", "intensity": 2, "rows": [{"when": {"band": "boss"}, "row": "anger_stand_ground_smug_short"}, {"when": {"band": "bold"}, "row": "anger_stand_ground_snarl_short"}, {"row": "anger_stand_ground_braced_glare_short"}]},
     "anger.den_raid_defend": {"name": ["生气：保卫巢穴", "胆大的住户站稳怒视抢粮者"], "family": "anger", "cause": "theft", "tag": "indignant", "intensity": 3, "rows": [{"when": {"band": "harsh"}, "row": "anger_stand_ground_stare_medium"}, {"row": "anger_stand_ground_angry_medium"}]},
     "anger.meal_refuse": {"name": ["生气：拒绝吃这一口", "「生气：拒绝吃这一口」：按个体的生气程度停留"], "family": "anger", "cause": "refused", "tag": "annoyed", "intensity": 1, "rows": [{"row": "sad_idle_down_angry_short"}]},
-    "anger.stall_food_guard": {"name": ["生气：护着摊位食物", "「生气：护着摊位食物」：按个体的生气程度停留"], "family": "anger", "cause": "obstacle", "tag": "annoyed", "intensity": 1, "rows": [{"row": "sad_idle_neutral_short"}]},
-    "anger.wake_grumpy": {"name": ["生气：被骂醒的恼火", "「生气：被骂醒的恼火」：按个体的生气程度停留"], "family": "anger", "cause": "tired", "tag": "annoyed", "intensity": 1, "rows": [{"row": "anger_idle_down_angry_medium_force"}]},
+    "anger.stall_food_guard": {"name": ["生气：护着摊位食物", "「生气：护着摊位食物」：按个体的生气程度停留"], "family": "anger", "cause": "obstacle", "tag": "annoyed", "intensity": 1, "rows": [{"row": "anger_idle_annoyed_short"}]},
+    "anger.wake_grumpy": {"name": ["生气：被骂醒的恼火", "「生气：被骂醒的恼火」：按个体的生气程度停留"], "family": "anger", "cause": "tired", "tag": "annoyed", "intensity": 1, "rows": [{"row": "anger_idle_grumpy_wake_medium_force"}]},
     "anger.wake_peer_grumpy": {"name": ["生气：被同伴吵醒的恼火", "「生气：被同伴吵醒的恼火」：按个体的生气程度停留"], "family": "anger", "cause": "refused", "tag": "sulk", "intensity": 1, "rows": [{"row": "anger_mood_flick_down_angry_medium"}]},
     "anger.wake_stay": {"name": ["生气：赖着不起", "「生气：赖着不起」：被叫醒后哼一声仍赖在原地"], "family": "anger", "cause": "refused", "tag": "sulk", "intensity": 1, "rows": [{"row": "anger_sulk_hmph_short_force"}]},
     "anger.wake_defy": {"name": ["生气：被吵醒后顶回去", "「生气：被吵醒后顶回去」：被粗暴叫醒后瞪着对方不让路"], "family": "anger", "cause": "confront", "tag": "indignant", "intensity": 2, "rows": [{"row": "anger_mood_flick_angry_short_t50"}]},
@@ -10904,7 +11028,8 @@
     "anger.jealous_puff": {"name": ["生气：吃醋鼓腮", "「生气：吃醋鼓腮」：按个体的生气程度停留"], "family": "anger", "cause": "rival_gain", "tag": "envy", "intensity": 2, "rows": [{"row": "anger_sulk_envy_medium_t40"}]},
     "anger.human_retreat": {"name": ["生气：怒视退开的人", "「困惑小嘴：怒视退开的人」：按个体的困惑小嘴程度停留"], "family": "anger", "cause": "danger", "tag": "uneasy", "intensity": 1, "rows": [{"row": "sad_idle_confused_small_medium"}]},
     "anger.human_cower": {"name": ["生气：缩着甩脸", "「困惑小嘴：缩着甩脸」：按个体的困惑小嘴程度停留"], "family": "anger", "cause": "danger", "tag": "uneasy", "intensity": 1, "rows": [{"row": "fear_idle_confused_small_short"}]},
-    "anger.wait_impatient": {"name": ["生气：等得不耐烦", "「生气：等得不耐烦」：按个体的生气程度停留"], "family": "anger", "cause": "wait", "tag": "impatient", "intensity": 1, "rows": [{"when": {"band": "impatient"}, "row": "anger_mood_flick_down_angry_medium"}, {"when": {"band": "restless"}, "row": "anger_look_around_hmph_medium"}, {"row": "anger_look_around_pursed_medium"}]},
+    "anger.wait_impatient": {"name": ["生气：等得不耐烦", "「生气：等得不耐烦」：按个体的生气程度停留"], "family": "anger", "cause": "wait", "tag": "impatient", "intensity": 1, "rows": [{"when": {"band": "impatient"}, "row": "anger_mood_flick_down_angry_medium"}, {"when": {"band": "restless"}, "row": "anger_look_around_impatient_medium"}, {"row": "anger_look_around_pursed_medium"}]},
+    "fear.birth_wait": {"name": ["等候新生", "亲人在产房旁等宝宝出生：期待、焦急或担心，按个体的数值与亲疏"], "family": "fear", "cause": "wait", "tag": "worry", "intensity": 2, "rows": [{"when": {"band": "eager"}, "row": "joy_idle_sparkle_long"}, {"when": {"band": "concerned"}, "row": "fear_idle_concerned_long"}, {"row": "fear_idle_anxious_wait_long"}]},
     "fear.young_missing_notice": {"name": ["惊吓：察觉幼崽不见", "「惊吓：察觉幼崽不见」：按个体的惊吓程度停留"], "family": "fear", "cause": "danger", "tag": "uneasy", "intensity": 1, "rows": [{"when": {"band": "detached"}, "row": "sad_idle_surprise_medium"}, {"row": "fear_idle_look_down_medium"}]},
     "fear.search_family": {"name": ["惊吓：循着踪迹找孩子", "「惊吓：循着踪迹找孩子」：按个体的惊吓程度停留"], "family": "fear", "cause": "sudden", "tag": "startle", "intensity": 3, "rows": [{"row": "sad_idle_surprise_short"}]},
     "fear.load_hesitate": {"name": ["惊吓：载重前迟疑", "「惊吓：载重前迟疑」：按个体的惊吓程度停留"], "family": "fear", "cause": "obstacle", "tag": "uneasy", "intensity": 1, "rows": [{"when": {"band": "detached"}, "row": "fear_idle_pursed_short"}, {"row": "fear_idle_look_down_short"}]},

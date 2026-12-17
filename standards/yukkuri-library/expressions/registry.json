@@ -1695,6 +1695,117 @@
       ],
       "intensity": 2
     },
+    "anxious_wait": {
+      "name": ["焦急等待", "眉头拧紧、嘴唇发颤地干等着"],
+      "approved": {"card": "face-parts-expand-r2.2", "rev": "c733bdae3cd799154757d6d63c74f71922bc3eec"},
+      "kind": "standard",
+      "family": "fear",
+      "rung": -0.3,
+      "tags": [
+        "worry"
+      ],
+      "intensity": 2
+    },
+    "concerned": {
+      "name": ["担心", "低着头担心着某个亲人"],
+      "approved": {"card": "face-parts-expand-r2.3", "rev": "c733bdae3cd799154757d6d63c74f71922bc3eec"},
+      "kind": "standard",
+      "family": "fear",
+      "rung": -0.3,
+      "tags": [
+        "worry"
+      ],
+      "intensity": 1
+    },
+    "curious": {
+      "name": ["好奇打量", "微抬眉毛、嘴巴小圆地打量新鲜事物"],
+      "approved": {"card": "face-parts-expand-r2.4", "rev": "c733bdae3cd799154757d6d63c74f71922bc3eec"},
+      "kind": "standard",
+      "family": "neutral",
+      "rung": 0,
+      "tags": [
+        "attentive"
+      ],
+      "intensity": 1
+    },
+    "relieved": {
+      "name": ["松一口气", "闭眼微张嘴，悬着的心放下"],
+      "approved": {"card": "face-parts-expand.5", "rev": "c733bdae3cd799154757d6d63c74f71922bc3eec"},
+      "kind": "standard",
+      "family": "joy",
+      "rung": 0.2,
+      "tags": [
+        "relief"
+      ],
+      "intensity": 1
+    },
+    "impatient": {
+      "name": ["等得不耐烦", "斜眼上瞟、撇着嘴地等"],
+      "approved": {"card": "face-parts-expand.6", "rev": "c733bdae3cd799154757d6d63c74f71922bc3eec"},
+      "kind": "standard",
+      "family": "anger",
+      "rung": -0.2,
+      "tags": [
+        "impatient",
+        "annoyed"
+      ],
+      "intensity": 1
+    },
+    "quiet_content": {
+      "name": ["淡淡的满足", "睁眼轻轻微笑，安心的小满足"],
+      "approved": {"card": "face-batch-joy.2", "rev": "c733bdae3cd799154757d6d63c74f71922bc3eec"},
+      "kind": "standard",
+      "family": "joy",
+      "rung": 0.3,
+      "tags": [
+        "content"
+      ],
+      "intensity": 1
+    },
+    "proud_beam": {
+      "name": ["自豪地笑", "压着眉毛、张嘴自豪地笑"],
+      "approved": {"card": "face-batch-joy.3", "rev": "c733bdae3cd799154757d6d63c74f71922bc3eec"},
+      "kind": "standard",
+      "family": "joy",
+      "rung": 0.6,
+      "tags": [
+        "pride"
+      ],
+      "intensity": 2
+    },
+    "fond_look": {
+      "name": ["不舍地微笑", "垂眼带笑，舍不得地望着"],
+      "approved": {"card": "face-batch-joy.4", "rev": "c733bdae3cd799154757d6d63c74f71922bc3eec"},
+      "kind": "standard",
+      "family": "joy",
+      "rung": 0,
+      "tags": [
+        "affection"
+      ],
+      "intensity": 1
+    },
+    "annoyed": {
+      "name": ["不乐意", "压着眉毛抿出弧形嘴，不情愿"],
+      "approved": {"card": "face-batch-anger.1", "rev": "c733bdae3cd799154757d6d63c74f71922bc3eec"},
+      "kind": "standard",
+      "family": "anger",
+      "rung": -0.2,
+      "tags": [
+        "annoyed"
+      ],
+      "intensity": 1
+    },
+    "grumpy_wake": {
+      "name": ["起床气", "半垂眼皮、凶眉、撇嘴的起床气"],
+      "approved": {"card": "face-batch-anger.2", "rev": "c733bdae3cd799154757d6d63c74f71922bc3eec"},
+      "kind": "standard",
+      "family": "anger",
+      "rung": -0.3,
+      "tags": [
+        "annoyed"
+      ],
+      "intensity": 1
+    },
     "afraid_b": {
       "approved": {"card": "face-mouths-r4.4", "rev": "8a7d7836e80514ef5198123bc6d98989ac04cb2f"},
       "kind": "derived",

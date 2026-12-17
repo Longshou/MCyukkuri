@@ -1,0 +1,37 @@
+{
+  "id": "relieved",
+  "label": "松一口气",
+  "group": "笑脸",
+  "recipe": {
+    "source": "expressions/parts/catalog.json",
+    "brow": "worry_calm",
+    "eye": "sleep",
+    "mouth": "parted_smile",
+    "blush": "normal",
+    "tear": "none",
+    "effect": "none"
+  },
+  "parts": {
+    "face_eye_left": "expressions/parts/5977a2811d629eb958f7.png",
+    "face_eye_right": "expressions/parts/5977a2811d629eb958f7.png",
+    "face_brow_left": "expressions/parts/e77797ddf6d06dfc532d.png",
+    "face_brow_right": "expressions/parts/2209438ee68cdc39944a.png",
+    "face_blush_left": "expressions/parts/83cd598f7e2b72f72b9b.png",
+    "face_blush_right": "expressions/parts/bd95916065ebe3bd678c.png",
+    "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
+    "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
+    "face_mouth": "expressions/parts/2286576db4e30a204fc5.png",
+    "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
+  },
+  "sources": [],
+  "status": "accepted",
+  "art": "Project design; composed from the current eye, brow and mouth parts",
+  "aliases": [],
+  "origin": "project design",
+  "review_pair": null,
+  "review_decision": {
+    "status": "accepted",
+    "date": "2026-12-17",
+    "card": "face-parts-expand.5"
+  }
+}

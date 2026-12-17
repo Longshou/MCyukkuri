@@ -111,7 +111,17 @@
     "mouth_full_worried": "expressions/presets/mouth_full_worried.json",
     "crooked_sneer": "expressions/presets/crooked_sneer.json",
     "snarl": "expressions/presets/snarl.json",
-    "braced_glare": "expressions/presets/braced_glare.json"
+    "braced_glare": "expressions/presets/braced_glare.json",
+    "anxious_wait": "expressions/presets/anxious_wait.json",
+    "concerned": "expressions/presets/concerned.json",
+    "curious": "expressions/presets/curious.json",
+    "relieved": "expressions/presets/relieved.json",
+    "impatient": "expressions/presets/impatient.json",
+    "quiet_content": "expressions/presets/quiet_content.json",
+    "proud_beam": "expressions/presets/proud_beam.json",
+    "fond_look": "expressions/presets/fond_look.json",
+    "annoyed": "expressions/presets/annoyed.json",
+    "grumpy_wake": "expressions/presets/grumpy_wake.json"
   },
   "parts": "expressions/parts/index.json",
   "source_coverage": "provenance/expression-coverage.json",

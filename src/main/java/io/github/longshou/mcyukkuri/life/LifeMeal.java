@@ -64,6 +64,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.Vec3;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
+import io.github.longshou.mcyukkuri.entity.presentation.StateOverrides;
 
 /** Delegated life state; persistence stays in the original YukkuriLife compound. */
 final class LifeMeal {
@@ -891,7 +892,7 @@ final class LifeMeal {
             else if (t.is(Gate.IMPULSIVE)) { meltFace = "open_drool"; meltTail = "open_smile"; }
             else if (defiant) { meltFace = "smug"; meltTail = "closed_smile"; }
             else { meltFace = "satisfied"; meltTail = "closed_smile"; }
-        } else if (reason.equals("composed")) finishFace = "closed_smile";
+        } else if (reason.equals("composed")) finishFace = StateOverrides.activity("meal.composed");
         GameplayLog.event(e, "meal", "full nutrition={} -> {} content={} reason={} selfControl={} face={} patient={}", before, o.nutrition(), content,
                 reason == null ? "melt" : reason, composure, meltFace != null ? meltFace : finishFace != null ? finishFace : "-",
                 String.format(Locale.ROOT, "%.2f", t.patient()));

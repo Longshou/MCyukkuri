@@ -1182,5 +1182,77 @@
       11
     ],
     "sha256": "f9d54bbe3ccaf08564c2928c55218a3f696989a05dffc8edf057773751aae153"
+  },
+  "1d1fb7ccff7eec7f10e8": {
+    "path": "expressions/parts/1d1fb7ccff7eec7f10e8.png",
+    "size": [
+      15,
+      12
+    ],
+    "sha256": "d442ef9901ac176c221f8991bb93cfd6e2df0e8fa134b4ce9a3fef762ffdeb65"
+  },
+  "2286576db4e30a204fc5": {
+    "path": "expressions/parts/2286576db4e30a204fc5.png",
+    "size": [
+      14,
+      12
+    ],
+    "sha256": "222ab1b609b95d7dfacc8b74d6a89e3b3969141d0d6a19494384f40936049ff1"
+  },
+  "3dc19618d818cf7c83e1": {
+    "path": "expressions/parts/3dc19618d818cf7c83e1.png",
+    "size": [
+      17,
+      6
+    ],
+    "sha256": "a12e114372aa262be59c822bedc831d2ffe5d1c565678f7400618247c3b70e02"
+  },
+  "55fb51b7a9747091a807": {
+    "path": "expressions/parts/55fb51b7a9747091a807.png",
+    "size": [
+      17,
+      6
+    ],
+    "sha256": "460af88d67c5b47451401e47b3fa50ef5e1297c489c50b280aaf487c993983b9"
+  },
+  "67d7f6c3c596d8a0b42a": {
+    "path": "expressions/parts/67d7f6c3c596d8a0b42a.png",
+    "size": [
+      17,
+      6
+    ],
+    "sha256": "44fc5d5f14f3cd4408159f23cc7ebe0894313d65bd6c3e964d280c31f26c83ec"
+  },
+  "af8c8e5bcfdccd4652d9": {
+    "path": "expressions/parts/af8c8e5bcfdccd4652d9.png",
+    "size": [
+      17,
+      6
+    ],
+    "sha256": "b8e6845d9f14e3f40793c29144b27e0de730bf3a236893de50d39622061ecad1"
+  },
+  "cb3483a9772a412212f0": {
+    "path": "expressions/parts/cb3483a9772a412212f0.png",
+    "size": [
+      14,
+      12
+    ],
+    "sha256": "cab97ea82a5b9e0b002a3d1a501155d57dcced65c4c7eb9a064c43d38d042134"
+  },
+  "d19cd4f75e4bbb50a85d": {
+    "path": "expressions/parts/d19cd4f75e4bbb50a85d.png",
+    "size": [
+      17,
+      6
+    ],
+    "sha256": "4ca6ddcf365e1d5bc092fa97c6edb368305090c7a344c5235e86fb93e50e7d9f"
+  },
+  "d9538eb8c1fd77101f4f": {
+    "path": "expressions/parts/d9538eb8c1fd77101f4f.png",
+    "size": [
+      17,
+      6
+    ],
+    "sha256": "d4216bf32b60e1015002e21d781896ed1e2a8db2a5dea2d5c6409addfc597c6d"
   }
 }

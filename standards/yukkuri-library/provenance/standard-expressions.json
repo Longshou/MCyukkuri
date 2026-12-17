@@ -2,7 +2,7 @@
   "status": "approved",
   "date": "2026-09-12",
   "user_confirmation": "作为标准表情保存吧",
-  "count": 111,
+  "count": 121,
   "entries": [
     {
       "id": "neutral",
@@ -679,6 +679,76 @@
       "label": "强撑凶相",
       "preset": "expressions/presets/braced_glare.json",
       "note": "WT-32 project design, pending user review"
+    },
+    {
+      "id": "anxious_wait",
+      "code": "F22",
+      "label": "焦急等待",
+      "preset": "expressions/presets/anxious_wait.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-17"
+    },
+    {
+      "id": "concerned",
+      "code": "F23",
+      "label": "担心",
+      "preset": "expressions/presets/concerned.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-17"
+    },
+    {
+      "id": "curious",
+      "code": "F24",
+      "label": "好奇打量",
+      "preset": "expressions/presets/curious.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-17"
+    },
+    {
+      "id": "relieved",
+      "code": "F25",
+      "label": "松一口气",
+      "preset": "expressions/presets/relieved.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-17"
+    },
+    {
+      "id": "impatient",
+      "code": "F26",
+      "label": "等得不耐烦",
+      "preset": "expressions/presets/impatient.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-17"
+    },
+    {
+      "id": "quiet_content",
+      "code": "F27",
+      "label": "淡淡的满足",
+      "preset": "expressions/presets/quiet_content.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-17"
+    },
+    {
+      "id": "proud_beam",
+      "code": "F28",
+      "label": "自豪地笑",
+      "preset": "expressions/presets/proud_beam.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-17"
+    },
+    {
+      "id": "fond_look",
+      "code": "F29",
+      "label": "不舍地微笑",
+      "preset": "expressions/presets/fond_look.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-17"
+    },
+    {
+      "id": "annoyed",
+      "code": "F30",
+      "label": "不乐意",
+      "preset": "expressions/presets/annoyed.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-17"
+    },
+    {
+      "id": "grumpy_wake",
+      "code": "F31",
+      "label": "起床气",
+      "preset": "expressions/presets/grumpy_wake.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-17"
     }
   ],
   "deferred_ids": [],
@@ -924,7 +994,7 @@
     "expressions/presets/ashamed.json": "ec04b27a7b6fc4a14c8973850cf2b65734367e9b8e21d92ec4a5e69f6a5216d5",
     "expressions/parts/37c1543499c07ab08f91.png": "f7ffbf677443a8c8e0339a176bacf460e3eb168a1cf3bf55a59dc9113d5dd2e1",
     "expressions/presets/sparkle.json": "e94da340d1c33b289c5ed508e0b2119fe2dd0beddbacbf81e6a8d6d6f2c2b258",
-    "expressions/parts/index.json": "a4893afd2ecc531ec86911908045d4ec4717850a427e316bbc3a96319f408a5e",
+    "expressions/parts/index.json": "929b81d2658d6886e6238da775338c8c2c659091d1460958b487eff576c894d3",
     "expressions/presets/frozen.json": "78df8ec9da848685ea978cd5d7ef4095f800ca05255dc616270182551cea2789",
     "expressions/presets/glazed_teary.json": "11f331d2d305eb23ffd9221e7eeb51104db95f97f25fc2623ccfcf4867acd515",
     "expressions/presets/glazed_teary_b.json": "7edda64eebc1f6fcff064b8ac38687c4f7442f25242a5a9eed63dfcc7a06b4ec",
@@ -955,7 +1025,50 @@
     "expressions/parts/42bd732f490457809141.png": "b01de433830da9376f93c46beb660557df38a1f135d1c1d429efa740d907bd73",
     "expressions/parts/a0d5c43f4c6629d15b18.png": "29e18554f9ec426d4415876a82783858c7761fc3cefbaaf6b0a670e12ad78414",
     "expressions/parts/659797c3c8ce97f821cb.png": "2ca38efe23abe1f8432553c5059d20f4633b1f3780582a3f5860e910ea6ba26b",
-    "expressions/thumbnails/pursed.png": "f6455c8930f1f94126e1da04e39f9afd1520447073da1f02a18bc12008f1529c"
+    "expressions/thumbnails/pursed.png": "f6455c8930f1f94126e1da04e39f9afd1520447073da1f02a18bc12008f1529c",
+    "expressions/presets/anxious_wait.json": "f118fea61b07b10a2e4b7779bfd59a4524ae7777d04a9f2b070933b08f1e6af9",
+    "expressions/thumbnails/anxious_wait.png": "349ef10aa13000810b0b4146d95fb723fe685128ad17c0285a8e4f50b220c44a",
+    "expressions/parts/3dc19618d818cf7c83e1.png": "a12e114372aa262be59c822bedc831d2ffe5d1c565678f7400618247c3b70e02",
+    "expressions/parts/7ffad101f0d0c6fa735b.png": "f322fb1007181eeba91e06230e2274cd9c374cf6504a254d0209e0afa56a9355",
+    "expressions/parts/af8c8e5bcfdccd4652d9.png": "b8e6845d9f14e3f40793c29144b27e0de730bf3a236893de50d39622061ecad1",
+    "expressions/presets/concerned.json": "2c7278385f33dfb8e780f7899c1b890d7cac4a008c68c35d8047efea8b694f64",
+    "expressions/thumbnails/concerned.png": "1b6f8671282fa501ba13293bf91a39fea063d77eaedb1083fb6d122da3e7eff2",
+    "expressions/parts/2209438ee68cdc39944a.png": "01363674d584f5a6775f5d7868e0c97b01a90e04b26fc08ae2ccd41cc722e6e3",
+    "expressions/parts/8fc2dfed79c35378c4bd.png": "c9b29135aff5104ec17ef206143b766d7b5085ef8b391102a7c6102f0e659169",
+    "expressions/parts/cb3be6921449b7f86bf4.png": "b6a7e05b57ea673985be81afb9e4d8bab6dbe9593f89bc6fa80db60161f2d3e8",
+    "expressions/parts/e77797ddf6d06dfc532d.png": "97597d67cd8efd68e9cfd1e39f1ce4e28439ecb176fe657cd7812189ccce6a61",
+    "expressions/presets/curious.json": "3f457c6f2d0bd2c019874644ddc586ff4d0bbffb7d214cef231da5c0887484bf",
+    "expressions/thumbnails/curious.png": "6e2aa9e71043ab1dd222b5ad59ebac9f8da7aecb26a0933b5c56936d95d3a96f",
+    "expressions/parts/55fb51b7a9747091a807.png": "460af88d67c5b47451401e47b3fa50ef5e1297c489c50b280aaf487c993983b9",
+    "expressions/parts/d19cd4f75e4bbb50a85d.png": "4ca6ddcf365e1d5bc092fa97c6edb368305090c7a344c5235e86fb93e50e7d9f",
+    "expressions/presets/relieved.json": "6360c75c53491dcedc0826bd23bd626296b4f642e35f5c684df99be51cf22f32",
+    "expressions/thumbnails/relieved.png": "5fbbb275bb822dce5363ad9a13c2e7eb853b425af5bfa7b9156bb68873be1911",
+    "expressions/parts/2286576db4e30a204fc5.png": "222ab1b609b95d7dfacc8b74d6a89e3b3969141d0d6a19494384f40936049ff1",
+    "expressions/presets/impatient.json": "354ff0924b8e0de78031ac39f7a4d0d5cdd10f6334e4516df4e42ca626b75b55",
+    "expressions/thumbnails/impatient.png": "9fa75b5f0680c33dfcea8ae79a8226ab918fbabda3860cb8078ceea6ad752033",
+    "expressions/parts/1d1fb7ccff7eec7f10e8.png": "d442ef9901ac176c221f8991bb93cfd6e2df0e8fa134b4ce9a3fef762ffdeb65",
+    "expressions/parts/67d7f6c3c596d8a0b42a.png": "44fc5d5f14f3cd4408159f23cc7ebe0894313d65bd6c3e964d280c31f26c83ec",
+    "expressions/parts/cb3483a9772a412212f0.png": "cab97ea82a5b9e0b002a3d1a501155d57dcced65c4c7eb9a064c43d38d042134",
+    "expressions/parts/d9538eb8c1fd77101f4f.png": "d4216bf32b60e1015002e21d781896ed1e2a8db2a5dea2d5c6409addfc597c6d",
+    "expressions/presets/quiet_content.json": "7575d97026de4713edc3d9cd67daa1270513294a5979234f425ce8776ae9e813",
+    "expressions/thumbnails/quiet_content.png": "7b341f082baa0cc9a281c958d690c071a8ca40a523f44e7402a84565eb5e28ad",
+    "expressions/parts/392d690175c33b268295.png": "5f6631ef64142a63846082e0aec1f53aaefffca3d9c7e4f52a512c92006ce2e0",
+    "expressions/parts/4fad638936b158868f17.png": "d124caa8e01743496420647d56dcc24dcb22840967a487dde95fdfa6ac10fe86",
+    "expressions/parts/cb8fddacf473eceb78cd.png": "88a46026a0406acff7b4137adbf5e8d6183a064e01381456a799b4804a51e23d",
+    "expressions/presets/proud_beam.json": "1e1921cdd0f7173d3ef709c87a95236e28b6a3340d206b11cc7e88c3b5a8a6eb",
+    "expressions/thumbnails/proud_beam.png": "4c6c3f1f076db387b81721035289aa8d1723535c9ee85a04223f240ec2401685",
+    "expressions/parts/288585a94cbd62122fb1.png": "7438fc5d159e9181990e03838939b9c23421ca99aba3d7c1a9a38d78243945fa",
+    "expressions/presets/fond_look.json": "a10bf366fcdaf67e86a2561603a974f9c8e71cbda23d21d94b255d41452c5f23",
+    "expressions/thumbnails/fond_look.png": "aa17917c61410ce446e3a3681ecb8f706ce9ddaabb41032bf66712a67107a249",
+    "expressions/parts/c262a2e61df5ef1c0312.png": "e17e68c40f4389a55c5ba6d3ba13826b4befdf3af45876bf450128afc22873e2",
+    "expressions/presets/annoyed.json": "22222de62a3d6d2adec7966af6919d4ccbd95312ce5c38b3467c6aa7eadcac70",
+    "expressions/thumbnails/annoyed.png": "b8c347fd7c46e1b2d5a85f7507a51175d268e130451395956e07446aaba2fbb4",
+    "expressions/parts/e842a57bdac1176470f7.png": "d46ffc870ab73414aed5e31786c4f58ee23a3c4068ff10a3723bfa7cd53ec803",
+    "expressions/presets/grumpy_wake.json": "cdd88863c806d0ef9935f10eeea1806b383f6be4568eb013560c4ccbd3914f10",
+    "expressions/thumbnails/grumpy_wake.png": "ddf8bec593fafecc531a98f1d05ce69fd6ca1fac08d6f8bbe797e1eead2a4744",
+    "expressions/parts/0f417ed2d4feb139fe26.png": "39c7924fae9b90b22468ac3b0a62b443d58011234e4d34988e34db33f4ec1f7f",
+    "expressions/parts/b264b54ca9cb1c185a10.png": "98019991484f9981b197a6ac664415224f6971b105f926f35836fe8a6ec0af4d",
+    "expressions/parts/d6891b16fb1eadab121f.png": "8f5753329022ee20cb5303a39dd8871ef7064116e1e4035601a6ae8287041004"
   },
   "exports": {
     "assembled/alice/index.html": "b961aa40dc7b51ea1276104cc88fdd30d6da16908d3a04c186f82269316c17a3",

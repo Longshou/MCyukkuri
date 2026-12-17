@@ -87,6 +87,8 @@ public final class ExpeditionDrive extends Goal {
     private ServerLevel level() { return (ServerLevel) body.level(); }
     private long now() { return body.level().getGameTime(); }
     private Temperament traits() { return body.life().personality().temperament(); }
+    /** How the leader shows its pride (both the rally and the return): a cocky one struts (smug), the rest beam. */
+    private String proudBand() { return traits().cocky() >= Temperament.LOW35 ? "proud" : "beaming"; }
     public boolean active() { return origin != null; }
     public boolean separated() { return active() && "lost_captain".equals(homeward); }
     private boolean departing() {
@@ -546,7 +548,7 @@ public final class ExpeditionDrive extends Goal {
                 Performances.play(body, "joy.explore_spark", Facts.of("").band("high"));
             } else if ((opening == Opening.LOOK || opening == Opening.HOP) && traits().is(Gate.BOLDISH)) {
                 opening = Opening.PROUD;
-                Performances.play(body, "joy.explore_rally", Facts.of("").band("proud"));
+                Performances.play(body, "joy.explore_rally", Facts.of("").band(proudBand()));
             } else if (opening != Opening.CALL) {
                 if (!startApproach() && clearToCall()) rally();
             } else {
@@ -612,7 +614,7 @@ public final class ExpeditionDrive extends Goal {
         SurfaceApproach.stopWalking(body);
         if (("waypoint".equals(homeward) || "treasure".equals(homeward) || "dispersed".equals(homeward)) && !body.grieving()) {
             String line = "treasure".equals(homeward) ? "" : "explore_return";
-            if (!leading() || !Performances.play(body, "joy.explore_return", Facts.of(line).band("proud").whenSpoken(this::welcome)))
+            if (!leading() || !Performances.play(body, "joy.explore_return", Facts.of(line).band(proudBand()).whenSpoken(this::welcome)))
                 welcome(false);
         }
         body.dailyLife().entertained(20);

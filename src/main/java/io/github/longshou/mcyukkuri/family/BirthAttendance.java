@@ -35,13 +35,17 @@ final class BirthAttendance implements TableauAttendee {
     private static final int SLOT_TRIES = 3;
     /** The gap between the mother's edge and a devoted onlooker's: a hop room, never touching the one in labour (blocks). */
     private static final double GAP = .8;
+    /** How soon (ticks) the beat of the wait at the ring is tried again after it was refused or ran out. */
+    private static final int RETRY = 20;
 
     private final FamilyLife o;
     private UUID mother, greeted, gaveUp;
     private Vec3 stand, anchor;
     private boolean arrived;
-    private long begun;
+    private long begun, waitedAt;
     private double pull, ring;
+    /** How this body waits for the newborn, set once per labour from its own values and tie ({@link Rules#waiting}). */
+    private String waitBand = "";
     private final List<Vec3> unreachable = new ArrayList<>(SLOT_TRIES);
 
     BirthAttendance(FamilyLife owner) { o = owner; }
@@ -81,8 +85,29 @@ final class BirthAttendance implements TableauAttendee {
         begun = e.level().getGameTime();
         pull = FamilyTableau.pull(e, Bonds.eitherMate(m, e) ? 1 : .85, m.getUUID());
         ring = FamilyTableau.ring(e, m, pull, GAP);
-        GameplayLog.event(e, "family", "birth attendance begun mother={} mate={} pull={} ring={} distance={}", mother, Bonds.eitherMate(m, e),
-                Math.round(pull * 100) / 100.0, Math.round(ring * 100) / 100.0, Math.round(e.distanceTo(m) * 10) / 10.0);
+        waitedAt = 0;
+        waitBand = Rules.waiting(e.life().personality().temperament(), Bonds.eitherMate(m, e), !o.adult(), pull);
+        GameplayLog.event(e, "family", "birth attendance begun mother={} mate={} pull={} ring={} distance={} waits={}", mother, Bonds.eitherMate(m, e),
+                Math.round(pull * 100) / 100.0, Math.round(ring * 100) / 100.0, Math.round(e.distanceTo(m) * 10) / 10.0, waitBand);
+    }
+
+    /** The pure rule of the wait. */
+    static final class Rules {
+        private Rules() {}
+
+        /**
+         * How a relative waits at the ring, from its own character and tie (no fixed assignment): the more it cares (the pull) the more the
+         * wait works on it, as fretting for the impatient and as worry for the timid and tender (a mate more than a child), while a bold,
+         * friendly and patient body, and a young one, looks forward to the newborn. The strongest of the three shows; ties go to worry.
+         * {@code eager} is the star-eyed look forward, {@code concerned} the worried one, {@code anxious} the fretting wait.
+         */
+        static String waiting(Temperament t, boolean mate, boolean young, double pull) {
+            double hope = (.4 * (1 - t.timid()) + .3 * Temperament.ramp(t.friendliness(), 20, 80) + .3 * t.patient()) * (1 - .5 * pull) + (young ? .1 : 0);
+            double fret = pull * (1 - t.patient());
+            double worry = pull * (.5 * t.timid() + .5 * t.caring()) * (mate ? 1 : .75);
+            if (hope > fret && hope > worry) return "eager";
+            return fret > worry ? "anxious" : "concerned";
+        }
     }
 
     private YukkuriEntity mother() {
@@ -111,6 +136,7 @@ final class BirthAttendance implements TableauAttendee {
         YukkuriEntity newborn = hello != null && o.level().getEntity(hello.baby()) instanceof YukkuriEntity b && b.isAlive() ? b : null;
         if (newborn != null && now - hello.tick() >= GREET_AFTER && !hello.baby().equals(greeted)) {
             greeted = hello.baby();
+            endWaiting(e);
             greet(m, newborn);
         }
         if (stand != null && arrived && e.position().subtract(stand).horizontalDistance() > DRIFT) arrived = false;
@@ -137,7 +163,24 @@ final class BirthAttendance implements TableauAttendee {
             }
         }
         e.getLookControl().setLookAt(newborn != null ? newborn : m, 20, 20);
-        if (newborn == null) o.face(SurfaceApproach.yaw(e.position(), m.position()));
+        if (newborn == null) {
+            o.face(SurfaceApproach.yaw(e.position(), m.position()));
+            showWait(e, now);
+        }
+    }
+
+    /** The face of the wait at the ring: one beat of the individual's own feeling, played again each time it runs out for as long as the labour lasts. */
+    private void showWait(YukkuriEntity e, long now) {
+        if (e.hasReaction() || now - waitedAt < RETRY) return;
+        waitedAt = now;
+        var facts = Facts.of("").band(waitBand);
+        if (Performances.play(e, "fear.birth_wait", facts))
+            GameplayLog.limited(e, "family", "birth_wait", 200, "birth attendance waits feeling={} face={}", waitBand, Performances.face("fear.birth_wait", facts));
+    }
+
+    /** The wait ends with the labour or the arrival of the newborn: its beat must not hold the face the greeting needs. */
+    private void endWaiting(YukkuriEntity e) {
+        if ("fear.birth_wait".equals(e.reactionEntry())) e.cancelReaction();
     }
 
     /** One try per labour: a body that found no way to its place stays where it is and goes on with its day. */
@@ -162,13 +205,14 @@ final class BirthAttendance implements TableauAttendee {
         else feeling = "indifferent";
         if (feeling.equals("warm")) { Performances.play(e, "joy.greet_newborn", Facts.of("")); BirthStaging.affection(e); }
         else if (feeling.equals("jealous")) Performances.play(e, "anger.newborn_jealous", Facts.of(""));
-        else if (feeling.equals("curious")) Performances.play(e, "fear.newborn_curious", Facts.of(""));
+        else if (feeling.equals("curious")) Performances.play(e, "neutral.newborn_curious", Facts.of(""));
         GameplayLog.event(e, "family", "birth attendance greets newborn={} feeling={} mate={}", newborn.getUUID(), feeling, mate);
     }
 
     @Override public void stop() {
         if (mother != null) {
             var e = me();
+            endWaiting(e);
             GameplayLog.event(e, "family", "birth attendance ended mother={} ticks={} in_place={}", mother, e.level().getGameTime() - begun, arrived);
         }
         mother = null;
