@@ -153,7 +153,7 @@
 
 - 和好、目击与陪伴（`quarrel_makeup`、`learned_holder`、`company_visit`）：已接入待试玩。和好与普通问候共用一次掷骰，优先在向外扩展 10 格的范围内寻找看得见的和好对象，普通问候跳过仍记得的吵架对象。陪伴按同伴当前位置找站位，到位后相向，已起步的访问可继续通过会车处，会车外连续受阻 40 刻放弃。`quarrel_makeup`、`company_visit` 在 b6e3b1a208 各通过 1/1，已删 `smoke_known.json` #31、#33；`learned_holder` 补齐两轮点击前旁观者朝向（原布景在 46 刻自由游荡后背向持用者，仅听见未看见），在 `wp-learned-holder-widow` 通过 1/1。
 
-- 争抢后的物品与游玩（`doll_contest`、`toy_contest`）：部分接入。`e50ff1482` 胜者在床边放布偶才 6 刻就被探索打断，布偶仍在床边。另一场的滑梯胜者到达滑梯后首段路被挡，开玩却没滑完一轮。核对非紧急分心能否等到放下物品，以及滑梯首段能否通行，检查实际收尾。
+- 争抢后的物品与游玩（`doll_contest`、`toy_contest`）：已接入待试玩。`KeepsakeGoal` 与 `TreasureLife` 在口叼取放动作（`picking`/`placing`）期间拒绝非紧急打断（仍即时响应危险与家规抓包），`PlayWant.bodyReady` 排除正叼布偶者以防途中掉偶；`PlayLife` 进场遇非游玩同伴挡路时先请让行并给足退让窗口，再判不可达；`toy_contest` 改配带顶窝棚以防流浪搭窝抢路；两个场景验证器同步补齐「布偶床边落位 `set_down`」与「滑梯完整滑完 `completed=true`」实际收尾核对（`wp-contest-finish`：`toy_contest`/`doll_contest`/`doll_carry_interrupt`/`park_slide` 各 1/1）。
 
 - 长语音与短争抢的衔接：未做。静态审查发现，部分种族的长语音在两轮噗咕中可能占满取食前的时间，或使抱怨句超过动作时长。需用最长语音验证，不为说话拖延正常进食。
 
