@@ -118,7 +118,7 @@
 
 - 抿嘴兜底（E3、T1）：已接入待试玩。惊吓逃跑中喘气时 `breathless` 把恐惧的脸画成 `pursed`（`pred_range_watch` 灵梦 t=7266、9950）；脸闸 `FaceRules` 最低档在情绪低谷后把 `closed_smile` 等压成 `pursed`（`rump_dance_boat` t=7251、7312、7390）。修法（944ba1ce3、420fbf92b）：演出层 `PresentationArbiter.breathless` 惊慌时保留 `panicFace`、有情绪过程时保留该阶段脸，平静才用 `teary_pant`（注册表 `exhausted` 标签）；`gate_upper` 最低一级改 `neutral`，低谷后的笑容落 `neutral`／`satisfied`／族最低档（`side_teary`、`hmph`、`confused_small`）；新演出行片段自成新拍，舞脸首刻即 `happy` → `pred_range_watch` 1/1（逃跑 887 刻无 `pursed`）、`rump_dance_boat` 1/1（舞 91/91 `happy`，脸闸 6 次替换均无 `pursed`）。
 
-- 护尸（BD-17 `carrion`）：未做。12-07 `f5b85409e`：「BD17 这些场景触发条件太苛刻了 这里留个todo 其他生物来食用尸体的时候也有类似护尸反应」。
+- 护尸（BD-17 `carrion`、`carrion_predator`）：已接入待试玩。12-07 `f5b85409e`：「BD17 这些场景触发条件太苛刻了 这里留个todo 其他生物来食用尸体的时候也有类似护尸反应」。修法（wp-carrion-other-eaters）：抽共享入口 `Cannibalism.notifyCarrionAttempt` 并将护尸／见证目标放宽到任意 `LivingEntity` 食尸者；捕食种食尸（`PredatorLife`）与喂雏取肉（`FamilyFeeding`）同发 `Cue.CARRION_ATTEMPT`；`CannibalDrive.guard` 与 `CannibalDrive.guardAttacks` 对危险食尸者按胆量与恐惧加重畏惧惩罚并抬高肉搏门槛（中等胆量深哀伴侣守尸含泪连噗、极大胆深哀伴侣勇敢迎前并承受真实反击、低亲密／胆小退避或逃离；捕食种不噗咕回击）；新增场景 `carrion_predator`。
 
 - 大家庭窝位溢出：未做。1.2 倍亲油带 4 只戴帽幼油进大窝时 `CareBlockEntity.claim` 返回 `NO_SPACE_TONIGHT`，油库里没有捕食种那样的窝边溢出睡眠（`PredatorLife.needsRoost` 仅捕食种），只能睡窝外或反复重试；需补普通油库里的溢出睡法与场景（见 `wp-fix-afloat-carry` 报告）。
 

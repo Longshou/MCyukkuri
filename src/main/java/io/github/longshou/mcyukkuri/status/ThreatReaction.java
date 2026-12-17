@@ -217,14 +217,14 @@ public final class ThreatReaction {
                 fright(best, false, startle, y.expedition().alarm());
                 GameplayLog.event(y, "threat", "alarm threat #{} vigilant={} d={}",
                         best.getId(), watching, String.format(Locale.ROOT, "%.2f", d));
-                if (!response.homeTactic(best) && !y.grief().consider(best)) {
+                if (!response.homeTactic(best) && !y.grief().consider(best) && !y.cannibalism().guarding()) {
                     if (startle) startleBeforeFlight(best, d, now);
                     else fleeFromPredator(best);
                 }
                 warnKin(best, false);
             } else if (d <= 4 || hunting) {
                 y.expedition().alarm();
-                if (!response.homeTactic(best) && !y.grief().consider(best)) fleeFromPredator(best);
+                if (!response.homeTactic(best) && !y.grief().consider(best) && !y.cannibalism().guarding()) fleeFromPredator(best);
             }
         }
     }
@@ -481,6 +481,7 @@ public final class ThreatReaction {
         // A body struck still by a death in its sight (the bereaved shock, deep bonds only: YukkuriEntity#bereave) grieves first and
         // only then turns to the danger by its numbers (P2); a blow on it still answers through the struck stance.
         if (s == null || !Reactions.free(y) || s instanceof HumanNpc && y.isLeashed() || y.grief().protecting()
+                || y.cannibalism().guarding()
                 || y.groupInteraction().defense().active() || y.myon().fighting() || y.isPanicking()
                 || y.bereaving()
                 || y.family().carry().shelteredFrom(s) || y.level().getGameTime() < cooldownUntil) return false;
@@ -493,6 +494,7 @@ public final class ThreatReaction {
         if (stage == Stage.STRUCK || holdingStance()) return Reactions.freeToReact(y) && !y.isPanicking();
         // A death seen mid-flight stops the flight for the shock too (P2, see wants); the flight starts again after it.
         return stage != Stage.NONE && Reactions.free(y) && !y.bereaving() && !(source() instanceof HumanNpc && y.isLeashed()) && !y.grief().protecting()
+            && !y.cannibalism().guarding()
             && !y.groupInteraction().defense().active() && !y.myon().fighting()
             && !y.isPanicking() && !y.family().carry().shelteredFrom(source()); }
     void start() {
@@ -513,7 +515,7 @@ public final class ThreatReaction {
         else y.grief().protectOrFlee("threat", danger);
         var s = source();
         notice(s);
-        if (stage == Stage.RETREAT && !y.grief().protecting()) y.mind().feeling().fledFrom(danger);
+        if (stage == Stage.RETREAT && !y.grief().protecting() && !y.cannibalism().guarding()) y.mind().feeling().fledFrom(danger);
     }
     private void notice(LivingEntity s) {
         long now = y.level().getGameTime();

@@ -587,6 +587,71 @@ def _verify_carrion(window, trace):
 
 next(s for s in S if s.id == 'carrion').smoke['verify'] = _verify_carrion
 
+# ---- other creatures eating kin remains (BD-17 follow-up): predator scavenging triggers the same Cue.CARRION_ATTEMPT guard/witness pipeline ----
+_cp_lines = [
+    say('三栏均由伴侣新死留下遗体，随后一只饿捕食种蕾米莉亚前来啃食：', 'white'),
+    say('西栏（高亲密·极大胆）：见捕食种啃尸仍勇敢冲上前护尸（攻击或连噗），若被反击负伤按真实战力撤退。', 'white'),
+    say('北栏（高亲密·中等胆量）：守在遗体旁含泪连噗抗议，不莽撞肉搏；捕食种不噗咕回击。', 'white'),
+    say('东栏（低亲密·胆小）：不进入护尸，惊退旁观或逃离。', 'white'),
+]
+_cp_late = []
+_cp_allow = []
+for _cp_label, _cp_partner_slot, _cp_mate_slot, _cp_pred_slot, _cp_x, _cp_z, _cp_friend, _cp_control, _cp_bold, _cp_attach, _cp_aff_delta, _cp_mate_label in (
+        ('bold', 'cp_partner_bold', 'cp_mate_bold', 'cp_pred_bold', -22, 0, 95, 95, 95, 75, 0, '高亲密·极大胆'),
+        ('protest', 'cp_partner_protest', 'cp_mate_protest', 'cp_pred_protest', 0, -24, 95, 95, 55, 75, 0, '高亲密·中胆'),
+        ('low', 'cp_partner_low', 'cp_mate_low', 'cp_pred_low', 22, 0, 20, 40, 25, 55, -20, '低亲密·胆小')):
+    _cp_partner, _cp_mate = uid('carrion_predator', _cp_partner_slot), uid('carrion_predator', _cp_mate_slot)
+    _cp_lines += [
+        box(_cp_x - 3, 0, _cp_z - 3, _cp_x + 9, 0, _cp_z - 3, 'minecraft:oak_fence'),
+        box(_cp_x - 3, 0, _cp_z + 5, _cp_x + 9, 0, _cp_z + 5, 'minecraft:oak_fence'),
+        box(_cp_x - 3, 0, _cp_z - 3, _cp_x - 3, 0, _cp_z + 5, 'minecraft:oak_fence'),
+        box(_cp_x + 9, 0, _cp_z - 3, _cp_x + 9, 0, _cp_z + 5, 'minecraft:oak_fence'),
+        yk('reimu', _cp_x, _cp_z, _cp_partner_slot, label='伴侣', uuid=_cp_partner, yaw=0, kin=kin_of(Partner=_cp_mate), **pair_ready()),
+        yk('chen', _cp_x + 1, _cp_z - 2, _cp_mate_slot, uuid=_cp_mate, yaw=0, lead=_cp_label == 'bold',
+           label=_cp_mate_label, nutrition=60, energy=95,
+           friendliness=_cp_friend, self_control=_cp_control, boldness=_cp_bold, attachment=_cp_attach,
+           kin=kin_of(Partner=_cp_partner)),
+        f'yukkuri scenario bond {sel(_cp_partner_slot)} {sel(_cp_mate_slot)}']
+    if _cp_aff_delta:
+        _cp_lines.append(f'yukkuri scenario relate {sel(_cp_partner_slot)} {sel(_cp_mate_slot)} {_cp_aff_delta}')
+    _cp_late += [
+        Retry(set_status(_cp_partner_slot, 'health.core', 'damage'), sel(_cp_partner_slot), tries=1, first=10),
+        # Starving predator lands east of the remains facing west directly at it so chooseCarrion picks SCAVENGE before live prey.
+        Retry(yk('remilia', _cp_x + 3.0, _cp_z, _cp_pred_slot, label='饿蕾米莉亚', uuid=uid('carrion_predator', _cp_pred_slot), yaw=90,
+                 nutrition=10, energy=95, boldness=55, self_control=55),
+              sel(_cp_mate_slot), tries=1, first=140)]
+    _cp_allow.append(dict(kind='death', who=f'uuid={_uuid_text("carrion_predator", _cp_partner_slot)} ', match=r'core hurt \(status\)',
+                          why='partner core is hurt on purpose so survivors witness a fresh death before the predator scavenges'))
+    # Real combat risk: if the bold guard strikes a predator and the predator retaliates fatally, that death is real.
+    if _cp_label == 'bold':
+        _cp_allow.append(dict(kind='death', who=f'uuid={_uuid_text("carrion_predator", _cp_mate_slot)} ',
+                              match=r'cause=(?:mob|predator)',
+                              why='bold mate may be killed in real predator retaliation after striking to guard its mate remains'))
+
+add('carrion_predator', 'body', '异类食尸护尸：捕食种啃食遗体时的三档护尸反应', '异类食尸护尸：捕食种啃食遗体时的三档护尸反应',
+    '开场三栏伴侣新死留下遗体，随后饿捕食种蕾米莉亚前来啃食（触发共享 CARRION_ATTEMPT）：'
+    '西栏极大胆深哀伴侣勇敢迎前护尸并承受真实反击风险；北栏中等胆量深哀伴侣在尸旁含泪连噗抗议且不莽撞肉搏；东栏低亲密伴侣不进入护尸；捕食种不会噗咕回击。',
+    '约 30–60 秒',
+    _cp_lines, late=_cp_late, note=NEW, vantage=(4, 24),
+    reads=[
+        ('读西栏·极大胆伴侣', f'yukkuri status {sel("cp_mate_bold")} raw'),
+        ('读北栏·中胆伴侣', f'yukkuri status {sel("cp_mate_protest")} raw'),
+        ('读东栏·低亲密伴侣', f'yukkuri status {sel("cp_mate_low")} raw'),
+    ],
+    smoke=dict(ticks=1000, allow_fate=_cp_allow, expect=[
+        *[rf'\[predator\][^\n]*uuid={_uuid_text("carrion_predator", slot)} [^\n]* remains feeding [^\n]*accepted=true\b'
+          for slot in ('cp_pred_bold', 'cp_pred_protest', 'cp_pred_low')],
+        *[rf'\[cannibal\][^\n]*uuid={_uuid_text("carrion_predator", slot)} [^\n]* carrion cue emitted kind=bite\b'
+          for slot in ('cp_pred_bold', 'cp_pred_protest', 'cp_pred_low')],
+        rf'\[cannibal\][^\n]*uuid={_uuid_text("carrion_predator", "cp_mate_bold")} [^\n]* started mode=GUARD\b',
+        rf'\[cannibal\][^\n]*uuid={_uuid_text("carrion_predator", "cp_mate_protest")} [^\n]* started mode=GUARD\b',
+        rf'\[cannibal\][^\n]*uuid={_uuid_text("carrion_predator", "cp_mate_protest")} [^\n]* guard puff n=1\b'],
+        forbid=[r'\[body\][^\n]* invariant\b',
+                rf'\[cannibal\][^\n]*uuid={_uuid_text("carrion_predator", "cp_mate_protest")} [^\n]* guard strike\b',
+                rf'\[cannibal\][^\n]*uuid={_uuid_text("carrion_predator", "cp_mate_low")} [^\n]* started mode=GUARD\b',
+                *[rf'\[social\][^\n]*uuid={_uuid_text("carrion_predator", slot)} [^\n]* puff response=puff_back\b'
+                  for slot in ('cp_pred_bold', 'cp_pred_protest', 'cp_pred_low')]]))
+
 # ---- same-niche stench (RemainsRot.reeks): ordinary kinds smell every body, a predator only a predator's; starving carrion is rare
 # Each Reimu sits in its own roofed stone hut so no hungry predator can see (and hunt) it; walls hide a fed Flandre from the Reimu
 # that smells her kill, because only the smell (not sight or hearing) is meant to reach it.

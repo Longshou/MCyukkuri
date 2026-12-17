@@ -314,7 +314,7 @@ final class YukkuriGoals {
         FleeGoal() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
         @Override public boolean canUse() { return Pin.predatorHeld(owner) != null
                 || owner.panicTicksValue() > 0 && !owner.predator().recoveringFlight()
-                && !owner.grief().protecting() && !owner.shellRetracts() && !owner.isPassenger()
+                && !owner.grief().protecting() && !owner.cannibalism().guarding() && !owner.shellRetracts() && !owner.isPassenger()
                 && !owner.family().carry().shelteredFrom(owner.getLastHurtByMob()); }
         @Override public void start() {
             if (owner.getLastHurtByMob() != null) owner.grief().protectOrFlee("panic", owner.getLastHurtByMob());
@@ -337,7 +337,7 @@ final class YukkuriGoals {
                 return;
             }
             pinWait = 0;
-            if (owner.grief().protecting()) return;
+            if (owner.grief().protecting() || owner.cannibalism().guarding()) return;
             if (owner.panicTicksValue() > 100) { owner.directNavigation().stop(); return; }
             if (owner.status().reactions().threat().heldBack()) return;
             // A skilled resident that has reached its den can seal while fleeing, whatever drove it home.

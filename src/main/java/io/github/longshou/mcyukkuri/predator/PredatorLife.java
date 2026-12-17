@@ -50,6 +50,7 @@ import io.github.longshou.mcyukkuri.registry.ModBlocks;
 import io.github.longshou.mcyukkuri.registry.ModItems;
 import io.github.longshou.mcyukkuri.settlement.DenBarrier;
 import io.github.longshou.mcyukkuri.social.Bonds;
+import io.github.longshou.mcyukkuri.social.Cannibalism;
 import io.github.longshou.mcyukkuri.social.YukkuriPersonality.Trait;
 import java.util.Comparator;
 import java.util.EnumSet;
@@ -3085,6 +3086,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         boolean taken = !bite.isEmpty() && animal.life().acceptBodyFood(bite);
         GameplayLog.event(animal,"predator","remains feeding via={} remains={} accepted={} portions={} remaining={} -> {} nutrition={}",
                 via,remains.getUUID(),taken,bite.portions(),before,CorpseFood.remaining(remains.data()),animal.life().nutrition());
+        if (taken) Cannibalism.notifyCarrionAttempt(animal, remains, true);
     }
     /** Stay and eat where the bite or the kill happened; land first if still in the air. */
     void rest(int ticks, String reason) {

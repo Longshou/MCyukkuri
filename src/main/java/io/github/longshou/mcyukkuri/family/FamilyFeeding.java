@@ -24,6 +24,7 @@ import io.github.longshou.mcyukkuri.world.SearchBudget;
 import java.util.ArrayList;
 import io.github.longshou.mcyukkuri.settlement.PileContact;
 import io.github.longshou.mcyukkuri.settlement.ShelterBlockEntity;
+import io.github.longshou.mcyukkuri.social.Cannibalism;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -434,6 +435,7 @@ final class FamilyFeeding {
                 if (o.entity().predator().careSource(o.target())!=preySource) { preySource=null; return; }
                 if (!o.entity().predator().touchesPrey(preySource)) { o.entity().predator().approachCarcass(preySource); return; }
                 var bite=CorpseFood.take(preySource,1);
+                if (!bite.isEmpty()) Cannibalism.notifyCarrionAttempt(o.entity(), preySource, true);
                 store(InfantFood.preyPortion(bite));careChewTicks=careOfferTicks=0;
                 GameplayLog.event(o.entity(),"family","feed portion from prey remains={} portions={} remaining={}",preySource.getUUID(),bite.portions(),CorpseFood.remaining(preySource.data()));
                 preySource=null;return;

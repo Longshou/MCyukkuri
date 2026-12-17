@@ -27,7 +27,9 @@ import io.github.longshou.mcyukkuri.mind.GriefVow.Lost;
 import io.github.longshou.mcyukkuri.mind.Sweetness;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
+import io.github.longshou.mcyukkuri.motor.action.Pin;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import java.util.Comparator;
@@ -77,6 +79,15 @@ public final class Cannibalism extends Goal {
     private Mode mode = Mode.NONE;
     private RemainsEntity body;
     private YukkuriEntity prey;
+    /** The corpse eater being guarded against or witnessed (ordinary yukkuri, predator yukkuri, or any other living creature). */
+    private LivingEntity eater;
+    private float guardStartHealth;
+    /** Short glance-back window after hearing {@link Cue#CARRION_ATTEMPT} with clear line of sight so a listener facing away can turn and verify by sight. */
+    @Nullable private LivingEntity heardEater;
+    @Nullable private RemainsEntity heardBody;
+    private boolean heardBiting;
+    private long heardUntil;
+    private static final int HEARD_LOOK_TICKS = 20;
     private Path away;
     private int elapsed, biteClock, bites, scanWait, smellWait;
     /** Ticks still to look at a refused body before walking out of its smell (AVOID only; the body is {@link #body}). */
@@ -186,8 +197,8 @@ public final class Cannibalism extends Goal {
                     : flinchTicks > 0 || bodyDistanceSq() <= bodyReachSq() ? Behaviors.CANNIBAL_WAIT : Behaviors.CANNIBAL_APPROACH;
             case REFUSE -> body == null || !body.isAlive() ? null
                     : bodyDistanceSq() > bodyReachSq() ? Behaviors.CANNIBAL_APPROACH : Behaviors.CANNIBAL_REFUSE;
-            case GUARD -> prey != null && prey.isAlive() ? guardAttacks ? Behaviors.SELF_DEFENSE : Behaviors.SANCTION_DECLARE : null;
-            case WITNESS -> prey != null && prey.isAlive() ? Behaviors.CANNIBAL_WAIT : null;
+            case GUARD -> eater != null && eater.isAlive() ? guardAttacks ? Behaviors.SELF_DEFENSE : Behaviors.SANCTION_DECLARE : null;
+            case WITNESS -> eater != null && eater.isAlive() ? Behaviors.CANNIBAL_WAIT : null;
             case HUNT -> {
                 if (prey == null || !prey.isAlive()) yield null;
                 double reach = (entity.getBbWidth() + prey.getBbWidth()) * .5 + HUNT_CONTACT_MARGIN;
@@ -197,20 +208,47 @@ public final class Cannibalism extends Goal {
         };
     }
 
+    private LivingEntity targetEntity() { return mode == Mode.HUNT ? prey : eater; }
+
     public String describe() {
+        var target = targetEntity();
         return "mode=" + mode.name().toLowerCase() + " smellWait=" + smellWait + " scanWait=" + scanWait + " free=" + free() + " eligible=" +
                 eligible() + " last=" + lastReason + " huntCooldown=" + huntCooldown()
                 + " decision=" + decision + " score=" + Math.round(decisionScore) + " guardStyle=" + (guardAttacks ? "attack" : "puff")
-                + " body=" + (body == null ? null : body.getUUID()) + " target=" + (prey == null ? null : prey.getUUID());
+                + " body=" + (body == null ? null : body.getUUID()) + " target=" + (target == null ? null : target.getUUID());
     }
     private boolean free() {
         return entity.status().identity().free();
     }
     private boolean eligible() {
-        return entity.isAlive() && !entity.inert() && !entity.isPanicking() && !entity.isCommandPlaying() && !entity.bereaving()
+        return eligibleBase() && !entity.bereaving() && !entity.isPanicking();
+    }
+    private boolean eligibleBase() {
+        return entity.isAlive() && !entity.inert() && !entity.isCommandPlaying()
                 && !entity.profile().houseBody() && !entity.profile().dangerToYukkuri() && !entity.life().isSleeping()
                 && !entity.body().dying() && !entity.operations().active() && !entity.isPassenger()
                 && !entity.playLife().active() && !entity.isInWaterOrBubble() && !entity.mind().nonYukkuri();
+    }
+    /** True only when {@code candidate} actually dealt recent damage (non-violent sight alarms call {@code fleeFrom} without setting a damage source). */
+    private boolean struckBy(LivingEntity candidate) {
+        var source = entity.getLastDamageSource();
+        return source != null && (source.getEntity() == candidate || source.getDirectEntity() == candidate);
+    }
+    /** Sight-panic and fresh bereavement shock do not hard-veto guarding a kin's body against an eater, while a real blow, pin or low health still keeps flight. */
+    private boolean eligibleForGuard(LivingEntity candidate, boolean dangerous) {
+        if (!eligibleBase()) return false;
+        if (!entity.isPanicking()) return true;
+        return dangerous && Pin.predatorHeld(entity) == null && !struckBy(candidate)
+                && entity.body().healthRatio() > PeerDefense.FLEE_HEALTH;
+    }
+    private static boolean isDangerousEater(LivingEntity candidate) {
+        return !(candidate instanceof YukkuriEntity y) || y.profile().dangerToYukkuri();
+    }
+    private static boolean eaterFleeing(LivingEntity candidate) {
+        return candidate instanceof YukkuriEntity y && y.fleeing();
+    }
+    private static float eaterHealthRatio(LivingEntity candidate) {
+        return candidate instanceof YukkuriEntity y ? y.body().healthRatio() : candidate.getHealth() / Math.max(1f, candidate.getMaxHealth());
     }
     /** Witnessed an offering parent's death: evaluate the split body as soon as the bereavement beat finishes (zero scan wait). */
     public void noticeOffered() { scanWait = 0; }
@@ -230,7 +268,21 @@ public final class Cannibalism extends Goal {
         int cooldown = huntCooldown();
         if (cooldown > 1) entity.getPersistentData().putInt(HUNT_COOLDOWN, cooldown - 1);
         else if (cooldown == 1) entity.getPersistentData().remove(HUNT_COOLDOWN);
+        if (heardBody != null) {
+            long now = entity.level().getGameTime();
+            if (now > heardUntil || active() || heardEater == null || !heardEater.isAlive() || !heardBody.isAlive()) {
+                clearHeardCue();
+            } else {
+                entity.getLookControl().setLookAt(heardBody, 45, 45);
+                if (Senses.sees(entity, heardBody)) {
+                    var e = heardEater; var b = heardBody; boolean bit = heardBiting;
+                    clearHeardCue();
+                    onCarrionPerceived(e, b, Senses.Via.SAW, bit);
+                }
+            }
+        }
     }
+    private void clearHeardCue() { heardEater = null; heardBody = null; heardUntil = 0; }
 
     /** A body its owner offered to this very individual (social/SelfOffering). */
     private boolean offeredToMe(CompoundTag data) {
@@ -260,15 +312,17 @@ public final class Cannibalism extends Goal {
     /** The half of this body it is eating from right now (null when it is not eating it, or the body is whole): a sibling that sees it takes the other. */
     @Nullable private HalfFood.Side eatingHalf(RemainsEntity remains) { return running && mode == Mode.CARRION && body == remains ? half : null; }
     private boolean eats(RemainsEntity remains) { return running && mode == Mode.CARRION && body == remains; }
+    /** Whether this body is actively guarding a kin corpse (holds off ordinary sight-flight while the watch lasts). */
+    public boolean guarding() { return active() && mode == Mode.GUARD; }
     /** Whether it is running its defence of this very body (its guard raises the stench it bears, body/RemainsRot). */
     public boolean guards(RemainsEntity remains) { return running && mode == Mode.GUARD && body == remains; }
-    /** Whether it is defending this body against {@code eater} (a puff or a flinch at it does not end the watch; only flight does). */
-    public boolean guardingAgainst(YukkuriEntity eater) { return running && mode == Mode.GUARD && prey == eater; }
+    /** Whether it is defending this body against {@code other} (a puff or a flinch at it does not end the watch; only flight does). */
+    public boolean guardingAgainst(Entity other) { return running && mode == Mode.GUARD && eater == other; }
     /** Whether this guard drives the eater (the bold watch) rather than only protesting: the band its guard performances select. */
     public boolean guardAttacks() { return guardAttacks; }
     /** The guard gives way before this one's puffs (it fled): its watch ends, spoken by whoever answered the puff, and it keeps off for a while. */
-    public void guardYielded(YukkuriEntity eater) {
-        if (guardingAgainst(eater)) guardEnd = "yielded";
+    public void guardYielded(Entity other) {
+        if (guardingAgainst(other)) guardEnd = "yielded";
     }
     /** Eating, or going to eat, the body of its kind that it was not offered: read only by this body itself (e.g. PeerDefense answering a puff). */
     public boolean eatingCarrion() {
@@ -330,9 +384,10 @@ public final class Cannibalism extends Goal {
         scanWait = 0;
         return true;
     }
-    private double powerDifference(YukkuriEntity target) {
+    private double powerDifference(LivingEntity target) {
         double own = entity.getBbWidth() * entity.body().healthRatio() * entity.species().traits().might();
-        double other = target.getBbWidth() * target.body().healthRatio() * target.species().traits().might();
+        double otherMight = target instanceof YukkuriEntity y ? y.species().traits().might() : 1.5;
+        double other = target.getBbWidth() * eaterHealthRatio(target) * otherMight;
         return 20 * Math.clamp(own / Math.max(.01, other) - 1, -1, 1);
     }
     private boolean combatFit() {
@@ -358,18 +413,45 @@ public final class Cannibalism extends Goal {
      */
     public boolean eatingFlesh() { return running && (mode == Mode.CARRION || mode == Mode.HUNT); }
     /**
+     * Shared entry point for any living creature (ordinary yukkuri, predator yukkuri, or other mob) probing or biting a yukkuri corpse.
+     * Emits {@link Cue#CARRION_ATTEMPT} through {@link Senses} so perceiving kin decide to guard or witness without foreknowledge.
+     */
+    public static int notifyCarrionAttempt(LivingEntity eater, RemainsEntity remains, boolean biting) {
+        if (eater == null || !eater.isAlive() || remains == null || !remains.isAlive() || !(eater.level() instanceof ServerLevel level)) return 0;
+        var witnesses = Senses.witnesses(level, eater.getEyePosition(), null, Cue.CARRION_ATTEMPT,
+                eater instanceof YukkuriEntity y ? y : null);
+        int alerted = 0;
+        for (var witness : witnesses) {
+            if (witness.body().cannibalism().onCarrionPerceived(eater, remains, witness.via(), biting)) alerted++;
+        }
+        GameplayLog.event(eater, "cannibal", "carrion cue emitted kind={} body={} distance={} witnesses={} alerted={}",
+                biting ? "bite" : "probe", remains.getUUID(), eater.position().distanceTo(remains.position()), witnesses.size(), alerted);
+        return alerted;
+    }
+
+    /**
      * Sole trigger for guarding or witnessing a carrion attempt: invoked only when this body perceives {@link Cue#CARRION_ATTEMPT}
      * through {@link Senses}. A heard-only listener turns toward the sound and must still see the kin remains before reacting.
      */
-    boolean onCarrionPerceived(YukkuriEntity eater, RemainsEntity remains, Senses.Via via, boolean biting) {
-        if (eater == null || eater == entity || !eater.isAlive() || remains == null || !remains.isAlive()) return false;
-        boolean baseEligible = !active() && guardCooldown == 0 && free() && entity.family().adult() && eligible();
+    boolean onCarrionPerceived(LivingEntity candidate, RemainsEntity remains, Senses.Via via, boolean biting) {
+        if (candidate == null || candidate == entity || !candidate.isAlive() || remains == null || !remains.isAlive()) return false;
+        boolean dangerous = isDangerousEater(candidate);
+        boolean baseEligible = !active() && guardCooldown == 0 && free() && entity.family().adult() && eligibleForGuard(candidate, dangerous);
         if (!baseEligible) return false;
         boolean inRange = entity.distanceToSqr(remains) <= GUARD_RANGE_SQ;
-        if (via == Senses.Via.HEARD && inRange) entity.getLookControl().setLookAt(eater, 30, 30);
+        if (via == Senses.Via.HEARD && inRange) entity.getLookControl().setLookAt(candidate, 30, 30);
         boolean seesRemains = Senses.sees(entity, remains);
         boolean related = relatedBody(remains);
-        if (!CannibalDrive.guardTrigger(true, seesRemains, related, true, inRange)) return false;
+        if (!CannibalDrive.guardTrigger(true, seesRemains, related, true, inRange)) {
+            if (via == Senses.Via.HEARD && inRange && related && !seesRemains && entity.hasLineOfSight(remains)) {
+                heardEater = candidate;
+                heardBody = remains;
+                heardBiting = biting;
+                heardUntil = entity.level().getGameTime() + HEARD_LOOK_TICKS;
+            }
+            return false;
+        }
+        clearHeardCue();
         var p = entity.life().personality();
         var data = remains.data();
         var dead = data.getUUID("Identity");
@@ -380,25 +462,29 @@ public final class Cannibalism extends Goal {
             case ONSET, PEAK, EASING -> true;
             case NONE, FADING -> false;
         };
+        int fear = p.fear(candidate.getUUID());
         var drive = CannibalDrive.guard(CannibalDrive.bondBonus(tie == Lost.PARTNER, tie == Lost.CHILD, mourning, closeness), p.friendliness(),
                 p.attachment(), p.boldness(), p.selfControl(), YukkuriWorldData.get(level()).affinity(entity.getUUID(), dead),
-                entity.life().nutrition());
+                entity.life().nutrition(), dangerous, fear);
         boolean capable = entity.body().healthRatio() > .2f && entity.life().energy() >= 10;
-        boolean willing = decide("guard", eater, drive, capable);
+        boolean willing = decide("guard", candidate, drive, capable);
         if (!capable) {
             guardCooldown = RELENT_COOLDOWN;
             return false;
         }
-        body = remains; prey = eater; guardEnd = null;
+        if (!willing && dangerous && entity.isPanicking()) return false;
+        body = remains; eater = candidate; guardEnd = null;
+        guardStartHealth = entity.getHealth();
         puffs = strikes = blocked = awayTicks = 0; puffClock = FIRST_PUFF; closest = Double.MAX_VALUE; standing = false;
         GameplayLog.event(entity, "cannibal", "carrion perceived via={} kind={} eater={} body={} eaterDistance={} willing={} score={}",
-                via.name().toLowerCase(), biting ? "bite" : "probe", eater.getUUID(), remains.getUUID(),
-                Math.sqrt(eater.distanceToSqr(remains)), willing, Math.round(drive.score()));
+                via.name().toLowerCase(), biting ? "bite" : "probe", candidate.getUUID(), remains.getUUID(),
+                Math.sqrt(candidate.distanceToSqr(remains)), willing, Math.round(drive.score()));
         if (!willing) {
             witnessTicks = 60 + entity.getRandom().nextInt(41);
             return begin(Mode.WITNESS, "guard_witness");
         }
-        guardAttacks = p.boldness() - p.fear(eater.getUUID()) * .5 + powerDifference(eater) >= 50 && combatFit();
+        if (entity.isPanicking()) entity.setPanicTicks(0);
+        guardAttacks = CannibalDrive.guardAttacks(p.boldness(), fear, powerDifference(candidate), dangerous, combatFit());
         return begin(Mode.GUARD, guardAttacks ? "guard_attack" : "guard_puff");
     }
     private boolean kin(UUID dead, UUID deadPartner) {
@@ -577,7 +663,8 @@ public final class Cannibalism extends Goal {
     }
 
     @Override public boolean canContinueToUse() {
-        if (!eligible() || elapsed > (mode == Mode.AVOID ? 240 : mode == Mode.GUARD ? GUARD_LIMIT : 600)) return false;
+        boolean ok = mode == Mode.GUARD ? eater != null && eligibleForGuard(eater, isDangerousEater(eater)) : eligible();
+        if (!ok || elapsed > (mode == Mode.AVOID ? 240 : mode == Mode.GUARD ? GUARD_LIMIT : 600)) return false;
         return switch (mode) {
             // It stops walking where the smell has fallen to what it bears, which lies short of the destination (leaveDistance adds room): no flapping at the edge.
             case AVOID -> glance > 0 || !entity.getNavigation().isDone() && entity.getNavigation().getPath() == away
@@ -586,10 +673,10 @@ public final class Cannibalism extends Goal {
             case REFUSE -> body != null && body.isAlive() && mayEat(body) && refuseEnd == null;
             case HUNT -> prey != null && prey.isAlive() && !prey.body().dying() && bites < 6 && entity.life().nutrition() < 30
                     && combatFit() && Headwear.fairGame(entity, prey) && !Recognition.grotesque(prey);
-            case GUARD -> body != null && body.isAlive() && prey != null && prey.isAlive()
+            case GUARD -> body != null && body.isAlive() && eater != null && eater.isAlive()
                     && (guardAttacks ? combatFit() : entity.body().healthRatio() > .2f && entity.life().energy() >= 10)
                     && guardEnd == null && entity.distanceToSqr(body) <= GUARD_RANGE_SQ;
-            case WITNESS -> body != null && body.isAlive() && prey != null && prey.isAlive() && elapsed < witnessTicks;
+            case WITNESS -> body != null && body.isAlive() && eater != null && eater.isAlive() && elapsed < witnessTicks;
             default -> false;
         };
     }
@@ -600,13 +687,16 @@ public final class Cannibalism extends Goal {
         if (mode == Mode.AVOID) { if (glance == 0) retreat(); }
         else if (mode == Mode.HUNT) Performances.play(entity, "neutral.hunt_open", Facts.of("hunt_sweet"));
         else if (mode == Mode.GUARD) {
+            // Desecration of a freshly dead kin breaks bereavement shock so the guard face and line play cleanly.
+            if (entity.bereaving()) entity.cancelReaction();
             // What it saw, said at once: the face is forced over a mourning face (the tie to the dead is why it steps in).
             var seen = Facts.of("corpse_eater_seen").band(guardAttacks ? "harsh" : "plain");
             Performances.play(entity, "anger.corpse_guard_seen", seen);
             entity.beat("corpse_guard_seen", "corpse_eater_seen");
         } else if (mode == Mode.WITNESS) witnessOpens();
+        var target = targetEntity();
         GameplayLog.limited(entity, "cannibal", "start." + mode, 200, "started mode={} body={} prey={} nutrition={}",
-                mode, body == null ? null : body.getUUID(), prey == null ? null : prey.getUUID(), entity.life().nutrition());
+                mode, body == null ? null : body.getUUID(), target == null ? null : target.getUUID(), entity.life().nutrition());
     }
     @Override public void tick() {
         elapsed++;
@@ -767,13 +857,7 @@ public final class Cannibalism extends Goal {
     }
 
     private void emitAttemptCue(boolean biting) {
-        var witnesses = Senses.witnesses(level(), entity.getEyePosition(), null, Cue.CARRION_ATTEMPT, entity);
-        int alerted = 0;
-        for (var witness : witnesses) {
-            if (witness.body().cannibalism().onCarrionPerceived(entity, body, witness.via(), biting)) alerted++;
-        }
-        GameplayLog.event(entity, "cannibal", "carrion cue emitted kind={} body={} distance={} witnesses={} alerted={}",
-                biting ? "bite" : "probe", body.getUUID(), entity.position().distanceTo(body.position()), witnesses.size(), alerted);
+        notifyCarrionAttempt(entity, body, biting);
     }
 
     private void takeCarrionBite(boolean offeredFlag) {
@@ -855,30 +939,34 @@ public final class Cannibalism extends Goal {
         String face = Performances.face("sad.corpse_eater_unwilling", facts);
         entity.beat("corpse_witness", "corpse_eater_unwilling");
         // A block of recoil from what it sees, then it stands and stares.
-        var route = entity.status().reactions().threat().flight().retreatRoute(prey.position(), 1);
+        var route = entity.status().reactions().threat().flight().retreatRoute(eater.position(), 1);
         boolean back = route != null && SurfaceApproach.startRetreat(entity, route, 1);
         GameplayLog.event(entity, "cannibal", "guard witness eater={} body={} face={} stepBack={} stare={}",
-                prey.getUUID(), body.getUUID(), face, back, witnessTicks);
+                eater.getUUID(), body.getUUID(), face, back, witnessTicks);
     }
     private void witness() {
-        entity.getLookControl().setLookAt(prey, 30, 30);
+        entity.getLookControl().setLookAt(eater, 30, 30);
         if (elapsed > WITNESS_STAND) EcologyMovement.halt(entity);
     }
     /** One tick of the watch: how it ends is decided here (the eater out of 7 blocks, cowering, hurt, or the guard's own limit), the rest is the timid or bold way. */
     private void guard() {
         if (guardEnd != null) return; // decided (here or by the eater's flight); the goal ends before its next tick
-        entity.getLookControl().setLookAt(prey, 30, 30);
+        entity.getLookControl().setLookAt(eater, 30, 30);
         var p = entity.life().personality();
-        double eaterAt = prey.distanceToSqr(body);
-        boolean cowering = prey.fleeing() && (!guardAttacks || eaterAt > BOLD_AWAY_SQ);
+        double eaterAt = eater.distanceToSqr(body);
+        boolean fleeing = eaterFleeing(eater);
+        boolean cowering = fleeing && (!guardAttacks || eaterAt > BOLD_AWAY_SQ);
         awayTicks = cowering ? awayTicks + 1 : 0;
-        if (CorpseFood.remaining(body.data()) <= 0) guardEnds("gave_up", "body_empty");
+        if (!guardAttacks && isDangerousEater(eater)
+                && (entity.getHealth() < guardStartHealth - .01f || struckBy(eater)))
+            guardEnds("yielded", "struck");
+        else if (CorpseFood.remaining(body.data()) <= 0) guardEnds("gave_up", "body_empty");
         else if (eaterAt > INTRUSION_SQ) guardEnds("driven_out", "out_of_range");
         else if (awayTicks >= (guardAttacks ? BOLD_AWAY_TICKS : TIMID_AWAY_TICKS)) guardEnds("driven_out", "fled");
-        else if (guardAttacks && prey.body().healthRatio() <= PeerDefense.FLEE_HEALTH) guardEnds("driven_out", "eater_hurt");
+        else if (guardAttacks && eaterHealthRatio(eater) <= PeerDefense.FLEE_HEALTH) guardEnds("driven_out", "eater_hurt");
         // At its own limit it gives up only if it still sees the non-fleeing eater at the body (own perception, never the eater's mode).
         else if (elapsed >= (guardAttacks ? GUARD_LIMIT : CannibalDrive.persistence(p.attachment(), p.selfControl())))
-            guardEnds(CannibalDrive.guardSeesEaterAtBody(Senses.sees(entity, prey), prey.fleeing(), eaterAt, INTRUSION_SQ) ? "gave_up" : "driven_out", "persistence");
+            guardEnds(CannibalDrive.guardSeesEaterAtBody(Senses.sees(entity, eater), fleeing, eaterAt, INTRUSION_SQ) ? "gave_up" : "driven_out", "persistence");
         if (guardEnd != null) return;
         if (guardAttacks) strike(); else protest();
     }
@@ -886,7 +974,7 @@ public final class Cannibalism extends Goal {
         guardEnd = end;
         lastReason = "guard_" + end;
         GameplayLog.event(entity, "cannibal", "guard ended end={} why={} style={} eater={} body={} eaterDistance={} elapsed={} puffs={} strikes={}",
-                end, why, guardAttacks ? "attack" : "puff", prey.getUUID(), body.getUUID(), Math.sqrt(prey.distanceToSqr(body)), elapsed, puffs, strikes);
+                end, why, guardAttacks ? "attack" : "puff", eater.getUUID(), body.getUUID(), Math.sqrt(eater.distanceToSqr(body)), elapsed, puffs, strikes);
     }
     /** The timid guard stands beside the body facing the eater and puffs again and again, with tears while it mourns or is afraid of it. */
     private void protest() {
@@ -894,15 +982,15 @@ public final class Cannibalism extends Goal {
         if (puffClock > 0) { puffClock--; return; }
         puffClock = PUFF_EVERY;
         puffs++;
-        boolean tearful = entity.mind().feeling().mourning() || entity.life().personality().fear(prey.getUUID()) >= 15;
+        boolean tearful = entity.mind().feeling().mourning() || isDangerousEater(eater) || entity.life().personality().fear(eater.getUUID()) >= 15;
         String line = puffs % 2 == 1 ? "corpse_guard_drive" : "";
         var facts = Facts.of(line).band(tearful ? "tearful" : "plain");
         Performances.play(entity, "sad.corpse_guard_drive", facts);
         entity.beat("corpse_guard_puff", line);
         entity.life().spendEnergy(1);
-        String answer = Provocation.puffAt(entity, prey);
+        String answer = Provocation.puffAt(entity, eater);
         GameplayLog.event(entity, "cannibal", "guard puff n={} eater={} answer={} tearful={} eaterDistance={}",
-                puffs, prey.getUUID(), answer, tearful, Math.sqrt(prey.distanceToSqr(body)));
+                puffs, eater.getUUID(), answer, tearful, Math.sqrt(eater.distanceToSqr(body)));
     }
     /**
      * The bold guard chases the eater and strikes it each time it is in reach, however far each blow throws it, until it is out of 7 blocks or
@@ -912,13 +1000,13 @@ public final class Cannibalism extends Goal {
      * blow itself, never striking an eater still in the air or genuinely out of reach.
      */
     private void strike() {
-        double reach = (entity.getBbWidth() + prey.getBbWidth()) * .5 + .18;
+        double reach = (entity.getBbWidth() + eater.getBbWidth()) * .5 + .18;
         // The standoff/chase decision reads only the horizontal gap: a strike's knockback can pop the eater straight up with no x/z change at
         // all, and that vertical rise alone must not read as "fled past the margin" and start a chase.
-        double dx = entity.getX() - prey.getX(), dz = entity.getZ() - prey.getZ();
+        double dx = entity.getX() - eater.getX(), dz = entity.getZ() - eater.getZ();
         double horizontalGap = dx * dx + dz * dz;
         double standoff = standing ? reach + STANDOFF_MARGIN : reach;
-        if (horizontalGap > standoff * standoff || !entity.hasLineOfSight(prey)) {
+        if (horizontalGap > standoff * standoff || !entity.hasLineOfSight(eater)) {
             standing = false;
             chase(Math.sqrt(horizontalGap));
             return;
@@ -929,28 +1017,28 @@ public final class Cannibalism extends Goal {
         lastReason = "guard_standoff";
         // The blow itself still needs the real 3D reach (no hysteresis margin) and the eater down, so the standoff's wider hold radius never
         // lands a hit the eater could not actually be touched by.
-        if (!prey.onGround() || entity.distanceToSqr(prey) > reach * reach || biteClock > 0 || !entity.life().spendEnergy(2)) return;
+        if (!eater.onGround() || entity.distanceToSqr(eater) > reach * reach || biteClock > 0 || !entity.life().spendEnergy(2)) return;
         biteClock = 30;
         strikes++;
         String line = strikes == 1 ? "corpse_guard_drive" : "";
         var blow = Facts.of(line);
         Performances.play(entity, "anger.corpse_guard_strike", blow);
         entity.beat("corpse_guard_strike", line);
-        float before = prey.getHealth();
-        boolean accepted = prey.hurt(entity.damageSources().mobAttack(entity), 1);
+        float before = eater.getHealth();
+        boolean accepted = eater.hurt(entity.damageSources().mobAttack(entity), 1);
         if (accepted) {
-            prey.knockback(.35, body.getX() - prey.getX(), body.getZ() - prey.getZ());
-            prey.hurtMarked = true;
+            eater.knockback(.35, body.getX() - eater.getX(), body.getZ() - eater.getZ());
+            eater.hurtMarked = true;
         }
         GameplayLog.event(entity, "cannibal", "guard strike n={} target={} body={} accepted={} health={} -> {}",
-                strikes, prey.getUUID(), body.getUUID(), accepted, before, prey.getHealth());
+                strikes, eater.getUUID(), body.getUUID(), accepted, before, eater.getHealth());
     }
     /** Closing in on the eater on the ground: a chase that gains nothing tries its flank, then puffs fierce, then stops. */
     private void chase(double distance) {
         if (distance < closest - .05) { closest = distance; blocked = 0; } else blocked++;
         // An eater that is visibly fleeing out of sight or away from the body (a starving guard walks slower than a frightened eater runs) is driven off, not unreachable.
         if (blocked >= BLOCKED_STOP) {
-            if (prey.fleeing() && (!Senses.sees(entity, prey) || prey.distanceToSqr(body) > GUARD_STAND_SQ)) guardEnds("driven_out", "fled_out_of_reach");
+            if (eaterFleeing(eater) && (!Senses.sees(entity, eater) || eater.distanceToSqr(body) > GUARD_STAND_SQ)) guardEnds("driven_out", "fled_out_of_reach");
             else guardEnds("contact_blocked", "no_progress");
             return;
         }
@@ -959,15 +1047,15 @@ public final class Cannibalism extends Goal {
             var fiercePuff = Facts.of("");
             Performances.play(entity, "anger.corpse_guard_chase", fiercePuff);
             entity.beat("corpse_guard_puff", "");
-            Provocation.puffAt(entity, prey);
+            Provocation.puffAt(entity, eater);
         }
-        if (distance < 4) { entity.getMoveControl().setWantedPosition(prey.getX(), prey.getY(), prey.getZ(), 1.25); return; }
+        if (distance < 4) { entity.getMoveControl().setWantedPosition(eater.getX(), eater.getY(), eater.getZ(), 1.25); return; }
         if (entity.tickCount % 8 != 0) return;
-        BlockPos goal = prey.blockPosition();
+        BlockPos goal = eater.blockPosition();
         if (blocked >= FLANK_FROM && blocked < FIERCE_AT) {
-            Vec3 across = prey.position().subtract(entity.position());
+            Vec3 across = eater.position().subtract(entity.position());
             Vec3 side = new Vec3(-across.z, 0, across.x).normalize().scale(blocked / 8 % 2 == 0 ? 1.5 : -1.5);
-            goal = BlockPos.containing(prey.position().add(side));
+            goal = BlockPos.containing(eater.position().add(side));
         }
         entity.life().navigate(goal, 1.25, false);
     }
@@ -1017,13 +1105,15 @@ public final class Cannibalism extends Goal {
         boolean wasRunning = running;
         boolean wasGuard = mode == Mode.GUARD, watching = wasGuard || mode == Mode.WITNESS, refusing = mode == Mode.REFUSE;
         running = false;
-        if (wasRunning && (mode == Mode.HUNT || mode == Mode.GUARD) && prey != null && prey.isAlive() && !combatFit()) {
+        var target = targetEntity();
+        if (wasRunning && (mode == Mode.HUNT || mode == Mode.GUARD) && target != null && target.isAlive()
+                && (!combatFit() || mode == Mode.GUARD && "yielded".equals(guardEnd) && isDangerousEater(target))) {
             lastReason = "combat_unfit";
-            entity.fleeFrom(prey);
+            entity.fleeFrom(target);
         }
         if (wasRunning && mode != Mode.NONE) GameplayLog.limited(entity, "cannibal", "stop." + mode, 200,
                 "stopped mode={} body={} prey={} elapsed={} bites={} last={} nutrition={}",
-                mode, body == null ? null : body.getUUID(), prey == null ? null : prey.getUUID(), elapsed, bites, lastReason, entity.life().nutrition());
+                mode, body == null ? null : body.getUUID(), target == null ? null : target.getUUID(), elapsed, bites, lastReason, entity.life().nutrition());
         if (wasRunning && mode == Mode.AVOID) {
             // Only after it has left (or given up); the harder a body's smell made it suffer the sooner it looks again (a leaf swaddle keeps the fixed wait).
             smellWait = avoiding == null ? SMELL_WAIT : RemainsRot.leaveWait(avoidDesire);
@@ -1042,7 +1132,7 @@ public final class Cannibalism extends Goal {
         offeredBody = false;
         guardEnd = null;
         stenchFlinched = false; probeCueSent = false; flinchTicks = 0; probeTotal = 0; carrionStench = null; carrionStenchExcess = 0;
-        mode = Mode.NONE; body = null; prey = null; away = null; avoiding = null; glance = 0; witnessTicks = 0; half = null; refuseEnd = null;
+        mode = Mode.NONE; body = null; prey = null; eater = null; away = null; avoiding = null; glance = 0; witnessTicks = 0; half = null; refuseEnd = null;
         if (wasRunning) {
             EcologyMovement.halt(entity);
             // Never earlier than a hesitation it was already given (driven, hesitate): the meal is not retried on a fixed 60-tick loop.

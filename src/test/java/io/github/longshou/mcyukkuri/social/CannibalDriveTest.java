@@ -235,4 +235,23 @@ class CannibalDriveTest {
         assertFalse(CannibalDrive.guardSeesEaterAtBody(false, false, 4.0, 49.0), "unseen eater is not seen at body");
         assertFalse(CannibalDrive.guardSeesEaterAtBody(true, false, 50.0, 49.0), "beyond 7 blocks is out of range");
     }
+
+    @Test
+    void dangerousOtherEaterRaisesFearAndAttackBarWhileDevotedBoldKinStillGuards() {
+        double deepMate = CannibalDrive.bondBonus(true, false, true, 1f);
+        // Deeply bonded bold mate still guards against a predator/other creature and risks melee attack when very bold.
+        var boldGuard = CannibalDrive.guard(deepMate, 95, 75, 95, 95, 30, 60, true, 0);
+        assertTrue(boldGuard.willing(), "bold devoted mate should guard against predator: " + boldGuard.score());
+        assertTrue(CannibalDrive.guardAttacks(95, 0, -9, true, true), "bold mate (95) can attack predator");
+        assertFalse(CannibalDrive.guardAttacks(95, 0, -9, true, false), "unfit mate never attacks");
+        // Moderate-bold devoted mate still guards by protesting beside the body, but does not suicidally charge a predator.
+        var moderateGuard = CannibalDrive.guard(deepMate, 95, 75, 55, 95, 30, 60, true, 0);
+        assertTrue(moderateGuard.willing(), "moderate devoted mate still protests: " + moderateGuard.score());
+        assertFalse(CannibalDrive.guardAttacks(55, 0, -9, true, true), "moderate mate protests instead of charging predator");
+        assertTrue(CannibalDrive.guardAttacks(60, 0, 0, false, true), "ordinary peer keeps the original 50 melee bar");
+        // A timid, moderately bonded kin that would guard against a peer recoils against a dangerous creature.
+        double modMate = CannibalDrive.bondBonus(true, false, false, 0.75f);
+        assertTrue(CannibalDrive.guard(modMate, 50, 50, 15, 50, 10, 60, false, 0).willing());
+        assertFalse(CannibalDrive.guard(modMate, 50, 50, 15, 50, 10, 60, true, 20).willing());
+    }
 }
