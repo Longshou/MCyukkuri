@@ -1819,6 +1819,9 @@ def record_client_batch(source, builder, batch_specs, args,
                             tail_offset = lfh.tell()
                         if chunk:
                             new_lines = chunk.decode('utf-8', errors='replace').splitlines(keepends=True)
+                            for line in new_lines:
+                                if '[capture-profile]' in line:
+                                    print(line.split('[capture-profile]', 1)[1].strip(), flush=True)
 
                     # Advance through any scenes whose frames.json and [capture] completion line are on disk.
                     while active_idx < len(batch_specs):
