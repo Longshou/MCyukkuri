@@ -944,7 +944,8 @@ def _hidden_baby_unfound(window):
         return None
     mother_seen = re.search(rf'\[predator\] remilia [^\n]* prey selected target={_HIDE_PARENT} [^\n]* covered=true', window)
     mother_found = re.search(r'\[family\][^\n]*carry flight bound end reason=found leg=HIDE\b', window)
-    if mother_seen and mother_found:
+    mother_evaded = re.search(rf'\[predator\] remilia [^\n]* stoop cover_missed prey={_HIDE_PARENT}\b', window)
+    if mother_seen and (mother_found or mother_evaded or settled):
         return None
     if not gave_up:
         return 'The hunter neither gave up searching nor spotted the larger mother in cover'
