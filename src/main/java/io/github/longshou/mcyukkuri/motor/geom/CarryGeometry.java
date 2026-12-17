@@ -22,6 +22,18 @@ public final class CarryGeometry {
     }
     private static double span(double t, double start, double end) { return end <= start ? t >= end ? 1 : 0 : smooth((t - start) / (end - start)); }
 
+    /**
+     * Peak model-unit height for {@link #transfer}: above the destination by the child's height, and when lifting a body off
+     * the carrier's head ({@code fromHead}), clear of {@code bodyTop} even if a walk/idle squash dipped {@code fromY} slightly
+     * below the static body box top. Capped near a baby's height so the lift stays natural and fits under a one-block ceiling.
+     */
+    public static double transferHeight(double fromY, double toY, double childHeight, boolean fromHead, double bodyTop) {
+        double base = Math.max(fromY, toY + childHeight);
+        if (!fromHead) return base;
+        double lift = Math.max(1.5, Math.min(childHeight, 2.0));
+        return Math.max(base, Math.max(fromY, bodyTop) + lift);
+    }
+
     /** One marker-timed route: rise at the grip, pass the front of the body, descend over the destination, in one continuous motion ({@link #phases}). */
     public static Vec transfer(Vec from, Vec to, Vec root, Vec low, Vec high, double radius,
                                double height, double tick, double liftEnd, double overEnd, double place) {

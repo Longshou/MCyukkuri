@@ -2677,8 +2677,12 @@ public final class ParentCarry {
         var from = new Vec(e.getFloat("LX"), e.getFloat("LY"), e.getFloat("LZ"));
         var to = vector(modelAt(carrier, facing, destination));
         var root = ContactGeometry.braidRootModel(e.getBoolean("L"));
-        double height = Math.max(from.y(), to.y() + child.getBbHeight() * 16 / size(carrier));
         String clip = e.getString("LC");
+        double childHeight = child.getBbHeight() * 16 / size(carrier);
+        double bodyTop = Math.max(CarryGeometry.BODY_HIGH.y(), carrier.getBbHeight() * 16 / size(carrier));
+        boolean fromHead = "braid_head_take".equals(clip)
+                || e.contains("FromHold") && e.getByte("FromHold") == Hold.HEAD.ordinal();
+        double height = CarryGeometry.transferHeight(from.y(), to.y(), childHeight, fromHead, bodyTop);
         int start = BraidFetch.marker(clip, "lift_start");
         var at = CarryGeometry.transfer(from, to, new Vec(root.x, root.y, root.z), CarryGeometry.BODY_LOW, CarryGeometry.BODY_HIGH,
                 headwearRadius(child) * 16 / size(carrier) + .3, height, tick,
@@ -2706,6 +2710,7 @@ public final class ParentCarry {
         e.putFloat("LX", from.x); e.putFloat("LY", from.y); e.putFloat("LZ", from.z);
         e.putBoolean("L", braidLean(carrier, child));
         e.putString("LC", clip);
+        if (hasHoldRecord(carrier, child)) e.putByte("FromHold", (byte) hold(carrier, child).ordinal());
         return e;
     }
     public static boolean transferClear(YukkuriEntity carrier, YukkuriEntity child, SeatTarget target, float facing) {

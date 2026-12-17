@@ -149,4 +149,24 @@ class CarryGeometryTest {
         var to = new Vec(0, .5, 0);
         assertEquals(to, CarryGeometry.liftPoint(from, to, .5, 1));
     }
+
+    @Test void headReleaseLiftsClearEvenWhenHeadSeatDipsBelowStaticBodyTop() {
+        double bodyTop = CarryGeometry.BODY_HIGH.y();
+        // Non-head transfers keep the original max(fromY, toY + childHeight) ceiling.
+        assertEquals(12.6, CarryGeometry.transferHeight(0, 10.6, 2.0, false, bodyTop), 1e-9);
+        assertEquals(9.31, CarryGeometry.transferHeight(9.31, 0, 1.92, false, bodyTop), 1e-9);
+        // Taking a baby off a carrier's head lifts above bodyTop even when a walk squash dips fromY slightly below 9.6.
+        var from = new Vec(1.6, 9.31, -4.6);
+        var to = new Vec(8.51, 0, -4.21);
+        var root = new Vec(6.93, 9.33, -2.52);
+        double height = CarryGeometry.transferHeight(from.y(), to.y(), 1.92, true, bodyTop);
+        assertTrue(height > bodyTop + 1.0 && height < 12.0, "expected gentle lift above bodyTop, got " + height);
+        // Every one of Release's 6 lowering samples along braid_head_take clears the carrier body top/sides.
+        int ticks = 28, upEnd = 8, overEnd = 17;
+        for (int i = 1; i <= 6; i++) {
+            var p = CarryGeometry.transfer(from, to, root, CarryGeometry.BODY_LOW, CarryGeometry.BODY_HIGH,
+                    1.6, height, ticks * i / 6.0, upEnd, overEnd, ticks);
+            assertTrue(CarryGeometry.clearsBody(p, 1.28, 1.92), "sample " + i + " intersected carrier body at " + p);
+        }
+    }
 }
