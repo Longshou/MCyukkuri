@@ -5,15 +5,15 @@
   "recipe": {
     "source": "drafts/face-parts",
     "brow": "knit_calm",
-    "eye": "watchful",
+    "eye": "neutral",
     "mouth": "waver",
     "blush": "normal",
     "tear": "none",
     "effect": "none"
   },
   "parts": {
-    "face_eye_left": "drafts/face-parts/parts/317d90496f222e24ff7f.png",
-    "face_eye_right": "drafts/face-parts/parts/317d90496f222e24ff7f.png",
+    "face_eye_left": "expressions/parts/d126c585f0291a16309c.png",
+    "face_eye_right": "expressions/parts/d126c585f0291a16309c.png",
     "face_brow_left": "drafts/face-parts/parts/3dc19618d818cf7c83e1.png",
     "face_brow_right": "drafts/face-parts/parts/af8c8e5bcfdccd4652d9.png",
     "face_blush_left": "expressions/parts/83cd598f7e2b72f72b9b.png",
