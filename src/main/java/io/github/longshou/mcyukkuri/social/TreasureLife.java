@@ -20,6 +20,7 @@ import io.github.longshou.mcyukkuri.motor.action.Pick;
 import io.github.longshou.mcyukkuri.motor.action.PlaceMouthItem;
 import io.github.longshou.mcyukkuri.motor.geom.YieldRule;
 import io.github.longshou.mcyukkuri.perception.Cue;
+import io.github.longshou.mcyukkuri.life.BehaviorContinuity;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.event.WildEvents;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
@@ -224,6 +225,7 @@ public final class TreasureLife extends Goal implements MotorOwner {
     /** This individual is walking to this loose piece right now; a resident's tidy-up leaves it to them. */
     public boolean hunting(ItemEntity piece) { return target == piece; }
 
+    @Override public boolean isInterruptable() { return BehaviorContinuity.emergency(entity) || !(picking || placing); }
     @Override public void start() { closestHome = Double.POSITIVE_INFINITY; }
 
     @Override public boolean canContinueToUse() {

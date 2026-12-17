@@ -27,6 +27,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /** Interruptible physical routes driven by {@link PlayWant} and {@link PlayMotion}. No route teleports or advances unloaded. */
@@ -849,7 +850,17 @@ public final class PlayLife {
             }
             var res = SurfaceApproach.walkResult(entity, target, routeAroundOwner(target), 1.0);
             int approachLimit = BodyAbility.of(entity).walkSpeed() < 0.06 ? 50 : APPROACH_STALL_TICKS;
-            if (res == SurfaceApproach.Result.BLOCKED || stalled > approachLimit) {
+            if (res == SurfaceApproach.Result.BLOCKED) {
+                // A non-playing peer standing on the approach lane or standoff gets a chance to step aside before the facility is refused.
+                boolean peerInWay = askToYield(target);
+                if (!peerInWay || stalled > Math.max(approachLimit, 50)) {
+                    rememberSkip(refusedAt, facility.getBlockPos());
+                    stopReason = "unreachable";
+                    stop();
+                }
+                return;
+            }
+            if (stalled > approachLimit) {
                 rememberSkip(refusedAt, facility.getBlockPos());
                 stopReason = "unreachable";
                 stop();
@@ -936,14 +947,20 @@ public final class PlayLife {
     }
 
     /** Pushing against a non-playing body on or beside the facility: ask it to step aside so the route stays clear. */
-    private void askToYield(Vec3 target) {
+    private boolean askToYield(Vec3 target) {
         var line = target.subtract(entity.position()).multiply(1, 0, 1);
-        if (line.lengthSqr() < 1e-6) return;
-        var ahead = entity.getBoundingBox().expandTowards(line.normalize().scale(.9)).inflate(.35, .25, .35);
-        for (var other : entity.level().getEntitiesOfClass(YukkuriEntity.class, ahead,
-                o -> o != entity && !o.playLife().active())) {
+        var ahead = line.lengthSqr() < 1e-6
+                ? entity.getBoundingBox().inflate(.5, .25, .5)
+                : entity.getBoundingBox().expandTowards(line.normalize().scale(.9)).inflate(.35, .25, .35);
+        var atTarget = new AABB(target.x - .7, target.y - .25, target.z - .7, target.x + .7, target.y + 1.0, target.z + .7);
+        boolean peerInWay = false;
+        for (var other : entity.level().getEntitiesOfClass(YukkuriEntity.class, ahead.minmax(atTarget),
+                o -> o != entity && !o.playLife().active()
+                        && (o.getBoundingBox().intersects(ahead) || o.getBoundingBox().intersects(atTarget)))) {
+            peerInWay = true;
             YukkuriGroundNavigation.giveWay(other, entity, target);
         }
+        return peerInWay;
     }
 
     private boolean soak() {

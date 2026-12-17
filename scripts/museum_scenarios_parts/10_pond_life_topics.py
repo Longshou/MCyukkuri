@@ -2058,6 +2058,8 @@ def _verify_toy_contest(log):
     _, slide_at, slide_won, slide_lost = facts
     if not [t for t in re.findall(rf'\[play\][^\n]* uuid={slide_won} t=(\d+) [^\n]*facility session started kind=SLIDE', log) if int(t) > slide_at]:
         return 'the slide contest winner did not start playing after the verdict'
+    if not [t for t in re.findall(rf'\[play\][^\n]* uuid={slide_won} t=(\d+) [^\n]*facility session ended kind=SLIDE [^\n]*completed=true\b', log) if int(t) > slide_at]:
+        return 'the slide contest winner did not finish a full slide round after the verdict'
     error = _won_station_played(log, slide_won, slide_at)
     if error:
         return error
@@ -2070,10 +2072,8 @@ add('toy_contest', 'park', '两个无聊的成油争一个游具', '两个无聊
     '输的让开、歇一会儿再玩自己的那一轮。南边滑梯前另有两个无聊的成油，一个胆大好胜、一个胆小：胆大的先占下滑梯，'
     '胆小的抱怨着让开。',
     '约 1 分半钟', [
-        block(-6, 0, -7, 'mcyukkuri:yukkuri_nest[facing=south]'),
-        block(6, 0, -7, 'mcyukkuri:yukkuri_nest[facing=south]'),
-        block(5, 0, -13, 'mcyukkuri:yukkuri_nest[facing=south]'),
-        block(11, 0, -13, 'mcyukkuri:yukkuri_nest[facing=south]'),
+        # Covered nests keep the four actors housed so vagrant nest construction does not pull winners off the approach lawn.
+        *shed(-5, -8, half=1), *shed(-1, -8, half=1), *shed(6, -16, half=1), *shed(11, -17, half=1),
         street_trial('toy_contest', 'marisa', -.7, -3, 'a', boldness=85, intelligence=70, adult_scale=.9, nutrition=95, energy=100, yaw=0,
                      label='甲', lead=True, extra='YukkuriDailyLife:{Boredom:98,Affection:20}'),
         street_trial('toy_contest', 'marisa', .7, -3, 'b', boldness=85, intelligence=70, adult_scale=.9, nutrition=95, energy=96, yaw=0,
@@ -2085,8 +2085,8 @@ add('toy_contest', 'park', '两个无聊的成油争一个游具', '两个无聊
         street_trial('toy_contest', 'marisa', 9, -9, 'd', boldness=10, friendliness=30, intelligence=70, adult_scale=.9,
                      nutrition=90, energy=90, yaw=0, label='丁',
                      extra='YukkuriDailyLife:{Boredom:70}'),
-        home('a', -6, -7), home('b', 6, -7), home('c', 5, -13), home('d', 11, -13),
-    ], env=DAY, spot='trampoline', vantage=(6, 6, 180, 18), protagonists=['a', 'b'],
+    ], at_spawn=[home('a', -5, -8), home('b', -1, -8), home('c', 6, -16), home('d', 11, -17)],
+    env=DAY, spot='trampoline', vantage=(6, 6, 180, 18), protagonists=['a', 'b'],
     reads=[('读甲', f'yukkuri status {sel("a")} raw'), ('读乙', f'yukkuri status {sel("b")} raw'),
            ('读丙', f'yukkuri status {sel("c")} raw'), ('读丁', f'yukkuri status {sel("d")} raw')],
     smoke=dict(ticks=2400, expect=[rf'uuid={who} [^\n]*facility session started' for who in (_toy_a, _toy_b, _toy_c)],
@@ -2110,6 +2110,8 @@ def _verify_doll_contest(log):
         for who, victory in ((won, 'true'), (lost, 'false')):
             if not re.search(rf'\[keepsake\][^\n]*uuid={who} [^\n]*contested doll=[\w-]+ won={victory} rival=', log):
                 return f'{who} did not settle the {label} doll contest as won={victory}'
+        if not re.search(rf'\[keepsake\][^\n]*uuid={won} [^\n]*beat=set_down [^\n]*where=bed\b', log):
+            return f'the {label} doll contest winner {won} did not finish setting the doll down beside its bed'
 
 
 add('doll_contest', 'park', '两对成油争两只无主布偶', '两对成油争两只无主布偶',

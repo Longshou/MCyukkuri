@@ -57,6 +57,7 @@ public final class PlayWant {
                 && (active || !entity.species().catchingBreath())
                 && entity.life().energy() >= (active ? 15 : 35)
                 && (tub || entity.body().condition().readyForPlay())
+                && (active || !entity.keepsake().carrying())
                 && !entity.family().active() && !entity.house().active();
     }
 

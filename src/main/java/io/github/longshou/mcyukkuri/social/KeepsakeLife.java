@@ -109,6 +109,8 @@ public final class KeepsakeLife implements MotorOwner {
     @Override public boolean active() { return phase != Phase.IDLE || !carried().isEmpty(); }
     /** The mouth holds a keepsake right now, so the body will not take up a puff display over it. */
     public boolean carrying() { return !carried().isEmpty(); }
+    /** Mid-pick or mid-place motor clip: non-urgent goals wait the few ticks until the mouth finishes taking or setting down the doll. */
+    public boolean committing() { return picking || placing; }
 
     public String activity() {
         if (placing) return Behaviors.KEEPSAKE_SET;

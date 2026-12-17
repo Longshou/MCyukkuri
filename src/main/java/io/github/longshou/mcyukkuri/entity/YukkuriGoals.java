@@ -436,6 +436,8 @@ final class YukkuriGoals {
         @Override public void stop(){owner.playLife().stop();}
     }
     private final class KeepsakeGoal extends Goal {
+        @Override public boolean isInterruptable() { return BehaviorContinuity.emergency(owner) || owner.pet().conscience().catchPending()
+                || owner.pet().conscience().confessionUrgent() || !owner.keepsake().committing(); }
         KeepsakeGoal() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
         @Override public boolean canUse() { return !owner.agitation().hunting() && !owner.mind().feeling().subdued() && owner.keepsake().canUse(); }
         @Override public boolean canContinueToUse() { return owner.keepsake().canContinue(); }
