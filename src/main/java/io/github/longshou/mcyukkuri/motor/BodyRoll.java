@@ -310,7 +310,6 @@ public final class BodyRoll {
         ticks++;
         supineTicks++;
         entity.getNavigation().stop();
-        traceSupine();
         switch (supine) {
             case SLIDE -> {
                 slideStep();
@@ -326,16 +325,6 @@ public final class BodyRoll {
                 if (supineTicks >= ClipMarkers.of(YukkuriAction.SUPINE_GETUP.id()).length()) stop("recovered");
             }
         }
-    }
-
-    private void traceSupine() {
-        var dm = entity.getDeltaMovement();
-        var cur = entity.motor().current();
-        GameplayLog.event(entity, "supinetrace", "phase={} st={} pos={},{},{} dm={},{} rs={} grd={} want={} navDone={} cur={} spd={} zza={} xxa={}",
-                supine, supineTicks, String.format(Locale.ROOT, "%.3f", entity.getX()), String.format(Locale.ROOT, "%.3f", entity.getY()),
-                String.format(Locale.ROOT, "%.3f", entity.getZ()), String.format(Locale.ROOT, "%.3f", dm.x), String.format(Locale.ROOT, "%.3f", dm.z),
-                String.format(Locale.ROOT, "%.3f", rollSpeed), entity.onGround(), entity.getMoveControl().hasWanted(),
-                entity.getNavigation().isDone(), cur == null ? "none" : cur.getClass().getSimpleName(), entity.getSpeed(), entity.zza, entity.xxa);
     }
 
     private void slideStep() {
