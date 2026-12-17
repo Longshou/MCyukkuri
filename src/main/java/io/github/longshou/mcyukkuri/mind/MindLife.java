@@ -484,7 +484,10 @@ public final class MindLife {
         if ("foul".equals(swallowed.taste()) || swallowed.odor() >= 90) { add(12, "foul_filling"); return; }
         if ("stale".equals(swallowed.taste()) || swallowed.odor() >= 60) { add(6, "stale_filling"); return; }
         // Tasted only here, never fed back into choosePrey (#137): a sweeter bite is no more nutrition, only a happier predator.
-        if (entity.getVariant().isPredator()) add(-Sweetness.relish(swallowed.sweetness()), "meal");
+        if (entity.getVariant().isPredator()) {
+            add(-Sweetness.relish(swallowed.sweetness()), "meal");
+            mood.relish(Sweetness.moodRelish(swallowed.sweetness()));
+        }
     }
 
     /** Speech while broken: every line becomes the scream. New event {@code non_yukkuri} (speech agent), else the "yukkuri... yukkuri!" line. */
@@ -574,8 +577,11 @@ public final class MindLife {
         if (life.temperature().shivering()) pulls.negative(SHIVER, "fear");
         else if (life.temperature().cold()) pulls.negative(CHILL, "fear");
         if (life.rainOnBody() && life.wetPastTolerance()) pulls.negative(SOAKED, "fear");
-        if (life.nutrition() < 10) pulls.negative(STARVING, "sad");
-        else if (life.nutrition() < 25) pulls.negative(HUNGRY, "sad");
+        // A predator's hunger is its hunt drive, never sorrow (matches PresentationArbiter's dry predator baseline).
+        if (!entity.getVariant().isPredator()) {
+            if (life.nutrition() < 10) pulls.negative(STARVING, "sad");
+            else if (life.nutrition() < 25) pulls.negative(HUNGRY, "sad");
+        }
         if (unease > UNEASY) pulls.negative(UNEASE * Math.min(1, (unease - UNEASY) / (100 - UNEASY)), "fear");
         if (comforted()) pulls.positive(COMFORT).soothing();
         if (life.isSleeping()) pulls.soothing();

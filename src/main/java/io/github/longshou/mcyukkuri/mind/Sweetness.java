@@ -128,6 +128,10 @@ public final class Sweetness {
     /** A predator's meal relief tasting {@code sweetness} (0-100, body/BodyFood.Bite): {@link #RELISH_BASE} plain up to {@link #RELISH_BASE} + {@link #RELISH_RISE} peak-sweet. */
     public static float relish(float sweetness) { return RELISH_BASE + RELISH_RISE * ramp(sweetness, 0, RELISH_SPAN); }
 
+    /** How far a predator's fresh prey bite lifts its mood reach ({@link MindMood#relish}, same scale as {@code Taste#relish}):
+     *  {@code .2} for plain fresh prey up to {@code .4} for peak-sweet prey. */
+    public static float moodRelish(float sweetness) { return .2f + .2f * ramp(sweetness, 0, RELISH_SPAN); }
+
     // ---- shock ------------------------------------------------------------------------------------------------------
     /** The bucket of this act by this hand, faded to {@code now}; buckets that have faded out are dropped past the cap. */
     private Bucket bucket(long now, UUID actor, String act, float tau) {

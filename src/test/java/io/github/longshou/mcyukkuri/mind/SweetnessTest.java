@@ -233,4 +233,13 @@ class SweetnessTest {
         float low = Sweetness.relish(10), high = Sweetness.relish(40);
         assertTrue(high > low, "a sweeter bite is never a smaller relief");
     }
+
+    @Test void moodRelishMatchesFineToTreatBand() {
+        assertEquals(.2f, Sweetness.moodRelish(0), 1e-6f);
+        assertEquals(.2f, Sweetness.moodRelish(-10), 1e-6f);
+        assertEquals(.4f, Sweetness.moodRelish(Sweetness.RELISH_SPAN), 1e-6f);
+        assertEquals(.4f, Sweetness.moodRelish(100), 1e-6f);
+        float mid = Sweetness.moodRelish(Sweetness.RELISH_SPAN / 2);
+        assertTrue(mid > .2f && mid < .4f, "mid moodRelish " + mid);
+    }
 }

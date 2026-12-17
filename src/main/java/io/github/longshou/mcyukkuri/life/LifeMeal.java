@@ -887,7 +887,7 @@ final class LifeMeal {
             // an overshoot or a body under the tired line (25, the same line EcologyPresentation draws the tired face at) drowses off;
             // one that was starving before the bite is moved by it; greedy young ones drool; a bold loner is pleased with itself.
             if (o.nutrition() >= 95 || o.energy() < 25) { meltFace = "sleepy"; meltTail = "yawn"; }
-            else if (before < 25) { meltFace = "teary_smile"; meltTail = "satisfied"; }
+            else if (before < 25 && !e.getVariant().isPredator()) { meltFace = "teary_smile"; meltTail = "satisfied"; }
             else if (young) { meltFace = "drool"; meltTail = "open_smile"; }
             else if (t.is(Gate.IMPULSIVE)) { meltFace = "open_drool"; meltTail = "open_smile"; }
             else if (defiant) { meltFace = "smug"; meltTail = "closed_smile"; }
