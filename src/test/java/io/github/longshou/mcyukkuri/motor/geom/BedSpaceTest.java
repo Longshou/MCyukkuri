@@ -23,7 +23,7 @@ class BedSpaceTest {
         var eastUpper=new BedSpace.Box(.5,1,-1,1,2,1);
         assertTrue(fits(floor,west,east,eastUpper));
         assertFalse(BedSpace.fits(List.of(floor,west,east),0,0,.8,.6,.715,.649,1.33,false),
-                "non-brim headwear of the same size still needs its full radius");
+                "rigid headwear of the same size still needs its full radius");
         assertFalse(fits(floor,west,eastUpper), "a floating block has no side face that presses the brim");
     }
     @Test void softWornHeadwearYieldsToSideWallsWhileRigidAndJunkKeepClearance(){
