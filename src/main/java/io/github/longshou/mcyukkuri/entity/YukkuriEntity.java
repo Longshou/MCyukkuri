@@ -622,6 +622,12 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     }
 
     @Override public void travel(Vec3 input) {
+        // A body on its back has no legs to walk with: stale move-control input (zza/speed) must not keep translating it.
+        if (!level().isClientSide && component(YukkuriComponents.BODY_ROLL).lying()) {
+            xxa = yya = zza = 0;
+            setSpeed(0);
+            input = Vec3.ZERO;
+        }
         if (!level().isClientSide && motor.tickTravel(input) == TravelMode.CONSUMED) return;
         if (!level().isClientSide && family.birthTravel()) return;
         if (!level().isClientSide && fallDistance > 1 && !isInWaterOrBubble()) predator.catchFall();

@@ -74,6 +74,12 @@ public final class BodyRoll {
                 || (mode == Mode.SETTLING && knockOrigin);
     }
 
+    /**
+     * True while a knocked body lies on its back (settling onto it, sliding, struggling or getting up): its own walking
+     * input is dead, only the hit's slide impulse and outside forces move it.
+     */
+    public boolean lying() { return mode == Mode.KNOCK_SETTLE || mode == Mode.SUPINE; }
+
     /** Current cumulative forward roll angle in degrees. */
     public float angle() { return angle; }
 
