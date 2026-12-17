@@ -36,10 +36,12 @@ import net.minecraft.commands.CommandSource;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.scores.ScoreHolder;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.lwjgl.glfw.GLFW;
 
 /** Opt-in render-target recorder. Scene actions still run through the museum's normal start functions. */
@@ -62,7 +64,21 @@ public final class MuseumCapture {
     private static String followSelector;
     private static int followId=-1;
     private static long cameraFrame=-1;
-    private static boolean rateSet;
+    private static long refreshedTick;
+    private static boolean followBlocks;
+    // Lockstep: shortly before the first frame the world is frozen and then advanced one tick per step. A step runs the server
+    // tick, waits for its packets to reach the client, then runs one client tick. Every frame is rendered with the partial tick
+    // pinned (CapturePartialMixin), so each saved image shows the finished tick at the same moment of it. The game logic
+    // (entities, scheduled functions, hair) advances per tick and never per render frame or wall second.
+    private static final int FREEZE_LEAD = 10;
+    private static final int PACKET_FRAMES = 2;
+    private static volatile long serverTime = -1;
+    private static volatile long frozenAt = -1;
+    private static boolean lockstep;
+    private static long lockTime = -1;
+    private static boolean stepping;
+    private static boolean clientStepped;
+    private static int stepFrames;
     // Second protagonist (settings.follow_extra): after each primary shot the camera shows it for a few render frames, one more
     // image is saved into <scene>/b/, and the camera goes back; the pair is matched by the requested tick.
     private static final int SETTLE_FRAMES = 3;
@@ -249,11 +265,11 @@ public final class MuseumCapture {
         Minecraft.getInstance().options.hideGui = screenCapture == null && !scene.settings.has("first_person_hand");
         current = scene;
         nextFrame = 0;
-        follow=null;followSelector=null;followId=-1;cameraFrame=-1;sectionsRefreshed=false;
+        follow=null;followSelector=null;followId=-1;cameraFrame=-1;sectionsRefreshed=false;refreshedTick=-1;followBlocks=false;
         follow2=null;followId2=-1;secondary=false;secondaryFrames=0;settled=SETTLE_FRAMES;
         FRAMES_B.clear();
         for(int view=0;view<2;view++){lastTarget[view]=-1;blockedAt[view]=FRESH;chosen[view]=0;}
-        rateSet=false;
+        lockstep=false;lockTime=-1;stepping=false;clientStepped=false;stepFrames=0;
         FRAMES.clear();
         WRITES.clear();
         began = System.nanoTime();
@@ -334,31 +350,29 @@ public final class MuseumCapture {
             sectionsRefreshed = true;
             mc.levelRenderer.needsUpdate();
         }
-        if (tick >= 20 && !rateSet) {
-            rateSet = true;
-            // The ordinary scene reset restores 20 TPS. Apply the capture rate after that reset,
-            // one vanilla second after the button, before the requested recording window;
-            // never alter the reset or the scene itself.
-            if (current.settings != null && current.settings.has("tick_rate")) {
-                float rate = current.settings.get("tick_rate").getAsFloat();
-                var server = mc.getSingleplayerServer(); var observer = mc.player.getUUID();
-                server.execute(() -> server.getCommands().performPrefixedCommand(
-                        server.getPlayerList().getPlayer(observer).createCommandSourceStack().withPermission(4), "tick rate " + rate));
-            }
-        }
+        // The ordinary scene reset (about a vanilla second after the button) unfreezes the world: freeze after it.
+        if (!lockstep && tick >= Math.max(20, current.ticks[0] - FREEZE_LEAD)) freeze(mc);
         if (tick >= 0 && current.settings != null) {
             if (follow != null && follow.isDone()) {
                 int nextId = follow.join();
                 follow = null;
+                followBlocks = false;
                 if (nextId != followId) {
                     followId = nextId;
                     mc.levelRenderer.needsUpdate();
                 }
             }
             String wanted = wantedFollow(current.settings, tick);
-            if (wanted != null && (!wanted.equals(followSelector) || followId < 0 || tick % 20 == 0) && follow == null) {
-                followSelector = wanted;
-                follow = find(mc, wanted);
+            if (wanted != null && follow == null) {
+                boolean changed = !wanted.equals(followSelector);
+                boolean refresh = tick % 20 == 0 && tick != refreshedTick;
+                if (changed || refresh || followId < 0) {
+                    if (refresh) refreshedTick = tick;
+                    // A new or refreshed target is in place before the frame is shot; one never found is retried without holding it.
+                    followBlocks = changed || followId >= 0;
+                    followSelector = wanted;
+                    follow = find(mc, wanted);
+                }
             }
             if (follow2 != null && follow2.isDone()) {
                 int nextId = follow2.join();
@@ -375,11 +389,12 @@ public final class MuseumCapture {
         }
         boolean metricHit=PoseTap.evaluateFrame();
         boolean screenReady = screenCapture == null || screenCapture.ready(mc, tick);
-        boolean scheduled = nextFrame < current.ticks.length && tick >= current.ticks[nextFrame];
-        boolean shot = screenCapture == null
+        boolean ready = (!lockstep || lockstepReady(mc)) && !followBlocks;
+        boolean scheduled = ready && nextFrame < current.ticks.length && tick >= current.ticks[nextFrame];
+        boolean shot = ready && (screenCapture == null
                 ? scheduled || !current.settings.has("sample_window") && tick >= 0
                     && nextFrame < current.ticks.length && (PoseTap.markerFrame() || metricHit)
-                : scheduled && screenReady;
+                : scheduled && screenReady);
         boolean dual = screenCapture == null && current.settings != null && current.settings.has("follow_extra");
         if (secondary) {
             // This render showed the second protagonist: never a primary shot. Let the new view settle a few frames, then save it.
@@ -430,6 +445,9 @@ public final class MuseumCapture {
                 }
             }, Util.ioPool()));
         }
+        // Next tick once this one is done: nothing left to shoot of it (a shot waiting for its menu or view holds the world).
+        if (lockstep && ready && nextFrame < current.ticks.length && !secondary && !(dual && settled < SETTLE_FRAMES)
+                && !(scheduled && !shot)) step(mc);
         PoseTap.finishFrame(shot);
         if (nextFrame != current.ticks.length || secondary || WRITES.stream().anyMatch(write -> !write.isDone())) return;
         WRITES.forEach(CompletableFuture::join);
@@ -440,6 +458,7 @@ public final class MuseumCapture {
             LogUtils.getLogger().info("[capture] scene={} frames={} seconds={}", current.id, FRAMES.size(), (System.nanoTime() - began) / 1e9);
             if (screenCapture != null) screenCapture.close(mc);
             screenCapture = null;
+            unfreeze(mc);
             current = null;
             start = null;
             if (PLAN.length > 0 && nextScene == PLAN.length) {
@@ -449,6 +468,78 @@ public final class MuseumCapture {
         } catch (IOException ex) {
             throw new UncheckedIOException(ex);
         }
+    }
+
+    /** Server thread, after every server tick (a frozen world still loops, with an unchanged time). */
+    public static void serverTick(ServerTickEvent.Post event) {
+        serverTime = event.getServer().overworld().getGameTime();
+    }
+
+    /** The client's own time must equal the server's after each stepped tick: a time packet that crossed the step would add one. */
+    public static void clientTick(ClientTickEvent.Post event) {
+        var level = Minecraft.getInstance().level;
+        if (lockstep && lockTime >= 0 && level != null && level.tickRateManager().runsNormally()) level.setGameTime(lockTime + 1);
+    }
+
+    /** Every frame of a lockstep capture shows the end of its tick. */
+    public static boolean pinned() {
+        return lockstep;
+    }
+
+    private static void freeze(Minecraft mc) {
+        lockstep = true;
+        lockTime = -1;
+        frozenAt = -1;
+        stepping = false;
+        stepFrames = 0;
+        var server = mc.getSingleplayerServer();
+        server.execute(() -> {
+            server.tickRateManager().setFrozen(true);
+            frozenAt = server.overworld().getGameTime();
+        });
+    }
+
+    private static void unfreeze(Minecraft mc) {
+        lockstep = false;
+        var server = mc.getSingleplayerServer();
+        server.execute(() -> server.tickRateManager().setFrozen(false));
+    }
+
+    /** Run exactly one more server tick. No step packet: the client steps itself once the tick is finished and delivered. */
+    private static void step(Minecraft mc) {
+        stepping = true;
+        clientStepped = false;
+        stepFrames = 0;
+        var server = mc.getSingleplayerServer();
+        server.execute(() -> server.tickRateManager().setFrozenTicksToRun(1));
+    }
+
+    /** Advances the freeze and step handshake once per frame; true when this frame shows tick {@code lockTime} complete. */
+    private static boolean lockstepReady(Minecraft mc) {
+        var client = mc.level.tickRateManager();
+        if (lockTime < 0) {
+            // Both sides frozen; let the last packets of the final live tick arrive, then take the server's time.
+            if (frozenAt < 0 || !client.isFrozen() || ++stepFrames < PACKET_FRAMES) return false;
+            lockTime = frozenAt;
+            mc.level.setGameTime(lockTime);
+            stepFrames = 0;
+            return false;
+        }
+        if (!stepping) return true;
+        if (serverTime <= lockTime) return false;
+        if (!clientStepped) {
+            if (++stepFrames < PACKET_FRAMES) return false;
+            client.setFrozenTicksToRun(1);
+            clientStepped = true;
+            return false;
+        }
+        if (client.frozenTicksToRun() > 0) return false;
+        // That frame already drew the new tick; the next one is the first to use its pose for the camera.
+        lockTime++;
+        stepping = false;
+        clientStepped = false;
+        stepFrames = 0;
+        return false;
     }
 
     private static CompletableFuture<Integer> find(Minecraft mc, String selector) {

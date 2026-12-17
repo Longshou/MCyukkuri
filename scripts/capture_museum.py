@@ -4,7 +4,7 @@
 Usage:
     <py> scripts/capture_museum.py [--worktree PATH] [--smoke-commands] [--vantage]
         [--follow-at TICK SELECTOR ...] [--follow-offset L U F] [--view VIEW_ID ...]
-        [--sample-window FIRST LAST STEP] [--tick-rate RATE] [--hide-names]
+        [--sample-window FIRST LAST STEP] [--hide-names]
         [--screen SCENE KIND SELECTOR ...] [--magnifier-distances D ...] [--gui-scale 2|3|4]
         [--size W H] [--lang zh_cn|en_us|ja_jp] [--no-wait] [--slots N] [SCENE ...]
 
@@ -43,6 +43,8 @@ from PIL import Image, ImageDraw
 server = smoke.server
 SCREENS = ('care', 'care_busy', 'care_inspect', 'care_observe', 'care_lineage', 'cutter',
            'human', 'shop', 'exam', 'badge', 'keeper', 'magnifier')
+# Generous wall seconds per game tick of the lockstep capture (the client steps one tick per frame), for client timeouts only.
+LOCKSTEP_TICK_S = 0.5
 
 
 @contextmanager
@@ -132,7 +134,6 @@ def main():
     parser.add_argument('--slots', type=int, help=f'Machine-wide limit of smoke/capture servers (default {slots.SLOTS})')
     parser.add_argument('--sample-window', type=int, nargs=3, metavar=('FIRST', 'LAST', 'STEP'),
                         help='Capture only this tick interval; does not change scene preparation or behaviour')
-    parser.add_argument('--tick-rate', type=float, default=20, help='Capture server ticks per second (1 <= rate <= 20)')
     parser.add_argument('--screen', action='append', nargs=3, metavar=('SCENE', 'KIND', 'SELECTOR'),
                         help='Capture a real menu or magnifier HUD; repeatable. Kinds: ' + ', '.join(SCREENS))
     parser.add_argument('--gui-scale', type=int, default=2, choices=(2, 3, 4), help='Minecraft GUI scale')
@@ -186,8 +187,6 @@ def main():
         parser.error('--follow-extra requires --follow-at')
     if args.vantage and (args.follow_schedule or args.follow_offset):
         parser.error('--vantage cannot be combined with --follow-at or --follow-offset')
-    if not math.isfinite(args.tick_rate) or not 1 <= args.tick_rate <= 20:
-        parser.error('--tick-rate must be finite and between 1 and 20')
     if args.sample_window and (args.sample_window[0] < 0 or args.sample_window[1] < args.sample_window[0] or args.sample_window[2] <= 0):
         parser.error('--sample-window requires 0 <= FIRST <= LAST and STEP > 0')
     scene_ids = [scene for scene, _, _ in args.screen] if args.screen else args.scenes
@@ -341,7 +340,6 @@ def capture(parser, args):
             if not settings.get('follow'):
                 parser.error(f'--follow-offset requires a follow camera on view {view_id}')
             settings['offset'] = list(args.follow_offset)
-        settings['tick_rate'] = args.tick_rate
         if args.sample_window is not None:
             settings['sample_window'] = True
         ticks = capture_ticks(scene.capture) if args.sample_window is None else list(range(
@@ -380,8 +378,8 @@ def capture(parser, args):
         proc = subprocess.Popen(command, cwd=instance, stdin=subprocess.DEVNULL, stdout=log,
                                 stderr=subprocess.STDOUT, **spawn)
         try:
-            # World generation/loading plus real-time scene duration; no tick sprint during visual capture.
-            timeout = 600 + sum(entry['ticks'][-1] / args.tick_rate * 3 for entry in plan)
+            # World generation/loading plus the lockstep wall time per scene tick; no tick sprint during visual capture.
+            timeout = 600 + sum(entry['ticks'][-1] * LOCKSTEP_TICK_S for entry in plan)
             deadline = time.monotonic() + timeout
             while proc.poll() is None:
                 if list((instance / 'crash-reports').glob('*.txt')):

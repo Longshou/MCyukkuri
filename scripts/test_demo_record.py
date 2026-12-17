@@ -686,10 +686,10 @@ class EarlyStopAndBatchTests(unittest.TestCase):
             sc2 = self._scene('visible_scene', ticks=200)
             spec1 = dict(sid='good_scene', scene=sc1, view_id='good_scene', view_settings={}, first=80, last=280,
                          step=1, schedule=[], camera={'mode': 'vantage'}, follow_extra=None, offset=(0, 0, 0),
-                         tick_rate=5.0, allow_early_stop=False)
+                         allow_early_stop=False)
             spec2 = dict(sid='visible_scene', scene=sc2, view_id='visible_scene', view_settings={}, first=80, last=280,
                          step=1, schedule=[], camera={'mode': 'vantage'}, follow_extra=None, offset=(0, 0, 0),
-                         tick_rate=5.0, allow_early_stop=False)
+                         allow_early_stop=False)
             args = types.SimpleNamespace(
                 no_capture_lock=True, slots=None, no_wait=True, worktree=ROOT, camera='vantage',
                 follow_offset=None, size=[640, 360], max_seconds=40.0,
@@ -824,7 +824,7 @@ class EarlyStopAndBatchTests(unittest.TestCase):
             with mock.patch.object(smoke, 'build_pack', fake_build_pack):
                 instance, plan = cap.prepare_capture_run(
                     fake_builder, output,
-                    [(scene, 'sample_scn', {'follow': '@e[tag=scn_a]', 'tick_rate': 5, 'sample_window': True}, [80, 81])],
+                    [(scene, 'sample_scn', {'follow': '@e[tag=scn_a]', 'sample_window': True}, [80, 81])],
                     hide_names=True, smoke_commands=True, vantage=False,
                 )
             self.assertEqual(len(plan), 1)

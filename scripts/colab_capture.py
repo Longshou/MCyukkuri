@@ -51,23 +51,15 @@ CAPTURE_SCREENS = (
 
 # Calibrated after eliminating unused capture_readout/contact_sheet, amortizing client+museum boot across batches,
 # and replacing disk PNG round-trip with piped rawvideo ffmpeg (~4-6x faster encode). The job clock starts at the
-# first recording, so base is margin for first boot + encode drain; dual-camera scenes run at 2 tps.
+# first recording, so base is margin for first boot + encode drain; the client steps one tick per frame (lockstep).
 DEMO_BASE_S = 600
 DEMO_SCENE_S = 240
-DEMO_TICK_S = 0.65
-DEMO_DUAL_TICK_S = 1.30
+DEMO_TICK_S = 0.5
 
 
-def demo_timeout(ticks, *, dual_flags=None, machine=None):
+def demo_timeout(ticks, *, machine=None):
     """Seconds one demo job may spend recording on the VM, from each scene's tick window."""
-    tick_list = list(ticks)
-    if dual_flags is None:
-        total = DEMO_BASE_S + sum(DEMO_SCENE_S + DEMO_TICK_S * t for t in tick_list)
-    else:
-        total = DEMO_BASE_S + sum(
-            DEMO_SCENE_S + (DEMO_DUAL_TICK_S if dual else DEMO_TICK_S) * t
-            for t, dual in zip(tick_list, dual_flags)
-        )
+    total = DEMO_BASE_S + sum(DEMO_SCENE_S + DEMO_TICK_S * t for t in ticks)
     if machine == 'highmem':
         total *= 1.8
     return total
@@ -144,8 +136,6 @@ def build_capture_args(args, parser):
         parser.error('Specify at least one scene or --screen')
     if args.vantage and (args.follow_at or args.follow_offset):
         parser.error('--vantage cannot be combined with --follow-at or --follow-offset')
-    if not math.isfinite(args.tick_rate) or not 1 <= args.tick_rate <= 20:
-        parser.error('--tick-rate must be finite and between 1 and 20')
     if args.sample_window and (args.sample_window[0] < 0 or args.sample_window[1] < args.sample_window[0] or args.sample_window[2] <= 0):
         parser.error('--sample-window requires 0 <= FIRST <= LAST and STEP > 0')
 
@@ -158,8 +148,6 @@ def build_capture_args(args, parser):
         cmd += ['--view', view]
     if args.sample_window:
         cmd += ['--sample-window', *(str(v) for v in args.sample_window)]
-    if args.tick_rate != 20:
-        cmd += ['--tick-rate', str(args.tick_rate)]
     for screen in args.screen or ():
         cmd += ['--screen', *screen]
     if args.gui_scale != 2:
@@ -191,8 +179,6 @@ def build_demo_args(args, parser, scenes_override=None):
         preview.valid_topic(args.topic)
     if min(args.size) <= 0:
         parser.error('--size requires positive dimensions')
-    if not math.isfinite(args.tick_rate) or not 1 <= args.tick_rate <= 20:
-        parser.error('--tick-rate must be finite and between 1 and 20')
 
     cmd = [
         '--camera', args.camera,
@@ -200,7 +186,6 @@ def build_demo_args(args, parser, scenes_override=None):
         '--step', str(args.step),
         '--fps', str(args.fps),
         '--max-seconds', str(args.max_seconds),
-        '--tick-rate', str(args.tick_rate),
         '--size', str(args.size[0]), str(args.size[1]),
     ]
     if args.window:
@@ -362,7 +347,6 @@ def main():
     p_cap.add_argument('--size', type=int, nargs=2, default=[1280, 720], metavar=('WIDTH', 'HEIGHT'))
     p_cap.add_argument('--lang', default='zh_cn', choices=('zh_cn', 'en_us', 'ja_jp'))
     p_cap.add_argument('--sample-window', type=int, nargs=3, metavar=('FIRST', 'LAST', 'STEP'))
-    p_cap.add_argument('--tick-rate', type=float, default=20)
     p_cap.add_argument('scenes', nargs='*')
 
     p_demo = sub.add_parser('demo', help='Run scripts/demo_record.py on Colab and download to .local/previews/demo-<scene>/')
@@ -384,7 +368,6 @@ def main():
     p_demo.add_argument('--topic')
     p_demo.add_argument('--decision')
     p_demo.add_argument('--size', type=int, nargs=2, default=[1280, 720], metavar=('WIDTH', 'HEIGHT'))
-    p_demo.add_argument('--tick-rate', type=float, default=demo_record.CAPTURE_TICK_RATE)
     p_demo.add_argument('--view', action='append')
     p_demo.add_argument('--no-inbox', action='store_true')
     p_demo.add_argument('scenes', nargs='*')
@@ -550,8 +533,7 @@ def run_demo_orchestrator(scene_ids, source, args, parser, scenes_meta, seed_pat
 
         ticks = [args.window[1] - args.window[0] if args.window else scenes_meta[sid]['ticks']
                  for sid in dict.fromkeys(chunk_ids)]
-        duals = [bool(scenes_meta[sid].get('dual', False)) for sid in dict.fromkeys(chunk_ids)]
-        timeout_s = demo_timeout(ticks, dual_flags=duals, machine=args.machine)
+        timeout_s = demo_timeout(ticks, machine=args.machine)
 
         try:
             try:

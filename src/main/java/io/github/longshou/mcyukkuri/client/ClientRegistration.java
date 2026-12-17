@@ -30,6 +30,7 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
@@ -41,6 +42,8 @@ public final class ClientRegistration {
         if (Boolean.getBoolean("mcyukkuri.capture")) {
             NeoForge.EVENT_BUS.addListener(RegisterClientCommandsEvent.class, MuseumCapture::commands);
             NeoForge.EVENT_BUS.addListener(RenderFrameEvent.Post.class, MuseumCapture::frame);
+            NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, MuseumCapture::clientTick);
+            NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, MuseumCapture::serverTick);
             NeoForge.EVENT_BUS.addListener(ScreenEvent.Render.Pre.class, MuseumCapture::renderScreen);
             NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, ViewportEvent.ComputeFov.class, MuseumCapture::fov);
         }

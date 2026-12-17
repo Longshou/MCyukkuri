@@ -103,6 +103,12 @@ class PlanAndOrchestratorTests(unittest.TestCase):
         self.p_out.start()
         self.addCleanup(self.p_out.stop)
 
+    def test_demo_timeout_grows_with_every_tick_of_every_scene(self):
+        one = colab_capture.demo_timeout([100])
+        self.assertEqual(one, colab_capture.DEMO_BASE_S + colab_capture.DEMO_SCENE_S + colab_capture.DEMO_TICK_S * 100)
+        self.assertGreater(colab_capture.demo_timeout([100, 200]), colab_capture.demo_timeout([100]))
+        self.assertGreater(colab_capture.demo_timeout([100], machine='highmem'), one)
+
     def test_plan_demo_chunks_packs_regular_and_places_demo_stop_at_tail(self):
         meta = {
             'giant': {'ticks': 16000, 'dual': False, 'has_demo_stop': False},
@@ -167,7 +173,7 @@ class PlanAndOrchestratorTests(unittest.TestCase):
 
         args = argparse.Namespace(
             machine='auto', workers=2, window=None, camera='auto', follow_offset=None,
-            step=1, fps=20, max_seconds=40.0, tick_rate=5.0, size=[1280, 720],
+            step=1, fps=20, max_seconds=40.0, size=[1280, 720],
             topic=None, decision=None, view=None, no_inbox=True, no_early_stop=False,
             scenes=['ok_scene', 'flaky_scene', 'dead_scene'],
         )

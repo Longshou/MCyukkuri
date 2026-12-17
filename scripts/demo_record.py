@@ -3,7 +3,7 @@
 
 Usage:
     <py> scripts/demo_record.py [--worktree PATH] [--reuse DIR] [--camera auto|vantage]
-        [--follow-offset L U F] [--step 1] [--tick-rate 5] [--max-seconds 40]
+        [--follow-offset L U F] [--step 1] [--max-seconds 40]
         [--from-demo-needed] [--no-early-stop] [--list-cameras] [--no-inbox]
         [--view VIEW_ID ...] [scene ...]
 
@@ -13,8 +13,8 @@ scene-plan builder while skipping its unused pose readout/contact sheet), packs 
 sessions to amortize startup and museum build, stops early ONLY on a scene's authored `demo_stop` signal or the
 existing predator kill/cap rule (matching `trim_to_story`; opt out with `--no-early-stop` or `--window`, every other
 scene records its full demo window), and retries any failed/crashed scene once before reporting it by name.
-Default `--step 1 --tick-rate 5` records every game tick at 1x 20 fps (dual-protagonist scenes use 2 tps and
-composite side-by-side). `--camera auto` derives close-up follow targets from `protagonists` / `smoke.commands` /
+Default `--step 1` records every game tick at an even 1x 20 fps: the client freezes the world and steps one tick per
+frame, drawing each at the same moment of its tick (dual-protagonist scenes composite side-by-side). `--camera auto` derives close-up follow targets from `protagonists` / `smoke.commands` /
 `scn_lead` / first tagged yukkuri. `demo_tracks` schedules world-axis eye and aim offsets per view by scene tick.
 Otherwise it honors `demo_track`, `demo_ticks` and `demo_offset`, and shifts within a ±65° front arc when
 occluded. Burns Chinese-only subtitles with cached bands and pipes raw RGB frames directly into `ffmpeg` (no temp
@@ -51,12 +51,8 @@ import preview
 
 ROOT = Path(__file__).resolve().parents[1]
 E = html.escape
-# One screenshot per game tick at a slow tick rate: the client has ~200 ms to render and save, so no tick is missed.
+# One screenshot per game tick: the client freezes the world and steps it one tick per frame (MuseumCapture lockstep).
 CAPTURE_STEP = 1
-CAPTURE_TICK_RATE = 5
-# Two cameras per tick need ~7 render frames per tick (second image plus settling the view change each way); at 4 ticks/s the
-# Colab client missed 80-90% of the ticks on busy scenes, so a dual-view demo gives each tick 500 ms.
-DUAL_TICK_RATE = 2
 
 ENTITY_LOG_RE = re.compile(
     r'\[([a-z0-9_-]+)\]\s+(\S+)\s+#(\d+)\s+uuid=([0-9a-fA-F-]+)\s+t=(\d+)\s+dim=\S+\s+'
@@ -1743,7 +1739,6 @@ def record_client_batch(source, builder, batch_specs, args,
                     settings['tracks'] = spec['scene'].demo_tracks
             elif settings.get('follow') and args.follow_offset is not None:
                 settings['offset'] = list(spec['offset'])
-            settings['tick_rate'] = spec['tick_rate']
             settings['sample_window'] = True
             ticks = list(range(spec['first'], spec['last'] + 1, spec['step']))
             entries.append((spec['scene'], spec['view_id'], settings, ticks))
@@ -1809,7 +1804,7 @@ def record_client_batch(source, builder, batch_specs, args,
             proc = subprocess.Popen(command, cwd=instance, stdin=subprocess.DEVNULL,
                                     stdout=log_fh, stderr=subprocess.STDOUT, **spawn)
             try:
-                timeout = 600 + sum(spec['last'] / spec['tick_rate'] * 3 for spec in batch_specs)
+                timeout = 600 + sum(spec['last'] * cap.LOCKSTEP_TICK_S for spec in batch_specs)
                 deadline = time.monotonic() + timeout
                 while proc.poll() is None:
                     if list((instance / 'crash-reports').glob('*.txt')):
@@ -1944,7 +1939,6 @@ def _resolve_scene_spec(scene, args, hold_ticks):
     offset = (getattr(scene, 'demo_offset', None) if args.follow_offset is None else args.follow_offset) \
         or (getattr(scene, 'capture', None) or {}).get('offset', DEFAULT_FOLLOW_OFFSET)
     follow_extra = camera.get('extra')
-    tick_rate = min(args.tick_rate, DUAL_TICK_RATE) if follow_extra else args.tick_rate
 
     views = ({'': {}} if args.camera == 'vantage' or (schedule and not args.view)
              else scene.capture.get('views', {'': dict(follow=scene.capture.get('follow'))}))
@@ -1960,7 +1954,7 @@ def _resolve_scene_spec(scene, args, hold_ticks):
         scene=scene, sid=scene.id, view_id=view_id, view_settings=view_settings,
         first=first, last=last, step=args.step,
         schedule=schedule, camera=camera, follow_extra=follow_extra,
-        offset=offset, tick_rate=tick_rate,
+        offset=offset,
         allow_early_stop=not args.no_early_stop and not args.window,
     )
 
@@ -1993,8 +1987,6 @@ def main(argv=None):
                     help='Skip the machine-wide capture.lock (used by colab_pool when isolating parallel demos per VM)')
     ap.add_argument('--no-wait', action='store_true', help='Refuse instead of waiting while the user client runs')
     ap.add_argument('--slots', type=int, help='Machine-wide slot limit for smoke_slots')
-    ap.add_argument('--tick-rate', type=float, default=CAPTURE_TICK_RATE,
-                    help='Capture server ticks per second (default 5; dual-protagonist scenes drop to 2)')
     ap.add_argument('--size', type=int, nargs=2, default=[1280, 720], metavar=('WIDTH', 'HEIGHT'))
     ap.add_argument('--view', action='append', help='Specific declared capture view ID; repeatable')
     ap.add_argument('--camera', choices=('auto', 'vantage'), default='auto',

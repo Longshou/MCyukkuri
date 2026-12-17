@@ -24,7 +24,7 @@
 | `<py> scripts/preview.py faces\|video <主题> --before-rev REV` | 生成标准改前/改后表情或动作对比页 |
 | `<py> scripts/preview.py inbox video <卡片ID> [--fps 30]` | 重渲染放映室卡片的流畅 MP4（`inbox add --entry`／`moment --decision` 登记时自动渲染，`--no-video` 跳过） |
 | `<py> scripts/preview.py inbox add\|remove\|set-by\|prune` / `verdicts` | 管理「待你查看」（prune 移除当前结论为通过的演示／试玩卡片与全部通过的逐项复审卡）与读用户裁决 |
-| `<py> scripts/demo_record.py` / `demo_digest.py <场景>` | 录交互演示或按 `段:秒` 出诊断摘要 |
+| `<py> scripts/demo_record.py` / `demo_digest.py <场景>` | 录交互演示（客户端冻结世界逐 tick 步进，每帧同一时刻渲染，均匀 20 fps）或按 `段:秒` 出诊断摘要 |
 | `<py> scripts/playtest_list.py` / `feedback_intake.py` | 生成待试玩清单与归档试玩日志 |
 | `<py> scripts/safe_edit.py replace <文件> <旧> <新>` | 精确单处替换，保换行与 UTF-8 |
 | `<py> scripts/check_doc_refs.py --check [文件...]` | 查文档死链、锚点、Java 名与场景号 |
