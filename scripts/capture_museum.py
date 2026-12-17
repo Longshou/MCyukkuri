@@ -43,8 +43,50 @@ from PIL import Image, ImageDraw
 server = smoke.server
 SCREENS = ('care', 'care_busy', 'care_inspect', 'care_observe', 'care_lineage', 'cutter',
            'human', 'shop', 'exam', 'badge', 'keeper', 'magnifier')
-# Generous wall seconds per game tick of the lockstep capture (the client steps one tick per frame), for client timeouts only.
-LOCKSTEP_TICK_S = 0.8
+# A lockstep capture is as slow as its scene is busy, so wall time alone never fails it: it fails when no file under the
+# capture output has changed for STALL_S (a hung client), or, as a safety net only, past a generous cap of CAP_TICK_S per tick.
+STALL_S = 600.0
+CAP_TICK_S = 4.0
+
+
+class Watchdog:
+    """Raises TimeoutError once the capture output stops changing for STALL_S, or the outer cap passes."""
+
+    def __init__(self, output, cap_s, stall_s=STALL_S, clock=time.monotonic):
+        self.output, self.cap_s, self.stall_s, self.clock = Path(output), cap_s, stall_s, clock
+        self.started = self.last_change = clock()
+        self.seen = None
+        self.checked = None
+
+    def newest(self):
+        """Newest mtime of the output's files, of each view's files and of the client log."""
+        newest = 0.0
+        for top in (self.output, self.output / 'instance' / 'logs'):
+            if not top.is_dir():
+                continue
+            with os.scandir(top) as entries:
+                for entry in entries:
+                    try:
+                        newest = max(newest, entry.stat().st_mtime)
+                        if top is self.output and entry.is_dir() and entry.name != 'instance':
+                            with os.scandir(entry.path) as views:
+                                newest = max(newest, max((v.stat().st_mtime for v in views), default=0.0))
+                    except OSError:
+                        continue
+        return newest
+
+    def check(self):
+        now = self.clock()
+        if self.checked is not None and now - self.checked < 5.0:
+            return
+        self.checked = now
+        newest = self.newest()
+        if newest != self.seen:
+            self.seen, self.last_change = newest, now
+        if now - self.last_change > self.stall_s:
+            raise TimeoutError(f'Capture stalled: no new file for {now - self.last_change:.0f}s in {self.output}')
+        if now - self.started > self.cap_s:
+            raise TimeoutError(f'Capture passed its safety cap of {self.cap_s:.0f}s in {self.output}')
 
 
 @contextmanager
@@ -378,14 +420,12 @@ def capture(parser, args):
         proc = subprocess.Popen(command, cwd=instance, stdin=subprocess.DEVNULL, stdout=log,
                                 stderr=subprocess.STDOUT, **spawn)
         try:
-            # World generation/loading plus the lockstep wall time per scene tick; no tick sprint during visual capture.
-            timeout = 600 + sum(entry['ticks'][-1] * LOCKSTEP_TICK_S for entry in plan)
-            deadline = time.monotonic() + timeout
+            # No tick sprint during visual capture: a stalled client fails it, a slow one does not.
+            watchdog = Watchdog(output, 600 + sum(entry['ticks'][-1] * CAP_TICK_S for entry in plan))
             while proc.poll() is None:
                 if list((instance / 'crash-reports').glob('*.txt')):
                     raise RuntimeError(f'Client crash report: {instance / "crash-reports"}')
-                if time.monotonic() > deadline:
-                    raise TimeoutError(f'Capture timed out; see {output / "stdout.log"}')
+                watchdog.check()
                 time.sleep(1)
         finally:
             if proc.poll() is None:

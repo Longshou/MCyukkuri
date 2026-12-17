@@ -273,6 +273,7 @@ public final class MuseumCapture {
         FRAMES.clear();
         WRITES.clear();
         began = System.nanoTime();
+        CaptureProfile.begin();
         try {
             Files.createDirectory(ROOT.resolve(scene.id));
             PoseTap.begin(ROOT.resolve(scene.id));
@@ -301,6 +302,16 @@ public final class MuseumCapture {
     }
 
     public static void frame(RenderFrameEvent.Post event) {
+        long entered = CaptureProfile.now();
+        CaptureProfile.frame();
+        try {
+            drive();
+        } finally {
+            CaptureProfile.add(CaptureProfile.FRAME, entered);
+        }
+    }
+
+    private static void drive() {
         Minecraft mc = Minecraft.getInstance();
         // Loading screens and remote worlds have no integrated museum to drive.
         if (mc.level == null || mc.player == null || mc.getSingleplayerServer() == null
@@ -387,7 +398,9 @@ public final class MuseumCapture {
                 follow2 = find(mc, current.settings.get("follow_extra").getAsString());
             }
         }
+        long evaluating = CaptureProfile.now();
         boolean metricHit=PoseTap.evaluateFrame();
+        CaptureProfile.add(CaptureProfile.EVALUATE, evaluating);
         boolean screenReady = screenCapture == null || screenCapture.ready(mc, tick);
         boolean ready = (!lockstep || lockstepReady(mc)) && !followBlocks;
         boolean scheduled = ready && nextFrame < current.ticks.length && tick >= current.ticks[nextFrame];
@@ -426,7 +439,9 @@ public final class MuseumCapture {
                     GLFW.glfwGetWindowAttrib(window, GLFW.GLFW_FOCUSED) != 0, cameraReady,
                     screenCapture == null ? null : screenCapture.magnifierFrame()));
             Path output = ROOT.resolve(current.id).resolve(file);
+            long shooting = CaptureProfile.now();
             NativeImage pixels = Screenshot.takeScreenshot(mc.getMainRenderTarget());
+            CaptureProfile.add(CaptureProfile.SHOT, shooting);
             if (mc.screen instanceof AbstractContainerScreen<?> screen && screen.getMenu() instanceof CareMenu care) {
                 LogUtils.getLogger().info("[capture] scene={} tick={} actions={}", current.id, tick, Long.bitCount(care.actions()));
             }
@@ -447,14 +462,21 @@ public final class MuseumCapture {
         }
         // Next tick once this one is done: nothing left to shoot of it (a shot waiting for its menu or view holds the world).
         if (lockstep && ready && nextFrame < current.ticks.length && !secondary && !(dual && settled < SETTLE_FRAMES)
-                && !(scheduled && !shot)) step(mc);
+                && !(scheduled && !shot)) {
+            long stepping = CaptureProfile.now();
+            step(mc);
+            CaptureProfile.add(CaptureProfile.STEP, stepping);
+        }
+        long finishing = CaptureProfile.now();
         PoseTap.finishFrame(shot);
+        CaptureProfile.add(CaptureProfile.FINISH, finishing);
         if (nextFrame != current.ticks.length || secondary || WRITES.stream().anyMatch(write -> !write.isDone())) return;
         WRITES.forEach(CompletableFuture::join);
         try {
             if (!FRAMES_B.isEmpty()) Files.writeString(ROOT.resolve(current.id).resolve("b").resolve("frames.json"), JSON.toJson(FRAMES_B));
             Files.writeString(ROOT.resolve(current.id).resolve("frames.json"), JSON.toJson(FRAMES));
             PoseTap.end();
+            CaptureProfile.report(current.id, FRAMES.size());
             LogUtils.getLogger().info("[capture] scene={} frames={} seconds={}", current.id, FRAMES.size(), (System.nanoTime() - began) / 1e9);
             if (screenCapture != null) screenCapture.close(mc);
             screenCapture = null;

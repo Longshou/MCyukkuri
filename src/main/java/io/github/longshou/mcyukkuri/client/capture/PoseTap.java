@@ -70,6 +70,14 @@ public final class PoseTap {
     }
     public static void model(YukkuriView entity, YukkuriModel model, boolean accessory, int hairLoss, float weight, String from) {
         if (!active()) return;
+        long since = CaptureProfile.now();
+        try {
+            sampleModel(entity, model, accessory, hairLoss, weight, from);
+        } finally {
+            CaptureProfile.add(CaptureProfile.MODEL, since);
+        }
+    }
+    private static void sampleModel(YukkuriView entity, YukkuriModel model, boolean accessory, int hairLoss, float weight, String from) {
         var frame = model.capturePose(accessory,hairLoss);
         frame.addProperty("bw", weight);
         frame.addProperty("bfrom", from);
@@ -89,6 +97,14 @@ public final class PoseTap {
     }
     public static void body(YukkuriView entity, Matrix4f start, Matrix4f drawn, float partial) {
         if (!active()) return;
+        long since = CaptureProfile.now();
+        try {
+            sampleBody(entity, start, drawn, partial);
+        } finally {
+            CaptureProfile.add(CaptureProfile.BODY, since);
+        }
+    }
+    private static void sampleBody(YukkuriView entity, Matrix4f start, Matrix4f drawn, float partial) {
         String uuid = entity.getUUID().toString();
         var f = CURRENT.get(uuid);
         envelope(f, uuid, entity.level().getGameTime(), entity.level().dimension().location().toString(), partial);

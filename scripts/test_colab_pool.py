@@ -314,10 +314,48 @@ class DemoRecoveryTests(PoolCase):
                 Path(args[4]).write_bytes(remote_files[Path(args[3]).name].read_bytes())
             return subprocess.CompletedProcess(args, 0, '', '')
 
+        released, killed, live_topics = [], [], []
+        with self.assertRaises(TimeoutError):
+            self.run_demo_to_timeout(fake_exec, fake_run_colab, extract, timeout=0.4, released=released, killed=killed,
+                                     live_topics=live_topics)
+        self.assertEqual((extract / 'previews/demo-one/index.html').read_bytes(), b'one')
+        self.assertEqual((extract / 'previews/demo-two/demo-01.mp4').read_bytes(), b'v2')
+        self.assertEqual(live_topics, ['demo-one', 'demo-two'])
+        self.assertFalse((extract / 'previews/demo-three').exists())
+        self.assertEqual(released, [False])  # the slot is released unverified so the next claim probes the VM
+        self.assertTrue(killed)
+
+    def test_a_demo_with_no_new_file_for_the_stall_window_fails_but_a_slow_one_does_not(self):
+        def poll_with(idle_s):
+            def fake_exec(session_name, code, timeout=60, env=None, stream=False):
+                if 'pid_file' in code:
+                    return 0, '', {'pid': 4242}
+                if 'b64' in code:
+                    chunk = b'[colab-pool] Recording started\n'
+                    return 0, '', {'offset': 0, 'b64': base64.b64encode(chunk).decode(), 'done': None,
+                                   'alive': True, 'partial': [], 'idle_s': idle_s}
+                if 'partial' in code:
+                    return 0, '', {'partial': []}
+                return 0, '', None
+            return fake_exec
+
+        def fake_run_colab(*args, capture=False, check=True, env=None, timeout=None):
+            return subprocess.CompletedProcess(args, 0, '', '')
+
+        killed = []
+        with self.assertRaisesRegex(TimeoutError, 'stalled'):
+            self.run_demo_to_timeout(poll_with(pool.DEMO_STALL_S + 1), fake_run_colab, self.root / 'extract-stalled',
+                                     timeout=3600, released=[], killed=killed, live_topics=[])
+        self.assertTrue(killed)
+        # Recording slowly (a new file every few seconds) only meets the outer cap.
+        with self.assertRaisesRegex(TimeoutError, 'recorded for over'):
+            self.run_demo_to_timeout(poll_with(3.0), fake_run_colab, self.root / 'extract-slow',
+                                     timeout=0.4, released=[], killed=[], live_topics=[])
+
+    def run_demo_to_timeout(self, fake_exec, fake_run_colab, extract, timeout, released, killed, live_topics):
         def fake_git(tree, *command):
             return '0' if command[:1] == ('rev-list',) else 'a' * 40
 
-        released, killed, live_topics = [], [], []
         real_sleep = time.sleep
         with patch.object(pool, 'git', fake_git), \
                 patch.object(pool, 'choose_machine', lambda kind, machine: 'l4'), \
@@ -330,17 +368,10 @@ class DemoRecoveryTests(PoolCase):
                 patch.object(pool, 'exec_snippet', fake_exec), \
                 patch.object(pool, 'run_colab', fake_run_colab), \
                 patch.object(pool.time, 'sleep', lambda s: real_sleep(0.01)):
-            with self.assertRaises(TimeoutError):
-                pool.run_pooled_job(self.root / 'source', 'demo', 'l4',
-                                    {'mode': 'demo', 'tool_args': [], 'topics': [], 'size': [1280, 720]},
-                                    self.root / 'stage', extract_to=extract, timeout=0.4, label='test',
-                                    on_demo_downloaded=lambda topic, target: live_topics.append(topic))
-        self.assertEqual((extract / 'previews/demo-one/index.html').read_bytes(), b'one')
-        self.assertEqual((extract / 'previews/demo-two/demo-01.mp4').read_bytes(), b'v2')
-        self.assertEqual(live_topics, ['demo-one', 'demo-two'])
-        self.assertFalse((extract / 'previews/demo-three').exists())
-        self.assertEqual(released, [False])  # the slot is released unverified so the next claim probes the VM
-        self.assertTrue(killed)
+            pool.run_pooled_job(self.root / 'source', 'demo', 'l4',
+                                {'mode': 'demo', 'tool_args': [], 'topics': [], 'size': [1280, 720]},
+                                self.root / 'stage', extract_to=extract, timeout=timeout, label='test',
+                                on_demo_downloaded=lambda topic, target: live_topics.append(topic))
 
     def test_poll_hiccups_recover_when_session_is_alive_and_fail_fast_when_gone(self):
         extract = self.root / 'extract2'

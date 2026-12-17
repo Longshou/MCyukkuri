@@ -837,6 +837,29 @@ class EarlyStopAndBatchTests(unittest.TestCase):
             self.assertIn('schedule clear mcylab:capture/sample_scn_names',
                           (fn_dir / 'field/house/clear.mcfunction').read_text(encoding='utf-8'))
 
+    def test_capture_watchdog_fails_only_a_stalled_or_runaway_capture(self):
+        import capture_museum as cap
+        with tempfile.TemporaryDirectory(dir=ROOT / '.local/tmp') as tmp:
+            output = Path(tmp)
+            (output / 'view').mkdir()
+            frame = output / 'view' / 'tick-000001.png'
+            frame.write_bytes(b'x')
+            now = [1000.0]
+            dog = cap.Watchdog(output, cap_s=10_000, stall_s=600, clock=lambda: now[0])
+            for _ in range(5):   # slow but steady: a new frame every 100 s never stalls, however long it runs
+                now[0] += 100
+                os.utime(frame, (now[0], now[0]))
+                (output / 'view' / f'tick-{now[0]:.0f}.png').write_bytes(b'x')
+                dog.check()
+            now[0] += 601        # then nothing changes for longer than the stall window
+            with self.assertRaisesRegex(TimeoutError, 'stalled'):
+                dog.check()
+            capped = cap.Watchdog(output, cap_s=50, stall_s=600, clock=lambda: now[0])
+            now[0] += 51
+            os.utime(frame, (now[0], now[0]))
+            with self.assertRaisesRegex(TimeoutError, 'safety cap'):
+                capped.check()
+
     def test_from_demo_needed_empty_exits_zero(self):
         import playtest_list
         with mock.patch.object(playtest_list, 'demo_needed', lambda: []):

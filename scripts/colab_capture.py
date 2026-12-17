@@ -49,13 +49,12 @@ CAPTURE_SCREENS = (
 )
 
 
-# Calibrated after eliminating unused capture_readout/contact_sheet, amortizing client+museum boot across batches,
-# and replacing disk PNG round-trip with piped rawvideo ffmpeg (~4-6x faster encode). The job clock starts at the
-# first recording, so base is margin for first boot + encode drain; the client steps one tick per frame (lockstep) at a
-# measured 0.55-0.6s/tick (busier scenes read toward the top of that), with margin for the VM's own hiccups.
+# Outer safety cap only: a healthy lockstep demo may be slow (a busy scene took over 1s per tick), so what fails a job is
+# colab_pool.DEMO_STALL_S without any new file on the VM. The cap starts at the first recording; the base covers first
+# boot and the encode drain.
 DEMO_BASE_S = 600
 DEMO_SCENE_S = 240
-DEMO_TICK_S = 0.8
+DEMO_TICK_S = 4.0
 
 
 def demo_timeout(ticks, *, machine=None):

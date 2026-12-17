@@ -159,6 +159,8 @@ DOWNLOAD_RETRY_BACKOFF_S = (5, 15)
 # the last cell execution while its transfer was still going (12-12). A trivial exec during a long transfer keeps
 # the runtime active; its result does not matter to the transfer.
 DOWNLOAD_HEARTBEAT_S = 240.0
+# A demo job fails when nothing under its captures has changed this long (a hung client); its timeout is only the outer cap.
+DEMO_STALL_S = 600.0
 HICCUP_CREDIT_S = 1800.0  # most time failed polls may add back to one job's deadline; beyond it they count as job time
 # A demo must reach its first capture (Recording started) within this; its own clock starts there.
 RECORDING_WAIT_S = 1800.0
@@ -3370,6 +3372,18 @@ def run_pooled_job(source, job_kind, requested_machine, job_payload, stage_dir, 
                 'done = json.loads(done_path.read_text(encoding="utf-8")) if done_path.is_file() else None\n'
                 'partial_dir = job_dir / "partial"\n'
                 'partial = sorted(p.name for p in partial_dir.glob("*.tar.gz")) if partial_dir.is_dir() else []\n'
+                'newest = 0.0\n'
+                'for root, dirs, files in os.walk(job_dir / "captures"):\n'
+                '    dirs[:] = [d for d in dirs if d != "instance"]\n'
+                '    for name in files:\n'
+                '        try:\n'
+                '            newest = max(newest, os.stat(os.path.join(root, name)).st_mtime)\n'
+                '        except OSError:\n'
+                '            pass\n'
+                'for log in (job_dir / "captures").glob("*/instance/logs/latest.log"):\n'
+                '    newest = max(newest, log.stat().st_mtime)\n'
+                'import time\n'
+                'idle = time.time() - newest if newest else None\n'
                 'alive = False\n'
                 'try:\n'
                 f'    os.kill({remote_pid}, 0)\n'
@@ -3377,7 +3391,7 @@ def run_pooled_job(source, job_kind, requested_machine, job_payload, stage_dir, 
                 '    alive = bool(rest) and rest.split()[0] != "Z"\n'
                 'except OSError:\n'
                 '    alive = False\n'
-                f'print({JSON_SENTINEL!r} + json.dumps({{"offset": offset, "b64": base64.b64encode(chunk).decode("ascii"), "done": done, "alive": alive, "partial": partial}}))\n'
+                f'print({JSON_SENTINEL!r} + json.dumps({{"offset": offset, "b64": base64.b64encode(chunk).decode("ascii"), "done": done, "alive": alive, "partial": partial, "idle_s": idle}}))\n'
             )
             try:
                 with file_lock(POOL_DIR / f'rpc-{session_name}.lock'):
@@ -3425,6 +3439,11 @@ def run_pooled_job(source, job_kind, requested_machine, job_payload, stage_dir, 
                         timings['recording_wait_s'] = round(recording_started - t_exec, 2)
                     recording_probe = probe[-64:]
             offset = int(parsed.get('offset', offset))
+            idle_s = parsed.get('idle_s')
+            if (job_kind == 'demo' and recording_started is not None and parsed.get('done') is None
+                    and idle_s is not None and idle_s > DEMO_STALL_S):
+                raise TimeoutError(f'Remote job {job_id} stalled: nothing recorded for {idle_s:.0f}s on {session_name}; '
+                                   f'finished scenes were downloaded')
             got_partial = False
             if job_kind == 'demo' and parsed.get('partial'):
                 before_n = len(downloaded_partials)

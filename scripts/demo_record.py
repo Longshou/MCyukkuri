@@ -1804,13 +1804,11 @@ def record_client_batch(source, builder, batch_specs, args,
             proc = subprocess.Popen(command, cwd=instance, stdin=subprocess.DEVNULL,
                                     stdout=log_fh, stderr=subprocess.STDOUT, **spawn)
             try:
-                timeout = 600 + sum(spec['last'] * cap.LOCKSTEP_TICK_S for spec in batch_specs)
-                deadline = time.monotonic() + timeout
+                watchdog = cap.Watchdog(output, 600 + sum(spec['last'] * cap.CAP_TICK_S for spec in batch_specs))
                 while proc.poll() is None:
                     if list((instance / 'crash-reports').glob('*.txt')):
                         raise RuntimeError(f'Client crash report: {instance / "crash-reports"}')
-                    if time.monotonic() > deadline:
-                        raise TimeoutError(f'Capture timed out after {timeout:.0f}s; see {output / "stdout.log"}')
+                    watchdog.check()
 
                     # Drain new log bytes to detect completed scenes and drive story early stop on the tail scene.
                     new_lines = []
