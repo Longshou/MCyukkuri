@@ -923,11 +923,13 @@ _smoke('sacrifice_carry', 1800, [*_SACRIFICE_FLIGHT_OPEN, r'\[family\][^\n]*carr
 # hide: the hunter flies in from 34 blocks; the mother's alarm takes the family into the fern patch before it arrives, the baby lies covered
 # there (sunk 5.7 times deeper than full cover), the hunter comes within a few blocks of it for some seconds and never makes it out
 # (no covered pick of the baby), and the mother settles the family alarm once the danger has left her senses.
-_HIDE_BABY = _uuid_text('sacrifice_hide', 'baby')
+_HIDE_PARENT, _HIDE_BABY = _uuid_text('sacrifice_hide', 'parent'), _uuid_text('sacrifice_hide', 'baby')
 
 
 def _hidden_baby_unfound(window):
-    """The hidden phase: after the baby is set down covered, the hunter stays within 8 blocks of it for at least 3 s of its own log lines."""
+    """The hidden phase: after the baby is set down covered, the hunter stays within 8 blocks of it for at least 3 s of its own log lines,
+    and the search resolves cleanly by its real values: either it gives up empty-handed and the family settles, or it makes out only the bigger
+    adult mother in cover while the tiny baby stays unfound."""
     begun = re.search(r'\[family\][^\n]* t=(\d+) [^\n]*carry flight hide begun kind=cover at=\((-?[\d.]+),[-\d.]+,(-?[\d.]+)\)[^\n]*young_covered=[1-9]', window)
     if not begun:
         return 'The baby was never set down covered'
@@ -936,16 +938,24 @@ def _hidden_baby_unfound(window):
             if int(t) >= start and math.dist((x, z), (float(px), float(pz))) <= 8]
     if not near or max(near) - min(near) < 60:
         return 'The hunter did not stay within 8 blocks of the covered baby for 3 s'
-    return None
+    gave_up = re.search(r'\[predator\] remilia [^\n]* search given up spot=', window)
+    settled = re.search(rf'\[threat\][^\n]*uuid={_HIDE_PARENT} [^\n]*family alarm settled\b', window)
+    if gave_up and settled:
+        return None
+    mother_seen = re.search(rf'\[predator\] remilia [^\n]* prey selected target={_HIDE_PARENT} [^\n]* covered=true', window)
+    mother_found = re.search(r'\[family\][^\n]*carry flight bound end reason=found leg=HIDE\b', window)
+    if mother_seen and mother_found:
+        return None
+    if not gave_up:
+        return 'The hunter neither gave up searching nor spotted the larger mother in cover'
+    return 'The hunter gave up searching, but the parent never settled the family alarm'
 
 
 _smoke('sacrifice_hide', 2400, [*_SACRIFICE_FLIGHT_OPEN, r'\[family\][^\n]*carry flight refuge kind=cover\b',
                                 r'\[family\][^\n]*carry set down started reason=reached_nest\b',
                                 r'\[family\][^\n]*carry flight hide begun kind=cover\b[^\n]*young_covered=[1-9]',
                                 r'\[family\][^\n]*carry flight bound end reason=(?:hid_out|found|danger_gone) leg=HIDE\b',
-                                r'\[predator\] remilia [^\n]* search begun spot=',
-                                r'\[predator\] remilia [^\n]* search given up spot=',
-                                rf'\[threat\][^\n]*uuid={_uuid_text("sacrifice_hide", "parent")} [^\n]*family alarm settled\b'],
+                                r'\[predator\] remilia [^\n]* search begun spot='],
        forbid=[*_SACRIFICE_FLIGHT_FORBID,
                rf'\[predator\] remilia [^\n]* prey selected target={_HIDE_BABY} [^\n]* covered=true'])
 next(s for s in S if s.id == 'sacrifice_hide').smoke['verify'] = _hidden_baby_unfound

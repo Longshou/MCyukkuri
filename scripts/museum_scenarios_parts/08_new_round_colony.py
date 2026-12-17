@@ -898,7 +898,7 @@ add('sacrifice_carry', 'weather', '亲油带着赤油转移', '亲油带着赤�
     reads=[('读亲油的携带', f'yukkuri status {sel("parent")} raw'), ('读捕食种', f'yukkuri status {sel("predator")} raw')])
 
 # A 17 x 17 patch of 1-block-tall ferns behind the family (west, away from the hunter): real PreyEyes cover without 2-block tall-grass camera occlusion.
-_HIDE_GRASS = [box(-20, 0, -8, -4, 0, 8, 'minecraft:fern')]
+_HIDE_GRASS = [box(-19, 0, -8, -3, 0, 8, 'minecraft:fern')]
 _hide_parent = uid('sacrifice_hide', 'parent')
 add('sacrifice_hide', 'weather', '亲油带赤油躲进草丛', '亲油带赤油躲进草丛',
     '和“亲油带着赤油转移”同一家、同一只捕食种，但蕾米莉亚从 34 格外飞来，赤油在亲油身后，西边紧邻一大片蕨草丛。亲油看见它飞来就喊警报、含起赤油钻进蕨丛深处放下，母子低伏不动，赶在它飞到之前躲好。同一片蕨：赤油（0.10 格高）沉得很深，捕食种要走到约 1 格内才发现；成体亲油只比完全遮住深一点点，约 4 格内就被发现。捕食种飞到它们最后出现的地方，落地在附近搜寻却找不到躲在蕨丛里的赤油，按自身数值搜完后放弃离开；只要她还看得见或刚看见捕食种就一直躲着（耐心用完就按数值再带孩子往深处走），捕食种离开她的感知后才起身，惊吓过了高峰才说“安全了”。孩子丢下母亲独自留在草里时也不乱走，要等亲油回来。读 [predator] prey selected（赤油在草里时从未被选中）、search begun／given up、carry flight refuge kind=cover、hide begun 与 bound end（danger_gone／found／hid_out）、[threat] family alarm settled',

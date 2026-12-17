@@ -935,7 +935,11 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if (!hungry() || order() == Order.RETURN || !dryLanded() || spent() && animal.life().wantsRest()) return false;
         if (patrolWait == 0 && animal.family().adult() && animal.life().energy() > 45 && !level().isNight() && !level().isRaining())
             return false;
-        var away = LandRandomPos.getPosAway(animal, PROWL_RADIUS * 2, 3, left);
+        Vec3 away = null;
+        for (int tries = 0; tries < 4; tries++) {
+            var pick = LandRandomPos.getPosAway(animal, PROWL_RADIUS * 2, 3, left);
+            if (pick != null && (away == null || pick.distanceToSqr(left) > away.distanceToSqr(left))) away = pick;
+        }
         if (away == null) away = LandRandomPos.getPosAway(animal, PROWL_RADIUS, 3, left);
         if (away == null) return false;
         destination = away; prowlPause = 0;
