@@ -216,8 +216,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     /** Where the hunter last made out its prey: prey hidden in cover that it cannot make out ({@link PreyEyes#seen}) is looked for there, not where it really stands. */
     private Vec3 madeOut;
     private YukkuriEntity madeOutPrey;
-    /** Where a pursued prey was last made out when the pursuit ended with it alive (carried off, gone into cover, lost): the hunter searches there until {@code searchUntil}. */
-    private Vec3 searchSpot;
+    /** Where a pursued prey was last made out when the pursuit ended with it alive (carried off, gone into cover, lost): the hunter searches there until {@code searchUntil}, then leaves away from {@code searchAway}. */
+    private Vec3 searchSpot, searchAway;
     private long searchUntil;
     /** Stoops since the last landed bite that pulled away without one; each one moves the next approach to the other side. */
     int missedStoops;
@@ -904,26 +904,31 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
      */
     /** A pursuit that ended with its prey alive and last made out somewhere (carried off, gone into cover, lost) leaves a place to search. */
     private void beginSearch(boolean killed) {
-        searchSpot = null;
+        searchSpot = searchAway = null;
         if (killed || retaliation || prey == null || !prey.isAlive() || madeOutPrey != prey || madeOut == null) return;
         var spot = SurfaceApproach.restingFloor(animal, madeOut);
         if (spot == null) return;
         var me = animal.life();
+        var delta = spot.subtract(animal.position());
+        double dist = delta.horizontalDistance();
         searchSpot = spot;
+        // Point past the dead-end spot along the approach so giving up sends the hunter back away from it instead of deeper past it on overshoot.
+        searchAway = dist > .5 ? spot.add(delta.x / dist * 4, 0, delta.z / dist * 4) : spot;
         searchUntil = level().getGameTime() + PerchScore.searchTicks(me.personality().trait(Trait.BOLDNESS), me.nutrition(), huntLine(), me.energy())
-                + (long) (animal.position().subtract(spot).horizontalDistance() * 15);
+                + (long) (dist * 25) + 80;
         GameplayLog.event(animal, "predator", "search begun spot={} prey={} for={} nutrition={} energy={}",
                 spot, prey.getUUID(), searchUntil - level().getGameTime(), me.nutrition(), me.energy());
     }
-    /** Clears the remembered search spot once the hunter's own patience, hunger, order or stamina gives out; returns the abandoned spot. */
+    /** Clears the remembered search spot once the hunter's own patience, hunger, order or stamina gives out; returns the direction anchor to move away from. */
     private Vec3 expireSearch() {
         if (searchSpot == null) return null;
         if (level().getGameTime() < searchUntil && hungry() && order() != Order.RETURN && !spent()) return null;
         var left = searchSpot;
-        searchSpot = null;
+        var awayFrom = searchAway != null ? searchAway : left;
+        searchSpot = searchAway = null;
         GameplayLog.event(animal, "predator", "search given up spot={} nutrition={} energy={}",
                 left, animal.life().nutrition(), animal.life().energy());
-        return left;
+        return awayFrom;
     }
     /** After giving up an empty search, a grounded hunter that will not fly off on patrol moves away from the empty patch instead of circling it. */
     private boolean leaveSearch(Vec3 left) {
@@ -2205,7 +2210,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     }
     private void start() {
         if (task != Task.CLEAR_PAD) endPadPush();
-        if (task != Task.PROWL && task != Task.LAND) searchSpot = null;
+        if (task != Task.PROWL && task != Task.LAND) searchSpot = searchAway = null;
         ticks = 0; pass = Pass.APPROACH; passTicks = 0; lastHit = -SWOOP_GAP; hits = 0; unseenTicks = 0; missedStoops = 0; madeOutPrey = null;
         play.reset();
         stoopHeading = null;
