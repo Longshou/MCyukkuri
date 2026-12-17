@@ -654,27 +654,13 @@ assert.deepEqual(viewerRoute(''),{model:null,action:'idle',expression:'auto',aut
         self.assertIn('data-collection-pending="playtest.greet_close.abcdef012 demo-pile_guard demo-rain_life"', index)
         self.assertIn('待审 <span class="collection-pending">3</span>', index)
 
-    def test_manual_playtest_card_stays_out_for_a_watch_only_scene(self):
-        import preview
-
-        target = self.out / 'inbox'
-        target.mkdir()
-        items = [dict(id='pt-watch', title='只看', kind='playtest', scene='greet_close', decision='看'),
-                 dict(id='pt-hands', title='动手', kind='playtest', scene='pile_guard', decision='看')]
-        preview.write_inbox_page(target, items)
-        index = (target / 'index.html').read_text(encoding='utf-8')
-        self.assertNotIn('data-manual-scene="greet_close"', index)
-        self.assertNotIn('data-card-id="pt-watch"', index)
-        self.assertIn('data-manual-scene="pile_guard"', index)
-
-    def test_adding_a_watch_only_scene_card_is_kept_as_the_demo_request(self):
+    def test_manual_playtest_card_shows_for_a_watch_only_scene(self):
         result = self.run_cli('inbox', 'add', 'pt-watch', '--kind', 'playtest', '--scene', 'greet_close',
                               '--title', '只看', '--decision', '看')
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn('request for demo-greet_close', result.stdout)
-        items = json.loads((self.out/'inbox/items.json').read_text(encoding='utf-8'))
-        self.assertEqual([item['id'] for item in items], ['pt-watch'])
-        self.assertNotIn('data-card-id="pt-watch"', (self.out/'inbox/index.html').read_text(encoding='utf-8'))
+        index = (self.out/'inbox/index.html').read_text(encoding='utf-8')
+        self.assertIn('data-card-id="pt-watch"', index)
+        self.assertIn('data-manual-scene="greet_close"', index)
 
     def test_inbox_verifies_add_remove_and_catches_stale_index(self):
         import argparse
@@ -993,7 +979,7 @@ sys.exit(preview.main())
         demos = (self.out/'demos/index.html').read_text(encoding='utf-8')
         self.assertIn('data-verdict-id="playtest.rest_aboard.abcdef012"', demos)
 
-    def test_prune_keeps_a_watch_only_manual_card_while_its_demo_video_is_newer(self):
+    def test_prune_removes_a_watch_only_manual_card_on_its_own_pass(self):
         import playtest_list
         import preview
 
@@ -1001,21 +987,13 @@ sys.exit(preview.main())
                  dict(id='demo-rest_aboard', title='歇息', decision='看录像', kind='motion',
                       url='../demo-rest_aboard/index.html')]
         self.write_demo('demo-rest_aboard', 'rest_aboard', '2026-12-05T00:00:00+00:00')
+        # The manual card is judged by its own verdict, whatever the paired demo video's time; the demo keeps waiting.
         stale = [dict(id='playtest.rest_aboard.abcdef012', verdict='pass', ts='2026-12-01T00:00:00+00:00')]
         stdout = self.prune(['rest_aboard'], items, stale)
-        self.assertNotIn('remove playtest-rest', stdout)
+        self.assertIn('remove playtest-rest', stdout)
         self.assertNotIn('remove demo-rest_aboard', stdout)
         self.assertEqual([item['id'] for item in json.loads((self.inbox/'items.json').read_text(encoding='utf-8'))],
-                         ['playtest-rest', 'demo-rest_aboard'])
-        # The kept manual card still keeps the scene in demo_scenes(), so the paired demo keeps its playtest id.
-        self.assertEqual(preview.demo_verdict(self.out, 'demo-rest_aboard', ['rest_aboard'])[0],
-                         playtest_list.playtest_verdict('rest_aboard'))
-
-        current = [dict(id='playtest.rest_aboard.abcdef012', verdict='pass', ts='2026-12-08T00:00:00+00:00')]
-        stdout = self.prune(['rest_aboard'], items, current)
-        self.assertIn('remove playtest-rest', stdout)
-        self.assertIn('remove demo-rest_aboard', stdout)
-        self.assertEqual(json.loads((self.inbox/'items.json').read_text(encoding='utf-8')), [])
+                         ['demo-rest_aboard'])
 
     def test_prune_resolves_a_scene_number_to_its_scene_id(self):
         items = [dict(id='playtest-wt13', title='WT-13 亲油护崽引开', decision='看', kind='playtest', scene='WT-13')]

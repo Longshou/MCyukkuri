@@ -1369,19 +1369,15 @@ def verify_inbox_card(target, card_id, expect_present, items):
             raise RuntimeError(f'Inbox index verification failed: removed demo card {card_id!r} still present in {index_path} or {demos_path}.')
     else:
         present = marker in markup
-        listed = next((item for item in items if item['id'] == card_id), None)
-        if expect_present and listed and not shown(listed):
-            # A watch-only scene's manual card is the request for its demo; the demo in the collection carries the accept.
-            print(f'inbox: {card_id} is kept as the request for demo-{listed["scene"]}; a watch-only scene is accepted from its demo, so no manual card is shown.')
-        elif expect_present and not present:
+        if expect_present and not present:
             raise RuntimeError(f'Inbox index verification failed: added card {card_id!r} not found in {index_path}.')
         if not expect_present and present:
             raise RuntimeError(f'Inbox index verification failed: removed card {card_id!r} still present in {index_path}.')
     collection_tokens = _collection_ids(markup)
     missing = [
         item['id'] for item in items
-        if shown(item) and (demo_token(target.parent, item['id'], records, accepting) not in collection_tokens if is_demo(item)
-                            else f'data-card-id="{E(item["id"], quote=True)}"' not in markup)
+        if (demo_token(target.parent, item['id'], records, accepting) not in collection_tokens if is_demo(item)
+            else f'data-card-id="{E(item["id"], quote=True)}"' not in markup)
     ]
     if missing:
         raise RuntimeError(f'Inbox index verification failed: items.json cards missing from {index_path}: {", ".join(missing)}')
@@ -1632,20 +1628,6 @@ def is_demo(item):
     return item['id'].startswith('demo-')
 
 
-def watch_only_scene(scene_id):
-    """A scene the player only watches: its verdict is the playtest accept of its demo, not a listed playtest row (lead.md)."""
-    import playtest_list
-
-    return playtest_list.watch_only(scene_id)
-
-
-def shown(item):
-    """Whether the inbox page shows this item's card: a manually listed playtest scene the player only watches does not
-    (its demo in the collection carries the accept)."""
-    return not ((item.get('kind') or infer_kind(item)) == 'playtest' and item.get('scene')
-                and watch_only_scene(item['scene']))
-
-
 def demo_scene(out, card_id, digest=None):
     """The museum scene a demo card shows: its digest's scene, else its own `demo-<scene>` id."""
     if digest is None:
@@ -1698,8 +1680,8 @@ def demo_token(out, card_id, records, accepting=None):
 def passed_card(out, item, records):
     """Whether a demo or playtest inbox card carries a current pass, so `inbox prune` removes it. Every card reads the one
     record playtest_list.resolve_verdict gives it: a demo card's is the verdict on its current video, a manual playtest
-    card's the runtime's (a number like `WT-13` names the same scene as the live row). A watch-only scene's manual card is
-    the demo's accept, so its video time decides."""
+    card's the runtime's (a number like `WT-13` names the same scene as the live row). A scene with a manual card counts as
+    hands-on (playtest_list.watch_only), so a watch-only body is accepted by that card's own verdict."""
     import playtest_list
 
     if not is_demo(item) and not item.get('scene') and (item.get('kind') or infer_kind(item)) in REVIEWABLE:
@@ -1712,8 +1694,7 @@ def passed_card(out, item, records):
         scene = playtest_list.scene_named(item.get('scene') or '')
         if scene is None:
             return False
-        recorded = demo_recorded(out, scene.id) if playtest_list.watch_only(scene.id) else None
-        record = playtest_list.resolve_verdict(scene.id, records, recorded=recorded)
+        record = playtest_list.resolve_verdict(scene.id, records)
     return bool(record and record['verdict'] == 'pass')
 
 
@@ -1848,11 +1829,10 @@ def write_inbox_page(target, items, entries=()):
         sections.append(f'<section class="kind" data-kind="{kind}"><h2>{name}<small>{count}</small></h2>'
                         f'<div class="cards">{cards}</div></section>')
     pending = sum(1 for item in items if (item.get('kind') or infer_kind(item)) in REVIEWABLE)
-    # The in-game 待看 rows and the manually listed scenes are filled in by playtest.js from the server's /playtest. A scene the
-    # player only watches is accepted from its demo in the collection, so its manual playtest card stays out (lead.md).
+    # The in-game 待看 rows and the manually listed scenes are filled in by playtest.js from the server's /playtest. Every
+    # manually listed scene shows, a watch-only one too: the card's own verdict accepts it and no demo is recorded.
     manuals = ''.join(playtest_card(item) for item in items
-                      if (item.get('kind') or infer_kind(item)) == 'playtest' and item.get('scene')
-                      and shown(item))
+                      if (item.get('kind') or infer_kind(item)) == 'playtest' and item.get('scene'))
     sections.insert(0, '<section class="kind" id="playtest-live" data-kind="playtest"><h2>试玩（游戏内待看）<small>读取中…</small></h2>'
                        f'<div class="cards">{manuals}</div></section>')
     body = ''.join(sections)

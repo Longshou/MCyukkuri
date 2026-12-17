@@ -218,7 +218,13 @@ def watch_only(scene_id):
     import museum_scenarios
 
     scene = scene_named(scene_id)
-    return scene is not None and museum_scenarios.watch_only(scene)
+    return scene is not None and museum_scenarios.watch_only(scene) and scene.id not in carded_scenes()
+
+
+def carded_scenes():
+    """The scenes with a manual playtest card on the review inbox: the user checks them in game and the card's own verdict
+    accepts them, so they need no demo and count as hands-on whatever their body."""
+    return {scene.id for ident in inbox_cards() if (scene := scene_named(ident))}
 
 
 def playtest_verdict(sid, until=None):
@@ -237,20 +243,34 @@ def scene_refs(text, scenes, numbers):
     return list(dict.fromkeys(ids))
 
 
-def inbox_scenes(scenes, numbers):
-    """(scene id, card title) of the playtest cards on the review inbox of the main checkout, in card order."""
+@functools.cache  # the git common dir never changes
+def inbox_items_path():
     common = subprocess.run(['git', '-C', str(HERE), 'rev-parse', '--path-format=absolute', '--git-common-dir'],
                             capture_output=True, text=True, **NO_WINDOW).stdout.strip()
-    path = Path(common).parent / '.local/previews/inbox/items.json' if common else None
+    return Path(common).parent / '.local/previews/inbox/items.json' if common else None
+
+
+def inbox_playtest_items():
+    """The playtest cards (with a scene) on the review inbox of the main checkout, in card order."""
+    path = inbox_items_path()
     try:
         items = json.loads(path.read_text(encoding='utf-8')) if path else []
     except (OSError, ValueError):
         return []
+    return [item for item in items if isinstance(item, dict) and item.get('kind') == 'playtest' and item.get('scene')]
+
+
+def inbox_cards():
+    return [item['scene'] for item in inbox_playtest_items()]
+
+
+def inbox_scenes(scenes, numbers):
+    """(scene id, card title) of the playtest cards on the review inbox of the main checkout, in card order."""
     out = []
-    for item in items if isinstance(items, list) else []:
-        scene = item.get('scene') or ''
+    for item in inbox_playtest_items():
+        scene = item['scene']
         sid = scene if scene in scenes else numbers.get(scene)
-        if item.get('kind') == 'playtest' and sid:
+        if sid:
             title = re.sub(r'^[A-Z]{1,2}-?\d{2}\s*', '', item.get('title') or '')
             out.append((sid, re.sub(r'（[a-z0-9_]+）$', '', title)))
     return out

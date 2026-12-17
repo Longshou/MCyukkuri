@@ -35,12 +35,12 @@ WATCH = playtest_list.load_watch()
 
 def synthetic_menu(text):
     """The rows a TODO text alone makes: the real review inbox's manual cards stay out."""
-    with mock.patch.object(playtest_list, 'inbox_scenes', return_value=[]):
+    with mock.patch.object(playtest_list, 'inbox_scenes', return_value=[]), mock.patch.object(playtest_list, 'inbox_playtest_items', return_value=[]):
         return playtest_list.menu(playtest_list.todo_items(text), set(), SCENES, NUMBERS, FIELD_ORDER)
 
 
 def synthetic_rows(text):
-    with mock.patch.object(playtest_list, 'inbox_scenes', return_value=[]):
+    with mock.patch.object(playtest_list, 'inbox_scenes', return_value=[]), mock.patch.object(playtest_list, 'inbox_playtest_items', return_value=[]):
         return playtest_list.scene_rows(playtest_list.todo_items(text), set(), SCENES, NUMBERS, FIELD_ORDER)
 SYNTHETIC = """- **2026-11-22 反馈**（x）：
   - 甲演出：已接入待试玩。DN-11 看孩子顶嘴。
@@ -92,7 +92,8 @@ class WatchTextTests(unittest.TestCase):
 
     def test_row_hint_is_exactly_the_scene_hint(self):
         for sid, row in BY_SCENE.items():
-            self.assertEqual(WATCH[sid], row['watch'])
+            if sid in WATCH:  # a manually carded scene without a hand-written hint shows its card title
+                self.assertEqual(WATCH[sid], row['watch'])
 
     def test_no_misattributed_sentences(self):
         # these once got the MD-17 sentence, the SP-01 text or the process item (清单范围)
@@ -114,6 +115,14 @@ class SplitTests(unittest.TestCase):
         rows = synthetic_rows(SYNTHETIC)
         self.assertEqual({'den_mold_child_exile'}, {r['scenes'][0]['id'] for r in rows if not r['watch_only']})
         self.assertEqual({'pred_range'}, {r['scenes'][0]['id'] for r in rows if r['watch_only']})
+
+    def test_a_scene_with_a_manual_card_is_hands_on_and_needs_no_demo(self):
+        card = [dict(id='pt-x', kind='playtest', scene='pred_range', title='x')]
+        with mock.patch.object(playtest_list, 'inbox_playtest_items', return_value=[]):
+            self.assertTrue(playtest_list.watch_only('pred_range'))
+        with mock.patch.object(playtest_list, 'inbox_playtest_items', return_value=card):
+            self.assertFalse(playtest_list.watch_only('pred_range'))
+            self.assertNotIn('pred_range', playtest_list.demo_scenes())
 
     def test_classification_uses_the_items_the_scene_hands_over_and_the_hand_step_list(self):
         # den_mold_child_exile hands over the mold remover; pred_range hands over nothing and asks nothing.
