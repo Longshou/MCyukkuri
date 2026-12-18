@@ -375,7 +375,7 @@ final class SetOut implements Intent, FamilyRendezvous {
                 if (!ready) {
                     var carriable = carriable();
                     if (carriable != null) return lift(carriable, edge);
-                    for (var y : fetch) if (!y.family().withinFollowDistance(owner) && !BraidFetch.withinReach(owner, y)) {
+                    for (var y : fetch) if (!gathered(y) && !BraidFetch.withinReach(owner, y)) {
                         attempts.put(y.getUUID(), "did_not_gather");
                         GameplayLog.event(owner, "aquatic", "set_out gather missed child={} at={} reason=did_not_gather", y.getUUID(), GameplayLog.at(y.position()));
                     }
@@ -608,7 +608,7 @@ final class SetOut implements Intent, FamilyRendezvous {
     }
 
     /** Some young of hers on land has not yet come to her side. */
-    private boolean lagging() { return strays(owner).stream().anyMatch(y -> !y.family().withinFollowDistance(owner)); }
+    private boolean lagging() { return strays(owner).stream().anyMatch(y -> !gathered(y)); }
 
     /** Walk beside the stick, face it, pick it up into her hat. */
     private List<Supplier<Step>> fetch(ItemEntity stick) {
@@ -642,14 +642,19 @@ final class SetOut implements Intent, FamilyRendezvous {
      *  for a baby) before the time is up; she then goes to it instead of standing at the berth. */
     private boolean gatherOver() {
         long left = Math.max(0, gatherUntil - owner.level().getGameTime());
-        return gathered() || left == 0 || dependentAshore(AquaticLife.hat(owner)).stream().anyMatch(y -> !y.family().withinFollowDistance(owner)
+        return gathered() || left == 0 || dependentAshore(AquaticLife.hat(owner)).stream().anyMatch(y -> !gathered(y)
                 && Math.sqrt(y.distanceToSqr(owner)) > (y.crawler() ? y.crawlSpeed() : BodyAbility.of(y).walkSpeed()) * left);
     }
 
     /** Whether the current responsive wards have reached her braid on the bank. */
     private boolean gathered() {
         var fetch = dependentAshore(AquaticLife.hat(owner));
-        return fetch.stream().allMatch(y -> y.family().withinFollowDistance(owner));
+        return fetch.stream().allMatch(this::gathered);
+    }
+
+    /** Choosing a call and waiting for it must test the same stand, including between motor actions. */
+    private boolean gathered(YukkuriEntity child) {
+        return child.family().withinFollowDistance(owner, gatherAt(child));
     }
 
     /** Calls each un-gathered young in turn through the shared family call, then waits for them quietly: the call pose lasts only as
@@ -678,7 +683,7 @@ final class SetOut implements Intent, FamilyRendezvous {
 
     /** A young of hers she can call now: hers to call, not called yet this setting out, out of follow distance and within earshot. */
     private boolean callable(YukkuriEntity y) {
-        return !callTried.contains(y.getUUID()) && owner.family().headcount().perceivesNow(y) && !y.family().withinFollowDistance(owner)
+        return !callTried.contains(y.getUUID()) && owner.family().headcount().perceivesNow(y) && !gathered(y)
                 && y.isAlive() && !y.isPassenger() && !y.isInWaterOrBubble()
                 && y.childhood().shouldStayWithParents() && owner.life().canRecognize(y)
                 && owner.distanceToSqr(y) <= 24 * 24;

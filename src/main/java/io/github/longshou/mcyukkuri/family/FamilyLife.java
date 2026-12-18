@@ -1809,7 +1809,10 @@ public final class FamilyLife {
     }
     /** The same arrival distance that ends this child's ordinary land follow. */
     public boolean withinFollowDistance(YukkuriEntity parent) {
-        var at = gatherAt(parent);
+        return withinFollowDistance(parent, gatherAt(parent));
+    }
+    /** A parent between actions can supply its own meeting point even while the motor has no owner. */
+    public boolean withinFollowDistance(YukkuriEntity parent, Vec3 at) {
         return at == null ? entity.distanceToSqr(parent) < familyRadiusSqr() : SurfaceApproach.arrived(entity, at);
     }
     private Vec3 gatherAt(YukkuriEntity parent) {

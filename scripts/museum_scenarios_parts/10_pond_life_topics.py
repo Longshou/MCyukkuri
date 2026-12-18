@@ -1284,6 +1284,38 @@ _BOAT_SMOKE_FORBID = [r'\[hat\][^\n]* scenario afloat prepared [^\n]*owner_aboar
                       r'\[aquatic\][^\n]* spawn refused reason=(?:no_hat|no_water|no_floor)\b']
 
 
+def _boarding_other_parent(window, left, child, parents, newborns):
+    """One captain's manifest can close while a newborn is already boarding the other hull."""
+    captain, tick = left.groups()
+    if captain not in parents or f'{child}=did_not_board' not in left[0]:
+        return False
+    other = next(parent for parent in parents if parent != captain)
+    before, after = window[:left.start()], window[left.end():]
+    manifest = r' set_out complete hat=(\S+) aboard=\d+/\d+ children=\[([^\]\n]*)\]'
+    first = re.search(rf'uuid={captain} t={tick} [^\n]*' + manifest, before)
+    second = re.search(rf'uuid={other} [^\n]*' + manifest, after)
+    if not first or not second or first[1] == second[1]:
+        return False
+    rides = set(second[2].split(', '))
+    if child not in rides or not newborns <= rides.union(first[2].split(', ')):
+        return False
+    # Both attempts must span the first departure. A later rescue cannot clear a missed ride.
+    def overlaps(actor, intent, why=''):
+        event = rf'\[intent\][^\n]*uuid={actor} [^\n]* (?:start|end) id={intent}\b[^\n]*'
+        prior, following = re.findall(event, before), re.search(event, after)
+        if (prior and f' start id={intent} ' in prior[-1] and why in prior[-1]
+                and following and f' end id={intent} result=DONE' in following[0]):
+            return following.start()
+        return None
+
+    sailed = overlaps(other, 'set_out')
+    boarded = overlaps(child, 'board_parent', f'why=parent={other} parent_aboard=true doing=set_out')
+    if sailed is None or sailed >= second.start() or boarded is None:
+        return False
+    attachments = list(re.finditer(rf'uuid={child} [^\n]* (mount host=\S+|dismount at=\S+)', after[:second.start()]))
+    return bool(attachments) and attachments[-1].start() < boarded and attachments[-1][1] == f'mount host={second[1]}'
+
+
 def shore_birth_result(window):
     """Every child is aquatic, born clear on land after the mother's exit, and survives."""
     problem = water_aftermath(window)
@@ -1348,15 +1380,19 @@ def shore_birth_result(window):
                 attachments = re.findall(rf'uuid={child}[^\n]* (mount host=\S+|dismount at=\S+)', postpartum[:departure.start()])
                 if not attachments or not attachments[-1].startswith('mount '):
                     return 'mother reclaimed alone while a newborn was still unboarded'
-    if any(re.search(rf'set_out left_ashore=[^\n]*{child}', postpartum) for child, _ in born):
-        return 'a newborn was excused from family loading and left ashore'
+    newborns = {child for child, _ in born}
+    for left in re.finditer(r'\[aquatic\][^\n]*uuid=(\S+) t=(\d+) [^\n]* set_out left_ashore=[^\n]*', postpartum):
+        for child in newborns:
+            if child in left[0] and not _boarding_other_parent(postpartum, left, child, parents, newborns):
+                return 'a newborn was excused from family loading and left ashore'
 
 
 pond('birth_boat_missed', '临产划回岸边，放下孩子再生产', '临产划回岸边，放下孩子再生产',
      '水生母油先照常在水上活动（划船、吃帽里的粮、出航），临产准备时才停出航、划回岸边，经帽檐下船，'
      '随后按陆地接生帽／窝／地面规则分娩。'
      '初始两只子油都坐在帽檐上，随母船返岸时各自跳上岸。'
-     '每只新生儿都应戴水生圆帽、在身体外出生并落在岸上；本窗口观察出生与留岸照护。幼体完成首餐、首便、能集合后才走普通亲子装载，全部新生儿上船才算出航完成。',
+     '每只新生儿都应戴水生圆帽、在身体外出生并落在岸上；本窗口观察出生与留岸照护。幼体完成首餐、首便、能集合后才走普通亲子装载，全部新生儿上船才算出航完成。'
+     '双亲同时出航时，先走一方未载的幼体须已在登另一方的帽，且确实随船出发。',
      '约 3–5 分钟（先水上生活，进入临产准备后返岸，留岸继续孕程）',
      [yk('marisa', bank_dx(0), 0, 'mother', aquatic=True, yaw=-90, lead=True, **pair_ready()),
       yk('marisa', bank_dx(4), 4, 'father', aquatic=True, yaw=-90, **pair_ready()),
