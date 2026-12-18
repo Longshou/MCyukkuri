@@ -299,7 +299,8 @@ public final class FamilyLife {
     public void beginBeckon(UUID child) { call.beginBeckon(child); }
     public boolean beckon(UUID child) { return call.tickBeckon(child); }
     public boolean beckonAnswered(UUID child) { return call.received(child); }
-    public boolean heardBeckon(YukkuriEntity parent) { return call.beckoned(parent.getUUID()); }
+    public boolean heardBeckon(YukkuriEntity parent) { return heardBeckonAfter(parent, -1); }
+    public boolean heardBeckonAfter(YukkuriEntity parent, long after) { return call.beckoned(parent.getUUID(), after); }
     public boolean listeningToBeckon() { return call.listeningToBeckon(); }
     public int beckonRounds() { return call.beckonRounds(); }
     public String callActivity() { return call.activity(); }

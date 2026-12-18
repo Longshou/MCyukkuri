@@ -103,9 +103,10 @@ final class AquaticGoal extends Goal implements Drive.Executor, DomainHooks.Inpu
     /** The brood whose late interval was already reported: the shore return is announced once per brood. */
     private UUID shoreBrood;
     private BoardingLoad refusedBoarding;
-    /** The parent's hat this young last rode: once it got off that hull while she is still aboard (she is docking), it does not board
-     *  it again; cleared once she has left it too, so the next outing (a new hat, or the same one left afloat) is boarded as usual. */
+    /** A young getting off a docking hull stays off until it sees the captain ashore or hears her invite it back.
+     *  It may have been following another parent when she disembarked. A call before that ride cannot reopen it. */
     private UUID rodeHat;
+    private long lastAboard;
     /** The tick each fall's grace ends (incident id): a child that sails tries its own way out first; bounded, never saved. */
     private final Map<String, Long> graces = new HashMap<>();
     private static final int GRACES = 16;
@@ -955,8 +956,13 @@ final class AquaticGoal extends Goal implements Drive.Executor, DomainHooks.Inpu
     private boolean observeBoarding(YukkuriEntity parent, PlacedHatEntity hat) {
         if (!AquaticLife.afloat(hat)) return false;
         boolean on = AquaticLife.aboard(body, hat), parentOn = AquaticLife.aboard(parent, hat);
-        if (on) rodeHat = hat.getUUID();
-        else if (!parentOn) rodeHat = null;
+        if (on) {
+            rodeHat = hat.getUUID();
+            lastAboard = body.level().getGameTime();
+        } else if (hat.getUUID().equals(rodeHat) && (body.family().heardBeckonAfter(parent, lastAboard)
+                || !parentOn && Senses.sees(body, parent))) {
+            rodeHat = null;
+        }
         var running = IntentRunner.running(parent);
         boolean sailing = body.childhood().canSail();
         ConvoyChoice.Choice pick = sailing && parentOn && !on

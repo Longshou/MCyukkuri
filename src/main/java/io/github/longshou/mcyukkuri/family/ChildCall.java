@@ -357,9 +357,9 @@ final class ChildCall {
 
     // ------------------------------------------------------------------------------------------------ the child
 
-    boolean beckoned(UUID parent) {
+    boolean beckoned(UUID parent, long after) {
         var call = heard.get(parent);
-        return call != null && call.kind() == Kind.BECKON && call.live(o.level().getGameTime());
+        return call != null && call.beckonsAfter(after, o.level().getGameTime());
     }
 
     void waitHere(UUID parent) {

@@ -8,6 +8,10 @@ record FamilyCall(UUID parent, UUID child, long spoken, long speechEnd, long end
 
     boolean live(long now) { return now >= spoken && now <= Math.max(end, speechEnd); }
 
+    boolean beckonsAfter(long after, long now) {
+        return kind == Kind.BECKON && spoken > after && live(now);
+    }
+
     private long turn(long nextSpeech) {
         return kind == Kind.SEARCH ? nextSpeech : Math.max(speechEnd, nextSpeech);
     }

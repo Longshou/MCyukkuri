@@ -38,6 +38,7 @@ import java.util.UUID;
 import java.util.WeakHashMap;
 import java.util.function.Supplier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * The parent's choice after her hull went over from its load: the child {@link AquaticLife#overloadCapsized} picked is dealt with
@@ -173,6 +174,16 @@ final class LeaveBehind implements Intent {
         return memo != null && !memo.ferry && memo.verdict != Verdict.KEEP && !memo.ordered;
     }
 
+    /** Coming ashore for a verdict, look toward the remembered child before the next scan.
+     *  Only the ensuing sight can admit the confrontation. */
+    static Face lookAshore(YukkuriEntity parent) {
+        if (!wantsAshore(parent)) return null;
+        var id = MEMOS.get(parent).child;
+        if (((ServerLevel) parent.level()).getEntity(id) instanceof YukkuriEntity child && Senses.sees(parent, child)) return null;
+        var at = parent.family().headcount().lastSeen(id);
+        return at == null ? null : new Face(SurfaceApproach.yaw(parent.position(), Vec3.atCenterOf(at)));
+    }
+
     /** Offered while a verdict is owed, the parent stands on support (dry ground for capsize drive verdicts so the child can step up and
      *  be rebuffed) and the child is in sight; a tearful driver waits until the child stands ashore, a keeper or a cold one does not. Once
      *  the order is given, offered again as the watch over the child's departure, while it is on its way. */
@@ -180,7 +191,7 @@ final class LeaveBehind implements Intent {
         var memo = MEMOS.get(parent);
         if (memo == null) return;
         if (!steady || !(((ServerLevel) parent.level()).getEntity(memo.child) instanceof YukkuriEntity child)
-                || parent.distanceTo(child) > SIGHT || !io.github.longshou.mcyukkuri.perception.Senses.sees(parent, child)) return;
+                || parent.distanceTo(child) > SIGHT || !Senses.sees(parent, child)) return;
         if (memo.ordered) {
             if (child.drivenOut().phase() == DrivenOut.Phase.NONE || child.isInWaterOrBubble() || child.species().catchingBreath()) return;
             out.add(Desire.of(AquaticGoal.DOMAIN, "watch_leave", AquaticGoal.num("leave_want", 100), () -> List.of(memo.child, memo.tries),

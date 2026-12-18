@@ -100,6 +100,16 @@ class ChildKnowledgeTest {
         assertFalse(call.canStillAnswer(321, 170));
     }
 
+    @Test void onlyANewInvitationCanReopenACompletedRide() {
+        var call = new FamilyCall(UUID.randomUUID(), UUID.randomUUID(), 140, 180, 340, FamilyCall.Kind.BECKON);
+        assertTrue(call.beckonsAfter(130, 150));
+        assertFalse(call.beckonsAfter(140, 150));
+        assertFalse(call.beckonsAfter(160, 200));
+        assertFalse(call.beckonsAfter(130, 341));
+        var search = new FamilyCall(call.parent(), call.child(), 140, 180, 340, FamilyCall.Kind.SEARCH);
+        assertFalse(search.beckonsAfter(130, 150));
+    }
+
     @Test void glassAnswerWaitsForBothTheCallAndTheChildsOwnSpeechGap() {
         var call = new FamilyCall(UUID.randomUUID(), UUID.randomUUID(), 100, 145, 400, FamilyCall.Kind.GLASS);
         assertFalse(call.canAnswer(122, 120));

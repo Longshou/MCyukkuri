@@ -577,6 +577,8 @@ final class Ashore implements Intent {
                     || (courseKind != null && courseKind != EmotionCourse.Kind.JOY)) {
                 careDecided = true;
                 careDone = true;
+                var look = owner.isPanicking() ? null : LeaveBehind.lookAshore(owner);
+                if (look != null) return List.of(() -> new Step.Do(look));
                 if (satisfied()) return List.of(() -> new Step.Wait(() -> true, 1, null));
             } else {
                 var landed = landedYoung();
