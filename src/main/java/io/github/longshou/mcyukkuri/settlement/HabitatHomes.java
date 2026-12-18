@@ -9,11 +9,13 @@ import static io.github.longshou.mcyukkuri.world.SearchBudget.generation;
 import static io.github.longshou.mcyukkuri.world.SearchBudget.cancel;
 
 import io.github.longshou.mcyukkuri.entity.Behaviors;
+import io.github.longshou.mcyukkuri.entity.Encounter;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.event.HomeClaim;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.world.SearchBudget.Lease;
 import io.github.longshou.mcyukkuri.world.SearchBudget.Purpose;
 import io.github.longshou.mcyukkuri.world.SearchBudget.Result;
@@ -490,13 +492,18 @@ final class HabitatHomes {
     private static final int SURFACE_SEARCH=8;
     /** Cells the household wants in a new hollow: a nest and a store for the first, two more for everyone else. */
     private int wantedCells() { return Math.min(NaturalShelter.MAX_CELLS-2,4+2*o.householdNeed()); }
+    /** A digger already at the working face needs the stand until the block comes loose. */
+    private boolean digStandTaken(BlockPos stand) {
+        var worker = Encounter.standingOccupant(o.entity(), Vec3.atBottomCenterOf(stand));
+        return worker != null && Behaviors.SHELTER_DIG.equals(worker.habitat().activity()) && Senses.sees(o.entity(), worker);
+    }
     private Result startDig() {
         if(!SearchBudget.take(level(),o.entity(),Purpose.DIG))return Result.DEFERRED;
         int want=wantedCells();
         Burrowing.Plan best=null;
         if(resumeMouth!=null) {
             var again=Burrowing.plan(level(),resumeMouth,resumeDirection,want);
-            if(again!=null&&o.entity().life().reachable(resumeMouth,false)){
+            if(again!=null&&!digStandTaken(resumeMouth)&&o.entity().life().reachable(resumeMouth,false)){
                 dig=again;extending=false;digIndex=0;digWork=0;o.task(Task.DIG);o.resetTicks();
                 GameplayLog.limited(o.entity(),"habitat","dig_start",200,"dig resumed mouth={} cells={}",dig.mouth(),dig.cells().size());return Result.FOUND;
             }
@@ -514,7 +521,7 @@ final class HabitatHomes {
                 var plan=Burrowing.plan(level(),face,direction,want);
                 if(plan!=null&&(atFace==null||plan.cells().size()>atFace.cells().size()))atFace=plan;
             }
-            if(atFace!=null)plans.add(atFace);
+            if(atFace!=null&&!digStandTaken(face))plans.add(atFace);
         }
         plans.sort(Comparator.comparingDouble(plan->Math.sqrt(plan.mouth().distSqr(origin))-plan.cells().size()*6));
         int routes=Math.min(DIG_ROUTES,plans.size());
@@ -754,7 +761,10 @@ final class HabitatHomes {
         return Result.NOT_FOUND;
     }
     void tickDig() {
-        while(digIndex<dig.cells().size()&&Burrowing.cleared(level(),dig.cells().get(digIndex)))digIndex++;
+        while(digIndex<dig.cells().size()&&Burrowing.cleared(level(),dig.cells().get(digIndex))) {
+            digIndex++;
+            digWork=0;
+        }
         if(digIndex>=dig.cells().size()){finishDig();return;}
         var cell=dig.cells().get(digIndex);
         if(!Burrowing.soft(level(),cell)){
@@ -762,6 +772,11 @@ final class HabitatHomes {
             o.stop();return;
         }
         var from=dig.reach(cell);
+        if(digWork==0&&digStandTaken(from)) {
+            GameplayLog.event(o.entity(),"habitat","dig stand occupied stand={} cell={}",from,cell);
+            resumeMouth=null;resumeDirection=null;
+            o.stop();return;
+        }
         if(!o.approach(from))return;
         var state=level().getBlockState(cell);
         // An upper-layer cell is overhead: it faces on into the hollow rather than a yaw read off a few centimetres.
