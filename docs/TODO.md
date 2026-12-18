@@ -163,7 +163,7 @@
 
 - 帽檐起跳与船上休息（`kid_sails_family`、`hat_sever_cold`、`hat_sever_tearful`）：部分接入。`542b69ddb` 幼油起跳前随船反复转向，体力耗尽后仍在船上找陆地床位。成体请求船上休息后巡航抢先恢复。需验证起跳能对准、疲劳时实际入睡并恢复体力。
 
-- 大窝门口折返（`family_tether`）：部分接入。`542b69ddb` 第 40122–40574 刻在门边来回移动约 0.025 格，附近无同伴挡路。核对出门后重新对中与通行范围，保留过门辅助。
+- 大窝门口折返（`family_tether`）：已接入待试玩。`542b69ddb` 第 40122–40574 刻在门边来回移动约 0.025 格，附近无同伴挡路。修法（`wp-nest-doorstep-fix`）：`NestApproach.onDoorstep`／`NestDoorway.doorstep` 将门沿退出区收紧到外壳与路线排除箱外沿以内（且严格早于 `stand` 到达容差），保留垫内与低门沿过门辅助，一旦走出外壳即释放，不再把已出门的个体重新拉回对中。
 
 - 主线冒烟偶发：未做。`treasure_bully` 2/3；`afloat_family_ashore`；均为主线既有，待查（`arc_lie` 已由 `wp-arc-lie-fix` 3/3 修复并删已知 #46；`pred_tease_pin` 主线含历史种子 4/4 通过已删已知 #45）。
 
