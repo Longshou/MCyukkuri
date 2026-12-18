@@ -25,6 +25,8 @@ import io.github.longshou.mcyukkuri.motor.action.Paddle;
 import io.github.longshou.mcyukkuri.motor.action.Release;
 import io.github.longshou.mcyukkuri.motor.action.Right;
 import io.github.longshou.mcyukkuri.motor.action.Walk;
+import io.github.longshou.mcyukkuri.motor.geom.BankStand;
+import io.github.longshou.mcyukkuri.motor.surface.Floor;
 import io.github.longshou.mcyukkuri.motor.surface.SurfaceHost;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.ThreatReaction;
@@ -175,15 +177,22 @@ final class Rescue implements Intent {
         var holds = ParentCarry.holdsFor(helper, faller);
         boolean braid = holds.stream().anyMatch(h -> h.reach() == ContactGeometry.Reach.BRAID);
         boolean mouth = holds.stream().anyMatch(h -> h.reach() == ContactGeometry.Reach.MOUTH);
+        double radius = SurfaceApproach.supportRadius(helper);
+        var fallerVec = Floor.vec(faller.position());
         int edges = 0;
         double best = Double.POSITIVE_INFINITY;
         for (var edge : Waters.edges(helper, faller.position(), 2, false)) {
-            var at = edge.brink(SurfaceApproach.supportRadius(helper));
-            double gap = braid ? ContactGeometry.braidGap(helper, at, faller) : Double.POSITIVE_INFINITY;
+            var centre = edge.brink(radius);
+            var normal = Floor.vec(edge.normal());
+            var aligned = Floor.point(BankStand.alongFace(Floor.vec(centre), normal, fallerVec));
+            var clamped = Floor.point(BankStand.nearest(Floor.vec(edge.edge()), normal, radius, fallerVec));
             edges++;
-            best = Math.min(best, gap);
-            if ((gap <= 0 || mouth && ContactGeometry.inMouthReach(helper, at, faller))
-                    && SurfaceApproach.supported(helper, at) && (fromHull || SurfaceApproach.canApproach(helper, at))) return at;
+            for (var at : List.of(aligned, clamped, centre)) {
+                double gap = braid ? ContactGeometry.braidGap(helper, at, faller) : Double.POSITIVE_INFINITY;
+                best = Math.min(best, gap);
+                if ((gap <= 0 || mouth && ContactGeometry.inMouthReach(helper, at, faller))
+                        && SurfaceApproach.supported(helper, at) && (fromHull || SurfaceApproach.canApproach(helper, at))) return at;
+            }
         }
         int suppressed = GameplayLog.admit(helper, "aquatic", "rescue.bank_reach", 200);
         if (suppressed >= 0) GameplayLog.limitedEvent(helper, "aquatic", suppressed,

@@ -205,6 +205,10 @@ public final class AquaticLife {
     static void overloadCapsized(PlacedHatEntity hat, double ratio) {
         var parent = hat.owner();
         if (parent == null || !parent.isAlive()) return;
+        // Surviving an overload capsize sharpens her load read too (LoadSense), so a dim parent does not keep re-underestimating and looping capsizes.
+        int misses = LoadSense.nearMiss(parent);
+        GameplayLog.event(parent, "aquatic", "hull capsized heavy hat={} ratio={} near_misses={}", hat.getUUID(),
+                String.format(Locale.ROOT, "%.3f", ratio), misses);
         severable(parent).stream().max(Comparator.comparingDouble(y -> y.growthScale() * y.getScale())).ifPresent(child -> {
             var inputs = weigh(parent, child, SeveranceVerdict.overload(ratio));
             var verdict = SeveranceVerdict.decide(inputs);

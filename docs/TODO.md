@@ -21,8 +21,8 @@
 
 ### 水生魔理沙
 
-- 抱幼返船（PD-29 `hat_load_warning`、取舍 `hat_crowd`）：已接入待试玩。完成标准：带幼登船完成、无非冷淡溺水、船边呼唤与划船表情自然。缺口：`hat_load_warning` 低智高友善偶发连翻不上岸，救上岸差约 8cm 未进。11-28 [54c7e3aac](https://github.com/Longshou/MCyukkuri/commit/54c7e3aac)（CI 46063269427）：「PD29 我提过的油库里靠近导致亲油帽子边缘形变 纹理出错问题存在  卡在召唤；戴了帽子卡在boat call 问题多多 之前说的好像也没修复」，11-28 待看：「boat_thrown 这个我怎么没见触发过 而且错误地把魔理沙非辫子的一边也视作辫子了」。
-  - `hat_load_warning`：已接入待试玩（PD-29 无 12-11 失败；低智高友善连翻不上岸、救上岸差约 8cm 待修）。
+- 抱幼返船（PD-29 `hat_load_warning`、取舍 `hat_crowd`）：已接入待试玩。完成标准：带幼登船完成、无非冷淡溺水、船边呼唤与划船表情自然。修法（wp-hat-load-warning-fix）：`AquaticLife.overloadCapsized` 补计 `LoadSense.nearMiss(parent)` 令低智亲油翻船后收窄读数误差不再连翻不上岸；`Rescue.bankStand` 复用 `BankStand.alongFace`/`nearest` 沿岸面滑移对齐落水幼体消除约 8cm 岸边救援差距。11-28 [54c7e3aac](https://github.com/Longshou/MCyukkuri/commit/54c7e3aac)（CI 46063269427）：「PD29 我提过的油库里靠近导致亲油帽子边缘形变 纹理出错问题存在  卡在召唤；戴了帽子卡在boat call 问题多多 之前说的好像也没修复」，11-28 待看：「boat_thrown 这个我怎么没见触发过 而且错误地把魔理沙非辫子的一边也视作辫子了」。
+  - `hat_load_warning`：已接入待试玩（PD-29 无 12-11 失败；wp-hat-load-warning-fix 已补翻船学习与沿岸救援滑移）。
 
 - 抱幼返船场景（`afloat_family`、`afloat_family_gather`、`carry_home`）：已接入待试玩。bf63d3dc63 将前两场幼体改为壳形态，`carry_home` 亲油改为标准体型并接受幼体自行跳下帽檐。主线 c46a10bc76 三场冒烟各通过 1/1，已删 `smoke_known.json` #41–#43。`carry_home` 的附加检查仍报进展、跳跃和收尾问题，两只魔理沙幼体的返巢路径证据不完整，试玩时核对落点。
 

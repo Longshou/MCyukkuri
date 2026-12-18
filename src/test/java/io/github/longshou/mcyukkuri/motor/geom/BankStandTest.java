@@ -36,4 +36,24 @@ class BankStandTest {
             }
         }
     }
+
+    @Test void alongFaceAndNearestCloseDiagonalShoreShortfallWithoutLeavingBank() {
+        var edge = new Vec(0, 64, .5);
+        var normal = new Vec(1, 0, 0);
+        double radius = .28;
+        var centre = edge.sub(normal.scale(radius));
+        var faller = new Vec(.82, 64, .95);
+        var aligned = BankStand.alongFace(centre, normal, faller);
+        var clamped = BankStand.nearest(edge, normal, radius, faller);
+        double centreDist = centre.sub(faller).hlen();
+        double alignedDist = aligned.sub(faller).hlen();
+        double clampedDist = clamped.sub(faller).hlen();
+        assertTrue(centreDist - alignedDist > .08, "sliding along bank face closes >8cm diagonal shortfall");
+        assertTrue(clampedDist < centreDist - .05, "corner-clamped stand still closes >5cm diagonal shortfall inside one cell");
+        assertTrue(alignedDist <= clampedDist + 1e-9, "full-face slide reaches at least as close as single-cell clamp");
+        assertEquals(centre.x(), aligned.x(), 1e-9);
+        assertEquals(centre.x(), clamped.x(), 1e-9);
+        assertTrue(aligned.z() >= 0 && aligned.z() <= 1);
+        assertTrue(clamped.z() >= radius && clamped.z() <= 1 - radius);
+    }
 }
