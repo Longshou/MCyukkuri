@@ -165,7 +165,7 @@
 
 - 大窝门口折返（`family_tether`）：部分接入。`542b69ddb` 第 40122–40574 刻在门边来回移动约 0.025 格，附近无同伴挡路。核对出门后重新对中与通行范围，保留过门辅助。
 
-- 主线冒烟偶发：未做。`treasure_bully` 2/3；`arc_lie` 约 1/3（已知 46）；`pred_tease_pin` 偶发按住落空（已知 45）；`afloat_family_ashore`；均为主线既有，待查。
+- 主线冒烟偶发：未做。`treasure_bully` 2/3；`afloat_family_ashore`；均为主线既有，待查（`arc_lie` 已由 `wp-arc-lie-fix` 3/3 修复并删已知 #46；`pred_tease_pin` 主线含历史种子 4/4 通过已删已知 #45）。
 
 - 选脸遗留（`hat_sever_cold`、`hat_sever_freeze`）：已接入待试玩。`doll_snatch`、`family_flight_*`、`need_tell` 已修；此前 `hat_sever_cold` 与 `hat_sever_freeze` 反复出现求情手足仍留在母油头顶（`driven out sibling stepin skipped reason=aboard`），根因是母油上岸走位 `waddle` 时头顶落座瞬间压低到静态碰撞箱顶（`64.582 < 64.60`），`ParentCarry.clearHeadLowering` 放人轨迹未抬离 `BODY_HIGH` 导致全部落点 `lowering_route_blocked`、`come_ashore` 耗尽。修法（wp-head-release-lift）：`CarryGeometry.transferHeight` 对头顶放人（`braid_head_take`／`FromHold=HEAD`）抬离载体顶面，放人轨迹清离碰撞箱、手足顺利落岸求情。
 
