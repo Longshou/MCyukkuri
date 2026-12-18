@@ -420,9 +420,12 @@ final class SetOut implements Intent, FamilyRendezvous {
         long now = owner.level().getGameTime();
         if (boardWaitUntil == 0) boardWaitUntil = now + WAIT_YOUNG;
         if (now < boardWaitUntil) {
-            long left = Math.max(1, boardWaitUntil - now);
-            return List.of(() -> new Step.Wait(() -> satisfied() || !dependentAshore(hat).isEmpty()
-                    || owner.level().getGameTime() >= boardWaitUntil, (int) left + 20, Behaviors.BOAT_DRIFT));
+            // A child can see one parent's departing hull and miss the other parent's moored one.
+            // Invite visible stragglers during the same boarding wait, once each, as on the bank.
+            BooleanSupplier over = () -> satisfied() || !dependentAshore(hat).isEmpty()
+                    || owner.level().getGameTime() >= boardWaitUntil;
+            return gatherCall(over, () -> owner.family().headcount().perceivedNow().stream()
+                    .filter(y -> AquaticLife.ashore(y) && staying(y) == null).toList());
         }
         var awaited = awaitedYoung(hat);
         // Never pull the hull out from under an awaited child already on its way aboard (walking to the stand or mid-hop):
@@ -670,7 +673,7 @@ final class SetOut implements Intent, FamilyRendezvous {
     /** The wait for them to come with no call under way: until the gather is over, or another young can be called. */
     private Step quietStep(BooleanSupplier over, Supplier<List<YukkuriEntity>> waiting) {
         return new Step.Wait(() -> over.getAsBoolean() || waiting.get().stream().anyMatch(this::callable),
-                GATHER_YOUNG + 1, null);
+                GATHER_YOUNG + 1, owner.isPassenger() ? Behaviors.BOAT_DRIFT : null);
     }
 
     /** A young of hers she can call now: hers to call, not called yet this setting out, out of follow distance and within earshot. */

@@ -30,6 +30,7 @@ public final class Headcount {
     public enum Basis { DEPARTURE, WATCH, CRY, SEEK }
     public record Tally(int expected, int perceived, int cap, List<UUID> missing) {
         HeadcountMath.Gap gap() { return HeadcountMath.gap(perceived, expected, cap); }
+        public boolean unnamedGap() { return gap() == HeadcountMath.Gap.UNNAMED; }
     }
     /** A null child means she noticed a difference but cannot name anyone. */
     public record Due(UUID child, Basis basis) {}

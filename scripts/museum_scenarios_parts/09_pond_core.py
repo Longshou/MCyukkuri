@@ -395,10 +395,14 @@ def _driven_out_order(window, after, scene, parent, verdict, branch, owner, chil
     if re.search(r'\[family\][^\n]*uuid=' + child + r'[^\n]*(?:child separation lost=|missing kin call)', after_dep):
         return f'{parent}: the severed child still looked for the parent after it left'
     lived = None
-    for change in re.finditer(r'\[status\][^\n]*uuid=' + child + r' t=(\d+) dim=\S+ pos=(-?\d+), -?\d+, (-?\d+) behavior\.behavior: \S+ -> (\w+)', after_dep):
+    # An uninterrupted roam can cross the boundary and choose another destination without changing behaviour.
+    activity = (r'\[status\][^\n]*uuid=' + child + r' t=(\d+) dim=\S+ pos=(-?\d+), -?\d+, (-?\d+) behavior\.'
+                r'(?:behavior: \S+ -> (\w+)|roaming: [^\n]* -> active=true [^\n]*\bresult=outbound\b)')
+    for change in re.finditer(activity, after_dep):
         if int(change[1]) > departed + 2400:
             break
-        if change[4] in ('idle', 'mourn', 'mourn_listless', 'mold_leave', 'mold_look_back', 'mold_plead') or change[4].startswith('water'):
+        kind = change[4] or 'roam'
+        if kind in ('idle', 'mourn', 'mourn_listless', 'mold_leave', 'mold_look_back', 'mold_plead') or kind.startswith('water'):
             continue
         if (int(change[2]) - centre[0]) ** 2 + (int(change[3]) - centre[1]) ** 2 >= 16 * 16:
             lived = change

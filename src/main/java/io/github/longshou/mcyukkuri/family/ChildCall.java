@@ -44,6 +44,8 @@ final class ChildCall {
     enum Phase { NONE, CALL, LISTEN, DROOP, ANSWER }
     /** How far a call carries, over open ground and through glass (blocks; project design). */
     static final double EARSHOT = Cue.FAMILY_CALL.loudness;
+    /** Directed calls and replies take dialogue turns, like the exchange through glass. */
+    private static final int TURN = 2;
     private final FamilyLife o;
     private Phase phase = Phase.NONE;
     private boolean beckon;
@@ -303,7 +305,8 @@ final class ChildCall {
         long round = callStart;
         int number = rounds;
         emitted = reply = null;
-        parent.speakResolved(line, spoken -> {
+        // Glass calls use the line's own queued turn. The other calls already waited for nextSpeech.
+        parent.speakResolved(line, kind == Kind.GLASS ? 0 : TURN, spoken -> {
             if (kind == Kind.BECKON) GameplayLog.event(parent, "family", "beckon call child={} round={}/{} spoken={}",
                     child, number, rounds(parent), spoken);
             if (kind == Kind.GLASS) GameplayLog.event(parent, "family", "glass call child={} spoken={}", child, spoken);
@@ -314,7 +317,11 @@ final class ChildCall {
             for (var listener : Senses.withinReach(o.level(), parent.getEyePosition(), Cue.FAMILY_CALL, parent)) {
                 if (!parent.family().caresFor(listener) || !hears(listener, parent)) continue;
                 listener.family().absence().sighted(parent);
-                if (child.equals(listener.getUUID())) listener.family().call().heard.put(parent.getUUID(), call);
+                if (child.equals(listener.getUUID())) {
+                    listener.family().call().heard.put(parent.getUUID(), call);
+                    GameplayLog.event(listener, "family", "call received parent={} kind={} spoken={} until={}",
+                            parent.getUUID(), kind, now, call.end());
+                }
             }
         });
     }
@@ -364,12 +371,12 @@ final class ChildCall {
 
     /** Reaching the end of a clip is earlier than the next available speaking turn. */
     private long nextSpeech(String line) {
-        return o.entity().nextSpeech(NativeDialogue.priority(line));
+        return o.entity().nextSpeech(Math.max(TURN, NativeDialogue.priority(line)));
     }
 
     YukkuriEntity heard() {
         var e = o.entity();
-        if (o.adult() || phase != Phase.NONE && (!waitingAtGlass() || ticks <= length(Behaviors.ANSWER_CALL))
+        if (heard.isEmpty() || o.adult() || phase != Phase.NONE && (!waitingAtGlass() || ticks <= length(Behaviors.ANSWER_CALL))
                 || e.isPassenger() || e.life().isSleeping() || e.isPanicking()) return null;
         long now = o.level().getGameTime();
         for (var id : o.caregiverIds()) {
@@ -407,7 +414,7 @@ final class ChildCall {
         GameplayLog.event(e, "family", "child heard parent call parent={} distance={} heardFrom={} beckon={}",
                 id, Math.round(e.position().distanceTo(at) * 10) / 10.0, GameplayLog.at(at), beckon);
         answerLineResolved = answerLineSpoken = false;
-        e.speakResolved(answerLine(call.kind()), spoken -> {
+        e.speakResolved(answerLine(call.kind()), TURN, spoken -> {
             if (spoken) deliverReply(call, Cue.FAMILY_CALL);
             if (call.kind() == Kind.GLASS && call.equals(answered.get(id))) {
                 answerLineResolved = true;

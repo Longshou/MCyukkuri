@@ -848,8 +848,20 @@ def _headcount_households(window):
         return 'c: no tally of three expected, two perceived, counting one'
     if re.search(r'\[family\][^\n]*uuid=' + owner + r' [^\n]* headcount noticed [^\n]*basis=departure', window):
         return 'c: noticed a gap in a family she cannot count'
-    if len(re.findall(r'\[aquatic\][^\n]*uuid=' + owner + r' [^\n]* set_out complete', window)) != 1:
-        return 'c: departure must settle once'
+    trips = list(re.finditer(r'\[aquatic\][^\n]*uuid=' + owner + r' [^\n]* set_out complete[^\n]*', window))
+    if len(trips) == 2:
+        # One countable sight after "many" gives her a reason to look, never the identity of the missing child.
+        # An empty crossing followed by a real landing and collection of both local young is a second voyage.
+        first, second = trips
+        if not re.search(r'\[family\][^\n]*uuid=' + owner + r' [^\n]* headcount gap unnamed basis=DEPARTURE', window[:first.start()]):
+            return 'c: extra voyage without witnessing an unnamed gap'
+        if not re.search(r'\[intent\][^\n]*uuid=' + owner + r' [^\n]* end id=come_ashore result=DONE\b', window[first.end():second.start()]):
+            return 'c: duplicate departure without a completed landing'
+        if 'aboard=0/0 children=[]' not in first[0] or 'aboard=2/2' not in second[0] or any(
+                _uuid_text(sid, slot) not in second[0] for slot in ('c1', 'c3')):
+            return 'c: a second voyage must collect both local children after sailing empty'
+    elif len(trips) != 1:
+        return 'c: departure must settle once per voyage'
     if len(re.findall(r'\[family\][^\n]*uuid=' + owner + r' [^\n]* carry lift started[^\n]*purpose=RETRIEVE', window)) > 1:
         return 'c: carried a child home more than once'
     return None
@@ -875,7 +887,7 @@ def _headcount_family(parent, dz, label, near, far, away_after=None, **traits):
 
 
 pond('hat_headcount', '出航前清点：少了一个，等、找还是放弃', '出航前清点：少了一个，等、找还是放弃',
-     '三位亲油各在西岸，木棍在脚边，带着孩子要出航。冷淡亲油（依恋 15）身边只有一只赤油，另一只在对岸近三十格外、她记得自己生过它，却没看见它去了哪里：她数了数，发现少了一个，环顾、担心、呼唤，没人应答；意愿不高，先站着等一会儿，再等也等不来就回头看一眼放弃，出航。含泪亲油（依恋 65）的第二只赤油先在她身边、再走出她的视线到对岸：她同样发现少了一个，意愿高，真走到最后看见它的地方再叫一次，仍无应答就含泪回头一看，再出航。第三位低智力亲油数不过一只，身边两只、对岸一只：她只觉得“很多”，没有发现少了，直接出航。三位都只出航一次，不来回抱孩子',
+     '三位亲油各在西岸，木棍在脚边，带着孩子要出航。冷淡亲油（依恋 15）身边只有一只赤油，另一只在对岸近三十格外、她记得自己生过它，却没看见它去了哪里：她数了数，发现少了一个，环顾、担心、呼唤，没人应答；意愿不高，先站着等一会儿，再等也等不来就回头看一眼放弃，出航。含泪亲油（依恋 65）的第二只赤油先在她身边、再走出她的视线到对岸：她同样发现少了一个，意愿高，真走到最后看见它的地方再叫一次，仍无应答就含泪回头一看，再出航。第三位低智力亲油数不过一只，身边两只、对岸一只：看见两只仍算“很多”，只看见一只或没看见时会回头看，不能点名；若先空船离岸，后来亲眼看到孩子，可以靠岸接齐再走。每趟只结算一次，不来回抱孩子',
      '约 3–4 分钟，建议倍速',
      [*_headcount_family('a', -8, '冷淡·等了放弃', [('a1', 'baby')], (24, 12, 'a2', 'baby'),
                          attachment=15, intelligence=55, friendliness=20, self_control=40),
@@ -884,7 +896,7 @@ pond('hat_headcount', '出航前清点：少了一个，等、找还是放弃', 
       *_headcount_family('c', 4, '智20·数不清', [('c1', 'child'), ('c3', 'child')], (12, -12, 'c2', 'baby'),
                          attachment=60, intelligence=20, friendliness=70, self_control=60)],
      late=[Retry(f'execute as {sel("b2")} at @s run tp @s ~{24 - (bank_dx(9) - 4)} ~ ~-21', sel('b2'), tries=1, first=60)],
-     note='日志：每位亲油 [family] headcount tally expected=N perceived=M cap=C exact=… → 少了且数得清才有 headcount noticed missing=[…] basis=departure（环顾、担心、呼唤；一次）→ headcount decision … choice=WAIT|SEARCH|LEAVE（will/weight/pressure/self_control/wait 读数）→ （等：站着按间隔呼唤，等后再选只能找或放；找：headcount search 真走到最后看见处）→ headcount left … reason=gave_up returns=false 或 headcount settled。冷淡亲油 WAIT→LEAVE，含泪亲油 SEARCH；智20 亲油 cap=1，expected=3 perceived=2 不发现、不点名，直接出航。三位 set_out complete 各一次，不出现 RETRIEVE 来回抱。对岸的赤油在围栏里，不被任何亲油从世界里读到。含泪亲油的第二只赤油由场景在开场 60 tick 后 tp 到对岸（只提供“她见过它再看不见”的前提）。' + _DESIRE_NOTE,
+     note='日志：每位亲油 [family] headcount tally expected=N perceived=M cap=C exact=… → 少了且数得清才有 headcount noticed missing=[…] basis=departure（环顾、担心、呼唤；一次）→ headcount decision … choice=WAIT|SEARCH|LEAVE（will/weight/pressure/self_control/wait 读数）→ （等：站着按间隔呼唤，等后再选只能找或放；找：headcount search 真走到最后看见处）→ headcount left … reason=gave_up returns=false 或 headcount settled。冷淡亲油 WAIT→LEAVE，含泪亲油 SEARCH；智20 亲油 cap=1，expected=3 perceived=2 不发现、不点名，直接出航。每趟 set_out complete 一次；智20 亲油察觉无名缺员后若空船先走，须真正靠岸再带齐近岸两只。不能 RETRIEVE 来回抱。对岸的赤油在围栏里，不被任何亲油从世界里读到。含泪亲油的第二只赤油由场景在开场 60 tick 后 tp 到对岸（只提供“她见过它再看不见”的前提）。' + _DESIRE_NOTE,
      reads=[('读冷淡亲油', f'yukkuri status {sel("a")} raw'), ('读含泪亲油', f'yukkuri status {sel("b")} raw'),
             ('读智20亲油', f'yukkuri status {sel("c")} raw')],
      smoke=dict(ticks=6000,

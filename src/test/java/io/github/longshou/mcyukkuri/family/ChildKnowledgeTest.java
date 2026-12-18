@@ -72,6 +72,14 @@ class ChildKnowledgeTest {
         assertFalse(assess(Observation.sound(), 0, 5, false).settled());
     }
 
+    @Test void aBeckonOutsideTheLocalTurnRadiusStillLetsTheCallerFinish() {
+        var call = new FamilyCall(UUID.randomUUID(), UUID.randomUUID(), 100, 151, 320, FamilyCall.Kind.BECKON);
+        assertFalse(call.canAnswer(130, 130));
+        assertFalse(call.canAnswer(151, 161));
+        assertTrue(call.canAnswer(161, 161));
+        assertFalse(call.canAnswer(321, 321));
+    }
+
     @Test void glassAnswerWaitsForBothTheCallAndTheChildsOwnSpeechGap() {
         var call = new FamilyCall(UUID.randomUUID(), UUID.randomUUID(), 100, 145, 400, FamilyCall.Kind.GLASS);
         assertFalse(call.canAnswer(122, 120));

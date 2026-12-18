@@ -1528,7 +1528,9 @@ public final class FamilyLife {
         if(comfortTicks>0&&adult()){task=Task.COMFORT;taskTicks=0;return true;}
         var caller = denialResponse();
         if(caller!=null) {target=caller;task=Task.FOLLOW;taskTicks=0;return true;}
-        if(wait>0&&!owesFamilyDuty()&&!stockedChildMealDue()&&!glassSearchDue())return false;wait=40;
+        // An addressed call is already perceived. A free turn need not wait for the next routine scan.
+        var heard = adult() ? null : call.heard();
+        if(wait>0&&heard==null&&!owesFamilyDuty()&&!stockedChildMealDue()&&!glassSearchDue())return false;wait=40;
         var pregnancy=brood();
         // Early pregnancy: home to tend the brood; the last APPROACH_LEAD ticks belong to the birth's own beats.
         if(pregnant(pregnancy)&&!entity.getVariant().isPredator()&&!birth.active()
@@ -1544,8 +1546,7 @@ public final class FamilyLife {
                 }
             }
             if(emergencyForaging())return false;
-            var beckoner=call.heard();
-            if(beckoner!=null&&heardBeckon(beckoner)){answerParentCall(beckoner);return true;}
+            if(heard!=null&&heardBeckon(heard)){answerParentCall(heard);return true;}
             if(subadult() && feeding.startCare())return true;
             if(startAbsence())return true;
             if(ordinaryLandFree(entity) && startHomeWatch())return true;
@@ -1573,7 +1574,6 @@ public final class FamilyLife {
                 }
             }
             // Only a child not kept to its nest leaves to answer a call; one at home stays there for the parent to come.
-            var heard=call.heard();
             if(heard!=null){answerParentCall(heard);return true;}
             target=closestParent();
             // a young that watched her sail off (or was told to wait) keeps to its spot instead of walking after her along the bank

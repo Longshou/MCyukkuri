@@ -109,9 +109,12 @@ final class Count implements Intent {
     /** She turns toward where she last saw or heard it and looks round before she believes it. */
     private List<Supplier<Step>> look() {
         stage = Stage.NOTICE;
-        var at = headcount().lastSeen(target);
+        var at = target == null ? null : headcount().lastSeen(target);
         long until = owner.level().getGameTime() + LOOK_TICKS;
-        return List.of(() -> at == null || afloat() ? null : new Step.Do(new Face(SurfaceApproach.yaw(owner.position(), Vec3.atCenterOf(at)))),
+        // An unnamed gap gives no child to face. Check the blind side instead of staring straight ahead.
+        float yaw = at == null ? owner.yBodyRot + 180 : SurfaceApproach.yaw(owner.position(), Vec3.atCenterOf(at));
+        boolean turn = target == null ? Face.admitted(owner, yaw) : at != null && !afloat();
+        return List.of(() -> turn ? new Step.Do(new Face(yaw)) : null,
                 () -> new Step.Wait(() -> owner.level().getGameTime() >= until, LOOK_TICKS + 20, Behaviors.CALL_LISTEN));
     }
 
@@ -120,7 +123,8 @@ final class Count implements Intent {
         headcount().look();
         headcount().meet();
         if (target == null) {
-            headcount().noticed(null, List.of(), basis);
+            var tally = headcount().tally();
+            if (tally.unnamedGap()) headcount().noticed(null, List.of(), basis);
             return done();
         }
         if (!headcount().unresolved(target)) return done();
