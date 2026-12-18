@@ -1028,6 +1028,39 @@ class RunnerHashAndPoolHygieneTests(PoolCase):
                      'rpc-live-vm.lock', 'setup-live-vm.lock', live_tmp.name):
             self.assertTrue((pdir / kept).exists(), kept)
 
+    def test_upload_file_retries_small_and_chunks_large(self):
+        small = self.root / 'small.bin'
+        small.write_bytes(b'hello-world')
+        attempts = {'n': 0}
+        uploaded = {}
+
+        def fake_run_colab(*args, capture=False, check=True, env=None, timeout=None):
+            self.assertEqual(args[0], 'upload')
+            attempts['n'] += 1
+            if attempts['n'] == 1:
+                raise subprocess.CalledProcessError(1, args)
+            uploaded[args[4]] = Path(args[3]).read_bytes()
+            return subprocess.CompletedProcess(args, 0, '', '')
+
+        with patch.object(pool, 'run_colab', fake_run_colab), patch.object(pool, 'UPLOAD_CHUNK_BYTES', 16), \
+                patch.object(pool, 'UPLOAD_RETRY_BACKOFF_S', (0, 0)):
+            parts, digest = pool.upload_file('mcy-tpool-highmem-a', small, '/content/small.bin')
+            self.assertEqual(parts, [])
+            self.assertEqual(digest, hashlib.sha256(b'hello-world').hexdigest())
+            self.assertEqual(uploaded['/content/small.bin'], b'hello-world')
+            self.assertEqual(attempts['n'], 2)
+
+            large_data = bytes(range(256))[:40]
+            large = self.root / 'changes.bundle'
+            large.write_bytes(large_data)
+            parts, digest = pool.upload_file('mcy-tpool-highmem-a', large, '/content/changes.bundle')
+            self.assertEqual(parts, ['/content/changes.bundle.part000',
+                                     '/content/changes.bundle.part001',
+                                     '/content/changes.bundle.part002'])
+            self.assertEqual(digest, hashlib.sha256(large_data).hexdigest())
+            self.assertEqual(b''.join(uploaded[p] for p in parts), large_data)
+            self.assertEqual(list(self.root.glob('changes.bundle.part*')), [])
+
 
 if __name__ == '__main__':
     unittest.main()

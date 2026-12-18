@@ -155,6 +155,12 @@ DOWNLOAD_MIN_TIMEOUT_S = 180.0
 DOWNLOAD_SLOWDOWN = 4.0  # a chunk may take this many times the measured average before the attempt counts as stuck
 DOWNLOAD_ATTEMPTS = 3
 DOWNLOAD_RETRY_BACKOFF_S = (5, 15)
+# `colab upload` sends one HTTP PUT with a ~30 s socket write timeout; motion/model branches produce 15-20 MB
+# git bundles that hit that timeout over a ~0.5 MB/s link. Split larger files into 4 MB parts with per-part
+# retries and verify SHA-256 on reassembly.
+UPLOAD_CHUNK_BYTES = 4 * 1024 * 1024
+UPLOAD_ATTEMPTS = 3
+UPLOAD_RETRY_BACKOFF_S = (3, 10)
 # `colab download` transfers through the file API without running a cell, and Colab culled a session 23 min after
 # the last cell execution while its transfer was still going (12-12). A trivial exec during a long transfer keeps
 # the runtime active; its result does not matter to the transfer.
@@ -2273,6 +2279,58 @@ def allocate_vm(kind, session_name, env=None):
     raise ColabUnavailableError(f'Failed to allocate Colab {kind} VM after {ALLOC_ATTEMPTS} attempts: {_short_error_line(last_err)}')
 
 
+def _upload_with_retry(session_name, local_path, remote_path, env=None, timeout=120):
+    for attempt in range(1, UPLOAD_ATTEMPTS + 1):
+        try:
+            run_colab('upload', '-s', session_name, str(local_path), remote_path, env=env, timeout=timeout)
+            return
+        except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+            if attempt >= UPLOAD_ATTEMPTS:
+                raise
+            wait_s = UPLOAD_RETRY_BACKOFF_S[min(attempt - 1, len(UPLOAD_RETRY_BACKOFF_S) - 1)]
+            print(f'[colab-pool] Upload of {Path(local_path).name} failed (try {attempt}/{UPLOAD_ATTEMPTS}); retrying in {wait_s}s...',
+                  file=sys.stderr, flush=True)
+            time.sleep(wait_s)
+
+
+def upload_file(session_name, local_path, remote_path, env=None, timeout=120):
+    """Upload a local file, splitting files above UPLOAD_CHUNK_BYTES into 4 MB parts with retries.
+
+    Returns (remote_parts, sha256_hex): remote_parts is empty when uploaded directly to remote_path.
+    """
+    local_path = Path(local_path)
+    h = hashlib.sha256()
+    with local_path.open('rb') as fh:
+        while True:
+            buf = fh.read(1048576)
+            if not buf:
+                break
+            h.update(buf)
+    digest = h.hexdigest()
+    size = local_path.stat().st_size
+    if size <= UPLOAD_CHUNK_BYTES:
+        _upload_with_retry(session_name, local_path, remote_path, env=env, timeout=timeout)
+        return [], digest
+
+    part_count = (size + UPLOAD_CHUNK_BYTES - 1) // UPLOAD_CHUNK_BYTES
+    print(f'[colab-pool] Uploading {local_path.name} ({size / (1024 * 1024):.1f} MB) in {part_count} chunks...',
+          file=sys.stderr, flush=True)
+    remote_parts = []
+    with local_path.open('rb') as src:
+        for idx in range(part_count):
+            chunk = src.read(UPLOAD_CHUNK_BYTES)
+            part_local = local_path.with_name(f'{local_path.name}.part{idx:03d}')
+            part_remote = f'{remote_path}.part{idx:03d}'
+            try:
+                part_local.write_bytes(chunk)
+                _upload_with_retry(session_name, part_local, part_remote, env=env, timeout=timeout)
+            finally:
+                if part_local.exists():
+                    part_local.unlink()
+            remote_parts.append(part_remote)
+    return remote_parts, digest
+
+
 def upload_pool_scripts(session_name, env=None):
     """Upload run_job.py to /content/pool/run_job.py on the VM."""
     POOL_DIR.mkdir(parents=True, exist_ok=True)
@@ -3286,14 +3344,15 @@ def run_pooled_job(source, job_kind, requested_machine, job_payload, stage_dir, 
         remote_tmp_seed = f'/content/_pool_{job_id}_level.dat'
 
         with file_lock(POOL_DIR / f'rpc-{session_name}.lock'):
-            run_colab('upload', '-s', session_name, str(job_path), remote_tmp_job, env=env, timeout=120)
+            upload_file(session_name, job_path, remote_tmp_job, env=env, timeout=120)
+            bundle_parts, bundle_sha = ([], '')
             if has_bundle:
-                run_colab('upload', '-s', session_name, str(bundle_path), remote_tmp_bundle, env=env, timeout=120)
+                bundle_parts, bundle_sha = upload_file(session_name, bundle_path, remote_tmp_bundle, env=env, timeout=120)
             if need_seed:
-                run_colab('upload', '-s', session_name, str(seed_path), remote_tmp_seed, env=env, timeout=120)
+                upload_file(session_name, seed_path, remote_tmp_seed, env=env, timeout=120)
 
             launch_code = (
-                'import json, os, shutil, subprocess, sys\n'
+                'import hashlib, json, os, shutil, subprocess, sys\n'
                 f'job_dir = "/content/jobs/{job_id}"\n'
                 'os.makedirs(job_dir, exist_ok=True)\n'
                 'pid_file = job_dir + "/pid.txt"\n'
@@ -3301,7 +3360,24 @@ def run_pooled_job(source, job_kind, requested_machine, job_payload, stage_dir, 
                 '    pid = int(open(pid_file).read().strip())\n'
                 'else:\n'
                 f'    if os.path.isfile({remote_tmp_job!r}): shutil.move({remote_tmp_job!r}, job_dir + "/job.json")\n'
-                f'    if os.path.isfile({remote_tmp_bundle!r}): shutil.move({remote_tmp_bundle!r}, job_dir + "/changes.bundle")\n'
+                f'    bundle_parts = {bundle_parts!r}\n'
+                '    if bundle_parts and not os.path.isfile(job_dir + "/changes.bundle"):\n'
+                '        h = hashlib.sha256()\n'
+                '        with open(job_dir + "/changes.bundle", "wb") as out_f:\n'
+                '            for part in bundle_parts:\n'
+                '                with open(part, "rb") as in_f:\n'
+                '                    while True:\n'
+                '                        buf = in_f.read(1048576)\n'
+                '                        if not buf: break\n'
+                '                        h.update(buf)\n'
+                '                        out_f.write(buf)\n'
+                f'        if h.hexdigest() != {bundle_sha!r}:\n'
+                '            os.remove(job_dir + "/changes.bundle")\n'
+                f'            raise RuntimeError(f"Uploaded bundle sha256 mismatch: got {{h.hexdigest()}}, expected {bundle_sha!r}")\n'
+                '        for part in bundle_parts:\n'
+                '            os.remove(part)\n'
+                f'    elif os.path.isfile({remote_tmp_bundle!r}):\n'
+                f'        shutil.move({remote_tmp_bundle!r}, job_dir + "/changes.bundle")\n'
                 f'    if os.path.isfile({remote_tmp_seed!r}): shutil.move({remote_tmp_seed!r}, job_dir + "/level.dat")\n'
                 '    log_fh = open(job_dir + "/driver.log", "wb")\n'
                 '    proc = subprocess.Popen([sys.executable, "-u", "/content/pool/run_job.py", job_dir], '
