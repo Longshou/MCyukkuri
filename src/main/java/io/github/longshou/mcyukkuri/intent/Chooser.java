@@ -43,8 +43,6 @@ public final class Chooser<E> {
     private boolean urgent = true;
     private Offer<E> held;
     private Offer<E> nextWinner;
-    private E pendingExecutor;
-    private DriveMath.Key pendingKey;
     private String releaseReason;
     private DriveMath.Key top;
     private String blocked;
@@ -79,10 +77,7 @@ public final class Chooser<E> {
     public boolean selected(E executor, long now, int entityId) {
         evaluate(now, entityId);
         if (held != null) return false;
-        if (ranked.isEmpty() || ranked.getFirst().executor() != executor) return false;
-        pendingExecutor = executor;
-        pendingKey = ranked.getFirst().key();
-        return true;
+        return !ranked.isEmpty() && ranked.getFirst().executor() == executor;
     }
 
     /** Continuation check ({@code Goal.canContinueToUse}): keeps the held executor while valid and unchallenged, while busy in an
@@ -111,19 +106,21 @@ public final class Chooser<E> {
         return held != null && held.executor() == executor ? releaseReason : null;
     }
 
-    /** Revalidates fresh right before side effects and returns the winning offer for {@code executor} to commit on its surviving tick,
-     *  confirming the exact key selected for this pass when one was recorded; null if the offer vanished, lost, or changed key. */
+    /** Revalidates the current top choice for {@code executor} against live offers right before side effects, returning the fresh
+     *  offer only if the exact same key still wins for {@code executor}; null if nothing was selected, or if the key vanished or lost. */
     public Offer<E> nextToStart(E executor, long now, int entityId) {
         if (held != null) return null;
-        var expected = pendingExecutor == executor ? pendingKey : null;
-        pendingExecutor = null;
-        pendingKey = null;
+        if (rankedAt == Long.MIN_VALUE) {
+            evaluateNow(now);
+            return !ranked.isEmpty() && ranked.getFirst().executor() == executor ? ranked.getFirst() : null;
+        }
+        if (ranked.isEmpty()) return null;
+        Offer<E> expected = ranked.getFirst();
+        if (expected.executor() != executor) return null;
         evaluateNow(now);
         if (ranked.isEmpty()) return null;
-        Offer<E> best = ranked.getFirst();
-        if (best.executor() != executor) return null;
-        if (expected != null && !best.key().equals(expected)) return null;
-        return best;
+        Offer<E> live = ranked.getFirst();
+        return live.executor() == executor && live.key().equals(expected.key()) ? live : null;
     }
 
     /** Records that {@code executor} actually committed {@code offer} on its first surviving tick. */
@@ -134,21 +131,12 @@ public final class Chooser<E> {
         sustain.reset();
         releaseReason = null;
         nextWinner = null;
-        pendingExecutor = null;
-        pendingKey = null;
         blocked = null;
     }
 
     /** Records that {@code executor} stopped or finished its committed work (DONE or INTERRUPTED): never refuses, marks urgent. */
     public void released(E executor) {
         if (held == null || held.executor() != executor) return;
-        if (nextWinner != null && nextWinner.executor() == executor) {
-            pendingExecutor = executor;
-            pendingKey = nextWinner.key();
-        } else {
-            pendingExecutor = null;
-            pendingKey = null;
-        }
         held = null;
         releaseReason = null;
         nextWinner = null;
@@ -166,8 +154,6 @@ public final class Chooser<E> {
         held = null;
         releaseReason = null;
         nextWinner = null;
-        pendingExecutor = null;
-        pendingKey = null;
         sustain.reset();
         blocked = null;
         refusals.refuse(key, atFailure);
@@ -179,8 +165,6 @@ public final class Chooser<E> {
         held = null;
         releaseReason = null;
         nextWinner = null;
-        pendingExecutor = null;
-        pendingKey = null;
         sustain.reset();
         refusals.clear();
         blocked = null;

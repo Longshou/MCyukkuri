@@ -88,6 +88,7 @@ class DriveMathTest {
         // Once e1 holds "z_task", an exact tie with "a_task" keeps the incumbent.
         e2.offers = List.of();
         c.urgent();
+        assertTrue(c.selected(e1, 101, 0));
         var heldOffer = c.nextToStart(e1, 101, 0);
         assertNotNull(heldOffer);
         c.commit(e1, heldOffer);
@@ -330,6 +331,27 @@ class DriveMathTest {
         var fresh = c.nextToStart(e, 122, 0);
         assertNotNull(fresh);
         assertEquals("v2", fresh.desire().why());
+
+        // 4. Same-executor switch revalidates against the existing ranking (no pending bridge): succeeds when intact, rejects if cleanup invalidated it.
+        c.commit(e, fresh);
+        e.current = List.of(
+                Desire.offer("aquatic", "rescue", "inc-2", 50, 0, Tier.URGENT, () -> "w2", () -> "v2"),
+                Desire.offer("aquatic", "come_ashore", null, 90, 0, Tier.URGENT, () -> "w2", () -> "storm1"));
+        c.urgent();
+        assertTrue(c.continues(e, 124, 0, false));
+        assertNotNull(c.shouldRelease(e, 124, 0, false));
+        c.released(e);
+        // Cleanup changes winner away from come_ashore: rejected before starting an unconfirmed key.
+        e.current = List.of(Desire.offer("aquatic", "cruise", null, 30, 0, Tier.ORDINARY, () -> "w2", () -> "c1"));
+        assertNull(c.nextToStart(e, 124, 0));
+        // When the same switched key still wins after release, fresh offer is returned.
+        e.current = List.of(Desire.offer("aquatic", "come_ashore", null, 90, 0, Tier.URGENT, () -> "w2", () -> "storm2"));
+        c.urgent();
+        assertTrue(c.selected(e, 126, 0));
+        var switched = c.nextToStart(e, 126, 0);
+        assertNotNull(switched);
+        assertEquals("come_ashore", switched.key().intentId());
+        assertEquals("storm2", switched.desire().why());
     }
 
     @Test
