@@ -121,9 +121,10 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     /** Leave margin below the predator-only follow range so a moving target is still reachable by each path search. */
     private static final double FLIGHT_PATH_SEGMENT = 24;
     private static final double PATROL_RADIUS = 60;
-    /** Prowl: spots within 8 blocks (the reach of one look around), walked at the pace of a walk to carcass, with a 2.2 s look_around scan at each. */
-    private static final int PROWL_RADIUS = 8, PROWL_LOOK = 44;
+    /** Prowl: spots within 8 blocks (the reach of one look around), walked at the pace of a walk to carcass, with a full look_around scan at each. */
+    private static final int PROWL_RADIUS = 8;
     private static final double PROWL_SPEED = .85;
+    private static int prowlLookTicks() { return ClipMarkers.of(Behaviors.WILD_LOOK_AROUND).length(); }
     public enum Order { NATURAL, PEACEFUL, HUNT, RETURN }
     /** One attack run: climb above the target, stoop onto it, pull away, circle back (project design, after the Phantom's swoop). */
     enum Pass { APPROACH, STOOP, WITHDRAW }
@@ -1002,7 +1003,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     /** Circles smoothly around {@code searchSpot} at low scanning height while playing {@code predator_search} and
      *  checking ordinary sight for prey or fresh remains. */
     private void searchPrey() {
-        if (expireSearch() != null || !hungry() || order() == Order.RETURN || spent()) { land(); return; }
+        // Land before expiring the remembered search so choose() on the ground calls expireSearch() and preserves leaveSearch(gaveUp).
+        if (searchSpot == null || level().getGameTime() >= searchUntil || !hungry() || order() == Order.RETURN || spent()) { land(); return; }
         if (animal.life().energy() < huntEnergyLine() || searchSweep.isEmpty()) { land(); return; }
         if (ticks % 10 == 0 && (chooseCarrion() || chooseFeeding())) {
             GameplayLog.event(animal, "predator", "aerial search found task={} prey={} nutrition={} energy={} elapsed={}",
@@ -1082,14 +1084,15 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         }
         if (prowlPause > 0) {
             SurfaceApproach.halt(animal);
-            if (prowlPause == PROWL_LOOK)
-                GameplayLog.limited(animal, "predator", "prowl_look", 40, "prowl scanning spot={} energy={}",
-                        animal.position(), animal.life().energy());
             if (--prowlPause == 0) stop();
             return;
         }
         switch (SurfaceApproach.walkResult(animal, destination, null, PROWL_SPEED)) {
-            case ARRIVED -> prowlPause = PROWL_LOOK;
+            case ARRIVED -> {
+                prowlPause = prowlLookTicks();
+                GameplayLog.limited(animal, "predator", "prowl_look", 40, "prowl scanning spot={} ticks={} energy={}",
+                        animal.position(), prowlPause, animal.life().energy());
+            }
             case BLOCKED -> stop();
             default -> { }
         }
@@ -3260,6 +3263,19 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 && (towards.lengthSqr() < .0001 || MouthPlacement.outward(animal).dot(towards.normalize()) > .25)
                 && level().clip(new ClipContext(mouth, contact, ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, animal)).getType() == HitResult.Type.MISS;
     }
+    /** Aims horizontally past {@code contact} at exact contact height once already level and closing, so
+     *  {@link #flightStep}'s braking envelope never stalls a dive in front of stationary or fleeing prey while
+     *  preserving contact height until mouth contact actually occurs (WT-27). */
+    Vec3 levelCarryThrough(Vec3 contact, Vec3 heading) {
+        if (heading == null || heading.horizontalDistanceSqr() < 1e-6) return contact;
+        Vec3 flat = contact.subtract(animal.position());
+        double ahead = flat.x * heading.x + flat.z * heading.z;
+        if (Math.abs(animal.getY() - contact.y) <= .20 && ahead > .15 && flat.horizontalDistanceSqr() < 6.25) {
+            Vec3 through = new Vec3(contact.x + heading.x * 1.4, contact.y, contact.z + heading.z * 1.4);
+            if (flightSweepClear(animal.position(), through)) return through;
+        }
+        return contact;
+    }
     /** A stoop that ended without its contact: the pass is over, and a playful hunter picks its next move afresh. */
     void withdraw(String reason, YukkuriEntity target, Vec3 goal) {
         contactHold = false; withdrawGoal = null; phase(Task.CHASE); setPass(Pass.WITHDRAW); thwarted = true; missedStoops++;
@@ -3344,10 +3360,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                     withdraw("contact_missed", target, contact);
                     directFlight(animal.position().add(0, .8, 0), .85);
                 } else {
-                    // Aim past contact when close and clear so flightStep's braking envelope never stalls the dive in front of the prey (WT-27).
-                    Vec3 through = contact.add(stoopHeading.scale(1.6)).add(0, .35, 0);
-                    boolean carryThrough = animal.position().distanceToSqr(contact) < 9.0 && flightSweepClear(animal.position(), through);
-                    directFlight(carryThrough ? through : contact, 1.6);
+                    // Carry through horizontally at exact contact height once level so flightStep's braking never stalls the dive before mouth contact (WT-27).
+                    directFlight(levelCarryThrough(contact, stoopHeading), 1.6);
                 }
             }
             case WITHDRAW -> {

@@ -121,7 +121,8 @@
     ["flee", "逃跑"],
     ["rain_huddle_left", "雨中贴靠（同伴在左）"],
     ["rain_huddle_right", "雨中贴靠（同伴在右）"],
-    ["cower", "缩身"]
+    ["cower", "缩身"],
+    ["cover_hide", "草丛躲藏"]
    ]
   },
   {

@@ -45,8 +45,8 @@ final class PredatorPlay {
      *  berth (blocks) to its side, outside the 2.5-block close zone so the hunter curves smoothly into a flowing swoop
      *  without whipping around or stopping face-to-face in front of the prey (WT-27). */
     private static final double NIP_LEAD = 1.1, NIP_BERTH = 3.2;
-    /** Horizontal surface standoff at contact, glide-in speed, and carry-through distance past the prey for a flowing nip (blocks). */
-    private static final double NIP_PECK_GAP = .10, NIP_SWOOP_SPEED = 1.35, NIP_GLIDE_PAST = 2.4;
+    /** Glide-in speed multiplier for a flowing nip pass (blocks/tick scaled by flight pace). */
+    private static final double NIP_SWOOP_SPEED = 1.35;
     /** The swat's level pass along the prey's flank (project design: a side skim, never the stoop), in blocks: the run-in
      *  before the prey, the gap kept between the two bodies side by side, the skim sweep speed (brisk enough to overtake
      *  a fleeing prey through windup), the run-out beyond the prey, and the sweeping wing's reach out of the body's side. */
@@ -189,37 +189,28 @@ final class PredatorPlay {
         Vec3 raw = target.onGround() ? BodyAbility.groundMotion(target) : target.getDeltaMovement().multiply(1, 0, 1);
         return raw.lengthSqr() > .09 ? raw.normalize().scale(.3) : raw;
     }
-    /** Grazing strike point on the prey's upper flank along {@code fromDir}, keeping surface clearance {@code gap}. */
-    private Vec3 nipStrikeSpot(YukkuriEntity target, Vec3 anchor, Vec3 fromDir, double gap) {
-        double stand = (animal.getBbWidth() + target.getBbWidth()) * .5 + gap;
-        Vec3 spot = anchor.add(fromDir.scale(stand)).add(0, target.getBbHeight() * .50, 0);
-        double floor = life.flightFloor(spot);
-        for (var shape : life.level().getBlockCollisions(animal, life.bodyAt(spot)))
-            if (!shape.isEmpty()) floor = Math.max(floor, shape.bounds().maxY + .04);
-        return new Vec3(spot.x, Math.max(spot.y, floor), spot.z);
+    /** Contact-height target for a flowing nip, shifted forward by {@code leadTicks} of the prey's horizontal run when clear. */
+    private Vec3 nipLeadContact(Vec3 contact, Vec3 preyRun, int leadTicks) {
+        if (leadTicks <= 0 || preyRun.lengthSqr() < 1e-6) return contact;
+        Vec3 led = contact.add(preyRun.scale(leadTicks));
+        return life.flightSweepClear(animal.position(), led) ? led : contact;
     }
-    /** A teasing nip's flowing swoop: glides continuously into the prey's upper flank, starts predator_tease_nip
-     *  on the fly at the windup lead distance so the peck lands in motion with no face-to-face stall, then peels up
-     *  and out watching the fleeing prey (WT-27). */
+    /** A teasing nip's flowing swoop: glides continuously down to {@link PredatorLife#biteApproach} contact height, starts
+     *  {@code predator_tease_nip} on the fly at the windup lead distance while staying at contact height, requires real
+     *  {@link PredatorLife#mouthTouches} contact on the peck beat, and only peels up and out afterward in {@link #watchNipped} (WT-27). */
     private void nipStep(YukkuriEntity target, double horizontal) {
+        Vec3 contact = life.biteApproach(target);
+        if (contact == null || !life.flightSweepClear(animal.position(), contact)) {
+            life.withdraw(contact == null ? "mouth_below_clearance" : "body_path_blocked", target, contact);
+            life.directFlight(animal.position().add(0, .8, 0), .85);
+            return;
+        }
         var clip = ClipMarkers.of(NIP_CLIP);
         int nipAt = clip.ticks("nip", 6);
         Vec3 preyRun = preyMotion(target);
         if (nipTicks >= 0) {
-            int rem = Math.max(0, nipAt - nipTicks);
-            Vec3 leadTarget = target.position().add(preyRun.scale(rem));
-            Vec3 heading = life.stoopHeading != null ? life.stoopHeading : life.flatUnit(leadTarget.subtract(animal.position()));
-            Vec3 strike = nipStrikeSpot(target, leadTarget, heading.scale(-1), NIP_PECK_GAP);
-            Vec3 glideOut = strike.add(heading.scale(NIP_GLIDE_PAST)).add(0, .45, 0);
-            Vec3 aim = life.flightSweepClear(animal.position(), glideOut) ? glideOut
-                    : life.flightSweepClear(animal.position(), strike) ? strike : animal.position();
-            life.directFlight(aim, 1.25);
             if (!nipDealt && nipTicks >= nipAt) {
-                double reach = (animal.getBbWidth() + target.getBbWidth()) * .5 + life.mouthReach() + .45;
-                Vec3 delta = target.position().subtract(animal.position());
-                boolean inReach = delta.horizontalDistanceSqr() <= reach * reach
-                        && Math.abs(delta.y) <= animal.getBbHeight() + target.getBbHeight();
-                if (inReach && animal.hasLineOfSight(target)) {
+                if (life.mouthTouches(target) && animal.hasLineOfSight(target)) {
                     nipDealt = true;
                     if (nip(target)) return;
                     life.contactHold = false; life.withdrawGoal = null;
@@ -227,42 +218,43 @@ final class PredatorPlay {
                     life.setPass(PredatorLife.Pass.WITHDRAW);
                     return;
                 }
-                if (nipTicks >= nipAt + 4) {
+                if (nipTicks >= nipAt + 6) {
                     nipDealt = true;
                     GameplayLog.event(animal, "predator", "play nip whiffed prey={} distance={}",
                             target.getUUID(), animal.distanceTo(target));
-                    life.withdraw("nip_missed", target, strike);
+                    life.withdraw("nip_missed", target, contact);
                     return;
                 }
             }
+            int rem = Math.max(0, nipAt - nipTicks);
+            Vec3 leadContact = nipLeadContact(contact, preyRun, rem);
+            if (horizontal > .25) life.stoopHeading = life.flatUnit(target.position().subtract(animal.position()));
+            Vec3 heading = life.stoopHeading != null ? life.stoopHeading : life.flatUnit(leadContact.subtract(animal.position()));
+            // Hold exact contact height until the mouth actually lands the nip; watchNipped handles the upward peel-out afterward.
+            Vec3 aim = life.mouthTouches(target) ? leadContact : life.levelCarryThrough(leadContact, heading);
+            life.directFlightFacing(aim, 1.25, target);
             return;
         }
-        Vec3 leadTarget = target.position().add(preyRun.scale(nipAt));
-        Vec3 heading = life.flatUnit(leadTarget.subtract(animal.position()));
-        Vec3 strike = nipStrikeSpot(target, leadTarget, heading.scale(-1), NIP_PECK_GAP);
-        if (!life.flightSweepClear(animal.position(), strike)) {
-            life.withdraw("body_path_blocked", target, strike);
-            life.directFlight(animal.position().add(0, .8, 0), .85);
-            return;
-        }
-        double dist = animal.position().distanceTo(strike);
+        Vec3 leadContact = nipLeadContact(contact, preyRun, nipAt);
+        if (horizontal > .25) life.stoopHeading = life.flatUnit(target.position().subtract(animal.position()));
+        Vec3 heading = life.stoopHeading != null ? life.stoopHeading : life.flatUnit(leadContact.subtract(animal.position()));
+        double dist = animal.position().distanceTo(leadContact);
         double lead = PredatorPlayMove.nipLeadDistance(BodyAbility.flightPace(animal, NIP_SWOOP_SPEED), nipAt);
-        if (dist <= lead && animal.hasLineOfSight(target)) {
+        boolean startWindup = (dist <= lead && Math.abs(animal.getY() - leadContact.y) <= .85 || life.mouthTouches(target))
+                && animal.hasLineOfSight(target);
+        if (startWindup) {
             nipTicks = 0;
             nipDealt = false;
-            life.stoopHeading = heading;
-            Vec3 glideOut = strike.add(heading.scale(NIP_GLIDE_PAST)).add(0, .45, 0);
-            life.directFlight(life.flightSweepClear(animal.position(), glideOut) ? glideOut : strike, 1.25);
+            Vec3 aim = life.mouthTouches(target) ? leadContact : life.levelCarryThrough(leadContact, heading);
+            life.directFlightFacing(aim, 1.25, target);
             return;
         }
         if (horizontal > 100 || life.stoop.stalled(life.passTicks, dist, life.mouthReach())) {
-            life.withdraw("contact_missed", target, strike);
+            life.withdraw("contact_missed", target, contact);
             life.directFlight(animal.position().add(0, .8, 0), .85);
             return;
         }
-        Vec3 glideOut = strike.add(heading.scale(NIP_GLIDE_PAST)).add(0, .45, 0);
-        Vec3 aim = dist < 3.0 && life.flightSweepClear(animal.position(), glideOut) ? glideOut : strike;
-        life.directFlight(aim, NIP_SWOOP_SPEED);
+        life.directFlight(life.levelCarryThrough(leadContact, heading), NIP_SWOOP_SPEED);
     }
     /** A swat's pass lines up a level skim along the prey's flank with the prey on the hunter's right, leading the prey's
      *  movement along the exact flank tangent so the right wing's sweep carries cleanly across the flank. */
