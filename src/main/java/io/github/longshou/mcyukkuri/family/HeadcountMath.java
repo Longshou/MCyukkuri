@@ -40,6 +40,11 @@ public final class HeadcountMath {
         return cry >= 0 && cry > noticed && now - cry < 900;
     }
 
+    /** The original utterance must still be remembered and later than the previous watch. */
+    public static boolean edgeCallDue(long now, long heard, long watched, long retention) {
+        return heard > watched && now - heard < retention;
+    }
+
     /** A wait order given side by side is not a reunion. Resolution consumes the separation. */
     public static boolean reunited(boolean apart, boolean contact, boolean clear, boolean near, boolean riding) {
         return apart && (contact || clear && near && !riding);

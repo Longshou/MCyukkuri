@@ -72,6 +72,15 @@ class ChildKnowledgeTest {
         assertFalse(assess(Observation.sound(), 0, 5, false).settled());
     }
 
+    @Test void anEdgeCallOutlastsAnExerciseButDoesNotRestartWithEachSighting() {
+        assertTrue(HeadcountMath.edgeCallDue(388, 100, 0, 400));
+        assertTrue(FamilySearchPolicy.assess(Observation.sound(), 288, 25, false, false, 100, 400,
+                false, false, HeadcountMath.edgeCallDue(388, 100, -1, 400)).settled());
+        assertFalse(HeadcountMath.edgeCallDue(400, 100, 380, 400));
+        assertFalse(HeadcountMath.edgeCallDue(501, 100, 0, 400));
+        assertFalse(HeadcountMath.edgeCallDue(10, -1, -1, 400));
+    }
+
     @Test void aBeckonOutsideTheLocalTurnRadiusStillLetsTheCallerFinish() {
         var call = new FamilyCall(UUID.randomUUID(), UUID.randomUUID(), 100, 151, 320, FamilyCall.Kind.BECKON);
         assertFalse(call.canAnswer(130, 130));

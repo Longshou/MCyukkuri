@@ -484,7 +484,7 @@ final class FamilyTether {
         var memory = o.headcount().memory();
         for (var id : o.headcount().roster()) {
             var seen = memory.entry(id);
-            if (o.headcount().edgeCall(id)
+            if (o.headcount().edgeCall(id, watchUntil)
                     && e.distanceToSqr(seen.lastPos()) <= square(KEEP)
                     && o.level().getEntity(id) instanceof YukkuriEntity child) return child;
         }

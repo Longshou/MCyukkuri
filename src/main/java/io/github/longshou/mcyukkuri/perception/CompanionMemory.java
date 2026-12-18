@@ -124,7 +124,8 @@ public final class CompanionMemory {
         vacant.remove(id);
         entries.put(id, new Entry(id, child ? Relation.CHILD : Relation.MATE, dependent, body.getUUID().equals(other.family().mother()), dimension(), other.position(), now(),
                 observation, -1, old == null ? -1 : old.coldUntil(), touching || old == null ? null : old.convoy(),
-                old == null ? -1 : old.announced(), -1, dependent && other.childhood().needsNewbornCare() ? now() : -1));
+                old == null ? -1 : old.announced(), touching || !local(old) ? -1 : old.edgeCall(),
+                dependent && other.childhood().needsNewbornCare() ? now() : -1));
     }
 
     private boolean attended(YukkuriEntity child) {
@@ -150,7 +151,7 @@ public final class CompanionMemory {
                 sound ? child.position() : old.lastPos(), now, sound ? Observation.sound() : old.observation(),
                 cue == Cue.LOST_CRY && sound ? now : -1, cue == Cue.COLD_CRY ? child.speechEnd() : old == null ? -1 : old.coldUntil(),
                 hull != null ? hull : old == null ? null : old.convoy(), hull != null ? now : old == null ? -1 : old.announced(),
-                cue == Cue.TETHER_CALL ? now : -1, old == null ? -1 : old.newbornCare()));
+                cue == Cue.TETHER_CALL ? now : local(old) ? old.edgeCall() : -1, old == null ? -1 : old.newbornCare()));
     }
 
     public void save(CompoundTag tag) {

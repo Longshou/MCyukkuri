@@ -88,11 +88,13 @@ public final class Headcount {
         episodes.remove(id);
     }
 
-    boolean edgeCall(UUID id) {
+    /** A watch may answer a remembered cue after the current activity. Later sightings never renew it. */
+    boolean edgeCall(UUID id, long after) {
         var m = memory();
         var e = m.entry(id);
-        return m.local(e) && !m.vacant(id) && e.edgeCall() >= 0
-                && now() - e.edgeCall() <= HeadcountMath.grace(body().life().personality().intelligence());
+        var p = body().life().personality();
+        return m.local(e) && !m.vacant(id) && HeadcountMath.edgeCallDue(now(), e.edgeCall(), after,
+                CompanionMath.retentionTicks(p.intelligence(), p.attachment()));
     }
 
     FamilySearchPolicy.Assessment assess(UUID id) {
@@ -107,7 +109,7 @@ public final class Headcount {
         return FamilySearchPolicy.assess(here ? e.observation() : CompanionMath.Observation.sound(),
                 here ? e.age(now()) : Long.MAX_VALUE, here ? body().distanceToSqr(e.lastPos()) : Double.MAX_VALUE,
                 m.current(id), m.vacant(id), HeadcountMath.grace(p.intelligence()),
-                CompanionMath.retentionTicks(p.intelligence(), p.attachment()), convoy, planned, edgeCall(id));
+                CompanionMath.retentionTicks(p.intelligence(), p.attachment()), convoy, planned, edgeCall(id, -1));
     }
 
     /** A witnessed need lasts through brief occlusion. Neither an unanswered call nor unloading renews it. */
