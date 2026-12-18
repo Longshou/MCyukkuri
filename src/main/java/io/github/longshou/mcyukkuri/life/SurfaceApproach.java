@@ -579,7 +579,9 @@ public final class SurfaceApproach {
      */
     public static Vec3 stand(YukkuriEntity actor,Vec3 destination){return outside(actor,destination,null);}
 
-    private static Vec3 outside(YukkuriEntity actor,Vec3 destination,AABB body){
+    private static Vec3 outside(YukkuriEntity actor,Vec3 destination,AABB body){return outside(actor,destination,null,body);}
+
+    private static Vec3 outside(YukkuriEntity actor,Vec3 destination,Entity other,AABB body){
         var boxes=new ArrayList<Detour.Box>();
         boolean remains=false;
         for(var solid:YukkuriGroundNavigation.obstacles(actor,new AABB(destination,destination).inflate(1),destination.y,true)){
@@ -592,13 +594,21 @@ public final class SurfaceApproach {
         if(exits.size()==1&&exits.get(0)[0]==destination.x&&exits.get(0)[1]==destination.z)return destination;
         var self=controller(actor);long now=actor.level().getGameTime();
         if(self.noStand!=null&&now<self.noStandUntil&&self.noStand.distanceToSqr(destination)<.0025)return null;
-        // cheap support first, a full route only for the best two supported exits
+        // Cheap support first; prefer an open side over one occupied by another living yukkuri (e.g., a mourner beside remains),
+        // falling back to an occupied side only when no open side is reachable.
+        var occupied=new ArrayList<Vec3>();
         int routed=0;
         for(var p:exits){
             var at=floor(actor,new Vec3(p[0],destination.y,p[1]));
             if(at==null)continue;
+            if(occupant(actor,at,other)!=null){occupied.add(at);continue;}
             if(plan(actor,at,body,true)!=null)return at;
-            if(++routed>=2)break;
+            if(++routed>=4)break;
+        }
+        int fallback=0;
+        for(var at:occupied){
+            if(plan(actor,at,body,true)!=null)return at;
+            if(++fallback>=2)break;
         }
         self.noStand=destination;self.noStandUntil=now+RETRY;
         return null;
@@ -623,8 +633,12 @@ public final class SurfaceApproach {
 
     /** The live body standing where {@code actor} would stand at {@code at} (same clearance as {@link #roomAt}, anywhere in the level), or null. */
     public static YukkuriEntity occupant(YukkuriEntity actor, Vec3 at) {
+        return occupant(actor, at, null);
+    }
+
+    private static YukkuriEntity occupant(YukkuriEntity actor, Vec3 at, Entity peer) {
         double clear = actor.getBbWidth() * .5;
-        return actor.level().getEntitiesOfClass(YukkuriEntity.class, new AABB(at, at).inflate(3), y -> y != actor && y.isAlive() && Math.abs(y.getY() - at.y) < 1
+        return actor.level().getEntitiesOfClass(YukkuriEntity.class, new AABB(at, at).inflate(3), y -> y != actor && y != peer && y.isAlive() && Math.abs(y.getY() - at.y) < 1
                 && y.position().subtract(at).horizontalDistance() < clear + y.getBbWidth() * .5 + .3).stream().findFirst().orElse(null);
     }
 
@@ -1078,16 +1092,16 @@ public final class SurfaceApproach {
         if(current.goal!=null&&now-current.hatsChecked>=HATS_CHECK){
             current.hatsChecked=now;
             long hats=hats(actor,destination);
-            if(hats!=current.hatsSig){
+            if(hats!=current.hatsSig||current.goal!=destination&&occupant(actor,current.goal,other)!=null){
                 var was=current.goal;
-                current.hatsSig=hats;current.goal=outside(actor,destination,body);
+                current.hatsSig=hats;current.goal=outside(actor,destination,other,body);
                 if(current.goal==null||current.goal.distanceToSqr(was)>1e-6){current.target=null;current.lastStep=null;}
             }
         }
         if(current.goal==null){
             if(current.result==Result.BLOCKED&&now<current.retryAt){stopInput(actor);return observed(actor,Result.BLOCKED);}
             current.hatsSig=hats(actor,destination);current.hatsChecked=now;
-            current.goal=outside(actor,destination,body);
+            current.goal=outside(actor,destination,other,body);
             if(current.goal==null)return blocked(actor,"under_hat");
             if (current.goal != destination) {
                 int suppressed = GameplayLog.admit(actor, "approach", "outside_hat", 200);

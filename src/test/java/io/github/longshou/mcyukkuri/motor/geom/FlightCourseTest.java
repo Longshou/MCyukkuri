@@ -111,4 +111,15 @@ class FlightCourseTest {
         assertEquals(Double.NEGATIVE_INFINITY, FlightCourse.landingAfter(32.95450, 64, 525.18513, 33.09297, 525.14621, 3, floor));
         assertEquals(64, FlightCourse.landingAfter(32.95450, 64, 525.18513, 32.95450, 525.14621, 3, floor));
     }
+
+    @Test void lateralPenEscapePastHundredDegreesClearsSourceWhileDeadEndOutscoresUnlessFiltered() {
+        // Standing at (-1, 2) relative to a corpse at (0, 0) near a west/south fence: the open pen lies east at (+8, +4).
+        var away = FlightCourse.awayUnit(-1, 2, 0, 0, 0);
+        assertFalse(FlightCourse.passesNearThreat(-1, 2, 8, 4, 0, 0, 3.8));
+        double openExit = FlightCourse.scoreCandidate(-1, 2, 8, 4, 0, 0, away);
+        double shortFenceStub = FlightCourse.scoreCandidate(-1, 2, -2, 4, 0, 0, away);
+        assertTrue(Double.isFinite(openExit));
+        // Without a minClear filter, the short stub against the fence outscores the wide-open escape across the pen.
+        assertTrue(shortFenceStub > openExit);
+    }
 }

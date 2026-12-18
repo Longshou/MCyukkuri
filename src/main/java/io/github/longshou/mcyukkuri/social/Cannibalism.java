@@ -582,7 +582,7 @@ public final class Cannibalism extends Goal {
                 double excess = smelt == null ? 0 : smelt.excess(entity.position());
                 double desire = smelt == null ? 1 : RemainsRot.desire(excess);
                 double clear = smelt == null ? 5 : RemainsRot.leaveDistance(smelt.tolerance(), smelt.progress(), desire);
-                var route = entity.status().reactions().threat().flight().retreatRoute(smellAt, clear + 2);
+                var route = entity.status().reactions().threat().flight().retreatClear(smellAt, clear, clear + 2);
                 boolean out = route != null && Vec3.atBottomCenterOf(route.getTarget()).distanceToSqr(smellAt) >= clear * clear;
                 var turnedDown = source == null ? null : refused;
                 if (smelt != null) GameplayLog.limited(entity, "cannibal", "avoid.decide", 100,
@@ -867,7 +867,7 @@ public final class Cannibalism extends Goal {
         stenchRefusedPeakExcess = peakExcess;
         int backoff = CannibalDrive.stenchBackoff(desire);
         double clear = stench == null ? 5 : RemainsRot.leaveDistance(stench.tolerance(), stench.progress(), desire);
-        var route = entity.status().reactions().threat().flight().retreatRoute(target.position(), clear + 2);
+        var route = entity.status().reactions().threat().flight().retreatClear(target.position(), clear, clear + 2);
         boolean out = route != null && Vec3.atBottomCenterOf(route.getTarget()).distanceToSqr(target.position()) >= clear * clear;
         boolean tearful = entity.life().personality().boldness() < 35 && desire >= .5;
         GameplayLog.event(entity, "cannibal", "carrion stench_retreat body={} distance={} excess={} desire={} score={} nutrition={} backoff={} route={}",

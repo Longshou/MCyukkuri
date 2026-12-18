@@ -30,7 +30,7 @@ final class StruckResponse implements MotorOwner {
     private double initialDistance;
     private RamPerson bump;
     private Vec3 mouth;
-    private long nextTaunt;
+    private long nextTaunt, tauntPauseUntil;
     /** The danger of a struck flight in progress, its start tick, and until when the body remembers that the lead held it back. */
     private LivingEntity fleeing;
     private long fleeStart, tetherUntil;
@@ -191,6 +191,7 @@ final class StruckResponse implements MotorOwner {
         start = body.level().getGameTime();
         until = start + HomeTactic.leadTicks(t);
         nextTaunt = start;
+        tauntPauseUntil = 0;
         body.setPanicTicks(0);
         var seal = body.status().reactions().threat().seal();
         boolean first = !seal.active() && seal.tryCommit(danger, DenSeal.Side.OUTSIDE);
@@ -212,11 +213,19 @@ final class StruckResponse implements MotorOwner {
         var threat = body.status().reactions().threat();
         if (threat.seal().committedOutside() && threat.seal().drive(actor)) return true;
         int clip = YukkuriAction.PUFF_TEARY.durationTicks();
-        if (now >= nextTaunt && body.distanceTo(actor) > HomeTactic.tauntGap(t)) {
-            SurfaceApproach.halt(body);
-            body.getLookControl().setLookAt(actor, 30, 30);
+        boolean spaced = body.distanceTo(actor) > HomeTactic.tauntGap(t);
+        if (now >= nextTaunt) {
             var home = body.habitat().shelter();
             var young = home == null ? List.<YukkuriEntity>of() : dependants(home);
+            if (spaced) {
+                SurfaceApproach.halt(body);
+                body.getLookControl().setLookAt(actor, 30, 30);
+                tauntPauseUntil = now + clip;
+            } else {
+                // Predator is already inside tauntGap: keep drawing it away rather than halting into its jaws,
+                // while still calling out and attempting to divert pursuit off the young.
+                threat.flight().lead(actor, mouth);
+            }
             Performances.play(body, "sad.lead_taunt", Facts.of(ReactionSpeech.leadTaunt(!young.isEmpty())));
             if (actor instanceof YukkuriEntity predator && predator.profile().dangerToYukkuri())
                 for (var child : young)
@@ -224,7 +233,7 @@ final class StruckResponse implements MotorOwner {
             GameplayLog.limited(body, "threat", "lead_taunt", 60, "lead away taunt distance={} attacker={}", () -> new Object[]{
                         body.distanceTo(actor), actor.getUUID()});
             nextTaunt = now + clip * 2L;
-        } else if (now >= nextTaunt - clip) threat.flight().lead(actor, mouth);
+        } else if (now >= tauntPauseUntil) threat.flight().lead(actor, mouth);
         return true;
     }
 
@@ -304,6 +313,7 @@ final class StruckResponse implements MotorOwner {
         stance = null;
         actor = null;
         bump = null;
+        tauntPauseUntil = 0;
     }
 
     /** Called only by the goal holding MOVE/LOOK, including its last tick. */
@@ -334,7 +344,7 @@ final class StruckResponse implements MotorOwner {
 
     YukkuriAction action() {
         if (stance == StruckStance.LEAD_AWAY) {
-            if (body.level().getGameTime() < nextTaunt - YukkuriAction.PUFF_TEARY.durationTicks()) return YukkuriAction.PUFF_TEARY;
+            if (body.level().getGameTime() < tauntPauseUntil) return YukkuriAction.PUFF_TEARY;
             return body.status().reactions().threat().flight().cornered(actor) ? YukkuriAction.TREMBLE : YukkuriAction.RUN;
         }
         return stance == StruckStance.FREEZE && body.level().getGameTime() - start >= YukkuriAction.BRACE.durationTicks()
