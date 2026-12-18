@@ -19,14 +19,6 @@
       "unverified": true
     },
     {
-      "id": "5",
-      "scene": "pred_nest_feeding",
-      "signature": "missing /.*(?:feed portion from prey|feed mash prepared|feed handed to meal)",
-      "todo": "pred_nest_feeding：主线冒烟失败，育雏喂食链没走完；母亲站在 2×2 巢里 801 tick 不放下猎物，父油把幼猎物杀了（deliver() 的放下点按 1×1 巢写的；12-07 登记的原因是戏弄把小猎物弄死，两者是否同一问题未核；与捕食种巢包相邻）。",
-      "since": null,
-      "unverified": true
-    },
-    {
       "id": "6",
       "scene": "birth_hat_own",
       "signature": "\\bLOOP=fail\\b",

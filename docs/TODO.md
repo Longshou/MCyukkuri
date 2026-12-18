@@ -41,7 +41,7 @@
 
 ### 捕食种
 
-- 树冠住处与初飞（PT-02／PT-05 `pred_birth`、`pred_family_night`、`pred_spawn_nest`、`pred_build_nest`）：复测失败（`pred_fledging` 12-16、`pred_fall_tend` 12-17 录像通过）。12-08 美术遗留：「主角这个种族的刘海和身体好像不搭，主要是刘海边缘像是没有贴合身体好像」。边界：`pred_spawn_nest` 仍 1 格选址（待 P2 `CanopySite`）；`pred_build_nest` 偶发 1/4。修法（wp-pred-nest-care，e26685159）：飞不回巢的幼体安抚平复后由亲油经共享 `Grab`/`ParentCarry.HOLDS` 叼回枝巢，`CanopySite` 留出帽檐高度 → `pred_fall_tend` 录像通过。
+- 树冠住处与初飞（PT-02／PT-05 `pred_birth`、`pred_family_night`、`pred_spawn_nest`、`pred_build_nest`）：复测失败（`pred_fledging` 12-16、`pred_fall_tend` 12-17 录像通过）。12-08 美术遗留：「主角这个种族的刘海和身体好像不搭，主要是刘海边缘像是没有贴合身体好像」。修法（wp-pred-nest-care，e26685159）：飞不回巢的幼体安抚平复后由亲油经共享 `Grab`/`ParentCarry.HOLDS` 叼回枝巢，`CanopySite` 留出帽檐高度 → `pred_fall_tend` 录像通过。修法（wp-pred-nest-deliver）：`CanopySite` 与 `NestDoorway.openPerimeter2x2`/`LifeHome.entrance` 统一 2×2 枝巢选址与入口，`PredatorLife` 带回猎物放下/贴尸取材/拒绝回落与 `CanopyMeeting`/`CareApproach`/`FamilyFeedingContact` 育雏喂食站位改按 2×2 巢台几何计算，补齐林地场地与 `pred_build_nest` 双格树棚与体力节奏 → `pred_spawn_nest` 3/3、`pred_build_nest` 3/3、`pred_nest_feeding` 3/3、`pred_birth`/`pred_family_night`/`pred_fall_tend` 全通过。
 
 - 栖枝选址不算帽子净空（`pred_family_night`、`pred_build_nest`）：已接入待试玩。12-16 审查发现：选址 `CanopySite.java:52–53` 只按身体高度找空间，最终占用 `BedContainer.java:98` 连帽子一起算，树冠低一格盖满巢台时，捕食种选中的栖枝会被拒（`no_supported_body_space`）。场景已留出净空，自然世界仍可能发生；修法应让选址与占用用同一高度。修法（wp-pred-nest-care，521b2c2944）：`CanopySite.inspect` 与 `clearBody` 改用与 `BedContainer` 同源的 `HeadTop.height(body)`（经 `CanopySite.headroomBox`），选址、初生清叶与净空检查均计入帽子高度。
 

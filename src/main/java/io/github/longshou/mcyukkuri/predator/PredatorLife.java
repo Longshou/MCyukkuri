@@ -200,8 +200,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     private final Set<BlockPos> refusedStands = new HashSet<>();
     private record DropKey(Direction dir, int slot, boolean interior) {}
     private static final int REFUSED_DROP_TICKS = 200;
-    /** Temporarily refused delivery (side, slot, interior) spots so fallback advances without permanent exhaustion. */
-    private final DeadlineMap<DropKey> refusedDrops = new DeadlineMap<>();
+    /** Last refusal tick per delivery (side, slot, interior) spot: untried spots are always tried before expired refusals. */
+    private final Map<DropKey, Long> refusedDrops = new HashMap<>();
     private DropKey activeDrop;
     private int dropTicks;
     private BlockPos lastDryStand;
@@ -1985,14 +1985,23 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             }
         }
         long now = level().getGameTime();
-        for (var spot : spots) {
-            if (refusedDrops.active(spot.key(), now)) continue;
+        // Always exhaust every untried candidate before retrying an expired refusal, and retry expired refusals oldest-first
+        // so earlier expirations can never starve untried spots or preempt an active fallback.
+        var ordered = new ArrayList<DropSpot>(spots.size());
+        for (var spot : spots) if (!refusedDrops.containsKey(spot.key())) ordered.add(spot);
+        spots.stream().filter(spot -> {
+                    Long at = refusedDrops.get(spot.key());
+                    return at != null && now - at >= REFUSED_DROP_TICKS;
+                })
+                .sorted(Comparator.comparingLong(spot -> refusedDrops.get(spot.key())))
+                .forEach(ordered::add);
+        for (var spot : ordered) {
             var feet = spot.feet();
             var at = spot.at();
             if (!canReleaseFrom(feet, at, preyWidth, preyHeight, mouthOffset)) continue;
             if (!spot.key().equals(activeDrop)) { activeDrop = spot.key(); dropTicks = 0; }
             else if (++dropTicks > 160) {
-                refusedDrops.put(spot.key(), now + REFUSED_DROP_TICKS);
+                refusedDrops.put(spot.key(), now);
                 activeDrop = null; dropTicks = 0;
                 continue;
             }
@@ -2013,7 +2022,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 stop();
                 return;
             }
-            refusedDrops.put(spot.key(), now + REFUSED_DROP_TICKS);
+            refusedDrops.put(spot.key(), now);
             activeDrop = null; dropTicks = 0;
         }
         stop();
@@ -2614,7 +2623,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             } else stop();
         }
         else if (task == Task.DELIVER && activeDrop != null) {
-            refusedDrops.put(activeDrop, level().getGameTime() + REFUSED_DROP_TICKS);
+            refusedDrops.put(activeDrop, level().getGameTime());
             activeDrop = null;
             dropTicks = 0;
             animal.getNavigation().stop();
