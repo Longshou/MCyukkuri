@@ -258,7 +258,8 @@ public final class Kindness {
         for (var target : level().getEntitiesOfClass(YukkuriEntity.class, giver.getBoundingBox().inflate(8), p -> p != giver)) {
             if (invitedBy(target) && Senses.sees(giver, target) && accepts(target, Act.COMPANY))
                 options.add(offer(Act.RECEIVE, target));
-            if (!helping || !peer(target)) continue;
+            // Chewing is visible. Wait for the bite to finish before asking the child about adoption.
+            if (!helping || !peer(target) || target.life().mealTicks() > 0) continue;
             if (giver.family().canAdopt(target) && !hungry(target)) options.add(offer(Act.ADOPT, target));
             if (hungry(target) && giver.component(YukkuriComponents.MOUTH).freeForExternalWork() && source(target) != null)
                 options.add(offer(Act.BITE, target));

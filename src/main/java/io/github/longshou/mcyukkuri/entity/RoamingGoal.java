@@ -176,7 +176,7 @@ public final class RoamingGoal extends Goal {
 
     public boolean begin(Desire choice) {
         if (!plan(choice)) return false;
-        depart();
+        depart("growth".equals(choice.intentId()));
         return true;
     }
 
@@ -511,15 +511,15 @@ public final class RoamingGoal extends Goal {
     }
 
     @Override public void start() {
-        if (plan(null)) depart();
+        if (plan(null)) depart(false);
     }
 
-    private void depart() {
+    private void depart(boolean growth) {
         active = true; result = "outbound";
         progressPosition = animal.position(); detour = null; stuckTicks = detourTicks = 0;
         if (plaza != null) GameplayLog.event(animal, "badge", "plaza {} origin={} stand={} grade={}", browsing ? "ring_walk" : "walk",
                 origin.toShortString(), destination.toShortString(), animal.pet().humanRank());
-        if (!animal.life().navigate(destination,1,false)) result = "path_failed";
+        if (!growth && !animal.life().navigate(destination,1,false)) result = "path_failed";
     }
     @Override public boolean requiresUpdateEveryTick() { return true; }
     private boolean insideYard(Vec3 point) {
@@ -570,6 +570,16 @@ public final class RoamingGoal extends Goal {
                 yard = null;
                 yardChoice = null;
             }
+        }
+        var key = animal.drive().activeKey();
+        if (key != null && key.intentId().equals("growth")) {
+            // Clearance was checked at the centre of this stand. Vanilla's wider arrival radius can leave the body wedged.
+            var move = SurfaceApproach.walkResult(animal, Vec3.atBottomCenterOf(destination), null, 1);
+            if (move == SurfaceApproach.Result.ARRIVED || move == SurfaceApproach.Result.BLOCKED) {
+                result = move == SurfaceApproach.Result.ARRIVED ? "arrived" : "blocked";
+                active = false;
+            }
+            return;
         }
         if (elapsed % 20 == 0) {
             stuckTicks = animal.position().distanceToSqr(progressPosition) < .04 ? stuckTicks + 20 : 0;
@@ -650,7 +660,7 @@ public final class RoamingGoal extends Goal {
             // (WildLookAroundGoal) never gets a turn between strolls that can run up to 600 ticks.
             nextWalk = Math.max(nextWalk, animal.level().getGameTime() + restTicks());
         }
-        active = false; playground = null; leash = null; animal.getNavigation().stop();
+        active = false; playground = null; leash = null; SurfaceApproach.halt(animal);
     }
     /** How long a body rests once a stroll ends before the next one may start (ticks): timid bodies, who already
      *  scan around more often (VigilanceMath.idleInterval), rest a touch longer, leaving more of the gap idle. */

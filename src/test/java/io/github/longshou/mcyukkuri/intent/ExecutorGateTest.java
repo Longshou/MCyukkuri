@@ -58,10 +58,27 @@ class ExecutorGateTest {
         return Desire.offer(domain, id, target, desire, 0, tier, world, () -> id);
     }
 
+    private static ExecutorGate.Port<Stub> port(Chooser<Stub> chooser, AtomicLong clock, AtomicBoolean busy) {
+        return new ExecutorGate.Port<>() {
+            @Override public boolean selected(Stub e) { return chooser.selected(e, now(), 0); }
+            @Override public boolean continues(Stub e) { return chooser.continues(e, now(), 0, motorBusy()); }
+            @Override public String shouldRelease(Stub e) { return chooser.shouldRelease(e, now(), 0, motorBusy()); }
+            @Override public String releaseReason(Stub e) { return chooser.releaseReason(e); }
+            @Override public Chooser.Offer<Stub> nextToStart(Stub e) { return chooser.nextToStart(e, now(), 0); }
+            @Override public void commit(Stub e, Chooser.Offer<Stub> offer) { chooser.commit(e, offer); }
+            @Override public void released(Stub e) { chooser.released(e); }
+            @Override public void failed(Stub e) { chooser.failed(e, now()); }
+            @Override public void urgent() { chooser.urgent(); }
+            @Override public boolean motorBusy() { return busy.get(); }
+            @Override public long now() { return clock.get(); }
+            @Override public Chooser.Offer<Stub> held() { return chooser.held(); }
+        };
+    }
+
     private static Chooser<Stub> wire(AtomicLong clock, AtomicBoolean motorBusy, Stub... stubs) {
         var chooser = new Chooser<Stub>(s -> s.offers, (d, id) -> 1.0, s -> s.commitment, s -> s.valid, s -> s.busy, null);
         chooser.bind(List.of(stubs));
-        var port = ExecutorGate.Port.of(chooser, clock::get, () -> 0, motorBusy::get);
+        var port = port(chooser, clock, motorBusy);
         for (var s : stubs) s.attach(port);
         return chooser;
     }
@@ -146,6 +163,30 @@ class ExecutorGateTest {
     }
 
     @Test
+    void deferredDailyStartWaitsForFullPassAndThenYieldsToVanillaOrder() {
+        var clock = new AtomicLong(100);
+        var daily = new Stub("daily");
+        var chooser = wire(clock, new AtomicBoolean(false), daily);
+        daily.offers = List.of(offer("daily", "sing", null, 30, Tier.ORDINARY, () -> "w"));
+        daily.canCommit = false;
+        assertTrue(daily.gate.canUse(true));
+        daily.gate.start();
+        daily.gate.tick(true);
+        daily.canCommit = true;
+        clock.incrementAndGet();
+        daily.gate.tick(true);
+        assertTrue(daily.log.isEmpty(), "an update-only tick cannot acquire a new choice");
+        clock.incrementAndGet();
+        assertTrue(daily.gate.canContinueToUse(true));
+        daily.gate.tick(true);
+        assertTrue(daily.gate.committed());
+        assertTrue(daily.gate.isInterruptable(true), "ordinary leisure yields its flags to an accepted order");
+        daily.gate.stop();
+        assertNull(chooser.held());
+        assertEquals(List.of("begin:daily:sing", "tick", "end:goal_stop"), daily.log);
+    }
+
+    @Test
     void crossExecutorSwitchReleasesInCleanupAndAdmitsWinnerSamePass() {
         var clock = new AtomicLong(100);
         var motorBusy = new AtomicBoolean(false);
@@ -214,7 +255,7 @@ class ExecutorGateTest {
             return s.active ? List.of() : List.of(offer("kindness", "company", "weak", 55, Tier.ORDINARY, () -> world[0]));
         }, (d, id) -> 1.0, s -> s.commitment, s -> s.valid, s -> s.busy, null);
         chooser.bind(List.of(kind));
-        kind.attach(ExecutorGate.Port.of(chooser, clock::get, () -> 0, motorBusy::get));
+        kind.attach(port(chooser, clock, motorBusy));
 
         assertTrue(kind.gate.canUse(true));
         kind.gate.start();

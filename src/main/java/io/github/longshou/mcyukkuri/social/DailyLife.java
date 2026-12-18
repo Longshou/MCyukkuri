@@ -131,6 +131,8 @@ public final class DailyLife {
     private static final int APPROACH_SLACK = 200;
     private int affection = 20, boredom = 20, clock, cooldown;
     private int nuzzles, songs, exercises;
+    /** Diagnostic for the next invitation after leaving a doll. No peer is reserved by the interruption. */
+    private int interruptedDollContact = -1;
     private final Map<UUID, Integer> invitations = new HashMap<>();
     /** Seated where only its domain can dance (DomainHooks.seatedLeisure): an owner's show-rump asking for the dance until it is
      *  answered or lapses. Not saved: a reload asks again. */
@@ -211,7 +213,7 @@ public final class DailyLife {
                     && !entity.isCommandPlaying())
                 entity.mind().perform("droop", 80);
         }
-        if (active() && session.companion instanceof PlacedDollEntity && now % 20 == 0) entity.drive().urgent();
+        if (active() && session.playerInvited && !valid()) stop();
     }
 
     /** First-hand observer tracking of comfort-family homecomings (never reads another body's private return stamp). */
@@ -401,6 +403,10 @@ public final class DailyLife {
     }
     private void start(Kind kind, Entity companion, boolean welcome, boolean playerInvited) {
         session = new Session(entity, companion, kind, welcome, playerInvited); cooldown = 600;
+        if (interruptedDollContact >= 0 && kind == Kind.NUZZLE && companion instanceof YukkuriEntity peer)
+            GameplayLog.event(entity, "daily", "doll comfort interrupted friend={} contactTicks={} affectionNeed={} handedOver=true",
+                    peer.getUUID(), interruptedDollContact, affection);
+        interruptedDollContact = -1;
         if (companion != null && !(companion instanceof PlacedDollEntity)) entity.life().personality().protectRelation(companion.getUUID());
         if (companion instanceof YukkuriEntity peer) {
             invitations.put(peer.getUUID(), 600);
@@ -673,14 +679,10 @@ public final class DailyLife {
     /** Steps committed daily work inside {@link ExecutorGate}. */
     public ExecutorGate.Step tickStep() {
         if (active() && session.companion instanceof PlacedDollEntity && level().getGameTime() % 20 == 0) {
-            var friend = eligiblePeer();
-            if (friend != null) {
-                int contacts = session.contactTicks();
+            if (eligiblePeer() != null) {
+                interruptedDollContact = session.contactTicks();
                 stop();
                 cooldown = 0;
-                entity.drive().urgent();
-                GameplayLog.event(entity, "daily", "doll comfort interrupted friend={} contactTicks={} affectionNeed={} handedOver={}",
-                        friend.getUUID(), contacts, affection, false);
                 return ExecutorGate.Step.DONE;
             }
         }

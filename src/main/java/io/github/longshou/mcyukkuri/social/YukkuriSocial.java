@@ -1439,8 +1439,13 @@ public final class YukkuriSocial implements MotorOwner {
         return clear;
     }
     // ==== stop ====
+    /** Only the releasing MOVE executor owns the route. A remote cancellation just withdraws the activity. */
+    public void endFromGoal() {
+        stop();
+        SurfaceApproach.halt(entity);
+    }
+
     public void stop() {
-        boolean ownsRoute = active() && (!peerTask() || entity.moveOwner() == entity.drive().activeGoal());
         entity.motor().cancel(this,"social_stop");
         // The goal's own end reaches here once the approach time is spent: a crowder that never got to its housemate sulks in view.
         if (task == Task.PEER && "crowd".equals(greetWhy) && !greeted && !retreat && target != null && elapsed >= duration) crowdGaveUp("time_spent");
@@ -1467,6 +1472,5 @@ public final class YukkuriSocial implements MotorOwner {
         welcomePhase = ContactPhase.APPROACH;
         toyPushWait = toyUnreachable = toyOutOfSight = 0;
         triedStands.clear();
-        if (entity.moveOwner() != null && ownsRoute) entity.getNavigation().stop();
     }
 }

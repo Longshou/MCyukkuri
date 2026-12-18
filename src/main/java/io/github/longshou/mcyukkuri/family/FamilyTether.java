@@ -79,7 +79,7 @@ final class FamilyTether {
     private final FamilyLife o;
     /** The caregiver the young currently orbits (transient); null: the home holds it. */
     private UUID leashParent;
-    /** The body resolved as the current anchor during {@link #anchor()}, null for the nest. */
+    /** The body last resolved on the young's own clock, null for the nest. */
     private YukkuriEntity anchorActor;
     /** Caregivers this young already watched leave on their current outing (transient, cleared once they are back). */
     private final Set<UUID> seenLeaving = new HashSet<>(2);
@@ -98,9 +98,11 @@ final class FamilyTether {
     private YukkuriEntity entity() { return o.entity(); }
 
     /** Where this young's idle wandering is held and how wide its comfort band is, or null when it may roam as it likes. */
-    Leash leash() {
+    Leash leash() { return leash(false); }
+
+    private Leash leash(boolean remember) {
         if (!dependent()) return null;
-        var anchor = anchor();
+        var anchor = anchor(remember);
         if (anchor == null) return null;
         var band = band(entity());
         return new Leash(anchor, band.near(), band.far());
@@ -136,19 +138,19 @@ final class FamilyTether {
 
     /** The family anchor: the caregiver that is out and awake, else the nest, else the caregiver at home, else the spot where the young
      *  watched its parent leave (pinned there, it does not follow her hat). */
-    private BlockPos anchor() {
-        anchorActor = presentCaregiver();
-        if (anchorActor != null) {
-            leashParent = anchorActor.getUUID();
-            return anchorActor.blockPosition();
+    private BlockPos anchor(boolean remember) {
+        var parent = presentCaregiver();
+        if (remember) {
+            anchorActor = parent;
+            leashParent = parent == null ? null : parent.getUUID();
         }
-        leashParent = null;
-        // one she told to wait holds the spot she gave it, not the nest: waiting is not roaming home
+        if (parent != null) return parent.blockPosition();
         if (toldToStay()) return wait.spot;
         var nest = entity().family().nestStand();
         if (nest != null) return nest;
-        anchorActor = homeCaregiver();
-        if (anchorActor != null) return anchorActor.blockPosition();
+        var atHome = homeCaregiver();
+        if (remember) anchorActor = atHome;
+        if (atHome != null) return atHome.blockPosition();
         return holding() ? wait.spot : null;
     }
 
@@ -275,7 +277,6 @@ final class FamilyTether {
             if (e.family().expectsCare(leashParent) && o.level().getEntity(leashParent) instanceof YukkuriEntity kept
                     && kept.isAlive() && e.life().canRecognize(kept) && !exiledCaregiver(e, kept)
                     && present(kept) && e.distanceToSqr(kept) <= KEEP * KEEP) return kept;
-            leashParent = null;
         }
         YukkuriEntity best = null;
         double nearest = TAKE * TAKE;
@@ -331,7 +332,7 @@ final class FamilyTether {
         watchDeparture();
         seenLeaving.removeIf(id -> !(o.level().getEntity(id) instanceof YukkuriEntity parent) || !parent.isAlive() || !awayAlone(parent));
         if (e.isPassenger() || e.life().isSleeping() || e.isPanicking()) return;
-        var leash = leash();
+        var leash = leash(true);
         if (leash == null) return;
         var center = Vec3.atBottomCenterOf(leash.anchor());
         double away = Math.sqrt(e.distanceToSqr(center));

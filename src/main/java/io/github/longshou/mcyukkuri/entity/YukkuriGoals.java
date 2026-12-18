@@ -590,7 +590,7 @@ final class YukkuriGoals {
         @Override public boolean stillValid() { return owner.social().peerTask() && owner.social().canContinue(); }
         @Override public Commitment commitment() { return owner.social().greeting() ? Commitment.HARD : Commitment.NONE; }
         @Override public Step advance() { return owner.social().stepPeer(); }
-        @Override public void end(String reason) { if (owner.social().peerTask()) owner.social().stop(); }
+        @Override public void end(String reason) { owner.social().endFromGoal(); }
     }
 
     private final class KindnessGoal extends LandExecutor {
@@ -620,7 +620,7 @@ final class YukkuriGoals {
         @Override public boolean isInterruptable() { return BehaviorContinuity.emergency(owner); }
         @Override public boolean requiresUpdateEveryTick() { return true; }
         @Override public void tick() { owner.social().tickGoal(); }
-        @Override public void stop() { owner.social().stop(); }
+        @Override public void stop() { owner.social().endFromGoal(); }
     }
     private final class SocialGoal extends Goal {
         @Override public boolean isInterruptable() {
@@ -632,7 +632,7 @@ final class YukkuriGoals {
         @Override public boolean canContinueToUse() { return owner.social().canContinue(); }
         @Override public boolean requiresUpdateEveryTick() { return true; }
         @Override public void tick() { owner.social().tickGoal(); }
-        @Override public void stop() { owner.social().stop(); }
+        @Override public void stop() { owner.social().endFromGoal(); }
     }
     /** In water the body works its way out through one EscapeWater run per fall; exhaustion does not renew its attempts within the fall
      *  (a finished run is dropped only once the body stops struggling, so the next fall gets its own).
