@@ -113,7 +113,9 @@ def contact_gate(root, model, name, tolerance):
     # The exporter's own support set: the physical support parts plus the painted texels of the rump and rear marks.
     folded = []
     if name in ('supine_slide', 'supine_struggle', 'supine_getup'):
-        folded = [tr for tr in clip['tracks'] if data['bones'][tr['bone']]['name'].startswith(('chen_tail_', 'predator_wing_'))]
+        folded = [tr for tr in clip['tracks']
+                  if data['bones'][tr['bone']]['name'].startswith(('chen_tail_', 'predator_wing_', 'bow_'))
+                  or data['bones'][tr['bone']]['name'] == 'hat_follow']
     points = runpy.run_path(str(root/'standards/yukkuri-library/motions/variants/contact-safe/author.py'))['support_points'](mesh, folded)
     return check_contact(name, model, points, data['bones'][r]['pivot'], clip, r, tolerance)
 
