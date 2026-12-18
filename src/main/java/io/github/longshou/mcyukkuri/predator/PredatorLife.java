@@ -124,7 +124,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     /** Prowl: spots within 8 blocks (the reach of one look around), walked at the pace of a walk to carcass, with a full look_around scan at each. */
     private static final int PROWL_RADIUS = 8;
     private static final double PROWL_SPEED = .85;
-    private static int prowlLookTicks() { return ClipMarkers.of(Behaviors.WILD_LOOK_AROUND).length(); }
+    private static int prowlLookTicks() { return YukkuriAction.LOOK_AROUND.durationTicks(); }
     public enum Order { NATURAL, PEACEFUL, HUNT, RETURN }
     /** One attack run: climb above the target, stoop onto it, pull away, circle back (project design, after the Phantom's swoop). */
     enum Pass { APPROACH, STOOP, WITHDRAW }

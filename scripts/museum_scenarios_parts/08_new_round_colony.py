@@ -967,7 +967,7 @@ add('sacrifice_carry', 'weather', '亲油带着赤油转移', '亲油带着赤�
 _HIDE_GRASS = [box(-19, 0, -8, -3, 0, 8, 'minecraft:fern')]
 _hide_parent = uid('sacrifice_hide', 'parent')
 add('sacrifice_hide', 'weather', '亲油带赤油躲进草丛', '亲油带赤油躲进草丛',
-    '和“亲油带着赤油转移”同一家、同一只捕食种，但蕾米莉亚从 15 格外扑来，赤油在亲油身后，西边紧邻一大片蕨草丛。亲油一看见它就喊警报、含起赤油钻进蕨丛深处放下，母子低伏不动，赶在它到来之前躲好。捕食种追丢后落地到最后目击处附近搜寻。赤油藏得深，约 1 格内才会被发现，静伏的亲油却在约 4.8 格内就会被看见。捕食种可能搜完离开，也可能转追亲油，扑下时还可能因遮蔽而扑空。没被发现时，亲油只要还看得见或刚看见捕食种就一直躲着（耐心用完就按数值再带孩子往深处走），捕食种离开她的感知后才起身，惊吓过了高峰才说“安全了”。孩子丢下母亲独自留在草里时也不乱走，要等亲油回来。读 [predator] prey selected（赤油在草里时从未被选中）、search begun／given up、carry flight refuge kind=cover、hide begun 与 bound end（danger_gone／found／hid_out）、[threat] family alarm settled',
+    '和“亲油带着赤油转移”同一家、同一只捕食种，但蕾米莉亚从 15 格外扑来，赤油在亲油身后，西边紧邻一大片蕨草丛。亲油一看见它就喊警报、含起赤油钻进蕨丛深处放下，母子深伏发抖并谨慎探头张望，赶在它到来之前躲好。捕食种追丢后先在最后目击处低空盘旋扫视搜寻，体力降到猎线后再落地慢步张望巡游。赤油藏得深，约 1 格内才会被发现，静伏的亲油却在约 4.8 格内就会被看见。捕食种可能搜完离开，也可能转追亲油，扑下时还可能因遮蔽而扑空。没被发现时，亲油只要还看得见或刚看见捕食种就一直躲着（耐心用完就按数值再带孩子往深处走），捕食种离开她的感知后才起身，惊吓过了高峰才说“安全了”。孩子丢下母亲独自留在草里时也不乱走，要等亲油回来。读 [predator] prey selected（赤油在草里时从未被选中）、aerial search begun／search begun／given up、carry flight refuge kind=cover、hide begun 与 bound end（danger_gone／found／hid_out）、[threat] family alarm settled',
     '开场接抱后躲进草丛，观察捕食种会不会发现亲油，以及母子何时解除警报', [
         *_HIDE_GRASS,
         yk('reimu', 0, 0, 'parent', uuid=_hide_parent, yaw=-90, lead=True, label='亲油', boldness=40, attachment=90, intelligence=90, self_control=70, **pair_ready()),
