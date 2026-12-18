@@ -29,14 +29,14 @@ public final class FamilySearchPolicy {
     }
 
     static Assessment assess(Observation observed, long age, double distanceSq, boolean current, boolean vacant,
-                             int grace, long retention, boolean convoy, boolean intentional) {
+                             int grace, long retention, boolean convoy, boolean intentional, boolean edgeCall) {
         boolean contact = current && observed.mode() == Mode.CONTACT;
         boolean glass = current && observed.mode() == Mode.GLASS;
         boolean visual = observed.mode() != Mode.HEARD;
         boolean recent = visual && !vacant && age <= grace;
         boolean trusted = !vacant && age < retention;
         boolean side = contact || distanceSq <= observed.side() * observed.side() && (current || recent);
-        boolean company = contact || current && distanceSq <= 64 || intentional || convoy
+        boolean company = contact || (current || edgeCall) && distanceSq <= 64 || intentional || convoy
                 || trusted && (observed.attended() || observed.home() || observed.landed())
                 || recent && observed.riding();
         boolean remembered = recent && distanceSq <= 64;

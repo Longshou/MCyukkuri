@@ -83,7 +83,7 @@ final class FamilyTether {
     private YukkuriEntity anchorActor;
     /** Caregivers this young already watched leave on their current outing (transient, cleared once they are back). */
     private final Set<UUID> seenLeaving = new HashSet<>(2);
-    private long nextGlance, nextHop, nextLine, nextDeparture, nextWatch, nextWaitLook, nextWaitCall;
+    private long nextGlance, nextHop, nextLine, nextDeparture, nextWatch, watchUntil, nextWaitLook, nextWaitCall;
     private boolean hopping;
     /** The parent this young watched leave (transient), or null. */
     private Wait wait;
@@ -470,6 +470,8 @@ final class FamilyTether {
         nextWatch = now + WATCH + e.getRandom().nextInt(WATCH);
         double watchful = .6 * traits.caring() + .4 * traits.patient();
         if (e.getRandom().nextDouble() >= watchful) return null;
+        // A round starts at her next speaking turn. Subsequent interruptions cannot extend this deadline.
+        watchUntil = o.call().beckonReady() + WATCH_ROUND;
         var point = o.headcount().memory().entry(child.getUUID());
         GameplayLog.event(e, "family", "tether watch child={} distance={} watchfulness={}",
                 child.getUUID(), round(e.position().distanceTo(point.lastPos())), String.format(Locale.ROOT, "%.2f", watchful));
@@ -480,11 +482,9 @@ final class FamilyTether {
     private YukkuriEntity driftingChild() {
         var e = entity();
         var memory = o.headcount().memory();
-        long now = o.level().getGameTime();
-        int grace = HeadcountMath.grace(e.life().personality().intelligence());
         for (var id : o.headcount().roster()) {
             var seen = memory.entry(id);
-            if (seen.edgeCall() >= 0 && now - seen.edgeCall() <= grace && memory.local(seen) && !memory.vacant(id)
+            if (o.headcount().edgeCall(id)
                     && e.distanceToSqr(seen.lastPos()) <= square(KEEP)
                     && o.level().getEntity(id) instanceof YukkuriEntity child) return child;
         }
@@ -498,14 +498,12 @@ final class FamilyTether {
 
     /** The intent may finish its call toward the remembered point after the child moves out of view. */
     boolean watchContinues(YukkuriEntity child) {
-        if (child == null) return false;
+        if (child == null || o.level().getGameTime() >= watchUntil) return false;
         var id = child.getUUID();
         var memory = o.headcount().memory();
         return o.headcount().searchingAllowed(id) && memory.local(memory.entry(id))
                 && (!memory.current(id) || !child.isPanicking() && child.family().tether().anchoredOn(entity()));
     }
-
-    static int watchRound() { return WATCH_ROUND; }
 
     private static double square(double value) { return value * value; }
 

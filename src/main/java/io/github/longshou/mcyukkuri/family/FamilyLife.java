@@ -2009,7 +2009,7 @@ public final class FamilyLife {
         if(urgentNeed()&&!courtship.finishingContact())return false;
         if(task==Task.ABSENCE)return absence().active();
         if(task==Task.WATCH_HOME)return watch.active()&&!hasExecutableChildCare();
-        if(task==Task.WATCH_CHILD)return taskTicks<FamilyTether.watchRound()&&tether.watchContinues(target);
+        if(task==Task.WATCH_CHILD)return tether.watchContinues(target);
         if(task==Task.WATCH_LEAVE)return tether.watchLeaveContinues(target,taskTicks);
         if(task==Task.COURT&&(courtship.receiverInterrupted()||!courtship.stillWanted()))return false;
         if(task==Task.RECEIVE_COURT&&!courtship.canReceive())return false;

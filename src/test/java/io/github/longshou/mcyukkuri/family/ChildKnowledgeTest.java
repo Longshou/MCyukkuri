@@ -13,7 +13,7 @@ class ChildKnowledgeTest {
     private static final Observation BANK = new Observation(Mode.CLEAR, 3.5, true, true, false, false, false, true, .2f);
 
     private static FamilySearchPolicy.Assessment assess(Observation point, long age, double distance, boolean visible) {
-        return FamilySearchPolicy.assess(point, age, distance * distance, visible, false, 100, 400, false, false);
+        return FamilySearchPolicy.assess(point, age, distance * distance, visible, false, 100, 400, false, false, false);
     }
 
     @Test void observerMovementChangesDistanceButHiddenChildMovementAndQueryOrderDoNot() {
@@ -28,7 +28,7 @@ class ChildKnowledgeTest {
         assertTrue(after.counted());
         assertEquals(before, after);
         assertFalse(assess(point, 20, 9, false).settled());
-        assertFalse(FamilySearchPolicy.assess(point, 20, 9, false, true, 100, 400, false, false).counted());
+        assertFalse(FamilySearchPolicy.assess(point, 20, 9, false, true, 100, 400, false, false, false).counted());
     }
 
     @Test void captainWitnessesLandingWhileRidingButCannotGreetFromAcrossTheWater() {
@@ -62,6 +62,14 @@ class ChildKnowledgeTest {
         assertFalse(call.accepts(call, 251));
         assertFalse(call.accepts(new FamilyCall(parent, child, 95, 125, 250, FamilyCall.Kind.BECKON), 220));
         assertFalse(call.accepts(new FamilyCall(UUID.randomUUID(), child, 100, 125, 250, FamilyCall.Kind.BECKON), 220));
+    }
+
+    @Test void hearingTheTetherCallNearbyInvitesAWatchWithoutStartingALostChildSearch() {
+        var edge = FamilySearchPolicy.assess(Observation.sound(), 0, 25, false, false, 100, 400, false, false, true);
+        assertTrue(edge.settled());
+        assertFalse(edge.counted());
+        assertFalse(edge.visible());
+        assertFalse(assess(Observation.sound(), 0, 5, false).settled());
     }
 
     @Test void glassAnswerWaitsForBothTheCallAndTheChildsOwnSpeechGap() {

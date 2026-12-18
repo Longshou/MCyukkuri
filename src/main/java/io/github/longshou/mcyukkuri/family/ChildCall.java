@@ -189,12 +189,14 @@ final class ChildCall {
         nextCall = 0;
     }
 
+    long beckonReady() { return nextSpeech("addr_child"); }
+
     boolean tickBeckon(UUID child) {
         var e = o.entity();
         long now = o.level().getGameTime();
         if (phase == Phase.NONE) {
             if (now < nextCall || rounds >= rounds(e)) return false;
-            if (nextSpeech("addr_child") > now) return true;
+            if (beckonReady() > now) return true;
             rounds++;
             phase = Phase.CALL;
             beckon = true;
@@ -259,7 +261,7 @@ final class ChildCall {
         long now = o.level().getGameTime();
         if (phase == Phase.NONE) {
             if (!child.equals(called)) { called = child; rounds = 0; nextCall = 0; }
-            if (visible || now < nextCall || rounds >= rounds(e) || !e.onGround() || e.hasReaction()) return false;
+            if (visible || now < nextCall || rounds >= rounds(e) || !e.onGround() || e.hasReaction() || nextSpeech("wait_family") > now) return false;
             rounds++;
             beginCall(child, toward, "wait_family");
             GameplayLog.event(e, "family", "child call started child={} round={}/{} lastKnown={} friendliness={}",

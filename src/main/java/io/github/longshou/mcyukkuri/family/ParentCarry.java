@@ -1532,7 +1532,7 @@ public final class ParentCarry {
     }
 
     /** The gap this child would lose on the walk compared with the distance it normally follows at. */
-    private boolean fallsBehind(YukkuriEntity child, double distance) {
+    public boolean fallsBehind(YukkuriEntity child, double distance) {
         if (needsCarry(child)) return distance > 4;
         double relativePace = BodyAbility.of(child).walkSpeed() / BodyAbility.of(carrier).walkSpeed();
         return distance * (1 - relativePace) > child.family().followRadius();

@@ -143,6 +143,7 @@ final class SetOut implements Intent, FamilyRendezvous {
         var hat = AquaticLife.hat(owner);
         if (!AquaticLife.afloat(hat) || !hat.settled(owner) || AquaticLife.carried(owner) != null
                 || !countedAboard || counting || owner.family().headcount().seekingAny()) return false;
+        if (counts < MAX_COUNTS && owner.family().headcount().departureDue()) return false;
         var awaited = awaitedYoung(hat);
         return awaited.stream().allMatch(y -> hat.settled(y) || staying(y) != null)
                 && awaited.stream().noneMatch(y -> expecting(y, hat));
@@ -159,7 +160,7 @@ final class SetOut implements Intent, FamilyRendezvous {
         }
         for (var p : owner.getPassengers())
             if (p instanceof YukkuriEntity y && y.isAlive() && !y.family().adult() && owner.family().careParentOf(y)) seen.add(y);
-        for (var y : headcount.perceivedNear(AquaticLife.FAMILY_RANGE))
+        for (var y : headcount.awaited())
             if (!settledAway(headcount, y)) seen.add(y);
         return List.copyOf(seen);
     }
@@ -298,6 +299,8 @@ final class SetOut implements Intent, FamilyRendezvous {
         var aboard = new ArrayList<UUID>();
         for (var y : young) {
             if (AquaticLife.aboard(y, hat)) { aboard.add(y.getUUID()); continue; }
+            var count = owner.family().headcount();
+            if (!count.perceivesNow(y) && !count.stayingHere(y.getUUID())) continue;
             String why = staying(y);
             if ("other_parent".equals(why)) continue;
             stayed.put(y.getUUID(), why);
@@ -619,13 +622,14 @@ final class SetOut implements Intent, FamilyRendezvous {
                 })));
     }
 
-    /** Her nearest currently perceived young ashore that cannot get aboard by itself: it cannot hop, or its own hop aboard just failed.
+    /** Her nearest currently perceived young ashore that cannot keep up on the way back, cannot hop, or failed its own boarding.
      *  Uses present perception ({@link Headcount#perceivedNow}), never memory alone: an unseen remembered child is searched for at its
      *  remembered location by {@link Count}, never steered toward by its live position. */
     private List<YukkuriEntity> dependentAshore(PlacedHatEntity hat) {
         return owner.family().headcount().perceivedNow().stream()
                 .filter(y -> (!AquaticLife.jumper(y) || Drive.failed(y, "board_parent")
-                        || hat != null && !Ferry.canBoard(y, hat) && ParentCarry.capacityProblem(owner, y) == null
+                        || hat != null && (!Ferry.canBoard(y, hat) || !owner.isPassenger() && ParentCarry.needsCarry(y)
+                        && owner.family().carry().fallsBehind(y, owner.distanceTo(hat))) && ParentCarry.capacityProblem(owner, y) == null
                         && hat.loadRefusal(owner, y) == null)
                         && AquaticLife.ashore(y) && staying(y) == null && !AquaticLife.aboard(y, hat))
                 .toList();

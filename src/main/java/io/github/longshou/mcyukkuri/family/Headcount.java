@@ -87,6 +87,13 @@ public final class Headcount {
         episodes.remove(id);
     }
 
+    boolean edgeCall(UUID id) {
+        var m = memory();
+        var e = m.entry(id);
+        return m.local(e) && !m.vacant(id) && e.edgeCall() >= 0
+                && now() - e.edgeCall() <= HeadcountMath.grace(body().life().personality().intelligence());
+    }
+
     FamilySearchPolicy.Assessment assess(UUID id) {
         var m = memory();
         var e = m.entry(id);
@@ -99,7 +106,7 @@ public final class Headcount {
         return FamilySearchPolicy.assess(here ? e.observation() : CompanionMath.Observation.sound(),
                 here ? e.age(now()) : Long.MAX_VALUE, here ? body().distanceToSqr(e.lastPos()) : Double.MAX_VALUE,
                 m.current(id), m.vacant(id), HeadcountMath.grace(p.intelligence()),
-                CompanionMath.retentionTicks(p.intelligence(), p.attachment()), convoy, planned);
+                CompanionMath.retentionTicks(p.intelligence(), p.attachment()), convoy, planned, edgeCall(id));
     }
 
     /** A witnessed need lasts through brief occlusion. Neither an unanswered call nor unloading renews it. */
@@ -176,7 +183,7 @@ public final class Headcount {
         GameplayLog.event(body(), "family", "headcount reopened child={} cause={}", id, cause);
     }
 
-    /** A count, escort or landing owns the return beat. A land search has its own closer contact test. */
+    /** A count, escort or landing can greet at the same real reach as a land search. */
     public void meet() {
         for (var id : roster()) {
             var e = episodes.get(id);
@@ -184,7 +191,8 @@ public final class Headcount {
             if (!(family.level().getEntity(id) instanceof YukkuriEntity child) || !child.isAlive()) continue;
             memory().look(child);
             var a = assess(id);
-            if (HeadcountMath.reunited(e.apart, a.contact(), a.sight() == Sight.Line.CLEAR, a.near(), body().isPassenger()))
+            if (HeadcountMath.reunited(e.apart, a.contact(), a.sight() == Sight.Line.CLEAR,
+                    a.visible() && family.reached(child), body().isPassenger()))
                 family.greetReturned(child);
         }
     }
@@ -219,6 +227,8 @@ public final class Headcount {
         int cap = body().skills().cap();
         return new Tally(expected, perceived, cap, HeadcountMath.exact(expected, cap) ? List.copyOf(missing) : List.of());
     }
+
+    public boolean departureDue() { return gap(tally(), Basis.DEPARTURE) != null; }
 
     public Due atDeparture() {
         var t = tally();
@@ -304,9 +314,9 @@ public final class Headcount {
         return out;
     }
 
-    public List<YukkuriEntity> perceivedNear(double range) {
-        return loaded(id -> memory().current(id) || assess(id).protectedNear()
-                && body().distanceToSqr(memory().entry(id).lastPos()) <= range * range);
+    /** The boarding wait needs a current sighting or fresh company, not general protection range. */
+    public List<YukkuriEntity> awaited() {
+        return loaded(id -> memory().current(id) || assess(id).near());
     }
 
     public void tellStay(UUID id, BlockPos at) {

@@ -62,7 +62,10 @@ final class Count implements Intent {
     @Override public String id() { return "count_young"; }
     @Override public long deadline() { return started + DEADLINE; }
     @Override public Commitment commitment() { return Commitment.SOFT; }
-    @Override public boolean satisfied() { return stage == Stage.END; }
+    @Override public boolean satisfied() {
+        // Once company is restored, walking on to a stale reply point would separate them again.
+        return stage == Stage.END || stage == Stage.WALKED && !headcount().unresolved(target);
+    }
     @Override public List<Method> methods() { return List.of(Plan.of("count", this::derive)); }
 
     @Override public void ended(IntentRunner.Result result) {
