@@ -65,6 +65,7 @@ public final class Headcount {
     private long now() { return family.level().getGameTime(); }
     CompanionMemory memory() { return body().component(YukkuriComponents.COMPANION_MEMORY); }
     Episode episode(UUID id) { return episodes.computeIfAbsent(id, key -> new Episode()); }
+    Episode existing(UUID id) { return episodes.get(id); }
     List<UUID> roster() { return memory().dependents(); }
 
     int glassTicks(UUID id) {
@@ -104,12 +105,15 @@ public final class Headcount {
         boolean here = m.local(e);
         var account = account(id);
         boolean planned = account == Account.LEFT_RETURN || account == Account.LEFT_FINAL || account == Account.HOME;
+        // A birth is known before the mother can necessarily see the landing. It supplies no search point.
+        boolean delivering = e != null && e.maternal() && e.lastPos() == null && e.newbornCare() >= 0
+                && (family.laboring() || now() - e.newbornCare() <= HeadcountMath.grace(p.intelligence()));
         boolean convoy = here && e.convoy() != null && body().getVehicle() instanceof PlacedHatEntity hat
                 && heardConvoyFor(id, hat.getUUID());
         return FamilySearchPolicy.assess(here ? e.observation() : CompanionMath.Observation.sound(),
                 here ? e.age(now()) : Long.MAX_VALUE, here ? body().distanceToSqr(e.lastPos()) : Double.MAX_VALUE,
                 m.current(id), m.vacant(id), HeadcountMath.grace(p.intelligence()),
-                CompanionMath.retentionTicks(p.intelligence(), p.attachment()), convoy, planned, edgeCall(id, -1));
+                CompanionMath.retentionTicks(p.intelligence(), p.attachment()), convoy, planned || delivering, edgeCall(id, -1));
     }
 
     /** A witnessed need lasts through brief occlusion. Neither an unanswered call nor unloading renews it. */
@@ -305,8 +309,9 @@ public final class Headcount {
     }
 
     public void checked(UUID id, long tick) {
-        var e = episodes.get(id);
-        if (e != null) e.searchedAt = Math.max(e.searchedAt, tick);
+        if (tick < 0 || !searchingAllowed(id)) return;
+        var e = episode(id);
+        e.searchedAt = Math.max(e.searchedAt, tick);
     }
 
     public boolean perceivesNow(YukkuriEntity child) { return memory().current(child.getUUID()); }
@@ -462,8 +467,13 @@ public final class Headcount {
         return e.account == Account.LEFT_RETURN && at != null && !assess(id).near() && body().blockPosition().distSqr(at) > 36;
     }
 
-    public List<YukkuriEntity> away() {
-        return loaded(id -> episodes.containsKey(id) && away(id, episodes.get(id)));
+    /** Returning for someone is a promise to a remembered child, including across chunk unloads. */
+    public List<UUID> away() {
+        return roster().stream().filter(id -> episodes.containsKey(id) && away(id, episodes.get(id))).toList();
+    }
+
+    public double knownSize(UUID id) {
+        return memory().entry(id).observation().size();
     }
 
     /** The stable facts of the accounts (never who is in view now): what a failed desire is read from. */
@@ -485,8 +495,10 @@ public final class Headcount {
     // ---------------------------------------------------------------------------------------------- saving
 
     void save(CompoundTag tag) {
+        if (now() - fetchedAt < RETRY) tag.putLong("FetchedAt", fetchedAt);
         var list = new ListTag();
         episodes.forEach((id, kid) -> {
+            if (memory().entry(id) == null || !memory().entry(id).dependent()) return;
             var value = new CompoundTag();
             value.putUUID("Child", id);
             value.putInt("Worry", kid.worry);
@@ -509,6 +521,7 @@ public final class Headcount {
     }
 
     void load(CompoundTag tag) {
+        fetchedAt = tag.contains("FetchedAt") ? tag.getLong("FetchedAt") : Long.MIN_VALUE / 2;
         episodes.clear();
         for (var raw : tag.getList("ChildEpisodes", Tag.TAG_COMPOUND)) {
             var value = (CompoundTag) raw;

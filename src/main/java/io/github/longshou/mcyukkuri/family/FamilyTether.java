@@ -238,7 +238,7 @@ final class FamilyTether {
     }
 
     /** It was told to wait where it stands ("wait here"): from now its patience is counted on that order (a cold one shortens it). */
-    void told(YukkuriEntity parent, boolean cold, boolean again) {
+    void told(YukkuriEntity parent, boolean cold, boolean again, boolean answerNow) {
         var e = entity();
         if (wait == null) wait = new Wait(e.blockPosition(), parent.position(), o.level().getGameTime());
         wait.gathering = false;
@@ -249,12 +249,13 @@ final class FamilyTether {
         wait.cold = cold;
         wait.seen = o.level().getGameTime();
         GameplayLog.event(e, "family", "child told to wait parent={} spot={} cold={} patience={}", parent.getUUID(), wait.spot, cold, patience());
+        if (!answerNow) return;
         var answer = WaitAnswer.of(e.life().personality().temperament());
         String line = again ? answer.again() : answer.line();
         boolean shown;
         if (!line.isEmpty())
             shown = e.showWithDeferredLine(answer.clip(), answer.clip() == null ? 0 : answer.clip().durationTicks(), answer.face(), line,
-                    FaceRules.Tier.MEDIUM, 4, said -> {
+                    FaceRules.Tier.MEDIUM, 4, null, parent.speechEnd(), said -> {
                         if (said.spoken()) o.call().deliverReply(null, Cue.FAMILY_CALL);
                         GameplayLog.event(e, "family", "overload left ashore answer speech tick={} event={} holdEnd={} spoken={}",
                                 said.tick() < 0 ? "none" : said.tick(), line, said.holdEnd(), said.spoken());
@@ -320,7 +321,7 @@ final class FamilyTether {
     }
 
     /** Whether this parent is the young's current anchor (read by the parent-side watch). */
-    boolean anchoredOn(YukkuriEntity parent) { return leash() != null && anchorActor == parent; }
+    boolean anchoredOn(YukkuriEntity parent) { return anchorActor == parent && dependent(); }
 
     /** Passive clock: read-only anchor telemetry and clearing ended outings. Never runs motor actions or writes look/speech. */
     void tick() {
@@ -486,7 +487,8 @@ final class FamilyTether {
             var seen = memory.entry(id);
             if (o.headcount().edgeCall(id, watchUntil)
                     && e.distanceToSqr(seen.lastPos()) <= square(KEEP)
-                    && o.level().getEntity(id) instanceof YukkuriEntity child) return child;
+                    && o.level().getEntity(id) instanceof YukkuriEntity child && child.isAlive()
+                    && (!memory.current(id) || !child.life().isSleeping() && !child.isPanicking())) return child;
         }
         return o.headcount().perceivedNow().stream()
                 .filter(child -> e.distanceToSqr(child) <= square(KEEP) && child.family().stage() != FamilyLife.Stage.BABY
@@ -502,7 +504,8 @@ final class FamilyTether {
         var id = child.getUUID();
         var memory = o.headcount().memory();
         return o.headcount().searchingAllowed(id) && memory.local(memory.entry(id))
-                && (!memory.current(id) || !child.isPanicking() && child.family().tether().anchoredOn(entity()));
+                && (!memory.current(id) || !child.life().isSleeping() && !child.isPanicking()
+                        && child.family().tether().anchoredOn(entity()));
     }
 
     private static double square(double value) { return value * value; }

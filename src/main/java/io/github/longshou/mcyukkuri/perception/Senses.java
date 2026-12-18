@@ -80,6 +80,13 @@ public final class Senses {
         return sees(body, Vec3.atCenterOf(fixture), fixture, need);
     }
 
+    /** Noticing an empty spot needs a look in that direction even inside the all-round near field. */
+    public static boolean inspects(YukkuriEntity body, Vec3 point) {
+        double facing = body.getViewVector(1).dot(point.subtract(body.getEyePosition()).normalize());
+        return facing >= Sight.coneCos(body.life().personality().boldness(), body.isPanicking())
+                && sees(body, point, (BlockPos) null, null);
+    }
+
     /** A point seen now; a ray that ends on {@code accept}'s own shape (a fixture) is clear. */
     public static boolean sees(YukkuriEntity body, Vec3 point, BlockPos accept, Cue.Need need) {
         return inView(body, point, need) && GlassSight.clearTo(body, point, accept);

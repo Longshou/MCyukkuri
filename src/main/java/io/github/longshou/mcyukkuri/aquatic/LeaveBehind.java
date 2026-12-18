@@ -243,7 +243,7 @@ final class LeaveBehind implements Intent {
         parent.showWithDeferredLine(clip, clipTicks, face, line, FaceRules.Tier.LONG, SAY_PRIORITY, said -> {
                 if (memo.ferry && !memo.told && said.spoken()) {
                     memo.told = true;
-                    child.family().hearWait(parent, memo.coldParent, memo.stage != Stage.FIRST);
+                    child.family().hearWait(parent, memo.coldParent, memo.stage != Stage.FIRST, true);
                 }
                 GameplayLog.event(parent, "family", "overload verdict speech tick={} beat=verdict event={} face={} holdEnd={} spoken={}",
                         said.tick() < 0 ? "none" : said.tick(), line, face, said.holdEnd(), said.spoken());

@@ -1,16 +1,28 @@
 package io.github.longshou.mcyukkuri.perception;
 
-/** Pure math for {@link CompanionMemory}: how long a remembered child or mate is still trusted near its last known position. */
+/** What a parent can infer from a child's last observation. */
 public final class CompanionMath {
     private CompanionMath() {}
 
     public enum Mode { HEARD, GLASS, CLEAR, CONTACT }
 
-    /** Context observed at one point. A sound supplies none of the previous visual detail. */
-    public record Observation(Mode mode, double side, boolean shore, boolean landed, boolean home,
+    /** Keep the actual landing point as the child walks. Each step must not move the bank with it. */
+    public record Landing(double x, double y, double z) {
+        public Landing near(double px, double py, double pz) {
+            double dx = x - px, dy = y - py, dz = z - pz;
+            return dx * dx + dy * dy + dz * dz <= 64 ? this : null;
+        }
+    }
+
+    public record Observation(Mode mode, double side, boolean shore, Landing landing, boolean home,
                               boolean attended, boolean riding, boolean needsCarry, float size) {
         public static Observation sound() {
-            return new Observation(Mode.HEARD, 0, false, false, false, false, false, false, 0);
+            return new Observation(Mode.HEARD, 0, false, null, false, false, false, false, 0);
+        }
+
+        /** A heard position says nothing about the current surroundings. Body knowledge survives. */
+        public Observation heard() {
+            return new Observation(Mode.HEARD, side, false, null, false, false, false, needsCarry, size);
         }
 
         public boolean replaces(long tick, Observation previous, long previousTick) {
@@ -19,9 +31,8 @@ public final class CompanionMath {
     }
 
     /**
-     * Retention in ticks: keener and more attached individuals keep a companion's last position in mind longer; a child or mate
-     * counts the same. 200..440 ticks of base memory (10..22 s), shifted 0.75..1.25 by attachment and ×1.25 for a remembered
-     * child or mate: about 190..690 ticks.
+     * Retention in ticks: 200..440 ticks of base memory (10..22 s), shifted 0.75..1.25 by attachment
+     * and ×1.25 for a remembered child.
      */
     public static long retentionTicks(int intelligence, int attachment) {
         double base = 200 + 240 * Sight.ramp(intelligence, 20, 80);

@@ -3,6 +3,7 @@ package io.github.longshou.mcyukkuri.status;
 import io.github.longshou.mcyukkuri.entity.component.SyncSlot;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.entity.SpeciesProfile.Ecology;
 import io.github.longshou.mcyukkuri.house.HouseholdEcology;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
@@ -43,6 +44,7 @@ public final class StatusLife {
     private int airborneTicks;
     private long nextAirborneSpeech;
     private boolean wasInert = true;
+    private boolean rescanKin = true;
     private boolean airborneKnown, airborneRose, airborneSpoken;
 
     public StatusLife(YukkuriEntity entity) {
@@ -57,8 +59,12 @@ public final class StatusLife {
 
     /** Before vanilla goal selection. Passenger and free observers use the same cadence. */
     public void observeKin() {
-        if (entity.inert()) { wasInert = true; return; }
-        if (PerceptionScan.due(entity.tickCount, entity.getId(), wasInert)) {
+        if (entity.inert() || !Senses.awake(entity)) {
+            rescanKin = true;
+            return;
+        }
+        if (PerceptionScan.due(entity.tickCount, entity.getId(), rescanKin)) {
+            rescanKin = false;
             entity.component(YukkuriComponents.VIGILANCE).observeClip();
             entity.family().headcount().look();
         }
@@ -104,7 +110,7 @@ public final class StatusLife {
         }
         entity.mind().ensureGivenName();
         if (glow > 0) glowTick();
-        if (entity.inert()) { wasInert = true; return; }
+        if (entity.inert()) { wasInert = rescanKin = true; return; }
         int t = entity.tickCount;
         boolean justActive = wasInert;
         wasInert = false;

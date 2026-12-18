@@ -7,8 +7,8 @@ import io.github.longshou.mcyukkuri.motor.ClipMarkers;
  * Looking around lengthens how far a wild body sees straight ahead for a while after (project design, user 2026-12-05 张望=警戒;
  * 2026-12-07: ahead only, never all round): the existing
  * {@code look_around} clip, played by any wild goal ({@link io.github.longshou.mcyukkuri.entity.WildLookAroundGoal} or any other,
- * see FEATURES), is the visible cause; this is the shared effect read by {@link Sight} and {@link Senses}. Transient like
- * {@link CompanionMemory}: not saved, no window before the first clip play after load.
+ * see FEATURES), is the visible cause. {@link Sight} and {@link Senses} share this transient effect.
+ * It starts with the first clip play after load.
  */
 public final class Vigilance {
     private static final String CLIP = "look_around";

@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.family;
 
 import io.github.longshou.mcyukkuri.perception.Belief;
 import io.github.longshou.mcyukkuri.perception.CompanionMath.Mode;
+import io.github.longshou.mcyukkuri.perception.CompanionMath.Landing;
 import io.github.longshou.mcyukkuri.perception.CompanionMath.Observation;
 import io.github.longshou.mcyukkuri.perception.Sight;
 import java.util.UUID;
@@ -10,14 +11,32 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ChildKnowledgeTest {
-    private static final Observation BANK = new Observation(Mode.CLEAR, 3.5, true, true, false, false, false, true, .2f);
+    private static final Observation BANK = new Observation(Mode.CLEAR, 3.5, true, new Landing(0, 64, 0), false, false, false, true, .2f);
+
+    @Test void walkingDoesNotMoveTheLandingPoint() {
+        var bank = BANK.landing();
+        for (int x = 1; x <= 8; ++x) bank = bank.near(x, 64, 0);
+        assertSame(BANK.landing(), bank);
+        assertNull(bank.near(9, 64, 0));
+    }
+
+    @Test void hearingPreservesBodyKnowledgeAndDropsVisualContext() {
+        var heard = BANK.heard();
+        assertEquals(Mode.HEARD, heard.mode());
+        assertTrue(heard.needsCarry());
+        assertEquals(BANK.size(), heard.size());
+        assertEquals(BANK.side(), heard.side());
+        assertFalse(heard.shore());
+        assertNull(heard.landing());
+        assertFalse(assess(heard, 0, 2, false).settled());
+    }
 
     private static FamilySearchPolicy.Assessment assess(Observation point, long age, double distance, boolean visible) {
         return FamilySearchPolicy.assess(point, age, distance * distance, visible, false, 100, 400, false, false, false);
     }
 
     @Test void observerMovementChangesDistanceButHiddenChildMovementAndQueryOrderDoNot() {
-        var point = new Observation(Mode.CLEAR, 3.5, true, false, false, false, false, false, .3f);
+        var point = new Observation(Mode.CLEAR, 3.5, true, null, false, false, false, false, .3f);
         var before = assess(point, 20, 3, false);
         assertTrue(before.counted());
         assertTrue(before.settled());
@@ -119,7 +138,7 @@ class ChildKnowledgeTest {
     }
 
     @Test void witnessedCareCanExplainAbsenceThroughOcclusionWithoutFillingASeat() {
-        var cared = new Observation(Mode.CLEAR, 3.5, false, false, false, true, false, true, .2f);
+        var cared = new Observation(Mode.CLEAR, 3.5, false, null, false, true, false, true, .2f);
         var behindWall = assess(cared, 80, 14, false);
         assertEquals(Sight.Line.HIDDEN, behindWall.sight());
         assertTrue(behindWall.settled());
@@ -128,7 +147,7 @@ class ChildKnowledgeTest {
     }
 
     @Test void reloadRestoresTheAbsenceButNeverCurrentContact() {
-        var held = new Observation(Mode.CONTACT, 3.5, false, false, false, false, true, true, .2f);
+        var held = new Observation(Mode.CONTACT, 3.5, false, null, false, false, true, true, .2f);
         var saved = assess(held, 1, 1, false);
         assertFalse(saved.contact());
         assertFalse(HeadcountMath.reunited(true, saved.contact(), saved.visible(), saved.near(), false));

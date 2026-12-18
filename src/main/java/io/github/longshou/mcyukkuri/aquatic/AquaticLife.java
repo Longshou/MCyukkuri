@@ -21,6 +21,7 @@ import io.github.longshou.mcyukkuri.motor.Motor;
 import io.github.longshou.mcyukkuri.motor.action.HeadLeap;
 import io.github.longshou.mcyukkuri.motor.surface.SeatTarget;
 import io.github.longshou.mcyukkuri.perception.Senses;
+import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.registry.ModEntities;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.Sky;
@@ -97,22 +98,19 @@ public final class AquaticLife {
         return null;
     }
 
-    /** One tick's answer of {@link #young} per parent (weak keys: a removed parent takes its entry with it). */
-    private record Young(long tick, List<YukkuriEntity> list) {}
-    private static final Map<YukkuriEntity, Young> YOUNG = Collections.synchronizedMap(new WeakHashMap<>());
+    /** Physical seat checks use the actual riders even while the captain is on the bank. */
+    static List<YukkuriEntity> riders(YukkuriEntity parent, net.minecraft.world.entity.Entity host) {
+        return host.getPassengers().stream().filter(YukkuriEntity.class::isInstance).map(YukkuriEntity.class::cast)
+                .filter(y -> y != parent && y.isAlive() && !y.family().adult() && parent.family().careParentOf(y)).toList();
+    }
 
-    /** Her own young (not grown up) within the family range, nearest first; looked up once a tick. */
-    static List<YukkuriEntity> young(YukkuriEntity parent) {
-        long now = parent.level().getGameTime();
-        var kept = YOUNG.get(parent);
-        if (kept != null && kept.tick() == now) return kept.list();
-        var out = new ArrayList<>(parent.level().getEntitiesOfClass(YukkuriEntity.class, parent.getBoundingBox().inflate(FAMILY_RANGE),
-                y -> y != parent && y.isAlive() && !y.family().adult() && parent.family().careParentOf(y)
-                        && parent.distanceToSqr(y) <= FAMILY_RANGE * FAMILY_RANGE));
-        out.sort(Comparator.comparingDouble(parent::distanceToSqr));
-        var list = List.copyOf(out);
-        YOUNG.put(parent, new Young(now, list));
-        return list;
+    /** A splash can be heard outside the view cone, including during sleep. */
+    static List<YukkuriEntity> splashing(YukkuriEntity parent) {
+        return Senses.withinReach((ServerLevel) parent.level(), parent.getEyePosition(), Cue.WATER_SPLASH, parent).stream()
+                .filter(y -> y.isAlive() && y.isInWaterOrBubble() && !y.family().adult() && parent.family().careParentOf(y)
+                        && parent.life().canRecognize(y)
+                        && (Senses.sees(parent, y) || Senses.hears(parent, y.getEyePosition(), null, Cue.WATER_SPLASH)))
+                .sorted(Comparator.comparingDouble(parent::distanceToSqr)).toList();
     }
 
     /** A young that hops by itself (the others are carried). */
@@ -177,7 +175,8 @@ public final class AquaticLife {
 
     /** Her young a hull that cannot carry the family may cost her: alive, still acknowledged, no helpless newborn. */
     static List<YukkuriEntity> severable(YukkuriEntity parent) {
-        return young(parent).stream().filter(y -> y.isAlive() && Bonds.parentOf(parent, y) && !y.childhood().needsNewbornCare()).toList();
+        return parent.family().headcount().perceivedNow().stream()
+                .filter(y -> Bonds.parentOf(parent, y) && !y.childhood().needsNewbornCare()).toList();
     }
 
     /** What she weighs about this child over an overloaded hull of this danger: her temperament, her bond to it, its siblings. */

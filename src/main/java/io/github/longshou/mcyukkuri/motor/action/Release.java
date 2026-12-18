@@ -676,7 +676,6 @@ public final class Release implements Action, MotorOwner {
             if (!contact.ok()) return retarget(carrier, Outcome.of(contact.reason(), contact.shortfall(), "contact " + contact.detail()), false);
             let(carrier, child, "release");
         }
-        CompanionMemory.changedCompany(child, destination == null);
         released = true;
         var back = Stow.regrip(carrier, "release");
         if (stow.start(carrier, back)) return new Running(back.length(), TravelMode.CONSUMED, true);
@@ -750,6 +749,7 @@ public final class Release implements Action, MotorOwner {
     private static void letPredator(YukkuriEntity carrier, YukkuriEntity prey, String why) {
         ParentCarry.endPredatorHold(carrier, prey);
         Motor.dismount(prey, prey.position(), Vec3.ZERO, "predator_play_" + why);
+        CompanionMemory.changedCompany(prey, false);
     }
 
     private static void endHold(YukkuriEntity carrier, YukkuriEntity child, String cause) {
@@ -760,6 +760,7 @@ public final class Release implements Action, MotorOwner {
     private static void let(YukkuriEntity carrier, YukkuriEntity child, String cause) {
         Motor.dismount(child, child.position(), Vec3.ZERO, cause);
         ParentCarry.released(carrier, child, cause);
+        CompanionMemory.changedCompany(child, true, carrier);
     }
 
     @Override public void finished(YukkuriEntity carrier, Outcome result) {

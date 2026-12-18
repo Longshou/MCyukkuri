@@ -7,11 +7,13 @@ import io.github.longshou.mcyukkuri.life.Duty.End;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.TravelRange;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.social.YukkuriPersonality.Trait;
 import io.github.longshou.mcyukkuri.social.EcologyPresentation;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -123,8 +125,8 @@ final class KinAbsence {
     void observe() {
         var e = body();
         if (e.life().isSleeping() || e.isPassenger() || family.awaitingLanding()) return;
-        if (family.adult() && FamilyProvision.home(e) == null) return;
         if (family.adult()) mournChildRemains();
+        if (family.adult() && FamilyProvision.home(e) == null) return;
         var mate = family.partner();
         if (family.adult()) {
             if (mate != null) {
@@ -164,12 +166,14 @@ final class KinAbsence {
     private void mournChildRemains() {
         var e = body();
         var data = FamilyData.get(family.level());
-        for (var id : data.children(e.getUUID())) {
+        var children = new LinkedHashSet<>(data.children(e.getUUID()));
+        children.addAll(family.headcount().roster());
+        for (var id : children) {
             if (mourned.contains(id)) continue;
             if (id.equals(e.mind().feeling().about())) { mourned.add(id); continue; }
             if (e.mind().feeling().mourning() || !data.acknowledgesChild(e.getUUID(), id)) continue;
             var corpse = RemainsEntity.find(family.level(), e, id, 8);
-            if (corpse == null || !e.hasLineOfSight(corpse)) continue;
+            if (corpse == null || !Senses.sees(e, corpse)) continue;
             mourned.add(id);
             family.headcount().forget(id);
             e.life().personality().experienced(Trait.BOLDNESS, -3, "found_kin_remains");

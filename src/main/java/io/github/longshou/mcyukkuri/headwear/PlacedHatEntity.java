@@ -363,11 +363,15 @@ public final class PlacedHatEntity extends Entity implements PlacedHatView, Surf
         return read;
     }
     private static LoadSense.Read evaluateRead(YukkuriEntity reader, double warning, double scale, List<YukkuriEntity> bodies) {
-        double ratio = HullBounds.loadRatio(scale, sizes(bodies));
+        return estimate(reader, warning, scale, bodies.stream().map(YukkuriEntity::getUUID).toList(), sizes(bodies));
+    }
+    /** The same judgement is available for a prospective ferry load known only by remembered sizes. */
+    public static LoadSense.Read estimate(YukkuriEntity reader, double warning, double scale, List<UUID> ids, List<Double> sizes) {
+        double ratio = HullBounds.loadRatio(scale, sizes);
         if (warning >= 1) return new LoadSense.Read(ratio, ratio, 0, 0, warning);
         var personality = reader.life().personality();
         int misses = LoadSense.misses(reader);
-        long seed = LoadSense.seed(reader.getUUID(), misses, bodies.stream().map(YukkuriEntity::getUUID).toList());
+        long seed = LoadSense.seed(reader.getUUID(), misses, ids);
         return LoadSense.read(ratio, warning, personality.intelligence(), personality.boldness(), personality.attachment(), misses, seed);
     }
     private String refusal(LoadSense.Read read) {
@@ -735,7 +739,7 @@ public final class PlacedHatEntity extends Entity implements PlacedHatView, Surf
         boolean boarded = !riders.contains(y.getUUID());
         if (boarded)
             Motor.spot(this, y, profile().surface().boarded(this, y), Mth.wrapDegrees(y.getYRot() - getYRot()), "boarded");
-        if (boarded) CompanionMemory.changedCompany(y, false);
+        if (boarded) updateCompany(y, true);
         if (boarded) GameplayLog.event(this, "hat", "boarded rider={} own={} riders={} owner={}", y.getUUID(), y.getUUID().equals(ownerYukkuri()),
                 getPassengers().size(), ownerYukkuri());
     }
@@ -743,9 +747,16 @@ public final class PlacedHatEntity extends Entity implements PlacedHatView, Surf
         super.removePassenger(passenger);
         if (level().isClientSide) return;
         riders.remove(passenger.getUUID());
+        if (!isRemoved() && !passenger.isRemoved() && passenger instanceof YukkuriEntity y) updateCompany(y, false);
         checkRiders(passenger instanceof YukkuriEntity y ? y : null);
         if (!isRemoved() && !passenger.isRemoved()) GameplayLog.event(this, "hat", "left rider={} at={} riders={} owner={}", passenger.getUUID(),
                 GameplayLog.at(passenger.position()), getPassengers().size(), ownerYukkuri());
+    }
+
+    private void updateCompany(YukkuriEntity rider, boolean boarded) {
+        var captain = owner();
+        if (captain == rider) rider.family().headcount().look();
+        else CompanionMemory.changedCompany(rider, false, !boarded && captain != null && hasPassenger(captain) ? captain : null);
     }
 
     // ---------------------------------------------------------------- riders and the surface

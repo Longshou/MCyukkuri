@@ -241,11 +241,11 @@ public final class FamilyLife {
     /** Runs the young's tether edge glance/hop/call inside a goal decision tick. */
     public void tetherEdge(Leash leash) { tether.edgeCue(leash); }
     /** A wait order is delivered from the speech callback, with the child's own hearing and reply. */
-    public void hearWait(YukkuriEntity parent, boolean cold, boolean again) {
+    public void hearWait(YukkuriEntity parent, boolean cold, boolean again, boolean answer) {
         if (!parent.family().caresFor(entity) || !ChildCall.hears(entity, parent) || entity.isPassenger()) return;
         absence().sighted(parent);
         call.waitHere(parent.getUUID());
-        tether.told(parent, cold, again);
+        tether.told(parent, cold, again, answer);
     }
 
     public void coldCry() {
@@ -580,8 +580,9 @@ public final class FamilyLife {
     }
     /** A parent on her way to a child she searches for (the aquatic life does not set out under it); current family work only. */
     public boolean searchingChild() { return task==Task.SEARCH&&searchChild!=null; }
+    boolean searchingFor(UUID id) { return searchingChild() && searchChild.equals(id); }
     /** Current family work only: no search or willingness decision is performed for this readout. */
-    public boolean migrationCareActive() { return task==Task.FEED_CHILD||task==Task.SEARCH&&target!=null&&caresFor(target); }
+    public boolean migrationCareActive() { return task==Task.FEED_CHILD || searchingChild(); }
     public boolean elder() { return age>=GrowthTiming.ELDER_START; }
     /** The final child interval is internally still {@link Stage#JUVENILE}; it is a separate age qualification. */
     public boolean subadult() { return subadult(age); }
@@ -1761,8 +1762,8 @@ public final class FamilyLife {
         }
         // Retain an actual rendezvous until it finishes; neither parent may pull against the child's running follow.
         if(task==Task.FOLLOW&&(target==first||target==second))return target;
-        boolean firstSearching=first!=null&&first.family().task==Task.SEARCH&&first.family().target==entity;
-        boolean secondSearching=second!=null&&second.family().task==Task.SEARCH&&second.family().target==entity;
+        boolean firstSearching=first!=null&&first.family().searchingFor(entity.getUUID());
+        boolean secondSearching=second!=null&&second.family().searchingFor(entity.getUUID());
         if(firstSearching&&secondSearching)return first.getUUID().compareTo(second.getUUID())<0?first:second;
         if(firstSearching)return first;
         if(secondSearching)return second;
@@ -2215,7 +2216,7 @@ public final class FamilyLife {
         stop();
     }
     private boolean receivingComfortFromSearchTarget() {
-        return searchingChild()&&target!=null&&entity.woundComfort().receivingFrom(target);
+        return searchingChild() && entity.woundComfort().receivingFrom(searchChild);
     }
     /** Comfort already owns both mouths. Its first contact is a reunion only for the child being searched for. */
     public void metChildAtComfortContact(YukkuriEntity child) {
@@ -2318,7 +2319,8 @@ public final class FamilyLife {
         }
     }
     private boolean deathKin(YukkuriEntity other) {
-        return Bonds.careOrMate(entity, other)
+        return Bonds.careOrMate(entity, other) || other.getUUID().equals(fosterParent()) && orphaned()
+                || other.family().headcount().memory().entry(entity.getUUID()) != null
                 || entity.getUUID().equals(other.family().fosterParent()) && other.family().orphaned();
     }
     private void tickPressure() {

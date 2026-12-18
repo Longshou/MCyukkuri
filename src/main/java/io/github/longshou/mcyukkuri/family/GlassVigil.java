@@ -42,7 +42,7 @@ final class GlassVigil implements MotorOwner {
     GlassVigil(FamilyLife family) { this.family=family; parent=family.entity(); }
     @Override public String ownerId() { return Behaviors.WAIT_CHILD; }
     @Override public boolean active() { return child!=null; }
-    boolean tracks(YukkuriEntity target) { return child==target; }
+    boolean tracks(java.util.UUID id) { return child != null && child.getUUID().equals(id); }
     boolean callingTo(YukkuriEntity target) { return child==target && phase==Phase.WAIT; }
     boolean finishing() { return active() && (phase==Phase.RAM_APPROACH || phase==Phase.RAM || phase==Phase.CROSS || phase==Phase.FAREWELL); }
     String activity() {

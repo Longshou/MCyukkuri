@@ -12,6 +12,7 @@ import io.github.longshou.mcyukkuri.family.FamilyRendezvous;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.headwear.HatProp;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
+import io.github.longshou.mcyukkuri.headwear.HatScale;
 import io.github.longshou.mcyukkuri.intent.Commitment;
 import io.github.longshou.mcyukkuri.intent.Drive;
 import io.github.longshou.mcyukkuri.intent.Intent;
@@ -224,13 +225,21 @@ final class SetOut implements Intent, FamilyRendezvous {
         if (!AquaticLife.ashore(owner) || !headcount.perceivesNow(y) || !AquaticLife.ashore(y)
                 || owner.isPanicking() || AquaticLife.rain(owner)) return false;
         var hat = AquaticLife.hat(owner);
-        var away = headcount.away().stream().filter(c -> !(headcount.perceivesNow(c) && withOtherParent(c, hat))).toList();
+        var away = toFetch(headcount, hat);
         if (away.isEmpty()) return false;
-        var all = new ArrayList<YukkuriEntity>();
+        var all = new ArrayList<UUID>();
         for (var child : headcount.withHer())
-            if (!(headcount.perceivesNow(child) && withOtherParent(child, hat))) all.add(child);
+            if (!(headcount.perceivesNow(child) && withOtherParent(child, hat))) all.add(child.getUUID());
         for (var child : away) if (!all.contains(child)) all.add(child);
-        return all.contains(y) && !away.contains(y) && !AquaticGoal.hullTakes(owner, all);
+        return all.contains(y.getUUID()) && !away.contains(y.getUUID())
+                && !PlacedHatEntity.estimate(owner, HullPresentation.number("load_warning"), HatScale.of(owner) / HullBounds.SCALE,
+                        all, all.stream().map(headcount::knownSize).toList()).accepts();
+    }
+
+    private List<UUID> toFetch(Headcount count, PlacedHatEntity hat) {
+        var away = new ArrayList<>(count.away());
+        for (var child : count.perceivedNow()) if (withOtherParent(child, hat)) away.remove(child.getUUID());
+        return away;
     }
 
     /** A perceived awaited young still expected aboard that is actively walking to the bank stand or hopping onto this hull. */
@@ -256,20 +265,14 @@ final class SetOut implements Intent, FamilyRendezvous {
 
     /** One count of her family: the missing child, if she can tell, is dealt with by her count intent before she goes on. */
     private List<Supplier<Step>> checkpoint() {
-        if (counts >= MAX_COUNTS) return null;
         var headcount = owner.family().headcount();
         headcount.look();
         headcount.meet();
-        var due = headcount.atDeparture();
+        var due = counts < MAX_COUNTS ? headcount.atDeparture() : null;
         if (due == null && AquaticLife.ashore(owner)) {
             for (var child : headcount.perceivedNow()) {
-                if (!stayForFerry(child, headcount) || headcount.stayingHere(child.getUUID())) continue;
-                var at = child.blockPosition();
-                owner.speakResolved(ReactionSpeech.leftAshore(false, false, false), spoken -> {
-                    if (!spoken) return;
-                    headcount.tellStay(child.getUUID(), at);
-                    child.family().hearWait(owner, false, false);
-                });
+                if (!headcount.stayingHere(child.getUUID()) && stayForFerry(child, headcount))
+                    return List.of(() -> ferryOrder(child, headcount));
             }
         }
         if (due == null) return null;
@@ -278,6 +281,21 @@ final class SetOut implements Intent, FamilyRendezvous {
             counting = true;
             return new Step.Sub(new Count(owner, due.child(), due.basis(), pressure, () -> counting = false));
         });
+    }
+
+    /** Take a single speaking turn, then count again before lifting anyone or giving the next order. */
+    private Step ferryOrder(YukkuriEntity child, Headcount count) {
+        return new Step.Wait(() -> {
+            if (!stayForFerry(child, count)) return true;
+            if (owner.nextSpeech(2) > owner.level().getGameTime()) return false;
+            var at = child.blockPosition();
+            owner.speakResolved(ReactionSpeech.leftAshore(false, false, false), 2, spoken -> {
+                if (!spoken) return;
+                count.tellStay(child.getUUID(), at);
+                child.family().hearWait(owner, false, false, false);
+            });
+            return count.stayingHere(child.getUUID());
+        }, WAIT_YOUNG, Behaviors.BOAT_CALL);
     }
 
     /** A boarding hop that lands short of the seat but on the hull (a hull moored tight to the bank) ends blocked for lack of support
@@ -312,11 +330,11 @@ final class SetOut implements Intent, FamilyRendezvous {
         var headcount = owner.family().headcount();
         // Every child on this bank is aboard or told to wait here, and one she left meaning to come back for waits across the water: that
         // one is what she sets out for, and she goes to it now (her pull to it no longer waits on the time since she left it).
-        var away = headcount.away().stream().filter(y -> !"other_parent".equals(staying(y))).toList();
+        var away = toFetch(headcount, hat);
         if (!away.isEmpty() && young.stream().allMatch(y -> AquaticLife.aboard(y, hat) || "other_parent".equals(staying(y))
-                || away.contains(y) || "ferry_stay".equals(stayed.get(y.getUUID())))) {
-            for (var y : away) headcount.seek(y.getUUID());
-            GameplayLog.event(owner, "aquatic", "set_out fetch children={}", away.stream().map(YukkuriEntity::getUUID).toList());
+                || away.contains(y.getUUID()) || "ferry_stay".equals(stayed.get(y.getUUID())))) {
+            for (var id : away) headcount.seek(id);
+            GameplayLog.event(owner, "aquatic", "set_out fetch children={}", away);
         }
         for (var y : young) {
             if (!stayed.containsKey(y.getUUID()) || headcount.account(y.getUUID()) != Headcount.Account.NONE) continue;
@@ -395,11 +413,6 @@ final class SetOut implements Intent, FamilyRendezvous {
             return place(owner);
         }
         if (!AquaticLife.afloat(hat)) return null;
-        var dependent = dependentAshore(hat);
-        if (!dependent.isEmpty()) {
-            var pause = pauseBefore(hat, dependent);
-            return pause != null ? pause : Ferry.loadFromBank(owner, hat, dependent.getFirst(), beckoning);
-        }
         // A hull the landing left moored at this bank is still the hull she is about to sit in: the children who stay with the
         // food are told where they stand, before she steps aboard (from the brim she is no longer ashore to read it).
         if (AquaticLife.ashore(owner) && !countedAshore) {
@@ -408,6 +421,8 @@ final class SetOut implements Intent, FamilyRendezvous {
             if (owner.family().headcount().seekingAny()) return null;
             countedAshore = true;
         }
+        var dependent = dependentAshore(hat);
+        if (!dependent.isEmpty()) return load(hat, dependent);
         if (!hat.settled(owner)) return Ferry.hopAboard(owner, hat, beckoning);
         // The count aboard, once the hull lies steady: the child she did not see go is noticed here too.
         if (!countedAboard) {
@@ -443,6 +458,9 @@ final class SetOut implements Intent, FamilyRendezvous {
         var count = checkpoint();
         if (count != null) return count;
         if (owner.family().headcount().seekingAny()) return null;
+        // The look can reveal a dependent that could never take the hop on its own.
+        dependent = dependentAshore(hat);
+        if (!dependent.isEmpty()) return load(hat, dependent);
         awaited = awaitedYoung(hat);
         for (var y : awaited)
             if (!AquaticLife.aboard(y, hat) && staying(y) == null) attempts.put(y.getUUID(), "did_not_board");
@@ -452,6 +470,11 @@ final class SetOut implements Intent, FamilyRendezvous {
                     (int) left + 20, Behaviors.BOAT_DRIFT));
         }
         return List.of(() -> new Step.Wait(this::satisfied, 60, Behaviors.BOAT_DRIFT));
+    }
+
+    private List<Supplier<Step>> load(PlacedHatEntity hat, List<YukkuriEntity> dependent) {
+        var pause = pauseBefore(hat, dependent);
+        return pause != null ? pause : Ferry.loadFromBank(owner, hat, dependent.getFirst(), beckoning);
     }
 
     /** A careful parent (clever, timid) hesitates before she takes the last child aboard when her read of the hull with it is just under
@@ -671,7 +694,7 @@ final class SetOut implements Intent, FamilyRendezvous {
         callTried.add(target.getUUID());
         called = target.getUUID();
         owner.family().beginBeckon(target.getUUID());
-        return new Step.Wait(() -> over.getAsBoolean() || owner.family().beckonAnswered(target.getUUID()) || !target.isAlive()
+        return new Step.Wait(() -> over.getAsBoolean() || owner.family().beckonAnswered(target.getUUID())
                 || !owner.family().beckon(target.getUUID()) ? endCall() : false, GATHER_YOUNG + 1, Behaviors.BOAT_CALL);
     }
 

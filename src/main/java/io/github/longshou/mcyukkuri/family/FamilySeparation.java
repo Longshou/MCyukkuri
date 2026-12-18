@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.family;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.perception.Sight;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.mind.MindLife;
 import io.github.longshou.mcyukkuri.settlement.ShelterBlockEntity;
 import io.github.longshou.mcyukkuri.shop.ShopRegistry;
@@ -161,37 +162,46 @@ final class FamilySeparation {
                 GameplayLog.event(e,"family","child separation lost={} unease={} boldness={} sameNest={} nearby={}",lost,e.mind().unease(),p.boldness(),sameNest,nearby);
             }
         }
-        if (o.adult()) for (var id : count.roster()) {
-            var episode = count.episode(id);
+        if (o.adult() && Senses.awake(e) && !e.inert()) checkYoung(e);
+        FamilyNest.tick(e);
+    }
+
+    private void checkYoung(YukkuriEntity e) {
+        // An active land search or vigil owns contact. A child can also come back after that task ended.
+        if (!e.isPassenger() && !o.searchingChild()) count.meet();
+        for (var id : count.roster()) {
+            var episode = count.existing(id);
             var a = count.assess(id);
-            if (episode.dismissed) {
+            if (episode != null && episode.dismissed) {
                 if (a.sight() != Sight.Line.CLEAR || !e.life().reachable(count.lastSeen(id), false)) continue;
                 episode.dismissed = false;
                 GameplayLog.event(e, "family", "glass search reopened child={} reason=clear_route", id);
             }
-            if (a.sight() == Sight.Line.GLASS && !e.life().reachable(count.lastSeen(id), false)) episode.glass += 20;
-            else if (a.visible() || !a.remembered()) episode.glass = 0;
+            if (a.sight() == Sight.Line.GLASS && !e.life().reachable(count.lastSeen(id), false)) count.episode(id).glass += 20;
+            else if (episode != null && (a.visible() || !a.remembered())) episode.glass = 0;
             // Either parent may search. Only the mother advances the worry clock.
             if (!count.memory().entry(id).maternal()) continue;
             if (a.settled()) {
-                episode.worry = 0;
+                if (episode != null) episode.worry = 0;
                 continue;
             }
+            episode = count.episode(id);
             episode.worry += 20;
             pressure(.12f, e.settlement().society().slave() ? MindLife.UNEASY : e.mind().breakpoint() - 10, "missing_child");
             if (episode.worry == 20) {
                 Performances.play(e, "sad.child_search_start", Facts.of("wait_family"));
                 GameplayLog.event(e, "family", "child search clock started child={} limit={}", id, searchLimit());
             }
-            if (episode.worry >= searchLimit() && o.level().getEntity(id) instanceof YukkuriEntity child
-                    && child.isAlive() && !o.glass().tracks(child)) {
-                Bonds.sever(o.level(), e.getUUID(), e, child, "search_abandoned");
+            if (episode.worry >= searchLimit() && !o.glass().tracks(id)) {
+                // The decision depends only on this absence. A present body also needs household cleanup.
+                if (o.level().getEntity(id) instanceof YukkuriEntity child && child.isAlive())
+                    Bonds.sever(o.level(), e.getUUID(), e, child, "search_abandoned");
+                else FamilyData.get(o.level()).dismissChild(e, id, "search_abandoned");
                 Performances.play(e, "sad.search_abandoned", Facts.of(""));
                 BirthStaging.caption(e,"搜寻太久，母油放弃寻找；断亲是双方的，孩子也不再认母油");
-                if (o.target() == child && o.task() == FamilyLife.Task.SEARCH) o.stop();
+                if (o.searchingFor(id)) o.stop();
             }
         }
-        FamilyNest.tick(e);
     }
     void save(CompoundTag tag){
         tag.putBoolean("EmergencyForaging", desperate);

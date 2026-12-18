@@ -639,11 +639,14 @@ final class Ashore implements Intent {
             }
             return List.of(() -> new Step.Wait(() -> true, 1, null));
         }
-        owner.family().beckon(child.getUUID());
         float yaw = SurfaceApproach.yaw(owner.position(), child.position());
         if (Math.abs(Mth.wrapDegrees(yaw - owner.yBodyRot)) > Face.FACE_ARRIVED)
             return List.of(() -> new Step.Do(new Face(yaw)));
-        return List.of(() -> new Step.Wait(this::caredEnough, CARE_MAX + 20, Behaviors.BECKON_CHILD));
+        return List.of(() -> new Step.Wait(() -> {
+            if (caredEnough()) return true;
+            if (!owner.family().beckonAnswered(careChild)) owner.family().beckon(careChild);
+            return false;
+        }, CARE_MAX + 20, Behaviors.BECKON_CHILD));
     }
 
     /** The call has had its time, the young is gone, or it has come close: the care beat is done. */
@@ -651,9 +654,8 @@ final class Ashore implements Intent {
         if (careChild == null) return true;
         long now = owner.level().getGameTime();
         if (now >= careMax) return true;
-        if (!(owner.level() instanceof ServerLevel level) || !(level.getEntity(careChild) instanceof YukkuriEntity child)
-                || !child.isAlive()) return true;
-        return now >= careMin && owner.distanceTo(child) <= CARE_NEAR;
+        return now >= careMin && owner.family().headcount().perceivedNow().stream()
+                .anyMatch(child -> child.getUUID().equals(careChild) && owner.distanceTo(child) <= CARE_NEAR);
     }
 
     /** Aboard, paddled in against the bank her young is on: she turns to it and calls through the shared family call until it boards,
@@ -718,7 +720,7 @@ final class Ashore implements Intent {
         long until = callUntil;
         return List.of(() -> new Step.Do(new Face(SurfaceApproach.yaw(owner.position(), child.position()))),
                 () -> new Step.Wait(() -> {
-                    if (child.isPassenger() || !child.isAlive()) {
+                    if (owner.family().headcount().perceivesNow(child) && child.isPassenger()) {
                         owner.family().endBeckon();
                         return true;
                     }
@@ -745,8 +747,8 @@ final class Ashore implements Intent {
     private Pick.Source headFeedPortion(PlacedHatEntity hat) {
         var larder = HullLarder.of(hat);
         if (larder == null || !MouthGates.allowsAshoreHeadFeed(owner.component(YukkuriComponents.MOUTH).freeForExternalWork())) return null;
-        for (var child : AquaticLife.young(owner))
-            if (child.getVehicle() == owner && ParentCarry.hold(owner, child) == ParentCarry.Hold.HEAD && AquaticGoal.hungryYoung(owner, child, hat))
+        for (var child : AquaticLife.riders(owner, owner))
+            if (ParentCarry.hold(owner, child) == ParentCarry.Hold.HEAD && AquaticGoal.hungryYoung(owner, child, hat))
                 return larder.source(hat, owner, one -> child.life().canReceiveCareFood(one), "feed");
         return null;
     }
@@ -809,8 +811,8 @@ final class Ashore implements Intent {
 
     /** The family landing must also be reachable by the young who will leave under their own power. */
     private boolean youngCanLand(PlacedHatEntity hat) {
-        for (var child : AquaticLife.young(owner))
-            if (child.getVehicle() == hat && leavesByItself(child) && Waters.brimAshore(hat, child) == null) return false;
+        for (var child : AquaticLife.riders(owner, hat))
+            if (leavesByItself(child) && Waters.brimAshore(hat, child) == null) return false;
         return true;
     }
 
@@ -864,7 +866,7 @@ final class Ashore implements Intent {
     private YukkuriEntity landingOccupant(PlacedHatEntity hat) {
         var exit = Waters.brimAshore(hat, owner);
         if (exit == null) return null;
-        for (var child : AquaticLife.young(owner)) {
+        for (var child : owner.family().headcount().perceivedNow()) {
             if (!child.isAlive() || child.isPassenger() || Math.abs(child.getY() - exit.bank().y) >= 1) continue;
             if (child.position().subtract(exit.bank()).horizontalDistance() < (owner.getBbWidth() + child.getBbWidth()) / 2) return child;
         }
@@ -873,7 +875,7 @@ final class Ashore implements Intent {
 
     /** A young of hers on the hull leaving it by its own power: with a way ashore of its own, or taking it already. */
     private boolean youngLeaving(PlacedHatEntity hat) {
-        for (var child : AquaticLife.young(owner)) {
+        for (var child : owner.family().headcount().perceivedNow()) {
             var running = IntentRunner.running(child);
             // one already in the air off the brim has left the hull but has not landed: she does not jump into its landing
             if (running != null && running.intent().id().equals("follow_ashore")) return true;
@@ -995,14 +997,14 @@ final class Ashore implements Intent {
      *  refused ({@link #leavesByItself}) has to be taken up first. One already riding her head is carried already: it comes ashore with
      *  her and her braid sets it down there. */
     private YukkuriEntity dependentAboard(PlacedHatEntity hat) {
-        for (var y : AquaticLife.young(owner)) if (y.getVehicle() == hat && !leavesByItself(y)) return y;
+        for (var y : AquaticLife.riders(owner, hat)) if (!leavesByItself(y)) return y;
         return null;
     }
 
     private boolean youngAboard(PlacedHatEntity hat) { return youngAboard(owner, hat); }
 
     private static boolean youngAboard(YukkuriEntity owner, PlacedHatEntity hat) {
-        return AquaticLife.young(owner).stream().anyMatch(y -> y.getVehicle() == hat);
+        return !AquaticLife.riders(owner, hat).isEmpty();
     }
 
     @Override public void ended(IntentRunner.Result result) {

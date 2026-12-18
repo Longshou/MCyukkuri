@@ -1405,7 +1405,7 @@ public final class ParentCarry {
         for (var id : child.family().caregiverIds())
             if (id != null && level.getEntity(id) instanceof YukkuriEntity parent && parent.isAlive() && parent.family().adult()) {
                 var carry = parent.family().carry();
-                boolean incoming = parent.family().task() == FamilyLife.Task.SEARCH && parent.family().target() == child
+                boolean incoming = parent.family().searchingFor(child.getUUID())
                         || parent.family().task() == FamilyLife.Task.CARRY && child.getUUID().equals(carry.gathering);
                 boolean escort = parent.family().task() != FamilyLife.Task.SEARCH && child.family().familyTravelling()
                         && child.family().migrationEscort() == parent && carry.pickupDue(child);
@@ -1598,7 +1598,7 @@ public final class ParentCarry {
             if (id != null && !id.equals(carrier.getUUID()) && ((ServerLevel) carrier.level()).getEntity(id) instanceof YukkuriEntity other && other.isAlive()) {
                 var family = other.family();var carry = family.carry();
                 if (child.getUUID().equals(carry.lifting) || child.getUUID().equals(carry.gathering)
-                        || family.task() == FamilyLife.Task.SEARCH && family.target() == child && carry.capable(child)) return true;
+                        || family.searchingFor(child.getUUID()) && carry.capable(child)) return true;
             }
         return false;
     }
@@ -2821,6 +2821,7 @@ public final class ParentCarry {
             if (hold(carrier, child) != Hold.HEAD) continue;
             released(carrier, child, cause);
             Motor.dismount(child, child.position(), velocity, cause);
+            CompanionMemory.changedCompany(child, false, carrier);
             GameplayLog.event(carrier, "family", "head rider shed child={} cause={} velocity={}", child.getUUID(), cause, GameplayLog.at(velocity));
         }
     }

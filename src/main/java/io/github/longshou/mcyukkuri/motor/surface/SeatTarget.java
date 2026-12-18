@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.motor.surface;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.perception.CompanionMemory;
 import io.github.longshou.mcyukkuri.motor.Motor;
 import io.github.longshou.mcyukkuri.motor.geom.TakeoffLip;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
@@ -52,6 +53,7 @@ public record SeatTarget(SurfaceHost host, Vec3 local, Kind kind) {
                 return false;
             }
             Motor.velocity(body, Vec3.ZERO, cause);
+            CompanionMemory.changedCompany(body, false);
             return true;
         }
         if (body.getVehicle() != host.entity() && !Motor.mount(body, host.entity(), cause)) return false;

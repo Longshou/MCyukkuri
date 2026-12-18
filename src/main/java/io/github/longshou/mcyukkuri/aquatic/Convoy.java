@@ -129,10 +129,12 @@ final class Convoy implements Intent {
         if (parentHat == null || young.isInWaterOrBubble()) return null;
         var own = AquaticLife.hat(young);
         if (!begun) {
+            if (young.nextSpeech(2) > young.level().getGameTime())
+                return List.of(() -> new Step.Wait(() -> young.nextSpeech(2) <= young.level().getGameTime(), DEADLINE, null));
             begun = true;
             GameplayLog.event(young, "aquatic", "convoy start mode=convoy parent={} parent_hat={} leash={} from={}", parent.getUUID(), parentHat.getUUID(),
                     String.format(Locale.ROOT, "%.1f", ConvoyChoice.leash(young.life().personality().boldness())), AquaticLife.aboard(young, own) ? "own_hat" : "bank");
-            young.speakResolved("convoy_call", spoken -> {
+            young.speakResolved("convoy_call", 2, spoken -> {
                 if (!spoken) return;
                 for (var id : young.family().caregiverIds()) {
                     if (id != null && ((net.minecraft.server.level.ServerLevel) young.level()).getEntity(id) instanceof YukkuriEntity listener

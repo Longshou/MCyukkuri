@@ -37,7 +37,7 @@ public final class FamilySearchPolicy {
         boolean trusted = !vacant && age < retention;
         boolean side = contact || distanceSq <= observed.side() * observed.side() && (current || recent);
         boolean company = contact || (current || edgeCall) && distanceSq <= 64 || intentional || convoy
-                || trusted && (observed.attended() || observed.home() || observed.landed())
+                || trusted && (observed.attended() || observed.home() || observed.landing() != null)
                 || recent && observed.riding();
         boolean remembered = recent && distanceSq <= 64;
         boolean counted = current || side || convoy || recent && age <= 12;

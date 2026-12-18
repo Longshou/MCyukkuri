@@ -304,7 +304,7 @@ public final class HullAfloat implements PlacedHatBehavior {
         if (!hat.isVehicle()) return;
         var captain = hat.owner();
         if (captain == null || !captain.life().isSleeping() || !AquaticLife.aboard(captain, hat)) return;
-        for (var young : AquaticLife.young(captain)) if (young.isInWaterOrBubble()) {
+        for (var young : AquaticLife.splashing(captain)) {
             GameplayLog.event(captain, "aquatic", "night_rest heard splash young={} hat={}", young.getUUID(), hat.getUUID());
             captain.life().wakeForDanger("young_in_water");
             return;

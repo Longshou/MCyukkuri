@@ -16,6 +16,7 @@ import io.github.longshou.mcyukkuri.motor.Attach;
 import io.github.longshou.mcyukkuri.motor.AttachState;
 import io.github.longshou.mcyukkuri.perception.Knowledge;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.perception.CompanionMemory;
 import io.github.longshou.mcyukkuri.family.FamilyLife;
 import io.github.longshou.mcyukkuri.family.FamilyNest;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
@@ -225,6 +226,7 @@ public final class TemperatureLife {
         for (var child : entity.family().carry().riders()) {
             ParentCarry.released(entity, child, "stiff");
             Motor.dismount(child, child.position(), Vec3.ZERO, "stiff");
+            CompanionMemory.changedCompany(child, false, entity);
         }
         stop();
         stiff = true;

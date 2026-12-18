@@ -253,7 +253,7 @@ final class AquaticGoal extends Goal implements Drive.Executor, DomainHooks.Inpu
     /** SetOut's report of the young her hull newly left ashore (her headcount holds the accounts): the biggest one her full hull
      *  leaves on the bank gets her look from the hull. */
     private void leftAshore(Map<UUID, String> young) {
-        AquaticLife.young(body).stream().filter(y -> "hull_full".equals(young.get(y.getUUID())) || "ferry_stay".equals(young.get(y.getUUID())))
+        body.family().headcount().perceivedNow().stream().filter(y -> "hull_full".equals(young.get(y.getUUID())) || "ferry_stay".equals(young.get(y.getUUID())))
                 .max(Comparator.comparingDouble(y -> y.growthScale() * y.getScale())).ifPresent(y -> LeaveBehind.leftAshore(body, y));
     }
 
@@ -807,7 +807,7 @@ final class AquaticGoal extends Goal implements Drive.Executor, DomainHooks.Inpu
             boolean steady = steadyFooting();
             // The one that can swim the least further on its breath is decided first (ties keep nearest first): a newborn that
             // paddles slowly is not left to drown while a juvenile with a few ticks less breath that swims out by itself is taken.
-            var byReach = AquaticLife.young(body).stream().sorted(Comparator.comparingDouble(AquaticGoal::swimReach)).toList();
+            var byReach = AquaticLife.splashing(body).stream().sorted(Comparator.comparingDouble(AquaticGoal::swimReach)).toList();
             for (var y : byReach) {
                 String id = y.isInWaterOrBubble() ? ledger.openOf(y.getUUID(), "water") : null;
                 if (id == null) continue;
@@ -856,7 +856,7 @@ final class AquaticGoal extends Goal implements Drive.Executor, DomainHooks.Inpu
     private boolean saving() {
         if (runner != null && (runner.intent() instanceof Rescue || runner.intent() instanceof Rescue.Watch)) return true;
         var ledger = AskLedger.server();
-        return AquaticLife.young(body).stream().anyMatch(y -> y.isInWaterOrBubble() && ledger.openOf(y.getUUID(), "water") != null);
+        return AquaticLife.splashing(body).stream().anyMatch(y -> ledger.openOf(y.getUUID(), "water") != null);
     }
 
     /** Footing she can act from: dry ground, or a seat on a hull lying upright and still (not rocking hard, going over or being
@@ -949,8 +949,7 @@ final class AquaticGoal extends Goal implements Drive.Executor, DomainHooks.Inpu
     /** The nearest of her own young still riding {@code hat} afloat, or null. */
     static YukkuriEntity youngAboard(YukkuriEntity parent, PlacedHatEntity hat) {
         if (!AquaticLife.afloat(hat)) return null;
-        for (var y : AquaticLife.young(parent)) if (y.getVehicle() == hat) return y;
-        return null;
+        return AquaticLife.riders(parent, hat).stream().findFirst().orElse(null);
     }
 
     private boolean observeBoarding(YukkuriEntity parent, PlacedHatEntity hat) {
@@ -970,7 +969,7 @@ final class AquaticGoal extends Goal implements Drive.Executor, DomainHooks.Inpu
         // a young that chose its own hat but can no longer paddle it (hungry, tired, rain, dusk) is on the bank: it squeezes aboard like the others
         boolean squeezes = !sailing || pick == ConvoyChoice.Choice.SQUEEZE || pick == ConvoyChoice.Choice.CONVOY && !Convoy.able(body);
         if (!on && squeezes && !hat.getUUID().equals(rodeHat) && AquaticLife.ashore(body) && AquaticLife.jumper(body) && body.distanceTo(hat) < AquaticLife.FAMILY_RANGE
-                && !body.childhood().needsNewbornCare() && parent.family().headcount().nursing().isEmpty()
+                && !body.childhood().needsNewbornCare()
                 // one she told to wait where it stands (at the food, while she goes for its sibling) does not hop after her hull on its
                 // own; once she comes back for it aboard the hull and it heard her call, it boards from its spot
                 && (!body.family().waitingForParent() || body.family().heardBeckon(parent))

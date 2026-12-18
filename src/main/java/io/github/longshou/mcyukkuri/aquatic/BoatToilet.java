@@ -92,7 +92,7 @@ final class BoatToilet implements Intent {
 
     /** A young of {@code parent} is out on the brim of {@code hat} relieving itself over the rim: paddled on now, the hull would run over its stool. */
     static boolean overboard(YukkuriEntity parent, PlacedHatEntity hat) {
-        return AquaticLife.young(parent).stream().anyMatch(y -> Drive.running(y, AquaticGoal.DOMAIN) instanceof BoatToilet toilet
+        return AquaticLife.riders(parent, hat).stream().anyMatch(y -> Drive.running(y, AquaticGoal.DOMAIN) instanceof BoatToilet toilet
                 && toilet.hat == hat && "brim".equals(PlayAboard.place(y, hat)));
     }
 

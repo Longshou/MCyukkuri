@@ -124,6 +124,7 @@ public final class WoundComfort {
     public boolean licking() { return active() && session.licker == entity; }
     public boolean receiving() { return active() && session.victim == entity; }
     public boolean receivingFrom(YukkuriEntity licker) { return receiving() && session.licker == licker; }
+    public boolean receivingFrom(UUID id) { return receiving() && session.licker.getUUID().equals(id); }
     /** The ordinary goals may only drive a ground session; a hurt one shrinking away is not held still (its fright has the body). */
     public boolean groundLicking() { return licking(); }
     public boolean groundReceiving() { return receiving() && !frightened(entity); }
