@@ -108,9 +108,11 @@ final class Ashore implements Intent {
 
     /** Landings already paddled in against without a hop ashore coming in reach: the next one is another, at most this many. */
     private final Set<BlockPos> tried = new HashSet<>();
-    /** Physical first actions already attempted in this landing run: never repeat the same push direction, paddle waypoint, seat hop, or release. */
-    private final List<Vec3> attemptedPushes = new ArrayList<>();
-    private final List<Vec3> attemptedMoves = new ArrayList<>();
+    /** Failed physical first actions in this landing run: never repeat a failed push direction, paddle waypoint, seat hop, or release. */
+    private final List<Vec3> failedPushes = new ArrayList<>();
+    private final List<Vec3> failedMoves = new ArrayList<>();
+    private Vec3 activePush, activeMove;
+    private long activePushTick = Long.MIN_VALUE, activeMoveTick = Long.MIN_VALUE;
     private boolean seatAttempted;
     private final Set<UUID> attemptedReleases = new HashSet<>();
     /** Landings where she has already given the hull its one bounded wait to come to rest. */
@@ -291,6 +293,7 @@ final class Ashore implements Intent {
 
     /** Commits the physically distinct relocation step and records its actual physical action so it is never repeated. */
     private List<Supplier<Step>> commitRelocate(Relocation plan) {
+        settleActiveActions();
         return switch (plan) {
             case Relocation.ReleaseHeld(var hat, var held) -> {
                 carriedHopRefused();
@@ -336,26 +339,48 @@ final class Ashore implements Intent {
         return len < 1e-6 ? Vec3.ZERO : new Vec3(dir.x / len, 0, dir.z / len);
     }
 
-    /** Pure: true when {@code normal} pushes along the same direction (within ~31 deg) as a PushOff already attempted in this run. */
+    private boolean lastBlocked(String actionId, long sinceTick) {
+        var driver = owner.motor();
+        return driver.last() instanceof Outcome.Blocked && actionId.equals(driver.lastAction()) && driver.lastTick() >= sinceTick;
+    }
+
+    private void settleActiveActions() {
+        if (activePush != null) {
+            if (lastBlocked(PushOff.ID, activePushTick)) failedPushes.add(activePush);
+            activePush = null;
+        }
+        if (activeMove != null) {
+            if (lastBlocked(Paddle.ID, activeMoveTick)) failedMoves.add(activeMove);
+            activeMove = null;
+        }
+    }
+
+    /** Pure: true when {@code normal} pushes along the same direction (within ~31 deg) as a PushOff that failed in this run. */
     private boolean samePush(Vec3 normal) {
         var dir = unitXZ(normal);
         if (dir.equals(Vec3.ZERO)) return true;
-        for (var prev : attemptedPushes) if (prev.dot(dir) > 0.85) return true;
-        return false;
+        for (var prev : failedPushes) if (prev.dot(dir) > 0.85) return true;
+        return activePush != null && lastBlocked(PushOff.ID, activePushTick) && activePush.dot(dir) > 0.85;
     }
 
     private void recordPush(Vec3 normal) {
         var dir = unitXZ(normal);
-        if (!dir.equals(Vec3.ZERO)) attemptedPushes.add(dir);
+        if (!dir.equals(Vec3.ZERO)) {
+            activePush = dir;
+            activePushTick = owner.level().getGameTime();
+        }
     }
 
-    /** Pure: true when {@code waypoint} targets the same first paddle point (within 1 block) as one already attempted in this run. */
+    /** Pure: true when {@code waypoint} targets the same first paddle point (within 1 block) as one that failed in this run. */
     private boolean sameMove(Vec3 waypoint) {
-        for (var prev : attemptedMoves) if (prev.subtract(waypoint).horizontalDistanceSqr() < 1.0) return true;
-        return false;
+        for (var prev : failedMoves) if (prev.subtract(waypoint).horizontalDistanceSqr() < 1.0) return true;
+        return activeMove != null && lastBlocked(Paddle.ID, activeMoveTick) && activeMove.subtract(waypoint).horizontalDistanceSqr() < 1.0;
     }
 
-    private void recordMove(Vec3 waypoint) { attemptedMoves.add(waypoint); }
+    private void recordMove(Vec3 waypoint) {
+        activeMove = waypoint;
+        activeMoveTick = owner.level().getGameTime();
+    }
 
     private Set<BlockPos> baseSkip(PlacedHatEntity hat) {
         var skip = new HashSet<BlockPos>(tried);
@@ -423,6 +448,7 @@ final class Ashore implements Intent {
     }
 
     private List<Supplier<Step>> derive() {
+        settleActiveActions();
         var hat = AquaticLife.hat(owner);
         if (hat == null || hat.isRemoved()) return null;
         var held = AquaticLife.carried(owner);
@@ -459,7 +485,7 @@ final class Ashore implements Intent {
             // capsize, say) keeps it busy, so it is set down on the hull's place for it first: it weighs on the hull already (the load
             // rule judges a young she would add, and a full hull is exactly why she brings it ashore), so the set-down is the way to
             // free the braid for the paddle that takes the whole family in. No place for it: the paddle's own NO_TOOL says so.
-            if (!canLand && held != null && hat.restSpot(held) != null
+            if (!canLand && held != null && !attemptedReleases.contains(held.getUUID()) && hat.restSpot(held) != null
                     && new Paddle(hat.position(), ARRIVE).check(owner).reason() == Reason.NO_TOOL) {
                 attemptedReleases.add(held.getUUID());
                 GameplayLog.limited(owner, "aquatic", "land.release_held", WAIT,
@@ -631,6 +657,7 @@ final class Ashore implements Intent {
     /** Aboard, paddled in against the bank her young is on: she turns to it and calls through the shared family call until it boards,
      *  comes at last, or her patience is spent (the landing then takes over and walks to it). */
     private List<Supplier<Step>> deriveCall() {
+        settleActiveActions();
         var hat = AquaticLife.hat(owner);
         var child = callChild();
         if (hat == null || child == null || givingUp || !AquaticLife.aboard(owner, hat)) return null;
@@ -734,6 +761,7 @@ final class Ashore implements Intent {
         var edge = landing;
         if (route.size() > 1) {
             var waypoint = Waters.leg(route);
+            if (sameMove(waypoint)) { tried.add(edge.stand()); landing = null; return paddle(hat); }
             recordMove(waypoint);
             return List.of(() -> new Step.Do(new Paddle(waypoint, ARRIVE)));
         }
@@ -743,6 +771,7 @@ final class Ashore implements Intent {
         // every drift of the berth.
         if (!tried.add(edge.stand())) { landing = null; return paddle(hat); }
         var dock = dockPoint(hat, edge);
+        if (sameMove(dock)) { landing = null; return paddle(hat); }
         recordMove(dock);
         var paddle = dockPaddle(hat, dock);
         return List.of(() -> new Step.Do(paddle));
