@@ -957,10 +957,11 @@ add('sacrifice_carry', 'weather', '亲油带着赤油转移', '亲油带着赤�
         yk('reimu', 0, 0, 'parent', uuid=_carry_parent, yaw=-90, lead=True, label='亲油', boldness=40, attachment=90, intelligence=90, **pair_ready()),
         yk('reimu', 1.0, 0.5, 'baby', stage='baby', uuid=uid('sacrifice_carry', 'baby'), yaw=90, label='赤油',
            kin=kin_of(Mother=_carry_parent), childhood=CHILDHOOD_HOPPING),
-        _protect_hunter('sacrifice_carry', 31)],
+        # At nutrition 30 the hunt line is 30. One wing payment must put her below it even on an early grip.
+        _protect_hunter('sacrifice_carry', 30)],
     env=DAY, spot='pred', vantage=(0, 24), protagonists=('parent', 'baby'),
     capture=dict(offset=(-0.6, 1.35, 2.0)),
-    note='待验证：新场景，尚未在游戏里实测。没有窝也没有草时亲油不把赤油就地丢下，朝远离捕食种的方向带着孩子跑远，放下后守在身旁；“安全了”的台词要等她的惊吓过了高峰才说。',
+    note='捕食种营养 30、体力 30，恰能起猎，第一次飞行耗力后不够再起猎。没有窝也没有草时亲油不把赤油就地丢下，朝远离捕食种的方向带着孩子跑远，放下后守在身旁；“安全了”的台词要等她的惊吓过了高峰才说。',
     reads=[('读亲油的携带', f'yukkuri status {sel("parent")} raw'), ('读捕食种', f'yukkuri status {sel("predator")} raw')])
 
 # A 17 x 17 patch of 1-block-tall ferns behind the family (west, away from the hunter): real PreyEyes cover without 2-block tall-grass camera occlusion.
