@@ -953,7 +953,7 @@ def _protect_hunter(scene, energy, dx=12):
 _carry_parent = uid('sacrifice_carry', 'parent')
 add('sacrifice_carry', 'weather', '亲油带着赤油转移', '亲油带着赤油转移',
     '空地上没有窝也没有草。饥饿的蕾米莉亚一进场就扑向亲油身前的赤油；依恋的亲油喊警报、把赤油含进嘴里，抱着往远离捕食种的西边跑远（还感到危险就再跑一段），放下后和赤油一起低伏不动。蕾米莉亚扑空后体力不够再扑，只在原处徘徊；亲油跑出它的视野，危险离开她的感知后母子才起身，惊吓过了高峰才说“安全了”。读 [family] carry flight 各行（refuge kind=away 是她选的落脚处，hide begun kind=open 是放下后守着）与 [threat] family alarm settled',
-    '约 2 秒开始接抱，12 秒内远离并放稳，约 1 分钟时说安全了', [
+    '约 2 秒开始接抱，12 秒内远离并放稳，惊吓缓和后说安全了，再看见捕食种会延后', [
         yk('reimu', 0, 0, 'parent', uuid=_carry_parent, yaw=-90, lead=True, label='亲油', boldness=40, attachment=90, intelligence=90, **pair_ready()),
         yk('reimu', 1.0, 0.5, 'baby', stage='baby', uuid=uid('sacrifice_carry', 'baby'), yaw=90, label='赤油',
            kin=kin_of(Mother=_carry_parent), childhood=CHILDHOOD_HOPPING),

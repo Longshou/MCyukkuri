@@ -913,7 +913,9 @@ _SACRIFICE_FLIGHT_OPEN = [r'\[predator\] remilia [^\n]* prey selected target=',
 # the 30 a new hunt needs) bites nobody while she carries it away.
 _CARRY_FAMILY = '(?:%s)' % '|'.join(_uuid_text('sacrifice_carry', slot) for slot in ('parent', 'baby'))
 # Closure (both scenes): once the hunter is out of the mother's senses and her fright has eased, she settles the family alarm (the relief line).
-_smoke('sacrifice_carry', 1800, [*_SACRIFICE_FLIGHT_OPEN, r'\[family\][^\n]*carry flight refuge kind=away\b',
+# A spent hunter can wander back into sight, frightening the family into a second retreat without a new hunt.
+# Observe relief for the same window as the cover escape, keeping the no-strike and no-nip checks throughout.
+_smoke('sacrifice_carry', 2400, [*_SACRIFICE_FLIGHT_OPEN, r'\[family\][^\n]*carry flight refuge kind=away\b',
                                  r'\[family\][^\n]*carry flight refuge kind=away\b[\s\S]*\[family\][^\n]*carry set down started reason=reached_nest\b',
                                  r'\[family\][^\n]*carry flight hide begun kind=open\b',
                                  rf'\[predator\] remilia [^\n]* pursuit ended; prey={_uuid_text("sacrifice_carry", "baby")} prey_alive=true lost=false',
