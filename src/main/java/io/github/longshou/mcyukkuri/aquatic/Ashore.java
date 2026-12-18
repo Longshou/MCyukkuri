@@ -191,13 +191,20 @@ final class Ashore implements Intent {
         // ashore (her own reclaim takes it up when she leaves for good by choice), and only weather that ends her time on the water
         // takes it up with her (once a hungry young has had the stores the take-up would spill). A hat she wears, or one off the water,
         // is taken up by the last step.
-        return AquaticLife.ashore(owner) && AquaticLife.carried(owner) == null
-                && owner.motor().current() == null && owner.getPassengers().isEmpty()
-                && (owner.life().custody().worn() || hat != null && AquaticLife.afloat(hat)
-                && (!AquaticLife.weatherAshore(owner) || AquaticGoal.feedDue(owner, hat))
-                && !youngAboard(hat))
+        return landed(owner, hat) && owner.motor().current() == null
                 // the young she landed with get their care beat before the errand (PD-08)
                 && careDone;
+    }
+
+    /** True once the owner and her young are off the hull and the hull itself needs no further landing step (either worn,
+     *  or moored empty on fair water for the errand ashore). Shared by {@link #satisfied()} and {@code AquaticGoal}'s
+     *  birth-lead offer so a completed landing with a moored hull does not loop forever. */
+    static boolean landed(YukkuriEntity owner, PlacedHatEntity hat) {
+        return AquaticLife.ashore(owner) && AquaticLife.carried(owner) == null
+                && owner.getPassengers().isEmpty()
+                && (owner.life().custody().worn() || hat != null && AquaticLife.afloat(hat)
+                && (!AquaticLife.weatherAshore(owner) || AquaticGoal.feedDue(owner, hat))
+                && !youngAboard(owner, hat));
     }
 
     /** The young this call is for, while it is alive. */
@@ -727,7 +734,9 @@ final class Ashore implements Intent {
         return null;
     }
 
-    private boolean youngAboard(PlacedHatEntity hat) {
+    private boolean youngAboard(PlacedHatEntity hat) { return youngAboard(owner, hat); }
+
+    private static boolean youngAboard(YukkuriEntity owner, PlacedHatEntity hat) {
         return AquaticLife.young(owner).stream().anyMatch(y -> y.getVehicle() == hat);
     }
 

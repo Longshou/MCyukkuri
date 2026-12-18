@@ -273,7 +273,7 @@ final class AquaticGoal extends Goal {
         if (due != null) out.add(Desire.of("count_young", num("count_want", 75), List.of(due.child(), due.basis(), headcount.summary()),
                 () -> "child=" + due.child() + " basis=" + due.basis(), () -> new Count(body, due.child(), due.basis(), () -> pressure)));
         if (!aboard) {
-            if (birth && hat != null) out.add(Desire.of("come_ashore", floor(birthWant), List.of(cell(hat), birth),
+            if (birth && hat != null && !Ashore.landed(body, hat)) out.add(Desire.of("come_ashore", floor(birthWant), List.of(cell(hat), birth),
                     () -> "birth_lead", () -> Ashore.come(body)));
             if (nursery && AquaticLife.ashore(body)) {
                 int suppressed = GameplayLog.admit(body, "aquatic", "nursery.ashore", 1200);
