@@ -395,8 +395,10 @@ _scene_end('first_voyage', [('c1', _DRY)],
                        ('c1', 'seen:childhood:sailing learned how=first_voyage'), ('c1', 'seen:aquatic:first_voyage success')],
                 post=[('c1', _ASHORE + ' and hold.hat.state=worn')]))
 _scene_end('family_search', [('search_parent', _DRY), ('search_child', _DRY), ('lost_mother', _DRY), ('lost_child', _DRY)],
-           [('search_parent', 'seen:family:child call started'), ('search_child', 'seen:family:child heard parent call'),
-            ('search_parent', 'seen:family:child search reunited')],
+           # The verifier checks a real answer or an unheard call through stone before the first reunion.
+           [('search_child', r'seen:family:call (?:received|unheard) parent=$search_parent kind=SEARCH\b'),
+            ('search_parent', r'seen:family:headcount settled child=$search_child how=reunited\b'),
+            ('search_parent', r'seen:family:child search reunited child=$search_child\b')],
            [('lost_mother', 'seen:family:glass vigil started'), ('lost_child', 'seen:family:glass child at stand'),
             ('lost_mother', 'seen:family:glass farewell'), ('lost_mother', 'seen:family:parent dismissed')])
 _scene_end('family_search_pane', [('pane_parent', _DRY), ('pane_child', _DRY)],
