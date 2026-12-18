@@ -41,6 +41,14 @@ final class DoorwayClearanceTest {
         assertTrue(DoorwayThroat.preferClockwise(0, 1, -931.58, 307.23, -929.5, 307.4));
     }
 
+    @Test void cornerGapUsesChebyshevMatchingDetour() {
+        // Box at uMin=2.30, vMin=0.30 from south throat end (2.0, 0): du=0.30, dv=0.30.
+        // Euclidean hypot(0.30, 0.30) = 0.424 > 0.395, but Detour.Box.gap (Chebyshev max=0.30) < 0.395 -> still blocks!
+        assertTrue(DoorwayThroat.blocks(0.5, 0.5, 0, 1, -0.55, 2.80, 0.20, 3.55, ADULT_FOOT));
+        // Once pushed so max(du, dv) >= 0.395 (e.g. uMin=2.40 -> du=0.40 >= 0.395), it clears.
+        assertFalse(DoorwayThroat.blocks(0.5, 0.5, 0, 1, -0.55, 2.90, 0.20, 3.65, ADULT_FOOT));
+    }
+
     @Test void rotatedBurrowFacingsProjectSymmetrically() {
         int[][] facings = {{0, -1}, {0, 1}, {1, 0}, {-1, 0}};
         for (int[] f : facings) {

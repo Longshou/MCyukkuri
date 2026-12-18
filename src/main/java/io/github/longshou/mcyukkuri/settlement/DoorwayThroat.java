@@ -22,7 +22,8 @@ final class DoorwayThroat {
         double vMin = Math.min(vA, vB), vMax = Math.max(vA, vB);
         double du = Math.max(0, Math.max(uMin - THROAT_LENGTH, -uMax));
         double dv = Math.max(0, Math.max(vMin, -vMax));
-        return Math.hypot(du, dv) < clearance;
+        // Matches Detour.Box.gap (Chebyshev / max-axis distance) used by YukkuriGroundNavigation.
+        return Math.max(du, dv) < clearance;
     }
 
     /**
