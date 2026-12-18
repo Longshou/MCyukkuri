@@ -1106,8 +1106,9 @@ public final class EmotionCourse {
         // The easing joy of a dancer hums its line through the dance itself; the line is the same, only the clip differs.
         if (kind == Kind.JOY && !peak && joyDances())
             return Performances.play(entity, "joy.worry_to_joy", Facts.of(event));
-        // Acute physical pain (wound/weak crawl) outranks the terror aftermath line so shaken_after never paints over a pain face (G1).
-        if (kind == Kind.TERROR && entity.body().condition().needsPainExpression()) return false;
+        // Acute physical pain (wound/weak crawl) or active cover-hiding outranks the terror aftermath line so shaken_after
+        // never paints over a pain face (G1) or stomps cover_hide's hushed peek cycle with horrified.
+        if (kind == Kind.TERROR && (entity.body().condition().needsPainExpression() || Behaviors.COVER_HIDE.equals(entity.getBehaviorId()))) return false;
         // No line to say: the course's own face already shows; a face-only hold would calm to a milder face and bounce back (G2/T2).
         if (event.isEmpty()) return true;
         // A line a running hold turned away was not said: it asks again when the body is calm, instead of spending its clock.
