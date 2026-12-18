@@ -358,11 +358,15 @@ public final class PetLife {
         if (animal.level().isClientSide || !ownedBy(who) || !isPet()) return;
         conscience.ownerIntervened(who);
         lastContact = now(); neglectClock = 0;
-        if (!care) return;
+        if (!care) {
+            this.care.observeNewcomer(who, false);
+            return;
+        }
         animal.mind().feeling().resolve(EmotionEvent.SEPARATED); // the owner is back: the longing for it ends
         if (presentOwner() instanceof Player player) conscience.tell(player);
         BadgePraise.contacted(animal, who);
         neglect = Math.max(0, neglect - 10); if (neglect < 40) noticeSent = false;
+        this.care.observeNewcomer(who, true);
     }
     public LivingEntity presentOwner() {
         var person = ((ServerLevel) animal.level()).getEntity(owner());

@@ -13,6 +13,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.interaction.AnswerBeat;
 import io.github.longshou.mcyukkuri.interaction.CareAction;
+import io.github.longshou.mcyukkuri.interaction.OperationLife;
 import io.github.longshou.mcyukkuri.item.SwaddleStyle;
 import io.github.longshou.mcyukkuri.pet.stage.Staging;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
@@ -54,6 +55,8 @@ public final class PetCare {
     /** The last wheel click this pet answered (not saved): the same click again close behind it continues a run. */
     private long clickAt = Long.MIN_VALUE / 2;
     private CareAction clickAction;
+    /** Transient last observed newcomer settling stage (read-only cache for stage-change logging; never an input). */
+    private NewcomerSettling.Stage lastNewcomerStage;
 
     public PetCare(YukkuriEntity animal) { this.animal = animal; requests = new PetRequests(animal); walk = new PetWalk(animal); commands = new PetCommands(animal); }
     public PetRequests requests() { return requests; }
@@ -191,6 +194,55 @@ public final class PetCare {
         if (!animal.pet().owned(player)) return;
         answerNuzzle();
         animal.life().personality().experienced(Trait.ATTACHMENT, 1, "owner_rub");
+        showNewcomerBeat(player, "rub");
+    }
+
+    /**
+     * Observes a newly bought/adopted pet's settling progress across gentle or rough owner contacts (F16 chain 6).
+     * Derived purely from existing mainline relation & personality values; never stores a parallel settling counter.
+     */
+    public void observeNewcomer(UUID owner, boolean positive) {
+        if (animal.level().isClientSide || !animal.pet().ownedBy(owner) || !animal.pet().isPet()) return;
+        var personality = animal.life().personality();
+        boolean lifted = positive && animal.operations().pose() == OperationLife.Pose.LIFT;
+        if (lifted && !personality.recentlyScolded(owner))
+            personality.relationshipChanged(owner, 2, -1);
+        var assessment = assessNewcomer(owner);
+        if (!assessment.stillNewcomer() && lastNewcomerStage == null) return;
+        var prev = lastNewcomerStage;
+        lastNewcomerStage = assessment.stage();
+        if (positive && assessment.stage() != NewcomerSettling.Stage.SLEEP_OK && assessment.attachmentGain() > 0)
+            personality.experienced(Trait.ATTACHMENT, assessment.attachmentGain(), "newcomer_contact");
+        boolean regressed = prev != null && assessment.stage().ordinal() < prev.ordinal();
+        if (lifted && animal.level().getPlayerByUUID(owner) instanceof Player player && assessment.stage() != NewcomerSettling.Stage.SLEEP_OK)
+            showNewcomerStage(player, assessment.stage(), "lift");
+        GameplayLog.event(animal, "newcomer",
+                "stage={} prev={} positive={} regressed={} score={} closeness={} dread={} bold={} att={} friend={} face={} clip={} player={}",
+                assessment.stage().id(), prev == null ? "none" : prev.id(), positive, regressed,
+                round2(assessment.score()), personality.trust(owner), round2(SocialDisposition.ownerDread(animal, owner)),
+                personality.boldness(), personality.attachment(), personality.friendliness(),
+                assessment.stage().face, assessment.stage().clip.id(), owner);
+    }
+
+    private void showNewcomerBeat(Player player, String kind) {
+        if (animal.level().isClientSide || !animal.pet().owned(player) || !animal.pet().isPet()) return;
+        var assessment = assessNewcomer(player.getUUID());
+        if (assessment.stage() != NewcomerSettling.Stage.SLEEP_OK) showNewcomerStage(player, assessment.stage(), kind);
+    }
+
+    private void showNewcomerStage(Player player, NewcomerSettling.Stage stage, String kind) {
+        if (animal.pet().conscience().payingTo(player) || animal.mind().feeling().chastened()) return;
+        if (SocialDisposition.ownerDread(animal, player.getUUID()) >= 0.55) return;
+        if (animal.showReaction(stage.clip, stage.face, "", Math.max(20, stage.clip.durationTicks()), FaceRules.Tier.MEDIUM, player))
+            animal.beat("newcomer_" + kind + "_" + stage.id(), "");
+    }
+
+    private NewcomerSettling.Assessment assessNewcomer(UUID owner) {
+        var personality = animal.life().personality();
+        return NewcomerSettling.assess(new NewcomerSettling.Subject(
+                personality.trust(owner), SocialDisposition.ownerDread(animal, owner),
+                personality.boldness(), personality.attachment(), personality.friendliness(),
+                animal.getUUID().getLeastSignificantBits()));
     }
     public void nuzzled(Player player) {
         if (!animal.pet().owned(player)) return;
