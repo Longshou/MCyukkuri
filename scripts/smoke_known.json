@@ -19,14 +19,6 @@
       "unverified": true
     },
     {
-      "id": "3",
-      "scene": "pred_perch_hunt",
-      "signature": "Missing next event in branch hunt: .*perch begin",
-      "todo": "pred_perch_hunt 偶发缺少猎杀进食后的收尾 perch begin（修法 5d5b6574b、46ffe8e4d 已接入，待合入后删除本条）。",
-      "since": null,
-      "unverified": true
-    },
-    {
       "id": "5",
       "scene": "pred_nest_feeding",
       "signature": "missing /.*(?:feed portion from prey|feed mash prepared|feed handed to meal)",
