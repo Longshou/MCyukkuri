@@ -406,9 +406,10 @@ public final class PlacedHatEntity extends Entity implements PlacedHatView, Surf
         long seed = LoadSense.seed(carer.getUUID(), LoadSense.misses(carer), bodies.stream().map(YukkuriEntity::getUUID).toList());
         return new BoardingSnapshot(ratio, seed);
     }
-    private record BabyReach(UUID anchorId, BlockPos anchorPos, BlockPos babyPos, long until, boolean reachable) {}
+    private record ReachKey(UUID babyId, UUID anchorId) {}
+    private record BabyReach(BlockPos anchorPos, BlockPos babyPos, long until, boolean reachable) {}
     private static final int BABY_REACH_KEEP = 20;
-    private final Map<UUID, BabyReach> shoreBabyReach = new HashMap<>();
+    private final Map<ReachKey, BabyReach> shoreBabyReach = new HashMap<>();
     private List<YukkuriEntity> directLoadBodiesFor(YukkuriEntity carer, YukkuriEntity child, boolean includeChild) {
         var bodies = new ArrayList<>(riders(child));
         if (carer.getVehicle() != this) for (var p : carer.getPassengers())
@@ -453,20 +454,20 @@ public final class PlacedHatEntity extends Entity implements PlacedHatView, Surf
         long now = level().getGameTime();
         var anchorPos = anchor.blockPosition();
         var babyPos = baby.blockPosition();
-        var cached = shoreBabyReach.get(baby.getUUID());
-        if (cached != null && now < cached.until() && cached.anchorId().equals(anchor.getUUID())
+        var key = new ReachKey(baby.getUUID(), anchor.getUUID());
+        var cached = shoreBabyReach.get(key);
+        if (cached != null && now < cached.until()
                 && cached.anchorPos().equals(anchorPos) && cached.babyPos().equals(babyPos))
             return cached.reachable();
         boolean reachable;
         if (anchor instanceof YukkuriEntity walker) {
             reachable = SurfaceApproach.canApproach(walker, baby.position());
         } else {
-            double rim = getBbWidth() * .5 + baby.getBbWidth() * .5 + .4;
-            reachable = SurfaceApproach.beside(baby, this, rim, 1.5) != null
-                    || SurfaceApproach.beside(baby, this, rim + 1.0, 1.5) != null;
+            double rim = getBbWidth() * .5 + baby.getBbWidth() * .5 + .35;
+            reachable = SurfaceApproach.beside(baby, this, rim, 1.5) != null;
         }
-        if (shoreBabyReach.size() > 16) shoreBabyReach.entrySet().removeIf(e -> now >= e.getValue().until());
-        shoreBabyReach.put(baby.getUUID(), new BabyReach(anchor.getUUID(), anchorPos, babyPos, now + BABY_REACH_KEEP, reachable));
+        if (shoreBabyReach.size() > 32) shoreBabyReach.entrySet().removeIf(e -> now >= e.getValue().until());
+        shoreBabyReach.put(key, new BabyReach(anchorPos, babyPos, now + BABY_REACH_KEEP, reachable));
         return reachable;
     }
     @Override public void loadChanged(YukkuriEntity body, String event) { behavior().loadChanged(this, body, event); }

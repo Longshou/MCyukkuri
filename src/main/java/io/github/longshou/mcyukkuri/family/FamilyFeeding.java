@@ -189,9 +189,9 @@ final class FamilyFeeding {
         return child!=null&&stockedShelter(child)!=null;
     }
 
-    /** Select an adjacent perceived unfed newborn directly, so a hungrier already-fed juvenile cannot mask its first meal. */
+    /** Select an adjacent perceived unfed newborn directly, so a hungrier already-fed juvenile or distant child cannot mask its first meal. */
     private YukkuriEntity hungriestUnfedNewborn() {
-        return o.level().getEntitiesOfClass(YukkuriEntity.class, o.entity().getBoundingBox().inflate(12),
+        return o.level().getEntitiesOfClass(YukkuriEntity.class, o.entity().getBoundingBox().inflate(3),
                         child -> hungryOwnChild(child) && !child.childhood().firstMealDone() && Senses.sees(o.entity(), child)).stream()
                 .filter(child -> !retryBlocked(child) && !o.careDecisions().refused(child, CareDecisionLedger.Need.FEED))
                 .min(Comparator.comparingDouble((YukkuriEntity child) -> child.life().nutrition())

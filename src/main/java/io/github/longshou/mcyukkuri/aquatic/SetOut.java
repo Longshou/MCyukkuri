@@ -635,7 +635,9 @@ final class SetOut implements Intent, FamilyRendezvous {
      *  remembered location by {@link Count}, never steered toward by its live position. */
     private List<YukkuriEntity> dependentAshore(PlacedHatEntity hat) {
         return owner.family().headcount().perceivedNow().stream()
-                .filter(y -> (!AquaticLife.jumper(y) || Drive.failed(y, "board_parent"))
+                .filter(y -> (!AquaticLife.jumper(y) || Drive.failed(y, "board_parent")
+                        || hat != null && !Ferry.canBoard(y, hat) && ParentCarry.capacityProblem(owner, y) == null
+                        && hat.loadRefusal(owner, y) == null)
                         && AquaticLife.ashore(y) && staying(y) == null && !AquaticLife.aboard(y, hat))
                 .toList();
     }
