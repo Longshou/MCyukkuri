@@ -183,6 +183,8 @@ final class SetOut implements Intent, FamilyRendezvous {
         // a young that sails and chose its own hat alongside is on the water beside her, not left: she sees or hears it paddling
         var hat = AquaticLife.hat(owner);
         if (hat != null && perceived && Convoy.alongside(y, hat)) return "convoy";
+        // a young she perceives already riding or carried by its other care-parent is with that parent, not left ashore
+        if (perceived && withOtherParent(y, hat)) return "other_parent";
         var own = ownReason(y);
         if (own != null) return own;
         if (perceived) {
@@ -190,6 +192,16 @@ final class SetOut implements Intent, FamilyRendezvous {
             if (y.isInWaterOrBubble()) return "in_water";
         }
         return excused.get(y.getUUID());
+    }
+
+    /** Whether {@code y} is riding another care-parent's hat or carried by another care-parent (visible physical ride, not private intent). */
+    private boolean withOtherParent(YukkuriEntity y, PlacedHatEntity hat) {
+        var vehicle = y.getVehicle();
+        if (vehicle instanceof PlacedHatEntity other && other != hat) {
+            var captain = other.owner();
+            return captain != null && captain != owner && captain.family().careParentOf(y);
+        }
+        return vehicle instanceof YukkuriEntity carrier && carrier != owner && carrier.family().careParentOf(y);
     }
 
     /** The reasons that are hers: her own hull and load rule and what she decided or recorded herself, none read from the state of a
@@ -289,21 +301,28 @@ final class SetOut implements Intent, FamilyRendezvous {
         var hat = AquaticLife.hat(owner);
         var stayed = new LinkedHashMap<UUID, String>();
         var young = awaitedYoung(hat);
-        for (var y : young) if (!AquaticLife.aboard(y, hat)) stayed.put(y.getUUID(), String.valueOf(staying(y)));
-        GameplayLog.event(owner, "aquatic", "set_out complete hat={} aboard={}/{} children={}", hat.getUUID(), young.size() - stayed.size(),
-                young.size(), young.stream().filter(y -> !stayed.containsKey(y.getUUID())).map(YukkuriEntity::getUUID).toList());
+        var aboard = new ArrayList<UUID>();
+        for (var y : young) {
+            if (AquaticLife.aboard(y, hat)) { aboard.add(y.getUUID()); continue; }
+            String why = staying(y);
+            if ("other_parent".equals(why)) continue;
+            stayed.put(y.getUUID(), String.valueOf(why));
+        }
+        GameplayLog.event(owner, "aquatic", "set_out complete hat={} aboard={}/{} children={}", hat.getUUID(), aboard.size(),
+                young.size(), aboard);
         // Every child of hers that is not aboard is accounted for, near or far, seen or not: the one place a child she goes without is written
         var newly = new LinkedHashMap<UUID, String>();
         var headcount = owner.family().headcount();
         // Every child on this bank is aboard or told to wait here, and one she left meaning to come back for waits across the water: that
         // one is what she sets out for, and she goes to it now (her pull to it no longer waits on the time since she left it).
         var away = headcount.away();
-        if (!away.isEmpty() && young.stream().allMatch(y -> !stayed.containsKey(y.getUUID()) || away.contains(y) || "ferry_stay".equals(stayed.get(y.getUUID())))) {
+        if (!away.isEmpty() && young.stream().allMatch(y -> AquaticLife.aboard(y, hat) || "other_parent".equals(staying(y))
+                || away.contains(y) || "ferry_stay".equals(stayed.get(y.getUUID())))) {
             for (var y : away) headcount.seek(y.getUUID());
             GameplayLog.event(owner, "aquatic", "set_out fetch children={}", away.stream().map(YukkuriEntity::getUUID).toList());
         }
         for (var y : headcount.unaccounted()) {
-            if (AquaticLife.aboard(y, hat)) continue;
+            if (AquaticLife.aboard(y, hat) || "other_parent".equals(staying(y))) continue;
             String why = !stayed.containsKey(y.getUUID()) ? "did_not_gather"
                     : "null".equals(stayed.get(y.getUUID())) ? "did_not_board" : stayed.get(y.getUUID());
             // a child asleep or in the water is only known so to her if she has seen it so; else it simply did not come

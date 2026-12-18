@@ -4,6 +4,7 @@ import io.github.longshou.mcyukkuri.random.ModRandom;
 
 import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.family.FamilyLife;
+import io.github.longshou.mcyukkuri.family.Headcount;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
 
 import io.github.longshou.mcyukkuri.motor.Attach;
@@ -347,18 +348,25 @@ public final class PlacedHatEntity extends Entity implements PlacedHatView, Surf
     public LoadSense.Read loadRead(YukkuriEntity reader) { return loadRead(reader, riders(null)); }
     /** One read of {@code bodies} on a hull of {@code scale}; {@code hull} is her own id when the hull is the hat she would put down. */
     public static LoadSense.Read read(YukkuriEntity reader, UUID hull, double warning, double scale, List<YukkuriEntity> bodies) {
+        var read = evaluateRead(reader, warning, scale, bodies);
+        if (warning < 1) {
+            int misses = LoadSense.misses(reader);
+            long seed = LoadSense.seed(reader.getUUID(), misses, bodies.stream().map(YukkuriEntity::getUUID).toList());
+            GameplayLog.limited(reader, "aquatic", "load.estimate." + Long.toHexString(seed) + "." + Math.round(read.real() * 20), 600,
+                    "load estimate hat={} riders={} real={} est={} sigma={} margin={} limit={} accept={}", hull, bodies.size(),
+                    String.format(Locale.ROOT, "%.3f", read.real()), String.format(Locale.ROOT, "%.3f", read.perceived()),
+                    String.format(Locale.ROOT, "%.3f", read.sigma()), String.format(Locale.ROOT, "%.3f", read.margin()),
+                    String.format(Locale.ROOT, "%.3f", read.limit()), read.accepts());
+        }
+        return read;
+    }
+    private static LoadSense.Read evaluateRead(YukkuriEntity reader, double warning, double scale, List<YukkuriEntity> bodies) {
         double ratio = HullBounds.loadRatio(scale, sizes(bodies));
         if (warning >= 1) return new LoadSense.Read(ratio, ratio, 0, 0, warning);
         var personality = reader.life().personality();
         int misses = LoadSense.misses(reader);
         long seed = LoadSense.seed(reader.getUUID(), misses, bodies.stream().map(YukkuriEntity::getUUID).toList());
-        var read = LoadSense.read(ratio, warning, personality.intelligence(), personality.boldness(), personality.attachment(), misses, seed);
-        GameplayLog.limited(reader, "aquatic", "load.estimate." + Long.toHexString(seed) + "." + Math.round(ratio * 20), 600,
-                "load estimate hat={} riders={} real={} est={} sigma={} margin={} limit={} accept={}", hull, bodies.size(),
-                String.format(Locale.ROOT, "%.3f", read.real()), String.format(Locale.ROOT, "%.3f", read.perceived()),
-                String.format(Locale.ROOT, "%.3f", read.sigma()), String.format(Locale.ROOT, "%.3f", read.margin()),
-                String.format(Locale.ROOT, "%.3f", read.limit()), read.accepts());
-        return read;
+        return LoadSense.read(ratio, warning, personality.intelligence(), personality.boldness(), personality.attachment(), misses, seed);
     }
     private String refusal(LoadSense.Read read) {
         double capacity = HullBounds.capacity(hullScale() / HullBounds.SCALE);
@@ -376,13 +384,44 @@ public final class PlacedHatEntity extends Entity implements PlacedHatView, Surf
     /** The load rule a carer's own choice follows: her young may only be put down while the hull still carries it, with what she
      *  brings aboard herself when she is not aboard yet (she puts it down from her seat). */
     @Override public String loadRefusal(YukkuriEntity carer, YukkuriEntity child) { return refusal(loadReadWith(carer, child)); }
-    /** How the carer reads the hull with this young put down on it ({@link #loadRefusal}'s own read). */
+    /** How the carer reads the hull with this young put down on it ({@link #loadRefusal}'s own read). For a non-baby boarding
+     *  from dry shore, the captain reserves capacity for any perceived awake boardable BABY-stage children waiting ashore so
+     *  larger juveniles cannot crowd helpless newborns off the hull. */
     public LoadSense.Read loadReadWith(YukkuriEntity carer, YukkuriEntity child) {
+        return loadRead(carer, loadBodiesFor(carer, child, true));
+    }
+    /** Real load ratio of riders already aboard plus any shore-baby capacity reserved ahead of {@code child}, without {@code child}
+     *  itself: used by {@code BoardingLoad} so a refused juvenile retries as soon as a reserved shore baby leaves or boards elsewhere. */
+    public double boardingLoadRatio(YukkuriEntity carer, YukkuriEntity child) {
+        return HullBounds.loadRatio(hullScale() / HullBounds.SCALE, sizes(loadBodiesFor(carer, child, false)));
+    }
+    private List<YukkuriEntity> loadBodiesFor(YukkuriEntity carer, YukkuriEntity child, boolean includeChild) {
         var bodies = new ArrayList<>(riders(child));
         if (carer.getVehicle() != this) for (var p : carer.getPassengers())
             if (p instanceof YukkuriEntity y && y != child && !y.getUUID().equals(ownerYukkuri())) bodies.add(y);
-        bodies.add(child);
-        return loadRead(carer, bodies);
+        if (child != null && !child.isInWaterOrBubble() && !child.isPassenger() && child.family().stage() != FamilyLife.Stage.BABY)
+            bodies.addAll(reservedShoreBabies(carer, bodies));
+        if (includeChild && child != null) bodies.add(child);
+        return bodies;
+    }
+    private List<YukkuriEntity> reservedShoreBabies(YukkuriEntity carer, List<YukkuriEntity> current) {
+        if (carer == null || !carer.isAlive()) return List.of();
+        double warning = behavior().loadLimit(this), scale = hullScale() / HullBounds.SCALE;
+        var headcount = carer.family().headcount();
+        var probe = new ArrayList<>(current);
+        var reserved = new ArrayList<YukkuriEntity>();
+        for (var baby : headcount.perceivedNow()) {
+            if (probe.contains(baby) || baby.family().stage() != FamilyLife.Stage.BABY) continue;
+            if (baby.isPassenger() || baby.isInWaterOrBubble() || !baby.onGround()) continue;
+            if (baby.life().isSleeping() || baby.family().waitingForParent() || baby.childhood().needsNewbornCare()) continue;
+            var account = headcount.account(baby.getUUID());
+            if (account == Headcount.Account.HOME || account == Headcount.Account.LEFT_RETURN || account == Headcount.Account.LEFT_FINAL) continue;
+            if (baby.distanceTo(this) > 16) continue;
+            probe.add(baby);
+            if (evaluateRead(carer, warning, scale, probe).accepts()) reserved.add(baby);
+            else probe.remove(probe.size() - 1);
+        }
+        return reserved;
     }
     @Override public void loadChanged(YukkuriEntity body, String event) { behavior().loadChanged(this, body, event); }
     @Override public OptionalDouble support(Vec3 local, BodyFootprint body) {

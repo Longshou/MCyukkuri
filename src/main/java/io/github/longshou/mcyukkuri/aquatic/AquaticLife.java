@@ -127,14 +127,23 @@ public final class AquaticLife {
         return out;
     }
 
-    /** The young's parent whose own hat is set down near it, or null. */
+    /** The young's parent whose own hat is set down near it, or null: always the parent whose hat it is already riding;
+     *  otherwise preferring a parent aboard an afloat hat that accepts it (so a child whose first parent's hull is full or not
+     *  yet boarded takes its other parent's ready boat), falling back to the first caregiver with any hat down within range. */
     static YukkuriEntity parent(YukkuriEntity young) {
         if (young.family().adult() || !(young.level() instanceof ServerLevel level)) return null;
+        YukkuriEntity ready = null, fallback = null;
         for (UUID id : young.family().caregiverIds()) {
-            if (id != null && level.getEntity(id) instanceof YukkuriEntity p && p.isAlive() && hat(p) != null
-                    && p.family().careParentOf(young) && p.distanceTo(young) <= FAMILY_RANGE) return p;
+            if (id == null || !(level.getEntity(id) instanceof YukkuriEntity p) || !p.isAlive()
+                    || !p.family().careParentOf(young)) continue;
+            var h = hat(p);
+            if (h == null) continue;
+            if (aboard(young, h)) return p;
+            if (p.distanceTo(young) > FAMILY_RANGE) continue;
+            if (fallback == null) fallback = p;
+            if (ready == null && afloat(h) && aboard(p, h) && Waters.beside(h, young) != null && h.boardingRefusal(young) == null) ready = p;
         }
-        return null;
+        return ready != null ? ready : fallback;
     }
 
     /** Its parents who still acknowledge it, while loaded and alive, near or far. */

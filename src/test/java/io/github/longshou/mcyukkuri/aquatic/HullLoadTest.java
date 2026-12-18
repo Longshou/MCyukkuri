@@ -18,6 +18,18 @@ class HullLoadTest {
         assertFalse(refused.stillFull(new BoardingLoad(UUID.randomUUID(), .8, .3, .85)));
     }
 
+    @Test void shoreBabyReservationReopensWhenBabyLeavesAndStaysClosedWhenBabyBoards() {
+        var hull = UUID.randomUUID();
+        double twoBabies = HullBounds.loadRatio(1, List.of(.16, .17));
+        double oneBaby = HullBounds.loadRatio(1, List.of(.16));
+        double juvenile = HullBounds.loadRatio(1, List.of(.35));
+        // Before babies board: reserved load holds back the second juvenile; once a baby boards this hull the
+        // combined load stays equal (no flicker), whereas if a baby boards the other parent it drops and reopens.
+        var reserved = new BoardingLoad(hull, juvenile + twoBabies, .20, 1.038);
+        assertTrue(reserved.stillFull(new BoardingLoad(hull, juvenile + twoBabies, .20, 1.038)));
+        assertFalse(reserved.stillFull(new BoardingLoad(hull, juvenile + oneBaby, .20, 1.038)));
+    }
+
     @Test void eachBodyContributesItsVolumeAndGrowthChangesTheLoad() {
         double capacity = HullBounds.capacity(1);
         assertEquals((Math.pow(.15, 3) + Math.pow(.2, 3) + Math.pow(.3, 3)) / capacity,
