@@ -694,16 +694,9 @@ public final class Conscience {
     /** A secret-brood confession has risen high enough to take the body away from ordinary wants (see ConscienceGoal). */
     public boolean confessionUrgent() { return guiltPressure >= 1f; }
 
-    /** An open secret-brood response is due while the owner is watching: ordinary social/daily routines yield so ConscienceGoal can run. */
+    /** An open secret-brood response is ready for ConscienceGoal to start now: ordinary social/daily routines yield. */
     public boolean broodResponseUrgent() {
-        if (confessionUrgent()) return true;
-        if (!pet.pet().isPet() || !responseDue()) return false;
-        var open = pet.pet().discovery().open();
-        if (open.isEmpty()) return false;
-        var owner = pet.pet().presentOwner();
-        if (owner == null || !HumanSight.sees(owner, pet)) return false;
-        for (var entry : open) if (entry.verdict() == null && mayApproach(entry)) return true;
-        return false;
+        return confessionUrgent() || ConscienceGoal.broodResponseReady(pet);
     }
 
     boolean mayApproach(BadgeConduct.Case brood) {

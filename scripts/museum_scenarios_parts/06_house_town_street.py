@@ -1514,7 +1514,7 @@ for sid, title, description, traits, child_pos in (
     # The plain confession's child sits in the glass pen on the owner's side, so its pen needs no opaque screen behind the pair.
     props = ([box(1, 0, -1, 7, 2, -1, 'minecraft:oak_planks')] if hide else
              [*([box(2, 0, -1, 8, 2, -1, 'minecraft:oak_planks')] if sid != 'arc_confess' else []), *pen] if confess else [])
-    ticks = 600 if hide else 1150 if boast else 800 if confess else 320
+    ticks = 600 if hide else 1150 if boast else 800 if confess else 450 if sid == 'arc_lie' else 320
     owner_pos = '~1.5 ~ ~-2.5' if sid in ('arc_naive', 'arc_boast') else '~0.5 ~ ~-4.5'
     smoke = dict(ticks=ticks,
                  commands=[(1, f'execute positioned {owner_pos} run yukkuri scenario tool_operator enter'),
@@ -1534,6 +1534,9 @@ for sid, title, description, traits, child_pos in (
                      forbid=[r'disqualified cause=|pending expired'] if hide else [r'disqualified cause=(babies|pregnancy|confession)'])
         if not hide:
             smoke['verify'] = arc_exchange
+            # Keep the mock owner watching the mother as she steps back to deny the child (as a real watcher does).
+            facing = [(t, f'yukkuri scenario tool_operator look {sel("pet")}') for t in range(13, ticks - 10, 10)]
+            smoke['commands'] = sorted([*smoke['commands'], *facing], key=lambda command: command[0])
     elif boast:
         facing = [(t, f'execute unless score #ab_near museum matches 1.. run tp @a[name=MuseumOperator,distance=..32] {owner_pos} facing entity {sel("pet")} eyes')
                   for t in range(13, 261, 10)]

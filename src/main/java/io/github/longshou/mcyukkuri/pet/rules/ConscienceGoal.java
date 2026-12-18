@@ -119,8 +119,32 @@ public final class ConscienceGoal extends Goal {
                 && !pet.family().carry().carrying() && pet.hurtTime == 0 && !BehaviorContinuity.emergency(pet);
     }
 
+    private record Candidate(BadgeConduct.Case brood, ArcStyle style, YukkuriEntity child, boolean bearer) {}
+
+    /** True iff ConscienceGoal can actually claim an open secret-brood response for {@code pet} on this tick. */
+    static boolean broodResponseReady(YukkuriEntity pet) {
+        if (!pet.pet().isPet() || !pet.duty().mayTake(Duty.Kind.RULES)) return false;
+        var open = pet.pet().discovery().open();
+        if (open.isEmpty()) return false;
+        var owner = pet.pet().presentOwner();
+        if (owner == null || !HumanSight.sees(owner, pet)) return false;
+        var conscience = pet.pet().conscience();
+        for (var entry : open) {
+            if (entry.verdict() != null) continue;
+            var candidate = candidateFor(pet, owner, entry);
+            if (candidate == null) continue;
+            String blocked = candidate.style() == ArcStyle.CONFESS ? confessBlock(pet) : broodBlock(pet);
+            if (blocked != null) continue;
+            if (candidate.style() == ArcStyle.CONFESS ? !conscience.guiltDue() : !conscience.responseDue()) continue;
+            if (conscience.mayApproach(entry)) return true;
+        }
+        return false;
+    }
+
     /** Why the pet cannot answer its secret brood just now (null when it can): the first of the body's own commitments. */
-    private String broodBlock() {
+    private String broodBlock() { return broodBlock(pet); }
+
+    private static String broodBlock(YukkuriEntity pet) {
         if (BehaviorContinuity.emergency(pet)) return "emergency";
         if (pet.hurtTime != 0) return "hurt";
         if (pet.isPassenger()) return "passenger";
@@ -141,7 +165,9 @@ public final class ConscienceGoal extends Goal {
      * walk-up blocked by the world is retried after the shared cooldown; ordinary errands, looks and meals that are
      * finishing their own step do not hold it. The child's own state is no part of the confession.
      */
-    private String confessBlock() {
+    private String confessBlock() { return confessBlock(pet); }
+
+    private static String confessBlock(YukkuriEntity pet) {
         if (BehaviorContinuity.emergency(pet)) return "emergency";
         if (pet.hurtTime != 0) return "hurt";
         if (pet.isPassenger()) return "passenger";
@@ -154,36 +180,45 @@ public final class ConscienceGoal extends Goal {
     }
 
     private boolean wantsResponse(BadgeConduct.Case entry) {
+        var candidate = candidateFor(pet, owner, entry);
+        if (candidate == null) return false;
+        style = candidate.style();
+        child = candidate.child();
+        bearer = candidate.bearer();
+        return true;
+    }
+
+    private static Candidate candidateFor(YukkuriEntity pet, LivingEntity owner, BadgeConduct.Case entry) {
         var level = (ServerLevel) pet.level();
         var family = FamilyData.get(level).brood(entry.brood);
         boolean mother = pet.getUUID().equals(family.mother);
-        bearer = mother;
-        style = entry.parents.get(mother ? 0 : 1).style();
-        if (style == null) return false;
-        child = null;
+        var style = entry.parents.get(mother ? 0 : 1).style();
+        if (style == null) return null;
+        YukkuriEntity child = null;
         boolean born = false;
         for (var member : family.children) {
             if (!member.born) continue;
             born = true;
             if (!(level.getEntity(member.id) instanceof YukkuriEntity young) || !young.isAlive()) {
-                if (style == ArcStyle.HIDE) return false;
+                if (style == ArcStyle.HIDE) return null;
                 continue;
             }
             if (!young.childhood().shouldStayWithParents()) continue;
             // A confessing parent owns up on its own account: its young's meal or mood is no part of the plea.
             if (style == ArcStyle.CONFESS) continue;
-            if (!young.childhood().firstMealDone() || young.life().nutrition() < 30 || young.isPanicking()) return false;
+            if (!young.childhood().firstMealDone() || young.life().nutrition() < 30 || young.isPanicking()) return null;
             if (style == ArcStyle.HIDE && (ParentCarry.needsCarry(young) || young.isPassenger()
-                    || young.life().isSleeping() || pet.distanceToSqr(young) > 36)) return false;
+                    || young.life().isSleeping() || pet.distanceToSqr(young) > 36)) return null;
             if (child == null || pet.distanceToSqr(young) < pet.distanceToSqr(child)) child = young;
         }
-        if (!born) return mother && pet.pet().discovery().leavesNest(pet, family);
-        return switch (style) {
+        if (!born) return mother && pet.pet().discovery().leavesNest(pet, family) ? new Candidate(entry, style, null, true) : null;
+        boolean ok = switch (style) {
             case CONFESS -> true;
             case BOAST, NAIVE -> child != null && pet.distanceToSqr(owner) <= 144;
             case LIE -> child != null && pet.distanceToSqr(child) <= 16;
             case HIDE -> child != null;
         };
+        return ok ? new Candidate(entry, style, child, mother) : null;
     }
 
     @Override public void start() {

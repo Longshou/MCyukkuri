@@ -94,6 +94,8 @@ public final class PetRequests {
         // A body checks its own fixtures before it begs: a bowl or waterer it believes stocked, or has not looked at, is worth a walk first.
         if (ready(Kind.WATER) && life.dryness() >= YukkuriLife.THIRST_THRESHOLD && !life.hasDrink(Knowledge.WORTH_A_LOOK)) return Kind.WATER;
         if (ready(Kind.WARM) && life.temperature().cold() && !pet.care().swaddled()) return Kind.WARM;
+        // Survival needs still voice, while casual asks wait until any undecided secret-brood case resolves.
+        if (pet.discovery().hasOpenCase()) return null;
         if (ready(Kind.NUZZLE) && daily.affectionNeed() >= 65) return Kind.NUZZLE;
         if (ready(Kind.PLAY) && daily.boredom() >= 65) return Kind.PLAY;
         if (ready(Kind.SNACK) && life.personality().temperament().is(Gate.SELFISH) && RulesMath.demandsSnack(pet.obedience())
@@ -136,8 +138,7 @@ public final class PetRequests {
         if (!pet.isPet()) { expiredNeeds = 0; return; }
         observeRelief();
         if (pet.busy() || !pet.calm() || pet.lessons().awaitingFeedback() || pet.care().habitWindow()
-                || pet.conscience().answeringRule() || animal.duty().holds(Duty.Kind.RULES)
-                || pet.discovery().hasOpenCase()) return;
+                || pet.conscience().answeringRule() || animal.duty().holds(Duty.Kind.RULES)) return;
         long now = animal.level().getGameTime();
         int cooldown = COOLDOWN * (sulked ? 3 : 1);
         if (now - lastAt < cooldown || today >= PER_DAY) return;

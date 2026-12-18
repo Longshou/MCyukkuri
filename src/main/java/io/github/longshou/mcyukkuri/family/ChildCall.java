@@ -53,7 +53,8 @@ final class ChildCall {
     private long callLineEnd;
     /** Child: whether the glass answer line resolved and whether it was actually spoken. */
     private boolean answerLineResolved, answerLineSpoken;
-    private long answeredDenial = -1;
+    private long answeredDenial = -1, denialAttempt = -1;
+    private int denialWaits;
     /** Child: the latest call answered for each parent, where the current answer came from, and whether its hop was asked for. */
     private final Map<UUID,Long> answeredCalls = new HashMap<>(2);
     private Vec3 heardFrom;
@@ -90,10 +91,21 @@ final class ChildCall {
     boolean addressMother(YukkuriEntity mother) {
         var child = o.entity();
         if (child.distanceToSqr(mother) > 4) return false;
-        answeredDenial = mother.pet().discovery().denialHeard(mother, child);
-        if (PetScenes.say(child, YukkuriAction.JOY_JUMP, "happy", SpeechAddress.kin(SpeechAddress.Kin.MOTHER), mother))
+        long heard = mother.pet().discovery().denialHeard(mother, child);
+        if (heard <= answeredDenial) return true;
+        if (heard != denialAttempt) { denialAttempt = heard; denialWaits = 0; }
+        // Mother's denial line holds the nearby speech turn briefly: wait to call "mama!" instead of swallowing it.
+        if (child.nextSpeech(2) > child.level().getGameTime()) return false;
+        if (PetScenes.say(child, YukkuriAction.JOY_JUMP, "happy", SpeechAddress.kin(SpeechAddress.Kin.MOTHER), mother)) {
+            answeredDenial = heard;
             mother.pet().discovery().addressed(mother, child);
-        return true;
+            return true;
+        }
+        if (++denialWaits >= 80) {
+            answeredDenial = heard;
+            return true;
+        }
+        return false;
     }
 
     /** A baby's cold complaint is addressed to its nearest recognized caregiver in earshot. */
