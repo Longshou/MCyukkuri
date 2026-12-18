@@ -243,4 +243,67 @@ class PoseBridgeTest {
         // The fitted body part takes its incoming pose at once, so the loose lock never passes through it mid-blend.
         assertEquals(0, three[1][3], 1e-6f);
     }
+
+    @Test void puffDeflationAndResizeEaseRigidScaleAndPuffMorphEvenWhenExternalWithLooseParts() {
+        var bones = new Rig.Bone[]{new Rig.Bone("root", -1, 0, 0, 0), new Rig.Bone("body_stretch", 0, 0, 1, 0),
+                new Rig.Bone("hair", 0, 0, 2, 0)};
+        var parts = JsonParser.parseString("""
+                [{"name":"rounded_body_surface","start":0,"count":1},{"name":"back_hair","start":1,"count":1}]""").getAsJsonArray();
+        var fitted = new ClipBlend(bones, new Skin.Binding[]{new Skin.Binding(1, 0, 0), new Skin.Binding(2, 0, 0)}, parts);
+        float[][] three = {new float[9], new float[9], new float[9]};
+        var bridge = new PoseBridge.State(null, three);
+        for (float[] bone : three) java.util.Arrays.fill(bone, 6, 9, 1);
+
+        // Inside a burrow / near a peer (external=true) with loose parts: non-loop puff -> loop stand_ground eases over 8 ticks.
+        three[0][6] = 1.35f; three[0][7] = 1.25f; three[0][8] = 1.35f; three[1][3] = 8;
+        bridge.sample(BLEND, "puff", false, 40, 0.35f, 2.2f, 100, 1.0f, fitted, true);
+        assertEquals(1, bridge.weight);
+        assertEquals(1.0f, bridge.puff, 1e-6f);
+
+        // Even a late-joining packet (sampleTicks=5) still deflates smoothly over 8 ticks.
+        three[0][6] = 1; three[0][7] = 1; three[0][8] = 1; three[1][3] = 0;
+        bridge.sample(BLEND, "stand_ground", true, 5, 1, 1, 101, 0.0f, fitted, true);
+        assertEquals(0, bridge.weight);
+        assertTrue(bridge.puffEase);
+        assertFalse(bridge.contactFit);
+        assertEquals(1.35f, three[0][6], 1e-6f);
+        assertEquals(1.0f, bridge.puff, 1e-6f);
+        assertEquals(0, three[1][3], 1e-6f);
+
+        // Halfway (4 of 8 ticks): both root swell and puff morph are halfway deflated while internal bones remain pinned.
+        three[0][6] = 1; three[0][7] = 1; three[0][8] = 1; three[1][3] = 0;
+        bridge.sample(BLEND, "stand_ground", true, 9, 1, 1, 105, 0.0f, fitted, true);
+        assertEquals(0.5f, bridge.weight, 1e-6f);
+        assertEquals(1.175f, three[0][6], 1e-6f);
+        assertEquals(1.125f, three[0][7], 1e-6f);
+        assertEquals(0.5f, bridge.puff, 1e-6f);
+        assertEquals(0, three[1][3], 1e-6f);
+
+        // Complete at 8 ticks.
+        three[0][6] = 1; three[0][7] = 1; three[0][8] = 1; three[1][3] = 0;
+        bridge.sample(BLEND, "stand_ground", true, 13, 1, 1, 109, 0.0f, fitted, true);
+        assertEquals(1, bridge.weight);
+        assertFalse(bridge.puffEase);
+        assertEquals(1.0f, three[0][6], 1e-6f);
+        assertEquals(0.0f, bridge.puff, 1e-6f);
+
+        // Resizing an active puff inside a burrow (external=true) also eases smoothly over 8 ticks.
+        three[0][6] = 1.35f; three[0][7] = 1.25f; three[0][8] = 1.35f;
+        bridge.sample(BLEND, "puff", false, 40, 0.35f, 2.2f, 200, 1.0f, fitted, true);
+        three[0][6] = 1.15f; three[0][7] = 1.11f; three[0][8] = 1.15f;
+        bridge.sample(BLEND, "puff", false, 44, 0.35f, 0.45f, 204, 0.4f, fitted, true);
+        three[0][6] = 1.15f; three[0][7] = 1.11f; three[0][8] = 1.15f;
+        bridge.sample(BLEND, "puff", false, 48, 0.35f, 0.45f, 208, 0.4f, fitted, true);
+        assertEquals(0.5f, bridge.weight, 1e-6f);
+        assertEquals(1.25f, three[0][6], 1e-6f);
+        assertEquals(0.7f, bridge.puff, 1e-6f);
+
+        // Urgent RECORD takeover still cuts a puff ease immediately.
+        three[0][6] = 1; three[0][7] = 1; three[0][8] = 1;
+        bridge.sample(RECORD, "startle", false, 0, 1, 1, 209, 0.0f, fitted, true);
+        assertEquals(1, bridge.weight);
+        assertFalse(bridge.puffEase);
+        assertEquals(1.0f, three[0][6], 1e-6f);
+        assertEquals(0.0f, bridge.puff, 1e-6f);
+    }
 }

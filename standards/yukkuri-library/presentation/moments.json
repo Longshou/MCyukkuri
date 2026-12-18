@@ -7896,8 +7896,8 @@
         }
       ]
     },
-    "task_contest_watch": {
-      "name": ["稳稳盯住对手", "站定抿嘴盯着败下阵来的对手"],
+    "anger_contest_watch": {
+      "name": ["稳稳盯住对手", "站定怒视着败下阵来的对手"],
       "loop": true,
       "hold": "MEDIUM",
       "steps": [
@@ -7905,7 +7905,20 @@
           "clip": "stand_ground",
           "intensity": 1,
           "tempo": 1,
-          "faces": [[0, "pursed"]]
+          "faces": [[0, "angry_stare"]]
+        }
+      ]
+    },
+    "anger_contest_watch_raid": {
+      "name": ["匪帮稳稳逼视对手", "匪徒站定怒目低吼着逼视败下阵来的对手"],
+      "loop": true,
+      "hold": "MEDIUM",
+      "steps": [
+        {
+          "clip": "stand_ground",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "snarl"]]
         }
       ]
     },
@@ -11145,7 +11158,7 @@
     "sad.peak_beat": {"name": ["悲伤：长悲中的小动作", "「悲伤：长悲中的小动作」：长时间悲伤里穿插的发抖、捂脸含泪、张望，按个体的依恋与自制选择"], "family": "sad", "cause": "loss", "tag": "sorrow", "intensity": 2, "rows": [{"when": {"band": "shiver"}, "row": "sad_tremble_teary_short"}, {"when": {"band": "well"}, "row": "sad_hide_face_teary_medium_t80"}, {"when": {"band": "look_dry"}, "row": "sad_look_around_blank_frown_medium"}, {"when": {"band": "sigh"}, "row": "sad_droop_blank_frown_medium_t80"}, {"row": "sad_look_around_teary_medium"}]},
     "anger.peak_beat": {"name": ["愤怒：长怒中的小动作", "「愤怒：长怒中的小动作」：长时间生气里穿插的瞪视与扭头，按个体的脾气与有没有观众选择"], "family": "anger", "cause": "theft", "tag": "indignant", "intensity": 2, "rows": [{"when": {"band": "glare"}, "row": "anger_stand_ground_stare_short"}, {"row": "anger_sulk_down_angry_short"}]},
     "fear.taunt_flinch": {"name": ["惊吓：听到嘲讽", "「惊吓：听到嘲讽」：听见抢劫者的嘲讽，胆小的惊跳或害怕捂脸，自制好的只是惊跳"], "family": "fear", "cause": "danger", "tag": "fright", "intensity": 2, "rows": [{"when": {"band": "tearful"}, "row": "fear_taunt_hide_afraid_force"}, {"row": "fear_taunt_flinch_afraid_force"}]},
-    "task.contest_puff_watch": {"name": ["任务：比拼盯住对手", "「比拼盯住对手」：鼓得更大的一方站稳盯着对手让步"], "family": "task", "cause": "obstacle", "tag": "effort", "intensity": 1, "rows": [{"row": "task_contest_watch"}]},
+    "anger.contest_puff_watch": {"name": ["生气：比拼盯住对手", "「比拼盯住对手」：鼓得更大的一方站稳怒视对手让步，匪帮抢粮时保持凶相逼视"], "family": "anger", "cause": "confront", "tag": "indignant", "intensity": 3, "rows": [{"when": {"band": "raid"}, "row": "anger_contest_watch_raid"}, {"row": "anger_contest_watch"}]},
     "task.contest_shove": {"name": ["任务：角斗发力", "「角斗发力」：角斗推挤时抿嘴专注发力"], "family": "task", "cause": "obstacle", "tag": "effort", "intensity": 1, "rows": [{"row": "task_idle_pursed_medium_force"}]},
     "task.dirt_snub": {"name": ["任务：嫌脏不理", "「嫌脏不理」：嫌对方脏，抿着嘴不搭理"], "family": "task", "cause": "obstacle", "tag": "effort", "intensity": 1, "rows": [{"row": "fear_idle_pursed_short"}]},
     "task.meal_grudging": {"name": ["任务：勉强收下", "「勉强收下」：不情愿地抿嘴接过食物"], "family": "task", "cause": "meal", "tag": "hold", "intensity": 1, "rows": [{"row": "fear_idle_pursed_short"}]},

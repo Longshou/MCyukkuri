@@ -491,8 +491,9 @@ public final class Contest {
         var facts = Facts.of("");
         boolean shown = perform(loser, "contest_lost", Performances.face("fear.contest_puff_fold", facts), facts,
                 Performances.play(loser, "fear.contest_puff_fold", facts));
-        perform(winner, "contest_watch", Performances.face("task.contest_puff_watch", facts), facts,
-                Performances.play(winner, "task.contest_puff_watch", facts));
+        var watchFacts = "anger.contest_puff_raid_size".equals(puffEntry(winner)) ? Facts.of("").band("raid") : facts;
+        perform(winner, "contest_watch", Performances.face("anger.contest_puff_watch", watchFacts), watchFacts,
+                Performances.play(winner, "anger.contest_puff_watch", watchFacts));
         GameplayLog.event(winner, "social", "contest give_way loser={} accepted={}", loser.getUUID(), shown);
     }
 

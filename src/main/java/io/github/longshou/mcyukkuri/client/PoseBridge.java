@@ -39,6 +39,11 @@ final class PoseBridge {
                 && ("hat_cradle".equals(to) || "idle".equals(to) || "hat_brim".equals(to));
     }
 
+    /** True for whole-body puff clips whose root swell and puff morph should ease smoothly even near walls or peers. */
+    static boolean puffClip(String clip) {
+        return "puff".equals(clip) || "puff_teary".equals(clip);
+    }
+
     /** True when the entity is entering or mid-way through a rump-dance sit-back blend into rest. */
     static boolean releasingDance(YukkuriView entity, String incoming) {
         var state = drawn(entity);
@@ -90,7 +95,7 @@ final class PoseBridge {
         private final float[] from, last;
         private String clip;
         private boolean looping;
-        boolean contactFit, releaseAll;
+        boolean contactFit, releaseAll, puffEase;
         private long lastSeen;
         private double changed;
         private float window, contactTick, fromPuff, intensity = 1;
@@ -121,12 +126,15 @@ final class PoseBridge {
                 window = 0;
                 contactFit = false;
                 releaseAll = false;
+                puffEase = false;
                 boolean dance = danceRelease(clip, incoming);
-                // A fresh packet can be a tick or two late. Further into the clip, join its live clock; a resized clip eases from
-                // the drawn pose wherever its clock stands.
-                if (clip != null && mode == Mode.BLEND && (sampleTicks <= 3 || dance || resized)) {
+                boolean puffTransition = puffClip(clip) && (!puffClip(incoming) || resized);
+                // A fresh packet can be a tick or two late. Further into the clip, join its live clock; a resized clip or
+                // deflating puff eases from the drawn pose wherever its clock stands.
+                if (clip != null && mode == Mode.BLEND && (sampleTicks <= 3 || dance || resized || puffTransition)) {
                     contactTick = firstContactTick(incoming, clip);
                     releaseAll = dance;
+                    puffEase = puffTransition;
                     // Reactions start quickly, loops settle, and a finished action, a cut-off rump dance or a resize gets a longer release.
                     window = Math.min(releaseAll || resized ? 8 : !loop ? 3 : looping ? 6 : 8, (contactTick - sampleTicks) / tempo);
                     System.arraycopy(last, 0, from, 0, last.length);
@@ -136,15 +144,18 @@ final class PoseBridge {
                 looping = loop;
                 this.intensity = intensity;
             }
-            if (mode == Mode.RECORD || sampleTicks >= contactTick) { window = 0; releaseAll = false; }
+            if (mode == Mode.RECORD || sampleTicks >= contactTick) { window = 0; releaseAll = false; puffEase = false; }
             weight = window > 0 ? Clips.smooth((float)((now - changed) / window)) : 1;
-            if (weight >= 1) releaseAll = false;
+            if (weight >= 1) { releaseAll = false; puffEase = false; }
             // Once a contact took its incoming frame, a later draw order must not pull it back.
-            if (weight < 1 && external && !releaseAll) contactFit = true;
-            puff = weight < 1 && !fit.keepPuff(contactFit) ? fromPuff + weight * (incomingPuff - fromPuff) : incomingPuff;
+            // Puff transitions only ease the rigid whole-body frame (and puff morph) while internal loose parts stay pinned
+            // to the incoming pose and WallYield still constrains walls afterward.
+            if (weight < 1 && external && !releaseAll && !puffEase) contactFit = true;
+            boolean easePuff = puffEase && !contactFit;
+            puff = weight < 1 && (easePuff || !fit.keepPuff(contactFit)) ? fromPuff + weight * (incomingPuff - fromPuff) : incomingPuff;
             if (weight < 1) {
                 if (releaseAll) fit.applyAll(rig, from, weight);
-                else if (!fit.apply(rig, from, weight, contactFit) && fit.keepPuff(contactFit)) weight = 1;
+                else if (!fit.apply(rig, from, weight, contactFit) && !easePuff && fit.keepPuff(contactFit)) weight = 1;
             }
             for (int i = 0; i < rig.length; i++) {
                 float[] bone = rig[i];
