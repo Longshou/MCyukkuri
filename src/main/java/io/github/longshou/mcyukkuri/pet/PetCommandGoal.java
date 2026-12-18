@@ -11,6 +11,7 @@ import io.github.longshou.mcyukkuri.life.Facilities;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
+import io.github.longshou.mcyukkuri.motor.surface.Occupancy;
 import io.github.longshou.mcyukkuri.pet.CommandMath.Arrival;
 import io.github.longshou.mcyukkuri.pet.CommandMath.Command;
 import io.github.longshou.mcyukkuri.perception.Senses;
@@ -302,7 +303,9 @@ public final class PetCommandGoal extends Goal {
                 lost("bed_refused");
                 return;
             }
-            if (pet.distanceToSqr(bed) < .16) {
+            var occ = bedtime ? FamilyNest.bedOccupancy(pet, stand) : null;
+            boolean inside = !bedtime || occ == null || occ == Occupancy.INSIDE_SUPPORTED;
+            if (inside && pet.distanceToSqr(bed) < .16) {
                 settled = true;
                 begun = now;
                 if (bedtime) {
@@ -339,6 +342,7 @@ public final class PetCommandGoal extends Goal {
         SurfaceApproach.halt(pet);
         if (bedtime) {
             if (now >= yawnUntil) {
+                bedtime = false;
                 if (stand != null && pet.life().bedtimeSleep(stand)) commands().end("bedtime");
                 else commands().end("bedtime_skipped");
             }

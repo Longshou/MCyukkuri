@@ -567,7 +567,7 @@ add('pet_evening_sleep', 'meadow', '连摸融化顺毛抱起与傍晚回窝打�
     ], env=DAY, vantage=(0, 10),
     reads=[('读顺毛安睡灵梦', f'yukkuri status {sel("es_melt")} raw'),
            ('读醒后消散灵梦', f'yukkuri status {sel("es_ease")} raw')],
-    smoke=dict(ticks=1080, forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled\b'], commands=[
+    smoke=dict(ticks=1140, forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled\b'], commands=[
         (1, 'yukkuri scenario tool_operator enter'),
         (2, 'time set 12200'),
         (10, f'yukkuri scenario owner_at {sel("es_melt")} away'),
@@ -585,8 +585,8 @@ add('pet_evening_sleep', 'meadow', '连摸融化顺毛抱起与傍晚回窝打�
         (255, f'yukkuri scenario care_click {sel("es_melt")} release'),
         (268, f'yukkuri scenario care_click {sel("es_melt")} cmd_nest'),
         # Dawn arrives after es_ease has slept > 620 ticks -> wakes rested and eases lingering GRIEF course.
-        (850, 'time set day'),
-        (1040, 'yukkuri scenario tool_operator leave'),
+        (950, 'time set day'),
+        (1100, 'yukkuri scenario tool_operator leave'),
     ], expect=[
         r'\[interaction\][^\n]*rub beat [^\n]*melted=true ',
         r'\[petting\][^\n]*yawn ',
