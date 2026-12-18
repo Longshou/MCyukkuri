@@ -69,13 +69,6 @@
       "unverified": true
     },
     {
-      "id": "16",
-      "scene": null,
-      "signature": null,
-      "todo": "合入的 javac_check.sh 没拦住 MomentTest 读新导出演出数据的失败（wp-clip-faces 合入后 CI 才失败）：查单元测试读的是哪份 moments.json。",
-      "since": null
-    },
-    {
       "id": "18",
       "scene": "greet_close",
       "signature": "missing /.*greet",
@@ -128,14 +121,6 @@
       "check": null,
       "todo": "family_search_pane：偶发亲油撞玻璃时孩子还差约 0.4 格未站到玻璃前，孩子贴玻璃那一拍被打断后照常团聚（GlassVigil.childAtStand 0.6 格与 ChildCall 到位 0.1 格不一致；r7 审查，colab-20261215-055720-3c4e）。时机问题、结局合理，按验证器不卡先后时机的规则不返工，轮到家庭模块时随验证器一并放宽。",
       "since": "1181617d6"
-    },
-    {
-      "id": "50",
-      "scene": "den_family",
-      "signature": "^den family: mother failed to deposit after return route failure: (?:stuck_home|no_route_home)$",
-      "check": null,
-      "todo": "den_family：母油哀悼后继续衔粮返家，遇 stuck_home 后多次 no_route_home，未能交粮（种子 3016404202920182109）。",
-      "since": null
     }
   ]
 }
