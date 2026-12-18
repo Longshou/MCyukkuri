@@ -31,6 +31,12 @@ public final class Rendezvous {
         return GoTo.at(a, site.a(), site.yawA()) && GoTo.at(b, site.b(), site.yawB()) && a.hasLineOfSight(b) && b.hasLineOfSight(a);
     }
 
+    /** One participant joins a ring around a centre which need not turn or move for it. */
+    public static Intent attend(YukkuriEntity self, YukkuriEntity centre, Vec3 stand, long deadline) {
+        return new GoTo("attend", self, stand, deadline).around(centre).speed(.9)
+                .facing(io.github.longshou.mcyukkuri.life.SurfaceApproach.yaw(stand, centre.position()));
+    }
+
     private Intent side(YukkuriEntity self, YukkuriEntity other, Vec3 stand, float yaw) {
         return new GoTo("rendezvous", self, stand, deadline).around(other).facing(yaw).until(this::satisfied)
                 .then(() -> new Await(() -> satisfied() || !GoTo.at(self, stand, yaw), (int) Math.max(1, deadline - self.level().getGameTime()), ""));

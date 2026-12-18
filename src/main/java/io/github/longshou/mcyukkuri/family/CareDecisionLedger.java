@@ -13,7 +13,7 @@ import net.minecraft.nbt.Tag;
 
 /** The parent's durable choice for one child-care need, independent of the route used to serve it. */
 public final class CareDecisionLedger {
-    public enum Need { FEED, FIRST_TOILET, NUZZLE, LULLABY }
+    public enum Need { FEED, FIRST_TOILET, NUZZLE, LULLABY, SWADDLE }
     public record Result(boolean accepted, boolean newDecision) {}
 
     /** A refusal of an urgent need (a newborn's first care, a starving child) is asked again after the shorter span: a crying child is not left a whole minute. */

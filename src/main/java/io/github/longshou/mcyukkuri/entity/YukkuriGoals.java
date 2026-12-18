@@ -13,6 +13,7 @@ import io.github.longshou.mcyukkuri.event.HomeClaimGoal;
 import io.github.longshou.mcyukkuri.event.HomeTerritoryGoal;
 import io.github.longshou.mcyukkuri.event.WildEventGoal;
 import io.github.longshou.mcyukkuri.event.WildEvents;
+import io.github.longshou.mcyukkuri.family.CareGoal;
 import io.github.longshou.mcyukkuri.family.FarewellArbitration;
 import io.github.longshou.mcyukkuri.family.LeaveHostGoal;
 import io.github.longshou.mcyukkuri.intent.AskLedger;
@@ -139,7 +140,13 @@ final class YukkuriGoals {
         goalSelector.addGoal(2, presentationGoals.bind(PresentationGoals.COMFORT_RECEIVER, new ComfortReceiverGoal()));
         goalSelector.addGoal(2, new PetLife.SessionGoal(owner));
         goalSelector.addGoal(3, presentationGoals.bind(PresentationGoals.PREDATOR, new PredatorLife.BehaviorGoal(owner)));
-        goalSelector.addGoal(3, landBinding(PresentationGoals.CHILDHOOD, new ChildhoodGoal()));
+        var development = new CareGoal(owner, owner::childhood);
+        var swaddle = new CareGoal(owner, owner::leafSwaddle);
+        var comfort = new CareGoal(owner, owner::woundComfort);
+        owner.bindDriveExecutors(List.of(development, swaddle, comfort));
+        goalSelector.addGoal(3, presentationGoals.bind(PresentationGoals.CHILDHOOD, development));
+        goalSelector.addGoal(3, presentationGoals.bind(PresentationGoals.LEAF_SWADDLE, swaddle));
+        goalSelector.addGoal(3, presentationGoals.bind(PresentationGoals.COMFORT_GIVER, comfort));
         goalSelector.addGoal(3, landBinding(PresentationGoals.LIFE, new LifeGoal()));
         // Above the life errands (3) and every daily goal: a pet caught breaking a rule, or owning up to it, is not drawn away.
         goalSelector.addGoal(2, landBinding(PresentationGoals.CONSCIENCE, new ConscienceGoal(owner)));
@@ -262,7 +269,6 @@ final class YukkuriGoals {
         goalSelector.addGoal(4, landBinding(PresentationGoals.MIGRATION, new MigrationGoal()));
         goalSelector.addGoal(3, landBinding(PresentationGoals.WILD_EVENT, new WildEventGoal(owner, true)));
         goalSelector.addGoal(5, landBinding(PresentationGoals.WILD_EVENT, new WildEventGoal(owner, false)));
-        goalSelector.addGoal(4, presentationGoals.bind(PresentationGoals.COMFORT_GIVER, new ComfortGoal()));
         kindness = new Kindness(owner);
         executor(4, new KindnessGoal());
         goalSelector.addGoal(4, landGoal(owner.outing(), false));
@@ -350,14 +356,6 @@ final class YukkuriGoals {
             @Override public void stop() { delegate.stop(); }
             @Override public String toString() { return delegate.getClass().getSimpleName(); }
         };
-    }
-    private final class ChildhoodGoal extends Goal {
-        ChildhoodGoal() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
-        @Override public boolean canUse() { return owner.childhood().canUse(); }
-        @Override public boolean canContinueToUse() { return owner.childhood().canContinue(); }
-        @Override public boolean requiresUpdateEveryTick() { return true; }
-        @Override public void tick() { owner.childhood().tickGoal(); }
-        @Override public void stop() { owner.childhood().stop(); }
     }
     private final class OperationGoal extends Goal {
         OperationGoal(){setFlags(EnumSet.of(Flag.MOVE,Flag.LOOK));}
@@ -554,15 +552,6 @@ final class YukkuriGoals {
         @Override public void stop(){owner.groupInteraction().stop();}
     }
     /** A mate or kin walks up to an injured companion and licks it in worry (comfort only, never treatment). */
-    private final class ComfortGoal extends Goal {
-        @Override public boolean isInterruptable() { return BehaviorContinuity.emergency(owner) || !(owner.woundComfort().inContact()); }
-        ComfortGoal() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
-        @Override public boolean canUse() { return owner.woundComfort().plan(); }
-        @Override public boolean canContinueToUse() { return owner.woundComfort().groundLicking() && owner.woundComfort().valid(); }
-        @Override public boolean requiresUpdateEveryTick() { return true; }
-        @Override public void tick() { owner.woundComfort().tickGoal(); }
-        @Override public void stop() { owner.woundComfort().stop(); }
-    }
     /** The injured companion stays and faces the kin that came to lick it. */
     private final class ComfortReceiverGoal extends Goal {
         @Override public boolean isInterruptable() { return BehaviorContinuity.emergency(owner) || !(owner.woundComfort().inContact()); }

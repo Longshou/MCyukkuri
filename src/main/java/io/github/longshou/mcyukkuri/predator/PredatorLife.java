@@ -1611,12 +1611,10 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         var landing = nestCarryLanding(pad, child);
         if (landing == null) return "nest_occupied";
         if (!canFlyToFeet(landing)) return "no_flight_route";
-        var grab = new Grab(child);
-        var check = grab.check(animal);
-        if (!check.ok() && check.reason() != Reason.NO_CONTACT) return "grab_refused:" + check.detail();
-        var stand = check.ok() ? animal.position() : grab.contactStand(animal);
-        if (stand == null || !check.ok() && !SurfaceApproach.at(animal, stand) && !SurfaceApproach.canApproach(animal, stand))
-            return "no_contact_stand";
+        var grip = new Grab(child).grip(animal);
+        if (!grip.possible()) return "grab_refused:" + grip.check().detail();
+        var stand = grip.check().ok() ? animal.position() : grip.stand();
+        if (!grip.check().ok() && !SurfaceApproach.canApproach(animal, stand)) return "no_contact_stand";
         if (!ParentCarry.mouthSeatable(animal, child, stand, SurfaceApproach.yaw(stand, child.position())))
             return "mouth_seat_blocked";
         var p = animal.life().personality();
@@ -1780,29 +1778,11 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 return;
             }
             if (!animal.onGround()) return;
-            var grab = new Grab(carryChild);
-            var check = grab.check(animal);
-            if (check.ok()) {
-                SurfaceApproach.halt(animal);
-                if (animal.motor().run(carryOwner, grab)) {
-                    GameplayLog.event(animal, "predator", "carry young lift started child={} hold={} pad={}",
-                            carryChild.getUUID(), grab.hold().key(), pad);
-                    return;
-                }
-                if (animal.motor().refusedBusy()) return;
-                carryFailed(pad, "grab_start_refused");
-                return;
-            }
-            if (check.reason() == Reason.NO_CONTACT) {
-                var stand = grab.contactStand(animal);
-                if (stand == null) { carryFailed(pad, "no_contact_stand"); return; }
-                SurfaceApproach.walkAround(animal, stand, carryChild, 1.0);
-                animal.getLookControl().setLookAt(carryChild, 30, 30);
-                if (SurfaceApproach.lastResult(animal, stand) == SurfaceApproach.Result.BLOCKED)
-                    carryFailed(pad, "contact_stand_blocked");
-                return;
-            }
-            carryFailed(pad, "grab_refused:" + check.detail());
+            if (animal.family().carry().liftForFlight(carryChild, carryOwner) == ParentCarry.Step.FAILED)
+                carryFailed(pad, "grab_refused");
+            else if (animal.motor().current() instanceof Grab grab)
+                GameplayLog.event(animal, "predator", "carry young lift started child={} hold={} pad={}",
+                        carryChild.getUUID(), grab.hold().key(), pad);
             return;
         }
         // Holding the young in the mouth: finish any remaining Grab lift ticks before takeoff.

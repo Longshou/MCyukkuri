@@ -15,7 +15,7 @@ import io.github.longshou.mcyukkuri.settlement.PlantBedding;
 import io.github.longshou.mcyukkuri.social.YukkuriPersonality.Trait;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.ArrayList;
-import java.util.Comparator;
+import io.github.longshou.mcyukkuri.intent.Desire;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -45,7 +45,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.Performances;
  * goes into the wrap and the wrap turns from a comfort into a burden. Care happens on the ground only: a wrapped child
  * riding in a hat keeps soiling the wrap until it is ashore again.</p>
  */
-public final class LeafSwaddle {
+public final class LeafSwaddle implements CareGoal.Work {
     /** Leaf blocks harvested for one wrap: the swaddle is a single leaf worn like a diaper (user ruling, docs/FEATURES.md). */
     public static final int LEAVES_PER_WRAP = 1;
     /** A closed wrap asks for care from this bowel load (the ordinary toilet minimum); at the urgent load it soils the wrap. */
@@ -351,42 +351,56 @@ public final class LeafSwaddle {
 
     private static boolean canAssist(YukkuriEntity child) { return child.life().bowel() >= 10 && !child.life().constipated(); }
 
-    public boolean canUse() {
-        if (entity.level().isClientSide || !entity.isAlive() || entity.inert() || task != Task.NONE || pollWait > 0) return false;
-        pollWait = 40;
-        if (!ChildhoodLife.parentAvailable(entity) || entity.isPassenger() || entity.family().hasUrgentlyHungryChild()
-                || entity.family().birthDuty() || entity.family().active() || entity.childhood().active() || entity.habitat().active()) return false;
-        var level = (ServerLevel) entity.level();
-        var swaddled = level.getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(SEARCH_RADIUS),
-                child -> entity.family().caresFor(child) && child.leafSwaddle().needsCare() && ready(child)).stream()
-                .min(Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
-        if (swaddled != null) {
-            var wrap = swaddled.leafSwaddle();
-            boolean urgent = wrap.soil > 0 || swaddled.life().bowel() >= 70;
-            if (!accepts(swaddled, "care", urgent)) return false;
-            begin(swaddled, !wrap.open ? Task.UNWRAP : canAssist(swaddled) ? Task.ASSIST : Task.CLEAN);
+    @Override public boolean inContact() { return contactTicks > 0; }
+
+    @Override public List<Desire> offers() {
+        if (active() || pollWait > 0 || !ChildhoodLife.parentAvailable(entity) || entity.isPassenger()
+                || entity.family().hasUrgentlyHungryChild() || entity.family().birthDuty() || entity.family().active()
+                || entity.habitat().active()) return List.of();
+        var offers = new ArrayList<Desire>();
+        var skills = entity.skills();
+        boolean canMake = canHoldLeaves() && (!skills.assessed(Ability.LEAF_SWADDLE) || skills.knows(Ability.LEAF_SWADDLE));
+        for (var child : entity.level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(SEARCH_RADIUS),
+                child -> entity.family().caresFor(child) && ready(child))) {
+            var wrap = child.leafSwaddle();
+            boolean urgent = wrap.soil > 0 || child.life().bowel() >= 70;
+            if (wrap.needsCare()) {
+                offers.add(CareGoal.offer(entity, child, "tend_wrap", Math.max(child.life().bowel(),
+                        100 * entity.life().personality().helpProbability(true, urgent)), urgent));
+            } else if (canMake && wrapCandidate(child)
+                    && !entity.family().careDecisions().refused(child, CareDecisionLedger.Need.SWADDLE)) {
+                String need = folded ? "wrap" : leafCount() < LEAVES_PER_WRAP ? "gather_leaves" : "fold_leaves";
+                offers.add(CareGoal.offer(entity, child, need, 100 * entity.life().personality().helpProbability(true, false), false));
+            }
+        }
+        return offers;
+    }
+
+    @Override public boolean startCare(String need, YukkuriEntity child) {
+        refusedUntil.entrySet().removeIf(entry -> entry.getValue() <= entity.level().getGameTime());
+        if (need.equals("tend_wrap")) {
+            var wrap = child.leafSwaddle();
+            if (!accepts(child, "care", wrap.soil > 0 || child.life().bowel() >= 70)) return false;
+            begin(child, !wrap.open ? Task.UNWRAP : canAssist(child) ? Task.ASSIST : Task.CLEAN);
             GameplayLog.event(entity, "family", "leaf swaddle care start child={} open={} soil={} bladder={} hygiene={}",
-                    target, wrap.open, wrap.soil, swaddled.life().bowel(), swaddled.life().hygiene());
+                    target, wrap.open, wrap.soil, child.life().bowel(), child.life().hygiene());
             return true;
         }
-        var skills = entity.skills();
-        if (!canHoldLeaves() || skills.assessed(Ability.LEAF_SWADDLE) && !skills.knows(Ability.LEAF_SWADDLE)) return false;
-        var bare = level.getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(SEARCH_RADIUS),
-                child -> entity.family().caresFor(child) && wrapCandidate(child) && ready(child)).stream()
-                .min(Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
-        if (bare == null) return false;
-        // The leaf source is found before the decision is rolled, so a busy shared search budget never re-rolls a decision.
-        boolean gather = !folded && leafCount() < LEAVES_PER_WRAP;
+        boolean gather = need.equals("gather_leaves");
         if (gather && !plants.find(entity.blockPosition(), LEAF_RADIUS, pos -> entity.level().getBlockState(pos).is(BlockTags.LEAVES))) {
+            pollWait = 40;
             if (!plants.refused()) {
-                GameplayLog.limited(entity, "family", "leaf_swaddle.no_leaves." + bare.getUUID(), 1200,
-                        "leaf swaddle refused child={} reason=no_reachable_leaf_block carried={}", () -> new Object[]{bare.getUUID(), leafCount()});
-                refusedUntil.put(bare.getUUID(), level.getGameTime() + REFUSAL_TICKS);
+                GameplayLog.limited(entity, "family", "leaf_swaddle.no_leaves." + child.getUUID(), 1200,
+                        "leaf swaddle refused child={} reason=no_reachable_leaf_block carried={}", () -> new Object[]{child.getUUID(), leafCount()});
+                refusedUntil.put(child.getUUID(), entity.level().getGameTime() + REFUSAL_TICKS);
             }
             return false;
         }
-        if (!maker() || !accepts(bare, "make", false)) { if (gather) plants.stop(); return false; }
-        begin(bare, folded ? Task.WRAP : gather ? Task.GATHER : Task.FOLD);
+        if (!maker() || !entity.family().careDecisions().decide(child, CareDecisionLedger.Need.SWADDLE, false).accepted()) {
+            if (gather) plants.stop();
+            return false;
+        }
+        begin(child, folded ? Task.WRAP : gather ? Task.GATHER : Task.FOLD);
         GameplayLog.event(entity, "family", "leaf swaddle make start child={} task={} carried={} folded={} source={}",
                 target, task, leafCount(), folded, gather ? plants.source() : null);
         return true;
@@ -425,7 +439,6 @@ public final class LeafSwaddle {
 
     private boolean refused(YukkuriEntity child) {
         long now = entity.level().getGameTime();
-        refusedUntil.entrySet().removeIf(entry -> entry.getValue() <= now);
         return refusedUntil.getOrDefault(child.getUUID(), 0L) > now;
     }
 
@@ -452,7 +465,7 @@ public final class LeafSwaddle {
         var wrap = child.leafSwaddle();
         if (taskTicks >= (task == Task.GATHER ? GATHER_LIMIT : PHASE_LIMIT)) return "timeout";
         return switch (task) {
-            case GATHER, FOLD, WRAP -> !canHoldLeaves() ? "mouth_occupied" : wrap.worn ? "already_wrapped" : task == Task.FOLD && leafCount() < LEAVES_PER_WRAP ? "leaves_missing"
+            case GATHER, FOLD, WRAP -> !canHoldLeaves() ? "mouth_occupied" : !wrapCandidate(child) ? "wrap_not_needed" : task == Task.FOLD && leafCount() < LEAVES_PER_WRAP ? "leaves_missing"
                     : task == Task.WRAP && !folded ? "not_folded" : null;
             case UNWRAP -> wrap.wrapped() ? null : "wrap_not_closed";
             case ASSIST -> canAssist(child) ? null : child.life().constipated() ? "constipated" : "no_load";
@@ -468,6 +481,8 @@ public final class LeafSwaddle {
         if (why != null) { stop(why); return; }
         taskTicks++;
         var child = person(target);
+        if (task == Task.GATHER || task == Task.FOLD || task == Task.WRAP)
+            entity.family().careDecisions().touch(child, CareDecisionLedger.Need.SWADDLE);
         switch (task) {
             case GATHER -> tickGather(child);
             case FOLD -> {
@@ -476,24 +491,22 @@ public final class LeafSwaddle {
                 if (!entity.onGround() || taskTicks < FOLD_TICKS) return;
                 folded = true;
                 GameplayLog.event(entity, "family", "leaf swaddle folded child={} leaves={}", target, describe(leaves()));
-                next(Task.WRAP);
+                stop("done");
             }
             default -> tickContact(child);
         }
     }
 
     private void tickGather(YukkuriEntity child) {
-        if (!plants.active() && !plants.find(entity.blockPosition(), LEAF_RADIUS, pos -> entity.level().getBlockState(pos).is(BlockTags.LEAVES))) {
-            if (plants.refused()) return;
-            refusedUntil.put(child.getUUID(), entity.level().getGameTime() + REFUSAL_TICKS);
-            stop("no_reachable_leaf_block"); return;
-        }
         var source = plants.source();
         var portion = plants.tick();
-        if (portion.isEmpty()) return;
+        if (portion.isEmpty()) {
+            if (!plants.active()) stop("source_lost");
+            return;
+        }
         mouth().add(Purpose.SWADDLE, portion.copyWithCount(1));
         GameplayLog.event(entity, "family", "leaf swaddle leaf harvested item={} at={} carried={} child={}", portion.getItem(), source, leafCount(), target);
-        if (leafCount() >= LEAVES_PER_WRAP) next(Task.FOLD);
+        stop("done");
     }
 
     private void tickContact(YukkuriEntity child) {
@@ -511,6 +524,7 @@ public final class LeafSwaddle {
                 if (contactTicks < WRAP_TICKS) return;
                 String used = describe(leaves());
                 wrap.putOn(entity, takeLeaves());
+                entity.family().careDecisions().complete(child, CareDecisionLedger.Need.SWADDLE);
                 folded = false;
                 var t = life.personality().temperament();
                 GameplayLog.event(entity, "family", "leaf swaddle wrapped child={} leaves={} unease={} friendliness={} caring={}",
@@ -541,9 +555,7 @@ public final class LeafSwaddle {
                 GameplayLog.event(entity, "family", "leaf swaddle cleaned child={} hygiene={} -> {} unease={} -> {}",
                         target, hygiene, life.hygiene(), unease, child.mind().unease());
                 if (wrap.open()) next(Task.REWRAP);
-                else if (folded) next(Task.WRAP);
-                else if (leafCount() >= LEAVES_PER_WRAP) next(Task.FOLD);
-                else stop("no_fresh_leaves");
+                else stop("done");
             }
             case REWRAP -> {
                 if (contactTicks < REWRAP_TICKS) return;
@@ -560,7 +572,7 @@ public final class LeafSwaddle {
 
     private void next(Task phase) { task = phase; contactTicks = taskTicks = 0; }
 
-    /** Pre-empted by another goal (the bridge's stop). */
+    /** Pre-empted before or between contacts. */
     public void stop() { stop("preempted"); }
 
     public void stop(String reason) {

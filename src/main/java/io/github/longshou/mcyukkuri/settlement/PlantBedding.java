@@ -5,6 +5,8 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.ArrayList;
+import io.github.longshou.mcyukkuri.intent.GoTo;
+import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -28,6 +30,7 @@ import net.minecraft.world.level.block.Block;
 public final class PlantBedding {
     private record Target(BlockPos block, BlockState state, Vec3 stand, Vec3 touch) {}
     private final YukkuriEntity entity;
+    private final GoTo.Travel travel = new GoTo.Travel();
     private Target target;
     private ForageClaims.Claim claim;
     private int contactTicks, elapsed;
@@ -56,6 +59,7 @@ public final class PlantBedding {
         clearTarget();
     }
     private void clearTarget(){
+        travel.stop();
         ForageClaims.release(claim);claim=null;
         target=null;contactTicks=elapsed=0;
     }
@@ -106,7 +110,14 @@ public final class PlantBedding {
         if(++elapsed>300||ForageClaims.threatZone(entity,target.block())||!ForageClaims.owns(level,target.block(),claim)
                 ||!EventHooks.canEntityGrief(level,entity)||!level.hasChunkAt(target.block())
                 ||!level.getBlockState(target.block()).equals(target.state())||!SurfaceApproach.supported(entity,target.stand())){stop();return ItemStack.EMPTY;}
-        if(!SurfaceApproach.walk(entity,target.stand(),.65)){contactTicks=0;return ItemStack.EMPTY;}
+        var stand=target.stand();
+        var route=travel.tick("gather_plant",entity,stand,.65,level.getGameTime()+300-elapsed,
+                ()->SurfaceApproach.arrived(entity,stand));
+        if(route!=IntentRunner.Result.DONE){
+            contactTicks=0;
+            if(route!=IntentRunner.Result.RUNNING)stop();
+            return ItemStack.EMPTY;
+        }
         SurfaceApproach.face(entity,SurfaceApproach.yaw(entity.position(),target.touch()));
         if(!visible(entity.position(),target.touch(),target.block())){stop();return ItemStack.EMPTY;}
         float desired=SurfaceApproach.yaw(entity.position(),target.touch());

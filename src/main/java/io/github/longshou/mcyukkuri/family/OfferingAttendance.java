@@ -11,8 +11,6 @@ import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.world.phys.Vec3;
@@ -27,7 +25,6 @@ import net.minecraft.world.phys.Vec3;
  */
 final class OfferingAttendance implements TableauAttendee {
     private static final int LIMIT = 1200;
-    private static final int SLOT_TRIES = 3;
     private static final double DRIFT = 1.0, RECIPIENT_DRIFT = 0.6;
     private static final double FRONT_GAP = 0.45, RING_GAP = 0.7;
 
@@ -84,15 +81,14 @@ final class OfferingAttendance implements TableauAttendee {
 
     private final FamilyLife o;
     private UUID parent, offerId, gaveUpOfferId;
-    private Vec3 stand, anchor;
-    private boolean recipient, arrived, pleaded;
+    private final FamilyTableau.Attendance meeting = new FamilyTableau.Attendance();
+    private boolean recipient, pleaded;
     private long begun;
     private double pull, ring;
-    private final List<Vec3> unreachable = new ArrayList<>(SLOT_TRIES);
 
     OfferingAttendance(FamilyLife owner) { o = owner; }
 
-    @Override @Nullable public Vec3 standingAt() { return o.task() == FamilyLife.Task.ATTEND ? stand : null; }
+    @Override @Nullable public Vec3 standingAt() { return o.task() == FamilyLife.Task.ATTEND ? meeting.stand() : null; }
 
     private YukkuriEntity me() { return o.entity(); }
 
@@ -134,10 +130,8 @@ final class OfferingAttendance implements TableauAttendee {
         parent = p.getUUID();
         offerId = p.offering().offerId();
         recipient = e.getUUID().equals(p.offering().recipient());
-        stand = anchor = null;
-        arrived = false;
+        meeting.clear();
         pleaded = false;
-        unreachable.clear();
         begun = e.level().getGameTime();
         if (recipient) {
             pull = 1.0;
@@ -170,32 +164,18 @@ final class OfferingAttendance implements TableauAttendee {
         var p = parent();
         if (p == null) return;
         double drift = recipient ? RECIPIENT_DRIFT : DRIFT;
-        if (stand != null && arrived && e.position().subtract(stand).horizontalDistance() > drift) arrived = false;
-        if (stand == null || anchor.distanceTo(p.position()) > 1.5) {
-            stand = chooseSlot(e, p);
-            anchor = p.position();
-            arrived = false;
-            if (stand == null) { giveUp(p, "no_slot"); return; }
-        }
-        if (!arrived) {
-            var result = SurfaceApproach.walkResult(e, stand, p, 0.9);
-            if (result == SurfaceApproach.Result.ARRIVED) {
-                arrived = true;
-                SurfaceApproach.halt(e);
-                GameplayLog.event(e, "family", "offering attendance in place parent={} role={} ring={}",
+        var result = meeting.tick(e, p, () -> chooseSlot(e, p),
+                drift, begun + LIMIT);
+        e.getLookControl().setLookAt(p, 20, 20);
+        switch (result) {
+            case NO_SLOT -> { giveUp(p, "no_slot"); return; }
+            case BLOCKED -> { giveUp(p, "slots_blocked"); return; }
+            case MOVING -> { return; }
+            case ARRIVED -> GameplayLog.event(e, "family", "offering attendance in place parent={} role={} ring={}",
                         parent, recipient ? "recipient" : Rules.devoted(pull) ? "devoted" : "mild",
                         Math.round(e.distanceTo(p) * 10) / 10.0);
-            } else if (result == SurfaceApproach.Result.BLOCKED) {
-                unreachable.add(stand);
-                stand = null;
-                if (unreachable.size() >= SLOT_TRIES) giveUp(p, "slots_blocked");
-                return;
-            } else {
-                e.getLookControl().setLookAt(p, 20, 20);
-                return;
-            }
+            case STAYING -> { }
         }
-        e.getLookControl().setLookAt(p, 20, 20);
         o.face(SurfaceApproach.yaw(e.position(), p.position()));
         if (!recipient) tickOnlooker(e, p);
     }
@@ -226,14 +206,14 @@ final class OfferingAttendance implements TableauAttendee {
         Vec3 fwd = forwardAxis(p);
         if (recipient) {
             Vec3 ideal = SurfaceApproach.floor(e, p.position().add(fwd.scale(ring)));
-            if (ideal != null && !unreachable.contains(ideal) && SurfaceApproach.roomAt(e, ideal, p)) return ideal;
-            return FamilyTableau.slot(e, p.position(), p, ring, at -> !unreachable.contains(at));
+            if (ideal != null && meeting.available(ideal) && SurfaceApproach.roomAt(e, ideal, p)) return ideal;
+            return FamilyTableau.slot(e, p.position(), p, ring, meeting::available);
         }
         Vec3 right = new Vec3(-fwd.z, 0, fwd.x);
         var rec = p.offering().recipientEntity();
         double corrLen = rec == null ? 2.0 : Math.max(1.5, rec.position().subtract(p.position()).horizontalDistance() + 0.5);
         return FamilyTableau.slot(e, p.position(), p, ring,
-                at -> clearForSplit(p.position(), fwd, right, corrLen, at) && !unreachable.contains(at));
+                at -> clearForSplit(p.position(), fwd, right, corrLen, at) && meeting.available(at));
     }
 
     private static Vec3 forwardAxis(YukkuriEntity p) {
@@ -253,7 +233,7 @@ final class OfferingAttendance implements TableauAttendee {
 
     private void giveUp(YukkuriEntity p, String why) {
         gaveUpOfferId = p.offering().offerId();
-        GameplayLog.event(me(), "family", "offering attendance gave up parent={} reason={} tried={}", parent, why, unreachable.size());
+        GameplayLog.event(me(), "family", "offering attendance gave up parent={} reason={} tried={}", parent, why, meeting.tried());
         o.stop();
     }
 
@@ -262,11 +242,11 @@ final class OfferingAttendance implements TableauAttendee {
             var e = me();
             GameplayLog.event(e, "family", "offering attendance ended parent={} role={} ticks={} in_place={}",
                     parent, recipient ? "recipient" : Rules.devoted(pull) ? "devoted" : "mild",
-                    e.level().getGameTime() - begun, arrived);
+                    e.level().getGameTime() - begun, meeting.arrived());
         }
         parent = null;
         offerId = null;
-        stand = anchor = null;
-        recipient = arrived = pleaded = false;
+        meeting.clear();
+        recipient = pleaded = false;
     }
 }

@@ -40,6 +40,7 @@ import io.github.longshou.mcyukkuri.motor.geom.PlaceGeometry;
 import io.github.longshou.mcyukkuri.motor.geom.FloorSearch;
 import io.github.longshou.mcyukkuri.motor.surface.Occupancy;
 import io.github.longshou.mcyukkuri.motor.surface.SurfaceHost;
+import io.github.longshou.mcyukkuri.motor.surface.HostMove;
 import io.github.longshou.mcyukkuri.motor.surface.SeatTarget;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.predator.PreyEyes;
@@ -1641,45 +1642,42 @@ public final class ParentCarry {
                     problem == null ? "carrier_busy" : problem, ready);
             return Step.FAILED;
         }
-        // The body belongs to another action this tick (a feeding refusal turn, a step aside): the lift waits for it to end
-        // instead of re-running the same Grab every tick.
-        if (carrier.motor().current() != null) return Step.WORKING;
-        var grab = new Grab(child);
-        if (grab.awaitingLanding()) {
-            SurfaceApproach.halt(carrier);
-            carrier.getLookControl().setLookAt(child, 30, 30);
-            GameplayLog.limited(carrier, "family", "carry.landing", 200,
-                    "carry pickup waiting for landing child={} at={}", () -> new Object[]{child.getUUID(), GameplayLog.at(child.position())});
-            return Step.WORKING;
-        }
-        var feasibility = grab.check(carrier);
-        if (feasibility.reason() == Reason.NO_CONTACT || feasibility.reason() == Reason.NO_SUPPORT) {
-            // Nothing reaches yet: the stand beside the child (the braid turns its side to it on the lift).
-            var stand = grab.contactStand(carrier);
-            if (stand == null) {
-                GameplayLog.limited(carrier, "family", "carry.approach", 200,
-                        "carry pickup refused child={} reason=no_supported_contact_stand contact={} detail={}",
-                        child.getUUID(), feasibility.reason(), feasibility.detail());
-                return Step.FAILED;
-            }
-            return approachStand(child, stand);
+        if (child.life().mealTicks() > 0 || !urgent && child.isPanicking() || child.isInWaterOrBubble() || child.operations().active())
+            return Step.FAILED;
+        return lift(child, owner, intent, flightUntil != 0 && flightThreat ? URGENT_GAIT : 1.1);
+    }
+
+    /** A flying parent chooses the departure and landing. On the ground it uses the same lift. */
+    public Step liftForFlight(YukkuriEntity child, MotorOwner flight) {
+        return lift(child, flight, null, 1);
+    }
+
+    private Step lift(YukkuriEntity child, MotorOwner executor, Purpose intent, double speed) {
+        if (carrier.motor().current() instanceof Grab active && active.target() == child) return Step.WORKING;
+        if (carrier.motor().current() != null) return Step.FAILED;
+        var grip = new Grab(child).grip(carrier);
+        carrier.getLookControl().setLookAt(child, 30, 30);
+        if (grip.stand() != null) {
+            var result = SurfaceApproach.walkResult(carrier, grip.stand(), child, speed);
+            if (result == SurfaceApproach.Result.MOVING || result == SurfaceApproach.Result.WAITING) return Step.WORKING;
+            if (result == SurfaceApproach.Result.BLOCKED) return Step.FAILED;
+            grip = new Grab(child).grip(carrier);
         }
         SurfaceApproach.halt(carrier);
-        carrier.getLookControl().setLookAt(child, 30, 30);
-        if (child.life().mealTicks() > 0 || !urgent && child.isPanicking() || child.isInWaterOrBubble() || child.operations().active())
-            return urgent ? Step.FAILED : Step.WORKING;
-        if (!feasibility.ok()) {
+        if (!grip.check().ok()) {
             GameplayLog.limited(carrier, "family", "carry.grab", 100, "carry grab refused child={} reason={} {}",
-                    child.getUUID(), feasibility.reason(), feasibility.detail());
-            return urgent ? Step.FAILED : Step.WORKING;
+                    child.getUUID(), grip.check().reason(), grip.check().detail());
+            return Step.FAILED;
         }
-        lifting = child.getUUID();
+        var grab = grip.grab();
+        if (executor == owner) lifting = child.getUUID();
         // Only an accepted Grab lifts the child: a refusal here is this pickup's real failure, never an unchanged retry.
-        if (!carrier.motor().run(owner, grab)) {
-            lifting = null;
+        if (!carrier.motor().run(executor, grab)) {
+            if (executor == owner) lifting = null;
             return Step.FAILED;
         }
         // The accepted lift commits the carry: the purpose and its clock start with the Grab, so the passive tick cannot re-adopt it.
+        if (executor != owner) return Step.WORKING;
         if (purpose == null) begin(intent, child);
         GameplayLog.event(carrier, "family", "carry lift started hold={} reach={} purpose={} child={} childPos={} carrierPos={} nutrition={}",
                 grab.hold().key(), grab.hold().reach().name().toLowerCase(Locale.ROOT), intent, child.getUUID(), child.blockPosition().toShortString(),
@@ -2291,17 +2289,7 @@ public final class ParentCarry {
         return Step.FAILED;
     }
 
-    /** Walk round to the stand beside the child; a stand the ground gives no way to ends the pickup instead of being asked again. */
-    private Step approachStand(YukkuriEntity child, Vec3 stand) {
-        // In a threat flight the parent runs to the child: the running gait, not the ordinary approach.
-        SurfaceApproach.walkAround(carrier, stand, child, flightUntil != 0 && flightThreat ? URGENT_GAIT : 1.1);
-        if (SurfaceApproach.lastResult(carrier, stand) != SurfaceApproach.Result.BLOCKED) return Step.WORKING;
-        GameplayLog.event(carrier, "family", "carry pickup stand blocked child={} stand={} why={}", child.getUUID(), GameplayLog.at(stand),
-                SurfaceApproach.why(carrier, stand));
-        return Step.FAILED;
-    }
-
-    /** The physical Grab completion owns this handoff even if the initiating family search has stopped. */
+    /** Only the completed grip hands a child to the carrier. */
     public static void pickupCompleted(YukkuriEntity carrier, YukkuriEntity child) {
         var carry = carrier.family().carry();
         boolean familyLift = child.getUUID().equals(carry.lifting);
@@ -2484,6 +2472,25 @@ public final class ParentCarry {
         return carrier.isPassenger() && giveUp != null && !all.isEmpty() && !setDownDue() ? all.getFirst() : null;
     }
 
+    /** Next physical operation for a transfer. The live hold is the only progress record.
+     * A head rider must first be lifted down. A loaded carrier moves to a supported cabin before lowering. */
+    public Action transfer(SurfaceHost source, Release release) {
+        var child = release.child();
+        if (child.getVehicle() != carrier || hold(carrier, child) == Hold.HEAD && release.host() != null)
+            return pickup(child, source);
+        var destination = release.host();
+        if (destination != null && !destination.settled(carrier) && !destination.places(child, 1).isEmpty())
+            return HostMove.board(carrier, destination);
+        return release;
+    }
+
+    /** A passenger keeps her support. A ground carrier can walk to a different feasible stand first.
+     * Without a correction the driver receives the actual Grab and records its refusal once. */
+    public Action pickup(YukkuriEntity child, SurfaceHost source) {
+        var grip = new Grab(child, source).grip(carrier);
+        return grip.stand() == null ? grip.grab() : Walk.around(grip.stand(), child);
+    }
+
     /** A Release of hers failed ({@link Release#changed} keeps its gate); the next handoff of that child inherits it. */
     public void releaseFailed(Release release) { failedRelease = release; }
 
@@ -2525,8 +2532,7 @@ public final class ParentCarry {
     private void tickSetDown(YukkuriEntity child, String reason) {
         if (falling()) return;
         var motor = carrier.motor();
-        if (motor.current() instanceof Release) return;
-        if (motor.current() instanceof Walk && motor.owner() == owner) return;
+        if (motor.current() != null) return;
         var home = setDownHome(child);
         var host = setDownHost();
         if (settingDown != null && settingDown.child() == child && !settingDown.changed(carrier, host, home)) return;

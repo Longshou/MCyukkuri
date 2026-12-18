@@ -7,9 +7,8 @@ import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.intent.Method;
 import io.github.longshou.mcyukkuri.intent.Step;
 import io.github.longshou.mcyukkuri.motor.Action;
-import io.github.longshou.mcyukkuri.motor.BodyAbility;
+import io.github.longshou.mcyukkuri.motor.surface.HostMove;
 import io.github.longshou.mcyukkuri.motor.action.Hop;
-import io.github.longshou.mcyukkuri.motor.action.Walk;
 import io.github.longshou.mcyukkuri.motor.geom.FloorSearch;
 import io.github.longshou.mcyukkuri.motor.surface.Floor;
 import io.github.longshou.mcyukkuri.motor.surface.SeatTarget;
@@ -25,12 +24,14 @@ final class TakeSeat implements Intent {
     private final PlacedHatEntity hat;
     private final SeatTarget target;
     private final Action move;
+    private final long deadline;
 
     private TakeSeat(YukkuriEntity body, PlacedHatEntity hat, SeatTarget target, Action move) {
         this.body = body;
         this.hat = hat;
         this.target = target;
         this.move = move;
+        this.deadline = body.level().getGameTime() + (long) PlayAboard.number("play_deadline");
     }
 
     /** No offer without a real means; a wall rider is left to squeeze/settle, even while crowded. */
@@ -44,19 +45,10 @@ final class TakeSeat implements Intent {
         if (captain != null && captain.family().birthCabin() != null && captain.family().laboring()) return null;
         if (hat.getPassengers().stream().anyMatch(p -> p instanceof YukkuriEntity y && y.childhood().needsNewbornCare())) return null;
         var at = hat.riders().local(body.getUUID());
-        var ability = BodyAbility.of(body);
-        if (ability.walkSpeed() <= 0 && ability.hopReach() <= 0) return null;
-        var places = hat.places(body, SeatTarget.Kind.CABIN, 1);
-        if (places.isEmpty()) return null;
-        var target = places.getFirst();
-        // The chosen place is read from this body's own footprint and yaw, so every short walk (which turns it) nudges it by about a
-        // search cell: within two cells of the place is already seated, or a child that arrived would be sent on again and again.
-        if (at.subtract(target.local()).horizontalDistance() <= SEATED_WITHIN) return null;
-        if (ability.walkSpeed() > 0 && !hat.walkRoute(body, target.local(), true).isEmpty())
-            return new TakeSeat(body, hat, target, new Walk(hat, target.local()));
-        if (ability.hopReach() <= 0) return null;
-        var hop = new Hop(hat, target.local());
-        return hop.check(body).ok() ? new TakeSeat(body, hat, target, hop) : null;
+        var place = HostMove.cabin(body, hat);
+        // Allow the two search cells by which turning the footprint can nudge the preferred spot.
+        if (place == null || at.subtract(place.target().local()).horizontalDistance() <= SEATED_WITHIN) return null;
+        return new TakeSeat(body, hat, place.target(), place.action());
     }
     /** A failed move is excluded until a rider has really moved: every rider's place in eighths of a block, not the drifting target. */
     Object world() {
@@ -70,7 +62,7 @@ final class TakeSeat implements Intent {
     String why() { return "rest=" + GameplayLog.at(target.world()) + " via=" + move.id(); }
 
     @Override public String id() { return "take_seat"; }
-    @Override public long deadline() { return body.level().getGameTime() + (long) PlayAboard.number("play_deadline"); }
+    @Override public long deadline() { return deadline; }
     /** The child reaches its chosen spot by its own movement. */
     @Override public boolean satisfied() {
         if (body.getVehicle() != hat || body.motor().current() instanceof Hop) return false;

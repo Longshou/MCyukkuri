@@ -132,17 +132,15 @@ final class Rescue implements Intent {
         if (AquaticLife.ashore(faller)) return null;
         if (faller.getVehicle() == helper) {
             held = true;
-            return AquaticLife.ashore(helper) ? List.of(() -> new Step.Do(new Release(faller)))
-                    : List.of(() -> hullHasPlace(faller) && !hat.settled(helper) && !hat.places(faller, 1).isEmpty()
-                            ? new Step.Do(new Hop(hat)) : null,
-                            () -> new Step.Do(new Release(faller, hat)));
+            var destination = AquaticLife.ashore(helper) ? null : hat;
+            return List.of(() -> new Step.Do(helper.family().carry().transfer(destination, new Release(faller, destination))));
         }
         if (!AquaticLife.aboard(helper, hat)) {
             // On the bank with the faller in a hold's reach of a bank stand (the Grab's own reach): she leans over and takes it out
             // there. Only one out of that reach sends her out on her hull to chase it.
             var stand = AquaticLife.ashore(helper) ? bankStand(false) : null;
             if (stand != null) return List.of(() -> SurfaceApproach.arrived(helper, stand) ? null : new Step.Do(Walk.stand(stand, 1)),
-                    () -> new Step.Do(new Grab(faller)));
+                    () -> new Step.Do(helper.family().carry().pickup(faller, null)));
             // An upside-down hull is righted first, then she boards and lifts from it.
             if (hat != null && hat.upsideDown()) return List.of(() -> new Step.Do(new Right(hat, "rescue")));
             // Her hull lies where no bank stand lets her hop or stroke it in: waiting at the bank for it to drift in cannot reach the
@@ -165,7 +163,7 @@ final class Rescue implements Intent {
             return List.of(Ferry.hopAshore(helper), () -> {
                         var stand = bankStand(false);
                         return stand == null || SurfaceApproach.arrived(helper, stand) ? null : new Step.Do(Walk.stand(stand, 1));
-                    }, () -> new Step.Do(new Grab(faller)));
+                    }, () -> new Step.Do(helper.family().carry().pickup(faller, null)));
         }
         return Ferry.rescuePickup(helper, hat, faller);
     }

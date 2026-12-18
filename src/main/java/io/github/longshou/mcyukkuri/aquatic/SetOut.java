@@ -416,6 +416,11 @@ final class SetOut implements Intent, FamilyRendezvous {
             return place(owner);
         }
         if (!AquaticLife.afloat(hat)) return null;
+        var held = AquaticLife.carried(owner);
+        if (held != null) {
+            if (!AquaticLife.aboard(owner, hat)) return Ferry.hopAboard(owner, hat, beckoning);
+            return List.of(() -> new Step.Do(owner.family().carry().transfer(hat, new Release(held, hat))));
+        }
         // A hull the landing left moored at this bank is still the hull she is about to sit in: the children who stay with the
         // food are told where they stand, before she steps aboard (from the brim she is no longer ashore to read it).
         if (AquaticLife.ashore(owner) && !countedAshore) {
@@ -594,32 +599,18 @@ final class SetOut implements Intent, FamilyRendezvous {
                 .findFirst().orElse(null);
     }
 
-    /** Walk within the shared Grab's reach, call the young beside her, then carry it to the chosen bank. */
+    /** Re-evaluate the hold after every walk. Only a grip attempt counts as asking this child. */
     private List<Supplier<Step>> lift(YukkuriEntity child, Waters.Edge shore) {
-        asked.add(child.getUUID());
-        var grab = new Grab(child);
         return List.of(() -> {
-                    if (grab.check(owner).ok()) return null;
-                    var stand = grab.contactStand(owner);
-                    return stand == null ? null : new Step.Do(Walk.stand(stand, 1));
-                }, () -> {
-                    long until = owner.level().getGameTime() + WAIT_YOUNG;
-                    return grab.check(owner).ok() ? null : new Step.Wait(() -> grab.check(owner).ok() || owner.level().getGameTime() >= until,
-                            WAIT_YOUNG + 1, null);
-                }, new Plan.Approach<>(() -> grab.check(owner),
-                        () -> owner.family().headcount().perceivesNow(child) ? grab.nextContactStand(owner) : null,
-                        stand -> new Step.Do(Walk.stand(stand, 1, SurfaceApproach.ARRIVAL))),
-                () -> {
-                    var ready = grab.check(owner);
-                    if (!ready.ok()) {
-                        GameplayLog.event(owner, "aquatic", "set_out carry skipped child={} reason={} detail={} at={}", child.getUUID(),
-                                ready.reason(), ready.detail(), GameplayLog.at(child.position()));
-                        return null;
-                    }
-                    GameplayLog.event(owner, "aquatic", "set_out carry child={} purpose=to_water at={} shore={}", child.getUUID(),
-                            GameplayLog.at(child.position()), shore.stand().toShortString());
-                    return new Step.Do(grab);
-                });
+            if (!owner.family().headcount().perceivesNow(child)) return null;
+            var action = owner.family().carry().pickup(child, null);
+            if (action instanceof Grab) {
+                asked.add(child.getUUID());
+                GameplayLog.event(owner, "aquatic", "set_out carry child={} purpose=to_water at={} shore={}", child.getUUID(),
+                        GameplayLog.at(child.position()), shore.stand().toShortString());
+            }
+            return new Step.Do(action);
+        });
     }
 
     /** The next stretch toward the stand: the whole way when no young follows her, else at most {@link #STRIDE} blocks on a floor she

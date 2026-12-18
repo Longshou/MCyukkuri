@@ -9,9 +9,7 @@ import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.social.Temperament;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
-import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.List;
 import java.util.UUID;
 import net.minecraft.world.phys.Vec3;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
@@ -31,8 +29,6 @@ final class BirthAttendance implements TableauAttendee {
     private static final int GREET_AFTER = 12;
     /** After a push or a shove the body walks back to its slot once it is this far from it (blocks). */
     private static final double DRIFT = 1;
-    /** How many slots that proved unreachable are tried before this body gives the labour up (each is a different slot). */
-    private static final int SLOT_TRIES = 3;
     /** The gap between the mother's edge and a devoted onlooker's: a hop room, never touching the one in labour (blocks). */
     private static final double GAP = .8;
     /** How soon (ticks) the beat of the wait at the ring is tried again after it was refused or ran out. */
@@ -40,18 +36,16 @@ final class BirthAttendance implements TableauAttendee {
 
     private final FamilyLife o;
     private UUID mother, greeted, gaveUp;
-    private Vec3 stand, anchor;
-    private boolean arrived;
+    private final FamilyTableau.Attendance meeting = new FamilyTableau.Attendance();
     private long begun, waitedAt;
     private double pull, ring;
     /** How this body waits for the newborn, set once per labour from its own values and tie ({@link Rules#waiting}). */
     private String waitBand = "";
-    private final List<Vec3> unreachable = new ArrayList<>(SLOT_TRIES);
 
     BirthAttendance(FamilyLife owner) { o = owner; }
 
     /** Where this body is standing or walking to while it attends; read by the other bodies choosing their slots. */
-    @Override public Vec3 standingAt() { return o.task() == FamilyLife.Task.ATTEND ? stand : null; }
+    @Override public Vec3 standingAt() { return o.task() == FamilyLife.Task.ATTEND ? meeting.stand() : null; }
 
     private YukkuriEntity me() { return o.entity(); }
 
@@ -78,10 +72,8 @@ final class BirthAttendance implements TableauAttendee {
     @Override public void begin(YukkuriEntity m) {
         var e = me();
         mother = m.getUUID();
-        stand = anchor = null;
-        arrived = false;
+        meeting.clear();
         greeted = null;
-        unreachable.clear();
         begun = e.level().getGameTime();
         pull = FamilyTableau.pull(e, Bonds.eitherMate(m, e) ? 1 : .85, m.getUUID());
         ring = FamilyTableau.ring(e, m, pull, GAP);
@@ -139,30 +131,16 @@ final class BirthAttendance implements TableauAttendee {
             endWaiting(e);
             greet(m, newborn);
         }
-        if (stand != null && arrived && e.position().subtract(stand).horizontalDistance() > DRIFT) arrived = false;
-        if (stand == null || anchor.distanceTo(m.position()) > 1.5) {
-            stand = FamilyTableau.slot(e, m.position(), m, ring, at -> birth.clearForOnlooker(at) && !unreachable.contains(at));
-            anchor = m.position();
-            arrived = false;
-            if (stand == null) { giveUp(m, "no_slot"); return; }
-        }
-        if (!arrived) {
-            var result = SurfaceApproach.walkResult(e, stand, m, .9);
-            if (result == SurfaceApproach.Result.ARRIVED) {
-                arrived = true;
-                SurfaceApproach.halt(e);
-                GameplayLog.event(e, "family", "birth attendance in place mother={} ring={}", mother, Math.round(e.distanceTo(m) * 10) / 10.0);
-            } else if (result == SurfaceApproach.Result.BLOCKED) {
-                unreachable.add(stand);
-                stand = null;
-                if (unreachable.size() >= SLOT_TRIES) giveUp(m, "slots_blocked");
-                return;
-            } else {
-                e.getLookControl().setLookAt(newborn != null ? newborn : m, 20, 20);
-                return;
-            }
-        }
+        var result = meeting.tick(e, m, () -> FamilyTableau.slot(e, m.position(), m, ring, at -> birth.clearForOnlooker(at) && meeting.available(at)),
+                DRIFT, begun + LIMIT);
         e.getLookControl().setLookAt(newborn != null ? newborn : m, 20, 20);
+        switch (result) {
+            case NO_SLOT -> { giveUp(m, "no_slot"); return; }
+            case BLOCKED -> { giveUp(m, "slots_blocked"); return; }
+            case MOVING -> { return; }
+            case ARRIVED -> GameplayLog.event(e, "family", "birth attendance in place mother={} ring={}", mother, Math.round(e.distanceTo(m) * 10) / 10.0);
+            case STAYING -> { }
+        }
         if (newborn == null) {
             o.face(SurfaceApproach.yaw(e.position(), m.position()));
             showWait(e, now);
@@ -186,7 +164,7 @@ final class BirthAttendance implements TableauAttendee {
     /** One try per labour: a body that found no way to its place stays where it is and goes on with its day. */
     private void giveUp(YukkuriEntity m, String why) {
         gaveUp = m.family().liveBirth().broodId();
-        GameplayLog.event(me(), "family", "birth attendance gave up mother={} reason={} tried={}", mother, why, unreachable.size());
+        GameplayLog.event(me(), "family", "birth attendance gave up mother={} reason={} tried={}", mother, why, meeting.tried());
         o.stop();
     }
 
@@ -213,10 +191,9 @@ final class BirthAttendance implements TableauAttendee {
         if (mother != null) {
             var e = me();
             endWaiting(e);
-            GameplayLog.event(e, "family", "birth attendance ended mother={} ticks={} in_place={}", mother, e.level().getGameTime() - begun, arrived);
+            GameplayLog.event(e, "family", "birth attendance ended mother={} ticks={} in_place={}", mother, e.level().getGameTime() - begun, meeting.arrived());
         }
         mother = null;
-        stand = anchor = null;
-        arrived = false;
+        meeting.clear();
     }
 }

@@ -10,8 +10,6 @@ import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.UUID;
 import net.minecraft.world.phys.Vec3;
 
@@ -29,20 +27,18 @@ final class WelcomeAttendance implements TableauAttendee {
     /** The gap between the returner's edge and an onlooker's (blocks). */
     private static final double GAP = .7;
     private static final double DRIFT = 1;
-    private static final int SLOT_TRIES = 3;
 
     private final FamilyLife o;
     private UUID centre, answeredCentre;
     private long answeredAt = -1;
-    private Vec3 stand, anchor;
-    private boolean arrived, played;
-    private long begun, playedAt, slotAt = -1_000_000;
+    private final FamilyTableau.Attendance meeting = new FamilyTableau.Attendance();
+    private boolean played;
+    private long begun, playedAt;
     private double pull, ring;
-    private final List<Vec3> unreachable = new ArrayList<>(SLOT_TRIES);
 
     WelcomeAttendance(FamilyLife owner) { o = owner; }
 
-    @Override public Vec3 standingAt() { return o.task() == FamilyLife.Task.ATTEND ? stand : null; }
+    @Override public Vec3 standingAt() { return o.task() == FamilyLife.Task.ATTEND ? meeting.stand() : null; }
 
     private YukkuriEntity me() { return o.entity(); }
 
@@ -81,10 +77,8 @@ final class WelcomeAttendance implements TableauAttendee {
         centre = c.getUUID();
         answeredCentre = centre;
         answeredAt = c.expedition().treasureReturnedAt();
-        stand = anchor = null;
-        arrived = played = false;
-        unreachable.clear();
-        slotAt = -1_000_000;
+        meeting.clear();
+        played = false;
         begun = e.level().getGameTime();
         pull = FamilyTableau.pull(e, tie(e, c), centre);
         ring = FamilyTableau.ring(e, c, pull, GAP);
@@ -101,46 +95,28 @@ final class WelcomeAttendance implements TableauAttendee {
         var e = me();
         long now = e.level().getGameTime();
         if (c == null || e.distanceToSqr(c) > 24 * 24 || now - begun >= LIMIT) return false;
-        if (arrived && played) return e.hasReaction() || now - playedAt < 15;
+        if (meeting.arrived() && played) return e.hasReaction() || now - playedAt < 15;
         return now - c.expedition().treasureReturnedAt() <= WINDOW;
     }
 
     @Override public void tick() {
         var e = me();
         var c = centre();
-        if (arrived) {
-            e.getLookControl().setLookAt(c, 20, 20);
-            o.face(SurfaceApproach.yaw(e.position(), c.position()));
-            if (!played) {
-                played = true;
-                playedAt = e.level().getGameTime();
-                welcome(c);
-            }
-            return;
+        var result = meeting.tick(e, c, () -> FamilyTableau.slot(e, c.position(), c, ring, meeting::available),
+                DRIFT, begun + LIMIT);
+        e.getLookControl().setLookAt(c, 20, 20);
+        switch (result) {
+            case NO_SLOT -> { giveUp(c, "no_slot"); return; }
+            case BLOCKED -> { giveUp(c, "slots_blocked"); return; }
+            case MOVING -> { return; }
+            case ARRIVED -> { }
+            case STAYING -> { }
         }
-        long now = e.level().getGameTime();
-        if (stand != null && anchor.distanceTo(c.position()) > 1.5) stand = null;
-        if (stand == null && now - slotAt >= 10) {
-            slotAt = now;
-            stand = FamilyTableau.slot(e, c.position(), c, ring, at -> !unreachable.contains(at));
-            anchor = c.position();
-        }
-        if (stand == null) {
-            e.getLookControl().setLookAt(c, 20, 20);
-            return;
-        }
-        var result = SurfaceApproach.walkResult(e, stand, c, .9);
-        if (result == SurfaceApproach.Result.ARRIVED) {
-            arrived = true;
-            SurfaceApproach.halt(e);
-            e.getLookControl().setLookAt(c, 20, 20);
-        } else if (result == SurfaceApproach.Result.BLOCKED) {
-            unreachable.add(stand);
-            stand = null;
-            slotAt = -1_000_000;
-            if (unreachable.size() >= SLOT_TRIES) giveUp(c, "slots_blocked");
-        } else {
-            e.getLookControl().setLookAt(c, 20, 20);
+        o.face(SurfaceApproach.yaw(e.position(), c.position()));
+        if (!played) {
+            played = true;
+            playedAt = e.level().getGameTime();
+            welcome(c);
         }
     }
 
@@ -167,13 +143,13 @@ final class WelcomeAttendance implements TableauAttendee {
 
     private void giveUp(YukkuriEntity c, String why) {
         GameplayLog.event(me(), "explore", "welcome gather gave up captain={} member={} reason={} tried={}", centre, me().getUUID(), why,
-                unreachable.size());
+                meeting.tried());
         o.stop();
     }
 
     @Override public void stop() {
         centre = null;
-        stand = anchor = null;
-        arrived = played = false;
+        meeting.clear();
+        played = false;
     }
 }

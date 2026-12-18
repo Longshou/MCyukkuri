@@ -4,7 +4,10 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.social.Temperament;
+import io.github.longshou.mcyukkuri.intent.IntentRunner;
+import io.github.longshou.mcyukkuri.intent.Rendezvous;
 import java.util.ArrayList;
+import java.util.function.Supplier;
 import java.util.UUID;
 import java.util.function.Predicate;
 import net.minecraft.server.level.ServerLevel;
@@ -53,6 +56,46 @@ public final class FamilyTableau {
     /** Where on the ring it stands (blocks, centre to centre): a devoted body {@code gap} from the centre's edge, a lukewarm one up to 1.4 further back. */
     public static double ring(YukkuriEntity me, Entity centre, double pull, double gap) {
         return centre.getBbWidth() / 2 + me.getBbWidth() / 2 + gap + (1 - pull) * 1.4;
+    }
+
+    /** The centre keeps its own role. Each attendee owns only its route to a free place. */
+    static final class Attendance {
+        enum Result { MOVING, ARRIVED, STAYING, BLOCKED, NO_SLOT }
+        private final ArrayList<Vec3> rejected = new ArrayList<>();
+        private Vec3 stand, anchor;
+        private IntentRunner runner;
+
+        Vec3 stand() { return stand; }
+        boolean arrived() { return stand != null && runner == null; }
+        int tried() { return rejected.size(); }
+        boolean available(Vec3 at) { return !rejected.contains(at); }
+
+        Result tick(YukkuriEntity self, YukkuriEntity centre, Supplier<Vec3> choose, double drift, long deadline) {
+            if (stand != null && anchor.distanceTo(centre.position()) > 1.5) clear();
+            if (arrived() && self.position().subtract(stand).horizontalDistance() <= drift) return Result.STAYING;
+            if (runner == null) {
+                if (stand == null) stand = choose.get();
+                if (stand == null) return Result.NO_SLOT;
+                anchor = centre.position();
+                runner = new IntentRunner(self, Rendezvous.attend(self, centre, stand, deadline), "attendance");
+                runner.start();
+            }
+            runner.tick();
+            if (runner.active()) return Result.MOVING;
+            var result = runner.result();
+            runner = null;
+            if (result == IntentRunner.Result.DONE) return Result.ARRIVED;
+            rejected.add(stand);
+            stand = null;
+            return result == IntentRunner.Result.EXHAUSTED && tried() < 3 ? Result.MOVING : Result.BLOCKED;
+        }
+
+        void clear() {
+            if (runner != null) runner.stop("left_ring");
+            runner = null;
+            stand = anchor = null;
+            rejected.clear();
+        }
     }
 
     /** A slot that keeps clear of the bodies on it, those standing about and the slots others walk to, or null when the ring has none this body can reach. */

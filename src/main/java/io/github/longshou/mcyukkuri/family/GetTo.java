@@ -14,7 +14,8 @@ import io.github.longshou.mcyukkuri.motor.ContactGeometry;
 import io.github.longshou.mcyukkuri.motor.Feasibility;
 import io.github.longshou.mcyukkuri.motor.Reason;
 import io.github.longshou.mcyukkuri.motor.action.Hop;
-import io.github.longshou.mcyukkuri.motor.action.Walk;
+import io.github.longshou.mcyukkuri.motor.surface.HostMove;
+import io.github.longshou.mcyukkuri.motor.surface.SeatTarget;
 import io.github.longshou.mcyukkuri.motor.surface.Occupancy;
 import io.github.longshou.mcyukkuri.motor.surface.SurfaceHost;
 import java.util.ArrayList;
@@ -81,11 +82,10 @@ public final class GetTo implements Intent {
 
     /** Pure snapshot of the exit conditions that decide whether {@link GetTo} can succeed now: jump ability, hop-off landing
      *  feasibility, edge-walk feasibility and exit bearing — so a cleared stand, restored support or grown jump reopens a failure. */
-    static Object exitFacts(YukkuriEntity child, SurfaceHost host, boolean leave) {
-        var probe = new GetTo(child, host, leave);
-        var hopOff = leave ? probe.new HopOff() : null;
+    Object exitFacts() {
+        var hopOff = leave ? new HopOff() : null;
         var hop = hopOff == null ? null : hopOff.applicable();
-        var walkEdge = probe.new WalkToEdge();
+        var walkEdge = new WalkToEdge();
         var edge = walkEdge.applicable();
         return List.of(
                 BodyAbility.of(child).canJump(),
@@ -161,8 +161,9 @@ public final class GetTo implements Intent {
 
     /** Walk (a crawler crawls) to the brim on the taker's side and wait there: a dependent young is carried out from that edge. */
     private final class WalkToEdge implements Method {
-        private int state;
         private Vec3 edge;
+        private HostMove move;
+        private boolean moved;
 
         @Override public String id() { return "walk_to_edge"; }
 
@@ -181,7 +182,9 @@ public final class GetTo implements Intent {
                     var height = host.support(inside, child);
                     if (height.isEmpty() || !edge(child, host, inside, exit.get())) continue;
                     var at = new Vec3(inside.x, height.getAsDouble(), inside.z);
-                    if (host.room(child, at)) { edge = at; return Feasibility.pass(); }
+                    if (!host.room(child, at)) continue;
+                    move = HostMove.toward(child, new SeatTarget(host, at));
+                    if (move != null) { edge = at; return Feasibility.pass(); }
                 }
             }
             return Feasibility.of(Reason.NO_ROOM, 0, "edge_taken");
@@ -191,9 +194,18 @@ public final class GetTo implements Intent {
 
         @Override public Step next() {
             if (edge == null) return null;
-            if (state++ == 0) return new Step.Do(new Walk(host, edge));
-            // Gathering ends at the edge (satisfied); asked off, it waits there to be fetched.
-            return leave ? new Step.Wait(() -> !Unload.onHost(child, host), AWAIT_FETCH_TICKS, "await_fetch") : null;
+            if (!moved && !gathered(child, host)) {
+                moved = true;
+                return new Step.Do(move.action());
+            }
+            // A changed takeoff can open a route the young did not have from the middle.
+            if (!leave) return null;
+            if (moved) {
+                var exit = new HopOff();
+                if (exit.applicable().ok()) return exit.next();
+            }
+            return new Step.Wait(() -> !Unload.onHost(child, host),
+                    (int) Math.clamp(deadline() - child.level().getGameTime(), 1, AWAIT_FETCH_TICKS), "await_fetch");
         }
     }
 

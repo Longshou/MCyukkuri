@@ -6,6 +6,8 @@ import io.github.longshou.mcyukkuri.body.MouthPlacement;
 import io.github.longshou.mcyukkuri.human.TownAware;
 
 import io.github.longshou.mcyukkuri.interaction.ItemContact;
+import io.github.longshou.mcyukkuri.intent.GoTo;
+import io.github.longshou.mcyukkuri.intent.IntentRunner;
 
 
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
@@ -93,6 +95,7 @@ public final class HabitatLife {
         return respondingToRaid() && loss.den.equals(site) && loss.thieves.contains(visitor);
     }
     private int wait,ticks,buildTicks;
+    private final GoTo.Travel travel = new GoTo.Travel();
     private final PlantBedding plants;
     /** Mouth contact with the forage pile, for stocking it and for taking portions out. */
     private final PileContact contact;
@@ -389,6 +392,7 @@ public final class HabitatLife {
     /** Walks to the pile's feeding side and keeps the mouth on it; true once the contact has lasted long enough. */
     boolean mouth(ForagePileBlockEntity pile) {
         if(!contact.near(pile)){contact.reset();approach(pile.standCell());return false;}
+        travel.stop();
         return contact.tick(pile);
     }
     private boolean outingMealAvailable() {
@@ -718,13 +722,20 @@ public final class HabitatLife {
         }
     }
     boolean approach(BlockPos pos) {
-        Vec3 goal=Vec3.atBottomCenterOf(pos);
-        if(entity.distanceToSqr(goal)<.64){entity.getNavigation().stop();return true;}
-        if(ticks%20==1) {
-            if(entity.distanceToSqr(goal)>100)pos=BlockPos.containing(entity.position().add(goal.subtract(entity.position()).normalize().scale(7)));
-            if(!entity.life().navigate(pos,1,false))stop();
-        }
+        var stand = Vec3.atBottomCenterOf(pos);
+        var result = travel.tick("habitat", entity, stand, 1, travelDeadline(), () -> entity.distanceToSqr(stand) < .64);
+        if (result == IntentRunner.Result.DONE) return true;
+        if (result != IntentRunner.Result.RUNNING) stop();
         return false;
+    }
+    private long travelDeadline() {
+        // The owning task still ends the walk on an earlier exit.
+        return level().getGameTime() + 1200 - ticks;
+    }
+    IntentRunner.Result relocate(BlockPos bed, ShelterBlockEntity home) {
+        var stand = Vec3.atBottomCenterOf(bed);
+        return travel.tick("relocate", entity, stand, 1, travelDeadline(),
+                () -> entity.distanceToSqr(stand) <= 1 && home.contains(entity.blockPosition()));
     }
     void startRelocationTravel(BlockPos bed) {
         entity.getNavigation().stop();
@@ -732,7 +743,7 @@ public final class HabitatLife {
     }
     boolean findSurfaceBedding(BlockPos nest) { return plants.find(nest, 10, pos -> !pos.closerThan(nest, 3)); }
     boolean surfaceBeddingDeferred() { return plants.refused(); }
-    public void stop() { if(task==Task.RELOCATE)entity.family().carry().endFlight();
+    public void stop() { travel.stop(); if(task==Task.RELOCATE)entity.family().carry().endFlight();
             if(task==Task.CLEAR_DOOR)doorway.stop();
             if(entity.level() instanceof ServerLevel level)SearchBudget.cancel(level,entity,Purpose.GRANARY,0);Rations.fetchAbort(rationFetch);rationFetch=null;
             stealing=rationLoad=false;homes.stop(task);plants.stop();contact.reset();seasonal.resetLoad();task=Task.NONE;targetItem=null;targetBlock=null;

@@ -88,8 +88,12 @@ public final class Walk implements Action {
     }
 
     /** Walks to a world point around another body (a partner at a rendezvous): the shared {@link SurfaceApproach#walkAround} plans the route around it instead of through it. */
+    public static Walk to(Vec3 target, double speed, Entity other) {
+        return new Walk(target, speed, 0, other);
+    }
+
     public static Walk around(Vec3 target, Entity other) {
-        return new Walk(target, SPEED, 0, other);
+        return to(target, SPEED, other);
     }
 
     /** Walks to a stand beside another body: a supported floor point, so the last 0.1 blocks horizontally count as arrived (the stand's height need not equal the other body's). */

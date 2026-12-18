@@ -13,6 +13,9 @@ import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.motor.MouthOccupancy;
 import io.github.longshou.mcyukkuri.motor.MouthOccupancy.Purpose;
 import io.github.longshou.mcyukkuri.family.FamilyLife.Task;
+import io.github.longshou.mcyukkuri.family.FamilyLife.Serving;
+import io.github.longshou.mcyukkuri.intent.GoTo;
+import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.interaction.ItemContact;
 import io.github.longshou.mcyukkuri.life.InfantFood;
@@ -63,7 +66,10 @@ final class FamilyFeeding {
     private Vec3 hatLarderStand;
     private ForageClaims.Claim plantClaim;
     private int searchTicks, plantContact;
-    private int careCarryTicks, careChewTicks, careOfferTicks, careFinishTicks;
+    private int careCarryTicks, careChewTicks, careFinishTicks;
+    private final GoTo.Travel travel = new GoTo.Travel();
+    private Vec3 searchStand;
+    private Vec3 itemAt, itemStand;
     private CareReleaseSite refusedIdleRelease;
     /** Food-search failures are local to this route and do not change the parent's care decision. */
     private final Map<UUID, Long> retryUntil = new HashMap<>();
@@ -74,11 +80,10 @@ final class FamilyFeeding {
     private MouthOccupancy mouth() { return o.entity().component(YukkuriComponents.MOUTH); }
     private void store(ItemStack stack) { mouth().set(Purpose.CARE, stack); refusedIdleRelease=null; }
     int chewTicks() { return careChewTicks; }
-    int offerTicks() { return careOfferTicks; }
     String describe() { return "phase="+(o.task()!=Task.FEED_CHILD?"idle":careFinishTicks>0?"finish":carrying().isEmpty()?"search":InfantFood.isMash(carrying())?"offer":"chew")
             +" searchTicks="+searchTicks+" drop="+(foodSource==null?"none":foodSource.getUUID())+" store="+foodStore
             +" plant="+plantSource+" larder="+(hatLarder==null?"none":hatLarder.getUUID())
-            +" carrying="+carrying()+" chew="+careChewTicks+" contact="+careOfferTicks; }
+            +" carrying="+carrying()+" chew="+careChewTicks+" contact="+o.entity().careApproach().contactTicks(); }
     String activity() {
         return careFinishTicks>0 ? Behaviors.CARE_FINISH : !carrying().isEmpty() && o.target()!=null && o.target().family().needsMash()
                 && !InfantFood.isMash(carrying()) ? Behaviors.FAMILY_CHEW : Behaviors.FEED_CHILD;
@@ -87,7 +92,8 @@ final class FamilyFeeding {
         return careContinuationReady()&&(careFinishTicks>0&&o.target()!=null&&o.target().isAlive()||validCareTarget())&&o.taskTicks()<1200;
     }
     void reset() {
-        foodSource=null;preySource=null;foodStore=null;careOfferTicks=careFinishTicks=0;
+        foodSource=null;preySource=null;foodStore=null;careFinishTicks=0;
+        travel.stop(); searchStand=itemAt=itemStand=null;
         hatLarder=null;hatLarderStand=null;
         clearPlant();searchTicks=0;
     }
@@ -104,7 +110,7 @@ final class FamilyFeeding {
     }
     void save(CompoundTag tag) {
         tag.putInt("CareFoodTicks",careCarryTicks);
-        tag.putInt("CareChewTicks",careChewTicks);tag.putInt("CareOfferTicks",careOfferTicks);
+        tag.putInt("CareChewTicks",careChewTicks);
         long now=o.level().getGameTime();
         trimRetries(now);
         var retries=new ListTag();
@@ -119,7 +125,7 @@ final class FamilyFeeding {
     }
     void load(CompoundTag tag) {
         careCarryTicks=Math.clamp(tag.getInt("CareFoodTicks"),0,200);
-        careChewTicks=Math.clamp(tag.getInt("CareChewTicks"),0,40);careOfferTicks=Math.clamp(tag.getInt("CareOfferTicks"),0,FamilyFeedingContact.REQUIRED_CONTACT_TICKS);
+        careChewTicks=Math.clamp(tag.getInt("CareChewTicks"),0,CHEW_TICKS);
         retryUntil.clear();
         long now=o.level().getGameTime();
         for(var raw:tag.getList("CareRetry",Tag.TAG_COMPOUND)){
@@ -249,7 +255,7 @@ final class FamilyFeeding {
     private boolean startCare(YukkuriEntity child) {
         o.target(child);
         if(o.target()==null)return false;
-        foodSource=null;foodStore=null;careOfferTicks=0;
+        foodSource=null;foodStore=null;
         clearPlant();searchTicks=0;
         boolean ration=o.entity().habitat().hasMoveFoodFor(o.target());
         if (!ration && !canHoldCarePortion()) { o.target(null); return false; }
@@ -263,7 +269,7 @@ final class FamilyFeeding {
         if(carrying().isEmpty()&&ration){
             var portion=o.entity().habitat().takeMoveFoodFor(o.target());
             if (portion.isEmpty()) { o.target(null); return false; }
-            store(portion);careChewTicks=careOfferTicks=0;
+            store(portion);careChewTicks=0;
         }
         o.task(Task.FEED_CHILD);o.taskTicks(0);Performances.play(o.entity(), "joy.kin_feed", Facts.of("caregiver"));
         GameplayLog.limited(o.entity(),"family","care.start",200,"feed started child={} carrying={} source={} store={}",
@@ -386,9 +392,9 @@ final class FamilyFeeding {
 
     /** A cancelled handoff does not mint or erase food: return the held portion or leave it where the parent stands. */
     void settleCareFood() {
-        if(carrying().isEmpty()){careCarryTicks=careChewTicks=careOfferTicks=0;return;}
+        if(carrying().isEmpty()){careCarryTicks=careChewTicks=0;return;}
         if(carrying().is(ModItems.REMAINS.get()))return;
-        if(o.task()==Task.FEED_CHILD){careCarryTicks=0;return;}
+        if(o.task()==Task.FEED_CHILD || o.entity().careApproach().feedingTarget() >= 0){careCarryTicks=0;return;}
         if(++careCarryTicks<200)return;
         careCarryTicks=0;
         var home=o.entity().habitat().shelter();var heap=home==null?null:home.pile();
@@ -397,7 +403,7 @@ final class FamilyFeeding {
             var rest=home.returnFood(carrying());
             if (rest.getCount()!=returnedCount) store(rest);
             if(carrying().isEmpty()){
-                careCarryTicks=careChewTicks=careOfferTicks=0;
+                careCarryTicks=careChewTicks=0;
                 GameplayLog.event(o.entity(),"family","feed reserved portion returned store={} item={} count={}",
                         home.getBlockPos(),returnedItem,returnedCount);return;
             }
@@ -430,7 +436,7 @@ final class FamilyFeeding {
         }
         GameplayLog.event(o.entity(),"family","feed reserved portion dropped item={} drop={} reason={}",
                 food.getItem(),food.getUUID(),reason);
-        store(ItemStack.EMPTY);careCarryTicks=careChewTicks=careOfferTicks=0;
+        store(ItemStack.EMPTY);careCarryTicks=careChewTicks=0;
         return true;
     }
 
@@ -451,26 +457,34 @@ final class FamilyFeeding {
                 trimRetries(o.level().getGameTime());
                 endCare("food_search_exhausted");return;
             }
-            if(!sourceChosen()&&searchTicks%40==1)selectFoodSource();
+            if(!sourceChosen()&&searchTicks%40==1) {
+                selectFoodSource();
+                if(sourceChosen()) { travel.stop(); searchStand=null; }
+            }
             if (preySource!=null) {
                 if (o.entity().predator().careSource(o.target())!=preySource) { preySource=null; return; }
                 if (!o.entity().predator().touchesPrey(preySource)) { o.entity().predator().approachCarcass(preySource); return; }
                 var bite=CorpseFood.take(preySource,1);
                 if (!bite.isEmpty()) Cannibalism.notifyCarrionAttempt(o.entity(), preySource, true);
-                store(InfantFood.preyPortion(bite));careChewTicks=careOfferTicks=0;
+                store(InfantFood.preyPortion(bite));careChewTicks=0;
                 GameplayLog.event(o.entity(),"family","feed portion from prey remains={} portions={} remaining={}",preySource.getUUID(),bite.portions(),CorpseFood.remaining(preySource.data()));
                 preySource=null;return;
             }
             if(foodSource!=null) {
                 if(!foodSource.isAlive()||foodSource.hasPickUpDelay()||!o.entity().life().acceptsFood(foodSource.getItem())) { foodSource=null;return; }
                 o.entity().getLookControl().setLookAt(foodSource,20,20);
-                if(o.entity().distanceToSqr(foodSource)<.5&&o.entity().hasLineOfSight(foodSource)) {
-                    ItemStack remaining=foodSource.getItem().copy();store(remaining.split(1));careChewTicks=careOfferTicks=0;
+                var item=foodSource;
+                if(!item.position().equals(itemAt)) {
+                    itemAt=item.position();
+                    itemStand=ItemContact.approach(o.entity(),itemAt);
+                }
+                if(reach(itemStand,1.1,()->o.entity().distanceToSqr(item)<.5&&o.entity().hasLineOfSight(item))) {
+                    ItemStack remaining=foodSource.getItem().copy();store(remaining.split(1));careChewTicks=0;
                     if(remaining.isEmpty())foodSource.discard();else foodSource.setItem(remaining);
                     GameplayLog.event(o.entity(),"family","feed portion reserved source={} item={} remaining={}",
                             foodSource.getUUID(),carrying(),remaining.getCount());
                     foodSource=null;
-                } else if(o.taskTicks()%10==1&&!o.entity().life().navigate(foodSource.blockPosition(),1.1,false))foodSource=null;
+                }
                 return;
             }
             if(foodStore!=null) {
@@ -478,15 +492,14 @@ final class FamilyFeeding {
                 var pile=home==null?null:home.pile();
                 if(home==null||pile==null||!home.usable(o.entity())||!home.hasFoodFor(o.entity(),o.target())) { foodStore=null;return; }
                 if(storeContact==null)storeContact=new PileContact(o.entity());
-                if(!storeContact.near(pile)) {
+                if(!reach(pile.standPoint(o.entity()),.9,()->storeContact.near(pile))) {
                     storeContact.reset();
-                    if(o.taskTicks()%10==1&&!o.entity().life().navigate(pile.standCell(),.9,false))foodStore=null;
                     return;
                 }
                 if(storeContact.tick(pile)) {
                     var food=home.takeFood(o.entity(),o.target());
                     if(!food.isEmpty()&&o.target().life().canReceiveCareFood(food)){
-                        store(food);careChewTicks=careOfferTicks=0;
+                        store(food);careChewTicks=0;
                         GameplayLog.event(o.entity(),"family","feed portion reserved store={} item={}",foodStore,carrying());
                     }
                     else if(!food.isEmpty()){store(home.returnFood(food));foodStore=null;}
@@ -498,16 +511,19 @@ final class FamilyFeeding {
                 if(hatLarder.isRemoved()||!hatLarder.isAlive()||o.entity().distanceToSqr(hatLarder)>24*24){hatLarder=null;hatLarderStand=null;return;}
                 if(!ContactGeometry.inMouthReach(o.entity(),hatLarder)){
                     if(hatLarderStand==null)hatLarderStand=SurfaceApproach.beside(o.entity(),hatLarder,o.entity().getBbWidth()/2+.2,ContactGeometry.GRAB_HEIGHT);
-                    if(hatLarderStand==null||o.taskTicks()%10==1&&!o.entity().life().navigate(BlockPos.containing(hatLarderStand),1.0,false)){hatLarder=null;hatLarderStand=null;}
+                    if(hatLarderStand==null){endCare("larder_unreachable");return;}
+                    var hat=hatLarder;
+                    reach(hatLarderStand,1,()->ContactGeometry.inMouthReach(o.entity(),hat));
                     return;
                 }
+                travel.stop();
                 o.entity().getNavigation().stop();
                 o.entity().getLookControl().setLookAt(hatLarder,20,20);
                 var portion=hatLarder.behavior().take(hatLarder,o.entity(),one->o.target().life().canReceiveCareFood(one)&&o.entity().life().acceptsFood(one));
                 var from=hatLarder.getUUID();
                 hatLarder=null;hatLarderStand=null;
                 if(!portion.isEmpty()){
-                    store(portion);careChewTicks=careOfferTicks=0;
+                    store(portion);careChewTicks=0;
                     GameplayLog.event(o.entity(),"family","feed portion reserved hat={} item={}",from,carrying());
                 }
                 return;
@@ -518,13 +534,14 @@ final class FamilyFeeding {
                         ||!ForageClaims.owns(o.level(),plantSource,plantClaim)
                         ||!diet.edible(o.level().getBlockState(plantSource))){clearPlant();return;}
                 var at=Vec3.atCenterOf(plantSource);
-                boolean near=diet.reaches(o.entity(),plantStand,plantSource);
-                if(!near){plantContact=0;if(o.taskTicks()%10==1&&!o.entity().life().navigate(plantStand,1.1,false))clearPlant();return;}
+                var plant=plantSource;
+                var stand=plantStand;
+                if(!reach(Vec3.atBottomCenterOf(stand),1.1,()->diet.reaches(o.entity(),stand,plant))){plantContact=0;return;}
                 o.entity().getNavigation().stop();o.entity().getLookControl().setLookAt(at.x,at.y,at.z);
                 if(++plantContact>=20){
                     var food=diet.yield(o.level().getBlockState(plantSource));
                     if(o.target().life().canReceiveCareFood(food)&&diet.harvest(o.level(),plantSource)){
-                        store(food);careChewTicks=careOfferTicks=0;
+                        store(food);careChewTicks=0;
                         GameplayLog.event(o.entity(),"family","feed plant harvested child={} source={} item={}",o.target().getUUID(),plantSource,carrying());
                     }
                     clearPlant();
@@ -532,48 +549,60 @@ final class FamilyFeeding {
                 return;
             }
             // A healthy parent keeps searching after accepting, without conjuring a meal.
-            if(searchTicks%40==1&&o.entity().getNavigation().isDone()){
+            if(searchStand==null&&searchTicks%40==1) {
                 var point=LandRandomPos.getPos(o.entity(),12,2);
-                if(point!=null&&point.distanceToSqr(o.target().position())<=32*32)o.entity().life().navigate(BlockPos.containing(point),1.0,false);
+                if(point!=null&&point.distanceToSqr(o.target().position())<=32*32)searchStand=point;
             }
+            var stand=searchStand;
+            if(stand!=null&&reach(stand,1,()->SurfaceApproach.arrived(o.entity(),stand)))searchStand=null;
             return;
         }
-        if(o.target().family().needsMash()&&!InfantFood.isMash(carrying())) {
-            o.entity().getNavigation().stop();
-            if(++careChewTicks >= CHEW_TICKS)chew(o.target());
-            return;
+        switch(serve(o.target())) {
+            case HANDED -> careFinishTicks=1;
+            case REFUSED -> {
+                Performances.play(o.entity(), "sad.care_approach_failed", Facts.of(""));
+                endCare("meal_refused");
+            }
+            default -> { }
         }
-        var approach=o.entity().careApproach().tick(o.target(),CareApproach.Kind.FEED);
-        if(approach==CareApproach.Result.FAILED){
-            Performances.play(o.entity(), "sad.care_approach_failed", Facts.of(""));
-            endCare("approach_failed");return;
-        }
-        if(approach==CareApproach.Result.CONTACT) {
-            o.entity().getNavigation().stop();
-            if(++careOfferTicks<FamilyFeedingContact.REQUIRED_CONTACT_TICKS)return;
-            if(hand(o.target()))careFinishTicks=1;
-            else endCare("meal_refused");return;
-        }
-        careOfferTicks=0;
     }
+
+    private boolean reach(Vec3 stand, double speed, java.util.function.BooleanSupplier contact) {
+        var result=travel.tick("feed_source",o.entity(),stand,speed,o.level().getGameTime()+1200-o.taskTicks(),contact);
+        if(result==IntentRunner.Result.DONE)return true;
+        if(result!=IntentRunner.Result.RUNNING)endCare("source_unreachable");
+        return false;
+    }
+
+    /** The one held portion changes form in the mouth, then changes hands only on joint contact. */
+    Serving serve(YukkuriEntity child) {
+        if(carrying().isEmpty() || !child.isAlive() || !child.life().canReceiveCareFood())return Serving.REFUSED;
+        if(child.family().needsMash()&&!InfantFood.isMash(carrying())) {
+            o.entity().getNavigation().stop();
+            if(++careChewTicks<CHEW_TICKS)return Serving.CHEWING;
+            store(InfantFood.mash(carrying(),o.entity().getUUID()));
+            careChewTicks=0;
+            GameplayLog.event(o.entity(),"family","feed mash prepared child={} item={}",child.getUUID(),carrying());
+            return Serving.READY;
+        }
+        var meeting=o.entity().careApproach();
+        if(meeting.tick(child,CareApproach.Kind.FEED)==CareApproach.Result.FAILED)return Serving.REFUSED;
+        if(meeting.contactTicks()<FamilyFeedingContact.REQUIRED_CONTACT_TICKS)return Serving.MEETING;
+        return hand(child) ? Serving.HANDED : Serving.REFUSED;
+    }
+
     /** A portion taken from somewhere else (a hat's hold) becomes the held care food; false while one is held already. */
     boolean hold(ItemStack one) {
         if(!carrying().isEmpty()||one.isEmpty()||!canHoldCarePortion())return false;
-        store(one.copyWithCount(1));careChewTicks=careOfferTicks=careCarryTicks=0;return true;
+        store(one.copyWithCount(1));careChewTicks=careCarryTicks=0;return true;
     }
     /** The held care food leaves her mouth for {@code into} (a hat's hold); kept when it refuses it. */
     boolean putBack(Predicate<ItemStack> into) {
         if(carrying().isEmpty()||!into.test(carrying().copy()))return false;
-        store(ItemStack.EMPTY);careChewTicks=careOfferTicks=careCarryTicks=0;return true;
-    }
-    /** The held portion chewed for {@code child}: mash when it needs mash (the chewing only changes its form, spec CHILDHOOD). */
-    void chew(YukkuriEntity child) {
-        if(carrying().isEmpty()||!child.family().needsMash()||InfantFood.isMash(carrying()))return;
-        store(InfantFood.mash(carrying(),o.entity().getUUID()));careOfferTicks=0;
-        GameplayLog.event(o.entity(),"family","feed mash prepared child={} item={}",child.getUUID(),carrying());
+        store(ItemStack.EMPTY);careChewTicks=careCarryTicks=0;return true;
     }
     /** The held portion passes into {@code child}'s meal (mash to one that needs it); its care need is complete once taken. */
-    boolean hand(YukkuriEntity child) {
+    private boolean hand(YukkuriEntity child) {
         if(carrying().isEmpty())return false;
         boolean handed=child.family().needsMash() ? child.life().beginParentMeal(o.entity(),carrying()) : child.life().beginMeal(carrying(),o.entity().getUUID(),true);
         if(!handed)return false;
@@ -581,7 +610,7 @@ final class FamilyFeeding {
         GameplayLog.event(o.entity(),"family","feed handed to meal child={} item={} mealTicks={} nutrition={}",
                 child.getUUID(),carrying(),child.life().mealTicks(),child.life().nutrition());
         o.careDecisions().complete(child,CareDecisionLedger.Need.FEED);
-        store(ItemStack.EMPTY);careChewTicks=careOfferTicks=0;Performances.play(o.entity(), "joy.family_share", Facts.of("share"));
+        store(ItemStack.EMPTY);careChewTicks=0;Performances.play(o.entity(), "joy.family_share", Facts.of("share"));
         return true;
     }
     private void endCare(String reason) {

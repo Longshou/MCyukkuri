@@ -22,6 +22,7 @@ import io.github.longshou.mcyukkuri.motor.action.HeadLeap;
 import io.github.longshou.mcyukkuri.motor.action.Hop;
 import io.github.longshou.mcyukkuri.motor.action.Paddle;
 import io.github.longshou.mcyukkuri.motor.surface.SeatTarget;
+import io.github.longshou.mcyukkuri.motor.surface.HostMove;
 import io.github.longshou.mcyukkuri.pet.PetScenes;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.RainShelter;
@@ -299,18 +300,16 @@ final class PlayAboard implements Intent {
     private Step inside() {
         if (!"brim".equals(place(body, hat)) || !scared && !Care.upset(body)) return null;
         String why = scared ? "fear:" + cause : "care";
-        var cabin = hat.places(body, SeatTarget.Kind.CABIN, 1);
-        var hop = cabin.isEmpty() ? null : new Hop(hat, cabin.getFirst().local());
-        var check = hop == null ? null : hop.check(body);
-        if (check != null && check.ok()) {
+        var move = HostMove.cabin(body, hat);
+        if (move != null) {
             // The reaction is armed only for an act that shows it: a child sent back inside hides with the weather face; one left on
             // the brim gets it in perform (tucked) or huddles on the huddle row's own cold face.
             reactHide();
             GameplayLog.event(body, "aquatic", "play return inside hat={} place=cabin reason={}", hat.getUUID(), why);
-            return new Step.Do(hop);
+            return new Step.Do(move.action());
         }
         GameplayLog.event(body, "aquatic", "play stays on brim hat={} cabin={} head={} reason={}", hat.getUUID(),
-                check == null ? "none" : check.reason(), hat.places(body, SeatTarget.Kind.HEAD, 1).isEmpty() ? "none" : "free", why);
+                "no_route", hat.places(body, SeatTarget.Kind.HEAD, 1).isEmpty() ? "none" : "free", why);
         return null;
     }
 

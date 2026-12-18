@@ -8,7 +8,6 @@ import io.github.longshou.mcyukkuri.entity.component.ComponentGoal;
 import io.github.longshou.mcyukkuri.event.HomeClaimGoal;
 import io.github.longshou.mcyukkuri.event.HomeTerritoryGoal;
 import io.github.longshou.mcyukkuri.family.CareApproach;
-import io.github.longshou.mcyukkuri.family.LeafSwaddle;
 import io.github.longshou.mcyukkuri.event.WildEvents;
 import io.github.longshou.mcyukkuri.family.DrivenOut;
 import io.github.longshou.mcyukkuri.family.FamilyLife;
@@ -63,7 +62,7 @@ public final class PresentationGoals {
     public static final Source<Goal> SANCTION = state("sanction", e -> e.sanction().active() ? e.sanction().activity() : null);
     public static final ComponentSource<CareApproach> CARE_RECEIVER = component("care_receiver",
             (e, care) -> care.waiting() ? care.activity() : null);
-    public static final ComponentSource<LeafSwaddle> LEAF_SWADDLE = component("leaf_swaddle", (e, swaddle) -> swaddle.active() ? swaddle.activity() : null);
+    public static final Source<Goal> LEAF_SWADDLE = state("leaf_swaddle", e -> e.leafSwaddle().active() ? e.leafSwaddle().activity() : null);
     public static final ComponentSource<ShopWindow> SHOP_WINDOW = component("shop_window", (e, window) -> window.active() ? window.activity() : null);
     public static final Source<Goal> COMFORT_RECEIVER = state("comfort_receiver", e -> e.woundComfort().receiving() ? e.woundComfort().activity() : null);
     public static final Source<Cannibalism> CANNIBALISM = observed("cannibalism", Cannibalism::activity);

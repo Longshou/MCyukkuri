@@ -567,10 +567,9 @@ final class Ashore implements Intent {
             }
             // A young on the brim by the bank is taken over the rim from a bank stand a hold reaches it from (the Grab's own
             // reach); one out of reach from the bank she boards for and takes from her seat.
-            var stand = new Grab(dependent).contactStand(owner);
-            if (stand == null) return Ferry.hopAboard(owner, hat, beckoning);
-            return List.of(() -> SurfaceApproach.arrived(owner, stand) ? null : new Step.Do(Walk.stand(stand, 1)),
-                    () -> new Step.Do(new Grab(dependent)));
+            var grip = new Grab(dependent).grip(owner);
+            if (!grip.possible()) return Ferry.hopAboard(owner, hat, beckoning);
+            return List.of(() -> new Step.Do(owner.family().carry().pickup(dependent, null)));
         }
         if (youngAboard(hat)) return List.of(() -> new Step.Wait(() -> !youngAboard(hat), WAIT, null));
         // The young she landed with get their care beat once all are off the hull: warm parents call them along, cold or
@@ -863,10 +862,8 @@ final class Ashore implements Intent {
     /** Take the dependent up, but only while it still has no way off of its own: a young that has meanwhile started its own hop ashore
      *  (its refused exit opened again as the hull moved) is waited for, never taken from the air or the brim. */
     private List<Supplier<Step>> grabStill(PlacedHatEntity hat, YukkuriEntity dependent) {
-        var steps = new ArrayList<Supplier<Step>>();
-        for (var step : Ferry.grabAboard(owner, hat, dependent))
-            steps.add(() -> dependentAboard(hat) == dependent && !youngLeaving(hat) ? step.get() : null);
-        return steps;
+        return List.of(() -> dependentAboard(hat) == dependent && !youngLeaving(hat)
+                ? new Step.Do(owner.family().carry().pickup(dependent, null)) : null);
     }
 
     /** A young of hers standing on the bank stand her hop off the hull lands on. */

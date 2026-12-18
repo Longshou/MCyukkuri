@@ -8,7 +8,6 @@ import io.github.longshou.mcyukkuri.intent.Method;
 import io.github.longshou.mcyukkuri.intent.Step;
 import io.github.longshou.mcyukkuri.motor.Attach;
 import io.github.longshou.mcyukkuri.motor.AttachState;
-import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.Feasibility;
 import io.github.longshou.mcyukkuri.motor.Reason;
 import io.github.longshou.mcyukkuri.motor.surface.SurfaceHost;
@@ -41,6 +40,7 @@ public final class Unload implements HostIntent {
     private final YukkuriEntity taker;
     private final boolean onlyOwnYoung;
     private final long started;
+    private Fetch current;
 
     /** @param onlyOwnYoung a surviving parent of a dead owner's hat may unload exactly their own dependent young */
     public Unload(PlacedHatEntity hat, YukkuriEntity taker, boolean onlyOwnYoung) {
@@ -54,7 +54,7 @@ public final class Unload implements HostIntent {
 
     @Override public SurfaceHost host() { return hat; }
 
-    @Override public boolean satisfied() { return riders().isEmpty() && !carrying(); }
+    @Override public boolean satisfied() { return riders().isEmpty() && !carrying() && (current == null || current.satisfied()); }
 
     @Override public long deadline() { return started + DEADLINE_TICKS; }
 
@@ -62,13 +62,7 @@ public final class Unload implements HostIntent {
         return new IntentRunner.Target(taker.position(), hat.position(), Encounter.hostBlockers(taker, hat));
     }
 
-    @Override public List<Method> methods() {
-        var nearest = nearest();
-        if (nearest == null) return List.of();
-        return BodyAbility.of(nearest).canJump()
-                ? List.of(new WaitForHops(), new FetchEveryRider())
-                : List.of(new FetchEveryRider());
-    }
+    @Override public List<Method> methods() { return List.of(new Disembark()); }
 
     /** The young still riding this hat that this taker must unload, nearest first; read from the riders, never counted. */
     List<YukkuriEntity> riders() {
@@ -108,53 +102,17 @@ public final class Unload implements HostIntent {
      * One way of emptying the hat. Each step targets whatever young is nearest now, so the method keeps working until the
      * intent is satisfied; a method that returned early would be recorded as NO_PROGRESS while the work was still going.
      */
-    private abstract class Riders implements Method {
+    private final class Disembark implements Method {
+        @Override public String id() { return "disembark"; }
+        @Override public Feasibility applicable() {
+            return carrying() ? Feasibility.of(Reason.NO_ROOM, 0, "young_still_held") : Feasibility.pass();
+        }
+        @Override public Set<Reason> reduces() { return Set.of(Reason.NO_CONTACT, Reason.NO_PROGRESS); }
         @Override public Step next() {
             var child = nearest();
-            // A failed Fetch hands its hold to ParentCarry. This intent cannot wait/re-fetch over that same held child.
             if (child == null || carrying()) return null;
-            return stepFor(child);
-        }
-
-        protected Step stepFor(YukkuriEntity child) {
-            return BodyAbility.of(child).canJump()
-                    ? new Step.Wait(() -> !onHost(child, hat), HOP_WAIT_TICKS, "child_hop")
-                    : new Step.Sub(new Fetch(child, taker, hat));
-        }
-
-        @Override public Set<Reason> reduces() { return Set.of(Reason.NO_CONTACT, Reason.NO_PROGRESS); }
-    }
-
-    /** Lets the capable young hop off by themselves, then the next young. */
-    private final class WaitForHops extends Riders {
-        @Override public String id() { return "wait_child_hops"; }
-
-        @Override public Feasibility applicable() {
-            if (carrying()) return Feasibility.of(Reason.NO_ROOM, 0, "young_still_held");
-            var all = riders();
-            if (all.isEmpty()) return Feasibility.of(Reason.NO_CONTACT, 0, "no_riders");
-            for (var child : all) if (BodyAbility.of(child).canJump()) return Feasibility.pass();
-            return Feasibility.of(Reason.NO_CONTACT, 0, "no_jumper");
-        }
-    }
-
-    /**
-     * Fetches the remaining young one at a time. It also covers a capable young whose own hop was refused: after the wait
-     * for it has failed, the same body is carried out instead of leaving the duty to retry for ever.
-     */
-    private final class FetchEveryRider extends Riders {
-        @Override public String id() { return "fetch_riders"; }
-
-        @Override public Feasibility applicable() {
-            if (carrying()) return Feasibility.of(Reason.NO_ROOM, 0, "young_still_held");
-            return riders().isEmpty() ? Feasibility.of(Reason.NO_CONTACT, 0, "no_riders") : Feasibility.pass();
-        }
-
-        @Override protected Step stepFor(YukkuriEntity child) { return new Step.Sub(new Fetch(child, taker, hat)); }
-
-        @Override public Set<Reason> reduces() {
-            return Set.of(Reason.NO_ROOM, Reason.NO_SUPPORT, Reason.NO_PATH, Reason.TOO_FAR, Reason.TOO_HIGH,
-                    Reason.NO_CONTACT, Reason.TARGET_MOVED);
+            current = new Fetch(child, taker, hat);
+            return new Step.Sub(current);
         }
     }
 }

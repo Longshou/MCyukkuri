@@ -2,10 +2,8 @@ package io.github.longshou.mcyukkuri.aquatic;
 
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.family.FamilyFeedingContact;
 import io.github.longshou.mcyukkuri.family.CareApproach;
 import io.github.longshou.mcyukkuri.family.FamilyLife;
-import io.github.longshou.mcyukkuri.family.BraidFetch;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.intent.Intent;
@@ -16,13 +14,19 @@ import io.github.longshou.mcyukkuri.intent.Step;
 import io.github.longshou.mcyukkuri.life.InfantFood;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.WaterDistress;
+import io.github.longshou.mcyukkuri.motor.Action;
+import io.github.longshou.mcyukkuri.motor.Feasibility;
+import io.github.longshou.mcyukkuri.motor.MotionPose;
+import io.github.longshou.mcyukkuri.motor.Outcome;
+import io.github.longshou.mcyukkuri.motor.Progress;
+import io.github.longshou.mcyukkuri.motor.Reason;
+import io.github.longshou.mcyukkuri.motor.Running;
+import io.github.longshou.mcyukkuri.motor.TravelMode;
 import io.github.longshou.mcyukkuri.motor.action.Pick;
 import io.github.longshou.mcyukkuri.motor.action.Release;
 import io.github.longshou.mcyukkuri.motor.surface.SeatTarget;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
@@ -47,8 +51,6 @@ final class Care implements Intent {
     private final boolean feed;
     private final Runnable settled;
     private final long started;
-    private long chewEnd;
-    private int contact;
     private boolean done;
 
     private Care(YukkuriEntity parent, YukkuriEntity child, boolean feed, Runnable settled) {
@@ -104,14 +106,7 @@ final class Care implements Intent {
         @Override public boolean satisfied() { return release.released(); }
         @Override public List<Method> methods() { return List.of(Plan.of(id(), this::derive)); }
         private List<Supplier<Step>> derive() {
-            if (lowering) {
-                // the braid takes the head rider down (Grab from the head), then sets it on the cabin floor
-                var steps = new ArrayList<>(BraidFetch.lift(parent, child, hat));
-                steps.add(() -> new Step.Do(release));
-                return steps;
-            }
-            if (hat != null && child.getVehicle() != parent) return BraidFetch.lift(parent, child, hat);
-            return List.of(() -> new Step.Do(release));
+            return List.of(() -> new Step.Do(parent.family().carry().transfer(hat, release)));
         }
         @Override public void ended(IntentRunner.Result result) {
             if (child.getVehicle() == parent && ParentCarry.hold(parent, child) != ParentCarry.Hold.HEAD)
@@ -120,11 +115,6 @@ final class Care implements Intent {
                     id(), child.getUUID(), result, release.released(), SurfaceApproach.supportedGround(child, child.position()),
                     child.getVehicle() == parent && ParentCarry.hold(parent, child) == ParentCarry.Hold.HEAD);
         }
-    }
-
-    /** Called by the care owner's goal; the receiver's own goal performs its approach. */
-    CareApproach.Result tick() {
-        return parent.careApproach().tick(child, CareApproach.Kind.FEED);
     }
 
     /** Its care is due now: hungry, and unable to eat by itself (fed by her), or gasping after the water (comforted). */
@@ -150,19 +140,12 @@ final class Care implements Intent {
     private List<Supplier<Step>> derive() {
         var hat = AquaticLife.riding(parent);
         if (hat == null || !child.isAlive() || child.getVehicle() != hat) return null;
-        contact = 0;
-        if (!feed) return mouthToMouth(Behaviors.BOAT_NUZZLE, NUZZLE + CONTACT, this::nuzzled);
-        var held = parent.family().carrying();
-        if (held.isEmpty()) {
+        if (feed && parent.family().carrying().isEmpty()) {
             var larder = HullLarder.of(hat);
             var portion = larder == null ? null : larder.source(hat, parent, one -> child.life().canReceiveCareFood(one), "feed");
             return portion == null ? null : Provision.reach(new Pick(portion, parent.family()::holdCareFood));
         }
-        if (child.family().needsMash() && !InfantFood.isMash(held)) {
-            if (chewEnd == 0) chewEnd = parent.level().getGameTime() + FamilyLife.CHEW_TICKS;
-            return List.of(() -> new Step.Wait(this::chewed, FamilyLife.CHEW_TICKS + 5, Behaviors.FAMILY_CHEW));
-        }
-        return mouthToMouth(Behaviors.BOAT_FEED_YOUNG, CONTACT, this::handed);
+        return List.of(() -> new Step.Do(new Contact(hat)));
     }
 
     /** A feeding that did not hand the food over puts the portion she took back into her hold, if the stores have capacity. */
@@ -177,40 +160,58 @@ final class Care implements Intent {
             GameplayLog.event(parent, "aquatic", "feed_young put back item={} child={} result={}", held.getItem(), child.getUUID(), result);
     }
 
-    /** Chewing done: the held portion becomes mash (its form only). */
-    private boolean chewed() {
-        if (parent.level().getGameTime() < chewEnd) return false;
-        parent.family().chewCareFood(child);
-        chewEnd = 0;
-        return true;
-    }
+    /** The rider stays on her own floor. The receiver's goal walks to her. */
+    final class Contact implements Action {
+        private final PlacedHatEntity floor;
+        private long startedAt, end;
+        private String clip;
 
-    /** Their mouths have met for the contact time: the held portion passes into its meal. */
-    private boolean handed() {
-        if (!meet()) return false;
-        done = parent.family().handCareFood(child);
-        if (done) GameplayLog.event(parent, "aquatic", "feed_young handed child={} nutrition={}", child.getUUID(), Math.round(child.life().nutrition()));
-        return done;
-    }
-
-    private boolean nuzzled() {
-        if (!FamilyFeedingContact.mouthsMeet(parent, child)) { contact = 0; return false; }
-        if (++contact == 10) { Performances.play(parent, "joy.care_nuzzle", Facts.of("nuzzle")); Performances.play(child, "joy.care_answer", Facts.of("caregiver")); }
-        if (contact < NUZZLE) return false;
-        GameplayLog.event(parent, "aquatic", "comfort_young done child={}", child.getUUID());
-        return done = true;
-    }
-
-    /** Each tick of the wait: both look at each other; true once their mouths have met for the feeding's contact time. */
-    private boolean meet() {
-        parent.getLookControl().setLookAt(child, 30, 30);
-        child.getLookControl().setLookAt(parent, 30, 30);
-        contact = FamilyFeedingContact.mouthsMeet(parent, child) ? contact + 1 : 0;
-        return contact >= FamilyFeedingContact.REQUIRED_CONTACT_TICKS;
-    }
-
-    /** Contact is observed by the bounded wait; approach belongs to the two actors' goals. */
-    private List<Supplier<Step>> mouthToMouth(String clip, int ticks, BooleanSupplier until) {
-        return List.of(() -> new Step.Wait(until, ticks, clip));
+        Contact(PlacedHatEntity floor) { this.floor = floor; }
+        @Override public String id() { return Care.this.id(); }
+        @Override public Feasibility check(YukkuriEntity body) { return Feasibility.pass(); }
+        @Override public void start(YukkuriEntity body) {
+            startedAt = parent.level().getGameTime();
+            if (feed && child.family().needsMash() && !InfantFood.isMash(parent.family().carrying())) {
+                clip = Behaviors.FAMILY_CHEW;
+                end = deadline();
+            } else meet();
+        }
+        private void meet() {
+            clip = feed ? Behaviors.BOAT_FEED_YOUNG : Behaviors.BOAT_NUZZLE;
+            startedAt = parent.level().getGameTime();
+            end = Math.min(deadline(), startedAt + CONTACT + (feed ? 0 : NUZZLE));
+        }
+        @Override public MotionPose pose() { return new MotionPose(clip, startedAt, true); }
+        @Override public Progress tick(YukkuriEntity body) {
+            long left = end - parent.level().getGameTime();
+            if (parent.getVehicle() != floor || child.getVehicle() != floor || !child.isAlive())
+                return Outcome.of(Reason.TARGET_MOVED, 0, "left_floor");
+            if (left < 0) return Outcome.of(Reason.NO_CONTACT, 0, "contact_timeout");
+            if (feed) {
+                switch (parent.family().serve(child)) {
+                    case READY -> meet();
+                    case REFUSED -> { return Outcome.of(Reason.NO_CONTACT, 0, "meal_refused"); }
+                    case HANDED -> {
+                        done = true;
+                        GameplayLog.event(parent, "aquatic", "feed_young handed child={} nutrition={}", child.getUUID(), Math.round(child.life().nutrition()));
+                    }
+                    default -> { }
+                }
+            } else {
+                var meeting = parent.careApproach();
+                if (meeting.tick(child, CareApproach.Kind.FEED) == CareApproach.Result.FAILED)
+                    return Outcome.of(Reason.NO_CONTACT, 0, "comfort_refused");
+                int ticks = meeting.contactTicks();
+                if (ticks == 10) {
+                    Performances.play(parent, "joy.care_nuzzle", Facts.of("nuzzle"));
+                    Performances.play(child, "joy.care_answer", Facts.of("caregiver"));
+                }
+                if (ticks >= NUZZLE) {
+                    done = true;
+                    GameplayLog.event(parent, "aquatic", "comfort_young done child={}", child.getUUID());
+                }
+            }
+            return done ? new Outcome.Done(id()) : new Running(left, TravelMode.PASS);
+        }
     }
 }

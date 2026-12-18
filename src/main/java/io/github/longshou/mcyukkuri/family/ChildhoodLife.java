@@ -32,7 +32,9 @@ import net.minecraft.world.phys.Vec3;
 import io.github.longshou.mcyukkuri.life.LargeNestBlock;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.ToiletContact;
-import java.util.Comparator;
+import java.util.List;
+import java.util.ArrayList;
+import io.github.longshou.mcyukkuri.intent.Desire;
 
 /**
  * Server-owned newborn care and grounded crawling.
@@ -42,7 +44,7 @@ import java.util.Comparator;
  * first meal, the one assisted first toilet and grounded crawling. The subadult
  * capability gate is a practical qualification, not a fourth saved stage.</p>
  */
-public final class ChildhoodLife {
+public final class ChildhoodLife implements CareGoal.Work {
     /** Nutrition remains a practical capacity gate; entering subadulthood itself is age-only. */
     public static final int INDEPENDENCE_NOURISHMENT_NUMERATOR = 9;
     public static final int INDEPENDENCE_NOURISHMENT_DENOMINATOR = 16;
@@ -52,7 +54,7 @@ public final class ChildhoodLife {
     /** Ground distance, rather than a wait, required to learn basic crawling. */
     public static final double CRAWL_DISTANCE_REQUIRED = .75;
 
-    private enum Task { NONE, FIRST_TOILET, WAIT_CARE, CRAWL, BEG }
+    private enum Task { NONE, FIRST_TOILET, CRAWL, BEG }
     /** A hungry baby asks its parent again after this long; the parent's own draw whether to answer is unchanged. */
     private static final int BEG_TICKS = 40, BEG_PAUSE = 240;
 
@@ -62,7 +64,7 @@ public final class ChildhoodLife {
     private BlockPos practiceTarget;
     private Vec3 lastPosition;
     private double crawlDistance;
-    private int careTicks, taskTicks;
+    private int taskTicks;
     private boolean newborn, landed, firstMealDone = true, firstToiletDone = true, crawled;
     private int practiceRest;
     private long begAfter;
@@ -176,7 +178,7 @@ public final class ChildhoodLife {
         crawled = false;
         practiceRest = 0;
         crawlDistance = 0;
-        careTicks = taskTicks = 0;
+        taskTicks = 0;
         careTarget = null;
         practiceTarget = null;
         lastPosition = null;
@@ -273,7 +275,8 @@ public final class ChildhoodLife {
     /** Current parent being sought or providing care; null outside a live care action. */
     public UUID careTargetId() { return careTarget; }
     /** Consecutive verified first-toilet contact ticks, for presentation only. */
-    public int careProgress() { return task == Task.FIRST_TOILET ? careTicks : 0; }
+    public int careProgress() { return task == Task.FIRST_TOILET ? entity.careApproach().contactTicks() : 0; }
+    @Override public boolean inContact() { return careProgress() > 0; }
 
     /** Called only from the actual food-settlement step, never from a handoff or mouth presentation. */
     public void firstMealSwallowed() {
@@ -345,64 +348,57 @@ public final class ChildhoodLife {
     /** Only a real current action surfaces as activity; identity/state never masks other systems. */
     public String activity() {
         return switch (task) {
-            case FIRST_TOILET -> careTicks >= FIRST_TOILET_CONTACT_TICKS ? Behaviors.CARE_FINISH : careTicks > 0 ? Behaviors.FIRST_TOILET_ASSIST : Behaviors.FIRST_TOILET_SEEK;
-            case WAIT_CARE -> rearCareResponse();
+            case FIRST_TOILET -> careProgress() >= FIRST_TOILET_CONTACT_TICKS ? Behaviors.CARE_FINISH : inContact() ? Behaviors.FIRST_TOILET_ASSIST : Behaviors.FIRST_TOILET_SEEK;
             case BEG -> Behaviors.BEG_FOOD;
             case CRAWL -> Behaviors.NEWBORN_CRAWL;
             default -> Behaviors.IDLE;
         };
     }
 
-    /** The receiver reacts only to this parent's current, verified contact count. */
-    public String rearCareResponse() {
-        var helper = person(careTarget);
-        if (helper == null || helper.childhood().task != Task.FIRST_TOILET
-                || !entity.getUUID().equals(helper.childhood().careTarget) || !toiletContact(helper, entity)) return Behaviors.FIRST_TOILET_WAIT;
-        int contact = helper.childhood().careTicks;
-        return contact >= FIRST_TOILET_CONTACT_TICKS ? Behaviors.GROUND_TOILET : contact > 0 ? Behaviors.FIRST_TOILET_STIMULATED : Behaviors.FIRST_TOILET_WAIT;
-    }
-
-    public boolean canUse() {
-        if (entity.level().isClientSide || !entity.isAlive() || entity.inert() || task != Task.NONE) return false;
+    /** Development and help are separate bids. A waiting receiver uses its own care goal. */
+    @Override public List<Desire> offers() {
+        if (!entity.isAlive() || entity.inert() || active()) return List.of();
+        var offers = new ArrayList<Desire>();
         if (parentAvailable(entity) && mouthFree(entity) && !entity.family().hasUrgentlyHungryChild() && !entity.family().birthDuty()) {
-            var child = ((ServerLevel) entity.level()).getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(10),
-                    other -> entity.family().caresFor(other) && CareApproach.sameFloor(entity,other) && childAvailable(other)
-                            && other.childhood().needsAssistedFirstToilet() && other.life().nutrition()>=30
-                            && !careRefused(other) && entity.careApproach().mayTry(other) && !other.careApproach().heldByOther(entity) && mayHelp(other)).stream()
-                    .min(Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
-            if (child != null) {
-                if (!acceptsCare(child)) return false;
-                task = Task.FIRST_TOILET; careTarget = child.getUUID(); careTicks = taskTicks = 0;
-                GameplayLog.event(entity, "childhood", "first toilet approach child={} bladder={}", careTarget, child.life().bowel());
-                BirthStaging.caption(entity, "赤油已吞咽首餐；亲油走到后侧，开始舔舐促进第一次排便");
-                return true;
+            for (var child : ((ServerLevel) entity.level()).getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(10),
+                    other -> entity.family().caresFor(other) && CareApproach.sameFloor(entity, other) && childAvailable(other)
+                            && other.childhood().needsAssistedFirstToilet() && other.life().nutrition() >= 30
+                            && !careRefused(other) && entity.careApproach().mayTry(other) && other.careApproach().observedParent() == null)) {
+                double pressure = Math.max(child.life().bowel(), 100 * entity.life().personality().helpProbability(true, true));
+                offers.add(CareGoal.offer(entity, child, "first_toilet", pressure, true));
             }
         }
-        if (!newborn || !landed || !childAvailable(entity)) return false;
-        if (!needsAssistedFirstToilet() && entity.tickCount >= begAfter && hungryForCare()) {
+        if (!newborn || !landed || !childAvailable(entity) || needsAssistedFirstToilet()) return offers;
+        if (!entity.isPassenger() && entity.tickCount >= begAfter && hungryForCare()) {
             var parent = availableParent();
-            if (parent != null && entity.hasLineOfSight(parent) && !(parent.family().task() == FamilyLife.Task.FEED_CHILD && parent.family().target() == entity)) {
-                task = Task.BEG; careTarget = parent.getUUID(); taskTicks = 0; begAfter = entity.tickCount + BEG_PAUSE;
-                GameplayLog.limited(entity, "childhood", "beg", 200, "hungry baby begs parent={} nutrition={} firstMealDone={}", careTarget, entity.life().nutrition(), firstMealDone);
-                return true;
-            }
+            if (parent != null && entity.hasLineOfSight(parent) && entity.careApproach().observedParent() == null)
+                offers.add(CareGoal.offer(entity, parent, "beg_food", 100 - entity.life().nutrition(), !firstMealDone));
         }
-        if (needsAssistedFirstToilet()) {
-            var parent = availableParent();
-            if (parent != null && parent.childhood().task == Task.FIRST_TOILET && entity.getUUID().equals(parent.childhood().careTarget)) {
-                task = Task.WAIT_CARE; careTarget = parent.getUUID(); taskTicks = 0; return true;
-            }
-            return false;
-        }
-        if (entity.isPassenger() || !safePracticeState() || !firstToiletDone) return false;
-        if(practiceRest>0)return false;
-        if (!crawled) { task = Task.CRAWL; taskTicks = 0; return true; }
-        return false;
+        if (!crawled && practiceRest <= 0 && firstToiletDone && !entity.isPassenger() && safePracticeState())
+            offers.add(CareGoal.offer(entity, entity, "crawl", entity.life().energy(), false));
+        return offers;
     }
 
-    private boolean mayHelp(YukkuriEntity child) {
-        var helper = child.childhood().person(child.childhood().careTarget);
-        return helper == null || helper == entity || helper.childhood().task != Task.FIRST_TOILET;
+    @Override public boolean startCare(String need, YukkuriEntity other) {
+        switch (need) {
+            case "first_toilet" -> {
+                if (!acceptsCare(other)) return false;
+                task = Task.FIRST_TOILET;
+                careTarget = other.getUUID();
+                GameplayLog.event(entity, "childhood", "first toilet approach child={} bladder={}", careTarget, other.life().bowel());
+                BirthStaging.caption(entity, "赤油已吞咽首餐；亲油走到后侧，开始舔舐促进第一次排便");
+            }
+            case "beg_food" -> {
+                task = Task.BEG;
+                careTarget = other.getUUID();
+                begAfter = entity.tickCount + BEG_PAUSE;
+                GameplayLog.limited(entity, "childhood", "beg", 200, "hungry baby begs parent={} nutrition={} firstMealDone={}", careTarget, entity.life().nutrition(), firstMealDone);
+            }
+            case "crawl" -> task = Task.CRAWL;
+            default -> throw new IllegalArgumentException(need);
+        }
+        taskTicks = 0;
+        return true;
     }
 
     private boolean careRefused(YukkuriEntity child) {
@@ -420,8 +416,6 @@ public final class ChildhoodLife {
         return switch (task) {
             case FIRST_TOILET -> taskTicks < 300 && parentAvailable(entity) && mouthFree(entity) && target != null
                     && entity.family().caresFor(target) && CareApproach.sameFloor(entity,target) && childAvailable(target) && target.childhood().needsAssistedFirstToilet();
-            case WAIT_CARE -> taskTicks < 300 && childAvailable(entity) && needsAssistedFirstToilet() && target != null
-                    && target.childhood().task == Task.FIRST_TOILET && entity.getUUID().equals(target.childhood().careTarget);
             case BEG -> taskTicks < BEG_TICKS && !entity.isPassenger() && childAvailable(entity) && hungryForCare() && !entity.careApproach().waiting() && target != null && childAvailable(target);
             case CRAWL -> !crawled && taskTicks < 240 && !entity.isPassenger() && safePracticeState() && firstToiletDone;
             default -> false;
@@ -433,7 +427,6 @@ public final class ChildhoodLife {
         taskTicks++;
         switch (task) {
             case FIRST_TOILET -> tickFirstToilet();
-            case WAIT_CARE -> entity.getNavigation().stop();
             case BEG -> {
                 var parent = person(careTarget);
                 SurfaceApproach.halt(entity);
@@ -446,13 +439,13 @@ public final class ChildhoodLife {
 
     public void stop() {
         if (task == Task.FIRST_TOILET) GameplayLog.limited(entity, "childhood", "care.stop", 200,
-                "first toilet goal stopped child={} contact={} elapsed={}", careTarget, careTicks, taskTicks);
+                "first toilet goal stopped child={} contact={} elapsed={}", careTarget, careProgress(), taskTicks);
         if (task == Task.FIRST_TOILET) entity.careApproach().cancel();
         if (task != Task.NONE) entity.getNavigation().stop();
         task = Task.NONE;
         careTarget = null;
         practiceTarget = null;
-        careTicks = taskTicks = 0;
+        taskTicks = 0;
     }
 
     private void tickFirstToilet() {
@@ -465,11 +458,11 @@ public final class ChildhoodLife {
                     "first toilet approach failed child={} elapsed={}", careTarget, taskTicks);
             stop();return;
         }
-        if(approach!=CareApproach.Result.CONTACT){careTicks=0;return;}
+        if(approach!=CareApproach.Result.CONTACT)return;
         entity.careApproach().hold();
-        if (careTicks == 0) GameplayLog.limited(entity, "childhood", "care.contact", 200,
+        if (careProgress() == 1) GameplayLog.limited(entity, "childhood", "care.contact", 200,
                 "first toilet contact child={} elapsed={}", careTarget, taskTicks);
-        if (++careTicks < FIRST_TOILET_CONTACT_TICKS + ToiletContact.RELEASE_TICKS) return;
+        if (careProgress() < FIRST_TOILET_CONTACT_TICKS + ToiletContact.RELEASE_TICKS) return;
         child.childhood().completeAssistedFirstToilet(entity);
         stop();
     }
@@ -484,7 +477,7 @@ public final class ChildhoodLife {
         return needsAssistedFirstToilet() && childAvailable(entity) && parentAvailable(parent) && mouthFree(parent)
                 && parent.family().caresFor(entity) && parent.childhood().task == Task.FIRST_TOILET
                 && entity.getUUID().equals(parent.childhood().careTarget)
-                && parent.childhood().careTicks >= FIRST_TOILET_CONTACT_TICKS + ToiletContact.RELEASE_TICKS
+                && parent.childhood().careProgress() >= FIRST_TOILET_CONTACT_TICKS + ToiletContact.RELEASE_TICKS
                 && toiletContact(parent, entity);
     }
 

@@ -13,15 +13,14 @@ import io.github.longshou.mcyukkuri.motor.Feasibility;
 import io.github.longshou.mcyukkuri.motor.Reason;
 import io.github.longshou.mcyukkuri.motor.action.Beckon;
 import io.github.longshou.mcyukkuri.motor.action.Face;
-import io.github.longshou.mcyukkuri.motor.action.Grab;
 import io.github.longshou.mcyukkuri.motor.action.Hop;
 import io.github.longshou.mcyukkuri.motor.action.Paddle;
 import io.github.longshou.mcyukkuri.motor.action.PushOff;
-import io.github.longshou.mcyukkuri.motor.action.Release;
 import io.github.longshou.mcyukkuri.motor.action.Walk;
 import io.github.longshou.mcyukkuri.motor.geom.BankStand;
 import io.github.longshou.mcyukkuri.motor.surface.Floor;
 import io.github.longshou.mcyukkuri.motor.surface.SeatTarget;
+import io.github.longshou.mcyukkuri.motor.surface.HostMove;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.List;
 import java.util.ArrayList;
@@ -57,7 +56,7 @@ final class Ferry {
     static List<Supplier<Step>> rescuePickup(YukkuriEntity carrier, PlacedHatEntity hat, YukkuriEntity child) {
         return List.of(new Plan.Approach<>(3, () -> ContactGeometry.braidGrip(carrier, child).check(),
                         reason -> rescueMove(carrier, hat, child, reason), Ferry::act),
-                () -> act(new Grab(child, hat)));
+                () -> act(carrier.family().carry().pickup(child, hat)));
     }
 
     /** Stop rowing when the grip is ready or its next correction needs different footing. */
@@ -109,7 +108,8 @@ final class Ferry {
      *  its own admission refuses, and no failed step is run again. */
     static List<Supplier<Step>> loadFromBank(YukkuriEntity carrier, PlacedHatEntity hat, YukkuriEntity child, Beckoning beckoning) {
         boolean aboard = AquaticLife.aboard(carrier, hat);
-        if (aboard && BraidFetch.withinReach(carrier, child)) return BraidFetch.steps(carrier, child, hat);
+        if (aboard && BraidFetch.withinReach(carrier, child))
+            return List.of(() -> act(carrier.family().carry().pickup(child, hat)));
         var stops = reachingStops(carrier, hat, child);
         if (aboard) {
             var seen = child.position();
@@ -119,17 +119,7 @@ final class Ferry {
         // She does not lift a young she could only set down again: with no way aboard now (the hull out of reach, her place taken)
         // she works on getting aboard herself first.
         if (!canBoard(carrier, hat)) return hopAboard(carrier, hat, beckoning);
-        var steps = new ArrayList<Supplier<Step>>();
-        var grab = new Grab(child, hat);
-        steps.add(new Plan.Approach<>(() -> grab.check(carrier),
-                () -> carrier.family().headcount().perceivesNow(child) ? grab.nextContactStand(carrier) : null,
-                stand -> act(Walk.around(stand, child))));
-        steps.add(() -> act(grab));
-        var board = hopAboard(carrier, hat, beckoning);
-        if (board == null) return null;
-        steps.addAll(board);
-        steps.add(() -> act(new Release(child, hat)));
-        return steps;
+        return List.of(() -> act(carrier.family().carry().pickup(child, hat)));
     }
 
     /** How many brim places a boarding is chosen from. */
@@ -153,12 +143,6 @@ final class Ferry {
         return out;
     }
 
-    /** The two seats are within the shared pickup's reach; turning does not move either rider. */
-    static List<Supplier<Step>> grabAboard(YukkuriEntity carrier, PlacedHatEntity hat, YukkuriEntity child) {
-        return List.of(() -> act(new Face(SurfaceApproach.yaw(carrier.position(), child.position()))),
-                () -> act(new Grab(child)));
-    }
-
     /** Pure: the bank pressing {@code hat} while its captain stands off the floor on the brim (null if seated, capsized, or clear of banks). */
     static Waters.Edge pinnedBank(YukkuriEntity body, PlacedHatEntity hat) {
         if (!AquaticLife.aboard(body, hat) || hat.owner() != body || hat.capsized()
@@ -180,21 +164,21 @@ final class Ferry {
         if (bank == null) return null;
         var push = new PushOff(bank.normal());
         if (!push.check(body).ok()) return null;
-        return List.of(() -> act(push), () -> act(new Hop(hat)));
+        return List.of(() -> act(push), () -> act(HostMove.board(body, hat)));
     }
 
     /** Aboard but on the brim (a hop that landed short of her seat, or one that took her over the rim): the shared seating hop to her
      *  rest place, from where turns and strokes work. Null when she is seated or not aboard. */
     static List<Supplier<Step>> seat(YukkuriEntity body, PlacedHatEntity hat) {
         if (!AquaticLife.aboard(body, hat) || hat.capsized() || !PlayAboard.onBrim(body, hat)) return null;
-        return List.of(() -> act(new Hop(hat)));
+        return List.of(() -> act(HostMove.board(body, hat)));
     }
 
     /** Approach the bank, then land at the host's current admitted seat. A body standing in the takeoff arc — one not riding the
      *  hull — is waited out with the boat call; a body entering after takeoff remains an honest flight failure. A capsized hull is
      *  no footing to board: its righting belongs to the reclaim, so the boarding ends there instead of waiting for it to steady. */
     static List<Supplier<Step>> hopAboard(YukkuriEntity body, PlacedHatEntity hat, Beckoning beckoning) {
-        if (AquaticLife.aboard(body, hat)) return hat.settled(body) ? null : List.of(() -> act(new Hop(hat)));
+        if (AquaticLife.aboard(body, hat)) return hat.settled(body) ? null : List.of(() -> act(HostMove.board(body, hat)));
         // Only a righting makes a capsized hull steady again; that is the reclaim's own way, not a wait a boarding could end.
         if (hat.upsideDown()) {
             GameplayLog.limited(body, "aquatic", "boarding.capsized", 200, "boarding none reason=hat_capsized hat={} carrying={}",

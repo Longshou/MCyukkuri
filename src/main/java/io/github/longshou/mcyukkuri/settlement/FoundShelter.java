@@ -720,7 +720,7 @@ public final class FoundShelter implements MotorOwner {
     private boolean familyDutyPreempts(boolean periodicScan) {
         if (body.family().active() || body.family().carryingOrLifting() || body.woundComfort().active()) return true;
         if (!periodicScan || body.life().hasUrgentNeed()) return false;
-        return body.woundComfort().plan() || body.family().hasExecutableChildCare()
+        return !body.woundComfort().offers().isEmpty() || body.family().hasExecutableChildCare()
                 && body.component(YukkuriComponents.MOUTH).releaseItems(MouthOccupancy.Purpose.PAPER, 20);
     }
 

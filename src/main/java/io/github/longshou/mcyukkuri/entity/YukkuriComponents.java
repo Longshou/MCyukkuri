@@ -401,16 +401,7 @@ public final class YukkuriComponents {
                 .interrupt(Interrupt.DEATH, InterruptPhase.DEATH_ONCE, 20, (c, ctx) -> c.stop("death"))
                 .interrupt(Interrupt.REMOVED, InterruptPhase.MAIN, 20, (c, ctx) -> c.stop("removed"))
                 .build(),
-        // Leaf swaddle and swaddled-child bowel care (docs/FEATURES.md): the parent's Goal sits with the other priority-3 care goals.
         ComponentSpec.ready(LEAF_SWADDLE, LeafSwaddle::new)
-                .goal(3, EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK), (swaddle, entity) -> new Goal() {
-                    { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
-                    @Override public boolean canUse() { return swaddle.canUse(); }
-                    @Override public boolean canContinueToUse() { return swaddle.canContinue(); }
-                    @Override public boolean requiresUpdateEveryTick() { return true; }
-                    @Override public void tick() { swaddle.tickGoal(); }
-                    @Override public void stop() { swaddle.stop(); }
-                }, PresentationGoals.LEAF_SWADDLE)
                 .tick(345, LeafSwaddle::tick)
                 .save(320, (c, tag) -> tag.put("YukkuriLeafSwaddle", c.save()))
                 .load(340, (c, ctx) -> c.load(ctx.root().getCompound("YukkuriLeafSwaddle")))

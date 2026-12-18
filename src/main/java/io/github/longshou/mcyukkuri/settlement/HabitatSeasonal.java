@@ -113,7 +113,6 @@ final class HabitatSeasonal {
     void tickRest(ShelterBlockEntity value) {
         if(o.task()==Task.STAY&&value!=null&&o.entity().life().canEat()&&value.food()>0){o.task(Task.FOOD);o.targetBlock(value.bed(o.entity().getUUID()));o.resetTicks();return;}
         if(o.approach(o.targetBlock())) {
-            o.entity().getNavigation().stop();
             if(!arrived){arrived=true;if(o.task()==Task.SIESTA)Performances.play(o.entity(),"body.siesta",Facts.of("puff"));}
         }
         return;

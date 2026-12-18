@@ -19,6 +19,11 @@ import io.github.longshou.mcyukkuri.settlement.SettlementSeasons;
 import io.github.longshou.mcyukkuri.settlement.MoldExile;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.Reactions;
+import io.github.longshou.mcyukkuri.family.CareGoal;
+import io.github.longshou.mcyukkuri.intent.Desire;
+import io.github.longshou.mcyukkuri.intent.GoTo;
+import io.github.longshou.mcyukkuri.intent.IntentRunner;
+import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 import net.minecraft.nbt.CompoundTag;
@@ -39,7 +44,8 @@ import io.github.longshou.mcyukkuri.entity.presentation.Performances;
  * is kept for those deep injuries; komicolle wins for the mild ones (worldview decision C2). Config {@code lickHeals} turns the healing off.
  * Server-authoritative and transient: a session is never saved, only the two cooldowns are.</p>
  */
-public final class WoundComfort {
+public final class WoundComfort implements CareGoal.Work {
+    private final GoTo.Travel approach = new GoTo.Travel();
     /** Radius within which a kin notices a hurt one it can see. */
     private static final double NOTICE_RANGE = 10;
     private static final int SCAN_TICKS = 60;
@@ -297,7 +303,7 @@ public final class WoundComfort {
 
     /**
      * A hurt kin this body can see and could comfort, judged apart from this body's own ordinary errand: an errand to its own bed
-     * yields to it ({@link #plan} makes the decision and the session once the body is free). Only the injured-companion path is
+     * yields to it ({@link #startCare} makes the decision and the session once the body is free). Only the injured-companion path is
      * offered (a cowed parent has its own hesitation clock), and only a kin that does not fear this body. No scan clock, no roll.
      */
     public boolean kinToComfort() {
@@ -325,32 +331,26 @@ public final class WoundComfort {
     /** Kin hear the last words: the next planning tick looks at the dying one (a dying body lasts only ~80 ticks). */
     public void noticeDying() { noticeNow(); }
 
-    /** Autonomous noticing; scans a few times a second at most. */
-    public boolean plan() {
-        if (entity.level().isClientSide) return false;
-        if (active()) return groundLicking() && valid();
-        if (scanWait > 0 || cooldown > 0) return false;
+    @Override public boolean canContinue() { return groundLicking() && valid(); }
+
+    @Override public List<Desire> offers() {
+        if (active()) return canContinue() ? List.of(offer(session.victim)) : List.of();
+        if (scanWait > 0 || cooldown > 0 || unableReason(entity) != null) return List.of();
+        return level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(NOTICE_RANGE),
+                other -> other != entity && needReason(other) != null && whyNot(other) == null)
+                .stream().map(this::offer).toList();
+    }
+
+    private Desire offer(YukkuriEntity victim) {
+        boolean urgent = victim.body().dying() || victim.body().healthRatio() < .35f;
+        double pressure = Math.max(1 - victim.body().healthRatio(), entity.life().personality().helpProbability(true, urgent));
+        return CareGoal.offer(entity, victim, "comfort", 100 * pressure, urgent);
+    }
+
+    @Override public boolean startCare(String need, YukkuriEntity found) {
+        if (active()) return helping(found) && valid();
         scanWait = SCAN_TICKS + entity.getRandom().nextInt(20);
-        var near = level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(NOTICE_RANGE),
-                other -> other != entity && needReason(other) != null);
-        YukkuriEntity found = null;
-        double nearest = Double.MAX_VALUE;
-        for (var other : near) {
-            String why = whyNot(other);
-            if (DEBUG) MCYukkuri.LOGGER.info("[comfort-debug] {} -> {}: {}", entity.getId(), other.getId(), why);
-            double distance = entity.distanceToSqr(other);
-            // Keep the encounter-order winner for an exact-distance tie, as the stable sort did.
-            if (why == null && distance < nearest) { found = other; nearest = distance; }
-            // Its own cowed parent in reach that it does not go to now: the real reason (limited per reason).
-            if (why != null && "chastened".equals(needReason(other)) && Bonds.parentOf(other, entity)) {
-                String reason = why;
-                GameplayLog.limited(entity, "kin", "comfort_held_" + why.replaceAll("\\d+", ""), 200, "comfort held back child={} parent={} reason={}",
-                        () -> new Object[]{entity.getId(), other.getId(), reason});
-            }
-        }
-        boolean cowed = found != null && "chastened".equals(needReason(found));
-        if (found == null) return false;
-        if (cowed) return comeToCowedParent(found);
+        if ("chastened".equals(needReason(found))) return comeToCowedParent(found);
         float roll=entity.getRandom().nextFloat();
         double chance=entity.life().personality().helpProbability(true,found.body().healthRatio()<.35f);
         if (roll >= chance) {
@@ -484,6 +484,7 @@ public final class WoundComfort {
         var victim = s.victim;
         entity.getLookControl().setLookAt(victim, 30, 30);
         if (frightened(victim)) {
+            approach.stop();
             // It shrinks away: the kin is not one more thing to flee from. It waits where it can see it, and a lick it broke off starts
             // over once it has settled again.
             if (s.contact > 0) {
@@ -503,14 +504,15 @@ public final class WoundComfort {
         if (s.contact == 0 && (s.calm < s.settle || !touching(s))) {
             if (s.elapsed > APPROACH_LIMIT) { failed("approach_timeout stalled=" + s.stall); return; }
             var spot = FamilyFeedingContact.approachSpot(entity, victim);
-            var walking = spot == null ? SurfaceApproach.Result.BLOCKED : SurfaceApproach.walkResult(entity, spot, victim, .9);
-            if (walking == SurfaceApproach.Result.BLOCKED) { failed("no_reachable_meeting"); return; }
-            // Turn to the hurt one only on the stand: the last step to a stand off to the side is a standing turn, and facing the hurt one
-            // in the same tick undid that turn every tick, so a kin a hand's breadth out of reach never moved.
-            if (walking == SurfaceApproach.Result.ARRIVED) FamilyFeedingContact.faceEachOther(entity, victim);
-            stalled(s, walking);
+            if (spot == null) { failed("no_reachable_meeting"); return; }
+            var route = approach.tick("comfort", entity, spot, .9, level().getGameTime() + APPROACH_LIMIT - s.elapsed,
+                    () -> SurfaceApproach.arrived(entity, spot), victim);
+            if (route == IntentRunner.Result.DONE) FamilyFeedingContact.faceEachOther(entity, victim);
+            else if (route != IntentRunner.Result.RUNNING) { failed("no_reachable_meeting"); return; }
+            stalled(s, route == IntentRunner.Result.DONE ? SurfaceApproach.Result.ARRIVED : SurfaceApproach.Result.MOVING);
             return;
         }
+        approach.stop();
         SurfaceApproach.halt(entity);
         FamilyFeedingContact.faceEachOther(entity, victim);
         if (!touching(s)) {
@@ -637,6 +639,7 @@ public final class WoundComfort {
         var s = session;
         if (s == null || s.ended) return;
         s.ended = true;
+        s.licker.woundComfort().approach.stop();
         if (s.kin) {
             int gained = s.victim.mind().feeling().easedByKin() - s.easedAtOpen;
             GameplayLog.event(s.victim, "course", "eased_by_kin parent={} child={} contact={} gained={} len={} course={}", s.victim.getId(),

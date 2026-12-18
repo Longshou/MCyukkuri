@@ -512,6 +512,19 @@ public final class SurfaceApproach {
         return Math.abs(actor.getY()-destination.y)<.08 && actor.position().subtract(destination).horizontalDistanceSqr()<ARRIVAL*ARRIVAL;
     }
 
+    /** Keep each long approach on the surveyed dry path, including turns and changes of level.
+     * The last leg always uses the caller's exact stand. */
+    public static Vec3 dryLeg(YukkuriEntity actor, Vec3 stand) {
+        if (actor.distanceToSqr(stand) <= 12 * 12) return stand;
+        var path = actor.life().dryTravelPath(Set.of(BlockPos.containing(stand)));
+        if (path == null) return null;
+        for (int i = 1; i + 1 < path.getNodeCount(); i++) {
+            var node = path.getEntityPosAtNode(actor, i);
+            if (actor.distanceToSqr(node) >= 12 * 12) return floor(actor, node);
+        }
+        return stand;
+    }
+
     public static boolean canApproach(YukkuriEntity actor, Vec3 destination) {
         return Double.isFinite(routeLength(actor,destination,null));
     }

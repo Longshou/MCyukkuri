@@ -21,6 +21,7 @@ import io.github.longshou.mcyukkuri.motor.action.Paddle;
 import io.github.longshou.mcyukkuri.motor.geom.Ballistic;
 import io.github.longshou.mcyukkuri.motor.geom.Vec;
 import io.github.longshou.mcyukkuri.motor.surface.SeatTarget;
+import io.github.longshou.mcyukkuri.motor.surface.HostMove;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.Comparator;
 import java.util.List;
@@ -271,15 +272,13 @@ final class BoatToilet implements Intent {
     /** Back into the hollow the way it hopped out (the ordinary hop to a cabin place); the owner never left hers. */
     private Step back() {
         if (!"brim".equals(PlayAboard.place(body, hat))) return null;
-        var cabin = hat.places(body, SeatTarget.Kind.CABIN, 1);
-        var hop = cabin.isEmpty() ? null : new Hop(hat, cabin.getFirst().local());
-        var check = hop == null ? null : hop.check(body);
-        if (check != null && check.ok()) {
+        var move = HostMove.cabin(body, hat);
+        if (move != null) {
             GameplayLog.event(body, "aquatic", "boat_toilet back hat={} place=cabin", hat.getUUID());
-            return new Step.Do(hop);
+            return new Step.Do(move.action());
         }
         GameplayLog.limited(body, "aquatic", "toilet_back:none", 200, "boat_toilet stays on brim hat={} reason={}", hat.getUUID(),
-                check == null ? "no_cabin_place" : check.reason());
+                "no_cabin_route");
         return null;
     }
 

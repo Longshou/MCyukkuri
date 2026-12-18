@@ -45,9 +45,7 @@ final class Follow implements Intent {
 
     @Override public boolean satisfied() {
         return switch (kind) {
-            // the desire that began this ends with the hull's own refusal: a young does not walk up to a hull its load rule closed;
-            // landed on the brim it still takes the shared hop's next leg to its rest place before it is done
-            case BOARD -> hat.settled(young) && !(young.motor().current() instanceof Hop) || hat.boardingRefusal(young) != null;
+            case BOARD -> hat.settled(young) && !(young.motor().current() instanceof Hop);
             case ASHORE -> AquaticLife.ashore(young);
         };
     }
@@ -60,7 +58,7 @@ final class Follow implements Intent {
     @Override public List<Method> methods() { return List.of(Plan.of(id(), this::derive)); }
 
     private List<Supplier<Step>> derive() {
-        if (hat.isRemoved()) return null;
+        if (hat.isRemoved() || kind == Kind.BOARD && hat.boardingRefusal(young) != null) return null;
         return switch (kind) {
             case BOARD -> Ferry.hopAboard(young, hat, null);
             case ASHORE -> List.of(Ferry.hopAshore(young));

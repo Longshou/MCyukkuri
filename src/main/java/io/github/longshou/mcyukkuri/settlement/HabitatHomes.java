@@ -10,7 +10,7 @@ import static io.github.longshou.mcyukkuri.world.SearchBudget.cancel;
 
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
+import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.event.HomeClaim;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
@@ -47,13 +47,9 @@ import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 final class HabitatHomes {
     private final HabitatLife o;
     private static final int SHORTAGE_BASE = 1800, SHORTAGE_PATIENCE = 24;
-    /** A walk home that ends short of the bed is attempted again (after this many ticks when no route plans); only this many walks in a row
-     *  that bring the body no closer mean the way is lost. */
-    private static final int WALK_RETRY = 20, WALK_RETRIES = 15;
     /** Transient work; the world retains the dug cells. */
     private Burrowing.Plan dig;
-    private int digIndex,digWork,extendWait,roamWait,searchWait,moveWait,walkTries,walkRetryAt;
-    private double walkBest;
+    private int digIndex,digWork,extendWait,roamWait,searchWait,moveWait;
     private boolean noExtension;
     private int shortFoodTicks;
     private boolean denFound;
@@ -690,31 +686,20 @@ final class HabitatHomes {
         var body=o.entity();
         var target=o.shelter();
         var carry=body.family().carry();
-        if(o.ticks()==1){walkTries=0;walkRetryAt=0;walkBest=Double.MAX_VALUE;carry.startFlight("relocation",null);}
+        if(o.ticks()==1)carry.startFlight("relocation",null);
         if(carry.tickFlight(null))return;
-        if(body.distanceToSqr(Vec3.atBottomCenterOf(o.targetBlock()))<=1 && target.contains(body.blockPosition())) {
+        var result=o.relocate(o.targetBlock(),target);
+        if(result==IntentRunner.Result.DONE) {
             GameplayLog.event(body,"habitat","relocate arrived home={} bed={}",target.getBlockPos(),o.targetBlock());
             if(relocationSearch!=null) {
                 HomeClaim.declareHome(body,target.getBlockPos());
                 finishRelocation(relocationSearch);
             }
             o.stop();
-        } else if(body.getNavigation().isDone() && ((YukkuriGroundNavigation)body.getNavigation()).canPlanApproach()
-                && o.ticks()>=walkRetryAt) {
-            // A body standing in the last steps home only holds the walk: the way there is still there, so try it again rather than
-            // call the destination lost. A walk that got closer starts the count afresh; only walks that keep ending no closer (a stall
-            // re-planned into the same blocker counts too, so plan-stall-plan cannot loop) mean the bed cannot be reached.
-            double left=Math.sqrt(body.distanceToSqr(Vec3.atBottomCenterOf(o.targetBlock())));
-            boolean closer=left<walkBest-1;
-            if(closer){walkBest=left;walkTries=0;}
-            if(walkTries++<WALK_RETRIES){walkRetryAt=o.ticks()+(moveToBed(body)&&closer?0:WALK_RETRY);return;}
+        } else if(result!=IntentRunner.Result.RUNNING) {
             if(relocationSearch!=null)abandonRelocation(relocationSearch,"destination_route_lost");
             o.stop();
         }
-    }
-    private boolean moveToBed(YukkuriEntity body) {
-        var route=body.life().dryTravelPath(Set.of(o.targetBlock()));
-        return route!=null&&body.getNavigation().moveTo(route,1);
     }
     private boolean routeFromGround(YukkuriEntity body, BlockPos target) {
         var here=body.blockPosition();

@@ -14,7 +14,6 @@ import io.github.longshou.mcyukkuri.headwear.HatScale;
 import io.github.longshou.mcyukkuri.headwear.HullBounds;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.family.CareDecisionLedger;
-import io.github.longshou.mcyukkuri.family.CareApproach;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.family.FamilyLife;
 import io.github.longshou.mcyukkuri.family.Headcount;
@@ -184,10 +183,6 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
     @Override public ExecutorGate.Step advance() {
         body.family().headcount().meet();
         if (body.social().greeting()) return ExecutorGate.Step.RUNNING;
-        if (runner.intent() instanceof Care care && care.tick() == CareApproach.Result.FAILED) {
-            runner.stop("care_approach_failed");
-            return ExecutorGate.Step.DONE;
-        }
         runner.tick();
         var result = runner.result();
         if (result == IntentRunner.Result.RUNNING) return ExecutorGate.Step.RUNNING;
@@ -213,7 +208,7 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
         var action = body.motor().current();
         if (action instanceof Paddle) return Behaviors.BOAT_PADDLE;
         if (action instanceof Beckon) return Behaviors.BANK_BECKON;
-        return action instanceof Await && SHOWN.contains(action.pose().clip()) ? action.pose().clip() : null;
+        return (action instanceof Await || action instanceof Care.Contact) && SHOWN.contains(action.pose().clip()) ? action.pose().clip() : null;
     }
 
     /** SetOut's report of the young her hull newly left ashore (her headcount holds the accounts): the biggest one her full hull

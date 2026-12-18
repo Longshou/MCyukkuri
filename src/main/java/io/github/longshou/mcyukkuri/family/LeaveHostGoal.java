@@ -58,7 +58,7 @@ public final class LeaveHostGoal extends DriveGoal {
     /** Where the young and its host are, who rides or stands beside the host, and actual exit feasibility: what can change the way off. */
     private Ended ended(SurfaceHost host, boolean wantsLeave) {
         var world = WorldSignature.of(child.position(), host.entity().position(), Encounter.hostBlockers(child, host.entity()));
-        return new Ended(world, GetTo.exitFacts(child, host, wantsLeave), wantsLeave);
+        return new Ended(world, new GetTo(child, host, wantsLeave).exitFacts(), wantsLeave);
     }
 
     /**

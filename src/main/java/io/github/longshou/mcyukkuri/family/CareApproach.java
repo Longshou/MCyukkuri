@@ -36,6 +36,10 @@ public final class CareApproach {
     private CareApproach incoming;
     private YukkuriEntity child;
     private Kind kind;
+    private final ContactInterval contact = new ContactInterval();
+
+    public int contactTicks() { return contact.ticks(); }
+    int feedingTarget() { return kind == Kind.FEED ? child.getId() : -1; }
     private Places places;
     private List<Vec3> floorRoute;
     private Vec3 lastParent, lastChild;
@@ -159,6 +163,12 @@ public final class CareApproach {
     }
 
     public Result tick(YukkuriEntity target, Kind requested) {
+        var result = approach(target, requested);
+        contact.observe(owner.level().getGameTime(), result == Result.CONTACT);
+        return result;
+    }
+
+    private Result approach(YukkuriEntity target, Kind requested) {
         if (child!=target || kind!=requested) {
             cancel("agreement_changed");
             String reason=!mayTry(target,requested)?"retry_unavailable":target.careApproach().waiting()?"receiver_already_waiting":null;
@@ -179,7 +189,7 @@ public final class CareApproach {
         if(owner.getVehicle() instanceof SurfaceHost host&&sameFloor(owner,child))return aboard(host);
         if (kind==Kind.FEED && FamilyFeedingContact.atCanopyRim(owner,child)
                 && owner.level().getGameTime()-started>=CanopyMeeting.APPROACH_TICKS) return fail("rim_meeting_timeout");
-        boolean touching=kind==Kind.FEED ? FamilyFeedingContact.mouthsMeet(owner, child) : ChildhoodLife.toiletContact(owner, child);
+        boolean touching=touching();
         boolean supportedContact=touching && owner.onGround() && child.onGround()
                 && SurfaceApproach.supported(owner, owner.position()) && SurfaceApproach.supported(child, child.position());
         // A real meeting reached on the way is better than pushing past the receiver to an
@@ -227,7 +237,7 @@ public final class CareApproach {
         float towardChild = SurfaceApproach.yaw(owner.position(), child.position());
         SurfaceApproach.face(owner, towardChild);
         SurfaceApproach.face(child, kind==Kind.FEED ? towardChild+180 : towardChild);
-        boolean contact = kind==Kind.FEED ? FamilyFeedingContact.mouthsMeet(owner, child) : ChildhoodLife.toiletContact(owner, child);
+        boolean contact = touching();
         if (!contact && stalled>70) { replan("contact_not_reached"); if (++retries>=3) return fail("contact_retry_limit"); }
         return contact ? Result.CONTACT : Result.APPROACHING;
     }
@@ -287,7 +297,8 @@ public final class CareApproach {
         if(child!=null)logBoundary("stopped",reason);
         if (child!=null && child.careApproach().incoming==this) child.careApproach().incoming=null;
         if (child!=null) SurfaceApproach.halt(owner);
-        child=null; places=null; floorRoute=null; rejected.clear(); retries=stalled=bodyContacts=0; lastParent=lastChild=null;
+        contact.clear();
+        child=null; kind=null; places=null; floorRoute=null; rejected.clear(); retries=stalled=bodyContacts=0; lastParent=lastChild=null;
         blocked.values().removeIf(refusal -> refusal.failedAt() == null && refusal.until() <= owner.level().getGameTime());
     }
     private void logBoundary(String boundary,String reason){

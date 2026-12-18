@@ -383,20 +383,17 @@ public final class FamilyLife {
     public ItemStack carrying() { return feeding.carrying(); }
     /** Care food from elsewhere (a stored portion of her hat): held, saved and shown like the feeding's own. */
     public boolean holdCareFood(ItemStack one) { return feeding.hold(one); }
-    /** The held care food chewed for {@code child} (mash when it needs mash); the chewing time is the caller's ({@link #CHEW_TICKS}). */
-    public void chewCareFood(YukkuriEntity child) { feeding.chew(child); }
-    /** The held care food into {@code child}'s meal; the caller has seen their mouths meet (FamilyFeedingContact). */
-    public boolean handCareFood(YukkuriEntity child) { return feeding.hand(child); }
+    public enum Serving { CHEWING, READY, MEETING, HANDED, REFUSED }
+    public Serving serve(YukkuriEntity child) { return feeding.serve(child); }
     /** The held care food back where {@code into} keeps it (a hat's hold); false when it is refused and stays held. */
     public boolean putBackCareFood(Predicate<ItemStack> into) { return feeding.putBack(into); }
     /** Clears the way for a different mouthful after a real drop. False leaves the care portion held. */
     public boolean releaseCareFood(String reason) { return feeding.releaseCareFood(reason); }
-    public static final int CHEW_TICKS = FamilyFeeding.CHEW_TICKS;
     public int careChewTicks() { return feeding.chewTicks(); }
-    /** Client-sync source: the child a land caregiver is currently approaching, or {@code -1}. */
-    public int careTargetId() { return task == Task.FEED_CHILD && target != null ? target.getId() : -1; }
+    /** Client-sync source: the child a caregiver is currently approaching, or {@code -1}. */
+    public int careTargetId() { return task == Task.FEED_CHILD && target != null ? target.getId() : entity.careApproach().feedingTarget(); }
     /** Client-sync source: uninterrupted mouth-contact progress, from zero through twenty. */
-    public int careContactProgress() { return task == Task.FEED_CHILD ? feeding.offerTicks() : 0; }
+    public int careContactProgress() { return entity.careApproach().feedingTarget() >= 0 ? entity.careApproach().contactTicks() : 0; }
     private String courtActivity() { return courtship.courtActivity(); }
     public long courtAnimationStart() { return courtship.courtAnimationStart(); }
     public YukkuriAction courtContactAction() { return courtship.contactAction(); }

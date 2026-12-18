@@ -117,6 +117,17 @@ public final class Grab implements Action {
     }
 
     /** Where the carrier would stand clear of the target and of every other yukkuri on the ground. */
+    /** Determine whether to lift now, change stand, or report this refusal. */
+    public record Grip(Grab grab, Feasibility check, Vec3 stand) {
+        public boolean possible() { return check.ok() || stand != null; }
+    }
+
+    public Grip grip(YukkuriEntity carrier) {
+        var check = check(carrier);
+        boolean approach = !carrier.isPassenger() && (check.reason() == Reason.NO_CONTACT || check.reason() == Reason.NO_SUPPORT);
+        return new Grip(this, check, approach ? nextContactStand(carrier) : null);
+    }
+
     private boolean free(YukkuriEntity carrier, Vec3 at) {
         var body = carrier.getBoundingBox().move(at.subtract(carrier.position())).deflate(.005);
         return !body.intersects(target.getBoundingBox()) && carrier.level().getEntitiesOfClass(YukkuriEntity.class, body,
