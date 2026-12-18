@@ -269,7 +269,7 @@ public final class Cannibalism extends Goal {
     private static float eaterHealthRatio(LivingEntity candidate) {
         return candidate instanceof YukkuriEntity y ? y.body().healthRatio() : candidate.getHealth() / Math.max(1f, candidate.getMaxHealth());
     }
-    /** Witnessed an offering parent's death: evaluate the split body as soon as the bereavement beat finishes (zero scan wait). */
+    /** Witnessed a death (offered parent or cold kin): evaluate the fresh remains without waiting out a stale scan cooldown. */
     public void noticeOffered() { scanWait = 0; }
 
     /** Stench disgust face while pushing through corpse odor before chewing (yields to chewing's own reluctant moment). */

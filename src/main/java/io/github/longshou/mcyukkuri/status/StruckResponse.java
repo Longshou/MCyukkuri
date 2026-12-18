@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.status;
 
 import io.github.longshou.mcyukkuri.body.BodyHit;
+import io.github.longshou.mcyukkuri.dialogue.NativeDialogue;
 import io.github.longshou.mcyukkuri.dialogue.ReactionSpeech;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
@@ -217,17 +218,15 @@ final class StruckResponse implements MotorOwner {
         if (now >= nextTaunt) {
             var home = body.habitat().shelter();
             var young = home == null ? List.<YukkuriEntity>of() : dependants(home);
-            if (spaced) {
-                SurfaceApproach.halt(body);
-                body.getLookControl().setLookAt(actor, 30, 30);
-                tauntPauseUntil = now + clip;
-            } else {
-                // Predator is already inside tauntGap: keep drawing it away rather than halting into its jaws,
-                // while still calling out and attempting to divert pursuit off the young.
+            var line = ReactionSpeech.leadTaunt(!young.isEmpty());
+            long speechAt = body.nextSpeech(NativeDialogue.priority(line));
+            if (body.hasDelayedLine() || speechAt > now) {
+                nextTaunt = Math.max(now + 4, speechAt);
                 threat.flight().lead(actor, mouth);
+                return true;
             }
             var target = actor;
-            Performances.play(body, "sad.lead_taunt", Facts.of(ReactionSpeech.leadTaunt(!young.isEmpty())).whenSpoken(spoken -> {
+            boolean shown = Performances.play(body, "sad.lead_taunt", Facts.of(line).whenSpoken(spoken -> {
                 if (!spoken || !body.isAlive() || !target.isAlive() || target.level() != body.level()) return;
                 if (target instanceof YukkuriEntity predator && predator.profile().dangerToYukkuri())
                     for (var child : young)
@@ -235,7 +234,15 @@ final class StruckResponse implements MotorOwner {
                 GameplayLog.limited(body, "threat", "lead_taunt", 60, "lead away taunt distance={} attacker={}", () -> new Object[]{
                         body.distanceTo(target), target.getUUID()});
             }));
-            nextTaunt = now + clip * 2L;
+            if (shown && spaced) {
+                SurfaceApproach.halt(body);
+                body.getLookControl().setLookAt(actor, 30, 30);
+                tauntPauseUntil = now + clip;
+            } else {
+                // Predator is already inside tauntGap (or the taunt beat was deferred): keep drawing it away rather than halting into its jaws.
+                threat.flight().lead(actor, mouth);
+            }
+            nextTaunt = shown ? now + clip * 2L : now + 10;
         } else if (now >= tauntPauseUntil) threat.flight().lead(actor, mouth);
         return true;
     }

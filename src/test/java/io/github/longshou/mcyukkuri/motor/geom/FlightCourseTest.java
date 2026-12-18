@@ -129,14 +129,14 @@ class FlightCourseTest {
         assertNotNull(escaped);
         assertTrue(Math.hypot(Math.floor(escaped.x()) + .5, Math.floor(escaped.z()) + .5) >= 5.5);
 
-        // Flat corridor grid-rounding boundary: start x=1.1, danger at (0, 64, 0), clear=5.908, reach=7.908.
-        // Stride 1.0 hits the far wall (> 6.5); stride 0.6 lands at x=5.845 (< 5.908), whose routed cell centre is (6.5, 64, 0.5).
-        var corridorAway = FlightCourse.awayUnit(1.1, 0, 0, 0, 0);
-        FlightCourse.FloorProbe corridor = (x, z) -> (x >= 0 && x <= 6.2 && Math.abs(z) <= 0.5)
+        // Flat corridor grid-rounding boundary: danger at (0.5, 64, 0.5), start at (1.6, 64, 0.5), clear=5.908, reach=7.908.
+        // Stride 1.0 hits the far wall (> 6.7); stride 0.6 lands at x=6.345 (5.845 < 5.908), whose real rounded cell centre is (6.5, 64, 0.5) (6.0 >= 5.908).
+        var corridorAway = FlightCourse.awayUnit(1.6, 0.5, 0.5, 0.5, 0);
+        FlightCourse.FloorProbe corridor = (x, z) -> (x >= 0.5 && x <= 6.7 && Math.abs(z - 0.5) <= 0.5)
                 ? new FlightCourse.Stand(x, 64, z) : null;
         FlightCourse.RouteProbe<String> rounded = stand ->
-                new FlightCourse.Routed<>("cell6", 6.5, 64, 0.5);
-        assertEquals("cell6", FlightCourse.pickFan(1.1, 0, 0, 64, 0, 7.908, corridorAway,
+                new FlightCourse.Routed<>("cell6", Math.floor(stand.x()) + .5, 64, Math.floor(stand.z()) + .5);
+        assertEquals("cell6", FlightCourse.pickFan(1.6, 0.5, 0.5, 64, 0.5, 7.908, corridorAway,
                 FlightCourse.CLEAR_FAN, 5.908, corridor, rounded));
 
         // 3D distance: a target on a ledge 4 blocks higher is >= 5.5 in 3D (sqrt(4.4^2 + 4^2) = 5.95) even when horizontally 4.4 blocks away.

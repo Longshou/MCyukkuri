@@ -380,9 +380,9 @@ for _label, _partner_slot, _mate_slot, _eater_slot, _x, _z, _friend, _control, _
         _carrion_lines.append(f'yukkuri scenario relate {sel(_partner_slot)} {sel(_mate_slot)} {_aff_delta}')
     if _label == 'low':
         # Cold sibling shares Mother with partner_low so FamilyData.socialKin / Bonds.careKin reaches bereave (COLD band, closeness 0.02);
-        # stands 2.2 blocks ESE so its stench AVOID route runs cleanly into the open east half of the pen.
+        # stands 2.2 blocks SSW near the west/south fences so pre-death wander stays within fresh smell reach and AVOID escapes east via CLEAR_FAN.
         _carrion_lines += [
-            yk('chen', _x + 2, _z + 1, 'kin_cold', uuid=uid('carrion', 'kin_cold'), yaw=115,
+            yk('chen', _x - 1, _z + 2, 'kin_cold', uuid=uid('carrion', 'kin_cold'), yaw=210,
                label='冷淡同胞', nutrition=60, energy=95,
                friendliness=5, self_control=30, boldness=45, attachment=15,
                kin=kin_of(Mother=_carrion_shared_mother)),
@@ -390,7 +390,7 @@ for _label, _partner_slot, _mate_slot, _eater_slot, _x, _z, _friend, _control, _
     # The partner dies for real (its core is hurt), so survivors witness a fresh death; the starving eater arrives once mourning has begun,
     # keeping every beat well inside the 3-minute fresh remains window (3600 ticks).
     _carrion_late += [
-        Retry(set_status(_partner_slot, 'health.core', 'damage'), sel(_partner_slot), tries=1, first=40),
+        Retry(set_status(_partner_slot, 'health.core', 'damage'), sel(_partner_slot), tries=1, first=1),
         Retry(yk('reimu', _x + 9, _z, _eater_slot, label='饿灵梦', uuid=uid('carrion', _eater_slot), yaw=90,
                  nutrition=2, energy=95, friendliness=10, self_control=10, boldness=50),
               sel(_mate_slot), tries=1, first=180)]
