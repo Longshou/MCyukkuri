@@ -417,7 +417,7 @@ add('pet_aftermath', 'meadow', '如厕失误与挑食余波：清理贴腿与挨
         yk('reimu', -6, 0, 'af_cleanup', uuid=uid('pet_aftermath', 'cleanup'), lead=True, yaw=0,
            boldness=30, attachment=80, friendliness=70, self_control=75, bladder=96, energy=95, nutrition=85),
         yk('reimu', 0, 0, 'af_scold', uuid=uid('pet_aftermath', 'scold'), yaw=0,
-           boldness=30, attachment=75, friendliness=65, self_control=75, bladder=96, energy=95, nutrition=28, picky=0),
+           boldness=30, attachment=75, friendliness=65, self_control=75, bladder=96, energy=95, nutrition=35, picky=0),
         yk('marisa', 6, 0, 'af_shameless', uuid=uid('pet_aftermath', 'shameless'), yaw=0,
            boldness=85, attachment=15, friendliness=35, self_control=10, bladder=96, energy=95, nutrition=85),
         yk('marisa', 0, -6, 'af_picky', uuid=uid('pet_aftermath', 'picky'), yaw=0,
@@ -436,10 +436,10 @@ add('pet_aftermath', 'meadow', '如厕失误与挑食余波：清理贴腿与挨
         (13, f'yukkuri scenario owner_at {sel("af_picky")} away'),
         # Picky refusal triggers sulk aftermath and withdrawal.
         (60, f'yukkuri scenario care_click {sel("af_picky")} owner_budget_grain'),
-        # Scold af_scold after its toilet accident, then offer ordinary grain -> tearful slow chew.
-        (200, f'yukkuri scenario owner_at {sel("af_scold")} watch'),
-        (201, f'yukkuri scenario care_click {sel("af_scold")} cold'),
-        (210, f'yukkuri scenario care_click {sel("af_scold")} owner_budget_grain'),
+        # Scold af_scold after its toilet accident, wait for scold reaction to finish, then offer ordinary grain -> tearful slow chew.
+        (150, f'yukkuri scenario owner_at {sel("af_scold")} watch'),
+        (151, f'yukkuri scenario care_click {sel("af_scold")} cold'),
+        (201, f'yukkuri scenario care_click {sel("af_scold")} owner_budget_grain'),
         # Clean af_cleanup's dropped poop with wet cloth in its hearing/sight -> relieves withdrawal -> leg_hug.
         (240, 'execute positioned ~-6 ~ ~1 run yukkuri scenario tool_operator move'),
         (241, f'item replace entity {_af_op} hotbar.0 with mcyukkuri:wash_cloth[minecraft:custom_data={{Water:8}}]'),
