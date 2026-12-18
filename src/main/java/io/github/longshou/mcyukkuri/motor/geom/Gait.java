@@ -39,7 +39,12 @@ public final class Gait {
 
     /** Within the body's radius, turn in place until the next forward step can face the stand. */
     public static boolean needsStandingTurn(double distance, double width, double headingError, double turnRate) {
-        return distance <= width / 2 && Math.abs(Math.IEEEremainder(headingError, 360)) > turnRate;
+        return needsStandingTurn(distance, width, headingError, turnRate, false);
+    }
+
+    /** A planned last segment is clear on its line. Its swept turning arc need not clear the same corner. */
+    public static boolean needsStandingTurn(double distance, double width, double headingError, double turnRate, boolean finalSegment) {
+        return (finalSegment || distance <= width / 2) && Math.abs(Math.IEEEremainder(headingError, 360)) > turnRate;
     }
 
     public static double walk(double pace, double temperament) {

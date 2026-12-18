@@ -661,7 +661,8 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         return !yielding() && (path != null && !path.isDone() || now - steerTick <= 2);
     }
 
-    private boolean yielding() { return encounter != null && encounter.yielder() == mob && encounter.drives(); }
+    /** The encounter drives this body to a passing place under its own deadline. */
+    public boolean yielding() { return encounter != null && encounter.yielder() == mob && encounter.drives(); }
 
     /** Whether this walker is standing still for the body it waits for right now. */
     boolean holding() { return holding; }

@@ -1207,7 +1207,8 @@ public final class SurfaceApproach {
                 rememberStep(actor,destination,node,destination,body);
                 return blocked(actor,"last_segment_blocked");
             }
-            if(direct(actor,node,body)&&steer(actor,node,speed,retreat))
+            // Finish the checked approach to the corner itself before steering down the next segment.
+            if(direct(actor,node,body)&&(!retreat && tryStraightStep(actor,node,speed) || steer(actor,node,speed,retreat)))
                 return observed(actor,Result.MOVING);
             rememberStep(actor,destination,node,node,body);
             return blocked(actor,"last_step_blocked");
@@ -1275,7 +1276,8 @@ public final class SurfaceApproach {
         double remaining = from.distanceTo(destination);
         if (aim == destination && navigation instanceof YukkuriGroundNavigation) {
             float heading = yaw(from, destination);
-            if (Gait.needsStandingTurn(remaining, actor.getBbWidth(), heading - actor.yBodyRotO, BodyAbility.of(actor).turnRate())) {
+            if (Gait.needsStandingTurn(remaining, actor.getBbWidth(), heading - actor.yBodyRotO, BodyAbility.of(actor).turnRate(),
+                    !retreat && actor.motor().current() instanceof Walk)) {
                 turnInPlace(actor, heading);
                 return true;
             }

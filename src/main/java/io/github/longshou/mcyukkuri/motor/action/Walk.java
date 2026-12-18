@@ -169,6 +169,10 @@ public final class Walk implements Action {
     }
 
     private Progress groundTick(YukkuriEntity body) {
+        // A negotiated detour owns the feet until the keeper passes. It has its own failure and deadline.
+        // Do not steer back into the keeper or count movement to the side as a stalled approach.
+        if (body.getNavigation() instanceof YukkuriGroundNavigation ground && ground.yielding())
+            return new Running(remaining(body) - groundRouteOffset, TravelMode.PASS, true);
         // Already at the stand, or within STAND_ARRIVED of it: a walk with that tolerance is done there; one without closes the last
         // centimetres with a straight step (the route planner makes no progress on three). It must not end BLOCKED or stall at its goal.
         var stand = goal != null ? goal : target;

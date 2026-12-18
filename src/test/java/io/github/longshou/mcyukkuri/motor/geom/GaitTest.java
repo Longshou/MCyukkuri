@@ -66,4 +66,9 @@ class GaitTest {
         for (double t = 0; t < 2.4; t += .1)
             org.junit.jupiter.api.Assertions.assertTrue(Gait.tiredSag(t) > .9 && Gait.tiredSag(t) < .96);
     }
+    @Test void aWalkTurnsOntoTheLastClearSegmentBeforeRoundingACorner() {
+        assertTrue(Gait.needsStandingTurn(1, .8, 90, 12, true));
+        assertFalse(Gait.needsStandingTurn(1, .8, 90, 12, false));
+        assertFalse(Gait.needsStandingTurn(1, .8, 372, 12, true));
+    }
 }
