@@ -84,6 +84,7 @@ public final class Pin implements Action {
     @Override public boolean airborne() { return !contact && hop.airborne(); }
     @Override public boolean interruptible() { return contact || hop.interruptible(); }
     @Override public MotionPose pose() { return contact ? MotionPose.NONE : hop.pose(); }
+    @Override public int motionSource() { return target.getId(); }
 
     private Feasibility free(YukkuriEntity body) {
         if (!target.isAlive() || target.level() != body.level()) return Feasibility.of(Reason.TARGET_GONE, 0, "target_gone");
@@ -211,6 +212,7 @@ public final class Pin implements Action {
         private int elapsed;
         public Held(YukkuriEntity attacker, Pin pin) { this.attacker = attacker; this.pin = pin; }
         @Override public String id() { return "pinned"; }
+        @Override public int motionSource() { return attacker.getId(); }
         @Override public Feasibility check(YukkuriEntity body) {
             return attacker.motor().current() == pin && pin.contact() && pin.target == body
                     ? pin.touching(attacker) : Feasibility.of(Reason.NO_CONTACT, 0, "pin_ended");

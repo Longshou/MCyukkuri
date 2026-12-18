@@ -32,9 +32,9 @@ final class ReproductionPresentation {
             return offset.subtract(toward.scale(Math.max(0,offset.dot(toward)-limit)));
         }
     }
-    private record Contact(boolean rear,int partner,String branch,boolean attack) {
-        boolean posed() { return branch!=null; }
-        float[] cue() { return posed()?AgitationPresentation.sample(branch,0):REST_POSE; }
+    private record Contact(boolean rear,int partner,String branch,boolean attack,boolean posed) {
+        Contact(boolean rear,int partner,String branch,boolean attack) { this(rear,partner,branch,attack,branch!=null); }
+        float[] cue() { return branch!=null?AgitationPresentation.sample(branch,0):REST_POSE; }
     }
     private static final class Track {
         String part,target;
@@ -63,7 +63,7 @@ final class ReproductionPresentation {
     private static Contact contact(YukkuriView entity) {
         var court=entity.courtshipState();
         var agitation=entity.agitationState();
-        return switch(entity.getBehaviorId()) {
+        Contact known=switch(entity.getBehaviorId()) {
             case Behaviors.PAIRING, Behaviors.PAIRING_ACCEPT -> {
                 String phase=court.getString("Phase");
                 if(phase.isEmpty())yield null;
@@ -75,6 +75,18 @@ final class ReproductionPresentation {
                     ?new Contact(false,agitation.getInt("TargetId"),"act",true):null;
             case Behaviors.RAPEM_HELD -> agitation.getString("Phase").equals("HELD")
                     ?new Contact(true,agitation.getInt("TargetId"),"pinned",true):null;
+            default -> null;
+        };
+        return known!=null?known:pinContact(entity);
+    }
+
+    /** Any grounded Pin hold (such as a predator's playful pin) closes the square-AABB gap using both bodies' live sizes. */
+    private static Contact pinContact(YukkuriView entity) {
+        int peer=entity.motorMotionSource();
+        if(peer<=0)return null;
+        return switch(entity.motorAction()) {
+            case "pin" -> new Contact(false,peer,null,true,true);
+            case "pinned" -> new Contact(true,peer,null,true,true);
             default -> null;
         };
     }
@@ -202,7 +214,7 @@ final class ReproductionPresentation {
     static void pose(YukkuriView entity,float partialTick,PoseStack pose) {
         if(!entity.getBehaviorId().equals(Behaviors.PAIRING))return;
         var contact=contact(entity);
-        if(contact==null||!contact.posed())return;
+        if(contact==null||contact.branch()==null)return;
         float[] value=contact.cue();
         var model=YukkuriModel.get(entity.assetId());
         pose.translate(0,model.presentationLift(value,entity.hasVisibleAccessory(),entity.visibleHairLoss())*entity.growthScale(),0);
