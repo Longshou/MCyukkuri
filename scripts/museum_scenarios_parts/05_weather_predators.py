@@ -600,8 +600,12 @@ add('pred_build_nest', 'grove', '无巢捕食种选树、衔枝筑巢', '无巢�
                readout=[f'yukkuri status {sel("build_pred")} raw', f'yukkuri status {sel("adopt_pred", 100)} raw']))
 
 def _perch_resident(nutrition):
-    # The western oak's roofed shelf, at the exact pad used by the natural-spawn scene (now the 2x2 aerie).
-    return [*large_nest(0, 0, 'mcyukkuri:predator_nest', dy=6),
+    # The western oak's roofed shelf, at the exact pad used by the natural-spawn scene (now the 2x2 aerie):
+    # widen the branch under z=1, clear the low dy=7 leaf ceiling so an adult + cap fits, and keep shade leaves at dy=8.
+    return [box(-1, 5, 0, 1, 5, 1, 'minecraft:oak_log[axis=x]'),
+            box(-1, 6, -1, 2, 7, 2, 'minecraft:air', 'replace minecraft:oak_leaves'),
+            box(-1, 8, -1, 2, 8, 2, 'minecraft:oak_leaves[persistent=true]', 'keep'),
+            *large_nest(0, 0, 'mcyukkuri:predator_nest', dy=6),
             yk_on_nest('remilia', 0, 0, 'perch_pred', aerie=True, dy=6, lead=True, nutrition=nutrition, energy=100, boldness=55),
             f'yukkuri scenario home {sel("perch_pred")} ~ ~6 ~']
 
@@ -1143,7 +1147,9 @@ def _tree_family(sid, height, feeding):
     young_kin = kin_of(Mother=mother, Father=father)
     # A real platform under all four aerie cells (the old 1x1 footprint only needed the x=0,z=0 corner): the fledging
     # branch clears a flight hole above it first, nest placement below overwrites the platform's own footprint after.
-    shelf = ([box(-1, height - 1, -1, 2, height - 1, 2, 'minecraft:oak_log')] if feeding else
+    shelf = ([box(-1, height, -1, 2, height + 1, 2, 'minecraft:air', 'replace minecraft:oak_leaves'),
+              box(-1, height + 2, -1, 2, height + 2, 2, 'minecraft:oak_leaves[persistent=true]', 'keep'),
+              box(-1, height - 1, -1, 2, height - 1, 2, 'minecraft:oak_log')] if feeding else
              [box(-1, height, -1, 1, height + 1, 1, 'minecraft:air'),
               box(-1, height - 1, -1, 2, height - 1, 2, 'minecraft:oak_log[axis=x]')])
     actors = [*shelf, *large_nest(0, 0, 'mcyukkuri:predator_nest', dy=height),
