@@ -8,8 +8,16 @@ record FamilyCall(UUID parent, UUID child, long spoken, long speechEnd, long end
 
     boolean live(long now) { return now >= spoken && now <= Math.max(end, speechEnd); }
 
+    private long turn(long nextSpeech) {
+        return kind == Kind.SEARCH ? nextSpeech : Math.max(speechEnd, nextSpeech);
+    }
+
     boolean canAnswer(long now, long nextSpeech) {
-        return live(now) && now >= nextSpeech && (kind == Kind.SEARCH || now >= speechEnd);
+        return live(now) && now >= turn(nextSpeech);
+    }
+
+    boolean canStillAnswer(long now, long nextSpeech) {
+        return live(now) && live(Math.max(now, turn(nextSpeech)));
     }
 
     boolean accepts(FamilyCall reply, long now) {

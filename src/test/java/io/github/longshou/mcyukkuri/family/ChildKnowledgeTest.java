@@ -89,6 +89,17 @@ class ChildKnowledgeTest {
         assertFalse(call.canAnswer(321, 321));
     }
 
+    @Test void aYoungOneListensBeforeItsReplyTurnOnlyIfItCanStillRespond() {
+        var call = new FamilyCall(UUID.randomUUID(), UUID.randomUUID(), 100, 151, 320, FamilyCall.Kind.BECKON);
+        assertFalse(call.canStillAnswer(99, 151));
+        assertTrue(call.canStillAnswer(130, 130));
+        assertFalse(call.canAnswer(130, 130));
+        assertTrue(call.canStillAnswer(151, 170));
+        assertTrue(call.canStillAnswer(170, 170));
+        assertFalse(call.canStillAnswer(170, 321));
+        assertFalse(call.canStillAnswer(321, 170));
+    }
+
     @Test void glassAnswerWaitsForBothTheCallAndTheChildsOwnSpeechGap() {
         var call = new FamilyCall(UUID.randomUUID(), UUID.randomUUID(), 100, 145, 400, FamilyCall.Kind.GLASS);
         assertFalse(call.canAnswer(122, 120));

@@ -209,6 +209,7 @@ public final class DailyLife {
     private static boolean available(YukkuriEntity e) { return available(e, false, false); }
     private static boolean available(YukkuriEntity e, boolean continuing, boolean exercise) {
         return !WildEvents.reserved(e) && e.isAlive() && !e.isRemoved() && !e.inert()
+                && (continuing || exercise && e.life().constipated() || !e.family().listeningToBeckon())
                 && (!e.mind().feeling().prefersPartingGaze() || exercise && e.life().constipated()
                     || continuing && e.dailyLife().inContact() && e.dailyLife().nuzzlePartnerId() >= 0)
                 // A session under way survives the step down a bank it is walking to (a friend in a hollow); a new one starts on the ground.

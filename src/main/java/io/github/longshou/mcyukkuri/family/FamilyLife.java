@@ -300,6 +300,7 @@ public final class FamilyLife {
     public boolean beckon(UUID child) { return call.tickBeckon(child); }
     public boolean beckonAnswered(UUID child) { return call.received(child); }
     public boolean heardBeckon(YukkuriEntity parent) { return call.beckoned(parent.getUUID()); }
+    public boolean listeningToBeckon() { return call.listeningToBeckon(); }
     public int beckonRounds() { return call.beckonRounds(); }
     public String callActivity() { return call.activity(); }
     public void endBeckon() { call.endBeckon(); }

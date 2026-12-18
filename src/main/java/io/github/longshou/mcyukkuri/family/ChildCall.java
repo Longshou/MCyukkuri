@@ -374,7 +374,12 @@ final class ChildCall {
         return o.entity().nextSpeech(Math.max(TURN, NativeDialogue.priority(line)));
     }
 
-    YukkuriEntity heard() {
+    YukkuriEntity heard() { return caller(true); }
+
+    /** Listen through a beckon before accepting a new leisure invitation, even while the parent is speaking. */
+    boolean listeningToBeckon() { return caller(false) != null; }
+
+    private YukkuriEntity caller(boolean readyNow) {
         var e = o.entity();
         if (heard.isEmpty() || o.adult() || phase != Phase.NONE && (!waitingAtGlass() || ticks <= length(Behaviors.ANSWER_CALL))
                 || e.isPassenger() || e.life().isSleeping() || e.isPanicking()) return null;
@@ -383,7 +388,9 @@ final class ChildCall {
             var call = heard.get(id);
             if (call == null || !call.live(now) || call.equals(answered.get(id))
                     || !(o.level().getEntity(id) instanceof YukkuriEntity parent) || !parent.isAlive()) continue;
-            if (!call.canAnswer(now, nextSpeech(answerLine(call.kind())))) continue;
+            if (!readyNow && call.kind() != Kind.BECKON) continue;
+            long turn = nextSpeech(answerLine(call.kind()));
+            if (!(readyNow ? call.canAnswer(now, turn) : call.canStillAnswer(now, turn))) continue;
             if (call.kind() == Kind.SEARCH && Senses.sees(e, parent)) continue;
             return parent;
         }
