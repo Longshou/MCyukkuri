@@ -763,7 +763,7 @@ public final class EmotionCourse {
         if (assessment.sulk()) {
             entity.showReaction(YukkuriAction.SULK, "pursed", "", Math.max(24, YukkuriAction.SULK.durationTicks()), FaceRules.Tier.SHORT);
         } else if (assessment.withdraws()) {
-            entity.showReaction(YukkuriAction.DROOP, "teary", "", Math.max(24, YukkuriAction.DROOP.durationTicks()), FaceRules.Tier.SHORT);
+            entity.showReaction(YukkuriAction.SHY, "teary", "", Math.max(24, YukkuriAction.SHY.durationTicks()), FaceRules.Tier.SHORT);
         }
         GameplayLog.event(entity, "aftermath",
                 "kind={} course={} withdrawn={} shameless={} sulk={} power={} length={} rung={} at={}",

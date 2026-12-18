@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.life;
 
 import io.github.longshou.mcyukkuri.house.SupplyPiles;
+import io.github.longshou.mcyukkuri.item.WashClothItem;
 import io.github.longshou.mcyukkuri.settlement.GroupPits;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -56,6 +57,7 @@ public final class PoopBlock extends Block implements EntityBlock {
                 var portion = poop.takeWhole(Poops.CAPACITY);
                 int taken = portion.getCount();
                 SupplyPiles.give(player, portion);
+                if (taken > 0) WashClothItem.notifyCleanup((ServerLevel) level, player, pos);
                 player.displayClientMessage(Component.translatable("care.mcyukkuri.poop.gathered", taken), true);
             } else player.displayClientMessage(Component.translatable("care.mcyukkuri.poop.level", poop.count(), Poops.CAPACITY), true);
         }

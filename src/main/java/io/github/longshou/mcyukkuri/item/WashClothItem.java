@@ -109,8 +109,9 @@ public final class WashClothItem extends Item {
             if (water(context.getItemInHand())==0) return InteractionResult.FAIL;
             if (!context.getLevel().isClientSide) {
                 var waste = heap.takeWhole(Integer.MAX_VALUE);
+                boolean cleaned = !waste.isEmpty();
                 giveCleaned(context, waste);
-                if (!waste.isEmpty() && context.getPlayer() != null)
+                if (cleaned && context.getPlayer() != null)
                     notifyCleanup((ServerLevel) context.getLevel(), context.getPlayer(), context.getClickedPos());
             }
             return InteractionResult.sidedSuccess(context.getLevel().isClientSide);
@@ -153,7 +154,7 @@ public final class WashClothItem extends Item {
         if (!context.getLevel().isClientSide) giveCleaned(context, care.takeWaste(Integer.MAX_VALUE));
         return InteractionResult.sidedSuccess(context.getLevel().isClientSide);
     }
-    private static void notifyCleanup(ServerLevel level, Player player, BlockPos pos) {
+    public static void notifyCleanup(ServerLevel level, Player player, BlockPos pos) {
         var area = new AABB(pos).inflate(8);
         for (var pet : level.getEntitiesOfClass(YukkuriEntity.class, area,
                 y -> y.isAlive() && y.pet().owned(player)))

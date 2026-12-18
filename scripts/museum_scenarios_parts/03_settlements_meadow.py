@@ -417,7 +417,7 @@ add('pet_aftermath', 'meadow', '如厕失误与挑食余波：清理贴腿与挨
         yk('reimu', -6, 0, 'af_cleanup', uuid=uid('pet_aftermath', 'cleanup'), lead=True, yaw=0,
            boldness=30, attachment=80, friendliness=70, self_control=75, bladder=96, energy=95, nutrition=85),
         yk('reimu', 0, 0, 'af_scold', uuid=uid('pet_aftermath', 'scold'), yaw=0,
-           boldness=30, attachment=75, friendliness=65, self_control=75, bladder=96, energy=95, nutrition=45, picky=0),
+           boldness=30, attachment=75, friendliness=65, self_control=75, bladder=96, energy=95, nutrition=28, picky=0),
         yk('marisa', 6, 0, 'af_shameless', uuid=uid('pet_aftermath', 'shameless'), yaw=0,
            boldness=85, attachment=15, friendliness=35, self_control=10, bladder=96, energy=95, nutrition=85),
         yk('marisa', 0, -6, 'af_picky', uuid=uid('pet_aftermath', 'picky'), yaw=0,
