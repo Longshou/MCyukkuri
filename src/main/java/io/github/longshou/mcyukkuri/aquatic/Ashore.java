@@ -161,8 +161,8 @@ final class Ashore implements Intent {
 
     /** Paddled in against the bank her young is on, she stays aboard and calls it: it comes aboard by itself (its own boarding checks
      *  decide), and she does not land and walk back for it. */
-    static Ashore call(YukkuriEntity owner, BlockPos toward, YukkuriEntity child) {
-        var out = new Ashore(owner, Purpose.CALL, child.getUUID());
+    static Ashore call(YukkuriEntity owner, BlockPos toward, UUID child) {
+        var out = new Ashore(owner, Purpose.CALL, child);
         out.toward = toward;
         return out;
     }
@@ -192,7 +192,7 @@ final class Ashore implements Intent {
     @Override public boolean satisfied() {
         if (owner.motor().current() != null && !owner.motor().current().interruptible()) return false;
         var hat = AquaticLife.hat(owner);
-        if (purpose == Purpose.CALL) return callChild() == null || callChild().isPassenger()
+        if (purpose == Purpose.CALL) return sawBoarding() || owner.family().headcount().lastSeen(calling) == null
                 || hat == null || !AquaticLife.aboard(owner, hat);
         if (reclaim()) return owner.life().custody().worn() || hat != null && hat.settled(owner);
         // Ashore with the young off the hull, the landing is done: a hull still on the water is left moored where it lies for the errand
@@ -215,13 +215,18 @@ final class Ashore implements Intent {
                 && !youngAboard(owner, hat));
     }
 
-    /** The young this call is for, while it is alive. */
-    YukkuriEntity callee() { return callChild(); }
+    UUID callee() { return calling; }
 
-    /** The young a call is for, while it is alive; null once it is gone (or for any other errand). */
+    /** Once out of sight the exchange continues by identity and the last observed point. */
     private YukkuriEntity callChild() {
         return calling != null && owner.level() instanceof ServerLevel level
-                && level.getEntity(calling) instanceof YukkuriEntity child && child.isAlive() ? child : null;
+                && level.getEntity(calling) instanceof YukkuriEntity child
+                && owner.family().headcount().perceivesNow(child) ? child : null;
+    }
+
+    private boolean sawBoarding() {
+        var child = callChild();
+        return child != null && child.isPassenger();
     }
 
     @Override public List<Method> methods() {
@@ -664,14 +669,15 @@ final class Ashore implements Intent {
         settleActiveActions();
         var hat = AquaticLife.hat(owner);
         var child = callChild();
-        if (hat == null || child == null || givingUp || !AquaticLife.aboard(owner, hat)) return null;
-        if (child.isPassenger()) return List.of(() -> new Step.Wait(() -> true, 1, null));
+        var at = owner.family().headcount().lastSeen(calling);
+        if (hat == null || at == null || givingUp || !AquaticLife.aboard(owner, hat)) return null;
+        if (sawBoarding()) return List.of(() -> new Step.Wait(() -> true, 1, null));
         if (answered) return List.of(() -> new Step.Wait(() -> {
-            if (child.isPassenger() || !child.isAlive()) return true;
+            if (sawBoarding()) return true;
             if (owner.level().getGameTime() >= callUntil) {
                 givingUp = true;
                 GameplayLog.event(owner, "aquatic", "fetch call unanswered child={} distance={}",
-                        child.getUUID(), Math.round(owner.distanceTo(child)));
+                        calling, Math.round(owner.position().distanceTo(Vec3.atCenterOf(at))));
                 return true;
             }
             return false;
@@ -695,18 +701,19 @@ final class Ashore implements Intent {
         }
         // A call is only a call when the young can hear it and come aboard: out of earshot, or with the hull not yet where the young
         // can board it, she paddles on toward the bank she saw it on first.
-        if (owner.distanceToSqr(child) > FamilyLife.earshot() * FamilyLife.earshot() || !Ferry.canBoard(child, hat)) return paddle(hat);
-        return beckonCall(child);
+        if (owner.distanceToSqr(Vec3.atCenterOf(at)) > FamilyLife.earshot() * FamilyLife.earshot()
+                || child != null && !Ferry.canBoard(child, hat)) return paddle(hat);
+        return beckonCall(Vec3.atCenterOf(at));
     }
 
     /** The call itself: her rounds through the shared call, held while the young is on its way; her patience spent is a real failure,
      *  and the ordinary landing is then free to walk the rest of the way. */
-    private List<Supplier<Step>> beckonCall(YukkuriEntity child) {
+    private List<Supplier<Step>> beckonCall(Vec3 at) {
         if (!callingStarted) {
             callingStarted = true;
             long now = owner.level().getGameTime();
             callUntil = now + owner.family().beckonPatience();
-            owner.family().beginBeckon(child.getUUID());
+            owner.family().beginBeckon(calling);
             // A call over to the bank is an encouragement, not a parting: a warm ordinary face when she is attached, a plain one otherwise.
             boolean attached = owner.life().personality().attachment() >= 50;
             var facts = Facts.of("call_aboard");
@@ -714,31 +721,31 @@ final class Ashore implements Intent {
             if (attached) Performances.play(owner, "joy.call_aboard", facts);
             else Performances.play(owner, "neutral.call_aboard", facts);
             owner.beat("fetch_call", "call_aboard");
-            GameplayLog.event(owner, "aquatic", "fetch call child={} at={} distance={} patience={} face={}", child.getUUID(),
-                    GameplayLog.at(Vec3.atCenterOf(child.blockPosition())), Math.round(owner.distanceTo(child)), callUntil - now, face);
+            GameplayLog.event(owner, "aquatic", "fetch call child={} at={} distance={} patience={} face={}", calling,
+                    GameplayLog.at(at), Math.round(owner.position().distanceTo(at)), callUntil - now, face);
         }
         long until = callUntil;
-        return List.of(() -> new Step.Do(new Face(SurfaceApproach.yaw(owner.position(), child.position()))),
+        return List.of(() -> new Step.Do(new Face(SurfaceApproach.yaw(owner.position(), at))),
                 () -> new Step.Wait(() -> {
-                    if (owner.family().headcount().perceivesNow(child) && child.isPassenger()) {
+                    if (sawBoarding()) {
                         owner.family().endBeckon();
                         return true;
                     }
-                    if (owner.family().beckonRounds() > 0 && owner.family().beckonAnswered(child.getUUID())) {
+                    if (owner.family().beckonRounds() > 0 && owner.family().beckonAnswered(calling)) {
                         answered = true;
                         owner.family().endBeckon();
                         GameplayLog.event(owner, "aquatic", "fetch call answered child={} distance={}",
-                                child.getUUID(), Math.round(owner.distanceTo(child)));
+                                calling, Math.round(owner.position().distanceTo(at)));
                         return true;
                     }
                     if (owner.level().getGameTime() >= until) {
                         givingUp = true;
                         owner.family().endBeckon();
                         GameplayLog.event(owner, "aquatic", "fetch call unanswered child={} distance={}",
-                                child.getUUID(), Math.round(owner.distanceTo(child)));
+                                calling, Math.round(owner.position().distanceTo(at)));
                         return true;
                     }
-                    owner.family().beckon(child.getUUID());
+                    owner.family().beckon(calling);
                     return false;
                 }, owner.family().beckonPatience() + 40, Behaviors.BOAT_CALL));
     }

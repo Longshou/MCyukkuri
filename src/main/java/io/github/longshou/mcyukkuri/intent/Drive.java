@@ -144,11 +144,15 @@ public final class Drive {
     }
 
     /** The {@code aquatic.desire} readout: last evaluation age, current choice, all offers with captured reasons, and refused choices. */
-    public static String status(YukkuriEntity body) {
+    public static String status(YukkuriEntity body) { return status(body, true); }
+
+    /** The change watcher compares decisions without counting elapsed time as a change. */
+    public static String status(YukkuriEntity body, boolean includeAge) {
         var snap = body.drive().snapshot();
         if (snap == null) return "none";
-        var out = new StringBuilder("age=").append(snap.age())
-                .append(" current=").append(snap.current() == null ? "none" : snap.current().key())
+        var out = new StringBuilder();
+        if (includeAge) out.append("age=").append(snap.age()).append(' ');
+        out.append("current=").append(snap.current() == null ? "none" : snap.current().key())
                 .append(" offers=[");
         var offers = snap.offers();
         for (int i = 0; i < offers.size(); i++) {

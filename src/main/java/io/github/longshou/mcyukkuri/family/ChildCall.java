@@ -251,7 +251,11 @@ final class ChildCall {
 
     /** The child it searches for was seen again or reunited: the next loss starts with a fresh set of rounds. */
     void found(UUID child) {
-        if (!beckon && child != null && child.equals(called) && phase == Phase.NONE) { called = null; rounds = 0; nextCall = 0; }
+        if (beckon || child == null || !child.equals(called)) return;
+        if (phase != Phase.ANSWER) stop();
+        called = null;
+        rounds = 0;
+        nextCall = 0;
     }
 
     /**

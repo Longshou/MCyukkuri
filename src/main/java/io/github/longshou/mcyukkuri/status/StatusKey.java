@@ -481,6 +481,7 @@ public enum StatusKey {
     public String write(YukkuriEntity entity, String raw) { return writer == null ? "read-only" : writer.apply(entity, raw); }
     /** The value as compared by the change watcher: bucketed numbers, plain text otherwise. */
     String watched(YukkuriEntity entity) {
+        if (this == AQUATIC_DESIRE) return Drive.status(entity, false);
         Object value = read(entity);
         if (bucket > 0 && value instanceof Number n) return Long.toString(Math.floorDiv(n.longValue(), (long) bucket));
         return String.valueOf(value);

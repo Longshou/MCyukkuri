@@ -205,10 +205,10 @@ final class SetOut implements Intent, FamilyRendezvous {
     private String ownReason(YukkuriEntity y) {
         var hat = AquaticLife.hat(owner);
         var headcount = owner.family().headcount();
+        if (headcount.stayingHere(y.getUUID())) return "ferry_stay";
         // one her own load rule would not put aboard (with what she brings herself) stays with the family ashore
         if (headcount.perceivesNow(y) && AquaticLife.afloat(hat) && !AquaticLife.aboard(y, hat) && hat.loadRefusal(owner, y) != null) return "hull_full";
         if (headcount.perceivesNow(y) && hat != null && hat.settled(owner) && !AquaticLife.aboard(y, hat) && hat.restSpot(y) == null) return "no_room";
-        if (headcount.stayingHere(y.getUUID())) return "ferry_stay";
         // one she sees getting its own hat ready to paddle out with her (on the bank, placing it, boarding it) is on its way: she gives it
         // a bounded time before she casts off, and then it is one that did not come
         if (hat != null && expecting(y, hat)) return "convoy";
@@ -285,9 +285,12 @@ final class SetOut implements Intent, FamilyRendezvous {
 
     /** Take a single speaking turn, then count again before lifting anyone or giving the next order. */
     private Step ferryOrder(YukkuriEntity child, Headcount count) {
+        boolean[] asked = {false};
         return new Step.Wait(() -> {
             if (!stayForFerry(child, count)) return true;
+            if (asked[0]) return count.stayingHere(child.getUUID());
             if (owner.nextSpeech(2) > owner.level().getGameTime()) return false;
+            asked[0] = true;
             var at = child.blockPosition();
             owner.speakResolved(ReactionSpeech.leftAshore(false, false, false), 2, spoken -> {
                 if (!spoken) return;
@@ -463,7 +466,8 @@ final class SetOut implements Intent, FamilyRendezvous {
         if (!dependent.isEmpty()) return load(hat, dependent);
         awaited = awaitedYoung(hat);
         for (var y : awaited)
-            if (!AquaticLife.aboard(y, hat) && staying(y) == null) attempts.put(y.getUUID(), "did_not_board");
+            if (owner.family().headcount().perceivesNow(y) && AquaticLife.jumper(y)
+                    && !AquaticLife.aboard(y, hat) && staying(y) == null) attempts.put(y.getUUID(), "did_not_board");
         if (awaited.stream().anyMatch(y -> expecting(y, hat))) {
             long left = Math.max(1, convoyUntil - now);
             return List.of(() -> new Step.Wait(() -> satisfied() || owner.level().getGameTime() >= convoyUntil,
