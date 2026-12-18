@@ -52,7 +52,10 @@ land_birth('birth_land_caught', '父油摘帽接住新生儿再戴回', '父油�
                         views={'catch': dict(follow=f'@e[tag={tag("father")},limit=1]', offset=(2.4, 1.1, .8),
                                              criteria='父油守在母油身旁看着她，快生了才摘帽；放帽后站定看着母油，不来回抖动；帽子接住新生儿')}))
 land_birth('birth_land_missed', '没帽接生，新生儿落地摔伤', '没帽接生，新生儿落地摔伤', 'natural', 'reimu',
-           '灵梦父油没有帽子、不接生，单人软垫窝也接不住新生儿：母油临产先走出软垫窝，新生儿直接落地，摔伤哭泣，父母赶来安抚；伤口按普通规则处理。[choreo] 节拍为 site → term → exit → push → linger，没有 meet／place', 'land_missed')
+           '灵梦父油没有帽子、不接生，单人软垫窝也接不住新生儿：母油临产先走出软垫窝，新生儿直接落地，摔伤哭泣，父母赶来安抚；伤口按普通规则处理。[choreo] 节拍为 site → term → exit → push → linger，没有 meet／place', 'land_missed',
+           smoke=dict(ticks=_LAND_BIRTH_SMOKE['ticks'],
+                      expect=[r'birth landed [^\n]*outcome=GROUND\b', r'birth impact injury '],
+                      forbid=[r'birth landed [^\n]*outcome=(?:HAT|WATER)\b', r'\[body\][^\n]* invariant\b']))
 def _birth_family_ring(sid, far):
     key = 'birth_family' if far else 'birth_family_near'
     bf = {k: uid(key, k) for k in ('mother', 'father', 'warm', 'cold', 'far')}
@@ -181,7 +184,11 @@ add('feed', 'family', '饿赤油求食，亲油找粮嚼糜喂', '饿赤油求�
     spot='feed', vantage=(0, 12), give=['minecraft:apple 4'],
     reads=[(label, f'yukkuri status {sel(name)} raw') for label,name in
            [('读窝外亲油','mom'),('读窝内赤油','baby'),('读窝内亲油','mom_in'),('读窝外赤油','baby_out'),
-            ('读低友善亲油','reluctant'),('读低友善子代','requester')]])
+            ('读低友善亲油','reluctant'),('读低友善子代','requester')]],
+    smoke=dict(ticks=3600,
+               expect=[r'feed mash prepared child=', r'feed handed to meal child=',
+                       r'\[meal\][^\n]*swallowed item=[^\n]*feeder=[0-9a-f-]{36}\b'],
+               forbid=[r'\[body\][^\n]* invariant\b']))
 
 add('first_toilet', 'family', '新生儿吃第一口后才首次排便', '新生儿吃第一口后才首次排便', '新生赤油尚未吃过第一餐：先观察它求食而不排便，再把手里的苹果丢到亲油身边。亲油嚼糜、近身递喂，孩子实际吞下后才请求首便辅助', '丢下苹果后约 1.5 分钟', [
     yk('chen', 0, 0, 'mom', yaw=-90, **pair_ready()),
