@@ -3900,3 +3900,73 @@ add('wheel_afar', 'town', '轮盘：隔空喊话盘与只读档案', '轮盘：�
     smoke=dict(ticks=110, commands=_afar_cmds, verify=_afar_check,
                expect=[r'\[interaction\][^\n]*profile opened readonly=true', r'interaction refused; player=\S+ action=profile reason=sight'],
                forbid=[r'\[interaction\][^\n]*wheel_open pet=\d+ mode=(?:PET|GRIPPED|BOUND)']))
+
+# ====================================================================================================== newcomer pet settling (F16 chain 6)
+_NC_PETS = ('nc_timid', 'nc_bold', 'nc_flicked')
+_nc_ids = {slot: _uuid_text('pet_newcomer', slot) for slot in ('timid', 'bold', 'flicked')}
+_nc_cmds = [
+    (1, 'yukkuri scenario tool_operator enter'),
+    *_owner_assign(*_NC_PETS),
+    # Timid newcomer: spaced gentle contacts walk cleanly through forced_smile -> peek -> teary_smile -> sleep_ok.
+    (40, f'yukkuri scenario owner_at {sel("nc_timid")} watch'),
+    (41, f'yukkuri scenario care_click {sel("nc_timid")} rub'),
+    # Bold newcomer: starts directly at peek on its first gentle lift (skips forced_smile), then released cleanly.
+    (70, f'yukkuri scenario owner_at {sel("nc_bold")} watch'),
+    (71, f'yukkuri scenario care_click {sel("nc_bold")} lift'),
+    (105, f'yukkuri scenario care_click {sel("nc_bold")} release'),
+    (130, f'yukkuri scenario care_click {sel("nc_timid")} owner_wet_cloth'),
+    # Regressed newcomer: climbs forced_smile -> peek -> teary_smile, then a cold slight regresses it back down naturally.
+    (160, f'yukkuri scenario owner_at {sel("nc_flicked")} watch'),
+    (161, f'yukkuri scenario care_click {sel("nc_flicked")} rub'),
+    (220, f'yukkuri scenario care_click {sel("nc_timid")} owner_wet_cloth'),
+    (245, f'yukkuri scenario care_click {sel("nc_flicked")} owner_wet_cloth'),
+    (300, f'yukkuri scenario care_click {sel("nc_timid")} owner_premium_grain'),
+    (335, f'yukkuri scenario care_click {sel("nc_flicked")} owner_wet_cloth'),
+    (390, f'yukkuri scenario owner_at {sel("nc_flicked")} watch'),
+    (391, f'yukkuri scenario care_click {sel("nc_flicked")} dislike'),
+    (470, 'yukkuri scenario tool_operator leave'),
+]
+
+
+def _newcomer_check(window):
+    rows = {}
+    for m in re.finditer(r'\[newcomer\][^\n]*uuid=(\S+) t=\d+ [^\n]*stage=(\w+) prev=(\w+) positive=(\w+) regressed=(\w+)', window):
+        rows.setdefault(m[1], []).append((m[2], m[3], m[4], m[5]))
+    timid = rows.get(_nc_ids['timid'], [])
+    if [r[0] for r in timid] != ['forced_smile', 'peek', 'teary_smile', 'sleep_ok']:
+        return f'nc_timid must climb forced_smile -> peek -> teary_smile -> sleep_ok, got {timid}'
+    if any(r[2] != 'true' or r[3] != 'false' for r in timid):
+        return f'nc_timid gentle contacts must not regress, got {timid}'
+    bold = rows.get(_nc_ids['bold'], [])
+    if not bold or bold[0][0] != 'peek' or bold[0][2] != 'true':
+        return f'nc_bold must start at peek on first gentle lift (skip forced_smile), got {bold}'
+    flicked = rows.get(_nc_ids['flicked'], [])
+    if [r[0] for r in flicked] != ['forced_smile', 'peek', 'teary_smile', 'forced_smile']:
+        return f'nc_flicked must climb to teary_smile then regress to forced_smile after slight, got {flicked}'
+    if flicked[-1][2] != 'false' or flicked[-1][3] != 'true':
+        return f'nc_flicked final slight must log positive=false regressed=true, got {flicked[-1]}'
+    return None
+
+
+add('pet_newcomer', 'house', '新领养宠物适应：强笑→探看→含泪笑→安心', '新领养宠物适应阶梯',
+    '三只刚到家（亲密 0）的新宠物。左边的胆小灵梦经轻抚、擦洗与投喂优质粮，从拘谨强笑一步步转为探看、含泪微笑、彻底安心；'
+    '中间胆大的魔理沙第一次抱起便直接跳过强笑进入探看；右边同样胆小的灵梦原本已缓和到含泪微笑，被冷脸嫌弃后因亲密跌落与畏惧自然退回拘谨强笑。',
+    '约 30 秒', [
+        *_rule_court,
+        yk('reimu', -3, 2, 'nc_timid', uuid=uid('pet_newcomer', 'timid'), lead=True, yaw=0,
+           boldness=15, attachment=40, friendliness=60, self_control=80, nutrition=55, energy=95, hygiene=50, extra=_LAD_CALM),
+        yk('marisa', 0, 2, 'nc_bold', uuid=uid('pet_newcomer', 'bold'), yaw=0,
+           boldness=85, attachment=50, friendliness=60, self_control=70, nutrition=85, energy=95, extra=_LAD_CALM),
+        yk('reimu', 3, 2, 'nc_flicked', uuid=uid('pet_newcomer', 'flicked'), yaw=0,
+           boldness=20, attachment=40, friendliness=60, self_control=80, nutrition=55, energy=95, hygiene=50, extra=_LAD_CALM),
+        *(cmd for n in _NC_PETS for cmd in (*own(n), home(n, 0, -4)))], env=DAY, vantage=(0, 5),
+    reads=[('读胆小新宠', f'yukkuri status {sel("nc_timid")} raw'),
+           ('读胆大新宠', f'yukkuri status {sel("nc_bold")} raw'),
+           ('读受惊回退新宠', f'yukkuri status {sel("nc_flicked")} raw')],
+    smoke=dict(ticks=520, commands=_nc_cmds, verify=_newcomer_check,
+               expect=[r'\[newcomer\][^\n]*stage=forced_smile',
+                       r'\[newcomer\][^\n]*stage=peek',
+                       r'\[newcomer\][^\n]*stage=teary_smile',
+                       r'\[newcomer\][^\n]*stage=sleep_ok',
+                       r'\[newcomer\][^\n]*positive=false regressed=true'],
+               forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled\b']))
