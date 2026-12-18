@@ -526,6 +526,74 @@ add('pet_tease_feed', 'meadow', '手持甜食逗喂：等待流口水、扑空�
         r'\[meal\][^\n]*eat tearful=true ceiling_raised=true smile_after_swallow=true ',
     ], verify=_pet_tease_feed_verify))
 
+
+_es_ids = {slot: _uuid_text('pet_evening_sleep', slot) for slot in ('melt', 'ease')}
+
+
+def _pet_evening_sleep_verify(window):
+    mt, ea = _es_ids['melt'], _es_ids['ease']
+    if not re.search(rf'\[interaction\][^\n]*uuid={mt}[^\n]* rub beat [^\n]*melted=true ', window):
+        return 'es_melt must reach melted=true during repeated strokes'
+    if not re.search(rf'\[interaction\][^\n]*uuid={mt}[^\n]* care result; [^\n]*action=LIFT success=true ', window):
+        return 'es_melt must be lifted gently after warm strokes'
+    if not re.search(rf'\[petting\][^\n]*uuid={mt}[^\n]* yawn ', window):
+        return 'es_melt must yawn when settling into nest at evening'
+    if not re.search(rf'\[petting\][^\n]*uuid={mt}[^\n]* sleep ', window):
+        return 'es_melt must enter Task.SLEEP after evening yawn'
+    if not re.search(rf'\[aftermath\][^\n]*uuid={ea}[^\n]* kind=toilet course=GRIEF ', window):
+        return 'es_ease must carry a lingering GRIEF aftermath before bedtime'
+    if not re.search(rf'\[petting\][^\n]*uuid={ea}[^\n]* yawn ', window):
+        return 'es_ease must yawn at evening bedtime despite lingering aftermath'
+    if not re.search(rf'\[petting\][^\n]*uuid={ea}[^\n]* sleep ', window):
+        return 'es_ease must enter real sleep after yawning'
+    if not re.search(rf'\[petting\][^\n]*uuid={ea}[^\n]* course eased kind=grief ', window):
+        return 'es_ease must substantially ease its lingering GRIEF course upon waking rested'
+    return None
+
+
+add('pet_evening_sleep', 'meadow', '连摸融化顺毛抱起与傍晚回窝打哈欠安睡', '连续顺毛融化与傍晚抱睡',
+    '两只疲惫的自家宠物在傍晚（12200 刻）面对各自带棚小窝。左边灵梦经连续轻抚顺毛融化后温顺被主人抱起放下，'
+    '听到「回窝去」后乖乖回窝眯眼打哈欠安睡；右边灵梦早先因失误残留一段委屈余波，傍晚被喊「回窝去」后同样打哈欠进窝安睡，'
+    '天亮睡醒后残留余波大幅消散。',
+    '约 55 秒', [
+        *shed(-5, -5), block(-5, 0, -5, 'mcyukkuri:yukkuri_nest[facing=south]'),
+        *shed(5, -5), block(5, 0, -5, 'mcyukkuri:yukkuri_nest[facing=south]'),
+        yk('reimu', -5, 0, 'es_melt', uuid=uid('pet_evening_sleep', 'melt'), lead=True, yaw=0,
+           boldness=45, attachment=85, friendliness=80, self_control=60, energy=45, nutrition=85),
+        yk('reimu', 5, 0, 'es_ease', uuid=uid('pet_evening_sleep', 'ease'), yaw=0,
+           boldness=25, attachment=85, friendliness=75, self_control=85, bladder=96, energy=45, nutrition=85),
+        *own('es_melt'), *own('es_ease'),
+        home('es_melt', -5, -5), home('es_ease', 5, -5),
+    ], env=DAY, vantage=(0, 10),
+    reads=[('读顺毛安睡灵梦', f'yukkuri status {sel("es_melt")} raw'),
+           ('读醒后消散灵梦', f'yukkuri status {sel("es_ease")} raw')],
+    smoke=dict(ticks=1080, forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled\b'], commands=[
+        (1, 'yukkuri scenario tool_operator enter'),
+        (2, 'time set 12200'),
+        (10, f'yukkuri scenario owner_at {sel("es_melt")} away'),
+        (11, f'yukkuri scenario owner_at {sel("es_ease")} away'),
+        # Rub es_melt four times to escalate warmth into melted=true.
+        (30, f'yukkuri scenario care_click {sel("es_melt")} rub'),
+        (75, f'yukkuri scenario care_click {sel("es_melt")} rub'),
+        # Send es_ease (now carrying lingering toilet GRIEF aftermath) to its nest for evening bedtime sleep.
+        (118, f'yukkuri scenario owner_at {sel("es_ease")} watch'),
+        (120, f'yukkuri scenario care_click {sel("es_ease")} cmd_nest'),
+        # Continue stroking es_melt into melt, lift calmly while warmed, release, then send to nest.
+        (130, f'yukkuri scenario care_click {sel("es_melt")} rub'),
+        (175, f'yukkuri scenario care_click {sel("es_melt")} rub'),
+        (220, f'yukkuri scenario care_click {sel("es_melt")} lift'),
+        (255, f'yukkuri scenario care_click {sel("es_melt")} release'),
+        (268, f'yukkuri scenario care_click {sel("es_melt")} cmd_nest'),
+        # Dawn arrives after es_ease has slept > 620 ticks -> wakes rested and eases lingering GRIEF course.
+        (850, 'time set day'),
+        (1040, 'yukkuri scenario tool_operator leave'),
+    ], expect=[
+        r'\[interaction\][^\n]*rub beat [^\n]*melted=true ',
+        r'\[petting\][^\n]*yawn ',
+        r'\[petting\][^\n]*sleep ',
+        r'\[petting\][^\n]*course eased kind=grief ',
+    ], verify=_pet_evening_sleep_verify))
+
 def _bed_walk_verify(log, crossing_limit=4, crossing_window=None):
     crossings = {}
     for actor, tick in re.findall(r'\[home\] \w+ #\d+ uuid=(\S+) t=(\d+)[^\n]*bed crossing[^\n]*source=walk', log):

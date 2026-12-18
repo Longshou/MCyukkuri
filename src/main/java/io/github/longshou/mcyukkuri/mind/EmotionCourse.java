@@ -19,6 +19,7 @@ import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.perception.Sight;
 import io.github.longshou.mcyukkuri.pet.PetAftermath;
+import io.github.longshou.mcyukkuri.pet.PetBedtime;
 import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.social.Departure;
 import io.github.longshou.mcyukkuri.social.RumpDance;
@@ -809,6 +810,30 @@ public final class EmotionCourse {
     public boolean aftermathWithdrawn() { return aftermathWithdrawn; }
     public boolean teaseMiss() { return aftermathKind == PetAftermath.Kind.TEASE_MISS; }
     public void clearTeaseMiss() { if (aftermathKind == PetAftermath.Kind.TEASE_MISS) aftermathKind = null; }
+
+    /**
+     * Waking rested from a real sleep dissipates lingering negative emotion courses substantially (F16 chain 11).
+     */
+    public boolean easedBySleep(int sleepTicks) {
+        if (entity.level().isClientSide || kind == null || kind == Kind.JOY || kind == Kind.PARTING) return false;
+        int advance = PetBedtime.sleepEaseAdvance(elapsed, length, sleepTicks, recovery());
+        if (advance <= 0) return false;
+        int before = elapsed;
+        elapsed = Math.min(length, elapsed + advance);
+        if (disciplined() && (stage() == Stage.FADING || elapsed >= length)) {
+            rung = Math.max(rung, 3);
+            rungSince = entity.level().getGameTime();
+            aftermathKind = null;
+            aftermathWithdrawn = false;
+            aftermathSulk = false;
+        }
+        lineClock.stageChanged();
+        boolean finished = elapsed >= length;
+        GameplayLog.event(entity, "petting", "course eased kind={} before={}/{} after={}/{} sleep_ticks={} finished={}",
+                kind.name().toLowerCase(Locale.ROOT), before, length, elapsed, length, sleepTicks, finished);
+        if (finished) finish();
+        return true;
+    }
 
     /**
      * A stroke, praise or a treat during the aftermath: one rung up the recovery ladder at most, and only once the rung it is on has

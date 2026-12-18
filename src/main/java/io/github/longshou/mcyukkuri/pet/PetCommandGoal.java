@@ -43,9 +43,9 @@ public final class PetCommandGoal extends Goal {
     private Player owner;
     private Command command;
     private Arrival arrival;
-    private long begun, startedAt, commandBegan, lureAt, lookingUntil;
+    private long begun, startedAt, commandBegan, lureAt, lookingUntil, yawnUntil;
     private int wait, dwell, lookbacks;
-    private boolean trailing, distracted, fidgeted, restless, hopOk, scolded, settled, facingWall;
+    private boolean trailing, distracted, fidgeted, restless, hopOk, scolded, settled, facingWall, bedtime;
     private Entity lure;
     private Vec3 anchor;
     /** The farthest a staying pet has been pushed from where it was told to stay. */
@@ -90,9 +90,9 @@ public final class PetCommandGoal extends Goal {
         hopOk = !BodyAbility.cannotSpring(pet) && pet.childhood().canJump();
         begun = startedAt = pet.level().getGameTime();
         commandBegan = commands().issued();
-        trailing = distracted = fidgeted = settled = facingWall = false;
+        trailing = distracted = fidgeted = settled = facingWall = bedtime = false;
         lookbacks = 0;
-        lookingUntil = 0;
+        lookingUntil = yawnUntil = 0;
         lure = null;
         lureAt = begun + CommandMath.LURE_ROLL;
         anchor = pet.position();
@@ -119,7 +119,9 @@ public final class PetCommandGoal extends Goal {
                 acknowledge();
             }
             case NEST -> {
-                scolded = traits.recentlyScolded(owner.getUUID()) || pet.pet().conscience().payingTo(owner) || sad();
+                boolean directScold = traits.recentlyScolded(owner.getUUID()) || pet.pet().conscience().payingTo(owner);
+                bedtime = !directScold && PetBedtime.ready(pet.level().getDayTime(), pet.life().energy(), pet.life().drowsy());
+                scolded = directScold || (!bedtime && sad());
                 commands().started(CommandMath.WALK);
             }
         }
@@ -303,6 +305,18 @@ public final class PetCommandGoal extends Goal {
             if (pet.distanceToSqr(bed) < .16) {
                 settled = true;
                 begun = now;
+                if (bedtime) {
+                    int yawnTicks = Math.max(24, YukkuriAction.DOZE_OFF.durationTicks());
+                    yawnUntil = now + yawnTicks;
+                    commands().extend(yawnTicks + 12);
+                    pet.showReaction(YukkuriAction.DOZE_OFF, "yawn", "", yawnTicks, FaceRules.Tier.MEDIUM);
+                    GameplayLog.event(pet, "petting", "yawn nest={} energy={} day_time={} course={}",
+                            stand, Math.round(pet.life().energy()), Math.floorMod(pet.level().getDayTime(), 24000L),
+                            pet.mind().feeling().describe());
+                    GameplayLog.event(pet, "command", "nest reached hold={} scolded=false bedtime=true after={} lookback=0",
+                            yawnTicks + 12, now - startedAt);
+                    return;
+                }
                 // A time-out lasts as long as the scolding still weighs on it (its aftermath until it fades), at least the old time-out.
                 int hold = CommandMath.nestHold(scolded, SocialDisposition.ownerDread(pet, owner.getUUID()), pet.life().personality().selfControl());
                 if (scolded) hold = Math.min(CommandMath.WALK * 2, Math.max(hold, pet.mind().feeling().untilFading()));
@@ -323,6 +337,13 @@ public final class PetCommandGoal extends Goal {
             return;
         }
         SurfaceApproach.halt(pet);
+        if (bedtime) {
+            if (now >= yawnUntil) {
+                if (stand != null && pet.life().bedtimeSleep(stand)) commands().end("bedtime");
+                else commands().end("bedtime_skipped");
+            }
+            return;
+        }
         if (!scolded) return;
         long inNest = now - begun;
         // Three looks back in all (a short walk owes the rest from the nest's rim), then it turns its back to the owner and faces the wall.

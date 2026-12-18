@@ -417,6 +417,20 @@ public final class YukkuriLife {
                     cause == null ? "interrupted" : cause);
         }
     }
+    /**
+     * Hands an evening/tired pet already settled in its nest directly into real Task.SLEEP (F16 chain 11).
+     */
+    public boolean bedtimeSleep(BlockPos stand) {
+        if (stand == null || isSleeping() || !entity.isAlive() || entity.isPanicking() || mealTicks() > 0) return false;
+        stopGoal();
+        targetBlock = stand;
+        task = Task.SLEEP;
+        resetSleep();
+        GameplayLog.event(entity, "petting", "sleep nest={} energy={} day_time={}",
+                stand, Math.round(energy), Math.floorMod(level().getDayTime(), 24000L));
+        return true;
+    }
+
     public void wakeForDanger(String reason) {
         if (!isSleeping()) return;
         float before=energy;
@@ -2073,12 +2087,14 @@ public final class YukkuriLife {
                     // The sleep ran past a full one only because its sleep time was still on, so it got up at that time's end (dawn; dusk for a
                     // house body). [sleep] end is the one line a playtest asks "why did it wake" of.
                     String cause = wakeCause != null ? wakeCause : sleepTicks > SLEEP_TICKS + stretch ? "rested_dawn" : "rested";
+                    int slept = sleepTicks;
                     GameplayLog.event(entity,"sleep","end source=life cause={} night={} ticks={} energy={} nutrition={} stretched={}",
-                            cause,level().isNight(),sleepTicks,energy,nutrition,sleepTicks > SLEEP_TICKS);
+                            cause,level().isNight(),slept,energy,nutrition,slept > SLEEP_TICKS);
                     temperature.stop();
                     boolean leaving = foundCover.leaveAfterSleep();
                     if (!leaving) foundCover.stop();
                     task = leaving ? Task.FOUND_COVER : Task.NONE; restWait = restInterval(); resetSleep();
+                    if (cause.startsWith("rested")) entity.mind().feeling().easedBySleep(slept);
                     // "Good morning" greets a rested wake only; a hunger, thirst, toilet or child's call that broke the sleep says nothing of it.
                     if(!entity.family().woke())Performances.play(entity, "neutral.wake", Facts.of(cause.startsWith("rested") ? "awake" : ""));
                 }
