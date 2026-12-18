@@ -390,6 +390,7 @@ public final class RoamingGoal extends Goal {
         for (var pos : BlockPos.betweenClosed(center.offset(-range, -2, -range), center.offset(range, 2, range))) {
             if (!level.hasChunkAt(pos)) continue;
             if (!(level.getBlockEntity(pos) instanceof PlayBlockEntity found)) continue;
+            if (animal.playLife().avoids(found)) continue;
             double score = PlayWant.preference(animal, found, null);
             if (score <= 0) continue;
             if (!Senses.sees(animal, found.getBlockPos().getCenter(), p -> PlayBlock.facility(level, p) == found, Cue.Need.PLAY)) continue;

@@ -41,6 +41,8 @@ public final class PlayLife {
     private static final double MAX_APPROACH_SQR = 24 * 24;
     private static final double MAX_VALID_SQR = 28 * 28;
     private static final int MAX_REMEMBERED_GIVEUPS = 16;
+    /** Sulk window after giving up a wait before a now-free stray station may be retaken if no other station is in local scan. */
+    private static final int GIVE_UP_HOLD_TICKS = 200;
     /** A body that lost a station contest plays nowhere for this long: half the 600-tick session cap, so the winner is well into its first round. */
     private static final int LOSS_COOLDOWN = 300;
     /** Approach stall budget (~1.25 s) before giving up and switching to another facility; interior safety bound (~2.5 s). */
@@ -52,11 +54,12 @@ public final class PlayLife {
     private static final double OWNER_BERTH_SQR = 9;
 
     private record Beat(String name, String line, PlayBlock.Kind kind, long at) {}
+    private record Skip(int boredom, long holdUntil) {}
     /** A beat waits this long for its face to settle before it is logged with the face shown (the arbiter's own wait). */
     private static final int BEAT_WAIT = 60;
 
     private final YukkuriEntity entity;
-    private final Map<BlockPos, Integer> gaveUp = new HashMap<>();
+    private final Map<BlockPos, Skip> gaveUp = new HashMap<>();
     private final Map<BlockPos, Integer> refusedAt = new HashMap<>();
     private PlayBlockEntity facility, waitingFor;
     private BlockPos lastFacility;
@@ -200,6 +203,33 @@ public final class PlayLife {
         pendingBeat = beat;
     }
 
+    private void rememberGiveUp(BlockPos pos, int holdTicks) {
+        if (gaveUp.size() >= MAX_REMEMBERED_GIVEUPS) gaveUp.clear();
+        gaveUp.put(pos.immutable(), new Skip(entity.dailyLife().boredom(), entity.level().getGameTime() + holdTicks));
+    }
+
+    private boolean giveUpActive(BlockPos pos) {
+        Skip s = gaveUp.get(pos);
+        if (s == null) return false;
+        if (entity.dailyLife().boredom() > s.boredom() + 10) {
+            gaveUp.remove(pos);
+            return false;
+        }
+        return true;
+    }
+
+    private boolean giveUpHeld(BlockPos pos) {
+        Skip s = gaveUp.get(pos);
+        return s != null && entity.level().getGameTime() < s.holdUntil();
+    }
+
+    /** True when {@code target} was refused or recently given up on (still occupied, or within the post-give-up sulk hold). */
+    public boolean avoids(PlayBlockEntity target) {
+        var pos = target.getBlockPos();
+        if (skipped(refusedAt, pos)) return true;
+        return giveUpActive(pos) && (target.occupiedByOther(entity) || giveUpHeld(pos));
+    }
+
     private void rememberSkip(Map<BlockPos, Integer> map, BlockPos pos) {
         if (map.size() >= MAX_REMEMBERED_GIVEUPS) map.clear();
         map.put(pos.immutable(), entity.dailyLife().boredom());
@@ -263,7 +293,7 @@ public final class PlayLife {
         for (var f : facilities) {
             if (f.isRemoved() || !PlayWant.wants(entity, f)) continue;
             if (skipped(refusedAt, f.getBlockPos())) continue;
-            if (f.occupiedByOther(entity) && skipped(gaveUp, f.getBlockPos())) continue;
+            if (f.occupiedByOther(entity) && giveUpActive(f.getBlockPos())) continue;
             return false;
         }
         return true;
@@ -275,8 +305,6 @@ public final class PlayLife {
         var scored = new ArrayList<Scored>();
         for (var f : candidates) {
             if (f.isRemoved()) continue;
-            // Clear a wait give-up once the facility is actually free again.
-            if (!f.occupiedByOther(entity)) gaveUp.remove(f.getBlockPos());
             if (skipped(refusedAt, f.getBlockPos())) continue;
             double score = PlayWant.preference(entity, f, lastFacility);
             if (score > 0) scored.add(new Scored(f, score));
@@ -297,31 +325,42 @@ public final class PlayLife {
         // If the strongly preferred top facility is occupied (and not yet gave-up), watch and wait for it first;
         // once wait patience expires (gaveUp), the next tick falls through to the best free alternative.
         var top = scored.getFirst();
-        if (top.facility().occupiedByOther(entity) && !skipped(gaveUp, top.facility().getBlockPos())) {
+        if (top.facility().occupiedByOther(entity) && !giveUpActive(top.facility().getBlockPos())) {
             double bestFreeScore = scored.stream()
-                    .filter(s -> !s.facility().occupiedByOther(entity))
+                    .filter(s -> !s.facility().occupiedByOther(entity) && !giveUpActive(s.facility().getBlockPos()))
                     .mapToDouble(Scored::score).findFirst().orElse(0.0);
             if ((wonFirst || top.score() > bestFreeScore + 0.12) && beginWait(top.facility())) return true;
         }
-        // First pass: start the highest-scoring free facility.
-        for (var entry : scored) {
-            var target = entry.facility();
-            if (target.occupiedByOther(entity)) continue;
-            // The bout took the body: this is no session, so the goal does not start.
-            if (contestsStation(target)) return false;
-            if (begin(target)) return true;
-            if (!"cooldown".equals(refused) && !"occupied".equals(refused)) {
-                rememberSkip(refusedAt, target.getBlockPos());
-                if (entity.outing().onOuting()) {
-                    GameplayLog.limited(entity, "pet", "park_refused:" + refused, 600,
-                            "outing play refused reason={} kind={} at={}", refused, target.kind(), target.getBlockPos());
+        // First pass: start the highest-scoring free facility not in gaveUp so a body that just gave up waiting switches
+        // to another free station even if the waited-for one vacated at the same moment. Second pass: if no other free
+        // facility can start (and either this is the full park outing list or the post-give-up sulk hold has expired),
+        // clear gaveUp on a now-free station and use it.
+        for (boolean allowGaveUp : new boolean[]{false, true}) {
+            for (var entry : scored) {
+                var target = entry.facility();
+                if (target.occupiedByOther(entity)) continue;
+                boolean wasGaveUp = giveUpActive(target.getBlockPos());
+                if (wasGaveUp != allowGaveUp) continue;
+                if (wasGaveUp) {
+                    if (!entity.outing().onOuting() && giveUpHeld(target.getBlockPos())) continue;
+                    gaveUp.remove(target.getBlockPos());
+                }
+                // The bout took the body: this is no session, so the goal does not start.
+                if (contestsStation(target)) return false;
+                if (begin(target)) return true;
+                if (!"cooldown".equals(refused) && !"occupied".equals(refused)) {
+                    rememberSkip(refusedAt, target.getBlockPos());
+                    if (entity.outing().onOuting()) {
+                        GameplayLog.limited(entity, "pet", "park_refused:" + refused, 600,
+                                "outing play refused reason={} kind={} at={}", refused, target.kind(), target.getBlockPos());
+                    }
                 }
             }
         }
-        // Second pass: if every wanted facility is occupied, stand beside the best non-gave-up one and watch.
+        // Third pass: if every wanted facility is occupied, stand beside the best non-gave-up one and watch.
         for (var entry : scored) {
             var target = entry.facility();
-            if (!target.occupiedByOther(entity) || skipped(gaveUp, target.getBlockPos())) continue;
+            if (!target.occupiedByOther(entity) || giveUpActive(target.getBlockPos())) continue;
             if (beginWait(target)) return true;
         }
         return false;
@@ -349,7 +388,7 @@ public final class PlayLife {
      */
     public void contested(PlayBlockEntity target, boolean won, UUID rival) {
         cooldown = won ? Contest.GLOAT_TICKS : LOSS_COOLDOWN;
-        if (!won) rememberSkip(gaveUp, target.getBlockPos());
+        if (!won) rememberGiveUp(target.getBlockPos(), 0);
         if (won) {
             wonStation = target;
             wonUntil = StationWin.until(entity.level().getGameTime(), Contest.GLOAT_TICKS);
@@ -367,7 +406,7 @@ public final class PlayLife {
         if (wonStation == null) return null;
         boolean present = !wonStation.isRemoved() && wonStation.getLevel() == entity.level();
         var pos = wonStation.getBlockPos();
-        boolean skipped = present && (skipped(gaveUp, pos) || skipped(refusedAt, pos));
+        boolean skipped = present && (giveUpActive(pos) || skipped(refusedAt, pos));
         if (StationWin.carries(entity.level().getGameTime(), wonUntil, present, present && PlayWant.wants(entity, wonStation), skipped)) {
             return wonStation;
         }
@@ -380,7 +419,7 @@ public final class PlayLife {
         if (active() || waiting() || cooldown > 0) return false;
         if (target.getLevel() != entity.level() || target.isRemoved()) return false;
         if (!PlayWant.wants(entity, target)) return false;
-        if (skipped(gaveUp, target.getBlockPos())) return false;
+        if (giveUpActive(target.getBlockPos())) return false;
         if (entity.distanceToSqr(Vec3.atCenterOf(target.getBlockPos())) > MAX_APPROACH_SQR) return false;
         Vec3 stand = findWaitStand(target);
         if (stand == null) return false;
@@ -461,7 +500,7 @@ public final class PlayLife {
         if (dist > .35) {
             var result = SurfaceApproach.walkResult(entity, waitStand, null, 1.0);
             if (result == SurfaceApproach.Result.BLOCKED) {
-                rememberSkip(gaveUp, waitingFor.getBlockPos());
+                rememberGiveUp(waitingFor.getBlockPos(), GIVE_UP_HOLD_TICKS);
                 stopWait("blocked");
                 return;
             }
@@ -470,7 +509,7 @@ public final class PlayLife {
         if (!waitWatching && !clearOfOthers(waitStand)) {
             Vec3 alt = findWaitStand(waitingFor);
             if (alt != null) { waitStand = alt; return; }
-            rememberSkip(gaveUp, waitingFor.getBlockPos());
+            rememberGiveUp(waitingFor.getBlockPos(), GIVE_UP_HOLD_TICKS);
             stopWait("blocked");
             return;
         }
@@ -493,7 +532,7 @@ public final class PlayLife {
                 GameplayLog.event(entity, "play", "play beat=wait_impatient dropped=held kind={} waited={}/{}", waitingFor.kind(), waitTicks, waitLimit);
             }
             emitBeat("wait_give_up", patient < Temperament.LOW35 ? "hmph" : "dull", "mood_bad", FaceRules.Tier.MEDIUM, waitingFor.kind());
-            rememberSkip(gaveUp, waitingFor.getBlockPos());
+            rememberGiveUp(waitingFor.getBlockPos(), GIVE_UP_HOLD_TICKS);
             stopWait("patience");
         } else if (!waitImpatient && waitTicks >= WaitImpatience.triggerTick(entity, waitLimit)) {
             // A refusal (a longer hold, a bound clip) does not consume the beat: it is retried each tick until the hold ends.
@@ -746,7 +785,7 @@ public final class PlayLife {
         double repeatScore = PlayWant.preference(entity, current, current.getBlockPos());
         for (var other : entity.outing().parkFacilities()) {
             if (other == current || other.isRemoved() || other.occupiedByOther(entity)) continue;
-            if (skipped(refusedAt, other.getBlockPos())) continue;
+            if (skipped(refusedAt, other.getBlockPos()) || giveUpActive(other.getBlockPos())) continue;
             if (PlayWant.preference(entity, other, current.getBlockPos()) > repeatScore) return true;
         }
         return false;
