@@ -155,10 +155,10 @@ DOWNLOAD_MIN_TIMEOUT_S = 180.0
 DOWNLOAD_SLOWDOWN = 4.0  # a chunk may take this many times the measured average before the attempt counts as stuck
 DOWNLOAD_ATTEMPTS = 3
 DOWNLOAD_RETRY_BACKOFF_S = (5, 15)
-# `colab upload` sends one HTTP PUT with a ~30 s socket write timeout; motion/model branches produce 15-20 MB
-# git bundles that hit that timeout over a ~0.5 MB/s link. Split larger files into 4 MB parts with per-part
-# retries and verify SHA-256 on reassembly.
-UPLOAD_CHUNK_BYTES = 4 * 1024 * 1024
+# `colab upload` sends one HTTP PUT with a ~30 s socket write timeout; measured proxy upload throughput can dip
+# to ~65-125 KB/s, so motion/model branches (15-20 MB git bundles) time out on larger chunks. Split into 768 KB
+# parts with per-part retries and verify SHA-256 on reassembly.
+UPLOAD_CHUNK_BYTES = 768 * 1024
 UPLOAD_ATTEMPTS = 3
 UPLOAD_RETRY_BACKOFF_S = (3, 10)
 # `colab download` transfers through the file API without running a cell, and Colab culled a session 23 min after
