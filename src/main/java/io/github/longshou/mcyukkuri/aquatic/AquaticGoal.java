@@ -129,7 +129,7 @@ final class AquaticGoal extends Goal {
      *  while this drive's own reclaim owns the water way. */
     private boolean eligible() {
         return body.isAlive() && !body.level().isClientSide && (!body.isInWaterOrBubble() || landing() || ownsWaterWay() || body.motor().current() instanceof HeadLeap)
-                && !body.life().isSleeping() && !heldInBraidOrMouth() && !body.family().carry().setDownDue()
+                && !body.life().isSleeping() && !body.life().carrierRestOpen() && !heldInBraidOrMouth() && !body.family().carry().setDownDue()
                 && (body.profile().aquatic() || AquaticLife.parent(body) != null);
     }
 
@@ -164,7 +164,7 @@ final class AquaticGoal extends Goal {
         if (landing() || body.motor().current() instanceof HeadLeap leap && !leap.interruptible()) return false;
         var runner = drive == null ? null : drive.runner();
         if (runner == null || BehaviorContinuity.emergency(body) || body.family().birthRole() != null || body.careApproach().waiting()
-                || body.family().carry().setDownDue()) return true;
+                || body.family().carry().setDownDue() || body.life().carrierRestOpen()) return true;
         return !(body.getVehicle() instanceof PlacedHatEntity) && runner.intent().commitment() == Commitment.NONE;
     }
 
@@ -459,7 +459,7 @@ final class AquaticGoal extends Goal {
         }
         // At the desire ceiling, labour's shore requirement wins ties with hunger; other bodily emergencies still own their goals.
         if (birth) out.addFirst(ashoreDesire); else out.add(ashoreDesire);
-        out.add(Desire.of("cruise", dusk ? 0 : floor(num("cruise_want", 30)), world, () -> "energy=" + Math.round(life.energy()), () -> new Cruise(body)));
+        out.add(Desire.of("cruise", dusk || life.carrierRestOpen() ? 0 : floor(num("cruise_want", 30)), world, () -> "energy=" + Math.round(life.energy()), () -> new Cruise(body)));
         // By day she has no grounded rest, and a body too tired to make the bank cannot wait on the water for energy she will
         // never recover there: when her landing has failed, or this stop has no brim exit either, she rests where she lies
         // instead, exactly as night_rest does minus the voyage (RestAboard, below come_ashore so a real way ashore always wins).
@@ -727,10 +727,22 @@ final class AquaticGoal extends Goal {
         boolean convoying = pick == ConvoyChoice.Choice.CONVOY && Convoy.wanted(body, parent, hat) && !drive().failed("convoy");
         // back from its own hat: ashore with it, or the hat taken back
         var own = AquaticLife.hat(body);
+        boolean youngResting = drive().runner() != null && drive().runner().intent() instanceof RestAboard;
+        boolean dusk = AquaticLife.dusk(body.level());
         if (own != null && AquaticLife.aboard(body, own) && AquaticLife.afloat(own)) {
             if (convoying) out.add(Desire.of("convoy", num("convoy_want", 65), List.of(hat.getUUID(), true), () -> "parent=" + parent.getUUID() + " own_hat=afloat",
                     () -> new Convoy(body, parent)));
-            else out.add(Desire.of("come_ashore", floor(num("young_return", 60)), List.of(cell(own)), () -> "own_hat=afloat", () -> Ashore.come(body)));
+            else {
+                double shoreWant = floor(num("young_return", 60));
+                out.add(Desire.of("come_ashore", shoreWant, List.of(cell(own), body.life().energy() < 30), () -> "own_hat=afloat", () -> Ashore.come(body)));
+                if (!dusk && body.life().drowsy() && !body.life().carrierRestOpen() && Waters.moored(own)
+                        && (youngResting || drive().failed("come_ashore") || Waters.brimAshore(own, body) == null)) {
+                    double restWant = num("rest_aboard_want", 40);
+                    if (!drive().failed("come_ashore") && shoreWant > 0) restWant = Math.min(restWant, Math.max(0, shoreWant - 1));
+                    out.add(Desire.of("rest_aboard", floor(restWant), List.of(region(own)),
+                            () -> "own_hat energy=" + Math.round(body.life().energy()), () -> new RestAboard(body)));
+                }
+            }
         } else if (convoying && AquaticLife.ashore(body)) {
             out.add(Desire.of("convoy", num("convoy_want", 65), List.of(hat.getUUID(), false), () -> "parent=" + parent.getUUID() + " own_hat=" + (own == null ? "worn" : form(own)),
                     () -> new Convoy(body, parent)));
@@ -762,10 +774,16 @@ final class AquaticGoal extends Goal {
         // At night a young in the hold sleeps once the hull lies still and its body is ready (the parent moors first, then lies down herself).
         // The night is part of what a failed rest was read from, as in the parent's own desire: without it a young that could not lie down
         // one evening would not be offered the rest again while it rode the same hull place.
-        if (on && parentOn && AquaticLife.dusk(body.level()) && !AquaticLife.rain(body) && !PlayAboard.onBrim(body, hat)
+        if (on && parentOn && dusk && !AquaticLife.rain(body) && !PlayAboard.onBrim(body, hat)
                 && Waters.moored(hat) && !body.life().carrierRestOpen() && body.life().readyForCarrierRest())
             out.add(Desire.of("night_rest", floor(num("night_rest_want", 50)), List.of(world, Math.floorDiv(body.level().getDayTime(), 24000L)),
                     () -> "dusk parent=" + parent.getUUID(), () -> new NightRest(body, false)));
+        // A young whose energy is spent aboard its parent's moored hull rests on its seat by day instead of seeking a land bed.
+        if (on && parentOn && !dusk && !AquaticLife.rain(body) && !PlayAboard.onBrim(body, hat)
+                && Waters.moored(hat) && !body.life().carrierRestOpen()
+                && (youngResting || body.life().energy() <= 10) && body.life().readyForCarrierRest(true))
+            out.add(Desire.of("rest_aboard", floor(num("rest_aboard_want", 40)), List.of(world, region(hat)),
+                    () -> "parent=" + parent.getUUID() + " energy=" + Math.round(body.life().energy()), () -> new RestAboard(body)));
         var rest = TakeSeat.offer(body, hat);
         if (rest != null)
             out.add(Desire.of("take_seat", num("take_seat_want", 70), rest.world(), rest::why, () -> rest));

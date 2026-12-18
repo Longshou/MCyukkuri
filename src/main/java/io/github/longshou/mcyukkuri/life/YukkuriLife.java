@@ -330,7 +330,7 @@ public final class YukkuriLife {
         carrierRestStrandedAsk = strandedHunger;
     }
     /** The ask is open or its rest runs: the carrier's domain offers nothing more to do. */
-    public boolean carrierRestOpen() { return carrierRestAsked() || carrierRest && isSleeping(); }
+    public boolean carrierRestOpen() { return carrierRestAsked() && canFatigueRest(true) || carrierRest && isSleeping(); }
     /** Exactly what the fatigue goal needs to take a carrier rest now: its rest time (or tiredness), no need that would wake it at once,
      *  nothing to eat, no recent rest cut short ({@code restWait}), and a seat that bears it. */
     public boolean readyForCarrierRest() { return readyForCarrierRest(false); }
@@ -1443,7 +1443,7 @@ public final class YukkuriLife {
             if (water != null) { beginDrinkAt(water); return true; }
         }
         // Getting out of the rain is the status module's weather reaction (WeatherReaction.WeatherGoal); here only the walk back to the own nest.
-        if (rainOutside() && !covered(entity.blockPosition()) && nutrition >= 30 && !entity.settlement().underway()
+        if (!entity.isPassenger() && rainOutside() && !covered(entity.blockPosition()) && nutrition >= 30 && !entity.settlement().underway()
                 && !ParentCarry.awaitsCarrier(entity) && !yieldsToComfort()) {
             targetBlock = homeStand();
             if (targetBlock != null && isNestOverflow(targetBlock)) {
@@ -1557,7 +1557,7 @@ public final class YukkuriLife {
         if (planFoodBeg()) return true;
         boolean wantsRest = wantsOrdinarySleep();
         if (planBedClaim(penned, wantsRest)) return true;
-        if (entity.outing().restsHere() && homeProvider().ordinaryRestAllowed(this)) {
+        if (!entity.isPassenger() && entity.outing().restsHere() && homeProvider().ordinaryRestAllowed(this)) {
             var here = entity.blockPosition();
             if (!dryStand(here) || !SurfaceApproach.supportedGround(entity, entity.position()) || level().isRainingAt(here)) return false;
             targetBlock = null;
@@ -1569,7 +1569,8 @@ public final class YukkuriLife {
         }
         // An uncovered body already too cold or hot to sleep does not lie down: the environment would wake it twenty ticks
         // later, so it stays up and shivers unless a paper cover lets a baby sleep through the cold.
-        if (wantsRest && homeProvider().ordinaryRestAllowed(this)
+        // A passenger riding a boat or carrier has no ground footing to walk to a land bed; carrier rest handles its sleep.
+        if (!entity.isPassenger() && wantsRest && homeProvider().ordinaryRestAllowed(this)
                 && (!temperature.unsafeSleep() || coldPaperSleepAllowed())) {
             // On a migration there is no burrow to walk back to: rest on dry ground where it stands, then walk on.
             if (entity.settlement().underway()) {
@@ -1649,7 +1650,7 @@ public final class YukkuriLife {
     }
 
     private boolean planBedClaim(boolean penned, boolean wantsRest) {
-        if (penned || entity.settlement().underway() || hasUrgentNeed() || entity.social().canContinue()) return false;
+        if (penned || entity.isPassenger() || entity.settlement().underway() || hasUrgentNeed() || entity.social().canContinue()) return false;
         if (yieldsToComfort()) return false;
         var bed = home.unclaimedSingleBed(wantsRest || restTime() || rainOutside() && !covered(entity.blockPosition()));
         if (bed == null) return false;
@@ -1879,6 +1880,7 @@ public final class YukkuriLife {
             case FOOD_BEG -> tickFoodBeg();
             case WINTER_FOOD -> { if (!entity.wintering().tickMeal()) stopGoal(); }
             case HOME -> {
+                if (entity.isPassenger()) { stopGoal(); homeWait = 0; return; }
                 boolean passing = entity.getNavigation() instanceof YukkuriGroundNavigation g && g.encountering();
                 if (overflowSpot != null) {
                     var care = FamilyNest.care(entity);
@@ -1955,7 +1957,10 @@ public final class YukkuriLife {
                     stopGoal();
                 }
             }
-            case CLAIM_BED -> approachUnclaimedBed();
+            case CLAIM_BED -> {
+                if (entity.isPassenger()) { stopGoal(); return; }
+                approachUnclaimedBed();
+            }
             case TOILET -> {
                 if (entity.leafSwaddle().wrapped() || !available(toiletKind)) { stopGoal(); return; }
                 if (targetBlock == null || !(level().getBlockEntity(targetBlock) instanceof CareBlockEntity care) || care.kind() != CareBlock.Kind.TOILET

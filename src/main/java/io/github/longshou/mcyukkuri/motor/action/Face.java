@@ -25,7 +25,7 @@ public final class Face implements Action {
     /** The remaining angle that counts as arrived (degrees); a caller re-aiming must use the same threshold. */
     public static final double FACE_ARRIVED = 3;
 
-    private final float yaw;
+    private float yaw;
     private final double tolerance;
     private double turnRate;
     private long startTick;
@@ -46,6 +46,9 @@ public final class Face implements Action {
 
     /** The yaw of this action, so a caller can tell whether the motor already turns where it wants. */
     public float target() { return yaw; }
+    double tolerance() { return tolerance; }
+    /** Update a drifting target heading in place without discarding stall progress on a moving host. */
+    void retarget(float yaw) { this.yaw = yaw; }
 
     @Override public String id() { return ID; }
 

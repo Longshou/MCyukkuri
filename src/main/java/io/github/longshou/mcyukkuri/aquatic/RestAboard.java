@@ -37,7 +37,9 @@ final class RestAboard implements Intent {
     @Override public List<Method> methods() { return List.of(Plan.of("rest_aboard", this::derive)); }
 
     private List<Supplier<Step>> derive() {
-        var hat = AquaticLife.hat(body);
+        var ridden = AquaticLife.riding(body);
+        var hat = ridden != null ? ridden
+                : body.getRootVehicle() instanceof io.github.longshou.mcyukkuri.headwear.PlacedHatEntity root && AquaticLife.afloat(root) ? root : null;
         if (!AquaticLife.afloat(hat) || !AquaticLife.aboard(body, hat)) return null;
         if (Waters.moored(hat) && body.life().readyForCarrierRest(true)) {
             body.life().askCarrierRest(true);

@@ -161,7 +161,7 @@
 
 - 出航清点（`hat_headcount`）：已接入待试玩。`542b69ddb` 第三家的亲油与两只幼油已上船并划走，却因未感知的远处幼油仍被计入等待而超时。修法（`wp-headcount-perceived`）：`Headcount` 区分此刻感知（`perceivesNow`/`perceivedNow`）与记忆位置（`awareNear`/`perceivedNear`/`stayingHere`），`Count` 缺位置改放弃、`SetOut` 岸上集合与装船只用此刻感知、清点与搜寻交接未完不结算完成，登船等待改为有界完成并给正在登船的感知幼油一次宽限，三家均按感知清点且恰好结算一次出航（已删 `smoke_known.json` #49）。
 
-- 帽檐起跳与船上休息（`kid_sails_family`、`hat_sever_cold`、`hat_sever_tearful`）：部分接入。`542b69ddb` 幼油起跳前随船反复转向，体力耗尽后仍在船上找陆地床位。成体请求船上休息后巡航抢先恢复。需验证起跳能对准、疲劳时实际入睡并恢复体力。
+- 帽檐起跳与船上休息（`kid_sails_family`、`hat_sever_cold`、`hat_sever_tearful`、`rest_aboard`）：已接入待试玩。`542b69ddb` 幼油起跳前随船反复转向，体力耗尽后仍在船上找陆地床位。成体请求船上休息后巡航抢先恢复。修法（`wp-boat-rest-cruise-fix`）：`AquaticGoal` 在 `carrierRestOpen()` 期间停步让权、可中断且压零 `cruise`，使 `FatigueGoal` 立即接手真实船上睡眠；`YukkuriLife` 拦住乘员态对陆地床位/认床/回窝的规划与续行，`RestAboard`/`AquaticGoal.young` 补齐白天力竭幼体在停泊帽船上的船上休息；`Hop`/`Face` 把所有离开 `SurfaceHost` 的跨船/离船起跳都纳入支撑转身，蓄力期间持续跟船微调朝向且平滑重定目标不重置停滞计数。
 
 - 大窝门口折返（`family_tether`）：已接入待试玩。`542b69ddb` 第 40122–40574 刻在门边来回移动约 0.025 格，附近无同伴挡路。修法（`wp-nest-doorstep-fix`）：`NestApproach.onDoorstep`／`NestDoorway.doorstep` 将门沿退出区收紧到外壳与路线排除箱外沿以内（且严格早于 `stand` 到达容差），保留垫内与低门沿过门辅助，一旦走出外壳即释放，不再把已出门的个体重新拉回对中。
 

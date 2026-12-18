@@ -266,7 +266,8 @@ public final class Hop implements Action {
     /** Timed exits and a passenger's swept clearance depend on the supported turn before springing. */
     private boolean travelTurn(YukkuriEntity body) {
         return runUp == null && wornBrim == null && bank == null && !body.isVehicle()
-                && !(seatHost == null && body.getVehicle() instanceof SurfaceHost);
+                && (!(body.getVehicle() instanceof SurfaceHost)
+                        || seatHost != null && body.getVehicle() == seatHost.entity());
     }
 
     /** One leg to a supported point on the current host, without routing through other stops. */
@@ -554,9 +555,11 @@ public final class Hop implements Action {
     }
 
     private Progress turn(YukkuriEntity body, float yaw, double tolerance) {
-        if (legTurn == null || legTurn.target() != yaw) {
+        if (legTurn == null || legTurn.tolerance() != tolerance) {
             legTurn = new Face(yaw, tolerance);
             legTurn.start(body);
+        } else {
+            legTurn.retarget(yaw);
         }
         return legTurn.tick(body);
     }
@@ -586,6 +589,11 @@ public final class Hop implements Action {
                 if (result instanceof Outcome && !(result instanceof Outcome.Done)) return result;
                 legTurn = null;
             } else Motor.face(body, body.yBodyRot + step);
+        } else if (Math.abs(error) > Face.FACE_ARRIVED && body.getVehicle() instanceof SurfaceHost) {
+            // Track gentle host yaw/drift during wind-up so takeoff launches on the marker without toggling pose.
+            var result = turn(body, bearing, Face.FACE_ARRIVED);
+            if (result instanceof Outcome && !(result instanceof Outcome.Done)) return result;
+            legTurn = null;
         }
         if (remaining > 1) return new Running(takeoff - ++crouch, TravelMode.CONSUMED);
         // Host drift and a partial supported turn can leave a different bearing at the takeoff marker.
