@@ -20,11 +20,14 @@ import io.github.longshou.mcyukkuri.family.FamilyLife;
 import io.github.longshou.mcyukkuri.family.Headcount;
 import io.github.longshou.mcyukkuri.intent.Ask;
 import io.github.longshou.mcyukkuri.intent.AskLedger;
+import io.github.longshou.mcyukkuri.intent.Chooser;
 import io.github.longshou.mcyukkuri.intent.Commitment;
 import io.github.longshou.mcyukkuri.intent.Desire;
 import io.github.longshou.mcyukkuri.intent.Drive;
+import io.github.longshou.mcyukkuri.intent.DriveGoal;
 import io.github.longshou.mcyukkuri.intent.DriveMath;
 import io.github.longshou.mcyukkuri.intent.DriveWeights;
+import io.github.longshou.mcyukkuri.intent.ExecutorGate;
 import io.github.longshou.mcyukkuri.intent.Intent;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.intent.Tier;
@@ -74,7 +77,7 @@ import net.minecraft.world.phys.Vec3;
  * {@code data/mcyukkuri/drive/aquatic.json}. While an intent runs afloat, or a committed one ashore, only an emergency takes the
  * body (the land goals cannot steer a body on the water); with no intent running any goal may.
  */
-final class AquaticGoal extends Goal implements Drive.Executor, DomainHooks.Inputs {
+final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
     static final int PRIORITY = 3;
     static final String DOMAIN = "aquatic";
     /** The clips of the boat life the presentation may show while this goal drives the body. */
@@ -88,8 +91,6 @@ final class AquaticGoal extends Goal implements Drive.Executor, DomainHooks.Inpu
     private final YukkuriEntity body;
     /** The active aquatic intent runner owned by this executor (separated from {@link Drive} selection). */
     private IntentRunner runner;
-    /** Last tick on which vanilla GoalSelector ran a full pass ({@code canUse}/{@code canContinueToUse}) for this Goal. */
-    private long fullPassTick = Long.MIN_VALUE;
     /** Young she comforted, until when (ticks): a young still cold or gasping is comforted again only after a while. */
     private Map<UUID, Long> comforted;
     /** A first voyage that ended unfinished: not tried again before this game tick (the next morning). Never saved. */
@@ -117,6 +118,7 @@ final class AquaticGoal extends Goal implements Drive.Executor, DomainHooks.Inpu
     private double pressure;
 
     private AquaticGoal(YukkuriEntity body) {
+        super(body);
         this.body = body;
         setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP));
     }
@@ -134,9 +136,7 @@ final class AquaticGoal extends Goal implements Drive.Executor, DomainHooks.Inpu
     private static DriveMath.Key key(String id) { return new DriveMath.Key(DOMAIN, id, null); }
     private static DriveMath.Key key(String id, Object target) { return new DriveMath.Key(DOMAIN, id, target); }
 
-    @Override public Goal goal() { return this; }
-    /** Her wants while this goal could act on them; none while it cannot (asleep, carried, in water the escape owns). */
-    @Override public List<Desire> offers() { return observing && eligible() ? desires() : List.of(); }
+    @Override protected List<Desire> wants() { return observing ? desires() : List.of(); }
     @Override public Commitment commitment() { return runner == null ? Commitment.NONE : runner.intent().commitment(); }
     @Override public boolean stillValid() { return runner == null || runner.intent().valid(); }
     @Override public boolean busy() { var action = body.motor().current(); return action != null && !action.interruptible(); }
@@ -151,7 +151,7 @@ final class AquaticGoal extends Goal implements Drive.Executor, DomainHooks.Inpu
 
     /** An aquatic body, or the young of a parent whose hat is out; awake, not carried. Water belongs to the escape goal except
      *  while this drive's own reclaim owns the water way. */
-    private boolean eligible() {
+    @Override protected boolean eligible() {
         return body.isAlive() && !body.inert() && !body.level().isClientSide && (!body.isInWaterOrBubble() || landing() || ownsWaterWay() || body.motor().current() instanceof HeadLeap)
                 && !body.life().isSleeping() && !body.life().carrierRestOpen() && !heldInBraidOrMouth() && !body.family().carry().setDownDue()
                 && (body.profile().aquatic() || AquaticLife.parent(body) != null);
@@ -166,80 +166,46 @@ final class AquaticGoal extends Goal implements Drive.Executor, DomainHooks.Inpu
 
     private boolean landing() { return body.motor().current() instanceof Hop hop && !hop.interruptible(); }
 
-    @Override public boolean canUse() {
-        fullPassTick = body.level().getGameTime();
-        return eligible() && drive().selected(this);
-    }
-    @Override public boolean canContinueToUse() {
-        fullPassTick = body.level().getGameTime();
-        return eligible() && drive().continues(this);
-    }
-    @Override public boolean requiresUpdateEveryTick() { return true; }
-    @Override public void tick() {
-        if (!eligible()) { stop(); return; }
-        body.family().headcount().meet();
-        if (body.social().greeting()) return;
-        var drive = drive();
-        if (runner != null) {
-            String why = drive.shouldRelease(this);
-            if (why != null) {
-                stopRunner(why);
-            } else if (runner.intent() instanceof Care care && care.tick() == CareApproach.Result.FAILED) {
-                stopRunner("care_approach_failed");
-                return;
-            } else {
-                runner.tick();
-                if (runner.result() != IntentRunner.Result.RUNNING) runnerEnded();
-            }
-        }
-        // Selection and handoff run only on GoalSelector full passes, never on running-only odd ticks.
-        if (runner == null && fullPassTick == body.level().getGameTime()) startWinner();
+    @Override public boolean canCommit() {
+        if (body.social().greeting()) return false;
+        if (!body.motor().heldByOther("drive:" + DOMAIN)) return true;
+        drive().noteBlocked("held_by_other");
+        return false;
     }
 
-    private void startWinner() {
-        var drive = drive();
-        String owner = "drive:" + DOMAIN;
-        // Another owner's action holds the body (a newborn's greeting turn): check before revalidating or invoking factory side effects.
-        if (body.motor().heldByOther(owner)) { drive.noteBlocked("held_by_other"); return; }
-        var offer = drive.nextToStart(this);
-        if (offer == null) return;
+    @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) {
         Intent intent = offer.desire().buildIntent();
-        if (intent == null || !intent.valid()) return;
-        var next = new IntentRunner(body, intent, owner).target(this::facts);
-        runner = next;
-        drive.commit(this, offer);
-        next.start(drive.startDetail(offer));
-        // Take the new intent's first step on the handoff tick: a body between two intents must not idle a tick with no action.
-        next.tick();
-        if (next.result() != IntentRunner.Result.RUNNING) runnerEnded();
+        if (intent == null || !intent.valid()) return false;
+        runner = new IntentRunner(body, intent, "drive:" + DOMAIN).target(this::facts);
+        runner.start(drive().startDetail(offer));
+        return true;
     }
 
-    private void stopRunner(String why) {
+    @Override public ExecutorGate.Step advance() {
+        body.family().headcount().meet();
+        if (body.social().greeting()) return ExecutorGate.Step.RUNNING;
+        if (runner.intent() instanceof Care care && care.tick() == CareApproach.Result.FAILED) {
+            runner.stop("care_approach_failed");
+            return ExecutorGate.Step.DONE;
+        }
+        runner.tick();
+        var result = runner.result();
+        if (result == IntentRunner.Result.RUNNING) return ExecutorGate.Step.RUNNING;
+        runner = null;
+        return result == IntentRunner.Result.EXHAUSTED || result == IntentRunner.Result.LOST
+                ? ExecutorGate.Step.FAILED : ExecutorGate.Step.DONE;
+    }
+
+    @Override public void end(String reason) {
         var r = runner;
         runner = null;
-        drive().released(this);
-        if (r != null) r.stop(why);
+        if (r != null) r.stop(reason);
     }
 
-    private void runnerEnded() {
-        var r = runner;
-        runner = null;
-        var result = r.result();
-        if (result == IntentRunner.Result.EXHAUSTED || result == IntentRunner.Result.LOST) drive().failed(this);
-        else drive().released(this);
-    }
-
-    @Override public void stop() {
-        if (runner == null) return;
-        String why = drive().releaseReason(this);
-        stopRunner(why == null ? "aquatic_goal_stop" : why);
-    }
-
-    @Override public boolean isInterruptable() {
-        if (busy()) return false;
-        if (runner == null || BehaviorContinuity.emergency(body) || body.family().birthRole() != null || body.careApproach().waiting()
-                || body.family().carry().setDownDue() || body.life().carrierRestOpen()) return true;
-        return !(body.getVehicle() instanceof PlacedHatEntity) && runner.intent().commitment() == Commitment.NONE;
+    @Override protected boolean interruptible() {
+        return runner == null || BehaviorContinuity.emergency(body) || body.family().birthRole() != null
+                || body.careApproach().waiting() || body.family().carry().setDownDue() || body.life().carrierRestOpen()
+                || !(body.getVehicle() instanceof PlacedHatEntity) && runner.intent().commitment() == Commitment.NONE;
     }
 
     /** What the presentation shows: the paddle stroke, or the boat clip a wait plays (calling, drifting, eating, caring). */

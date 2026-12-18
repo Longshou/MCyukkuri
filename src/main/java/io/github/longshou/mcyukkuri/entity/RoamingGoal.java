@@ -28,6 +28,10 @@ import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.Identity;
 import io.github.longshou.mcyukkuri.status.WeatherReaction;
+import io.github.longshou.mcyukkuri.intent.Desire;
+import io.github.longshou.mcyukkuri.intent.ExecutorGate.Step;
+import io.github.longshou.mcyukkuri.intent.Tier;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.EnumSet;
@@ -61,7 +65,7 @@ public final class RoamingGoal extends Goal {
     private Leash leash;
     /** The nearest unweaned young this parent's own stroll orbits instead of the home stand, else null (see {@code FamilyLife.tendsUnweaned}). */
     private BlockPos nurseAnchor;
-    private int radius, homeRadius, elapsed, failures, drawRadius;
+    private int radius, homeRadius, elapsed, drawRadius;
     private long nextWalk, nextPlaza, nextPlayground, nextPlazaNotice;
     private TownMarkers.BadgePlaza plaza;
     private PlayBlockEntity playground;
@@ -108,14 +112,83 @@ public final class RoamingGoal extends Goal {
         return action == YukkuriAction.JOY_JUMP || action != null && action.sumoEnd();
     }
     private boolean outsideFoundShelter(BlockPos pos) { return ShelterBlock.foundInterior(animal.level(), pos) == null; }
+    /** The plain Goal only strolls. Concrete destinations compete through DestinationGoal. */
     @Override public boolean canUse() {
+        return !active && animal.level().getGameTime() >= nextWalk && available();
+    }
+
+    private Desire offer(String purpose, BlockPos at, double score) {
+        return Desire.offer("roam", purpose, at, score, 0, Tier.ORDINARY,
+                () -> purpose.equals("growth") ? animal.subspecies().nearbySpaceSignature()
+                        : List.of(animal.blockPosition(), at, animal.level().getBlockState(at)),
+                () -> "destination=" + at.toShortString());
+    }
+
+    public List<Desire> offers() {
+        if (!available()) return List.of();
+        var held = animal.drive().held();
+        if (active && held != null && held.desire().domain().equals("roam")) return List.of(held.desire());
+        var out = new ArrayList<Desire>();
+        var space = animal.subspecies().expansionDestination();
+        if (space != null) out.add(offer("growth", space, 42));
+        var level = (ServerLevel)animal.level();
+        long now = level.getGameTime();
+        if (now < nextWalk || animal.settlement().underway()) return out;
+        var p = animal.life().personality();
+        var origin = animal.blockPosition();
+        var leash = animal.family().roamingLeash();
+        var nurse = animal.family().nearestUnweanedYoung();
+        boolean band = animal.habitat().roaming();
+        var anchor = band ? animal.settlement().group().center : nurse != null ? nurse
+                : leash != null ? leash.anchor() : animal.life().homeStand();
+        int range = band ? 12 : nurse != null ? TravelRange.nurseRadius(animal)
+                : leash != null ? leash.far() : TravelRange.stroll(animal);
+        boolean outside = anchor != null && origin.distSqr(anchor) > range * range;
+        if (outside) out.add(offer(band ? "camp" : "home", anchor, 30 + .15 * p.attachment()));
+        if (animal.family().stage() == Stage.BABY) return out;
+        if (!outside && leash == null) {
+            var companion = companionSpot();
+            if (companion != null) out.add(offer("companion", companion, .2 * p.attachment()));
+        }
+        if (leash == null && !band && nurse == null && now >= streetBlockedUntil && VillageStrays.walksStreet(animal)) {
+            double daylight = StreetDraw.daylight(level.getDayTime());
+            if (daylight > 0) {
+                var holder = VillageStrays.holder(animal, animal.life().foodNoticeRange());
+                if (holder != null) out.add(offer("holder", holder.blockPosition(), 18 + .15 * p.boldness()));
+                var heart = VillageStrays.heart(animal);
+                if (heart != null && !animal.life().avoidsField(heart)) out.add(offer("street", heart,
+                        onStreetSpell() ? 24 : 10 + .1 * p.boldness()));
+            }
+        }
+        if (!outside && now >= nextPlaza && TownMarkers.plazaLeisure(level)
+                && (plazaReady() || VillageStrays.browsesPlaza(animal))) {
+            var site = TownMarkers.badgePlaza(level, animal, TravelRange.stroll(animal));
+            if (site != null && !site.paving().contains(animal.position()) && (plazaReady()
+                    || !site.badged().isEmpty() && site.strayRoom(level, animal)))
+                out.add(offer("plaza", site.marker().blockPosition(), 16 + .1 * (animal.dailyLife().boredom() + p.friendliness())));
+        }
+        if (canWalkToPlayground()) {
+            var play = visiblePlayground(PLAYGROUND_SCAN);
+            if (play != null) out.add(offer("playground", play.facility().getBlockPos(), 22 + .25 * animal.dailyLife().boredom()));
+        }
+        return out;
+    }
+
+    public boolean begin(Desire choice) {
+        if (!plan(choice)) return false;
+        depart();
+        return true;
+    }
+
+    private boolean plan(Desire choice) {
         long now = animal.level().getGameTime();
-        if (now < nextWalk || !available()) return false;
+        String purpose = choice == null ? "idle" : choice.intentId();
+        BlockPos aim = choice == null ? null : (BlockPos) choice.target();
         nextWalk = now + 80 + animal.getRandom().nextInt(80);
         origin = animal.blockPosition().immutable();
         radius = TravelRange.stroll(animal);
         plaza = null; playground = null; browsing = false; ringPauseUntil = 0;
-        failures = elapsed = 0;
+        elapsed = 0;
         // A dependent young strolls around its family anchor in its comfort band; a street draw never takes it away from kin.
         leash = animal.settlement().underway() ? null : animal.family().roamingLeash();
         if (leash != null) {
@@ -126,9 +199,15 @@ public final class RoamingGoal extends Goal {
         // nurse errand); other adults with a home stroll around it outside migration.
         nurseAnchor = animal.family().nearestUnweanedYoung();
         homeRadius = nurseAnchor != null ? TravelRange.nurseRadius(animal) : radius;
-        if (leash == null) drawToStreet(now); else draw = null;
-        if (draw != null) homeRadius = drawRadius;
-        destination = choose();
+        draw = null;
+        if (streetUntil > 0 && (now >= streetUntil || !VillageStrays.walksStreet(animal) || StreetDraw.daylight(animal.level().getDayTime()) == 0))
+            endSpell(now, "expired");
+        if (purpose.equals("street") || purpose.equals("holder")) {
+            if (!drawToStreet(now, aim, purpose.equals("holder"))) return false;
+            homeRadius = drawRadius;
+        }
+        if (purpose.equals("companion") && animal.getRandom().nextInt(100) >= animal.life().personality().attachment()) return false;
+        destination = purpose.equals("growth") ? aim : choose(purpose, aim);
         if (destination == null && draw != null) {
             // One refused stroll is a bad draw of random points (water, fences, a rise): wait for the next. Three in a row
             // is no walkable way toward the aim: drop it for a while instead of standing pinned or walking back to the burrow.
@@ -138,8 +217,7 @@ public final class RoamingGoal extends Goal {
             endSpell(now, "no_route");
             streetBlockedUntil = now + StreetDraw.BLOCKED_TICKS;
             draw = null;
-            homeRadius = nurseAnchor != null ? TravelRange.nurseRadius(animal) : radius;
-            destination = choose();
+            return false;
         }
         if (destination != null) streetMisses = 0;
         yard = animal.life().homeStand();
@@ -177,31 +255,23 @@ public final class RoamingGoal extends Goal {
      * nerve) first, else the village bell while a spell lasts. A spell starts with chance {@link StreetDraw#chance} and ends at dusk,
      * in rain or cold, on a scold, or when the body stops being a free rooted stray (adopted, picked up, hurt, with young).
      */
-    private void drawToStreet(long now) {
+    private boolean drawToStreet(long now, BlockPos aim, boolean toHolder) {
         draw = null;
         double daylight = StreetDraw.daylight(animal.level().getDayTime());
-        if (!VillageStrays.walksStreet(animal) || daylight == 0) {
-            endSpell(now, daylight == 0 ? "dusk" : "unfit");
-            return;
-        }
-        if (streetUntil > 0 && now >= streetUntil) endSpell(now, "timeout");
         var life = animal.life();
         var traits = life.personality();
         float nutrition = life.nutrition();
-        if (now < streetBlockedUntil) return;
-        var holder = VillageStrays.holder(animal, life.foodNoticeRange());
-        if (holder != null && animal.getRandom().nextDouble() < StreetDraw.holderChance(nutrition, traits.boldness(), daylight)) {
-            draw = holder.blockPosition();
+        if (toHolder) {
+            if (animal.getRandom().nextDouble() >= StreetDraw.holderChance(nutrition, traits.boldness(), daylight)) return false;
+            draw = aim;
             drawRadius = StreetDraw.HOLDER_RADIUS;
-            GameplayLog.limited(animal, "move", "street_holder", 600, "drawn to a food holder player={} distance={} nutrition={}",
-                    holder.getUUID(), Math.round(animal.distanceTo(holder)), nutrition);
-            return;
+            GameplayLog.limited(animal, "move", "street_holder", 600, "drawn to a food holder at={} nutrition={}", aim, nutrition);
+            return true;
         }
         boolean starting = streetUntil == 0;
         double p = StreetDraw.chance(nutrition, traits.boldness(), traits.friendliness(), daylight);
-        if (starting && animal.getRandom().nextDouble() >= p) return;
-        var heart = VillageStrays.heart(animal);
-        if (heart == null || life.avoidsField(heart)) return;
+        if (starting && animal.getRandom().nextDouble() >= p) return false;
+        var heart = aim;
         if (starting) {
             int ticks = StreetDraw.ticks(nutrition);
             streetUntil = now + ticks;
@@ -212,6 +282,7 @@ public final class RoamingGoal extends Goal {
         }
         draw = heart.atY(animal.getBlockY());
         drawRadius = radius;
+        return true;
     }
     /**
      * An attached individual (with probability attachment/100) strolls near its mate, else the most trusted friend it sees
@@ -219,12 +290,11 @@ public final class RoamingGoal extends Goal {
      */
     private BlockPos companionSpot() {
         var p = animal.life().personality();
-        if (animal.getRandom().nextInt(100) >= p.attachment()) return null;
         if (animal.family().partner() != null && animal.level() instanceof ServerLevel level
                 && level.getEntity(animal.family().partner()) instanceof YukkuriEntity mate && mate.isAlive()
-                && animal.life().canRecognize(mate) && animal.distanceToSqr(mate) <= 576) return mate.blockPosition();
+                && Senses.sees(animal, mate) && animal.life().canRecognize(mate) && animal.distanceToSqr(mate) <= 576) return mate.blockPosition();
         return animal.level().getEntitiesOfClass(YukkuriEntity.class, animal.getBoundingBox().inflate(16), peer -> peer != animal
-                && peer.isAlive() && animal.hasLineOfSight(peer) && animal.life().canRecognize(peer) && peer.life().canRecognize(animal)
+                && peer.isAlive() && Senses.sees(animal, peer) && animal.life().canRecognize(peer)
                 && p.trust(peer.getUUID()) > 0).stream()
                 .max(Comparator.comparing((YukkuriEntity peer) -> peer.life().faltering())
                         .thenComparingInt(peer -> p.trust(peer.getUUID())))
@@ -234,7 +304,7 @@ public final class RoamingGoal extends Goal {
     private List<RemainsRot.Source> smells = List.of();
     /** A spot where the smell is more than it bears (kin and mourners bear more beside a body); a walk never ends there. */
     private boolean reeksAt(Vec3 at) { return RemainsRot.worst(smells, at) != null; }
-    private BlockPos choose() {
+    private BlockPos choose(String purpose, BlockPos aim) {
         boolean baby = animal.family().stage() == Stage.BABY;
         var home = baby ? animal.life().homeStand() : null;
         var shelter = baby ? animal.habitat().shelter() : null;
@@ -248,16 +318,15 @@ public final class RoamingGoal extends Goal {
         // Already outside the home range: head back toward the home instead of choosing another point out there.
         boolean outside = anchor != null && origin.distSqr(anchor) > homeRadius * homeRadius;
         int paths = 0;
-        BlockPos companion = leash != null || outside ? null : companionSpot();
+        BlockPos companion = purpose.equals("companion") ? aim : null;
         var allowed = animal.life().quietSites(origin, radius);
         refusals = new int[5];
         // A playground walk steps up to 12 blocks toward its goal, so gather at least that far.
         smells = RemainsRot.sources(animal, animal.position(), Math.max(radius, 16));
-        if (!baby && !outside && !animal.settlement().underway()
-                && animal.level() instanceof ServerLevel level && level.getGameTime() >= nextPlaza && plazaReady()
+        if (purpose.equals("plaza") && animal.level() instanceof ServerLevel level && plazaReady()
                 && TownMarkers.plazaLeisure(level)) {
             var site = TownMarkers.badgePlaza(level, animal, radius);
-            if (site != null && !site.paving().contains(animal.position())) {
+            if (site != null && aim.equals(site.marker().blockPosition())) {
                 var peer = site.company(animal).stream().max(Comparator.comparingInt(
                         y -> animal.life().personality().trust(y.getUUID()))).orElse(null);
                 var personality = animal.life().personality();
@@ -282,10 +351,9 @@ public final class RoamingGoal extends Goal {
                 }
             }
         }
-        var look = !baby && !outside && !animal.settlement().underway() ? browseRing(allowed, anchor) : null;
-        if (look != null) return look;
-        var playWalk = !baby && !animal.settlement().underway() ? playgroundWalk(allowed) : null;
-        if (playWalk != null) return playWalk;
+        if (purpose.equals("plaza")) return browseRing(allowed, anchor);
+        if (purpose.equals("playground")) return playgroundWalk(allowed, aim);
+        if (outside && purpose.equals("idle") && !baby) return null;
         for (int attempt = 0; attempt < 16; attempt++) {
             Vec3 point = outside ? LandRandomPos.getPosTowards(animal, radius, 3, Vec3.atBottomCenterOf(anchor))
                     : companion == null ? LandRandomPos.getPos(animal, radius, 3)
@@ -400,15 +468,9 @@ public final class RoamingGoal extends Goal {
         return best;
     }
 
-    private BlockPos playgroundWalk(Predicate<BlockPos> allowed) {
-        if (!canWalkToPlayground()) return null;
+    private BlockPos playgroundWalk(Predicate<BlockPos> allowed, BlockPos aim) {
         var level = animal.level();
-        var choice = visiblePlayground(PLAYGROUND_SCAN);
-        if (choice == null) {
-            GameplayLog.limited(animal, "play", "stray_walk_no_seen", 200, "stray playground walk skipped reason=no_seen");
-            return null;
-        }
-        var best = choice.facility();
+        if (!(level.getBlockEntity(aim) instanceof PlayBlockEntity best)) return null;
         double boredomShare = Math.clamp((animal.dailyLife().boredom() - PlayWant.boredomFloor(animal)) / 60.0, 0, 1);
         // A stray at its floor walks over about every other look (every 40 ticks); one at full boredom always does.
         double chance = 0.5 + 0.5 * boredomShare;
@@ -444,16 +506,20 @@ public final class RoamingGoal extends Goal {
         }
         playground = best;
         GameplayLog.event(animal, "play", "stray playground walk kind={} at={} stand={} score={}",
-                best.kind(), best.getBlockPos(), dest.toShortString(), String.format(Locale.ROOT, "%.2f", choice.score()));
+                best.kind(), best.getBlockPos(), dest.toShortString(), String.format(Locale.ROOT, "%.2f", PlayWant.preference(animal, best, null)));
         return dest;
     }
 
     @Override public void start() {
+        if (plan(null)) depart();
+    }
+
+    private void depart() {
         active = true; result = "outbound";
         progressPosition = animal.position(); detour = null; stuckTicks = detourTicks = 0;
         if (plaza != null) GameplayLog.event(animal, "badge", "plaza {} origin={} stand={} grade={}", browsing ? "ring_walk" : "walk",
                 origin.toShortString(), destination.toShortString(), animal.pet().humanRank());
-        if (!animal.life().navigate(destination,1,false)) failures++;
+        if (!animal.life().navigate(destination,1,false)) result = "path_failed";
     }
     @Override public boolean requiresUpdateEveryTick() { return true; }
     private boolean insideYard(Vec3 point) {
@@ -470,14 +536,21 @@ public final class RoamingGoal extends Goal {
     }
     @Override public boolean canContinueToUse() {
         if (!active || !available() || !outsideFoundShelter(destination) || detour != null && !outsideFoundShelter(detour)
-                || elapsed >= 600 || failures >= 4) return false;
+                || elapsed >= 600) return false;
         if (!animal.family().allowsIdleWalk(Vec3.atBottomCenterOf(destination))) return false;
         if (plaza != null && (!plazaReady() || !animal.level().isDay() || animal.level().isRaining())) return false;
         if (playground != null && (playground.isRemoved() || !animal.level().isDay() || animal.level().isRaining()
                 || animal.life().nutrition() < 40 || !PlayWant.wants(animal))) return false;
-        return !animal.getNavigation().isDone();
+        return true;
     }
+
+    public Step advance() {
+        tick();
+        return active ? Step.RUNNING : result.equals("blocked") || result.equals("path_failed") ? Step.FAILED : Step.DONE;
+    }
+
     @Override public void tick() {
+        if (!active) return;
         elapsed++;
         var path = animal.getNavigation().getPath();
         if (path != null && !path.isDone()
@@ -517,8 +590,12 @@ public final class RoamingGoal extends Goal {
             }
         }
         if (detour != null) {
-            if (++detourTicks > 100 || animal.distanceToSqr(Vec3.atBottomCenterOf(detour)) < .5) { detour = null; stuckTicks = 0; }
-            else { if (elapsed % 10 == 0) animal.life().navigate(detour,1,false); return; }
+            if (animal.distanceToSqr(Vec3.atBottomCenterOf(detour)) < .5) {
+                detour = null;
+                stuckTicks = 0;
+                if (!animal.life().navigate(destination,1,false)) result = "path_failed";
+            } else if (++detourTicks <= 100 && !animal.getNavigation().isDone()) return;
+            else result = "blocked";
         }
         boolean reached = animal.distanceToSqr(Vec3.atBottomCenterOf(destination)) < 1;
         if (playground != null && (reached || animal.distanceToSqr(playground.getBlockPos().getCenter()) <= 36)) {
@@ -535,11 +612,12 @@ public final class RoamingGoal extends Goal {
             finishPlaza(true);
             active = false; playground = null; animal.getNavigation().stop(); return;
         }
-        // A body in mid-air cannot plan, and a refused re-issue stops the route in hand: the step or fall continues on landing.
-        if (elapsed % 20 == 0 && animal.getNavigation() instanceof YukkuriGroundNavigation ground && ground.canPlanApproach()
-                && !animal.life().navigate(destination,1,false)) failures++;
-        if (stuckTicks >= 100) {
-            result = "blocked"; finishPlaza(false); active = false; animal.getNavigation().stop();
+        if (stuckTicks >= 100 || result.equals("blocked") || result.equals("path_failed")
+                || animal.getNavigation().isDone() && animal.onGround()) {
+            result = "blocked";
+            finishPlaza(false);
+            active = false;
+            animal.getNavigation().stop();
         }
     }
     private void routeAroundPeer() {
@@ -566,8 +644,8 @@ public final class RoamingGoal extends Goal {
     @Override public void stop() {
         if (active) {
             finishPlaza(animal.distanceToSqr(Vec3.atBottomCenterOf(destination)) < 1);
-            result = failures >= 4 ? "path_failed" : elapsed >= 600 ? "timeout" : "interrupted";
-            // canUse()'s own nextWalk (set at the stroll's start, line ~119) is a short retry backoff for a refused
+            result = elapsed >= 600 ? "timeout" : "interrupted";
+            // The short retry backoff for a refused
             // start; a stroll that actually ran needs a real rest afterward too, or an equal-priority idle goal
             // (WildLookAroundGoal) never gets a turn between strolls that can run up to 600 ticks.
             nextWalk = Math.max(nextWalk, animal.level().getGameTime() + restTicks());

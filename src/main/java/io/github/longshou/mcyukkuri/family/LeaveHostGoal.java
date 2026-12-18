@@ -2,13 +2,20 @@ package io.github.longshou.mcyukkuri.family;
 
 import io.github.longshou.mcyukkuri.entity.Encounter;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.intent.Chooser;
+import io.github.longshou.mcyukkuri.intent.Desire;
+import io.github.longshou.mcyukkuri.intent.Drive;
+import io.github.longshou.mcyukkuri.intent.DriveGoal;
+import io.github.longshou.mcyukkuri.intent.ExecutorGate.Step;
+import io.github.longshou.mcyukkuri.intent.Intent;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
+import io.github.longshou.mcyukkuri.intent.Tier;
 import io.github.longshou.mcyukkuri.intent.WorldSignature;
 import io.github.longshou.mcyukkuri.motor.Attach;
 import io.github.longshou.mcyukkuri.motor.AttachState;
 import io.github.longshou.mcyukkuri.motor.surface.SurfaceHost;
 import java.util.EnumSet;
-import net.minecraft.world.entity.ai.goal.Goal;
+import java.util.List;
 
 /**
  * A young on a host that asks to be unloaded leaves it on its own; a crawler on an attended host (a catcher watching) crawls
@@ -18,17 +25,16 @@ import net.minecraft.world.entity.ai.goal.Goal;
  * <p>The whole body of the goal is one {@link GetTo} run, and the goal only releases the body once that intent has ended:
  * a young that is grabbed mid-step therefore ends its own intent DONE instead of being reported as interrupted.
  */
-public final class LeaveHostGoal extends Goal {
+public final class LeaveHostGoal extends DriveGoal {
     private final YukkuriEntity child;
     private IntentRunner runner;
     private SurfaceHost host;
     /** The run is the unload ask's (off the host), not the gathering at the attendant's side. */
     private boolean leave;
-    /** The world and exit conditions a run ended EXHAUSTED/LOST under; the same conditions may not restart it until they change. */
-    private Ended ended;
     private record Ended(WorldSignature world, Object exit, boolean leave) {}
 
     public LeaveHostGoal(YukkuriEntity child) {
+        super(child);
         this.child = child;
         setFlags(EnumSet.of(Flag.MOVE));
     }
@@ -41,20 +47,12 @@ public final class LeaveHostGoal extends Goal {
         return host.unloadRequested() || host.attended() && child.crawler() && !GetTo.gathered(child, host) ? host : null;
     }
 
-    /**
-     * A run that ended EXHAUSTED or LOST keeps its world and exit conditions: the same run is not started again until the young,
-     * its host, nearby blockers or actual exit feasibility (cleared stand, restored support, jump ability) have changed.
-     */
-    @Override public boolean canUse() {
-        SurfaceHost host = unloadHost();
-        if (host == null) return false;
-        if (ended == null) return true;
-        boolean wantsLeave = host.unloadRequested();
-        if (wantsLeave != ended.leave() || !ended(host, wantsLeave).equals(ended)) {
-            ended = null;
-            return true;
-        }
-        return false;
+    @Override protected boolean eligible() { return runner != null || unloadHost() != null; }
+    @Override protected List<Desire> wants() {
+        var surface = runner == null ? unloadHost() : host;
+        boolean unload = runner != null && leave || surface.unloadRequested();
+        return List.of(Desire.offer("host", unload ? "leave" : "gather", surface.entity().getUUID(), unload ? 95 : 60, 0,
+                unload ? Tier.URGENT : Tier.ORDINARY, () -> ended(surface, unload), () -> "unload=" + unload));
     }
 
     /** Where the young and its host are, who rides or stands beside the host, and actual exit feasibility: what can change the way off. */
@@ -68,32 +66,28 @@ public final class LeaveHostGoal extends Goal {
      * and the taker is between two body actions for the tick in which it hands the work to its own {@code Fetch}, so a
      * single unanswered tick must not read as a withdrawal. The young's own intent is bounded by its deadline and its one wait.
      */
-    @Override public boolean canContinueToUse() {
-        // Gathering gives way at once to an unload ask.
-        return runner != null && runner.result() == IntentRunner.Result.RUNNING && (leave || !host.unloadRequested());
-    }
+    @Override public boolean stillValid() { return leave || !host.unloadRequested(); }
+    @Override public Intent runningIntent() { return runner == null ? null : runner.intent(); }
 
-    @Override public boolean requiresUpdateEveryTick() { return true; }
-
-    @Override public void start() {
-        var host = unloadHost();
-        if (host == null) return;
-        this.host = host;
+    @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) {
+        host = unloadHost();
         leave = host.unloadRequested();
         runner = new IntentRunner(child, new GetTo(child, host, leave), "leave_host");
-        runner.start();
+        runner.start(child.drive().startDetail(offer));
+        return true;
     }
 
-    @Override public void tick() {
-        if (runner != null) runner.tick();
+    @Override public Step advance() {
+        runner.tick();
+        return switch (runner.result()) {
+            case RUNNING -> Step.RUNNING;
+            case EXHAUSTED, LOST -> Step.FAILED;
+            default -> Step.DONE;
+        };
     }
 
-    @Override public void stop() {
-        if (runner == null) return;
-        runner.stop("leave_host_stop");
-        var result = runner.result();
-        ended = (result == IntentRunner.Result.EXHAUSTED || result == IntentRunner.Result.LOST)
-                && host != null && !host.entity().isRemoved() ? ended(host, leave) : null;
+    @Override public void end(String reason) {
+        if (runner.result() == IntentRunner.Result.RUNNING) runner.stop(reason);
         runner = null;
         host = null;
     }

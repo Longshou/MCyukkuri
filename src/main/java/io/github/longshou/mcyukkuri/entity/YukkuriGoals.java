@@ -17,7 +17,12 @@ import io.github.longshou.mcyukkuri.family.FarewellArbitration;
 import io.github.longshou.mcyukkuri.family.LeaveHostGoal;
 import io.github.longshou.mcyukkuri.intent.AskLedger;
 import io.github.longshou.mcyukkuri.intent.Conductor;
+import io.github.longshou.mcyukkuri.intent.Chooser;
+import io.github.longshou.mcyukkuri.intent.Commitment;
+import io.github.longshou.mcyukkuri.intent.Desire;
 import io.github.longshou.mcyukkuri.intent.Drive;
+import io.github.longshou.mcyukkuri.intent.DriveGoal;
+import io.github.longshou.mcyukkuri.intent.ExecutorGate.Step;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.life.AgitationLife;
 import io.github.longshou.mcyukkuri.life.EscapeWater;
@@ -63,7 +68,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** Existing ordered goals and their presentation identity bindings. No second component catalogue. */
 final class YukkuriGoals {
-    private static final int FAMILY_PRIORITY = 5;
+    private Goal idleWalk, idleLook, playerLook, randomLook;
     private final YukkuriEntity owner;
     private final GoalSelector goalSelector;
     private PresentationGoals presentationGoals;
@@ -93,7 +98,7 @@ final class YukkuriGoals {
         presentationGoals = new PresentationGoals(owner);
         goalSelector.addGoal(0, new EscapeWaterGoal());
         // A young the catch hat is unloading leaves on its own (walk to the brim or hop out); the taker's own goal only signals it.
-        goalSelector.addGoal(2, new LeaveHostGoal(owner));
+        executor(2, new LeaveHostGoal(owner));
         goalSelector.addGoal(0, new HotFloorGoal());
         goalSelector.addGoal(0, new HouseExitGoal());
         goalSelector.addGoal(0, new OperationGoal());
@@ -231,7 +236,7 @@ final class YukkuriGoals {
         goalSelector.addGoal(4, basicBinding(PresentationGoals.TEMPT, tempt));
         foodNotice = new FoodNoticeGoal(owner);
         goalSelector.addGoal(4, basicBinding(PresentationGoals.TEMPT, foodNotice));
-        goalSelector.addGoal(FAMILY_PRIORITY, landBinding(PresentationGoals.FAMILY, new FamilyGoal()));
+        goalSelector.addGoal(5, landBinding(PresentationGoals.FAMILY, new FamilyGoal()));
         goalSelector.addGoal(5, new AgitationLife.BehaviorGoal(owner));
         goalSelector.addGoal(1, new AgitationLife.HeldGoal(owner));
         goalSelector.addGoal(4, basicBinding(PresentationGoals.HOUSE, new HouseGoal()));
@@ -259,11 +264,12 @@ final class YukkuriGoals {
         goalSelector.addGoal(5, landBinding(PresentationGoals.WILD_EVENT, new WildEventGoal(owner, false)));
         goalSelector.addGoal(4, presentationGoals.bind(PresentationGoals.COMFORT_GIVER, new ComfortGoal()));
         kindness = new Kindness(owner);
-        goalSelector.addGoal(4, landGoal(kindness, false, true));
+        executor(4, new KindnessGoal());
         goalSelector.addGoal(4, landGoal(owner.outing(), false));
         // Play outranks daily SING/EXERCISE while a wanted facility is reachable; PetOuting (4) still outranks play for picnic and recall.
         goalSelector.addGoal(5, basicBinding(PresentationGoals.PLAY, new PlaygroundGoal()));
-        goalSelector.addGoal(5, basicBinding(PresentationGoals.DAILY, new DailyGoal()));
+        executor(5, presentationGoals.bind(PresentationGoals.DAILY, new DailyGoal()));
+        executor(6, presentationGoals.bind(PresentationGoals.SOCIAL, new PeerGoal()));
         goalSelector.addGoal(6, basicBinding(PresentationGoals.SOCIAL, new SocialGoal()));
         goalSelector.addGoal(5, basicBinding(PresentationGoals.GROUP, new GroupGoal()));
         goalSelector.addGoal(6, landBinding(PresentationGoals.KEEPSAKE, new KeepsakeGoal()));
@@ -273,14 +279,40 @@ final class YukkuriGoals {
         goalSelector.addGoal(EmotionCourse.PARTING_PRIORITY, basicBinding(PresentationGoals.EMOTION,
                 new EmotionCourse.CourseGoal(owner, EmotionCourse.PARTING_PRIORITY)));
         goalSelector.addGoal(8, landGoal(new PetLife.VigilGoal(owner), true));
-        // Same priority 9, look-around first: a look that is due goes before the next stroll starts (it never interrupts one).
-        wildLook = new WildLookAroundGoal(owner);
-        goalSelector.addGoal(9, basicBinding(PresentationGoals.WILD_LOOK_AROUND, wildLook));
         roaming = new RoamingGoal(owner);
-        goalSelector.addGoal(9, basicBinding(PresentationGoals.ROAMING, roaming));
-        goalSelector.addGoal(10, landGoal(new LookAtPlayerGoal(owner, Player.class, 6.0F), true));
-        goalSelector.addGoal(11, landGoal(new RandomLookAroundGoal(owner), true));
+        var destination = new DestinationGoal();
+        presentationGoals.bind(PresentationGoals.ROAMING, destination, roaming);
+        executor(8, destination);
+        // Plain incidental looks and an undirected stroll stay below all chosen work.
+        wildLook = new WildLookAroundGoal(owner);
+        goalSelector.addGoal(9, idleLook = basicBinding(PresentationGoals.WILD_LOOK_AROUND, wildLook));
+        goalSelector.addGoal(9, idleWalk = basicBinding(PresentationGoals.ROAMING, roaming));
+        goalSelector.addGoal(10, playerLook = landGoal(new LookAtPlayerGoal(owner, Player.class, 6.0F), true));
+        goalSelector.addGoal(11, randomLook = landGoal(new RandomLookAroundGoal(owner), true));
     }
+
+    /** Register the same object with vanilla and the READY chooser. Each executor keeps its own flags. */
+    private void executor(int priority, DriveGoal goal) {
+        goalSelector.addGoal(priority, goal);
+        owner.bindDriveExecutors(List.of(goal));
+    }
+
+    private boolean basicFree(boolean continuing) {
+        return !owner.family().glassSearchDue() && (continuing || !owner.duty().claimed()
+                && !owner.family().homeWatchDue() && !owner.family().stockedChildMealDue());
+    }
+
+    private abstract class LandExecutor extends DriveGoal {
+        LandExecutor(Flag first, Flag... rest) {
+            super(owner);
+            setFlags(EnumSet.of(first, rest));
+        }
+
+        @Override protected boolean eligible() {
+            return !owner.pet().care().walk().towed() && basicFree(owner.drive().activeGoal() == this);
+        }
+    }
+
     /** The bound wrapper retains its selector identity and delegates the real goal only in its land territory. */
     private <G extends Goal> Goal landBinding(PresentationGoals.Source<G> source, G delegate) {
         return presentationGoals.bind(source, landGoal(delegate, false), delegate);
@@ -304,11 +336,10 @@ final class YukkuriGoals {
         return new Goal() {
             { setFlags(delegate.getFlags()); }
             @Override public boolean canUse() {
-                return !(walks && owner.pet().care().walk().towed()) && !(basic && (owner.duty().claimed() || owner.family().claimHomeWatch()
-                        || owner.family().stockedChildMealDue() || owner.family().glassSearchDue())) && delegate.canUse();
+                return !(walks && owner.pet().care().walk().towed()) && (!basic || basicFree(false)) && delegate.canUse();
             }
             @Override public boolean canContinueToUse() {
-                return !(walks && owner.pet().care().walk().towed()) && !(basic && owner.family().glassSearchDue())
+                return !(walks && owner.pet().care().walk().towed()) && (!basic || basicFree(true))
                         && delegate.canContinueToUse();
             }
             @Override public boolean isInterruptable() { return delegate.isInterruptable(); }
@@ -541,16 +572,47 @@ final class YukkuriGoals {
         @Override public void tick() { owner.woundComfort().tickReceiver(); }
         @Override public void stop() { owner.woundComfort().receiverYielded(); }
     }
-    private final class DailyGoal extends Goal {
-        // A catch the owner just made is the one thing that breaks into a song or a workout (the bound penance takes the body).
-        @Override public boolean isInterruptable() { return BehaviorContinuity.emergency(owner) || owner.pet().conscience().catchPending() || owner.pet().conscience().broodResponseUrgent() || !(owner.dailyLife().active()); }
-        DailyGoal() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
-        @Override public boolean canUse() { return !owner.agitation().hunting() && owner.dailyLife().plan(); }
-        @Override public boolean canContinueToUse() { return owner.dailyLife().valid(); }
-        @Override public boolean requiresUpdateEveryTick() { return true; }
-        @Override public void tick() { owner.dailyLife().tickGoal(); }
-        @Override public void stop() { owner.dailyLife().stop(); }
+    private final class DailyGoal extends LandExecutor {
+        DailyGoal() { super(Flag.MOVE, Flag.LOOK); }
+        @Override protected List<Desire> wants() { return owner.dailyLife().offers(); }
+        @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) { return owner.dailyLife().beginOffer(offer); }
+        @Override public boolean stillValid() { return owner.dailyLife().valid(); }
+        @Override public Commitment commitment() { return owner.dailyLife().commitment(); }
+        @Override protected boolean interruptible() { return owner.dailyLife().allowInterrupt(); }
+        @Override public Step advance() { return owner.dailyLife().tickStep(); }
+        @Override public void end(String reason) { owner.dailyLife().endFromGoal(); }
     }
+
+    private final class PeerGoal extends LandExecutor {
+        PeerGoal() { super(Flag.MOVE, Flag.LOOK); }
+        @Override protected List<Desire> wants() { return owner.social().peerOffers(); }
+        @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) { return owner.social().beginPeer(offer.desire()); }
+        @Override public boolean stillValid() { return owner.social().peerTask() && owner.social().canContinue(); }
+        @Override public Commitment commitment() { return owner.social().greeting() ? Commitment.HARD : Commitment.NONE; }
+        @Override public Step advance() { return owner.social().stepPeer(); }
+        @Override public void end(String reason) { if (owner.social().peerTask()) owner.social().stop(); }
+    }
+
+    private final class KindnessGoal extends LandExecutor {
+        KindnessGoal() { super(Flag.MOVE, Flag.LOOK); }
+        @Override protected boolean eligible() { return !owner.pet().care().walk().towed(); }
+        @Override protected List<Desire> wants() { return kindness.offers(); }
+        @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) { return kindness.begin(offer.desire()); }
+        @Override public boolean stillValid() { return kindness.continues(); }
+        @Override public Commitment commitment() { return kindness.commitment(); }
+        @Override public Step advance() { return kindness.advance(); }
+        @Override public void end(String reason) { kindness.stop(); }
+    }
+
+    private final class DestinationGoal extends LandExecutor {
+        DestinationGoal() { super(Flag.MOVE); }
+        @Override protected List<Desire> wants() { return roaming.offers(); }
+        @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) { return roaming.begin(offer.desire()); }
+        @Override public boolean stillValid() { return roaming.canContinueToUse(); }
+        @Override public Step advance() { return roaming.advance(); }
+        @Override public void end(String reason) { roaming.stop(); }
+    }
+
     private final class AccessoryGoal extends Goal {
         AccessoryGoal() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
         @Override public boolean canUse() { return owner.social().startAccessory(); }
@@ -566,8 +628,7 @@ final class YukkuriGoals {
                     || owner.family().canAnswerDenial() || owner.pet().conscience().broodResponseUrgent();
         }
         SocialGoal() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
-        // Low spirits keep a body from chatting, but not from the apology its owner's word made it owe a hurt peer.
-        @Override public boolean canUse() { return (!owner.mind().feeling().subdued() || owner.social().apologyDue()) && owner.social().canUse(); }
+        @Override public boolean canUse() { return !owner.mind().feeling().subdued() && owner.social().canUse(); }
         @Override public boolean canContinueToUse() { return owner.social().canContinue(); }
         @Override public boolean requiresUpdateEveryTick() { return true; }
         @Override public void tick() { owner.social().tickGoal(); }
@@ -718,15 +779,26 @@ final class YukkuriGoals {
         return goalSelector.getAvailableGoals().stream().filter(WrappedGoal::isRunning)
                 .map(goal -> goal.getGoal().toString() + "@" + goal.getPriority()).toList();
     }
-    boolean canJoinDeparture() {
-        return goalSelector.getAvailableGoals().stream().noneMatch(goal -> goal.isRunning()
-                && (goal.getPriority() <= TrystGoal.PRIORITY || !goal.isInterruptable())
-                && (goal.getFlags().contains(Goal.Flag.MOVE) || goal.getFlags().contains(Goal.Flag.LOOK)));
+    Goal moveOwner() {
+        for (var slot : goalSelector.getAvailableGoals())
+            if (slot.isRunning() && slot.getFlags().contains(Goal.Flag.MOVE)) return slot.getGoal();
+        return null;
     }
-    /** The actual higher-priority MOVE owner which can displace family, using the trace identity. */
-    String competingMoveGoalId() {
-        return goalSelector.getAvailableGoals().stream()
-                .filter(goal -> goal.isRunning() && goal.getPriority() < FAMILY_PRIORITY && goal.getFlags().contains(Goal.Flag.MOVE))
-                .map(goal -> goal.getGoal().toString() + "@" + goal.getPriority()).findFirst().orElse(null);
+
+    boolean isIdleMoveOwner(Goal goal) {
+        return goal == idleWalk || goal == idleLook || goal == randomLook;
+    }
+
+    boolean holdsExclusiveMove() {
+        var goal = moveOwner();
+        return goal != null && !isIdleMoveOwner(goal) && (!(goal instanceof DriveGoal) || !goal.isInterruptable());
+    }
+
+    boolean holdsExclusiveControl() {
+        for (var slot : goalSelector.getAvailableGoals()) {
+            if (!slot.isRunning() || slot.getGoal() == playerLook || isIdleMoveOwner(slot.getGoal())) continue;
+            if (slot.getFlags().contains(Goal.Flag.MOVE) || slot.getFlags().contains(Goal.Flag.LOOK)) return true;
+        }
+        return false;
     }
 }

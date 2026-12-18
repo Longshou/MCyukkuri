@@ -48,6 +48,11 @@ import io.github.longshou.mcyukkuri.pet.PetStudy;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.status.LearnedFear;
 import io.github.longshou.mcyukkuri.status.Identity;
+import io.github.longshou.mcyukkuri.intent.Desire;
+import io.github.longshou.mcyukkuri.intent.ExecutorGate.Step;
+import io.github.longshou.mcyukkuri.intent.Tier;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -176,7 +181,7 @@ public final class YukkuriSocial implements MotorOwner {
     private static final int QUARREL_MEMORY = 2400;
     private UUID quarrelPeer;
     private long quarrelUntil;
-    private boolean answerScorn;
+    private boolean peerBlocked;
     private int answerDelay;
     /** Jealousy (runtime only): the stroked housemate this body means to crowd, and until when the urge lasts. */
     private static final int CROWD_URGE = 200, APOLOGY_EXPIRY = 1200;
@@ -206,7 +211,7 @@ public final class YukkuriSocial implements MotorOwner {
     }
     private YukkuriEntity crowdTarget() {
         if (crowdPeer == null) return null;
-        if (crowdUntil <= entity.level().getGameTime()) { crowdPeer = null; return null; }
+        if (crowdUntil <= entity.level().getGameTime()) return null;
         return entity.level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(OwnerAttention.CLOSE + 2),
                 peer -> peer.getUUID().equals(crowdPeer) && peer.isAlive() && !peer.inert() && entity.hasLineOfSight(peer)).stream().findFirst().orElse(null);
     }
@@ -253,7 +258,7 @@ public final class YukkuriSocial implements MotorOwner {
     private YukkuriEntity apologyTarget() {
         if (apologyPeer == null) return null;
         long now = entity.level().getGameTime();
-        if (now >= apologyAt + APOLOGY_EXPIRY) { apologyPeer = null; return null; }
+        if (now >= apologyAt + APOLOGY_EXPIRY) return null;
         if (now < apologyAt) return null;
         return entity.level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(8),
                 peer -> peer.getUUID().equals(apologyPeer) && peer.isAlive() && !peer.inert() && !peer.life().isSleeping()
@@ -267,6 +272,7 @@ public final class YukkuriSocial implements MotorOwner {
     private void rememberQuarrel(YukkuriEntity peer) {
         quarrelPeer = peer.getUUID();
         quarrelUntil = entity.level().getGameTime() + QUARREL_MEMORY;
+        entity.drive().urgent();
         GameplayLog.event(entity, "social", "quarrel recorded peer={} until={}", peer.getUUID(), quarrelUntil);
     }
     public boolean remembersQuarrelWith(YukkuriEntity peer) {
@@ -275,13 +281,11 @@ public final class YukkuriSocial implements MotorOwner {
     /** The warm one makes up: a recognised, reachable, not-feared peer of a live quarrel, still above the hostile line. */
     private YukkuriEntity quarrelToMend() {
         if (quarrelPeer == null) return null;
-        if (quarrelUntil <= entity.level().getGameTime()) { quarrelPeer = null; return null; }
+        if (quarrelUntil <= entity.level().getGameTime()) return null;
         if (!personality().temperament().is(Gate.WARM)) return null;
         var relations = YukkuriWorldData.get((ServerLevel) entity.level());
         return entity.level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(10), peer -> peer.getUUID().equals(quarrelPeer)
-                && peer.isAlive() && !peer.inert() && !peer.isPanicking() && !peer.life().isSleeping() && !peer.life().hasUrgentNeed()
-                && !peer.dailyLife().active() && !peer.social().active() && !WildEvents.reserved(peer)
-                && contactReady(peer) && WildEvents.recognizes(entity, peer) && entity.hasLineOfSight(peer)
+                && visiblePeer(peer) && contactReady(peer) && entity.life().canRecognize(peer)
                 && relations.affinity(entity.getUUID(), peer.getUUID()) > BondLevels.AFFINITY_RECONCILABLE
                 && SocialDisposition.wariness(entity, relations.relation(entity.getUUID(), peer.getUUID())) < .5
                 && !SettlementSociety.avoids(entity, peer)).stream().findFirst().orElse(null);
@@ -320,7 +324,14 @@ public final class YukkuriSocial implements MotorOwner {
     // ==== tick, save and talk ====
     public void tick() {
         entity.kindness().clock();
-        seenTools.removeIf(person -> !holdingTool(person) || person.level() != entity.level() || entity.distanceToSqr(person) > 64);
+        seenTools.removeIf(person -> person.level() != entity.level() || !person.isAlive()
+                || Senses.sees(entity, person) && !holdingTool(person));
+        if (entity.life().isSleeping()) wasSleeping = true;
+        else if (wasSleeping) {
+            wasSleeping = false;
+            long day = entity.level().getDayTime() / 24000L;
+            if (entity.level().isDay() && day != morningDay) { morningPending = true; morningDay = day; }
+        }
         if (active() && (entity.isPanicking() || urgent() || entity.isCommandPlaying())) stop();
     }
     public void save(CompoundTag tag) {
@@ -407,16 +418,96 @@ public final class YukkuriSocial implements MotorOwner {
         }
         return applied ? Talked.APPLIED : Talked.ECHOED;
     }
+    // ==== peer offers and replies ====
+    public boolean peerTask() { return task == Task.PEER || task == Task.ANSWER; }
+
+    private boolean visiblePeer(YukkuriEntity peer) {
+        return peer != entity && peer.isAlive() && !peer.inert() && !peer.isPanicking() && !peer.life().isSleeping()
+                && !attachedTo(peer) && Senses.sight(entity, peer, null) == Sight.Line.CLEAR;
+    }
+
+    private Desire peerOffer(String kind, YukkuriEntity peer, double score) {
+        return Desire.offer("social", kind, peer.getUUID(), score, entity.distanceTo(peer), Tier.ORDINARY,
+                () -> List.of(entity.blockPosition(), peer.blockPosition(), personality().lastInteraction(peer.getUUID())),
+                () -> "trust=" + personality().trust(peer.getUUID()));
+    }
+
+    /** No roll, peer writes, contact consumption or motion until this body's own executor wins. */
+    public List<Desire> peerOffers() {
+        if (peerTask()) {
+            var held = entity.drive().held();
+            return canContinue() && held != null ? List.of(held.desire()) : List.of();
+        }
+        if (active() || !entity.childhood().canLearn() || !availableForSocial() || entity.isPassenger()) return List.of();
+        var offers = new ArrayList<Desire>();
+        var apology = apologyTarget();
+        if (apology != null && visiblePeer(apology)) offers.add(peerOffer("apology", apology, 78));
+        var mend = quarrelToMend();
+        if (mend != null) offers.add(peerOffer("reconcile", mend, 50 + .25 * personality().friendliness()));
+        var crowd = crowdTarget();
+        if (crowd != null && visiblePeer(crowd)) offers.add(peerOffer("crowd", crowd, 50 + .2 * personality().attachment()));
+        boolean regular = !entity.mind().feeling().subdued() && entity.life().nutrition() >= 40;
+        var reunion = regular ? entity.moldExile().reunionPeer() : null;
+        if (reunion != null && contactReady(reunion)) offers.add(peerOffer("reunion", reunion, 54));
+        for (var peer : entity.level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(8), this::visiblePeer)) {
+            if (approachedBy(peer) && freeToAnswer(peer)) {
+                offers.add(peerOffer("answer", peer, 72 + .17 * personality().friendliness()));
+                continue;
+            }
+            if (!regular || !contactReady(peer) || remembersQuarrelWith(peer) || SettlementSociety.avoids(entity, peer)) continue;
+            if (morningPending && entity.distanceToSqr(peer) <= 36 && Bonds.careKin(entity, peer)) {
+                offers.add(peerOffer("morning", peer, 46));
+            } else if (entity.life().socialWait() <= 0 && entity.distanceToSqr(peer) <= 25 && personality().trust(peer.getUUID()) >= 0
+                    && (!Recognition.unrecognizedHatless(entity, peer) || entity.headwear().readyForHatlessContact(peer))) {
+                offers.add(peerOffer("greet", peer, 10 + 20 * personality().companionshipProbability()
+                        + .1 * personality().trust(peer.getUUID())));
+            }
+        }
+        return offers;
+    }
+
+    public boolean beginPeer(Desire offer) {
+        if (!(((ServerLevel) entity.level()).getEntity((UUID) offer.target()) instanceof YukkuriEntity peer)) return false;
+        var why = offer.intentId();
+        target = peer;
+        peerBlocked = false;
+        if (why.equals("answer")) {
+            task = Task.ANSWER;
+            elapsed = answerDelay = 0;
+            greeted = false;
+            duration = ANSWER_EXPIRY;
+            answerUntil = entity.level().getGameTime() + ANSWER_EXPIRY;
+            GameplayLog.limited(entity, "social", "noticed." + peer.getUUID(), 200, "approach noticed from={} distance={}",
+                    peer.getUUID(), entity.distanceTo(peer));
+            return true;
+        }
+        switch (why) {
+            case "apology" -> {
+                contactWaits.remove(peer.getUUID());
+                GameplayLog.event(entity, "quarrel", "apology to={} affinity={}", peer.getUUID(), personality().trust(peer.getUUID()));
+            }
+            case "crowd" -> {
+                crowdPeer = null;
+                GameplayLog.event(entity, "jealous", "attended={} step=approach distance={}", peer.getUUID(), entity.distanceTo(peer));
+            }
+            case "reconcile" -> GameplayLog.event(entity, "social", "reconcile approach peer={} affinity={}", peer.getUUID(),
+                    personality().trust(peer.getUUID()));
+            case "morning" -> morningPending = false;
+            case "greet" -> entity.life().deferSocial(240 - personality().attachment());
+        }
+        approachPeer(why.equals("greet") ? null : why);
+        return true;
+    }
+
+    public Step stepPeer() {
+        tickGoal();
+        return peerBlocked ? Step.FAILED : peerTask() ? Step.RUNNING : Step.DONE;
+    }
+
     // ==== human goal ====
     public boolean canUse() {
-        if (task == Task.ANSWER && !answerOpen()) { stop(); return false; }
+        if (peerTask() || entity.dailyLife().active()) return false;
         if (task != Task.NONE) return canContinue();
-        if (entity.life().isSleeping()) wasSleeping = true;
-        else if (wasSleeping) {
-            wasSleeping = false;
-            long day = entity.level().getDayTime() / 24000L;
-            if (entity.level().isDay() && day != morningDay) { morningPending = true; morningDay = day; }
-        }
         if (!entity.childhood().canLearn() || !availableForSocial()) return false;
         if (noticeTool()) return true;
         var returning = entity.pet().takeOwnerWelcome();
@@ -432,34 +523,9 @@ public final class YukkuriSocial implements MotorOwner {
                     returnClip.equals("joy_jump") ? "leap" : returnClip, personality().attachment(), personality().friendliness());
             return true;
         }
-        var apology = apologyTarget();
-        if (apology != null) {
-            target = apology;
-            apologyPeer = null;
-            // The pause after the crowding contact is over for an owed apology (it is the owner's word that brings it).
-            contactWaits.remove(apology.getUUID());
-            GameplayLog.event(entity, "quarrel", "apology to={} affinity={}", apology.getUUID(),
-                    YukkuriWorldData.get((ServerLevel) entity.level()).affinity(entity.getUUID(), apology.getUUID()));
-            approachPeer("apology");
-            return true;
-        }
-        var crowd = crowdTarget();
-        if (crowd != null) {
-            crowdPeer = null;
-            target = crowd;
-            GameplayLog.event(entity, "jealous", "attended={} step=approach distance={}", crowd.getUUID(), entity.distanceTo(crowd));
-            approachPeer("crowd");
-            return true;
-        }
         boolean regular = entity.life().nutrition() >= 40;
         boolean canAsk = canRequestFood();
         if (!regular && !canAsk) return false;
-        var reunion = entity.moldExile().reunionPeer();
-        if (regular && reunion != null && contactReady(reunion)) {
-            target = reunion;
-            approachPeer("reunion");
-            return true;
-        }
         if (entity.pet().lessons().practicing(Ability.GREETING)) {
             var guest = PetStudy.visitor(entity);
             if (guest != null && contactReady(guest)) {
@@ -479,43 +545,12 @@ public final class YukkuriSocial implements MotorOwner {
         var level = entity.level();
         if (canAsk && findHuman(true)) return true;
         if (!regular) return false;
-        if (morningPending) {
-            morningPending = false;
-            target = level.getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(6), peer -> peer != entity && peer.isAlive()
-                    && !peer.inert() && !peer.isPanicking() && !peer.life().isSleeping() && !peer.social().active() && Bonds.careKin(entity, peer)
-                    && !attachedTo(peer) && entity.hasLineOfSight(peer) && !SettlementSociety.avoids(entity, peer))
-                    .stream().min(Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
-            if (target != null) { approachPeer("morning"); return true; }
-        }
         if (PlayWant.wants(entity)) {
             double sight = Math.min(14, Sight.range(personality().intelligence(), true));
             var toy = level.getEntitiesOfClass(RollingToyEntity.class, entity.getBoundingBox().inflate(sight, 3, sight),
                     t -> t.isAlive() && !t.toy().isEmpty() && !t.isInWaterOrBubble() && Senses.sees(entity, t, Cue.Need.PLAY))
                     .stream().min(Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
             if (toy != null && beginPlay(toy)) return true;
-        }
-        if (entity.getRandom().nextFloat() < personality().companionshipProbability()) {
-            if (quarrelPeer != null) {
-                target = quarrelToMend();
-                // One attempt per real quarrel: asked or not, the record is spent, so a refusal cannot repeat.
-                if (target != null) {
-                    quarrelPeer = null;
-                    GameplayLog.event(entity, "social", "reconcile approach peer={} affinity={}", target.getUUID(),
-                            YukkuriWorldData.get((ServerLevel) level).affinity(entity.getUUID(), target.getUUID()));
-                    approachPeer("reconcile");
-                    return true;
-                }
-            }
-            target = level.getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(5), peer -> peer != entity && peer.isAlive()
-                    && !peer.inert() && !peer.isPanicking() && !peer.life().isSleeping() && !peer.life().hasUrgentNeed()
-                    && !peer.dailyLife().active() && !peer.social().active() && !WildEvents.reserved(peer)
-                    && !remembersQuarrelWith(peer)
-                    && contactReady(peer) && personality().trust(peer.getUUID()) >= 0
-                    && !SettlementSociety.avoids(entity,peer) && entity.hasLineOfSight(peer)
-                    && (!Recognition.unrecognizedHatless(entity, peer) || entity.headwear().readyForHatlessContact(peer)))
-                    .stream().sorted(Comparator.comparingInt((YukkuriEntity peer) -> personality().trust(peer.getUUID())).reversed()
-                            .thenComparingDouble(entity::distanceToSqr)).findFirst().orElse(null);
-            if (target != null) { approachPeer(null); return true; }
         }
         return (!canAsk || !entity.status().identity().free()) && findHuman(false);
     }
@@ -603,7 +638,7 @@ public final class YukkuriSocial implements MotorOwner {
                 || entity.isPassenger() || entity.isLeashed()) return false;
         var person = entity.level().getEntitiesOfClass(LivingEntity.class, entity.getBoundingBox().inflate(4),
                 other -> (other instanceof Player || other instanceof HumanNpc) && holdingTool(other)
-                        && !seenTools.contains(other) && entity.distanceToSqr(other) <= 16 && entity.hasLineOfSight(other))
+                        && !seenTools.contains(other) && entity.distanceToSqr(other) <= 16 && Senses.sees(entity, other))
                 .stream().min(Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
         if (person == null) return false;
         task = Task.TOOL;
@@ -646,7 +681,7 @@ public final class YukkuriSocial implements MotorOwner {
         return entity.life().nutrition() >= 40 && availableForSocial();
     }
     private boolean availableForSocial() {
-        return !WildEvents.reserved(entity) && !entity.isPanicking() && !entity.dailyLife().active() && !entity.life().isSleeping()
+        return !WildEvents.reserved(entity) && !entity.isPanicking() && !entity.life().isSleeping()
                 && !entity.life().hasUrgentNeed() && !entity.waterDistress().active() && entity.life().mealTicks() == 0
                 && !entity.isCommandPlaying() && !entity.operations().active() && !entity.groupInteraction().active() && !entity.playLife().active()
                 && entity.life().energy() >= 35 && !entity.family().active()
@@ -728,14 +763,14 @@ public final class YukkuriSocial implements MotorOwner {
         }
         return task != Task.NONE && target != null && target.isAlive() && target.level() == entity.level()
                 && !attachedTo(target)
-                && (task == Task.ACCESSORY || walkingUpToHuman() || entity.hasLineOfSight(target)) && !entity.dailyLife().active() && !entity.life().isSleeping()
-                && entity.distanceToSqr(target) < 64 && !entity.isPanicking() && !urgent()
+                && (task == Task.ACCESSORY || walkingUpToHuman() || entity.hasLineOfSight(target)) && (peerTask() || !entity.dailyLife().active()) && !entity.life().isSleeping()
+                && entity.distanceToSqr(target) < (peerTask() ? 100 : 64) && !entity.isPanicking() && !urgent()
                 && entity.life().mealTicks() == 0 && !entity.isCommandPlaying()
                 && (replyUntil > 0 ? entity.level().getGameTime() < replyUntil : elapsed < duration || holdingPeerGreeting())
                 && (!humanContact() || !entity.isPassenger() && !entity.life().hasUrgentNeed() && !entity.operations().active()
                         && !entity.waterDistress().active() && !(target instanceof Player player && player.isSpectator()))
                 && (task != Task.TOOL || holdingTool((LivingEntity) target) && availableForSocial())
-                && (task != Task.ANSWER || answerOpen() && (answerDelay > 0 || approachedBy(target)));
+                && (task != Task.ANSWER || answerOpen() && (greeted || approachedBy(target)));
     }
     // ==== tick goal ====
     public void tickGoal() {
@@ -780,14 +815,7 @@ public final class YukkuriSocial implements MotorOwner {
         entity.getLookControl().setLookAt(target, 25, 25);
         if (task == Task.COWER) { EcologyMovement.halt(entity); return; }
         if (task == Task.ANSWER) {
-            EcologyMovement.halt(entity);
-            if (target instanceof YukkuriEntity peer) turnToFace(peer);
-            if (elapsed == answerDelay && target instanceof YukkuriEntity other) {
-                if (answerScorn) Contempt.react((ServerLevel) entity.level(), entity, other);
-                else if (entity.isPassenger() || GreetingStance.clear(entity, entity.position(), other))
-                    answerGreeting(other, "greet", answerWhy);
-                else stop();
-            }
+            tickAnswer((YukkuriEntity) target);
             return;
         }
         if (task == Task.TOY && target instanceof RollingToyEntity toy) {
@@ -852,6 +880,7 @@ public final class YukkuriSocial implements MotorOwner {
         if (!greeted && task == Task.PEER && !"crowd".equals(greetWhy) && target instanceof YukkuriEntity peer && !entity.isPassenger()) {
             var arrival = GreetingStance.approach(entity, peer, 1.0, 1.5);
             if (arrival == SurfaceApproach.Result.BLOCKED) {
+                peerBlocked = true;
                 Performances.play(entity, "fear.approach_blocked", Facts.of(""));
                 stop();
             }
@@ -874,8 +903,6 @@ public final class YukkuriSocial implements MotorOwner {
             crowdContact(peer);
             return;
         }
-        if (!greeted && task == Task.PEER && target instanceof YukkuriEntity peer
-                && entity.dailyLife().nuzzleOnArrival(peer)) return;
         if (!greeted) {
             greeted = true;
             if (task == Task.PEER && target instanceof YukkuriEntity peer) {
@@ -894,37 +921,18 @@ public final class YukkuriSocial implements MotorOwner {
                         stop(); return;
                     }
                     String why = greetReason(peer, relations);
-                    if (why != null && Recognition.unrecognizedHatless(peer, entity)) peer.social().receiveGreeting(entity, true, why);
-                    else if (why != null && reconcile) {
-                        startGreeting(peer, why);
-                        // The other answers only if it does not dislike this one; otherwise it keeps its distance.
-                        boolean accepted = relations.affinity(peer.getUUID(), entity.getUUID()) >= BondLevels.AFFINITY_DISLIKED;
-                        GameplayLog.event(entity, "social", "reconcile answered peer={} accepted={} peerAffinity={}", peer.getUUID(),
-                                accepted, relations.affinity(peer.getUUID(), entity.getUUID()));
-                        if (accepted) {
-                            peer.social().receiveGreeting(entity, false, why);
-                            relations.relate(entity.getUUID(), peer.getUUID(), 2);
-                            relations.relate(peer.getUUID(), entity.getUUID(), 1);
-                            // Settle this pair's record only: the peer's record may be of some third body it has not made up with.
-                            if (entity.getUUID().equals(peer.social().quarrelPeer)) peer.social().quarrelPeer = null;
-                        } else {
-                            peer.getLookControl().setLookAt(entity, 30, 30);
-                            Performances.play(peer, "neutral.reconcile_unmade", Facts.of(""));
+                    if (why != null) {
+                        if (reconcile) {
+                            if (peer.getUUID().equals(quarrelPeer)) quarrelPeer = null;
+                            if (peer.getUUID().equals(apologyPeer)) apologyPeer = null;
                         }
-                    }
-                    else if (why != null) {
                         startGreeting(peer, why);
-                        peer.social().receiveGreeting(entity, false, why);
-                        relations.relate(entity.getUUID(), peer.getUUID(), 2);
-                        if (peer.life().canRecognize(entity) && relations.affinity(peer.getUUID(), entity.getUUID()) >= BondLevels.AFFINITY_NEUTRAL)
-                            relations.relate(peer.getUUID(), entity.getUUID(), 1);
+                        duration = elapsed + ANSWER_BASE + ANSWER_SPREAD + ANSWER_HOLD;
+                        if (!reconcile) relations.relate(entity.getUUID(), peer.getUUID(), 2);
                     }
                     else if (!BadgeSocial.greeting(entity, peer)) {
                         entity.showReaction(peerGreetingFace(peer), bond.closeness() >= BondLevels.AFFINITY_CLOSE ? "known_peer" : "peer", FaceRules.Tier.MEDIUM);
                         relations.relate(entity.getUUID(), peer.getUUID(), 2);
-                        // A greeting is met by the other party: otherwise bonds only grow one way and mutual affinity for nuzzling stalls.
-                        if (peer.life().canRecognize(entity) && relations.affinity(peer.getUUID(), entity.getUUID()) >= BondLevels.AFFINITY_NEUTRAL)
-                            relations.relate(peer.getUUID(), entity.getUUID(), 1);
                     }
 
                 } else if (Recognition.junkCovered(peer)) {
@@ -1176,7 +1184,7 @@ public final class YukkuriSocial implements MotorOwner {
     private String greetReason(YukkuriEntity peer, YukkuriWorldData relations) {
         String reason = greetingDue(peer, relations);
         noteContact(peer);
-        greetWhy = null;
+        greetWhy = reason;
         return reason;
     }
     private String greetingDue(YukkuriEntity peer, YukkuriWorldData relations) {
@@ -1233,8 +1241,6 @@ public final class YukkuriSocial implements MotorOwner {
     private void approachPeer(String why) {
         task = Task.PEER; duration = CONTACT_APPROACH; elapsed = 0; greeted = false; greetWhy = why;
         choosePeerApproach(target);
-        // A crowding body is not greeting: the one it crowds has no greeting to answer.
-        if (!retreat && !"crowd".equals(why) && target instanceof YukkuriEntity peer) peer.social().noticeApproach(entity);
     }
     /**
      * One motor turn of the whole body toward the peer it answers: the look control only tilts the head, so a reply from a body
@@ -1250,10 +1256,13 @@ public final class YukkuriSocial implements MotorOwner {
         entity.motor().run(this, new Face(yaw));
         return false;
     }
-    /** The greeter is still walking up to this one, not yet arrived. */
+    /** Only a visible approach or greeting actually directed here is an invitation. */
     private boolean approachedBy(Entity other) {
-        return other instanceof YukkuriEntity greeter && greeter.social().task == Task.PEER && greeter.social().target == entity
-                && !greeter.social().greeted && !greeter.social().retreat;
+        if (!(other instanceof YukkuriEntity peer) || !visiblePeer(peer)) return false;
+        var sender = peer.social();
+        return sender.task == Task.PEER && sender.target == entity && !sender.retreat && !"crowd".equals(sender.greetWhy)
+                && (!sender.greeted || sender.greetWhy != null && sender.greeting()
+                        && lastContact.getOrDefault(peer.getUUID(), Long.MIN_VALUE) < sender.greetStart());
     }
     private boolean freeToAnswer(YukkuriEntity from) {
         return !entity.level().isClientSide && entity.isAlive() && !entity.inert() && !entity.life().isSleeping() && !entity.isPanicking()
@@ -1261,30 +1270,43 @@ public final class YukkuriSocial implements MotorOwner {
                 && !entity.groupInteraction().active() && !entity.playLife().active() && !entity.family().laboring()
                 && !attachedTo(from) && entity.hasLineOfSight(from);
     }
-    /**
-     * A free peer that sees another walk up to it stops where it is and watches it come, instead of wandering off before
-     * the greeting (project design). Its own leisure and errands win: only an idle one with no session notices. The watch is
-     * the answer task before its greeting, and ends as soon as the walker arrives, turns away or gives up.
-     */
-    private void noticeApproach(YukkuriEntity from) {
-        if (task != Task.NONE || !entity.childhood().canLearn() || !freeForSocial() || !entity.life().activity().equals(Behaviors.IDLE) || !freeToAnswer(from)) return;
-        task = Task.ANSWER; target = from; elapsed = 0; greeted = false; answerScorn = false; answerWhy = null; answerDelay = 0;
-        duration = ANSWER_EXPIRY; answerUntil = entity.level().getGameTime() + ANSWER_EXPIRY;
-        GameplayLog.limited(entity, "social", "noticed." + from.getUUID(), 200, "approach noticed from={} distance={}", () -> new Object[]{
-                    from.getUUID(), Math.round(entity.distanceTo(from) * 10) / 10.0});
-    }
-    /** A greeted peer turns to the greeter and answers about a second later, from its own social goal; hatless greeters get scorn instead. */
-    public boolean receiveGreeting(YukkuriEntity from, boolean scorn, String why) {
-        if (task != Task.NONE && !(task == Task.ANSWER && target == from) || !freeToAnswer(from)) return false;
-        if (entity.dailyLife().active()) {
-            if (scorn) Contempt.react((ServerLevel) entity.level(), entity, from);
-            else answerGreeting(from, "nod", why);
-            return true;
+    /** A receiver owns its watch, timing, recognition and answer. The sender can walk away before contact. */
+    private void tickAnswer(YukkuriEntity peer) {
+        SurfaceApproach.halt(entity);
+        boolean facing = turnToFace(peer);
+        if (!greeted) {
+            var sender = peer.social();
+            if (!sender.greeted || !sender.greeting() || sender.greetWhy == null) return;
+            greeted = true;
+            answerWhy = sender.greetWhy;
+            answerDelay = elapsed + ANSWER_BASE + entity.getRandom().nextInt(ANSWER_SPREAD);
+            duration = answerDelay + ANSWER_HOLD;
+            answerUntil = entity.level().getGameTime() + ANSWER_EXPIRY;
         }
-        task = Task.ANSWER; target = from; elapsed = 0; greeted = true; answerScorn = scorn; answerWhy = why;
-        answerDelay = ANSWER_BASE + entity.getRandom().nextInt(ANSWER_SPREAD); duration = answerDelay + ANSWER_HOLD;
-        answerUntil = entity.level().getGameTime() + ANSWER_EXPIRY;
-        return true;
+        if (answerDelay == 0 || elapsed < answerDelay || !facing) return;
+        if (!freeToAnswer(peer) || !peer.social().peerTask() || peer.social().target != entity
+                || !GreetingStance.inReach(entity, peer, 1.5)) { stop(); return; }
+        answerDelay = 0;
+        if (Recognition.unrecognizedHatless(entity, peer)) {
+            Contempt.react((ServerLevel) entity.level(), entity, peer);
+            return;
+        }
+        var relations = YukkuriWorldData.get((ServerLevel)entity.level());
+        int affinity = relations.affinity(entity.getUUID(), peer.getUUID());
+        boolean reconcile = "reconcile".equals(answerWhy) || "apology".equals(answerWhy);
+        if (reconcile) {
+            boolean accepted = entity.life().canRecognize(peer) && affinity >= BondLevels.AFFINITY_DISLIKED;
+            GameplayLog.event(entity, "social", "reconcile answered peer={} accepted={} peerAffinity={}", peer.getUUID(), accepted, affinity);
+            if (peer.getUUID().equals(quarrelPeer)) quarrelPeer = null;
+            if (!accepted) {
+                Performances.play(entity, "neutral.reconcile_unmade", Facts.of(""));
+                return;
+            }
+            relations.relate(peer.getUUID(), entity.getUUID(), 2);
+        }
+        answerGreeting(peer, "greet", answerWhy);
+        if (reconcile || entity.life().canRecognize(peer) && affinity >= BondLevels.AFFINITY_NEUTRAL)
+            relations.relate(entity.getUUID(), peer.getUUID(), 1);
     }
     private boolean urgent() {
         return entity.life().nutrition() < 15 || entity.life().energy() < 15 || entity.isInWaterOrBubble()&&!ownsBodyInWater()
@@ -1418,6 +1440,7 @@ public final class YukkuriSocial implements MotorOwner {
     }
     // ==== stop ====
     public void stop() {
+        boolean ownsRoute = active() && (!peerTask() || entity.moveOwner() == entity.drive().activeGoal());
         entity.motor().cancel(this,"social_stop");
         // The goal's own end reaches here once the approach time is spent: a crowder that never got to its housemate sulks in view.
         if (task == Task.PEER && "crowd".equals(greetWhy) && !greeted && !retreat && target != null && elapsed >= duration) crowdGaveUp("time_spent");
@@ -1444,6 +1467,6 @@ public final class YukkuriSocial implements MotorOwner {
         welcomePhase = ContactPhase.APPROACH;
         toyPushWait = toyUnreachable = toyOutOfSight = 0;
         triedStands.clear();
-        entity.getNavigation().stop();
+        if (entity.moveOwner() != null && ownsRoute) entity.getNavigation().stop();
     }
 }

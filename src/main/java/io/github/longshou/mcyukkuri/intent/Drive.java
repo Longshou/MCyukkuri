@@ -13,7 +13,7 @@ import net.minecraft.world.phys.Vec3;
  * execution via {@link Chooser}: admission commits nothing, a held choice is weighed before its executor steps (never mid-stretch), and
  * an EXHAUSTED/LOST outcome refuses that keyed choice on the facts read at failure until they change.
  */
-public final class Drive {
+public final class Drive implements ExecutorGate.Port<Drive.Executor> {
     /** One executor Goal competing in the body's chooser. */
     public interface Executor {
         /** The Goal registered in vanilla's GoalSelector. */
@@ -166,7 +166,7 @@ public final class Drive {
 
     // ---- helpers
 
-    private boolean motorBusy() {
+    public boolean motorBusy() {
         var action = body.motor().current();
         return action != null && !action.interruptible();
     }
@@ -182,5 +182,5 @@ public final class Drive {
     /** {@code [a:72, b@id:95!urgent, ...]}: the top three admissible offers. */
     private static String describe(List<Chooser.Offer<Executor>> list) { return Chooser.formatTop(list); }
 
-    private long now() { return body.level().getGameTime(); }
+    public long now() { return body.level().getGameTime(); }
 }

@@ -11,6 +11,9 @@ import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.family.FamilyLife;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
 import io.github.longshou.mcyukkuri.life.CombatCourage;
+import io.github.longshou.mcyukkuri.life.SurfaceApproach;
+import io.github.longshou.mcyukkuri.perception.Senses;
+import net.minecraft.world.phys.Vec3;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import java.util.EnumSet;
 import java.util.UUID;
@@ -233,6 +236,7 @@ public final class MyonLife {
         private static final int REACH = 12, GIVE_UP = 400;
         private BlockPos stand, branch;
         private int ticks;
+        private boolean blocked;
         StickGoal() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
         private boolean ready() { return myon() && !kanroken && free() && !entity.life().hasUrgentNeed() && !entity.isInWaterOrBubble() && entity.onGround(); }
         @Override public boolean canUse() {
@@ -240,15 +244,15 @@ public final class MyonLife {
             searchCooldown = STICK_SEARCH;
             return findBranch();
         }
-        @Override public boolean canContinueToUse() { return pulling == 0 && ready() && ticks < GIVE_UP; }
+        @Override public boolean canContinueToUse() { return !blocked && pulling == 0 && ready() && ticks < GIVE_UP; }
         @Override public boolean requiresUpdateEveryTick() { return true; }
-        @Override public void start() { ticks = 0; entity.life().travel(stand, .9); }
+        @Override public void start() { ticks = 0; blocked = false; }
         @Override public void tick() {
-            if (pulling > 0) return;
+            if (pulling > 0 || blocked) return;
             ticks++;
             double dx = stand.getX() + .5 - entity.getX(), dz = stand.getZ() + .5 - entity.getZ();
             if (dx * dx + dz * dz > .25) {
-                if (ticks % 10 == 0) entity.life().travel(stand, .9);
+                blocked = SurfaceApproach.walkResult(entity, Vec3.atBottomCenterOf(stand), null, .9) == SurfaceApproach.Result.BLOCKED;
                 return;
             }
             entity.getNavigation().stop();
@@ -256,7 +260,7 @@ public final class MyonLife {
             pulling = 1;
             GameplayLog.event(entity, "myon", "twig pull at={} branch={}", stand, branch);
         }
-        @Override public void stop() { entity.getNavigation().stop(); stand = null; branch = null; }
+        @Override public void stop() { SurfaceApproach.halt(entity); stand = null; branch = null; }
         /** The nearest leaf or log with a free, supported cell beside it at a height the Myon can pull at, and a way there. */
         private boolean findBranch() {
             var level = entity.level();
@@ -283,7 +287,11 @@ public final class MyonLife {
     /** Walk at the remembered foe and strike; ends when the foe is gone, the memory fades or courage fails. */
     private final class FightGoal extends Goal {
         FightGoal() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
-        @Override public boolean canUse() { return myon() && fighting() && brave() && foeEntity() != null && !entity.inert(); }
+        @Override public boolean canUse() {
+            if (!myon() || !fighting() || !brave() || entity.inert()) return false;
+            var target = foeEntity();
+            return target != null && Senses.sees(entity, target);
+        }
         @Override public boolean canContinueToUse() { return canUse(); }
         @Override public boolean requiresUpdateEveryTick() { return true; }
         @Override public void start() { GameplayLog.event(entity,"myon","fight goal started; foe={} health={}",foe,entity.getHealth()); }
@@ -293,7 +301,12 @@ public final class MyonLife {
             entity.getLookControl().setLookAt(target, 30, 30);
             double reach = strikeReach(target);
             if (entity.distanceToSqr(target) > reach * reach || !entity.hasLineOfSight(target)) {
-                if (entity.tickCount % 10 == 0) entity.getNavigation().moveTo(target, 1.5);
+                if (!Senses.sees(entity, target)) return;
+                var stand = SurfaceApproach.beside(entity, target, reach - SurfaceApproach.ARRIVAL, reach, reach);
+                if (stand == null || SurfaceApproach.walkToContact(entity, stand, target, 1.5) == SurfaceApproach.Result.BLOCKED) {
+                    GameplayLog.event(entity, "myon", "fight ended foe={} reason=no_approach", foe);
+                    foeTicks = 0;
+                }
             } else { entity.getNavigation().stop(); strike(target); }
         }
         @Override public void stop() {

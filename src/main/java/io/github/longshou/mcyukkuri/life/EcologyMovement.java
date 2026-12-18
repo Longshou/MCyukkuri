@@ -18,11 +18,6 @@ public final class EcologyMovement {
         return !actor.isPassenger() && actor.life().reachable(target, false);
     }
 
-    /** A true result means a physical route was accepted, never that the destination was reached. */
-    public static boolean navigate(YukkuriEntity actor, Vec3 destination, double speed) {
-        return !actor.isPassenger() && actor.life().navigate(BlockPos.containing(destination), speed, false);
-    }
-
     /** Supported final approach; contact remains the caller's existing geometric test. */
     public static boolean approach(YukkuriEntity actor, Entity target, double speed) {
         return approachResult(actor, target, speed) == SurfaceApproach.Result.ARRIVED;
@@ -37,14 +32,7 @@ public final class EcologyMovement {
             SurfaceApproach.halt(actor);
             return SurfaceApproach.Result.BLOCKED;
         }
-        var result = SurfaceApproach.walkResult(actor, at, target instanceof YukkuriEntity ? target : null, speed);
-        if (result == SurfaceApproach.Result.BLOCKED) {
-            var why = SurfaceApproach.why(actor, at);
-            // The stand search can still pick a different approach when the last step's retry gate opens.
-            if ("last_step_blocked".equals(why) || "last_segment_blocked".equals(why))
-                return SurfaceApproach.Result.WAITING;
-        }
-        return result;
+        return SurfaceApproach.walkResult(actor, at, target instanceof YukkuriEntity ? target : null, speed);
     }
 
     public static void halt(YukkuriEntity actor) {

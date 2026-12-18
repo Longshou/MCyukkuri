@@ -2272,8 +2272,11 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public WildLookAroundGoal wildLook() { return goals == null ? null : goals.wildLook(); }
     /** Actual selector entries only; observing never starts or probes a Goal. */
     public List<String> runningGoalIds() { return goals.runningGoalIds(); }
-    public boolean canJoinDeparture() { return goals.canJoinDeparture(); }
-    public String competingMoveGoalId() { return goals.competingMoveGoalId(); }
+    /** The actual running Goal owning MOVE right now, or null (exact identity, never a trace string or priority cutoff). */
+    public Goal moveOwner() { return goals.moveOwner(); }
+    public boolean isIdleMoveOwner(Goal goal) { return goals.isIdleMoveOwner(goal); }
+    public boolean holdsExclusiveMove() { return goals.holdsExclusiveMove(); }
+    public boolean holdsExclusiveControl() { return goals.holdsExclusiveControl(); }
     private YukkuriSync sync() {
         if (sync == null) sync = new YukkuriSync(this);
         return sync;

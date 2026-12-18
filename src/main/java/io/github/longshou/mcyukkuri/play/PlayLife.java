@@ -212,12 +212,7 @@ public final class PlayLife {
 
     private boolean giveUpActive(BlockPos pos) {
         Skip s = gaveUp.get(pos);
-        if (s == null) return false;
-        if (entity.dailyLife().boredom() > s.boredom() + 10) {
-            gaveUp.remove(pos);
-            return false;
-        }
-        return true;
+        return s != null && entity.dailyLife().boredom() <= s.boredom() + 10;
     }
 
     private boolean giveUpHeld(BlockPos pos) {
@@ -239,15 +234,14 @@ public final class PlayLife {
 
     private boolean skipped(Map<BlockPos, Integer> map, BlockPos pos) {
         Integer at = map.get(pos);
-        if (at == null) return false;
-        if (entity.dailyLife().boredom() > at + 10) {
-            map.remove(pos);
-            return false;
-        }
-        return true;
+        return at != null && entity.dailyLife().boredom() <= at + 10;
     }
 
     public void clock() {
+        // Expire these facts once, independently of how many executors compare the same facility.
+        if (!gaveUp.isEmpty()) gaveUp.values().removeIf(skip -> entity.dailyLife().boredom() > skip.boredom() + 10);
+        if (!refusedAt.isEmpty()) refusedAt.values().removeIf(at -> entity.dailyLife().boredom() > at + 10);
+        if (wonStation != null && wonStation() == null) wonStation = null;
         if (cooldown > 0) cooldown--;
         if (scanWait > 0) scanWait--;
         if (active()) {
@@ -428,7 +422,6 @@ public final class PlayLife {
         if (StationWin.carries(entity.level().getGameTime(), wonUntil, present, present && PlayWant.wants(entity, wonStation), skipped)) {
             return wonStation;
         }
-        wonStation = null;
         return null;
     }
 

@@ -21,18 +21,28 @@ public final class GreetingStance {
         return front(actor) + front(peer);
     }
 
+    public static boolean inReach(YukkuriEntity actor, YukkuriEntity peer, double height) {
+        Vec3 offset = actor.position().subtract(peer.position());
+        return actor.onGround() && Math.abs(offset.y) <= height && clear(actor, actor.position(), peer)
+                && offset.length() <= Math.max(ENCOUNTER, Math.hypot(standDistance(actor, peer) + SurfaceApproach.ARRIVAL, offset.y));
+    }
+
+    private static double standDistance(YukkuriEntity actor, YukkuriEntity peer) {
+        Vec3 offset = actor.position().subtract(peer.position());
+        double flat = offset.horizontalDistance();
+        double radius = (actor.getBbWidth() + peer.getBbWidth()) * .5 + SurfaceApproach.ARRIVAL;
+        double square = flat == 0 ? radius : radius * flat / Math.max(Math.abs(offset.x), Math.abs(offset.z));
+        return Math.max(square, visualDistance(actor, peer)) + SurfaceApproach.ARRIVAL;
+    }
+
     /** Keep a clear nearby stand, or walk to one around the peer using the ordinary surface approach. */
     public static SurfaceApproach.Result approach(YukkuriEntity actor, YukkuriEntity peer, double speed, double height) {
         if (!actor.onGround()) return SurfaceApproach.Result.WAITING;
         Vec3 offset = actor.position().subtract(peer.position());
         double flat = offset.horizontalDistance();
-        double radius = (actor.getBbWidth() + peer.getBbWidth()) * .5 + SurfaceApproach.ARRIVAL;
-        double square = flat == 0 ? radius : radius * flat / Math.max(Math.abs(offset.x), Math.abs(offset.z));
-        double stand = Math.max(square, visualDistance(actor, peer)) + SurfaceApproach.ARRIVAL;
+        double stand = standDistance(actor, peer);
         boolean clear = clear(actor, actor.position(), peer);
-        if (Math.abs(offset.y) <= height
-                && offset.length() <= Math.max(ENCOUNTER, Math.hypot(stand + SurfaceApproach.ARRIVAL, offset.y))
-                && clear) {
+        if (inReach(actor, peer, height)) {
             SurfaceApproach.halt(actor);
             return SurfaceApproach.Result.ARRIVED;
         }

@@ -1614,12 +1614,12 @@ public final class FamilyLife {
             boolean comeback=target!=null,declined=false;
             if(target==null)target=level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(3),other->
                     SettlementSeasons.mayCourt(entity)&&entity.getUUID().compareTo(other.getUUID())<0
-                            &&other.family().task()==Task.NONE&&other.competingMoveGoalId()==null&&!data.busyParent(other.getUUID())&&courtship.mayStart(other)&&canReproduceWith(other))
+                            &&other.family().task()==Task.NONE&&!other.holdsExclusiveMove()&&!data.busyParent(other.getUUID())&&courtship.mayStart(other)&&canReproduceWith(other))
                     .stream().findFirst().orElse(null);
             // Nobody free will have him: an adult whose partner still stands is courted anyway, and answers with her back.
             if(target==null) {
                 target=level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(3),other->
-                    other.family().task()==Task.NONE&&other.competingMoveGoalId()==null&&!data.busyParent(other.getUUID())&&courtship.refusedPairing(other))
+                    other.family().task()==Task.NONE&&!other.holdsExclusiveMove()&&!data.busyParent(other.getUUID())&&courtship.refusedPairing(other))
                     .stream().findFirst().orElse(null);
                 declined=target!=null;
             }
@@ -1701,6 +1701,7 @@ public final class FamilyLife {
     }
 
     /** Basic goals check the duty before their selector priority can keep FamilyGoal from starting. */
+    public boolean homeWatchDue() { return watch.due(); }
     public boolean claimHomeWatch() { return watch.start(); }
 
     private boolean owesFamilyDuty() { return entity.duty().holds(Kind.WATCH) || entity.duty().holds(Kind.SEARCH); }

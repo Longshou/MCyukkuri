@@ -20,6 +20,7 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.Vec3;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
@@ -43,8 +44,8 @@ final class Courtship {
     private UUID arranged, initiatingRuleOwner, receivingRuleOwner;
     /** This round is the refusal he came to hear; this round is his walk back to a partner another goal took from him. */
     private boolean declinedRound, returning;
-    /** One failed attempt's real geometry and, only for a MOVE interruption, its named blocker. Not saved. */
-    private record FailedCourt(UUID peer, BlockPos from, BlockPos to, boolean heat, boolean ready, String receiverGoal) {}
+    /** One failed attempt's real geometry and, only for a MOVE interruption, its actual blocking Goal instance. Not saved. */
+    private record FailedCourt(UUID peer, BlockPos from, BlockPos to, boolean heat, boolean ready, Goal receiverBlocker) {}
     private FailedCourt failed;
     private UUID askedUntilBy;
     private long askedUntil;
@@ -73,29 +74,33 @@ final class Courtship {
         initiatingRuleOwner=receivingRuleOwner=null;
     }
 
-    private FailedCourt failure(YukkuriEntity peer,String goal) {
+    private FailedCourt failure(YukkuriEntity peer, Goal blocker) {
         return new FailedCourt(peer.getUUID(),o.entity().blockPosition(),peer.blockPosition(),
-                o.inBreedingPeriod()&&peer.family().inBreedingPeriod(),ready()&&peer.family().ready(),goal);
+                o.inBreedingPeriod()&&peer.family().inBreedingPeriod(),ready()&&peer.family().ready(),blocker);
     }
 
     /** A failed court at unchanged geometry is not reopened by the selector's ordinary wait expiring. */
     boolean mayStart(YukkuriEntity peer) {
         return failed==null||!failed.peer().equals(peer.getUUID())
-                ||failed.receiverGoal()==null&&(failed.heat()!=(o.inBreedingPeriod()&&peer.family().inBreedingPeriod())
+                ||failed.receiverBlocker()==null&&(failed.heat()!=(o.inBreedingPeriod()&&peer.family().inBreedingPeriod())
                         ||failed.ready()!=(ready()&&peer.family().ready())
                         ||!failed.from().equals(o.entity().blockPosition())||!failed.to().equals(peer.blockPosition()));
     }
 
-    /** Only a receiver which was participating and actually lost MOVE can earn the one return. */
+    /** Only a receiver which was participating and actually lost MOVE, or is held by exclusive control, interrupts the round. */
     boolean receiverInterrupted() {
         if(declinedRound||o.target()==null||!o.target().isAlive())return false;
         var peer=o.target();
-        if(peer.family().courting(o.entity()) && peer.pet().conscience().trystWith(o.entity()))return false;
-        var goal=peer.competingMoveGoalId();
-        if(goal==null)return false;
+        if(peer.family().courting(o.entity()))return false;
+        var blocker=peer.moveOwner();
+        if(courtNearTicks==0) {
+            if(!peer.holdsExclusiveMove())return false;
+        } else {
+            if(blocker==null||peer.isIdleMoveOwner(blocker))return false;
+        }
         if(courtNearTicks>0&&o.inBreedingPeriod()&&peer.family().inBreedingPeriod()) {
-            failed=failure(peer,goal);
-            GameplayLog.event(o.entity(),"family","courtship interrupted partner={} receiverGoal={} nearTicks={}",peer.getUUID(),goal,courtNearTicks);
+            failed=failure(peer,blocker);
+            GameplayLog.event(o.entity(),"family","courtship interrupted partner={} receiverGoal={} nearTicks={}",peer.getUUID(),blocker,courtNearTicks);
         }
         courtStopped("receiver_move_taken");return true;
     }
@@ -185,7 +190,7 @@ final class Courtship {
         return "phase="+(courtStart<0?"idle":courtContactTicks>0?"contact":courtNearTicks<=COURT_ACCEPT_TICKS?"accept":"align")
                 +" nearTicks="+courtNearTicks+" contactTicks="+courtContactTicks+" requiredTicks="+requiredTicks()
                 +" mother="+(courtStart<0?"pending":initiatorMother?"initiator":"receiver")+" pathFailures="+courtPathFailures
-                +" returning="+returning+" failedPeer="+(failed==null?null:failed.peer())+" receiverGoal="+(failed==null?null:failed.receiverGoal());
+                +" returning="+returning+" failedPeer="+(failed==null?null:failed.peer())+" receiverGoal="+(failed==null?null:failed.receiverBlocker());
     }
 
     void resetCourtProgress(){courtNearTicks=courtContactTicks=courtLoopTicks=0;courtStart=courtContactStart=-1;}
@@ -284,7 +289,7 @@ final class Courtship {
     private boolean pairingAllowed(YukkuriEntity other,boolean declined) {
         boolean arr=other.getUUID().equals(arranged)||o.entity().getUUID().equals(other.family().arrangedMate());
         boolean tryst=o.entity().pet().conscience().trystWith(other);
-        if(other==o.entity()||!arr&&(o.entity().dailyLife().active()||other.dailyLife().active())||o.entity().level()!=other.level()||!ready(!arr&&!tryst)||!other.family().ready(!arr&&!tryst)
+        if(other==o.entity()||!arr&&(o.entity().dailyLife().inPairContact()||other.dailyLife().inPairContact())||o.entity().level()!=other.level()||!ready(!arr&&!tryst)||!other.family().ready(!arr&&!tryst)
                 ||o.entity().profile().houseBody()!=other.profile().houseBody()||o.entity().profile().dangerToYukkuri()!=other.profile().dangerToYukkuri()||!arr
                         &&(!o.entity().life().canRecognize(other)||!other.life().canRecognize(o.entity())))return false;
         if(!FamilyData.get(o.level()).canPair(o.entity(),other,true,declined))return false;
@@ -525,23 +530,23 @@ final class Courtship {
         return o.target()!=null&&o.target().family().target()==o.entity()&&askingForRefusal(o.target());
     }
 
-    /** The partner whose own work cut the last round short, once she is free, in reach, courtable again and both still in heat. */
+    /** The partner whose own work cut the last round short, once that blocking Goal has released and she is free, in reach and courtable again. */
     YukkuriEntity comeback() {
-        if(failed==null||failed.receiverGoal()==null)return null;
+        if(failed==null||failed.receiverBlocker()==null)return null;
         var mate=o.level().getEntity(failed.peer());
         if(!(mate instanceof YukkuriEntity peer)||!peer.isAlive())return null;
         if(!o.inBreedingPeriod()||!peer.family().inBreedingPeriod()) {
             consumeComeback();return null;
         }
-        return !peer.runningGoalIds().contains(failed.receiverGoal())&&peer.competingMoveGoalId()==null
+        return peer.moveOwner()!=failed.receiverBlocker()&&!peer.holdsExclusiveMove()
                 &&peer.family().task()==Task.NONE&&inComebackRange(peer)&&pairingAllowed(peer)?peer:null;
     }
 
     /** Consumed before the new round's permission roll, including a denied roll. */
     String consumeComeback() {
-        var goal=failed.receiverGoal();
+        var goal=failed.receiverBlocker();
         failed=new FailedCourt(failed.peer(),failed.from(),failed.to(),failed.heat(),failed.ready(),null);
-        return goal;
+        return goal==null?null:goal.toString();
     }
 
     /** All initiator entries share one start after allowCourt; receiver entries join that existing round. */
@@ -565,7 +570,7 @@ final class Courtship {
                     reason,peer==null?null:peer.getUUID(),courtNearTicks,courtContactTicks,requiredTicks(),courtPathFailures,
                     peer==null?null:Math.round(o.entity().distanceTo(peer)*100)/100.0,
                     mother==null?null:Math.round(Math.sqrt(father.distanceToSqr(rearStand(mother,father)))*100)/100.0,
-                    father==null?null:father.getNavigation().isDone(),peer==null?null:peer.competingMoveGoalId()});
+                    father==null?null:father.getNavigation().isDone(),peer==null?null:peer.moveOwner()});
     }
 
     void tickReceiver() {

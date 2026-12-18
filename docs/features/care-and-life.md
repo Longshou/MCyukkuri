@@ -45,6 +45,8 @@
 - 配置：`mcyukkuri-server.toml`（`life.hungerInterval` 240、`energyInterval` 160、`hygieneInterval` 300、`wetDamageThreshold` 100、`discovery.naturalSpawns` true、`localSpawnCap` 8、`debug.entitySaveViews` false）；`mcyukkuri-family.toml`（`gestationTicks` 6000、`reproductionRecoveryTicks` 12000、`eggIncubationTicks` 4000、`houseArrivalTicks` 600、`localPopulationCap` 16、`naturalPairing` true、`aging`、`offspringSizeInfluence` 0.70）；`mcyukkuri-human-world.toml`。
 ## 日常生态
 
+- 每只油库里按自己的体力、性格、关系和眼前环境，在休闲、问候、和好、帮助同伴、有目的地的出行和水上活动之间选择。只有选中且实际取得行动机会才会发出邀请、决定是否答应或开始走路。无目的闲逛与环顾排在这些活动之后。唱歌、做操和赴约途中都能让位给已接受的命令，贴身蹭时才同步双方的动作。求和须当面得到对方回应，陪伴须双方停下并面对面接触才生效。
+
 演出符号（项目设计）：短促符号显示在头顶上方，随身体大小缩放；16 格内以正常与淡色透视通道绘制，屋顶遮挡时仍能看见淡色符号，不寻找空位或避开其他个体。符号仅在演出第一轮每步开始后最多两秒显示，循环动作不会把它变成常驻标记。
 
 - `DailyLife` 维护亲昵需求、无聊与活动冷却，只按加载清醒时间增长。擦脸会话占用两个真实个体，需亲缘或双向好感≥10；途中任何一方受伤、收容、离开即释放，不补发收益。歌曲 8 秒、体操 14 秒，幼体体操后 1200 tick 排便缓解（本模组设计）。

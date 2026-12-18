@@ -254,14 +254,10 @@ public final class SubspeciesLife {
         // Do not interrupt an ordinary short action merely to redraw the body.
         if(!safeForDeibuChange()){deibuRetryAt=now+20;return;}
         deibuCheckedAt=entity.blockPosition().immutable();deibuSpaceSignature=signature;deibuSpaceAttempts++;deibuRetryAt=now+100;
-        BlockPos stand=nearbyExpansionStand();if(stand==null){
+        if(!expandedSpaceAt(entity.position()) || !entity.life().dryStand(entity.blockPosition())) {
             GameplayLog.limited(entity, "growth", "deibu.space", 1200, "deibu waiting reason=no_expansion_space attempts={}", deibuSpaceAttempts);
             return;
         }
-        if(entity.distanceToSqr(Vec3.atBottomCenterOf(stand))>.36) {
-            entity.life().navigate(stand,.9,false);return;
-        }
-        if(!expandedSpaceAt(entity.position()))return;
         applyDeibu();
     }
     private boolean safeForDeibuChange() {
@@ -271,8 +267,9 @@ public final class SubspeciesLife {
                 &&!entity.social().active()&&!entity.dailyLife().active()&&!entity.playLife().active()&&!entity.house().active()&&!entity.habitat().active()
                 &&!entity.pet().busy()&&!entity.predator().active()&&!WildEvents.reserved(entity);
     }
-    private BlockPos nearbyExpansionStand() {
-        if(expandedSpaceAt(entity.position())&&entity.life().dryStand(entity.blockPosition()))return entity.blockPosition();
+    /** The growth clock changes size only. Finding and crossing to a supported site belongs to the chooser. */
+    public BlockPos expansionDestination() {
+        if(!deibuPending || !safeForDeibuChange() || expandedSpaceAt(entity.position())) return null;
         BlockPos origin=entity.blockPosition();BlockPos best=null;
         for(var candidate:BlockPos.betweenClosed(origin.offset(-3,-1,-3),origin.offset(3,1,3))) {
             if(!entity.level().hasChunkAt(candidate)||!entity.life().dryStand(candidate)||!entity.life().reachable(candidate,false)
@@ -287,7 +284,7 @@ public final class SubspeciesLife {
         return entity.level().getWorldBorder().isWithinBounds(box)&&entity.level().noCollision(entity,box)&&!entity.level().containsAnyLiquid(box)
                 &&entity.level().getEntities(entity,box,e->e.isAlive()&&!e.isSpectator()).isEmpty();
     }
-    private long nearbySpaceSignature() {
+    public long nearbySpaceSignature() {
         BlockPos origin=entity.blockPosition();long result=origin.asLong();
         result=31*result+Double.doubleToLongBits(entity.getX());
         result=31*result+Double.doubleToLongBits(entity.getY());
