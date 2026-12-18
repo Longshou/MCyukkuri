@@ -14,8 +14,8 @@ public final class WashProgression {
     /** Hygiene restored by each wipe (4 wipes clean a filthy body from 0 to 100 while stepping grime 3 -> 0). */
     public static final float HYGIENE_PER_WIPE = 25f;
 
-    public static final double FLINCH_ONE_LO = 0.24, FLINCH_ONE_HI = 0.34;
-    public static final double FLINCH_TWO_LO = 0.50, FLINCH_TWO_HI = 0.62;
+    public static final double FLINCH_ONE_LO = 0.22, FLINCH_ONE_HI = 0.30;
+    public static final double FLINCH_TWO_LO = 0.44, FLINCH_TWO_HI = 0.50;
     public static final double BIG_CHEER_COCKY_LO = 0.28, BIG_CHEER_COCKY_HI = 0.40;
     public static final double BIG_CHEER_BOLD_LO = 50.0, BIG_CHEER_BOLD_HI = 64.0;
     public static final double BIG_CHEER_ATT_LO = 45.0, BIG_CHEER_ATT_HI = 58.0;

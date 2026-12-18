@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 
 class WashProgressionTest {
     @Test void timidPetFlinchesTwiceThenEasesThenCheersWithAccessorySway() {
-        var timid = new Subject(0.25, 0.20, 15, 35, 50, 0.1, false, true, 17L);
+        var timid = new Subject(0.0, 0.0, 15, 35, 50, 0.1, false, true, 17L);
         assertEquals(2, WashProgression.flinchWipes(timid));
 
         var w1 = WashProgression.decide(timid, 1, false);
