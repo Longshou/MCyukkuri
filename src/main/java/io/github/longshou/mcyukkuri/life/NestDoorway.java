@@ -29,10 +29,23 @@ import java.util.function.Predicate;
 public final class NestDoorway {
     private NestDoorway() {}
 
+    /** The eight cells directly bordering a 2x2 large nest footprint {@code [0..1] x [0..1]}. */
+    private static final int[][] PERIMETER_2X2 = {
+            {0, -1}, {-1, 0}, {2, 0}, {0, 2}, {1, -1}, {-1, 1}, {2, 1}, {1, 2}};
+
     /** A nest without a lip is approached from a covered stand on any open side. */
     public static Vec3 openSide(BlockPos nest, Predicate<BlockPos> accepts) {
         for (int radius = 1; radius <= 2; radius++) for (var direction : Direction.Plane.HORIZONTAL) {
             var pos = nest.relative(direction, radius);
+            if (accepts.test(pos)) return Vec3.atBottomCenterOf(pos);
+        }
+        return null;
+    }
+
+    /** A 2x2 open nest (such as a canopy aerie) is approached from a covered cell directly bordering its 2x2 footprint. */
+    public static Vec3 openPerimeter2x2(BlockPos origin, Predicate<BlockPos> accepts) {
+        for (var offset : PERIMETER_2X2) {
+            var pos = origin.offset(offset[0], 0, offset[1]);
             if (accepts.test(pos)) return Vec3.atBottomCenterOf(pos);
         }
         return null;

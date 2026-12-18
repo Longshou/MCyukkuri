@@ -577,7 +577,7 @@ def _verify_predator_build(window, trace):
 
 add('pred_build_nest', 'grove', '无巢捕食种选树、衔枝筑巢', '无巢捕食种选树、衔枝筑巢',
     '无巢芙兰盘旋选树，捡完三根木棍后落到叶上啄细枝；困了休息，醒后回原架续搭，第八枝落下认巢。林地西南角的蕾米莉亚从弃置的四枝巢架继续搭',
-    '约 1–2 分钟', [yk('flandre', 0, 0, 'build_pred', nutrition=100, energy=100, lead=True),
+    '约 1–2 分钟', [yk('flandre', 0, 0, 'build_pred', nutrition=100, energy=82, lead=True),
                     item('minecraft:stick', 3, -1, 3, name='build_sticks'),
                     # Repeat the western oak's reachable shelf beyond the first founder's survey.
                     box(-36, 0, 17, -24, 12, 28, 'minecraft:air'),

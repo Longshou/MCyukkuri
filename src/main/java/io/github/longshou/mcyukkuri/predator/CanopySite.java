@@ -3,6 +3,7 @@ package io.github.longshou.mcyukkuri.predator;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.headwear.HeadTop;
 import io.github.longshou.mcyukkuri.life.LargeNestBlock;
+import io.github.longshou.mcyukkuri.life.NestDoorway;
 import io.github.longshou.mcyukkuri.life.NestSupport;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.registry.ModBlocks;
@@ -25,8 +26,6 @@ import net.minecraft.world.phys.Vec3;
 record CanopySite(BlockPos cell, Vec3 pad, Vec3 stand, int height, double cover, List<BlockPos> clearing) {
     static final int MIN_HEIGHT = 4, MAX_HEIGHT = 12;
     private static final int MAX_CLEAR_LEAVES = 2;
-    /** Exterior perimeter order matching LifeHome.entrance / NestDoorway.openSide (radius 1 first, then radius 2). */
-    private static final Direction[] STAND_SIDES = {Direction.NORTH, Direction.WEST, Direction.EAST, Direction.SOUTH};
 
     static boolean tree(BlockState block) { return block.is(BlockTags.LOGS) || block.is(BlockTags.LEAVES); }
 
@@ -117,7 +116,7 @@ record CanopySite(BlockPos cell, Vec3 pad, Vec3 stand, int height, double cover,
         return new CanopySite(cell.immutable(), pad, stand, height, covered / 28.0, List.copyOf(clearing));
     }
 
-    /** Exterior covered branch cell beside the 2x2 footprint, matching LifeHome.entrance / NestDoorway.openSide. */
+    /** Exterior covered branch cell beside the 2x2 footprint, matching LifeHome.entrance / NestDoorway.openPerimeter2x2. */
     private static Vec3 exteriorStand(ServerLevel level, YukkuriEntity body, BlockPos origin, boolean existing) {
         if (existing) {
             var stand = body.life().homeEntrance(origin);
@@ -127,16 +126,19 @@ record CanopySite(BlockPos cell, Vec3 pad, Vec3 stand, int height, double cover,
                 return stand;
             return null;
         }
-        for (var side : STAND_SIDES) {
-            var pos = side == Direction.EAST || side == Direction.SOUTH ? origin.relative(side, 2) : origin.relative(side);
+        // Run the exact same perimeter scan and acceptance test that LifeHome.entrance uses post-placement so the
+        // first chosen cell can never differ once the 2x2 aerie is placed; then verify headwear clearance on that cell.
+        double half = body.getBbWidth() * .5;
+        var stand = NestDoorway.openPerimeter2x2(origin, pos -> {
             if (!level.hasChunkAt(pos) || !body.life().covered(pos)
-                    || !level.getFluidState(pos).isEmpty() || !level.getFluidState(pos.below()).isEmpty()) continue;
+                    || !level.getFluidState(pos).isEmpty() || !level.getFluidState(pos.below()).isEmpty()) return false;
             var below = level.getBlockState(pos.below());
-            if (!(below.isFaceSturdy(level, pos.below(), Direction.UP) || leafTop(level, pos.below(), below))) continue;
-            var stand = Vec3.atBottomCenterOf(pos);
-            if (SurfaceApproach.supported(body, stand) && clearBody(level, body, stand)) return stand;
-        }
-        return null;
+            if (!(below.isFaceSturdy(level, pos.below(), Direction.UP) || leafTop(level, pos.below(), below))) return false;
+            var bodyBox = new AABB(pos.getX() + .5 - half, pos.getY(), pos.getZ() + .5 - half,
+                    pos.getX() + .5 + half, pos.getY() + body.getBbHeight(), pos.getZ() + .5 + half);
+            return level.noCollision(body, bodyBox) && SurfaceApproach.supported(body, Vec3.atBottomCenterOf(pos));
+        });
+        return stand != null && clearBody(level, body, stand) ? stand : null;
     }
 
     boolean reachable(YukkuriEntity body) {
