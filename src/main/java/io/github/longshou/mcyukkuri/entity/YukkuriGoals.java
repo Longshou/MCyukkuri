@@ -551,7 +551,6 @@ final class YukkuriGoals {
         @Override public void tick(){owner.groupInteraction().tick();}
         @Override public void stop(){owner.groupInteraction().stop();}
     }
-    /** A mate or kin walks up to an injured companion and licks it in worry (comfort only, never treatment). */
     /** The injured companion stays and faces the kin that came to lick it. */
     private final class ComfortReceiverGoal extends Goal {
         @Override public boolean isInterruptable() { return BehaviorContinuity.emergency(owner) || !(owner.woundComfort().inContact()); }

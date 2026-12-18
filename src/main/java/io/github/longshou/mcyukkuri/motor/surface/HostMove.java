@@ -19,6 +19,12 @@ public record HostMove(SeatTarget target, Action action) {
     public static HostMove toward(YukkuriEntity body, SeatTarget seat) {
         var host = seat.host();
         if (seat.kind() == SeatTarget.Kind.HEAD) return null;
+        // A fixed seat also prescribes a facing. The host entry action turns and settles on that line,
+        // even when the rider is already standing at the right coordinates after a release.
+        if (host.holdsSeat(body, seat.local())) {
+            var entry = new Hop(host);
+            return entry.check(body).ok() ? new HostMove(seat, entry) : null;
+        }
         var ability = BodyAbility.of(body);
         if (body.getVehicle() == host.entity() && ability.walkSpeed() > 0
                 && !host.walkRoute(body, seat.local(), true).isEmpty())
