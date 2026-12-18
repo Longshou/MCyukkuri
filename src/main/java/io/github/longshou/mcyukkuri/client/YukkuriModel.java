@@ -1447,25 +1447,9 @@ public final class YukkuriModel {
         // Contact solvers above change the bones repeatedly. Cache only after the final pose.
         skinningCache.begin();
         try {
-            wallTurns=null;
-            if(wallClearance!=null){
-                if(!wallYieldChecked){
-                    wallYieldChecked=true;int n=parts.size();var names=new String[n];var starts=new int[n];var counts=new int[n];
-                    for(int i=0;i<n;i++){names[i]=parts.get(i).name;starts[i]=parts.get(i).start;counts[i]=parts.get(i).count;}
-                    wallYield=WallYield.of(id,bones,bindings,restVertices,names,starts,counts);
-                }
-                if(wallYield!=null){
-                    // Working locks (house grip, braid reach/hold/use) and tails cradling a child keep their pose; they are only pressed.
-                    boolean locks=gripping||braidPose.active()||holdingItem||hatInBraid>0||braidUse.contains(selected);
-                    boolean tails=carryCurlLeft>0||carryCurlRight>0;
-                    wallYield.solve(fittedSkin,world,wallClearance.frame(stack.last().pose(),wallFrame),wallClearance.faces(),
-                            kind->kind.equals("lock")&&locks||kind.equals("tail")&&tails);
-                    wallTurns=wallYield;
-                }
-            }
-            // A swaddle or leaf lies under the hair: read the final posed skin before any hair is drawn (CareWearRenderer.clearHair).
-            wearClear=false;
-            if(wear!=0)wearClear=CareWearRenderer.prepareClearance(this,wear);
+            boolean locks=gripping||braidPose.active()||holdingItem||hatInBraid>0||braidUse.contains(selected);
+            boolean tails=carryCurlLeft>0||carryCurlRight>0;
+            solveWallAndWear(stack,locks,tails);
             ContactBounds observe = measure ? bridge.bounds : null;
             if (observe != null) observe.clear();
             if (bridgeWeight < 1 && !bridge.contactFit && !bridge.releaseAll) {
@@ -1479,10 +1463,13 @@ public final class YukkuriModel {
                 if (!clear) {
                     bridge.takeContactFrame(fitted);
                     bridgeWeight = bridge.weight;
+                    if (!allowPuff) bridge.puff = 0;
+                    puffAmount = bridge.puff;
                     composeWorld();
                     if (hairDrawn != null) hairSim.apply(hairDrawn, world);
                     Compose.features(bones,world,featureTransforms,featureParentInverse);
                     skinningCache.begin();
+                    solveWallAndWear(stack,locks,tails);
                     if (observe != null) observe.clear();
                 }
             }
@@ -1496,6 +1483,26 @@ public final class YukkuriModel {
         } finally {
             skinningCache.end();
         }
+    }
+
+    private void solveWallAndWear(PoseStack stack, boolean locks, boolean tails) {
+        wallTurns=null;
+        if(wallClearance!=null){
+            if(!wallYieldChecked){
+                wallYieldChecked=true;int n=parts.size();var names=new String[n];var starts=new int[n];var counts=new int[n];
+                for(int i=0;i<n;i++){names[i]=parts.get(i).name;starts[i]=parts.get(i).start;counts[i]=parts.get(i).count;}
+                wallYield=WallYield.of(id,bones,bindings,restVertices,names,starts,counts);
+            }
+            if(wallYield!=null){
+                // Working locks (house grip, braid reach/hold/use) and tails cradling a child keep their pose; they are only pressed.
+                wallYield.solve(fittedSkin,world,wallClearance.frame(stack.last().pose(),wallFrame),wallClearance.faces(),
+                        kind->kind.equals("lock")&&locks||kind.equals("tail")&&tails);
+                wallTurns=wallYield;
+            }
+        }
+        // A swaddle or leaf lies under the hair: read the final posed skin before any hair is drawn (CareWearRenderer.clearHair).
+        wearClear=false;
+        if(wear!=0)wearClear=CareWearRenderer.prepareClearance(this,wear);
     }
 
     private static int boundGroup(Part part, boolean worn) {

@@ -98,7 +98,7 @@ final class PoseBridge {
         boolean contactFit, releaseAll, puffEase;
         private long lastSeen;
         private double changed;
-        private float window, contactTick, fromPuff, intensity = 1;
+        private float window, contactTick, fromPuff, incomingPuff, intensity = 1;
         String fromClip;
         float weight, puff;
         final ContactBounds bounds = new ContactBounds();
@@ -113,11 +113,14 @@ final class PoseBridge {
 
         void takeContactFrame(ClipBlend fit) {
             contactFit = true;
+            puffEase = false;
+            puff = incomingPuff;
             if (!fit.takeContactFrame(rig, last)) weight = 1;
         }
 
         void sample(Mode mode, String incoming, boolean loop, float sampleTicks, float tempo, float intensity, double now,
                     float incomingPuff, ClipBlend fit, boolean external) {
+            this.incomingPuff = incomingPuff;
             // The same clip played at another size (a moment row's intensity: a puff swelling bigger or sagging) is a change too.
             boolean resized = incoming.equals(clip) && intensity != this.intensity;
             if (!incoming.equals(clip) || resized) {
@@ -135,8 +138,8 @@ final class PoseBridge {
                     contactTick = firstContactTick(incoming, clip);
                     releaseAll = dance;
                     puffEase = puffTransition;
-                    // Reactions start quickly, loops settle, and a finished action, a cut-off rump dance or a resize gets a longer release.
-                    window = Math.min(releaseAll || resized ? 8 : !loop ? 3 : looping ? 6 : 8, (contactTick - sampleTicks) / tempo);
+                    // Reactions start quickly, loops settle, and a finished action, a cut-off rump dance, a resize or a puff release to a loop gets a longer release.
+                    window = Math.min(releaseAll || resized ? 8 : !loop ? 3 : puffEase || !looping ? 8 : 6, (contactTick - sampleTicks) / tempo);
                     System.arraycopy(last, 0, from, 0, last.length);
                     fromPuff = puff;
                 }

@@ -254,9 +254,9 @@ class PoseBridgeTest {
         var bridge = new PoseBridge.State(null, three);
         for (float[] bone : three) java.util.Arrays.fill(bone, 6, 9, 1);
 
-        // Inside a burrow / near a peer (external=true) with loose parts: non-loop puff -> loop stand_ground eases over 8 ticks.
+        // Inside a burrow / near a peer (external=true) with loose parts: looping puff -> loop stand_ground eases over 8 ticks.
         three[0][6] = 1.35f; three[0][7] = 1.25f; three[0][8] = 1.35f; three[1][3] = 8;
-        bridge.sample(BLEND, "puff", false, 40, 0.35f, 2.2f, 100, 1.0f, fitted, true);
+        bridge.sample(BLEND, "puff", true, 40, 0.35f, 2.2f, 100, 1.0f, fitted, true);
         assertEquals(1, bridge.weight);
         assertEquals(1.0f, bridge.puff, 1e-6f);
 
@@ -279,9 +279,21 @@ class PoseBridgeTest {
         assertEquals(0.5f, bridge.puff, 1e-6f);
         assertEquals(0, three[1][3], 1e-6f);
 
-        // Complete at 8 ticks.
-        three[0][6] = 1; three[0][7] = 1; three[0][8] = 1; three[1][3] = 0;
-        bridge.sample(BLEND, "stand_ground", true, 13, 1, 1, 109, 0.0f, fitted, true);
+        // Contact fallback immediately clears puffEase and restores the incoming puff morph on the same frame.
+        bridge.takeContactFrame(fitted);
+        assertTrue(bridge.contactFit);
+        assertFalse(bridge.puffEase);
+        assertEquals(1, bridge.weight);
+        assertEquals(1.0f, three[0][6], 1e-6f);
+        assertEquals(0.0f, bridge.puff, 1e-6f);
+
+        // Full completion at 8 ticks when no contact fallback interrupts.
+        three[0][6] = 1.35f; three[0][7] = 1.25f; three[0][8] = 1.35f;
+        bridge.sample(BLEND, "puff", true, 40, 0.35f, 2.2f, 150, 1.0f, fitted, true);
+        three[0][6] = 1; three[0][7] = 1; three[0][8] = 1;
+        bridge.sample(BLEND, "stand_ground", true, 5, 1, 1, 151, 0.0f, fitted, true);
+        three[0][6] = 1; three[0][7] = 1; three[0][8] = 1;
+        bridge.sample(BLEND, "stand_ground", true, 13, 1, 1, 159, 0.0f, fitted, true);
         assertEquals(1, bridge.weight);
         assertFalse(bridge.puffEase);
         assertEquals(1.0f, three[0][6], 1e-6f);
