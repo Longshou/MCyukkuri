@@ -35,6 +35,7 @@ final class GlassVigil implements MotorOwner {
     private Phase phase;
     private Action action;
     private long deadline, ramAt;
+    private int childSettledTicks;
     private String farewellReason;
     private static final int WEARY_TICKS=200;
 
@@ -143,8 +144,8 @@ final class GlassVigil implements MotorOwner {
             if (now>=deadline && !parent.quiet()) return true;
             farewell(now>=deadline?"vigil_elapsed":"night");
         } else if (opening!=null && now>=ramAt) {
-            // Let the child finish answering and reach its side of the pane before the attempt to break through.
-            if (now<ramAt+60 && !childAtStand()) return true;
+            // Let the child finish answering, reach its side of the pane and complete its glass press before breaking through.
+            if (now<ramAt+120 && !childAtStand()) return true;
             chooseRam();
         } else {
             family.call().tickGlass(child);
@@ -158,6 +159,7 @@ final class GlassVigil implements MotorOwner {
         // Project design: 20–70 seconds. Bonds and composure add up to 40 seconds, with up to 10 seconds of individual variation.
         int duration=400+3*p.attachment()+3*p.friendliness()+2*p.selfControl()+parent.getRandom().nextInt(201);
         deadline=now+duration;
+        childSettledTicks=0;
         // Leave a speaking turn and an approach for the child. Boldness moves the decision between 10 and 30 seconds.
         ramAt=now+200+4*(100-p.boldness());
         GameplayLog.event(parent,"family","glass vigil started child={} block={} duration={} attachment={} friendliness={} selfControl={}",
@@ -171,7 +173,13 @@ final class GlassVigil implements MotorOwner {
 
     private boolean childAtStand() {
         var at=childStand(child);
-        return at==null || child.distanceToSqr(at)<=0.36;
+        if (at==null) return true;
+        var current=child.motor().current();
+        if (child.distanceToSqr(at)<=0.0225 && !(current instanceof Walk) && !(current instanceof GlassPress)) {
+            return ++childSettledTicks>=2;
+        }
+        childSettledTicks=0;
+        return false;
     }
 
     private void chooseRam() {
