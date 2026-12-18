@@ -30,8 +30,8 @@ import net.minecraft.world.phys.Vec3;
 final class DoorwayClearance implements MotorOwner {
     private static final double STAND_GAP = .10;
     private static final double ARRIVAL = .25;
-    /** Extra momentum glide beyond the clearance line checked for dry support, walls and bystanders. */
-    private static final double GLIDE_CUSHION = .85;
+    /** Extra momentum glide beyond the clearance line (three contact shoves at 0.8 drag travel ~1.5 blocks). */
+    private static final double GLIDE_CUSHION = 1.50;
     private static final int APPROACH_LIMIT = 160;
     private static final int BACKOFF_TICKS = 200;
 
@@ -171,7 +171,9 @@ final class DoorwayClearance implements MotorOwner {
             SurfaceApproach.face(entity, yaw);
             if (Math.abs(Mth.wrapDegrees(yaw - entity.bodyYaw())) > 25) return true;
             double travel = remaining(entrance, facing, pushDir, box.minX, box.minZ, box.maxX, box.maxZ, clearMargin);
-            if (!clearSlide(level, target, pushDir, travel)) {
+            Vec3 contactDir = target.position().subtract(entity.position()).multiply(1, 0, 1);
+            Vec3 actualDir = contactDir.lengthSqr() < 1e-8 ? new Vec3(pushDir.getStepX(), 0, pushDir.getStepZ()) : contactDir.normalize();
+            if (!clearSlide(level, target, actualDir, travel)) {
                 retryAfter.put(new Attempt(target.getUUID(), pushDir), level.getGameTime() + BACKOFF_TICKS);
                 stop();
                 return false;
@@ -225,16 +227,21 @@ final class DoorwayClearance implements MotorOwner {
     }
 
     private boolean clearSlide(ServerLevel level, RemainsEntity remains, Direction dir, double travel) {
+        return clearSlide(level, remains, new Vec3(dir.getStepX(), 0, dir.getStepZ()), travel);
+    }
+
+    private boolean clearSlide(ServerLevel level, RemainsEntity remains, Vec3 unitDir, double travel) {
         double needed = travel + .05;
-        Vec3 clearStep = new Vec3(dir.getStepX() * needed, 0, dir.getStepZ() * needed);
+        Vec3 clearStep = unitDir.scale(needed);
         AABB box = remains.getBoundingBox();
         if (Entity.collideBoundingBox(remains, clearStep, box, level, List.of()).distanceToSqr(clearStep) > 1e-6) return false;
-        // Account for post-shove momentum glide up to the first solid wall or GLIDE_CUSHION beyond the clear line.
-        Vec3 glideStep = new Vec3(dir.getStepX() * (travel + GLIDE_CUSHION), 0, dir.getStepZ() * (travel + GLIDE_CUSHION));
+        // Account for post-shove momentum glide (plus any residual velocity) up to the first solid wall or GLIDE_CUSHION.
+        double residual = remains.getDeltaMovement().horizontalDistance() * 5.0;
+        Vec3 glideStep = unitDir.scale(travel + GLIDE_CUSHION + residual);
         Vec3 actualGlide = Entity.collideBoundingBox(remains, glideStep, box, level, List.of());
         double glideDist = actualGlide.horizontalDistance();
         for (double d = .5; d < glideDist; d += .5) {
-            if (!supportedDry(level, remains.position().add(dir.getStepX() * d, 0, dir.getStepZ() * d))) return false;
+            if (!supportedDry(level, remains.position().add(unitDir.scale(d)))) return false;
         }
         if (!supportedDry(level, remains.position().add(actualGlide))) return false;
         return level.getEntities(remains, box.expandTowards(actualGlide),
