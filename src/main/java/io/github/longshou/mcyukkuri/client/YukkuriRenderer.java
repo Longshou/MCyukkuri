@@ -248,11 +248,13 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
             if (roll != null) {
                 float sy = roll.squash();
                 float sxz = BodyRollMath.volumePreservingWidth(sy);
+                float cy = model.bodyCenterY();
                 pose.scale(sxz, sy, sxz);
-                pose.translate(0, lift, 0);
+                pose.translate(0, lift + BodyRollMath.rollCenterY(cy, roll.angle()), 0);
                 pose.mulPose(Axis.YP.rotationDegrees(-rollRelYaw));
                 pose.mulPose(Axis.XP.rotationDegrees(-roll.angle()));
                 pose.mulPose(Axis.YP.rotationDegrees(rollRelYaw));
+                pose.translate(0, -cy, 0);
             } else if (contactAngle != 0) {
                 pose.translate(0, lift, fixed ? WoundPlacement.tableDepth(entity.assetId()) : 0);
                 pose.mulPose(Axis.XP.rotationDegrees(contactAngle));

@@ -2013,6 +2013,11 @@ public final class YukkuriModel {
         }
         return remainsSkinFrame[0]/16f;
     }
+    /** Vertical midpoint of the rest bodySurface bounds, in model blocks (centered roll pivot over entity shadow). */
+    float bodyCenterY(){
+        bodyCenterX();
+        return remainsSkinFrame==null?0f:(remainsSkinFrame[4]+remainsSkinFrame[5]/2)/16f;
+    }
     /**
      * The remains skin overlay: a cylindrical map over the rest skin (u around the body with the face at .5, v from the top to
      * the sole), drawn just outside the posed skin. Triangles an injury has replaced keep their own wound art.

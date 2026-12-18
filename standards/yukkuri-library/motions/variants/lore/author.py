@@ -1820,17 +1820,19 @@ def contact_keys(samples, c, name, height, ground):
 
 
 def supine_folds(model, c):
-    """Spread Chen's tails along the floor and tuck the wings down against the sides. Release after the base lands."""
+    """Spread Chen's tails along the floor, tuck predator wings down against the sides, and press soft rear headwear
+    (Reimu's bow, soft rear hat brims) flush to the back of the head so the body rests on the floor instead of hovering
+    on a stiff accessory. Release after the base lands."""
     names = {b['name']: i for i, b in enumerate(model['bones'])}
     idle = {tr['bone']: tr['keys'][0][1:] for tr in model['clips']['idle']['tracks'] if tr['channel'] == 'rotation'}
     tracks = []
-    def fold(bone, angles, rest):
+    def fold(bone, angles, rest, channel='rotation'):
         keys = [[0., *angles]]
         if 'over' in c['markers']:
             start = c['markers']['over']
             keys += [[round(start+.48*q, 4), *[lerp(x, y, smooth(q)) for x, y in zip(angles, rest)]]
                      for q in np.linspace(0., 1., 13)]
-        tracks.append(dict(bone=bone, channel='rotation', keys=keys))
+        tracks.append(dict(bone=bone, channel=channel, keys=keys))
     for side, sign in (('left', -1), ('right', 1)):
         wing, tail = 'predator_wing_'+side, 'chen_tail_'+side
         if wing in names:
@@ -1841,6 +1843,38 @@ def supine_folds(model, c):
         elif chain := hair_chain_bones(model, tail):
             for bone, yaw in zip(chain, (70, 17, 2, -2, -3, -2, 3)):
                 fold(bone, [0., sign*yaw, 0.], [0., 0., 0.])
+    # Press soft rear headwear flush with the back of the head/hair (skip rigid kotatsu furniture and snail shells).
+    if model['id'] not in ('marisa_kotatsu', 'marisa_tsumuri'):
+        verts = np.array(model['vertices'], dtype=float).reshape(-1, 8)
+        weights = np.array(model['weights'])
+        back_parts = [p for p in model['parts']
+                      if not p.get('anatomy') and p['count'] > 0
+                      and not p['name'].startswith(('puff_', 'face_', 'braid_'))
+                      and ('body_surface' in p['name'] or 'hair' in p['name'])]
+        if back_parts:
+            back_z = max(float(verts[p['start']:p['start']+p['count'], 2].max()) for p in back_parts)
+            bow_bones = [names[n] for n in ('bow_left', 'bow_right', 'bow_knot') if n in names]
+            if bow_bones:
+                bset = set(bow_bones)
+                mask = np.isin(weights[:, 0], list(bset)) | ((weights[:, 2] > 0) & np.isin(weights[:, 1], list(bset)))
+                if mask.any():
+                    bow_zmax = float(verts[mask, 2].max())
+                    if bow_zmax > back_z + .02:
+                        z_piv = float(model['bones'][bow_bones[0]]['pivot'][2])
+                        sz = 0.55
+                        dz = round(back_z - (z_piv + sz*(bow_zmax - z_piv)), 5)
+                        for bi in bow_bones:
+                            fold(bi, [1., 1., sz], [1., 1., 1.], channel='scale')
+                            fold(bi, [0., 0., dz], [0., 0., 0.], channel='position')
+            if 'hat_follow' in names:
+                hf = names['hat_follow']
+                hat_bones = {i for i, b in enumerate(model['bones']) if i == hf or b['parent'] == hf}
+                mask = np.isin(weights[:, 0], list(hat_bones)) | ((weights[:, 2] > 0) & np.isin(weights[:, 1], list(hat_bones)))
+                if mask.any():
+                    hat_zmax = float(verts[mask, 2].max())
+                    if hat_zmax > back_z + .02:
+                        dz = round(back_z - hat_zmax, 5)
+                        fold(hf, [0., 0., dz], [0., 0., 0.], channel='position')
     return tracks
 
 
@@ -1879,14 +1913,16 @@ def supine_braid(model, name, samples, tracks, c, height):
 
 
 def supine_body(pitch, flat, length, squash, c):
-    """Scale and z shift of a body turned `pitch` degrees onto its back (+90: lying on it, face up). It turns about the model
-    origin, as motor/BodyRoll turns a tumbling body, not about the root pivot (`turn_pivot`: the pivot's z, model units). `flat`
-    presses it along its own z, the world's vertical while it lies, fading out as it rights; `length` stretches it along its
-    height axis (head to base); `squash` presses it along that axis, the world's vertical once it stands."""
+    """Scale and z shift of a body turned `pitch` degrees onto its back (+90: lying on it, face up). It turns about the body's
+    vertical midpoint `(0, body_center_y, 0)` horizontally — matching motor/BodyRoll's center-pivoted tumble so the supine body
+    stays directly over the entity origin and shadow instead of drifting behind it (`turn_pivot`: the root pivot's z, model
+    units). `flat` presses it along its own z, the world's vertical while it lies, fading out as it rights; `length` stretches
+    it along its height axis (head to base); `squash` presses it along that axis, the world's vertical once it stands."""
     lying = math.sin(math.radians(max(0., min(90., pitch))))**2
     f, k = flat*lying, length-1
     s = [(1+.55*f)*(1-.5*k)*(1+.5*squash), (1+.45*f)*(1+k)*(1-squash), (1-f)*(1-.5*k)*(1+.5*squash)]
-    return s, c['turn_pivot']*(math.cos(math.radians(pitch))-1)
+    rad = math.radians(pitch)
+    return s, c['turn_pivot']*(math.cos(rad)-1) - c['body_center_y']*s[1]*math.sin(rad)
 
 
 @clip('supine_slide')
@@ -3088,7 +3124,10 @@ def compile_clips(model, cfg, root, ground, height, cache=None):
         support_height = ground
         supine = name in cfg['export_families']['knockdown']['clips']
         if supine:
-            c = dict(c, turn_pivot=root_pivot[2])
+            body_ys = [model['vertices'][i*8+1] for p in model['parts']
+                       if 'body_surface' in p['name'] and not p.get('anatomy') and not p['name'].startswith(('puff_', 'face_'))
+                       for i in range(p['start'], p['start']+p['count'])]
+            c = dict(c, turn_pivot=root_pivot[2], body_center_y=(min(body_ys)+max(body_ys))/2 if body_ys else height/2)
             folded = supine_folds(model, c)
             if folded:
                 contact = runpy.run_path(str(Path(__file__).resolve().parent.parent/'contact-safe/author.py'))

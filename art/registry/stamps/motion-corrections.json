@@ -81,7 +81,7 @@
     "standards/yukkuri-library/motions/variants/contact-safe/author.py": "f42d90af9d6f0868d9617e76d45442def099c5bc",
     "standards/yukkuri-library/motions/variants/contact-safe/braid_chain.py": "cc4afdcad5f7e8c52363047d43d9507609b7b4e1",
     "standards/yukkuri-library/motions/variants/lore/aquatic_tools.py": "4e6cf97279d8dae97eae5eb3cf0933b0de269608",
-    "standards/yukkuri-library/motions/variants/lore/author.py": "8f13c79619725b644e59b3848f42991c341ab9e9",
+    "standards/yukkuri-library/motions/variants/lore/author.py": "1c2412129ceed47351e906f0bd1447266c23cd1d",
     "standards/yukkuri-library/motions/variants/lore/braid_keys.py": "e0ed040203b9906177838e1e7d89234a02b3b4c2",
     "standards/yukkuri-library/motions/variants/lore/carry_hold_preview.py": "ad5c78bdf1d40cbe93cc18783c525e529d78315e",
     "standards/yukkuri-library/motions/variants/lore/hat.py": "8743db01ac57aeac076d35fc79b491912e964f48",
@@ -133,7 +133,7 @@
       "standards/yukkuri-library/motions/procedural/index.json": "be2788b10529f4fb049e5fe4a5b9782ccedbfe71",
       "standards/yukkuri-library/motions/procedural/packages/18efffb79da7c8b1c311.zip": "4348bc1602503786cf2b8ce69051f916571701e3",
       "standards/yukkuri-library/motions/procedural/packages/7a393afd9041c10d410f.zip": "76b698efff263e09ee0b85d12a1a3200ac9d94ac",
-      "standards/yukkuri-library/motions/tiers.json": "7d9d337b145ee4f2bd6e02c31b48e8ce1c2bb0de",
+      "standards/yukkuri-library/motions/tiers.json": "4dc872cb3c01a63cbffdca788b151f6fdefe3550",
       "standards/yukkuri-library/motions/variants/contact-safe/README.md": "b2c8af720e8d11b3ba6f827e76a09cfc3785f2be",
       "standards/yukkuri-library/motions/variants/lore/README.md": "13ffb3597bf45a2d7b56cf4fef1a9d550e8366de",
       "standards/yukkuri-library/motions/variants/lore/aquatic_family_preview.py": "cc92e0fecd1219310cf4f76761e0c347391ae428",
@@ -189,15 +189,14 @@
     "source:standards/yukkuri-library/interactions/marisa-hat-vessel/build.py": "de5a23499b1ed8f9"
   },
   "untraced": [
-    "java",
-    "javac"
+    "java"
   ],
   "ledger": {
     "path": "art/source/motion-corrections/manifest.json",
     "kind": "motion_corrections",
-    "blob": "3bde0e139d95bf502d1276bc448994713bf9d674",
-    "inputs_digest": "ba081e03c22bc25eb884d6d878dd97becab954f43d7501c25a07dca79a5b1d26",
-    "outputs_digest": "52e2a6688ea3385d13751be826405326d91201475f2ded40e4b06bbc8c8233f3"
+    "blob": "876512af9aa067f0294170ca30086a0a43fafda2",
+    "inputs_digest": "124b8e15b11bd951e4d4da5275bba327b98003d39240aafc4b6d66d154d9e21a",
+    "outputs_digest": "4630287356f1dd18a594d2ae09aaa421ec27db427f0752c8611e5613171737f2"
   },
   "input_slices": {
     "texture_names": "55d20089ca6206ac3a1b9e27c6fec2d8711b5e56c77e7b3e00614d87f70a14d5"

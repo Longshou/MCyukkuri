@@ -208,6 +208,15 @@ public final class BodyRollMath {
         return Math.max(0f, (float) (clear - minRotatedYUnits / 16.0));
     }
 
+    /**
+     * Vertical compensation (blocks) added to {@link #rollLift} when pivoting a roll about {@code (0, bodyCenterY, 0)}
+     * instead of the sole origin {@code (0, 0, 0)}. Cancels the vertical shift of the center pivot so ground contact stays
+     * exact while keeping the tumbling and supine body horizontally centered over the entity origin and shadow.
+     */
+    public static float rollCenterY(float bodyCenterYBlocks, float forwardAngleDeg) {
+        return bodyCenterYBlocks * (float) Math.cos(forwardAngleDeg * DEG);
+    }
+
     private static float clamp(float value, float min, float max) {
         return Math.max(min, Math.min(max, value));
     }

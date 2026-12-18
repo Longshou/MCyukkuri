@@ -12,7 +12,7 @@
   "lore_recipe": "standards/yukkuri-library/motions/variants/lore/recipe.json",
   "lore_recipe_sha256": "03d0f0146bb321c0b906a54f9031902f4707f8cbf49e8938c3eb4b04dd38c979",
   "lore_author": "standards/yukkuri-library/motions/variants/lore/author.py",
-  "lore_author_sha256": "9c2af974fc24e2a621e0763aaf2f47746067669b3ca7194457229093e8e5474c",
+  "lore_author_sha256": "92fd3762cc5fa4f2eddc41e38c2cbefbe258c94c6c654430b5c477199c225a66",
   "lore_hat": "standards/yukkuri-library/motions/variants/lore/hat.py",
   "lore_hat_sha256": "b5bd53e6b0a56f5feda159b1a0acfdfc2028030fe8bd6bda6c0123b4a658950b",
   "hat_vessel": "standards/yukkuri-library/interactions/marisa-hat-vessel/geometry.json",
@@ -32,7 +32,7 @@
   "placement_fit": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json",
   "placement_fit_sha256": "34feb25ec1d9106b5e26f99200e26bfa2dda7b5a5bb7372e031cb657a6cce067",
   "runtime": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json",
-  "runtime_sha256": "24c69dc7823ec316fe382bbc93472d59e634e37988c5822ab9a4eb6c74f6c250",
+  "runtime_sha256": "942033528c465de3373c9118a0ca1f35b22fa73386c95b8c41fccd3a86bafa9b",
   "models": {
     "alice": {
       "model": "src/main/resources/assets/mcyukkuri/yukkuri/alice.json",

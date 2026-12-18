@@ -201,4 +201,22 @@ final class BodyRollMathTest {
         assertEquals(0.0, BodyRollMath.swatKnockdownChance(0.0, child, 1.0, 1.0, 1.0), 1e-9);
         assertEquals(0.0, BodyRollMath.swatKnockdownChance(adult, 0.0, 1.0, 1.0, 1.0), 1e-9);
     }
+
+    @Test
+    void centeredRollPivotKeepsBodyOverShadowWithoutAlteringGroundContact() {
+        float cy = 4.8f / 16f; // standard rounded body vertical midpoint in blocks
+        // Upright (0/360) cancels -cy identically; supine (90) yields 0 vertical shift so R*(0,cy,0) removes the +cy Z drift.
+        assertEquals(cy, BodyRollMath.rollCenterY(cy, 0f), 1e-6f);
+        assertEquals(cy, BodyRollMath.rollCenterY(cy, 360f), 1e-6f);
+        assertEquals(0f, BodyRollMath.rollCenterY(cy, 90f), 1e-6f);
+        assertEquals(-cy, BodyRollMath.rollCenterY(cy, 180f), 1e-6f);
+        assertEquals(0f, BodyRollMath.rollCenterY(cy, 270f), 1e-6f);
+        // For every angle and heading, rotatedY(0, cy, 0) equals rollCenterY(cy, deg), so Y ground clearance is unchanged.
+        for (float relYaw : new float[]{-90f, 0f, 45f, 180f}) {
+            for (int deg = 0; deg <= 360; deg += 30) {
+                assertEquals(BodyRollMath.rollCenterY(cy, deg),
+                        BodyRollMath.rotatedY(0f, cy, 0f, deg, relYaw), 1e-5f);
+            }
+        }
+    }
 }
