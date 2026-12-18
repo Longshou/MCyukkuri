@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.plant;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
@@ -19,7 +20,7 @@ public final class TraumaChamberBlockEntity extends PlantBlockEntity {
     @Override public void serverTick(ServerLevel level) {
         if (level.getGameTime() % PERIOD != 0) return;
         for (YukkuriEntity body : level.getEntitiesOfClass(YukkuriEntity.class, new AABB(getBlockPos()).inflate(RANGE), YukkuriEntity::isAlive)) {
-            if ((body.body().hairLoss() & 7) != 7 || !Senses.sees(body, getBlockPos(), null)) continue;
+            if ((body.body().hairLoss() & 7) != 7 || body.mind().feeling().kind() == EmotionCourse.Kind.TERROR || !Senses.sees(body, getBlockPos(), null)) continue;
             body.mind().felt(EmotionEvent.FRIGHTENED);
             GameplayLog.limited(body, PlantKeys.LOG, "chamber_look", 600, "chamber_look");
         }
