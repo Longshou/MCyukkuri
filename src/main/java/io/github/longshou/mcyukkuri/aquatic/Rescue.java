@@ -157,7 +157,7 @@ final class Rescue implements Intent {
         // The hull would be overloaded by the faller (her own load rule, the one her choice follows): she does not lift it aboard to
         // sink the hull under both of them. Where a bank stand reaches it she goes ashore and takes it out from there.
         // Once per rescue: a bank she then could not reach from sends her back to the hull's lift, not round again.
-        if (!fromBank && hat.loadRefusal(helper, faller) != null && bankStand(true) != null) {
+        if (!fromBank && hat.directLoadRefusal(helper, faller) != null && bankStand(true) != null) {
             fromBank = true;
             GameplayLog.event(helper, "aquatic", "rescue from bank faller={} incident={} reason=hull_full", faller.getUUID(), incident);
             return List.of(Ferry.hopAshore(helper), () -> {

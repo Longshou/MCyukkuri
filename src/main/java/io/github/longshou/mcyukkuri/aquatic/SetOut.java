@@ -241,7 +241,9 @@ final class SetOut implements Intent, FamilyRendezvous {
         var hat = AquaticLife.hat(owner);
         var away = headcount.away().stream().filter(c -> !(headcount.perceivesNow(c) && withOtherParent(c, hat))).toList();
         if (away.isEmpty()) return false;
-        var all = new ArrayList<>(headcount.withHer());
+        var all = new ArrayList<YukkuriEntity>();
+        for (var child : headcount.withHer())
+            if (!(headcount.perceivesNow(child) && withOtherParent(child, hat))) all.add(child);
         for (var child : away) if (!all.contains(child)) all.add(child);
         return all.contains(y) && !away.contains(y) && !AquaticGoal.hullTakes(owner, all);
     }

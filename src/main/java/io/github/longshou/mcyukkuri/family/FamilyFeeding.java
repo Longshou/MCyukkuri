@@ -17,6 +17,7 @@ import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.interaction.ItemContact;
 import io.github.longshou.mcyukkuri.life.InfantFood;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.registry.ModItems;
 import io.github.longshou.mcyukkuri.settlement.Diet;
 import io.github.longshou.mcyukkuri.settlement.ForageClaims;
@@ -188,11 +189,20 @@ final class FamilyFeeding {
         return child!=null&&stockedShelter(child)!=null;
     }
 
-    /** An unfed newborn right beside the parent still needs its first meal before routine searches pull her away. */
-    boolean firstMealDue() {
+    /** Select an adjacent perceived unfed newborn directly, so a hungrier already-fed juvenile cannot mask its first meal. */
+    private YukkuriEntity hungriestUnfedNewborn() {
+        return o.level().getEntitiesOfClass(YukkuriEntity.class, o.entity().getBoundingBox().inflate(12),
+                        child -> hungryOwnChild(child) && !child.childhood().firstMealDone() && Senses.sees(o.entity(), child)).stream()
+                .filter(child -> !retryBlocked(child) && !o.careDecisions().refused(child, CareDecisionLedger.Need.FEED))
+                .min(Comparator.comparingDouble((YukkuriEntity child) -> child.life().nutrition())
+                        .thenComparingDouble(o.entity()::distanceToSqr)).orElse(null);
+    }
+
+    /** Start feeding an adjacent perceived unfed newborn ahead of routine child searches. */
+    boolean startFirstMealCare() {
         if (!careReady()) return false;
-        var child = hungriestOwnChild();
-        return child != null && !child.childhood().firstMealDone();
+        var newborn = hungriestUnfedNewborn();
+        return newborn != null && startCare(newborn);
     }
 
     private ShelterBlockEntity stockedShelter(YukkuriEntity child) {
@@ -233,7 +243,11 @@ final class FamilyFeeding {
 
     boolean startCare() {
         if(!careReady())return false;
-        o.target(hungriestOwnChild());
+        return startCare(hungriestOwnChild());
+    }
+
+    private boolean startCare(YukkuriEntity child) {
+        o.target(child);
         if(o.target()==null)return false;
         foodSource=null;foodStore=null;careOfferTicks=0;
         clearPlant();searchTicks=0;

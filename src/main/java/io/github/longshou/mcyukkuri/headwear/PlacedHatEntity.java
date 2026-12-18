@@ -385,6 +385,11 @@ public final class PlacedHatEntity extends Entity implements PlacedHatView, Surf
     /** The load rule a carer's own choice follows: her young may only be put down while the hull still carries it, with what she
      *  brings aboard herself when she is not aboard yet (she puts it down from her seat). */
     @Override public String loadRefusal(YukkuriEntity carer, YukkuriEntity child) { return refusal(loadReadWith(carer, child)); }
+    /** Direct load refusal without shore-baby capacity reservation: used by water rescue so an unperceived swimming victim is never
+     *  diverted to a bank detour by dry shore babies. */
+    public String directLoadRefusal(YukkuriEntity carer, YukkuriEntity child) {
+        return refusal(loadRead(carer, directLoadBodiesFor(carer, child, true)));
+    }
     /** How the carer reads the hull with this young put down on it ({@link #loadRefusal}'s own read). For a non-baby boarding
      *  from dry shore, the captain reserves capacity for any perceived awake boardable BABY-stage children waiting ashore so
      *  larger juveniles cannot crowd helpless newborns off the hull. */
@@ -402,10 +407,15 @@ public final class PlacedHatEntity extends Entity implements PlacedHatView, Surf
         var bodies = loadBodiesFor(carer, child, true);
         return LoadSense.seed(carer.getUUID(), LoadSense.misses(carer), bodies.stream().map(YukkuriEntity::getUUID).toList());
     }
-    private List<YukkuriEntity> loadBodiesFor(YukkuriEntity carer, YukkuriEntity child, boolean includeChild) {
+    private List<YukkuriEntity> directLoadBodiesFor(YukkuriEntity carer, YukkuriEntity child, boolean includeChild) {
         var bodies = new ArrayList<>(riders(child));
         if (carer.getVehicle() != this) for (var p : carer.getPassengers())
             if (p instanceof YukkuriEntity y && y != child && !y.getUUID().equals(ownerYukkuri())) bodies.add(y);
+        if (includeChild && child != null) bodies.add(child);
+        return bodies;
+    }
+    private List<YukkuriEntity> loadBodiesFor(YukkuriEntity carer, YukkuriEntity child, boolean includeChild) {
+        var bodies = directLoadBodiesFor(carer, child, false);
         // Never read live water/passenger state off an unperceived child; a visible water rescue or carried/riding child bypasses reservation.
         boolean childPerceived = carer == null || child != null && carer.family().headcount().perceivesNow(child);
         if (child != null && child.getVehicle() != this && child.family().stage() != FamilyLife.Stage.BABY
@@ -440,7 +450,8 @@ public final class PlacedHatEntity extends Entity implements PlacedHatView, Surf
             return carer.distanceToSqr(baby) <= 4 || SurfaceApproach.canApproach(carer, baby.position());
         if (childPerceived && !child.isPassenger() && !child.isInWaterOrBubble())
             return child.distanceToSqr(baby) <= 4 || SurfaceApproach.canApproach(child, baby.position());
-        return SurfaceApproach.supported(baby, baby.position());
+        double rim = getBbWidth() * .5 + baby.getBbWidth() * .5 + .4;
+        return SurfaceApproach.beside(baby, this, rim, 1.5) != null || SurfaceApproach.beside(baby, this, rim + 1.0, 1.5) != null;
     }
     @Override public void loadChanged(YukkuriEntity body, String event) { behavior().loadChanged(this, body, event); }
     @Override public OptionalDouble support(Vec3 local, BodyFootprint body) {
