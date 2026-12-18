@@ -55,6 +55,15 @@ public final class StatusLife {
     public Sneeze sneeze() { return sneeze; }
     public Identity identity() { return YukkuriStatus.identity(entity); }
 
+    /** Before vanilla goal selection. Passenger and free observers use the same cadence. */
+    public void observeKin() {
+        if (entity.inert()) { wasInert = true; return; }
+        if (PerceptionScan.due(entity.tickCount, entity.getId(), wasInert)) {
+            entity.component(YukkuriComponents.VIGILANCE).observeClip();
+            entity.family().headcount().look();
+        }
+    }
+
     /** Server side, once per entity tick (after the components have ticked). */
     public void tick() {
         if (entity.level().isClientSide || !entity.isAlive()) return;
@@ -99,13 +108,7 @@ public final class StatusLife {
         int t = entity.tickCount;
         boolean justActive = wasInert;
         wasInert = false;
-        if (PerceptionScan.due(t, entity.getId(), justActive)) {
-            reactions.threat().scan();
-            entity.component(YukkuriComponents.VIGILANCE).observeClip();
-        }
-        // Tick 1 so a freshly spawned family standing face-to-face sees each other at once; every 20 after, staggered by id.
-        if (t == 1 || Math.floorMod(t, 20) == Math.floorMod(entity.getId(), 20))
-            entity.component(YukkuriComponents.COMPANION_MEMORY).tickObserve();
+        if (PerceptionScan.due(t, entity.getId(), justActive)) reactions.threat().scan();
         if (t % 5 == 0) reactions.scanWeatherAndNeeds();
         if (t % 40 == 17 && entity.level() instanceof ServerLevel level) {
             double dust = HouseholdEcology.dustIntensity(level, entity.blockPosition());

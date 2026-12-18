@@ -1306,7 +1306,7 @@ public final class FoundShelter implements MotorOwner {
         phase = Phase.BECKON;
         began = now();
         deadline = began + patience;
-        family.beginBeckon(child);
+        family.beginBeckon(child.getUUID());
         GameplayLog.event(body, "habitat", "found beckon child={} distance={} patience={}",
                 child.getUUID(), body.distanceTo(child), patience);
         return Step.ACTIVE;
@@ -1318,13 +1318,13 @@ public final class FoundShelter implements MotorOwner {
             family.endBeckon();
             return inspect();
         }
-        if (shelter.contains(beckoned.blockPosition()) || family.beckonAnswered(beckoned) && body.distanceToSqr(beckoned) <= 2.5 * 2.5) {
+        if (shelter.contains(beckoned.blockPosition()) || family.beckonAnswered(beckoned.getUUID()) && body.distanceToSqr(beckoned) <= 2.5 * 2.5) {
             GameplayLog.event(body, "habitat", "found beckon answered child={} after={}", beckoned.getUUID(), now() - began);
         } else if (now() >= deadline) {
             GameplayLog.event(body, "habitat", "found beckon unanswered child={} calls={}", beckoned.getUUID(), family.beckonRounds());
         } else {
             SurfaceApproach.face(body, SurfaceApproach.yaw(body.position(), beckoned.position()));
-            family.beckon(beckoned);
+            family.beckon(beckoned.getUUID());
             return Step.ACTIVE;
         }
         family.endBeckon();

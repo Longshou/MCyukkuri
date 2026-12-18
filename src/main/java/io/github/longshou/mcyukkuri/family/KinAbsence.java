@@ -47,8 +47,6 @@ final class KinAbsence {
 
     private final FamilyLife family;
     private final Map<UUID, Memory> kin = new LinkedHashMap<>(2);
-    /** Her first-hand count of her own children (a second table beside the parents and mate: not stepped by the doorstep search). */
-    private final Headcount kids;
     /** Dead children whose remains this parent has already met (transient). */
     private final Set<UUID> mourned = new HashSet<>();
     private UUID searching;
@@ -59,10 +57,7 @@ final class KinAbsence {
 
     KinAbsence(FamilyLife family) {
         this.family = family;
-        kids = new Headcount(family);
     }
-
-    Headcount headcount() { return kids; }
 
     private YukkuriEntity body() { return family.entity(); }
     private String dimension() { return family.level().dimension().location().toString(); }
@@ -93,6 +88,8 @@ final class KinAbsence {
     }
 
     int away(UUID id) { return kin.get(id).away; }
+
+    Vec3 point(UUID id) { return kin.get(id).at; }
 
     BlockPos lastSeen(UUID id) {
         var memory = kin.get(id);
@@ -156,9 +153,9 @@ final class KinAbsence {
             }
             if (memory.away > 0 && !memory.confirmed && baby() && memory.phase == Phase.MOVED_ON
                     && memory.away % 1200 == 0 && !e.hasReaction() && family.atHome()) {
-                Performances.play(e, "sad.child_missing", Facts.of("lost_parent"));
+                Performances.play(e, "sad.child_missing", Facts.of("lost_parent")
+                        .whenSpoken(spoken -> { if (spoken) Headcount.cry(e); }));
                 BirthStaging.tears(e);
-                Headcount.cry(e);
             }
         }
     }
@@ -174,6 +171,7 @@ final class KinAbsence {
             var corpse = RemainsEntity.find(family.level(), e, id, 8);
             if (corpse == null || !e.hasLineOfSight(corpse)) continue;
             mourned.add(id);
+            family.headcount().forget(id);
             e.life().personality().experienced(Trait.BOLDNESS, -3, "found_kin_remains");
             e.bereave(EmotionEvent.FAMILY_DEATH, id, corpse.blockPosition());
             GameplayLog.event(e, "family", "found child remains child={} at={}", id, corpse.blockPosition());
@@ -229,6 +227,7 @@ final class KinAbsence {
 
     void witness(UUID id, BlockPos at) {
         mourned.add(id);
+        family.headcount().forget(id);
         var memory = kin.get(id);
         if (memory == null && !(id.equals(family.mother()) || id.equals(family.father())
                 || id.equals(family.partner()) || id.equals(family.fosterParent()))) return;
@@ -444,7 +443,6 @@ final class KinAbsence {
             list.add(value);
         });
         if (!list.isEmpty()) tag.put("KinAbsence", list);
-        kids.save(tag);
     }
 
     void load(CompoundTag tag) {
@@ -460,6 +458,5 @@ final class KinAbsence {
             memory.home = value.getBoolean("Home");
             kin.put(value.getUUID("Kin"), memory);
         }
-        kids.load(tag);
     }
 }

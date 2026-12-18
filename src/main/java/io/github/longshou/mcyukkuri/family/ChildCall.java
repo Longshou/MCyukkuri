@@ -1,6 +1,8 @@
 package io.github.longshou.mcyukkuri.family;
 
-import io.github.longshou.mcyukkuri.dialogue.NativeDialogue;
+import io.github.longshou.mcyukkuri.perception.Cue;
+import io.github.longshou.mcyukkuri.perception.Senses;
+import io.github.longshou.mcyukkuri.family.FamilyCall.Kind;
 import io.github.longshou.mcyukkuri.dialogue.SpeechAddress;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
@@ -40,7 +42,7 @@ import net.minecraft.world.phys.Vec3;
 final class ChildCall {
     enum Phase { NONE, CALL, LISTEN, DROOP, ANSWER }
     /** How far a call carries, over open ground and through glass (blocks; project design). */
-    static final double EARSHOT = 24;
+    static final double EARSHOT = Cue.FAMILY_CALL.loudness;
     private final FamilyLife o;
     private Phase phase = Phase.NONE;
     private boolean beckon;
@@ -48,16 +50,13 @@ final class ChildCall {
     /** Parent: the child her rounds count for, the tick her current call began and the earliest tick of the next one. */
     private UUID called;
     private long callStart = -1, nextCall;
-    /** Parent: whether the current glass call line has started and when its speech ends. */
-    private boolean callLineStarted;
-    private long callLineEnd;
+    private FamilyCall emitted, reply;
+    private final Map<UUID, FamilyCall> heard = new HashMap<>(2);
+    private final Map<UUID, FamilyCall> answered = new HashMap<>(2);
     /** Child: whether the glass answer line resolved and whether it was actually spoken. */
     private boolean answerLineResolved, answerLineSpoken;
     private long answeredDenial = -1, denialAttempt = -1;
     private int denialWaits;
-    /** Child: the latest call answered for each parent, where the current answer came from, and whether its hop was asked for. */
-    private final Map<UUID,Long> answeredCalls = new HashMap<>(2);
-    private Vec3 heardFrom;
     private boolean hopped;
     private YukkuriEntity glassParent;
     private Walk glassApproach;
@@ -123,16 +122,13 @@ final class ChildCall {
         return closest;
     }
 
-    boolean hearsColdCry(YukkuriEntity child) {
-        if (child.speechEnd() <= o.level().getGameTime() || !child.life().temperature().cold()
-                || child.family().call().coldParent() != o.entity()) return false;
-        var line = NativeDialogue.byKey(child.getDialogueKey());
-        return line != null && line.events().contains("cold");
+    boolean hearsColdCry(UUID child) {
+        var entry = o.headcount().memory().entry(child);
+        return entry != null && entry.coldUntil() > o.level().getGameTime();
     }
 
     String describe() {
-        return phase + " ticks=" + ticks + " rounds=" + rounds + "/" + rounds(o.entity()) + " nextCall=" + nextCall
-                + (heardFrom == null ? "" : " heardFrom=" + GameplayLog.at(heardFrom));
+        return phase + " ticks=" + ticks + " rounds=" + rounds + "/" + rounds(o.entity()) + " nextCall=" + nextCall;
     }
 
     /** The behaviour shown while a phase holds the body, else null. */
@@ -169,7 +165,8 @@ final class ChildCall {
         callStart = o.level().getGameTime();
         SurfaceApproach.halt(o.entity());
         turnToward(toward);
-        o.entity().speak(line);
+        if (o.adult() && o.headcount().searchingAllowed(relative)) speak(relative, line, Kind.SEARCH);
+        else o.entity().speak(line);
     }
 
     void beginAbsence(UUID relative, Vec3 toward) {
@@ -183,14 +180,15 @@ final class ChildCall {
         return tickSilence();
     }
 
-    void beginBeckon(YukkuriEntity child) {
-        called = child.getUUID();
+    void beginBeckon(UUID child) {
+        emitted = reply = null;
+        called = child;
         beckon = true;
         rounds = 0;
         nextCall = 0;
     }
 
-    boolean tickBeckon(YukkuriEntity child) {
+    boolean tickBeckon(UUID child) {
         var e = o.entity();
         long now = o.level().getGameTime();
         if (phase == Phase.NONE) {
@@ -200,9 +198,7 @@ final class ChildCall {
             beckon = true;
             ticks = 0;
             callStart = now;
-            boolean spoken = e.speak("addr_child");
-            GameplayLog.event(e, "family", "beckon call child={} round={}/{} spoken={}",
-                    child.getUUID(), rounds, rounds(e), spoken);
+            speak(child, "addr_child", Kind.BECKON);
         } else if (++ticks >= length(phase == Phase.CALL ? Behaviors.BECKON_CHILD : Behaviors.CALL_LISTEN)) {
             if (phase == Phase.CALL) {
                 phase = Phase.LISTEN;
@@ -216,14 +212,15 @@ final class ChildCall {
     }
 
     int beckonRounds() { return rounds; }
-    boolean beckoning() { return audible() && beckon; }
+    boolean beckoning() { return (phase == Phase.CALL || phase == Phase.LISTEN) && beckon; }
     boolean answeringBeckon() { return phase == Phase.ANSWER && beckon; }
-    long callStart() { return callStart; }
+    boolean received(UUID child) { return reply != null && reply.equals(emitted) && child.equals(reply.child()); }
 
     void endBeckon() {
         stop();
         beckon = false;
         called = null;
+        emitted = reply = null;
         rounds = 0;
         nextCall = 0;
     }
@@ -255,20 +252,20 @@ final class ChildCall {
      * The parent's own pauses in her search for {@code child}: true while one holds her still (her walk waits). A call starts only on
      * the ground, out of the child's sight, between her reactions and within her rounds; her search walks on between calls.
      */
-    boolean tickParent(YukkuriEntity child, Vec3 toward, boolean visible) {
+    boolean tickParent(UUID child, Vec3 toward, boolean visible) {
         var e = o.entity();
         long now = o.level().getGameTime();
         if (phase == Phase.NONE) {
-            if (!child.getUUID().equals(called)) { called = child.getUUID(); rounds = 0; nextCall = 0; }
+            if (!child.equals(called)) { called = child; rounds = 0; nextCall = 0; }
             if (visible || now < nextCall || rounds >= rounds(e) || !e.onGround() || e.hasReaction()) return false;
             rounds++;
-            beginCall(child.getUUID(), toward, "wait_family");
+            beginCall(child, toward, "wait_family");
             GameplayLog.event(e, "family", "child call started child={} round={}/{} lastKnown={} friendliness={}",
-                    child.getUUID(), rounds, rounds(e), GameplayLog.at(toward), e.life().personality().friendliness());
+                    child, rounds, rounds(e), GameplayLog.at(toward), e.life().personality().friendliness());
             return true;
         }
         if (phase == Phase.ANSWER) return false;
-        boolean answered = child.family().call().answered(e.getUUID(), callStart);
+        boolean answered = received(child);
         if (visible) { walkOn(now, "in_sight", child); return false; }
         if (phase != Phase.CALL && answered) {
             Performances.play(e, "fear.call_answered", Facts.of("")); walkOn(now, "answered", child); return false;
@@ -276,7 +273,7 @@ final class ChildCall {
         var before = phase;
         boolean calling = tickSilence();
         if (before == Phase.LISTEN && phase == Phase.DROOP)
-            GameplayLog.event(e, "family", "child call unanswered child={} round={}/{}", child.getUUID(), rounds, rounds(e));
+            GameplayLog.event(e, "family", "child call unanswered child={} round={}/{}", child, rounds, rounds(e));
         return calling;
     }
 
@@ -292,90 +289,116 @@ final class ChildCall {
         if (now<nextCall) return;
         var target=child.getUUID();
         called=target;callStart=now;nextCall=now+interval(e);
-        callLineStarted=false;callLineEnd=0;
         phase=Phase.CALL;ticks=0;
         turnToward(child.position());
-        final long scheduled=now;
-        e.speakResolved("glass_wait", spoken -> {
-            if (callStart != scheduled) return;
-            if (spoken) { callLineStarted=true; callLineEnd=e.speechEnd(); }
-            GameplayLog.event(e,"family","glass call child={} spoken={}",target,spoken);
+        speak(target, "glass_wait", Kind.GLASS);
+    }
+
+    private void speak(UUID child, String line, Kind kind) {
+        var parent = o.entity();
+        long round = callStart;
+        int number = rounds;
+        emitted = reply = null;
+        parent.speakResolved(line, spoken -> {
+            if (kind == Kind.BECKON) GameplayLog.event(parent, "family", "beckon call child={} round={}/{} spoken={}",
+                    child, number, rounds(parent), spoken);
+            if (kind == Kind.GLASS) GameplayLog.event(parent, "family", "glass call child={} spoken={}", child, spoken);
+            if (!spoken) return;
+            long now = o.level().getGameTime();
+            var call = new FamilyCall(parent.getUUID(), child, now, parent.speechEnd(), now + interval(parent), kind);
+            if (round == callStart && child.equals(called)) emitted = call;
+            for (var listener : Senses.withinReach(o.level(), parent.getEyePosition(), Cue.FAMILY_CALL, parent)) {
+                if (!parent.family().caresFor(listener) || !hears(listener, parent)) continue;
+                listener.family().absence().sighted(parent);
+                if (child.equals(listener.getUUID())) listener.family().call().heard.put(parent.getUUID(), call);
+            }
         });
     }
 
-    /** The current glass call line has been spoken and its speech has ended, so the child's answer will not talk over it. */
-    private boolean callLineDone(long now) { return callLineStarted && now >= callLineEnd; }
+    static boolean hears(YukkuriEntity listener, YukkuriEntity speaker) {
+        return listener.level() == speaker.level() && listener.life().canRecognize(speaker)
+                && Senses.hears(listener, speaker.getEyePosition(), null, Cue.FAMILY_CALL);
+    }
 
-    private void walkOn(long now, String why, YukkuriEntity child) {
+    void deliverReply(FamilyCall call) {
+        var child = o.entity();
+        for (var listener : Senses.withinReach(o.level(), child.getEyePosition(), Cue.FAMILY_CALL, child)) {
+            if (!listener.family().adult() || !listener.family().caresFor(child) || !hears(listener, child)) continue;
+            listener.family().headcount().memory().heard(child, Cue.FAMILY_CALL, null);
+            var local = listener.family().call();
+            if (call != null && local.emitted != null && local.emitted.accepts(call, o.level().getGameTime(), true))
+                local.reply = call;
+        }
+    }
+
+    private void walkOn(long now, String why, UUID child) {
         var e = o.entity();
         GameplayLog.event(e, "family", "child call ended why={} child={} round={}/{} phase={}",
-                why, child.getUUID(), rounds, rounds(e), phase);
+                why, child, rounds, rounds(e), phase);
         phase = Phase.NONE; nextCall = now + interval(e);
     }
 
-    /** The calling phase other bodies can hear: the call itself, and the listening after it. */
-    private boolean audible() { return phase == Phase.CALL || phase == Phase.LISTEN; }
-
     // ------------------------------------------------------------------------------------------------ the child
 
-    /** This child answered the call {@code parent} began at {@code start}. */
-    boolean answered(UUID parent, long start) { return start >= 0 && start == answeredCalls.getOrDefault(parent, -1L); }
+    boolean beckoned(UUID parent) {
+        var call = heard.get(parent);
+        return call != null && call.kind() == Kind.BECKON && call.live(o.level().getGameTime());
+    }
 
-    /** This answer is stale (a past, unrelated call): told to wait afresh, it must not let an old answered-flag from an earlier
-     *  call stand in for a real one now (PD-29, a told child boarding an unattended moored hull on its own). */
-    void forgetAnswered(UUID parent) { answeredCalls.remove(parent); }
+    void waitHere(UUID parent) {
+        heard.remove(parent);
+        answered.remove(parent);
+    }
 
-    /** A call of its own parent it hears now (within earshot, out of sight) and has not answered yet, else null. */
     YukkuriEntity heard() {
         var e = o.entity();
-        if (o.adult() || phase != Phase.NONE && (!waitingAtGlass() || ticks<=length(Behaviors.ANSWER_CALL))
+        if (o.adult() || phase != Phase.NONE && (!waitingAtGlass() || ticks <= length(Behaviors.ANSWER_CALL))
                 || e.isPassenger() || e.life().isSleeping() || e.isPanicking()) return null;
-        for (UUID id : o.caregiverIds()) {
-            if (id == null || !(o.level().getEntity(id) instanceof YukkuriEntity parent) || !parent.isAlive()) continue;
-            var call = parent.family().call();
-            if (call.audible() && e.getUUID().equals(call.called) && !answered(id, call.callStart) && e.distanceToSqr(parent) <= EARSHOT * EARSHOT
-                    && (!parent.family().glass().callingTo(e) || e.speechEnd()<=o.level().getGameTime() && call.callLineDone(o.level().getGameTime()))
-                    && (call.beckoning() || !FamilySeparation.near(e, parent) && !e.hasLineOfSight(parent))) return parent;
+        long now = o.level().getGameTime();
+        for (var id : o.caregiverIds()) {
+            var call = heard.get(id);
+            if (call == null || !call.live(now) || call.equals(answered.get(id))
+                    || !(o.level().getEntity(id) instanceof YukkuriEntity parent) || !parent.isAlive()) continue;
+            if (call.kind() == Kind.GLASS && (e.speechEnd() > now || call.speechEnd() > now)) continue;
+            if (call.kind() == Kind.SEARCH && Senses.sees(e, parent)) continue;
+            return parent;
         }
         return null;
     }
 
-    /** It answers {@code parent}'s call: turns to her and calls back; {@link #tickAnswer} then hops, and its search walks on. */
     Vec3 answer(YukkuriEntity parent) {
         var e = o.entity();
-        var parentCall = parent.family().call();
-        answeredCalls.put(parent.getUUID(), parentCall.callStart);
-        beckon = parentCall.beckoning();
-        heardFrom = parent.position();
-        var glass=parent.family().glass();
-        var previous=glassParent;
-        glassParent=glass.callingTo(e)?parent:null;
-        if (glassParent!=previous && glassParent!=null) {
-            var stand=glass.childStand(e);
-            glassApproach=stand==null?null:Walk.stand(stand,1);
-            atStand=false;
+        var id = parent.getUUID();
+        var call = heard.get(id);
+        answered.put(id, call);
+        beckon = call.kind() == Kind.BECKON;
+        var at = o.absence().point(id);
+        var previous = glassParent;
+        glassParent = call.kind() == Kind.GLASS ? parent : null;
+        if (glassParent != previous && glassParent != null) {
+            var stand = parent.family().glass().childStand(e);
+            glassApproach = stand == null ? null : Walk.stand(stand, 1);
+            atStand = false;
         }
-        phase = Phase.ANSWER; ticks = 0;
-        if (glassParent==null || glassParent!=previous) hopped=false;
-        if (glassApproach==null || e.motor().current()!=glassApproach) {
+        phase = Phase.ANSWER;
+        ticks = 0;
+        if (glassParent == null || glassParent != previous) hopped = false;
+        if (glassApproach == null || e.motor().current() != glassApproach) {
             SurfaceApproach.halt(e);
-            turnToward(heardFrom);
+            turnToward(at);
         }
-        if (glassParent==null) {
-            e.speak(beckon?"caregiver":"lost_parent");
-            GameplayLog.event(e, "family", "child heard parent call parent={} distance={} heardFrom={} beckon={}",
-                    parent.getUUID(), Math.round(e.distanceTo(parent) * 10) / 10.0, GameplayLog.at(heardFrom), beckon);
-            return heardFrom;
-        }
-        var parentId=parent.getUUID();
-        answerLineResolved=false; answerLineSpoken=false;
         GameplayLog.event(e, "family", "child heard parent call parent={} distance={} heardFrom={} beckon={}",
-                parentId, Math.round(e.distanceTo(parent) * 10) / 10.0, GameplayLog.at(heardFrom), beckon);
-        e.speakResolved("glass_child_answer", spoken -> {
-            answerLineResolved=true; answerLineSpoken=spoken;
-            GameplayLog.event(e,"family","glass answer parent={} spoken={}",parentId,spoken);
+                id, Math.round(e.position().distanceTo(at) * 10) / 10.0, GameplayLog.at(at), beckon);
+        answerLineResolved = answerLineSpoken = false;
+        e.speakResolved(glassParent != null ? "glass_child_answer" : beckon ? "caregiver" : "lost_parent", spoken -> {
+            if (spoken) deliverReply(call);
+            if (call.kind() == Kind.GLASS && call.equals(answered.get(id))) {
+                answerLineResolved = true;
+                answerLineSpoken = spoken;
+                GameplayLog.event(e, "family", "glass answer parent={} spoken={}", id, spoken);
+            }
         });
-        return e.position();
+        return glassParent == null ? at : e.position();
     }
 
     boolean waitingAtGlass() { return glassParent!=null && glassParent.family().glass().callingTo(o.entity()); }

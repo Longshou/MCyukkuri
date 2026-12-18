@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.family;
 
+import io.github.longshou.mcyukkuri.perception.CompanionMemory;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import io.github.longshou.mcyukkuri.body.MouthPlacement;
@@ -2825,6 +2826,7 @@ public final class ParentCarry {
     }
 
     public static void gripped(YukkuriEntity carrier, YukkuriEntity child, String rejected, int travelTicks) {
+        CompanionMemory.changedCompany(child, false);
         var choices = carrier.family().carry().holdChoices;
         choices.keySet().removeIf(id -> !carrier.hasPassengerId(id));
         choices.put(child.getUUID(), rejected);

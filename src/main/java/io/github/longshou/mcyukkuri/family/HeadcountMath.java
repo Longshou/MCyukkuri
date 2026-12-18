@@ -28,6 +28,23 @@ public final class HeadcountMath {
     /** She can name who is missing only while the whole family is within what she can count. */
     public static boolean exact(int expected, int cap) { return expected <= cap; }
 
+    public enum Gap { NONE, UNNAMED, NAMED }
+
+    public static Gap gap(int perceived, int expected, int cap) {
+        if (!noticed(perceived, expected, cap)) return Gap.NONE;
+        return exact(expected, cap) ? Gap.NAMED : Gap.UNNAMED;
+    }
+
+    /** A cry can predate the first count. Consuming it never refreshes the underlying observation. */
+    public static boolean cryDue(long now, long cry, long noticed) {
+        return cry >= 0 && cry > noticed && now - cry < 900;
+    }
+
+    /** A wait order given side by side is not a reunion. Resolution consumes the separation. */
+    public static boolean reunited(boolean apart, boolean contact, boolean clear, boolean near, boolean riding) {
+        return apart && (contact || clear && near && !riding);
+    }
+
     /** How much the child weighs on her: her attachment, more for one that cannot follow on its own. */
     public static double weight(int attachment, boolean needsCarry) { return clamp(attachment) + (needsCarry ? 25 : 0); }
 

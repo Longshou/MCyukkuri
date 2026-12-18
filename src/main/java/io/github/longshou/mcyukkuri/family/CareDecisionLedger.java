@@ -26,6 +26,11 @@ public final class CareDecisionLedger {
 
     CareDecisionLedger(YukkuriEntity parent) { this.parent = parent; }
 
+    public boolean accepted(YukkuriEntity child, Need need) {
+        var decision = decisions.get(new Key(child.getUUID(), need));
+        return decision != null && decision.accepted() && now() < decision.until();
+    }
+
     /** Reads a refusal without opening another choice. */
     public boolean refused(YukkuriEntity child, Need need) {
         if (child == null) return false;

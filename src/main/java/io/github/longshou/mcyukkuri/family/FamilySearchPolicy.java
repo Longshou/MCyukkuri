@@ -1,5 +1,7 @@
 package io.github.longshou.mcyukkuri.family;
 
+import io.github.longshou.mcyukkuri.perception.CompanionMath.Mode;
+import io.github.longshou.mcyukkuri.perception.CompanionMath.Observation;
 import io.github.longshou.mcyukkuri.perception.Sight;
 
 import java.util.function.BooleanSupplier;
@@ -15,6 +17,33 @@ public final class FamilySearchPolicy {
     }
 
     private FamilySearchPolicy() {}
+
+    /** Distinct questions about the same point. A heard source can direct a search without proving safety. */
+    public record Assessment(Sight.Line sight, boolean contact, boolean near, boolean company, boolean remembered,
+                             boolean counted, boolean protectedNear, boolean ashore) {
+        public boolean visible() { return sight != Sight.Line.HIDDEN; }
+        boolean settled() { return sight == Sight.Line.GLASS || company || remembered; }
+        Admission admit(boolean watch, DoubleSupplier urgency, BooleanSupplier reachable) {
+            return admission(sight, watch, company, remembered, urgency, reachable);
+        }
+    }
+
+    static Assessment assess(Observation observed, long age, double distanceSq, boolean current, boolean vacant,
+                             int grace, long retention, boolean convoy, boolean intentional) {
+        boolean contact = current && observed.mode() == Mode.CONTACT;
+        boolean glass = current && observed.mode() == Mode.GLASS;
+        boolean visual = observed.mode() != Mode.HEARD;
+        boolean recent = visual && !vacant && age <= grace;
+        boolean trusted = !vacant && age < retention;
+        boolean side = contact || distanceSq <= observed.side() * observed.side() && (current || recent);
+        boolean company = contact || current && distanceSq <= 64 || intentional || convoy
+                || trusted && (observed.attended() || observed.home() || observed.landed())
+                || recent && observed.riding();
+        boolean remembered = recent && distanceSq <= 64;
+        boolean counted = current || side || convoy || recent && age <= 12;
+        return new Assessment(glass ? Sight.Line.GLASS : current ? Sight.Line.CLEAR : Sight.Line.HIDDEN,
+                contact, side, company, remembered, counted, trusted, current && observed.shore());
+    }
 
     /**
      * A dependant in her current company is accounted for. One only remembered near her last sighting within the

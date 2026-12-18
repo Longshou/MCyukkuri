@@ -1191,7 +1191,9 @@ def _headcount_sever(window, scene, parent, far):
 def _severance_scene(sid, title, watch, parent, label, parent_traits, child3_traits, verdict, branch, *, out=5.0, first=80, far_sibling=False, child2_traits=None, step_in=None):
     # The driven-out young is the one that has already learnt to crawl: it walks out at its own gait and can live as a stray at
     # once (a newborn that never practised crawling stays where it is put, and the severance shows nothing).
-    actors = [*_overload_family(sid, parent, 0, False, label, out=out, stick=True, child3_traits=child3_traits,
+    # A mother knows the birth even though she never saw where this young settled.
+    known = f'KnownYoung:[{{Child:{uuid_nbt(uid(sid, "normal_far"))},Maternal:1b}}]' if far_sibling else ''
+    actors = [*_overload_family(sid, parent, 0, False, label, out=out, stick=True, child3_traits=child3_traits, extra=known,
                                 child2_traits=child2_traits, head_childhood=CHILDHOOD_HOPPING, young2_age=_BABY_AGE, **parent_traits)]
     far_actor = None
     if far_sibling:

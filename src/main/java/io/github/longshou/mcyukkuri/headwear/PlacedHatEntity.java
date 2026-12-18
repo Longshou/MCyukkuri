@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.headwear;
 
+import io.github.longshou.mcyukkuri.perception.CompanionMemory;
 import io.github.longshou.mcyukkuri.random.ModRandom;
 
 import io.github.longshou.mcyukkuri.family.FamilyData;
@@ -734,6 +735,7 @@ public final class PlacedHatEntity extends Entity implements PlacedHatView, Surf
         boolean boarded = !riders.contains(y.getUUID());
         if (boarded)
             Motor.spot(this, y, profile().surface().boarded(this, y), Mth.wrapDegrees(y.getYRot() - getYRot()), "boarded");
+        if (boarded) CompanionMemory.changedCompany(y, false);
         if (boarded) GameplayLog.event(this, "hat", "boarded rider={} own={} riders={} owner={}", y.getUUID(), y.getUUID().equals(ownerYukkuri()),
                 getPassengers().size(), ownerYukkuri());
     }

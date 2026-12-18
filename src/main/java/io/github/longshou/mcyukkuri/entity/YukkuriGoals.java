@@ -67,6 +67,9 @@ final class YukkuriGoals {
     private final YukkuriEntity owner;
     private final GoalSelector goalSelector;
     private PresentationGoals presentationGoals;
+    private java.util.List<DomainHooks.Inputs> inputs;
+
+    void updateInputs() { for (var source : inputs) source.updateInputs(); }
     private RoamingGoal roaming;
     private WildLookAroundGoal wildLook;
     private Kindness kindness;
@@ -127,7 +130,7 @@ final class YukkuriGoals {
         // Component goals retain the CareReceiver insertion point; EARLY factories may only retain the owner here.
         owner.registerComponentGoals(goalSelector, presentationGoals);
         // Add-on domain goals (the aquatic life): registered by the registration entry, never named here.
-        DomainHooks.addGoals(owner, goalSelector, presentationGoals);
+        inputs = DomainHooks.addGoals(owner, goalSelector, presentationGoals);
         goalSelector.addGoal(2, presentationGoals.bind(PresentationGoals.COMFORT_RECEIVER, new ComfortReceiverGoal()));
         goalSelector.addGoal(2, new PetLife.SessionGoal(owner));
         goalSelector.addGoal(3, presentationGoals.bind(PresentationGoals.PREDATOR, new PredatorLife.BehaviorGoal(owner)));

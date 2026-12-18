@@ -859,7 +859,10 @@ def _headcount_family(parent, dz, label, near, far, away_after=None, **traits):
     """One family on the west bank: the parent ashore beside her stick, the children near her, and one more child on the far shore (28
     blocks off, in a fence ring). A child with ``away_after`` first stands beside her and is moved out of her sight by a late tp."""
     sid = 'hat_headcount'
-    out = [yk('marisa', bank_dx(dz) - 1, dz, parent, aquatic=True, yaw=90, lead=True, uuid=uid(sid, parent), label=label, **traits, **pair_ready()),
+    # The mother remembers the birth, with no location for a child she never saw on this bank.
+    known = f'KnownYoung:[{{Child:{uuid_nbt(uid(sid, far[2]))},Maternal:1b}}]' if not away_after else ''
+    out = [yk('marisa', bank_dx(dz) - 1, dz, parent, aquatic=True, yaw=90, lead=True, uuid=uid(sid, parent), label=label,
+              extra=known, **traits, **pair_ready()),
            item('minecraft:stick', 1, bank_dx(dz) - 1, dz - 1, 'stick_' + parent)]
     for i, (slot, stage) in enumerate(near):
         grown = dict(childhood=CHILDHOOD_HOPPING, fam=_seat_family(.28, 80000, 72000)) if stage == 'child' else dict(childhood=_FED_NEWBORN)
@@ -872,7 +875,7 @@ def _headcount_family(parent, dz, label, near, far, away_after=None, **traits):
 
 
 pond('hat_headcount', '出航前清点：少了一个，等、找还是放弃', '出航前清点：少了一个，等、找还是放弃',
-     '三位亲油各在西岸，木棍在脚边，带着孩子要出航。冷淡亲油（依恋 15）身边只有一只赤油，另一只在对岸近三十格外、她从没见过：她数了数，发现少了一个，环顾、担心、呼唤，没人应答；意愿不高，先站着等一会儿，再等也等不来就回头看一眼放弃，出航。含泪亲油（依恋 65）的第二只赤油先在她身边、再走出她的视线到对岸：她同样发现少了一个，意愿高，真走到最后看见它的地方再叫一次，仍无应答就含泪回头一看，再出航。第三位低智力亲油数不过一只，身边两只、对岸一只：她只觉得“很多”，没有发现少了，直接出航。三位都只出航一次，不来回抱孩子',
+     '三位亲油各在西岸，木棍在脚边，带着孩子要出航。冷淡亲油（依恋 15）身边只有一只赤油，另一只在对岸近三十格外、她记得自己生过它，却没看见它去了哪里：她数了数，发现少了一个，环顾、担心、呼唤，没人应答；意愿不高，先站着等一会儿，再等也等不来就回头看一眼放弃，出航。含泪亲油（依恋 65）的第二只赤油先在她身边、再走出她的视线到对岸：她同样发现少了一个，意愿高，真走到最后看见它的地方再叫一次，仍无应答就含泪回头一看，再出航。第三位低智力亲油数不过一只，身边两只、对岸一只：她只觉得“很多”，没有发现少了，直接出航。三位都只出航一次，不来回抱孩子',
      '约 3–4 分钟，建议倍速',
      [*_headcount_family('a', -8, '冷淡·等了放弃', [('a1', 'baby')], (24, 12, 'a2', 'baby'),
                          attachment=15, intelligence=55, friendliness=20, self_control=40),

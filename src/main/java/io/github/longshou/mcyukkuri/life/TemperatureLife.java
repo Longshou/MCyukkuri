@@ -350,7 +350,8 @@ public final class TemperatureLife {
         var parent = entity.family().coldCryParent();
         // Rule 4: the line and its face are one beat (coupled): the complaint row itself speaks the cold line and holds the face for it,
         // cold and shivering; a child addressing a parent keeps the address priority floor (its line waits ahead of ambient chatter).
-        boolean shown = Performances.play(entity, "sad.cold_complaint", Facts.of("cold").priority(parent == null ? 0 : 2));
+        boolean shown = Performances.play(entity, "sad.cold_complaint", Facts.of("cold").priority(parent == null ? 0 : 2)
+                .whenSpoken(spoken -> { if (spoken && parent != null) entity.family().coldCry(); }));
         if (!shown) return;
         coldComplaint = true;
         GameplayLog.event(entity, "temperature", "cold complaint felt={} line={} parent={} shown={}", current.felt(),

@@ -1,9 +1,11 @@
 package io.github.longshou.mcyukkuri.aquatic;
 
+import io.github.longshou.mcyukkuri.perception.CompanionMemory;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.intent.Intent;
 import io.github.longshou.mcyukkuri.intent.Method;
+import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.intent.Step;
 import io.github.longshou.mcyukkuri.motor.action.Hop;
 import java.util.List;
@@ -48,6 +50,11 @@ final class Follow implements Intent {
             case BOARD -> hat.settled(young) && !(young.motor().current() instanceof Hop) || hat.boardingRefusal(young) != null;
             case ASHORE -> AquaticLife.ashore(young);
         };
+    }
+
+    @Override public void ended(IntentRunner.Result result) {
+        if (result == IntentRunner.Result.DONE && (kind == Kind.ASHORE ? AquaticLife.ashore(young) : hat.settled(young)))
+            CompanionMemory.changedCompany(young, kind == Kind.ASHORE);
     }
 
     @Override public List<Method> methods() { return List.of(Plan.of(id(), this::derive)); }

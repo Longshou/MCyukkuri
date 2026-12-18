@@ -1,0 +1,97 @@
+package io.github.longshou.mcyukkuri.family;
+
+import io.github.longshou.mcyukkuri.perception.Belief;
+import io.github.longshou.mcyukkuri.perception.CompanionMath.Mode;
+import io.github.longshou.mcyukkuri.perception.CompanionMath.Observation;
+import io.github.longshou.mcyukkuri.perception.Sight;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class ChildKnowledgeTest {
+    private static final Observation BANK = new Observation(Mode.CLEAR, 3.5, true, true, false, false, false, true, .2f);
+
+    private static FamilySearchPolicy.Assessment assess(Observation point, long age, double distance, boolean visible) {
+        return FamilySearchPolicy.assess(point, age, distance * distance, visible, false, 100, 400, false, false);
+    }
+
+    @Test void observerMovementChangesDistanceButHiddenChildMovementAndQueryOrderDoNot() {
+        var point = new Observation(Mode.CLEAR, 3.5, true, false, false, false, false, false, .3f);
+        var before = assess(point, 20, 3, false);
+        assertTrue(before.counted());
+        assertTrue(before.settled());
+        assertTrue(before.protectedNear());
+        var after = assess(point, 20, 3, false);
+        assertTrue(after.protectedNear());
+        assertTrue(after.settled());
+        assertTrue(after.counted());
+        assertEquals(before, after);
+        assertFalse(assess(point, 20, 9, false).settled());
+        assertFalse(FamilySearchPolicy.assess(point, 20, 9, false, true, 100, 400, false, false).counted());
+    }
+
+    @Test void captainWitnessesLandingWhileRidingButCannotGreetFromAcrossTheWater() {
+        var landed = assess(BANK, 0, 10, true);
+        assertTrue(landed.ashore());
+        assertTrue(landed.settled());
+        assertFalse(landed.contact());
+        assertFalse(HeadcountMath.reunited(true, landed.contact(), true, true, true));
+        assertTrue(assess(BANK, 120, 10, false).settled());
+        assertFalse(assess(BANK, 400, 10, false).settled());
+    }
+
+    @Test void cryBeforeFirstCountCanRedirectWithoutRenewingVisualDetails() {
+        var sound = Observation.sound();
+        assertFalse(sound.replaces(5, BANK, 5));
+        assertTrue(sound.replaces(6, BANK, 5));
+        assertTrue(HeadcountMath.cryDue(8, 6, -1));
+        assertFalse(HeadcountMath.cryDue(9, 6, 8));
+        var heard = assess(sound, 2, 13, false);
+        assertFalse(heard.counted());
+        assertFalse(heard.settled());
+        assertFalse(heard.ashore());
+    }
+
+    @Test void onlyHeardReplyToThisSpokenRoundCounts() {
+        var parent = UUID.randomUUID();
+        var child = UUID.randomUUID();
+        var call = new FamilyCall(parent, child, 100, 125, 250, FamilyCall.Kind.BECKON);
+        assertFalse(call.accepts(call, 101, false));
+        assertTrue(call.accepts(call, 220, true));
+        assertFalse(call.accepts(call, 251, true));
+        assertFalse(call.accepts(new FamilyCall(parent, child, 95, 125, 250, FamilyCall.Kind.BECKON), 220, true));
+        assertFalse(call.accepts(new FamilyCall(UUID.randomUUID(), child, 100, 125, 250, FamilyCall.Kind.BECKON), 220, true));
+    }
+
+    @Test void witnessedCareCanExplainAbsenceThroughOcclusionWithoutFillingASeat() {
+        var cared = new Observation(Mode.CLEAR, 3.5, false, false, false, true, false, true, .2f);
+        var behindWall = assess(cared, 80, 14, false);
+        assertEquals(Sight.Line.HIDDEN, behindWall.sight());
+        assertTrue(behindWall.settled());
+        assertFalse(behindWall.counted());
+        assertFalse(assess(cared, 401, 14, false).settled());
+    }
+
+    @Test void reloadRestoresTheAbsenceButNeverCurrentContact() {
+        var held = new Observation(Mode.CONTACT, 3.5, false, false, false, false, true, true, .2f);
+        var saved = assess(held, 1, 1, false);
+        assertFalse(saved.contact());
+        assertFalse(HeadcountMath.reunited(true, saved.contact(), saved.visible(), saved.near(), false));
+        assertTrue(HeadcountMath.reunited(true, true, false, false, true));
+        assertFalse(HeadcountMath.reunited(false, true, true, true, true));
+    }
+
+    @Test void countCanDetectAnUnnamedGap() {
+        assertEquals(HeadcountMath.Gap.UNNAMED, HeadcountMath.gap(2, 4, 2));
+        assertEquals(HeadcountMath.Gap.NONE, HeadcountMath.gap(3, 4, 2));
+        assertEquals(HeadcountMath.Gap.NAMED, HeadcountMath.gap(1, 2, 2));
+    }
+
+    @Test void hiddenFixtureReplacementDoesNotAlterTheLastLook() {
+        var last = new Belief.Entry(10, true);
+        assertEquals(Belief.State.FULL, Belief.state(last, 100, Belief.decay(0)));
+        var inspected = new Belief.Entry(101, false);
+        assertEquals(Belief.State.EMPTY, Belief.state(inspected, 101, Belief.decay(0)));
+    }
+}

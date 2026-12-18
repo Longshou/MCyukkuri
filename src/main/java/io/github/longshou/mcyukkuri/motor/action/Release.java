@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.motor.action;
 
+import io.github.longshou.mcyukkuri.perception.CompanionMemory;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.family.BraidFetch;
@@ -675,6 +676,7 @@ public final class Release implements Action, MotorOwner {
             if (!contact.ok()) return retarget(carrier, Outcome.of(contact.reason(), contact.shortfall(), "contact " + contact.detail()), false);
             let(carrier, child, "release");
         }
+        CompanionMemory.changedCompany(child, destination == null);
         released = true;
         var back = Stow.regrip(carrier, "release");
         if (stow.start(carrier, back)) return new Running(back.length(), TravelMode.CONSUMED, true);

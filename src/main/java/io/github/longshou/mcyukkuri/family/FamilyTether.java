@@ -14,8 +14,8 @@ import io.github.longshou.mcyukkuri.motor.action.Gesture;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.settlement.ForageTrip;
 import io.github.longshou.mcyukkuri.social.Temperament;
+import io.github.longshou.mcyukkuri.social.WaitAnswer;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
-import java.util.Comparator;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
@@ -237,18 +237,33 @@ final class FamilyTether {
     }
 
     /** It was told to wait where it stands ("wait here"): from now its patience is counted on that order (a cold one shortens it). */
-    void told(YukkuriEntity parent, boolean cold) {
+    void told(YukkuriEntity parent, boolean cold, boolean again) {
         var e = entity();
-        e.family().forgetBeckonAnswer(parent.getUUID());
         if (wait == null) wait = new Wait(e.blockPosition(), parent.position(), o.level().getGameTime());
         wait.gathering = false;
         // a fresh order starts from where she is now: a parting left over from an earlier wait must not make her standing beside it
         // read as her return the moment it is told (the wait would end at once and the young would board her hull on its own)
-        wait.parted = parent.isPassenger();
+        wait.parted = Senses.sees(e, parent) && parent.isPassenger();
         wait.told = true;
         wait.cold = cold;
         wait.seen = o.level().getGameTime();
         GameplayLog.event(e, "family", "child told to wait parent={} spot={} cold={} patience={}", parent.getUUID(), wait.spot, cold, patience());
+        var answer = WaitAnswer.of(e.life().personality().temperament());
+        String line = again ? answer.again() : answer.line();
+        boolean shown;
+        if (!line.isEmpty())
+            shown = e.showWithDeferredLine(answer.clip(), answer.clip() == null ? 0 : answer.clip().durationTicks(), answer.face(), line,
+                    FaceRules.Tier.MEDIUM, 4, said -> {
+                        if (said.spoken()) o.call().deliverReply(null);
+                        GameplayLog.event(e, "family", "overload left ashore answer speech tick={} event={} holdEnd={} spoken={}",
+                                said.tick() < 0 ? "none" : said.tick(), line, said.holdEnd(), said.spoken());
+                    });
+        else if (answer.clip() != null && !e.isInWaterOrBubble())
+            shown = e.showReaction(answer.clip(), answer.face(), "", answer.clip().durationTicks(), FaceRules.Tier.MEDIUM);
+        else shown = e.showReaction(answer.face(), "", FaceRules.Tier.MEDIUM);
+        e.getLookControl().setLookAt(parent, 30, 30);
+        e.beat("left_ashore_answer", shown ? line : "");
+        GameplayLog.event(e, "family", "overload left ashore child answers parent={} answer={}", parent.getUUID(), answer);
     }
 
     /** The caregiver beside the young now. It keeps the same caregiver while that one is near, so a walk at the range's rim does not toss the young between two anchors. */
@@ -455,16 +470,12 @@ final class FamilyTether {
     private YukkuriEntity driftingChild() {
         var e = entity();
         var family = e.family();
-        return o.level().getEntitiesOfClass(YukkuriEntity.class, e.getBoundingBox().inflate(KEEP),
-                        child -> child != e && family.caresFor(child) && !child.family().adult()
-                                && child.family().stage() != FamilyLife.Stage.BABY
-                                && child.childhood().shouldStayWithParents() && !child.life().isSleeping()
-                                && !child.isPanicking() && child.life().mealTicks() == 0
-                                && !child.playLife().active() && !child.groupInteraction().active()
-                                && !child.dailyLife().active() && e.hasLineOfSight(child)
-                                && child.family().tether().anchoredOn(e)
-                                && e.distanceToSqr(child) > square(edge(band(child))))
-                .stream().min(Comparator.comparingDouble(e::distanceToSqr)).orElse(null);
+        return family.headcount().perceivedNow().stream()
+                .filter(child -> e.distanceToSqr(child) <= square(KEEP) && child.family().stage() != FamilyLife.Stage.BABY
+                        && !child.life().isSleeping() && !child.isPanicking() && child.life().mealTicks() == 0
+                        && !child.playLife().active() && !child.groupInteraction().active() && !child.dailyLife().active()
+                        && child.family().tether().anchoredOn(e) && e.distanceToSqr(child) > square(edge(band(child))))
+                .findFirst().orElse(null);
     }
 
     /** The watch still has its child: alive, cared for and still orbiting this parent. */

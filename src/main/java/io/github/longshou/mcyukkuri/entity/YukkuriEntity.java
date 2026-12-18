@@ -1080,7 +1080,13 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         double movementX = getX(), movementZ = getZ();
         boolean wasDeciding = BodyDriver.deciding();
         BodyDriver.deciding(true);
-        try { super.aiStep(); } finally { BodyDriver.deciding(wasDeciding); }
+        try {
+            if (!level().isClientSide && isAlive()) {
+                status().observeKin();
+                if (!inert()) goals.updateInputs();
+            }
+            super.aiStep();
+        } finally { BodyDriver.deciding(wasDeciding); }
         double travelledX = getX() - movementX, travelledZ = getZ() - movementZ;
         if (level().isClientSide) return;
         if (!isAlive()) return;

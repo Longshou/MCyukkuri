@@ -597,7 +597,7 @@ final class Ashore implements Intent {
 
     /** The nearest of her young she landed with still on dry ground beside her, or null. */
     private YukkuriEntity landedYoung() {
-        return AquaticLife.young(owner).stream()
+        return owner.family().headcount().perceivedNow().stream()
                 .filter(y -> y.isAlive() && !y.isPassenger() && !y.isInWaterOrBubble() && owner.family().caresFor(y)
                         && y.childhood().shouldStayWithParents() && owner.distanceTo(y) <= CARE_RANGE)
                 .min(Comparator.comparingDouble(owner::distanceToSqr)).orElse(null);
@@ -623,7 +623,7 @@ final class Ashore implements Intent {
             careChild = child.getUUID();
             careMin = now + CARE_MIN;
             careMax = now + CARE_MAX;
-            owner.family().beginBeckon(child);
+            owner.family().beginBeckon(child.getUUID());
             var facts = Facts.of("care_ashore");
             Performances.play(owner, "joy.call_aboard", facts);
             owner.beat("land_care", "caregiver");
@@ -637,7 +637,7 @@ final class Ashore implements Intent {
             }
             return List.of(() -> new Step.Wait(() -> true, 1, null));
         }
-        owner.family().beckon(child);
+        owner.family().beckon(child.getUUID());
         float yaw = SurfaceApproach.yaw(owner.position(), child.position());
         if (Math.abs(Mth.wrapDegrees(yaw - owner.yBodyRot)) > Face.FACE_ARRIVED)
             return List.of(() -> new Step.Do(new Face(yaw)));
@@ -702,7 +702,7 @@ final class Ashore implements Intent {
             callingStarted = true;
             long now = owner.level().getGameTime();
             callUntil = now + owner.family().beckonPatience();
-            owner.family().beginBeckon(child);
+            owner.family().beginBeckon(child.getUUID());
             // A call over to the bank is an encouragement, not a parting: a warm ordinary face when she is attached, a plain one otherwise.
             boolean attached = owner.life().personality().attachment() >= 50;
             var facts = Facts.of("call_aboard");
@@ -720,7 +720,7 @@ final class Ashore implements Intent {
                         owner.family().endBeckon();
                         return true;
                     }
-                    if (owner.family().beckonRounds() > 0 && owner.family().beckonAnswered(child)) {
+                    if (owner.family().beckonRounds() > 0 && owner.family().beckonAnswered(child.getUUID())) {
                         answered = true;
                         owner.family().endBeckon();
                         GameplayLog.event(owner, "aquatic", "fetch call answered child={} distance={}",
@@ -734,7 +734,7 @@ final class Ashore implements Intent {
                                 child.getUUID(), Math.round(owner.distanceTo(child)));
                         return true;
                     }
-                    owner.family().beckon(child);
+                    owner.family().beckon(child.getUUID());
                     return false;
                 }, owner.family().beckonPatience() + 40, Behaviors.BOAT_CALL));
     }
@@ -1004,12 +1004,14 @@ final class Ashore implements Intent {
     }
 
     @Override public void ended(IntentRunner.Result result) {
+        if (result == IntentRunner.Result.DONE) {
+            owner.family().headcount().look();
+            owner.family().headcount().meet();
+        }
         if (careChild != null && !careDone) owner.family().endBeckon();
         if (purpose == Purpose.CALL) {
             owner.family().endBeckon();
             var child = callChild();
-            // the child she collected is counted before her next decision, not ticks later (the count runs every few ticks)
-            if (result == IntentRunner.Result.DONE) owner.family().headcount().refresh();
             GameplayLog.event(owner, "aquatic", "fetch ended result={} child={} aboard={} distance={}", result, calling,
                     child != null && child.isPassenger(), child == null ? -1 : Math.round(owner.distanceTo(child)));
             return;

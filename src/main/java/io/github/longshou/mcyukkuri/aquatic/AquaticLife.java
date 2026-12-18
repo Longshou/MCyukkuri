@@ -6,7 +6,6 @@ import io.github.longshou.mcyukkuri.entity.DomainHooks;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.motor.Braid;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
-import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.social.SeveranceVerdict;
@@ -119,14 +118,9 @@ public final class AquaticLife {
     /** A young that hops by itself (the others are carried). */
     static boolean jumper(YukkuriEntity y) { return BodyAbility.of(y).canJump(); }
 
-    /** Care does not end when a loaded child is carried or leaves the nearby-young scan. */
+    /** Newborn care competes on each parent's own observations, including contact aboard. */
     static List<YukkuriEntity> nursing(YukkuriEntity parent) {
-        var level = (ServerLevel) parent.level();
-        var out = new ArrayList<YukkuriEntity>();
-        for (var id : FamilyData.get(level).children(parent.getUUID()))
-            if (level.getEntity(id) instanceof YukkuriEntity child && child.isAlive() && Bonds.parentOf(parent, child)
-                    && child.childhood().needsNewbornCare()) out.add(child);
-        return out;
+        return parent.family().headcount().perceivedNow().stream().filter(y -> y.childhood().needsNewbornCare()).toList();
     }
 
     /** The young's parent whose own hat is set down near it, or null: always the parent whose hat it is already riding;
@@ -144,7 +138,7 @@ public final class AquaticLife {
             if (aboard(young, h)) return p;
             if (p.distanceTo(young) > FAMILY_RANGE) continue;
             if (fallback == null) fallback = p;
-            boolean perceived = Senses.sees(young, p) || p.family().beckonAnswered(young);
+            boolean perceived = Senses.sees(young, p) || young.family().heardBeckon(p);
             if (perceived && seenFallback == null) seenFallback = p;
             if (ready == null && perceived && afloat(h) && aboard(p, h)
                     && Waters.beside(h, young) != null && h.boardingRefusal(young) == null) ready = p;

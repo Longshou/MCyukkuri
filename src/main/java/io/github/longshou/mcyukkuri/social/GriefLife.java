@@ -10,7 +10,6 @@ import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
-import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.life.YukkuriConfig;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
@@ -218,7 +217,7 @@ public final class GriefLife {
         // Every remembered child the hunter menaces, nearest first (a parent of several young remembers each): she tries them in turn, not only the nearest.
         CompanionMemory.Entry remembered = null;
         var endangered = new ArrayList<YukkuriEntity>();
-        for (var entry : entity.component(YukkuriComponents.COMPANION_MEMORY).all(CompanionMemory.Relation.CHILD)) {
+        for (var entry : entity.family().headcount().protectedChildren()) {
             if (!menaces(hunter, entry) || !(level().getEntity(entry.id()) instanceof YukkuriEntity kid) || !kid.isAlive()) continue;
             if (remembered == null) remembered = entry;
             endangered.add(kid);

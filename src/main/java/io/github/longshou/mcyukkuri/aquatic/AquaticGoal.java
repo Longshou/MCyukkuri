@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.aquatic;
 
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.Encounter;
+import io.github.longshou.mcyukkuri.entity.DomainHooks;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
@@ -73,7 +74,7 @@ import net.minecraft.world.phys.Vec3;
  * {@code data/mcyukkuri/drive/aquatic.json}. While an intent runs afloat, or a committed one ashore, only an emergency takes the
  * body (the land goals cannot steer a body on the water); with no intent running any goal may.
  */
-final class AquaticGoal extends Goal implements Drive.Executor {
+final class AquaticGoal extends Goal implements Drive.Executor, DomainHooks.Inputs {
     static final int PRIORITY = 3;
     static final String DOMAIN = "aquatic";
     /** The clips of the boat life the presentation may show while this goal drives the body. */
@@ -95,8 +96,10 @@ final class AquaticGoal extends Goal implements Drive.Executor {
     private long voyageAfter;
     /** The day whose night found her no still water to lie on: that night she sleeps ashore (not saved). */
     private long shoreNight = Long.MIN_VALUE;
-    private long fearTick = Long.MIN_VALUE;
-    private String fear;
+    private Day day;
+    private Help help;
+    private PlacedHatEntity boardingHat;
+    private boolean observing;
     /** The brood whose late interval was already reported: the shore return is announced once per brood. */
     private UUID shoreBrood;
     private BoardingLoad refusedBoarding;
@@ -132,7 +135,7 @@ final class AquaticGoal extends Goal implements Drive.Executor {
 
     @Override public Goal goal() { return this; }
     /** Her wants while this goal could act on them; none while it cannot (asleep, carried, in water the escape owns). */
-    @Override public List<Desire> offers() { return eligible() ? desires() : List.of(); }
+    @Override public List<Desire> offers() { return observing && eligible() ? desires() : List.of(); }
     @Override public Commitment commitment() { return runner == null ? Commitment.NONE : runner.intent().commitment(); }
     @Override public boolean stillValid() { return runner == null || runner.intent().valid(); }
     @Override public boolean busy() { var action = body.motor().current(); return action != null && !action.interruptible(); }
@@ -148,7 +151,7 @@ final class AquaticGoal extends Goal implements Drive.Executor {
     /** An aquatic body, or the young of a parent whose hat is out; awake, not carried. Water belongs to the escape goal except
      *  while this drive's own reclaim owns the water way. */
     private boolean eligible() {
-        return body.isAlive() && !body.level().isClientSide && (!body.isInWaterOrBubble() || landing() || ownsWaterWay() || body.motor().current() instanceof HeadLeap)
+        return body.isAlive() && !body.inert() && !body.level().isClientSide && (!body.isInWaterOrBubble() || landing() || ownsWaterWay() || body.motor().current() instanceof HeadLeap)
                 && !body.life().isSleeping() && !body.life().carrierRestOpen() && !heldInBraidOrMouth() && !body.family().carry().setDownDue()
                 && (body.profile().aquatic() || AquaticLife.parent(body) != null);
     }
@@ -172,6 +175,8 @@ final class AquaticGoal extends Goal implements Drive.Executor {
     }
     @Override public boolean requiresUpdateEveryTick() { return true; }
     @Override public void tick() {
+        if (!eligible()) { stop(); return; }
+        body.family().headcount().meet();
         if (body.social().greeting()) return;
         var drive = drive();
         if (runner != null) {
@@ -251,16 +256,36 @@ final class AquaticGoal extends Goal implements Drive.Executor {
                 .max(Comparator.comparingDouble(y -> y.growthScale() * y.getScale())).ifPresent(y -> LeaveBehind.leftAshore(body, y));
     }
 
-    // ---------------------------------------------------------------- desires (one evaluation reads the world once)
+    /** Resolve decisions once before selection. The body's chooser can then read offers again without taking another turn. */
+    @Override public void updateInputs() {
+        day = null;
+        help = null;
+        boardingHat = null;
+        boolean active = eligible();
+        if (active != observing) drive().urgent();
+        observing = active;
+        if (!active) return;
+        boolean adult = body.family().adult();
+        boolean owner = adult ? HatProp.usable(body) && !body.life().custody().lost()
+                : body.childhood().canSail() && AquaticLife.selfReliant(body);
+        if (adult) help = observeHelp();
+        if (owner) day = observeOwner();
+        else if (!adult) {
+            var parent = AquaticLife.parent(body);
+            if (parent != null) {
+                var hat = AquaticLife.hat(parent);
+                if (observeBoarding(parent, hat)) boardingHat = hat;
+            }
+        }
+    }
+
     private List<Desire> desires() {
         var out = new ArrayList<Desire>();
-        if (body.family().adult()) {
-            help(out);
-            if (HatProp.usable(body) && !body.life().custody().lost()) owner(out);
-        }
-        // A young that sails lives the owner life on its own hat only once it is independent; until then it is a family child.
-        else if (body.childhood().canSail() && AquaticLife.selfReliant(body)) owner(out);
-        else young(out);
+        if (help != null) out.add(help.watch() ? watch(help.faller(), help.incident(), help.until())
+                : rescue(help.faller(), help.incident(), help.ask()));
+        if (day != null && day.hat() == AquaticLife.hat(body) && day.aboard() == AquaticLife.aboard(body, day.hat()))
+            owner(out, day);
+        else if (!body.family().adult() && !(body.childhood().canSail() && AquaticLife.selfReliant(body))) young(out);
         return out;
     }
 
@@ -280,14 +305,18 @@ final class AquaticGoal extends Goal implements Drive.Executor {
     private static BlockPos cellOrZero(PlacedHatEntity hat) { return hat == null ? BlockPos.ZERO : cell(hat); }
     private static String formOrNone(PlacedHatEntity hat) { return hat == null ? "none" : form(hat); }
 
-    private void owner(List<Desire> out) {
+    private record Day(PlacedHatEntity hat, boolean aboard, List<YukkuriEntity> young, List<YukkuriEntity> nursing,
+                       boolean dusk, boolean rain, boolean soaked, boolean nightAshore, boolean birth, boolean saving,
+                       double hunger, double foodNeed, ItemEntity foodItem, double weather) {}
+
+    private Day observeOwner() {
         var hat = AquaticLife.hat(body);
         boolean aboard = AquaticLife.aboard(body, hat);
-        if (body.isPassenger() && !aboard) return;
+        if (body.isPassenger() && !aboard) return null;
         var life = body.life();
-        boolean dusk = AquaticLife.dusk(body.level()), rain = AquaticLife.rain(body), stick = AquaticLife.stick(body);
+        boolean dusk = AquaticLife.dusk(body.level()), rain = AquaticLife.rain(body);
         double hunger = Math.max(0, num("hunger_from", 55) - life.nutrition()) * num("hunger_slope", 3);
-        var young = AquaticLife.young(body);
+        var young = body.family().headcount().perceivedNow();
         boolean hasLarderFood = hat != null && HullLarder.of(hat) != null && HullLarder.of(hat).has(life::seeksFood);
         // Fair-weather hungry young with no hat stores also pull her across water for food (never in rain: open hulls take rain damage).
         double youngHunger = !rain && !dusk && !hasLarderFood
@@ -309,18 +338,14 @@ final class AquaticGoal extends Goal implements Drive.Executor {
         boolean soaked = life.rainOnBody() && life.wetPastTolerance();
         // Thunder adds to the rain, never cancels it: a soaked body keeps its wet pull through a clap.
         double weather = Math.max(thunder ? ThunderFear.ashoreNeed(num("thunder_need", 60), personality.boldness()) : 0, soaked ? num("wet_need", 70) : 0);
-        double breed = body.family().ready(false) && body.family().partner() != null ? num("breed_need", 35) : 0;
         // Tired below the energy a voyage takes: rest comes only on dry ground (grounded rest), so it draws her ashore and keeps her there.
         // R6: the night is slept on the water, so dusk pulls her ashore only in rain or thunder, or on a night when no still water could be had.
         long night = Math.floorDiv(body.level().getDayTime(), 24000L);
         if (dusk && hat != null && drive().refused(key("night_rest"), List.of(region(hat), night, young.size()))) shoreNight = night;
         boolean nightAshore = dusk && (rain || shoreNight == night);
-        // Tired below the energy a voyage takes at night is slept off aboard (night_rest); by day rest comes only on dry ground.
-        double tired = dusk && !nightAshore ? 0 : Math.max(0, num("voyage_energy", 30) - life.energy()) * num("tired_slope", 2);
         // The birth's own lead also forbids departures after landing, until delivery is complete.
         var brood = body.family().brood();
         boolean birth = body.family().shoreBirthDue();
-        double birthWant = birth ? num("birth_ashore_want", 200) : 0;
         if (birth && !brood.id.equals(shoreBrood)) {
             shoreBrood = brood.id;
             GameplayLog.event(body, "aquatic", "birth shore return brood={} remaining={} aboard={} reason=birth_lead lead={}",
@@ -328,32 +353,66 @@ final class AquaticGoal extends Goal implements Drive.Executor {
         }
         boolean saving = saving();
         pressure = Math.min(100, Math.max(Math.max(landHunger, weather), Math.max(nightAshore ? num("night_pull", 60) : 0, rain ? num("rain_pull", 60) : 0)));
-        if (saving) LeaveBehind.keep(body);
+        LeaveBehind.update(body, saving);
+        if (comforted != null) comforted.values().removeIf(until -> until <= body.level().getGameTime());
+        for (var y : young) {
+            if (canFeed(body, y, hat) && (AquaticLife.ashore(y) || y.getVehicle() == body || hat != null && y.getVehicle() == hat))
+                body.family().careDecisions().decide(y, CareDecisionLedger.Need.FEED,
+                        y.life().nutrition() < 30 || !y.childhood().firstMealDone());
+        }
+
+        var nursing = AquaticLife.nursing(body);
+        if (!aboard) {
+            if (!nursing.isEmpty() && AquaticLife.ashore(body)) {
+                int suppressed = GameplayLog.admit(body, "aquatic", "nursery.ashore", 1200);
+                if (suppressed >= 0) GameplayLog.limitedEvent(body, "aquatic", suppressed,
+                        "set_out held reason=newborn_care children={}", nursing.stream().map(YukkuriEntity::getUUID).toList());
+            }
+        } else if (nursing.stream().anyMatch(AquaticGoal::onTheWater)) {
+            GameplayLog.limited(body, "aquatic", "nursery.aboard", 1200,
+                    "departure held reason=newborn_care children={}", nursing.stream().map(YukkuriEntity::getUUID).toList());
+        }
+        if (aboard && dusk) GameplayLog.limited(body, "aquatic", "night_rest.withheld", 600,
+                "night_rest {} night_ashore={} drowsy={} open={} rest_wait_ready={} energy={}", () -> new Object[]{
+                    !nightAshore && life.drowsy() && !life.carrierRestOpen() ? "offered" : "withheld", nightAshore, life.drowsy(),
+                    life.carrierRestOpen(), life.readyForCarrierRest(), Math.round(life.energy())});
+        return new Day(hat, aboard, young, nursing, dusk, rain, soaked, nightAshore, birth, saving, hunger, foodNeed, foodItem, weather);
+    }
+
+    private void owner(List<Desire> out, Day input) {
+        var hat = input.hat();
+        var young = input.young();
+        var nursing = input.nursing();
+        var foodItem = input.foodItem();
+        var life = body.life();
+        var personality = life.personality();
+        boolean aboard = input.aboard(), birth = input.birth(), saving = input.saving(), dusk = input.dusk(), rain = input.rain();
+        boolean stick = AquaticLife.stick(body), soaked = input.soaked(), nightAshore = input.nightAshore(), landFood = foodItem != null;
+        double weather = input.weather(), hunger = input.hunger(), foodNeed = input.foodNeed(), landHunger = landFood ? foodNeed : 0;
+        double breed = body.family().ready(false) && body.family().partner() != null ? num("breed_need", 35) : 0;
+        double tired = dusk && !nightAshore ? 0 : Math.max(0, num("voyage_energy", 30) - life.energy()) * num("tired_slope", 2);
+        double birthWant = birth ? num("birth_ashore_want", 200) : 0;
+        long night = Math.floorDiv(body.level().getDayTime(), 24000L);
         LeaveBehind.offer(out, body, steadyFooting() && !saving);
         // Finish the first meal/toilet care ashore; a crawling child can gather for a braid lift without learning to jump.
         var unloadedNewborns = young.stream().filter(y -> !y.isPassenger() && y.family().stage() == FamilyLife.Stage.BABY && y.childhood().isNewborn()
                 && y.childhood().shouldStayWithParents()).toList();
-        var nursing = AquaticLife.nursing(body);
         boolean nursery = !nursing.isEmpty();
         // Her count of the children she has with her: one missing, heard crying or decided on is dealt with before the rest of her day.
         var headcount = body.family().headcount();
-        headcount.observe();
+
         var found = saving || birth || nursery || !steadyFooting() ? null : headcount.due();
         // one she decided to go to is gone to from the bank (afloat the shore pull brings her there)
         var due = found != null && found.basis() == Headcount.Basis.SEEK && !AquaticLife.ashore(body) ? null : found;
         if (due != null) out.add(Desire.of(DOMAIN, "count_young", num("count_want", 75),
-                () -> List.of(due.child(), due.basis(), headcount.summary()),
+                () -> List.of(due, headcount.summary()),
                 () -> "child=" + due.child() + " basis=" + due.basis(), () -> new Count(body, due.child(), due.basis(), () -> pressure)).on(due.child()));
         if (!aboard) {
             // labour's shore requirement is urgent unless saving a drowning child: it comes before every ordinary want, a committed departure included
             if (birth && hat != null && !Ashore.landed(body, hat)) out.add(Desire.of(DOMAIN, "come_ashore", floor(birthWant),
                     () -> List.of(cellOrZero(AquaticLife.hat(body)), body.family().shoreBirthDue()),
                     () -> "birth_lead", () -> Ashore.come(body)).as(saving ? Tier.ORDINARY : Tier.URGENT));
-            if (nursery && AquaticLife.ashore(body)) {
-                int suppressed = GameplayLog.admit(body, "aquatic", "nursery.ashore", 1200);
-                if (suppressed >= 0) GameplayLog.limitedEvent(body, "aquatic", suppressed,
-                        "set_out held reason=newborn_care children={}", nursing.stream().map(YukkuriEntity::getUUID).toList());
-            }
+
             // A missing stick never keeps her ashore: SetOut takes one lying (or afloat beside the bank) within reach first, and afloat
             // she goes for sticks on the water or comes ashore for one (fetch_stick, come_ashore).
             boolean nearStick = !stick && Waters.stick(body, 10, true) != null;
@@ -409,7 +468,7 @@ final class AquaticGoal extends Goal implements Drive.Executor {
             if (hat != null && !birth && !nursery && (unloadedNewborns.isEmpty() || !boardable)
                     && (leavingWater || !AquaticLife.afloat(hat) || floor(setOut) > 0 && !boardable || setOutFailed))
                 out.add(Desire.of(DOMAIN, "resolve_own_hat", num("reclaim", 85), reclaimWorld,
-                        () -> { var h = AquaticLife.hat(body); return List.of(cellOrZero(h), formOrNone(h), AquaticLife.young(body).size()); },
+                        () -> { var h = AquaticLife.hat(body); return List.of(cellOrZero(h), formOrNone(h), body.family().headcount().perceivedNow().size()); },
                         () -> "hat=" + form(hat), () -> Ashore.reclaim(body)));
             return;
         }
@@ -466,12 +525,7 @@ final class AquaticGoal extends Goal implements Drive.Executor {
         BoatDance.offer(out, body, hat);
         // Newborns in her care on the water (in her hat, her mate's, or the water itself) hold her where she is; those ashore are young
         // left ashore like any other, and pull her to them (young_ashore).
-        if (nursing.stream().anyMatch(AquaticGoal::onTheWater)) {
-            int suppressed = GameplayLog.admit(body, "aquatic", "nursery.aboard", 1200);
-            if (suppressed >= 0) GameplayLog.limitedEvent(body, "aquatic", suppressed,
-                    "departure held reason=newborn_care children={}", nursing.stream().map(YukkuriEntity::getUUID).toList());
-            return;
-        }
+        if (nursing.stream().anyMatch(AquaticGoal::onTheWater)) return;
         // What pulls her back to the bank is only what she knows of her own children: one she decided to find, one she left meaning to
         // return (the pull rises with the time since), and one she sees standing on dry ground that she has not accounted for (not off on its
         // own first voyage). A child she never saw, or one she left for good, pulls nothing.
@@ -577,13 +631,10 @@ final class AquaticGoal extends Goal implements Drive.Executor {
         }
         // The night is slept in the hull on still water (R6); she settles once her body is drowsy, after what pulls her ashore (young left
         // there, hunger, load) and the care of the young aboard (feed_want 55) outrank it.
-        if (dusk) GameplayLog.limited(body, "aquatic", "night_rest.withheld", 600,
-                "night_rest {} night_ashore={} drowsy={} open={} rest_wait_ready={} energy={}", () -> new Object[]{
-                    !nightAshore && life.drowsy() && !life.carrierRestOpen() ? "offered" : "withheld", nightAshore, life.drowsy(),
-                    life.carrierRestOpen(), life.readyForCarrierRest(), Math.round(life.energy())});
+
         if (dusk && !nightAshore && life.drowsy() && !life.carrierRestOpen())
             out.add(Desire.of(DOMAIN, "night_rest", floor(num("night_rest_want", 50)),
-                    () -> List.of(regionOrEmpty(AquaticLife.hat(body)), Math.floorDiv(body.level().getDayTime(), 24000L), AquaticLife.young(body).size()),
+                    () -> List.of(regionOrEmpty(AquaticLife.hat(body)), Math.floorDiv(body.level().getDayTime(), 24000L), body.family().headcount().perceivedNow().size()),
                     () -> "dusk energy=" + Math.round(life.energy()) + " young=" + young.size(), () -> new NightRest(body, true)));
     }
 
@@ -598,13 +649,13 @@ final class AquaticGoal extends Goal implements Drive.Executor {
         var hat = AquaticLife.hat(body);
         var life = body.life();
         boolean rain = AquaticLife.rain(body), dusk = AquaticLife.dusk(body.level()), stick = AquaticLife.stick(body);
-        var young = AquaticLife.young(body);
+        var young = body.family().headcount().perceivedNow();
         boolean nearStick = !stick && Waters.stick(body, 10, true) != null;
         var headcount = body.family().headcount();
         boolean noRoom = headcount.noRoomHeld(y -> LeaveBehind.leftAshoreLimit(body, y) > 0, kids -> hullTakes(body, kids));
         boolean searching = body.family().searchingChild();
         boolean birth = body.family().shoreBirthDue();
-        boolean nursery = !AquaticLife.nursing(body).isEmpty();
+        boolean nursery = !body.family().headcount().nursing().isEmpty();
         boolean overladen = overladen(body, hat);
         boolean hasLarderFood = hat != null && HullLarder.of(hat) != null && HullLarder.of(hat).has(life::seeksFood);
         double hunger = Math.max(0, num("hunger_from", 55) - life.nutrition()) * num("hunger_slope", 3);
@@ -630,7 +681,7 @@ final class AquaticGoal extends Goal implements Drive.Executor {
         var hat = AquaticLife.hat(body);
         var life = body.life();
         boolean dusk = AquaticLife.dusk(body.level()), rain = AquaticLife.rain(body), stick = AquaticLife.stick(body);
-        var young = AquaticLife.young(body);
+        var young = body.family().headcount().perceivedNow();
         long night = Math.floorDiv(body.level().getDayTime(), 24000L);
         boolean nightAshore = dusk && (rain || shoreNight == night);
         double tired = dusk && !nightAshore ? 0 : Math.max(0, num("voyage_energy", 30) - life.energy()) * num("tired_slope", 2);
@@ -666,17 +717,21 @@ final class AquaticGoal extends Goal implements Drive.Executor {
     /** A hungry young she has food for (her hull's stores or her mouth) and whose feeding her care decision accepted. A head rider is out of
      *  mouth reach, so it is fed on dry ground; set on the ground, it is fed there before she sets out again. */
     static boolean hungryYoung(YukkuriEntity parent, YukkuriEntity y, PlacedHatEntity hat) {
+        return canFeed(parent, y, hat) && parent.family().careDecisions().accepted(y, CareDecisionLedger.Need.FEED);
+    }
+
+    private static boolean canFeed(YukkuriEntity parent, YukkuriEntity y, PlacedHatEntity hat) {
         if (!Care.hungry(parent, y) || parent.family().careDecisions().refused(y, CareDecisionLedger.Need.FEED)) return false;
         var larder = HullLarder.of(hat);
         var held = parent.family().carrying();
         boolean food = larder != null && larder.has(one -> y.life().canReceiveCareFood(one)) || !held.isEmpty() && y.life().canReceiveCareFood(held);
-        return food && parent.family().careDecisions().decide(y, CareDecisionLedger.Need.FEED, y.life().nutrition() < 30 || !y.childhood().firstMealDone()).accepted();
+        return food;
     }
 
     /** One of her young is hungry on dry ground (or on her head, to be set down there) with food in her hull's stores: it is fed beside the
      *  bank before she takes her hat up (the stores spill when the hat is taken up) or sets out again. */
     static boolean feedDue(YukkuriEntity parent, PlacedHatEntity hat) {
-        return AquaticLife.young(parent).stream().anyMatch(y -> (!y.isPassenger() && AquaticLife.ashore(y) || y.getVehicle() == parent)
+        return parent.family().headcount().perceivedNow().stream().anyMatch(y -> (!y.isPassenger() && AquaticLife.ashore(y) || y.getVehicle() == parent)
                 && hungryYoung(parent, y, hat));
     }
 
@@ -694,13 +749,13 @@ final class AquaticGoal extends Goal implements Drive.Executor {
      *  not a child left behind. */
     private boolean boarding(Entity e, PlacedHatEntity hat) {
         return e instanceof YukkuriEntity y && (y.getVehicle() == hat
-                || Drive.running(y, DOMAIN) instanceof Follow f && f.boardsOn(hat) && (Senses.sees(body, y) || body.family().beckonAnswered(y)));
+                || Drive.running(y, DOMAIN) instanceof Follow f && f.boardsOn(hat) && (Senses.sees(body, y) || body.family().beckonAnswered(y.getUUID())));
     }
 
     /** A young her hull can call aboard: it stands on the bank, hops by itself, is awake and no newborn, and the hull can take it. A call
      *  that failed for this child on the same facts is not made again until they change (the landing takes it from here). */
     private boolean callable(YukkuriEntity child, PlacedHatEntity hat, Object callWorld) {
-        return child != null && AquaticLife.ashore(child) && !child.isPassenger() && AquaticLife.jumper(child)
+        return child != null && body.family().headcount().perceivesNow(child) && AquaticLife.ashore(child) && !child.isPassenger() && AquaticLife.jumper(child)
                 && !child.childhood().needsNewbornCare() && !child.life().isSleeping() && !child.isPanicking()
                 && hat.boardingRefusal(child) == null && !drive().refused(key("call_aboard", child.getUUID()), callWorld);
     }
@@ -740,9 +795,11 @@ final class AquaticGoal extends Goal implements Drive.Executor {
      *  independent young with tears. Rescue is offered before retaining a running watch. She decides only from steady footing:
      *  while her own hull rocks hard, goes over or is being righted, or she is in the water herself, she sees to herself first,
      *  and no answer is drawn that she could not act on (it would spend her one answer to that incident). */
-    private void help(List<Desire> out) {
+    private record Help(YukkuriEntity faller, String incident, Ask ask, boolean watch, long until) {}
+
+    private Help observeHelp() {
         var ledger = AskLedger.server();
-        if (runner != null && runner.intent() instanceof Rescue r) out.add(rescue(r.faller(), r.incident(), null));
+        if (runner != null && runner.intent() instanceof Rescue r) return new Help(r.faller(), r.incident(), null, false, 0);
         else {
             YukkuriEntity watching = null;
             String watched = null;
@@ -781,11 +838,11 @@ final class AquaticGoal extends Goal implements Drive.Executor {
                 // A rescue that ran out of ways while the faller is still in the water is offered again only for a changed approach or
                 // footing (the ledger keeps the facts of each failed run and bounds the runs), never the same try twice.
                 // (a failed faller whose facts are unchanged is passed over, so a second one she can reach still competes)
-                if (ledger.helping(id, body.getUUID()) || ledger.retryable(id, body.getUUID(), Rescue.approach(body, y))) { out.add(rescue(y, id, ask)); return; }
+                if (ledger.helping(id, body.getUUID()) || ledger.retryable(id, body.getUUID(), Rescue.approach(body, y))) return new Help(y, id, ask, false, 0);
                 if ("can_sail".equals(refusal) && watching == null && kindly) { watching = y; watched = id; graceUntil = 0; }
             }
-            if (runner != null && runner.intent() instanceof Rescue.Watch w) out.add(watch(w.faller(), w.incident(), w.graceUntil()));
-            else if (watching != null) out.add(watch(watching, watched, graceUntil));
+            if (runner != null && runner.intent() instanceof Rescue.Watch w) return new Help(w.faller(), w.incident(), null, true, w.graceUntil());
+            return watching == null ? null : new Help(watching, watched, null, true, graceUntil);
         }
     }
 
@@ -852,10 +909,7 @@ final class AquaticGoal extends Goal implements Drive.Executor {
                             () -> "rain on head rider child=" + yId, () -> new Care.Transfer(body, y, hat)).on(yId));
                 // A hungry head rider is out of mouth reach: once her feeding decision is accepted she lowers it to the cabin floor or the
                 // brim (her braid is free), and the feed_young above is offered at once.
-                else if (Care.hungry(body, y) && !ParentCarry.braidBusy(body) && Care.canLowerToFeed(body, y, hat)
-                        && !body.family().careDecisions().refused(y, CareDecisionLedger.Need.FEED)
-                        && (larder != null && larder.has(one -> y.life().canReceiveCareFood(one)) || !held.isEmpty() && y.life().canReceiveCareFood(held))
-                        && body.family().careDecisions().decide(y, CareDecisionLedger.Need.FEED, y.life().nutrition() < 30 || !y.childhood().firstMealDone()).accepted())
+                else if (!ParentCarry.braidBusy(body) && Care.canLowerToFeed(body, y, hat) && hungryYoung(body, y, hat))
                     out.add(Desire.of(DOMAIN, "lower_young", floor(num("feed_want", 55) + Math.max(0, 50 - y.life().nutrition())),
                             () -> List.of(cellOrZero(AquaticLife.hat(body)), yId),
                             () -> "hungry head rider child=" + yId, () -> new Care.Transfer(body, y, hat)).on(yId));
@@ -863,13 +917,12 @@ final class AquaticGoal extends Goal implements Drive.Executor {
             }
             if (y.getVehicle() != hat) continue;
             if (Care.upset(y) && gasping == null && !recently(y)) gasping = y;
-            if (!Care.hungry(body, y) || body.family().careDecisions().refused(y, CareDecisionLedger.Need.FEED)) continue;
+            if (!hungryYoung(body, y, hat)) continue;
             boolean food = !held.isEmpty() ? y.life().canReceiveCareFood(held) : larder != null && larder.has(one -> y.life().canReceiveCareFood(one));
             if (food && (hungry == null || y.life().nutrition() < hungry.life().nutrition())) hungry = y;
         }
         var fed = hungry;
-        if (fed != null && body.family().careDecisions().decide(fed, CareDecisionLedger.Need.FEED,
-                fed.life().nutrition() < 30 || !fed.childhood().firstMealDone()).accepted()) {
+        if (fed != null) {
             var fedId = fed.getUUID();
             out.add(Desire.of(DOMAIN, "feed_young", floor(num("feed_want", 55) + Math.max(0, 50 - fed.life().nutrition())),
                     () -> List.of(cellOrZero(AquaticLife.hat(body)), fedId),
@@ -885,10 +938,7 @@ final class AquaticGoal extends Goal implements Drive.Executor {
     }
 
     private boolean recently(YukkuriEntity young) {
-        if (comforted == null) return false;
-        long now = body.level().getGameTime();
-        comforted.values().removeIf(until -> until <= now);
-        return comforted.containsKey(young.getUUID());
+        return comforted != null && comforted.getOrDefault(young.getUUID(), 0L) > body.level().getGameTime();
     }
 
     private void comforted(YukkuriEntity young) {
@@ -903,17 +953,48 @@ final class AquaticGoal extends Goal implements Drive.Executor {
         return null;
     }
 
-    private void young(List<Desire> out) {
-        var parent = AquaticLife.parent(body);
-        var hat = parent == null ? null : AquaticLife.hat(parent);
-        // A young that already sails goes out with its parent as it chooses for this outing (Convoy): its own hat alongside, her boat,
-        // or the bank. Its own hat's upkeep (come back, take it back) is the same as for an unsailed young's first voyage.
+    private boolean observeBoarding(YukkuriEntity parent, PlacedHatEntity hat) {
+        if (!AquaticLife.afloat(hat)) return false;
+        boolean on = AquaticLife.aboard(body, hat), parentOn = AquaticLife.aboard(parent, hat);
+        if (on) rodeHat = hat.getUUID();
+        else if (!parentOn) rodeHat = null;
+        var running = IntentRunner.running(parent);
         boolean sailing = body.childhood().canSail();
-        ConvoyChoice.Choice pick = sailing && parent != null && AquaticLife.afloat(hat) && AquaticLife.aboard(parent, hat) && !AquaticLife.aboard(body, hat)
+        ConvoyChoice.Choice pick = sailing && parentOn && !on
                 ? Convoy.decide(body, hat) : null;
         // a young that chose its own hat but can no longer paddle it (hungry, tired, rain, dusk) is on the bank: it squeezes aboard like the others
         boolean squeezes = !sailing || pick == ConvoyChoice.Choice.SQUEEZE || pick == ConvoyChoice.Choice.CONVOY && !Convoy.able(body);
-        // back from its own hat: ashore with it, or the hat taken back
+        if (!on && squeezes && !hat.getUUID().equals(rodeHat) && AquaticLife.ashore(body) && AquaticLife.jumper(body) && body.distanceTo(hat) < AquaticLife.FAMILY_RANGE
+                && !body.childhood().needsNewbornCare() && AquaticLife.nursing(parent).isEmpty()
+                // one she told to wait where it stands (at the food, while she goes for its sibling) does not hop after her hull on its
+                // own; once she comes back for it aboard the hull and it heard her call, it boards from its spot
+                && (!body.family().waitingForParent() || body.family().heardBeckon(parent))
+                // a landing takes her off the hull soon; a call from the hull is her asking this young aboard
+                && !(running != null && running.intent() instanceof Ashore ashore && !ashore.calling())
+                // it boards a hull it perceives her on (its own sight of her, or a call it heard), not one it only knows of
+                && parentOn && (Senses.sees(body, parent) || body.family().heardBeckon(parent))) {
+            double size = body.growthScale() * body.getScale();
+            var snap = hat.boardingSnapshot(parent, body);
+            var load = new BoardingLoad(hat.getUUID(), snap.loadRatio(), size / hat.hullScale(),
+                    hat.loadRead(parent).limit(), snap.seed());
+            var standWorld = List.of(youngParentWorld(parent, hat), hat.getPassengers().size());
+            if ((refusedBoarding == null || !refusedBoarding.stillFull(load)) && !standWorld.equals(noBoardingStand)) {
+                var full = hat.boardingRefusal(body);
+                refusedBoarding = full == null ? null : load;
+                boolean reaches = full == null && Ferry.canBoard(body, hat);
+                noBoardingStand = full == null && !reaches ? standWorld : null;
+                if (reaches) return true;
+                GameplayLog.limited(body, "aquatic", "board refused hat=" + hat.getUUID(), 1200,
+                        "board refused hat={} reason={} size={}", () -> new Object[]{hat.getUUID(), full == null ? "no_boarding_stand" : "hull_full " + full, size});
+            }
+        }
+        return false;
+    }
+
+    private void young(List<Desire> out) {
+        var parent = AquaticLife.parent(body);
+        var hat = parent == null ? null : AquaticLife.hat(parent);
+        var pick = hat == null ? null : Convoy.picked(body, hat);
         var own = AquaticLife.hat(body);
         boolean ownAfloat = own != null && AquaticLife.aboard(body, own) && AquaticLife.afloat(own);
         var convoyWorld = hat == null ? null : List.of(hat.getUUID(), ownAfloat);
@@ -961,9 +1042,7 @@ final class AquaticGoal extends Goal implements Drive.Executor {
                     () -> "nutrition=" + Math.round(body.life().nutrition()), () -> Provision.eat(body)));
         if (!AquaticLife.afloat(hat)) return;
         boolean on = AquaticLife.aboard(body, hat), parentOn = AquaticLife.aboard(parent, hat);
-        if (on) rodeHat = hat.getUUID();
-        // she has left that hull too: the next outing from it (a hat she left afloat at the bank) is a new one it may board
-        else if (!parentOn) rodeHat = null;
+
         var running = IntentRunner.running(parent);
         Supplier<String> why = () -> "parent=" + parent.getUUID() + " parent_aboard=" + parentOn
                 + " doing=" + (running == null ? "none" : running.intent().id());
@@ -995,30 +1074,7 @@ final class AquaticGoal extends Goal implements Drive.Executor {
         if (rest != null)
             out.add(Desire.of(DOMAIN, "take_seat", num("take_seat_want", 70), rest::world, rest::why, () -> rest));
         voyage(out, parent, hat);
-        if (!on && squeezes && !hat.getUUID().equals(rodeHat) && AquaticLife.ashore(body) && AquaticLife.jumper(body) && body.distanceTo(hat) < AquaticLife.FAMILY_RANGE
-                && !body.childhood().needsNewbornCare() && AquaticLife.nursing(parent).isEmpty()
-                // one she told to wait where it stands (at the food, while she goes for its sibling) does not hop after her hull on its
-                // own; once she comes back for it aboard the hull and it answered her call, it boards from its spot
-                && (!body.family().waitingForParent() || parent.family().beckonAnswered(body))
-                // a landing takes her off the hull soon; a call from the hull is her asking this young aboard
-                && !(running != null && running.intent() instanceof Ashore ashore && !ashore.calling())
-                // it boards a hull it perceives her on (its own sight of her, or her call it answered), not one it only knows of
-                && parentOn && (Senses.sees(body, parent) || parent.family().beckonAnswered(body))) {
-            double size = body.growthScale() * body.getScale();
-            var snap = hat.boardingSnapshot(parent, body);
-            var load = new BoardingLoad(hat.getUUID(), snap.loadRatio(), size / hat.hullScale(),
-                    hat.loadRead(parent).limit(), snap.seed());
-            var standWorld = List.of(world, hat.getPassengers().size());
-            if ((refusedBoarding == null || !refusedBoarding.stillFull(load)) && !standWorld.equals(noBoardingStand)) {
-                var full = hat.boardingRefusal(body);
-                refusedBoarding = full == null ? null : load;
-                boolean reaches = full == null && Ferry.canBoard(body, hat);
-                noBoardingStand = full == null && !reaches ? standWorld : null;
-                if (reaches) out.add(Desire.of(DOMAIN, "board_parent", num("follow", 65), world, parentWorldReader, why, () -> Follow.board(body, hat)));
-                else GameplayLog.limited(body, "aquatic", "board refused hat=" + hat.getUUID(), 1200,
-                        "board refused hat={} reason={} size={}", () -> new Object[]{hat.getUUID(), full == null ? "no_boarding_stand" : "hull_full " + full, size});
-            }
-        }
+        if (boardingHat == hat) out.add(Desire.of(DOMAIN, "board_parent", num("follow", 65), world, parentWorldReader, why, () -> Follow.board(body, hat)));
         // A young standing on the hull leaves it by itself; one her braid carries on her head goes with her and is set down there.
         // A hull with no dry stand in this young's hop reach has no way off for it, so nothing is offered: the young waits where it
         // stands (the hop's own search reports why) instead of failing the same jump over and over.
@@ -1057,9 +1113,7 @@ final class AquaticGoal extends Goal implements Drive.Executor {
     }
 
     private String fear(PlacedHatEntity hat) {
-        long now = body.level().getGameTime();
-        if (fearTick != now) { fear = PlayAboard.fear(body, hat); fearTick = now; }
-        return fear;
+        return PlayAboard.fear(body, hat);
     }
 
     /**

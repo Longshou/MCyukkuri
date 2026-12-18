@@ -19,8 +19,6 @@ import java.util.List;
 import java.util.UUID;
 import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
-import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -44,6 +42,7 @@ final class Count implements Intent {
     private final Runnable onEnd;
     private final long started;
     private Stage stage;
+    private long walkingTo;
 
     Count(YukkuriEntity owner, UUID target, Headcount.Basis basis, DoubleSupplier pressure) {
         this(owner, target, basis, pressure, () -> {});
@@ -69,29 +68,30 @@ final class Count implements Intent {
     @Override public void ended(IntentRunner.Result result) {
         endCall();
         // a search that began and was cut short (no way to the place, the walk refused) is looked at no more: she goes on
-        if (result != IntentRunner.Result.DONE && result != IntentRunner.Result.INTERRUPTED && stage == Stage.WALKED && headcount().unresolved(target))
+        if (result != IntentRunner.Result.DONE && result != IntentRunner.Result.INTERRUPTED && stage == Stage.WALKED && headcount().unresolved(target)) {
+            headcount().checked(target, walkingTo);
             giveUp();
+        }
         onEnd.run();
     }
 
     private Headcount headcount() { return owner.family().headcount(); }
 
-    private YukkuriEntity child() { return owner.level() instanceof ServerLevel level && level.getEntity(target) instanceof YukkuriEntity y && y.isAlive() ? y : null; }
-
     private boolean afloat() { return owner.isPassenger(); }
 
     private List<Supplier<Step>> derive() {
-        // found (she perceived it again since she began) or settled: nothing more to do about it; one she decided to go to is found only
-        // at its side (seen from afar, she still walks to it), counted as she arrives
-        if (stage == Stage.WALKED) headcount().refresh();
-        if (stage != Stage.LOOK && stage != Stage.END && (!headcount().unresolved(target)
-                || !headcount().seeking(target) && headcount().sightedSince(target, started))) stage = Stage.END;
+        if (stage == Stage.WALKED) {
+            headcount().checked(target, walkingTo);
+            headcount().look();
+        }
+        headcount().meet();
+        if (target != null && stage != Stage.LOOK && stage != Stage.END && !headcount().unresolved(target)) stage = Stage.END;
         return switch (stage) {
             case LOOK -> look();
             case NOTICE -> notice();
-            case CALL -> call(headcount().lastSeen(target), owner.family().beckonPatience(), Stage.DECIDE);
+            case CALL -> call(owner.family().beckonPatience(), Stage.DECIDE);
             case DECIDE -> decide();
-            case WALKED -> call(headcount().lastSeen(target), owner.family().beckonPatience(), Stage.FINISH);
+            case WALKED -> call(owner.family().beckonPatience(), Stage.FINISH);
             case FINISH -> { giveUp(); yield done(); }
             case END -> done();
         };
@@ -114,7 +114,12 @@ final class Count implements Intent {
 
     /** The look is over: if it is still missing she shows it (the worry follows her attachment) and calls. */
     private List<Supplier<Step>> notice() {
-        headcount().refresh();
+        headcount().look();
+        headcount().meet();
+        if (target == null) {
+            headcount().noticed(null, List.of(), basis);
+            return done();
+        }
         if (!headcount().unresolved(target)) return done();
         var tally = headcount().tally();
         headcount().noticed(target, tally.missing().isEmpty() ? List.of(target) : tally.missing(), basis);
@@ -136,23 +141,19 @@ final class Count implements Intent {
     }
 
     /** Calls the child through the shared family call until it answers or her patience is spent. */
-    private List<Supplier<Step>> call(BlockPos at, int ticks, Stage next) {
+    private List<Supplier<Step>> call(int ticks, Stage next) {
         stage = next;
-        var child = child();
-        if (child == null) return leaveBehind();
         long until = owner.level().getGameTime() + ticks;
         return List.of(() -> {
-            owner.family().beginBeckon(child);
+            owner.family().beginBeckon(target);
             return new Step.Wait(() -> {
-                if (headcount().seeking(target) ? !headcount().unresolved(target) : headcount().sightedSince(target, started)) return endCall();
-                // an answer to this call (a round has begun since beginBeckon), not the last one's
-                if (owner.family().beckonRounds() > 0 && owner.family().beckonAnswered(child)) {
-                    endCall();
-                    headcount().answered(target, child.blockPosition(), child.family().atHome());
-                    return true;
+                headcount().meet();
+                if (owner.family().beckonAnswered(target)) {
+                    if (headcount().unresolved(target)) headcount().answered(target);
+                    return endCall();
                 }
-                if (!child.isAlive() || owner.level().getGameTime() >= until) return endCall();
-                owner.family().beckon(child);
+                if (!headcount().unresolved(target) || owner.level().getGameTime() >= until) return endCall();
+                owner.family().beckon(target);
                 return false;
             }, ticks + 40, afloat() ? Behaviors.BOAT_CALL : Behaviors.CALL_LISTEN);
         });
@@ -164,16 +165,14 @@ final class Count implements Intent {
     }
 
     private List<Supplier<Step>> decide() {
-        var child = child();
         // one she decided to go to (or that answered from somewhere else) is gone to, afloat once the bank is under her feet
         if (headcount().seeking(target)) return afloat() ? done() : search();
-        if (child == null) return leaveBehind();
-        var decision = headcount().decide(child, pressure.getAsDouble());
+        var decision = headcount().decide(target, pressure.getAsDouble());
         return switch (decision.choice()) {
             // stands where she is and calls on; the next decision cannot be a wait again
-            case WAIT -> call(headcount().lastSeen(target), decision.waitTicks(), Stage.DECIDE);
+            case WAIT -> call(decision.waitTicks(), Stage.DECIDE);
             case SEARCH -> {
-                if (headcount().lastSeen(target) == null) yield leaveBehind();
+                if (headcount().waypointTick(target) < 0) yield leaveBehind();
                 headcount().seek(target);
                 yield afloat() ? done() : search();
             }
@@ -183,6 +182,8 @@ final class Count implements Intent {
 
     /** A real walk to where she last saw or heard it, then a call there. */
     private List<Supplier<Step>> search() {
+        walkingTo = headcount().waypointTick(target);
+        if (walkingTo < 0) return leaveBehind();
         var at = headcount().lastSeen(target);
         var stand = at == null ? null : SurfaceApproach.floor(owner, Vec3.atBottomCenterOf(at));
         if (stand == null) return leaveBehind();
@@ -204,6 +205,6 @@ final class Count implements Intent {
     }
 
     private void giveUp() {
-        headcount().leave(target, "gave_up", false, 0);
+        headcount().leave(target, "gave_up", false);
     }
 }

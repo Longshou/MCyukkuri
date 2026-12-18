@@ -30,6 +30,8 @@ public enum Cue {
     NESTLING_CRY(12, null, false),
     /** A young that has lost its parent cries out for her: the same carry as a nestling's cry (it calls to be found, not to warn), heard by the parent that counts it. */
     LOST_CRY(12, null, false),
+    FAMILY_CALL(24, null, false),
+    COLD_CRY(24, null, false),
     /** A young squeezed hard in a hand wails: its parent turns to it whether or not it was looking (family/KinWitness). */
     HELD_CRY(12, null, false),
     /** A young let go from a squeezing hand sobs as it drops: a parent pleading with its head down hears that the hand let go (family/KinWitness). */

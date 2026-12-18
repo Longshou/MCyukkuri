@@ -297,7 +297,9 @@ public final class YukkuriComponents {
                 .interrupt(Interrupt.HURT, InterruptPhase.AFTER_STATUS_HURT, 30, (c, ctx) -> c.stop())
                 .interrupt(Interrupt.DEATH, InterruptPhase.DEATH_CLEANUP, 30, (c, ctx) -> c.stop()).build(),
         ComponentSpec.ready(FIXTURE_BELIEF, FixtureBelief::new).build(),
-        ComponentSpec.ready(COMPANION_MEMORY, CompanionMemory::new).build(),
+        ComponentSpec.ready(COMPANION_MEMORY, CompanionMemory::new)
+                .save(151, CompanionMemory::save)
+                .load(171, (c, ctx) -> c.load(ctx.root())).build(),
         ComponentSpec.ready(VIGILANCE, Vigilance::new).build(),
         ComponentSpec.ready(PREDATOR, YukkuriEntity::predator)
                 .tick(230, EcologyRoutines::tick)

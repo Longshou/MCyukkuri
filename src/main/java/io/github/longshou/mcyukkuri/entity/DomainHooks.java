@@ -19,6 +19,9 @@ import net.minecraft.world.entity.ai.goal.GoalSelector;
  * bind the goal to the presentation, but must not read the variant or a component yet.
  */
 public final class DomainHooks {
+    /** Optional input pass on the actual registered goal, even when another goal holds the body. */
+    public interface Inputs { void updateInputs(); }
+
     private record GoalFactory(int priority, BiFunction<YukkuriEntity, PresentationGoals, Goal> create) {}
 
     private static final List<GoalFactory> GOALS = new CopyOnWriteArrayList<>();
@@ -38,14 +41,17 @@ public final class DomainHooks {
     public static boolean seatedLeisure(YukkuriEntity body) { return SEATS.stream().anyMatch(seat -> seat.test(body)); }
 
     /** Registers the add-on goals; those that are {@link Drive.Executor}s are bound to the body's drive once READY. */
-    static void addGoals(YukkuriEntity owner, GoalSelector selector, PresentationGoals presentation) {
+    static List<Inputs> addGoals(YukkuriEntity owner, GoalSelector selector, PresentationGoals presentation) {
         var executors = new ArrayList<Drive.Executor>();
+        var inputs = new ArrayList<Inputs>();
         for (var factory : GOALS) {
             var goal = factory.create().apply(owner, presentation);
             selector.addGoal(factory.priority(), goal);
             if (goal instanceof Drive.Executor exec) executors.add(exec);
+            if (goal instanceof Inputs source) inputs.add(source);
         }
         owner.bindDriveExecutors(List.copyOf(executors));
+        return List.copyOf(inputs);
     }
 
     /** A body joined the world by nature ({@code cause}: natural, chunk_generation, settlement): an add-on may seat it at home. */

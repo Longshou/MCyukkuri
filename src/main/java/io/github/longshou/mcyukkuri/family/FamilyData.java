@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.family;
 
+import io.github.longshou.mcyukkuri.perception.CompanionMemory;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.random.ModRandom;
@@ -433,6 +434,7 @@ public final class FamilyData extends SavedData {
     /** Callers go through {@code Bonds.sever}. */
     public void dismissChild(YukkuriEntity parent, UUID child, String reason) {
         register(parent);
+        parent.family().headcount().forget(child);
         if(people.get(parent.getUUID()).dismissedChildren.add(child)){
             setDirty();
             GameplayLog.event(parent,"family","parent dismissed child={} direction=both reason={}",child,reason);
@@ -788,6 +790,8 @@ public final class FamilyData extends SavedData {
         if(!inheritedHome&&actualFather!=null)entity.habitat().inherit(actualFather);
         refusals.remove(brood.id);
         child.born=true;Person person=people.get(child.id);person.status=Status.ALIVE;locate(person,GlobalPos.of(level.dimension(),entity.blockPosition()));
+        if (actualMother != null && actualMother == mother) actualMother.family().headcount().memory().born(entity.getUUID());
+        CompanionMemory.changedCompany(entity, false);
         trackStemCompletion(brood,level);
         YukkuriWorldData.get(level).relate(child.id,brood.mother,30);YukkuriWorldData.get(level).relate(brood.mother,child.id,35);
         if(brood.father!=null){YukkuriWorldData.get(level).relate(child.id,brood.father,25);YukkuriWorldData.get(level).relate(brood.father,child.id,30);}
