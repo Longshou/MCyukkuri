@@ -16,6 +16,7 @@ import io.github.longshou.mcyukkuri.settlement.ForageTrip;
 import io.github.longshou.mcyukkuri.social.Temperament;
 import io.github.longshou.mcyukkuri.social.WaitAnswer;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
+import io.github.longshou.mcyukkuri.perception.Cue;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
@@ -254,7 +255,7 @@ final class FamilyTether {
         if (!line.isEmpty())
             shown = e.showWithDeferredLine(answer.clip(), answer.clip() == null ? 0 : answer.clip().durationTicks(), answer.face(), line,
                     FaceRules.Tier.MEDIUM, 4, said -> {
-                        if (said.spoken()) o.call().deliverReply(null);
+                        if (said.spoken()) o.call().deliverReply(null, Cue.FAMILY_CALL);
                         GameplayLog.event(e, "family", "overload left ashore answer speech tick={} event={} holdEnd={} spoken={}",
                                 said.tick() < 0 ? "none" : said.tick(), line, said.holdEnd(), said.spoken());
                     });
@@ -363,7 +364,11 @@ final class FamilyTether {
         }
         if (now >= nextLine && e.quiet() && e.status().reactions().threat().source() == null) {
             nextLine = now + LINE + e.getRandom().nextInt(LINE);
-            if (e.speak("caregiver")) GameplayLog.limited(e, "family", "tether.line", 600, "tether young calls at the edge distance={}", round(away));
+            e.speakResolved("caregiver", spoken -> {
+                if (!spoken) return;
+                o.call().deliverReply(null, Cue.TETHER_CALL);
+                GameplayLog.limited(e, "family", "tether.line", 600, "tether young calls at the edge distance={}", round(away));
+            });
         }
     }
 
@@ -378,7 +383,13 @@ final class FamilyTether {
         } else if (now >= nextWaitCall && e.quiet()) {
             nextWaitCall = now + WAIT_CALL + e.getRandom().nextInt(WAIT_CALL);
             e.getLookControl().setLookAt(wait.parentAt);
-            if (e.speak("caregiver")) GameplayLog.limited(e, "family", "tether.wait.call", 600, "child holding its spot calls for her spot={} since_seen={}", wait.spot, sinceSeen());
+            var spot = wait.spot;
+            long elapsed = sinceSeen();
+            e.speakResolved("caregiver", spoken -> {
+                if (!spoken) return;
+                o.call().deliverReply(null, Cue.FAMILY_CALL);
+                GameplayLog.limited(e, "family", "tether.wait.call", 600, "child holding its spot calls for her spot={} since_seen={}", spot, elapsed);
+            });
         }
     }
 
@@ -459,18 +470,25 @@ final class FamilyTether {
         nextWatch = now + WATCH + e.getRandom().nextInt(WATCH);
         double watchful = .6 * traits.caring() + .4 * traits.patient();
         if (e.getRandom().nextDouble() >= watchful) return null;
-        var band = band(child);
-        GameplayLog.event(e, "family", "tether watch child={} distance={} edge={} far={} watchfulness={}",
-                child.getUUID(), round(Math.sqrt(e.distanceToSqr(child))), round(edge(band)), band.far(),
-                String.format(Locale.ROOT, "%.2f", watchful));
+        var point = o.headcount().memory().entry(child.getUUID());
+        GameplayLog.event(e, "family", "tether watch child={} distance={} watchfulness={}",
+                child.getUUID(), round(e.position().distanceTo(point.lastPos())), String.format(Locale.ROOT, "%.2f", watchful));
         return child;
     }
 
-    /** The nearest own young that orbits this parent and stands beyond its band edge in plain sight. */
+    /** A young calling from its own edge supplies a direction even behind her back. */
     private YukkuriEntity driftingChild() {
         var e = entity();
-        var family = e.family();
-        return family.headcount().perceivedNow().stream()
+        var memory = o.headcount().memory();
+        long now = o.level().getGameTime();
+        int grace = HeadcountMath.grace(e.life().personality().intelligence());
+        for (var id : o.headcount().roster()) {
+            var seen = memory.entry(id);
+            if (seen.edgeCall() >= 0 && now - seen.edgeCall() <= grace && memory.local(seen) && !memory.vacant(id)
+                    && e.distanceToSqr(seen.lastPos()) <= square(KEEP)
+                    && o.level().getEntity(id) instanceof YukkuriEntity child) return child;
+        }
+        return o.headcount().perceivedNow().stream()
                 .filter(child -> e.distanceToSqr(child) <= square(KEEP) && child.family().stage() != FamilyLife.Stage.BABY
                         && !child.life().isSleeping() && !child.isPanicking() && child.life().mealTicks() == 0
                         && !child.playLife().active() && !child.groupInteraction().active() && !child.dailyLife().active()
@@ -478,11 +496,13 @@ final class FamilyTether {
                 .findFirst().orElse(null);
     }
 
-    /** The watch still has its child: alive, cared for and still orbiting this parent. */
+    /** The intent may finish its call toward the remembered point after the child moves out of view. */
     boolean watchContinues(YukkuriEntity child) {
-        var e = entity();
-        return child != null && child.isAlive() && child.level() == e.level() && e.family().caresFor(child)
-                && !child.isPanicking() && child.family().tether().anchoredOn(e);
+        if (child == null) return false;
+        var id = child.getUUID();
+        var memory = o.headcount().memory();
+        return o.headcount().searchingAllowed(id) && memory.local(memory.entry(id))
+                && (!memory.current(id) || !child.isPanicking() && child.family().tether().anchoredOn(entity()));
     }
 
     static int watchRound() { return WATCH_ROUND; }

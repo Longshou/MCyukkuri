@@ -3,6 +3,7 @@ package io.github.longshou.mcyukkuri.family;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.family.FamilyCall.Kind;
+import io.github.longshou.mcyukkuri.dialogue.NativeDialogue;
 import io.github.longshou.mcyukkuri.dialogue.SpeechAddress;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
@@ -193,6 +194,7 @@ final class ChildCall {
         long now = o.level().getGameTime();
         if (phase == Phase.NONE) {
             if (now < nextCall || rounds >= rounds(e)) return false;
+            if (nextSpeech("addr_child") > now) return true;
             rounds++;
             phase = Phase.CALL;
             beckon = true;
@@ -320,13 +322,13 @@ final class ChildCall {
                 && Senses.hears(listener, speaker.getEyePosition(), null, Cue.FAMILY_CALL);
     }
 
-    void deliverReply(FamilyCall call) {
+    void deliverReply(FamilyCall call, Cue cue) {
         var child = o.entity();
         for (var listener : Senses.withinReach(o.level(), child.getEyePosition(), Cue.FAMILY_CALL, child)) {
             if (!listener.family().adult() || !listener.family().caresFor(child) || !hears(listener, child)) continue;
-            listener.family().headcount().memory().heard(child, Cue.FAMILY_CALL, null);
+            listener.family().headcount().memory().heard(child, cue, null);
             var local = listener.family().call();
-            if (call != null && local.emitted != null && local.emitted.accepts(call, o.level().getGameTime(), true))
+            if (call != null && local.emitted != null && local.emitted.accepts(call, o.level().getGameTime()))
                 local.reply = call;
         }
     }
@@ -350,6 +352,19 @@ final class ChildCall {
         answered.remove(parent);
     }
 
+    private static String answerLine(Kind kind) {
+        return switch (kind) {
+            case GLASS -> "glass_child_answer";
+            case BECKON -> "caregiver";
+            case SEARCH -> "lost_parent";
+        };
+    }
+
+    /** Reaching the end of a clip is earlier than the next available speaking turn. */
+    private long nextSpeech(String line) {
+        return o.entity().nextSpeech(NativeDialogue.priority(line));
+    }
+
     YukkuriEntity heard() {
         var e = o.entity();
         if (o.adult() || phase != Phase.NONE && (!waitingAtGlass() || ticks <= length(Behaviors.ANSWER_CALL))
@@ -359,7 +374,7 @@ final class ChildCall {
             var call = heard.get(id);
             if (call == null || !call.live(now) || call.equals(answered.get(id))
                     || !(o.level().getEntity(id) instanceof YukkuriEntity parent) || !parent.isAlive()) continue;
-            if (call.kind() == Kind.GLASS && (e.speechEnd() > now || call.speechEnd() > now)) continue;
+            if (!call.canAnswer(now, nextSpeech(answerLine(call.kind())))) continue;
             if (call.kind() == Kind.SEARCH && Senses.sees(e, parent)) continue;
             return parent;
         }
@@ -390,8 +405,8 @@ final class ChildCall {
         GameplayLog.event(e, "family", "child heard parent call parent={} distance={} heardFrom={} beckon={}",
                 id, Math.round(e.position().distanceTo(at) * 10) / 10.0, GameplayLog.at(at), beckon);
         answerLineResolved = answerLineSpoken = false;
-        e.speakResolved(glassParent != null ? "glass_child_answer" : beckon ? "caregiver" : "lost_parent", spoken -> {
-            if (spoken) deliverReply(call);
+        e.speakResolved(answerLine(call.kind()), spoken -> {
+            if (spoken) deliverReply(call, Cue.FAMILY_CALL);
             if (call.kind() == Kind.GLASS && call.equals(answered.get(id))) {
                 answerLineResolved = true;
                 answerLineSpoken = spoken;

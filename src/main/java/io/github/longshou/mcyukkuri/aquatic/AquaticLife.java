@@ -118,11 +118,6 @@ public final class AquaticLife {
     /** A young that hops by itself (the others are carried). */
     static boolean jumper(YukkuriEntity y) { return BodyAbility.of(y).canJump(); }
 
-    /** Newborn care competes on each parent's own observations, including contact aboard. */
-    static List<YukkuriEntity> nursing(YukkuriEntity parent) {
-        return parent.family().headcount().perceivedNow().stream().filter(y -> y.childhood().needsNewbornCare()).toList();
-    }
-
     /** The young's parent whose own hat is set down near it, or null: always the parent whose hat it is already riding;
      *  otherwise preferring a perceived parent aboard an afloat hat that accepts it (so an unseen captain never suppresses a
      *  visible ready boat, and a child whose first parent's hull is full takes its other parent's ready boat), then a perceived

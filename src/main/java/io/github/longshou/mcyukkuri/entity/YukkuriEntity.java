@@ -1932,6 +1932,10 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         long now = level().getGameTime();
         if (ownerLine() && priority < 3) return speechTiming.ownerStart(now, ownerDwell());
         long own = speechTiming.nextStart(now, priority);
+        if (priority < 2) {
+            long busy = nearbyBusyUntil(now, NEARBY_RADIUS, NEARBY_QUIET_TICKS);
+            return busy > 0 ? Math.max(own, busy + NEARBY_QUIET_TICKS) : own;
+        }
         return priority == 2 ? Math.max(own, SpeechTurn.nextSlot(now, nearbyTurnBusyUntil(now))) : own;
     }
 
@@ -1945,12 +1949,15 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     private int ownerDwell() { return 15 + (int) Math.round(15 * life().personality().temperament().patient()); }
 
     private long nearbyTurnBusyUntil(long now) {
+        return nearbyBusyUntil(now, SpeechTurn.TURN_RADIUS, SpeechTurn.TURN_BREATH);
+    }
+
+    private long nearbyBusyUntil(long now, double radius, int gap) {
         long busy = 0;
         for (YukkuriEntity other : level().getEntitiesOfClass(YukkuriEntity.class,
-                getBoundingBox().inflate(SpeechTurn.TURN_RADIUS), other -> other != this && other.isAlive()
-                        && distanceToSqr(other) <= SpeechTurn.TURN_RADIUS * SpeechTurn.TURN_RADIUS)) {
+                getBoundingBox().inflate(radius), other -> other != this && other.isAlive() && distanceToSqr(other) <= radius * radius)) {
             long until = other.speechBusyUntil();
-            if (until > 0 && now < until + SpeechTurn.TURN_BREATH && until > busy) busy = until;
+            if (until > 0 && now < until + gap && until > busy) busy = until;
         }
         return busy;
     }
@@ -1963,10 +1970,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
      *  staggered without consuming the ecology/behaviour random stream. */
     private boolean admitSpeech(long now, int priority, boolean urgent, SpeechMode mode) {
         if (!mode.canSpeak(speechTiming, now, priority, urgent)) return false;
-        if (priority < 2 && !level().getEntitiesOfClass(YukkuriEntity.class,
-                getBoundingBox().inflate(NEARBY_RADIUS), other -> other != this && other.isAlive()
-                        && distanceToSqr(other) <= NEARBY_RADIUS * NEARBY_RADIUS
-                        && other.speechBusyUntil() != 0 && now < other.speechBusyUntil() + NEARBY_QUIET_TICKS).isEmpty()) {
+        if (priority < 2 && nearbyBusyUntil(now, NEARBY_RADIUS, NEARBY_QUIET_TICKS) > 0) {
             speechTiming.defer(now + 40 + Math.floorMod(getUUID().hashCode(), 41));
             return false;
         }

@@ -57,11 +57,19 @@ class ChildKnowledgeTest {
         var parent = UUID.randomUUID();
         var child = UUID.randomUUID();
         var call = new FamilyCall(parent, child, 100, 125, 250, FamilyCall.Kind.BECKON);
-        assertFalse(call.accepts(call, 101, false));
-        assertTrue(call.accepts(call, 220, true));
-        assertFalse(call.accepts(call, 251, true));
-        assertFalse(call.accepts(new FamilyCall(parent, child, 95, 125, 250, FamilyCall.Kind.BECKON), 220, true));
-        assertFalse(call.accepts(new FamilyCall(UUID.randomUUID(), child, 100, 125, 250, FamilyCall.Kind.BECKON), 220, true));
+        assertFalse(call.accepts(null, 101));
+        assertTrue(call.accepts(call, 220));
+        assertFalse(call.accepts(call, 251));
+        assertFalse(call.accepts(new FamilyCall(parent, child, 95, 125, 250, FamilyCall.Kind.BECKON), 220));
+        assertFalse(call.accepts(new FamilyCall(UUID.randomUUID(), child, 100, 125, 250, FamilyCall.Kind.BECKON), 220));
+    }
+
+    @Test void glassAnswerWaitsForBothTheCallAndTheChildsOwnSpeechGap() {
+        var call = new FamilyCall(UUID.randomUUID(), UUID.randomUUID(), 100, 145, 400, FamilyCall.Kind.GLASS);
+        assertFalse(call.canAnswer(122, 120));
+        assertFalse(call.canAnswer(190, 217));
+        assertTrue(call.canAnswer(217, 217));
+        assertFalse(call.canAnswer(401, 401));
     }
 
     @Test void witnessedCareCanExplainAbsenceThroughOcclusionWithoutFillingASeat() {

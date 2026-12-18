@@ -305,7 +305,7 @@ final class AquaticGoal extends Goal implements Drive.Executor, DomainHooks.Inpu
     private static BlockPos cellOrZero(PlacedHatEntity hat) { return hat == null ? BlockPos.ZERO : cell(hat); }
     private static String formOrNone(PlacedHatEntity hat) { return hat == null ? "none" : form(hat); }
 
-    private record Day(PlacedHatEntity hat, boolean aboard, List<YukkuriEntity> young, List<YukkuriEntity> nursing,
+    private record Day(PlacedHatEntity hat, boolean aboard, List<YukkuriEntity> young, List<UUID> nursing,
                        boolean dusk, boolean rain, boolean soaked, boolean nightAshore, boolean birth, boolean saving,
                        double hunger, double foodNeed, ItemEntity foodItem, double weather) {}
 
@@ -360,17 +360,16 @@ final class AquaticGoal extends Goal implements Drive.Executor, DomainHooks.Inpu
                 body.family().careDecisions().decide(y, CareDecisionLedger.Need.FEED,
                         y.life().nutrition() < 30 || !y.childhood().firstMealDone());
         }
-
-        var nursing = AquaticLife.nursing(body);
+        var nursing = body.family().headcount().nursing();
         if (!aboard) {
-            if (!nursing.isEmpty() && AquaticLife.ashore(body)) {
+            if (!birth && !nursing.isEmpty() && AquaticLife.ashore(body)) {
                 int suppressed = GameplayLog.admit(body, "aquatic", "nursery.ashore", 1200);
                 if (suppressed >= 0) GameplayLog.limitedEvent(body, "aquatic", suppressed,
-                        "set_out held reason=newborn_care children={}", nursing.stream().map(YukkuriEntity::getUUID).toList());
+                        "set_out held reason=newborn_care children={}", nursing);
             }
-        } else if (nursing.stream().anyMatch(AquaticGoal::onTheWater)) {
+        } else if (young.stream().anyMatch(y -> nursing.contains(y.getUUID()) && onTheWater(y))) {
             GameplayLog.limited(body, "aquatic", "nursery.aboard", 1200,
-                    "departure held reason=newborn_care children={}", nursing.stream().map(YukkuriEntity::getUUID).toList());
+                    "departure held reason=newborn_care children={}", nursing);
         }
         if (aboard && dusk) GameplayLog.limited(body, "aquatic", "night_rest.withheld", 600,
                 "night_rest {} night_ashore={} drowsy={} open={} rest_wait_ready={} energy={}", () -> new Object[]{
@@ -525,7 +524,7 @@ final class AquaticGoal extends Goal implements Drive.Executor, DomainHooks.Inpu
         BoatDance.offer(out, body, hat);
         // Newborns in her care on the water (in her hat, her mate's, or the water itself) hold her where she is; those ashore are young
         // left ashore like any other, and pull her to them (young_ashore).
-        if (nursing.stream().anyMatch(AquaticGoal::onTheWater)) return;
+        if (young.stream().anyMatch(y -> nursing.contains(y.getUUID()) && onTheWater(y))) return;
         // What pulls her back to the bank is only what she knows of her own children: one she decided to find, one she left meaning to
         // return (the pull rises with the time since), and one she sees standing on dry ground that she has not accounted for (not off on its
         // own first voyage). A child she never saw, or one she left for good, pulls nothing.
@@ -965,7 +964,7 @@ final class AquaticGoal extends Goal implements Drive.Executor, DomainHooks.Inpu
         // a young that chose its own hat but can no longer paddle it (hungry, tired, rain, dusk) is on the bank: it squeezes aboard like the others
         boolean squeezes = !sailing || pick == ConvoyChoice.Choice.SQUEEZE || pick == ConvoyChoice.Choice.CONVOY && !Convoy.able(body);
         if (!on && squeezes && !hat.getUUID().equals(rodeHat) && AquaticLife.ashore(body) && AquaticLife.jumper(body) && body.distanceTo(hat) < AquaticLife.FAMILY_RANGE
-                && !body.childhood().needsNewbornCare() && AquaticLife.nursing(parent).isEmpty()
+                && !body.childhood().needsNewbornCare() && parent.family().headcount().nursing().isEmpty()
                 // one she told to wait where it stands (at the food, while she goes for its sibling) does not hop after her hull on its
                 // own; once she comes back for it aboard the hull and it heard her call, it boards from its spot
                 && (!body.family().waitingForParent() || body.family().heardBeckon(parent))

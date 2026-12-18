@@ -42,7 +42,7 @@ final class Count implements Intent {
     private final Runnable onEnd;
     private final long started;
     private Stage stage;
-    private long walkingTo;
+    private long walkingTo, walkedRegion;
 
     Count(YukkuriEntity owner, UUID target, Headcount.Basis basis, DoubleSupplier pressure) {
         this(owner, target, basis, pressure, () -> {});
@@ -149,7 +149,11 @@ final class Count implements Intent {
             return new Step.Wait(() -> {
                 headcount().meet();
                 if (owner.family().beckonAnswered(target)) {
-                    if (headcount().unresolved(target)) headcount().answered(target);
+                    if (headcount().unresolved(target)) {
+                        headcount().answered(target);
+                        // A reply at the end of a sweep may identify somewhere else to go.
+                        if (next == Stage.FINISH && headcount().region(target) != walkedRegion) stage = Stage.DECIDE;
+                    }
                     return endCall();
                 }
                 if (!headcount().unresolved(target) || owner.level().getGameTime() >= until) return endCall();
@@ -187,6 +191,7 @@ final class Count implements Intent {
         var at = headcount().lastSeen(target);
         var stand = at == null ? null : SurfaceApproach.floor(owner, Vec3.atBottomCenterOf(at));
         if (stand == null) return leaveBehind();
+        walkedRegion = headcount().region(target);
         stage = Stage.WALKED;
         Performances.play(owner, "fear.search_family", Facts.of("search_family"));
         GameplayLog.event(owner, "family", "headcount search child={} at={}", target, at);

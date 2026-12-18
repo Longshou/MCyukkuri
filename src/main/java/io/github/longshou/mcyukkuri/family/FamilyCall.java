@@ -8,7 +8,11 @@ record FamilyCall(UUID parent, UUID child, long spoken, long speechEnd, long end
 
     boolean live(long now) { return now >= spoken && now <= Math.max(end, speechEnd); }
 
-    boolean accepts(FamilyCall reply, long now, boolean heard) {
-        return heard && equals(reply) && live(now);
+    boolean canAnswer(long now, long nextSpeech) {
+        return live(now) && now >= nextSpeech && (kind != Kind.GLASS || now >= speechEnd);
+    }
+
+    boolean accepts(FamilyCall reply, long now) {
+        return equals(reply) && live(now);
     }
 }

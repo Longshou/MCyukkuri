@@ -23,7 +23,8 @@ import net.minecraft.world.phys.Vec3;
 public final class CompanionMemory {
     public enum Relation { CHILD, MATE }
     public record Entry(UUID id, Relation relation, boolean dependent, boolean maternal, String dimension, Vec3 lastPos, long lastTick,
-                        Observation observation, long cry, long coldUntil, UUID convoy, long announced) {
+                        Observation observation, long cry, long coldUntil, UUID convoy, long announced,
+                        long edgeCall, long newbornCare) {
         public long age(long now) { return now - lastTick; }
     }
 
@@ -48,9 +49,11 @@ public final class CompanionMemory {
     }
 
     /** Giving birth establishes the dependent even if she cannot see where it lands. */
-    public void born(UUID id) {
+    public void born(UUID id) { born(id, now()); }
+
+    private void born(UUID id, long care) {
         entries.putIfAbsent(id, new Entry(id, Relation.CHILD, true, true, null, null, -1,
-                new Observation(Mode.HEARD, 0, false, false, false, false, false, true, 0), -1, -1, null, -1));
+                new Observation(Mode.HEARD, 0, false, false, false, false, false, true, 0), -1, -1, null, -1, -1, care));
     }
 
     public void forget(UUID id) {
@@ -121,7 +124,7 @@ public final class CompanionMemory {
         vacant.remove(id);
         entries.put(id, new Entry(id, child ? Relation.CHILD : Relation.MATE, dependent, body.getUUID().equals(other.family().mother()), dimension(), other.position(), now(),
                 observation, -1, old == null ? -1 : old.coldUntil(), touching || old == null ? null : old.convoy(),
-                old == null ? -1 : old.announced()));
+                old == null ? -1 : old.announced(), -1, dependent && other.childhood().needsNewbornCare() ? now() : -1));
     }
 
     private boolean attended(YukkuriEntity child) {
@@ -146,7 +149,8 @@ public final class CompanionMemory {
         entries.put(id, new Entry(id, Relation.CHILD, old == null || old.dependent(), body.getUUID().equals(child.family().mother()), dimension(),
                 sound ? child.position() : old.lastPos(), now, sound ? Observation.sound() : old.observation(),
                 cue == Cue.LOST_CRY && sound ? now : -1, cue == Cue.COLD_CRY ? child.speechEnd() : old == null ? -1 : old.coldUntil(),
-                hull != null ? hull : old == null ? null : old.convoy(), hull != null ? now : old == null ? -1 : old.announced()));
+                hull != null ? hull : old == null ? null : old.convoy(), hull != null ? now : old == null ? -1 : old.announced(),
+                cue == Cue.TETHER_CALL ? now : -1, old == null ? -1 : old.newbornCare()));
     }
 
     public void save(CompoundTag tag) {
@@ -156,6 +160,7 @@ public final class CompanionMemory {
             var t = new CompoundTag();
             t.putUUID("Child", e.id());
             t.putBoolean("Maternal", e.maternal());
+            t.putLong("NewbornCare", e.newbornCare());
             if (e.lastPos() == null) {
                 list.add(t);
                 continue;
@@ -194,8 +199,9 @@ public final class CompanionMemory {
             var t = (CompoundTag) raw;
             if (!t.hasUUID("Child")) continue;
             UUID id = t.getUUID("Child");
+            long care = t.contains("NewbornCare") ? t.getLong("NewbornCare") : -1;
             if (!t.contains("Dimension")) {
-                born(id);
+                born(id, care);
                 continue;
             }
             var a = new Observation(Mode.valueOf(t.getString("Mode")), t.getDouble("Side"), t.getBoolean("Shore"),
@@ -203,7 +209,7 @@ public final class CompanionMemory {
                     t.getBoolean("Carry"), t.getFloat("Size"));
             entries.put(id, new Entry(id, Relation.CHILD, true, t.getBoolean("Maternal"), t.getString("Dimension"),
                     new Vec3(t.getDouble("X"), t.getDouble("Y"), t.getDouble("Z")), t.getLong("Tick"), a, t.getLong("Cry"),
-                    -1, t.hasUUID("Convoy") ? t.getUUID("Convoy") : null, t.getLong("Announced")));
+                    -1, t.hasUUID("Convoy") ? t.getUUID("Convoy") : null, t.getLong("Announced"), -1, care));
             if (t.getBoolean("Vacant")) vacant.add(id);
         }
     }

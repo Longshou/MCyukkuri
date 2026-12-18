@@ -2009,7 +2009,7 @@ public final class FamilyLife {
         if(urgentNeed()&&!courtship.finishingContact())return false;
         if(task==Task.ABSENCE)return absence().active();
         if(task==Task.WATCH_HOME)return watch.active()&&!hasExecutableChildCare();
-        if(task==Task.WATCH_CHILD)return tether.watchContinues(target);
+        if(task==Task.WATCH_CHILD)return taskTicks<FamilyTether.watchRound()&&tether.watchContinues(target);
         if(task==Task.WATCH_LEAVE)return tether.watchLeaveContinues(target,taskTicks);
         if(task==Task.COURT&&(courtship.receiverInterrupted()||!courtship.stillWanted()))return false;
         if(task==Task.RECEIVE_COURT&&!courtship.canReceive())return false;
@@ -2047,7 +2047,6 @@ public final class FamilyLife {
         int timeCap = switch (task) {
             case COURT, RECEIVE_COURT -> courtship.roundTimeCap();
             case FOLLOW -> familyTravelling() ? 1200 : 240;
-            case WATCH_CHILD -> FamilyTether.watchRound();
             case WATCH_LEAVE -> FamilyTether.watchLeaveTicks();
             default -> 240;
         };
@@ -2126,7 +2125,10 @@ public final class FamilyLife {
             }
             case WATCH_CHILD -> {
                 // One call round from where the parent stands; the young answers and comes back on its own.
-                entity.getNavigation().stop();face(SurfaceApproach.yaw(entity.position(),target.position()));entity.getLookControl().setLookAt(target,20,20);
+                entity.getNavigation().stop();
+                var at = headcount().memory().entry(target.getUUID()).lastPos();
+                face(SurfaceApproach.yaw(entity.position(), at));
+                entity.getLookControl().setLookAt(at.x, at.y, at.z);
                 if(!call.tickBeckon(target.getUUID())&&call.beckonRounds()>0){stop();return;}
             }
             case WATCH_LEAVE -> {

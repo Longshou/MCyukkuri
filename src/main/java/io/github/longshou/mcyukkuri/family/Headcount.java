@@ -102,6 +102,17 @@ public final class Headcount {
                 CompanionMath.retentionTicks(p.intelligence(), p.attachment()), convoy, planned);
     }
 
+    /** A witnessed need lasts through brief occlusion. Neither an unanswered call nor unloading renews it. */
+    public List<UUID> nursing() {
+        var p = body().life().personality();
+        long retention = CompanionMath.retentionTicks(p.intelligence(), p.attachment());
+        return roster().stream().filter(id -> {
+            var e = memory().entry(id);
+            return e.newbornCare() >= 0 && now() - e.newbornCare() < retention
+                    && (e.lastPos() == null || memory().local(e));
+        }).toList();
+    }
+
     public List<CompanionMemory.Entry> protectedChildren() {
         return memory().children().stream().filter(e -> assess(e.id()).protectedNear())
                 .sorted(Comparator.comparingDouble(e -> body().distanceToSqr(e.lastPos()))).toList();
@@ -149,7 +160,7 @@ public final class Headcount {
         }
     }
 
-    private long region(UUID id) {
+    public long region(UUID id) {
         var at = lastSeen(id);
         return at == null ? Long.MIN_VALUE : HeadcountMath.region(at.getX(), at.getZ());
     }
