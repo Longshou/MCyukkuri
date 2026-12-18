@@ -26,6 +26,7 @@ public final class CareGoal extends Goal implements Drive.Executor {
 
     private final YukkuriEntity body;
     private final Supplier<Work> work;
+    private long fullPassTick = Long.MIN_VALUE;
 
     public CareGoal(YukkuriEntity body, Supplier<Work> work) {
         this.body = body;
@@ -50,11 +51,16 @@ public final class CareGoal extends Goal implements Drive.Executor {
     @Override public boolean busy() { return work.get().inContact() && !BehaviorContinuity.emergency(body); }
     @Override public boolean isInterruptable() { return !busy(); }
     @Override public boolean requiresUpdateEveryTick() { return true; }
-    @Override public boolean canUse() { return body.drive().selected(this); }
-    @Override public boolean canContinueToUse() {
-        return body.drive().activeGoal() == this && stillValid() && body.drive().shouldRelease(this) == null;
+    @Override public boolean canUse() {
+        fullPassTick = body.level().getGameTime();
+        return body.drive().selected(this);
     }
-    @Override public void start() {
+    @Override public boolean canContinueToUse() {
+        fullPassTick = body.level().getGameTime();
+        return body.drive().continues(this);
+    }
+    private void startWinner() {
+        if (body.motor().current() != null) return;
         var offer = body.drive().nextToStart(this);
         if (offer == null) return;
         var target = ((ServerLevel) body.level()).getEntity((UUID) offer.desire().target());
@@ -64,6 +70,8 @@ public final class CareGoal extends Goal implements Drive.Executor {
         } else body.drive().urgent();
     }
     @Override public void tick() {
+        if (body.drive().activeGoal() == this && (!stillValid() || body.drive().shouldRelease(this) != null)) stop();
+        if (body.drive().held() == null && fullPassTick == body.level().getGameTime()) startWinner();
         if (body.drive().activeGoal() == this) work.get().tickGoal();
     }
     @Override public void stop() {

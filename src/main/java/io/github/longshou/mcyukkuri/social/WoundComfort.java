@@ -196,7 +196,7 @@ public final class WoundComfort implements CareGoal.Work {
         if (e.family().active() && !e.family().yieldsToComfort()) return "family_" + e.family().activity();
         if (e.family().awaitingLanding()) return "awaiting_landing";
         if (e.childhood().active()) return "childhood";
-        if (e.careApproach().waiting()) return "care_approach";
+        if (e.careApproach().observedParent() != null) return "care_approach";
         if (e.house().active()) return "house";
         if (e.habitat().active()) return "habitat";
         if (e.independence().active()) return "independence";

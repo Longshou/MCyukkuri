@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import io.github.longshou.mcyukkuri.body.MouthPlacement;
 import io.github.longshou.mcyukkuri.body.WoundSurface;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
+import io.github.longshou.mcyukkuri.entity.Encounter;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
@@ -14,6 +15,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriView;
 import io.github.longshou.mcyukkuri.entity.component.SyncSlot;
 import io.github.longshou.mcyukkuri.headwear.HatGeometry;
 import io.github.longshou.mcyukkuri.headwear.HatScale;
+import io.github.longshou.mcyukkuri.intent.WorldSignature;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.motor.Action;
 import io.github.longshou.mcyukkuri.motor.Attach;
@@ -202,7 +204,14 @@ public final class ParentCarry {
     public static double biteForward(MouthLane lane) { return LIP_GAP + LANE_FORWARD * lane.side() * lane.side(); }
     /** The lowest a hanging child's feet are above the carrier's feet (carrier model units). */
     public static final double MOUTH_FLOOR = .2;
-    private record Pause(long until, String reason, Vec3 failedPickup, FailedHome failedHome) {}
+    private record PickupFacts(WorldSignature scene, boolean ready, boolean childFree, Reason refusal) {}
+    private record Pause(long until, String reason, PickupFacts failedPickup, FailedHome failedHome) {}
+
+    private PickupFacts pickupFacts(YukkuriEntity child) {
+        var scene = WorldSignature.of(child.position(), carrier.position(), Encounter.hostBlockers(carrier, child));
+        return new PickupFacts(scene, ready() && carrier.motor().current() == null,
+                pickupFree(child) && child.life().mealTicks() == 0 && !child.isPanicking(), new Grab(child).check(carrier).reason());
+    }
 
     /** A failed route shared by the young headed to that home. Recheck it while considering a new retrieval. */
     private static final class FailedHome {
@@ -1525,11 +1534,11 @@ public final class ParentCarry {
             if (child.life().nutrition() >= 40) { pauses.remove(child.getUUID()); return false; }
             return true;
         }
-        // A failed grip ends this pickup. Revisit only after the child has moved a full grip window.
-        if (pause.failedPickup() != null && child.position().distanceToSqr(pause.failedPickup()) < Grab.GRIP_SLACK * Grab.GRIP_SLACK * 4)
-            return true;
-        if (now >= pause.until()) { pauses.remove(child.getUUID()); return false; }
-        return true;
+        if (now < pause.until()) return true;
+        // The rest ends on the clock. An unchanged failed grip stays excluded until the pair or its access changes.
+        if (pause.failedPickup() != null && pause.failedPickup().equals(pickupFacts(child))) return true;
+        pauses.remove(child.getUUID());
+        return false;
     }
 
     /** The gap this child would lose on the walk compared with the distance it normally follows at. */
@@ -1620,11 +1629,9 @@ public final class ParentCarry {
     }
 
     private Step tickPickup(YukkuriEntity child, Purpose intent) {
-        boolean finishing = child.getUUID().equals(lifting);
         var step = pickupStep(child, intent);
         if (step == Step.FAILED)
-            pauses.put(child.getUUID(), new Pause(carrier.level().getGameTime() + HOLD_TICKS, "pickup_failed",
-                    finishing && carrier.motor().last() instanceof Outcome.Blocked ? child.position() : null, null));
+            pauses.put(child.getUUID(), new Pause(carrier.level().getGameTime() + HOLD_TICKS, "pickup_failed", pickupFacts(child), null));
         return step;
     }
     private Step pickupStep(YukkuriEntity child, Purpose intent) {

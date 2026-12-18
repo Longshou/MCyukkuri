@@ -428,7 +428,7 @@ public final class LeafSwaddle implements CareGoal.Work {
     }
 
     private boolean ready(YukkuriEntity child) {
-        if (!ChildhoodLife.childAvailable(child) || child.isPassenger() || child.careApproach().waiting() || refused(child)
+        if (!ChildhoodLife.childAvailable(child) || child.isPassenger() || child.careApproach().observedParent() != null || refused(child)
                 || !entity.careApproach().mayTry(child)) return false;
         for (UUID id : new UUID[]{child.family().mother(), child.family().father()}) {
             var other = id == null || id.equals(entity.getUUID()) ? null : person(id);

@@ -471,7 +471,7 @@ final class FamilyFeeding {
                 preySource=null;return;
             }
             if(foodSource!=null) {
-                if(!foodSource.isAlive()||foodSource.hasPickUpDelay()||!o.entity().life().acceptsFood(foodSource.getItem())) { foodSource=null;return; }
+                if(!foodSource.isAlive()||foodSource.hasPickUpDelay()||!o.entity().life().acceptsFood(foodSource.getItem())) { travel.stop();foodSource=null;itemAt=itemStand=null;return; }
                 o.entity().getLookControl().setLookAt(foodSource,20,20);
                 var item=foodSource;
                 if(!item.position().equals(itemAt)) {
@@ -490,7 +490,7 @@ final class FamilyFeeding {
             if(foodStore!=null) {
                 var home=o.level().getBlockEntity(foodStore) instanceof ShelterBlockEntity shelter?shelter:null;
                 var pile=home==null?null:home.pile();
-                if(home==null||pile==null||!home.usable(o.entity())||!home.hasFoodFor(o.entity(),o.target())) { foodStore=null;return; }
+                if(home==null||pile==null||!home.usable(o.entity())||!home.hasFoodFor(o.entity(),o.target())) { travel.stop();foodStore=null;return; }
                 if(storeContact==null)storeContact=new PileContact(o.entity());
                 if(!reach(pile.standPoint(o.entity()),.9,()->storeContact.near(pile))) {
                     storeContact.reset();
@@ -508,7 +508,7 @@ final class FamilyFeeding {
                 return;
             }
             if(hatLarder!=null){
-                if(hatLarder.isRemoved()||!hatLarder.isAlive()||o.entity().distanceToSqr(hatLarder)>24*24){hatLarder=null;hatLarderStand=null;return;}
+                if(hatLarder.isRemoved()||!hatLarder.isAlive()||o.entity().distanceToSqr(hatLarder)>24*24){travel.stop();hatLarder=null;hatLarderStand=null;return;}
                 if(!ContactGeometry.inMouthReach(o.entity(),hatLarder)){
                     if(hatLarderStand==null)hatLarderStand=SurfaceApproach.beside(o.entity(),hatLarder,o.entity().getBbWidth()/2+.2,ContactGeometry.GRAB_HEIGHT);
                     if(hatLarderStand==null){endCare("larder_unreachable");return;}
@@ -532,7 +532,7 @@ final class FamilyFeeding {
                 var diet=o.entity().profile().diet();
                 if(!EventHooks.canEntityGrief(o.level(),o.entity())||ForageClaims.threatZone(o.entity(),plantSource)
                         ||!ForageClaims.owns(o.level(),plantSource,plantClaim)
-                        ||!diet.edible(o.level().getBlockState(plantSource))){clearPlant();return;}
+                        ||!diet.edible(o.level().getBlockState(plantSource))){travel.stop();clearPlant();return;}
                 var at=Vec3.atCenterOf(plantSource);
                 var plant=plantSource;
                 var stand=plantStand;

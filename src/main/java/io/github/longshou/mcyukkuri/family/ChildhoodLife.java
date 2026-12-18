@@ -416,7 +416,7 @@ public final class ChildhoodLife implements CareGoal.Work {
         return switch (task) {
             case FIRST_TOILET -> taskTicks < 300 && parentAvailable(entity) && mouthFree(entity) && target != null
                     && entity.family().caresFor(target) && CareApproach.sameFloor(entity,target) && childAvailable(target) && target.childhood().needsAssistedFirstToilet();
-            case BEG -> taskTicks < BEG_TICKS && !entity.isPassenger() && childAvailable(entity) && hungryForCare() && !entity.careApproach().waiting() && target != null && childAvailable(target);
+            case BEG -> taskTicks < BEG_TICKS && !entity.isPassenger() && childAvailable(entity) && hungryForCare() && entity.careApproach().observedParent() == null && target != null && childAvailable(target);
             case CRAWL -> !crawled && taskTicks < 240 && !entity.isPassenger() && safePracticeState() && firstToiletDone;
             default -> false;
         };
