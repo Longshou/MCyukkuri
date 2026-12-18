@@ -1731,7 +1731,7 @@ add('balance_deibu', 'family', '吃得好压力大的亚成长成灵胖', '吃�
     '年龄1 tick；体型在安全时变化', [
         *[command for n, nutrition in enumerate((90, 70))
           for command in (yk('reimu', n * 4 - 2, 0, f'deibu{n}', stage='teen', share=1, nutrition=nutrition,
-                             label='满足条件' if n == 0 else '营养中断', lead=n == 0),
+                             uuid=uid('balance_deibu', f'deibu{n}'), label='满足条件' if n == 0 else '营养中断', lead=n == 0),
                           set_status(f'deibu{n}', 'mood.stress', 80),
                           f'data modify entity {sel(f"deibu{n}")} YukkuriSubspecies.DeibuExposure set value 23999')],
         item('minecraft:apple', 6, 0, 4)], env=DAY, spot='growth',

@@ -4,6 +4,16 @@ def _smoke(sid, ticks, expect, forbid=(), readout=()):
     scene.smoke = dict(ticks=ticks, expect=list(expect), forbid=[r'\[body\][^\n]* invariant\b', *forbid], readout=list(readout))
 
 
+# Each child must keep its own family anchor. Only the well-fed adolescent qualifies and expands.
+_smoke('family_distance', 1200, [
+    rf'\[family\][^\n]*uuid={_uuid_text("family_distance", "child_" + pair)} [^\n]*tether young anchor=[^\n]*parent={_uuid_text("family_distance", "parent_" + pair)} near='
+    for pair in ('near', 'bold')
+])
+_smoke('balance_deibu', 600, [
+    rf'\[growth\][^\n]*uuid={_uuid_text("balance_deibu", "deibu0")} [^\n]*deibu qualified ',
+    rf'\[growth\][^\n]*uuid={_uuid_text("balance_deibu", "deibu0")} [^\n]*deibu applied ',
+], forbid=[rf'\[growth\][^\n]*uuid={_uuid_text("balance_deibu", "deibu1")} [^\n]*deibu (?:qualified|applied) '])
+
 # The terminal specimen begins dying after 400 body ticks.
 _smoke('body_mold', 360, [
     rf'uuid={_uuid_text("body_mold", "mold0")} [^\n]*line event=mold_self_aware\b',
