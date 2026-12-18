@@ -13,4 +13,16 @@ public final class NestApproach {
         return sameNest && sleeping && bed != null && goalToSpot <= SPOT_REACH
                 && bed.containsGrown(walkerX, walkerZ, OccupancyMath.RIM_RING);
     }
+
+    /**
+     * Pure doorstep check for {@code NestDoorway.doorstep}: true only while the body still overlaps the doorway lip
+     * ({@code 0 < depth < lipEnd}) inside the opening width. Once the body clears the outer shell and route exclusion
+     * box ({@code depth >= lipEnd}, strictly inside the exit stand's arrival radius), doorway exit releases it so
+     * {@code exitBed} never recaptures or re-centres an exited body.
+     */
+    public static boolean onDoorstep(double lateral, double depth, double opening, double outer, double reach,
+                                     double passFoot, double halfWidth, double arrival) {
+        double lipEnd = Math.min(Math.max(outer, reach) + halfWidth, outer + halfWidth + .05 - arrival);
+        return Math.abs(lateral) + passFoot <= opening + arrival && depth > 0 && depth < lipEnd;
+    }
 }

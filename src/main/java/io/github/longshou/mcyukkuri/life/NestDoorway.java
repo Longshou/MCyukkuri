@@ -3,6 +3,7 @@ package io.github.longshou.mcyukkuri.life;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriVariant;
 import io.github.longshou.mcyukkuri.family.LiveBirthGeometry;
+import io.github.longshou.mcyukkuri.motor.geom.NestApproach;
 import io.github.longshou.mcyukkuri.motor.surface.BedContainer;
 import io.github.longshou.mcyukkuri.motor.surface.Occupancy;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
@@ -168,7 +169,11 @@ public final class NestDoorway {
     /** The low-lip segment is outside the pad: finish walking it out to the stand before following a route. */
     public static CareBlockEntity doorstep(YukkuriEntity actor) {
         for(var pos:BlockPos.betweenClosed(actor.blockPosition().offset(-1,-1,-1),actor.blockPosition().offset(1,0,1))){
-            var bed=bed(actor,pos);if(bed!=null&&opening(actor,bed,actor.position()))return bed;
+            var bed=bed(actor,pos);
+            if(bed==null)continue;
+            var d=shape(bed);var p=actor.position().subtract(bed.centre());
+            if(NestApproach.onDoorstep(d.lateral(p),d.depth(p),d.opening(),d.outer(),d.reach(),passFoot(actor),actor.getBbWidth()*.5,SurfaceApproach.ARRIVAL))
+                return bed;
         }
         return null;
     }
