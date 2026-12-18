@@ -503,7 +503,9 @@ add('pet_tease_feed', 'meadow', '手持甜食逗喂：等待流口水、扑空�
            ('读乖乖等待魔理沙', f'yukkuri status {sel("tf_wait")} raw')],
     smoke=dict(ticks=440, forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled\b'], commands=[
         (1, 'yukkuri scenario tool_operator enter'),
-        (15, 'execute positioned ~0 ~ ~2.5 run yukkuri scenario tool_operator move'),
+        (10, f'yukkuri scenario owner_at {sel("tf_lunge")} away'),
+        (11, f'yukkuri scenario owner_at {sel("tf_wait")} away'),
+        (16, 'execute positioned ~0 ~ ~2.5 run yukkuri scenario tool_operator move'),
         (18, f'item replace entity {_tf_op} hotbar.0 with mcyukkuri:sweet_candy 4'),
         (19, 'yukkuri scenario tool_operator select 0'),
         # Let both pets watch the held sweet for ~80 ticks (lunge hops eagerly; wait drools politely).
