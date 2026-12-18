@@ -464,8 +464,9 @@ final class AquaticGoal extends Goal {
         // never recover there: when her landing has failed, or this stop has no brim exit either, she rests where she lies
         // instead, exactly as night_rest does minus the voyage (RestAboard, below come_ashore so a real way ashore always wins).
         // Waking with energy restored flips the come_ashore world's tired fact (line 392) and re-admits the failed landing.
+        boolean resting = drive().runner() != null && drive().runner().intent() instanceof RestAboard;
         if (!dusk && life.drowsy() && !life.carrierRestOpen() && Waters.moored(hat)
-                && (drive().failed("come_ashore") || Waters.brimAshore(hat, body) == null)) {
+                && (resting || drive().failed("come_ashore") || Waters.brimAshore(hat, body) == null)) {
             // A real way ashore always wins: while come_ashore still competes the rest sits just below it in every band; once the
             // landing has failed its facts, the rest is itself the way out and keeps its own weight above cruise.
             double restWant = num("rest_aboard_want", 40);
@@ -780,7 +781,7 @@ final class AquaticGoal extends Goal {
                 && parentOn && (Senses.sees(body, parent) || parent.family().beckonAnswered(body))) {
             double size = body.growthScale() * body.getScale();
             var load = new BoardingLoad(hat.getUUID(), hat.boardingLoadRatio(parent, body), size / hat.hullScale(),
-                    hat.loadRead(parent).limit());
+                    hat.loadRead(parent).limit(), hat.boardingLoadSeed(parent, body));
             var standWorld = List.of(world, hat.getPassengers().size());
             if ((refusedBoarding == null || !refusedBoarding.stillFull(load)) && !standWorld.equals(noBoardingStand)) {
                 var full = hat.boardingRefusal(body);

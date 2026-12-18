@@ -432,7 +432,7 @@ final class Waters {
 
     /** How long (ticks) a refused take-off stands as refused: a hull that stays put and a bank that stays the same do not make the same
      *  hop possible, so it is not asked again for ten seconds; a hull that moved or another bank stand is another take-off at once. */
-    private static final int REFUSED_FOR = 200, REFUSED_KEPT = 16;
+    private static final int REFUSED_FOR = 200, REFUSED_KEPT = 128;
     /** A take-off is the same one while both its ends are within this (blocks): well above the rocking of a hull at rest. */
     private static final double SAME_TAKEOFF = .3;
     private record Refused(Vec3 brim, Vec3 bank, long until) {}
@@ -468,6 +468,8 @@ final class Waters {
                 remaining.remove(local);
                 return Landing.NEXT_BRIM;
             }
+            // A rider blocking this brim take-off fails for every bank stand from this stop; skip to the next stop without dropping it.
+            if (hop.reason() == Reason.NO_ROOM) return Landing.NEXT_BRIM;
             return hop.ok() ? Landing.ACCEPT : Landing.NEXT_BANK;
         }
     }

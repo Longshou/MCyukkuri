@@ -42,6 +42,7 @@ import io.github.longshou.mcyukkuri.registry.ModEntities;
 import io.github.longshou.mcyukkuri.registry.ModItems;
 import io.github.longshou.mcyukkuri.item.AccessoryItem;
 import io.github.longshou.mcyukkuri.interaction.ItemContact;
+import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -395,16 +396,25 @@ public final class PlacedHatEntity extends Entity implements PlacedHatView, Surf
     public double boardingLoadRatio(YukkuriEntity carer, YukkuriEntity child) {
         return HullBounds.loadRatio(hullScale() / HullBounds.SCALE, sizes(loadBodiesFor(carer, child, false)));
     }
+    /** Deterministic rider-set seed for {@link #loadReadWith(YukkuriEntity, YukkuriEntity)}, so an equal-load substitution of
+     *  riders or reserved shore babies invalidates a cached boarding refusal. */
+    public long boardingLoadSeed(YukkuriEntity carer, YukkuriEntity child) {
+        var bodies = loadBodiesFor(carer, child, true);
+        return LoadSense.seed(carer.getUUID(), LoadSense.misses(carer), bodies.stream().map(YukkuriEntity::getUUID).toList());
+    }
     private List<YukkuriEntity> loadBodiesFor(YukkuriEntity carer, YukkuriEntity child, boolean includeChild) {
         var bodies = new ArrayList<>(riders(child));
         if (carer.getVehicle() != this) for (var p : carer.getPassengers())
             if (p instanceof YukkuriEntity y && y != child && !y.getUUID().equals(ownerYukkuri())) bodies.add(y);
-        if (child != null && !child.isInWaterOrBubble() && !child.isPassenger() && child.family().stage() != FamilyLife.Stage.BABY)
-            bodies.addAll(reservedShoreBabies(carer, bodies));
+        // Never read live water/passenger state off an unperceived child; a visible water rescue or carried/riding child bypasses reservation.
+        boolean childPerceived = carer == null || child != null && carer.family().headcount().perceivesNow(child);
+        if (child != null && child.getVehicle() != this && child.family().stage() != FamilyLife.Stage.BABY
+                && (!childPerceived || !child.isInWaterOrBubble() && !child.isPassenger()))
+            bodies.addAll(reservedShoreBabies(carer, child, childPerceived, bodies));
         if (includeChild && child != null) bodies.add(child);
         return bodies;
     }
-    private List<YukkuriEntity> reservedShoreBabies(YukkuriEntity carer, List<YukkuriEntity> current) {
+    private List<YukkuriEntity> reservedShoreBabies(YukkuriEntity carer, YukkuriEntity child, boolean childPerceived, List<YukkuriEntity> current) {
         if (carer == null || !carer.isAlive()) return List.of();
         double warning = behavior().loadLimit(this), scale = hullScale() / HullBounds.SCALE;
         var headcount = carer.family().headcount();
@@ -416,12 +426,21 @@ public final class PlacedHatEntity extends Entity implements PlacedHatView, Surf
             if (baby.life().isSleeping() || baby.family().waitingForParent() || baby.childhood().needsNewbornCare()) continue;
             var account = headcount.account(baby.getUUID());
             if (account == Headcount.Account.HOME || account == Headcount.Account.LEFT_RETURN || account == Headcount.Account.LEFT_FINAL) continue;
-            if (baby.distanceTo(this) > 16) continue;
+            if (baby.distanceTo(this) > 16 || !reachableShoreBaby(carer, child, childPerceived, baby)) continue;
             probe.add(baby);
             if (evaluateRead(carer, warning, scale, probe).accepts()) reserved.add(baby);
             else probe.remove(probe.size() - 1);
         }
         return reserved;
+    }
+    /** A perceived shore baby only reserves hull capacity when the hull has a seat for it and the baby is reachable from the shore. */
+    private boolean reachableShoreBaby(YukkuriEntity carer, YukkuriEntity child, boolean childPerceived, YukkuriEntity baby) {
+        if (restSpot(baby) == null) return false;
+        if (!carer.isPassenger() && !carer.isInWaterOrBubble())
+            return carer.distanceToSqr(baby) <= 4 || SurfaceApproach.canApproach(carer, baby.position());
+        if (childPerceived && !child.isPassenger() && !child.isInWaterOrBubble())
+            return child.distanceToSqr(baby) <= 4 || SurfaceApproach.canApproach(child, baby.position());
+        return SurfaceApproach.supported(baby, baby.position());
     }
     @Override public void loadChanged(YukkuriEntity body, String event) { behavior().loadChanged(this, body, event); }
     @Override public OptionalDouble support(Vec3 local, BodyFootprint body) {

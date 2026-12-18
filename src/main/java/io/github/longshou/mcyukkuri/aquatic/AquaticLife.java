@@ -21,6 +21,7 @@ import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.Motor;
 import io.github.longshou.mcyukkuri.motor.action.HeadLeap;
 import io.github.longshou.mcyukkuri.motor.surface.SeatTarget;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.registry.ModEntities;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.Sky;
@@ -72,8 +73,9 @@ public final class AquaticLife {
     static boolean afloat(PlacedHatEntity hat) { return onWater(hat) && !hat.upsideDown(); }
 
     static boolean aboard(YukkuriEntity y, PlacedHatEntity hat) {
-        // a young in the air between its parent's head and the hull's brim (its huddle leap) is still aboard
-        return hat != null && (y.getVehicle() == hat || y.motor().current() instanceof HeadLeap || y.getVehicle() instanceof YukkuriEntity parent
+        // a young in the air between its parent's head and this hull's brim (its huddle leap) is still aboard this hull
+        return hat != null && (y.getVehicle() == hat || y.motor().current() instanceof HeadLeap leap && leap.forHost(hat)
+                || y.getVehicle() instanceof YukkuriEntity parent
                 && parent.getVehicle() == hat && ParentCarry.hold(parent, y) == ParentCarry.Hold.HEAD);
     }
 
@@ -128,11 +130,12 @@ public final class AquaticLife {
     }
 
     /** The young's parent whose own hat is set down near it, or null: always the parent whose hat it is already riding;
-     *  otherwise preferring a parent aboard an afloat hat that accepts it (so a child whose first parent's hull is full or not
-     *  yet boarded takes its other parent's ready boat), falling back to the first caregiver with any hat down within range. */
+     *  otherwise preferring a perceived parent aboard an afloat hat that accepts it (so an unseen captain never suppresses a
+     *  visible ready boat, and a child whose first parent's hull is full takes its other parent's ready boat), then a perceived
+     *  caregiver with a hat down, falling back to the first caregiver with any hat down within range. */
     static YukkuriEntity parent(YukkuriEntity young) {
         if (young.family().adult() || !(young.level() instanceof ServerLevel level)) return null;
-        YukkuriEntity ready = null, fallback = null;
+        YukkuriEntity ready = null, seenFallback = null, fallback = null;
         for (UUID id : young.family().caregiverIds()) {
             if (id == null || !(level.getEntity(id) instanceof YukkuriEntity p) || !p.isAlive()
                     || !p.family().careParentOf(young)) continue;
@@ -141,9 +144,12 @@ public final class AquaticLife {
             if (aboard(young, h)) return p;
             if (p.distanceTo(young) > FAMILY_RANGE) continue;
             if (fallback == null) fallback = p;
-            if (ready == null && afloat(h) && aboard(p, h) && Waters.beside(h, young) != null && h.boardingRefusal(young) == null) ready = p;
+            boolean perceived = Senses.sees(young, p) || p.family().beckonAnswered(young);
+            if (perceived && seenFallback == null) seenFallback = p;
+            if (ready == null && perceived && afloat(h) && aboard(p, h)
+                    && Waters.beside(h, young) != null && h.boardingRefusal(young) == null) ready = p;
         }
-        return ready != null ? ready : fallback;
+        return ready != null ? ready : seenFallback != null ? seenFallback : fallback;
     }
 
     /** Its parents who still acknowledge it, while loaded and alive, near or far. */

@@ -188,6 +188,13 @@ final class FamilyFeeding {
         return child!=null&&stockedShelter(child)!=null;
     }
 
+    /** An unfed newborn right beside the parent still needs its first meal before routine searches pull her away. */
+    boolean firstMealDue() {
+        if (!careReady()) return false;
+        var child = hungriestOwnChild();
+        return child != null && !child.childhood().firstMealDone();
+    }
+
     private ShelterBlockEntity stockedShelter(YukkuriEntity child) {
         var home=o.entity().habitat().shelter();
         var pile=home==null?null:home.pile();

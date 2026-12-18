@@ -81,4 +81,13 @@ class ShoreExitTest {
         var edited = Waters.ExitSearch.observe(last, berth, tilt, 20, p -> 1, () -> stops(FAR_BRIM), reopened);
         assertFalse(edited.stops().remaining().isEmpty());
     }
+
+    @Test void occupiedBrimStopAdvancesToNextBrimWithoutDroppingTheStop() {
+        var near = RIDER.scale(1 / HullBounds.UNIT);
+        var stops = stops(near, FAR_BRIM);
+        assertEquals(Waters.Landing.NEXT_BRIM, stops.check(near, Feasibility.of(Reason.NO_ROOM, 0, "destination_occupied:room")));
+        assertTrue(stops.remaining().contains(near));
+        assertEquals(Waters.Landing.NEXT_BRIM, stops.check(FAR_BRIM, Feasibility.of(Reason.TOO_FAR, .5, "")));
+        assertFalse(stops.remaining().contains(FAR_BRIM));
+    }
 }

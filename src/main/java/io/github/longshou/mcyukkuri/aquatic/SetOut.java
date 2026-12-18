@@ -238,7 +238,8 @@ final class SetOut implements Intent, FamilyRendezvous {
     private boolean stayForFerry(YukkuriEntity y, Headcount headcount) {
         if (!AquaticLife.ashore(owner) || !headcount.perceivesNow(y) || !AquaticLife.ashore(y)
                 || owner.isPanicking() || AquaticLife.rain(owner)) return false;
-        var away = headcount.away();
+        var hat = AquaticLife.hat(owner);
+        var away = headcount.away().stream().filter(c -> !(headcount.perceivesNow(c) && withOtherParent(c, hat))).toList();
         if (away.isEmpty()) return false;
         var all = new ArrayList<>(headcount.withHer());
         for (var child : away) if (!all.contains(child)) all.add(child);
@@ -315,7 +316,7 @@ final class SetOut implements Intent, FamilyRendezvous {
         var headcount = owner.family().headcount();
         // Every child on this bank is aboard or told to wait here, and one she left meaning to come back for waits across the water: that
         // one is what she sets out for, and she goes to it now (her pull to it no longer waits on the time since she left it).
-        var away = headcount.away();
+        var away = headcount.away().stream().filter(y -> !"other_parent".equals(staying(y))).toList();
         if (!away.isEmpty() && young.stream().allMatch(y -> AquaticLife.aboard(y, hat) || "other_parent".equals(staying(y))
                 || away.contains(y) || "ferry_stay".equals(stayed.get(y.getUUID())))) {
             for (var y : away) headcount.seek(y.getUUID());

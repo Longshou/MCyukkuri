@@ -21,6 +21,7 @@ import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.List;
 import java.util.function.Supplier;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -40,6 +41,7 @@ public final class HeadLeap implements Action {
     private final Supplier<Float> yaw;
     private final Supplier<SeatTarget> alternate;
     private List<Vec> flight;
+    private Entity host;
     private Vec3 from, end;
     private float launchYaw;
     private int crouch, air, recovery, hover;
@@ -64,6 +66,16 @@ public final class HeadLeap implements Action {
 
     @Override public void start(YukkuriEntity body) {
         startTick = body.level().getGameTime();
+        var target = seat.get();
+        if (target != null) host = target.host().entity();
+    }
+
+    /** Whether this head-leap targets {@code targetHost}, so another parent's hull never counts it as aboard itself. */
+    public boolean forHost(Entity targetHost) {
+        if (targetHost == null) return false;
+        if (host != null) return host == targetHost;
+        var target = seat.get();
+        return target != null && target.host().entity() == targetHost;
     }
 
     @Override public boolean airborne() { return launched && !landed; }
@@ -83,6 +95,7 @@ public final class HeadLeap implements Action {
             return new Outcome.Interrupted("head_lost");
         var target = seat.get();
         if (target == null) return Outcome.of(Reason.NO_ROOM, 0, "seat_lost");
+        host = target.host().entity();
         int takeoff = Hop.takeoffTicks();
         startTick = body.level().getGameTime() - crouch;
         if (++crouch < takeoff) return new Running(takeoff - crouch, TravelMode.CONSUMED);
