@@ -49,6 +49,7 @@ import io.github.longshou.mcyukkuri.rare.MyonLife;
 import io.github.longshou.mcyukkuri.life.AgitationLife;
 import io.github.longshou.mcyukkuri.mind.MindLife;
 import io.github.longshou.mcyukkuri.motor.BodyDriver;
+import io.github.longshou.mcyukkuri.intent.Drive;
 import io.github.longshou.mcyukkuri.motor.BodyRoll;
 import io.github.longshou.mcyukkuri.motor.MouthOccupancy;
 import io.github.longshou.mcyukkuri.family.IndependenceLife;
@@ -128,6 +129,8 @@ public final class YukkuriComponents {
     public static final ComponentKey<ShopWindow> SHOP_WINDOW = new ComponentKey<>("shopWindow", ShopWindow.class);
     public static final ComponentKey<DutyClaim> DUTY = new ComponentKey<>("duty", DutyClaim.class);
     public static final ComponentKey<Skills> SKILLS = new ComponentKey<>("skills", Skills.class);
+    /** The body's one chooser: the add-ons' offers compete in it, their executor Goals run the winner; never saved. */
+    public static final ComponentKey<Drive> DRIVE = new ComponentKey<>("drive", Drive.class);
     private static final ComponentKey<YukkuriEntity> HOOKS = new ComponentKey<>("entityHooks", YukkuriEntity.class);
 
     // Numeric orders follow the lifecycle baseline, with gaps for explicit insertions.
@@ -371,6 +374,13 @@ public final class YukkuriComponents {
                 .interrupt(Interrupt.REMOVED, InterruptPhase.MAIN, 40, (c, ctx) -> c.cancel()).build(),
         ComponentSpec.ready(WINTERING, YukkuriEntity::wintering).build(),
         ComponentSpec.ready(DUTY, DutyClaim::new).tick(85, DutyClaim::tick).build(),
+        ComponentSpec.ready(DRIVE, Drive::new)
+                .interrupt(Interrupt.FRIGHT, InterruptPhase.MAIN, 8, (c, ctx) -> c.urgent())
+                .interrupt(Interrupt.COMMAND, InterruptPhase.MAIN, 8, (c, ctx) -> c.urgent())
+                .interrupt(Interrupt.BURNING, InterruptPhase.MAIN, 8, (c, ctx) -> c.urgent())
+                .interrupt(Interrupt.HURT, InterruptPhase.AFTER_ATTACK_NOTIFICATIONS, 8, (c, ctx) -> c.urgent())
+                .interrupt(Interrupt.DEATH, InterruptPhase.DEATH_PREPARE, 8, (c, ctx) -> c.clear())
+                .interrupt(Interrupt.REMOVED, InterruptPhase.MAIN, 8, (c, ctx) -> c.clear()).build(),
         // Body driver: no passive tick, no save; the interrupts stop the
         // running action; display slots expose its snapshot and attachment through YukkuriView.
         ComponentSpec.ready(MOTOR, YukkuriEntity::motor)
@@ -523,6 +533,11 @@ public final class YukkuriComponents {
                 goal.presentation().ifPresent(source -> presentationGoals.bind(source.forComponent(component), bridge));
             });
         }
+    }
+
+    /** The participating executor Goals, bound to the body's drive once every READY instance exists. */
+    void bindDriveExecutors(List<? extends Drive.Executor> executors) {
+        goalBindings.add(() -> get(DRIVE).bind(executors));
     }
 
     void initializeReady() {

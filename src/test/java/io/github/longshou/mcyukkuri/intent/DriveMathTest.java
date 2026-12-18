@@ -2,15 +2,42 @@ package io.github.longshou.mcyukkuri.intent;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.HashSet;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
-/** The pure scoring and switching rule; no Minecraft type is touched here. */
+/** Pure chooser, scoring, tiering, cadence, keyed target and refusal tests; no Minecraft type is touched here. */
 class DriveMathTest {
+    private static class StubExecutor {
+        List<Desire> offers = List.of();
+        Commitment commitment = Commitment.NONE;
+        boolean valid = true;
+        boolean busy = false;
+        int polls;
+
+        List<Desire> poll() {
+            polls++;
+            return offers;
+        }
+    }
+
+    private static Chooser<StubExecutor> chooser(StubExecutor... executors) {
+        var c = new Chooser<StubExecutor>(StubExecutor::poll, (d, id) -> 1.0, e -> e.commitment, e -> e.valid, e -> e.busy, null);
+        c.bind(List.of(executors));
+        return c;
+    }
+
+    private static Desire offer(String domain, String id, Object target, double desire, Tier tier, Object world) {
+        return Desire.offer(domain, id, target, desire, 0, tier, world, () -> id + ":" + desire);
+    }
 
     @Test
     void scoreClampsDesireAndFloorsWeightAndCost() {
@@ -22,63 +49,198 @@ class DriveMathTest {
     }
 
     @Test
-    void ordinarySwitchNeedsFifteenPercentPlusFive() {
-        assertTrue(DriveMath.switchable(120, 100, Commitment.NONE, false));
-        assertFalse(DriveMath.switchable(119.9, 100, Commitment.NONE, false));
-        assertTrue(DriveMath.switchable(5, 0, Commitment.NONE, false));
-        assertFalse(DriveMath.switchable(4.9, 0, Commitment.NONE, false));
+    void ordinaryVerdictsPreserveCommitmentMargins() {
+        assertEquals(DriveMath.Verdict.SUSTAIN, DriveMath.verdict(Tier.ORDINARY, 120, Tier.ORDINARY, 100, Commitment.NONE));
+        assertEquals(DriveMath.Verdict.HOLD, DriveMath.verdict(Tier.ORDINARY, 119.9, Tier.ORDINARY, 100, Commitment.NONE));
+        assertEquals(DriveMath.Verdict.SUSTAIN, DriveMath.verdict(Tier.ORDINARY, 5, Tier.ORDINARY, 0, Commitment.NONE));
+        assertEquals(DriveMath.Verdict.HOLD, DriveMath.verdict(Tier.ORDINARY, 4.9, Tier.ORDINARY, 0, Commitment.NONE));
+        assertEquals(DriveMath.Verdict.SUSTAIN, DriveMath.verdict(Tier.ORDINARY, 205, Tier.ORDINARY, 100, Commitment.SOFT));
+        assertEquals(DriveMath.Verdict.HOLD, DriveMath.verdict(Tier.ORDINARY, 204.9, Tier.ORDINARY, 100, Commitment.SOFT));
+        assertEquals(DriveMath.Verdict.HOLD, DriveMath.verdict(Tier.ORDINARY, 1_000, Tier.ORDINARY, 100, Commitment.HARD));
     }
 
     @Test
-    void softCommitmentNeedsTwiceTheScore() {
-        assertTrue(DriveMath.switchable(205, 100, Commitment.SOFT, false));
-        assertFalse(DriveMath.switchable(204.9, 100, Commitment.SOFT, false));
+    void tieredUrgentAndControlPreemptImmediatelyWithoutSustain() {
+        assertEquals(DriveMath.Verdict.SWITCH, DriveMath.verdict(Tier.URGENT, 1, Tier.ORDINARY, 100, Commitment.HARD));
+        assertEquals(DriveMath.Verdict.SWITCH, DriveMath.verdict(Tier.URGENT, 1, Tier.ORDINARY, 100, Commitment.SOFT));
+        assertEquals(DriveMath.Verdict.SWITCH, DriveMath.verdict(Tier.CONTROL, 1, Tier.URGENT, 100, Commitment.HARD));
+        assertEquals(DriveMath.Verdict.HOLD, DriveMath.verdict(Tier.ORDINARY, 100, Tier.URGENT, 1, Commitment.NONE));
+        assertEquals(DriveMath.Verdict.SWITCH, DriveMath.verdict(Tier.URGENT, 95, Tier.URGENT, 70, Commitment.HARD));
+        assertEquals(DriveMath.Verdict.HOLD, DriveMath.verdict(Tier.URGENT, 95, Tier.URGENT, 95, Commitment.NONE));
     }
 
     @Test
-    void hardCommitmentOnlyYieldsToDanger() {
-        assertFalse(DriveMath.switchable(1_000, 100, Commitment.HARD, false));
-        assertTrue(DriveMath.switchable(0, 100, Commitment.HARD, true));
+    void tiesKeepIncumbentAndUseStableKeyOrderForEqualNewChoices() {
+        var e1 = new StubExecutor();
+        var e2 = new StubExecutor();
+        var c = chooser(e1, e2);
+        // Registration order puts e1 ("z_task") before e2 ("a_task"), yet stable key order selects "a_task".
+        e1.offers = List.of(offer("land", "z_task", null, 60, Tier.ORDINARY, "w"));
+        e2.offers = List.of(offer("land", "a_task", null, 60, Tier.ORDINARY, "w"));
+        assertTrue(c.selected(e2, 100, 0));
+        assertFalse(c.selected(e1, 100, 0));
+
+        // Once e1 holds "z_task", an exact tie with "a_task" keeps the incumbent.
+        e2.offers = List.of();
+        c.urgent();
+        var heldOffer = c.nextToStart(e1, 101, 0);
+        assertNotNull(heldOffer);
+        c.commit(e1, heldOffer);
+        e2.offers = List.of(offer("land", "a_task", null, 60, Tier.ORDINARY, "w"));
+        assertTrue(c.continues(e1, 110, 0, false));
+        assertNull(c.shouldRelease(e1, 110, 0, false));
+        assertEquals(heldOffer.key(), c.ranked().getFirst().key());
     }
 
     @Test
-    void dangerPreemptsOnTheEvaluationThatNoticesIt() {
-        assertFalse(DriveMath.needsSustain(true));
-        assertTrue(DriveMath.needsSustain(false));
-        // SOFT drops the +5 slack for a danger desire but still must outscore the held intent.
-        assertTrue(DriveMath.switchable(100, 100, Commitment.SOFT, true));
-        assertFalse(DriveMath.switchable(99.9, 100, Commitment.SOFT, true));
-    }
+    void sameIdDifferentTargetsAreDistinctForSustainAndRefusal() {
+        var e = new StubExecutor();
+        var c = chooser(e);
+        e.offers = List.of(
+                offer("aquatic", "forage", "itemA", 50, Tier.ORDINARY, "r1"),
+                offer("aquatic", "forage", "itemB", 45, Tier.ORDINARY, "r1"));
+        var first = c.nextToStart(e, 100, 0);
+        assertNotNull(first);
+        assertEquals("itemA", first.key().target());
+        c.commit(e, first);
 
-    @Test
-    void sustainNeedsTenConsecutiveEvaluations() {
-        DriveMath.Sustain sustain = new DriveMath.Sustain();
+        // Failing forage@itemA refuses only itemA; forage@itemB immediately competes and wins.
+        c.failed(e, 102);
+        assertTrue(c.refusals().refused(new DriveMath.Key("aquatic", "forage", "itemA"), "r1"));
+        assertFalse(c.refusals().refused(new DriveMath.Key("aquatic", "forage", "itemB"), "r1"));
+        var second = c.nextToStart(e, 102, 0);
+        assertNotNull(second);
+        assertEquals("itemB", second.key().target());
+        c.commit(e, second);
+
+        // Changing challenger target on the same intent ID restarts sustain rather than carrying the streak over.
+        e.offers = List.of(
+                offer("aquatic", "forage", "itemB", 20, Tier.ORDINARY, "r1"),
+                offer("aquatic", "forage", "itemC", 80, Tier.ORDINARY, "r1"));
         for (int i = 1; i < DriveMath.SUSTAIN_EVALUATIONS; i++) {
-            assertFalse(sustain.observe("rest", true), "evaluation " + i + " must not switch yet");
-            assertEquals(i, sustain.streak());
+            assertNull(c.shouldRelease(e, 100 + i * 10L, 0, false));
         }
-        assertTrue(sustain.observe("rest", true));
-        assertTrue(sustain.observe("rest", true), "a sustained switch stays allowed");
-        sustain.observe("rest", false);
-        assertEquals(0, sustain.streak());
-        assertFalse(sustain.observe("rest", true), "a failed evaluation restarts the count");
+        // Switch challenger to itemD before the 10th sample: streak resets to 1.
+        e.offers = List.of(
+                offer("aquatic", "forage", "itemB", 20, Tier.ORDINARY, "r1"),
+                offer("aquatic", "forage", "itemD", 80, Tier.ORDINARY, "r1"));
+        assertNull(c.shouldRelease(e, 200, 0, false));
+        for (int i = 2; i < DriveMath.SUSTAIN_EVALUATIONS; i++) {
+            assertNull(c.shouldRelease(e, 200 + (i - 1) * 10L, 0, false));
+        }
+        String release = c.shouldRelease(e, 290, 0, false);
+        assertNotNull(release);
+        assertTrue(release.contains("itemD"));
     }
 
     @Test
-    void aDifferentCandidateRestartsTheSustain() {
-        DriveMath.Sustain sustain = new DriveMath.Sustain();
-        for (int i = 1; i < DriveMath.SUSTAIN_EVALUATIONS; i++) sustain.observe("rest", true);
-        assertEquals(9, sustain.streak());
-        assertFalse(sustain.observe("eat", true));
-        assertEquals(1, sustain.streak());
-        assertEquals("eat", sustain.candidate());
-        sustain.reset();
-        assertEquals(0, sustain.streak());
-        assertFalse(sustain.observe("eat", true));
+    void multipleGoalsInOnePassShareOneEvaluationAndOneSustainSample() {
+        var e1 = new StubExecutor();
+        var e2 = new StubExecutor();
+        var e3 = new StubExecutor();
+        var c = chooser(e1, e2, e3);
+        e1.offers = List.of(offer("daily", "song", null, 30, Tier.ORDINARY, "w"));
+        var first = c.nextToStart(e1, 100, 0);
+        c.commit(e1, first);
+        e1.polls = e2.polls = e3.polls = 0;
+
+        e2.offers = List.of(offer("aquatic", "cruise", null, 80, Tier.ORDINARY, "w"));
+        // Nine fresh evaluations; each tick calls continues(e1), selected(e2), selected(e3), shouldRelease(e1).
+        for (int i = 1; i < DriveMath.SUSTAIN_EVALUATIONS; i++) {
+            long t = 100 + i * 10L;
+            assertTrue(c.continues(e1, t, 0, false));
+            assertFalse(c.selected(e2, t, 0), "held choice must block vanilla priority admission of e2");
+            assertFalse(c.selected(e3, t, 0));
+            assertNull(c.shouldRelease(e1, t, 0, false));
+        }
+        // Exactly 9 evaluations, NOT 36.
+        assertEquals(9, e1.polls);
+        assertEquals(9, e2.polls);
+
+        // 10th evaluation triggers cross-executor release in cleanup, then e2 is admitted on the SAME tick after cleanup.
+        long handoff = 200;
+        assertFalse(c.continues(e1, handoff, 0, false));
+        assertTrue(c.releaseReason(e1).startsWith("drive_switch:"));
+        c.released(e1);
+        assertTrue(c.selected(e2, handoff, 0));
+        var next = c.nextToStart(e2, handoff, 0);
+        assertNotNull(next);
+        assertSame(e2, next.executor());
+    }
+
+    @Test
+    void urgentHandoffBreaksHardCommitmentAndBusyDefersUntilFree() {
+        var e1 = new StubExecutor();
+        var e2 = new StubExecutor();
+        var c = chooser(e1, e2);
+        e1.offers = List.of(offer("aquatic", "set_out", null, 80, Tier.ORDINARY, "w"));
+        e1.commitment = Commitment.HARD;
+        c.commit(e1, c.nextToStart(e1, 100, 0));
+
+        // Urgent rescue appears while e1 is mid-hop (busy): deferred, no release while busy.
+        e2.offers = List.of(offer("aquatic", "rescue", "inc-1", 95, Tier.URGENT, "r1"));
+        assertTrue(c.continues(e1, 110, 0, true));
+        assertNull(c.shouldRelease(e1, 110, 0, true));
+        assertEquals("motor_busy", c.snapshot(110).blocked());
+
+        // First free tick (111, before next 10-tick cadence 120): immediate handoff!
+        c.urgent();
+        assertFalse(c.continues(e1, 111, 0, false));
+        c.released(e1);
+        assertTrue(c.selected(e2, 111, 0));
+    }
+
+    @Test
+    void invalidationReleasesBeforeHysteresisAndNeverRefuses() {
+        var e = new StubExecutor();
+        var c = chooser(e);
+        e.offers = List.of(offer("aquatic", "set_out", null, 80, Tier.ORDINARY, "w"));
+        e.commitment = Commitment.HARD;
+        c.commit(e, c.nextToStart(e, 100, 0));
+
+        e.valid = false;
+        e.offers = List.of();
+        assertFalse(c.continues(e, 103, 0, false));
+        assertTrue(c.releaseReason(e).startsWith("drive_invalid:"));
+        c.released(e);
+        assertFalse(c.refusals().refused("set_out"));
+    }
+
+    @Test
+    void refusalUsesFailureTickFactsAndReopensOnlyWhenFactsChange() {
+        var world = new String[]{"regionA"};
+        var dynamic = new StubExecutor() {
+            @Override List<Desire> poll() {
+                polls++;
+                return List.of(offer("aquatic", "come_ashore", null, 70, Tier.ORDINARY, world[0]));
+            }
+        };
+        var chooser = chooser(dynamic);
+
+        var chosen = chooser.nextToStart(dynamic, 100, 0);
+        chooser.commit(dynamic, chosen);
+        // Body travelled from regionA to regionB before failing: refusal must capture regionB, not regionA.
+        world[0] = "regionB";
+        chooser.failed(dynamic, 120);
+        assertFalse(chooser.selected(dynamic, 130, 0), "unchanged failure facts must stay excluded");
+        assertFalse(chooser.selected(dynamic, 10_000, 0), "time alone must never lift a refusal");
+
+        // Facts change to regionC -> immediately reopened.
+        world[0] = "regionC";
+        assertTrue(chooser.selected(dynamic, 10_010, 0));
+
+        // Pure snapshot never triggers an extra poll.
+        int beforeSnapshot = dynamic.polls;
+        var snap = chooser.snapshot(10_015);
+        assertNotNull(snap);
+        assertEquals(5, snap.age());
+        assertEquals(beforeSnapshot, dynamic.polls);
     }
 
     @Test
     void evaluationIsStaggeredAndStaysDueAfterAMissedPoll() {
+        assertTrue(DriveMath.due(0, Long.MIN_VALUE, 0));
+        assertTrue(DriveMath.due(100, Long.MIN_VALUE, 7));
         for (int id = 0; id < DriveMath.EVALUATE_EVERY; id++) {
             long deadline = id == 0 ? 110 : 100 + id;
             assertFalse(DriveMath.due(deadline - 1, 100, id));
@@ -95,7 +257,7 @@ class DriveMathTest {
     @ValueSource(longs = {100, 101})
     void idleGoalPollingEveryOtherTickCannotStarveEvaluation(long firstTick) {
         for (int id : new int[] {5, 6}) {
-            long evaluatedAt = firstTick; // Initial urgent evaluation before scene setup.
+            long evaluatedAt = firstTick;
             int evaluations = 0;
             for (int tickCount = 2; tickCount <= 1001; tickCount++) {
                 long now = firstTick + tickCount - 1;
@@ -124,5 +286,28 @@ class DriveMathTest {
             assertEquals(3, evaluations, "entityId=" + id);
         }
         assertEquals(10, phases.size());
+    }
+
+    @Test
+    void whyReasonIsCapturedAtEvaluationTime() {
+        var counter = new AtomicInteger(1);
+        var d = Desire.offer("aquatic", "cruise", null, 30, 0, Tier.ORDINARY, "w", () -> "n=" + counter.getAndIncrement());
+        assertEquals("n=1", d.why());
+        assertEquals("n=1", d.why());
+        assertEquals(2, counter.get());
+    }
+
+    @Test
+    void urgentTierFormatPreservesScoreAndReasonSyntax() {
+        var ashore = Desire.offer("aquatic", "come_ashore", null, 70, 0, Tier.URGENT, "w", () -> "weather=70 rain=true");
+        var cruise = Desire.offer("aquatic", "cruise", null, 30, 0, Tier.ORDINARY, "w", () -> "energy=100");
+        var emptyUrgent = Desire.offer("aquatic", "rescue", "inc#1", 95, 0, Tier.URGENT, "w", null);
+        var o1 = new Chooser.Offer<>("aq", ashore, 70);
+        var o2 = new Chooser.Offer<>("aq", cruise, 30);
+        var o3 = new Chooser.Offer<>("aq", emptyUrgent, 95);
+        assertEquals("aquatic:come_ashore:70(tier=urgent weather=70 rain=true)", Chooser.formatOffer(o1));
+        assertEquals("aquatic:cruise:30(energy=100)", Chooser.formatOffer(o2));
+        assertEquals("aquatic:rescue@inc#1:95(tier=urgent)", Chooser.formatOffer(o3));
+        assertEquals("[come_ashore:70!urgent, cruise:30, rescue@inc#1:95!urgent]", Chooser.formatTop(List.of(o1, o2, o3)));
     }
 }

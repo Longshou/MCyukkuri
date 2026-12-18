@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.intent;
 
+import io.github.longshou.mcyukkuri.entity.Encounter;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.motor.Action;
 import io.github.longshou.mcyukkuri.motor.BodyDriver;
@@ -13,13 +14,14 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.function.Supplier;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
 /** Runs one {@link Intent} for one body: the owning Goal builds, ticks and stops it, and every step goes through the {@link BodyDriver}, so nothing writes a position here. */
 public final class IntentRunner implements MotorOwner {
     public enum Result { RUNNING, DONE, EXHAUSTED, LOST, INTERRUPTED }
 
-    /** The world facts a signature is keyed on; a runner without one only follows the tick bucket. */
+    /** The world facts a signature is keyed on; a runner without one keys on none (a failed method stays out for the run). */
     public record Target(Vec3 at, Vec3 host, Set<Integer> blockers) {
         public Target {
             blockers = blockers == null ? Set.of() : Set.copyOf(blockers);
@@ -63,7 +65,7 @@ public final class IntentRunner implements MotorOwner {
         this.attempts = new Attempts(maxSwitches);
     }
 
-    /** Sets the world facts the signature is keyed on; without it the signature only follows the 200 tick bucket. */
+    /** Sets the world facts the signature is keyed on when the intent itself supplies none; a child intent falls back to the same source. */
     public IntentRunner target(Supplier<Target> source) {
         this.target = source;
         return this;
@@ -137,7 +139,7 @@ public final class IntentRunner implements MotorOwner {
     // ---- one decision ----
 
     private void choose(long now) {
-        WorldSignature signature = signature(now);
+        WorldSignature signature = signature();
         Method picked = pick(null, signature);
         if (picked == null) {
             // No method applies on the facts as they are now: say which refused and why (the end line carries no reason).
@@ -237,18 +239,30 @@ public final class IntentRunner implements MotorOwner {
         switch (c.result()) {
             case RUNNING -> { }
             case DONE -> advance(now);
-            case EXHAUSTED -> failAsChild(c, now);
+            case EXHAUSTED -> childExhausted(c, now);
             case LOST -> end(Result.LOST);
             case INTERRUPTED -> end(Result.INTERRUPTED);
         }
     }
 
-    /** A child that ran out of attempts fails the parent with the child's own last counted reason and shortfall: one failure is counted once, not as a fresh {@code NO_PROGRESS:0}. */
-    private void failAsChild(IntentRunner c, long now) {
-        var reasons = c.reasons();
-        Attempts.Failure last = reasons.isEmpty() ? null : reasons.get(reasons.size() - 1);
-        if (last == null) failed(Reason.NO_PROGRESS, 0, now);
-        else failed(last.reason(), last.shortfall(), now);
+    /** A child that ran out of ways ends this method with the child's terminal outcome, its actual last failure: the child's budget
+     *  already counted it, so the method is only excluded under these facts (another method of this intent may still be tried) and
+     *  nothing is charged twice. */
+    private void childExhausted(IntentRunner c, long now) {
+        Attempts.Failure last = c.attempts.last();
+        Reason reason = last == null ? Reason.NO_PROGRESS : last.reason();
+        double shortfall = last == null ? 0 : last.shortfall();
+        Method from = method;
+        WorldSignature signature = signature();
+        clearStep();
+        attempts.exclude(from, reason, shortfall, signature);
+        Method to = pick(reason, signature);
+        switchLog(from, reason, shortfall, to);
+        if (to == null) {
+            end(Result.EXHAUSTED);
+            return;
+        }
+        begin(to, now);
     }
 
     private void read(Outcome outcome, long now) {
@@ -275,7 +289,7 @@ public final class IntentRunner implements MotorOwner {
     /** One blocked end: counted once, then a method that reduces the reason is preferred. */
     private void failed(Reason reason, double shortfall, long now) {
         Method from = method;
-        WorldSignature signature = signature(now);
+        WorldSignature signature = signature();
         clearStep();
         attempts.fail(from, reason, shortfall, signature);
         Method to = attempts.exhausted() ? null : pick(reason, signature);
@@ -290,7 +304,7 @@ public final class IntentRunner implements MotorOwner {
     /** One incapable end: the method stays excluded for this intent, and the switch is counted once. */
     private void incapable(Reason reason, long now) {
         Method from = method;
-        WorldSignature signature = signature(now);
+        WorldSignature signature = signature();
         clearStep();
         attempts.incapable(from, reason);
         Method to = attempts.exhausted() ? null : pick(null, signature);
@@ -334,11 +348,15 @@ public final class IntentRunner implements MotorOwner {
                 to == null ? "none" : to.id());
     }
 
-    private WorldSignature signature(long now) {
+    /** Prefers the intent's own physical facts, then the runner's outer target, else this body's position, vehicle and nearby bodies. */
+    private WorldSignature signature() {
+        Target own = intent.worldFacts();
+        if (own != null) return WorldSignature.of(own.at(), own.host(), own.blockers());
         Supplier<Target> source = target;
         Target facts = source == null ? null : source.get();
-        if (facts == null) return WorldSignature.of(now);
-        return WorldSignature.of(facts.at(), facts.host(), facts.blockers(), now);
+        if (facts != null) return WorldSignature.of(facts.at(), facts.host(), facts.blockers());
+        Entity vehicle = body.getVehicle();
+        return WorldSignature.of(body.position(), vehicle == null ? null : vehicle.position(), Encounter.occupantIds(body, body.position()));
     }
 
     private BodyDriver driver() { return body.motor(); }

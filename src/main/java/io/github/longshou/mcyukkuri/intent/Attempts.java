@@ -10,7 +10,8 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
-/** The switch budget of one intent: a method that failed under a signature is not chosen again under it, a method out of the body's ability stays excluded, one failure counts once. */
+/** The switch budget of one intent: a method that failed under a signature is not chosen again under it, a method out of the body's
+ *  ability stays excluded, one failure counts once (a child intent's own failures are its budget, never the parent's too). */
 public final class Attempts {
     public static final int DEFAULT_MAX_SWITCHES = 6;
 
@@ -48,6 +49,21 @@ public final class Attempts {
         failures.add(new Failure(methodId, reason, shortfall, signature));
         used++;
     }
+
+    /** Excludes {@code method} under {@code signature} without spending: its child intent already counted each of its own failures, and
+     *  {@code reason} is the child's last one (the parent prefers a method that reduces it). */
+    public void exclude(Method method, Reason reason, double shortfall, WorldSignature signature) {
+        if (method == null || reason == null) return;
+        exclude(method.id(), reason, shortfall, signature);
+    }
+
+    public void exclude(String methodId, Reason reason, double shortfall, WorldSignature signature) {
+        if (methodId == null || reason == null) return;
+        failures.add(new Failure(methodId, reason, shortfall, signature));
+    }
+
+    /** The last failure counted or excluded, or null: the terminal outcome a parent reads from its exhausted child. */
+    public Failure last() { return failures.isEmpty() ? null : failures.getLast(); }
 
     /** Marks a method as beyond this body's ability for the rest of the intent, wherever the world moves. */
     public void incapable(Method method, Reason reason) {

@@ -79,7 +79,7 @@ final class BoatToilet implements Intent {
         // does not set off while it is out there, overboard).
         if (!adult && hat.owner() != null && hat.owner().motor().current() instanceof Paddle) return;
         double want = AquaticGoal.num("toilet_want", 40) + (pressure - from) * AquaticGoal.num("toilet_slope", 2);
-        out.add(Desire.of("boat_toilet", want, List.of(hat.getUUID(), place, kind), () -> String.format(Locale.ROOT, "%s=%.0f place=%s", kind, pressure, place),
+        out.add(Desire.of(AquaticGoal.DOMAIN, "boat_toilet", want, List.of(hat.getUUID(), place, kind), () -> String.format(Locale.ROOT, "%s=%.0f place=%s", kind, pressure, place),
                 () -> new BoatToilet(body, hat, kind)));
     }
 

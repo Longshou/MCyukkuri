@@ -68,8 +68,10 @@ public final class WeatherReaction {
     private BlockPos cover;
     private CoverChoice chosenCover;
     private float outwardYaw;
-    /** Shelter approach retry gate: a failed cell or search is not retried until its world signature changes. */
+    /** Shelter approach retry gate: a failed cell is not retried until its world signature changes. */
     private Attempts shelterAttempts = new Attempts();
+    /** The search on foot walked its last random leg: the next one is taken as soon as it ends. */
+    private boolean searchLeg;
     private String pendingBeat, pendingLine;
     /** The queued beat found an encounter open and waits for it to end (the encounter's face is cleared then, so the beat shows as declared). */
     private boolean beatWaits;
@@ -271,7 +273,7 @@ public final class WeatherReaction {
     }
 
     private void searchOnFoot() {
-        stage = Stage.SEARCH; ticks = 0; cover = null; chosenCover = null;
+        stage = Stage.SEARCH; ticks = 0; cover = null; chosenCover = null; searchLeg = false;
         y.getNavigation().stop();
     }
 
@@ -279,7 +281,7 @@ public final class WeatherReaction {
 
     private WorldSignature shelterSignature(BlockPos target) {
         Vec3 targetVec = target == null ? null : Vec3.atBottomCenterOf(target);
-        return WorldSignature.of(targetVec, y.position(), Encounter.occupantIds(y, targetVec), y.level().getGameTime());
+        return WorldSignature.of(targetVec, y.position(), Encounter.occupantIds(y, targetVec));
     }
 
     private void recordShelterFailure(BlockPos cell, Reason reason) {
@@ -511,13 +513,13 @@ public final class WeatherReaction {
                     searchAfter = now + 80;
                     if (cover != null) { stage = Stage.RUN; ticks = 0; logCoverChosen("chosen"); return; }
                 }
-                var sig = shelterSignature(null);
-                if ((y.getNavigation().isDone() || ticks % 80 == 0) && !shelterAttempts.excluded("search", sig)) {
+                // A random leg on foot is one candidate destination, not a method: a refused one is not a failure, and the next leg is
+                // another destination (right after a walked leg, else at the search cadence).
+                if (searchLeg && y.getNavigation().isDone() || ticks % 80 == 0) {
                     var next = DefaultRandomPos.getPos(y, TravelRange.search(y, 14), 3);
-                    boolean started = next != null && y.distanceToSqr(next) >= 4
+                    searchLeg = next != null && y.distanceToSqr(next) >= 4
                             && life.dryStand(BlockPos.containing(next)) && TravelRange.babyDestination(y, BlockPos.containing(next))
                             && life.navigate(BlockPos.containing(next), sky == Sky.STORM ? 1.7 : 1.4, false);
-                    if (!started) shelterAttempts.fail("search", Reason.NO_PATH, 0, sig);
                 }
                 if (!raining) { stage = Stage.SHAKE; ticks = 0; queueBeat("rain_shake", "none"); }
             }

@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.life;
 
+import io.github.longshou.mcyukkuri.entity.Encounter;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
@@ -111,13 +112,15 @@ public final class EscapeWater implements Intent {
                 nearest.isEmpty() ? "none" : String.format(Locale.ROOT, "%.1f", Math.sqrt(body.distanceToSqr(nearest.getFirst()))));
     }
 
-    /** The world its runs are keyed on: where the body and its own hat are. */
+    /** The world its runs are keyed on: where the body and its own hat are, and nearby bodies that could block a landing. */
     public static IntentRunner.Target target(YukkuriEntity body) {
         var hat = PlacedHatEntity.find(body);
-        return new IntentRunner.Target(body.position(), hat == null ? null : hat.position(), Set.of());
+        return new IntentRunner.Target(body.position(), hat == null ? null : hat.position(), Encounter.hostBlockers(body, hat));
     }
 
     @Override public String id() { return "escape_water"; }
+
+    @Override public IntentRunner.Target worldFacts() { return target(body); }
 
     @Override public boolean satisfied() { return safe(body); }
 

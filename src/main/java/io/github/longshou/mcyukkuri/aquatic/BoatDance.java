@@ -70,7 +70,7 @@ final class BoatDance implements Intent {
         boolean dancing = Drive.running(body, AquaticGoal.DOMAIN) instanceof BoatDance;
         if (!dancing && (life.isSleeping() || life.mealTicks() > 0 || life.hasUrgentNeed() || !seat(body)
                 || !body.dailyLife().seatedDanceWanted())) return;
-        out.add(Desire.of("boat_dance", AquaticGoal.num("dance_want", 40), List.of(hat.getUUID()),
+        out.add(Desire.of(AquaticGoal.DOMAIN, "boat_dance", AquaticGoal.num("dance_want", 40), List.of(hat.getUUID()),
                 () -> String.format(Locale.ROOT, "eagerness=%.2f", RumpDancer.eagerness(body)), () -> new BoatDance(body, hat)));
     }
 

@@ -125,6 +125,7 @@ import io.github.longshou.mcyukkuri.subspecies.SubspeciesLife;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import io.github.longshou.mcyukkuri.intent.Drive;
 import java.util.Set;
 import java.util.Optional;
 import java.util.UUID;
@@ -835,6 +836,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     /** The leaf swaddle on a child and its parents' care for it (docs/FEATURES.md). */
     public LeafSwaddle leafSwaddle() { return component(YukkuriComponents.LEAF_SWADDLE); }
     public DutyClaim duty() { return component(YukkuriComponents.DUTY); }
+    /** The body's one chooser (server). */
+    public Drive drive() { return component(YukkuriComponents.DRIVE); }
     public Skills skills() { return component(YukkuriComponents.SKILLS); }
     /** Shop stock at its window: customers met by its own drives, a neighbour's departure seen off (docs/FEATURES.md). */
     public ShopWindow shopWindow() { return component(YukkuriComponents.SHOP_WINDOW); }
@@ -2299,6 +2302,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     void registerComponentGoals(GoalSelector selector, PresentationGoals presentationGoals) {
         components.registerGoals(selector, presentationGoals);
     }
+    void bindDriveExecutors(List<? extends Drive.Executor> executors) { components.bindDriveExecutors(executors); }
     void createMyon() { myon = new MyonLife(this); }
     void createSanction() { sanction = new Sanction(this); }
     void createMoldExile() { moldExile = new MoldExile(this); }

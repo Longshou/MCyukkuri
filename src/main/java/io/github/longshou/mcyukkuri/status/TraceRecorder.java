@@ -23,7 +23,9 @@ import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.life.PlacedDollEntity;
 import io.github.longshou.mcyukkuri.play.RollingToyEntity;
 import io.github.longshou.mcyukkuri.social.PlacedTreasureEntity;
+import io.github.longshou.mcyukkuri.intent.Chooser;
 import io.github.longshou.mcyukkuri.intent.Conductor;
+import io.github.longshou.mcyukkuri.intent.Drive;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.motor.Attach;
 import io.github.longshou.mcyukkuri.motor.AttachState;
@@ -660,6 +662,34 @@ public final class TraceRecorder {
         var goals = new JsonArray();
         entity.runningGoalIds().forEach(goals::add);
         out.add("goals", goals);
+        String motorLast = entity.motor().lastDetail();
+        if (motorLast != null && !"none".equals(motorLast)) out.addProperty("motorLast", motorLast);
+        Chooser.Snapshot<Drive.Executor> drive = entity.drive().snapshot();
+        if (drive == null) out.add("drive", JsonNull.INSTANCE);
+        else {
+            JsonObject value = new JsonObject();
+            value.addProperty("at", drive.evaluatedAt());
+            value.addProperty("age", drive.age());
+            value.addProperty("current", drive.current() == null ? null : drive.current().key().toString());
+            if (drive.heldScore() != null) value.addProperty("heldScore", Math.round(drive.heldScore()));
+            value.addProperty("top", drive.top() == null ? null : drive.top().key().toString());
+            if (drive.top() != null) {
+                value.addProperty("topScore", Math.round(drive.top().score()));
+                value.addProperty("topTier", drive.top().tier().name().toLowerCase(Locale.ROOT));
+                if (!drive.top().desire().why().isEmpty()) value.addProperty("why", drive.top().desire().why());
+            }
+            if (drive.competing() != null) {
+                value.addProperty("competing", drive.competing().key().toString());
+                value.addProperty("competingScore", Math.round(drive.competing().score()));
+            }
+            if (drive.blocked() != null) value.addProperty("blocked", drive.blocked());
+            if (!drive.failed().isEmpty()) {
+                var failed = new JsonArray();
+                drive.failed().forEach(k -> failed.add(k.toString()));
+                value.add("failed", failed);
+            }
+            out.add("drive", value);
+        }
         out.addProperty("behavior", entity.getBehaviorId());
         if (mode == Mode.DENSE) {
             out.addProperty("animation", entity.getAnimationId());

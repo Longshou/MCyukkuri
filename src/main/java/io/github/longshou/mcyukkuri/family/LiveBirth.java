@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.family;
 
 import io.github.longshou.mcyukkuri.entity.Behaviors;
+import io.github.longshou.mcyukkuri.entity.Encounter;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriVariant;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
@@ -407,14 +408,14 @@ final class LiveBirth extends Choreography {
         if(r.done())return "take_hat";
         failed=cleanupWorld();return "rest";
     }
-    /** The world a cleanup step is tried in: the young aboard (the nearest one's place) or the catcher's place, the hat's place,
-     *  and the signature's time bucket, so a wait for it to change is bounded. */
+    /** The world a cleanup step is tried in: the young aboard (the nearest one's place) or the catcher's place and the hat's place; the
+     *  wait for it to change is bounded by the cleanup's own deadline. */
     private WorldSignature cleanupWorld(){
         var hat=placedHat();var c=catcher();
         if(hat==null||c==null)return null;
         var young=hat.youngPassengers();
         var at=young.stream().map(Entity::position).min(Comparator.comparingDouble(p->p.distanceToSqr(c.position()))).orElse(c.position());
-        return WorldSignature.of(at,hat.position(),young.stream().map(Entity::getId).collect(Collectors.toSet()),now());
+        return WorldSignature.of(at,hat.position(),Encounter.hostBlockers(c,hat));
     }
     private String caption(YukkuriEntity actor,String text){BirthStaging.caption(actor==null?o.entity():actor,text);return null;}
     /** A catcher lost before the hat is down means no catch; during the labour the hat stays the receiver; in the cleanup it ends. */

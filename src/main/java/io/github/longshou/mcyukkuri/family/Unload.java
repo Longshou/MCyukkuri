@@ -1,7 +1,9 @@
 package io.github.longshou.mcyukkuri.family;
 
+import io.github.longshou.mcyukkuri.entity.Encounter;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.intent.HostIntent;
+import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.intent.Method;
 import io.github.longshou.mcyukkuri.intent.Step;
 import io.github.longshou.mcyukkuri.motor.Attach;
@@ -55,6 +57,10 @@ public final class Unload implements HostIntent {
     @Override public boolean satisfied() { return riders().isEmpty() && !carrying(); }
 
     @Override public long deadline() { return started + DEADLINE_TICKS; }
+
+    @Override public IntentRunner.Target worldFacts() {
+        return new IntentRunner.Target(taker.position(), hat.position(), Encounter.hostBlockers(taker, hat));
+    }
 
     @Override public List<Method> methods() {
         var nearest = nearest();

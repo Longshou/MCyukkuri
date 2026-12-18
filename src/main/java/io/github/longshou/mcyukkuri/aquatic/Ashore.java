@@ -29,6 +29,7 @@ import io.github.longshou.mcyukkuri.motor.action.Grab;
 import io.github.longshou.mcyukkuri.motor.action.Hop;
 import io.github.longshou.mcyukkuri.motor.action.Paddle;
 import io.github.longshou.mcyukkuri.motor.action.Pick;
+import io.github.longshou.mcyukkuri.motor.action.PushOff;
 import io.github.longshou.mcyukkuri.motor.action.Release;
 import io.github.longshou.mcyukkuri.motor.action.Right;
 import io.github.longshou.mcyukkuri.motor.action.StepIn;
@@ -221,10 +222,83 @@ final class Ashore implements Intent {
         // A hop refused for a body on the stand is retried from another stand or landing (derive changes the take-off first).
         var land = reclaim() ? Plan.of("take_back", this::beckonable, this::derive)
                 : new Plan("land", Feasibility::pass, Set.of(Reason.NO_PROGRESS, Reason.NO_CONTACT, Reason.TOO_FAR, Reason.TARGET_MOVED, Reason.NO_ROOM), this::derive);
-        if (!reclaim()) return List.of(land);
+        if (!reclaim()) {
+            // A blocked dock or brim turn switches to a genuinely different landing approach (free a pinned brim, push off a snagged bank,
+            // and mark the blocked landing tried so another bank is taken) rather than exhausting on the first snag under unchanged facts.
+            var relocated = new boolean[1];
+            var another = new Plan("another_bank", this::canRelocate,
+                    Set.of(Reason.NO_PROGRESS, Reason.NO_SUPPORT, Reason.NO_ROOM, Reason.NO_CONTACT, Reason.TOO_FAR, Reason.TOO_HIGH, Reason.TARGET_MOVED),
+                    () -> {
+                        if (!relocated[0]) {
+                            relocated[0] = true;
+                            var step = relocate();
+                            if (step != null && !step.isEmpty()) return step;
+                        }
+                        return derive();
+                    });
+            return List.of(land, another);
+        }
         if (waterTried) return List.of();
         var swim = new Plan("swim_to_hat", this::swimmable, Set.of(Reason.NO_PROGRESS, Reason.NO_CONTACT, Reason.TOO_FAR), this::swim);
         return swimOnly ? List.of(swim) : List.of(land, swim);
+    }
+
+    /** Pure: whether a blocked landing aboard can physically change conditions (step off a pinned brim, release a blocked held child, or try another bank). */
+    private Feasibility canRelocate() {
+        var hat = AquaticLife.hat(owner);
+        if (hat == null || hat.isRemoved() || !AquaticLife.aboard(owner, hat) || hat.capsized())
+            return Feasibility.of(Reason.NO_SUPPORT, 0, "not_aboard");
+        if (hat.owner() == owner && !hat.insideFloor(owner, hat.riders().local(owner.getUUID()))
+                && (PlayAboard.onBrim(owner, hat) || bankNear(hat) != null)) return Feasibility.pass();
+        if (AquaticLife.carried(owner) != null && isCarriedHopRefused()) return Feasibility.pass();
+        if (nextUntriedLanding(hat) != null) return Feasibility.pass();
+        return Feasibility.of(Reason.NO_PATH, 0, "no_other_bank");
+    }
+
+    /** Physically changes conditions after a blocked landing step: frees a pinned brim, sets aside a refused brim take-off, marks the wedged landing tried, and pushes off a close bank before heading to another. */
+    private List<Supplier<Step>> relocate() {
+        var hat = AquaticLife.hat(owner);
+        if (hat == null || hat.isRemoved() || !AquaticLife.aboard(owner, hat)) return null;
+        if (AquaticLife.carried(owner) != null && isCarriedHopRefused()) return null;
+        if (isHopCrowded()) return null;
+        var exit = Waters.brimAshore(hat, owner);
+        if (exit != null && Hop.ID.equals(owner.motor().lastAction())) Waters.setAside(hat, owner, exit);
+        if (landing != null) {
+            tried.add(landing.stand());
+            landing = null;
+        }
+        var reseat = Ferry.reseat(owner, hat);
+        if (reseat != null) {
+            reseated = true;
+            return reseat;
+        }
+        var seat = Ferry.seat(owner, hat);
+        if (seat != null) {
+            reseated = true;
+            return seat;
+        }
+        var bank = bankNear(hat);
+        if (bank != null) {
+            var push = new PushOff(bank.normal());
+            if (push.check(owner).ok()) return List.of(() -> new Step.Do(push));
+        }
+        return paddle(hat);
+    }
+
+    /** Pure: another bank landing excluding the current one and any already tried, within {@link #LANDINGS}. */
+    private Waters.Edge nextUntriedLanding(PlacedHatEntity hat) {
+        Set<BlockPos> skip = tried;
+        if (landing != null && !tried.contains(landing.stand())) {
+            skip = new HashSet<>(tried);
+            skip.add(landing.stand());
+        }
+        return skip.size() >= LANDINGS ? null : Waters.landing(hat, owner, skip, toward);
+    }
+
+    private Waters.Edge bankNear(PlacedHatEntity hat) {
+        double reach = Math.max(owner.getBbWidth(), hat.getBbWidth() / 2) + .5;
+        return Waters.edges(owner, hat.position(), 2, false).stream().findFirst()
+                .filter(e -> e.edge().subtract(hat.position()).multiply(1, 0, 1).length() < reach).orElse(null);
     }
 
     /** A reachable stand with a real contact or stroke; otherwise the water method is considered immediately. */
@@ -276,7 +350,7 @@ final class Ashore implements Intent {
             // asked once to re-read the facts, and that answer is waited for before she takes up a young that can leave by itself.
             if (dependent != null && carryProblem == null && AquaticLife.jumper(dependent)
                     && Drive.failed(dependent, "follow_ashore") && reoffered.add(dependent.getUUID())) {
-                Drive.urgent(dependent, "aquatic");
+                Drive.urgent(dependent);
                 return List.of(() -> new Step.Wait(() -> !Drive.failed(dependent, "follow_ashore") || youngLeaving(hat),
                         REEVALUATE, Behaviors.BOAT_DRIFT));
             }
@@ -561,12 +635,17 @@ final class Ashore implements Intent {
 
     private long crowdedHandled;
 
+    /** Pure: whether her last hop ended refused because a body stands where it would land and has not yet been handled. */
+    private boolean isHopCrowded() {
+        var driver = owner.motor();
+        return driver.last() instanceof Outcome.Blocked blocked && blocked.reason() == Reason.NO_ROOM
+                && blocked.detail().startsWith("destination_occupied") && driver.lastTick() > crowdedHandled;
+    }
+
     /** Her last hop ended refused because a body stands where it would land (once per refusal). */
     private boolean hopCrowded() {
-        var driver = owner.motor();
-        if (!(driver.last() instanceof Outcome.Blocked blocked) || blocked.reason() != Reason.NO_ROOM
-                || !blocked.detail().startsWith("destination_occupied") || driver.lastTick() <= crowdedHandled) return false;
-        crowdedHandled = driver.lastTick();
+        if (!isHopCrowded()) return false;
+        crowdedHandled = owner.motor().lastTick();
         return true;
     }
 
@@ -576,13 +655,18 @@ final class Ashore implements Intent {
     /** Young whose refused own way ashore has been re-read once on this hull before she takes it up. */
     private final Set<UUID> reoffered = new HashSet<>();
 
+    /** Pure: whether her own hop (or its flight) was the last action and the world refused it, not yet handled. */
+    private boolean isCarriedHopRefused() {
+        var driver = owner.motor();
+        return driver.last() instanceof Outcome.Blocked blocked
+                && (blocked.reason() == Reason.NO_SUPPORT || blocked.reason() == Reason.TOO_HIGH)
+                && Hop.ID.equals(driver.lastAction()) && driver.lastTick() > carryRefusedHandled;
+    }
+
     /** Her own hop (or its flight) was the last action and the world refused it: a refused grab or set-down is another failure (once per refusal). */
     private boolean carriedHopRefused() {
-        var driver = owner.motor();
-        if (!(driver.last() instanceof Outcome.Blocked blocked)
-                || blocked.reason() != Reason.NO_SUPPORT && blocked.reason() != Reason.TOO_HIGH
-                || !Hop.ID.equals(driver.lastAction()) || driver.lastTick() <= carryRefusedHandled) return false;
-        carryRefusedHandled = driver.lastTick();
+        if (!isCarriedHopRefused()) return false;
+        carryRefusedHandled = owner.motor().lastTick();
         return true;
     }
 

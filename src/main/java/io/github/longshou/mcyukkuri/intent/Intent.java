@@ -19,6 +19,14 @@ public interface Intent {
 
     default Commitment commitment() { return Commitment.NONE; }
 
+    /** Live eligibility, pure: false once its own domain rules the result unwanted on the present facts (a departure while labour is
+     *  due ashore). The owner then ends it at the next interruptible boundary, as an interruption and never a failure. */
+    default boolean valid() { return true; }
+
+    /** Pure: the world facts (target stand, host, blocking bodies) a failed method of this intent is keyed on; null falls back to the
+     *  runner's outer target or this body's own position, vehicle and nearby bodies. */
+    default IntentRunner.Target worldFacts() { return null; }
+
     /** Whether this intent, rather than the general water-escape goal, currently owns the body's movement in water. */
     default boolean ownsBodyInWater() { return false; }
 

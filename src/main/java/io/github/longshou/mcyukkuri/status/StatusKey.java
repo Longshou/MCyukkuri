@@ -420,7 +420,7 @@ public enum StatusKey {
     BODY_METHOD("body", "method", 0, y -> IntentRunner.methodStatus(y), null),
     /** The switch budget of the current intent: used, left, and every counted reason with its shortfall. */
     BODY_ATTEMPTS("body", "attempts", 0, y -> IntentRunner.attemptsStatus(y), null),
-    /** Every desire of the body's drives with its score and the facts it came from, the current intent and the failed ones. */
+    /** Last evaluation of the body's chooser (read-only, never re-probes): age, current choice, offers with captured reasons, failed choices. */
     AQUATIC_DESIRE("aquatic", "desire", 0, y -> Drive.status(y), null),
     /** Whether a real stick is in her own grip now (a braid's tuft, else the mouth), not in her mouth or lying in her hat. */
     AQUATIC_STICK_IN_BRAID("aquatic", "stick_in_braid", 0, y -> y.getHeldItem().is(Items.STICK) && y.life().custody().kitPlace() == Held.Place.GRIP, null),

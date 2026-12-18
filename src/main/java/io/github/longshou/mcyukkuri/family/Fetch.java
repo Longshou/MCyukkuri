@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.family;
 
+import io.github.longshou.mcyukkuri.entity.Encounter;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.headwear.HatGeometry;
 import io.github.longshou.mcyukkuri.intent.HostIntent;
@@ -66,6 +67,10 @@ public final class Fetch implements HostIntent {
     }
 
     @Override public long deadline() { return started + DEADLINE_TICKS; }
+
+    @Override public IntentRunner.Target worldFacts() {
+        return new IntentRunner.Target(child.position(), hat.position(), Encounter.hostBlockers(taker, hat));
+    }
 
     /**
      * The intent ended without the young down — stopped by its parent, interrupted, out of time or out of attempts — while

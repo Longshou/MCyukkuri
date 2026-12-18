@@ -477,10 +477,13 @@ final class Waters {
     record ExitSearch(ExitPose berth, Tilt tilt, BrimStops stops, Exit exit, int bank, long tick) {
         static ExitSearch observe(ExitSearch last, ExitPose live, Tilt tilt, long now, ToIntFunction<ExitPose> bankBlocks,
                                   Supplier<BrimStops> brim, Function<BrimStops, Exit> search) {
+            // A body that cannot jump has no hop off the brim: return empty without probing stops or bank stands.
+            if (!live.canJump()) return last != null && !last.berth.canJump() && last.exit == null ? last
+                    : new ExitSearch(live, tilt, null, null, 0, now);
             // A search that found no exit is not repeated for a berth that merely drifts on (a hull being paddled, riders shifting):
             // within one KEEP the same answer stands, so a refusal is not re-derived every tick of a moving hull.
             boolean sameBerth = last != null && (last.berth.sameBerth(live)
-                    || last.exit == null && last.berth.hat().equals(live.hat()) && now - last.tick < KEEP);
+                    || last.exit == null && last.berth.canJump() && last.berth.hat().equals(live.hat()) && now - last.tick < KEEP);
             var berth = sameBerth ? last.berth : live;
             boolean sampleBank = !sameBerth || now - last.tick >= KEEP;
             int bank = sampleBank ? bankBlocks.applyAsInt(berth) : last.bank;
@@ -504,6 +507,10 @@ final class Waters {
      *  the bank first, then the ones beside it, so a hull whose brim reaches over the bank still has a way off. */
     static Exit brimAshore(PlacedHatEntity hat, YukkuriEntity body) {
         if (body.getVehicle() != hat || !hat.steady()) return null;
+        if (!BodyAbility.of(body).canJump()) {
+            synchronized (EXITS) { EXITS.remove(body); }
+            return null;
+        }
         ExitSearch last;
         synchronized (EXITS) { last = EXITS.get(body); }
         var level = body.level();

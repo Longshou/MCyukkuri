@@ -90,4 +90,25 @@ class ShoreExitTest {
         assertEquals(Waters.Landing.NEXT_BRIM, stops.check(FAR_BRIM, Feasibility.of(Reason.TOO_FAR, .5, "")));
         assertFalse(stops.remaining().contains(FAR_BRIM));
     }
+
+    @Test void nonJumperSkipsExitSearchAndReopensImmediatelyOnRecovery() {
+        var child = new Waters.Occupant(EARLY2, RIDER, 0, .16947, List.of());
+        var drowsy = new Waters.ExitPose(HAT, BERTH, HullBounds.RADIUS, YAW, Vec.ZERO, true, false,
+                false, 0, 0, List.of(child), List.of());
+        var tilt = new Waters.Tilt(0, 0);
+        var first = Waters.ExitSearch.observe(null, drowsy, tilt, 100,
+                p -> { fail("bank scanned for non-jumper"); return 0; },
+                () -> { fail("brim scanned for non-jumper"); return null; },
+                s -> { fail("search run for non-jumper"); return null; });
+        assertNull(first.exit());
+        var second = Waters.ExitSearch.observe(first, drowsy, new Waters.Tilt(3, 2), 140,
+                p -> { fail("bank scanned for non-jumper"); return 0; },
+                () -> { fail("brim scanned for non-jumper"); return null; },
+                s -> { fail("search run for non-jumper"); return null; });
+        assertSame(first, second);
+        var probed = new boolean[1];
+        var woke = pose(BERTH, YAW, RIDER, .29);
+        Waters.ExitSearch.observe(second, woke, tilt, 141, p -> 0, () -> stops(FAR_BRIM), s -> { probed[0] = true; return null; });
+        assertTrue(probed[0], "regaining jump ability must reopen exit search immediately");
+    }
 }

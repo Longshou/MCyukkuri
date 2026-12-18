@@ -168,6 +168,17 @@ public final class Encounter {
         return ids;
     }
 
+    /** Entity ids of other living bodies overlapping {@code body}, riding {@code host} or standing beside it (for {@code WorldSignature}). */
+    public static Set<Integer> hostBlockers(YukkuriEntity body, Entity host) {
+        var ids = new LinkedHashSet<>(occupantIds(body, body.position()));
+        if (host != null) {
+            for (var p : host.getPassengers()) if (p != body && p.isAlive()) ids.add(p.getId());
+            for (var other : host.level().getEntitiesOfClass(LivingEntity.class, host.getBoundingBox().inflate(1.5),
+                    e -> e != body && e != host && e.isAlive() && !e.isSpectator())) ids.add(other.getId());
+        }
+        return ids;
+    }
+
     /** First standing yukkuri occupying {@code stand}, or null if none. */
     public static YukkuriEntity standingOccupant(YukkuriEntity body, Vec3 stand) {
         if (stand == null) return null;

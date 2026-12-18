@@ -121,6 +121,8 @@ final class SetOut implements Intent, FamilyRendezvous {
     @Override public String id() { return "set_out"; }
     @Override public long deadline() { return started + DEADLINE; }
     @Override public Commitment commitment() { return Commitment.HARD; }
+    /** The birth's own lead forbids a departure once labour is due ashore: the departure ends at its next interruptible boundary. */
+    @Override public boolean valid() { return !owner.family().shoreBirthDue(); }
     @Override public Vec3 gatherAt(YukkuriEntity child) {
         var hat = AquaticLife.hat(owner);
         if (hat == null || AquaticLife.ashore(owner)) {

@@ -1,7 +1,9 @@
 package io.github.longshou.mcyukkuri.family;
 
+import io.github.longshou.mcyukkuri.entity.Encounter;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.intent.Intent;
+import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.intent.Method;
 import io.github.longshou.mcyukkuri.intent.Step;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
@@ -67,6 +69,10 @@ public final class GetTo implements Intent {
     }
 
     @Override public long deadline() { return started + DEADLINE_TICKS; }
+
+    @Override public IntentRunner.Target worldFacts() {
+        return new IntentRunner.Target(child.position(), host.entity().position(), Encounter.hostBlockers(child, host.entity()));
+    }
 
     @Override public List<Method> methods() {
         return leave ? List.of(new HopOff(), new WalkToEdge()) : List.of(new WalkToEdge());

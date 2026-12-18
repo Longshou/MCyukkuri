@@ -2,235 +2,181 @@ package io.github.longshou.mcyukkuri.intent;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
-import java.lang.ref.WeakReference;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
-import java.util.Objects;
-import java.util.WeakHashMap;
-import java.util.function.Supplier;
+import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.Vec3;
 
-/** The one desire competition of one domain: it scores the desires with the data weights, starts the best and switches only when a candidate clears the commitment margin ten times. */
+/**
+ * The body's one chooser (a READY component). Each participating Goal is a {@link Executor}: it offers wants read purely from this body,
+ * owns its own execution (whether an {@link IntentRunner} or a native controller) and runs only while chosen. Selection is separated from
+ * execution via {@link Chooser}: admission commits nothing, a held choice is weighed before its executor steps (never mid-stretch), and
+ * an EXHAUSTED/LOST outcome refuses that keyed choice on the facts read at failure until they change.
+ */
 public final class Drive {
-    /** The live drives by body, for the readout only: weak keys and weak values, so neither keeps a removed body. */
-    private static final Map<YukkuriEntity, List<WeakReference<Drive>>> LIVE = new WeakHashMap<>();
+    /** One executor Goal competing in the body's chooser. */
+    public interface Executor {
+        /** The Goal registered in vanilla's GoalSelector. */
+        Goal goal();
 
-    /** One evaluated desire and the score it got with the data weight applied. */
-    public record Scored(Desire desire, double score) {}
+        /** Pure: current offers this executor could run now (empty while ineligible). Never writes state. */
+        List<Desire> offers();
+
+        /** Pure: how hard the currently committed work holds against ordinary contenders. */
+        default Commitment commitment() { return Commitment.NONE; }
+
+        /** Pure: whether the currently committed work is still eligible to continue (false ends it before hysteresis). */
+        default boolean stillValid() { return true; }
+
+        /** Pure: whether the executor is in an indivisible physical stretch that must finish before yielding. */
+        default boolean busy() { return false; }
+
+        /** Pure: the active {@link Intent} when this executor runs an {@link IntentRunner}, else null. */
+        default Intent runningIntent() { return null; }
+    }
 
     private final YukkuriEntity body;
-    private final String domain;
-    private final Supplier<List<Desire>> desires;
-    private final Supplier<IntentRunner.Target> target;
-    private final DriveMath.Sustain sustain = new DriveMath.Sustain();
-    private final Map<String, Object> failed = new HashMap<>();
-    private List<Scored> ranked = List.of();
-    private long rankedAt = Long.MIN_VALUE, decided = Long.MIN_VALUE;
-    private IntentRunner runner;
-    private Desire current;
-    private String topChoice;
-    private boolean urgent = true;
+    private final Chooser<Executor> chooser;
 
-    /** {@code target} keys the runner's own method exclusion; the drive's failure exclusion uses each desire's world. */
-    public Drive(YukkuriEntity body, String domain, Supplier<List<Desire>> desires, Supplier<IntentRunner.Target> target) {
+    public Drive(YukkuriEntity body) {
         this.body = body;
-        this.domain = domain;
-        this.desires = desires;
-        this.target = target;
-        synchronized (LIVE) { LIVE.computeIfAbsent(body, b -> new ArrayList<>()).add(new WeakReference<>(this)); }
+        this.chooser = new Chooser<>(Executor::offers, DriveWeights::of, Executor::commitment, Executor::stillValid,
+                Executor::busy, this::logTopChange);
     }
 
-    public String domain() { return domain; }
-    /** The desire being run, or null between intents. */
-    public Desire current() { return current; }
-    public IntentRunner runner() { return runner; }
-    public boolean running() { return runner != null; }
-    /** {@code intentId} ended EXHAUSTED or LOST on facts that still hold (it does not compete now). */
-    public boolean failed(String intentId) { return failed.containsKey(intentId); }
+    /** Binds executors once every READY component exists (add-on and land Goals alike). */
+    public void bind(List<? extends Executor> add) { chooser.bind(add); }
 
-    /** Some drive of {@code body} has {@code intentId} failed on facts that still hold (another body reads it). */
-    public static boolean failed(YukkuriEntity body, String intentId) {
-        return drives(body).stream().anyMatch(d -> d.failed(intentId));
+    // ---- admission, continuation and execution handoff
+
+    /** Whether the best admissible offer belongs to {@code executor} and nothing else is held (commits nothing). */
+    public boolean selected(Executor executor) { return chooser.selected(executor, now(), body.getId()); }
+
+    /** Whether {@code executor} keeps its vanilla Goal slot on this full pass (returns false to free flags for another executor). */
+    public boolean continues(Executor executor) { return chooser.continues(executor, now(), body.getId(), motorBusy()); }
+
+    /** Pre-step release check inside {@code executor}'s tick: non-null when held work must stop before stepping. */
+    public String shouldRelease(Executor executor) { return chooser.shouldRelease(executor, now(), body.getId(), motorBusy()); }
+
+    /** Release reason already decided for {@code executor}, or null. */
+    public String releaseReason(Executor executor) { return chooser.releaseReason(executor); }
+
+    /** Revalidates and returns the winning offer for {@code executor} to commit on its surviving tick, or null. */
+    public Chooser.Offer<Executor> nextToStart(Executor executor) { return chooser.nextToStart(executor, now(), body.getId()); }
+
+    /** Records that {@code executor} committed {@code offer} on its surviving tick. */
+    public void commit(Executor executor, Chooser.Offer<Executor> offer) { chooser.commit(executor, offer); }
+
+    /** Records that {@code executor} released its committed work cleanly (DONE, INTERRUPTED, or Goal stop). */
+    public void released(Executor executor) { chooser.released(executor); }
+
+    /** Records that {@code executor}'s committed work ended EXHAUSTED or LOST: refuses it on failure-tick facts and re-ranks once. */
+    public void failed(Executor executor) { chooser.failed(executor, now()); }
+
+    /** Records why a winning offer deferred starting (diagnostic only, e.g. {@code held_by_other}). */
+    public void noteBlocked(String why) { chooser.noteBlocked(why); }
+
+    /** Evaluate on the next decision read whatever the stagger (water entry, hurt, fright, external pose change). */
+    public void urgent() { chooser.urgent(); }
+
+    /** Clears held state on death or removal without recording a refusal. */
+    public void clear() { chooser.clear(); }
+
+    // ---- pure reads
+
+    /** The currently committed offer, or null between choices. */
+    public Chooser.Offer<Executor> held() { return chooser.held(); }
+
+    /** The Goal currently owning committed drive work, or null. */
+    public Goal activeGoal() { var h = chooser.held(); return h == null ? null : h.executor().goal(); }
+
+    /** The key of the currently committed choice, or null. */
+    public DriveMath.Key activeKey() { var h = chooser.held(); return h == null ? null : h.key(); }
+
+    /** The running {@link Intent} if committed work belongs to {@code domain}, else null. */
+    public Intent running(String domain) {
+        var h = chooser.held();
+        return h != null && h.desire().domain().equals(domain) ? h.executor().runningIntent() : null;
     }
 
-    /** Ask {@code body}'s {@code domain} drive to evaluate on its next tick: another body read a refusal from an older pose and
-     *  wants that body's own answer to it, not the stale one. */
-    public static void urgent(YukkuriEntity body, String domain) {
-        for (var d : drives(body)) if (d.domain.equals(domain)) d.urgent = true;
+    /** Pure read: whether this exact choice is currently refused on {@code world}. */
+    public boolean refused(DriveMath.Key key, Object world) { return chooser.refusals().refused(key, world); }
+
+    /** Pure read: whether this exact choice is in the refusal table. */
+    public boolean failed(String domain, String intentId, Object target) {
+        return chooser.refusals().refused(new DriveMath.Key(domain, intentId, target));
     }
 
-    /** The intent {@code body}'s drive of {@code domain} runs now (between two of its actions too), or null; another body reads it. */
-    public static Intent running(YukkuriEntity body, String domain) {
-        for (var d : drives(body)) if (d.domain.equals(domain) && d.runner != null) return d.runner.intent();
-        return null;
+    /** Pure read: whether any target of {@code intentId} in {@code domain} is refused on facts that still hold. */
+    public boolean failed(String domain, String intentId) { return chooser.refusals().refused(domain, intentId); }
+
+    /** Pure read: whether some target of {@code intentId} is refused on facts that still hold. */
+    public boolean failed(String intentId) { return chooser.refusals().refused(intentId); }
+
+    /** Pure read-only snapshot of the last evaluation and current choice (null before the first evaluation; never re-probes). */
+    public Chooser.Snapshot<Executor> snapshot() { return chooser.snapshot(now()); }
+
+    /** Formats the {@code [intent] start} reason suffix from the last evaluation's ranking. */
+    public String startDetail(Chooser.Offer<Executor> offer) {
+        return String.format(Locale.ROOT, "source=drive:%s key=%s tier=%s top=%s why=%s fp=%s",
+                offer.desire().domain(), offer.key(), offer.tier(), describe(chooser.ranked()), offer.desire().why(),
+                DriveWeights.fingerprint());
     }
+
+    // ---- cross-body queries (resolved through the body's DRIVE component, no static registry)
+
+    public static boolean failed(YukkuriEntity body, String intentId) { return body.drive().failed(intentId); }
+
+    /** Another body read a refusal of {@code body}'s from an older pose and asks it to re-evaluate on its next decision. */
+    public static void urgent(YukkuriEntity body) { body.drive().urgent(); }
+
+    /** The intent {@code body} runs for {@code domain} now (between two of its actions too), or null; another body reads it. */
+    public static Intent running(YukkuriEntity body, String domain) { return body.drive().running(domain); }
 
     /** The approach offered by the runner currently moving this helper. */
     public static Vec3 rescueApproach(YukkuriEntity helper, String incident) {
-        for (var d : drives(helper)) {
-            if (d.runner == null || !d.runner.active() || helper.motor().owner() != d.runner) continue;
-            Vec3 at = d.runner.intent().rescueApproach(incident);
-            if (at != null) return at;
-        }
-        return null;
+        var h = helper.drive().held();
+        if (h == null) return null;
+        var intent = h.executor().runningIntent();
+        if (intent == null) return null;
+        return helper.motor().owner() instanceof IntentRunner r && r.active() && r.intent() == intent
+                ? intent.rescueApproach(incident) : null;
     }
 
-    /** Evaluate on the next tick whatever the stagger (water entry, a hit, a fright, an ended intent). */
-    public void urgent() { urgent = true; }
-
-    /** Some desire would start now (the Goal's {@code canUse}); evaluates when due. */
-    public boolean wants() { return !rank().isEmpty(); }
-
-    /** The Goal's tick, inside a decision: the runner starts its actions through the BodyDriver. Never from a passive clock. */
-    public void tick() {
-        if (body.level().isClientSide) return;
-        IntentRunner r = runner;
-        if (r != null) {
-            r.tick();
-            if (r.result() != IntentRunner.Result.RUNNING) ended(r);
-        }
-        // Another owner's action holds the body (a newborn's greeting turn): an intent started now could not start its first action, so
-        // none starts and none fails on it; the drive starts once the body is free.
-        if (runner == null && body.motor().heldByOther(ownerId())) return;
-        var list = rank();
-        if (runner == null) { if (!list.isEmpty()) start(list.get(0), list); decided = rankedAt; return; }
-        // one switching decision per evaluation, so the sustain counts evaluations
-        if (decided == rankedAt) return;
-        decided = rankedAt;
-        Scored best = list.isEmpty() ? null : list.get(0), held = find(list, current.intentId());
-        if (best == null || best.desire().intentId().equals(current.intentId())) { sustain.reset(); return; }
-        double heldScore = held == null ? 0 : held.score();
-        if (!DriveMath.switchable(best.score(), heldScore, runner.intent().commitment(), best.desire().danger())) { sustain.reset(); return; }
-        if (DriveMath.needsSustain(best.desire().danger()) && !sustain.observe(best.desire().intentId(), true)) return;
-        stop("drive_switch:" + best.desire().intentId());
-        start(best, list);
-    }
-
-    /** The Goal's {@code stop()}: the runner observes completion before cancelling the running action. */
-    public void stop(String why) {
-        IntentRunner r = runner;
-        runner = null;
-        current = null;
-        sustain.reset();
-        if (r != null) r.stop(why);
-        urgent = true;
-    }
-
-    /** The data weight of the intent id multiplies the desire. */
-    public double scoreOf(Desire d) { return DriveMath.score(d.desire(), DriveWeights.of(domain, d.intentId()), d.costEstimate()); }
-
-    // ---- one evaluation ----
-
-    /** The desires scored above zero, best first, without the failed ones whose facts still hold; recomputed when due. */
-    private List<Scored> rank() {
-        long now = now();
-        if (!urgent && !DriveMath.due(now, rankedAt, body.getId())) return ranked;
-        urgent = false;
-        rankedAt = now;
-        List<Desire> all = desires.get();
-        for (var d : all) {
-            if (failed.containsKey(d.intentId()) && !Objects.equals(failed.get(d.intentId()), d.world())) failed.remove(d.intentId());
-        }
-        var out = new ArrayList<Scored>();
-        for (var d : all) {
-            double s = scoreOf(d);
-            if (s > 0 && !failed.containsKey(d.intentId())) out.add(new Scored(d, s));
-        }
-        out.sort(Comparator.comparingDouble(Scored::score).reversed());
-        ranked = List.copyOf(out);
-        String choice = ranked.isEmpty() ? "none" : ranked.getFirst().desire().intentId();
-        if (!choice.equals(topChoice)) {
-            GameplayLog.limited(body, domain, "drive_top:" + topChoice + "->" + choice, 100,
-                    "drive evaluated gameTime={} from={} to={} top={} current={} failed={} fp={}", () -> new Object[]{now, topChoice, choice, describe(ranked),
-                    current == null ? "none" : current.intentId(), failed.keySet(), DriveWeights.fingerprint()});
-            topChoice = choice;
-        }
-        return ranked;
-    }
-
-    /** Starts {@code chosen}; the runner becomes the drive's only once its intent was built and started. */
-    private void start(Scored chosen, List<Scored> list) {
-        sustain.reset();
-        Desire d = chosen.desire();
-        Intent intent = d.intent().get();
-        if (intent == null) return;
-        var next = new IntentRunner(body, intent, ownerId()).target(target);
-        next.start(String.format(Locale.ROOT, "source=drive:%s top=%s why=%s fp=%s", domain, describe(list), d.why().get(), DriveWeights.fingerprint()));
-        runner = next;
-        current = d;
-        // Take the new intent's first step on the handoff tick: a body between two intents must not idle a tick with no action.
-        next.tick();
-        if (next.result() != IntentRunner.Result.RUNNING) ended(next);
-    }
-
-    private void ended(IntentRunner r) {
-        var result = r.result();
-        if ((result == IntentRunner.Result.EXHAUSTED || result == IntentRunner.Result.LOST) && current != null) {
-            // The intent may have travelled since admission. Exclude the facts at refusal, never its starting position or a timer.
-            var atFailure = desires.get().stream().filter(d -> d.intentId().equals(current.intentId())).findFirst().orElse(null);
-            failed.put(current.intentId(), atFailure == null ? null : atFailure.world());
-        }
-        runner = null;
-        current = null;
-        urgent = true;
-    }
-
-    private static Scored find(List<Scored> list, String id) {
-        for (var s : list) if (s.desire().intentId().equals(id)) return s;
-        return null;
-    }
-
-    /** {@code [a:72, b:40, c:12]}: the top three scores. */
-    private static String describe(List<Scored> list) {
-        var out = new StringBuilder("[");
-        for (int i = 0; i < list.size() && i < 3; i++) {
-            if (i > 0) out.append(", ");
-            out.append(list.get(i).desire().intentId()).append(':').append(Math.round(list.get(i).score()));
-        }
-        return out.append(']').toString();
-    }
-
-    /** Every desire with its score and the facts it came from, for the readout. */
-    private String top(List<Desire> all) {
-        var out = new StringBuilder("[");
-        for (var d : all) {
-            if (out.length() > 1) out.append(", ");
-            out.append(d.intentId()).append(':').append(Math.round(scoreOf(d)));
-            var why = d.why().get();
-            if (!why.isEmpty()) out.append('(').append(why).append(')');
-        }
-        return out.append(']').toString();
-    }
-
-    private static List<Drive> drives(YukkuriEntity body) {
-        var out = new ArrayList<Drive>();
-        synchronized (LIVE) {
-            var refs = LIVE.get(body);
-            if (refs == null) return out;
-            refs.removeIf(ref -> ref.get() == null);
-            for (var ref : refs) { var d = ref.get(); if (d != null) out.add(d); }
-        }
-        return out;
-    }
-
-    /** The {@code <domain>.desire} readout: each drive of this body with its current intent, every desire and the failed ones. */
+    /** The {@code aquatic.desire} readout: last evaluation age, current choice, all offers with captured reasons, and refused choices. */
     public static String status(YukkuriEntity body) {
-        var drives = drives(body);
-        if (drives.isEmpty()) return "none";
-        var out = new StringBuilder();
-        for (var d : drives) {
-            out.append(d.domain).append(" current=").append(d.current == null ? "none" : d.current.intentId()).append(" desires=")
-                    .append(d.top(d.desires.get())).append(" failed=").append(d.failed.keySet()).append(' ');
+        var snap = body.drive().snapshot();
+        if (snap == null) return "none";
+        var out = new StringBuilder("age=").append(snap.age())
+                .append(" current=").append(snap.current() == null ? "none" : snap.current().key())
+                .append(" offers=[");
+        var offers = snap.offers();
+        for (int i = 0; i < offers.size(); i++) {
+            if (i > 0) out.append(", ");
+            out.append(Chooser.formatOffer(offers.get(i)));
         }
-        return out.toString().trim();
+        out.append("] failed=").append(snap.failed());
+        if (snap.blocked() != null) out.append(" blocked=").append(snap.blocked());
+        return out.toString();
     }
+
+    // ---- helpers
+
+    private boolean motorBusy() {
+        var action = body.motor().current();
+        return action != null && !action.interruptible();
+    }
+
+    private void logTopChange(Chooser.TopChange<Executor> change) {
+        var domain = change.to() != null ? change.to().domain() : change.from() != null ? change.from().domain() : "intent";
+        GameplayLog.limited(body, domain, "drive_top:" + change.from() + "->" + change.to(), 100,
+                "drive evaluated gameTime={} from={} to={} top={} current={} failed={} fp={}", () -> new Object[]{
+                        change.gameTime(), change.from(), change.to(), describe(change.ranked()),
+                        change.heldKey() == null ? "none" : change.heldKey(), change.failed(), DriveWeights.fingerprint()});
+    }
+
+    /** {@code [a:72, b@id:95!urgent, ...]}: the top three admissible offers. */
+    private static String describe(List<Chooser.Offer<Executor>> list) { return Chooser.formatTop(list); }
 
     private long now() { return body.level().getGameTime(); }
-
-    /** The motor owner id this drive's runners act under. */
-    private String ownerId() { return "drive:" + domain; }
 }

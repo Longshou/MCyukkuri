@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.family;
 
+import io.github.longshou.mcyukkuri.entity.Encounter;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.intent.WorldSignature;
@@ -7,7 +8,6 @@ import io.github.longshou.mcyukkuri.motor.Attach;
 import io.github.longshou.mcyukkuri.motor.AttachState;
 import io.github.longshou.mcyukkuri.motor.surface.SurfaceHost;
 import java.util.EnumSet;
-import java.util.Set;
 import net.minecraft.world.entity.ai.goal.Goal;
 
 /**
@@ -24,8 +24,9 @@ public final class LeaveHostGoal extends Goal {
     private SurfaceHost host;
     /** The run is the unload ask's (off the host), not the gathering at the attendant's side. */
     private boolean leave;
-    /** The world a run ended under with any result but DONE; the same world may not start the same intent again. */
-    private WorldSignature ended;
+    /** The world a run ended under with any result but DONE; the same world may not start the same run again. */
+    private Ended ended;
+    private record Ended(WorldSignature world, boolean leave) {}
 
     public LeaveHostGoal(YukkuriEntity child) {
         this.child = child;
@@ -41,16 +42,17 @@ public final class LeaveHostGoal extends Goal {
     }
 
     /**
-     * A run that ended without finishing keeps its world: the same signature is not started again. The
-     * signature's own 200 tick bucket expires the memory, so no timer is added here.
+     * A run that ended without finishing keeps its world: the same run is not started again until the young, its host or the bodies
+     * aboard it have changed (the taker's own fetch is the way on meanwhile).
      */
     @Override public boolean canUse() {
         SurfaceHost host = unloadHost();
-        return host != null && !signature(host, host.unloadRequested()).equals(ended);
+        return host != null && !new Ended(signature(host), host.unloadRequested()).equals(ended);
     }
 
-    private WorldSignature signature(SurfaceHost host, boolean leave) {
-        return WorldSignature.of(child.position(), host.entity().position(), Set.of(leave ? 1 : 0), child.level().getGameTime());
+    /** Where the young and its host are, and who rides or stands beside the host: what can change the way off. */
+    private WorldSignature signature(SurfaceHost host) {
+        return WorldSignature.of(child.position(), host.entity().position(), Encounter.hostBlockers(child, host.entity()));
     }
 
     /**
@@ -70,8 +72,7 @@ public final class LeaveHostGoal extends Goal {
         if (host == null) return;
         this.host = host;
         leave = host.unloadRequested();
-        runner = new IntentRunner(child, new GetTo(child, host, leave), "leave_host")
-                .target(() -> new IntentRunner.Target(child.position(), host.entity().position(), Set.of()));
+        runner = new IntentRunner(child, new GetTo(child, host, leave), "leave_host");
         runner.start();
     }
 
@@ -82,7 +83,7 @@ public final class LeaveHostGoal extends Goal {
     @Override public void stop() {
         if (runner == null) return;
         runner.stop("leave_host_stop");
-        ended = runner.result() == IntentRunner.Result.DONE || host == null ? null : signature(host, leave);
+        ended = runner.result() == IntentRunner.Result.DONE || host == null ? null : new Ended(signature(host), leave);
         runner = null;
         host = null;
     }
