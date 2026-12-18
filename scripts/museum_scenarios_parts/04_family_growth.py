@@ -59,7 +59,7 @@ def _birth_family_ring(sid, far):
     mother_kin = f'Mother:{uuid_nbt(bf["mother"])},Father:{uuid_nbt(bf["father"])}'
     title = '母油临产，全家按亲疏围上来' + ('' if far else '（孩子都在身边）')
     text = ('灵梦母油在软垫窝临产，灵梦父油没有帽子、不接生。听见她生产的家人按各自亲疏走来：亲近黏人的孩子和父油贴近围一圈（亲近的离得近），冷淡的孩子留在原地；'
-            + ('最远处还有一个黏人的孩子：它走失在外，父油先去找它（找人先于围圈），找回再看；孩子在母油身边不算走失。' if far else
+            + ('最远处还有一个黏人的孩子：它走失在外，父油先去找它（找人先于围圈），找回再看；父油看见孩子在母油身边就安心，没看见它回去时仍可能去旧地点找。' if far else
                '所有孩子都在母油身边，没有走失的：父油直接站进圈里（围圈先于窝边的筑巢等日常）。')
             + '圈子留出她的出口。新生儿落地后各按性情反应（欢喜、好奇、吃醋或无动于衷）。读日志 [family] birth attendance 看谁来、站多近、怎么迎接。')
 
@@ -113,8 +113,7 @@ def _birth_family_ring(sid, far):
                       for line in lines(name, 'birth attendance begun ')), default=0)
         labour_end = max((int(re.search(r' t=(\d+) ', line)[1]) for name in ('father', 'warm', 'cold', 'far')
                           for line in lines(name, 'birth attendance ended ')), default=0)
-        # A young really away from its mother (it wandered) is the dependency check's business: search before ring. Only a young
-        # standing beside her may not be searched for.
+        # Search outranks the ring. The father cannot use a child's unseen return to its mother.
         for name in ('warm', 'cold'):
             for line in lines('father', 'family search started '):
                 if f'target={_uuid_text(key, name)}' not in line:
@@ -125,6 +124,11 @@ def _birth_family_ring(sid, far):
                 child_at, mother_at = pos_near(name, tick), pos_near('mother', tick)
                 if child_at is not None and mother_at is not None and (child_at[0] - mother_at[0]) ** 2 + (child_at[1] - mother_at[1]) ** 2 > 8.5 ** 2:
                     continue
+                # Require both the father's missing evidence and a waypoint outside the child's actual cell.
+                old = re.search(r'lastKnownPosition=\(([-\d.]+), [-\d.]+, ([-\d.]+)\)', line)
+                if old and child_at is not None and 'sight=HIDDEN settled=false' in line:
+                    if tuple(math.floor(float(n)) for n in old.groups()) != tuple(map(math.floor, child_at)):
+                        continue
                 return 'the father searched for a young that was with its mother'
         if not lines('father', 'birth attendance begun ') and not (far and lines('father', 'family search started ')):
             return 'the father neither attended nor searched for the missing young'

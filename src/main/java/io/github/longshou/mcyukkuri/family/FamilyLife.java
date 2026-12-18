@@ -2060,9 +2060,13 @@ public final class FamilyLife {
             stop();return;
         }
         taskTicks++;
-        if(task==Task.SEARCH&&taskTicks==1)GameplayLog.limited(entity,"family","search.started",1200,
-                "family search started target={} lastKnownPosition={} mother={} father={} nutrition={} energy={}",
-                searchChild,searchAt,mother,father,entity.life().nutrition(),entity.life().energy());
+        if(task==Task.SEARCH&&taskTicks==1) {
+            var evidence = searchChild == null ? null : headcount().assess(searchChild);
+            GameplayLog.limited(entity,"family","search.started",1200,
+                    "family search started target={} lastKnownPosition={} mother={} father={} nutrition={} energy={} sight={} settled={}",
+                    searchChild,searchAt,mother,father,entity.life().nutrition(),entity.life().energy(),
+                    evidence == null ? null : evidence.sight(), evidence == null ? null : evidence.settled());
+        }
         // A child out looking for a parent (or following one) that hears her call answers it and goes where the call came from.
         if(!adult()&&(task==Task.FOLLOW||task==Task.SEARCH&&target==null)){
             var escort=familyTravelling()?migrationEscort():null;
