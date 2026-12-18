@@ -136,7 +136,8 @@ public final class PetRequests {
         if (!pet.isPet()) { expiredNeeds = 0; return; }
         observeRelief();
         if (pet.busy() || !pet.calm() || pet.lessons().awaitingFeedback() || pet.care().habitWindow()
-                || pet.conscience().answeringRule() || animal.duty().holds(Duty.Kind.RULES)) return;
+                || pet.conscience().answeringRule() || animal.duty().holds(Duty.Kind.RULES)
+                || pet.discovery().hasOpenCase()) return;
         long now = animal.level().getGameTime();
         int cooldown = COOLDOWN * (sulked ? 3 : 1);
         if (now - lastAt < cooldown || today >= PER_DAY) return;

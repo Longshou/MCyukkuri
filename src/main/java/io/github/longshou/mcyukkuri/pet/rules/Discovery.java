@@ -40,6 +40,11 @@ public final class Discovery {
     private final Set<Integer> glimpsed = new HashSet<>();
 
     List<BadgeConduct.Case> open() { return open; }
+    /** Whether this pet currently has an undecided secret-brood discovery case. */
+    public boolean hasOpenCase() {
+        for (var entry : open) if (entry.verdict() == null) return true;
+        return false;
+    }
 
     /** What the owner's stern question is about: an open case where this pet hides or lies about its young, and what the owner really perceived of them. */
     record Hidden(BadgeConduct.Case entry, boolean evidence, boolean heardCall) {}

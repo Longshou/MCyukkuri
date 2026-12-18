@@ -35,7 +35,8 @@ public final class ConscienceGoal extends Goal {
     private boolean caughtStart;
     /** Holding still and facing the owner/target while a rule-change or witness reaction plays (no Duty claimed). */
     private boolean answering;
-    private boolean finished, resuming;
+    private boolean finished, resuming, lieSpoken;
+    private int speechWait;
     /** Three seconds: how long the owner may look elsewhere while the pet is on its way to them. */
     private static final int GLANCE_AWAY = 60;
     private long unseenSince = -1;
@@ -67,6 +68,8 @@ public final class ConscienceGoal extends Goal {
         answering = false;
         if (!pet.duty().mayTake(Duty.Kind.RULES)) return false;
         caughtStart = false;
+        lieSpoken = false;
+        speechWait = 0;
         if (conscience.catchPending() && freeToFreeze()) {
             owner = conscience.guiltyOwner();
             if (owner != null && pet.distanceToSqr(owner) <= Penance.AUDIENCE_SQ) {
@@ -186,6 +189,8 @@ public final class ConscienceGoal extends Goal {
     @Override public void start() {
         var conscience = pet.pet().conscience();
         finished = false;
+        lieSpoken = false;
+        speechWait = 0;
         lapseReason = null;
         unseenSince = -1;
         if (resuming) {
@@ -222,10 +227,6 @@ public final class ConscienceGoal extends Goal {
             case LIE -> {
                 var away = pet.position().scale(2).subtract(child.position());
                 pet.getLookControl().setLookAt(away.x, pet.getEyeY(), away.z);
-                if (say(YukkuriAction.TURN, "confused_small", "sukkiri_lie", null)) {
-                    stand = CoverSearch.escapeStand(pet, child, 3, Set.of());
-                }
-                if (stand == null) finish(Duty.End.DONE, "denial_ended");
             }
             default -> {}
         }
@@ -296,6 +297,24 @@ public final class ConscienceGoal extends Goal {
             if (penance.finished()) finish(Duty.End.DONE, penance.outcome());
             return;
         }
+        if (brood != null && style == ArcStyle.LIE && !lieSpoken) {
+            SurfaceApproach.halt(pet);
+            var away = pet.position().scale(2).subtract((child != null ? child : owner).position());
+            pet.getLookControl().setLookAt(away.x, pet.getEyeY(), away.z);
+            long free = pet.nextSpeech(2);
+            if (free > pet.level().getGameTime()) {
+                GameplayLog.limited(pet, "rules", "arc_wait.speech_gap", 100, "arc waiting reason=speech_gap until={} owner={}", free, owner.getUUID());
+                return;
+            }
+            if (say(YukkuriAction.TURN, "confused_small", "sukkiri_lie", null)) {
+                lieSpoken = true;
+                stand = CoverSearch.escapeStand(pet, child, 3, Set.of());
+                if (stand == null) finish(Duty.End.DONE, "denial_ended");
+            } else if (++speechWait >= 80) {
+                finish(Duty.End.DONE, "denial_unvoiced");
+            }
+            return;
+        }
         if (brood != null && (style == ArcStyle.HIDE || style == ArcStyle.LIE)) {
             boolean sheltered = style == ArcStyle.HIDE && reachedCover();
             var result = sheltered ? SurfaceApproach.Result.ARRIVED
@@ -318,15 +337,20 @@ public final class ConscienceGoal extends Goal {
                 begin(Penance.confession(pet, owner, conscience.guiltRule(), conscience.guiltRuleEnum(), "rule_confess", () -> {}));
                 return;
             }
-            if (style == ArcStyle.CONFESS || style == ArcStyle.BOAST) {
+            if (style == ArcStyle.CONFESS || style == ArcStyle.BOAST || style == ArcStyle.NAIVE) {
                 SurfaceApproach.halt(pet);
                 // The opening line must be sayable now: a mother that spoke a moment ago (greeting the owner on the way) stands
                 // facing them until the speech gap is over, instead of giving the exchange up. The goal's own lapse rules still end it.
                 long free = pet.nextSpeech(2);
                 if (free > pet.level().getGameTime()) {
-                    conscience.awaitAnswer(owner);
+                    if (style != ArcStyle.NAIVE) conscience.awaitAnswer(owner);
                     pet.getLookControl().setLookAt(owner, 30, 30);
                     GameplayLog.limited(pet, "rules", "arc_wait.speech_gap", 100, "arc waiting reason=speech_gap until={} owner={}", free, owner.getUUID());
+                    return;
+                }
+                if (style == ArcStyle.NAIVE) {
+                    if (say(YukkuriAction.JOY_JUMP, "happy", "sukkiri_naive", child) || ++speechWait >= 80)
+                        finish(Duty.End.DONE, "met_owner");
                     return;
                 }
                 String event = style == ArcStyle.BOAST ? "sukkiri_boast" : bearer ? "confess" : "confess_mate";
@@ -342,7 +366,7 @@ public final class ConscienceGoal extends Goal {
                     return;
                 }
                 opening.abandon("unvoiced");
-            } else say(YukkuriAction.JOY_JUMP, "happy", "sukkiri_naive", child);
+            }
             finish(Duty.End.DONE, "met_owner");
         } else {
             var stand = SurfaceApproach.beside(pet, owner, 1, .5, 1.5);
@@ -407,6 +431,8 @@ public final class ConscienceGoal extends Goal {
         stand = null;
         child = null;
         caughtStart = false;
+        lieSpoken = false;
+        speechWait = 0;
         SurfaceApproach.stopWalking(pet);
         pet.duty().release(Duty.Kind.RULES, Duty.End.YIELDED, why);
     }
