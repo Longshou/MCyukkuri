@@ -1706,13 +1706,15 @@ def verdict_records(out=None):
 
 def collection_card(item):
     """The inbox card of a collection (the demo collection or a page with per-item verdicts): no verdict of its own;
-    verdicts.js keeps its pending count live."""
+    verdicts.js keeps its pending count live using each waiting item's server-baked cutoff (`data-collection-after`)."""
     ids = ' '.join(item['ids'])
+    after = json.dumps(item.get('after') or {}, ensure_ascii=False, separators=(',', ':'))
     thumb = f'<img class="thumb" loading="lazy" src="{E(item["thumb"], quote=True)}" alt="">' if item.get('thumb') else ''
     status = 'pending' if item['pending'] else 'pass'
     by = f'<p class="by">负责：{E(item["by"])}</p>' if item.get('by') else ''
     return (f'<article class="card" data-card-id="{E(item["id"], quote=True)}" data-reviewable data-status="{status}" '
-            f'data-collection="{E(ids, quote=True)}" data-collection-pending="{E(" ".join(item["waiting"]), quote=True)}">{thumb}'
+            f'data-collection="{E(ids, quote=True)}" data-collection-pending="{E(" ".join(item["waiting"]), quote=True)}" '
+            f'data-collection-after="{E(after, quote=True)}">{thumb}'
             f'<h3>{E(item["title"])}（{len(item["ids"])} {item.get("unit", "段")}，待审 '
             f'<span class="collection-pending">{item["pending"]}</span>）</h3>{by}'
             f'<p class="decision">要你决定：{E(item["decision"])}</p>'
@@ -1743,6 +1745,7 @@ def demo_card(item, digest, records, out, accepting=None):
             f'<p class="decision">{E(item.get("decision", ""))}</p><div class="clips">{clips}</div>'
             f'<div class="meta">{chips}</div>'
             f'<div data-verdict-id="{E(verdict, quote=True)}" data-verdict-lookup-id="{E(record["id"] if record else "", quote=True)}" '
+            f'data-verdict-after="{E(recorded, quote=True)}" '
             f'data-kind="{kind}" data-title="{E(title[:80], quote=True)}"></div></article>')
 
 
@@ -1798,9 +1801,16 @@ def write_inbox_page(target, items, entries=()):
         accepting = playtest_list.demo_scenes()
         pending, thumb = write_demo_collection(out, demos, records, accepting)
         tokens = {item['id']: demo_token(out, item['id'], records, accepting) for item in demos}
+        waiting, after = [], {}
+        for item in demos:
+            path = out/item['id']/'digest.json'
+            digest = read(path) if path.is_file() else {}
+            if demo_record(out, item['id'], records, digest) is None:
+                token = tokens[item['id']]
+                waiting.append(token)
+                after[token] = (digest.get('recording') or {}).get('recorded') or ''
         items.append(dict(id=COLLECTION, kind='motion', collection=True, pending=pending, thumb=thumb,
-                          ids=list(tokens.values()),
-                          waiting=[tokens[item['id']] for item in demos if demo_record(out, item['id'], records) is None],
+                          ids=list(tokens.values()), waiting=waiting, after=after,
                           url=f'../{COLLECTION}/index.html', title='动作待审合集',
                           decision='逐段看录像，每段点通过或不通过（不通过时写哪里不对）'))
     else:
@@ -1821,7 +1831,8 @@ def write_inbox_page(target, items, entries=()):
             ids = page_item_ids(out, item)
             if ids:
                 waiting = [ident for ident in ids if ident not in records]
-                return collection_card(dict(item, ids=ids, pending=len(waiting), waiting=waiting, unit='项'))
+                return collection_card(dict(item, ids=ids, pending=len(waiting), waiting=waiting,
+                                            after={ident: '' for ident in waiting}, unit='项'))
             return inbox_card(dict(item, kind=kind), thumbnail(out, item, entries))
 
         cards = (''.join(decision_card(item) for item in group) if kind == 'decision'

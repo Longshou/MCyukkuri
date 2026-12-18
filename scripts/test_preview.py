@@ -949,8 +949,89 @@ sys.exit(preview.main())
                                  ts='2026-12-11T03:00:00+00:00')])
         item, page = self.write_demo_card('pred_range_watch', '2026-12-11T04:44:31+00:00', ['pred_range_watch'])
         self.assertIn('data-verdict-lookup-id=""', page)
+        self.assertIn('data-verdict-after="2026-12-11T04:44:31+00:00"', page)
         self.assertFalse(preview.passed_card(self.out, item, preview.verdict_records(self.out)))
         self.assertIn('待审 <b id="pending-total">1</b> / 共 1 段', page)
+        inbox_html = (self.inbox/'index.html').read_text(encoding='utf-8')
+        self.assertIn(
+            f'data-collection-after="{{&quot;playtest.pred_range_watch.{JUDGED[:9]}&quot;:&quot;2026-12-11T04:44:31+00:00&quot;}}"',
+            inbox_html,
+        )
+
+    def test_verdicts_js_keeps_post_recording_verdict_after_static_page_reload(self):
+        # Static demos/index.html and inbox/index.html bake data-verdict-after / data-collection-after at build time,
+        # so reloading a page after saving a verdict must still show that verdict while keeping pre-recording ones stale.
+        script = r"""
+import {readFileSync} from 'node:fs';
+const src = readFileSync('preview/review/verdicts.js', 'utf8');
+const slice = src.slice(src.indexOf('const recordIn ='), src.indexOf('export async function mountVerdicts'));
+const fn = new Function('document', 'recount', slice + '\nreturn {noteFirstSeen, recordFor, updateCollections};');
+
+const makeTarget = (dataset) => ({dataset});
+const makeCard = (dataset) => {
+    const countNode = {textContent: ''};
+    return {
+        dataset,
+        querySelectorAll: (sel) => sel === '.collection-pending' ? [countNode] : [],
+        _countNode: countNode,
+    };
+};
+
+// Simulate a fresh page reload AFTER the user saved verdicts at 02:05 (recording was 20:15 yesterday),
+// while another demo still only has a stale pre-recording verdict from 18:35 yesterday.
+const records = {
+    'demo-judged': {id: 'demo-judged', verdict: 'fail', note: 'keep me', ts: '2026-12-18T02:05:00+00:00'},
+    'demo-stale': {id: 'demo-stale', verdict: 'fail', note: 'old video', ts: '2026-12-17T18:35:00+00:00'},
+    'art.1': {id: 'art.1', verdict: 'fail', note: 'tweak mouth', ts: '2026-12-18T02:08:00+00:00'},
+    'playtest.live.123456789': {id: 'playtest.live.123456789', verdict: 'fail', note: 'stale runtime', ts: '2026-12-17T10:00:00+00:00'},
+};
+
+const demoCollection = makeCard({
+    collection: 'demo-judged demo-stale',
+    collectionPending: 'demo-judged demo-stale',
+    collectionAfter: JSON.stringify({'demo-judged': '2026-12-17T20:15:00+00:00', 'demo-stale': '2026-12-17T19:58:00+00:00'}),
+});
+const artCollection = makeCard({
+    collection: 'art.1',
+    collectionPending: 'art.1',
+    collectionAfter: JSON.stringify({'art.1': ''}),
+});
+const doc = {querySelectorAll: (sel) => sel === '[data-collection]' ? [demoCollection, artCollection] : []};
+const mod = fn(doc, () => {});
+mod.noteFirstSeen(records);
+
+// Reloaded demo card with saved post-recording verdict must show it (not wipe to pending).
+const judgedRec = mod.recordFor(records, makeTarget({
+    verdictId: 'demo-judged', verdictLookupId: '', verdictAfter: '2026-12-17T20:15:00+00:00',
+}));
+if (judgedRec?.note !== 'keep me') throw new Error('expected saved post-recording verdict, got ' + JSON.stringify(judgedRec));
+
+// Reloaded demo card with only a pre-recording verdict must stay pending.
+const staleRec = mod.recordFor(records, makeTarget({
+    verdictId: 'demo-stale', verdictLookupId: '', verdictAfter: '2026-12-17T19:58:00+00:00',
+}));
+if (staleRec !== undefined) throw new Error('expected stale verdict hidden, got ' + JSON.stringify(staleRec));
+
+// Dynamic /playtest card without verdictAfter still uses firstSeen: stale at mount, updated on cross-tab save.
+const liveTarget = makeTarget({verdictId: 'playtest.live.123456789', verdictLookupId: ''});
+if (mod.recordFor(records, liveTarget) !== undefined) throw new Error('expected live unresolved card to stay pending');
+const laterRecords = {...records, 'playtest.live.123456789': {id: 'playtest.live.123456789', verdict: 'pass', note: '', ts: '2026-12-18T02:10:00+00:00'}};
+if (mod.recordFor(laterRecords, liveTarget)?.verdict !== 'pass') throw new Error('expected cross-tab update on live card');
+
+// Collection cards must keep accurate pending counts after reload.
+mod.updateCollections(records);
+if (demoCollection._countNode.textContent !== 1 || demoCollection.dataset.status !== 'pending') {
+    throw new Error('expected demo collection pending=1, got ' + demoCollection._countNode.textContent);
+}
+if (artCollection._countNode.textContent !== 0 || artCollection.dataset.status !== 'pass') {
+    throw new Error('expected art collection pending=0, got ' + artCollection._countNode.textContent);
+}
+console.log('VERDICTS_JS_OK');
+"""
+        result = subprocess.run(['node', '--input-type=module', '-e', script], cwd=ROOT,
+                                capture_output=True, text=True, encoding='utf-8')
+        self.assertEqual(result.returncode, 0, result.stderr or result.stdout)
+        self.assertIn('VERDICTS_JS_OK', result.stdout)
 
     def test_prune_removes_a_demo_whose_video_verdict_is_a_pass(self):
         scene = 'pred_range_watch'

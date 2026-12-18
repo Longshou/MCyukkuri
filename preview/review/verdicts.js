@@ -147,27 +147,49 @@ const mounted = new Map();
 const POLL_MS = 5000;
 
 const recordIn = (records, id) => (Object.hasOwn(records, id) ? records[id] : undefined);
-// The records as of the first read: the server rendered every card against them, so a record that is still the same one
-// has already been judged stale (or absent) by the server and keeps the card waiting; only a newer one counts.
+// Static inbox/demo pages bake each waiting item's recording cutoff into `data-verdict-after` / `data-collection-after`
+// (matching `playtest_list.verdict_stale`: `ts >= after`, or any record when `after === ''`), so newly saved verdicts
+// stay visible across page reloads without resurrecting stale pre-recording verdicts. Dynamic `/playtest` cards have no
+// `after` attribute and fall back to `firstSeen` for cross-tab updates during the current view.
 let firstSeen = null;
-const isNew = (records, id) => (records[id]?.ts ?? '') > (firstSeen[id] ?? '');
 const noteFirstSeen = records => { firstSeen ??= Object.fromEntries(Object.entries(records).map(([id, r]) => [id, r.ts ?? ''])); };
+function isAfter(ts, after) {
+    if (!ts) return false;
+    if (!after) return true;
+    const tsMs = Date.parse(ts);
+    const afterMs = Date.parse(after);
+    return Number.isNaN(tsMs) || Number.isNaN(afterMs) ? ts >= after : tsMs >= afterMs;
+}
+function isNewer(a, b) {
+    const aMs = Date.parse(a);
+    const bMs = Date.parse(b);
+    return Number.isNaN(aMs) || Number.isNaN(bMs) ? a > b : aMs > bMs;
+}
+function isFresh(records, id, after) {
+    const ts = records[id]?.ts ?? '';
+    if (!ts) return false;
+    if (after !== undefined) return isAfter(ts, after);
+    return isNewer(ts, firstSeen[id] ?? '');
+}
 // A card the server resolved carries the id of the record that judges it now (empty while it waits); a verdict saved
-// afterwards (here or in another tab) lands under the card's own verdict id, so the newest of the two decides.
+// afterwards (here, in another tab, or before a reload) lands under the card's own verdict id, so the newest decides.
 function recordFor(records, target) {
     const lookup = target.dataset.verdictLookupId;
     const resolved = recordIn(records, lookup ?? target.dataset.verdictId);
-    const own = lookup !== undefined && isNew(records, target.dataset.verdictId) ? records[target.dataset.verdictId] : undefined;
-    return own && (!resolved || own.ts > resolved.ts) ? own : resolved;
+    const own = lookup !== undefined && isFresh(records, target.dataset.verdictId, target.dataset.verdictAfter)
+        ? records[target.dataset.verdictId] : undefined;
+    return own && (!resolved || isNewer(own.ts, resolved.ts)) ? own : resolved;
 }
 const collections = () => document.querySelectorAll('[data-collection]');
 
-// A collection card (the demo collection on the inbox) has no verdict of its own: it counts the ids it folds in that have none.
+// A collection card (the demo collection or a per-item review page on the inbox) has no verdict of its own: it counts
+// the ids it folds in that are still waiting beyond their server-baked cutoff.
 function updateCollections(records) {
     for (const card of collections()) {
-        // The server lists the ids it counts as waiting; one waits until it gets a record newer than the first read.
-        const waiting = new Set(card.dataset.collectionPending.split(' '));
-        const pending = card.dataset.collection.split(' ').filter(id => waiting.has(id) && !isNew(records, id)).length;
+        const waiting = new Set(card.dataset.collectionPending ? card.dataset.collectionPending.split(' ') : []);
+        const cutoffs = card.dataset.collectionAfter ? JSON.parse(card.dataset.collectionAfter) : null;
+        const pending = card.dataset.collection.split(' ').filter(id =>
+            waiting.has(id) && !isFresh(records, id, cutoffs && Object.hasOwn(cutoffs, id) ? cutoffs[id] : undefined)).length;
         card.dataset.status = pending ? 'pending' : 'pass';
         for (const node of card.querySelectorAll('.collection-pending')) node.textContent = pending;
         recount(card);
