@@ -112,14 +112,38 @@ class FlightCourseTest {
         assertEquals(64, FlightCourse.landingAfter(32.95450, 64, 525.18513, 32.95450, 525.14621, 3, floor));
     }
 
-    @Test void lateralPenEscapePastHundredDegreesClearsSourceWhileDeadEndOutscoresUnlessFiltered() {
-        // Standing at (-1, 2) relative to a corpse at (0, 0) near a west/south fence: the open pen lies east at (+8, +4).
-        var away = FlightCourse.awayUnit(-1, 2, 0, 0, 0);
-        assertFalse(FlightCourse.passesNearThreat(-1, 2, 8, 4, 0, 0, 3.8));
-        double openExit = FlightCourse.scoreCandidate(-1, 2, 8, 4, 0, 0, away);
-        double shortFenceStub = FlightCourse.scoreCandidate(-1, 2, -2, 4, 0, 0, away);
-        assertTrue(Double.isFinite(openExit));
-        // Without a minClear filter, the short stub against the fence outscores the wide-open escape across the pen.
-        assertTrue(shortFenceStub > openExit);
+    @Test void pickFanClearsWalledPenViaClearFanAndRespectsGridRoundedTargetDistance() {
+        // Walled pen: corpse at (0, 64, 0), body at (-2, 64, 2) near the west/south walls (x >= -4.0, z <= 5.5).
+        // Straight-away and +/-25..+/-100 either hit the walls or land inside the 5.5-block smell radius,
+        // while the -110 deg ray in CLEAR_FAN clears both the threat corridor and the 5.5-block radius.
+        var away = FlightCourse.awayUnit(-2, 2, 0, 0, 0);
+        FlightCourse.FloorProbe pen = (x, z) -> (x >= -4.0 && z <= 5.5) ? new FlightCourse.Stand(x, 64, z) : null;
+        FlightCourse.RouteProbe<FlightCourse.Stand> direct = stand ->
+                new FlightCourse.Routed<>(stand, Math.floor(stand.x()) + .5, stand.y(), Math.floor(stand.z()) + .5);
+        // Without minClear, the ordinary fan picks a short stub against the fence inside the 5.5-block smell radius.
+        var stub = FlightCourse.pickFan(-2, 2, 0, 64, 0, 7.5, away, FlightCourse.FAN, 0, pen, direct);
+        assertNotNull(stub);
+        assertTrue(Math.hypot(Math.floor(stub.x()) + .5, Math.floor(stub.z()) + .5) < 5.5);
+        // With CLEAR_FAN and minClear = 5.5, the short stub is rejected and the -110 deg exit clears the smell.
+        var escaped = FlightCourse.pickFan(-2, 2, 0, 64, 0, 7.5, away, FlightCourse.CLEAR_FAN, 5.5, pen, direct);
+        assertNotNull(escaped);
+        assertTrue(Math.hypot(Math.floor(escaped.x()) + .5, Math.floor(escaped.z()) + .5) >= 5.5);
+
+        // Flat corridor grid-rounding boundary: start x=1.1, danger at (0, 64, 0), clear=5.908, reach=7.908.
+        // Stride 1.0 hits the far wall (> 6.5); stride 0.6 lands at x=5.845 (< 5.908), whose routed cell centre is (6.5, 64, 0.5).
+        var corridorAway = FlightCourse.awayUnit(1.1, 0, 0, 0, 0);
+        FlightCourse.FloorProbe corridor = (x, z) -> (x >= 0 && x <= 6.2 && Math.abs(z) <= 0.5)
+                ? new FlightCourse.Stand(x, 64, z) : null;
+        FlightCourse.RouteProbe<String> rounded = stand ->
+                new FlightCourse.Routed<>("cell6", 6.5, 64, 0.5);
+        assertEquals("cell6", FlightCourse.pickFan(1.1, 0, 0, 64, 0, 7.908, corridorAway,
+                FlightCourse.CLEAR_FAN, 5.908, corridor, rounded));
+
+        // 3D distance: a target on a ledge 4 blocks higher is >= 5.5 in 3D (sqrt(4.4^2 + 4^2) = 5.95) even when horizontally 4.4 blocks away.
+        FlightCourse.FloorProbe ledge = (x, z) -> (x >= 0 && x <= 4.5 && Math.abs(z) <= 0.5)
+                ? new FlightCourse.Stand(x, 68, z) : null;
+        FlightCourse.RouteProbe<String> high = stand -> new FlightCourse.Routed<>("ledge", stand.x(), 68, stand.z());
+        assertEquals("ledge", FlightCourse.pickFan(1.1, 0, 0, 64, 0, 5.5, corridorAway,
+                FlightCourse.CLEAR_FAN, 5.5, ledge, high));
     }
 }

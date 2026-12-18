@@ -103,7 +103,7 @@ public final class SurfaceApproach {
         long retryAt,touched,hatsSig,hatsChecked,landBy;
         String why;
         /** The straight approach stalled against a footprint, or its way round is no clear step: a planned route until it is walked. */
-        boolean routed;
+        boolean routed,shifted;
         Result result;
         Approach(YukkuriEntity actor,Entity other,Vec3 destination){
             navigation=actor.getNavigation();peer=other==null?null:other.getUUID();
@@ -1092,9 +1092,10 @@ public final class SurfaceApproach {
         if(current.goal!=null&&now-current.hatsChecked>=HATS_CHECK){
             current.hatsChecked=now;
             long hats=hats(actor,destination);
-            if(hats!=current.hatsSig||current.goal!=destination&&occupant(actor,current.goal,other)!=null){
+            if(hats!=current.hatsSig||current.shifted&&occupant(actor,current.goal,other)!=null){
                 var was=current.goal;
                 current.hatsSig=hats;current.goal=outside(actor,destination,other,body);
+                current.shifted=current.goal!=null&&current.goal!=destination;
                 if(current.goal==null||current.goal.distanceToSqr(was)>1e-6){current.target=null;current.lastStep=null;}
             }
         }
@@ -1103,7 +1104,8 @@ public final class SurfaceApproach {
             current.hatsSig=hats(actor,destination);current.hatsChecked=now;
             current.goal=outside(actor,destination,other,body);
             if(current.goal==null)return blocked(actor,"under_hat");
-            if (current.goal != destination) {
+            current.shifted=current.goal!=destination;
+            if (current.shifted) {
                 int suppressed = GameplayLog.admit(actor, "approach", "outside_hat", 200);
                 if (suppressed >= 0) GameplayLog.limitedEvent(actor,"approach",suppressed,
                         "destination under a hat's brim moved clear peer={} destination={} goal={}",peer,GameplayLog.at(destination),GameplayLog.at(current.goal));

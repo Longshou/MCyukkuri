@@ -120,6 +120,54 @@ public final class FlightCourse {
         return Math.hypot(x + t * dx - threatX, z + t * dz - threatZ);
     }
 
+    /** Default retreat ray angles (degrees from straight away). */
+    public static final int[] FAN = {0, 25, -25, 50, -50, 80, -80, 100, -100};
+    /** Wider fan for clearing a fixed smell source inside a walled pen without stepping through the source itself. */
+    public static final int[] CLEAR_FAN = {0, 25, -25, 50, -50, 80, -80, 100, -100, 110, -110, 130, -130};
+    /** Stride fractions of reach tried along each ray. */
+    public static final double[] STRIDES = {1, .6, .3};
+
+    public record Stand(double x, double y, double z) {}
+    public record Routed<P>(P route, double targetX, double targetY, double targetZ) {}
+
+    @FunctionalInterface
+    public interface FloorProbe { Stand stand(double nearX, double nearZ); }
+
+    @FunctionalInterface
+    public interface RouteProbe<P> { Routed<P> route(Stand stand); }
+
+    /**
+     * Evaluate the angle/stride fan and return the highest-scoring routed candidate. When {@code minClear > 0},
+     * filters on the routed target's actual 3D distance to {@code (dangerX, dangerY, dangerZ)} so grid rounding
+     * or vertical separation never discards a valid exit prematurely.
+     */
+    public static <P> P pickFan(double fromX, double fromZ, double dangerX, double dangerY, double dangerZ,
+                                double reach, Direction direction, int[] angles, double minClear,
+                                FloorProbe floors, RouteProbe<P> routes) {
+        P best = null;
+        double score = Double.NEGATIVE_INFINITY;
+        double minClearSq = minClear * minClear;
+        for (int angle : angles) {
+            var ray = direction.rotate(angle);
+            for (double stride : STRIDES) {
+                double distance = reach * stride;
+                var stand = floors.stand(fromX + ray.x() * distance, fromZ + ray.z() * distance);
+                if (stand == null) continue;
+                double candidate = scoreCandidate(fromX, fromZ, stand.x(), stand.z(), dangerX, dangerZ, direction);
+                if (candidate <= score) continue;
+                var routed = routes.route(stand);
+                if (routed == null) continue;
+                if (minClear > 0) {
+                    double dx = routed.targetX() - dangerX, dy = routed.targetY() - dangerY, dz = routed.targetZ() - dangerZ;
+                    if (dx * dx + dy * dy + dz * dz < minClearSq) continue;
+                }
+                best = routed.route();
+                score = candidate;
+            }
+        }
+        return best;
+    }
+
     public static double scoreCandidate(double x, double z, double endX, double endZ, double threatX, double threatZ,
                                         Direction committed) {
         if (passesNearThreat(x, z, endX, endZ, threatX, threatZ, 3.8)) return Double.NEGATIVE_INFINITY;

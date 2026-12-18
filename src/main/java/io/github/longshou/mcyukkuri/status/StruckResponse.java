@@ -226,12 +226,15 @@ final class StruckResponse implements MotorOwner {
                 // while still calling out and attempting to divert pursuit off the young.
                 threat.flight().lead(actor, mouth);
             }
-            Performances.play(body, "sad.lead_taunt", Facts.of(ReactionSpeech.leadTaunt(!young.isEmpty())));
-            if (actor instanceof YukkuriEntity predator && predator.profile().dangerToYukkuri())
-                for (var child : young)
-                    if (predator.predator().divert(body, child)) break;
-            GameplayLog.limited(body, "threat", "lead_taunt", 60, "lead away taunt distance={} attacker={}", () -> new Object[]{
-                        body.distanceTo(actor), actor.getUUID()});
+            var target = actor;
+            Performances.play(body, "sad.lead_taunt", Facts.of(ReactionSpeech.leadTaunt(!young.isEmpty())).whenSpoken(spoken -> {
+                if (!spoken || !body.isAlive() || !target.isAlive() || target.level() != body.level()) return;
+                if (target instanceof YukkuriEntity predator && predator.profile().dangerToYukkuri())
+                    for (var child : young)
+                        if (predator.predator().divert(body, child)) break;
+                GameplayLog.limited(body, "threat", "lead_taunt", 60, "lead away taunt distance={} attacker={}", () -> new Object[]{
+                        body.distanceTo(target), target.getUUID()});
+            }));
             nextTaunt = now + clip * 2L;
         } else if (now >= tauntPauseUntil) threat.flight().lead(actor, mouth);
         return true;

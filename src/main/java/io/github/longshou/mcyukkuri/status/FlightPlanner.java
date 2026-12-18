@@ -30,10 +30,6 @@ import net.minecraft.world.phys.Vec3;
 
 /** Selects and holds a dry route that keeps clear of the pursuer. */
 public final class FlightPlanner {
-    private static final int[] FAN = {0, 25, -25, 50, -50, 80, -80, 100, -100};
-    /** Wider fan for clearing a fixed smell source inside a walled pen without stepping through the source itself. */
-    private static final int[] CLEAR_FAN = {0, 25, -25, 50, -50, 80, -80, 100, -100, 130, -130};
-    private static final double[] STRIDES = {1, .6, .3};
     private static final double CLEARANCE = 3.8;
     private final YukkuriEntity body;
     private final FailedRetreat<Vec3> failed = new FailedRetreat<>();
@@ -87,33 +83,25 @@ public final class FlightPlanner {
     }
 
     private Path fan(Vec3 danger, double reach, Direction direction, BlockPos stalled, Vec3 home) {
-        return fan(danger, reach, direction, stalled, home, FAN, 0);
+        return fan(danger, reach, direction, stalled, home, FlightCourse.FAN, 0);
     }
 
     private Path fan(Vec3 danger, double reach, Direction direction, BlockPos stalled, Vec3 home, int[] angles, double minClear) {
-        Path best = null;
-        double score = Double.NEGATIVE_INFINITY;
-        double minClearSq = minClear * minClear;
-        for (int angle : angles) {
-            var ray = direction.rotate(angle);
-            for (double stride : STRIDES) {
-                double distance = reach * stride;
-                var near = body.position().add(ray.x() * distance, 0, ray.z() * distance);
-                var stand = SurfaceApproach.retreatFloor(body, near);
-                if (stand == null || BlockPos.containing(stand).equals(stalled)) continue;
-                if (minClear > 0 && horizontalSq(stand, danger) < minClearSq) continue;
-                double candidate = FlightCourse.scoreCandidate(body.getX(), body.getZ(), stand.x, stand.z,
-                        danger.x, danger.z, direction);
-                if (candidate <= score) continue;
-                var path = routeTo(stand, danger);
-                if (path != null && (minClear <= 0 || Vec3.atBottomCenterOf(path.getTarget()).distanceToSqr(danger) >= minClearSq)
-                        && (home == null || !FlightCourse.passesNearThreat(body.getX(), body.getZ(),
-                        stand.x, stand.z, home.x, home.z, CLEARANCE) && clearsThreat(path, home))) {
-                    best = path; score = candidate;
-                }
-            }
-        }
-        return best;
+        return FlightCourse.pickFan(body.getX(), body.getZ(), danger.x, danger.y, danger.z, reach, direction, angles, minClear,
+                (nearX, nearZ) -> {
+                    var stand = SurfaceApproach.retreatFloor(body, new Vec3(nearX, body.getY(), nearZ));
+                    if (stand == null || BlockPos.containing(stand).equals(stalled)) return null;
+                    return new FlightCourse.Stand(stand.x, stand.y, stand.z);
+                },
+                stand -> {
+                    var at = new Vec3(stand.x(), stand.y(), stand.z());
+                    var path = routeTo(at, danger);
+                    if (path == null) return null;
+                    if (home != null && (FlightCourse.passesNearThreat(body.getX(), body.getZ(),
+                            at.x, at.z, home.x, home.z, CLEARANCE) || !clearsThreat(path, home))) return null;
+                    var target = Vec3.atBottomCenterOf(path.getTarget());
+                    return new FlightCourse.Routed<>(path, target.x, target.y, target.z);
+                });
     }
 
     public Vec3 destination(Vec3 danger, double reach) {
@@ -128,7 +116,7 @@ public final class FlightPlanner {
     /** A dry retreat route that keeps clear of {@code danger} and ends at least {@code clear} blocks away from it,
      *  so a short dead-end against a nearby wall does not outscore a longer open exit along the enclosure. */
     public Path retreatClear(Vec3 danger, double clear, double reach) {
-        return fan(danger, reach, away(danger), null, null, CLEAR_FAN, clear);
+        return fan(danger, reach, away(danger), null, null, FlightCourse.CLEAR_FAN, clear);
     }
 
     /** Cells of cover (vegetation high enough to hide the body's own size: {@link PreyEyes#hides}) the body tries for a hiding place. */
@@ -267,7 +255,7 @@ public final class FlightPlanner {
             var landing = SurfaceApproach.landingStand(body);
             if (landing == null) return false;
             var away = away(danger.position());
-            for (int angle : FAN) {
+            for (int angle : FlightCourse.FAN) {
                 var ray = away.rotate(angle);
                 var step = SurfaceApproach.retreatFloor(body, landing.add(ray.x(), 0, ray.z()));
                 if (step != null && !FlightCourse.passesNearThreat(landing.x, landing.z, step.x, step.z,
@@ -326,7 +314,7 @@ public final class FlightPlanner {
         var hot = hotSpot();
         var origin = hot != null ? hot : body.position().add(body.getRandom().nextDouble() - .5, 0, body.getRandom().nextDouble() - .5);
         var heading = away(origin);
-        for (double stride : STRIDES) {
+        for (double stride : FlightCourse.STRIDES) {
             for (int angle = 0; angle < 360; angle += 45) {
                 var ray = heading.rotate(angle);
                 var stand = SurfaceApproach.retreatFloor(body, body.position().add(ray.x() * 6 * stride, 0, ray.z() * 6 * stride));
