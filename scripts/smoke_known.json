@@ -10,15 +10,6 @@
       "unverified": true
     },
     {
-      "id": "2",
-      "scene": "factory_back_half",
-      "signature": "\\bLOOP=fail\\b",
-      "check": "LOOP",
-      "todo": "加工所后半段 factory_back_half：魔理沙的惊惧情绪进程每 100 tick 重启、持续 1200 tick 以上（重复 chamber_look，疑似循环，原因未查）。",
-      "since": null,
-      "unverified": true
-    },
-    {
       "id": "7",
       "scene": "custody_death",
       "signature": "\\bLAG=fail\\b",
