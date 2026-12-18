@@ -1090,6 +1090,54 @@ def build_rig(original, recipe, profile, wing_bones):
         }
     rig['clips']['predator_fly'] = {'duration': fly_dur, 'loop': True, 'tracks': fly_tracks}
 
+    # 1b. predator_search (2.40 s loop): circling aerial scan peering nose-down into cover, sweeping yaw left-right
+    srch_dur, srch_beat, srch_steps = 2.40, 0.60, 48
+    srch_times = [i * srch_dur / srch_steps for i in range(srch_steps + 1)]
+    srch_scan_tbl = [(0.00, 0.0, 0.0), (0.45, -24.0, 3.8), (0.90, -20.0, 3.0),
+                     (1.45, 24.0, -3.8), (1.90, 20.0, -3.0), (2.40, 0.0, 0.0)]
+
+    def _srch_scan(t):
+        for (t0, y0, r0), (t1, y1, r1) in zip(srch_scan_tbl, srch_scan_tbl[1:]):
+            if t <= t1:
+                u = min(1.0, max(0.0, (t - t0) / max(1e-9, t1 - t0)))
+                q = u * u * (3.0 - 2.0 * u)
+                return y0 + (y1 - y0) * q, r0 + (r1 - r0) * q
+        return 0.0, 0.0
+
+    srch_scale = keys([
+        (t, [1.0 - 0.014 * s, 1.0 + 0.024 * s, 1.0 - 0.014 * s])
+        for t in srch_times for s in [math.sin(t / srch_beat * math.tau - 1.2)]
+    ])
+    srch_tracks = {
+        'body_motion': {
+            'rotation': keys([
+                (t, [-9.5 - 1.2 * math.sin(t / srch_beat * math.tau - 0.5), yaw, bank])
+                for t in srch_times for yaw, bank in [_srch_scan(t)]
+            ]),
+        },
+        'body_stretch': {'scale': srch_scale},
+        'features_squash': {'scale': srch_scale},
+        'world_motion': {
+            'position': keys([(t, [0.0, 0.32 * math.sin(t / srch_beat * math.tau - 1.3), 0.0]) for t in srch_times]),
+        },
+    }
+    for side, sign in (('left', -1.0), ('right', 1.0)):
+        srch_tracks[f'predator_wing_{side}'] = {
+            'rotation': keys([
+                (t, [
+                    -3.0 + 11.0 * math.cos(ph),
+                    sign * (-15.0 + 11.0 * math.cos(ph)),
+                    sign * (7.0 + 30.0 * math.sin(ph)) + 0.7 * bank,
+                ])
+                for t in srch_times for ph in [t / srch_beat * math.tau] for _, bank in [_srch_scan(t)]
+            ])
+        }
+    t_first, t_last = str(round(srch_times[0], 5)), str(round(srch_times[-1], 5))
+    for ch_map in srch_tracks.values():
+        for kmap in ch_map.values():
+            kmap[t_last] = list(kmap[t_first])
+    rig['clips']['predator_search'] = {'duration': srch_dur, 'loop': True, 'tracks': srch_tracks}
+
     # 2. predator_flap (0.80 s two-beat grounded wing flap, sole stays on y=0)
     beat, fsteps = 0.40, 16
     ftimes = [i * 2.0 * beat / fsteps for i in range(fsteps + 1)]

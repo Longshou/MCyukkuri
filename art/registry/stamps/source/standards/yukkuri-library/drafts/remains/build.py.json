@@ -10,7 +10,7 @@
   },
   "inputs": {
     "buckets": {
-      "src/main/resources/assets/mcyukkuri/yukkuri/": "03e32b4bd311e42ac1b962a5a7a09fbce565e13ec75da0615fc6916cdd0938e1",
+      "src/main/resources/assets/mcyukkuri/yukkuri/": "6d74c2b52d142a7d401482d8579f5446c5a034aa8bf21239ad34df7e734b9f02",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "8dd26675d044d5ce5462722f6eb3bf9b31a1d96b9c12b717c42a21577c3b8443",
       "standards/yukkuri-library/drafts/remains/": "bd69364bc3580b8745c55b4a3da64e69589e9a4c4bbadc3cba88c65c58a8f8d4",
       "standards/yukkuri-library/expressions/presets/": "b45080e2b9fc6ed3e15b7e11817a7e79338e3e1760720b1c42ae8626e2022302"
@@ -201,7 +201,7 @@
   "reads": {
     "buckets": {
       "src/main/resources/assets/mcyukkuri/textures/": "6c00b0e899dc9f562897b24fdba729863a91f5ae06bc0830e154c321a70c41bc",
-      "src/main/resources/assets/mcyukkuri/yukkuri/": "8bfeed56240052684e4ac8959bbbcb0797b55a0087f778b7068276c0acaf6f63",
+      "src/main/resources/assets/mcyukkuri/yukkuri/": "722528e7cb1b6b060992047c286b1b1ec01968fd80da64240c846602831f39ff",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "8dd26675d044d5ce5462722f6eb3bf9b31a1d96b9c12b717c42a21577c3b8443",
       "standards/yukkuri-library/": "83292a53b29775ec5319a5cfaa4ec5b99d535caa67df9b03ae1ad91dd7dc8e25",
       "standards/yukkuri-library/assembled/alice/textures/": "32190a2d5d3fe9b3cf17d3f82ee539c7cc9cb587aef60a1c116a01e7b2f3574d",
@@ -216,7 +216,7 @@
       "standards/yukkuri-library/expressions/parts/": "6eeb030449779148750b12c16ff106a40cbf8913e83311978f91d840cfbef177",
       "standards/yukkuri-library/expressions/presets/": "54ad9a6e69d4e1a90712aeebb0111b96d404d3dffa9da14ac7391507feae2a57",
       "standards/yukkuri-library/provenance/": "78dbeccccadffc5afe98f47c7a0bdc93c614efd4e11e033918f8c3aa74d53ee7",
-      "standards/yukkuri-library/subspecies/predator/": "13aca0078a4a3332b648cdc893a9c7865782683ed8df1102cb2edb6ff8afef9d",
+      "standards/yukkuri-library/subspecies/predator/": "58ee0e534b826ab1270e12fcc4460b362c49ed051d735468826d9a69a8b10c6f",
       "standards/yukkuri-library/subspecies/predator/assembled/flandre/": "f28c428c4962aa0e3797b531bcbed14afa508a0c51c2a134e08df20ae5ba2f3b",
       "standards/yukkuri-library/subspecies/predator/assembled/remilia/": "a2d06631063bd37903079c06003b3e6aeb74f7479398d671b7eb89e14a2c3c55",
       "standards/yukkuri-library/subspecies/reimu-dos/assembled/reimu_deibu/": "4bcbfbbb77f0c2a57c067baff2a6ae1556ee85a4f77c58371b1bd75db868b54b",
@@ -226,7 +226,7 @@
   "listed": {},
   "producers": {
     "alice-appearance": "ed36eeba875979f5",
-    "predator-assets": "50ab2422e35fbf65",
+    "predator-assets": "d82f1cfa93a1639c",
     "rare-forms": "fe54e8a3cfe08fa5",
     "subspecies": "be52e4df724f9513"
   }

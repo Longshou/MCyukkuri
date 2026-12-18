@@ -11,6 +11,7 @@ import io.github.longshou.mcyukkuri.family.CareApproach;
 import io.github.longshou.mcyukkuri.family.LeafSwaddle;
 import io.github.longshou.mcyukkuri.event.WildEvents;
 import io.github.longshou.mcyukkuri.family.DrivenOut;
+import io.github.longshou.mcyukkuri.family.FamilyLife;
 import io.github.longshou.mcyukkuri.settlement.ForageGoal;
 import io.github.longshou.mcyukkuri.settlement.ForageTrip;
 import io.github.longshou.mcyukkuri.settlement.MoldExile;
@@ -87,6 +88,8 @@ public final class PresentationGoals {
     public static final Source<Goal> MIGRATION = state("migration", e -> e.settlement().active() ? e.settlement().activity() : null);
     public static final Source<Goal> COMFORT_GIVER = state("comfort_giver", e -> e.woundComfort().licking() ? e.woundComfort().activity() : null);
     public static final Source<Goal> FAMILY = state("family", e -> e.family().active() ? e.family().activity() : null);
+    public static final ComponentSource<FamilyLife> CARRY_FLIGHT = component("carry_flight",
+            (e, family) -> family.carry().flightActivity());
     public static final Source<Goal> WILD_EVENT = state("wild_event", e -> WildEvents.reserved(e) ? WildEvents.activity(e) : null);
     public static final Source<Goal> DAILY = state("daily", e -> e.dailyLife().active() ? e.dailyLife().activity() : null);
     public static final Source<Goal> GROUP = new Source<>("group",

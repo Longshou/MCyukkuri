@@ -17,9 +17,9 @@
       "art/props/": "3ce4a5e72a68ded7adab96d5e541e6ddb201033acfbc0d1c92b3651a44215788",
       "art/props/predators/": "5bf03136df6ca543b72d2146f769779d49cc9e4dc5adc478a0476531bce5de2f",
       "standards/yukkuri-library/drafts/care-props/": "b7cd1edff648c745e7e1e3d603d6436f1d3c5498f50cac255e93cc92ffbb6535",
-      "standards/yukkuri-library/subspecies/predator/assembled/flandre/": "72ca8b4a7ee748757b005dbe9d12f8e06c5483163b3ffc2a65748b883bf276b8",
+      "standards/yukkuri-library/subspecies/predator/assembled/flandre/": "aaf2be3d78fc6ce3a8c740a7775449a5598a9429d8213131d9e92d4637d1839a",
       "standards/yukkuri-library/subspecies/predator/assembled/predator_remilia/": "8cbf5f0c895a10d1f7956ad7ea352160b8804a437e1cafdea115464dabd38405",
-      "standards/yukkuri-library/subspecies/predator/assembled/remilia/": "536b6d6502645e3b2c48e085f37d01c408ca95104a05207073fac6817d8d7b75"
+      "standards/yukkuri-library/subspecies/predator/assembled/remilia/": "318d56695f96db903e5fc3ed5356f1dfa06175e19c3c4e8ff0dbee680bc26335"
     }
   },
   "outputs": {
@@ -68,9 +68,9 @@
       "art/props/palette.json": "14f5c90a553e6e049880502e1004b37d73254283",
       "src/main/resources/assets/mcyukkuri/textures/block/predator_nest_frame.png": null,
       "standards/yukkuri-library/geometry.py": "3003d74495ddd26a33f6f51d3313c02d2626f85e",
-      "standards/yukkuri-library/subspecies/predator/assembled/flandre/flandre.bbmodel": "577d289fb12e389dda457188a361414f65809980",
+      "standards/yukkuri-library/subspecies/predator/assembled/flandre/flandre.bbmodel": "0fc982e81317b448aa2245d51158dc4d59e26a30",
       "standards/yukkuri-library/subspecies/predator/assembled/flandre/textures/neutral.png": "2ac7c1cdbc7d0df605e5a8571700d3edfb43ae90",
-      "standards/yukkuri-library/subspecies/predator/assembled/remilia/remilia.bbmodel": "7a1ed1a12846bd6140ce08e62d3b94dd6b665833",
+      "standards/yukkuri-library/subspecies/predator/assembled/remilia/remilia.bbmodel": "b6587e9db228614e08a41673a34292fce3ca7881",
       "standards/yukkuri-library/subspecies/predator/assembled/remilia/textures/neutral.png": "773c526d626454abb0f813ffbd4649956f507e63"
     }
   },

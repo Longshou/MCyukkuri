@@ -137,7 +137,7 @@ public final class ThreatReaction {
         return switch (stage) {
             case WATCH -> Behaviors.THREAT_WATCH;
             case RETREAT -> source() != null && flight.cornered(source()) ? Behaviors.THREAT_HIDE : Behaviors.THREAT_RETREAT;
-            case HIDE -> Behaviors.THREAT_HIDE;
+            case HIDE -> PreyEyes.hides(y.level().getBlockState(y.blockPosition()), y) ? Behaviors.COVER_HIDE : Behaviors.THREAT_HIDE;
             case STRUCK -> Behaviors.STRUCK;
             default -> Behaviors.IDLE;
         };

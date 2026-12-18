@@ -2,7 +2,7 @@
   "version": 17,
   "runtime_revision": "life-weather-20261107-v38",
   "export_families": {
-    "weather": {"clips": ["rain_huddle_right", "rain_huddle_left", "cower", "sunbathe"], "braid_follow": true, "side_profile": true},
+    "weather": {"clips": ["rain_huddle_right", "rain_huddle_left", "cower", "cover_hide", "sunbathe"], "braid_follow": true, "side_profile": true},
     "life": {"clips": ["call_child", "wake", "meal_content", "puff_teary", "sneeze_c"], "braid_follow": true},
     "comfort": {"clips": ["comfort_lick", "nuzzle"], "braid_follow": true},
     "bin-rummage": {"clips": ["bin_sniff", "bin_nose_in", "bin_nose_in_tail"], "braid_follow": true},
@@ -7071,6 +7071,44 @@
         "sheltered alone in a thunderstorm while frightened (WeatherReaction HUDDLE without a partner)"
       ]
     },
+    "cover_hide": {
+      "label": "草丛躲藏",
+      "duration": 3.6,
+      "loop": true,
+      "requires": ["all"],
+      "flat": 0.27,
+      "tuck_pitch": -6.0,
+      "peek_pitch": 2.0,
+      "peek_roll": 2.0,
+      "shiver_hz": 10.0,
+      "shiver_ratio": 0.012,
+      "breath": 0.014,
+      "breath_hz": 2.5,
+      "peek_start": 0.95,
+      "peek_end": 2.75,
+      "glance": 26,
+      "faces": [
+        [
+          0,
+          1.05,
+          "squeezed_cry_tears"
+        ],
+        [
+          1.05,
+          2.75,
+          "afraid"
+        ],
+        [
+          2.75,
+          3.6,
+          "squeezed_cry_tears"
+        ]
+      ],
+      "lore": "Project design (WT-27 grass cover hiding): crouched deep and flat inside foliage with chin tucked down and tense nervous shivering; cautiously raises partway to peer left then right over the leaves, then briskly ducks flat back into cover with a subtle flinch. Composed tilt stays under 10 degrees.",
+      "triggers": [
+        "hiding in tall grass or fern cover from a predator (ParentCarry Leg.HIDE, hiding beside a hiding parent, or ThreatReaction Stage.HIDE in cover)"
+      ]
+    },
     "sunbathe": {
       "label": "晒太阳",
       "duration": 10.0,
@@ -9083,6 +9121,7 @@
     "rain_huddle_left",
     "rain_huddle_right",
     "cower",
+    "cover_hide",
     "sunbathe",
     "call_child",
     "meal_content",

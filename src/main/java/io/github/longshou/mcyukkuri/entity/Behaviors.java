@@ -186,6 +186,7 @@ public final class Behaviors {
     public static final String PREDATOR_FEED = "predator_feed";
     public static final String PREDATOR_FLY = "predator_fly";
     public static final String PREDATOR_PERCH = "predator_perch";
+    public static final String PREDATOR_SEARCH = "predator_search";
     public static final String PREDATOR_FLAP = "predator_flap";
     public static final String PREDATOR_SCREECH = "predator_screech";
     public static final String PREDATOR_CLEAR_PAD = "predator_clear_pad";
@@ -247,6 +248,8 @@ public final class Behaviors {
     public static final String TEACH = "teach";
     public static final String TEND_BROOD = "tend_brood";
     public static final String THREAT_HIDE = "threat_hide";
+    /** Crouched deep inside grass or fern cover, peeking left and right between nervous ducks (WT-27). */
+    public static final String COVER_HIDE = "cover_hide";
     public static final String THREAT_RETREAT = "threat_retreat";
     public static final String THREAT_WATCH = "threat_watch";
     /** Flattened under a roof in a thunderstorm; the flinch at a thunder clap. */

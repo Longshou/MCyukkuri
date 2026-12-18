@@ -805,6 +805,32 @@
         }
       ]
     },
+    "behavior_cover_hide": {
+      "name": ["草丛躲藏", "深伏在草丛里挤眼发抖，探头张望时睁眼害怕再缩回"],
+      "loop": true,
+      "steps": [
+        {
+          "clip": "cover_hide",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [
+            [
+              0,
+              "squeezed_cry_tears"
+            ],
+            [
+              1.05,
+              "afraid"
+            ],
+            [
+              2.75,
+              "squeezed_cry_tears"
+            ]
+          ],
+          "emote": "shiver"
+        }
+      ]
+    },
     "behavior_rain_wait": {
       "name": ["等雨停", "躲着雨发抖等待"],
       "loop": true,
@@ -10335,6 +10361,7 @@
     "threat_watch": "behavior_threat_watch",
     "wild_look_around": "behavior_wild_look_around",
     "threat_hide": "behavior_threat_hide",
+    "cover_hide": "behavior_cover_hide",
     "rain_wait": "behavior_rain_wait",
     "rain_shake": "behavior_rain_shake",
     "rain_huddle_left": "behavior_rain_huddle_left",

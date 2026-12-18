@@ -22,12 +22,14 @@ final class PredatorFlight {
         NONE, TAKEOFF, CHASE, DIVE, SCAVENGE, RETURN, LAND, PATROL, EAT, FOUND, PERCH, FLAP, BRANCH_HOP, FIRST_FLIGHT, BROOD_FLIGHT, DELIVER, VISIT_YOUNG, CARRY_YOUNG, GUARD_YOUNG, SEARCH_YOUNG,
         WARN, THREAT_APPROACH, THREAT_DIVE, YIELD_TERRITORY, CLEAR_PAD,
         /** A hungry hunter too spent to pounce walks slowly on the ground looking for prey or fresh remains, one leg to a nearby spot (a slow leg may outlast the task clock). */
-        PROWL;
+        PROWL,
+        /** Aerial circling scan around the spot where living prey was last made out, peering down into foliage cover (WT-27). */
+        SEARCH_PREY;
 
         boolean needsLanding(double energy) {
             return energy < REST_ENERGY && switch (this) {
                 case TAKEOFF, CHASE, DIVE, SCAVENGE, RETURN, PATROL, BROOD_FLIGHT, DELIVER, VISIT_YOUNG, CARRY_YOUNG, SEARCH_YOUNG,
-                        THREAT_APPROACH, THREAT_DIVE, CLEAR_PAD -> true;
+                        SEARCH_PREY, THREAT_APPROACH, THREAT_DIVE, CLEAR_PAD -> true;
                 default -> false;
             };
         }
@@ -159,6 +161,19 @@ final class PredatorFlight {
      *  ({@code strain}, 0..1) drawn once per flight for how hard the air and its own nerve make it. */
     static double wingCost(double practice, double strain) {
         return 1 + Math.clamp(strain, 0, 1) * (1 - Math.clamp(practice, 0, 1));
+    }
+
+    /** Aerial search orbit around {@code spot} where living prey was last made out: 4 spiraling waypoints starting
+     *  on the hunter's approach side so the flier curves smoothly into a scanning sweep without reversing (WT-27). */
+    static List<Vec> searchOrbit(Vec spot, Vec approachFrom, double height) {
+        double start = Math.atan2(approachFrom.z() - spot.z(), approachFrom.x() - spot.x());
+        double[] radii = {4.2, 3.4, 4.0, 3.0};
+        var orbit = new ArrayList<Vec>(radii.length);
+        for (int i = 0; i < radii.length; i++) {
+            double angle = start + (Math.PI / 2) * (i + 1);
+            orbit.add(new Vec(spot.x() + Math.cos(angle) * radii[i], spot.y() + height, spot.z() + Math.sin(angle) * radii[i]));
+        }
+        return orbit;
     }
 
     static double firstFlightRadius(double capability) { return 3 + 4 * Math.clamp(capability, 0, 1); }

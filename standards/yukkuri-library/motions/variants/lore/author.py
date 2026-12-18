@@ -1323,6 +1323,27 @@ def clip_cower(action, t, c, height):
     return s, r, lift, shift
 
 
+@clip('cover_hide')
+def clip_cover_hide(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d = c['duration']
+    # Project design (WT-27 grass cover hiding): crouched deep and flat with chin tucked into the grass, shivering
+    # tensely, then cautiously raising partway to peek left and right over the foliage before briskly ducking flat again.
+    p0, p1 = c['peek_start'], c['peek_end']
+    rise = keyed(t, [(0, 0), (p0, 0), (p0+.35, 1), (p1-.15, 1), (p1+.15, 0), (d, 0)])
+    duck = bump((t-p1)/.35) if p1 <= t < p1+.35 else 0.
+    k = c['flat']*(1-.55*rise)+.04*duck
+    trem = 1-.75*rise
+    w = math.sin(2*math.pi*c['shiver_hz']*t)
+    b = c['breath']*math.sin(2*math.pi*c['breath_hz']*t)*(1-.5*rise)
+    s = [1+.52*k-.4*b, 1-k+b, 1+.45*k-.4*b]
+    scan = keyed(t, [(0, 0), (p0+.30, 0), (p0+.65, -1), (p0+1.00, -1), (p0+1.45, 1), (p1-.10, 1), (p1+.12, 0), (d, 0)])
+    pitch = c['tuck_pitch']*(1-rise)+c['peek_pitch']*rise-2.0*duck
+    r = [pitch, c['glance']*scan, c['peek_roll']*scan+1.6*w*trem]
+    shift[0] = c['shiver_ratio']*height*w*trem
+    return s, r, lift, shift
+
+
 @clip('sunbathe')
 def clip_sunbathe(action, t, c, height):
     s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]

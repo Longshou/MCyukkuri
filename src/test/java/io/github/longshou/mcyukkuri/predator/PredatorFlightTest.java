@@ -98,6 +98,23 @@ class PredatorFlightTest {
         assertFalse(PredatorFlight.Task.LAND.needsLanding(10));
         assertFalse(PredatorFlight.Task.GUARD_YOUNG.needsLanding(10));
         assertFalse(PredatorFlight.Task.GUARD_YOUNG.timedOut(2000));
+        assertTrue(PredatorFlight.Task.SEARCH_PREY.needsLanding(14.99));
+        assertFalse(PredatorFlight.Task.SEARCH_PREY.needsLanding(15));
+    }
+
+    @Test void aerialSearchOrbitCirclesTheLastSeenSpotFromApproachSide() {
+        Vec spot = new Vec(10, 64, -4);
+        Vec approach = new Vec(22, 66, -4);
+        List<Vec> orbit = PredatorFlight.searchOrbit(spot, approach, 2.5);
+        assertEquals(4, orbit.size());
+        for (Vec wp : orbit) {
+            assertEquals(66.5, wp.y(), 1e-9);
+            double r = Math.hypot(wp.x() - spot.x(), wp.z() - spot.z());
+            assertTrue(r >= 2.9 && r <= 4.3, "orbit radius " + r + " outside 3.0..4.2");
+        }
+        // First waypoint curves 90 deg from approach side (+X -> +Z), never reversing straight back through approach.
+        assertEquals(spot.x(), orbit.get(0).x(), 1e-6);
+        assertTrue(orbit.get(0).z() > spot.z());
     }
     @Test void anEarlyFlightRefusalBlocksTheSameVisitUntilItsDeadline() {
         var refused = new DeadlineMap<PredatorFlight.Visit>();

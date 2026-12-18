@@ -18,7 +18,7 @@
       "art/source/standard-runtime/chen/": "2669ec75b0de37dcbe36c34a0cad938b6a05c2f395a09faa66effd325942ed78",
       "art/source/standard-runtime/chen/textures/": "051eedd68081004c6643a654da210a2230e6cf29423af09b470cd6bb35ffc453",
       "art/source/standard-runtime/face-motion/": "4c77d990fad86a73893b5bfe7007cbb711a193191afbe0f8e22ca9d2f56f8f3e",
-      "art/source/standard-runtime/flandre/": "e7dc505d98a2a85632feb235aee7c087e764827dcf0924f06931fd41131a179d",
+      "art/source/standard-runtime/flandre/": "db5aa34110af7e7de76ee680e98ac23b3647abca4193b9c1ca88d95dd9f1377a",
       "art/source/standard-runtime/flandre/textures/": "d5e0dd0b4776827b272af8cb61402cbb78711248d57e7ac7cb7e7b3a454df110",
       "art/source/standard-runtime/house_marisa/": "73a73b69a69f6cb0365976bd0cd48b736b06d75c4ccb21c1a621c0c9f62d90ab",
       "art/source/standard-runtime/house_marisa/textures/": "366f9230e68cacca5c6dfa48de08a5f06659a8f604b53cff6819a713a367502b",
@@ -30,10 +30,10 @@
       "art/source/standard-runtime/patchouli/textures/": "249a0564ab059d8e352629e5c0ad1e98bd2c8a3f58878bf138a3179bd4d0e58b",
       "art/source/standard-runtime/reimu/": "67940a799caeb315e03a9fa11c536b02dd615e453965a606b0da7c9f097fe96a",
       "art/source/standard-runtime/reimu/textures/": "c6d3b1836a90cf0855ff26350ba393be047a8ff5aaa99574f97270dd7108718b",
-      "art/source/standard-runtime/remilia/": "8cb0fb974cb99f30b1b2bc4a906c62375c35b5bb43f32b6930db45e75ab3fc02",
+      "art/source/standard-runtime/remilia/": "7ae6896b33a3a1599cb4107431fa97c03c3841a6f56a440ace6a3c6caf38e0e9",
       "art/source/standard-runtime/remilia/textures/": "3dd1bd27123347136529206aadddd9bf1bb73aced3d1ebd16b87a44de266671d",
-      "src/main/resources/assets/mcyukkuri/yukkuri/": "136cedc884b410f3782b39bff982bbd37405b380e7e9d96bf0a353a888e985ef",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "cfc0d5160bf2916fefe1125b96baf50e67274c490f25e2207ca8e57e578b66c3",
+      "src/main/resources/assets/mcyukkuri/yukkuri/": "d4e42fe202325c506a3a3eff7accc6572538e4bd85d9a7725a4fb0709b52bd74",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "12b582acabb6d51e0553b8210aa8554d4af1311f4dab17801d71a6ec9a7fb3c1",
       "standards/yukkuri-library/ecology/body-wounds/": "f09b4d45568c0e160386f773c6a220554588e238ba505cb583b6c8534eead421"
     }
   },
@@ -64,7 +64,7 @@
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu.json": "1a93584d30d3896a0fb4cb41c4783ccf21f00ddd",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/face_library.json": "0bd381eb049f738bd0857404f573371097d9275c",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/living.json": "60a8b738140ff5d4ec3b5cfffb237ee0304840fe",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "0fb673627048eebef3157020d204cddecafe3100",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "dc930844df9cd9bbf2a5172d64c2d9a78decc0c0",
       "src/main/resources/assets/mcyukkuri/yukkuri_wounds/flandre.json": null,
       "src/main/resources/assets/mcyukkuri/yukkuri_wounds/house_marisa.json": null,
       "src/main/resources/assets/mcyukkuri/yukkuri_wounds/house_reimu.json": null,
@@ -75,15 +75,15 @@
   "listed": {},
   "producers": {
     "alice-appearance": "ed36eeba875979f5",
-    "predator-assets": "50ab2422e35fbf65",
+    "predator-assets": "d82f1cfa93a1639c",
     "rare-forms": "fe54e8a3cfe08fa5",
     "subspecies": "be52e4df724f9513"
   },
   "ledger": {
     "path": "art/props/body-wounds/provenance.json",
     "kind": "body_wounds",
-    "blob": "e190c32026db549ab17c9d5fcc552572551237f2",
-    "inputs_digest": "74827bf83eb1d4d3866396ae404af64c91d91c48e1561934556d1189152dc236",
-    "outputs_digest": "7edb53a07f45a0382725e3716620bf464f6e48ecf559c9a1e6d42e0b55c681f2"
+    "blob": "3e39981f2d986f3dca6300a490b132088a40ecb2",
+    "inputs_digest": "36490f9b02b1d66345601c2d2a70a36e1959c5ecd83caa77c1698b805d20c0d3",
+    "outputs_digest": "90ec81eb86d8dd60b5d4e9d7e5d7eb25400faf7e697151d6d7a695eefb0752c0"
   }
 }

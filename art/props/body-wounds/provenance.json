@@ -68,7 +68,7 @@
     "remilia": {
       "geometry_identifier": "remilia",
       "runtime_source": "src/main/resources/assets/mcyukkuri/yukkuri/remilia.json",
-      "source_sha256": "6234b6025850e0950a6a60db562461f4e82d5db0afa083a893452ef14c62cc5f",
+      "source_sha256": "6244f69be76fe1c850316a48090487ab0b6784765f894e11f23a09ceeed8be50",
       "bones": 265,
       "animations": [
         "idle",
@@ -92,14 +92,14 @@
       ],
       "texture": "textures/entity/remilia/<expression>.png",
       "output": "src/main/resources/assets/mcyukkuri/yukkuri_wounds/remilia.json.gz",
-      "output_sha256": "684df378087ff72da42399f7afde4cdd01e4ac395e31134d3cbff54f094b5484",
+      "output_sha256": "fce964f057ec4626308190fb707e6977cab8b70edc4d8259e26f52b5a3161db1",
       "skin_vertices": 72669,
       "total_vertices": 153951
     },
     "flandre": {
       "geometry_identifier": "flandre",
       "runtime_source": "src/main/resources/assets/mcyukkuri/yukkuri/flandre.json",
-      "source_sha256": "84375dd8252e197ee021f2d56e2d2da270043a2850710ee0bdc3af16291ba3e9",
+      "source_sha256": "68f5a4a7d2dce3fe4d3a83e5c0f5f1d183aaa07a263c475d24d04ac6656b29ed",
       "bones": 273,
       "animations": [
         "idle",
@@ -123,7 +123,7 @@
       ],
       "texture": "textures/entity/flandre/<expression>.png",
       "output": "src/main/resources/assets/mcyukkuri/yukkuri_wounds/flandre.json.gz",
-      "output_sha256": "6b572030e5ecc41ba7174b93893b2ca5be07ef6e348ac9351c24ccb010636fb6",
+      "output_sha256": "f526ffeffd94776e13448934af8faf142c17285789175e294febb3df0c0fc109",
       "skin_vertices": 72669,
       "total_vertices": 153951
     }

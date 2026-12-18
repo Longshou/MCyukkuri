@@ -121,8 +121,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     /** Leave margin below the predator-only follow range so a moving target is still reachable by each path search. */
     private static final double FLIGHT_PATH_SEGMENT = 24;
     private static final double PATROL_RADIUS = 60;
-    /** Prowl: spots within 8 blocks (the reach of one look around), walked at the pace of a walk to carcass, with a one second look at each. */
-    private static final int PROWL_RADIUS = 8, PROWL_LOOK = 20;
+    /** Prowl: spots within 8 blocks (the reach of one look around), walked at the pace of a walk to carcass, with a 2.2 s look_around scan at each. */
+    private static final int PROWL_RADIUS = 8, PROWL_LOOK = 44;
     private static final double PROWL_SPEED = .85;
     public enum Order { NATURAL, PEACEFUL, HUNT, RETURN }
     /** One attack run: climb above the target, stoop onto it, pull away, circle back (project design, after the Phantom's swoop). */
@@ -135,7 +135,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     /** Ticks a predator stays and eats after the kill, and stays settled after a combat kill (project design). */
     static final int EAT_PAUSE = 160;
     private static final int KILL_PAUSE = 100;
-    private static final int SWOOP_GAP = 40, CONTACT_HOLD = 5;
+    private static final int SWOOP_GAP = 40, CONTACT_HOLD = 2;
     /** Horizontal reach (blocks) inside which a hunter below its rest line still finishes a prey it has already wounded: the 6-block pull-away
      *  after a bite plus a wounded young's flight meanwhile (project design). Beyond it the exhaustion end applies. */
     private static final double FINISH_REACH = 12;
@@ -220,6 +220,9 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     /** Where a pursued prey was last made out when the pursuit ended with it alive (carried off, gone into cover, lost): the hunter searches there until {@code searchUntil}, then leaves away from {@code searchAway}. */
     private Vec3 searchSpot, searchAway;
     private long searchUntil;
+    /** Waypoints of an aerial prey-search orbit around {@code searchSpot} (WT-27). */
+    private List<Vec3> searchSweep = List.of();
+    private int searchIndex, searchLegTicks;
     /** Stoops since the last landed bite that pulled away without one; each one moves the next approach to the other side. */
     int missedStoops;
     private String restReason = "";
@@ -283,6 +286,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             case CLEAR_PAD -> Behaviors.PREDATOR_CLEAR_PAD;
             case BRANCH_HOP -> Behaviors.PREDATOR_PERCH;
             case FIRST_FLIGHT, BROOD_FLIGHT, DELIVER, VISIT_YOUNG, SEARCH_YOUNG -> Behaviors.PREDATOR_FLY;
+            case SEARCH_PREY -> Behaviors.PREDATOR_SEARCH;
+            case PROWL -> prowlPause > 0 ? Behaviors.WILD_LOOK_AROUND : Behaviors.ROAM;
             case CARRY_YOUNG -> animal.motorAction().equals(Grab.ID) ? Behaviors.CARRY_LIFT
                     : animal.predatorFlying() ? Behaviors.PREDATOR_RETURN : Behaviors.CAREGIVER;
             case GUARD_YOUNG -> animal.predatorFlying() ? Behaviors.PREDATOR_FLY : Behaviors.CAREGIVER;
@@ -319,6 +324,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         return switch (task) {
             case TAKEOFF, CHASE -> prey == null ? "" : huntStare();
             case DIVE -> huntStare();
+            case SEARCH_PREY -> huntStare();
+            case PROWL -> searchSpot != null ? huntStare() : "";
             case THREAT_DIVE -> bite;
             case SCAVENGE, EAT -> feedFace();
             // Landing to eat (a kill of its own hunt or a fight, carrion): the feeding face, whichever rest brought her down; a full
@@ -364,6 +371,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if (playClip != null) return playClip;
         if (biteTicks > 0) return "predator_bite";
         if (!animal.predatorFlying()) return null;
+        if (task == Task.SEARCH_PREY) return Behaviors.PREDATOR_SEARCH;
         // A nip's and a swat's passes come in level and low, flown, never the nose-down stoop of a kill.
         boolean level = play.levelPass();
         return task == Task.DIVE && !level || task == Task.THREAT_DIVE ? "predator_dive" : "predator_fly";
@@ -947,9 +955,13 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         task = Task.PROWL;
         return true;
     }
-    /** Walks the last-seen place and the ground just around it, leg by leg (see {@link #prowl}); the prowl's own look for prey is the ordinary sight, so cover and body size still decide who is found. */
+    /** Searches around the last-seen place: first circling aloft with {@code predator_search} while it has flight
+     *  stamina above its hunt line, then prowling on foot with {@code look_around} scans (WT-27). Ordinary sight
+     *  still decides who is found, so cover and body size stay real. */
     private boolean chooseSearch() {
-        if (searchSpot == null || !dryLanded()) return false;
+        if (searchSpot == null) return false;
+        if (beginAerialSearch()) return true;
+        if (!dryLanded()) return false;
         Vec3 leg = null;
         for (int tries = 0; tries < 6 && leg == null; tries++) {
             double reach = tries == 0 && animal.position().subtract(searchSpot).horizontalDistance() > 4 ? 0 : 3;
@@ -961,6 +973,55 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         destination = leg; prowlPause = 0;
         task = Task.PROWL;
         return true;
+    }
+    /** Starts a circling aerial scan around {@code searchSpot} when the hunter has stamina to stay aloft and scan. */
+    private boolean beginAerialSearch() {
+        if (searchSpot == null || !hungry() || order() == Order.RETURN || spent()
+                || level().getGameTime() >= searchUntil
+                || animal.life().energy() < huntEnergyLine()
+                || !animal.predatorFlying() && !hasAirExit()) return false;
+        double scanHeight = Math.clamp(clearHeight(searchSpot), 1.8, 2.8);
+        var points = new ArrayList<Vec3>();
+        for (var pt : PredatorFlight.searchOrbit(Floor.vec(searchSpot), Floor.vec(animal.position()), scanHeight)) {
+            Vec3 wp = Floor.point(pt);
+            double floor = flightFloor(wp);
+            if (wp.y < floor + 1.2) wp = new Vec3(wp.x, floor + 1.2, wp.z);
+            if (level().hasChunkAt(BlockPos.containing(wp)) && canFlyTo(BlockPos.containing(wp))) points.add(wp);
+        }
+        if (points.isEmpty()) return false;
+        searchSweep = points;
+        searchIndex = 0;
+        searchLegTicks = 0;
+        prey = null; food = null; corpse = null;
+        destination = points.getFirst();
+        task = Task.SEARCH_PREY;
+        GameplayLog.event(animal, "predator", "aerial search begun spot={} legs={} height={} energy={}",
+                searchSpot, points.size(), scanHeight, animal.life().energy());
+        return true;
+    }
+    /** Circles smoothly around {@code searchSpot} at low scanning height while playing {@code predator_search} and
+     *  checking ordinary sight for prey or fresh remains. */
+    private void searchPrey() {
+        if (expireSearch() != null || !hungry() || order() == Order.RETURN || spent()) { land(); return; }
+        if (animal.life().energy() < huntEnergyLine() || searchSweep.isEmpty()) { land(); return; }
+        if (ticks % 10 == 0 && (chooseCarrion() || chooseFeeding())) {
+            GameplayLog.event(animal, "predator", "aerial search found task={} prey={} nutrition={} energy={} elapsed={}",
+                    task, prey == null ? "none" : prey.getUUID(), animal.life().nutrition(), animal.life().energy(), ticks);
+            start();
+            return;
+        }
+        Motor.flyTurnLimit(animal);
+        Vec3 wp = searchSweep.get(searchIndex);
+        animal.getLookControl().setLookAt(searchSpot.x, searchSpot.y + .3, searchSpot.z, 30, 30);
+        fly(wp, .78, 16);
+        searchLegTicks++;
+        if (animal.position().subtract(wp).horizontalDistanceSqr() < 2.25 || searchLegTicks >= 80) {
+            searchIndex = (searchIndex + 1) % searchSweep.size();
+            searchLegTicks = 0;
+            destination = searchSweep.get(searchIndex);
+            GameplayLog.event(animal, "predator", "aerial search leg={} spot={} distance={} energy={}",
+                    searchIndex, searchSpot, animal.position().subtract(searchSpot).horizontalDistance(), animal.life().energy());
+        }
     }
     private boolean chooseProwl() {
         if (!hungry() || order() == Order.RETURN || !dryLanded() || spent() && animal.life().wantsRest()) return false;
@@ -1021,6 +1082,9 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         }
         if (prowlPause > 0) {
             SurfaceApproach.halt(animal);
+            if (prowlPause == PROWL_LOOK)
+                GameplayLog.limited(animal, "predator", "prowl_look", 40, "prowl scanning spot={} energy={}",
+                        animal.position(), animal.life().energy());
             if (--prowlPause == 0) stop();
             return;
         }
@@ -2215,7 +2279,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     }
     private void start() {
         if (task != Task.CLEAR_PAD) endPadPush();
-        if (task != Task.PROWL && task != Task.LAND) searchSpot = searchAway = null;
+        if (task != Task.PROWL && task != Task.LAND && task != Task.SEARCH_PREY) searchSpot = searchAway = null;
+        if (task != Task.SEARCH_PREY) { searchSweep = List.of(); searchIndex = 0; searchLegTicks = 0; }
         ticks = 0; pass = Pass.APPROACH; passTicks = 0; lastHit = -SWOOP_GAP; hits = 0; unseenTicks = 0; missedStoops = 0; madeOutPrey = null;
         play.reset();
         stoopHeading = null;
@@ -2865,6 +2930,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         }
         if (task == Task.PERCH) { perch(); return; }
         if (task == Task.PROWL) { prowl(); return; }
+        if (task == Task.SEARCH_PREY) { searchPrey(); return; }
         if (task == Task.WARN) { warnIntruder(); return; }
         if (task == Task.YIELD_TERRITORY) {
             if (!animal.onGround() || ticks >= screechTicks()) {
@@ -2971,6 +3037,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                                 .min(Comparator.comparingDouble(animal::distanceToSqr)).orElse(null)
                         : null;
                 if (kill != null) { corpse = kill; food = null; prey = null; task = Task.SCAVENGE; start(); }
+                else if (!killed && beginAerialSearch()) start();
                 else landAvoidingFoe();
                 return;
             }
@@ -3276,7 +3343,12 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 } else if (horizontal > 100 || stoop.stalled(passTicks, animal.position().distanceTo(contact), mouthReach())) {
                     withdraw("contact_missed", target, contact);
                     directFlight(animal.position().add(0, .8, 0), .85);
-                } else directFlight(contact, 1.6);
+                } else {
+                    // Aim past contact when close and clear so flightStep's braking envelope never stalls the dive in front of the prey (WT-27).
+                    Vec3 through = contact.add(stoopHeading.scale(1.6)).add(0, .35, 0);
+                    boolean carryThrough = animal.position().distanceToSqr(contact) < 9.0 && flightSweepClear(animal.position(), through);
+                    directFlight(carryThrough ? through : contact, 1.6);
+                }
             }
             case WITHDRAW -> {
                 if (play.watch(target)) return;
@@ -3438,6 +3510,9 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         refusedStands.clear();
         cancelNestSearch();
         mode(false, "stopped");
+        searchSweep = List.of();
+        searchIndex = 0;
+        searchLegTicks = 0;
         task = Task.NONE; prey = null; food = null; corpse = null; territoryTarget = null; destination = null; restTicks = pendingRest = 0; eatRemains = null;
         animal.getNavigation().stop(); animal.setPredatorFlying(false);
         cooldown = Math.max(cooldown, 20);

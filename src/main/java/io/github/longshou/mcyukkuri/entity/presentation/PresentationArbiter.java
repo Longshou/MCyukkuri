@@ -497,8 +497,8 @@ public final class PresentationArbiter {
             return from("state", water, ExpressionClips.sample(e.subspecies().assetId(), clip,
                     Math.max(0, e.level().getGameTime() - start) / 20f, waterFace));
         }
-        // The published emotion row and the last frame of a flight precede the drain, weakness and resting faces.
-        if (!source.equals(EMOTION_GOAL) && !source.equals("panic")) {
+        // The published emotion row, cover-hide peek cycle and the last frame of a flight precede the drain, weakness and resting faces.
+        if (!source.equals(EMOTION_GOAL) && !source.equals("panic") && !Behaviors.COVER_HIDE.equals(e.getBehaviorId())) {
             String rest = StateOverrides.face("rest");
             String mood = e.mind().face(rest);
             if (!mood.equals(rest) && !angerOnFlight(e, mood)) return comfort(e, from("mood", "", mood));
@@ -704,6 +704,11 @@ public final class PresentationArbiter {
                 publishOrdinary("state.family", motion, behavior, Actions.ORDINARY);
                 return;
             }
+        }
+        if (ParentCarry.hidingBesideParent(e)) {
+            publishOrdinary("state.cover_hide", motion,
+                    ParentCarry.hidingInCoverBesideParent(e) ? Behaviors.COVER_HIDE : Behaviors.THREAT_HIDE, Actions.ORDINARY);
+            return;
         }
         for (var candidate : running.candidates()) {
             String behavior = candidate.activity().get(); // At most once, in the final sorted order.

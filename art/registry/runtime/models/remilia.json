@@ -1,14 +1,14 @@
 {
   "selected_model": "standards/yukkuri-library/subspecies/predator/assembled/remilia/remilia.bbmodel",
-  "selected_model_sha256": "899c2fd88fc7b1d244daeaf0de9c8d6bd09b8c6639290c5387e5031335f24508",
+  "selected_model_sha256": "e087d0854ad02230c874d11c864a1f1bb79427abe360d578d1fb3ff71f83dd1d",
   "selected_rig": "standards/yukkuri-library/subspecies/predator/assembled/remilia/animation-rig.json",
-  "selected_rig_sha256": "35f31576bc9cde96a07f3d75c85431ad8fb6357333695af877b59d27a18942aa",
+  "selected_rig_sha256": "c359151df74a72994bc3de0650624ca34684c0059a6d740578c8b7f1b26804f4",
   "standard_motion_source": "standards/yukkuri-library/subspecies/predator/assembled/remilia/animation-rig.json",
-  "standard_motion_sha256": "35f31576bc9cde96a07f3d75c85431ad8fb6357333695af877b59d27a18942aa",
+  "standard_motion_sha256": "c359151df74a72994bc3de0650624ca34684c0059a6d740578c8b7f1b26804f4",
   "snapshot": "art/source/standard-runtime/remilia/remilia.bbmodel",
   "rig": "art/source/standard-runtime/remilia/animation-rig.json",
   "runtime": "src/main/resources/assets/mcyukkuri/yukkuri/remilia.json",
-  "runtime_sha256": "6234b6025850e0950a6a60db562461f4e82d5db0afa083a893452ef14c62cc5f",
+  "runtime_sha256": "6244f69be76fe1c850316a48090487ab0b6784765f894e11f23a09ceeed8be50",
   "geometry_identifier": "remilia",
   "bone_count": 265,
   "clips": [
@@ -33,6 +33,7 @@
   ],
   "behavior_clips": [
     "predator_fly",
+    "predator_search",
     "predator_flap",
     "predator_dive",
     "predator_land",

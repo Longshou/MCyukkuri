@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import io.github.longshou.mcyukkuri.body.MouthPlacement;
 import io.github.longshou.mcyukkuri.body.WoundSurface;
+import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
@@ -2110,7 +2111,9 @@ public final class ParentCarry {
         else carrier.getLookControl().setLookAt(watchAt.x, watchAt.y + 1, watchAt.z, 30, 30);
         if (!hidePlayed) {
             hidePlayed = true;
-            Performances.play(carrier, "fear.cower", Facts.of("narrate_hide"));
+            if (hidingInCover()) {
+                if (carrier.quiet()) carrier.speakCue("narrate_hide");
+            } else Performances.play(carrier, "fear.cower", Facts.of("narrate_hide"));
         }
     }
 
@@ -2119,6 +2122,39 @@ public final class ParentCarry {
 
     /** She lies low beside the young she set down ({@link #tickHide}): a fright pulse does not make her bolt. */
     public boolean lyingLow() { return leg == Leg.HIDE; }
+
+    /** She is lying low inside foliage cover (a chosen grass/fern refuge or her own current cover block). */
+    public boolean hidingInCover() {
+        return leg == Leg.HIDE && (refugeCover || PreyEyes.hides(carrier.level().getBlockState(carrier.blockPosition()), carrier));
+    }
+
+    /** Presentation activity of the bound flight goal: deep cover-hiding or open hiding when lying low, null on travel legs so walk/grab clips own them. */
+    public String flightActivity() {
+        return leg == Leg.HIDE ? (hidingInCover() ? Behaviors.COVER_HIDE : Behaviors.THREAT_HIDE) : null;
+    }
+
+    /** True while this young is lying low beside a parent in {@link Leg#HIDE} (presentation shows hiding motion instead of generic cower/idle). */
+    public static boolean hidingBesideParent(YukkuriEntity child) {
+        if (!(child.level() instanceof ServerLevel level) || child.family().adult() || !pickupFree(child)
+                || child.isOnFire() || child.hurtTime > 0) return false;
+        for (var id : child.family().caregiverIds())
+            if (id != null && level.getEntity(id) instanceof YukkuriEntity parent && parent.family().carry().hidingWith(child))
+                return true;
+        return false;
+    }
+
+    /** True while this young is hiding beside a parent in grass/fern cover (or stands in cover itself while lying low beside her). */
+    public static boolean hidingInCoverBesideParent(YukkuriEntity child) {
+        if (!(child.level() instanceof ServerLevel level) || child.family().adult() || !pickupFree(child)
+                || child.isOnFire() || child.hurtTime > 0) return false;
+        boolean selfCover = PreyEyes.hides(level.getBlockState(child.blockPosition()), child);
+        for (var id : child.family().caregiverIds())
+            if (id != null && level.getEntity(id) instanceof YukkuriEntity parent) {
+                var carry = parent.family().carry();
+                if (carry.hidingWith(child) && (carry.hidingInCover() || selfCover)) return true;
+            }
+        return false;
+    }
 
     private boolean standReached() { return walkTo != null && carrier.position().subtract(walkTo).horizontalDistance() <= .3; }
 
@@ -2146,9 +2182,11 @@ public final class ParentCarry {
             hidePlayed = false;
             // She stops bolting to lie low: the panic the run carried ends here (its run clip would play on a still body).
             carrier.setPanicTicks(0);
-            long covered = youngWithin(HIDE_REACH).stream().filter(kid -> PreyEyes.hides(carrier.level().getBlockState(kid.blockPosition()), kid)).count();
+            var hiddenYoung = youngWithin(HIDE_REACH);
+            for (var kid : hiddenYoung) kid.setPanicTicks(0);
+            long covered = hiddenYoung.stream().filter(kid -> PreyEyes.hides(carrier.level().getBlockState(kid.blockPosition()), kid)).count();
             GameplayLog.event(carrier, "family", "carry flight hide begun kind={} at={} danger={} reason={} young={} young_covered={}",
-                    refugeCover ? "cover" : "open", GameplayLog.at(carrier.position()), threat.getUUID(), how, youngWithin(HIDE_REACH).size(), covered);
+                    refugeCover ? "cover" : "open", GameplayLog.at(carrier.position()), threat.getUUID(), how, hiddenYoung.size(), covered);
             return;
         }
         end(how);

@@ -117,10 +117,10 @@ public final class PredatorPlayMove {
         return (int) Math.round(24 * Temperament.ramp(selfControl, 20, 85) + 10 * Temperament.ramp(friendliness, 20, 85));
     }
 
-    /** Readable hover-pause right in front of the prey before a light nip's peck begins, 10..16 ticks (0.5..0.8 s):
-     *  a more self-controlled hunter hangs grinning slightly longer before darting in. */
-    public static int nipHoverTicks(int selfControl) {
-        return 10 + (int) Math.round(6 * Temperament.ramp(selfControl, 20, 85));
+    /** How far ahead of the predicted nip spot the low swoop opens {@code predator_tease_nip} so the peck lands in
+     *  motion without stalling face-to-face in front of the prey (clamped to a real glide-in window, WT-27). */
+    public static double nipLeadDistance(double flightPace, int nipTicks) {
+        return Math.clamp(flightPace * nipTicks * .95 + .35, 1.0, 2.2);
     }
 
     /** The low escort height a nip comes in at over the prey's own ground, 1.5..2.2 blocks (project design: low and

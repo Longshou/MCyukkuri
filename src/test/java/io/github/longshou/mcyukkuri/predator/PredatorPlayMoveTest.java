@@ -170,13 +170,15 @@ class PredatorPlayMoveTest {
         assertTrue(nipWatchExtra(50, 85) > nipWatchExtra(50, 20));
     }
 
-    /** The pre-peck hover pause stays in 10..16 ticks (0.5..0.8 s) and lengthens with self-control. */
-    @Test void theNipHoverPauseStaysInItsBandAndGrowsWithPatience() {
-        for (int selfControl = 0; selfControl <= 100; selfControl += 10) {
-            int ticks = nipHoverTicks(selfControl);
-            assertTrue(ticks >= 10 && ticks <= 16, "hover pause " + ticks + " outside 10..16");
-        }
-        assertTrue(nipHoverTicks(85) > nipHoverTicks(20));
+    /** The nip windup lead tracks flight pace and stays within the real glide-in window (WT-27, no dead-stop hover). */
+    @Test void theNipLeadDistanceTracksPaceAndStaysInBounds() {
+        double slow = nipLeadDistance(.15, 6);
+        double fast = nipLeadDistance(.28, 6);
+        assertTrue(fast > slow, "faster swoop starts windup further out");
+        assertTrue(slow >= 1.0 && slow <= 2.2);
+        assertTrue(fast >= 1.0 && fast <= 2.2);
+        assertEquals(1.0, nipLeadDistance(.05, 6), 1e-9);
+        assertEquals(2.2, nipLeadDistance(.50, 6), 1e-9);
     }
 
     /** The nip comes in low (1.5..2.2 blocks over the prey's ground), always under the hunting stoop's own climb. */
