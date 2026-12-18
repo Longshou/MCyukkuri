@@ -51,7 +51,7 @@ final class TakeSeat implements Intent {
         var target = places.getFirst();
         // The chosen place is read from this body's own footprint and yaw, so every short walk (which turns it) nudges it by about a
         // search cell: within two cells of the place is already seated, or a child that arrived would be sent on again and again.
-        if (at.distanceTo(target.local()) <= SEATED_WITHIN) return null;
+        if (at.subtract(target.local()).horizontalDistance() <= SEATED_WITHIN) return null;
         if (ability.walkSpeed() > 0 && !hat.walkRoute(body, target.local(), true).isEmpty())
             return new TakeSeat(body, hat, target, new Walk(hat, target.local()));
         if (ability.hopReach() <= 0) return null;
@@ -74,7 +74,7 @@ final class TakeSeat implements Intent {
     /** The child reaches its chosen spot by its own movement. */
     @Override public boolean satisfied() {
         if (body.getVehicle() != hat || body.motor().current() instanceof Hop) return false;
-        return hat.settled(body) && hat.riders().local(body.getUUID()).distanceTo(target.local()) * hat.unit() <= .02;
+        return hat.settled(body) && hat.riders().local(body.getUUID()).subtract(target.local()).horizontalDistance() * hat.unit() <= .02;
     }
     @Override public List<Method> methods() {
         return List.of(Plan.of(id(), () -> body.getVehicle() != hat ? null : List.of(() -> new Step.Do(move))));

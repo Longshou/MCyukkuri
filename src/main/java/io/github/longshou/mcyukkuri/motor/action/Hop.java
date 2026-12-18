@@ -613,7 +613,7 @@ public final class Hop implements Action {
                 var entry = seatHost.restEntry(body);
                 if (entry == null) return Outcome.of(Reason.NO_ROOM, 0, "entry_place_lost");
                 if (!Floor.advance(seatHost, body, entry.local())) return Outcome.of(Reason.NO_ROOM, 0, "entry_place_blocked");
-                double left = seatHost.riders().local(body.getUUID()).distanceTo(entry.local()) * seatHost.frame().unit();
+                double left = seatHost.riders().local(body.getUUID()).subtract(entry.local()).horizontalDistance() * seatHost.frame().unit();
                 return left > SurfaceApproach.ARRIVAL ? new Running(left, TravelMode.CONSUMED) : seatFromEntry(body);
             }
             if (runUp != null) {

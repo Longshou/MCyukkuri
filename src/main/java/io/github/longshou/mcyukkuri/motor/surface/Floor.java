@@ -168,7 +168,7 @@ public final class Floor {
     /** A short supported floor move that preserves the body's facing. */
     public static boolean advance(SurfaceHost host, YukkuriEntity body, Vec3 target) {
         var spot = host.riders().spot(body.getUUID());
-        var delta = target.subtract(spot.local());
+        var delta = target.subtract(spot.local()).multiply(1, 0, 1);
         double distance = delta.length();
         if (distance == 0) return true;
         var next = spot.local().add(delta.scale(Math.min(distance, BodyAbility.of(body).walkSpeed() / host.frame().unit()) / distance));

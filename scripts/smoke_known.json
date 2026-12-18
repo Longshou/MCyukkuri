@@ -19,15 +19,6 @@
       "unverified": true
     },
     {
-      "id": "6",
-      "scene": "birth_hat_own",
-      "signature": "\\bLOOP=fail\\b",
-      "check": "LOOP",
-      "todo": "birth_hat_own：出生前母亲反复 hop 到船舱同一休息位约 21 次、位置不变（LOOP 失败，t=7931-8031，原因未查；结果 colab-20261207-234944-c686、colab-20261207-140814-e9c1）。",
-      "since": null,
-      "unverified": false
-    },
-    {
       "id": "7",
       "scene": "custody_death",
       "signature": "\\bLAG=fail\\b",
