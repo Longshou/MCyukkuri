@@ -30,7 +30,10 @@ public final class FamilyFeedingContact {
     private FamilyFeedingContact() {}
 
     public static boolean atCanopyRim(YukkuriView caregiver, YukkuriView child) {
-        return caregiver.getVariant().isPredator() && child.level().getBlockState(child.blockPosition()).is(ModBlocks.PREDATOR_NEST.get());
+        return caregiver.getVariant().isPredator()
+                && child.level().getBlockState(child.blockPosition()).is(ModBlocks.PREDATOR_NEST.get())
+                && !(caregiver.level().getBlockState(caregiver.blockPosition()).is(ModBlocks.PREDATOR_NEST.get())
+                        && Math.abs(caregiver.getY() - child.getY()) <= SurfaceApproach.ARRIVAL);
     }
 
     static double rimSpacing(YukkuriView caregiver, YukkuriView child) {

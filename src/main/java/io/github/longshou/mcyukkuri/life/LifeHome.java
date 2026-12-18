@@ -104,8 +104,8 @@ final class LifeHome {
         }
         var state = o.level().getBlockState(nest);
         if (state.getBlock() instanceof LargeNestBlock) {
-            var origin = LargeNestBlock.origin(state, nest);
-            return NestDoorway.openPerimeter2x2(origin, pos -> o.level().hasChunkAt(pos) && groundStand(pos)
+            var northWest = LargeNestBlock.northWest(state, nest);
+            return NestDoorway.openPerimeter2x2(northWest, pos -> o.level().hasChunkAt(pos) && groundStand(pos)
                     && covered(pos) && SurfaceApproach.supported(o.entity(), Vec3.atBottomCenterOf(pos)));
         }
         // Wide soft burrow bedding: find a real covered approach beyond that edge; never ignore its collision.

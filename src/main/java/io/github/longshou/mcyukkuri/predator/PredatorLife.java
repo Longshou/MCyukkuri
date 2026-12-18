@@ -1911,8 +1911,10 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if (offered != null && (!touchesPoint(mouth, MouthPlacement.outward(animal), contactPoint(mouth, box))
                 || box.deflate(.001).intersects(animal.getBoundingBox()))
                 || !level().getEntities(animal,box.deflate(.001), e -> e instanceof LivingEntity || e instanceof RemainsEntity).isEmpty()) return false;
-        return animal.component(YukkuriComponents.MOUTH).handOne(Purpose.CARE,
-                stack -> RemainsEntity.place(level(),at,animal.getYRot(),stack,true));
+        boolean released = animal.component(YukkuriComponents.MOUTH).handOne(Purpose.CARE,
+                stack -> RemainsEntity.place(level(), at, animal.getYRot(), stack, true));
+        if (released) { refusedDrops.clear(); activeDrop = null; dropTicks = 0; }
+        return released;
     }
 
     private boolean canReleaseFrom(Vec3 feet, Vec3 at, float width, float height, Vec3 mouthOffset) {
@@ -2579,7 +2581,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                     destination = null;
                     nextLandingSearch = 0;
                 }
-                if (task == Task.FOUND || ticks > 60) flightBlocked();
+                if (task == Task.FOUND || (task == Task.DELIVER ? dropTicks > 40 : ticks > 60)) flightBlocked();
             }
         }
     }
@@ -2597,6 +2599,12 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 firstFlightLeg++;
                 firstFlightLegTicks = 0;
             } else stop();
+        }
+        else if (task == Task.DELIVER && activeDrop != null) {
+            refusedDrops.add(activeDrop);
+            activeDrop = null;
+            dropTicks = 0;
+            animal.getNavigation().stop();
         }
         // A pursuit keeps its pass: a leg the flight cannot route (a climb point inside the canopy, a pull-away behind
         // leaves) changes the stoop, and only the pass limits, the lost-prey clock or its rest line end the hunt.
@@ -2789,9 +2797,6 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             visiting = null;
             landingStand = null;
             refusedStands.clear();
-        refusedDrops.clear();
-        activeDrop = null;
-        dropTicks = 0;
             nextLandingSearch = 0; landingSearchRadius = avoid == null ? 8 : 24; landingAvoid = avoid; landingAvoidPad = avoidPad;
             animal.getNavigation().stop();
             if (animal.predatorFlying() && !dryLanded()) directFlight(animal.position().add(0, .8, 0), .85);
@@ -3644,9 +3649,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         landingAvoid = null;
         landingAvoidPad = null;
         refusedStands.clear();
-        refusedDrops.clear();
-        activeDrop = null;
-        dropTicks = 0;
+        if (!carryingPrey()) { refusedDrops.clear(); activeDrop = null; dropTicks = 0; }
         cancelNestSearch();
         mode(false, "stopped");
         searchSweep = List.of();

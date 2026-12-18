@@ -301,30 +301,40 @@ public final class CareApproach {
         if (kind == Kind.FEED && owner.getVariant().isPredator() && child.childhood().nestling()) {
             var pad = child.childhood().padUnderfoot();
             if (pad != null) {
+                var padState = child.level().getBlockState(pad);
+                var northWest = padState.getBlock() instanceof LargeNestBlock ? LargeNestBlock.northWest(padState, pad) : pad;
+                var centre = LargeNestBlock.centreOf(northWest);
+                double padTop = padState.getCollisionShape(child.level(), pad).max(Direction.Axis.Y);
+                var sides = new ArrayList<Direction>(4);
+                var ownerSide = Direction.getNearest(owner.getX() - centre.x, 0, owner.getZ() - centre.z);
+                if (ownerSide.getAxis().isHorizontal()) sides.add(ownerSide);
                 var entrance = owner.life().homeEntrance(pad);
-                if (entrance == null) return null;
-                var centre = LargeNestBlock.centreOf(pad);
-                var outward = entrance.subtract(centre).multiply(1,0,1).normalize();
-                var side = new Vec3(-outward.z,0,outward.x);
-                for (var meeting : CanopyMeeting.candidates(owner.getBbWidth(), SurfaceApproach.supportRadius(owner),
-                        SurfaceApproach.supportRadius(child), FamilyFeedingContact.rimSpacing(owner,child),
-                        SurfaceApproach.ARRIVAL, owner.position().subtract(centre).dot(side), child.position().subtract(centre).dot(side))) {
-                    var row = centre.add(side.scale(meeting.side()));
-                    var parentFeet = row.add(outward.scale(meeting.parent()));
-                    var childFeet = row.add(outward.scale(meeting.child())).add(0,
-                            child.level().getBlockState(pad).getCollisionShape(child.level(),pad).max(Direction.Axis.Y),0);
-                    if (rejected.stream().anyMatch(at -> at.distanceTo(parentFeet) <= SurfaceApproach.ARRIVAL)
-                            || !SurfaceApproach.supported(owner,parentFeet) || !SurfaceApproach.supported(child,childFeet)
-                            || !FamilyFeedingContact.standFits(owner,parentFeet,child,childFeet)) continue;
-                    // The chick walks first while the adult holds the shelf. Then the adult closes the remaining gap.
-                    var childBox = child.getBoundingBox().move(childFeet.subtract(child.position()));
-                    if ((SurfaceApproach.at(child,childFeet) || Double.isFinite(SurfaceApproach.routeLength(child,childFeet,owner.getBoundingBox())))
-                            && (SurfaceApproach.at(owner,parentFeet) || Double.isFinite(SurfaceApproach.routeLength(owner,parentFeet,childBox)))) {
-                        GameplayLog.event(owner,"care","rim meeting child={} parentStand={} childStand={}",child.getUUID(),parentFeet,childFeet);
-                        return new Places(childFeet,parentFeet);
+                if (entrance != null) {
+                    var entranceSide = Direction.getNearest(entrance.x - centre.x, 0, entrance.z - centre.z);
+                    if (entranceSide.getAxis().isHorizontal() && !sides.contains(entranceSide)) sides.add(entranceSide);
+                }
+                for (var dir : Direction.Plane.HORIZONTAL) if (!sides.contains(dir)) sides.add(dir);
+                for (var dir : sides) {
+                    var outward = new Vec3(dir.getStepX(), 0, dir.getStepZ());
+                    var side = new Vec3(-outward.z, 0, outward.x);
+                    for (var meeting : CanopyMeeting.candidates(owner.getBbWidth(), SurfaceApproach.supportRadius(owner),
+                            SurfaceApproach.supportRadius(child), FamilyFeedingContact.rimSpacing(owner, child),
+                            SurfaceApproach.ARRIVAL, owner.position().subtract(centre).dot(side), child.position().subtract(centre).dot(side))) {
+                        var row = centre.add(side.scale(meeting.side()));
+                        var parentFeet = row.add(outward.scale(meeting.parent()));
+                        var childFeet = row.add(outward.scale(meeting.child())).add(0, padTop, 0);
+                        if (rejected.stream().anyMatch(at -> at.distanceTo(parentFeet) <= SurfaceApproach.ARRIVAL)
+                                || !SurfaceApproach.supported(owner, parentFeet) || !SurfaceApproach.supported(child, childFeet)
+                                || !FamilyFeedingContact.standFits(owner, parentFeet, child, childFeet)) continue;
+                        // The chick walks first while the adult holds the shelf. Then the adult closes the remaining gap.
+                        var childBox = child.getBoundingBox().move(childFeet.subtract(child.position()));
+                        if ((SurfaceApproach.at(child, childFeet) || Double.isFinite(SurfaceApproach.routeLength(child, childFeet, owner.getBoundingBox())))
+                                && (SurfaceApproach.at(owner, parentFeet) || Double.isFinite(SurfaceApproach.routeLength(owner, parentFeet, childBox)))) {
+                            GameplayLog.event(owner, "care", "rim meeting child={} parentStand={} childStand={}", child.getUUID(), parentFeet, childFeet);
+                            return new Places(childFeet, parentFeet);
+                        }
                     }
                 }
-                return null;
             }
         }
         // Prefer the child's current safe position. Relocate by walking only when no parent can stand beside it.
