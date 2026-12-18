@@ -74,22 +74,15 @@ final class HomeWatch {
         return family.absence().overdue(awaited) ? "kin_overdue" : "kin_returned";
     }
 
-    /** Eligibility for other goals to read without taking a duty or setting up patrol stations. */
-    boolean due() {
-        var e = body();
-        if (e.duty().holds(Kind.WATCH)) return active();
-        return e.duty().mayTake(Kind.WATCH) && e.hurtTime == 0 && !BehaviorContinuity.emergency(e)
-                && endReason(awaited()) == null;
-    }
-
     boolean start() {
         var e = body();
         if (e.duty().holds(Kind.WATCH)) {
             finishIfDue();
             return active();
         }
-        if (!due()) return false;
+        if (!e.duty().mayTake(Kind.WATCH) || e.hurtTime > 0 || BehaviorContinuity.emergency(e)) return false;
         var awaited = awaited();
+        if (awaited == null || endReason(awaited) != null) return false;
         var p = e.life().personality();
         // A body that left the watch hungry waits for its meal to settle before taking it up again.
         if (e.life().nutrition() >= FamilyDutyMath.hungerBreak(p.selfControl()) + 15) hungry = false;

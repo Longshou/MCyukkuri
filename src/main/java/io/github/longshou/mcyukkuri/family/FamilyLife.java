@@ -1700,8 +1700,6 @@ public final class FamilyLife {
                 && entity.life().mealTicks()==0 && !awaitingLanding;
     }
 
-    /** Basic goals check the duty before their selector priority can keep FamilyGoal from starting. */
-    public boolean homeWatchDue() { return watch.due(); }
     public boolean claimHomeWatch() { return watch.start(); }
 
     private boolean owesFamilyDuty() { return entity.duty().holds(Kind.WATCH) || entity.duty().holds(Kind.SEARCH); }

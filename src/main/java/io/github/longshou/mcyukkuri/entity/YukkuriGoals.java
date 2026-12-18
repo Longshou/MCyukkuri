@@ -298,8 +298,9 @@ final class YukkuriGoals {
     }
 
     private boolean basicFree(boolean continuing) {
+        // The family goal takes WATCH only after finding a usable station.
         return !owner.family().glassSearchDue() && (continuing || !owner.duty().claimed()
-                && !owner.family().homeWatchDue() && !owner.family().stockedChildMealDue());
+                && !owner.family().stockedChildMealDue());
     }
 
     private abstract class LandExecutor extends DriveGoal {
@@ -589,6 +590,7 @@ final class YukkuriGoals {
         @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) { return owner.social().beginPeer(offer.desire()); }
         @Override public boolean stillValid() { return owner.social().peerTask() && owner.social().canContinue(); }
         @Override public Commitment commitment() { return owner.social().greeting() ? Commitment.HARD : Commitment.NONE; }
+        @Override protected boolean interruptible() { return !owner.social().greeting() || BehaviorContinuity.emergency(owner); }
         @Override public Step advance() { return owner.social().stepPeer(); }
         @Override public void end(String reason) { owner.social().endFromGoal(); }
     }

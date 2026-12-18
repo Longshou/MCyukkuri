@@ -142,6 +142,7 @@ public final class Kindness {
                 || Bonds.careKin(giver, target)
                 || target.family().isActiveFoster(giver) || giver.family().isActiveFoster(target)
                 || !giver.hasLineOfSight(target) || !allowEncounter && !Senses.sees(giver, target)) return false;
+        if (target.fighting() || target.groupInteraction().active() || target.groupInteraction().defense().active()) return false;
         UUID owner = giver.pet().owner();
         return giver.status().identity() == Identity.PET
                 ? owner != null && owner.equals(target.pet().owner()) : target.status().identity().free();

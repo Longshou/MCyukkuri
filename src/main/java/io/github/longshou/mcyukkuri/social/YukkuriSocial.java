@@ -253,7 +253,7 @@ public final class YukkuriSocial implements MotorOwner {
         GameplayLog.event(entity, "quarrel", "owner verdict={} peer={} delay={} selfControl={} friendliness={}", how, peerId, delay,
                 p.selfControl(), p.friendliness());
     }
-    /** An owed apology whose time has come and whose peer is in reach; it may start even in low spirits (see SocialGoal). */
+    /** An owed apology whose time has come and whose peer is in reach; it may start even in low spirits. */
     public boolean apologyDue() { return apologyPeer != null && task == Task.NONE && apologyTarget() != null; }
     private YukkuriEntity apologyTarget() {
         if (apologyPeer == null) return null;
@@ -481,8 +481,10 @@ public final class YukkuriSocial implements MotorOwner {
                     peer.getUUID(), entity.distanceTo(peer));
             return true;
         }
+        // One approach per incident. Spend it on the surviving tick even if contact is lost on the way.
         switch (why) {
             case "apology" -> {
+                apologyPeer = null;
                 contactWaits.remove(peer.getUUID());
                 GameplayLog.event(entity, "quarrel", "apology to={} affinity={}", peer.getUUID(), personality().trust(peer.getUUID()));
             }
@@ -490,8 +492,11 @@ public final class YukkuriSocial implements MotorOwner {
                 crowdPeer = null;
                 GameplayLog.event(entity, "jealous", "attended={} step=approach distance={}", peer.getUUID(), entity.distanceTo(peer));
             }
-            case "reconcile" -> GameplayLog.event(entity, "social", "reconcile approach peer={} affinity={}", peer.getUUID(),
-                    personality().trust(peer.getUUID()));
+            case "reconcile" -> {
+                quarrelPeer = null;
+                GameplayLog.event(entity, "social", "reconcile approach peer={} affinity={}", peer.getUUID(),
+                        personality().trust(peer.getUUID()));
+            }
             case "morning" -> morningPending = false;
             case "greet" -> entity.life().deferSocial(240 - personality().attachment());
         }
@@ -922,10 +927,6 @@ public final class YukkuriSocial implements MotorOwner {
                     }
                     String why = greetReason(peer, relations);
                     if (why != null) {
-                        if (reconcile) {
-                            if (peer.getUUID().equals(quarrelPeer)) quarrelPeer = null;
-                            if (peer.getUUID().equals(apologyPeer)) apologyPeer = null;
-                        }
                         startGreeting(peer, why);
                         duration = elapsed + ANSWER_BASE + ANSWER_SPREAD + ANSWER_HOLD;
                         if (!reconcile) relations.relate(entity.getUUID(), peer.getUUID(), 2);
@@ -946,6 +947,7 @@ public final class YukkuriSocial implements MotorOwner {
         }
     }
     private boolean holdingPeerGreeting() {
+        if (task == Task.ANSWER) return greeted && greeting();
         if (task != Task.PEER || !greeted || retreat || !(target instanceof YukkuriEntity peer)) return false;
         var answer = peer.social();
         return greeting() || answer.task == Task.ANSWER && answer.target == entity && answer.answerDelay > 0 && answer.answerOpen();
