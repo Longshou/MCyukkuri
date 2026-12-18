@@ -52,14 +52,6 @@
       "unverified": false
     },
     {
-      "id": "14",
-      "scene": "den_lead_away",
-      "signature": "missing /.*lead away taunt",
-      "todo": "den_lead_away：主线偶发失败（12-08 约 2/3 通过，失败局缺 lead away taunt 台词行，原因未查）。",
-      "since": null,
-      "unverified": true
-    },
-    {
       "id": "18",
       "scene": "greet_close",
       "signature": "missing /.*greet",
@@ -87,14 +79,6 @@
       "scene": "park_wait_switch",
       "signature": "(?:wait_impatient did not switch to and complete another free facility after wait_give_up|missing /uuid=3b4f4afd-d8d8-6bbe-7e35-1e7e10fa1f8a \\[\\^\\\\n\\]\\*facility session ended kind=)",
       "todo": "park_wait_switch：wait_watch 显示 happy 而不是 sparkle 已修：sparkle 的 rise 台阶（T2，`fit enforced reason=rise enforced=happy face=sparkle`）现在在拍子日志里记为 held_by=rise，验期望改为核对拍子自己声明的脸；989c10db3 3/3。本条的签名改为剩下的既有偶发：等不及后有时去玩了空出来的蹦床而不是另一个空游具（缺 `facility session ended kind=SLIDE|CERAMIC`、`did not switch to and complete another free facility`），12-10 末轮 2/3，原因未查。",
-      "since": null,
-      "unverified": true
-    },
-    {
-      "id": "22",
-      "scene": "carrion",
-      "signature": "missing /.*started mode=AVOID",
-      "todo": "carrion：冷淡同胞的尸臭 AVOID 没触发、route=none（主线 1/2）。",
       "since": null,
       "unverified": true
     },
