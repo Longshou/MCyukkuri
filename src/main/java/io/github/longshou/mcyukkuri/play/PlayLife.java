@@ -43,6 +43,8 @@ public final class PlayLife {
     private static final int MAX_REMEMBERED_GIVEUPS = 16;
     /** Sulk window after giving up a wait before a now-free stray station may be retaken if no other station is in local scan. */
     private static final int GIVE_UP_HOLD_TICKS = 200;
+    /** Brief beat hold after wait_give_up so its face/line settles visibly before switching directly to another free station. */
+    private static final int WAIT_SWITCH_HOLD_TICKS = 20;
     /** A body that lost a station contest plays nowhere for this long: half the 600-tick session cap, so the winner is well into its first round. */
     private static final int LOSS_COOLDOWN = 300;
     /** Approach stall budget (~1.25 s) before giving up and switching to another facility; interior safety bound (~2.5 s). */
@@ -72,7 +74,7 @@ public final class PlayLife {
     private int cooldown, scanWait, elapsed, waypoint, entryAt, interiorAt, bounces, rounds, stalled;
     /** Route index of the owner-side exit aside (-1 when the route has none); it is a suggested spot, not a strict target. */
     private int asideAt = -1;
-    private int waitTicks, waitLimit, waitElapsed, lastWaitElapsed;
+    private int waitTicks, waitLimit, waitElapsed, lastWaitElapsed, waitSwitchTicks;
     /** A tub session: the route index of the seat (-1 elsewhere), the ticks soaked there and the state at the start of the soak. */
     private int soakAt = -1, soakTicks;
     private float soakHealth, soakUnease;
@@ -149,7 +151,7 @@ public final class PlayLife {
     }
 
     public String activityFace() {
-        return waiting() && waitWatching ? waitWatchFace() : "";
+        return waiting() && waitWatching && waitSwitchTicks == 0 ? waitWatchFace() : "";
     }
 
     /** The face of the watch at a facility's queue: a body this bored looks eager, the rest only stare. */
@@ -267,7 +269,14 @@ public final class PlayLife {
         if (entity.dailyLife().active() || entity.social().active()) return false;
         // Strays leave playgrounds at night (a wounded body still uses a tub at any hour).
         boolean day = entity.level().isDay();
-        var center = entity.blockPosition();
+        var candidates = scanLocal(entity.blockPosition(), day);
+        // A distant win stays the first choice of the ordinary playground walk. Admit it once the local scan reaches it.
+        var won = wonStation();
+        if (day && won != null && !candidates.contains(won)) return false;
+        return chooseAndStart(candidates);
+    }
+
+    private List<PlayBlockEntity> scanLocal(BlockPos center, boolean day) {
         var candidates = new ArrayList<PlayBlockEntity>();
         for (var pos : BlockPos.betweenClosed(center.offset(-8, -1, -8), center.offset(8, 1, 8))) {
             if (!entity.level().hasChunkAt(pos)) continue;
@@ -276,10 +285,19 @@ public final class PlayLife {
                 candidates.add(found);
             }
         }
-        // A distant win stays the first choice of the ordinary playground walk. Admit it once the local scan reaches it.
-        var won = wonStation();
-        if (day && won != null && !candidates.contains(won)) return false;
-        return chooseAndStart(candidates);
+        return candidates;
+    }
+
+    /** Immediately switch to another free playground station after giving up a wait, keeping PlaygroundGoal unbroken. */
+    private void switchAfterGiveUp(BlockPos from) {
+        if (!PlayWant.bodyReady(entity, true, false) || entity.inert()) return;
+        if (entity.outing().onOuting()) {
+            chooseFromPark(entity.outing().parkFacilities());
+            return;
+        }
+        boolean day = entity.level().isDay();
+        if (chooseAndStart(scanLocal(entity.blockPosition(), day))) return;
+        if (!from.equals(entity.blockPosition())) chooseAndStart(scanLocal(from, day));
     }
 
     /** Outing entry point: chooses among all facilities scanned by the owner at the park stand. */
@@ -433,6 +451,7 @@ public final class PlayLife {
         waitImpatient = waitImpatientRefused = false;
         waitElapsed = 0;
         lastWaitElapsed = -1;
+        waitSwitchTicks = 0;
         GameplayLog.limited(entity, "play", "wait_start:" + target.kind(), 600,
                 "facility wait started kind={} at={} budget={} boredom={}",
                 target.kind(), target.getBlockPos(), waitLimit, entity.dailyLife().boredom());
@@ -490,6 +509,13 @@ public final class PlayLife {
         }
         if (!waitValid()) { stopWait("interrupted"); return; }
         waitElapsed++;
+        if (waitSwitchTicks > 0) {
+            if (--waitSwitchTicks > 0 || pendingBeat != null && entity.level().getGameTime() - pendingBeat.at() < BEAT_WAIT) return;
+            var from = waitingFor.getBlockPos();
+            stopWait("patience");
+            switchAfterGiveUp(from);
+            return;
+        }
         if (!waitingFor.occupiedByOther(entity)) {
             var target = waitingFor;
             stopWait("free");
@@ -500,8 +526,10 @@ public final class PlayLife {
         if (dist > .35) {
             var result = SurfaceApproach.walkResult(entity, waitStand, null, 1.0);
             if (result == SurfaceApproach.Result.BLOCKED) {
-                rememberGiveUp(waitingFor.getBlockPos(), GIVE_UP_HOLD_TICKS);
+                var from = waitingFor.getBlockPos();
+                rememberGiveUp(from, GIVE_UP_HOLD_TICKS);
                 stopWait("blocked");
+                switchAfterGiveUp(from);
                 return;
             }
             return;
@@ -509,8 +537,10 @@ public final class PlayLife {
         if (!waitWatching && !clearOfOthers(waitStand)) {
             Vec3 alt = findWaitStand(waitingFor);
             if (alt != null) { waitStand = alt; return; }
-            rememberGiveUp(waitingFor.getBlockPos(), GIVE_UP_HOLD_TICKS);
+            var from = waitingFor.getBlockPos();
+            rememberGiveUp(from, GIVE_UP_HOLD_TICKS);
             stopWait("blocked");
+            switchAfterGiveUp(from);
             return;
         }
         SurfaceApproach.stopWalking(entity);
@@ -533,7 +563,7 @@ public final class PlayLife {
             }
             emitBeat("wait_give_up", patient < Temperament.LOW35 ? "hmph" : "dull", "mood_bad", FaceRules.Tier.MEDIUM, waitingFor.kind());
             rememberGiveUp(waitingFor.getBlockPos(), GIVE_UP_HOLD_TICKS);
-            stopWait("patience");
+            waitSwitchTicks = WAIT_SWITCH_HOLD_TICKS;
         } else if (!waitImpatient && waitTicks >= WaitImpatience.triggerTick(entity, waitLimit)) {
             // A refusal (a longer hold, a bound clip) does not consume the beat: it is retried each tick until the hold ends.
             var beat = WaitImpatience.perform(entity);
@@ -567,7 +597,7 @@ public final class PlayLife {
                     "facility wait ended kind={} reason={} at={} waited={}/{} boredom={}",
                     waitingFor.kind(), reason, waitingFor.getBlockPos(), waitTicks, waitLimit, entity.dailyLife().boredom());
         }
-        waitingFor = null; waitStand = null; waitTicks = waitLimit = waitElapsed = 0; lastWaitElapsed = -1;
+        waitingFor = null; waitStand = null; waitTicks = waitLimit = waitElapsed = waitSwitchTicks = 0; lastWaitElapsed = -1;
         waitWatching = waitFaced = waitImpatient = waitImpatientRefused = false;
         SurfaceApproach.stopWalking(entity);
     }
