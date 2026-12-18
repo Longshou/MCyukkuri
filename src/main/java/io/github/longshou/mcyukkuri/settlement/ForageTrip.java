@@ -212,6 +212,7 @@ public final class ForageTrip extends Goal {
         return time < 11500 && !level.isRaining() && !level.isThundering();
     }
     private boolean recoveringNeeds;
+    private boolean clearingDoor;
     private boolean urgent() {
         return entity.life().nutrition() < 15 || entity.life().energy() < 15 || entity.isOnFire()
                 || entity.isInWaterOrBubble() || entity.life().wetness() > 40;
@@ -438,6 +439,7 @@ public final class ForageTrip extends Goal {
         GameplayLog.limited(entity,"forage","active",200,"goal active phase={} reason={} carried={} elapsed={} pace={}", () -> new Object[]{phase,reason,load().getCount(),away(),pace});
     }
     @Override public void stop() {
+        if (clearingDoor) { entity.habitat().doorway().stop(); clearingDoor = false; }
         SearchBudget.cancel(level(),entity,Purpose.FORAGE_TRIP,0);
         plants.stop(); contact.reset(); entity.getNavigation().stop();
         // A trip is not cancelled by an interruption; it lapses only through its own deadline (see tick).
@@ -460,6 +462,7 @@ public final class ForageTrip extends Goal {
         storeAim = null;
         if (ok) lastTrip = level().getGameTime();
         else lastTrip = level().getGameTime() - STOCK_INTERVAL / 2;
+        if (clearingDoor) { entity.habitat().doorway().stop(); clearingDoor = false; }
         phase = Phase.NONE; ticks = 0; dest = null; plants.stop(); contact.reset();
     }
     private static final Set<String> FAILED = Set.of("barren", "late", "no_route", "stuck", "stuck_home", "no_route_home", "lapsed");
@@ -506,6 +509,10 @@ public final class ForageTrip extends Goal {
         var level = level(); long now = level.getGameTime();
         var home = shelter();
         if (!hunting && (home == null || !home.getBlockPos().equals(this.home))) { giveUp("home_lost"); return; }
+        if (clearingDoor) {
+            if (!hunting && entity.habitat().doorway().tick(home)) return;
+            clearingDoor = false;
+        }
         far = (int) Math.max(far, Math.sqrt(entity.blockPosition().distSqr(this.home)));
         if (hunting) {
             var hunt = CommonHunt.of(entity);
@@ -578,6 +585,10 @@ public final class ForageTrip extends Goal {
                 if (entity.life().navigate(way, pace, false)) { failures = doorWait = 0; return; }
             }
         }
+        if (!hunting && (phase == Phase.BACK && storeAim == null || phase == Phase.OUT && shelter() != null && leavingHome(shelter()))) {
+            var own = shelter();
+            if (own != null && entity.habitat().doorway().begin(own)) { clearingDoor = true; failures = doorWait = 0; return; }
+        }
         if (phase == Phase.BACK && storeAim == null && heldAtDoor(goal)) return;
         if (++failures >= 4) { failures = 0; if (phase == Phase.OUT) recall("no_route"); else if (storeAim != null) skipLevy("levy_no_route"); else giveUp("no_route_home"); }
     }
@@ -627,6 +638,7 @@ public final class ForageTrip extends Goal {
         if (!contact.near(pile)) {
             contact.reset();
             if (entity.life().navigate(pile.standCell(), pace, false)) { doorWait = 0; return; }
+            if (entity.habitat().doorway().begin(home)) { clearingDoor = true; doorWait = 0; return; }
             heldAtDoor(pile.standCell());
             return;
         }

@@ -45,7 +45,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /** A real resident, never a hidden duplicate: carries one resource, maintains stores and clears waste. */
 public final class HabitatLife {
-    enum Task { NONE, DIG, ROAM, FOOD, PICKUP, HARVEST, DEPOSIT, CLEAN, SHARE, STAY, SIESTA, NEST_PICKUP, NEST_HARVEST, NEST_BUILD, SURFACE_NEST, GRAIN_TAKE, GRAIN_PUT, RATION, RELOCATE, CHECK_PILE }
+    enum Task { NONE, DIG, ROAM, FOOD, PICKUP, HARVEST, DEPOSIT, CLEAN, SHARE, STAY, SIESTA, NEST_PICKUP, NEST_HARVEST, NEST_BUILD, SURFACE_NEST, GRAIN_TAKE, GRAIN_PUT, RATION, RELOCATE, CHECK_PILE, CLEAR_DOOR }
     private final YukkuriEntity entity;
     private GlobalPos home;
     /** The carried food is a migrant's mouthful from the old store: it is put on the new pile even when tired or hungry. */
@@ -98,13 +98,16 @@ public final class HabitatLife {
     private final PileContact contact;
     private final HabitatHomes homes;
     private final HabitatSeasonal seasonal;
+    private final DoorwayClearance doorway;
     /** What this individual's address is. Derived from the world each time; the only stored fact is the shelter it belongs to. */
     public enum Residence { HOUSED, VAGRANT, DEPENDENT, ELSEWHERE }
     public HabitatLife(YukkuriEntity entity) {
         this.entity=entity;this.plants=new PlantBedding(entity);this.contact=new PileContact(entity);
         this.homes=new HabitatHomes(this);this.seasonal=new HabitatSeasonal(this);
+        this.doorway=new DoorwayClearance(entity);
         wait=20+entity.getRandom().nextInt(100); // a freshly spawned colony must not start every search on one tick
     }
+    DoorwayClearance doorway() { return doorway; }
     ServerLevel level() { return (ServerLevel)entity.level(); }
     public boolean hasMemory() { return home!=null; }
     public boolean unavailable() { return home!=null&&(!home.dimension().equals(entity.level().dimension())||!entity.level().hasChunkAt(home.pos())); }
@@ -454,6 +457,7 @@ public final class HabitatLife {
         }
         homes.cancelVagrantProject();
         if(entity.forageTrip().provisioningFirst())return false;
+        if(doorway.begin(value)){task=Task.CLEAR_DOOR;ticks=0;return true;}
         if(carrying().isEmpty()&&entity.life().canEat()) {
             if(value.hasFoodFor(entity)) {
                 if(!entity.wintering().usesWinterStores()){task=Task.FOOD;targetBlock=value.bed(entity.getUUID());ticks=0;return true;}
@@ -563,6 +567,7 @@ public final class HabitatLife {
                 &&!entity.isInWaterOrBubble()&&!entity.isOnFire()&&homes.travelContinues();
         if(!active()||!ready())return false;
         if (task == Task.CHECK_PILE) return respondingToRaid();
+        if (task == Task.CLEAR_DOOR) return doorway.active();
         if(entity.mind().feeling().prefersPartingGaze()&&!meal()&&!rationLoad
                 && task!=Task.RATION&&task!=Task.STAY&&task!=Task.SIESTA&&!supplyingHungryChild())return false;
         if(!freeForWork() && switch(task) {
@@ -586,6 +591,10 @@ public final class HabitatLife {
         if(!canContinue()){stop();return;}ticks++;
         if (task == Task.CHECK_PILE) {
             if (loss.inspect(entity, level())) { loss = null; stop(); }
+            return;
+        }
+        if (task == Task.CLEAR_DOOR) {
+            if (!doorway.tick(shelter())) stop();
             return;
         }
         if(task==Task.RELOCATE){homes.tickRelocationTravel();return;}
@@ -724,6 +733,7 @@ public final class HabitatLife {
     boolean findSurfaceBedding(BlockPos nest) { return plants.find(nest, 10, pos -> !pos.closerThan(nest, 3)); }
     boolean surfaceBeddingDeferred() { return plants.refused(); }
     public void stop() { if(task==Task.RELOCATE)entity.family().carry().endFlight();
+            if(task==Task.CLEAR_DOOR)doorway.stop();
             if(entity.level() instanceof ServerLevel level)SearchBudget.cancel(level,entity,Purpose.GRANARY,0);Rations.fetchAbort(rationFetch);rationFetch=null;
             stealing=rationLoad=false;homes.stop(task);plants.stop();contact.reset();seasonal.resetLoad();task=Task.NONE;targetItem=null;targetBlock=null;
             seasonal.clearShareTarget();granary=null;wait=(int)(80/entity.species().traits().chore());ticks=buildTicks=0;entity.getNavigation().stop(); }
@@ -814,6 +824,7 @@ public final class HabitatLife {
         if(!nestMaterial().isEmpty())tag.put("NestMaterial",nestMaterial().save(entity.registryAccess()));return tag;
     }
     public void load(CompoundTag tag) {
+        doorway.stop();
         Rations.fetchAbort(rationFetch);rationFetch=null;
         homes.resetTransient();
         home=FamilyData.position(tag,"Home");nestHome=FamilyData.position(tag,"NestHome");
