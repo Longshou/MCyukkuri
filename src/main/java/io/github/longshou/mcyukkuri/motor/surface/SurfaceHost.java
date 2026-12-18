@@ -101,6 +101,10 @@ public interface SurfaceHost {
     default OptionalDouble turnSupport(Vec3 at, YukkuriEntity body, float yaw) { return support(at, Floor.shape(this, body, yaw)); }
     /** A rest point on the floor inside the opening, excluding raised walls and the hop rim. */
     boolean insideFloor(Vec3 local);
+    /** Floor check for a specific rider, accounting for rider lift and a swollen captain resting on her seat line. */
+    default boolean insideFloor(YukkuriEntity body, Vec3 local) { return insideFloor(local); }
+    /** True when {@code local} lies on this body's own fixed seat line so settling never slides a swollen underside off it. */
+    default boolean holdsSeat(YukkuriEntity body, Vec3 local) { return false; }
     default SeatTarget restSpot(YukkuriEntity body) {
         var spots = places(body, 1);
         return spots.isEmpty() ? null : spots.getFirst();

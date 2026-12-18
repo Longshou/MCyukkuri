@@ -302,6 +302,17 @@ public final class PlacedHatEntity extends Entity implements PlacedHatView, Surf
     @Override public boolean insideFloor(Vec3 local) {
         return profile().inOpening(local.x, local.z) && local.y - profile().floor() <= Occupancy.MARGIN / unit();
     }
+    @Override public boolean holdsSeat(YukkuriEntity body, Vec3 local) {
+        return profile().seated() && body != null && body.getUUID().equals(ownerYukkuri()) && HullSurface.onCaptainSeat(this, local);
+    }
+    @Override public boolean insideFloor(YukkuriEntity body, Vec3 local) {
+        if (local == null || !profile().inOpening(local.x, local.z)) return false;
+        if (holdsSeat(body, local)) {
+            var support = support(local, body);
+            return support.isPresent() && Math.abs(local.y - support.getAsDouble()) <= Occupancy.MARGIN / unit();
+        }
+        return local.y - (profile().floor() + behavior().seatLift(this, body)) <= Occupancy.MARGIN / unit();
+    }
     @Override public OptionalDouble turnSupport(Vec3 at, YukkuriEntity body, float yaw) {
         if (!profile().seated()) return SurfaceHost.super.turnSupport(at, body, yaw);
         return support(at, BodyFootprint.envelope(body.assetId(), body.getBbWidth() / unit(), body.getBbHeight() / unit(), Math.toRadians(yaw)));

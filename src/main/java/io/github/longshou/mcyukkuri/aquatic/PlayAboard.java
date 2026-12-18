@@ -85,7 +85,7 @@ final class PlayAboard implements Intent {
         if (body.getVehicle() instanceof YukkuriEntity carrier && carrier == hat.placeCarrier()
                 && ParentCarry.hold(carrier, body) == ParentCarry.Hold.HEAD) return "head";
         if (body.getVehicle() != hat) return null;
-        return hat.insideFloor(hat.riders().local(body.getUUID())) ? "cabin" : "brim";
+        return hat.insideFloor(body, hat.riders().local(body.getUUID())) ? "cabin" : "brim";
     }
 
     /** A young the player can watch play: on the brim, on the head, or in the hollow where the riders leave it a cabin place of its

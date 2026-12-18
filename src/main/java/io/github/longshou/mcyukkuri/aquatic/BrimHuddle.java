@@ -69,7 +69,7 @@ public final class BrimHuddle {
         // a rider already on the brim within the seat's keep-off arc stays where it is: the young does not leap onto it
         if (young.getVehicle() != hat) for (var rider : hat.getPassengers()) if (rider != captain && rider != young && rider instanceof YukkuriEntity other) {
             var at = hat.riders().local(other.getUUID());
-            if (!hat.insideFloor(at) && Math.abs(Mth.wrapDegrees(Math.toDegrees(Math.atan2(at.z, at.x) - Math.atan2(z, x)))) <= KEEP_OFF) return null;
+            if (!hat.insideFloor(other, at) && Math.abs(Mth.wrapDegrees(Math.toDegrees(Math.atan2(at.z, at.x) - Math.atan2(z, x)))) <= KEEP_OFF) return null;
         }
         var seat = new SeatTarget(hat, new Vec3(x, height.getAsDouble(), z), SeatTarget.Kind.BRIM);
         // In the air the place is only where the leap aims; the landing itself asks whether it is still free (SeatTarget.land).

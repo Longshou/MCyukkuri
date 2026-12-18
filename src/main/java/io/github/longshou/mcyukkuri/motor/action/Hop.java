@@ -214,7 +214,7 @@ public final class Hop implements Action {
     /** A body that already settled into the interior resumes the same final seating move. */
     private boolean onEntryFloor(YukkuriEntity body) {
         return seatHost != null && target == null && !brimOnly && body.getVehicle() == seatHost.entity()
-                && seatHost.insideFloor(seatHost.riders().local(body.getUUID()));
+                && seatHost.insideFloor(body, seatHost.riders().local(body.getUUID()));
     }
 
     /** Whether the body's own ability makes one collision-clear hop from a planned stand to {@code target}, judged by the same

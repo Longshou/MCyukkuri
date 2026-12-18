@@ -39,11 +39,14 @@ public final class HullSurface implements HatSurface {
     }
     @Override public Vec3 boarded(PlacedHatEntity hat, YukkuriEntity body) { return hat.frame().toLocal(body.position()); }
     @Override public void tickRiders(PlacedHatEntity hat) { hat.squeeze(); Floor.settle(hat); }
+    /** Whether {@code local} lies on the captain's horizontal seat line (HullBounds.HOME), regardless of yaw or swollen height. */
+    public static boolean onCaptainSeat(PlacedHatEntity hat, Vec3 local) {
+        return local != null && HullBounds.onCaptainSeat(local.x, local.z, hat.unit(), Occupancy.MARGIN);
+    }
     /** The captain's seat line and bow-facing pose; a swollen underside can rest above the floor. */
     public static boolean captainAtRest(PlacedHatEntity hat, YukkuriEntity body) {
-        var at=hat.riders().local(body.getUUID());
-        return at.multiply(1,0,1).distanceToSqr(Floor.point(HullBounds.HOME.scale(1/HullBounds.UNIT)).multiply(1,0,1))
-                *hat.unit()*hat.unit()<=.0025&&Math.abs(hat.riders().yaw(body.getUUID()))<=3;
+        return onCaptainSeat(hat, hat.riders().local(body.getUUID()))
+                && Math.abs(hat.riders().yaw(body.getUUID())) <= 3;
     }
     @Override public boolean settled(PlacedHatEntity hat, YukkuriEntity body) {
         if (hat.capsized()) return false;
@@ -63,7 +66,7 @@ public final class HullSurface implements HatSurface {
     }
     @Override public boolean room(PlacedHatEntity hat, YukkuriEntity body, Vec3 local, double top, float yaw) {
         if (!hat.shapedRoom(body, local, top, yaw)) return false;
-        if (body.getUUID().equals(hat.ownerYukkuri()) || !hat.insideFloor(local)) return true;
+        if (body.getUUID().equals(hat.ownerYukkuri()) || !hat.insideFloor(body, local)) return true;
         return roomAround(hat, body).clear(hatDisc(hat, body, local));
     }
     /** {@link #room} with the captain's envelope and the other riders' hats read once for the whole search. */
@@ -73,11 +76,11 @@ public final class HullSurface implements HatSurface {
         boolean owner = body.getUUID().equals(hat.ownerYukkuri());
         var around = owner ? null : roomAround(hat, body);
         return local -> hat.shapedRoom(body, local, local.y + tall, yaw)
-                && (owner || !hat.insideFloor(local) || around.clear(hatDisc(hat, body, local)));
+                && (owner || !hat.insideFloor(body, local) || around.clear(hatDisc(hat, body, local)));
     }
     @Override public boolean stepRoom(PlacedHatEntity hat, YukkuriEntity body, Vec3 from, Vec3 to) {
         if (!hat.shapedRoom(body, to, to.y + body.getBbHeight() / hat.unit(), Floor.yaw(hat, body))) return false;
-        if (body.getUUID().equals(hat.ownerYukkuri()) || !hat.insideFloor(to)) return true;
+        if (body.getUUID().equals(hat.ownerYukkuri()) || !hat.insideFloor(body, to)) return true;
         return roomAround(hat, body).step(hatDisc(hat, body, from), hatDisc(hat, body, to));
     }
     private record Room(List<FloorSearch.Placed> captain, List<Disc> riders) {

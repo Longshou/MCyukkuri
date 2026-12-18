@@ -81,7 +81,7 @@ public final class Floor {
                     var height = host.support(new Vec3(x, 0, z), body);
                     if (height.isEmpty()) return Double.NaN;
                     var at = new Vec3(x, height.getAsDouble(), z);
-                    return host.insideFloor(at) && host.stepRoom(body, from, at) && Motor.clearSpot(host, body, at)
+                    return host.insideFloor(body, at) && host.stepRoom(body, from, at) && Motor.clearSpot(host, body, at)
                             ? height.getAsDouble() : Double.NaN;
                 });
     }
@@ -90,7 +90,7 @@ public final class Floor {
         var height = host.support(target, body);
         if (height.isEmpty()) return noRoute(refusals,0);
         target = new Vec3(target.x, height.getAsDouble(), target.z);
-        if (!host.insideFloor(target) || !host.room(body, target) || !Motor.clearSpot(host, body, target)) return noRoute(refusals,1);
+        if (!host.insideFloor(body, target) || !host.room(body, target) || !Motor.clearSpot(host, body, target)) return noRoute(refusals,1);
         var turned = target;
         float yaw = host.riders().yaw(body.getUUID());
         while (Math.abs(Mth.wrapDegrees(facing - yaw)) > Face.FACE_ARRIVED) {
@@ -99,7 +99,7 @@ public final class Floor {
             var turn = clearTurn(host, body, turned, yaw);
             if (turn.isEmpty()) return noRoute(refusals,2);
             turned = new Vec3(turned.x, turn.getAsDouble(), turned.z);
-            if (!host.insideFloor(turned)) return noRoute(refusals,2);
+            if (!host.insideFloor(body, turned)) return noRoute(refusals,2);
         }
         var from = host.riders().local(body.getUUID());
         if (clearWay(host, body, from, target)) return List.of(vec(target));
@@ -132,7 +132,7 @@ public final class Floor {
             var height = host.support(at, body);
             if (height.isEmpty()) return false;
             at = new Vec3(at.x, height.getAsDouble(), at.z);
-            if (!host.insideFloor(at) && at.y > from.y
+            if (!host.insideFloor(body, at) && at.y > from.y
                     || Math.abs(at.y - previous.y) * host.frame().unit() > BodyAbility.of(body).stepUp()
                     || !host.stepRoom(body, previous, at) || !Motor.clearSpot(host, body, at)) return false;
             previous = at;
@@ -287,6 +287,7 @@ public final class Floor {
 
     /** One downhill step available under this footprint, before checking room around the rider. */
     private static Vec3 downhill(SurfaceHost host, YukkuriEntity body, Vec3 from, Function<Vec3, OptionalDouble> support) {
+        if (host.holdsSeat(body, from)) return null;
         double unit = host.frame().unit();
         var container = host.container();
         if (!container.floor().contains(from.x * unit, from.z * unit)

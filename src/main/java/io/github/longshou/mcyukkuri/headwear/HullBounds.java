@@ -30,6 +30,11 @@ public final class HullBounds {
     public static double innerRadius(double height) { return WALL.radius(Math.min(height, BRIM) / UNIT) * UNIT; }
 
     public static final Vec HOME = new Vec(DATA.number("captain_seat.x"), DATA.number("captain_seat.y"), DATA.number("captain_seat.z"));
+    /** Whether horizontal hull coordinates {@code (x, z)} lie on the captain's seat line ({@link #HOME}) within {@code margin} blocks. */
+    public static boolean onCaptainSeat(double x, double z, double unit, double margin) {
+        double dx = x - HOME.x() / UNIT, dz = z - HOME.z() / UNIT;
+        return (dx * dx + dz * dz) * unit * unit <= margin * margin;
+    }
     public static double birthLimit(int count) { return DATA.number("hat_birth." + count + ".growth_max"); }
     public static List<Vec> birthSpots(int count) {
         return DATA.field("hat_birth." + count + ".spots").getAsJsonArray().asList().stream()

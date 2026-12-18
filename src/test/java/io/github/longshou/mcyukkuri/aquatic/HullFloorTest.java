@@ -167,4 +167,46 @@ class HullFloorTest {
         assertTrue(HullBounds.brimPlaces("marisa", .8 * .19, .6 * .19, HullBounds.SCALE * scale, 0).stream()
                 .allMatch(at -> young.stream().anyMatch(p -> child.overlaps(at.x(), at.y(), at.z(), small, p.x(), p.y(), p.z(), .02))));
     }
+
+    @Test void captainSeatLineAcceptsHomeAndRejectsOriginAndBrim() {
+        double homeX = HullBounds.HOME.x() / UNIT, homeZ = HullBounds.HOME.z() / UNIT;
+        for (double scale : new double[]{.5, 1.0, 1.2}) {
+            double unit = UNIT * scale;
+            assertTrue(HullBounds.onCaptainSeat(homeX, homeZ, unit, .02), "scale=" + scale);
+            assertFalse(HullBounds.onCaptainSeat(0, 0, unit, .02), "origin must not satisfy captain seat at scale=" + scale);
+            assertFalse(HullBounds.onCaptainSeat(0, -HullBounds.RADIUS / UNIT, unit, .02), "brim must not satisfy captain seat");
+        }
+    }
+
+    @Test void twinNewbornsOnBirthSpotsBothFindRearCareRoutesWithCaptainAtHome() {
+        var captain = body(1, 0, 0);
+        var motherAt = home(captain);
+        double halfAngle = Math.toRadians(.8 * Math.toDegrees(Math.acos(.97)));
+        var spots = HullBounds.birthSpots(2);
+        var n0Start = spots.get(0).scale(1 / UNIT);
+        var n1Start = spots.get(1).scale(1 / UNIT);
+        double[] sizes = {.12, .125};
+        for (boolean reverse : new boolean[]{false, true}) {
+            int first = reverse ? 1 : 0, second = 1 - first;
+            Vec[] pos = {
+                    new Vec(n0Start.x(), HULL.support(n0Start.x(), n0Start.z(), body(sizes[0], 0, 180)) + HullBounds.SEAT_LIFT, n0Start.z()),
+                    new Vec(n1Start.x(), HULL.support(n1Start.x(), n1Start.z(), body(sizes[1], 0, 180)) + HullBounds.SEAT_LIFT, n1Start.z())
+            };
+            for (int idx : new int[]{first, second}) {
+                int other = 1 - idx;
+                var actor = body(sizes[idx], 0, 180);
+                var others = List.of(new FloorSearch.Placed(captain, motherAt), new FloorSearch.Placed(body(sizes[other], 0, 0), pos[other]));
+                double inner = ((.8 + .8 * sizes[idx]) * .5 - .10) / UNIT;
+                double outer = ((.8 + .8 * sizes[idx]) * .5 + .10) / UNIT;
+                var route = FloorSearch.coneRoute(pos[idx], motherAt, -Math.PI / 2, inner, outer, halfAngle, at -> {
+                    double raw = HULL.support(at.x(), at.z(), actor);
+                    if (!Double.isFinite(raw) || !HULL.inOpening(at.x(), at.z()) || raw - HULL.floor() > .02 / UNIT) return List.of();
+                    var target = new Vec(at.x(), raw + HullBounds.SEAT_LIFT, at.z());
+                    return FloorSearch.clear(actor, target, others, GAP) ? List.of(target) : List.of();
+                });
+                assertFalse(route.isEmpty(), "reverse=" + reverse + " newborn=" + idx);
+                pos[idx] = route.getLast();
+            }
+        }
+    }
 }

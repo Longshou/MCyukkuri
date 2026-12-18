@@ -87,7 +87,7 @@ final class Ferry {
             if (Waters.standsAt(hat, carrier, stop)) continue;
             // Inside the cabin the seating move crosses the floor before turning. A direct jump
             // would need a supported takeoff turn at the very spot that refused the grip.
-            boolean reseat = rest != null && stop.equals(rest.local()) && hat.insideFloor(from);
+            boolean reseat = rest != null && stop.equals(rest.local()) && hat.insideFloor(carrier, from);
             float yaw = reseat ? hat.restFacing(carrier) - hat.getYRot()
                     : Hop.arrivalYaw(carrier, carrier.position(), new SeatTarget(hat, stop));
             var grip = ContactGeometry.braidGrip(carrier, hat, stop, yaw, child);
@@ -165,7 +165,7 @@ final class Ferry {
      *  turn is refused by the bank blocks: she poles the hull off first. Null when she stands on the floor or the bank is not what holds her. */
     static List<Supplier<Step>> reseat(YukkuriEntity body, PlacedHatEntity hat) {
         if (!AquaticLife.aboard(body, hat) || hat.owner() != body || hat.capsized()
-                || hat.insideFloor(hat.riders().local(body.getUUID()))) return null;
+                || hat.insideFloor(body, hat.riders().local(body.getUUID()))) return null;
         var bank = Waters.edges(body, body.position(), 2, false).stream().findFirst()
                 .filter(e -> e.edge().subtract(body.position()).multiply(1, 0, 1).length() < body.getBbWidth() + .5).orElse(null);
         GameplayLog.limited(body, "aquatic", "reseat.brim", 200, "reseat from brim hat={} at={} pressed_to_bank={}", hat.getUUID(),

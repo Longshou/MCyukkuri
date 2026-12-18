@@ -531,13 +531,17 @@ public final class HullAfloat implements PlacedHatBehavior {
     @Override public void release(PlacedHatEntity hat, String cause) { contactPositions.clear(); larder.spill(hat, cause); }
     @Override public boolean catches(PlacedHatEntity hat) { return false; }
     @Override public HatBirth birthCabin(PlacedHatEntity hat, YukkuriEntity mother) { return new HatBirth(hat, mother); }
+    @Override public double seatLift(PlacedHatEntity hat, YukkuriEntity body) {
+        return body != null && !body.getUUID().equals(hat.ownerYukkuri()) ? HullBounds.SEAT_LIFT : 0;
+    }
     @Override public OptionalDouble support(PlacedHatEntity hat, Vec3 local, YukkuriEntity body) {
         var cabin = body.getUUID().equals(hat.ownerYukkuri()) ? body.family().birthCabin() : null;
         if (cabin != null && body.family().cabinBirth() && (body.family().laboring() || body.getAnimationId().equals("postpartum")))
             return OptionalDouble.of(cabin.underside());
         // Young seat a little above the cloth so a crouching clip (landed on a flat floor) no longer sinks into it.
         var seat = PlacedHatBehavior.super.support(hat, local, body);
-        return seat.isPresent() && !body.getUUID().equals(hat.ownerYukkuri()) ? OptionalDouble.of(seat.getAsDouble() + HullBounds.SEAT_LIFT) : seat;
+        double lift = seatLift(hat, body);
+        return seat.isPresent() && lift != 0 ? OptionalDouble.of(seat.getAsDouble() + lift) : seat;
     }
     @Override public boolean steady(PlacedHatEntity hat) { return phase == Phase.UPRIGHT && rightProgress < 0; }
     /** An ordinary parent reads the hull sitting low and rocking: she takes no young aboard past its load warning. */

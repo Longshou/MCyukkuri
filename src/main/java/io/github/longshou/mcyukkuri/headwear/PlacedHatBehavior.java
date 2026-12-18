@@ -87,6 +87,8 @@ public interface PlacedHatBehavior {
     default OptionalDouble support(PlacedHatEntity hat, Vec3 local, YukkuriEntity body) {
         return hat.profile().surface().support(hat, local, body);
     }
+    /** Hull units this rider rests above the bare cloth surface; zero on land and for the captain. */
+    default double seatLift(PlacedHatEntity hat, YukkuriEntity body) { return 0; }
 
     /** Its owner may put it back on now (PlacedHatEntity.retrieve adds reach and emptiness). */
     default boolean retrievable(PlacedHatEntity hat, YukkuriEntity owner) { return hat.catches(); }
