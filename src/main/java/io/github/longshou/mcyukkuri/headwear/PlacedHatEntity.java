@@ -348,6 +348,17 @@ public final class PlacedHatEntity extends Entity implements PlacedHatView, Surf
     }
     /** The hull as its current riders load it. */
     public LoadSense.Read loadRead(YukkuriEntity reader) { return loadRead(reader, riders(null)); }
+
+    /** Her actual load plus one child at the size she remembers on the far bank. */
+    public boolean canFetch(YukkuriEntity reader, UUID child, double size) {
+        var aboard = riders(null);
+        var ids = new ArrayList<>(aboard.stream().map(YukkuriEntity::getUUID).toList());
+        if (ids.contains(child)) return false;
+        var sizes = new ArrayList<>(sizes(aboard));
+        ids.add(child);
+        sizes.add(size);
+        return estimate(reader, behavior().loadLimit(this), hullScale() / HullBounds.SCALE, ids, sizes).accepts();
+    }
     /** One read of {@code bodies} on a hull of {@code scale}; {@code hull} is her own id when the hull is the hat she would put down. */
     public static LoadSense.Read read(YukkuriEntity reader, UUID hull, double warning, double scale, List<YukkuriEntity> bodies) {
         var read = evaluateRead(reader, warning, scale, bodies);

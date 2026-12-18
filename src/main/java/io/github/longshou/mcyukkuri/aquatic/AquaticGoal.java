@@ -253,7 +253,8 @@ final class AquaticGoal extends Goal implements Drive.Executor, DomainHooks.Inpu
     /** SetOut's report of the young her hull newly left ashore (her headcount holds the accounts): the biggest one her full hull
      *  leaves on the bank gets her look from the hull. */
     private void leftAshore(Map<UUID, String> young) {
-        body.family().headcount().perceivedNow().stream().filter(y -> "hull_full".equals(young.get(y.getUUID())) || "ferry_stay".equals(young.get(y.getUUID())))
+        // A ferry stay was already spoken on the bank, before she boarded.
+        body.family().headcount().perceivedNow().stream().filter(y -> "hull_full".equals(young.get(y.getUUID())))
                 .max(Comparator.comparingDouble(y -> y.growthScale() * y.getScale())).ifPresent(y -> LeaveBehind.leftAshore(body, y));
     }
 
@@ -531,7 +532,6 @@ final class AquaticGoal extends Goal implements Drive.Executor, DomainHooks.Inpu
         // own first voyage). A child she never saw, or one she left for good, pulls nothing.
         // A child she sees (or heard answer her call) boarding this hull, or aboard it, is not left behind: it pulls her ashore nowhere.
         // The call to it is scored from the unfiltered pulls, so the fetch stays competitive while it comes.
-        var level = (ServerLevel) body.level();
         var pulls = headcount.pulls();
         var pulling = ashorePulls(hat, pulls);
         long ashore = pulling.size();
@@ -590,8 +590,7 @@ final class AquaticGoal extends Goal implements Drive.Executor, DomainHooks.Inpu
         // from the water: she waits for it where it stands.
         var callWorld = List.of(region(hat), hat.getPassengers().size(), headcount.summary());
         var picked = pulls.entrySet().stream()
-                .filter(e -> level.getEntity(e.getKey()) instanceof YukkuriEntity y
-                        && callable(y, hat, callWorld) && !y.family().withinFollowDistance(body))
+                .filter(e -> callable(e.getKey(), hat, callWorld))
                 .max(Map.Entry.comparingByValue()).map(Map.Entry::getKey).orElse(null);
         // The call she is making stays on the table while the child comes (it is no longer "callable" once it walks beside her), until
         // the call's own patience runs out or the child is aboard.
@@ -749,12 +748,16 @@ final class AquaticGoal extends Goal implements Drive.Executor, DomainHooks.Inpu
                 || Drive.running(y, DOMAIN) instanceof Follow f && f.boardsOn(hat) && (Senses.sees(body, y) || body.family().beckonAnswered(y.getUUID())));
     }
 
-    /** A young her hull can call aboard: it stands on the bank, hops by itself, is awake and no newborn, and the hull can take it. A call
-     *  that failed for this child on the same facts is not made again until they change (the landing takes it from here). */
-    private boolean callable(YukkuriEntity child, PlacedHatEntity hat, Object callWorld) {
-        return child != null && body.family().headcount().perceivesNow(child) && AquaticLife.ashore(child) && !child.isPassenger() && AquaticLife.jumper(child)
-                && !child.childhood().needsNewbornCare() && !child.life().isSleeping() && !child.isPanicking()
-                && hat.boardingRefusal(child) == null && !drive().refused(key("call_aboard", child.getUUID()), callWorld);
+    /** Turning away to tell a sibling to stay does not cancel the trip to a remembered berth.
+     *  Only current sight supplies a child's readiness. The child's own boarding checks still decide the hop. */
+    private boolean callable(UUID id, PlacedHatEntity hat, Object callWorld) {
+        if (drive().refused(key("call_aboard", id), callWorld)) return false;
+        var count = body.family().headcount();
+        if (((ServerLevel) body.level()).getEntity(id) instanceof YukkuriEntity child && count.perceivesNow(child))
+            return AquaticLife.ashore(child) && !child.isPassenger() && AquaticLife.jumper(child)
+                    && !child.childhood().needsNewbornCare() && !child.life().isSleeping() && !child.isPanicking()
+                    && !child.family().withinFollowDistance(body) && hat.boardingRefusal(child) == null;
+        return count.waitingAcrossWater(id) && hat.canFetch(body, id, count.knownSize(id));
     }
 
     /** On the water: in it, or aboard (or carried by one aboard) a hull on the water. */

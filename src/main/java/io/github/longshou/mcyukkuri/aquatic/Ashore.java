@@ -701,8 +701,8 @@ final class Ashore implements Intent {
         }
         // A call is only a call when the young can hear it and come aboard: out of earshot, or with the hull not yet where the young
         // can board it, she paddles on toward the bank she saw it on first.
-        if (owner.distanceToSqr(Vec3.atCenterOf(at)) > FamilyLife.earshot() * FamilyLife.earshot()
-                || child != null && !Ferry.canBoard(child, hat)) return paddle(hat);
+        boolean atBank = child != null ? Ferry.canBoard(child, hat) : Waters.moored(hat) && bankWanted(hat);
+        if (!atBank || owner.distanceToSqr(Vec3.atCenterOf(at)) > FamilyLife.earshot() * FamilyLife.earshot()) return paddle(hat);
         return beckonCall(Vec3.atCenterOf(at));
     }
 

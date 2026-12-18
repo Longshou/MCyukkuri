@@ -1029,7 +1029,7 @@ pond(_FERRY, '分批摆渡：帽船载不下全家，先渡一批再回头接', 
      vantage=(-4, 7, -90, 22),
      note='日志顺序：[aquatic] set_out left_ashore={孩子=hull_full}（载不下的孩子留岸，[family] headcount left … reason=hull_full returns=true）→ overload beat start … ferry=true（她回头叮嘱，孩子 overload left ashore child answers … answer=CALM_WAIT|TEARY_WAIT|PUFF_WAIT|SHRUG_WAIT，child told to wait）'
           '→ [intent] start id=come_ashore … land_food=true（饿，隔水看得见岛上的食物）→ 在岛边靠岸、孩子先跳上岸、亲油上岸 end id=come_ashore result=DONE → 亲油 [meal] swallowed item=minecraft:apple → '
-          '亲油再出航：set_out left_ashore={岛上的孩子=ferry_stay, 西岸的孩子=left}（岛上的孩子被告知原地等，她回来前不跟上船；空船）→ set_out fetch children=[西岸的孩子]（这趟就是去接它）→ come_ashore 回西岸 → headcount settled child=… how=reunited（重逢，child search reunited 招呼）→ [hat] boarded rider=留岸的孩子 → '
+          '亲油再出航：set_out left_ashore={岛上的孩子=ferry_stay, 西岸的孩子=left}（岛上的孩子被告知原地等，她回来前不跟上船；空船）→ set_out fetch children=[西岸的孩子]（这趟就是去接它）→ call_aboard 划回西岸、在船上呼唤 → [hat] boarded rider=留岸的孩子，接触时 headcount settled child=… how=reunited（重逢，child search reunited 招呼） → '
           'set_out fetch children=[岛上的孩子] → 亲油带它再渡到岛上 → 岛上的孩子重逢（headcount settled … how=reunited）→ 全家在岛上吃，帽船载不下两个孩子，她不再带全家出航。留下的是哪个孩子由谁先上帽决定（先到的上船，载不下的留岸）。她饿的程度由场景设定（营养 40，饥饿拉力约 45），不靠运气。' + _DESIRE_NOTE,
      reads=[('读亲油', f'yukkuri status {sel("a")} raw'), ('读孩子2', f'yukkuri status {sel("a2")} raw'),
             ('读孩子3', f'yukkuri status {sel("a3")} raw'), ('读帽子', f'data get entity {_HAT}')],

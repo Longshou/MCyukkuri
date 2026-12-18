@@ -476,6 +476,14 @@ public final class Headcount {
         return memory().entry(id).observation().size();
     }
 
+    /** She set out specifically for this child and has not seen its waiting place empty. */
+    public boolean waitingAcrossWater(UUID id) {
+        var e = episodes.get(id);
+        var seen = memory().entry(id);
+        return e != null && e.seek && away(id, e) && !memory().vacant(id)
+                && seen.observation().size() > 0 && !seen.observation().needsCarry();
+    }
+
     /** The stable facts of the accounts (never who is in view now): what a failed desire is read from. */
     public List<String> summary() {
         var out = new ArrayList<String>();
