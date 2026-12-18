@@ -382,13 +382,13 @@ class Grove(Field):
             lo, hi = sorted((x + side, x + 4 * side))
             inner, tip = sorted((x + 2 * side, x + 4 * side))
             out += [fill(x, FEET, z, x, FEET + height - 1, z, 'minecraft:oak_log'),
-                    fill(lo, FEET + branch, z, hi, FEET + branch, z, 'minecraft:oak_log[axis=x]'),
-                    fill(inner, FEET + branch + 2, z - 1, tip, FEET + branch + 2, z + 1, 'minecraft:oak_leaves[persistent=true]'),
+                    fill(lo, FEET + branch, z, hi, FEET + branch, z + 1, 'minecraft:oak_log[axis=x]'),
+                    fill(inner, FEET + branch + 3, z - 1, tip, FEET + branch + 3, z + 2, 'minecraft:oak_leaves[persistent=true]'),
                     fill(x - 3, FEET + height - 3, z - 3, x + 3, FEET + height - 2, z + 3,
                          'minecraft:oak_leaves[persistent=true]', 'keep'),
                     fill(x - 2, FEET + height - 1, z - 2, x + 2, FEET + height, z + 2,
                          'minecraft:oak_leaves[persistent=true]', 'keep'),
-                    fill(x + 3 * side, FEET + branch - 1, z + 1, x + 3 * side, FEET + branch - 1, z + 3,
+                    fill(x + 3 * side, FEET + branch - 1, z + 2, x + 3 * side, FEET + branch - 1, z + 4,
                          'minecraft:oak_leaves[persistent=true]')]
         for dx, dz, height in [(-25, 13, 9), (24, -17, 10)]:
             x, z = cx + dx, cz + dz

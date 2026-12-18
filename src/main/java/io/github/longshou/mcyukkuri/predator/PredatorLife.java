@@ -108,6 +108,7 @@ import java.util.Objects;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.neoforge.event.EventHooks;
@@ -717,20 +718,29 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     private boolean placeInitialNest(CanopySite site) {
         var level = level();
         var cell = site.cell();
-        var old = level.getBlockState(cell);
-        var above = cell.above();
-        var roof = level.getBlockState(above);
-        boolean clearAbove = site.clearing().contains(above);
-        if (clearAbove && !level.setBlock(above, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL)) return false;
+        var saved = new java.util.LinkedHashMap<BlockPos, BlockState>();
+        for (int part = 0; part < 4; part++) {
+            var partCell = CanopySite.cellAt(cell, part).immutable();
+            saved.put(partCell, level.getBlockState(partCell));
+        }
+        for (var clearPos : site.clearing()) {
+            saved.putIfAbsent(clearPos.immutable(), level.getBlockState(clearPos));
+            if (!level.setBlock(clearPos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL)) {
+                restoreBlocks(level, saved);
+                return false;
+            }
+        }
         boolean placed = ((LargeNestBlock) ModBlocks.PREDATOR_NEST.get()).placeNatural(level, cell, Direction.NORTH);
         var actual = placed ? CanopySite.inspect(level, animal, cell) : null;
         if (actual != null && animal.life().assignHome(GlobalPos.of(level.dimension(), cell))) {
             Motor.relocate(animal, actual.pad(), SurfaceApproach.yaw(actual.pad(), actual.stand()), "spawn_nest_perch");
             return true;
         }
-        if (placed) level.setBlock(cell, old, Block.UPDATE_ALL);
-        if (clearAbove) level.setBlock(above, roof, Block.UPDATE_ALL);
+        restoreBlocks(level, saved);
         return false;
+    }
+    private static void restoreBlocks(ServerLevel level, java.util.Map<BlockPos, BlockState> saved) {
+        for (var entry : saved.entrySet()) level.setBlock(entry.getKey(), entry.getValue(), Block.UPDATE_ALL);
     }
     public boolean canFlyTo(BlockPos pos) {
         if (!level().hasChunkAt(pos) || !level().getFluidState(pos).isEmpty()) return false;
@@ -1840,16 +1850,17 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
 
     public RemainsEntity careSource(YukkuriEntity child) {
         if (!animal.family().caresFor(child) || !child.family().needsMash()) return null;
-        return level().getEntitiesOfClass(RemainsEntity.class, child.getBoundingBox().inflate(1), body ->
-                (body.blockPosition().equals(child.blockPosition()) || groundChild()==child && body.distanceToSqr(child)<1.5)
-                        && edibleCorpse(body) && animal.distanceToSqr(body) < 2.25).stream()
+        var childStand = standOf(child.blockPosition());
+        return level().getEntitiesOfClass(RemainsEntity.class, child.getBoundingBox().inflate(2), body ->
+                (standOf(body.blockPosition()).equals(childStand) || groundChild()==child && body.distanceToSqr(child)<1.5)
+                        && edibleCorpse(body) && animal.distanceToSqr(body) < 6.25).stream()
                 .min(Comparator.comparingDouble(animal::distanceToSqr)).orElse(null);
     }
 
     private boolean familyMealDue() {
         var child = provisionChild();
         return child != null && child.family().needsMash() && child.life().canReceiveCareFood()
-                && (!animal.family().carrying().isEmpty() || careSource(child) != null);
+                && (!animal.family().carrying().isEmpty() && !carryingPrey() || careSource(child) != null);
     }
 
     public boolean touchesPrey(RemainsEntity body) {
@@ -1892,30 +1903,65 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         }
         if (child == groundChild()) { visitGroundChild(child); return; }
         var pad = broodPad();
-        var entrance = animal.life().homeEntrance(pad);
-        if (entrance == null) { stop(); return; }
+        if (pad == null) { stop(); return; }
         var centre = padCentre(pad);
-        var outward = entrance.subtract(centre).multiply(1,0,1).normalize();
-        var side = new Vec3(-outward.z,0,outward.x);
-        var drop = padFeet(pad).add(outward.scale(.99));
-        var stand = centre.add(outward.scale(1 + animal.getBbWidth()/2 + .005));
+        var padTop = padFeet(pad);
         var data = FillingResource.data(animal.family().carrying());
-        var dimensions = EntityDimensions.scalable(RemainsEntity.dimension(data,"Width",.75f),RemainsEntity.dimension(data,"Height",.35f));
-        for (double offset : new double[]{0,-.27,.27}) {
-            var feet = stand.add(side.scale(offset));
-            var at = drop.add(side.scale(offset));
-            if (!freeStand(feet) || !level().getEntities(animal,dimensions.makeBoundingBox(at),
+        float preyWidth = RemainsEntity.dimension(data, "Width", .75f);
+        var dimensions = EntityDimensions.scalable(preyWidth, RemainsEntity.dimension(data, "Height", .35f));
+        double mouthHoriz = MouthPlacement.position(animal).subtract(animal.position()).horizontalDistance();
+        var entrance = animal.life().homeEntrance(pad);
+        var preferred = entrance == null ? null : Direction.getNearest(entrance.x - centre.x, 0, entrance.z - centre.z);
+        var sides = new ArrayList<Direction>(4);
+        if (preferred != null && preferred.getAxis().isHorizontal()) sides.add(preferred);
+        for (var dir : Direction.Plane.HORIZONTAL) if (!sides.contains(dir)) sides.add(dir);
+
+        // Candidate (stand, drop) pairs: prefer outer rim branch stands around all 4 sides of the 2x2 aerie, then
+        // free spots on the 2x2 aerie floor itself when outer branches are occupied or narrow.
+        record DropSpot(Vec3 feet, Vec3 at) {}
+        var spots = new ArrayList<DropSpot>();
+        double dropDist = Math.min(.94, Math.max(.74, 1.0 - preyWidth * .35));
+        double standDist = 1.0 + animal.getBbWidth() * .5 + .005;
+        for (var dir : sides) {
+            var outward = new Vec3(dir.getStepX(), 0, dir.getStepZ());
+            var side = new Vec3(-outward.z, 0, outward.x);
+            for (double offset : new double[]{0, -.40, .40})
+                spots.add(new DropSpot(centre.add(outward.scale(standDist)).add(side.scale(offset)),
+                        padTop.add(outward.scale(dropDist)).add(side.scale(offset))));
+        }
+        double innerStand = Math.max(.20, 1.0 - animal.getBbWidth() * .5 - .05);
+        double innerDrop = Math.max(.08, innerStand - mouthHoriz - .04);
+        for (var dir : sides) {
+            var outward = new Vec3(dir.getStepX(), 0, dir.getStepZ());
+            var side = new Vec3(-outward.z, 0, outward.x);
+            for (double offset : new double[]{0, -.35, .35}) {
+                var feet = padTop.add(outward.scale(innerStand)).add(side.scale(offset));
+                var at = padTop.add(outward.scale(innerDrop)).add(side.scale(offset));
+                spots.add(new DropSpot(feet, at));
+            }
+        }
+        for (var spot : spots) {
+            var feet = spot.feet();
+            var at = spot.at();
+            if (!freeStand(feet) || !level().getEntities(animal, dimensions.makeBoundingBox(at).deflate(.001),
                     other -> other instanceof LivingEntity || other instanceof RemainsEntity).isEmpty()) continue;
-            if (landingState(true,SurfaceApproach.at(animal,feet)) != ShelfApproach.Landing.TOUCHDOWN) {
-                animal.setPredatorFlying(true); flyToFeet(feet,true); return;
+            if (landingState(true, SurfaceApproach.at(animal, feet)) != ShelfApproach.Landing.TOUCHDOWN) {
+                animal.setPredatorFlying(true); flyToFeet(feet, true); return;
             }
             animal.setPredatorFlying(false);
-            Motor.face(animal,SurfaceApproach.yaw(feet,at));
-            if (releasePrey(at)) {
-                GameplayLog.event(animal,"predator","prey carried to nest child={} pad={} contact={}",child.getUUID(),pad,at);
-                stop();
+            if (animal.position().subtract(feet).horizontalDistanceSqr() > .01) {
+                Motor.step(animal, feet, .75);
+                Motor.face(animal, SurfaceApproach.yaw(animal.position(), at));
+                return;
             }
-            return;
+            float wantYaw = SurfaceApproach.yaw(animal.position(), at);
+            Motor.face(animal, wantYaw);
+            if (Math.abs(Mth.wrapDegrees(wantYaw - animal.bodyYaw())) > 15) return;
+            if (releasePrey(at)) {
+                GameplayLog.event(animal, "predator", "prey carried to nest child={} pad={} contact={}", child.getUUID(), pad, at);
+                stop();
+                return;
+            }
         }
         stop();
     }
@@ -3138,13 +3184,19 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 animal.life().nutrition(),animal.getHealth(),animal.getMaxHealth());
     }
     public void approachCarcass(RemainsEntity body) {
-        Vec3 stand = ItemContact.approach(animal, body.position());
-        stand = new Vec3(stand.x,body.getY(),stand.z);
+        Vec3 away = animal.position().subtract(body.position()).multiply(1, 0, 1);
+        if (away.lengthSqr() < 1e-6) away = MouthPlacement.outward(animal).scale(-1).multiply(1, 0, 1);
+        double mouthOffset = MouthPlacement.position(animal).subtract(animal.position()).horizontalDistance();
+        double edgeStand = (animal.getBbWidth() + body.getBbWidth()) * .5 + .01;
+        double dist = Math.max(mouthOffset, Math.min(edgeStand, mouthOffset + body.getBbWidth() * .5 + .08));
+        Vec3 target = body.position().add(away.normalize().scale(dist));
+        Vec3 floor = SurfaceApproach.floor(animal, new Vec3(target.x, body.getY(), target.z));
+        Vec3 stand = floor != null && Math.abs(floor.y - body.getY()) <= .35 ? floor : new Vec3(target.x, body.getY(), target.z);
         if (animal.position().distanceToSqr(stand) > .0004) {
-            if (animal.predatorFlying()) fly(stand,1);
-            else SurfaceApproach.walk(animal,stand,.85);
+            if (animal.predatorFlying()) fly(stand, 1);
+            else SurfaceApproach.walkToContact(animal, stand, body, .85);
         }
-        Motor.face(animal,SurfaceApproach.yaw(animal.position(),body.position()));
+        Motor.face(animal, SurfaceApproach.yaw(animal.position(), body.position()));
     }
     private void approachFood(Vec3 at) {
         if (!animal.childhood().nestling()) fly(at, 1);

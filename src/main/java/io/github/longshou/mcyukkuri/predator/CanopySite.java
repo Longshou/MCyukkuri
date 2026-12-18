@@ -2,6 +2,8 @@ package io.github.longshou.mcyukkuri.predator;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.headwear.HeadTop;
+import io.github.longshou.mcyukkuri.life.LargeNestBlock;
+import io.github.longshou.mcyukkuri.life.NestSupport;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.registry.ModBlocks;
 import java.util.ArrayList;
@@ -19,9 +21,12 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** The pad, its approach stand, and the ground below the branch. */
+/** The 2x2 canopy aerie origin, its pad centre, exterior branch approach stand, and ground height below. */
 record CanopySite(BlockPos cell, Vec3 pad, Vec3 stand, int height, double cover, List<BlockPos> clearing) {
     static final int MIN_HEIGHT = 4, MAX_HEIGHT = 12;
+    private static final int MAX_CLEAR_LEAVES = 2;
+    /** Exterior perimeter order matching LifeHome.entrance / NestDoorway.openSide (radius 1 first, then radius 2). */
+    private static final Direction[] STAND_SIDES = {Direction.NORTH, Direction.WEST, Direction.EAST, Direction.SOUTH};
 
     static boolean tree(BlockState block) { return block.is(BlockTags.LOGS) || block.is(BlockTags.LEAVES); }
 
@@ -30,48 +35,108 @@ record CanopySite(BlockPos cell, Vec3 pad, Vec3 stand, int height, double cover,
         return state.is(BlockTags.LEAVES) && Block.isFaceFull(state.getCollisionShape(level, pos), Direction.UP);
     }
 
+    static BlockPos cellAt(BlockPos origin, int part) { return origin.offset(part & 1, 0, part >> 1); }
+
+    static boolean inFootprint(BlockPos origin, BlockPos pos) {
+        int dx = pos.getX() - origin.getX(), dz = pos.getZ() - origin.getZ();
+        return pos.getY() == origin.getY() && dx >= 0 && dx <= 1 && dz >= 0 && dz <= 1;
+    }
+
     static CanopySite inspect(ServerLevel level, YukkuriEntity body, BlockPos cell) {
         return inspect(level, body, cell, false);
     }
 
     static CanopySite inspect(ServerLevel level, YukkuriEntity body, BlockPos cell, boolean initialSpawn) {
-        if (!level.hasChunksAt(cell.offset(-2, 0, -2), cell.offset(2, 0, 2))
+        if (!level.hasChunksAt(cell.offset(-2, 0, -2), cell.offset(3, 0, 3))
                 || !level.getWorldBorder().isWithinBounds(cell)) return null;
         var state = level.getBlockState(cell);
-        var below = cell.below();
-        var support = level.getBlockState(below);
-        if (!(buildable(state) || state.is(ModBlocks.PREDATOR_NEST.get()) || initialSpawn && clearable(state))
-                || !tree(support) || !support.getFluidState().isEmpty()
-                || !(support.isFaceSturdy(level, below, Direction.UP) || leafTop(level, below, support))) return null;
+        boolean existing = state.is(ModBlocks.PREDATOR_NEST.get());
+        if (existing && state.getValue(LargeNestBlock.PART) != 0) return null;
+        var clearing = new ArrayList<BlockPos>(MAX_CLEAR_LEAVES);
+        for (int part = 0; part < 4; part++) {
+            var partCell = cellAt(cell, part);
+            if (!level.getWorldBorder().isWithinBounds(partCell)) return null;
+            var below = partCell.below();
+            var support = level.getBlockState(below);
+            if (!tree(support) || !support.getFluidState().isEmpty() || !NestSupport.below(level, partCell)) return null;
+            var partState = level.getBlockState(partCell);
+            if (existing) {
+                if (!partState.is(ModBlocks.PREDATOR_NEST.get()) || !LargeNestBlock.origin(partState, partCell).equals(cell))
+                    return null;
+            } else {
+                boolean ok = part == 0 ? buildable(partState) : partState.canBeReplaced();
+                if (!ok) {
+                    if (initialSpawn && clearable(partState) && clearing.size() < MAX_CLEAR_LEAVES)
+                        clearing.add(partCell.immutable());
+                    else return null;
+                }
+            }
+        }
         int height = cell.getY() - groundY(level, cell);
         if (height < MIN_HEIGHT || height > MAX_HEIGHT) return null;
-        // Use the complete nest's actual flat top to validate both the eventual pad and its headroom.
+        // Validate the real 2x2 aerie centre and its headroom (including headwear).
         double top = ModBlocks.PREDATOR_NEST.get().defaultBlockState().getCollisionShape(level, cell).max(Direction.Axis.Y);
-        var pad = Vec3.atBottomCenterOf(cell).add(0, top, 0);
-        var clearing = new ArrayList<BlockPos>(2);
-        if (initialSpawn && clearable(state)) clearing.add(cell.immutable());
-        var above = cell.above();
+        var pad = LargeNestBlock.centreOf(cell).add(0, top, 0);
         var box = headroomBox(body, pad);
-        if (initialSpawn && box.maxY > above.getY() && clearable(level.getBlockState(above))) clearing.add(above);
-        if (!body.life().covered(clearing.contains(above) ? above.above() : above)) return null;
+        if (initialSpawn) {
+            for (var pos : BlockPos.betweenClosed(BlockPos.containing(box.minX, box.minY, box.minZ),
+                    BlockPos.containing(box.maxX, box.maxY, box.maxZ))) {
+                if (pos.getY() <= cell.getY() || clearing.contains(pos)) continue;
+                var block = level.getBlockState(pos);
+                if (!block.getCollisionShape(level, pos).isEmpty()) {
+                    if (clearable(block) && clearing.size() < MAX_CLEAR_LEAVES) clearing.add(pos.immutable());
+                    else return null;
+                }
+            }
+        }
+        boolean hasRoof = false;
+        for (int part = 0; part < 4; part++) {
+            var above = cellAt(cell, part).above();
+            if (clearing.contains(above)) above = above.above();
+            if (body.life().covered(above)) { hasRoof = true; break; }
+        }
+        if (!hasRoof) return null;
         if (clearing.isEmpty()) {
-            var existingFloor = state.isAir() ? Vec3.atBottomCenterOf(cell) : Vec3.atBottomCenterOf(cell)
-                    .add(0, state.getCollisionShape(level, cell).max(Direction.Axis.Y), 0);
-            if (!clearBody(level, body, pad) || !SurfaceApproach.supported(body, existingFloor)) return null;
-        } else if (body.getBbWidth() > 1 || box.maxY > above.above().getY()
-                || box.maxY > above.getY() && !level.getBlockState(above).isAir() && !clearing.contains(above)) {
-            // The projected body fits inside the open cell(s). Recheck collision and sole support before committing.
+            if (!clearBody(level, body, pad)) return null;
+        } else {
+            for (var pos : BlockPos.betweenClosed(BlockPos.containing(box.minX, box.minY, box.minZ),
+                    BlockPos.containing(box.maxX, box.maxY, box.maxZ))) {
+                if (clearing.contains(pos) || inFootprint(cell, pos)) continue;
+                if (!level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()) return null;
+            }
+        }
+        var stand = exteriorStand(level, body, cell, existing);
+        if (stand == null || !visibleFromGround(level, body, cell, pad, clearing)) return null;
+        int covered = 0;
+        for (int z = -1; z <= 2; z++) for (int x = -1; x <= 2; x++) {
+            var over = cell.offset(x, 1, z);
+            if (tree(level.getBlockState(over)) && !clearing.contains(over)) covered++;
+            boolean outside = x < 0 || x > 1 || z < 0 || z > 1;
+            if (outside && tree(level.getBlockState(cell.offset(x, 0, z)))) covered++;
+        }
+        return new CanopySite(cell.immutable(), pad, stand, height, covered / 28.0, List.copyOf(clearing));
+    }
+
+    /** Exterior covered branch cell beside the 2x2 footprint, matching LifeHome.entrance / NestDoorway.openSide. */
+    private static Vec3 exteriorStand(ServerLevel level, YukkuriEntity body, BlockPos origin, boolean existing) {
+        if (existing) {
+            var stand = body.life().homeEntrance(origin);
+            if (stand != null && !inFootprint(origin, BlockPos.containing(stand))
+                    && stand.distanceToSqr(LargeNestBlock.centreOf(origin)) <= 3.0
+                    && SurfaceApproach.supported(body, stand) && clearBody(level, body, stand))
+                return stand;
             return null;
         }
-        var stand = body.life().homeEntrance(cell);
-        if (stand == null || stand.distanceToSqr(Vec3.atBottomCenterOf(cell)) > 1
-                || !SurfaceApproach.supported(body, stand) || !visibleFromGround(level, body, cell, pad, clearing)) return null;
-        int covered = 0;
-        for (int z = -1; z <= 1; z++) for (int x = -1; x <= 1; x++) {
-            if (tree(level.getBlockState(cell.offset(x, 1, z))) && !clearing.contains(cell.offset(x, 1, z))) covered++;
-            if ((x != 0 || z != 0) && tree(level.getBlockState(cell.offset(x, 0, z)))) covered++;
+        for (var side : STAND_SIDES) {
+            var pos = side == Direction.EAST || side == Direction.SOUTH ? origin.relative(side, 2) : origin.relative(side);
+            if (!level.hasChunkAt(pos) || !body.life().covered(pos)
+                    || !level.getFluidState(pos).isEmpty() || !level.getFluidState(pos.below()).isEmpty()) continue;
+            var below = level.getBlockState(pos.below());
+            if (!(below.isFaceSturdy(level, pos.below(), Direction.UP) || leafTop(level, pos.below(), below))) continue;
+            var stand = Vec3.atBottomCenterOf(pos);
+            if (SurfaceApproach.supported(body, stand) && clearBody(level, body, stand)) return stand;
         }
-        return new CanopySite(cell.immutable(), pad, stand, height, covered / 17.0, List.copyOf(clearing));
+        return null;
     }
 
     boolean reachable(YukkuriEntity body) {
@@ -118,17 +183,18 @@ record CanopySite(BlockPos cell, Vec3 pad, Vec3 stand, int height, double cover,
     }
 
     private static boolean visibleFromGround(ServerLevel level, YukkuriEntity body, BlockPos cell, Vec3 pad, List<BlockPos> clearing) {
+        var centerCell = BlockPos.containing(pad);
         for (var side : Direction.Plane.HORIZONTAL) {
-            var column = cell.relative(side, 6);
+            var column = centerCell.relative(side, 6);
             if (!level.hasChunkAt(column)) continue;
             int ground = groundY(level, column);
             if (ground >= cell.getY() || cell.getY() - ground > MAX_HEIGHT) continue;
-            double edge = SurfaceApproach.supportRadius(body);
+            double edge = 1.0;
             var start = pad.add(side.getStepX() * edge, body.getBbHeight() * .8, side.getStepZ() * edge);
             var end = Vec3.atBottomCenterOf(column.atY(ground)).add(0, 1.5, 0);
             if (clearing.contains(BlockPos.containing(start))) {
                 // Only the prospective opening is omitted from the ray. Solid support below it still occludes the pad.
-                start = start.lerp(end, (.501 - edge) / (6 - edge));
+                start = start.lerp(end, .15);
                 if (start.y < cell.getY()) continue;
             }
             if (level.clip(new ClipContext(start, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, body))

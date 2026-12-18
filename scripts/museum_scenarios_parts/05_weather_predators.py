@@ -582,11 +582,11 @@ add('pred_build_nest', 'grove', '无巢捕食种选树、衔枝筑巢', '无巢�
                     # Repeat the western oak's reachable shelf beyond the first founder's survey.
                     box(-36, 0, 17, -24, 12, 28, 'minecraft:air'),
                     box(-31, 0, 22, -31, 10, 22, 'minecraft:oak_log'),
-                    box(-30, 5, 22, -27, 5, 22, 'minecraft:oak_log[axis=x]'),
-                    box(-29, 7, 21, -27, 7, 23, 'minecraft:oak_leaves[persistent=true]'),
+                    box(-30, 5, 22, -27, 5, 23, 'minecraft:oak_log[axis=x]'),
+                    box(-29, 8, 21, -27, 8, 24, 'minecraft:oak_leaves[persistent=true]'),
                     box(-34, 8, 19, -28, 9, 25, 'minecraft:oak_leaves[persistent=true]', 'keep'),
                     box(-33, 10, 20, -29, 11, 24, 'minecraft:oak_leaves[persistent=true]', 'keep'),
-                    box(-28, 4, 23, -28, 4, 25, 'minecraft:oak_leaves[persistent=true]'),
+                    box(-28, 4, 24, -28, 4, 26, 'minecraft:oak_leaves[persistent=true]'),
                     block(-28, 6, 22, 'mcyukkuri:predator_nest_frame[twigs=4]'),
                     yk('remilia', -27, 26, 'adopt_pred', nutrition=100, energy=100, uuid=uid('pred_build_nest', 'adopter')),
                     item('minecraft:stick', 4, -28, 25, name='adopt_sticks')],
@@ -1194,13 +1194,16 @@ add('pred_nest_feeding', 'grove', '育雏：叼小猎物回巢', '亲油叼小�
     '从坡上看树下的幼小遗体与枝巢上的两只赤油。看亲油在哪里叼起猎物、从哪边着枝、放下后怎样嚼糜对嘴喂食',
     '约一至两分钟', [*_feeding_parents,
                    remains(4.41, 4, 'small_prey', age='juvenile', scale=.4, dimensions=(.30, .138), food=3, capacity=3),
-                   yk('reimu', 9, 6, 'forager', stage='child', childhood=CHILDHOOD_CRAWLING_READY)],
+                   yk('reimu', 9, 6, 'forager', stage='child', uuid=uid('pred_nest_feeding', 'forager'), childhood=CHILDHOOD_CRAWLING_READY)],
     spot='spawn', vantage=(7, 8, 150, 4), env={'time': 'dawn'},
     late=[*_feeding_young, Retry(f'execute if entity {sel("bold")} run ' + set_status('mother', 'needs.nutrition', 65), sel('timid'), first=6)],
     reads=[('读亲油口中猎物', f'yukkuri status {sel("mother")} raw'), ('读赤油进食', f'yukkuri status {sel("bold")} raw')],
     smoke=dict(ticks=2100, forbid=[], expect=[r'prey lifted remains=', r'prey carried to nest child=', r'feed portion from prey ',
                                   r'feed mash prepared child=', r'feed handed to meal child=',
-                                  r'\[meal\] remilia [^\n]* swallowed item=[^\n]*prepared=true'], verify=_verify_feeding_home))
+                                  r'\[meal\] remilia [^\n]* swallowed item=[^\n]*prepared=true'],
+               allow_fate=[dict(kind='death', who=f'uuid={_uuid_text("pred_nest_feeding", "forager")} ', match=r'cause=(?:mob\b|generic internal=leak)',
+                                why='a hungry canopy parent may hunt the nearby child prey while provisioning the nest')],
+               verify=_verify_feeding_home))
 
 add('pred_fledging', 'grove', '雏鸟学飞：扑翅、跳枝、首飞', '枝巢里的两只子油试着起飞',
     '七格高的巢垫上，两只子油已有同样的练习进度。看大胆的一只何时离枝、胆小的一只还练多久；失足后观察亲油是否落到树下守护',
