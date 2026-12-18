@@ -280,12 +280,24 @@ def _family_search_order(log, steps, once=(), absent=()):
 
 def _family_call_verify(log):
     full = _fs['lost_mother']
+    parent, child = _fs['parent'], _fs['child']
+    mother_id, child_id = _uuid_of(parent), _uuid_of(child)
     seen = re.escape(f'({_fs_seen_x + .5:.2f},{FEET:.2f},{_fs_seen_z + .5:.2f})')
-    return _family_search_order(log, [
-        (_fs['parent'], rf'child call started .*lastKnown={seen} '),
-        (_fs['child'], 'child heard parent call'),
-        (_fs['parent'], 'child search reunited'),
-    ]) or _family_search_order(log, [
+    # The north pair can meet by sight after an inaudible call across stone.
+    # A later beckon or a new search must never supply the answer to this one.
+    end = re.search(rf'uuid={mother_id}[^\n]* child search reunited child={child_id} [^\n]*', log)
+    if not end:
+        return 'north pair never reunited'
+    search = log[:end.end()]
+    start = (parent, rf'child call started child={child_id} .*lastKnown={seen} ')
+    if re.search(rf'uuid={child_id}[^\n]* call received parent={mother_id} kind=SEARCH ', search):
+        steps = [start, (child, rf'child heard parent call parent={mother_id} .*beckon=false')]
+    else:
+        steps = [(child, rf'call unheard parent={mother_id} kind=SEARCH '), start,
+                 (parent, rf'child call unanswered child={child_id} round=1/'),
+                 (parent, rf'headcount settled child={child_id} how=reunited '),
+                 (parent, rf'child search reunited child={child_id} .*via=SIGHT')]
+    return _family_search_order(search, steps) or _family_search_order(log, [
         (full, 'glass approach'),
         (full, 'glass vigil started'),
         (full, 'glass call .*spoken=true'),
@@ -321,7 +333,7 @@ def _family_pane_verify(log):
 
 
 add('family_search', 'family', '走散亲子：绕墙重逢，隔整块玻璃道别', '走散亲子：绕墙重逢，隔整块玻璃道别',
-    '北边的亲油上次在石墙南端看见子油。子油走到墙后，亲油朝记得的位置呼唤，重新靠近后恢复自由活动。'
+    '北边的亲油上次在石墙南端看见子油。子油走到墙后，亲油朝记得的位置呼唤；隔墙听不见时，亲油也能绕过去看见孩子，走近重逢后恢复自由活动。'
     '南边亲油隔一层整块玻璃看见子油，来到玻璃前呼唤；孩子回应，贴近玻璃内侧。亲油等候到期后道别离开。'
     '可在道别后手动拆玻璃，让亲油看见实际通路再寻亲。',
     '约 30–70 秒', [

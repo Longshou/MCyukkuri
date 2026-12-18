@@ -315,9 +315,15 @@ final class ChildCall {
             var call = new FamilyCall(parent.getUUID(), child, now, parent.speechEnd(), now + interval(parent), kind);
             if (round == callStart && child.equals(called)) emitted = call;
             for (var listener : Senses.withinReach(o.level(), parent.getEyePosition(), Cue.FAMILY_CALL, parent)) {
-                if (!parent.family().caresFor(listener) || !hears(listener, parent)) continue;
+                if (!parent.family().caresFor(listener)) continue;
+                boolean addressed = child.equals(listener.getUUID());
+                if (!hears(listener, parent)) {
+                    if (addressed) GameplayLog.event(listener, "family", "call unheard parent={} kind={} spoken={} distance={}",
+                            parent.getUUID(), kind, now, listener.distanceTo(parent));
+                    continue;
+                }
                 listener.family().absence().sighted(parent);
-                if (child.equals(listener.getUUID())) {
+                if (addressed) {
                     listener.family().call().heard.put(parent.getUUID(), call);
                     GameplayLog.event(listener, "family", "call received parent={} kind={} spoken={} until={}",
                             parent.getUUID(), kind, now, call.end());
