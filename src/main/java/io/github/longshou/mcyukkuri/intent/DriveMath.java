@@ -12,8 +12,6 @@ public final class DriveMath {
     public static final double SWITCH_FACTOR = 1.15, SWITCH_SLACK = 5, SOFT_FACTOR = 2, DESIRE_MAX = 100;
     /** Consecutive evaluations the margin must hold (evaluations, not ticks); ticks between two evaluations. */
     public static final int SUSTAIN_EVALUATIONS = 10, EVALUATE_EVERY = 10;
-    /** Refused choices remembered at most (oldest forgotten first): targets come and go over a long life. */
-    static final int REFUSALS_MAX = 64;
 
     private DriveMath() {}
 
@@ -106,8 +104,10 @@ public final class DriveMath {
         public void refuse(Key key, Object at) {
             facts.remove(key);
             facts.put(key, at);
-            if (facts.size() > REFUSALS_MAX) facts.remove(facts.keySet().iterator().next());
         }
+
+        /** Clears all recorded refusals (on entity death/removal). */
+        public void clear() { facts.clear(); }
 
         /** Whether {@code key} may compete on the facts {@code now}: a refusal holds while its facts do and is lifted once they differ. */
         public boolean admits(Key key, Object now) {

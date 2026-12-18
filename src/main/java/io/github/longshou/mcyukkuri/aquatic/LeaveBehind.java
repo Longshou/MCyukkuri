@@ -182,13 +182,13 @@ final class LeaveBehind implements Intent {
         if (child == null || !steady || parent.distanceTo(child) > SIGHT || !parent.hasLineOfSight(child)) return;
         if (memo.ordered) {
             if (child.drivenOut().phase() == DrivenOut.Phase.NONE || child.isInWaterOrBubble() || child.species().catchingBreath()) return;
-            out.add(Desire.of(AquaticGoal.DOMAIN, "watch_leave", AquaticGoal.num("leave_want", 100), List.of(memo.child, memo.tries),
+            out.add(Desire.of(AquaticGoal.DOMAIN, "watch_leave", AquaticGoal.num("leave_want", 100), () -> List.of(memo.child, memo.tries),
                     () -> "child=" + memo.child, () -> new Watch(parent, child, memo)).on(memo.child));
             return;
         }
         if (child.isPassenger() || !memo.ferry && memo.verdict != Verdict.KEEP && !AquaticLife.ashore(parent)
                 || memo.verdict == Verdict.DRIVE_TEARFUL && !AquaticLife.ashore(child)) return;
-        out.add(Desire.of(AquaticGoal.DOMAIN, "leave_behind", AquaticGoal.num("leave_want", 100), List.of(memo.child, memo.verdict, memo.tries),
+        out.add(Desire.of(AquaticGoal.DOMAIN, "leave_behind", AquaticGoal.num("leave_want", 100), () -> List.of(memo.child, memo.verdict, memo.tries),
                 () -> "child=" + memo.child + " verdict=" + memo.verdict, () -> new LeaveBehind(parent, child, memo)).on(memo.child));
     }
 

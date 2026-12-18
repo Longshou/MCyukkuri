@@ -159,19 +159,28 @@ final class Ferry {
                 () -> act(new Grab(child)));
     }
 
+    /** Pure: the bank pressing {@code hat} while its captain stands off the floor on the brim (null if seated, capsized, or clear of banks). */
+    static Waters.Edge pinnedBank(YukkuriEntity body, PlacedHatEntity hat) {
+        if (!AquaticLife.aboard(body, hat) || hat.owner() != body || hat.capsized()
+                || hat.insideFloor(body, hat.riders().local(body.getUUID()))) return null;
+        return Waters.edges(body, body.position(), 2, false).stream().findFirst()
+                .filter(e -> e.edge().subtract(body.position()).multiply(1, 0, 1).length() < body.getBbWidth() + .5).orElse(null);
+    }
+
     /** The captain's own hull holds her on its brim, off the floor (a launch hop that came down short and left her on the rim
      *  stand): she cannot turn there, so every turn from that spot is refused for ever. She steps in to her rest place first (the
      *  shared seating hop), from where each later turn, paddle stroke and take-off works. Only when the hull lies pressed to the bank, where the
-     *  turn is refused by the bank blocks: she poles the hull off first. Null when she stands on the floor or the bank is not what holds her. */
+     *  turn is refused by the bank blocks: she poles the hull off first. Null when she stands on the floor, no bank holds her, or the push is not feasible. */
     static List<Supplier<Step>> reseat(YukkuriEntity body, PlacedHatEntity hat) {
         if (!AquaticLife.aboard(body, hat) || hat.owner() != body || hat.capsized()
                 || hat.insideFloor(body, hat.riders().local(body.getUUID()))) return null;
-        var bank = Waters.edges(body, body.position(), 2, false).stream().findFirst()
-                .filter(e -> e.edge().subtract(body.position()).multiply(1, 0, 1).length() < body.getBbWidth() + .5).orElse(null);
+        var bank = pinnedBank(body, hat);
         GameplayLog.limited(body, "aquatic", "reseat.brim", 200, "reseat from brim hat={} at={} pressed_to_bank={}", hat.getUUID(),
                 GameplayLog.at(body.position()), bank != null);
         if (bank == null) return null;
-        return List.of(() -> act(new PushOff(bank.normal())), () -> act(new Hop(hat)));
+        var push = new PushOff(bank.normal());
+        if (!push.check(body).ok()) return null;
+        return List.of(() -> act(push), () -> act(new Hop(hat)));
     }
 
     /** Aboard but on the brim (a hop that landed short of her seat, or one that took her over the rim): the shared seating hop to her

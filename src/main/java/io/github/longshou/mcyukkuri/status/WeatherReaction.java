@@ -25,7 +25,9 @@ import io.github.longshou.mcyukkuri.settlement.SearchBudget;
 import io.github.longshou.mcyukkuri.social.EcologyPresentation;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -72,6 +74,9 @@ public final class WeatherReaction {
     private Attempts shelterAttempts = new Attempts();
     /** The search on foot walked its last random leg: the next one is taken as soon as it ends. */
     private boolean searchLeg;
+    private BlockPos searchTarget;
+    /** Random search destinations that failed under their world signature: skipped until facts change or rain ends. */
+    private final Map<BlockPos, WorldSignature> failedSearch = new HashMap<>();
     private String pendingBeat, pendingLine;
     /** The queued beat found an encounter open and waits for it to end (the encounter's face is cleared then, so the beat shows as declared). */
     private boolean beatWaits;
@@ -267,13 +272,16 @@ public final class WeatherReaction {
             partner = null; pressedAt = -1;
         } else if (stage != Stage.NONE) GameplayLog.limited(y, "weather", "end", 1200,
                 "shelter response ended stage={} phaseTicks={} cover={} at={}", stage, ticks, cover, y.blockPosition().toShortString());
-        if (!y.level().isRaining() || Sky.at(y.level(), y.blockPosition()) == Sky.CLEAR) shelterAttempts = new Attempts();
-        stage = Stage.NONE; ticks = 0; cover = null; chosenCover = null; pendingBeat = null; beatWaits = false; shakeAfterWater = false;
+        if (!y.level().isRaining() || Sky.at(y.level(), y.blockPosition()) == Sky.CLEAR) {
+            shelterAttempts = new Attempts();
+            failedSearch.clear();
+        }
+        stage = Stage.NONE; ticks = 0; cover = null; chosenCover = null; searchLeg = false; searchTarget = null; pendingBeat = null; beatWaits = false; shakeAfterWater = false;
         y.getNavigation().stop();
     }
 
     private void searchOnFoot() {
-        stage = Stage.SEARCH; ticks = 0; cover = null; chosenCover = null; searchLeg = false;
+        stage = Stage.SEARCH; ticks = 0; cover = null; chosenCover = null; searchLeg = false; searchTarget = null;
         y.getNavigation().stop();
     }
 
@@ -513,13 +521,30 @@ public final class WeatherReaction {
                     searchAfter = now + 80;
                     if (cover != null) { stage = Stage.RUN; ticks = 0; logCoverChosen("chosen"); return; }
                 }
-                // A random leg on foot is one candidate destination, not a method: a refused one is not a failure, and the next leg is
-                // another destination (right after a walked leg, else at the search cadence).
-                if (searchLeg && y.getNavigation().isDone() || ticks % 80 == 0) {
-                    var next = DefaultRandomPos.getPos(y, TravelRange.search(y, 14), 3);
-                    searchLeg = next != null && y.distanceToSqr(next) >= 4
-                            && life.dryStand(BlockPos.containing(next)) && TravelRange.babyDestination(y, BlockPos.containing(next))
-                            && life.navigate(BlockPos.containing(next), sky == Sky.STORM ? 1.7 : 1.4, false);
+                // Start the first search leg immediately (tick 1), and take another right after a walked leg ends (else at the search
+                // cadence), excluding destinations that already failed under the same world signature.
+                boolean legDone = searchLeg && y.getNavigation().isDone();
+                if (legDone) {
+                    if (searchTarget != null && y.blockPosition().distSqr(searchTarget) > 4)
+                        failedSearch.put(searchTarget, shelterSignature(searchTarget));
+                    searchTarget = null;
+                    searchLeg = false;
+                }
+                if (legDone || !searchLeg && ticks % 80 == 1) {
+                    for (int attempt = 0; attempt < 3 && !searchLeg; attempt++) {
+                        var next = DefaultRandomPos.getPos(y, TravelRange.search(y, 14), 3);
+                        if (next == null || y.distanceToSqr(next) < 4) continue;
+                        var pos = BlockPos.containing(next);
+                        var sig = shelterSignature(pos);
+                        if (sig.equals(failedSearch.get(pos))) continue;
+                        if (life.dryStand(pos) && TravelRange.babyDestination(y, pos)
+                                && life.navigate(pos, sky == Sky.STORM ? 1.7 : 1.4, false)) {
+                            searchLeg = true;
+                            searchTarget = pos;
+                        } else {
+                            failedSearch.put(pos, sig);
+                        }
+                    }
                 }
                 if (!raining) { stage = Stage.SHAKE; ticks = 0; queueBeat("rain_shake", "none"); }
             }

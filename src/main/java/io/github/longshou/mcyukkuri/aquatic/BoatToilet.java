@@ -25,6 +25,7 @@ import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.function.Supplier;
 import java.util.stream.IntStream;
 import net.minecraft.util.Mth;
@@ -79,7 +80,10 @@ final class BoatToilet implements Intent {
         // does not set off while it is out there, overboard).
         if (!adult && hat.owner() != null && hat.owner().motor().current() instanceof Paddle) return;
         double want = AquaticGoal.num("toilet_want", 40) + (pressure - from) * AquaticGoal.num("toilet_slope", 2);
-        out.add(Desire.of(AquaticGoal.DOMAIN, "boat_toilet", want, List.of(hat.getUUID(), place, kind), () -> String.format(Locale.ROOT, "%s=%.0f place=%s", kind, pressure, place),
+        out.add(Desire.of(AquaticGoal.DOMAIN, "boat_toilet", want,
+                () -> List.of(hat.getUUID(), Objects.requireNonNullElse(PlayAboard.place(body, hat), "none"),
+                        Objects.requireNonNullElse(body.life().leadingToiletNeed(), kind)),
+                () -> String.format(Locale.ROOT, "%s=%.0f place=%s", kind, pressure, place),
                 () -> new BoatToilet(body, hat, kind)));
     }
 

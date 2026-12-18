@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.HashSet;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Supplier;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -36,7 +37,11 @@ class DriveMathTest {
     }
 
     private static Desire offer(String domain, String id, Object target, double desire, Tier tier, Object world) {
-        return Desire.offer(domain, id, target, desire, 0, tier, world, () -> id + ":" + desire);
+        return offer(domain, id, target, desire, tier, () -> world);
+    }
+
+    private static Desire offer(String domain, String id, Object target, double desire, Tier tier, Supplier<Object> worldReader) {
+        return Desire.offer(domain, id, target, desire, 0, tier, worldReader, () -> id + ":" + desire);
     }
 
     @Test
@@ -212,7 +217,7 @@ class DriveMathTest {
         var dynamic = new StubExecutor() {
             @Override List<Desire> poll() {
                 polls++;
-                return List.of(offer("aquatic", "come_ashore", null, 70, Tier.ORDINARY, world[0]));
+                return List.of(offer("aquatic", "come_ashore", null, 70, Tier.ORDINARY, () -> world[0]));
             }
         };
         var chooser = chooser(dynamic);
@@ -235,6 +240,96 @@ class DriveMathTest {
         assertNotNull(snap);
         assertEquals(5, snap.age());
         assertEquals(beforeSnapshot, dynamic.polls);
+    }
+
+    @Test
+    void refusalSamplesLiveFactsEvenWhenOfferDisappearsAtFailure() {
+        // Mirrors FirstVoyage: starts at A, moves to B, cooldown hides the offer BEFORE failed() runs, reappears next morning at B.
+        var world = new String[]{"A"};
+        var eligible = new boolean[]{true};
+        var reads = new AtomicInteger();
+        Supplier<Object> liveReader = () -> { reads.incrementAndGet(); return world[0]; };
+        var dynamic = new StubExecutor() {
+            @Override List<Desire> poll() {
+                polls++;
+                return eligible[0] ? List.of(offer("aquatic", "first_voyage", null, 60, Tier.ORDINARY, liveReader)) : List.of();
+            }
+        };
+        var c = chooser(dynamic);
+
+        assertTrue(c.selected(dynamic, 100, 0));
+        var chosen = c.nextToStart(dynamic, 100, 0);
+        assertNotNull(chosen);
+        assertEquals("A", chosen.desire().world());
+        c.commit(dynamic, chosen);
+
+        // Moves to B and cooldown immediately hides the offer before failed() runs.
+        world[0] = "B";
+        eligible[0] = false;
+        int readsBeforeFail = reads.get();
+        c.failed(dynamic, 150);
+        assertEquals(readsBeforeFail + 1, reads.get(), "failed() must sample the live fact reader exactly once");
+
+        // Next morning cooldown lifts while body is still at B: MUST remain refused (never reopened on unchanged failure facts B).
+        eligible[0] = true;
+        assertFalse(c.selected(dynamic, 24_000, 0), "reappearing at failure facts B must stay refused");
+
+        // Moving back to admission facts A differs from failure facts B -> reopens cleanly.
+        world[0] = "A";
+        assertTrue(c.selected(dynamic, 24_010, 0), "moving away from failure facts B must reopen");
+    }
+
+    @Test
+    void refusalsNeverEvictUnrelatedChoiceAfterSixtyFourFailures() {
+        var refusals = new DriveMath.Refusals();
+        for (int i = 0; i < 70; i++) {
+            refusals.refuse(new DriveMath.Key("aquatic", "forage", "item-" + i), "region-" + i);
+        }
+        var oldest = new DriveMath.Key("aquatic", "forage", "item-0");
+        assertTrue(refusals.refused(oldest, "region-0"), "65th+ refusal must never evict an unrelated earlier refusal");
+        assertFalse(refusals.admits(oldest, "region-0"));
+        assertTrue(refusals.admits(oldest, "region-changed"), "changed facts lift only that choice");
+    }
+
+    @Test
+    void nextToStartRevalidatesFreshAndConfirmsExactKey() {
+        var version = new AtomicInteger(1);
+        var e = new StubExecutor() {
+            List<Desire> current = List.of();
+            @Override List<Desire> poll() {
+                polls++;
+                return current;
+            }
+        };
+        var c = chooser(e);
+
+        // 1. Offer vanishes between selected() and nextToStart() (before 10-tick cadence): must not return stale cached offer.
+        e.current = List.of(Desire.offer("aquatic", "rescue", "inc-1", 95, 0, Tier.URGENT, () -> "w1", () -> "v" + version.get()));
+        assertTrue(c.selected(e, 100, 0));
+        e.current = List.of();
+        assertNull(c.nextToStart(e, 102, 0), "vanished offer must return null without using cached offer");
+
+        // 2. Winning key changes between selected() and nextToStart(): must reject mismatching key before factory side effects.
+        e.current = List.of(Desire.offer("aquatic", "rescue", "inc-1", 95, 0, Tier.URGENT, () -> "w1", () -> "v1"));
+        c.urgent();
+        assertTrue(c.selected(e, 104, 0));
+        e.current = List.of(Desire.offer("aquatic", "cruise", null, 30, 0, Tier.ORDINARY, () -> "w1", () -> "v1"));
+        assertNull(c.nextToStart(e, 106, 0), "changed key must not silently start an unconfirmed offer");
+        assertTrue(c.selected(e, 108, 0));
+        var cruise = c.nextToStart(e, 108, 0);
+        assertNotNull(cruise);
+        assertEquals("cruise", cruise.key().intentId());
+
+        // 3. Same key still wins after delay: returns the FRESH revalidated offer, not the cached one from selection.
+        version.set(1);
+        e.current = List.of(Desire.offer("aquatic", "rescue", "inc-2", 95, 0, Tier.URGENT, () -> "w2", () -> "v" + version.get()));
+        c.urgent();
+        assertTrue(c.selected(e, 120, 0));
+        version.set(2);
+        e.current = List.of(Desire.offer("aquatic", "rescue", "inc-2", 95, 0, Tier.URGENT, () -> "w2", () -> "v" + version.get()));
+        var fresh = c.nextToStart(e, 122, 0);
+        assertNotNull(fresh);
+        assertEquals("v2", fresh.desire().why());
     }
 
     @Test
@@ -291,7 +386,7 @@ class DriveMathTest {
     @Test
     void whyReasonIsCapturedAtEvaluationTime() {
         var counter = new AtomicInteger(1);
-        var d = Desire.offer("aquatic", "cruise", null, 30, 0, Tier.ORDINARY, "w", () -> "n=" + counter.getAndIncrement());
+        var d = Desire.offer("aquatic", "cruise", null, 30, 0, Tier.ORDINARY, () -> "w", () -> "n=" + counter.getAndIncrement());
         assertEquals("n=1", d.why());
         assertEquals("n=1", d.why());
         assertEquals(2, counter.get());
@@ -299,9 +394,9 @@ class DriveMathTest {
 
     @Test
     void urgentTierFormatPreservesScoreAndReasonSyntax() {
-        var ashore = Desire.offer("aquatic", "come_ashore", null, 70, 0, Tier.URGENT, "w", () -> "weather=70 rain=true");
-        var cruise = Desire.offer("aquatic", "cruise", null, 30, 0, Tier.ORDINARY, "w", () -> "energy=100");
-        var emptyUrgent = Desire.offer("aquatic", "rescue", "inc#1", 95, 0, Tier.URGENT, "w", null);
+        var ashore = Desire.offer("aquatic", "come_ashore", null, 70, 0, Tier.URGENT, () -> "w", () -> "weather=70 rain=true");
+        var cruise = Desire.offer("aquatic", "cruise", null, 30, 0, Tier.ORDINARY, () -> "w", () -> "energy=100");
+        var emptyUrgent = Desire.offer("aquatic", "rescue", "inc#1", 95, 0, Tier.URGENT, () -> "w", null);
         var o1 = new Chooser.Offer<>("aq", ashore, 70);
         var o2 = new Chooser.Offer<>("aq", cruise, 30);
         var o3 = new Chooser.Offer<>("aq", emptyUrgent, 95);

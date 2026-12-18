@@ -22,6 +22,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -76,6 +77,25 @@ public final class GetTo implements Intent {
 
     @Override public List<Method> methods() {
         return leave ? List.of(new HopOff(), new WalkToEdge()) : List.of(new WalkToEdge());
+    }
+
+    /** Pure snapshot of the exit conditions that decide whether {@link GetTo} can succeed now: jump ability, hop-off landing
+     *  feasibility, edge-walk feasibility and exit bearing — so a cleared stand, restored support or grown jump reopens a failure. */
+    static Object exitFacts(YukkuriEntity child, SurfaceHost host, boolean leave) {
+        var probe = new GetTo(child, host, leave);
+        var hopOff = leave ? probe.new HopOff() : null;
+        var hop = hopOff == null ? null : hopOff.applicable();
+        var walkEdge = probe.new WalkToEdge();
+        var edge = walkEdge.applicable();
+        return List.of(
+                BodyAbility.of(child).canJump(),
+                hop != null && hop.ok(),
+                hop == null || hop.reason() == null ? "" : hop.reason(),
+                hopOff == null || hopOff.landing == null ? "" : BlockPos.containing(hopOff.landing),
+                edge.ok(),
+                edge.reason() == null ? "" : edge.reason(),
+                walkEdge.edge == null ? "" : List.of(Math.round(walkEdge.edge.x * 4), Math.round(walkEdge.edge.z * 4)),
+                edgePoint(child, host).map(p -> List.of(Math.round(p.x * 4), Math.round(p.z * 4))).orElse(List.of()));
     }
 
     /** Its place on the host lies at the brim on the side of the host's exit (its owner's side), out of the landing zone. */

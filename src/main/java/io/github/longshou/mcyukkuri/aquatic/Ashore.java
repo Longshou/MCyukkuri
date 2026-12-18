@@ -108,6 +108,8 @@ final class Ashore implements Intent {
 
     /** Landings already paddled in against without a hop ashore coming in reach: the next one is another, at most this many. */
     private final Set<BlockPos> tried = new HashSet<>();
+    /** Banks already pushed off in this landing run: never repeat the same push along the same normal. */
+    private final Set<BlockPos> pushedOff = new HashSet<>();
     /** Landings where she has already given the hull its one bounded wait to come to rest. */
     private final Set<BlockPos> settledAt = new HashSet<>();
     /** Young she has already asked to give way off her landing stand: one ask and one bounded wait per young. */
@@ -223,16 +225,16 @@ final class Ashore implements Intent {
         var land = reclaim() ? Plan.of("take_back", this::beckonable, this::derive)
                 : new Plan("land", Feasibility::pass, Set.of(Reason.NO_PROGRESS, Reason.NO_CONTACT, Reason.TOO_FAR, Reason.TARGET_MOVED, Reason.NO_ROOM), this::derive);
         if (!reclaim()) {
-            // A blocked dock or brim turn switches to a genuinely different landing approach (free a pinned brim, push off a snagged bank,
-            // and mark the blocked landing tried so another bank is taken) rather than exhausting on the first snag under unchanged facts.
+            // A blocked dock or brim turn switches to a genuinely distinct, feasible first step (release a blocked held child,
+            // an untried reseat/seat, or moving to an untried landing stand) rather than repeating an unchanged action or falling back to derive().
             var relocated = new boolean[1];
             var another = new Plan("another_bank", this::canRelocate,
                     Set.of(Reason.NO_PROGRESS, Reason.NO_SUPPORT, Reason.NO_ROOM, Reason.NO_CONTACT, Reason.TOO_FAR, Reason.TOO_HIGH, Reason.TARGET_MOVED),
                     () -> {
                         if (!relocated[0]) {
                             relocated[0] = true;
-                            var step = relocate();
-                            if (step != null && !step.isEmpty()) return step;
+                            var plan = planRelocate();
+                            return plan == null ? null : commitRelocate(plan);
                         }
                         return derive();
                     });
@@ -243,56 +245,113 @@ final class Ashore implements Intent {
         return swimOnly ? List.of(swim) : List.of(land, swim);
     }
 
-    /** Pure: whether a blocked landing aboard can physically change conditions (step off a pinned brim, release a blocked held child, or try another bank). */
+    private sealed interface Relocation {
+        record ReleaseHeld(PlacedHatEntity hat, YukkuriEntity held) implements Relocation {}
+        record Reseat(PlacedHatEntity hat, Waters.Edge bank) implements Relocation {}
+        record Seat(PlacedHatEntity hat) implements Relocation {}
+        record PushToAnother(PlacedHatEntity hat, Waters.Edge bank, Waters.Edge next) implements Relocation {}
+        record PaddleToAnother(PlacedHatEntity hat, Waters.Edge next, List<Vec3> route) implements Relocation {}
+    }
+
+    private record BankRoute(Waters.Edge edge, List<Vec3> route) {}
+
+    /** Pure: whether a blocked landing aboard has a distinct, feasible first step that changes conditions. */
     private Feasibility canRelocate() {
         var hat = AquaticLife.hat(owner);
         if (hat == null || hat.isRemoved() || !AquaticLife.aboard(owner, hat) || hat.capsized())
             return Feasibility.of(Reason.NO_SUPPORT, 0, "not_aboard");
-        if (hat.owner() == owner && !hat.insideFloor(owner, hat.riders().local(owner.getUUID()))
-                && (PlayAboard.onBrim(owner, hat) || bankNear(hat) != null)) return Feasibility.pass();
-        if (AquaticLife.carried(owner) != null && isCarriedHopRefused()) return Feasibility.pass();
-        if (nextUntriedLanding(hat) != null) return Feasibility.pass();
-        return Feasibility.of(Reason.NO_PATH, 0, "no_other_bank");
+        return planRelocate() != null ? Feasibility.pass() : Feasibility.of(Reason.NO_PATH, 0, "no_other_bank");
     }
 
-    /** Physically changes conditions after a blocked landing step: frees a pinned brim, sets aside a refused brim take-off, marks the wedged landing tried, and pushes off a close bank before heading to another. */
-    private List<Supplier<Step>> relocate() {
+    /** Pure: picks one distinct, currently feasible first step to break a blocked landing, or null if none exists. */
+    private Relocation planRelocate() {
         var hat = AquaticLife.hat(owner);
-        if (hat == null || hat.isRemoved() || !AquaticLife.aboard(owner, hat)) return null;
-        if (AquaticLife.carried(owner) != null && isCarriedHopRefused()) return null;
-        if (isHopCrowded()) return null;
+        if (hat == null || hat.isRemoved() || !AquaticLife.aboard(owner, hat) || hat.capsized()) return null;
+        var held = AquaticLife.carried(owner);
+        if (held != null && isCarriedHopRefused() && !setDown.contains(held.getUUID()) && hat.restSpot(held) != null
+                && Release.counted(held, hat).check(owner).ok())
+            return new Relocation.ReleaseHeld(hat, held);
+        if (!reseated) {
+            var pinned = Ferry.pinnedBank(owner, hat);
+            if (pinned != null && !pushedOff.contains(pinned.stand()) && new PushOff(pinned.normal()).check(owner).ok())
+                return new Relocation.Reseat(hat, pinned);
+            if (PlayAboard.onBrim(owner, hat) && new Hop(hat).check(owner).ok())
+                return new Relocation.Seat(hat);
+        }
+        var target = nextUntriedRoute(hat);
+        if (target == null) return null;
+        var bank = bankNear(hat);
+        if (bank != null && !pushedOff.contains(bank.stand()) && new PushOff(bank.normal()).check(owner).ok())
+            return new Relocation.PushToAnother(hat, bank, target.edge());
+        var firstPaddle = target.route().size() > 1 ? new Paddle(Waters.leg(target.route()), ARRIVE) : dockPaddle(hat, target.edge());
+        return firstPaddle.check(owner).ok() ? new Relocation.PaddleToAnother(hat, target.edge(), target.route()) : null;
+    }
+
+    /** Commits the distinct planned relocation step and updates tried/pushed state so the same step is never repeated. */
+    private List<Supplier<Step>> commitRelocate(Relocation plan) {
+        return switch (plan) {
+            case Relocation.ReleaseHeld(var hat, var held) -> {
+                carriedHopRefused();
+                setDown.add(held.getUUID());
+                GameplayLog.limited(owner, "aquatic", "land.carry_refused", WAIT,
+                        "land hop with held child refused child={} first=true reason={}", held.getUUID(), owner.motor().last());
+                yield List.of(() -> new Step.Do(Release.counted(held, hat)));
+            }
+            case Relocation.Reseat(var hat, var bank) -> {
+                var reseat = Ferry.reseat(owner, hat);
+                if (reseat == null) yield null;
+                reseated = true;
+                pushedOff.add(bank.stand());
+                yield reseat;
+            }
+            case Relocation.Seat(var hat) -> {
+                var seat = Ferry.seat(owner, hat);
+                if (seat == null) yield null;
+                reseated = true;
+                yield seat;
+            }
+            case Relocation.PushToAnother(var hat, var bank, var next) -> {
+                markPreviousLandingTried(hat);
+                landing = next;
+                pushedOff.add(bank.stand());
+                yield List.of(() -> new Step.Do(new PushOff(bank.normal())));
+            }
+            case Relocation.PaddleToAnother(var hat, var next, var route) -> {
+                markPreviousLandingTried(hat);
+                landing = next;
+                if (route.size() > 1) yield List.of(() -> new Step.Do(new Paddle(Waters.leg(route), ARRIVE)));
+                tried.add(next.stand());
+                yield List.of(() -> new Step.Do(dockPaddle(hat, next)));
+            }
+        };
+    }
+
+    private void markPreviousLandingTried(PlacedHatEntity hat) {
         var exit = Waters.brimAshore(hat, owner);
         if (exit != null && Hop.ID.equals(owner.motor().lastAction())) Waters.setAside(hat, owner, exit);
         if (landing != null) {
             tried.add(landing.stand());
             landing = null;
+        } else if (exit != null) {
+            tried.add(BlockPos.containing(exit.bank()));
         }
-        var reseat = Ferry.reseat(owner, hat);
-        if (reseat != null) {
-            reseated = true;
-            return reseat;
-        }
-        var seat = Ferry.seat(owner, hat);
-        if (seat != null) {
-            reseated = true;
-            return seat;
-        }
-        var bank = bankNear(hat);
-        if (bank != null) {
-            var push = new PushOff(bank.normal());
-            if (push.check(owner).ok()) return List.of(() -> new Step.Do(push));
-        }
-        return paddle(hat);
     }
 
-    /** Pure: another bank landing excluding the current one and any already tried, within {@link #LANDINGS}. */
-    private Waters.Edge nextUntriedLanding(PlacedHatEntity hat) {
-        Set<BlockPos> skip = tried;
-        if (landing != null && !tried.contains(landing.stand())) {
-            skip = new HashSet<>(tried);
-            skip.add(landing.stand());
+    /** Pure: another bank landing with a valid water route, excluding current, tried, stuck and current brim-exit stands. */
+    private BankRoute nextUntriedRoute(PlacedHatEntity hat) {
+        var skip = new HashSet<BlockPos>(tried);
+        if (landing != null) skip.add(landing.stand());
+        var exit = Waters.brimAshore(hat, owner);
+        if (exit != null) skip.add(BlockPos.containing(exit.bank()));
+        while (skip.size() < LANDINGS) {
+            var candidate = Waters.landing(hat, owner, skip, toward);
+            if (candidate == null) return null;
+            skip.add(candidate.stand());
+            if (stuck(owner, candidate.stand())) continue;
+            var route = Waters.route(hat, candidate.water());
+            if (!route.isEmpty()) return new BankRoute(candidate, route);
         }
-        return skip.size() >= LANDINGS ? null : Waters.landing(hat, owner, skip, toward);
+        return null;
     }
 
     private Waters.Edge bankNear(PlacedHatEntity hat) {
@@ -317,9 +376,17 @@ final class Ashore implements Intent {
         String carryProblem = dependent == null ? null : ParentCarry.capacityProblem(owner, dependent);
         if (AquaticLife.aboard(owner, hat)) {
             // On the brim stand with no way off from it (a launch hop that fell short, a turn the bank refuses), she steps in to her rest place first.
-            var reseat = !reseated && Waters.brimAshore(hat, owner) == null ? Ferry.reseat(owner, hat) : null;
-            reseated |= reseat != null;
-            if (reseat != null) return reseat;
+            if (!reseated && Waters.brimAshore(hat, owner) == null) {
+                var pinned = Ferry.pinnedBank(owner, hat);
+                if (pinned != null && !pushedOff.contains(pinned.stand())) {
+                    var reseat = Ferry.reseat(owner, hat);
+                    if (reseat != null) {
+                        reseated = true;
+                        pushedOff.add(pinned.stand());
+                        return reseat;
+                    }
+                }
+            }
             // Paddled in against the bank, she lets the hull come to rest before anyone leaves it: a hop off is judged, and taken,
             // from a hull lying still. One bounded wait per docking; when it ends she goes on.
             if (docked() && !Waters.moored(hat) && settledAt.add(landing.stand()))
@@ -521,9 +588,17 @@ final class Ashore implements Intent {
             return false;
         }, (int) Math.max(1, callUntil - owner.level().getGameTime()) + 40, null));
         // A hull pressed to the bank keeps her on its brim where turns are refused: she steps in to her seat first.
-        var reseat = !reseated && Waters.brimAshore(hat, owner) == null ? Ferry.reseat(owner, hat) : null;
-        reseated |= reseat != null;
-        if (reseat != null) return reseat;
+        if (!reseated && Waters.brimAshore(hat, owner) == null) {
+            var pinned = Ferry.pinnedBank(owner, hat);
+            if (pinned != null && !pushedOff.contains(pinned.stand())) {
+                var reseat = Ferry.reseat(owner, hat);
+                if (reseat != null) {
+                    reseated = true;
+                    pushedOff.add(pinned.stand());
+                    return reseat;
+                }
+            }
+        }
         var seat = Ferry.seat(owner, hat);
         if (seat != null) return seat;
         // A call is only a call when the young can hear it and come aboard: out of earshot, or with the hull not yet where the young
@@ -602,9 +677,14 @@ final class Ashore implements Intent {
         // a hull still half a block out is refused by its own arc a moment later, and that refused take-off is then asked again at
         // every drift of the berth.
         if (!tried.add(edge.stand())) { landing = null; return paddle(hat); }
+        var dock = dockPaddle(hat, edge);
+        return List.of(() -> new Step.Do(dock));
+    }
+
+    private Paddle dockPaddle(PlacedHatEntity hat, Waters.Edge edge) {
         var dock = edge.out(HullAfloat.brimToward(hat, edge.edge()));
-        return List.of(() -> new Step.Do(new Paddle(() -> dock, distance -> distance <= DOCKED
-                || distance <= ARRIVE && Waters.moored(hat) && youngCanLand(hat) && Waters.shoreHop(hat, owner) != null)));
+        return new Paddle(() -> dock, distance -> distance <= DOCKED
+                || distance <= ARRIVE && Waters.moored(hat) && youngCanLand(hat) && Waters.shoreHop(hat, owner) != null);
     }
 
     /** The bank her hop reaches from here is the one she means to land on: she has no bank in mind, it lies by the food or the child she

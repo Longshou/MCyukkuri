@@ -24,9 +24,9 @@ public final class LeaveHostGoal extends Goal {
     private SurfaceHost host;
     /** The run is the unload ask's (off the host), not the gathering at the attendant's side. */
     private boolean leave;
-    /** The world a run ended under with any result but DONE; the same world may not start the same run again. */
+    /** The world and exit conditions a run ended EXHAUSTED/LOST under; the same conditions may not restart it until they change. */
     private Ended ended;
-    private record Ended(WorldSignature world, boolean leave) {}
+    private record Ended(WorldSignature world, Object exit, boolean leave) {}
 
     public LeaveHostGoal(YukkuriEntity child) {
         this.child = child;
@@ -42,17 +42,25 @@ public final class LeaveHostGoal extends Goal {
     }
 
     /**
-     * A run that ended without finishing keeps its world: the same run is not started again until the young, its host or the bodies
-     * aboard it have changed (the taker's own fetch is the way on meanwhile).
+     * A run that ended EXHAUSTED or LOST keeps its world and exit conditions: the same run is not started again until the young,
+     * its host, nearby blockers or actual exit feasibility (cleared stand, restored support, jump ability) have changed.
      */
     @Override public boolean canUse() {
         SurfaceHost host = unloadHost();
-        return host != null && !new Ended(signature(host), host.unloadRequested()).equals(ended);
+        if (host == null) return false;
+        if (ended == null) return true;
+        boolean wantsLeave = host.unloadRequested();
+        if (wantsLeave != ended.leave() || !ended(host, wantsLeave).equals(ended)) {
+            ended = null;
+            return true;
+        }
+        return false;
     }
 
-    /** Where the young and its host are, and who rides or stands beside the host: what can change the way off. */
-    private WorldSignature signature(SurfaceHost host) {
-        return WorldSignature.of(child.position(), host.entity().position(), Encounter.hostBlockers(child, host.entity()));
+    /** Where the young and its host are, who rides or stands beside the host, and actual exit feasibility: what can change the way off. */
+    private Ended ended(SurfaceHost host, boolean wantsLeave) {
+        var world = WorldSignature.of(child.position(), host.entity().position(), Encounter.hostBlockers(child, host.entity()));
+        return new Ended(world, GetTo.exitFacts(child, host, wantsLeave), wantsLeave);
     }
 
     /**
@@ -83,7 +91,9 @@ public final class LeaveHostGoal extends Goal {
     @Override public void stop() {
         if (runner == null) return;
         runner.stop("leave_host_stop");
-        ended = runner.result() == IntentRunner.Result.DONE || host == null ? null : new Ended(signature(host), leave);
+        var result = runner.result();
+        ended = (result == IntentRunner.Result.EXHAUSTED || result == IntentRunner.Result.LOST)
+                && host != null && !host.entity().isRemoved() ? ended(host, leave) : null;
         runner = null;
         host = null;
     }

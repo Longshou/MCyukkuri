@@ -43,6 +43,8 @@ public final class Chooser<E> {
     private boolean urgent = true;
     private Offer<E> held;
     private Offer<E> nextWinner;
+    private E pendingExecutor;
+    private DriveMath.Key pendingKey;
     private String releaseReason;
     private DriveMath.Key top;
     private String blocked;
@@ -62,7 +64,10 @@ public final class Chooser<E> {
 
     public void urgent() { urgent = true; }
 
-    public void noteBlocked(String why) { blocked = why; }
+    public void noteBlocked(String why) {
+        blocked = why;
+        urgent = true;
+    }
 
     public Offer<E> held() { return held; }
 
@@ -74,7 +79,10 @@ public final class Chooser<E> {
     public boolean selected(E executor, long now, int entityId) {
         evaluate(now, entityId);
         if (held != null) return false;
-        return !ranked.isEmpty() && ranked.getFirst().executor() == executor;
+        if (ranked.isEmpty() || ranked.getFirst().executor() != executor) return false;
+        pendingExecutor = executor;
+        pendingKey = ranked.getFirst().key();
+        return true;
     }
 
     /** Continuation check ({@code Goal.canContinueToUse}): keeps the held executor while valid and unchallenged, while busy in an
@@ -103,12 +111,19 @@ public final class Chooser<E> {
         return held != null && held.executor() == executor ? releaseReason : null;
     }
 
-    /** Revalidates and returns the winning offer for {@code executor} to commit on its surviving tick, or null. */
+    /** Revalidates fresh right before side effects and returns the winning offer for {@code executor} to commit on its surviving tick,
+     *  confirming the exact key selected for this pass when one was recorded; null if the offer vanished, lost, or changed key. */
     public Offer<E> nextToStart(E executor, long now, int entityId) {
-        evaluate(now, entityId);
-        if (held != null || ranked.isEmpty()) return null;
+        if (held != null) return null;
+        var expected = pendingExecutor == executor ? pendingKey : null;
+        pendingExecutor = null;
+        pendingKey = null;
+        evaluateNow(now);
+        if (ranked.isEmpty()) return null;
         Offer<E> best = ranked.getFirst();
-        return best.executor() == executor ? best : null;
+        if (best.executor() != executor) return null;
+        if (expected != null && !best.key().equals(expected)) return null;
+        return best;
     }
 
     /** Records that {@code executor} actually committed {@code offer} on its first surviving tick. */
@@ -119,12 +134,21 @@ public final class Chooser<E> {
         sustain.reset();
         releaseReason = null;
         nextWinner = null;
+        pendingExecutor = null;
+        pendingKey = null;
         blocked = null;
     }
 
     /** Records that {@code executor} stopped or finished its committed work (DONE or INTERRUPTED): never refuses, marks urgent. */
     public void released(E executor) {
         if (held == null || held.executor() != executor) return;
+        if (nextWinner != null && nextWinner.executor() == executor) {
+            pendingExecutor = executor;
+            pendingKey = nextWinner.key();
+        } else {
+            pendingExecutor = null;
+            pendingKey = null;
+        }
         held = null;
         releaseReason = null;
         nextWinner = null;
@@ -133,25 +157,32 @@ public final class Chooser<E> {
         urgent = true;
     }
 
-    /** Records that {@code executor}'s committed work ended EXHAUSTED or LOST: refuses it on the facts read now and re-ranks once. */
+    /** Records that {@code executor}'s committed work ended EXHAUSTED or LOST: samples its live fact reader once (independent of
+     *  eligibility), refuses it on those facts, and re-ranks once. */
     public void failed(E executor, long now) {
         if (held == null || held.executor() != executor) return;
         var key = held.key();
-        var fallbackWorld = held.desire().world();
+        var atFailure = held.desire().readWorld();
         held = null;
         releaseReason = null;
         nextWinner = null;
+        pendingExecutor = null;
+        pendingKey = null;
         sustain.reset();
         blocked = null;
-        evaluateNow(now, key, fallbackWorld);
+        refusals.refuse(key, atFailure);
+        evaluateNow(now);
     }
 
-    /** Clears held state on death or removal without refusing anything. */
+    /** Clears held state and recorded refusals on death or removal. */
     public void clear() {
         held = null;
         releaseReason = null;
         nextWinner = null;
+        pendingExecutor = null;
+        pendingKey = null;
         sustain.reset();
+        refusals.clear();
         blocked = null;
         urgent = true;
     }
@@ -176,10 +207,10 @@ public final class Chooser<E> {
 
     private void evaluate(long now, int entityId) {
         if (!urgent && !DriveMath.due(now, rankedAt, entityId)) return;
-        evaluateNow(now, null, null);
+        evaluateNow(now);
     }
 
-    private void evaluateNow(long now, DriveMath.Key refusedKey, Object fallbackWorld) {
+    private void evaluateNow(long now) {
         urgent = false;
         rankedAt = now;
         evalSeq++;
@@ -191,10 +222,6 @@ public final class Chooser<E> {
                 double w = weightLookup.applyAsDouble(d.domain(), d.intentId());
                 all.add(new Offer<>(executor, d, DriveMath.score(d.desire(), w, d.costEstimate())));
             }
-        }
-        if (refusedKey != null) {
-            var at = find(all, refusedKey);
-            refusals.refuse(refusedKey, at != null ? at.desire().world() : fallbackWorld);
         }
         var heldKey = held == null ? null : held.key();
         var out = new ArrayList<Offer<E>>();
@@ -214,7 +241,7 @@ public final class Chooser<E> {
     private void weigh(E executor, long now) {
         blocked = null;
         if (!validCheck.test(executor)) {
-            if (rankedAt != now) evaluateNow(now, null, null);
+            if (rankedAt != now) evaluateNow(now);
             decidedSeq = evalSeq;
             releaseReason = "drive_invalid:" + held.key();
             nextWinner = ranked.isEmpty() ? null : ranked.getFirst();
