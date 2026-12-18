@@ -377,6 +377,92 @@ add('pet_wetcloth', 'meadow', '湿布擦洗：从躲闪到清爽撒娇', '湿布
         r'\[wash\][^\n]*stage=fresh_cheer [^\n]*accessory_sway=true [^\n]*dirt=0',
     ], verify=_pet_wetcloth_verify))
 
+
+_af_ids = {slot: _uuid_text('pet_aftermath', slot) for slot in ('cleanup', 'scold', 'shameless', 'picky')}
+_af_op = '@p[name=MuseumOperator,distance=..48]'
+
+
+def _pet_aftermath_verify(window):
+    c, s, sh, pk = (_af_ids[k] for k in ('cleanup', 'scold', 'shameless', 'picky'))
+    if not re.search(rf'\[aftermath\][^\n]*uuid={c}[^\n]* kind=toilet course=GRIEF withdrawn=true shameless=false', window):
+        return 'af_cleanup must enter withdrawn GRIEF aftermath after toilet accident'
+    if not re.search(rf'\[aftermath\][^\n]*uuid={c}[^\n]* withdrew kind=toilet ', window):
+        return 'af_cleanup must walk away from mess (withdrew kind=toilet)'
+    if not re.search(rf'\[aftermath\][^\n]*uuid={c}[^\n]* relieved kind=toilet by=cleanup was_withdrawn=true withdrawn=false', window):
+        return 'af_cleanup must be relieved by owner wet-cloth cleanup'
+    if not re.search(rf'\[aftermath\][^\n]*uuid={c}[^\n]* leg_hug owner=', window):
+        return 'af_cleanup must return to owner for leg_hug after cleanup relief'
+    if not re.search(rf'\[aftermath\][^\n]*uuid={s}[^\n]* kind=toilet course=GRIEF withdrawn=true shameless=false', window):
+        return 'af_scold must enter withdrawn GRIEF aftermath after toilet accident'
+    if not re.search(rf'\[meal\][^\n]*uuid={s}[^\n]* eat tearful=true ceiling_raised=false ', window):
+        return 'af_scold must eat ordinary food tearfully after owner scold'
+    if not re.search(rf'\[aftermath\][^\n]*uuid={sh}[^\n]* kind=toilet course=GRIEF withdrawn=false shameless=true', window):
+        return 'af_shameless low-control pet must shrug off toilet accident without withdrawing'
+    if re.search(rf'\[aftermath\][^\n]*uuid={sh}[^\n]* withdrew ', window):
+        return 'af_shameless must not withdraw after toilet accident'
+    if not re.search(rf'\[aftermath\][^\n]*uuid={pk}[^\n]* kind=picky course=GRIEF withdrawn=true shameless=false sulk=true', window):
+        return 'af_picky must enter sulking withdrawn aftermath after refusing coarse food'
+    if not re.search(rf'\[aftermath\][^\n]*uuid={pk}[^\n]* relieved kind=picky by=rub was_withdrawn=true withdrawn=false', window):
+        return 'af_picky must be relieved by owner rub'
+    if not re.search(rf'\[aftermath\][^\n]*uuid={pk}[^\n]* leg_hug owner=', window):
+        return 'af_picky must return to owner for leg_hug after rub relief'
+    return None
+
+
+add('pet_aftermath', 'meadow', '如厕失误与挑食余波：清理贴腿与挨骂泪嚼', '如厕失误与挑食余波',
+    '四只自家宠物。左侧爱干净的灵梦在无厕所空地失误排便后羞愧躲开，主人拿湿抹布清理干净后它慢慢挪回主人脚边贴腿蹭脸；'
+    '中前方的灵梦失误后挨训，再吃普通粮时含泪慢嚼；右侧低自制不依恋的魔理沙失误后浑不在意很快翻篇；'
+    '北侧挑食的魔理沙拒绝廉价粮后赌气转身躲开，经主人轻抚安抚后消气回来贴腿。',
+    '约 35 秒', [
+        yk('reimu', -6, 0, 'af_cleanup', uuid=uid('pet_aftermath', 'cleanup'), lead=True, yaw=0,
+           boldness=30, attachment=80, friendliness=70, self_control=75, bladder=96, energy=95, nutrition=85),
+        yk('reimu', 0, 0, 'af_scold', uuid=uid('pet_aftermath', 'scold'), yaw=0,
+           boldness=30, attachment=75, friendliness=65, self_control=75, bladder=96, energy=95, nutrition=45, picky=0),
+        yk('marisa', 6, 0, 'af_shameless', uuid=uid('pet_aftermath', 'shameless'), yaw=0,
+           boldness=85, attachment=15, friendliness=35, self_control=10, bladder=96, energy=95, nutrition=85),
+        yk('marisa', 0, -6, 'af_picky', uuid=uid('pet_aftermath', 'picky'), yaw=0,
+           boldness=75, attachment=55, friendliness=15, self_control=20, energy=95, nutrition=60, picky=95),
+        *own('af_cleanup'), *own('af_scold'), *own('af_shameless'), *own('af_picky'),
+    ], give=['mcyukkuri:wash_cloth[minecraft:custom_data={Water:8}]', 'mcyukkuri:oil_grain_budget 8'], env=DAY, vantage=(0, 10),
+    reads=[('读清理贴腿灵梦', f'yukkuri status {sel("af_cleanup")} raw'),
+           ('读挨骂泪嚼灵梦', f'yukkuri status {sel("af_scold")} raw'),
+           ('读无所谓魔理沙', f'yukkuri status {sel("af_shameless")} raw'),
+           ('读挑食别扭魔理沙', f'yukkuri status {sel("af_picky")} raw')],
+    smoke=dict(ticks=620, forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled\b'], commands=[
+        (1, 'yukkuri scenario tool_operator enter'),
+        (10, f'yukkuri scenario owner_at {sel("af_cleanup")} away'),
+        (11, f'yukkuri scenario owner_at {sel("af_scold")} away'),
+        (12, f'yukkuri scenario owner_at {sel("af_shameless")} away'),
+        (13, f'yukkuri scenario owner_at {sel("af_picky")} away'),
+        # Picky refusal triggers sulk aftermath and withdrawal.
+        (60, f'yukkuri scenario care_click {sel("af_picky")} owner_budget_grain'),
+        # Scold af_scold after its toilet accident, then offer ordinary grain -> tearful slow chew.
+        (200, f'yukkuri scenario owner_at {sel("af_scold")} watch'),
+        (201, f'yukkuri scenario care_click {sel("af_scold")} cold'),
+        (210, f'yukkuri scenario care_click {sel("af_scold")} owner_budget_grain'),
+        # Clean af_cleanup's dropped poop with wet cloth in its hearing/sight -> relieves withdrawal -> leg_hug.
+        (240, 'execute positioned ~-6 ~ ~1 run yukkuri scenario tool_operator move'),
+        (241, f'item replace entity {_af_op} hotbar.0 with mcyukkuri:wash_cloth[minecraft:custom_data={{Water:8}}]'),
+        (242, 'yukkuri scenario tool_operator select 0'),
+        (243, 'yukkuri scenario shop_block_click ~-6 ~ ~0'),
+        (244, 'yukkuri scenario shop_block_click ~-6 ~ ~-1'),
+        (245, 'yukkuri scenario shop_block_click ~-6 ~ ~1'),
+        (246, 'yukkuri scenario shop_block_click ~-5 ~ ~0'),
+        (247, 'yukkuri scenario shop_block_click ~-7 ~ ~0'),
+        # After af_cleanup returns to leg_hug, clear cloth and rub af_picky to relieve sulk -> leg_hug.
+        (420, f'item replace entity {_af_op} hotbar.0 with minecraft:air'),
+        (425, f'yukkuri scenario owner_at {sel("af_picky")} watch'),
+        (426, f'yukkuri scenario care_click {sel("af_picky")} rub'),
+        (560, 'yukkuri scenario tool_operator leave'),
+    ], expect=[
+        r'\[aftermath\][^\n]*kind=toilet course=GRIEF withdrawn=true',
+        r'\[aftermath\][^\n]*kind=toilet course=GRIEF withdrawn=false shameless=true',
+        r'\[aftermath\][^\n]*kind=picky course=GRIEF withdrawn=true shameless=false sulk=true',
+        r'\[aftermath\][^\n]*relieved kind=toilet by=cleanup',
+        r'\[aftermath\][^\n]*leg_hug owner=',
+        r'\[meal\][^\n]*eat tearful=true',
+    ], verify=_pet_aftermath_verify))
+
 def _bed_walk_verify(log, crossing_limit=4, crossing_window=None):
     crossings = {}
     for actor, tick in re.findall(r'\[home\] \w+ #\d+ uuid=(\S+) t=(\d+)[^\n]*bed crossing[^\n]*source=walk', log):

@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.life;
 
 import io.github.longshou.mcyukkuri.play.JuiceTub;
+import io.github.longshou.mcyukkuri.pet.PetAftermath;
 import io.github.longshou.mcyukkuri.pet.WashProgression;
 import io.github.longshou.mcyukkuri.pet.rules.HouseRule;
 import io.github.longshou.mcyukkuri.pet.rules.RulesMath;
@@ -1988,6 +1989,7 @@ public final class YukkuriLife {
                             if (toiletAccident) {
                                 hygiene = Math.max(0,hygiene-20);
                                 entity.pet().lessons().performed(Ability.TOILET, false);
+                                if (entity.pet().isPet()) entity.mind().feeling().petAftermath(PetAftermath.Kind.TOILET, targetBlock);
                             }
                             if(toiletAccident)Performances.play(entity, "sad.toilet_accident", Facts.of("")); // an accident is not relief
                             else Performances.play(entity,"joy.toilet_done",Facts.of("toilet_done"));

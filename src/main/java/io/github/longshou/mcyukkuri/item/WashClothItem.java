@@ -107,7 +107,12 @@ public final class WashClothItem extends Item {
         }
         if (context.getLevel().getBlockEntity(context.getClickedPos()) instanceof PoopBlockEntity heap) {
             if (water(context.getItemInHand())==0) return InteractionResult.FAIL;
-            if (!context.getLevel().isClientSide) giveCleaned(context, heap.takeWhole(Integer.MAX_VALUE));
+            if (!context.getLevel().isClientSide) {
+                var waste = heap.takeWhole(Integer.MAX_VALUE);
+                giveCleaned(context, waste);
+                if (!waste.isEmpty() && context.getPlayer() != null)
+                    notifyCleanup((ServerLevel) context.getLevel(), context.getPlayer(), context.getClickedPos());
+            }
             return InteractionResult.sidedSuccess(context.getLevel().isClientSide);
         }
         if (!(context.getLevel().getBlockEntity(context.getClickedPos()) instanceof CareBlockEntity care) || care.kind()!=CareBlock.Kind.TOILET) {
@@ -138,6 +143,7 @@ public final class WashClothItem extends Item {
                     if (whole > 0) SupplyPiles.give(player, new ItemStack(ModItems.WASTE.get(), whole));
                     if (removed > whole) SupplyPiles.give(player, DetachedItems.waste(removed - whole));
                     if(water(context.getItemInHand())>0)useWater(context.getItemInHand());
+                    notifyCleanup((ServerLevel) level, player, center);
                 }
                 player.displayClientMessage(Component.translatable("house.mcyukkuri.supplies.cleaned",removed),true);
             }
@@ -146,6 +152,12 @@ public final class WashClothItem extends Item {
         if (water(context.getItemInHand())==0) return InteractionResult.FAIL;
         if (!context.getLevel().isClientSide) giveCleaned(context, care.takeWaste(Integer.MAX_VALUE));
         return InteractionResult.sidedSuccess(context.getLevel().isClientSide);
+    }
+    private static void notifyCleanup(ServerLevel level, Player player, BlockPos pos) {
+        var area = new AABB(pos).inflate(8);
+        for (var pet : level.getEntitiesOfClass(YukkuriEntity.class, area,
+                y -> y.isAlive() && y.pet().owned(player)))
+            pet.mind().feeling().relieveAftermath(player, "cleanup", pos);
     }
     private static void giveCleaned(UseOnContext context, ItemStack waste) {
         if (waste.isEmpty()) return;

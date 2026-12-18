@@ -4,6 +4,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.pet.rules.HouseRule;
 
 import io.github.longshou.mcyukkuri.cognition.Ability;
+import io.github.longshou.mcyukkuri.pet.PetAftermath;
 import io.github.longshou.mcyukkuri.pet.PetRequests;
 import io.github.longshou.mcyukkuri.pet.rules.RulesMath.Feedback;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
@@ -332,6 +333,8 @@ final class LifeMeal {
             GameplayLog.limited(o.entity(), "meal", "taste_refused/" + food.getItem().getDescriptionId(), 400,
                     "declined serving item={} grade={} pickiness={} taste={} nutrition={} giver={} reason=taste", () -> new Object[]{
                         food.getItem(), FoodTaste.grade(food).id(), o.pickiness(), tasteFor(giver), o.nutrition(), giver});
+            if (o.entity().pet().isPet() && (giver == null || o.entity().pet().ownedBy(giver)))
+                o.entity().mind().feeling().petAftermath(PetAftermath.Kind.PICKY, o.entity().blockPosition());
             if (!transfersItem || !Taste.spitsBack(o.personality().selfControl(), SocialDisposition.selfEsteem(o.entity()),
                     o.personality().trust(giver))
                     || !ItemContact.hasReleaseSupport(o.entity(), MouthPlacement.position(o.entity()))) {

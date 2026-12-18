@@ -15,8 +15,10 @@ import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.WaterDistress;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.mind.GriefVow.Lost;
+import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.perception.Sight;
+import io.github.longshou.mcyukkuri.pet.PetAftermath;
 import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.social.Departure;
 import io.github.longshou.mcyukkuri.social.RumpDance;
@@ -177,6 +179,11 @@ public final class EmotionCourse {
     private int beat, rung;
     private long rungSince;
     private long contrastAt = Long.MIN_VALUE / 2;
+    /** Mild pet aftermath (F16 chain 7: toilet accident or picky food refusal) and its relief leg-hug return (transient). */
+    private PetAftermath.Kind aftermathKind;
+    private boolean aftermathWithdrawn, aftermathSulk;
+    private UUID legHugOwner;
+    private int legHugTicks;
     private final LineClock lineClock = new LineClock();
     /** Ticks to the next micro-beat of a long stage (counted only by the course goal while it stands still), the last one shown and the stage it counts in (none saved: read again after a load). */
     private int beatClock = BEAT_FIRST;
@@ -329,7 +336,7 @@ public final class EmotionCourse {
     public String face() {
         // A cowed pet eats with tears at the side of its eyes instead of the chewing faces (F 6.1 余波里吃普通粮).
         if (entity.life().mealTicks() > 0) return chastened() && rung <= 1 ? CourseFaces.LADDER.get(1) : null;
-        if (kind == null || running && goalPriority() != 0 && kind != Kind.RAGE) return null;
+        if (kind == null || running && goalPriority() != 0 && kind != Kind.RAGE && !disciplined()) return null;
         if (entity.life().isSleeping()) return grieving() && stage() != Stage.ONSET ? "teary_sleep" : null;
         return stageFace();
     }
@@ -359,9 +366,11 @@ public final class EmotionCourse {
 
     private String stageFace() {
         Stage s = shownStage();
-        // A discipline aftermath shows its ladder rung; left to itself it fades through the quiet pursed look, while a kindness that
-        // lifted it to a smile keeps that smile to its end.
-        if (disciplined()) return s != Stage.FADING || rung >= 2 ? CourseFaces.LADDER.get(rung) : CourseFaces.face(Kind.GRIEF, Stage.FADING, 0);
+        // A picky sulk before any scold keeps a pouting pursed face; a discipline aftermath shows its ladder rung.
+        if (disciplined()) {
+            if (aftermathSulk && beat == 0 && s != Stage.FADING && rung <= 1) return "pursed";
+            return s != Stage.FADING || rung >= 2 ? CourseFaces.LADDER.get(rung) : CourseFaces.face(Kind.GRIEF, Stage.FADING, 0);
+        }
         // Alone, anger has nobody to be shown to: the lowered brow of a sulk, not the glare of a display.
         if (kind == Kind.RAGE && (s == Stage.ONSET || s == Stage.PEAK) && !hasAudience()) return loweredBrow();
         return personalFace(s);
@@ -443,6 +452,7 @@ public final class EmotionCourse {
     public YukkuriAction idle() {
         Stage s = shownStage().presentation();
         if (kind == null || s == Stage.FADING) return null;
+        if (aftermathSulk && beat == 0) return YukkuriAction.SULK;
         boolean peak = s == Stage.PEAK;
         return switch (kind) {
             case GRIEF -> YukkuriAction.DROOP;
@@ -459,7 +469,7 @@ public final class EmotionCourse {
     /** The behaviour shown while its own goal runs. */
     public String activity() {
         Stage s = shownStage();
-        if (!running || goalPriority() == 0 || s == Stage.ONSET && entity.hasReaction()) return null;
+        if (kind == null || disciplined() || legHugTicks > 0 || !running || goalPriority() == 0 || s == Stage.ONSET && entity.hasReaction()) return null;
         boolean peak = s.presentation() == Stage.PEAK;
         return switch (kind) {
             case GRIEF -> peak ? Behaviors.MOURN : entity.hasReaction() ? null : Behaviors.MOURN_LISTLESS;
@@ -521,6 +531,8 @@ public final class EmotionCourse {
 
     /** The selector tier for the current stage, or 0 when it owns no goal. */
     int goalPriority() {
+        // Pet aftermath withdrawal and post-relief leg-hug share the easing goal slot (yields to meals, commands and urgent needs).
+        if (legHugTicks > 0 || aftermathWithdrawn && kind != null && stage() != Stage.FADING) return 6;
         // A scolded pet keeps going about its living (its owner's commands included): the aftermath owns no goal, only face, pace and spirits.
         if (kind == null || carried() || dying() || hurt() || disciplined()) return 0;
         Stage s = stage().presentation();
@@ -726,6 +738,75 @@ public final class EmotionCourse {
     }
 
     /**
+     * Shared pet aftermath entry (F16 chain 7: toilet accident or picky food refusal). Uses the mainline GRIEF/DISCIPLINED
+     * recovery ladder so a subsequent scold flows straight into tearful chewing and a rub or owner cleanup relieves it.
+     */
+    public boolean petAftermath(PetAftermath.Kind cause, BlockPos at) {
+        if (entity.level().isClientSide || !entity.isAlive() || entity.body().dying() || entity.profile().dangerToYukkuri()
+                || cause == null || !entity.pet().isPet() || entity.pet().owner() == null) return false;
+        if (kind != null && stage() != Stage.FADING && !disciplined()) return false;
+        var p = entity.life().personality();
+        var assessment = PetAftermath.assess(cause, new PetAftermath.Subject(
+                p.selfControl(), p.attachment(), p.friendliness(), p.boldness(), entity.getUUID().getLeastSignificantBits()));
+        UUID owner = entity.pet().owner();
+        BlockPos originPos = at == null ? entity.blockPosition() : at;
+        if (!start(Kind.GRIEF, assessment.power(), owner, originPos, EmotionEvent.DISCIPLINED)) return false;
+        length = Math.clamp(assessment.lengthTicks(), 300, 24000);
+        beat = 0;
+        rung = assessment.startRung();
+        rungSince = entity.level().getGameTime();
+        aftermathKind = cause;
+        aftermathWithdrawn = assessment.withdraws();
+        aftermathSulk = assessment.sulk();
+        legHugOwner = null;
+        legHugTicks = 0;
+        if (assessment.sulk()) {
+            entity.showReaction(YukkuriAction.SULK, "pursed", "", Math.max(24, YukkuriAction.SULK.durationTicks()), FaceRules.Tier.SHORT);
+        } else if (assessment.withdraws()) {
+            entity.showReaction(YukkuriAction.DROOP, "teary", "", Math.max(24, YukkuriAction.DROOP.durationTicks()), FaceRules.Tier.SHORT);
+        }
+        GameplayLog.event(entity, "aftermath",
+                "kind={} course={} withdrawn={} shameless={} sulk={} power={} length={} rung={} at={}",
+                cause.id(), kind.name(), aftermathWithdrawn, assessment.shameless(), aftermathSulk,
+                Math.round(assessment.power() * 100) / 100f, length, CourseFaces.LADDER.get(rung), originPos);
+        return true;
+    }
+
+    /**
+     * Owner relief of a toilet/picky aftermath (wet-cloth cleanup perceived by sight or sound, or gentle stroke/praise):
+     * ends withdrawal and sends the pet back toward its owner for a brief leg-hug nuzzle.
+     */
+    public boolean relieveAftermath(Player owner, String trigger, BlockPos at) {
+        if (entity.level().isClientSide || !entity.isAlive() || owner == null || !entity.pet().owned(owner) || aftermathKind == null)
+            return false;
+        if ("cleanup".equals(trigger)) {
+            BlockPos site = at == null ? owner.blockPosition() : at;
+            if (aftermathKind != PetAftermath.Kind.TOILET || entity.distanceToSqr(owner) > 64.0
+                    || Senses.perceives(entity, site, Cue.OWNER_ATTENDS) == null)
+                return false;
+        }
+        var wasKind = aftermathKind;
+        boolean wasWithdrawn = aftermathWithdrawn;
+        aftermathKind = null;
+        aftermathWithdrawn = false;
+        aftermathSulk = false;
+        if ("cleanup".equals(trigger) && disciplined() && beat == 0) {
+            rung = Math.max(rung, 2);
+            rungSince = entity.level().getGameTime();
+            elapsed = Math.max(elapsed, fadingStart());
+            lineClock.stageChanged();
+        }
+        legHugOwner = owner.getUUID();
+        legHugTicks = 180;
+        GameplayLog.event(entity, "aftermath",
+                "relieved kind={} by={} was_withdrawn={} withdrawn=false leg_hug=pending owner={}",
+                wasKind.id(), trigger, wasWithdrawn, owner.getUUID());
+        return true;
+    }
+
+    public boolean aftermathWithdrawn() { return aftermathWithdrawn; }
+
+    /**
      * A stroke, praise or a treat during the aftermath: one rung up the recovery ladder at most, and only once the rung it is on has
      * shown for its minimum (FaceRules-style recovery: the clinging, impulsive and uneasy hold longer). The first kindness in the low
      * meets a dazed pause before the tears thin; the top rung ends the course. Returns the face it now shows, or null when no aftermath
@@ -733,6 +814,11 @@ public final class EmotionCourse {
      */
     public String soothed(Kindness how) {
         if (entity.level().isClientSide || !disciplined()) return null;
+        if (aftermathKind != null && (how == Kindness.RUB || how == Kindness.PRAISE)) {
+            Player owner = about == null ? null : entity.level().getPlayerByUUID(about);
+            if (owner != null) relieveAftermath(owner, how.name().toLowerCase(Locale.ROOT), owner.blockPosition());
+            else { aftermathKind = null; aftermathWithdrawn = false; aftermathSulk = false; }
+        }
         long now = entity.level().getGameTime();
         int min = Chastening.hold(recovery());
         int next = Chastening.step(rung, now - rungSince, min);
@@ -901,6 +987,7 @@ public final class EmotionCourse {
      * ({@code kinWarmth} above 0: how close the pair is) the course runs faster still, up to {@link KinComfort#rate}.
      */
     void tick(boolean comforted, float kinWarmth) {
+        if (legHugTicks > 0 && --legHugTicks == 0) legHugOwner = null;
         if (kind == null) return;
         Stage before = stage();
         int rate = comforted ? kinWarmth > 0 ? KinComfort.rate(kinWarmth) : 3 : entity.life().isSleeping() ? 2 : 1;
@@ -1187,6 +1274,7 @@ public final class EmotionCourse {
         kind = null; strength = 0; length = elapsed = 0; about = null; where = null; origin = null;
         griefFocus = null;
         beat = rung = 0; rungSince = 0;
+        aftermathKind = null; aftermathWithdrawn = false; aftermathSulk = false;
     }
 
     // ---- save --------------------------------------------------------------------------------------------------------------------
@@ -1251,6 +1339,7 @@ public final class EmotionCourse {
         publishedStage = null; publishedActivity = null;
         griefFocus = null;
         beat = rung = 0; rungSince = 0;
+        aftermathKind = null; aftermathWithdrawn = false; aftermathSulk = false; legHugOwner = null; legHugTicks = 0;
         if (!mind.contains("Feeling")) return;
         var tag = mind.getCompound("Feeling");
         try { kind = Kind.valueOf(tag.getString("Kind")); } catch (IllegalArgumentException ex) { return; }
@@ -1374,6 +1463,8 @@ public final class EmotionCourse {
         private final int priority;
         private int sit, ticks;
         private BlockPos stroll;
+        private Vec3 withdrawTarget, hugTarget;
+        private boolean withdrew;
         private GriefFocus watched;
 
         public CourseGoal(YukkuriEntity y, int priority) {
@@ -1398,10 +1489,22 @@ public final class EmotionCourse {
         @Override public boolean requiresUpdateEveryTick() { return true; }
         @Override public void start() {
             f().running = true; f().runningPriority = priority; ticks = 0; stroll = null;
+            withdrawTarget = null; hugTarget = null; withdrew = false;
             sit = 60 + y.getRandom().nextInt(80);
             SurfaceApproach.halt(y);
             var f = f();
             watched = f.griefFocus;
+            if (f.legHugTicks <= 0 && f.aftermathWithdrawn && priority == 6) {
+                Vec3 awayFrom = place(f);
+                if (awayFrom == null) awayFrom = y.position();
+                Vec3 delta = y.position().subtract(awayFrom).multiply(1, 0, 1);
+                if (delta.lengthSqr() < 0.04) {
+                    float yaw = (y.getYRot() + 180f) * Mth.DEG_TO_RAD;
+                    delta = new Vec3(-Mth.sin(yaw), 0, Mth.cos(yaw));
+                }
+                Vec3 goal = y.position().add(delta.normalize().scale(2.8));
+                withdrawTarget = SurfaceApproach.retreatFloor(y, goal);
+            }
             if (f.kind == Kind.TERROR && priority == 3) {
                 var home = y.life().homeStand();
                 if (home != null && home.distSqr(y.blockPosition()) > 4 && home.distSqr(y.blockPosition()) <= 32 * 32) stroll = home;
@@ -1410,6 +1513,50 @@ public final class EmotionCourse {
         @Override public void tick() {
             var f = f();
             ticks++;
+            if (f.legHugTicks > 0 && f.legHugOwner != null) {
+                Player owner = y.level().getPlayerByUUID(f.legHugOwner);
+                if (owner == null || !owner.isAlive() || owner.isSpectator() || y.distanceToSqr(owner) > 144.0) {
+                    f.legHugTicks = 0; f.legHugOwner = null; hugTarget = null; SurfaceApproach.halt(y);
+                    return;
+                }
+                if (y.distanceToSqr(owner) <= 1.8 * 1.8) {
+                    SurfaceApproach.halt(y);
+                    face(y, owner.position());
+                    y.showReaction(YukkuriAction.NUZZLE, "teary_smile", "",
+                            Math.max(24, YukkuriAction.NUZZLE.durationTicks()), FaceRules.Tier.MEDIUM, owner);
+                    y.pet().care().nuzzled(owner);
+                    GameplayLog.event(y, "aftermath", "leg_hug owner={} face=teary_smile", owner.getUUID());
+                    f.legHugTicks = 0; f.legHugOwner = null; hugTarget = null;
+                    return;
+                }
+                if (hugTarget == null || ticks % 10 == 1)
+                    hugTarget = SurfaceApproach.beside(y, owner, 0.8, 1.2, 1.6);
+                if (hugTarget != null) {
+                    var res = SurfaceApproach.walkResult(y, hugTarget, owner, 0.8);
+                    if (res == SurfaceApproach.Result.ARRIVED || res == SurfaceApproach.Result.BLOCKED) hugTarget = null;
+                }
+                return;
+            }
+            if (f.aftermathWithdrawn && priority == 6) {
+                if (!withdrew) {
+                    if (withdrawTarget != null && ticks <= 80) {
+                        var res = SurfaceApproach.walkResult(y, withdrawTarget, null, 0.7);
+                        if (res != SurfaceApproach.Result.ARRIVED && res != SurfaceApproach.Result.BLOCKED) return;
+                    }
+                    withdrawTarget = null;
+                    withdrew = true;
+                    SurfaceApproach.halt(y);
+                    Vec3 awayFrom = place(f);
+                    if (awayFrom != null) {
+                        float awayYaw = Mth.wrapDegrees(SurfaceApproach.yaw(y.position(), awayFrom) + 180f);
+                        SurfaceApproach.face(y, awayYaw);
+                    }
+                    double dist = awayFrom == null ? 0 : Math.round(y.position().distanceTo(awayFrom) * 10.0) / 10.0;
+                    GameplayLog.event(y, "aftermath", "withdrew kind={} dist={} at={}",
+                            f.aftermathKind == null ? "none" : f.aftermathKind.id(), dist, y.blockPosition());
+                }
+                return;
+            }
             if (watched != f.griefFocus) {
                 if (watched != null) watched.stop(y);
                 watched = f.griefFocus;
@@ -1463,6 +1610,7 @@ public final class EmotionCourse {
             if (watched != null) watched.stop(y);
             watched = null;
             f().running = false; f().runningPriority = 0; stroll = null;
+            withdrawTarget = null; hugTarget = null; withdrew = false;
             SurfaceApproach.halt(y);
         }
         @Override public String toString() { return "EmotionCourse.CourseGoal(" + priority + ")"; }
