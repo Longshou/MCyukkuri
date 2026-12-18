@@ -1,11 +1,13 @@
 package io.github.longshou.mcyukkuri.life;
 
 import io.github.longshou.mcyukkuri.play.JuiceTub;
+import io.github.longshou.mcyukkuri.pet.WashProgression;
 import io.github.longshou.mcyukkuri.pet.rules.HouseRule;
 import io.github.longshou.mcyukkuri.pet.rules.RulesMath;
 import io.github.longshou.mcyukkuri.pet.rules.RulesMath.Choice;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.social.Kindness.ShelterReply;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.social.BondLevels;
@@ -184,6 +186,8 @@ public final class YukkuriLife {
     /** The held-food warning beat: who was noticed and when, and how long the body stands still looking. */
     private UUID noticedPlayer;
     private long noticedAt = Long.MIN_VALUE / 2, noticeBeatUntil;
+    private long lastWashAt = Long.MIN_VALUE / 2;
+    private int washStreak;
     private static final int NOTICE_COOLDOWN = 600;
     /** A pane takes at most this many begging bodies at its stand; extras take another stand or watch from farther. */
     private static final int PANE_HOLDERS = 2;
@@ -1251,14 +1255,44 @@ public final class YukkuriLife {
         var response = contact.response(true);
         releasePaperCover("wash");
         float before = hygiene;
-        hygiene = Math.min(100, hygiene + 40); wetness = Math.min(100, wetness + 5);
+        hygiene = Math.min(100, hygiene + WashProgression.HYGIENE_PER_WIPE); wetness = Math.min(100, wetness + 5);
         marks.washed();
         personality.washed(player);
-        switch (response) {
-            case GUARDED -> Performances.play(entity, "sad.wash_refused_guarded", Facts.of(""));
-            case DEFIANT -> Performances.play(entity, "anger.wash_refuse", Facts.of("wash_refuse"));
-            case GRATEFUL -> Performances.play(entity, "joy.thank_help", Facts.of("request_thanks"));
-            default -> Performances.play(entity, "joy.wash_joy", Facts.of("washed"));
+        boolean cleanNow = hygiene >= 99 && marks.grime() == 0;
+        if (response == SocialDisposition.Response.GUARDED) {
+            washStreak = 0;
+            Performances.play(entity, "sad.wash_refused_guarded", Facts.of(""));
+        } else if (response == SocialDisposition.Response.DEFIANT) {
+            washStreak = 0;
+            Performances.play(entity, "anger.wash_refuse", Facts.of("wash_refuse"));
+        } else {
+            long now = level().getGameTime();
+            washStreak = now - lastWashAt <= WashProgression.SESSION_WINDOW ? washStreak + 1 : 1;
+            lastWashAt = now;
+            if (entity.pet().ownedBy(player)) entity.pet().contact(player, true);
+            boolean beautyAccessory = hasAccessory() && switch (entity.getVariant()) {
+                case ALICE, PATCHOULI, MARISA, REMILIA -> true;
+                default -> false;
+            };
+            var subject = new WashProgression.Subject(
+                    SocialDisposition.ownerDread(entity, player), contact.wariness(),
+                    personality.boldness(), personality.attachment(), personality.friendliness(),
+                    personality.temperament().cocky(), beautyAccessory, hasAccessory(),
+                    entity.getUUID().getLeastSignificantBits());
+            var beat = WashProgression.decide(subject, washStreak, cleanNow);
+            if (beat.stage() != WashProgression.Stage.FLINCH) entity.mind().soothe(cleanNow ? 2 : 1, "wash");
+            if (cleanNow) entity.dailyLife().comfort(12);
+            boolean shown = cleanNow && response == SocialDisposition.Response.GRATEFUL
+                    ? Performances.play(entity, "joy.thank_help", Facts.of("request_thanks"))
+                    : cleanNow && !beat.bigCheer() && !beat.accessorySway()
+                    ? Performances.play(entity, "joy.wash_joy", Facts.of(beat.line()))
+                    : entity.showReaction(beat.clip(), beat.face(), beat.line(), beat.clipTicks(), FaceRules.Tier.MEDIUM, actor);
+            if (shown) entity.beat("wash_" + beat.stage().id(),
+                    cleanNow && response == SocialDisposition.Response.GRATEFUL ? "request_thanks" : beat.line());
+            GameplayLog.event(entity, "wash",
+                    "stage={} streak={} flinch_cap={} clip={} face={} accessory_sway={} big_cheer={} clean={} hygiene={} dirt={} player={}",
+                    beat.stage().id(), washStreak, beat.flinchCap(), beat.clip().id(), beat.face(),
+                    beat.accessorySway(), beat.bigCheer(), cleanNow, Math.round(hygiene), marks.dirt(), player);
         }
         GameplayLog.event(entity, "interaction", "wash player={} response={} esteem={} wariness={} hygiene={}->{} dirt={}->{}",
                 player, response.id(), contact.esteem(), contact.wariness(), before, hygiene, dirt, marks.dirt());

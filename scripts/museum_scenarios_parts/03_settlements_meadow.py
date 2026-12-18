@@ -328,6 +328,55 @@ add('care_attitude', 'meadow', '照料时的态度：洗涤与油粮', '照料�
                r'\[meal\][^\n]* swallowed item=mcyukkuri:oil_grain_premium '],
                verify=_dirt_snub_verify, verify_trace=True))
 
+
+_wash_t, _wash_b = (_uuid_text('pet_wetcloth', n) for n in ('timid', 'bold'))
+
+
+def _pet_wetcloth_verify(window):
+    for role, pet in (('timid', _wash_t), ('bold', _wash_b)):
+        rows = re.findall(rf'\[wash\][^\n]*uuid={pet}[^\n]* stage=(\w+) streak=(\d+) [^\n]*accessory_sway=(true|false) big_cheer=(true|false) clean=(true|false) hygiene=(\d+) dirt=(\d+)', window)
+        if len(rows) < 4:
+            return f'{role} pet expected 4 wipes, saw {len(rows)}: {rows}'
+        stages = [r[0] for r in rows]
+        if role == 'timid':
+            if stages[:2] != ['flinch', 'flinch'] or 'ease' not in stages or stages[-1] != 'fresh_cheer':
+                return f'timid pet expected flinch x2 -> ease -> fresh_cheer, got {stages}'
+        else:
+            if 'flinch' in stages or stages[0] != 'ease' or stages[-1] != 'fresh_cheer':
+                return f'bold pet expected ease -> fresh_cheer without flinch, got {stages}'
+            if rows[-1][3] != 'true':
+                return f'bold vain marisa must show big_cheer=true when clean, got {rows[-1]}'
+        if rows[-1][2] != 'true' or rows[-1][4] != 'true' or rows[-1][6] != '0':
+            return f'{role} pet final wipe must end clean with accessory_sway=true and dirt=0, got {rows[-1]}'
+    return None
+
+
+add('pet_wetcloth', 'meadow', '湿布擦洗：从躲闪到清爽撒娇', '湿布擦洗：从躲闪到清爽撒娇',
+    '两只沾满污垢的自家宠物（左侧胆小灵梦、右侧大胆爱美魔理沙）。拿湿抹布连续轻擦 4 次：胆小的起初怕凉缩头躲闪两次、接着逐渐眯眼放松；大胆的直接眯眼享受；擦干净后两者都欢呼清爽并晃动饰物炫耀，污垢清零。',
+    '连续右键湿抹布 4 次，约 20 秒', [
+        yk('reimu', -3, 0, 'wc_timid', uuid=uid('pet_wetcloth', 'timid'), lead=True,
+           boldness=15, attachment=35, friendliness=50, hygiene=5, energy=95, nutrition=85),
+        set_status('wc_timid', 'marks.dirt', 3),
+        yk('marisa', 3, 0, 'wc_bold', uuid=uid('pet_wetcloth', 'bold'),
+           boldness=85, attachment=80, friendliness=80, hygiene=5, energy=95, nutrition=85),
+        set_status('wc_bold', 'marks.dirt', 3),
+        *own('wc_timid'), *own('wc_bold'),
+    ], give=['mcyukkuri:wash_cloth[minecraft:custom_data={Water:8}]'], env=DAY, vantage=(0, 8),
+    smoke=dict(ticks=360, forbid=[r'\[body\][^\n]* invariant\b'], commands=[
+        (1, 'yukkuri scenario tool_operator enter'),
+        (10, f'yukkuri scenario owner_at {sel("wc_timid")} away'),
+        (11, f'yukkuri scenario owner_at {sel("wc_bold")} away'),
+        *[cmd for i, tick in enumerate((40, 90, 140, 190)) for cmd in (
+            (tick, f'yukkuri scenario care_click {sel("wc_timid")} owner_wet_cloth'),
+            (tick + 10, f'yukkuri scenario care_click {sel("wc_bold")} owner_wet_cloth'),
+        )],
+        (320, 'yukkuri scenario tool_operator leave'),
+    ], expect=[
+        r'\[wash\][^\n]*stage=flinch ',
+        r'\[wash\][^\n]*stage=ease ',
+        r'\[wash\][^\n]*stage=fresh_cheer [^\n]*accessory_sway=true [^\n]*dirt=0',
+    ], verify=_pet_wetcloth_verify))
+
 def _bed_walk_verify(log, crossing_limit=4, crossing_window=None):
     crossings = {}
     for actor, tick in re.findall(r'\[home\] \w+ #\d+ uuid=(\S+) t=(\d+)[^\n]*bed crossing[^\n]*source=walk', log):
