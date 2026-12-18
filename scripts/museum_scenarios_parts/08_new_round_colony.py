@@ -938,16 +938,17 @@ add('sacrifice', 'weather', '亲油引开捕食种保护孩子', '亲油引开�
 # 16-block sight and the 14-block alarm range of a hunting predator. The closure is the threat leaving the mother's senses: she rises,
 # the family settles, and the relief comes once her fright has eased (about a minute; the demos run 70 s). No roost: the 2x2 predator
 # aerie has no client mesh yet (Missing prop: large_predator_nest crashes a client that renders it).
-# carry: energy 31 just clears the line a new hunt needs (30); the baby sits in front of the mother, so it is the quarry; lifted into her
-# mouth it is no prey, the dash ends, and the hunter (now under 30) can only prowl on foot while she runs far west out of its sight.
+# carry: the hunter can afford one pursuit. The baby in front is the quarry until it is carried. The spent hunter can prowl and rest.
+# At noon and boldness 40, nutrition below 39.8 permits the hunt. Starting at 35 covers ten awake metabolic cycles before starvation
+# could wake a fully recharged hunter for a second hunt during the family's relief beat.
 # hide: the hunter starts 15 blocks east (inside the mother's 16-block sight at release, energy 45: enough to fly in and search); it picks the baby
 # in the open and takes off. The mother sounds the alarm, picks up the baby and slips into the ferns.
 # The .85 fern fully hides the baby but only partly conceals the .60 mother. A still mother is visible
 # within 4.8 blocks (hunting grade 1, survival grade 3), so the search may turn into a chase of the mother.
 # The baby remains much harder to spot.
-def _protect_hunter(scene, energy, dx=12):
+def _protect_hunter(scene, energy, dx=12, nutrition=30):
     return yk('remilia', dx, 0, 'predator', uuid=uid(scene, 'predator'), yaw=90, label='饥饿的捕食种',
-              nutrition=30, energy=energy, boldness=40, intelligence=20)
+              nutrition=nutrition, energy=energy, boldness=40, intelligence=20)
 
 
 _carry_parent = uid('sacrifice_carry', 'parent')
@@ -957,11 +958,10 @@ add('sacrifice_carry', 'weather', '亲油带着赤油转移', '亲油带着赤�
         yk('reimu', 0, 0, 'parent', uuid=_carry_parent, yaw=-90, lead=True, label='亲油', boldness=40, attachment=90, intelligence=90, **pair_ready()),
         yk('reimu', 1.0, 0.5, 'baby', stage='baby', uuid=uid('sacrifice_carry', 'baby'), yaw=90, label='赤油',
            kin=kin_of(Mother=_carry_parent), childhood=CHILDHOOD_HOPPING),
-        # At nutrition 30 the hunt line is 30. One wing payment must put her below it even on an early grip.
-        _protect_hunter('sacrifice_carry', 30)],
+        _protect_hunter('sacrifice_carry', 30, nutrition=35)],
     env=DAY, spot='pred', vantage=(0, 24), protagonists=('parent', 'baby'),
     capture=dict(offset=(-0.6, 1.35, 2.0)),
-    note='捕食种营养 30、体力 30，恰能起猎，第一次飞行耗力后不够再起猎。没有窝也没有草时亲油不把赤油就地丢下，朝远离捕食种的方向带着孩子跑远，放下后守在身旁；“安全了”的台词要等她的惊吓过了高峰才说。',
+    note='捕食种营养 35、体力 30，恰能起猎，第一次飞行耗力后不够再起猎，休息时也不会因过饿提前醒来。没有窝也没有草时亲油不把赤油就地丢下，朝远离捕食种的方向带着孩子跑远，放下后守在身旁；“安全了”的台词要等她的惊吓过了高峰才说。',
     reads=[('读亲油的携带', f'yukkuri status {sel("parent")} raw'), ('读捕食种', f'yukkuri status {sel("predator")} raw')])
 
 # A 17 x 17 patch of 1-block-tall ferns behind the family (west, away from the hunter): real PreyEyes cover without 2-block tall-grass camera occlusion.
