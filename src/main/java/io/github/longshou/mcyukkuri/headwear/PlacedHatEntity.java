@@ -396,17 +396,19 @@ public final class PlacedHatEntity extends Entity implements PlacedHatView, Surf
     public LoadSense.Read loadReadWith(YukkuriEntity carer, YukkuriEntity child) {
         return loadRead(carer, loadBodiesFor(carer, child, true));
     }
-    /** Real load ratio of riders already aboard plus any shore-baby capacity reserved ahead of {@code child}, without {@code child}
-     *  itself: used by {@code BoardingLoad} so a refused juvenile retries as soon as a reserved shore baby leaves or boards elsewhere. */
-    public double boardingLoadRatio(YukkuriEntity carer, YukkuriEntity child) {
-        return HullBounds.loadRatio(hullScale() / HullBounds.SCALE, sizes(loadBodiesFor(carer, child, false)));
+    /** Snapshot of the real load ratio (without {@code child}) and deterministic rider-set seed (with {@code child}) for
+     *  {@code BoardingLoad}, computed in one pass so shore-baby reachability is never probed twice per tick. */
+    public record BoardingSnapshot(double loadRatio, long seed) {}
+    public BoardingSnapshot boardingSnapshot(YukkuriEntity carer, YukkuriEntity child) {
+        var bodies = loadBodiesFor(carer, child, false);
+        double ratio = HullBounds.loadRatio(hullScale() / HullBounds.SCALE, sizes(bodies));
+        if (child != null) bodies.add(child);
+        long seed = LoadSense.seed(carer.getUUID(), LoadSense.misses(carer), bodies.stream().map(YukkuriEntity::getUUID).toList());
+        return new BoardingSnapshot(ratio, seed);
     }
-    /** Deterministic rider-set seed for {@link #loadReadWith(YukkuriEntity, YukkuriEntity)}, so an equal-load substitution of
-     *  riders or reserved shore babies invalidates a cached boarding refusal. */
-    public long boardingLoadSeed(YukkuriEntity carer, YukkuriEntity child) {
-        var bodies = loadBodiesFor(carer, child, true);
-        return LoadSense.seed(carer.getUUID(), LoadSense.misses(carer), bodies.stream().map(YukkuriEntity::getUUID).toList());
-    }
+    private record BabyReach(UUID anchorId, BlockPos anchorPos, BlockPos babyPos, long until, boolean reachable) {}
+    private static final int BABY_REACH_KEEP = 20;
+    private final Map<UUID, BabyReach> shoreBabyReach = new HashMap<>();
     private List<YukkuriEntity> directLoadBodiesFor(YukkuriEntity carer, YukkuriEntity child, boolean includeChild) {
         var bodies = new ArrayList<>(riders(child));
         if (carer.getVehicle() != this) for (var p : carer.getPassengers())
@@ -446,12 +448,26 @@ public final class PlacedHatEntity extends Entity implements PlacedHatView, Surf
     /** A perceived shore baby only reserves hull capacity when the hull has a seat for it and the baby is reachable from the shore. */
     private boolean reachableShoreBaby(YukkuriEntity carer, YukkuriEntity child, boolean childPerceived, YukkuriEntity baby) {
         if (restSpot(baby) == null) return false;
-        if (!carer.isPassenger() && !carer.isInWaterOrBubble())
-            return carer.distanceToSqr(baby) <= 4 || SurfaceApproach.canApproach(carer, baby.position());
-        if (childPerceived && !child.isPassenger() && !child.isInWaterOrBubble())
-            return child.distanceToSqr(baby) <= 4 || SurfaceApproach.canApproach(child, baby.position());
-        double rim = getBbWidth() * .5 + baby.getBbWidth() * .5 + .4;
-        return SurfaceApproach.beside(baby, this, rim, 1.5) != null || SurfaceApproach.beside(baby, this, rim + 1.0, 1.5) != null;
+        Entity anchor = !carer.isPassenger() && !carer.isInWaterOrBubble() ? carer
+                : childPerceived && !child.isPassenger() && !child.isInWaterOrBubble() ? child : this;
+        long now = level().getGameTime();
+        var anchorPos = anchor.blockPosition();
+        var babyPos = baby.blockPosition();
+        var cached = shoreBabyReach.get(baby.getUUID());
+        if (cached != null && now < cached.until() && cached.anchorId().equals(anchor.getUUID())
+                && cached.anchorPos().equals(anchorPos) && cached.babyPos().equals(babyPos))
+            return cached.reachable();
+        boolean reachable;
+        if (anchor instanceof YukkuriEntity walker) {
+            reachable = SurfaceApproach.canApproach(walker, baby.position());
+        } else {
+            double rim = getBbWidth() * .5 + baby.getBbWidth() * .5 + .4;
+            reachable = SurfaceApproach.beside(baby, this, rim, 1.5) != null
+                    || SurfaceApproach.beside(baby, this, rim + 1.0, 1.5) != null;
+        }
+        if (shoreBabyReach.size() > 16) shoreBabyReach.entrySet().removeIf(e -> now >= e.getValue().until());
+        shoreBabyReach.put(baby.getUUID(), new BabyReach(anchor.getUUID(), anchorPos, babyPos, now + BABY_REACH_KEEP, reachable));
+        return reachable;
     }
     @Override public void loadChanged(YukkuriEntity body, String event) { behavior().loadChanged(this, body, event); }
     @Override public OptionalDouble support(Vec3 local, BodyFootprint body) {

@@ -780,8 +780,9 @@ final class AquaticGoal extends Goal {
                 // it boards a hull it perceives her on (its own sight of her, or her call it answered), not one it only knows of
                 && parentOn && (Senses.sees(body, parent) || parent.family().beckonAnswered(body))) {
             double size = body.growthScale() * body.getScale();
-            var load = new BoardingLoad(hat.getUUID(), hat.boardingLoadRatio(parent, body), size / hat.hullScale(),
-                    hat.loadRead(parent).limit(), hat.boardingLoadSeed(parent, body));
+            var snap = hat.boardingSnapshot(parent, body);
+            var load = new BoardingLoad(hat.getUUID(), snap.loadRatio(), size / hat.hullScale(),
+                    hat.loadRead(parent).limit(), snap.seed());
             var standWorld = List.of(world, hat.getPassengers().size());
             if ((refusedBoarding == null || !refusedBoarding.stillFull(load)) && !standWorld.equals(noBoardingStand)) {
                 var full = hat.boardingRefusal(body);
