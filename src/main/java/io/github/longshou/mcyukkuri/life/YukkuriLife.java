@@ -871,6 +871,8 @@ public final class YukkuriLife {
     public boolean acceptBodyFood(BodyFood.Bite bite) { return meal.acceptBodyFood(bite); }
     /** A sweet is taken on top of a meal ("second stomach") as long as the pet is not completely full. */
     public boolean canTakeSweet(ItemStack food){ return meal.canTakeSweet(food); }
+    public boolean canTakeAnySweet(){ return meal.canTakeAnySweet(); }
+    public boolean holdsSweet(LivingEntity holder){ return holder != null && (Sweets.is(holder.getMainHandItem()) || Sweets.is(holder.getOffhandItem())); }
     /** A parent may select this child for a real serving even while ordinary self-feeding is unavailable. */
     public boolean canReceiveCareFood(){ return meal.canReceiveCareFood(); }
     public boolean canReceiveCareFood(ItemStack food){ return meal.canReceiveCareFood(food); }

@@ -463,6 +463,67 @@ add('pet_aftermath', 'meadow', '如厕失误与挑食余波：清理贴腿与挨
         r'\[meal\][^\n]*eat tearful=true',
     ], verify=_pet_aftermath_verify))
 
+
+_tf_ids = {slot: _uuid_text('pet_tease_feed', slot) for slot in ('lunge', 'wait')}
+_tf_op = '@p[name=MuseumOperator,distance=..48]'
+
+
+def _pet_tease_feed_verify(window):
+    lu, wt = _tf_ids['lunge'], _tf_ids['wait']
+    if not re.search(rf'\[tease\][^\n]*uuid={lu}[^\n]* mode=lunge ', window):
+        return 'tf_lunge must enter mode=lunge when owner holds sweet'
+    if not re.search(rf'\[tease\][^\n]*uuid={wt}[^\n]* mode=wait ', window):
+        return 'tf_wait must enter mode=wait when owner holds sweet'
+    if not re.search(rf'\[tease\][^\n]*uuid={lu}[^\n]* miss course=GRIEF ', window):
+        return 'tf_lunge must trigger tease miss GRIEF when sweet is withdrawn'
+    if re.search(rf'\[tease\][^\n]*uuid={wt}[^\n]* miss ', window):
+        return 'tf_wait must NOT trigger tease miss when sweet is withdrawn'
+    if not re.search(rf'\[meal\][^\n]*uuid={lu}[^\n]* eat tearful=true ceiling_raised=true smile_after_swallow=true ', window):
+        return 'tf_lunge must chew tearfully then smile after swallowing the real sweet'
+    if re.search(rf'\[meal\][^\n]*uuid={wt}[^\n]* eat tearful=true', window):
+        return 'tf_wait must eat the sweet gladly without tearful chew'
+    if not re.search(rf'\[meal\][^\n]*uuid={wt}[^\n]* swallowed item=mcyukkuri:sweet_candy ', window):
+        return 'tf_wait must actually swallow the offered sweet'
+    return None
+
+
+add('pet_tease_feed', 'meadow', '手持甜食逗喂：等待流口水、扑空落泪与真喂含泪笑', '手持甜食逗喂与扑空含泪',
+    '两只自家宠物面对主人。左边嘴馋低自制的灵梦看见主人手里拿着糖果会急切扑近脚边蹦跳，主人收走糖果扑空后委屈落泪；'
+    '随后主人重新拿出糖果真正喂它时，它先含泪咀嚼，咽下甜味后才慢慢露出小微笑。'
+    '右边学会「等待」且高自制的魔理沙只会乖乖停在面前流口水等待，主人收走糖果也不委屈，真正喂食后开开心心吃掉。',
+    '约 25 秒', [
+        yk('reimu', -2, 0, 'tf_lunge', uuid=uid('pet_tease_feed', 'lunge'), lead=True, yaw=0,
+           boldness=75, attachment=80, friendliness=65, self_control=15, picky=85, nutrition=65, energy=95),
+        yk('marisa', 2, 0, 'tf_wait', uuid=uid('pet_tease_feed', 'wait'), yaw=0,
+           boldness=45, attachment=75, friendliness=75, self_control=90, picky=20, nutrition=65, energy=95,
+           skills={'wait': 9}, extra='YukkuriPet:{Obedience:85}'),
+        *own('tf_lunge'), *own('tf_wait'),
+    ], give=['mcyukkuri:sweet_candy 8'], env=DAY, vantage=(0, 8),
+    reads=[('读嘴馋扑空灵梦', f'yukkuri status {sel("tf_lunge")} raw'),
+           ('读乖乖等待魔理沙', f'yukkuri status {sel("tf_wait")} raw')],
+    smoke=dict(ticks=440, forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled\b'], commands=[
+        (1, 'yukkuri scenario tool_operator enter'),
+        (15, 'execute positioned ~0 ~ ~2.5 run yukkuri scenario tool_operator move'),
+        (18, f'item replace entity {_tf_op} hotbar.0 with mcyukkuri:sweet_candy 4'),
+        (19, 'yukkuri scenario tool_operator select 0'),
+        # Let both pets watch the held sweet for ~80 ticks (lunge hops eagerly; wait drools politely).
+        (100, f'item replace entity {_tf_op} hotbar.0 with minecraft:air'),
+        # After tease-miss droop recoil finishes, pull sweet back out and feed tf_lunge -> tearful chew -> smile after swallow.
+        (160, f'item replace entity {_tf_op} hotbar.0 with mcyukkuri:sweet_candy 4'),
+        (161, 'yukkuri scenario tool_operator select 0'),
+        (162, f'execute at {sel("tf_lunge")} positioned ~ ~ ~1.4 run yukkuri scenario tool_operator move'),
+        (165, f'yukkuri scenario shop_stock_click {sel("tf_lunge")}'),
+        # Then feed tf_wait -> normal glad sweet swallow.
+        (250, f'execute at {sel("tf_wait")} positioned ~ ~ ~1.4 run yukkuri scenario tool_operator move'),
+        (253, f'yukkuri scenario shop_stock_click {sel("tf_wait")}'),
+        (390, 'yukkuri scenario tool_operator leave'),
+    ], expect=[
+        r'\[tease\][^\n]*mode=lunge ',
+        r'\[tease\][^\n]*mode=wait ',
+        r'\[tease\][^\n]*miss course=GRIEF ',
+        r'\[meal\][^\n]*eat tearful=true ceiling_raised=true smile_after_swallow=true ',
+    ], verify=_pet_tease_feed_verify))
+
 def _bed_walk_verify(log, crossing_limit=4, crossing_window=None):
     crossings = {}
     for actor, tick in re.findall(r'\[home\] \w+ #\d+ uuid=(\S+) t=(\d+)[^\n]*bed crossing[^\n]*source=walk', log):

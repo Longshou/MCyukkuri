@@ -297,10 +297,14 @@ final class LifeMeal {
 
     boolean canEat() { return canEatSolid() && cargoAllowsMeal(); }
 
-    boolean canTakeSweet(ItemStack food) {
-        return Sweets.is(food) && o.nutrition() <= Sweets.FULL && mouthForMeal() && cargoAllowsMeal()
+    boolean canTakeAnySweet() {
+        return o.nutrition() <= Sweets.FULL && mouthForMeal() && cargoAllowsMeal()
                 && !hasMouthFood() && mealTicks == 0 && !o.entity().coldStiff() && !o.entity().mind().nonYukkuri() && !o.entity().family().awaitingLanding() && !o.entity().isPanicking()
                 && !o.entity().isCommandPlaying() && o.entity().isAlive() && o.entity().family().canEatIndependently() && o.entity().childhood().canEatSolid();
+    }
+
+    boolean canTakeSweet(ItemStack food) {
+        return Sweets.is(food) && canTakeAnySweet();
     }
 
     boolean canReceiveCareFood() { return readyForFood(); }
@@ -738,10 +742,20 @@ final class LifeMeal {
                 String chastenedFace = null;
                 if (chastened) {
                     boolean fine = sweet || premium;
-                    chastenedFace = fine ? feeling.soothed(EmotionCourse.Kindness.TREAT) : "side_teary";
-                    finishFace = fine ? chastenedFace : "pursed";
-                    GameplayLog.event(eater, "meal", "eat tearful={} ceiling_raised={} face={} item={} course={}", !fine, fine, chastenedFace,
-                            swallowed.getItem(), feeling.describe());
+                    boolean teaseSweet = sweet && feeling.teaseMiss();
+                    if (teaseSweet) {
+                        chastenedFace = feeling.soothed(EmotionCourse.Kindness.TREAT);
+                        if (chastenedFace == null) chastenedFace = "teary_smile";
+                        feeling.clearTeaseMiss();
+                        finishFace = "closed_smile";
+                        GameplayLog.event(eater, "meal", "eat tearful=true ceiling_raised=true smile_after_swallow=true face={} item={} course={}",
+                                chastenedFace, swallowed.getItem(), feeling.describe());
+                    } else {
+                        chastenedFace = fine ? feeling.soothed(EmotionCourse.Kindness.TREAT) : "side_teary";
+                        finishFace = fine ? chastenedFace : "pursed";
+                        GameplayLog.event(eater, "meal", "eat tearful={} ceiling_raised={} face={} item={} course={}", !fine, fine, chastenedFace,
+                                swallowed.getItem(), feeling.describe());
+                    }
                 }
                 sated(nutritionBefore, pleasant, unhappy || chastened, guarded, defiant);
                 // A raider that ate stolen food gloats over it: no melting contentment, its own smug swagger instead.

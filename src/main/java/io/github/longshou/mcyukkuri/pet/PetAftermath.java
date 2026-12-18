@@ -9,7 +9,7 @@ import java.util.Locale;
  */
 public final class PetAftermath {
     public enum Kind {
-        TOILET, PICKY;
+        TOILET, PICKY, TEASE_MISS;
 
         public String id() { return name().toLowerCase(Locale.ROOT); }
     }
@@ -53,7 +53,15 @@ public final class PetAftermath {
         return switch (kind) {
             case TOILET -> assessToilet(s);
             case PICKY -> assessPicky(s);
+            case TEASE_MISS -> assessTeaseMiss(s);
         };
+    }
+
+    private static Assessment assessTeaseMiss(Subject s) {
+        double sensitivity = PetSweetTease.sweetTooth(s.selfControl(), s.attachment(), 50);
+        float power = (float) (0.24 + 0.16 * sensitivity);
+        int ticks = 600 + (int) Math.round(500 * sensitivity);
+        return new Assessment(Kind.TEASE_MISS, false, false, false, power, ticks, 1);
     }
 
     private static Assessment assessToilet(Subject s) {

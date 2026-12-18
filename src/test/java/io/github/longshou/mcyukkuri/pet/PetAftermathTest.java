@@ -47,4 +47,16 @@ final class PetAftermathTest {
             assertTrue(toilet.lengthTicks() >= 320 && toilet.lengthTicks() <= 2200);
         }
     }
+
+    @Test
+    void teaseMissStartsMildSideTearyGriefWithoutWithdrawal() {
+        var subject = new PetAftermath.Subject(15, 80, 60, 75, 404L);
+        var res = PetAftermath.assess(PetAftermath.Kind.TEASE_MISS, subject);
+        assertFalse(res.shameless());
+        assertFalse(res.withdraws());
+        assertFalse(res.sulk());
+        assertEquals(1, res.startRung());
+        assertTrue(res.power() >= 0.24f && res.power() <= 0.42f);
+        assertTrue(res.lengthTicks() >= 600 && res.lengthTicks() <= 1100);
+    }
 }

@@ -764,6 +764,8 @@ public final class EmotionCourse {
             entity.showReaction(YukkuriAction.SULK, "pursed", "", Math.max(24, YukkuriAction.SULK.durationTicks()), FaceRules.Tier.SHORT);
         } else if (assessment.withdraws()) {
             entity.showReaction(YukkuriAction.SHY, "teary", "", Math.max(24, YukkuriAction.SHY.durationTicks()), FaceRules.Tier.SHORT);
+        } else if (cause == PetAftermath.Kind.TEASE_MISS) {
+            entity.showReaction(YukkuriAction.DROOP, "teary", "", Math.max(24, YukkuriAction.DROOP.durationTicks()), FaceRules.Tier.SHORT);
         }
         GameplayLog.event(entity, "aftermath",
                 "kind={} course={} withdrawn={} shameless={} sulk={} power={} length={} rung={} at={}",
@@ -805,6 +807,8 @@ public final class EmotionCourse {
     }
 
     public boolean aftermathWithdrawn() { return aftermathWithdrawn; }
+    public boolean teaseMiss() { return aftermathKind == PetAftermath.Kind.TEASE_MISS; }
+    public void clearTeaseMiss() { if (aftermathKind == PetAftermath.Kind.TEASE_MISS) aftermathKind = null; }
 
     /**
      * A stroke, praise or a treat during the aftermath: one rung up the recovery ladder at most, and only once the rung it is on has
@@ -820,7 +824,8 @@ public final class EmotionCourse {
             else { aftermathKind = null; aftermathWithdrawn = false; aftermathSulk = false; }
         }
         long now = entity.level().getGameTime();
-        int min = Chastening.hold(recovery());
+        boolean teaseTreat = how == Kindness.TREAT && aftermathKind == PetAftermath.Kind.TEASE_MISS;
+        int min = teaseTreat ? 0 : Chastening.hold(recovery());
         int next = Chastening.step(rung, now - rungSince, min);
         String from = CourseFaces.LADDER.get(rung);
         if (next == rung) {

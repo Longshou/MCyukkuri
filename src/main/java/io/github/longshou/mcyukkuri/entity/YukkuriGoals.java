@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.entity;
 
+import io.github.longshou.mcyukkuri.cognition.Ability;
 import io.github.longshou.mcyukkuri.life.EcologyRoutines;
 import io.github.longshou.mcyukkuri.life.FoodNoticeGoal;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
@@ -24,8 +25,11 @@ import io.github.longshou.mcyukkuri.social.YukkuriPersonality.Trait;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.mind.MindLife;
 import io.github.longshou.mcyukkuri.motor.action.Pin;
+import io.github.longshou.mcyukkuri.perception.Senses;
+import io.github.longshou.mcyukkuri.pet.PetAftermath;
 import io.github.longshou.mcyukkuri.pet.PetCommandGoal;
 import io.github.longshou.mcyukkuri.pet.PetLife;
+import io.github.longshou.mcyukkuri.pet.PetSweetTease;
 import io.github.longshou.mcyukkuri.predator.PredatorLife;
 import io.github.longshou.mcyukkuri.predator.PredatorPlayMove;
 import io.github.longshou.mcyukkuri.settlement.ForageGoal;
@@ -149,16 +153,76 @@ final class YukkuriGoals {
         // The owner's voice command (come, follow, stay, nest): above every errand, behind the life needs, danger and penance registered before it.
         goalSelector.addGoal(3, new PetCommandGoal(owner));
         tempt = new TemptGoal(owner, 1.15, Ingredient.of(YukkuriEntity.FOOD), false) {
+            private Player teaseOwner;
+            private PetSweetTease.Mode teaseMode;
+            private int teaseTicks;
+
             @Override public boolean canUse() {
                 // A free stray has its own wider, line-of-sight scan (FoodNoticeGoal); this one keeps pets, house bodies and the wild.
-                return !owner.isPassenger() && !owner.life().widensFoodNotice() && owner.life().canEat() && super.canUse()
-                        && owner.life().seeksOfferedFood(player)
-                        && (LearnedFear.hungerOverrides(owner)||owner.life().personality().fear(player.getUUID())<BondLevels.SOCIAL_FEAR_LIMIT)
-                        && !owner.social().takeFoodApproach(player);
+                if (owner.isPassenger() || owner.life().widensFoodNotice()
+                        || !(owner.life().canEat() || owner.life().canTakeAnySweet()) || !super.canUse()) return false;
+                boolean sweetHold = owner.life().holdsSweet(player);
+                if (!owner.life().canEat() && !sweetHold) return false;
+                if (!owner.life().seeksOfferedFood(player)) return false;
+                if (!(LearnedFear.hungerOverrides(owner) || owner.life().personality().fear(player.getUUID()) < BondLevels.SOCIAL_FEAR_LIMIT))
+                    return false;
+                if (sweetHold && owner.pet().isPet() && owner.pet().owned(player)) return true;
+                return !owner.social().takeFoodApproach(player);
             }
             @Override public boolean canContinueToUse() {
                 // Vanilla's continuation calls canUse() again, including the same contact handoff.
-                return !owner.isPassenger() && owner.life().canEat() && super.canContinueToUse();
+                return !owner.isPassenger() && (owner.life().canEat() || owner.life().canTakeAnySweet()) && super.canContinueToUse();
+            }
+            @Override public void start() {
+                super.start();
+                teaseOwner = null;
+                teaseMode = null;
+                teaseTicks = 0;
+            }
+            @Override public void tick() {
+                super.tick();
+                if (player != null && owner.pet().isPet() && owner.pet().owned(player) && owner.life().holdsSweet(player)) {
+                    if (teaseOwner != player || teaseMode == null) {
+                        var p = owner.life().personality();
+                        int waitGrade = owner.skills().grade(Ability.WAIT);
+                        teaseOwner = player;
+                        teaseMode = PetSweetTease.assess(new PetSweetTease.Subject(
+                                waitGrade, p.selfControl(), owner.pet().obedience(), p.boldness(),
+                                owner.life().pickiness(), owner.getUUID().getLeastSignificantBits()));
+                        teaseTicks = 0;
+                        GameplayLog.event(owner, "tease", "mode={} owner={} wait_grade={} self_control={} obedience={} pickiness={}",
+                                teaseMode.id(), player.getUUID(), waitGrade, p.selfControl(), owner.pet().obedience(), owner.life().pickiness());
+                    }
+                    teaseTicks++;
+                    if (teaseMode == PetSweetTease.Mode.WAIT) {
+                        if (owner.distanceToSqr(player) <= 3.5 * 3.5) owner.getNavigation().stop();
+                        if (teaseTicks == 1 || teaseTicks % 40 == 0) owner.showAmbient("drool", "", 36);
+                    } else {
+                        if (owner.distanceToSqr(player) > 1.5 * 1.5 && owner.distanceToSqr(player) < 6.25)
+                            owner.getNavigation().moveTo(player, 1.15);
+                        if (teaseTicks == 1 || teaseTicks % 36 == 0) owner.showAmbient("open_drool", "", 34);
+                        if (teaseTicks >= 8 && teaseTicks % 28 == 8 && owner.onGround() && owner.distanceToSqr(player) <= 4.0 * 4.0)
+                            owner.getJumpControl().jump();
+                    }
+                }
+            }
+            @Override public void stop() {
+                Player watched = teaseOwner;
+                PetSweetTease.Mode mode = teaseMode;
+                int held = teaseTicks;
+                teaseOwner = null;
+                teaseMode = null;
+                teaseTicks = 0;
+                super.stop();
+                if (watched != null && mode == PetSweetTease.Mode.LUNGE && held >= PetSweetTease.TEASE_TICKS
+                        && watched.isAlive() && !owner.life().holdsSweet(watched)
+                        && !owner.life().hasMouthFood() && owner.life().mealTicks() == 0
+                        && owner.isAlive() && !owner.life().isSleeping() && !owner.isPanicking()
+                        && Senses.sees(owner, watched)) {
+                    if (owner.mind().feeling().petAftermath(PetAftermath.Kind.TEASE_MISS, owner.blockPosition())) {
+                        GameplayLog.event(owner, "tease", "miss course=GRIEF owner={} ticks={}", watched.getUUID(), held);
+                    }
+                }
             }
         };
         goalSelector.addGoal(4, basicBinding(PresentationGoals.TEMPT, tempt));
