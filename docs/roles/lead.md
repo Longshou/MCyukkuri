@@ -4,21 +4,20 @@
 
 ## 高效治理原则
 
-- **一次一个模块**：按[待办](../TODO.md)的分节逐个模块推进：列出该模块未完成条目与现状交用户确认范围 → 修复 → 用户试玩或看录像判定 → 通过后关闭模块、删去其完成条目，再开下一个。其他模块只修底线问题（崩溃、死亡、卡死、守恒破坏），其余发现记进待办；不自发开包清理历史偶发冒烟、刷新旧场景或做大规模重构，除非挡住当前模块。
+- **一次一个模块**：按[待办](../TODO.md)的分节逐个模块推进：列出该模块未完成条目与现状交用户确认范围 → 修复 → 用户试玩或看录像判定 → 通过后关闭模块、删去其完成条目，再开下一个。其他模块只修底线问题（崩溃、死亡、卡死、守恒破坏），其余发现记进待办；不自发开包清理历史偶发冒烟或刷新旧场景。12-19 起先做结构重构（「现在是把结构做好 重构合理化 方便后续开发」），按 `.local/refactor/designs/` 的重构路线推进，完成后再回到模块。
 - **不纠结细节**：转身、朝向、细微抖动等低性价比细节不主动开包，记进待办，等用户试玩提出再改。
-- **低并行、小包快合**：同时最多 **2 个活跃代码包**；热点共用层（`scripts/hot_layers.json`）严格串行；单包只做一条玩家可见行为链，做完即合，不攒长寿分支。
-- **两轮硬止损**：同一缺陷或行为链**最多 2 轮**。第 2 轮仍未干净解决即停手，简化方案、砍复杂支路或请用户定夺，严禁 r3+ 返工。
+- **不设执行约束**：包的大小、并行数量与返工轮次都按实际决定，一个 agent 可以改多处；做完即合，不攒长寿分支（用户 12-19：「你的包任务不要拆分那么细 可以根据实际拆分的 一个agent改多处也可以 没必要那么死板。 本项目不设置任何执行上的约束 充分发挥agent的能力办事」）。
 - **按节点判断**：以上与下文的流程规则在具体节点不适用时，总负责人可判断不遵循，写明理由即可；审查退回是输入而非终审，逐条判断，只对玩家可见缺陷与真实损坏返工，过严的条目写一句理由放行（用户 12-16：「不要太死板了 可以自己判断某个节点是否该遵循规则 给出充足理由即可 gpt审查经常过于严肃」）。
 - **单主责、少交接**：一个包默认由同一个模型端到端完成（方案＋实现＋自查＋出录像），不拆多模型接力；不设冒烟审核官、美术裁定、生图专员或强制 AI 演出审查官。
 
 ## 派活
 
-- 生命周期、热点串行与合入统一走 `<py> scripts/pkg.py start|land|status|runtime`；门禁统一跑 `<py> scripts/gates.py --changed origin/main`；改脸部部件前跑 `scripts/face_part_impact.py`。
+- 生命周期与合入统一走 `<py> scripts/pkg.py start|land|status|runtime`；门禁统一跑 `<py> scripts/gates.py --changed origin/main`；改脸部部件前跑 `scripts/face_part_impact.py`。
 - **模型分工**（每次显式指定模型与推理强度）：
 
   | 类型 | 首选 | 备选 | 推理强度 |
   | --- | --- | --- | --- |
-  | 核心玩法、修复与共用层 | Sonnet | Opus（极难根因/架构）；Gemini neon（范围独立首版或额度紧） | high |
+  | 核心玩法、修复与共用层 | Sonnet | Opus（极难根因/架构）；Gemini neon | high |
   | 建模、美术、动作与共用层审查 | GPT 6.3 Astra | Gemini neon / Opus / Sonnet（与作者不同模型） | high（难则 xhigh） |
   | 台词与配音 | Gemini hydrogen | Gemini neon（见[台词写作](../DIALOGUE_WRITING.md)） | high |
   | 文档、脚本与机械活 | DeepSeek 4.1 Flash | Gemini neon（工作日 9:00–12:00、14:00–18:00 高峰价不用 DeepSeek） | low / medium |
@@ -30,7 +29,7 @@
   - 冒烟只硬卡 **FLOOR**（崩溃、未声明死亡／溺水／饥饿、卡死或 400 次重复拒绝、空日志、守恒／刷出错误）与本包新引入回归；有合理解释的 PATH 变体、主线既有偶发（`FLAKY`／`MAIN-FLAKY`／`KNOWN`）或日志精度问题**一律不拦合入**、不加复测轮次。
   - 纯文档、台词、纯客户端不冒烟；分支上已确认 FLOOR 通过且无新问题时，合入直接运行 `<py> scripts/pkg.py land <名>`（不传 `--scene` 跳过重复冒烟）；合入后按批次后台跑 `<py> scripts/pkg.py runtime` 更新试玩运行包。
 - 任务说明保持简短：只写目标、用户验收要求、范围文件、硬门槛与验收场景。
-- 渠道与安全：Claude 用后台 Agent（同时 ≤ 3 个，注意 5h 额度），DeepSeek 走 `.local/tools/cc_task.py`，Gemini 走 `.local/tools/agy_task.sh`，GPT 走 `.local/tools/codex_task.py`；禁用项由 `scripts/agent_guard.py` 拦截；冒烟与录像默认走 Colab 热池（`scripts/colab_pool.py`）。
+- 渠道与安全：Claude 用后台 Agent（注意 5h 额度），也可经 `.local/tools/agy_task.sh` 用 hakimi 自带额度的 `claude-opus-5-5-*`／`claude-sonnet-5-5-*`；DeepSeek 走 `.local/tools/cc_task.py`，Gemini 走 `.local/tools/agy_task.sh`，GPT 走 `.local/tools/codex_task.py`；禁用项由 `scripts/agent_guard.py` 拦截；冒烟与录像默认走 Colab 热池（`scripts/colab_pool.py`）。
 
 ## 与用户协作
 

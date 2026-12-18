@@ -266,40 +266,37 @@ class HotLayerTests(RepoTest):
                          self.PREDATOR, self.SPEECH_TURN, self.SPEECH_TIMING):
             self.assertIn(expected, hot)
 
-    def test_start_refuses_declared_hot_file_overlap_even_with_overlap_ok(self):
+    def test_start_refuses_declared_hot_file_overlap_unless_overlap_ok(self):
         self.register({'wp-holder': f'{self.EMOTION}, scripts/other.py', 'wp-family': self.FAMILY_DIR})
-        for overlap_ok in (False, True):
-            with self.assertRaises(pkg.Fail) as caught:
-                self.start('wp-new', self.EMOTION, overlap_ok=overlap_ok)
-            msg = str(caught.exception)
-            self.assertIn(self.EMOTION, msg)
-            self.assertIn('wp-holder', msg)
-            self.assertIn('never --overlap-ok', msg)
-            self.assertFalse((self.main/'.worktrees/wp-new').exists())
-            self.assertEqual(run(self.main, 'branch', '--list', 'wp-new'), '')
-            self.assertNotIn('wp-new', (self.main/'.local/pkg/active.json').read_text(encoding='utf-8'))
-        # A directory declaration covering a hot file also blocks start --overlap-ok for that hot file,
-        # while a non-hot file inside the same directory still honors --overlap-ok.
         with self.assertRaises(pkg.Fail) as caught:
-            self.start('wp-fam-hot', self.FAMILY_LIFE, overlap_ok=True)
+            self.start('wp-new', self.EMOTION)
+        msg = str(caught.exception)
+        self.assertIn(self.EMOTION, msg)
+        self.assertIn('wp-holder', msg)
+        self.assertIn('--overlap-ok', msg)
+        self.assertFalse((self.main/'.worktrees/wp-new').exists())
+        self.assertEqual(run(self.main, 'branch', '--list', 'wp-new'), '')
+        self.assertNotIn('wp-new', (self.main/'.local/pkg/active.json').read_text(encoding='utf-8'))
+        # A directory declaration covering a hot file blocks that hot file too; --overlap-ok runs both in parallel.
+        with self.assertRaises(pkg.Fail) as caught:
+            self.start('wp-fam-hot', self.FAMILY_LIFE)
         self.assertIn(self.FAMILY_LIFE, str(caught.exception))
         self.assertIn('wp-family', str(caught.exception))
-        output = self.start('wp-fam-nonhot', self.HEADCOUNT, overlap_ok=True)
-        self.assertIn('registered wp-fam-nonhot', output)
+        output = self.start('wp-fam-hot', self.FAMILY_LIFE, overlap_ok=True)
+        self.assertIn('registered wp-fam-hot', output)
 
-    def test_start_refuses_hot_file_changed_on_another_active_branch_even_with_overlap_ok(self):
+    def test_start_refuses_hot_file_changed_on_another_active_branch(self):
         self.register({'wp-holder': 'scripts/other.py'})
         holder = self.branch('wp-holder')
         commit(holder, 'touch hot file undeclared', self.PREDATOR, 'changed\n')
-        for overlap_ok in (False, True):
-            with self.assertRaises(pkg.Fail) as caught:
-                self.start('wp-new', self.PREDATOR, overlap_ok=overlap_ok)
-            msg = str(caught.exception)
-            self.assertIn(self.PREDATOR, msg)
-            self.assertIn('wp-holder', msg)
-            self.assertIn('changed on branch', msg)
-            self.assertFalse((self.main/'.worktrees/wp-new').exists())
-            self.assertEqual(run(self.main, 'branch', '--list', 'wp-new'), '')
+        with self.assertRaises(pkg.Fail) as caught:
+            self.start('wp-new', self.PREDATOR)
+        msg = str(caught.exception)
+        self.assertIn(self.PREDATOR, msg)
+        self.assertIn('wp-holder', msg)
+        self.assertIn('changed on branch', msg)
+        self.assertFalse((self.main/'.worktrees/wp-new').exists())
+        self.assertEqual(run(self.main, 'branch', '--list', 'wp-new'), '')
         # A different, unheld hot file can still start.
         output = self.start('wp-other-hot', self.SPEECH_TURN)
         self.assertIn('registered wp-other-hot', output)
@@ -310,7 +307,7 @@ class HotLayerTests(RepoTest):
         commit(wt, 'touch speech timing', self.SPEECH_TIMING, 'changed\n')
         run(self.main, 'worktree', 'remove', '--force', str(wt))
         with self.assertRaises(pkg.Fail) as caught:
-            self.start('wp-new', self.SPEECH_TIMING, overlap_ok=True)
+            self.start('wp-new', self.SPEECH_TIMING)
         msg = str(caught.exception)
         self.assertIn(self.SPEECH_TIMING, msg)
         self.assertIn('wp-branch-only', msg)

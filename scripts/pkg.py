@@ -6,9 +6,9 @@ Active packages live locally in `.local/pkg/active.json` (not committed). Every 
 
 Subcommands:
     start <name> --title TEXT --files PATHS [--art] [--code] [--docs] [--overlap-ok]
-        Requires a clean main checkout (`pull --ff-only`), refuses any hot shared layer (`scripts/hot_layers.json`)
-        already declared by another active package or changed on another active package's branch
-        (`origin/main...<branch>`) even with `--overlap-ok`, rejects other overlapping `--files` unless `--overlap-ok`,
+        Requires a clean main checkout (`pull --ff-only`); unless `--overlap-ok`, refuses any hot shared layer
+        (`scripts/hot_layers.json`) already declared by another active package or changed on another active package's
+        branch (`origin/main...<branch>`) and any other overlapping `--files`,
         creates `.worktrees/<name>` from `origin/main` (`--code` sparse checkout omitting large `art/source/` &
         `standards/yukkuri-library/`; `--docs` sparse checkout of docs/wiki/scripts/Java, no brief skeleton), and
         writes `.local/refactor/briefs/<name>.md` when absent.
@@ -184,7 +184,7 @@ def path_overlap(a, b):
 
 def check_hot_layers(name, files, entries, trees=None, hot_files=None):
     """Refuse a package whose `--files` covers a hot shared layer already declared or changed by another active package.
-    Hot files are serialized (docs/roles/lead.md) and are never bypassed by `--overlap-ok`."""
+    `--overlap-ok` skips this check like the ordinary overlap check (no execution limits, docs/roles/lead.md)."""
     hot_files = load_hot_layers() if hot_files is None else hot_files
     wanted = declared_hot_files(files, hot_files)
     if not wanted:
@@ -212,7 +212,7 @@ def check_hot_layers(name, files, entries, trees=None, hot_files=None):
             clashes.append(f'{hot} -> {", ".join(holders)}')
     if clashes:
         raise Fail(f'{name}: hot shared layer(s) already held by active package(s): ' + '; '.join(clashes)
-                   + '; hot shared layers are serialized (never --overlap-ok)')
+                   + '; pass --overlap-ok to run them in parallel')
 
 
 def check_overlap(name, files, entries):
@@ -239,8 +239,8 @@ def cmd_start(args):
     entries = load_registry()
     if name in entries:
         raise Fail(f'{registry_path()} already registers {name}')
-    check_hot_layers(name, args.files, entries)
     if not args.overlap_ok:
+        check_hot_layers(name, args.files, entries)
         check_overlap(name, args.files, entries)
     patterns = DOCS_SPARSE if args.docs else SPARSE if args.code else ()
     if patterns:

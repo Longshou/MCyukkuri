@@ -1,5 +1,5 @@
 {
-  "comment": "Hot shared layers take one running package at a time; the rule lives in docs/roles/lead.md (派活, 热点共用层串行).",
+  "comment": "Hot shared layers: pkg.py start names the holder of a clash; --overlap-ok runs packages in parallel (no execution limits, docs/roles/lead.md).",
   "files": [
     "src/main/java/io/github/longshou/mcyukkuri/dialogue/SpeechTiming.java",
     "src/main/java/io/github/longshou/mcyukkuri/dialogue/SpeechTurn.java",
