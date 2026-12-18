@@ -199,8 +199,9 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     /** Stands whose flight this landing attempt already had refused; offering the same one again cannot change the outcome. */
     private final Set<BlockPos> refusedStands = new HashSet<>();
     private record DropKey(Direction dir, int slot, boolean interior) {}
-    /** Delivery (side, slot, interior) spots refused during the current delivery attempt so fallback advances instead of stalling. */
-    private final Set<DropKey> refusedDrops = new HashSet<>();
+    private static final int REFUSED_DROP_TICKS = 200;
+    /** Temporarily refused delivery (side, slot, interior) spots so fallback advances without permanent exhaustion. */
+    private final DeadlineMap<DropKey> refusedDrops = new DeadlineMap<>();
     private DropKey activeDrop;
     private int dropTicks;
     private BlockPos lastDryStand;
@@ -1283,7 +1284,11 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     }
     /** Every brood pad is a 2x2 predator aerie (life/LargeNestBlock), so {@code pad} is always its origin: the real
      *  centre (one block in from the origin, {@link LargeNestBlock#centreOf}), not the origin cell's own centre. */
-    private static Vec3 padCentre(BlockPos pad) { return LargeNestBlock.centreOf(pad); }
+    private Vec3 padCentre(BlockPos pad) {
+        var state = level().getBlockState(pad);
+        var northWest = state.getBlock() instanceof LargeNestBlock ? LargeNestBlock.northWest(state, pad) : pad;
+        return LargeNestBlock.centreOf(northWest);
+    }
     /** The nest itself, which owns its footprint, floor and seats: a place on it is a body over its floor, never one of its cells. */
     private CareBlockEntity nest(BlockPos pad) { return (CareBlockEntity) level().getBlockEntity(pad); }
     /** The real branch just outside the footprint on {@code side}: east/south must clear the pad's own +x/+z partner
@@ -1979,14 +1984,15 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 spots.add(new DropSpot(new DropKey(dir, i, true), feet, at));
             }
         }
+        long now = level().getGameTime();
         for (var spot : spots) {
-            if (refusedDrops.contains(spot.key())) continue;
+            if (refusedDrops.active(spot.key(), now)) continue;
             var feet = spot.feet();
             var at = spot.at();
             if (!canReleaseFrom(feet, at, preyWidth, preyHeight, mouthOffset)) continue;
             if (!spot.key().equals(activeDrop)) { activeDrop = spot.key(); dropTicks = 0; }
             else if (++dropTicks > 160) {
-                refusedDrops.add(spot.key());
+                refusedDrops.put(spot.key(), now + REFUSED_DROP_TICKS);
                 activeDrop = null; dropTicks = 0;
                 continue;
             }
@@ -2007,7 +2013,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 stop();
                 return;
             }
-            refusedDrops.add(spot.key());
+            refusedDrops.put(spot.key(), now + REFUSED_DROP_TICKS);
             activeDrop = null; dropTicks = 0;
         }
         stop();
@@ -2113,8 +2119,13 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         else stop();
     }
 
-    private static boolean inTerritory(BlockPos pad, Vec3 position) {
+    private boolean inTerritory(BlockPos pad, Vec3 position) {
         var offset = position.subtract(padCentre(pad));
+        return ThreatPass.inZone(offset.x, offset.z);
+    }
+
+    private static boolean inTerritoryNorthWest(BlockPos northWest, Vec3 position) {
+        var offset = position.subtract(LargeNestBlock.centreOf(northWest));
         return ThreatPass.inZone(offset.x, offset.z);
     }
 
@@ -2224,10 +2235,12 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 var chunk = level().getChunkSource().getChunkNow(x, z);
                 if (chunk == null) continue;
                 for (var cell : chunk.getBlockEntitiesPos()) {
-                    if (!chunk.getBlockState(cell).is(ModBlocks.PREDATOR_NEST.get())
+                    var cellState = chunk.getBlockState(cell);
+                    if (!cellState.is(ModBlocks.PREDATOR_NEST.get())
                             || !(chunk.getBlockEntity(cell) instanceof CareBlockEntity nest) || nest.owns(owner)) continue;
                     if (nest.residentIds().stream().anyMatch(id -> !id.equals(mate)
-                            && !ids.related(owner, id) && !ids.socialKin(owner, id))) zones.add(cell);
+                            && !ids.related(owner, id) && !ids.socialKin(owner, id)))
+                        zones.add(LargeNestBlock.northWest(cellState, cell));
                 }
             }
         }
@@ -2235,7 +2248,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     }
 
     static boolean outsideTerritories(List<BlockPos> zones, Vec3 feet) {
-        return zones.stream().noneMatch(pad -> inTerritory(pad, feet));
+        return zones.stream().noneMatch(northWest -> inTerritoryNorthWest(northWest, feet));
     }
 
     public Predicate<BlockPos> quietSites(BlockPos centre, int radius) {
@@ -2601,7 +2614,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             } else stop();
         }
         else if (task == Task.DELIVER && activeDrop != null) {
-            refusedDrops.add(activeDrop);
+            refusedDrops.put(activeDrop, level().getGameTime() + REFUSED_DROP_TICKS);
             activeDrop = null;
             dropTicks = 0;
             animal.getNavigation().stop();

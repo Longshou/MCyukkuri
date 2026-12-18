@@ -325,6 +325,8 @@ public final class CareApproach {
                         var childFeet = row.add(outward.scale(meeting.child())).add(0, padTop, 0);
                         if (rejected.stream().anyMatch(at -> at.distanceTo(parentFeet) <= SurfaceApproach.ARRIVAL)
                                 || !SurfaceApproach.supported(owner, parentFeet) || !SurfaceApproach.supported(child, childFeet)
+                                || !parentFeet.equals(SurfaceApproach.stand(owner, parentFeet))
+                                || !childFeet.equals(SurfaceApproach.stand(child, childFeet))
                                 || !FamilyFeedingContact.standFits(owner, parentFeet, child, childFeet)) continue;
                         // The chick walks first while the adult holds the shelf. Then the adult closes the remaining gap.
                         var childBox = child.getBoundingBox().move(childFeet.subtract(child.position()));
