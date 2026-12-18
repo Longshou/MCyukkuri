@@ -85,8 +85,9 @@ public final class CareApproach {
         if(reason!=null)return "child_"+reason;
         if(!owner.family().caresFor(child))return "care_relationship_lost";
         if(owner.life().hasUrgentNeed())return "parent_urgent_need";
-        // A never-fed newborn is never too tired for its first meal: it is fed rather than put off.
-        if(!(child.life().energy()>=25)&&(kind!=Kind.FEED||child.childhood().firstMealDone()))return "child_low_energy";
+        // A newborn is never too tired for its first meal or assisted first toilet: it is tended rather than put off.
+        if(!(child.life().energy()>=25)&&(kind!=Kind.FEED||child.childhood().firstMealDone())
+                &&!(kind==Kind.REAR&&child.childhood().needsAssistedFirstToilet()))return "child_low_energy";
         if(!dry(child))return "child_wet";
         return kind==Kind.FEED||!child.life().hasUrgentNeed()||child.childhood().needsAssistedFirstToilet()&&child.life().nutrition()>=30
                 ?null:"child_urgent_need";
