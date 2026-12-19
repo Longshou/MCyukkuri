@@ -1062,5 +1062,59 @@ class RunnerHashAndPoolHygieneTests(PoolCase):
             self.assertEqual(list(self.root.glob('changes.bundle.part*')), [])
 
 
+class FailureLogStagingTests(PoolCase):
+    def staging(self):
+        # The VM-side runner is shipped as one source string; run its staging functions in a fresh namespace.
+        source = pool.REMOTE_JOB_RUNNER
+        block = source[source.index('def stage_failure_logs'):source.index('def git_has_commit')]
+        ns = {'shutil': pool.shutil, 'Path': Path}
+        exec(block, ns)
+        return ns['stage_failure_logs'], ns['stage_capture_failure_logs']
+
+    def test_smoke_failure_staging_copies_only_crash_reports_from_this_job(self):
+        stage_failure_logs, _ = self.staging()
+        instance = self.root / 'instance-abc'
+        (instance / 'run/logs').mkdir(parents=True)
+        (instance / 'run/crash-reports').mkdir(parents=True)
+        (instance / 'stdout.log').write_text('server says [trace] drop\nkept\n', encoding='utf-8')
+        (instance / 'run/logs/latest.log').write_text('latest [trace] drop\nkept too\n', encoding='utf-8')
+        crash_dir = instance / 'run/crash-reports'
+        old = crash_dir / 'crash-old.txt'
+        old.write_text('old crash\n', encoding='utf-8')
+        old_t = time.time() - 60
+        os.utime(old, (old_t, old_t))
+        fresh = crash_dir / 'crash-now-server.txt'
+        fresh.write_text('new crash\n', encoding='utf-8')
+        stage = self.root / 'stage'
+        stage.mkdir()
+        failed = []
+        stage_failure_logs(instance / 'stdout.log', instance / 'run/logs/latest.log', crash_dir, stage, failed,
+                           stdout_name='server_stdout_tail.notrace.log', since=time.time() - 5)
+        self.assertEqual((stage / 'failed/server_stdout_tail.notrace.log').read_text(encoding='utf-8'), 'kept\n')
+        self.assertEqual((stage / 'failed/latest_tail.notrace.log').read_text(encoding='utf-8'), 'kept too\n')
+        self.assertEqual((stage / 'failed/crash-now-server.txt').read_text(encoding='utf-8'), 'new crash\n')
+        self.assertFalse((stage / 'failed/crash-old.txt').exists())
+        self.assertEqual(sorted(failed), ['failed/crash-now-server.txt', 'failed/latest_tail.notrace.log',
+                                          'failed/server_stdout_tail.notrace.log'])
+
+    def test_capture_staging_reuses_the_shared_staging_with_its_layout(self):
+        _, stage_capture_failure_logs = self.staging()
+        cap = self.root / 'capture-run'
+        (cap / 'instance/logs').mkdir(parents=True)
+        (cap / 'instance/crash-reports').mkdir(parents=True)
+        (cap / 'stdout.log').write_text('client out\n', encoding='utf-8')
+        (cap / 'instance/logs/latest.log').write_text('client log\n', encoding='utf-8')
+        (cap / 'instance/crash-reports/crash-1-client.txt').write_text('boom\n', encoding='utf-8')
+        stage = self.root / 'stage-cap'
+        stage.mkdir()
+        failed = []
+        stage_capture_failure_logs(cap, stage, failed)
+        self.assertEqual((stage / 'failed/client_stdout_tail.notrace.log').read_text(encoding='utf-8'), 'client out\n')
+        self.assertEqual((stage / 'failed/latest_tail.notrace.log').read_text(encoding='utf-8'), 'client log\n')
+        self.assertEqual((stage / 'failed/crash-1-client.txt').read_text(encoding='utf-8'), 'boom\n')
+        self.assertEqual(sorted(failed), ['failed/client_stdout_tail.notrace.log', 'failed/crash-1-client.txt',
+                                          'failed/latest_tail.notrace.log'])
+
+
 if __name__ == '__main__':
     unittest.main()

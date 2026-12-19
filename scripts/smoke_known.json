@@ -35,14 +35,6 @@
       "unverified": true
     },
     {
-      "id": "12",
-      "scene": "kid_boat_play",
-      "signature": "(?:missing a wet rider's rain reaction|did not return to brim play)",
-      "todo": "kid_boat_play：两种时序偶发（船长先转向岸边、头顶孩子尚未淋湿就没有 rain reaction；雷雨过后帽檐孩子在观察窗内没再开始帽檐玩耍），检查器可放宽（以 hat_cradle … fear=rain 收尾算作反应；接受平静后任一玩耍开始）。",
-      "since": null,
-      "unverified": false
-    },
-    {
       "id": "18",
       "scene": "greet_close",
       "signature": "missing /.*greet",

@@ -965,12 +965,10 @@ def pack_completed_demos(job_dir, complete_dir, packed, previews_root=None):
         print(f'[colab-pool] Staged completed demo {topic}', flush=True)
 
 
-def stage_capture_failure_logs(cap_dir, stage, failed_files):
-    if cap_dir is None or not cap_dir.is_dir():
-        return
-    for rel, dst_name in (('stdout.log', 'client_stdout_tail.notrace.log'),
-                          ('instance/logs/latest.log', 'latest_tail.notrace.log')):
-        src = cap_dir / rel
+def stage_failure_logs(stdout_log, latest_log, crash_dir, stage, failed_files, *, stdout_name, since=None):
+    """Copy a headless run's trace-stripped log tails and crash reports into stage/failed/. With ``since``
+    (wall-clock seconds), only crash reports written at or after it are copied."""
+    for src, dst_name in ((stdout_log, stdout_name), (latest_log, 'latest_tail.notrace.log')):
         if src.is_file():
             lines = [ln for ln in src.read_text(encoding='utf-8', errors='replace').splitlines(keepends=True)
                      if '[trace]' not in ln][-500:]
@@ -978,13 +976,22 @@ def stage_capture_failure_logs(cap_dir, stage, failed_files):
             dst.parent.mkdir(parents=True, exist_ok=True)
             dst.write_text(''.join(lines), encoding='utf-8')
             failed_files.append(dst.relative_to(stage).as_posix())
-    crash_dir = cap_dir / 'instance/crash-reports'
     if crash_dir.is_dir():
         for crash in sorted(crash_dir.glob('*.txt')):
+            if since is not None and crash.stat().st_mtime < since:
+                continue
             dst = stage / 'failed' / crash.name
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(crash, dst)
             failed_files.append(dst.relative_to(stage).as_posix())
+
+
+def stage_capture_failure_logs(cap_dir, stage, failed_files):
+    if cap_dir is None or not cap_dir.is_dir():
+        return
+    stage_failure_logs(cap_dir / 'stdout.log', cap_dir / 'instance/logs/latest.log',
+                       cap_dir / 'instance/crash-reports', stage, failed_files,
+                       stdout_name='client_stdout_tail.notrace.log')
 
 
 def git_has_commit(repo_str, sha):
@@ -1076,6 +1083,7 @@ def run_smoke_job(job, job_dir, tree, actual, timing):
     cmd += job.get('scenes', [])
 
     t0 = time.monotonic()
+    job_started = time.time()
     print(f'[colab-pool] $ {" ".join(cmd)}', flush=True)
     env = dict(os.environ, PYTHONUNBUFFERED='1', PYTHONUTF8='1')
     proc = subprocess.Popen(cmd, cwd=tree, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
@@ -1142,21 +1150,11 @@ def run_smoke_job(job, job_dir, tree, actual, timing):
                 shutil.copy2(layout_file, dst)
                 failed_files.append(dst.relative_to(stage).as_posix())
 
-    if smoke_rc != 0 and results_data is None and instance_dir is not None:
-        srv_out = instance_dir / 'stdout.log'
-        if srv_out.is_file():
-            dst = stage / 'failed/server_stdout.log'
-            dst.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(srv_out, dst)
-            failed_files.append('failed/server_stdout.log')
-        latest = instance_dir / 'run/logs/latest.log'
-        if latest.is_file():
-            lines = [ln for ln in latest.read_text(encoding='utf-8', errors='replace').splitlines(keepends=True)
-                     if '[trace]' not in ln][-500:]
-            dst = stage / 'failed/latest_tail.notrace.log'
-            dst.parent.mkdir(parents=True, exist_ok=True)
-            dst.write_text(''.join(lines), encoding='utf-8')
-            failed_files.append('failed/latest_tail.notrace.log')
+    any_run_failed = bool(results_data and any(not run_entry['passed'] for run_entry in results_data.get('runs', [])))
+    if instance_dir is not None and (smoke_rc != 0 or any_run_failed):
+        stage_failure_logs(instance_dir / 'stdout.log', instance_dir / 'run/logs/latest.log',
+                           instance_dir / 'run/crash-reports', stage, failed_files,
+                           stdout_name='server_stdout_tail.notrace.log', since=job_started)
 
     summary = {
         'commit': actual,

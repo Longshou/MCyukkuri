@@ -7,7 +7,8 @@ Usage:
 Ships the committed revision of a worktree via a small git bundle (refusing dirty worktrees), reuses a warm Colab VM
 via `scripts/colab_pool.py` (`auto` is `highmem` ~0.26 CU/hr and never takes a GPU slot; `--machine l4|t4` still works), runs `scripts/smoke_museum.py` in an isolated git worktree on the VM (reusing VM-side
 javac cache, no credentials uploaded), downloads `results.json`, `colab_meta.json`, `checks/*.checks.json`,
-`smoke_stdout.txt` and stripped failing scene logs into main `.local/smoke/colab-<timestamp>-<rand>/`, prints the
+`smoke_stdout.txt`, stripped failing scene logs and, when a run fails or the server exits, the smoke server's
+crash reports (`failed/crash-*.txt`) into main `.local/smoke/colab-<timestamp>-<rand>/`, prints the
 same pass/fail table, and forwards the exit code. The returned runs are judged here, where the flake ledger lives (a PATH
 failure the VM called NEW may be MAIN-FLAKY), and appended to `.local/smoke/flake-ledger.jsonl` (see `smoke_flakes.py`);
 labels are FLAKY and MAIN-FLAKY (non-blocking), KNOWN and NEW (only NEW exits non-zero). Inspect/stop VMs with `colab_pool.py status|stop`.
@@ -65,7 +66,9 @@ def judge_returned(out_dir, run_info, rerun):
         table = smoke_museum.tally(runs, issues, rerun, lookup)
         rc = smoke_known.exit_code(table.values())
         if data.get('aborted'):  # a server error stopped the session: the table is judged, the exit stays fatal
-            print(f'SESSION ABORTED on the VM: {data["aborted"]}', flush=True)
+            reports = sorted((out_dir / 'failed').glob('crash-*.txt'))
+            shown = ''.join(f' (crash report: {path})' for path in reports)
+            print(f'SESSION ABORTED on the VM: {data["aborted"]}{shown}', flush=True)
             rc = rc or 1
     if runs:
         smoke_flakes.ingest(path, 'colab', run_info['source'])
