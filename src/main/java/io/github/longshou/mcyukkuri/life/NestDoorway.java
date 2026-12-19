@@ -247,7 +247,10 @@ public final class NestDoorway {
             var centre = bed.centre(); var door = shape(bed);
             boolean was = inside(actor,bed,from), now = inside(actor,bed,to);
             if (was == now) continue;
-            boolean opening = opening(actor,bed,now?from:to);
+            var other = now ? from : to;
+            boolean opening = opening(actor,bed,other);
+            // A body over the nest floor whose box a side wall clips is already in the nest: stepping clear of that wall is no crossing.
+            if (!opening && Occupancy.at(BedContainer.of(actor,bed.getBlockPos()),other,actor.getBbWidth(),true) == Occupancy.PARTIAL) continue;
             boolean driven=false;
             if(drive!=null){
                 var line=drive.subtract(from).multiply(1,0,1);
