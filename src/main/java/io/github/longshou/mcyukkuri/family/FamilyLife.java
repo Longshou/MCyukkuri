@@ -172,8 +172,9 @@ public final class FamilyLife {
     private final FamilyFeeding feeding;
     private final FamilySeparation separation;
     private final Courtship courtship;
-    /** The search's own calls: a parent calling for a lost child, the child answering (transient). */
+    /** The walk of the follow and search-walk tasks (one at a time); a walk that found no route leaves its failure here. */
     private final GoTo.Travel route=new GoTo.Travel();
+    /** The search's own calls: a parent calling for a lost child, the child answering (transient). */
     private final ChildCall call;
     /** The mate and older young who stand round a mother in labour or an offering parent (transient). */
     private final BirthAttendance birthAttendance;

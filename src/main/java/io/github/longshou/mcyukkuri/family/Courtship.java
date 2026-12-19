@@ -6,6 +6,8 @@ import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.family.FamilyLife.Task;
+import io.github.longshou.mcyukkuri.intent.GoTo;
+import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.motor.action.Face;
 import io.github.longshou.mcyukkuri.motor.geom.ContactStand;
@@ -28,7 +30,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 /** Mutual courtship reads one initiator clock; the owner keeps all durable family and goal state. */
 final class Courtship {
     private final FamilyLife o;
-    private int courtNearTicks, courtContactTicks, courtPathFailures, courtLoopTicks;
+    private int courtNearTicks, courtContactTicks, courtLoopTicks;
     private long courtStart=-1, courtContactStart=-1;
     private static final int COURT_ACCEPT_TICKS=28;
     /** A comeback can start 12 blocks away, then still needs time to turn and make contact. */
@@ -55,11 +57,13 @@ final class Courtship {
     /** He has watched her turn to him in this round, so her back after it is a turn and not a pose she already held. */
     private boolean sawNotice;
     private boolean initiatorMother=true;
+    /** The walk to the partner and the father's walk round to her rear: one at a time, through the shared GoTo. */
+    private final GoTo.Travel route=new GoTo.Travel();
 
     Courtship(FamilyLife o) { this.o=o; }
     UUID arranged() { return arranged; }
     void resetAttempt() {
-        resetCourtProgress();courtPathFailures=0;declinedRound=false;returning=false;declineTicks=0;failed=null;
+        route.stop();resetCourtProgress();declinedRound=false;returning=false;declineTicks=0;failed=null;
         refusalFaced=false;sawNotice=false;
     }
     /** Called before FamilyLife drops its task/target. Cap and path failures never earn a comeback. */
@@ -70,7 +74,7 @@ final class Courtship {
             else if(failed==null&&(courtLoopTicks==0||courtContactTicks<=requiredTicks()))
                 failed=failure(peer,null);
         }
-        resetCourtProgress();courtPathFailures=0;declinedRound=false;returning=false;declineTicks=0;refusalFaced=false;sawNotice=false;
+        route.stop();resetCourtProgress();declinedRound=false;returning=false;declineTicks=0;refusalFaced=false;sawNotice=false;
         initiatingRuleOwner=receivingRuleOwner=null;
     }
 
@@ -189,8 +193,7 @@ final class Courtship {
     String describe() {
         return "phase="+(courtStart<0?"idle":courtContactTicks>0?"contact":courtNearTicks<=COURT_ACCEPT_TICKS?"accept":"align")
                 +" nearTicks="+courtNearTicks+" contactTicks="+courtContactTicks+" requiredTicks="+requiredTicks()
-                +" mother="+(courtStart<0?"pending":initiatorMother?"initiator":"receiver")+" pathFailures="+courtPathFailures
-                +" returning="+returning+" failedPeer="+(failed==null?null:failed.peer())+" receiverGoal="+(failed==null?null:failed.receiverBlocker());
+                +" mother="+(courtStart<0?"pending":initiatorMother?"initiator":"receiver")+" returning="+returning+" failedPeer="+(failed==null?null:failed.peer())+" receiverGoal="+(failed==null?null:failed.receiverBlocker());
     }
 
     void resetCourtProgress(){courtNearTicks=courtContactTicks=courtLoopTicks=0;courtStart=courtContactStart=-1;}
@@ -330,25 +333,25 @@ final class Courtship {
     private void tickRearApproach(FamilyLife self,FamilyLife leader) {
         var court=leader.courtship();var mother=mother(leader.entity(),leader.target());var father=mother==leader.entity()?leader.target():leader.entity();
         if(self.entity()==mother) {
-            self.entity().getNavigation().stop();
+            self.courtship().route.stop();self.entity().getNavigation().stop();
             float yaw=(float)(Mth.atan2(mother.getZ()-father.getZ(),mother.getX()-father.getX())*Mth.RAD_TO_DEG)-90;
             self.face(Mth.approachDegrees(mother.getYRot(),yaw,8));
         } else {
             var rear=rearStand(mother,father);
             float yaw=(float)(Mth.atan2(mother.getZ()-father.getZ(),mother.getX()-father.getX())*Mth.RAD_TO_DEG)-90;
             self.face(Mth.approachDegrees(father.getYRot(),yaw,8));
-            if(father.distanceToSqr(rear)>.16&&leader.courtship().courtContactTicks==0) {
-                if(court.courtNearTicks%10==1) {
-                    if(father.life().navigate(net.minecraft.core.BlockPos.containing(rear),.8,false))court.courtPathFailures=0;
-                    else if(++court.courtPathFailures>=3){court.courtStopped("rear_path_failed");leader.stop();}
-                }
-            } else father.getNavigation().stop();
+            var walk=self.courtship().route;
+            if(father.distanceToSqr(rear)>.16&&court.courtContactTicks==0) {
+                var result=walk.tick("court_rear",father,rear,.8,o.level().getGameTime()+ROUND_TICKS-court.courtNearTicks,
+                        ()->father.distanceToSqr(rear)<=.16,mother);
+                if(result!=IntentRunner.Result.RUNNING&&result!=IntentRunner.Result.DONE){court.courtStopped("rear_path_failed");leader.stop();}
+            } else {walk.stop();father.getNavigation().stop();}
         }
     }
 
     private void faceRearContact(FamilyLife self,FamilyLife leader) {
         var mother=mother(leader.entity(),leader.target());var father=mother==leader.entity()?leader.target():leader.entity();
-        self.entity().getNavigation().stop();
+        self.courtship().route.stop();self.entity().getNavigation().stop();
         float yaw=(float)(Mth.atan2(mother.getZ()-father.getZ(),mother.getX()-father.getX())*Mth.RAD_TO_DEG)-90;
         self.face(Mth.approachDegrees(self.entity().getYRot(),yaw,8));
     }
@@ -473,9 +476,10 @@ final class Courtship {
 
     /** He walks up to her and waits where she stands: her back is the answer he came for, and he reads it from her body. */
     private void approachPeer() {
-        if(o.taskTicks()%10!=1)return;
-        if(o.entity().life().navigate(o.target().blockPosition(),.8,false))courtPathFailures=0;
-        else if(++courtPathFailures>=3){courtStopped("path_failed");o.stop();}
+        var peer=o.target();
+        var result=route.tick("court_approach",o.entity(),peer.position(),.8,o.level().getGameTime()+ROUND_TICKS-o.taskTicks(),
+                ()->o.entity().distanceToSqr(peer)<=2.25&&o.entity().hasLineOfSight(peer),peer);
+        if(result!=IntentRunner.Result.RUNNING&&result!=IntentRunner.Result.DONE){courtStopped("path_failed");o.stop();}
     }
 
     private void tickDeclined() {
@@ -566,8 +570,8 @@ final class Courtship {
         var peer=o.target();
         var mother=peer==null?null:mother(o.entity(),peer);var father=mother==null?null:mother==o.entity()?peer:o.entity();
         GameplayLog.limited(o.entity(),"family","court.stop."+reason,200,
-                "courtship stopped reason={} partner={} nearTicks={} contactTicks={} requiredTicks={} pathFailures={} distance={} rearDistance={} fatherNavDone={} receiverGoal={}", () -> new Object[]{
-                    reason,peer==null?null:peer.getUUID(),courtNearTicks,courtContactTicks,requiredTicks(),courtPathFailures,
+                "courtship stopped reason={} partner={} nearTicks={} contactTicks={} requiredTicks={} distance={} rearDistance={} fatherNavDone={} receiverGoal={}", () -> new Object[]{
+                    reason,peer==null?null:peer.getUUID(),courtNearTicks,courtContactTicks,requiredTicks(),
                     peer==null?null:Math.round(o.entity().distanceTo(peer)*100)/100.0,
                     mother==null?null:Math.round(Math.sqrt(father.distanceToSqr(rearStand(mother,father)))*100)/100.0,
                     father==null?null:father.getNavigation().isDone(),peer==null?null:peer.moveOwner()});
