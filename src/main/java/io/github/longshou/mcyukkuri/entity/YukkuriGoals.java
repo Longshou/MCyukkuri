@@ -111,7 +111,7 @@ final class YukkuriGoals {
         executor(5, owner.myon().stickGoal());
         goalSelector.addGoal(1, presentationGoals.bind(PresentationGoals.MIND, new MindLife.FrenzyGoal(owner)));
         owner.createSanction();
-        goalSelector.addGoal(2, presentationGoals.bind(PresentationGoals.SANCTION, owner.sanction()));
+        executor(2, presentationGoals.bind(PresentationGoals.SANCTION, owner.sanction().goal()));
         owner.createHeadwear();
         goalSelector.addGoal(3, landBinding(PresentationGoals.HEADWEAR, owner.headwear()));
         // Fetching its own lost hat outranks the grief that losing it started (the course's peak is 3) and every errand.
@@ -246,7 +246,7 @@ final class YukkuriGoals {
         goalSelector.addGoal(5, landBinding(PresentationGoals.FAMILY, new FamilyGoal()));
         goalSelector.addGoal(5, new AgitationLife.BehaviorGoal(owner));
         goalSelector.addGoal(1, new AgitationLife.HeldGoal(owner));
-        goalSelector.addGoal(4, basicBinding(PresentationGoals.HOUSE, new HouseGoal()));
+        executor(4, presentationGoals.bind(PresentationGoals.HOUSE, new HouseGoal()));
         owner.createForageTrip();
         goalSelector.addGoal(ForageTrip.GOAL_PRIORITY, basicBinding(PresentationGoals.FORAGE_TRIP, owner.forageTrip()));
         forage = new ForageGoal(owner);
@@ -722,13 +722,16 @@ final class YukkuriGoals {
         @Override public void tick(){owner.house().tickExit();}
         @Override public void stop(){owner.house().stopExit();}
     }
-    private final class HouseGoal extends Goal {
-        HouseGoal(){setFlags(EnumSet.of(Flag.MOVE,Flag.LOOK));}
-        @Override public boolean canUse(){return !owner.agitation().hunting() && owner.house().canUse();}
-        @Override public boolean canContinueToUse(){return owner.house().canContinue();}
-        @Override public boolean requiresUpdateEveryTick(){return true;}
-        @Override public void tick(){owner.house().tickGoal();}
-        @Override public void stop(){owner.house().stop();}
+    /** The house routine: the clock plans the next round from what the resident sees; this offers it and runs it once chosen. */
+    private final class HouseGoal extends LandExecutor {
+        HouseGoal() { super(Flag.MOVE, Flag.LOOK); }
+        @Override protected boolean eligible() { return super.eligible() && !owner.agitation().hunting() && owner.house().eligible(); }
+        @Override protected List<Desire> wants() { return owner.house().offers(); }
+        @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) { return owner.house().begin(); }
+        @Override public boolean stillValid() { return owner.house().canContinue(); }
+        @Override public Commitment commitment() { return owner.house().active() ? Commitment.SOFT : Commitment.NONE; }
+        @Override public Step advance() { return owner.house().stepGoal(); }
+        @Override public void end(String reason) { owner.house().stop(); }
     }
     private final class FamilyGoal extends Goal {
         @Override public boolean isInterruptable() { return BehaviorContinuity.emergency(owner) || owner.family().carry().setDownDue()

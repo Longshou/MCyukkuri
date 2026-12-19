@@ -355,7 +355,7 @@ public final class YukkuriComponents {
                 .load(210, (c, ctx) -> { if (ctx.root().contains("YukkuriBody")) c.load(ctx.root().getCompound("YukkuriBody")); })
                 .interrupt(Interrupt.DEATH, InterruptPhase.DEATH_ONCE, 70, (c, ctx) -> c.died(ctx.source(), ctx.stemDepletion(), ctx.sukkiriExhaustion(), ctx.stem(), ctx.noRemains())).build(),
         ComponentSpec.ready(SANCTION, YukkuriEntity::sanction)
-                .interrupt(Interrupt.REMOVED, InterruptPhase.MAIN, 10, (c, ctx) -> c.stop()).build(),
+                .interrupt(Interrupt.REMOVED, InterruptPhase.MAIN, 10, (c, ctx) -> c.halt()).build(),
         ComponentSpec.ready(FORAGE_TRIP, YukkuriEntity::forageTrip)
                 .save(330, ForageTrip::saveLoad)
                 .load(350, (c, ctx) -> c.loadCarried(ctx.root()))

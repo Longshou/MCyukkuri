@@ -9,8 +9,8 @@ import net.minecraft.world.phys.Vec3;
 final class HouseNavigation {
     private final YukkuriEntity entity;
     private Vec3 target, progressPosition;
-    private int nextPathTick, progressTick, blockedWindows, failedPaths, nextClearTick;
-    private boolean clear;
+    private int nextPathTick, progressTick, blockedWindows, nextClearTick;
+    private boolean clear, pathed;
 
     HouseNavigation(YukkuriEntity entity) { this.entity = entity; }
 
@@ -19,15 +19,15 @@ final class HouseNavigation {
         int now = entity.tickCount;
         if (target == null || target.distanceToSqr(point) > .0025) {
             target = point; progressPosition = entity.position(); progressTick = now;
-            nextPathTick = nextClearTick = now; blockedWindows = failedPaths = 0; clear = false;
+            nextClearTick = now; blockedWindows = 0; clear = false; pathed = false;
         }
         if (now - progressTick >= 40) {
             if (entity.position().distanceToSqr(progressPosition) < .0004) {
-                blockedWindows++; nextPathTick = nextClearTick = now;
+                blockedWindows++; nextClearTick = now; pathed = false;
             } else blockedWindows = 0;
             progressPosition = entity.position(); progressTick = now;
         }
-        if (blockedWindows >= 4 || failedPaths >= 3) { stop(); return false; }
+        if (blockedWindows >= 4) { stop(); return false; }
 
         // Distance alone is never permission to cut through the last wall or a table leg.
         if (now >= nextClearTick) {
@@ -37,14 +37,14 @@ final class HouseNavigation {
         if (clear && clearNextStep(point)) {
             entity.getNavigation().stop();
             entity.getMoveControl().setWantedPosition(point.x, point.y, point.z, speed);
-            failedPaths = 0;
             return true;
         }
         clear = false;
-        if (now >= nextPathTick) {
-            nextPathTick = now + 20;
-            if (entity.life().navigate(BlockPos.containing(point), speed, false)) failedPaths = 0;
-            else { failedPaths++; halt(); }
+        // One path per target and one more only when the walk stalled or the path ran out short; a path that cannot be found
+        // is the attempt's failure, reported at once for the chooser to weigh (no local retries).
+        if (!pathed || now >= nextPathTick && entity.getNavigation().isDone()) {
+            pathed = true; nextPathTick = now + 20;
+            if (!entity.life().navigate(BlockPos.containing(point), speed, false)) { stop(); return false; }
         }
         return true;
     }

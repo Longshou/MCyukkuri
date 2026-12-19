@@ -20,6 +20,11 @@ import io.github.longshou.mcyukkuri.interaction.ItemContact;
 import io.github.longshou.mcyukkuri.registry.ModItems;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.List;
+import io.github.longshou.mcyukkuri.intent.Desire;
+import io.github.longshou.mcyukkuri.intent.DriveWeights;
+import io.github.longshou.mcyukkuri.intent.ExecutorGate;
+import io.github.longshou.mcyukkuri.intent.Tier;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -67,6 +72,12 @@ public final class HouseLife implements EcologyRoutine {
     /** A real food item lying on the floor that a hungry resident walks to and nibbles (one item per bite). */
     private ItemEntity foodTarget;
     private int wait, ticks, careWait, sleepTicks, startledTicks, lostTicks;
+    private Phase planned;
+    private int planTtl;
+    private boolean settling;
+    private final List<Runnable> deferred = new ArrayList<>();
+    private static final int PLAN_TTL = 40;
+    private static final String DOMAIN = "house";
     private boolean active, tending, rested, careContact, feeding, lifting, hurry, denRest;
     private Phase phase = Phase.NONE;
     private int interaction, interactionTicks;
@@ -230,6 +241,7 @@ public final class HouseLife implements EcologyRoutine {
         if (carryAge > CARRY_LIMIT && !active && entity.isAlive()) { carryAge = 0; dropCarrying(); }
         if (entity.isPanicking() || entity.isOnFire() || entity.isInWaterOrBubble()) { stop(); return; }
         if (entity.tickCount % 10 == 0) senseHumans();
+        look();
         if (entity.tickCount % 100 != 0) return;
         // Unloaded and other-dimension homes are memories, not evidence of destruction.
         if (nest != null && (!nest.dimension().equals(entity.level().dimension()) || !entity.level().hasChunkAt(nest.pos()))) return;
@@ -349,16 +361,15 @@ public final class HouseLife implements EcologyRoutine {
     private int hungerReach(int radius) { return (int)Math.round(radius * HungerDrive.reachScale(entity.life().nutrition())); }
 
     // ------------------------------------------------------------------------------------------------ planning
-    /** The routine is running or its next look is due: the ordinary life leaves the errands of the day to it. Reads only. */
+    /** The routine is running or has a step planned: the ordinary life leaves the errands of the day to it. Reads only. */
     public boolean routineDue() {
-        return available() && !entity.family().active() && (active || wait == 0);
+        return available() && !entity.family().active() && offered();
     }
-    public boolean canUse() {
+    private boolean plan() {
         if (!available()) return false;
-        if (active) return true;
-        if (wait > 0) return false;
+        deferred.clear(); settling = false;
         wait = 20;
-        if (startledTicks > 0) return start(Phase.STARTLED);
+        if (startledTicks > 0) return propose(Phase.STARTLED);
         var value = nest();
         boolean grief = mayTransfer();
         // Hunger overrides the schedule, including before a stray has found its first nest.
@@ -367,52 +378,52 @@ public final class HouseLife implements EcologyRoutine {
             // A real egg already in this parent's mouth reaches its booked destination before eating; all other
             // migration work waits for the urgent meal without discarding its source-owned itinerary.
             if (relocation != null && relocation.carrying() && relocation.ownedBy(entity.getUUID())
-                    && HouseEggs.ticket((ServerLevel)entity.level(),carrying(),relocation.carryingRef())) return start(Phase.NONE);
-            if (!carrying().isEmpty() && !SupplyPiles.crumb(carrying())) dropCarrying();
-            if (carrying().isEmpty() && value != null && value.usable(entity) && value.food() > 0) return start(Phase.NONE);
+                    && HouseEggs.ticket((ServerLevel)entity.level(),held(),relocation.carryingRef())) return propose(Phase.NONE);
+            if (!held().isEmpty() && !SupplyPiles.crumb(held())) settle();
+            if (held().isEmpty() && value != null && value.usable(entity) && value.food() > 0) return propose(Phase.NONE);
             feeding = true;
-            if (SupplyPiles.crumb(carrying())) return start(Phase.NONE);
+            if (SupplyPiles.crumb(held())) return propose(Phase.NONE);
             // Real food on the floor first (a person dropped it); the leftovers in the piles second.
             findFood();
-            if (foodAvailable()) return start(Phase.NONE);
+            if (foodAvailable()) return propose(Phase.NONE);
             findSource(value);
-            if (sourceAvailable()) return start(Phase.NONE);
+            if (sourceAvailable()) return propose(Phase.NONE);
             feeding = false;
             // No food in the nest and none in reach: a hungry resident goes out and looks farther rather than lying in its nest.
             // A resident with no nest of its own keeps its own plan without one (a den's corner, or nothing to fetch).
             if (value != null && value.usable(entity) && outingAllowed() && scoutAllowed()) {
-                Performances.play(entity, "sad.house_hungry", Facts.of("hungry"));
+                later(() -> Performances.play(entity, "sad.house_hungry", Facts.of("hungry")));
                 clearSource();
-                if (physicallyInside()) return start(Phase.LEAVE);
-                scoutTarget = null; return start(Phase.SCOUT);
+                if (physicallyInside()) return propose(Phase.LEAVE);
+                scoutTarget = null; return propose(Phase.SCOUT);
             }
         }
         if (value == null) return planWithoutNest(grief);
         // A recorded transfer remains recoverable while its source has a temporary roof or entrance problem.
-        if (grief && value.relocation() != null && relocationPlan(value)) return start(Phase.NONE);
+        if (grief && value.relocation() != null && relocationPlan(value)) return propose(Phase.NONE);
         if (!value.usable(entity)) return planWithoutNest(grief);
-        if (value.disturbedTicks() > 0) return start(physicallyInside() ? Phase.LEAVE : Phase.SEARCH);
+        if (value.disturbedTicks() > 0) return propose(physicallyInside() ? Phase.LEAVE : Phase.SEARCH);
         // A source nest owns its full-clutch itinerary.  Resume it only after urgent hunger and immediate refuge work.
-        if (grief && relocationPlan(value)) return start(Phase.NONE);
-        if (carrying().is(ModItems.HOUSE_EGG.get())) returnEgg();
-        if (!carrying().isEmpty() && grief) {
-            if (wantedResource(value, carrying())) return start(Phase.NONE);
-            dropCarrying(); // Retry only when planning again; a full store must not prevent rest.
+        if (grief && relocationPlan(value)) return propose(Phase.NONE);
+        if (held().is(ModItems.HOUSE_EGG.get())) settle(this::returnEgg);
+        if (!held().isEmpty() && grief) {
+            if (wantedResource(value, held())) return propose(Phase.NONE);
+            settle(); // Retry only when planning again; a full store must not prevent rest.
         }
-        if (entity.life().canEat() && entity.life().nutrition() < 65 && value.food() > 0 && grief) return start(Phase.NONE);
+        if (entity.life().canEat() && entity.life().nutrition() < 65 && value.food() > 0 && grief) return propose(Phase.NONE);
         if (entity.life().nutrition() < 30) return false;
         tending = needsTending(value);
         if (tending) return enterHome();
         // Somebody is right there: go in and keep still.
-        if (!physicallyInside() && humanTooClose()) { count(Stat.HIDDEN); hideUntil = entity.tickCount + 120; hurry = true; return enterHome(); }
+        if (!physicallyInside() && humanTooClose()) { later(() -> count(Stat.HIDDEN)); hideUntil = entity.tickCount + 120; hurry = true; return enterHome(); }
         if (outingAllowed()) {
-            if (carrying().isEmpty() && grief) {
+            if (held().isEmpty() && grief) {
                 findSource(value);
                 if (sourceAvailable() || wantsMaterials(value) && scoutAllowed()) {
                     // Everything starts at the door: leave the nest first, then look about.
-                    if (physicallyInside()) { clearSource(); return start(Phase.LEAVE); }
-                    if (sourceAvailable()) return start(Phase.NONE);
-                    scoutTarget = null; return start(Phase.SCOUT);
+                    if (physicallyInside()) { clearSource(); return propose(Phase.LEAVE); }
+                    if (sourceAvailable()) return propose(Phase.NONE);
+                    scoutTarget = null; return propose(Phase.SCOUT);
                 }
             }
             if (!physicallyInside() && entity.distanceToSqr(Vec3.atBottomCenterOf(value.entrance())) > 4) return enterHome();
@@ -423,25 +434,25 @@ public final class HouseLife implements EcologyRoutine {
     private boolean planWithoutNest(boolean grief) {
         if (den != null && denValid()) {
             if (outingAllowed() && grief) {
-                if (!carrying().isEmpty()) {
-                    if (SupplyPiles.lint(carrying())) return start(Phase.NONE);
-                    dropCarrying();
+                if (!held().isEmpty()) {
+                    if (SupplyPiles.lint(held())) return propose(Phase.NONE);
+                    settle();
                 }
                 findSource(null);
-                if (sourceAvailable()) return start(Phase.NONE);
-                if (scoutAllowed()) { scoutTarget = null; return start(Phase.SCOUT); }
+                if (sourceAvailable()) return propose(Phase.NONE);
+                if (scoutAllowed()) { scoutTarget = null; return propose(Phase.SCOUT); }
             }
             return holdAtDen(); // nothing to fetch: sleep in its corner until the next round
         }
-        if (lostTicks > 0 && entity.life().nutrition() >= 30 && entity.life().energy() >= 25) return start(Phase.SEARCH);
+        if (lostTicks > 0 && entity.life().nutrition() >= 30 && entity.life().energy() >= 25) return propose(Phase.SEARCH);
         // A carried item must remain real even when no reachable replacement home exists.
-        if (nest == null && !carrying().isEmpty()) dropCarrying();
+        if (nest == null && !held().isEmpty()) settle();
         return false;
     }
     /** A newcomer that has nothing to do rests in its corner, where it will found its nest. */
     private boolean holdAtDen() {
         denRest = true; hideUntil = 0; hurry = false; sleepTicks = 0;
-        return start(Phase.HIDE);
+        return propose(Phase.HIDE);
     }
     private boolean wantedResource(HouseNestBlockEntity value, ItemStack item) {
         if (feeding) return SupplyPiles.crumb(item);
@@ -511,9 +522,54 @@ public final class HouseLife implements EcologyRoutine {
     }
     private boolean enterHome() {
         restPosition = null; sleepTicks = 0; rested = false;
-        return start(physicallyInside() ? tending ? Phase.TEND : Phase.REST : Phase.APPROACH);
+        return propose(physicallyInside() ? tending ? Phase.TEND : Phase.REST : Phase.APPROACH);
     }
-    private boolean start(Phase next) { active = true; phase(next); return true; }
+    private boolean propose(Phase next) { planned = next; return true; }
+    /** What the plan sees the mouth hold: nothing once a drop or egg return is booked for the start. */
+    private ItemStack held() { return settling ? ItemStack.EMPTY : carrying(); }
+    /** Books the plan's own work on the mouth (set down, return the egg) for the start, and plans on as if it were done. */
+    private void settle() { settle(this::dropCarrying); }
+    private void settle(Runnable work) { settling = true; later(work); }
+    /** Work booked while planning waits for the start; a running routine's own steps do it at once. */
+    private void later(Runnable work) { if (active) work.run(); else deferred.add(work); }
+    /** The clock's look: plans the routine's next step from what the body can see (a read of the world, no work on the mouth or the eggs). */
+    private void look() {
+        if (planned != null && (--planTtl <= 0 || !available())) forgetPlan();
+        if (active || planned != null || wait > 0) return;
+        if (plan()) planTtl = PLAN_TTL; else forgetPlan();
+    }
+    private void forgetPlan() {
+        planned = null; deferred.clear(); settling = false;
+        clearSource(); tending = feeding = hurry = denRest = false; scoutTarget = null;
+    }
+    /** Whether the routine has a step to offer: running, or planned by the clock. Reads only. */
+    public boolean offered() { return active || planned != null; }
+    /** Whether the routine's body may be chosen to work at all right now. */
+    public boolean eligible() { return available(); }
+    /** The routine is hunting food or an urgent meal: it is offered harder than the rest of the day's rounds. */
+    public boolean urgent() { return feeding || startledTicks > 0; }
+    /** The routine's one offer while it has a step planned or running. */
+    public List<Desire> offers() {
+        if (!offered()) return List.of();
+        return List.of(Desire.offer(DOMAIN, "routine", null, DriveWeights.of(DOMAIN, urgent() ? "routine_urgent" : "routine", urgent() ? 72 : 60), 0,
+                Tier.ORDINARY, () -> phase, () -> "house phase=" + (active ? phase : planned)));
+    }
+    /** One tick of the running routine. */
+    public ExecutorGate.Step stepGoal() {
+        tickGoal();
+        return active ? ExecutorGate.Step.RUNNING : ExecutorGate.Step.DONE;
+    }
+    /** The chosen plan starts: its booked work on the mouth and the eggs is done now. */
+    public boolean begin() {
+        if (active) return true;
+        if (planned == null || !available()) return false;
+        var step = planned; var work = List.copyOf(deferred);
+        forgetPlanKeepingTargets();
+        work.forEach(Runnable::run);
+        active = true; phase(step);
+        return true;
+    }
+    private void forgetPlanKeepingTargets() { planned = null; deferred.clear(); settling = false; }
     private void phase(Phase next) { movement.stop(); phase = next; ticks = 0; crossedEntrance = false; if (next == Phase.TEND) careContact = false; }
     public boolean canContinue() {
         if (!active || !available()) return false;
@@ -818,11 +874,11 @@ public final class HouseLife implements EcologyRoutine {
     private boolean relocationPlan(HouseNestBlockEntity source) {
         var underway = source.relocation();
         if (underway != null) {
-            if (underway.carrying()) return !carrying().isEmpty() && underway.ownedBy(entity.getUUID())
-                    && HouseEggs.ticket((ServerLevel)entity.level(), carrying(), underway.carryingRef());
-            return carrying().isEmpty() && underway.readyFor(entity.getUUID());
+            if (underway.carrying()) return !held().isEmpty() && underway.ownedBy(entity.getUUID())
+                    && HouseEggs.ticket((ServerLevel)entity.level(), held(), underway.carryingRef());
+            return held().isEmpty() && underway.readyFor(entity.getUUID());
         }
-        if (!carrying().isEmpty() || !entity.family().adult() || source.eggs() == 0 || !source.unfit()
+        if (!held().isEmpty() || !entity.family().adult() || source.eggs() == 0 || !source.unfit()
                 || entity.life().nutrition() < 40 || entity.life().energy() < 25 || !(entity.level() instanceof ServerLevel level)) return false;
         HouseNestBlockEntity best = null; double score = Double.MAX_VALUE;
         for (var other : new SupplyPileView(level).nearbyNests(source.getBlockPos(), 16)) {
@@ -831,9 +887,15 @@ public final class HouseLife implements EcologyRoutine {
             double distance = other.getBlockPos().distSqr(source.getBlockPos());
             if (distance < score) { best = other; score = distance; }
         }
-        if (best == null || !source.beginEggRelocation(best)) return false;
-        GameplayLog.event(entity,"house","egg relocation begin source={} destination={} eggs={}",source.getBlockPos(),best.getBlockPos(),source.eggs());
-        lifting = true; return true;
+        if (best == null) return false;
+        // The nest's booking is the start's work, not the look's: the chosen destination is only remembered until the routine is chosen.
+        var destination = best;
+        later(() -> {
+            if (!source.beginEggRelocation(destination)) return;
+            GameplayLog.event(entity,"house","egg relocation begin source={} destination={} eggs={}",source.getBlockPos(),destination.getBlockPos(),source.eggs());
+            lifting = true;
+        });
+        return true;
     }
     private void tickRelocate(HouseNestBlockEntity source) {
         var relocation = source.relocation();

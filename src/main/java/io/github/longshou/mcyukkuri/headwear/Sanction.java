@@ -28,6 +28,14 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.entity.ai.goal.Goal;
+import io.github.longshou.mcyukkuri.intent.Chooser;
+import io.github.longshou.mcyukkuri.intent.Desire;
+import io.github.longshou.mcyukkuri.intent.Drive;
+import io.github.longshou.mcyukkuri.intent.DriveGoal;
+import io.github.longshou.mcyukkuri.intent.DriveWeights;
+import io.github.longshou.mcyukkuri.intent.ExecutorGate;
+import io.github.longshou.mcyukkuri.intent.Tier;
+import java.util.List;
 import io.github.longshou.mcyukkuri.mind.MindLife;
 
 /**
@@ -47,7 +55,7 @@ import io.github.longshou.mcyukkuri.mind.MindLife;
  * recognise it stays out. For a rule offence by a recognised individual, its own close kin (parents, children, partner) stay
  * out. Pets, owned, house and predator yukkuri are never sanctioned. Numbers are project design.
  */
-public final class Sanction extends Goal {
+public final class Sanction {
     /** One shared case may produce one real bullying bite; the group must not stack a guaranteed bite per executor. */
     public record Case(UUID target, String reason, UUID accuser, long since, boolean damaged) {}
     private static final Map<ServerLevel, Map<UUID, Case>> CASES = new WeakHashMap<>();
@@ -89,9 +97,14 @@ public final class Sanction extends Goal {
     private String reason = "";
     private int ticks, actWait, declareTicks, scanWait, acts;
     private boolean declared, snatched;
+    /** The case this body carried out last (its accused and the case's start): it does not take the same case up again. */
+    private UUID servedTarget;
+    private long servedSince;
+    private final DriveGoal goal;
 
     public Sanction(YukkuriEntity entity) {
-        this.entity = entity; setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP));
+        this.entity = entity;
+        goal = new Executor();
         scanWait = 100 + entity.getRandom().nextInt(200);
     }
     public static boolean enabled() { return YukkuriConfig.SANCTION.get(); }
@@ -115,18 +128,13 @@ public final class Sanction extends Goal {
         if (!enabled() || !(target.level() instanceof ServerLevel level) || !eligibleTarget(target)) return false;
         if (nakedGround(reason) && Recognition.junkCovered(target)) return false;
         if (spontaneous(reason) && Respite.get(level).until.getOrDefault(target.getUUID(), 0L) > level.getGameTime()) return false;
-        int taken = executorsOf(target);
-        if (accuser != null && taken < MAX_EXECUTORS && executor(accuser, target, reason) && accuser.sanction().take(target, reason)) taken++;
-        for (var other : level.getEntitiesOfClass(YukkuriEntity.class, target.getBoundingBox().inflate(10),
-                e -> e != target && e != accuser && executor(e, target, reason) && e.hasLineOfSight(target)).stream()
-                .sorted(Comparator.comparingInt((YukkuriEntity e) -> e.life().personality().friendliness())).toList()) {
-            if (taken >= MAX_EXECUTORS) break;
-            if (other.sanction().take(target, reason)) taken++;
-        }
-        if (taken == 0) return false;
+        // The case is opened as a record; the executors come to it on their own (each body offers carrying it out, see Executor).
+        int willing = (accuser != null && executor(accuser, target, reason) ? 1 : 0) + (int) level.getEntitiesOfClass(YukkuriEntity.class, target.getBoundingBox().inflate(10),
+                e -> e != target && e != accuser && executor(e, target, reason) && e.hasLineOfSight(target)).size();
+        if (executorsOf(target) + willing == 0) return false;
         if (!cases(level).containsKey(target.getUUID())) {
             cases(level).put(target.getUUID(), new Case(target.getUUID(), reason, accuser == null ? null : accuser.getUUID(), level.getGameTime(), false));
-            GameplayLog.event(target, "sanction", "case opened reason={} executors={} accuser={}", reason, taken, accuser == null ? null : accuser.getUUID());
+            GameplayLog.event(target, "sanction", "case opened reason={} willing={} accuser={}", reason, willing, accuser == null ? null : accuser.getUUID());
         }
         return true;
     }
@@ -146,7 +154,7 @@ public final class Sanction extends Goal {
         var open = cases(level).get(target.getUUID());
         if (open != null && nakedGround(open.reason())) cases(level).remove(target.getUUID());
         for (var observer : level.getEntitiesOfClass(YukkuriEntity.class, target.getBoundingBox().inflate(CHASE_RANGE),
-                e -> e.sanction().target == target && e.sanction().hatlessReason())) observer.sanction().stop();
+                e -> e.sanction().target == target && e.sanction().hatlessReason())) observer.sanction().halt();
     }
     private static boolean hasDamaged(YukkuriEntity target) {
         var c = judged(target);
@@ -198,13 +206,26 @@ public final class Sanction extends Goal {
         return (target == null ? "none" : "bullying #" + target.getId() + " for " + reason + " acts=" + acts + "/" + ACTS + " ticks=" + ticks)
                 + (c == null ? "" : " accused=" + c.reason());
     }
-    boolean take(YukkuriEntity accused, String why) {
-        if (target == accused) return true;
-        if (target != null) return false;
-        if (why.equals("hatless") && entity.cannibalism().chooseHuntOverScorn(accused)) return false;
-        target = accused; reason = why; ticks = 0; actWait = 0; acts = 0; declared = false; declareTicks = 0; snatched = false;
-        entity.social().stop(); entity.dailyLife().stop(); entity.groupInteraction().stop(); entity.playLife().stop();
+    /** The body takes the open case up: its own decision to carry it out. False when it would rather hunt the accused or the case is full. */
+    private boolean take(Case open) {
+        if (!(entity.level() instanceof ServerLevel level) || !(level.getEntity(open.target()) instanceof YukkuriEntity accused)
+                || executorsOf(accused) >= MAX_EXECUTORS) return false;
+        if (open.reason().equals("hatless") && entity.cannibalism().chooseHuntOverScorn(accused)) return false;
+        target = accused; reason = open.reason(); ticks = 0; actWait = 0; acts = 0; declared = false; declareTicks = 0; snatched = false;
         return true;
+    }
+    /** The case this body would carry out now, or null: an open case against someone in sight that it is willing and fit to carry out. Reads only. */
+    private Case candidate() {
+        if (!enabled() || !(entity.level() instanceof ServerLevel level) || !entity.family().adult()) return null;
+        var open = CASES.get(level);
+        if (open == null || open.isEmpty()) return null;
+        for (var c : open.values()) {
+            if (c.target().equals(servedTarget) && c.since() == servedSince) continue;
+            if (!(level.getEntity(c.target()) instanceof YukkuriEntity accused) || !eligibleTarget(accused) || entity.distanceToSqr(accused) > 100
+                    || executorsOf(accused) >= MAX_EXECUTORS || !executor(entity, accused, c.reason()) || !entity.hasLineOfSight(accused)) continue;
+            return c;
+        }
+        return null;
     }
     private boolean valid() {
         return target != null && target.isAlive() && !target.isRemoved() && target.level() == entity.level() && entity.isAlive()
@@ -213,24 +234,45 @@ public final class Sanction extends Goal {
                 && !(hatlessReason() && Recognition.junkCovered(target))
                 && !(reason.equals("hatless") && SettlementSociety.sparesHatlessBlame(entity, target)) && enabled();
     }
-    @Override public boolean canUse() {
-        if (target != null) return valid() || finish(false);
-        if (!enabled() || --scanWait > 0 || !(entity.level() instanceof ServerLevel level)) return false;
+    /** The clock's look for the non-yukkuri frenzy of a peer, which it opens a case against (the hatless and the monstrous are noticed by Contempt). */
+    public void notice() {
+        if (target != null || !enabled() || --scanWait > 0 || !(entity.level() instanceof ServerLevel level)) return;
         scanWait = 200 + entity.getRandom().nextInt(100);
-        if (!entity.family().adult() || entity.inert()) return false;
-        // The hatless and the monstrous are noticed by Contempt; this scan only looks for the non-yukkuri frenzy.
+        if (!entity.family().adult() || entity.inert()) return;
         for (var peer : level.getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(8),
                 p -> p != entity && eligibleTarget(p) && entity.hasLineOfSight(p) && p.mind().nonYukkuri()
                         && p.mind().course() == MindLife.Course.FRENZY)) {
             if (!executor(entity, peer, "non_yukkuri") || entity.getRandom().nextInt(3) != 0) continue;
-            if (request(peer, "non_yukkuri", entity)) return target != null;
+            if (request(peer, "non_yukkuri", entity)) return;
         }
-        return false;
     }
-    @Override public boolean canContinueToUse() { return valid(); }
-    @Override public boolean requiresUpdateEveryTick() { return true; }
+    public DriveGoal goal() { return goal; }
+    private final class Executor extends DriveGoal {
+        Executor() { super(entity); setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP)); }
+        @Override protected boolean eligible() { return enabled() && !entity.inert(); }
+        @Override protected List<Desire> wants() {
+            var running = target;
+            var c = running != null ? null : candidate();
+            if (c == null && running == null) return List.of();
+            var accused = running != null ? running.getUUID() : c.target();
+            String why = running != null ? reason : c.reason();
+            return List.of(Desire.offer("sanction", "carry_out", accused, DriveWeights.of("sanction", "carry_out", 70), 0, Tier.URGENT,
+                    () -> why, () -> "case against " + accused + " for " + why));
+        }
+        @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) {
+            var c = candidate();
+            return c != null && c.target().equals(offer.desire().target()) && take(c);
+        }
+        @Override public boolean stillValid() { return valid(); }
+        @Override public ExecutorGate.Step advance() {
+            if (!valid()) return ExecutorGate.Step.FAILED;
+            step();
+            return target == null ? ExecutorGate.Step.DONE : ExecutorGate.Step.RUNNING;
+        }
+        @Override public void end(String why) { halt(); }
+    }
     private boolean hatlessReason() { return nakedGround(reason); }
-    @Override public void tick() {
+    private void step() {
         if (!valid()) return;
         ticks++;
         entity.getLookControl().setLookAt(target, 30, 30);
@@ -320,7 +362,8 @@ public final class Sanction extends Goal {
         GameplayLog.event(entity, "sanction", "drive off attempted target={} response={}", target.getUUID(), resisted ? "counterattack" : "flee");
         finish(!resisted);
     }
-    @Override public void stop() {
+    /** Ends this body's part in the case, whoever asks (the cover answered the grounds, the accused escaped, a fight began). */
+    public void halt() {
         if (target != null) finish(false);
         entity.getNavigation().stop();
     }
@@ -328,6 +371,10 @@ public final class Sanction extends Goal {
     private boolean finish(boolean done) {
         int performed = acts;
         var victim = target; String why = reason; target = null; declared = false; acts = 0;
+        if (victim != null && entity.level() instanceof ServerLevel served) {
+            var open = cases(served).get(victim.getUUID());
+            servedTarget = victim.getUUID(); servedSince = open == null ? 0 : open.since();
+        }
         if (victim == null) return false;
         if (entity.level() instanceof ServerLevel level) {
             if (!(nakedGround(why) && Recognition.junkCovered(victim)) && executorsOf(victim) == 0) {

@@ -566,6 +566,7 @@ public final class Headwear extends Goal implements MotorOwner {
         if (target != null && (!target.isAlive() || !canReceiveTransferredShard(target.getItem()))) target = null;
         // Find a dropped piece even while a stronger course holds the body, so it can give way the moment one is reachable.
         if (target == null && scanWait == 0 && shardReceiptRefusalReason() == null && able()) scanForShard();
+        entity.sanction().notice();
         if (--contemptWait <= 0) contemptWait = Contempt.observe(entity);
         if (entity.life().custody().junk() == null) junkMocked = false;
         else if (junkBeatWait > 0) junkBeatWait--;

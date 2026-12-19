@@ -147,7 +147,7 @@ public final class PeerDefense extends Goal {
         puffBack = result.equals("puff_back");
         until = now + (puffBack ? YukkuriAction.PUFF.durationTicks() : 240);
         strikeWait = 12;
-        entity.groupInteraction().stop(); entity.sanction().stop(); entity.cannibalism().driven(source);
+        entity.groupInteraction().stop(); entity.sanction().halt(); entity.cannibalism().driven(source);
         entity.social().stop(); entity.dailyLife().stop(); entity.playLife().stop(); entity.life().interrupt();
         // The answer shows now, forced over a smug or hold face it was wearing; a puff-back also plays its puff in start().
         // A carrion eater that stands up to the guard says so in its own words.
@@ -219,7 +219,7 @@ public final class PeerDefense extends Goal {
             until = entity.level().getGameTime() + 240;
             if (fresh) strikeWait = 12;
             entity.groupInteraction().stop();
-            entity.sanction().stop();
+            entity.sanction().halt();
             entity.social().stop();
             entity.dailyLife().stop();
             entity.playLife().stop();
