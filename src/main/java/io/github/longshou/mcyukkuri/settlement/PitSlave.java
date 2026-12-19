@@ -49,8 +49,7 @@ public final class PitSlave {
     private BlockPos rejectedFrom;
     private final Set<BlockPos> rejectedHeaps = new HashSet<>();
     private int ticks;
-    private final GoTo.Travel walk = new GoTo.Travel(), stayWalk = new GoTo.Travel();
-    private BlockPos stayCell;
+    private final GoTo.Travel walk = new GoTo.Travel();
     /** Whether the last look found it inside the pit: the arrival is a real fact, not a phase of the walk. */
     private boolean inside;
 
@@ -256,19 +255,14 @@ public final class PitSlave {
 
     private void stay() {
         phase = Phase.STAY;
-        if (stayCell != null) {
-            var stand = Vec3.atBottomCenterOf(stayCell);
-            if (entity.dailyLife().active() || stayWalk.tick("pit_stay", entity, stand, .7, level().getGameTime() + 200, () -> entity.distanceToSqr(stand) < 1) != IntentRunner.Result.RUNNING) {
-                stayWalk.stop(); stayCell = null;
-            }
-        } else if (ticks % STAY_MOVE_TICKS == 0 && cells.size() > 1 && entity.getNavigation().isDone() && !entity.dailyLife().active()) {
+        if (ticks % STAY_MOVE_TICKS == 0 && cells.size() > 1 && entity.getNavigation().isDone() && !entity.dailyLife().active()) {
             var next = cells.get(entity.getRandom().nextInt(cells.size()));
-            if (!next.equals(entity.blockPosition()) && stayWalk.admits(entity, Vec3.atBottomCenterOf(next))) stayCell = next;
+            if (!next.equals(entity.blockPosition())) entity.life().travel(next, .7);
         }
     }
 
     public void stop() {
-        phase = Phase.NONE; destination = null; ticks = 0; walk.stop(); stayWalk.stop(); stayCell = null;
+        phase = Phase.NONE; destination = null; ticks = 0; walk.stop();
         SurfaceApproach.stopWalking(entity);
     }
 }

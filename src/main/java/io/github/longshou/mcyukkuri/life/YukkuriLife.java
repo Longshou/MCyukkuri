@@ -103,8 +103,6 @@ import io.github.longshou.mcyukkuri.intent.Chooser;
 import io.github.longshou.mcyukkuri.intent.Commitment;
 import io.github.longshou.mcyukkuri.intent.Desire;
 import io.github.longshou.mcyukkuri.intent.Drive;
-import io.github.longshou.mcyukkuri.intent.GoTo;
-import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.intent.ExecutorGate;
 import io.github.longshou.mcyukkuri.intent.Tier;
 import io.github.longshou.mcyukkuri.perception.Cue;
@@ -2248,7 +2246,7 @@ public final class YukkuriLife {
                     if (toiletTicks >= ToiletContact.RELEASE_TICKS) stopGoal();
                 } else {
                     toiletTicks=0;
-                    if(!walkTo(targetBlock,1,.7)){ if(toiletPit)GroupPits.refuse(entity,"no_path",targetBlock); stopGoal(); }
+                    if(pursuitTicks%10==1&&!travel(targetBlock,1)){ if(toiletPit)GroupPits.refuse(entity,"no_path",targetBlock); stopGoal(); }
                 }
             }
             case SLEEP -> {
@@ -2362,7 +2360,7 @@ public final class YukkuriLife {
         if (!resident && targetBlock.getY() <= toiletPitCell.getY()) { stopGoal(); return false; }
         var bank = Vec3.atBottomCenterOf(targetBlock);
         if (!entity.onGround() || entity.position().subtract(bank).horizontalDistanceSqr() > 1.0) {
-            if (!walkTo(targetBlock, 1, 1.0)) { GroupPits.refuse(entity, "no_path", targetBlock); stopGoal(); }
+            if (pursuitTicks % 10 == 1 && !travel(targetBlock, 1)) { GroupPits.refuse(entity, "no_path", targetBlock); stopGoal(); }
             return false;
         }
         boolean onStand = targetBlock.equals(entity.blockPosition());
@@ -2431,8 +2429,10 @@ public final class YukkuriLife {
             if (entity.distanceToSqr(Vec3.atCenterOf(targetBlock)) >= 2.25 || !home.seesWater(targetBlock)
                     || !SurfaceApproach.supportedGround(entity, entity.position())) {
                 drinkTicks = 0;
-                var stand = home.drinkStand(targetBlock);
-                if (stand == null || !walkTo(stand, 1, .5)) stopGoal();
+                if (pursuitTicks % 10 == 1) {
+                    var stand = home.drinkStand(targetBlock);
+                    if (stand == null || !navigate(stand, 1, false)) stopGoal();
+                }
                 return;
             }
             entity.getNavigation().stop();
@@ -3363,7 +3363,6 @@ public final class YukkuriLife {
                 "stopped source=life ticks={} energy={} nutrition={} panic={} water={} rain={}", () -> new Object[]{
                     sleepTicks,energy,nutrition,entity.isPanicking(),entity.isInWaterOrBubble(),level().isRainingAt(entity.blockPosition())});
         if (task == Task.NAP) stopFatigueRest();
-        walk.stop();
         temperature.stop();
         foundCover.stop();
         garbage.stop();
@@ -3594,14 +3593,12 @@ public final class YukkuriLife {
         }
         return route;
     }
-    private final GoTo.Travel walk = new GoTo.Travel();
-
-    /** One walk to a stand cell through {@link GoTo}, ended by being within {@code within} of it; false when it has no route (a failed walk stays a fact until the stand, start or occupants change). */
-    private boolean walkTo(BlockPos cell, double speed, double within) {
-        var stand = Vec3.atBottomCenterOf(cell);
-        if (!walk.admits(entity, stand)) { walk.stop(); return false; }
-        var result = walk.tick("life_walk", entity, stand, speed, level().getGameTime() + 400, () -> entity.distanceToSqr(stand) <= within * within);
-        return result != IntentRunner.Result.EXHAUSTED && result != IntentRunner.Result.LOST;
+    /** Walk to a dry target on land: full paths within range, partial paths farther away until the full check comes near.
+     * A step or short fall continues on landing; a genuinely unreachable destination still fails. */
+    public boolean travel(BlockPos target, double speed) {
+        if (entity.getNavigation() instanceof YukkuriGroundNavigation ground && !ground.canPlanApproach()) return true;
+        if (target.distSqr(entity.blockPosition()) <= GroupPits.NEAR * GroupPits.NEAR) return navigate(target, speed, false);
+        return entity.getNavigation().moveTo(target.getX() + .5, target.getY(), target.getZ() + .5, speed);
     }
     public boolean navigate(BlockPos target, double speed, boolean escapeWater) {
         // This is a movement request, unlike reachable(): failure must not leave an earlier destination running.
