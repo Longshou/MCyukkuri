@@ -3,6 +3,7 @@ package io.github.longshou.mcyukkuri.perception;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.family.FamilyData;
+import io.github.longshou.mcyukkuri.family.FamilyNest;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.perception.CompanionMath.Homecoming;
 import io.github.longshou.mcyukkuri.perception.CompanionMath.Landing;
@@ -153,7 +154,7 @@ public final class CompanionMemory {
         boolean companion = child || Bonds.mutualMates(body, other) || Bonds.parentOf(other, body);
         if (!companion && old == null || !body.life().canRecognize(other)) return;
         boolean touching = contact(other);
-        var sight = touching || released ? Sight.Line.CLEAR : Senses.sight(body, other, null);
+        var sight = touching || released || feltAtHome(other) ? Sight.Line.CLEAR : Senses.sight(body, other, null);
         if (sight == Sight.Line.HIDDEN) return;
         var mode = touching ? Mode.CONTACT : sight == Sight.Line.GLASS ? Mode.GLASS : Mode.CLEAR;
         if (!companion) {
@@ -182,6 +183,15 @@ public final class CompanionMemory {
                 observation, -1, old == null ? -1 : old.coldUntil(), touching || old == null ? null : old.convoy(),
                 old == null ? -1 : old.announced(), touching || !local(old) ? -1 : old.edgeCall(),
                 dependent && other.childhood().needsNewbornCare() ? now() : -1, homecoming(old)));
+    }
+
+    /** Hearing counts as seeing: a family member in the same nest or home within a few blocks is heard and felt even where the
+     *  rim or walls block the line of sight, as {@code FamilySeparation.near} already holds for shelters. Standing at the
+     *  nest's edge counts as beside it. */
+    private boolean feltAtHome(YukkuriEntity other) {
+        if (!Senses.awake(body) || body.level() != other.level()) return false;
+        double near = body.distanceToSqr(other);
+        return near <= 36 && other.family().atHome() && (near <= 16 || body.family().atHome()) && FamilyNest.sameNest(body, other);
     }
 
     private boolean attended(YukkuriEntity child) {
