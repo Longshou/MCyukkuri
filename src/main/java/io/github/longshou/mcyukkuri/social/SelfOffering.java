@@ -229,7 +229,7 @@ public final class SelfOffering extends DriveGoal {
     /** Every tick from the entity. */
     public void clock() {
         if (entity.level().isClientSide) return;
-        if (phase == Phase.NONE && entity.tickCount % 20 == 0) watchStarving();
+        if (phase == Phase.NONE && entity.tickCount % (entity.life().nutrition() <= 15 ? 20 : 100) == 0) watchStarving();
         if (phase == Phase.GIVE && entity.body().dying() && YukkuriAction.OFFER_SPLIT.id().equals(entity.getAnimationId())) {
             long animElapsed = entity.level().getGameTime() - entity.getAnimationStartTick();
             var splitClip = ClipMarkers.of(YukkuriAction.OFFER_SPLIT.id());
@@ -252,9 +252,14 @@ public final class SelfOffering extends DriveGoal {
     /** Its own sighting of a child it would give itself to: who, and since when (a record of what it saw; the gift is not started here). */
     private void watchStarving() {
         YukkuriEntity seen = null;
-        if (ready() && entity.life().nutrition() <= 15) {
+        if (ready()) {
             var near = findRecipient(false);
-            if (near != null && willingState(near, entity.life().personality().temperament())) seen = near;
+            var t = entity.life().personality().temperament();
+            if (near != null && willingState(near, t)) seen = near;
+            else if (near != null) GameplayLog.limited(entity, "offering", "own_state_or_willingness", 400,
+                    "offering refused recipient={} nutrition={} friendliness={} boldness={} affinity={} caring={} timid={}", () -> new Object[]{near.getUUID(),
+                    entity.life().nutrition(), t.friendliness(), t.boldness(), YukkuriWorldData.get(level()).affinity(entity.getUUID(), near.getUUID()),
+                    String.format(Locale.ROOT, "%.2f", t.caring()), String.format(Locale.ROOT, "%.2f", t.timid())});
         }
         UUID id = seen == null ? null : seen.getUUID();
         if (!java.util.Objects.equals(id, starvingRecipient)) { starvingRecipient = id; starvingSince = entity.level().getGameTime(); }

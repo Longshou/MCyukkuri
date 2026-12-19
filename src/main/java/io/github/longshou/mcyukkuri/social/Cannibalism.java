@@ -608,16 +608,25 @@ public final class Cannibalism extends DriveGoal {
 
     /** A corpse eater it saw at a kin body: a guard when willing, otherwise it only stares. */
     private void guardWant(List<Desire> out) {
+        var want = guardOffer();
+        if (want != null) out.add(want);
+    }
+    /** Whether it would take up the guard now (read only): the flight reaction yields to a willing guard, as it does to one under way. */
+    public boolean wouldGuard() {
+        var want = guardOffer();
+        return want != null && want.intentId().equals(GUARD);
+    }
+    @Nullable private Desire guardOffer() {
         var s = seen;
         if (s == null || entity.level().getGameTime() > s.until() || !s.eater().isAlive() || !s.corpse().isAlive()
-                || active() || guardCooldown > 0 || !free() || !entity.family().adult()) return;
+                || active() || guardCooldown > 0 || !free() || !entity.family().adult()) return null;
         boolean dangerous = isDangerousEater(s.eater());
-        if (!eligibleForGuard(s.eater(), dangerous, false)) return;
-        if (entity.body().healthRatio() <= .2f || entity.life().energy() < 10) return;
+        if (!eligibleForGuard(s.eater(), dangerous, false)) return null;
+        if (entity.body().healthRatio() <= .2f || entity.life().energy() < 10) return null;
         var drive = guardDrive(s.eater(), s.corpse(), dangerous);
-        if (!drive.willing() && dangerous && entity.isPanicking()) return;
-        out.add(want(drive.willing() ? GUARD : WITNESS, s.eater().getUUID(), drive.willing() ? drive.strength() : CannibalDrive.WITNESS_STRENGTH,
-                drive.willing() ? Tier.URGENT : Tier.ORDINARY, s.corpse().getUUID(), s.biting()));
+        if (!drive.willing() && dangerous && entity.isPanicking()) return null;
+        return want(drive.willing() ? GUARD : WITNESS, s.eater().getUUID(), drive.willing() ? drive.strength() : CannibalDrive.WITNESS_STRENGTH,
+                drive.willing() ? Tier.URGENT : Tier.ORDINARY, s.corpse().getUUID(), s.biting());
     }
     private CannibalDrive guardDrive(LivingEntity eater, Entity corpse, boolean dangerous) {
         var p = entity.life().personality();

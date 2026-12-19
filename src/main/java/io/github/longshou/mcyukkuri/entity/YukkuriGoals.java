@@ -414,7 +414,7 @@ final class YukkuriGoals {
         FleeGoal() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
         @Override public boolean canUse() { return Pin.predatorHeld(owner) != null
                 || owner.panicTicksValue() > 0 && !owner.predator().recoveringFlight()
-                && !owner.grief().protecting() && !owner.cannibalism().guarding() && !owner.shellRetracts() && !owner.isPassenger()
+                && !owner.grief().protecting() && !owner.cannibalism().guarding() && !owner.cannibalism().wouldGuard() && !owner.shellRetracts() && !owner.isPassenger()
                 && !owner.family().carry().shelteredFrom(owner.status().reactions().threat().evidence()); }
         @Override public void start() {
             var hurter = owner.getLastHurtByMob();
