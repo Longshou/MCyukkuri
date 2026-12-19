@@ -283,6 +283,9 @@ public final class Headwear implements MotorOwner {
         return scornedRounds;
     }
 
+    /** Target-side: the tick it last answered a scorn (0 when never). */
+    long lastScornedAt() { return lastScornedTick; }
+
     /** Target-side: last spoken scorn event heard by this body within the window, or empty. */
     String lastScornEvent() {
         return entity.level().getGameTime() - lastScornedTick > ScornLadder.HISTORY_WINDOW ? "" : lastScornEvent;

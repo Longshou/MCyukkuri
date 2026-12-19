@@ -173,6 +173,21 @@ public final class Contempt {
                         && other.hasLineOfSight(observer) && other.hasLineOfSight(target)).isEmpty();
     }
 
+    /**
+     * The last scorn event the observer knows was spoken at {@code target}: what the target has already answered, or what another
+     * body in the observer's sight did to it just now and the target has not yet answered (the target records it only when it answers).
+     */
+    private static String lastEventAt(ServerLevel level, YukkuriEntity observer, YukkuriEntity target) {
+        long now = level.getGameTime();
+        return level.getEntitiesOfClass(YukkuriEntity.class, sightBox(observer),
+                        y -> y != observer && y != target && y.isAlive() && y.headwear().act() != null
+                                && y.headwear().act().target().equals(target.getUUID()) && !y.headwear().act().event().isEmpty()
+                                && y.headwear().act().tick() > target.headwear().lastScornedAt()
+                                && now - y.headwear().act().tick() <= ScornLadder.HISTORY_WINDOW)
+                .stream().max(Comparator.comparingLong(y -> y.headwear().act().tick())).map(y -> y.headwear().act().event())
+                .orElseGet(() -> target.headwear().lastScornEvent());
+    }
+
     /** Despise, then keep away, or (harsh) bully. */
     static int scorn(ServerLevel level, YukkuriEntity observer, YukkuriEntity target) {
         var relations = YukkuriWorldData.get(level);
@@ -198,7 +213,7 @@ public final class Contempt {
         var profile = new ScornLadder.TaunterProfile(personality.friendliness(), personality.selfControl(),
                 personality.boldness(), personality.intelligence(), harsh);
         var taunt = ScornLadder.choose(rounds, profile, thirdParty, observer.getRandom().nextDouble(),
-                target.headwear().lastScornEvent(), observer.headwear().lastPairScornEvent(target));
+                lastEventAt(level, observer, target), observer.headwear().lastPairScornEvent(target));
         boolean shown = taunt.clip() != null
                 ? observer.showReaction(taunt.clip(), taunt.face(), taunt.event(), taunt.clip().durationTicks(), FaceRules.Tier.MEDIUM)
                 : observer.showReaction(taunt.face(), taunt.event(), taunt.quietSnub() ? FaceRules.Tier.SHORT : FaceRules.Tier.MEDIUM);
