@@ -3511,7 +3511,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             preyEvidence.perceive(target, now, PREY_MEMORY, false, false, false);
             fix = preyEvidence.fix(now);
         }
-        return fix;
+        return fix != null ? fix : ThreatEvidence.Fix.of(target, now, false, false); // a prey that has just died is no longer kept
     }
     /** Chase and attack as repeated runs: climb above the target, stoop, bite once, pull away, circle back. */
     private void swoop() {
