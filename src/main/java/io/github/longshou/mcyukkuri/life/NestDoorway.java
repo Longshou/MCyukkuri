@@ -142,6 +142,13 @@ public final class NestDoorway {
         return null;
     }
 
+    /** {@code bed} when the body stands on its floor or low lip without being supported inside (a side wall or the lip
+     *  clips its box): such a body is already in the nest and steps on to its seat instead of routing round it. */
+    public static CareBlockEntity over(YukkuriEntity actor, CareBlockEntity bed) {
+        var container = BedContainer.of(actor, bed.getBlockPos());
+        return container != null && Occupancy.of(actor, container) == Occupancy.PARTIAL ? bed : null;
+    }
+
     /** A stand must be a supported doorway goal or clear the ordinary route exclusion with its whole body. */
     public static CareBlockEntity rimAt(YukkuriEntity actor, Vec3 point) {
         var interior = at(actor, point);

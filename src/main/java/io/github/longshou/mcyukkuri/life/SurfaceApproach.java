@@ -1160,6 +1160,7 @@ public final class SurfaceApproach {
                 return observed(actor, Result.MOVING);
             }
             var bed=NestDoorway.at(actor,destination);var here=NestDoorway.at(actor,actor.position());
+            if(here==null&&bed!=null)here=NestDoorway.over(actor,bed);
             if((bed==null||here!=null&&here!=bed)&&ground.exitBed(speed))return observed(actor,Result.MOVING);
             if(bed!=null){
                 var door=NestDoorway.stand(actor,bed,destination);

@@ -2205,7 +2205,9 @@ public final class FamilyLife {
         // A child last seen at a nest's rim or a wall is not a spot her body fits on: she goes to a stand beside it and looks from there.
         if(sightStandFor==null||!sightStandFor.equals(searchAt)){
             sightStandFor=searchAt;
-            sightStand=SurfaceApproach.supported(entity,searchAt)?searchAt:SurfaceApproach.beside(entity,searchAt,entity.getBbWidth()+.3,at->true);
+            // The point itself must be a stand she can route to: beside a nest's rim it is supported yet inside the rim's route exclusion.
+            sightStand=SurfaceApproach.supported(entity,searchAt)&&SurfaceApproach.canApproach(entity,searchAt)
+                    ?searchAt:SurfaceApproach.beside(entity,searchAt,entity.getBbWidth()+.3,at->true);
         }
         var result=SurfaceApproach.walkResult(entity,sightStand==null?searchAt:sightStand,null,1.1);
         if(result==SurfaceApproach.Result.ARRIVED||result==SurfaceApproach.Result.BLOCKED) {
