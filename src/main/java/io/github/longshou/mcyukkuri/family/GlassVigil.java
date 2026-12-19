@@ -231,7 +231,7 @@ final class GlassVigil {
     /** Starts one stretch of body work; a refusal at its first action is read exactly as that stretch failing. */
     private void run(Phase next,Action... moves) {
         phase=next;
-        leg=new IntentRunner(parent,new Leg("glass_"+next.name().toLowerCase(java.util.Locale.ROOT),family.level().getGameTime()+600,moves),Behaviors.WAIT_CHILD);
+        leg=new IntentRunner(parent,new Leg("vigil_"+next.name().toLowerCase(java.util.Locale.ROOT),family.level().getGameTime()+600,moves),Behaviors.WAIT_CHILD);
         leg.start();
     }
 
