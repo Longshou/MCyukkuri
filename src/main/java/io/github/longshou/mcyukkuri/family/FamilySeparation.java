@@ -68,11 +68,11 @@ final class FamilySeparation {
         return count.assess(id).admit(holdsWatch, () -> glassUrgency(child),
                 () -> o.entity().life().reachable(child.blockPosition(), false));
     }
-    /** Within 8 blocks and in sight, or both inside the same home (its walls and floors break sight, not the family). */
+    /** Within 8 blocks and in sight, or both inside the same home or nest (its walls and floors break sight, not the family). */
     static boolean near(YukkuriEntity a,YukkuriEntity b){
         var home=a.habitat().shelter();
         return a.level()==b.level()&&a.distanceToSqr(b)<=64&&(a.hasLineOfSight(b)||home!=null&&home==b.habitat().shelter()
-                &&inside(home,a)&&inside(home,b));
+                &&inside(home,a)&&inside(home,b)||atHome(a)&&atHome(b)&&FamilyNest.sameNest(a,b));
     }
     void dismissAtGlass(YukkuriEntity child,String reason){
         var id=child.getUUID();
