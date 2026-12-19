@@ -204,7 +204,7 @@ final class DenRaid implements MotorOwner {
         rushAt = now() + FaceRules.Tier.SHORT.lo;
         for (var witness : Senses.witnesses(level(), body.getEyePosition(), null, Cue.COMPANION_CALL, body)) {
             var mate = witness.body();
-            if (mate.distanceToSqr(body) <= GANG * GANG && body.settlement().groupId().equals(mate.settlement().groupId()))
+            if (body.settlement().groupId().equals(mate.settlement().groupId()))
                 mate.life().answerRaid(den);
         }
         return true;
