@@ -145,7 +145,8 @@ public final class Kindness {
         if (target.profile().aquatic() != giver.profile().aquatic()) return "habitat";
         if (Bonds.careKin(giver, target)) return "care_kin";
         if (target.family().isActiveFoster(giver) || giver.family().isActiveFoster(target)) return "active_foster";
-        if (!giver.hasLineOfSight(target)) return "no_line";
+        // Within a touch the ray is not what matters: a young sitting on a nest rim hides behind its own bed block from a giver beside it.
+        if (giver.distanceToSqr(target) > 4 && !giver.hasLineOfSight(target)) return "no_line";
         if (!allowEncounter && !Senses.sees(giver, target)) return "unseen";
         if (target.fighting() || target.groupInteraction().active() || target.groupInteraction().defense().active()) return "busy";
         UUID owner = giver.pet().owner();
