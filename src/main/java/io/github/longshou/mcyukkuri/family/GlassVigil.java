@@ -4,13 +4,17 @@ import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
+import io.github.longshou.mcyukkuri.intent.Intent;
+import io.github.longshou.mcyukkuri.intent.IntentRunner;
+import io.github.longshou.mcyukkuri.intent.Method;
+import io.github.longshou.mcyukkuri.intent.Step;
 import io.github.longshou.mcyukkuri.life.GlassSight;
 import io.github.longshou.mcyukkuri.perception.Sight;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.motor.Action;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
-import io.github.longshou.mcyukkuri.motor.MotorOwner;
-import io.github.longshou.mcyukkuri.motor.Outcome;
+import io.github.longshou.mcyukkuri.motor.Feasibility;
+import io.github.longshou.mcyukkuri.motor.Reason;
 import io.github.longshou.mcyukkuri.motor.action.Bash;
 import io.github.longshou.mcyukkuri.motor.action.Face;
 import io.github.longshou.mcyukkuri.motor.action.GlassPress;
@@ -21,30 +25,55 @@ import io.github.longshou.mcyukkuri.social.EcologyPresentation;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import java.util.ArrayDeque;
+import java.util.List;
+import java.util.Set;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.Tags;
 
-/** The land family search's one stop at a visible barrier. The motor owns the press and the ram. */
-final class GlassVigil implements MotorOwner {
-    private enum Phase { APPROACH, PRESS, WAIT, RAM_APPROACH, SQUARE, RAM, CROSS, FAREWELL }
+/** The land family search's one stop at a visible barrier. The motor owns the press and the ram; each stretch of body work is one
+ *  {@link Leg} run by an {@link IntentRunner}, whose result is how the vigil learns it ended. */
+final class GlassVigil {
+    private enum Phase { APPROACH, PRESS, WAIT, RAM, CROSS, FAREWELL }
+
+    /** One stretch of body actions run in order; the runner reports how it ended (DONE only when every action finished). */
+    private static final class Leg implements Intent {
+        private final String id;
+        private final ArrayDeque<Action> steps=new ArrayDeque<>();
+        private final long deadline;
+        private boolean finished;
+        private final Method way=new Method() {
+            @Override public String id() { return id; }
+            @Override public Feasibility applicable() { return Feasibility.pass(); }
+            @Override public Set<Reason> reduces() { return Set.of(); }
+            @Override public Step next() {
+                var action=steps.poll();
+                return action!=null?new Step.Do(action):new Step.Wait(()->finished=true,1,id+"_done");
+            }
+        };
+        Leg(String id,long deadline,Action... actions) { this.id=id; this.deadline=deadline; steps.addAll(List.of(actions)); }
+        @Override public String id() { return id; }
+        @Override public boolean satisfied() { return finished; }
+        @Override public long deadline() { return deadline; }
+        @Override public List<Method> methods() { return List.of(way); }
+    }
     private final FamilyLife family;
     private final YukkuriEntity parent;
     private YukkuriEntity child;
     private BlockPos glass;
     private PaneOpening opening;
     private Phase phase;
-    private Action action;
+    private IntentRunner leg;
     private long deadline, ramAt;
     private int childSettledTicks;
     private String farewellReason;
     private static final int WEARY_TICKS=200;
 
     GlassVigil(FamilyLife family) { this.family=family; parent=family.entity(); }
-    @Override public String ownerId() { return Behaviors.WAIT_CHILD; }
-    @Override public boolean active() { return child!=null; }
+    boolean active() { return child!=null; }
     boolean tracks(java.util.UUID id) { return child != null && child.getUUID().equals(id); }
     boolean callingTo(YukkuriEntity target) { return child==target && phase==Phase.WAIT; }
-    boolean finishing() { return active() && (phase==Phase.RAM_APPROACH || phase==Phase.RAM || phase==Phase.CROSS || phase==Phase.FAREWELL); }
+    boolean finishing() { return active() && (phase==Phase.RAM || phase==Phase.CROSS || phase==Phase.FAREWELL); }
     String activity() {
         if (phase==Phase.FAREWELL) return Behaviors.GLASS_FAREWELL;
         return phase==Phase.WAIT ? watch() : Behaviors.SEARCH_FAMILY;
@@ -94,23 +123,27 @@ final class GlassVigil implements MotorOwner {
             if (now>=deadline) family.stop();
             return true;
         }
-        if (action!=null && parent.motor().current()==action) return true;
-        if (action==null && !panePresent()) {
+        if (leg!=null) {
+            leg.tick();
+            if (leg.result()==IntentRunner.Result.RUNNING) return true;
+        }
+        boolean ended=leg!=null;
+        boolean done=ended && leg.result()==IntentRunner.Result.DONE;
+        leg=null;
+        if (!ended && !panePresent()) {
             GameplayLog.event(parent,"family","glass pane gone child={} block={}",child.getUUID(),glass);
             release();
             return false;
         }
         if (phase!=Phase.CROSS && sight==Sight.Line.CLEAR && parent.life().reachable(child.blockPosition(),false)
-                && (phase!=Phase.RAM || !(parent.motor().last() instanceof Outcome.Done))) {
+                && (phase!=Phase.RAM || !done)) {
             GameplayLog.event(parent,"family","glass route cleared child={} block={}",child.getUUID(),glass);
             release();
             return false;
         }
-        if (action!=null) {
-            var outcome=parent.motor().last();
-            action=null;
-            if (!(outcome instanceof Outcome.Done)) {
-                if (phase==Phase.RAM_APPROACH || phase==Phase.SQUARE || phase==Phase.RAM) decline(outcome);
+        if (ended) {
+            if (!done) {
+                if (phase==Phase.RAM) decline();
                 else if (phase==Phase.CROSS) { release(); return false; }
                 else if (phase==Phase.PRESS) arrive(now);
                 else farewell("stand_blocked");
@@ -124,8 +157,6 @@ final class GlassVigil implements MotorOwner {
                     else run(Phase.PRESS,press);
                 }
                 case PRESS -> arrive(now);
-                case RAM_APPROACH -> run(Phase.SQUARE,new Face(Bash.squareYaw(parent,glass)));
-                case SQUARE -> run(Phase.RAM,new Bash(glass,new Bash.Damage(0,0),parent.getId(),Bash.Scope.KIN_RESCUE));
                 case RAM -> {
                     GameplayLog.event(parent,"family","glass pane opened child={} block={}",child.getUUID(),glass);
                     run(Phase.CROSS,new Walk(Vec3.atBottomCenterOf(opening.beyond())));
@@ -193,20 +224,19 @@ final class GlassVigil implements MotorOwner {
         if (!chosen) { opening=null; return; }
         family.call().stop();
         parent.speak("glass_ram");
-        run(Phase.RAM_APPROACH,Walk.stand(opening.stand(),1));
+        run(Phase.RAM,Walk.stand(opening.stand(),1),new Face(Bash.squareYaw(parent,glass)),
+                new Bash(glass,new Bash.Damage(0,0),parent.getId(),Bash.Scope.KIN_RESCUE));
     }
 
-    private void run(Phase next,Action move) {
+    /** Starts one stretch of body work; a refusal at its first action is read exactly as that stretch failing. */
+    private void run(Phase next,Action... moves) {
         phase=next;
-        if (parent.motor().run(this,move)) action=move;
-        else if (next==Phase.CROSS) release();
-        else if (next==Phase.APPROACH) farewell("stand_refused");
-        else if (next==Phase.PRESS) arrive(family.level().getGameTime());
-        else decline(parent.motor().refusal());
+        leg=new IntentRunner(parent,new Leg("glass_"+next.name().toLowerCase(java.util.Locale.ROOT),family.level().getGameTime()+600,moves),Behaviors.WAIT_CHILD);
+        leg.start();
     }
 
-    private void decline(Outcome outcome) {
-        GameplayLog.event(parent,"family","glass pane declined child={} block={} outcome={}",child.getUUID(),glass,outcome);
+    private void decline() {
+        GameplayLog.event(parent,"family","glass pane declined child={} block={}",child.getUUID(),glass);
         opening=null; phase=Phase.WAIT;
     }
 
@@ -232,8 +262,8 @@ final class GlassVigil implements MotorOwner {
     }
 
     private void release() {
-        parent.motor().cancel(this,"glass_vigil_ended");
+        if (leg!=null) leg.stop("glass_vigil_ended");
         family.call().stop();
-        child=null; action=null; opening=null;
+        child=null; leg=null; opening=null;
     }
 }

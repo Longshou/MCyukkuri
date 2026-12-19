@@ -17,7 +17,8 @@ import io.github.longshou.mcyukkuri.motor.Outcome;
 import io.github.longshou.mcyukkuri.motor.action.Pin;
 import java.util.Comparator;
 import java.util.EnumSet;
-import net.minecraft.core.BlockPos;
+import io.github.longshou.mcyukkuri.intent.GoTo;
+import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -54,7 +55,7 @@ public final class AgitationLife {
     private final YukkuriEntity entity;
     private Phase phase = Phase.IDLE;
     private int phaseTicks, cooldown, episodeTicks, frightCooldown;
-    private int pathFailures, lostSightTicks, stalledTicks, threatCooldown;
+    private int lostSightTicks, stalledTicks, threatCooldown;
     private int actLoopTicks;
     private long phaseStart;
     private boolean controlling, actSettled, rapistEpisode, buffet;
@@ -68,6 +69,8 @@ public final class AgitationLife {
         }
     };
     private Vec3 lastPosition;
+    /** The chase to the point behind the fleeing target: one walk through the shared GoTo, restarted when the target's stand moves on. */
+    private final GoTo.Travel hunt = new GoTo.Travel();
     private String encounterDescription = "尚无素鸡立记录";
 
     public AgitationLife(YukkuriEntity entity) { this.entity = entity; }
@@ -344,7 +347,8 @@ public final class AgitationLife {
         var previousTarget=target==null?null:target.getUUID();
         phase = next;
         if (next == Phase.ALICE_APPROACH) pin = null;
-        phaseTicks = pathFailures = lostSightTicks = stalledTicks = 0;
+        hunt.stop();
+        phaseTicks = lostSightTicks = stalledTicks = 0;
         phaseStart = entity.level().getGameTime();
         lastPosition = entity.position();
         if (next == Phase.ALICE_WATCH || next == Phase.ALICE_APPROACH || next == Phase.ALICE_ACT) rapistEpisode = true;
@@ -490,6 +494,7 @@ public final class AgitationLife {
         var candidate = new Pin(entity, target, MAX_ACT_LOOP + SukkiriTimeline.PEAK_END);
         if (candidate.withinReach(entity) && (pin == null || pin.changed(entity))) {
             pin = candidate;
+            hunt.stop();
             if (!entity.motor().run(motorOwner, pin)) {
                 var refusal = entity.motor().refusal();
                 pin.refused(entity, refusal != null ? refusal : new Outcome.Interrupted(entity.motor().startRefusal().reason()));
@@ -498,11 +503,15 @@ public final class AgitationLife {
         }
         if (entity.hasLineOfSight(target)) {
             lostSightTicks = 0;
-            if (phaseTicks % 10 == 1 && !entity.life().navigate(BlockPos.containing(rear), 1.7, false)) {
-                entity.getNavigation().stop();
-                if (++pathFailures >= 3) { giveUpHunt("追击路径失败，未接触"); enter(Phase.RECOVER); }
-            } else if (phaseTicks % 10 == 1) pathFailures = 0;
+            var walk = hunt.tick("hunt_rear", entity, rear, 1.7, entity.level().getGameTime() + APPROACH_LIMIT - phaseTicks,
+                    () -> candidate.withinReach(entity), target);
+            if (walk != IntentRunner.Result.RUNNING && walk != IntentRunner.Result.DONE) {
+                giveUpHunt("追击路径失败，未接触");
+                enter(Phase.RECOVER);
+                return;
+            }
         } else {
+            hunt.stop();
             entity.getNavigation().stop();
             if (++lostSightTicks >= 60) { giveUpHunt("追击中失去视线，未接触"); enter(Phase.RECOVER); }
             return;
@@ -604,8 +613,8 @@ public final class AgitationLife {
     private void giveUpHunt(String reason) {
         encounterDescription = reason;
         GameplayLog.limited(entity,"agitation","pursuit.stopped",1200,
-                "pursuit stopped target={} reason={} phase={} ticks={} pathFailures={} lostSightTicks={} stalledTicks={} pentUp={}",
-                target==null?null:target.getUUID(),reason,phase,phaseTicks,pathFailures,lostSightTicks,stalledTicks,entity.family().pentUp());
+                "pursuit stopped target={} reason={} phase={} ticks={} lostSightTicks={} stalledTicks={} pentUp={}",
+                target==null?null:target.getUUID(),reason,phase,phaseTicks,lostSightTicks,stalledTicks,entity.family().pentUp());
     }
 
     /** Victim-side entry: pinned face-forward by the hunter (1.12 相互れいぽうキャッチ). */
@@ -698,7 +707,7 @@ public final class AgitationLife {
         cooldown = Math.clamp(tag.getInt("Cooldown"), 0, ALICE_COOLDOWN);
         episodeTicks = Math.clamp(tag.getInt("EpisodeTicks"), 0, EPISODE_LIMIT);
         frightCooldown = Math.clamp(tag.getInt("FrightCooldown"), 0, FRIGHT_COOLDOWN);
-        pathFailures = lostSightTicks = stalledTicks = 0;
+        lostSightTicks = stalledTicks = 0;
         phaseStart = entity.level().getGameTime() - phaseTicks();
         if (active()) { rapistEpisode = alicePhase() || phase == Phase.ALICE_ACT; cooldown = Math.max(cooldown, rapistEpisode ? ALICE_COOLDOWN : HEAT_COOLDOWN); }
     }
