@@ -1060,6 +1060,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
 
     private void warnTrespasser(List<Desire> out, BlockPos pad) {
         if (pad == null || !animal.onGround() || animal.getY() < pad.getY() - 3 || !inTerritory(pad, animal.position())) return;
+        if (warnedIntruder != null && !territoryIntruder(pad, warnedIntruder)) warnedIntruder = null;
         var area = new AABB(pad).inflate(ThreatPass.ZONE_RADIUS, 0, ThreatPass.ZONE_RADIUS);
         var canopy = new AABB(area.minX, pad.getY() - 3, area.minZ, area.maxX, level().getMaxBuildHeight(), area.maxZ);
         LivingEntity target = level().getEntitiesOfClass(YukkuriEntity.class, canopy, other -> other != warnedIntruder
@@ -1352,10 +1353,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     }
     /**
      * Prowl: one slow walk to a nearby spot and a short look around there; the idle pass then chooses again, so a return home, a
-     * patrol flight, a visit to a grounded young or another prowl leg all still get their turn. On the way it looks for remains and prey
-     * the way the idle pass does ({@link #chooseCarrion}, {@link #chooseFeeding}: the hunt still needs its stamina line) and hands over
-     * to what it finds; it ends early when it is fed, when it must lie down (the life sleep takes it), or when the ground in front of it
-     * is blocked (the next prowl picks another spot).
+     * patrol flight, a visit to a grounded young or another prowl leg all still get their turn. It ends early when it is fed, when it
+     * must lie down (the life sleep takes it), or when the ground in front of it is blocked (the next prowl picks another spot).
      */
     private void prowl() {
         if (!hungry() || !dryLanded() || spent() && animal.life().wantsRest()) { stop(); return; }
