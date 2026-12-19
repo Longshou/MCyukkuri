@@ -42,6 +42,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.function.DoubleSupplier;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
@@ -59,9 +60,8 @@ import net.minecraft.world.phys.Vec3;
  * near brim and seats it after reaching her own seat.
  * Sleeping young, those in the water, those without a seat and those her load rule keeps off the hull stay behind; a failed
  * fetch ends this setting out. She gathers
- * responsive young at the bank first; a child she cannot account for is the body's own business ({@code count_young}, {@link Count},
- * which takes the body from the departure while the gap lasts), and every child she goes without is written to her headcount when she
- * sets out.
+ * responsive young at the bank first, then counts her family (before the hat goes down and again once she is aboard): a child she
+ * cannot account for is dealt with by {@link Count}, and every child she goes without is written to her headcount when she sets out.
  * The hat is set down at a dry stand with her own hop reach to its brim, and she approaches a wandering child on foot before lifting it.
  */
 final class SetOut implements Intent, FamilyRendezvous {
@@ -71,6 +71,8 @@ final class SetOut implements Intent, FamilyRendezvous {
     private static final int GATHER_RINGS = 3;
     /** The longest stretch (blocks) she walks toward a far shore before she waits for her young. */
     private static final double STRIDE = 6;
+    /** The most missing children one setting out deals with (a count deals with one; the next count looks for another). */
+    private static final int MAX_COUNTS = 3;
     /** How far under her limit a read of the hull with the last child counts as near it (a ratio). */
     private static final double NEAR = .10;
 
@@ -100,17 +102,20 @@ final class SetOut implements Intent, FamilyRendezvous {
     private final Map<UUID, String> attempts = new LinkedHashMap<>();
     /** Told the young her hull newly left ashore (the account of every child she leaves is her headcount's own). */
     private final Consumer<Map<UUID, String>> left;
-    /** The gather call is over. */
-    private boolean gatherDone;
-    /** She reached the point of her count (gathered at the bank, or aboard) and holds still for a gap in it. */
-    private boolean awaitingCount;
+    /** The pressure of her day against waiting for a child (the caller's own reading). */
+    private final DoubleSupplier pressure;
+    /** The gather call is over; the two counts of this setting out (on the bank before the hat goes down, aboard once it lies steady) are
+     *  done; a {@link Count} sub-intent is running now; how many missing children she dealt with (each count deals with one). */
+    private boolean gatherDone, countedAshore, countedAboard, counting;
+    private int counts;
     /** End of the one bounded wait for a young getting ready to convoy, or zero before she first sees one. */
     private long convoyUntil;
 
-    SetOut(YukkuriEntity owner, Consumer<Map<UUID, String>> left) {
+    SetOut(YukkuriEntity owner, Consumer<Map<UUID, String>> left, DoubleSupplier pressure) {
         this.owner = owner;
         this.started = owner.level().getGameTime();
         this.left = left;
+        this.pressure = pressure;
     }
 
     @Override public String id() { return "set_out"; }
@@ -135,13 +140,11 @@ final class SetOut implements Intent, FamilyRendezvous {
         return edge == null ? null : Waters.boardingStand(edge, child);
     }
 
-    /** Her departure waits for the body to deal with a gap in her count ({@code count_young}). */
-    boolean awaitingCount() { return awaitingCount && owner.family().headcount().departureDue(); }
-
     @Override public boolean satisfied() {
         var hat = AquaticLife.hat(owner);
         if (!AquaticLife.afloat(hat) || !hat.settled(owner) || AquaticLife.carried(owner) != null
-                || owner.family().headcount().seekingAny() || owner.family().headcount().departureDue()) return false;
+                || !countedAboard || counting || owner.family().headcount().seekingAny()) return false;
+        if (counts < MAX_COUNTS && owner.family().headcount().departureDue()) return false;
         var awaited = awaitedYoung(hat);
         return awaited.stream().allMatch(y -> hat.settled(y) || staying(y) != null)
                 && awaited.stream().noneMatch(y -> expecting(y, hat));
@@ -260,21 +263,24 @@ final class SetOut implements Intent, FamilyRendezvous {
      *  asleep, in the water, without a seat or that did not come is left, and what it does next is its own evidence. */
     private static boolean returns(String reason) { return "hull_full".equals(reason) || "ferry_stay".equals(reason); }
 
-    /** Before she goes on: a gap in her count is the body's own urgent business ({@code count_young} offers it and takes the body from
-     *  the departure), so the departure only holds still for it; a child she must tell to stay on this bank is told first. */
-    private List<Supplier<Step>> countFirst() {
+    /** One count of her family: the missing child, if she can tell, is dealt with by her count intent before she goes on. */
+    private List<Supplier<Step>> checkpoint() {
         var headcount = owner.family().headcount();
         headcount.look();
         headcount.meet();
-        awaitingCount = headcount.departureDue();
-        if (awaitingCount) return List.of(() -> new Step.Wait(() -> !headcount.departureDue(), 40, null));
-        if (AquaticLife.ashore(owner)) {
+        var due = counts < MAX_COUNTS ? headcount.atDeparture() : null;
+        if (due == null && AquaticLife.ashore(owner)) {
             for (var child : headcount.perceivedNow()) {
                 if (!headcount.stayingHere(child.getUUID()) && stayForFerry(child, headcount))
                     return List.of(() -> ferryOrder(child, headcount));
             }
         }
-        return null;
+        if (due == null) return null;
+        counts++;
+        return List.of(() -> {
+            counting = true;
+            return new Step.Sub(new Count(owner, due.child(), due.basis(), pressure, () -> counting = false));
+        });
     }
 
     /** Take a single speaking turn, then count again before lifting anyone or giving the next order. */
@@ -401,10 +407,11 @@ final class SetOut implements Intent, FamilyRendezvous {
                         .map(y -> y.getUUID() + "@" + GameplayLog.at(y.position())).toList());
             }
             // The count: with the gather over, before the hat goes down. The child she cannot account for is dealt with here, once.
-            if (edge != null) {
-                var count = countFirst();
+            if (edge != null && !countedAshore) {
+                var count = checkpoint();
                 if (count != null) return count;
                 if (owner.family().headcount().seekingAny()) return null;
+                countedAshore = true;
             }
             return place(owner);
         }
@@ -416,19 +423,23 @@ final class SetOut implements Intent, FamilyRendezvous {
         }
         // A hull the landing left moored at this bank is still the hull she is about to sit in: the children who stay with the
         // food are told where they stand, before she steps aboard (from the brim she is no longer ashore to read it).
-        if (AquaticLife.ashore(owner)) {
-            var count = countFirst();
+        if (AquaticLife.ashore(owner) && !countedAshore) {
+            var count = checkpoint();
             if (count != null) return count;
             if (owner.family().headcount().seekingAny()) return null;
+            countedAshore = true;
         }
         var dependent = dependentAshore(hat);
         if (!dependent.isEmpty()) return load(hat, dependent);
         if (!hat.settled(owner)) return Ferry.hopAboard(owner, hat, beckoning);
         // The count aboard, once the hull lies steady: the child she did not see go is noticed here too.
-        var counted = countFirst();
-        if (counted != null) return counted;
-        if (owner.family().headcount().seekingAny()) return null;
-        if (satisfied()) return List.of(() -> new Step.Wait(() -> true, 1, null));
+        if (!countedAboard) {
+            var count = checkpoint();
+            if (count != null) return count;
+            if (owner.family().headcount().seekingAny()) return null;
+            countedAboard = true;
+            if (satisfied()) return List.of(() -> new Step.Wait(() -> true, 1, null));
+        }
         long now = owner.level().getGameTime();
         if (boardWaitUntil == 0) boardWaitUntil = now + WAIT_YOUNG;
         if (now < boardWaitUntil) {
@@ -452,7 +463,7 @@ final class SetOut implements Intent, FamilyRendezvous {
             }
         }
         // The boarding wait elapsed: if a remembered nearby child dropped out of sight, count it once before setting out.
-        var count = countFirst();
+        var count = checkpoint();
         if (count != null) return count;
         if (owner.family().headcount().seekingAny()) return null;
         // The look can reveal a dependent that could never take the hop on its own.

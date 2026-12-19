@@ -39,19 +39,24 @@ final class Count implements Intent {
     private final UUID target;
     private final Headcount.Basis basis;
     private final DoubleSupplier pressure;
+    private final Runnable onEnd;
     private final long started;
     private Stage stage;
     private long walkingTo, walkedRegion;
 
     Count(YukkuriEntity owner, UUID target, Headcount.Basis basis, DoubleSupplier pressure) {
+        this(owner, target, basis, pressure, () -> {});
+    }
+
+    Count(YukkuriEntity owner, UUID target, Headcount.Basis basis, DoubleSupplier pressure, Runnable onEnd) {
         this.owner = owner;
         this.target = target;
         this.basis = basis;
         this.pressure = pressure;
+        this.onEnd = onEnd;
         started = owner.level().getGameTime();
         // the child she has already decided to go to is not looked for round the corner again
         stage = basis == Headcount.Basis.SEEK ? Stage.DECIDE : Stage.LOOK;
-        if (basis == Headcount.Basis.DEPARTURE) headcount().logTally();
     }
 
     @Override public String id() { return "count_young"; }
@@ -70,6 +75,7 @@ final class Count implements Intent {
             headcount().checked(target, walkingTo);
             giveUp();
         }
+        onEnd.run();
     }
 
     private Headcount headcount() { return owner.family().headcount(); }
