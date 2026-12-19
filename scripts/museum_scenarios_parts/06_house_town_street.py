@@ -12,7 +12,9 @@ add('house_empty', 'house', '空屋住人一天后，家油搬进来', '空屋�
     reads=[('读家油现状', 'yukkuri household status')])
 add('house_pair', 'house', '一对家油挑墙角叼絮筑窝', '一对家油挑墙角叼絮筑窝', '从夜晚开始，屋内已有真实人类活动留下的絮尘和食屑：家油挑墙角、叼絮铺窝、储食；按“正午”对照白天躲窝休息',
     '数分钟（可倍速）', [*house_pair(), HOUSE_ACTIVITY], env={'time': 'night'}, vantage=(0, 5, 180, 15, 0),
-    reads=[('读家油现状', 'yukkuri household status')])
+    reads=[('读家油现状', 'yukkuri household status')],
+    smoke=dict(ticks=6000, expect=[r'\[house\][^\n]* corner chosen site=', r'\[house\][^\n]* deposit home='],
+               forbid=[r'\[body\][^\n]* invariant']))
 
 HNEST = 'mcyukkuri:house_dust_nest{Materials:6,Food:8,Arrivals:2,Entrance:"south"%s}'
 add('house_eggs', 'house', '窝脏了，家油把卵叼去新窝', '窝脏了，家油把卵叼去新窝', '先建立真实卵生胎次，再让原窝变脏（Dirt 8）；东侧有一个干净新窝，家油逐只叼卵搬过去照看',
@@ -24,7 +26,9 @@ add('house_eggs', 'house', '窝脏了，家油把卵叼去新窝', '窝脏了，
         ('读迁卵与亲代住所', 'yukkuri status @e[type=#mcylab:yukkuri,distance=..18] raw'),
         ('读原窝卵与迁卵记录', 'data get block ~-5 ~ ~-2'),
         ('读新窝卵与接收记录', 'data get block ~5 ~ ~-2')],
-    late=['execute if data block ~-5 ~ ~-2 EggSlots[{Present:1b}] run data merge block ~-5 ~ ~-2 {Dirt:8}'])
+    late=['execute if data block ~-5 ~ ~-2 EggSlots[{Present:1b}] run data merge block ~-5 ~ ~-2 {Dirt:8}'],
+    smoke=dict(ticks=9000, expect=[r'\[house\][^\n]* egg relocation begin ', r'\[house\][^\n]* egg deposited '],
+               forbid=[r'\[body\][^\n]* invariant']))
 
 _water_pet = _uuid_text('pet_water', 'water_pet')
 add('pet_water', 'house', '宠物渴了求水，玩家用水桶加满饮水器', '宠物渴了求水，玩家用水桶加满饮水器',

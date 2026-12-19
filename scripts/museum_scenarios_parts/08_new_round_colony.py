@@ -40,7 +40,8 @@ add('house_health', 'body', '家油赤油、子油、成体有多脆', '家油�
         yk('reimu', 6, 0, 'ordinary', label='普通成体', **pair_ready())],
     env=DAY, vantage=(0, 10), note=NEW,
     reads=[(title, f'yukkuri status {sel(name)}') for title, name in (
-        ('读家油赤油', 'house_baby'), ('读家油子油', 'house_child'), ('读家油成体', 'house_adult'), ('读普通成体', 'ordinary'))])
+        ('读家油赤油', 'house_baby'), ('读家油子油', 'house_child'), ('读家油成体', 'house_adult'), ('读普通成体', 'ordinary'))],
+    smoke=dict(ticks=600, expect=[], forbid=[r'\[body\][^\n]* invariant']))
 
 _parts = (('头顶','top'),('正面','front'),('背面','back'),('侧面','side'),('底面','bottom'))
 _wound_shapes = (('scratch','scratch','擦伤'),('tear','tear','刀割'),('dent','dent','钝击'),
@@ -1020,7 +1021,9 @@ add('hat_damage', 'headwear', '头饰破了，安心时自己长好', '头饰破
         yk('reimu', 1, 0, 'torn', yaw=180, label='撕裂', extra=hat(2, 6000), **pair_ready()),
         yk('reimu', 4, 0, 'stuck', yaw=180, label='不安', extra=hat(2), **pair_ready()),
         set_status('stuck', 'mood.unease', 70)],
-    env=DAY, note=NEW, vantage=(0, 8), reads=[('读撕裂头饰', f'yukkuri status {sel("torn")} raw')])
+    env=DAY, note=NEW, vantage=(0, 8), reads=[('读撕裂头饰', f'yukkuri status {sel("torn")} raw')],
+    smoke=dict(ticks=9000, expect=[r'\[headwear\][^\n]* accessory mended damage=1 -> 0 ', r'\[headwear\][^\n]* accessory mended damage=2 -> 1 '],
+               forbid=[r'\[body\][^\n]* invariant']))
 
 add('hat_shatter', 'headwear', '头饰碎成几块，自己舔回拼好', '头饰碎成几块，自己舔回拼好',
     '2 秒后灵梦的头饰碎成 2–3 块落在身边（哭）：它自己走过去一块块舔起，凑齐后头上是拼起来的碎饰，约 5 分钟长合成撕裂的头饰，再慢慢修好。你也可以捡碎片右键还给它',
@@ -1131,7 +1134,9 @@ add('myon_stick', 'species', '妖梦捡木棍或折树枝当剑', '妖梦捡木�
         yk('myon', -4, 0, 'm1', yaw=180, lead=True, extra=MYON % ('miyo', '0b'), **pair_ready()), item('minecraft:stick', 1, -4, 0, name='stick'),
         yk('myon', 4, 0, 'm2', yaw=180, extra=MYON % ('kinbao', '0b'), **pair_ready()),
         box(6, 0, 1, 6, 3, 1, 'minecraft:oak_log'), box(5, 3, 0, 7, 4, 2, 'minecraft:oak_leaves[persistent=true]', 'keep')],
-    env=DAY, spot='race', note=NEW, vantage=(0, 10), reads=[('读折枝妖梦', f'yukkuri status {sel("m2")} raw')])
+    env=DAY, spot='race', note=NEW, vantage=(0, 10), reads=[('读折枝妖梦', f'yukkuri status {sel("m2")} raw')],
+    smoke=dict(ticks=1800, expect=[r'\[myon\][^\n]* kanroken acquired[\s\S]*\[myon\][^\n]* kanroken acquired', r'\[myon\][^\n]* twig pull '],
+               forbid=[r'\[body\][^\n]* invariant']))
 
 add('rare_forms', 'species', '稀有形态：长尾橙、红眼妖梦等', '稀有形态：长尾橙、红眼妖梦等',
     '从左到右：普通橙、长尾橙、圆尾橙；普通妖梦、红眼妖梦；普通魔理沙、暖桌魔理沙。长尾、圆尾只是外观；红眼妖梦被聚落成员看见是凶兆；暖桌魔理沙的冬夏见右边两个场景',
@@ -1157,7 +1162,8 @@ def kotatsu(sid, title, hint, biome, watch, roofed=False):
         lines += [home('kotatsu', -4, 5), home('plain', 6, 5)]
     season = '夏' if roofed else '冬'   # the summer kotatsu sleeps under its shed
     add(sid, 'species', title, hint, watch, '约 1–3 分钟', lines, env=DAY, spot='kotatsu', note=NEW, vantage=(0, 12),
-        reads=[(f'读暖桌（{season}）', f'yukkuri status {sel("kotatsu")} raw'), (f'读对照（{season}）', f'yukkuri status {sel("plain")} raw')])
+        reads=[(f'读暖桌（{season}）', f'yukkuri status {sel("kotatsu")} raw'), (f'读对照（{season}）', f'yukkuri status {sel("plain")} raw')],
+        smoke=dict(ticks=2400, expect=[], forbid=[r'\[body\][^\n]* invariant']))
 
 
 kotatsu('kotatsu_winter', '暖桌魔理沙在雪原不怕冷', '暖桌魔理沙在雪原不怕冷', 'minecraft:snowy_plains',
