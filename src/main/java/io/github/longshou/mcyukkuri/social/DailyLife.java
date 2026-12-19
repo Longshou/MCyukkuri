@@ -40,6 +40,7 @@ import io.github.longshou.mcyukkuri.motor.action.Hop;
 import io.github.longshou.mcyukkuri.motor.geom.ContactStandSearch;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
+import io.github.longshou.mcyukkuri.perception.Sight;
 import io.github.longshou.mcyukkuri.play.PlayWant;
 import io.github.longshou.mcyukkuri.settlement.SettlementSeasons;
 import java.util.ArrayList;
@@ -160,13 +161,6 @@ public final class DailyLife {
     private int seatedAskTicks;
     /** How long an owner's show-rump to a seated body waits for its domain to start the dance. */
     private static final int SEATED_ASK_TICKS = 100;
-    /** An absence shorter than this (30 s, project design) is a step out of the door, not a homecoming. */
-    private static final int WELCOME_ABSENCE = 600;
-    /** A homecoming is noticed this long after the member was seen returning (30 s, project design): time for it to set its load down. */
-    private static final int WELCOME_WINDOW = 600;
-    /** Observer's own memory of when each family member was last seen at home, observed returns, retry backoff and answered homecomings; transient. */
-    private final Map<UUID, Long> seenHome = new HashMap<>();
-    private final Map<UUID, Long> observedArrivals = new HashMap<>();
 
     public DailyLife(YukkuriEntity entity) { this.entity = entity; }
     public int affectionNeed() { return affection; }
@@ -220,8 +214,6 @@ public final class DailyLife {
         invitations.replaceAll((id, ticks) -> ticks - 1);
         if (seatedAsk != null && --seatedAskTicks <= 0) seatedAsk = null;
         invitations.values().removeIf(ticks -> ticks <= 0);
-        long now = level().getGameTime();
-        if (now % 20 == 0 && !entity.life().isSleeping()) observeHomecomings(now);
         if (++clock >= 200) {
             clock = 0;
             if (!entity.life().isSleeping()) {
@@ -237,25 +229,6 @@ public final class DailyLife {
         if (active() && session.playerInvited && !valid()) stop();
     }
 
-    /** First-hand observer tracking of comfort-family homecomings (never reads another body's private return stamp). */
-    private void observeHomecomings(long now) {
-        observedArrivals.values().removeIf(at -> now - at > WELCOME_WINDOW);
-        var family = entity.family();
-        if (!family.atHome()) { seenHome.clear(); return; }
-        for (var peer : level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(NUZZLE_SIGHT),
-                p -> p != entity && p.isAlive() && Bonds.comfortFamily(entity, p)
-                        && p.family().atHome() && family.sharesHome(p) && Senses.sees(entity, p))) {
-            UUID id = peer.getUUID();
-            Long prev = seenHome.get(id);
-            boolean wasAway = prev != null && now - prev >= WELCOME_ABSENCE;
-            if (wasAway && now - family.cameHomeAt() > WELCOME_WINDOW && !observedArrivals.containsKey(id)
-                    && !peer.expedition().treasureHomecoming()) {
-                observedArrivals.put(id, now);
-                entity.drive().urgent();
-            }
-            seenHome.put(id, now);
-        }
-    }
     private static boolean available(YukkuriEntity e) { return available(e, false, false); }
     private static boolean available(YukkuriEntity e, boolean continuing, boolean exercise) {
         return !WildEvents.reserved(e) && e.isAlive() && !e.isRemoved() && !e.inert()
@@ -521,20 +494,13 @@ public final class DailyLife {
                     Tier.ORDINARY, () -> peerFacts(id), () -> "invited=" + invite.kind));
         }
         if (cooldown > 0) return out;
-        long now = level().getGameTime();
         var family = entity.family();
         boolean plainAvailable = available(entity, false, false);
         // 1. Observed homecoming of a comfort-family member (first-hand observer memory, no remote return stamp).
-        if (plainAvailable && entity.life().activity().equals(Behaviors.IDLE) && family.atHome()
-                && now - family.cameHomeAt() > WELCOME_WINDOW && !treasureArriving()) {
-            for (var entry : observedArrivals.entrySet()) {
-                UUID peerId = entry.getKey();
-                long arrivedAt = entry.getValue();
-                if (now - arrivedAt > WELCOME_WINDOW) continue;
-                if (!(level().getEntity(peerId) instanceof YukkuriEntity peer) || !peer.isAlive() || peer.holdsExclusiveMove()
-                        || entity.distanceToSqr(peer) > NUZZLE_SIGHT * NUZZLE_SIGHT
-                        || !peer.family().atHome() || !family.sharesHome(peer)
-                        || !entity.hasLineOfSight(peer) || !unafraidOf(peer)) continue;
+        if (plainAvailable && family.atHome() && !treasureArriving()) {
+            for (var peerId : entity.component(YukkuriComponents.COMPANION_MEMORY).homecomings()) {
+                var peer = welcomePeer(peerId);
+                if (peer == null) continue;
                 boolean young = !family.adult() && Bonds.parentOf(peer, entity);
                 double score = young ? 68 : 44 + 0.16 * entity.life().personality().attachment();
                 out.add(Desire.offer(DOMAIN, "welcome", peerId, score, 0, Tier.ORDINARY,
@@ -632,13 +598,19 @@ public final class DailyLife {
         };
     }
 
+    private YukkuriEntity welcomePeer(UUID peerId) {
+        if (!(level().getEntity(peerId) instanceof YukkuriEntity peer) || !peer.isAlive()
+                || entity.distanceToSqr(peer) > NUZZLE_SIGHT * NUZZLE_SIGHT || Senses.sight(entity, peer, null) != Sight.Line.CLEAR
+                || !unafraidOf(peer) || !Bonds.comfortFamily(entity, peer) || !peer.family().atHome()
+                || !entity.family().sharesHome(peer) || peer.holdsExclusiveMove()) return null;
+        return peer;
+    }
+
     private boolean beginWelcome(UUID peerId) {
-        long now = level().getGameTime();
-        Long arrivedAt = observedArrivals.get(peerId);
-        if (arrivedAt == null || now - arrivedAt > WELCOME_WINDOW
-                || !(level().getEntity(peerId) instanceof YukkuriEntity peer) || !peer.isAlive()
-                || !entity.hasLineOfSight(peer) || !unafraidOf(peer)) return false;
-        observedArrivals.remove(peerId);
+        var peer = welcomePeer(peerId);
+        if (peer == null) return false;
+        long arrivedAt = entity.component(YukkuriComponents.COMPANION_MEMORY).takeHomecoming(peerId);
+        if (arrivedAt < 0) return false;
         boolean young = !entity.family().adult() && Bonds.parentOf(peer, entity);
         float chance = young ? 1 : entity.life().personality().companionshipProbability();
         if (!young && entity.getRandom().nextFloat() >= chance) {
@@ -648,7 +620,7 @@ public final class DailyLife {
         }
         if (!begin(Kind.NUZZLE, peer, true, false)) return false;
         GameplayLog.event(entity, "family", "welcome home started member={} cameHomeAgo={} distance={} young={}", peerId,
-                now - arrivedAt, Math.round(entity.distanceTo(peer) * 10) / 10.0, young);
+                level().getGameTime() - arrivedAt, Math.round(entity.distanceTo(peer) * 10) / 10.0, young);
         return true;
     }
 

@@ -176,6 +176,44 @@ class PerceptionMathTest {
         assertTrue(VigilanceMath.idleInterval(50, 0) > 0);
     }
 
+    @Test void welcomeNeedsTwoHomeSightingsSeparatedByARealAbsence() {
+        var home = new CompanionMath.Homecoming();
+        assertFalse(home.see(900, true));
+        assertFalse(home.see(1499, true));
+        assertEquals(-1, home.arrivedAt(1500));
+        assertTrue(home.see(2099, true));
+        assertFalse(home.see(2104, true));
+        assertEquals(2099, home.arrivedAt(2104));
+        assertEquals(2099, home.arrivedAt(2699));
+        assertEquals(-1, home.arrivedAt(2700));
+    }
+
+    @Test void onlyTheObserverTakingTheWelcomeSpendsItOnce() {
+        var young = new CompanionMath.Homecoming();
+        var mate = new CompanionMath.Homecoming();
+        for (var observer : new CompanionMath.Homecoming[] {young, mate}) {
+            assertFalse(observer.see(100, true));
+            assertTrue(observer.see(700, true));
+            assertEquals(700, observer.arrivedAt(700));
+            assertEquals(700, observer.arrivedAt(700));
+        }
+        assertEquals(700, young.take(705));
+        assertFalse(young.see(710, true));
+        assertEquals(-1, young.take(710));
+        assertEquals(700, mate.take(710));
+        assertTrue(young.see(1310, true));
+    }
+
+    @Test void leavingHomeAndSpecialReturnsDoNotCreateDelayedWelcomes() {
+        var home = new CompanionMath.Homecoming();
+        home.see(100, true);
+        home.observerLeft();
+        assertFalse(home.see(900, true));
+        assertFalse(home.see(1500, false));
+        assertFalse(home.see(1505, true));
+        assertEquals(-1, home.arrivedAt(1505));
+    }
+
     @Test void companionRetentionIsAnIntervalShiftedByIntelligenceAndAttachment() {
         // base 200..440 ticks, attachment shift 0.75..1.25, relation multiplier 1.25 (CHILD/MATE).
         assertEquals(Math.round(200 * .75 * 1.25), CompanionMath.retentionTicks(20, 20));

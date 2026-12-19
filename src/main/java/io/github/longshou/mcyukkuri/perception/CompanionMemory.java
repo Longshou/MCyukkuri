@@ -4,9 +4,11 @@ import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
+import io.github.longshou.mcyukkuri.perception.CompanionMath.Homecoming;
 import io.github.longshou.mcyukkuri.perception.CompanionMath.Landing;
 import io.github.longshou.mcyukkuri.perception.CompanionMath.Mode;
 import io.github.longshou.mcyukkuri.perception.CompanionMath.Observation;
+import io.github.longshou.mcyukkuri.social.Bonds;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -21,10 +23,13 @@ import net.minecraft.world.phys.Vec3;
 
 /** One observer's latest located evidence. Recognition survives an empty scan, current sight never survives reload. */
 public final class CompanionMemory {
-    public record Entry(UUID id, boolean dependent, boolean maternal, String dimension, Vec3 lastPos, long lastTick,
+    public enum Relation { DEPENDENT, CHILD, PARENT_OR_MATE }
+    public record Entry(UUID id, Relation relation, boolean maternal, String dimension, Vec3 lastPos, long lastTick,
                         Observation observation, long cry, long coldUntil, UUID convoy, long announced,
-                        long edgeCall, long newbornCare) {
+                        long edgeCall, long newbornCare, Homecoming homecoming) {
         public long age(long now) { return now - lastTick; }
+        public boolean dependent() { return relation == Relation.DEPENDENT; }
+        public boolean child() { return relation != Relation.PARENT_OR_MATE; }
     }
 
     private final YukkuriEntity body;
@@ -41,18 +46,34 @@ public final class CompanionMemory {
     public boolean current(UUID id) { return present.contains(id) && Senses.awake(body) && local(entry(id)); }
     public boolean vacant(UUID id) { return vacant.contains(id); }
     public List<Entry> children() {
-        return List.copyOf(entries.values());
+        return entries.values().stream().filter(Entry::child).toList();
     }
     public List<UUID> dependents() {
         return entries.values().stream().filter(Entry::dependent).map(Entry::id).toList();
+    }
+
+    /** Reading an offer never spends a witnessed return. The observer who just came home leaves the welcome to others. */
+    public List<UUID> homecomings() {
+        long now = now();
+        if (now - body.family().cameHomeAt() <= Homecoming.WINDOW) return List.of();
+        return entries.values().stream().filter(e -> local(e) && e.homecoming().arrivedAt(now) >= 0).map(Entry::id).toList();
+    }
+
+    public long takeHomecoming(UUID id) {
+        var e = entry(id);
+        return local(e) ? e.homecoming().take(now()) : -1;
+    }
+
+    private Homecoming homecoming(Entry old) {
+        return local(old) ? old.homecoming() : new Homecoming();
     }
 
     /** Giving birth establishes the dependent even if she cannot see where it lands. */
     public void born(UUID id) { born(id, now()); }
 
     private void born(UUID id, long care) {
-        entries.putIfAbsent(id, new Entry(id, true, true, null, null, -1,
-                new Observation(Mode.HEARD, 0, false, null, false, false, false, true, 0), -1, -1, null, -1, -1, care));
+        entries.putIfAbsent(id, new Entry(id, Relation.DEPENDENT, true, null, null, -1,
+                new Observation(Mode.HEARD, 0, false, null, false, false, false, true, 0), -1, -1, null, -1, -1, care, new Homecoming()));
     }
 
     public void forget(UUID id) {
@@ -69,16 +90,28 @@ public final class CompanionMemory {
 
     /** Shared by the scheduled pass and a deliberate look, including a rider looking back at the bank. */
     public void scan() {
-        if (!Senses.awake(body) || body.inert() || !body.family().adult()) return;
+        if (!Senses.awake(body) || body.inert()) return;
         present.clear();
+        boolean home = body.family().atHome(), adult = body.family().adult();
         var data = FamilyData.get((ServerLevel) body.level());
         for (var id : dependents()) if (!data.acknowledgesChild(body.getUUID(), id)) forget(id);
         // Foster parents and older siblings may have no biological children in the ledger.
         var near = body.level().getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(Senses.sightRange(body, null)),
                 y -> y != body && y.isAlive());
-        for (var other : near) sample(other, false);
+        for (var other : near) {
+            if (!adult && !Bonds.comfortFamily(body, other)) continue;
+            sample(other, false);
+            if (!home || !present.contains(other.getUUID())) continue;
+            var e = entry(other.getUUID());
+            if (!e.observation().home() || !Bonds.comfortFamily(body, other) || !body.family().sharesHome(other)
+                    || e.observation().mode() == Mode.CONTACT && !Senses.sees(body, other)) continue;
+            long now = now();
+            if (e.homecoming().see(now, now - body.family().cameHomeAt() > Homecoming.WINDOW
+                    && !other.expedition().treasureHomecoming())) body.drive().urgent();
+        }
         // Seeing the place empty defeats proximity grace, but never erases a waypoint or the child's identity.
         for (var e : entries.values()) {
+            if (!home) e.homecoming().observerLeft();
             if (present.contains(e.id()) || !local(e)) continue;
             float size = e.observation().size();
             if (Senses.inspects(body, e.lastPos().add(0, size > 0 ? size / 2 : .2, 0)))
@@ -117,12 +150,13 @@ public final class CompanionMemory {
         var old = entry(id);
         boolean cares = body.family().caresFor(other);
         boolean child = cares || body.family().careParentOf(other);
-        if (!child && old == null || !body.life().canRecognize(other)) return;
+        boolean companion = child || Bonds.mutualMates(body, other) || Bonds.parentOf(other, body);
+        if (!companion && old == null || !body.life().canRecognize(other)) return;
         boolean touching = contact(other);
         var sight = touching || released ? Sight.Line.CLEAR : Senses.sight(body, other, null);
         if (sight == Sight.Line.HIDDEN) return;
         var mode = touching ? Mode.CONTACT : sight == Sight.Line.GLASS ? Mode.GLASS : Mode.CLEAR;
-        if (!child) {
+        if (!companion) {
             body.family().headcount().forget(id);
             return;
         }
@@ -139,14 +173,15 @@ public final class CompanionMemory {
         if (!dependent && old != null && old.dependent()) body.family().headcount().forget(id);
         boolean attended = dependent && !touching && attended(other);
         var observation = new Observation(mode, Math.max(3.5, 2 * other.family().followRadius()), shore, bank,
-                dependent && other.family().atHome(), attended, other.isPassenger(), dependent && ParentCarry.needsCarry(other),
+                other.family().atHome(), attended, other.isPassenger(), dependent && ParentCarry.needsCarry(other),
                 other.growthScale() * other.getScale());
         present.add(id);
         vacant.remove(id);
-        entries.put(id, new Entry(id, dependent, body.getUUID().equals(other.family().mother()), dimension(), other.position(), now(),
+        var relation = dependent ? Relation.DEPENDENT : child ? Relation.CHILD : Relation.PARENT_OR_MATE;
+        entries.put(id, new Entry(id, relation, body.getUUID().equals(other.family().mother()), dimension(), other.position(), now(),
                 observation, -1, old == null ? -1 : old.coldUntil(), touching || old == null ? null : old.convoy(),
                 old == null ? -1 : old.announced(), touching || !local(old) ? -1 : old.edgeCall(),
-                dependent && other.childhood().needsNewbornCare() ? now() : -1));
+                dependent && other.childhood().needsNewbornCare() ? now() : -1, homecoming(old)));
     }
 
     private boolean attended(YukkuriEntity child) {
@@ -169,11 +204,11 @@ public final class CompanionMemory {
         var heard = old == null ? Observation.sound() : old.observation().heard();
         boolean sound = !local(old) || heard.replaces(now, old.observation(), old.lastTick());
         if (sound) vacant.remove(id);
-        entries.put(id, new Entry(id, old == null || old.dependent(), body.getUUID().equals(child.family().mother()), dimension(),
+        entries.put(id, new Entry(id, old == null ? Relation.DEPENDENT : old.relation(), body.getUUID().equals(child.family().mother()), dimension(),
                 sound ? child.position() : old.lastPos(), now, sound ? heard : old.observation(),
                 cue == Cue.LOST_CRY && sound ? now : -1, cue == Cue.COLD_CRY ? child.speechEnd() : old == null ? -1 : old.coldUntil(),
                 hull != null ? hull : old == null ? null : old.convoy(), hull != null ? now : old == null ? -1 : old.announced(),
-                cue == Cue.TETHER_CALL ? now : local(old) ? old.edgeCall() : -1, old == null ? -1 : old.newbornCare()));
+                cue == Cue.TETHER_CALL ? now : local(old) ? old.edgeCall() : -1, old == null ? -1 : old.newbornCare(), homecoming(old)));
     }
 
     public void save(CompoundTag tag) {
@@ -235,9 +270,9 @@ public final class CompanionMemory {
                     t.contains("BankX") ? new Landing(t.getDouble("BankX"), t.getDouble("BankY"), t.getDouble("BankZ")) : null,
                     t.getBoolean("Home"), t.getBoolean("Attended"), t.getBoolean("Riding"),
                     t.getBoolean("Carry"), t.getFloat("Size"));
-            entries.put(id, new Entry(id, true, t.getBoolean("Maternal"), t.getString("Dimension"),
+            entries.put(id, new Entry(id, Relation.DEPENDENT, t.getBoolean("Maternal"), t.getString("Dimension"),
                     new Vec3(t.getDouble("X"), t.getDouble("Y"), t.getDouble("Z")), t.getLong("Tick"), a, t.getLong("Cry"),
-                    -1, t.hasUUID("Convoy") ? t.getUUID("Convoy") : null, t.getLong("Announced"), -1, care));
+                    -1, t.hasUUID("Convoy") ? t.getUUID("Convoy") : null, t.getLong("Announced"), -1, care, new Homecoming()));
             if (t.getBoolean("Vacant")) vacant.add(id);
         }
     }

@@ -1,10 +1,34 @@
 package io.github.longshou.mcyukkuri.perception;
 
-/** What a parent can infer from a child's last observation. */
+/** What an observer can infer from the evidence of a companion. */
 public final class CompanionMath {
     private CompanionMath() {}
 
     public enum Mode { HEARD, GLASS, CLEAR, CONTACT }
+
+    /** A shared-home sighting survives intervening sounds and sightings elsewhere. Only a new absence can renew a welcome. */
+    static final class Homecoming {
+        private static final int ABSENCE = 600;
+        static final int WINDOW = 600;
+        private long seen = -1, arrival = -1;
+
+        void observerLeft() { seen = -1; }
+
+        boolean see(long now, boolean welcome) {
+            boolean returned = seen >= 0 && now - seen >= ABSENCE && welcome && arrivedAt(now) < 0;
+            seen = now;
+            if (returned) arrival = now;
+            return returned;
+        }
+
+        long arrivedAt(long now) { return arrival >= 0 && now - arrival <= WINDOW ? arrival : -1; }
+
+        long take(long now) {
+            long at = arrivedAt(now);
+            arrival = -1;
+            return at;
+        }
+    }
 
     /** Keep the actual landing point as the child walks. Each step must not move the bank with it. */
     public record Landing(double x, double y, double z) {
