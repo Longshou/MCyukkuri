@@ -523,9 +523,10 @@ public final class Cannibalism extends DriveGoal {
         if (committed != null) return List.of(committed);
         var out = new ArrayList<Desire>();
         RemainsEntity turnedDown = null;
-        if (calm()) {
-            if (scanWait == 0) turnedDown = appetite(out);
-            if (smellWait == 0) smell(out, turnedDown);
+        if (calm() && scanWait == 0) {
+            turnedDown = appetite(out);
+            // Who eats is decided first: only a body with no meal or prey on offer wants out of the smell.
+            if (smellWait == 0 && out.isEmpty()) smell(out, turnedDown);
         }
         guardWant(out);
         return out;
