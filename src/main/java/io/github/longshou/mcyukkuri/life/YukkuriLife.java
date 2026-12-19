@@ -1722,7 +1722,8 @@ public final class YukkuriLife {
                 targetBlock = null; overflowSpot = null; task = Task.SLEEP; resetSleep(); return true;
             }
             if (yieldsToComfort()) return false;
-            var spot = findOverflowSpot(overflowNest, false);
+            // Held in place on the walk to the overflow spot: it rests where it stands, as at a seat it cannot reach.
+            var spot = bedWatch.stalled(entity) ? null : findOverflowSpot(overflowNest, false);
             if (spot != null) { overflowSpot = spot; task = Task.HOME; pursuitTicks = 0; return true; }
         }
         var nestOccupancy = targetBlock == null ? null : FamilyNest.bedOccupancy(entity, targetBlock);
@@ -2126,7 +2127,7 @@ public final class YukkuriLife {
                             task = Task.NONE; targetBlock = null; overflowSpot = null; planWait = 0;
                         }
                         return;
-                    } else if (SurfaceApproach.arrived(entity, overflowSpot) || FamilyNest.crowdedOverflowSpot(entity, overflowSpot)
+                    } else if (bedWatch.stalled(entity) || SurfaceApproach.arrived(entity, overflowSpot) || FamilyNest.crowdedOverflowSpot(entity, overflowSpot)
                             || SurfaceApproach.walkResult(entity, overflowSpot, null, 1.0) == SurfaceApproach.Result.BLOCKED) {
                         stopGoal(); homeWait = 0; return;
                     } else {
