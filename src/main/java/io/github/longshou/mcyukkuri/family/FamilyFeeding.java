@@ -263,7 +263,13 @@ final class FamilyFeeding {
         foodSource=null;foodStore=null;
         clearPlant();searchTicks=0;
         boolean ration=o.entity().habitat().hasMoveFoodFor(o.target());
-        if (!ration && !canHoldCarePortion()) { o.target(null); return false; }
+        if (!ration && !canHoldCarePortion()) {
+            // The peek cannot see that the mouth is taken and the move food is not receivable by this child: leave the fact
+            // so the offer lapses for a while instead of repeating every evaluation.
+            long now=o.level().getGameTime();
+            retryUntil.put(child.getUUID(),now+RETRY_TICKS);trimRetries(now);
+            o.target(null);return false;
+        }
         if(carrying().isEmpty()&&!ration)selectFoodSource();
         if (o.entity().getVariant().isPredator() && carrying().isEmpty() && preySource==null) { o.target(null); return false; }
         if(carrying().isEmpty()&&!ration&&!sourceChosen()&&FamilyProvision.home(o.entity())!=null
