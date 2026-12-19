@@ -37,7 +37,7 @@ public final class Custody {
 
     /** Stable Use IDs. UNKNOWN has no replacement ID: retain View.rawUse when preserving old data. */
     public enum Role {
-        NONE(""), UNKNOWN(null), COMPANION("companion"), STOCK("stock"), LOST("lost"), STUD("stud"), SHOP_NURSERY("shop_nursery"),
+        NONE(""), UNKNOWN(null), COMPANION("companion"), STOCK("stock"), LOST("lost"), DATE("date"), SHOP_NURSERY("shop_nursery"),
         TRAINEE("trainee"), EXAM_ACTOR("exam_actor"), PLANT_STOCK("plant_stock");
 
         private static final Role[] ROLES = values();

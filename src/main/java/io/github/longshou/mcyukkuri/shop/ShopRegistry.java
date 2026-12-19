@@ -55,6 +55,8 @@ public final class ShopRegistry extends SavedData {
     /** A reservation: who paid, the locked price, the deposit, and when (it lapses one restock period later, ShopRestock). */
     record Deposit(UUID buyer, int price, int paid, long since) {}
     record Order(String kind, UUID customer, int price, UUID token) {}
+    /** A paid date request: the player's pet, when it was paid, and the broker's date pet once it has arrived (null before). */
+    record DateBooking(UUID player, UUID pet, long paid, UUID mate, long since, boolean parting) {}
     public static final class Entry {
         public final UUID id;
         public final String dimension;
@@ -74,6 +76,7 @@ public final class ShopRegistry extends SavedData {
         private final Map<UUID, Integer> spent = new LinkedHashMap<>();
         private final Map<UUID, Integer> refusedUntilDay = new LinkedHashMap<>();
         final Map<UUID, Order> orders = new LinkedHashMap<>();
+        final List<DateBooking> dates = new ArrayList<>();
         Entry(UUID id, String dimension, BlockPos pos, ShopKind kind) {
             this.id = id; this.dimension = dimension; this.pos = pos; this.kind = kind;
         }
@@ -518,6 +521,7 @@ public final class ShopRegistry extends SavedData {
         (refund ? shop.refunds : shop.proceeds).merge(player, amount, Integer::sum);
         setDirty();
     }
+    void dates(Entry shop, java.util.function.Consumer<List<DateBooking>> change) { change.accept(shop.dates); setDirty(); }
     void restocked(Entry shop, long next) { shop.nextRestock = next; setDirty(); }
     void order(Entry shop, UUID animal, Order order) { shop.orders.put(animal, order); setDirty(); }
     Order endOrder(Entry shop, UUID animal) {
@@ -560,6 +564,14 @@ public final class ShopRegistry extends SavedData {
                 orders.add(e);
             });
             c.put("Orders", orders);
+            var dates = new ListTag();
+            for (var d : shop.dates) {
+                var e = new CompoundTag();
+                e.putUUID("Player", d.player()); e.putUUID("Pet", d.pet()); e.putLong("Paid", d.paid()); e.putLong("Since", d.since()); e.putBoolean("Parting", d.parting());
+                if (d.mate() != null) e.putUUID("Mate", d.mate());
+                dates.add(e);
+            }
+            c.put("Dates", dates);
             if (shop.first != null) { c.put("First", NbtUtils.writeBlockPos(shop.first)); c.put("Second", NbtUtils.writeBlockPos(shop.second)); }
             if (shop.protection != null) {
                 c.put("ProtectedMin", NbtUtils.writeBlockPos(BlockPos.containing(shop.protection.minX, shop.protection.minY, shop.protection.minZ)));
@@ -625,6 +637,11 @@ public final class ShopRegistry extends SavedData {
                 var e = (CompoundTag) raw;
                 if (e.hasUUID("Animal")) shop.orders.put(e.getUUID("Animal"), new Order(e.getString("Kind"),
                         e.hasUUID("Customer") ? e.getUUID("Customer") : null, e.getInt("Price"), e.hasUUID("Token") ? e.getUUID("Token") : null));
+            }
+            for (var raw : c.getList("Dates", 10)) {
+                var e = (CompoundTag) raw;
+                if (e.hasUUID("Player") && e.hasUUID("Pet"))
+                    shop.dates.add(new DateBooking(e.getUUID("Player"), e.getUUID("Pet"), e.getLong("Paid"), e.hasUUID("Mate") ? e.getUUID("Mate") : null, e.getLong("Since"), e.getBoolean("Parting")));
             }
             shop.nextRestock = c.getLong("NextRestock");
             shop.emeraldTill = c.getLong("EmeraldTill");

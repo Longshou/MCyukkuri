@@ -1,22 +1,14 @@
 package io.github.longshou.mcyukkuri.shop;
 
-import io.github.longshou.mcyukkuri.random.ModRandom;
-
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.family.FamilyData;
-import io.github.longshou.mcyukkuri.family.FamilyLife;
-import io.github.longshou.mcyukkuri.human.Custody;
-import io.github.longshou.mcyukkuri.human.HumanCommerce;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.human.HumanWorld;
 import io.github.longshou.mcyukkuri.pet.PetPrivileges;
 import java.util.*;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleMenuProvider;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -24,64 +16,37 @@ import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.phys.Vec3;
 
-/** Matchmaker UI (the keeper NPC with its own studs, not shop staff): the matchmaking (omiai) service. Button packets never carry an animal id.
- *  Button ids: 0/1 previous/next own animal, 2 book the date, 3/4 next/previous stud.
- *  Data slots (shorts): 0 daytime, 1 stud count, 2-5 unused, 6 subject count, 7 subject index+1,
- * 8 stud index+1, 9 booking state (0 ok, 1 night, 2 not enough emeralds, 3 no animal, 4 no stud, 5 cannot mate now, 6 pet has no nest of its own, 7
- * too crowded where it lives, 8 too hungry, 9 the pet needs a silver badge), 10 fee, 11 emeralds held,
- *  12-27 four stud rows of (species+1, grade | pregnant-or-busy<<4, reserved, selected) for the page holding the selected stud,
- *  28 subject species+1, 29 reserved, 30 subject grade. */
+/** Date-request UI (the keeper NPC, not shop staff): the player pays for a date and the broker brings a date pet a game day later (see {@link ShopDates}).
+ *  Button ids: 0/1 previous/next own animal, 2 pay for the date.
+ *  Data slots (shorts): 0 subject count, 1 subject index+1, 2 booking state (0 ok, 1 already booked, 2 not enough emeralds, 3 no animal,
+ *  4 no shop behind this keeper, 5 the animal is not an adult, 9 the pet needs a silver badge), 3 fee, 4 emeralds held, 5 subject species+1, 6 subject grade. */
 public final class KeeperMenu extends AbstractContainerMenu {
-    /** Fixed wire values; reserved slots and ranges remain unchanged. */
+    /** Fixed wire values. */
     public static final class ButtonId {
         public static final int PREVIOUS_SUBJECT = 0;
         public static final int NEXT_SUBJECT = 1;
         public static final int BOOK = 2;
-        public static final int NEXT_STUD = 3;
-        public static final int PREVIOUS_STUD = 4;
-        public static final int COUNT = 5;
+        public static final int COUNT = 3;
         private ButtonId() {}
     }
-    /** Fixed wire values; reserved slots and ranges remain unchanged. */
+    /** Fixed wire values. */
     public static final class Data {
-        public static final int COUNT = 32;
-        public static final int DAYTIME = 0;
-        public static final int STUD_COUNT = 1;
-        public static final int SUBJECT_COUNT = 6;
-        public static final int SUBJECT_INDEX = 7;
-        public static final int STUD_INDEX = 8;
-        public static final int BOOKING_STATE = 9;
-        public static final int FEE = 10;
-        public static final int EMERALDS = 11;
-        public static final int STUD_BASE = 12;
-        public static final int SUBJECT_SPECIES = 28;
-        public static final int SUBJECT_RESERVED = 29;
-        public static final int SUBJECT_GRADE = 30;
+        public static final int COUNT = 7;
+        public static final int SUBJECT_COUNT = 0;
+        public static final int SUBJECT_INDEX = 1;
+        public static final int BOOKING_STATE = 2;
+        public static final int FEE = 3;
+        public static final int EMERALDS = 4;
+        public static final int SUBJECT_SPECIES = 5;
+        public static final int SUBJECT_GRADE = 6;
         private Data() {}
     }
-    /** Fixed wire values; reserved slots and ranges remain unchanged. */
-    public static final class StudRow {
-        public static final int SPECIES = 0;
-        public static final int FLAGS = 1;
-        public static final int RESERVED = 2;
-        public static final int SELECTED = 3;
-        public static final int STRIDE = 4;
-        public static final int COUNT = 4;
-        public static final int SELECTED_BASE = 15;
-        private StudRow() {}
-    }
-    public static final class Flags {
-        public static final int GRADE_MASK = 7, BUSY = 16;
-        private Flags() {}
-    }
-    public static final int FEE = 6;
     private final HumanNpc target;
     private final Player viewer;
     private final List<UUID> mine = new ArrayList<>();
     private final ContainerData data = new SimpleContainerData(Data.COUNT);
-    private int selected, stud;
+    private int selected;
 
     public KeeperMenu(int id, Inventory inventory, int entityId) {
         super(HumanWorld.KEEPER_MENU.get(), id); viewer = inventory.player;
@@ -103,11 +68,6 @@ public final class KeeperMenu extends AbstractContainerMenu {
     private static void debit(Player p, int amount) {
         for (ItemStack stack : p.getInventory().items) if (stack.is(Items.EMERALD)) { int used = Math.min(amount, stack.getCount()); stack.shrink(used); amount -= used; if (amount == 0) return; }
     }
-    static void refund(ServerLevel level, UUID player, Vec3 at) {
-        var stack = new ItemStack(Items.EMERALD, FEE); ServerPlayer sp = level.getServer().getPlayerList().getPlayer(player);
-        if (sp != null) { if (!sp.getInventory().add(stack)) sp.drop(stack, false); }
-        else { var item = ModRandom.created(new ItemEntity(level, at.x, at.y + .15, at.z, stack), ModRandom.world(level)); item.setDefaultPickUpDelay(); level.addFreshEntity(item); }
-    }
     private void put(int index, int value) { data.set(index, Math.clamp(value, -32768, 32767)); }
 
     private void rescan() {
@@ -120,109 +80,46 @@ public final class KeeperMenu extends AbstractContainerMenu {
         if (mine.isEmpty() || !(viewer.level() instanceof ServerLevel level)) return null;
         return level.getEntity(mine.get(Math.min(selected, mine.size() - 1))) instanceof YukkuriEntity y && y.isAlive() && y.pet().ownedBy(viewer.getUUID()) ? y : null;
     }
-    /** The shop's studs (owned by the shop, so they outlive any one clerk) and any the clerk was handed directly. */
-    private List<YukkuriEntity> studs() {
-        if (target == null || !(viewer.level() instanceof ServerLevel level)) return List.of();
-        var shop = ShopRegistry.get(level).of(target);
-        return level.getEntitiesOfClass(YukkuriEntity.class, target.getBoundingBox().inflate(48), y -> y.isAlive()
-                && Custody.view(y).role() == Custody.Role.STUD
-                && (HumanCommerce.ownedBy(y, target.getUUID()) || shop != null && HumanCommerce.ownedBy(y, shop.id)))
-                .stream().sorted(Comparator.comparing(YukkuriEntity::getUUID)).toList();
-    }
-    private YukkuriEntity stud() { var all = studs(); return all.isEmpty() ? null : all.get(Math.min(stud, all.size() - 1)); }
-    private boolean matchable(YukkuriEntity pet, YukkuriEntity s) {
-        if (!(pet.level() instanceof ServerLevel level)) return false;
-        var family = FamilyData.get(level);
-        return pet.family().adult() && s.family().adult() && !pet.pet().busy() && !s.pet().busy() && !family.busyParent(pet.getUUID()) && !family.busyParent(s.getUUID())
-                && FamilyLife.arrangedMatch(pet, s);
-    }
-    private int state(YukkuriEntity pet, YukkuriEntity s) {
-        if (!viewer.level().isDay()) return 1;
+    private int state(YukkuriEntity pet) {
         if (pet == null) return 3;
-        if (s == null) return 4;
+        if (!(pet.level() instanceof ServerLevel level)) return 4;
+        var shop = ShopRegistry.get(level).of(target);
+        if (shop == null) return 4;
+        if (ShopDates.booked(shop, pet.getUUID())) return 1;
         if (!PetPrivileges.mayMatchmake(pet)) return 9; // a silver badge (effective grade) is needed to book a date
-        if (count(viewer) < FEE) return 2;
-        if (!matchable(pet, s)) return 5;
-        if (pet.life().homeStand() == null) return 6;
-        if (!(pet.level() instanceof ServerLevel level)) return 5;
-        long now = level.getGameTime();
-        if (!pet.getUUID().equals(refusalPet) || !s.getUUID().equals(refusalStud) || now - refusalAt >= 20) { // FamilyData.plan is costly: re-ask once a second
-            String why = ShopDate.refusal(level, pet, s);
-            refusalCode = why == null ? 0 : why.equals("crowded") ? 7 : why.startsWith("hungry") ? 8 : 5; refusalPet = pet.getUUID(); refusalStud = s.getUUID(); refusalAt = now;
-        }
-        return refusalCode;
+        if (!pet.family().adult()) return 5;
+        return count(viewer) < ShopDates.FEE ? 2 : 0;
     }
-    private UUID refusalPet, refusalStud; private long refusalAt; private int refusalCode;
 
     private void refresh() {
-        if (viewer.level().isClientSide || target == null || !(viewer.level() instanceof ServerLevel level)) return;
+        if (viewer.level().isClientSide || target == null || !(viewer.level() instanceof ServerLevel)) return;
         for (int i = 0; i < Data.COUNT; i++) data.set(i, 0);
-        var studs = studs(); var pet = subject(); var s = stud();
-        put(Data.DAYTIME, level.isDay() ? 1 : 0); put(Data.STUD_COUNT, studs.size());
+        var pet = subject();
         put(Data.SUBJECT_COUNT, mine.size()); put(Data.SUBJECT_INDEX, mine.isEmpty() ? 0 : selected + 1);
-        put(Data.STUD_INDEX, s == null ? 0 : Math.min(stud, studs.size() - 1) + 1); put(Data.BOOKING_STATE, state(pet, s)); put(Data.FEE, FEE); put(Data.EMERALDS, count(viewer));
-        int first = studs.isEmpty() ? 0 : Math.min(stud, studs.size() - 1) / StudRow.COUNT * StudRow.COUNT;
-        for (int i = 0; i < StudRow.COUNT && first + i < studs.size(); i++) {
-            var y = studs.get(first + i); var b = y.pet(); int k = Data.STUD_BASE + i * StudRow.STRIDE;
-            put(k, y.getVariant().ordinal() + 1);
-            put(k + StudRow.FLAGS, b.effectiveGrade().id() | (b.busy() || FamilyData.get(level).busyParent(y.getUUID()) ? Flags.BUSY : 0));
-            put(k + StudRow.SELECTED, y == s ? 1 : 0);
-        }
+        put(Data.BOOKING_STATE, state(pet)); put(Data.FEE, ShopDates.FEE); put(Data.EMERALDS, count(viewer));
         if (pet != null) { put(Data.SUBJECT_SPECIES, pet.getVariant().ordinal() + 1); put(Data.SUBJECT_GRADE, pet.pet().effectiveGrade().id()); }
     }
     @Override public void broadcastChanges() { refresh(); super.broadcastChanges(); }
 
-    /** Nearest free spot beside the centre entity, so the moved animal does not land inside a block. */
-    static Vec3 spotBeside(ServerLevel level, YukkuriEntity mover, Vec3 centre) {
-        for (double[] d : new double[][] {{1.1, 0}, {-1.1, 0}, {0, 1.1}, {0, -1.1}}) {
-            Vec3 c = centre.add(d[0], 0, d[1]);
-            if (level.noCollision(mover, mover.getBoundingBox().move(c.subtract(mover.position())))) return c;
-        }
-        return null;
-    }
-    static void poof(ServerLevel level, YukkuriEntity y) { level.sendParticles(ParticleTypes.POOF, y.getX(), y.getY() + .3, y.getZ(), 8, .25, .15, .25, .02); }
-
-    /** A free spot the given distance from the centre entity (the shy first meeting), else null. */
-    private static Vec3 spotAt(ServerLevel level, YukkuriEntity mover, Vec3 centre, double distance) {
-        double[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {.7, .7}, {-.7, .7}, {.7, -.7}, {-.7, -.7}};
-        int from = mover.getRandom().nextInt(dirs.length);
-        for (int i = 0; i < dirs.length; i++) {
-            double[] d = dirs[(from + i) % dirs.length]; Vec3 c = centre.add(d[0] * distance, 0, d[1] * distance);
-            if (level.noCollision(mover, mover.getBoundingBox().move(c.subtract(mover.position())))) return c;
-        }
-        return null;
-    }
-    private static final Set<String> REFUSALS = Set.of("pair", "busy", "kind", "shelter", "crowded", "hungry_mother", "hungry_father", "conceive_null");
-    /** Player-facing text for a conception refusal code; codes themselves are never shown. */
-    static Component failReason(String why) {
-        return Component.translatable("shop.mcyukkuri.keeper.fail." + (why != null && REFUSALS.contains(why) ? why : "other"));
-    }
-
+    /** Pay for the date: the fee is taken and the request remembered; the broker acts on it a game day later. */
     private boolean book(Player p) {
-        var pet = subject(); var s = stud();
-        if (state(pet, s) != 0 || !pet.pet().near(p) || pet.pet().busy() || !(p.level() instanceof ServerLevel level)) return false;
-        Vec3 meet = spotAt(level, pet, s.position(), 2.8);
-        if (meet == null) meet = spotBeside(level, pet, s.position());
-        if (meet == null) return false;
-        if (!pet.pet().lock(ShopDate.LOCK, p.getUUID())) return false;
-        if (!s.pet().lock(ShopDate.LOCK, target.getUUID())) { pet.pet().unlock(ShopDate.LOCK); return false; }
-        debit(p, FEE);
-        var date = new ShopDate(level, target.getUUID(), pet, s, p.getUUID(), pet.position(), meet);
-        ShopPerformance.schedule(level, Set.of(target.getUUID(), pet.getUUID(), s.getUUID()), date, date::cancelForReset);
+        var pet = subject();
+        if (state(pet) != 0 || !pet.pet().near(p) || !(p.level() instanceof ServerLevel level)) return false;
+        if (!ShopDates.book(target, p.getUUID(), pet, level.getGameTime())) return false;
+        debit(p, ShopDates.FEE);
         return true;
     }
 
     @Override public boolean clickMenuButton(Player p, int id) {
-        if (p != viewer || p.level().isClientSide || !stillValid(p) || id < ButtonId.PREVIOUS_SUBJECT || id > ButtonId.PREVIOUS_STUD || target == null) return false;
+        if (p != viewer || p.level().isClientSide || !stillValid(p) || id < ButtonId.PREVIOUS_SUBJECT || id > ButtonId.BOOK || target == null) return false;
         boolean ok = true;
         if (id <= ButtonId.NEXT_SUBJECT) { rescan(); if (!mine.isEmpty()) selected = (selected + (id == ButtonId.NEXT_SUBJECT ? 1 : mine.size() - 1)) % mine.size(); }
-        else if (id == ButtonId.BOOK) {
+        else {
             ok = book(p);
             // the precise reason the screen already shows, not the generic shop line
-            int why = ok ? 0 : state(subject(), stud());
-            p.displayClientMessage(Component.translatable(ok ? "human.mcyukkuri.success" : why != 0 ? "shop.mcyukkuri.keeper.state." + why : "shop.mcyukkuri.keeper.unable", FEE), true);
+            int why = ok ? 0 : state(subject());
+            p.displayClientMessage(Component.translatable(ok ? "shop.mcyukkuri.keeper.booked" : why != 0 ? "shop.mcyukkuri.keeper.state." + why : "shop.mcyukkuri.keeper.unable", ShopDates.FEE), true);
         }
-        else { int n = studs().size(); if (n > 0) stud = (stud + (id == ButtonId.NEXT_STUD ? 1 : n - 1)) % n; }
         broadcastChanges(); return ok;
     }
 }

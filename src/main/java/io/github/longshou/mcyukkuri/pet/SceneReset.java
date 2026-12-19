@@ -1,6 +1,5 @@
 package io.github.longshou.mcyukkuri.pet;
 
-import io.github.longshou.mcyukkuri.shop.ShopDate;
 import io.github.longshou.mcyukkuri.shop.ShopStaff;
 import io.github.longshou.mcyukkuri.shop.ShopPerformance;
 import io.github.longshou.mcyukkuri.headwear.Sanction;
@@ -24,14 +23,14 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 public final class SceneReset {
     private SceneReset() {}
     private static void reset() {
-        ShopDate.reset(); PetScenes.reset(); BadgeSocial.reset(); PredatorLife.resetAlerts();
+        PetScenes.reset(); BadgeSocial.reset(); PredatorLife.resetAlerts();
         ExamSession.reset(); Staging.reset(); ExamHall.reset(); CarrierItem.resetScenes();
     }
     /** Field command only; session performances end before the cleared UUIDs may be summoned again. */
     public static void field(ServerLevel level, AABB box, Set<UUID> ids, Set<UUID> tokens) {
         ShopPerformance.forget(level, box, ids);
         ShopStaff.forget(ids, tokens);
-        ShopDate.forget(ids); PetScenes.forget(ids); BadgeSocial.forget(ids); PredatorLife.forget(ids);
+        PetScenes.forget(ids); BadgeSocial.forget(ids); PredatorLife.forget(ids);
         ExamSession.forget(ids); Staging.forget(ids); ExamHall.forget(ids); CarrierItem.forget(ids);
         for (var dimension : level.getServer().getAllLevels()) Sanction.forget(dimension, ids);
         AskLedger.server().forget(ids);

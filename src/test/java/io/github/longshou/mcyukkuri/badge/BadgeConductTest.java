@@ -17,7 +17,7 @@ class BadgeConductTest {
 
     @Test void aPaidArrangementUsesTheFamilyTransactionWithoutOpeningAVoluntaryCase() throws IOException {
         // Check the compiled call-site boundary without loading Minecraft or substituting a mock shop.
-        for (String path : List.of("family/Courtship", "house/HouseNestBlockEntity", "shop/ShopDate", "family/FamilyData")) {
+        for (String path : List.of("family/Courtship", "house/HouseNestBlockEntity", "family/FamilyData")) {
             try (var file = getClass().getResourceAsStream("/io/github/longshou/mcyukkuri/" + path + ".class")) {
                 var symbols = new String(file.readAllBytes(), StandardCharsets.ISO_8859_1);
                 assertTrue(symbols.contains("conceive"), path);

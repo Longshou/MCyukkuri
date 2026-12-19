@@ -23,7 +23,7 @@ public final class HumanCommerce {
     public static boolean protectedAnimal(YukkuriEntity animal) { return Custody.protectedAnimal(animal); }
     public static boolean mayCapture(Player player, YukkuriEntity animal) { return Custody.mayCapture(player, animal); }
     public static void prepareBreederHome(YukkuriEntity animal) {
-        if (!(animal.level() instanceof ServerLevel level) || Custody.view(animal).role() != Custody.Role.STUD || animal.life().homeStand() != null) return;
+        if (!(animal.level() instanceof ServerLevel level) || Custody.view(animal).role() != Custody.Role.DATE || animal.life().homeStand() != null) return;
         for(var pos:BlockPos.betweenClosed(animal.blockPosition().offset(-3,0,-3),animal.blockPosition().offset(3,0,3)))
             if(animal.life().assignHome(GlobalPos.of(level.dimension(),pos.immutable())))return;
     }
@@ -34,7 +34,7 @@ public final class HumanCommerce {
             var parent=Custody.view(mother);
             if(parent.owner()!=null) {
                 if(parent.role()==Custody.Role.COMPANION)Custody.assign(child,parent.owner(),parent.ownerKind(),Custody.Role.COMPANION);
-                else if(parent.role()==Custody.Role.STUD)Custody.assign(child,parent.owner(),parent.ownerKind(),Custody.Role.SHOP_NURSERY);
+                else if(parent.role()==Custody.Role.DATE)Custody.assign(child,parent.owner(),parent.ownerKind(),Custody.Role.SHOP_NURSERY);
             }
         }
     }
@@ -65,7 +65,7 @@ public final class HumanCommerce {
         // Authored templates carry qualifications in YukkuriPet. Binding supplies the real
         // issuer and serial without granting any skill or trait.
         var pet = animal.pet();
-        if ((custody.role() == Custody.Role.STOCK || custody.role() == Custody.Role.STUD)
+        if (custody.role() == Custody.Role.STOCK
                 && pet.grade() != BadgeGrade.NONE && pet.serial() == null)
             pet.issue(pet.grade(), pet.source(), npc.getUUID());
     }

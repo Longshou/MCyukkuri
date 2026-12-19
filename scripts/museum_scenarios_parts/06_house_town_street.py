@@ -1669,14 +1669,17 @@ def _brood_question_scene():
 
 _brood_question_scene()
 
-add('date', 'town', '店方牵线，银章灵梦相亲', '店方牵线，银章灵梦相亲', '北侧店员牵线：有顶窝、真实银章的玩家灵梦，与店方登记的银章种油魔理沙害羞、靠近、蹭蹭', '等 2 秒登记窝位后，右键北侧店员，点「相亲预约」；约 1 分钟', [
+add('date', 'town', '中介预约相亲：次日带来约会对象', '中介预约相亲：次日带来约会对象', '北侧店员做中介：付绿宝石预约后，过一个游戏日中介刷出一只归中介的约会油，与有顶窝的银章灵梦自然求偶；约会结束后被中介收进篮子离场（试玩场冒烟直接登记一份已满一日的预约）', '右键北侧店员，点「预约相亲」；过一个游戏日后看灵梦身边；约 5 分钟', [
     human('caretaker_brother', 4, -4, 'keeper', 1, yaw=180, label='店方店员'), *shed(-4, -3),
     # Five is the largest ordinary live litter; two spare nests beside the mother's (centres two blocks apart, so the bolsters do not
     # overlap) cover extraCells(5) == 2 while the centre remains the mother's home.
     block(-6, 0, -3, 'mcyukkuri:yukkuri_nest'), block(-2, 0, -3, 'mcyukkuri:yukkuri_nest'),
-    yk('reimu', 0, 0, 'bride', yaw=-90, lead=True), *own('bride'), yk('marisa', 8, 0, 'stud', yaw=90),
-    f'yukkuri scenario badge {sel("bride")} silver false', f'yukkuri scenario stud {sel("keeper")} {sel("stud")}', home('bride', -4, -3)],
-    give=['minecraft:emerald 6'], vantage=(0, 12))
+    yk('reimu', 0, 0, 'bride', yaw=-90, lead=True), *own('bride'),
+    f'yukkuri scenario badge {sel("bride")} silver false', home('bride', -4, -3)],
+    give=['minecraft:emerald 6'], vantage=(0, 12),
+    smoke=dict(ticks=7400, commands=[(40, f'yukkuri scenario date {sel("keeper")} {sel("bride")}')],
+               expect=[r'\[shop\][^\n]* action=date result=arrived', r'\[shop\][^\n]* action=date result=(conceived|no_result)'],
+               forbid=[r'\[shop\][^\n]* action=date result=(mate_gone|no_partner|lapsed)']))
 
 add('pred_pets', 'town', '饿了的宠物捕食种：受训的忍住', '饿了的宠物捕食种：受训的忍住', '两只捕食者都饿了：受过教育的银章蕾米莉亚面对受保护宠物忍住；未学等待的铜章芙兰不听令。可用徽章菜单下达停止／允许捕猎，观察资格差别', '约 30 秒；指令可反复操作', [
     yk('remilia', 0, 0, 'rem', grade=2, yaw=-90, lead=True, nutrition=100), *own('rem'),

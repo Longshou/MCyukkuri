@@ -55,6 +55,7 @@ public final class ShopRestock {
         long now = level.getGameTime();
         tend(level, shop, now);
         reconcileReservations(level, shop);
+        ShopDates.tick(level, shop);
         if (shop.dock() == null) return;
         if (shop.nextRestock() == 0) { ShopRegistry.get(level).restocked(shop, now + PERIOD); return; }
         if (now < shop.nextRestock() || !level.isDay()) return;
@@ -76,7 +77,7 @@ public final class ShopRestock {
                 adoptLitter(y, ShopLitter.template(shop.id, HumanCommerce.data(y).getInt("Litter")));
             }
             // Stock and the pet shop's studs bound to one of its staff are the shop's own: a clerk's death must not orphan them.
-            if (custody.role() != Custody.Role.STOCK && custody.role() != Custody.Role.STUD || custody.ownedBy(shop.id)) continue;
+            if (custody.role() != Custody.Role.STOCK || custody.ownedBy(shop.id)) continue;
             var owner = custody.owner();
             if (owner == null || !(level.getEntity(owner) instanceof HumanNpc staff) || registry.of(staff) != shop) continue;
             Custody.assignRaw(y, shop.id, Custody.OwnerKind.NPC, custody.role().id());
@@ -353,8 +354,7 @@ public final class ShopRestock {
             y.life().setNeed("nutrition", between(random, 28, 42));
             y.life().setNeed("hygiene", between(random, 30, 44));
             shop.kind.prepareStock(y);
-        } else y.life().personality().applyBirthProfile(new YukkuriPersonality.BirthProfile(between(random, 45, 85), between(random, 55, 90),
-                between(random, 25, 80), between(random, 45, 85), between(random, 55, 90)));
+        } else y.life().personality().applyBirthProfile(petProfile(random));
         // Shop-raised stock is used to fine food and turns its nose up sooner (舌肥, FG-03).
         y.life().setPickiness(y.life().pickiness() + 18);
         Custody.assignRaw(y, shop.id, Custody.OwnerKind.NPC, Custody.Role.STOCK.id());
@@ -377,6 +377,11 @@ public final class ShopRestock {
         if (roll < 5) return 48_000 + random.nextInt((int) GrowthTiming.BABY_END - 48_000);
         if (roll < 8) return GrowthTiming.BABY_END + random.nextInt((int) (GrowthTiming.SUBADULT_START - GrowthTiming.BABY_END));
         return GrowthTiming.SUBADULT_START + random.nextInt((int) (GrowthTiming.ADULT_START - GrowthTiming.SUBADULT_START));
+    }
+    /** The temperament of an ordinary shop-raised pet (also the broker's date pet). */
+    static YukkuriPersonality.BirthProfile petProfile(RandomSource random) {
+        return new YukkuriPersonality.BirthProfile(between(random, 45, 85), between(random, 55, 90),
+                between(random, 25, 80), between(random, 45, 85), between(random, 55, 90));
     }
     private static int between(RandomSource random, int low, int high) { return low + random.nextInt(high - low + 1); }
 
