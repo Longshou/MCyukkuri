@@ -50,6 +50,8 @@ public final class ExpeditionDrive extends Goal {
     private static final int NEARBY_QUIET = 80;
     /** Joins accepts a caller within 10 blocks; the call carries at least 9 blocks in the open to any ear. */
     private static final double JOIN_REACH = 10;
+    /** How long after the rally a party still counts as setting out, for kin who were busy when it was called. */
+    private static final int SEE_OFF_TICKS = 240;
     private static final double CALL_REACH = Hearing.radius(Cue.COMPANION_CALL.loudness, 100, false, false, false, 0);
     private static final class Recall {
         Vec3 at;
@@ -340,6 +342,9 @@ public final class ExpeditionDrive extends Goal {
     /** Whether this captain's rally is still in the air (a hearer perceives it herself, see {@link #heardCall}). */
     private boolean calling() { return rallyAt >= 0 && now() - rallyAt <= 40 && leading(); }
 
+    /** Whether this captain's party is still setting out: someone who was busy at the call can still see her off while she is in sight. */
+    private boolean settingOut() { return rallyAt >= 0 && now() - rallyAt <= SEE_OFF_TICKS && leading() && active(); }
+
     /** The caller whose fresh rally this body perceives and would answer, or null: a pure read the join admission and start share. */
     private YukkuriEntity heardCall() {
         if (!explorer()) return null;
@@ -530,7 +535,7 @@ public final class ExpeditionDrive extends Goal {
     /** Whether this body, hearing or seeing {@code caller}'s fresh rally, would take it in (the join and the see-off share this). */
     private boolean perceivesCall(YukkuriEntity caller) {
         var via = Senses.perceives(body, caller.getEyePosition(), null, Cue.COMPANION_CALL);
-        return via != null && (caller.expedition().rallySpoken || via == Senses.Via.SAW);
+        return via != null && (via == Senses.Via.SAW || caller.expedition().rallySpoken && caller.expedition().calling());
     }
 
     /**
@@ -540,7 +545,7 @@ public final class ExpeditionDrive extends Goal {
     private YukkuriEntity sendOff() {
         if (active() || !Senses.awake(body) || BehaviorContinuity.emergency(body) || heardCall() != null) return null;
         for (var caller : level().getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(JOIN_REACH),
-                c -> c != body && c.isAlive() && c.expedition().calling())) {
+                c -> c != body && c.isAlive() && c.expedition().settingOut())) {
             if (caller.getUUID().equals(sentOffCaller) && caller.expedition().rallyAt == sentOffAt) continue;
             if (body.life().canRecognize(caller) && Bonds.careOrMate(body, caller) && perceivesCall(caller)) return caller;
         }

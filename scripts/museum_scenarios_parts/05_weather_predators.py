@@ -1921,7 +1921,8 @@ add(_trip, 'weather', '子油魔理沙招伴探险，衔宝回家放在床边', 
     reads=[(f'读{label}', f'yukkuri status {sel(name)} raw') for name, label in
            (('captain', '队长与宝物'), ('scout', '队友'), ('timid', '留守的魔理沙'), ('parent', '亲油'))],
     # The shard is spotted and picked up near scene tick 920, set down in the den near 1465, and the family welcomes her after that.
-    smoke=dict(ticks=max(2000, _trip_stored + 500), verify=_explore_trace, verify_trace=True,
+    # The spark waits for the captain's own boredom check, so the shard can be stored late; the walk home and the welcome follow it.
+    smoke=dict(ticks=max(2600, _trip_stored + 1200), verify=_explore_trace, verify_trace=True,
                expect=[r'\[treasure\] marisa [^\n]*picked up [^\n]*amethyst_shard remaining=0 holder=mouth',
                        r'\[treasure\] marisa [^\n]*stored item=[^\n]*amethyst_shard count=1 held=1'],
                forbid=_trip_forbid))
