@@ -62,7 +62,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.Performances;
  * progress, while loose fragments are interchangeable within their accessory kind. The numbers are project design.
  */
 public final class Headwear implements MotorOwner {
-    private final DriveGoal goal, contemptGoal;
+    private final DriveGoal goal, contemptGoal, scornedGoal;
     public enum State { WORN, OFF, SHATTERED, REASSEMBLING, LOST }
     /** 0 intact, 1 frayed, 2 torn. One more and it shatters. */
     public static final int TORN = HeadwearWear.TORN;
@@ -92,6 +92,11 @@ public final class Headwear implements MotorOwner {
     private int contemptWait;
     private Contempt.Sighting sighting;
     private long sightingUntil;
+    /** This body's own last public act of contempt (the observer side; runtime only) and the contempt it has seen done to itself. */
+    private Contempt.Act act;
+    private Contempt.Witnessed witnessed;
+    private long witnessedUntil;
+    private final Map<UUID, Long> answeredActs = new HashMap<>();
     private String lastContact = "none";
     private static final int JUNK_REFIT_DELAY = 2400;
     private int junkBeatWait;
@@ -112,11 +117,15 @@ public final class Headwear implements MotorOwner {
     private static final int SAW_BARE_CAPACITY = 16;
 
     public Headwear(YukkuriEntity entity) {
-        this.entity = entity; goal = new Executor(); contemptGoal = new ContemptExecutor();
+        this.entity = entity; goal = new Executor(); contemptGoal = new ContemptExecutor(); scornedGoal = new ScornedExecutor();
         scanWait = 20 + entity.getRandom().nextInt(40);
         contemptWait = 40 + entity.getRandom().nextInt(80);
         junkBeatWait = 400 + entity.getRandom().nextInt(600);
     }
+
+    /** This body's last public act of contempt, which its target may have seen; null when none. */
+    public Contempt.Act act() { return act; }
+    void perform(Contempt.Act done) { act = done; }
 
     /** A harsh peer just mocked this individual's junk headwear: it answers on its own next beat. */
     public void markMocked() { junkMocked = true; }
@@ -265,9 +274,6 @@ public final class Headwear implements MotorOwner {
         hatlessContacts.put(target.getUUID(), new Contact(prev == null ? now : prev.until(), rounds, now, remembered));
         pruneContacts(now);
     }
-
-    /** Whether another observer already scorned this body earlier on the current game tick. */
-    boolean scornedThisTick() { return lastScornedTick == entity.level().getGameTime(); }
 
     /** Target-side: increment and return how many times this body was scorned within {@link ScornLadder#HISTORY_WINDOW}. */
     int recordScorned() {
@@ -588,6 +594,11 @@ public final class Headwear implements MotorOwner {
             if (sighting == null) contemptWait = Contempt.idleWait();
             else { sightingUntil = entity.tickCount + 40; contemptWait = 40; }
         }
+        if (witnessed != null && (entity.tickCount > witnessedUntil || !Contempt.stands(entity, witnessed, answeredActs))) witnessed = null;
+        if (witnessed == null && entity.tickCount % 10 == 0 && entity.isAlive()) {
+            witnessed = Contempt.witness(entity, answeredActs);
+            if (witnessed != null) witnessedUntil = entity.tickCount + Contempt.ACT_TTL;
+        }
         if (entity.life().custody().junk() == null) junkMocked = false;
         else if (junkBeatWait > 0) junkBeatWait--;
         boolean worn = entity.life().hasAccessory();
@@ -635,6 +646,34 @@ public final class Headwear implements MotorOwner {
 
     public DriveGoal goal() { return goal; }
     public DriveGoal contemptGoal() { return contemptGoal; }
+    public DriveGoal scornedGoal() { return scornedGoal; }
+
+    /** Answering a contempt this body saw done to itself: its own performance and change of regard, no walking. */
+    private final class ScornedExecutor extends DriveGoal {
+        ScornedExecutor() { super(entity); setFlags(EnumSet.of(Flag.LOOK)); }
+        @Override protected boolean eligible() { return witnessed != null && entity.isAlive() && !entity.inert(); }
+        @Override protected List<Desire> wants() {
+            var seen = witnessed;
+            if (seen == null) return List.of();
+            return List.of(Desire.offer("contempt", "answer", seen.observer().getUUID(),
+                    DriveWeights.of("contempt", "answer", 50), entity.distanceToSqr(seen.observer()),
+                    seen.act().grotesque() ? Tier.URGENT : Tier.ORDINARY,
+                    () -> List.of(entity.blockPosition(), seen.observer().blockPosition()), () -> seen.act().kind() + " seen from " + seen.observer().getUUID()));
+        }
+        @Override public boolean stillValid() { return false; }
+        @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) {
+            var seen = witnessed;
+            if (seen == null || !seen.observer().getUUID().equals(offer.desire().target()) || !Contempt.stands(entity, seen, answeredActs)) return false;
+            witnessed = null;
+            long now = entity.level().getGameTime();
+            answeredActs.put(seen.observer().getUUID(), seen.act().tick());
+            if (answeredActs.size() > 8) answeredActs.values().removeIf(t -> now - t > 200);
+            Contempt.answer(entity, seen);
+            return true;
+        }
+        @Override public ExecutorGate.Step advance() { return ExecutorGate.Step.DONE; }
+        @Override public void end(String reason) {}
+    }
 
     /** Reacting to a hatless stranger, a junk cover or dirt it has just sighted: a performance and a change of regard, no walking. */
     private final class ContemptExecutor extends DriveGoal {

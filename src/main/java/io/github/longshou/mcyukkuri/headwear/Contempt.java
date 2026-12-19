@@ -4,6 +4,8 @@ import io.github.longshou.mcyukkuri.dialogue.ReactionSpeech;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
+import io.github.longshou.mcyukkuri.perception.Cue;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.social.Provocation;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
@@ -127,7 +129,7 @@ public final class Contempt {
         int closeness = personality.trust(target.getUUID());
         if (closeness > -10) personality.relationshipChanged(target.getUUID(), -1, 0);
         observer.headwear().coolHatlessContact(target, AFTER_SCORN);
-        if (!target.life().isSleeping()) Performances.play(target, "fear.dirt_snubbed", Facts.of(""));
+        observer.headwear().perform(act(observer, target, Kind.DIRT, false, 0, ""));
         GameplayLog.event(observer, "contempt", "dirt snub target={} dirt={} affinity={}->{}", target.getUUID(),
                 target.status().marks().dirt(), closeness, personality.trust(target.getUUID()));
         return AFTER_SCORN;
@@ -140,8 +142,8 @@ public final class Contempt {
         int before = relations.affinity(observer.getUUID(), target.getUUID());
         if (before > -10) relations.relate(observer.getUUID(), target.getUUID(), -1);
         observer.headwear().coolHatlessContact(target, AFTER_SCORN);
-        // The mocked wearer answers by its own disposition on its next beat: a haughty one retorts and shakes it off, a lowly one winces.
-        target.headwear().markMocked();
+        // The mocked wearer answers by its own disposition once it has seen the mockery: a haughty one retorts and shakes it off, a lowly one winces.
+        observer.headwear().perform(act(observer, target, Kind.JUNK, false, 0, ""));
         GameplayLog.event(observer, "contempt", "junk mocked target={} variant={} affinity={} -> {}",
                 target.getUUID(), target.life().custody().junk().id(), before, relations.affinity(observer.getUUID(), target.getUUID()));
         return AFTER_SCORN;
@@ -202,16 +204,8 @@ public final class Contempt {
                 : observer.showReaction(taunt.face(), taunt.event(), taunt.quietSnub() ? FaceRules.Tier.SHORT : FaceRules.Tier.MEDIUM);
         if (shown) observer.beat(taunt.beat(), taunt.event());
         observer.headwear().recordScorn(target, rounds, taunt.event());
-        if (!taunt.event().isEmpty()) target.headwear().recordTargetScornEvent(taunt.event());
-        // The scorned one answers by its own nature (flee, puff back, answer or go numb), and thinks less of the scorner in turn.
-        int regard = relations.affinity(target.getUUID(), observer.getUUID());
-        if (regard > SCORN_FLOOR) relations.relate(target.getUUID(), observer.getUUID(), Math.max(SCORN, SCORN_FLOOR - regard));
-        boolean sameTick = target.headwear().scornedThisTick();
-        int scornedRounds = target.headwear().recordScorned();
-        String answer = SettlementSociety.sparesHatlessBlame(observer, target) ? "none" : Provocation.puffAt(observer, target);
-        // A flinch, cry or glance is already the target's shown answer: its own scorn face and beat would replace it in the same tick.
-        boolean answered = switch (answer) { case "flinch", "cry", "calm" -> true; default -> false; };
-        sufferScorn(target, observer, scornedRounds, rounds >= 2, sameTick || answered, SCORNED, "scorned");
+        // The scorned one answers by its own nature (flee, puff back, answer or go numb) when it has seen this: see answer().
+        observer.headwear().perform(act(observer, target, Kind.HATLESS, false, rounds, taunt.event()));
         String eventLog = taunt.event().isEmpty() ? "none" : taunt.event();
         GameplayLog.event(observer, "contempt",
                 "scorn target={} known=false intelligence={} affinity={} -> {} rounds={} event={} beat={} face={} quiet={} bored={} sanction=request_not_accepted attempted={}",
@@ -227,7 +221,7 @@ public final class Contempt {
         if (relations.affinity(observer.getUUID(), target.getUUID()) > SCORN_FLOOR) relations.relate(observer.getUUID(), target.getUUID(), -5);
         observer.mind().add(6, "monster");
         Performances.play(observer, "fear.hatless_monster_seen", Facts.of("hatless_monster"));
-        suffer(target, observer, "cry", 100, 2, "feared_as_monster", false);
+        observer.headwear().perform(act(observer, target, Kind.HATLESS, true, 0, ""));
         boolean drive = observer.family().adult() && observer.life().personality().temperament().is(Gate.HARSH) && Sanction.eligibleTarget(target) && Sanction.enabled();
         boolean accepted = drive && Sanction.request(target, "monster", observer);
         boolean frightened = false;
@@ -237,6 +231,75 @@ public final class Contempt {
         GameplayLog.event(observer, "contempt", "monster target={} known=false affinity={} -> {} sanctionAccepted={} frightenRequested={}",
                 target.getUUID(), before, relations.affinity(observer.getUUID(), target.getUUID()), accepted, frightened);
         return AFTER_MONSTER + observer.getRandom().nextInt(200);
+    }
+
+    /**
+     * What the observer just did in the open to {@code target}: its own public act (kept on the observer, never written onto the target).
+     * The target answers it only if it perceives it ({@link #witness}); {@code grotesque} marks the feared-monster kind of hatless act.
+     */
+    public record Act(java.util.UUID target, Kind kind, boolean grotesque, long tick, int rounds, String event) {}
+    /** An act that a body has seen and not yet answered. */
+    record Witnessed(YukkuriEntity observer, Act act) {}
+    /** Ticks an act can still be seen and answered after it was done. */
+    static final int ACT_TTL = 40;
+
+    private static Act act(YukkuriEntity observer, YukkuriEntity target, Kind kind, boolean grotesque, int rounds, String event) {
+        return new Act(target.getUUID(), kind, grotesque, observer.level().getGameTime(), rounds, event);
+    }
+
+    private static boolean unanswered(YukkuriEntity observer, YukkuriEntity self, java.util.Map<java.util.UUID, Long> answered, long now) {
+        var act = observer.headwear().act();
+        return act != null && act.target().equals(self.getUUID()) && now - act.tick() <= ACT_TTL
+                && answered.getOrDefault(observer.getUUID(), -1L) < act.tick();
+    }
+
+    /** The nearest contemptuous act at {@code self} that it perceives and has not answered, or null (the clock's read-only look). */
+    static Witnessed witness(YukkuriEntity self, java.util.Map<java.util.UUID, Long> answered) {
+        if (!(self.level() instanceof ServerLevel level) || self.inert() || self.mind().nonYukkuri() || self.body().dying()) return null;
+        long now = level.getGameTime();
+        return level.getEntitiesOfClass(YukkuriEntity.class, self.getBoundingBox().inflate(RANGE + 2, 3, RANGE + 2),
+                        y -> y != self && y.isAlive() && unanswered(y, self, answered, now))
+                .stream().sorted(Comparator.comparingDouble(self::distanceToSqr))
+                .filter(y -> Senses.perceives(self, y.getEyePosition(), null, Cue.PUFF) != null)
+                .findFirst().map(y -> new Witnessed(y, y.headwear().act())).orElse(null);
+    }
+
+    /** Whether the witnessed act can still be answered: the observer is there, the act is fresh and self still perceives it. */
+    static boolean stands(YukkuriEntity self, Witnessed seen, java.util.Map<java.util.UUID, Long> answered) {
+        return seen.observer().isAlive() && seen.observer().headwear().act() == seen.act()
+                && unanswered(seen.observer(), self, answered, self.level().getGameTime())
+                && Senses.perceives(self, seen.observer().getEyePosition(), null, Cue.PUFF) != null;
+    }
+
+    /**
+     * The target's own answer to a contempt it saw: regard for the scorner drops, then it answers by its stats, history and the
+     * ladder (flee, puff back, numb); a feared-monster act only frightens it; a mocked junk cover or a snubbed dirt makes it wince.
+     */
+    static void answer(YukkuriEntity self, Witnessed seen) {
+        var observer = seen.observer();
+        var act = seen.act();
+        if (!(self.level() instanceof ServerLevel level)) return;
+        switch (act.kind()) {
+            case JUNK -> self.headwear().markMocked();
+            case DIRT -> { if (!self.life().isSleeping()) Performances.play(self, "fear.dirt_snubbed", Facts.of("")); }
+            case HATLESS -> {
+                if (act.grotesque()) suffer(self, observer, "cry", 100, 2, "feared_as_monster", false);
+                else scorned(self, observer, act, level);
+            }
+        }
+    }
+
+    private static void scorned(YukkuriEntity self, YukkuriEntity observer, Act act, ServerLevel level) {
+        var relations = YukkuriWorldData.get(level);
+        if (!act.event().isEmpty()) self.headwear().recordTargetScornEvent(act.event());
+        // It thinks less of the scorner in turn.
+        int regard = relations.affinity(self.getUUID(), observer.getUUID());
+        if (regard > SCORN_FLOOR) relations.relate(self.getUUID(), observer.getUUID(), Math.max(SCORN, SCORN_FLOOR - regard));
+        int scornedRounds = self.headwear().recordScorned();
+        String answer = SettlementSociety.sparesHatlessBlame(observer, self) ? "none" : Provocation.puffAt(observer, self);
+        // A flinch, cry or glance is already the shown answer: its own scorn face and beat would replace it in the same tick.
+        boolean answered = switch (answer) { case "flinch", "cry", "calm" -> true; default -> false; };
+        sufferScorn(self, observer, scornedRounds, act.rounds() >= 2, answered, SCORNED, "scorned");
     }
 
     /** Target's reaction to contempt: shock on first sight, then answer, numb hunch, or leave by stats and history. */
