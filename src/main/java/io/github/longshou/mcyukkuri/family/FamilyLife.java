@@ -2102,7 +2102,7 @@ public final class FamilyLife {
         if(task==Task.COMFORT)return comfortTicks>0;
         // A young one called home leaves the tableau: a call elsewhere ends it like any family errand.
         if(task==Task.ATTEND)return activeAttendee!=null&&call.heard()==null&&activeAttendee.canContinue()&&(taskTicks%40!=39||!searchDue());
-        // Early nest tending yields to a booked exam (the pet lock) and resumes when the duty ends.
+        // Early nest tending yields to a booked exam (the pet lock) and resumes when the lock ends.
         if(task==Task.BROOD){var pregnancy=brood();return pregnancy!=null&&!pregnancy.cancelled&&!pregnancy.complete()&&!birth.active()
                 &&!entity.pet().busy()&&!entity.pet().discovery().leavesNest(entity,pregnancy);}
         if((task==Task.FOLLOW||task==Task.SEARCH||task==Task.STAY_HOME)&&ParentCarry.awaitsCarrier(entity)) {
