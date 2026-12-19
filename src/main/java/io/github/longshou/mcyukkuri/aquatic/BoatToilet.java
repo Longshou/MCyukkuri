@@ -117,7 +117,7 @@ final class BoatToilet implements Intent {
 
     /** A brim place with open water beyond it that its own hop out of the hollow reaches. */
     private HostMove brimHop() {
-        return HostMove.first(body, hat.places(body, SeatTarget.Kind.BRIM, Integer.MAX_VALUE).stream().filter(place -> {
+        return HostMove.firstHop(body, hat.places(body, SeatTarget.Kind.BRIM, Integer.MAX_VALUE).stream().filter(place -> {
             var level = levelDir(place);
             return level != null && open(level);
         }).toList());

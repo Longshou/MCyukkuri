@@ -123,7 +123,7 @@ final class PlayAboard implements Intent {
         if (!"brim".equals(place(body, hat))) return null;
         var here = hat.riders().local(body.getUUID());
         if (!HullSurface.braidHits(hat, body, here)) return null;
-        var move = HostMove.first(body, brimSeats(body, hat));
+        var move = HostMove.firstHop(body, brimSeats(body, hat));
         if (move != null) {
             GameplayLog.event(body, "aquatic", "play seat move hat={} from={} to={} reason=braid", hat.getUUID(), here, move.target().local());
             return new Step.Do(move.action());
@@ -133,7 +133,7 @@ final class PlayAboard implements Intent {
     }
 
     /** The shared brim place nearest this young that its own hop out of the hollow reaches (turn included). */
-    private static HostMove hopOut(YukkuriEntity body, PlacedHatEntity hat) { return HostMove.first(body, brimSeats(body, hat)); }
+    private static HostMove hopOut(YukkuriEntity body, PlacedHatEntity hat) { return HostMove.firstHop(body, brimSeats(body, hat)); }
 
     /** Whether its own place is out on the brim's drooping edge ring, where the shared brim places are (not the level top or the hollow). */
     private static boolean onBrimEdge(YukkuriEntity body, PlacedHatEntity hat) {

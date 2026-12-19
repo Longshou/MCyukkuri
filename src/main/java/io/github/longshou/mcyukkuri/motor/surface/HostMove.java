@@ -34,10 +34,11 @@ public record HostMove(SeatTarget target, Action action, String refusal) {
         return tryHop(body, seat, new Hop(host, seat.local()));
     }
 
-    /** The first of {@code seats}, in the caller's order of preference, that this body's own move reaches; null when none does. */
-    public static HostMove first(YukkuriEntity body, java.util.List<SeatTarget> seats) {
+    /** The first of {@code seats}, in the caller's order of preference, this body's own hop reaches (a leap off a lip or out of the
+     *  hollow, never a walk); null when none does. */
+    public static HostMove firstHop(YukkuriEntity body, java.util.List<SeatTarget> seats) {
         for (var seat : seats) {
-            var move = toward(body, seat);
+            var move = tryHop(body, seat, new Hop(seat.host(), seat.local()));
             if (move.possible()) return move;
         }
         return null;
