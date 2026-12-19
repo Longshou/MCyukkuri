@@ -77,6 +77,7 @@ public final class ExpeditionDrive extends Goal {
     /** Who this captain's rally reached and who already came to see the party off (action state of the call, not a decision of the hearers). */
     private final Set<UUID> seenOff = new HashSet<>();
     private final Set<UUID> members = new HashSet<>();
+    private List<Senses.Witness> calledOn = List.of();
     /** The caller whose rally this body heard, and when: it decides on its own tick whether to join. */
     private UUID heardCaller;
     private long heardAt;
@@ -255,6 +256,7 @@ public final class ExpeditionDrive extends Goal {
         approachFrom = approachPoint = null;
         sightings.clear();
         seenOff.clear();
+        calledOn = List.of();
     }
 
     /** The clock only ages this body's intention and sight memory, including while another goal owns movement. */
@@ -521,7 +523,8 @@ public final class ExpeditionDrive extends Goal {
         seenOff.clear();
         for (var listener : listeners) listener.body().expedition().hear(body);
         GameplayLog.event(body, "explore", "rally listeners={} destination={}", listeners.size(), waypoint);
-        seeOff(listeners, seenOff);
+        // Those who stay behind see her off once the others have chosen (a body that joins is no longer a watcher).
+        calledOn = listeners;
     }
 
     private void seeOff(List<Senses.Witness> listeners, Set<UUID> seenOff) {
@@ -585,6 +588,8 @@ public final class ExpeditionDrive extends Goal {
                 if (!startApproach() && clearToCall()) rally();
             } else {
                 if (members.isEmpty() && !traits().is(Gate.BOLDISH)) { end("no_company"); return; }
+                seeOff(calledOn, seenOff);
+                calledOn = List.of();
                 opening = null;
                 // The call clip has finished. Its longer face hold must not reject the shorter departure.
                 if (body.reactionEntry().startsWith("joy.explore_rally")) body.cancelReaction();
