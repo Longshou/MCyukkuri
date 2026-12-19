@@ -66,12 +66,15 @@ public final class HeadTop {
             return new double[]{e[0] * body, y.getBbHeight() + (e[1] - BODY_UNITS / 16) * body,
                     y.getBbHeight() + (e[2] - BODY_UNITS / 16) * body};
         }
-        if (!y.life().hasAccessory()) return null;
+        if (!wearsAccessoryExport(y)) return null;
         var e = EXTENT.computeIfAbsent("accessory_" + asset, HeadTop::accessory);
         double hat = HatScale.of(y.growthScale(), y.subspeciesFlags()) * y.getScale();
         return new double[]{e[0] * hat, y.getBbHeight() + Math.max(0, e[1] - BODY_UNITS / 16) * hat,
                 y.getBbHeight() + (e[2] - BODY_UNITS / 16) * hat};
     }
+
+    /** A house body's hat is part of its own body mesh (no separate accessory export), so it adds no worn extent. */
+    private static boolean wearsAccessoryExport(YukkuriEntity y) { return y.life().hasAccessory() && !y.profile().houseBody(); }
 
     /** The junk prop's vertices through its seat for this form: reach from the body axis and top, in blocks at body scale 1. */
     private static double[] seated(String prop, String asset) {
@@ -100,7 +103,7 @@ public final class HeadTop {
     private static Vector3f[] posed(YukkuriEntity y, Matrix4f root, float yaw) {
         String asset = y.assetId();
         var junk = y.life().custody().junk();
-        if (junk == null && !y.life().hasAccessory()) return new Vector3f[0];
+        if (junk == null && !wearsAccessoryExport(y)) return new Vector3f[0];
         String name = junk == null ? "accessory_" + asset : "junk_" + junk.id();
         var points = MESH.computeIfAbsent(name, key -> Rig.floats(prop(key).getAsJsonArray("vertices")));
         var toModel = junk == null ? new Matrix4f().scale(HatScale.of(y.growthScale(), y.subspeciesFlags()) / y.growthScale())
