@@ -105,6 +105,8 @@ public final class GoTo implements Intent {
     }
     /** A goal following a live stand keeps its walk until the stand changes or the actual contact is met. */
     public static final class Travel {
+        /** How far a followed stand may drift from the one the walk was planned to before it is another stand (blocks). */
+        private static final double STAND_DRIFT = .25;
         private IntentRunner runner;
         private record Failure(WorldSignature stand, Vec3 leg) {
             static Failure at(YukkuriEntity body, Vec3 stand, Vec3 leg) {
@@ -131,7 +133,9 @@ public final class GoTo implements Intent {
                 failed = null;
                 return IntentRunner.Result.DONE;
             }
-            if (runner != null && !((GoTo) runner.intent()).target.equals(stand)) stop();
+            // A live stand beside a body that sways or shifts moves a little every tick: that is the same stand, and a walk
+            // restarted each tick would never leave the place. A stand that moved farther is another one.
+            if (runner != null && ((GoTo) runner.intent()).target.distanceToSqr(stand) > STAND_DRIFT * STAND_DRIFT) stop();
             if (runner == null) {
                 var route = new GoTo(id, body, stand, deadline).speed(speed).around(avoid).until(reached);
                 runner = new IntentRunner(body, route, id);
