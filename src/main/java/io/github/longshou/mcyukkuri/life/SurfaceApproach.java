@@ -1160,7 +1160,9 @@ public final class SurfaceApproach {
                 return observed(actor, Result.MOVING);
             }
             var bed=NestDoorway.at(actor,destination);var here=NestDoorway.at(actor,actor.position());
-            if(here==null&&bed!=null)here=NestDoorway.over(actor,bed);
+            // A body clipped by a side wall of the bed it is entering first steps clear of that wall toward the bed's middle, then walks on to the seat.
+            boolean clipped=false;
+            if(here==null&&bed!=null){here=NestDoorway.over(actor,bed);clipped=here!=null;}
             if((bed==null||here!=null&&here!=bed)&&ground.exitBed(speed))return observed(actor,Result.MOVING);
             if(bed!=null){
                 var door=NestDoorway.stand(actor,bed,destination);
@@ -1169,8 +1171,8 @@ public final class SurfaceApproach {
                 // Finish the already-issued straight step; a rim position alone never starts entry.
                 if(here==bed||at(actor,door)||Double.isFinite(ground.way(inner))){
                     navigation.stop();current.target=null;current.lastStep=null;
-                    boolean arrived=ground.step(here==bed?destination:inner,speed);
-                    return observed(actor,here==bed&&arrived?Result.ARRIVED:Result.MOVING);
+                    boolean arrived=ground.step(clipped?surface(actor,bed.centre()):here==bed?destination:inner,speed);
+                    return observed(actor,here==bed&&!clipped&&arrived?Result.ARRIVED:Result.MOVING);
                 }
                 // A nearby release or rest stand can shift the doorway alignment sideways. The
                 // capped ground turn can circle a close target, so close this clear segment
