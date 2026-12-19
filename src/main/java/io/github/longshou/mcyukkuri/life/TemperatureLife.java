@@ -95,6 +95,7 @@ public final class TemperatureLife {
     /** Actual reached-refuge rest counter, read without evaluating a thermal task. */
     public int observedRestTicks() { return restTicks; }
     private boolean freezing(double felt) { return felt <= freezeLimit(); }
+    private int kotatsuFeeling;
     private boolean tooCold(double felt) { return felt < coldLimit() || freezing(felt); }
     private boolean comfortable(double felt) { return !tooCold(felt) && felt < hotLimit(); }
     private double ageRate() { return entity.family().stage() == FamilyLife.Stage.BABY ? 2 : entity.family().adult() ? 1 : 1.5; }
@@ -167,6 +168,7 @@ public final class TemperatureLife {
         }
         if (++sampleTicks < 20) return;
         sampleTicks = 0;
+        kotatsuRemark();
         if (entity.life().usingPaperCoverAt(entity.blockPosition()) && !tooCold(current.uncoveredFelt()))
             entity.life().releasePaperCover("warmed");
         coldExposure = Math.clamp(coldExposure + 20 * exposureRate(current.felt()), 0, 1_728_000);
@@ -193,6 +195,16 @@ public final class TemperatureLife {
                 entity.life().addDryness(1);
             }
         } else hotTicks = 0;
+    }
+
+    /** A kotatsu Marisa remarks on what she feels: snug when the kotatsu is what keeps her warm, too hot when she is. Once per change of feeling. */
+    private void kotatsuRemark() {
+        int feeling = !RareForms.kotatsu(entity) || entity.life().isSleeping() || entity.isPanicking() ? 0
+                : hot() ? 2 : current.felt() <= RareForms.KOTATSU_MILD && current.felt() < coldLimit() + RareForms.KOTATSU_WARMTH ? 1 : 0;
+        if (feeling == kotatsuFeeling) return;
+        kotatsuFeeling = feeling;
+        if (feeling == 2) Performances.play(entity, "body.kotatsu_hot", Facts.of("kotatsu_hot"));
+        else if (feeling == 1) Performances.play(entity, "joy.kotatsu_warm", Facts.of("kotatsu_warm"));
     }
 
     private double windowShare() {

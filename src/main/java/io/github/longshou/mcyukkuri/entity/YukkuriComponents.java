@@ -14,7 +14,6 @@ import io.github.longshou.mcyukkuri.entity.component.InterruptContext;
 import io.github.longshou.mcyukkuri.entity.component.InterruptPhase;
 import io.github.longshou.mcyukkuri.entity.component.SyncSlot;
 import io.github.longshou.mcyukkuri.entity.presentation.PresentationGoals;
-import io.github.longshou.mcyukkuri.rare.RareForms;
 import io.github.longshou.mcyukkuri.subspecies.SubspeciesLife;
 import io.github.longshou.mcyukkuri.life.YukkuriLife;
 import io.github.longshou.mcyukkuri.life.YukkuriConfig;
@@ -435,7 +434,6 @@ public final class YukkuriComponents {
                 .tick(50, YukkuriEntity::syncWaterDistress)
                 .tick(240, YukkuriEntity::syncFamily)
                 .tick(290, YukkuriEntity::syncKanroken)
-                .tick(300, RareForms::tick)
                 .tick(320, YukkuriEntity::syncAgitation)
                 .tick(350, YukkuriEntity::syncCare)
                 .tick(370, YukkuriEntity::syncBody)

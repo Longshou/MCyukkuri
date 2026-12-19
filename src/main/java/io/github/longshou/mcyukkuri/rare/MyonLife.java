@@ -28,6 +28,14 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
+import java.util.List;
+import io.github.longshou.mcyukkuri.intent.Chooser;
+import io.github.longshou.mcyukkuri.intent.Desire;
+import io.github.longshou.mcyukkuri.intent.Drive;
+import io.github.longshou.mcyukkuri.intent.DriveGoal;
+import io.github.longshou.mcyukkuri.intent.DriveWeights;
+import io.github.longshou.mcyukkuri.intent.ExecutorGate;
+import io.github.longshou.mcyukkuri.intent.Tier;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -53,13 +61,15 @@ public final class MyonLife {
     /** Forage searches come this much sooner and reach this much farther (plan 4.2 "采集效率更高"; project number). */
     public static final double FORAGE_SCALE = 1.5;
     // Real contact and attack recovery leave room for both combatants to respond.
-    private static final int STRIKE_COOLDOWN = 32, FOE_MEMORY = 200, STICK_SEARCH = 200;
+    private static final int STRIKE_COOLDOWN = 32, FOE_MEMORY = 200, STICK_SEARCH = 200, TWIG_REACH = 12;
     private static final float STICK_DAMAGE = 1.5f, BARE_DAMAGE = 1f;
     private final YukkuriEntity entity;
     private String quirk;
     private boolean kanroken, initialized;
     private int strikeCooldown, searchCooldown, foeTicks, pulling;
     private UUID foe;
+    private record Twig(BlockPos stand, BlockPos branch) {}
+    private Twig twig;
 
     public MyonLife(YukkuriEntity entity) { this.entity = entity; }
 
@@ -115,23 +125,45 @@ public final class MyonLife {
         if (searchCooldown > 0) searchCooldown--;
         // The clip (a command, which sends the goals away) owns the body; the twig is in the mouth at its pull marker.
         if (pulling > 0 && ++pulling == ClipMarkers.of("snatch_pull").ticks("pull", 7)) { pulling = 0; armed(); }
-        if (searchCooldown == 0 && !kanroken && free()) pickUpDropped();
+        // The look for a tree to pull a twig from is the passive clock's memory only; walking there and pulling is the stick goal's.
+        if (searchCooldown == 0 && !kanroken && free()) { searchCooldown = STICK_SEARCH; twig = findTwig(); }
     }
 
     private boolean free() {
         return !entity.inert() && !entity.life().isSleeping() && !entity.isPanicking() && entity.life().mouth().isEmpty()
                 && !entity.family().stage().equals(FamilyLife.Stage.BABY);
     }
-    /** A dropped stick within reach goes into the mouth. */
-    private void pickUpDropped() {
-        var near = entity.level().getEntitiesOfClass(ItemEntity.class, entity.getBoundingBox().inflate(1.2),
-                item -> item.isAlive() && item.getItem().is(Items.STICK));
-        if (near.isEmpty()) return;
-        near.getFirst().getItem().shrink(1);
-        if (near.getFirst().getItem().isEmpty()) near.getFirst().discard();
+    /** A dropped stick within reach, or null. */
+    private ItemEntity droppedStick() {
+        return entity.level().getEntitiesOfClass(ItemEntity.class, entity.getBoundingBox().inflate(1.2),
+                item -> item.isAlive() && item.getItem().is(Items.STICK)).stream().findFirst().orElse(null);
+    }
+    /** The dropped stick goes into the mouth. */
+    private void pickUp(ItemEntity stick) {
+        stick.getItem().shrink(1);
+        if (stick.getItem().isEmpty()) stick.discard();
         armed();
         GameplayLog.event(entity,"myon","pickup item={} count=1 source={} remaining={} holder=kanroken",
-                Items.STICK,near.getFirst().getUUID(),near.getFirst().getItem().getCount());
+                Items.STICK,stick.getUUID(),stick.getItem().getCount());
+    }
+    /** The nearest leaf or log with a free, supported cell beside it at a height the Myon can pull at, and a way there; null when none. */
+    private Twig findTwig() {
+        var level = entity.level();
+        var here = entity.blockPosition();
+        BlockPos best = null, bestBranch = null;
+        double bestDistance = Double.MAX_VALUE;
+        for (var p : BlockPos.betweenClosed(here.offset(-TWIG_REACH, 0, -TWIG_REACH), here.offset(TWIG_REACH, 2, TWIG_REACH))) {
+            var state = level.getBlockState(p);
+            if (!state.is(BlockTags.LEAVES) && !state.is(BlockTags.LOGS)) continue;
+            for (var side : Direction.Plane.HORIZONTAL) {
+                var cell = p.relative(side);
+                double distance = cell.distSqr(here);
+                if (distance >= bestDistance || !level.getBlockState(cell).isAir()
+                        || !level.getBlockState(cell.below()).isFaceSturdy(level, cell.below(), Direction.UP)) continue;
+                best = cell.immutable(); bestBranch = p.immutable(); bestDistance = distance;
+            }
+        }
+        return best == null || !entity.life().reachable(best, false) ? null : new Twig(best, bestBranch);
     }
     private void armed() {
         kanroken = true;
@@ -226,61 +258,63 @@ public final class MyonLife {
     }
 
     public Goal goal() { return new FightGoal(); }
-    public Goal stickGoal() { return new StickGoal(); }
+    public DriveGoal stickGoal() { return new StickGoal(); }
 
     /**
-     * An unarmed Myon walks to the nearest tree it can reach, stands beside a low leaf or log, pulls a twig off (snatch_pull) and holds
-     * it as its Kanroken at the clip's pull marker (counted in tick, since the clip takes the body from every goal).
+     * An unarmed Myon with a stick to take: a dropped stick at its feet goes into its mouth, and a tree it has seen (the clock's memory)
+     * is walked to, a twig pulled off (snatch_pull) and held as its Kanroken at the clip's pull marker (counted in tick, since the clip
+     * takes the body from every goal). The look for the tree is the clock's; this goal only offers, walks, pulls and picks up.
      */
-    private final class StickGoal extends Goal {
-        private static final int REACH = 12, GIVE_UP = 400;
-        private BlockPos stand, branch;
+    private final class StickGoal extends DriveGoal {
+        private static final int GIVE_UP = 400;
+        private static final String DOMAIN = "myon";
         private int ticks;
         private boolean blocked;
-        StickGoal() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
+        StickGoal() { super(entity); setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
         private boolean ready() { return myon() && !kanroken && free() && !entity.life().hasUrgentNeed() && !entity.isInWaterOrBubble() && entity.onGround(); }
-        @Override public boolean canUse() {
-            if (searchCooldown > 0 || !ready()) return false;
-            searchCooldown = STICK_SEARCH;
-            return findBranch();
+        @Override protected boolean eligible() { return ready(); }
+        @Override protected List<Desire> wants() {
+            if (pulling > 0) return List.of();
+            if (droppedStick() != null)
+                return List.of(Desire.offer(DOMAIN, "stick_pickup", null, DriveWeights.of(DOMAIN, "stick_want", 45), 0, Tier.ORDINARY,
+                        () -> List.of(entity.blockPosition()), () -> "dropped stick at hand"));
+            var known = twig;
+            if (known == null) return List.of();
+            return List.of(Desire.offer(DOMAIN, "stick_twig", known.branch(), DriveWeights.of(DOMAIN, "stick_want", 45),
+                    known.stand().distSqr(entity.blockPosition()), Tier.ORDINARY,
+                    () -> List.of(entity.blockPosition(), known.branch()), () -> "twig at " + known.branch()));
         }
-        @Override public boolean canContinueToUse() { return !blocked && pulling == 0 && ready() && ticks < GIVE_UP; }
-        @Override public boolean requiresUpdateEveryTick() { return true; }
-        @Override public void start() { ticks = 0; blocked = false; }
-        @Override public void tick() {
-            if (pulling > 0 || blocked) return;
-            ticks++;
+        @Override public boolean stillValid() { return pulling > 0 || !blocked && ready() && ticks < GIVE_UP; }
+        @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) {
+            if (offer.desire().intentId().equals("stick_pickup")) {
+                var stick = droppedStick();
+                if (stick == null) return false;
+                pickUp(stick);
+                return true;
+            }
+            if (twig == null) return false;
+            ticks = 0; blocked = false;
+            return true;
+        }
+        @Override public ExecutorGate.Step advance() {
+            if (kanroken) return ExecutorGate.Step.DONE;
+            if (pulling > 0) return ExecutorGate.Step.RUNNING;
+            if (blocked || ++ticks >= GIVE_UP) return ExecutorGate.Step.FAILED;
+            var stand = twig.stand();
             double dx = stand.getX() + .5 - entity.getX(), dz = stand.getZ() + .5 - entity.getZ();
             if (dx * dx + dz * dz > .25) {
                 blocked = SurfaceApproach.walkResult(entity, Vec3.atBottomCenterOf(stand), null, .9) == SurfaceApproach.Result.BLOCKED;
-                return;
+                return ExecutorGate.Step.RUNNING;
             }
             entity.getNavigation().stop();
             entity.playAction("snatch_pull");
             pulling = 1;
-            GameplayLog.event(entity, "myon", "twig pull at={} branch={}", stand, branch);
+            GameplayLog.event(entity, "myon", "twig pull at={} branch={}", stand, twig.branch());
+            return ExecutorGate.Step.RUNNING;
         }
-        @Override public void stop() { SurfaceApproach.halt(entity); stand = null; branch = null; }
-        /** The nearest leaf or log with a free, supported cell beside it at a height the Myon can pull at, and a way there. */
-        private boolean findBranch() {
-            var level = entity.level();
-            var here = entity.blockPosition();
-            BlockPos best = null, bestBranch = null;
-            double bestDistance = Double.MAX_VALUE;
-            for (var p : BlockPos.betweenClosed(here.offset(-REACH, 0, -REACH), here.offset(REACH, 2, REACH))) {
-                var state = level.getBlockState(p);
-                if (!state.is(BlockTags.LEAVES) && !state.is(BlockTags.LOGS)) continue;
-                for (var side : Direction.Plane.HORIZONTAL) {
-                    var cell = p.relative(side);
-                    double distance = cell.distSqr(here);
-                    if (distance >= bestDistance || !level.getBlockState(cell).isAir()
-                            || !level.getBlockState(cell.below()).isFaceSturdy(level, cell.below(), Direction.UP)) continue;
-                    best = cell.immutable(); bestBranch = p.immutable(); bestDistance = distance;
-                }
-            }
-            if (best == null || !entity.life().reachable(best, false)) return false;
-            stand = best; branch = bestBranch;
-            return true;
+        @Override public void end(String reason) {
+            SurfaceApproach.halt(entity);
+            twig = null;
         }
     }
 
