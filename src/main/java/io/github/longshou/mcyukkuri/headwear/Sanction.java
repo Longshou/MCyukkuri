@@ -224,8 +224,7 @@ public final class Sanction {
     private Case candidate() {
         if (!enabled() || !(entity.level() instanceof ServerLevel level) || !entity.family().adult()) return null;
         var open = CASES.get(level);
-        if (open == null || open.isEmpty()) return null;
-        for (var c : open.values()) {
+        if (open != null) for (var c : open.values()) {
             if (c.target().equals(servedTarget) && c.since() == servedSince) continue;
             if (!(level.getEntity(c.target()) instanceof YukkuriEntity accused) || !eligibleTarget(accused) || entity.distanceToSqr(accused) > 100
                     || lapsed(level, accused, c) || executorsOf(accused) >= MAX_EXECUTORS || !executor(entity, accused, c.reason())
@@ -278,9 +277,10 @@ public final class Sanction {
         @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) {
             var c = candidate();
             if (c == null || !c.target().equals(offer.desire().target())) return false;
-            // A noticed frenzy has no case yet: carrying it out opens it, by this body's own decision.
-            if (!cases((ServerLevel) entity.level()).containsKey(c.target()) && !request((YukkuriEntity) ((ServerLevel) entity.level()).getEntity(c.target()), c.reason(), entity)) return false;
-            noticed = null;
+            if (!(((ServerLevel) entity.level()).getEntity(c.target()) instanceof YukkuriEntity accused)) return false;
+            // A noticed frenzy has no live case yet (none, or only a lapsed one): carrying it out opens it, by this body's own decision.
+            if (judged(accused) == null && !request(accused, c.reason(), entity)) return false;
+            if (c.target().equals(noticed)) noticed = null;
             return take(c);
         }
         @Override public boolean stillValid() { return valid(); }

@@ -85,6 +85,9 @@ public final class HouseLife implements EcologyRoutine {
     private Vec3 contactTarget, restPosition;
     private BlockPos refuge, scoutTarget;
     private boolean crossedEntrance, exiting;
+    /** The way out it last found blocked, kept until the body, the entrance or the bodies in it change. */
+    private BlockedExit exitBlocked;
+    private record BlockedExit(BlockPos from, net.minecraft.world.level.block.state.BlockState entrance, long crowd) {}
     private int carryAge, restCheckAt, scoutAt, scouts, hideUntil, peekAt, denCheckAt;
     private double humanDistance = 99;
     private boolean lastDeliveredLint;
@@ -160,6 +163,7 @@ public final class HouseLife implements EcologyRoutine {
         if (!entity.isAlive() || entity.inert() || entity.isPassenger()
                 || entity.isCommandPlaying() || entity.operations().active()) return false;
         var value = nest(); if (value == null) return false;
+        if (exitBlocked != null && exitBlocked.equals(blockedExit(value))) return false;
         if (exiting) return entity.distanceToSqr(Vec3.atBottomCenterOf(value.entrance())) >= .04;
         return entity.blockPosition().equals(value.getBlockPos())
                 && (entity.isPanicking() || entity.isOnFire() || entity.isInWaterOrBubble()
@@ -167,11 +171,22 @@ public final class HouseLife implements EcologyRoutine {
     }
     public void tickExit() {
         var value = nest(); if (value == null) return;
-        if (!exiting) { movement.stop(); exiting = true; }
+        if (!exiting) { movement.stop(); exiting = true; exitBlocked = null; }
         var exit = value.toLocal(entity.position()).z > .16
                 ? value.localPosition(.5, 0, .12) : Vec3.atBottomCenterOf(value.entrance());
-        if (!exitMovement.moveTo(exit, 1.15))
-            GameplayLog.limited(entity, "house", "exit_failed", 200, "nest exit blocked home={} exit={}", nest, exit);
+        if (!exitMovement.moveTo(exit, 1.15)) {
+            // The way out is blocked: it stays in until something real changes (it is moved, the entrance or the bodies in it change).
+            exitBlocked = blockedExit(value);
+            GameplayLog.event(entity, "house", "exit_failed nest exit blocked home={} exit={}", nest, exit);
+            stopExit();
+        }
+    }
+    private BlockedExit blockedExit(HouseNestBlockEntity value) {
+        var entrance = value.entrance();
+        long crowd = 0;
+        for (var other : entity.level().getEntitiesOfClass(YukkuriEntity.class, new AABB(entrance).inflate(.5), o -> o != entity && o.isAlive()))
+            crowd += other.getId() * 31L + 1;
+        return new BlockedExit(entity.blockPosition(), entity.level().getBlockState(entrance), crowd);
     }
     public void stopExit() { exitMovement.stop(); exiting = false; }
 
