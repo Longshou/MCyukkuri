@@ -1,5 +1,8 @@
 package io.github.longshou.mcyukkuri.settlement;
 
+import io.github.longshou.mcyukkuri.perception.Cue;
+import io.github.longshou.mcyukkuri.perception.Senses;
+
 import io.github.longshou.mcyukkuri.cognition.Ability;
 import io.github.longshou.mcyukkuri.dialogue.SpeechAddress;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
@@ -518,7 +521,8 @@ public final class DenSeal {
             if (inside) {
                 var callers = level.getEntitiesOfClass(YukkuriEntity.class, y.getBoundingBox().inflate(8), caller -> {
                     var other = caller.status().reactions().threat().seal().opening;
-                    return other.barrier == screen && other.phase == OpeningPhase.CALL && other.callee == y && y.distanceToSqr(caller) <= 64;
+                    return other.barrier == screen && other.phase == OpeningPhase.CALL && other.callee == y
+                            && Senses.hears(y, caller.getEyePosition(), screen.getBlockPos(), Cue.FAMILY_CALL);
                 });
                 if (!callers.isEmpty()) {
                     var danger = y.status().reactions().threat().evidence();
