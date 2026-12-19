@@ -28,7 +28,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.Performances;
  * A young's first voyage on its own hat (初航; AQUATIC 家庭、照护与初航, CHILDHOOD 水生幼体): old enough and able (solid food, hopping,
  * learning, the shared young-seat limit), wearing its own hat with a stick for it, its parent aboard her boat near it on a calm day,
  * it tries its own hat as a boat. Off its parent's hat it sets out by whichever way is physically open: onto the bank when a hop
- * reaches one (it sets its hat down on the water from there and boards it, its own {@code set_out}), else from her brim, setting
+ * reaches one (it sets its hat down on the water from there and boards it, {@code SetOut.Launch}), else from her brim, setting
  * its hat down on the calm water beside her hull and hopping onto it from hull to hull. It paddles out round a point of open water
  * by its parent's boat, comes back to the bank and takes its hat back (its own {@code come_ashore}). Back ashore wearing it, it
  * sails from then on ({@code ChildhoodLife.learnSailing}). A fall into the

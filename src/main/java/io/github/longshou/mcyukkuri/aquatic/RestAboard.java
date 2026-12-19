@@ -15,8 +15,8 @@ import java.util.function.Supplier;
  * same carrier rest the night uses ({@code askCarrierRest}, {@link NightRest}), with hunger alone not refusing or cutting it
  * short (she cannot reach food either, {@code readyForCarrierRest(true)}/{@code askCarrierRest(true)}); the fatigue goal then
  * lays her down on the seat and restores her energy over the real sleep, not a string of hunger-cut naps. Done when the ask
- * is made (the life layer's own rest then plays out); with the hull not lying still, a bounded look ends the wait (not a
- * failure) and the next one asks again.
+ * is made (the life layer's own rest then plays out); until the hull lies still and she is ready she waits once, to the
+ * deadline ({@link MooredRest}).
  */
 final class RestAboard implements Intent {
     /** One day's wait at most (ticks, as {@link NightRest}). */
