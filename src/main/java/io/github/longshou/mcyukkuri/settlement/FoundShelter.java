@@ -449,7 +449,7 @@ public final class FoundShelter implements MotorOwner {
     }
 
     public boolean plan() {
-        if (now() < nextScan || !wantsNow()) return false;
+        if (!wantsNow()) return false;
         nextScan = now() + 80;
         var here = body.blockPosition();
         var found = findUsableShelter(here, false);

@@ -1370,8 +1370,6 @@ public final class YukkuriLife {
     // ==== task hub ====
     /** The domain of every offer of the ordinary-life executor. */
     public static final String DOMAIN = "life";
-    /** Ticks a want the body could not begin (no water found, no bed to claim) stays out of its offers before it is asked again. */
-    private static final int PROBE_PACE = 20;
 
     /**
      * What the body can pull on, each a separate offer of the one chooser (the id is the intent). Strengths come from the body's own
@@ -1386,8 +1384,10 @@ public final class YukkuriLife {
             return null;
         }
     }
-    /** Game time until which a want that found nothing to do is not offered again. */
-    private final java.util.EnumMap<Want, Long> declined = new java.util.EnumMap<>(Want.class);
+    /** The facts a want was last offered on and then could not begin; the want is offered again once they differ (not on a timer). */
+    private final java.util.EnumMap<Want, List<Object>> declined = new java.util.EnumMap<>(Want.class);
+
+    private List<Object> offerFacts() { return List.of(entity.blockPosition(), Math.round(nutrition / 10), Math.round(energy / 10), task); }
 
     /** Whether ordinary life may hold this body at all right now. Reads only. */
     public boolean eligible() {
@@ -1426,10 +1426,8 @@ public final class YukkuriLife {
     }
 
     private void want(List<Desire> out, Want want, double desire, String why) {
-        var until = declined.get(want);
-        if (until != null && level().getGameTime() < until) return;
-        out.add(Desire.offer(DOMAIN, want.id(), null, desire, 0, Tier.ORDINARY,
-                () -> List.of(entity.blockPosition(), Math.round(nutrition / 10), Math.round(energy / 10), task), () -> why));
+        if (offerFacts().equals(declined.get(want))) return;
+        out.add(Desire.offer(DOMAIN, want.id(), null, desire, 0, Tier.ORDINARY, this::offerFacts, () -> why));
     }
 
     private void collectWants(List<Desire> out) {
@@ -1446,12 +1444,12 @@ public final class YukkuriLife {
         if (planWait > 0) return;
         boolean penned = penned();
         boolean thirsty = needsDrink();
-        if (thirsty || wantsStreetRinse()) want(out, Want.DRINK, NeedDesire.drink(dryness, thirsty), thirsty ? "thirst" : "rinse");
+        if ((thirsty || wantsStreetRinse()) && home.nearestDrink(thirsty) != null) want(out, Want.DRINK, NeedDesire.drink(dryness, thirsty), thirsty ? "thirst" : "rinse");
         // Getting out of the rain is the status module's weather reaction (WeatherReaction.WeatherGoal); here only the walk back to the own nest.
         if (!entity.isPassenger() && rainOutside() && !covered(entity.blockPosition()) && nutrition >= 30 && !entity.settlement().underway()
                 && !ParentCarry.awaitsCarrier(entity) && !comfortDue()) want(out, Want.RAIN_HOME, 68, "rain");
         float pressure = toiletPressure();
-        if (pressure >= 40 && !entity.isPassenger() && !entity.leafSwaddle().wrapped())
+        if (pressure >= 40 && !entity.isPassenger() && !entity.leafSwaddle().wrapped() && toiletTripWorthIt())
             want(out, Want.RELIEF, NeedDesire.relief(pressure), "pressure=" + Math.round(pressure));
         // The house body's own routine outranks every errand of the day; a body that cannot sleep as it is warms first.
         boolean routine = homeProvider().routineDue(this);
@@ -1461,12 +1459,13 @@ public final class YukkuriLife {
         if (!penned && canEat()) {
             double hunger = NeedDesire.meal(nutrition);
             // A pending care of the young is not pushed aside by a long walk to the winter stock.
-            if (entity.wintering().stockedHome() != null && (temperature.unsafeSleep() || hasUrgentNeed() || !familyCareDue()))
+            if ((temperature.unsafeSleep() || hasUrgentNeed() || !familyCareDue()) && entity.wintering().wantsMeal())
                 want(out, Want.WINTER_MEAL, hunger + 2, "winter_stock");
-            if (maySeekFood()) want(out, Want.MEAL, hunger, "nutrition=" + Math.round(nutrition));
+            if (maySeekFood() && mealPlan() != null) want(out, Want.MEAL, hunger, "nutrition=" + Math.round(nutrition));
         }
         if (!penned && nutrition < 30 && canEat() && level().getGameTime() >= cropSearchAfter
-                && Grazing.streetForager(entity) && EventHooks.canEntityGrief(level(), entity)) want(out, Want.CROP, 50, "crop");
+                && Grazing.streetForager(entity) && EventHooks.canEntityGrief(level(), entity) && Grazing.nearbyCrop(entity) != null)
+            want(out, Want.CROP, 50, "crop");
         if (entity.family().followsShelterLead()) return;
         if (!penned) {
             boolean freeToShelter = !ParentCarry.awaitsCarrier(entity);
@@ -1498,7 +1497,7 @@ public final class YukkuriLife {
         boolean started = start(want);
         if (!started) {
             targetBlock = null;
-            declined.put(want, level().getGameTime() + PROBE_PACE);
+            declined.put(want, offerFacts());
         }
         return started;
     }
@@ -1605,9 +1604,12 @@ public final class YukkuriLife {
         return false;
     }
 
+    /** What the meal search found: a loose portion and/or a bowl to walk to, else a window to beg at. */
+    private record MealPlan(ItemEntity food, BlockPos bowl, Entity glassFood, GlassPlan glass) {}
+
     /** The meal: one pass in the species' own order (taste, then nearness) over the portions it can see; the first one it can really
-     *  walk to is the meal, else a bowl, else a pane to press at. Nothing is remembered about a portion that was passed over. */
-    private boolean startMeal() {
+     *  walk to is the meal, else a bowl, else a pane to press at. Reads only, so the offer can ask it; null when there is nothing to go to. */
+    private MealPlan mealPlan() {
         boolean canCollect = EventHooks.canEntityGrief(level(), entity);
         var offered = level().getEntitiesOfClass(ItemEntity.class, entity.getBoundingBox().inflate(TravelRange.search(entity,8)), item ->
                 item.isAlive() && seeksFood(item.getItem()) && Senses.sees(entity, item, Cue.Need.FOOD));
@@ -1615,13 +1617,14 @@ public final class YukkuriLife {
         boolean mayPress = !ignoresScraps;
         Entity glassFood = null;
         GlassPlan glassPlan = null;
-        targetFood = null; int delayed = 0, outOfBabyRange = 0, unreachable = 0;
+        ItemEntity food = null;
+        int delayed = 0, outOfBabyRange = 0, unreachable = 0;
         for (var item : offered.stream().sorted(Comparator.comparingInt((ItemEntity it) -> FoodTaste.rank(it.getItem()))
                 .thenComparingDouble(entity::distanceToSqr)).toList()) {
             if (!TravelRange.babyDestination(entity, item.blockPosition())) { outOfBabyRange++; continue; }
             if (foodRejected(item)) { unreachable++; continue; }
             if (canCollect && canApproachFood(item)) {
-                targetFood = item;
+                food = item;
                 break;
             }
             if (mayPress && glassFood == null) {
@@ -1631,16 +1634,12 @@ public final class YukkuriLife {
             if (item.hasPickUpDelay()) delayed++;
             else unreachable++;
         }
-        if (canCollect && targetFood == null && !offered.isEmpty()) GameplayLog.limited(entity, "meal", "food_plan_refused", 400,
+        if (canCollect && food == null && !offered.isEmpty()) GameplayLog.limited(entity, "meal", "food_plan_refused", 400,
                 "loose food in reach but not planned items={} pickupDelay={} outOfBabyRange={} unreachable={} task={} nutrition={}",
                 offered.size(), delayed, outOfBabyRange, unreachable, task, nutrition);
-        targetBlock = canCollect ? nearestCare(CareBlock.Kind.BOWL, true) : null;
-        if (canCollect && targetFood == null && targetBlock == null) refuseReachableServing();
-        if (ignoresScraps) targetFood = null;
-        if (targetFood != null || targetBlock != null) {
-            beginFood(targetFood, targetBlock);
-            return true;
-        }
+        var bowl = canCollect ? nearestCare(CareBlock.Kind.BOWL, true) : null;
+        if (ignoresScraps) food = null;
+        if (food != null || bowl != null) return new MealPlan(food, bowl, null, null);
         if (mayPress && glassFood == null) {
             double range = foodNoticeRange();
             for (var player : level().getEntitiesOfClass(Player.class, entity.getBoundingBox().inflate(range),
@@ -1650,7 +1649,24 @@ public final class YukkuriLife {
                 if (glassPlan != null && !reachable(player.blockPosition(), false)) { glassFood = player; break; }
             }
         }
-        if (glassFood == null) return false;
+        return glassFood == null ? null : new MealPlan(null, null, glassFood, glassPlan);
+    }
+
+    private boolean startMeal() {
+        var plan = mealPlan();
+        targetFood = null;
+        if (plan == null) {
+            targetBlock = null;
+            if (EventHooks.canEntityGrief(level(), entity)) refuseReachableServing();
+            return false;
+        }
+        if (plan.glassFood() == null) {
+            beginFood(plan.food(), plan.bowl());
+            return true;
+        }
+        var glassFood = plan.glassFood();
+        var glassPlan = plan.glass();
+        targetBlock = null;
         foodGlassTarget = glassFood;
         foodGlassStand = glassPlan.stand();
         foodGlassPane = glassPlan.pane();
@@ -1766,7 +1782,7 @@ public final class YukkuriLife {
             if (entity.wintering().continueMeal()) {
                 if (pursuitTicks >= winterNeedCheckAt) {
                     winterNeedCheckAt = pursuitTicks + 20;
-                    if (winterMealYields()) return true;
+                    if (planWinterPriority()) return true;
                 }
                 if (!hasUrgentNeed() && familyCareDue()) { stopGoal(); return false; }
                 return true;
@@ -1810,7 +1826,6 @@ public final class YukkuriLife {
     }
 
     /** The winter meal yields to a thirst, a full bowel or a cold that can really be answered. */
-    private boolean winterMealYields() { return planWinterPriority(); }
 
     /** Whether the life sleep would accept this spot now (and stay asleep here), so another goal that holds it up (a prowl) lets go. */
     public boolean wantsRest() {
@@ -1888,6 +1903,15 @@ public final class YukkuriLife {
     private boolean followsRule(Ability ability) {
         if (!entity.pet().isPet() || nutrition < 15 || energy < 15) return true;
         return entity.skills().attempt(ability) == Attempt.DONE;
+    }
+    /** Whether either urge has somewhere to go: a toilet it can use, or a hold already so hard that the ground will do. Reads only. */
+    private boolean toiletTripWorthIt() {
+        boolean pet = Custody.view(entity).owner() != null || home() != null && !naturalHome();
+        for (var kind : ToiletNeeds.Kind.values()) {
+            float pressure = toiletNeeds.pressure(kind);
+            if (pressure >= 40 && available(kind) && (pressure >= (pet ? 90 : 70) || home.nearestToilet(kind) != null)) return true;
+        }
+        return false;
     }
     private boolean planToilet() {
         // A closed leaf swaddle keeps the young one from going by itself; only a parent's care opens it (family/LeafSwaddle).
@@ -3147,9 +3171,11 @@ public final class YukkuriLife {
                 // that contested a moment ago) keeps the order: the one that looks hungrier goes first, equal looks split by id, and the
                 // one behind spends its waiting budget (20..220 ticks, self-control) and then goes, so it never waits for good.
                 boolean scarce = targetFood.getItem().getCount() <= rivals.size();
-                if (scarce && nutrition >= FoodOrder.STARVING_BELOW && rivals.stream().anyMatch(rival -> rival.life().contestsFood()
-                        && entity.groupInteraction().contest(rival, ContestPrizes.food(targetFood)))) return;
                 boolean looksHungry = looksHungry();
+                // A fed body does not pull a rival that visibly looks hungry into a contest: that one goes first by the order below.
+                if (scarce && nutrition >= FoodOrder.STARVING_BELOW && rivals.stream().anyMatch(rival -> rival.life().contestsFood()
+                        && (looksHungry || !rival.life().looksHungry())
+                        && entity.groupInteraction().contest(rival, ContestPrizes.food(targetFood)))) return;
                 boolean behindRival = scarce && rivals.stream().anyMatch(rival ->
                         rival.life().contestsFood() && FoodOrder.yieldsTo(looksHungry, entity.getUUID(), rival.life().looksHungry(), rival.getUUID()));
                 if (behindRival && queueTicks++ < wait) {

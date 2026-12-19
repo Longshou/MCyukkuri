@@ -63,27 +63,40 @@ public final class StallTheft implements MotorOwner {
                 && EventHooks.canEntityGrief(level(), body);
     }
 
-    /** A hungry street body that could go for a crate. Reads only. */
-    boolean wants() { return eligible() && mouth().freeForExternalWork(); }
+    /** A hungry street body with a crate it can see and stand at. Reads only, so the offer exists only when there is one. */
+    boolean wants() { return eligible() && mouth().freeForExternalWork() && findStand() != null; }
 
-    boolean plan() {
-        if (!wants()) return false;
+    private boolean paused(BlockPos pos) {
+        var pause = pauses.get(pos);
+        return pause != null && !(now() >= pause.until() && (pause.watcher() == null || !watching(pause.watcher())));
+    }
+
+    private BlockPull.Stand findStand() {
         var person = nearbyPerson();
-        if (person != null && tooRisky(person)) return false;
-        pauses.values().removeIf(pause -> now() >= pause.until() && (pause.watcher() == null || !watching(pause.watcher())));
+        if (person != null && tooRisky(person)) return null;
         var origin = body.blockPosition();
         double best = Double.POSITIVE_INFINITY;
+        BlockPull.Stand found = null;
         for (var pos : BlockPos.betweenClosed(origin.offset(-SEARCH, -1, -SEARCH), origin.offset(SEARCH, 1, SEARCH))) {
             double distance = body.distanceToSqr(pos.getCenter());
-            if (distance > SEARCH * SEARCH || distance >= best || pauses.containsKey(pos) || !available(pos)) continue;
+            if (distance > SEARCH * SEARCH || distance >= best || paused(pos) || !available(pos)) continue;
             var front = level().getBlockState(pos).getValue(ProduceCrateBlock.FACING);
             var candidate = BlockPull.stand(body, pos, EnumSet.complementOf(EnumSet.of(front)));
             if (candidate == null) continue;
             if (!Senses.sees(body, candidate.contact(), pos, null)) continue;
-            stand = candidate;
+            found = candidate;
             best = distance;
         }
-        if (stand == null) return false;
+        return found;
+    }
+
+    boolean plan() {
+        if (!eligible() || !mouth().freeForExternalWork()) return false;
+        var found = findStand();
+        if (found == null) return false;
+        pauses.values().removeIf(pause -> now() >= pause.until() && (pause.watcher() == null || !watching(pause.watcher())));
+        stand = found;
+        var person = nearbyPerson();
         routeUntil = now() + ROUTE_TICKS;
         if (person != null) body.getLookControl().setLookAt(person, 30, 30);
         GameplayLog.event(body, "forage", "stall approach crate={} mode={} nutrition={}",

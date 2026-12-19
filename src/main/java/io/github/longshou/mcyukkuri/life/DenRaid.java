@@ -107,7 +107,7 @@ final class DenRaid implements MotorOwner {
     }
 
     boolean plan() {
-        if (!wants() || now() < nextScan) return false;
+        if (!wants()) return false;
         nextScan = now() + SCAN_EVERY;
         var shelter = visibleDen();
         if (shelter == null) return false;

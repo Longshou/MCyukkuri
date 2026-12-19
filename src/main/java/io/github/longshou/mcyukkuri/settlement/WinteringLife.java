@@ -111,14 +111,22 @@ public final class WinteringLife extends Goal {
         entity.getNavigation().stop();
     }
 
-    /** Called by the higher-priority life goal, after drink/toilet/thermal and family checks. */
-    public boolean planMeal() {
+    /**
+     * Whether a meal from the own stock can be walked to now: the stock is stocked and its pile reachable. Reads the body; the only
+     * thing it keeps is the pace of a pile found out of reach (the walk is not asked again for 100 ticks).
+     */
+    public boolean wantsMeal() {
         if (level().getGameTime() < nextMeal || !ready() || !entity.life().canEat()
                 || entity.independence().householdOuting() && !entity.life().hasUrgentNeed()) return false;
         var home = stockedHome();
         if (home == null) return false;
         var pile = home.pile();
         if (pile == null || !mealContact.near(pile) && !entity.life().reachable(pile.standCell(), false)) { nextMeal = level().getGameTime() + 100; return false; }
+        return true;
+    }
+    /** Called by the higher-priority life goal, after drink/toilet/thermal and family checks. */
+    public boolean planMeal() {
+        if (!wantsMeal()) return false;
         mealRoute = true; mealTicks = 0; mealContact.reset(); return true;
     }
     public boolean continueMeal() {
