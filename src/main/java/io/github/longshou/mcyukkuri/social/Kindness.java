@@ -327,19 +327,20 @@ public final class Kindness {
         };
     }
 
-    public boolean continues() { return running && !finished && ticks < ATTEMPT && valid(); }
+    public boolean continues() {
+        if (running && !finished && ticks < ATTEMPT && valid()) return true;
+        if (running && act != null && guest != null)
+            GameplayLog.limited(giver, "kindness", "end." + act, 200, "response ended act={} peer={} finished={} ticks={} ready={} peerOk={} near={}",
+                    act, guest.getUUID(), finished, ticks, ready(true), peer(guest, true), giver.distanceToSqr(guest));
+        return false;
+    }
     /** A response is under way from the accepted request until it stops; ambient wild cards must not reserve her then. */
     public boolean active() { return act != null; }
     public boolean helping(YukkuriEntity peer) { return act != null && guest == peer; }
     public Commitment commitment() { return act == Act.BITE && contact > 0 ? Commitment.HARD : Commitment.NONE; }
 
     public Step advance() {
-        if (!continues()) {
-            if (act != null && guest != null)
-                GameplayLog.limited(giver, "kindness", "end." + act, 200, "response ended act={} peer={} finished={} ticks={} ready={} peerOk={} near={}",
-                        act, guest.getUUID(), finished, ticks, ready(running), peer(guest, running), giver.distanceToSqr(guest));
-            return Step.DONE;
-        }
+        if (!continues()) return Step.DONE;
         step();
         return blocked ? Step.FAILED : finished ? Step.DONE : Step.RUNNING;
     }
