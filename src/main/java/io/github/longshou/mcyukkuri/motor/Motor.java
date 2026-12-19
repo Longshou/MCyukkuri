@@ -10,6 +10,7 @@ import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.motor.action.Grab;
 import io.github.longshou.mcyukkuri.motor.action.Launch;
 import io.github.longshou.mcyukkuri.motor.action.Walk;
+import io.github.longshou.mcyukkuri.motor.geom.ArcSolver;
 import io.github.longshou.mcyukkuri.motor.geom.Ballistic;
 import io.github.longshou.mcyukkuri.motor.geom.Effort;
 import io.github.longshou.mcyukkuri.motor.geom.Gait;
@@ -274,6 +275,14 @@ public final class Motor {
     /** Begin an airborne impulse before vanilla chooses this tick's friction; collision still determines actual contact. */
     public static void takeoff(YukkuriEntity body, Vec3 v, String cause) {
         Takeoff.apply(body::setOnGround, () -> velocity(body, v, cause));
+    }
+
+    /** The body's own hop straight up, as high as its ability reaches; a no-op unless it stands on the ground. */
+    public static boolean hopInPlace(YukkuriEntity body, String cause) {
+        BodyAbility ability = BodyAbility.of(body);
+        if (!ability.canJump() || !body.onGround()) return false;
+        takeoff(body, new Vec3(body.getDeltaMovement().x, ArcSolver.vyFor(ability.hopHeight()), body.getDeltaMovement().z), cause);
+        return true;
     }
 
     /** The take-off write order, independent of Minecraft: clear ground contact before applying the airborne impulse. */

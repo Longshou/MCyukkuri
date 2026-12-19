@@ -474,6 +474,8 @@ def _pet_tease_feed_verify(window):
         return 'tf_lunge must enter mode=lunge when owner holds sweet'
     if not re.search(rf'\[tease\][^\n]*uuid={wt}[^\n]* mode=wait ', window):
         return 'tf_wait must enter mode=wait when owner holds sweet'
+    if not re.search(rf'\[tease\][^\n]*uuid={lu}[^\n]* hop owner=', window):
+        return 'tf_lunge must hop at the held sweet before the miss'
     if not re.search(rf'\[tease\][^\n]*uuid={lu}[^\n]* miss course=GRIEF ', window):
         return 'tf_lunge must trigger tease miss GRIEF when sweet is withdrawn'
     if re.search(rf'\[tease\][^\n]*uuid={wt}[^\n]* miss ', window):
@@ -521,6 +523,7 @@ add('pet_tease_feed', 'meadow', '手持甜食逗喂：等待流口水、扑空�
         (390, 'yukkuri scenario tool_operator leave'),
     ], expect=[
         r'\[tease\][^\n]*mode=lunge ',
+        r'\[tease\][^\n]* hop owner=',
         r'\[tease\][^\n]*mode=wait ',
         r'\[tease\][^\n]*miss course=GRIEF ',
         r'\[meal\][^\n]*eat tearful=true ceiling_raised=true smile_after_swallow=true ',

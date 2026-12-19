@@ -30,6 +30,7 @@ import io.github.longshou.mcyukkuri.life.EscapeWater;
 import io.github.longshou.mcyukkuri.social.YukkuriPersonality.Trait;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.mind.MindLife;
+import io.github.longshou.mcyukkuri.motor.Motor;
 import io.github.longshou.mcyukkuri.motor.action.Pin;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.pet.PetAftermath;
@@ -216,6 +217,11 @@ final class YukkuriGoals {
                         if (owner.distanceToSqr(player) > 1.5 * 1.5 && owner.distanceToSqr(player) < 6.25)
                             owner.getNavigation().moveTo(player, 1.15);
                         if (teaseTicks == 1 || teaseTicks % 36 == 0) owner.showAmbient("open_drool", "", 34);
+                        // The eager pet's own hop: the less self-control it has, the more often it springs; the height is its body's.
+                        if (teaseTicks >= 8 && owner.distanceToSqr(player) <= 4.0 * 4.0
+                                && owner.getRandom().nextInt(100) < (100 - owner.life().personality().selfControl()) / 20)
+                            if (Motor.hopInPlace(owner, "tease_lunge"))
+                                GameplayLog.event(owner, "tease", "hop owner={} self_control={}", player.getUUID(), owner.life().personality().selfControl());
                     }
                 }
             }
