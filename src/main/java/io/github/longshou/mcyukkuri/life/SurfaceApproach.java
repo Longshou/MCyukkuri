@@ -945,8 +945,14 @@ public final class SurfaceApproach {
 
     private static Vec3 nearestReachable(YukkuriEntity actor,List<Vec3> candidates,AABB obstacle){
         candidates.sort(Comparator.comparingDouble(actor::distanceToSqr));
-        for(var at:candidates)if(Double.isFinite(routeLength(actor,at,obstacle)))return at;
+        for(var at:candidates)if(steppable(actor,at)&&Double.isFinite(routeLength(actor,at,obstacle)))return at;
         return null;
+    }
+
+    /** A stand within one direct step is a stand only if the step is one the move control takes: it cuts any step that puts more of
+     *  the body over water ({@link #dryAim}), so a stand a hair past a bank's edge is no route but a walk that never moves. */
+    private static boolean steppable(YukkuriEntity actor,Vec3 stand){
+        return actor.position().distanceToSqr(stand)>Mth.square(reach(actor))||dryStep(actor,actor.position(),stand);
     }
 
     public static boolean crossesBody(YukkuriEntity actor,Vec3 from,Vec3 to,AABB body){
