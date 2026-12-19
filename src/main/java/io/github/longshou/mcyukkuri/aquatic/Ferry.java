@@ -289,15 +289,15 @@ final class Ferry {
      *  seat, else her entrance place. */
     private static Step boardHop(YukkuriEntity body, PlacedHatEntity hat, YukkuriEntity child, Beckoning beckoning,
                                  List<Vec3> stops, Vec3 seen) {
-        for (var stop : stops) {
-            var hop = new Hop(hat, stop);
-            if (hop.check(body).ok()) return boardingHop(body, hop, hat);
-        }
+        var candidates = new ArrayList<SeatTarget>(stops.size() + 1);
+        for (var stop : stops) candidates.add(new SeatTarget(hat, stop));
+        var chosen = HostMove.firstHop(body, candidates);
+        if (chosen != null) return boardingHop(body, (Hop) chosen.action(), hat);
         if (AquaticLife.aboard(body, hat)) return hopAshore(body).get();
         var seat = hat.restSpot(body);
         if (seat != null) {
-            var hop = new Hop(hat, seat.local());
-            if (hop.check(body).ok()) return boardingHop(body, hop, hat);
+            var seatMove = HostMove.firstHop(body, List.of(seat));
+            if (seatMove != null) return boardingHop(body, (Hop) seatMove.action(), hat);
         }
         var entrance = Hop.ontoBrim(hat, seen);
         var available = entrance.check(body);

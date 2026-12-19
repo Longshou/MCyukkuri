@@ -183,6 +183,8 @@ public final class Hop implements Action {
         var hop = new Hop(host); hop.brimOnly = true; hop.entryNear = near; return hop;
     }
     @Override public SurfaceHost host() { return seatHost != null ? seatHost : departure; }
+    /** Whether this hop lands on {@code host} (false when hopping off it). */
+    public boolean targets(SurfaceHost host) { return seatHost == host; }
     @Override public String id() { return ID; }
 
     private record Flight(Feasibility ready, SeatTarget seat, ArcSolver.Plan plan, boolean more) {

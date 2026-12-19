@@ -98,17 +98,10 @@ final class Convoy implements Intent {
         return AquaticLife.afloat(parentHat) && AquaticLife.aboard(parent, parentHat) && picked(young, parentHat) == ConvoyChoice.Choice.CONVOY && able(young);
     }
 
-    /** What the parent sees: its own hat afloat under it, which it chose to paddle alongside her. */
+    /** What the parent sees: the young riding its own hat afloat alongside her (never reads its private pick). */
     static boolean alongside(YukkuriEntity young, PlacedHatEntity parentHat) {
         var own = AquaticLife.hat(young);
-        return picked(young, parentHat) == ConvoyChoice.Choice.CONVOY && AquaticLife.aboard(young, own) && AquaticLife.afloat(own);
-    }
-
-    /** What the parent can see: it chose to paddle its own hat alongside her and is still on the bank getting it ready (placing it,
-     *  boarding it), able to go and not yet afloat on it. */
-    static boolean preparing(YukkuriEntity young, PlacedHatEntity parentHat) {
-        return picked(young, parentHat) == ConvoyChoice.Choice.CONVOY && able(young) && !alongside(young, parentHat)
-                && !young.isInWaterOrBubble() && !young.life().isSleeping();
+        return own != null && own != parentHat && AquaticLife.aboard(young, own) && AquaticLife.afloat(own);
     }
 
     // ---------------------------------------------------------------- the intent

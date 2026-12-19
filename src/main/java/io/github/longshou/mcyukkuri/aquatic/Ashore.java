@@ -10,7 +10,6 @@ import io.github.longshou.mcyukkuri.family.ShoreCare;
 import io.github.longshou.mcyukkuri.headwear.HatProp;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.intent.Commitment;
-import io.github.longshou.mcyukkuri.intent.Drive;
 import io.github.longshou.mcyukkuri.intent.Intent;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.intent.Method;
@@ -62,7 +61,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 final class Ashore implements Intent {
     /** The whole landing and unload; the whole reclaim; the call of a young ashore from the moored hull; the longest wait for young
      *  to hop off or for the hat to drift into reach (ticks). */
-    private static final int COME = 2400, RECLAIM = 1600, CALL = 1200, WAIT = 300, CLEAR_WAIT = 60, REEVALUATE = 40;
+    private static final int COME = 2400, RECLAIM = 1600, CALL = 1200, WAIT = 300, CLEAR_WAIT = 60;
     /** Route-leg arrival distance. */
     private static final double ARRIVE = .6;
     /** The landing's care beat (PD-08): the nearest young she landed with within this reach (blocks), held at least this long and
@@ -498,15 +497,8 @@ final class Ashore implements Intent {
                 return List.of(() -> new Step.Do(Release.counted(held, hat)));
             }
             if (!canLand) return paddle(hat);
-            // Docked: a young that cannot leave by itself is taken up while she still has a hold for it, whatever she holds already.
-            // The refusal that makes a hopper a dependent may come from the hull's last berth: on this still one its own drive is
-            // asked once to re-read the facts, and that answer is waited for before she takes up a young that can leave by itself.
-            if (dependent != null && carryProblem == null && AquaticLife.jumper(dependent)
-                    && Drive.failed(dependent, "follow_ashore") && reoffered.add(dependent.getUUID())) {
-                Drive.urgent(dependent);
-                return List.of(() -> new Step.Wait(() -> !Drive.failed(dependent, "follow_ashore") || youngLeaving(hat),
-                        REEVALUATE, Behaviors.BOAT_DRIFT));
-            }
+            // Docked: a young that cannot leave by itself (cannot hop, or no dry stand in its hop reach) is taken up while she still
+            // has a hold for it, whatever she holds already.
             if (dependent != null && carryProblem == null) return grabStill(hat, dependent);
             if (held == null && dependent == null && youngAboard(hat))
                 return List.of(() -> new Step.Wait(() -> !youngAboard(hat), WAIT, Behaviors.BOAT_DRIFT));
@@ -818,7 +810,7 @@ final class Ashore implements Intent {
     /** The family landing must also be reachable by the young who will leave under their own power. */
     private boolean youngCanLand(PlacedHatEntity hat) {
         for (var child : AquaticLife.riders(owner, hat))
-            if (leavesByItself(child) && Waters.brimAshore(hat, child) == null) return false;
+            if (AquaticLife.jumper(child) && Waters.brimAshore(hat, child) == null) return false;
         return true;
     }
 
@@ -841,8 +833,6 @@ final class Ashore implements Intent {
     private long carryRefusedHandled;
     /** Young whose carried landing was refused once and was set down on the hull to leave by its own hop. */
     private final Set<UUID> setDown = new HashSet<>();
-    /** Young whose refused own way ashore has been re-read once on this hull before she takes it up. */
-    private final Set<UUID> reoffered = new HashSet<>();
 
     /** Pure: whether her own hop (or its flight) was the last action and the world refused it, not yet handled. */
     private boolean isCarriedHopRefused() {
@@ -877,14 +867,12 @@ final class Ashore implements Intent {
         return null;
     }
 
-    /** A young of hers on the hull leaving it by its own power: with a way ashore of its own, or taking it already. */
+    /** A young of hers on the hull leaving it by its own power: with a way ashore of its own, or already mid-hop off the brim. */
     private boolean youngLeaving(PlacedHatEntity hat) {
         for (var child : owner.family().headcount().perceivedNow()) {
-            var running = IntentRunner.running(child);
             // one already in the air off the brim has left the hull but has not landed: she does not jump into its landing
-            if (running != null && running.intent().id().equals("follow_ashore")) return true;
-            if (child.getVehicle() != hat || !leavesByItself(child)) continue;
-            if (Waters.brimAshore(hat, child) != null) return true;
+            if (child.motor().current() instanceof Hop hop && hop.host() == hat && !child.onGround()) return true;
+            if (child.getVehicle() == hat && leavesByItself(child, hat)) return true;
         }
         return false;
     }
@@ -991,17 +979,16 @@ final class Ashore implements Intent {
         owner.speakCue("hat_out_of_reach");
     }
 
-    /** A young that can hop and whose own way ashore has not been refused: a hopper whose follow_ashore failed (no room to turn, no
-     *  landing) is taken by her like one that cannot hop, instead of being waited for. */
-    private static boolean leavesByItself(YukkuriEntity child) {
-        return AquaticLife.jumper(child) && !Drive.failed(child, "follow_ashore");
+    /** A young that can hop and actually has a dry landing stand in reach from {@code hat} (never reads its private Drive state). */
+    private static boolean leavesByItself(YukkuriEntity child, PlacedHatEntity hat) {
+        return AquaticLife.jumper(child) && Waters.brimAshore(hat, child) != null;
     }
 
-    /** Her nearest young aboard that cannot get off the hull by itself: one that cannot hop (frail, shelled) or whose own hop was
-     *  refused ({@link #leavesByItself}) has to be taken up first. One already riding her head is carried already: it comes ashore with
+    /** Her nearest young aboard that cannot get off the hull by itself: one that cannot hop (frail, shelled) or has no dry stand in
+     *  hop reach ({@link #leavesByItself}) has to be taken up first. One already riding her head is carried already: it comes ashore with
      *  her and her braid sets it down there. */
     private YukkuriEntity dependentAboard(PlacedHatEntity hat) {
-        for (var y : AquaticLife.riders(owner, hat)) if (!leavesByItself(y)) return y;
+        for (var y : AquaticLife.riders(owner, hat)) if (!leavesByItself(y, hat)) return y;
         return null;
     }
 

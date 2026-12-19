@@ -235,7 +235,10 @@ public final class Headcount {
         return new Tally(expected, perceived, cap, HeadcountMath.exact(expected, cap) ? List.copyOf(missing) : List.of());
     }
 
-    public boolean departureDue() { return gap(tally(), Basis.DEPARTURE) != null; }
+    public boolean departureDue() { return departureGap() != null; }
+
+    /** Pure: the child missing at departure (or null if none or unnamed gap recently checked), without logging. */
+    public Due departureGap() { return gap(tally(), Basis.DEPARTURE); }
 
     public Due atDeparture() {
         var t = tally();

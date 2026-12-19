@@ -344,4 +344,32 @@ class ExecutorGateTest {
         assertFalse(leave.gate.committed());
         assertNull(chooser.held());
     }
+
+    @Test
+    void sameExecutorUrgentOfferPreemptsSoftWorkOnSameTick() {
+        var clock = new AtomicLong(100);
+        var motorBusy = new AtomicBoolean(false);
+        var aquatic = new Stub("aquatic");
+        var chooser = wire(clock, motorBusy, aquatic);
+
+        var setOut = offer("aquatic", "set_out", null, 60, Tier.ORDINARY, () -> "shore");
+        var countGap = offer("aquatic", "count_young", "far", 75, Tier.URGENT, () -> "gap");
+        aquatic.commitment = Commitment.SOFT;
+        aquatic.offers = List.of(setOut);
+
+        assertTrue(aquatic.gate.canUse(true));
+        aquatic.gate.start();
+        aquatic.gate.tick(true);
+        assertEquals(setOut.key(), chooser.held().key());
+
+        // A departure gap opens as an urgent offer on the same executor: it must end set_out and begin count_young on the same tick.
+        aquatic.offers = List.of(setOut, countGap);
+        chooser.urgent();
+        clock.set(101);
+        assertTrue(aquatic.gate.canContinueToUse(true));
+        aquatic.log.clear();
+        aquatic.gate.tick(true);
+        assertEquals(List.of("end:drive_switch:aquatic:count_young@far", "begin:aquatic:count_young@far", "tick"), aquatic.log);
+        assertEquals(countGap.key(), chooser.held().key());
+    }
 }

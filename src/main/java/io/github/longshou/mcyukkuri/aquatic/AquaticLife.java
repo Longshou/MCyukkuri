@@ -119,10 +119,10 @@ public final class AquaticLife {
     /** The young's parent whose own hat is set down near it, or null: always the parent whose hat it is already riding;
      *  otherwise preferring a perceived parent aboard an afloat hat that accepts it (so an unseen captain never suppresses a
      *  visible ready boat, and a child whose first parent's hull is full takes its other parent's ready boat), then a perceived
-     *  caregiver with a hat down, falling back to the first caregiver with any hat down within range. */
+     *  caregiver with a hat down. Never returns an unseen parent. */
     static YukkuriEntity parent(YukkuriEntity young) {
         if (young.family().adult() || !(young.level() instanceof ServerLevel level)) return null;
-        YukkuriEntity ready = null, seenFallback = null, fallback = null;
+        YukkuriEntity ready = null, seenFallback = null;
         for (UUID id : young.family().caregiverIds()) {
             if (id == null || !(level.getEntity(id) instanceof YukkuriEntity p) || !p.isAlive()
                     || !p.family().careParentOf(young)) continue;
@@ -130,13 +130,20 @@ public final class AquaticLife {
             if (h == null) continue;
             if (aboard(young, h)) return p;
             if (p.distanceTo(young) > FAMILY_RANGE) continue;
-            if (fallback == null) fallback = p;
             boolean perceived = Senses.sees(young, p) || young.family().heardBeckon(p);
-            if (perceived && seenFallback == null) seenFallback = p;
-            if (ready == null && perceived && afloat(h) && aboard(p, h)
+            if (!perceived) continue;
+            if (seenFallback == null) seenFallback = p;
+            if (ready == null && afloat(h) && aboard(p, h)
                     && Waters.beside(h, young) != null && h.boardingRefusal(young) == null) ready = p;
         }
-        return ready != null ? ready : seenFallback != null ? seenFallback : fallback;
+        return ready != null ? ready : seenFallback;
+    }
+
+    /** Observable approach to {@code hat}: hopping onto it or walking ashore beside it (never reads another actor's Drive). */
+    static boolean headingTo(YukkuriEntity y, PlacedHatEntity hat) {
+        var action = y.motor().current();
+        if (action instanceof io.github.longshou.mcyukkuri.motor.action.Hop hop && hop.targets(hat)) return true;
+        return action instanceof io.github.longshou.mcyukkuri.motor.action.Walk && !y.isPassenger() && y.distanceToSqr(hat) <= 36;
     }
 
     /** Its parents who still acknowledge it, while loaded and alive, near or far. */

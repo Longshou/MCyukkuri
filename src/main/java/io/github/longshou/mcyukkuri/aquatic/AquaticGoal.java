@@ -33,7 +33,6 @@ import io.github.longshou.mcyukkuri.intent.Tier;
 import io.github.longshou.mcyukkuri.life.BehaviorContinuity;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.TravelRange;
-import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.action.Await;
 import io.github.longshou.mcyukkuri.motor.action.Beckon;
 import io.github.longshou.mcyukkuri.motor.action.Hop;
@@ -362,13 +361,8 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
         boolean nursery = !nursing.isEmpty();
         // Her count of the children she has with her: one missing, heard crying or decided on is dealt with before the rest of her day.
         var headcount = body.family().headcount();
-
-        var found = saving || birth || nursery || !steadyFooting() ? null : headcount.due();
-        // one she decided to go to is gone to from the bank (afloat the shore pull brings her there)
-        var due = found != null && found.basis() == Headcount.Basis.SEEK && !AquaticLife.ashore(body) ? null : found;
-        if (due != null) out.add(Desire.of(DOMAIN, "count_young", num("count_want", 75),
-                () -> List.of(due, headcount.summary()),
-                () -> "child=" + due.child() + " basis=" + due.basis(), () -> new Count(body, due.child(), due.basis(), () -> pressure)).on(due.child()));
+        boolean runningCount = runner != null && runner.intent() instanceof Count c && !c.satisfied();
+        var runningC = runningCount ? (Count) runner.intent() : null;
         if (!aboard) {
             // labour's shore requirement is urgent unless saving a drowning child: it comes before every ordinary want, a committed departure included
             if (birth && hat != null && !Ashore.landed(body, hat)) out.add(Desire.of(DOMAIN, "come_ashore", floor(birthWant),
@@ -408,6 +402,22 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
             boolean reclaimFailed = hat != null && drive().refused(key("resolve_own_hat"), reclaimWorld);
             boolean setOutFailed = drive().refused(key("set_out"), world);
             boolean boardable = hat == null || !usable || Ferry.canBoard(body, hat) || reclaimFailed;
+            // Departure count is a competing urgent offer (never nested inside SetOut); active count stays offered until satisfied.
+            var found = saving || birth || nursery || !steadyFooting() ? null : headcount.due();
+            var due = found != null && found.basis() == Headcount.Basis.SEEK && !AquaticLife.ashore(body) ? null : found;
+            boolean departing = runner != null && runner.intent() instanceof SetOut || floor(setOut) > 0 && usable && boardable;
+            if (due == null && departing && !saving && !birth && !nursery && steadyFooting() && AquaticLife.carried(body) == null)
+                due = headcount.departureGap();
+            if (due == null && runningC != null) due = new Headcount.Due(runningC.target(), runningC.basis());
+            if (due != null) {
+                var d = due;
+                out.add(Desire.of(DOMAIN, "count_young", num("count_want", 75),
+                        () -> List.of(d, headcount.summary()),
+                        () -> "child=" + d.child() + " basis=" + d.basis(),
+                        () -> new Count(body, d.child(), d.basis(), () -> pressure))
+                        .on(d.child())
+                        .as(d.basis() == Headcount.Basis.DEPARTURE ? Tier.URGENT : Tier.ORDINARY));
+            }
             // Leaving the water for good (the night ashore, rain or thunder): the hull is taken up then. A hull that stays on the
             // water is left moored while she does something on the bank; only an unreachable one she means to set out on is gone after.
             boolean leavingWater = nightAshore || AquaticLife.weatherAshore(body);
@@ -430,7 +440,7 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
             if (usable && boardable) out.add(Desire.of(DOMAIN, "set_out", floor(setOut), world, this::liveSetOutWorld, () -> String.format(Locale.ROOT,
                     "pull=%.0f hunger=%.0f land_food=%b weather=%.0f breed=%.0f tired=%.0f stick=%b stick_near=%b dusk=%b rain=%b young=%d asleep=%b no_room=%b searching=%b nursery=%b overladen=%b",
                     pull, hunger, landFood, weather, breed, tired, stick, nearStick, dusk, rain, young.size(), asleep, noRoom, searching, nursery, overladen),
-                    () -> new SetOut(body, this::leftAshore, () -> pressure)));
+                    () -> new SetOut(body, this::leftAshore)));
             // Newborns ashore go through family loading, never the solo reclaim that may finish aboard without them.
             if (hat != null && !birth && !nursery && (unloadedNewborns.isEmpty() || !boardable)
                     && (leavingWater || !AquaticLife.afloat(hat) || floor(setOut) > 0 && !boardable || setOutFailed))
@@ -438,6 +448,22 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
                         () -> { var h = AquaticLife.hat(body); return List.of(cellOrZero(h), formOrNone(h), body.family().headcount().perceivedNow().size()); },
                         () -> "hat=" + form(hat), () -> Ashore.reclaim(body)));
             return;
+        }
+        var found = saving || birth || nursery || !steadyFooting() ? null : headcount.due();
+        // one she decided to go to is gone to from the bank (afloat the shore pull brings her there)
+        var due = found != null && found.basis() == Headcount.Basis.SEEK && !AquaticLife.ashore(body) ? null : found;
+        if (due == null && runner != null && runner.intent() instanceof SetOut && !saving && !birth && !nursery && steadyFooting()
+                && AquaticLife.carried(body) == null)
+            due = headcount.departureGap();
+        if (due == null && runningC != null) due = new Headcount.Due(runningC.target(), runningC.basis());
+        if (due != null) {
+            var d = due;
+            out.add(Desire.of(DOMAIN, "count_young", num("count_want", 75),
+                    () -> List.of(d, headcount.summary()),
+                    () -> "child=" + d.child() + " basis=" + d.basis(),
+                    () -> new Count(body, d.child(), d.basis(), () -> pressure))
+                    .on(d.child())
+                    .as(d.basis() == Headcount.Basis.DEPARTURE ? Tier.URGENT : Tier.ORDINARY));
         }
         if (!AquaticLife.afloat(hat)) return;
         // A hull rocking hard, going over or being righted is no footing to set off from: she holds on until it lies still (an intent
@@ -698,20 +724,21 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
     /** A remembered return survives unload. Only an observed child can be newly stranded or seen setting off on its own. */
     private Map<UUID, Double> ashorePulls(PlacedHatEntity hat, Map<UUID, Double> pulls) {
         var level = (ServerLevel) body.level();
+        var headcount = body.family().headcount();
         var pulling = new LinkedHashMap<UUID, Double>(pulls);
         pulling.keySet().removeIf(id -> boarding(level.getEntity(id), hat));
-        for (var id : body.family().headcount().stranded())
+        for (var id : headcount.stranded())
             if (level.getEntity(id) instanceof YukkuriEntity y && AquaticLife.ashore(y) && !boarding(y, hat)
-                    && !(Drive.running(y, DOMAIN) instanceof FirstVoyage) && !(Drive.running(y, DOMAIN) instanceof Convoy))
+                    && !headcount.heardConvoyFor(id, hat.getUUID())
+                    && (AquaticLife.hat(y) == null || AquaticLife.hat(y) == hat))
                 pulling.put(id, 1.0);
         return pulling;
     }
 
-    /** The young is aboard her hull, or she sees it (or heard it answer her call) on its way aboard this hull: a boarding in flight is
-     *  not a child left behind. */
+    /** The young is aboard her hull, or she sees it (or heard it answer her call) visibly heading onto this hull. */
     private boolean boarding(Entity e, PlacedHatEntity hat) {
         return e instanceof YukkuriEntity y && (y.getVehicle() == hat
-                || Drive.running(y, DOMAIN) instanceof Follow f && f.boardsOn(hat) && (Senses.sees(body, y) || body.family().beckonAnswered(y.getUUID())));
+                || AquaticLife.headingTo(y, hat) && (Senses.sees(body, y) || body.family().beckonAnswered(y.getUUID())));
     }
 
     /** Turning away to tell a sibling to stay does not cancel the trip to a remembered berth.
@@ -771,10 +798,10 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
             String watched = null;
             long graceUntil = 0;
             boolean steady = steadyFooting();
-            // The one that can swim the least further on its breath is decided first (ties keep nearest first): a newborn that
-            // paddles slowly is not left to drown while a juvenile with a few ticks less breath that swims out by itself is taken.
-            var byReach = splashing.stream().sorted(Comparator.comparingDouble(AquaticGoal::swimReach)).toList();
-            for (var y : byReach) {
+            // Non-sailing young are prioritized by perceived need (not exact unseen air reserves), then nearest first.
+            var byNeed = splashing.stream().sorted(Comparator.comparing((YukkuriEntity y) -> y.childhood().canSail())
+                    .thenComparingDouble(body::distanceToSqr)).toList();
+            for (var y : byNeed) {
                 String id = y.isInWaterOrBubble() ? ledger.openOf(y.getUUID(), "water") : null;
                 if (id == null) continue;
                 if (!steady) {
@@ -810,11 +837,6 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
             if (runner != null && runner.intent() instanceof Rescue.Watch w) return new Help(w.faller(), w.incident(), null, true, w.graceUntil());
             return watching == null ? null : new Help(watching, watched, null, true, graceUntil);
         }
-    }
-
-    /** How far (blocks) a faller can still swim before its breath is gone: its own pace over the breath it has left. */
-    private static double swimReach(YukkuriEntity faller) {
-        return Math.max(0, faller.getAirSupply()) * BodyAbility.of(faller).swimSpeed();
     }
 
     /** One of her young is in the water with its incident open, or her rescue of it is running: saving it comes before any verdict, which

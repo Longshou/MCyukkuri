@@ -317,6 +317,7 @@ public final class FamilyLife {
     public boolean heardBeckon(YukkuriEntity parent) { return heardBeckonAfter(parent, -1); }
     public boolean heardBeckonAfter(YukkuriEntity parent, long after) { return call.beckoned(parent.getUUID(), after); }
     public boolean listeningToBeckon() { return call.listeningToBeckon(); }
+    public boolean isBeckoning() { return call.beckoning(); }
     public int beckonRounds() { return call.beckonRounds(); }
     public String callActivity() { return call.activity(); }
     public void endBeckon() { call.endBeckon(); }
@@ -1897,16 +1898,14 @@ public final class FamilyLife {
         return at == null ? entity.distanceToSqr(parent) < familyRadiusSqr() : SurfaceApproach.arrived(entity, at);
     }
     private Vec3 gatherAt(YukkuriEntity parent) {
-        var run = IntentRunner.running(parent);
-        return run != null && run.intent() instanceof FamilyRendezvous meeting ? meeting.gatherAt(entity) : null;
+        return parent.family().isBeckoning() && heardBeckon(parent)
+                ? SurfaceApproach.beside(entity, parent, (entity.getBbWidth() + parent.getBbWidth()) / 2 + .05, 1.2) : null;
     }
-    /** Early movement practice yields to an actual parent's gathering; ordinary family-follow owns the approach. */
+    /** Early movement practice yields to an actual parent's beckon this child heard; ordinary family-follow owns the approach. */
     boolean gathering() {
         for(var id:new UUID[]{mother,father})if(id!=null&&level().getEntity(id) instanceof YukkuriEntity parent
-                &&parent.isAlive()&&entity.distanceToSqr(parent)<FAMILY_SEARCH_RANGE*FAMILY_SEARCH_RANGE) {
-            var run=IntentRunner.running(parent);
-            if(run!=null&&run.intent() instanceof FamilyRendezvous)return true;
-        }
+                &&parent.isAlive()&&entity.distanceToSqr(parent)<FAMILY_SEARCH_RANGE*FAMILY_SEARCH_RANGE
+                &&parent.family().isBeckoning()&&heardBeckon(parent))return true;
         return false;
     }
     private double familyRadiusSqr() {

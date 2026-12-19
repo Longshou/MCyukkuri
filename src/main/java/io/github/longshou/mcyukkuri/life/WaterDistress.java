@@ -5,10 +5,10 @@ import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriVariant;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
-import io.github.longshou.mcyukkuri.intent.AskLedger;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.motor.Attach;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
+import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.motor.action.Climb;
 import io.github.longshou.mcyukkuri.motor.action.Swim;
@@ -207,10 +207,10 @@ public final class WaterDistress {
                 &&!entity.life().hasUrgentNeed()&&!entity.family().flying()&&!entity.predatorFlying();
     }
     private boolean youngInWater(){
-        var ledger=AskLedger.server();
-        return !level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(16),
-                young->!young.family().adult()&&Bonds.parentOf(entity,young)
-                        &&ledger.openOf(young.getUUID(),"water")!=null).isEmpty();
+        return Senses.withinReach(level(),entity.getEyePosition(),Cue.WATER_SPLASH,entity).stream()
+                .anyMatch(young->young.isAlive()&&young.isInWaterOrBubble()&&!young.family().adult()
+                        &&Bonds.parentOf(entity,young)
+                        &&(Senses.sees(entity,young)||Senses.hears(entity,young.getEyePosition(),null,Cue.WATER_SPLASH)));
     }
     /**
      * The escape goal's question, asked once a tick in water: may the body work its way out now? Not while the plunge's

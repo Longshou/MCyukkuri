@@ -5,7 +5,6 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.family.FamilyLife.Leash;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
-import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.motor.Action;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.MotorOwner;
@@ -181,10 +180,10 @@ final class FamilyTether {
         return null;
     }
 
-    /** She is going away from it: gathering her young before she sails, or sitting in her hat afloat. */
-    private static boolean leaving(YukkuriEntity parent) {
-        var run = IntentRunner.running(parent);
-        return parent.getVehicle() instanceof PlacedHatEntity hat && hat.afloat() || run != null && run.intent() instanceof FamilyRendezvous;
+    /** She is going away from it: sitting in her hat afloat, or beckoning her young before she sails (observed, never reading her intent). */
+    private boolean leaving(YukkuriEntity parent) {
+        return parent.getVehicle() instanceof PlacedHatEntity hat && hat.afloat()
+                || parent.family().isBeckoning() && entity().family().heardBeckon(parent);
     }
 
     /** The young's own memory of a departure, on its 20-tick clock: it notes the parent leaving in its sight (the spot is where it stands

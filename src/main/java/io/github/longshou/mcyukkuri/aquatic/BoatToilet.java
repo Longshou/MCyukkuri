@@ -5,7 +5,6 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.headwear.HullBounds;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.intent.Desire;
-import io.github.longshou.mcyukkuri.intent.Drive;
 import io.github.longshou.mcyukkuri.intent.Intent;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.intent.Method;
@@ -90,10 +89,13 @@ final class BoatToilet implements Intent {
     /** A dancer without self-control that let go aboard (BoatDance): the stool goes over the rim this same way, below the toilet line too. */
     static BoatToilet loosened(YukkuriEntity body, PlacedHatEntity hat) { return new BoatToilet(body, hat, ToiletNeeds.Kind.STOOL); }
 
-    /** A young of {@code parent} is out on the brim of {@code hat} relieving itself over the rim: paddled on now, the hull would run over its stool. */
+    /** A young of {@code parent} is visibly out on the brim of {@code hat} turning or straining over the rim (never reads its Drive). */
     static boolean overboard(YukkuriEntity parent, PlacedHatEntity hat) {
-        return AquaticLife.riders(parent, hat).stream().anyMatch(y -> Drive.running(y, AquaticGoal.DOMAIN) instanceof BoatToilet toilet
-                && toilet.hat == hat && "brim".equals(PlayAboard.place(y, hat)));
+        return AquaticLife.riders(parent, hat).stream().anyMatch(y -> {
+            var action = y.motor().current();
+            return action != null && "brim".equals(PlayAboard.place(y, hat))
+                    && (Behaviors.BOAT_TOILET.equals(action.pose().clip()) || "toilet_turn".equals(action.id()));
+        });
     }
 
     @Override public String id() { return "boat_toilet"; }
