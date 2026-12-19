@@ -8,13 +8,13 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.human.HumanCommerce;
 import io.github.longshou.mcyukkuri.intent.Attempts;
 import io.github.longshou.mcyukkuri.interaction.ItemContact;
+import io.github.longshou.mcyukkuri.life.CareBlockEntity;
 import io.github.longshou.mcyukkuri.life.LargeNestBlock;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import io.github.longshou.mcyukkuri.motor.MouthOccupancy;
 import io.github.longshou.mcyukkuri.motor.MouthOccupancy.Purpose;
 import io.github.longshou.mcyukkuri.motor.Reason;
-import io.github.longshou.mcyukkuri.predator.PredatorFlight.NestSurvey;
 import io.github.longshou.mcyukkuri.registry.ModBlocks;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.world.SearchBudget.Result;
@@ -49,6 +49,7 @@ final class NestBuild {
     private Attempts sites = new Attempts(3);
     private boolean surveyed;
     private PredatorNestSearch search;
+    private BlockPos nestSeen;
     private FoundingFrame frame;
     private CanopySite site;
     private Phase phase;
@@ -88,41 +89,72 @@ final class NestBuild {
                 && !needsAttention() && eligible();
     }
 
-    /** Consult the physical block on selection. An unloaded address is still the founder's memory. */
+    /** The pressure to finish a nest the founder has already framed. Read-only: {@link #watch} keeps the record, {@link #start}
+     *  inspects the site. An unloaded address is still the founder's memory. */
     double framePressure() {
         if (frame == null || !frame.dimension().equals(level().dimension().location().toString())) return 0;
         var pos = BlockPos.of(frame.pos());
         if (!level().hasChunksAt(pos.offset(-2, 0, -2), pos.offset(2, 0, 2))) return 0;
-        if (!(level().getBlockEntity(pos) instanceof PredatorNestFrameBlock.FrameEntity block) || !body.getUUID().equals(block.founder())) {
-            frame = null;
-            return 0;
-        }
         if (pos.distSqr(body.blockPosition()) > PredatorNestSearch.RADIUS * PredatorNestSearch.RADIUS) return 0;
-        block.founderPresent();
-        frame = frame.observed(block.getBlockState().getValue(PredatorNestFrameBlock.TWIGS));
-        boolean lacksNest = homeless();
-        double pressure = frame.pressure(level().getGameTime(), lacksNest, needsAttention() || !eligible());
-        if (!lacksNest) { block.setFounder(null); frame = null; }
-        if (pressure == 0) return 0;
-        site = CanopySite.inspect(level(), body, pos);
-        if (site != null) return pressure;
-        reject(pos, "site_changed", Reason.NO_ROOM);
-        return 0;
+        return frame.pressure(level().getGameTime(), homeless(), needsAttention() || !eligible());
     }
 
-    /** Keep ordinary ground activities until the sliced search actually sees a tree worth surveying. */
-    NestSurvey surveyAdmission() {
-        if (!wantsSurvey()) return NestSurvey.UNAVAILABLE;
+    /** The founder's own clock: keeps its record of the frame block true (the block taken over, the founder back, the nest done). */
+    void watch() {
+        if (frame == null || !frame.dimension().equals(level().dimension().location().toString())) return;
+        var pos = BlockPos.of(frame.pos());
+        if (!level().hasChunksAt(pos.offset(-2, 0, -2), pos.offset(2, 0, 2))) return;
+        if (!(level().getBlockEntity(pos) instanceof PredatorNestFrameBlock.FrameEntity block) || !body.getUUID().equals(block.founder())) {
+            frame = null;
+            return;
+        }
+        if (pos.distSqr(body.blockPosition()) > PredatorNestSearch.RADIUS * PredatorNestSearch.RADIUS) return;
+        block.founderPresent();
+        frame = frame.observed(block.getBlockState().getValue(PredatorNestFrameBlock.TWIGS));
+        if (!homeless()) { block.setFounder(null); frame = null; }
+    }
+
+    /** The founder's clock: its record of the frame, then its look at the ground. */
+    void clock() {
+        watch();
+        look();
+    }
+
+    /** Whether the founder has seen a tree worth surveying: read-only, what {@link #look} remembers. */
+    boolean seesSite() {
+        return wantsSurvey() && (site != null || search != null && search.seesCanopySite());
+    }
+
+    /** The founder's clock: it looks over the ground in budgeted slices while it lacks a home, and remembers what it saw (a free nest, a
+     *  canopy site, nothing to be had). It takes and starts nothing. */
+    private void look() {
+        if (!wantsSurvey()) { cancelSearch(); site = null; nestSeen = null; return; }
+        if (flight.founding() || !body.onGround() || body.tickCount % 5 != 0 || nestSeen != null || site != null) return;
         if (search != null && !search.current(level(), body)) cancelSearch();
         if (search == null) search = new PredatorNestSearch(level(), body, true);
-        var result = scan();
-        if (result == Result.NOT_FOUND) {
+        var result = search.advance(body, pos -> sites.excluded(pos.toShortString(), null), flight::lostNestPenalty, false);
+        if (result == Result.DEFERRED) return;
+        if (result == Result.FOUND) { nestSeen = search.claimable(); site = search.selected(); }
+        else {
             surveyed = true;
             GameplayLog.limited(body, "predator", "nest_build_no_canopy_site", 200, "nest build refused reason=no_canopy_site");
         }
-        if (result == Result.FOUND) return site == null ? NestSurvey.CLAIMED_HOME : NestSurvey.FOUNDING_SITE;
-        return search != null && search.seesCanopySite() ? NestSurvey.FOUNDING_SITE : NestSurvey.UNAVAILABLE;
+        cancelSearch();
     }
+
+    /** Takes the free nest the look saw, as the body's own homing decision; false when it is no longer there to take. */
+    boolean claimSeen() {
+        if (nestSeen == null) return false;
+        var pos = nestSeen;
+        nestSeen = null;
+        if (level().hasChunkAt(pos) && level().getBlockState(pos).is(ModBlocks.PREDATOR_NEST.get())
+                && level().getBlockEntity(pos) instanceof CareBlockEntity bed && bed.canClaim(body)
+                && body.life().assignHome(GlobalPos.of(level().dimension(), pos))) return true;
+        sitesToday().fail(pos.toShortString(), Reason.NO_ROOM, 0, null);
+        return false;
+    }
+
+    boolean nestSeen() { return nestSeen != null; }
 
     private Result scan() {
         var result = search.advance(body, pos -> sites.excluded(pos.toShortString(), null), flight::lostNestPenalty);
@@ -133,15 +165,24 @@ final class NestBuild {
         return result;
     }
 
-    void start() {
+    /** Begins the work; false when the framed site no longer takes a founder (the frame is let go and the site refused for today). */
+    boolean start() {
         if (frame != null) {
+            site = CanopySite.inspect(level(), body, BlockPos.of(frame.pos()));
+            if (site == null) { reject(BlockPos.of(frame.pos()), "site_changed", Reason.NO_ROOM); return false; }
             GameplayLog.event(body, "predator", "nest work chosen site={} twigs={} age={}", site.cell(), frame.twigs(), level().getGameTime() - frame.since());
             startTrip();
-            return;
+            return true;
+        }
+        if (site != null && !CanopySite.available(level(), site.cell())) {
+            reject(site.cell(), "site_changed", Reason.NO_ROOM);
+            site = null;
+            return false;
         }
         phase(Phase.SURVEY);
         crown = null;
         corners = body.life().personality().temperament().curious() >= .5 ? 8 : 4;
+        return true;
     }
 
     String activity() {

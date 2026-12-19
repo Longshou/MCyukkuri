@@ -648,7 +648,7 @@ add('pred_perch_hunt', 'grove', '高枝守望，俯冲捕猎', '高枝守望，�
 
 def _relish_lane(dx, name, sweetness):
     """One isolated predator (nutrition well below its hunt line) landed beside fresh remains of a fixed, frozen sweetness
-    (wp-pred-relish): chooseCarrion() finds them within its 3-block reach and eats bite by bite via the ordinary EAT pause."""
+    (wp-pred-relish): the predator's carrion offer finds them within its 3-block reach and eats bite by bite via the ordinary EAT pause."""
     return [yk('remilia', dx, 5, name, nutrition=20, energy=95, boldness=50, uuid=uid('pred_relish_contrast', name)),
             remains(dx + 1.5, 5, f'{name}_food', food=6, capacity=6, sweetness=sweetness)]
 

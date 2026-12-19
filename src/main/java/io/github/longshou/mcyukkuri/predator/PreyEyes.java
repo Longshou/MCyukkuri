@@ -70,16 +70,25 @@ public final class PreyEyes {
         return body.getDeltaMovement().horizontalDistanceSqr() > PreySight.MOVING_SPEED * PreySight.MOVING_SPEED;
     }
 
-    /** The body's grade of a wild ability, set from its traits at the first look. */
+    /** The body's grade of a wild ability: its own record once it has assessed itself ({@link #assess}), otherwise what its traits
+     *  give, read without writing to it. */
     private static int grade(YukkuriEntity body, Ability ability) {
         var skills = body.skills();
-        if (!skills.assessed(ability)) {
-            var traits = body.life().personality();
-            boolean adult = body.family().adult();
-            skills.innate(ability, PreySight.gradeOf(ability == Ability.HUNTING
-                    ? PreySight.huntScore(traits.boldness(), traits.intelligence(), adult)
-                    : PreySight.hidingScore(traits.selfControl(), traits.intelligence(), adult)), "wild_traits");
-        }
-        return skills.grade(ability);
+        return skills.assessed(ability) ? skills.grade(ability) : fromTraits(body, ability);
+    }
+
+    private static int fromTraits(YukkuriEntity body, Ability ability) {
+        var traits = body.life().personality();
+        boolean adult = body.family().adult();
+        return PreySight.gradeOf(ability == Ability.HUNTING
+                ? PreySight.huntScore(traits.boldness(), traits.intelligence(), adult)
+                : PreySight.hidingScore(traits.selfControl(), traits.intelligence(), adult));
+    }
+
+    /** A wild body records its own grades from its traits, once, on its own clock (never from another body's look at it). */
+    public static void assess(YukkuriEntity body) {
+        var skills = body.skills();
+        for (var ability : new Ability[] {Ability.HUNTING, Ability.WILD_SURVIVAL})
+            if (!skills.assessed(ability)) skills.innate(ability, fromTraits(body, ability), "wild_traits");
     }
 }

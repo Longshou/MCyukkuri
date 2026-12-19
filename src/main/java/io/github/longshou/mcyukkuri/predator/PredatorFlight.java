@@ -40,7 +40,6 @@ final class PredatorFlight {
             return ticks>(this==FIRST_FLIGHT?FIRST_FLIGHT_LIMIT:pursuit()?1200:OTHER_TASK_LIMIT);
         }
     }
-    enum NestSurvey { UNAVAILABLE, CLAIMED_HOME, FOUNDING_SITE }
     record Visit(UUID child, long groundCell, long standCell) {}
 
     static long visitRetryAt(long now, int elapsed) {

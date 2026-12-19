@@ -662,7 +662,11 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     @Override public boolean supportsPassiveTick() {
         return !animal.level().isClientSide && EcologyRoutines.predator(animal);
     }
+    boolean founding() { return task == Task.FOUND; }
     @Override public void passiveTick() {
+        nestBuild.clock();
+        if (restlessAt == 0) restlessAt = level().getGameTime() + restTicks();
+        PreyEyes.assess(animal);
         play.releaseStaleHold();
         if (naturalSpawn && !SceneHold.held(animal)) { // a scene hold defers the one-shot nest request until release
             naturalSpawn = false;
@@ -790,7 +794,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if (animal.life().homeStand() != null || !animal.family().adult() && !animal.family().subadult()) {
             cancelNestSearch(); return Result.NOT_FOUND;
         }
-        if (naturalSpawn || task == Task.FOUND || nestBuild.wantsSurvey()) { cancelNestSearch(); return Result.DEFERRED; }
+        if (naturalSpawn || task == Task.FOUND) { cancelNestSearch(); return Result.DEFERRED; }
+        if (nestBuild.wantsSurvey()) { cancelNestSearch(); return nestBuild.claimSeen() ? Result.FOUND : Result.DEFERRED; }
         if (nestSearch != null && !nestSearch.current(level, animal)) cancelNestSearch();
         if (nestSearch == null) nestSearch = new PredatorNestSearch(level, animal, false);
         var result = nestSearch.advance(animal, pos -> false, pos -> 0);
@@ -842,10 +847,15 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     }
 
     private void want(List<Desire> out, Plan plan, Tier tier, double strength) {
+        var at = animal.blockPosition();
+        want(out, plan, tier, strength, () -> at);
+    }
+
+    /** {@code fact} is the world a refusal of this want is read against: it is offered again once that has changed. */
+    private void want(List<Desire> out, Plan plan, Tier tier, double strength, Supplier<Object> fact) {
         var key = new DriveMath.Key(DOMAIN, plan.name, plan);
         for (var held : out) if (held.key().equals(key)) return;
-        var at = animal.blockPosition();
-        out.add(Desire.offer(DOMAIN, plan.name, plan, strength, 0, tier, () -> at, () -> plan.name + " " + plan));
+        out.add(Desire.offer(DOMAIN, plan.name, plan, strength, 0, tier, fact, () -> plan.name + " " + plan));
     }
 
     /** Whether the predator Goal may run now: its own task while that is runnable, otherwise any predator body (the offers decide what). */
@@ -853,7 +863,6 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
 
     List<Desire> offers() {
         var out = new ArrayList<Desire>();
-        if (restlessAt == 0) restlessAt = level().getGameTime() + restTicks();
         if (active()) {
             var held = committed != null ? committed : new Plan("resume", null, () -> true, false);
             if (!task.idle()) { want(out, held, Tier.URGENT, PredatorNeeds.FOLLOW_THROUGH); return out; }
@@ -1018,11 +1027,17 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                     carryChild = child;
                     beginCarryYoung(child, nestCarryLanding(pad, child), PredatorFlight.carryDelay(p.attachment(), p.selfControl()));
                     return true;
-                }), Tier.URGENT, PredatorNeeds.CARE + 5);
+                }), Tier.URGENT, PredatorNeeds.CARE + 5, () -> liftFact(child));
             } else if (beside && calmed(child)) logCarryRefused(child, pad, problem);
             want(out, plan("guard_young", child.getUUID(), Task.GUARD_YOUNG, () -> carryChild = child), Tier.URGENT, PredatorNeeds.CARE);
             return;
         }
+    }
+
+    /** What a failed lift is read against: where she and the young stand, and how much she has left. A second try from the same
+     *  spot with nothing changed is not a new chance; the young moving, her moving or her recovering is. */
+    private List<Object> liftFact(YukkuriEntity child) {
+        return List.of(animal.blockPosition(), child.blockPosition(), (int) animal.life().energy() / 10, animal.getHealth() >= animal.getMaxHealth());
     }
 
     private void carryHeldYoung(List<Desire> out, YukkuriEntity heldYoung) {
@@ -1130,7 +1145,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         }
         double pressure = animal.onGround() ? nestBuild.framePressure() : 0;
         if (pressure > 0) want(out, plan("found", null, Task.FOUND, () -> {}), Tier.ORDINARY, pressure);
-        else if (animal.onGround() && nestBuild.surveyAdmission() == PredatorFlight.NestSurvey.FOUNDING_SITE)
+        else if (animal.onGround() && nestBuild.seesSite())
             want(out, plan("found", null, Task.FOUND, () -> {}), Tier.ORDINARY, PredatorNeeds.SURVEY);
         boolean restless = level().getGameTime() >= restlessAt;
         if (restless && wildAdult && !nestBuild.wantsSurvey() && !animal.life().hasUrgentNeed() && (roost || energy >= 35 && !dark))
@@ -2501,7 +2516,10 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             if (!animal.childhood().hopTo(destination)) stop();
             return;
         }
-        if (task == Task.FOUND) { cancelNestSearch(); nestBuild.start(); }
+        if (task == Task.FOUND) {
+            cancelNestSearch();
+            if (!nestBuild.start()) { stop(); return; }
+        }
         GameplayLog.event(animal,"predator","activity started; task={} prey={} food={} corpse={} retaliation={} nutrition={} energy={} destination={}",
                 task,prey==null?"none":prey.getUUID(),food==null?"none":food.getUUID(),corpse==null?"none":corpse.getUUID(),
                 retaliation,animal.life().nutrition(),animal.life().energy(),destination);

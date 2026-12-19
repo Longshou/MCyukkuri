@@ -617,7 +617,7 @@ for _cp_label, _cp_partner_slot, _cp_mate_slot, _cp_pred_slot, _cp_x, _cp_z, _cp
         _cp_lines.append(f'yukkuri scenario relate {sel(_cp_partner_slot)} {sel(_cp_mate_slot)} {_cp_aff_delta}')
     _cp_late += [
         Retry(set_status(_cp_partner_slot, 'health.core', 'damage'), sel(_cp_partner_slot), tries=1, first=10),
-        # Starving predator lands east of the remains facing west directly at it so chooseCarrion picks SCAVENGE before live prey.
+        # Starving predator lands east of the remains facing west directly at it so the scavenge offer outbids live prey.
         Retry(yk('remilia', _cp_x + 3.0, _cp_z, _cp_pred_slot, label='饿蕾米莉亚', uuid=uid('carrion_predator', _cp_pred_slot), yaw=90,
                  nutrition=10, energy=95, boldness=55, self_control=55),
               sel(_cp_mate_slot), tries=1, first=140)]

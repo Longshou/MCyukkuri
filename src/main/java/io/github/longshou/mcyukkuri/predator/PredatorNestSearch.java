@@ -33,6 +33,7 @@ final class PredatorNestSearch {
     private final ArrayList<BlockPos> paths = new ArrayList<>();
     private Iterator<CanopySite> ranked;
     private CanopySite selected;
+    private BlockPos claimable;
     private long lastSlice = Long.MIN_VALUE;
 
     PredatorNestSearch(ServerLevel level, YukkuriEntity body, boolean founding) {
@@ -69,9 +70,17 @@ final class PredatorNestSearch {
 
     CanopySite selected() { return selected; }
 
+    /** A complete nest a look (an advance that does not claim) found free to take. */
+    BlockPos claimable() { return claimable; }
+
     boolean seesCanopySite() { return !sites.isEmpty(); }
 
     Result advance(YukkuriEntity body, Predicate<BlockPos> refused, ToDoubleFunction<BlockPos> penalty) {
+        return advance(body, refused, penalty, true);
+    }
+
+    /** One slice. A look ({@code claim} false) only reports the nest it would take, leaving the taking to the body's own decision. */
+    Result advance(YukkuriEntity body, Predicate<BlockPos> refused, ToDoubleFunction<BlockPos> penalty, boolean claim) {
         if (lastSlice == level.getGameTime()) return Result.DEFERRED;
         var lease = SearchBudget.request(level, body, Purpose.PREDATOR_NEST, generation, new Cost(SLICE, 0, ROUTES * 3));
         if (lease == null) return Result.DEFERRED;
@@ -84,6 +93,7 @@ final class PredatorNestSearch {
                 if (refused.test(pos) || !level.hasChunkAt(pos) || !level.getBlockState(pos).is(ModBlocks.PREDATOR_NEST.get())
                         || !(level.getBlockEntity(pos) instanceof CareBlockEntity bed) || !bed.canClaim(body)) continue;
                 routes--;
+                if (!claim) { claimable = pos.immutable(); return Result.FOUND; }
                 if (body.life().assignHome(GlobalPos.of(level.dimension(), pos))) return Result.FOUND;
             }
             if (nests.hasNext()) return Result.DEFERRED;
