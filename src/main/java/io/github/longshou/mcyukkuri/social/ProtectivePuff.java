@@ -41,7 +41,7 @@ public final class ProtectivePuff {
 
     private static boolean puff(YukkuriEntity parent, YukkuriEntity victim, Entity attacker) {
         // A parent leading this hunter away from her young (GriefLife#drew) runs on; stopping to puff would hold the chase by them.
-        if (!able(parent) || parent == victim && !youngNear(parent) || attacker instanceof LivingEntity hunter && parent.grief().drew(hunter)
+        if (!able(parent) || parent == victim && !youngNear(parent) || attacker instanceof LivingEntity hunter && parent.grief().drew(hunter.getUUID())
                 || !draw(parent, victim, attacker)) return false;
         parent.getLookControl().setLookAt(attacker, 30, 30);
         Performances.play(parent, "anger.protect_taunt", Facts.of("protect_taunt"));

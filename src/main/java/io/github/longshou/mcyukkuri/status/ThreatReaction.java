@@ -227,7 +227,7 @@ public final class ThreatReaction {
         if (held != null && held != best && held.isAlive()
                 && (held instanceof YukkuriEntity peer ? menacing(peer) : held instanceof HumanNpc person && menacing(person)))
             take(held, evidence.struckBy(held.getUUID()));
-        if (best != null && !evidence.struckPerceived(now)) take(best, false);
+        if (best != null && (evidence.knows(best.getUUID()) || !evidence.struckPerceived(now))) take(best, false);
         if (best == null) {
             if (stage == Stage.NONE && familyAlarmActive && evidence() == null
                     && !y.family().carry().bound() && !y.isPanicking()) {

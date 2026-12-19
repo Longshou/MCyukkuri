@@ -78,7 +78,7 @@ public final class GriefLife {
      * She drew this hunter off her young onto herself (a taunt it took up) and is still within the wait that follows it: drawing it
      * off was her one choice for this danger, so her flight leads it away and does not turn back to gather the young it was after.
      */
-    public boolean drew(LivingEntity threat) { return threat != null && sacrificeWait > 0 && threat.getUUID().equals(drawn); }
+    public boolean drew(UUID threat) { return threat != null && sacrificeWait > 0 && threat.equals(drawn); }
     public String activity() { return protecting ? (tauntTicks > 0 ? Behaviors.PROTECT_TAUNT : Behaviors.PROTECT_APPROACH) : null; }
 
     public GriefLife(YukkuriEntity entity) { this.entity = entity; }
@@ -199,7 +199,7 @@ public final class GriefLife {
             entity.setPanicTicks(0);
             return true;
         }
-        if (!(sacrificeWait > 0 && threat.id().equals(drawn))) entity.family().carry().startFlight(cause, threat);
+        if (!drew(threat.id())) entity.family().carry().startFlight(cause, threat);
         return false;
     }
 

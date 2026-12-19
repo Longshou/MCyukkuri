@@ -114,11 +114,10 @@ public final class HookRescueGoal extends DriveGoal {
         for(var kin:nearby){
             var candidate=kin.operations().hookWound();
             double distance=helper.distanceToSqr(kin);
-            if(kin==helper||distance>nearest||!kin.isAlive()||!seesKin(kin))continue;
+            if(kin==helper||distance>RANGE*RANGE||!kin.isAlive()||!seesKin(kin))continue;
             var hooked=new Hooked(kin,candidate);
             if(!open(hooked))continue;
-            nearest=distance;
-            noted=hooked;
+            if(distance<=nearest){nearest=distance;noted=hooked;}
             // An unwilling kin nearer by does not hide a willing one farther off.
             if(distance<=nearestReady&&willing(kin)){nearestReady=distance;ready=hooked;}
         }
