@@ -227,7 +227,9 @@ public final class SettlementDuties {
     private static Task task(Chooser.Offer<Drive.Executor> offer) { return Task.valueOf(offer.desire().intentId().toUpperCase(Locale.ROOT)); }
     /** One tick of the taken-up duty. */
     public ExecutorGate.Step advance() {
+        routeFailed = false;
         tickGoal();
+        if (routeFailed) return ExecutorGate.Step.FAILED;
         return active() ? ExecutorGate.Step.RUNNING : ExecutorGate.Step.DONE;
     }
     public boolean stillValid() { return active() && canContinue(); }
@@ -276,6 +278,8 @@ public final class SettlementDuties {
         }
         return assigner() != null && canUseMouth() && EventHooks.canEntityGrief(level(), entity);
     }
+    /** The last {@link #advance} ended because the walk to the work ran out of ways (reported as a failure, not as done). */
+    private boolean routeFailed;
     public void tickGoal() {
         if (!canContinue()) { stop(); return; }
         elapsed++;
@@ -329,7 +333,7 @@ public final class SettlementDuties {
         var stand = Vec3.atBottomCenterOf(pos);
         if (entity.distanceToSqr(stand) < .64) { walk.stop(); entity.getNavigation().stop(); return true; }
         var result = walk.tick("duty_walk", entity, stand, 1, level().getGameTime() + 400, () -> entity.distanceToSqr(stand) < .64);
-        if (result == IntentRunner.Result.EXHAUSTED || result == IntentRunner.Result.LOST) stop();
+        if (result == IntentRunner.Result.EXHAUSTED || result == IntentRunner.Result.LOST) { routeFailed = true; stop(); }
         return false;
     }
     public boolean dropCarrying() {

@@ -45,7 +45,7 @@ import net.neoforged.neoforge.event.EventHooks;
  * A desperate thief bites at the pile. One that can wait escapes with a single real mouthful. */
 final class DenRaid implements MotorOwner {
     private static final float HUNGRY = 45, GANG_HUNGRY = 55, FULL = 65;
-    private static final int SIGHT = 16, GANG = 8, SCAN_EVERY = 100, ROUTE_TICKS = 600, BITE_GAP = 60, MAX_BITES = 3;
+    private static final int SIGHT = 16, GANG = 8, SCAN_EVERY = 100, ROUTE_TICKS = 600, BITE_GAP = 60, MAX_BITES = 3, RALLY_HEARD = 60;
     // The existing snatch lunge reaches the heap at impact.
     private static final int SNATCH_TICKS = ClipMarkers.of(YukkuriAction.LUNGE_RAM.id()).ticks("impact");
     private static final Purpose LOOT = Purpose.STALL_FOOD;
@@ -56,7 +56,7 @@ final class DenRaid implements MotorOwner {
     private final PileContact contact;
     private BlockPos den, camp, lastFailure, rally;
     private Vec3 lastStand;
-    private long nextScan, routeUntil, watchUntil, rushAt, lastBite, carryUntil;
+    private long nextScan, rallyUntil, routeUntil, watchUntil, rushAt, lastBite, carryUntil;
     private int bites;
     private Action snatch;
     private boolean snatchDone, lootEaten, failed, crew, waiting;
@@ -100,14 +100,33 @@ final class DenRaid implements MotorOwner {
                         && Senses.sees(body, item, Cue.Need.FOOD)).isEmpty();
     }
 
-    /** A hungry, bold enough member of a band that could scout a den. Reads only. */
-    boolean wants() {
+    /** A hungry, bold enough member of a band that could scout a den, or that hears a scout's rally. Reads only. */
+    boolean wants() { return heardRally() != null || scoutWants(); }
+
+    private boolean scoutWants() {
         // A band's exceptional timid follower stays behind: it neither scouts nor rushes a den.
         return now() >= nextScan && !body.life().personality().temperament().is(Gate.TIMID) && hungry(HUNGRY);
     }
 
+    /** The den of a band mate's rally this body hears now and is hungry enough to answer: its own decision from what it heard. Reads only. */
+    private BlockPos heardRally() {
+        if (body.life().personality().temperament().is(Gate.TIMID) || !hungry(GANG_HUNGRY)) return null;
+        var group = body.settlement().groupId();
+        for (var peer : level().getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(Cue.COMPANION_CALL.loudness),
+                y -> y != body && y.isAlive() && group.equals(y.settlement().groupId()))) {
+            var site = peer.life().rallyCall();
+            if (site != null && !body.life().avoidsField(site) && Senses.hears(body, peer.getEyePosition(), null, Cue.COMPANION_CALL)) return site;
+        }
+        return null;
+    }
+
+    /** The den this scout has just called its band to, while the call can still be heard. */
+    BlockPos rallyCall() { return den != null && now() < rallyUntil ? den : null; }
+
     boolean plan() {
-        if (!wants()) return false;
+        var call = heardRally();
+        if (call != null) { join(call); return true; }
+        if (!scoutWants()) return false;
         nextScan = now() + SCAN_EVERY;
         var shelter = visibleDen();
         if (shelter == null) return false;
@@ -120,13 +139,11 @@ final class DenRaid implements MotorOwner {
         return true;
     }
 
-    boolean join(BlockPos site) {
-        if (body.life().personality().temperament().is(Gate.TIMID) || !hungry(GANG_HUNGRY) || body.life().avoidsField(site)) return false;
+    private void join(BlockPos site) {
         // Hearing the scout gives a direction to look, not knowledge of the den's occupants or stock.
         begin(site);
         crew = true;
         rushAt = now() + FaceRules.Tier.SHORT.lo + Performances.notice(body);
-        return true;
     }
 
     private void begin(BlockPos site) {
@@ -202,11 +219,7 @@ final class DenRaid implements MotorOwner {
         watchUntil = 0;
         // Give the signal its short hold before walking takes over the clip.
         rushAt = now() + FaceRules.Tier.SHORT.lo;
-        for (var witness : Senses.witnesses(level(), body.getEyePosition(), null, Cue.COMPANION_CALL, body)) {
-            var mate = witness.body();
-            if (body.settlement().groupId().equals(mate.settlement().groupId()))
-                mate.life().answerRaid(den);
-        }
+        rallyUntil = now() + RALLY_HEARD;
         return true;
     }
 
@@ -577,7 +590,7 @@ final class DenRaid implements MotorOwner {
         crew = waiting = false;
         crewSeen.clear();
         signal = victory = null;
-        watchUntil = rushAt = carryUntil = 0;
+        watchUntil = rushAt = carryUntil = rallyUntil = 0;
         SurfaceApproach.stopWalking(body);
         den = null;
     }

@@ -546,6 +546,12 @@ public final class HomeClaim {
         var stand=stand(y,c);
         return stand!=null&&(c.occupation?SurfaceApproach.canApproach(y,stand):y.life().reachable(c.site.pos(),false));
     }
+    /** The way back can be started: a retreat always, else a reachable site whose last failed walk saw other stand, start or occupants. */
+    public static boolean walkable(YukkuriEntity y,Claim c,GoTo.Travel travel) {
+        if(c.stage==Stage.RETREAT) return true;
+        var at=stand(y,c);
+        return at!=null && reachable(y,c) && (c.occupation || travel.admits(y,at));
+    }
     private static boolean arrived(YukkuriEntity y,Claim c) {
         var at=stand(y,c);
         return at!=null&&y.distanceToSqr(at)<= (c.occupation?.36:1) && reachable(y,c);

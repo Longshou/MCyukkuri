@@ -128,7 +128,7 @@ public final class DenSeal {
         if (reported != null && dangerId != null && !dangerId.equals(reported.getUUID())) reset();
         lastDrive = now;
         // Vanilla may forget the attacker partway through the work. Only an active seal needs to carry that memory.
-        var danger = reported != null ? reported : active() ? dangerAt(level) : null;
+        var danger = reported != null ? reported : active() ? dangerAt() : null;
         if (danger == null || !danger.isAlive()) {
             opening.stop();
             abort("danger_lost");
@@ -156,8 +156,10 @@ public final class DenSeal {
         return work(level, home, danger);
     }
 
-    private LivingEntity dangerAt(ServerLevel level) {
-        return dangerId != null && level.getEntity(dangerId) instanceof LivingEntity other ? other : null;
+    private LivingEntity dangerAt() {
+        // The sealer's own perception record: the danger it still makes out, not the world's copy of it.
+        var fix = y.status().reactions().threat().evidence();
+        return dangerId != null && fix != null && dangerId.equals(fix.id()) ? fix.live() : null;
     }
 
     public boolean holdsThroughHit() {

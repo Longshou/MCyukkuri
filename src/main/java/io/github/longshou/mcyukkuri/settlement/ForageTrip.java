@@ -442,6 +442,7 @@ public final class ForageTrip extends Goal {
         if (clearingDoor) { entity.habitat().doorway().stop(); clearingDoor = false; }
         SearchBudget.cancel(level(),entity,Purpose.FORAGE_TRIP,0);
         plants.stop(); contact.reset(); entity.getNavigation().stop();
+        if (hunting) { var hunt = CommonHunt.of(entity); if (hunt != null) hunt.mustered.remove(entity.getUUID()); } // a paused hunter is no longer at the muster point
         // A trip is not cancelled by an interruption; it lapses only through its own deadline (see tick).
         if (phase != Phase.NONE && level().getGameTime() > deadline + 2400) giveUp("lapsed");
         else if(phase!=Phase.NONE)GameplayLog.limited(entity,"forage","paused",200,

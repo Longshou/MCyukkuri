@@ -797,9 +797,8 @@ public final class YukkuriLife {
         return entity.component(YukkuriComponents.MOUTH).purpose() == MouthOccupancy.Purpose.STALL_FOOD;
     }
     public boolean seesRaid(YukkuriEntity peer, BlockPos site) { return peer.life().denRaid.visibleTo(entity, site); }
-    void answerRaid(BlockPos site) {
-        if (task == Task.NONE && denRaid.join(site)) task = Task.RAID;
-    }
+    /** The den this raid has just called its band to; a hearer decides to answer through its own raid want. */
+    BlockPos rallyCall() { return task == Task.RAID ? denRaid.rallyCall() : null; }
     boolean drivenFromRaid(YukkuriEntity guard) { return task == Task.RAID && denRaid.drivenOff(guard); }
     /** The den's keeper out-puffed this thief: its mouthful lies where it stood and it runs from {@code guard}. */
     public void raidRepelled(UUID guard) {

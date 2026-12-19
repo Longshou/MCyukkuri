@@ -38,6 +38,8 @@ public final class GroupCards {
     private static final int TIRED = 50;
     /** After a monopoly the same owner starts none for this long (the shared scene cooldown). */
     private static final int REPEAT_GUARD = 1200;
+    /** The residents of a fallen burrow get this long to get out before the scene closes. */
+    private static final int COLLAPSE_ESCAPE = 100;
     public static boolean discover(YukkuriEntity e, List<YukkuriEntity> peers) {
         if (!(e.level() instanceof ServerLevel level)) return false;
         return monopoly(e, peers, level);
@@ -54,10 +56,12 @@ public final class GroupCards {
         return s != null && s.active() && s.kind == Kind.CARD && s.card.equals(MONOPOLY);
     }
     /** Wait near the goal: one walk through {@code travel}, ended by the fact that the body is within {@code distance} of it. */
-    private static void go(YukkuriEntity e, GoTo.Travel travel, BlockPos goal, double distance) {
+    private static void go(YukkuriEntity e, GoTo.Travel travel, BlockPos goal, double distance, double speed) {
         var stand = Vec3.atBottomCenterOf(goal);
         if (e.distanceToSqr(stand) <= distance * distance) { travel.stop(); e.getNavigation().stop(); return; }
-        travel.tick("scene_wait", e, stand, .7, e.level().getGameTime() + 400, () -> e.distanceToSqr(stand) <= distance * distance);
+        // A walk that ran out of ways stays a fact: the owner waits where it is until the stand, its start or the occupants change.
+        if (travel.admits(e, stand)) travel.tick("scene_wait", e, stand, speed, e.level().getGameTime() + 400, () -> e.distanceToSqr(stand) <= distance * distance);
+        else travel.stop();
     }
 
     // ---- 1. Nest monopoly -------------------------------------------------------------------------------------
@@ -124,7 +128,7 @@ public final class GroupCards {
         } else WildEvents.finish(level, s, Phase.COMPLETE, "kept_the_nest");
     }
     private static void monopolyMove(YukkuriEntity e, Scene s, ShelterBlockEntity shelter, GoTo.Travel travel) {
-        if (s.members.indexOf(e.getUUID()) == 0) go(e, travel, shelter.entrance().relative(shelter.facing(), 2), 1.5);
+        if (s.members.indexOf(e.getUUID()) == 0) go(e, travel, shelter.entrance().relative(shelter.facing(), 2), 1.5, .7);
         else { travel.stop(); e.getNavigation().stop(); }
     }
 
@@ -144,8 +148,9 @@ public final class GroupCards {
             resident.mind().felt(EmotionEvent.FRIGHTENED); Performances.play(resident, "fear.collapse", Facts.of("afraid"));
         }
         var ids = residents.stream().limit(6).map(YukkuriEntity::getUUID).toList();
+        // The scene stays open while the residents get out: each member's own event part carries it out of the fallen burrow.
         var scene = WildEventData.get(level).start(Kind.CARD, COLLAPSE, GlobalPos.of(level.dimension(), at), ids, null, level.getGameTime());
-        if (scene != null) WildEvents.finish(level, scene, Phase.COMPLETE, "collapsed_in_long_rain");
+        if (scene != null) scene.destination = GlobalPos.of(level.dimension(), shelter.entrance().immutable());
         shelter.dismantle();
         return true;
     }
@@ -153,9 +158,10 @@ public final class GroupCards {
     // ---- dispatch ---------------------------------------------------------------------------------------------------
     public static void advance(ServerLevel level, Scene s, List<YukkuriEntity> all) {
         if (s.card.equals(MONOPOLY)) monopolyAdvance(level, s, all);
-        else WildEvents.finish(level, s, Phase.COMPLETE, "collapsed_in_long_rain");
+        else if (s.phaseTicks >= COLLAPSE_ESCAPE) WildEvents.finish(level, s, Phase.COMPLETE, "collapsed_in_long_rain");
     }
     public static void move(YukkuriEntity e, Scene s, GoTo.Travel travel) {
+        if (s.card.equals(COLLAPSE)) { go(e, travel, s.destination.pos(), 1.5, 1.4); return; }
         var shelter = shelterAt((ServerLevel) e.level(), s);
         if (shelter == null) return;
         if (s.card.equals(MONOPOLY)) monopolyMove(e, s, shelter, travel);

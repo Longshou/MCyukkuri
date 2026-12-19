@@ -40,8 +40,6 @@ public final class HomeClaimGoal extends Goal implements MotorOwner {
     @Override public boolean active() { return active; }
     @Override public void start() { active = true; }
     private final GoTo.Travel travel = new GoTo.Travel();
-    /** A walk back that failed is not retried until conditions have had time to change. */
-    private long noRouteUntil;
     public HomeClaimGoal(YukkuriEntity entity) { this.entity=entity; setFlags(EnumSet.of(Flag.MOVE,Flag.LOOK)); }
     /** Read the already selected crop/return route; a long-lived claim alone never owns a pose. */
     @Nullable public String activity() {
@@ -77,7 +75,7 @@ public final class HomeClaimGoal extends Goal implements MotorOwner {
                 }
             }
         }
-        if (entity.level().getGameTime()>=noRouteUntil && HomeClaim.away(entity,claim,false) && (claim.stage==HomeClaimData.Stage.RETREAT || HomeClaim.reachable(entity,claim))) {
+        if (HomeClaim.away(entity,claim,false) && HomeClaim.walkable(entity,claim,travel)) {
             homing=true; crop=null; return true;
         }
         if (cooldown-->0) return false;
@@ -89,15 +87,14 @@ public final class HomeClaimGoal extends Goal implements MotorOwner {
         if (claim==null || !HomeClaim.mayAct(entity)) return false;
         if (opening!=null) return claim.stage!=HomeClaimData.Stage.RETREAT;
         if (crop!=null) return claim.stage!=HomeClaimData.Stage.RETREAT && elapsed<300 && Grazing.cropAt(entity,crop);
-        return entity.level().getGameTime()>=noRouteUntil && HomeClaim.away(entity,claim,homing) && (claim.stage==HomeClaimData.Stage.RETREAT
-                || HomeClaim.reachable(entity,claim));
+        return HomeClaim.away(entity,claim,homing) && HomeClaim.walkable(entity,claim,travel);
     }
     @Override public boolean requiresUpdateEveryTick() { return true; }
     @Override public void tick() {
         var claim=HomeClaim.of(entity);
         if (claim==null) return;
         if (opening!=null) { paneTick(); return; }
-        if (crop==null) { if (!HomeClaim.step(entity,claim,travel)) { noRouteUntil=entity.level().getGameTime()+60; stop(); } return; }
+        if (crop==null) { if (!HomeClaim.step(entity,claim,travel)) stop(); return; }
         elapsed++;
         if (Grazing.reachesCrop(entity,crop)) {
             entity.getNavigation().stop();
