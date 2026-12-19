@@ -574,7 +574,7 @@ public final class Cannibalism extends Goal {
             // What it feels is the smell above what it bears (tolerance of kin and mourners included): see body/RemainsRot.
             var sensed = RemainsRot.worst(RemainsRot.sources(entity, entity.position(), 0), entity.position());
             // Kin of the dead do not flinch from its smell while their own grief still holds them (mourning ends when it fades); strangers do.
-            var smelt = sensed != null && entity.mind().feeling().mourning() && relatedBody(sensed.remains()) ? null : sensed;
+            var smelt = sensed;
             var source = smelt == null ? null : smelt.remains();
             var wrap = level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(3),
                     other -> other != entity && other.isAlive() && other.leafSwaddle().smells()
@@ -1095,6 +1095,9 @@ public final class Cannibalism extends Goal {
             return;
         }
         lastReason = "guard_approach";
+        if (blocked == 30) GameplayLog.event(entity, "cannibal", "PROBE chase gap={} reach={} los={} eaterGround={} guardGround={} nav={} eaterBox={} guardBox={} watched={}",
+                distance, (entity.getBbWidth() + eater.getBbWidth()) * .5 + .18, entity.hasLineOfSight(eater), eater.onGround(), entity.onGround(),
+                entity.getNavigation().isDone(), eater.getBoundingBox(), entity.getBoundingBox(), watched == null ? null : watched.position());
         if (blocked == FIERCE_AT) {
             var fiercePuff = Facts.of("");
             Performances.play(entity, "anger.corpse_guard_chase", fiercePuff);
