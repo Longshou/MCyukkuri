@@ -166,7 +166,7 @@ final class YukkuriGoals {
         goalSelector.addGoal(3, landBinding(PresentationGoals.HOME_TERRITORY, homeTerritory));
         goalSelector.addGoal(3, voluntaryLandBinding(PresentationGoals.HOME_CLAIM, new HomeClaimGoal(owner)));
         // The owner's voice command (come, follow, stay, nest): above every errand, behind the life needs, danger and penance registered before it.
-        goalSelector.addGoal(3, new PetCommandGoal(owner));
+        executor(3, new PetCommandGoal(owner));
         tempt = new TemptGoal(owner, 1.15, Ingredient.of(YukkuriEntity.FOOD), false) {
             private Player teaseOwner;
             private PetSweetTease.Mode teaseMode;
@@ -216,8 +216,6 @@ final class YukkuriGoals {
                         if (owner.distanceToSqr(player) > 1.5 * 1.5 && owner.distanceToSqr(player) < 6.25)
                             owner.getNavigation().moveTo(player, 1.15);
                         if (teaseTicks == 1 || teaseTicks % 36 == 0) owner.showAmbient("open_drool", "", 34);
-                        if (teaseTicks >= 8 && teaseTicks % 28 == 8 && owner.onGround() && owner.distanceToSqr(player) <= 4.0 * 4.0)
-                            owner.getJumpControl().jump();
                     }
                 }
             }
@@ -271,7 +269,7 @@ final class YukkuriGoals {
         executor(5, presentationGoals.bind(PresentationGoals.WILD_EVENT, new WildEventGoal(owner, false)));
         kindness = new Kindness(owner);
         executor(4, new KindnessGoal());
-        goalSelector.addGoal(4, landGoal(owner.outing(), false));
+        executor(4, owner.outing());
         // Play outranks daily SING/EXERCISE while a wanted facility is reachable; PetOuting (4) still outranks play for picnic and recall.
         executor(5, presentationGoals.bind(PresentationGoals.PLAY, new PlaygroundGoal()));
         executor(5, presentationGoals.bind(PresentationGoals.DAILY, new DailyGoal()));

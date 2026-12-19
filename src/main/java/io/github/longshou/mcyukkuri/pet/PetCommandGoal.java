@@ -8,6 +8,12 @@ import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.cognition.Ability;
 import io.github.longshou.mcyukkuri.family.FamilyNest;
 import io.github.longshou.mcyukkuri.life.Facilities;
+import io.github.longshou.mcyukkuri.intent.Chooser;
+import io.github.longshou.mcyukkuri.intent.Desire;
+import io.github.longshou.mcyukkuri.intent.Drive;
+import io.github.longshou.mcyukkuri.intent.DriveGoal;
+import io.github.longshou.mcyukkuri.intent.ExecutorGate;
+import io.github.longshou.mcyukkuri.intent.Tier;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
@@ -20,20 +26,24 @@ import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.Comparator;
 import java.util.EnumSet;
+import java.util.List;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
 /**
  * Carries out the owner's command (see {@link PetCommands}): comes to the owner's side, trails the owner without a lead, keeps still
- * where it stands, or walks to its nest (a scolded pet dragging its feet and looking back, then sulking inside). It ranks with the
- * life needs: below danger, penance and a strong feeling's peak, above every errand, so a hungry, frightened or sleeping pet is not
- * driven by it (the command then ends, see {@link PetCommands#tick}). The walk goes through the shared approach and nest steering
- * and every beat is a shared face and clip; nothing here writes a position.
+ * where it stands, or walks to its nest (a scolded pet dragging its feet and looking back, then sulking inside). The addressed order is
+ * one urgent offer of the pet's own chooser, made only while the pet's own body can take it up (no need, meal, sleep, lead or carrying);
+ * a rescue, a retreat or a witnessed danger offered at a higher strength takes the body from it, and the locks, penance and a strong
+ * feeling's peak hold the body above it through their own vanilla priority, not through a veto read here. A hungry, frightened or
+ * sleeping pet is not driven by it (the command then ends, see {@link PetCommands#tick}). The walk goes through the shared approach and
+ * nest steering and every beat is a shared face and clip; nothing here writes a position.
  */
-public final class PetCommandGoal extends Goal {
+public final class PetCommandGoal extends DriveGoal {
+    /** How strongly an addressed order is wanted: above every errand and daily want, below a rescue or a retreat from danger. */
+    private static final double ORDER_WANT = 70;
     /** Centre distance at which a pet that was called counts as beside its owner. */
     private static final double BESIDE = 1.8;
     private static final int FIDGET_TICKS = 50, BEAT_TICKS = 40, LOOK_BACK_PERIOD = 90, LOOK_BACK_TICKS = 30, SULK_PERIOD = 160;
@@ -53,37 +63,54 @@ public final class PetCommandGoal extends Goal {
     private double drift;
 
     public PetCommandGoal(YukkuriEntity pet) {
+        super(pet);
         this.pet = pet;
         setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
     }
 
     private PetCommands commands() { return pet.pet().care().commands(); }
 
-    @Override public boolean requiresUpdateEveryTick() { return true; }
-
-    @Override public boolean canUse() {
+    /** The owner whose order the pet can take up now, or null: the order stands and the pet's own state lets it answer. */
+    private Player addressedBy() {
         var commands = commands();
-        if (!commands.active()) return false;
+        if (!commands.active()) return null;
         var who = commands.owner();
-        if (who == null || !startable(who)) return false;
-        owner = who;
+        return who != null && startable(who) ? who : null;
+    }
+
+    /** The pet's own state lets it take the command up now; otherwise it waits (a meal, a need, sleep) until the command lapses. */
+    private boolean startable(Player who) {
+        var life = pet.life();
+        return !life.hasUrgentNeed() && !life.isSleeping() && life.mealTicks() == 0 && !pet.isLeashed() && !pet.isPassenger();
+    }
+
+    @Override protected boolean eligible() { return addressedBy() != null; }
+
+    @Override protected List<Desire> wants() {
+        var held = pet.drive().held();
+        if (held != null && held.executor() == this) return List.of(held.desire());
+        var who = addressedBy();
+        var kind = commands().current();
+        long issued = commands().issued();
+        return List.of(Desire.offer("pet", "command", who.getUUID(), ORDER_WANT, pet.distanceTo(who), Tier.URGENT,
+                () -> List.of(kind, issued), () -> kind + " owner=" + who.getUUID()));
+    }
+
+    @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) {
+        owner = addressedBy();
+        if (owner == null) return false;
+        open();
         return true;
     }
 
-    /** The pet's own state lets it take the command up now; otherwise it waits (a meal, a penance, a lock) until the command lapses. */
-    private boolean startable(Player who) {
-        var conscience = pet.pet().conscience();
-        var life = pet.life();
-        return !life.hasUrgentNeed() && !life.isSleeping() && life.mealTicks() == 0 && !pet.isLeashed() && !pet.isPassenger()
-                && !pet.pet().busy() && !pet.operations().active() && !conscience.payingTo(who) && !conscience.catchPending();
+    @Override public ExecutorGate.Step advance() {
+        // A new order replaces the one taken up: this run is over and the pet answers the new one as a fresh offer.
+        if (commands().issued() != commandBegan || command != commands().current()) return ExecutorGate.Step.DONE;
+        step();
+        return ExecutorGate.Step.RUNNING;
     }
 
-    @Override public boolean canContinueToUse() {
-        var who = commands().active() ? commands().owner() : null;
-        return who != null && commands().issued() == commandBegan && command == commands().current() && startable(who);
-    }
-
-    @Override public void start() {
+    private void open() {
         command = commands().current();
         var traits = pet.life().personality();
         double dread = SocialDisposition.ownerDread(pet, owner.getUUID());
@@ -149,7 +176,7 @@ public final class PetCommandGoal extends Goal {
 
     private void beat(YukkuriAction clip, String face, String event) { PetScenes.act(pet, clip, face, event, BEAT_TICKS, owner); }
 
-    @Override public void tick() {
+    private void step() {
         switch (command) {
             case COME -> come();
             case FOLLOW -> follow();
@@ -364,7 +391,7 @@ public final class PetCommandGoal extends Goal {
         if (inNest % SULK_PERIOD == 0) PetScenes.act(pet, YukkuriAction.SULK, "pursed", "cmd_nest_sulk", BEAT_TICKS);
     }
 
-    @Override public void stop() {
+    @Override public void end(String reason) {
         if (command == Command.STAY) GameplayLog.event(pet, "command", "stay held drift={} restless={} fidgeted={}", Math.round(drift * 10) / 10.0, restless, fidgeted);
         SurfaceApproach.stopWalking(pet);
         lure = null;

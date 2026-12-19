@@ -1545,7 +1545,7 @@ public final class FamilyLife {
         var pregnancy=brood();
         // Early pregnancy: home to tend the brood; the last APPROACH_LEAD ticks belong to the birth's own beats.
         if(pregnant(pregnancy)&&!entity.getVariant().isPredator()&&!birth.active()
-                &&!entity.duty().holds(Kind.EXAM)&&!entity.pet().discovery().leavesNest(entity,pregnancy))
+                &&!entity.pet().busy()&&!entity.pet().discovery().leavesNest(entity,pregnancy))
             return List.of(familyOffer("brood",75,"brood"));
         return !adult() ? childOffers(heard) : adultOffers();
     }
@@ -2102,9 +2102,9 @@ public final class FamilyLife {
         if(task==Task.COMFORT)return comfortTicks>0;
         // A young one called home leaves the tableau: a call elsewhere ends it like any family errand.
         if(task==Task.ATTEND)return activeAttendee!=null&&call.heard()==null&&activeAttendee.canContinue()&&(taskTicks%40!=39||!searchDue());
-        // Early nest tending yields to a booked exam and resumes when the duty ends.
+        // Early nest tending yields to a booked exam (the pet lock) and resumes when the duty ends.
         if(task==Task.BROOD){var pregnancy=brood();return pregnancy!=null&&!pregnancy.cancelled&&!pregnancy.complete()&&!birth.active()
-                &&!entity.duty().holds(Kind.EXAM)&&!entity.pet().discovery().leavesNest(entity,pregnancy);}
+                &&!entity.pet().busy()&&!entity.pet().discovery().leavesNest(entity,pregnancy);}
         if((task==Task.FOLLOW||task==Task.SEARCH||task==Task.STAY_HOME)&&ParentCarry.awaitsCarrier(entity)) {
             GameplayLog.limited(entity,"family","wait.carrier",1200,"baby waits for parent carry task={} ticks={}",task,taskTicks);
             return false;

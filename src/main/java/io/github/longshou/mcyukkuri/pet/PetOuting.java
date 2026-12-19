@@ -2,6 +2,12 @@ package io.github.longshou.mcyukkuri.pet;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
+import io.github.longshou.mcyukkuri.intent.Chooser;
+import io.github.longshou.mcyukkuri.intent.Desire;
+import io.github.longshou.mcyukkuri.intent.Drive;
+import io.github.longshou.mcyukkuri.intent.DriveGoal;
+import io.github.longshou.mcyukkuri.intent.ExecutorGate;
+import io.github.longshou.mcyukkuri.intent.Tier;
 import io.github.longshou.mcyukkuri.life.BehaviorContinuity;
 import io.github.longshou.mcyukkuri.life.PetNestBlock;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
@@ -17,15 +23,20 @@ import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.level.ClipContext;
 import io.github.longshou.mcyukkuri.pet.rules.OutingPerformance;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** A companion follows outside its comfort distance. If separated, it remembers the way into its yard. */
-public final class PetOuting extends Goal {
+/**
+ * A companion follows outside its comfort distance. If separated, it remembers the way into its yard. The follow and the way home are
+ * one offer of the pet's own chooser, made only while its own body is free (no need, meal, sleep, panic or foreign lead); a resident's
+ * call is an addressed order and is offered urgent, every other follow is an ordinary want that the play and daily wants compete with.
+ */
+public final class PetOuting extends DriveGoal {
+    /** How strongly a companion wants to keep up with its escort or get back to its yard. */
+    private static final double FOLLOW_WANT = 80;
     private final YukkuriEntity pet;
     private BlockPos home, blockedAt, escortAt;
     private HumanNpc escort, owner;
@@ -38,6 +49,7 @@ public final class PetOuting extends Goal {
     private boolean closeApproach;
 
     public PetOuting(YukkuriEntity pet) {
+        super(pet);
         this.pet = pet;
         setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
     }
@@ -172,19 +184,35 @@ public final class PetOuting extends Goal {
 
     private boolean free() {
         return home != null && freeOfOtherLead() && !pet.isPassenger() && !pet.isPanicking()
-                && !pet.operations().active() && !pet.isCommandPlaying() && !pet.pet().busy()
-                && !pet.life().isSleeping() && pet.life().mealTicks() == 0 && !pet.playLife().active()
-                && !pet.playLife().waiting();
+                && !pet.operations().active() && !pet.isCommandPlaying()
+                && !pet.life().isSleeping() && pet.life().mealTicks() == 0;
     }
 
-    @Override public boolean canUse() {
+    private boolean running() {
+        var held = pet.drive().held();
+        return held != null && held.executor() == this;
+    }
+
+    /** Free to follow its escort past the outer comfort distance (back inside the inner one once it has), or to make for its yard. */
+    @Override protected boolean eligible() {
         if (!free()) return false;
-        owner = escort();
-        if (owner != null) return shouldFollow(outerDistance());
-        return !pet.blockPosition().equals(blockedAt);
+        var escort = escort();
+        if (escort != null) return (!running() || owner == escort) && shouldFollow(escort, running() ? innerDistance() : outerDistance());
+        return running() ? stand != null && owner == null : !pet.blockPosition().equals(blockedAt);
     }
 
-    private boolean shouldFollow(double comfortDistance) {
+    @Override protected List<Desire> wants() {
+        var held = pet.drive().held();
+        if (held != null && held.executor() == this) return List.of(held.desire());
+        var escort = escort();
+        if (escort == null)
+            return List.of(Desire.offer("pet", "outing_home", home, FOLLOW_WANT, 0, Tier.ORDINARY, () -> java.util.Arrays.asList(home, blockedAt), () -> "yard=" + home));
+        var tier = escort.callingPet(pet) ? Tier.URGENT : Tier.ORDINARY;
+        return List.of(Desire.offer("pet", "outing_follow", escort.getUUID(), FOLLOW_WANT, pet.distanceTo(escort), tier,
+                () -> List.of(escort.blockPosition(), pet.blockPosition()), () -> "escort=" + escort.getUUID()));
+    }
+
+    private boolean shouldFollow(HumanNpc owner, double comfortDistance) {
         if (owner.doorFollowerStand(pet) != null) return true;
         if (owner.callingPet(pet) || owner.gatheringForReturn() || (owner.holdsPicnicFood() && wantsPicnic(owner)))
             return pet.distanceToSqr(owner) > 4 || !pet.hasLineOfSight(owner);
@@ -205,12 +233,15 @@ public final class PetOuting extends Goal {
                 && pet.life().nutrition() <= picnicBand();
     }
 
-    @Override public void start() {
-        if (owner != null) return;
-        if (atHome()) { arrived("home"); return; }
+    @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) {
+        owner = escort();
+        if (owner != null) return true;
+        // Home already, or no stand and no cover: each leaves its fact behind (the outing is over, or the spot is remembered as blocked).
+        if (atHome()) { arrived("home"); return false; }
         stand = SurfaceApproach.beside(pet, Vec3.atBottomCenterOf(home), 1.5,
                 at -> seesYard(at.add(0, pet.getEyeHeight(), 0)));
         if (stand == null) seekShelter();
+        return stand != null;
     }
 
     private boolean atHome() { return withinYard(6.25); }
@@ -243,14 +274,12 @@ public final class PetOuting extends Goal {
         forget();
     }
 
-    @Override public boolean canContinueToUse() {
-        return free() && (owner != null ? owner == escort() && shouldFollow(innerDistance())
-                : stand != null && escort() == null);
+    @Override public ExecutorGate.Step advance() {
+        step();
+        return ExecutorGate.Step.RUNNING;
     }
 
-    @Override public boolean requiresUpdateEveryTick() { return true; }
-    @Override public void tick() {
-        if (!free()) return;
+    private void step() {
         if (owner != null) {
             var through = owner.doorFollowerStand(pet);
             if (through != null) {
@@ -304,7 +333,7 @@ public final class PetOuting extends Goal {
         }
     }
 
-    @Override public void stop() { SurfaceApproach.stopWalking(pet); owner = null; escortAt = null; doorwayStand = null; stand = null; shelter = false; }
+    @Override public void end(String reason) { SurfaceApproach.stopWalking(pet); owner = null; escortAt = null; doorwayStand = null; stand = null; shelter = false; }
 
     public void save(CompoundTag tag) {
         if (home != null) {

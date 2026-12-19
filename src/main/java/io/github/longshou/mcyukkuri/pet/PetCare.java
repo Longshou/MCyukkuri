@@ -303,9 +303,8 @@ public final class PetCare {
         var repeat = AskRepeat.decide(damp, subject);
         if (repeat.kind() != AskRepeat.Kind.PLAIN) {
             String line = repeat.event();
-            // Timed clip via MindLife.perform: releases back to idle after the clip's own duration; adds 0 unease.
-            animal.mind().perform(repeat.clip().id(), repeat.clip().durationTicks());
-            boolean shown = animal.showReaction(repeat.face(), line, FaceRules.Tier.MEDIUM);
+            // One outcome per ask: the clip is part of the reaction, so a face the body refuses shows no clip either (adds 0 unease).
+            boolean shown = animal.showReaction(repeat.clip(), repeat.face(), line, repeat.clip().durationTicks(), FaceRules.Tier.MEDIUM);
             if (shown) animal.beat("ask_repeat_" + repeat.kind().name().toLowerCase(Locale.ROOT), line);
             GameplayLog.event(animal, "care", "ask_repeat kind={} heavy={} clip={} face={} line={} h={} f={} worry={} fear={} unease={} shown={} player={}",
                     repeat.kind(), repeat.heavy(), repeat.clip().id(), repeat.face(), line,
@@ -319,9 +318,9 @@ public final class PetCare {
         String face = bad ? "teary" : good ? "happy" : "neutral";
         // The answer clip lasts its own length, then the body is released (a looping clip is not left running).
         var clip = bad ? YukkuriAction.DROOP : good ? YukkuriAction.GREET : YukkuriAction.LOOK_AROUND;
-        animal.mind().perform(clip.id(), clip.durationTicks());
         boolean shown = good ? Performances.play(animal, "joy.mood_answer", Facts.of("mood_" + mood))
-                : animal.showReaction(face, "mood_" + mood, FaceRules.Tier.MEDIUM);
+                : animal.showReaction(clip, face, "mood_" + mood, clip.durationTicks(), FaceRules.Tier.MEDIUM);
+        if (shown && good) animal.mind().perform(clip.id(), clip.durationTicks());
         if (shown) animal.beat("ask_plain", "mood_" + mood);
         GameplayLog.event(animal, "care", "ask_plain mood={} clip={} face={} h={} f={} unease={} shown={} player={}",
                 mood, clip.id(), face, round2(damp.hBefore()), round2(damp.fBefore()), round2(animal.mind().unease()), shown, owner);

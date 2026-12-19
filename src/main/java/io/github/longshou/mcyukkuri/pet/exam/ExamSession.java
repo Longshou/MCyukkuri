@@ -11,7 +11,6 @@ import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.human.Custody;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.human.TownMarkers;
-import io.github.longshou.mcyukkuri.life.Duty;
 import io.github.longshou.mcyukkuri.mind.Naming;
 import io.github.longshou.mcyukkuri.notebook.SurvivalProgress;
 import io.github.longshou.mcyukkuri.pet.BadgeGrade;
@@ -180,7 +179,7 @@ public final class ExamSession {
         if (grade == BadgeGrade.PLATINUM) return "max_grade";
         if (grade != BadgeGrade.NONE && y.subspecies().congenital() != Congenital.NORMAL) return "deficient";
         if (y.isVehicle() || y.family().carry().carrying() || y.family().awaitingLanding()) return "occupied";
-        if (!y.duty().mayTake(Duty.Kind.EXAM)) return "busy";
+        if (y.duty().claimed()) return "busy";
         long day = Math.floorMod(examiner.level().getDayTime(), 24000);
         if (day < 12000 && 12000 - day < DUTY_TICKS) return "too_late";
         if (examiner.badgeCounter()) {
@@ -200,7 +199,6 @@ public final class ExamSession {
         if (why != null) return why;
         var pet = candidate.pet();
         pet.lock(LOCK, owner.getUUID());
-        candidate.duty().take(Duty.Kind.EXAM, DUTY_TICKS, COOLDOWN, "certify");
         var session = new ExamSession(examiner, owner, candidate, counter);
         ACTIVE.put(examiner.getUUID(), session);
         candidate.setPersistenceRequired();
@@ -262,7 +260,7 @@ public final class ExamSession {
             }
             case RESULT -> {
                 if (passed && phaseTicks == 50) pinnedBeat();
-                if (phaseTicks >= RESULT_TICKS) release(Duty.End.DONE, "result");
+                if (phaseTicks >= RESULT_TICKS) release("result");
             }
         }
     }
@@ -288,7 +286,8 @@ public final class ExamSession {
         if (candidate.isOnFire()) return "fire";
         if (candidate.hurtTime > 0) return "hurt";
         if (candidate.isPanicking()) return "panic";
-        if (!candidate.duty().holds(Duty.Kind.EXAM) || !LOCK.equals(candidate.pet().busyWith())) return "duty";
+        // A family duty claiming the body ends the exam; the pet lock is the exam's own hold.
+        if (candidate.duty().claimed() || !LOCK.equals(candidate.pet().busyWith())) return "duty";
         if (owner == null || !owner.isAlive()) return "owner_gone";
         if (owner.level() != level || owner.distanceToSqr(candidate) > 144) return "owner_far";
         if (phase != Phase.RESULT && candidate.pet().disqualified()) return "disqualified";
@@ -404,7 +403,7 @@ public final class ExamSession {
     }
 
     private void interrupt(String reason) {
-        if (phase == Phase.RESULT) { release(Duty.End.DONE, "result"); return; }
+        if (phase == Phase.RESULT) { release("result"); return; }
         var pet = candidate.pet();
         pet.record(new ExamRecord(CERTIFY, level.getGameTime(), pet.grade(), 4, examiner.getUUID(), ""));
         pet.setCooldown(COOLDOWN);
@@ -415,14 +414,13 @@ public final class ExamSession {
         }
         GameplayLog.event(candidate, "exam", "action=interrupt reason={} phase={} target={} need={} fee={} talent={} emeralds_used=0 owner_emeralds={}",
                 reason, phase, target, firstMissing(target, candidate), fee(target), pet.talent(), owner == null ? null : emeralds(owner));
-        release(Duty.End.FAILED, reason);
+        release(reason);
     }
 
-    private void release(Duty.End end, String reason) {
+    private void release(String reason) {
         Staging.removeCard(level, sayCard);
         Staging.removeCard(level, nameCard);
         candidate.pet().unlock(LOCK);
-        candidate.duty().release(Duty.Kind.EXAM, end, reason);
         examiner.getNavigation().stop();
         ACTIVE.remove(examiner.getUUID());
         GameplayLog.event(candidate, "exam", "action=end target={} reason={}", target, reason);

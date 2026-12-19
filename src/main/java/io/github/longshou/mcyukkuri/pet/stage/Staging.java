@@ -108,10 +108,4 @@ public final class Staging {
         if (action != null) a.playAction(action);
         a.showReaction(expression, speechEvent == null ? "" : speechEvent, FaceRules.Tier.ofTicks(ticks));
     }
-    public static boolean walkTo(YukkuriEntity a, BlockPos pos, double speed) {
-        double x = pos.getX() + .5, z = pos.getZ() + .5, dx = a.getX() - x, dz = a.getZ() - z;
-        if (dx * dx + dz * dz <= .64) { a.getNavigation().stop(); return true; }
-        if (a.tickCount % 10 == 0) a.getNavigation().moveTo(x, pos.getY(), z, speed);
-        return false;
-    }
 }
