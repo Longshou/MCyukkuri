@@ -157,8 +157,6 @@ final class NestBuild {
         return false;
     }
 
-    boolean nestSeen() { return nestSeen != null; }
-
     private Result scan() {
         var result = search.advance(body, pos -> sites.excluded(pos.toShortString(), null), flight::lostNestPenalty);
         if (result != Result.DEFERRED) {
