@@ -50,7 +50,7 @@ public final class HookRescueGoal extends DriveGoal {
 
     /** A hooked kin this body would answer. */
     private record Hooked(YukkuriEntity kin, UUID wound) {}
-    private Hooked found;
+    private Hooked found, noted;
     private long scannedAt = Long.MIN_VALUE / 2;
 
     /** Pure: whether an answered rescue is due now (the threat reaction and the wheel wait give way to it); writes nothing but the scan memo. */
@@ -79,14 +79,16 @@ public final class HookRescueGoal extends DriveGoal {
     }
 
     private Hooked candidate() {
-        if(sameHook()&&seesKin(target)&&willing(target)){
-            var current=new Hooked(target,wound);
-            if(open(current))return current;
-        }
+        // The hook it has made out stays answered beyond the scan range (a startled parent runs on while the struck child's hurt time runs out).
+        if(hooked(noted)&&seesKin(noted.kin())&&willing(noted.kin())&&open(noted))return noted;
         long now=helper.level().getGameTime();
         if(now-scannedAt>=SCAN_TICKS){scannedAt=now;found=scan();}
-        else if(found!=null&&!(found.kin().isAlive()&&found.wound().equals(found.kin().operations().hookWound())&&open(found)))found=null;
+        else if(found!=null&&!(hooked(found)&&open(found)))found=null;
         return found;
+    }
+
+    private static boolean hooked(Hooked hooked) {
+        return hooked!=null&&hooked.kin().isAlive()&&hooked.wound().equals(hooked.kin().operations().hookWound());
     }
 
     private boolean sameHook() {
@@ -109,10 +111,12 @@ public final class HookRescueGoal extends DriveGoal {
         for(var kin:nearby){
             var candidate=kin.operations().hookWound();
             double distance=helper.distanceToSqr(kin);
-            if(kin==helper||distance>best||!kin.isAlive()||!seesKin(kin)||!willing(kin))continue;
+            if(kin==helper||distance>best||!kin.isAlive()||!seesKin(kin))continue;
             var hooked=new Hooked(kin,candidate);
             if(!open(hooked))continue;
-            ready=hooked;best=distance;
+            best=distance;
+            noted=hooked;
+            ready=willing(kin)?hooked:null;
         }
         return ready;
     }
