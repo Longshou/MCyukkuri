@@ -154,7 +154,8 @@ public final class CompanionMemory {
         boolean companion = child || Bonds.mutualMates(body, other) || Bonds.parentOf(other, body);
         if (!companion && old == null || !body.life().canRecognize(other)) return;
         boolean touching = contact(other);
-        var sight = touching || released || feltAtHome(other) ? Sight.Line.CLEAR : Senses.sight(body, other, null);
+        var sight = touching || released ? Sight.Line.CLEAR : Senses.sight(body, other, null);
+        if (sight == Sight.Line.HIDDEN && feltAtHome(other)) sight = Sight.Line.CLEAR; // heard where hidden; glass stays glass
         if (sight == Sight.Line.HIDDEN) return;
         var mode = touching ? Mode.CONTACT : sight == Sight.Line.GLASS ? Mode.GLASS : Mode.CLEAR;
         if (!companion) {
