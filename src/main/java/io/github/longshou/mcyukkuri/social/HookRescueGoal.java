@@ -51,7 +51,7 @@ public final class HookRescueGoal extends DriveGoal {
     /** A hooked kin this body would answer. */
     private record Hooked(YukkuriEntity kin, UUID wound) {}
     private Hooked found;
-    private long scannedAt = Long.MIN_VALUE;
+    private long scannedAt = Long.MIN_VALUE / 2;
 
     /** Pure: whether an answered rescue is due now (the threat reaction and the wheel wait give way to it); writes nothing but the scan memo. */
     public boolean due() {
