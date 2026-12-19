@@ -310,7 +310,7 @@ public final class HabitatLife {
     void retrySearch() { wait=20; }
     public void tick() {
         if(entity.level().isClientSide)return;
-        if(homes.vagrantPending()&&!ready())homes.cancelVagrantProject();
+        if(homes.vagrantPending()&&(!ready()||outingBlocksMaintenance()||!active()&&housedNow()))homes.cancelVagrantProject();
         if(entity.inert()||entity.profile().houseBody())return;
         if(hasNestProject()&&!nestProjectValid())cancelNestProject();
         if(wait>0)wait--;
@@ -417,14 +417,18 @@ public final class HabitatLife {
         return entity.life().energy() >= 35 && (carrying().isEmpty() ? nutrition >= 40 : !HABITAT.yieldsToMeal(nutrition));
     }
 
+    /** A household outing (a departing child) keeps maintenance off unless it is the meal. */
+    private boolean outingBlocksMaintenance() {
+        return entity.independence().householdOuting()&&carrying().isEmpty()
+                &&(!outingMealAvailable()||active()&&task!=Task.FOOD);
+    }
+    private boolean housedNow() { var value=shelter();return value!=null&&value.usable(entity); }
+
     public boolean canUse() {
         if (carryingGarbage()) return false;
         if(carrying().isEmpty())moveLoad=false;
         if(task==Task.RELOCATE)return canContinue();
-        if(!ready()){homes.cancelVagrantProject();return false;}
-        // A higher-priority goal must reject maintenance before the selector interrupts construction.
-        if(entity.independence().householdOuting()&&carrying().isEmpty()
-                &&(!outingMealAvailable()||active()&&task!=Task.FOOD)){homes.cancelVagrantProject();return false;}
+        if(!ready()||outingBlocksMaintenance())return false; // tick() has already dropped any vagrant project
         if(active())return true;
         // The initiator may already occupy the new shelter; finish moving the original household
         // before ordinary work can start and interrupt its transient relocation cursor.
@@ -468,7 +472,6 @@ public final class HabitatLife {
             if(project==Result.FOUND)return true;
             return seasonal.start(null);
         }
-        homes.cancelVagrantProject();
         if(entity.forageTrip().provisioningFirst())return false;
         if(doorway.begin(value)){task=Task.CLEAR_DOOR;ticks=0;return true;}
         if(carrying().isEmpty()&&entity.life().canEat()) {
