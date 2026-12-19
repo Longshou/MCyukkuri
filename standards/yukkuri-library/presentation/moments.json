@@ -10665,7 +10665,6 @@
     "fear.den_raided": {"name": ["惊吓：洞穴被袭", "家被袭击时含泪发抖"], "family": "fear", "cause": "theft", "tag": "fright", "intensity": 3, "rows": [{"row": "fear_tremble_teary_medium"}]},
     "fear.lost_parent": {"name": ["惊吓：找不到亲油", "找不到亲油时垂头大哭"], "family": "fear", "cause": "separation", "tag": "worry", "intensity": 2, "rows": [{"row": "fear_droop_confused_small_medium"}]},
     "fear.grabbed": {"name": ["惊吓：被抓住", "被抓起来时吃惊发抖"], "family": "fear", "cause": "danger", "tag": "terror", "intensity": 3, "rows": [{"row": "fear_tremble_surprise_medium"}]},
-    "fear.predator_near": {"name": ["惊吓：捕食种靠近", "看到捕食种靠近时吃惊发抖"], "family": "fear", "cause": "danger", "tag": "fright", "intensity": 3, "rows": [{"row": "fear_tremble_surprise_medium"}]},
     "fear.struck": {"name": ["惊吓：挨打", "挨打时挤眼含泪一缩"], "family": "fear", "cause": "hurt", "tag": "startle", "intensity": 3, "rows": [{"row": "fear_startle_impact_teary_short"}]},
     "fear.myon_draw": {"name": ["惊吓：妖梦遇敌", "妖梦没带棍剑，遇敌时吓得发抖"], "family": "fear", "cause": "danger", "tag": "fright", "intensity": 2, "rows": [{"row": "fear_tremble_afraid_short"}]},
     "fear.den_sealed": {"name": ["惊吓：洞口被封", "洞口被封时害怕发抖"], "family": "fear", "cause": "danger", "tag": "fright", "intensity": 2, "rows": [{"row": "fear_tremble_afraid_short"}]},

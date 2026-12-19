@@ -34,7 +34,7 @@ final class PredatorFlight {
         }
         boolean pursuit() { return this==TAKEOFF || this==CHASE || this==DIVE; }
         /** A walk or watch with nothing owed to anyone: any real want may take the body from it. */
-        boolean idle() { return this==PERCH || this==PROWL || this==SEARCH_PREY; }
+        boolean idle() { return this==PERCH || this==PROWL || this==SEARCH_PREY || this==GUARD_YOUNG; }
         boolean timedOut(int ticks) {
             if (this==NONE || this==LAND || this==FOUND || this==PERCH || this==PROWL || this==GUARD_YOUNG) return false;
             return ticks>(this==FIRST_FLIGHT?FIRST_FLIGHT_LIMIT:pursuit()?1200:OTHER_TASK_LIMIT);
