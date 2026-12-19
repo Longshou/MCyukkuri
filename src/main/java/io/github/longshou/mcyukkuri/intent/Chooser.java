@@ -160,6 +160,9 @@ public final class Chooser<E> {
         evaluateNow(now);
     }
 
+    /** Records that the winning {@code offer} could not begin: it is refused on the facts it carries now. */
+    public void refuse(Offer<E> offer) { refusals.refuse(offer.key(), offer.desire().readWorld()); }
+
     /** Clears held state and recorded refusals on death or removal. */
     public void clear() {
         held = null;

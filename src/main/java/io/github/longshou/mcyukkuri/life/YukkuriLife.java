@@ -1103,6 +1103,7 @@ public final class YukkuriLife {
         }
         if (!entity.isAlive()) return;
         accessory.tick();
+        foundCover.look();
         if (!paperCover.isEmpty() && (!hasPaperCover() || !keepsPaperCover())) releasePaperCover("state_changed");
         var mouth = entity.component(YukkuriComponents.MOUTH);
         if (mouth.purpose() == MouthOccupancy.Purpose.PAPER && !foundCover.carryingPaper()) {
@@ -1388,9 +1389,6 @@ public final class YukkuriLife {
             return null;
         }
     }
-    /** The facts a want was last offered on and then could not begin; the want is offered again once they differ (not on a timer). */
-    private final java.util.EnumMap<Want, List<Object>> declined = new java.util.EnumMap<>(Want.class);
-
     private List<Object> offerFacts() { return List.of(entity.blockPosition(), Math.round(nutrition / 10), Math.round(energy / 10), task); }
 
     /** Whether ordinary life may hold this body at all right now. Reads only. */
@@ -1430,7 +1428,6 @@ public final class YukkuriLife {
     }
 
     private void want(List<Desire> out, Want want, double desire, String why) {
-        if (offerFacts().equals(declined.get(want))) return;
         out.add(Desire.offer(DOMAIN, want.id(), null, desire, 0, Tier.ORDINARY, this::offerFacts, () -> why));
     }
 
@@ -1500,10 +1497,7 @@ public final class YukkuriLife {
         if (want == null) return false;
         if (want == Want.RESUME) return running();
         boolean started = start(want);
-        if (!started) {
-            targetBlock = null;
-            declined.put(want, offerFacts());
-        }
+        if (!started) targetBlock = null;
         return started;
     }
 

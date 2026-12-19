@@ -73,6 +73,9 @@ public final class Drive implements ExecutorGate.Port<Drive.Executor> {
     /** Records that {@code executor}'s committed work ended EXHAUSTED or LOST: refuses it on failure-tick facts and re-ranks once. */
     public void failed(Executor executor) { chooser.failed(executor, now()); }
 
+    /** Records that the winning {@code offer} could not begin: refused on the facts it was read on, until they change. */
+    public void refuse(Chooser.Offer<Executor> offer) { chooser.refuse(offer); }
+
     /** Records why a winning offer deferred starting (diagnostic only, e.g. {@code held_by_other}). */
     public void noteBlocked(String why) { chooser.noteBlocked(why); }
 

@@ -45,6 +45,7 @@ import io.github.longshou.mcyukkuri.rare.RareForms;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.status.CoverSearch;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
+import io.github.longshou.mcyukkuri.life.Sighting;
 import io.github.longshou.mcyukkuri.status.Identity;
 import io.github.longshou.mcyukkuri.subspecies.SubspeciesLife;
 import io.github.longshou.mcyukkuri.world.SearchBudget;
@@ -443,23 +444,62 @@ public final class FoundShelter implements MotorOwner {
 
     // ==== street roofs ====
     /** It wants a roof or a gap to rest in and could look for one now. Reads only. */
-    public boolean wantsNow() {
-        return now() >= nextScan && canTakeFoundShelter(body) && body.life().nutrition() >= SEEK_HUNGRY
+    private boolean looking() {
+        return canTakeFoundShelter(body) && body.life().nutrition() >= SEEK_HUNGRY
                 && !body.isOnFire() && !body.operations().active() && (wantsCover() || seekingStreetRoof());
+    }
+
+    /** What a look found: a carton to go to, a street spot, or a wind gap (one of them). */
+    private record Spot(ShelterBlockEntity carton, Street street, BlockPos gap) {}
+    private record Street(BlockPos pos, StreetSpot kind, Vec3 stand, Vec3 launch) {}
+    private final Sighting<Spot> seen = new Sighting<>();
+
+    /** The passive clock's look (YukkuriLife.tick): remember a roof or gap it can walk to, so the errand is only offered once one is known. */
+    public void look() {
+        if (phase == null && shelter == null && gap == null && now() >= nextScan && looking()) {
+            nextScan = now() + 80;
+            seen.look(now(), 80, 100, this::survey);
+        }
+    }
+
+    private Spot survey() {
+        var here = body.blockPosition();
+        var found = findUsableShelter(here, false);
+        if (found != null) return new Spot(found, null, null);
+        if (now() >= streetAfter && streetUser(body)) {
+            var street = findStreet(here);
+            if (street != null) return new Spot(null, street, null);
+        }
+        var cell = findGap(here);
+        return cell == null ? null : new Spot(null, null, cell);
+    }
+
+    private boolean live(Spot spot) {
+        if (spot.carton() != null) return !spot.carton().isRemoved() && spot.carton().foundUsable(body) && !refusing(spot.carton().getBlockPos());
+        if (spot.street() != null) return !streetOccupied(body, spot.street().pos());
+        return !refusing(spot.gap());
+    }
+
+    /** A roof or gap it saw is still there and it still wants one. Reads only. */
+    public boolean wantsNow() {
+        var spot = seen.get(now());
+        return spot != null && live(spot) && looking();
     }
 
     public boolean plan() {
         if (!wantsNow()) return false;
+        var spot = seen.take(now());
         nextScan = now() + 80;
         var here = body.blockPosition();
-        var found = findUsableShelter(here, false);
-        if (found != null) {
-            approachCarton(found);
+        if (spot.carton() != null) {
+            approachCarton(spot.carton());
             return true;
         }
-        if (now() >= streetAfter && streetUser(body) && planStreet(here)) return true;
-        gap = findGap(here);
-        if (gap == null) return false;
+        if (spot.street() != null) {
+            beginStreet(spot.street());
+            return true;
+        }
+        gap = spot.gap();
         triedPaperFaces.clear();
         triedGroundPaper.clear();
         triedChildDrape.clear();
@@ -550,7 +590,7 @@ public final class FoundShelter implements MotorOwner {
     private Direction benchFacing(BlockPos pos) { return WoodenBenchBlock.seatFront(level(), pos); }
 
     // ==== street gaps and paper ====
-    private boolean planStreet(BlockPos here) {
+    private Street findStreet(BlockPos here) {
         var options = new ArrayList<BlockPos>();
         for (var pos : BlockPos.betweenClosed(here.offset(-RADIUS, -1, -RADIUS), here.offset(RADIUS, 1, RADIUS))) {
             if (!level().hasChunkAt(pos) || refusing(pos) || !body.life().dryStand(pos) && benchFacing(pos) == null
@@ -576,16 +616,19 @@ public final class FoundShelter implements MotorOwner {
                 }
                 if (stand == null) continue;
             } else if (!availableStand(stand) || !SurfaceApproach.canApproach(body, stand)) continue;
-            gap = pos;
-            streetSpot = kind;
-            benchLaunch = launch;
-            aim = stand;
-            phase = Phase.ENTER;
-            began = now();
-            GameplayLog.event(body, "habitat", "street approach spot={} at={}", streetSpot, gap.toShortString());
-            return true;
+            return new Street(pos, kind, stand, launch);
         }
-        return false;
+        return null;
+    }
+
+    private void beginStreet(Street street) {
+        gap = street.pos();
+        streetSpot = street.kind();
+        benchLaunch = street.launch();
+        aim = street.stand();
+        phase = Phase.ENTER;
+        began = now();
+        GameplayLog.event(body, "habitat", "street approach spot={} at={}", streetSpot, gap.toShortString());
     }
 
     private boolean gapAt(BlockPos pos) {

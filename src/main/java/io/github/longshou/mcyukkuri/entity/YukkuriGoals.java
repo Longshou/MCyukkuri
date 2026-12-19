@@ -486,6 +486,8 @@ final class YukkuriGoals {
         @Override protected boolean eligible() { return owner.life().eligible(); }
         @Override protected List<Desire> wants() { return owner.life().offers(); }
         @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) { return owner.life().begin(offer); }
+        /** A want that could not begin stays out of the ranking until the body's own facts change (not retried every evaluation). */
+        @Override public boolean refusesWhenDeclined() { return true; }
         @Override public boolean stillValid() { return owner.life().valid(); }
         @Override public Commitment commitment() { return owner.life().commitment(); }
         @Override protected boolean interruptible() { return owner.life().interruptible(); }

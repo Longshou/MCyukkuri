@@ -24,6 +24,10 @@ public final class ExecutorGate<E> {
         /** Whether this executor can commit a new choice right now (false defers without revalidating, e.g. motor held by another owner). */
         default boolean canCommit() { return true; }
 
+        /** Whether a {@link #begin} that returns false is a refusal of this offer on the facts it was read on (it stays out of the
+         *  chooser until they change) rather than a deferral that may be offered again at once. */
+        default boolean refusesWhenDeclined() { return false; }
+
         /** Revalidated winning offer: begin its work on the surviving tick. Return false to defer without committing. */
         boolean begin(Chooser.Offer<E> offer);
 
@@ -47,6 +51,8 @@ public final class ExecutorGate<E> {
         void commit(E executor, Chooser.Offer<E> offer);
         void released(E executor);
         void failed(E executor);
+        /** The winning offer could not begin: it stays out of the ranking until its facts change. */
+        void refuse(Chooser.Offer<E> offer);
         void urgent();
         boolean motorBusy();
         long now();
@@ -125,6 +131,7 @@ public final class ExecutorGate<E> {
         var offer = port().nextToStart(executor);
         if (offer == null) return;
         if (!body.begin(offer)) {
+            if (body.refusesWhenDeclined()) port().refuse(offer);
             port().urgent();
             return;
         }

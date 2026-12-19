@@ -68,6 +68,7 @@ class ExecutorGateTest {
             @Override public void commit(Stub e, Chooser.Offer<Stub> offer) { chooser.commit(e, offer); }
             @Override public void released(Stub e) { chooser.released(e); }
             @Override public void failed(Stub e) { chooser.failed(e, now()); }
+            @Override public void refuse(Chooser.Offer<Stub> offer) { chooser.refuse(offer); }
             @Override public void urgent() { chooser.urgent(); }
             @Override public boolean motorBusy() { return busy.get(); }
             @Override public long now() { return clock.get(); }

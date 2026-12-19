@@ -116,7 +116,7 @@ public final class GarbageSearch implements MotorOwner {
     }
 
     /** Whether a bin stand is already known and it could go through it now. Reads only. */
-    public boolean wants() { return sighted != null && now() < sightedUntil && now() >= nextTake && eligible(); }
+    public boolean wants() { return sighted != null && now() < sightedUntil && stillThere(sighted); }
 
     /** The passive clock's look (YukkuriLife.tick): remember a bin stand it can walk to, so the errand is only offered once one is known. */
     public void look() {
@@ -152,10 +152,12 @@ public final class GarbageSearch implements MotorOwner {
         GameplayLog.event(body, "forage", "garbage approach point={} tipped={}", point.bin().getBlockPos(), point.fall() == null);
         return true;
     }
-    private boolean wants0(Point found) {
+    /** The sighted bin is still there with something worth taking, and the body may go (the cheap part; the route was found by the look). */
+    private boolean stillThere(Point found) {
         return now() >= nextTake && eligible() && !found.bin().isRemoved() && refused.getOrDefault(found.bin().getBlockPos(), 0L) <= now()
-                && serving(found.bin()) >= 0 && SurfaceApproach.canApproach(body, found.approach());
+                && serving(found.bin()) >= 0;
     }
+    private boolean wants0(Point found) { return stillThere(found) && SurfaceApproach.canApproach(body, found.approach()); }
 
     /** A fallen bin is worked at its mouth; a standing one from any side whose opposite side is open for it to fall into. */
     private ArrayList<Point> points(GarbageBinBlockEntity bin) {
