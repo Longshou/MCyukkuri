@@ -91,9 +91,14 @@ public final class ChildhoodLife implements CareGoal.Work {
     private long fellAt;
     public void cryOut() { cryingOut = true; fellAt = entity.level().getGameTime(); }
     public long fellAt() { return fellAt; }
+    /** How long a hurt young left on the ground keeps calling, and the cadence of its calls after the first (ticks). */
+    private static final long STRANDED_CALLING = 3000, CALL_CYCLE = 200, CALL_LENGTH = 60;
+    /** Whether the young is crying out now: the first cry with its fall, then a call every few seconds while it lies hurt and uncarried. */
     public boolean crying() {
-        if (cryingOut && !entity.hasReaction()) cryingOut = false;
-        return cryingOut;
+        if (!cryingOut) return false;
+        long since = entity.level().getGameTime() - fellAt;
+        if (entity.isPassenger() || since > STRANDED_CALLING) cryingOut = false;
+        return cryingOut && (entity.hasReaction() || since % CALL_CYCLE < CALL_LENGTH);
     }
 
     public boolean nestling() {

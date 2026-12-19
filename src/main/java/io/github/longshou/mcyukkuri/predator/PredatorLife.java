@@ -180,6 +180,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     /** Active carry-home / guard target, personality-shaped pre-lift pause, motor action outcome, and periodic feasibility recheck tick. */
     private YukkuriEntity carryChild;
     private int carryPauseTicks;
+    /** The shared lift's Grab is running for the carried young: its outcome is read from the next lift call. */
+    private boolean liftRunning;
     private Action carryAction;
     private Outcome carryActionOutcome;
     /** The lift of a fallen young failed on the body's own try; the chooser refuses it where the parent stands until she has moved. */
@@ -1741,6 +1743,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     private void beginCarryYoung(YukkuriEntity child, Vec3 landing, int delay) {
         carryChild = child;
         carryPauseTicks = delay;
+        liftRunning = false;
         destination = landing;
         carryAction = null;
         carryActionOutcome = null;
@@ -1911,23 +1914,21 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 GameplayLog.event(animal, "predator", "fallen young can fly home; returning child={} pad={}", carryChild.getUUID(), pad);
                 stop(); return;
             }
-            if (animal.motor().current() instanceof Grab grab && grab.target() == carryChild) return;
-            if (carryAction instanceof Grab) {
-                carryFailed(pad, "grab_failed:" + carryActionOutcome.label());
-                return;
-            }
             if (animal.woundComfort().active() || animal.woundComfort().kinToComfort()) { stop(); return; }
-            if (!calmed(carryChild) || carryPauseTicks > 0) {
+            boolean lifting = liftRunning;
+            if (!lifting && (!calmed(carryChild) || carryPauseTicks > 0)) {
                 SurfaceApproach.halt(animal);
                 Motor.face(animal, SurfaceApproach.yaw(animal.position(), carryChild.position()));
                 animal.getLookControl().setLookAt(carryChild, 30, 30);
                 if (calmed(carryChild) && carryPauseTicks > 0) carryPauseTicks--;
                 return;
             }
-            if (!animal.onGround()) return;
-            if (animal.family().carry().liftForFlight(carryChild, carryOwner) == ParentCarry.Step.FAILED)
-                carryFailed(pad, "grab_refused");
-            else if (animal.motor().current() instanceof Grab grab)
+            if (!lifting && !animal.onGround()) return;
+            // The shared lift runs and reads the grip: still lifting, or this try's own failure with the motor's outcome.
+            boolean failed = animal.family().carry().liftForFlight(carryChild, carryOwner) == ParentCarry.Step.FAILED;
+            liftRunning = !failed && animal.motor().current() instanceof Grab;
+            if (failed) carryFailed(pad, lifting ? "grab_failed:" + animal.motor().last().label() : "grab_refused");
+            else if (!lifting && animal.motor().current() instanceof Grab grab)
                 GameplayLog.event(animal, "predator", "carry young lift started child={} hold={} pad={}",
                         carryChild.getUUID(), grab.hold().key(), pad);
             return;

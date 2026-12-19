@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -215,7 +216,7 @@ public final class Senses {
         return Hearing.audible(Hearing.radius(cue.loudness, 50, false, listener.isSleeping(), false, layers), distance) ? Via.HEARD : null;
     }
 
-    /** Solid cells (full blocks, glass, shut doors) on the straight line from the source to the listener's ear. */
+    /** Solid cells (full blocks other than leaves, glass, shut doors) on the straight line from the source to the listener's ear. */
     private static int layers(Level level, Vec3 at, BlockPos accept, LivingEntity body) {
         var source = BlockPos.containing(at);
         var ear = BlockPos.containing(body.getEyePosition());
@@ -229,6 +230,7 @@ public final class Senses {
 
     private static boolean wall(Level level, BlockPos pos) {
         var state = level.getBlockState(pos);
+        if (state.is(BlockTags.LEAVES)) return false; // foliage lets a voice through
         return state.isCollisionShapeFullBlock(level, pos) || state.is(Tags.Blocks.GLASS_PANES) || state.getBlock() instanceof DoorBlock && !state.getValue(DoorBlock.OPEN)
                 || state.getBlock() instanceof FenceGateBlock && !state.getValue(FenceGateBlock.OPEN);
     }

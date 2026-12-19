@@ -1658,8 +1658,21 @@ public final class ParentCarry {
 
     /** A flying parent chooses the departure and landing. On the ground it uses the same lift. */
     public Step liftForFlight(YukkuriEntity child, MotorOwner flight) {
-        return lift(child, flight, null, 1);
+        long now = carrier.level().getGameTime();
+        boolean ran = child.getUUID().equals(flightLift) && now - flightLiftSeen <= 5;
+        flightLiftSeen = now;
+        if (ran && !(carrier.motor().current() instanceof Grab)) {
+            // The caller's own Grab has ended: it is aboard (the caller reads the hold itself) or this is its real failure.
+            flightLift = null;
+            return carrier.hasPassenger(child) ? Step.WORKING : grabOutcome(child);
+        }
+        var step = lift(child, flight, null, 1);
+        if (step == Step.WORKING && carrier.motor().current() instanceof Grab grab && grab.target() == child) flightLift = child.getUUID();
+        return step;
     }
+    /** The child a flying caller's own Grab is lifting (its outcome is read by the caller's next lift call) and when it last asked. */
+    private UUID flightLift;
+    private long flightLiftSeen;
 
     private Step lift(YukkuriEntity child, MotorOwner executor, Purpose intent, double speed) {
         if (carrier.motor().current() instanceof Grab active && active.target() == child) return Step.WORKING;
