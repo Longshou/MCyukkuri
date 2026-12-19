@@ -765,7 +765,10 @@ public final class Headwear implements MotorOwner {
             if (JunkHeadwear.bareHead(entity) && JunkHeadwear.onDryGround(entity))
                 entity.motor().run(this, new JunkContact(YukkuriAction.THINK, "look_down",
                         JunkHeadwear.line(entity, "junk_unsure", "shy"), () -> JunkHeadwear.finishFit(entity)));
-            return entity.motor().current() instanceof JunkContact;
+            if (entity.motor().current() instanceof JunkContact) return true;
+            // It cannot fit the piece here (hat back, wet or loose ground, or the motor refused): it sets the piece down, so the offer does not return every tick.
+            stopGoal();
+            return false;
         }
         if (JunkHeadwear.band(SocialDisposition.contact(entity, null)) == JunkHeadwear.Band.HAUGHTY && (junkMocked || lowMood())) {
             boolean mocked = junkMocked;
