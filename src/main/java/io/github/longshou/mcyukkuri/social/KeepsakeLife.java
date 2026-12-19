@@ -942,7 +942,7 @@ public final class KeepsakeLife implements MotorOwner {
     }
 
     /** The mouth takes the placed doll itself: what it is, how far past the mouth it stands, and its removal. */
-    private static Pick.Source dollSource(PlacedDollEntity doll) {
+    private Pick.Source dollSource(PlacedDollEntity doll) {
         return new Pick.Source() {
             @Override public ItemStack item() { return doll.isAlive() ? doll.doll() : ItemStack.EMPTY; }
             @Override public double gap(YukkuriEntity body) {
@@ -952,6 +952,7 @@ public final class KeepsakeLife implements MotorOwner {
             @Override public void take() {
                 var left = doll.doll().copy();
                 left.shrink(1);
+                kept.forget(doll.getUUID());
                 if (left.isEmpty()) doll.discard();
                 else doll.doll(left);
             }

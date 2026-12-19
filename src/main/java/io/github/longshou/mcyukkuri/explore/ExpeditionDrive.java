@@ -543,7 +543,7 @@ public final class ExpeditionDrive extends Goal {
      * (its temperament), chosen by the selector like a join; one beat per call.
      */
     private YukkuriEntity sendOff() {
-        if (active() || !Senses.awake(body) || BehaviorContinuity.emergency(body) || heardCall() != null) return null;
+        if (active() || !Senses.awake(body) || body.hasReaction() || BehaviorContinuity.emergency(body) || heardCall() != null) return null;
         for (var caller : level().getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(JOIN_REACH),
                 c -> c != body && c.isAlive() && c.expedition().settingOut())) {
             if (caller.getUUID().equals(sentOffCaller) && caller.expedition().rallyAt == sentOffAt) continue;
@@ -556,10 +556,10 @@ public final class ExpeditionDrive extends Goal {
         sentOffCaller = caller.getUUID();
         sentOffAt = caller.expedition().rallyAt;
         var t = traits();
-        if (t.is(Gate.ATTACHED) || !t.is(Gate.BOLDISH))
-            Performances.playNoticed(body, "fear.explore_family_watch", Facts.of("wait_family").band(t.is(Gate.TIMID) ? "timid" : "").to(caller));
-        else Performances.playNoticed(body, "joy.farewell_bless", Facts.of("hello").to(caller));
-        GameplayLog.event(body, "explore", "see-off captain={} member={} via={}", caller.getUUID(), caller.getUUID(),
+        boolean shown = t.is(Gate.ATTACHED) || !t.is(Gate.BOLDISH)
+                ? Performances.play(body, "fear.explore_family_watch", Facts.of("wait_family").band(t.is(Gate.TIMID) ? "timid" : "").to(caller))
+                : Performances.play(body, "joy.farewell_bless", Facts.of("hello").to(caller));
+        if (shown) GameplayLog.event(body, "explore", "see-off captain={} member={} via={}", caller.getUUID(), caller.getUUID(),
                 Senses.perceives(body, caller.getEyePosition(), null, Cue.COMPANION_CALL));
     }
 
