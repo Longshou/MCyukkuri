@@ -216,7 +216,7 @@ public final class Sanction {
     private boolean take(Case open) {
         if (!(entity.level() instanceof ServerLevel level) || !(level.getEntity(open.target()) instanceof YukkuriEntity accused)
                 || executorsOf(accused) >= MAX_EXECUTORS) return false;
-        if (open.reason().equals("hatless") && entity.cannibalism().chooseHuntOverScorn(accused)) return false;
+        // The peek already read that it would not rather hunt the accused; only the hunt's own start is committed here.
         target = accused; reason = open.reason(); ticks = 0; actWait = 0; acts = 0; declared = false; declareTicks = 0; snatched = false;
         return true;
     }
@@ -229,6 +229,7 @@ public final class Sanction {
             if (c.target().equals(servedTarget) && c.since() == servedSince) continue;
             if (!(level.getEntity(c.target()) instanceof YukkuriEntity accused) || !eligibleTarget(accused) || entity.distanceToSqr(accused) > 100
                     || lapsed(level, accused, c) || executorsOf(accused) >= MAX_EXECUTORS || !executor(entity, accused, c.reason())
+                    || c.reason().equals("hatless") && entity.cannibalism().wouldHuntOverScorn(accused)
                     || !Senses.sees(entity, accused)) continue;
             return c;
         }

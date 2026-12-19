@@ -1104,7 +1104,6 @@ public final class YukkuriLife {
         }
         if (!entity.isAlive()) return;
         accessory.tick();
-        garbage.look();
         if (!paperCover.isEmpty() && (!hasPaperCover() || !keepsPaperCover())) releasePaperCover("state_changed");
         var mouth = entity.component(YukkuriComponents.MOUTH);
         if (mouth.purpose() == MouthOccupancy.Purpose.PAPER && !foundCover.carryingPaper()) {
@@ -1112,6 +1111,7 @@ public final class YukkuriLife {
         }
         // A stiff body is inert, so nutrition, water, energy, wetness and age wait; the temperature layer alone runs on (it ignores a held or NoAI body).
         if (entity.inert()) { temperature.tick(); return; }
+        garbage.look();
         ageTicks++;
         personality.tick();
         if(exerciseReliefTicks>0)exerciseReliefTicks--;

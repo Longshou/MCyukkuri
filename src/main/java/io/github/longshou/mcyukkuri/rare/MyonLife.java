@@ -286,7 +286,7 @@ public final class MyonLife {
                     known.stand().distSqr(entity.blockPosition()), Tier.ORDINARY,
                     () -> List.of(entity.blockPosition(), known.branch()), () -> "twig at " + known.branch()));
         }
-        @Override public boolean stillValid() { return pulling > 0 || !blocked && ready() && ticks < GIVE_UP; }
+        @Override public boolean stillValid() { return pulling > 0 || ready() && ticks < GIVE_UP; }
         @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) {
             if (offer.desire().intentId().equals("stick_pickup")) {
                 var stick = droppedStick();

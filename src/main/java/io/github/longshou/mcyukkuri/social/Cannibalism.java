@@ -401,11 +401,15 @@ public final class Cannibalism extends Goal {
     }
     /** A sighting or an invitation to bully is also a chance to recognise prey. */
     public boolean chooseHuntOverScorn(YukkuriEntity target) {
-        if (active()) return mode == Mode.HUNT && prey == target;
-        if (!readyToHunt() || !eligible() || !combatFit() || !huntDrive(target).willing()
-                || findPrey() != target || ordinaryFoodAvailable()) return false;
-        scanWait = 0;
+        if (!wouldHuntOverScorn(target)) return false;
+        if (!active()) scanWait = 0;
         return true;
+    }
+    /** Whether {@link #chooseHuntOverScorn} would choose the hunt: the same test, read only (for an offer or a look; the choosing body commits). */
+    public boolean wouldHuntOverScorn(YukkuriEntity target) {
+        if (active()) return mode == Mode.HUNT && prey == target;
+        return readyToHunt() && eligible() && combatFit() && huntDrive(target).willing()
+                && findPrey() == target && !ordinaryFoodAvailable();
     }
     private double powerDifference(LivingEntity target) {
         double own = entity.getBbWidth() * entity.body().healthRatio() * entity.species().traits().might();

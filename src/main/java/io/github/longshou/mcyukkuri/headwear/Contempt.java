@@ -75,30 +75,34 @@ public final class Contempt {
     /** One look around by {@code observer} (the clock's, read-only): the nearest body it would react to, or null. */
     static Sighting look(YukkuriEntity observer) {
         if (!(observer.level() instanceof ServerLevel level) || !perceives(observer)) return null;
-        boolean mocks = observer.life().personality().temperament().is(Gate.HARSH);
         // A band's own harsh members do not mock a bandmate's junk headwear (candidate C: outsiders still do).
         var nearby = level.getEntitiesOfClass(YukkuriEntity.class, sightBox(observer),
                         y -> y != observer && y.isAlive() && !y.profile().dangerToYukkuri()
-                                && (Recognition.unrecognizedHatless(observer, y)
-                                || mocks && Recognition.junkCovered(y) && !SettlementSociety.sameBand(observer, y)
-                                || rejectsDirt(observer, y))
+                                && (kindOf(observer, y) != null)
                                 && observer.headwear().readyForHatlessContact(y) && observer.hasLineOfSight(y))
                 .stream().sorted(Comparator.comparingDouble(observer::distanceToSqr)).toList();
         for (var target : nearby) {
-            if (Recognition.unrecognizedHatless(observer, target)) {
-                if (!Recognition.grotesque(target) && observer.cannibalism().chooseHuntOverScorn(target)) continue;
-                return new Sighting(target, Kind.HATLESS);
-            }
-            return new Sighting(target, mocks && Recognition.junkCovered(target) && !SettlementSociety.sameBand(observer, target) ? Kind.JUNK : Kind.DIRT);
+            var kind = kindOf(observer, target);
+            if (kind == Kind.HATLESS && !Recognition.grotesque(target) && observer.cannibalism().wouldHuntOverScorn(target)) continue;
+            return new Sighting(target, kind);
         }
         return null;
+    }
+
+    /** What {@code observer} would take {@code target} for right now (an unrecognised hatless body, junk headwear, dirt), or null. Reads only. */
+    private static Kind kindOf(YukkuriEntity observer, YukkuriEntity target) {
+        if (Recognition.unrecognizedHatless(observer, target)) return Kind.HATLESS;
+        if (observer.life().personality().temperament().is(Gate.HARSH) && Recognition.junkCovered(target)
+                && !SettlementSociety.sameBand(observer, target)) return Kind.JUNK;
+        return rejectsDirt(observer, target) ? Kind.DIRT : null;
     }
 
     /** Whether {@code sighting} is still there to react to: the observer still perceives, the body is alive, in sight and in range. */
     static boolean stands(YukkuriEntity observer, Sighting sighting) {
         var target = sighting.target();
         return perceives(observer) && target.isAlive() && observer.distanceToSqr(target) <= (RANGE + 2) * (RANGE + 2)
-                && observer.hasLineOfSight(target) && observer.headwear().readyForHatlessContact(target);
+                && observer.hasLineOfSight(target) && observer.headwear().readyForHatlessContact(target)
+                && kindOf(observer, target) == sighting.kind();
     }
 
     /** The observer's reaction to a sighting it chose to act on; returns the ticks until its next look. */
@@ -175,12 +179,12 @@ public final class Contempt {
 
     /**
      * The last scorn event the observer knows was spoken at {@code target}: what the target has already answered, or what another
-     * body the observer sees did to it just now and the target has not yet answered (the target records it only when it answers).
+     * body the observer sees or hears did to it just now and the target has not yet answered (the target records it only when it answers).
      */
     private static String lastEventAt(ServerLevel level, YukkuriEntity observer, YukkuriEntity target) {
         long now = level.getGameTime();
         return level.getEntitiesOfClass(YukkuriEntity.class, sightBox(observer),
-                        y -> y != observer && y != target && y.isAlive() && y.headwear().act() != null && Senses.sees(observer, y)
+                        y -> y != observer && y != target && y.isAlive() && y.headwear().act() != null && Senses.perceives(observer, y.getEyePosition(), null, Cue.PUFF) != null
                                 && y.headwear().act().target().equals(target.getUUID()) && !y.headwear().act().event().isEmpty()
                                 && y.headwear().act().tick() > target.headwear().lastScornedAt()
                                 && now - y.headwear().act().tick() <= ScornLadder.HISTORY_WINDOW)
