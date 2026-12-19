@@ -92,6 +92,8 @@ public final class PlayLife {
     public PlayLife(YukkuriEntity entity) { this.entity = entity; }
 
     public boolean active() { return facility != null; }
+    /** Real occupancy authority: whether this body is the one actually playing {@code target} right now. */
+    public boolean isPlayingAt(PlayBlockEntity target) { return facility == target; }
     /**
      * The facility itself carries the body through its own interior now (the slide chute, the tunnel, the trampoline bed, the tub
      * route), not the walk to it: its authored clip holds for that movement instead of the ground walk clip.
@@ -679,7 +681,7 @@ public final class PlayLife {
         var first = points.getFirst();
         var path = entity.getNavigation().createPath(BlockPos.containing(first), 0);
         if (path == null || !path.canReach()) return refuse("blocked");
-        if (!target.reserve(entity)) return refuse("occupied");
+        if (!target.claim(entity)) return refuse("occupied");
         entity.social().stop();
         facility = target;
         wonStation = null;
@@ -737,8 +739,7 @@ public final class PlayLife {
                 && level.getBlockEntity(facility.getBlockPos()) == facility
                 && (!entity.outing().onOuting() || entity.outing().parkFacilities().contains(facility)
                         || (springing && entity.outing().calledByOwner()))
-                && entity.distanceToSqr(Vec3.atCenterOf(facility.getBlockPos())) < MAX_VALID_SQR
-                && facility.reserve(entity);
+                && entity.distanceToSqr(Vec3.atCenterOf(facility.getBlockPos())) < MAX_VALID_SQR;
     }
 
     public boolean canContinue() { return active() ? valid() : waitValid(); }
@@ -1062,7 +1063,7 @@ public final class PlayLife {
                 stopReason = "called";
                 emitBeat("called_home", "surprise", "none", FaceRules.Tier.SHORT, facility.kind());
             }
-            facility.release(entity);
+            facility.vacate(entity);
             if (log) {
                 GameplayLog.event(entity, "play",
                         "facility session ended kind={} at={} completed={} reason={} elapsed={} waypoint={} rounds={} bounces={} stalled={} nutrition={} energy={} boredom={}",

@@ -19,9 +19,10 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** The tub's orange juice (0-4) is saved here and synced for drawing. Activity reservations are short, loaded-world leases. */
+/** The tub's orange juice (0-4) is saved here and synced for drawing. Occupancy is the body actually playing here now, derived
+ *  from {@link io.github.longshou.mcyukkuri.play.PlayLife}'s own authority: no advance claim and no renewed lease. */
 public final class PlayBlockEntity extends BlockEntity {
-    private UUID player;private long leaseUntil;private boolean dismantling,suppressDrop;
+    private UUID occupant;private boolean dismantling,suppressDrop;
     private long bedImpactTick;
     private float bedImpactStrength;
     private int juice;
@@ -56,21 +57,27 @@ public final class PlayBlockEntity extends BlockEntity {
     @Override public void onDataPacket(Connection connection,ClientboundBlockEntityDataPacket packet,HolderLookup.Provider registries){
         handleUpdateTag(packet.getTag(),registries);
     }
+    /** The body actually playing here now, or null: verified live against the world and against its own claim each read, so a
+     *  body that died, unloaded or moved to another facility without releasing never leaves this stuck occupied. */
     public UUID occupant(){
-        return player!=null&&level!=null&&leaseUntil>=level.getGameTime()?player:null;
+        if(occupant==null)return null;
+        if(level instanceof ServerLevel server&&server.getEntity(occupant) instanceof YukkuriEntity e
+                &&e.isAlive()&&e.playLife().isPlayingAt(this))return occupant;
+        occupant=null;return null;
     }
     public boolean occupiedByOther(YukkuriEntity e){
-        return player!=null&&!player.equals(e.getUUID())&&leaseUntil>=level.getGameTime();
+        var who=occupant();return who!=null&&!who.equals(e.getUUID());
     }
-    public boolean reserve(YukkuriEntity e){
+    /** Claimed only at the moment real use begins (the body's own walk there already happened); no advance booking, no renewal. */
+    public boolean claim(YukkuriEntity e){
         if(level==null||isRemoved()||dismantling)return false;
         if(occupiedByOther(e))return false;
-        player=e.getUUID();leaseUntil=level.getGameTime()+40;return true;
+        occupant=e.getUUID();return true;
     }
-    public void release(YukkuriEntity e){if(e.getUUID().equals(player)){player=null;leaseUntil=0;}}
+    public void vacate(YukkuriEntity e){if(e.getUUID().equals(occupant))occupant=null;}
     public void suppressDrop(){suppressDrop=true;}
     public void dismantle(){
-        if(dismantling||level==null)return;dismantling=true;player=null;
+        if(dismantling||level==null)return;dismantling=true;occupant=null;
         var kind=kind();var facing=facing();
         if(!suppressDrop)Block.popResource(level,worldPosition,new ItemStack(Playgrounds.ITEMS.get(kind).get()));
         // The juice has no item form without its bottle, and the bottle went back to the player when it was poured: it spills.
