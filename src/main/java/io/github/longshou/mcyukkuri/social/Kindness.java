@@ -136,16 +136,22 @@ public final class Kindness {
         return peer(target, false);
     }
 
-    private boolean peer(YukkuriEntity target, boolean allowEncounter) {
-        if (target == giver || target.level() != giver.level() || !target.isAlive() || target.isPassenger()
-                || !withinPetRange(target.position()) || target.profile().aquatic() != giver.profile().aquatic()
-                || Bonds.careKin(giver, target)
-                || target.family().isActiveFoster(giver) || giver.family().isActiveFoster(target)
-                || !giver.hasLineOfSight(target) || !allowEncounter && !Senses.sees(giver, target)) return false;
-        if (target.fighting() || target.groupInteraction().active() || target.groupInteraction().defense().active()) return false;
+    private boolean peer(YukkuriEntity target, boolean allowEncounter) { return peerFault(target, allowEncounter) == null; }
+
+    /** The first reason {@code target} is not a fit peer for this giver, or null when it is (also what the response-ended log prints). */
+    private String peerFault(YukkuriEntity target, boolean allowEncounter) {
+        if (target == giver || target.level() != giver.level() || !target.isAlive() || target.isPassenger()) return "gone_or_carried";
+        if (!withinPetRange(target.position())) return "range";
+        if (target.profile().aquatic() != giver.profile().aquatic()) return "habitat";
+        if (Bonds.careKin(giver, target)) return "care_kin";
+        if (target.family().isActiveFoster(giver) || giver.family().isActiveFoster(target)) return "active_foster";
+        if (!giver.hasLineOfSight(target)) return "no_line";
+        if (!allowEncounter && !Senses.sees(giver, target)) return "unseen";
+        if (target.fighting() || target.groupInteraction().active() || target.groupInteraction().defense().active()) return "busy";
         UUID owner = giver.pet().owner();
-        return giver.status().identity() == Identity.PET
+        boolean fit = giver.status().identity() == Identity.PET
                 ? owner != null && owner.equals(target.pet().owner()) : target.status().identity().free();
+        return fit ? null : "identity";
     }
 
     private boolean lonely(YukkuriEntity target) {
@@ -330,8 +336,8 @@ public final class Kindness {
     public boolean continues() {
         if (running && !finished && ticks < ATTEMPT && valid()) return true;
         if (running && act != null && guest != null)
-            GameplayLog.limited(giver, "kindness", "end." + act, 200, "response ended act={} peer={} finished={} ticks={} ready={} peerOk={} near={}",
-                    act, guest.getUUID(), finished, ticks, ready(true), peer(guest, true), giver.distanceToSqr(guest));
+            GameplayLog.limited(giver, "kindness", "end." + act, 200, "response ended act={} peer={} finished={} ticks={} ready={} peerFault={} near={}",
+                    act, guest.getUUID(), finished, ticks, ready(true), peerFault(guest, true), giver.distanceToSqr(guest));
         return false;
     }
     /** A response is under way from the accepted request until it stops; ambient wild cards must not reserve her then. */
