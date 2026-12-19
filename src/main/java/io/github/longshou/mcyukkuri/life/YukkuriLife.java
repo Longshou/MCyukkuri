@@ -166,9 +166,8 @@ public final class YukkuriLife {
     private static final int SLEEP_TICKS = 620;
     private final LifeMeal meal = new LifeMeal(this);
     private final LifeHome home = new LifeHome(this);
-    private static final int SEAT_STALL_TICKS = 40;
-    private Vec3 seatStepAt, seatStallAt;
-    private int seatStepFrom, seatStepSeen;
+    private final StepWatch seatWatch = new StepWatch();
+    private boolean seatStalled;
     private int homeWait, planWait, restWait = 200, sleepTicks, toiletTicks;
     /** Project design: the {@link #sleepTicks} at which the wake clip has run out and the body gets up; 0 while the sleep is still asleep. */
     private int wakeAt;
@@ -3341,22 +3340,17 @@ public final class YukkuriLife {
     /** A dependent of a shared bed whose walk to its own seat its navigation has given up while the body that held the way in stays
      *  there ({@link YukkuriGroundNavigation#refuses}): HOME lets it rest where it stands and SLEEP keeps it there, until that body moves. */
     private boolean seatWalkRefused(BlockPos bed) {
-        if (seatStallAt != null && entity.position().distanceToSqr(seatStallAt) > .36) seatStallAt = null;
+        if (seatStalled && !seatWatch.stalled(entity)) seatStalled = false;
         var seat = FamilyNest.restPosition(entity, bed);
         return seat != null && entity.childhood().shouldStayWithParents()
-                && (seatStallAt != null || entity.getNavigation() instanceof YukkuriGroundNavigation walker && walker.refuses(seat));
+                && (seatStalled || entity.getNavigation() instanceof YukkuriGroundNavigation walker && walker.refuses(seat));
     }
-    /** The straight step to the seat in a shared bed has no route to give up: when a nest-mate stands on the seat or in the way and
-     *  the body has not left a quarter block in {@link #SEAT_STALL_TICKS}, the walk counts as given up and it rests where it stands
-     *  (until it is moved off that spot). */
+    /** The straight step to the seat in a shared bed has no route to give up: when {@link StepWatch} finds the body held by a
+     *  nest-mate on the seat or in the way, the walk counts as given up and it rests where it stands (until it is moved or the bodies round it move). */
     private void watchSeatStep() {
-        int now = entity.tickCount;
-        if (seatStepAt == null || now - seatStepSeen > 5 || entity.position().distanceToSqr(seatStepAt) > .0625) { seatStepAt = entity.position(); seatStepFrom = now; }
-        seatStepSeen = now;
-        if (now - seatStepFrom >= SEAT_STALL_TICKS) {
-            seatStallAt = entity.position(); seatStepAt = null;
-            GameplayLog.event(entity, "home", "seat walk given up reason=no_progress at={}", GameplayLog.at(entity.position()));
-        }
+        if (!seatWatch.stalled(entity)) return;
+        seatStalled = true;
+        GameplayLog.event(entity, "home", "seat walk given up reason=no_progress at={}", GameplayLog.at(entity.position()));
     }
     // ==== home and paths ====
     public void stopGoal() {

@@ -123,6 +123,8 @@ public final class SurfaceApproach {
         }
     }
     private Approach current;
+    /** The straight steps into a bed: held by nest-mates on its seat or in its way, the approach is blocked, not trodden in place. */
+    private final StepWatch bedStep=new StepWatch();
     private record FailedStep(Vec3 from, Vec3 destination, Vec3 node, Vec3 blockedStep, AABB body) {}
     private final List<FailedStep> failedSteps = new ArrayList<>();
     /** The last destination found to have no stand clear of a hat, and until when that answer holds. */
@@ -1171,6 +1173,7 @@ public final class SurfaceApproach {
                 // Finish the already-issued straight step; a rim position alone never starts entry.
                 if(here==bed||at(actor,door)||Double.isFinite(ground.way(inner))){
                     navigation.stop();current.target=null;current.lastStep=null;
+                    if(bedStep.stalled(actor))return blocked(actor,"seat_crowded");
                     boolean arrived=ground.step(clipped?surface(actor,bed.centre()):here==bed?destination:inner,speed);
                     return observed(actor,here==bed&&!clipped&&arrived?Result.ARRIVED:Result.MOVING);
                 }
