@@ -637,6 +637,8 @@ public final class WeatherReaction {
         }
         return null;
     }
+    /** Someone is coming over to press beside it and it would have them. */
+    boolean sought() { return suitor() != null; }
     /** It takes the one coming over in: the pair holds from here, the other pressing in beside it. */
     private void accept(YukkuriEntity suitor) {
         partner = suitor; leads = false; answered = true; pressedAt = -1; stand = null;
@@ -790,9 +792,11 @@ public final class WeatherReaction {
             if (held != null && held.executor() == this && stillValid()) return List.of(held.desire());
             var stage = weather().wouldStart();
             if (stage == Stage.NONE) return List.of();
-            boolean urgent = stage == Stage.FLOOD || stage == Stage.RUN;
-            return List.of(Desire.offer("weather", urgent ? (stage == Stage.FLOOD ? "flood" : "shelter") : stage == Stage.SHAKE ? "shake" : "huddle",
-                    null, stage == Stage.FLOOD ? 95 : urgent ? 70 : stage == Stage.SHAKE ? 30 : 35, 0, urgent ? Tier.URGENT : Tier.ORDINARY,
+            // One that has come over to press beside this body waits only HUDDLE_ANSWER for it, far less than a held errand takes to yield
+            // to an ordinary want (ten evaluations), so the answer is urgent.
+            boolean urgent = stage == Stage.FLOOD || stage == Stage.RUN || stage == Stage.HUDDLE && weather().sought();
+            return List.of(Desire.offer("weather", stage == Stage.FLOOD ? "flood" : stage == Stage.RUN ? "shelter" : stage == Stage.SHAKE ? "shake" : "huddle",
+                    null, stage == Stage.FLOOD ? 95 : stage == Stage.RUN ? 70 : stage == Stage.SHAKE ? 30 : 35, 0, urgent ? Tier.URGENT : Tier.ORDINARY,
                     () -> List.of(y.blockPosition(), stage), () -> "weather " + stage.name().toLowerCase(Locale.ROOT)));
         }
         @Override public boolean stillValid() { return weather().keeps(); }
