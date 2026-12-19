@@ -18,6 +18,11 @@ public final class WaitImpatience {
         return WaitImpatienceRule.triggerTick(entity.life().personality().temperament().patient(), waitBudget);
     }
 
+    /** Whether the beat's line would be said now: the own gap is over and no neighbour's turn holds the floor (else it is said later, unseen by the beat). */
+    public static boolean audible(YukkuriEntity entity) {
+        return entity.quiet() && entity.nextSpeech(2) <= entity.level().getGameTime();
+    }
+
     /** Plays the impatience beat as a MEDIUM reaction (never displaces a LONG hold, bound clip, or urgent reaction). */
     public static Performed perform(YukkuriEntity entity) {
         String band = WaitImpatienceRule.band(entity.life().personality().temperament().patient());

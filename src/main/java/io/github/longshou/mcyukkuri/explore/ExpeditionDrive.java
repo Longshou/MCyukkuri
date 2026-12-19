@@ -76,11 +76,11 @@ public final class ExpeditionDrive extends Goal {
     private Set<UUID> welcomed;
     /** Who this captain's rally reached and who already came to see the party off (action state of the call, not a decision of the hearers). */
     private final Set<UUID> seenOff = new HashSet<>();
-    private final Set<UUID> members = new HashSet<>();
+    /** Who heard this captain's rally; her company is those of them who set out with her ({@link #together}). */
     private List<Senses.Witness> calledOn = List.of();
-    /** The caller whose rally this body heard, and when: it decides on its own tick whether to join. */
-    private UUID heardCaller;
-    private long heardAt;
+    /** The tick this captain's rally was spoken (-1: none) and whether it was voiced; a hearer perceives it, nothing is delivered to her. */
+    private long rallyAt = -1;
+    private boolean rallySpoken;
     /** The tick this captain reached home; members who still follow her see it and come home themselves. */
     private long homeAt = -1;
     private boolean catchingUp;
@@ -184,6 +184,7 @@ public final class ExpeditionDrive extends Goal {
 
     @Override public boolean canUse() {
         if (active()) return free();
+        if (heardCall() != null) return true;
         if (now() < nextCheck) return false;
         nextCheck = now() + 200; // one look per boredom increment
         if (!ready() || !daylight() || !traits().is(Gate.EXPLORER) || body.life().nutrition() < 50 || body.life().energy() < 60)
@@ -208,7 +209,7 @@ public final class ExpeditionDrive extends Goal {
         returnedAt = -1;
         returnedSpoken = false;
         homeAt = -1;
-        members.clear();
+        rallyAt = -1;
         origin = body.blockPosition();
         body.family().leaveErrand(); // a passive family errand (stay home, follow) gives way to a trip she chose
         deadline = now() + 4600; // the former long trip budget includes time given over to errands and flight
@@ -218,6 +219,11 @@ public final class ExpeditionDrive extends Goal {
 
     @Override public void start() {
         if (active()) return; // resuming after an errand
+        var caller = heardCall();
+        if (caller != null) {
+            join(caller);
+            return;
+        }
         begin(body);
         GameplayLog.event(body, "explore", "spark curiosity={} boredom={} origin={} waypoint={}",
                 traits().curious(), body.dailyLife().boredom(), origin, waypoint);
@@ -261,10 +267,7 @@ public final class ExpeditionDrive extends Goal {
 
     /** The clock only ages this body's intention and sight memory, including while another goal owns movement. */
     public void clock() {
-        if (!active()) {
-            decideInvitation();
-            return;
-        }
+        if (!active()) return;
         if (now() >= deadline || !explorer() || body.settlement().underway() || body.isPassenger() || body.life().isSleeping()) {
             end(now() >= deadline ? "timeout" : "unavailable");
             return;
@@ -277,8 +280,8 @@ public final class ExpeditionDrive extends Goal {
                     anchor = peer.position();
                     lastSeen = now();
                     var trip = peer.expedition();
-                    if (trip.homeAt >= 0 && now() - trip.homeAt <= 100) greetAtHome(peer);
-                    else if (!trip.leading()) turn("dispersed");
+                    // Seeing her home is greeted by the own goal's tick; only losing her is decided here.
+                    if (!(trip.homeAt >= 0 && now() - trip.homeAt <= 100) && !trip.leading()) turn("dispersed");
                 } else if (now() - lastSeen > SIGHT_MEMORY) {
                     captain = null;
                     turn("lost_captain");
@@ -341,37 +344,41 @@ public final class ExpeditionDrive extends Goal {
         return Facts.of("explore_depart").band(!leading() && traits().is(Gate.BOLDISH) ? "bold" : "");
     }
 
-    /** A rally this body heard or saw: the call only reaches it, joining is its own choice on its next clock. */
-    private void hear(YukkuriEntity caller) {
-        heardCaller = caller.getUUID();
-        heardAt = now();
+    /** Whether this captain's rally is still in the air (a hearer perceives it herself, see {@link #heardCall}). */
+    private boolean calling() { return rallyAt >= 0 && now() - rallyAt <= 40 && leading(); }
+
+    /** The caller whose fresh rally this body perceives and would answer, or null: a pure read the join admission and start share. */
+    private YukkuriEntity heardCall() {
+        if (!explorer()) return null;
+        for (var caller : level().getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(JOIN_REACH),
+                c -> c != body && c.isAlive() && c.expedition().calling())) {
+            var via = Senses.perceives(body, caller.getEyePosition(), null, Cue.COMPANION_CALL);
+            if (via == null || !caller.expedition().rallySpoken && via != Senses.Via.SAW) continue;
+            if (answers(caller)) return caller;
+        }
+        return null;
     }
 
-    private void decideInvitation() {
-        if (heardCaller == null) return;
-        var id = heardCaller;
-        heardCaller = null;
-        if (now() - heardAt <= 40 && level().getEntity(id) instanceof YukkuriEntity caller && caller.isAlive()) joins(caller);
-    }
-
-    private void joins(YukkuriEntity caller) {
-        var unready = active() ? "already_in_expedition" : unready();
+    private boolean answers(YukkuriEntity caller) {
+        var unready = unready();
         if (unready == null && body.distanceToSqr(caller) > 100) unready = "out_of_reach";
         if (unready == null && !body.life().canRecognize(caller)) unready = "unrecognized_caller";
         if (unready != null) {
             // A recruit that heard the call and did not decide: which family task or other claim it was busy with.
             GameplayLog.limited(body, "explore", "join_undecided", 100, "decision=undecided caller={} reason={} family={}",
                     caller.getUUID(), unready, body.family().busyWith());
-            return;
+            return false;
         }
         var relation = body.life().personality().relation(caller.getUUID());
-        double wary = SocialDisposition.wariness(body, relation);
-        boolean join = ExpeditionRecruit.willing(traits(), relation.closeness(), wary);
-        GameplayLog.event(body, "explore", "decision={} caller={} curiosity={} friendliness={} wariness={} timid={}",
-                join ? "join" : "stay", caller.getUUID(), traits().curious(), traits().friendliness(), wary, traits().timid());
-        if (!join) return;
+        return ExpeditionRecruit.willing(traits(), relation.closeness(), SocialDisposition.wariness(body, relation));
+    }
+
+    /** The witness's own begin: it heard the call, remembers the caller as its captain and answers. */
+    private void join(YukkuriEntity caller) {
+        var relation = body.life().personality().relation(caller.getUUID());
+        GameplayLog.event(body, "explore", "decision=join caller={} curiosity={} friendliness={} wariness={} timid={}",
+                caller.getUUID(), traits().curious(), traits().friendliness(), SocialDisposition.wariness(body, relation), traits().timid());
         begin(caller);
-        caller.expedition().members.add(body.getUUID());
         lastSeen = now();
         anchor = caller.position();
         SurfaceApproach.stopWalking(body);
@@ -382,11 +389,18 @@ public final class ExpeditionDrive extends Goal {
     }
 
     /** A follower who sees her captain home comes home with her and greets whoever else is there. */
-    private void greetAtHome(YukkuriEntity captainBody) {
-        if (!body.life().canRecognize(captainBody) || body.grieving() || BehaviorContinuity.emergency(body)) return;
+    private boolean greetAtHome(YukkuriEntity captainBody) {
+        if (!body.life().canRecognize(captainBody) || body.grieving() || BehaviorContinuity.emergency(body)) return false;
         Performances.playNoticed(body, "joy.explore_return", Facts.of("").to(captainBody));
         welcome(false);
         end("rejoined_home");
+        return true;
+    }
+
+    private boolean seesCaptainHome() {
+        if (!(level().getEntity(captain) instanceof YukkuriEntity peer) || !peer.isAlive() || !Senses.sees(body, peer)) return false;
+        var trip = peer.expedition();
+        return trip.homeAt >= 0 && now() - trip.homeAt <= 100 && greetAtHome(peer);
     }
 
     /** Whether this body has come home with a find and is delivering it before the family welcome. */
@@ -521,7 +535,8 @@ public final class ExpeditionDrive extends Goal {
     private void recruit(boolean spoken) {
         var listeners = witnesses(spoken);
         seenOff.clear();
-        for (var listener : listeners) listener.body().expedition().hear(body);
+        rallyAt = now();
+        rallySpoken = spoken;
         GameplayLog.event(body, "explore", "rally listeners={} destination={}", listeners.size(), waypoint);
         // Those who stay behind see her off once the others have chosen (a body that joins is no longer a watcher).
         calledOn = listeners;
@@ -587,7 +602,9 @@ public final class ExpeditionDrive extends Goal {
             } else if (opening != Opening.CALL) {
                 if (!startApproach() && clearToCall()) rally();
             } else {
-                if (members.isEmpty() && !traits().is(Gate.BOLDISH)) { end("no_company"); return; }
+                // The hearers answer from their own goals a few ticks after the call; her company is whoever set out with her.
+                if (now() - rallyAt < 6) return;
+                if (calledOn.stream().noneMatch(w -> together(w.body())) && !traits().is(Gate.BOLDISH)) { end("no_company"); return; }
                 seeOff(calledOn, seenOff);
                 calledOn = List.of();
                 opening = null;
@@ -624,7 +641,9 @@ public final class ExpeditionDrive extends Goal {
         } else if (homeward != null) {
             if (body.blockPosition().distSqr(origin) <= 9) arrive();
             else walk(origin, 9);
-        } else if (!leading()) follow();
+        } else if (!leading()) {
+            if (!seesCaptainHome()) follow();
+        }
         else if (body.blockPosition().distSqr(waypoint) <= 4) turn("waypoint");
         else walk(waypoint, 4);
     }

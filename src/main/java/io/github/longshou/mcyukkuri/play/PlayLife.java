@@ -561,8 +561,8 @@ public final class PlayLife {
             rememberGiveUp(waitingFor.getBlockPos(), GIVE_UP_HOLD_TICKS);
             waitSwitchTicks = WAIT_SWITCH_HOLD_TICKS;
         } else if (!waitImpatient && waitTicks >= WaitImpatience.triggerTick(entity, waitLimit)) {
-            // A refusal (a longer hold, a bound clip) does not consume the beat: it is retried each tick until the hold ends.
-            var beat = WaitImpatience.perform(entity);
+            // A refusal (a longer hold, a bound clip, a neighbour's turn on the floor) does not consume the beat: it is retried each tick until the hold ends.
+            var beat = WaitImpatience.audible(entity) ? WaitImpatience.perform(entity) : null;
             if (beat != null) {
                 waitImpatient = true;
                 queueBeat(new Beat("wait_impatient", beat.line(), waitingFor.kind(), entity.level().getGameTime()));
