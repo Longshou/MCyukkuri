@@ -232,6 +232,11 @@ final class LifeMeal {
         return true;
     }
 
+    /** Read-only: this body would refuse the serving and has not complained about its kind within the refusal window. */
+    boolean complaintDue(ItemStack food) {
+        return verdict(food, null) == Verdict.REFUSE && o.level().getGameTime() >= complaints.getOrDefault(food.getItem(), 0L);
+    }
+
     /** Item kinds this free body has already looked over (unsaved, a reload repeats one short pause). */
     private final LinkedHashSet<Item> inspected = new LinkedHashSet<>();
     private static final int INSPECTED_KINDS = 16;

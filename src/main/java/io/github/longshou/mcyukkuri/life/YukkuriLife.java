@@ -1461,7 +1461,8 @@ public final class YukkuriLife {
             // A pending care of the young is not pushed aside by a long walk to the winter stock.
             if ((temperature.unsafeSleep() || hasUrgentNeed() || !familyCareDue()) && entity.wintering().wantsMeal())
                 want(out, Want.WINTER_MEAL, hunger + 2, "winter_stock");
-            if (maySeekFood() && mealPlan() != null) want(out, Want.MEAL, hunger, "nutrition=" + Math.round(nutrition));
+            if (maySeekFood() && (mealPlan() != null
+                    || EventHooks.canEntityGrief(level(), entity) && !refusedServingAtReach().isEmpty())) want(out, Want.MEAL, hunger, "nutrition=" + Math.round(nutrition));
         }
         if (!penned && nutrition < 30 && canEat() && level().getGameTime() >= cropSearchAfter
                 && Grazing.streetForager(entity) && EventHooks.canEntityGrief(level(), entity) && Grazing.nearbyCrop(entity) != null)
@@ -3266,10 +3267,16 @@ public final class YukkuriLife {
 
     /** A serving already at mouth reach can draw a complaint. */
     private void refuseReachableServing() {
+        var serving = refusedServingAtReach();
+        if (!serving.isEmpty()) meal.refuseAtReach(serving, null);
+    }
+
+    /** Read-only: a serving within mouth reach that this body refuses and has not yet complained about (the offer's fact). */
+    private ItemStack refusedServingAtReach() {
         for (var item : level().getEntitiesOfClass(ItemEntity.class, entity.getBoundingBox().inflate(.6), item ->
                 item.isAlive() && !item.hasPickUpDelay() && acceptsFood(item.getItem()) && entity.hasLineOfSight(item)
                         && ItemContact.reaches(entity, item))) {
-            if (meal.refuseAtReach(item.getItem(), null)) return;
+            if (meal.complaintDue(item.getItem())) return item.getItem();
         }
         var feet = entity.blockPosition();
         for (var at : BlockPos.betweenClosed(feet.offset(-1, -1, -1), feet.offset(1, 1, 1))) {
@@ -3277,8 +3284,9 @@ public final class YukkuriLife {
             var food = bowl.peekFood(this::acceptsFood);
             if (food.isEmpty()) continue;
             var stand = ItemContact.bowlStand(entity, at);
-            if (stand != null && stand.reaches(entity) && meal.refuseAtReach(food, null)) return;
+            if (stand != null && stand.reaches(entity) && meal.complaintDue(food)) return food;
         }
+        return ItemStack.EMPTY;
     }
 
     private static Vec3 groundFoodContact(ItemEntity food) { return food.position().add(0, .06, 0); }
