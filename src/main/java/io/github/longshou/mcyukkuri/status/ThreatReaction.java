@@ -222,7 +222,9 @@ public final class ThreatReaction {
         closest = null;
         // The danger already in mind is re-sighted on its own: where it is seen its point moves with it, where it is not the point stays.
         var held = evidence.lastPerceived();
-        if (held != null && held != best && held.isAlive() && Senses.sees(y, held)) take(held, evidence.struckBy(held.getUUID()));
+        if (held != null && held != best && held.isAlive()
+                && (held instanceof YukkuriEntity peer ? menacing(peer) : held instanceof HumanNpc person && menacing(person)))
+            take(held, evidence.struckBy(held.getUUID()));
         if (best != null && !evidence.struckPerceived(now)) take(best, false);
         if (best == null) {
             if (stage == Stage.NONE && familyAlarmActive && evidence() == null
