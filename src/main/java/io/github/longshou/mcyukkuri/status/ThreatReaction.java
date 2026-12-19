@@ -619,7 +619,8 @@ public final class ThreatReaction {
             }
             case RETREAT -> {
                 if (s == null) { stage = Stage.HIDE; ticks = 0; return; }
-                if (s.perceived() && seal.drive(s.live())) return;
+                // A seal under way carries its own memory of the danger (DenSeal#drive) while the work at the mouth hides it from sight.
+                if ((s.perceived() || seal.active()) && seal.drive(s.live())) return;
                 double d = s.distance(y);
                 if (safeAt(s)) { stage = Stage.HIDE; ticks = 0; return; }
                 if (familyAlarmActive && !familyFleeSpoken && s.predator()
@@ -630,7 +631,7 @@ public final class ThreatReaction {
                 if (flight.cornered(s) || d > 20 || ticks > 400 && d > 16) { stage = Stage.HIDE; ticks = 0; }
             }
             case HIDE -> {
-                if (s != null && s.perceived() && seal.drive(s.live())) return;
+                if (s != null && (s.perceived() || seal.active()) && seal.drive(s.live())) return;
                 boolean waiting = youngWaitingInCover();
                 if (lostSince != 0 && now - lostSince > (waiting ? YOUNG_HIDE_HOLD : GONE_AFTER)) { settleFamilyAlarm(); flight.threatLost(); end(100); return; }
                 boolean peerScuffle = s != null && !s.human() && !s.predator() && !pursuing(s, now);
