@@ -1,8 +1,11 @@
 package io.github.longshou.mcyukkuri.family;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.intent.Chooser;
 import io.github.longshou.mcyukkuri.intent.Desire;
 import io.github.longshou.mcyukkuri.intent.Drive;
+import io.github.longshou.mcyukkuri.intent.DriveGoal;
+import io.github.longshou.mcyukkuri.intent.ExecutorGate;
 import io.github.longshou.mcyukkuri.intent.Tier;
 import io.github.longshou.mcyukkuri.life.BehaviorContinuity;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
@@ -11,10 +14,9 @@ import java.util.List;
 import java.util.UUID;
 import java.util.function.Supplier;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.ai.goal.Goal;
 
 /** Each care provider executes only the offer chosen for this body. The receiver has its own goal. */
-public final class CareGoal extends Goal implements Drive.Executor {
+public final class CareGoal extends DriveGoal {
     public interface Work {
         List<Desire> offers();
         boolean startCare(String need, YukkuriEntity target);
@@ -26,9 +28,9 @@ public final class CareGoal extends Goal implements Drive.Executor {
 
     private final YukkuriEntity body;
     private final Supplier<Work> work;
-    private long fullPassTick = Long.MIN_VALUE;
 
     public CareGoal(YukkuriEntity body, Supplier<Work> work) {
+        super(body);
         this.body = body;
         this.work = work;
         setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
@@ -41,42 +43,29 @@ public final class CareGoal extends Goal implements Drive.Executor {
                 () -> need + " target=" + target.getUUID());
     }
 
-    @Override public Goal goal() { return this; }
-    @Override public List<Desire> offers() {
+    @Override protected boolean eligible() { return true; }
+
+    @Override protected List<Desire> wants() {
         var held = body.drive().held();
         if (held != null && held.executor() == this && stillValid()) return List.of(held.desire());
         return work.get().offers();
     }
+
     @Override public boolean stillValid() { return work.get().canContinue(); }
     @Override public boolean busy() { return work.get().inContact() && !BehaviorContinuity.emergency(body); }
-    @Override public boolean isInterruptable() { return !busy(); }
-    @Override public boolean requiresUpdateEveryTick() { return true; }
-    @Override public boolean canUse() {
-        fullPassTick = body.level().getGameTime();
-        return body.drive().selected(this);
-    }
-    @Override public boolean canContinueToUse() {
-        fullPassTick = body.level().getGameTime();
-        return body.drive().continues(this);
-    }
-    private void startWinner() {
-        if (body.motor().current() != null) return;
-        var offer = body.drive().nextToStart(this);
-        if (offer == null) return;
+    @Override public boolean canCommit() { return body.motor().current() == null; }
+
+    @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) {
         var target = ((ServerLevel) body.level()).getEntity((UUID) offer.desire().target());
-        if (target instanceof YukkuriEntity peer && work.get().startCare(offer.desire().intentId(), peer)) {
-            body.drive().commit(this, offer);
-            GameplayLog.event(body, "care", "start need={} target={}", offer.desire().intentId(), peer.getUUID());
-        } else body.drive().urgent();
+        if (!(target instanceof YukkuriEntity peer) || !work.get().startCare(offer.desire().intentId(), peer)) return false;
+        GameplayLog.event(body, "care", "start need={} target={}", offer.desire().intentId(), peer.getUUID());
+        return true;
     }
-    @Override public void tick() {
-        if (body.drive().activeGoal() == this && (!stillValid() || body.drive().shouldRelease(this) != null)) stop();
-        if (body.drive().held() == null && fullPassTick == body.level().getGameTime()) startWinner();
-        if (body.drive().activeGoal() == this) work.get().tickGoal();
+
+    @Override public ExecutorGate.Step advance() {
+        work.get().tickGoal();
+        return ExecutorGate.Step.RUNNING;
     }
-    @Override public void stop() {
-        if (body.drive().activeGoal() != this) return;
-        work.get().stop();
-        body.drive().released(this);
-    }
+
+    @Override public void end(String reason) { work.get().stop(); }
 }
