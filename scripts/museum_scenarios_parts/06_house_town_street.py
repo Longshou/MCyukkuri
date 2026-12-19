@@ -3414,12 +3414,7 @@ def _ask_repeat_check(window, trace):
                 return f'Pet {name} ask #{idx + 1} ({kind}) clip {clip} absent in trace at t={t}..{t + 5}: {[st.get("animation") for st in win]}'
             dur = _AR_CLIPS[clip]
             next_t = got[idx + 1][0] if idx + 1 < len(got) else t + dur + 80
-            # Verify MindLife.perform's HoldActionGoal@2 ran and released right on schedule (t + dur + 2),
-            # AND that animation actually left `clip` before the next ask.
-            held = [at for at, st in rows if t <= at <= t + dur + 2 and 'HoldActionGoal@2' in st.get('goals', [])]
-            rel_hold = [at for at, st in rows if t + dur - 1 <= at <= t + dur + 3 and 'HoldActionGoal@2' not in st.get('goals', [])]
-            if not held or not rel_hold:
-                return f'Pet {name} ask #{idx + 1} clip {clip} HoldActionGoal did not release after {dur} ticks (t={t}): held={held[:3]}..{held[-2:] if held else []} rel={rel_hold[:3]}'
+            # The ask's clip belongs to its reaction (no hold goal): it must leave `clip` on its own before the next ask.
             rel_anim = [(at, st.get('animation')) for at, st in rows if t + dur - 1 <= at < min(next_t, t + dur + 60)]
             if not any(anim != clip for _, anim in rel_anim):
                 return f'Pet {name} ask #{idx + 1} clip {clip} stayed stuck in animation after {dur} ticks (t={t}): {rel_anim[:6]}'

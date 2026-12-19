@@ -219,7 +219,7 @@ final class YukkuriGoals {
                         if (teaseTicks == 1 || teaseTicks % 36 == 0) owner.showAmbient("open_drool", "", 34);
                         // The eager pet's own hop: the less self-control it has, the more often it springs; the height is its body's.
                         if (teaseTicks >= 8 && owner.distanceToSqr(player) <= 4.0 * 4.0
-                                && owner.getRandom().nextInt(100) < (100 - owner.life().personality().selfControl()) / 20)
+                                && owner.getRandom().nextInt(100) < (100 - owner.life().personality().selfControl()) / 10)
                             if (Motor.hopInPlace(owner, "tease_lunge"))
                                 GameplayLog.event(owner, "tease", "hop owner={} self_control={}", player.getUUID(), owner.life().personality().selfControl());
                     }
