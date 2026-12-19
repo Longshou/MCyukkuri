@@ -1830,6 +1830,9 @@ public final class ParentCarry {
             GameplayLog.event(carrier, "family", "carry flight reaching child={} distance={} until={} turn={}", next.getUUID(),
                     String.format(Locale.ROOT, "%.1f", carrier.distanceTo(next)), childUntil - now, turn);
         }
+        // Keep the same target and absolute childUntil through a hop or a motor action already in progress.
+        // Check danger and closing time above on every tick, before committing to a Grab.
+        if (lifting == null && (carrier.motor().current() != null || Grab.awaitingLanding(next))) return true;
         // Facing away from the child, she turns on the spot before she walks: the ground move control turns only while it moves,
         // so a body starting a half turn carries herself further from a child standing still for the lift while the threat closes
         // (the reach above pays for this turn in its budget). Once the walk has begun it does the remaining steering itself.
@@ -2494,8 +2497,7 @@ public final class ParentCarry {
     /** A passenger keeps her support. A ground carrier can walk to a different feasible stand first.
      * Without a correction the driver receives the actual Grab and records its refusal once. */
     public Action pickup(YukkuriEntity child, SurfaceHost source) {
-        var grip = new Grab(child, source).grip(carrier);
-        return grip.stand() == null ? grip.grab() : Walk.around(grip.stand(), child);
+        return new Grab(child, source).grip(carrier).action();
     }
 
     /** A Release of hers failed ({@link Release#changed} keeps its gate); the next handoff of that child inherits it. */

@@ -20,6 +20,7 @@ import io.github.longshou.mcyukkuri.settlement.MoldExile;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.Reactions;
 import io.github.longshou.mcyukkuri.family.CareGoal;
+import io.github.longshou.mcyukkuri.family.CareScan;
 import io.github.longshou.mcyukkuri.intent.Desire;
 import io.github.longshou.mcyukkuri.intent.GoTo;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
@@ -103,7 +104,8 @@ public final class WoundComfort implements CareGoal.Work {
 
     private final YukkuriEntity entity;
     private Session session;
-    private int cooldown, relief, scanWait;
+    private int cooldown, relief;
+    private final CareScan scan = new CareScan();
     /** Mouth-contact ticks of the last lick this body gave (0: it never touched); the outcome its reunion reports (family/KinWitness). */
     private int lastContact;
     /**
@@ -150,7 +152,7 @@ public final class WoundComfort implements CareGoal.Work {
         if (entity.level().isClientSide) return;
         if (cooldown > 0) cooldown--;
         if (relief > 0) relief--;
-        if (scanWait > 0) scanWait--;
+        scan.tick();
         // The moment of a hit (or the comforting that follows it) is what a kin that saw it comes for.
         if (entity.hurtTime > 0 || receiving() && hurtAt >= 0) hurtAt = entity.level().getGameTime();
         if (active() && !valid()) stop();
@@ -318,13 +320,13 @@ public final class WoundComfort implements CareGoal.Work {
     }
 
     /** An errand has just yielded to a hurt kin in sight: the next planning tick makes the decision. */
-    public void noticeNow() { scanWait = 0; }
+    public void noticeNow() { scan.defer(0); }
 
     public String describe() {
         var candidates = entity.level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(NOTICE_RANGE),
                         other -> other != entity && Bonds.comfortFamily(entity, other))
                 .stream().limit(6).map(other -> "#" + other.getId() + ":" + whyNot(other)).toList();
-        return "active=" + active() + " licking=" + licking() + " scan=" + scanWait
+        return "active=" + active() + " licking=" + licking() + " scan=" + scan.remaining()
                 + " cooldown=" + cooldown + " relief=" + relief + " kin=" + String.join(",", candidates);
     }
 
@@ -335,8 +337,8 @@ public final class WoundComfort implements CareGoal.Work {
 
     @Override public List<Desire> offers() {
         if (active()) return canContinue() ? List.of(offer(session.victim)) : List.of();
-        if (scanWait > 0 || cooldown > 0 || unableReason(entity) != null) return List.of();
-        return level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(NOTICE_RANGE),
+        if (cooldown > 0 || unableReason(entity) != null) return List.of();
+        return scan.nearby(entity, NOTICE_RANGE, SCAN_TICKS + Math.floorMod(entity.getId(), 20),
                 other -> other != entity && needReason(other) != null && whyNot(other) == null)
                 .stream().map(this::offer).toList();
     }
@@ -349,7 +351,7 @@ public final class WoundComfort implements CareGoal.Work {
 
     @Override public boolean startCare(String need, YukkuriEntity found) {
         if (active()) return helping(found) && valid();
-        scanWait = SCAN_TICKS + entity.getRandom().nextInt(20);
+        scan.defer(SCAN_TICKS + entity.getRandom().nextInt(20));
         if ("chastened".equals(needReason(found))) return comeToCowedParent(found);
         float roll=entity.getRandom().nextFloat();
         double chance=entity.life().personality().helpProbability(true,found.body().healthRatio()<.35f);

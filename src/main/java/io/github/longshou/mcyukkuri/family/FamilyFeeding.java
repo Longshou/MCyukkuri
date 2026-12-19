@@ -215,7 +215,7 @@ final class FamilyFeeding {
         var home=o.entity().habitat().shelter();
         var pile=home==null?null:home.pile();
         return pile!=null&&home.usable(o.entity())&&home.hasFoodFor(o.entity(),child)
-                &&o.entity().life().reachable(pile.standCell(),false)?home:null;
+                &&travel.admits(o.entity(),pile.standPoint(o.entity()))?home:null;
     }
 
     /** Owner of the refusal turn: it only lasts as long as that Face, which ends at its own 3 degree arrival. */
@@ -320,10 +320,15 @@ final class FamilyFeeding {
                         &&(outside||FamilyProvision.nearHome(o.entity(),item.blockPosition()))
                         &&o.entity().life().acceptsFood(item.getItem())&&o.target()!=null&&o.target().life().canReceiveCareFood(item.getItem()))
                         .stream().sorted(Comparator.<ItemEntity>comparingInt(item -> o.entity().getUUID().equals(o.target().family().mother()) && item.getItem().is(ModItems.YUKKURI_STEM.get()) ? 0 : 1).thenComparingDouble(o.entity()::distanceToSqr)).limit(6)
-                        .filter(item->o.entity().life().reachable(item.blockPosition(),false)).findFirst().orElse(null):null;
+                        .filter(this::canReachDrop).findFirst().orElse(null):null;
         var stocked=o.target()==null?null:stockedShelter(o.target());
         if(nearby!=null&&(o.entity().getUUID().equals(o.target().family().mother())&&nearby.getItem().is(ModItems.YUKKURI_STEM.get())||stocked==null||o.entity().distanceToSqr(nearby)<=o.entity().distanceToSqr(stocked.pile().standPoint(o.entity()))))foodSource=nearby;
         else if(stocked!=null){foodStore=stocked.getBlockPos();if(storeContact==null)storeContact=new PileContact(o.entity());storeContact.reset();}
+    }
+
+    private boolean canReachDrop(ItemEntity item) {
+        return o.entity().distanceToSqr(item)<.5&&o.entity().hasLineOfSight(item)
+                ||travel.admits(o.entity(),ItemContact.approach(o.entity(),item.position()));
     }
 
     /** Her own hat set down near the water keeps a portion for her ({@code HullAfloat}'s store): she walks to the bank beside it
@@ -333,7 +338,7 @@ final class FamilyFeeding {
         var hat=PlacedHatEntity.find(o.entity());
         if(hat==null||hat.isRemoved()||o.entity().distanceToSqr(hat)>24*24)return;
         var stand=SurfaceApproach.beside(o.entity(),hat,o.entity().getBbWidth()/2+.2,ContactGeometry.GRAB_HEIGHT);
-        if(stand==null)return;
+        if(stand==null||!ContactGeometry.inMouthReach(o.entity(),hat)&&!travel.admits(o.entity(),stand))return;
         hatLarder=hat;hatLarderStand=stand;
     }
 
@@ -351,7 +356,7 @@ final class FamilyFeeding {
         for(var sites=ForageClaims.plantSites(o.entity(),candidates).limit(3).iterator();sites.hasNext();){
             var pos=sites.next();
             var stand=diet.stand(o.entity(),pos);
-            if(stand==null||!o.entity().life().reachable(stand,false))continue;
+            if(stand==null||!travel.admits(o.entity(),Vec3.atBottomCenterOf(stand)))continue;
             plantClaim=ForageClaims.claim(o.level(),pos,o.entity().getUUID());
             if(plantClaim!=null){plantSource=pos;plantStand=stand;return;}
         }
@@ -387,7 +392,7 @@ final class FamilyFeeding {
                 o.entity().getBoundingBox().inflate(24),item->item.isAlive()&&!item.hasPickUpDelay()
                         &&o.entity().life().acceptsFood(item.getItem())&&child.life().canReceiveCareFood(item.getItem()))
                 .stream().sorted(Comparator.<ItemEntity>comparingInt(item -> o.entity().getUUID().equals(child.family().mother()) && item.getItem().is(ModItems.YUKKURI_STEM.get()) ? 0 : 1).thenComparingDouble(o.entity()::distanceToSqr)).limit(6)
-                .anyMatch(item->o.entity().life().reachable(item.blockPosition(),false));
+                .anyMatch(this::canReachDrop);
     }
 
     /** A cancelled handoff does not mint or erase food: return the held portion or leave it where the parent stands. */
@@ -453,9 +458,7 @@ final class FamilyFeeding {
         if(carrying().isEmpty()) {
             if(!sourceChosen())searchTicks++;
             if(searchTicks>600){
-                retryUntil.put(o.target().getUUID(),o.level().getGameTime()+RETRY_TICKS);
-                trimRetries(o.level().getGameTime());
-                endCare("food_search_exhausted");return;
+                stopSearch("food_search_exhausted");return;
             }
             if(!sourceChosen()&&searchTicks%40==1) {
                 selectFoodSource();
@@ -511,7 +514,7 @@ final class FamilyFeeding {
                 if(hatLarder.isRemoved()||!hatLarder.isAlive()||o.entity().distanceToSqr(hatLarder)>24*24){travel.stop();hatLarder=null;hatLarderStand=null;return;}
                 if(!ContactGeometry.inMouthReach(o.entity(),hatLarder)){
                     if(hatLarderStand==null)hatLarderStand=SurfaceApproach.beside(o.entity(),hatLarder,o.entity().getBbWidth()/2+.2,ContactGeometry.GRAB_HEIGHT);
-                    if(hatLarderStand==null){endCare("larder_unreachable");return;}
+                    if(hatLarderStand==null){stopSearch("larder_unreachable");return;}
                     var hat=hatLarder;
                     reach(hatLarderStand,1,()->ContactGeometry.inMouthReach(o.entity(),hat));
                     return;
@@ -570,8 +573,14 @@ final class FamilyFeeding {
     private boolean reach(Vec3 stand, double speed, java.util.function.BooleanSupplier contact) {
         var result=travel.tick("feed_source",o.entity(),stand,speed,o.level().getGameTime()+1200-o.taskTicks(),contact);
         if(result==IntentRunner.Result.DONE)return true;
-        if(result!=IntentRunner.Result.RUNNING)endCare("source_unreachable");
+        if(result!=IntentRunner.Result.RUNNING)stopSearch("source_unreachable");
         return false;
+    }
+    private void stopSearch(String reason) {
+        long now=o.level().getGameTime();
+        retryUntil.put(o.target().getUUID(),now+RETRY_TICKS);
+        trimRetries(now);
+        endCare(reason);
     }
 
     /** The one held portion changes form in the mouth, then changes hands only on joint contact. */

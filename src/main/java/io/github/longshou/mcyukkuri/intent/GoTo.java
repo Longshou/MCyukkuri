@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.intent;
 
+import io.github.longshou.mcyukkuri.entity.Encounter;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.motor.Action;
@@ -64,6 +65,12 @@ public final class GoTo implements Intent {
         return avoid == null || then != null ? List.of(new Route(avoid)) : List.of(new Route(avoid), new Route(null));
     }
 
+    /** Source selection and execution must agree on the first leg, including the final approach on a short route. */
+    private static Vec3 firstLeg(YukkuriEntity body, Vec3 stand) {
+        var leg = SurfaceApproach.dryLeg(body, stand);
+        return leg != null && (SurfaceApproach.arrived(body, stand) || SurfaceApproach.canApproach(body, leg)) ? leg : null;
+    }
+
     private final class Route implements Method {
         private final Entity around;
         private boolean acted;
@@ -74,9 +81,8 @@ public final class GoTo implements Intent {
         @Override public String id() { return around == null ? "walk" : "walk_around"; }
 
         @Override public Feasibility applicable() {
-            leg = SurfaceApproach.dryLeg(body, target);
-            return leg != null && (SurfaceApproach.arrived(body, target) || SurfaceApproach.canApproach(body, leg))
-                    ? Feasibility.pass() : Feasibility.of(Reason.NO_PATH, 0, "no_route");
+            leg = firstLeg(body, target);
+            return leg != null ? Feasibility.pass() : Feasibility.of(Reason.NO_PATH, 0, "no_route");
         }
 
         @Override public Set<Reason> reduces() { return Set.of(Reason.NO_PATH, Reason.NO_PROGRESS); }
@@ -100,6 +106,18 @@ public final class GoTo implements Intent {
     /** A goal following a live stand keeps its walk until the stand changes or the actual contact is met. */
     public static final class Travel {
         private IntentRunner runner;
+        private record Failure(WorldSignature stand, Vec3 leg) {
+            static Failure at(YukkuriEntity body, Vec3 stand, Vec3 leg) {
+                return new Failure(WorldSignature.of(stand, body.position(), Encounter.occupantIds(body, stand)), leg);
+            }
+        }
+        private Failure failed;
+
+        /** A failed source outlives its task. A different stand, route, starting place or occupant can reopen it. */
+        public boolean admits(YukkuriEntity body, Vec3 stand) {
+            var leg = firstLeg(body, stand);
+            return leg != null && (failed == null || !failed.equals(Failure.at(body, stand, leg)));
+        }
 
         public IntentRunner.Result tick(String id, YukkuriEntity body, Vec3 stand, double speed, long deadline,
                                         BooleanSupplier reached) {
@@ -110,6 +128,7 @@ public final class GoTo implements Intent {
                                         BooleanSupplier reached, Entity avoid) {
             if (reached.getAsBoolean()) {
                 stop();
+                failed = null;
                 return IntentRunner.Result.DONE;
             }
             if (runner != null && !((GoTo) runner.intent()).target.equals(stand)) stop();
@@ -120,6 +139,8 @@ public final class GoTo implements Intent {
             }
             runner.tick();
             var result = runner.result();
+            if (result == IntentRunner.Result.EXHAUSTED) failed = Failure.at(body, stand, firstLeg(body, stand));
+            if (result == IntentRunner.Result.DONE) failed = null;
             if (!runner.active()) runner = null;
             return result;
         }

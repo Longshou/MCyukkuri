@@ -273,12 +273,12 @@ final class BoatToilet implements Intent {
     private Step back() {
         if (!"brim".equals(PlayAboard.place(body, hat))) return null;
         var move = HostMove.cabin(body, hat);
-        if (move != null) {
+        if (move.possible()) {
             GameplayLog.event(body, "aquatic", "boat_toilet back hat={} place=cabin", hat.getUUID());
             return new Step.Do(move.action());
         }
         GameplayLog.limited(body, "aquatic", "toilet_back:none", 200, "boat_toilet stays on brim hat={} reason={}", hat.getUUID(),
-                "no_cabin_route");
+                move.refusal());
         return null;
     }
 

@@ -670,6 +670,11 @@ public final class SurfaceApproach {
         return nearestReachable(actor, contactStands(actor, point, distance, peer, contact), peer.getBoundingBox());
     }
 
+    /** A non-circular boundary supplies its own clearance on each bearing. */
+    public static Vec3 beside(YukkuriEntity actor, Vec3 point, Function<Vec3, Vec3> boundary, Entity peer, Predicate<Vec3> contact) {
+        return nearestReachable(actor, contactStands(actor, point, boundary, peer, contact), peer.getBoundingBox());
+    }
+
     // ==== contact routes ====
     /** A supported contact stand and its access from this body's current floor. */
     public static final class ContactRoute {
@@ -793,9 +798,13 @@ public final class SurfaceApproach {
      * first, routes not planned (a caller bounds how many it plans).
      */
     public static List<Vec3> contactStands(YukkuriEntity actor, Vec3 point, double distance, Entity peer, Predicate<Vec3> contact) {
+        return contactStands(actor, point, direction -> point.add(direction.scale(distance)), peer, contact);
+    }
+
+    private static List<Vec3> contactStands(YukkuriEntity actor, Vec3 point, Function<Vec3, Vec3> boundary, Entity peer, Predicate<Vec3> contact) {
         var candidates = new ArrayList<Vec3>();
         for (var direction : bearings(actor, point)) {
-            var raw = floor(actor, point.add(direction.scale(distance)));
+            var raw = floor(actor, boundary.apply(direction));
             var at = raw == null ? null : outside(actor, raw, peer == null ? null : peer.getBoundingBox());
             if (at != null && !candidates.contains(at) && contact.test(at)) candidates.add(at);
         }

@@ -47,7 +47,7 @@ final class TakeSeat implements Intent {
         var at = hat.riders().local(body.getUUID());
         var place = HostMove.cabin(body, hat);
         // Allow the two search cells by which turning the footprint can nudge the preferred spot.
-        if (place == null || at.subtract(place.target().local()).horizontalDistance() <= SEATED_WITHIN) return null;
+        if (!place.possible() || at.subtract(place.target().local()).horizontalDistance() <= SEATED_WITHIN) return null;
         return new TakeSeat(body, hat, place.target(), place.action());
     }
     /** A failed move is excluded until a rider has really moved: every rider's place in eighths of a block, not the drifting target. */

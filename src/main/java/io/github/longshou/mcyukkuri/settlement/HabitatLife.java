@@ -47,7 +47,19 @@ import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /** A real resident, never a hidden duplicate: carries one resource, maintains stores and clears waste. */
 public final class HabitatLife {
-    enum Task { NONE, DIG, ROAM, FOOD, PICKUP, HARVEST, DEPOSIT, CLEAN, SHARE, STAY, SIESTA, NEST_PICKUP, NEST_HARVEST, NEST_BUILD, SURFACE_NEST, GRAIN_TAKE, GRAIN_PUT, RATION, RELOCATE, CHECK_PILE, CLEAR_DOOR }
+    enum Task {
+        NONE(0), DIG(900), ROAM(700), FOOD(400), PICKUP(400), HARVEST(400), DEPOSIT(400), CLEAN(400), SHARE(400),
+        STAY(0), SIESTA(1200), NEST_PICKUP(600), NEST_HARVEST(600), NEST_BUILD(600), SURFACE_NEST(400),
+        GRAIN_TAKE(400), GRAIN_PUT(400), RATION(400), RELOCATE(1200), CHECK_PILE(0), CLEAR_DOOR(0);
+
+        private final int limit;
+        Task(int limit) { this.limit = limit; }
+        boolean expired(int elapsed) { return limit > 0 && elapsed >= limit; }
+        long travelDeadline(long now, int elapsed) {
+            // Winter confinement has no expiry. Only a new walk to the bed uses the usual rest approach allowance.
+            return now + (this == STAY ? SIESTA.limit : limit - elapsed);
+        }
+    }
     private final YukkuriEntity entity;
     private GlobalPos home;
     /** The carried food is a migrant's mouthful from the old store: it is put on the new pile even when tired or hungry. */
@@ -567,7 +579,8 @@ public final class HabitatLife {
         return false;
     }
     public boolean canContinue() {
-        if(task==Task.RELOCATE)return ticks<1200&&entity.isAlive()&&!entity.isPanicking()&&!entity.isPassenger()&&!entity.operations().active()
+        if(task.expired(ticks))return false;
+        if(task==Task.RELOCATE)return entity.isAlive()&&!entity.isPanicking()&&!entity.isPassenger()&&!entity.operations().active()
                 &&!entity.isInWaterOrBubble()&&!entity.isOnFire()&&homes.travelContinues();
         if(!active()||!ready())return false;
         if (task == Task.CHECK_PILE) return respondingToRaid();
@@ -585,8 +598,8 @@ public final class HabitatLife {
         if(task==Task.SURFACE_NEST)return homes.canBuildSurfaceNest();
         if(task==Task.SIESTA)return seasonal.canSiestaContinue();
         if(task==Task.STAY)return seasonal.canStayContinue();
-        if(task==Task.NEST_PICKUP||task==Task.NEST_HARVEST||task==Task.NEST_BUILD)return ticks<600&&nestEligible(shelter())&&(task!=Task.NEST_HARVEST||EventHooks.canEntityGrief(level(),entity));
-        return active()&&ready()&&ticks<400&&homeStand()!=null&&(meal()||EventHooks.canEntityGrief(level(),entity))
+        if(task==Task.NEST_PICKUP||task==Task.NEST_HARVEST||task==Task.NEST_BUILD)return nestEligible(shelter())&&(task!=Task.NEST_HARVEST||EventHooks.canEntityGrief(level(),entity));
+        return homeStand()!=null&&(meal()||EventHooks.canEntityGrief(level(),entity))
                 &&(!entity.independence().householdOuting()||!carrying().isEmpty()||task==Task.FOOD&&outingMealAvailable())
                 &&(meal()||!carrying().isEmpty()||!entity.settlement().society().dejected())
                 &&(meal()||fitForWork());
@@ -729,8 +742,7 @@ public final class HabitatLife {
         return false;
     }
     private long travelDeadline() {
-        // The owning task still ends the walk on an earlier exit.
-        return level().getGameTime() + 1200 - ticks;
+        return task.travelDeadline(level().getGameTime(), ticks);
     }
     IntentRunner.Result relocate(BlockPos bed, ShelterBlockEntity home) {
         var stand = Vec3.atBottomCenterOf(bed);
@@ -808,7 +820,7 @@ public final class HabitatLife {
     }
     YukkuriEntity entity() { return entity; }
     int ticks() { return ticks; }
-    void resetTicks() { ticks=0; }
+    void resetTicks() { travel.stop(); ticks=0; }
     /** A home project (dig, surface nest, nest build, roam for a site) outranks the stroll goal while it runs: its start and end are logged. */
     void task(Task next) {
         if (next != task && (project(next) || project(task))) GameplayLog.event(entity,"habitat","project task={} -> {}",task,next);

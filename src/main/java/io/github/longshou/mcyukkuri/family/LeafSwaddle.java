@@ -85,7 +85,9 @@ public final class LeafSwaddle implements CareGoal.Work {
     private boolean folded;
     private Task task = Task.NONE;
     private UUID target;
-    private int contactTicks, taskTicks, pollWait, carryIdle;
+    private static final int POLL_TICKS = 40;
+    private final CareScan scan = new CareScan();
+    private int contactTicks, taskTicks, carryIdle;
     private BlockPos refusedCarryDrop;
     private final Map<UUID, Long> refusedUntil = new HashMap<>();
 
@@ -126,7 +128,7 @@ public final class LeafSwaddle implements CareGoal.Work {
 
     public void tick() {
         if (entity.level().isClientSide || !entity.isAlive() || SceneHold.held(entity)) return; // a scene start hold waits, carry and removal included
-        if (pollWait > 0) pollWait--;
+        scan.tick();
         tickCarry();
         if (!wrapped() || soil == 0) changeNeglect(Math.max(0, neglect - RECOVERY_RATE));
         if (swelling() > 0 && entity.tickCount % 20 == 0) {
@@ -354,14 +356,16 @@ public final class LeafSwaddle implements CareGoal.Work {
     @Override public boolean inContact() { return contactTicks > 0; }
 
     @Override public List<Desire> offers() {
-        if (active() || pollWait > 0 || !ChildhoodLife.parentAvailable(entity) || entity.isPassenger()
-                || entity.family().hasUrgentlyHungryChild() || entity.family().birthDuty() || entity.family().active()
+        if (active() || !ChildhoodLife.parentAvailable(entity) || entity.isPassenger()
+                || entity.family().birthDuty() || entity.family().active()
                 || entity.habitat().active()) return List.of();
+        var children = scan.nearby(entity, SEARCH_RADIUS, POLL_TICKS, entity.family()::caresFor);
+        if (children.isEmpty() || children.stream().anyMatch(FamilyLife::urgentHunger)) return List.of();
         var offers = new ArrayList<Desire>();
         var skills = entity.skills();
         boolean canMake = canHoldLeaves() && (!skills.assessed(Ability.LEAF_SWADDLE) || skills.knows(Ability.LEAF_SWADDLE));
-        for (var child : entity.level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(SEARCH_RADIUS),
-                child -> entity.family().caresFor(child) && ready(child))) {
+        for (var child : children) {
+            if (!ready(child)) continue;
             var wrap = child.leafSwaddle();
             boolean urgent = wrap.soil > 0 || child.life().bowel() >= 70;
             if (wrap.needsCare()) {
@@ -377,6 +381,7 @@ public final class LeafSwaddle implements CareGoal.Work {
     }
 
     @Override public boolean startCare(String need, YukkuriEntity child) {
+        if (entity.family().hasUrgentlyHungryChild()) return false;
         refusedUntil.entrySet().removeIf(entry -> entry.getValue() <= entity.level().getGameTime());
         if (need.equals("tend_wrap")) {
             var wrap = child.leafSwaddle();
@@ -388,7 +393,7 @@ public final class LeafSwaddle implements CareGoal.Work {
         }
         boolean gather = need.equals("gather_leaves");
         if (gather && !plants.find(entity.blockPosition(), LEAF_RADIUS, pos -> entity.level().getBlockState(pos).is(BlockTags.LEAVES))) {
-            pollWait = 40;
+            scan.defer(POLL_TICKS);
             if (!plants.refused()) {
                 GameplayLog.limited(entity, "family", "leaf_swaddle.no_leaves." + child.getUUID(), 1200,
                         "leaf swaddle refused child={} reason=no_reachable_leaf_block carried={}", () -> new Object[]{child.getUUID(), leafCount()});
@@ -579,8 +584,10 @@ public final class LeafSwaddle implements CareGoal.Work {
         if (task != Task.NONE && !reason.equals("done")) GameplayLog.limited(entity, "family", "leaf_swaddle.stop." + reason, 200,
                 "leaf swaddle task stopped reason={} child={} task={} contact={} elapsed={} carried={} folded={}", () -> new Object[]{
                     reason, target, task, contactTicks, taskTicks, leafCount(), folded});
-        if (task == Task.GATHER && reason.equals("timeout") && target != null)
+        if (task == Task.GATHER && (reason.equals("timeout") || reason.equals("source_lost"))) {
+            scan.defer(POLL_TICKS);
             refusedUntil.put(target, entity.level().getGameTime() + REFUSAL_TICKS);
+        }
         if (task.ordinal() >= Task.WRAP.ordinal()) entity.careApproach().cancel();
         if (task == Task.GATHER) plants.stop();
         if (task != Task.NONE) entity.getNavigation().stop();

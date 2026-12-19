@@ -301,7 +301,7 @@ final class PlayAboard implements Intent {
         if (!"brim".equals(place(body, hat)) || !scared && !Care.upset(body)) return null;
         String why = scared ? "fear:" + cause : "care";
         var move = HostMove.cabin(body, hat);
-        if (move != null) {
+        if (move.possible()) {
             // The reaction is armed only for an act that shows it: a child sent back inside hides with the weather face; one left on
             // the brim gets it in perform (tucked) or huddles on the huddle row's own cold face.
             reactHide();
@@ -309,7 +309,7 @@ final class PlayAboard implements Intent {
             return new Step.Do(move.action());
         }
         GameplayLog.event(body, "aquatic", "play stays on brim hat={} cabin={} head={} reason={}", hat.getUUID(),
-                "no_route", hat.places(body, SeatTarget.Kind.HEAD, 1).isEmpty() ? "none" : "free", why);
+                move.refusal(), hat.places(body, SeatTarget.Kind.HEAD, 1).isEmpty() ? "none" : "free", why);
         return null;
     }
 

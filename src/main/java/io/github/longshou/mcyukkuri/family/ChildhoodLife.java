@@ -11,6 +11,8 @@ import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.intent.AskLedger;
+import io.github.longshou.mcyukkuri.intent.GoTo;
+import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.subspecies.SubspeciesLife;
 import io.github.longshou.mcyukkuri.motor.AbilityModifier;
@@ -61,6 +63,8 @@ public final class ChildhoodLife implements CareGoal.Work {
     private final YukkuriEntity entity;
     private Task task = Task.NONE;
     private UUID careTarget;
+    private static final int PRACTICE_TICKS = 240;
+    private final GoTo.Travel crawl = new GoTo.Travel();
     private BlockPos practiceTarget;
     private Vec3 lastPosition;
     private double crawlDistance;
@@ -417,7 +421,7 @@ public final class ChildhoodLife implements CareGoal.Work {
             case FIRST_TOILET -> taskTicks < 300 && parentAvailable(entity) && mouthFree(entity) && target != null
                     && entity.family().caresFor(target) && CareApproach.sameFloor(entity,target) && childAvailable(target) && target.childhood().needsAssistedFirstToilet();
             case BEG -> taskTicks < BEG_TICKS && !entity.isPassenger() && childAvailable(entity) && hungryForCare() && entity.careApproach().observedParent() == null && target != null && childAvailable(target);
-            case CRAWL -> !crawled && taskTicks < 240 && !entity.isPassenger() && safePracticeState() && firstToiletDone;
+            case CRAWL -> !crawled && taskTicks < PRACTICE_TICKS && !entity.isPassenger() && safePracticeState() && firstToiletDone;
             default -> false;
         };
     }
@@ -441,6 +445,7 @@ public final class ChildhoodLife implements CareGoal.Work {
         if (task == Task.FIRST_TOILET) GameplayLog.limited(entity, "childhood", "care.stop", 200,
                 "first toilet goal stopped child={} contact={} elapsed={}", careTarget, careProgress(), taskTicks);
         if (task == Task.FIRST_TOILET) entity.careApproach().cancel();
+        crawl.stop();
         if (task != Task.NONE) entity.getNavigation().stop();
         task = Task.NONE;
         careTarget = null;
@@ -492,9 +497,13 @@ public final class ChildhoodLife implements CareGoal.Work {
     }
 
     private void tickCrawl() {
-        if (practiceTarget == null || entity.distanceToSqr(Vec3.atBottomCenterOf(practiceTarget)) < .09) practiceTarget = nextPracticeTarget();
+        if (practiceTarget == null) practiceTarget = nextPracticeTarget();
         if (practiceTarget == null) { stop(); return; }
-        if (taskTicks % 10 == 1 && !entity.getNavigation().moveTo(practiceTarget.getX() + .5, practiceTarget.getY(), practiceTarget.getZ() + .5, .40)) stop();
+        var stand = Vec3.atBottomCenterOf(practiceTarget);
+        var result = crawl.tick("crawl", entity, stand, .40, entity.level().getGameTime() + PRACTICE_TICKS - taskTicks,
+                () -> entity.distanceToSqr(stand) < .09);
+        if (result == IntentRunner.Result.DONE) practiceTarget = null;
+        else if (result != IntentRunner.Result.RUNNING) stop();
     }
 
     private void completeCrawl() {
@@ -560,7 +569,7 @@ public final class ChildhoodLife implements CareGoal.Work {
             int dz = entity.getRandom().nextInt(5) - 2;
             if (dx == 0 && dz == 0) continue;
             BlockPos candidate = center.offset(dx, 0, dz);
-            if (entity.life().dryStand(candidate) && entity.life().reachable(candidate, false)) return candidate;
+            if (entity.life().dryStand(candidate) && crawl.admits(entity, Vec3.atBottomCenterOf(candidate))) return candidate;
         }
         return null;
     }

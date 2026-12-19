@@ -184,7 +184,7 @@ public final class GetTo implements Intent {
                     var at = new Vec3(inside.x, height.getAsDouble(), inside.z);
                     if (!host.room(child, at)) continue;
                     move = HostMove.toward(child, new SeatTarget(host, at));
-                    if (move != null) { edge = at; return Feasibility.pass(); }
+                    if (move.possible()) { edge = at; return Feasibility.pass(); }
                 }
             }
             return Feasibility.of(Reason.NO_ROOM, 0, "edge_taken");

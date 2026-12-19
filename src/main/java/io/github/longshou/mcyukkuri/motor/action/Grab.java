@@ -4,6 +4,8 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.family.BraidFetch;
 import io.github.longshou.mcyukkuri.family.ParentCarry.Hold;
+import io.github.longshou.mcyukkuri.headwear.HatGeometry;
+import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.motor.Action;
 import io.github.longshou.mcyukkuri.motor.Attach;
@@ -80,7 +82,8 @@ public final class Grab implements Action {
     /** The hold the last {@link #check} chose (its reach is {@code hold().reach()}). */
     public Hold hold() { return hold; }
 
-    private boolean awaitingLanding(AttachState attach) {
+    public static boolean awaitingLanding(YukkuriEntity target) {
+        var attach = Attach.of(target);
         return attach instanceof AttachState.Airborne
                 || attach instanceof AttachState.Free free && !free.inWater() && !target.onGround()
                 && !SurfaceApproach.stands(target, target.position());
@@ -88,7 +91,7 @@ public final class Grab implements Action {
 
     /** A refused grip needs a reachable stand the walk will actually move to. */
     private Vec3 nextContactStand(YukkuriEntity carrier) {
-        if (awaitingLanding(Attach.of(target))) return null;
+        if (awaitingLanding(target)) return null;
         var holds = source != null && ContactGeometry.braided(carrier) ? List.of(Hold.BRAID) : ParentCarry.holdsFor(carrier, target);
         // The brim lift takes the young off the ground at its clip's grip: the stand is where that grip lies on it.
         if (!holds.isEmpty() && holds.get(0) == Hold.BRIM)
@@ -96,9 +99,13 @@ public final class Grab implements Action {
                     at -> !SurfaceApproach.at(carrier, at) && brimContact(carrier, at, ParentCarry.brimYaw(at, target.position())).ok());
         boolean mouth = holds.stream().anyMatch(h -> h.reach() == Reach.MOUTH);
         boolean braid = holds.stream().anyMatch(h -> h.reach() == Reach.BRAID);
+        var hat = source instanceof PlacedHatEntity placed && target.getVehicle() == placed ? placed : null;
+        var centre = hat == null ? target.position() : hat.position();
+        double distance = (carrier.getBbWidth() + target.getBbWidth()) * .5 + .15;
         // Sixteen bearings round the target, not four: young already set down on the bank are obstacles to stand round, so a stand
         // another yukkuri occupies is no stand.
-        return SurfaceApproach.beside(carrier, target.position(), (carrier.getBbWidth() + target.getBbWidth()) * .5 + .15, target,
+        return SurfaceApproach.beside(carrier, centre, direction -> hat == null ? centre.add(direction.scale(distance))
+                        : HatGeometry.outside(hat, carrier, centre.add(direction), 0), target,
                 at -> !SurfaceApproach.at(carrier, at) && Math.abs(at.y - target.getY()) <= ContactGeometry.GRAB_HEIGHT && free(carrier, at)
                         && (mouth && ContactGeometry.inMouthReach(carrier, at, target)
                         || braid && ContactGeometry.braidGap(carrier, at, target) <= 0));
@@ -107,6 +114,7 @@ public final class Grab implements Action {
     /** Determine whether to lift now, change stand, or report this refusal. */
     public record Grip(Grab grab, Feasibility check, Vec3 stand) {
         public boolean possible() { return check.ok() || stand != null; }
+        public Action action() { return stand == null ? grab : Walk.around(stand, grab.target()); }
     }
 
     public Grip grip(YukkuriEntity carrier) {
@@ -146,7 +154,7 @@ public final class Grab implements Action {
         }
         if (attach instanceof AttachState.Held held)
             return Feasibility.of(Reason.NO_ROOM, 0, held.carrier() == carrier ? "already_held" : "target_held");
-        if (awaitingLanding(attach)) return Feasibility.of(Reason.NO_CONTACT, 0, "target_airborne");
+        if (awaitingLanding(target)) return Feasibility.of(Reason.NO_CONTACT, 0, "target_airborne");
         if (source != null && ContactGeometry.braided(carrier)) {
             String problem = ParentCarry.holdProblem(carrier, target, Hold.BRAID, false, source);
             if (problem != null) return refusal(problem);
@@ -322,7 +330,7 @@ public final class Grab implements Action {
         if (target.isPanicking() && !carrier.family().carry().protectiveGrip(target) || target.isOnFire() || target.isInWaterOrBubble())
             return new Outcome.Interrupted("brim_target_in_danger");
         // A jump queued on the admission tick may start before the first grip tick.
-        if (clipStart < 0 && awaitingLanding(Attach.of(target))) {
+        if (clipStart < 0 && awaitingLanding(target)) {
             GameplayLog.limited(carrier, "action", "grab.landing", 200,
                     "brim grab waiting for landing child={} at={}", () -> new Object[]{target.getUUID(), GameplayLog.at(target.position())});
             return new Running(lift + way + Math.abs(Mth.wrapDegrees(facing - carrier.bodyYaw())), TravelMode.CONSUMED);

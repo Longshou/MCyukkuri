@@ -90,7 +90,7 @@ public final class PlantBedding {
                 Vec3 touch=new Vec3(plant.getX()+.5+direction.getStepX()*.505,Math.clamp(mouth,plant.getY()+.05,plant.getY()+.9),plant.getZ()+.5+direction.getStepZ()*.505);
                 if(!SurfaceApproach.supported(entity,stand))continue;supportedSites++;
                 if(++paths>8)break;
-                if(!entity.life().reachable(BlockPos.containing(stand),false))continue;reachableSites++;
+                if(!travel.admits(entity,stand))continue;reachableSites++;
                 if(visible(stand,touch,plant)){
                     claim=ForageClaims.claim(server,plant,entity.getUUID());
                     if(claim==null)continue nextPlant;

@@ -175,8 +175,8 @@ final class HabitatHomes {
     }
     void debug(CompoundTag tag) { tag.putBoolean("NoExtension",noExtension);tag.putInt("ExtendWait",extendWait);tag.putInt("MoveWait",moveWait);tag.putString("MoveNote",moveNote); }
     int digProgress() { return dig==null||dig.cells().isEmpty()?0:digIndex*100/dig.cells().size(); }
-    boolean canDigContinue() { return dig!=null&&o.ticks()<900&&EventHooks.canEntityGrief(level(),o.entity())&&!o.entity().life().hasUrgentNeed()&&o.entity().life().nutrition()>=25; }
-    boolean canRoamContinue() { return roamTarget!=null&&o.ticks()<700&&!o.entity().life().hasUrgentNeed()
+    boolean canDigContinue() { return dig!=null&&EventHooks.canEntityGrief(level(),o.entity())&&!o.entity().life().hasUrgentNeed()&&o.entity().life().nutrition()>=25; }
+    boolean canRoamContinue() { return roamTarget!=null&&!o.entity().life().hasUrgentNeed()
             &&ShelterBlock.foundInterior(level(),o.entity().blockPosition())==null&&ShelterBlock.foundInterior(level(),roamTarget)==null; }
     void stop(Task task) {
         if(task==Task.DIG&&dig!=null)GameplayLog.limited(o.entity(),"habitat","dig_interrupted",200,
@@ -421,7 +421,7 @@ final class HabitatHomes {
     }
 
     boolean canBuildSurfaceNest() {
-        return o.ticks() < 400 && EventHooks.canEntityGrief(level(), o.entity());
+        return EventHooks.canEntityGrief(level(), o.entity());
     }
 
     /** The surface nest errand as the body shows it: gathering, carrying the bedding, then setting it down at the site. */

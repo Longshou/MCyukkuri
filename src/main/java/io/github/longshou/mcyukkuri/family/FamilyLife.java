@@ -537,8 +537,9 @@ public final class FamilyLife {
     public boolean keepsToParent() { return !adult()&&entity.childhood().shouldStayWithParents()&&closestParent()!=null; }
     public boolean hasUrgentlyHungryChild() {
         return !entity.level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(12),
-                child->caresFor(child)&&child.life().nutrition()<30&&child.life().canReceiveCareFood()).isEmpty();
+                child->caresFor(child)&&urgentHunger(child)).isEmpty();
     }
+    static boolean urgentHunger(YukkuriEntity child) { return child.life().nutrition()<30&&child.life().canReceiveCareFood(); }
     /** Uses the existing food source, care refusal and physical reach rules; it never starts care or rolls willingness. */
     public boolean hasFeedingOpportunity(YukkuriEntity child) { return feeding.hasOpportunity(child); }
     /** Real hunger keeps a dependant up for a meal its caregiver already has in reach; it does not lie down hungry beside it. */

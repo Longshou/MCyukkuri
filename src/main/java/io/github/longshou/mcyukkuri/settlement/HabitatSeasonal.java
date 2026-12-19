@@ -39,7 +39,7 @@ final class HabitatSeasonal {
     void quarrelCooldown(int ticks) { quarrelCooldown=ticks; }
     void resetLoad() { shareLoaded=false; }
     void clearShareTarget() { shareTo=null; }
-    boolean canSiestaContinue() { return o.ticks()<1200&&o.targetBlock()!=null&&SettlementSeasons.is(o.entity(),Season.SUMMER)&&Seasons.noon(level())&&!o.entity().life().hasUrgentNeed(); }
+    boolean canSiestaContinue() { return o.targetBlock()!=null&&SettlementSeasons.is(o.entity(),Season.SUMMER)&&Seasons.noon(level())&&!o.entity().life().hasUrgentNeed(); }
     boolean canStayContinue() { return o.homeStand()!=null&&SettlementSeasons.confined(o.entity())&&!o.entity().wintering().usesWinterStores()&&!o.entity().life().hasUrgentNeed(); }
     /** Winter famine: two starving housemates over empty stores snap at each other. Sacrifice for the family is not modelled yet (plan 2.4). */
     private void quarrel(ShelterBlockEntity value) {
