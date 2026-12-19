@@ -1519,7 +1519,12 @@ public final class FamilyLife {
      *  mutually exclusive); empty while none applies. Mirrors the deleted first-match chain and {@code AttendGoal} exactly,
      *  as read-only peeks over the same finder calls {@link #begin} re-runs to commit. Never writes state. */
     public List<Desire> offers() {
-        if(!freeForFamily()||receivingComfortFromSearchTarget()||task!=Task.NONE||comfortTicks>0&&adult())return List.of();
+        if(!freeForFamily()||receivingComfortFromSearchTarget())return List.of();
+        // A shared ability (ParentCarry.beginCarry) sets task directly rather than through this executor's own begin: offer it
+        // as-is so a fresh admission (this body's own task, not yet held by this executor) picks it up at once, exactly as the
+        // deleted first-match chain's own "task != NONE" first line did. Once held, wants() re-offers this same key every tick.
+        if(task!=Task.NONE)return List.of(familyOffer("resume",97,"resume_"+task.name().toLowerCase(Locale.ROOT)));
+        if(comfortTicks>0&&adult())return List.of(familyOffer("comfort",97,"comfort"));
         if(!searchDue()&&call.heard()==null){
             var centre=offeringAttendance.pick();
             String kind="offering";
@@ -1608,6 +1613,8 @@ public final class FamilyLife {
      *  it (same tick, so no staleness) and performs the exact mutation the deleted first-match chain used to. */
     public boolean begin(Desire offer) {
         return switch(offer.intentId()) {
+            case "resume" -> task!=Task.NONE;
+            case "comfort" -> { if(!(comfortTicks>0&&adult()))yield false; task=Task.COMFORT;taskTicks=0;yield true; }
             case "attend_offering" -> beginAttend(offeringAttendance);
             case "attend_birth" -> beginAttend(birthAttendance);
             case "attend_welcome" -> beginAttend(welcomeAttendance);
