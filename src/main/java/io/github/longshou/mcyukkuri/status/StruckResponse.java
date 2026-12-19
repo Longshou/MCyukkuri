@@ -293,12 +293,13 @@ final class StruckResponse implements MotorOwner {
     }
 
     /** The owner whose blow sends this body home, once (the retreat goal takes it), while the request is fresh. */
-    LivingEntity takeHomeRequest() {
+    LivingEntity peekHomeRequest() {
         var danger = homeFrom;
-        homeFrom = null;
         return danger != null && danger.isAlive() && danger.level() == body.level()
                 && body.level().getGameTime() - homeAt <= HOME_REQUEST_TICKS ? danger : null;
     }
+
+    void clearHomeRequest() { homeFrom = null; }
 
     void flee(LivingEntity danger, boolean hurt) { flee(danger, hurt, false); }
 

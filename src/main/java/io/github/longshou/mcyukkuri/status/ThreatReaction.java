@@ -59,6 +59,9 @@ public final class ThreatReaction {
     /** Who last hurt this body and when: a peer is still coming only while it keeps striking or targeting it. */
     private UUID lastHitBy;
     private long lastHitAt = Long.MIN_VALUE / 2;
+    /** The holder this body last took a lesson about (a witnessed blow) and when: the same holder seen again soon is the same incident. */
+    private UUID lessonHolder;
+    private long lessonAt = Long.MIN_VALUE / 2;
     /** The danger a watching body just spotted and stands startled before, and until when: the flight starts when this ends (see {@link #startle}). */
     private LivingEntity startleFrom;
     private long startleUntil;
@@ -94,7 +97,8 @@ public final class ThreatReaction {
     public boolean seesThreat() { return seen != null && seen.isAlive(); }
     public YukkuriAction stanceAction() { return response.action(); }
     public FlightPlanner flight() { return flight; }
-    LivingEntity takeHomeRequest() { return response.takeHomeRequest(); }
+    LivingEntity peekHomeRequest() { return response.peekHomeRequest(); }
+    void clearHomeRequest() { response.clearHomeRequest(); }
     void boltFrom(LivingEntity danger) { response.flee(danger, false); }
     boolean airEscape(LivingEntity danger) {
         return PunishmentReaction.isHuman(danger) && y.predator().canWithdrawByAir();
@@ -333,7 +337,7 @@ public final class ThreatReaction {
             var z = witness.body();
             if (!Reactions.prey(z) || !Reactions.kin(y, z) && !y.expedition().together(z)) continue;
             if (!hurt && danger instanceof HumanNpc && z.status().identity().companion()) continue;
-            if (PunishmentReaction.decidesAsPlantParent(z, y, danger) && PunishmentReaction.perceives(z, y, danger)) continue;
+            if (PunishmentReaction.decidesAsPlantParent(z, y, danger) && Senses.perceivedHarm(z, y, danger)) continue;
             // A parent paying penance to the owner who strikes its young answers through the penance, not by fleeing the owner.
             if (z.pet().conscience().payingTo(danger) && ProtectivePuff.parentOf(y, z)) continue;
             // Nor does a parent already pleading for this young in that hand (family/KinWitness): it stays at the feet it begs at.
@@ -362,6 +366,14 @@ public final class ThreatReaction {
         lastHitAt = now;
         know(danger, now);
         cooldownUntil = now;
+    }
+
+    /** Takes a lesson about {@code holder} unless this body took one from it within {@code window} (its own hit by it counts as one). */
+    boolean takeLesson(UUID holder, long now, long window) {
+        if (holder.equals(lastHitBy) && now - lastHitAt < window || holder.equals(lessonHolder) && now - lessonAt < window) return false;
+        lessonHolder = holder;
+        lessonAt = now;
+        return true;
     }
 
     /** A peer is still coming at this body: bullying it, fighting it back, contesting it, or striking it within the last beat. */
@@ -631,10 +643,10 @@ public final class ThreatReaction {
             setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
         }
         private ThreatReaction threat() { return y.status().reactions().threat(); }
-        @Override public boolean canUse() { return threat().wants() && !hookRescue.canUse(); }
+        @Override public boolean canUse() { return threat().wants() && !hookRescue.due(); }
         @Override public boolean canContinueToUse() {
             if (!threat().keeps()) return false;
-            if (!hookRescue.canUse()) return true;
+            if (!hookRescue.due()) return true;
             threat().end(0);
             return false;
         }

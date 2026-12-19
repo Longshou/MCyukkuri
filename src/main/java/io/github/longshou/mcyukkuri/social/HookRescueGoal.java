@@ -4,32 +4,35 @@ import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
+import io.github.longshou.mcyukkuri.intent.Chooser;
+import io.github.longshou.mcyukkuri.intent.Desire;
+import io.github.longshou.mcyukkuri.intent.Drive;
+import io.github.longshou.mcyukkuri.intent.DriveGoal;
+import io.github.longshou.mcyukkuri.intent.ExecutorGate;
+import io.github.longshou.mcyukkuri.intent.Tier;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.motor.ContactGeometry;
 import io.github.longshou.mcyukkuri.motor.Motor;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.LearnedFear;
 import java.util.EnumSet;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.List;
 import java.util.UUID;
-import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.Vec3;
 
-/** Kin make one bounded approach to the actual hook and free it by contact. */
-public final class HookRescueGoal extends Goal {
+/** Kin make one bounded approach to the actual hook and free it by contact: an urgent offer of this body's Drive, executed here. */
+public final class HookRescueGoal extends DriveGoal {
     // The scan repeats inside the 10 ticks the struck child keeps hurtTime and well before a startled parent has run out of RANGE.
     private static final int RANGE=8, WARNING_TICKS=20, BUDGET=600, SCAN_TICKS=5;
     private final YukkuriEntity helper;
     private YukkuriEntity target;
     private UUID wound;
-    private final Map<YukkuriEntity,UUID> attemptedWounds = new HashMap<>();
     private Vec3 contact, stand;
     private int ticks, contactTicks;
-    private long nextScan;
     private String result;
 
     public HookRescueGoal(YukkuriEntity helper) {
+        super(helper);
         this.helper=helper;
         setFlags(EnumSet.of(Flag.MOVE,Flag.LOOK));
     }
@@ -45,14 +48,45 @@ public final class HookRescueGoal extends Goal {
                 && helper.component(YukkuriComponents.MOUTH).purpose()==null;
     }
 
-    @Override public boolean canUse() {
-        if(!available())return false;
-        if(!sameHook()){
-            target=null;wound=null;
-        }else if(seesKin(target)&&willing(target)){
-            return true;
+    /** A hooked kin this body would answer. */
+    private record Hooked(YukkuriEntity kin, UUID wound) {}
+    private Hooked found;
+    private long scannedAt = Long.MIN_VALUE;
+
+    /** Pure: whether an answered rescue is due now (the threat reaction and the wheel wait give way to it); writes nothing but the scan memo. */
+    public boolean due() {
+        return available() && candidate() != null;
+    }
+
+    @Override protected boolean eligible() { return available(); }
+
+    @Override protected List<Desire> wants() {
+        var hooked=candidate();
+        return hooked==null?List.of():List.of(offer(hooked));
+    }
+
+    /** One hooked kin is one choice; a failed attempt refuses it until the wound is another. */
+    private Desire offer(Hooked hooked) {
+        var kin=hooked.kin();
+        var wound=hooked.wound();
+        return Desire.offer("danger","hook_rescue",kin.getUUID(),80,helper.distanceTo(kin),Tier.URGENT,
+                ()->List.of(kin.getUUID(),wound),()->"hook rescue kin="+kin.getUUID());
+    }
+
+    private boolean open(Hooked hooked) {
+        var offer=offer(hooked);
+        return !helper.drive().refused(offer.key(),offer.world());
+    }
+
+    private Hooked candidate() {
+        if(sameHook()&&seesKin(target)&&willing(target)){
+            var current=new Hooked(target,wound);
+            if(open(current))return current;
         }
-        return findHook();
+        long now=helper.level().getGameTime();
+        if(now-scannedAt>=SCAN_TICKS){scannedAt=now;found=scan();}
+        else if(found!=null&&!(found.kin().isAlive()&&found.wound().equals(found.kin().operations().hookWound())&&open(found)))found=null;
+        return found;
     }
 
     private boolean sameHook() {
@@ -66,25 +100,19 @@ public final class HookRescueGoal extends Goal {
                 && (Bonds.directParentChild(helper,kin)||Bonds.eitherMate(helper,kin));
     }
 
-    private boolean findHook() {
-        long now=helper.level().getGameTime();
-        if(now<nextScan)return false;
-        nextScan=now+SCAN_TICKS;
+    /** The nearest willing hooked kin in sight that this body has not already tried for this wound. */
+    private Hooked scan() {
         double best=RANGE*RANGE;
-        boolean ready=false;
+        Hooked ready=null;
         var nearby=helper.level().getEntitiesOfClass(YukkuriEntity.class,helper.getBoundingBox().inflate(RANGE),
                 kin->kin.operations().hookWound()!=null);
-        attemptedWounds.entrySet().removeIf(entry->!entry.getKey().isAlive()
-                ||!entry.getValue().equals(entry.getKey().operations().hookWound()));
         for(var kin:nearby){
             var candidate=kin.operations().hookWound();
             double distance=helper.distanceToSqr(kin);
-            if(kin==helper||candidate.equals(attemptedWounds.get(kin))||distance>best||!kin.isAlive()||!seesKin(kin))continue;
-            if(willing(kin)){
-                target=kin;wound=candidate;best=distance;ready=true;
-            }else if(target==null){
-                target=kin;wound=candidate;
-            }
+            if(kin==helper||distance>best||!kin.isAlive()||!seesKin(kin)||!willing(kin))continue;
+            var hooked=new Hooked(kin,candidate);
+            if(!open(hooked))continue;
+            ready=hooked;best=distance;
         }
         return ready;
     }
@@ -106,26 +134,31 @@ public final class HookRescueGoal extends Goal {
         return drive>pressure;
     }
 
-    @Override public void start() {
-        ticks=contactTicks=0;result=null;
-        attemptedWounds.put(target,wound);
+    @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) {
+        var hooked=candidate();
+        if(hooked==null||!hooked.kin().getUUID().equals(offer.desire().target()))return false;
+        target=hooked.kin();wound=hooked.wound();
+        ticks=contactTicks=0;result=null;contact=stand=null;
         Performances.play(helper, "fear.hook_rescue", Facts.of("afraid"));
         var personality=helper.life().personality();
         GameplayLog.event(helper,"social","hook rescue cue target={} wound={} fear={} attachment={} boldness={} friendliness={}",
                 target.getUUID(),wound,personality.fear(target.operations().operator()),personality.attachment(),
                 personality.boldness(),personality.friendliness());
+        return true;
     }
 
-    @Override public boolean canContinueToUse() {
-        if(ticks>=BUDGET||result!=null||!available()||!sameHook())return false;
-        if(willing(target))return true;
-        result="danger";
-        return false;
+    @Override public boolean stillValid() {
+        return ticks<BUDGET&&result==null&&available()&&sameHook()&&willing(target);
     }
 
-    @Override public boolean requiresUpdateEveryTick() {return true;}
+    @Override public ExecutorGate.Step advance() {
+        step();
+        if(result==null&&ticks>=BUDGET)result="timeout";
+        if(result==null)return ExecutorGate.Step.RUNNING;
+        return result.equals("released")||result.equals("hook_gone")?ExecutorGate.Step.DONE:ExecutorGate.Step.FAILED;
+    }
 
-    @Override public void tick() {
+    private void step() {
         var point=target.operations().hookContact();
         if(point==null){result="hook_gone";return;}
         helper.getLookControl().setLookAt(point.x,point.y,point.z);
@@ -166,9 +199,9 @@ public final class HookRescueGoal extends Goal {
         }
     }
 
-    @Override public void stop() {
+    @Override public void end(String reason) {
         GameplayLog.event(helper,"social","hook rescue end target={} wound={} result={} ticks={}",
-                target.getUUID(),wound,result==null?(ticks>=BUDGET?"timeout":"interrupted"):result,ticks);
+                target.getUUID(),wound,result==null?"interrupted":result,ticks);
         SurfaceApproach.halt(helper);
         target=null;wound=null;stand=null;contact=null;
     }

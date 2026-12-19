@@ -6,6 +6,12 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.headwear.Recognition;
 import io.github.longshou.mcyukkuri.interaction.OperationLife;
+import io.github.longshou.mcyukkuri.intent.Chooser;
+import io.github.longshou.mcyukkuri.intent.Desire;
+import io.github.longshou.mcyukkuri.intent.Drive;
+import io.github.longshou.mcyukkuri.intent.DriveGoal;
+import io.github.longshou.mcyukkuri.intent.ExecutorGate;
+import io.github.longshou.mcyukkuri.intent.Tier;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.motor.MotorOwner;
 import io.github.longshou.mcyukkuri.motor.action.RamPerson;
@@ -17,11 +23,11 @@ import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.PunishmentReaction;
 import io.github.longshou.mcyukkuri.status.Reactions;
+import java.util.List;
 import java.util.EnumSet;
 import java.util.Locale;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.Vec3;
 
 import static io.github.longshou.mcyukkuri.social.SocialDisposition.ramp;
@@ -30,7 +36,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /**
  * A parent that sees (or hears) something done to its young by a person (F 6.2.4 亲油面前用力抓孩子). The one shared entry is
- * {@link #seen}: every act against a young is published there and read by the parents that perceive it ({@link PunishmentReaction#perceives}).
+ * {@link #seen}: every act against a young is published there and read by the parents that perceive it ({@link Senses#perceivedHarm}).
  * A young gripped hard: the parent's own pet pleads at its owner's feet (the clinging one nuzzles them in tears, the fearful one kowtows
  * trembling from a step away; it never turns on its owner), a parent not its own charges and shoves the person by its nerve or begs in
  * fright; each further scold, flick or ornament taken while the grip lasts raises the plea a stage. Let go, the parent goes to lick it
@@ -38,7 +44,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.Performances;
  * together at the nest a while ({@link io.github.longshou.mcyukkuri.mind.EmotionCourse#aftershock}). A gentle lift instead: a trusting
  * parent smiles at it, a fearful one watches tense. Walking uses the ordinary approach; the shove is the motor's {@link RamPerson}.
  */
-public final class KinWitness extends Goal implements MotorOwner {
+public final class KinWitness extends DriveGoal implements MotorOwner {
     /** What a person does to a young, as its parent learns of it. */
     public enum Act { LIFT, GRIP, SCOLD, FLICK, TAKE_ACCESSORY, RELEASE }
     private enum Reaction { NUZZLE_PLEA, KOWTOW, CHARGE, CRY_PLEA }
@@ -81,6 +87,7 @@ public final class KinWitness extends Goal implements MotorOwner {
     private long aimAt;
 
     public KinWitness(YukkuriEntity body) {
+        super(body);
         this.body = body;
         setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
     }
@@ -123,7 +130,7 @@ public final class KinWitness extends Goal implements MotorOwner {
 
     /** The act seen, or its blow heard; a young gripped also wails, and a parent that was looking elsewhere hears it. */
     private static boolean perceives(YukkuriEntity parent, YukkuriEntity young, LivingEntity actor, Act act) {
-        return PunishmentReaction.perceives(parent, young, actor)
+        return Senses.perceivedHarm(parent, young, actor)
                 || act == Act.GRIP && Senses.perceives(parent, young.getEyePosition(), null, Cue.HELD_CRY) != null;
     }
 
@@ -161,7 +168,7 @@ public final class KinWitness extends Goal implements MotorOwner {
         body.getLookControl().setLookAt(young, 30, 30);
         body.forceReaction(face(chosen, 1), line(chosen, 1), FaceRules.Tier.MEDIUM);
         if (!mobile) return;
-        stop();
+        stopMoving();
         phase = Phase.PLEAD; kin = young; actor = person; reaction = chosen; stage = 1; shoves = 0;
         since = body.level().getGameTime(); nextBeat = since;
     }
@@ -200,13 +207,27 @@ public final class KinWitness extends Goal implements MotorOwner {
 
     @Override public String ownerId() { return Behaviors.KIN_PLEA; }
     @Override public boolean active() { return phase != null; }
-    @Override public boolean requiresUpdateEveryTick() { return true; }
 
     // The lick itself is the shared comfort session's (its own goal); the huddle waits for it to finish. A step no longer wanted
     // (the grip over, the time gone, the young gone) is forgotten; a body not free to move just now (a flinch, a flight, a need) or a
     // higher goal only pauses it.
-    @Override public boolean canUse() { return phase != null && kept() && mobile() && !body.woundComfort().active(); }
-    @Override public boolean canContinueToUse() { return canUse(); }
+    @Override protected boolean eligible() { return phase != null && kept() && mobile() && !body.woundComfort().active(); }
+
+    /** One standing response to a witnessed act on the young, whatever its step (plea, lick, huddle home): an urgent offer of this body's Drive. */
+    @Override protected List<Desire> wants() {
+        var held = body.drive().held();
+        if (held != null && held.executor() == this) return List.of(held.desire());
+        var young = kin;
+        return List.of(Desire.offer("kin", "witness", young.getUUID(), 85, body.distanceTo(young), Tier.URGENT,
+                () -> List.of(body.blockPosition(), young.blockPosition()), () -> phase + " young=" + young.getUUID()));
+    }
+
+    @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) { return phase != null; }
+    @Override public ExecutorGate.Step advance() {
+        step();
+        return ExecutorGate.Step.RUNNING;
+    }
+    @Override public void end(String reason) { stopMoving(); }
 
     private boolean kept() {
         if (wanted()) return true;
@@ -233,7 +254,7 @@ public final class KinWitness extends Goal implements MotorOwner {
                 && !body.life().isSleeping() && !body.life().hasUrgentNeed();
     }
 
-    @Override public void tick() {
+    private void step() {
         // An act published between two selector passes can end the step (a hat gone, an aftershock handed to the young), and the lick
         // begun by the reunion owns the body from the same tick: the selector only stops this goal on its next (even) pass, so the
         // tick in between waits for both.
@@ -418,8 +439,6 @@ public final class KinWitness extends Goal implements MotorOwner {
         if (aim == null || now >= aimAt) { aim = SurfaceApproach.beside(body, other, distance, 1.0); aimAt = now + 10; }
         return aim == null ? SurfaceApproach.Result.BLOCKED : SurfaceApproach.walkResult(body, aim, other, speed);
     }
-
-    @Override public void stop() { stopMoving(); }
 
     private void end() {
         if (phase == Phase.PLEAD)

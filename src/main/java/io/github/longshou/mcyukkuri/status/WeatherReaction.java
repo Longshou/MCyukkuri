@@ -3,6 +3,12 @@ package io.github.longshou.mcyukkuri.status;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.Encounter;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.intent.Chooser;
+import io.github.longshou.mcyukkuri.intent.Desire;
+import io.github.longshou.mcyukkuri.intent.Drive;
+import io.github.longshou.mcyukkuri.intent.DriveGoal;
+import io.github.longshou.mcyukkuri.intent.ExecutorGate;
+import io.github.longshou.mcyukkuri.intent.Tier;
 import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
@@ -25,6 +31,7 @@ import io.github.longshou.mcyukkuri.settlement.SearchBudget;
 import io.github.longshou.mcyukkuri.social.EcologyPresentation;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -33,7 +40,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.phys.Vec3;
 
@@ -55,6 +61,8 @@ public final class WeatherReaction {
     /** How far a sheltered body looks for someone to press against, how long it tries to reach them, and the fear that
      *  keeps two apart (as for a nuzzle). */
     static final int HUDDLE_SIGHT = 8, HUDDLE_APPROACH = 200, HUDDLE_FEAR = 60;
+    /** How long the one that went over waits for the other to answer (to press in beside it, by its own choice) before it looks elsewhere. */
+    static final int HUDDLE_ANSWER = 60;
     /** A lone sheltered body looks around for kin or a friend this often (ticks). */
     static final int PARTNER_SCAN = 60;
     /** How far a pressed body may be pushed off its stand before it walks back in (blocks). */
@@ -84,10 +92,14 @@ public final class WeatherReaction {
     int ticks;
     private boolean spoke, shakeAfterWater;
     /** HUDDLE: who it presses beside (null alone), whether it walked over (the other holds still), the tick the pair pressed
-     *  together (their shared clip clock, -1 before), which side the partner is on and the way both face. */
+     *  together (their shared clip clock, -1 before), which side the partner is on and the way both face. Each of the two decides and
+     *  writes only its own: the one that walked over declares who it goes to, the other answers by taking that one in (or not) when it
+     *  sees it coming, and mirrors the pressed clock the leader keeps. */
     YukkuriEntity partner;
     private YukkuriEntity unreachable;
     boolean leads;
+    /** The other has taken the leader in (the leader's knowledge; the one that holds still answered by joining). */
+    private boolean answered;
     private boolean partnerLeft, onRight;
     private Vec3 stand;
     long pressedAt = -1;
@@ -196,32 +208,33 @@ public final class WeatherReaction {
         return y.life().temperature().cold() || y.mind().unease() >= bearable
                 || Sky.open(y.level(), y.blockPosition()) == Sky.STORM && personality.temperament().is(Gate.TIMID);
     }
-    boolean wants() {
-        if (stage != Stage.NONE) return true;
+    /** Pure: what it would do now (NONE when nothing; RUN stands for any shelter run, whether or not a cover is known yet). Commits nothing. */
+    Stage wouldStart() {
         long now = y.level().getGameTime();
-        if (!Reactions.free(y) || y.isPanicking()) return false;
-        if (approachingWater(3) != null) { planned = Stage.FLOOD; return true; }
-        if (y.life().leavingFoundShelter()) return false;
-        if (bothered()) {
-            if (pressing()) return false;
+        if (!Reactions.free(y) || y.isPanicking()) return Stage.NONE;
+        if (approachingWater(3) != null) return Stage.FLOOD;
+        if (y.life().leavingFoundShelter()) return Stage.NONE;
+        if (bothered()) return pressing() ? Stage.NONE : Stage.RUN;
+        if (BehaviorContinuity.emergency(y) || y.life().isSleeping() || !y.onGround()) return Stage.NONE;
+        if (y.life().wetness() >= SHAKE_WETNESS && now >= shakeAfter) return Stage.SHAKE;
+        if (!pressing() && y.level().isRaining() && Sky.sheltered(y.level(), y.blockPosition()) && suitor() != null) return Stage.HUDDLE;
+        if (now < huddleAfter || pressing() || !Sky.sheltered(y.level(), y.blockPosition()) || !shaken() || busy(y) != null) return Stage.NONE;
+        return Stage.HUDDLE;
+    }
+    /** The executor won the choice: plan the stage (a shelter run spends the search budget and picks its cover). False when it cannot be planned now. */
+    boolean commitPlan() {
+        var stage = wouldStart();
+        if (stage == Stage.NONE) return false;
+        if (stage == Stage.RUN) {
+            long now = y.level().getGameTime();
             if (now >= searchAfter) {
                 if (!SearchBudget.take((ServerLevel) y.level())) return false;
                 pickCover();
                 searchAfter = now + 80;
             }
-            planned = cover != null ? Stage.RUN : Stage.SEARCH;
-            return true;
+            stage = cover != null ? Stage.RUN : Stage.SEARCH;
         }
-        if (BehaviorContinuity.emergency(y) || y.life().isSleeping() || !y.onGround()) return false;
-        if (y.life().wetness() >= SHAKE_WETNESS && now >= shakeAfter) { planned = Stage.SHAKE; return true; }
-        if (now < huddleAfter || pressing() || !Sky.sheltered(y.level(), y.blockPosition()) || !shaken()) return false;
-        var busy = busy(y);
-        if (busy != null) {
-            GameplayLog.limited(y, "weather", "huddle.busy." + busy, 1200, "sheltered and uneasy but busy={} unease={} cold={}", () -> new Object[]{
-                        busy, Math.round(y.mind().unease()), y.life().temperature().cold()});
-            return false;
-        }
-        planned = Stage.HUDDLE;
+        planned = stage;
         return true;
     }
     boolean keeps() {
@@ -615,8 +628,25 @@ public final class WeatherReaction {
             return "afraid";
         return Reactions.kin(other, asker) || other.life().personality().trust(asker.getUUID()) > 0 ? null : "stranger";
     }
+    /** A body in sight that has set out to press beside this one and that this one would have (its own choice). */
+    private YukkuriEntity suitor() {
+        for (var other : y.level().getEntitiesOfClass(YukkuriEntity.class, y.getBoundingBox().inflate(HUDDLE_SIGHT, 2, HUDDLE_SIGHT),
+                o -> o != y && y.hasLineOfSight(o))) {
+            var theirs = other.status().reactions().weather();
+            if (theirs.stage == Stage.HUDDLE && theirs.leads && theirs.partner == y && refusal(y, other) == null) return other;
+        }
+        return null;
+    }
+    /** It takes the one coming over in: the pair holds from here, the other pressing in beside it. */
+    private void accept(YukkuriEntity suitor) {
+        partner = suitor; leads = false; answered = true; pressedAt = -1; stand = null;
+        GameplayLog.limited(y, "weather", "huddle.accept", 600, "huddle accepted partner={} kin={} trust={} distance={}", () -> new Object[]{
+                suitor.getUUID(), Reactions.kin(y, suitor), y.life().personality().trust(suitor.getUUID()), Math.round(y.distanceTo(suitor) * 10) / 10.0});
+    }
     private void beginHuddle() {
-        pressedAt = -1; partner = unreachable = null;
+        pressedAt = -1; partner = unreachable = null; leads = answered = false;
+        var suitor = suitor();
+        if (suitor != null) { accept(suitor); return; }
         var seek = seekPartner();
         partnerScanAfter = y.level().getGameTime() + PARTNER_SCAN;
         if (seek.partner() != null) { pair(seek.partner()); return; }
@@ -624,11 +654,9 @@ public final class WeatherReaction {
                     Sky.open(y.level(), y.blockPosition()) == Sky.STORM ? "cower" : "tremble", Math.round(y.mind().unease()),
                     y.life().temperature().cold(), y.life().personality().boldness(), y.life().personality().attachment(), seek.nearest()});
     }
-    /** It goes to press beside {@code other}, who holds still for it. */
+    /** It goes to press beside {@code other}, who holds still for it if it takes it in. */
     private void pair(YukkuriEntity other) {
-        partner = other; leads = true; stand = null; facing = other.getYRot(); pressedAt = -1; approachFrom = ticks;
-        var theirs = other.status().reactions().weather();
-        theirs.stage = Stage.HUDDLE; theirs.ticks = 0; theirs.partner = y; theirs.leads = false; theirs.pressedAt = -1;
+        partner = other; leads = true; answered = false; stand = null; facing = other.getYRot(); pressedAt = -1; approachFrom = ticks;
         GameplayLog.limited(y, "weather", "huddle.start", 600,
                 "huddle sought partner={} kin={} trust={} distance={} unease={} cold={} storm={}", () -> new Object[]{other.getUUID(), Reactions.kin(y, other),
                 y.life().personality().trust(other.getUUID()), Math.round(y.distanceTo(other) * 10) / 10.0,
@@ -639,7 +667,13 @@ public final class WeatherReaction {
         if (partner == null || !partner.isAlive() || partner.isRemoved() || partner.level() != y.level()
                 || y.distanceToSqr(partner) > (HUDDLE_SIGHT + 2) * (HUDDLE_SIGHT + 2)) return false;
         var theirs = partner.status().reactions().weather();
-        return theirs.stage == Stage.HUDDLE && theirs.partner == y && Reactions.free(partner);
+        if (theirs.stage == Stage.HUDDLE && theirs.partner == y) {
+            answered = true;
+            // Two that set out toward each other at once: the lower id keeps leading, the other takes it in.
+            if (leads && theirs.leads && y.getUUID().compareTo(partner.getUUID()) > 0) { leads = false; stand = null; pressedAt = -1; }
+            return Reactions.free(partner);
+        }
+        return leads && !answered && ticks - approachFrom <= HUDDLE_ANSWER;
     }
     private void huddle(ServerLevel level) {
         long now = level.getGameTime();
@@ -656,7 +690,12 @@ public final class WeatherReaction {
         }
         if (Sky.at(level, y.blockPosition()).wet() && ticks > 20) { end(); return; } // in the rain again: look for a roof
         if (partner != null && !paired()) {
-            // The other left (its own need, a fright): a leader still shaken stays put alone, the one that held still is free.
+            // The other left (its own need, a fright) or never took it in: a leader still shaken stays put alone, the one that held still is free.
+            if (leads && !answered) {
+                unreachable = partner;
+                GameplayLog.limited(y, "weather", "huddle.unanswered", 600, "huddle not taken in partner={} ticks={}", () -> new Object[]{
+                        unreachable.getUUID(), ticks - approachFrom});
+            }
             partner = null; pressedAt = -1;
             if (!leads) { end(); return; }
         }
@@ -664,6 +703,10 @@ public final class WeatherReaction {
         if (partner == null) {
             // Alone it keeps an eye out: a kin or friend who comes in out of the rain or finishes what it was doing is sought.
             SurfaceApproach.halt(y);
+            if ((now + y.getId()) % 5 == 0) {
+                var suitor = suitor();
+                if (suitor != null) { accept(suitor); ticks = 0; return; }
+            }
             if (now < partnerScanAfter) return;
             partnerScanAfter = now + PARTNER_SCAN;
             var seek = seekPartner();
@@ -671,7 +714,7 @@ public final class WeatherReaction {
             pair(seek.partner());
         }
         if (leads && pressedAt >= 0 && y.position().subtract(stand).horizontalDistanceSqr() > HUDDLE_SLACK * HUDDLE_SLACK)
-            pressedAt = partner.status().reactions().weather().pressedAt = -1; // pushed off its place: it walks back in
+            pressedAt = -1; // pushed off its place: it walks back in (the other, mirroring the clock, is free of it too)
         if (leads && pressedAt < 0) {
             // Someone else sitting on its place sends it to the partner's other side.
             if (stand == null || occupied(level, stand)) stand = chooseStand(level);
@@ -688,6 +731,12 @@ public final class WeatherReaction {
             press(now);
         }
         SurfaceApproach.halt(y);
+        if (!leads) {
+            // The one that holds still keeps the leader's pressed clock, its side and the way it faces.
+            var theirs = partner.status().reactions().weather();
+            pressedAt = theirs.pressedAt;
+            if (pressedAt >= 0) { partnerLeft = !theirs.onRight; facing = theirs.facing; }
+        }
         if (pressedAt >= 0) SurfaceApproach.face(y, facing);
     }
     /** The nearer of the two sheltered stands pressed against the partner's sides, both facing the way it already faces. */
@@ -707,9 +756,8 @@ public final class WeatherReaction {
     }
     /** Pressed together at its stand: on the partner's right it has the partner on its left, and both face the same way. */
     private void press(long now) {
-        var theirs = partner.status().reactions().weather();
-        partnerLeft = onRight; theirs.partnerLeft = !onRight; theirs.facing = facing;
-        pressedAt = theirs.pressedAt = now;
+        partnerLeft = onRight;
+        pressedAt = now;
         int suppressed = GameplayLog.admit(y, "weather", "huddle.pressed", 600);
         if (suppressed < 0) return;
         var to = partner.position().subtract(y.position());
@@ -731,16 +779,32 @@ public final class WeatherReaction {
                     Math.round(distance), via, stage, partner == null ? null : partner.getUUID()});
     }
 
-    /** Needs tier: search on foot, reach dry ground, then release routine movement. */
-    public static final class WeatherGoal extends Goal {
+    /** Search on foot, reach dry ground, then release routine movement: an urgent offer for rain and rising water, an ordinary one for shaking off and huddling. */
+    public static final class WeatherGoal extends DriveGoal {
         private final YukkuriEntity y;
-        public WeatherGoal(YukkuriEntity y) { this.y = y; setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
+        public WeatherGoal(YukkuriEntity y) { super(y); this.y = y; setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
         private WeatherReaction weather() { return y.status().reactions().weather(); }
-        @Override public boolean canUse() { return weather().wants(); }
-        @Override public boolean canContinueToUse() { return weather().keeps(); }
-        @Override public boolean requiresUpdateEveryTick() { return true; }
-        @Override public void start() { if (weather().stage == WeatherReaction.Stage.NONE) weather().start(); }
-        @Override public void tick() { weather().tick(); }
-        @Override public void stop() { if (weather().stage != WeatherReaction.Stage.NONE) weather().end(); }
+        @Override protected boolean eligible() { return weather().stage != Stage.NONE ? weather().keeps() : weather().wouldStart() != Stage.NONE; }
+        @Override protected List<Desire> wants() {
+            var held = y.drive().held();
+            if (held != null && held.executor() == this && stillValid()) return List.of(held.desire());
+            var stage = weather().wouldStart();
+            if (stage == Stage.NONE) return List.of();
+            boolean urgent = stage == Stage.FLOOD || stage == Stage.RUN;
+            return List.of(Desire.offer("weather", urgent ? (stage == Stage.FLOOD ? "flood" : "shelter") : stage == Stage.SHAKE ? "shake" : "huddle",
+                    null, stage == Stage.FLOOD ? 95 : urgent ? 70 : stage == Stage.SHAKE ? 30 : 35, 0, urgent ? Tier.URGENT : Tier.ORDINARY,
+                    () -> List.of(y.blockPosition(), stage), () -> "weather " + stage.name().toLowerCase(Locale.ROOT)));
+        }
+        @Override public boolean stillValid() { return weather().keeps(); }
+        @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) {
+            if (!weather().commitPlan()) return false;
+            weather().start();
+            return true;
+        }
+        @Override public ExecutorGate.Step advance() {
+            weather().tick();
+            return ExecutorGate.Step.RUNNING;
+        }
+        @Override public void end(String reason) { if (weather().stage != Stage.NONE) weather().end(); }
     }
 }

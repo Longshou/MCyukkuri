@@ -117,13 +117,13 @@ final class YukkuriGoals {
         // Fetching its own lost hat outranks the grief that losing it started (the course's peak is 3) and every errand.
         goalSelector.addGoal(2, landBinding(PresentationGoals.SOCIAL, new AccessoryGoal()));
         var hookRescue = this.hookRescue = new HookRescueGoal(owner);
-        goalSelector.addGoal(1, hookRescue);
-        goalSelector.addGoal(2, owner.kinProtection());
+        executor(1, hookRescue);
+        executor(2, owner.kinProtection());
         // A parent pleading for its young in a hand, going to lick it when let go and huddling home with it (above the fright course, 3).
-        goalSelector.addGoal(2, owner.kinWitness());
+        executor(2, owner.kinWitness());
         goalSelector.addGoal(1, presentationGoals.bind(PresentationGoals.THREAT, new ThreatReaction.ThreatGoal(owner, hookRescue)));
-        goalSelector.addGoal(2, new LearnedFear.RetreatGoal(owner));
-        goalSelector.addGoal(2, landBinding(PresentationGoals.WEATHER, new WeatherReaction.WeatherGoal(owner)));
+        executor(2, new LearnedFear.RetreatGoal(owner));
+        executor(2, presentationGoals.bind(PresentationGoals.WEATHER, new WeatherReaction.WeatherGoal(owner)));
         goalSelector.addGoal(1, landBinding(PresentationGoals.LIFE, new FatigueGoal()));
         goalSelector.addGoal(1, new ShellGoal());
         // A player holding the care wheel open: the body stops and attends, above every errand and every daily goal. It yields
@@ -396,7 +396,7 @@ final class YukkuriGoals {
         @Override public boolean canContinueToUse() {
             if (!wheelWait().running()) return false;
             // The selector never runs a same-or-higher-priority goal's canUse while this holds the flags: ask the wait itself.
-            String why = wheelWait().yieldReason(hookRescue.canUse());
+            String why = wheelWait().yieldReason(hookRescue.due());
             if (why == null) return true;
             wheelWait().yieldTo(why);
             return false;

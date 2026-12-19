@@ -4,7 +4,6 @@ import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.human.Custody;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
-import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.pet.rules.Penance;
@@ -49,18 +48,8 @@ public final class PunishmentReaction {
 
     public static boolean isHuman(Entity actor) { return actor instanceof Player || actor instanceof HumanNpc; }
 
-    public static boolean sees(YukkuriEntity witness, YukkuriEntity target, LivingEntity punisher) {
-        return Senses.sees(witness, target) && Senses.sees(witness, punisher);
-    }
-
     public static boolean decidesAsPlantParent(YukkuriEntity parent, YukkuriEntity child, LivingEntity actor) {
         return isHuman(actor) && Custody.samePlantStock(parent, child) && ProtectivePuff.parentOf(child, parent);
-    }
-
-    /** The one perception test for an act on a body: the observer sees both, or hears the blow land. */
-    public static boolean perceives(YukkuriEntity observer, YukkuriEntity target, LivingEntity punisher) {
-        return observer != target && observer != punisher && !observer.grieving()
-                && (sees(observer, target, punisher) || Senses.perceives(observer, target.getEyePosition(), null, Cue.BLOW) != null);
     }
 
     public static void human(YukkuriEntity target, LivingEntity punisher, String incident) {
@@ -164,7 +153,7 @@ public final class PunishmentReaction {
     private static void witness(YukkuriEntity target, LivingEntity punisher, String incident, boolean humanInjury) {
         int range = LearnedFear.WITNESS_RANGE;
         for (var observer : target.level().getEntitiesOfClass(YukkuriEntity.class, target.getBoundingBox().inflate(range),
-                body -> perceives(body, target, punisher))) {
+                body -> Senses.perceivedHarm(body, target, punisher))) {
             // The visible choice is any awake seer's; the remembered fear keeps the witness-learning population.
             // The penance owns that parent's answer (struggle, then the ending): no witness reaction or learned flight over it.
             if (observer.pet().conscience().payingTo(punisher) && ProtectivePuff.parentOf(target, observer)) continue;
@@ -172,7 +161,7 @@ public final class PunishmentReaction {
             if (target.pet().conscience().taking(punisher) && observer.pet().isPet() && observer.pet().ownedBy(punisher.getUUID())
                     && !ProtectivePuff.parentOf(target, observer)) continue;
             // Hearing the blow moves a witness; only seeing the punisher at it teaches fear of the punisher.
-            if (sees(observer, target, punisher) && LearnedFear.eligible(observer) && !observer.operations().active())
+            if (Senses.sawHarm(observer, target, punisher) && LearnedFear.eligible(observer) && !observer.operations().active())
                 LearnedFear.remember(observer, target, punisher, incident);
             // A parent pleading for its young in this hand answers through its plea (family/KinWitness), not with a flinch of its own.
             if (observer.kinWitness().pleadingFor(target, punisher)) continue;

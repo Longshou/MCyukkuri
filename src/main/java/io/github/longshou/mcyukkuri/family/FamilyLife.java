@@ -2298,7 +2298,7 @@ public final class FamilyLife {
             } else if(deathKin(other)
                     &&!other.life().isSleeping()&&entity.distanceToSqr(other)<100&&other.life().canRecognize(entity)
                     &&(Senses.perceives(other,entity.getEyePosition(),null,Cue.DYING_CRY)!=null || PunishmentReaction.isHuman(source.getEntity())
-                        && source.getEntity() instanceof LivingEntity punisher && PunishmentReaction.sees(other, entity, punisher))) {
+                        && source.getEntity() instanceof LivingEntity punisher && Senses.sawHarm(other, entity, punisher))) {
                 witnesses.add(other);
             }
         for (var other : witnesses) {

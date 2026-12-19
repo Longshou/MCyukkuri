@@ -10,7 +10,6 @@ import io.github.longshou.mcyukkuri.interaction.WheelWaitMath.Role;
 import io.github.longshou.mcyukkuri.interaction.WheelWaitMath.Subject;
 import io.github.longshou.mcyukkuri.life.BehaviorContinuity;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
-import io.github.longshou.mcyukkuri.motor.action.Pin;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
@@ -182,15 +181,8 @@ public final class WheelWait {
         if (phase == Phase.NONE) return null;
         String block = hardBlock();
         if (block != null) return block;
-        if (Pin.predatorHeld(body) != null) return "pinned";
-        if (body.life().wantsFatigueRest()) return "fatigue";
-        if (body.shellRetraction().controlsMovement()) return "shell";
-        if (body.mind().active()) return "mind";
-        if (body.grief().protecting()) return "protect";
-        if (body.predator().active()) return "predator";
-        if (body.fighting() || body.myon().fighting()) return "fight";
-        if (body.agitation().active()) return "agitation";
-        if (body.status().reactions().threat().responding()) return "threat";
+        var control = BehaviorContinuity.control(body);
+        if (control != null) return control.name().toLowerCase(java.util.Locale.ROOT);
         if (rescueDue) return "rescue";
         return null;
     }

@@ -75,6 +75,18 @@ public final class Senses {
         return GlassSight.glassBetween(body, body.getEyePosition(), target) != null ? Sight.Line.GLASS : Sight.Line.HIDDEN;
     }
 
+    /** The one sight test for harm done to a body: the observer sees both the victim and the one who did it (a null actor needs only the victim). */
+    public static boolean sawHarm(YukkuriEntity observer, Entity victim, Entity actor) {
+        return sees(observer, victim) && (actor == null || sees(observer, actor));
+    }
+
+    /** The one perception test for harm done to a body: the observer sees both ends of it, or hears the blow land. A grieving observer is
+     *  taken up by its own loss and perceives nothing of it. */
+    public static boolean perceivedHarm(YukkuriEntity observer, YukkuriEntity victim, Entity actor) {
+        return observer != victim && observer != actor && !observer.grieving()
+                && (sawHarm(observer, victim, actor) || perceives(observer, victim.getEyePosition(), null, Cue.BLOW) != null);
+    }
+
     /** A fixture or water cell seen now. */
     public static boolean sees(YukkuriEntity body, BlockPos fixture, Cue.Need need) {
         return sees(body, Vec3.atCenterOf(fixture), fixture, need);

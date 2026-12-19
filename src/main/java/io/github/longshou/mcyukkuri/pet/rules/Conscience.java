@@ -1004,7 +1004,7 @@ public final class Conscience {
     public void treatedBy(LivingEntity actor, Penance.Verdict verdict, boolean blow) {
         if (!pet.isAlive() || pet.body().dying()) return;
         for (var parent : pet.level().getEntitiesOfClass(YukkuriEntity.class, pet.getBoundingBox().inflate(PARENT_RANGE),
-                e -> e != pet && e.pet().conscience().payingTo(actor) && ProtectivePuff.parentOf(pet, e) && PunishmentReaction.sees(e, pet, actor)))
+                e -> e != pet && e.pet().conscience().payingTo(actor) && ProtectivePuff.parentOf(pet, e) && Senses.sawHarm(e, pet, actor)))
             parent.pet().conscience().judgedViaChild(pet, verdict, blow);
     }
 

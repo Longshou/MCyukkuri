@@ -3,17 +3,24 @@ package io.github.longshou.mcyukkuri.status;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
+import io.github.longshou.mcyukkuri.intent.Chooser;
+import io.github.longshou.mcyukkuri.intent.Desire;
+import io.github.longshou.mcyukkuri.intent.Drive;
+import io.github.longshou.mcyukkuri.intent.DriveGoal;
+import io.github.longshou.mcyukkuri.intent.ExecutorGate;
+import io.github.longshou.mcyukkuri.intent.Tier;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.social.GroupInteractionGoal;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.social.YukkuriPersonality.FearBand;
 import java.util.EnumSet;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.CampfireBlock;
@@ -45,7 +52,7 @@ public final class LearnedFear {
         for (var witness : victim.level().getEntitiesOfClass(YukkuriEntity.class, victim.getBoundingBox().inflate(WITNESS_RANGE),
                 body -> body!=victim && body!=holder && eligible(body) && !body.operations().active()
                         && body.distanceToSqr(victim)<=WITNESS_RANGE*WITNESS_RANGE
-                        && body.hasLineOfSight(victim) && body.hasLineOfSight(holder))) {
+                        && Senses.sawHarm(body, victim, holder))) {
             if (!remember(witness, victim, holder, incident)) continue;
             // The wound or hit has already supplied the startle. Learning whom to fear still matters.
             if (holder instanceof YukkuriEntity peer && witness.mind().sinceWitnessShock() == 0
@@ -57,8 +64,8 @@ public final class LearnedFear {
     static boolean remember(YukkuriEntity witness, YukkuriEntity victim, LivingEntity holder, String incident) {
         var personality = witness.life().personality();
         var before = personality.relation(holder.getUUID());
-        // A recent directed contact already anchors this memory, including another sighting of the same holder.
-        if (before.fear()>0 && victim.level().getGameTime()-before.lastInteraction()<WITNESS_INTERVAL) return false;
+        // Its own hit by the holder, or a lesson from the same holder a moment ago, already anchors this memory.
+        if (!witness.status().reactions().threat().takeLesson(holder.getUUID(), victim.level().getGameTime(), WITNESS_INTERVAL)) return false;
         int gain = 6+Math.round(9*(100-personality.boldness())/100f);
         if (!witness.family().adult()) gain = (gain+1)/2;
         personality.relationshipChanged(holder.getUUID(),0,gain);
@@ -77,8 +84,12 @@ public final class LearnedFear {
         return body.life().nutrition()<HUNGRY;
     }
 
-    public static final class RetreatGoal extends Goal {
+    /** A retreat from a learned fear, a blow from its owner or a remembered fire: an urgent offer of this body's Drive, executed here. */
+    public static final class RetreatGoal extends DriveGoal {
+        /** What it retreats from: a holder (or the owner whose blow sent it home) or a fire. */
+        private record Cause(LivingEntity holder, BlockPos fire, boolean struck) {}
         private final YukkuriEntity body;
+        private Cause found;
         private LivingEntity holder;
         private BlockPos fire;
         private Vec3 stand;
@@ -87,17 +98,20 @@ public final class LearnedFear {
         private boolean toNest;
         /** Sent home by its owner's blow (StruckResponse), not by a learned cue; and arrived, cowering at the doorway. */
         private boolean struck, home;
+        /** How the retreat ended (null while it goes on). */
+        private String outcome;
         private int ticks, replans;
         private long nextScan;
         private BlockPos lastBody, lastDanger;
 
         public RetreatGoal(YukkuriEntity body) {
+            super(body);
             this.body=body;
             setFlags(EnumSet.of(Flag.MOVE,Flag.LOOK));
         }
 
         private boolean available() {
-            return eligible(body) && Reactions.free(body) && !body.isLeashed() && !body.isPanicking()
+            return LearnedFear.eligible(body) && Reactions.free(body) && !body.isLeashed() && !body.isPanicking()
                     && !body.life().hotFloor().active() && !hungerOverrides(body);
         }
 
@@ -106,25 +120,50 @@ public final class LearnedFear {
                     && (SocialDisposition.caringContact(body, peer) || body.status().reactions().threat().seesPeerFlee(peer));
         }
 
-        @Override public boolean canUse() {
-            long now=body.level().getGameTime();
-            if (!available()) return false;
-            var sender=body.status().reactions().threat().takeHomeRequest();
-            if (sender!=null) { holder=sender; struck=true; return true; }
-            if (now<nextScan) return false;
-            nextScan=now+WARNING_TICKS;
-            double best=Double.POSITIVE_INFINITY;
-            for (var source : body.level().getEntitiesOfClass(LivingEntity.class,body.getBoundingBox().inflate(3))) {
-                if(source==body || !source.isAlive() || source instanceof Player player && (player.isSpectator()||player.isInvisible())
-                        || !body.hasLineOfSight(source)) continue;
-                double distance=body.distanceToSqr(source);
-                if (harmlessPeer(source)) continue;
-                double radius=SocialDisposition.learnedRetreatRadius(body.life().personality().relation(source.getUUID()));
-                if(radius>0 && distance<=radius*radius && distance<best&&changed(source.blockPosition())){holder=source;best=distance;}
+        @Override protected boolean eligible() { return available(); }
+
+        @Override protected List<Desire> wants() {
+            var held = body.drive().held();
+            if (held != null && held.executor() == this && stillValid()) return List.of(held.desire());
+            var cause = candidate();
+            return cause == null ? List.of() : List.of(offer(cause));
+        }
+
+        private Desire offer(Cause cause) {
+            Object key = cause.holder() != null ? cause.holder().getUUID() : cause.fire();
+            var danger = cause.holder() != null ? cause.holder().blockPosition() : cause.fire();
+            int fear = cause.holder() == null ? 50 : body.life().personality().fear(cause.holder().getUUID());
+            return Desire.offer("danger", "retreat", key, cause.struck() ? 90 : 50 + fear / 2.0, 0, Tier.URGENT,
+                    () -> java.util.List.of(body.blockPosition(), danger), () -> (cause.struck() ? "struck" : "learned") + " retreat");
+        }
+
+        /** The danger this body would retreat from now; the scan repeats on its own cadence and writes only that memo. */
+        private Cause candidate() {
+            var sender = body.status().reactions().threat().peekHomeRequest();
+            if (sender != null) return new Cause(sender, null, true);
+            long now = body.level().getGameTime();
+            if (now >= nextScan) {
+                nextScan = now + WARNING_TICKS;
+                found = scan();
             }
-            if(holder==null && body.body().remembersBurn())fire=nearbyFire();
-            if(holder==null && fire==null)return false;
-            return true;
+            return found != null && (found.holder() != null ? found.holder().isAlive() && found.holder().level() == body.level()
+                    : burning(found.fire())) ? found : null;
+        }
+
+        private Cause scan() {
+            LivingEntity nearest = null;
+            double best = Double.POSITIVE_INFINITY;
+            for (var source : body.level().getEntitiesOfClass(LivingEntity.class, body.getBoundingBox().inflate(3))) {
+                if (source == body || !source.isAlive() || source instanceof Player player && (player.isSpectator() || player.isInvisible())
+                        || !body.hasLineOfSight(source)) continue;
+                double distance = body.distanceToSqr(source);
+                if (harmlessPeer(source)) continue;
+                double radius = SocialDisposition.learnedRetreatRadius(body.life().personality().relation(source.getUUID()));
+                if (radius > 0 && distance <= radius * radius && distance < best && changed(source.blockPosition())) { nearest = source; best = distance; }
+            }
+            if (nearest != null) return new Cause(nearest, null, false);
+            var burning = body.body().remembersBurn() ? nearbyFire() : null;
+            return burning == null ? null : new Cause(null, burning, false);
         }
 
         private BlockPos nearbyFire() {
@@ -152,31 +191,42 @@ public final class LearnedFear {
             return !body.blockPosition().equals(lastBody)||!danger.equals(lastDanger);
         }
 
-        @Override public void start() {
+        @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) {
+            var cause = candidate();
+            if (cause == null) return false;
+            holder = cause.holder(); fire = cause.fire(); struck = cause.struck();
+            found = null;
+            outcome = null;
             ticks=replans=0;
             lastBody=body.blockPosition();
             lastDanger=holder==null?fire:holder.blockPosition();
             // The blow was its warning: a struck body sets off at once.
-            if (struck) { ticks=WARNING_TICKS-1; return; }
+            if (struck) { body.status().reactions().threat().clearHomeRequest(); ticks=WARNING_TICKS-1; return true; }
             if (holder != null && body.pet().ownedBy(holder.getUUID()))
                 Performances.play(body, "fear.learned_cue_owner", Facts.of("afraid").to(holder));
             else Performances.play(body, "fear.learned_cue", Facts.of("afraid").to(holder));
             GameplayLog.limited(body,"threat","learned_cue",200,"learned retreat cue holder={} fire={}",
                     holder==null?null:holder.getUUID(),fire);
+            return true;
         }
 
-        @Override public boolean canContinueToUse() {
-            return ticks<(toNest?NEST_BUDGET:RETREAT_BUDGET) && available()
+        @Override public boolean stillValid() {
+            return ticks<(toNest?NEST_BUDGET:RETREAT_BUDGET)
                     && (toNest||struck ? holder.isAlive()&&holder.level()==body.level()
                     : holder!=null ? holder.isAlive()&&holder.level()==body.level()&&body.distanceToSqr(holder)<64&&waryOf(body,holder)
                                        && !harmlessPeer(holder)
                                      : fire!=null&&body.body().remembersBurn()&&burning(fire));
         }
 
-        @Override public boolean requiresUpdateEveryTick() { return true; }
+        @Override public ExecutorGate.Step advance() {
+            if (ticks >= (toNest ? NEST_BUDGET : RETREAT_BUDGET)) return ExecutorGate.Step.DONE;
+            step();
+            if (home) return ticks >= NEST_BUDGET ? ExecutorGate.Step.DONE : ExecutorGate.Step.RUNNING;
+            if (outcome == null) return ticks >= (toNest ? NEST_BUDGET : RETREAT_BUDGET) ? ExecutorGate.Step.DONE : ExecutorGate.Step.RUNNING;
+            return outcome.equals("blocked") || outcome.equals("no_route") ? ExecutorGate.Step.FAILED : ExecutorGate.Step.DONE;
+        }
 
-        @Override public void tick() {
-            if (ticks >= (toNest ? NEST_BUDGET : RETREAT_BUDGET)) return;
+        private void step() {
             var danger=holder==null?Vec3.atCenterOf(fire):holder.position();
             if(++ticks<=WARNING_TICKS){
                 body.getLookControl().setLookAt(danger.x,danger.y,danger.z);
@@ -229,6 +279,7 @@ public final class LearnedFear {
                         cause(),outcome,holder==null?null:holder.getUUID(),fire,stand,body.position().distanceTo(danger));
             }
             ticks=NEST_BUDGET;
+            this.outcome=outcome;
             if(outcome.equals("nest")){
                 home=true;
                 ticks=NEST_BUDGET-SETTLE;
@@ -237,9 +288,10 @@ public final class LearnedFear {
             }
         }
 
-        @Override public void stop() {
+        @Override public void end(String reason) {
             SurfaceApproach.halt(body);
             toNest=struck=home=false;
+            outcome=null;found=null;
             holder=null;fire=null;stand=null;route=null;
             nextScan=body.level().getGameTime()+WITNESS_INTERVAL;
         }

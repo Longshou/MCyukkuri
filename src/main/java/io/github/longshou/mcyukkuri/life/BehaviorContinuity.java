@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.life;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.motor.action.Pin;
 import java.util.UUID;
 
 /** Immediate reasons to release a short action; ordinary choices wait for its existing completion point. */
@@ -14,6 +15,26 @@ public final class BehaviorContinuity {
     /** Real danger or physical incapacitation, excluding ordinary command-played performance clips (such as a badge bow). */
     public static boolean danger(YukkuriEntity entity) {
         return entity.isPanicking() || entity.operations().controlling() || hazard(entity, null);
+    }
+
+    /** Why the body is under compulsory control right now; its own reflex slot holds the body until this reason ends. */
+    public enum Control { PINNED, FATIGUE, SHELL, MIND, PROTECT, PREDATOR, FIGHT, AGITATION, THREAT }
+
+    /**
+     * The one compulsory-control reason, or null while the body is free to answer something else. A slot that waits for a want of
+     * its own (the wheel wait) reads this to release the body, instead of keeping a list of reflexes beside the selector.
+     */
+    public static Control control(YukkuriEntity entity) {
+        if (Pin.predatorHeld(entity) != null) return Control.PINNED;
+        if (entity.life().wantsFatigueRest()) return Control.FATIGUE;
+        if (entity.shellRetraction().controlsMovement()) return Control.SHELL;
+        if (entity.mind().active()) return Control.MIND;
+        if (entity.grief().protecting()) return Control.PROTECT;
+        if (entity.predator().active()) return Control.PREDATOR;
+        if (entity.fighting() || entity.myon().fighting()) return Control.FIGHT;
+        if (entity.agitation().active()) return Control.AGITATION;
+        if (entity.status().reactions().threat().responding()) return Control.THREAT;
+        return null;
     }
 
     /**
