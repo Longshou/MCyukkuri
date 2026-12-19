@@ -60,6 +60,8 @@ final class YukkuriDamage {
         if(!Float.isFinite(amount)||amount<=0)return HurtResult.REJECTED;
         // A melee swing at a stiff body is chiselling (InteractionDispatch#chisel); only a sweep of another target reaches here, and the shell takes nothing from it.
         if(owner.coldStiff()&&source.is(DamageTypes.PLAYER_ATTACK)&&source.getDirectEntity() instanceof Player)return HurtResult.REJECTED;
+        // A body kept still for the scene start cannot step off a hot block, so the floor does not burn it until the hold ends.
+        if(source.is(DamageTypes.HOT_FLOOR)&&owner.getTags().contains(SceneHold.TAG))return HurtResult.REJECTED;
         exhaustionDamageDepth++;
         Transaction previous=current;
         try {
