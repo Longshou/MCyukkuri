@@ -1548,8 +1548,8 @@ public final class FamilyLife {
         if(emergencyForaging())return List.of();
         if(heard!=null&&heardBeckon(heard))return List.of(familyOffer("answer_call",74,"beckon"));
         if(subadult() && feeding.canCare())return List.of(familyOffer("child_feed",70,"sibling_feed"));
-        if(absence().canStart())return List.of(familyOffer("absence",55,"kin_overdue"));
-        if(ordinaryLandFree(entity) && watch.canStart())return List.of(familyOffer("watch_home",50,"watch_home"));
+        if(absence().canStart())return List.of(familyOffer("absence",78,"kin_overdue"));
+        if(ordinaryLandFree(entity) && watch.canStart())return List.of(familyOffer("watch_home",72,"watch_home"));
         if(seekingFamilyHelp() && !familyTravelling() && closestParent()==null && closestFamilyHelp()!=null)
             return List.of(familyOffer("seek_help",48,"seek_help"));
         if(exploring()&&!familyTravelling()&&!entity.life().hasUrgentNeed())return List.of();
@@ -1585,13 +1585,13 @@ public final class FamilyLife {
         // Finish collecting and depositing the real load before routine care can send the parent home again.
         if(entity.forageTrip()!=null&&entity.forageTrip().outing())return List.of();
         if(feeding.canFirstMealCare())return List.of(familyOffer("first_meal",88,"first_meal"));
-        if(ordinaryLandFree(entity) && searchDue())return List.of(familyOffer("land_search",65,"land_search"));
+        if(ordinaryLandFree(entity) && searchDue())return List.of(familyOffer("land_search",80,"land_search"));
         if(feeding.canCare())return List.of(familyOffer("feed_child",68,"feed_child"));
         if(ordinaryLandFree(entity)) {
             // A caring parent glances at its young: one that drifts to the band edge is called back before it is lost.
             if(tether.canWatch())return List.of(familyOffer("watch_child",50,"watch_child"));
-            if(absence().canStart())return List.of(familyOffer("absence",55,"kin_overdue"));
-            if(watch.canStart())return List.of(familyOffer("watch_home",50,"watch_home"));
+            if(absence().canStart())return List.of(familyOffer("absence",78,"kin_overdue"));
+            if(watch.canStart())return List.of(familyOffer("watch_home",72,"watch_home"));
         } else if(!entity.profile().landSettler() && !entity.predator().rearing()) {
             var child=level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(10),other->!other.family().adult()
                     &&other.childhood().shouldStayWithParents()&&Bonds.parentOf(entity,other)&&entity.life().canRecognize(other))
