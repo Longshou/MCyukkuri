@@ -24,6 +24,7 @@ class ExecutorGateTest {
         boolean busy = false;
         boolean canCommit = true;
         boolean acceptBegin = true;
+        boolean refusesWhenDeclined = false;
         boolean active = false;
         ExecutorGate.Step nextStep = ExecutorGate.Step.RUNNING;
         ExecutorGate<Stub> gate;
@@ -33,6 +34,8 @@ class ExecutorGateTest {
         void attach(ExecutorGate.Port<Stub> port) { gate = new ExecutorGate<>(this, () -> port, this); }
 
         @Override public boolean canCommit() { return canCommit; }
+
+        @Override public boolean refusesWhenDeclined() { return refusesWhenDeclined; }
 
         @Override public boolean begin(Chooser.Offer<Stub> offer) {
             log.add("begin:" + offer.key());
@@ -280,6 +283,35 @@ class ExecutorGateTest {
         world[0] = "spotC";
         clock.set(130);
         assertTrue(kind.gate.canUse(true));
+    }
+
+    @Test
+    void declinedBeginIsRefusedAndReopensOnChangedFacts() {
+        var clock = new AtomicLong(100);
+        var motorBusy = new AtomicBoolean(false);
+        var world = new String[]{"spotA"};
+        var life = new Stub("life");
+        life.refusesWhenDeclined = true;
+        life.acceptBegin = false;
+        var chooser = new Chooser<Stub>(s -> List.of(offer("life", "drink", null, 50, Tier.ORDINARY, () -> world[0])),
+                (d, id) -> 1.0, s -> s.commitment, s -> s.valid, s -> s.busy, null);
+        chooser.bind(List.of(life));
+        life.attach(port(chooser, clock, motorBusy));
+
+        assertTrue(life.gate.canUse(true));
+        life.gate.start();
+        life.gate.tick(true);
+        // begin returned false: nothing committed, and the want is refused on the facts it was declined on.
+        assertFalse(life.gate.committed());
+        assertNull(chooser.held());
+        assertTrue(chooser.refusals().refused(new DriveMath.Key("life", "drink", null), "spotA"));
+
+        // Unchanged facts keep it refused; changed facts reopen it for the next evaluation.
+        clock.set(120);
+        assertFalse(life.gate.canUse(true));
+        world[0] = "spotB";
+        clock.set(130);
+        assertTrue(life.gate.canUse(true));
     }
 
     @Test
