@@ -568,8 +568,8 @@ public final class HomeClaim {
         if (!y.getNavigation().isDone() && y.tickCount%40!=0) return;
         var site = Vec3.atBottomCenterOf(c.site.pos());
         var anchor = Vec3.atBottomCenterOf(c.retreat.pos());
-        var actor = y.status().reactions().threat().source();
-        var danger = actor == null ? site.subtract(anchor.subtract(site).normalize()) : actor.position();
+        var actor = y.status().reactions().threat().evidence();
+        var danger = actor == null ? site.subtract(anchor.subtract(site).normalize()) : actor.at();
         y.status().reactions().threat().flight().retreatToward(danger, anchor);
     }
 

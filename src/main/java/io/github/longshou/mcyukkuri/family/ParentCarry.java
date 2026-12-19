@@ -45,6 +45,7 @@ import io.github.longshou.mcyukkuri.motor.surface.SurfaceHost;
 import io.github.longshou.mcyukkuri.motor.surface.HostMove;
 import io.github.longshou.mcyukkuri.motor.surface.SeatTarget;
 import io.github.longshou.mcyukkuri.perception.Senses;
+import io.github.longshou.mcyukkuri.perception.ThreatEvidence.Fix;
 import io.github.longshou.mcyukkuri.predator.PreyEyes;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.ThreatReaction;
@@ -263,12 +264,11 @@ public final class ParentCarry {
     private Leg leg;
     private long armedAt;
     private int trips;
-    private LivingEntity danger;
+    /** The danger the bound flight flees: read back from the body's threat evidence while it still holds it ({@link #danger}). */
+    private UUID dangerId;
     /** The place a flight with no nest runs the young to (chosen once when she runs; null before), whether this flight had no nest to run
      *  to, whether the refuge is cover, the tick she lay low there and since when the danger is out of her senses (0 while she senses it). */
     private Vec3 refuge;
-    /** Where she last perceived the danger of the bound flight (set when she decides, kept while she senses it). */
-    private Vec3 watchAt;
     /** The danger she last lay low from until it left her senses, or that outlasted her patience twice: she leaves the place for it. */
     private UUID lostDanger;
     /** The danger whose presence ran out her patience in the hide last time (the first time she only moves deeper). */
@@ -1700,7 +1700,7 @@ public final class ParentCarry {
      * A real threat binds the stretch from here to "set down inside the nest" into one performance this carry owns ({@link #flightGoal});
      * rain, flood and relocation only gather inside their own goal ({@link #tickFlight}).
      */
-    public void startFlight(String cause, LivingEntity threat) {
+    public void startFlight(String cause, Fix threat) {
         if (leg != null || !carrier.family().adult() || !FamilyLife.ordinaryLandFree(carrier) || carrier.isOnFire()) return;
         boolean aboard = !ours().isEmpty() || lifting != null && carrier.motor().owner() == owner && carrier.motor().current() instanceof Grab;
         if (aboard) {
@@ -1711,7 +1711,7 @@ public final class ParentCarry {
             purpose = Purpose.PROTECT;
         }
         long now = carrier.level().getGameTime();
-        var who = threat == null ? null : threat.getUUID();
+        var who = threat == null ? null : threat.id();
         if (Objects.equals(who, decidedFor) && now - decidedAt < DECISION_MEMORY) return;
         if (flightYoung().isEmpty() && leftBehind().isEmpty()) {
             if (!ours().isEmpty() && threat != null) bind(threat, Leg.RUN, cause, 1);
@@ -1721,7 +1721,7 @@ public final class ParentCarry {
     }
 
     /** The choice itself: patience from (boldness + attachment) / 2 against the fear of this threat; a negative margin is flight alone. */
-    private void decide(String cause, LivingEntity threat, UUID who, long now, int trip) {
+    private void decide(String cause, Fix threat, UUID who, long now, int trip) {
         var personality = carrier.life().personality();
         int resolve = (personality.boldness() + personality.attachment()) / 2;
         int fear = threat == null ? 0 : personality.fear(who);
@@ -1744,10 +1744,10 @@ public final class ParentCarry {
     }
 
     /** Arms the bound flight: from here the carry's own goal holds the body until its young are set down or a real break ends it. */
-    private void bind(LivingEntity threat, Leg first, String cause, int trip) {
+    private void bind(Fix threat, Leg first, String cause, int trip) {
         leg = first;
         armedAt = carrier.level().getGameTime();
-        danger = threat;
+        dangerId = threat.id();
         trips = trip;
         setLogged = false;
         walkTo = null;
@@ -1756,23 +1756,23 @@ public final class ParentCarry {
         homeless = false;
         refugeCover = false;
         openLegs = 0;
-        watchAt = threat.position();
-        GameplayLog.event(carrier, "family", "carry flight bound cause={} leg={} trip={} aboard={} danger={}", cause, first, trip, ours().size(), threat.getUUID());
+        GameplayLog.event(carrier, "family", "carry flight bound cause={} leg={} trip={} aboard={} danger={}", cause, first, trip, ours().size(), threat.id());
     }
 
     /** Ticks until {@code threat} reaches {@link #IMMEDIATE_DANGER} at its current closing speed, or {@link Long#MAX_VALUE} if not closing. */
-    private long closingTicks(LivingEntity threat) {
-        if (threat == null) return Long.MAX_VALUE;
-        double dx = carrier.getX() - threat.getX(), dz = carrier.getZ() - threat.getZ();
+    private long closingTicks(Fix threat) {
+        // Only a danger she sees now can be seen closing; one out of sight closes nothing she knows of.
+        if (threat == null || !threat.perceived()) return Long.MAX_VALUE;
+        double dx = carrier.getX() - threat.at().x, dz = carrier.getZ() - threat.at().z;
         double distance = Math.hypot(dx, dz);
-        var motion = threat.getDeltaMovement();
+        var motion = threat.live().getDeltaMovement();
         double closing = distance < 1e-6 ? 0 : (motion.x * dx + motion.z * dz) / distance;
         if (closing <= 1e-3) return Long.MAX_VALUE;
         return (long) Math.max(0, (distance - IMMEDIATE_DANGER) / closing);
     }
 
     /** How long this parent keeps starting new children: bold and attached parents longer, never past the threat's arrival. */
-    private long flightPatience(int margin, LivingEntity threat) {
+    private long flightPatience(int margin, Fix threat) {
         long cap = threat == null ? SHELTER_GATHER_TICKS : FLIGHT_MAX;
         long patience = Math.min(cap, FLIGHT_BASE + (long) FLIGHT_PER_MARGIN * margin);
         return Math.min(patience, closingTicks(threat));
@@ -1796,7 +1796,7 @@ public final class ParentCarry {
      * bounded by the threat's closing time; the parent's patience only decides whether another child is started. A parent that leaves
      * a child behind in danger plays the look-back beat first.
      */
-    public boolean tickFlight(LivingEntity threat) {
+    public boolean tickFlight(Fix threat) {
         if (flightUntil == 0) return false;
         if (callUntil != 0) return tickLookBack(threat);
         var level = (ServerLevel) carrier.level();
@@ -1873,7 +1873,7 @@ public final class ParentCarry {
     }
 
     /** The gathering is over with young still on their own feet: in real danger the parent looks back and calls, then flees. */
-    private boolean leaveBehind(LivingEntity threat) {
+    private boolean leaveBehind(Fix threat) {
         cancelUnmountedGrab();
         flightTarget = null;
         reachFacing = false;
@@ -1900,7 +1900,7 @@ public final class ParentCarry {
         return tickLookBack(threat);
     }
 
-    private boolean tickLookBack(LivingEntity threat) {
+    private boolean tickLookBack(Fix threat) {
         var walkers = leftBehind();
         if (carrier.level().getGameTime() >= callUntil || walkers.isEmpty() || tooClose(threat)) { closeGather(); return false; }
         SurfaceApproach.halt(carrier);
@@ -1986,14 +1986,15 @@ public final class ParentCarry {
         return null;
     }
 
-    private LivingEntity danger() { return danger != null && danger.isAlive() && danger.level() == carrier.level() ? danger : null; }
+    /** The bound flight's danger as this body's own evidence holds it (perceived, or the point it was last perceived at), or null. */
+    private Fix danger() {
+        var fix = carrier.status().reactions().threat().evidence();
+        return fix != null && fix.id().equals(dangerId) ? fix : null;
+    }
 
     private void tickBound() {
         String why = breakReason();
         if (why != null) { breakOff(why); return; }
-        // Where she last perceived the danger: lying low she keeps her eyes there (her memory, not where it is now).
-        var sensed = carrier.status().reactions().threat().source();
-        if (sensed != null) watchAt = sensed.position();
         if (leg == Leg.GATHER) {
             if (tickFlight(danger())) return;
             leg = Leg.RUN;
@@ -2044,17 +2045,17 @@ public final class ParentCarry {
         return true;
     }
 
-    private boolean planRefuge(LivingEntity threat, boolean extended) {
+    private boolean planRefuge(Fix threat, boolean extended) {
         var flight = carrier.status().reactions().threat().flight();
         // Slipping away from a hunter she sees asleep, from one that came back to where she hid, or from one that has outlasted her
         // patience twice, she goes far (the open-ground run, on while she still senses it), not a step deeper.
-        boolean leave = threat != null && (seenAsleep(threat) || threat.getUUID().equals(lostDanger));
-        var stand = threat == null || leave ? null : flight.coverStand(threat.position(), REFUGE_REACH);
+        boolean leave = threat != null && (seenAsleep(threat) || threat.id().equals(lostDanger));
+        var stand = threat == null || leave ? null : flight.coverStand(threat.at(), REFUGE_REACH);
         refugeCover = stand != null;
-        if (stand == null && threat != null) stand = flight.destination(threat.position(), REFUGE_REACH);
+        if (stand == null && threat != null) stand = flight.destination(threat.at(), REFUGE_REACH);
         if (stand == null) {
             giveUp = "no_refuge";
-            GameplayLog.event(carrier, "family", "carry flight refuge none danger={}", threat == null ? null : threat.getUUID());
+            GameplayLog.event(carrier, "family", "carry flight refuge none danger={}", threat == null ? null : threat.id());
             leg = Leg.SET;
             setLogged = false;
             return false;
@@ -2062,7 +2063,7 @@ public final class ParentCarry {
         refuge = stand;
         GameplayLog.event(carrier, "family", "carry flight refuge kind={} leg={} stand={} distance={} danger={} aboard={}",
                 refugeCover ? "cover" : "away", extended ? openLegs : 0, GameplayLog.at(stand),
-                String.format(Locale.ROOT, "%.1f", carrier.position().distanceTo(stand)), threat.getUUID(), ours().size());
+                String.format(Locale.ROOT, "%.1f", carrier.position().distanceTo(stand)), threat.id(), ours().size());
         return true;
     }
 
@@ -2077,8 +2078,8 @@ public final class ParentCarry {
         GameplayLog.event(carrier, "family", "carry refuge walk blocked stand={} reason={} detail={}", GameplayLog.at(refuge), blocked.reason(), blocked.detail());
     }
 
-    /** Whether a danger is in her own senses now: seen, heard, or only just out of sight ({@code ThreatReaction#source}). */
-    private boolean senses() { return carrier.status().reactions().threat().source() != null; }
+    /** Whether a danger is in her own senses now: seen, heard, or only just out of sight ({@code ThreatReaction#evidence}). */
+    private boolean senses() { return carrier.status().reactions().threat().aware(); }
 
     /**
      * Set down at a refuge that is no nest she lies low and still beside the young, and they keep still with her ({@link #hidingWith}),
@@ -2091,7 +2092,7 @@ public final class ParentCarry {
     private void tickHide() {
         long now = carrier.level().getGameTime();
         var threat = danger();
-        var sensed = carrier.status().reactions().threat().source();
+        var sensed = carrier.status().reactions().threat().evidence();
         if (sensed != null) hideLostSince = 0;
         else if (hideLostSince == 0) hideLostSince = now;
         boolean gone = threat == null || hideLostSince != 0 && now - hideLostSince > ThreatReaction.GONE_AFTER;
@@ -2107,19 +2108,18 @@ public final class ParentCarry {
             // Whatever comes next is a new look at the danger: one that left her senses and comes back is met with a fresh choice too.
             decidedAt = Long.MIN_VALUE / 2;
             // A danger that left her senses, or that outlasts her patience a second time, is one she leaves the place for.
-            UUID who = threat == null ? null : threat.getUUID();
+            UUID who = threat == null ? null : threat.id();
             lostDanger = gone || stirs && who != null && who.equals(outlasted) ? who : null;
             outlasted = stirs ? who : null;
             end(gone ? "danger_gone" : found ? "found" : "hid_out");
             // Out of patience with the danger still in her senses, she chooses again at once by her numbers (the young she would lift
             // stay braced for her): carry them on (deeper, or away from a dozing hunter), or, with an awake one upon them, the
             // look-back call and flight. No tick in which they are free to bolt before her next step.
-            if (stirs) decide("hid_out", threat, threat.getUUID(), now, 1);
+            if (stirs) decide("hid_out", threat, threat.id(), now, 1);
             return;
         }
         SurfaceApproach.halt(carrier);
-        if (sensed != null) carrier.getLookControl().setLookAt(sensed, 30, 30);
-        else carrier.getLookControl().setLookAt(watchAt.x, watchAt.y + 1, watchAt.z, 30, 30);
+        carrier.getLookControl().setLookAt(threat.at().x, threat.at().y + 1, threat.at().z, 30, 30);
         if (!hidePlayed) {
             hidePlayed = true;
             if (hidingInCover()) {
@@ -2197,12 +2197,12 @@ public final class ParentCarry {
             for (var kid : hiddenYoung) kid.setPanicTicks(0);
             long covered = hiddenYoung.stream().filter(kid -> PreyEyes.hides(carrier.level().getBlockState(kid.blockPosition()), kid)).count();
             GameplayLog.event(carrier, "family", "carry flight hide begun kind={} at={} danger={} reason={} young={} young_covered={}",
-                    refugeCover ? "cover" : "open", GameplayLog.at(carrier.position()), threat.getUUID(), how, hiddenYoung.size(), covered);
+                    refugeCover ? "cover" : "open", GameplayLog.at(carrier.position()), threat.id(), how, hiddenYoung.size(), covered);
             return;
         }
         end(how);
         if (trip <= MAX_TRIPS && threat != null && !fetchableOnSecondTrip().isEmpty() && !tooClose(threat))
-            decide("second_trip", threat, threat.getUUID(), carrier.level().getGameTime(), trip);
+            decide("second_trip", threat, threat.id(), carrier.level().getGameTime(), trip);
     }
 
     /** The young a second trip goes for: those the ordinary retrieval would fetch too (more than four blocks from home), not one at the nest's rim. */
@@ -2221,7 +2221,7 @@ public final class ParentCarry {
         GameplayLog.event(carrier, "family", "carry flight bound end reason={} leg={} trips={} aboard={}", why, leg, trips, ours().size());
         closeGather();
         leg = null;
-        danger = null;
+        dangerId = null;
         refuge = null;
         homeless = false;
         refugeCover = false;
@@ -2239,13 +2239,13 @@ public final class ParentCarry {
     }
 
     /** The danger is upon her: within {@link #IMMEDIATE_DANGER}, and not a hunter she sees asleep (a dozing one is near, not upon her). */
-    private boolean tooClose(LivingEntity threat) {
-        return threat != null && carrier.distanceToSqr(threat) < IMMEDIATE_DANGER * IMMEDIATE_DANGER && !seenAsleep(threat);
+    private boolean tooClose(Fix threat) {
+        return threat != null && carrier.position().distanceToSqr(threat.at()) < IMMEDIATE_DANGER * IMMEDIATE_DANGER && !seenAsleep(threat);
     }
 
     /** She sees the danger lying asleep: what she perceives of a dozing hunter lowers the threat she feels from it. */
-    private boolean seenAsleep(LivingEntity threat) {
-        return threat instanceof YukkuriEntity hunter && hunter.life().isSleeping() && Senses.sees(carrier, hunter);
+    private boolean seenAsleep(Fix threat) {
+        return threat.live() instanceof YukkuriEntity hunter && hunter.life().isSleeping() && Senses.sees(carrier, hunter);
     }
 
     /** Young at hand to be gathered. */
@@ -2262,19 +2262,19 @@ public final class ParentCarry {
     }
 
     /** A walking child can follow a recognised parent moving clear of the same threat. */
-    public static YukkuriEntity flightEscort(YukkuriEntity child, LivingEntity threat) {
+    public static YukkuriEntity flightEscort(YukkuriEntity child, Fix threat) {
         if (!dependentYoung(child)) return null;
         var level = (ServerLevel) child.level();
         return level.getEntitiesOfClass(YukkuriEntity.class, child.getBoundingBox().inflate(12),
-                parent -> parent != threat && parent.isAlive() && parent.family().careParentOf(child) && child.life().canRecognize(parent)
-                        && (threat == null || parent.distanceToSqr(threat) > child.distanceToSqr(threat)))
+                parent -> (threat == null || !parent.getUUID().equals(threat.id())) && parent.isAlive() && parent.family().careParentOf(child) && child.life().canRecognize(parent)
+                        && (threat == null || parent.position().distanceToSqr(threat.at()) > child.position().distanceToSqr(threat.at())))
                 .stream().min(Comparator.comparingDouble(child::distanceToSqr)).orElse(null);
     }
 
-    public boolean shelteredFrom(LivingEntity threat) {
+    public boolean shelteredFrom(Fix threat) {
         if (purpose != Purpose.PROTECT || !carrying()) return false;
         var home = destination(carried());
-        return atHome(home) && (threat == null || Vec3.atBottomCenterOf(home).distanceToSqr(threat.position()) > 25);
+        return atHome(home) && (threat == null || Vec3.atBottomCenterOf(home).distanceToSqr(threat.at()) > 25);
     }
 
     public void reachedCover() {
@@ -2440,8 +2440,7 @@ public final class ParentCarry {
         if (child.life().nutrition() < 30 && carrier.family().feeding().hasCarriedOpportunity(child)) return "feeding";
         if (purpose == Purpose.RETRIEVE && atHome(destination(child))) return "arrived_home";
         if (purpose == Purpose.RETRIEVE && failedDestination(child)) return "home_unreachable";
-        if (purpose == Purpose.PROTECT && (leg == Leg.SET || shelteredFrom(carrier.isPanicking() ? carrier.getLastHurtByMob()
-                : carrier.status().reactions().threat().source()))) return "reached_nest";
+        if (purpose == Purpose.PROTECT && (leg == Leg.SET || shelteredFrom(carrier.status().reactions().threat().evidence()))) return "reached_nest";
         if (purpose == Purpose.NEST_RIM) return "nest_rim_to_cushion";
         return null;
     }

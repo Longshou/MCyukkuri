@@ -800,7 +800,7 @@ public final class PresentationArbiter {
                 return;
             }
             boolean shell = e.shellRetraction().active();
-            if (!shell && !e.isInWaterOrBubble() && e.status().reactions().threat().flight().cornered(e.getLastHurtByMob())) {
+            if (!shell && !e.isInWaterOrBubble() && e.status().reactions().threat().cornered(e.getLastHurtByMob())) {
                 state.behavior(Behaviors.THREAT_HIDE);
                 state.animation(EcologyPresentation.action(Behaviors.THREAT_HIDE));
                 state.expression(StateOverrides.face("panic.cornered"));

@@ -475,7 +475,7 @@ public final class BodyLife {
         lastWitness=now;
         for(var witness:level.getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(8),other->other!=entity&&other!=attacker&&other.isAlive()
                 &&!other.life().isSleeping()&&other.distanceToSqr(entity)<=64
-                &&Senses.sees(other,entity))){
+                &&Senses.sawHarm(other,entity,attacker))){
             if (attacker instanceof YukkuriEntity peer && GlassSight.sees(witness, peer)
                     && GroupInteractionGoal.casualWitness(witness, entity, peer)) {
                 GroupInteractionGoal.noticeScuffle(witness, peer, EmotionEvent.WITNESSED_WOUND);

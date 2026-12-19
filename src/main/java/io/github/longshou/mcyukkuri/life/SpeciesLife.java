@@ -399,8 +399,7 @@ public final class SpeciesLife {
     }
 
     private void greetPredator() {
-        var source = entity.status().reactions().threat().source();
-        if (!(source instanceof YukkuriEntity predator)) return;
+        if (!(entity.status().reactions().threat().perceived() instanceof YukkuriEntity predator)) return;
         String event = SpeechAddress.predator(predator.getVariant().dialogueSpecies());
         if (event != null && fresh(predator.getUUID())) address(predator, event);
     }

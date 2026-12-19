@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.status;
 
+import io.github.longshou.mcyukkuri.perception.ThreatEvidence;
 import io.github.longshou.mcyukkuri.body.BodyHit;
 import io.github.longshou.mcyukkuri.dialogue.NativeDialogue;
 import io.github.longshou.mcyukkuri.dialogue.ReactionSpeech;
@@ -62,7 +63,11 @@ final class StruckResponse implements MotorOwner {
         if (body.grief().protecting()) return "protecting";
         if (body.shellRetraction().available()) return "shell";
         return (body.status().reactions().threat().airEscape(danger)
-                ? body.predator().hasAirExit() : body.status().reactions().threat().flight().hasExit(danger)) ? null : "no_route";
+                ? body.predator().hasAirExit() : body.status().reactions().threat().flight().hasExit(contact(danger))) ? null : "no_route";
+    }
+
+    private ThreatEvidence.Fix contact(LivingEntity danger) {
+        return body.status().reactions().threat().contact(danger);
     }
 
     private boolean exitOpen(LivingEntity danger) { return exitBlock(danger) == null; }
@@ -188,7 +193,7 @@ final class StruckResponse implements MotorOwner {
         actor = danger;
         stance = StruckStance.LEAD_AWAY;
         mouth = door;
-        body.status().reactions().threat().flight().shield(danger, door);
+        body.status().reactions().threat().flight().shield(danger.getUUID(), door);
         start = body.level().getGameTime();
         until = start + HomeTactic.leadTicks(t);
         nextTaunt = start;
@@ -222,7 +227,7 @@ final class StruckResponse implements MotorOwner {
             long speechAt = body.nextSpeech(NativeDialogue.priority(line));
             if (body.hasDelayedLine() || speechAt > now) {
                 nextTaunt = Math.max(now + 4, speechAt);
-                threat.flight().lead(actor, mouth);
+                threat.flight().lead(threat.contact(actor), mouth);
                 return true;
             }
             var target = actor;
@@ -240,10 +245,10 @@ final class StruckResponse implements MotorOwner {
                 tauntPauseUntil = now + clip;
             } else {
                 // Predator is already inside tauntGap (or the taunt beat was deferred): keep drawing it away rather than halting into its jaws.
-                threat.flight().lead(actor, mouth);
+                threat.flight().lead(threat.contact(actor), mouth);
             }
             nextTaunt = shown ? now + clip * 2L : now + 10;
-        } else if (now >= tauntPauseUntil) threat.flight().lead(actor, mouth);
+        } else if (now >= tauntPauseUntil) threat.flight().lead(threat.contact(actor), mouth);
         return true;
     }
 
@@ -356,7 +361,7 @@ final class StruckResponse implements MotorOwner {
     YukkuriAction action() {
         if (stance == StruckStance.LEAD_AWAY) {
             if (body.level().getGameTime() < tauntPauseUntil) return YukkuriAction.PUFF_TEARY;
-            return body.status().reactions().threat().flight().cornered(actor) ? YukkuriAction.TREMBLE : YukkuriAction.RUN;
+            return body.status().reactions().threat().cornered(actor) ? YukkuriAction.TREMBLE : YukkuriAction.RUN;
         }
         return stance == StruckStance.FREEZE && body.level().getGameTime() - start >= YukkuriAction.BRACE.durationTicks()
                 ? YukkuriAction.TREMBLE : body.reactionAction();

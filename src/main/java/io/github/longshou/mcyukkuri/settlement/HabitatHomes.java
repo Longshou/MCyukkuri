@@ -156,7 +156,7 @@ final class HabitatHomes {
         if(den!=null&&body.tickCount%20==0) {
             int patience=shortagePatience();
             shortFoodTicks=body.life().nutrition()<40&&den.food()==0?Math.min(patience,shortFoodTicks+20):0;
-            if(body.status().reactions().threat().source() instanceof YukkuriEntity predator
+            if(body.status().reactions().threat().perceived() instanceof YukkuriEntity predator
                     && predator.profile().dangerToYukkuri()
                     && predator.distanceToSqr(Vec3.atBottomCenterOf(den.entrance()))<16
                     && (predator.predator().pursuing(body)||den.contains(predator.blockPosition())))denFound=true;

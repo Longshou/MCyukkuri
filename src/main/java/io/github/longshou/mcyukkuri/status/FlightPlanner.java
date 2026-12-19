@@ -6,6 +6,7 @@ import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.TravelRange;
 import io.github.longshou.mcyukkuri.motor.geom.FlightCourse;
+import io.github.longshou.mcyukkuri.perception.ThreatEvidence.Fix;
 import io.github.longshou.mcyukkuri.predator.PreyEyes;
 import io.github.longshou.mcyukkuri.settlement.DenBarrier;
 import io.github.longshou.mcyukkuri.social.OwnerFear;
@@ -13,6 +14,7 @@ import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.motor.geom.FlightCourse.Direction;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
@@ -34,12 +36,12 @@ public final class FlightPlanner {
     private final YukkuriEntity body;
     private final FailedRetreat<Vec3> failed = new FailedRetreat<>();
     private float failedWidth, failedHeight;
-    private LivingEntity source;
+    private UUID source;
     private Direction heading;
     private long plannedAt = Long.MIN_VALUE / 2;
     private Path route;
     private Vec3 checkedDanger, shielded;
-    private LivingEntity shieldedFrom;
+    private UUID shieldedFrom;
     /** A body the flight keeps clear of where it is now (the young a parent drew the danger off), instead of a fixed spot. */
     private Entity shieldedBody;
 
@@ -211,29 +213,29 @@ public final class FlightPlanner {
         plannedAt = body.level().getGameTime();
         var direction = FlightCourse.awayUnit(anchor.x, anchor.z, body.getX(), body.getZ(), Math.toRadians(body.getYRot()));
         var path = fan(danger, Math.min(9, distance), direction, null, null);
-        if (path == null || !SurfaceApproach.startRetreat(body, path, 1)) { noExit(danger, anchor); return; }
+        if (path == null || !SurfaceApproach.startRetreat(body, path, 1)) { noExit(null, danger, anchor); return; }
         route = body.getNavigation().getPath();
     }
 
-    private Path refuge(LivingEntity danger) {
-        if (shieldsHomeFrom(danger)) return null;
+    private Path refuge(Fix danger) {
+        if (shieldsHomeFrom(danger.id())) return null;
         var parent = ParentCarry.flightEscort(body, danger);
         if (parent != null) {
-            var path = routeTo(parent.position(), danger.position());
+            var path = routeTo(parent.position(), danger.at());
             if (path != null) return path;
         }
         var keeper = keeper(danger);
         if (keeper != null) {
-            var path = routeTo(keeper.position(), danger.position());
+            var path = routeTo(keeper.position(), danger.at());
             if (path != null) return path;
         }
-        return routeTo(refugeStand(), danger.position());
+        return routeTo(refugeStand(), danger.at());
     }
 
-    private LivingEntity keeper(LivingEntity danger) {
+    private LivingEntity keeper(Fix danger) {
         var owner = body.pet().owner();
         return owner != null && ((ServerLevel) body.level()).getEntity(owner) instanceof LivingEntity keeper
-                && keeper.isAlive() && !keeper.isSpectator() && keeper.distanceToSqr(body) <= 256 && keeper.distanceToSqr(danger) > 36
+                && keeper.isAlive() && !keeper.isSpectator() && keeper.distanceToSqr(body) <= 256 && keeper.position().distanceToSqr(danger.at()) > 36
                 && SocialDisposition.ownerDread(body, owner) < OwnerFear.REFUGE_DREAD
                 ? keeper : null;
     }
@@ -250,25 +252,25 @@ public final class FlightPlanner {
         return approach || body.family().carry().carrying() ? body.life().homeApproach(home) : Vec3.atBottomCenterOf(home);
     }
 
-    boolean hasExit(LivingEntity danger) {
+    boolean hasExit(Fix danger) {
         if (body.getNavigation() instanceof YukkuriGroundNavigation ground && !ground.canPlanApproach()) {
             var landing = SurfaceApproach.landingStand(body);
             if (landing == null) return false;
-            var away = away(danger.position());
+            var away = away(danger.at());
             for (int angle : FlightCourse.FAN) {
                 var ray = away.rotate(angle);
                 var step = SurfaceApproach.retreatFloor(body, landing.add(ray.x(), 0, ray.z()));
                 if (step != null && !FlightCourse.passesNearThreat(landing.x, landing.z, step.x, step.z,
-                        danger.getX(), danger.getZ(), CLEARANCE) && SurfaceApproach.clearLastStep(body, landing, step)
+                        danger.at().x, danger.at().z, CLEARANCE) && SurfaceApproach.clearLastStep(body, landing, step)
                         && SurfaceApproach.safeRetreatStep(body, landing, step)) return true;
             }
             return false;
         }
-        return refuge(danger) != null || destination(danger.position(), 5) != null;
+        return refuge(danger) != null || destination(danger.at(), 5) != null;
     }
 
     /** The body draws {@code danger} away from {@code den} (its den's mouth, or the spot of the young it drew the danger off): its flight does not pass there. */
-    public void shield(LivingEntity danger, Vec3 den) {
+    public void shield(UUID danger, Vec3 den) {
         shieldedFrom = danger;
         shielded = den;
         shieldedBody = null;
@@ -276,16 +278,17 @@ public final class FlightPlanner {
     }
 
     /** The body draws {@code danger} away from {@code young}: its flight keeps clear of where the young is at each plan (it may move). */
-    public void shield(LivingEntity danger, Entity young) {
+    public void shield(UUID danger, Entity young) {
         shield(danger, young.position());
         shieldedBody = young;
     }
 
-    public boolean shieldsHomeFrom(LivingEntity danger) { return danger != null && danger == shieldedFrom; }
+    public boolean shieldsHomeFrom(UUID danger) { return danger != null && danger.equals(shieldedFrom); }
 
-    public void lead(LivingEntity danger, Vec3 den) { run(danger, den); }
+    public void lead(Fix danger, Vec3 den) { run(danger, den); }
 
-    public boolean flee(LivingEntity danger) {
+    /** Flee from where {@code danger} was last perceived. */
+    public boolean flee(Fix danger) {
         run(danger, null);
         return route != null && !route.isDone() && body.getNavigation().getPath() == route;
     }
@@ -327,7 +330,7 @@ public final class FlightPlanner {
                 }
             }
         }
-        noExit(null, null);
+        noExit(null, null, null);
     }
 
     /** The nearest fire or lava cell within three blocks, which a burnt body runs away from. */
@@ -344,22 +347,21 @@ public final class FlightPlanner {
         return nearest;
     }
 
-    public boolean cornered(LivingEntity danger) {
+    public boolean cornered(Fix danger) {
         if (!sameFailedConditions(danger)) return false;
         return danger == null ? failed.cornered(null, body.position(), null)
-                : danger.isAlive() && danger.level() == body.level() && body.distanceToSqr(danger) <= 576
-                    && failed.cornered(danger.getUUID(), body.position(), danger.position());
+                : danger.distanceSqr(body) <= 576 && failed.cornered(danger.id(), body.position(), danger.at());
     }
 
-    boolean fleeBlocked(LivingEntity danger) {
-        return holdsFailure(danger, danger.position(), null);
+    boolean fleeBlocked(Fix danger) {
+        return holdsFailure(danger, danger.at(), null);
     }
 
-    private boolean holdsFailure(LivingEntity threat, Vec3 danger, Vec3 destination) {
-        return sameFailedConditions(threat) && failed.holds(threat == null ? null : threat.getUUID(), body.position(), danger, destination);
+    private boolean holdsFailure(Fix threat, Vec3 danger, Vec3 destination) {
+        return sameFailedConditions(threat) && failed.holds(threat == null ? null : threat.id(), body.position(), danger, destination);
     }
 
-    private boolean sameFailedConditions(LivingEntity threat) {
+    private boolean sameFailedConditions(Fix threat) {
         if (failed.feet() == null || body.getBbWidth() != failedWidth || body.getBbHeight() != failedHeight) return false;
         var keeper = threat == null ? null : keeper(threat);
         return failed.stillApplies(body.level().getGameTime(), keeper == null ? null : keeper.getUUID(), threat == null ? null : refugeStand());
@@ -381,26 +383,26 @@ public final class FlightPlanner {
 
     void threatLost() { failed.clear(); }
 
-    private void noExit(Vec3 danger, Vec3 destination) {
+    private void noExit(Fix threat, Vec3 danger, Vec3 destination) {
         failedWidth = body.getBbWidth();
         failedHeight = body.getBbHeight();
-        var keeper = source == null ? null : keeper(source);
-        failed.remember(source == null ? null : source.getUUID(), body.position(), danger, destination,
-                body.level().getGameTime(), keeper == null ? null : keeper.getUUID(), source == null ? null : refugeStand(),
-                source == null && danger == null && destination == null ? FailedRetreat.SOURCELESS_RETRY_TICKS : FailedRetreat.RETRY_TICKS);
+        var keeper = threat == null ? null : keeper(threat);
+        failed.remember(threat == null ? null : threat.id(), body.position(), danger, destination,
+                body.level().getGameTime(), keeper == null ? null : keeper.getUUID(), threat == null ? null : refugeStand(),
+                threat == null && danger == null && destination == null ? FailedRetreat.SOURCELESS_RETRY_TICKS : FailedRetreat.RETRY_TICKS);
         route = null;
         SurfaceApproach.halt(body);
-        GameplayLog.limited(body, "threat", "flight.cornered", 100, "flight cornered danger={}", source == null ? null : source.getUUID());
+        GameplayLog.limited(body, "threat", "flight.cornered", 100, "flight cornered danger={}", threat == null ? null : threat.id());
     }
 
-    private void run(LivingEntity danger, Vec3 den) {
+    private void run(Fix danger, Vec3 den) {
         long now = body.level().getGameTime();
-        var dangerAt = danger.position();
+        var dangerAt = danger.at();
         var navigation = body.getNavigation();
-        if (danger != shieldedFrom) { shieldedFrom = null; shielded = null; shieldedBody = null; }
+        if (!danger.id().equals(shieldedFrom)) { shieldedFrom = null; shielded = null; shieldedBody = null; }
         else if (shieldedBody != null && shieldedBody.isAlive() && shieldedBody.level() == body.level()) shielded = shieldedBody.position();
         if (holdsFailure(danger, dangerAt, den)) return;
-        boolean changed = source != danger;
+        boolean changed = !danger.id().equals(source);
         var away = away(den == null ? dangerAt : dangerAt.lerp(den, .5));
         if (!changed && now - plannedAt < 40 && route != null && !navigation.isDone() && route == navigation.getPath()) {
             // A young it keeps clear of may have moved onto the route: that alone makes it plan again.
@@ -416,17 +418,17 @@ public final class FlightPlanner {
         failed.clear();
         if (changed || heading.dot(away) < .25) heading = away;
         var stalled = !changed && route != null && navigation.isStuck() ? route.getTarget() : null;
-        source = danger;
+        source = danger.id();
         checkedDanger = dangerAt;
         plannedAt = now;
         route = den == null ? refuge(danger) : null;
         if (route == null || route.getTarget().equals(stalled)) route = fan(dangerAt, 9, heading, stalled, shielded);
         if (route == null && heading.dot(away) < .99) route = fan(dangerAt, 9, away, stalled, shielded);
-        if (route == null || !SurfaceApproach.startRetreat(body, route, body.newbornStage() ? .8 : 1.2)) { noExit(dangerAt, den); return; }
+        if (route == null || !SurfaceApproach.startRetreat(body, route, body.newbornStage() ? .8 : 1.2)) { noExit(danger, dangerAt, den); return; }
         var end = Vec3.atBottomCenterOf(route.getTarget());
         heading = FlightCourse.awayUnit(end.x, end.z, body.getX(), body.getZ(), Math.toRadians(body.getYRot()));
         route = navigation.getPath();
         GameplayLog.limited(body, "threat", "flight.away", 100, "flight away stand={} danger={} distance={}", () -> new Object[]{
-                    BlockPos.containing(end), danger.getUUID(), Math.round(danger.distanceTo(body))});
+                    BlockPos.containing(end), danger.id(), Math.round(danger.distance(body))});
     }
 }

@@ -61,6 +61,9 @@ public final class HookRescueGoal extends DriveGoal {
     @Override protected boolean eligible() { return available(); }
 
     @Override protected List<Desire> wants() {
+        // The rescue under way stays on offer while its kin is still hooked, whether or not the scan still finds it.
+        var held=helper.drive().held();
+        if(held!=null&&held.executor()==this)return List.of(held.desire());
         var hooked=candidate();
         return hooked==null?List.of():List.of(offer(hooked));
     }
@@ -104,19 +107,20 @@ public final class HookRescueGoal extends DriveGoal {
 
     /** The nearest willing hooked kin in sight that this body has not already tried for this wound. */
     private Hooked scan() {
-        double best=RANGE*RANGE;
+        double nearest=RANGE*RANGE,nearestReady=nearest;
         Hooked ready=null;
         var nearby=helper.level().getEntitiesOfClass(YukkuriEntity.class,helper.getBoundingBox().inflate(RANGE),
                 kin->kin.operations().hookWound()!=null);
         for(var kin:nearby){
             var candidate=kin.operations().hookWound();
             double distance=helper.distanceToSqr(kin);
-            if(kin==helper||distance>best||!kin.isAlive()||!seesKin(kin))continue;
+            if(kin==helper||distance>nearest||!kin.isAlive()||!seesKin(kin))continue;
             var hooked=new Hooked(kin,candidate);
             if(!open(hooked))continue;
-            best=distance;
+            nearest=distance;
             noted=hooked;
-            ready=willing(kin)?hooked:null;
+            // An unwilling kin nearer by does not hide a willing one farther off.
+            if(distance<=nearestReady&&willing(kin)){nearestReady=distance;ready=hooked;}
         }
         return ready;
     }
@@ -124,9 +128,9 @@ public final class HookRescueGoal extends DriveGoal {
     private boolean willing(YukkuriEntity kin) {
         var threat=helper.status().reactions().threat();
         var operator=kin.operations().loadedOperator();
-        var danger=threat.source();
+        var danger=threat.evidence();
         if(operator==null||kin.hurtTime>0||helper.hurtTime>0||threat.holdingStance()
-                ||threat.seesThreat()||danger!=null&&danger!=operator)return false;
+                ||threat.seesThreat()||danger!=null&&!danger.id().equals(operator.getUUID()))return false;
         var personality=helper.life().personality();
         var temperament=personality.temperament();
         int fear=personality.fear(operator.getUUID());

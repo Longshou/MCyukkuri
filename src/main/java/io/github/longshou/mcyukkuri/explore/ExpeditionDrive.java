@@ -634,7 +634,7 @@ public final class ExpeditionDrive extends Goal {
             turn("loss");
         } else if ("alarm".equals(homeward)) {
             SurfaceApproach.stopWalking(body);
-            if (body.mind().feeling().untilEased() > 0 || body.status().reactions().threat().source() != null) return;
+            if (body.mind().feeling().untilEased() > 0 || body.status().reactions().threat().aware()) return;
             Performances.play(body, "fear.explore_regroup", Facts.of("wait_family")
                     .band(traits().is(Gate.TIMID) ? "scared" : ""));
             turn("shaken");

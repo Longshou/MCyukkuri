@@ -46,8 +46,8 @@ public final class BehaviorContinuity {
                 || entity.isInWaterOrBubble() || entity.waterDistress().active() && entity.waterDistress().phase() != WaterDistress.Phase.RECOVER
                 || entity.body().dying() || entity.mind().nonYukkuri()
                 || entity.life().hotFloor().active() || entity.life().nutrition() < 15 || entity.life().energy() < 15) return true;
-        var threat = entity.status().reactions().threat().source();
-        if (threat == null || !threat.isAlive() || threat.getUUID().equals(except)) return false;
+        var threat = entity.status().reactions().threat().perceived();
+        if (threat == null || threat.getUUID().equals(except)) return false;
         if (threat instanceof YukkuriEntity predator && predator.predator().prey() == entity) return true;
         double range = entity.life().personality().threatDistance(entity.life().personality().fear(threat.getUUID()));
         return entity.hasLineOfSight(threat) && entity.distanceToSqr(threat) <= range * range;

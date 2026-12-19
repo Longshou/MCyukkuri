@@ -206,12 +206,12 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
     // ---- the goal -----------------------------------------------------------------------------------------------------------------
 
     @Override public String ownerId() { return Behaviors.KIN_PLEA; }
-    @Override public boolean active() { return phase != null; }
+    @Override public boolean active() { return phase != null && wanted(); }
 
     // The lick itself is the shared comfort session's (its own goal); the huddle waits for it to finish. A step no longer wanted
     // (the grip over, the time gone, the young gone) is forgotten; a body not free to move just now (a flinch, a flight, a need) or a
     // higher goal only pauses it.
-    @Override protected boolean eligible() { return phase != null && kept() && mobile() && !body.woundComfort().active(); }
+    @Override protected boolean eligible() { return phase != null && wanted() && mobile() && !body.woundComfort().active(); }
 
     /** One standing response to a witnessed act on the young, whatever its step (plea, lick, huddle home): an urgent offer of this body's Drive. */
     @Override protected List<Desire> wants() {
@@ -227,12 +227,10 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
         step();
         return ExecutorGate.Step.RUNNING;
     }
-    @Override public void end(String reason) { stopMoving(); }
-
-    private boolean kept() {
-        if (wanted()) return true;
-        end();
-        return false;
+    @Override public void end(String reason) {
+        stopMoving();
+        // A step no longer wanted is forgotten when its executor lets go; an offer read never writes.
+        if (phase != null && !wanted()) end();
     }
 
     private boolean wanted() {
@@ -355,7 +353,6 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
         phase = Phase.HUDDLE; leader = true; settled = false; until = homeFrom = 0;
         since = body.level().getGameTime(); nextBeat = since;
         var follower = kin.kinWitness();
-        follower.stop();
         follower.phase = Phase.HUDDLE; follower.kin = body; follower.actor = actor; follower.leader = false; follower.settled = false;
         follower.until = follower.homeFrom = 0; follower.since = since; follower.nextBeat = since; follower.stage = stage;
     }

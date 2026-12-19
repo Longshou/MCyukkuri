@@ -8,6 +8,8 @@ import io.github.longshou.mcyukkuri.mind.Sweetness;
 import io.github.longshou.mcyukkuri.perception.CompanionMemory;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
+import io.github.longshou.mcyukkuri.perception.ThreatEvidence.Fix;
+import net.minecraft.world.phys.Vec3;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
@@ -54,6 +56,8 @@ public final class GriefLife {
     private List<YukkuriEntity> endangeredChildren = List.of();
     private int protectTicks, tauntTicks;
     private long unseenSince;
+    /** Where the hunter she approaches was last in her sight: she walks to that point while it is out of sight, never to where it is. */
+    private Vec3 challengerAt;
     /** The hunter she last drew onto herself (a diversion); while {@link #sacrificeWait} runs that was her choice for this danger. */
     private UUID drawn;
     private boolean protecting;
@@ -172,7 +176,7 @@ public final class GriefLife {
         if (!pendingCarrySeen && entity.level().getGameTime() - pendingCarryArmedAt < PENDING_CARRY_GRACE) return;
         var predator = pendingCarryPredator;
         pendingCarryPredator = null; pendingCarrySeen = false;
-        if (predator.isAlive()) consider(predator, false);
+        if (predator.isAlive() && Senses.sees(entity, predator)) consider(predator, false);
     }
     /**
      * Called from {@code ThreatReaction.scan()} before a sighted predator would trigger an ordinary flee: common-sense inference
@@ -189,12 +193,13 @@ public final class GriefLife {
      * protection gets its offer exactly as in {@code ThreatReaction.scan} (a carry that can really lift gets the first try, protection is
      * reconsidered once it ends empty), and only when it is not accepted the carry flight starts. Returns true when protecting.
      */
-    public boolean protectOrFlee(String cause, LivingEntity threat) {
-        if (consider(threat)) {
+    public boolean protectOrFlee(String cause, Fix threat) {
+        // Protection weighs a hunter she sees; a danger only remembered is fled from, not answered.
+        if (threat.perceived() && consider(threat.live())) {
             entity.setPanicTicks(0);
             return true;
         }
-        if (!drew(threat)) entity.family().carry().startFlight(cause, threat);
+        if (!(sacrificeWait > 0 && threat.id().equals(drawn))) entity.family().carry().startFlight(cause, threat);
         return false;
     }
 
@@ -256,7 +261,7 @@ public final class GriefLife {
             GameplayLog.event(entity, "grief", "protection diversion refused predator={} child={} chance={}", hunter.getUUID(), remembered.id(), chance);
             return false;
         }
-        challenger = hunter; protectedChild = child; endangeredChildren = endangered; protectTicks = tauntTicks = 0; unseenSince = 0;
+        challenger = hunter; challengerAt = hunter.position(); protectedChild = child; endangeredChildren = endangered; protectTicks = tauntTicks = 0; unseenSince = 0;
         entity.life().personality().decided("protect_child");
         decision = "approaching"; decided = true;
         GameplayLog.event(entity, "grief", "protection approach predator={} child={} chance={}", hunter.getUUID(), remembered.id(), chance);
@@ -299,15 +304,16 @@ public final class GriefLife {
         @Override public void start() { protecting = true; unseenSince = 0; entity.beginProtectionApproach(); entity.life().interrupt(); }
         @Override public void tick() {
             protectTicks++;
-            entity.getLookControl().setLookAt(challenger,30,30);
             boolean seen = Senses.sees(entity, challenger);
+            if (seen) challengerAt = challenger.position();
+            entity.getLookControl().setLookAt(challengerAt.x, challengerAt.y + 1, challengerAt.z, 30, 30);
             if (seen) unseenSince = 0;
             else if (unseenSince == 0) unseenSince = entity.level().getGameTime();
             if (decision.equals("diverted")) {
                 // The frightened puff holds until its clip's own flee beat (its nerve gives as it glances away), then it runs: away from
                 // the hunter without passing where her child stands, so the chase she drew goes with her (the den lead-away's own shield).
                 if (++tauntTicks >= tauntHoldTicks()) {
-                    entity.status().reactions().threat().flight().shield(challenger, protectedChild);
+                    entity.status().reactions().threat().flight().shield(challenger.getUUID(), protectedChild);
                     entity.fleeFrom(challenger);
                     protectTicks = 160;
                 }
@@ -316,7 +322,7 @@ public final class GriefLife {
             // Ground distance: a hunter stooping at the child is 4-5 blocks above the defender, and the puff must still reach it.
             if (entity.position().subtract(challenger.position()).horizontalDistanceSqr() > 36 || !seen) {
                 tauntTicks = 0;
-                if(protectTicks % 10 == 1) entity.getNavigation().moveTo(challenger,1.15);
+                if(protectTicks % 10 == 1) entity.getNavigation().moveTo(challengerAt.x, challengerAt.y, challengerAt.z, 1.15);
                 return;
             }
             SurfaceApproach.halt(entity);

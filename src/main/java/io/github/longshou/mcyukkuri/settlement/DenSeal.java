@@ -504,8 +504,8 @@ public final class DenSeal {
         private int callLength() { return EcologyPresentation.duration(Behaviors.CALL_CHILD); }
 
         private boolean emergency() {
-            var danger = y.status().reactions().threat().source();
-            return y.isPanicking() || y.hurtTime > 0 || danger != null && y.distanceToSqr(danger) <= 144;
+            var danger = y.status().reactions().threat().evidence();
+            return y.isPanicking() || y.hurtTime > 0 || danger != null && danger.distanceSqr(y) <= 144;
         }
 
         boolean start(ServerLevel level, ShelterBlockEntity home, LivingEntity fleeingFrom) {
@@ -519,8 +519,8 @@ public final class DenSeal {
                     return other.barrier == screen && other.phase == OpeningPhase.CALL && other.callee == y && y.distanceToSqr(caller) <= 64;
                 });
                 if (!callers.isEmpty()) {
-                    var danger = y.status().reactions().threat().source();
-                    if (danger != null && y.distanceToSqr(danger) <= 256) {
+                    var danger = y.status().reactions().threat().evidence();
+                    if (danger != null && danger.distanceSqr(y) <= 256) {
                         Performances.play(y, "fear.den_sealed", Facts.of("afraid"));
                         refuse(screen, "afraid");
                         return false;
@@ -532,7 +532,7 @@ public final class DenSeal {
                 if (!(y.family().adult() || y.family().subadult()) || y.distanceToSqr(Vec3.atCenterOf(home.entrance())) > RETURN_SQR)
                     return false;
                 var threat = y.status().reactions().threat();
-                if (threat.flight().shieldsHomeFrom(fleeingFrom != null ? fleeingFrom : threat.source())) return false;
+                if (threat.flight().shieldsHomeFrom(fleeingFrom != null ? fleeingFrom.getUUID() : threat.evidence() == null ? null : threat.evidence().id())) return false;
                 if (fleeingFrom != null || emergency()) why = "emergency";
                 else if (y.getUUID().equals(screen.owner()) && !departure(level, home, RETURN_SQR).isEmpty()) return false;
             }

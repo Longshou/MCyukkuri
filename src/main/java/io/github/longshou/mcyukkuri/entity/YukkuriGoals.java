@@ -412,9 +412,10 @@ final class YukkuriGoals {
         @Override public boolean canUse() { return Pin.predatorHeld(owner) != null
                 || owner.panicTicksValue() > 0 && !owner.predator().recoveringFlight()
                 && !owner.grief().protecting() && !owner.cannibalism().guarding() && !owner.shellRetracts() && !owner.isPassenger()
-                && !owner.family().carry().shelteredFrom(owner.getLastHurtByMob()); }
+                && !owner.family().carry().shelteredFrom(owner.status().reactions().threat().evidence()); }
         @Override public void start() {
-            if (owner.getLastHurtByMob() != null) owner.grief().protectOrFlee("panic", owner.getLastHurtByMob());
+            var hurter = owner.getLastHurtByMob();
+            if (hurter != null) owner.grief().protectOrFlee("panic", owner.status().reactions().threat().contact(hurter));
         }
         @Override public boolean requiresUpdateEveryTick() { return true; }
         @Override public void tick() {
@@ -439,11 +440,15 @@ final class YukkuriGoals {
             if (owner.status().reactions().threat().heldBack()) return;
             // A skilled resident that has reached its den can seal while fleeing, whatever drove it home.
             if (owner.status().reactions().threat().seal().drive(owner.getLastHurtByMob())) return;
-            var threat = owner.getLastHurtByMob();
+            var hurter = owner.getLastHurtByMob();
             var flight = owner.status().reactions().threat().flight();
-            if (threat == null) flight.fleeWithoutSource();
-            else if (threat.isAlive() && threat.level() == owner.level() && threat.distanceToSqr(owner) <= 576) flight.flee(threat);
-            else SurfaceApproach.halt(owner);
+            if (hurter == null) flight.fleeWithoutSource();
+            else {
+                // A body that took a blow flees the one it knows struck it, from where it last perceived it (contact is a perception).
+                var fix = owner.status().reactions().threat().contact(hurter);
+                if (hurter.isAlive() && fix.distanceSqr(owner) <= 576) flight.flee(fix);
+                else SurfaceApproach.halt(owner);
+            }
         }
         @Override public void stop() {
             owner.family().carry().endFlight();

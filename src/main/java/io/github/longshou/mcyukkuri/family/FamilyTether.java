@@ -364,7 +364,7 @@ final class FamilyTether {
             if (!e.motor().run(body, new Gesture(Gesture.Kind.HOP_SMALL))) hopping = false;
             else GameplayLog.limited(e, "family", "tether.hop", 200, "tether young hops back distance={} far={}", round(away), leash.far());
         }
-        if (now >= nextLine && e.quiet() && e.status().reactions().threat().source() == null) {
+        if (now >= nextLine && e.quiet() && !e.status().reactions().threat().aware()) {
             nextLine = now + LINE + e.getRandom().nextInt(LINE);
             e.speakResolved("caregiver", spoken -> {
                 if (!spoken) return;
