@@ -1479,7 +1479,7 @@ public final class YukkuriLife {
         }
         if (eligibleForFoodBeg() && findBegPlayer() != null) want(out, Want.BEG, NeedDesire.errand(nutrition) - 3, "beg");
         if (!penned && !entity.isPassenger() && !entity.settlement().underway() && !hasUrgentNeed() && !entity.social().canContinue()
-                && !comfortDue()) want(out, Want.BED_CLAIM, 34, "bed");
+                && !comfortDue() && home.mayLookForBed()) want(out, Want.BED_CLAIM, 34, "bed");
         boolean restAllowed = !entity.isPassenger() && homeProvider().ordinaryRestAllowed(this);
         if (restAllowed && entity.outing().restsHere()) want(out, Want.OUTING_REST, 46, "outing");
         if (restAllowed && wantsOrdinarySleep() && (!temperature.unsafeSleep() || coldPaperSleepAllowed()))
