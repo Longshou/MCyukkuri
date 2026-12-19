@@ -175,12 +175,12 @@ public final class Contempt {
 
     /**
      * The last scorn event the observer knows was spoken at {@code target}: what the target has already answered, or what another
-     * body in the observer's sight did to it just now and the target has not yet answered (the target records it only when it answers).
+     * body the observer sees did to it just now and the target has not yet answered (the target records it only when it answers).
      */
     private static String lastEventAt(ServerLevel level, YukkuriEntity observer, YukkuriEntity target) {
         long now = level.getGameTime();
         return level.getEntitiesOfClass(YukkuriEntity.class, sightBox(observer),
-                        y -> y != observer && y != target && y.isAlive() && y.headwear().act() != null
+                        y -> y != observer && y != target && y.isAlive() && y.headwear().act() != null && Senses.sees(observer, y)
                                 && y.headwear().act().target().equals(target.getUUID()) && !y.headwear().act().event().isEmpty()
                                 && y.headwear().act().tick() > target.headwear().lastScornedAt()
                                 && now - y.headwear().act().tick() <= ScornLadder.HISTORY_WINDOW)

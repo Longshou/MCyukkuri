@@ -96,6 +96,7 @@ public final class TemperatureLife {
     public int observedRestTicks() { return restTicks; }
     private boolean freezing(double felt) { return felt <= freezeLimit(); }
     private int kotatsuFeeling;
+    private static final double KOTATSU_MARGIN = 1.0;
     private boolean tooCold(double felt) { return felt < coldLimit() || freezing(felt); }
     private boolean comfortable(double felt) { return !tooCold(felt) && felt < hotLimit(); }
     private double ageRate() { return entity.family().stage() == FamilyLife.Stage.BABY ? 2 : entity.family().adult() ? 1 : 1.5; }
@@ -199,8 +200,12 @@ public final class TemperatureLife {
 
     /** A kotatsu Marisa remarks on what she feels: snug when the kotatsu is what keeps her warm, too hot when she is. Once per change of feeling. */
     private void kotatsuRemark() {
+        // A felt temperature hovering at a boundary does not flip the feeling back and forth: the feeling held leaves at a margin past it.
+        double felt = current.felt(), held = KOTATSU_MARGIN;
         int feeling = !RareForms.kotatsu(entity) || entity.life().isSleeping() || entity.isPanicking() ? 0
-                : hot() ? 2 : current.felt() <= RareForms.KOTATSU_MILD && current.felt() < coldLimit() + RareForms.KOTATSU_WARMTH ? 1 : 0;
+                : felt >= hotLimit() - (kotatsuFeeling == 2 ? held : 0) ? 2
+                : felt <= RareForms.KOTATSU_MILD + (kotatsuFeeling == 1 ? held : 0)
+                        && felt < coldLimit() + RareForms.KOTATSU_WARMTH + (kotatsuFeeling == 1 ? held : 0) ? 1 : 0;
         if (feeling == kotatsuFeeling) return;
         kotatsuFeeling = feeling;
         if (feeling == 2) Performances.play(entity, "body.kotatsu_hot", Facts.of("kotatsu_hot"));

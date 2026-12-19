@@ -620,6 +620,21 @@ public final class Headwear implements MotorOwner {
     }
 
     /** Low mood: the mind is already uneasy, so a cover that does not belong on it is more than a haughty one can bear. */
+    /** A proud body made to wear junk, mocked or uneasy, shakes it off rather than answering it. */
+    private boolean shakesOff() {
+        return JunkHeadwear.band(SocialDisposition.contact(entity, null)) == JunkHeadwear.Band.HAUGHTY && (junkMocked || lowMood());
+    }
+    /**
+     * How much this body wants to answer the junk on its head. Fitting or a plain answer is the ordinary want; the proud body's shake is an
+     * affront answered: its own hurt pride (mockery most, then the unease it carries) lifts it clear of a company or errand it is in the middle of.
+     */
+    private double junkDesire() {
+        double base = DriveWeights.of("headwear", "junk", 55);
+        if (!shakesOff()) return base;
+        double unease = Math.min(1, Math.max(0, (entity.mind().unease() - MindLife.UNEASY) / (100 - MindLife.UNEASY)));
+        return base + JUNK_AFFRONT + (junkMocked ? JUNK_MOCKED : 0) + JUNK_UNEASE * unease;
+    }
+    private static final double JUNK_AFFRONT = 15, JUNK_MOCKED = 10, JUNK_UNEASE = 10;
     private boolean lowMood() { return entity.mind().unease() >= MindLife.UNEASY; }
 
     // ---- goal: lick the pieces together ----------------------------------------------------------------------------
@@ -717,7 +732,7 @@ public final class Headwear implements MotorOwner {
                         () -> "dropped piece " + piece.getUUID()));
             }
             if (target == null && !(entity.motor().current() instanceof JunkContact) && junkReady())
-                return List.of(Desire.offer("headwear", "junk", null, DriveWeights.of("headwear", "junk", 55), 0, Tier.ORDINARY,
+                return List.of(Desire.offer("headwear", "junk", null, junkDesire(), 0, Tier.ORDINARY,
                         () -> List.of(entity.blockPosition()), () -> "junk cover on the head"));
             return List.of();
         }
@@ -770,7 +785,7 @@ public final class Headwear implements MotorOwner {
             stopGoal();
             return false;
         }
-        if (JunkHeadwear.band(SocialDisposition.contact(entity, null)) == JunkHeadwear.Band.HAUGHTY && (junkMocked || lowMood())) {
+        if (shakesOff()) {
             boolean mocked = junkMocked;
             if (!entity.motor().run(this, new JunkContact(YukkuriAction.SHAKE, "angry",
                     JunkHeadwear.line(entity, "junk_indignant", "request_sulk"), () -> JunkHeadwear.shakeOff(entity, mocked)))) { junkBeatWait = 20; return false; }

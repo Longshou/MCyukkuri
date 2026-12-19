@@ -78,14 +78,14 @@ public final class HouseLife implements EcologyRoutine {
     private final List<Runnable> deferred = new ArrayList<>();
     private static final int PLAN_TTL = 40;
     private static final String DOMAIN = "house";
-    private boolean active, tending, rested, careContact, feeding, lifting, hurry, denRest;
+    private boolean failed, active, tending, rested, careContact, feeding, lifting, hurry, denRest;
     private Phase phase = Phase.NONE;
     private int interaction, interactionTicks;
     private int sourceCursor;
     private Vec3 contactTarget, restPosition;
     private BlockPos refuge, scoutTarget;
     private boolean crossedEntrance, exiting;
-    private int exitRetryAt, carryAge, restCheckAt, scoutAt, scouts, hideUntil, peekAt, denCheckAt;
+    private int carryAge, restCheckAt, scoutAt, scouts, hideUntil, peekAt, denCheckAt;
     private double humanDistance = 99;
     private boolean lastDeliveredLint;
     private final int[] stats = new int[Stat.values().length];
@@ -157,7 +157,7 @@ public final class HouseLife implements EcologyRoutine {
                 && local.y >= 0 && local.y < .3 && Math.abs(local.x - .5) < .3 && local.z > .02 && local.z < .82;
     }
     public boolean mustExit() {
-        if (entity.tickCount < exitRetryAt || !entity.isAlive() || entity.inert() || entity.isPassenger()
+        if (!entity.isAlive() || entity.inert() || entity.isPassenger()
                 || entity.isCommandPlaying() || entity.operations().active()) return false;
         var value = nest(); if (value == null) return false;
         if (exiting) return entity.distanceToSqr(Vec3.atBottomCenterOf(value.entrance())) >= .04;
@@ -170,7 +170,8 @@ public final class HouseLife implements EcologyRoutine {
         if (!exiting) { movement.stop(); exiting = true; }
         var exit = value.toLocal(entity.position()).z > .16
                 ? value.localPosition(.5, 0, .12) : Vec3.atBottomCenterOf(value.entrance());
-        if (!exitMovement.moveTo(exit, 1.15)) exitRetryAt = entity.tickCount + 60;
+        if (!exitMovement.moveTo(exit, 1.15))
+            GameplayLog.limited(entity, "house", "exit_failed", 200, "nest exit blocked home={} exit={}", nest, exit);
     }
     public void stopExit() { exitMovement.stop(); exiting = false; }
 
@@ -416,6 +417,11 @@ public final class HouseLife implements EcologyRoutine {
         if (tending) return enterHome();
         // Somebody is right there: go in and keep still.
         if (!physicallyInside() && humanTooClose()) { later(() -> count(Stat.HIDDEN)); hideUntil = entity.tickCount + 120; hurry = true; return enterHome(); }
+        // Young ones look out for a moment now and then.
+        if (physicallyInside() && !entity.family().adult() && entity.life().energy() >= 60 && humanDistance >= QUIET && entity.tickCount >= peekAt) {
+            later(() -> peekAt = entity.tickCount + 1200);
+            return propose(Phase.LEAVE);
+        }
         if (outingAllowed()) {
             if (held().isEmpty() && grief) {
                 findSource(value);
@@ -521,7 +527,8 @@ public final class HouseLife implements EcologyRoutine {
                 && foodTarget.level() == entity.level();
     }
     private boolean enterHome() {
-        restPosition = null; sleepTicks = 0; rested = false;
+        // A resident already asleep inside keeps its sleep: only a step that leaves the bed resets it.
+        if (tending || !physicallyInside()) { restPosition = null; sleepTicks = 0; rested = false; }
         return propose(physicallyInside() ? tending ? Phase.TEND : Phase.REST : Phase.APPROACH);
     }
     private boolean propose(Phase next) { planned = next; return true; }
@@ -557,7 +564,7 @@ public final class HouseLife implements EcologyRoutine {
     /** One tick of the running routine. */
     public ExecutorGate.Step stepGoal() {
         tickGoal();
-        return active ? ExecutorGate.Step.RUNNING : ExecutorGate.Step.DONE;
+        return active ? ExecutorGate.Step.RUNNING : failed ? ExecutorGate.Step.FAILED : ExecutorGate.Step.DONE;
     }
     /** The chosen plan starts: its booked work on the mouth and the eggs is done now. */
     public boolean begin() {
@@ -566,7 +573,7 @@ public final class HouseLife implements EcologyRoutine {
         var step = planned; var work = List.copyOf(deferred);
         forgetPlanKeepingTargets();
         work.forEach(Runnable::run);
-        active = true; phase(step);
+        active = true; failed = false; phase(step);
         return true;
     }
     private void forgetPlanKeepingTargets() { planned = null; deferred.clear(); settling = false; }
@@ -690,16 +697,12 @@ public final class HouseLife implements EcologyRoutine {
                 if (needsTending(value)) { finishRest(); tending = true; phase(Phase.TEND); return; }
                 if (sleepTicks >= entity.life().sleepDuration() && entity.tickCount >= restCheckAt) {
                     restCheckAt = entity.tickCount + 100;
-                    if (entity.tickCount >= hideUntil) {
-                        if (mayTransfer() && relocationPlan(value)) { finishRest(); lifting = true; phase(Phase.LIFT); return; }
-                        // Executable thirst, toilet and thermal plans preempt this goal in YukkuriLife.
-                        // An unavailable resource must not cause an endless leave/re-enter loop.
-                        if (outingAllowed() && (entity.life().energy() >= 70 || entity.life().nutrition() < 45) && outingWork(value)) { finishRest(); phase(Phase.LEAVE); return; }
-                        // Young ones look out for a moment now and then.
-                        if (!entity.family().adult() && entity.life().energy() >= 60 && humanDistance >= QUIET && entity.tickCount >= peekAt) {
-                            peekAt = entity.tickCount + 1200; finishRest(); phase(Phase.LEAVE); return;
-                        }
+                    // The same plan the clock makes: a resident rested and settled in its bed stays; any other step ends the sleep.
+                    if (entity.tickCount >= hideUntil && plan() && planned != Phase.REST) {
+                        var next = planned; forgetPlanKeepingTargets();
+                        finishRest(); phase(next); return;
                     }
+                    forgetPlanKeepingTargets();
                 }
                 sleepTicks++;
                 if (sleepTicks == 20) {
@@ -1057,7 +1060,7 @@ public final class HouseLife implements EcologyRoutine {
     private void route(Vec3 point, double speed) {
         if (!movement.moveTo(point, speed)) {
             GameplayLog.limited(entity,"house","route_failed",200,"route failed target={} phase={} carrying={}",point,phase,carrying().getCount());
-            stop(); wait = 100;
+            stop(); wait = 100; failed = true;
         }
     }
     private void approach(Vec3 point) {
@@ -1242,7 +1245,7 @@ public final class HouseLife implements EcologyRoutine {
         return tag;
     }
     public void load(CompoundTag tag) {
-        stopExit(); exitRetryAt = 0;
+        stopExit();
         stop(); nest = FamilyData.position(tag, "Nest"); nestIdentity = tag.hasUUID("NestIdentity") ? tag.getUUID("NestIdentity") : null;
         den = null;
         if (tag.contains("Den")) {

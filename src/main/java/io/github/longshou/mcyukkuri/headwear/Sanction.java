@@ -37,6 +37,7 @@ import io.github.longshou.mcyukkuri.intent.ExecutorGate;
 import io.github.longshou.mcyukkuri.intent.Tier;
 import java.util.List;
 import io.github.longshou.mcyukkuri.mind.MindLife;
+import io.github.longshou.mcyukkuri.perception.Senses;
 
 /**
  * "Sanction" (制裁) is bullying, not killing (user correction 2026-10-18, overruling the earlier reading of komicolle 40720
@@ -100,6 +101,10 @@ public final class Sanction {
     /** The case this body carried out last (its accused and the case's start): it does not take the same case up again. */
     private UUID servedTarget;
     private long servedSince;
+    /** A frenzied peer the clock saw (see {@link #notice}), and when. */
+    private UUID noticed;
+    private long noticedAt;
+    private static final int NOTICE_TICKS = 200;
     private final DriveGoal goal;
 
     public Sanction(YukkuriEntity entity) {
@@ -130,9 +135,10 @@ public final class Sanction {
         if (spontaneous(reason) && Respite.get(level).until.getOrDefault(target.getUUID(), 0L) > level.getGameTime()) return false;
         // The case is opened as a record; the executors come to it on their own (each body offers carrying it out, see Executor).
         int willing = (accuser != null && executor(accuser, target, reason) ? 1 : 0) + (int) level.getEntitiesOfClass(YukkuriEntity.class, target.getBoundingBox().inflate(10),
-                e -> e != target && e != accuser && executor(e, target, reason) && e.hasLineOfSight(target)).size();
+                e -> e != target && e != accuser && executor(e, target, reason) && Senses.sees(e, target)).size();
         if (executorsOf(target) + willing == 0) return false;
-        if (!cases(level).containsKey(target.getUUID())) {
+        var existing = cases(level).get(target.getUUID());
+        if (existing == null || lapsed(level, target, existing)) {
             cases(level).put(target.getUUID(), new Case(target.getUUID(), reason, accuser == null ? null : accuser.getUUID(), level.getGameTime(), false));
             GameplayLog.event(target, "sanction", "case opened reason={} willing={} accuser={}", reason, willing, accuser == null ? null : accuser.getUUID());
         }
@@ -142,9 +148,11 @@ public final class Sanction {
     public static Case judged(YukkuriEntity target) {
         if (!(target.level() instanceof ServerLevel level)) return null;
         var c = cases(level).get(target.getUUID());
-        // A case nobody carries out any more lapses (executors gave up or the accused escaped).
-        if (c != null && level.getGameTime() - c.since() > GIVE_UP_TICKS + 200 && executorsOf(target) == 0) { cases(level).remove(target.getUUID()); return null; }
-        return c;
+        return c == null || lapsed(level, target, c) ? null : c;
+    }
+    /** A case nobody carries out any more has lapsed (the executors gave up or the accused escaped): every reader treats it as closed, none of them edits the record. */
+    private static boolean lapsed(ServerLevel level, YukkuriEntity target, Case c) {
+        return level.getGameTime() - c.since() > GIVE_UP_TICKS + 200 && executorsOf(target) == 0;
     }
     private static boolean nakedGround(String reason) { return reason.equals("hatless") || reason.equals("monster"); }
 
@@ -220,10 +228,19 @@ public final class Sanction {
         for (var c : open.values()) {
             if (c.target().equals(servedTarget) && c.since() == servedSince) continue;
             if (!(level.getEntity(c.target()) instanceof YukkuriEntity accused) || !eligibleTarget(accused) || entity.distanceToSqr(accused) > 100
-                    || executorsOf(accused) >= MAX_EXECUTORS || !executor(entity, accused, c.reason()) || !entity.hasLineOfSight(accused)) continue;
+                    || lapsed(level, accused, c) || executorsOf(accused) >= MAX_EXECUTORS || !executor(entity, accused, c.reason())
+                    || !Senses.sees(entity, accused)) continue;
             return c;
         }
-        return null;
+        return noticedCase(level);
+    }
+    /** The frenzied peer this body noticed a moment ago, as the case it would open against it. Reads only. */
+    private Case noticedCase(ServerLevel level) {
+        if (noticed == null || level.getGameTime() - noticedAt > NOTICE_TICKS || !(level.getEntity(noticed) instanceof YukkuriEntity peer)
+                || !eligibleTarget(peer) || !peer.mind().nonYukkuri() || peer.mind().course() != MindLife.Course.FRENZY
+                || entity.distanceToSqr(peer) > 100 || executorsOf(peer) >= MAX_EXECUTORS || !executor(entity, peer, "non_yukkuri")
+                || !Senses.sees(entity, peer) || Respite.get(level).until.getOrDefault(peer.getUUID(), 0L) > level.getGameTime()) return null;
+        return new Case(peer.getUUID(), "non_yukkuri", entity.getUUID(), level.getGameTime(), false);
     }
     private boolean valid() {
         return target != null && target.isAlive() && !target.isRemoved() && target.level() == entity.level() && entity.isAlive()
@@ -232,16 +249,16 @@ public final class Sanction {
                 && !(hatlessReason() && Recognition.junkCovered(target))
                 && !(reason.equals("hatless") && SettlementSociety.sparesHatlessBlame(entity, target)) && enabled();
     }
-    /** The clock's look for the non-yukkuri frenzy of a peer, which it opens a case against (the hatless and the monstrous are noticed by Contempt). */
+    /** The clock's look for the non-yukkuri frenzy of a peer: it only remembers it; opening the case is the body's own begin (the hatless and the monstrous are noticed by Contempt). */
     public void notice() {
         if (target != null || !enabled() || --scanWait > 0 || !(entity.level() instanceof ServerLevel level)) return;
         scanWait = 200 + entity.getRandom().nextInt(100);
         if (!entity.family().adult() || entity.inert()) return;
         for (var peer : level.getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(8),
-                p -> p != entity && eligibleTarget(p) && entity.hasLineOfSight(p) && p.mind().nonYukkuri()
+                p -> p != entity && eligibleTarget(p) && Senses.sees(entity, p) && p.mind().nonYukkuri()
                         && p.mind().course() == MindLife.Course.FRENZY)) {
             if (!executor(entity, peer, "non_yukkuri") || entity.getRandom().nextInt(3) != 0) continue;
-            if (request(peer, "non_yukkuri", entity)) return;
+            noticed = peer.getUUID(); noticedAt = level.getGameTime(); return;
         }
     }
     public DriveGoal goal() { return goal; }
@@ -259,7 +276,11 @@ public final class Sanction {
         }
         @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) {
             var c = candidate();
-            return c != null && c.target().equals(offer.desire().target()) && take(c);
+            if (c == null || !c.target().equals(offer.desire().target())) return false;
+            // A noticed frenzy has no case yet: carrying it out opens it, by this body's own decision.
+            if (!cases((ServerLevel) entity.level()).containsKey(c.target()) && !request((YukkuriEntity) ((ServerLevel) entity.level()).getEntity(c.target()), c.reason(), entity)) return false;
+            noticed = null;
+            return take(c);
         }
         @Override public boolean stillValid() { return valid(); }
         @Override public ExecutorGate.Step advance() {
