@@ -8,6 +8,7 @@ import io.github.longshou.mcyukkuri.body.BodySigns;
 import io.github.longshou.mcyukkuri.cognition.Ability;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.event.WildEvents;
 import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
@@ -167,7 +168,7 @@ public final class MoldExile extends Goal implements MotorOwner {
     }
 
     private static boolean sees(YukkuriEntity observer, YukkuriEntity subject) {
-        return observer.distanceToSqr(subject) <= SIGHT * SIGHT && observer.hasLineOfSight(subject);
+        return observer.distanceToSqr(subject) <= SIGHT * SIGHT && Senses.sees(observer, subject);
     }
 
     /** Stage and proximity increase revulsion. Familiarity and the individual's attachment to kin oppose it. */
@@ -245,7 +246,7 @@ public final class MoldExile extends Goal implements MotorOwner {
         var id = entity.getUUID().equals(child.family().mother()) ? child.family().father() : child.family().mother();
         if (id != null && level().getEntity(id) instanceof YukkuriEntity other && other.isAlive() && !other.body().dying()
                 && other.body().mold() == 0 && resident(other, address) && Bonds.parentOf(other, child)
-                && child.distanceToSqr(other) <= 12 * 12 && (child.getVehicle() == other || !child.isPassenger())) return other;
+                && child.distanceToSqr(other) <= 12 * 12 && Senses.sees(entity, other) && (child.getVehicle() == other || !child.isPassenger())) return other;
         return null;
     }
 
@@ -256,7 +257,7 @@ public final class MoldExile extends Goal implements MotorOwner {
 
     private static boolean guardian(YukkuriEntity parent, YukkuriEntity child, Home address) {
         return !child.family().adult() && parent.isAlive() && !parent.body().dying() && parent.body().mold() == 0
-                && Bonds.parentOf(parent, child) && resident(parent, address) && parent.distanceToSqr(child) <= 12 * 12;
+                && Bonds.parentOf(parent, child) && resident(parent, address) && parent.distanceToSqr(child) <= 12 * 12 && (child.getVehicle() == parent || Senses.sees(parent, child));
     }
 
     private List<YukkuriEntity> guardians(Home address) {
