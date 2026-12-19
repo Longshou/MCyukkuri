@@ -636,6 +636,7 @@ public final class Conscience {
      * again: an owner who comes into mutual sight, or into earshot, mid-act is the catch or the evidence, as at the breach itself.
      */
     public void tickAct() {
+        expireCatch();
         if (guilt != null && pet.pet().ownedBy(guiltOwner) && now() - at <= ACTIVE_BREACH && secret.state(now()) == GuiltState.SECRET)
             ownerPerceives(cueOf(guilt));
     }
