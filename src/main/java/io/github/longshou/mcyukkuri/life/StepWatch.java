@@ -26,7 +26,7 @@ final class StepWatch {
     private static long crowd(YukkuriEntity body) {
         long sum = 0;
         for (var other : body.level().getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(1.5), o -> o != body && o.isAlive()))
-            sum += other.getId() * 31L + Math.round(other.getX() * 2) * 7919L + Math.round(other.getZ() * 2) * 104729L;
+            sum += other.getId() * 31L + 1;
         return sum;
     }
 }
