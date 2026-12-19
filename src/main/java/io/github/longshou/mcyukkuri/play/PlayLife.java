@@ -48,6 +48,8 @@ public final class PlayLife {
     private static final int GIVE_UP_HOLD_TICKS = 200;
     /** Brief beat hold after wait_give_up so its face/line settles visibly before switching directly to another free station. */
     private static final int WAIT_SWITCH_HOLD_TICKS = 20;
+    /** The longest a wait is prolonged to let its impatience performance finish before the give-up. */
+    private static final int IMPATIENCE_FINISH_TICKS = 60;
     /** A body that lost a station contest plays nowhere for this long: half the 600-tick session cap, so the winner is well into its first round. */
     private static final int LOSS_COOLDOWN = 300;
     /** Approach stall budget (~1.25 s) before giving up and switching to another facility; interior safety bound (~2.5 s). */
@@ -553,6 +555,9 @@ public final class PlayLife {
             emitBeat("wait_watch", face, line, FaceRules.Tier.SHORT, waitingFor.kind());
         }
         if (++waitTicks >= waitLimit) {
+            // The give-up does not cut the impatience performance it follows: that beat is seen to its end (bounded).
+            if (waitImpatient && waitTicks < waitLimit + IMPATIENCE_FINISH_TICKS && entity.hasReaction()
+                    && entity.reactionEntry().startsWith("anger.wait_impatient")) return;
             double patient = entity.life().personality().temperament().patient();
             if (!waitImpatient && waitImpatientRefused) {
                 GameplayLog.event(entity, "play", "play beat=wait_impatient dropped=held kind={} waited={}/{}", waitingFor.kind(), waitTicks, waitLimit);
