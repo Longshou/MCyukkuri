@@ -983,7 +983,7 @@ add('sacrifice_hide', 'weather', '亲油带赤油躲进草丛', '亲油带赤油
 
 _lure_parent, _lure_child = uid('sacrifice_lure', 'parent'), uid('sacrifice_lure', 'child')
 add('sacrifice_lure', 'weather', '亲油引开捕食种（孩子抱不到）', '亲油引开捕食种（孩子抱不到）',
-    '小灵梦在亲油前方 7 格外、抱不到，芙兰逼近。友善的亲油不去抱，走上前噗咕挑衅，芙兰转怒追亲油，亲油再逃跑；孩子在原地哭喊担心。读 [grief] protection 各行（chance、roll、diverted）',
+    '小灵梦在亲油前方 7 格外、抱不到，芙兰逼近。友善的亲油不去抱，走上前噗咕挑衅，芙兰转怒追亲油，亲油再逃跑；孩子在原地哭喊担心。亲油约 5% 自己决定不帮（roll≥chance，不取消、不强制），冒烟认这个声明过的拒绝为合法结局。读 [grief] protection 各行（chance、roll、diverted）',
     '约 30 秒内；概率行为可重新生成对比', [
         # The same U-shaped fence as `sacrifice`: it keeps the parent from strolling off, so she stands side-on to the predator.
         box(-2, 0, -3, -2, 0, 3, 'minecraft:oak_fence'), box(-2, 0, -3, 4, 0, -3, 'minecraft:oak_fence'), box(-2, 0, 3, 4, 0, 3, 'minecraft:oak_fence'),

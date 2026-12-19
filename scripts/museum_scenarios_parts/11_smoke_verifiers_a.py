@@ -980,8 +980,9 @@ next(s for s in S if s.id == 'sacrifice_hide').smoke['verify'] = _hidden_baby_un
 # lure: once she has drawn the hunter onto herself she leads it away: no carry choice of hers runs again for that danger (round 2 fired
 # leaves-child calls and ran her back onto the child), and she never comes back within 1.5 blocks of the child while it chases her.
 _LURE_MOTHER, _LURE_CHILD = _uuid_text('sacrifice_lure', 'parent'), _uuid_text('sacrifice_lure', 'child')
-_smoke('sacrifice_lure', 1200, [r'\[grief\][^\n]* protection diverted [^\n]*response=protect_child_worry',
-                                r'\[predator\][^\n]* beat=predator_chase face=(?:angry_stare|down_angry|angry) line=none'],
+# Her help is her own roll (capped at 95%): the 5% decline she declares in `protection decision ... roll>=chance` is a valid ending
+# (she takes no approach or divert and runs her ordinary flight), so `_lure_keeps_off` accepts either ending and no roll is forced.
+_smoke('sacrifice_lure', 1200, [],
        forbid=[*_HUNT_NOT_TEARY,
                rf'uuid={_LURE_MOTHER}\b[^\n]* protection diverted [\s\S]*uuid={_LURE_MOTHER}\b[^\n]* carry flight (?:bound|leaves child)\b'])
 
@@ -990,9 +991,18 @@ def _lure_keeps_off(window, trace):
     """After the divert (plus the taunt's hold, 60 ticks) and while the mother lives, she never steps back onto the child: no step of
     hers ends within 1.5 blocks of where the child stood and nearer to it than before. The child's own flight is not counted (a child
     that ran to her before the taunt may flee the same predator the same way)."""
-    diverted = re.search(rf'uuid={_LURE_MOTHER} t=(\d+)[^\n]* protection diverted', window)
+    diverted = re.search(rf'uuid={_LURE_MOTHER} t=(\d+)[^\n]* protection diverted [^\n]*response=protect_child_worry', window)
     if not diverted:
+        decision = re.search(rf'uuid={_LURE_MOTHER} t=\d+[^\n]* protection decision [^\n]*chance=(\d+) roll=(\d+)', window)
+        if not decision:
+            return 'no protection decision and no divert'
+        if int(decision[2]) < int(decision[1]):
+            return 'the mother chose to help but never diverted the hunter'
+        if re.search(rf'uuid={_LURE_MOTHER}\b[^\n]* protection (?:approach|diverted)', window):
+            return 'the mother declined yet approached the hunter'
         return None
+    if not re.search(r'\[predator\][^\n]* beat=predator_chase face=(?:angry_stare|down_angry|angry) line=none', window):
+        return 'the hunter never turned to chase the luring mother'
     start = int(diverted[1]) + 60
     died = re.search(rf'uuid={_LURE_MOTHER} t=(\d+)[^\n]* death settled', window)
     end = int(died[1]) if died else math.inf
