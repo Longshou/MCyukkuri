@@ -58,6 +58,7 @@ import io.github.longshou.mcyukkuri.social.YukkuriPersonality;
 import io.github.longshou.mcyukkuri.social.YukkuriPersonality.Trait;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.headwear.HatGeometry;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.Locale;
@@ -1585,26 +1586,30 @@ public final class FamilyLife {
         if(parent!=null&&!withinFollowDistance(parent))return List.of(familyOffer("follow_parent",58,"follow_parent"));
         return tether.leavingParent()!=null?List.of(familyOffer("watch_leave",45,"watch_leave")):List.of();
     }
+    /** An adult's errands compete by strength: every one that applies is offered, and the chooser takes the strongest
+     *  (a missing kin or a lost child outbids routine feeding; watching home outbids a meal that can wait). */
     private List<Desire> adultOffers() {
         if(hatChore()!=null)return List.of(familyOffer("fetch_hat",58,"hat_chore"));
         // Finish collecting and depositing the real load before routine care can send the parent home again.
         if(entity.forageTrip()!=null&&entity.forageTrip().outing())return List.of();
-        if(feeding.canFirstMealCare())return List.of(familyOffer("first_meal",88,"first_meal"));
-        if(ordinaryLandFree(entity) && searchDue())return List.of(familyOffer("land_search",80,"land_search"));
-        if(feeding.canCare())return List.of(familyOffer("feed_child",68,"feed_child"));
-        if(ordinaryLandFree(entity)) {
+        var offers=new ArrayList<Desire>();
+        if(feeding.canFirstMealCare())offers.add(familyOffer("first_meal",88,"first_meal"));
+        boolean land=ordinaryLandFree(entity);
+        if(land && searchDue())offers.add(familyOffer("land_search",80,"land_search"));
+        if(feeding.canCare())offers.add(familyOffer("feed_child",68,"feed_child"));
+        if(land) {
             // A caring parent glances at its young: one that drifts to the band edge is called back before it is lost.
-            if(tether.canWatch())return List.of(familyOffer("watch_child",50,"watch_child"));
-            if(absence().canStart())return List.of(familyOffer("absence",78,"kin_overdue"));
-            if(watch.canStart())return List.of(familyOffer("watch_home",72,"watch_home"));
+            if(tether.canWatch())offers.add(familyOffer("watch_child",50,"watch_child"));
+            if(absence().canStart())offers.add(familyOffer("absence",78,"kin_overdue"));
+            if(watch.canStart())offers.add(familyOffer("watch_home",72,"watch_home"));
         } else if(!entity.profile().landSettler() && !entity.predator().rearing()) {
             var child=level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(10),other->!other.family().adult()
                     &&other.childhood().shouldStayWithParents()&&Bonds.parentOf(entity,other)&&entity.life().canRecognize(other))
                     .stream().anyMatch(other->entity.distanceToSqr(other)>6.25&&entity.hasLineOfSight(other));
-            if(child)return List.of(familyOffer("wait_child",40,"wait_child"));
+            if(child)offers.add(familyOffer("wait_child",40,"wait_child"));
         }
-        if(courtshipCandidateExists())return List.of(familyOffer("courtship",45,"courtship"));
-        return List.of();
+        if(courtshipCandidateExists())offers.add(familyOffer("courtship",45,"courtship"));
+        return offers;
     }
     private Desire familyOffer(String intentId,double desire,String why) {
         return Desire.offer("family",intentId,null,desire,0,Tier.ORDINARY,()->entity.blockPosition(),()->why);

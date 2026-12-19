@@ -268,6 +268,9 @@ final class FamilyFeeding {
         if (o.entity().getVariant().isPredator() && carrying().isEmpty() && preySource==null) { o.target(null); return false; }
         if(carrying().isEmpty()&&!ration&&!sourceChosen()&&FamilyProvision.home(o.entity())!=null
                 &&(o.entity().habitat().shelter()!=null||!FamilyProvision.canFetchOutside(o.entity()))){
+            // The peek cannot see that no food is reachable: leave the fact so the offer lapses for a while instead of repeating.
+            long now=o.level().getGameTime();
+            retryUntil.put(child.getUUID(),now+RETRY_TICKS);trimRetries(now);
             o.target(null);return false;
         }
         if(!acceptsCare(o.target())){clearPlant();o.target(null);return false;}
