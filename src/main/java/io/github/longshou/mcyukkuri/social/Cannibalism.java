@@ -399,7 +399,7 @@ public final class Cannibalism extends Goal {
         return entity.life().nutrition() < 12 && free() && entity.family().adult() && huntCooldown() == 0
                 && YukkuriConfig.CANNIBAL_UNRECOGNIZED.get() && !entity.sanction().active() && entity.life().canAcceptBodyFood();
     }
-    /** A sighting or an invitation to bully is also a chance to recognise prey. */
+    /** A sighting or an invitation to bully is also a chance to recognise prey: the one body that may actually commit to it. */
     public boolean chooseHuntOverScorn(YukkuriEntity target) {
         if (!wouldHuntOverScorn(target)) return false;
         if (!active()) scanWait = 0;
