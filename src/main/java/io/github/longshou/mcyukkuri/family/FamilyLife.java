@@ -154,6 +154,8 @@ public final class FamilyLife {
     private Vec3 searchAt;
     private UUID searchChild;
     private Vec3 reunionAt;
+    /** The stand she walks to for a last sighting her own body cannot occupy (a child at a nest's rim), and the sighting it serves. */
+    private Vec3 sightStand, sightStandFor;
     private final HomeWatch watch = new HomeWatch(this);
     private final CareDecisionLedger careDecisions;
     private final FamilyFeeding feeding;
@@ -2200,7 +2202,12 @@ public final class FamilyLife {
         }
         // Play the warning before leaving for the last sight. The shared walk ends at the sight or a real obstruction.
         if(taskTicks<=80&&entity.hasReaction()){SurfaceApproach.halt(entity);return;}
-        var result=SurfaceApproach.walkResult(entity,searchAt,null,1.1);
+        // A child last seen at a nest's rim or a wall is not a spot her body fits on: she goes to a stand beside it and looks from there.
+        if(sightStandFor==null||!sightStandFor.equals(searchAt)){
+            sightStandFor=searchAt;
+            sightStand=SurfaceApproach.supported(entity,searchAt)?searchAt:SurfaceApproach.beside(entity,searchAt,entity.getBbWidth()+.3,at->true);
+        }
+        var result=SurfaceApproach.walkResult(entity,sightStand==null?searchAt:sightStand,null,1.1);
         if(result==SurfaceApproach.Result.ARRIVED||result==SurfaceApproach.Result.BLOCKED) {
             GameplayLog.event(entity,"family","child search checked last sight child={} at={} outcome={}",
                     searchChild,GameplayLog.at(searchAt),result);
@@ -2268,7 +2275,7 @@ public final class FamilyLife {
                 "task stopped task={} target={} ticks={} carriedFood={}",
                 task,target==null?null:target.getUUID(),taskTicks,feeding.carrying());
         courtship.reset();
-        reunionAt=null;
+        reunionAt=null;sightStand=null;sightStandFor=null;
         if(task==Task.FEED_CHILD)entity.careApproach().cancel();task=Task.NONE;target=null;searchAt=null;searchChild=null;taskTicks=0;feeding.reset();
         wait=Math.max(wait,40);
     }
