@@ -40,8 +40,8 @@ import net.neoforged.neoforge.event.VanillaGameEvent;
 
 /**
  * Finite wild food: one reachable plant becomes one real meal, subject to mob griefing. Searches are staggered per
- * animal, share the server-wide {@link SearchBudget}, test a hunger-driven number of paths, and reserve their tuft
- * through {@link ForageThreat}; the first body at a plant eats it and the others rescan.
+ * animal, share the server-wide {@link SearchBudget}, test a hunger-driven number of paths, and skip tufts in
+ * the remembered threat zone ({@link ForageThreat}); nothing is reserved: the first body at a plant eats it and the others rescan.
  */
 public final class ForageGoal extends Goal {
     private final YukkuriEntity entity;

@@ -312,7 +312,7 @@ public final class HabitatLife {
         if(entity.level().isClientSide)return;
         if(homes.vagrantPending()&&(!ready()||outingBlocksMaintenance()||!active()&&housedNow()))homes.cancelVagrantProject();
         if(entity.inert()||entity.profile().houseBody())return;
-        if(hasNestProject()&&!nestProjectValid())cancelNestProject();
+        if(hasNestProject()&&(!nestProjectValid()||!active()&&ready()&&!housedNow()))cancelNestProject();
         if(wait>0)wait--;
         homes.clock();
         seasonal.clock();
@@ -842,7 +842,6 @@ public final class HabitatLife {
     }
     public void load(CompoundTag tag) {
         doorway.stop();
-        
         homes.resetTransient();
         home=FamilyData.position(tag,"Home");nestHome=FamilyData.position(tag,"NestHome");
         var primary = ItemStack.parseOptional(entity.registryAccess(), tag.getCompound("Carrying"));

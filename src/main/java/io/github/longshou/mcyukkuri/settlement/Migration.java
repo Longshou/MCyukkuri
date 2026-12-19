@@ -58,7 +58,7 @@ import io.github.longshou.mcyukkuri.family.FamilyLife;
  *
  * <p>The move itself has four visible phases: the leader calls everyone to the old centre and they <b>discuss</b> it
  * ({@value #DISCUSS_TICKS} ticks: the leader pleads, the bold and the attached object, the rest agree); they
- * <b>prepare</b> ({@value #PREPARE_TICKS} ticks: every adult takes a mouthful of up to {@link Rations#FETCH_MAX} portions
+ * <b>prepare</b> (until every joining adult has packed or skipped, at most {@value #PREPARE_TICKS} ticks: every adult takes a mouthful of up to {@link Rations#FETCH_MAX} portions
  * from its own store, the leader of a cave community from the commons, see {@link SettlementLife}); they <b>march</b>
  * behind the vanguard to a site away from the danger, preferring one with meadows; and they <b>settle</b>: each finds or
  * digs a home and puts its mouthful on the new pile, the leader's food check, the death record and the counters start
