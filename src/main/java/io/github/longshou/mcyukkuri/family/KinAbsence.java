@@ -248,6 +248,18 @@ final class KinAbsence {
         return memory != null && memory.confirmed;
     }
 
+    /** Read-only: whether {@link #start} would take up a search now (an overdue kin is still waiting on its own entrant). */
+    boolean canStart() {
+        var e = body();
+        if (e.life().isSleeping() || e.grieving() || e.isPassenger() || e.forageTrip().outing()
+                || !FamilyLife.ordinaryLandFree(e) || family.familyTravelling()) return false;
+        var home = FamilyProvision.home(e);
+        if (home == null || e.distanceToSqr(Vec3.atBottomCenterOf(home)) > 24 * 24) return false;
+        for (var memory : kin.values())
+            if (!memory.confirmed && memory.phase != Phase.MOVED_ON && memory.away >= expectation()) return true;
+        return false;
+    }
+
     boolean start() {
         var e = body();
         if (e.life().isSleeping() || e.grieving() || e.isPassenger() || e.forageTrip().outing()

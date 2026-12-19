@@ -450,6 +450,19 @@ final class FamilyTether {
 
     static int watchLeaveTicks() { return WATCH_LEAVE; }
 
+    /** Read-only: whether {@link #watchTarget} could start a glance now (the throttle, temperament and a drifting child all
+     *  pass); the actual pick still rolls a willingness chance and advances the throttle only when truly attempted. */
+    boolean canWatch() {
+        var e = entity();
+        if (!e.family().adult() || e.isPassenger() || e.life().isSleeping() || e.isPanicking()
+                || e.life().hasUrgentNeed() || e.life().mealTicks() > 0 || e.playLife().active()
+                || e.groupInteraction().active() || o.carryingOrLifting()) return false;
+        if (o.level().getGameTime() < nextWatch) return false;
+        var traits = e.life().personality().temperament();
+        if (!traits.is(Temperament.Gate.KINDLY) || traits.is(Temperament.Gate.HARSH)) return false;
+        return driftingChild() != null;
+    }
+
     /** The child this parent calls before it is lost, or null: a caring parent's glance at its young beyond its band edge. */
     YukkuriEntity watchTarget() {
         var e = entity();

@@ -25,9 +25,11 @@ import io.github.longshou.mcyukkuri.perception.Sight;
 import io.github.longshou.mcyukkuri.entity.YukkuriVariant;
 import io.github.longshou.mcyukkuri.human.Custody;
 import io.github.longshou.mcyukkuri.intent.Conductor;
+import io.github.longshou.mcyukkuri.intent.Desire;
 import io.github.longshou.mcyukkuri.intent.Drive;
 import io.github.longshou.mcyukkuri.intent.Intent;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
+import io.github.longshou.mcyukkuri.intent.Tier;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.registry.ModBlocks;
 import io.github.longshou.mcyukkuri.life.GlassSight;
@@ -128,7 +130,7 @@ public final class FamilyLife {
     /** Legacy entity mirror only; migrated server relationships belong to FamilyData.Person. */
     private UUID partner;
     private float birthScale;
-    private int conceptions, recovery, wait, attendScan, taskTicks, spentStemCount;
+    private int conceptions, recovery, wait, taskTicks, spentStemCount;
     /** She was drained by a stem and has not yet fed or slept back above the thinning thresholds (saved with her). */
     private boolean stemDrained;
     private float spentStemVariation=1;
@@ -328,7 +330,6 @@ public final class FamilyLife {
     Vec3 attendingAt() { return activeAttendee == null ? null : activeAttendee.standingAt(); }
     /** Wakes the attendance scan when a nearby parent emits {@code Cue.OFFERING_CALL}; yields passive follow/wait tasks. */
     public void nudgeAttend() {
-        attendScan = 0;
         leaveErrand();
     }
     /** A passive errand (follow, wait, stay home, watch home) that gives way to a call or to a trip the body chooses. */
@@ -829,7 +830,7 @@ public final class FamilyLife {
         if (!watchingHome()) watch.finishIfDue();
         if (!stock) tickGrowth(becameAdult);
         if(entity.tickCount==1||entity.tickCount%20==0)updateMovement();
-        if(recovery>0)recovery--;if(wait>0)wait--;if(attendScan>0)attendScan--;if(stimulation>0)stimulation--;
+        if(recovery>0)recovery--;if(wait>0)wait--;if(stimulation>0)stimulation--;
         if (!pressureEligible()) { sexDrive = 0; pentUp = 0; }
         else if (entity.tickCount % 20 == 0) tickPressure();
         if(sexDrive>0){sexDrive--;if(sexDrive%200==0)entity.life().spendNutrition(1);}
@@ -1497,25 +1498,6 @@ public final class FamilyLife {
     public BlockPos nestStand(){return entity.life().homeStand();}
     /** Where a new brood is anchored for the population budget: her nest, else where she stands. */
     public BlockPos birthAnchor(){var nest=nestStand();return nest!=null?nest:entity.blockPosition();}
-    /**
-     * Standing round a labouring mate or mother ({@link Task#ATTEND}) is its own goal above the habitat upkeep and the other family routines
-     * (YukkuriGoals.AttendGoal): searching for a missing dependent young comes first and a hurt newborn's comfort takes over after the birth;
-     * danger, urgent needs and calls end it like every family errand.
-     */
-    public boolean canAttend() {
-        if(task==Task.ATTEND)return true;
-        if(task!=Task.NONE||comfortTicks>0||attendScan>0||!freeForFamily())return false;
-        attendScan=20;
-        // A young called by its parent leaves the tableau (canContinue) and does not walk back into it between calls.
-        if(searchDue()||call.heard()!=null)return false;
-        var centre=offeringAttendance.pick();
-        TableauAttendee chosen=centre!=null?offeringAttendance:null;
-        if(centre==null){ centre=birthAttendance.pick(); chosen=centre!=null?birthAttendance:null; }
-        if(centre==null){ centre=welcomeAttendance.pick(); chosen=centre!=null?welcomeAttendance:null; }
-        if(centre==null)return false;
-        activeAttendee=chosen;
-        activeAttendee.begin(centre);target=centre;task=Task.ATTEND;taskTicks=0;return true;
-    }
     public boolean attending() { return task==Task.ATTEND; }
     /** This body's own previous-tick lost state, for its own reunion beat (KinAbsence); never another body's evidence. */
     boolean selfLostLastTick() { return separation.selfLostLastTick(); }
@@ -1525,108 +1507,194 @@ public final class FamilyLife {
     /** An adult with a dependent young out of reach goes to find it before standing round a labour. */
     private boolean searchDue() { return childSearchCandidate()!=null; }
     // ==== goal hub ====
+    /** Narrow entry BirthGoal shares: only the hurt-newborn comfort beat, run ahead of every ordinary family errand
+     *  (AttendGoal and the ordinary first-match chain moved to {@link #offers()}/{@link #begin}). */
     public boolean canUse() {
         if(!freeForFamily()||receivingComfortFromSearchTarget())return false;
-        if(task!=Task.NONE)return true;
+        if(task==Task.COMFORT)return true;
         if(comfortTicks>0&&adult()){task=Task.COMFORT;taskTicks=0;return true;}
-        var caller = denialResponse();
-        if(caller!=null) {target=caller;task=Task.FOLLOW;taskTicks=0;return true;}
-        // An addressed call is already perceived. A free turn need not wait for the next routine scan.
+        return false;
+    }
+    /** Pure: the next family errand this body would take up, highest priority first (at most one, since every branch here is
+     *  mutually exclusive); empty while none applies. Mirrors the deleted first-match chain and {@code AttendGoal} exactly,
+     *  as read-only peeks over the same finder calls {@link #begin} re-runs to commit. Never writes state. */
+    public List<Desire> offers() {
+        if(!freeForFamily()||receivingComfortFromSearchTarget()||task!=Task.NONE||comfortTicks>0&&adult())return List.of();
+        if(!searchDue()&&call.heard()==null){
+            var centre=offeringAttendance.pick();
+            String kind="offering";
+            if(centre==null){centre=birthAttendance.pick();kind="birth";}
+            if(centre==null){centre=welcomeAttendance.pick();kind="welcome";}
+            if(centre!=null)return List.of(familyOffer("attend_"+kind,95,"attend"));
+        }
+        if(denialResponse()!=null)return List.of(familyOffer("answer_denial",80,"denial_call"));
         var heard = adult() ? null : call.heard();
-        if(wait>0&&heard==null&&!owesFamilyDuty()&&!stockedChildMealDue()&&!glassSearchDue())return false;wait=40;
         var pregnancy=brood();
         // Early pregnancy: home to tend the brood; the last APPROACH_LEAD ticks belong to the birth's own beats.
         if(pregnant(pregnancy)&&!entity.getVariant().isPredator()&&!birth.active()
-                &&!entity.duty().holds(Kind.EXAM)&&!entity.pet().discovery().leavesNest(entity,pregnancy)) { task=Task.BROOD;taskTicks=0;return true; }
-        if(!adult()) {
-            var foster = fosterParent();
-            if (foster != null && !ParentCarry.awaitsCarrier(entity)) {
-                var caregiver = closestParent();
-                if (caregiver != null && !withinFollowDistance(caregiver)
-                        && (Bonds.parentOf(caregiver, entity)
-                        || caregiver.life().nutrition() >= 35 && !ParentCarry.needsCarry(entity))) {
-                    target=caregiver;task=Task.FOLLOW;taskTicks=0;return true;
-                }
-            }
-            if(emergencyForaging())return false;
-            if(heard!=null&&heardBeckon(heard)){answerParentCall(heard);return true;}
-            if(subadult() && feeding.startCare())return true;
-            if(startAbsence())return true;
-            if(ordinaryLandFree(entity) && startHomeWatch())return true;
-            if(seekingFamilyHelp() && !familyTravelling() && closestParent()==null && startFamilyHelp())return true;
-            if(exploring()&&!familyTravelling()&&!entity.life().hasUrgentNeed())return false;
-            if(!entity.childhood().shouldStayWithParents())return false;
-            if(entity.getVehicle() instanceof YukkuriEntity)return false;
-            // A baby a parent is coming to carry waits for the pickup, also on its way home: a walking baby slips the parent's mouth.
-            if(ParentCarry.awaitsCarrier(entity)) {
-                GameplayLog.limited(entity,"family","wait.carrier",1200,"baby waits for parent carry");
-                return false;
-            }
-            var home=earlyHomeStand();
-            if(home!=null) {
-                if(startWatchLeave())return true;
-                if(needsBedReturn(home)) { task=Task.STAY_HOME;target=null;taskTicks=0;return true; }
-                return false;
-            }
-            // A travelling child that can locate its escort follows the live body before answering an old call.
-            if(familyTravelling()){
-                target=migrationEscort();
-                if(target!=null){
-                    if(withinFollowDistance(target)){target=null;return false;}
-                    task=Task.FOLLOW;taskTicks=0;return true;
-                }
-            }
-            // Only a child not kept to its nest leaves to answer a call; one at home stays there for the parent to come.
-            if(heard!=null){answerParentCall(heard);return true;}
-            target=closestParent();
-            // a young that watched her sail off (or was told to wait) keeps to its spot instead of walking after her along the bank
-            if(tether.staying())return startWatchLeave();
-            if(target!=null&&!withinFollowDistance(target)) { tether.edgeCue(tether.leash()); task=Task.FOLLOW;taskTicks=0;return true; }
-            return startWatchLeave();
+                &&!entity.duty().holds(Kind.EXAM)&&!entity.pet().discovery().leavesNest(entity,pregnancy))
+            return List.of(familyOffer("brood",75,"brood"));
+        return !adult() ? childOffers(heard) : adultOffers();
+    }
+    private List<Desire> childOffers(YukkuriEntity heard) {
+        var foster = fosterParent();
+        if (foster != null && !ParentCarry.awaitsCarrier(entity)) {
+            var caregiver = closestParent();
+            if (caregiver != null && !withinFollowDistance(caregiver)
+                    && (Bonds.parentOf(caregiver, entity)
+                    || caregiver.life().nutrition() >= 35 && !ParentCarry.needsCarry(entity)))
+                return List.of(familyOffer("foster_follow",62,"foster_follow"));
         }
-        if((choreHat=hatChore())!=null){task=Task.FETCH_HAT;taskTicks=0;return true;}
+        if(emergencyForaging())return List.of();
+        if(heard!=null&&heardBeckon(heard))return List.of(familyOffer("answer_call",74,"beckon"));
+        if(subadult() && feeding.canCare())return List.of(familyOffer("child_feed",70,"sibling_feed"));
+        if(absence().canStart())return List.of(familyOffer("absence",55,"kin_overdue"));
+        if(ordinaryLandFree(entity) && watch.canStart())return List.of(familyOffer("watch_home",50,"watch_home"));
+        if(seekingFamilyHelp() && !familyTravelling() && closestParent()==null && closestFamilyHelp()!=null)
+            return List.of(familyOffer("seek_help",48,"seek_help"));
+        if(exploring()&&!familyTravelling()&&!entity.life().hasUrgentNeed())return List.of();
+        if(!entity.childhood().shouldStayWithParents())return List.of();
+        if(entity.getVehicle() instanceof YukkuriEntity)return List.of();
+        // A baby a parent is coming to carry waits for the pickup, also on its way home: a walking baby slips the parent's mouth.
+        if(ParentCarry.awaitsCarrier(entity)) {
+            GameplayLog.limited(entity,"family","wait.carrier",1200,"baby waits for parent carry");
+            return List.of();
+        }
+        var home=earlyHomeStand();
+        if(home!=null) {
+            if(tether.leavingParent()!=null)return List.of(familyOffer("watch_leave",45,"watch_leave"));
+            if(needsBedReturn(home))return List.of(familyOffer("stay_home",42,"stay_home"));
+            return List.of();
+        }
+        // A travelling child that can locate its escort follows the live body before answering an old call.
+        if(familyTravelling()){
+            var escort=migrationEscort();
+            if(escort!=null&&!withinFollowDistance(escort))return List.of(familyOffer("migration_follow",60,"migration_follow"));
+        }
+        // Only a child not kept to its nest leaves to answer a call; one at home stays there for the parent to come.
+        if(heard!=null)return List.of(familyOffer("answer_call",74,"parent_call"));
+        var parent=closestParent();
+        // a young that watched her sail off (or was told to wait) keeps to its spot instead of walking after her along the bank
+        if(tether.staying())
+            return tether.leavingParent()!=null?List.of(familyOffer("watch_leave",45,"watch_leave")):List.of();
+        if(parent!=null&&!withinFollowDistance(parent))return List.of(familyOffer("follow_parent",58,"follow_parent"));
+        return tether.leavingParent()!=null?List.of(familyOffer("watch_leave",45,"watch_leave")):List.of();
+    }
+    private List<Desire> adultOffers() {
+        if(hatChore()!=null)return List.of(familyOffer("fetch_hat",58,"hat_chore"));
         // Finish collecting and depositing the real load before routine care can send the parent home again.
-        if(entity.forageTrip()!=null&&entity.forageTrip().outing())return false;
-        if(feeding.startFirstMealCare())return true;
-        if(ordinaryLandFree(entity) && startLandChildSearch())return true;
-        if(feeding.startCare())return true;
+        if(entity.forageTrip()!=null&&entity.forageTrip().outing())return List.of();
+        if(feeding.canFirstMealCare())return List.of(familyOffer("first_meal",88,"first_meal"));
+        if(ordinaryLandFree(entity) && searchDue())return List.of(familyOffer("land_search",65,"land_search"));
+        if(feeding.canCare())return List.of(familyOffer("feed_child",68,"feed_child"));
         if(ordinaryLandFree(entity)) {
             // A caring parent glances at its young: one that drifts to the band edge is called back before it is lost.
-            if(startWatchChild())return true;
-            if(startAbsence()||startHomeWatch())return true;
+            if(tether.canWatch())return List.of(familyOffer("watch_child",50,"watch_child"));
+            if(absence().canStart())return List.of(familyOffer("absence",55,"kin_overdue"));
+            if(watch.canStart())return List.of(familyOffer("watch_home",50,"watch_home"));
         } else if(!entity.profile().landSettler() && !entity.predator().rearing()) {
             var child=level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(10),other->!other.family().adult()
                     &&other.childhood().shouldStayWithParents()&&Bonds.parentOf(entity,other)&&entity.life().canRecognize(other))
-                    .stream().filter(other->entity.distanceToSqr(other)>6.25&&entity.hasLineOfSight(other)).min(Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
-            if(child!=null) { task=Task.WAIT_CHILD;target=child;taskTicks=0;Performances.play(entity, "sad.wait_child", Facts.of("wait_family"));return true; }
+                    .stream().anyMatch(other->entity.distanceToSqr(other)>6.25&&entity.hasLineOfSight(other));
+            if(child)return List.of(familyOffer("wait_child",40,"wait_child"));
         }
-        if(!entity.profile().houseBody()&&ready()&&(FamilyConfig.NATURAL_PAIRING.get()||partner()!=null||sexDrive>0)) {
-            var data=FamilyData.get(level());
-            if(data.busyParent(entity.getUUID()))return false;
-            target=level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(3),other->
-                    other.family().task()==Task.COURT&&other.family().target()==entity&&canReproduceWith(other)).stream().findFirst().orElse(null);
-            if(target!=null) { receiveCourt();return true; }
-            // A candidate she cannot pair with while her partner stands still gets a real answer: she turns her back on him.
-            target=level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(3),
-                    other->other.family().target()==entity&&Courtship.askingForRefusal(other)).stream().findFirst().orElse(null);
-            if(target!=null) { task=Task.RECEIVE_COURT;courtship.resetAttempt();taskTicks=0;return true; }
-            target=courtship.comeback();
-            boolean comeback=target!=null,declined=false;
-            if(target==null)target=level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(3),other->
-                    SettlementSeasons.mayCourt(entity)&&entity.getUUID().compareTo(other.getUUID())<0
-                            &&other.family().task()==Task.NONE&&!other.holdsExclusiveMove()&&!data.busyParent(other.getUUID())&&courtship.mayStart(other)&&canReproduceWith(other))
-                    .stream().findFirst().orElse(null);
-            // Nobody free will have him: an adult whose partner still stands is courted anyway, and answers with her back.
-            if(target==null) {
-                target=level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(3),other->
-                    other.family().task()==Task.NONE&&!other.holdsExclusiveMove()&&!data.busyParent(other.getUUID())&&courtship.refusedPairing(other))
-                    .stream().findFirst().orElse(null);
-                declined=target!=null;
+        if(courtshipCandidateExists())return List.of(familyOffer("courtship",45,"courtship"));
+        return List.of();
+    }
+    private Desire familyOffer(String intentId,double desire,String why) {
+        return Desire.offer("family",intentId,null,desire,0,Tier.ORDINARY,()->entity.blockPosition(),()->why);
+    }
+    /** Commits the one offer {@link #offers} chose: re-derives its target through the same pure finders used to peek
+     *  it (same tick, so no staleness) and performs the exact mutation the deleted first-match chain used to. */
+    public boolean begin(Desire offer) {
+        return switch(offer.intentId()) {
+            case "attend_offering" -> beginAttend(offeringAttendance);
+            case "attend_birth" -> beginAttend(birthAttendance);
+            case "attend_welcome" -> beginAttend(welcomeAttendance);
+            case "answer_denial" -> { var caller=denialResponse(); if(caller==null)yield false;
+                target=caller;task=Task.FOLLOW;taskTicks=0;yield true; }
+            case "brood" -> { task=Task.BROOD;taskTicks=0;yield true; }
+            case "foster_follow" -> { var caregiver=closestParent(); if(caregiver==null)yield false;
+                target=caregiver;task=Task.FOLLOW;taskTicks=0;yield true; }
+            case "answer_call" -> { var heard=adult()?null:call.heard(); if(heard==null)yield false;
+                answerParentCall(heard);yield true; }
+            case "child_feed","feed_child" -> feeding.startCare();
+            case "absence" -> startAbsence();
+            case "watch_home" -> startHomeWatch();
+            case "seek_help" -> seekingFamilyHelp() && !familyTravelling() && closestParent()==null && startFamilyHelp();
+            case "watch_leave" -> startWatchLeave();
+            case "stay_home" -> { task=Task.STAY_HOME;target=null;taskTicks=0;yield true; }
+            case "migration_follow" -> { var escort=migrationEscort(); if(escort==null||withinFollowDistance(escort))yield false;
+                target=escort;task=Task.FOLLOW;taskTicks=0;yield true; }
+            case "follow_parent" -> { var parent=closestParent(); if(parent==null||withinFollowDistance(parent))yield false;
+                tether.edgeCue(tether.leash());target=parent;task=Task.FOLLOW;taskTicks=0;yield true; }
+            case "fetch_hat" -> { choreHat=hatChore(); if(choreHat==null)yield false;task=Task.FETCH_HAT;taskTicks=0;yield true; }
+            case "first_meal" -> feeding.startFirstMealCare();
+            case "land_search" -> ordinaryLandFree(entity) && startLandChildSearch();
+            case "watch_child" -> startWatchChild();
+            case "wait_child" -> {
+                var child=level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(10),other->!other.family().adult()
+                        &&other.childhood().shouldStayWithParents()&&Bonds.parentOf(entity,other)&&entity.life().canRecognize(other))
+                        .stream().filter(other->entity.distanceToSqr(other)>6.25&&entity.hasLineOfSight(other)).min(Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
+                if(child==null)yield false;
+                task=Task.WAIT_CHILD;target=child;taskTicks=0;Performances.play(entity, "sad.wait_child", Facts.of("wait_family"));yield true;
             }
-            var releasedGoal=comeback?courtship.consumeComeback():null;
-            if(target!=null&&!declined&&!allowCourt(target)){target=null;return false;}
-            if(target!=null) { beginCourt(declined,releasedGoal);return true; }
+            case "courtship" -> commitCourtship();
+            default -> false;
+        };
+    }
+    private boolean beginAttend(TableauAttendee chosen) {
+        var centre=chosen.pick();
+        if(centre==null)return false;
+        activeAttendee=chosen;
+        activeAttendee.begin(centre);target=centre;task=Task.ATTEND;taskTicks=0;return true;
+    }
+    /** Read-only mirror of {@link #commitCourtship}'s guard and candidate search; never mutates. */
+    private boolean courtshipCandidateExists() {
+        if(entity.profile().houseBody()||!ready()||!(FamilyConfig.NATURAL_PAIRING.get()||partner()!=null||sexDrive>0))return false;
+        var data=FamilyData.get(level());
+        if(data.busyParent(entity.getUUID()))return false;
+        if(level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(3),other->
+                other.family().task()==Task.COURT&&other.family().target()==entity&&canReproduceWith(other)).stream().findAny().isPresent())return true;
+        if(level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(3),
+                other->other.family().target()==entity&&Courtship.askingForRefusal(other)).stream().findAny().isPresent())return true;
+        if(courtship.comeback()!=null)return true;
+        if(level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(3),other->
+                SettlementSeasons.mayCourt(entity)&&entity.getUUID().compareTo(other.getUUID())<0
+                        &&other.family().task()==Task.NONE&&!other.holdsExclusiveMove()&&!data.busyParent(other.getUUID())&&courtship.mayStart(other)&&canReproduceWith(other))
+                .stream().findAny().isPresent())return true;
+        return level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(3),other->
+                other.family().task()==Task.NONE&&!other.holdsExclusiveMove()&&!data.busyParent(other.getUUID())&&courtship.refusedPairing(other))
+                .stream().findAny().isPresent();
+    }
+    /** Verbatim commit of the deleted courtship tail: self-contained (re-finds its own target), guarded again on entry. */
+    private boolean commitCourtship() {
+        if(entity.profile().houseBody()||!ready()||!(FamilyConfig.NATURAL_PAIRING.get()||partner()!=null||sexDrive>0))return false;
+        var data=FamilyData.get(level());
+        if(data.busyParent(entity.getUUID()))return false;
+        target=level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(3),other->
+                other.family().task()==Task.COURT&&other.family().target()==entity&&canReproduceWith(other)).stream().findFirst().orElse(null);
+        if(target!=null) { receiveCourt();return true; }
+        // A candidate she cannot pair with while her partner stands still gets a real answer: she turns her back on him.
+        target=level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(3),
+                other->other.family().target()==entity&&Courtship.askingForRefusal(other)).stream().findFirst().orElse(null);
+        if(target!=null) { task=Task.RECEIVE_COURT;courtship.resetAttempt();taskTicks=0;return true; }
+        target=courtship.comeback();
+        boolean comeback=target!=null,declined=false;
+        if(target==null)target=level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(3),other->
+                SettlementSeasons.mayCourt(entity)&&entity.getUUID().compareTo(other.getUUID())<0
+                        &&other.family().task()==Task.NONE&&!other.holdsExclusiveMove()&&!data.busyParent(other.getUUID())&&courtship.mayStart(other)&&canReproduceWith(other))
+                .stream().findFirst().orElse(null);
+        // Nobody free will have him: an adult whose partner still stands is courted anyway, and answers with her back.
+        if(target==null) {
+            target=level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(3),other->
+                other.family().task()==Task.NONE&&!other.holdsExclusiveMove()&&!data.busyParent(other.getUUID())&&courtship.refusedPairing(other))
+                .stream().findFirst().orElse(null);
+            declined=target!=null;
         }
+        var releasedGoal=comeback?courtship.consumeComeback():null;
+        if(target!=null&&!declined&&!allowCourt(target)){target=null;return false;}
+        if(target!=null) { beginCourt(declined,releasedGoal);return true; }
         return false;
     }
     /** Ordinary-life goals yield to the same candidate the family goal would take. */
@@ -1702,7 +1770,6 @@ public final class FamilyLife {
 
     public boolean claimHomeWatch() { return watch.start(); }
 
-    private boolean owesFamilyDuty() { return entity.duty().holds(Kind.WATCH) || entity.duty().holds(Kind.SEARCH); }
 
     private void answerParentCall(YukkuriEntity parent) {
         var at = call.answer(parent);

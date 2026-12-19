@@ -188,6 +188,12 @@ final class FamilyFeeding {
                 .min(Comparator.comparingDouble((YukkuriEntity child)->child.life().nutrition()).thenComparingDouble(o.entity()::distanceToSqr)).orElse(null);
     }
 
+    /** Read-only: whether {@link #startCare()} would begin caring for an own child right now. */
+    boolean canCare() { return careReady() && hungriestOwnChild() != null; }
+
+    /** Read-only: whether {@link #startFirstMealCare()} would begin an adjacent newborn's first meal right now. */
+    boolean canFirstMealCare() { return careReady() && hungriestUnfedNewborn() != null; }
+
     boolean stockedMealDue() {
         if(!careReady())return false;
         var child=hungriestOwnChild();

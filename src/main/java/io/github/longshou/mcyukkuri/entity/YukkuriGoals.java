@@ -133,8 +133,6 @@ final class YukkuriGoals {
         goalSelector.addGoal(1, new WheelWaitGoal());
         goalSelector.addGoal(2, new HoldActionGoal());
         goalSelector.addGoal(2, presentationGoals.bind(PresentationGoals.FAMILY, new BirthGoal()));
-        // Standing round a labouring mate or mother outranks the habitat upkeep (4) and the family routines (5); a search for a missing young, danger and urgent needs still come first (FamilyLife.canAttend).
-        goalSelector.addGoal(3, landBinding(PresentationGoals.FAMILY, new AttendGoal()));
         // Component goals retain the CareReceiver insertion point; EARLY factories may only retain the owner here.
         owner.registerComponentGoals(goalSelector, presentationGoals);
         // Add-on domain goals (the aquatic life): registered by the registration entry, never named here.
@@ -245,7 +243,7 @@ final class YukkuriGoals {
         goalSelector.addGoal(4, basicBinding(PresentationGoals.TEMPT, tempt));
         foodNotice = new FoodNoticeGoal(owner);
         goalSelector.addGoal(4, basicBinding(PresentationGoals.TEMPT, foodNotice));
-        goalSelector.addGoal(5, landBinding(PresentationGoals.FAMILY, new FamilyGoal()));
+        executor(5, presentationGoals.bind(PresentationGoals.FAMILY, new FamilyExecutor()));
         goalSelector.addGoal(5, new AgitationLife.BehaviorGoal(owner));
         goalSelector.addGoal(1, new AgitationLife.HeldGoal(owner));
         executor(4, presentationGoals.bind(PresentationGoals.HOUSE, new HouseGoal()));
@@ -735,26 +733,30 @@ final class YukkuriGoals {
         @Override public Step advance() { return owner.house().stepGoal(); }
         @Override public void end(String reason) { owner.house().stop(); }
     }
-    private final class FamilyGoal extends Goal {
-        @Override public boolean isInterruptable() { return BehaviorContinuity.emergency(owner) || owner.family().carry().setDownDue()
-                || owner.family().watchingHome() || !(owner.family().active() && !owner.family().yieldsToComfort()); }
-        FamilyGoal() { setFlags(EnumSet.of(Flag.MOVE,Flag.LOOK)); }
-        @Override public boolean canUse() { return !owner.family().prioritizesBirth()&&!owner.family().attending()&&(!WildEvents.reserved(owner)||owner.life().hasUrgentNeed())&&owner.family().canUse(); }
-        @Override public boolean canContinueToUse() { return !owner.family().prioritizesBirth()&&!owner.family().attending()&&(!WildEvents.reserved(owner)||owner.life().hasUrgentNeed())&&owner.family().canContinue(); }
-        @Override public boolean requiresUpdateEveryTick() { return true; }
-        @Override public void tick() { owner.family().tickGoal(); }
-        @Override public void stop() { owner.family().stopGoal(); }
-    }
-    /** The mate or older young of a labouring mother: the family errand ATTEND, run above the ordinary family goal and the habitat upkeep. */
-    private final class AttendGoal extends Goal {
-        AttendGoal() { setFlags(EnumSet.of(Flag.MOVE,Flag.LOOK)); }
-        // Danger and the hurt newborn's comfort (BirthGoal, 2) take the body over; nothing else interrupts the tableau.
-        @Override public boolean isInterruptable() { return BehaviorContinuity.emergency(owner)||owner.family().prioritizesBirth(); }
-        @Override public boolean canUse() { return owner.family().canAttend(); }
-        @Override public boolean canContinueToUse() { return owner.family().attending()&&owner.family().canContinue(); }
-        @Override public boolean requiresUpdateEveryTick() { return true; }
-        @Override public void tick() { owner.family().tickGoal(); }
-        @Override public void stop() { owner.family().stop(); }
+    /** Care, search, following, attendance and courtship as one offer: {@link io.github.longshou.mcyukkuri.family.FamilyLife#offers}
+     *  peeks the next errand (ATTEND included, since it preempts the rest exactly as the deleted AttendGoal did), {@code begin}
+     *  commits it. Interruptability is per task, not a blanket flag: a running tableau (ATTEND) only yields to danger or the
+     *  birth-priority comfort beat; an ordinary errand also yields whenever the body would yield it to comfort anyway. */
+    private final class FamilyExecutor extends DriveGoal {
+        FamilyExecutor() { super(owner); setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
+        @Override protected boolean eligible() {
+            return !owner.family().prioritizesBirth() && (!WildEvents.reserved(owner) || owner.life().hasUrgentNeed());
+        }
+        @Override protected List<Desire> wants() {
+            var held = owner.drive().held();
+            if (held != null && held.executor() == this && owner.family().canContinue()) return List.of(held.desire());
+            return owner.family().offers();
+        }
+        @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) { return owner.family().begin(offer.desire()); }
+        @Override public boolean stillValid() { return owner.family().canContinue(); }
+        @Override protected boolean interruptible() {
+            if (owner.family().attending()) return BehaviorContinuity.emergency(owner) || owner.family().prioritizesBirth();
+            return BehaviorContinuity.emergency(owner) || owner.family().carry().setDownDue()
+                    || owner.family().watchingHome() || owner.family().yieldsToComfort();
+        }
+        @Override public Commitment commitment() { return interruptible() ? Commitment.NONE : Commitment.HARD; }
+        @Override public Step advance() { owner.family().tickGoal(); return Step.RUNNING; }
+        @Override public void end(String reason) { owner.family().stopGoal(); }
     }
     /**
      * Both roles of a running birth: while the current beat casts this body, it runs the beat's intent for it with
