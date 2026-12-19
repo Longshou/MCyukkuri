@@ -303,7 +303,8 @@ public final class PlayLife {
                 // Waiting for a taken station costs against a free one of nearly the same liking.
                 score -= .12;
             } else if (giveUpActive(pos)) {
-                if (!outing && giveUpHeld(pos)) continue;
+                // A wary body that gave a station up does not come back to it once the rival is gone.
+                if (!outing && (giveUpHeld(pos) || entity.life().personality().temperament().is(Temperament.Gate.WARY))) continue;
                 score -= .5;
             }
             // A station this body just won comes first, ahead of what its gaze happens to score highest.
