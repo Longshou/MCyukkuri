@@ -1003,18 +1003,13 @@ public final class SurfaceApproach {
     }
 
     // ==== planning ====
-    private static Route none(YukkuriEntity actor,Vec3 destination,int why){
-        GameplayLog.limited(actor,"approach","plan_none",200,"surface plan refused at={} destination={} check={}",GameplayLog.at(actor.position()),GameplayLog.at(destination),why);
-        return null;
-    }
-
     /** {@code straight}: a direct last step (or the way round the first footprint on it) may serve instead of a route. */
     private static Route plan(YukkuriEntity actor,Vec3 destination,AABB body,boolean straight){
         return plan(actor,destination,body,straight,null);
     }
 
     private static Route plan(YukkuriEntity actor,Vec3 destination,AABB body,boolean straight,Vec3 landing){
-        if(!supported(actor,destination)||TravelRange.keepBabyHome(actor)&&!TravelRange.babyDestination(actor,BlockPos.containing(destination)))return none(actor,destination,1);
+        if(!supported(actor,destination)||TravelRange.keepBabyHome(actor)&&!TravelRange.babyDestination(actor,BlockPos.containing(destination)))return null;
         if(landing!=null&&straight&&clearLastStep(actor,landing,destination))return new Route(null,landing.distanceTo(destination));
         if(landing==null&&straight&&clearOf(actor,actor.position(),destination,body)&&(arrived(actor,destination)||clearLastStep(actor,destination)&&walkable(actor,destination)))
             return new Route(null,actor.position().distanceTo(destination));
@@ -1029,7 +1024,7 @@ public final class SurfaceApproach {
                     &&clearLastStep(actor,at,destination)&&(landing!=null||!controller(actor).failedNode(actor,destination,at,body)))
                 targets.add(new BlockPos(x+dx,Mth.floor(at.y+.5),z+dz));
         }
-        if(targets.isEmpty())return none(actor,destination,2);
+        if(targets.isEmpty())return null;
         var navigation=actor.getNavigation();
         Path path;
         if(landing!=null){
@@ -1038,21 +1033,20 @@ public final class SurfaceApproach {
         }else{
             path=navigation instanceof YukkuriGroundNavigation ground?ground.createApproachPath(targets,body,destination):navigation.createPath(targets,0);
         }
-        if(path==null||!path.canReach()||path.getNodeCount()==0)return none(actor,destination,3);
+        if(path==null||!path.canReach()||path.getNodeCount()==0)return null;
         var first=floor(actor,path.getEntityPosAtNode(actor,0));
         if(landing!=null){
-            if(first==null||!clearLastStep(actor,landing,first))return none(actor,destination,4);
-        }else if(first!=null&&actor.onGround()&&NestDoorway.at(actor,actor.position())==null&&Math.abs(first.y-actor.getY())<=.25&&!clearLastStep(actor,first))return none(actor,destination,5);
+            if(first==null||!clearLastStep(actor,landing,first))return null;
+        }else if(first!=null&&actor.onGround()&&NestDoorway.at(actor,actor.position())==null&&Math.abs(first.y-actor.getY())<=.25&&!clearLastStep(actor,first))return null;
         Vec3 before=landing!=null?landing:actor.position();double length=0;
         for(int i=0;i<path.getNodeCount();i++){
             var next=path.getEntityPosAtNode(actor,i);
-            if(!clearOf(actor,before,next,body))return none(actor,destination,60+i);
-            if(!dryStep(actor,before,next))return none(actor,destination,80+i);
+            if(!clearOf(actor,before,next,body)||!dryStep(actor,before,next))return null;
             length+=before.distanceTo(next);before=next;
         }
         // Recheck the chosen endpoint: vanilla may return a partial route, or a node at a different height.
         var end=floor(actor,before);
-        if(end==null||!clearOf(actor,end,destination,body)||!clearLastStep(actor,end,destination))return none(actor,destination,7);
+        if(end==null||!clearOf(actor,end,destination,body)||!clearLastStep(actor,end,destination))return null;
         return new Route(path,length+end.distanceTo(destination));
     }
 
