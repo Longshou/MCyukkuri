@@ -38,7 +38,19 @@ public final class CompanionMemory {
     private final Set<UUID> present = new HashSet<>();
     private final Set<UUID> vacant = new HashSet<>();
 
+    /** The captain of the expedition this body is on (itself when it leads); null off any expedition. Never saved: a trip ends on reload. */
+    private UUID captain;
+
     public CompanionMemory(YukkuriEntity body) { this.body = body; }
+
+    public UUID captain() { return captain; }
+    /** This body set out behind {@code leader} (its own id when it leads the trip). */
+    public void followCaptain(UUID leader) { captain = leader; }
+    public void leaveParty() { captain = null; }
+    /** Whether this body remembers {@code other} as being on its trip: the same captain, or the captain herself. */
+    public boolean together(YukkuriEntity other) {
+        return captain != null && captain.equals(other.component(YukkuriComponents.COMPANION_MEMORY).captain);
+    }
 
     private String dimension() { return body.level().dimension().location().toString(); }
     private long now() { return body.level().getGameTime(); }

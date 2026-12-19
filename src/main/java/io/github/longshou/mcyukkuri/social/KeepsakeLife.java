@@ -37,7 +37,9 @@ import io.github.longshou.mcyukkuri.play.PlayWant;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.Identity;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -98,8 +100,8 @@ public final class KeepsakeLife implements MotorOwner {
     /** The other side of a grabbed keepsake: who took it, and when it answers. */
     private YukkuriEntity snatchThief;
     private int answerWait;
-    /** A keepsake the body did not see or hear taken; it looks for it once it is awake. */
-    private BlockPos missedAt;
+    /** The dolls this body keeps beside it as it last saw them: one taken unseen shows as a bare place it later looks at. */
+    private final KeptLook kept = new KeptLook();
 
     public KeepsakeLife(YukkuriEntity entity) {
         this.entity = entity;
@@ -247,7 +249,7 @@ public final class KeepsakeLife implements MotorOwner {
             else answer();
         }
         if (leaveWait > 0 && --leaveWait == 0) leave();
-        if (missedAt != null && !entity.life().isSleeping()) discoverLoss();
+        if (entity.tickCount % 10 == 0) for (var at : kept.lookOver(entity, keptDolls())) discoverLoss(at);
         // A body that kept a keepsake over water puts it down once it reaches dry ground outside the blocked cell.
         if (!carried().isEmpty() && phase == Phase.IDLE && !entity.blockPosition().equals(blockedDropAt)
                 && entity.onGround() && !entity.isInWaterOrBubble()) {
@@ -631,9 +633,8 @@ public final class KeepsakeLife implements MotorOwner {
     }
 
     /** A doll this body was keeping disappeared without it seeing or hearing it: it looks where the doll had been. */
-    private void discoverLoss() {
-        BlockPos at = missedAt;
-        missedAt = null;
+    private void discoverLoss(Vec3 place) {
+        BlockPos at = BlockPos.containing(place);
         Motor.face(entity, SurfaceApproach.yaw(entity.position(), Vec3.atCenterOf(at)));
         String face = entity.life().personality().attachment() >= 60 ? "sad" : "confused";
         emitBeat("pickup_missed", face, "none", "ground", 80, "at=" + GameplayLog.at(Vec3.atCenterOf(at)));
@@ -647,12 +648,12 @@ public final class KeepsakeLife implements MotorOwner {
         var level = (ServerLevel) player.level();
         for (var body : level.getEntitiesOfClass(YukkuriEntity.class, doll.getBoundingBox().inflate(Keepsakes.WITH_RADIUS),
                 b -> b.isAlive() && !b.inert() && Keepsakes.fond(b, doll.doll()))) {
-            if (Senses.perceives(body, doll.position(), null, Cue.PICKUP_ITEM) != null) body.keepsake().tookDoll(player);
-            else body.keepsake().missedPickup(doll.blockPosition());
+            if (Senses.perceives(body, doll.position(), null, Cue.PICKUP_ITEM) != null) body.keepsake().tookDoll(player, doll);
         }
     }
 
-    private void tookDoll(Player player) {
+    private void tookDoll(Player player, PlacedDollEntity doll) {
+        kept.forget(doll.getUUID());
         boolean owner = entity.pet().owned(player);
         String face = owner ? "teary" : EmotionCourse.onsetFace(entity.mind().feeling().wrongedKind());
         String line = owner ? "" : "treasure_stolen";
@@ -666,7 +667,14 @@ public final class KeepsakeLife implements MotorOwner {
                 "player=" + player.getUUID(), level().getGameTime()));
     }
 
-    private void missedPickup(BlockPos at) { missedAt = at.immutable(); }
+    /** The dolls kept beside this body now, by id and place. */
+    private Map<UUID, Vec3> keptDolls() {
+        var out = new HashMap<UUID, Vec3>();
+        for (var doll : level().getEntitiesOfClass(PlacedDollEntity.class, entity.getBoundingBox().inflate(Keepsakes.WITH_RADIUS),
+                d -> d.isAlive() && Keepsakes.fond(entity, d.doll()) && entity.distanceToSqr(d) <= Keepsakes.WITH_RADIUS * Keepsakes.WITH_RADIUS))
+            out.put(doll.getUUID(), doll.position());
+        return out;
+    }
 
     private void tickFetch() {
         if (picking) {
@@ -1002,7 +1010,7 @@ public final class KeepsakeLife implements MotorOwner {
         snatchThief = null;
         leaveWait = 0;
         answerWait = 0;
-        missedAt = null;
+        kept.clear();
     }
 
     /** The dry spot beside her own nest's rim: the mouth lets go anywhere but inside the nest hollow. */

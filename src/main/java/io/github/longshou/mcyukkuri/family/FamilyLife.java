@@ -18,6 +18,7 @@ import io.github.longshou.mcyukkuri.mind.EmotionEvent;
 import io.github.longshou.mcyukkuri.dialogue.NativeDialogue;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
+import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
@@ -2371,7 +2372,7 @@ public final class FamilyLife {
         if (entity.expedition().active()) {
             for (var witness : Senses.witnesses(level(), entity.getEyePosition(), null, Cue.DYING_CRY, entity)) {
                 var other = witness.body();
-                if (other.expedition().together(entity) && Senses.awake(other) && other.life().canRecognize(entity))
+                if (other.component(YukkuriComponents.COMPANION_MEMORY).together(entity) && Senses.awake(other) && other.life().canRecognize(entity))
                     witnesses.add(other);
             }
         }

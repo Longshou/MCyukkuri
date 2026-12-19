@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.family;
 
+import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
@@ -14,13 +15,13 @@ import java.util.UUID;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Kin who perceive an explorer home with a stored treasure gather round her (FamilyTableau) before greeting her: each walks to
+ * Kin who perceive an explorer home (a stored treasure, or the walk's end) gather round her (FamilyTableau) before greeting her: each walks to
  * its own slot on the ring by its tie and character, faces her, and once there shows the welcome its own temperament gives (a
  * worried parent checks her over, a bold curious young flutters, the rest give the happy kin_return). Asleep, carrying, labouring
  * or unaware kin stay away. Server-side and transient like the other tableau attendees.
  */
 final class WelcomeAttendance implements TableauAttendee {
-    /** How long after the treasure is stored the homecoming still draws kin (ticks). */
+    /** How long after the return the homecoming still draws kin (ticks). */
     private static final int WINDOW = 300;
     /** Longest one welcome attendance lasts (ticks), even if the returner lingers. */
     private static final int LIMIT = 500;
@@ -58,13 +59,13 @@ final class WelcomeAttendance implements TableauAttendee {
         long now = e.level().getGameTime();
         for (var c : e.level().getEntitiesOfClass(YukkuriEntity.class, e.getBoundingBox().inflate(FamilyTableau.reach(1)),
                 c -> c != e && c.isAlive())) {
-            long at = c.expedition().treasureReturnedAt();
+            long at = c.expedition().returnedAt();
             if (at < 0 || now - at > WINDOW) continue;
             if (c.getUUID().equals(answeredCentre) && at == answeredAt) continue;
-            if (e.expedition().sameExpedition(c)) continue;
+            if (e.component(YukkuriComponents.COMPANION_MEMORY).together(c)) continue;
             if (!Bonds.careOrMate(e, c) || !e.life().canRecognize(c)) continue;
             var via = Senses.perceives(e, c.getEyePosition(), null, Cue.COMPANION_CALL);
-            if (via == null || !c.expedition().treasureReturnedSpoken() && via != Senses.Via.SAW) continue;
+            if (via == null || !c.expedition().returnedSpoken() && via != Senses.Via.SAW) continue;
             double p = FamilyTableau.pull(e, tie(e, c), c.getUUID());
             if (!FamilyTableau.comes(p) || e.distanceTo(c) > FamilyTableau.reach(p)) continue;
             if (best == null || p > bestPull || p == bestPull && e.distanceToSqr(c) < e.distanceToSqr(best)) { best = c; bestPull = p; }
@@ -76,7 +77,7 @@ final class WelcomeAttendance implements TableauAttendee {
         var e = me();
         centre = c.getUUID();
         answeredCentre = centre;
-        answeredAt = c.expedition().treasureReturnedAt();
+        answeredAt = c.expedition().returnedAt();
         meeting.clear();
         played = false;
         begun = e.level().getGameTime();
@@ -96,7 +97,7 @@ final class WelcomeAttendance implements TableauAttendee {
         long now = e.level().getGameTime();
         if (c == null || e.distanceToSqr(c) > 24 * 24 || now - begun >= LIMIT) return false;
         if (meeting.arrived() && played) return e.hasReaction() || now - playedAt < 15;
-        return now - c.expedition().treasureReturnedAt() <= WINDOW;
+        return now - c.expedition().returnedAt() <= WINDOW;
     }
 
     @Override public void tick() {

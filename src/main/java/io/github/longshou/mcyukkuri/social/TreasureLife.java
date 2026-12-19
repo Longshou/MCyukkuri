@@ -31,7 +31,9 @@ import io.github.longshou.mcyukkuri.settlement.ShelterBlockEntity;
 import io.github.longshou.mcyukkuri.status.Identity;
 import java.util.Comparator;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -76,7 +78,9 @@ public final class TreasureLife extends Goal implements MotorOwner {
 
     private final YukkuriEntity entity;
     private ItemEntity target;
-    private BlockPos blockedDropAt, missedAt;
+    private BlockPos blockedDropAt;
+    /** Where this owner last saw each of its displays: a theft it did not witness shows as a bare place it later looks at. */
+    private final KeptLook kept = new KeptLook();
     private int cooldown, scanWait, gazeWait, elapsed;
     private double closestHome;
     private Spot spot;
@@ -175,7 +179,7 @@ public final class TreasureLife extends Goal implements MotorOwner {
                 && (blockedDropAt != null || mustStop())) releaseFind();
         if (entity.expedition().seeking()) scanWait = Math.min(scanWait, 10);
         if (scanWait > 0) scanWait--;
-        if (missedAt != null && Senses.awake(entity) && Senses.sees(entity, Vec3.atCenterOf(missedAt), (BlockPos) null, null)) discovered();
+        if (entity.tickCount % 10 == 0) for (var ignored : kept.lookOver(entity, shown())) discovered();
         if (gazeWait > 0) { gazeWait--; return; }
         gazeWait = 100;
         if (count() == 0 || !level().isNight() || active() || !eligible() || entity.getRandom().nextInt(6) != 0) return;
@@ -514,14 +518,20 @@ public final class TreasureLife extends Goal implements MotorOwner {
             owner.treasure().robbedBy(player, at);
     }
 
+    private Map<UUID, Vec3> shown() {
+        var out = new HashMap<UUID, Vec3>();
+        for (var display : displays()) out.put(display.getUUID(), display.position());
+        return out;
+    }
+
     /** A theft by a player: seen or heard, it is answered at once as a loss; unseen, the owner finds the place bare when it next looks. */
     private void robbedBy(Player player, Vec3 at) {
         relist();
         if (Senses.perceives(entity, at, null, Cue.PICKUP_ITEM) == null) {
-            missedAt = BlockPos.containing(at);
             GameplayLog.event(entity, "treasure", "taken unseen player={} at={}", player.getUUID(), GameplayLog.at(at));
             return;
         }
+        kept.answered(level());
         grieve(player);
         entity.life().personality().treasureTaken(player.getUUID());
         entity.mind().feeling().wronged(player.getUUID(), .7f);
@@ -536,7 +546,6 @@ public final class TreasureLife extends Goal implements MotorOwner {
 
     /** The place of a treasure it did not see taken is in view again: it is gone, and it grieves for it. */
     private void discovered() {
-        missedAt = null;
         grieve(null);
         GameplayLog.event(entity, "treasure", "missing found held={}", count());
     }
@@ -588,7 +597,7 @@ public final class TreasureLife extends Goal implements MotorOwner {
         var tag = new CompoundTag(); tag.putInt("Cooldown", cooldown); return tag;
     }
     public void load(CompoundTag tag) {
-        target = null; blockedDropAt = null; missedAt = null; relist();
+        target = null; blockedDropAt = null; kept.clear(); relist();
         cooldown = Math.clamp(tag.getInt("Cooldown"), 0, 24000);
     }
 }

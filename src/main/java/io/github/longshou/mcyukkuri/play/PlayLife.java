@@ -61,7 +61,8 @@ public final class PlayLife {
     private static final double OWNER_BERTH_SQR = 9;
 
     private record Beat(String name, String line, PlayBlock.Kind kind, long at) {}
-    private record Skip(int boredom, long holdUntil) {}
+    /** A station given up: boredom it was given up at, the sulk hold, and the tick the body's memory of it fades. */
+    private record Skip(int boredom, long holdUntil, long forgetAt) {}
     /** A beat waits this long for its face to settle before it is logged with the face shown (the arbiter's own wait). */
     private static final int BEAT_WAIT = 60;
 
@@ -222,10 +223,13 @@ public final class PlayLife {
 
     private void rememberGiveUp(BlockPos pos, int holdTicks) {
         if (gaveUp.size() >= MAX_REMEMBERED_GIVEUPS) gaveUp.clear();
-        gaveUp.put(pos.immutable(), new Skip(entity.dailyLife().boredom(), entity.level().getGameTime() + holdTicks));
+        long now = entity.level().getGameTime();
+        // A wary body keeps away from a yielded station for a while its own boldness sets (a timid one remembers longest), then forgets it.
+        long memory = 1800 + Math.round(4200 * entity.life().personality().temperament().timid());
+        gaveUp.put(pos.immutable(), new Skip(entity.dailyLife().boredom(), now + holdTicks, now + memory));
     }
 
-    /** A finished session lets the body try again what it gave up, except a wary one: it does not go back to a station it yielded. */
+    /** A finished session lets the body try again what it gave up, except a wary one: it keeps away from a station it yielded until its memory of it fades (see {@link #rememberGiveUp}). */
     private void forgetGiveUps() {
         if (!entity.life().personality().temperament().is(Temperament.Gate.WARY)) gaveUp.clear();
     }
@@ -259,7 +263,10 @@ public final class PlayLife {
 
     public void clock() {
         // Expire these facts once, independently of how many executors compare the same facility.
-        if (!gaveUp.isEmpty()) gaveUp.values().removeIf(skip -> entity.dailyLife().boredom() > skip.boredom() + 10);
+        if (!gaveUp.isEmpty()) {
+            long now = entity.level().getGameTime();
+            gaveUp.values().removeIf(skip -> entity.dailyLife().boredom() > skip.boredom() + 10 || now >= skip.forgetAt());
+        }
         if (!refusedAt.isEmpty()) refusedAt.values().removeIf(at -> entity.dailyLife().boredom() > at + 10);
         if (wonStation != null && wonStation() == null) wonStation = null;
         if (cooldown > 0) cooldown--;
@@ -310,7 +317,7 @@ public final class PlayLife {
                 // Waiting for a taken station costs against a free one of nearly the same liking.
                 score -= .12;
             } else if (giveUpActive(pos)) {
-                // A wary body that gave a station up does not come back to it once the rival is gone.
+                // A wary body that gave a station up does not come back to it once the rival is gone, until it forgets.
                 if (!outing && (giveUpHeld(pos) || entity.life().personality().temperament().is(Temperament.Gate.WARY))) continue;
                 score -= .5;
             }

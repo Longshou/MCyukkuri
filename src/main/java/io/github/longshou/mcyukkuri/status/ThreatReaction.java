@@ -367,7 +367,7 @@ public final class ThreatReaction {
         long now = y.level().getGameTime();
         for (var witness : Senses.witnesses((ServerLevel) y.level(), y.getEyePosition(), null, Cue.THREAT_ALARM, y)) {
             var z = witness.body();
-            if (!Reactions.prey(z) || !Reactions.kin(y, z) && !y.expedition().together(z)) continue;
+            if (!Reactions.prey(z) || !Reactions.kin(y, z) && !y.component(YukkuriComponents.COMPANION_MEMORY).together(z)) continue;
             if (!hurt && danger instanceof HumanNpc && z.status().identity().companion()) continue;
             if (PunishmentReaction.decidesAsPlantParent(z, y, danger) && Senses.perceivedHarm(z, y, danger)) continue;
             // A parent paying penance to the owner who strikes its young answers through the penance, not by fleeing the owner.
