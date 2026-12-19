@@ -143,7 +143,7 @@ public final class GoTo implements Intent {
             }
             runner.tick();
             var result = runner.result();
-            if (result == IntentRunner.Result.EXHAUSTED || result == IntentRunner.Result.LOST) failed = Failure.at(body, stand, firstLeg(body, stand));
+            if (result == IntentRunner.Result.EXHAUSTED) failed = Failure.at(body, stand, firstLeg(body, stand));
             if (result == IntentRunner.Result.DONE) failed = null;
             if (!runner.active()) runner = null;
             return result;
