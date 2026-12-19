@@ -21,6 +21,7 @@ import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.Vec3;
+import io.github.longshou.mcyukkuri.intent.GoTo;
 import net.neoforged.neoforge.common.Tags;
 
 /** Keeps a claimant near its claimed site (or retreating), and lets it eat the claimed crops when hungry. */
@@ -38,6 +39,9 @@ public final class HomeClaimGoal extends Goal implements MotorOwner {
     @Override public String ownerId() { return Behaviors.HOME_CLAIM_RETURN; }
     @Override public boolean active() { return active; }
     @Override public void start() { active = true; }
+    private final GoTo.Travel travel = new GoTo.Travel();
+    /** A walk back that failed is not retried until conditions have had time to change. */
+    private long noRouteUntil;
     public HomeClaimGoal(YukkuriEntity entity) { this.entity=entity; setFlags(EnumSet.of(Flag.MOVE,Flag.LOOK)); }
     /** Read the already selected crop/return route; a long-lived claim alone never owns a pose. */
     @Nullable public String activity() {
@@ -73,7 +77,7 @@ public final class HomeClaimGoal extends Goal implements MotorOwner {
                 }
             }
         }
-        if (HomeClaim.away(entity,claim,false) && (claim.stage==HomeClaimData.Stage.RETREAT || HomeClaim.reachable(entity,claim))) {
+        if (entity.level().getGameTime()>=noRouteUntil && HomeClaim.away(entity,claim,false) && (claim.stage==HomeClaimData.Stage.RETREAT || HomeClaim.reachable(entity,claim))) {
             homing=true; crop=null; return true;
         }
         if (cooldown-->0) return false;
@@ -93,7 +97,7 @@ public final class HomeClaimGoal extends Goal implements MotorOwner {
         var claim=HomeClaim.of(entity);
         if (claim==null) return;
         if (opening!=null) { paneTick(); return; }
-        if (crop==null) { HomeClaim.step(entity,claim); return; }
+        if (crop==null) { if (!HomeClaim.step(entity,claim,travel)) { noRouteUntil=entity.level().getGameTime()+60; stop(); } return; }
         elapsed++;
         if (Grazing.reachesCrop(entity,crop)) {
             entity.getNavigation().stop();
@@ -138,6 +142,7 @@ public final class HomeClaimGoal extends Goal implements MotorOwner {
     @Override public void stop() {
         entity.motor().cancel(this,"home_claim_stopped");
         if (opening!=null && action!=null) endPane(entity.motor().last());
+        travel.stop();
         entity.status().reactions().threat().flight().forgetRoute();
         active=false; opening=null; action=null; crop=null; cropLook=0; homing=false; entity.getNavigation().stop();
     }

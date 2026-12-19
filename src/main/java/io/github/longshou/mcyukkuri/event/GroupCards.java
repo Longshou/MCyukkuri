@@ -27,6 +27,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
+import io.github.longshou.mcyukkuri.intent.GoTo;
 import net.neoforged.neoforge.event.EventHooks;
 
 /** Supplementary group scenes around shelters: nest monopoly and burrow collapse (bandit raids are a life drive, {@code DenRaid}). */
@@ -52,9 +53,11 @@ public final class GroupCards {
         Scene s = WildEventData.get(level).forMember(e.getUUID(),scene -> scene.kind == Kind.CARD && scene.card.equals(MONOPOLY));
         return s != null && s.active() && s.kind == Kind.CARD && s.card.equals(MONOPOLY);
     }
-    private static void go(YukkuriEntity e, Scene s, BlockPos goal, double distance) {
-        if (e.distanceToSqr(Vec3.atBottomCenterOf(goal)) <= distance * distance) { e.getNavigation().stop(); return; }
-        if (s.phaseTicks % 20 == 0) e.life().navigate(goal, .7, false);
+    /** Wait near the goal: one walk through {@code travel}, ended by the fact that the body is within {@code distance} of it. */
+    private static void go(YukkuriEntity e, GoTo.Travel travel, BlockPos goal, double distance) {
+        var stand = Vec3.atBottomCenterOf(goal);
+        if (e.distanceToSqr(stand) <= distance * distance) { travel.stop(); e.getNavigation().stop(); return; }
+        travel.tick("scene_wait", e, stand, .7, e.level().getGameTime() + 400, () -> e.distanceToSqr(stand) <= distance * distance);
     }
 
     // ---- 1. Nest monopoly -------------------------------------------------------------------------------------
@@ -120,9 +123,9 @@ public final class GroupCards {
             WildEvents.finish(level, s, Phase.COMPLETE, "apologized_and_shared");
         } else WildEvents.finish(level, s, Phase.COMPLETE, "kept_the_nest");
     }
-    private static void monopolyMove(YukkuriEntity e, Scene s, ShelterBlockEntity shelter) {
-        if (s.members.indexOf(e.getUUID()) == 0) go(e, s, shelter.entrance().relative(shelter.facing(), 2), 1.5);
-        else e.getNavigation().stop();
+    private static void monopolyMove(YukkuriEntity e, Scene s, ShelterBlockEntity shelter, GoTo.Travel travel) {
+        if (s.members.indexOf(e.getUUID()) == 0) go(e, travel, shelter.entrance().relative(shelter.facing(), 2), 1.5);
+        else { travel.stop(); e.getNavigation().stop(); }
     }
 
     // ---- 3. Burrow collapse -------------------------------------------------------------------------------------
@@ -139,7 +142,6 @@ public final class GroupCards {
         for (var resident : residents) {
             if (resident.getHealth() > 3) resident.hurt(level.damageSources().generic(), 1 + resident.getRandom().nextInt(2));
             resident.mind().felt(EmotionEvent.FRIGHTENED); Performances.play(resident, "fear.collapse", Facts.of("afraid"));
-            resident.life().navigate(shelter.entrance(), 1.4, false);
         }
         var ids = residents.stream().limit(6).map(YukkuriEntity::getUUID).toList();
         var scene = WildEventData.get(level).start(Kind.CARD, COLLAPSE, GlobalPos.of(level.dimension(), at), ids, null, level.getGameTime());
@@ -153,10 +155,10 @@ public final class GroupCards {
         if (s.card.equals(MONOPOLY)) monopolyAdvance(level, s, all);
         else WildEvents.finish(level, s, Phase.COMPLETE, "collapsed_in_long_rain");
     }
-    public static void move(YukkuriEntity e, Scene s) {
+    public static void move(YukkuriEntity e, Scene s, GoTo.Travel travel) {
         var shelter = shelterAt((ServerLevel) e.level(), s);
         if (shelter == null) return;
-        if (s.card.equals(MONOPOLY)) monopolyMove(e, s, shelter);
+        if (s.card.equals(MONOPOLY)) monopolyMove(e, s, shelter, travel);
     }
     private GroupCards() {}
 }

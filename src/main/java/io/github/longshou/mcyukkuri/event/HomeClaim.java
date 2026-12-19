@@ -62,6 +62,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import io.github.longshou.mcyukkuri.intent.GoTo;
+import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
@@ -548,13 +550,14 @@ public final class HomeClaim {
         var at=stand(y,c);
         return at!=null&&y.distanceToSqr(at)<= (c.occupation?.36:1) && reachable(y,c);
     }
-    public static void step(YukkuriEntity y, Claim c) {
-        if (c.stage==Stage.RETREAT) { if (c.retreat!=null) retreatStep(y,c); return; }
-        if (!c.occupation && !y.getNavigation().isDone() && y.tickCount%40!=0) return;
-        if(c.occupation) {
-            var at=stand(y,c);
-            if(at!=null)SurfaceApproach.walkResult(y,at,null,1);
-        } else y.life().navigate(c.site.pos(),1.0,false);
+    /** One tick of the way back to the claim; true while it can still be walked (a failed route ends the walk, the goal then yields). */
+    public static boolean step(YukkuriEntity y, Claim c, GoTo.Travel travel) {
+        if (c.stage==Stage.RETREAT) { if (c.retreat!=null) retreatStep(y,c); return true; }
+        var at=stand(y,c);
+        if(at==null)return false;
+        if(c.occupation) { SurfaceApproach.walkResult(y,at,null,1); return true; }
+        var result=travel.tick("home_claim_return",y,at,1.0,y.level().getGameTime()+600,()->!away(y,c,true));
+        return result==IntentRunner.Result.RUNNING||result==IntentRunner.Result.DONE;
     }
     /** The pathfinder only plans short hops, so flee toward the far anchor ten blocks at a time. */
     private static void retreatStep(YukkuriEntity y, Claim c) {
