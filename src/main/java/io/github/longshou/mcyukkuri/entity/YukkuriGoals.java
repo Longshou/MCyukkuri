@@ -743,8 +743,13 @@ final class YukkuriGoals {
             return !owner.family().prioritizesBirth() && (!WildEvents.reserved(owner) || owner.life().hasUrgentNeed());
         }
         @Override protected List<Desire> wants() {
+            // Re-offer the held choice unconditionally while committed: offers() itself returns nothing once a task is
+            // running (task != NONE), so gating this on canContinue() would drop the offer to score 0 on any momentary
+            // blip (a chew tick, a hunger threshold crossing) during a long errand (a multi-child carry), nudging the
+            // chooser's hysteresis toward switching away mid-carry. stillValid() (canContinue()) still ends the task the
+            // same tick it genuinely should, through the gate's own continuation check.
             var held = owner.drive().held();
-            if (held != null && held.executor() == this && owner.family().canContinue()) return List.of(held.desire());
+            if (held != null && held.executor() == this) return List.of(held.desire());
             return owner.family().offers();
         }
         @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) { return owner.family().begin(offer.desire()); }
