@@ -187,11 +187,11 @@ public final class CompanionMemory {
 
     /** Hearing counts as seeing: a family member in the same nest or home within a few blocks is heard and felt even where the
      *  rim or walls block the line of sight, as {@code FamilySeparation.near} already holds for shelters. Standing at the
-     *  nest's edge counts as beside it. */
+     *  nest's edge counts as beside it, and so does a nest-mate within three blocks of the doorway outside it. */
     private boolean feltAtHome(YukkuriEntity other) {
         if (!Senses.awake(body) || body.level() != other.level()) return false;
         double near = body.distanceToSqr(other);
-        return near <= 36 && other.family().atHome() && (near <= 16 || body.family().atHome()) && FamilyNest.sameNest(body, other);
+        return near <= 36 && (near <= 9 || other.family().atHome() && (near <= 16 || body.family().atHome())) && FamilyNest.sameNest(body, other);
     }
 
     private boolean attended(YukkuriEntity child) {
