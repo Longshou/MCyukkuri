@@ -9,6 +9,12 @@ import io.github.longshou.mcyukkuri.mind.EmotionEvent;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.intent.Chooser;
+import io.github.longshou.mcyukkuri.intent.Desire;
+import io.github.longshou.mcyukkuri.intent.Drive;
+import io.github.longshou.mcyukkuri.intent.DriveGoal;
+import io.github.longshou.mcyukkuri.intent.ExecutorGate;
+import io.github.longshou.mcyukkuri.intent.Tier;
 import io.github.longshou.mcyukkuri.interaction.InteractionDispatch;
 import io.github.longshou.mcyukkuri.interaction.ItemContact;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
@@ -552,12 +558,19 @@ public final class PetLife {
         }
     }
 
-    /** Periodic return and watch while the body has no more pressing work. */
-    public static final class VigilGoal extends Goal {
+    /**
+     * The return to the drop-off site and the watch there, one offer of the pet's own chooser while the pet has no more pressing work.
+     * The offer is a read; {@code begin} sets the next check time first (so a refused or finished vigil is not re-offered at once) and
+     * either walks back to the site or pleads where it stands.
+     */
+    public static final class VigilGoal extends DriveGoal {
+        private static final double VIGIL_WANT = 40;
         private final YukkuriEntity animal;
         private BlockPos destination;
+        private boolean pleaded;
 
         public VigilGoal(YukkuriEntity animal) {
+            super(animal);
             this.animal = animal;
             setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
         }
@@ -569,37 +582,52 @@ public final class PetLife {
                     && !animal.status().reactions().threat().responding() && !WeatherReaction.rainAt(animal, animal.blockPosition());
         }
 
-        @Override public boolean canUse() { return animal.pet().now() >= animal.pet().nextVigilCheck && keepsVigil(); }
+        @Override protected boolean eligible() {
+            return animal.pet().now() >= animal.pet().nextVigilCheck && keepsVigil() && !animal.duty().claimed();
+        }
 
-        @Override public void start() {
+        @Override protected List<Desire> wants() {
+            var held = animal.drive().held();
+            if (held != null && held.executor() == this) return List.of(held.desire());
+            var site = animal.pet().abandonmentSite();
+            return List.of(Desire.offer("pet", "vigil", site, VIGIL_WANT, Math.sqrt(animal.blockPosition().distSqr(site)), Tier.ORDINARY,
+                    () -> List.of(animal.pet().abandonedAt), () -> "site=" + site));
+        }
+
+        @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) {
             var pet = animal.pet();
             pet.nextVigilCheck = pet.now() + (animal.family().adult() ? 500 : 250) + animal.getRandom().nextInt(300);
             var drop = pet.abandonmentSite();
+            pleaded = false;
             if (animal.blockPosition().distSqr(drop) > 36 && animal.life().dryStand(drop) && !WeatherReaction.rainAt(animal, drop)) {
                 if (animal.life().navigate(drop, .6, false)) {
                     destination = drop;
                     GameplayLog.event(animal, "pet", "vigil return started site={}", destination);
+                    return true;
                 }
-            } else {
-                animal.mind().felt(EmotionEvent.SEPARATED);
-                Performances.play(animal, "sad.child_lost_plea", Facts.of("lost_parent"));
+                return false;
             }
+            animal.mind().felt(EmotionEvent.SEPARATED);
+            Performances.play(animal, "sad.child_lost_plea", Facts.of("lost_parent"));
+            pleaded = true;
+            return true;
         }
 
-        @Override public boolean canContinueToUse() {
-            return ownsPath() && !animal.getNavigation().isDone() && keepsVigil()
-                    && animal.level().hasChunkAt(destination) && !WeatherReaction.rainAt(animal, destination);
+        @Override public ExecutorGate.Step advance() {
+            if (pleaded) return ExecutorGate.Step.DONE;
+            boolean going = destination.equals(animal.getNavigation().getTargetPos()) && !animal.getNavigation().isDone();
+            return going && keepsVigil() && animal.level().hasChunkAt(destination) && !WeatherReaction.rainAt(animal, destination)
+                    ? ExecutorGate.Step.RUNNING : ExecutorGate.Step.DONE;
         }
 
-        private boolean ownsPath() { return destination != null && destination.equals(animal.getNavigation().getTargetPos()); }
-
-        @Override public void stop() {
-            if (ownsPath()) {
+        @Override public void end(String reason) {
+            if (destination != null && destination.equals(animal.getNavigation().getTargetPos())) {
                 SurfaceApproach.stopWalking(animal);
                 GameplayLog.event(animal, "pet", "vigil return released site={} day={} rain={}", destination,
                         animal.level().isDay(), animal.level().isRaining());
             }
             destination = null;
+            pleaded = false;
         }
     }
 

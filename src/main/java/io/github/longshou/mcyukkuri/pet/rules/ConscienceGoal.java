@@ -3,6 +3,7 @@ package io.github.longshou.mcyukkuri.pet.rules;
 import io.github.longshou.mcyukkuri.badge.BadgeConduct;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.life.BehaviorContinuity;
@@ -81,7 +82,7 @@ public final class ConscienceGoal extends Goal {
             owner = pet.pet().presentOwner();
             String why;
             if (owner == null) why = "no_owner_present";
-            else if (!HumanSight.sees(owner, pet)) why = "owner_not_looking";
+            else if (!HumanSight.watching(pet)) why = "owner_not_looking";
             else {
                 why = "response_not_ready";
                 for (var entry : pet.pet().discovery().open()) {
@@ -126,7 +127,7 @@ public final class ConscienceGoal extends Goal {
         var open = pet.pet().discovery().open();
         if (open.isEmpty()) return false;
         var owner = pet.pet().presentOwner();
-        if (owner == null || !HumanSight.sees(owner, pet)) return false;
+        if (owner == null || !HumanSight.watching(pet)) return false;
         var conscience = pet.pet().conscience();
         for (var entry : open) {
             if (entry.verdict() != null) continue;
@@ -302,7 +303,7 @@ public final class ConscienceGoal extends Goal {
     /** The owner looks at the pet, or looked away only a moment ago (a player turning the camera does not cancel the walk up to them). */
     private boolean watched() {
         long now = pet.level().getGameTime();
-        if (HumanSight.sees(owner, pet)) {
+        if (Senses.sees(pet, owner)) {
             unseenSince = -1;
             return true;
         }

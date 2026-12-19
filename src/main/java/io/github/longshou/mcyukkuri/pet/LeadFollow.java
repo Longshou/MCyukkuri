@@ -180,10 +180,12 @@ final class LeadFollow {
     }
 
     private boolean beat(String name, YukkuriAction clip, String face, String line, FaceRules.Tier tier, double distance, double comfort) {
+        // A leash beat is a call the owner should hear: its line waits for the first gap of the body's own speech clock inside the face's
+        // hold (a refused line used to be dropped), and a later beat waits for that line rather than replacing it unsaid.
+        if (animal.hasDelayedLine()) return false;
         int said = animal.speechSequence();
         clearOwnLine();
-        boolean ok = clip == null ? animal.showReaction(face, line, tier)
-                : animal.showReaction(clip, face, line, clip.durationTicks(), tier);
+        boolean ok = animal.showWithDeferredLine(clip, clip == null ? 0 : clip.durationTicks(), face, line, tier, 2, null, spoken -> { });
         if (!ok) return false;
         noteOwnLine(said);
         animal.beat(name, line);

@@ -175,7 +175,7 @@ public final class Discovery {
             var style = entry.parents.getFirst().style();
             var owner = mother.pet().presentOwner();
             return (style == ArcStyle.HIDE || style == ArcStyle.CONFESS && mother.pet().obedience() >= 80)
-                    && owner != null && HumanSight.sees(owner, mother) && mother.pet().conscience().mayApproach(entry);
+                    && owner != null && HumanSight.watching(mother) && mother.pet().conscience().mayApproach(entry);
         }
         return false;
     }

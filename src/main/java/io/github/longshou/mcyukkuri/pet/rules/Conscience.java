@@ -301,6 +301,12 @@ public final class Conscience {
         showRuleBeat(answer, 0, 0);
     }
 
+    /** Ticks until this pet's speech clock opens for a rank-2 line (its own gap and the nearest speaker's turn), bounded; 0 when open. One wait, not a poll: its face would otherwise end before its line. */
+    private int untilSpeechOpens() {
+        long now = pet.level().getGameTime();
+        return (int) Math.max(0, Math.min(pet.nextSpeech(2) - now, NEXT_PATIENCE));
+    }
+
     /**
      * One beat of this pet's answer to its own rule change. Waits if another face or speech gap is active (bounded by
      * {@link #ANSWER_PATIENCE}, the rule change's own acknowledgement covers the wait), and stops at once if a newer revision supersedes it.
@@ -312,9 +318,10 @@ public final class Conscience {
             return;
         }
         var beat = answer.beats().get(index);
-        if (!pet.quiet() && waited < ANSWER_PATIENCE) {
-            holdRuleAnswer(owner, RETRY_TICKS + 10);
-            PetScenes.later(pet, RETRY_TICKS, () -> showRuleBeat(answer, index, waited + RETRY_TICKS));
+        int wait = waited == 0 ? untilSpeechOpens() : 0;
+        if (wait > 0) {
+            holdRuleAnswer(owner, wait + 10);
+            PetScenes.later(pet, wait, () -> showRuleBeat(answer, index, ANSWER_PATIENCE));
             return;
         }
         String line = BadgeSocial.reactionLine(pet, beat.event(), owner);
@@ -502,9 +509,10 @@ public final class Conscience {
             return;
         }
         LivingEntity firstFocus = target.isAlive() ? target : owner;
-        if (!pet.quiet() && waited < NEXT_PATIENCE) {
-            holdRuleAnswer(firstFocus, RETRY_TICKS + 10);
-            PetScenes.later(pet, RETRY_TICKS, () -> showBystanderBeat(owner, target, rule, eventName, beat, waited + RETRY_TICKS));
+        int wait = waited == 0 ? untilSpeechOpens() : 0;
+        if (wait > 0) {
+            holdRuleAnswer(firstFocus, wait + 10);
+            PetScenes.later(pet, wait, () -> showBystanderBeat(owner, target, rule, eventName, beat, NEXT_PATIENCE));
             return;
         }
         String line = BadgeSocial.reactionLine(pet, beat.event(), owner);
