@@ -785,11 +785,11 @@ final class YukkuriGoals {
         private IntentRunner runner;
         private Conductor.Role runnerRole;
         BirthGoal() { setFlags(EnumSet.of(Flag.MOVE,Flag.LOOK)); }
-        @Override public boolean canUse() { return owner.family().birthRole()!=null||owner.family().prioritizesBirth()&&owner.family().canUse(); }
+        @Override public boolean canUse() { return owner.family().birthRole()!=null||owner.family().prioritizesBirth()&&owner.family().birthComfortDue(); }
         @Override public boolean canContinueToUse() { return owner.family().birthRole()!=null||owner.family().prioritizesBirth()&&owner.family().canContinue(); }
         @Override public boolean requiresUpdateEveryTick() { return true; }
         // The displaced ordinary family goal may have stopped after canUse; reacquire the same birth duty.
-        @Override public void start() { if(owner.family().birthRole()==null)owner.family().canUse(); }
+        @Override public void start() { if(owner.family().birthRole()==null)owner.family().startBirthComfort(); }
         @Override public void tick() {
             var role=owner.family().birthRole();
             if(role==null){ release("role_ended"); owner.family().tickGoal(); return; }

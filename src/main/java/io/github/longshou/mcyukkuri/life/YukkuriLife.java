@@ -1707,7 +1707,7 @@ public final class YukkuriLife {
         }
         // A slave kept in the waste pit has no bed to go to: it sleeps where it is once it cannot go on (energy 10 or less).
         targetBlock = penned || ParentCarry.awaitsCarrier(entity) ? null : homeStand();
-        if (targetBlock != null && entity.family().prepareHomeCarry()) return false;
+        if (targetBlock != null && entity.family().homeCarryDue()) return false;
         boolean overflow = targetBlock != null && isNestOverflow(targetBlock);
         if (overflow) {
             var overflowNest = FamilyNest.care(entity);

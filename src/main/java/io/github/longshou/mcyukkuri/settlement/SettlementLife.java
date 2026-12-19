@@ -395,7 +395,7 @@ public final class SettlementLife {
     /** A parent yields MOVE to the existing family feeding/search action while its dependent catches up. */
     private boolean yieldsToMigrationCare() {
         return ParentCarry.awaitsCarrier(entity) || familyMarching()
-                && (entity.family().migrationCareActive() || entity.family().prepareMigrationCare());
+                && (entity.family().migrationCareActive() || entity.family().migrationCareDue());
     }
 
     /**

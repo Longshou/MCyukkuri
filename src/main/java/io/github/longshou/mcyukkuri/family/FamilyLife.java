@@ -559,23 +559,22 @@ public final class FamilyLife {
                         other -> other != entity && other.family().caresFor(entity)
                                 && other.family().hasFeedingOpportunity(entity)).isEmpty();
     }
-    /** Migration yields to the same feeding and lost-child routines instead of leaving dependants behind. */
-    public boolean prepareMigrationCare() {
+    /** Pure: a marching parent has the family's own care to do (feeding or fetching a young), which its own errands offer; the
+     *  march then yields its move to them. */
+    public boolean migrationCareDue() {
         if(!adult()||!ordinaryLandFree(entity)||!entity.settlement().familyMarching())return false;
         if(migrationCareActive())return canContinue();
         if(task!=Task.NONE||wait>0||entity.life().hasUrgentNeed()||entity.life().mealTicks()>0
                 ||entity.life().isSleeping()||entity.dailyLife().active())return false;
-        wait=40;
-        return feeding.startCare()||startLandChildSearch();
+        return feeding.canCare()||searchDue();
     }
-    /** The bedtime walk yields to the same search that normally fetches a dependent home. */
-    public boolean prepareHomeCarry() {
+    /** Pure: the bedtime walk yields to the same search that normally fetches a dependent home. */
+    public boolean homeCarryDue() {
         if(!adult()||!ordinaryLandFree(entity)||entity.dailyLife().active()||urgentNeed())return false;
         if(task==Task.CARRY||task==Task.SEARCH&&carry.lifting())return true;
         if(task==Task.SEARCH&&target!=null)return carry.pickupWanted(target);
         if(task!=Task.NONE||wait>0)return false;
-        var pickup=scanChildSearch(true);
-        return pickup!=null&&startLandChildSearch(pickup.child());
+        return scanChildSearch(true)!=null;
     }
     /** In its nest or inside its own home (FamilySeparation's test). */
     public boolean atHome() { return FamilySeparation.atHome(entity); }
@@ -1514,13 +1513,13 @@ public final class FamilyLife {
     /** An adult with a dependent young out of reach goes to find it before standing round a labour. */
     private boolean searchDue() { return childSearchCandidate()!=null; }
     // ==== goal hub ====
-    /** Narrow entry BirthGoal shares: only the hurt-newborn comfort beat, run ahead of every ordinary family errand
-     *  (AttendGoal and the ordinary first-match chain moved to {@link #offers()}/{@link #begin}). */
-    public boolean canUse() {
-        if(!freeForFamily()||receivingComfortFromSearchTarget())return false;
-        if(task==Task.COMFORT)return true;
-        if(comfortTicks>0&&adult()){task=Task.COMFORT;taskTicks=0;return true;}
-        return false;
+    /** Pure: the hurt-newborn comfort beat BirthGoal runs ahead of every ordinary family errand ({@link #startBirthComfort} commits it). */
+    public boolean birthComfortDue() {
+        return freeForFamily()&&!receivingComfortFromSearchTarget()&&(task==Task.COMFORT||comfortTicks>0&&adult());
+    }
+    /** BirthGoal's start: take up the comfort beat (an ordinary task keeps running when it already holds one). */
+    public void startBirthComfort() {
+        if(task==Task.NONE&&comfortTicks>0&&adult()){task=Task.COMFORT;taskTicks=0;}
     }
     /** Pure: the next family errand this body would take up, highest priority first (at most one, since every branch here is
      *  mutually exclusive); empty while none applies. Mirrors the deleted first-match chain and {@code AttendGoal} exactly,
