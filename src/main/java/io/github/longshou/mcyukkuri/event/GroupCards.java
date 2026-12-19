@@ -5,6 +5,9 @@ import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
+import io.github.longshou.mcyukkuri.perception.Cue;
+import io.github.longshou.mcyukkuri.perception.Senses;
+import io.github.longshou.mcyukkuri.status.GameplayLog;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.event.WildEventData.Kind;
@@ -20,19 +23,22 @@ import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import io.github.longshou.mcyukkuri.intent.GoTo;
 import net.neoforged.neoforge.event.EventHooks;
 
-/** Supplementary group scenes around shelters: nest monopoly and burrow collapse (bandit raids are a life drive, {@code DenRaid}). */
+/** Supplementary group scenes around shelters: nest monopoly and burrow collapse (the collapse is no scene: each witness runs from the point on its own; bandit raids are a life drive, {@code DenRaid}). */
 public final class GroupCards {
-    public static final String MONOPOLY = "nest-monopoly", COLLAPSE = "burrow-collapse";
+    public static final String MONOPOLY = "nest-monopoly";
     private static final String BAR = "ShelterBarredUntil", REST = "NestMonopolyRestUntil";
     /** The owner is tired below this energy (the sleepy line of the other rest checks). */
     private static final int TIRED = 50;
@@ -131,23 +137,32 @@ public final class GroupCards {
     }
 
     // ---- 3. Burrow collapse -------------------------------------------------------------------------------------
-    /** Called by a soaked, crowded natural burrow. Returns true when the shelter has been taken down. */
+    /**
+     * Called by a soaked, crowded natural burrow. The fall is a sound and a sight at one point: every body that perceives it (the
+     * residents inside, anyone near enough to hear) wakes and runs from that point through its own danger path; the debris hurts
+     * only those standing inside. A resident away from the burrow perceives nothing and keeps its slot. Returns true when the
+     * shelter has been taken down.
+     */
     public static boolean collapse(ServerLevel level, ShelterBlockEntity shelter) {
         List<YukkuriEntity> residents = new ArrayList<>();
         for (UUID id : shelter.residentIds())
             if (level.getEntity(id) instanceof YukkuriEntity y && y.isAlive()) residents.add(y);
         if (residents.size() < 3 || !EventHooks.canEntityGrief(level, residents.getFirst())) return false;
         BlockPos at = shelter.getBlockPos();
+        var point = Vec3.atCenterOf(at);
         level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.DIRT.defaultBlockState()),
                 at.getX() + .5, at.getY() + .5, at.getZ() + .5, 40, .8, .5, .8, .1);
         level.playSound(null, at, SoundEvents.GRAVEL_BREAK, SoundSource.BLOCKS, 1f, .7f);
-        for (var resident : residents) {
-            if (resident.getHealth() > 3) resident.hurt(level.damageSources().generic(), 1 + resident.getRandom().nextInt(2));
-            resident.mind().felt(EmotionEvent.FRIGHTENED); Performances.play(resident, "fear.collapse", Facts.of("afraid"));
+        var debris = new DamageSource(level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DamageTypes.FALLING_BLOCK), point);
+        var inside = shelter.interior().inflate(1);
+        for (var witness : Senses.witnesses(level, point, at, Cue.BURROW_COLLAPSE)) {
+            var body = witness.body();
+            if (body.life().wakeableByVoice()) body.life().wakeForDanger("burrow_collapse");
+            Performances.play(body, "fear.collapse", Facts.of("afraid"));
+            if (body.getHealth() > 3 && inside.intersects(body.getBoundingBox())) body.hurt(debris, 1 + body.getRandom().nextInt(2));
+            else body.status().reactions().threat().harmAt(point);
         }
-        var ids = residents.stream().limit(6).map(YukkuriEntity::getUUID).toList();
-        var scene = WildEventData.get(level).start(Kind.CARD, COLLAPSE, GlobalPos.of(level.dimension(), at), ids, null, level.getGameTime());
-        if (scene != null) WildEvents.finish(level, scene, Phase.COMPLETE, "collapsed_in_long_rain");
+        GameplayLog.world(level, "habitat", "burrow collapse at={} residents={}", at, residents.size());
         shelter.dismantle();
         return true;
     }
@@ -155,7 +170,6 @@ public final class GroupCards {
     // ---- dispatch ---------------------------------------------------------------------------------------------------
     public static void advance(ServerLevel level, Scene s, List<YukkuriEntity> all) {
         if (s.card.equals(MONOPOLY)) monopolyAdvance(level, s, all);
-        else WildEvents.finish(level, s, Phase.COMPLETE, "collapsed_in_long_rain");
     }
     public static void move(YukkuriEntity e, Scene s, GoTo.Travel travel) {
         var shelter = shelterAt((ServerLevel) e.level(), s);

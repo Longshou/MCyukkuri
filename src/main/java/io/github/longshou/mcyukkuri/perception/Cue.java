@@ -20,6 +20,8 @@ public enum Cue {
     BLOW(10, null, false),
     /** A resident calls a street abuser off aloud. */
     REBUKE(8, null, false),
+    /** A burrow giving way: loud enough to wake its sleepers, heard through the earth by everyone near. */
+    BURROW_COLLAPSE(24, null, true),
     /** A thief eating from a den's food pile: the pile's own residents wake to it. */
     DEN_RAID(10, null, true),
     /** A yukkuri calls nearby companions to come along: an explorer rallying its team or a bandit waving its mates in. */

@@ -38,6 +38,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.AbortableIterationConsumer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.player.Player;
@@ -61,6 +62,8 @@ public final class ThreatReaction {
     private final ThreatEvidence evidence = new ThreatEvidence();
     /** The danger known by a report or a blow rather than by this body's own sighting. */
     private UUID heardId;
+    /** The point of a harm with no body behind it (a collapse) this body is fleeing from: it retreats at once, there is no one to watch. */
+    private UUID pointId;
     private long alarmUntil, noticeUntil, cooldownUntil, lostSince, calmLostSince;
     /** Who last hurt this body and when: a peer is still coming only while it keeps striking or targeting it. */
     private UUID lastHitBy;
@@ -400,6 +403,21 @@ public final class ThreatReaction {
         cooldownUntil = now;
     }
 
+    /**
+     * A harm with no body behind it fell where this body perceived it, at {@code at} (a burrow collapse, falling debris): the body
+     * takes the point as its danger and retreats from it through the ordinary flight, with nothing to watch or turn on.
+     */
+    public void harmAt(Vec3 at) {
+        if (!Reactions.free(y)) return;
+        long now = y.level().getGameTime();
+        var source = new UUID(BlockPos.containing(at).asLong(), 0);
+        evidence.perceivePoint(source, at, now, HEARD);
+        heardId = pointId = source;
+        cooldownUntil = now;
+        y.expedition().alarm();
+        y.mind().felt(EmotionEvent.FRIGHTENED);
+    }
+
     /** Takes a lesson about {@code holder} unless this body took one from it within {@code window} (its own hit by it counts as one). */
     boolean takeLesson(UUID holder, long now, long window) {
         if (holder.equals(lastHitBy) && now - lastHitAt < window || holder.equals(lessonHolder) && now - lessonAt < window) return false;
@@ -480,6 +498,14 @@ public final class ThreatReaction {
             GameplayLog.event(y, "threat", "struck stance=STAY cause=fall loss={} boldness={}", loss, y.life().personality().boldness());
             return;
         }
+        if (actor == null && source.is(DamageTypes.FALLING_BLOCK) && source.getSourcePosition() != null) {
+            // Debris that came down on it: no one to run from, so it leaves the place it fell.
+            response.clear("struck");
+            y.setPanicTicks(0);
+            harmAt(source.getSourcePosition());
+            GameplayLog.event(y, "threat", "struck stance=FLEE cause={} loss={} from={}", source.getMsgId(), loss, BlockPos.containing(source.getSourcePosition()));
+            return;
+        }
         if (actor == null) {
             response.flee(null, loss > 0);
             GameplayLog.event(y, "threat", "struck stance=FLEE cause={} loss={}", source.getMsgId(), loss);
@@ -555,14 +581,15 @@ public final class ThreatReaction {
             stage = Stage.STRUCK;
             return;
         }
-        stage = danger != null && y.hasLineOfSight(danger) ? Stage.RETREAT : Stage.WATCH; ticks = 0; lostSince = 0;
+        stage = fix != null && fix.id().equals(pointId) || danger != null && y.hasLineOfSight(danger) ? Stage.RETREAT : Stage.WATCH;
+        ticks = 0; lostSince = 0;
         GameplayLog.limited(y, "threat", "start", 1200, "response started source={} stage={}",
                 fix == null ? null : fix.id(), stage);
         y.life().interrupt();
         if (fix == null) y.family().carry().startFlight("threat", null);
         else y.grief().protectOrFlee("threat", fix);
         notice(evidence());
-        if (stage == Stage.RETREAT && !y.grief().protecting() && !y.cannibalism().guarding()) y.mind().feeling().fledFrom(danger);
+        if (stage == Stage.RETREAT && danger != null && !y.grief().protecting() && !y.cannibalism().guarding()) y.mind().feeling().fledFrom(danger);
     }
     private void notice(Fix fix) {
         var s = fix == null ? null : fix.live();

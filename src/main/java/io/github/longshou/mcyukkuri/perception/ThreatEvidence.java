@@ -54,10 +54,26 @@ public final class ThreatEvidence {
         this.struck = same ? this.struck || struck : struck;
     }
 
+    /**
+     * The body took in a harm with no body behind it (a collapse, falling debris) at {@code at}: the record holds the point and never
+     * a live entity, so the flight runs from that point.
+     */
+    public void perceivePoint(UUID source, Vec3 at, long now, int memory) {
+        ref = null;
+        id = source;
+        this.at = at;
+        seenAt = now;
+        until = now + memory;
+        human = false;
+        predator = false;
+        struck = true;
+    }
+
     /** The danger the body knows of at {@code now} (perceived, or within its memory), or null. */
     public Fix fix(long now) {
         if (id == null) return null;
         if (now >= until || ref != null && !ref.isAlive()) { clear(); return null; }
+        if (ref == null) return new Fix(id, at, seenAt, null, human, predator);
         // While perceived the point is where the danger is now (a sighting a few ticks old would lag a fast mover); after that it is kept.
         boolean live = now - seenAt <= LIVE_TICKS;
         return new Fix(id, live ? ref.position() : at, seenAt, live ? ref : null, human, predator);
@@ -65,7 +81,7 @@ public final class ThreatEvidence {
 
     /** Whether the record holds a danger that is perceived right now (a second danger does not displace it unless it struck). */
     public boolean perceivedNow(long now) {
-        return id != null && now < until && now - seenAt <= LIVE_TICKS && ref.isAlive();
+        return id != null && ref != null && now < until && now - seenAt <= LIVE_TICKS && ref.isAlive();
     }
 
     /** Whether the held danger struck this body and is perceived now (a sighted second danger does not displace it). */
