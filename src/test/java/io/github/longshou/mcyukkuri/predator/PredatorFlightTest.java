@@ -2,7 +2,6 @@ package io.github.longshou.mcyukkuri.predator;
 
 import io.github.longshou.mcyukkuri.coordination.DeadlineMap;
 import io.github.longshou.mcyukkuri.motor.geom.Vec;
-import io.github.longshou.mcyukkuri.predator.PredatorFlight.NestSurvey;
 import io.github.longshou.mcyukkuri.predator.PredatorFlight.Task;
 import java.util.List;
 import java.util.UUID;
@@ -77,16 +76,6 @@ class PredatorFlightTest {
         Vec close = PredatorFlight.flankHeading(new Vec(0, 0, 0), new Vec(.4, 0, 0), apart, fb);
         assertEquals(0.0, close.x(), 1e-9);
         assertEquals(1.0, close.z(), 1e-9);
-    }
-
-    @Test void claimingAHomeChecksItsPadBeforeContinuingToPerchSelection() {
-        assertEquals(Task.CLEAR_PAD, NestSurvey.CLAIMED_HOME.chooseWork(() -> true));
-        assertEquals(Task.NONE, NestSurvey.CLAIMED_HOME.chooseWork(() -> false));
-    }
-
-    @Test void surveyingWithoutAClaimDoesNotCheckThePadAgain() {
-        assertEquals(Task.FOUND, NestSurvey.FOUNDING_SITE.chooseWork(() -> fail("no home claimed")));
-        assertEquals(Task.NONE, NestSurvey.UNAVAILABLE.chooseWork(() -> fail("no home claimed")));
     }
 
     @Test void familyFlightsLandOnTheSameReserveAsPatrol() {

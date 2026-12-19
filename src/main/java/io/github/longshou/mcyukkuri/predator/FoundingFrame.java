@@ -19,8 +19,4 @@ record FoundingFrame(String dimension, long pos, int twigs, long since) {
         double age = Math.max(0, now - since);
         return 100 - 50 / (1 + age / 1200);
     }
-
-    static boolean chooseWork(double pressure, double nutrition, boolean foodAvailable) {
-        return pressure > (foodAvailable ? 100 - nutrition : 0);
-    }
 }

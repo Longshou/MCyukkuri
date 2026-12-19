@@ -4,7 +4,6 @@ import io.github.longshou.mcyukkuri.motor.geom.Vec;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import java.util.function.BooleanSupplier;
 import java.util.function.DoubleUnaryOperator;
 
 final class PredatorFlight {
@@ -34,22 +33,14 @@ final class PredatorFlight {
             };
         }
         boolean pursuit() { return this==TAKEOFF || this==CHASE || this==DIVE; }
+        /** A walk or watch with nothing owed to anyone: any real want may take the body from it. */
+        boolean idle() { return this==PERCH || this==PROWL || this==SEARCH_PREY; }
         boolean timedOut(int ticks) {
             if (this==NONE || this==LAND || this==FOUND || this==PERCH || this==PROWL || this==GUARD_YOUNG) return false;
             return ticks>(this==FIRST_FLIGHT?FIRST_FLIGHT_LIMIT:pursuit()?1200:OTHER_TASK_LIMIT);
         }
     }
-    enum NestSurvey {
-        UNAVAILABLE, CLAIMED_HOME, FOUNDING_SITE;
-
-        Task chooseWork(BooleanSupplier chooseLeftovers) {
-            return switch (this) {
-                case UNAVAILABLE -> Task.NONE;
-                case CLAIMED_HOME -> chooseLeftovers.getAsBoolean() ? Task.CLEAR_PAD : Task.NONE;
-                case FOUNDING_SITE -> Task.FOUND;
-            };
-        }
-    }
+    enum NestSurvey { UNAVAILABLE, CLAIMED_HOME, FOUNDING_SITE }
     record Visit(UUID child, long groundCell, long standCell) {}
 
     static long visitRetryAt(long now, int elapsed) {

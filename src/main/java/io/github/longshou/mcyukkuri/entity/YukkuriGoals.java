@@ -141,7 +141,7 @@ final class YukkuriGoals {
         inputs = DomainHooks.addGoals(owner, goalSelector, presentationGoals);
         goalSelector.addGoal(2, presentationGoals.bind(PresentationGoals.COMFORT_RECEIVER, new ComfortReceiverGoal()));
         goalSelector.addGoal(2, new PetLife.SessionGoal(owner));
-        goalSelector.addGoal(3, presentationGoals.bind(PresentationGoals.PREDATOR, new PredatorLife.BehaviorGoal(owner)));
+        executor(3, presentationGoals.bind(PresentationGoals.PREDATOR, new PredatorLife.PredatorExecutor(owner)));
         var development = new CareGoal(owner, owner::childhood);
         var swaddle = new CareGoal(owner, owner::leafSwaddle);
         var comfort = new CareGoal(owner, owner::woundComfort);
