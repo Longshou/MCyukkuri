@@ -47,7 +47,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /** One response owner for voluntary, non-kin help. Food transfers through mouth occupancy. */
 public final class Kindness {
-    private static final int CUE = 20, RECEIVER_REST = 2400, GIVER_REST = 1200, ATTEMPT = 1200;
+    private static final int CUE = 20, RECEIVER_REST = 2400, GIVER_REST = 1200, ATTEMPT = 1200, BLOCKED_LIMIT = 40;
     private enum Act { BITE, COMPANY, ADOPT, RECEIVE }
     public record ShelterOffer(ShelterBlockEntity carton, YukkuriEntity local, boolean ready) {}
     public enum ShelterReply { FOLLOW, STAY, INTERRUPTED }
@@ -60,7 +60,7 @@ public final class Kindness {
     private ShelterBlockEntity carton;
     private Vec3 gestureStand;
     private int lookBackAt, gestureDeadline;
-    private int ticks, contact, cooldown, received, nextScan, visited;
+    private int ticks, contact, blockedTicks, cooldown, received, nextScan, visited;
     private UUID mealDonor;
     private boolean running, finished, mealSwallowed, blocked;
 
@@ -366,18 +366,26 @@ public final class Kindness {
             if (act == Act.COMPANY && contact >= CUE) { finished = true; return; }
             if (contact > 0 && act == Act.BITE) Performances.play(giver, "joy.helped_glad", Facts.of(""));
             contact = 0;
+            // Resolve a live stand against the guest's current box so a small guest step never turns a cached stand into an overlap,
+            // and tolerate a brief refusal while the guest is still moving or the route cache holds its retry interval.
             var spot = FamilyFeedingContact.approachSpot(giver, guest);
             var walking = spot == null || !withinPetRange(spot) ? SurfaceApproach.Result.BLOCKED
-                    : SurfaceApproach.walkToContact(giver, spot, guest, .85);
+                    : SurfaceApproach.walkResult(giver, spot, guest, .85);
             if (walking == SurfaceApproach.Result.BLOCKED) {
-                GameplayLog.event(giver, "kindness", "approach blocked act={} peer={} stand={}", act, guest.getUUID(), spot);
-                blocked = true;
+                SurfaceApproach.halt(giver);
+                if (!encountering(giver) && ++blockedTicks >= BLOCKED_LIMIT) {
+                    GameplayLog.event(giver, "kindness", "approach blocked act={} peer={} stand={}", act, guest.getUUID(), spot);
+                    blocked = true;
+                }
             } else if (walking == SurfaceApproach.Result.ARRIVED) {
+                blockedTicks = 0;
                 faceGuest();
                 if (act == Act.COMPANY) {
                     if (!of(guest).accepts(giver, act)) decline();
                 } else if (of(guest).accepts(giver, act)) FamilyFeedingContact.faceEachOther(giver, guest);
                 else decline();
+            } else {
+                blockedTicks = 0;
             }
             return;
         }
@@ -559,7 +567,7 @@ public final class Kindness {
         running = finished = false;
         guest = null; pile = null; act = null; companyAt = null;
         carton = null; gestureStand = null; lookBackAt = gestureDeadline = 0;
-        ticks = contact = 0;
+        ticks = contact = blockedTicks = 0;
         blocked = false;
         pileContact.reset();
     }
