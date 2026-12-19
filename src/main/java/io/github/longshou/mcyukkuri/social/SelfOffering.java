@@ -47,16 +47,16 @@ public final class SelfOffering extends Goal {
     /** GIVE remains an actual goal while the body uses its existing short dying state. */
     private enum Phase { NONE, APPROACH, ASK, INSIST, GIVE }
     private static final int INSIST_TICKS = 70, COOLDOWN = 1200;
-    private static final int DESPERATE_SCANS = 6, MAX_REAPPROACH = 2, MAX_WITNESS_PLEAS = 2;
+    private static final int DESPERATE_SCANS = 6, MAX_WITNESS_PLEAS = 2;
     private static final int INSIST_CRY_TICK = 32, WAVER_TICK = 35;
     private final YukkuriEntity entity;
     private Phase phase = Phase.NONE;
     private YukkuriEntity child;
     private UUID recipient, offerId;
-    private UUID starvingRecipient;
+    private UUID starvingRecipient, declinedFor;
     private int lastChance = -1, lastRoll = -1;
-    private int elapsed, phaseTicks, askTicks = 60, reapproachCount, witnessPleas, scanWait, hungerScans;
-    private boolean forced, callEmitted, childRefused, waverRolled, giveShown, splitClipLogged, crackFired, splitBeatLogged;
+    private int elapsed, phaseTicks, askTicks = 60, witnessPleas, scanWait, hungerScans;
+    private boolean forced, forcedRun, callEmitted, childRefused, waverRolled, giveShown, splitClipLogged, crackFired, splitBeatLogged;
     private String lastReason = "idle";
 
     public SelfOffering(YukkuriEntity entity) { this.entity = entity; setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); scanWait = 100 + entity.getRandom().nextInt(100); }
@@ -244,8 +244,10 @@ public final class SelfOffering extends Goal {
         if (!YukkuriConfig.SELF_OFFERING.get() || scanWait > 0 || !eligible()) return false;
         scanWait = 100;
         var target = findRecipient(forced);
-        if (target == null) { hungerScans = 0; starvingRecipient = null; lastReason = "no_unrescued_desperate_recipient"; forced = false; return false; }
-        if (!target.getUUID().equals(starvingRecipient)) { hungerScans = 0; starvingRecipient = target.getUUID(); }
+        if (target == null) { hungerScans = 0; starvingRecipient = null; declinedFor = null; lastReason = "no_unrescued_desperate_recipient"; forced = false; return false; }
+        if (!target.getUUID().equals(starvingRecipient)) { hungerScans = 0; starvingRecipient = target.getUUID(); declinedFor = null; }
+        // One decision per starving child: a parent that has declined for this one does not roll again while it stays desperate.
+        if (!forced && target.getUUID().equals(declinedFor)) { lastReason = "declined_for_this_recipient"; return false; }
         if (!forced) {
             var t = entity.life().personality().temperament();
             if (!willingState(target, t)) {
@@ -263,11 +265,11 @@ public final class SelfOffering extends Goal {
             GameplayLog.limited(entity, "offering", "decision", 200,
                     "decision recipient={} nutrition={} recipientNutrition={} scans={} chance={} roll={} accepted={}",
                     target.getUUID(), entity.life().nutrition(), target.life().nutrition(), hungerScans, pct, roll, roll < pct);
-            if (roll >= pct) { hungerScans = 0; scanWait = COOLDOWN; lastReason = "declined (" + pct + "%)"; return false; }
+            if (roll >= pct) { hungerScans = 0; scanWait = COOLDOWN; declinedFor = target.getUUID(); lastReason = "declined (" + pct + "%)"; return false; }
         }
-        forced = false; hungerScans = 0;
+        forcedRun = forced; forced = false; hungerScans = 0;
         child = target; recipient = target.getUUID(); offerId = UUID.randomUUID();
-        phase = Phase.APPROACH; elapsed = 0; phaseTicks = 0; reapproachCount = 0; witnessPleas = 0;
+        phase = Phase.APPROACH; elapsed = 0; phaseTicks = 0; witnessPleas = 0;
         callEmitted = false; childRefused = false; waverRolled = false;
         giveShown = false; splitClipLogged = false; crackFired = false; splitBeatLogged = false;
         lastReason = "approach";
@@ -349,17 +351,17 @@ public final class SelfOffering extends Goal {
         // The child stays via OfferingAttendance's front slot; this goal moves only the parent.
         EcologyMovement.halt(entity);
         if (entity.distanceToSqr(child) > 6 || !entity.hasLineOfSight(child)) {
-            if (++reapproachCount > MAX_REAPPROACH) {
-                GameplayLog.event(entity, "offering", "reapproach limit reached recipient={} count={} phase={} elapsed={}",
-                        recipient, reapproachCount, phase, elapsed);
-                lastReason = "reapproach_limit";
-                stop();
-                return;
-            }
             phase = Phase.APPROACH; phaseTicks = 0; lastReason = "recipient_moved"; return;
         }
         phaseTicks++;
         if (phase == Phase.ASK && phaseTicks >= askTicks) {
+            // Insisting is a fresh decision from what the parent is now, not the next step of a script.
+            if (!forcedRun && !willingState(child, entity.life().personality().temperament())) {
+                GameplayLog.event(entity, "offering", "ask ended unwilling recipient={} nutrition={} elapsed={}", recipient, entity.life().nutrition(), elapsed);
+                lastReason = "wavered";
+                stop();
+                return;
+            }
             phase = Phase.INSIST; phaseTicks = 0; lastReason = "insist";
             double c = composure();
             String insistFace = CannibalDrive.offerInsistStartFace(c);
@@ -437,7 +439,7 @@ public final class SelfOffering extends Goal {
         entity.setPanicTicks(0);
         offerId = UUID.randomUUID();
         recipient = target.getUUID(); child = target; phase = Phase.GIVE; elapsed = phaseTicks = 0;
-        reapproachCount = 0; witnessPleas = 0; callEmitted = false; childRefused = false; waverRolled = false;
+        witnessPleas = 0; callEmitted = false; childRefused = false; waverRolled = false;
         giveShown = false; splitClipLogged = false; crackFired = false; splitBeatLogged = false;
         lastReason = "dedicate";
         emitCall();
@@ -453,7 +455,7 @@ public final class SelfOffering extends Goal {
                 "goal stopped phase={} recipient={} elapsed={} dying={} alive={} recipientAlive={} recipientDying={} panic={} water={} timeout={}",
                 phase, recipient, elapsed, entity.body().dying(), entity.isAlive(), child != null && child.isAlive(),
                 child != null && child.body().dying(), entity.isPanicking(), entity.isInWaterOrBubble(), phase != Phase.GIVE && elapsed > 900);
-        if (phase != Phase.NONE && !"wavered".equals(lastReason) && !"reapproach_limit".equals(lastReason)) lastReason = "interrupted";
+        if (phase != Phase.NONE && !"wavered".equals(lastReason)) lastReason = "interrupted";
         phase = Phase.NONE; EcologyMovement.halt(entity);
         if (entity.isAlive() && !entity.body().dying()) { recipient = null; child = null; offerId = null; }
         hungerScans = 0; starvingRecipient = null; scanWait = COOLDOWN;
