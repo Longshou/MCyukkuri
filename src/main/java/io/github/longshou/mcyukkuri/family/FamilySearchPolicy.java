@@ -37,7 +37,10 @@ public final class FamilySearchPolicy {
         boolean trusted = !vacant && age < retention;
         boolean side = contact || distanceSq <= observed.side() * observed.side() && (current || recent);
         boolean company = contact || (current || edgeCall) && distanceSq <= 64 || intentional || convoy
-                || trusted && (observed.attended() || observed.home() || observed.landing() != null)
+                || trusted && (observed.attended() || observed.landing() != null)
+                // A child she saw go into its own home stays there until she sees it elsewhere or finds the place empty; walls
+                // hiding it past the retention time are no news.
+                || !vacant && observed.home()
                 || recent && observed.riding();
         boolean remembered = recent && distanceSq <= 64;
         boolean counted = current || side || convoy || recent && age <= 12;
