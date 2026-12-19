@@ -112,8 +112,8 @@ final class DenRaid implements MotorOwner {
     private BlockPos heardRally() {
         if (body.life().personality().temperament().is(Gate.TIMID) || !hungry(GANG_HUNGRY)) return null;
         var group = body.settlement().groupId();
-        for (var peer : level().getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(Cue.COMPANION_CALL.loudness),
-                y -> y != body && y.isAlive() && group.equals(y.settlement().groupId()))) {
+        for (var peer : Senses.withinReach(level(), body.getEyePosition(), Cue.COMPANION_CALL, body)) {
+            if (!peer.isAlive() || !group.equals(peer.settlement().groupId())) continue;
             var site = peer.life().rallyCall();
             if (site != null && !body.life().avoidsField(site) && Senses.hears(body, peer.getEyePosition(), null, Cue.COMPANION_CALL)) return site;
         }
