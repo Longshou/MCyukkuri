@@ -49,7 +49,7 @@
   },
   "outputs": {
     "buckets": {
-      "src/main/resources/assets/mcyukkuri/textures/": "f2e6957df8ab3736dea58c9efecf6bed54ae54711ec7362d1d95d82a99561d4f",
+      "src/main/resources/assets/mcyukkuri/textures/": "b3326c392612957e783dcb5904c73f926ddc1da90fa99216ae52f407723031f7",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "5e642fa2ff81aaa1fcfcff1c07f0173fa4b8f549722083f7723646a632343525"
     }
   },
@@ -157,7 +157,10 @@
     "standards/yukkuri-library/assembled/patchouli/patchouli.bbmodel",
     "standards/yukkuri-library/assembled/reimu/expression-inputs.json",
     "standards/yukkuri-library/assembled/reimu/reimu.bbmodel",
+    "standards/yukkuri-library/bindings/alice.json",
     "standards/yukkuri-library/body-standard/expression_geometry.py",
+    "standards/yukkuri-library/body-standard/features/alice-hakkei/author.py",
+    "standards/yukkuri-library/body-standard/features/alice-hakkei/sync_inputs.py",
     "standards/yukkuri-library/body-standard/profile.json",
     "standards/yukkuri-library/body-standard/recipe.json",
     "standards/yukkuri-library/characters/",
@@ -194,7 +197,7 @@
       "art/source/standard-runtime/house_marisa/": "f16d908b0444f06a8b05715899404fbbdbf5a05da19890100d42cc5397dd3788",
       "art/source/standard-runtime/house_reimu/": "f57b4f43734d5e1cc62d9ea6531b2c45bd5dc8888a54c289f40504963db036dc",
       "art/source/standard-runtime/remilia/": "00b667c979b6e6bd14c8c63c6f4dca2ff3194c2c0c6281435b922819b5b8ef34",
-      "src/main/resources/assets/": "0246eb96ce26abe80f3a177c2dba3d63baa053c67ca2551fef5e52cf3530a347",
+      "src/main/resources/assets/": "22f908f3518ed5568afc6accbd8cb2ca6b3438ce2b83aae008a7f0a831858bf9",
       "standards/yukkuri-library/": "83292a53b29775ec5319a5cfaa4ec5b99d535caa67df9b03ae1ad91dd7dc8e25",
       "standards/yukkuri-library/assembled/alice/": "a3d0fa4ff61a4f985d749bf76db4e02e0a94efc1d3af341c2c9a70d4cb2a55ff",
       "standards/yukkuri-library/assembled/chen/": "fb102fc058a872e49e5fb6976443639969d5367a34dc3ceb6d26e2fcf2390627",
@@ -202,7 +205,9 @@
       "standards/yukkuri-library/assembled/marisa_tsumuri/": "711e3eee9d2d6ff9c2df52bb3056a3081d12e67c1c589565372acf5f68307272",
       "standards/yukkuri-library/assembled/patchouli/": "32691169f5ffdaef2452076cb78a21abce988610775fc5fc9eef91aa4bd73e04",
       "standards/yukkuri-library/assembled/reimu/": "84c92dc268b417f3e104ad4e2f6fb4418634dc1c7ffff7ae10b10b3bbb769a02",
+      "standards/yukkuri-library/bindings/": "8910bb210602f29c7767e71981183b49ed7df9e780f3224e9f06bbb56804e663",
       "standards/yukkuri-library/body-standard/": "31fd7f08b17d0804c6db6f137a6bc26fad836198feb2805ef4c4e5f92954dd92",
+      "standards/yukkuri-library/body-standard/features/": "1aa0c965c7936469ae9e73584d451891354ee879d23a5081bc3f7433559a8bd4",
       "standards/yukkuri-library/characters/": "91acb76f88f4d1bd6c03b8152fddfb43a1caadf1ab8d1759cccb8e2a9659a7cf",
       "standards/yukkuri-library/components/common/": "0b4ecf24aaf677ba8db5583650f477e1ed7e8773b182b7a5c6029f462dc47f3f",
       "standards/yukkuri-library/ecology/house-yukkuri/": "b4a536879b7d3abd0a92f8933898dd609655a720e104834964e42963c85b45f9",

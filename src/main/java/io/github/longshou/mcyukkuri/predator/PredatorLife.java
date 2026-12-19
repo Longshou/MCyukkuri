@@ -53,6 +53,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
+import io.github.longshou.mcyukkuri.perception.ThreatEvidence;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.human.HumanCommerce;
 import io.github.longshou.mcyukkuri.pet.PetScenes;
@@ -231,10 +232,11 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     private boolean retaliation;
     Pass pass = Pass.APPROACH;
     int passTicks, lastHit = -SWOOP_GAP, hits;
-    private int restTicks, pendingRest, unseenTicks;
+    private int restTicks, pendingRest;
     /** Where the hunter last made out its prey: prey hidden in cover that it cannot make out ({@link PreyEyes#seen}) is looked for there, not where it really stands. */
-    private Vec3 madeOut;
-    private YukkuriEntity madeOutPrey;
+    private final ThreatEvidence preyEvidence = new ThreatEvidence();
+    /** How long a pursuit keeps the last made-out point (longer than the longest {@link PerchScore#lostAfter}, which ends the pursuit first). */
+    private static final int PREY_MEMORY = 600;
     /** Where a pursued prey was last made out when the pursuit ended with it alive (carried off, gone into cover, lost): the hunter searches there until {@code searchUntil}, then leaves away from {@code searchAway}. */
     private Vec3 searchSpot, searchAway;
     private long searchUntil;
@@ -1216,8 +1218,9 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     /** A pursuit that ended with its prey alive and last made out somewhere (carried off, gone into cover, lost) leaves a place to search. */
     private void beginSearch(boolean killed) {
         searchSpot = searchAway = null;
-        if (killed || retaliation || prey == null || !prey.isAlive() || madeOutPrey != prey || madeOut == null) return;
-        var spot = SurfaceApproach.restingFloor(animal, madeOut);
+        var made = prey == null ? null : preyEvidence.fix(level().getGameTime());
+        if (killed || retaliation || prey == null || !prey.isAlive() || made == null || !made.id().equals(prey.getUUID())) return;
+        var spot = SurfaceApproach.restingFloor(animal, made.at());
         if (spot == null) return;
         var me = animal.life();
         var delta = spot.subtract(animal.position());
@@ -2471,7 +2474,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if (task != Task.CLEAR_PAD) endPadPush();
         if (task != Task.PROWL && task != Task.LAND && task != Task.SEARCH_PREY) searchSpot = searchAway = null;
         if (task != Task.SEARCH_PREY) { searchSweep = List.of(); searchIndex = 0; searchLegTicks = 0; }
-        ticks = 0; pass = Pass.APPROACH; passTicks = 0; lastHit = -SWOOP_GAP; hits = 0; unseenTicks = 0; missedStoops = 0; madeOutPrey = null;
+        ticks = 0; pass = Pass.APPROACH; passTicks = 0; lastHit = -SWOOP_GAP; hits = 0; missedStoops = 0; preyEvidence.clear();
         play.reset();
         stoopHeading = null;
         if (task != Task.EAT) restTicks = 0; // a meal begun while choosing keeps its clock
@@ -3498,8 +3501,17 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     }
     /** The point the hunter flies at: its prey where it stands while it makes the prey out, else where it last did. */
     private Vec3 aim(YukkuriEntity target) {
-        if (madeOutPrey != target || animal.hasLineOfSight(target) && PreyEyes.seen(animal, target)) { madeOutPrey = target; madeOut = target.position(); }
-        return madeOut;
+        return madeOut(target).at();
+    }
+    /** What the hunter has made of this prey: its place while seen (or when the pursuit has no sighting yet), else the last place it was made out. */
+    private ThreatEvidence.Fix madeOut(YukkuriEntity target) {
+        long now = level().getGameTime();
+        var fix = preyEvidence.fix(now);
+        if (fix == null || !fix.id().equals(target.getUUID()) || animal.hasLineOfSight(target) && PreyEyes.seen(animal, target)) {
+            preyEvidence.perceive(target, now, PREY_MEMORY, false, false, false);
+            fix = preyEvidence.fix(now);
+        }
+        return fix;
     }
     /** Chase and attack as repeated runs: climb above the target, stoop, bite once, pull away, circle back. */
     private void swoop() {
@@ -3665,8 +3677,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     /** Prey out of sight for a real interval is lost; any sight of it starts the count again. */
     private boolean lostPrey() {
         if (ticks % 5 != 0) return false;
-        unseenTicks = animal.hasLineOfSight(prey) && PreyEyes.seen(animal, prey) ? 0 : unseenTicks + 5;
-        return unseenTicks > PerchScore.lostAfter(animal.life().personality().trait(Trait.BOLDNESS));
+        return madeOut(prey).age(level().getGameTime()) > PerchScore.lostAfter(animal.life().personality().trait(Trait.BOLDNESS));
     }
     void phase(Task next) {
         if(task!=next)GameplayLog.limited(animal,"predator","phase:"+next,100,"phase {} -> {}; prey={} elapsed={}",
