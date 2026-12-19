@@ -1,6 +1,5 @@
 package io.github.longshou.mcyukkuri.headwear;
 
-import io.github.longshou.mcyukkuri.aquatic.BrimHuddle;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.motor.ContactGeometry;
 import io.github.longshou.mcyukkuri.motor.geom.FloorSearch;
@@ -107,8 +106,8 @@ public final class HullSurface implements HatSurface {
     @Override public List<Vec3> hopStops(PlacedHatEntity hat, YukkuriEntity body) {
         return HullBounds.brimPlaces(body.assetId(), body.getBbWidth(), body.getBbHeight(),
                 hat.hullScale(), Floor.shape(hat, body).yaw()).stream().map(Floor::point)
-                // the stops a huddled young keeps empty beside her (aquatic/BrimHuddle)
-                .filter(stop -> !BrimHuddle.keepsOff(hat, body, stop)).toList();
+                // the stops another rider's pose keeps empty beside the captain
+                .filter(stop -> !hat.behavior().keepsOff(hat, body, stop)).toList();
     }
     /** The shared brim places this young plays from: out on the brim's edge ring ({@link #hopStops}, the huddle arc already
      *  empty), where its worn hat clears the captain and the other riders through the play and the rest and the captain's

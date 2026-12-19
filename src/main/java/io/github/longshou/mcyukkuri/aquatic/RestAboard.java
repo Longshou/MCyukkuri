@@ -1,6 +1,5 @@
 package io.github.longshou.mcyukkuri.aquatic;
 
-import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.intent.Intent;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
@@ -20,8 +19,8 @@ import java.util.function.Supplier;
  * failure) and the next one asks again.
  */
 final class RestAboard implements Intent {
-    /** One day's wait at most (ticks, as {@link NightRest}); one look at whether the hull has settled. */
-    private static final int DEADLINE = 2400, LOOK = 200;
+    /** One day's wait at most (ticks, as {@link NightRest}). */
+    private static final int DEADLINE = 2400;
 
     private final YukkuriEntity body;
     private final long started;
@@ -41,19 +40,7 @@ final class RestAboard implements Intent {
         var hat = ridden != null ? ridden
                 : body.getRootVehicle() instanceof io.github.longshou.mcyukkuri.headwear.PlacedHatEntity root && AquaticLife.afloat(root) ? root : null;
         if (!AquaticLife.afloat(hat) || !AquaticLife.aboard(body, hat)) return null;
-        if (Waters.moored(hat) && body.life().readyForCarrierRest(true)) {
-            body.life().askCarrierRest(true);
-            GameplayLog.event(body, "aquatic", "rest_aboard asked hat={} at={} energy={}", hat.getUUID(), GameplayLog.at(hat.position()),
-                    Math.round(body.life().energy()));
-            return List.of(() -> new Step.Wait(this::satisfied, 40, Behaviors.BOAT_DRIFT));
-        }
-        // she waits for the hull to lie still and the body to be ready; a look that finds neither ends the wait (not a failure), the
-        // next one asks again, exactly as the night rest does
-        GameplayLog.limited(body, "aquatic", "rest_aboard.wait", 400, "rest_aboard waiting moored={} hold={}", Waters.moored(hat),
-                String.valueOf(body.life().carrierRestHold()));
-        long until = body.level().getGameTime() + LOOK;
-        return List.of(() -> new Step.Wait(() -> body.level().getGameTime() >= until || Waters.moored(hat) && body.life().readyForCarrierRest(true),
-                LOOK + 20, Behaviors.BOAT_DRIFT));
+        return MooredRest.steps(body, hat, true, "rest_aboard", "", deadline(), this::satisfied);
     }
 
     @Override public void ended(IntentRunner.Result result) {

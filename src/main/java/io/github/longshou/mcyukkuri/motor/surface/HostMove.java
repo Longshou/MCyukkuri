@@ -34,6 +34,15 @@ public record HostMove(SeatTarget target, Action action, String refusal) {
         return tryHop(body, seat, new Hop(host, seat.local()));
     }
 
+    /** The first of {@code seats}, in the caller's order of preference, that this body's own move reaches; null when none does. */
+    public static HostMove first(YukkuriEntity body, java.util.List<SeatTarget> seats) {
+        for (var seat : seats) {
+            var move = toward(body, seat);
+            if (move.possible()) return move;
+        }
+        return null;
+    }
+
     /** For boarding from outside or moving off a lip, Hop also knows how to use a rim entry. */
     public static Action board(YukkuriEntity body, SurfaceHost host) {
         if (body.getVehicle() == host.entity()) {

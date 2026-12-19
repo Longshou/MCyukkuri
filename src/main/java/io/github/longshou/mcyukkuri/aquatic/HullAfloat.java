@@ -545,6 +545,9 @@ public final class HullAfloat implements PlacedHatBehavior {
     }
     @Override public boolean steady(PlacedHatEntity hat) { return phase == Phase.UPRIGHT && rightProgress < 0; }
     /** An ordinary parent reads the hull sitting low and rocking: she takes no young aboard past its load warning. */
+    @Override public boolean keepsOff(PlacedHatEntity hat, YukkuriEntity body, Vec3 stop) { return BrimHuddle.keepsOff(hat, body, stop); }
+    @Override public String captainClip(PlacedHatEntity hat, String clip) { return BrimHuddle.clip(hat, clip); }
+    @Override public long captainClock(PlacedHatEntity hat, long own) { return BrimHuddle.start(hat, own); }
     @Override public double loadLimit(PlacedHatEntity hat) { return HullPresentation.number("load_warning"); }
     @Override public boolean retrievable(PlacedHatEntity hat, YukkuriEntity owner) {
         return steady(hat) && hat.getPassengers().isEmpty();

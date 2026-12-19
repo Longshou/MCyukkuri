@@ -1,6 +1,5 @@
 package io.github.longshou.mcyukkuri.entity.presentation;
 
-import io.github.longshou.mcyukkuri.aquatic.BrimHuddle;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriControl;
@@ -1049,10 +1048,15 @@ public final class PresentationArbiter {
         // The step that ended this tick keeps its final pose through the completion frame: a repeated stroke or a seated wait has no
         // one-tick gap back to the seat or idle pose between two steps (BodyDriver#endedPose).
         var pose = current == null ? e.motor().endedPose() : current.pose();
-        // A young huddled against her makes her drift a shelter, on its clock (aquatic/BrimHuddle).
-        String clip = BrimHuddle.clip(e, pose.clip());
-        long start = clip.equals(pose.clip()) ? pose.startTick() : BrimHuddle.start(e, pose.startTick());
-        return YukkuriAction.byId(clip).map(a -> new ActionPose(a, start)).orElse(null);
+        // A rider's pose beside the captain can shape her clip and its clock (the hull's behavior decides).
+        String clip = pose.clip();
+        long start = pose.startTick();
+        if (e.getVehicle() instanceof PlacedHatEntity hat && e.getUUID().equals(hat.ownerYukkuri())) {
+            clip = hat.behavior().captainClip(hat, clip);
+            if (!clip.equals(pose.clip())) start = hat.behavior().captainClock(hat, start);
+        }
+        long shownStart = start;
+        return YukkuriAction.byId(clip).map(a -> new ActionPose(a, shownStart)).orElse(null);
     }
 
     /** Losing a hunt is not ownership, but real flight and the existing post-contact bite clock persist. */

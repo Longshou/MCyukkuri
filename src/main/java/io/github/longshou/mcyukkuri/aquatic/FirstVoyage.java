@@ -86,14 +86,14 @@ final class FirstVoyage implements Intent {
         if (own == null) {
             if (rounded) return null;
             if (ride != null) return leave(ride);
-            return AquaticLife.ashore(young) ? List.of(() -> new Step.Sub(new SetOut(young, stayed -> {}, () -> 0))) : null;
+            return AquaticLife.ashore(young) ? List.of(() -> new Step.Sub(new SetOut.Launch(young, deadline()))) : null;
         }
         if (!AquaticLife.aboard(young, own)) {
             if (ride != null) return List.of(() -> new Step.Wait(own::steady, 60, "hat_settles"), () -> new Step.Do(new Hop(own)),
                     () -> { note("hopped onto own hat"); return null; });
             // Back from its round with its own hat afloat beside it: the voyage is over for good, so it really takes the hat back
             // (the shared reclaim), which is what ends a first voyage.
-            return AquaticLife.ashore(young) ? List.of(() -> new Step.Sub(rounded ? Ashore.reclaim(young) : new SetOut(young, stayed -> {}, () -> 0))) : null;
+            return AquaticLife.ashore(young) ? List.of(() -> new Step.Sub(rounded ? Ashore.reclaim(young) : new SetOut.Launch(young, deadline()))) : null;
         }
         if (!AquaticLife.afloat(own)) return null;
         if (!rounded) {

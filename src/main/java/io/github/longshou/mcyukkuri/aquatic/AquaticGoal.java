@@ -256,6 +256,13 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
     private static double floor(double desire) { return desire >= num("floor", 20) ? desire : 0; }
 
     /** Where her hull lies, four cells wide: a failed trip over the water is not offered again for the one cell another errand moved it. */
+    private void countOffer(List<Desire> out, Headcount.Due due, Tier tier) {
+        var headcount = body.family().headcount();
+        out.add(Desire.of(DOMAIN, "count_young", num("count_want", 75), () -> List.of(due, headcount.summary()),
+                () -> "child=" + due.child() + " basis=" + due.basis(), () -> new Count(body, due.child(), due.basis(), () -> pressure))
+                .on(due.child()).as(tier));
+    }
+
     private static List<Integer> region(PlacedHatEntity hat) {
         var c = cell(hat);
         return List.of(c.getX() >> 2, c.getY(), c.getZ() >> 2);
@@ -366,9 +373,10 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
         var found = saving || birth || nursery || !steadyFooting() ? null : headcount.due();
         // one she decided to go to is gone to from the bank (afloat the shore pull brings her there)
         var due = found != null && found.basis() == Headcount.Basis.SEEK && !AquaticLife.ashore(body) ? null : found;
-        if (due != null) out.add(Desire.of(DOMAIN, "count_young", num("count_want", 75),
-                () -> List.of(due, headcount.summary()),
-                () -> "child=" + due.child() + " basis=" + due.basis(), () -> new Count(body, due.child(), due.basis(), () -> pressure)).on(due.child()));
+        if (due != null) countOffer(out, due, Tier.ORDINARY);
+        // About to set out (or setting out): the gap her count would find is urgent, so the departure gives way to it and the hat does not
+        // go down short.
+        boolean departing = due == null && !saving && !birth && !nursery && steadyFooting() && runner != null && runner.intent() instanceof SetOut;
         if (!aboard) {
             // labour's shore requirement is urgent unless saving a drowning child: it comes before every ordinary want, a committed departure included
             if (birth && hat != null && !Ashore.landed(body, hat)) out.add(Desire.of(DOMAIN, "come_ashore", floor(birthWant),
@@ -422,10 +430,17 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
                             () -> List.of(cellOrZero(AquaticLife.hat(body)), riderId), () -> "aboard child=" + riderId, () -> Ashore.come(body)).on(riderId));
                 }
             }
-            if (usable && boardable) out.add(Desire.of(DOMAIN, "set_out", floor(setOut), world, this::liveSetOutWorld, () -> String.format(Locale.ROOT,
+            if (due == null && !saving && !birth && !nursery && steadyFooting() && usable && boardable && (floor(setOut) > 0 || departing)) {
+                var gap = headcount.departure();
+                if (gap != null) {
+                    countOffer(out, gap, Tier.URGENT);
+                    departing = true;
+                }
+            }
+            if (usable && boardable && !(departing && headcount.departureDue())) out.add(Desire.of(DOMAIN, "set_out", floor(setOut), world, this::liveSetOutWorld, () -> String.format(Locale.ROOT,
                     "pull=%.0f hunger=%.0f land_food=%b weather=%.0f breed=%.0f tired=%.0f stick=%b stick_near=%b dusk=%b rain=%b young=%d asleep=%b no_room=%b searching=%b nursery=%b overladen=%b",
                     pull, hunger, landFood, weather, breed, tired, stick, nearStick, dusk, rain, young.size(), asleep, noRoom, searching, nursery, overladen),
-                    () -> new SetOut(body, this::leftAshore, () -> pressure)));
+                    () -> new SetOut(body, this::leftAshore)));
             // Newborns ashore go through family loading, never the solo reclaim that may finish aboard without them.
             if (hat != null && !birth && !nursery && (unloadedNewborns.isEmpty() || !boardable)
                     && (leavingWater || !AquaticLife.afloat(hat) || floor(setOut) > 0 && !boardable || setOutFailed))
@@ -435,6 +450,10 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
             return;
         }
         if (!AquaticLife.afloat(hat)) return;
+        if (departing) {
+            var gap = headcount.departure();
+            if (gap != null) countOffer(out, gap, Tier.URGENT);
+        }
         // A hull rocking hard, going over or being righted is no footing to set off from: she holds on until it lies still (an intent
         // already under way keeps the body; nothing new starts to fail at once on the unsteady seat).
         if (!hat.steady()) return;

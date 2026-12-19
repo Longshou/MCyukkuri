@@ -17,7 +17,7 @@ import net.minecraft.world.phys.Vec3;
  * young's growth, turned with her heading at the tick it lands. It is a real brim place that the young's own leap reaches, so
  * nothing here moves a body: the seat is only where {@code HeadLeap} aims and what other riders keep off. One young huddles at a time.
  */
-public final class BrimHuddle {
+final class BrimHuddle {
     /** Growths a huddle seat exists for (a 0.30 young has no seat: its ordinary brim stop is already past the hull's limit). */
     private static final double MIN = .12, MAX = .25;
     /** Distance from her axis (model units, at the hull's own scale) by growth: the seat table of layout.py --huddle. */
@@ -95,32 +95,28 @@ public final class BrimHuddle {
     }
 
     /** The young now playing the huddle clip on this hull, or null. */
-    public static YukkuriEntity huddler(PlacedHatEntity hat) {
+    static YukkuriEntity huddler(PlacedHatEntity hat) {
         for (var rider : hat.getPassengers()) if (rider instanceof YukkuriEntity y && huddling(y)) return y;
         return null;
     }
 
-    public static boolean huddling(YukkuriEntity young) {
+    private static boolean huddling(YukkuriEntity young) {
         return young.motor().current() instanceof Await wait && Behaviors.KID_BRIM_HUDDLE.equals(wait.pose().clip());
     }
 
-    /** The clip she plays in place of a drift while a young huddles against her (the arbiter asks for every clip she shows). */
-    public static String clip(YukkuriEntity body, String clip) {
-        return YukkuriAction.BOAT_DRIFT.id().equals(clip) && huddler(body) != null ? YukkuriAction.BOAT_SHELTER.id() : clip;
+    /** The clip she plays in place of a drift while a young huddles against her (the hull's behavior hands it to the arbiter). */
+    static String clip(PlacedHatEntity hat, String clip) {
+        return YukkuriAction.BOAT_DRIFT.id().equals(clip) && huddler(hat) != null ? YukkuriAction.BOAT_SHELTER.id() : clip;
     }
 
     /** When the clip of the huddle she shelters began: her clock is the young's, so her bow answers its glance. */
-    public static long start(YukkuriEntity body, long own) {
-        var young = huddler(body);
+    static long start(PlacedHatEntity hat, long own) {
+        var young = huddler(hat);
         return young == null ? own : young.motor().current().pose().startTick();
     }
 
-    private static YukkuriEntity huddler(YukkuriEntity captain) {
-        return captain.getVehicle() instanceof PlacedHatEntity hat && captain.getUUID().equals(hat.ownerYukkuri()) ? huddler(hat) : null;
-    }
-
     /** An ordinary brim stop the huddler's seat keeps empty (the stop is hull-local), for every young but the huddler itself. */
-    public static boolean keepsOff(PlacedHatEntity hat, YukkuriEntity body, Vec3 stop) {
+    static boolean keepsOff(PlacedHatEntity hat, YukkuriEntity body, Vec3 stop) {
         var huddler = huddler(hat);
         if (huddler == null || huddler == body) return false;
         var seat = hat.riders().local(huddler.getUUID());

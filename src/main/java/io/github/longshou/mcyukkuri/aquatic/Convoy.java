@@ -145,7 +145,7 @@ final class Convoy implements Intent {
         }
         if (!AquaticLife.aboard(young, own)) {
             // On the bank: its hat set on the water beside the family's berth and hopped onto, as in its first voyage (SetOut's own launch).
-            return AquaticLife.ashore(young) ? List.of(() -> new Step.Sub(new SetOut(young, stayed -> {}, () -> 0))) : null;
+            return AquaticLife.ashore(young) ? List.of(() -> new Step.Sub(new SetOut.Launch(young, deadline()))) : null;
         }
         if (!AquaticLife.afloat(own)) return null;
         double limit = ConvoyChoice.leash(young.life().personality().boldness());

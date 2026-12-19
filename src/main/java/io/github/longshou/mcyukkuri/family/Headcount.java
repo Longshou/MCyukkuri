@@ -235,13 +235,15 @@ public final class Headcount {
         return new Tally(expected, perceived, cap, HeadcountMath.exact(expected, cap) ? List.copyOf(missing) : List.of());
     }
 
-    public boolean departureDue() { return gap(tally(), Basis.DEPARTURE) != null; }
+    public boolean departureDue() { return departure() != null; }
 
-    public Due atDeparture() {
+    /** The gap her count would find if she set out now (pure read; the count itself logs its tally, {@link #logTally}). */
+    public Due departure() { return gap(tally(), Basis.DEPARTURE); }
+
+    public void logTally() {
         var t = tally();
         GameplayLog.event(body(), "family", "headcount tally expected={} perceived={} cap={} exact={}",
                 t.expected(), t.perceived(), t.cap(), HeadcountMath.exact(t.expected(), t.cap()));
-        return gap(t, Basis.DEPARTURE);
     }
 
     private Due gap(Tally t, Basis basis) {

@@ -71,6 +71,14 @@ public interface PlacedHatBehavior {
     default boolean drivable(PlacedHatEntity hat) { return false; }
     default boolean holds(PlacedHatEntity hat, Item item) { return false; }
 
+    /** A brim stop (hull-local) this body keeps empty because another rider's pose holds its place beside the captain. */
+    default boolean keepsOff(PlacedHatEntity hat, YukkuriEntity body, Vec3 stop) { return false; }
+
+    /** The clip the captain shows in place of {@code clip} while a rider's pose shapes hers, and the clock it runs on
+     *  ({@code own} when it is her own). */
+    default String captainClip(PlacedHatEntity hat, String clip) { return clip; }
+    default long captainClock(PlacedHatEntity hat, long own) { return own; }
+
     /** False while it shakes hard or turns over: no jump landing may be planned onto it. Synced facts only. */
     default boolean steady(PlacedHatEntity hat) { return true; }
 

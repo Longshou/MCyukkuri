@@ -16,7 +16,6 @@ import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.Motor;
 import io.github.longshou.mcyukkuri.motor.action.Await;
 import io.github.longshou.mcyukkuri.motor.action.Face;
-import io.github.longshou.mcyukkuri.motor.action.Hop;
 import io.github.longshou.mcyukkuri.motor.action.Paddle;
 import io.github.longshou.mcyukkuri.motor.geom.Ballistic;
 import io.github.longshou.mcyukkuri.motor.geom.Vec;
@@ -52,7 +51,7 @@ final class BoatToilet implements Intent {
     private final YukkuriEntity body;
     private final PlacedHatEntity hat;
     private final long started;
-    private Hop hop;
+    private HostMove hop;
     private Vec3 out;
     /** Strained (the clip started), relieved (the stool really left), finished (the clip played to its end: she sits back down). */
     private boolean strained, relieved, finished;
@@ -117,13 +116,11 @@ final class BoatToilet implements Intent {
     }
 
     /** A brim place with open water beyond it that its own hop out of the hollow reaches. */
-    private Hop brimHop() {
-        return hat.places(body, SeatTarget.Kind.BRIM, Integer.MAX_VALUE).stream()
-                .filter(place -> {
-                    var level = levelDir(place);
-                    return level != null && open(level);
-                })
-                .map(place -> new Hop(hat, place.local())).filter(h -> h.check(body).ok()).findFirst().orElse(null);
+    private HostMove brimHop() {
+        return HostMove.first(body, hat.places(body, SeatTarget.Kind.BRIM, Integer.MAX_VALUE).stream().filter(place -> {
+            var level = levelDir(place);
+            return level != null && open(level);
+        }).toList());
     }
 
     private Vec3 levelDir(SeatTarget place) {
@@ -131,7 +128,7 @@ final class BoatToilet implements Intent {
         return away.lengthSqr() < 1e-8 ? null : away.normalize();
     }
 
-    private Step up() { return "cabin".equals(PlayAboard.place(body, hat)) ? new Step.Do(hop) : null; }
+    private Step up() { return "cabin".equals(PlayAboard.place(body, hat)) ? new Step.Do(hop.action()) : null; }
 
     /** Rear to open water: the owner in the hollow takes the water side she turns least to; a young on the brim looks in from where it stands. */
     private Step turn() {

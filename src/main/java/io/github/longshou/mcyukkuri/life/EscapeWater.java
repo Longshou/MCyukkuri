@@ -163,32 +163,10 @@ public final class EscapeWater implements Intent {
         Feasibility swimUpright = beckonFailed ? hat(hat, false) : Feasibility.of(Reason.NO_CONTACT, 0, "beckon_first");
         Feasibility swimCapsized = beckonFailed ? hat(hat, true) : Feasibility.of(Reason.NO_CONTACT, 0, "beckon_first");
         return List.of(
-                new Way("own_hat", hat(hat, false), AT_HAT, i -> switch (i - stroke) {
-                    case -1 -> { beckoning = true; yield new Step.Do(new Beckon(hat)); }
-                    case 0 -> { beckoning = false; yield closeOn(hat); }
-                    case 1 -> new Step.Do(Climb.onto(hat));
-                    default -> null;
-                }),
-                new Way("swim_own_hat", swimUpright, SWIM_HAT, i -> switch (i) {
-                    case 0 -> closeOn(hat);
-                    case 1 -> new Step.Do(Climb.onto(hat));
-                    default -> null;
-                }),
-                new Way("right_own_hat", hat(hat, true), AT_HAT, i -> switch (i - stroke) {
-                    case -1 -> { beckoning = true; yield new Step.Do(new Beckon(hat)); }
-                    case 0 -> { beckoning = false; yield closeOn(hat); }
-                    case 1 -> new Step.Do(new Right(hat, "self_rescue"));
-                    case 2 -> new Step.Wait(hat::steady, 60, "hat_settles");
-                    case 3 -> new Step.Do(Climb.onto(hat));
-                    default -> null;
-                }),
-                new Way("swim_right_own_hat", swimCapsized, SWIM_HAT, i -> switch (i) {
-                    case 0 -> closeOn(hat);
-                    case 1 -> new Step.Do(new Right(hat, "self_rescue"));
-                    case 2 -> new Step.Wait(hat::steady, 60, "hat_settles");
-                    case 3 -> new Step.Do(Climb.onto(hat));
-                    default -> null;
-                }),
+                new Way("own_hat", hat(hat, false), AT_HAT, toHat(hat, false, stroke)),
+                new Way("swim_own_hat", swimUpright, SWIM_HAT, toHat(hat, false, 0)),
+                new Way("right_own_hat", hat(hat, true), AT_HAT, toHat(hat, true, stroke)),
+                new Way("swim_right_own_hat", swimCapsized, SWIM_HAT, toHat(hat, true, 0)),
                 new Way("hat_boat", boat == null ? boatRefusal() : Feasibility.pass(), AT_HAT, i -> {
                     var placed = i == 0 ? null : PlacedHatEntity.find(body);
                     return i == 0 ? new Step.Do(new PlaceProp(new HatProp(body, true, true), boat, body.getYRot()))
@@ -205,6 +183,23 @@ public final class EscapeWater implements Intent {
                 }),
                 new Way("struggle", refuge ? Feasibility.pass() : Feasibility.of(Reason.NO_PATH, 0, "no_bank"), PRESSING,
                         i -> i > 0 && body.isInWaterOrBubble() && better(hat) ? null : press()));
+    }
+
+    /** The one way onto its own hat: an optional beckon ({@code stroke} 1), the swim to the rim, righting a capsized hat and letting it
+     *  settle, then the climb. */
+    private IntFunction<Step> toHat(PlacedHatEntity hat, boolean capsized, int stroke) {
+        return i -> {
+            int k = i - stroke;
+            if (k == -1) { beckoning = true; return new Step.Do(new Beckon(hat)); }
+            if (k == 0) { beckoning = false; return closeOn(hat); }
+            if (!capsized) return k == 1 ? new Step.Do(Climb.onto(hat)) : null;
+            return switch (k) {
+                case 1 -> new Step.Do(new Right(hat, "self_rescue"));
+                case 2 -> new Step.Wait(hat::steady, 60, "hat_settles");
+                case 3 -> new Step.Do(Climb.onto(hat));
+                default -> null;
+            };
+        };
     }
 
     /** The last stretch to its own hat: swum to the nearest rim, which the climb then holds on to. */

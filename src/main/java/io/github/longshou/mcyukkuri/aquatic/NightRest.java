@@ -1,6 +1,5 @@
 package io.github.longshou.mcyukkuri.aquatic;
 
-import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.intent.Intent;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
@@ -21,8 +20,8 @@ import net.minecraft.core.BlockPos;
  * for the night as before ({@code night_pull}).
  */
 final class NightRest implements Intent {
-    /** One evening's settling at most (ticks); one look at whether the body is ready; how near the berth counts as there (blocks). */
-    private static final int DEADLINE = 2400, LOOK = 200;
+    /** One evening's settling at most (ticks); how near the berth counts as there (blocks). */
+    private static final int DEADLINE = 2400;
     private static final double ARRIVE = .8;
 
     private final YukkuriEntity body;
@@ -61,18 +60,7 @@ final class NightRest implements Intent {
                 return route.isEmpty() ? null : List.of(() -> new Step.Do(new Paddle(Waters.leg(route), ARRIVE)));
             }
         }
-        if (Waters.moored(hat) && body.life().readyForCarrierRest()) {
-            body.life().askCarrierRest();
-            GameplayLog.event(body, "aquatic", "night_rest asked captain={} hat={} at={} energy={}", captain, hat.getUUID(), GameplayLog.at(hat.position()),
-                    Math.round(body.life().energy()));
-            return List.of(() -> new Step.Wait(this::satisfied, 40, Behaviors.BOAT_DRIFT));
-        }
-        // she waits for the hull to lie still and the body to be ready; a look that finds neither ends the wait (not a failure), the next one asks again
-        GameplayLog.limited(body, "aquatic", "night_rest.wait", 400, "night_rest waiting captain={} moored={} hold={}", captain, Waters.moored(hat),
-                String.valueOf(body.life().carrierRestHold()));
-        long until = body.level().getGameTime() + LOOK;
-        return List.of(() -> new Step.Wait(() -> body.level().getGameTime() >= until || Waters.moored(hat) && body.life().readyForCarrierRest(),
-                LOOK + 20, Behaviors.BOAT_DRIFT));
+        return MooredRest.steps(body, hat, false, "night_rest", "captain=" + captain + " ", deadline(), this::satisfied);
     }
 
     @Override public void ended(IntentRunner.Result result) {

@@ -19,7 +19,6 @@ import io.github.longshou.mcyukkuri.motor.ContactGeometry;
 import io.github.longshou.mcyukkuri.motor.action.Await;
 import io.github.longshou.mcyukkuri.motor.action.Face;
 import io.github.longshou.mcyukkuri.motor.action.HeadLeap;
-import io.github.longshou.mcyukkuri.motor.action.Hop;
 import io.github.longshou.mcyukkuri.motor.action.Paddle;
 import io.github.longshou.mcyukkuri.motor.surface.SeatTarget;
 import io.github.longshou.mcyukkuri.motor.surface.HostMove;
@@ -52,7 +51,7 @@ final class PlayAboard implements Intent {
     private final boolean scared;
     private final String cause;
     private final long started;
-    private Hop outHop;
+    private HostMove outMove;
     private String act, where;
     /** The dialogue event of the hide reaction this intent started ("" for none): cleanup ends only that reaction, never a newer one. */
     private String hideEvent = "";
@@ -110,8 +109,8 @@ final class PlayAboard implements Intent {
         // one-tick wait would start the hide clip over at its first frame instead of the tucked pose it was holding.
         if (scared) return List.of(this::leap, this::inside, this::braidSeat, this::perform);
         if ("cabin".equals(place)) {
-            outHop = hopOut(body, hat);
-            if (outHop == null) {
+            outMove = hopOut(body, hat);
+            if (outMove == null) {
                 GameplayLog.limited(body, "aquatic", "play_hop:none", 100, "play refused hat={} reason=no_brim_place_in_hop_reach", hat.getUUID());
                 return null;
             }
@@ -124,24 +123,17 @@ final class PlayAboard implements Intent {
         if (!"brim".equals(place(body, hat))) return null;
         var here = hat.riders().local(body.getUUID());
         if (!HullSurface.braidHits(hat, body, here)) return null;
-        for (var seat : brimSeats(body, hat)) {
-            var hop = new Hop(hat, seat.local());
-            if (!hop.check(body).ok()) continue;
-            GameplayLog.event(body, "aquatic", "play seat move hat={} from={} to={} reason=braid", hat.getUUID(), here, seat.local());
-            return new Step.Do(hop);
+        var move = HostMove.first(body, brimSeats(body, hat));
+        if (move != null) {
+            GameplayLog.event(body, "aquatic", "play seat move hat={} from={} to={} reason=braid", hat.getUUID(), here, move.target().local());
+            return new Step.Do(move.action());
         }
         GameplayLog.limited(body, "aquatic", "play_seat:none", 100, "play seat kept hat={} reason=no_free_brim_seat", hat.getUUID());
         return null;
     }
 
     /** The shared brim place nearest this young that its own hop out of the hollow reaches (turn included). */
-    private static Hop hopOut(YukkuriEntity body, PlacedHatEntity hat) {
-        for (var place : brimSeats(body, hat)) {
-            var hop = new Hop(hat, place.local());
-            if (hop.check(body).ok()) return hop;
-        }
-        return null;
-    }
+    private static HostMove hopOut(YukkuriEntity body, PlacedHatEntity hat) { return HostMove.first(body, brimSeats(body, hat)); }
 
     /** Whether its own place is out on the brim's drooping edge ring, where the shared brim places are (not the level top or the hollow). */
     private static boolean onBrimEdge(YukkuriEntity body, PlacedHatEntity hat) {
@@ -165,7 +157,7 @@ final class PlayAboard implements Intent {
                 () -> hat.places(body, SeatTarget.Kind.BRIM, 1).stream().findFirst().orElse(null)));
     }
 
-    private Step out() { return outHop == null || !"cabin".equals(place(body, hat)) ? null : new Step.Do(outHop); }
+    private Step out() { return outMove == null || !"cabin".equals(place(body, hat)) ? null : new Step.Do(outMove.action()); }
 
     private Step turnOut() {
         var out = outward();
