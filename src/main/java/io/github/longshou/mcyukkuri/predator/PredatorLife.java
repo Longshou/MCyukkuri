@@ -187,6 +187,9 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     private Outcome carryActionOutcome;
     /** The lift of a fallen young failed on the body's own try; the chooser refuses it where the parent stands until she has moved. */
     private boolean liftFailed;
+    /** The stands beside one fallen young where a lift already failed: a refused lift is tried again from another side, never from the same one. */
+    private final java.util.Set<Long> liftTried = new java.util.HashSet<>();
+    private java.util.UUID liftTriedFor;
     private final MotorOwner carryOwner = new MotorOwner() {
         @Override public String ownerId() { return "predator_carry_young"; }
         @Override public boolean active() { return task == Task.CARRY_YOUNG; }
@@ -1808,6 +1811,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         carryPauseTicks = 0;
         carryAction = null;
         carryActionOutcome = null;
+        if (!carryChild.getUUID().equals(liftTriedFor)) { liftTried.clear(); liftTriedFor = carryChild.getUUID(); }
+        liftTried.add(animal.blockPosition().asLong());
         task = Task.GUARD_YOUNG;
         liftFailed = true;
         ticks = 0;
@@ -1867,6 +1872,15 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             SurfaceApproach.halt(animal);
             animal.getLookControl().setLookAt(carryChild, 20, 20);
             return;
+        }
+        // A lift refused where she stands stays refused until something changes: she moves to another side of the young and asks again there.
+        if (animal.drive().failed(DOMAIN, "lift_young") && carryChild.getUUID().equals(liftTriedFor)) {
+            var other = groundStand(carryChild, at -> !liftTried.contains(BlockPos.containing(at).asLong()));
+            if (other != null) {
+                SurfaceApproach.walkAround(animal, other, carryChild, 1.0);
+                animal.getLookControl().setLookAt(carryChild, 20, 20);
+                return;
+            }
         }
         if (animal.distanceToSqr(carryChild) > 6.25) {
             var feet = groundStand(carryChild, at -> true);

@@ -1195,7 +1195,6 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
             pendingSpeech = null; pendingSpeechTicks = 0;
             var cold = Facts.of("kin_died_cold").band(life.personality().friendliness() + jitter * 10f < 15f ? "sour" : "plain");
             Performances.play(this, "anger.kin_died_cold", cold);
-            cannibalism.noticeOffered();
             GameplayLog.event(this, "emotion", "bereave band=cold closeness={} face={} lost={}",
                     Math.round(closeness * 100) / 100f, Performances.face("anger.kin_died_cold", cold), lost);
             return;

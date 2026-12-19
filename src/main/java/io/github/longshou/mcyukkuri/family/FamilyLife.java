@@ -2397,9 +2397,6 @@ public final class FamilyLife {
                 other.life().personality().experienced(Trait.BOLDNESS, -3, "kin_death");
                 other.expedition().witnessedDeath(entity, true);
                 other.bereave(EmotionEvent.FAMILY_DEATH,entity.getUUID(),entity.blockPosition());
-                if (entity.offering().recipient() != null
-                        && (other.getUUID().equals(entity.offering().recipient()) || !other.family().adult() && Bonds.parentOf(entity, other)))
-                    other.cannibalism().noticeOffered();
                 GameplayLog.event(other,"family","witnessed kin death dead={} distance={} mate={}",entity.getUUID(),Math.round(other.distanceTo(entity)*10)/10.0,Bonds.eitherMate(entity, other));
             } else other.expedition().witnessedDeath(entity, false);
         }

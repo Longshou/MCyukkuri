@@ -159,7 +159,7 @@ public final class Contempt {
     public static void react(ServerLevel level, YukkuriEntity observer, YukkuriEntity target) {
         if (!Recognition.unrecognizedHatless(observer, target) || !observer.headwear().readyForHatlessContact(target)) return;
         boolean grotesque = Recognition.grotesque(target);
-        if (!grotesque && observer.cannibalism().chooseHuntOverScorn(target)) return;
+        if (!grotesque && observer.cannibalism().wouldHuntOverScorn(target)) return;
         react(level, observer, target, grotesque);
     }
 

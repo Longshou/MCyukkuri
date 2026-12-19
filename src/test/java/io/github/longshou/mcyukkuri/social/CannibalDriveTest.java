@@ -276,4 +276,26 @@ class CannibalDriveTest {
         assertTrue(CannibalDrive.guardFlightAllows(false, false, false, .30f, flee, false, false, false, false));
         assertFalse(CannibalDrive.guardFlightAllows(false, true, false, 1f, flee, false, false, false, false));
     }
+
+    @Test
+    void aWillingDriveWantsInProportionToItsMarginAndAnUnwillingOneNotAtAll() {
+        assertEquals(0, new CannibalDrive(30, 35).strength());
+        assertEquals(50, new CannibalDrive(35, 35).strength());
+        assertEquals(62, new CannibalDrive(47, 35).strength(), 1e-9);
+        assertEquals(100, new CannibalDrive(500, 35).strength());
+        // A stronger stench makes leaving it a stronger want, never below the floor or above the cap.
+        assertTrue(CannibalDrive.avoidStrength(0) < CannibalDrive.avoidStrength(.5));
+        assertEquals(90, CannibalDrive.avoidStrength(7));
+    }
+
+    @Test
+    void aRefusedGiftIsOneDecisionUntilEitherSideReallyChanges() {
+        var fact = CannibalDrive.offerFact(12, 1.4f, .42f);
+        // The same hunger and need read the same fact: the refusal holds.
+        assertEquals(fact, CannibalDrive.offerFact(12.9f, 1.4f, .45f));
+        // The child's need deepening (nutrition or health) or the parent's own hunger deepening is a new decision.
+        assertFalse(fact.equals(CannibalDrive.offerFact(12, .9f, .42f)));
+        assertFalse(fact.equals(CannibalDrive.offerFact(12, 1.4f, .3f)));
+        assertFalse(fact.equals(CannibalDrive.offerFact(8, 1.4f, .42f)));
+    }
 }

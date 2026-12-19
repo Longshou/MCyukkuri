@@ -238,4 +238,27 @@ record CannibalDrive(double score, double threshold) {
     }
 
     boolean willing() { return score >= threshold; }
+
+    // ---- the willingness table: how strongly each willing drive wants in the body's one chooser (0-100, the same scale as every other want)
+
+    /** A willing hunt, carrion meal or guard starts at this and gains its margin over its own threshold. */
+    static final double WILL_BASE = 50;
+    /** A gift of its parent's body that it may eat, for a child beside it (an urgent response). */
+    static final double OFFERED_STRENGTH = 90;
+    /** A kin that could not bring itself to guard only stares at the eater: a mild want any real need outbids. */
+    static final double WITNESS_STRENGTH = 45;
+
+    /** The want of a willing drive: {@link #WILL_BASE} plus how far its score clears its threshold, within 50-100; 0 when it is not willing. */
+    double strength() { return willing() ? Math.clamp(WILL_BASE + (score - threshold), WILL_BASE, 100) : 0; }
+
+    /**
+     * What a refusal of the gift is read against: the offerer's own hunger (in threes) and the child's need (nutrition in halves, health in tenths).
+     * An unchanged fact is one decision; a real change on either side is a new one.
+     */
+    static java.util.List<Integer> offerFact(float ownNutrition, float childNutrition, float childHealth) {
+        return java.util.List.of((int) Math.floor(ownNutrition / 3), (int) Math.floor(childNutrition * 2), (int) Math.floor(childHealth * 10));
+    }
+
+    /** Leaving a smell it bears badly: 40, up to 90 as the stench passes what it tolerates by more (desire 0-1). */
+    static double avoidStrength(double stenchDesire) { return 40 + 50 * Math.clamp(stenchDesire, 0, 1); }
 }

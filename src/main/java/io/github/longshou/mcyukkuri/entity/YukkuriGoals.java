@@ -258,9 +258,9 @@ final class YukkuriGoals {
         owner.createTreasure();
         goalSelector.addGoal(4, landBinding(PresentationGoals.TREASURE, owner.treasure()));
         owner.createCannibalism();
-        goalSelector.addGoal(2, presentationGoals.bind(PresentationGoals.CANNIBALISM, owner.cannibalism()));
+        executor(2, presentationGoals.bind(PresentationGoals.CANNIBALISM, owner.cannibalism()));
         owner.createOffering();
-        goalSelector.addGoal(2, presentationGoals.bind(PresentationGoals.SELF_OFFERING, owner.offering()));
+        executor(2, presentationGoals.bind(PresentationGoals.SELF_OFFERING, owner.offering()));
         owner.createIndependence();
         // A reply may displace errands. Earlier priority-3 owners win ties, and the reply yields to active duties.
         goalSelector.addGoal(FarewellArbitration.ANSWER_PRIORITY, landBinding(PresentationGoals.INDEPENDENCE, owner.independence().seeOffGoal()));
