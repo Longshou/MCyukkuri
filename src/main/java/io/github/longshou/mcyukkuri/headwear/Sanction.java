@@ -148,13 +148,11 @@ public final class Sanction {
     }
     private static boolean nakedGround(String reason) { return reason.equals("hatless") || reason.equals("monster"); }
 
-    /** Close the live case and stop only executors whose grounds the cover answers. */
+    /** Close the live case whose grounds the cover answers; each executor on those grounds ends on its own ({@code valid()}). */
     public static void covered(YukkuriEntity target) {
         if (!(target.level() instanceof ServerLevel level)) return;
         var open = cases(level).get(target.getUUID());
         if (open != null && nakedGround(open.reason())) cases(level).remove(target.getUUID());
-        for (var observer : level.getEntitiesOfClass(YukkuriEntity.class, target.getBoundingBox().inflate(CHASE_RANGE),
-                e -> e.sanction().target == target && e.sanction().hatlessReason())) observer.sanction().halt();
     }
     private static boolean hasDamaged(YukkuriEntity target) {
         var c = judged(target);

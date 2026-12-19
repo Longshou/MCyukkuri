@@ -270,6 +270,8 @@ public final class MyonLife {
         private static final String DOMAIN = "myon";
         private int ticks;
         private boolean blocked;
+        /** The tree chosen at begin: the clock's later looks may replace or clear {@code twig} while this walk runs. */
+        private Twig going;
         StickGoal() { super(entity); setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
         private boolean ready() { return myon() && !kanroken && free() && !entity.life().hasUrgentNeed() && !entity.isInWaterOrBubble() && entity.onGround(); }
         @Override protected boolean eligible() { return ready(); }
@@ -292,7 +294,7 @@ public final class MyonLife {
                 pickUp(stick);
                 return true;
             }
-            if (twig == null) return false;
+            if ((going = twig) == null) return false;
             ticks = 0; blocked = false;
             return true;
         }
@@ -300,7 +302,7 @@ public final class MyonLife {
             if (kanroken) return ExecutorGate.Step.DONE;
             if (pulling > 0) return ExecutorGate.Step.RUNNING;
             if (blocked || ++ticks >= GIVE_UP) return ExecutorGate.Step.FAILED;
-            var stand = twig.stand();
+            var stand = going.stand();
             double dx = stand.getX() + .5 - entity.getX(), dz = stand.getZ() + .5 - entity.getZ();
             if (dx * dx + dz * dz > .25) {
                 blocked = SurfaceApproach.walkResult(entity, Vec3.atBottomCenterOf(stand), null, .9) == SurfaceApproach.Result.BLOCKED;
@@ -309,7 +311,7 @@ public final class MyonLife {
             entity.getNavigation().stop();
             entity.playAction("snatch_pull");
             pulling = 1;
-            GameplayLog.event(entity, "myon", "twig pull at={} branch={}", stand, twig.branch());
+            GameplayLog.event(entity, "myon", "twig pull at={} branch={}", stand, going.branch());
             return ExecutorGate.Step.RUNNING;
         }
         @Override public void end(String reason) {
