@@ -559,7 +559,7 @@ public final class ExpeditionDrive extends Goal {
         boolean shown = t.is(Gate.ATTACHED) || !t.is(Gate.BOLDISH)
                 ? Performances.play(body, "fear.explore_family_watch", Facts.of("wait_family").band(t.is(Gate.TIMID) ? "timid" : "").to(caller))
                 : Performances.play(body, "joy.farewell_bless", Facts.of("hello").to(caller));
-        if (shown) GameplayLog.event(body, "explore", "see-off captain={} member={} via={}", caller.getUUID(), caller.getUUID(),
+        if (shown) GameplayLog.event(body, "explore", "see-off captain={} member={} via={}", caller.getUUID(), body.getUUID(),
                 Senses.perceives(body, caller.getEyePosition(), null, Cue.COMPANION_CALL));
     }
 
