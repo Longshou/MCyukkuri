@@ -58,7 +58,9 @@ public final class ThreatEvidence {
     public Fix fix(long now) {
         if (id == null) return null;
         if (now >= until || ref != null && !ref.isAlive()) { clear(); return null; }
-        return new Fix(id, at, seenAt, now - seenAt <= LIVE_TICKS ? ref : null, human, predator);
+        // While perceived the point is where the danger is now (a sighting a few ticks old would lag a fast mover); after that it is kept.
+        boolean live = now - seenAt <= LIVE_TICKS;
+        return new Fix(id, live ? ref.position() : at, seenAt, live ? ref : null, human, predator);
     }
 
     /** Whether the record holds a danger that is perceived right now (a second danger does not displace it unless it struck). */

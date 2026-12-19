@@ -82,6 +82,9 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
     /** How the reunion went, for the huddle log ("licked", or why there was no lick). */
     private String reunited;
     private RamPerson shove;
+    /** The parent whose huddle this young was last seen to be called into, looked for again every half second. */
+    private YukkuriEntity calling;
+    private long callingAt;
     /** The stand beside a moving person or body, looked for again every half second. */
     private Vec3 aim;
     private long aimAt;
@@ -211,18 +214,46 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
     // The lick itself is the shared comfort session's (its own goal); the huddle waits for it to finish. A step no longer wanted
     // (the grip over, the time gone, the young gone) is forgotten; a body not free to move just now (a flinch, a flight, a need) or a
     // higher goal only pauses it.
-    @Override protected boolean eligible() { return phase != null && wanted() && mobile() && !body.woundComfort().active(); }
+    @Override protected boolean eligible() {
+        return (phase != null ? wanted() : huddlingParent() != null) && mobile() && !body.woundComfort().active();
+    }
+
+    /** This parent leads the huddle home with {@code young} (the young answers it through its own offer, see {@link #begin}). */
+    private boolean leadsHuddleFor(YukkuriEntity young) { return phase == Phase.HUDDLE && leader && kin == young; }
+
+    /** The parent that is taking this young home to huddle, if it is near: read by the young's own offer, never written onto it. */
+    private YukkuriEntity huddlingParent() {
+        if (phase != null || body.family().adult()) return null;
+        long now = body.level().getGameTime();
+        if (now - callingAt >= 10 || calling != null && !calling.isAlive()) {
+            callingAt = now;
+            calling = body.level().getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(RANGE),
+                    p -> p != body && p.isAlive() && Bonds.parentOf(p, body) && p.kinWitness().leadsHuddleFor(body)).stream().findFirst().orElse(null);
+        }
+        return calling != null && calling.kinWitness().leadsHuddleFor(body) ? calling : null;
+    }
 
     /** One standing response to a witnessed act on the young, whatever its step (plea, lick, huddle home): an urgent offer of this body's Drive. */
     @Override protected List<Desire> wants() {
         var held = body.drive().held();
         if (held != null && held.executor() == this) return List.of(held.desire());
-        var young = kin;
+        var young = phase != null ? kin : huddlingParent();
+        if (young == null) return List.of();
         return List.of(Desire.offer("kin", "witness", young.getUUID(), 85, body.distanceTo(young), Tier.URGENT,
                 () -> List.of(body.blockPosition(), young.blockPosition()), () -> phase + " young=" + young.getUUID()));
     }
 
-    @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) { return phase != null; }
+    @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) {
+        if (phase == null) {
+            // The young answers its parent's call to the nest: it takes the huddle itself, trailing the parent.
+            var parent = huddlingParent();
+            if (parent == null) return false;
+            var lead = parent.kinWitness();
+            phase = Phase.HUDDLE; kin = parent; actor = lead.actor; leader = false; settled = false; until = homeFrom = 0;
+            since = nextBeat = body.level().getGameTime(); stage = lead.stage;
+        }
+        return true;
+    }
     @Override public ExecutorGate.Step advance() {
         step();
         return ExecutorGate.Step.RUNNING;
@@ -242,10 +273,13 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
                     && body.distanceToSqr(kin) <= RANGE * RANGE;
             // A lick begun is seen through to the huddle (its own session bounds it) whenever the body is free again.
             case REUNION -> now - since < REUNION_TICKS + HOME_TICKS || reunited != null;
-            case HUDDLE -> (until != 0 ? now < until : homeFrom != 0 ? now - homeFrom < HOME_TICKS + 40 : now - since < PLEA_TICKS + HOME_TICKS)
-                    && (leader || kin.kinWitness().phase == Phase.HUDDLE && kin.kinWitness().kin == body);
+            case HUDDLE -> (huddleEnd() != 0 ? now < huddleEnd() : homeFrom != 0 ? now - homeFrom < HOME_TICKS + 40 : now - since < PLEA_TICKS + HOME_TICKS)
+                    && (leader || kin.kinWitness().leadsHuddleFor(body));
         };
     }
+
+    /** When the huddle ends (0: the parent has not settled yet); the young ends with the parent's hold. */
+    private long huddleEnd() { return leader ? until : kin.kinWitness().until; }
 
     private boolean mobile() {
         return Reactions.free(body) && !body.isLeashed() && !body.isPanicking() && !body.body().weak()
@@ -352,9 +386,6 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
         reunited = after;
         phase = Phase.HUDDLE; leader = true; settled = false; until = homeFrom = 0;
         since = body.level().getGameTime(); nextBeat = since;
-        var follower = kin.kinWitness();
-        follower.phase = Phase.HUDDLE; follower.kin = body; follower.actor = actor; follower.leader = false; follower.settled = false;
-        follower.until = follower.homeFrom = 0; follower.since = since; follower.nextBeat = since; follower.stage = stage;
     }
 
     /**
@@ -387,7 +418,6 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
             if (leader) {
                 int hold = Mth.clamp(body.mind().feeling().untilEased(), HUDDLE_MIN, HUDDLE_MAX);
                 until = now + hold;
-                kin.kinWitness().until = until;
                 GameplayLog.event(body, "kin", "nest_huddle parent={} child={} nest={} hold={} after={} course={}", body.getId(), kin.getUUID(),
                         body.life().homeStand() == null ? "none" : body.life().homeStand().toShortString(), hold, now - homeFrom,
                         body.mind().feeling().describe());

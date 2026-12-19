@@ -69,7 +69,7 @@ public final class ThreatReaction {
     private UUID lessonHolder;
     private long lessonAt = Long.MIN_VALUE / 2;
     /** The danger a watching body just spotted and stands startled before, and until when: the flight starts when this ends (see {@link #startle}). */
-    private LivingEntity startleFrom;
+    private UUID startleFrom;
     private long startleUntil;
     int ticks;
     private boolean familyAlarmActive, familyFleeSpoken;
@@ -211,9 +211,11 @@ public final class ThreatReaction {
         var level = (ServerLevel) y.level();
         long now = level.getGameTime();
         if (startleFrom != null && now >= startleUntil) {
-            var danger = startleFrom;
+            var id = startleFrom;
             startleFrom = null;
-            if (danger.isAlive() && !y.isPanicking()) fleeFromPredator(danger);
+            // The flight starts from what it still sees: a danger that left sight in the beat is not fled from by a live reference.
+            var fix = evidence.fix(now);
+            if (fix != null && fix.perceived() && id.equals(fix.id()) && fix.live().isAlive() && !y.isPanicking()) fleeFromPredator(fix.live());
         }
         closestDistanceSq = Double.MAX_VALUE;
         double sightRange = Senses.sightRange(y, null);
@@ -328,7 +330,7 @@ public final class ThreatReaction {
 
     private void startleBeforeFlight(LivingEntity danger, double distance, long now) {
         int hold = VigilanceMath.startleTicks(y.life().personality().boldness());
-        startleFrom = danger;
+        startleFrom = danger.getUUID();
         startleUntil = now + hold;
         alarmUntil = Math.max(alarmUntil, startleUntil);
         GameplayLog.event(y, "threat", "startle before flight threat #{} hold={} d={}",
