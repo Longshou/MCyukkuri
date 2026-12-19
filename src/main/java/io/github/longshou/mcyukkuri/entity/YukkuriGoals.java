@@ -749,6 +749,9 @@ final class YukkuriGoals {
         }
         @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) { return owner.family().begin(offer.desire()); }
         @Override public boolean stillValid() { return owner.family().canContinue(); }
+        // A child in the mouth or mid-lift is an indivisible stretch: the chooser may not evict it for a higher-scoring want
+        // the way it could a never-started one (the same guard CareGoal keeps for its own in-contact work).
+        @Override public boolean busy() { return owner.family().carryingOrLifting() && !BehaviorContinuity.emergency(owner); }
         @Override protected boolean interruptible() {
             if (owner.family().attending()) return BehaviorContinuity.emergency(owner) || owner.family().prioritizesBirth();
             return BehaviorContinuity.emergency(owner) || owner.family().carry().setDownDue()
