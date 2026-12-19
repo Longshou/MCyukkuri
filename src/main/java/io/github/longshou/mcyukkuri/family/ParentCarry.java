@@ -1415,7 +1415,9 @@ public final class ParentCarry {
         for (var id : child.family().caregiverIds())
             if (id != null && level.getEntity(id) instanceof YukkuriEntity parent && parent.isAlive() && parent.family().adult()) {
                 var carry = parent.family().carry();
+                // A parent turning in for the night brings the babies still out of the nest rather than leaving them to hop after her.
                 boolean incoming = parent.family().searchingFor(child.getUUID())
+                        || parent.life().drowsy() && parent.distanceToSqr(child) <= FLIGHT_GATHER_RANGE * FLIGHT_GATHER_RANGE * 4
                         || parent.family().task() == FamilyLife.Task.CARRY && child.getUUID().equals(carry.gathering);
                 boolean escort = parent.family().task() != FamilyLife.Task.SEARCH && child.family().familyTravelling()
                         && child.family().migrationEscort() == parent && carry.pickupDue(child);
@@ -1561,7 +1563,7 @@ public final class ParentCarry {
         // to it must not turn the decided pickup into company).
         if (home != null && fallsBehind(child, child.position().distanceTo(Vec3.atBottomCenterOf(home)))
                 && !fetchedByOther(child) && canRetryHome(child, home)
-                && (carrier.habitat().movingHome() || carrier.family().searchingFor(child.getUUID())
+                && (carrier.habitat().movingHome() || carrier.life().drowsy() || carrier.family().searchingFor(child.getUUID())
                 || !carrier.family().headcount().accompanies(child))) return Purpose.RETRIEVE;
         return null;
     }
