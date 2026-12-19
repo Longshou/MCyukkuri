@@ -56,7 +56,8 @@ final class DenRaid implements MotorOwner {
     private final PileContact contact;
     private BlockPos den, camp, lastFailure, rally;
     private Vec3 lastStand;
-    private long nextScan, rallyUntil, routeUntil, watchUntil, rushAt, lastBite, carryUntil;
+    private final Sighting<ShelterBlockEntity> seen = new Sighting<>();
+    private long rallyUntil, routeUntil, watchUntil, rushAt, lastBite, carryUntil;
     private int bites;
     private Action snatch;
     private boolean snatchDone, lootEaten, failed, crew, waiting;
@@ -101,11 +102,26 @@ final class DenRaid implements MotorOwner {
     }
 
     /** A hungry, bold enough member of a band that could scout a den, or that hears a scout's rally. Reads only. */
-    boolean wants() { return heardRally() != null || scoutWants(); }
+    boolean wants() { return heardRally() != null || scoutWants() && seen.get(now()) != null && !seen.get(now()).isRemoved(); }
 
     private boolean scoutWants() {
         // A band's exceptional timid follower stays behind: it neither scouts nor rushes a den.
-        return now() >= nextScan && !body.life().personality().temperament().is(Gate.TIMID) && hungry(HUNGRY);
+        return !body.life().personality().temperament().is(Gate.TIMID) && hungry(HUNGRY);
+    }
+
+    /** The passive clock's look (YukkuriLife.tick): remember a den it sees and no companion is already watching, so the scout is only offered once one is known. */
+    void look() {
+        if (den == null && scoutWants()) seen.look(now(), SCAN_EVERY, SCAN_EVERY, this::scoutDen);
+    }
+
+    private ShelterBlockEntity scoutDen() {
+        var shelter = visibleDen();
+        if (shelter == null) return null;
+        // A visible companion already watching this door gets to give the signal.
+        for (var peer : level().getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(GANG),
+                y -> y != body && y.isAlive() && body.settlement().groupId().equals(y.settlement().groupId())))
+            if (body.life().seesRaid(peer, shelter.getBlockPos())) return null;
+        return shelter;
     }
 
     /** The den of a band mate's rally this body hears now and is hungry enough to answer: its own decision from what it heard. Reads only. */
@@ -126,15 +142,8 @@ final class DenRaid implements MotorOwner {
     boolean plan() {
         var call = heardRally();
         if (call != null) { join(call); return true; }
-        if (!scoutWants()) return false;
-        nextScan = now() + SCAN_EVERY;
-        var shelter = visibleDen();
-        if (shelter == null) return false;
-        // A visible companion already watching this door gets to give the signal.
-        for (var peer : level().getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(GANG),
-                y -> y != body && y.isAlive() && body.settlement().groupId().equals(y.settlement().groupId())))
-            if (body.life().seesRaid(peer, shelter.getBlockPos())) return false;
-        begin(shelter.getBlockPos());
+        if (!wants()) return false;
+        begin(seen.take(now()).getBlockPos());
         watchUntil = -1;
         return true;
     }

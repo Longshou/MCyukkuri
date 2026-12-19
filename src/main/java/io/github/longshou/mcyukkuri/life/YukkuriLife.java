@@ -103,6 +103,8 @@ import io.github.longshou.mcyukkuri.intent.Chooser;
 import io.github.longshou.mcyukkuri.intent.Commitment;
 import io.github.longshou.mcyukkuri.intent.Desire;
 import io.github.longshou.mcyukkuri.intent.Drive;
+import io.github.longshou.mcyukkuri.intent.GoTo;
+import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.intent.ExecutorGate;
 import io.github.longshou.mcyukkuri.intent.Tier;
 import io.github.longshou.mcyukkuri.perception.Cue;
@@ -816,6 +818,8 @@ public final class YukkuriLife {
     public BlockPos braidMealBin() { return meal.braidMealBin(); }
     /** This body is heading for a meal now (a rival at the same portion may have to wait for it). */
     boolean contestsFood() { return task == Task.FOOD; }
+    /** The rival's own say whether it stands to contest a portion: a starving body never does, it just takes it (so a hungry-looking body cannot pull it into one). */
+    boolean standsToContestFood() { return nutrition >= FoodOrder.STARVING_BELOW; }
     /** The visible loose portion this walk stops at. A braid stand beyond the food still needs passage. */
     public ItemEntity foodAhead(Vec3 heading) {
         if (!contestsFood() || targetFood == null || !targetFood.isAlive() || targetFood.hasPickUpDelay()
@@ -1103,6 +1107,7 @@ public final class YukkuriLife {
         }
         if (!entity.isAlive()) return;
         accessory.tick();
+        denRaid.look();
         foundCover.look();
         if (!paperCover.isEmpty() && (!hasPaperCover() || !keepsPaperCover())) releasePaperCover("state_changed");
         var mouth = entity.component(YukkuriComponents.MOUTH);
@@ -1112,6 +1117,7 @@ public final class YukkuriLife {
         // A stiff body is inert, so nutrition, water, energy, wetness and age wait; the temperature layer alone runs on (it ignores a held or NoAI body).
         if (entity.inert()) { temperature.tick(); return; }
         garbage.look();
+        entity.wintering().look();
         ageTicks++;
         personality.tick();
         if(exerciseReliefTicks>0)exerciseReliefTicks--;
@@ -2242,7 +2248,7 @@ public final class YukkuriLife {
                     if (toiletTicks >= ToiletContact.RELEASE_TICKS) stopGoal();
                 } else {
                     toiletTicks=0;
-                    if(pursuitTicks%10==1&&!travel(targetBlock,1)){ if(toiletPit)GroupPits.refuse(entity,"no_path",targetBlock); stopGoal(); }
+                    if(!walkTo(targetBlock,1,.7)){ if(toiletPit)GroupPits.refuse(entity,"no_path",targetBlock); stopGoal(); }
                 }
             }
             case SLEEP -> {
@@ -2356,7 +2362,7 @@ public final class YukkuriLife {
         if (!resident && targetBlock.getY() <= toiletPitCell.getY()) { stopGoal(); return false; }
         var bank = Vec3.atBottomCenterOf(targetBlock);
         if (!entity.onGround() || entity.position().subtract(bank).horizontalDistanceSqr() > 1.0) {
-            if (pursuitTicks % 10 == 1 && !travel(targetBlock, 1)) { GroupPits.refuse(entity, "no_path", targetBlock); stopGoal(); }
+            if (!walkTo(targetBlock, 1, 1.0)) { GroupPits.refuse(entity, "no_path", targetBlock); stopGoal(); }
             return false;
         }
         boolean onStand = targetBlock.equals(entity.blockPosition());
@@ -2425,10 +2431,8 @@ public final class YukkuriLife {
             if (entity.distanceToSqr(Vec3.atCenterOf(targetBlock)) >= 2.25 || !home.seesWater(targetBlock)
                     || !SurfaceApproach.supportedGround(entity, entity.position())) {
                 drinkTicks = 0;
-                if (pursuitTicks % 10 == 1) {
-                    var stand = home.drinkStand(targetBlock);
-                    if (stand == null || !navigate(stand, 1, false)) stopGoal();
-                }
+                var stand = home.drinkStand(targetBlock);
+                if (stand == null || !walkTo(stand, 1, .5)) stopGoal();
                 return;
             }
             entity.getNavigation().stop();
@@ -3174,7 +3178,7 @@ public final class YukkuriLife {
                 boolean scarce = targetFood.getItem().getCount() <= rivals.size();
                 boolean looksHungry = looksHungry();
                 // A fed body does not pull a rival that visibly looks hungry into a contest: that one goes first by the order below.
-                if (scarce && nutrition >= FoodOrder.STARVING_BELOW && rivals.stream().anyMatch(rival -> rival.life().contestsFood()
+                if (scarce && nutrition >= FoodOrder.STARVING_BELOW && rivals.stream().anyMatch(rival -> rival.life().contestsFood() && rival.life().standsToContestFood()
                         && (looksHungry || !rival.life().looksHungry())
                         && entity.groupInteraction().contest(rival, ContestPrizes.food(targetFood)))) return;
                 boolean behindRival = scarce && rivals.stream().anyMatch(rival ->
@@ -3359,6 +3363,7 @@ public final class YukkuriLife {
                 "stopped source=life ticks={} energy={} nutrition={} panic={} water={} rain={}", () -> new Object[]{
                     sleepTicks,energy,nutrition,entity.isPanicking(),entity.isInWaterOrBubble(),level().isRainingAt(entity.blockPosition())});
         if (task == Task.NAP) stopFatigueRest();
+        walk.stop();
         temperature.stop();
         foundCover.stop();
         garbage.stop();
@@ -3589,12 +3594,14 @@ public final class YukkuriLife {
         }
         return route;
     }
-    /** Walk to a dry target on land: full paths within range, partial paths farther away until the full check comes near.
-     * A step or short fall continues on landing; a genuinely unreachable destination still fails. */
-    public boolean travel(BlockPos target, double speed) {
-        if (entity.getNavigation() instanceof YukkuriGroundNavigation ground && !ground.canPlanApproach()) return true;
-        if (target.distSqr(entity.blockPosition()) <= GroupPits.NEAR * GroupPits.NEAR) return navigate(target, speed, false);
-        return entity.getNavigation().moveTo(target.getX() + .5, target.getY(), target.getZ() + .5, speed);
+    private final GoTo.Travel walk = new GoTo.Travel();
+
+    /** One walk to a stand cell through {@link GoTo}, ended by being within {@code within} of it; false when it has no route (a failed walk stays a fact until the stand, start or occupants change). */
+    private boolean walkTo(BlockPos cell, double speed, double within) {
+        var stand = Vec3.atBottomCenterOf(cell);
+        if (!walk.admits(entity, stand)) { walk.stop(); return false; }
+        var result = walk.tick("life_walk", entity, stand, speed, level().getGameTime() + 400, () -> entity.distanceToSqr(stand) <= within * within);
+        return result != IntentRunner.Result.EXHAUSTED && result != IntentRunner.Result.LOST;
     }
     public boolean navigate(BlockPos target, double speed, boolean escapeWater) {
         // This is a movement request, unlike reachable(): failure must not leave an earlier destination running.

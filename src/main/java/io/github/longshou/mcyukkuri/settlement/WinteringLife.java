@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.settlement;
 
+import io.github.longshou.mcyukkuri.life.Sighting;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 
 import io.github.longshou.mcyukkuri.entity.Behaviors;
@@ -126,18 +127,26 @@ public final class WinteringLife {
         entity.getNavigation().stop();
     }
 
-    /**
-     * Whether a meal from the own stock can be walked to now: the stock is stocked and its pile reachable. Reads the body; the only
-     * thing it keeps is the pace of a pile found out of reach (the walk is not asked again for 100 ticks).
-     */
+    private final Sighting<Boolean> pileSeen = new Sighting<>();
+
+    private boolean mayMeal() {
+        return level().getGameTime() >= nextMeal && ready() && entity.life().canEat()
+                && !(entity.independence().householdOuting() && !entity.life().hasUrgentNeed());
+    }
+
+    /** The passive clock's look (YukkuriLife.tick): whether the own stock's pile can be walked to, paced; the offer only reads the answer. */
+    public void look() {
+        if (!mayMeal()) return;
+        pileSeen.look(level().getGameTime(), 100, 100, () -> {
+            var home = stockedHome();
+            var pile = home == null ? null : home.pile();
+            return pile != null && (mealContact.near(pile) || entity.life().reachable(pile.standCell(), false)) ? Boolean.TRUE : null;
+        });
+    }
+
+    /** Whether a meal from the own stock can be walked to now: the stock is stocked and the pile was seen reachable. Reads only. */
     public boolean wantsMeal() {
-        if (level().getGameTime() < nextMeal || !ready() || !entity.life().canEat()
-                || entity.independence().householdOuting() && !entity.life().hasUrgentNeed()) return false;
-        var home = stockedHome();
-        if (home == null) return false;
-        var pile = home.pile();
-        if (pile == null || !mealContact.near(pile) && !entity.life().reachable(pile.standCell(), false)) { nextMeal = level().getGameTime() + 100; return false; }
-        return true;
+        return mayMeal() && pileSeen.get(level().getGameTime()) != null && stockedHome() != null;
     }
     /** Called by the higher-priority life goal, after drink/toilet/thermal and family checks. */
     public boolean planMeal() {
@@ -192,7 +201,7 @@ public final class WinteringLife {
     }
     public void load(CompoundTag tag) {
         yielded = tag.getBoolean("Yielded"); yieldLeft = yielded ? Math.clamp(tag.getInt("YieldLeft"), 0, 40) : 0;
-        mealRoute = running = staying = false; target = null; elapsed = mealTicks = 0; nextStay = nextMeal = 0;
+        mealRoute = running = staying = false; target = null; elapsed = mealTicks = 0; nextStay = nextMeal = 0; pileSeen.forget();
     }
     public Component observation() {
         String state = !usesWinterStores() ? "inactive" : mealRoute ? "meal" : running ? staying ? "staying" : "returning" : "available";

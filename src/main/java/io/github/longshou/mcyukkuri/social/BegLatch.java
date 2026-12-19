@@ -2,7 +2,7 @@ package io.github.longshou.mcyukkuri.social;
 
 /**
  * One hunger round's budget of silent begs (a look at a window, a drool at a hand that cannot be asked): the begging that is
- * not TN-01's spoken ask, which keeps its own once-per-round record. A new beg needs the cooldown over and the condition
+ * not TN-01's spoken ask, which keeps its own once-per-round record. The latch is one record keyed by the last object begged at (not one per object). A new beg needs the cooldown over and the condition
  * changed (hungrier by {@link #WORSE}, or another pane); the cooldown doubles each time and the round ends after
  * {@link #MAX}; a meal back to {@link #FED} starts a new round. Not saved: a reload starts a fresh round.
  */
