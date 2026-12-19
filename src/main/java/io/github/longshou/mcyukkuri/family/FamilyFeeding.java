@@ -23,7 +23,7 @@ import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.registry.ModItems;
 import io.github.longshou.mcyukkuri.settlement.Diet;
-import io.github.longshou.mcyukkuri.settlement.ForageClaims;
+import io.github.longshou.mcyukkuri.settlement.ForageThreat;
 import io.github.longshou.mcyukkuri.world.SearchBudget;
 import java.util.ArrayList;
 import io.github.longshou.mcyukkuri.settlement.PileContact;
@@ -64,7 +64,6 @@ final class FamilyFeeding {
     /** Her own set-down hat she is going to for a portion, and the stand she reaches it from. */
     private PlacedHatEntity hatLarder;
     private Vec3 hatLarderStand;
-    private ForageClaims.Claim plantClaim;
     private int searchTicks, plantContact;
     private int careCarryTicks, careChewTicks, careFinishTicks;
     private final GoTo.Travel travel = new GoTo.Travel();
@@ -97,7 +96,7 @@ final class FamilyFeeding {
         hatLarder=null;hatLarderStand=null;
         clearPlant();searchTicks=0;
     }
-    private void clearPlant(){ForageClaims.release(plantClaim);plantClaim=null;plantSource=null;plantStand=null;plantContact=0;}
+    private void clearPlant(){plantSource=null;plantStand=null;plantContact=0;}
     void died() {
         if (carrying().is(ModItems.REMAINS.get())) { releaseCareFood("death"); return; }
         if(!carrying().isEmpty()) {
@@ -353,12 +352,11 @@ final class FamilyFeeding {
             var food=diet.yield(o.level().getBlockState(pos));
             if(!food.isEmpty()&&o.entity().life().acceptsFood(food)&&o.target().life().canReceiveCareFood(food))candidates.add(pos.immutable());
         }
-        for(var sites=ForageClaims.plantSites(o.entity(),candidates).limit(3).iterator();sites.hasNext();){
+        for(var sites=ForageThreat.plantSites(o.entity(),candidates).limit(3).iterator();sites.hasNext();){
             var pos=sites.next();
             var stand=diet.stand(o.entity(),pos);
             if(stand==null||!travel.admits(o.entity(),Vec3.atBottomCenterOf(stand)))continue;
-            plantClaim=ForageClaims.claim(o.level(),pos,o.entity().getUUID());
-            if(plantClaim!=null){plantSource=pos;plantStand=stand;return;}
+            plantSource=pos;plantStand=stand;return;
         }
     }
 
@@ -533,8 +531,7 @@ final class FamilyFeeding {
             }
             if(plantSource!=null){
                 var diet=o.entity().profile().diet();
-                if(!EventHooks.canEntityGrief(o.level(),o.entity())||ForageClaims.threatZone(o.entity(),plantSource)
-                        ||!ForageClaims.owns(o.level(),plantSource,plantClaim)
+                if(!EventHooks.canEntityGrief(o.level(),o.entity())||ForageThreat.threatZone(o.entity(),plantSource)
                         ||!diet.edible(o.level().getBlockState(plantSource))){travel.stop();clearPlant();return;}
                 var at=Vec3.atCenterOf(plantSource);
                 var plant=plantSource;

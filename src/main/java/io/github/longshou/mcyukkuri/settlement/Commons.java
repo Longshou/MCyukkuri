@@ -1,7 +1,6 @@
 package io.github.longshou.mcyukkuri.settlement;
 
 import io.github.longshou.mcyukkuri.MCYukkuri;
-import io.github.longshou.mcyukkuri.coordination.LeaseTable;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashMap;
@@ -83,38 +82,12 @@ public final class Commons {
     public long rationTime;
     public int rationStock, rationGiven, rationWanted;
     public final Map<Long, Ration> rations = new HashMap<>();
-    private final LeaseTable<Long,Rations.Fetch> rationLeases = new LeaseTable<>();
-    /** Reverse membership only; deadlines remain authoritative in the lease tables. */
-    private final Map<UUID,Set<Rations.Fetch>> rationClaims = new HashMap<>();
-    void clearRations() { rations.clear();rationLeases.clear();rationClaims.clear(); }
-    boolean rationFree(long home,long now) { return rationLeases.free(List.of(home),now); }
-    boolean claimRation(Rations.Fetch fetch,long now) {
-        if(!rationLeases.acquireAll(List.of(fetch.homeKey),fetch,now+Rations.FETCH_HOLD,now))return false;
-        if(fetch.ration.fetch!=null)releaseRation(fetch.ration.fetch);
-        fetch.ration.fetch=fetch;
-        rationClaims.computeIfAbsent(fetch.fetcher,id->new HashSet<>()).add(fetch);retain.accept(fetch.fetcher);
-        return true;
-    }
-    boolean ownsRation(Rations.Fetch fetch,long now) {
-        return rations.get(fetch.homeKey)==fetch.ration&&fetch.ration.fetch==fetch&&rationLeases.owns(fetch.homeKey,fetch,now);
-    }
-    void releaseRation(Rations.Fetch fetch) {
-        rationLeases.release(fetch.homeKey,fetch);
-        var claims=rationClaims.get(fetch.fetcher);
-        if(claims!=null){claims.remove(fetch);if(claims.isEmpty())rationClaims.remove(fetch.fetcher);}
-        if(fetch.ration.fetch==fetch)fetch.ration.fetch=null;
-    }
-    private boolean claimingRation(UUID id,long now) {
-        var land=rationClaims.get(id);
-        return land!=null&&land.stream().anyMatch(fetch->ownsRation(fetch,now));
-    }
+    void clearRations() { rations.clear(); }
 
     /** One household's share of the last distribution. Key: the household's shelter position. */
     public static final class Ration {
         public int mouths, allotted, left, own;
         public float weight;
-        /** Current runtime attempts; neither the claims nor their deadlines are saved. */
-        private Rations.Fetch fetch;
         public String note = "";
     }
 
@@ -171,7 +144,7 @@ public final class Commons {
         UUID id=cleanupCursor==null?(cleanupStanding.isEmpty()?null:cleanupStanding.first()):cleanupStanding.higher(cleanupCursor);
         cleanupCursor=id;if(id==null)return false;
         Standing value=standing.get(id);if(value==null) { cleanupStanding.remove(id);return false; }
-        if(!expired(value,now)||occupied(group,id)||claimingRation(id,now)
+        if(!expired(value,now)||occupied(group,id)
                 ||data.assignmentProtects(group,id,now))return false;
         standing.remove(id);cleanupStanding.remove(id);return true;
     }

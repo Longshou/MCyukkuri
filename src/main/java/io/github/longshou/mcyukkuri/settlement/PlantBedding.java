@@ -32,7 +32,6 @@ public final class PlantBedding {
     private final YukkuriEntity entity;
     private final GoTo.Travel travel = new GoTo.Travel();
     private Target target;
-    private ForageClaims.Claim claim;
     private int contactTicks, elapsed;
     private int candidates, supportedSites, reachableSites;
     public PlantBedding(YukkuriEntity entity){this.entity=entity;}
@@ -60,7 +59,6 @@ public final class PlantBedding {
     }
     private void clearTarget(){
         travel.stop();
-        ForageClaims.release(claim);claim=null;
         target=null;contactTicks=elapsed=0;
     }
     public static ItemStack material(BlockState state){
@@ -71,7 +69,7 @@ public final class PlantBedding {
     }
     public boolean find(BlockPos center,int radius,Predicate<BlockPos> allowed){
         clearTarget();candidates=supportedSites=reachableSites=0;refused=false;if(!EventHooks.canEntityGrief(entity.level(),entity))return false;
-        // A crowd must not search in one tick, nor all pick the same tuft: shared search budget and soft claims.
+        // A crowd must not search in one tick, shared search budget; the first at a tuft takes it and the others find another.
         if(!(entity.level() instanceof ServerLevel server))return false;
         if(!SearchBudget.take(server,entity,Purpose.BEDDING)){refused=true;return false;}
         var plants=new ArrayList<BlockPos>();
@@ -79,7 +77,7 @@ public final class PlantBedding {
             if(allowed.test(pos)&&entity.level().hasChunkAt(pos)&&!material(entity.level().getBlockState(pos)).isEmpty())plants.add(pos.immutable());
         candidates=plants.size();
         int paths=0;
-        nextPlant: for(var sites=ForageClaims.plantSites(entity,plants).iterator();paths<8&&sites.hasNext();){
+        for(var sites=ForageThreat.plantSites(entity,plants).iterator();paths<8&&sites.hasNext();){
             var plant=sites.next();
             var state=entity.level().getBlockState(plant);
             for(var direction:Direction.Plane.HORIZONTAL)for(int down=0;down<=1;down++){
@@ -92,8 +90,6 @@ public final class PlantBedding {
                 if(++paths>8)break;
                 if(!travel.admits(entity,stand))continue;reachableSites++;
                 if(visible(stand,touch,plant)){
-                    claim=ForageClaims.claim(server,plant,entity.getUUID());
-                    if(claim==null)continue nextPlant;
                     target=new Target(plant,state,stand,touch);return true;
                 }
             }
@@ -107,7 +103,7 @@ public final class PlantBedding {
     public ItemStack tick(){
         if(target==null)return ItemStack.EMPTY;
         var level=(ServerLevel)entity.level();
-        if(++elapsed>300||ForageClaims.threatZone(entity,target.block())||!ForageClaims.owns(level,target.block(),claim)
+        if(++elapsed>300||ForageThreat.threatZone(entity,target.block())
                 ||!EventHooks.canEntityGrief(level,entity)||!level.hasChunkAt(target.block())
                 ||!level.getBlockState(target.block()).equals(target.state())||!SurfaceApproach.supported(entity,target.stand())){stop();return ItemStack.EMPTY;}
         var stand=target.stand();
@@ -127,7 +123,7 @@ public final class PlantBedding {
         ItemStack result=material(target.state());
         // Consume exactly the touched block. No scripted ItemEntity appears between plant and mouth.
         // Plants step back one growth stage and grow again (Grazing); only leaves and azaleas are actually cut away.
-        if(!ForageClaims.owns(level,target.block(),claim)||!(Grazing.edible(target.state())?Grazing.graze(level,target.block()):level.setBlock(target.block(),
+        if(!(Grazing.edible(target.state())?Grazing.graze(level,target.block()):level.setBlock(target.block(),
                 Blocks.AIR.defaultBlockState(),3))){stop();return ItemStack.EMPTY;}
         level.levelEvent(2001,target.block(),Block.getId(target.state()));
         GameplayLog.event(entity, "habitat", "gathered item={} count={} source={}",

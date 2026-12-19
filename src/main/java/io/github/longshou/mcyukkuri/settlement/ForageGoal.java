@@ -41,7 +41,7 @@ import net.neoforged.neoforge.event.VanillaGameEvent;
 /**
  * Finite wild food: one reachable plant becomes one real meal, subject to mob griefing. Searches are staggered per
  * animal, share the server-wide {@link SearchBudget}, test a hunger-driven number of paths, and reserve their tuft
- * through {@link ForageClaims}, so a whole colony never rushes the same plant in the same tick.
+ * through {@link ForageThreat}; the first body at a plant eats it and the others rescan.
  */
 public final class ForageGoal extends Goal {
     private final YukkuriEntity entity;
@@ -50,7 +50,6 @@ public final class ForageGoal extends Goal {
     /** A plant whose walk stalled: the next search passes it over once, so the same tuft is not re-picked at once. */
     private BlockPos stalledPlant;
     private boolean running;
-    private ForageClaims.Claim claim;
     private int elapsed;
     private long scanAfter;
     /** Ticks spent waiting at a food holder's hand that cannot be asked (counted in the 10-tick attend steps). */
@@ -277,11 +276,9 @@ public final class ForageGoal extends Goal {
                 if (Grazing.edible(level.getBlockState(probe.set(x, y, z)))) found.add(probe.immutable());
             }
         }
-        // A claim from an earlier offer that the goal selector never started would otherwise linger.
-        ForageClaims.release(claim);
-        claim = null; target = null; int tests = 0, skippedNear = 0;
+        target = null; int tests = 0, skippedNear = 0;
         var failed = new ArrayList<BlockPos>();
-        for (var sites = ForageClaims.plantSites(entity, found).iterator(); sites.hasNext();) {
+        for (var sites = ForageThreat.plantSites(entity, found).iterator(); sites.hasNext();) {
             var pos = sites.next();
             if (!WeatherReaction.allowsStep(entity,pos) || !entity.life().dryStand(pos)
                     || !entity.family().allowsForageWalk(Vec3.atBottomCenterOf(pos))) continue;
@@ -289,17 +286,14 @@ public final class ForageGoal extends Goal {
             // A failed route rules out its neighbours, so each test samples another pocket instead of the same cliff.
             if (failed.stream().anyMatch(f -> f.distSqr(pos) < 25)) { skippedNear++; continue; }
             if (++tests > HungerDrive.sweepAttempts(entity.life().nutrition())) break;
-            if (entity.life().reachable(pos, false)) {
-                claim = ForageClaims.claim(level(), pos, entity.getUUID());
-                if (claim != null) { target = pos; break; }
-            }
+            if (entity.life().reachable(pos, false)) { target = pos; break; }
             failed.add(pos);
         }
         int testedCount = Math.min(tests, HungerDrive.sweepAttempts(entity.life().nutrition())), skipped = skippedNear;
         GameplayLog.limited(entity, "forage", "scan", 400, "forage scan found={} tested={} skippedNear={} reach={}",
                 () -> new Object[]{found.size(), testedCount, skipped, reach});
         stalledPlant = null;
-        if (target != null && tooColdToGraze(target)) { ForageClaims.release(claim); claim = null; target = null; }
+        if (target != null && tooColdToGraze(target)) target = null;
         scanMissed = target == null;
     }
     @Override public void start() {
@@ -317,15 +311,9 @@ public final class ForageGoal extends Goal {
     @Override public void tick() {
         elapsed++;
         if (!canContinueToUse()) { stop(); return; }
-        if (target != null && (!edible(target) || ForageClaims.threatZone(entity, target))) {
-            ForageClaims.release(claim); claim = null; target = null;
+        if (target != null && (!edible(target) || ForageThreat.threatZone(entity, target))) {
+            target = null;
             entity.getNavigation().stop();
-        } else if (target != null && !ForageClaims.owns(level(), target, claim)) {
-            // A soft reservation expiring is not a lost target: re-take the same plant while it is still free, so the walk
-            // continues instead of dropping the target and re-finding it on every claim expiry (E11-3 food-found churn).
-            ForageClaims.release(claim);
-            claim = ForageClaims.claim(level(), target, entity.getUUID());
-            if (claim == null) target = null;
         }
         if (target == null) {
             scanFood();
@@ -335,7 +323,7 @@ public final class ForageGoal extends Goal {
                 searchSpot = null; return;
             }
             if ((attendingHolder || elapsed % 10 == 3) && attendFood()) return;
-            if (searchSpot != null && ForageClaims.threatZone(entity, searchSpot)) {
+            if (searchSpot != null && ForageThreat.threatZone(entity, searchSpot)) {
                 searchSpot = null;
                 entity.getNavigation().stop();
             }
@@ -360,7 +348,7 @@ public final class ForageGoal extends Goal {
                             || !WeatherReaction.allowsStep(entity,BlockPos.containing(point))
                             || !entity.family().allowsForageWalk(point)) { refused[1]++; continue; }
                     var candidate = BlockPos.containing(point);
-                    if (ForageClaims.threatZone(entity, candidate)) { refused[2]++; continue; }
+                    if (ForageThreat.threatZone(entity, candidate)) { refused[2]++; continue; }
                     if (entity.life().reachableAndBack(candidate) && entity.life().navigate(candidate,searchSpeed(),false)) { searchSpot = candidate; break; }
                     refused[3]++;
                 }
@@ -381,7 +369,7 @@ public final class ForageGoal extends Goal {
         }
         if (entity.distanceToSqr(Vec3.atBottomCenterOf(target)) < 1) {
             // One bite takes the plant back one growth stage (Grazing); it grows again on game time, so the meadow lasts.
-            if (ForageClaims.owns(level(), target, claim) && Grazing.edible(level().getBlockState(target))
+            if (Grazing.edible(level().getBlockState(target))
                     && entity.life().seeksFood(new ItemStack(Items.SHORT_GRASS))
                     && entity.life().beginCropMeal(new ItemStack(Items.SHORT_GRASS), () -> Grazing.graze(level(), target))) {
                 GameplayLog.event(entity, "forage", "gathered item={} count=1 source={} holder=mouth", Items.SHORT_GRASS, target);
@@ -393,13 +381,12 @@ public final class ForageGoal extends Goal {
             if (stalled || !entity.life().navigate(target, searchSpeed(), false)) {
                 GameplayLog.limited(entity,"forage","blocked_food",200,"food path blocked target={} stalled={}",target,stalled);
                 stalledPlant = target;
-                ForageClaims.release(claim); claim = null; target = null; scanAfter = level().getGameTime() + 40;
+                target = null; scanAfter = level().getGameTime() + 40;
             }
         }
     }
     @Override public void stop() {
         SearchBudget.cancel(level(),entity,Purpose.FORAGE,0);
-        ForageClaims.release(claim); claim = null;
         running = false; searchSpot = null; scanMissed = false; attendingHolder = false; faceHold.reset();
         target = null; entity.getNavigation().stop();
     }

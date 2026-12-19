@@ -74,7 +74,6 @@ public final class HabitatLife {
     private BlockPos granary;
     /** Package 12: this granary meal is taken without a ration left (theft); the carried food is the household's fetched ration. */
     private boolean stealing,rationLoad;
-    private Rations.Fetch rationFetch;
     private Task task=Task.NONE;
     private PileTheft.Loss loss;
     /** The confrontation is fresh; a keeper frightened out of its wits by the raid keeps the loss until the fright has run its course
@@ -381,13 +380,11 @@ public final class HabitatLife {
     private boolean startRation(ShelterBlockEntity value) {
         if(!entity.family().adult()||entity.settlement().society().dejected()||!EventHooks.canEntityGrief(level(),entity)
                 ||entity.life().nutrition()<40||entity.life().energy()<35)return false;
-        Rations.fetchAbort(rationFetch);rationFetch=null;
-        var fetch=Rations.fetchStart(entity,value);
-        if(fetch==null)return false;
-        rationFetch=fetch;var pile=fetch.pile();
+        var pile=Rations.fetchPile(entity,value);
+        if(pile==null)return false;
         // The path finder only sees about sixteen blocks: a farther store is walked to in legs (approach) and checked on arrival.
         boolean near=entity.distanceToSqr(Vec3.atBottomCenterOf(pile.standCell()))<=12*12;
-        if(near&&!entity.life().reachable(pile.standCell(),false)||entity.distanceToSqr(Vec3.atBottomCenterOf(pile.standCell()))>48*48){Rations.fetchAbort(rationFetch);rationFetch=null;return false;}
+        if(near&&!entity.life().reachable(pile.standCell(),false)||entity.distanceToSqr(Vec3.atBottomCenterOf(pile.standCell()))>48*48)return false;
         granary=pile.getBlockPos();task=Task.RATION;ticks=0;contact.reset();return true;
     }
     private boolean startGranaryPut() {
@@ -625,9 +622,9 @@ public final class HabitatLife {
             var pile=granaryPile();
             if(pile==null){stop();return;}
             if(!mouth(pile))return;
-            var food=Rations.fetchTake(entity,value,pile,rationFetch);
+            var food=Rations.fetchTake(entity,value,pile);
             if(food.isEmpty()){stop();return;}
-            rationFetch=null;carry(food);rationLoad=true;task=Task.DEPOSIT;ticks=0;contact.reset();return;
+            carry(food);rationLoad=true;task=Task.DEPOSIT;ticks=0;contact.reset();return;
         }
         if(task==Task.GRAIN_TAKE) {
             var pile=granaryPile();
@@ -757,7 +754,7 @@ public final class HabitatLife {
     boolean surfaceBeddingDeferred() { return plants.refused(); }
     public void stop() { travel.stop(); if(task==Task.RELOCATE)entity.family().carry().endFlight();
             if(task==Task.CLEAR_DOOR)doorway.stop();
-            if(entity.level() instanceof ServerLevel level)SearchBudget.cancel(level,entity,Purpose.GRANARY,0);Rations.fetchAbort(rationFetch);rationFetch=null;
+            if(entity.level() instanceof ServerLevel level)SearchBudget.cancel(level,entity,Purpose.GRANARY,0);
             stealing=rationLoad=false;homes.stop(task);plants.stop();contact.reset();seasonal.resetLoad();task=Task.NONE;targetItem=null;targetBlock=null;
             seasonal.clearShareTarget();granary=null;wait=(int)(80/entity.species().traits().chore());ticks=buildTicks=0;entity.getNavigation().stop(); }
     /** Cheek pouches (Reimu only): after the first portion, take more of the same food lying within reach, up to the species' capacity (never past the mouth's). */
@@ -848,7 +845,7 @@ public final class HabitatLife {
     }
     public void load(CompoundTag tag) {
         doorway.stop();
-        Rations.fetchAbort(rationFetch);rationFetch=null;
+        
         homes.resetTransient();
         home=FamilyData.position(tag,"Home");nestHome=FamilyData.position(tag,"NestHome");
         var primary = ItemStack.parseOptional(entity.registryAccess(), tag.getCompound("Carrying"));

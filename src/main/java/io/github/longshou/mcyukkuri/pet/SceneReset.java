@@ -3,7 +3,6 @@ package io.github.longshou.mcyukkuri.pet;
 import io.github.longshou.mcyukkuri.shop.ShopDate;
 import io.github.longshou.mcyukkuri.shop.ShopStaff;
 import io.github.longshou.mcyukkuri.shop.ShopPerformance;
-import io.github.longshou.mcyukkuri.settlement.ForageClaims;
 import io.github.longshou.mcyukkuri.headwear.Sanction;
 import io.github.longshou.mcyukkuri.intent.AskLedger;
 import io.github.longshou.mcyukkuri.intent.Conductor;
@@ -34,7 +33,6 @@ public final class SceneReset {
         ShopStaff.forget(ids, tokens);
         ShopDate.forget(ids); PetScenes.forget(ids); BadgeSocial.forget(ids); PredatorLife.forget(ids);
         ExamSession.forget(ids); Staging.forget(ids); ExamHall.forget(ids); CarrierItem.forget(ids);
-        ForageClaims.forget(level, box, ids);
         for (var dimension : level.getServer().getAllLevels()) Sanction.forget(dimension, ids);
         AskLedger.server().forget(ids);
         Conductor.forget(ids);

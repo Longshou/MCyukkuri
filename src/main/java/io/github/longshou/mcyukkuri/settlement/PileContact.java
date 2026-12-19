@@ -9,7 +9,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * The last steps of depositing at or withdrawing from a forage pile: walk to the feeding side, face the heap and keep the
- * mouth on it for {@link #TICKS}. Only one animal holds the pile at a time; the others wait a little way off.
+ * mouth on it for {@link #TICKS}. Only one animal stands at the pile at a time; the others wait a little way off.
  */
 public final class PileContact {
     public static final int TICKS = 20;
@@ -29,12 +29,11 @@ public final class PileContact {
 
     /** A timed action must still hold the feeding side, on the ground and facing the heap, at impact. */
     public SurfaceApproach.Result approach(ForagePileBlockEntity pile, double speed) {
-        long now = entity.level().getGameTime();
         Vec3 stand = pile.standPoint(entity);
         if (near(stand)) {
-            // The reservation expires during a meal. Its first user can still physically occupy the feeding side.
+            // The feeding side is held by whoever physically stands on it; the others wait a little way off.
             var other = SurfaceApproach.occupant(entity, stand);
-            if (other != null && atStand(other, pile.standPoint(other)) || !pile.reserve(entity.getUUID(), now)) {
+            if (other != null && atStand(other, pile.standPoint(other))) {
                 SurfaceApproach.halt(entity);
                 SurfaceApproach.face(entity, SurfaceApproach.yaw(entity.position(), pile.touchPoint()));
                 return SurfaceApproach.Result.WAITING;

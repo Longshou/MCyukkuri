@@ -52,7 +52,6 @@ import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 public final class Rations {
     public static final float PER_MOUTH = 2f;
     public static final int FETCH_MAX = 4;
-    static final int FETCH_HOLD = 1200;
     static final int START = 11000, END = 13000;
     /** Days of current community need the common store aims at; hunts stop and the levy pauses at that target. */
     static final int STORE_DAYS = 3;
@@ -385,51 +384,30 @@ public final class Rations {
     }
 
     // ---- fetching and eating a ration --------------------------------------------------------------------------------
-    /** One transient attempt, bound to the actual allocation, household and source pile. Identity is its generation. */
-    public static final class Fetch {
-        final ServerLevel level;
-        final SettlementData.Group group;
-        final ShelterBlockEntity home;
-        final ForagePileBlockEntity pile;
-        final Commons.Ration ration;
-        final UUID fetcher;
-        final long homeKey;
-        private Fetch(ServerLevel level, SettlementData.Group group, ShelterBlockEntity home, ForagePileBlockEntity pile,
-                      Commons.Ration ration, UUID fetcher) {
-            this.level=level;this.group=group;this.home=home;this.pile=pile;this.ration=ration;this.fetcher=fetcher;homeKey=key(home);
-        }
-        public ForagePileBlockEntity pile() { return pile; }
-    }
     /**
-     * Starts a household's fetch: the common pile to walk to, or null. Claims the errand for 1200 ticks so only one
-     * member of the household goes. A household whose own pile is the common store (the leader of a cave community)
-     * already has its share at home.
+     * The common pile a household member walks to for the household's share, or null. Read-only: nothing is claimed.
+     * Whoever reaches the pile first and still finds a share left takes it ({@link #fetchTake} debits once, at the take); a later
+     * member simply finds nothing left. A household whose own pile is the common store already has its share at home.
      */
-    public static Fetch fetchStart(YukkuriEntity entity, ShelterBlockEntity home) {
+    public static ForagePileBlockEntity fetchPile(YukkuriEntity entity, ShelterBlockEntity home) {
         if (!(entity.level() instanceof ServerLevel level) || home == null || entity.habitat().shelter()!=home || !entity.family().adult() || !governs(entity)) return null;
         var group = entity.settlement().group();
         var r = group.commons.rations.get(key(home));
-        long now = level.getGameTime();
-        if (r == null || r.left <= 0 || !group.commons.rationFree(key(home),now)) return null;
+        if (r == null || r.left <= 0) return null;
         var pile = CommonStore.nearest(level, group, entity.blockPosition(), p -> !p.peek(stack -> entity.life().acceptsFood(stack)).isEmpty());
         if (pile == null) return null;
         var own = home.pile();
         if (own != null && own.getBlockPos().equals(pile.getBlockPos())) { r.left = 0; r.note = "kept_at_home"; SettlementData.get(level).setDirty(); return null; }
         if (home.foodSpace(pile.peek(stack -> entity.life().acceptsFood(stack))) <= 0) return null;
-        var fetch=new Fetch(level,group,home,pile,r,entity.getUUID());
-        if(!group.commons.claimRation(fetch,now))return null;
-        SettlementData.get(level).setDirty();
-        return fetch;
+        return pile;
     }
 
-    /** At the store: takes up to the remaining share (at most {@link #FETCH_MAX}) of one kind of food, as one real stack. */
-    public static ItemStack fetchTake(YukkuriEntity entity, ShelterBlockEntity home, ForagePileBlockEntity pile, Fetch fetch) {
-        if(fetch==null||entity.level()!=fetch.level||entity.settlement().group()!=fetch.group
-                ||home!=fetch.home||entity.habitat().shelter()!=home||pile!=fetch.pile
-                ||!entity.getUUID().equals(fetch.fetcher)||!fetch.group.commons.ownsRation(fetch,fetch.level.getGameTime())
-                ||!fetch.level.hasChunkAt(pile.getBlockPos())||fetch.level.getBlockEntity(pile.getBlockPos())!=pile
-                ||fetch.ration.left<=0)return ItemStack.EMPTY;
-        var group=fetch.group;var r=fetch.ration;
+    /** At the store: takes up to the remaining share (at most {@link #FETCH_MAX}) of one kind of food, as one real stack, and debits it. */
+    public static ItemStack fetchTake(YukkuriEntity entity, ShelterBlockEntity home, ForagePileBlockEntity pile) {
+        if (!(entity.level() instanceof ServerLevel level) || home == null || entity.habitat().shelter() != home || !governs(entity)) return ItemStack.EMPTY;
+        var group = entity.settlement().group();
+        var r = group.commons.rations.get(key(home));
+        if (r == null || r.left <= 0 || !level.hasChunkAt(pile.getBlockPos()) || level.getBlockEntity(pile.getBlockPos()) != pile) return ItemStack.EMPTY;
         var first = pile.take(stack -> entity.life().acceptsFood(stack));
         if (first.isEmpty()) return ItemStack.EMPTY;
         int want = Math.min(r.left, Math.min(FETCH_MAX, MouthOccupancy.capacity(entity)));
@@ -438,16 +416,12 @@ public final class Rations {
             if (more.isEmpty()) break;
             first.grow(more.getCount());
         }
-        r.left -= first.getCount(); group.commons.releaseRation(fetch);
-        if (entity.level() instanceof ServerLevel level) {
-            group.commons.note(level.getGameTime(), "ration_fetched", entity.getUUID(), first.getCount() + " left " + r.left);
-            SettlementData.get(level).setDirty();
-        }
+        r.left -= first.getCount();
+        group.commons.note(level.getGameTime(), "ration_fetched", entity.getUUID(), first.getCount() + " left " + r.left);
+        SettlementData.get(level).setDirty();
         Performances.play(entity, "joy.ration_get", Facts.of("ration_get"));
         return first;
     }
-
-    public static void fetchAbort(Fetch fetch) { if(fetch!=null)fetch.group.commons.releaseRation(fetch); }
 
     /** True when eating one portion at the store is this household's ration; false means it would be theft. */
     public static boolean allowance(YukkuriEntity entity) {

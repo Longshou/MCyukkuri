@@ -40,9 +40,6 @@ public final class ForagePileBlockEntity extends BlockEntity {
     private BlockPos owner;
     /** The yukkuri that built a standalone pile (saved); a shelter's own pile has none. */
     private UUID keeper;
-    // One mouth at a time: transient, never saved. Others wait at a distance instead of piling onto the same spot.
-    private UUID user;
-    private long userUntil;
 
     public ForagePileBlockEntity(BlockPos pos, BlockState state) { super(ModBlocks.FORAGE_PILE_ENTITY.get(), pos, state); }
 
@@ -143,12 +140,6 @@ public final class ForagePileBlockEntity extends BlockEntity {
     public Vec3 touchPoint() {
         return new Vec3(worldPosition.getX() + .5 + approach.getStepX() * .36, worldPosition.getY() + .14, worldPosition.getZ() + .5 + approach.getStepZ() * .36);
     }
-    /** Holds the single mouth slot for ten ticks; the current holder refreshes it every tick it is in contact range. */
-    public boolean reserve(UUID id, long now) {
-        if (user != null && !user.equals(id) && userUntil > now) return false;
-        user = id; userUntil = now + 10; return true;
-    }
-
     private void changed() {
         setChanged();
         if (level != null && !level.isClientSide) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);

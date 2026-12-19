@@ -262,7 +262,7 @@ public final class ForageTrip extends Goal {
     /** A bounded sample of actual plants near home, taken only when a budgeted trip is about to begin. */
     @Nullable private BlockPos nearbyMeadow(ShelterBlockEntity home) {
         BlockPos exit = outside(home);
-        var threat = ForageClaims.threat(entity);
+        var threat = ForageThreat.threat(entity);
         int plants = 0;
         BlockPos nearest = null;
         for (int dx = -12; dx <= 12; dx += 3) for (int dz = -12; dz <= 12; dz += 3) {
@@ -291,7 +291,7 @@ public final class ForageTrip extends Goal {
      * best of several random bearings. Only loaded chunks are considered; the trip itself walks there in legs.
      */
     private BlockPos chooseDestination(ShelterBlockEntity home, int r) {
-        var threat = ForageClaims.threat(entity);
+        var threat = ForageThreat.threat(entity);
         // Inside-out: the nearest ring that holds a meadow, so a trip is never longer than the food requires.
         for (int ring = Math.min(24, r); ; ring = Math.min(ring + 16, r)) {
             var spot = destinationFrom(home.getBlockPos(), ring, threat);
@@ -299,8 +299,8 @@ public final class ForageTrip extends Goal {
         }
     }
     /** A meadow {@code 0.5..1.0 x r} blocks from {@code origin}; used by the leader to pick the hunting ground. */
-    BlockPos destinationFrom(BlockPos origin, int r) { return destinationFrom(origin, r, ForageClaims.Threat.NONE); }
-    private BlockPos destinationFrom(BlockPos origin, int r, ForageClaims.Threat threat) {
+    BlockPos destinationFrom(BlockPos origin, int r) { return destinationFrom(origin, r, ForageThreat.Threat.NONE); }
+    private BlockPos destinationFrom(BlockPos origin, int r, ForageThreat.Threat threat) {
         var level = level(); BlockPos best = null; int bestCount = 3;
         for (int attempt = 0; attempt < 6; attempt++) {
             double angle = entity.getRandom().nextDouble() * Math.PI * 2, dist = r * (.5 + entity.getRandom().nextDouble() * .5);
@@ -529,7 +529,7 @@ public final class ForageTrip extends Goal {
         }
         switch (phase) {
             case OUT -> {
-                if (!hunting && ForageClaims.threatZone(entity, dest)) { recall("threat_zone"); return; }
+                if (!hunting && ForageThreat.threatZone(entity, dest)) { recall("threat_zone"); return; }
                 // From inside the burrow the straight line to the meadow runs through the hill: walk out of the mouth first.
                 if (!hunting && leavingHome(home)) { travel(outside(home)); watchdog(outside(home)); return; }
                 if (horizontal(dest) < 6) {
@@ -594,8 +594,8 @@ public final class ForageTrip extends Goal {
     }
     private void gather(ShelterBlockEntity home) {
         if (!canCarryForage()) return;
-        if (!hunting && ForageClaims.threatZone(entity, dest)) { recall("threat_zone"); return; }
-        if (!hunting && plants.active() && ForageClaims.threatZone(entity, plants.source())) {
+        if (!hunting && ForageThreat.threatZone(entity, dest)) { recall("threat_zone"); return; }
+        if (!hunting && plants.active() && ForageThreat.threatZone(entity, plants.source())) {
             plants.stop();
             entity.getNavigation().stop();
         }
