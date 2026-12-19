@@ -103,7 +103,7 @@ final class DenRaid implements MotorOwner {
     /** A hungry, bold enough member of a band that could scout a den. Reads only. */
     boolean wants() {
         // A band's exceptional timid follower stays behind: it neither scouts nor rushes a den.
-        return now() >= nextScan && !body.life().personality().temperament().is(Gate.TIMID) && hungry(HUNGRY);
+        return !body.life().personality().temperament().is(Gate.TIMID) && hungry(HUNGRY);
     }
 
     boolean plan() {

@@ -263,15 +263,11 @@ final class LifeHome {
         approaches.refuse(opening(bed), o.level().getGameTime());
         GameplayLog.event(o.entity(),"home","refused bed approach nest={} side={}",bed.getBlockPos(),bed.entrance());
     }
-    /** Whether it may look for a bed of its own now (the search itself is {@link #unclaimedSingleBed}). Reads only. */
-    boolean mayLookForBed() {
-        return !(home != null && !naturalHome || o.entity().habitat().hasMemory() || o.entity().habitat().roaming() || !o.entity().family().adult()
-                || o.homeProvider() != HomeProvider.ORDINARY || o.entity().outing().onOuting() || o.entity().mind().feeling().mourning()
-                || o.level().getGameTime() < nextNestSearch || HomeClaim.holds(o.entity()) || HomeClaim.cooling(o.entity()));
-    }
     BlockPos unclaimedSingleBed(boolean wantsShelter) {
         long now = o.level().getGameTime();
-        if (!mayLookForBed()) return null;
+        if (home != null && !naturalHome || o.entity().habitat().hasMemory() || o.entity().habitat().roaming() || !o.entity().family().adult()
+                || o.homeProvider() != HomeProvider.ORDINARY || o.entity().outing().onOuting() || o.entity().mind().feeling().mourning()
+                || now < nextNestSearch || HomeClaim.holds(o.entity()) || HomeClaim.cooling(o.entity())) return null;
         var bed = nearestCare(CareBlock.Kind.NEST, false);
         boolean claimable = bed != null && walkToClaim(bed);
         boolean deferred = claimable && !BedClaimDrive.prefersBed(o.energy(), o.personality().boldness(), o.socialWait() == 0,
