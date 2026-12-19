@@ -1,22 +1,10 @@
 package io.github.longshou.mcyukkuri.life;
 
-import java.util.LinkedHashMap;
-import java.util.Map;
-import java.util.UUID;
-
 /**
- * Pure stat-driven planning and anti-loop memory for a hungry body begging at an approaching player.
+ * Pure stat-driven planning for a hungry body begging at an approaching player (the anti-loop record is the social BegLatch).
  * No Minecraft or world types; every range shifts continuously with the body's real stats.
  */
 public final class HungryBeg {
-    /** Minimum ticks before repeating an unsuccessful empty-hand beg at the same player (doubles per attempt). */
-    static final int FIRST_COOLDOWN = 400;
-    /** Maximum unsuccessful begs at one player per hunger round before waiting to be fed. */
-    static final int MAX_ATTEMPTS = 3;
-    /** Additional nutrition drop required before retrying the same player under the same empty-hand condition. */
-    static final float WORSE_NUTRITION = 8f;
-    /** Bounded per-entity player memory cap (oldest evicted first). */
-    static final int MEMORY_CAP = 16;
     /** Sad droop give-up beat duration in ticks (2.0 s). */
     public static final int GIVE_UP_TICKS = 40;
     /** Extra distance margin (blocks) before a player is considered to have left an active beg. */
@@ -125,44 +113,5 @@ public final class HungryBeg {
     /** Dialogue event for the soft disappointed give-up beat when the player leaves or gives nothing. */
     public static String giveUpEvent() {
         return "forage_beg_giveup";
-    }
-
-    /**
-     * Runtime-only, bounded memory of unsuccessful begs per player. Prevents wait-expire-wait loops while allowing a
-     * retry when conditions genuinely change (player now holds food, cooldown passed and hunger worsened, or fed and
-     * hungry again in a later round). Not saved.
-     */
-    public static final class Memory {
-        private record Entry(float nutrition, long nextAt, int count, boolean sawFood) {}
-
-        private final Map<UUID, Entry> entries = new LinkedHashMap<>();
-
-        /** True when this body may start a hungry beg at {@code player} now. */
-        public boolean allows(UUID player, long now, float nutrition, boolean holdingFood) {
-            Entry prev = entries.get(player);
-            if (prev == null) return true;
-            // Pulling out food after an empty-handed give-up is a genuine changed condition.
-            if (holdingFood && !prev.sawFood) return true;
-            if (prev.count >= MAX_ATTEMPTS || now < prev.nextAt) return false;
-            return nutrition <= prev.nutrition - WORSE_NUTRITION;
-        }
-
-        /** Records an unsuccessful beg (player left or gave nothing). */
-        public void ended(UUID player, long now, float nutrition, boolean sawFood) {
-            Entry prev = entries.get(player);
-            int count = prev == null ? 0 : prev.count;
-            long cooldown = (long) FIRST_COOLDOWN << Math.min(count, 4);
-            if (prev == null && entries.size() >= MEMORY_CAP) {
-                entries.remove(entries.keySet().iterator().next());
-            }
-            entries.put(player, new Entry(nutrition, now + cooldown, count + 1, sawFood));
-        }
-
-        /** Clears the hunger round's give-up memory once the body is fed out of urgent hunger. */
-        public void fed(float nutrition) {
-            if (nutrition >= HungerDrive.URGENT) entries.clear();
-        }
-
-        int size() { return entries.size(); }
     }
 }

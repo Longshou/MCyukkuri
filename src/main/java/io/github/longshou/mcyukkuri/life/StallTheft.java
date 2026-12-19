@@ -63,8 +63,11 @@ public final class StallTheft implements MotorOwner {
                 && EventHooks.canEntityGrief(level(), body);
     }
 
+    /** A hungry street body that could go for a crate. Reads only. */
+    boolean wants() { return eligible() && mouth().freeForExternalWork(); }
+
     boolean plan() {
-        if (!eligible() || !mouth().freeForExternalWork()) return false;
+        if (!wants()) return false;
         var person = nearbyPerson();
         if (person != null && tooRisky(person)) return false;
         pauses.values().removeIf(pause -> now() >= pause.until() && (pause.watcher() == null || !watching(pause.watcher())));

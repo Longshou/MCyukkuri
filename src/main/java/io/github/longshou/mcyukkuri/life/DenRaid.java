@@ -100,10 +100,14 @@ final class DenRaid implements MotorOwner {
                         && Senses.sees(body, item, Cue.Need.FOOD)).isEmpty();
     }
 
-    boolean plan() {
+    /** A hungry, bold enough member of a band that could scout a den. Reads only. */
+    boolean wants() {
         // A band's exceptional timid follower stays behind: it neither scouts nor rushes a den.
-        if (body.life().personality().temperament().is(Gate.TIMID)) return false;
-        if (now() < nextScan || !hungry(HUNGRY)) return false;
+        return !body.life().personality().temperament().is(Gate.TIMID) && hungry(HUNGRY);
+    }
+
+    boolean plan() {
+        if (!wants() || now() < nextScan) return false;
         nextScan = now() + SCAN_EVERY;
         var shelter = visibleDen();
         if (shelter == null) return false;

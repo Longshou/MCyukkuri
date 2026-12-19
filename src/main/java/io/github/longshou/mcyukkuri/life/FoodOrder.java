@@ -2,10 +2,8 @@ package io.github.longshou.mcyukkuri.life;
 
 import java.util.UUID;
 
-/** Pure rules of a contested ground portion: who goes first, and how long a free body inspects strange food. */
+/** Pure rules of a contested ground portion: who goes first (by how hungry each looks), and how long a free body inspects strange food. */
 final class FoodOrder {
-    /** The gap in nutrition (0-100 scale) from which the hungrier of two bodies goes first; closer bodies split by id. */
-    static final float HUNGER_PRECEDENCE = 25;
     /** From here down a body is starving: it never queues, never stands to contest a portion, and takes it. */
     static final float STARVING_BELOW = 15;
     /** From here down a body is too hungry to inspect anything. */
@@ -16,11 +14,10 @@ final class FoodOrder {
 
     private FoodOrder() {}
 
-    /** Antisymmetric: of two bodies at one portion exactly one yields to the other. */
-    static boolean yieldsTo(float mine, UUID myId, float rival, UUID rivalId) {
-        float gap = mine - rival;
-        if (gap >= HUNGER_PRECEDENCE) return true;
-        if (gap <= -HUNGER_PRECEDENCE) return false;
+    /** Antisymmetric: of two bodies at one portion exactly one yields to the other. A body that looks hungry (the tell every
+     *  onlooker can read) goes before one that does not; equal looks split by id. Neither reads the other's meter. */
+    static boolean yieldsTo(boolean mineLooksHungry, UUID myId, boolean rivalLooksHungry, UUID rivalId) {
+        if (mineLooksHungry != rivalLooksHungry) return !mineLooksHungry;
         return rivalId.compareTo(myId) < 0;
     }
 

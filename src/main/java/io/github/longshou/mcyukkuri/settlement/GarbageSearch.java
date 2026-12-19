@@ -112,6 +112,9 @@ public final class GarbageSearch implements MotorOwner {
         return person == null || person.status != FamilyData.Status.DEAD && person.status != FamilyData.Status.REMOVED;
     }
 
+    /** Whether it could go through a bin now. Reads only. */
+    public boolean wants() { return eligible(); }
+
     public boolean plan() {
         if (now() < nextScan || now() < nextTake || !eligible()) return false;
         nextScan = now() + 80;
@@ -175,9 +178,13 @@ public final class GarbageSearch implements MotorOwner {
     }
     private static boolean scrap(ItemStack stack) { return stack.is(Items.PAPER) || stack.is(Items.STICK) || stack.is(Items.FEATHER); }
 
+    /** A bin's loot is in its mouth and it stands where it may set it down. Reads only. */
+    public boolean canResumeCarry() {
+        return body.habitat().carryingGarbage() && body.onGround() && !body.isPassenger() && !body.blockPosition().equals(refusedDrop);
+    }
+
     public boolean resumeCarry() {
-        if (!body.habitat().carryingGarbage() || !body.onGround() || body.isPassenger()
-                || body.blockPosition().equals(refusedDrop)) return false;
+        if (!canResumeCarry()) return false;
         phase = Phase.CARRY;
         return true;
     }

@@ -129,6 +129,8 @@ public final class TemperatureLife {
     }
     public boolean hot() { return current.felt() >= hotLimit(); }
     public boolean unsafeSleep() { return cold() || hot(); }
+    /** The body is out of its comfort here and could look for a refuge now (the search itself is {@link #plan()}). Reads only. */
+    public boolean wantsRefuge() { return cooldown <= 0 && !active() && available() && !comfortable(current.felt()); }
     public boolean comfortableAt(BlockPos pos) { return pos != null && level().hasChunkAt(pos) && comfortable(sample(pos).felt()); }
     public boolean active() { return target != null; }
     public String activity() {

@@ -442,9 +442,14 @@ public final class FoundShelter implements MotorOwner {
     }
 
     // ==== street roofs ====
+    /** It wants a roof or a gap to rest in and could look for one now. Reads only. */
+    public boolean wantsNow() {
+        return canTakeFoundShelter(body) && body.life().nutrition() >= SEEK_HUNGRY
+                && !body.isOnFire() && !body.operations().active() && (wantsCover() || seekingStreetRoof());
+    }
+
     public boolean plan() {
-        if (now() < nextScan || !canTakeFoundShelter(body) || body.life().nutrition() < SEEK_HUNGRY
-                || body.isOnFire() || body.operations().active() || !wantsCover() && !seekingStreetRoof()) return false;
+        if (now() < nextScan || !wantsNow()) return false;
         nextScan = now() + 80;
         var here = body.blockPosition();
         var found = findUsableShelter(here, false);

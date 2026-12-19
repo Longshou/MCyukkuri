@@ -1,10 +1,8 @@
 package io.github.longshou.mcyukkuri.life;
 
-import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class HungryBegTest {
@@ -59,48 +57,6 @@ class HungryBegTest {
     void maxFearRisesWithHungerAndBoldness() {
         assertTrue(HungryBeg.maxFear(5, 50) > HungryBeg.maxFear(25, 50));
         assertTrue(HungryBeg.maxFear(18, 90) > HungryBeg.maxFear(18, 10));
-    }
-
-    @Test
-    void memoryPreventsRepeatLoopsUntilConditionChangesOrFed() {
-        var mem = new HungryBeg.Memory();
-        var p1 = UUID.randomUUID();
-        var p2 = UUID.randomUUID();
-        assertTrue(mem.allows(p1, 100, 18, false));
-
-        // Empty-handed give-up blocks immediate re-entry, even after cooldown if hunger did not worsen.
-        mem.ended(p1, 100, 18, false);
-        assertFalse(mem.allows(p1, 200, 18, false));
-        assertFalse(mem.allows(p1, 100 + HungryBeg.FIRST_COOLDOWN, 15, false));
-        // Pulling out food is a changed condition: allowed immediately.
-        assertTrue(mem.allows(p1, 200, 18, true));
-        // A different player is also a changed condition.
-        assertTrue(mem.allows(p2, 200, 18, false));
-        // After cooldown AND nutrition dropped by 8+: allowed again.
-        assertTrue(mem.allows(p1, 100 + HungryBeg.FIRST_COOLDOWN, 10, false));
-
-        // Giving up while the player WAS holding food blocks even when still holding food.
-        mem.ended(p1, 500, 10, true);
-        assertFalse(mem.allows(p1, 600, 10, true));
-        assertFalse(mem.allows(p1, 500 + HungryBeg.FIRST_COOLDOWN, 1, true)); // doubled cooldown (800 ticks)
-        assertTrue(mem.allows(p1, 500 + HungryBeg.FIRST_COOLDOWN * 2L, 1, true));
-
-        // Third give-up caps the round until fed.
-        mem.ended(p1, 1400, 1, true);
-        assertFalse(mem.allows(p1, 10000, 0, true));
-
-        // Eating back to urgent line resets the round.
-        mem.fed(HungerDrive.URGENT - 1);
-        assertFalse(mem.allows(p1, 10000, 0, true));
-        mem.fed(HungerDrive.URGENT);
-        assertTrue(mem.allows(p1, 10000, 20, false));
-    }
-
-    @Test
-    void memoryStaysBounded() {
-        var mem = new HungryBeg.Memory();
-        for (int i = 0; i < 30; i++) mem.ended(UUID.randomUUID(), i, 18, false);
-        assertEquals(HungryBeg.MEMORY_CAP, mem.size());
     }
 
     @Test

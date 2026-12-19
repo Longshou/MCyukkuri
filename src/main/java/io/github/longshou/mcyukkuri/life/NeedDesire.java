@@ -1,0 +1,46 @@
+package io.github.longshou.mcyukkuri.life;
+
+/**
+ * How strongly each bodily need pulls, on the chooser's 0-100 scale (pure numbers, no Minecraft types). The same function is read by
+ * every body, so two bodies in one room want different things only through their own meters: a thirsty one drinks, a full one passes
+ * the same bowl by. The ladder is the old planner's order read as strengths, not a first-match list: a starving body outweighs a
+ * mild thirst, a full bladder outweighs a snack.
+ */
+public final class NeedDesire {
+    private NeedDesire() {}
+
+    /** Hunger at the meal line (nutrition 75) up to starving: a visible serving is always worth a look, a starving body goes first. */
+    public static double meal(float nutrition) {
+        return 45 + 55 * span(LifeMeal.FULL - nutrition, LifeMeal.FULL);
+    }
+
+    /** Thirst from the drink line (dryness 40) to parched (90), or a plain rinse when the body only wants one. */
+    public static double drink(float dryness, boolean needed) {
+        return needed ? 55 + 45 * span(dryness - YukkuriLife.THIRST_THRESHOLD, 90 - YukkuriLife.THIRST_THRESHOLD) : 40;
+    }
+
+    /** A full bowel (70 and up) comes before food; a part-full one only after it. */
+    public static double relief(float pressure) {
+        return pressure >= 70 ? 72 + 21 * span(pressure - 70, 30) : 30 + 18 * span(pressure - 40, 30);
+    }
+
+    /** Tiredness at the drowsy line (energy 35) down to spent, or its rest time with no tiredness at all. */
+    public static double rest(float energy, boolean restTime) {
+        return Math.max(restTime ? 48 : 0, 25 + 65 * span(60 - energy, 60));
+    }
+
+    /** A nap is leisure: it starts at energy 25 and grows as the body runs down. */
+    public static double nap(float energy) {
+        return 35 + 30 * span(25 - energy, 25);
+    }
+
+    /** The work of getting food by other means (a stall, a den, a bin, a crop, a begging stance): it grows with hunger. */
+    public static double errand(float nutrition) {
+        return 38 + 40 * span(HungerDrive.URGENT - nutrition, HungerDrive.URGENT);
+    }
+
+    /** Warmth or shade: a body that cannot sleep as it is outweighs one that is only uncomfortable. */
+    public static double warmth(boolean unsafeSleep) { return unsafeSleep ? 78 : 42; }
+
+    private static double span(double value, double width) { return Math.clamp(value / width, 0, 1); }
+}

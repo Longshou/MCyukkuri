@@ -349,10 +349,9 @@ public final class HouseLife implements EcologyRoutine {
     private int hungerReach(int radius) { return (int)Math.round(radius * HungerDrive.reachScale(entity.life().nutrition())); }
 
     // ------------------------------------------------------------------------------------------------ planning
-    /** Called by the higher-priority life goal after executable thirst, toilet and thermal needs. */
-    public boolean preferRoutine() {
-        if (!available() || entity.family().active()) return false;
-        return canUse();
+    /** The routine is running or its next look is due: the ordinary life leaves the errands of the day to it. Reads only. */
+    public boolean routineDue() {
+        return available() && !entity.family().active() && (active || wait == 0);
     }
     public boolean canUse() {
         if (!available()) return false;

@@ -15,11 +15,7 @@ enum HomeProvider {
     HOUSE {
         @Override BlockPos homeStand(YukkuriEntity entity) { return entity.house().homeStand(); }
 
-        @Override FoodPlan beforeFood(YukkuriLife life) {
-            if (life.temperature().unsafeSleep() && life.temperature().plan()) return FoodPlan.TEMPERATURE;
-            // This can start work or consume the house goal's wait. Call only at the original planning slot.
-            return life.entity().house().preferRoutine() ? FoodPlan.ROUTINE : FoodPlan.CONTINUE;
-        }
+        @Override boolean routineDue(YukkuriLife life) { return life.entity().house().routineDue(); }
 
         @Override boolean ordinaryRestAllowed(YukkuriLife life) {
             return homeStand(life.entity()) == null || life.energy() <= 10;
@@ -53,8 +49,6 @@ enum HomeProvider {
             };
         }
     };
-
-    enum FoodPlan { CONTINUE, TEMPERATURE, ROUTINE }
 
     /** A search result, not permission to erase an existing address or run a fallback search. */
     enum SearchResult {
@@ -90,6 +84,7 @@ enum HomeProvider {
         };
     }
 
-    FoodPlan beforeFood(YukkuriLife life) { return FoodPlan.CONTINUE; }
+    /** The body's own routine is due and outranks the day's errands (reads only; the routine's goal decides and starts it). */
+    boolean routineDue(YukkuriLife life) { return false; }
     boolean ordinaryRestAllowed(YukkuriLife life) { return true; }
 }

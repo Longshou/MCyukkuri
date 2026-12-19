@@ -147,7 +147,7 @@ final class YukkuriGoals {
         goalSelector.addGoal(3, presentationGoals.bind(PresentationGoals.CHILDHOOD, development));
         goalSelector.addGoal(3, presentationGoals.bind(PresentationGoals.LEAF_SWADDLE, swaddle));
         goalSelector.addGoal(3, presentationGoals.bind(PresentationGoals.COMFORT_GIVER, comfort));
-        goalSelector.addGoal(3, landBinding(PresentationGoals.LIFE, new LifeGoal()));
+        executor(3, presentationGoals.bind(PresentationGoals.LIFE, new LifeExecutor()));
         // Above the life errands (3) and every daily goal: a pet caught breaking a rule, or owning up to it, is not drawn away.
         goalSelector.addGoal(2, landBinding(PresentationGoals.CONSCIENCE, new ConscienceGoal(owner)));
         goalSelector.addGoal(TrystGoal.PRIORITY, landBinding(PresentationGoals.TRYST, new TrystGoal(owner)));
@@ -462,22 +462,27 @@ final class YukkuriGoals {
     }
     private final class FatigueGoal extends Goal {
         FatigueGoal() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP)); }
-        @Override public boolean canUse() { return owner.life().wantsFatigueRest(); }
+        @Override public boolean canUse() { return owner.life().wantsCollapse(); }
         @Override public boolean canContinueToUse() { return owner.life().fatigueActive() && owner.life().canFatigueRest(); }
         @Override public boolean requiresUpdateEveryTick() { return true; }
         @Override public void start() { owner.life().startFatigueRest(); }
         @Override public void tick() { owner.life().tickFatigueRest(); }
         @Override public void stop() { owner.life().stopFatigueRest(); }
     }
-    private final class LifeGoal extends Goal {
-        @Override public boolean isInterruptable() { return BehaviorContinuity.emergency(owner) || owner.family().carry().setDownDue()
-                || !(owner.life().protectsStep()); }
-        LifeGoal() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
-        @Override public boolean canUse() { return owner.life().plan(); }
-        @Override public boolean canContinueToUse() { return owner.life().plan(); }
-        @Override public boolean requiresUpdateEveryTick() { return true; }
-        @Override public void tick() { owner.life().tickGoal(); }
-        @Override public void stop() { owner.life().stopGoal(); }
+    /** The body's own needs (drink, relief, warmth, rest, meals, errands for food) as offers of the one chooser; see {@code YukkuriLife}. */
+    private final class LifeExecutor extends DriveGoal {
+        LifeExecutor() {
+            super(owner);
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+        @Override protected boolean eligible() { return owner.life().eligible(); }
+        @Override protected List<Desire> wants() { return owner.life().offers(); }
+        @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) { return owner.life().begin(offer); }
+        @Override public boolean stillValid() { return owner.life().valid(); }
+        @Override public Commitment commitment() { return owner.life().commitment(); }
+        @Override protected boolean interruptible() { return owner.life().interruptible(); }
+        @Override public Step advance() { return owner.life().advance(); }
+        @Override public void end(String reason) { owner.life().stopGoal(); }
     }
     private final class HabitatGoal extends Goal {
         HabitatGoal() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }

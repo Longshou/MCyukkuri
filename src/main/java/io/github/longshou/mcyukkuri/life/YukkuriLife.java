@@ -99,6 +99,12 @@ import io.github.longshou.mcyukkuri.body.BodyLife;
 import io.github.longshou.mcyukkuri.headwear.HatCustody;
 import io.github.longshou.mcyukkuri.headwear.Recognition;
 import io.github.longshou.mcyukkuri.interaction.ItemContact;
+import io.github.longshou.mcyukkuri.intent.Chooser;
+import io.github.longshou.mcyukkuri.intent.Commitment;
+import io.github.longshou.mcyukkuri.intent.Desire;
+import io.github.longshou.mcyukkuri.intent.Drive;
+import io.github.longshou.mcyukkuri.intent.ExecutorGate;
+import io.github.longshou.mcyukkuri.intent.Tier;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.FixtureBelief;
 import io.github.longshou.mcyukkuri.perception.Knowledge;
@@ -138,7 +144,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.StateOverrides;
 public final class YukkuriLife {
     // ==== state ====
     private enum Task { NONE, FOOD, FOOD_GLASS, FOOD_BEG, WINTER_FOOD, HOME, CLAIM_BED, TOILET, GROUND_TOILET, SLEEP, DRINK, TEMPERATURE,
-        SHELTER_REPLY, SHELTER_DECLINED, FOUND_COVER, GARBAGE, CROP, STALL, RAID }
+        SHELTER_REPLY, SHELTER_DECLINED, FOUND_COVER, GARBAGE, CROP, STALL, RAID, NAP }
     private enum BegPhase { APPROACH, TURN, HOLD, GIVE_UP }
     private final YukkuriEntity entity;
     private final SurfaceApproach approach = new SurfaceApproach();
@@ -175,8 +181,7 @@ public final class YukkuriLife {
     private boolean foodGlassLook;
     /** Game time the look-beg at the window ends; 0 while still walking to the stand. */
     private long foodGlassBegUntil;
-    /** Runtime-only hungry beg at an approaching player: memory prevents wait-expire-wait loops; fields reset in endFoodBeg. */
-    private final HungryBeg.Memory hungryBegMemory = new HungryBeg.Memory();
+    /** Runtime-only hungry beg at an approaching player: the social BegLatch prevents wait-expire-wait loops; fields reset in endFoodBeg. */
     private UUID begPlayer;
     private HungryBeg.Stance begStance;
     private BegPhase begPhase;
@@ -314,11 +319,12 @@ public final class YukkuriLife {
     }
     /** A nap is leisure: a body that really needs food stays awake to eat it; only a full sleep at energy 0 still starts.
      *  A body still walking to or resting at a warmth refuge does not nap over it: it warms first and the refuge hands it over to sleep. */
-    public boolean wantsFatigueRest() {
+    public boolean wantsFatigueRest() { return wantsCollapse() || canNap(); }
+    /** The sleep nothing else may outrank: the body is spent (energy 0), or its carrier's own domain asked for the night rest on its seat. */
+    public boolean wantsCollapse() {
         boolean asked = carrierRestAsked();
-        boolean encountering = entity.getNavigation() instanceof YukkuriGroundNavigation g && g.encountering();
         return !isSleeping() && !wokenByPeer() && !entity.family().stemFoodUrgent() && !temperature.active()
-                && (asked || energy <= 0 || napReady && energy <= 25 && nutrition >= 30 && !encountering) && canFatigueRest(asked);
+                && (asked || energy <= 0) && canFatigueRest(asked);
     }
     private boolean carrierRestAsked() { return level().getGameTime() < carrierRestUntil; }
     /** The carrier's own domain asks for the night rest on its seat: the fatigue goal takes it within {@link #CARRIER_REST_ASK} ticks. */
@@ -656,6 +662,8 @@ public final class YukkuriLife {
     public float hygiene() { return hygiene; }
     public float bowel() { return toiletNeeds.bowel; }
     public float urine() { return toiletNeeds.urine; }
+    /** The hunger anyone can read off the body (its warning tell), not the meter itself. */
+    public boolean looksHungry() { return (needWarnings(0).mask() & NeedWarnings.Need.HUNGER.bit()) != 0; }
     public NeedWarnings needWarnings(int alreadyTold) {
         return NeedWarnings.sample(urine(), bowel(), dryness, energy, nutrition, temperature.felt(),
                 temperature.coldLimit(), temperature.hotLimit(), entity.family().inBreedingPeriod(), alreadyTold);
@@ -1360,32 +1368,411 @@ public final class YukkuriLife {
     }
 
     // ==== task hub ====
-    public boolean plan() {
+    /** The domain of every offer of the ordinary-life executor. */
+    public static final String DOMAIN = "life";
+    /** Ticks a want the body could not begin (no water found, no bed to claim) stays out of its offers before it is asked again. */
+    private static final int PROBE_PACE = 20;
+
+    /**
+     * What the body can pull on, each a separate offer of the one chooser (the id is the intent). Strengths come from the body's own
+     * meters ({@link NeedDesire}); an offer reads cheap facts only, and the search for where and how runs when the want is chosen.
+     */
+    private enum Want {
+        RESUME, STALL_CARRY, GARBAGE_CARRY, DRUG_SLEEP, FOUND_INSIDE, SHELTER_REPLY, DRINK, RAIN_HOME, RELIEF, WARMTH, WINTER_MEAL, MEAL,
+        CROP, COVER, STALL, RAID, GARBAGE, BEG, BED_CLAIM, OUTING_REST, REST, NAP;
+        String id() { return name().toLowerCase(java.util.Locale.ROOT); }
+        static Want of(String id) {
+            for (var want : values()) if (want.id().equals(id)) return want;
+            return null;
+        }
+    }
+    /** Game time until which a want that found nothing to do is not offered again. */
+    private final java.util.EnumMap<Want, Long> declined = new java.util.EnumMap<>(Want.class);
+
+    /** Whether ordinary life may hold this body at all right now. Reads only. */
+    public boolean eligible() {
         // A broken mind keeps no ordinary life: no errand to a bowl, a toilet or a bed (it stays where it stands until it dies).
         if (entity.mind().nonYukkuri()) return false;
-        // A bout holds the body (a bed contest stands both claimants down from their errand); the errand is planned again after it.
-        if (entity.groupInteraction().active()) return false;
-        if (entity.family().awaitingLanding()) return false;
-        if (task == Task.HOME && ParentCarry.awaitsCarrier(entity)) { stopGoal(); return false; }
-        if (entity.predator().active()) return false;
+        // A bout holds the body (a bed contest stands both claimants down from their errand); the errand starts again after it.
+        if (entity.groupInteraction().active() || entity.family().awaitingLanding() || entity.predator().active()) return false;
         if (entity.isPanicking() || entity.isCommandPlaying() || entity.isInWaterOrBubble()) return false;
+        if (mealTicks() > 0) return true;
+        return !(BadgeArcs.running(entity) && (!hasUrgentNeed() || BadgeArcs.handlesFoodHunger(entity)));
+    }
+
+    /** A task is under way, or a meal is being chewed: the body is held by its ordinary life. */
+    private boolean running() { return task != Task.NONE || mealTicks() > 0; }
+    public boolean valid() { return running(); }
+    /** A step is indivisible while it chews, relieves or sleeps; otherwise a stronger want may take the body. */
+    public Commitment commitment() { return protectsStep() ? Commitment.HARD : Commitment.SOFT; }
+    public boolean interruptible() {
+        return BehaviorContinuity.emergency(entity) || entity.family().carry().setDownDue() || !protectsStep();
+    }
+
+    /** The offers of this body now: the running task keeps its own choice; an idle body offers each want it feels. Reads only. */
+    public List<Desire> offers() {
+        if (entity.level().isClientSide || !eligible()) return List.of();
+        if (running()) return List.of(runningOffer());
+        var out = new ArrayList<Desire>(4);
+        collectWants(out);
+        return out;
+    }
+
+    private Desire runningOffer() {
+        var held = entity.drive().held();
+        boolean mine = held != null && DOMAIN.equals(held.key().domain());
+        return Desire.offer(DOMAIN, mine ? held.key().intentId() : Want.RESUME.id(), mine ? held.key().target() : null, 100, 0,
+                Tier.ORDINARY, () -> List.of(task, entity.blockPosition()), () -> "task=" + task);
+    }
+
+    private void want(List<Desire> out, Want want, double desire, String why) {
+        var until = declined.get(want);
+        if (until != null && level().getGameTime() < until) return;
+        out.add(Desire.offer(DOMAIN, want.id(), null, desire, 0, Tier.ORDINARY,
+                () -> List.of(entity.blockPosition(), Math.round(nutrition / 10), Math.round(energy / 10), task), () -> why));
+    }
+
+    private void collectWants(List<Desire> out) {
+        if (planWait == 0 && entity.family().hearsColdCry()) return;
+        if (stallTheft.carrying() && stallTheft.resumeCarry()) want(out, Want.STALL_CARRY, 98, "stall_loot");
+        if (garbage.canResumeCarry()) want(out, Want.GARBAGE_CARRY, 98, "bin_loot");
+        if (drugSleep() > 0) want(out, Want.DRUG_SLEEP, 100, "drugged");
+        if (!entity.isPassenger() && ShelterBlock.foundInterior(level(), entity.blockPosition()) != null) {
+            want(out, Want.FOUND_INSIDE, 90, "inside_shelter");
+            return;
+        }
+        // Own MOVE while watching the live gesture so ordinary food searches cannot step away before the answer.
+        if (entity.kindness().liveShelterOffer() != null && freeToAnswerShelter()) want(out, Want.SHELTER_REPLY, 88, "invited");
+        if (planWait > 0) return;
+        boolean penned = penned();
+        boolean thirsty = needsDrink();
+        if (thirsty || wantsStreetRinse()) want(out, Want.DRINK, NeedDesire.drink(dryness, thirsty), thirsty ? "thirst" : "rinse");
+        // Getting out of the rain is the status module's weather reaction (WeatherReaction.WeatherGoal); here only the walk back to the own nest.
+        if (!entity.isPassenger() && rainOutside() && !covered(entity.blockPosition()) && nutrition >= 30 && !entity.settlement().underway()
+                && !ParentCarry.awaitsCarrier(entity) && !comfortDue()) want(out, Want.RAIN_HOME, 68, "rain");
+        float pressure = toiletPressure();
+        if (pressure >= 40 && !entity.isPassenger() && !entity.leafSwaddle().wrapped())
+            want(out, Want.RELIEF, NeedDesire.relief(pressure), "pressure=" + Math.round(pressure));
+        // The house body's own routine outranks every errand of the day; a body that cannot sleep as it is warms first.
+        boolean routine = homeProvider().routineDue(this);
+        if (temperature.wantsRefuge() && (!routine || temperature.unsafeSleep()))
+            want(out, Want.WARMTH, NeedDesire.warmth(temperature.unsafeSleep()), temperature.unsafeSleep() ? "unsafe" : "uncomfortable");
+        if (routine) return;
+        if (!penned && canEat()) {
+            double hunger = NeedDesire.meal(nutrition);
+            // A pending care of the young is not pushed aside by a long walk to the winter stock.
+            if (entity.wintering().stockedHome() != null && (temperature.unsafeSleep() || hasUrgentNeed() || !familyCareDue()))
+                want(out, Want.WINTER_MEAL, hunger + 2, "winter_stock");
+            if (maySeekFood()) want(out, Want.MEAL, hunger, "nutrition=" + Math.round(nutrition));
+        }
+        if (!penned && nutrition < 30 && canEat() && level().getGameTime() >= cropSearchAfter
+                && Grazing.streetForager(entity) && EventHooks.canEntityGrief(level(), entity)) want(out, Want.CROP, 50, "crop");
+        if (entity.family().followsShelterLead()) return;
+        if (!penned) {
+            boolean freeToShelter = !ParentCarry.awaitsCarrier(entity);
+            double errand = NeedDesire.errand(nutrition);
+            boolean provisioning = entity.forageTrip().provisioningFirst();
+            if (freeToShelter && foundCover.wantsNow()) want(out, Want.COVER, foundCover.seekingStreetRoof() ? 66 : 36, "cover");
+            if (!provisioning && stallTheft.wants()) want(out, Want.STALL, errand + 2, "stall");
+            if (!provisioning && denRaid.wants()) want(out, Want.RAID, errand + 1, "den");
+            if (EventHooks.canEntityGrief(level(), entity) && garbage.wants()) want(out, Want.GARBAGE, errand, "bin");
+        }
+        if (eligibleForFoodBeg() && findBegPlayer() != null) want(out, Want.BEG, NeedDesire.errand(nutrition) - 3, "beg");
+        if (!penned && !entity.isPassenger() && !entity.settlement().underway() && !hasUrgentNeed() && !entity.social().canContinue()
+                && !comfortDue()) want(out, Want.BED_CLAIM, 34, "bed");
+        boolean restAllowed = !entity.isPassenger() && homeProvider().ordinaryRestAllowed(this);
+        if (restAllowed && entity.outing().restsHere()) want(out, Want.OUTING_REST, 46, "outing");
+        if (restAllowed && wantsOrdinarySleep() && (!temperature.unsafeSleep() || coldPaperSleepAllowed()))
+            want(out, Want.REST, NeedDesire.rest(energy, restTime()), "energy=" + Math.round(energy));
+        if (canNap()) want(out, Want.NAP, NeedDesire.nap(energy), "nap");
+    }
+
+    /** A pending care of the young the family goal would take: read only, so the winter meal waits without waking that goal. */
+    private boolean familyCareDue() { return entity.family().stockedChildMealDue() || entity.family().hasExecutableChildCare(); }
+
+    /** The first commit of a chosen want (the surviving tick): what the old planner did when it reached that branch. */
+    public boolean begin(Chooser.Offer<Drive.Executor> offer) {
+        var want = Want.of(offer.desire().intentId());
+        if (want == null) return false;
+        if (want == Want.RESUME) return running();
+        boolean started = start(want);
+        if (!started) {
+            targetBlock = null;
+            declined.put(want, level().getGameTime() + PROBE_PACE);
+        }
+        return started;
+    }
+
+    private boolean start(Want want) {
+        switch (want) {
+            case STALL_CARRY -> {
+                if (!stallTheft.carrying() || !stallTheft.resumeCarry()) return false;
+                task = Task.STALL;
+                return true;
+            }
+            case GARBAGE_CARRY -> {
+                if (!garbage.resumeCarry()) return false;
+                task = Task.GARBAGE;
+                return true;
+            }
+            case DRUG_SLEEP -> {
+                if (drugSleep() <= 0) return false;
+                task = Task.SLEEP; resetSleep(); sleepTicks = 20;
+                return true;
+            }
+            case FOUND_INSIDE -> {
+                var inside = ShelterBlock.foundInterior(level(), entity.blockPosition());
+                if (inside == null || entity.isPassenger() || !foundCover.planInside(inside, !ParentCarry.awaitsCarrier(entity))) return false;
+                task = Task.FOUND_COVER;
+                return true;
+            }
+            case SHELTER_REPLY -> {
+                if (entity.kindness().liveShelterOffer() == null || !freeToAnswerShelter()) return false;
+                task = Task.SHELTER_REPLY;
+                return true;
+            }
+            case DRINK -> {
+                var water = home.nearestDrink(needsDrink());
+                if (water == null) return false;
+                beginDrinkAt(water);
+                return true;
+            }
+            case RAIN_HOME -> { return startRainHome(); }
+            case RELIEF -> { return planToilet(); }
+            case WARMTH -> {
+                if (!temperature.plan()) return false;
+                task = Task.TEMPERATURE;
+                return true;
+            }
+            case WINTER_MEAL -> {
+                if (!entity.wintering().planMeal()) return false;
+                task = Task.WINTER_FOOD; pursuitTicks = 0; winterNeedCheckAt = 20;
+                return true;
+            }
+            case MEAL -> { return startMeal(); }
+            case CROP -> {
+                cropSearchAfter = level().getGameTime() + 80;
+                targetBlock = Grazing.nearbyCrop(entity);
+                if (targetBlock == null) return false;
+                task = Task.CROP; cropLook = pursuitTicks = 0;
+                return true;
+            }
+            case COVER -> {
+                if (!foundCover.plan()) return false;
+                task = Task.FOUND_COVER;
+                return true;
+            }
+            case STALL -> {
+                if (!stallTheft.plan()) return false;
+                task = Task.STALL;
+                return true;
+            }
+            case RAID -> {
+                if (!denRaid.plan()) return false;
+                task = Task.RAID;
+                return true;
+            }
+            case GARBAGE -> {
+                if (!garbage.plan()) return false;
+                task = Task.GARBAGE;
+                return true;
+            }
+            case BEG -> { return planFoodBeg(); }
+            case BED_CLAIM -> { return planBedClaim(penned(), wantsOrdinarySleep()); }
+            case OUTING_REST -> { return startOutingRest(); }
+            case REST -> { return startRest(); }
+            case NAP -> {
+                if (!canNap()) return false;
+                startFatigueRest();
+                task = Task.NAP;
+                return true;
+            }
+            default -> { return false; }
+        }
+    }
+
+    private boolean startRainHome() {
+        if (yieldsToComfort()) return false;
+        targetBlock = homeStand();
+        if (targetBlock != null && isNestOverflow(targetBlock)) {
+            var spot = findOverflowSpot(FamilyNest.care(entity), true);
+            if (spot != null) { overflowSpot = spot; task = Task.HOME; pursuitTicks = 0; return true; }
+            targetBlock = null;
+        } else if (targetBlock != null && covered(targetBlock) && mayReturnToBed(targetBlock)) {
+            task = Task.HOME; pursuitTicks = 0;
+            return true;
+        }
+        return false;
+    }
+
+    /** The meal: one pass in the species' own order (taste, then nearness) over the portions it can see; the first one it can really
+     *  walk to is the meal, else a bowl, else a pane to press at. Nothing is remembered about a portion that was passed over. */
+    private boolean startMeal() {
+        boolean canCollect = EventHooks.canEntityGrief(level(), entity);
+        var offered = level().getEntitiesOfClass(ItemEntity.class, entity.getBoundingBox().inflate(TravelRange.search(entity,8)), item ->
+                item.isAlive() && seeksFood(item.getItem()) && Senses.sees(entity, item, Cue.Need.FOOD));
+        boolean ignoresScraps = entity.pet().care().walk().ignoresScraps();
+        boolean mayPress = !ignoresScraps;
+        Entity glassFood = null;
+        GlassPlan glassPlan = null;
+        targetFood = null; int delayed = 0, outOfBabyRange = 0, unreachable = 0;
+        for (var item : offered.stream().sorted(Comparator.comparingInt((ItemEntity it) -> FoodTaste.rank(it.getItem()))
+                .thenComparingDouble(entity::distanceToSqr)).toList()) {
+            if (!TravelRange.babyDestination(entity, item.blockPosition())) { outOfBabyRange++; continue; }
+            if (foodRejected(item)) { unreachable++; continue; }
+            if (canCollect && canApproachFood(item)) {
+                targetFood = item;
+                break;
+            }
+            if (mayPress && glassFood == null) {
+                glassPlan = foodWindowStand(item);
+                if (glassPlan != null && !reachable(item.blockPosition(), false)) glassFood = item;
+            }
+            if (item.hasPickUpDelay()) delayed++;
+            else unreachable++;
+        }
+        if (canCollect && targetFood == null && !offered.isEmpty()) GameplayLog.limited(entity, "meal", "food_plan_refused", 400,
+                "loose food in reach but not planned items={} pickupDelay={} outOfBabyRange={} unreachable={} task={} nutrition={}",
+                offered.size(), delayed, outOfBabyRange, unreachable, task, nutrition);
+        targetBlock = canCollect ? nearestCare(CareBlock.Kind.BOWL, true) : null;
+        if (canCollect && targetFood == null && targetBlock == null) refuseReachableServing();
+        if (ignoresScraps) targetFood = null;
+        if (targetFood != null || targetBlock != null) {
+            beginFood(targetFood, targetBlock);
+            return true;
+        }
+        if (mayPress && glassFood == null) {
+            double range = foodNoticeRange();
+            for (var player : level().getEntitiesOfClass(Player.class, entity.getBoundingBox().inflate(range),
+                    p -> entity.distanceToSqr(p) <= range * range && seesOfferedWindowFood(p)).stream()
+                    .sorted(Comparator.comparingDouble(entity::distanceToSqr)).toList()) {
+                glassPlan = foodWindowStand(player);
+                if (glassPlan != null && !reachable(player.blockPosition(), false)) { glassFood = player; break; }
+            }
+        }
+        if (glassFood == null) return false;
+        foodGlassTarget = glassFood;
+        foodGlassStand = glassPlan.stand();
+        foodGlassPane = glassPlan.pane();
+        foodGlassLook = !glassPlan.press();
+        foodGlassBegUntil = 0;
+        task = Task.FOOD_GLASS;
+        pursuitTicks = 0;
+        int suppressed = GameplayLog.admit(entity, "meal", "glass_food_planned", 400);
+        if (suppressed >= 0) GameplayLog.limitedEvent(entity, "meal", suppressed,
+                "food behind glass target={} kind={} stand={} pane={} paneBase={} look={} nutrition={} boldness={} distance={}",
+                glassFood.getUUID(), glassFood instanceof ItemEntity ? "loose" : "held", GameplayLog.at(glassPlan.stand()),
+                glassPlan.pane().toShortString(), glassPlan.pane().getY() - Mth.floor(glassPlan.stand().y), foodGlassLook,
+                nutrition, personality.boldness(), entity.distanceTo(glassFood));
+        return true;
+    }
+
+    private boolean startOutingRest() {
+        var here = entity.blockPosition();
+        if (!dryStand(here) || !SurfaceApproach.supportedGround(entity, entity.position()) || level().isRainingAt(here)) return false;
+        targetBlock = null;
+        task = Task.SLEEP;
+        resetSleep();
+        outingRest = true;
+        GameplayLog.event(entity, "pet", "outing rest begin energy={} band={}", energy, entity.outing().restBand());
+        return true;
+    }
+
+    /** Lying down: in the own bed when it has one, else where it stands when that is all it has. */
+    private boolean startRest() {
+        boolean penned = penned();
+        // On a migration there is no burrow to walk back to: rest on dry ground where it stands, then walk on.
+        if (entity.settlement().underway()) {
+            if (dryStand(entity.blockPosition()) && restable(entity.blockPosition())) { task = Task.SLEEP; resetSleep(); return true; }
+            return false;
+        }
+        // A slave kept in the waste pit has no bed to go to: it sleeps where it is once it cannot go on (energy 10 or less).
+        targetBlock = penned || ParentCarry.awaitsCarrier(entity) ? null : homeStand();
+        if (targetBlock != null && entity.family().prepareHomeCarry()) return false;
+        boolean overflow = targetBlock != null && isNestOverflow(targetBlock);
+        if (overflow) {
+            var overflowNest = FamilyNest.care(entity);
+            if (FamilyNest.onOverflowSpot(entity, overflowNest) && !level().isRainingAt(entity.blockPosition())
+                    && quietSite(entity.blockPosition())) {
+                SurfaceApproach.halt(entity);
+                SurfaceApproach.face(entity, SurfaceApproach.yaw(entity.position(), overflowNest.centre()));
+                GameplayLog.event(entity, "home", "nest overflow sleep nest={} at={} reason=no_space_tonight",
+                        overflowNest.getBlockPos(), GameplayLog.at(entity.position()));
+                targetBlock = null; overflowSpot = null; task = Task.SLEEP; resetSleep(); return true;
+            }
+            if (yieldsToComfort()) return false;
+            var spot = findOverflowSpot(overflowNest, false);
+            if (spot != null) { overflowSpot = spot; task = Task.HOME; pursuitTicks = 0; return true; }
+        }
+        var nestOccupancy = targetBlock == null ? null : FamilyNest.bedOccupancy(entity, targetBlock);
+        boolean shared = nestOccupancy != null && FamilyNest.shared(entity,targetBlock);
+        boolean atPlace = shared && nestOccupancy == Occupancy.INSIDE_SUPPORTED && FamilyNest.atPlace(entity,targetBlock);
+        boolean dependentAtHome = entity.childhood().shouldStayWithParents() && nestOccupancy == Occupancy.INSIDE_SUPPORTED && (!shared || atPlace);
+        boolean bedRefused = targetBlock != null && (overflow || !mayReturnToBed(targetBlock)) && !dependentAtHome;
+        if (bedRefused) targetBlock = null;
+        if (targetBlock != null && !dependentAtHome && ( (shared ? !atPlace : entity.distanceToSqr(Vec3.atBottomCenterOf(targetBlock)) > .16) || !restable(entity.blockPosition())
+                || nestOccupancy != null && nestOccupancy != Occupancy.INSIDE_SUPPORTED)) {
+            if (spentHunterHere(entity.blockPosition())) targetBlock = null;
+            else if (yieldsToComfort()) return false;
+            else { task = Task.HOME; pursuitTicks = 0; return true; }
+        }
+        // A slave in the open pit, or shop stock kept without a bed (the oni shop's pens), curls up where it stands at rest
+        // time: dry ground is all it has.
+        boolean penSleep = (penned || targetBlock == null && entity.status().identity() == Identity.STOCK)
+                && dryStand(entity.blockPosition()) && !level().isRainingAt(entity.blockPosition());
+        boolean restShort = bedRefused && (!shared || nestOccupancy == Occupancy.OUTSIDE)
+                && SurfaceApproach.supportedGround(entity, entity.position()) && !level().isRainingAt(entity.blockPosition());
+        if (targetBlock != null && !dependentAtHome && settleIntoBed()) return false;
+        boolean shelteredPerch = homeProvider() == HomeProvider.PREDATOR && targetBlock == null && canFatigueRest();
+        if (!quietSite(entity.blockPosition())) return false;
+        // A hungry hunter too spent to pounce lies down on dry open ground, no roof or home needed (PredatorLife#spent).
+        boolean spentHunter = spentHunterHere(entity.blockPosition());
+        if (targetBlock != null || energy <= 10 || penSleep || restShort || spentHunter || (shelteredPerch || entity.family().needsMash() && entity.childhood().landed())
+                && dryStand(entity.blockPosition()) && restable(entity.blockPosition())) { task = Task.SLEEP; resetSleep(); return true; }
+        return false;
+    }
+
+    /** A nap is the body's own choice at the end of its tether, not a reflex: the collapse at energy 0 stays the fatigue goal's. */
+    private boolean canNap() {
+        boolean encountering = entity.getNavigation() instanceof YukkuriGroundNavigation g && g.encountering();
+        return !isSleeping() && !wokenByPeer() && !entity.family().stemFoodUrgent() && !temperature.active()
+                && napReady && energy > 0 && energy <= 25 && nutrition >= 30 && !encountering && canFatigueRest(false);
+    }
+
+    // ---- running task
+
+    /** One tick of the running task (the old goal's continuation, then its step); DONE once the body is free again. */
+    public ExecutorGate.Step advance() {
+        if (!continueTask()) return ExecutorGate.Step.DONE;
+        tickGoal();
+        return running() ? ExecutorGate.Step.RUNNING : ExecutorGate.Step.DONE;
+    }
+
+    /** Whether the running task still holds; some tasks hand the body to the next one (a sleep to warmth, a nap to a better cover). */
+    private boolean continueTask() {
         if (mealTicks() > 0) {
             if (task == Task.FOOD_BEG) endFoodBeg(false);
             return true;
         }
-        if (nutrition >= HungerDrive.URGENT) hungryBegMemory.fed(nutrition);
-        if (BadgeArcs.running(entity) && (!hasUrgentNeed() || BadgeArcs.handlesFoodHunger(entity))) return false;
+        if (task == Task.NONE) return false;
+        if (task == Task.HOME && ParentCarry.awaitsCarrier(entity)) { stopGoal(); return false; }
+        if (task == Task.NAP) {
+            if (fatigueActive() && canFatigueRest()) return true;
+            stopGoal();
+            return false;
+        }
         if (task == Task.SHELTER_DECLINED) return !hasUrgentNeed() && entity.reactionAction() == YukkuriAction.DROOP;
         if (task == Task.WINTER_FOOD) {
             if (entity.wintering().continueMeal()) {
                 if (pursuitTicks >= winterNeedCheckAt) {
                     winterNeedCheckAt = pursuitTicks + 20;
-                    if (planWinterPriority()) return true;
+                    if (winterMealYields()) return true;
                 }
-                if (!hasUrgentNeed() && entity.family().canUse()) { stopGoal(); return false; }
+                if (!hasUrgentNeed() && familyCareDue()) { stopGoal(); return false; }
                 return true;
             }
             stopGoal(); planWait = 0;
+            return false;
         }
         if (task == Task.SLEEP && temperature.hasTemporarySleepSite() && !temperature.canSleepAtRefuge()) {
             stopGoal(); return false;
@@ -1406,6 +1793,7 @@ public final class YukkuriLife {
         if (task == Task.TEMPERATURE) {
             if (temperature.canContinue()) return true;
             stopGoal(); planWait = 0;
+            return false;
         }
         if ((task == Task.SLEEP || task == Task.HOME) && drugSleep() == 0 && temperature.unsafeSleep() && temperature.plan()
                 || task == Task.FOUND_COVER && foundCover.restingInPlainGap() && drugSleep() == 0
@@ -1415,214 +1803,14 @@ public final class YukkuriLife {
         }
         if (task == Task.SLEEP) seekBetterCoverFromSleep();
         if ((task == Task.FOOD || task == Task.FOOD_GLASS || task == Task.FOOD_BEG) && entity.forageTrip().provisioningFirst()) { stopGoal(); return false; }
-        if ((task == Task.NONE && planWait == 0 || task == Task.FOUND_COVER && foundCover.approachingPlainGap())
-                && entity.family().hearsColdCry()) {
-            stopGoal(); return false;
-        }
+        if (task == Task.FOUND_COVER && foundCover.approachingPlainGap() && entity.family().hearsColdCry()) { stopGoal(); return false; }
         // A hurt kin it can see is comforted before the ordinary trip home or bed claim; the comfort goal owns the choice and the session.
         if ((task == Task.HOME || task == Task.CLAIM_BED) && yieldsToComfort()) { stopGoal(); return false; }
-        if (task != Task.NONE) return true;
-        if (stallTheft.carrying() && stallTheft.resumeCarry()) { task = Task.STALL; return true; }
-        if (garbage.resumeCarry()) { task = Task.GARBAGE; return true; }
-        if(drugSleep()>0){task=Task.SLEEP;resetSleep();sleepTicks=20;return true;}
-        var inside = ShelterBlock.foundInterior(level(), entity.blockPosition());
-        if (inside != null && !entity.isPassenger()) {
-            if (!foundCover.planInside(inside, !ParentCarry.awaitsCarrier(entity))) return false;
-            task = Task.FOUND_COVER;
-            return true;
-        }
-        // Own MOVE while watching the live gesture so ordinary food searches cannot step away before the answer.
-        if (entity.kindness().liveShelterOffer() != null && freeToAnswerShelter()) {
-            task = Task.SHELTER_REPLY;
-            return true;
-        }
-        if (planWait > 0) return false;
-        planWait = 20;
-        if (needsDrink() || wantsStreetRinse()) {
-            var water = home.nearestDrink(needsDrink());
-            if (water != null) { beginDrinkAt(water); return true; }
-        }
-        // Getting out of the rain is the status module's weather reaction (WeatherReaction.WeatherGoal); here only the walk back to the own nest.
-        if (!entity.isPassenger() && rainOutside() && !covered(entity.blockPosition()) && nutrition >= 30 && !entity.settlement().underway()
-                && !ParentCarry.awaitsCarrier(entity) && !yieldsToComfort()) {
-            targetBlock = homeStand();
-            if (targetBlock != null && isNestOverflow(targetBlock)) {
-                var spot = findOverflowSpot(FamilyNest.care(entity), true);
-                if (spot != null) { overflowSpot = spot; task = Task.HOME; pursuitTicks = 0; return true; }
-                targetBlock = null;
-            } else if (targetBlock != null && covered(targetBlock) && mayReturnToBed(targetBlock)) {
-                task = Task.HOME; pursuitTicks = 0; return true;
-            }
-        }
-        // A full bowel must not be starved by a permanently stocked food bowl.
-        if (toiletPressure() >= 70 && planToilet()) return true;
-        // Executable urgent needs above still interrupt a stocked nest, shelter or egg-care routine.
-        switch (homeProvider().beforeFood(this)) {
-            case TEMPERATURE -> { task = Task.TEMPERATURE; return true; }
-            case ROUTINE -> { return false; }
-            case CONTINUE -> { }
-        }
-        boolean penned = penned();
-        if (!penned && canEat() && entity.wintering().stockedHome() != null) {
-            if (temperature.unsafeSleep() && temperature.plan()) { task = Task.TEMPERATURE; return true; }
-            // Activate pending care before this new food route could monopolize the higher-priority life goal.
-            if (!temperature.unsafeSleep() && !hasUrgentNeed() && entity.family().canUse()) return false;
-            if (entity.wintering().planMeal()) { task = Task.WINTER_FOOD; pursuitTicks = 0; winterNeedCheckAt = 20; return true; }
-        }
-        if (!penned && maySeekFood()) {
-            boolean canCollect = EventHooks.canEntityGrief(level(), entity);
-            var offered = level().getEntitiesOfClass(ItemEntity.class, entity.getBoundingBox().inflate(TravelRange.search(entity,8)), item ->
-                    item.isAlive() && seeksFood(item.getItem()) && Senses.sees(entity, item, Cue.Need.FOOD));
-            // One pass in the species' own order (taste, then nearness): the first portion it can really walk to is the meal, and
-            // when none is, the same pass has already counted why each was passed over for the readout below.
-            boolean ignoresScraps = entity.pet().care().walk().ignoresScraps();
-            boolean mayPress = !ignoresScraps;
-            Entity glassFood = null;
-            GlassPlan glassPlan = null;
-            targetFood = null; int delayed = 0, outOfBabyRange = 0, unreachable = 0;
-            for (var item : offered.stream().sorted(Comparator.comparingInt((ItemEntity it) -> FoodTaste.rank(it.getItem()))
-                    .thenComparingDouble(entity::distanceToSqr)).toList()) {
-                if (!TravelRange.babyDestination(entity, item.blockPosition())) { outOfBabyRange++; continue; }
-                if (foodRejected(item)) { unreachable++; continue; }
-                if (canCollect && canApproachFood(item)) {
-                    targetFood = item;
-                    break;
-                }
-                if (mayPress && glassFood == null) {
-                    glassPlan = foodWindowStand(item);
-                    if (glassPlan != null && !reachable(item.blockPosition(), false)) glassFood = item;
-                }
-                if (item.hasPickUpDelay()) delayed++;
-                else {
-                    unreachable++;
-                    // Seen and refused: the search goes on to other food and farther ground instead of re-asking this item every plan.
-                    // Food behind glass is not refused: the press at the window is its own real route.
-                    if (canCollect && glassFood != item) rejectedFood.reject(item.getUUID(), level().getGameTime(), entity.getX(), entity.getZ());
-                }
-            }
-            if (canCollect && targetFood == null && !offered.isEmpty()) GameplayLog.limited(entity, "meal", "food_plan_refused", 400,
-                    "loose food in reach but not planned items={} pickupDelay={} outOfBabyRange={} unreachable={} task={} nutrition={}",
-                    offered.size(), delayed, outOfBabyRange, unreachable, task, nutrition);
-            targetBlock = canCollect ? nearestCare(CareBlock.Kind.BOWL, true) : null;
-            if (canCollect && targetFood == null && targetBlock == null) refuseReachableServing();
-            if (ignoresScraps) targetFood = null;
-            if (targetFood != null || targetBlock != null) {
-                beginFood(targetFood, targetBlock);
-                return true;
-            }
-            if (mayPress && glassFood == null) {
-                double range = foodNoticeRange();
-                for (var player : level().getEntitiesOfClass(Player.class, entity.getBoundingBox().inflate(range),
-                        p -> entity.distanceToSqr(p) <= range * range && seesOfferedWindowFood(p)).stream()
-                        .sorted(Comparator.comparingDouble(entity::distanceToSqr)).toList()) {
-                    glassPlan = foodWindowStand(player);
-                    if (glassPlan != null && !reachable(player.blockPosition(), false)) { glassFood = player; break; }
-                }
-            }
-            if (glassFood != null) {
-                foodGlassTarget = glassFood;
-                foodGlassStand = glassPlan.stand();
-                foodGlassPane = glassPlan.pane();
-                foodGlassLook = !glassPlan.press();
-                foodGlassBegUntil = 0;
-                task = Task.FOOD_GLASS;
-                pursuitTicks = 0;
-                int suppressed = GameplayLog.admit(entity, "meal", "glass_food_planned", 400);
-                if (suppressed >= 0) GameplayLog.limitedEvent(entity, "meal", suppressed,
-                        "food behind glass target={} kind={} stand={} pane={} paneBase={} look={} nutrition={} boldness={} distance={}",
-                        glassFood.getUUID(), glassFood instanceof ItemEntity ? "loose" : "held", GameplayLog.at(glassPlan.stand()),
-                        glassPlan.pane().toShortString(), glassPlan.pane().getY() - Mth.floor(glassPlan.stand().y), foodGlassLook,
-                        nutrition, personality.boldness(), entity.distanceTo(glassFood));
-                return true;
-            }
-        }
-        if (toiletPressure() < 70 && planToilet()) return true;
-        if (!penned && nutrition < 30 && canEat() && level().getGameTime() >= cropSearchAfter
-                && Grazing.streetForager(entity) && EventHooks.canEntityGrief(level(), entity)) {
-            cropSearchAfter = level().getGameTime() + 80;
-            targetBlock = Grazing.nearbyCrop(entity);
-            if (targetBlock != null) { task = Task.CROP; cropLook = pursuitTicks = 0; return true; }
-        }
-        if (entity.family().followsShelterLead()) return false;
-        if (!penned) {
-            boolean freeToShelter = !ParentCarry.awaitsCarrier(entity);
-            boolean rainFirst = freeToShelter && foundCover.seekingStreetRoof();
-            if (rainFirst && foundCover.plan()) { task = Task.FOUND_COVER; return true; }
-            if (!entity.forageTrip().provisioningFirst() && stallTheft.plan()) { task = Task.STALL; return true; }
-            if (!entity.forageTrip().provisioningFirst() && denRaid.plan()) { task = Task.RAID; return true; }
-            if (EventHooks.canEntityGrief(level(), entity) && garbage.plan()) { task = Task.GARBAGE; return true; }
-            if (freeToShelter && !rainFirst && foundCover.plan()) { task = Task.FOUND_COVER; return true; }
-        }
-        if (temperature.plan()) { task = Task.TEMPERATURE; return true; }
-        if (planFoodBeg()) return true;
-        boolean wantsRest = wantsOrdinarySleep();
-        if (planBedClaim(penned, wantsRest)) return true;
-        if (!entity.isPassenger() && entity.outing().restsHere() && homeProvider().ordinaryRestAllowed(this)) {
-            var here = entity.blockPosition();
-            if (!dryStand(here) || !SurfaceApproach.supportedGround(entity, entity.position()) || level().isRainingAt(here)) return false;
-            targetBlock = null;
-            task = Task.SLEEP;
-            resetSleep();
-            outingRest = true;
-            GameplayLog.event(entity, "pet", "outing rest begin energy={} band={}", energy, entity.outing().restBand());
-            return true;
-        }
-        // An uncovered body already too cold or hot to sleep does not lie down: the environment would wake it twenty ticks
-        // later, so it stays up and shivers unless a paper cover lets a baby sleep through the cold.
-        // A passenger riding a boat or carrier has no ground footing to walk to a land bed; carrier rest handles its sleep.
-        if (!entity.isPassenger() && wantsRest && homeProvider().ordinaryRestAllowed(this)
-                && (!temperature.unsafeSleep() || coldPaperSleepAllowed())) {
-            // On a migration there is no burrow to walk back to: rest on dry ground where it stands, then walk on.
-            if (entity.settlement().underway()) {
-                if (dryStand(entity.blockPosition()) && restable(entity.blockPosition())) { task = Task.SLEEP; resetSleep(); return true; }
-                return false;
-            }
-            // A slave kept in the waste pit has no bed to go to: it sleeps where it is once it cannot go on (energy 10 or less).
-            targetBlock = penned || ParentCarry.awaitsCarrier(entity) ? null : homeStand();
-            if (targetBlock != null && entity.family().prepareHomeCarry()) return false;
-            boolean overflow = targetBlock != null && isNestOverflow(targetBlock);
-            if (overflow) {
-                var overflowNest = FamilyNest.care(entity);
-                if (FamilyNest.onOverflowSpot(entity, overflowNest) && !level().isRainingAt(entity.blockPosition())
-                        && quietSite(entity.blockPosition())) {
-                    SurfaceApproach.halt(entity);
-                    SurfaceApproach.face(entity, SurfaceApproach.yaw(entity.position(), overflowNest.centre()));
-                    GameplayLog.event(entity, "home", "nest overflow sleep nest={} at={} reason=no_space_tonight",
-                            overflowNest.getBlockPos(), GameplayLog.at(entity.position()));
-                    targetBlock = null; overflowSpot = null; task = Task.SLEEP; resetSleep(); return true;
-                }
-                if (yieldsToComfort()) { stopGoal(); return false; }
-                var spot = findOverflowSpot(overflowNest, false);
-                if (spot != null) { overflowSpot = spot; task = Task.HOME; pursuitTicks = 0; return true; }
-            }
-            var nestOccupancy = targetBlock == null ? null : FamilyNest.bedOccupancy(entity, targetBlock);
-            boolean shared = nestOccupancy != null && FamilyNest.shared(entity,targetBlock);
-            boolean atPlace = shared && nestOccupancy == Occupancy.INSIDE_SUPPORTED && FamilyNest.atPlace(entity,targetBlock);
-            boolean dependentAtHome = entity.childhood().shouldStayWithParents() && nestOccupancy == Occupancy.INSIDE_SUPPORTED && (!shared || atPlace);
-            boolean bedRefused = targetBlock != null && (overflow || !mayReturnToBed(targetBlock)) && !dependentAtHome;
-            if (bedRefused) targetBlock = null;
-            if (targetBlock != null && !dependentAtHome && ( (shared ? !atPlace : entity.distanceToSqr(Vec3.atBottomCenterOf(targetBlock)) > .16) || !restable(entity.blockPosition())
-                    || nestOccupancy != null && nestOccupancy != Occupancy.INSIDE_SUPPORTED)) {
-                if (spentHunterHere(entity.blockPosition())) targetBlock = null;
-                else if (yieldsToComfort()) { stopGoal(); return false; }
-                else { task = Task.HOME; pursuitTicks = 0; return true; }
-            }
-            // A slave in the open pit, or shop stock kept without a bed (the oni shop's pens), curls up where it stands at rest
-            // time: dry ground is all it has.
-            boolean penSleep = (penned || targetBlock == null && entity.status().identity() == Identity.STOCK)
-                    && dryStand(entity.blockPosition()) && !level().isRainingAt(entity.blockPosition());
-            boolean restShort = bedRefused && (!shared || nestOccupancy == Occupancy.OUTSIDE)
-                    && SurfaceApproach.supportedGround(entity, entity.position()) && !level().isRainingAt(entity.blockPosition());
-            if (targetBlock != null && !dependentAtHome && settleIntoBed()) return false;
-            boolean shelteredPerch = homeProvider() == HomeProvider.PREDATOR && targetBlock == null && canFatigueRest();
-            if (!quietSite(entity.blockPosition())) return false;
-            // A hungry hunter too spent to pounce lies down on dry open ground, no roof or home needed (PredatorLife#spent).
-            boolean spentHunter = spentHunterHere(entity.blockPosition());
-            if (targetBlock != null || energy <= 10 || penSleep || restShort || spentHunter || (shelteredPerch || entity.family().needsMash() && entity.childhood().landed())
-                    && dryStand(entity.blockPosition()) && restable(entity.blockPosition())) { task = Task.SLEEP; resetSleep(); return true; }
-        }
-        return false;
+        return true;
     }
+
+    /** The winter meal yields to a thirst, a full bowel or a cold that can really be answered. */
+    private boolean winterMealYields() { return planWinterPriority(); }
 
     /** Whether the life sleep would accept this spot now (and stay asleep here), so another goal that holds it up (a prowl) lets go. */
     public boolean wantsRest() {
@@ -1644,10 +1832,12 @@ public final class YukkuriLife {
      * goal decides on the next planning tick (it owns the roll and the session). An urgent need never yields.
      */
     private boolean yieldsToComfort() {
-        if (hasUrgentNeed() || !entity.woundComfort().kinToComfort()) return false;
+        if (!comfortDue()) return false;
         entity.woundComfort().noticeNow();
         return true;
     }
+    /** A hurt kin in sight would be comforted first; an urgent need of its own never yields. Reads only. */
+    private boolean comfortDue() { return !hasUrgentNeed() && entity.woundComfort().kinToComfort(); }
 
     private boolean planBedClaim(boolean penned, boolean wantsRest) {
         if (penned || entity.isPassenger() || entity.settlement().underway() || hasUrgentNeed() || entity.social().canContinue()) return false;
@@ -1873,6 +2063,10 @@ public final class YukkuriLife {
                 else if (!entity.family().stemFoodUrgent() && restWait == 0 && (energy <= restThreshold() || restTime()) && temperature.beginSleepAtRefuge()) {
                     task = Task.SLEEP; resetSleep(); targetBlock = null;
                 }
+            }
+            case NAP -> {
+                tickFatigueRest();
+                if (!fatigueActive() && task == Task.NAP) task = Task.NONE;
             }
             case DRINK -> tickDrink();
             case FOOD -> seekFood();
@@ -2624,8 +2818,7 @@ public final class YukkuriLife {
             int fear = personality.fear(player.getUUID());
             if (fear >= HungryBeg.maxFear(nutrition, personality.boldness())) continue;
             boolean holdingFood = seeksOfferedFood(player);
-            if (!hungryBegMemory.allows(player.getUUID(), now, nutrition, holdingFood)) continue;
-            if (holdingFood && !entity.social().begs().allows(now, nutrition, FoodNoticeGoal.key(player))) continue;
+            if (!entity.social().begs().allows(now, nutrition, FoodNoticeGoal.key(player))) continue;
             double engage = HungryBeg.engageRange(nutrition, personality.boldness(), personality.attachment(), holdingFood);
             double distSq = entity.distanceToSqr(player);
             if (distSq > engage * engage || distSq >= bestDistSq) continue;
@@ -2825,8 +3018,7 @@ public final class YukkuriLife {
         if (task != Task.FOOD_BEG) return;
         if (gaveUp && begPlayer != null) {
             long now = level().getGameTime();
-            hungryBegMemory.ended(begPlayer, now, nutrition, begSawFood);
-            if (begSawFood) entity.social().begs().ended(now, nutrition, begPlayer.getLeastSignificantBits());
+            entity.social().begs().ended(now, nutrition, begPlayer.getLeastSignificantBits());
         }
         GameplayLog.event(entity, "forage", "hungry beg ended player={} stance={} gaveUp={} nutrition={}",
                 begPlayer, begStance, gaveUp, nutrition);
@@ -2952,14 +3144,14 @@ public final class YukkuriLife {
                 int wait=nutrition<FoodOrder.STARVING_BELOW?0:queueBudget;
                 // Only a portion too small for everyone is contested. Two fed-enough adults stage a contest at it (the verdict lands in
                 // foodVerdict); a starving body never stands to contest and takes it, and a pair that cannot stage one (a child, a pair
-                // that contested a moment ago) keeps the order: a hungrier rival (25 or more) goes first, close ones split by id, and the
+                // that contested a moment ago) keeps the order: the one that looks hungrier goes first, equal looks split by id, and the
                 // one behind spends its waiting budget (20..220 ticks, self-control) and then goes, so it never waits for good.
                 boolean scarce = targetFood.getItem().getCount() <= rivals.size();
                 if (scarce && nutrition >= FoodOrder.STARVING_BELOW && rivals.stream().anyMatch(rival -> rival.life().contestsFood()
-                        && rival.life().nutrition() >= FoodOrder.STARVING_BELOW
                         && entity.groupInteraction().contest(rival, ContestPrizes.food(targetFood)))) return;
+                boolean looksHungry = looksHungry();
                 boolean behindRival = scarce && rivals.stream().anyMatch(rival ->
-                        rival.life().contestsFood() && FoodOrder.yieldsTo(nutrition, entity.getUUID(), rival.life().nutrition(), rival.getUUID()));
+                        rival.life().contestsFood() && FoodOrder.yieldsTo(looksHungry, entity.getUUID(), rival.life().looksHungry(), rival.getUUID()));
                 if (behindRival && queueTicks++ < wait) {
                     pursuitTicks--; entity.getNavigation().stop();
                     if (queueTicks == 1) {
@@ -3124,6 +3316,7 @@ public final class YukkuriLife {
         if(task==Task.SLEEP&&sleepTicks>=20)GameplayLog.limited(entity,"sleep","stop",200,
                 "stopped source=life ticks={} energy={} nutrition={} panic={} water={} rain={}", () -> new Object[]{
                     sleepTicks,energy,nutrition,entity.isPanicking(),entity.isInWaterOrBubble(),level().isRainingAt(entity.blockPosition())});
+        if (task == Task.NAP) stopFatigueRest();
         temperature.stop();
         foundCover.stop();
         garbage.stop();
