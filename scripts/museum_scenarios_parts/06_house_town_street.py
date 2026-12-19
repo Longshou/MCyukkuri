@@ -3376,7 +3376,7 @@ def _ask_repeat_check(window, trace):
     for m in re.finditer(r'\[choreo\][^\n]*uuid=(\S+) t=(\d+) [^\n]*beat=(ask_\w+) face=(\S+) line=(\S+)', window):
         beats.setdefault(m[1], []).append((int(m[2]), m[3], m[4], m[5]))
     expected = {
-        'fond': (_ar_fond, [('PLAIN', False, 'greet', 'happy', 'mood_good'), ('PLAIN', False, 'greet', 'happy', 'mood_good'),
+        'fond': (_ar_fond, [('PLAIN', False, 'greet', 'open_smile', 'mood_good'), ('PLAIN', False, 'greet', 'open_smile', 'mood_good'),
                             ('WORRY', False, 'sway', 'thinking', 'ask_repeat_worry'), ('WORRY', True, 'sway', 'teary_smile', 'ask_repeat_worry')]),
         'fear': (_ar_fear, [('PLAIN', False, 'look_around', 'neutral', 'mood_ok'), ('PLAIN', False, 'look_around', 'neutral', 'mood_ok'),
                             ('FEAR', False, 'shy', 'teary_frown', 'ask_repeat_fear'), ('FEAR', True, 'tremble', 'afraid', 'ask_repeat_fear')]),
