@@ -166,6 +166,9 @@ public final class YukkuriLife {
     private static final int SLEEP_TICKS = 620;
     private final LifeMeal meal = new LifeMeal(this);
     private final LifeHome home = new LifeHome(this);
+    private static final int SEAT_STALL_TICKS = 40;
+    private Vec3 seatStepAt, seatStallAt;
+    private int seatStepFrom, seatStepSeen;
     private int homeWait, planWait, restWait = 200, sleepTicks, toiletTicks;
     /** Project design: the {@link #sleepTicks} at which the wake clip has run out and the body gets up; 0 while the sleep is still asleep. */
     private int wakeAt;
@@ -1724,7 +1727,7 @@ public final class YukkuriLife {
         var nestOccupancy = targetBlock == null ? null : FamilyNest.bedOccupancy(entity, targetBlock);
         boolean shared = nestOccupancy != null && FamilyNest.shared(entity,targetBlock);
         boolean atPlace = shared && nestOccupancy == Occupancy.INSIDE_SUPPORTED && FamilyNest.atPlace(entity,targetBlock);
-        boolean dependentAtHome = entity.childhood().shouldStayWithParents() && nestOccupancy == Occupancy.INSIDE_SUPPORTED && (!shared || atPlace);
+        boolean dependentAtHome = entity.childhood().shouldStayWithParents() && nestOccupancy == Occupancy.INSIDE_SUPPORTED && (!shared || atPlace || seatWalkRefused(targetBlock));
         boolean bedRefused = targetBlock != null && (overflow || !mayReturnToBed(targetBlock)) && !dependentAtHome;
         if (bedRefused) targetBlock = null;
         if (targetBlock != null && !dependentAtHome && ( (shared ? !atPlace : entity.distanceToSqr(Vec3.atBottomCenterOf(targetBlock)) > .16) || !restable(entity.blockPosition())
@@ -2154,6 +2157,7 @@ public final class YukkuriLife {
                     stopGoal(); homeWait = 0; return;
                 }
                 if(shared && inside && !settled && entity.getNavigation() instanceof YukkuriGroundNavigation ground) {
+                    watchSeatStep();
                     ground.step(bedCentre,1); return;
                 }
                 if (!restingHere && !settled
@@ -3337,9 +3341,22 @@ public final class YukkuriLife {
     /** A dependent of a shared bed whose walk to its own seat its navigation has given up while the body that held the way in stays
      *  there ({@link YukkuriGroundNavigation#refuses}): HOME lets it rest where it stands and SLEEP keeps it there, until that body moves. */
     private boolean seatWalkRefused(BlockPos bed) {
+        if (seatStallAt != null && entity.position().distanceToSqr(seatStallAt) > .36) seatStallAt = null;
         var seat = FamilyNest.restPosition(entity, bed);
         return seat != null && entity.childhood().shouldStayWithParents()
-                && entity.getNavigation() instanceof YukkuriGroundNavigation walker && walker.refuses(seat);
+                && (seatStallAt != null || entity.getNavigation() instanceof YukkuriGroundNavigation walker && walker.refuses(seat));
+    }
+    /** The straight step to the seat in a shared bed has no route to give up: when a nest-mate stands on the seat or in the way and
+     *  the body has not left a quarter block in {@link #SEAT_STALL_TICKS}, the walk counts as given up and it rests where it stands
+     *  (until it is moved off that spot). */
+    private void watchSeatStep() {
+        int now = entity.tickCount;
+        if (seatStepAt == null || now - seatStepSeen > 5 || entity.position().distanceToSqr(seatStepAt) > .0625) { seatStepAt = entity.position(); seatStepFrom = now; }
+        seatStepSeen = now;
+        if (now - seatStepFrom >= SEAT_STALL_TICKS) {
+            seatStallAt = entity.position(); seatStepAt = null;
+            GameplayLog.event(entity, "home", "seat walk given up reason=no_progress at={}", GameplayLog.at(entity.position()));
+        }
     }
     // ==== home and paths ====
     public void stopGoal() {
