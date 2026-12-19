@@ -376,7 +376,8 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
         if (due != null) countOffer(out, due, Tier.ORDINARY);
         // About to set out (or setting out): the gap her count would find is urgent, so the departure gives way to it and the hat does not
         // go down short.
-        boolean departing = due == null && !saving && !birth && !nursery && steadyFooting() && runner != null && runner.intent() instanceof SetOut;
+        boolean departing = due == null && !saving && !birth && !nursery && steadyFooting() && runner != null
+                && runner.intent() instanceof SetOut leaving && leaving.awaitingCount();
         if (!aboard) {
             // labour's shore requirement is urgent unless saving a drowning child: it comes before every ordinary want, a committed departure included
             if (birth && hat != null && !Ashore.landed(body, hat)) out.add(Desire.of(DOMAIN, "come_ashore", floor(birthWant),
@@ -430,14 +431,11 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
                             () -> List.of(cellOrZero(AquaticLife.hat(body)), riderId), () -> "aboard child=" + riderId, () -> Ashore.come(body)).on(riderId));
                 }
             }
-            if (due == null && !saving && !birth && !nursery && steadyFooting() && usable && boardable && (floor(setOut) > 0 || departing)) {
+            if (departing) {
                 var gap = headcount.departure();
-                if (gap != null) {
-                    countOffer(out, gap, Tier.URGENT);
-                    departing = true;
-                }
+                if (gap != null) countOffer(out, gap, Tier.URGENT);
             }
-            if (usable && boardable && !(departing && headcount.departureDue())) out.add(Desire.of(DOMAIN, "set_out", floor(setOut), world, this::liveSetOutWorld, () -> String.format(Locale.ROOT,
+            if (usable && boardable && !departing) out.add(Desire.of(DOMAIN, "set_out", floor(setOut), world, this::liveSetOutWorld, () -> String.format(Locale.ROOT,
                     "pull=%.0f hunger=%.0f land_food=%b weather=%.0f breed=%.0f tired=%.0f stick=%b stick_near=%b dusk=%b rain=%b young=%d asleep=%b no_room=%b searching=%b nursery=%b overladen=%b",
                     pull, hunger, landFood, weather, breed, tired, stick, nearStick, dusk, rain, young.size(), asleep, noRoom, searching, nursery, overladen),
                     () -> new SetOut(body, this::leftAshore)));

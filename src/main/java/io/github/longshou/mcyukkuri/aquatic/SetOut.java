@@ -102,6 +102,8 @@ final class SetOut implements Intent, FamilyRendezvous {
     private final Consumer<Map<UUID, String>> left;
     /** The gather call is over. */
     private boolean gatherDone;
+    /** She reached the point of her count (gathered at the bank, or aboard) and holds still for a gap in it. */
+    private boolean awaitingCount;
     /** End of the one bounded wait for a young getting ready to convoy, or zero before she first sees one. */
     private long convoyUntil;
 
@@ -132,6 +134,9 @@ final class SetOut implements Intent, FamilyRendezvous {
         var edge = Waters.beside(hat, child);
         return edge == null ? null : Waters.boardingStand(edge, child);
     }
+
+    /** Her departure waits for the body to deal with a gap in her count ({@code count_young}). */
+    boolean awaitingCount() { return awaitingCount && owner.family().headcount().departureDue(); }
 
     @Override public boolean satisfied() {
         var hat = AquaticLife.hat(owner);
@@ -261,7 +266,8 @@ final class SetOut implements Intent, FamilyRendezvous {
         var headcount = owner.family().headcount();
         headcount.look();
         headcount.meet();
-        if (headcount.departureDue()) return List.of(() -> new Step.Wait(() -> !headcount.departureDue(), 40, null));
+        awaitingCount = headcount.departureDue();
+        if (awaitingCount) return List.of(() -> new Step.Wait(() -> !headcount.departureDue(), 40, null));
         if (AquaticLife.ashore(owner)) {
             for (var child : headcount.perceivedNow()) {
                 if (!headcount.stayingHere(child.getUUID()) && stayForFerry(child, headcount))
