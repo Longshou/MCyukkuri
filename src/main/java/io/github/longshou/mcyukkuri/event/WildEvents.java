@@ -68,7 +68,12 @@ public final class WildEvents {
     /** Admission does not depend on footing; HomeClaim waits for landing before choosing actions. */
     static boolean availableForHome(YukkuriEntity e) {
         return e.level() instanceof ServerLevel level && availableBody(e)
-                && EventReservations.owners(level.getServer(),e.getUUID()).isEmpty();
+                && !engaged(level.getServer(),e.getUUID());
+    }
+    /** True while the member is in an active home claim or wild scene: one physical interaction per actor, read from the active records. */
+    static boolean engaged(net.minecraft.server.MinecraftServer server, UUID member) {
+        var world = server.overworld();
+        return HomeClaimData.get(world).holds(member) || WildEventData.get(world).forMember(member) != null;
     }
     static boolean optionalPerformance(Kind kind, String card) {
         return switch (kind) {

@@ -71,11 +71,11 @@ public final class HomeClaimData extends SavedData {
         return forMember(member,claim -> true);
     }
     public Claim forMember(UUID member, Predicate<Claim> purpose) {
-        for (var token : EventReservations.owners(server, member)) if (token.source() == EventReservations.Source.HOME) {
-            var claim = claims.get(token.id()); if (claim != null && claim.active() && purpose.test(claim)) return claim;
-        }
+        for (var claim : claims.values()) if (claim.active() && claim.members.contains(member) && purpose.test(claim)) return claim;
         return null;
     }
+    /** True while an active claim names the member: membership is read from the claims themselves, never from a second index. */
+    public boolean holds(UUID member) { return forMember(member) != null; }
     public List<Claim> all() { return List.copyOf(claims.values()); }
     public List<Claim> active() { return claims.values().stream().filter(Claim::active).toList(); }
     private static long legacyRegion(GlobalPos site) {
@@ -85,17 +85,15 @@ public final class HomeClaimData extends SavedData {
     public boolean cooling(UUID member, long now) { return cooldowns.active(member,now); }
     public Claim start(List<UUID> members, GlobalPos site, UUID player, boolean occupation) {
         if (members.isEmpty() || members.size()>6 || new HashSet<>(members).size()!=members.size()
-                || !EventReservations.free(server,members)
+                || members.stream().anyMatch(id -> WildEvents.engaged(server,id))
                 || occupation&&active().stream().anyMatch(c -> c.site.dimension().equals(site.dimension())&&c.site.pos().distSqr(site.pos())<9)) return null;
         Claim claim=new Claim(ModRandom.identity(ModRandom.world(server.getLevel(site.dimension()))),members,site); claim.player=player;
         claim.occupation=occupation;
-        if (!EventReservations.acquire(server,members,new EventReservations.Token(EventReservations.Source.HOME,claim.id))) return null;
         claims.put(claim.id,claim); setDirty(); log(claim,"started"); return claim;
     }
     /** Releases the members; ended records stay as the event log. */
     public void end(Claim claim, String result, long now, long memberCooldown, long regionCooldown) {
         if (!claim.active() || claims.get(claim.id) != claim) return;
-        EventReservations.release(server,claim.members,new EventReservations.Token(EventReservations.Source.HOME,claim.id));
         claim.stage(Stage.ENDED); if (!result.isEmpty() || claim.result.isEmpty()) claim.result=result;
         for (UUID id:claim.members) { cooldowns.put(id,DeadlineMap.after(now,memberCooldown)); }
         regions.extend(RegionKey.cell(claim.site,64),DeadlineMap.after(now,regionCooldown));

@@ -69,16 +69,14 @@ public final class WildEventData extends SavedData {
     }
     /** Select by purpose before choosing among conflicting legacy owners. */
     public Scene forMember(UUID id, Predicate<Scene> purpose) {
-        for (var token : EventReservations.owners(server,id)) if (token.source()==EventReservations.Source.WILD) {
-            var scene=scenes.get(token.id()); if(scene!=null && scene.active() && purpose.test(scene)) return scene;
-        }
+        for (var scene : scenes.values()) if (scene.active() && scene.members.contains(id) && purpose.test(scene)) return scene;
         return null;
     }
     public Scene controlling(UUID id) { return forMember(id); }
     public List<Scene> scenes() { return List.copyOf(scenes.values()); }
-    public boolean membersFree(List<UUID> members) { return EventReservations.free(server,members); }
+    public boolean membersFree(List<UUID> members) { return members.stream().noneMatch(id -> WildEvents.engaged(server,id)); }
     /** True when no event scene or home claim holds the member; a live badge opportunity may then start. */
-    public boolean opportunitySlot(UUID member) { return EventReservations.owners(server, member).isEmpty(); }
+    public boolean opportunitySlot(UUID member) { return !WildEvents.engaged(server, member); }
     public boolean canStart(GlobalPos origin, List<UUID> members, long now) {
         if (members.isEmpty() || members.size()>6 || new HashSet<>(members).size()!=members.size()) return false;
         if (!membersFree(members)) return false;
@@ -92,7 +90,7 @@ public final class WildEventData extends SavedData {
     public Scene start(Kind kind, String card, GlobalPos origin, List<UUID> members, UUID player, long now) {
         return start(kind,card,origin,members,player,now,() -> true);
     }
-    /** {@code prepare} runs before the scene is committed; a null or false result releases the reservation. */
+    /** {@code prepare} runs before the scene is committed; a null or false result starts nothing. */
     public Scene start(Kind kind, String card, GlobalPos origin, List<UUID> members, UUID player, long now,
                        BooleanSupplier prepare) {
         if (!canStart(origin, members, now)) return null;
@@ -100,16 +98,9 @@ public final class WildEventData extends SavedData {
         if (WildEvents.optionalPerformance(kind, card) && members.stream().anyMatch(id ->
                 level.getEntity(id) instanceof YukkuriEntity pet && !pet.outing().permitsPerformance(true))) return null;
         Scene scene=new Scene(ModRandom.identity(ModRandom.world(level)),kind,card,origin,members); scene.player=player;
-        var token=new EventReservations.Token(EventReservations.Source.WILD,scene.id);
-        if (!EventReservations.acquire(server,members,token)) return null;
-        boolean committed=false;
-        try {
-            if (!prepare.getAsBoolean()) return null;
-            scenes.put(scene.id,scene); committed=true; setDirty();
-            log(scene, "started", "admitted"); return scene;
-        } finally {
-            if (!committed) EventReservations.release(server,members,token);
-        }
+        if (!prepare.getAsBoolean()) return null;
+        scenes.put(scene.id,scene); setDirty();
+        log(scene, "started", "admitted"); return scene;
     }
     public void phase(Scene scene, Phase phase) {
         Phase previous = scene.phase;
@@ -127,7 +118,6 @@ public final class WildEventData extends SavedData {
     /** Badge arcs hold their participants out of new scenes for as long as the arc kind asks (pet/social/BadgeArcs.cooldown). */
     public void finish(Scene scene, Phase phase, String result, long now, int cooldownTicks) {
         if (!scene.active() || scenes.get(scene.id)!=scene) return;
-        EventReservations.release(server,scene.members,new EventReservations.Token(EventReservations.Source.WILD,scene.id));
         phase(scene,phase); scene.result=result;
         log(scene, "ended", result);
         if (cooldownTicks > 0) {
