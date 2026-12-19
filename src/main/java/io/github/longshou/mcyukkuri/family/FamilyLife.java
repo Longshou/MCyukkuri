@@ -122,6 +122,12 @@ public final class FamilyLife {
     public record Leash(BlockPos anchor, int near, int far) {}
 
     public boolean watchingHome() { return task == Task.WATCH_HOME; }
+    /** A feed errand still looking for food holds nothing in the mouth: it is cheap to give up for a stronger errand. */
+    public boolean searchingFood() { return task == Task.FEED_CHILD && feeding.carrying().isEmpty(); }
+    /** The held errand's strength now: a feed that has found no food yet weighs less than one with the meal in hand. */
+    public Desire heldDesire(Desire held) {
+        return searchingFood() ? familyOffer(held.intentId(), 45, "feed_search") : held;
+    }
     private final YukkuriEntity entity;
     private Stage stage=Stage.ADULT;
     private long maturity=GrowthTiming.ADULT_START, age=maturity+1, nourishment=maturity,
@@ -1708,12 +1714,6 @@ public final class FamilyLife {
         if(target!=null&&!declined&&!allowCourt(target)){target=null;return false;}
         if(target!=null) { beginCourt(declined,releasedGoal);return true; }
         return false;
-    }
-    /** Ordinary-life goals yield to the same candidate the family goal would take. */
-    public boolean glassSearchDue() {
-        if(task!=Task.NONE||!freeForFamily()||entity.life().isSleeping()||entity.forageTrip().outing())return false;
-        var candidate=childSearchCandidate();
-        return candidate!=null&&candidate.glassVigil();
     }
     /** An urgent need puts family aside, except a dependent young's hunger: that keeps it with its parents, who feed it or find food with it. */
     private boolean urgentNeed(){

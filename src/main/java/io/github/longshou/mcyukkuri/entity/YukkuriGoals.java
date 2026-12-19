@@ -304,9 +304,8 @@ final class YukkuriGoals {
     }
 
     private boolean basicFree(boolean continuing) {
-        // The family goal takes WATCH only after finding a usable station.
-        return !owner.family().glassSearchDue() && (continuing || !owner.duty().claimed()
-                && !owner.family().stockedChildMealDue());
+        // A claimed duty (the family's WATCH included) holds the body; the family errands compete as offers, not as a veto.
+        return continuing || !owner.duty().claimed();
     }
 
     private abstract class LandExecutor extends DriveGoal {
@@ -749,7 +748,7 @@ final class YukkuriGoals {
             // chooser's hysteresis toward switching away mid-carry. stillValid() (canContinue()) still ends the task the
             // same tick it genuinely should, through the gate's own continuation check.
             var held = owner.drive().held();
-            if (held != null && held.executor() == this) return List.of(held.desire());
+            if (held != null && held.executor() == this) return List.of(owner.family().heldDesire(held.desire()));
             return owner.family().offers();
         }
         @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) { return owner.family().begin(offer.desire()); }
@@ -765,7 +764,7 @@ final class YukkuriGoals {
         @Override protected boolean interruptible() {
             if (owner.family().attending()) return BehaviorContinuity.emergency(owner) || owner.family().prioritizesBirth();
             return BehaviorContinuity.emergency(owner) || owner.family().carry().setDownDue()
-                    || owner.family().watchingHome() || owner.family().yieldsToComfort();
+                    || owner.family().watchingHome() || owner.family().searchingFood() || owner.family().yieldsToComfort();
         }
         @Override public Commitment commitment() { return interruptible() ? Commitment.NONE : Commitment.HARD; }
         @Override public Step advance() { owner.family().tickGoal(); return Step.RUNNING; }
