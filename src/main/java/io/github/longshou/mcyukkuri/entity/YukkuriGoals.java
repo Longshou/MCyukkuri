@@ -273,11 +273,11 @@ final class YukkuriGoals {
         executor(4, new KindnessGoal());
         goalSelector.addGoal(4, landGoal(owner.outing(), false));
         // Play outranks daily SING/EXERCISE while a wanted facility is reachable; PetOuting (4) still outranks play for picnic and recall.
-        goalSelector.addGoal(5, basicBinding(PresentationGoals.PLAY, new PlaygroundGoal()));
+        executor(5, presentationGoals.bind(PresentationGoals.PLAY, new PlaygroundGoal()));
         executor(5, presentationGoals.bind(PresentationGoals.DAILY, new DailyGoal()));
         executor(6, presentationGoals.bind(PresentationGoals.SOCIAL, new PeerGoal()));
         goalSelector.addGoal(6, basicBinding(PresentationGoals.SOCIAL, new SocialGoal()));
-        goalSelector.addGoal(5, basicBinding(PresentationGoals.GROUP, new GroupGoal()));
+        executor(5, presentationGoals.bind(PresentationGoals.GROUP, new GroupGoal()));
         goalSelector.addGoal(6, landBinding(PresentationGoals.KEEPSAKE, new KeepsakeGoal()));
         owner.createWintering();
         goalSelector.addGoal(7, basicBinding(PresentationGoals.WINTERING, owner.wintering()));
@@ -527,15 +527,17 @@ final class YukkuriGoals {
         @Override public void tick() { owner.settlement().tickGoal(); }
         @Override public void stop() { owner.settlement().stop(); }
     }
-    private final class PlaygroundGoal extends Goal {
-        @Override public boolean isInterruptable() { return BehaviorContinuity.emergency(owner) || owner.pet().conscience().catchPending() || owner.pet().conscience().confessionUrgent() || !(owner.playLife().active() || owner.playLife().waiting()); }
-        PlaygroundGoal(){setFlags(EnumSet.of(Flag.MOVE,Flag.LOOK,Flag.JUMP));}
-        @Override public boolean canUse(){return !owner.agitation().hunting() && !owner.mind().feeling().subdued()
-                && owner.playLife().canUse();}
-        @Override public boolean canContinueToUse(){return owner.playLife().canContinue();}
-        @Override public boolean requiresUpdateEveryTick(){return true;}
-        @Override public void tick(){owner.playLife().tickGoal();}
-        @Override public void stop(){owner.playLife().stop();}
+    private final class PlaygroundGoal extends LandExecutor {
+        PlaygroundGoal() { super(Flag.MOVE, Flag.LOOK, Flag.JUMP); }
+        @Override protected List<Desire> wants() { return owner.playLife().offers(); }
+        @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) { return owner.playLife().beginOffer(offer.desire()); }
+        @Override public boolean stillValid() { return owner.playLife().canContinue(); }
+        @Override public Commitment commitment() { return owner.playLife().commitment(); }
+        @Override protected boolean interruptible() {
+            return BehaviorContinuity.emergency(owner) || owner.pet().conscience().catchPending() || owner.pet().conscience().confessionUrgent();
+        }
+        @Override public Step advance() { return owner.playLife().advance(); }
+        @Override public void end(String reason) { owner.playLife().stop(); }
     }
     private final class KeepsakeGoal extends Goal {
         @Override public boolean isInterruptable() { return BehaviorContinuity.emergency(owner) || owner.pet().conscience().catchPending()
@@ -547,14 +549,20 @@ final class YukkuriGoals {
         @Override public void tick() { owner.keepsake().tickGoal(); }
         @Override public void stop() { owner.keepsake().stop(); }
     }
-    private final class GroupGoal extends Goal {
-        @Override public boolean isInterruptable() { return BehaviorContinuity.emergency(owner) || owner.pet().conscience().catchPending() || owner.pet().conscience().confessionUrgent() || !(owner.groupInteraction().active()); }
-        GroupGoal(){setFlags(EnumSet.of(Flag.MOVE,Flag.LOOK));}
-        @Override public boolean canUse(){return !owner.agitation().hunting() && !owner.mind().feeling().subdued() && owner.groupInteraction().canUse();}
-        @Override public boolean canContinueToUse(){return owner.groupInteraction().canContinueToUse();}
-        @Override public boolean requiresUpdateEveryTick(){return true;}
-        @Override public void tick(){owner.groupInteraction().tick();}
-        @Override public void stop(){owner.groupInteraction().stop();}
+    private final class GroupGoal extends LandExecutor {
+        GroupGoal() { super(Flag.MOVE, Flag.LOOK); }
+        @Override protected List<Desire> wants() {
+            var group = owner.groupInteraction();
+            return group.active() || !owner.agitation().hunting() && !owner.mind().feeling().subdued() ? group.offers() : List.of();
+        }
+        @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) { return owner.groupInteraction().beginOffer(offer.desire()); }
+        @Override public boolean stillValid() { return owner.groupInteraction().canContinueToUse(); }
+        @Override public Commitment commitment() { return owner.groupInteraction().commitment(); }
+        @Override protected boolean interruptible() {
+            return BehaviorContinuity.emergency(owner) || owner.pet().conscience().catchPending() || owner.pet().conscience().confessionUrgent();
+        }
+        @Override public Step advance() { return owner.groupInteraction().advance(); }
+        @Override public void end(String reason) { owner.groupInteraction().stop(); }
     }
     /** The injured companion stays and faces the kin that came to lick it. */
     private final class ComfortReceiverGoal extends Goal {

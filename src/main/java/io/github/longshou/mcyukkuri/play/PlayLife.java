@@ -6,6 +6,10 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.entity.presentation.StateOverrides;
+import io.github.longshou.mcyukkuri.intent.Commitment;
+import io.github.longshou.mcyukkuri.intent.Desire;
+import io.github.longshou.mcyukkuri.intent.ExecutorGate;
+import io.github.longshou.mcyukkuri.intent.Tier;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
@@ -17,7 +21,6 @@ import io.github.longshou.mcyukkuri.social.Contest;
 import io.github.longshou.mcyukkuri.social.Temperament;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -60,7 +63,15 @@ public final class PlayLife {
     /** A beat waits this long for its face to settle before it is logged with the face shown (the arbiter's own wait). */
     private static final int BEAT_WAIT = 60;
 
+    /** The drive domain of the playground executor: one choice per facility. */
+    public static final String DOMAIN = "play";
+
     private final YukkuriEntity entity;
+    /** The memoised scan of {@link #scanned}: a cache of what stands near, not a decision. */
+    private List<PlayBlockEntity> scan = List.of();
+    private long scanAt = Long.MIN_VALUE;
+    private BlockPos scanFrom;
+    private boolean scanDay;
     private final Map<BlockPos, Skip> gaveUp = new HashMap<>();
     private final Map<BlockPos, Integer> refusedAt = new HashMap<>();
     private PlayBlockEntity facility, waitingFor;
@@ -71,7 +82,7 @@ public final class PlayLife {
     private List<Vec3> route = List.of();
     private List<Vec3> interiorLocal = List.of();
     private Vec3 waitStand, lastPos;
-    private int cooldown, scanWait, elapsed, waypoint, entryAt, interiorAt, bounces, rounds, stalled;
+    private int cooldown, elapsed, waypoint, entryAt, interiorAt, bounces, rounds, stalled;
     /** Route index of the owner-side exit aside (-1 when the route has none); it is a suggested spot, not a strict target. */
     private int asideAt = -1;
     private int waitTicks, waitLimit, waitElapsed, lastWaitElapsed, waitSwitchTicks;
@@ -113,14 +124,14 @@ public final class PlayLife {
     public int rounds() { return rounds; }
     public String refused() { return refused; }
 
-    public void resetScan() { scanWait = 0; }
+    public void resetScan() { scanAt = Long.MIN_VALUE; }
 
     public void resetParkMemory() {
         lastFacility = null;
         gaveUp.clear();
         refusedAt.clear();
         cooldown = 0;
-        scanWait = 0;
+        scanAt = Long.MIN_VALUE;
     }
 
     private static double halfWidth(PlayBlock.Kind kind) {
@@ -245,7 +256,6 @@ public final class PlayLife {
         if (!refusedAt.isEmpty()) refusedAt.values().removeIf(at -> entity.dailyLife().boredom() > at + 10);
         if (wonStation != null && wonStation() == null) wonStation = null;
         if (cooldown > 0) cooldown--;
-        if (scanWait > 0) scanWait--;
         if (active()) {
             if (elapsed == lastElapsed || !valid()) stop();
             lastElapsed = elapsed;
@@ -255,21 +265,74 @@ public final class PlayLife {
         }
     }
 
-    public boolean canUse() {
-        if (active()) return valid();
-        if (waiting()) return waitValid();
-        if (entity.outing().onOuting()) return entity.outing().tryParkPlay();
-        if (entity.walkingToPlayground()) return false;
-        if (cooldown > 0 || scanWait > 0 || !PlayWant.bodyReady(entity, true, false) || entity.inert()) return false;
-        scanWait = PlayWant.wants(entity) || PlayWant.wantsTub(entity) ? 40 : 160;
-        if (entity.dailyLife().active() || entity.social().active()) return false;
-        // Strays leave playgrounds at night (a wounded body still uses a tub at any hour).
+    // ---- executor surface: offers are pure, the session is committed by beginOffer on the surviving tick
+
+    /** One choice per facility: the use of it, or the wait beside it while another body is on it (the key does not change between the two). */
+    public List<Desire> offers() {
+        if (entity.level().isClientSide) return List.of();
+        if (active() || waiting()) {
+            if (!canContinue()) return List.of();
+            var held = entity.drive().held();
+            if (held != null && DOMAIN.equals(held.key().domain())) return List.of(held.desire());
+            var at = active() ? facility : waitingFor;
+            return List.of(offerAt(at, 75));
+        }
+        if (cooldown > 0 || entity.inert() || entity.groupInteraction().active() || entity.agitation().hunting()
+                || entity.mind().feeling().subdued()) return List.of();
+        boolean outing = entity.outing().onOuting();
         boolean day = entity.level().isDay();
-        var candidates = scanLocal(entity.blockPosition(), day);
-        // A distant win stays the first choice of the ordinary playground walk. Admit it once the local scan reaches it.
+        List<PlayBlockEntity> candidates;
         var won = wonStation();
-        if (day && won != null && !candidates.contains(won)) return false;
-        return chooseAndStart(candidates);
+        if (outing) {
+            candidates = entity.outing().parkPlayFacilities();
+        } else {
+            if (entity.walkingToPlayground() || !PlayWant.bodyReady(entity, true, false)
+                    || entity.dailyLife().active() || entity.social().active()) return List.of();
+            candidates = scanned(day);
+            // A distant win stays the first choice of the ordinary playground walk. Admit it once the local scan reaches it.
+            if (day && won != null && !candidates.contains(won)) return List.of();
+        }
+        var out = new ArrayList<Desire>();
+        for (var f : candidates) {
+            if (f.isRemoved() || skipped(refusedAt, f.getBlockPos())) continue;
+            double score = PlayWant.preference(entity, f, lastFacility);
+            if (score <= 0) continue;
+            var pos = f.getBlockPos();
+            if (f.occupiedByOther(entity)) {
+                if (giveUpActive(pos)) continue;
+                // Waiting for a taken station costs against a free one of nearly the same liking.
+                score -= .12;
+            } else if (giveUpActive(pos)) {
+                if (!outing && giveUpHeld(pos)) continue;
+                score -= .5;
+            }
+            // A station this body just won comes first, ahead of what its gaze happens to score highest.
+            if (f == won) score += 2;
+            out.add(offerAt(f, 55 + 20 * score));
+        }
+        return out;
+    }
+
+    private Desire offerAt(PlayBlockEntity f, double score) {
+        var pos = f.getBlockPos();
+        return Desire.offer(DOMAIN, "facility", pos, Math.max(1, score), 0, Tier.ORDINARY,
+                () -> List.of(pos, f.isRemoved() ? "gone" : f.occupiedByOther(entity)), () -> "play " + f.kind());
+    }
+
+    public Commitment commitment() { return active() ? Commitment.HARD : waiting() ? Commitment.SOFT : Commitment.NONE; }
+
+    /** The scan around the body, memoised for the span the old scan wait spaced it by; a stray's walk to a playground drops it. */
+    private List<PlayBlockEntity> scanned(boolean day) {
+        long now = entity.level().getGameTime();
+        var at = entity.blockPosition();
+        long span = PlayWant.wants(entity) || PlayWant.wantsTub(entity) ? 40 : 160;
+        if (scanAt == Long.MIN_VALUE || now - scanAt >= span || scanDay != day || !at.equals(scanFrom)) {
+            scan = scanLocal(at, day);
+            scanAt = now;
+            scanFrom = at;
+            scanDay = day;
+        }
+        return scan;
     }
 
     private List<PlayBlockEntity> scanLocal(BlockPos center, boolean day) {
@@ -277,6 +340,7 @@ public final class PlayLife {
         for (var pos : BlockPos.betweenClosed(center.offset(-8, -1, -8), center.offset(8, 1, 8))) {
             if (!entity.level().hasChunkAt(pos)) continue;
             if (entity.level().getBlockEntity(pos) instanceof PlayBlockEntity found) {
+                // Strays leave playgrounds at night (a wounded body still uses a tub at any hour).
                 if (!day && found.kind() != PlayBlock.Kind.POOL) continue;
                 candidates.add(found);
             }
@@ -284,22 +348,28 @@ public final class PlayLife {
         return candidates;
     }
 
-    /** Immediately switch to another free playground station after giving up a wait, keeping PlaygroundGoal unbroken. */
-    private void switchAfterGiveUp(BlockPos from) {
-        if (!PlayWant.bodyReady(entity, true, false) || entity.inert()) return;
-        if (entity.outing().onOuting()) {
-            chooseFromPark(entity.outing().parkFacilities());
-            return;
+    /** The surviving tick of a won offer: wait beside a taken station, or stage the contest the station asks for, or take it. */
+    public boolean beginOffer(Desire offer) {
+        if (!(offer.target() instanceof BlockPos pos) || !(entity.level().getBlockEntity(pos) instanceof PlayBlockEntity target)
+                || target.isRemoved()) return false;
+        if (target.occupiedByOther(entity)) return beginWait(target);
+        if (giveUpActive(pos)) gaveUp.remove(pos);
+        // The bout took the body: this is no session, so the goal does not start.
+        if (contestsStation(target)) return false;
+        if (begin(target)) return true;
+        if (!"cooldown".equals(refused) && !"occupied".equals(refused)) {
+            rememberSkip(refusedAt, pos);
+            if (entity.outing().onOuting()) {
+                GameplayLog.limited(entity, "play", "park_refused:" + refused, 600,
+                        "outing play refused reason={} kind={} at={}", refused, target.kind(), pos);
+            }
         }
-        boolean day = entity.level().isDay();
-        if (chooseAndStart(scanLocal(entity.blockPosition(), day))) return;
-        if (!from.equals(entity.blockPosition())) chooseAndStart(scanLocal(from, day));
+        return false;
     }
 
-    /** Outing entry point: chooses among all facilities scanned by the owner at the park stand. */
-    public boolean chooseFromPark(List<PlayBlockEntity> facilities) {
-        if (active() || waiting() || cooldown > 0 || facilities.isEmpty()) return false;
-        return chooseAndStart(facilities);
+    public ExecutorGate.Step advance() {
+        tickGoal();
+        return active() || waiting() ? ExecutorGate.Step.RUNNING : ExecutorGate.Step.DONE;
     }
 
     /** True when no facility in {@code facilities} is both wanted and still untried/unexhausted. */
@@ -311,73 +381,6 @@ public final class PlayLife {
             return false;
         }
         return true;
-    }
-
-    private boolean chooseAndStart(List<PlayBlockEntity> candidates) {
-        if (candidates.isEmpty()) return false;
-        record Scored(PlayBlockEntity facility, double score) {}
-        var scored = new ArrayList<Scored>();
-        for (var f : candidates) {
-            if (f.isRemoved()) continue;
-            if (skipped(refusedAt, f.getBlockPos())) continue;
-            double score = PlayWant.preference(entity, f, lastFacility);
-            if (score > 0) scored.add(new Scored(f, score));
-        }
-        if (scored.isEmpty()) return false;
-        scored.sort(Comparator.comparingDouble(Scored::score).reversed());
-        // A station this body just won comes first, ahead of what its gaze happens to score highest.
-        var won = wonStation();
-        boolean wonFirst = false;
-        if (won != null) {
-            for (int i = 0; i < scored.size(); i++) {
-                if (scored.get(i).facility() != won) continue;
-                scored.addFirst(scored.remove(i));
-                wonFirst = true;
-                break;
-            }
-        }
-        // If the strongly preferred top facility is occupied (and not yet gave-up), watch and wait for it first;
-        // once wait patience expires (gaveUp), the next tick falls through to the best free alternative.
-        var top = scored.getFirst();
-        if (top.facility().occupiedByOther(entity) && !giveUpActive(top.facility().getBlockPos())) {
-            double bestFreeScore = scored.stream()
-                    .filter(s -> !s.facility().occupiedByOther(entity) && !giveUpActive(s.facility().getBlockPos()))
-                    .mapToDouble(Scored::score).findFirst().orElse(0.0);
-            if ((wonFirst || top.score() > bestFreeScore + 0.12) && beginWait(top.facility())) return true;
-        }
-        // First pass: start the highest-scoring free facility not in gaveUp so a body that just gave up waiting switches
-        // to another free station even if the waited-for one vacated at the same moment. Second pass: if no other free
-        // facility can start (and either this is the full park outing list or the post-give-up sulk hold has expired),
-        // clear gaveUp on a now-free station and use it.
-        for (boolean allowGaveUp : new boolean[]{false, true}) {
-            for (var entry : scored) {
-                var target = entry.facility();
-                if (target.occupiedByOther(entity)) continue;
-                boolean wasGaveUp = giveUpActive(target.getBlockPos());
-                if (wasGaveUp != allowGaveUp) continue;
-                if (wasGaveUp) {
-                    if (!entity.outing().onOuting() && giveUpHeld(target.getBlockPos())) continue;
-                    gaveUp.remove(target.getBlockPos());
-                }
-                // The bout took the body: this is no session, so the goal does not start.
-                if (contestsStation(target)) return false;
-                if (begin(target)) return true;
-                if (!"cooldown".equals(refused) && !"occupied".equals(refused)) {
-                    rememberSkip(refusedAt, target.getBlockPos());
-                    if (entity.outing().onOuting()) {
-                        GameplayLog.limited(entity, "pet", "park_refused:" + refused, 600,
-                                "outing play refused reason={} kind={} at={}", refused, target.kind(), target.getBlockPos());
-                    }
-                }
-            }
-        }
-        // Third pass: if every wanted facility is occupied, stand beside the best non-gave-up one and watch.
-        for (var entry : scored) {
-            var target = entry.facility();
-            if (!target.occupiedByOther(entity) || giveUpActive(target.getBlockPos())) continue;
-            if (beginWait(target)) return true;
-        }
-        return false;
     }
 
     /**
@@ -506,9 +509,7 @@ public final class PlayLife {
         waitElapsed++;
         if (waitSwitchTicks > 0) {
             if (--waitSwitchTicks > 0 || pendingBeat != null && entity.level().getGameTime() - pendingBeat.at() < BEAT_WAIT) return;
-            var from = waitingFor.getBlockPos();
             stopWait("patience");
-            switchAfterGiveUp(from);
             return;
         }
         if (!waitingFor.occupiedByOther(entity)) {
@@ -524,7 +525,6 @@ public final class PlayLife {
                 var from = waitingFor.getBlockPos();
                 rememberGiveUp(from, GIVE_UP_HOLD_TICKS);
                 stopWait("blocked");
-                switchAfterGiveUp(from);
                 return;
             }
             return;
@@ -535,7 +535,6 @@ public final class PlayLife {
             var from = waitingFor.getBlockPos();
             rememberGiveUp(from, GIVE_UP_HOLD_TICKS);
             stopWait("blocked");
-            switchAfterGiveUp(from);
             return;
         }
         SurfaceApproach.stopWalking(entity);

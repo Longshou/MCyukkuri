@@ -116,11 +116,12 @@ public final class PetOuting extends Goal {
         return resident == null || resident.callingPet(pet) || wantsPicnic(resident);
     }
 
-    public boolean tryParkPlay() {
+    /** The park facilities the pet may play on now (none while led, tired, called or about to picnic). Pure. */
+    public List<PlayBlockEntity> parkPlayFacilities() {
         var resident = escort();
         var facilities = resident == null ? List.<PlayBlockEntity>of() : resident.parkFacilities();
-        if (facilities.isEmpty() || onEscortLead() || tired() || wantsPicnic(resident) || resident.callingPet(pet)) return false;
-        return pet.playLife().chooseFromPark(facilities);
+        if (facilities.isEmpty() || onEscortLead() || tired() || wantsPicnic(resident) || resident.callingPet(pet)) return List.of();
+        return facilities;
     }
 
     public boolean doneAtPark() {

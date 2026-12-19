@@ -22,17 +22,20 @@ import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
 import io.github.longshou.mcyukkuri.settlement.SettlementSociety;
 import io.github.longshou.mcyukkuri.social.YukkuriPersonality.Trait;
-import java.util.EnumSet;
+import io.github.longshou.mcyukkuri.intent.Commitment;
+import io.github.longshou.mcyukkuri.intent.Desire;
+import io.github.longshou.mcyukkuri.intent.ExecutorGate;
+import io.github.longshou.mcyukkuri.intent.Tier;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.Vec3;
 
 /** A shared, transient bout reserves both live participants. Reload cancels it, preserving cooldown. */
-public final class GroupInteractionGoal extends Goal {
+public final class GroupInteractionGoal {
     private enum Kind { SUMO, BULLY, PROTECT, CONTEST }
     /** A bout nobody ticks (its goal never took the body) ends at this age in game ticks. */
     private static final int STALE = 300;
@@ -53,7 +56,7 @@ public final class GroupInteractionGoal extends Goal {
     private Bout bout;
     private int cooldown, scanWait;
     private boolean defending;
-    public GroupInteractionGoal(YukkuriEntity entity) { this.entity=entity;defense=new PeerDefense(entity);setFlags(EnumSet.of(Flag.MOVE,Flag.LOOK)); }
+    public GroupInteractionGoal(YukkuriEntity entity) { this.entity=entity;defense=new PeerDefense(entity); }
     public PeerDefense defense() { return defense; }
     public void interrupt() { stop(); defense.stop(); }
     public boolean active() { return bout!=null&&!bout.ended; }
@@ -128,13 +131,14 @@ public final class GroupInteractionGoal extends Goal {
         return ContestOdds.sumoEligible(family.adult(), e.life().faltering(), family.tendsUnweaned(),
                 family.pregnant(), e.groupInteraction().active());
     }
-    public boolean challenge(YukkuriEntity peer) {
+    public boolean challenge(YukkuriEntity peer) { return challengeable(peer)&&reserve(peer,Kind.SUMO); }
+    private boolean challengeable(YukkuriEntity peer) {
         if(peer==entity||peer.level()!=entity.level()||cooldown>0||peer.groupInteraction().cooldown>0||active()||peer.groupInteraction().active()
                 ||!available(entity)||!available(peer)||!sumoEligible(entity)||!sumoEligible(peer)
                 ||entity.distanceToSqr(peer)>16||!entity.hasLineOfSight(peer)||!challengeSpace(entity)||!challengeSpace(peer))return false;
         var relations=YukkuriWorldData.get(level());
         if(relations.affinity(entity.getUUID(),peer.getUUID())<BondLevels.AFFINITY_ACQUAINTED||relations.affinity(peer.getUUID(),entity.getUUID())<BondLevels.AFFINITY_ACQUAINTED)return false;
-        return reserve(peer,Kind.SUMO);
+        return true;
     }
     /**
      * Two bodies reach one prize (a bed at its lip, a food portion, a free play station). Both are stood down from their errand
@@ -183,45 +187,91 @@ public final class GroupInteractionGoal extends Goal {
         GameplayLog.event(entity, "social", "bout reserved kind={} peer={}", kind, peer.getUUID());
         return true;
     }
-    @Override public boolean canUse() {
-        if(active())return valid();
-        if(scanWait>0||cooldown>0||!available(entity)||entity.inert())return false;
-        scanWait=160;
-        for(var peer:level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(4),e->e!=entity&&!e.inert())) {
-            if(entity.getRandom().nextFloat()<.25f*entity.species().traits().sumo()&&challenge(peer))return true;
-            var personality=entity.life().personality();
-            // A keepsake the peer keeps is a reason of its own: the bout's strike takes the doll instead of hitting for it.
-            boolean keepsake = entity.keepsake().keepsDoll(peer) && entity.keepsake().canSnatch();
-            // A provocative species (Marisa) picks fights sooner, and everybody picks on the easily bullied (Chen).
-            if(personality.temperament().is(Gate.HARSH)&&available(peer)&&!peer.groupInteraction().active()
-                    &&!SettlementSociety.sparesHatlessBlame(entity,peer)&&!SettlementSociety.sparesHatlessBlame(peer,entity)
-                    &&peer.groupInteraction().cooldown==0&&entity.family().adult()&&entity.getBbWidth()>peer.getBbWidth()*1.3
-                    &&(YukkuriWorldData.get(level()).affinity(entity.getUUID(),peer.getUUID())<=BondLevels.AFFINITY_HOSTILE||
-                            !entity.treasure().full()&&peer.treasure().count()>0&&YukkuriWorldData.get(level()).affinity(entity.getUUID(),
-                            peer.getUUID())<=BondLevels.AFFINITY_NEUTRAL||
-                            keepsake&&YukkuriWorldData.get(level()).affinity(entity.getUUID(), peer.getUUID())<=BondLevels.AFFINITY_NEUTRAL)
-                    &&entity.hasLineOfSight(peer)&&space(entity)&&space(peer))
-            {
-                cooldown = 600;
-                // A doll the peer keeps is a stronger motive than a mood: the snatch does not wait on the escalation roll.
-                if (!keepsake && entity.getRandom().nextInt(100) >= personality.escalationScore()) return false;
-                Choice choice = Choice.ALLOW;
-                if (peer.pet().isPet() && peer.pet().ownedBy(entity.pet().owner())) {
-                    choice = entity.pet().conscience().tempted(HouseRule.NO_BULLYING, personality.escalationScore() / 100.0, 1);
-                    if (choice == Choice.HOLD) {
-                        PetScenes.act(entity, YukkuriAction.PUFF, "puff_open", "", 30, peer);
-                        PetScenes.later(entity, 30, () -> entity.pet().conscience().showHold(HouseRule.NO_BULLYING, personality.escalationScore() / 100.0, peer));
-                    }
-                    if (choice == Choice.HOLD || choice == Choice.WAIT) return false;
-                }
-                if (!reserve(peer,Kind.BULLY,keepsake)) return false;
-                bout.rule = choice;
-                if (keepsake) entity.keepsake().claim(peer);
-                return true;
-            }
-            // A hatless stranger is despised and bullied through headwear.Contempt and the sanction, not here.
+    // ---- executor surface: offers are pure; the bout, its rolls and its opening beats are committed by beginOffer
+
+    /** The drive domain of the bout executor. */
+    public static final String DOMAIN = "bout";
+
+    /** A running bout (held by either end), else one choice per peer this body could pick a fight or a sumo bout with. */
+    public List<Desire> offers() {
+        if(entity.level().isClientSide)return List.of();
+        if(active()) {
+            if(!valid())return List.of();
+            var held=entity.drive().held();
+            if(held!=null&&DOMAIN.equals(held.key().domain()))return List.of(held.desire());
+            var peer=entity==bout.first?bout.second:bout.first;
+            return List.of(Desire.offer(DOMAIN,"bout",peer.getUUID(),90,0,Tier.ORDINARY,()->List.of(entity.blockPosition()),()->"bout "+bout.kind));
         }
-        return false;
+        if(scanWait>0||cooldown>0||!available(entity)||entity.inert())return List.of();
+        var out=new ArrayList<Desire>();
+        for(var peer:level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(4),e->e!=entity&&!e.inert())) {
+            var id=peer.getUUID();
+            if(entity.species().traits().sumo()>0&&challengeable(peer))
+                out.add(Desire.offer(DOMAIN,"sumo",id,30+30*entity.species().traits().sumo(),0,Tier.ORDINARY,()->List.of(entity.blockPosition(),peer.blockPosition()),()->"sumo"));
+            if(bullies(peer,keepsakeOf(peer)))
+                out.add(Desire.offer(DOMAIN,"bully",id,45,0,Tier.ORDINARY,()->List.of(entity.blockPosition(),peer.blockPosition()),()->"bully"));
+        }
+        return out;
+    }
+
+    public Commitment commitment() { return active()?Commitment.HARD:Commitment.NONE; }
+
+    /** A keepsake the peer keeps is a reason of its own: the bout's strike takes the doll instead of hitting for it. */
+    private boolean keepsakeOf(YukkuriEntity peer) { return entity.keepsake().keepsDoll(peer)&&entity.keepsake().canSnatch(); }
+
+    /**
+     * The surviving tick of a won offer. The staged end of a bout joins it; an opening takes its roll here, not while merely probed:
+     * a miss spends the scan wait and starts nothing.
+     */
+    public boolean beginOffer(Desire offer) {
+        if(active())return valid();
+        if(!(level().getEntity((UUID)offer.target()) instanceof YukkuriEntity peer))return false;
+        scanWait=160;
+        if("sumo".equals(offer.intentId()))
+            return entity.getRandom().nextFloat()<.25f*entity.species().traits().sumo()&&challenge(peer);
+        return "bully".equals(offer.intentId())&&bully(peer);
+    }
+
+    /** Whether picking on {@code peer} is within this body's temper and the world's rules; pure, the roll and the rule come at the start. */
+    private boolean bullies(YukkuriEntity peer, boolean keepsake) {
+        var personality=entity.life().personality();
+        // A provocative species (Marisa) picks fights sooner, and everybody picks on the easily bullied (Chen).
+        return personality.temperament().is(Gate.HARSH)&&available(peer)&&!peer.groupInteraction().active()
+                &&!SettlementSociety.sparesHatlessBlame(entity,peer)&&!SettlementSociety.sparesHatlessBlame(peer,entity)
+                &&peer.groupInteraction().cooldown==0&&entity.family().adult()&&entity.getBbWidth()>peer.getBbWidth()*1.3
+                &&(YukkuriWorldData.get(level()).affinity(entity.getUUID(),peer.getUUID())<=BondLevels.AFFINITY_HOSTILE||
+                        !entity.treasure().full()&&peer.treasure().count()>0&&YukkuriWorldData.get(level()).affinity(entity.getUUID(),
+                        peer.getUUID())<=BondLevels.AFFINITY_NEUTRAL||
+                        keepsake&&YukkuriWorldData.get(level()).affinity(entity.getUUID(), peer.getUUID())<=BondLevels.AFFINITY_NEUTRAL)
+                &&entity.hasLineOfSight(peer)&&space(entity)&&space(peer);
+        // A hatless stranger is despised and bullied through headwear.Contempt and the sanction, not here.
+    }
+
+    private boolean bully(YukkuriEntity peer) {
+        boolean keepsake=keepsakeOf(peer);
+        if(!bullies(peer,keepsake))return false;
+        var personality=entity.life().personality();
+        cooldown = 600;
+        // A doll the peer keeps is a stronger motive than a mood: the snatch does not wait on the escalation roll.
+        if (!keepsake && entity.getRandom().nextInt(100) >= personality.escalationScore()) return false;
+        Choice choice = Choice.ALLOW;
+        if (peer.pet().isPet() && peer.pet().ownedBy(entity.pet().owner())) {
+            choice = entity.pet().conscience().tempted(HouseRule.NO_BULLYING, personality.escalationScore() / 100.0, 1);
+            if (choice == Choice.HOLD) {
+                PetScenes.act(entity, YukkuriAction.PUFF, "puff_open", "", 30, peer);
+                PetScenes.later(entity, 30, () -> entity.pet().conscience().showHold(HouseRule.NO_BULLYING, personality.escalationScore() / 100.0, peer));
+            }
+            if (choice == Choice.HOLD || choice == Choice.WAIT) return false;
+        }
+        if (!reserve(peer,Kind.BULLY,keepsake)) return false;
+        bout.rule = choice;
+        if (keepsake) entity.keepsake().claim(peer);
+        return true;
+    }
+
+    public ExecutorGate.Step advance() {
+        tick();
+        return active()?ExecutorGate.Step.RUNNING:ExecutorGate.Step.DONE;
     }
     private boolean live(YukkuriEntity e) { return e.level()==entity.level()&&level().getEntity(e.getUUID())==e&&(bout.kind==Kind.CONTEST?stillContesting(e):available(e)); }
     /** A running contest outlasts the wounds it deals: only death, dying, panic, sleep, commands, operations, events, defense or fire and water end it early. */
@@ -241,9 +291,9 @@ public final class GroupInteractionGoal extends Goal {
                 ||level().getEntity(bout.protectedPeer.getUUID())!=bout.protectedPeer||bout.first.distanceToSqr(bout.protectedPeer)>64))return false;
         return bout.first.hasLineOfSight(bout.second)&&bout.first.groupInteraction().bout==bout&&bout.second.groupInteraction().bout==bout;
     }
-    @Override public boolean canContinueToUse() { return valid(); }
-    @Override public boolean requiresUpdateEveryTick() { return true; }
-    @Override public void tick() {
+    /** Whether the running bout still holds (the executor's {@code stillValid}). */
+    public boolean canContinueToUse() { return valid(); }
+    private void tick() {
         if(!valid()){stop();return;}
         var current=bout;var peer=entity==current.first?current.second:current.first;
         entity.getLookControl().setLookAt(peer,30,30);
@@ -437,7 +487,7 @@ public final class GroupInteractionGoal extends Goal {
         SurfaceApproach.face(entity, bearing);
     }
 
-    @Override public void stop() {
+    public void stop() {
         var current=bout;bout=null;defending=false;
         if(current!=null&&!current.ended){current.ended=true;
             if(current.contest!=null)current.contest.abandon();
