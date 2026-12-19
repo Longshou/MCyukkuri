@@ -33,7 +33,14 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
-import net.minecraft.world.entity.ai.goal.Goal;
+import io.github.longshou.mcyukkuri.intent.Chooser;
+import io.github.longshou.mcyukkuri.intent.Desire;
+import io.github.longshou.mcyukkuri.intent.Drive;
+import io.github.longshou.mcyukkuri.intent.DriveGoal;
+import io.github.longshou.mcyukkuri.intent.DriveWeights;
+import io.github.longshou.mcyukkuri.intent.ExecutorGate;
+import io.github.longshou.mcyukkuri.intent.Tier;
+import java.util.List;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -54,7 +61,8 @@ import io.github.longshou.mcyukkuri.entity.presentation.Performances;
  * <p>Worn and boat-deployed condition lives with the owner. A loose accessory carries its physical damage and repair
  * progress, while loose fragments are interchangeable within their accessory kind. The numbers are project design.
  */
-public final class Headwear extends Goal implements MotorOwner {
+public final class Headwear implements MotorOwner {
+    private final DriveGoal goal, contemptGoal;
     public enum State { WORN, OFF, SHATTERED, REASSEMBLING, LOST }
     /** 0 intact, 1 frayed, 2 torn. One more and it shatters. */
     public static final int TORN = HeadwearWear.TORN;
@@ -82,6 +90,8 @@ public final class Headwear extends Goal implements MotorOwner {
     private int gatherCandidates,gatherReachable;
     // contempt for the hatless this individual cannot recognise (Contempt)
     private int contemptWait;
+    private Contempt.Sighting sighting;
+    private long sightingUntil;
     private String lastContact = "none";
     private static final int JUNK_REFIT_DELAY = 2400;
     private int junkBeatWait;
@@ -102,7 +112,7 @@ public final class Headwear extends Goal implements MotorOwner {
     private static final int SAW_BARE_CAPACITY = 16;
 
     public Headwear(YukkuriEntity entity) {
-        this.entity = entity; setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        this.entity = entity; goal = new Executor(); contemptGoal = new ContemptExecutor();
         scanWait = 20 + entity.getRandom().nextInt(40);
         contemptWait = 40 + entity.getRandom().nextInt(80);
         junkBeatWait = 400 + entity.getRandom().nextInt(600);
@@ -565,9 +575,19 @@ public final class Headwear extends Goal implements MotorOwner {
         if (scanWait > 0) scanWait--;
         if (target != null && (!target.isAlive() || !canReceiveTransferredShard(target.getItem()))) target = null;
         // Find a dropped piece even while a stronger course holds the body, so it can give way the moment one is reachable.
-        if (target == null && scanWait == 0 && shardReceiptRefusalReason() == null && able()) scanForShard();
+        if (target == null && scanWait == 0) {
+            String blocked = shardReceiptRefusalReason();
+            if (blocked == null) blocked = inabilityReason();
+            if (blocked != null) gatherCheck = blocked; else scanForShard();
+        }
         entity.sanction().notice();
-        if (--contemptWait <= 0) contemptWait = Contempt.observe(entity);
+        if (sighting != null && (entity.tickCount > sightingUntil || !Contempt.stands(entity, sighting))) sighting = null;
+        if (sighting == null && --contemptWait <= 0) {
+            // A look only remembers whom it saw; the reaction is the observer's own act, offered below and run when chosen.
+            sighting = Contempt.look(entity);
+            if (sighting == null) contemptWait = Contempt.idleWait();
+            else { sightingUntil = entity.tickCount + 40; contemptWait = 40; }
+        }
         if (entity.life().custody().junk() == null) junkMocked = false;
         else if (junkBeatWait > 0) junkBeatWait--;
         boolean worn = entity.life().hasAccessory();
@@ -613,19 +633,56 @@ public final class Headwear extends Goal implements MotorOwner {
                 && JunkHeadwear.onDryGround(entity));
     }
 
-    @Override public boolean canUse() {
-        if (target != null) {
-            if (gatheringShard()) return true;
-            target = null;
+    public DriveGoal goal() { return goal; }
+    public DriveGoal contemptGoal() { return contemptGoal; }
+
+    /** Reacting to a hatless stranger, a junk cover or dirt it has just sighted: a performance and a change of regard, no walking. */
+    private final class ContemptExecutor extends DriveGoal {
+        ContemptExecutor() { super(entity); setFlags(EnumSet.of(Flag.LOOK)); }
+        @Override protected boolean eligible() { return sighting != null && entity.isAlive() && !entity.inert(); }
+        @Override protected List<Desire> wants() {
+            var seen = sighting;
+            if (seen == null) return List.of();
+            boolean monster = seen.kind() == Contempt.Kind.HATLESS && Recognition.grotesque(seen.target());
+            return List.of(Desire.offer("contempt", seen.kind().name().toLowerCase(Locale.ROOT), seen.target().getUUID(),
+                    DriveWeights.of("contempt", "react", 50), entity.distanceToSqr(seen.target()), monster ? Tier.URGENT : Tier.ORDINARY,
+                    () -> List.of(entity.blockPosition(), seen.target().blockPosition()), () -> seen.kind() + " sighted " + seen.target().getUUID()));
         }
-        if (entity.motor().current() instanceof JunkContact) return false;
-        if (junkReady()) return true;
-        if (scanWait > 0) return false;
-        String blocked=shardReceiptRefusalReason();
-        if(blocked==null)blocked=inabilityReason();
-        if(blocked!=null){gatherCheck=blocked;return false;}
-        scanForShard();
-        return target != null;
+        @Override public boolean stillValid() { return false; }
+        @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) {
+            var seen = sighting;
+            if (seen == null || !seen.target().getUUID().equals(offer.desire().target()) || !Contempt.stands(entity, seen)) return false;
+            sighting = null;
+            contemptWait = Contempt.react(entity, seen);
+            return true;
+        }
+        @Override public ExecutorGate.Step advance() { return ExecutorGate.Step.DONE; }
+        @Override public void end(String reason) {}
+    }
+
+    /**
+     * The headwear errands as offers: licking up a dropped piece the clock has already found ({@code target}), and answering a junk
+     * cover (fitting it, or the haughty shake-off). Both are read-only until chosen; the piece scan is the clock's.
+     */
+    private final class Executor extends DriveGoal {
+        Executor() { super(entity); setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
+        @Override protected boolean eligible() { return entity.isAlive() && !entity.inert(); }
+        @Override protected List<Desire> wants() {
+            if (gatheringShard()) {
+                var piece = target;
+                return List.of(Desire.offer("headwear", "shard", piece.getUUID(), DriveWeights.of("headwear", "shard", 60),
+                        entity.distanceToSqr(piece), Tier.ORDINARY, () -> List.of(entity.blockPosition(), piece.blockPosition()),
+                        () -> "dropped piece " + piece.getUUID()));
+            }
+            if (target == null && !(entity.motor().current() instanceof JunkContact) && junkReady())
+                return List.of(Desire.offer("headwear", "junk", null, DriveWeights.of("headwear", "junk", 55), 0, Tier.ORDINARY,
+                        () -> List.of(entity.blockPosition()), () -> "junk cover on the head"));
+            return List.of();
+        }
+        @Override public boolean stillValid() { return continues(); }
+        @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) { return offer.desire().intentId().equals("shard") ? beginShard() : beginJunk(); }
+        @Override public ExecutorGate.Step advance() { return stepGoal(); }
+        @Override public void end(String reason) { stopGoal(); }
     }
     /** Look for a dropped piece this body can reach; the goal licks it up, and the grief peak yields the body to it. */
     private void scanForShard() {
@@ -648,35 +705,37 @@ public final class Headwear extends Goal implements MotorOwner {
     public boolean gatheringShard() {
         return target != null && target.isAlive() && canReceiveTransferredShard(target.getItem()) && able();
     }
-    @Override public boolean canContinueToUse() {
+    private boolean continues() {
         return entity.motor().current() instanceof JunkContact && JunkHeadwear.available(entity) && JunkHeadwear.onDryGround(entity)
                 || target != null && target.isAlive() && canReceiveTransferredShard(target.getItem()) && elapsed < 600 && able();
     }
-    @Override public boolean requiresUpdateEveryTick() { return true; }
-    @Override public void start() {
+    private boolean beginShard() {
+        if (!gatheringShard()) return false;
         entity.social().stop();
-        if (target != null) {
-            GameplayLog.event(entity,"headwear","shard gathering started drop={} count={} state={} held={} total={}",
-                    target.getUUID(),target.getItem().getCount(),stateId(),shardsHeld,shardsTotal);
-            return;
-        }
+        GameplayLog.event(entity,"headwear","shard gathering started drop={} count={} state={} held={} total={}",
+                target.getUUID(),target.getItem().getCount(),stateId(),shardsHeld,shardsTotal);
+        return true;
+    }
+    private boolean beginJunk() {
+        entity.social().stop();
         SurfaceApproach.stopWalking(entity);
         if (fittingJunk()) {
             if (JunkHeadwear.bareHead(entity) && JunkHeadwear.onDryGround(entity))
                 entity.motor().run(this, new JunkContact(YukkuriAction.THINK, "look_down",
                         JunkHeadwear.line(entity, "junk_unsure", "shy"), () -> JunkHeadwear.finishFit(entity)));
-            return;
+            return entity.motor().current() instanceof JunkContact;
         }
         if (JunkHeadwear.band(SocialDisposition.contact(entity, null)) == JunkHeadwear.Band.HAUGHTY && (junkMocked || lowMood())) {
             boolean mocked = junkMocked;
             if (!entity.motor().run(this, new JunkContact(YukkuriAction.SHAKE, "angry",
-                    JunkHeadwear.line(entity, "junk_indignant", "request_sulk"), () -> JunkHeadwear.shakeOff(entity, mocked)))) return;
+                    JunkHeadwear.line(entity, "junk_indignant", "request_sulk"), () -> JunkHeadwear.shakeOff(entity, mocked)))) { junkBeatWait = 20; return false; }
             junkBeatWait = 600;
         } else junkBeatWait = JunkHeadwear.answer(entity, junkMocked);
         junkMocked = false;
+        return true;
     }
-    @Override public void tick() {
-        if (target == null) return;
+    private ExecutorGate.Step stepGoal() {
+        if (target == null) return entity.motor().current() instanceof JunkContact ? ExecutorGate.Step.RUNNING : ExecutorGate.Step.DONE;
         elapsed++;
         entity.getLookControl().setLookAt(target, 30, 30);
         if (entity.distanceToSqr(target) < 1.4) {
@@ -692,16 +751,19 @@ public final class Headwear extends Goal implements MotorOwner {
                 target = null;
                 // Move on to the next piece at once instead of drooping with nothing to do between them.
                 if (state() == State.SHATTERED) scanWait = 5;
+                return ExecutorGate.Step.DONE;
             }
         } else {
             lickTicks = 0;
             if (elapsed % 10 == 1 && !entity.life().navigate(target.blockPosition(), 1, false)) {
                 GameplayLog.limited(entity,"headwear","shard_path_failed",100,"shard gathering interrupted reason=no_path drop={}",target.getUUID());
                 target = null;
+                return ExecutorGate.Step.FAILED;
             }
         }
+        return ExecutorGate.Step.RUNNING;
     }
-    @Override public void stop() {
+    private void stopGoal() {
         entity.motor().cancel(this, "headwear_goal_stopped");
         if (target == null && fittingJunk() && entity.isAlive()) {
             var mouth = entity.component(YukkuriComponents.MOUTH);

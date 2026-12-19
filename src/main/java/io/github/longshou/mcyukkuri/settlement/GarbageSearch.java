@@ -70,6 +70,9 @@ public final class GarbageSearch implements MotorOwner {
     private final YukkuriEntity body;
     private final LinkedHashMap<BlockPos, Long> refused = new LinkedHashMap<>();
     private Point point;
+    /** The bin stand the clock's look found (a memory the offer is made from); {@code plan} only takes it. */
+    private Point sighted;
+    private long sightedUntil;
     private BlockPos refusedDrop;
     private Vec3 aim;
     private Phase phase;
@@ -112,11 +115,13 @@ public final class GarbageSearch implements MotorOwner {
         return person == null || person.status != FamilyData.Status.DEAD && person.status != FamilyData.Status.REMOVED;
     }
 
-    /** Whether it could go through a bin now. Reads only. */
-    public boolean wants() { return now() >= nextScan && now() >= nextTake && eligible(); }
+    /** Whether a bin stand is already known and it could go through it now. Reads only. */
+    public boolean wants() { return sighted != null && now() < sightedUntil && now() >= nextTake && eligible(); }
 
-    public boolean plan() {
-        if (now() < nextScan || now() < nextTake || !eligible()) return false;
+    /** The passive clock's look (YukkuriLife.tick): remember a bin stand it can walk to, so the errand is only offered once one is known. */
+    public void look() {
+        if (sighted != null && now() >= sightedUntil) sighted = null;
+        if (body.tickCount % 10 != 0 || sighted != null || phase != null || now() < nextScan || now() < nextTake || !eligible()) return;
         nextScan = now() + 80;
         var here = body.blockPosition();
         var options = new ArrayList<Point>();
@@ -131,13 +136,25 @@ public final class GarbageSearch implements MotorOwner {
                     for (var point : points(bin)) if (allowedByFamily(point.stand()) && body.life().dryStand(point.stand())) options.add(point);
                 }
             }
-        point = options.stream().sorted(Comparator.comparingDouble(p -> here.distSqr(p.stand()))).limit(4)
+        sighted = options.stream().sorted(Comparator.comparingDouble(p -> here.distSqr(p.stand()))).limit(4)
                 .filter(p -> SurfaceApproach.canApproach(body, p.approach())).findFirst().orElse(null);
-        if (point == null) return false;
+        sightedUntil = now() + 100;
+    }
+
+    /** Take the stand the look found and start for it; false when it has gone stale (the bin emptied, broken or refused meanwhile). */
+    public boolean plan() {
+        var found = sighted;
+        sighted = null;
+        if (found == null || !wants0(found)) return false;
+        point = found;
         aim = point.approach();
         phase = Phase.WALK; deadline = now() + APPROACH_TICKS; rams = 0;
         GameplayLog.event(body, "forage", "garbage approach point={} tipped={}", point.bin().getBlockPos(), point.fall() == null);
         return true;
+    }
+    private boolean wants0(Point found) {
+        return now() >= nextTake && eligible() && !found.bin().isRemoved() && refused.getOrDefault(found.bin().getBlockPos(), 0L) <= now()
+                && serving(found.bin()) >= 0 && SurfaceApproach.canApproach(body, found.approach());
     }
 
     /** A fallen bin is worked at its mouth; a standing one from any side whose opposite side is open for it to fall into. */

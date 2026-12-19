@@ -66,9 +66,13 @@ public final class Contempt {
         return "perceives=" + perceives(observer) + " mobile=" + mobile(observer) + " nearby=" + String.join(",", nearby);
     }
 
-    /** One look around by {@code observer} (from Headwear.clock); returns the ticks until the next look. */
-    static int observe(YukkuriEntity observer) {
-        if (!(observer.level() instanceof ServerLevel level) || !perceives(observer)) return IDLE_WAIT;
+    /** What one look found: the sighted body and how the observer takes it. */
+    public record Sighting(YukkuriEntity target, Kind kind) {}
+    public enum Kind { HATLESS, JUNK, DIRT }
+
+    /** One look around by {@code observer} (the clock's, read-only): the nearest body it would react to, or null. */
+    static Sighting look(YukkuriEntity observer) {
+        if (!(observer.level() instanceof ServerLevel level) || !perceives(observer)) return null;
         boolean mocks = observer.life().personality().temperament().is(Gate.HARSH);
         // A band's own harsh members do not mock a bandmate's junk headwear (candidate C: outsiders still do).
         var nearby = level.getEntitiesOfClass(YukkuriEntity.class, sightBox(observer),
@@ -80,15 +84,33 @@ public final class Contempt {
                 .stream().sorted(Comparator.comparingDouble(observer::distanceToSqr)).toList();
         for (var target : nearby) {
             if (Recognition.unrecognizedHatless(observer, target)) {
-                boolean grotesque = Recognition.grotesque(target);
-                if (!grotesque && observer.cannibalism().chooseHuntOverScorn(target)) continue;
-                return react(level, observer, target, grotesque);
+                if (!Recognition.grotesque(target) && observer.cannibalism().chooseHuntOverScorn(target)) continue;
+                return new Sighting(target, Kind.HATLESS);
             }
-            if (mocks && Recognition.junkCovered(target) && !SettlementSociety.sameBand(observer, target)) return mock(level, observer, target);
-            return snubDirt(observer, target);
+            return new Sighting(target, mocks && Recognition.junkCovered(target) && !SettlementSociety.sameBand(observer, target) ? Kind.JUNK : Kind.DIRT);
         }
-        return IDLE_WAIT;
+        return null;
     }
+
+    /** Whether {@code sighting} is still there to react to: the observer still perceives, the body is alive, in sight and in range. */
+    static boolean stands(YukkuriEntity observer, Sighting sighting) {
+        var target = sighting.target();
+        return perceives(observer) && target.isAlive() && observer.distanceToSqr(target) <= (RANGE + 2) * (RANGE + 2)
+                && observer.hasLineOfSight(target) && observer.headwear().readyForHatlessContact(target);
+    }
+
+    /** The observer's reaction to a sighting it chose to act on; returns the ticks until its next look. */
+    static int react(YukkuriEntity observer, Sighting sighting) {
+        if (!(observer.level() instanceof ServerLevel level)) return IDLE_WAIT;
+        var target = sighting.target();
+        return switch (sighting.kind()) {
+            case HATLESS -> react(level, observer, target, Recognition.grotesque(target));
+            case JUNK -> mock(level, observer, target);
+            case DIRT -> snubDirt(observer, target);
+        };
+    }
+
+    static int idleWait() { return IDLE_WAIT; }
 
     private static boolean rejectsDirt(YukkuriEntity observer, YukkuriEntity target) {
         // A band lives dirty together: bandmates do not snub each other's dirt (candidate C; outsiders still do).

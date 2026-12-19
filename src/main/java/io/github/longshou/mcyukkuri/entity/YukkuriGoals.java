@@ -113,7 +113,8 @@ final class YukkuriGoals {
         owner.createSanction();
         executor(2, presentationGoals.bind(PresentationGoals.SANCTION, owner.sanction().goal()));
         owner.createHeadwear();
-        goalSelector.addGoal(3, landBinding(PresentationGoals.HEADWEAR, owner.headwear()));
+        executor(3, presentationGoals.bind(PresentationGoals.HEADWEAR, owner.headwear().goal()));
+        executor(3, owner.headwear().contemptGoal());
         // Fetching its own lost hat outranks the grief that losing it started (the course's peak is 3) and every errand.
         goalSelector.addGoal(2, landBinding(PresentationGoals.SOCIAL, new AccessoryGoal()));
         var hookRescue = this.hookRescue = new HookRescueGoal(owner);
