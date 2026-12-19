@@ -55,16 +55,24 @@ final class HabitatSeasonal {
             quarrelCooldown=2400;other.habitat().quarrelCooldown(2400);return;
         }
     }
+    /** A rest this body would take now: the task and the cell it holds in. */
+    record Rest(Task task, BlockPos at) {}
     /** Winter closed nest and summer noon rest. Both only hold the animal in place; eating still comes first. */
     boolean start(ShelterBlockEntity value) {
+        var rest=peekRest(value);
+        if(rest==null)return false;
+        commitRest(rest);
+        return true;
+    }
+    /** Read-only: the rest on offer (winter stay at the bed, or the summer noon siesta in shade), or null. */
+    Rest peekRest(ShelterBlockEntity value) {
         if(!Seasons.enabled()||o.entity().profile().dangerToYukkuri()||o.entity().family().active()
-                ||o.entity().independence().householdOuting()||o.entity().life().hasUrgentNeed())return false;
-        if(value!=null&&!o.entity().wintering().usesWinterStores()&&SettlementSeasons.confined(o.entity())){o.task(Task.STAY);o.targetBlock(value.bed(o.entity().getUUID()));
-                o.resetTicks();arrived=false;return true;}
+                ||o.entity().independence().householdOuting()||o.entity().life().hasUrgentNeed())return null;
+        if(value!=null&&!o.entity().wintering().usesWinterStores()&&SettlementSeasons.confined(o.entity()))
+            return new Rest(Task.STAY,value.bed(o.entity().getUUID()));
         long day=level().getDayTime()/24000;
         if(siestaDay==day||!SettlementSeasons.is(o.entity(),Season.SUMMER)||!Seasons.noon(level())||level().isRaining()
-                ||o.entity().life().nutrition()<30||o.entity().life().covered(o.entity().blockPosition()))return false;
-        siestaDay=day;
+                ||o.entity().life().nutrition()<30||o.entity().life().covered(o.entity().blockPosition()))return null;
         BlockPos shade=null;double best=Double.MAX_VALUE;
         for(var pos:BlockPos.betweenClosed(o.entity().blockPosition().offset(-6,-2,-6),o.entity().blockPosition().offset(6,2,6))) {
             double distance=pos.distSqr(o.entity().blockPosition());
@@ -72,17 +80,27 @@ final class HabitatSeasonal {
                     &&o.entity().life().dryStand(pos)&&o.entity().life().reachable(pos,false)){shade=pos.immutable();best=distance;}
         }
         if(shade==null&&value!=null){BlockPos bed=value.bed(o.entity().getUUID());if(bed!=null&&o.entity().distanceToSqr(Vec3.atBottomCenterOf(bed))<=24*24)shade=bed;}
-        if(shade==null)return false;
-        o.task(Task.SIESTA);o.targetBlock(shade);o.resetTicks();arrived=false;return true;
+        return shade==null?null:new Rest(Task.SIESTA,shade);
+    }
+    private void commitRest(Rest rest) {
+        if(rest.task()==Task.SIESTA)siestaDay=level().getDayTime()/24000;
+        o.task(rest.task());o.targetBlock(rest.at());o.resetTicks();arrived=false;
     }
     /** At a gathering, a household with plenty hands one real portion to the poorest other household of the group. */
     boolean shareStart(ShelterBlockEntity value) {
+        var target=peekShare(value);
+        if(target==null)return false;
+        // Nothing is taken yet: the portion leaves the own pile by real mouth contact once the errand is under way.
+        shareTo=target;shareLoaded=false;o.resetContact();o.task(Task.SHARE);o.resetTicks();shareCooldown=YukkuriConfig.SHARE_COOLDOWN.get();return true;
+    }
+    /** Read-only: the poorest other household's shelter this one would hand a portion to, or null. */
+    BlockPos peekShare(ShelterBlockEntity value) {
         var group=o.entity().settlement().group();
         if(group==null||shareCooldown>0||!o.carrying().isEmpty()||o.entity().independence().householdOuting()
                 ||o.entity().settlement().society().dejected()||!o.entity().settlement().duties().carrying().isEmpty()
                 ||!EventHooks.canEntityGrief(level(),o.entity())||o.entity().life().energy()<35||o.entity().life().nutrition()<40||Migration.moving(group)||!SettlementSeasons.assembling(level(),group)
-                ||value.food()<=value.occupants()*YukkuriConfig.SHARE_SURPLUS_PER_RESIDENT.get())return false;
-        if(value.pile()==null)return false;
+                ||value.food()<=value.occupants()*YukkuriConfig.SHARE_SURPLUS_PER_RESIDENT.get())return null;
+        if(value.pile()==null)return null;
         ShelterBlockEntity best=null;
         var box=new AABB(group.center).inflate(40);
         var members=LoadedGroupMembers.query(level(),group.id,box,
@@ -106,9 +124,8 @@ final class HabitatSeasonal {
             best=ordered.isEmpty()?null:homesByMember.get(ordered.getFirst());
         }
         var bestPile=best==null?null:best.pile();
-        if(bestPile==null||!value.hasFoodFor(o.entity())||!o.entity().life().reachable(bestPile.standCell(),false))return false;
-        // Nothing is taken yet: the portion leaves the own pile by real mouth contact once the errand is under way.
-        shareTo=best.getBlockPos();shareLoaded=false;o.resetContact();o.task(Task.SHARE);o.resetTicks();shareCooldown=YukkuriConfig.SHARE_COOLDOWN.get();return true;
+        if(bestPile==null||!value.hasFoodFor(o.entity())||!o.entity().life().reachable(bestPile.standCell(),false))return null;
+        return best.getBlockPos();
     }
     void tickRest(ShelterBlockEntity value) {
         if(o.task()==Task.STAY&&value!=null&&o.entity().life().canEat()&&value.food()>0){o.task(Task.FOOD);o.targetBlock(value.bed(o.entity().getUUID()));o.resetTicks();return;}
