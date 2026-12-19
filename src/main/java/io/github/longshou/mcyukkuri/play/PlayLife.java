@@ -225,6 +225,11 @@ public final class PlayLife {
         gaveUp.put(pos.immutable(), new Skip(entity.dailyLife().boredom(), entity.level().getGameTime() + holdTicks));
     }
 
+    /** A finished session lets the body try again what it gave up, except a wary one: it does not go back to a station it yielded. */
+    private void forgetGiveUps() {
+        if (!entity.life().personality().temperament().is(Temperament.Gate.WARY)) gaveUp.clear();
+    }
+
     private boolean giveUpActive(BlockPos pos) {
         Skip s = gaveUp.get(pos);
         return s != null && entity.dailyLife().boredom() <= s.boredom() + 10;
@@ -960,7 +965,7 @@ public final class PlayLife {
             entity.dailyLife().entertained(5);
             entity.mind().felt(EmotionEvent.PLAYED);
             lastFacility = facility.getBlockPos();
-            gaveUp.clear();
+            forgetGiveUps();
             if (!PlayWant.wants(entity) || "enough".equals(stopReason) || "tired".equals(stopReason)) {
                 String face = PlayWant.tired(entity) || "tired".equals(stopReason) ? "sleepy" : "satisfied";
                 emitBeat("had_enough", face, "none", FaceRules.Tier.MEDIUM, kind);
@@ -997,7 +1002,7 @@ public final class PlayLife {
             return;
         }
         lastFacility = facility.getBlockPos();
-        gaveUp.clear();
+        forgetGiveUps();
         if (kind == PlayBlock.Kind.POOL || !PlayWant.wants(entity)) {
             String face = PlayWant.tired(entity) ? "sleepy" : "satisfied";
             emitBeat("had_enough", face, "none", FaceRules.Tier.MEDIUM, kind);
