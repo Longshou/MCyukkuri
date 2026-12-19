@@ -1557,10 +1557,12 @@ public final class ParentCarry {
         if (needsCarry(child) && FamilyNest.rimNest(child) != null) return Purpose.NEST_RIM;
         var home = destination(child);
         // A child she counts at her side, or left on purpose, is with her and not left behind a home it is not heading for: one owner
-        // of where the child belongs (her count), unless she is herself going home.
+        // of where the child belongs (her count), unless she is herself going home or is already out fetching this child (walking up
+        // to it must not turn the decided pickup into company).
         if (home != null && fallsBehind(child, child.position().distanceTo(Vec3.atBottomCenterOf(home)))
                 && !fetchedByOther(child) && canRetryHome(child, home)
-                && (carrier.habitat().movingHome() || !carrier.family().headcount().accompanies(child))) return Purpose.RETRIEVE;
+                && (carrier.habitat().movingHome() || carrier.family().searchingFor(child.getUUID())
+                || !carrier.family().headcount().accompanies(child))) return Purpose.RETRIEVE;
         return null;
     }
 
