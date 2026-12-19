@@ -78,6 +78,8 @@ public final class SurfaceApproach {
     private static final int CONTACT_HOLD_DOUBLINGS = 2;
     /** One second for a completed ground path to settle after a step or knockback. */
     private static final int LANDING_TICKS = 20;
+    /** Standing-turn ticks without any gain in heading before the approach walks on while it turns. */
+    private static final int TURN_STUCK = 5;
     private static final double SAME_STAND_SQR = .0025;
     public static final double BODY_CLEARANCE = .015;
     /** How far past the probe a collision query reaches so a top exactly on the probe's edge is returned. */
@@ -105,6 +107,16 @@ public final class SurfaceApproach {
         /** The straight approach stalled against a footprint, or its way round is no clear step: a planned route until it is walked. */
         boolean routed,shifted;
         Result result;
+        /** The heading error the last standing turn left, and how many turns in a row did not shorten it. */
+        double turnLeft=Double.NaN;int turnStuck;
+        /** A standing turn is a request on the head's look: while another look holds the head it never turns the body, so a turn
+         *  that has not shortened the error for {@link #TURN_STUCK} ticks gives way to walking on within the stride. */
+        boolean turns(double error){
+            if(turnStuck>=TURN_STUCK)return false;
+            turnStuck=!Double.isNaN(turnLeft)&&error>turnLeft-1?turnStuck+1:0;
+            turnLeft=error;
+            return true;
+        }
         Approach(YukkuriEntity actor,Entity other,Vec3 destination){
             navigation=actor.getNavigation();peer=other==null?null:other.getUUID();
             body=other==null?null:other.getBoundingBox();this.destination=destination;
@@ -1291,10 +1303,16 @@ public final class SurfaceApproach {
         double remaining = from.distanceTo(destination);
         if (aim == destination && navigation instanceof YukkuriGroundNavigation) {
             float heading = yaw(from, destination);
+            var request = controller(actor).current;
+            double error = Math.abs(Math.IEEEremainder(heading - actor.yBodyRotO, 360));
             if (Gait.needsStandingTurn(remaining, actor.getBbWidth(), heading - actor.yBodyRotO, BodyAbility.of(actor).turnRate(),
                     !retreat && actor.motor().current() instanceof Walk)) {
-                turnInPlace(actor, heading);
-                return true;
+                if (request == null || request.turns(error)) {
+                    turnInPlace(actor, heading);
+                    return true;
+                }
+                GameplayLog.limited(actor, "approach", "turn_held", 200, "standing turn made no gain, walking on error={} remaining={}",
+                        Math.round(error), Math.round(remaining * 100) / 100.0);
             }
         }
         navigation.stop();
