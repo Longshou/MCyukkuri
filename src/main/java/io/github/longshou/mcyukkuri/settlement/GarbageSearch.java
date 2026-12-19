@@ -113,7 +113,7 @@ public final class GarbageSearch implements MotorOwner {
     }
 
     /** Whether it could go through a bin now. Reads only. */
-    public boolean wants() { return eligible(); }
+    public boolean wants() { return now() >= nextScan && now() >= nextTake && eligible(); }
 
     public boolean plan() {
         if (now() < nextScan || now() < nextTake || !eligible()) return false;

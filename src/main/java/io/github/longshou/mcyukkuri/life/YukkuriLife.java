@@ -1463,7 +1463,7 @@ public final class YukkuriLife {
             // A pending care of the young is not pushed aside by a long walk to the winter stock.
             if (entity.wintering().stockedHome() != null && (temperature.unsafeSleep() || hasUrgentNeed() || !familyCareDue()))
                 want(out, Want.WINTER_MEAL, hunger + 2, "winter_stock");
-            if (maySeekFood()) want(out, Want.MEAL, hunger, "nutrition=" + Math.round(nutrition));
+            if (maySeekFood() && mealVisible()) want(out, Want.MEAL, hunger, "nutrition=" + Math.round(nutrition));
         }
         if (!penned && nutrition < 30 && canEat() && level().getGameTime() >= cropSearchAfter
                 && Grazing.streetForager(entity) && EventHooks.canEntityGrief(level(), entity)) want(out, Want.CROP, 50, "crop");
@@ -1479,12 +1479,21 @@ public final class YukkuriLife {
         }
         if (eligibleForFoodBeg() && findBegPlayer() != null) want(out, Want.BEG, NeedDesire.errand(nutrition) - 3, "beg");
         if (!penned && !entity.isPassenger() && !entity.settlement().underway() && !hasUrgentNeed() && !entity.social().canContinue()
-                && !comfortDue()) want(out, Want.BED_CLAIM, 34, "bed");
+                && !comfortDue() && home.mayLookForBed()) want(out, Want.BED_CLAIM, 34, "bed");
         boolean restAllowed = !entity.isPassenger() && homeProvider().ordinaryRestAllowed(this);
         if (restAllowed && entity.outing().restsHere()) want(out, Want.OUTING_REST, 46, "outing");
         if (restAllowed && wantsOrdinarySleep() && (!temperature.unsafeSleep() || coldPaperSleepAllowed()))
             want(out, Want.REST, NeedDesire.rest(energy, restTime()), "energy=" + Math.round(energy));
         if (canNap()) want(out, Want.NAP, NeedDesire.nap(energy), "nap");
+    }
+
+    /** A reason to believe a meal is actually there: loose food in sight, a bowl believed stocked, or a held serving through a pane
+     *  or in the open. Without one, the body does not drop a real errand (a stall, a bin, a den) to go look. Reads only. */
+    private boolean mealVisible() {
+        if (seesLooseFoodNow() || hasBowlFood(Knowledge.WORTH_A_LOOK)) return true;
+        double range = foodNoticeRange();
+        return !level().getEntitiesOfClass(Player.class, entity.getBoundingBox().inflate(range),
+                p -> entity.distanceToSqr(p) <= range * range && seesOfferedWindowFood(p)).isEmpty();
     }
 
     /** A pending care of the young the family goal would take: read only, so the winter meal waits without waking that goal. */
