@@ -166,7 +166,7 @@ public final class YukkuriLife {
     private static final int SLEEP_TICKS = 620;
     private final LifeMeal meal = new LifeMeal(this);
     private final LifeHome home = new LifeHome(this);
-    private final StepWatch seatWatch = new StepWatch();
+    private final StepWatch seatWatch = new StepWatch(), bedWatch = new StepWatch();
     private boolean seatStalled;
     private int homeWait, planWait, restWait = 200, sleepTicks, toiletTicks;
     /** Project design: the {@link #sleepTicks} at which the wake clip has run out and the body gets up; 0 while the sleep is still asleep. */
@@ -599,6 +599,8 @@ public final class YukkuriLife {
     }
 
     public boolean walkToBed(BlockPos bed, Vec3 position, double speed) {
+        // Held by nest-mates on the seat or in the way: the walk is given up and the body settles where it stands.
+        if (entity.childhood().shouldStayWithParents() && bedWatch.stalled(entity)) { SurfaceApproach.halt(entity); return false; }
         SurfaceApproach.walk(entity, position, speed);
         if (entity.childhood().shouldStayWithParents() && SurfaceApproach.lastResult(entity, position) == SurfaceApproach.Result.BLOCKED) {
             var reason = SurfaceApproach.why(entity, position);
