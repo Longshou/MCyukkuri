@@ -88,7 +88,7 @@ final class Migration {
         if (!moving(group)) return searching(group) ? Phase.PICK_SITE : Phase.NONE;
         long t = now - group.migrateSince;
         if (t < DISCUSS_TICKS) return Phase.DISCUSS;
-        if (t < DISCUSS_TICKS + PREPARE_TICKS) return Phase.PREPARE;
+        if (now < marchAt(group)) return Phase.PREPARE;
         return switch (group.migrateLeg) {
             case REGROUP -> Phase.REGROUP;
             case PICK_SITE, PICK_NEARBY -> Phase.PICK_SITE;
@@ -97,7 +97,20 @@ final class Migration {
     }
 
     static boolean onJourney(SettlementData.Group group, long now) {
-        return moving(group) && now >= group.migrateSince + DISCUSS_TICKS + PREPARE_TICKS;
+        return moving(group) && now >= marchAt(group);
+    }
+
+    /** When the march begins: once every joiner has packed (or has nothing to pack), never later than the preparation limit. */
+    static long marchAt(SettlementData.Group group) {
+        long limit = group.migrateSince + DISCUSS_TICKS + PREPARE_TICKS;
+        return group.migrateMarchAt > 0 ? Math.min(limit, group.migrateMarchAt) : limit;
+    }
+
+    /** Called by the group's ticker: the march starts as soon as the discussion is over and every joining adult has packed or skipped. */
+    private static void readyToMarch(SettlementData.Group group, List<YukkuriEntity> members, long now) {
+        if (group.migrateMarchAt > 0 || now < group.migrateSince + DISCUSS_TICKS) return;
+        for (var m : members) if (joins(m, group) && m.family().adult() && !m.settlement().packedFor(group.migrateSince)) return;
+        group.migrateMarchAt = now;
     }
 
     static BlockPos walkTarget(SettlementData.Group group) {
@@ -188,6 +201,7 @@ final class Migration {
             if (phase == Phase.DISCUSS || phase == Phase.PREPARE || vanguard(level, group) == null) refreshVanguard(level, group);
             logPhase(level, group, phase, now);
             if (leader && phase == Phase.DISCUSS && (now - group.migrateSince) % 300 < 100) Performances.play(caller, "sad.migrate_discuss", Facts.of("migrate_discuss"));
+            if (phase == Phase.PREPARE) readyToMarch(group, members(level, group), now);
             if (!onJourney(group, now) || phase == Phase.PICK_SITE) return;
             var members = members(level, group);
             if (phase == Phase.REGROUP) {
@@ -220,7 +234,7 @@ final class Migration {
     }
 
     static boolean expired(SettlementData.Group group, long now) {
-        long deadline = Math.max(group.migrateLegAt, group.migrateSince + DISCUSS_TICKS + PREPARE_TICKS) + YukkuriConfig.MIGRATE_TIMEOUT.get();
+        long deadline = Math.max(group.migrateLegAt, marchAt(group)) + YukkuriConfig.MIGRATE_TIMEOUT.get();
         return now >= deadline;
     }
 
@@ -553,7 +567,7 @@ final class Migration {
         var data = SettlementData.get(level);
         if (!reserveTarget(data, group, site)) return Result.NOT_FOUND;
         var c = group.commons;
-        group.migrateTo = site; group.migrateSince = now;
+        group.migrateTo = site; group.migrateSince = now; group.migrateMarchAt = 0;
         group.migrateVanguard = null;
         group.migrateFirstSite = site;
         group.migrateRegroupAt = null;
@@ -676,7 +690,7 @@ final class Migration {
                 + " phase " + phase(group,now) + " elapsed " + (now-group.migrateSince) + census);
         releaseTarget(data, group, group.migrateTo);
         LOGGED_PHASES.remove(group);
-        group.migrateTo = null; group.migrateSince = 0; group.migrateRetry = now + NO_SITE_TICKS;
+        group.migrateTo = null; group.migrateSince = 0; group.migrateMarchAt = 0; group.migrateRetry = now + NO_SITE_TICKS;
         group.migrateVanguard = null; group.migrateArrivedAt = 0;
         group.commons.migrateReason = reason;
         group.migrateParty.clear();
@@ -720,7 +734,7 @@ final class Migration {
         c.note(now, "migrate_done", caller.getUUID(), c.migrateReason + " at " + group.migrateTo.toShortString()
                 + " after " + (now - group.migrateSince) + " ticks households=" + households);
         LOGGED_PHASES.remove(group);
-        group.center = group.migrateTo; group.migrateTo = null; group.migrateSince = 0;
+        group.center = group.migrateTo; group.migrateTo = null; group.migrateSince = 0; group.migrateMarchAt = 0;
         group.landCommons = null;
         group.migrateVanguard = null; group.migrateArrivedAt = 0;
         group.migrateParty.clear();

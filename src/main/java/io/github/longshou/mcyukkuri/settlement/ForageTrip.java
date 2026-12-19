@@ -702,8 +702,11 @@ public final class ForageTrip extends Goal {
             phase = Phase.OUT; ticks = 0; deadline = Math.max(deadline, hunt.deadline);
             GameplayLog.event(entity,"forage","phase=MUSTER -> OUT destination={} deadline={}",dest,deadline);return;
         }
-        if (horizontal(this.home) > 4) { failures = 0; travel(this.home); } // waiting never counts as a failed route
-        else if (!entity.getNavigation().isDone()) entity.getNavigation().stop();
+        if (horizontal(this.home) > 4) { failures = 0; if (hunt != null) hunt.mustered.remove(entity.getUUID()); travel(this.home); } // waiting never counts as a failed route
+        else {
+            if (hunt != null) hunt.mustered.add(entity.getUUID());
+            if (!entity.getNavigation().isDone()) entity.getNavigation().stop();
+        }
     }
     /**
      * A hunter's way back: the levy into the common store (a granary pile of the site, or the leader's store), then the

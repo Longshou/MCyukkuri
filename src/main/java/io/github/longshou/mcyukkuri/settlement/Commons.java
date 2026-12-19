@@ -102,6 +102,8 @@ public final class Commons {
         public BlockPos muster, dest;
         public long calledAt, departAt, deadline;
         public final Set<UUID> party = new LinkedHashSet<>(), defied = new LinkedHashSet<>(), done = new HashSet<>();
+        /** Party members that have announced they stand at the gathering point (each writes only its own id). */
+        public final Set<UUID> mustered = new HashSet<>();
         /** Portions paid into the common store (the levy) and taken home by the hunters. */
         public int delivered, kept, radius;
         public long day = -1;

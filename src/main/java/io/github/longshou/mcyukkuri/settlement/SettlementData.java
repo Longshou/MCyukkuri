@@ -92,6 +92,8 @@ public final class SettlementData extends SavedData {
         public long threatTime;
         public BlockPos migrateTo;
         public long migrateSince;
+        /** Game time the march began once every joiner had packed or skipped packing; 0 while the move is still discussed or prepared. */
+        public long migrateMarchAt;
         /** The walking scout that anchors this move, independently of the leader's office. */
         public UUID migrateVanguard;
         /** Game time when the vanguard (or the leader, if no vanguard) first stood at the destination; 0 until then. */
@@ -509,6 +511,7 @@ public final class SettlementData extends SavedData {
             if (group.migrateTo != null) {
                 value.putLong("MigrateTo", group.migrateTo.asLong());
                 value.putLong("MigrateSince", group.migrateSince);
+                value.putLong("MigrateMarchAt", group.migrateMarchAt);
                 if (group.migrateVanguard != null) value.putUUID("MigrateVanguard", group.migrateVanguard);
                 value.putLong("MigrateArrivedAt", group.migrateArrivedAt);
                 value.putInt("MigrateLeg", group.migrateLeg.ordinal());
@@ -628,6 +631,7 @@ public final class SettlementData extends SavedData {
                 if (value.contains("MigrateTo", Tag.TAG_LONG)) {
                     group.migrateTo = BlockPos.of(value.getLong("MigrateTo"));
                     group.migrateSince = value.getLong("MigrateSince");
+                    group.migrateMarchAt = value.getLong("MigrateMarchAt");
                     if (value.hasUUID("MigrateVanguard")) group.migrateVanguard = value.getUUID("MigrateVanguard");
                     group.migrateArrivedAt = value.getLong("MigrateArrivedAt");
                     group.migrateLeg = Migration.Leg.values()[value.getInt("MigrateLeg")];

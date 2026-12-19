@@ -9,7 +9,6 @@ import java.util.Comparator;
 import java.util.UUID;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.phys.Vec3;
 import java.util.Locale;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
@@ -213,7 +212,7 @@ public final class CommonHunt {
         hunt.radius = radius;
         hunt.departAt = now + MUSTER_TICKS;
         hunt.deadline = hunt.departAt + HUNT_TICKS;
-        hunt.party.clear(); hunt.done.clear(); hunt.delivered = 0; hunt.kept = 0; hunt.outcome = "";
+        hunt.party.clear(); hunt.done.clear(); hunt.mustered.clear(); hunt.delivered = 0; hunt.kept = 0; hunt.outcome = "";
         hunt.party.add(leader.getUUID());
         for (var m : party) { hunt.party.add(m.getUUID()); Performances.playNoticed(m, "joy.hunt_join", Facts.of("hunt_join")); }
         Performances.play(leader, "joy.hunt_call", Facts.of("hunt_call"));
@@ -229,7 +228,7 @@ public final class CommonHunt {
         var here = new ArrayList<UUID>();
         boolean all = true;
         for (UUID id : hunt.party) {
-            if (level.getEntity(id) instanceof YukkuriEntity m && m.isAlive() && m.distanceToSqr(Vec3.atBottomCenterOf(hunt.muster)) <= 6 * 6) here.add(id);
+            if (hunt.mustered.contains(id) && level.getEntity(id) instanceof YukkuriEntity m && m.isAlive()) here.add(id);
             else all = false;
         }
         if (!all && now < hunt.departAt) return;

@@ -164,6 +164,8 @@ public final class SettlementLife {
     public boolean migrating() { return Migration.moving(group()); }
     /** This member is a participating migrant still travelling to the selected destination. */
     public boolean underway() { return Migration.underway(entity); }
+    /** This member has packed (or found nothing to pack) for the move that began at {@code since}. */
+    public boolean packedFor(long since) { return packedFor == since; }
     /**
      * Family movement may use this while a group is truly marching, including a baby which deliberately has no independent
      * MigrationGoal. A failed move keeps departed parents and dependents with a different settled address on the return path.
@@ -511,7 +513,7 @@ public final class SettlementLife {
         // trails behind as an ordinary straggler instead of holding the whole column.
         var scout = Migration.vanguard(level(), group);
         if (scout != null && scout != entity
-                && now < group.migrateSince + Migration.DISCUSS_TICKS + Migration.PREPARE_TICKS + Migration.VANGUARD_HEAD_START
+                && now < Migration.marchAt(group) + Migration.VANGUARD_HEAD_START
                 && entity.distanceToSqr(Vec3.atBottomCenterOf(group.center)) <= 14 * 14) {
             wait = 20;
             return false;
