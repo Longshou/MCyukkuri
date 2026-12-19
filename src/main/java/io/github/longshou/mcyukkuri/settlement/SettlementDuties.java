@@ -11,6 +11,8 @@ import io.github.longshou.mcyukkuri.life.CareBlockEntity;
 import io.github.longshou.mcyukkuri.life.PoopBlockEntity;
 import io.github.longshou.mcyukkuri.life.Poops;
 import io.github.longshou.mcyukkuri.interaction.ItemContact;
+import io.github.longshou.mcyukkuri.intent.GoTo;
+import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.registry.ModItems;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.Comparator;
@@ -40,6 +42,7 @@ public final class SettlementDuties {
     private long pendingCheckAt;
     private boolean pending;
     private int elapsed, wait;
+    private final GoTo.Travel walk = new GoTo.Travel();
     public SettlementDuties(YukkuriEntity entity) { this.entity = entity; pit = new PitSlave(entity); }
     public PitSlave pit() { return pit; }
     private ServerLevel level() { return (ServerLevel)entity.level(); }
@@ -276,8 +279,10 @@ public final class SettlementDuties {
     }
     private boolean approach(BlockPos pos) {
         if (!local(pos) || !entity.life().dryStand(pos)) { stop(); return false; }
-        if (entity.distanceToSqr(Vec3.atBottomCenterOf(pos)) < .64) { entity.getNavigation().stop(); return true; }
-        if (elapsed % 20 == 1 && !entity.life().travel(pos, 1)) stop();
+        var stand = Vec3.atBottomCenterOf(pos);
+        if (entity.distanceToSqr(stand) < .64) { walk.stop(); entity.getNavigation().stop(); return true; }
+        var result = walk.tick("duty_walk", entity, stand, 1, level().getGameTime() + 400, () -> entity.distanceToSqr(stand) < .64);
+        if (result == IntentRunner.Result.EXHAUSTED || result == IntentRunner.Result.LOST) stop();
         return false;
     }
     public boolean dropCarrying() {
@@ -320,6 +325,7 @@ public final class SettlementDuties {
     public void cancelAssignment() { if (active()) stop(); dropCarrying(); }
     public void stop() {
         task = Task.NONE; item = null; toilet = destination = workCenter = heap = null; elapsed = 0; wait = 80;
+        walk.stop();
         entity.getNavigation().stop();
     }
     public CompoundTag save() {

@@ -4,6 +4,8 @@ import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
+import io.github.longshou.mcyukkuri.intent.GoTo;
+import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.life.PoopBlockEntity;
 import io.github.longshou.mcyukkuri.life.Poops;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
@@ -44,6 +46,7 @@ public final class PitSlave {
     private BlockPos rejectedFrom;
     private final Set<BlockPos> rejectedHeaps = new HashSet<>();
     private int ticks;
+    private final GoTo.Travel walk = new GoTo.Travel();
     /** Whether the last look found it inside the pit: the arrival is a real fact, not a phase of the walk. */
     private boolean inside;
 
@@ -98,7 +101,7 @@ public final class PitSlave {
         }
         if (!inside) {
             // A real arrival, whether the walk was still under way or an interruption had already put it down in the pit.
-            inside = true; phase = Phase.NONE; destination = null;
+            inside = true; phase = Phase.NONE; destination = null; walk.stop();
             GameplayLog.event(entity, "settlement", "pit slave back in pit at={} cells={}", entity.blockPosition(), cells.size());
         }
         if (entity.life().nutrition() <= HUNGRY_AT && entity.life().canEat() && eat()) return;
@@ -115,7 +118,9 @@ public final class PitSlave {
                         nearest, String.format("%.1f", Math.sqrt(nearest.distSqr(entity.blockPosition()))), entity.life().nutrition()});
             destination = nearest;
         } else if (destination == null || ticks % 100 == 0) destination = nearestCell();
-        if (ticks % 10 == 1 && !entity.life().travel(destination, 1.0)) {
+        var stand = Vec3.atBottomCenterOf(destination);
+        var result = walk.tick("pit_return", entity, stand, 1.0, level().getGameTime() + 600, () -> entity.distanceToSqr(stand) < 1);
+        if (result == IntentRunner.Result.EXHAUSTED || result == IntentRunner.Result.LOST) {
             retryAt = level().getGameTime() + RETRY_TICKS;
             GameplayLog.limited(entity, "settlement", "pit_return_failed", 600, "pit slave return failed reason=no_path pit={} distance={}", () -> new Object[]{
                         destination, String.format("%.1f", Math.sqrt(destination.distSqr(entity.blockPosition())))});
@@ -252,7 +257,7 @@ public final class PitSlave {
     }
 
     public void stop() {
-        phase = Phase.NONE; destination = null; ticks = 0;
+        phase = Phase.NONE; destination = null; ticks = 0; walk.stop();
         SurfaceApproach.stopWalking(entity);
     }
 }
