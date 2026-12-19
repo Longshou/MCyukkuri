@@ -152,7 +152,7 @@ final class Rescue implements Intent {
                 return List.of(() -> new Step.Sub(Ashore.swimOut(helper)));
             }
             return hat == null && !helper.life().custody().worn() ? null
-                    : List.of(() -> new Step.Sub(new SetOut.Launch(helper, deadline())));
+                    : List.of(() -> new Step.Sub(new SetOut.Launch(helper, deadline(), false)));
         }
         // The hull would be overloaded by the faller (her own load rule, the one her choice follows): she does not lift it aboard to
         // sink the hull under both of them. Where a bank stand reaches it she goes ashore and takes it out from there.

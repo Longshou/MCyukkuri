@@ -356,7 +356,7 @@ final class SetOut implements Intent, FamilyRendezvous {
         var hat = AquaticLife.hat(owner);
         if (hat == null && !AquaticLife.stick(owner)) {
             var stick = Waters.stick(owner, 10, true);
-            if (stick != null && sticks.add(stick.getUUID())) return fetch(stick);
+            if (stick != null && sticks.add(stick.getUUID())) return fetch(owner, stick);
         }
         // her hat knocked off or lost mid set-out: nothing left to set down, so the drive offers her own hat back
         if (hat == null && !owner.life().custody().worn()) {
@@ -523,9 +523,16 @@ final class SetOut implements Intent, FamilyRendezvous {
         /** Her hat afloat out of hop reach of every stand is drawn in with a braid paddling session, as a landing family does. */
         private final Ferry.Beckoning beckoning = new Ferry.Beckoning();
 
-        Launch(YukkuriEntity owner, long deadline) {
+        /** A journey takes the stick within reach before the hat goes down; a rescue must not detour for one. */
+        private final boolean fetchStick;
+        private final Set<UUID> sticks = new HashSet<>();
+        private final Set<BlockPos> shores = new HashSet<>();
+        private Waters.Edge heading;
+
+        Launch(YukkuriEntity owner, long deadline, boolean fetchStick) {
             this.owner = owner;
             this.deadline = deadline;
+            this.fetchStick = fetchStick;
         }
 
         @Override public long deadline() { return deadline; }
@@ -538,8 +545,22 @@ final class SetOut implements Intent, FamilyRendezvous {
         @Override public List<Method> methods() { return List.of(Plan.of("launch", this::derive)); }
         private List<Supplier<Step>> derive() {
             var hat = AquaticLife.hat(owner);
+            if (fetchStick && hat == null && !AquaticLife.stick(owner)) {
+                var stick = Waters.stick(owner, 10, true);
+                if (stick != null && sticks.add(stick.getUUID())) return fetch(owner, stick);
+            }
             if (hat != null) return AquaticLife.afloat(hat) ? Ferry.hopAboard(owner, hat, beckoning) : null;
-            return owner.life().custody().worn() ? place(owner) : null;
+            if (!owner.life().custody().worn()) return null;
+            // no berth here: walk to the nearest far shore that has one, as a full setting out does
+            if (Waters.berth(owner) == null) {
+                if (heading != null && SurfaceApproach.arrived(owner, heading.stand(owner.getBbWidth()))) { shores.add(heading.stand()); heading = null; }
+                if (heading == null) heading = Waters.farShore(owner, shores);
+                if (heading != null) {
+                    var stand = heading.stand(owner.getBbWidth());
+                    return List.of(() -> SurfaceApproach.arrived(owner, stand) ? null : new Step.Do(new Walk(stand)));
+                }
+            }
+            return place(owner);
         }
     }
 
@@ -629,7 +650,7 @@ final class SetOut implements Intent, FamilyRendezvous {
     private boolean lagging() { return strays(owner).stream().anyMatch(y -> !gathered(y)); }
 
     /** Walk beside the stick, face it, pick it up into her hat. */
-    private List<Supplier<Step>> fetch(ItemEntity stick) {
+    private static List<Supplier<Step>> fetch(YukkuriEntity owner, ItemEntity stick) {
         GameplayLog.event(owner, "aquatic", "stick target chosen item={} at={} afloat={}", stick.getUUID(), GameplayLog.at(stick.position()), stick.isInWater());
         return List.of(() -> {
                     var at = SurfaceApproach.beside(owner, stick, owner.getBbWidth() / 2 + .2, 1.2);
