@@ -115,6 +115,10 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
     private Object noBoardingStand;
     /** What her day weighs against waiting for a child (0..100), read from her own pulls each time she weighs her desires. */
     private double pressure;
+    /** Until when (game tick) the departure asked for her count: it stops for the count, so the ask outlives the stopped intent for a
+     *  bounded while and ends with the gap itself. Never saved. */
+    private long countAsked;
+    private static final int COUNT_WINDOW = 100;
 
     private AquaticGoal(YukkuriEntity body) {
         super(body);
@@ -376,8 +380,10 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
         if (due != null) countOffer(out, due, Tier.ORDINARY);
         // About to set out (or setting out): the gap her count would find is urgent, so the departure gives way to it and the hat does not
         // go down short.
-        boolean departing = due == null && !saving && !birth && !nursery && steadyFooting() && runner != null
-                && runner.intent() instanceof SetOut leaving && leaving.awaitingCount();
+        long now = body.level().getGameTime();
+        if (runner != null && runner.intent() instanceof SetOut leaving && leaving.awaitingCount()) countAsked = now + COUNT_WINDOW;
+        boolean departing = due == null && !saving && !birth && !nursery && steadyFooting() && now < countAsked
+                && headcount.departureDue();
         if (!aboard) {
             // labour's shore requirement is urgent unless saving a drowning child: it comes before every ordinary want, a committed departure included
             if (birth && hat != null && !Ashore.landed(body, hat)) out.add(Desire.of(DOMAIN, "come_ashore", floor(birthWant),
