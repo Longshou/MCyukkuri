@@ -28,6 +28,7 @@ import io.github.longshou.mcyukkuri.human.Custody;
 import io.github.longshou.mcyukkuri.intent.Conductor;
 import io.github.longshou.mcyukkuri.intent.Desire;
 import io.github.longshou.mcyukkuri.intent.Drive;
+import io.github.longshou.mcyukkuri.intent.GoTo;
 import io.github.longshou.mcyukkuri.intent.Intent;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.intent.Tier;
@@ -172,6 +173,7 @@ public final class FamilyLife {
     private final FamilySeparation separation;
     private final Courtship courtship;
     /** The search's own calls: a parent calling for a lost child, the child answering (transient). */
+    private final GoTo.Travel route=new GoTo.Travel();
     private final ChildCall call;
     /** The mate and older young who stand round a mother in labour or an offering parent (transient). */
     private final BirthAttendance birthAttendance;
@@ -1551,7 +1553,7 @@ public final class FamilyLife {
         var foster = fosterParent();
         if (foster != null && !ParentCarry.awaitsCarrier(entity)) {
             var caregiver = closestParent();
-            if (caregiver != null && !withinFollowDistance(caregiver)
+            if (caregiver != null && !withinFollowDistance(caregiver) && followAdmits(caregiver)
                     && (Bonds.parentOf(caregiver, entity)
                     || caregiver.life().nutrition() >= 35 && !ParentCarry.needsCarry(entity)))
                 return List.of(familyOffer("foster_follow",62,"foster_follow"));
@@ -1580,7 +1582,7 @@ public final class FamilyLife {
         // A travelling child that can locate its escort follows the live body before answering an old call.
         if(familyTravelling()){
             var escort=migrationEscort();
-            if(escort!=null&&!withinFollowDistance(escort))return List.of(familyOffer("migration_follow",60,"migration_follow"));
+            if(escort!=null&&!withinFollowDistance(escort)&&followAdmits(escort))return List.of(familyOffer("migration_follow",60,"migration_follow"));
         }
         // Only a child not kept to its nest leaves to answer a call; one at home stays there for the parent to come.
         if(heard!=null)return List.of(familyOffer("answer_call",74,"parent_call"));
@@ -1588,7 +1590,7 @@ public final class FamilyLife {
         // a young that watched her sail off (or was told to wait) keeps to its spot instead of walking after her along the bank
         if(tether.staying())
             return tether.leavingParent()!=null?List.of(familyOffer("watch_leave",45,"watch_leave")):List.of();
-        if(parent!=null&&!withinFollowDistance(parent))return List.of(familyOffer("follow_parent",58,"follow_parent"));
+        if(parent!=null&&!withinFollowDistance(parent)&&followAdmits(parent))return List.of(familyOffer("follow_parent",58,"follow_parent"));
         return tether.leavingParent()!=null?List.of(familyOffer("watch_leave",45,"watch_leave")):List.of();
     }
     /** An adult's errands compete by strength: every one that applies is offered, and the chooser takes the strongest
@@ -1641,9 +1643,9 @@ public final class FamilyLife {
             case "seek_help" -> seekingFamilyHelp() && !familyTravelling() && closestParent()==null && startFamilyHelp();
             case "watch_leave" -> startWatchLeave();
             case "stay_home" -> { task=Task.STAY_HOME;target=null;taskTicks=0;yield true; }
-            case "migration_follow" -> { var escort=migrationEscort(); if(escort==null||withinFollowDistance(escort))yield false;
+            case "migration_follow" -> { var escort=migrationEscort(); if(escort==null||withinFollowDistance(escort)||!followAdmits(escort))yield false;
                 target=escort;task=Task.FOLLOW;taskTicks=0;yield true; }
-            case "follow_parent" -> { var parent=closestParent(); if(parent==null||withinFollowDistance(parent))yield false;
+            case "follow_parent" -> { var parent=closestParent(); if(parent==null||withinFollowDistance(parent)||!followAdmits(parent))yield false;
                 tether.edgeCue(tether.leash());target=parent;task=Task.FOLLOW;taskTicks=0;yield true; }
             case "fetch_hat" -> { choreHat=hatChore(); if(choreHat==null)yield false;task=Task.FETCH_HAT;taskTicks=0;yield true; }
             case "first_meal" -> feeding.startFirstMealCare();
@@ -1975,11 +1977,22 @@ public final class FamilyLife {
         return child.family().familyTravelling() && child.family().task == Task.FOLLOW
                 && child.family().target == entity && !child.getNavigation().isDone();
     }
-    /** A full route, else vanilla's partial one: a parent or a lost child goes as near as the ground lets it (to the glass). */
-    private boolean navigateToward(BlockPos at,double speed){
-        if(entity.life().navigate(at,speed,false))return true;
-        var path=entity.getNavigation().createPath(at,0);
-        return path!=null&&entity.getNavigation().moveTo(path,speed);
+    /** Where a follower walks to: a parent's own gathering stand, the caller it hears (hearing counts as seeing), the body it sees
+     *  now, else the place it last saw it (the companion memory); null when it has no idea where the other is. */
+    private Vec3 followStand(YukkuriEntity other) {
+        var gather=gatherAt(other);
+        if(gather!=null)return gather;
+        if(call.answeringBeckon()||other==denialResponse()||Senses.sees(entity,other))return other.position();
+        var seen=headcount().memory().entry(other.getUUID());
+        return headcount().memory().local(seen)?seen.lastPos():null;
+    }
+    private boolean followReached(YukkuriEntity other,Vec3 stand) {
+        return Senses.sees(entity,other)&&withinFollowDistance(other,gatherAt(other))||SurfaceApproach.arrived(entity,stand)&&!Senses.sees(entity,other);
+    }
+    /** Offered only when the walk to that other is not the one that just found no route (a changed stand, start or occupant reopens it). */
+    private boolean followAdmits(YukkuriEntity other) {
+        var stand=followStand(other);
+        return stand!=null&&route.admits(entity,stand);
     }
     /** Water, boarding, delivery and braid work retain their dedicated family paths instead of being taken over by land-child search. */
     static boolean ordinaryLandFree(YukkuriEntity member) {
@@ -2187,12 +2200,13 @@ public final class FamilyLife {
             case RECEIVE_COURT -> courtship.tickReceiver();
             case FOLLOW -> {
                 boolean denial = target == denialResponse();
-                if(denial ? call.addressMother(target) : !entity.life().canRecognize(target)||withinFollowDistance(target)||tether.staying()){stop();return;}
+                if(denial&&call.addressMother(target)){stop();return;}
+                var stand=followStand(target);
+                if(!denial&&(!entity.life().canRecognize(target)||tether.staying())||stand==null||!denial&&followReached(target,stand)){stop();return;}
                 entity.getLookControl().setLookAt(target,20,20);
-                var at = gatherAt(target);
-                if(at!=null)SurfaceApproach.walk(entity,at,1.15);
-                else if(taskTicks%10==1&&!(familyTravelling()?navigateToward(target.blockPosition(),1.15)
-                        :entity.life().navigate(target.blockPosition(),1.15,false)))stop();
+                var result=route.tick("follow",entity,stand,1.15,level().getGameTime()+(familyTravelling()?1200:240)-taskTicks,
+                        ()->followReached(target,stand),target);
+                if(result!=IntentRunner.Result.RUNNING)stop();
             }
             case STAY_HOME -> {
                 var leaving=taskTicks%10==1?tether.leavingParent():null;
@@ -2230,7 +2244,8 @@ public final class FamilyLife {
                 if(searchChild!=null)tickLandChildSearch();
                 else {
                     if(searchAt==null||entity.distanceToSqr(searchAt)<2){stop();return;}
-                    if(taskTicks%20==1&&!navigateToward(BlockPos.containing(searchAt),.9))stop();
+                    var result=route.tick("search_walk",entity,searchAt,.9,level().getGameTime()+240-taskTicks,()->entity.distanceToSqr(searchAt)<2);
+                    if(result!=IntentRunner.Result.RUNNING)stop();
                 }
             }
             default -> { }
@@ -2328,6 +2343,7 @@ public final class FamilyLife {
     }
 
     public void stop() {
+        route.stop();
         glass.stop();
         call.stop();
         tether.cancelHop();
