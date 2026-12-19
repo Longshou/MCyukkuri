@@ -134,6 +134,11 @@ public final class NestDoorway {
         return Occupancy.at(BedContainer.of(actor,bed.getBlockPos()),point,actor.getBbWidth(),true)==Occupancy.INSIDE_SUPPORTED;
     }
 
+    private static boolean over(YukkuriEntity actor, CareBlockEntity bed, Vec3 point) {
+        var at = Occupancy.at(BedContainer.of(actor,bed.getBlockPos()),point,actor.getBbWidth(),true);
+        return at == Occupancy.INSIDE_SUPPORTED || at == Occupancy.PARTIAL;
+    }
+
     public static CareBlockEntity at(YukkuriEntity actor, Vec3 point) {
         for (var pos : BlockPos.betweenClosed(BlockPos.containing(point).offset(-1,-1,-1), BlockPos.containing(point).offset(1,0,1))) {
             var bed=bed(actor,pos); if(bed==null)continue;
@@ -245,17 +250,16 @@ public final class NestDoorway {
             var bed = bed(actor, pos);
             if (bed == null || !seen.add(bed.getBlockPos())) continue;
             var centre = bed.centre(); var door = shape(bed);
-            boolean was = inside(actor,bed,from), now = inside(actor,bed,to);
+            // In the nest means over its floor, so a body whose box a side wall clips still counts as inside.
+            boolean was = over(actor,bed,from), now = over(actor,bed,to);
             if (was == now) continue;
             var other = now ? from : to;
             boolean opening = opening(actor,bed,other);
-            // A body over the nest floor whose box a side wall clips is already in the nest: stepping clear of that wall is no crossing.
-            if (!opening && Occupancy.at(BedContainer.of(actor,bed.getBlockPos()),other,actor.getBbWidth(),true) == Occupancy.PARTIAL) continue;
             boolean driven=false;
             if(drive!=null){
                 var line=drive.subtract(from).multiply(1,0,1);
                 double t=line.lengthSqr()==0?0:Math.clamp(centre.subtract(from).dot(line)/line.lengthSqr(),0,1);
-                driven=was?!inside(actor,bed,drive):inside(actor,bed,drive)||inside(actor,bed,from.lerp(drive,t));
+                driven=was?!over(actor,bed,drive):over(actor,bed,drive)||over(actor,bed,from.lerp(drive,t));
             }
             GameplayLog.event(actor, "home", "bed crossing nest={} direction={} side={} opening={} source={} from={} at={} drive={}", bed.getBlockPos(),
                     now ? "in" : "out", door.facing().getName(), opening, driven?"walk":"physics",

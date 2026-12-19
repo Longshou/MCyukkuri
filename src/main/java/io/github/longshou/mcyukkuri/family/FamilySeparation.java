@@ -72,7 +72,7 @@ final class FamilySeparation {
     static boolean near(YukkuriEntity a,YukkuriEntity b){
         var home=a.habitat().shelter();
         return a.level()==b.level()&&a.distanceToSqr(b)<=64&&(a.hasLineOfSight(b)||home!=null&&home==b.habitat().shelter()
-                &&inside(home,a)&&inside(home,b)||FamilyNest.sameNest(a,b)&&(atHome(a)&&atHome(b)||a.distanceToSqr(b)<=9));
+                &&inside(home,a)&&inside(home,b)||FamilyNest.hears(a,b));
     }
     void dismissAtGlass(YukkuriEntity child,String reason){
         var id=child.getUUID();
