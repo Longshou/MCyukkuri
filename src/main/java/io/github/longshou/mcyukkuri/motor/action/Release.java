@@ -563,12 +563,13 @@ public final class Release implements Action, MotorOwner {
                 if (child.getVehicle() != carrier) return new Outcome.Interrupted("brim_lost");
                 var turning = ParentCarry.clearSeatTurn(carrier, Motor.turnYaw(carrier, turn.target()))
                         ? turn.tick(carrier) : Outcome.of(Reason.NO_ROOM, 0, "brim_turn_blocked");
-                if (turning instanceof Running) return turning;
+                if (turning instanceof Running running) return new Running((TRIES + 1) * SPAN + running.metric(), running.travel());
                 turn = null;
                 if (turning instanceof Outcome.Done) startBrimHop();
                 else brimResult = (Outcome) turning;
             }
-            if (brimResult == null) return new Running(0, TravelMode.CONSUMED);
+            // Above every metric of the lowering this hop may fall back to, so the lowering's own progress opens a fresh window.
+            if (brimResult == null) return new Running((TRIES + 1) * SPAN, TravelMode.CONSUMED);
             if (brimResult instanceof Outcome.Done) {
                 released = true;
                 return new Outcome.Done("released");
