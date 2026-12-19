@@ -5,6 +5,7 @@ import io.github.longshou.mcyukkuri.mind.MindLife;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
+import io.github.longshou.mcyukkuri.social.Temperament;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 
@@ -84,7 +85,9 @@ public final class PlayWant {
             case TRAMPOLINE -> wants(entity) && entity.childhood().canJump()
                     && !BodyAbility.cannotSpring(entity)
                     && entity.life().energy() >= stopEnergy(entity) + TRAMPOLINE_START_MARGIN;
-            case SLIDE -> wants(entity) && BodyAbility.of(entity).scrambleRise() >= SLIDE_STEP_RISE;
+            // A wary body does not climb the slide even when nothing else is left to try.
+            case SLIDE -> wants(entity) && !entity.life().personality().temperament().is(Temperament.Gate.WARY)
+                    && BodyAbility.of(entity).scrambleRise() >= SLIDE_STEP_RISE;
             case CERAMIC -> wants(entity);
         };
     }
