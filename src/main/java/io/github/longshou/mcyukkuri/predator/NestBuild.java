@@ -115,7 +115,10 @@ final class NestBuild {
     }
 
     /** The founder's clock: its record of the frame, then its look at the ground. */
+    /** The founder's own clock, while it is not already committed to building: once a frame or a flight owns the body
+     *  ({@link #start} has run), {@link #lay} and the build flow alone keep the frame record true. */
     void clock() {
+        if (flight.founding()) return;
         watch();
         look();
     }
