@@ -460,10 +460,7 @@ public final class HabitatLife {
             return task==Task.RELOCATE;
         }
         if(!housed) {
-            if(hasNestProject()) {
-                cancelNestProject();
-                if(hasNestProject())return false;
-            }
+            if(hasNestProject())return false; // tick() drops a nest project with no valid home
             if(residence()==Residence.HOUSED&&home==null)
                 GameplayLog.limited(entity,"habitat","care.housed",6000,"housed by care nest address={} no vagrant project",entity.life().homeStand());
             if(!freeForWork() || entity.mind().feeling().mourning() || entity.mind().feeling().prefersPartingGaze())return seasonal.start(null);
@@ -493,10 +490,7 @@ public final class HabitatLife {
                 return task==Task.RELOCATE;
             }
         }
-        if(hasNestProject()) {
-            if(!nestProjectValid())cancelNestProject();
-            return false;
-        }
+        if(hasNestProject())return false;
         // Young residents eat and observe the season, but do not maintain the household before their nest gate.
         if(!entity.family().adult()&&!entity.childhood().canLiveIndependently()) {
             if(!carrying().isEmpty()&&entity.life().dryStand(entity.blockPosition()))dropCarrying();

@@ -4,8 +4,11 @@ import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
+import io.github.longshou.mcyukkuri.intent.Desire;
+import io.github.longshou.mcyukkuri.intent.ExecutorGate;
 import io.github.longshou.mcyukkuri.intent.GoTo;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
+import io.github.longshou.mcyukkuri.intent.Tier;
 import io.github.longshou.mcyukkuri.life.PoopBlockEntity;
 import io.github.longshou.mcyukkuri.life.Poops;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
@@ -83,12 +86,14 @@ public final class PitSlave {
                 && !entity.isPassenger() && !entity.isInWaterOrBubble() && !entity.isOnFire() && !entity.life().isSleeping()
                 && !entity.settlement().underway() && !entity.family().laboring() && !entity.family().birthDuty() && !entity.body().dying();
     }
-    public boolean canUse() {
-        return penned() && level().getGameTime() >= retryAt && ready() && !entity.settlement().duties().workPending();
+    /** Its post: stay in the pit unless it has cleaning to do for the one who assigned it (that is read, not claimed). */
+    public List<Desire> offers() {
+        if (!penned() || level().getGameTime() < retryAt || !ready() || entity.settlement().duties().workPending()) return List.of();
+        return List.of(Desire.offer("pit", "stay", null, 70, 0, Tier.ORDINARY,
+                () -> List.of(entity.blockPosition(), cells.size()), () -> "phase=" + phase));
     }
-    public boolean canContinue() {
-        return penned() && level().getGameTime() >= retryAt && ready() && !entity.settlement().duties().workPending();
-    }
+    public boolean stillValid() { return !offers().isEmpty(); }
+    public ExecutorGate.Step advance() { tick(); return ExecutorGate.Step.RUNNING; }
 
     public void tick() {
         ticks++;

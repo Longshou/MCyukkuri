@@ -161,7 +161,7 @@ final class YukkuriGoals {
         owner.createDrivenOut();
         goalSelector.addGoal(2, landBinding(PresentationGoals.DRIVEN_OUT, owner.drivenOut()));
         // Below the life needs, above every errand: a slave kept in the waste pit stays in it (settlement/PitSlave).
-        goalSelector.addGoal(4, presentationGoals.bind(PresentationGoals.PIT_SLAVE, new PitSlaveGoal()));
+        executor(4, presentationGoals.bind(PresentationGoals.PIT_SLAVE, new PitSlaveGoal()));
         homeTerritory = new HomeTerritoryGoal(owner);
         goalSelector.addGoal(3, landBinding(PresentationGoals.HOME_TERRITORY, homeTerritory));
         goalSelector.addGoal(3, voluntaryLandBinding(PresentationGoals.HOME_CLAIM, new HomeClaimGoal(owner)));
@@ -263,12 +263,12 @@ final class YukkuriGoals {
         goalSelector.addGoal(4, basicBinding(PresentationGoals.HABITAT, new HabitatGoal()));
         // Priority 4: at 6 the (also priority 6) social goals kept the move flag whenever the child was seeking its parents' company, so the leave-taking never got its turn.
         goalSelector.addGoal(FarewellArbitration.DEPARTURE_PRIORITY, landBinding(PresentationGoals.INDEPENDENCE, owner.independence()));
-        goalSelector.addGoal(6, landBinding(PresentationGoals.DUTIES, new SettlementDutyGoal()));
+        executor(6, presentationGoals.bind(PresentationGoals.DUTIES, new SettlementDutyGoal()));
         goalSelector.addGoal(6, landBinding(PresentationGoals.SETTLEMENT, new SettlementGoal()));
         // A migration (discussion, packing, march) outranks daily, social and family routines; the life needs (3) still come first.
         goalSelector.addGoal(4, landBinding(PresentationGoals.MIGRATION, new MigrationGoal()));
-        goalSelector.addGoal(3, landBinding(PresentationGoals.WILD_EVENT, new WildEventGoal(owner, true)));
-        goalSelector.addGoal(5, landBinding(PresentationGoals.WILD_EVENT, new WildEventGoal(owner, false)));
+        executor(3, presentationGoals.bind(PresentationGoals.WILD_EVENT, new WildEventGoal(owner, true)));
+        executor(5, presentationGoals.bind(PresentationGoals.WILD_EVENT, new WildEventGoal(owner, false)));
         kindness = new Kindness(owner);
         executor(4, new KindnessGoal());
         goalSelector.addGoal(4, landGoal(owner.outing(), false));
@@ -280,7 +280,7 @@ final class YukkuriGoals {
         executor(5, presentationGoals.bind(PresentationGoals.GROUP, new GroupGoal()));
         goalSelector.addGoal(6, landBinding(PresentationGoals.KEEPSAKE, new KeepsakeGoal()));
         owner.createWintering();
-        goalSelector.addGoal(7, basicBinding(PresentationGoals.WINTERING, owner.wintering()));
+        executor(7, presentationGoals.bind(PresentationGoals.WINTERING, new WinteringGoal()));
         // Needs and duties can take the flags from a parent that is watching its child leave.
         goalSelector.addGoal(EmotionCourse.PARTING_PRIORITY, basicBinding(PresentationGoals.EMOTION,
                 new EmotionCourse.CourseGoal(owner, EmotionCourse.PARTING_PRIORITY)));
@@ -492,21 +492,31 @@ final class YukkuriGoals {
         @Override public void tick() { owner.habitat().tickGoal(); }
         @Override public void stop() { owner.habitat().stop(); }
     }
-    private final class PitSlaveGoal extends Goal {
-        PitSlaveGoal() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
-        @Override public boolean canUse() { return owner.settlement().duties().pit().canUse(); }
-        @Override public boolean canContinueToUse() { return owner.settlement().duties().pit().canContinue(); }
-        @Override public boolean requiresUpdateEveryTick() { return true; }
-        @Override public void tick() { owner.settlement().duties().pit().tick(); }
-        @Override public void stop() { owner.settlement().duties().pit().stop(); }
+    private final class WinteringGoal extends LandExecutor {
+        WinteringGoal() { super(Flag.MOVE, Flag.LOOK); }
+        @Override protected List<Desire> wants() { return owner.wintering().offers(); }
+        @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) { return owner.wintering().begin(offer); }
+        @Override public boolean stillValid() { return owner.wintering().canContinue(); }
+        @Override public Step advance() { return owner.wintering().advance(); }
+        @Override public void end(String reason) { owner.wintering().stop(); }
     }
-    private final class SettlementDutyGoal extends Goal {
-        SettlementDutyGoal() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
-        @Override public boolean canUse() { return !owner.agitation().hunting() && owner.settlement().duties().canUse(); }
-        @Override public boolean canContinueToUse() { return owner.settlement().duties().canContinue(); }
-        @Override public boolean requiresUpdateEveryTick() { return true; }
-        @Override public void tick() { owner.settlement().duties().tickGoal(); }
-        @Override public void stop() { owner.settlement().duties().stop(); }
+    private final class PitSlaveGoal extends DriveGoal {
+        PitSlaveGoal() { super(owner); setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
+        @Override protected boolean eligible() { return true; }
+        @Override protected List<Desire> wants() { return owner.settlement().duties().pit().offers(); }
+        @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) { return true; }
+        @Override public boolean stillValid() { return owner.settlement().duties().pit().stillValid(); }
+        @Override public Step advance() { return owner.settlement().duties().pit().advance(); }
+        @Override public void end(String reason) { owner.settlement().duties().pit().stop(); }
+    }
+    private final class SettlementDutyGoal extends LandExecutor {
+        SettlementDutyGoal() { super(Flag.MOVE, Flag.LOOK); }
+        @Override protected boolean eligible() { return super.eligible() && !owner.agitation().hunting(); }
+        @Override protected List<Desire> wants() { return owner.settlement().duties().offers(); }
+        @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) { return owner.settlement().duties().begin(offer); }
+        @Override public boolean stillValid() { return owner.settlement().duties().stillValid(); }
+        @Override public Step advance() { return owner.settlement().duties().advance(); }
+        @Override public void end(String reason) { owner.settlement().duties().stop(); }
     }
     private final class SettlementGoal extends Goal {
         SettlementGoal() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }

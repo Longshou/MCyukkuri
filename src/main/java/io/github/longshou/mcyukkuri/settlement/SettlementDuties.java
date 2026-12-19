@@ -15,7 +15,14 @@ import io.github.longshou.mcyukkuri.intent.GoTo;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.registry.ModItems;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
+import io.github.longshou.mcyukkuri.intent.Chooser;
+import io.github.longshou.mcyukkuri.intent.Desire;
+import io.github.longshou.mcyukkuri.intent.Drive;
+import io.github.longshou.mcyukkuri.intent.ExecutorGate;
+import io.github.longshou.mcyukkuri.intent.Tier;
 import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -37,6 +44,9 @@ public final class SettlementDuties {
     private Task task = Task.NONE;
     private ItemEntity item;
     private BlockPos destination, toilet, workCenter, heap;
+    /** The key of the duty taken up (what the chooser holds). */
+    private Object held;
+    private Task heldTask = Task.NONE;
     /** The slave's life in the waste pit (its goal runs whenever no assigned work is pending). */
     private final PitSlave pit;
     private long pendingCheckAt;
@@ -84,8 +94,9 @@ public final class SettlementDuties {
         var group = entity.settlement().group();
         return group != null && level().hasChunkAt(pos) && pos.distSqr(group.center) <= 32 * 32;
     }
-    private boolean workArea(BlockPos pos) {
-        return workCenter != null && local(pos) && pos.distSqr(workCenter) <= 6 * 6;
+    private boolean workArea(BlockPos pos) { return workArea(workCenter, pos); }
+    private boolean workArea(BlockPos center, BlockPos pos) {
+        return center != null && local(pos) && pos.distSqr(center) <= 6 * 6;
     }
     /** Land households work around their assigner's real shelter. */
     private BlockPos workCenter(YukkuriEntity assigner) {
@@ -127,64 +138,100 @@ public final class SettlementDuties {
         return pending;
     }
 
-    public boolean canUse() {
-        if (wait > 0) return false;
-        if (!ready()) return false;
-        wait = 80;
+    /** What a duty would be about, read from the world without touching any state. */
+    private record Plan(Task task, ItemEntity item, BlockPos heap, BlockPos toilet, BlockPos destination, BlockPos workCenter,
+                        YukkuriEntity other) {
+        Object target() {
+            return switch (task) {
+                case PICKUP -> item.getUUID();
+                case SCOOP -> heap;
+                case TOILET -> toilet;
+                case RETREAT -> other.getUUID();
+                default -> destination;
+            };
+        }
+    }
+    private Plan memo;
+    private long memoUntil;
+
+    /** The one duty on offer (a shunned outcast's withdrawal, or cleaning for its assigner): pure, so the chooser may read it freely. */
+    public List<Desire> offers() {
+        if (active()) return canContinue() ? List.of(offer(heldTask, held)) : List.of();
+        if (wait > 0 || !ready()) return List.of();
+        long now = level().getGameTime();
+        if (now >= memoUntil) { memo = plan(); memoUntil = now + 40; }
+        return memo == null ? List.of() : List.of(offer(memo.task(), memo.target()));
+    }
+    private Desire offer(Task kind, Object target) {
+        return Desire.offer("duty", kind.name().toLowerCase(Locale.ROOT), target, kind == Task.RETREAT ? 62 : 50, 0, Tier.ORDINARY,
+                () -> List.of(entity.blockPosition(), target), () -> "task=" + kind);
+    }
+    private Plan plan() {
         var record = entity.settlement().society().record();
-        if (record == null) return false;
+        if (record == null) return null;
         if (record.role == SettlementData.Role.OUTCAST) {
             var source = record.observer == null ? null : level().getEntity(record.observer);
             if (!(source instanceof YukkuriEntity observer) || !observer.isAlive() || !SettlementSociety.rejects(observer, entity)
-                    || !observer.hasLineOfSight(entity) || entity.distanceToSqr(observer) > 36) return false;
-            Vec3 away = DefaultRandomPos.getPosAway(entity, 10, 2, observer.position());
-            if (away == null || !local(BlockPos.containing(away)) || !entity.life().dryStand(BlockPos.containing(away))
-                    || !entity.life().reachable(BlockPos.containing(away), false)) return false;
-            destination = BlockPos.containing(away); task = Task.RETREAT; elapsed = 0; return true;
+                    || !observer.hasLineOfSight(entity) || entity.distanceToSqr(observer) > 36) return null;
+            return new Plan(Task.RETREAT, null, null, null, null, null, observer);
         }
         var assigner = assigner();
-        if (assigner == null || !canUseMouth() || !EventHooks.canEntityGrief(level(), entity)) return false;
-        workCenter = workCenter(assigner);
-        if (workCenter == null || !local(workCenter)) return false;
-        destination = dumpSite();
-        if (destination == null) return false;
-        if (!carrying().isEmpty()) { task = Task.DUMP; elapsed = 0; return true; }
-        item = level().getEntitiesOfClass(ItemEntity.class, entity.getBoundingBox().inflate(8), waste -> waste.isAlive()
-                && waste.getItem().is(ModItems.WASTE.get()) && !waste.hasPickUpDelay() && workArea(waste.blockPosition())
+        if (assigner == null || !canUseMouth() || !EventHooks.canEntityGrief(level(), entity)) return null;
+        var center = workCenter(assigner);
+        if (center == null || !local(center)) return null;
+        var dump = dumpSite(center);
+        if (dump == null) return null;
+        if (!carrying().isEmpty()) return new Plan(Task.DUMP, null, null, null, dump, center, assigner);
+        var wasteItem = level().getEntitiesOfClass(ItemEntity.class, entity.getBoundingBox().inflate(8), waste -> waste.isAlive()
+                && waste.getItem().is(ModItems.WASTE.get()) && !waste.hasPickUpDelay() && workArea(center, waste.blockPosition())
                 && !GroupPits.inPit(level(), entity.settlement().group(), waste.blockPosition())
                 && waste.getPersistentData().getLong("YukkuriClearedUntil") <= level().getGameTime() && entity.hasLineOfSight(waste))
                 .stream().sorted(Comparator.comparingDouble(entity::distanceToSqr))
                 .filter(waste -> entity.life().dryStand(waste.blockPosition()) && entity.life().reachable(waste.blockPosition(), false))
                 .findFirst().orElse(null);
-        if (item != null) {
-            task = Task.PICKUP; elapsed = 0;
-            GameplayLog.event(entity, "settlement", "cleanup start source=ground waste={} at={} dump={} assigner={}", item.getId(), item.blockPosition(), destination, assigner.getUUID());
-            return true;
-        }
-        heap = Poops.near(level(), workCenter, 6, 3).stream().filter(poop -> poop.count() > 0).map(poop -> poop.getBlockPos())
-                .filter(pos -> workArea(pos) && entity.distanceToSqr(Vec3.atCenterOf(pos)) <= 12 * 12 && !GroupPits.inPit(level(), entity.settlement().group(), pos))
+        if (wasteItem != null) return new Plan(Task.PICKUP, wasteItem, null, null, dump, center, assigner);
+        var poopHeap = Poops.near(level(), center, 6, 3).stream().filter(poop -> poop.count() > 0).map(poop -> poop.getBlockPos())
+                .filter(pos -> workArea(center, pos) && entity.distanceToSqr(Vec3.atCenterOf(pos)) <= 12 * 12 && !GroupPits.inPit(level(), entity.settlement().group(), pos))
                 .sorted(Comparator.comparingDouble(pos -> pos.distSqr(entity.blockPosition()))).limit(3)
                 .filter(pos -> entity.life().dryStand(pos) && entity.life().reachable(pos, false)).findFirst().orElse(null);
-        if (heap != null) {
-            task = Task.SCOOP; elapsed = 0;
-            GameplayLog.event(entity, "settlement", "cleanup start source=heap at={} volume={} dump={} assigner={}", heap,
-                    Poops.portions(level(), heap), destination, assigner.getUUID());
+        if (poopHeap != null) return new Plan(Task.SCOOP, null, poopHeap, null, dump, center, assigner);
+        for (var pos : BlockPos.betweenClosed(center.offset(-6,-2,-6), center.offset(6,2,6))) {
+            if (!workArea(center, pos) || entity.distanceToSqr(Vec3.atCenterOf(pos)) > 12 * 12) continue;
+            if (level().getBlockEntity(pos) instanceof CareBlockEntity care && care.kind() == CareBlock.Kind.TOILET && care.waste() > 0
+                    && standBeside(pos) != null) return new Plan(Task.TOILET, null, null, pos.immutable(), dump, center, assigner);
+        }
+        return null;
+    }
+
+    /** Takes up the offered duty on the surviving tick; the world is read again, and a changed one just defers the duty. */
+    public boolean begin(Chooser.Offer<Drive.Executor> offer) {
+        var plan = plan();
+        if (plan == null || plan.task() != task(offer) || !plan.target().equals(offer.desire().target())) { wait = 80; memoUntil = 0; return false; }
+        elapsed = 0; held = plan.target(); heldTask = task = plan.task(); item = plan.item(); heap = plan.heap(); toilet = plan.toilet();
+        workCenter = plan.workCenter();
+        if (task == Task.RETREAT) {
+            Vec3 away = DefaultRandomPos.getPosAway(entity, 10, 2, plan.other().position());
+            if (away == null || !local(BlockPos.containing(away)) || !entity.life().dryStand(BlockPos.containing(away))
+                    || !entity.life().reachable(BlockPos.containing(away), false)) { stop(); return false; }
+            destination = BlockPos.containing(away);
             return true;
         }
-        for (var pos : BlockPos.betweenClosed(workCenter.offset(-6,-2,-6), workCenter.offset(6,2,6))) {
-            if (!workArea(pos) || entity.distanceToSqr(Vec3.atCenterOf(pos)) > 12 * 12) continue;
-            if (level().getBlockEntity(pos) instanceof CareBlockEntity care && care.kind() == CareBlock.Kind.TOILET && care.waste() > 0) {
-                var stand = standBeside(pos);
-                if (stand != null) {
-                    toilet = pos.immutable(); task = Task.TOILET; elapsed = 0;
-                    GameplayLog.event(entity, "settlement", "cleanup start source=toilet at={} dump={} assigner={}", toilet, destination, assigner.getUUID());
-                    return true;
-                }
-            }
-        }
-        return false;
+        destination = plan.destination();
+        var assigner = plan.other();
+        if (task == Task.PICKUP) GameplayLog.event(entity, "settlement", "cleanup start source=ground waste={} at={} dump={} assigner={}", item.getId(), item.blockPosition(), destination, assigner.getUUID());
+        else if (task == Task.SCOOP) GameplayLog.event(entity, "settlement", "cleanup start source=heap at={} volume={} dump={} assigner={}", heap,
+                Poops.portions(level(), heap), destination, assigner.getUUID());
+        else if (task == Task.TOILET) GameplayLog.event(entity, "settlement", "cleanup start source=toilet at={} dump={} assigner={}", toilet, destination, assigner.getUUID());
+        return true;
     }
-    private BlockPos dumpSite() {
+    private static Task task(Chooser.Offer<Drive.Executor> offer) { return Task.valueOf(offer.desire().intentId().toUpperCase(Locale.ROOT)); }
+    /** One tick of the taken-up duty. */
+    public ExecutorGate.Step advance() {
+        tickGoal();
+        return active() ? ExecutorGate.Step.RUNNING : ExecutorGate.Step.DONE;
+    }
+    public boolean stillValid() { return active() && canContinue(); }
+    private BlockPos dumpSite(BlockPos workCenter) {
         // Outside the six-block cleaning area; bounded local dry paths only, never a teleport.
         // An independent resident may live here while currently roaming outside the work radius.
         // A community with a waste pit has everything carried there, into the dip itself.
@@ -324,7 +371,7 @@ public final class SettlementDuties {
     }
     public void cancelAssignment() { if (active()) stop(); dropCarrying(); }
     public void stop() {
-        task = Task.NONE; item = null; toilet = destination = workCenter = heap = null; elapsed = 0; wait = 80;
+        task = Task.NONE; heldTask = Task.NONE; held = null; item = null; toilet = destination = workCenter = heap = null; elapsed = 0; wait = 80;
         walk.stop();
         entity.getNavigation().stop();
     }

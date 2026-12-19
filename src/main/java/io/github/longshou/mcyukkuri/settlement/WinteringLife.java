@@ -5,30 +5,34 @@ import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.season.Season;
-import java.util.EnumSet;
+import io.github.longshou.mcyukkuri.intent.Chooser;
+import io.github.longshou.mcyukkuri.intent.Desire;
+import io.github.longshou.mcyukkuri.intent.Drive;
+import io.github.longshou.mcyukkuri.intent.ExecutorGate;
+import io.github.longshou.mcyukkuri.intent.Tier;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import io.github.longshou.mcyukkuri.rare.RareForms;
 
 /** Optional winter sheltering, not hibernation. Owns no items and grants no physiological rewards. */
-public final class WinteringLife extends Goal {
+public final class WinteringLife {
     private final YukkuriEntity entity;
     private BlockPos target;
     private boolean running, staying, mealRoute, yielded;
     private int elapsed, mealTicks, yieldLeft;
-    private long nextStay, nextMeal;
+    private long nextStay, nextMeal, probeAt;
+    private BlockPos probed;
     /** Mouth contact with the home's forage pile while taking a stored meal. */
     private final PileContact mealContact;
 
     public WinteringLife(YukkuriEntity entity) {
         this.entity = entity;
         this.mealContact = new PileContact(entity);
-        setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
     }
     private ServerLevel level() { return (ServerLevel) entity.level(); }
     public static boolean winter(YukkuriEntity entity) {
@@ -74,35 +78,46 @@ public final class WinteringLife extends Goal {
     private boolean warmHome(ShelterBlockEntity home) {
         return home != null && home.insulated() && entity.life().temperature().comfortableAt(home.bed(entity.getUUID()));
     }
-    @Override public boolean canUse() {
-        if (level().getGameTime() < nextStay || !stayReady() || RareForms.winterActive(entity)) return false;
-        nextStay = level().getGameTime() + 100;
-        var home = stockedHome();
-        if (!warmHome(home)) return false;
-        var bed = home.bed(entity.getUUID());
-        if (!reached(bed) && !entity.life().reachable(bed, false)) return false;
-        target = bed.immutable(); return true;
+    /** Staying in a warm, stocked home: offered only once its bed is known to be reachable (that look is kept for 100 ticks). */
+    public List<Desire> offers() {
+        if (running) return canContinue() ? List.of(offer(target)) : List.of();
+        long now = level().getGameTime();
+        if (now < nextStay || !stayReady() || RareForms.winterActive(entity)) return List.of();
+        if (now >= probeAt) { probeAt = now + 100; probed = probe(); }
+        return probed == null ? List.of() : List.of(offer(probed));
     }
-    @Override public void start() {
-        running = true; staying = false; elapsed = 0;
+    private Desire offer(BlockPos bed) {
+        return Desire.offer("winter", "stay", bed, 40, 0, Tier.ORDINARY, () -> List.of(entity.blockPosition(), bed), () -> "bed=" + bed);
+    }
+    private BlockPos probe() {
+        var home = stockedHome();
+        if (!warmHome(home)) return null;
+        var bed = home.bed(entity.getUUID());
+        return reached(bed) || entity.life().reachable(bed, false) ? bed.immutable() : null;
+    }
+    public boolean begin(Chooser.Offer<Drive.Executor> offer) {
+        var bed = (BlockPos) offer.desire().target();
+        if (!bed.equals(probe())) { probeAt = 0; nextStay = level().getGameTime() + 100; return false; }
+        target = bed; running = true; staying = false; elapsed = 0;
         GameplayLog.limited(entity, "winter", "shelter.start", 1200, "shelter started bed={} nutrition={} energy={}",
                 target, entity.life().nutrition(), entity.life().energy());
+        return true;
     }
-    @Override public boolean canContinueToUse() {
+    public boolean canContinue() {
         if (!running || elapsed >= 400 || !stayReady()) return false;
         var home = stockedHome();
         return home != null && target.equals(home.bed(entity.getUUID())) && home.insulated()
                 && (elapsed % 20 != 0 || warmHome(home));
     }
-    @Override public boolean requiresUpdateEveryTick() { return true; }
-    @Override public void tick() {
-        if (!canContinueToUse()) { stop(); return; }
+    public ExecutorGate.Step advance() {
+        if (!canContinue()) { stop(); return ExecutorGate.Step.DONE; }
         elapsed++;
         staying = reached(target);
         if (staying) entity.getNavigation().stop();
-        else if (elapsed % 20 == 1 && !entity.life().navigate(target, 1, false)) stop();
+        else if (elapsed % 20 == 1 && !entity.life().navigate(target, 1, false)) { stop(); return ExecutorGate.Step.DONE; }
+        return ExecutorGate.Step.RUNNING;
     }
-    @Override public void stop() {
+    public void stop() {
         if (running) GameplayLog.limited(entity, "winter", "shelter.stop", 1200,
                 "shelter stopped bed={} staying={} elapsed={} nutrition={} energy={}",
                 target, staying, elapsed, entity.life().nutrition(), entity.life().energy());

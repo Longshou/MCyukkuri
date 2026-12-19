@@ -7,6 +7,7 @@ import io.github.longshou.mcyukkuri.headwear.Recognition;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.life.Expulsion;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import java.util.Comparator;
@@ -129,7 +130,7 @@ public final class CommunityRules {
             if (same) {
                 // A pregnancy the rules forbade is visible to everyone (the belly or the stem).
                 var s = commons.existing(other.getUUID());
-                if (s != null && s.illicitCourtship > 0 && now - s.illicitCourtship < COURTSHIP_MEMORY && (pregnant(other) || partnerPregnant(level, other))
+                if (s != null && s.illicitCourtship > 0 && now - s.illicitCourtship < COURTSHIP_MEMORY && (pregnant(other) || partnerPregnant(level, member, other))
                         && member.life().canRecognize(other)) {
                     s.illicitCourtship = 0;
                     report(other, group, Offence.ILLICIT_BIRTH, member, "pregnancy");
@@ -211,9 +212,10 @@ public final class CommunityRules {
         var brood = entity.family().brood();
         return brood != null && !brood.cancelled && !brood.complete();
     }
-    private static boolean partnerPregnant(ServerLevel level, YukkuriEntity entity) {
+    /** The belly of the partner counts only for an observer who sees that partner too. */
+    private static boolean partnerPregnant(ServerLevel level, YukkuriEntity observer, YukkuriEntity entity) {
         var id = entity.family().partner();
-        return id != null && level.getEntity(id) instanceof YukkuriEntity partner && partner.isAlive() && pregnant(partner);
+        return id != null && level.getEntity(id) instanceof YukkuriEntity partner && partner.isAlive() && Senses.sees(observer, partner) && pregnant(partner);
     }
     /** Loaded young (not adult) living in {@code home}. */
     public static int dependants(ServerLevel level, ShelterBlockEntity home) {
