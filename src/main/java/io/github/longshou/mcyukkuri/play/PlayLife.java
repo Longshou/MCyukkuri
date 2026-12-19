@@ -353,7 +353,8 @@ public final class PlayLife {
     public boolean beginOffer(Desire offer) {
         if (!(offer.target() instanceof BlockPos pos) || !(entity.level().getBlockEntity(pos) instanceof PlayBlockEntity target)
                 || target.isRemoved()) return false;
-        if (target.occupiedByOther(entity)) return beginWait(target);
+        // No clear, reachable stand beside the taken station is the blocked wait's give-up, so the chooser re-ranks instead of re-picking it.
+        if (target.occupiedByOther(entity)) { if (beginWait(target)) return true; rememberGiveUp(pos, GIVE_UP_HOLD_TICKS); return false; }
         if (giveUpActive(pos)) gaveUp.remove(pos);
         // The bout took the body: this is no session, so the goal does not start.
         if (contestsStation(target)) return false;
