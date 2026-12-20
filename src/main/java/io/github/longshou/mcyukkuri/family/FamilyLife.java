@@ -1829,7 +1829,7 @@ public final class FamilyLife {
     private YukkuriEntity closestParent() {
         if(familyTravelling())return migrationEscort();
         var parent = level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(12),other->other.isAlive()
-                &&expectsCare(other.getUUID())&&entity.life().canRecognize(other)
+                &&(other.getUUID().equals(mother)||other.getUUID().equals(father))&&expectsCare(other.getUUID())&&entity.life().canRecognize(other)
                 &&!other.moldExile().leavesCareToResident(entity)&&!entity.moldExile().exiledFrom(other))
                 .stream().sorted(Comparator.comparingDouble(entity::distanceToSqr))
                 .filter(other->ParentCarry.needsCarry(entity)||gatherAt(other)!=null||entity.life().reachable(other.blockPosition(),false)).findFirst().orElse(null);
@@ -1907,8 +1907,8 @@ public final class FamilyLife {
         return at == null ? entity.distanceToSqr(parent) < familyRadiusSqr() : SurfaceApproach.arrived(entity, at);
     }
     private boolean parentGathering(YukkuriEntity parent) {
-        return parent.family().isBeckoning() && heardBeckon(parent)
-                || FamilyTether.settingOut(parent) && Senses.sees(entity, parent);
+        return !entity.isPassenger() && (parent.family().isBeckoning() && heardBeckon(parent)
+                || FamilyTether.settingOut(parent) && Senses.sees(entity, parent));
     }
     private Vec3 gatherAt(YukkuriEntity parent) {
         return parentGathering(parent)
@@ -1936,8 +1936,14 @@ public final class FamilyLife {
     private long childSearchChecked=Long.MIN_VALUE;
     private ChildSearch childSearch;
 
+    private boolean aquaticCountOrDeparture() {
+        var key = entity.drive().activeKey();
+        return key != null && "aquatic".equals(key.domain())
+                && ("set_out".equals(key.intentId()) || "count_young".equals(key.intentId()));
+    }
+
     private ChildSearch childSearchCandidate() {
-        if(!adult()||!ordinaryLandFree(entity)||!entity.duty().mayTake(Kind.SEARCH))return null;
+        if(!adult()||!ordinaryLandFree(entity)||aquaticCountOrDeparture()||!entity.duty().mayTake(Kind.SEARCH))return null;
         long now=level().getGameTime();
         // While nobody needs a search, the ordinary goals share the same scan interval as the previous glass check.
         if(childSearch==null&&now<childSearchChecked+CHILD_SEARCH_SCAN_INTERVAL)return null;

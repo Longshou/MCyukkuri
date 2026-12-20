@@ -421,6 +421,9 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
             boolean countReady = runner != null && runner.intent() instanceof SetOut s && s.countReady()
                     && !saving && !birth && !nursery && steadyFooting() && AquaticLife.carried(body) == null;
             Headcount.Due due = pendingDepartureCount != null ? pendingDepartureCount : countReady ? headcount.departureGap() : null;
+            if (due == null && runningC != null && runningC.basis() == Headcount.Basis.DEPARTURE
+                    && !saving && !birth && !nursery && steadyFooting())
+                due = new Headcount.Due(runningC.target(), runningC.basis());
             if (due == null) {
                 var found = saving || birth || nursery || !steadyFooting() ? null : headcount.due();
                 due = found != null && found.basis() == Headcount.Basis.SEEK && !AquaticLife.ashore(body) ? null : found;
@@ -470,6 +473,9 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
         boolean countReady = runner != null && runner.intent() instanceof SetOut s && s.countReady()
                 && !saving && !birth && !nursery && steadyFooting() && AquaticLife.carried(body) == null;
         Headcount.Due due = pendingDepartureCount != null ? pendingDepartureCount : countReady ? headcount.departureGap() : null;
+        if (due == null && runningC != null && runningC.basis() == Headcount.Basis.DEPARTURE
+                && !saving && !birth && !nursery && steadyFooting())
+            due = new Headcount.Due(runningC.target(), runningC.basis());
         if (due == null) {
             var found = saving || birth || nursery || !steadyFooting() ? null : headcount.due();
             // one she decided to go to is gone to from the bank (afloat the shore pull brings her there)
