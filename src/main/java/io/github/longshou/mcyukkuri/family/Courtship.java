@@ -340,15 +340,18 @@ final class Courtship {
         return ground==null?at:ground;
     }
 
-    /** The nominal rear stand when reachable, else the closest reachable floor point still within {@link #rearAligned} range. */
-    private Vec3 reachableRear(YukkuriEntity receiver,YukkuriEntity giver) {
-        var nominal=rearStand(receiver,giver);
+    private boolean rearAligned(YukkuriEntity mother,YukkuriEntity father) {
+        return father.distanceToSqr(rearStand(mother,father))<=.36&&father.distanceToSqr(mother)<=2.25;
+    }
+
+    /** The nominal stand when reachable, else the closest reachable floor point within {@code maxPeerDistSqr} of {@code receiver} and {@code .36} sqr of {@code nominal}. */
+    private Vec3 reachableStand(YukkuriEntity receiver,YukkuriEntity giver,Vec3 nominal,double maxNominalDistSqr,double maxPeerDistSqr) {
         if(giver.distanceToSqr(nominal)<=GoTo.CONTACT_ARRIVED*GoTo.CONTACT_ARRIVED||SurfaceApproach.canApproach(giver,nominal))return nominal;
         Vec3 best=null;double bestDist=Double.MAX_VALUE;
-        for(double r:new double[]{.35,.5})for(int i=0;i<8;i++){
+        for(double r:new double[]{.35,.5,.85})for(int i=0;i<8;i++){
             double a=i*Math.PI/4;
             var candidate=SurfaceApproach.floor(giver,nominal.add(Math.cos(a)*r,0,Math.sin(a)*r));
-            if(candidate==null||candidate.distanceToSqr(nominal)>.36||candidate.distanceToSqr(receiver.position())>2.25)continue;
+            if(candidate==null||candidate.distanceToSqr(nominal)>maxNominalDistSqr||candidate.distanceToSqr(receiver.position())>maxPeerDistSqr)continue;
             if(!SurfaceApproach.canApproach(giver,candidate))continue;
             double d=candidate.distanceToSqr(nominal);
             if(d<bestDist){bestDist=d;best=candidate;}
@@ -356,9 +359,9 @@ final class Courtship {
         return best==null?nominal:best;
     }
 
-    private boolean rearAligned(FamilyLife leader) {
-        var mother=mother(leader.entity(),leader.target());var father=mother==leader.entity()?leader.target():leader.entity();
-        return father.distanceToSqr(rearStand(mother,father))<=.36&&father.distanceToSqr(mother)<=2.25;
+    /** The nominal rear stand when reachable, else the closest reachable floor point still within {@link #rearAligned} range. */
+    private Vec3 reachableRear(YukkuriEntity receiver,YukkuriEntity giver) {
+        return reachableStand(receiver,giver,rearStand(receiver,giver),.36,2.25);
     }
 
     /** The receiver turns away and the father really walks behind her; neither side is teleported into contact. */
@@ -374,7 +377,7 @@ final class Courtship {
             self.face(Mth.approachDegrees(father.getYRot(),yaw,8));
             var walk=self.courtship().rearWalk;
             if(court.courtContactTicks==0) {
-                var result=walk.tickAgainst("court_rear",father,rear,.8,father.level().getGameTime()+ROUND_TICKS,()->court.rearAligned(leader),mother);
+                var result=walk.tickAgainst("court_rear",father,rear,.8,father.level().getGameTime()+ROUND_TICKS,()->rearAligned(mother,father),mother);
                 if(result==IntentRunner.Result.EXHAUSTED) {
                     court.courtStopped("rear_path_failed");
                     self.stop();
@@ -419,7 +422,7 @@ final class Courtship {
         if(courtNearTicks<=COURT_ACCEPT_TICKS){o.entity().getNavigation().stop();facePartner();return;}
         if(courtContactTicks==0) {
             tickRearApproach(o,o);
-            if(o.task()==Task.COURT&&rearAligned(o)) {
+            if(o.task()==Task.COURT&&rearAligned(mother(o.entity(),o.target()),mother(o.entity(),o.target())==o.entity()?o.target():o.entity())) {
                 courtContactTicks=1;courtContactStart=o.level().getGameTime();
                 GameplayLog.event(o.entity(),"family","courtship contact started partner={} loopTicks={} requiredTicks={} mother={} father={}",
                         o.target().getUUID(),courtLoopTicks,requiredTicks(),mother(o.entity(),o.target()).getUUID(),
@@ -427,7 +430,7 @@ final class Courtship {
             }
             return;
         }
-        if(!climax()&&!rearAligned(o)) {
+        if(!climax()&&!rearAligned(mother(o.entity(),o.target()),mother(o.entity(),o.target())==o.entity()?o.target():o.entity())) {
             GameplayLog.limited(o.entity(),"family","court.contact_lost",200,"courtship rear contact lost partner={} contactTicks={}",o.target().getUUID(),courtContactTicks);
             courtContactTicks=0;courtContactStart=-1;tickRearApproach(o,o);return;
         }
@@ -512,7 +515,9 @@ final class Courtship {
     private void approachPeer() {
         var me=o.entity();var peer=o.target();
         var toward=me.position().subtract(peer.position()).multiply(1,0,1);
-        var stand=peer.position().add((toward.lengthSqr()<1e-6?Vec3.ZERO:toward.normalize()).scale(ContactStand.courtRear(peer.getBbWidth(),me.getBbWidth())));
+        var nominal=peer.position().add((toward.lengthSqr()<1e-6?Vec3.ZERO:toward.normalize()).scale(ContactStand.courtRear(peer.getBbWidth(),me.getBbWidth())));
+        var ground=SurfaceApproach.floor(me,nominal);
+        var stand=reachableStand(peer,me,ground==null?nominal:ground,1.0,2.25);
         var result=approachWalk.tickAgainst("court_approach",me,stand,.8,me.level().getGameTime()+ROUND_TICKS,
                 ()->me.distanceToSqr(peer)<=2.25&&me.hasLineOfSight(peer),peer);
         if(result==IntentRunner.Result.EXHAUSTED){courtStopped("path_failed");o.stop();}
