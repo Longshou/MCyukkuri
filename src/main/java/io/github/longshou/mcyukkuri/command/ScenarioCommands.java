@@ -493,6 +493,11 @@ public final class ScenarioCommands {
                             int put = ScenarioSetup.twigs(actor, IntegerArgumentType.getInteger(c, "count"));
                             return put < 0 ? refused(c.getSource(), actor, "备枝条", actor.getName().getString() + " 还没有认下洞穴。") : put;
                         }))))
+                .then(Commands.literal("collapse").then(Commands.argument("actor", EntityArgument.entity()).executes(c -> {
+                    var actor = yukkuri(c, "actor");
+                    if (actor == null) return 0;
+                    return ScenarioSetup.collapse(actor) ? 1 : refused(c.getSource(), actor, "洞穴坍塌", actor.getName().getString() + " 的洞穴不能坍塌（至少三名住户）。");
+                })))
                 .then(Commands.literal("eggs").then(Commands.argument("mother", EntityArgument.entity())
                         .then(Commands.argument("father", EntityArgument.entity()).executes(c -> {
                             var mother = yukkuri(c, "mother"); var father = yukkuri(c, "father");

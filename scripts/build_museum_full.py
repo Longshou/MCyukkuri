@@ -217,7 +217,7 @@ PROBE_COMMANDS = {
     'scenario grow': 'yukkuri scenario grow @s 0', 'scenario lefts': 'yukkuri scenario lefts @s @s 0', 'scenario hold': 'yukkuri scenario hold @s on',
     'scenario aftermath': 'yukkuri scenario aftermath @s @s', 'scenario look_around': 'yukkuri scenario look_around @s',
     'scenario sumo': 'yukkuri scenario sumo @s @s', 'scenario badge': 'yukkuri scenario badge @s silver true', 'scenario stud': 'yukkuri scenario stud @s @s',
-    'scenario home': 'yukkuri scenario home @s 0 0 0', 'scenario twigs': 'yukkuri scenario twigs @s 2', 'scenario birth': 'yukkuri scenario birth @s @s natural',
+    'scenario home': 'yukkuri scenario home @s 0 0 0', 'scenario twigs': 'yukkuri scenario twigs @s 2', 'scenario collapse': 'yukkuri scenario collapse @s', 'scenario birth': 'yukkuri scenario birth @s @s natural',
     'scenario pending': 'yukkuri scenario pending @s @s',
     'scenario forage_out': 'yukkuri scenario forage_out @s',
     'scenario community': 'yukkuri scenario community @s @e',

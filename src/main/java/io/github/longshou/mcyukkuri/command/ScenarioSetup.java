@@ -18,6 +18,7 @@ import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.settlement.BanditLook;
 import io.github.longshou.mcyukkuri.settlement.NaturalShelter;
 import io.github.longshou.mcyukkuri.settlement.SettlementData;
+import io.github.longshou.mcyukkuri.settlement.SettlementEvents;
 import io.github.longshou.mcyukkuri.settlement.ShelterBlock;
 import io.github.longshou.mcyukkuri.settlement.ShelterPlacement;
 import java.util.UUID;
@@ -225,6 +226,12 @@ final class ScenarioSetup {
         int put = 0;
         for (int i = 0; i < count; i++) if (shelter.deposit(new ItemStack(Items.STICK))) put++;
         return put;
+    }
+
+    /** The soaked-burrow collapse of the individual's own den, without waiting for the long rain and its odds; false when it has none or the event refuses. */
+    static boolean collapse(YukkuriEntity y) {
+        var shelter = y.habitat().shelter();
+        return shelter != null && y.level() instanceof ServerLevel server && SettlementEvents.tryCollapse(server, shelter);
     }
 
     /** The nest (or shelter, or house nest) at {@code pos} becomes this individual's home. */

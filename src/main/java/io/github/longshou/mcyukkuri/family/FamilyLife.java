@@ -546,6 +546,9 @@ public final class FamilyLife {
         return ordinaryLandFree(entity) && scanChildSearch(true) != null;
     }
     public boolean carryingOrLifting() { return carry.carrying() || carry.lifting(); }
+    /** A child in the mouth or mid-lift is an indivisible stretch; a child riding a migration is not (the march is what carries it,
+     *  and it must be free to take the body over from the family errand that lifted it). */
+    public boolean carryIndivisible() { return carry.lifting() || carry.carrying() && carry.purpose() != ParentCarry.Purpose.MIGRATE; }
     /** A dependent young with a parent of its own in follow range: it keeps to her side rather than sweeping an empty field alone. */
     public boolean keepsToParent() { return !adult()&&entity.childhood().shouldStayWithParents()&&closestParent()!=null; }
     public boolean hasUrgentlyHungryChild() {

@@ -391,7 +391,9 @@ def _timeout_screen():
                extra='YukkuriForageLoad:{id:"minecraft:short_grass",count:4}'),
             yk('marisa', 1, -4, 'child', stage='child', uuid=ids['child'], nutrition=96,
                kin=kin_of(Mother=ids['mother'], Father=ids['father'])),
-            *[home(n, 0, -1) for n in ids], f'yukkuri scenario twigs {sel("mother")} 1'],
+            f'yukkuri scenario twigs {sel("mother")} 1'],
+        # The mother must hold her bed before her first plan, else she is still a vagrant (and awake) when the call comes.
+        at_spawn=[home(n, 0, -1) for n in ids],
         late=[block(0, 0, 0, screen), 'execute store result block ~ ~ ~ LaidAt long 1 run time query gametime'],
         env=DAY, spot='family', vantage=(3, 10),
         reads=[('读疲倦母油', f'yukkuri status {sel("mother")} raw'), ('读衔草父油', f'yukkuri status {sel("father")} raw')],
@@ -405,6 +407,32 @@ def _timeout_screen():
 
 
 _timeout_screen()
+
+
+def _collapse_scene():
+    sid = 'den_collapse'
+    ids = {n: uid(sid, n) for n in ('mother', 'father', 'child', 'away')}
+    text = {n: _uuid_text(sid, n) for n in ids}
+    title = '洞穴坍塌：在洞里的住户逃出，不在场的住户不受影响'
+    add(sid, 'den', title, title, '一家三口在洞里，另一位住户在远处。洞忽然塌了：洞里的听见、看见并从塌点逃开，被碎石砸中的受一点伤；远处那只什么都没察觉，仍照常过日子。',
+        '约 1 分钟', [
+            yk('reimu', 0, -5, 'mother', uuid=ids['mother'], label='洞里的母油', kin=kin_of(Partner=ids['father'])),
+            yk('marisa', -1, -4, 'father', uuid=ids['father'], label='洞里的父油', lead=True, kin=kin_of(Partner=ids['mother'])),
+            yk('reimu', 1, -4, 'child', stage='child', uuid=ids['child'], nutrition=96,
+               kin=kin_of(Mother=ids['mother'], Father=ids['father'])),
+            yk('alice', 50, 3, 'away', uuid=ids['away'], label='不在场的住户'),
+            *[home(n, 0, -1) for n in ids]],
+        late=[Retry(f'yukkuri scenario collapse {sel("mother")}', sel('mother'), tries=30, every=20, first=60)],
+        env=DAY, spot='family', vantage=(3, 10),
+        reads=[('读洞里的母油', f'yukkuri status {sel("mother")} raw'), ('读不在场的住户', f'yukkuri status {sel("away")} raw')],
+        smoke=dict(ticks=900, expect=[r'\[habitat\][^\n]* burrow collapse at=[^\n]* residents=4\b',
+                                       rf'\[threat\][^\n]*uuid={text["child"]}\b[^\n]* (response started|struck stance=FLEE)',
+                                       rf'\[threat\][^\n]*uuid={text["father"]}\b[^\n]* (response started|struck stance=FLEE)'],
+                   forbid=[r'\[body\][^\n]* invariant\b',
+                           rf'\[threat\][^\n]*uuid={text["away"]}\b[^\n]* (response started|struck stance=)']))
+
+
+_collapse_scene()
 
 
 def _den_guard(name, spot):
