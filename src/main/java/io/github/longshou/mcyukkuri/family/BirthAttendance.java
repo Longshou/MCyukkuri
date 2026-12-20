@@ -46,6 +46,7 @@ final class BirthAttendance implements TableauAttendee {
 
     /** Where this body is standing or walking to while it attends; read by the other bodies choosing their slots. */
     @Override public Vec3 standingAt() { return o.task() == FamilyLife.Task.ATTEND ? meeting.stand() : null; }
+    boolean inPlace() { return meeting.arrived(); }
 
     private YukkuriEntity me() { return o.entity(); }
 

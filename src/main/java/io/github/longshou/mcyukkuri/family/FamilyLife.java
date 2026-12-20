@@ -803,6 +803,7 @@ public final class FamilyLife {
     public boolean birthTravel(){
         if(entity.level().isClientSide||entity.motor().current()!=null)return false;
         if(!awaitingLanding){
+            if(task==Task.ATTEND&&activeAttendee instanceof BirthAttendance ba&&!ba.inPlace())return false;
             // A catcher in its birth role hops from its own Attend instead: one owner of that hop.
             var hello=greetHop();
             if(hello!=null&&level().getGameTime()-hello.tick()==30&&birthRole()==null)entity.motor().run(BIRTH_BODY,new Gesture(Gesture.Kind.HOP_SMALL));
@@ -1669,8 +1670,8 @@ public final class FamilyLife {
         if(denialResponse()!=null)return List.of(familyOffer("answer_denial",80,"denial_call"));
         var heard = adult() ? null : call.heard();
         var pregnancy=brood();
-        // Early pregnancy: home to tend the brood; the last APPROACH_LEAD ticks belong to the birth's own beats.
-        if(pregnant(pregnancy)&&!entity.getVariant().isPredator()&&!birth.active()
+        // Early pregnancy: home to tend the brood; the last APPROACH_LEAD ticks belong to pre-labour site prep and birth.
+        if(pregnant(pregnancy)&&!entity.getVariant().isPredator()&&!birth.active()&&!nearTermPrep(pregnancy)
                 &&!entity.pet().busy()&&!entity.pet().discovery().leavesNest(entity,pregnancy))
             return List.of(familyOffer("brood",75,"brood"));
         return !adult() ? childOffers(heard) : adultOffers();
@@ -1745,6 +1746,10 @@ public final class FamilyLife {
         }
         if(courtshipCandidateExists())offers.add(familyOffer("courtship",45,"courtship"));
         return offers;
+    }
+    private boolean nearTermPrep(FamilyData.Brood b){
+        return b!=null&&b.kind==FamilyData.BirthKind.LIVE&&b.elapsed>=b.duration-LiveBirth.APPROACH_LEAD
+                &&!cabinBirth()&&!shoreLanding();
     }
     /** Pre-labour offer for an expectant mother to choose and walk to her birth site (pure read). */
     private Desire motherPrepOffer(){

@@ -221,7 +221,8 @@ public final class IndependenceLife extends DriveGoal {
     }
     /** Pure admission check: never rolls, sets wait timers or assigns a visitor. */
     @Override protected boolean eligible() {
-        return task == Task.NONE && !independent && loadGrace <= 0 && wait <= 0 && ready() && member() && canLeaveHome() && !level().isNight();
+        if (task != Task.NONE) return task != Task.SEE_OFF && continues();
+        return !independent && loadGrace <= 0 && wait <= 0 && ready() && member() && canLeaveHome() && !level().isNight();
     }
 
     @Override protected List<Desire> wants() {
@@ -483,7 +484,9 @@ public final class IndependenceLife extends DriveGoal {
 
     private final class SeeOffGoal extends DriveGoal {
         SeeOffGoal() { super(entity); setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
-        @Override protected boolean eligible() { return task == Task.NONE && seeOffReady(); }
+        @Override protected boolean eligible() {
+            return task == Task.SEE_OFF ? IndependenceLife.this.continues() : task == Task.NONE && seeOffReady();
+        }
         @Override protected List<Desire> wants() {
             var held = entity.drive().held();
             if (held != null && held.executor() == this && task == Task.SEE_OFF) return List.of(held.desire());
