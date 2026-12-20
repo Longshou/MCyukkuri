@@ -168,7 +168,7 @@ public final class SettlementLife {
     public boolean packedFor(long since) { return packedFor == since; }
     /**
      * Family movement may use this while a group is truly marching, including a baby which deliberately has no independent
-     * MigrationGoal. A failed move keeps departed parents and dependents with a different settled address on the return path.
+     * migrating SettlementGoal. A failed move keeps departed parents and dependents with a different settled address on the return path.
      */
     public boolean familyMarching() {
         var group = group();

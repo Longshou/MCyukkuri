@@ -268,9 +268,9 @@ final class YukkuriGoals {
         // Priority 4: at 6 the (also priority 6) social goals kept the move flag whenever the child was seeking its parents' company, so the leave-taking never got its turn.
         goalSelector.addGoal(FarewellArbitration.DEPARTURE_PRIORITY, landBinding(PresentationGoals.INDEPENDENCE, owner.independence()));
         executor(6, presentationGoals.bind(PresentationGoals.DUTIES, new SettlementDutyGoal()));
-        goalSelector.addGoal(6, landBinding(PresentationGoals.SETTLEMENT, new SettlementGoal()));
+        goalSelector.addGoal(6, landBinding(PresentationGoals.SETTLEMENT, new SettlementGoal(false)));
         // A migration (discussion, packing, march) outranks daily, social and family routines; the life needs (3) still come first.
-        goalSelector.addGoal(4, landBinding(PresentationGoals.MIGRATION, new MigrationGoal()));
+        goalSelector.addGoal(4, landBinding(PresentationGoals.MIGRATION, new SettlementGoal(true)));
         executor(3, presentationGoals.bind(PresentationGoals.WILD_EVENT, new WildEventGoal(owner, true)));
         executor(5, presentationGoals.bind(PresentationGoals.WILD_EVENT, new WildEventGoal(owner, false)));
         kindness = new Kindness(owner);
@@ -528,19 +528,12 @@ final class YukkuriGoals {
         @Override public Step advance() { return owner.settlement().duties().advance(); }
         @Override public void end(String reason) { owner.settlement().duties().stop(); }
     }
+    /** One settlement walk: ordinary life at the settlement (priority 6), and the same walk while this member takes part in a
+     *  migration that has not reached the new site ({@code migrating}, priority 4, outranking daily, social and family routines). */
     private final class SettlementGoal extends Goal {
-        SettlementGoal() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
-        @Override public boolean canUse() { return !HomeClaim.holds(owner) && !owner.agitation().hunting() && !owner.settlement().underway() && owner.settlement().canUse(); }
-        @Override public boolean canContinueToUse() { return !HomeClaim.holds(owner) && owner.settlement().canContinue(); }
-        @Override public void start() { owner.settlement().startGoal(); }
-        @Override public boolean requiresUpdateEveryTick() { return true; }
-        @Override public void tick() { owner.settlement().tickGoal(); }
-        @Override public void stop() { owner.settlement().stop(); }
-    }
-    /** The same settlement walk while this member takes part in a migration that has not reached the new site. */
-    private final class MigrationGoal extends Goal {
-        MigrationGoal() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
-        @Override public boolean canUse() { return !HomeClaim.holds(owner) && !owner.agitation().hunting() && owner.settlement().underway() && owner.settlement().canUse(); }
+        private final boolean migrating;
+        SettlementGoal(boolean migrating) { this.migrating = migrating; setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
+        @Override public boolean canUse() { return !HomeClaim.holds(owner) && !owner.agitation().hunting() && owner.settlement().underway() == migrating && owner.settlement().canUse(); }
         @Override public boolean canContinueToUse() { return !HomeClaim.holds(owner) && owner.settlement().canContinue(); }
         @Override public void start() { owner.settlement().startGoal(); }
         @Override public boolean requiresUpdateEveryTick() { return true; }

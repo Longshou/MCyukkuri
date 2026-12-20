@@ -570,6 +570,8 @@ public final class FamilyLife {
     public boolean migrationCareDue() {
         if(!adult()||!ordinaryLandFree(entity)||!entity.settlement().familyMarching())return false;
         if(migrationCareActive())return canContinue();
+        // A standing watch over the home gives way to a baby the march has to lift (canContinue ends it); keep this peek pure.
+        if(task==Task.WATCH_HOME)return scanChildSearch(true)!=null;
         if(task!=Task.NONE||wait>0||entity.life().hasUrgentNeed()||entity.life().mealTicks()>0
                 ||entity.life().isSleeping()||entity.dailyLife().active())return false;
         return feeding.canCare()||searchDue();
