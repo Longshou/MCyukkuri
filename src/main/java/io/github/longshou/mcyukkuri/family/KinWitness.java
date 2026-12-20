@@ -139,7 +139,7 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
 
     /** This parent's plea for {@code young} owns its answer to what {@code actor} does to it (no separate witness flinch or flight). */
     public boolean pleadingFor(YukkuriEntity young, LivingEntity actor) {
-        return phase == Phase.PLEAD && kin == young && this.actor == actor;
+        return active() && phase == Phase.PLEAD && kin == young && this.actor == actor;
     }
 
     private void lifted(YukkuriEntity young, LivingEntity person) {
@@ -215,15 +215,15 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
     // (the grip over, the time gone, the young gone) is forgotten; a body not free to move just now (a flinch, a flight, a need) or a
     // higher goal only pauses it.
     @Override protected boolean eligible() {
-        return (phase != null ? wanted() : huddlingParent() != null) && mobile() && !body.woundComfort().active();
+        return (active() || huddlingParent() != null) && mobile() && !body.woundComfort().active();
     }
 
     /** This parent leads the huddle home with {@code young} (the young answers it through its own offer, see {@link #begin}). */
-    private boolean leadsHuddleFor(YukkuriEntity young) { return phase == Phase.HUDDLE && leader && kin == young; }
+    private boolean leadsHuddleFor(YukkuriEntity young) { return active() && phase == Phase.HUDDLE && leader && kin == young; }
 
     /** The parent that is taking this young home to huddle, if it is near: read by the young's own offer, never written onto it. */
     private YukkuriEntity huddlingParent() {
-        if (phase != null || body.family().adult()) return null;
+        if (active() || body.family().adult()) return null;
         long now = body.level().getGameTime();
         if (now - callingAt >= 10 || calling != null && !calling.isAlive()) {
             callingAt = now;
@@ -237,15 +237,15 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
     @Override protected List<Desire> wants() {
         var held = body.drive().held();
         if (held != null && held.executor() == this) return List.of(held.desire());
-        var young = phase != null ? kin : huddlingParent();
+        var young = active() ? kin : huddlingParent();
         if (young == null) return List.of();
         return List.of(Desire.offer("kin", "witness", young.getUUID(), 85, body.distanceTo(young), Tier.URGENT,
                 () -> List.of(body.blockPosition(), young.blockPosition()), () -> phase + " young=" + young.getUUID()));
     }
 
     @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) {
-        if (phase == null) {
-            // The young answers its parent's call to the nest: it takes the huddle itself, trailing the parent.
+        if (!active()) {
+            // A step that went stale while paused is overwritten here. The young answers its parent's call to the nest: it takes the huddle itself, trailing the parent.
             var parent = huddlingParent();
             if (parent == null) return false;
             var lead = parent.kinWitness();

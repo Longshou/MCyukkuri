@@ -153,14 +153,14 @@ public final class ThreatReaction {
         return fix == null ? null : fix.live();
     }
     /**
-     * What this body knows of {@code danger} it is in contact with (a blow, a stance): a danger it sees (or stands against) is
-     * perceived now; one it no longer sees is the point it last perceived it at.
+     * What this body knows of {@code danger} it is in contact with (a blow, a stance): a danger it sees is perceived now; one it no
+     * longer sees is the point it last perceived it at; one it neither sees nor holds is unknown (null), never its live position.
      */
     public Fix contact(LivingEntity danger) {
         long now = y.level().getGameTime();
+        if (Senses.sees(y, danger)) return Fix.of(danger, now, danger instanceof HumanNpc, isPredatorThreat(danger));
         var held = evidence.fix(now);
-        if (held != null && held.id().equals(danger.getUUID()) && !Senses.sees(y, danger)) return held;
-        return Fix.of(danger, now, danger instanceof HumanNpc, isPredatorThreat(danger));
+        return held != null && held.id().equals(danger.getUUID()) ? held : null;
     }
     public boolean cornered(LivingEntity from) { return flight.cornered(from == null ? null : contact(from)); }
     private Fix take(LivingEntity danger, boolean struck) {

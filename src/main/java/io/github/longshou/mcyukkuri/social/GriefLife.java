@@ -9,7 +9,6 @@ import io.github.longshou.mcyukkuri.perception.CompanionMemory;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.perception.ThreatEvidence.Fix;
-import net.minecraft.world.phys.Vec3;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
@@ -56,8 +55,6 @@ public final class GriefLife {
     private List<YukkuriEntity> endangeredChildren = List.of();
     private int protectTicks, tauntTicks;
     private long unseenSince;
-    /** Where the hunter she approaches was last in her sight: she walks to that point while it is out of sight, never to where it is. */
-    private Vec3 challengerAt;
     /** The hunter she last drew onto herself (a diversion); while {@link #sacrificeWait} runs that was her choice for this danger. */
     private UUID drawn;
     private boolean protecting;
@@ -261,7 +258,7 @@ public final class GriefLife {
             GameplayLog.event(entity, "grief", "protection diversion refused predator={} child={} chance={}", hunter.getUUID(), remembered.id(), chance);
             return false;
         }
-        challenger = hunter; challengerAt = hunter.position(); protectedChild = child; endangeredChildren = endangered; protectTicks = tauntTicks = 0; unseenSince = 0;
+        challenger = hunter; protectedChild = child; endangeredChildren = endangered; protectTicks = tauntTicks = 0; unseenSince = 0;
         entity.life().personality().decided("protect_child");
         decision = "approaching"; decided = true;
         GameplayLog.event(entity, "grief", "protection approach predator={} child={} chance={}", hunter.getUUID(), remembered.id(), chance);
@@ -305,8 +302,10 @@ public final class GriefLife {
         @Override public void tick() {
             protectTicks++;
             boolean seen = Senses.sees(entity, challenger);
-            if (seen) challengerAt = challenger.position();
-            entity.getLookControl().setLookAt(challengerAt.x, challengerAt.y + 1, challengerAt.z, 30, 30);
+            // Where she last perceived the hunter is her own threat evidence: she walks to that point while it is out of sight, never to where it is.
+            var fix = entity.status().reactions().threat().remembered();
+            var at = seen ? challenger.position() : fix != null && fix.id().equals(challenger.getUUID()) ? fix.at() : null;
+            if (at != null) entity.getLookControl().setLookAt(at.x, at.y + 1, at.z, 30, 30);
             if (seen) unseenSince = 0;
             else if (unseenSince == 0) unseenSince = entity.level().getGameTime();
             if (decision.equals("diverted")) {
@@ -322,7 +321,7 @@ public final class GriefLife {
             // Ground distance: a hunter stooping at the child is 4-5 blocks above the defender, and the puff must still reach it.
             if (entity.position().subtract(challenger.position()).horizontalDistanceSqr() > 36 || !seen) {
                 tauntTicks = 0;
-                if(protectTicks % 10 == 1) entity.getNavigation().moveTo(challengerAt.x, challengerAt.y, challengerAt.z, 1.15);
+                if (at != null && protectTicks % 10 == 1) entity.getNavigation().moveTo(at.x, at.y, at.z, 1.15);
                 return;
             }
             SurfaceApproach.halt(entity);

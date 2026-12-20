@@ -62,8 +62,9 @@ final class StruckResponse implements MotorOwner {
         if (tetherHolds()) return "lead_held_it";
         if (body.grief().protecting()) return "protecting";
         if (body.shellRetraction().available()) return "shell";
+        var fix = contact(danger);
         return (body.status().reactions().threat().airEscape(danger)
-                ? body.predator().hasAirExit() : body.status().reactions().threat().flight().hasExit(contact(danger))) ? null : "no_route";
+                ? body.predator().hasAirExit() : fix == null || body.status().reactions().threat().flight().hasExit(fix)) ? null : "no_route";
     }
 
     private ThreatEvidence.Fix contact(LivingEntity danger) {
@@ -227,7 +228,7 @@ final class StruckResponse implements MotorOwner {
             long speechAt = body.nextSpeech(NativeDialogue.priority(line));
             if (body.hasDelayedLine() || speechAt > now) {
                 nextTaunt = Math.max(now + 4, speechAt);
-                threat.flight().lead(threat.contact(actor), mouth);
+                lead(threat);
                 return true;
             }
             var target = actor;
@@ -245,11 +246,17 @@ final class StruckResponse implements MotorOwner {
                 tauntPauseUntil = now + clip;
             } else {
                 // Predator is already inside tauntGap (or the taunt beat was deferred): keep drawing it away rather than halting into its jaws.
-                threat.flight().lead(threat.contact(actor), mouth);
+                lead(threat);
             }
             nextTaunt = shown ? now + clip * 2L : now + 10;
-        } else if (now >= tauntPauseUntil) threat.flight().lead(threat.contact(actor), mouth);
+        } else if (now >= tauntPauseUntil) lead(threat);
         return true;
+    }
+
+    /** Draw the attacker away from where this body perceived it last; an attacker it neither sees nor remembers is not led. */
+    private void lead(ThreatReaction threat) {
+        var fix = threat.contact(actor);
+        if (fix != null) threat.flight().lead(fix, mouth);
     }
 
     private void hold(YukkuriAction action, String face, String line, int duration) {
