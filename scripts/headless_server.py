@@ -420,11 +420,6 @@ def _server_stacks(events):
     return out
 
 
-def sample_methods(events):
-    counts = Counter(frames[0] for frames in _server_stacks(events))
-    return [dict(method=method, samples=count) for method, count in counts.most_common(15)]
-
-
 def sample_mod_profile(events):
     stacks = _server_stacks(events)
     leaf = Counter()

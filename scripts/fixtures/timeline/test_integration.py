@@ -102,7 +102,9 @@ class Integration(unittest.TestCase):
         frame = {'method': {'type': {'name': 'test/Busy'}, 'name': 'work'}}
         events = [{'values': {'sampledThread': {'javaName': name}, 'stackTrace': {'frames': [frame]}}}
                   for name in ('Server thread', 'Render thread', 'Server thread')]
-        self.assertEqual(server.sample_methods(events), [{'method': 'test.Busy.work', 'samples': 2}])
+        profile = server.sample_mod_profile(events)
+        self.assertEqual(profile['server_samples'], 2)
+        self.assertEqual(profile['top_methods'], [{'method': 'test.Busy.work', 'samples': 2}])
 
     def test_namespaced_accepted_damage_is_reported(self):
         records, issues = timeline.parse([log([record('ev', 1, cat='body',
