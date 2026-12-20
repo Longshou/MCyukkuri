@@ -33,6 +33,7 @@ import io.github.longshou.mcyukkuri.social.Departure;
 import io.github.longshou.mcyukkuri.social.SeveranceVerdict;
 import io.github.longshou.mcyukkuri.social.SeveranceVerdict.Verdict;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.HashMap;
@@ -267,6 +268,21 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
     private List<YukkuriEntity> guardians(Home address) {
         if (entity.family().adult()) return List.of();
         return level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(12), y -> guardian(y, entity, address));
+    }
+
+    /** Parents to sever when a driven child exits home: those who drove it, already witnessed its mould, or see it leave. */
+    private List<YukkuriEntity> partedParents(Home address) {
+        if (entity.family().adult()) return List.of();
+        var parents = new ArrayList<YukkuriEntity>(2);
+        for (var id : new UUID[] { entity.family().mother(), entity.family().father() }) {
+            if (id == null || !(level().getEntity(id) instanceof YukkuriEntity parent) || parents.contains(parent)) continue;
+            boolean knew = parent == peer || entity.getUUID().equals(parent.moldExile().lastWitnessed)
+                    || guardian(parent, entity, address);
+            if (knew && parent.isAlive() && !parent.body().dying() && parent.body().mold() == 0
+                    && Bonds.parentOf(parent, entity) && resident(parent, address))
+                parents.add(parent);
+        }
+        return parents;
     }
 
     private static List<YukkuriEntity> siblings(YukkuriEntity child, Home address) {
@@ -603,7 +619,7 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
         if (ticks == 1 && noticeEnd > 0 || ticks == answerAt || scorn) {
             long now = level().getGameTime();
             if (turnExpiresAt == 0) turnExpiresAt = now + SpeechTurn.MAX_WAIT;
-            if (entity.speechTurn(turnExpiresAt).defer()) { ticks--; return; }
+            if (!entity.quiet() || entity.speechTurn(turnExpiresAt).defer()) { ticks--; return; }
             turnExpiresAt = 0;
         }
         if (ticks == 1 && noticeEnd > 0)
@@ -714,7 +730,7 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
             }
             // Only one that begged on the spot comes back to ask again.
             exile = new Exile(home, departure.answer() == Answer.CURSE || !departure.pleads() ? Appeal.WITHDREW : Appeal.NONE);
-            for (var parent : guardians(home))
+            for (var parent : partedParents(home))
                 Departure.parted(parent, entity, SeveranceVerdict.decide(verdictInputs(parent, entity, home)), "child_exiled");
             entity.habitat().release();
             entity.life().releaseHome();
