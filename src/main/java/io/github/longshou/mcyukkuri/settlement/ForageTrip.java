@@ -577,10 +577,12 @@ public final class ForageTrip extends Goal {
     /** Stepwise travel through the shared dry-leg walker, with door clearing and failure handling kept at the boundary. */
     private void travel(BlockPos goal) {
         var stand = Vec3.atBottomCenterOf(goal);
-        var move = travelWalk.tick("forage_trip", entity, stand, pace, level().getGameTime() + 400, () -> horizontal(goal) <= 2.5);
-        if (move == IntentRunner.Result.RUNNING || move == IntentRunner.Result.DONE) {
-            if (move == IntentRunner.Result.DONE) failures = doorWait = 0;
-            return;
+        if (travelWalk.admits(entity, stand)) {
+            var move = travelWalk.tick("forage_trip", entity, stand, pace, level().getGameTime() + 400, () -> horizontal(goal) <= 2.5);
+            if (move == IntentRunner.Result.RUNNING || move == IntentRunner.Result.DONE) {
+                if (move == IntentRunner.Result.DONE) failures = doorWait = 0;
+                return;
+            }
         }
         travelWalk.stop();
         if (!hunting && (phase == Phase.BACK && storeAim == null || phase == Phase.OUT && shelter() != null && leavingHome(shelter()))) {
@@ -635,9 +637,12 @@ public final class ForageTrip extends Goal {
         if (horizontal(pile.standCell()) > 6) { travel(pile.standCell()); return; }
         if (!contact.near(pile)) {
             contact.reset();
-            var result = pileTravel.tick("forage_pile", entity, Vec3.atBottomCenterOf(pile.standCell()), pace,
-                    Math.max(level().getGameTime() + 1, deadline), () -> contact.near(pile));
-            if (result != IntentRunner.Result.EXHAUSTED && result != IntentRunner.Result.LOST) { doorWait = 0; return; }
+            var stand = Vec3.atBottomCenterOf(pile.standCell());
+            if (pileTravel.admits(entity, stand)) {
+                var result = pileTravel.tick("forage_pile", entity, stand, pace,
+                        Math.max(level().getGameTime() + 1, deadline), () -> contact.near(pile));
+                if (result != IntentRunner.Result.EXHAUSTED && result != IntentRunner.Result.LOST) { doorWait = 0; return; }
+            }
             pileTravel.stop();
             if (entity.habitat().doorway().begin(home)) { clearingDoor = true; doorWait = 0; return; }
             heldAtDoor(pile.standCell());
@@ -671,8 +676,11 @@ public final class ForageTrip extends Goal {
         if (horizontal(pile.standCell()) > 14) { travel(pile.standCell()); return true; }
         if (!contact.near(pile)) {
             contact.reset();
-            pileTravel.tick("forage_levy", entity, Vec3.atBottomCenterOf(pile.standCell()), pace,
+            var stand = Vec3.atBottomCenterOf(pile.standCell());
+            if (!pileTravel.admits(entity, stand)) { skipLevy("levy_no_route"); return false; }
+            var result = pileTravel.tick("forage_levy", entity, stand, pace,
                     Math.max(level().getGameTime() + 1, deadline + 1200), () -> contact.near(pile));
+            if (result == IntentRunner.Result.EXHAUSTED || result == IntentRunner.Result.LOST) { skipLevy("levy_no_route"); return false; }
             return true;
         }
         pileTravel.stop();
