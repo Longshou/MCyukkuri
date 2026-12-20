@@ -67,7 +67,7 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
  * <pre>
  * state               - Kind/Phase/Job/HatchApproach, constants, fields
  * staff tick and orders - opensDoor, tick, counter, warn, reviewOrders, handover
- * choosing work       - pick, slots, scrap and street bins, free/graduate, water jobs, resume
+ * choosing work       - pick, slots, scrap and street bins, free, water jobs, resume
  * running a job       - returnCarrier, step, interrupt, target checks, go, hatch fetch
  * job work            - work, carrier fill/carry/deliver/release
  * job walk            - walk, approach clearance, reach, make way
@@ -77,7 +77,7 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
  */
 public final class ShopStaff {
     // ==== state ====
-    enum Kind { COUNTER, REFUSE, BUY, SELL, NURSERY, TREAT, SETTLE, SHIP, FEED, FEED_YOUNG, CLEAN, STREET_SCRAP, WATER }
+    enum Kind { COUNTER, REFUSE, BUY, SELL, TREAT, SETTLE, SHIP, FEED, FEED_YOUNG, CLEAN, STREET_SCRAP, WATER }
     private enum Phase { GO, WORK, CARRY }
     private static final class Job {
         final UUID staff, shop; final Kind kind;
@@ -260,7 +260,6 @@ public final class ShopStaff {
             start(staff, job, y.position());
             return;
         }
-        if (graduate(level, staff, shop)) return;
         var blocks = blockEntities(level, shop);
         if (staff.careFood() > 0) for (var be : blocks)
             if (be instanceof CareBlockEntity bowl && bowl.kind() == CareBlock.Kind.BOWL && bowl.foodCount() < BOWL_LOW && free(bowl.getBlockPos(), now)) {
@@ -346,24 +345,6 @@ public final class ShopStaff {
     private static boolean free(Object key, long now) {
         if (UNREACHABLE.active(key, now)) return false;
         return JOBS.values().stream().noneMatch(j -> key.equals(j.animal) || key.equals(j.target) || j.loose != null && key.equals(j.loose.getUUID()));
-    }
-
-    private static boolean graduate(ServerLevel level, HumanNpc staff, ShopRegistry.Entry shop) {
-        if (staff.tickCount % 100 != 3) return false;
-        for (var animal : level.getEntitiesOfClass(YukkuriEntity.class, shop.bounds().inflate(16), ShopStaff::readyNursery)) {
-            if (!shop.kind.accepts(animal) || animal.pet().busy() || !free(animal.getUUID(), level.getGameTime())
-                    || freePlace(level, shop, animal) == null) continue;
-            var job = new Job(staff.getUUID(), shop.id, Kind.NURSERY);
-            job.animal = animal.getUUID();
-            return startWithCarrier(level, staff, shop, job, animal.position());
-        }
-        return false;
-    }
-
-    private static boolean readyNursery(YukkuriEntity animal) {
-        return animal.isAlive() && Custody.view(animal).role() == Custody.Role.SHOP_NURSERY
-                && (animal.family().adult() || animal.childhood().canLiveIndependently())
-                && !animal.isPassenger() && !animal.isVehicle();
     }
 
     private static boolean startWithCarrier(ServerLevel level, HumanNpc staff, ShopRegistry.Entry shop, Job job, Vec3 toward) {
@@ -554,11 +535,6 @@ public final class ShopStaff {
                 if (y == null || !ShopTrade.stockOf(y, shop.id) || !shipOut(y) || busyElsewhere(y, job) || shop.deposit(y.getUUID()) != null) return "kept";
             }
             case COUNTER, REFUSE -> throw new IllegalStateException("No work phase for " + job.kind);
-            case NURSERY -> {
-                var y = animal(level, job);
-                if (y == null || !readyNursery(y) || busyElsewhere(y, job)) return "nursery_changed";
-                if (freePlace(level, shop, y) == null) return "no_nest";
-            }
             case TREAT -> {
                 if (!level.isDay() || careDose(shop, animal(level, job)) != job.dose) return "care_changed";
             }
@@ -602,7 +578,7 @@ public final class ShopStaff {
         var y = animal(level, job);
         Vec3 point = job.loose != null ? job.loose.position() : y != null ? centre(y) : job.target.getCenter();
         BlockPos block = job.loose != null || y != null ? null : job.target;
-        boolean fetch = job.kind == Kind.BUY || job.kind == Kind.SHIP || job.kind == Kind.NURSERY;
+        boolean fetch = job.kind == Kind.BUY || job.kind == Kind.SHIP;
         if (fetch && !hatchFetch(level, staff, shop, job, y)) return;
         staff.getLookControl().setLookAt(point.x, point.y, point.z, 30, 30);
         if (!job.reachIn && !reaches(staff, point, block)) { walk(level, staff, shop, job, point); return; }
@@ -713,18 +689,6 @@ public final class ShopStaff {
             case SELL -> {
                 job.token = ShopTrade.captureSold(level, staff, shop, y);
                 if (job.token == null) { end(staff, job, "not_sold"); return; }
-                carryTo(job, destinationOr(level, shop, staff));
-            }
-            case NURSERY -> {
-                clearHatch(staff, job);
-                job.token = YukkuriWorldData.get(level).capture(y, () -> {
-                    y.life().releaseHome();
-                    Custody.assign(y, shop.id, Custody.OwnerKind.NPC, Custody.Role.STOCK);
-                    shop.kind.prepareStock(y);
-                });
-                if (job.token == null) { end(staff, job, "capture_refused"); return; }
-                fillCarrier(level, staff, job.token);
-                GameplayLog.event(staff, "shop", "action=nursery result=packed shop={} target={} token={}", shop.id, y.getUUID(), job.token);
                 carryTo(job, destinationOr(level, shop, staff));
             }
             case SHIP -> {

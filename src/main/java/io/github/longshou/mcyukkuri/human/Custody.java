@@ -37,7 +37,7 @@ public final class Custody {
 
     /** Stable Use IDs. UNKNOWN has no replacement ID: retain View.rawUse when preserving old data. */
     public enum Role {
-        NONE(""), UNKNOWN(null), COMPANION("companion"), STOCK("stock"), LOST("lost"), DATE("date"), SHOP_NURSERY("shop_nursery"),
+        NONE(""), UNKNOWN(null), COMPANION("companion"), STOCK("stock"), LOST("lost"), DATE("date"),
         TRAINEE("trainee"), EXAM_ACTOR("exam_actor"), PLANT_STOCK("plant_stock");
 
         private static final Role[] ROLES = values();
@@ -379,7 +379,7 @@ public final class Custody {
         }
         var custody = view(animal);
         if (custody.role() == Role.PLANT_STOCK) return "protected";
-        if (custody.hasPendingStaffRole() || custody.role() == Role.STOCK || custody.role() == Role.SHOP_NURSERY
+        if (custody.hasPendingStaffRole() || custody.role() == Role.STOCK
                 || custody.ownerKind() == OwnerKind.NPC) return "protected";
         return custody.owner() != null && (!(actor instanceof Player) || !custody.ownedBy(actor.getUUID())) ? "owner" : null;
     }

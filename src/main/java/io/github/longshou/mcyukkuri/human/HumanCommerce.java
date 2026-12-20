@@ -9,8 +9,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import java.util.Comparator;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.GlobalPos;
 
 /** Compatibility facade: Custody validates metadata and pending cleanup; storage remains entity NeoForgeData. */
 public final class HumanCommerce {
@@ -22,27 +20,19 @@ public final class HumanCommerce {
     }
     public static boolean protectedAnimal(YukkuriEntity animal) { return Custody.protectedAnimal(animal); }
     public static boolean mayCapture(Player player, YukkuriEntity animal) { return Custody.mayCapture(player, animal); }
-    public static void prepareBreederHome(YukkuriEntity animal) {
-        if (!(animal.level() instanceof ServerLevel level) || Custody.view(animal).role() != Custody.Role.DATE || animal.life().homeStand() != null) return;
-        for(var pos:BlockPos.betweenClosed(animal.blockPosition().offset(-3,0,-3),animal.blockPosition().offset(3,0,3)))
-            if(animal.life().assignHome(GlobalPos.of(level.dimension(),pos.immutable())))return;
-    }
     /** Authoritative birth assigns custody only. Skills and badges are earned by the child itself. */
     public static void inheritPet(YukkuriEntity child, YukkuriEntity mother, YukkuriEntity father) {
         if(child==null)return;
         if(mother!=null && Custody.view(child).owner()==null) {
             var parent=Custody.view(mother);
-            if(parent.owner()!=null) {
-                if(parent.role()==Custody.Role.COMPANION)Custody.assign(child,parent.owner(),parent.ownerKind(),Custody.Role.COMPANION);
-                else if(parent.role()==Custody.Role.DATE)Custody.assign(child,parent.owner(),parent.ownerKind(),Custody.Role.SHOP_NURSERY);
-            }
+            if(parent.owner()!=null && parent.role()==Custody.Role.COMPANION)Custody.assign(child,parent.owner(),parent.ownerKind(),Custody.Role.COMPANION);
         }
     }
     public static void tickAnimal(YukkuriEntity animal) {
         if (!(animal.level() instanceof ServerLevel level) || animal.tickCount % 20 != 0) return;
         var custody = Custody.view(animal); String role = custody.pendingStaffRole();
         if (role.isEmpty()) {
-            prepareBreederHome(animal);
+            if (custody.role() == Custody.Role.DATE) io.github.longshou.mcyukkuri.shop.ShopDates.recallStray(animal);
             return;
         }
         var owners = CustodyData.get(level);

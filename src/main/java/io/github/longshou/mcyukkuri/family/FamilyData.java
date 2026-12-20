@@ -67,8 +67,10 @@ public final class FamilyData extends SavedData {
     public enum PartnerState { UNIMPORTED, SINGLE, PARTNERED, WIDOWED, BLOCKED }
     public enum BirthKind { STEM, EGG, LIVE }
 
-    /** Choose the bearing parent for an ordinary mixed pair, before recording or presenting either role. */
+    /** Choose the bearing parent for an ordinary mixed pair, before recording or presenting either role. The broker's date pet never bears. */
     public static YukkuriEntity chooseMother(YukkuriEntity first, YukkuriEntity second) {
+        if (Custody.view(first).role() == Custody.Role.DATE) return second;
+        if (Custody.view(second).role() == Custody.Role.DATE) return first;
         var a = first.getVariant();
         var b = second.getVariant();
         if (a == YukkuriVariant.REIMU && b == YukkuriVariant.MARISA)

@@ -61,7 +61,7 @@ public final class ShopDates {
             var mate = level.getEntity(d.mate()) instanceof YukkuriEntity y && y.isAlive() ? y : null;
             if (mate == null) { if (pet != null || ShopDateClock.lapsed(d.since(), now)) end(level, shop, d, "mate_gone"); continue; }
             if (d.parting()) { if (ShopDateClock.parted(d.since(), now)) basket(level, shop, d, mate, pet); }
-            else if (ShopDateClock.over(d.since(), now) && !FamilyData.get(level).busyParent(mate.getUUID()) && !mate.dailyLife().inPairContact()) {
+            else if (ShopDateClock.over(d.since(), now) && !mate.dailyLife().inPairContact()) {
                 Performances.play(mate, "joy.date_fond", Facts.of("date_fond"));
                 ShopRegistry.get(level).dates(shop, dates -> dates.set(dates.indexOf(d), new ShopRegistry.DateBooking(d.player(), d.pet(), d.paid(), d.mate(), now, true)));
             }
@@ -99,17 +99,33 @@ public final class ShopDates {
 
     /** The broker takes the date pet into a basket and it leaves the world; nothing of it stays behind. */
     private static void basket(ServerLevel level, ShopRegistry.Entry shop, ShopRegistry.DateBooking d, YukkuriEntity mate, YukkuriEntity pet) {
-        var custody = YukkuriWorldData.get(level);
-        level.sendParticles(ParticleTypes.POOF, mate.getX(), mate.getY() + .3, mate.getZ(), 8, .25, .15, .25, .02);
+        if (!recall(level, mate)) return; // refused this time (still busy with something); the next tick asks again
         for (var staff : shop.loadedStaff(level)) staff.swing(InteractionHand.MAIN_HAND);
-        var token = custody.capture(mate);
-        if (token == null) return; // refused this time (still busy with something); the next tick asks again
-        custody.forgetCaptive(token);
         boolean conceived = pet != null && FamilyData.get(level).busyParent(pet.getUUID());
         var player = level.getServer().getPlayerList().getPlayer(d.player());
         if (conceived && player != null) SurvivalProgress.award(player, "shop_date");
         end(level, shop, d, conceived ? "conceived" : "no_result");
         ShopRegistry.get(level).tell(level, d.player(), conceived ? "keeper.date_matched" : "keeper.date_over");
+    }
+
+    private static boolean recall(ServerLevel level, YukkuriEntity mate) {
+        var custody = YukkuriWorldData.get(level);
+        level.sendParticles(ParticleTypes.POOF, mate.getX(), mate.getY() + .3, mate.getZ(), 8, .25, .15, .25, .02);
+        var token = custody.capture(mate);
+        if (token == null) return false;
+        custody.forgetCaptive(token);
+        return true;
+    }
+
+    /**
+     * A date pet found without a booking (its chunk was unloaded while the booking ended, or the record is gone) is basketed away as soon as
+     * it is loaded again: no date pet outlives its booking.
+     */
+    public static void recallStray(YukkuriEntity mate) {
+        if (!(mate.level() instanceof ServerLevel level) || !mate.isAlive()) return;
+        var id = mate.getUUID();
+        for (var shop : ShopRegistry.get(level).shops()) if (shop.dates.stream().anyMatch(d -> id.equals(d.mate()))) return;
+        if (recall(level, mate)) GameplayLog.world(level, "shop", "action=date result=recalled pet={}", id);
     }
 
     private static void end(ServerLevel level, ShopRegistry.Entry shop, ShopRegistry.DateBooking d, String result) {
