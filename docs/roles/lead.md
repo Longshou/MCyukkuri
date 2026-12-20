@@ -13,14 +13,14 @@
 ## 派活
 
 - 生命周期与合入统一走 `<py> scripts/pkg.py start|land|status|runtime`；门禁统一跑 `<py> scripts/gates.py --changed origin/main`；改脸部部件前跑 `scripts/face_part_impact.py`。
-- **模型分工**（每次显式指定模型与推理强度）：
+- **模型分工**（每次显式指定模型与推理强度；Gemini 默认用 Helium `gemini-helium-*`，用户 12-20：「gemini以后默认用这个模型吧」）：
 
   | 类型 | 首选 | 备选 | 推理强度 |
   | --- | --- | --- | --- |
-  | 核心玩法、修复与共用层 | Sonnet | Opus（极难根因/架构）；Gemini neon | high |
-  | 建模、美术、动作与共用层审查 | GPT 6.3 Astra | Gemini neon / Opus / Sonnet（与作者不同模型） | high（难则 xhigh） |
-  | 台词与配音 | Gemini hydrogen | Gemini neon（见[台词写作](../DIALOGUE_WRITING.md)） | high |
-  | 文档、脚本与机械活 | DeepSeek 4.1 Flash | Gemini neon（工作日 9:00–12:00、14:00–18:00 高峰价不用 DeepSeek） | low / medium |
+  | 核心玩法、修复与共用层 | Sonnet | Opus（极难根因/架构）；Gemini Helium | high |
+  | 建模、美术、动作与共用层审查 | GPT 6.3 Astra | Gemini Helium / Opus / Sonnet（与作者不同模型） | high（难则 xhigh） |
+  | 台词与配音 | Gemini hydrogen | Gemini Helium（见[台词写作](../DIALOGUE_WRITING.md)） | high |
+  | 文档、脚本与机械活 | DeepSeek 4.1 Flash | Gemini Helium（工作日 9:00–12:00、14:00–18:00 高峰价不用 DeepSeek） | low / medium |
 
 - **分层审查**：
   - 纯文档、台词、场景微调、独立单点小修：**免代码审查**，门禁与作者自查通过直接合入。
