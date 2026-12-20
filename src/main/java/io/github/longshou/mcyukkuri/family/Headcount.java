@@ -53,7 +53,7 @@ public final class Headcount {
         }
     }
 
-    private static final int CONVOY_HEARD = 600, RETRY = 2400;
+    private static final int CONVOY_HEARD = 2400, RETRY = 2400;
     private final FamilyLife family;
     private final Map<UUID, Episode> episodes = new LinkedHashMap<>();
     private long fetchedAt = Long.MIN_VALUE / 2;

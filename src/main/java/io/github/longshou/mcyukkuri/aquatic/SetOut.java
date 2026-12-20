@@ -97,8 +97,8 @@ final class SetOut implements Intent {
     private final Map<UUID, String> attempts = new LinkedHashMap<>();
     /** Told the young her hull newly left ashore (the account of every child she leaves is her headcount's own). */
     private final Consumer<Map<UUID, String>> left;
-    /** The bank gather call is over for this outing. */
-    private boolean gatherDone;
+    /** The bank gather call is over for this outing; the current departure checkpoint found a gap ready for the competing count_young offer. */
+    private boolean gatherDone, countReady;
     /** End of the one bounded wait for a young getting ready to convoy, or zero before she first sees one. */
     private long convoyUntil;
 
@@ -254,15 +254,19 @@ final class SetOut implements Intent {
      *  asleep, in the water, without a seat or that did not come is left, and what it does next is its own evidence. */
     private static boolean returns(String reason) { return "hull_full".equals(reason) || "ferry_stay".equals(reason); }
 
+    boolean countReady() { return countReady; }
+
     /** Updates perception, issues any due ferry stay order ashore, and yields to the competing {@code count_young} offer when a gap opens. */
     private List<Supplier<Step>> yieldForCountOrOrder() {
         var headcount = owner.family().headcount();
         headcount.look();
         headcount.meet();
         if (headcount.departureDue()) {
+            countReady = true;
             owner.drive().urgent();
             return List.of(() -> new Step.Wait(() -> !headcount.departureDue(), 60, owner.isPassenger() ? Behaviors.BOAT_DRIFT : null));
         }
+        countReady = false;
         if (AquaticLife.ashore(owner)) {
             for (var child : headcount.perceivedNow()) {
                 if (!headcount.stayingHere(child.getUUID()) && stayForFerry(child, headcount))

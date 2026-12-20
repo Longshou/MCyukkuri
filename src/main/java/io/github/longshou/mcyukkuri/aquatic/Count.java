@@ -122,7 +122,7 @@ final class Count implements Intent {
         headcount().meet();
         if (target == null) {
             var tally = headcount().tally();
-            if (tally.unnamedGap()) headcount().noticed(null, List.of(), basis);
+            if (tally.unnamedGap() || basis == Headcount.Basis.DEPARTURE) headcount().noticed(null, List.of(), basis);
             return done();
         }
         if (!headcount().unresolved(target)) return done();

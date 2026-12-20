@@ -112,6 +112,8 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
     /** The world (hull cell, her cell, the captain aboard, riders) in which no stand reached the hull for this young: the stand
      *  search is not run again until one of them changes. */
     private Object noBoardingStand;
+    /** A departure interrupted to run the competing {@code count_young} offer resumes once the count finishes. */
+    private boolean resumeDeparture;
     /** What her day weighs against waiting for a child (0..100), read from her own pulls each time she weighs her desires. */
     private double pressure;
 
@@ -174,6 +176,7 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
     @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) {
         Intent intent = offer.desire().buildIntent();
         if (intent == null || !intent.valid()) return false;
+        if (intent instanceof SetOut) resumeDeparture = false;
         runner = new IntentRunner(body, intent, "drive:" + DOMAIN).target(this::facts);
         runner.start(drive().startDetail(offer));
         return true;
@@ -193,7 +196,11 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
     @Override public void end(String reason) {
         var r = runner;
         runner = null;
-        if (r != null) r.stop(reason);
+        if (r != null) {
+            if (r.intent() instanceof SetOut && reason != null && reason.startsWith("drive_switch:" + DOMAIN + ":count_young"))
+                resumeDeparture = true;
+            r.stop(reason);
+        }
     }
 
     @Override protected boolean interruptible() {
@@ -402,12 +409,14 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
             boolean reclaimFailed = hat != null && drive().refused(key("resolve_own_hat"), reclaimWorld);
             boolean setOutFailed = drive().refused(key("set_out"), world);
             boolean boardable = hat == null || !usable || Ferry.canBoard(body, hat) || reclaimFailed;
-            // Departure count is a competing urgent offer (never nested inside SetOut); active count stays offered until satisfied.
-            var found = saving || birth || nursery || !steadyFooting() ? null : headcount.due();
-            var due = found != null && found.basis() == Headcount.Basis.SEEK && !AquaticLife.ashore(body) ? null : found;
-            boolean departing = runner != null && runner.intent() instanceof SetOut || floor(setOut) > 0 && usable && boardable;
-            if (due == null && departing && !saving && !birth && !nursery && steadyFooting() && AquaticLife.carried(body) == null)
-                due = headcount.departureGap();
+            // Departure count is a competing urgent offer triggered ONLY once SetOut hits its real checkpoint (never mid-stick or mid-hop).
+            boolean countReady = runner != null && runner.intent() instanceof SetOut s && s.countReady()
+                    && !saving && !birth && !nursery && steadyFooting() && AquaticLife.carried(body) == null;
+            Headcount.Due due = countReady ? headcount.departureGap() : null;
+            if (due == null) {
+                var found = saving || birth || nursery || !steadyFooting() ? null : headcount.due();
+                due = found != null && found.basis() == Headcount.Basis.SEEK && !AquaticLife.ashore(body) ? null : found;
+            }
             if (due == null && runningC != null) due = new Headcount.Due(runningC.target(), runningC.basis());
             if (due != null) {
                 var d = due;
@@ -449,12 +458,14 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
                         () -> "hat=" + form(hat), () -> Ashore.reclaim(body)));
             return;
         }
-        var found = saving || birth || nursery || !steadyFooting() ? null : headcount.due();
-        // one she decided to go to is gone to from the bank (afloat the shore pull brings her there)
-        var due = found != null && found.basis() == Headcount.Basis.SEEK && !AquaticLife.ashore(body) ? null : found;
-        if (due == null && runner != null && runner.intent() instanceof SetOut && !saving && !birth && !nursery && steadyFooting()
-                && AquaticLife.carried(body) == null)
-            due = headcount.departureGap();
+        boolean countReady = runner != null && runner.intent() instanceof SetOut s && s.countReady()
+                && !saving && !birth && !nursery && steadyFooting() && AquaticLife.carried(body) == null;
+        Headcount.Due due = countReady ? headcount.departureGap() : null;
+        if (due == null) {
+            var found = saving || birth || nursery || !steadyFooting() ? null : headcount.due();
+            // one she decided to go to is gone to from the bank (afloat the shore pull brings her there)
+            due = found != null && found.basis() == Headcount.Basis.SEEK && !AquaticLife.ashore(body) ? null : found;
+        }
         if (due == null && runningC != null) due = new Headcount.Due(runningC.target(), runningC.basis());
         if (due != null) {
             var d = due;
@@ -469,6 +480,15 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
         // A hull rocking hard, going over or being righted is no footing to set off from: she holds on until it lies still (an intent
         // already under way keeps the body; nothing new starts to fail at once on the unsteady seat).
         if (!hat.steady()) return;
+        // Keep an active or count-paused departure offered once aboard, so come_ashore/cruise never preempt boarding or strand a young.
+        boolean finishingDeparture = (runner != null && runner.intent() instanceof SetOut || resumeDeparture && !runningCount)
+                && !saving && !birth && !nursery && weather == 0 && !headcount.seekingAny();
+        if (saving || birth || nursery || weather > 0 || headcount.seekingAny()) resumeDeparture = false;
+        if (finishingDeparture && !runningCount) {
+            out.add(Desire.of(DOMAIN, "set_out", floor(num("water_life", 60)), this::liveSetOutWorld,
+                    () -> "finishing_departure", () -> new SetOut(body, this::leftAshore)));
+            return;
+        }
         // A failed ordinary Release leaves the child held; the family landing owns the remaining route to dry support.
         var child = body.family().carry().childForShore();
         if (child != null) {
