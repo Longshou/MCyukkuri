@@ -286,7 +286,11 @@ def _stray_child_flight(window, trace):
         return math.hypot(child[0] - parent[0], child[2] - parent[2])
     if not any(gap(child) <= gap(start) - .4 for _, child, _ in flight):
         return 'The fleeing baby did not move toward its mother'
-    if not any(t <= tick + 30 and math.hypot(child[0] - start[0], child[2] - start[2]) >= .4 for t, child, _ in flight):
+    # A mother reaching for her young in the flight has it stand still for the lift (bracingForPickup); its steering is judged from the
+    # moment her reach ends (a lift, or she leaves it), not from the blow.
+    freed = max((row['t'] for row in events if row['u'] == mother and row['msg'].startswith('carry flight')
+                 and row['msg'].split(' ')[2] in ('pickup', 'leaves', 'bound')), default=tick)
+    if not any(t <= max(tick, freed) + 30 and math.hypot(child[0] - start[0], child[2] - start[2]) >= .4 for t, child, _ in flight):
         return 'The flight did not steer the baby after it landed from the blow'
     return _stray_box_arrival(events, tick)
 
