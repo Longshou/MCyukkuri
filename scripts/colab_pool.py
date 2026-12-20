@@ -1124,7 +1124,7 @@ def run_smoke_job(job, job_dir, tree, actual, timing):
                 dst_obs = stage / 'checks' / f'{run_entry["scene"]}-{run_entry["index"]}.checks.json'
                 dst_obs.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(obs, dst_obs)
-            if not run_entry['passed']:
+            if not run_entry['passed'] and run_entry.get('log'):  # a session-abort entry has an empty log
                 log_path = Path(run_entry['log'])
                 if log_path.is_file():
                     dst_log = stage / 'failed' / f'{run_entry["scene"]}-{run_entry["index"]}.notrace.log'
