@@ -1626,7 +1626,8 @@ public final class FamilyLife {
         var offers=new ArrayList<Desire>();
         if(feeding.canFirstMealCare())offers.add(familyOffer("first_meal",88,"first_meal"));
         boolean land=ordinaryLandFree(entity);
-        if(land && searchDue())offers.add(familyOffer("land_search",80,"land_search"));
+        // Under way with the group, the child left at the old centre is the march's care (the carry), not a search that competes with the march for the body.
+        if(land && searchDue() && !entity.settlement().underway())offers.add(familyOffer("land_search",80,"land_search"));
         if(feeding.canCare())offers.add(familyOffer("feed_child",68,"feed_child"));
         if(land) {
             // A caring parent glances at its young: one that drifts to the band edge is called back before it is lost.
