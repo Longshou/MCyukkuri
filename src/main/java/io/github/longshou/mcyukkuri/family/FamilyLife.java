@@ -1959,6 +1959,7 @@ public final class FamilyLife {
         double best = FAMILY_SEARCH_RANGE * FAMILY_SEARCH_RANGE;
         for (var id : headcount().roster()) {
             if (!canSearchForChild(id)) continue;
+            if (!pickupOnly && headcount().seeking(id)) continue;
             var child = visibleChild(id);
             var at = separation.lastSeen(id);
             if (at == null) continue;

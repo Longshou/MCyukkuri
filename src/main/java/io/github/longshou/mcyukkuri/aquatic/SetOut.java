@@ -314,8 +314,11 @@ final class SetOut implements Intent {
     /** A boarding hop that lands short of the seat but on the hull (a hull moored tight to the bank) ends blocked for lack of support
      *  with her aboard on the brim: the launch derives again from where she is, which seats her, instead of giving the way up. */
     @Override public List<Method> methods() {
-        return List.of(new Plan("launch", Feasibility::pass,
-                Set.of(Reason.NO_PROGRESS, Reason.NO_CONTACT, Reason.TOO_FAR, Reason.TARGET_MOVED, Reason.NO_SUPPORT), this::derive));
+        var retry = Set.of(Reason.NO_PROGRESS, Reason.NO_CONTACT, Reason.TOO_FAR, Reason.TARGET_MOVED, Reason.NO_SUPPORT);
+        return List.of(
+                new Plan("launch", Feasibility::pass, retry, () -> derive(true)),
+                new Plan("launch_no_stick", () -> sticks.isEmpty() ? Feasibility.of(Reason.NO_PROGRESS, 0, "no_stick_tried") : Feasibility.pass(),
+                        Set.of(), () -> derive(false)));
     }
 
     @Override public void ended(IntentRunner.Result result) {
@@ -362,9 +365,9 @@ final class SetOut implements Intent {
         left.accept(newly);
     }
 
-    private List<Supplier<Step>> derive() {
+    private List<Supplier<Step>> derive(boolean takeStick) {
         var hat = AquaticLife.hat(owner);
-        if (hat == null && !AquaticLife.stick(owner)) {
+        if (takeStick && hat == null && !AquaticLife.stick(owner)) {
             var stick = Waters.stick(owner, 10, true);
             if (stick != null && sticks.add(stick.getUUID())) return fetch(owner, stick);
         }
@@ -678,11 +681,12 @@ final class SetOut implements Intent {
     private static List<Supplier<Step>> fetch(YukkuriEntity owner, ItemEntity stick) {
         GameplayLog.event(owner, "aquatic", "stick target chosen item={} at={} afloat={}", stick.getUUID(), GameplayLog.at(stick.position()), stick.isInWater());
         return List.of(() -> {
+                    if (!stick.isAlive()) return null;
                     var at = SurfaceApproach.beside(owner, stick, owner.getBbWidth() / 2 + .2, 1.2);
                     return at == null ? null : new Step.Do(Walk.stand(at, 1));
                 },
-                () -> new Step.Do(new Face(SurfaceApproach.yaw(owner.position(), stick.position()))),
-                () -> new Step.Do(new Pick(stick, one -> {
+                () -> !stick.isAlive() ? null : new Step.Do(new Face(SurfaceApproach.yaw(owner.position(), stick.position()))),
+                () -> !stick.isAlive() ? null : new Step.Do(new Pick(stick, one -> {
                     boolean stowed = AquaticLife.stow(owner, one);
                     if (stowed) GameplayLog.event(owner, "aquatic", "stick taken item={} stowed_in={}", one.getItem(), AquaticLife.hat(owner) != null ? "hat" : "worn_hat");
                     return stowed;
