@@ -22,7 +22,8 @@
     "aquatic_marisa": {
       "swim_speed": 1.5,
       "walk_speed": 0.8,
-      "hat_boat": 1
+      "hat_boat": 1,
+      "swim": 1
     },
     "remilia": {
       "flight": 1

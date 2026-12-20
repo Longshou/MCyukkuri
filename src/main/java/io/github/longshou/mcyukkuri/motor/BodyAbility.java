@@ -122,6 +122,9 @@ public record BodyAbility(boolean canJump, double hopHeight, double hopReach, do
                 body.family().adult(), body.childhood().wingPractice(), fitness(body));
     }
 
+    /** Whether the data gives this body's species the swim capability: it can cross open water to a goal by its own stroke. */
+    public static boolean swims(YukkuriEntity body) { return AbilityModifier.flag(body, AbilityModifier.SWIM); }
+
     /** The pace it presses or swims with (blocks a tick): its swim speed in water, its walk speed out of it. */
     public double pace(boolean inWater) { return inWater ? swimSpeed : walkSpeed; }
 

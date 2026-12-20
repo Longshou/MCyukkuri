@@ -24,6 +24,9 @@ import io.github.longshou.mcyukkuri.pet.social.BadgeSocial;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
+import io.github.longshou.mcyukkuri.intent.GoTo;
+import io.github.longshou.mcyukkuri.intent.IntentRunner;
+import io.github.longshou.mcyukkuri.interaction.ItemContact;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import io.github.longshou.mcyukkuri.motor.GreetingStance;
@@ -117,6 +120,7 @@ public final class YukkuriSocial implements MotorOwner {
     private static final int ACCESSORY = 1200;
     /** The bank stands this retrieval already stepped in from (the swim did not reach the item): not chosen again. */
     private final Set<BlockPos> triedStands = new HashSet<>();
+    private final GoTo.Travel itemTravel = new GoTo.Travel();
     private record ContactWait(int until, long lastInteraction) {}
     private final Map<UUID, ContactWait> contactWaits = new HashMap<>();
     private int toyContact, toyTouches, toyPushWait, toyUnreachable, toyOutOfSight;
@@ -303,7 +307,7 @@ public final class YukkuriSocial implements MotorOwner {
         return (humanContact() || task == Task.PEER) && greeted && !retreat ? target.getUUID() : null;
     }
     @Override public String ownerId() { return task == Task.TOY ? "social:toy" : "social:accessory"; }
-    public boolean ownsBodyInWater() { return task == Task.ACCESSORY && entity.profile().aquatic(); }
+    public boolean ownsBodyInWater() { return task == Task.ACCESSORY && BodyAbility.swims(entity); }
     public int toyTouches() { return toyTouches; }
     public boolean playingWith(Entity toy) { return task == Task.TOY && target == toy; }
     public boolean beginPlay(RollingToyEntity toy) {
@@ -727,7 +731,8 @@ public final class YukkuriSocial implements MotorOwner {
             target=entity.level().getEntitiesOfClass(ItemEntity.class,entity.getBoundingBox().inflate(8),item->{
                 if(!item.isAlive()||!AccessoryItem.matches(entity,item.getItem())||!AccessoryItem.isMine(entity,item.getItem())
                         ||!Senses.sees(entity,item))return false;
-                boolean reachable=ContactGeometry.inMouthReach(entity,item)||SurfaceApproach.approach(entity,item)!=null;
+                boolean reachable=ContactGeometry.inMouthReach(entity,item)||SurfaceApproach.swimApproach(entity,item,Set.of())!=null
+                        ||!item.isInWater()&&!entity.isInWaterOrBubble()&&SurfaceApproach.canApproach(entity,ItemContact.approach(entity,item.position()));
                 if (!reachable) {
                     int suppressed = GameplayLog.admit(entity, "headwear", "accessory_unreachable", 200);
                     if (suppressed >= 0) {
@@ -836,12 +841,22 @@ public final class YukkuriSocial implements MotorOwner {
                 }
                 stop();return;
             }
+            if(!item.isInWater()&&!entity.isInWaterOrBubble()){
+                var stand=ItemContact.approach(entity,item.position());
+                var result=itemTravel.tick("fetch_hat",entity,stand,1,entity.level().getGameTime()+ACCESSORY,()->ContactGeometry.inMouthReach(entity,item));
+                if(result==IntentRunner.Result.EXHAUSTED){
+                    GameplayLog.limited(entity,"headwear","accessory_no_way",200,"loose accessory retrieval ended item={} reason=no_way",item.getUUID());
+                    accessoryFailed=true;stop();
+                }
+                return;
+            }
+            // A body that swims (by its ability) strikes out from the nearest bank stand; the stroke itself is one motor action.
             var motor=entity.motor();
             if(motor.owner()==this){
                 if(motor.current()!=null)return;
                 if(!(motor.last() instanceof Outcome.Done)){accessoryFailed=true;stop();return;}
             }
-            var move=SurfaceApproach.approach(entity,item,triedStands);
+            var move=SurfaceApproach.swimApproach(entity,item,triedStands);
             if(move instanceof StepIn)triedStands.add(entity.blockPosition().immutable());
             if(move==null||!motor.run(this,move)){
                 GameplayLog.limited(entity,"headwear","accessory_no_way",200,"loose accessory retrieval ended item={} stands={} reason={}",
@@ -1474,5 +1489,6 @@ public final class YukkuriSocial implements MotorOwner {
         welcomePhase = ContactPhase.APPROACH;
         toyPushWait = toyUnreachable = toyOutOfSight = 0;
         triedStands.clear();
+        itemTravel.stop();
     }
 }

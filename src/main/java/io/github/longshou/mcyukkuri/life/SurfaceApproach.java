@@ -946,18 +946,12 @@ public final class SurfaceApproach {
         return "sole";
     }
 
-    /** The next shared movement to a loose item: a supported walk to a stand beside it on dry ground, or, by species ability, from
-     *  the bank stand nearest it a step into the water and a swim to it. Null when this body has no way there. */
-    public static Action approach(YukkuriEntity actor, ItemEntity item) { return approach(actor, item, Set.of()); }
-
-    /** The same, never from a bank stand in {@code avoid}: one an earlier step-in and swim left without reaching the item. */
-    public static Action approach(YukkuriEntity actor, ItemEntity item, Set<BlockPos> avoid) {
-        if (actor.isInWaterOrBubble()) return actor.profile().aquatic() ? Swim.to(item::position, 0) : null;
-        if (!item.isInWater()) {
-            var stand = beside(actor, item, actor.getBbWidth() / 2 + .2, ContactGeometry.GRAB_HEIGHT);
-            if (stand != null) return Walk.stand(stand, 1);
-        }
-        if (!actor.profile().aquatic()) return null;
+    /** The next movement to a loose item through water, by the body's swim ability: a swim to it from the water, or from the bank
+     *  stand nearest it a step into the water and a swim. Never from a bank stand in {@code avoid}: one an earlier step-in and swim
+     *  left without reaching the item. Null when this body cannot swim there; dry ground is {@code ItemContact.approach} and {@code GoTo}. */
+    public static Action swimApproach(YukkuriEntity actor, ItemEntity item, Set<BlockPos> avoid) {
+        if (!BodyAbility.swims(actor)) return null;
+        if (actor.isInWaterOrBubble()) return Swim.to(item::position, 0);
         var level = actor.level();
         var centre = item.blockPosition();
         Vec3 stand = null, entry = null;

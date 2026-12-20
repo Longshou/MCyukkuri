@@ -13,8 +13,10 @@ public final class AbilityModifier {
     public static final String HAT_BOAT = "hat_boat";
     /** It has wings that can carry it: only these species learn to fly (predator fledging, first flight). */
     public static final String FLIGHT = "flight";
+    /** It can strike out through open water on purpose (to fetch something, to reach a stand); a body without it only wades out of water it is in. */
+    public static final String SWIM = "swim";
     /** The capability keys a species modifier may carry next to the coefficient factors. */
-    public static final Set<String> FLAGS = Set.of(HAT_BOAT, FLIGHT);
+    public static final Set<String> FLAGS = Set.of(HAT_BOAT, FLIGHT, SWIM);
     private static final String[] KIND_KEYS = Arrays.stream(Kind.values())
             .map(kind -> kind.name().toLowerCase(Locale.ROOT)).toArray(String[]::new);
 

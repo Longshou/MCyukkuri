@@ -25,6 +25,8 @@ import io.github.longshou.mcyukkuri.social.YukkuriPersonality.Trait;
 import io.github.longshou.mcyukkuri.intent.Commitment;
 import io.github.longshou.mcyukkuri.intent.Desire;
 import io.github.longshou.mcyukkuri.intent.ExecutorGate;
+import io.github.longshou.mcyukkuri.intent.GoTo;
+import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.intent.Tier;
 import java.util.ArrayList;
 import java.util.List;
@@ -53,6 +55,7 @@ public final class GroupInteractionGoal {
     }
     private final YukkuriEntity entity;
     private final PeerDefense defense;
+    private final GoTo.Travel approach = new GoTo.Travel();
     private Bout bout;
     private int cooldown, scanWait;
     private boolean defending;
@@ -292,7 +295,7 @@ public final class GroupInteractionGoal {
                 || SettlementSociety.sparesHatlessBlame(bout.second, bout.first))) return false;
         if(bout.protectedPeer!=null&&(!bout.protectedPeer.isAlive()||bout.protectedPeer.isRemoved()||bout.protectedPeer.level()!=entity.level()
                 ||level().getEntity(bout.protectedPeer.getUUID())!=bout.protectedPeer||bout.first.distanceToSqr(bout.protectedPeer)>64))return false;
-        return bout.first.hasLineOfSight(bout.second)&&bout.first.groupInteraction().bout==bout&&bout.second.groupInteraction().bout==bout;
+        return bout.first.groupInteraction().bout==bout&&bout.second.groupInteraction().bout==bout;
     }
     /** Whether the running bout still holds (the executor's {@code stillValid}). */
     public boolean canContinueToUse() { return valid(); }
@@ -306,18 +309,25 @@ public final class GroupInteractionGoal {
             return;
         }
         double contact=(entity.getBbWidth()+peer.getBbWidth())*.5+.15;
-        boolean stepping = false;
-        if(entity.distanceToSqr(peer)>contact*contact) {
-            if(entity==current.first){
-                var stand=SurfaceApproach.beside(entity,peer,contact-.05,.25,contact);
-                if (stand == null || SurfaceApproach.walkResult(entity, stand, peer, .8) == SurfaceApproach.Result.BLOCKED) {
-                    stop();
-                    return;
-                }
-                stepping = true;
-            }else SurfaceApproach.stopWalking(entity);
-        } else SurfaceApproach.stopWalking(entity);
-        if (!stepping) SurfaceApproach.face(entity, SurfaceApproach.yaw(entity.position(), peer.position()));
+        boolean touching = entity.distanceToSqr(peer) <= contact * contact;
+        // Before contact each body walks to the other by its own route; only the touch itself is the bout's.
+        if (!touching) {
+            var stand = SurfaceApproach.beside(entity, peer, contact - .05, .25, contact);
+            if (stand == null) {
+                stop();
+                return;
+            }
+            var result = approach.tickAgainst("bout_approach", entity, stand, .8, current.created + STALE,
+                    () -> entity.distanceToSqr(peer) <= contact * contact, peer);
+            if (result == IntentRunner.Result.EXHAUSTED) {
+                stop();
+                return;
+            }
+        } else {
+            approach.stop();
+            SurfaceApproach.stopWalking(entity);
+            SurfaceApproach.face(entity, SurfaceApproach.yaw(entity.position(), peer.position()));
+        }
         if(entity!=current.first)return;
         current.ticks++;
         if(entity.distanceToSqr(peer)>contact*contact)return;
@@ -491,6 +501,7 @@ public final class GroupInteractionGoal {
     }
 
     public void stop() {
+        approach.stop();
         var current=bout;bout=null;defending=false;
         if(current!=null&&!current.ended){current.ended=true;
             if(current.contest!=null)current.contest.abandon();
