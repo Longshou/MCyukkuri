@@ -293,7 +293,8 @@ public final class CompanionMemory {
                     t.contains("BankX") ? new Landing(t.getDouble("BankX"), t.getDouble("BankY"), t.getDouble("BankZ")) : null,
                     t.getBoolean("Home"), t.getBoolean("Attended"), t.getBoolean("Riding"),
                     t.getBoolean("Carry"), t.getFloat("Size"));
-            entries.put(id, new Entry(id, Relation.valueOf(t.getString("Relation")), t.getBoolean("Maternal"), t.getString("Dimension"),
+            var relation = t.contains("Relation") ? Relation.valueOf(t.getString("Relation")) : Relation.DEPENDENT;
+            entries.put(id, new Entry(id, relation, t.getBoolean("Maternal"), t.getString("Dimension"),
                     new Vec3(t.getDouble("X"), t.getDouble("Y"), t.getDouble("Z")), t.getLong("Tick"), a, t.getLong("Cry"),
                     -1, t.hasUUID("Convoy") ? t.getUUID("Convoy") : null, t.getLong("Announced"), -1, care, new Homecoming()));
             if (t.getBoolean("Vacant")) vacant.add(id);

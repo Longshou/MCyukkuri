@@ -8,6 +8,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.family.FamilyLife.Task;
 import io.github.longshou.mcyukkuri.intent.GoTo;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
+import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.motor.action.Face;
 import io.github.longshou.mcyukkuri.motor.geom.ContactStand;
@@ -334,7 +335,25 @@ final class Courtship {
     private Vec3 rearStand(YukkuriEntity receiver,YukkuriEntity giver) {
         var forward=Vec3.directionFromRotation(0,receiver.getYRot());
         double spacing=ContactStand.courtRear(receiver.getBbWidth(),giver.getBbWidth());
-        return receiver.position().subtract(forward.scale(spacing));
+        var at=receiver.position().subtract(forward.scale(spacing));
+        var ground=SurfaceApproach.floor(giver,at);
+        return ground==null?at:ground;
+    }
+
+    /** The nominal rear stand when reachable, else the closest reachable floor point still within {@link #rearAligned} range. */
+    private Vec3 reachableRear(YukkuriEntity receiver,YukkuriEntity giver) {
+        var nominal=rearStand(receiver,giver);
+        if(giver.distanceToSqr(nominal)<=GoTo.CONTACT_ARRIVED*GoTo.CONTACT_ARRIVED||SurfaceApproach.canApproach(giver,nominal))return nominal;
+        Vec3 best=null;double bestDist=Double.MAX_VALUE;
+        for(double r:new double[]{.35,.5})for(int i=0;i<8;i++){
+            double a=i*Math.PI/4;
+            var candidate=SurfaceApproach.floor(giver,nominal.add(Math.cos(a)*r,0,Math.sin(a)*r));
+            if(candidate==null||candidate.distanceToSqr(nominal)>.36||candidate.distanceToSqr(receiver.position())>2.25)continue;
+            if(!SurfaceApproach.canApproach(giver,candidate))continue;
+            double d=candidate.distanceToSqr(nominal);
+            if(d<bestDist){bestDist=d;best=candidate;}
+        }
+        return best==null?nominal:best;
     }
 
     private boolean rearAligned(FamilyLife leader) {
@@ -350,7 +369,7 @@ final class Courtship {
             float yaw=(float)(Mth.atan2(mother.getZ()-father.getZ(),mother.getX()-father.getX())*Mth.RAD_TO_DEG)-90;
             self.face(Mth.approachDegrees(mother.getYRot(),yaw,8));
         } else {
-            var rear=rearStand(mother,father);
+            var rear=reachableRear(mother,father);
             float yaw=(float)(Mth.atan2(mother.getZ()-father.getZ(),mother.getX()-father.getX())*Mth.RAD_TO_DEG)-90;
             self.face(Mth.approachDegrees(father.getYRot(),yaw,8));
             var walk=self.courtship().rearWalk;

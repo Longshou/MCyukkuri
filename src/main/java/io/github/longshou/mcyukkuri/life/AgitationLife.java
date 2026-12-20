@@ -332,8 +332,10 @@ public final class AgitationLife {
     /** Pure read-only offers for the body Drive: never mutates state. HeldGoal owns {@link Phase#HELD}. */
     List<Desire> offers() {
         if (!available()) return List.of();
+        // Keep the same intentId across ALICE_WATCH -> ALICE_APPROACH -> ALICE_ACT so Drive holds one unbroken execution
+        // instead of stopping the pin as a replacement when the act starts; only the tier/strength rises while pinned.
         if (phase == Phase.ALICE_ACT)
-            return List.of(Desire.offer("agitation", "act", null, ACT_DESIRE, 0, Tier.URGENT, () -> entity.blockPosition(), () -> "alice_act"));
+            return List.of(Desire.offer("agitation", "hunt", null, ACT_DESIRE, 0, Tier.URGENT, () -> entity.blockPosition(), () -> "alice_act"));
         if (alicePhase())
             return List.of(Desire.offer("agitation", "hunt", null, HUNT_DESIRE, 0, Tier.ORDINARY, () -> entity.blockPosition(), () -> "alice_hunt"));
         if (active() && !reliefRole.withoutHeat() || entity.family().inBreedingPeriod()) return List.of();
