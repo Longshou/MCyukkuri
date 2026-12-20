@@ -273,6 +273,8 @@ final class StruckResponse implements MotorOwner {
         fleeStart = body.level().getGameTime();
         body.setLastHurtByMob(danger);
         body.setPanicTicks(ticks);
+        // Only a body actually bolting from a human records where the blow came from, for this flight alone (never a live position).
+        if (danger != null && PunishmentReaction.isHuman(danger)) body.status().reactions().threat().noteBlowPoint(danger, ticks);
         // A struck baby cries through the flight, then can follow kin or settle without the older body's terror course.
         if (!body.newbornStage()) body.mind().feeling().frightened(threatPower(danger));
         return ticks;

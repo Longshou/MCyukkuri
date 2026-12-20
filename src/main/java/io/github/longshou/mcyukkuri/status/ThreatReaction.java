@@ -159,6 +159,14 @@ public final class ThreatReaction {
         if (fix.perceived()) evidence.perceive(fix.live(), now, SIGHT_MEMORY, fix.human(), fix.predator(), evidence.struckBy(fix.id()));
         else evidence.perceivePoint(fix.id(), fix.at(), now, SIGHT_MEMORY);
     }
+    /** Records only where a human blow came from for the flight's own duration (no live entity, no long-lived threat). */
+    void noteBlowPoint(LivingEntity danger, int ticks) {
+        long now = y.level().getGameTime();
+        var held = evidence.fix(now);
+        if (held == null || !held.id().equals(danger.getUUID()))
+            evidence.perceivePoint(danger.getUUID(), danger.position(), now, ticks);
+        else evidence.remember(danger.getUUID(), now, ticks);
+    }
     /**
      * What this body knows of {@code danger} it is in contact with (a blow, a stance): a danger it sees is perceived now; one it no
      * longer sees is the point it last perceived it at; one it neither sees nor holds is unknown (null), never its live position.
@@ -458,8 +466,6 @@ public final class ThreatReaction {
         int before = 0;
         if (actor != null) {
             if (!human) attackedBy(actor);
-            // The blow is felt where it lands: a struck body knows who hit it and from where, seen or not, so its flight has a source.
-            else evidence.perceive(actor, y.level().getGameTime(), HEARD, true, false, true);
             warnKin(actor, true);
             if (actor instanceof Player player) HumanNpc.witnessedStreetHurt(y, player);
             if (human) before = PunishmentReaction.recordHuman(y, actor, incident, loss);
