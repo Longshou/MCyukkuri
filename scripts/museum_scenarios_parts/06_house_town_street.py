@@ -1675,8 +1675,9 @@ add('date', 'town', '中介预约相亲：次日带来约会对象', '中介预�
     # overlap) cover extraCells(5) == 2 while the centre remains the mother's home.
     block(-6, 0, -3, 'mcyukkuri:yukkuri_nest'), block(-2, 0, -3, 'mcyukkuri:yukkuri_nest'),
     # The date conceives and births on this very scene, which drains the bride's nutrition; a cared-for pet has a stocked bowl, so
-    # give her one instead of leaving her to forage far away and starve.
-    block(-4, 0, -4, 'mcyukkuri:food_bowl{Items:[{Slot:0b,id:"minecraft:apple",count:8}]}'),
+    # give her one instead of leaving her to forage far away and starve. Put it south of the nest, in the open, so she reaches it
+    # straight from the nest instead of detouring around it (a bowl against the nest's north face kept expiring the dish pursuit).
+    block(-4, 0, 0, 'mcyukkuri:food_bowl{Items:[{Slot:0b,id:"minecraft:apple",count:8}]}'),
     yk('reimu', 0, 0, 'bride', yaw=-90, lead=True), *own('bride'),
     f'yukkuri scenario badge {sel("bride")} silver false', home('bride', -4, -3)],
     give=['minecraft:emerald 6'], vantage=(0, 12),
