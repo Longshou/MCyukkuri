@@ -83,10 +83,11 @@ JOB_WEIGHTS = {
     'demo': 2,
 }
 # Warm VMs kept alive per machine kind; a job with no free slot starts one until this maximum.
-# The sums match the account's Colab limit of 5 concurrent sessions (measured 2026-12-06); Colab Pro+
-# typically caps concurrent L4s at 2, so a refused 3rd L4 backs off and falls back to T4 on `auto`.
+# The account allows 5 concurrent Colab sessions (measured 2026-12-06), so the kinds together can ask for more than
+# fit: a refused start backs off, and `auto` demos fall back l4 -> t4 -> highmem. Colab Pro+ typically caps concurrent
+# L4s at 2. Smoke is CPU-only, so highmem gets 4 when ~8 packages smoke in parallel (12-20: one queue waited hours at 2).
 DEFAULT_MAX_VMS = {
-    'highmem': 2,
+    'highmem': 4,
     't4': 2,
     'l4': 3,
 }
