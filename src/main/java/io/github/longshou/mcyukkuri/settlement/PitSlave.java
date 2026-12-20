@@ -45,6 +45,7 @@ public final class PitSlave {
     private static final float BEG_BELOW = 30;
     /** The existing distance to a heap. A stand can lean across the pit's one-block lip. */
     private static final double MEAL_REACH = .6;
+    private static final double RETURN_DESIRE = 78, STAY_DESIRE = 70;
     private static final int REFRESH_TICKS = 100, STAY_MOVE_TICKS = 160, RETRY_TICKS = 200, BEG_TICKS = 600;
     private final YukkuriEntity entity;
     private Phase phase = Phase.NONE;
@@ -95,33 +96,43 @@ public final class PitSlave {
                 && !entity.isPassenger() && !entity.isInWaterOrBubble() && !entity.isOnFire() && !entity.life().isSleeping()
                 && !entity.settlement().underway() && !entity.family().laboring() && !entity.family().birthDuty() && !entity.body().dying();
     }
+    /** Hunger pull from {@link #HUNGRY_AT} (80) up to empty (100), crossing held {@code stay} (70 * 1.15 + 5 = 85.5) before starvation. */
+    static double mealDesire(float nutrition) {
+        return 80 + 20 * Math.clamp((HUNGRY_AT - nutrition) / HUNGRY_AT, 0, 1);
+    }
+
     /** Competing read-only offers: known pit/ground food, pleading when empty, returning when out, or staying inside. */
     public List<Desire> offers() {
         long now = level().getGameTime();
         if (!penned() || now < retryAt || !ready() || entity.settlement().duties().workPending()) return List.of();
         var out = new ArrayList<Desire>(4);
         boolean inPit = inPit(entity.blockPosition());
-        boolean hungry = entity.life().nutrition() <= HUNGRY_AT && entity.life().canEat();
-        boolean starving = entity.life().nutrition() < BEG_BELOW;
+        float nutrition = entity.life().nutrition();
+        boolean hungry = nutrition <= HUNGRY_AT && entity.life().canEat();
+        boolean starving = nutrition < BEG_BELOW;
         if (hungry) {
+            double eatScore = mealDesire(nutrition);
+            Tier eatTier = starving ? Tier.URGENT : Tier.ORDINARY;
             var pitMeal = findMeal(cells, false);
-            if (pitMeal != null) out.add(Desire.offer("pit", "eat_pit", pitMeal.cell(), starving ? 82 : 76, 0, Tier.ORDINARY,
+            if (pitMeal != null) out.add(Desire.offer("pit", "eat_pit", pitMeal.cell(), eatScore, 0, eatTier,
                     () -> List.of(entity.blockPosition(), pitMeal.cell()), () -> "heap=" + pitMeal.cell()));
             if (starving) {
                 var groundMeal = findMeal(groundHeaps(), true);
-                if (groundMeal != null) out.add(Desire.offer("pit", "eat_ground", groundMeal.cell(), 80, 0, Tier.ORDINARY,
+                if (groundMeal != null) out.add(Desire.offer("pit", "eat_ground", groundMeal.cell(), eatScore - 2, 0, Tier.URGENT,
                         () -> List.of(entity.blockPosition(), groundMeal.cell()), () -> "ground=" + groundMeal.cell()));
-                var peer = findBegTarget();
-                if (peer != null) out.add(Desire.offer("pit", "beg", peer.getUUID(), 74, 0, Tier.ORDINARY,
-                        () -> List.of(entity.blockPosition(), peer.getUUID()), () -> "beg=" + peer.getUUID()));
+                else if (pitMeal == null) {
+                    var peer = findBegTarget();
+                    if (peer != null) out.add(Desire.offer("pit", "beg", peer.getUUID(), eatScore - 6, 0, Tier.URGENT,
+                            () -> List.of(entity.blockPosition(), peer.getUUID()), () -> "beg=" + peer.getUUID()));
+                }
             }
         }
         if (!inPit) {
             var nearest = nearestCell();
-            out.add(Desire.offer("pit", "return", nearest, 78, 0, Tier.ORDINARY,
+            out.add(Desire.offer("pit", "return", nearest, RETURN_DESIRE, 0, Tier.ORDINARY,
                     () -> List.of(entity.blockPosition(), nearest), () -> "return=" + nearest));
         } else {
-            out.add(Desire.offer("pit", "stay", null, 70, 0, Tier.ORDINARY,
+            out.add(Desire.offer("pit", "stay", null, STAY_DESIRE, 0, Tier.ORDINARY,
                     () -> List.of(entity.blockPosition(), cells.size()), () -> "phase=" + phase));
         }
         return out;
