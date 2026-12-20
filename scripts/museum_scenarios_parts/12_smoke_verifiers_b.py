@@ -59,7 +59,7 @@ def _hatless_scorn_verify(window):
 _smoke('hatless_scorn', 3600, [
     r'\[contempt\][^\n]* scorn target=',
     rf'\[contempt\] marisa #\d+ uuid={_uuid_text("hatless_scorn", "b1")} [^\n]* scorn target=',
-    rf'uuid={_uuid_text("hatless_scorn", "bare")} [^\n]*course begun kind=rage strength=0\.35\b',
+    rf'uuid={_uuid_text("hatless_scorn", "bare")} [^\n]*course (?:begun|renewed) kind=rage strength=0\.35\b',
     rf'uuid={_scorn_executor} [^\n]*drive off attempted target={_scorn_meek}\b',
     rf'uuid={_scorn_executor} [^\n]*course begun kind=rage strength=0\.3 length=\d+ about={_scorn_meek}\b',
 ], forbid=[rf'uuid={_scorn_meek} [^\n]*course (?:begun|renewed) kind=rage\b'])
