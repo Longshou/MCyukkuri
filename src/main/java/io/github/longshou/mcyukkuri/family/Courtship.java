@@ -372,10 +372,14 @@ final class Courtship {
             float yaw=(float)(Mth.atan2(mother.getZ()-father.getZ(),mother.getX()-father.getX())*Mth.RAD_TO_DEG)-90;
             self.face(Mth.approachDegrees(mother.getYRot(),yaw,8));
         } else {
-            var rear=reachableRear(mother,father);
             float yaw=(float)(Mth.atan2(mother.getZ()-father.getZ(),mother.getX()-father.getX())*Mth.RAD_TO_DEG)-90;
             self.face(Mth.approachDegrees(father.getYRot(),yaw,8));
             var walk=self.courtship().rearWalk;
+            // Wait until she has finished turning her back toward him instead of chasing a swinging rear stand around the room.
+            if(court.courtContactTicks==0&&Math.abs(Mth.wrapDegrees(yaw-mother.getYRot()))>25) {
+                walk.stop();father.getNavigation().stop();return;
+            }
+            var rear=reachableRear(mother,father);
             if(court.courtContactTicks==0) {
                 var result=walk.tickAgainst("court_rear",father,rear,.8,father.level().getGameTime()+ROUND_TICKS,()->rearAligned(mother,father),mother);
                 if(result==IntentRunner.Result.EXHAUSTED) {
