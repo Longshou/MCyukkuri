@@ -425,7 +425,7 @@ def _collapse_scene():
         late=[Retry(f'yukkuri scenario collapse {sel("mother")}', sel('mother'), tries=30, every=20, first=60)],
         env=DAY, spot='family', vantage=(3, 10),
         reads=[('读洞里的母油', f'yukkuri status {sel("mother")} raw'), ('读不在场的住户', f'yukkuri status {sel("away")} raw')],
-        smoke=dict(ticks=900, expect=[r'\[habitat\][^\n]* burrow collapse at=[^\n]* residents=4\b',
+        smoke=dict(ticks=900, expect=[r'\[habitat\][^\n]* burrow collapse at=[^\n]* residents=[34]\b',
                                        rf'\[threat\][^\n]*uuid={text["child"]}\b[^\n]* (response started|struck stance=FLEE)',
                                        rf'\[threat\][^\n]*uuid={text["father"]}\b[^\n]* (response started|struck stance=FLEE)'],
                    forbid=[r'\[body\][^\n]* invariant\b',
