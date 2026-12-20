@@ -47,9 +47,9 @@
   ],
   "reads": {
     "files": {
-      "src/main/resources/assets/mcyukkuri/lang/en_us.json": "61f872c1986d8aa536b41267765c6fda9d7eb488",
-      "src/main/resources/assets/mcyukkuri/lang/ja_jp.json": "9cce177065d4852497fcce1ca6eddca1c38e6e9f",
-      "src/main/resources/assets/mcyukkuri/lang/zh_cn.json": "d0a7a8136959d94c966c0d939e8e5d72cb55501c"
+      "src/main/resources/assets/mcyukkuri/lang/en_us.json": "1661e7d6f79f73281005cb3e4a95058ef68d22ae",
+      "src/main/resources/assets/mcyukkuri/lang/ja_jp.json": "fa20ac565493bfd0a528690cb1198c552c53d3aa",
+      "src/main/resources/assets/mcyukkuri/lang/zh_cn.json": "59106c8d2fba259403d659babbe5350553555e12"
     }
   },
   "listed": {
