@@ -1766,10 +1766,6 @@ public final class FamilyLife {
                 &&!entity.isInWaterOrBubble()&&!entity.isOnFire();
         return adult()||!hungerOnly||!entity.childhood().shouldStayWithParents();
     }
-    private boolean startLandChildSearch() {
-        var candidate=childSearchCandidate();
-        return candidate!=null&&startLandChildSearch(candidate.child());
-    }
     private boolean startWatchChild() {
         var child=tether.watchTarget();
         if(child==null)return false;
