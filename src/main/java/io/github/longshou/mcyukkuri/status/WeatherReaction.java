@@ -6,6 +6,8 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.intent.Chooser;
 import io.github.longshou.mcyukkuri.intent.Desire;
 import io.github.longshou.mcyukkuri.intent.Drive;
+import io.github.longshou.mcyukkuri.intent.GoTo;
+import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.intent.DriveGoal;
 import io.github.longshou.mcyukkuri.intent.ExecutorGate;
 import io.github.longshou.mcyukkuri.intent.Tier;
@@ -82,6 +84,7 @@ public final class WeatherReaction {
     private Attempts shelterAttempts = new Attempts();
     /** The search on foot walked its last random leg: the next one is taken as soon as it ends. */
     private boolean searchLeg;
+    private final GoTo.Travel searchWalk = new GoTo.Travel();
     private BlockPos searchTarget;
     /** Random search destinations that failed under their world signature: skipped until facts change or rain ends. */
     private final Map<BlockPos, WorldSignature> failedSearch = new HashMap<>();
@@ -289,12 +292,12 @@ public final class WeatherReaction {
             shelterAttempts = new Attempts();
             failedSearch.clear();
         }
-        stage = Stage.NONE; ticks = 0; cover = null; chosenCover = null; searchLeg = false; searchTarget = null; pendingBeat = null; beatWaits = false; shakeAfterWater = false;
+        stage = Stage.NONE; ticks = 0; cover = null; chosenCover = null; searchLeg = false; searchTarget = null; searchWalk.stop(); pendingBeat = null; beatWaits = false; shakeAfterWater = false;
         y.getNavigation().stop();
     }
 
     private void searchOnFoot() {
-        stage = Stage.SEARCH; ticks = 0; cover = null; chosenCover = null; searchLeg = false; searchTarget = null;
+        stage = Stage.SEARCH; ticks = 0; cover = null; chosenCover = null; searchLeg = false; searchTarget = null; searchWalk.stop();
         y.getNavigation().stop();
     }
 
@@ -444,6 +447,7 @@ public final class WeatherReaction {
             arriveCover(level);
             return;
         }
+        if (stage != Stage.SEARCH) searchWalk.stop();
         switch (stage) {
             case FLOOD -> {
                 var water = approachingWater(3);
@@ -536,7 +540,12 @@ public final class WeatherReaction {
                 }
                 // Start the first search leg immediately (tick 1), and take another right after a walked leg ends (else at the search
                 // cadence), excluding destinations that already failed under the same world signature.
-                boolean legDone = searchLeg && y.getNavigation().isDone();
+                boolean legDone = false;
+                if (searchLeg) {
+                    var stand = Vec3.atBottomCenterOf(searchTarget);
+                    legDone = searchWalk.tick("rain_search", y, stand, sky == Sky.STORM ? 1.7 : 1.4, level.getGameTime() + 400,
+                            () -> SurfaceApproach.arrived(y, stand)) != IntentRunner.Result.RUNNING;
+                }
                 if (legDone) {
                     if (searchTarget != null && y.blockPosition().distSqr(searchTarget) > 4)
                         failedSearch.put(searchTarget, shelterSignature(searchTarget));
@@ -551,7 +560,7 @@ public final class WeatherReaction {
                         var sig = shelterSignature(pos);
                         if (sig.equals(failedSearch.get(pos))) continue;
                         if (life.dryStand(pos) && TravelRange.babyDestination(y, pos)
-                                && life.navigate(pos, sky == Sky.STORM ? 1.7 : 1.4, false)) {
+                                && searchWalk.admits(y, Vec3.atBottomCenterOf(pos))) {
                             searchLeg = true;
                             searchTarget = pos;
                         } else {

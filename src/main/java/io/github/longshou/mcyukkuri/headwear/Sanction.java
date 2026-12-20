@@ -15,6 +15,7 @@ import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.settlement.SettlementSociety;
 import io.github.longshou.mcyukkuri.status.YukkuriStatus;
+import java.util.function.BooleanSupplier;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.HashMap;
@@ -34,6 +35,7 @@ import io.github.longshou.mcyukkuri.intent.Drive;
 import io.github.longshou.mcyukkuri.intent.DriveGoal;
 import io.github.longshou.mcyukkuri.intent.DriveWeights;
 import io.github.longshou.mcyukkuri.intent.ExecutorGate;
+import io.github.longshou.mcyukkuri.intent.GoTo;
 import io.github.longshou.mcyukkuri.intent.Tier;
 import java.util.List;
 import io.github.longshou.mcyukkuri.mind.MindLife;
@@ -97,6 +99,7 @@ public final class Sanction {
     private YukkuriEntity target;
     private String reason = "";
     private int ticks, actWait, declareTicks, scanWait, acts;
+    private final GoTo.Travel chaseWalk = new GoTo.Travel();
     private boolean declared, snatched;
     /** The case this body carried out last (its accused and the case's start): it does not take the same case up again. */
     private UUID servedTarget;
@@ -300,8 +303,8 @@ public final class Sanction {
         double reach = (entity.getBbWidth() + target.getBbWidth()) * .5 + .45;
         double distance = entity.distanceToSqr(target);
         if (!declared) {
-            if (distance > 9 || !Senses.sees(entity, target)) { if (ticks % 10 == 1) entity.life().navigate(target.blockPosition(), 1.15, false); return; }
-            declared = true; declareTicks = 30; entity.getNavigation().stop();
+            if (distance > 9 || !Senses.sees(entity, target)) { chase(1.15, () -> entity.distanceToSqr(target) <= 9 && Senses.sees(entity, target)); return; }
+            declared = true; declareTicks = 30; chaseWalk.stop(); entity.getNavigation().stop();
             String declareLine = reason.equals("monster") ? "hatless_monster" : hatlessReason() ? "hatless_sanction" : "settlement_drive";
             var declare = Facts.of(declareLine);
             if (Performances.play(entity, "anger.sanction_declare", declare))
@@ -312,11 +315,18 @@ public final class Sanction {
             return;
         }
         if (declareTicks > 0) { declareTicks--; entity.getNavigation().stop(); return; }
-        if (distance > reach * reach || !Senses.sees(entity, target)) { if (ticks % 8 == 1) entity.life().navigate(target.blockPosition(), 1.25, false); return; }
+        if (distance > reach * reach || !Senses.sees(entity, target)) { chase(1.25, () -> entity.distanceToSqr(target) <= reach * reach && Senses.sees(entity, target)); return; }
+        chaseWalk.stop();
         entity.getNavigation().stop();
         if (--actWait > 0) return;
         actWait = ACT_INTERVAL;
         act((ServerLevel) entity.level());
+    }
+    /** Walks toward the accused's stand until {@code near} holds; a stand with no route (until something about it changes) is left standing. */
+    private void chase(double speed, BooleanSupplier near) {
+        var stand = target.position();
+        if (chaseWalk.admits(entity, stand)) chaseWalk.tick("sanction_chase", entity, stand, speed, entity.level().getGameTime() + 200, near);
+        else chaseWalk.stop();
     }
     /** One act of bullying; the last one tries to drive the accused away. */
     private void act(ServerLevel level) {
@@ -385,6 +395,7 @@ public final class Sanction {
     /** Ends this body's part in the case, whoever asks (the cover answered the grounds, the accused escaped, a fight began). */
     public void halt() {
         if (target != null) finish(false);
+        chaseWalk.stop();
         entity.getNavigation().stop();
     }
     /** {@code done}: the full round was carried out and the accused driven off. */

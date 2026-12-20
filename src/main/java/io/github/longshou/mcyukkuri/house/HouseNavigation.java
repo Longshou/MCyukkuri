@@ -1,6 +1,9 @@
 package io.github.longshou.mcyukkuri.house;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.intent.GoTo;
+import io.github.longshou.mcyukkuri.intent.IntentRunner;
+import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
@@ -9,8 +12,9 @@ import net.minecraft.world.phys.Vec3;
 final class HouseNavigation {
     private final YukkuriEntity entity;
     private Vec3 target, progressPosition;
-    private int nextPathTick, progressTick, blockedWindows, nextClearTick;
-    private boolean clear, pathed;
+    private final GoTo.Travel walk = new GoTo.Travel();
+    private int progressTick, nextClearTick;
+    private boolean clear;
 
     HouseNavigation(YukkuriEntity entity) { this.entity = entity; }
 
@@ -18,34 +22,31 @@ final class HouseNavigation {
     boolean moveTo(Vec3 point, double speed) {
         int now = entity.tickCount;
         if (target == null || target.distanceToSqr(point) > .0025) {
+            walk.stop();
             target = point; progressPosition = entity.position(); progressTick = now;
-            nextClearTick = now; blockedWindows = 0; clear = false; pathed = false;
+            nextClearTick = now; clear = false;
         }
-        if (now - progressTick >= 40) {
-            if (entity.position().distanceToSqr(progressPosition) < .0004) {
-                blockedWindows++; nextClearTick = now; pathed = false;
-            } else blockedWindows = 0;
-            progressPosition = entity.position(); progressTick = now;
-        }
-        if (blockedWindows >= 4) { stop(); return false; }
-
         // Distance alone is never permission to cut through the last wall or a table leg.
         if (now >= nextClearTick) {
             clear = entity.distanceToSqr(point) <= 2.25 && clearSegment(point);
             nextClearTick = now + 10;
         }
         if (clear && clearNextStep(point)) {
-            entity.getNavigation().stop();
+            // The hand-placed last steps are the only motion made here; a window with no progress ends them.
+            if (now - progressTick >= 40) {
+                if (entity.position().distanceToSqr(progressPosition) < .0004) { stop(); return false; }
+                progressPosition = entity.position(); progressTick = now;
+            }
+            walk.stop();
             entity.getMoveControl().setWantedPosition(point.x, point.y, point.z, speed);
             return true;
         }
         clear = false;
-        // One path per target and one more only when the walk stalled or the path ran out short; a path that cannot be found
-        // is the attempt's failure, reported at once for the chooser to weigh (no local retries).
-        if (!pathed || now >= nextPathTick && entity.getNavigation().isDone()) {
-            pathed = true; nextPathTick = now + 20;
-            if (!entity.life().navigate(BlockPos.containing(point), speed, false)) { stop(); return false; }
-        }
+        progressPosition = entity.position(); progressTick = now;
+        // The route is the shared walk; a stand it cannot reach or make progress toward is the attempt's failure, reported at once.
+        var result = walk.tick("house_walk", entity, point, speed, entity.level().getGameTime() + 400,
+                () -> SurfaceApproach.arrived(entity, point));
+        if (result == IntentRunner.Result.EXHAUSTED || result == IntentRunner.Result.LOST) { stop(); return false; }
         return true;
     }
 
@@ -78,6 +79,7 @@ final class HouseNavigation {
     }
 
     private void halt() {
+        walk.stop();
         entity.getNavigation().stop();
         entity.getMoveControl().setWantedPosition(entity.getX(), entity.getY(), entity.getZ(), 0);
         entity.setSpeed(0);

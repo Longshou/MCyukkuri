@@ -39,6 +39,8 @@ import io.github.longshou.mcyukkuri.intent.Drive;
 import io.github.longshou.mcyukkuri.intent.DriveGoal;
 import io.github.longshou.mcyukkuri.intent.DriveWeights;
 import io.github.longshou.mcyukkuri.intent.ExecutorGate;
+import io.github.longshou.mcyukkuri.intent.GoTo;
+import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.intent.Tier;
 import java.util.List;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -85,6 +87,7 @@ public final class Headwear implements MotorOwner {
     // shard gathering (goal)
     private ItemEntity target;
     private int elapsed, scanWait, lickTicks;
+    private final GoTo.Travel shardWalk = new GoTo.Travel();
     private String gatherCheck="not_checked";
     private long gatherScanTick=-1;
     private int gatherCandidates,gatherReachable;
@@ -800,7 +803,7 @@ public final class Headwear implements MotorOwner {
         elapsed++;
         entity.getLookControl().setLookAt(target, 30, 30);
         if (entity.distanceToSqr(target) < 1.4) {
-            entity.getNavigation().stop();
+            shardWalk.stop();
             if (++lickTicks >= 32) {
                 var stack = target.getItem();
                 int before=stack.getCount();
@@ -816,7 +819,10 @@ public final class Headwear implements MotorOwner {
             }
         } else {
             lickTicks = 0;
-            if (elapsed % 10 == 1 && !entity.life().navigate(target.blockPosition(), 1, false)) {
+            var drop = target;
+            var walk = shardWalk.tick("shard_gather", entity, drop.position(), 1, entity.level().getGameTime() + 200,
+                    () -> entity.distanceToSqr(drop) < 1.4);
+            if (walk == IntentRunner.Result.EXHAUSTED || walk == IntentRunner.Result.LOST) {
                 GameplayLog.limited(entity,"headwear","shard_path_failed",100,"shard gathering interrupted reason=no_path drop={}",target.getUUID());
                 target = null;
                 return ExecutorGate.Step.FAILED;
@@ -834,7 +840,7 @@ public final class Headwear implements MotorOwner {
         if(target!=null)GameplayLog.limited(entity,"headwear","shard_gather_interrupted",100,
                 "shard gathering interrupted drop={} alive={} elapsed={} held={} total={}",target.getUUID(),target.isAlive(),
                 elapsed,shardsHeld,shardsTotal);
-        target = null; lickTicks = 0; entity.getNavigation().stop();
+        target = null; lickTicks = 0; shardWalk.stop(); entity.getNavigation().stop();
     }
 
     // ---- what it saw of its young's hats (Recognition) -------------------------------------------------------------------
