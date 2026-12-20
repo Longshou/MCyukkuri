@@ -18,6 +18,7 @@ output above it; `--keep-going` runs every selected gate anyway and ends with th
 """
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
@@ -392,7 +393,21 @@ def list_gates(gates=GATES):
         print(describe(gate))
 
 
+def yield_to_desktop():
+    """Run this process and the compilers and tests it starts (which inherit it) at below-normal CPU priority, so several
+    packages gating at once don't make the user's desktop lag (user 12-21: 「我的电脑开始卡顿」)."""
+    if sys.platform == 'win32':
+        import ctypes
+        ctypes.windll.kernel32.SetPriorityClass(ctypes.windll.kernel32.GetCurrentProcess(), 0x00004000)  # BELOW_NORMAL_PRIORITY_CLASS
+    else:
+        try:
+            os.nice(5)
+        except OSError:
+            pass
+
+
 def main(argv=None):
+    yield_to_desktop()
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--changed', metavar='REV', help='the revision to compare with (merge base, working tree, untracked files)')
     parser.add_argument('--where', choices=('land', 'ci'), help='the place to run for (default: every gate)')
