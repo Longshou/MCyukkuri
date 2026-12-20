@@ -113,17 +113,27 @@ public final class PitSlave {
         if (hungry) {
             double eatScore = mealDesire(nutrition);
             Tier eatTier = starving ? Tier.URGENT : Tier.ORDINARY;
-            var pitMeal = findMeal(cells, false);
-            if (pitMeal != null) out.add(Desire.offer("pit", "eat_pit", pitMeal.cell(), eatScore, 0, eatTier,
-                    () -> List.of(entity.blockPosition(), pitMeal.cell()), () -> "heap=" + pitMeal.cell()));
-            if (starving) {
-                var groundMeal = findMeal(groundHeaps(), true);
-                if (groundMeal != null) out.add(Desire.offer("pit", "eat_ground", groundMeal.cell(), eatScore - 2, 0, Tier.URGENT,
-                        () -> List.of(entity.blockPosition(), groundMeal.cell()), () -> "ground=" + groundMeal.cell()));
-                else if (pitMeal == null) {
-                    var peer = findBegTarget();
-                    if (peer != null) out.add(Desire.offer("pit", "beg", peer.getUUID(), eatScore - 6, 0, Tier.URGENT,
-                            () -> List.of(entity.blockPosition(), peer.getUUID()), () -> "beg=" + peer.getUUID()));
+            if (!entity.onGround() && phase == Phase.EAT && destination != null
+                    && ("eat_pit".equals(mode) || "eat_ground".equals(mode))
+                    && level().getBlockEntity(destination) instanceof PoopBlockEntity current && current.count() > 0) {
+                BlockPos mealCell = destination;
+                boolean ground = "eat_ground".equals(mode);
+                out.add(Desire.offer("pit", mode, mealCell, ground ? eatScore - 2 : eatScore, 0,
+                        ground ? Tier.URGENT : eatTier, () -> List.of(entity.blockPosition(), mealCell),
+                        () -> (ground ? "ground=" : "heap=") + mealCell));
+            } else if (entity.onGround()) {
+                var pitMeal = findMeal(cells, false);
+                if (pitMeal != null) out.add(Desire.offer("pit", "eat_pit", pitMeal.cell(), eatScore, 0, eatTier,
+                        () -> List.of(entity.blockPosition(), pitMeal.cell()), () -> "heap=" + pitMeal.cell()));
+                if (starving) {
+                    var groundMeal = findMeal(groundHeaps(), true);
+                    if (groundMeal != null) out.add(Desire.offer("pit", "eat_ground", groundMeal.cell(), eatScore - 2, 0, Tier.URGENT,
+                            () -> List.of(entity.blockPosition(), groundMeal.cell()), () -> "ground=" + groundMeal.cell()));
+                    else if (pitMeal == null) {
+                        var peer = findBegTarget();
+                        if (peer != null) out.add(Desire.offer("pit", "beg", peer.getUUID(), eatScore - 6, 0, Tier.URGENT,
+                                () -> List.of(entity.blockPosition(), peer.getUUID()), () -> "beg=" + peer.getUUID()));
+                    }
                 }
             }
         }
@@ -246,7 +256,7 @@ public final class PitSlave {
         var cell = heap.getBlockPos();
         var heapCentre = Vec3.atBottomCenterOf(cell);
         if (!canReachHeap(entity.position(), heapCentre)) {
-            var move = mealWalk.tick("pit_meal", entity, mealStand, 1.0, level().getGameTime() + 200,
+            var move = mealWalk.tick("pit_meal", entity, mealStand, 1.0, level().getGameTime() + 600,
                     () -> canReachHeap(entity.position(), heapCentre));
             if (move == IntentRunner.Result.RUNNING || move == IntentRunner.Result.DONE) return ExecutorGate.Step.RUNNING;
             refuseHeap(cell);
