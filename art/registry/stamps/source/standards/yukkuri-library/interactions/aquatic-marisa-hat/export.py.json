@@ -30,7 +30,7 @@
     "src/main/java/io/github/longshou/mcyukkuri/mind/ExcitedLeak.java": "92722d8ff3ff673007c2c1aa8b3d35c446cf6c90",
     "src/main/java/io/github/longshou/mcyukkuri/mind/LeakProfile.java": "2975e27000d7722fa40d48607144a3488ce17824",
     "src/main/java/io/github/longshou/mcyukkuri/motor/geom/BraidChain.java": "46c58a6db70b331ebf30a6c782b5bb4b8c530569",
-    "src/main/java/io/github/longshou/mcyukkuri/motor/geom/ContactStand.java": "df1b07d7eac86057cd31c4031d40c2f5f08198cf",
+    "src/main/java/io/github/longshou/mcyukkuri/motor/geom/ContactStand.java": "cd8c1c9658ad52e5781e77c45a10da53c3488038",
     "src/main/java/io/github/longshou/mcyukkuri/motor/geom/GeometryJson.java": "787db87b7d5539c3d26177ca4659cdd0448ef116",
     "src/main/java/io/github/longshou/mcyukkuri/motor/geom/Vec.java": "932ed4681385a850d27d4ce522b594546ef16d19",
     "src/main/java/io/github/longshou/mcyukkuri/pose/BodyEffectLook.java": "55f26d46758119cbf5c78a0744c0669161ccd942",
