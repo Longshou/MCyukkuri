@@ -1557,7 +1557,8 @@ public final class ParentCarry {
                 || carrier.settlement().migrating() && child.settlement().returningToSettledParent(carrier))
                 && (needsCarry(child) || fallsBehind(child, GATHER_RANGE))) return Purpose.MIGRATE;
         if (needsCarry(child) && FamilyNest.rimNest(child) != null) return Purpose.NEST_RIM;
-        var home = destination(child);
+        // During a march the old den is not where anyone is going: a lift back to it would undo the march (the MIGRATE purpose above is the carry).
+        var home = carrier.settlement().migrating() ? null : destination(child);
         // A child she counts at her side, or left on purpose, is with her and not left behind a home it is not heading for: one owner
         // of where the child belongs (her count), unless she is herself going home or is already out fetching this child (walking up
         // to it must not turn the decided pickup into company).
