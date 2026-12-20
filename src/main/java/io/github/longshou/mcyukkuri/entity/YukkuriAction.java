@@ -1,7 +1,8 @@
 package io.github.longshou.mcyukkuri.entity;
 
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
-import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 
 /** The clips the code requests by name. A clip's length and loop flag are the clip data's alone ({@link ClipMarkers}); this enum stores neither. */
@@ -276,7 +277,13 @@ public enum YukkuriAction {
     public boolean sumoEnd() { return this == SUMO_WIN || this == SUMO_PUSH_OUT; }
     /** Shared food-refusal clip choice: offered food gets the side-face pout; eating alone gets the plain disgust/let-down variant. */
     public static YukkuriAction foodRefusal(boolean offered) { return offered ? REJECT_OR_SPIT : SPIT_ALONE; }
+    private static final Map<String, YukkuriAction> BY_ID = buildById();
+    private static Map<String, YukkuriAction> buildById() {
+        var map = new HashMap<String, YukkuriAction>(values().length * 2);
+        for (var action : values()) map.putIfAbsent(action.id, action);
+        return map;
+    }
     public static Optional<YukkuriAction> byId(String id) {
-        return Arrays.stream(values()).filter(action -> action.id.equals(id)).findFirst();
+        return Optional.ofNullable(BY_ID.get(id));
     }
 }
