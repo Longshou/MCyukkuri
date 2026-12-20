@@ -50,7 +50,7 @@ public final class LeadFollow extends DriveGoal {
     enum Mode { PET_ON, HURRY, TURN, SNAP_ON, STRAIN, SPENT, LEAVE }
 
     private static final int FIRST_BOUT_DELAY = 35, HURRY_GAP = 100, ALARM_GAP = 80, HURRY_HOLD = 20, RETRY = 10, RELIEF_PATIENCE = 60;
-    private static final double ANSWER_WANT = 60, LEAD_WANT = 50;
+    private static final double ANSWER_WANT = 85, LEAD_WANT = 80;
     /** Past the elastic pull: at this distance the body is being dragged, not leaning on the lead. */
     private static final double BOUT_ABORT_DISTANCE = LeadPace.ELASTIC + .6;
     private static final double SUSTAINED_PULL_DISTANCE = LeadPace.ELASTIC + .5;
