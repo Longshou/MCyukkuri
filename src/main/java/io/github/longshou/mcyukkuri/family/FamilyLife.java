@@ -636,6 +636,15 @@ public final class FamilyLife {
                 &&(task==Task.NONE||task==Task.WAIT_CHILD||task==Task.WATCH_CHILD||task==Task.WATCH_LEAVE||task==Task.FOLLOW||task==Task.STAY_HOME
                     ||task==Task.SEARCH||task==Task.ABSENCE||task==Task.WATCH_HOME||task==Task.ATTEND);
     }
+    /**
+     * The one stretch that nothing ordinary walks away from: the body's own labour and birth beats, a lift in the air, a glass
+     * farewell finishing, the comfort beat, a tableau both sides entered, or the courtship's climax. Everything else a family
+     * errand does is an offer that yields to a more pressing want (an emergency breaks even this).
+     */
+    public boolean bound() {
+        return laboring()||inBirthBeat()||launchInFlight()||carry.lifting()||glass.finishing()||comfortTicks>0
+                ||attending()&&!prioritizesBirth()||courtship.finishingContact();
+    }
     // ==== birth staging ====
     public String activity() {
         var action=entity.motor().current();
