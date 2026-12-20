@@ -57,14 +57,7 @@ final class HabitatSeasonal {
     }
     /** A rest this body would take now: the task and the cell it holds in. */
     record Rest(Task task, BlockPos at) {}
-    /** Winter closed nest and summer noon rest. Both only hold the animal in place; eating still comes first. */
-    boolean start(ShelterBlockEntity value) {
-        var rest=peekRest(value);
-        if(rest==null)return false;
-        commitRest(rest);
-        return true;
-    }
-    /** Read-only: the rest on offer (winter stay at the bed, or the summer noon siesta in shade), or null. */
+    /** Read-only: the rest on offer (winter closed nest at the bed, or the summer noon siesta in shade), or null. Both only hold the animal in place; eating still comes first. */
     Rest peekRest(ShelterBlockEntity value) {
         if(!Seasons.enabled()||o.entity().profile().dangerToYukkuri()||o.entity().family().active()
                 ||o.entity().independence().householdOuting()||o.entity().life().hasUrgentNeed())return null;
@@ -82,16 +75,15 @@ final class HabitatSeasonal {
         if(shade==null&&value!=null){BlockPos bed=value.bed(o.entity().getUUID());if(bed!=null&&o.entity().distanceToSqr(Vec3.atBottomCenterOf(bed))<=24*24)shade=bed;}
         return shade==null?null:new Rest(Task.SIESTA,shade);
     }
-    private void commitRest(Rest rest) {
+    /** Begins the rest {@link #peekRest} found. */
+    void commitRest(Rest rest) {
         if(rest.task()==Task.SIESTA)siestaDay=level().getDayTime()/24000;
         o.task(rest.task());o.targetBlock(rest.at());o.resetTicks();arrived=false;
     }
-    /** At a gathering, a household with plenty hands one real portion to the poorest other household of the group. */
-    boolean shareStart(ShelterBlockEntity value) {
-        var target=peekShare(value);
-        if(target==null)return false;
+    /** At a gathering, a household with plenty hands one real portion to the poorest other household of the group ({@link #peekShare}'s target). */
+    void shareStart(BlockPos target) {
         // Nothing is taken yet: the portion leaves the own pile by real mouth contact once the errand is under way.
-        shareTo=target;shareLoaded=false;o.resetContact();o.task(Task.SHARE);o.resetTicks();shareCooldown=YukkuriConfig.SHARE_COOLDOWN.get();return true;
+        shareTo=target;shareLoaded=false;o.resetContact();o.task(Task.SHARE);o.resetTicks();shareCooldown=YukkuriConfig.SHARE_COOLDOWN.get();
     }
     /** Read-only: the poorest other household's shelter this one would hand a portion to, or null. */
     BlockPos peekShare(ShelterBlockEntity value) {

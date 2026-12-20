@@ -78,14 +78,15 @@ final class DoorwayClearance implements MotorOwner {
                 : new Direction[] { firstSide, secondSide, facing };
     }
 
-    /** Starts clearing a remains plugging {@code home}'s doorway when one is reachable and pushable. */
-    boolean begin(ShelterBlockEntity home) {
-        if (active()) return true;
-        if (home == null || home.kind() != ShelterBlock.Kind.BURROW || !(entity.level() instanceof ServerLevel level)) return false;
+    /** One pushable remains in the doorway throat and the way to push it. */
+    record Clearance(RemainsEntity remains, Direction dir, double travel, Vec3 stand) {}
+
+    /** Read-only: the remains plugging {@code home}'s doorway that this body could push clear now, or null. */
+    Clearance peek(ShelterBlockEntity home) {
+        if (home == null || home.kind() != ShelterBlock.Kind.BURROW || !(entity.level() instanceof ServerLevel level)) return null;
         if (!entity.onGround() || entity.isCrawling() || entity.isPassenger() || entity.isInWaterOrBubble()
-                || entity.motor().current() != null) return false;
+                || entity.motor().current() != null) return null;
         long now = level.getGameTime();
-        retryAfter.values().removeIf(until -> until <= now);
         BlockPos entrance = home.entrance();
         Direction facing = home.facing();
         double foot = Occupancy.foot(entity.getBbWidth());
@@ -104,17 +105,31 @@ final class DoorwayClearance implements MotorOwner {
                 if (travel <= 0 || !Double.isFinite(travel)) continue;
                 Vec3 stand = pushStand(remains, dir);
                 if (stand == null || !clearSlide(level, remains, dir, travel)) continue;
-                target = remains;
-                pushDir = dir;
-                push = null;
-                ticks = 0;
-                GameplayLog.event(entity, "habitat", "doorway clearance started home={} remains={} dir={} travel={} stand={}",
-                        home.getBlockPos(), remains.getUUID(), dir.getName(),
-                        String.format(java.util.Locale.ROOT, "%.2f", travel), GameplayLog.at(stand));
-                return true;
+                return new Clearance(remains, dir, travel, stand);
             }
         }
-        return false;
+        return null;
+    }
+
+    /** Starts clearing a remains plugging {@code home}'s doorway when one is reachable and pushable. */
+    boolean begin(ShelterBlockEntity home) {
+        if (active()) return true;
+        var found = peek(home);
+        return found != null && begin(home, found);
+    }
+
+    /** Starts the push {@link #peek} found. */
+    boolean begin(ShelterBlockEntity home, Clearance found) {
+        if (active()) return true;
+        retryAfter.values().removeIf(until -> until <= entity.level().getGameTime());
+        target = found.remains();
+        pushDir = found.dir();
+        push = null;
+        ticks = 0;
+        GameplayLog.event(entity, "habitat", "doorway clearance started home={} remains={} dir={} travel={} stand={}",
+                home.getBlockPos(), found.remains().getUUID(), found.dir().getName(),
+                String.format(java.util.Locale.ROOT, "%.2f", found.travel()), GameplayLog.at(found.stand()));
+        return true;
     }
 
     /** Advances the current doorway clearance; returns true while still active, false once finished or abandoned. */

@@ -352,9 +352,12 @@ final class HabitatHomes {
     }
     // ---- vagrants: look for a home, scrape one into soft ground, or move on
     /** A grown individual without a home: it recognises one in reach, otherwise digs a hollow into a soil face nearby, otherwise wanders on. */
+    boolean vagrantWanted() {
+        return o.vagrant()&&EventHooks.canEntityGrief(level(),o.entity())
+                &&o.entity().life().nutrition()>=35&&o.entity().life().energy()>=30&&!level().isNight();
+    }
     Result vagrantProject() {
-        if(!o.vagrant()||!EventHooks.canEntityGrief(level(),o.entity())){cancelVagrantProject();return Result.NOT_FOUND;}
-        if(o.entity().life().nutrition()<35||o.entity().life().energy()<30||level().isNight()){cancelVagrantProject();return Result.NOT_FOUND;}
+        if(!vagrantWanted()){cancelVagrantProject();return Result.NOT_FOUND;}
         if(pendingDig!=null&&!pendingDig.equals(digContext()))cancelVagrantProject();
         if(searchWait>0)return pendingDig==null?Result.NOT_FOUND:deferVagrantProject();
         searchWait=100;

@@ -264,7 +264,7 @@ final class YukkuriGoals {
         owner.createIndependence();
         // A reply may displace errands. Earlier priority-3 owners win ties, and the reply yields to active duties.
         goalSelector.addGoal(FarewellArbitration.ANSWER_PRIORITY, landBinding(PresentationGoals.INDEPENDENCE, owner.independence().seeOffGoal()));
-        goalSelector.addGoal(4, basicBinding(PresentationGoals.HABITAT, new HabitatGoal()));
+        executor(4, presentationGoals.bind(PresentationGoals.HABITAT, new HabitatGoal()));
         // Priority 4: at 6 the (also priority 6) social goals kept the move flag whenever the child was seeking its parents' company, so the leave-taking never got its turn.
         goalSelector.addGoal(FarewellArbitration.DEPARTURE_PRIORITY, landBinding(PresentationGoals.INDEPENDENCE, owner.independence()));
         executor(6, presentationGoals.bind(PresentationGoals.DUTIES, new SettlementDutyGoal()));
@@ -494,13 +494,21 @@ final class YukkuriGoals {
         @Override public Step advance() { return owner.life().advance(); }
         @Override public void end(String reason) { owner.life().stopGoal(); }
     }
-    private final class HabitatGoal extends Goal {
-        HabitatGoal() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
-        @Override public boolean canUse() { return !HomeClaim.holds(owner) && !owner.agitation().hunting() && owner.habitat().canUse(); }
-        @Override public boolean canContinueToUse() { return !HomeClaim.holds(owner) && owner.habitat().canContinue(); }
-        @Override public boolean requiresUpdateEveryTick() { return true; }
-        @Override public void tick() { owner.habitat().tickGoal(); }
-        @Override public void stop() { owner.habitat().stop(); }
+    private final class HabitatGoal extends LandExecutor {
+        HabitatGoal() { super(Flag.MOVE, Flag.LOOK); }
+        @Override protected boolean eligible() {
+            return super.eligible() && !HomeClaim.holds(owner) && (owner.drive().activeGoal() == this || !owner.agitation().hunting());
+        }
+        @Override protected List<Desire> wants() {
+            var held = owner.drive().held();
+            if (held != null && held.executor() == this && owner.habitat().canContinue()) return List.of(held.desire());
+            return owner.habitat().offers();
+        }
+        @Override public boolean refusesWhenDeclined() { return true; }
+        @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) { return owner.habitat().begin(offer); }
+        @Override public boolean stillValid() { return owner.habitat().canContinue(); }
+        @Override public Step advance() { return owner.habitat().advance(); }
+        @Override public void end(String reason) { owner.habitat().stop(); }
     }
     private final class WinteringGoal extends LandExecutor {
         WinteringGoal() { super(Flag.MOVE, Flag.LOOK); }
