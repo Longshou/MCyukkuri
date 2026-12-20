@@ -61,7 +61,7 @@ public final class ShopDates {
             var mate = level.getEntity(d.mate()) instanceof YukkuriEntity y && y.isAlive() ? y : null;
             if (mate == null) { if (pet != null || ShopDateClock.lapsed(d.since(), now)) end(level, shop, d, "mate_gone"); continue; }
             if (d.parting()) { if (ShopDateClock.parted(d.since(), now)) basket(level, shop, d, mate); }
-            else if (ShopDateClock.over(d.since(), now) && !mate.dailyLife().inPairContact()) {
+            else if ((ShopDateClock.over(d.since(), now) || FamilyData.get(level).busyParent(mate.getUUID())) && !mate.dailyLife().inPairContact()) {
                 Performances.play(mate, "joy.date_fond", Facts.of("date_fond"));
                 ShopRegistry.get(level).dates(shop, dates -> dates.set(dates.indexOf(d), new ShopRegistry.DateBooking(d.player(), d.pet(), d.paid(), d.mate(), now, true)));
             }
